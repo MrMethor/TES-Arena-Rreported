@@ -4,6 +4,8 @@ title = "The Elder Scrolls: Arena"
 
 [port]
 imports = false
+# The port (src/main.rs); rrc compare runs it with `run` and its options.
+command = ["cargo", "run", "--quiet", "--release", "--"]
 
 [original]
 program = "ACD.EXE"

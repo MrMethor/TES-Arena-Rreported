@@ -6,8 +6,8 @@ size = 6
 provenance = "agent:claude-opus-5-5"
 fields = [
     { offset = 0, size = 2, name = "x", type = "u16" },
-    { offset = 2, size = 2, name = "y", type = "u16" },
-    { offset = 4, size = 2, name = "z", type = "u16" },
+    { offset = 2, size = 2, name = "z", type = "i16" },
+    { offset = 4, size = 2, name = "y", type = "u16" },
 ]
 
 [[struct]]

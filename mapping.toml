@@ -1,0 +1,76 @@
+# The port's state and the original's items it is (Rrecreate's docs/formats.md): rrc compare compares them
+# at every tick, and a transplant builds the port's state from them.
+
+[[map]]
+field = "player.position"
+at = "player_position"
+
+[[map]]
+field = "player.angle"
+at = "player_angle"
+
+[[map]]
+field = "actors"
+at = "actors"
+
+[[map]]
+field = "creatures"
+via = "creature_data_segment"
+type = "creature[8]"
+note = "the enemies' records, in the segment it holds"
+
+[[map]]
+field = "map"
+via = "level_map_segment"
+type = "u16[16384]"
+note = "the level's 128 x 128 cells; a door's state is its high byte"
+
+[[map]]
+field = "random.seed"
+at = "random_seed"
+
+[[map]]
+field = "random.pool_left"
+at = "random_pool_left"
+
+[[map]]
+field = "random.pool_size"
+at = "random_pool_size"
+
+[[map]]
+field = "clock.pass_start"
+at = "pass_start_count"
+
+[[map]]
+field = "clock.frames"
+at = "world_frame_count"
+
+[[map]]
+field = "flags.world"
+at = "world_flags"
+
+[[map]]
+field = "flags.world2"
+at = "world_flags2"
+
+[[map]]
+field = "level.header"
+at = "level_header"
+type = "u8[61]"
+
+[[map]]
+field = "level.file_name"
+at = "level_file_name"
+type = "u8[13]"
+
+[[ignore]]
+at = "moved_position"
+note = "world_loop's copy of player_position while move_player runs; the same at every sync point"
+
+[[ignore]]
+at = "world_loop_step"
+note = "the step world_loop is at, for its profiling marks; 0x0E at every sync point"
+
+[[ignore]]
+at = "random_pool"
+note = "where the random pool is on the heap; null in cell (the pool unused)"

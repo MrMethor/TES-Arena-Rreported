@@ -1,0 +1,14 @@
+[package]
+name = "arena-port"
+description = "The Elder Scrolls: Arena, ported: its first dungeon's gameplay, compared with the original tick by tick"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "arena"
+path = "src/main.rs"
+
+[dependencies]
+rrc-runtime = { path = "../Rrecreate/runtime" }
+serde = { version = "1", features = ["derive"] }
