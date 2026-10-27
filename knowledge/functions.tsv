@@ -4,3 +4,4 @@ ACD.EXE+0718A	keyboard_interrupt	agent:claude-opus-5-5	0.9	INT 09h's handler (rr
 ACD.EXE+0A26F	world_loop	agent:claude-opus-5-5	0.8	its pass (+0A2AC..+0A459) ends waiting for timer_count to pass pass_start_count, and runs once a frame of the 3D view in the cell session (rrc show ACD.EXE+0A26F --asm; rrc record cell: 176 ticks)
 ACD.EXE+0AA5D	profile_mark	agent:claude-opus-5-5	0.6	a RET alone, called with AX = 0x64..0x70 between world_loop's steps
 ACD.EXE+0C019	clear_pass_tables	agent:claude-opus-5-5	0.5	zeroes 128 words at DS:D330 and a word in each of 128 6-byte entries at DS:D43C; called after world_loop's wait
+ACD.EXE+0F57C	move_player	agent:claude-opus-5-5	0.6	world_loop calls it on moved_position between the copies (+0A3B3); the position changes only while walking
