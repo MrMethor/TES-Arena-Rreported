@@ -2,6 +2,9 @@
 name = "arena"
 title = "The Elder Scrolls: Arena"
 
+[port]
+imports = false
+
 [original]
 program = "ACD.EXE"
 # Steam's DOSBox setup: the folder is C: and the CD drive D:, the game runs from D: with ARENADATA=C:

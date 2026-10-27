@@ -2,8 +2,8 @@
 
 ## The 3D world: `world_loop` (ACD.EXE+0A26F)
 
-Named by Recreate's import (the person's earlier Arena project). Dungeons, towns and the wilderness all run
-in it. One pass:
+The loop of the 3D view: the cell session's play runs in it (presumably towns and the wilderness too). One
+pass:
 
 - the loop top (+0A2AC) copies `timer_count` into `pass_start_count` (+0A2B7), then steps through the pass,
   setting `world_loop_step` to 0, 1, ... 0xE and calling `profile_mark` (a bare RET) with AX = 0x64..0x70
