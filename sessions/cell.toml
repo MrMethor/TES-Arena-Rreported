@@ -1,0 +1,9 @@
+description = "the first-dungeon walkthrough, then turning and walking in the starting cell and out along the corridor"
+inputs = "cell.inputs"
+seconds = 362.0
+
+[trace]
+hash = "1cb1a00a6191e0c67f93a7d3875fa9ef6cf6159e354847f7f2f0374d939f7646"
+run = "5950a82824d9d5f3fee6e054636d1bc1c8aaacd2b6cbd1ffb3bcc3c6bfc36cb1"
+ticks = 176
+clockwork = "0.1.0"

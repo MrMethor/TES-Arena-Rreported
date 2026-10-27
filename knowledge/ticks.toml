@@ -1,0 +1,34 @@
+# Sync points and boundary values (docs/formats.md).
+[[sync]]
+name = "play"
+at = "ACD.EXE+0A446"
+provenance = "agent:claude-opus-5-5"
+evidence = "world_loop waits at +0A428..+0A444 for timer_count to pass pass_start_count (twice unless 47D9A&0400); +0C019 only clears tables; rrc show world_loop --asm"
+note = "where world_loop's wait for the timer is over: the 3D world's pass (dungeons, towns, wilderness)"
+
+[[input]]
+name = "timer_count"
+at = "ACD.EXE+3BB51"
+size = 2
+provenance = "agent:claude-opus-5-5"
+evidence = "rrc inputs cell: written by timer_interrupt only"
+
+[[input]]
+name = "key_down"
+at = "ACD.EXE+466B5"
+size = 128
+provenance = "agent:claude-opus-5-5"
+evidence = "rrc inputs cell: written by keyboard_interrupt only"
+
+[[input]]
+name = "key_queue"
+at = "ACD.EXE+46646"
+size = 111
+provenance = "agent:claude-opus-5-5"
+evidence = "written by keyboard_interrupt; the program takes keys from it"
+
+[[input]]
+name = "mouse"
+device = "mouse"
+provenance = "agent:claude-opus-5-5"
+evidence = "rrc inputs cell: INT 33h called 232 times in 22 s of play"

@@ -1,0 +1,3 @@
+description = "the intro, a new character (tester), into the first dungeon"
+inputs = "first-dungeon.inputs"
+seconds = 340.0
