@@ -36,10 +36,12 @@ BIOS). In Clockwork the passes are CPU-bound: about 4 timer ticks each (`cell`: 
 175 of 176 ticks read `timer_count` after it changed since the sync point, at **+04BB9** in ACD.EXE+0481E
 (called through +0A8EF from `world_loop`): `if (timer_count - [884A] >= 90) { [884A] = timer_count;
 call +0142D(1) }`, an action every 90 ticks (~5 s). By then rendering has moved the clock on by about three
-ticks (`rrc watch cell timer_count --tick 150 --ticks 1 --reads`: 1009 at the sync point, 1012 at +04BB9). How far
-it moved depends on how long the original's rendering took, which the port can't compute: the value the pass
-read there has to come from the trace. Moving the sync point can't fix it: the loop top and the wait read the
-clock too.
+ticks (`rrc watch cell timer_count --tick 150 --ticks 1 --reads`). How far it moved depends on how long the
+original's rendering took, which the port can't compute, and no sync point can cover it: the loop top and the
+wait read the clock too. The trace keeps what each such read saw (Rrecreate D68; `rrc trace cell --tick 150`:
+`timer_count` 1013 at the tick, 1016 at +04BB9), and the port reads the clock there with
+`tick.inputs.at_site("ACD.EXE+04BB9")`, and at +04BC5 (the read that keeps the new time, 7 ticks of `cell`)
+with `at_site("ACD.EXE+04BC5")`.
 
 Keys pressed during a pass are read late as well (`key_down` at +286ED in 6 ticks, +28737 in 4): with passes
-of ~220 ms, a key often lands mid-pass.
+of ~220 ms, a key often lands mid-pass. The port reads those with `at_site` too.
