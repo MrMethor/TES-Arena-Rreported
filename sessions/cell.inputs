@@ -54,3 +54,54 @@
 348200:{hold up 3000}
 352200:{hold right 1300}
 356200:{hold up 3000}
+# Take the cell's ruby key from the slab in its north-west corner (prior-art: UESP and StrategyWiki
+# walkthroughs; the cursor rests on it before the click: Arena reads where it rested), then open the gate
+# at map cell (4,23) with it (START.MIF's LOCK: 04 17 0A)
+362200:{hold left 700}
+364200:{hold up 4000}
+369200:{hold left 1500}
+371800:{hold up 600}
+372900:{hold left 1540}
+374600:{hold up 1200}
+376000:{hold right 1550}
+377700:{hold up 1300}
+379200:{hold right 1550}
+381200:{move 184 115}
+381800:{click 184 115}
+383700:{enter}
+384700:{hold left 2880}
+387800:{hold up 2700}
+390700:{hold right 1550}
+392400:{hold up 600}
+393700:{hold right 250}
+394100:{hold up 700}
+395400:{move 330 60}
+396000:{click 330 60}
+399200:{enter}
+# Out of the cell and west along the corridor, row 24 of the map, to where two rats are
+402200:{hold up 2000}
+404700:{hold up 3000}
+408200:{hold left 400}
+408800:{hold up 1300}
+410500:{hold up 2000}
+412700:{hold up 2000}
+414900:{hold up 2000}
+417100:{hold up 2000}
+419300:{hold up 2000}
+421500:{hold up 2000}
+423700:{hold up 2000}
+425900:{hold up 2000}
+# Turn back east, wait for the rats, ready the fists (the crossed swords) and swing until the nearest dies
+# (a swing is the right button dragged down: {mouse X Y 2}); it dies at the ninth (actors[16])
+428300:{hold left 3100}
+445200:{move 206 160}
+445800:{click 206 160}
+449200:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+450500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+451800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+453100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+454400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+455700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+457000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+458300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+459600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
