@@ -33,8 +33,9 @@ this file says where things are, how to work, what holds, and what is next.
 ## Setup on this machine
 
 - Game: `C:\Program Files (x86)\Steam\steamapps\common\The Elder Scrolls Arena\ARENA` (`rrc.local.toml`).
-  Program `ACD.EXE` (PKLITE-packed; Clockwork unpacks it). Data segment DS = 3BA0h: a DS offset X is
-  `ACD.EXE+3BA00+X` (DS:7A46 is `ACD.EXE+43446`); do this sum carefully, a wrong address was named twice.
+  Program `ACD.EXE` (PKLITE-packed; Clockwork unpacks it). Data segment DS = 3BA0h: name data by its DS
+  offset, as the code has it (`rrc data DS:7A46 NAME`, `rrc show DS:7A46`, Rrecreate D90), not by a sum done
+  by hand (`ACD.EXE+3BA00+X`: a wrong address was named twice that way).
 - Tools: Ghidra 12.1.4 and JDK 21 under `C:\Users\me\Tools` (in `rrc.local.toml`). Python for scripts:
   `C:\Users\me\AppData\Local\Python\pythoncore-3.14-64\python.exe`. Bash heredocs with Python sometimes
   fail on Windows: write the script with the editor, then run it.
@@ -43,8 +44,7 @@ this file says where things are, how to work, what holds, and what is next.
   tests use the debug Clockwork: `cargo build -p clockwork` first), `cargo clippy --workspace --all-targets
   --release -- -D warnings`, `cargo fmt --all`.
 - The port: `cargo build --release` here; `rrc compare` runs it (`[port] command` in `rrc.toml`).
-  Its tests that read the program's tables need `RRC_PROGRAM` (the unpacked program in rrc's cache):
-  `P=$(grep "^program" .rrc/analysis.toml | sed 's/.*"\(.*\)"/\1/'); RRC_PROGRAM="$LOCALAPPDATA/rrecreate/cache/objects/${P:0:2}/${P:2}" cargo test --release`.
+  `cargo test --release`: tests that read the program's tables find it themselves (Rrecreate D91).
 
 ## What holds now
 
@@ -92,8 +92,9 @@ this file says where things are, how to work, what holds, and what is next.
    --tick N --ticks 1 [--reads]` shows every access with its chain.
 4. Name what you learn (`rrc name`, `rrc data`, with `--evidence`; `rrc forget` takes a wrong name back),
    map the fields the port needs (`mapping.toml`; record types in `knowledge/types.toml`, new fields of an
-   existing type need no new recording), then `rrc record cell` (4 to 8 minutes, run it in the background)
-   when new data items were named.
+   existing type need no new recording), then `rrc record cell` when new data items were named: seconds when
+   they are all in the data segment (it reads the memory the last recording kept, D92), else 4 to 8 minutes
+   (run it in the background).
 5. Port the function faithfully, with its quirks; compare again. Feed what isn't ported (`--feed`, D84) and
    remove it from the list once it is.
 6. Commit the port; fix toolkit gaps in Rrecreate (decision, docs, tests, push).
@@ -124,14 +125,18 @@ transplant). In order:
    water, falling), jumping (+284CA), strafing, the mouse movers with a button held, doors opened by
    creatures, the hour's and day's events, random encounters when no enemy is around.
 
-## Toolkit gaps seen and not fixed yet
+## Toolkit gaps
 
-- Ghidra's C can't show a carry flag when the function also returns AX (the contract picks AX).
-- Ghidra resolves near calls through a table of handlers in the wrong segment (ACD.EXE+25AEE's bar buttons
-  listed as +20380/+20486; they are +257A0/+258A6).
-- `rrc show` of an address inside a function only says so; it can't list from there.
-- Addresses are typed as image offsets; a data-segment form (DS:7A46) for `rrc data`/`peek` would avoid the
-  mistakes the sum caused.
-- Recording after each naming is slow; tests that need the program's tables depend on `RRC_PROGRAM`.
+The five this stretch listed are fixed in Rrecreate (2026-10-28):
+- a function returning a register and the carry (or the zero flag) returns a structure of them in Ghidra's
+  C: `collide` reads `r = test_position(...); if (!r.zf) { if (r.cf) ...` (D88);
+- near calls through a table of handlers reach the caller's segment: `+25AEE`'s buttons call `+257A0` and
+  `+258A6` (D89);
+- `rrc show ID --asm` lists from inside a function, from the instruction the address is in; `--c` shows the
+  function (no decision);
+- `DS:OFF` names data as the code addresses it (D90);
+- recording again after naming data in the data segment takes seconds, and the port's tests find the program
+  without `RRC_PROGRAM` (D91, D92); contracts and file tracing are kept by the run, so a rebuilt rrc or a new
+  name doesn't run the session again for them.
 
-Decisions made in this stretch: D80 (segment pointers) to D87 (`rrc peek`); see `docs/decisions.md`.
+Decisions made in these stretches: D80 (segment pointers) to D92; see `docs/decisions.md`.
