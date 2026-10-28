@@ -1,0 +1,238 @@
+//! The game's clock: `game_minutes` counts the game's minutes. The command keys (ACD.EXE+0481E) pass one
+//! when the timer count is 90 past the last (ACD.EXE+04BB9); each minute is split into the date
+//! (ACD.EXE+01570: years of 518400 minutes from 389, the months' lengths, days, hours, minutes), and a
+//! part that changed runs its event: the minute's (ACD.EXE+01644) wears the player out (stamina -11) and
+//! counts the minute timers down; the hour's and the day's do more.
+//!
+//! Ported: the minute, the hour's and day's dispatch, the time of day and the week. Not yet: the hour's
+//! and the day's events, spell effects' durations, the auras, random encounters, collapsing from fatigue.
+
+use rrc_runtime::Tick;
+use rrc_runtime::original::program;
+use serde::{Deserialize, Serialize};
+
+use crate::{Actor, Counts, Creature, Flags, Level, Player};
+
+/// The months' lengths in minutes (DS:4ECE), 12 doublewords.
+const MONTHS: u32 = 0x408CE;
+/// A monster race's aura (DS:2DE6): FEh hurts.
+const AURAS: u32 = 0x3E7E6;
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Clock {
+    /// The timer count when the pass began (and one more when it waits twice).
+    pub pass_start: u16,
+    /// Passes of the world loop.
+    pub frames: u16,
+    /// `game_minutes`.
+    pub minutes: u32,
+    /// `game_date`: year, month, day, hour, minute.
+    pub date: Vec<u16>,
+    /// `game_week`: the minutes / 10080, a byte.
+    pub week: u8,
+    /// `minute_start`: the timer count at the last minute.
+    pub minute_start: u16,
+    /// `day_cycle` (the moons') and `time_of_day` (1024ths of a day, for the light).
+    pub day_cycle: u16,
+    pub time_of_day: u16,
+    /// `minute_timers`: counted down each minute.
+    pub minute_timers: Vec<u8>,
+}
+
+/// What the clock's events see and change.
+pub struct Calendar<'a> {
+    pub clock: &'a mut Clock,
+    pub player: &'a mut Player,
+    pub flags: &'a Flags,
+    pub level: &'a Level,
+    pub counts: &'a Counts,
+    pub actors: &'a [Actor],
+    pub creatures: &'a [Creature],
+}
+
+impl Calendar<'_> {
+    /// The command keys' minute (ACD.EXE+04BB9): a game minute when the timer count is 90 past the last.
+    pub fn minute_due(&mut self, tick: &Tick) {
+        let now = tick.inputs.at_site("ACD.EXE+04BB9").u16("timer_count");
+        if now.wrapping_sub(self.clock.minute_start) < 90 {
+            return;
+        }
+        self.clock.minute_start = tick.inputs.at_site("ACD.EXE+04BC5").u16("timer_count");
+        self.advance(1);
+    }
+
+    /// ACD.EXE+0142D: `minutes` game minutes, one at a time, until the world loop is left (0x80).
+    fn advance(&mut self, minutes: u32) {
+        for _ in 0..minutes {
+            if self.flags.world & 0x80 != 0 {
+                return;
+            }
+            self.minute();
+        }
+    }
+
+    /// ACD.EXE+01459: one minute more, the date, the light's time and the week.
+    fn minute(&mut self) {
+        self.clock.minutes = self.clock.minutes.wrapping_add(1);
+        self.date();
+        // ACD.EXE+016F7 (DS:CB5C, which fixes it at noon, is clear).
+        let m = self.clock.minutes;
+        self.clock.day_cycle = (m / 1440) as u16 & 0x1F;
+        self.clock.time_of_day = (((m % 1440) << 10) / 1440) as u16;
+        let week = (m / 10080) as u8;
+        if week != self.clock.week {
+            self.clock.week = week;
+            // ACD.EXE+016F0.
+            self.player.week_bonus = 0;
+        }
+    }
+
+    /// ACD.EXE+01570: the date's parts, each part that changed running its event.
+    fn date(&mut self) {
+        let minutes = self.clock.minutes;
+        let year = (minutes / 518_400) as u16 + 389;
+        let mut rest = minutes % 518_400;
+        let lengths = program().bytes(MONTHS, 48);
+        let mut month = 0u16;
+        while let Some(length) = lengths.get(4 * usize::from(month)..4 * usize::from(month) + 4) {
+            let length = u32::from_le_bytes([length[0], length[1], length[2], length[3]]);
+            if rest < length {
+                break;
+            }
+            rest -= length;
+            month += 1;
+        }
+        let parts = [
+            year,
+            month,
+            (rest / 1440) as u16,
+            (rest % 1440 / 60) as u16,
+            (rest % 60) as u16,
+        ];
+        for (i, part) in parts.into_iter().enumerate() {
+            if self.clock.date[i] == part {
+                continue;
+            }
+            self.clock.date[i] = part;
+            match i {
+                // The year's and the month's events do nothing (ACD.EXE+01605, +01606).
+                2 => unported("the day's event (ACD.EXE+01607)"),
+                3 => self.hour(),
+                4 => self.minute_event(),
+                _ => {}
+            }
+        }
+    }
+
+    /// The hour's event (ACD.EXE+01622).
+    fn hour(&mut self) {
+        unported("the hour's event (ACD.EXE+1B228)");
+        if self.player.state & 0x20 == 0
+            && (self.flags.world2 & 0x200 != 0 || self.level.peaceful != 0)
+        {
+            self.encounters("an hour's random encounter (ACD.EXE+1A1BA)");
+        }
+    }
+
+    /// The minute's event (ACD.EXE+01644).
+    fn minute_event(&mut self) {
+        self.auras();
+        // ACD.EXE+2D734: spell effects' durations, for the player and each enemy in use.
+        let enemies = self
+            .actors
+            .iter()
+            .skip(15)
+            .filter(|a| a.flags & 0x4000 == 0);
+        let spells = self.player.record.flags2 != 0
+            || enemies
+                .filter_map(|a| self.creatures.get(usize::from(a.data / 1054)))
+                .any(|c| c.flags2 != 0);
+        if spells {
+            unported("spell effects' durations (ACD.EXE+2D769)");
+        }
+        // ACD.EXE+2EE38: the 16 entries at DS:0660 (none active in the start dungeon).
+        // ACD.EXE+26864: a zero attribute kills.
+        if self.player.record.attributes.contains(&0) {
+            unported("the player's death by a zero attribute (ACD.EXE+26B14)");
+        }
+        // ACD.EXE+1D5AA: the timers.
+        let t = &mut self.clock.minute_timers;
+        for i in 0..4 {
+            if t[i] != 0 {
+                t[i] -= 1;
+                if t[i] == 0 && t[i + 1] != 0 {
+                    t[i + 1] -= 1;
+                }
+            }
+        }
+        if self.level.location_kind != 4
+            && self.counts.enemies == 0
+            && self.level.peaceful == 0
+            && self.player.flags & 0x100 != 0
+        {
+            unported("ACD.EXE+26B38");
+        }
+        if self.player.state & 0x20 != 0 {
+            return;
+        }
+        self.fatigue();
+        if self.flags.world2 & 0x10 != 0 && self.flags.world2 & 0x4000 == 0 {
+            let more = if self.player.record.race == 7 { 12 } else { 30 };
+            for _ in 0..more {
+                self.fatigue();
+                if self.player.record.flags & 0x100 != 0 {
+                    return;
+                }
+            }
+        }
+        self.encounters("a random encounter (ACD.EXE+1A032)");
+        let kind = self.level.location_kind;
+        if kind == 0 || (self.flags.world & 4 == 0 && (kind == 4 || self.level.peaceful == 0)) {
+            self.encounters("a random encounter (ACD.EXE+1A1BA)");
+        }
+    }
+
+    /// ACD.EXE+2A971: a monster with an aura (its race's DS:2DE6 entry FEh) within 200 hurts the player.
+    /// The distance it takes is of the monster's own coordinates (the routine reads only AX and BX), so
+    /// none is within 200 but at the map's corner: a quirk. The first in range without one ends it.
+    fn auras(&self) {
+        for actor in self.actors.iter().skip(15) {
+            if actor.flags & 0x4000 != 0 || actor.state == 0xC5 {
+                continue;
+            }
+            if crate::combat::distance(actor.x, actor.y) > 200 {
+                continue;
+            }
+            let Some(c) = self.creatures.get(usize::from(actor.data / 1054)) else {
+                return;
+            };
+            let aura = program().bytes(AURAS + u32::from(c.race.wrapping_sub(1)), 1)[0];
+            if c.flags & 0x1000 == 0 || aura != 0xFE {
+                return;
+            }
+            unported("an aura's damage (ACD.EXE+2A825)");
+        }
+    }
+
+    /// The random encounters wait while NPCs or enemies are about (or the player's flags 0x200).
+    fn encounters(&self, what: &str) {
+        if self.player.flags & 0x200 == 0 && self.counts.npcs == 0 && self.counts.enemies == 0 {
+            unported(what);
+        }
+    }
+
+    /// ACD.EXE+29012: 11 stamina a minute, unless peaceful; below 0, a collapse.
+    fn fatigue(&mut self) {
+        if self.level.peaceful != 0 {
+            return;
+        }
+        let r = &mut self.player.record;
+        r.stamina = r.stamina.wrapping_sub(11);
+        if (r.stamina as i16) < 0 {
+            unported("a collapse from fatigue (ACD.EXE+29024)");
+        }
+    }
+}
+
+/// A path the port doesn't have yet: the comparison shows where it matters.
+fn unported(_what: &str) {}

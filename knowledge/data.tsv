@@ -1,15 +1,26 @@
 # id	name	size	type	provenance	confidence	evidence
 ACD.EXE+3BB51	timer_count	2	u16	agent:claude-opus-5-5	0.9	the INT 08h handler at +0018B increments it (18.2 Hz, chained to the BIOS)
 ACD.EXE+3BBA4	player_record	1054	creature	agent		the player's record, as the creatures' (NPCDATA): the attack (+2AA10) takes DS:01A4 as the attacker; hp at +0x59 (DS:1FD), level +6 (DS:1AA), race +4 (7 Argonian: +287BA), items from +0x6E (DS:212)
+ACD.EXE+3BFC6	week_bonus		u16	agent		added to the chance to hit an NPC (+2AFC1); cleared each week (+016F0)
+ACD.EXE+3BFC8	player_state		u16	agent		0x20: no fatigue (+01687) and no hourly checks (+01627); random encounters clear 0x1000 (+1A204)
 ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
+ACD.EXE+3BFCC	game_minutes		u32	agent		the game's time in minutes: +01459 adds one (from +0142D, which the command keys call when timer_count is 90 past minute_start) and splits it (+01570)
+ACD.EXE+3BFD0	game_date	10	u16[5]	agent		year (minutes / 518400 + 389), month (DS:4ECE's month lengths), day (/ 1440), hour (/ 60), minute: +01570 stores each and runs its event when it changes (+01605, +01606, +01607, +01622, +01644)
 ACD.EXE+3BFE0	input_flags		u16	agent		0x2000: a movement key moved the player this pass (+286D3 sets, clears at its start); +0481E decays walk_accel only without it
 ACD.EXE+3BFE3	jump_state		u8	agent		nonzero while jumping: +284CA adds the jump table at DS:7A58 to the height and counts it up; movement keys skip
+ACD.EXE+3BFE6	location_kind		u8	agent		2 in the start dungeon; the minute (+0165D, +016C7) and the encounters (+1A05C) compare it with 0, 2, 3 and 4
 ACD.EXE+3C020	weapon_blocked		u16	agent		nonzero: the weapon code (+038CE) does nothing; the right click's handling (+285B0) clears it
+ACD.EXE+3C420	game_week		u8	agent		game_minutes / 10080, as a byte: a new week clears week_bonus (+016F0)
 ACD.EXE+3C436	level_file_name	13		agent:claude-opus-5-5	0.7	holds start.mif in the cell session; read at +21CE2 to choose city, town or wilderness by its first letter
 ACD.EXE+3C4B3	actors	644	actor[23]	agent:claude-opus-5-5	0.8	update_actors loops 23 records of 28 bytes from DS:0AB3, skipping flags & 0x4000; [0..14] are NPCs (below DS:0C57), [15..22] enemies; a run: two rats at [15] (2404,0,3438) and [16]; prior-art:OpenTESArena save formats (NPCs[15], Enemies[8] NPCSPRITE, 28 bytes)
 ACD.EXE+3C749	weapon_type		i8	agent		negative: no weapon (+0397F only draws); +2AD35 halves the damage against kind 7 for types 1, 5 and 6
+ACD.EXE+3C9F7	active_npcs		u16	agent		update_actors' count of NPC actors in use this pass (+0192C): encounters wait while it is nonzero
+ACD.EXE+3C9F9	enemies_in_use		u16	agent		update_actors' count of enemy actors in use this pass (+0192C)
+ACD.EXE+3C9FB	active_enemies		u16	agent		update_actors' first loop: enemy actors in use, alive and not gone; encounters (+1A04B) and the minute's +26B38 wait while it is nonzero
 ACD.EXE+3CA12	weapon_kind		u8	agent		6: a bow (+03906 shoots); 7 to 9 swing by the second table (DS:67CA, +03CE5); 9 in cell with the fists readied
+ACD.EXE+3CA13	peaceful		u8	agent		nonzero: no fatigue (+29012), the creatures don't act (update_actors, +01673), the hour's checks run (+01637)
 ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_actors loads FS from it to read actor.data's record (+0199F, +019C8); a run: segment 6B4E, the rats' records at offsets 0 and 041E (1054) with hp 4/4 and 6/6; prior-art:OpenTESArena save formats (NPCDATA, 1054 bytes)
+ACD.EXE+3CD78	minute_timers	5	u8[5]	agent		+1D5AA, each minute: for the first 4, if nonzero, one less, and at 0 the next one less
 ACD.EXE+3D347	weapon_frame		u16	agent		the readied weapon's animation: the crossed swords (+258A6) set 30; +038CE counts it toward 32 while input_flags 0x10 (readied), down below 30 when put away (+03B8E draws it)
 ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), -1 for none; +04009 looks a position's cell up in the enemies' 8 (from 196F)
 ACD.EXE+41F3E	attack_cooldown		u16	agent		20 after a hit (+2AAC7); +1CEE and update_actors count it (the creatures' reaction)
@@ -22,6 +33,7 @@ ACD.EXE+43446	walk_accel		u16	agent		+28F80 scales a mover's speed by it (MUL, S
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
 ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) runs; 0 and up, +2A718 shows a spell's picture instead
+ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
 ACD.EXE+44974	mouse_bounds	8	u16[4]	agent		x min, x max, y min, y max: +08FC8 clamps mouse_x and mouse_y into them after each read (written by +053AE)
 ACD.EXE+44992	mouse_x		u16	agent		the game's mouse x (320 wide): the movers read it; +286D3 sets it to a zone edge around a key's mover
 ACD.EXE+44994	mouse_y		u16	agent		the game's mouse y: the movers read it; +286D3 sets it to 0 (forward) or 0x90 (back) around a key's mover
@@ -50,9 +62,11 @@ ACD.EXE+48317	special_walls	16		agent		wall values +0F76F looks up (REPNE SCASB)
 ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when walked into (+0F76F compares the hit wall with each)
 ACD.EXE+48336	gone_state		u8	agent		an actor whose state is this plus flat_base is gone: the weapon's reach (+039FC), update_actors and update_actor skip it
 ACD.EXE+48590	player_cell		u16	agent		the player's cell as an offset in the map's segment ((y >> 7) * 256 + (x >> 7) * 2): +0FDCA adds the octant's step for the cell in front; sounds take it (CX of +23BCA)
+ACD.EXE+486A8	day_cycle		u16	agent		(game_minutes / 1440) & 31 (+016F7): the moons' day
 ACD.EXE+486BA	walk_speed		u16	agent		a mover's speed before walk_accel (+287BA: (zone offset << 8 / zone height) * max_walk_speed >> 8)
 ACD.EXE+486BC	world_frame_count	2	u16	agent:claude-opus-5-5	0.7	world_loop increments it once a pass, after the wait (+0A446)
 ACD.EXE+486BE	max_walk_speed		u16	agent		the movers' full speed (30 in the cell session)
+ACD.EXE+486FE	time_of_day		u16	agent		(game_minutes % 1440) * 1024 / 1440 (+016F7): the light's time of day
 ACD.EXE+4879E	flat_records	1280		agent		5 bytes a flat, +3 bit 0 solid (+0FB81 tests [cda1 + 5 * (index + flat_base)]); +0468B sets bit 2 of the first flat_base - 16 at load
 ACD.EXE+49206	level_map_segment	2	segment	agent:claude-opus-5-5	0.8	map_cell (+0F565) loads FS from it and reads the word at (y>>7)*256 + (x>>7)*2: a 128x128 grid; a run: the start level's 50x50 walls, door (B010 at 4,23) and flats, which screenshots confirm
 ACD.EXE+49DA2	collision_shapes	1024		agent		four 16 x 16 shapes (+0FB81 picks): full, a flat's diamond, the two diagonals; static

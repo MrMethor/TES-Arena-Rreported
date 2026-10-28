@@ -10,6 +10,7 @@
 //! (`rrc pass cell --tick 404` lists it). The port starts from a transplant of the original's state.
 
 mod attack;
+mod calendar;
 mod collision;
 mod combat;
 mod movement;
@@ -18,6 +19,7 @@ mod random;
 use rrc_runtime::{Simulation, Tick};
 use serde::{Deserialize, Serialize};
 
+use calendar::{Calendar, Clock};
 use combat::{Fighter, Weapon};
 use movement::{Mouse, Movement, Walker, view_position};
 use random::Random;
@@ -37,6 +39,7 @@ struct Arena {
     map: Option<Vec<u16>>,
     random: Random,
     clock: Clock,
+    counts: Counts,
     flags: Flags,
     movement: Movement,
     weapon: Weapon,
@@ -64,6 +67,10 @@ struct Player {
     flags: u16,
     /// `player_cell`: the player's cell as an offset in the map's segment.
     cell: u16,
+    /// `week_bonus`: added to the chance to hit an NPC; cleared each week.
+    week_bonus: u16,
+    /// `player_state`: 0x20, no fatigue.
+    state: u16,
 }
 
 /// 128 units a cell; x grows west, y south; z is the height (60 standing).
@@ -122,12 +129,15 @@ pub struct Item {
     material: u8,
 }
 
+/// update_actors' counts of the actors in use (DS:0FF7 to 0FFB).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Clock {
-    /// The timer count when the pass began (and one more when it waits twice).
-    pass_start: u16,
-    /// Passes of the world loop.
-    frames: u16,
+pub struct Counts {
+    /// NPC actors in use.
+    pub npcs: u16,
+    /// Enemy actors in use.
+    pub enemies_in_use: u16,
+    /// Enemy actors in use, alive and not gone.
+    pub enemies: u16,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -140,6 +150,10 @@ struct Level {
     flats: Vec<u8>,
     /// `gone_state`: an actor whose state is this plus `flat_base` is gone.
     gone_state: u8,
+    /// `peaceful`: nonzero, no fatigue and no creatures acting.
+    peaceful: u8,
+    /// `location_kind`: 2 in the start dungeon.
+    location_kind: u8,
     /// `view_rect`: the 3D view's x0, y0, x1, y1 (the drawing clip while move_player runs).
     view_rect: Vec<u16>,
     /// Walls that change the level, and walls that act when faced.
@@ -156,6 +170,20 @@ impl Simulation for Arena {
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next.
     fn step(&mut self, tick: &Tick) {
         self.clock.frames = self.clock.frames.wrapping_add(1);
+        // update_actors' counts (ACD.EXE+01854: its two loops, before any actor acts).
+        let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
+        let in_use = |a: &&Actor| a.flags & 0x4000 == 0;
+        self.counts = Counts {
+            npcs: self.actors.iter().take(15).filter(in_use).count() as u16,
+            enemies_in_use: self.actors.iter().skip(15).filter(in_use).count() as u16,
+            enemies: self
+                .actors
+                .iter()
+                .skip(15)
+                .filter(in_use)
+                .filter(|a| a.state != 0xC5 && a.state != gone)
+                .count() as u16,
+        };
         // update_actors and the 3D view: not ported, but for the player's cell the view finds
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = view_position(&self.player);
@@ -188,6 +216,17 @@ impl Simulation for Arena {
             random: &mut self.random,
         }
         .weapon(tick);
+        // The game's minute (ACD.EXE+04BB9), later in the command keys.
+        Calendar {
+            clock: &mut self.clock,
+            player: &mut self.player,
+            flags: &self.flags,
+            level: &self.level,
+            counts: &self.counts,
+            actors: &self.actors,
+            creatures: self.creatures.as_deref().unwrap_or(&[]),
+        }
+        .minute_due(tick);
         // The loop's top keeps the timer count; its wait ends when the count passes it, and a second
         // time (a count later) unless world_flags2 & 0x400.
         let timer = tick.inputs.u16("timer_count");

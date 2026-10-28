@@ -348,7 +348,14 @@ mod tests {
             ..Creature::default()
         };
         let mut items = vec![Item::default(); 40];
-        items[0] = Item { kind: 2, low: 1, high: 8, condition: 300, flags: 0x44, material: 255 };
+        items[0] = Item {
+            kind: 2,
+            low: 1,
+            high: 8,
+            condition: 300,
+            flags: 0x44,
+            material: 255,
+        };
         let mut player = Creature {
             race: 2,
             class: 0xC9,
@@ -366,9 +373,18 @@ mod tests {
         };
         let mut creatures = vec![rat(4, 55), rat(6, 65)];
         let mut actors = vec![Actor::default(); 23];
-        actors[16] = Actor { x: 2952, y: 3315, data: 1054, state: 0xC0, ..Actor::default() };
+        actors[16] = Actor {
+            x: 2952,
+            y: 3315,
+            data: 1054,
+            state: 0xC0,
+            ..Actor::default()
+        };
         let mut effects = vec![Actor::default(); 23];
-        let mut random = Random { seed: 0xE4A0_02C9, ..Random::default() };
+        let mut random = Random {
+            seed: 0xE4A0_02C9,
+            ..Random::default()
+        };
         let (mut flags, mut cooldown) = (0x2008, 0);
         Attack {
             player: &mut player,
@@ -381,9 +397,20 @@ mod tests {
             weapon_type: 9,
         }
         .attack(16);
-        assert_eq!(random.seed, 0xBF48_D159, "four draws: location, hit, critical, damage");
+        assert_eq!(
+            random.seed, 0xBF48_D159,
+            "four draws: location, hit, critical, damage"
+        );
         assert_eq!((creatures[1].hp, cooldown), (3, 20));
-        assert_eq!((effects[16].x, effects[16].y, effects[16].z, effects[16].state), (2952, 3315, -30, 24));
+        assert_eq!(
+            (
+                effects[16].x,
+                effects[16].y,
+                effects[16].z,
+                effects[16].state
+            ),
+            (2952, 3315, -30, 24)
+        );
     }
 
     #[test]

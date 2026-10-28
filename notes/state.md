@@ -70,11 +70,32 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   this pass (`buttons_released`). The mouse at or below `view_bottom` is on the bar: a release there runs the
   button under it (9 rectangles at DS:5BD2); the crossed swords (`+258A6`) toggle `input_flags` 0x10.
 
+## Combat
+
+- The weapon code (`+038CE`, from the command keys): readied (`input_flags` 0x10), the fists animate
+  30 to 32; a right-button drag of 64 mickeys or more starts a swing whose direction, of (x, -y), picks the
+  first frame (DS:67CA for kinds 7 to 9); five frames, the fourth tries every actor within 191 units and
+  48/512 of the facing, from the view's position (14 units behind the player, `+0A919`).
+- The attack (`+2AA10`): location (word % 20), hit (% 256 against the chance), a critical's percentage
+  (classes with 0x40), damage (the fists' range 2 to 3, + damage bonus). Quirks: the side check's result is
+  lost to an XOR (`+03B6D`); the immunity and halving checks read creature record 0.
+- The player's record (DS:01A4) has the creatures' layout; `player_status` is its flags (+0x40D).
+
+## The clock
+
+- `game_minutes` + 1 when `timer_count` is 90 past `minute_start` (`+04BB9`, in the command keys after the
+  weapon); split into `game_date` (`+01570`), each changed part running its event. The minute's (`+01644`):
+  fatigue (stamina -11), `minute_timers`; the auras' check measures monsters' own coordinates (a quirk:
+  never in range); random encounters wait while enemies are active (`active_enemies`).
+- Creatures wake from flats the 3D view draws: `+25F11`, for each creature flat drawn within 800 units
+  and on the level's list (DS:C954), spawns an actor (`+1A314`).
+
 ## Where it stands
 
-From a transplant at tick 400, with the creatures' state, the generator, the map and the flats' table fed
-(`rrc compare cell --transplant 400 --feed random,actors,actor_cells,creatures,map,level.flats`), walking,
-turning and collisions match through tick 556; then the mouse moves to the crossed swords.
+From a transplant at tick 400, with the creatures' subsystem fed (`rrc compare cell --transplant 400 --feed
+random,actors,actor_cells,creatures,map,level.flats,hit_effects,counts`), walking, collisions, the mouse,
+the weapon and the clock match through tick 565; at 566 a rat bites (the creatures are next). The attack is
+tested on tick 605's draws (src/attack.rs).
 
 ## Creatures
 

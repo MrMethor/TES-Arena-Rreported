@@ -46,6 +46,62 @@ field = "clock.frames"
 at = "world_frame_count"
 
 [[map]]
+field = "clock.minutes"
+at = "game_minutes"
+
+[[map]]
+field = "clock.date"
+at = "game_date"
+
+[[map]]
+field = "clock.week"
+at = "game_week"
+
+[[map]]
+field = "clock.minute_start"
+at = "minute_start"
+
+[[map]]
+field = "clock.day_cycle"
+at = "day_cycle"
+
+[[map]]
+field = "clock.time_of_day"
+at = "time_of_day"
+
+[[map]]
+field = "clock.minute_timers"
+at = "minute_timers"
+
+[[map]]
+field = "player.week_bonus"
+at = "week_bonus"
+
+[[map]]
+field = "player.state"
+at = "player_state"
+
+[[map]]
+field = "level.peaceful"
+at = "peaceful"
+
+[[map]]
+field = "level.location_kind"
+at = "location_kind"
+
+[[map]]
+field = "counts.npcs"
+at = "active_npcs"
+
+[[map]]
+field = "counts.enemies_in_use"
+at = "enemies_in_use"
+
+[[map]]
+field = "counts.enemies"
+at = "active_enemies"
+
+[[map]]
 field = "flags.world"
 at = "world_flags"
 
