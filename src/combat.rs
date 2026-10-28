@@ -1,0 +1,225 @@
+//! The weapon: the command keys (ACD.EXE+0481E) run the weapon code (ACD.EXE+038CE) after slowing the
+//! walk. A readied weapon (`input_flags` 0x10) animates from frame 30 up to 32. With the right button
+//! held, a drag of 64 mickeys or more starts a swing (`input_flags` 4) whose first frame its direction
+//! picks; a swing runs five frames and on the fourth tries to hit every actor in reach (191 units, 48 of
+//! 512 off the player's facing), measured from the view's position, 14 units behind the player.
+//!
+//! Ported: the fists. Not yet: the attack itself (ACD.EXE+2AA10), bows, spells, and a swing that reaches
+//! no actor but hits a door or a flat (ACD.EXE+03D43).
+
+use rrc_runtime::Tick;
+use rrc_runtime::original::program;
+use serde::{Deserialize, Serialize};
+
+use crate::movement::{Movement, view_position};
+use crate::{Actor, Flags, Level, Player};
+
+/// A swing's first frame by its direction (16 of them): weapons, then kinds 7 to 9 (the fists).
+const SWINGS: u32 = 0x421BA;
+const FIST_SWINGS: u32 = 0x421CA;
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Weapon {
+    /// `weapon_frame`: its animation; 30 to 32 readied, 0 to 29 a swing's frames.
+    pub frame: u16,
+    /// `weapon_kind`: 6 a bow; 7 to 9 swing as fists.
+    pub kind: u8,
+    /// `weapon_type`: negative, no weapon.
+    pub r#type: i8,
+    /// `weapon_blocked`: nonzero, the weapon code does nothing.
+    pub blocked: u16,
+    /// `spell_shown`: 0 and up, a spell's picture instead of the weapon.
+    pub spell_shown: i8,
+    pub bow_cooldown: u8,
+    /// `attack_cooldown`: 20 after a hit.
+    pub attack_cooldown: u16,
+}
+
+/// What the weapon code sees and changes.
+pub struct Fighter<'a> {
+    pub weapon: &'a mut Weapon,
+    pub movement: &'a mut Movement,
+    pub player: &'a Player,
+    pub flags: &'a Flags,
+    pub actors: &'a [Actor],
+    pub level: &'a Level,
+}
+
+impl Fighter<'_> {
+    /// The weapon code (ACD.EXE+038CE).
+    pub fn weapon(&mut self, tick: &Tick) {
+        let w = &mut *self.weapon;
+        w.bow_cooldown = w.bow_cooldown.saturating_sub(1);
+        if w.spell_shown >= 0 {
+            unported("a spell's picture (ACD.EXE+2A718)");
+            return;
+        }
+        if w.blocked != 0 || self.flags.world2 & 0x10 != 0 {
+            return;
+        }
+        if w.kind == 6 {
+            unported("a bow (ACD.EXE+03906)");
+            return;
+        }
+        if self.player.flags & 0x10 != 0 {
+            unported("a spell readied (ACD.EXE+03966)");
+            return;
+        }
+        if w.r#type < 0 {
+            return;
+        }
+        let flags = &mut self.movement.input_flags;
+        if *flags & 0x10 == 0 {
+            // Put away: back down from 30.
+            if w.frame >= 30 {
+                w.frame -= 1;
+            }
+            return;
+        }
+        if w.frame >= 30 && w.frame != 32 {
+            w.frame += 1;
+            return;
+        }
+        if *flags & 4 != 0 {
+            if w.frame >= 30 {
+                *flags &= !4;
+            } else {
+                w.frame += 1;
+                match w.frame % 5 {
+                    4 => self.reach(),
+                    0 => {
+                        self.movement.input_flags &= !4;
+                        self.weapon.frame = 0;
+                    }
+                    _ => {}
+                }
+                // INT 33h 0Bh: the mouse's motion counts from here.
+                return;
+            }
+        }
+        if self.swing_start(tick) {
+            return;
+        }
+        // ACD.EXE+2F474, the joystick's swing: none without one (DS:8BEC 0).
+        self.weapon.frame = 32;
+    }
+
+    /// The swing's start (ACD.EXE+03C9F): with the right button held, the mouse's motion since its last
+    /// read (INT 33h 0Bh), if it is 64 mickeys or more.
+    fn swing_start(&mut self, tick: &Tick) -> bool {
+        if self.movement.status & 0x40 != 0 || self.movement.buttons & 2 == 0 {
+            self.movement.input_flags &= !4;
+            return false;
+        }
+        let inputs = tick.inputs.at_site("ACD.EXE+03CB3");
+        let mouse = inputs.bytes("mouse");
+        let word = |i: usize| u16::from_le_bytes([mouse[2 * i], mouse[2 * i + 1]]);
+        let (mx, my) = (word(3), word(4));
+        if distance(mx, my) < 0x40 {
+            self.movement.input_flags &= !4;
+            return false;
+        }
+        self.movement.input_flags |= 4;
+        // The direction of (x, -y): a drag down is 255, index 7.
+        let direction = angle(0, my, mx, 0) >> 5;
+        let table = if (7..=9).contains(&self.weapon.kind) {
+            FIST_SWINGS
+        } else {
+            SWINGS
+        };
+        self.weapon.frame = u16::from(program().bytes(table + u32::from(direction), 1)[0]);
+        // ACD.EXE+23BCA plays the swing's sound.
+        true
+    }
+
+    /// The swing's fourth frame (ACD.EXE+039D8): a hit attempt on every actor in reach, from the view's
+    /// position (ACD.EXE+0A919 put it 14 units behind the player).
+    fn reach(&mut self) {
+        let (x, y) = view_position(self.player);
+        if self.player.position.z <= 0 {
+            return;
+        }
+        let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
+        let mut hits = 0;
+        for (i, actor) in self.actors.iter().enumerate() {
+            if actor.flags & 0x4000 != 0 || actor.state == 0xC5 || actor.state == gone {
+                continue;
+            }
+            if distance(x.wrapping_sub(actor.x), y.wrapping_sub(actor.y)) > 0xBE {
+                continue;
+            }
+            let mut off = angle(x, y, actor.x, actor.y).wrapping_sub(self.player.angle);
+            if (off as i16) < 0 {
+                off = off.wrapping_neg();
+            }
+            if off >= 0x100 {
+                off = 0x200 - off;
+            }
+            if off > 0x30 {
+                continue;
+            }
+            hits += 1;
+            if i < 15 {
+                unported("hitting an NPC (ACD.EXE+03AED)");
+            } else {
+                unported("the attack (ACD.EXE+2AA10)");
+            }
+        }
+        if hits == 0 {
+            unported("a swing at the cell in front (ACD.EXE+03D43): doors and flats");
+        }
+    }
+}
+
+/// ACD.EXE+0122A: a vector's length, roughly: the shorter leg / 4 + the longer (of the absolute values).
+pub fn distance(dx: u16, dy: u16) -> u16 {
+    let (a, b) = ((dx as i16).unsigned_abs(), (dy as i16).unsigned_abs());
+    let (short, long) = if a < b { (a, b) } else { (b, a) };
+    (short >> 2).wrapping_add(long)
+}
+
+/// ACD.EXE+0E06A: the angle (0 to 511) from (x1, y1) to (x2, y2): the shorter leg over the longer
+/// times 64, folded into a quarter by the signs.
+pub fn angle(x1: u16, y1: u16, x2: u16, y2: u16) -> u16 {
+    let mut quarter = 0;
+    let mut dx = x2.wrapping_sub(x1);
+    if (x2 as i16) < (x1 as i16) {
+        quarter |= 1;
+        dx = dx.wrapping_neg();
+    }
+    let mut dy = y2.wrapping_sub(y1);
+    if (y2 as i16) < (y1 as i16) {
+        quarter |= 2;
+        dy = dy.wrapping_neg();
+    }
+    let ratio = |a: u16, b: u16| (u32::from(a) * 64 / u32::from(b.max(1))) as u16;
+    let mut a = if dx <= dy {
+        ratio(dx, dy)
+    } else {
+        127u16.wrapping_sub(ratio(dy, dx))
+    };
+    if quarter & 2 != 0 {
+        a = 255u16.wrapping_sub(a);
+    }
+    if quarter & 1 != 0 {
+        a = 511u16.wrapping_sub(a);
+    }
+    a
+}
+
+/// A path the port doesn't have yet: the comparison shows where it matters.
+fn unported(_what: &str) {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn angles_fold_by_the_signs() {
+        assert_eq!(angle(0, 0, 0, 100), 0, "y grows: 0");
+        assert_eq!(angle(0, 0, 100, 0), 127, "x grows: a quarter less one");
+        assert_eq!(angle(0, 100, 0, 0), 255, "y falls: a drag down");
+        assert_eq!(angle(100, 0, 0, 0), 384, "x falls");
+        assert_eq!(distance(0xFFF6, 40), 42, "10 left, 40 down: 10 / 4 + 40");
+    }
+}

@@ -14,6 +14,7 @@ use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
 use crate::collision::Collider;
+use crate::combat::Weapon;
 use crate::{Flags, Level, Player};
 
 /// `mouse_mover`'s value when the mouse's zone moves nothing (the middle one): ACD.EXE+289DE.
@@ -73,13 +74,6 @@ pub struct Mouse {
     pub before: u8,
 }
 
-/// The readied weapon.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct Weapon {
-    /// `weapon_frame`: its animation, 30 when readied.
-    pub frame: u16,
-}
-
 /// A zone of `move_zones`.
 struct Zone {
     mover: u16,
@@ -103,8 +97,20 @@ fn zones() -> Vec<Zone> {
         .collect()
 }
 
+/// The view's position (`moved_position` after ACD.EXE+0A919, which runs after world_loop copies the
+/// position back): 14 units behind the player.
+pub fn view_position(player: &Player) -> (u16, u16) {
+    let behind = (player.angle + 0x100) & 0x1FF;
+    let back = |s: i16| ((30 * i32::from(s)) >> 16) as u16;
+    let p = &player.position;
+    (
+        p.x.wrapping_add(back(sine(behind))),
+        p.y.wrapping_add(back(sine(behind + 128))),
+    )
+}
+
 /// sin(angle), from the original's table.
-fn sine(angle: u16) -> i16 {
+pub fn sine(angle: u16) -> i16 {
     static TABLE: std::sync::OnceLock<Vec<i16>> = std::sync::OnceLock::new();
     TABLE.get_or_init(|| program().i16s(SINE_TABLE, 640))[usize::from(angle)]
 }

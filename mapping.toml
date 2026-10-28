@@ -110,6 +110,42 @@ field = "weapon.frame"
 at = "weapon_frame"
 
 [[map]]
+field = "weapon.kind"
+at = "weapon_kind"
+
+[[map]]
+field = "weapon.type"
+at = "weapon_type"
+
+[[map]]
+field = "weapon.blocked"
+at = "weapon_blocked"
+
+[[map]]
+field = "weapon.spell_shown"
+at = "spell_shown"
+
+[[map]]
+field = "weapon.bow_cooldown"
+at = "bow_cooldown"
+
+[[map]]
+field = "weapon.attack_cooldown"
+at = "attack_cooldown"
+
+[[map]]
+field = "player.flags"
+at = "player_flags"
+
+[[map]]
+field = "player.cell"
+at = "player_cell"
+
+[[map]]
+field = "level.gone_state"
+at = "gone_state"
+
+[[map]]
 field = "mouse.bounds"
 at = "mouse_bounds"
 

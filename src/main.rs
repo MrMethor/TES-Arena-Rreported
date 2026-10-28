@@ -10,13 +10,15 @@
 //! (`rrc pass cell --tick 404` lists it). The port starts from a transplant of the original's state.
 
 mod collision;
+mod combat;
 mod movement;
 mod random;
 
 use rrc_runtime::{Simulation, Tick};
 use serde::{Deserialize, Serialize};
 
-use movement::{Mouse, Movement, Walker, Weapon};
+use combat::{Fighter, Weapon};
+use movement::{Mouse, Movement, Walker, view_position};
 use random::Random;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -54,6 +56,10 @@ struct Player {
     angle: u16,
     /// `player_race`: 0..7, 7 the Argonians.
     race: u8,
+    /// `player_flags`.
+    flags: u16,
+    /// `player_cell`: the player's cell as an offset in the map's segment.
+    cell: u16,
 }
 
 /// 128 units a cell; x grows west, y south; z is the height (60 standing).
@@ -107,6 +113,8 @@ struct Level {
     flat_base: u16,
     /// `flat_records`: 5 bytes a flat; +3 bit 0, solid.
     flats: Vec<u8>,
+    /// `gone_state`: an actor whose state is this plus `flat_base` is gone.
+    gone_state: u8,
     /// `view_rect`: the 3D view's x0, y0, x1, y1 (the drawing clip while move_player runs).
     view_rect: Vec<u16>,
     /// Walls that change the level, and walls that act when faced.
@@ -123,7 +131,10 @@ impl Simulation for Arena {
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next.
     fn step(&mut self, tick: &Tick) {
         self.clock.frames = self.clock.frames.wrapping_add(1);
-        // update_actors and the 3D view: not ported.
+        // update_actors and the 3D view: not ported, but for the player's cell the view finds
+        // (ACD.EXE+0C923), from the view's position as the last pass left it.
+        let (x, y) = view_position(&self.player);
+        self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         let mut walker = Walker {
@@ -139,6 +150,16 @@ impl Simulation for Arena {
         walker.input_frame(tick);
         // The command keys (ACD.EXE+0481E, through ACD.EXE+0A8EF).
         walker.slow_down();
+        // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
+        Fighter {
+            weapon: &mut self.weapon,
+            movement: &mut self.movement,
+            player: &self.player,
+            flags: &self.flags,
+            actors: &self.actors,
+            level: &self.level,
+        }
+        .weapon(tick);
         // The loop's top keeps the timer count; its wait ends when the count passes it, and a second
         // time (a count later) unless world_flags2 & 0x400.
         let timer = tick.inputs.u16("timer_count");
