@@ -90,33 +90,25 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
 - Creatures wake from flats the 3D view draws: `+25F11`, for each creature flat drawn within 800 units
   and on the level's list (DS:C954), spawns an actor (`+1A314`).
 
+## The creatures
+
+- `update_actors` (`+01854`, first in a pass): the actors' cells, then each actor in use: `update_actor`
+  (a monster draws a wandering turn, chases the view's position if it sees the player, within 170 stops
+  and one pass in eight starts an attack whose frame 10 bites), the range check (800), the animation
+  (one in 32 an idle sound), the side the viewer sees into the state. Then the ambient sound's draw.
+- `move_actor` steps twice the speed along the heading through `collide` in creature mode (DS:E3A1: 13
+  sub-cells); stuck, it tries 100/512 to either side and picks by the candidates' own coordinates (a quirk).
+- The bite (`+2AAE8`): the same hit roll with the player defending (the week's bonus, class C9h's cut to
+  an eighth times level + 1, at least 51), the rat's damage `damage_low` + word % range, a 5% disease roll.
+- Creatures wake from flats the 3D view draws (`+25F11`) and go back into them beyond 800 (`+025CE`):
+  that needs the ray caster, so comparisons start after the last wake.
+- The music (`+22E35`, in the command keys) clears `creature_near` each pass in a dungeon and draws a
+  track on a new level.
+
 ## Where it stands
 
-From a transplant at tick 400, with the creatures' subsystem fed (`rrc compare cell --transplant 400 --feed
-random,actors,actor_cells,creatures,map,level.flats,hit_effects,counts`), walking, collisions, the mouse,
-the weapon and the clock match through tick 565; at 566 a rat bites (the creatures are next). The attack is
-tested on tick 605's draws (src/attack.rs).
-
-## Creatures
-
-- `actors` (ACD.EXE+3C4B3): 23 records of 28 bytes, as the save format's NPCs[15] and Enemies[8]:
-  [0..14] NPCs, [15..22] enemies. x, z, y at +0, +2, +4; a state byte at +12 (`0xC5`: dead), a frame
-  at +13, flags at +15 (`0x4000`: unused), and at +18 the offset of its record in the creature data.
-- The creature data: 8 records of 1054 bytes in the segment `creature_data_segment` holds (the save
-  format's NPCDATA): hit points at +89, their maximum at +91. The start dungeon's two rats have 4 and 6.
-- `update_actors` (ACD.EXE+01854) runs once a pass (through `+0A8EF`, which `world_loop` calls), calls
-  `update_actor` for each one in use, which moves it (`move_actor`).
-
-## The random generator
-
-- `random_seed` (ACD.EXE+44BF6), advanced by `random_advance` (×7143469, the high word the result: as
-  OpenTESArena's ArenaRandom, and the code multiplies by `0x6D` and `0x2D` in halves; a run: 75 draws in
-  3 s). `random_word` hands out words from `random_pool` (on the heap, `random_pool_left` of them) while it
-  has some, else advances the seed; `random_reseed` seeds from `+09D64` and fills the pool.
-
-## Combat
-
-- With the fists readied (the crossed swords, at mouse 206,160), a swing is the right button dragged down
-  (Clockwork's `{mouse X Y 2}` steps). In `cell`, the ninth swing kills `actors[16]`, a rat of 6 hit points
-  (hits at the fifth and ninth: the hit chance is `rnd(256)` against the levels and attributes, per the
-  OpenTESArena wiki's Combat page).
+`rrc compare cell --transplant 450 --feed map,level.flats,hit_effects`: every mapped field matches at
+all 201 ticks to the session's end (walking, collisions, the mouse, the fists, the attacks and the rat's
+death, the rats' bites, the clock, fatigue, the generator). Still fed: the map (creatures waking take
+their flats out), the flats' animation (the view's) and the hit effects' frames (the renderer's). From
+410 the rats match until the view wakes one again at 446.
