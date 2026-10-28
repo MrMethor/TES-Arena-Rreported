@@ -1,0 +1,343 @@
+//! The player's walking and turning: `move_player` (ACD.EXE+0F57C) runs `input_frame` (ACD.EXE+28262)
+//! through a far pointer, which runs `key_movement` (ACD.EXE+286D3) and the movers; `walk`
+//! (ACD.EXE+28F80) steps the position along an angle with the sine table; and the command keys
+//! (ACD.EXE+0481E) slow the walk down when nothing moved.
+//!
+//! The movers take their speed from where the mouse is in their zone of the view (`move_zones`, a 3 x 3
+//! grid); an arrow key runs one with the mouse put at the zone's edge, for its full speed. Ported so far:
+//! the arrow keys, the mouse zones' choice, walking and turning. Not yet: collisions (`collide`
+//! ACD.EXE+0F478 takes every new position as free), jumping, swimming's bobbing, the mouse movers
+//! with a button held, and what `move_player` does after `input_frame` (ACD.EXE+0F9C4, doors).
+
+use rrc_runtime::Tick;
+use rrc_runtime::original::program;
+use serde::{Deserialize, Serialize};
+
+use crate::{Flags, Player};
+
+/// `mouse_mover`'s value when the mouse's zone moves nothing (the middle one): ACD.EXE+289DE.
+const NO_MOVER: u16 = 0x77E;
+/// The movers, by their near address in the input code's segment (293Eh, ACD.EXE+28260 + it).
+const MOVE_FORWARD: u16 = 0x55A;
+const MOVE_BACK: u16 = 0x5A9;
+
+/// Scan codes in `key_down`.
+const KEY_UP: usize = 72;
+const KEY_DOWN: usize = 80;
+const KEY_LEFT: usize = 75;
+const KEY_RIGHT: usize = 77;
+const KEY_CTRL: usize = 29;
+
+/// The sine table: sin(a) for a in 0..640 (512 a turn, 32767 = 1); cos(a) is sine(a + 128).
+const SINE_TABLE: u32 = 0x46A3C;
+/// `move_zones`: 9 zones of 6 words, mover, cursor, x0, y0, x1, y1.
+const MOVE_ZONES: u32 = 0x433D8;
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Movement {
+    /// `walk_accel`: 0..0x100, what share of a mover's speed the walk takes.
+    pub accel: u16,
+    /// `mouse_mover`: the mover of the mouse's zone (`NO_MOVER` in the middle).
+    pub mouse_mover: u16,
+    /// `key_mover`: the mover an arrow key ran last.
+    pub key_mover: u16,
+    /// `move_buttons`: bit 0, a mover runs from the input this pass.
+    pub buttons: u8,
+    /// `input_flags`: 0x2000, an arrow key moved the player this pass; 0x40, the mouse is in no
+    /// mover's zone.
+    pub input_flags: u16,
+    /// `jump_state`: nonzero while jumping.
+    pub jump: u8,
+    /// `walk_speed`: the last mover's speed, before `accel`.
+    pub speed: u16,
+    pub max_speed: u16,
+    pub turn_speed: u16,
+    /// `player_status`: 0x40, no walking or turning.
+    pub status: u16,
+}
+
+/// The game's mouse position (`mouse_x`, `mouse_y`), 320 x 200.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Mouse {
+    pub x: u16,
+    pub y: u16,
+}
+
+/// A zone of `move_zones`.
+struct Zone {
+    mover: u16,
+    x0: u16,
+    y0: u16,
+    x1: u16,
+    y1: u16,
+}
+
+fn zones() -> Vec<Zone> {
+    let words = program().u16s(MOVE_ZONES, 9 * 6);
+    words
+        .chunks_exact(6)
+        .map(|z| Zone {
+            mover: z[0],
+            x0: z[2],
+            y0: z[3],
+            x1: z[4],
+            y1: z[5],
+        })
+        .collect()
+}
+
+/// sin(angle), from the original's table.
+fn sine(angle: u16) -> i16 {
+    static TABLE: std::sync::OnceLock<Vec<i16>> = std::sync::OnceLock::new();
+    TABLE.get_or_init(|| program().i16s(SINE_TABLE, 640))[usize::from(angle)]
+}
+
+/// What `input_frame` (ACD.EXE+28262) and the walking it runs see and change.
+pub struct Walker<'a> {
+    pub movement: &'a mut Movement,
+    pub mouse: &'a mut Mouse,
+    pub player: &'a mut Player,
+    pub flags: &'a mut Flags,
+}
+
+impl Walker<'_> {
+    /// `input_frame` (ACD.EXE+28262), its movement.
+    pub fn input_frame(&mut self, tick: &Tick) {
+        self.movement.input_flags &= !0x40;
+        self.flags.world &= !0x200;
+        // ACD.EXE+284CA: jumping (not ported) answers in the carry.
+        self.flags.world2 &= 0x7FFF;
+        self.flags.world &= !0x100;
+        if self.movement.jump != 0 {
+            return;
+        }
+        self.flags.world2 &= !0x80;
+        if self.flags.world & 0x100 != 0 {
+            self.flags.world &= !0x100;
+            return;
+        }
+        if self.flags.world & 0x800 != 0 {
+            return;
+        }
+        self.key_movement(tick);
+        // The mouse zones (ACD.EXE+28542) answer in the carry: the mouse on the bar below the view.
+        if self.mouse_zones() {
+            if self.movement.accel != 0 && self.movement.mouse_mover != NO_MOVER {
+                self.run_mover(self.movement.mouse_mover);
+            }
+            return;
+        }
+        if self.movement.mouse_mover == NO_MOVER {
+            self.movement.input_flags |= 0x40;
+            // The spell and the stamina of ACD.EXE+28355 (not ported).
+            // With ACD.EXE+43324 set the middle zone's mover runs; it is clear in the dungeon.
+            self.movement.speed = 0;
+        } else if (self.movement.accel != 0 || self.movement.buttons & 1 != 0)
+            && self.movement.input_flags & 0x2000 == 0
+        {
+            self.run_mover(self.movement.mouse_mover);
+        } else if self.movement.accel == 0 && self.movement.buttons & 1 == 0 {
+            self.movement.speed = 0;
+        }
+    }
+
+    /// `key_movement` (ACD.EXE+286D3): an arrow key runs a mover as if the mouse were at its zone's
+    /// edge (Ctrl with Left or Right strafes).
+    fn key_movement(&mut self, tick: &Tick) {
+        self.movement.input_flags &= !0x2000;
+        if self.movement.buttons & 1 != 0 {
+            return;
+        }
+        let held = self.movement.buttons;
+        self.movement.buttons = 1;
+        let keys = tick.inputs.at_site("ACD.EXE+286ED");
+        let down = |key: usize| keys.u8_at("key_down", key) != 0;
+        if down(KEY_UP) {
+            self.movement.input_flags |= 0x2000;
+            let y = std::mem::replace(&mut self.mouse.y, 0);
+            self.move_forward();
+            self.mouse.y = y;
+            self.movement.key_mover = MOVE_FORWARD;
+        } else if down(KEY_DOWN) {
+            self.movement.input_flags |= 0x2000;
+            let y = std::mem::replace(&mut self.mouse.y, 0x90);
+            self.move_back();
+            self.mouse.y = y;
+            self.movement.key_mover = MOVE_BACK;
+        }
+        if down(KEY_LEFT) {
+            self.movement.input_flags |= 0x2000;
+            let x = std::mem::replace(&mut self.mouse.x, 0);
+            if down(KEY_CTRL) {
+                unported("strafing left (ACD.EXE+2885E)");
+            } else {
+                self.turn_left();
+            }
+            self.mouse.x = x;
+        } else if down(KEY_RIGHT) {
+            self.movement.input_flags |= 0x2000;
+            let x = std::mem::replace(&mut self.mouse.x, 0x13C);
+            if down(KEY_CTRL) {
+                unported("strafing right (ACD.EXE+288B1)");
+            } else {
+                self.turn_right();
+            }
+            self.mouse.x = x;
+        }
+        self.movement.buttons = held;
+    }
+
+    /// The mouse zones (ACD.EXE+28542, from ACD.EXE+28379): the zone the mouse is in chooses
+    /// `mouse_mover`. True with the mouse on the bar below the view (not ported).
+    fn mouse_zones(&mut self) -> bool {
+        let (x, y) = (self.mouse.x as i16, self.mouse.y as i16);
+        let inside = |z: &&Zone| {
+            x >= z.x0 as i16 && x <= z.x1 as i16 && y >= z.y0 as i16 && y <= z.y1 as i16
+        };
+        if let Some(zone) = zones().iter().find(inside) {
+            let old = std::mem::replace(&mut self.movement.mouse_mover, zone.mover);
+            if old != NO_MOVER && self.movement.buttons & 1 != 0 {
+                self.movement.key_mover = old;
+            }
+        }
+        false
+    }
+
+    fn run_mover(&mut self, mover: u16) {
+        match mover {
+            MOVE_FORWARD => self.move_forward(),
+            MOVE_BACK => self.move_back(),
+            NO_MOVER => {}
+            other => unported(&format!("the mover at 293E:{other:04X}")),
+        }
+    }
+
+    /// A mover's full speed, slowed in water (`world_flags2` 0x10) unless water walking (0x4000), where
+    /// Argonians (race 7) go twice as fast.
+    fn swimming(&self, speed: u16, shift: u32) -> u16 {
+        let mut speed = speed;
+        if self.flags.world2 & 0x10 != 0 && self.flags.world2 & 0x4000 == 0 {
+            speed >>= shift;
+            if self.player.race == 7 {
+                speed = speed.wrapping_add(speed);
+            }
+        }
+        speed
+    }
+
+    /// `move_forward` (ACD.EXE+287BA): the speed from how high the mouse is in the forward zone.
+    fn move_forward(&mut self) {
+        let zone = &zones()[1];
+        let height = zone.y1.wrapping_sub(zone.y0);
+        let below = self
+            .mouse
+            .y
+            .wrapping_sub(zone.y0)
+            .wrapping_sub(height)
+            .wrapping_neg();
+        let share = (u32::from(below << 8) / u32::from(height)) as u16;
+        let full = self.swimming(self.movement.max_speed, 2);
+        self.movement.speed = (u32::from(share) * u32::from(full) >> 8) as u16;
+        self.walk(self.movement.speed, self.player.angle);
+    }
+
+    /// `move_back` (ACD.EXE+28809): half the forward speed, from how low the mouse is in the back zone.
+    fn move_back(&mut self) {
+        let zone = &zones()[7];
+        let height = zone.y1.wrapping_sub(zone.y0);
+        let share = (u32::from(self.mouse.y.wrapping_sub(zone.y0) << 8) / u32::from(height)) as u16;
+        let full = self.swimming(self.movement.max_speed >> 1, 2);
+        self.movement.speed = (u32::from(share) * u32::from(full) >> 8) as u16;
+        self.walk(
+            self.movement.speed,
+            self.player.angle.wrapping_add(0x100) & 0x1FF,
+        );
+    }
+
+    /// `turn_left` (ACD.EXE+28900): by how far left the mouse is in the left zone.
+    fn turn_left(&mut self) {
+        let zone = &zones()[3];
+        let width = zone.x1.wrapping_sub(zone.x0);
+        let from = self.mouse.x.wrapping_sub(zone.x0).wrapping_sub(width);
+        if self.movement.buttons & 1 == 0 {
+            return;
+        }
+        let share = (u32::from(from.wrapping_neg() << 8) / u32::from(width)) as u16;
+        let turn = self.turn_by(share);
+        if self.movement.status & 0x40 == 0 {
+            self.player.angle = self.player.angle.wrapping_sub(turn);
+        }
+        self.player.angle &= 0x1FF;
+    }
+
+    /// `turn_right` (ACD.EXE+2895A): by how far right the mouse is in the right zone. The zone is 84
+    /// wide and the key puts the mouse at 316, so a key turns by 17 where Left turns by 18.
+    fn turn_right(&mut self) {
+        let zone = &zones()[5];
+        let width = zone.x1.wrapping_sub(zone.x0);
+        let from = self.mouse.x.wrapping_sub(zone.x0);
+        if self.movement.buttons & 1 == 0 {
+            return;
+        }
+        let share = (u32::from(from << 8) / u32::from(width)) as u16;
+        let turn = self.turn_by(share);
+        if self.movement.status & 0x40 == 0 {
+            self.player.angle = self.player.angle.wrapping_add(turn);
+        }
+        self.player.angle &= 0x1FF;
+    }
+
+    /// The turners' angle: their share of `turn_speed`, halved in water but for Argonians.
+    fn turn_by(&self, share: u16) -> u16 {
+        let mut speed = self.movement.turn_speed;
+        if self.flags.world2 & 0x10 != 0 && self.player.race != 7 {
+            speed >>= 1;
+        }
+        (u32::from(share) * u32::from(speed) >> 8) as u16
+    }
+
+    /// `walk` (ACD.EXE+28F80): `speed` (scaled by `walk_accel`, which rises while a button or key
+    /// moves) along `angle`.
+    fn walk(&mut self, speed: u16, angle: u16) {
+        if self.movement.status & 0x40 != 0 {
+            return;
+        }
+        if self.movement.jump == 0 {
+            if self.movement.buttons & 1 != 0 {
+                if self.movement.accel < 0x100 {
+                    self.movement.accel += 0x20;
+                }
+            } else {
+                self.movement.accel = self.movement.accel.saturating_sub(0x40);
+            }
+        }
+        // The product's low word: MUL, then SHR AX, 8.
+        let speed = (u32::from(speed) * u32::from(self.movement.accel)) as u16 >> 8;
+        self.step_position(speed, angle);
+    }
+
+    /// `step_position` (ACD.EXE+0F8E1): x and y by twice the speed times the sine and cosine (the
+    /// product's high word), then `collide` from the old position.
+    fn step_position(&mut self, speed: u16, angle: u16) {
+        let twice = speed.wrapping_add(speed) as i16;
+        let along = |s: i16| ((i32::from(twice) * i32::from(s)) >> 16) as u16;
+        let position = &mut self.player.position;
+        position.x = position.x.wrapping_add(along(sine(angle)));
+        position.y = position.y.wrapping_add(along(sine(angle + 128)));
+        // `collide` (ACD.EXE+0F478): its tests (ACD.EXE+0F60A) aren't ported; every position is free.
+    }
+
+    /// The command keys (ACD.EXE+0481E, after `move_player`): with nothing moved this pass the walk
+    /// slows by a quarter of its full share.
+    pub fn slow_down(&mut self) {
+        if self.movement.buttons & 1 == 0
+            && self.movement.input_flags & 0x2000 == 0
+            && self.movement.jump == 0
+        {
+            self.movement.accel = self.movement.accel.saturating_sub(0x40);
+        }
+    }
+}
+
+/// A path the port doesn't have yet: the comparison shows where it matters.
+fn unported(_what: &str) {}

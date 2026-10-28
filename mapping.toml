@@ -54,6 +54,58 @@ field = "flags.world2"
 at = "world_flags2"
 
 [[map]]
+field = "player.race"
+at = "player_race"
+
+[[map]]
+field = "movement.accel"
+at = "walk_accel"
+
+[[map]]
+field = "movement.mouse_mover"
+at = "mouse_mover"
+
+[[map]]
+field = "movement.key_mover"
+at = "key_mover"
+
+[[map]]
+field = "movement.buttons"
+at = "move_buttons"
+
+[[map]]
+field = "movement.input_flags"
+at = "input_flags"
+
+[[map]]
+field = "movement.jump"
+at = "jump_state"
+
+[[map]]
+field = "movement.speed"
+at = "walk_speed"
+
+[[map]]
+field = "movement.max_speed"
+at = "max_walk_speed"
+
+[[map]]
+field = "movement.turn_speed"
+at = "turn_speed"
+
+[[map]]
+field = "movement.status"
+at = "player_status"
+
+[[map]]
+field = "mouse.x"
+at = "mouse_x"
+
+[[map]]
+field = "mouse.y"
+at = "mouse_y"
+
+[[map]]
 field = "level.header"
 at = "level_header"
 type = "u8[61]"
@@ -74,3 +126,11 @@ note = "the step world_loop is at, for its profiling marks; 0x0E at every sync p
 [[ignore]]
 at = "random_pool"
 note = "where the random pool is on the heap; null in cell (the pool unused)"
+
+[[ignore]]
+at = "sine_table"
+note = "static: the port reads it from the program (rrc_runtime::original)"
+
+[[ignore]]
+at = "move_zones"
+note = "static: the port reads it from the program (rrc_runtime::original)"

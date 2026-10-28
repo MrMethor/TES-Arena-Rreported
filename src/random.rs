@@ -32,7 +32,10 @@ mod tests {
     #[test]
     fn the_seed_advances_as_the_original_s() {
         // rrc watch cell random_seed --tick 401: 11E6902Dh, then 88B057E9h, 753473F5h, F9896211h.
-        let mut random = Random { seed: 0x11E6_902D, ..Random::default() };
+        let mut random = Random {
+            seed: 0x11E6_902D,
+            ..Random::default()
+        };
         assert_eq!(random.word(), 0x88B0);
         assert_eq!((random.word(), random.word()), (0x7534, 0xF989));
         assert_eq!(random.seed, 0xF989_6211);

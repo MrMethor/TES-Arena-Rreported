@@ -26,6 +26,30 @@ Found by the method of Rrecreate's `docs/porting.md`, "How to work": the analysi
 - `world_loop`'s step 10 copies it to `moved_position`, calls `move_player` (which calls the movement code
   through a far pointer, then the collision code `+0F9C4`, which uses `map_cell`), and copies it back.
 
+## A pass, in order
+
+`rrc pass cell --tick 404`: from the sync point (`+0A446`, `world_frame_count` + 1), `update_actors` (through
+the first `+0A8EF` dispatch, `+047FD`), the 3D view (`+0D4B4` twice, `+0C923`), `move_player`, then the
+command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the timer.
+
+## Walking
+
+- `input_frame` (`+28262`, the far pointer at `+47DB4`) runs `key_movement` (`+286D3`): an arrow key runs a
+  mover with `mouse_x`/`mouse_y` put at the edge of the mover's zone. `move_zones` (static, `+433D8`) is a 3 x 3
+  grid over the view: forward-left, forward, forward-right; turn left, none (`0x77E`), turn right; back-left,
+  back, back-right.
+- The movers: speed = (where the mouse is in the zone << 8) / the zone's size x `max_walk_speed` (30) >> 8;
+  turning the same with `turn_speed` (18). Left turns by 18 but Right by 17: the right zone is 84 wide and the
+  key puts the mouse at 316, not at its edge (319).
+- In water (`world_flags2` 0x10, set by the floor code `+0F9C4`) the walk is a quarter and the turn a half,
+  but Argonians (`player_race` 7) walk twice that and turn at full speed.
+- `walk` (`+28F80`) scales by `walk_accel` (+0x20 a pass while a key moves, up to 0x100; the command keys take
+  0x40 a pass with no movement), then `step_position` (`+0F8E1`): x += 2 x speed x sin(angle) >> 16, y with
+  cos, from the sine table at `+46A3C` (640 words; no rounding of sin gives it, so the port loads it from the
+  program), and `collide` (`+0F478`): the new position, new x with old y, old x with new y, or the old.
+- Matches from a transplant at tick 400 through tick 412 (`rrc compare cell --transplant 400 --feed
+  random,actors,creatures,map`); at 413 a wall stops y: collisions are next.
+
 ## Creatures
 
 - `actors` (ACD.EXE+3C4B3): 23 records of 28 bytes, as the save format's NPCs[15] and Enemies[8]:
