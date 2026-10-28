@@ -57,8 +57,6 @@ pub struct Movement {
     pub speed: u16,
     pub max_speed: u16,
     pub turn_speed: u16,
-    /// `player_status`: 0x40, no walking or turning.
-    pub status: u16,
 }
 
 /// The game's mouse (`mouse_x`, `mouse_y`: 320 x 200).
@@ -318,7 +316,7 @@ impl Walker<'_> {
         let mut speed = speed;
         if self.flags.world2 & 0x10 != 0 && self.flags.world2 & 0x4000 == 0 {
             speed >>= shift;
-            if self.player.race == 7 {
+            if self.player.record.race == 7 {
                 speed = speed.wrapping_add(speed);
             }
         }
@@ -364,7 +362,7 @@ impl Walker<'_> {
         }
         let share = (u32::from(from.wrapping_neg() << 8) / u32::from(width)) as u16;
         let turn = self.turn_by(share);
-        if self.movement.status & 0x40 == 0 {
+        if self.player.record.flags & 0x40 == 0 {
             self.player.angle = self.player.angle.wrapping_sub(turn);
         }
         self.player.angle &= 0x1FF;
@@ -381,7 +379,7 @@ impl Walker<'_> {
         }
         let share = (u32::from(from << 8) / u32::from(width)) as u16;
         let turn = self.turn_by(share);
-        if self.movement.status & 0x40 == 0 {
+        if self.player.record.flags & 0x40 == 0 {
             self.player.angle = self.player.angle.wrapping_add(turn);
         }
         self.player.angle &= 0x1FF;
@@ -390,7 +388,7 @@ impl Walker<'_> {
     /// The turners' angle: their share of `turn_speed`, halved in water but for Argonians.
     fn turn_by(&self, share: u16) -> u16 {
         let mut speed = self.movement.turn_speed;
-        if self.flags.world2 & 0x10 != 0 && self.player.race != 7 {
+        if self.flags.world2 & 0x10 != 0 && self.player.record.race != 7 {
             speed >>= 1;
         }
         (u32::from(share) * u32::from(speed) >> 8) as u16
@@ -399,7 +397,7 @@ impl Walker<'_> {
     /// `walk` (ACD.EXE+28F80): `speed` (scaled by `walk_accel`, which rises while a button or key
     /// moves) along `angle`.
     fn walk(&mut self, speed: u16, angle: u16) {
-        if self.movement.status & 0x40 != 0 {
+        if self.player.record.flags & 0x40 != 0 {
             return;
         }
         if self.movement.jump == 0 {

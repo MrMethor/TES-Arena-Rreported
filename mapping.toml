@@ -54,8 +54,8 @@ field = "flags.world2"
 at = "world_flags2"
 
 [[map]]
-field = "player.race"
-at = "player_race"
+field = "player.record"
+at = "player_record"
 
 [[map]]
 field = "movement.accel"
@@ -92,10 +92,6 @@ at = "max_walk_speed"
 [[map]]
 field = "movement.turn_speed"
 at = "turn_speed"
-
-[[map]]
-field = "movement.status"
-at = "player_status"
 
 [[map]]
 field = "mouse.x"
@@ -144,6 +140,10 @@ at = "player_cell"
 [[map]]
 field = "level.gone_state"
 at = "gone_state"
+
+[[map]]
+field = "hit_effects"
+at = "hit_effects"
 
 [[map]]
 field = "mouse.bounds"

@@ -9,6 +9,7 @@
 //! player's movement (`move_player`, `movement.rs`), the command keys, then the wait for the timer
 //! (`rrc pass cell --tick 404` lists it). The port starts from a transplant of the original's state.
 
+mod attack;
 mod collision;
 mod combat;
 mod movement;
@@ -26,6 +27,8 @@ struct Arena {
     player: Player,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
+    /// `hit_effects`: a hit's blood, one per actor.
+    hit_effects: Vec<Actor>,
     /// `actor_cells`: each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), 0xFFFF for none.
     actor_cells: Vec<u16>,
     /// The enemies' records (`creature_data_segment`'s), when a level has them.
@@ -54,8 +57,9 @@ struct Player {
     position: Position,
     /// 0..511: 0 south, 128 west, 256 north, 384 east.
     angle: u16,
-    /// `player_race`: 0..7, 7 the Argonians.
-    race: u8,
+    /// `player_record` (DS:01A4): the player as the creatures are; its race 7 the Argonians, its flags
+    /// 0x40 no walking or turning.
+    record: Creature,
     /// `player_flags`.
     flags: u16,
     /// `player_cell`: the player's cell as an offset in the map's segment.
@@ -78,6 +82,7 @@ struct Actor {
     /// 0xC5: dead.
     state: u8,
     frame: u8,
+    look: u8,
     /// 0x4000: not in use.
     flags: u16,
     /// Its record's offset in the creature data.
@@ -85,16 +90,36 @@ struct Actor {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Creature {
+pub struct Creature {
     seed: u32,
     race: u8,
     class: u8,
     level: u8,
     attributes: [u8; 8],
     base_attributes: [u8; 8],
+    damage_bonus: i16,
+    defence: i16,
+    to_hit: i16,
+    fight_bonus: i16,
     hp: u16,
     max_hp: u16,
     stamina: u16,
+    items: Vec<Item>,
+    experience: u32,
+    /// 0x40: no walking or turning (the player); 0x1000: a monster.
+    flags: u16,
+    flags2: u16,
+}
+
+/// An inventory slot: flags 0x40 in use, 0x80 equipped.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Item {
+    kind: u8,
+    low: u8,
+    high: u8,
+    condition: u16,
+    flags: u8,
+    material: u8,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -154,10 +179,13 @@ impl Simulation for Arena {
         Fighter {
             weapon: &mut self.weapon,
             movement: &mut self.movement,
-            player: &self.player,
+            player: &mut self.player,
             flags: &self.flags,
-            actors: &self.actors,
+            actors: &mut self.actors,
             level: &self.level,
+            creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
+            hit_effects: &mut self.hit_effects,
+            random: &mut self.random,
         }
         .weapon(tick);
         // The loop's top keeps the timer count; its wait ends when the count passes it, and a second

@@ -1,7 +1,6 @@
 # id	name	size	type	provenance	confidence	evidence
 ACD.EXE+3BB51	timer_count	2	u16	agent:claude-opus-5-5	0.9	the INT 08h handler at +0018B increments it (18.2 Hz, chained to the BIOS)
-ACD.EXE+3BBA8	player_race		u8	agent		7 doubles the speed and keeps the turning in water (world_flags2 0x10: +287BA, +28900): Argonians swim fast (UESP, OpenTESArena: races 0-7, Argonian 7); 2 (Nord) in cell
-ACD.EXE+3BFB1	player_status		u16	agent		0x40: no movement or turning (+28F80, +28900, +2895A skip)
+ACD.EXE+3BBA4	player_record	1054	creature	agent		the player's record, as the creatures' (NPCDATA): the attack (+2AA10) takes DS:01A4 as the attacker; hp at +0x59 (DS:1FD), level +6 (DS:1AA), race +4 (7 Argonian: +287BA), items from +0x6E (DS:212)
 ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
 ACD.EXE+3BFE0	input_flags		u16	agent		0x2000: a movement key moved the player this pass (+286D3 sets, clears at its start); +0481E decays walk_accel only without it
 ACD.EXE+3BFE3	jump_state		u8	agent		nonzero while jumping: +284CA adds the jump table at DS:7A58 to the height and counts it up; movement keys skip
@@ -14,6 +13,7 @@ ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_a
 ACD.EXE+3D347	weapon_frame		u16	agent		the readied weapon's animation: the crossed swords (+258A6) set 30; +038CE counts it toward 32 while input_flags 0x10 (readied), down below 30 when put away (+03B8E draws it)
 ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), -1 for none; +04009 looks a position's cell up in the enemies' 8 (from 196F)
 ACD.EXE+41F3E	attack_cooldown		u16	agent		20 after a hit (+2AAC7); +1CEE and update_actors count it (the creatures' reaction)
+ACD.EXE+41F6A	hit_effects	644	actor[23]	agent		one per actor (+027E5: the actor's offset in actors, from DS:5F6A): a hit's blood, at the actor's x and y, z -30, state the effect, look (+14) its picture's frame count | 80h
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
 ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them

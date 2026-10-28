@@ -11,8 +11,10 @@ use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
+use crate::attack::Attack;
 use crate::movement::{Movement, view_position};
-use crate::{Actor, Flags, Level, Player};
+use crate::random::Random;
+use crate::{Actor, Creature, Flags, Level, Player};
 
 /// A swing's first frame by its direction (16 of them): weapons, then kinds 7 to 9 (the fists).
 const SWINGS: u32 = 0x421BA;
@@ -39,10 +41,14 @@ pub struct Weapon {
 pub struct Fighter<'a> {
     pub weapon: &'a mut Weapon,
     pub movement: &'a mut Movement,
-    pub player: &'a Player,
+    pub player: &'a mut Player,
     pub flags: &'a Flags,
-    pub actors: &'a [Actor],
+    pub actors: &'a mut [Actor],
     pub level: &'a Level,
+    /// What the attack changes.
+    pub creatures: &'a mut [Creature],
+    pub hit_effects: &'a mut [Actor],
+    pub random: &'a mut Random,
 }
 
 impl Fighter<'_> {
@@ -107,7 +113,7 @@ impl Fighter<'_> {
     /// The swing's start (ACD.EXE+03C9F): with the right button held, the mouse's motion since its last
     /// read (INT 33h 0Bh), if it is 64 mickeys or more.
     fn swing_start(&mut self, tick: &Tick) -> bool {
-        if self.movement.status & 0x40 != 0 || self.movement.buttons & 2 == 0 {
+        if self.player.record.flags & 0x40 != 0 || self.movement.buttons & 2 == 0 {
             self.movement.input_flags &= !4;
             return false;
         }
@@ -141,6 +147,7 @@ impl Fighter<'_> {
         }
         let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
         let mut hits = 0;
+        let mut enemies = Vec::new();
         for (i, actor) in self.actors.iter().enumerate() {
             if actor.flags & 0x4000 != 0 || actor.state == 0xC5 || actor.state == gone {
                 continue;
@@ -162,8 +169,24 @@ impl Fighter<'_> {
             if i < 15 {
                 unported("hitting an NPC (ACD.EXE+03AED)");
             } else {
-                unported("the attack (ACD.EXE+2AA10)");
+                // ACD.EXE+03B6D: its check of which side the player is on (ACD.EXE+03D17) is lost to an
+                // XOR that clears the carry: the attack always gets 0.
+                enemies.push(i);
             }
+        }
+        for i in enemies {
+            let player = &mut *self.player;
+            Attack {
+                player: &mut player.record,
+                player_flags: &mut player.flags,
+                creatures: &mut *self.creatures,
+                actors: &mut *self.actors,
+                hit_effects: &mut *self.hit_effects,
+                random: &mut *self.random,
+                attack_cooldown: &mut self.weapon.attack_cooldown,
+                weapon_type: self.weapon.r#type,
+            }
+            .attack(i);
         }
         if hits == 0 {
             unported("a swing at the cell in front (ACD.EXE+03D43): doors and flats");

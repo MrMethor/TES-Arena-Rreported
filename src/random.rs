@@ -23,6 +23,23 @@ impl Random {
     pub fn word(&mut self) -> u16 {
         self.advance()
     }
+
+    /// ACD.EXE+06EEE: `low` + a word % (`high` - `low`). (The original divides by zero, and stops,
+    /// when they are equal; no caller ported here does that.)
+    pub fn range(&mut self, low: u16, high: u16) -> u16 {
+        let word = self.word();
+        low.wrapping_add(word % high.wrapping_sub(low).max(1))
+    }
+
+    /// ACD.EXE+16EE7: a word % `n`.
+    pub fn below(&mut self, n: u16) -> u16 {
+        self.range(0, n)
+    }
+
+    /// ACD.EXE+16EB2: a word % 100.
+    pub fn percent(&mut self) -> u16 {
+        self.word() % 100
+    }
 }
 
 #[cfg(test)]

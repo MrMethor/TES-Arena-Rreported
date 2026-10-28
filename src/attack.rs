@@ -1,0 +1,396 @@
+//! The player's attack on an actor in reach (ACD.EXE+2AA10, from the weapon's swing): a hit location, a
+//! to-hit roll, then the damage, taken off the creature's hit points; at none left, the kill.
+//!
+//! The rolls, in the generator's order: the location (a word % 20), the hit (% 256), a critical's
+//! percentage (classes with bit 0x40), the damage (the weapon's range, or the fists'). The chance: the
+//! level difference times 5 (as a share of 256, ACD.EXE+17474), plus 128 and the fight bonuses, less the
+//! defender's armor at the location, plus to-hit less defence; at least the player's level / 100 of 256
+//! and 51.
+//!
+//! Ported: the fists against monsters without items (as in the start dungeon). Not yet: weapons and
+//! their wear, armor, the immunities to a weapon's material, NPC defenders, the rings, the hit's blood
+//! picture's frame count (from its graphics), and the soul gem.
+
+use rrc_runtime::original::program;
+
+use crate::random::Random;
+use crate::{Actor, Creature};
+
+/// The creatures' records' size in their segment.
+const RECORD: u16 = 1054;
+/// The hit locations' table (DS:8291), the fists' damage ranges (DS:8270) and the hit effect by
+/// monster race (DS:82A3).
+const LOCATIONS: u32 = 0x43C91;
+const FIST_DAMAGE: u32 = 0x43C70;
+const EFFECT_BY_RACE: u32 = 0x43CA3;
+
+/// What the attack sees and changes.
+pub struct Attack<'a> {
+    /// The player's record (DS:01A4), the attacker.
+    pub player: &'a mut Creature,
+    /// `player_flags` (DS:5CA): a kill sets 0x100.
+    pub player_flags: &'a mut u16,
+    /// The creature segment's records: the defender's, and record 0, which the immunity checks read.
+    pub creatures: &'a mut [Creature],
+    pub actors: &'a mut [Actor],
+    pub hit_effects: &'a mut [Actor],
+    pub random: &'a mut Random,
+    pub attack_cooldown: &'a mut u16,
+    pub weapon_type: i8,
+}
+
+impl Attack<'_> {
+    /// ACD.EXE+2AA10: the player attacks actor `actor` (an enemy).
+    pub fn attack(&mut self, actor: usize) {
+        let data = self.actors[actor].data;
+        if data % RECORD != 0 {
+            unported("a defender record not at a record's start");
+            return;
+        }
+        let defender = usize::from(data / RECORD);
+        let location = self.location();
+        if !self.hit(defender, location) {
+            // A miss's sound (ACD.EXE+23BCA).
+            return;
+        }
+        // The immunities (ACD.EXE+2ACA8, +2ACEB) read creature record 0, not the defender: a monster of
+        // races 11h to 13h, or 14h and up, needs a weapon of a material.
+        let first = &self.creatures[0];
+        if first.flags & 0x1000 != 0 && first.race >= 0x11 {
+            unported("a monster immune to the weapon (ACD.EXE+2ACA8)");
+        }
+        // The hit's sound, then its blood (ACD.EXE+027E5).
+        let race = self.creatures[defender].race;
+        let effect = if self.creatures[defender].flags & 0x1000 != 0 {
+            let index = if race.wrapping_sub(1) == 0x29 {
+                0x17
+            } else {
+                race.wrapping_sub(1)
+            };
+            program().bytes(EFFECT_BY_RACE + u32::from(index), 1)[0]
+        } else {
+            0x18
+        };
+        self.blood(actor, effect);
+        let multiplier = self.multiplier();
+        let mut damage = self.damage(multiplier);
+        // ACD.EXE+2AD35: halved against record 0 if a monster of race 7, for weapon types 1, 5 and 6.
+        let first = &self.creatures[0];
+        if first.flags & 0x1000 != 0 && first.race == 7 && [1, 5, 6].contains(&self.weapon_type) {
+            damage >>= 1;
+        }
+        if self.creatures[defender]
+            .items
+            .iter()
+            .any(|i| i.flags & 0x40 != 0)
+        {
+            unported("the defender's armor's wear (ACD.EXE+2AE7E)");
+        }
+        // ACD.EXE+2B2EC: the rings that triple the damage or else act (kinds 85h, 88h).
+        if self.equipped(0x85) || self.equipped(0x88) {
+            unported("a ring's damage (ACD.EXE+2B2EC)");
+        }
+        let target = &mut self.creatures[defender];
+        target.hp = target.hp.wrapping_sub(damage);
+        // ACD.EXE+2B366: a ring (84h) gives the player half the damage.
+        if self.equipped(0x84) {
+            let p = &mut *self.player;
+            p.hp = p.hp.wrapping_add((damage as i16 >> 1) as u16);
+            p.hp = p.hp.min(p.max_hp);
+        }
+        // ACD.EXE+2B0B0.
+        if self.player.flags2 & 2 != 0 {
+            unported("ACD.EXE+2D11A");
+        }
+        if (self.creatures[defender].hp as i16) <= 0 {
+            self.kill(defender, actor);
+        } else if *self.player_flags & 0x40 != 0 {
+            unported("a soul gem (ACD.EXE+2B1B4)");
+        }
+        *self.attack_cooldown = 20;
+    }
+
+    /// ACD.EXE+2B097: where the blow lands, 0 to 7, by a word % 20.
+    fn location(&mut self) -> u16 {
+        let roll = self.random.below(20) as u8;
+        let table = program().bytes(LOCATIONS, 7);
+        table.iter().position(|&t| roll <= t).unwrap_or(7) as u16
+    }
+
+    /// The to-hit roll (ACD.EXE+2AF9B).
+    fn hit(&mut self, defender: usize, location: u16) -> bool {
+        let p = &*self.player;
+        let d = &self.creatures[defender];
+        // ACD.EXE+2B048: the levels' difference (bytes), the fight bonuses.
+        let levels = i16::from((p.level as i8).wrapping_sub(d.level as i8)).wrapping_mul(5);
+        let mut chance = share(levels)
+            .wrapping_add(0x80)
+            .wrapping_add(p.fight_bonus.wrapping_sub(d.fight_bonus));
+        if p.flags & 0x1000 == 0 && [1, 3, 5].contains(&p.race) {
+            chance = chance.wrapping_add(share(i16::from(p.level)));
+        }
+        // ACD.EXE+2B01F: less the defender's armor at the location (ACD.EXE+1945C).
+        if d.items.iter().any(|i| i.flags & 0x40 != 0) {
+            unported("the defender's armor (ACD.EXE+1945C)");
+        }
+        let _ = location;
+        chance = chance
+            .wrapping_sub(share(0))
+            .wrapping_add(p.to_hit.wrapping_sub(d.defence));
+        let roll = self.random.below(0x100) as i16;
+        if d.flags & 0x1000 == 0 {
+            unported("an NPC defender's chance (ACD.EXE+2AFC1)");
+        }
+        // At least the player's level as a share of 256, and 51.
+        let least = ((u16::from(self.player.level) << 8) / 100 + 0x33) as i16;
+        roll < chance.max(least)
+    }
+
+    /// ACD.EXE+2B262: the damage's multiplier: 3 for a critical blow, which classes with bit 0x40 roll for.
+    fn multiplier(&mut self) -> u16 {
+        let class = self.player.class;
+        if class & 0x40 == 0 {
+            return 1;
+        }
+        let mut times: u16 = match class & 0x1F {
+            0..=9 => 1,
+            0x0A => 2,
+            _ if class == 0x4D || class == 0xCB => {
+                unported("the critical blows of classes 4Dh and CBh");
+                3
+            }
+            _ => 1,
+        };
+        // ACD.EXE+1921E: a weapon of three kinds (3276:6CC0) never criticals; the fists aren't one.
+        if self.weapon().is_some() {
+            unported("a weapon's critical blow (ACD.EXE+1921E)");
+        }
+        let mut level = u16::from(self.player.level);
+        if class == 0x4C {
+            times = 3;
+            level >>= 1;
+        }
+        let chance = times.wrapping_mul(level);
+        if self.random.percent() >= chance {
+            return 1;
+        }
+        // ACD.EXE+2972C says so.
+        3
+    }
+
+    /// ACD.EXE+2AEB5: the damage roll, the player's damage bonus, times the multiplier.
+    fn damage(&mut self, multiplier: u16) -> u16 {
+        let (low, high) = match self.weapon() {
+            Some(_) => {
+                unported("a weapon's damage (ACD.EXE+2AECD) and wear (ACD.EXE+2AB8C)");
+                (1, 2)
+            }
+            // ACD.EXE+2AF66: the fists, or gauntlets (an equipped item of category 1 and class 0).
+            None => {
+                if self.find_equipped(1, 0).is_some() {
+                    unported("gauntlets (ACD.EXE+2AF7B)");
+                }
+                let range = program().bytes(FIST_DAMAGE + 2, 2);
+                (u16::from(range[0]), u16::from(range[1]))
+            }
+        };
+        let roll = self.random.range(low, high);
+        let damage = roll
+            .wrapping_add(self.player.damage_bonus as u16)
+            .wrapping_mul(multiplier);
+        if self.player.class == 0x0E {
+            unported("class 0Eh's blow (ACD.EXE+2AF35)");
+        }
+        damage
+    }
+
+    /// ACD.EXE+027E5: a hit's blood on the actor's spot, 30 above its feet.
+    fn blood(&mut self, actor: usize, effect: u8) {
+        let (x, y) = (self.actors[actor].x, self.actors[actor].y);
+        let e = &mut self.hit_effects[actor];
+        e.x = x;
+        e.z = -30;
+        e.y = y;
+        e.state = effect;
+        e.flags = 0x100;
+        e.frame = 0;
+        // Its picture's frame count | 80h, from the picture loaded for it (ACD.EXE+05C8A): the graphics
+        // aren't the port's yet.
+        unported("the blood picture's frame count");
+    }
+
+    /// The kill (ACD.EXE+2B106 and ACD.EXE+2B0B0): the creature drops its items, is marked dead (its
+    /// actor's state C5h), and the player gains its experience.
+    fn kill(&mut self, defender: usize, actor: usize) {
+        let target = &mut self.creatures[defender];
+        if target.flags & 0x80 == 0 && target.flags & 0x100 != 0 {
+            return;
+        }
+        if target.flags & 0x1000 == 0 || (target.race != 0x0E && target.race != 0x16) {
+            // ACD.EXE+2EC54: what refers to it lets go (DS:0660, 16 entries); its flags' low byte clears.
+            target.flags &= 0xFF00;
+        }
+        // ACD.EXE+2B19E: its items unequipped and dropped.
+        for item in &mut target.items {
+            item.flags = item.flags & 0x7F | 2;
+        }
+        if *self.player_flags & 0x40 != 0 {
+            unported("a soul gem (ACD.EXE+2B13F)");
+        }
+        target.flags |= 0x100;
+        let experience = target.experience;
+        if target.flags & 0x1000 != 0 {
+            let a = &mut self.actors[actor];
+            a.state = 0xC5;
+            a.frame = 0;
+            // ACD.EXE+02858: a corpse in a door's cell moves to its side.
+            unported("a corpse in a door's cell (ACD.EXE+02858), if it is in one");
+        }
+        if target.flags & 0x80 != 0 && target.race != 0x17 && (target.max_hp as i16) > 0 {
+            return;
+        }
+        self.player.experience = self.player.experience.wrapping_add(experience);
+        *self.player_flags |= 0x100;
+    }
+
+    /// ACD.EXE+18E50: the player's weapon: among the first slots, as many as the items in use, an
+    /// equipped item of class 1.
+    fn weapon(&self) -> Option<usize> {
+        let in_use = self
+            .player
+            .items
+            .iter()
+            .filter(|i| i.flags & 0x40 != 0)
+            .count();
+        self.player
+            .items
+            .iter()
+            .take(in_use)
+            .position(|i| i.flags & 0x80 != 0 && (i.flags & 0x0C) >> 2 == 1)
+    }
+
+    /// ACD.EXE+18D89: an equipped item of the category and class among the first slots in use.
+    fn find_equipped(&self, category: u8, class: u8) -> Option<usize> {
+        let in_use = self
+            .player
+            .items
+            .iter()
+            .filter(|i| i.flags & 0x40 != 0)
+            .count();
+        self.player.items.iter().take(in_use).position(|i| {
+            i.flags & 0x40 != 0
+                && item_category(i.kind) == Some(category)
+                && (i.flags & 0x0C) >> 2 == class
+                && i.flags & 0x80 != 0
+        })
+    }
+
+    /// ACD.EXE+195AD: whether an equipped item is of kind `kind`.
+    fn equipped(&self, kind: u8) -> bool {
+        self.player
+            .items
+            .iter()
+            .any(|i| i.flags & 0x80 != 0 && i.kind == kind)
+    }
+}
+
+/// ACD.EXE+18ED6: an item's category: its kind, or for kinds 80h and up a table's (DS:36DD); none if
+/// that is negative.
+fn item_category(kind: u8) -> Option<u8> {
+    if kind & 0x80 == 0 {
+        return Some(kind);
+    }
+    let c = program().bytes(0x3F0DD + u32::from(kind & 0x7F), 1)[0] as i8;
+    (c >= 0).then_some(c as u8)
+}
+
+/// ACD.EXE+17474: `x` percent as a share of 256, rounded half away from zero.
+fn share(x: i16) -> i16 {
+    let scaled = i32::from(x) * 256;
+    let (q, r) = (scaled / 100, scaled % 100);
+    let q = if r.abs() >= 50 {
+        if x >= 0 { q + 1 } else { q - 1 }
+    } else {
+        q
+    };
+    q as i16
+}
+
+/// A path the port doesn't have yet: the comparison shows where it matters.
+fn unported(_what: &str) {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Item;
+
+    /// Tick 605 of the cell session: the fifth swing's attack on actor 16, a rat (creature record 1,
+    /// 6 hit points), from the seed the creatures' draws left (rrc watch cell random_seed --tick 605).
+    /// It reads the program's tables: run with RRC_PROGRAM set (rrc does), else it says so and passes.
+    #[test]
+    fn the_fifth_swing_hits_the_rat_for_3() {
+        if std::env::var_os("RRC_PROGRAM").is_none() {
+            eprintln!("RRC_PROGRAM isn't set: the attack's test needs the original's tables");
+            return;
+        }
+        let rat = |hp: u16, experience: u32| Creature {
+            race: 1,
+            level: 1,
+            damage_bonus: -5,
+            defence: -38,
+            to_hit: -38,
+            fight_bonus: 50,
+            hp,
+            max_hp: hp,
+            experience,
+            flags: 0x1000,
+            items: vec![Item::default(); 40],
+            ..Creature::default()
+        };
+        let mut items = vec![Item::default(); 40];
+        items[0] = Item { kind: 2, low: 1, high: 8, condition: 300, flags: 0x44, material: 255 };
+        let mut player = Creature {
+            race: 2,
+            class: 0xC9,
+            level: 0,
+            damage_bonus: 1,
+            defence: -23,
+            to_hit: -23,
+            fight_bonus: 50,
+            hp: 25,
+            max_hp: 29,
+            experience: 700,
+            flags: 0x4000,
+            items,
+            ..Creature::default()
+        };
+        let mut creatures = vec![rat(4, 55), rat(6, 65)];
+        let mut actors = vec![Actor::default(); 23];
+        actors[16] = Actor { x: 2952, y: 3315, data: 1054, state: 0xC0, ..Actor::default() };
+        let mut effects = vec![Actor::default(); 23];
+        let mut random = Random { seed: 0xE4A0_02C9, ..Random::default() };
+        let (mut flags, mut cooldown) = (0x2008, 0);
+        Attack {
+            player: &mut player,
+            player_flags: &mut flags,
+            creatures: &mut creatures,
+            actors: &mut actors,
+            hit_effects: &mut effects,
+            random: &mut random,
+            attack_cooldown: &mut cooldown,
+            weapon_type: 9,
+        }
+        .attack(16);
+        assert_eq!(random.seed, 0xBF48_D159, "four draws: location, hit, critical, damage");
+        assert_eq!((creatures[1].hp, cooldown), (3, 20));
+        assert_eq!((effects[16].x, effects[16].y, effects[16].z, effects[16].state), (2952, 3315, -30, 24));
+    }
+
+    #[test]
+    fn a_share_rounds_half_away_from_zero() {
+        assert_eq!(share(-5), -13, "-12.8");
+        assert_eq!(share(5), 13);
+        assert_eq!(share(0), 0);
+        assert_eq!(share(2), 5, "5.12");
+    }
+}
