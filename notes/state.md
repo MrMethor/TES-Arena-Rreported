@@ -47,8 +47,34 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   0x40 a pass with no movement), then `step_position` (`+0F8E1`): x += 2 x speed x sin(angle) >> 16, y with
   cos, from the sine table at `+46A3C` (640 words; no rounding of sin gives it, so the port loads it from the
   program), and `collide` (`+0F478`): the new position, new x with old y, old x with new y, or the old.
-- Matches from a transplant at tick 400 through tick 412 (`rrc compare cell --transplant 400 --feed
-  random,actors,creatures,map`); at 413 a wall stops y: collisions are next.
+- Each arrow key is read where its own instruction reads it (`+286ED` Up, `+28713` Down, `+28737` Left,
+  `+28777` Right, Ctrl at `+2873E`/`+2877E`): a key pressed during the pass is seen by the later reads only.
+
+## Collisions
+
+- `collide` (`+0F478`) tries the new position, the new x with the old y, the old x with the new y, else
+  keeps the old. `test_position` (`+0F60A`) asks `creature_in_cell` (`+04009`, through the far pointer at
+  DS:CD6A) whether an enemy stands in the cell (`actor_cells`, which `update_actors` fills), then builds
+  `collision_grid`: the cell's 16 x 16 sub-cells (8 units) with the 3 x 3 cells' shapes stamped in, shifted
+  11 sub-cells toward it (13 for creatures), so walls keep the player 40 units off. Walls are full squares,
+  closed doors too, flats a diamond if their record (`flat_records` + `flat_base`) says solid, `Dxxx` the
+  diagonals. The tables are static (`collision_neighbours`, `collision_shapes`).
+- Quirk: `creature_in_cell` reads AX and BX as the previous test left them, so only the first candidate is
+  checked against the creatures (the port keeps it).
+- A wall in `exit_walls` changes the level; one in `special_walls`, faced (`+0F913`), acts (`cb6a`).
+
+## The mouse
+
+- `update_mouse` (`+08FC8`): INT 33h 03h (`read_mouse`, `+09012`): the buttons into `move_buttons`, x / 2 and
+  y into `mouse_x`/`mouse_y`, kept in `mouse_bounds`. `mouse_buttons` (`+28FE5`) notes the buttons released
+  this pass (`buttons_released`). The mouse at or below `view_bottom` is on the bar: a release there runs the
+  button under it (9 rectangles at DS:5BD2); the crossed swords (`+258A6`) toggle `input_flags` 0x10.
+
+## Where it stands
+
+From a transplant at tick 400, with the creatures' state, the generator, the map and the flats' table fed
+(`rrc compare cell --transplant 400 --feed random,actors,actor_cells,creatures,map,level.flats`), walking,
+turning and collisions match through tick 556; then the mouse moves to the crossed swords.
 
 ## Creatures
 

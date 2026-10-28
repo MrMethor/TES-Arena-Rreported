@@ -7,16 +7,23 @@ ACD.EXE+3BFE3	jump_state		u8	agent		nonzero while jumping: +284CA adds the jump 
 ACD.EXE+3C436	level_file_name	13		agent:claude-opus-5-5	0.7	holds start.mif in the cell session; read at +21CE2 to choose city, town or wilderness by its first letter
 ACD.EXE+3C4B3	actors	644	actor[23]	agent:claude-opus-5-5	0.8	update_actors loops 23 records of 28 bytes from DS:0AB3, skipping flags & 0x4000; [0..14] are NPCs (below DS:0C57), [15..22] enemies; a run: two rats at [15] (2404,0,3438) and [16]; prior-art:OpenTESArena save formats (NPCs[15], Enemies[8] NPCSPRITE, 28 bytes)
 ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_actors loads FS from it to read actor.data's record (+0199F, +019C8); a run: segment 6B4E, the rats' records at offsets 0 and 041E (1054) with hp 4/4 and 6/6; prior-art:OpenTESArena save formats (NPCDATA, 1054 bytes)
+ACD.EXE+3D347	weapon_frame		u16	agent		the readied weapon's animation: the crossed swords (+258A6) set 30; +038CE counts it toward 32 while input_flags 0x10 (readied), down below 30 when put away (+03B8E draws it)
+ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), -1 for none; +04009 looks a position's cell up in the enemies' 8 (from 196F)
+ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
+ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them
 ACD.EXE+433D8	move_zones	108		agent		9 records of 12 bytes, a 3x3 grid over the view: mover, cursor, x0, y0, x1, y1 (+28542 finds the mouse's; the movers read their zone's edges); static, in the load image
 ACD.EXE+43446	walk_accel		u16	agent		+28F80 scales a mover's speed by it (MUL, SHR 8): +0x20 a pass up to 0x100 while move_buttons bit 0, else -0x40 to 0; +0481E takes 0x40 a pass with no movement (rrc watch cell, ticks 403-404)
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
+ACD.EXE+44974	mouse_bounds	8	u16[4]	agent		x min, x max, y min, y max: +08FC8 clamps mouse_x and mouse_y into them after each read (written by +053AE)
 ACD.EXE+44992	mouse_x		u16	agent		the game's mouse x (320 wide): the movers read it; +286D3 sets it to a zone edge around a key's mover
 ACD.EXE+44994	mouse_y		u16	agent		the game's mouse y: the movers read it; +286D3 sets it to 0 (forward) or 0x90 (back) around a key's mover
 ACD.EXE+44BEE	random_pool	4	far	agent:claude-opus-5-5	0.6	random_word reads words through it while random_pool_left > 0; random_reseed allocates it
 ACD.EXE+44BF2	random_pool_left	2	u16	agent:claude-opus-5-5	0.6	random_word counts it down and refills it from random_pool_size
 ACD.EXE+44BF4	random_pool_size	2	u16	agent:claude-opus-5-5	0.6	random_reseed sets it to AX/2
 ACD.EXE+44BF6	random_seed	4	u32	agent:claude-opus-5-5	0.9	random_advance multiplies it by 0x6D002D (7143469) in 16-bit halves (+06E13..+06E31); prior-art:OpenTESArena ArenaRandom (value *= 7143469, result the high word); a run: 2605EF6D to 4B261271 in 3 s is 75 draws
+ACD.EXE+44C9E	collision_grid	256		agent		the 16 x 16 sub-cells (8 units) of a position's cell: +0FB3A clears it and stamps the 3 x 3 cells' shapes; +0F697 reads the position's sub-cell
+ACD.EXE+46314	clip_rect	8	u16[4]	agent		the drawing clip, x0 y0 x1 y1: +0A5D1 saves it (DS:BA58) and sets the 3D view's (view_rect) around the view's drawing and move_player, +0A606 restores it; the mouse zones (+285DC) compare mouse_y with its y1
 ACD.EXE+46646	key_queue	111		agent:claude-opus-5-5	0.6	keyboard_interrupt: overflow flag +AC46, write pointer +AC48, end +AC4A, ring +AC4C..+ACAF, count +ACB0, E0 flag +ACB2, last scan code +ACB4 (+071C8..+07273)
 ACD.EXE+466B5	key_down	128	u8[128]	agent:claude-opus-5-5	0.85	keyboard_interrupt writes FF (press) or 00 (release) at +ACB5+scan code (+0728B); the walkthrough's arrows land at +466FD..
 ACD.EXE+469F9	move_buttons		u8	agent		bit 0: the movement runs from input this pass; +286D3 sets it to 1 around the key movers, +28F80 accelerates while it is set
@@ -25,12 +32,19 @@ ACD.EXE+4744B	world_loop_step	1	u8	agent:claude-opus-5-5	0.6	world_loop sets it 
 ACD.EXE+47460	pass_start_count	2	u16	agent:claude-opus-5-5	0.8	world_loop copies timer_count here at its top (+0A2B7) and waits until timer_count passes it (+0A428)
 ACD.EXE+47462	player_position	6	position	agent:claude-opus-5-5	0.8	rrc search cell: changes while walking (ticks 78-88, 104-118, 146-161), not while turning or standing; world_loop step 10 copies it to moved_position, calls move_player, copies it back (+0A3AA..+0A3BE); y stays 60
 ACD.EXE+47D42	level_header	61		agent:claude-opus-5-5	0.7	load_level reads START.MIF's 61-byte MHDR into it (rrc files cell --file START.MIF); prior-art:OpenTESArena save formats (LevelHeader, MIFHEADER, 61 bytes)
+ACD.EXE+47D8E	flat_base		u16	agent		the level's flats start at this record of flat_records (+0FB81 adds it to a flat's index; written by +22014)
 ACD.EXE+47D92	turn_speed		u16	agent		the turners' full speed (+28900, +2895A; 18 in the cell session)
 ACD.EXE+47D98	world_flags	2	u16	agent:claude-opus-5-5	0.6	world_loop leaves its loop when 0x80 is set (+0A3C5, +0A453); move_player sets and clears 0x2000, 0x800 (+0F587, +0FA8C)
 ACD.EXE+47D9A	world_flags2	2	u16	agent:claude-opus-5-5	0.6	world_loop waits for the timer a second time unless 0x400 is set (+0A431); in cell's dungeon passes it is set: pass_start_count is the timer of the tick before, not one more
+ACD.EXE+47D9C	view_rect	8	u16[4]	agent		the 3D view's rectangle, x0 y0 x1 y1 (y1 146): +0A5D1 makes it the clip; the mouse at or below its y1 is on the bar
 ACD.EXE+47DD0	moved_position	6	position	agent:claude-opus-5-5	0.7	world_loop copies player_position here, calls move_player (+0F57C), copies it back (+0A3AA..+0A3BE)
 ACD.EXE+47DDA	player_angle	2	u16	agent:claude-opus-5-5	0.75	rrc search cell: less while turning left (ticks 64-76, 94-100), more while turning right (123-130), the same while walking or standing; 494 to 296 in 2.4 s of left
+ACD.EXE+48317	special_walls	16		agent		wall values +0F76F looks up (REPNE SCASB) when one is hit: found and faced, move_player acts on it (cb6a)
+ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when walked into (+0F76F compares the hit wall with each)
 ACD.EXE+486BA	walk_speed		u16	agent		a mover's speed before walk_accel (+287BA: (zone offset << 8 / zone height) * max_walk_speed >> 8)
 ACD.EXE+486BC	world_frame_count	2	u16	agent:claude-opus-5-5	0.7	world_loop increments it once a pass, after the wait (+0A446)
 ACD.EXE+486BE	max_walk_speed		u16	agent		the movers' full speed (30 in the cell session)
+ACD.EXE+4879E	flat_records	1280		agent		5 bytes a flat, +3 bit 0 solid (+0FB81 tests [cda1 + 5 * (index + flat_base)]); +0468B sets bit 2 of the first flat_base - 16 at load
 ACD.EXE+49206	level_map_segment	2	segment	agent:claude-opus-5-5	0.8	map_cell (+0F565) loads FS from it and reads the word at (y>>7)*256 + (x>>7)*2: a 128x128 grid; a run: the start level's 50x50 walls, door (B010 at 4,23) and flats, which screenshots confirm
+ACD.EXE+49DA2	collision_shapes	1024		agent		four 16 x 16 shapes (+0FB81 picks): full, a flat's diamond, the two diagonals; static
+ACD.EXE+4A1B8	collision_neighbours	108		agent		two tables of 9 (columns, rows, map offset): the 3 x 3 cells whose shapes +0FB3A stamps, shifted by 11 sub-cells (13 for creatures, E3A1 set); static

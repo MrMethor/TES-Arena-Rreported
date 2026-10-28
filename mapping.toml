@@ -106,6 +106,49 @@ field = "mouse.y"
 at = "mouse_y"
 
 [[map]]
+field = "weapon.frame"
+at = "weapon_frame"
+
+[[map]]
+field = "mouse.bounds"
+at = "mouse_bounds"
+
+[[map]]
+field = "mouse.released"
+at = "buttons_released"
+
+[[map]]
+field = "mouse.before"
+at = "buttons_before"
+
+[[map]]
+field = "level.view_rect"
+at = "view_rect"
+
+[[map]]
+field = "actor_cells"
+at = "actor_cells"
+
+[[map]]
+field = "level.flat_base"
+at = "flat_base"
+
+[[map]]
+field = "level.flats"
+at = "flat_records"
+type = "u8[1280]"
+
+[[map]]
+field = "level.exit_walls"
+at = "exit_walls"
+type = "u8[2]"
+
+[[map]]
+field = "level.special_walls"
+at = "special_walls"
+type = "u8[16]"
+
+[[map]]
 field = "level.header"
 at = "level_header"
 type = "u8[61]"
@@ -134,3 +177,19 @@ note = "static: the port reads it from the program (rrc_runtime::original)"
 [[ignore]]
 at = "move_zones"
 note = "static: the port reads it from the program (rrc_runtime::original)"
+
+[[ignore]]
+at = "collision_neighbours"
+note = "static: the port reads it from the program"
+
+[[ignore]]
+at = "collision_shapes"
+note = "static: the port reads it from the program"
+
+[[ignore]]
+at = "collision_grid"
+note = "collide's scratch: rebuilt for every position tested"
+
+[[ignore]]
+at = "clip_rect"
+note = "the drawing clip: the view's rectangle (view_rect) while the view and move_player run, the screen at the sync point"

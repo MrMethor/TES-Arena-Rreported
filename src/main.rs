@@ -9,13 +9,14 @@
 //! player's movement (`move_player`, `movement.rs`), the command keys, then the wait for the timer
 //! (`rrc pass cell --tick 404` lists it). The port starts from a transplant of the original's state.
 
+mod collision;
 mod movement;
 mod random;
 
 use rrc_runtime::{Simulation, Tick};
 use serde::{Deserialize, Serialize};
 
-use movement::{Mouse, Movement, Walker};
+use movement::{Mouse, Movement, Walker, Weapon};
 use random::Random;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -23,6 +24,8 @@ struct Arena {
     player: Player,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
+    /// `actor_cells`: each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), 0xFFFF for none.
+    actor_cells: Vec<u16>,
     /// The enemies' records (`creature_data_segment`'s), when a level has them.
     creatures: Option<Vec<Creature>>,
     /// The level's 128 x 128 cells, by row (y) then column (x).
@@ -31,6 +34,7 @@ struct Arena {
     clock: Clock,
     flags: Flags,
     movement: Movement,
+    weapon: Weapon,
     mouse: Mouse,
     level: Level,
 }
@@ -99,6 +103,15 @@ struct Clock {
 struct Level {
     header: Vec<u8>,
     file_name: Vec<u8>,
+    /// `flat_base`: the level's flats start at this record of `flats`.
+    flat_base: u16,
+    /// `flat_records`: 5 bytes a flat; +3 bit 0, solid.
+    flats: Vec<u8>,
+    /// `view_rect`: the 3D view's x0, y0, x1, y1 (the drawing clip while move_player runs).
+    view_rect: Vec<u16>,
+    /// Walls that change the level, and walls that act when faced.
+    exit_walls: Vec<u8>,
+    special_walls: Vec<u8>,
 }
 
 impl Simulation for Arena {
@@ -115,9 +128,13 @@ impl Simulation for Arena {
         self.flags.world &= !0x2000;
         let mut walker = Walker {
             movement: &mut self.movement,
+            weapon: &mut self.weapon,
             mouse: &mut self.mouse,
             player: &mut self.player,
             flags: &mut self.flags,
+            map: self.map.as_deref().unwrap_or(&[]),
+            level: &self.level,
+            actor_cells: &self.actor_cells,
         };
         walker.input_frame(tick);
         // The command keys (ACD.EXE+0481E, through ACD.EXE+0A8EF).

@@ -5,15 +5,16 @@
 //!
 //! The movers take their speed from where the mouse is in their zone of the view (`move_zones`, a 3 x 3
 //! grid); an arrow key runs one with the mouse put at the zone's edge, for its full speed. Ported so far:
-//! the arrow keys, the mouse zones' choice, walking and turning. Not yet: collisions (`collide`
-//! ACD.EXE+0F478 takes every new position as free), jumping, swimming's bobbing, the mouse movers
-//! with a button held, and what `move_player` does after `input_frame` (ACD.EXE+0F9C4, doors).
+//! the arrow keys, the mouse zones' choice, walking and turning, and collisions (`collision.rs`). Not
+//! yet: jumping, swimming's bobbing, the mouse movers with a button held, and what `move_player` does
+//! after `input_frame` (ACD.EXE+0F9C4, the floor; doors).
 
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
-use crate::{Flags, Player};
+use crate::collision::Collider;
+use crate::{Flags, Level, Player};
 
 /// `mouse_mover`'s value when the mouse's zone moves nothing (the middle one): ACD.EXE+289DE.
 const NO_MOVER: u16 = 0x77E;
@@ -32,6 +33,9 @@ const KEY_CTRL: usize = 29;
 const SINE_TABLE: u32 = 0x46A3C;
 /// `move_zones`: 9 zones of 6 words, mover, cursor, x0, y0, x1, y1.
 const MOVE_ZONES: u32 = 0x433D8;
+/// The bar's buttons (DS:5BD2): 9 of x0, y0, x1, y1 and the handler (near, in segment 3542h).
+const BAR_BUTTONS: u32 = 0x415D2;
+const CROSSED_SWORDS: u16 = 0x486;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Movement {
@@ -56,11 +60,24 @@ pub struct Movement {
     pub status: u16,
 }
 
-/// The game's mouse position (`mouse_x`, `mouse_y`), 320 x 200.
+/// The game's mouse (`mouse_x`, `mouse_y`: 320 x 200).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Mouse {
     pub x: u16,
     pub y: u16,
+    /// `mouse_bounds`: x min, x max, y min, y max.
+    pub bounds: Vec<u16>,
+    /// `buttons_released`: the left (0) and right (1) button released this pass.
+    pub released: Vec<u8>,
+    /// `buttons_before`: the buttons at the pass's first read.
+    pub before: u8,
+}
+
+/// The readied weapon.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Weapon {
+    /// `weapon_frame`: its animation, 30 when readied.
+    pub frame: u16,
 }
 
 /// A zone of `move_zones`.
@@ -95,15 +112,22 @@ fn sine(angle: u16) -> i16 {
 /// What `input_frame` (ACD.EXE+28262) and the walking it runs see and change.
 pub struct Walker<'a> {
     pub movement: &'a mut Movement,
+    pub weapon: &'a mut Weapon,
     pub mouse: &'a mut Mouse,
     pub player: &'a mut Player,
     pub flags: &'a mut Flags,
+    /// What collisions read.
+    pub map: &'a [u16],
+    pub level: &'a Level,
+    pub actor_cells: &'a [u16],
 }
 
 impl Walker<'_> {
     /// `input_frame` (ACD.EXE+28262), its movement.
     pub fn input_frame(&mut self, tick: &Tick) {
+        // ACD.EXE+290B8 draws the bars of health, fatigue and magic.
         self.movement.input_flags &= !0x40;
+        self.mouse_buttons(tick);
         self.flags.world &= !0x200;
         // ACD.EXE+284CA: jumping (not ported) answers in the carry.
         self.flags.world2 &= 0x7FFF;
@@ -119,6 +143,7 @@ impl Walker<'_> {
         if self.flags.world & 0x800 != 0 {
             return;
         }
+        self.update_mouse(tick);
         self.key_movement(tick);
         // The mouse zones (ACD.EXE+28542) answer in the carry: the mouse on the bar below the view.
         if self.mouse_zones() {
@@ -130,8 +155,11 @@ impl Walker<'_> {
         if self.movement.mouse_mover == NO_MOVER {
             self.movement.input_flags |= 0x40;
             // The spell and the stamina of ACD.EXE+28355 (not ported).
-            // With ACD.EXE+43324 set the middle zone's mover runs; it is clear in the dungeon.
-            self.movement.speed = 0;
+            if self.mouse.released[0] == 0 {
+                self.movement.speed = 0;
+            } else if self.movement.input_flags & 0x2000 == 0 {
+                unported("a click in the view (the middle zone's mover, ACD.EXE+289DE)");
+            }
         } else if (self.movement.accel != 0 || self.movement.buttons & 1 != 0)
             && self.movement.input_flags & 0x2000 == 0
         {
@@ -150,34 +178,34 @@ impl Walker<'_> {
         }
         let held = self.movement.buttons;
         self.movement.buttons = 1;
-        let keys = tick.inputs.at_site("ACD.EXE+286ED");
-        let down = |key: usize| keys.u8_at("key_down", key) != 0;
-        if down(KEY_UP) {
+        // Each key as its own instruction read it: a key pressed during the pass is seen by the reads after.
+        let down = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
+        if down(KEY_UP, "ACD.EXE+286ED") {
             self.movement.input_flags |= 0x2000;
             let y = std::mem::replace(&mut self.mouse.y, 0);
             self.move_forward();
             self.mouse.y = y;
             self.movement.key_mover = MOVE_FORWARD;
-        } else if down(KEY_DOWN) {
+        } else if down(KEY_DOWN, "ACD.EXE+28713") {
             self.movement.input_flags |= 0x2000;
             let y = std::mem::replace(&mut self.mouse.y, 0x90);
             self.move_back();
             self.mouse.y = y;
             self.movement.key_mover = MOVE_BACK;
         }
-        if down(KEY_LEFT) {
+        if down(KEY_LEFT, "ACD.EXE+28737") {
             self.movement.input_flags |= 0x2000;
             let x = std::mem::replace(&mut self.mouse.x, 0);
-            if down(KEY_CTRL) {
+            if down(KEY_CTRL, "ACD.EXE+2873E") {
                 unported("strafing left (ACD.EXE+2885E)");
             } else {
                 self.turn_left();
             }
             self.mouse.x = x;
-        } else if down(KEY_RIGHT) {
+        } else if down(KEY_RIGHT, "ACD.EXE+28777") {
             self.movement.input_flags |= 0x2000;
             let x = std::mem::replace(&mut self.mouse.x, 0x13C);
-            if down(KEY_CTRL) {
+            if down(KEY_CTRL, "ACD.EXE+2877E") {
                 unported("strafing right (ACD.EXE+288B1)");
             } else {
                 self.turn_right();
@@ -187,9 +215,53 @@ impl Walker<'_> {
         self.movement.buttons = held;
     }
 
+    /// `update_mouse` (ACD.EXE+08FC8): the mouse driver's buttons and position (`read_mouse`
+    /// ACD.EXE+09012, x halved), the position kept in `mouse_bounds`.
+    fn update_mouse(&mut self, tick: &Tick) {
+        let inputs = tick.inputs.at_site("ACD.EXE+09017");
+        let mouse = inputs.bytes("mouse");
+        let word = |i: usize| u16::from_le_bytes([mouse[2 * i], mouse[2 * i + 1]]);
+        self.movement.buttons = word(0) as u8;
+        let within = |v: u16, min: u16, max: u16| {
+            let v = if (v as i16) < 0 { 0 } else { v };
+            if v < min {
+                min
+            } else if v >= max {
+                max
+            } else {
+                v
+            }
+        };
+        let b = &self.mouse.bounds;
+        self.mouse.x = within(word(1) >> 1, b[0], b[1]);
+        self.mouse.y = within(word(2), b[2], b[3]);
+    }
+
+    /// `mouse_buttons` (ACD.EXE+28FE5): `update_mouse`, then which button was released since the last.
+    fn mouse_buttons(&mut self, tick: &Tick) {
+        self.update_mouse(tick);
+        let before = std::mem::replace(&mut self.mouse.before, self.movement.buttons);
+        let now = self.movement.buttons;
+        for (button, released) in self.mouse.released.iter_mut().enumerate() {
+            let bit = 1 << button;
+            *released = u8::from(now & bit == 0 && before & bit != 0);
+        }
+    }
+
     /// The mouse zones (ACD.EXE+28542, from ACD.EXE+28379): the zone the mouse is in chooses
-    /// `mouse_mover`. True with the mouse on the bar below the view (not ported).
+    /// `mouse_mover`. True with the mouse on the bar below the view.
     fn mouse_zones(&mut self) -> bool {
+        if self.mouse.released[1] != 0 {
+            unported("a right click (ACD.EXE+28542 to ACD.EXE+285D4)");
+        }
+        // The clip's bottom: the view's while move_player runs (ACD.EXE+0A5D1 set it).
+        if self.mouse.y >= self.level.view_rect[3] {
+            self.movement.mouse_mover = NO_MOVER;
+            if self.mouse.released.iter().any(|&r| r != 0) {
+                self.click_bar();
+            }
+            return true;
+        }
         let (x, y) = (self.mouse.x as i16, self.mouse.y as i16);
         let inside = |z: &&Zone| {
             x >= z.x0 as i16 && x <= z.x1 as i16 && y >= z.y0 as i16 && y <= z.y1 as i16
@@ -201,6 +273,28 @@ impl Walker<'_> {
             }
         }
         false
+    }
+
+    /// A click on the bar (ACD.EXE+254DA, ACD.EXE+25AEE): the button under the mouse.
+    fn click_bar(&mut self) {
+        let buttons = program().u16s(BAR_BUTTONS, 9 * 5);
+        let (x, y) = (self.mouse.x, self.mouse.y);
+        let Some(button) = buttons
+            .chunks_exact(5)
+            .find(|b| x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])
+        else {
+            return;
+        };
+        match button[4] {
+            // The crossed swords (ACD.EXE+258A6): ready the weapon, or put it away.
+            CROSSED_SWORDS => {
+                if self.flags.world2 & 0x4000 == 0 {
+                    self.movement.input_flags ^= 0x10;
+                    self.weapon.frame = 0x1E;
+                }
+            }
+            other => unported(&format!("the bar's button at 3542:{other:04X}")),
+        }
     }
 
     fn run_mover(&mut self, mover: u16) {
@@ -321,10 +415,19 @@ impl Walker<'_> {
     fn step_position(&mut self, speed: u16, angle: u16) {
         let twice = speed.wrapping_add(speed) as i16;
         let along = |s: i16| ((i32::from(twice) * i32::from(s)) >> 16) as u16;
-        let position = &mut self.player.position;
-        position.x = position.x.wrapping_add(along(sine(angle)));
-        position.y = position.y.wrapping_add(along(sine(angle + 128)));
-        // `collide` (ACD.EXE+0F478): its tests (ACD.EXE+0F60A) aren't ported; every position is free.
+        let old = (self.player.position.x, self.player.position.y);
+        let new = (
+            old.0.wrapping_add(along(sine(angle))),
+            old.1.wrapping_add(along(sine(angle + 128))),
+        );
+        let collider = Collider {
+            map: self.map,
+            level: self.level,
+            actor_cells: self.actor_cells,
+            flags: self.flags,
+            z: self.player.position.z,
+        };
+        (self.player.position.x, self.player.position.y) = collider.collide(new, old);
     }
 
     /// The command keys (ACD.EXE+0481E, after `move_player`): with nothing moved this pass the walk
