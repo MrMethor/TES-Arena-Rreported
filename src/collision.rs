@@ -33,6 +33,9 @@ pub struct Collider<'a> {
     pub flags: &'a Flags,
     /// The height the player is at (60 standing).
     pub z: i16,
+    /// A creature moving (DS:E3A1 set, `+02566`): the shapes reach 13 sub-cells, no creature's cell is
+    /// checked, and a hit cell just blocks.
+    pub creature: bool,
 }
 
 impl Collider<'_> {
@@ -54,8 +57,16 @@ impl Collider<'_> {
         old
     }
 
-    /// `test_position` (ACD.EXE+0F60A), for the player: whether (x, y) is free.
+    /// `test_position` (ACD.EXE+0F60A): whether (x, y) is free.
     fn test(&self, (x, y): (u16, u16), registers: &mut (u16, u16)) -> bool {
+        if self.creature {
+            let sub = (y & 0x7F) >> 3 << 4 | (x & 0x7F) >> 3;
+            let value = self.grid(x, y)[usize::from(sub)];
+            if value == 0xB0 && self.flags.world2 & 2 != 0 {
+                unported("a creature opening a door (ACD.EXE+0F6F3)");
+            }
+            return value == 0;
+        }
         // creature_in_cell (ACD.EXE+04009), through the far pointer at DS:CD6A.
         let (ax, bx) = *registers;
         let key = u16::from(((ax >> 7) as u8).wrapping_add((ax >> 7) as u8))
@@ -98,7 +109,12 @@ impl Collider<'_> {
         let mut grid = [0u8; 256];
         // The cell's offset in the map's segment: a row is 128 words.
         let at = (y >> 7 << 8).wrapping_add(x >> 7 << 1);
-        let neighbours = program().i16s(NEIGHBOURS, 27);
+        let table = if self.creature {
+            NEIGHBOURS + 0x36
+        } else {
+            NEIGHBOURS
+        };
+        let neighbours = program().i16s(table, 27);
         for n in neighbours.chunks_exact(3) {
             let offset = at.wrapping_add(n[2] as u16);
             let cell = match self.map.get(usize::from(offset >> 1)) {
@@ -123,7 +139,7 @@ impl Collider<'_> {
             return None;
         }
         if cell & 0x8000 == 0 {
-            if high == low {
+            if high == low || (self.flags.world2 & 0x400 != 0 && self.creature) {
                 return Some((low, FULL));
             }
             unported("a raised block (ACD.EXE+0FBB3)");

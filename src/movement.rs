@@ -430,6 +430,7 @@ impl Walker<'_> {
             actor_cells: self.actor_cells,
             flags: self.flags,
             z: self.player.position.z,
+            creature: false,
         };
         (self.player.position.x, self.player.position.y) = collider.collide(new, old);
     }

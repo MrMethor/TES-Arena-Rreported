@@ -185,6 +185,7 @@ impl Fighter<'_> {
                 random: &mut *self.random,
                 attack_cooldown: &mut self.weapon.attack_cooldown,
                 weapon_type: self.weapon.r#type,
+                week_bonus: player.week_bonus,
             }
             .attack(i);
         }

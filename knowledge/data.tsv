@@ -14,15 +14,21 @@ ACD.EXE+3C420	game_week		u8	agent		game_minutes / 10080, as a byte: a new week c
 ACD.EXE+3C436	level_file_name	13		agent:claude-opus-5-5	0.7	holds start.mif in the cell session; read at +21CE2 to choose city, town or wilderness by its first letter
 ACD.EXE+3C4B3	actors	644	actor[23]	agent:claude-opus-5-5	0.8	update_actors loops 23 records of 28 bytes from DS:0AB3, skipping flags & 0x4000; [0..14] are NPCs (below DS:0C57), [15..22] enemies; a run: two rats at [15] (2404,0,3438) and [16]; prior-art:OpenTESArena save formats (NPCs[15], Enemies[8] NPCSPRITE, 28 bytes)
 ACD.EXE+3C749	weapon_type		i8	agent		negative: no weapon (+0397F only draws); +2AD35 halves the damage against kind 7 for types 1, 5 and 6
+ACD.EXE+3C983	corpses_vanish		u8	agent		+021B1: nonzero, a dead monster's actor is taken out (flags 0x4000) once its death frames end
 ACD.EXE+3C9F7	active_npcs		u16	agent		update_actors' count of NPC actors in use this pass (+0192C): encounters wait while it is nonzero
 ACD.EXE+3C9F9	enemies_in_use		u16	agent		update_actors' count of enemy actors in use this pass (+0192C)
 ACD.EXE+3C9FB	active_enemies		u16	agent		update_actors' first loop: enemy actors in use, alive and not gone; encounters (+1A04B) and the minute's +26B38 wait while it is nonzero
+ACD.EXE+3CA0D	ambient_sound		i8	agent		+02837: 0 and up, a pass with enemies about draws a word and below 2001 plays this level's ambient sound
+ACD.EXE+3CA10	fixed_music		u8	agent		nonzero: a new level keeps the track (+22EC7)
 ACD.EXE+3CA12	weapon_kind		u8	agent		6: a bow (+03906 shoots); 7 to 9 swing by the second table (DS:67CA, +03CE5); 9 in cell with the fists readied
 ACD.EXE+3CA13	peaceful		u8	agent		nonzero: no fatigue (+29012), the creatures don't act (update_actors, +01673), the hour's checks run (+01637)
+ACD.EXE+3CA1B	creature_near		u8	agent		update_actors clears it; update_actor sets it when a creature is within 170 of the view
 ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_actors loads FS from it to read actor.data's record (+0199F, +019C8); a run: segment 6B4E, the rats' records at offsets 0 and 041E (1054) with hp 4/4 and 6/6; prior-art:OpenTESArena save formats (NPCDATA, 1054 bytes)
 ACD.EXE+3CD78	minute_timers	5	u8[5]	agent		+1D5AA, each minute: for the first 4, if nonzero, one less, and at 0 the next one less
 ACD.EXE+3D347	weapon_frame		u16	agent		the readied weapon's animation: the crossed swords (+258A6) set 30; +038CE counts it toward 32 while input_flags 0x10 (readied), down below 30 when put away (+03B8E draws it)
 ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), -1 for none; +04009 looks a position's cell up in the enemies' 8 (from 196F)
+ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
+ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
 ACD.EXE+41F3E	attack_cooldown		u16	agent		20 after a hit (+2AAC7); +1CEE and update_actors count it (the creatures' reaction)
 ACD.EXE+41F6A	hit_effects	644	actor[23]	agent		one per actor (+027E5: the actor's offset in actors, from DS:5F6A): a hit's blood, at the actor's x and y, z -30, state the effect, look (+14) its picture's frame count | 80h
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
@@ -50,6 +56,7 @@ ACD.EXE+46A3C	sine_table	1280	i16[640]	agent		sin(a) at a (0..511, 32767 = 1), c
 ACD.EXE+4744B	world_loop_step	1	u8	agent:claude-opus-5-5	0.6	world_loop sets it to 0, 1, 2, ... 0xE as the pass goes on (+0A2B2 ...)
 ACD.EXE+47460	pass_start_count	2	u16	agent:claude-opus-5-5	0.8	world_loop copies timer_count here at its top (+0A2B7) and waits until timer_count passes it (+0A428)
 ACD.EXE+47462	player_position	6	position	agent:claude-opus-5-5	0.8	rrc search cell: changes while walking (ticks 78-88, 104-118, 146-161), not while turning or standing; world_loop step 10 copies it to moved_position, calls move_player, copies it back (+0A3AA..+0A3BE); y stays 60
+ACD.EXE+4750A	level_number		u8	agent		the dungeon's level: the music (+22EBB) changes when it differs from music_level; wall_hit (+0F791) counts it on the level's exits
 ACD.EXE+47D42	level_header	61		agent:claude-opus-5-5	0.7	load_level reads START.MIF's 61-byte MHDR into it (rrc files cell --file START.MIF); prior-art:OpenTESArena save formats (LevelHeader, MIFHEADER, 61 bytes)
 ACD.EXE+47D8E	flat_base		u16	agent		the level's flats start at this record of flat_records (+0FB81 adds it to a flat's index; written by +22014)
 ACD.EXE+47D92	turn_speed		u16	agent		the turners' full speed (+28900, +2895A; 18 in the cell session)
@@ -66,6 +73,8 @@ ACD.EXE+486A8	day_cycle		u16	agent		(game_minutes / 1440) & 31 (+016F7): the moo
 ACD.EXE+486BA	walk_speed		u16	agent		a mover's speed before walk_accel (+287BA: (zone offset << 8 / zone height) * max_walk_speed >> 8)
 ACD.EXE+486BC	world_frame_count	2	u16	agent:claude-opus-5-5	0.7	world_loop increments it once a pass, after the wait (+0A446)
 ACD.EXE+486BE	max_walk_speed		u16	agent		the movers' full speed (30 in the cell session)
+ACD.EXE+486CE	floor_limit		u16	agent		floor cells from this on are water or lava: +020DC keeps creatures off them, +0F9C4 sets world_flags2 0x10 for the player
+ACD.EXE+486D0	floor_map_segment		segment	agent		the floor layer's segment (FLOR): +020DC stops a creature at z 0 where the floor's cell is floor_limit or more; position_sub_cell uses it below the floor
 ACD.EXE+486FE	time_of_day		u16	agent		(game_minutes % 1440) * 1024 / 1440 (+016F7): the light's time of day
 ACD.EXE+4879E	flat_records	1280		agent		5 bytes a flat, +3 bit 0 solid (+0FB81 tests [cda1 + 5 * (index + flat_base)]); +0468B sets bit 2 of the first flat_base - 16 at load
 ACD.EXE+49206	level_map_segment	2	segment	agent:claude-opus-5-5	0.8	map_cell (+0F565) loads FS from it and reads the word at (y>>7)*256 + (x>>7)*2: a 128x128 grid; a run: the start level's 50x50 walls, door (B010 at 4,23) and flats, which screenshots confirm

@@ -1,0 +1,567 @@
+//! The creatures: `update_actors` (ACD.EXE+01854), first in a pass. Each actor in use acts
+//! (`update_actor` ACD.EXE+01D3C): a monster that sees the player turns to the view's position and comes
+//! (`move_actor` ACD.EXE+02025, colliding as a creature); within 170 units it stops, and one pass in eight
+//! starts an attack whose frame 10 bites (ACD.EXE+2AAE8). Then it stays active within 800 units
+//! (ACD.EXE+02313), animates (ACD.EXE+0222D), and its state takes the side the viewer sees
+//! (ACD.EXE+0FE7E). A pass with enemies about rolls for the level's ambient sound (ACD.EXE+02837).
+//!
+//! The draws, in a pass: each monster's wandering angle, its attack's one in eight when near, its
+//! animation's idle sound (one in 32), the bite's rolls, the ambient sound's.
+//!
+//! Ported: monsters, as the start dungeon has them. Not yet: NPCs, waking creatures from the flats the
+//! view draws (ACD.EXE+25F11), putting a creature back into its flat out of range (ACD.EXE+025CE),
+//! spells, poison and disease, creatures opening doors.
+
+use crate::attack::{hit_roll, location};
+use crate::collision::Collider;
+use crate::combat::{angle, distance};
+use crate::movement::sine;
+use crate::random::Random;
+use crate::{Actor, Counts, Creature, Flags, Level, Player};
+
+/// The creatures' records' size in their segment.
+const RECORD: u16 = 1054;
+/// The first enemy actor; the 15 before are NPCs.
+const ENEMIES: usize = 15;
+/// Monster races that see through the player's invisibility (ACD.EXE+01CEE).
+const SEERS: [u8; 6] = [0x14, 0x0C, 0x0F, 0x17, 0x16, 0x2A];
+/// A monster race's disease chance (DS:2DE6, a percentage; FEh an aura).
+const DISEASE: u32 = 0x3E7E6;
+
+/// What the creatures see and change.
+pub struct Creatures<'a> {
+    pub actors: &'a mut [Actor],
+    pub actor_cells: &'a mut [u16],
+    pub creatures: &'a mut [Creature],
+    pub hit_effects: &'a mut [Actor],
+    pub player: &'a mut Player,
+    pub counts: &'a mut Counts,
+    pub creature_near: &'a mut u8,
+    pub attack_cooldown: &'a mut u16,
+    pub random: &'a mut Random,
+    pub map: &'a [u16],
+    pub floor: &'a [u16],
+    pub level: &'a Level,
+    pub flags: &'a Flags,
+    /// `world_frame_count`, this pass's.
+    pub frames: u16,
+    /// The view's position as the last pass left it, and the player's height.
+    pub view: (u16, u16),
+}
+
+impl Creatures<'_> {
+    /// `update_actors` (ACD.EXE+01854).
+    pub fn update_actors(&mut self) {
+        *self.attack_cooldown = self.attack_cooldown.saturating_sub(1);
+        *self.creature_near = 0;
+        *self.counts = Counts::default();
+        let gone = self.gone();
+        for (i, a) in self.actors.iter().enumerate() {
+            let mut cell = 0xFFFF;
+            if a.flags & 0x4000 == 0 && a.state != 0xC5 && a.state != gone {
+                cell = cell_key(a.x, a.y);
+                if i >= ENEMIES {
+                    self.counts.enemies += 1;
+                }
+            }
+            self.actor_cells[i] = cell;
+        }
+        for i in 0..self.actors.len() {
+            if self.actors[i].flags & 0x4000 != 0 {
+                continue;
+            }
+            if i < ENEMIES {
+                self.counts.npcs += 1;
+            } else {
+                self.counts.enemies_in_use += 1;
+            }
+            self.actor_cells[i] = 0xFFFF;
+            self.update_actor(i);
+            if self.in_range(i) {
+                self.actors[i].flags &= !0x4000;
+                self.animate(i);
+                if self.actors[i].flags & 0x4000 == 0 {
+                    self.face(i);
+                }
+                // ACD.EXE+01B7F puts it in the renderer's list.
+            } else if self.actors[i].state == gone {
+                self.actors[i].state = 0xC0;
+                self.actors[i].flags |= 0x4000;
+                unported("a gone actor out of range (ACD.EXE+0269E)");
+            } else {
+                self.actors[i].flags |= 0x4000;
+                if self.actors[i].flags & 4 != 0 {
+                    if i >= ENEMIES {
+                        unported("a creature back into its flat (ACD.EXE+025CE)");
+                    }
+                } else if self.flags.world & 0x8000 != 0 {
+                    unported("an NPC out of range (ACD.EXE+02054)");
+                }
+            }
+            self.age_effect(i);
+            let a = &self.actors[i];
+            if a.flags & 0x4000 == 0 && a.state != 0xC5 && a.state != gone {
+                self.actor_cells[i] = cell_key(a.x, a.y);
+            }
+        }
+        if self.counts.enemies != 0 && self.level.ambient_sound >= 0 {
+            // ACD.EXE+02837: below 2001, the ambient sound plays.
+            self.random.word();
+        }
+        // The list at DS:627C goes to the renderer (ACD.EXE+0FE58).
+    }
+
+    /// `update_actor` (ACD.EXE+01D3C).
+    fn update_actor(&mut self, i: usize) {
+        let gone = self.gone();
+        if self.actors[i].flags & 4 == 0 {
+            if self.actors[i].state == gone {
+                self.actors[i].frame = 0xFF;
+            } else {
+                unported("an idle actor's walk (ACD.EXE+026F5)");
+            }
+            return;
+        }
+        let a = &self.actors[i];
+        if a.state == 0xC5 || a.state == gone {
+            return;
+        }
+        let Some(c) = self.record(i) else { return };
+        let (c_flags, speed) = (self.creatures[c].flags, self.creatures[c].attributes[4]);
+        if c_flags & 0x40 != 0 {
+            self.actors[i].frame = 0;
+            return;
+        }
+        let monster = c_flags & 0x1000 != 0;
+        self.actors[i].speed = (u16::from(speed) * 20 >> 8) + 20;
+        if monster && self.actors[i].frame >= 8 {
+            if self.actors[i].frame == 10 {
+                self.bite(c);
+            }
+            return;
+        }
+        // Wandering: a turn of up to a quarter either way.
+        let turn = (self.random.word() as i16 >> 13) as u16;
+        let mut heading = turn.wrapping_add(self.actors[i].angle) & 0x1FF;
+        let mut wanders = true;
+        if self.cant_see(c) || self.player.record.flags2 & 2 != 0 {
+            self.actors[i].frame = 0;
+        } else {
+            let a = &self.actors[i];
+            heading = angle(a.x, a.y, self.view.0, self.view.1);
+            wanders = false;
+        }
+        if monster {
+            self.actors[i].flags &= !0x10;
+        }
+        self.actors[i].angle = heading;
+        let near = {
+            let a = &self.actors[i];
+            distance(a.x.wrapping_sub(self.view.0), a.y.wrapping_sub(self.view.1)) <= 0xAA
+        };
+        let below = self.player.position.z < 0
+            && self
+                .map
+                .get(usize::from(self.player.cell >> 1))
+                .is_some_and(|&cell| (cell as i16) > 0);
+        if wanders || !near || below {
+            self.move_actor(i, wanders);
+            self.actors[i].flags &= !1;
+            if self.cant_see(c) {
+                return;
+            }
+            let r = &self.creatures[c];
+            if r.flags2 & 0x200 == 0 && (!monster || r.spells != 0) {
+                unported("a creature's spell or an NPC's attack (ACD.EXE+01EFD, +01F43)");
+            }
+            return;
+        }
+        *self.creature_near = 1;
+        let a = &mut self.actors[i];
+        if monster {
+            a.flags |= 0x10;
+            a.flags &= !1;
+            if a.frame >= 6 {
+                return;
+            }
+        } else if a.flags & 0x10 != 0 {
+            return;
+        }
+        a.frame = 0;
+        if self.random.word() & 7 != 0 {
+            return;
+        }
+        let a = &mut self.actors[i];
+        if monster {
+            a.frame = 8;
+        } else {
+            a.frame = 5;
+            a.flags |= 0x10;
+        }
+    }
+
+    /// `move_actor` (ACD.EXE+02025): a chasing creature steps along its angle (its turn toward the view,
+    /// which it computes again and drops); stuck, it tries 100/512 to either side.
+    fn move_actor(&mut self, i: usize, wanders: bool) {
+        if wanders {
+            return;
+        }
+        if self.actors[i].flags & 1 != 0 {
+            self.actors[i].frame = 0;
+            return;
+        }
+        let at = self.step_toward(i);
+        if !self.blocked(i, at) {
+            let a = &mut self.actors[i];
+            (a.x, a.y) = at;
+        }
+    }
+
+    /// ACD.EXE+024BE. Its choice between the two side steps measures each one's own coordinates (the
+    /// distance routine takes only AX and BX), not their distance to the view; and with both blocked the
+    /// creature lands at (6000h, 6000h).
+    fn step_toward(&mut self, i: usize) -> (u16, u16) {
+        let heading = self.actors[i].angle;
+        let (at, blocked) = self.step(i, heading);
+        if blocked {
+            return at;
+        }
+        if !self.stuck(i, at) {
+            let a = &mut self.actors[i];
+            (a.x, a.y) = at;
+            return at;
+        }
+        let mut sides = [(0x6000, 0x6000); 2];
+        for (side, turn) in sides.iter_mut().zip([100u16, 100u16.wrapping_neg()]) {
+            let (at, blocked) = self.step(i, heading.wrapping_add(turn));
+            if !blocked {
+                *side = at;
+            }
+        }
+        let chosen = if distance(sides[0].0, sides[0].1) < distance(sides[1].0, sides[1].1) {
+            sides[0]
+        } else {
+            sides[1]
+        };
+        let a = &mut self.actors[i];
+        (a.x, a.y) = chosen;
+        chosen
+    }
+
+    /// ACD.EXE+02566: twice the speed along `heading`, through `collide` as a creature; and whether the
+    /// result is a place it can't be (ACD.EXE+020DC).
+    fn step(&self, i: usize, heading: u16) -> ((u16, u16), bool) {
+        let a = &self.actors[i];
+        let twice = a.speed.wrapping_add(a.speed) as i16;
+        let along = |s: i16| ((i32::from(twice) * i32::from(s)) >> 16) as u16;
+        let heading = heading & 0x1FF;
+        let new = (
+            a.x.wrapping_add(along(sine(heading))),
+            a.y.wrapping_add(along(sine(heading + 128))),
+        );
+        let collider = Collider {
+            map: self.map,
+            level: self.level,
+            actor_cells: self.actor_cells,
+            flags: self.flags,
+            z: self.player.position.z,
+            creature: true,
+        };
+        let at = collider.collide(new, (a.x, a.y));
+        (at, self.blocked(i, at))
+    }
+
+    /// ACD.EXE+02542: the step covered less than a quarter of the speed.
+    fn stuck(&self, i: usize, (x, y): (u16, u16)) -> bool {
+        let a = &self.actors[i];
+        distance(x.wrapping_sub(a.x), y.wrapping_sub(a.y)) < a.speed >> 2
+    }
+
+    /// ACD.EXE+020DC: off the level, the player's cell, water or lava for a creature on the ground (the
+    /// floor's cell `floor_limit` or more), or another actor's cell.
+    fn blocked(&self, i: usize, (x, y): (u16, u16)) -> bool {
+        let header = &self.level.header;
+        let width = u16::from_le_bytes([header[21], header[22]]) << 7;
+        let height = u16::from_le_bytes([header[23], header[24]]) << 7;
+        if (x as i16) < 0
+            || (y as i16) < 0
+            || (x as i16) >= (width as i16)
+            || (y as i16) >= (height as i16)
+        {
+            return true;
+        }
+        let key = cell_key(x, y);
+        if key == self.player.cell {
+            return true;
+        }
+        if self.actors[i].z == 0
+            && self
+                .floor
+                .get(usize::from(key >> 1))
+                .is_some_and(|&f| f >= self.level.floor_limit)
+        {
+            return true;
+        }
+        self.actor_cells.contains(&key)
+    }
+
+    /// ACD.EXE+02313: an enemy stays active within 800 of the view, an NPC within 3072.
+    fn in_range(&self, i: usize) -> bool {
+        let a = &self.actors[i];
+        let d = distance(self.view.0.wrapping_sub(a.x), self.view.1.wrapping_sub(a.y));
+        d < if i >= ENEMIES { 0x320 } else { 0xC00 }
+    }
+
+    /// ACD.EXE+0222D: the animation, for monsters.
+    fn animate(&mut self, i: usize) {
+        if i < ENEMIES {
+            unported("an NPC's animation (ACD.EXE+0223F)");
+            return;
+        }
+        let Some(c) = self.record(i) else { return };
+        let r = &self.creatures[c];
+        if r.flags & 0x40 != 0 {
+            return;
+        }
+        if r.flags & 0x1000 == 0 {
+            unported("a non-monster creature's animation (ACD.EXE+022A6)");
+            return;
+        }
+        let (hp, race) = (r.hp as i16, r.race);
+        if self.actors[i].state == 0xC5 {
+            let a = &mut self.actors[i];
+            if hp > 0 {
+                a.frame = a.frame.wrapping_sub(1);
+                if (a.frame as i8) < 0 {
+                    a.state = 0xC0;
+                    self.creatures[c].flags &= !0x100;
+                    a.frame = 0;
+                }
+                return;
+            }
+            a.frame = a.frame.wrapping_add(1);
+            if a.frame < 3 {
+                return;
+            }
+            if self.level.corpses_vanish != 0 {
+                a.flags |= 0x4000;
+                a.frame = 0;
+                return;
+            }
+            a.frame = 2;
+            if a.death_sound == 0 {
+                a.death_sound += 1;
+            }
+            return;
+        }
+        if self.actors[i].flags & 1 != 0 {
+            return;
+        }
+        let frame = self.actors[i].frame;
+        if frame < 6 {
+            if self.random.word() & 0x1F == 0 && race != 0x10 {
+                self.actors[i].flags |= 0x40;
+            }
+            if self.frames & 1 == 0 || self.actors[i].flags & 0x10 != 0 {
+                return;
+            }
+            if self.cant_see(c) {
+                self.actors[i].frame = 0;
+                return;
+            }
+            let a = &mut self.actors[i];
+            a.frame += 1;
+            if a.frame >= 6 {
+                a.frame = 0;
+            }
+            return;
+        }
+        let a = &mut self.actors[i];
+        if frame < 8 {
+            let sound = a.flags & 0xC0;
+            if sound == 0 {
+                a.frame = 0;
+                return;
+            }
+            a.frame = match sound {
+                0x40 => 6,
+                0x80 => 0,
+                _ => 7,
+            };
+            a.flags = a.flags & 0xFF3F | (sound + 0x40);
+            return;
+        }
+        a.state = 0xC0;
+        a.frame += 1;
+        if a.frame >= 12 {
+            a.frame = 0;
+        }
+    }
+
+    /// After the animation (ACD.EXE+0195C): the state takes the side of the actor the viewer sees
+    /// (ACD.EXE+0FE7E); a side but the front stops a frame beyond the walk's (an attack's, for monsters).
+    fn face(&mut self, i: usize) {
+        let gone = self.gone();
+        self.actors[i].look = 0xFF;
+        let a = &self.actors[i];
+        if a.state == gone || a.state == 0xC5 {
+            return;
+        }
+        let side = if a.flags & 1 != 0 && i < ENEMIES {
+            0xC0
+        } else {
+            self.side(i) | 0xC0
+        };
+        self.actors[i].state = side;
+        if side & 7 != 0 {
+            let monster = self
+                .record(i)
+                .is_some_and(|c| self.creatures[c].flags & 0x1000 != 0);
+            let a = &mut self.actors[i];
+            if a.frame >= if monster { 8 } else { 6 } {
+                a.frame = 0;
+            }
+        }
+    }
+
+    /// ACD.EXE+0FE7E: which of 5 sides (0 the front) the viewer sees, in eighths of a turn; flag 2
+    /// mirrors it.
+    fn side(&mut self, i: usize) -> u8 {
+        let a = &mut self.actors[i];
+        a.flags &= !2;
+        let toward = (angle(a.x, a.y, self.view.0, self.view.1) + 0x20) >> 6;
+        let facing = (a.angle + 0x20) >> 6;
+        let d = toward as i16 - facing as i16;
+        let side = if d < 0 {
+            if -d <= 4 {
+                a.flags |= 2;
+                -d
+            } else {
+                8 + d
+            }
+        } else if d > 4 {
+            a.flags |= 2;
+            8 - d
+        } else {
+            d
+        };
+        side as u8
+    }
+
+    /// ACD.EXE+027BF: a hit's blood is done once its frames are shown.
+    fn age_effect(&mut self, i: usize) {
+        let e = &mut self.hit_effects[i];
+        if e.flags & 0x4000 == 0 && e.frame >= e.look & 0x7F {
+            e.flags |= 0x4000;
+        }
+    }
+
+    /// The bite (ACD.EXE+2AAE8): monster `c` attacks the player.
+    fn bite(&mut self, c: usize) {
+        let _location = location(self.random);
+        let attacker = self.creatures[c].clone();
+        let hit = hit_roll(
+            self.random,
+            &attacker,
+            &self.player.record,
+            self.player.record.level,
+            self.player.week_bonus,
+        );
+        if hit {
+            let damage = if attacker.flags & 0x1000 != 0 {
+                self.disease(&attacker);
+                self.random.range(
+                    u16::from(attacker.damage_low),
+                    u16::from(attacker.damage_high),
+                )
+            } else {
+                unported("an NPC's blow (ACD.EXE+2AB39)");
+                0
+            };
+            if self.player.record.items.iter().any(|i| i.flags & 0x80 != 0) {
+                unported("the player's armor's wear (ACD.EXE+2AE7E)");
+            }
+            // ACD.EXE+2A93F: a shield spell takes the blow first.
+            let p = &mut self.player.record;
+            let mut taken = damage;
+            if p.flags & 0x1000 == 0 && p.shield != 0 {
+                taken = 0;
+                p.shield = p.shield.wrapping_sub(damage);
+                if (p.shield as i16) < 0 {
+                    taken = p.shield.wrapping_neg();
+                    p.shield = 0;
+                }
+            }
+            p.hp = p.hp.wrapping_sub(taken);
+            if (p.hp as i16) <= 0 {
+                unported("the player's death (ACD.EXE+26B14)");
+            }
+        }
+        // ACD.EXE+2AB76: a tenth of the hit points or less flags the bar's warning (DS:0D39).
+    }
+
+    /// ACD.EXE+2AD6D: a monster's bite may poison or sicken: its race's chance (DS:2DE6), then the
+    /// player's resistance.
+    fn disease(&mut self, attacker: &Creature) {
+        let chance = if attacker.race == 0x16 {
+            5
+        } else {
+            rrc_runtime::original::program()
+                .bytes(DISEASE + u32::from(attacker.race.wrapping_sub(1)), 1)[0] as i8
+        };
+        if chance <= 0 {
+            return;
+        }
+        if self.random.percent() > chance as u16 {
+            return;
+        }
+        let roll = self.random.percent() as u8;
+        let p = &self.player.record;
+        let immune = p.flags2 & 0x40 != 0;
+        if !immune
+            && p.race != 4
+            && p.class != 0x11
+            && [3, 9].contains(&attacker.race)
+            && roll < p.resistance
+        {
+            unported("poison (ACD.EXE+2ADE9)");
+            return;
+        }
+        if !immune && p.class != 0x0F && roll < p.resistance {
+            unported("a disease (ACD.EXE+2AE21)");
+        }
+    }
+
+    /// ACD.EXE+01CEE: the player's invisibility (flags2 bit 1) hides it from creature `c`, unless a
+    /// cooldown runs or a monster of the seeing races.
+    fn cant_see(&self, c: usize) -> bool {
+        if self.player.record.flags2 & 1 == 0 || *self.attack_cooldown != 0 {
+            return false;
+        }
+        let r = &self.creatures[c];
+        r.flags & 0x1000 == 0 || !SEERS.contains(&r.race)
+    }
+
+    /// The actor's record in the creatures' segment.
+    fn record(&self, i: usize) -> Option<usize> {
+        let data = self.actors[i].data;
+        if data % RECORD != 0 {
+            unported("a record not at a record's start");
+            return None;
+        }
+        Some(usize::from(data / RECORD)).filter(|&c| c < self.creatures.len())
+    }
+
+    /// An actor whose state is this is gone.
+    fn gone(&self) -> u8 {
+        (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8
+    }
+}
+
+/// A cell's key, its offset in the map's segment: (y >> 7) * 256 + (x >> 7) * 2.
+pub fn cell_key(x: u16, y: u16) -> u16 {
+    (y >> 7 << 8).wrapping_add(x >> 7 << 1)
+}
+
+/// A path the port doesn't have yet: the comparison shows where it matters.
+fn unported(_what: &str) {}

@@ -37,6 +37,8 @@ pub struct Attack<'a> {
     pub random: &'a mut Random,
     pub attack_cooldown: &'a mut u16,
     pub weapon_type: i8,
+    /// `week_bonus`: added to the chance to hit an NPC.
+    pub week_bonus: u16,
 }
 
 impl Attack<'_> {
@@ -48,8 +50,15 @@ impl Attack<'_> {
             return;
         }
         let defender = usize::from(data / RECORD);
-        let location = self.location();
-        if !self.hit(defender, location) {
+        let _location = location(self.random);
+        let (week_bonus, level) = (self.week_bonus, self.player.level);
+        if !hit_roll(
+            self.random,
+            self.player,
+            &self.creatures[defender],
+            level,
+            week_bonus,
+        ) {
             // A miss's sound (ACD.EXE+23BCA).
             return;
         }
@@ -108,42 +117,6 @@ impl Attack<'_> {
             unported("a soul gem (ACD.EXE+2B1B4)");
         }
         *self.attack_cooldown = 20;
-    }
-
-    /// ACD.EXE+2B097: where the blow lands, 0 to 7, by a word % 20.
-    fn location(&mut self) -> u16 {
-        let roll = self.random.below(20) as u8;
-        let table = program().bytes(LOCATIONS, 7);
-        table.iter().position(|&t| roll <= t).unwrap_or(7) as u16
-    }
-
-    /// The to-hit roll (ACD.EXE+2AF9B).
-    fn hit(&mut self, defender: usize, location: u16) -> bool {
-        let p = &*self.player;
-        let d = &self.creatures[defender];
-        // ACD.EXE+2B048: the levels' difference (bytes), the fight bonuses.
-        let levels = i16::from((p.level as i8).wrapping_sub(d.level as i8)).wrapping_mul(5);
-        let mut chance = share(levels)
-            .wrapping_add(0x80)
-            .wrapping_add(p.fight_bonus.wrapping_sub(d.fight_bonus));
-        if p.flags & 0x1000 == 0 && [1, 3, 5].contains(&p.race) {
-            chance = chance.wrapping_add(share(i16::from(p.level)));
-        }
-        // ACD.EXE+2B01F: less the defender's armor at the location (ACD.EXE+1945C).
-        if d.items.iter().any(|i| i.flags & 0x40 != 0) {
-            unported("the defender's armor (ACD.EXE+1945C)");
-        }
-        let _ = location;
-        chance = chance
-            .wrapping_sub(share(0))
-            .wrapping_add(p.to_hit.wrapping_sub(d.defence));
-        let roll = self.random.below(0x100) as i16;
-        if d.flags & 0x1000 == 0 {
-            unported("an NPC defender's chance (ACD.EXE+2AFC1)");
-        }
-        // At least the player's level as a share of 256, and 51.
-        let least = ((u16::from(self.player.level) << 8) / 100 + 0x33) as i16;
-        roll < chance.max(least)
     }
 
     /// ACD.EXE+2B262: the damage's multiplier: 3 for a critical blow, which classes with bit 0x40 roll for.
@@ -294,6 +267,51 @@ impl Attack<'_> {
     }
 }
 
+/// ACD.EXE+2B097: where the blow lands, 0 to 7, by a word % 20.
+pub fn location(random: &mut Random) -> u16 {
+    let roll = random.below(20) as u8;
+    let table = program().bytes(LOCATIONS, 7);
+    table.iter().position(|&t| roll <= t).unwrap_or(7) as u16
+}
+
+/// The to-hit roll (ACD.EXE+2AF9B), for any attacker and defender: the chance (ACD.EXE+2B01F), a word %
+/// 256, for an NPC defender (the player) the week's bonus and class C9h's or 4Ch's cut, and at least the
+/// player's level as a share of 256 and 51, whoever attacks.
+pub fn hit_roll(
+    random: &mut Random,
+    a: &Creature,
+    d: &Creature,
+    player_level: u8,
+    week_bonus: u16,
+) -> bool {
+    // ACD.EXE+2B048: the levels' difference (bytes), the fight bonuses.
+    let levels = i16::from((a.level as i8).wrapping_sub(d.level as i8)).wrapping_mul(5);
+    let mut chance = share(levels)
+        .wrapping_add(0x80)
+        .wrapping_add(a.fight_bonus.wrapping_sub(d.fight_bonus));
+    if a.flags & 0x1000 == 0 && [1, 3, 5].contains(&a.race) {
+        chance = chance.wrapping_add(share(i16::from(a.level)));
+    }
+    // ACD.EXE+2B01F: less the defender's armor at the location (ACD.EXE+1945C), from its equipped items.
+    if d.items.iter().any(|i| i.flags & 0x80 != 0) {
+        unported("the defender's armor (ACD.EXE+1945C)");
+    }
+    chance = chance
+        .wrapping_sub(share(0))
+        .wrapping_add(a.to_hit.wrapping_sub(d.defence));
+    let roll = random.below(0x100) as i16;
+    if d.flags & 0x1000 == 0 {
+        chance = chance.wrapping_add(week_bonus as i16);
+        if d.class == 0x4C || d.class == 0xC9 {
+            // MUL 8, SHR 8, then a byte's MUL by the level + 1.
+            let eighth = ((chance as u16).wrapping_mul(8) >> 8) as u8;
+            chance = (u16::from(eighth) * u16::from(d.level.wrapping_add(1))) as i16;
+        }
+    }
+    let least = ((u16::from(player_level) << 8) / 100 + 0x33) as i16;
+    roll < chance.max(least)
+}
+
 /// ACD.EXE+18ED6: an item's category: its kind, or for kinds 80h and up a table's (DS:36DD); none if
 /// that is negative.
 fn item_category(kind: u8) -> Option<u8> {
@@ -395,6 +413,7 @@ mod tests {
             random: &mut random,
             attack_cooldown: &mut cooldown,
             weapon_type: 9,
+            week_bonus: 0,
         }
         .attack(16);
         assert_eq!(

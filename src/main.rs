@@ -13,6 +13,7 @@ mod attack;
 mod calendar;
 mod collision;
 mod combat;
+mod creatures;
 mod movement;
 mod random;
 
@@ -33,6 +34,11 @@ struct Arena {
     hit_effects: Vec<Actor>,
     /// `actor_cells`: each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), 0xFFFF for none.
     actor_cells: Vec<u16>,
+    /// `creature_near`: a creature came within 170 of the view this pass (the music clears it).
+    creature_near: u8,
+    music: Music,
+    /// The level's floor layer (FLOR), as `map`.
+    floor: Option<Vec<u16>>,
     /// The enemies' records (`creature_data_segment`'s), when a level has them.
     creatures: Option<Vec<Creature>>,
     /// The level's 128 x 128 cells, by row (y) then column (x).
@@ -86,6 +92,9 @@ struct Actor {
     x: u16,
     z: i16,
     y: u16,
+    /// Its speed (from its record's attribute 4) and heading, 0..511.
+    speed: u16,
+    angle: u16,
     /// 0xC5: dead.
     state: u8,
     frame: u8,
@@ -94,6 +103,8 @@ struct Actor {
     flags: u16,
     /// Its record's offset in the creature data.
     data: u16,
+    /// Nonzero once its death's sound played.
+    death_sound: u16,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -102,6 +113,9 @@ pub struct Creature {
     race: u8,
     class: u8,
     level: u8,
+    /// A monster's bite: damage_low + a word % (damage_high - damage_low).
+    damage_low: u8,
+    damage_high: u8,
     attributes: [u8; 8],
     base_attributes: [u8; 8],
     damage_bonus: i16,
@@ -111,11 +125,17 @@ pub struct Creature {
     hp: u16,
     max_hp: u16,
     stamina: u16,
+    /// Below a percentage roll, poison and disease take.
+    resistance: u8,
     items: Vec<Item>,
+    /// Its spells, for a monster that casts.
+    spells: u8,
     experience: u32,
     /// 0x40: no walking or turning (the player); 0x1000: a monster.
     flags: u16,
     flags2: u16,
+    /// A shield spell's points, which take blows first.
+    shield: u16,
 }
 
 /// An inventory slot: flags 0x40 in use, 0x80 equipped.
@@ -127,6 +147,16 @@ pub struct Item {
     condition: u16,
     flags: u8,
     material: u8,
+}
+
+/// The music's choice (ACD.EXE+22E35).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Music {
+    /// The level it was chosen for, and the track ('1' to '5').
+    level: u8,
+    track: u8,
+    /// Nonzero: a new level keeps the track.
+    fixed: u8,
 }
 
 /// update_actors' counts of the actors in use (DS:0FF7 to 0FFB).
@@ -154,6 +184,14 @@ struct Level {
     peaceful: u8,
     /// `location_kind`: 2 in the start dungeon.
     location_kind: u8,
+    /// `level_number`: the dungeon's level.
+    number: u8,
+    /// `floor_limit`: floor cells from this on are water or lava.
+    floor_limit: u16,
+    /// `ambient_sound`: 0 and up, the level has one.
+    ambient_sound: i8,
+    /// `corpses_vanish`: nonzero, dead monsters are taken out.
+    corpses_vanish: u8,
     /// `view_rect`: the 3D view's x0, y0, x1, y1 (the drawing clip while move_player runs).
     view_rect: Vec<u16>,
     /// Walls that change the level, and walls that act when faced.
@@ -170,20 +208,27 @@ impl Simulation for Arena {
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next.
     fn step(&mut self, tick: &Tick) {
         self.clock.frames = self.clock.frames.wrapping_add(1);
-        // update_actors' counts (ACD.EXE+01854: its two loops, before any actor acts).
-        let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
-        let in_use = |a: &&Actor| a.flags & 0x4000 == 0;
-        self.counts = Counts {
-            npcs: self.actors.iter().take(15).filter(in_use).count() as u16,
-            enemies_in_use: self.actors.iter().skip(15).filter(in_use).count() as u16,
-            enemies: self
-                .actors
-                .iter()
-                .skip(15)
-                .filter(in_use)
-                .filter(|a| a.state != 0xC5 && a.state != gone)
-                .count() as u16,
-        };
+        // update_actors (ACD.EXE+01854, through the first ACD.EXE+0A8EF), from the view's position the
+        // last pass left.
+        let view = view_position(&self.player);
+        creatures::Creatures {
+            actors: &mut self.actors,
+            actor_cells: &mut self.actor_cells,
+            creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
+            hit_effects: &mut self.hit_effects,
+            player: &mut self.player,
+            counts: &mut self.counts,
+            creature_near: &mut self.creature_near,
+            attack_cooldown: &mut self.weapon.attack_cooldown,
+            random: &mut self.random,
+            map: self.map.as_deref().unwrap_or(&[]),
+            floor: self.floor.as_deref().unwrap_or(&[]),
+            level: &self.level,
+            flags: &self.flags,
+            frames: self.clock.frames,
+            view,
+        }
+        .update_actors();
         // update_actors and the 3D view: not ported, but for the player's cell the view finds
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = view_position(&self.player);
@@ -203,6 +248,19 @@ impl Simulation for Arena {
         walker.input_frame(tick);
         // The command keys (ACD.EXE+0481E, through ACD.EXE+0A8EF).
         walker.slow_down();
+        // The music (ACD.EXE+22E35, in the command keys before the weapon): in a dungeon it clears
+        // creature_near, and a new level draws a track.
+        if self.flags.world & 4 != 0 || self.level.location_kind == 4 {
+            unported("the music outdoors or in a town (ACD.EXE+22E3D, +22EB0)");
+        } else {
+            self.creature_near = 0;
+            if self.level.number != self.music.level {
+                self.music.level = self.level.number;
+                if self.music.fixed == 0 {
+                    self.music.track = (self.random.word() as u8 % 5) + b'1';
+                }
+            }
+        }
         // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
         Fighter {
             weapon: &mut self.weapon,
@@ -241,3 +299,6 @@ impl Simulation for Arena {
 fn main() -> std::process::ExitCode {
     rrc_runtime::main::<Arena>()
 }
+
+/// A path the port doesn't have yet: the comparison shows where it matters.
+fn unported(_what: &str) {}

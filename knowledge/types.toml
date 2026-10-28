@@ -18,11 +18,14 @@ fields = [
     { offset = 0, size = 2, name = "x", type = "u16" },
     { offset = 2, size = 2, name = "z", type = "i16" },
     { offset = 4, size = 2, name = "y", type = "u16" },
+    { offset = 8, size = 2, name = "speed", type = "u16" },
+    { offset = 10, size = 2, name = "angle", type = "u16" },
     { offset = 12, size = 1, name = "state", type = "u8" },
     { offset = 13, size = 1, name = "frame", type = "u8" },
     { offset = 14, size = 1, name = "look", type = "u8" },
     { offset = 15, size = 2, name = "flags", type = "u16" },
     { offset = 18, size = 2, name = "data", type = "u16" },
+    { offset = 24, size = 2, name = "death_sound", type = "u16" },
 ]
 
 [[struct]]
@@ -34,6 +37,8 @@ fields = [
     { offset = 4, size = 1, name = "race", type = "u8" },
     { offset = 5, size = 1, name = "class", type = "u8" },
     { offset = 6, size = 1, name = "level", type = "u8" },
+    { offset = 9, size = 1, name = "damage_low", type = "u8" },
+    { offset = 10, size = 1, name = "damage_high", type = "u8" },
     { offset = 41, size = 8, name = "attributes", type = "u8[8]" },
     { offset = 49, size = 8, name = "base_attributes", type = "u8[8]" },
     { offset = 57, size = 2, name = "damage_bonus", type = "i16" },
@@ -43,10 +48,13 @@ fields = [
     { offset = 89, size = 2, name = "hp", type = "u16" },
     { offset = 91, size = 2, name = "max_hp", type = "u16" },
     { offset = 93, size = 2, name = "stamina", type = "u16" },
+    { offset = 98, size = 1, name = "resistance", type = "u8" },
     { offset = 110, size = 760, name = "items", type = "item[40]" },
+    { offset = 870, size = 1, name = "spells", type = "u8" },
     { offset = 1033, size = 4, name = "experience", type = "u32" },
     { offset = 1037, size = 2, name = "flags", type = "u16" },
     { offset = 1050, size = 2, name = "flags2", type = "u16" },
+    { offset = 1052, size = 2, name = "shield", type = "u16" },
 ]
 
 [[struct]]
