@@ -70,3 +70,16 @@ fields = [
     { offset = 14, size = 1, name = "flags", type = "u8" },
     { offset = 16, size = 1, name = "material", type = "u8" },
 ]
+
+[[struct]]
+name = "img_header"
+size = 12
+provenance = "agent:claude-opus-5-5"
+fields = [
+    { offset = 0, size = 2, name = "x", type = "i16" },
+    { offset = 2, size = 2, name = "y", type = "i16" },
+    { offset = 4, size = 2, name = "width", type = "u16" },
+    { offset = 6, size = 2, name = "height", type = "u16" },
+    { offset = 8, size = 2, name = "flags", type = "u16" },
+    { offset = 10, size = 2, name = "length", type = "u16" },
+]

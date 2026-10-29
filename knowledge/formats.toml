@@ -1,0 +1,45 @@
+# The game's file formats (docs/formats.md in Rrecreate): what each kind of file or member is, how it is laid
+# out and coded, and the function that reads it.
+
+[[format]]
+name = "level"
+files = ["*.MIF"]
+kind = "chunks"
+read_by = "ACD.EXE+0E880"
+provenance = "agent:claude-opus-5-5"
+evidence = "load_level reads START.MIF's chunks, a tag of 4 bytes and a u16 length each: MHDR (61 bytes, into level_header), then LEVL (rrc files cell --file START.MIF)"
+
+[[format]]
+name = "level_chunks"
+files = ["*.MIF/LEVL"]
+kind = "chunks"
+read_by = "ACD.EXE+0E930"
+provenance = "agent:claude-opus-5-5"
+evidence = "read_level_chunks reads LEVL's chunks: NAME, INFO, NUMF, TRIG, LOCK, MAP1, FLOR (rrc files cell --file START.MIF)"
+
+[[format]]
+name = "map_layer"
+files = ["*.MIF/LEVL/MAP1", "*.MIF/LEVL/FLOR"]
+kind = "map"
+header = "u16"
+size = "header"
+coded = "lzhuf"
+read_by = "ACD.EXE+0EAE4"
+provenance = "agent:claude-opus-5-5"
+evidence = "+0EAE4 reads the chunk to E000:0000 and +3137D decodes it: its first word the size, then lzhuf.c's Decode (a ring of spaces to FC4h, lengths c - 253, places by a fixed code and 6 bits); then it copies level_header's width x depth words into the 128-word rows of level_map_segment (MAP1) or floor_map_segment (FLOR, each plus a number)"
+
+[[format]]
+name = "picture"
+files = ["*.IMG"]
+kind = "picture"
+header = "img_header"
+width = "header.width"
+height = "header.height"
+method = "header.flags"
+mask = 0x0F
+methods = { 0 = "stored", 4 = "lzss" }
+packed = "header.length"
+palette = "after"
+read_by = "ACD.EXE+0582C"
+provenance = "agent:claude-opus-5-5"
+evidence = "+0582C decodes by the flags: bit 2 with +07608 (lzss.c's Decode, a ring of spaces to FEEh, the header's length of bytes), bit 3 with +3137D (lzhuf), none with the pixels after the header; TITLE.IMG (flags 0104h) has 768 bytes of palette after its 20431"
