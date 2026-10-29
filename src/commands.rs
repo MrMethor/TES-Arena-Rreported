@@ -124,7 +124,8 @@ impl Commands<'_> {
             unported("U (ACD.EXE+2576D)");
         } else if self.key_pressed(tick, KEY_M) || self.joystick_button(0x10) {
             let shift = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key);
-            if shift(KEY_SHIFT_LEFT, "ACD.EXE+255B3") | shift(KEY_SHIFT_RIGHT, "ACD.EXE+255B6") != 0 {
+            if shift(KEY_SHIFT_LEFT, "ACD.EXE+255B3") | shift(KEY_SHIFT_RIGHT, "ACD.EXE+255B6") != 0
+            {
                 unported("Shift M (ACD.EXE+257DF)");
             } else {
                 unported("M: the map (ACD.EXE+2587A)");
@@ -160,7 +161,8 @@ impl Commands<'_> {
         if down(0x38, "ACD.EXE+04B3A") && down(0x3F, "ACD.EXE+04B41") {
             unported("Alt F5 (ACD.EXE+04B48)");
         }
-        if down(0x30, "ACD.EXE+04B6A") && down(0x10, "ACD.EXE+04B71") && down(0x2D, "ACD.EXE+04B78") {
+        if down(0x30, "ACD.EXE+04B6A") && down(0x10, "ACD.EXE+04B71") && down(0x2D, "ACD.EXE+04B78")
+        {
             unported("B Q X held: DS:8812 (ACD.EXE+04B7F)");
         }
     }
@@ -208,7 +210,10 @@ impl Commands<'_> {
     /// every button), waits for another.
     fn game_menu(&mut self, tick: &Tick) {
         let words = program().u16s(MENU_BUTTONS, MENU_BUTTONS_MAX * 5);
-        let buttons: Vec<&[u16]> = words.chunks_exact(5).take_while(|b| b[0] != 0xFFFF).collect();
+        let buttons: Vec<&[u16]> = words
+            .chunks_exact(5)
+            .take_while(|b| b[0] != 0xFFFF)
+            .collect();
         loop {
             let (x, y) = self.wait_for_click(tick);
             if self.joystick_button(0x20) {
@@ -239,7 +244,12 @@ impl Commands<'_> {
             if self.keys.joystick != 0 {
                 unported("the joystick moving the mouse (ACD.EXE+2F501)");
             }
-            if self.player.state & 2 != 0 && tick.inputs.at_site("ACD.EXE+16FB4").u8_at("key_down", KEY_ESC) != 0
+            if self.player.state & 2 != 0
+                && tick
+                    .inputs
+                    .at_site("ACD.EXE+16FB4")
+                    .u8_at("key_down", KEY_ESC)
+                    != 0
             {
                 self.player.state &= !2;
                 return (0xFFFF, self.mouse.y);

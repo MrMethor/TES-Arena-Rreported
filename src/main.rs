@@ -18,6 +18,7 @@ mod commands;
 mod creatures;
 mod movement;
 mod random;
+mod texts;
 mod wake;
 
 use rrc_runtime::{Simulation, Tick};
@@ -277,11 +278,18 @@ impl Arena {
         self.movement.turn_speed = (share >> 1) as u16 + 13;
         let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
         let creatures = self.creatures.as_deref().unwrap_or(&[]);
-        for a in self.actors.iter_mut().skip(15).take(usize::from(self.counts.enemies)) {
+        for a in self
+            .actors
+            .iter_mut()
+            .skip(15)
+            .take(usize::from(self.counts.enemies))
+        {
             if a.flags & 0x4000 != 0 || a.state == 0xC5 || a.state == gone {
                 continue;
             }
-            let Some(c) = creatures.get(usize::from(a.data / 1054)) else { continue };
+            let Some(c) = creatures.get(usize::from(a.data / 1054)) else {
+                continue;
+            };
             a.speed = (u16::from(c.attributes[4]) * 20 >> 8) + 20;
         }
     }
@@ -354,11 +362,16 @@ impl Simulation for Arena {
                 drawn_flat_byte: &mut self.drawn_flat_byte,
                 view: (x, y),
             }
-            .flat_drawn(tick, call.get("ax") as u16, call.get("bx") as u16, call.get("cl") as u8, call.get("di") as u16);
+            .flat_drawn(
+                call.get("ax") as u16,
+                call.get("bx") as u16,
+                call.get("cl") as u8,
+                call.get("di") as u16,
+            );
         }
         // And, after drawing, for the player's cell's text (ACD.EXE+00628).
         for _ in tick.inputs.calls("view_cell_text") {
-            clicks::cell_text(&mut self.level, tick);
+            clicks::cell_text(&mut self.level, self.player.cell);
         }
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;

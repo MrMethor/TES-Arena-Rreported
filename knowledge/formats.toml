@@ -30,16 +30,45 @@ evidence = "+0EAE4 reads the chunk to E000:0000 and +3137D decodes it: its first
 
 [[format]]
 name = "picture"
-files = ["*.IMG"]
+files = ["*.IMG", "GLOBAL.BSA/*.IMG"]
 kind = "picture"
 header = "img_header"
 width = "header.width"
 height = "header.height"
 method = "header.flags"
 mask = 0x0F
-methods = { 0 = "stored", 4 = "lzss" }
+methods = { 0 = "stored", 4 = "lzss", 8 = { codec = "lzhuf", prefix = "u16" } }
 packed = "header.length"
 palette = "after"
 read_by = "ACD.EXE+0582C"
 provenance = "agent:claude-opus-5-5"
-evidence = "+0582C decodes by the flags: bit 2 with +07608 (lzss.c's Decode, a ring of spaces to FEEh, the header's length of bytes), bit 3 with +3137D (lzhuf), none with the pixels after the header; TITLE.IMG (flags 0104h) has 768 bytes of palette after its 20431"
+evidence = "+0582C decodes by the flags: bit 2 with +07608 (lzss.c's Decode, a ring of spaces to FEEh, the header's length of bytes), bit 3 with +3137D (lzhuf, after a u16 of the size: 64000 in QUOTE.IMG), none with the pixels after the header; bits 0 and 1 (+05B5C, +05B9A) no IMG of GLOBAL.BSA has; TITLE.IMG (flags 0104h) has 768 bytes of palette after its 20431"
+
+[[format]]
+name = "archive"
+files = ["GLOBAL.BSA"]
+kind = "archive"
+header = "u16"
+count = "header"
+directory = "end"
+entry = "bsa_entry"
+read_by = "ACD.EXE+06A52"
+provenance = "agent:claude-opus-5-5"
+evidence = "+06F02 reads the count (2 bytes at +0), +06A52 the directory, count x 18 bytes at the file's end (rrc files cell --file GLOBAL.BSA: +FFB5B6, 43938 bytes); the members follow one another from +2, the sizes adding up to the directory"
+
+[[format]]
+name = "voice"
+files = ["*.VOC", "GLOBAL.BSA/*.VOC"]
+kind = "sound"
+coded = "voc"
+read_by = "ACD.EXE+0742C"
+provenance = "agent:claude-opus-5-5"
+evidence = "Creative Voice Files (the header's signature), read whole by +0742C (BASH.VOC, 2225 bytes; ARROWFR.VOC to ACD.EXE+4B510)"
+
+[[format]]
+name = "music"
+files = ["GLOBAL.BSA/*.XMI"]
+kind = "music"
+read_by = "ACD.EXE+0742C"
+provenance = "agent:claude-opus-5-5"
+evidence = "XMIDI (FORM XDIR, CAT XMID), read whole for the sound driver (SBP2FM.ADV, Miles' AIL): DUNGEON2.XMI to ACD.EXE+82C90 in the dungeon"

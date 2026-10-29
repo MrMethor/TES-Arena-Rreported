@@ -88,38 +88,12 @@ provenance = "agent"
 evidence = "the flat drawer calls it for each creature flat it draws (through ACD.EXE+0A8EF): AX, BX the flat's position, CL its number (looked up in DS:C954), ES:DI its cell in the map; within 800 it wakes the creature (ACD.EXE+1A2E3)"
 
 [[hook]]
-name = "level_texts"
-at = "ACD.EXE+29BFF"
-part = "the level's INF text in EMS (ACD.EXE+006BE reads it), at the return of ACD.EXE+29BF2"
-registers = [
-    "ax",
-    "bx",
-    "si",
-    "flags",
-]
-provenance = "agent"
-evidence = "ACD.EXE+29BF2 looks a cell up in level_texts and reads its INF text (DS:CB88 points into the EMS page frame, paged in by +05C8A): CF none; AX 3 an item (BX its number), 1 or 2 no text, 4 a riddle, 5 or 6 a message; SI the entry"
-
-[[hook]]
 name = "view_cell_text"
 at = "ACD.EXE+00628"
 part = "the 3D view (a hook slot it calls through ACD.EXE+0A8EF after drawing, ACD.EXE+0D39B)"
 registers = ["ax"]
 provenance = "agent"
 evidence = "the view calls it when its slot is set: the player's cell's text (ACD.EXE+29C06): a message shows, a one-time one (~, kind 5) is taken from level_texts"
-
-[[hook]]
-name = "cell_texts"
-at = "ACD.EXE+29C0D"
-part = "the level's INF text in EMS (ACD.EXE+006BE), at the return of ACD.EXE+29C06"
-registers = [
-    "ax",
-    "bx",
-    "si",
-    "flags",
-]
-provenance = "agent"
-evidence = "ACD.EXE+29C06 looks the player's cell up as ACD.EXE+29BF2 does a position's"
 
 [[hook]]
 name = "view_doors"

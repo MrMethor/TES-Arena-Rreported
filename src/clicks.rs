@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::combat::distance;
 use crate::movement::{Mouse, Movement, Walker};
-use crate::{Actor, Flags, Level, Player};
+use crate::{Actor, Flags, Level, Player, texts};
 
 /// `view_pick`'s values: the view's record of the flat it draws, and `picked`, where the hook copies it.
 const VIEW_FLAT: u16 = 0xD7DE;
@@ -37,7 +37,11 @@ impl Walker<'_> {
     /// The middle zone's mover (ACD.EXE+289DE): a left click in the view.
     pub fn click_view(&mut self, tick: &Tick) {
         let modes = &self.view.click_modes;
-        if modes[0] != 0 || (self.player.position.z > 0 && modes[1] != 0) || modes[2] != 0 || modes[4] != 0 {
+        if modes[0] != 0
+            || (self.player.position.z > 0 && modes[1] != 0)
+            || modes[2] != 0
+            || modes[4] != 0
+        {
             unported("a mode that takes the clicked cell (ACD.EXE+289E8 to ACD.EXE+28BD5)");
             return;
         }
@@ -86,10 +90,15 @@ impl Walker<'_> {
         let door = |site: &str| tick.inputs.at_site(site).bytes("view_door").to_vec();
         let word = |bytes: &[u8], at: usize| u16::from_le_bytes([bytes[at], bytes[at + 1]]);
         let x = self.mouse.x.wrapping_add(4) as i16;
-        if word(&door("ACD.EXE+28C38"), 0) as i16 > x || (word(&door("ACD.EXE+28C3E"), 2) as i16) < x {
+        if word(&door("ACD.EXE+28C38"), 0) as i16 > x
+            || (word(&door("ACD.EXE+28C3E"), 2) as i16) < x
+        {
             return false;
         }
-        let (cell_y, cell_x) = (word(&door("ACD.EXE+28C44"), 6), word(&door("ACD.EXE+28C48"), 4));
+        let (cell_y, cell_x) = (
+            word(&door("ACD.EXE+28C44"), 6),
+            word(&door("ACD.EXE+28C48"), 4),
+        );
         let offset = (cell_y << 8 & 0xFF00) | u16::from((cell_x as u8).wrapping_add(cell_x as u8));
         if self.map[usize::from(offset >> 1)] & 0x0E00 != 0 {
             return false;
@@ -116,7 +125,12 @@ impl Walker<'_> {
     fn unlock(&mut self, x: u8, y: u8) -> Option<bool> {
         let level = &mut *self.level;
         let count = usize::from(level.lock_count);
-        let Some(lock) = level.locks.chunks_exact_mut(3).take(count).find(|l| l[0] == x && l[1] == y) else {
+        let Some(lock) = level
+            .locks
+            .chunks_exact_mut(3)
+            .take(count)
+            .find(|l| l[0] == x && l[1] == y)
+        else {
             return Some(false);
         };
         if level.locks_held != 0 {
@@ -133,7 +147,6 @@ impl Walker<'_> {
         (lock[0], lock[1]) = (0xFF, 0xFF);
         Some(true)
     }
-
 }
 
 /// The message box a message waits in (ACD.EXE+1730C): until the mouse buttons are let go, then (unless
@@ -160,7 +173,10 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
     empty_key_queue(tick);
     loop {
         let buttons = read_mouse(mouse, movement);
-        let keys = tick.inputs.at_site("ACD.EXE+16E85").u16_at("key_queue", KEY_COUNT);
+        let keys = tick
+            .inputs
+            .at_site("ACD.EXE+16E85")
+            .u16_at("key_queue", KEY_COUNT);
         if keys != 0 || buttons != 0 {
             break;
         }
@@ -209,16 +225,17 @@ pub fn view_picks(view: &mut View, picked: &mut Actor, tick: &Tick) {
 }
 
 /// ACD.EXE+00628, which the view calls when its slot is set (D98: `view_cell_text`): the player's cell's
-/// text in the level's INF (ACD.EXE+29C06, its result as the original had it, D99). A message shows (kinds
-/// 4 to 6, and an item 123's), not ported (DS:3C82, 3D40, 3D42, 0DBC); a one-time one (kind 5) is taken.
-pub fn cell_text(level: &mut Level, tick: &Tick) {
-    let Some(found) = tick.inputs.next_call("cell_texts") else {
-        unported("a text lookup the original didn't make");
+/// text in the level's INF (ACD.EXE+29C06). A message shows (kinds 4 to 6, and an item 123's), not ported
+/// (DS:3C82, 3D40, 3D42, 0DBC); a one-time one (kind 5) is taken: its entry's cell becomes FFFFh.
+pub fn cell_text(level: &mut Level, player_cell: u16) {
+    let Some(found) = texts::at_cell(level, player_cell) else {
+        // No entry: ACD.EXE+006BE leaves AX the cell, which this takes for the kind (a quirk).
+        unported("the player's cell without a text, taken for a kind (ACD.EXE+00634)");
         return;
     };
-    let mut kind = found.get("ax");
+    let mut kind = found.kind;
     if kind == 3 {
-        if found.get("bx") != 0x7B {
+        if found.number != 0x7B {
             return;
         }
         kind = 5;
@@ -228,13 +245,9 @@ pub fn cell_text(level: &mut Level, tick: &Tick) {
     }
     unported("the cell's message shown (ACD.EXE+00646)");
     if kind == 5 {
-        let entry = (found.get("si") as u16).wrapping_sub(LEVEL_TEXTS);
-        level.texts[usize::from(entry / 2)] = 0xFFFF;
+        level.texts[2 * found.entry] = 0xFFFF;
     }
 }
-
-/// `level_texts` in the data segment: a text lookup's entry is an offset from it.
-pub const LEVEL_TEXTS: u16 = 0xC766;
 
 /// What the command keys' handling of the view's pick sees and changes.
 pub struct Picking<'a> {
@@ -276,7 +289,11 @@ impl Picking<'_> {
             return false;
         }
         let p = &self.player.position;
-        if distance(self.picked.x.wrapping_sub(p.x), self.picked.y.wrapping_sub(p.y)) > 0xE6 {
+        if distance(
+            self.picked.x.wrapping_sub(p.x),
+            self.picked.y.wrapping_sub(p.y),
+        ) > 0xE6
+        {
             return false;
         }
         if self.flags.world & 4 != 0 {
@@ -295,27 +312,22 @@ impl Picking<'_> {
             unported("another kind of flat picked (ACD.EXE+29B1C)");
             return true;
         }
-        // ACD.EXE+29AD0: an item on a cell with a text, the cell's (ACD.EXE+29BF2, as the original read
-        // the level's INF, D99): `+` its number.
-        let Some(found) = tick.inputs.next_call("level_texts") else {
-            unported("a text lookup the original didn't make");
-            return true;
-        };
-        if found.get("flags") & 1 != 0 {
+        // ACD.EXE+29AD0: an item on a cell with a text, the flat's cell's (ACD.EXE+29BF2): `+` its number.
+        let Some(found) = texts::at(self.level, self.picked.x, self.picked.y) else {
             unported("nothing here: the message DS:7CD3 (ACD.EXE+29BDC)");
             return true;
-        }
-        let entry = (found.get("si") as u16).wrapping_sub(LEVEL_TEXTS);
-        self.level.texts[usize::from(entry / 2)] = 0xFFFF;
+        };
+        self.level.texts[2 * found.entry] = 0xFFFF;
         // ACD.EXE+29AE6: the flat goes, from the floor's low byte, or the map where it is a wall's.
         let x = self.picked.x >> 7;
-        let cell = usize::from((self.picked.y >> 7 << 8 | (x as u8).wrapping_add(x as u8) as u16) >> 1);
+        let cell =
+            usize::from((self.picked.y >> 7 << 8 | (x as u8).wrapping_add(x as u8) as u16) >> 1);
         if (self.map[cell] as i16) < 0 {
             self.map[cell] = 0;
         } else {
             self.floor[cell] &= 0xFF00;
         }
-        self.give(found.get("bx") as u8, tick);
+        self.give(found.number as u8, tick);
         true
     }
 

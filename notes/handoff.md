@@ -1,4 +1,4 @@
-# Handoff: continuing the Arena port and the toolkit (2026-10-29, M4 done)
+# Handoff: continuing the Arena port and the toolkit (2026-10-30, M5 done)
 
 What another agent needs to pick this up. The details of what Arena does are in `state.md` (same folder);
 this file says where things are, how to work, what holds, and what is next.
@@ -124,26 +124,29 @@ point can differ from what code sees mid-pass (the drawing clip DS:A91A is 146 d
 at the sync point): watch the read, not the sync value. Late input reads: each key or mouse read uses
 `tick.inputs.at_site("ACD.EXE+...")` at the instruction that reads it.
 
-## Next: M5
+## M5: done (2026-10-30, Rrecreate D101-D106)
 
-M5 is the game's data (DESIGN.md §12): the port reads the person's copy of the game's files. Done so far
-(2026-10-29, D101-D104): `knowledge/formats.toml` says what `*.MIF` (chunks; `LEVL`'s chunks; `MAP1` and
-`FLOR` a u16 size and LZHUF, `+0EAE4` and `+3137D`) and `*.IMG` (`img_header`; the flags' bit 2 lzss.c's
-LZSS, `+07608`; a palette after when bit 8 is set) are. `rrc asset START.MIF/LEVL/MAP1 --session cell` is
-equal 128 ms after its read, as 50 rows of 100 bytes 256 apart in the level grid (`ACD.EXE+72C70`);
-`rrc asset TITLE.IMG --session cell` is equal 256 ms after its read (64000 pixels at `ACD.EXE+50340`), and
-its PNG is the title. IMG's bit 3 (LZHUF) and bits 0 and 1 (other codings, `+05B5C`, `+05B9A`) aren't in the
-format's methods yet: no session checked them.
+M5 is the game's data (DESIGN.md §12): the port reads the person's copy of the game's files.
+- `knowledge/formats.toml` says what the files are: `GLOBAL.BSA` (a u16 count, the members one after another,
+  the directory of 18-byte entries at its end, `+06A52`); `*.MIF` (chunks; `LEVL`'s chunks; `MAP1` and
+  `FLOR` a u16 size and LZHUF, `+0EAE4` and `+3137D`); `*.IMG` (`img_header`; by the flags, bit 2 lzss.c's
+  LZSS `+07608`, bit 3 LZHUF after a u16 size, none stored; a palette after when bit 8 is set; bits 0 and 1
+  no IMG of the archive has); VOC sounds; XMIDI music.
+- Checked against the cell session's memory (`rrc asset X --session cell`): `START.MIF/LEVL/MAP1` (50 rows
+  of 100 bytes, 256 apart, in the level grid `ACD.EXE+72C70`), `TITLE.IMG`, `GLOBAL.BSA/QUOTE.IMG`,
+  `BASH.VOC`, `GLOBAL.BSA/ARROWFR.VOC` and `GLOBAL.BSA/DUNGEON2.XMI` are equal to what the original loaded.
+  Some `.IMG` members are headerless 64 x 64 textures (the walls'): the picture format doesn't fit them.
+- The port reads its level's texts itself (`src/texts.rs`): the MIF's `INFO` names the INF, a member of
+  GLOBAL.BSA encrypted for `.INF` and `.TXT` (each byte XORed with its position plus the key's byte, DS:91A4,
+  `+0683A`; the extensions at DS:9188, `+069F1`), its `@TEXT` section's texts in order; `+006BE`'s lookup.
+  The hooks `level_texts` and `cell_texts` are gone; the cell session still matches all 650 ticks.
 
-What the port still gets from the original, which its own loading should replace:
-1. The level's INF texts the pickup and the player's cell's text read (the hooks `level_texts`, `cell_texts`
-   give the port the original's results, D99): parse them from the level's files instead (the level loader,
-   EMS: DS:CB88).
-2. The creature's images and sound the wake loads (ACD.EXE+01A5C, +23D67), and the level's map and flats.
-3. Paths the session doesn't reach but the dungeon has (unported, `grep -n 'unported("' src/*.rs`): the floor
-   code after the input frame (ACD.EXE+0F9C4: water, falling), jumping (+284CA), doors opened by creatures,
-   the hour's and day's events, random encounters, a locked door's message (+23775), lockpicking (+28D4E),
-   the other hotkeys, a weapon or armor carried (+2522F, +201C9), people woken (+1A553).
+Next, M6 (the renderer): the view's parts the session still feeds or hooks (`level.flats`, `hit_effects`;
+`view_*`), the creatures' images and sounds the wake loads (ACD.EXE+01A5C, +23D67). Paths the session
+doesn't reach but the dungeon has (unported, `grep -n 'unported("' src/*.rs`): the floor code after the
+input frame (ACD.EXE+0F9C4: water, falling), jumping (+284CA), doors opened by creatures, the hour's and
+day's events, random encounters, a locked door's message (+23775), lockpicking (+28D4E), the other hotkeys,
+a weapon or armor carried (+2522F, +201C9), people woken (+1A553), riddles (`^` texts).
 
 ## Toolkit gaps
 

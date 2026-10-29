@@ -83,3 +83,13 @@ fields = [
     { offset = 8, size = 2, name = "flags", type = "u16" },
     { offset = 10, size = 2, name = "length", type = "u16" },
 ]
+
+[[struct]]
+name = "bsa_entry"
+size = 18
+provenance = "agent:claude-opus-5-5"
+fields = [
+    { offset = 0, size = 12, name = "name", type = "u8[12]" },
+    { offset = 12, size = 2, name = "unknown", type = "u16" },
+    { offset = 14, size = 4, name = "size", type = "u32" },
+]

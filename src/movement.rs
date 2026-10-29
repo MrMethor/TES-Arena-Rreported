@@ -12,8 +12,8 @@ use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
-use crate::collision::Collider;
 use crate::clicks::View;
+use crate::collision::Collider;
 use crate::combat::Weapon;
 use crate::{Flags, Level, Player};
 
@@ -390,11 +390,19 @@ impl Walker<'_> {
     fn strafe_left(&mut self) {
         let zone = &zones()[6];
         let width = zone.x1.wrapping_sub(zone.x0);
-        let from = self.mouse.x.wrapping_sub(zone.x0).wrapping_sub(width).wrapping_neg();
+        let from = self
+            .mouse
+            .x
+            .wrapping_sub(zone.x0)
+            .wrapping_sub(width)
+            .wrapping_neg();
         let share = (u32::from(from << 8) / u32::from(width)) as u16;
         let full = self.swimming(self.movement.max_speed, 2);
         self.movement.speed = (u32::from(share) * u32::from(full) >> 8) as u16;
-        self.walk(self.movement.speed, self.player.angle.wrapping_sub(0x80) & 0x1FF);
+        self.walk(
+            self.movement.speed,
+            self.player.angle.wrapping_sub(0x80) & 0x1FF,
+        );
     }
 
     /// `strafe_right` (ACD.EXE+288B1): sideways to the right, by how far right the mouse is in the
@@ -406,7 +414,10 @@ impl Walker<'_> {
         let share = (u32::from(from << 8) / u32::from(width)) as u16;
         let full = self.swimming(self.movement.max_speed, 2);
         self.movement.speed = (u32::from(share) * u32::from(full) >> 8) as u16;
-        self.walk(self.movement.speed, self.player.angle.wrapping_add(0x80) & 0x1FF);
+        self.walk(
+            self.movement.speed,
+            self.player.angle.wrapping_add(0x80) & 0x1FF,
+        );
     }
 
     /// `turn_left` (ACD.EXE+28900): by how far left the mouse is in the left zone.
