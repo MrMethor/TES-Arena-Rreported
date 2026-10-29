@@ -170,6 +170,8 @@ pub struct Creature {
     experience: u32,
     /// 0x40: no walking or turning (the player); 0x1000: a monster.
     flags: u16,
+    /// The share of the walk the load takes, of 256.
+    encumbrance: u8,
     flags2: u16,
     /// A shield spell's points, which take blows first.
     shield: u16,
@@ -263,6 +265,28 @@ struct Level {
     locks_held: u8,
 }
 
+impl Arena {
+    /// ACD.EXE+23A65, in the command keys: the walk's and the turn's speeds from the player's attribute 4
+    /// and load, and the enemies' from theirs, for as many enemy slots from the first as there are active
+    /// enemies (`counts.enemies`), whichever slots they are in (a quirk).
+    fn speeds(&mut self) {
+        let share = u32::from(self.player.record.attributes[4]) * 20 >> 8;
+        let left = 0x100 - u32::from(self.player.record.encumbrance);
+        // MUL, then SHRD AX, DX, 8: the 32-bit product's bits 8 to 23.
+        self.movement.max_speed = (((share * left) >> 8) as u16).wrapping_add(20);
+        self.movement.turn_speed = (share >> 1) as u16 + 13;
+        let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
+        let creatures = self.creatures.as_deref().unwrap_or(&[]);
+        for a in self.actors.iter_mut().skip(15).take(usize::from(self.counts.enemies)) {
+            if a.flags & 0x4000 != 0 || a.state == 0xC5 || a.state == gone {
+                continue;
+            }
+            let Some(c) = creatures.get(usize::from(a.data / 1054)) else { continue };
+            a.speed = (u16::from(c.attributes[4]) * 20 >> 8) + 20;
+        }
+    }
+}
+
 impl Simulation for Arena {
     /// The port starts from a transplant of the original (the dungeon's state at a tick).
     fn start() -> Arena {
@@ -285,10 +309,12 @@ impl Simulation for Arena {
             creature_near: &mut self.creature_near,
             attack_cooldown: &mut self.weapon.attack_cooldown,
             random: &mut self.random,
-            map: self.map.as_deref().unwrap_or(&[]),
+            map: self.map.as_deref_mut().unwrap_or(&mut []),
             floor: self.floor.as_deref().unwrap_or(&[]),
-            level: &self.level,
+            level: &mut self.level,
             flags: &self.flags,
+            held_items: &mut self.held_items,
+            woken_flat: self.woken_flat,
             frames: self.clock.frames,
             view,
         }
@@ -297,6 +323,18 @@ impl Simulation for Arena {
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = view_position(&self.player);
         self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
+        // The ray caster steps the doors its rays meet (ACD.EXE+0CC63): its writes of a door cell's high
+        // byte (ACD.EXE+0CE2D, Rrecreate D98's hook at the writing instruction), the view's part.
+        if let Some(map) = self.map.as_deref_mut() {
+            for write in tick.inputs.calls("view_doors") {
+                let at = write.get("di") as usize + 1;
+                if let Some(cell) = map.get_mut(at / 2) {
+                    let mut bytes = cell.to_le_bytes();
+                    bytes[at % 2] = write.get("al") as u8;
+                    *cell = u16::from_le_bytes(bytes);
+                }
+            }
+        }
         // The flat drawer's hook for what is under a click (ACD.EXE+22DBB), in the view.
         clicks::view_picks(&mut self.view, &mut self.picked, tick);
         // And for each creature flat it draws (ACD.EXE+25F11, Rrecreate D98).
@@ -373,6 +411,7 @@ impl Simulation for Arena {
             random: &mut self.random,
         }
         .weapon(tick);
+        self.speeds();
         // The hotkeys (ACD.EXE+25520) and the keys after them, later in the command keys.
         let mut commands = Commands {
             keys: &mut self.keys,

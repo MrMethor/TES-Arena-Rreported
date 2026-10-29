@@ -1,4 +1,4 @@
-# Handoff: continuing the Arena port and the toolkit (2026-10-29)
+# Handoff: continuing the Arena port and the toolkit (2026-10-29, M4 done)
 
 What another agent needs to pick this up. The details of what Arena does are in `state.md` (same folder);
 this file says where things are, how to work, what holds, and what is next.
@@ -50,16 +50,16 @@ this file says where things are, how to work, what holds, and what is next.
 
 - Session `cell` (`sessions/cell.inputs`): power-on, a character, the start dungeon: the cell, its ruby key,
   the gate, west along the corridor, back east, the fists readied, nine swings; a rat dies at the ninth.
-  650 ticks; the tick ends at `world_loop`'s wait (ACD.EXE+0A446). Fed in every comparison: `--feed
-  map,level.flats,hit_effects` (the view's flats' animation and the hit effects' frames; the map until the
-  creatures' waking is ported).
-- From tick 1 (the dungeon's first) the port matches to 278: the game menu Esc opens in tick 17 (its wait
-  for a click, 10801 mouse reads), the click on Continue held into the next passes (the mouse movers,
-  strafing), the walk to the cell's corner. Tick 279's pass picks up the ruby key: unported (below).
-- From 280 (after the key's message) it matches through the gate (tick 339: the door the view found, its
-  lock, the key used, the message box's waits) to 376, where the view wakes a rat (below).
-- From 450 it matches to the end (201 ticks): the rats' chasing and bites, the fists, the rat's death, the
-  clock, fatigue, the random generator.
+  650 ticks; the tick ends at `world_loop`'s wait (ACD.EXE+0A446).
+- **M4 is done (Rrecreate D100):** `rrc compare cell --transplant 1 --feed level.flats,hit_effects` matches
+  every mapped field (86, 78 KB) at all 650 ticks: the game menu Esc opens in tick 17 (its wait for a click),
+  the click on Continue held into the next passes (the mouse movers, strafing), the walk, the ruby key picked
+  up (tick 279's pass) with its message box, the gate opened with it (339), the rats woken from their flats
+  (376, 404, 445; one with an item), put back into their flats out of range, the fists, the rat's death,
+  the bites, the clock and fatigue, the random generator.
+- Fed: only the view's animation, `level.flats` (byte 2 of a flat's record) and `hit_effects` (their frames;
+  the array's last entries overlap the weapon's variables). The rest of what the view does for the logic
+  comes as inputs it writes, calls and results (`knowledge/ticks.toml`, below).
 
 ## The port
 
@@ -72,9 +72,16 @@ this file says where things are, how to work, what holds, and what is next.
 - `src/clicks.rs`: a click in the view (ACD.EXE+289DE: the faced wall, the door with its lock and message
   box), the view's pick (ACD.EXE+22DBB) and the command keys' action on it (ACD.EXE+1F4AC, +2998C).
 - What the 3D view hands the logic in the pass comes as inputs it writes (Rrecreate D96: `view_pick`,
-  `view_flat`, `view_faced`, `view_door`, read with `at_site` where the original's code reads them) and as
-  calls (D98: the hook `view_wakes`, ACD.EXE+25F11, `tick.inputs.calls("view_wakes")`; not used by the port
-  yet). A message box empties the keyboard's queue with `tick.inputs.write` (D97).
+  `view_flat`, `view_faced`, `view_door`, read with `at_site` where the original's code reads them), as calls
+  (D98: `view_wakes`, ACD.EXE+25F11, and `view_cell_text`, +00628: `tick.inputs.calls(..)` at the step's view
+  place), as results (D99: `level_texts`, `cell_texts`, the text lookups' returns: `tick.inputs.next_call(..)`)
+  and as its writes to the map (`view_doors`, the ray caster's +0CE2D). A message box empties the keyboard's
+  queue with `tick.inputs.write` (D97).
+- `src/wake.rs`: creatures woken from the view's flats (+25F11 → +1A314: the record rolled from its race's
+  tables, +1A62E, +150DF; the loot, +24FA6, an item +25164 checked by +190B2; the actor placed, +25D0A, its
+  cell by +01B19's random tries). Quirks kept: a woken actor's speed is read from the floor map (FS left
+  there), the speeds' pass (+23A65, main.rs `speeds`) covers only as many enemy slots as there are active
+  enemies, every made creature's fight bonus is 50, a flat put back is the last woken one's (+025CE).
 - `src/movement.rs` (input frame, movers, walking), `collision.rs` (collide, the 16 x 16 sub-cell grid, a
   creature mode), `combat.rs` (weapon, swings, reach), `attack.rs` (the player's attack, the hit roll for any
   attacker), `calendar.rs` (game minutes, date, minute's events, fatigue), `creatures.rs` (`update_actors`,
@@ -117,27 +124,18 @@ point can differ from what code sees mid-pass (the drawing clip DS:A91A is 146 d
 at the sync point): watch the read, not the sync value. Late input reads: each key or mouse read uses
 `tick.inputs.at_site("ACD.EXE+...")` at the instruction that reads it.
 
-## Next, for M4
+## Next: M5
 
-M4 is done when the cell session matches from its first tick with the logic ported and the view's parts
-given (D84 feeds, D96 inputs, D98 calls; DESIGN.md §12). Left, both reading level or creature data (M5's
-ground; the person decides whether they close M4 or open M5):
-
-1. **The creatures' waking** (tick 376, 404, 445). The recording has the view's calls (`rrc trace cell --tick
-   376`: `hook view_wakes ... ax, bx, cl, di`): for each, port ACD.EXE+25F11 (within 800 of the player and
-   its number CL in the level's list at DS:C954, it wakes) → +1A2E7 → +1A314: +1A4CD and +1A52F make each
-   creature (a free enemy actor, +25E2F; its record rolled, +1A62E with +150DF and +06EEA; +24FA6), +1A452,
-   +25CA0 (loads the creature's images from its file: an asset, not state), +25D0A (places the actor, takes
-   the flat out of the map). Then `map` can leave `--feed`.
-2. **The ruby key's pickup** (tick 279's pass): `clicks.rs` stops at the item on a cell with a text.
-   ACD.EXE+006BE finds the cell in the level's list (DS:C766, count DS:C866) and reads the level's INF text
-   (far pointer DS:CB88): `+` a number is an item; the flat goes (+29AE2: the floor cell's low byte, or the
-   map word), and +19456 (AH 3) gives the key (`player_keys`) and shows its message (the message box,
-   `Inputs::write` for its queue). The text needs the INF's data mapped through the pointer (D72) or read
-   from the game's files.
-3. Paths the session doesn't reach but the dungeon has: the floor code after the input frame (ACD.EXE+0F9C4:
-   water, falling), jumping (+284CA), doors opened by creatures, the hour's and day's events, random
-   encounters, a locked door's message (+23775), lockpicking (+28D4E), the other hotkeys.
+M5 is the game's data (DESIGN.md §12): the port reads the person's copy of the game's files. For Arena that
+begins with what the cell session gets from the original today:
+1. The level's INF texts the pickup and the player's cell's text read (the hooks `level_texts`, `cell_texts`
+   give the port the original's results, D99): parse them from the level's files instead (the level loader,
+   EMS: DS:CB88).
+2. The creature's images and sound the wake loads (ACD.EXE+01A5C, +23D67), and the level's map and flats.
+3. Paths the session doesn't reach but the dungeon has (unported, `grep -n 'unported("' src/*.rs`): the floor
+   code after the input frame (ACD.EXE+0F9C4: water, falling), jumping (+284CA), doors opened by creatures,
+   the hour's and day's events, random encounters, a locked door's message (+23775), lockpicking (+28D4E),
+   the other hotkeys, a weapon or armor carried (+2522F, +201C9), people woken (+1A553).
 
 ## Toolkit gaps
 
@@ -148,8 +146,10 @@ Found and fixed going back to the session's start (Rrecreate, 2026-10-29):
 - a mapped field can be some bits of its item: `world_flags`' bit 1 is the ray caster's (D95);
 - what a part not ported writes in the pass is an input read where the ported code reads it (D96);
 - the port makes the program's own writes to an input, and late reads carry their bytes (D97);
-- the calls a part not ported makes into ported code are given the port, with their registers (D98);
+- the calls a part not ported makes into ported code are given the port, with their registers (D98), and a
+  hook where a call into such a part returns gives its results (D99); a hook on its writing instruction, its
+  writes (D100);
 - `rrc pass` folds a loop's rounds; `rrc trace` caps long arrays and hook calls; `rrc record` says why it
   runs.
 
-Decisions made in these stretches: D80 (segment pointers) to D98; see `docs/decisions.md`.
+Decisions made in these stretches: D80 (segment pointers) to D100; see `docs/decisions.md`.

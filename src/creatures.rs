@@ -8,9 +8,9 @@
 //! The draws, in a pass: each monster's wandering angle, its attack's one in eight when near, its
 //! animation's idle sound (one in 32), the bite's rolls, the ambient sound's.
 //!
-//! Ported: monsters, as the start dungeon has them. Not yet: NPCs, waking creatures from the flats the
-//! view draws (ACD.EXE+25F11), putting a creature back into its flat out of range (ACD.EXE+025CE),
-//! spells, poison and disease, creatures opening doors.
+//! Ported: monsters, as the start dungeon has them, put back into their flats out of range
+//! (ACD.EXE+025CE; `wake.rs` wakes them). Not yet: NPCs, spells, poison and disease, creatures opening
+//! doors.
 
 use crate::attack::{hit_roll, location};
 use crate::collision::Collider;
@@ -39,10 +39,13 @@ pub struct Creatures<'a> {
     pub creature_near: &'a mut u8,
     pub attack_cooldown: &'a mut u16,
     pub random: &'a mut Random,
-    pub map: &'a [u16],
+    pub map: &'a mut [u16],
     pub floor: &'a [u16],
-    pub level: &'a Level,
+    pub level: &'a mut Level,
     pub flags: &'a Flags,
+    /// `held_items` and `woken_flat` (`wake.rs`): a creature put back into its flat gives its item back.
+    pub held_items: &'a mut [u8],
+    pub woken_flat: u8,
     /// `world_frame_count`, this pass's.
     pub frames: u16,
     /// The view's position as the last pass left it, and the player's height.
@@ -87,12 +90,12 @@ impl Creatures<'_> {
             } else if self.actors[i].state == gone {
                 self.actors[i].state = 0xC0;
                 self.actors[i].flags |= 0x4000;
-                unported("a gone actor out of range (ACD.EXE+0269E)");
+                self.retire(i);
             } else {
                 self.actors[i].flags |= 0x4000;
                 if self.actors[i].flags & 4 != 0 {
                     if i >= ENEMIES {
-                        unported("a creature back into its flat (ACD.EXE+025CE)");
+                        self.back_into_flat(i);
                     }
                 } else if self.flags.world & 0x8000 != 0 {
                     unported("an NPC out of range (ACD.EXE+02054)");
@@ -540,6 +543,50 @@ impl Creatures<'_> {
         }
         let r = &self.creatures[c];
         r.flags & 0x1000 == 0 || !SEERS.contains(&r.race)
+    }
+
+    /// ACD.EXE+025CE: creature `i`, out of range, back into a flat while creatures are awake: the enemies
+    /// in use counted again (ACD.EXE+025AD, the later ones of this pass counted once more as they come), the
+    /// item it held back on its cell's text, and a flat in the map at its cell or the first free one next to
+    /// it (ACD.EXE+02675): the last woken flat's (`woken_flat`), whatever flat it woke from (a quirk).
+    fn back_into_flat(&mut self, i: usize) {
+        if self.player.state & 0x1000 != 0 && self.actors[i].state != 0xC5 {
+            self.counts.enemies_in_use = self.actors[ENEMIES..].iter().filter(|a| a.flags & 0x4000 == 0).count() as u16;
+            let (x, y) = (self.actors[i].x >> 7, self.actors[i].y >> 7);
+            let actor_at = (0x0AB3 + 28 * i as u16).to_le_bytes();
+            if let Some(held) = self.held_items.chunks_exact_mut(6).find(|h| h[0..2] == actor_at) {
+                held[0..2].copy_from_slice(&[0xFF, 0xFF]);
+                let entry = u16::from_le_bytes([held[2], held[3]]);
+                self.level.texts[usize::from(entry / 2)] = y << 8 | x;
+            }
+            let mut cell = y << 8 | u16::from((x as u8).wrapping_add(x as u8));
+            let free = |cell: u16, map: &[u16]| map.get(usize::from(cell >> 1)).is_some_and(|&w| w == 0);
+            let placed = if free(cell, self.map) {
+                true
+            } else {
+                // DS:0DAA: the nine cells around, as offsets.
+                let next = rrc_runtime::original::program().u16s(0x3BA00 + 0xDAA, 9);
+                match next.iter().find(|&&off| free(cell.wrapping_add(off), self.map)) {
+                    Some(&off) => {
+                        cell = cell.wrapping_add(off);
+                        true
+                    }
+                    None => false,
+                }
+            };
+            if placed {
+                self.map[usize::from(cell >> 1)] = 0x8200 | u16::from(self.woken_flat);
+            }
+        }
+        self.retire(i);
+    }
+
+    /// ACD.EXE+0269E: an actor out of range: its record's spell effects end (ACD.EXE+2EC54's DS:0660,
+    /// none in the port) and its flags' low byte is cleared.
+    fn retire(&mut self, i: usize) {
+        if let Some(c) = self.record(i) {
+            self.creatures[c].flags &= 0xFF00;
+        }
     }
 
     /// The actor's record in the creatures' segment.
