@@ -37,11 +37,7 @@ impl Walker<'_> {
     /// The middle zone's mover (ACD.EXE+289DE): a left click in the view.
     pub fn click_view(&mut self, tick: &Tick) {
         let modes = &self.view.click_modes;
-        if modes[0] != 0
-            || (self.player.position.z > 0 && modes[1] != 0)
-            || modes[2] != 0
-            || modes[4] != 0
-        {
+        if modes[0] != 0 || (self.player.position.z > 0 && modes[1] != 0) || modes[2] != 0 || modes[4] != 0 {
             unported("a mode that takes the clicked cell (ACD.EXE+289E8 to ACD.EXE+28BD5)");
             return;
         }
@@ -90,15 +86,10 @@ impl Walker<'_> {
         let door = |site: &str| tick.inputs.at_site(site).bytes("view_door").to_vec();
         let word = |bytes: &[u8], at: usize| u16::from_le_bytes([bytes[at], bytes[at + 1]]);
         let x = self.mouse.x.wrapping_add(4) as i16;
-        if word(&door("ACD.EXE+28C38"), 0) as i16 > x
-            || (word(&door("ACD.EXE+28C3E"), 2) as i16) < x
-        {
+        if word(&door("ACD.EXE+28C38"), 0) as i16 > x || (word(&door("ACD.EXE+28C3E"), 2) as i16) < x {
             return false;
         }
-        let (cell_y, cell_x) = (
-            word(&door("ACD.EXE+28C44"), 6),
-            word(&door("ACD.EXE+28C48"), 4),
-        );
+        let (cell_y, cell_x) = (word(&door("ACD.EXE+28C44"), 6), word(&door("ACD.EXE+28C48"), 4));
         let offset = (cell_y << 8 & 0xFF00) | u16::from((cell_x as u8).wrapping_add(cell_x as u8));
         if self.map[usize::from(offset >> 1)] & 0x0E00 != 0 {
             return false;
@@ -125,12 +116,7 @@ impl Walker<'_> {
     fn unlock(&mut self, x: u8, y: u8) -> Option<bool> {
         let level = &mut *self.level;
         let count = usize::from(level.lock_count);
-        let Some(lock) = level
-            .locks
-            .chunks_exact_mut(3)
-            .take(count)
-            .find(|l| l[0] == x && l[1] == y)
-        else {
+        let Some(lock) = level.locks.chunks_exact_mut(3).take(count).find(|l| l[0] == x && l[1] == y) else {
             return Some(false);
         };
         if level.locks_held != 0 {
@@ -173,10 +159,7 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
     empty_key_queue(tick);
     loop {
         let buttons = read_mouse(mouse, movement);
-        let keys = tick
-            .inputs
-            .at_site("ACD.EXE+16E85")
-            .u16_at("key_queue", KEY_COUNT);
+        let keys = tick.inputs.at_site("ACD.EXE+16E85").u16_at("key_queue", KEY_COUNT);
         if keys != 0 || buttons != 0 {
             break;
         }
@@ -289,11 +272,7 @@ impl Picking<'_> {
             return false;
         }
         let p = &self.player.position;
-        if distance(
-            self.picked.x.wrapping_sub(p.x),
-            self.picked.y.wrapping_sub(p.y),
-        ) > 0xE6
-        {
+        if distance(self.picked.x.wrapping_sub(p.x), self.picked.y.wrapping_sub(p.y)) > 0xE6 {
             return false;
         }
         if self.flags.world & 4 != 0 {
@@ -320,8 +299,7 @@ impl Picking<'_> {
         self.level.texts[2 * found.entry] = 0xFFFF;
         // ACD.EXE+29AE6: the flat goes, from the floor's low byte, or the map where it is a wall's.
         let x = self.picked.x >> 7;
-        let cell =
-            usize::from((self.picked.y >> 7 << 8 | (x as u8).wrapping_add(x as u8) as u16) >> 1);
+        let cell = usize::from((self.picked.y >> 7 << 8 | (x as u8).wrapping_add(x as u8) as u16) >> 1);
         if (self.map[cell] as i16) < 0 {
             self.map[cell] = 0;
         } else {
