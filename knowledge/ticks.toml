@@ -73,3 +73,16 @@ read_at = [
 ]
 provenance = "agent"
 evidence = "+0C923 clears CCB2 and CCB4 before the ray caster; the click in the view (+28C38..+28C82) opens the door when mouse_x + 4 is within CCB2..CCB4 and the cell (CCB6, CCB8) within 2 of the player"
+
+[[hook]]
+name = "view_wakes"
+at = "ACD.EXE+25F11"
+part = "the 3D view (each creature flat it draws: ACD.EXE+0C4BB's hook)"
+registers = [
+    "ax",
+    "bx",
+    "cl",
+    "di",
+]
+provenance = "agent"
+evidence = "the flat drawer calls it for each creature flat it draws (through ACD.EXE+0A8EF): AX, BX the flat's position, CL its number (looked up in DS:C954), ES:DI its cell in the map; within 800 it wakes the creature (ACD.EXE+1A2E3)"
