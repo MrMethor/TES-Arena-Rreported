@@ -368,3 +368,27 @@ at = "level_lock_count"
 [[map]]
 field = "level.locks_held"
 at = "locks_held"
+
+[[map]]
+field = "level.creature_flats"
+at = "level_creature_flats"
+
+[[map]]
+field = "level.texts"
+at = "level_texts"
+
+[[map]]
+field = "level.text_count"
+at = "level_text_count"
+
+[[map]]
+field = "held_items"
+at = "held_items"
+
+[[map]]
+field = "woken_flat"
+at = "woken_flat"
+
+[[map]]
+field = "drawn_flat_byte"
+at = "drawn_flat_byte"

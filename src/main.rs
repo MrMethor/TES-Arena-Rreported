@@ -18,6 +18,7 @@ mod commands;
 mod creatures;
 mod movement;
 mod random;
+mod wake;
 
 use rrc_runtime::{Simulation, Tick};
 use serde::{Deserialize, Serialize};
@@ -58,6 +59,12 @@ struct Arena {
     view: View,
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
     picked: Actor,
+    /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
+    held_items: Vec<u8>,
+    /// `woken_flat`, `drawn_flat_byte`: the map's byte under the flat the last creature woke from, and
+    /// under the last flat the view's hook kept it for.
+    woken_flat: u8,
+    drawn_flat_byte: u8,
     level: Level,
 }
 
@@ -179,6 +186,20 @@ pub struct Item {
     material: u8,
 }
 
+impl Item {
+    /// An item's 19 bytes as the original has them (types.toml's `item`).
+    fn from_record(b: &[u8]) -> Item {
+        Item {
+            kind: b[0],
+            low: b[4],
+            high: b[5],
+            condition: u16::from_le_bytes([b[6], b[7]]),
+            flags: b[14],
+            material: b[16],
+        }
+    }
+}
+
 /// The music's choice (ACD.EXE+22E35).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Music {
@@ -229,6 +250,11 @@ struct Level {
     special_walls: Vec<u8>,
     /// `level_flat_kinds`: flat numbers with a role (1: an item on a cell with a text, 2: `gone_state`).
     flat_kinds: Vec<u8>,
+    /// `level_creature_flats`: the creature flats; a flat's index + 1 is the creature it wakes as.
+    creature_flats: Vec<u8>,
+    /// `level_texts`: `text_count` of a cell (x, y; FFFFh taken) and its text in the level's INF.
+    texts: Vec<u16>,
+    text_count: u8,
     /// `level_locks`: 3 bytes a lock, a door's cell (x, y; FFFFh once opened) and the key it takes, for
     /// `lock_count` of them.
     locks: Vec<u8>,
@@ -273,6 +299,29 @@ impl Simulation for Arena {
         self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
         // The flat drawer's hook for what is under a click (ACD.EXE+22DBB), in the view.
         clicks::view_picks(&mut self.view, &mut self.picked, tick);
+        // And for each creature flat it draws (ACD.EXE+25F11, Rrecreate D98).
+        for call in tick.inputs.calls("view_wakes") {
+            wake::Waking {
+                actors: &mut self.actors,
+                actor_cells: &mut self.actor_cells,
+                creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
+                player: &mut self.player,
+                counts: &mut self.counts,
+                level: &mut self.level,
+                map: self.map.as_deref_mut().unwrap_or(&mut []),
+                floor: self.floor.as_deref().unwrap_or(&[]),
+                random: &mut self.random,
+                held_items: &mut self.held_items,
+                woken_flat: &mut self.woken_flat,
+                drawn_flat_byte: &mut self.drawn_flat_byte,
+                view: (x, y),
+            }
+            .flat_drawn(tick, call.get("ax") as u16, call.get("bx") as u16, call.get("cl") as u8, call.get("di") as u16);
+        }
+        // And, after drawing, for the player's cell's text (ACD.EXE+00628).
+        for _ in tick.inputs.calls("view_cell_text") {
+            clicks::cell_text(&mut self.level, tick);
+        }
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         let mut walker = Walker {
@@ -339,11 +388,15 @@ impl Simulation for Arena {
         Picking {
             view: &mut self.view,
             picked: &mut self.picked,
-            player: &self.player,
+            player: &mut self.player,
             flags: &self.flags,
-            level: &self.level,
+            level: &mut self.level,
+            map: self.map.as_deref_mut().unwrap_or(&mut []),
+            floor: self.floor.as_deref_mut().unwrap_or(&mut []),
+            mouse: &mut self.mouse,
+            movement: &mut self.movement,
         }
-        .act_on_pick();
+        .act_on_pick(tick);
         Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,

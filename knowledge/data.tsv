@@ -7,9 +7,11 @@ ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+
 ACD.EXE+3BFCC	game_minutes		u32	agent		the game's time in minutes: +01459 adds one (from +0142D, which the command keys call when timer_count is 90 past minute_start) and splits it (+01570)
 ACD.EXE+3BFD0	game_date	10	u16[5]	agent		year (minutes / 518400 + 389), month (DS:4ECE's month lengths), day (/ 1440), hour (/ 60), minute: +01570 stores each and runs its event when it changes (+01605, +01606, +01607, +01622, +01644)
 ACD.EXE+3BFE0	input_flags		u16	agent		0x2000: a movement key moved the player this pass (+286D3 sets, clears at its start); +0481E decays walk_accel only without it
+ACD.EXE+3BFE2	woken_flat	1	u8	agent		+25D73: the map byte under the flat the last creature woke from (+25F22 keeps it)
 ACD.EXE+3BFE3	jump_state		u8	agent		nonzero while jumping: +284CA adds the jump table at DS:7A58 to the height and counts it up; movement keys skip
 ACD.EXE+3BFE6	location_kind		u8	agent		2 in the start dungeon; the minute (+0165D, +016C7) and the encounters (+1A05C) compare it with 0, 2, 3 and 4
 ACD.EXE+3C020	weapon_blocked		u16	agent		nonzero: the weapon code (+038CE) does nothing; the right click's handling (+285B0) clears it
+ACD.EXE+3C022	held_items	48	u8[48]	agent		+25ED3: a creature woken on a cell whose text is an item holds it: 8 entries of its cell key, the text entry's offset in level_texts and the item; +29B6A gives it when the creature's body is clicked
 ACD.EXE+3C052	player_keys	12	u8[12]	agent		the lock check (ACD.EXE+28D2C) scans these 12 for a lock's key (repne scasb) and marks the one used C5h; C5h is an empty slot; the cell session's ruby key is 0Ah here until the gate
 ACD.EXE+3C420	game_week		u8	agent		game_minutes / 10080, as a byte: a new week clears week_bonus (+016F0)
 ACD.EXE+3C436	level_file_name	13		agent:claude-opus-5-5	0.7	holds start.mif in the cell session; read at +21CE2 to choose city, town or wilderness by its first letter
@@ -33,6 +35,7 @@ ACD.EXE+3F1E9	game_speed	1	u8	agent		the command keys: '=' (scan 0Dh) takes 1 do
 ACD.EXE+3F796	picked	28	actor	agent		ACD.EXE+22DBB copies the record of the flat under a click there (rep movsb at +22DED) and points view_pick's DS:CB5E at it; ACD.EXE+2998C acts on it
 ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
+ACD.EXE+41838	drawn_flat_byte	1	u8	agent		ACD.EXE+25F22: the map's byte under the flat the view's hook was called for, unless creatures are about and awake; +25D73 gives it to woken_flat
 ACD.EXE+41F3E	attack_cooldown		u16	agent		20 after a hit (+2AAC7); +1CEE and update_actors count it (the creatures' reaction)
 ACD.EXE+41F6A	hit_effects	644	actor[23]	agent		one per actor (+027E5: the actor's offset in actors, from DS:5F6A): a hit's blood, at the actor's x and y, z -30, state the effect, look (+14) its picture's frame count | 80h
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
@@ -73,10 +76,13 @@ ACD.EXE+47DD0	moved_position	6	position	agent:claude-opus-5-5	0.7	world_loop cop
 ACD.EXE+47DDA	player_angle	2	u16	agent:claude-opus-5-5	0.75	rrc search cell: less while turning left (ticks 64-76, 94-100), more while turning right (123-130), the same while walking or standing; 494 to 296 in 2.4 s of left
 ACD.EXE+48024	level_locks	192	u8[192]	agent		ACD.EXE+28D0B looks a door's cell up in these 3-byte entries (x, y, key) for level_lock_count of them; a lock opened is FFFFh; START.MIF's LOCK 04 17 0A is the first
 ACD.EXE+480E4	level_lock_count	1	u8	agent		ACD.EXE+28D0B: how many level_locks entries there are; +28BBF adds one
+ACD.EXE+48166	level_texts	256	u16[128]	agent		ACD.EXE+006BE: level_text_count entries of a cell (x, y) and a text index (FFFFh none, low byte FFh a lock); a text taken has its cell set FFFFh (+29AE2, +25F03)
+ACD.EXE+48266	level_text_count	1	u8	agent		ACD.EXE+006BE: how many level_texts entries
 ACD.EXE+48317	special_walls	16		agent		wall values +0F76F looks up (REPNE SCASB) when one is hit: found and faced, move_player acts on it (cb6a)
 ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when walked into (+0F76F compares the hit wall with each)
 ACD.EXE+48334	level_flat_kinds	14	u8[14]	agent		ACD.EXE+29ABB scans these 14 flat numbers (repne scasb) for a picked flat; +2998C compares C93B, C93C, C93F, C940; gone_state is C936
 ACD.EXE+48336	gone_state		u8	agent		an actor whose state is this plus flat_base is gone: the weapon's reach (+039FC), update_actors and update_actor skip it
+ACD.EXE+48354	level_creature_flats	64	u8[64]	agent		ACD.EXE+25F78 looks a creature flat's number up here (repne scasb): its index + 1 is the creature made (+1A2E7); FFh past the level's
 ACD.EXE+48560	view_click	4	u16[2]	agent		the click in the view (ACD.EXE+289DE) keeps mouse_x + 4, mouse_y + 4 here (+28CBF) and sets world_flags2 0x80; the flat drawer (+0C4BB) finds what is under it
 ACD.EXE+48590	player_cell		u16	agent		the player's cell as an offset in the map's segment ((y >> 7) * 256 + (x >> 7) * 2): +0FDCA adds the octant's step for the cell in front; sounds take it (CX of +23BCA)
 ACD.EXE+486A8	day_cycle		u16	agent		(game_minutes / 1440) & 31 (+016F7): the moons' day

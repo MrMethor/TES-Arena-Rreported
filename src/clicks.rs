@@ -10,7 +10,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::combat::distance;
-use crate::movement::Walker;
+use crate::movement::{Mouse, Movement, Walker};
 use crate::{Actor, Flags, Level, Player};
 
 /// `view_pick`'s values: the view's record of the flat it draws, and `picked`, where the hook copies it.
@@ -104,7 +104,7 @@ impl Walker<'_> {
         };
         if key_used {
             // ACD.EXE+24DD1: the key's message ("the lock opens") in a message box.
-            self.message_box(tick);
+            message_box(self.mouse, self.movement, tick);
         }
         // ACD.EXE+28C95: it opens (the view's DS:CCC8 is its cell in the map), with its sound (+28CCF).
         self.map[usize::from(offset >> 1)] |= 0x200;
@@ -134,47 +134,46 @@ impl Walker<'_> {
         Some(true)
     }
 
-    /// The message box a message waits in (ACD.EXE+1730C): until the mouse buttons are let go, then
-    /// (unless `input_flags` & 0x800) until a key or a click (ACD.EXE+16E76), then until they are let go
-    /// again (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112). It is drawn
-    /// and the screen faded out and in (not ported).
-    fn message_box(&mut self, tick: &Tick) {
-        let mouse = "ACD.EXE+09017";
-        while self.read_mouse(tick) != 0 {
-            if tick.inputs.read_out(mouse) {
-                unported("a message box the original left otherwise");
-                return;
-            }
-        }
-        empty_key_queue(tick);
-        if self.movement.input_flags & 0x800 != 0 {
+}
+
+/// The message box a message waits in (ACD.EXE+1730C): until the mouse buttons are let go, then (unless
+/// `input_flags` & 0x800) until a key or a click (ACD.EXE+16E76), then until they are let go again
+/// (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112). It is drawn and the
+/// screen faded out and in (not ported).
+pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
+    let site = "ACD.EXE+09017";
+    // `update_mouse` and the joystick's mouse (ACD.EXE+2F501, none here), as a modal wait polls them.
+    let read_mouse = |mouse: &mut Mouse, movement: &mut Movement| {
+        mouse.update(&mut movement.buttons, tick);
+        movement.buttons
+    };
+    while read_mouse(mouse, movement) != 0 {
+        if tick.inputs.read_out(site) {
+            unported("a message box the original left otherwise");
             return;
         }
-        empty_key_queue(tick);
-        loop {
-            let buttons = self.read_mouse(tick);
-            let keys = tick.inputs.at_site("ACD.EXE+16E85").u16_at("key_queue", KEY_COUNT);
-            if keys != 0 || buttons != 0 {
-                break;
-            }
-            if tick.inputs.read_out(mouse) && tick.inputs.read_out("ACD.EXE+16E85") {
-                unported("a message box the original left otherwise");
-                return;
-            }
+    }
+    empty_key_queue(tick);
+    if movement.input_flags & 0x800 != 0 {
+        return;
+    }
+    empty_key_queue(tick);
+    loop {
+        let buttons = read_mouse(mouse, movement);
+        let keys = tick.inputs.at_site("ACD.EXE+16E85").u16_at("key_queue", KEY_COUNT);
+        if keys != 0 || buttons != 0 {
+            break;
         }
-        while self.read_mouse(tick) != 0 {
-            if tick.inputs.read_out(mouse) {
-                unported("a message box the original left otherwise");
-                return;
-            }
+        if tick.inputs.read_out(site) && tick.inputs.read_out("ACD.EXE+16E85") {
+            unported("a message box the original left otherwise");
+            return;
         }
     }
-
-    /// `update_mouse` and the joystick's mouse (ACD.EXE+2F501, none here), as a modal wait polls them:
-    /// `move_buttons`.
-    fn read_mouse(&mut self, tick: &Tick) -> u8 {
-        self.mouse.update(&mut self.movement.buttons, tick);
-        self.movement.buttons
+    while read_mouse(mouse, movement) != 0 {
+        if tick.inputs.read_out(site) {
+            unported("a message box the original left otherwise");
+            return;
+        }
     }
 }
 
@@ -209,18 +208,50 @@ pub fn view_picks(view: &mut View, picked: &mut Actor, tick: &Tick) {
     }
 }
 
+/// ACD.EXE+00628, which the view calls when its slot is set (D98: `view_cell_text`): the player's cell's
+/// text in the level's INF (ACD.EXE+29C06, its result as the original had it, D99). A message shows (kinds
+/// 4 to 6, and an item 123's), not ported (DS:3C82, 3D40, 3D42, 0DBC); a one-time one (kind 5) is taken.
+pub fn cell_text(level: &mut Level, tick: &Tick) {
+    let Some(found) = tick.inputs.next_call("cell_texts") else {
+        unported("a text lookup the original didn't make");
+        return;
+    };
+    let mut kind = found.get("ax");
+    if kind == 3 {
+        if found.get("bx") != 0x7B {
+            return;
+        }
+        kind = 5;
+    }
+    if kind < 4 {
+        return;
+    }
+    unported("the cell's message shown (ACD.EXE+00646)");
+    if kind == 5 {
+        let entry = (found.get("si") as u16).wrapping_sub(LEVEL_TEXTS);
+        level.texts[usize::from(entry / 2)] = 0xFFFF;
+    }
+}
+
+/// `level_texts` in the data segment: a text lookup's entry is an offset from it.
+pub const LEVEL_TEXTS: u16 = 0xC766;
+
 /// What the command keys' handling of the view's pick sees and changes.
 pub struct Picking<'a> {
     pub view: &'a mut View,
     pub picked: &'a mut Actor,
-    pub player: &'a Player,
+    pub player: &'a mut Player,
     pub flags: &'a Flags,
-    pub level: &'a Level,
+    pub level: &'a mut Level,
+    pub map: &'a mut [u16],
+    pub floor: &'a mut [u16],
+    pub mouse: &'a mut Mouse,
+    pub movement: &'a mut Movement,
 }
 
 impl Picking<'_> {
     /// ACD.EXE+1F4AC, in the command keys: the view's pick acted on.
-    pub fn act_on_pick(&mut self) {
+    pub fn act_on_pick(&mut self, tick: &Tick) {
         let pick = self.view.pick;
         if pick == 0 {
             return;
@@ -229,14 +260,14 @@ impl Picking<'_> {
             unported("a click on a creature: what it is, then ACD.EXE+2998C (ACD.EXE+1F4C6)");
             return;
         }
-        if !self.pick_up(pick) {
+        if !self.pick_up(pick, tick) {
             unported("a click on a flat or an NPC that isn't picked up (ACD.EXE+1F531)");
         }
     }
 
     /// ACD.EXE+2998C: the flat the view picked, within 230, picked up by its kind (the level's
     /// `level_flat_kinds`). True when it was done with.
-    fn pick_up(&mut self, pick: u16) -> bool {
+    fn pick_up(&mut self, pick: u16, tick: &Tick) -> bool {
         if pick != PICKED {
             if pick >= ENEMIES {
                 unported("a creature's body clicked (ACD.EXE+29B4D)");
@@ -260,15 +291,43 @@ impl Picking<'_> {
         if kind == kinds[11] || kind == kinds[12] || !kinds.contains(&kind) {
             return false;
         }
-        if kind == kinds[1] {
-            unported(
-                "an item on the level's cells with texts: ACD.EXE+006BE reads the level's INF text, the flat \
-                 goes (ACD.EXE+29AE2) and a message waits for a key (ACD.EXE+19456)",
-            );
-        } else {
+        if kind != kinds[1] {
             unported("another kind of flat picked (ACD.EXE+29B1C)");
+            return true;
         }
+        // ACD.EXE+29AD0: an item on a cell with a text, the cell's (ACD.EXE+29BF2, as the original read
+        // the level's INF, D99): `+` its number.
+        let Some(found) = tick.inputs.next_call("level_texts") else {
+            unported("a text lookup the original didn't make");
+            return true;
+        };
+        if found.get("flags") & 1 != 0 {
+            unported("nothing here: the message DS:7CD3 (ACD.EXE+29BDC)");
+            return true;
+        }
+        let entry = (found.get("si") as u16).wrapping_sub(LEVEL_TEXTS);
+        self.level.texts[usize::from(entry / 2)] = 0xFFFF;
+        // ACD.EXE+29AE6: the flat goes, from the floor's low byte, or the map where it is a wall's.
+        let x = self.picked.x >> 7;
+        let cell = usize::from((self.picked.y >> 7 << 8 | (x as u8).wrapping_add(x as u8) as u16) >> 1);
+        if (self.map[cell] as i16) < 0 {
+            self.map[cell] = 0;
+        } else {
+            self.floor[cell] &= 0xFF00;
+        }
+        self.give(found.get("bx") as u8, tick);
         true
+    }
+
+    /// ACD.EXE+19456 with AH 3 (ACD.EXE+248C5): key `key` in the first empty slot of `player_keys`, and its
+    /// message ("you find the ... key", ACD.EXE+24DD1) in a message box.
+    fn give(&mut self, key: u8, tick: &Tick) {
+        if let Some(slot) = self.player.keys.iter_mut().find(|k| **k == 0xC5) {
+            *slot = key;
+        }
+        if key != 0 {
+            message_box(self.mouse, self.movement, tick);
+        }
     }
 }
 

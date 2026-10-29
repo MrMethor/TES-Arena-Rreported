@@ -1,0 +1,491 @@
+//! Creatures woken from the flats the 3D view draws. The view calls ACD.EXE+25F11 for each creature flat it
+//! draws (Rrecreate D98: the hook `view_wakes`, with the flat's position, number and cell); within 800 of
+//! the player, a flat on the level's list (`level_creature_flats`) wakes: a free enemy actor gets a record
+//! rolled from its race's tables (ACD.EXE+1A62E) with its loot (ACD.EXE+24FA6), and takes the flat's place
+//! (ACD.EXE+25D0A), the flat gone from the map. Loading the creature's images and its sound (ACD.EXE+01A5C,
+//! +23D67) is the renderer's and the sound's, not state.
+//!
+//! The draws, for each creature made: its hit points by dice (ACD.EXE+161D2) and by its race's range, its
+//! four loot chances and what they give, and the random cells tried around the player (ACD.EXE+01B19).
+
+use rrc_runtime::Tick;
+use rrc_runtime::original::program;
+
+use crate::combat::{angle, distance};
+use crate::random::Random;
+use crate::{Actor, Counts, Creature, Item, Level, Player};
+
+/// The creatures' records' size in their segment.
+const RECORD: u16 = 1054;
+/// The first enemy actor; the 15 before are NPCs.
+const ENEMIES: usize = 15;
+/// The data segment's tables, and segment 3276h's, in the image.
+const DS: u32 = 0x3BA00;
+const SEG_3276: u32 = 0x32760;
+/// `held_items`' entries: the actor holding it, its text's entry in `level_texts`, the item.
+const HELD: usize = 6;
+
+/// What waking creatures sees and changes.
+pub struct Waking<'a> {
+    pub actors: &'a mut [Actor],
+    pub actor_cells: &'a mut [u16],
+    pub creatures: &'a mut [Creature],
+    pub player: &'a mut Player,
+    pub counts: &'a mut Counts,
+    pub level: &'a mut Level,
+    pub map: &'a mut [u16],
+    pub floor: &'a [u16],
+    pub random: &'a mut Random,
+    pub held_items: &'a mut [u8],
+    pub woken_flat: &'a mut u8,
+    /// `drawn_flat_byte` (DS:5E38): the map's byte under the last flat ACD.EXE+25F11 kept it for.
+    pub drawn_flat_byte: &'a mut u8,
+    /// `moved_position` while the view draws: the view's position, 14 units behind the player.
+    pub view: (u16, u16),
+}
+
+/// A table's byte, word or double word at `offset` of the data segment (or segment 3276h).
+fn byte(segment: u32, offset: u32) -> u8 {
+    program().bytes(segment + offset, 1)[0]
+}
+
+fn word(offset: u32) -> u16 {
+    program().u16s(DS + offset, 1)[0]
+}
+
+fn dword(offset: u32) -> u32 {
+    let b = program().bytes(DS + offset, 4);
+    u32::from_le_bytes([b[0], b[1], b[2], b[3]])
+}
+
+impl Waking<'_> {
+    /// ACD.EXE+25F11, the view's hook for a creature flat it draws (`view_wakes`): at (`x`, `y`), its
+    /// number `flat`, `cell` its byte offset in the map.
+    pub fn flat_drawn(&mut self, tick: &Tick, x: u16, y: u16, flat: u8, cell: u16) {
+        if self.counts.enemies_in_use == 0 || self.player.state & 0x1000 == 0 {
+            *self.drawn_flat_byte = self.map[usize::from(cell >> 1)].to_le_bytes()[usize::from(cell & 1)];
+        }
+        if self.player.flags & 0x400 != 0 {
+            self.player.flags |= 0x200;
+        }
+        let (vx, vy) = self.view;
+        if distance(x.wrapping_sub(vx), y.wrapping_sub(vy)) >= 0x320 {
+            return;
+        }
+        if self.level.location_kind != 2 && self.level.location_kind != 4 {
+            self.player.flags |= 0x40;
+        }
+        let Some(index) = self.level.creature_flats.iter().take(0x40).position(|&f| f == flat) else {
+            return;
+        };
+        self.player.state |= 0x1000;
+        // ACD.EXE+1A2E3 with one creature, of the player's level.
+        self.wake(tick, index as u8 + 1, x, y, cell);
+    }
+
+    /// ACD.EXE+1A2E7 and +1A314: one creature of kind `creature` made where the flat was.
+    fn wake(&mut self, tick: &Tick, creature: u8, x: u16, y: u16, cell: u16) {
+        if self.counts.npcs != 0 {
+            return;
+        }
+        // ACD.EXE+1A430: with creatures about, only another of the first's kind.
+        if self.counts.enemies_in_use != 0 {
+            let first = &self.creatures[0];
+            let kind = if first.flags & 0x1000 != 0 { first.race } else { first.class.wrapping_add(0x18) };
+            if kind != creature {
+                return;
+            }
+        }
+        let (made, kind) = self.make(creature);
+        if self.counts.enemies_in_use == 0 {
+            // ACD.EXE+1A452 names it (text); ACD.EXE+25CA0 loads its images and sound, and marks the enemy
+            // actors as monsters'.
+            if creature >= 0x18 && creature != 0x2A {
+                unported("a person woken (ACD.EXE+1A473, ACD.EXE+25CBB)");
+            }
+            for actor in &mut self.actors[ENEMIES..] {
+                actor.flags |= 0x8000;
+            }
+        }
+        self.place(tick, made, &kind, x, y, cell);
+    }
+
+    /// ACD.EXE+1A4CD: up to one creature (as many as there are free enemy actors), each a record rolled
+    /// (ACD.EXE+1A52F); how many, and what the kind's tables gave the placing.
+    fn make(&mut self, creature: u8) -> (u16, Kind) {
+        let free = self.actors[ENEMIES..].iter().filter(|a| a.flags & 0x4000 != 0).count() as u16;
+        let mut kind = Kind::default();
+        if free == 0 {
+            return (0, kind);
+        }
+        self.player.state &= !8;
+        if creature >= 0x18 && creature != 0x2A {
+            unported("people made (ACD.EXE+1A553)");
+            return (0, kind);
+        }
+        // ACD.EXE+25E2F: the first free enemy actor not taken yet.
+        let Some(i) = (ENEMIES..ENEMIES + 8).find(|&i| self.actors[i].flags & 0x4000 != 0 && self.actors[i].flags & 0x100 == 0)
+        else {
+            return (0, kind);
+        };
+        self.actors[i].flags |= 0x100;
+        let record = i - ENEMIES;
+        kind = self.roll(record, creature);
+        self.loot(record);
+        self.player.state &= !8;
+        (1, kind)
+    }
+
+    /// ACD.EXE+1A62E: record `record` rolled for a creature of kind `creature` from its race's tables.
+    fn roll(&mut self, record: usize, creature: u8) -> Kind {
+        let mut kind = Kind::default();
+        match creature {
+            0x0C => kind.palette = (0x9E, 0x9E),
+            0x0F => kind.palette = (0x9E, 0x9F),
+            _ => {}
+        }
+        let mut c = Creature { race: creature, items: vec![Item::default(); 40], ..Creature::default() };
+        let mut b = u32::from(creature);
+        if creature == 0x2A {
+            unported("the 2Ah creature's spells (ACD.EXE+1A814)");
+            b = 0x18;
+        }
+        let b = b - 1;
+        c.flags |= 0x1000;
+        c.level = byte(DS, 0x2C6A + b);
+        c.experience = dword(0x2D12 + 4 * b);
+        self.level.ambient_sound = byte(DS, 0x2BF2 + b) as i8;
+        kind.z = i16::from(byte(DS, 0x2C0A + b) as i8);
+        self.level.corpses_vanish = byte(DS, 0x2C22 + b);
+        let attributes = program().bytes(SEG_3276 + 0x3B2B + 8 * b, 8);
+        c.attributes.copy_from_slice(attributes);
+        c.base_attributes.copy_from_slice(attributes);
+        self.stats(&mut c);
+        c.damage_low = byte(DS, 0x2D8A + 2 * b);
+        c.damage_high = byte(DS, 0x2D8B + 2 * b);
+        let low = word(0x2CB2 + 4 * b);
+        let high = word(0x2CB4 + 4 * b).wrapping_add(1);
+        c.hp = self.random.range(low, high);
+        c.max_hp = c.hp;
+        // A 16-bit multiply: the product's low word.
+        let product = u32::from(byte(DS, 0x2D72 + b)) * u32::from(c.max_hp) & 0xFFFF;
+        c.experience = c.experience.wrapping_add(product);
+        c.flags2 |= word(0x2C82 + 2 * b);
+        if b != 0x17 {
+            if matches!(c.race, 0x16 | 0x0E | 0x17) {
+                unported("a spellcaster's spells (ACD.EXE+1A7E9)");
+            }
+            c.spells = 0;
+            match b {
+                4 | 0xA => (c.spells, c.class) = (1, 6),
+                0xB => (c.spells, c.class) = (1, 5),
+                0xE.. => {
+                    let k = b - 0xE;
+                    c.spells = byte(DS, 0x2DBA + k);
+                    c.class = byte(DS, 0x2DD3 + k);
+                }
+                _ => {}
+            }
+        }
+        self.creatures[record] = c;
+        kind
+    }
+
+    /// ACD.EXE+150DF: what a record's attributes give (ACD.EXE+14F61), and its hit points by dice
+    /// (ACD.EXE+1508E), which the race's range then replaces.
+    fn stats(&mut self, c: &mut Creature) {
+        let a = |i: usize| i16::from(c.attributes[i]);
+        c.damage_bonus = (a(0) - 0x80 + 6) / 13;
+        c.defence = a(3) - 0x80;
+        c.to_hit = a(3) - 0x80;
+        // ACD.EXE+15010: the divisor doubled, not the quotient: 50 for every creature made (a quirk).
+        c.fight_bonus = 0x32;
+        c.resistance = c.attributes[5] >> 2;
+        // ACD.EXE+1508E.
+        let hp_bonus = (a(5) - 0x80 + 0xC) / 0x19;
+        let dice = u16::from(byte(DS, 0x2BD5 + u32::from(c.class & 0x1F)));
+        let hp = self.dice(dice).wrapping_add(hp_bonus as u16).max(1);
+        (c.hp, c.max_hp) = (hp, hp);
+        c.stamina = (u16::from(c.attributes[0]) + u16::from(c.attributes[5])) << 6;
+    }
+
+    /// ACD.EXE+161D2: up to `n`: below `n` for 8 and less, else dice of 6 or 5 sides (and 0) as many as
+    /// divide `n` (made divisible), again while they add up to more than `n`.
+    fn dice(&mut self, n: u16) -> u16 {
+        loop {
+            let total = if n <= 8 {
+                self.random.below(n)
+            } else {
+                let mut m = n;
+                let sides = loop {
+                    if m % 6 == 0 {
+                        break 6;
+                    }
+                    if m % 5 == 0 {
+                        break 5;
+                    }
+                    m += 1;
+                };
+                (0..m / sides).fold(0u16, |sum, _| sum.wrapping_add(self.random.below(sides + 1)))
+            };
+            if total <= n {
+                return total;
+            }
+        }
+    }
+
+    /// ACD.EXE+24FA6: four rolls against the race's loot chances (DS 3276:4EA5, four a race), then what
+    /// each that came up gives (ACD.EXE+2509F).
+    fn loot(&mut self, record: usize) {
+        let race = u32::from(self.creatures[record].race);
+        let chances = program().bytes(SEG_3276 + 0x4EA5 + 4 * race, 4).to_vec();
+        let came: Vec<bool> = chances.iter().map(|&chance| self.random.range(1, 0x65) <= u16::from(chance)).collect();
+        let level = self.creatures[record].level.wrapping_add(1);
+        if came[0] {
+            // ACD.EXE+2503C: gold, if a roll is at least the first chance (DS:0407h of the record, not mapped).
+            if self.random.range(0, 0x65) >= u16::from(chances[0]) {
+                self.random.range(1, 0xB);
+            }
+        }
+        if came[1] && level > 3 {
+            unported("a weapon or armor carried (ACD.EXE+2522F)");
+        }
+        if came[2] {
+            self.magic_item(record, level);
+        }
+        if came[3] && level > 7 {
+            unported("potions carried (ACD.EXE+250F0)");
+        }
+    }
+
+    /// ACD.EXE+25164: an item carried, of up to 20 tries: a weapon's generator or an accessory's (a coin's
+    /// toss), its condition times a rolled factor, until one the record's class can use (ACD.EXE+190B2);
+    /// after 20, the last.
+    fn magic_item(&mut self, record: usize, level: u8) {
+        let class = self.creatures[record].class;
+        let mut item = [0u8; ITEM];
+        for _ in 0..20 {
+            if self.random.range(0, 2) == 0 {
+                if self.creatures[record].flags & 0x1000 == 0 {
+                    unported("a person's item (ACD.EXE+19097)");
+                }
+                unported("a weapon carried (ACD.EXE+201C9)");
+                return;
+            }
+            item = self.accessory(level);
+            // ACD.EXE+251D3: a factor (DS:4F0A) by a roll below 7 against DS:4F07's steps.
+            let roll = self.random.range(0, 7) as u8;
+            let mut step = 0;
+            while roll > byte(DS, 0x4F07 + step) {
+                step += 1;
+            }
+            let factor = u16::from(byte(DS, 0x4F0A + step));
+            let value = (u16::from_le_bytes([item[8], item[9]]) / 100).wrapping_mul(factor).max(1);
+            item[6..8].copy_from_slice(&value.to_le_bytes());
+            item[8..10].copy_from_slice(&value.to_le_bytes());
+            if usable(&item, class) {
+                break;
+            }
+        }
+        // ACD.EXE+25264: in the record's first free slot (ACD.EXE+177F5).
+        let Some(slot) = self.creatures[record].items.iter_mut().find(|i| i.flags & 0x40 == 0) else {
+            unported("an item past a full inventory (ACD.EXE+25264)");
+            return;
+        };
+        *slot = Item::from_record(&item);
+    }
+
+    /// ACD.EXE+201F2 with no kind asked for: an item of a random kind (below 12h) the level allows
+    /// (DS:22E6), built from the kind's tables (ACD.EXE+20971).
+    fn accessory(&mut self, level: u8) -> [u8; ITEM] {
+        let kind = loop {
+            let kind = self.random.range(0, 0x12);
+            if level >= byte(DS, 0x22E6 + u32::from(kind)) {
+                break kind;
+            }
+        };
+        let k = u32::from(kind);
+        let mut item = [0u8; ITEM];
+        item[0x0E] = 0x40 | 0x04;
+        item[4..6].copy_from_slice(&word(0x22FB + 2 * k).to_le_bytes());
+        item[3] = byte(DS, 0x229E + k);
+        // Not magical: no material.
+        item[0x10] = 0xFF;
+        let price = (u32::from(byte(DS, 0x22D4 + k)) * 3 >> 2).max(1);
+        item[0x0A..0x0E].copy_from_slice(&price.to_le_bytes());
+        item[0] = kind as u8;
+        let size = word(0x22B0 + 2 * k);
+        item[1..3].copy_from_slice(&size.to_le_bytes());
+        // ACD.EXE+20C52: its condition.
+        let condition = match size {
+            0x80 => 0x32,
+            0x40 => 0x19,
+            _ => (size >> 8 & 0xFF) * 100,
+        };
+        item[6..8].copy_from_slice(&condition.to_le_bytes());
+        item[8..10].copy_from_slice(&condition.to_le_bytes());
+        item
+    }
+
+    /// ACD.EXE+25D0A: `made` creatures (one) put in their actors: where the flat was, turned to the player,
+    /// the flat gone from the map; its cell in `actor_cells` from a random free cell near the player.
+    fn place(&mut self, tick: &Tick, made: u16, kind: &Kind, x: u16, y: u16, cell: u16) {
+        for _ in 0..made {
+            // ACD.EXE+25E62: the first enemy actor not in use.
+            let Some(i) = (ENEMIES..ENEMIES + 8).find(|&i| self.actors[i].flags & 0x4000 != 0) else {
+                return;
+            };
+            let record = i - ENEMIES;
+            let monster = self.creatures[record].flags & 0x1000 != 0;
+            let a = &mut self.actors[i];
+            a.flags &= !0x100;
+            a.z = if monster { kind.z } else { 0 };
+            a.death_sound = 0;
+            a.data = record as u16 * RECORD;
+            let (mut ax, mut bx, near) = self.free_cell(6);
+            if self.counts.enemies_in_use < 8 {
+                self.actor_cells[usize::from(self.counts.enemies_in_use) + ENEMIES] = near;
+            }
+            if self.player.state & 0x1000 != 0 {
+                self.map[usize::from(cell >> 1)] = 0;
+                *self.woken_flat = *self.drawn_flat_byte;
+                (ax, bx) = (x, y);
+            }
+            let (vx, vy) = self.view;
+            let a = &mut self.actors[i];
+            (a.x, a.y) = (ax, bx);
+            a.angle = angle(ax, bx, vx, vy) & 0x1C0;
+            // ACD.EXE+25D9D reads the record's attribute 4 through FS, which the free cell's search left on
+            // the floor map's segment (ACD.EXE+026DC): the floor's byte at the record's offset + 2Dh (a quirk).
+            let at = usize::from(record as u16 * RECORD + 0x2D);
+            let byte = self.floor.get(at / 2).map_or(0, |w| w.to_le_bytes()[at % 2]);
+            a.speed = (u16::from(byte) * 20 >> 8) + 20;
+            let mut flags = 0x0C;
+            if monster {
+                flags |= 0x8000;
+            }
+            if kind.palette.0 != 0 {
+                // And the view's colours for it (DS:CCC2's E00h, not state).
+                flags |= 0x20;
+            }
+            a.flags = flags;
+            a.state = 0;
+            self.held_item(tick, i, x, y);
+            self.counts.enemies_in_use += 1;
+        }
+    }
+
+    /// ACD.EXE+01B19: a free cell near the view, `shift` setting how near: random offsets (two words,
+    /// arithmetic shifts) until a cell's middle that isn't the player's, has no actor (ACD.EXE+28CE7), and
+    /// has no wall and a floor below the limit (ACD.EXE+026DC); after 40 tries, nearer. Its x, y and key.
+    fn free_cell(&mut self, mut shift: u32) -> (u16, u16, u16) {
+        loop {
+            for _ in 0..40 {
+                let (vx, vy) = self.view;
+                let x = (((self.random.word() as i16) >> shift) as u16).wrapping_add(vx);
+                let y = (((self.random.word() as i16) >> shift) as u16).wrapping_add(vy);
+                let (x, y) = ((x & 0xFF80) + 0x40, (y & 0xFF80) + 0x40);
+                let key = (y >> 7 << 8) | ((x >> 7) as u8).wrapping_add((x >> 7) as u8) as u16;
+                if key == self.player.cell || self.actor_cells.iter().take(23).any(|&c| c == key) {
+                    continue;
+                }
+                let at = usize::from(key >> 1);
+                if self.map[at] != 0 || self.floor[at] >= self.level.floor_limit {
+                    continue;
+                }
+                return (x, y, key);
+            }
+            shift >>= 1;
+        }
+    }
+
+    /// ACD.EXE+25ED3: a creature woken on a cell whose text is an item holds it (`held_items`).
+    fn held_item(&mut self, tick: &Tick, actor: usize, x: u16, y: u16) {
+        if self.player.state & 0x1000 == 0 {
+            return;
+        }
+        // ACD.EXE+29BF2 for the flat's cell: the level's text, as the original read it (D99).
+        let _ = (x, y);
+        let Some(found) = tick.inputs.next_call("level_texts") else {
+            unported("a text lookup the original didn't make");
+            return;
+        };
+        if found.get("ax") != 3 {
+            return;
+        }
+        let Some(slot) = self.held_items.chunks_exact(HELD).position(|h| h[0] == 0xFF && h[1] == 0xFF) else {
+            return;
+        };
+        let entry = found.get("si") as u16;
+        let item = found.get("bx") as u16;
+        let offset = entry.wrapping_sub(crate::clicks::LEVEL_TEXTS);
+        self.level.texts[usize::from(offset / 2)] = 0xFFFF;
+        let held = &mut self.held_items[slot * HELD..slot * HELD + HELD];
+        let actor_at = 0x0AB3 + actor as u16 * 28;
+        held[0..2].copy_from_slice(&actor_at.to_le_bytes());
+        held[2..4].copy_from_slice(&offset.to_le_bytes());
+        held[4..6].copy_from_slice(&item.to_le_bytes());
+    }
+}
+
+/// An item record's bytes (DS:13DA while it is built).
+const ITEM: usize = 19;
+
+/// ACD.EXE+190B2: whether class `class` can use `item`: by its kind's category (flags bits 2-3), the
+/// class's lists (DS 3276:3C25 for weapons, 3C71 for some armor) and its minimum (3C A4).
+fn usable(item: &[u8; ITEM], class: u8) -> bool {
+    let kind = item[0];
+    if kind >= 0x8D || u16::from_le_bytes([item[6], item[7]]) == 0 {
+        return false;
+    }
+    let class = u32::from(class);
+    let list = |table: u32| program().u16s(SEG_3276 + table + 2 * class, 1)[0];
+    // ACD.EXE+19132: a list of kinds in segment 3276h, up to FFh.
+    let listed = |at: u16, a: u8| {
+        program().bytes(SEG_3276 + u32::from(at), 0x100).iter().take_while(|&&b| b != 0xFF).any(|&b| b == a)
+    };
+    let a = adjusted(kind);
+    match (item[0x0E] & 0x0C) >> 2 {
+        3 => false,
+        2 => true,
+        1 => {
+            let at = list(0x3C25);
+            at == 0 || listed(at, a)
+        }
+        _ => {
+            let al = if (7..=10).contains(&u16::from(a)) {
+                if !listed(list(0x3C71), a) {
+                    return false;
+                }
+                a
+            } else {
+                let grade = (item[0x0E] & 0x30) >> 4;
+                if grade < byte(SEG_3276, 0x3CA4 + class) {
+                    return false;
+                }
+                grade
+            };
+            !(class == 0x11 && al == 2)
+        }
+    }
+}
+
+/// ACD.EXE+18ED6: a kind with bit 7 set is looked up (DS:36DD).
+fn adjusted(kind: u8) -> u8 {
+    if kind & 0x80 == 0 {
+        kind
+    } else {
+        byte(DS, 0x36DD + u32::from(kind & 0x7F))
+    }
+}
+
+/// What a kind's tables give its actor (ACD.EXE+1A62E's DS:0FF3, 0F74; DS:0DBE, its +16h, isn't mapped).
+#[derive(Default)]
+struct Kind {
+    z: i16,
+    /// Colours the view remaps it with (0: none).
+    palette: (u8, u8),
+}
+
+/// A path the port doesn't have yet: the comparison shows where it matters.
+fn unported(_what: &str) {}
