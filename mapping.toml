@@ -336,3 +336,35 @@ note = "collide's scratch: rebuilt for every position tested"
 [[ignore]]
 at = "clip_rect"
 note = "the drawing clip: the view's rectangle (view_rect) while the view and move_player run, the screen at the sync point"
+
+[[map]]
+field = "view.click"
+at = "view_click"
+
+[[map]]
+field = "view.click_modes"
+at = "view_click_modes"
+
+[[map]]
+field = "picked"
+at = "picked"
+
+[[map]]
+field = "level.flat_kinds"
+at = "level_flat_kinds"
+
+[[map]]
+field = "player.keys"
+at = "player_keys"
+
+[[map]]
+field = "level.locks"
+at = "level_locks"
+
+[[map]]
+field = "level.lock_count"
+at = "level_lock_count"
+
+[[map]]
+field = "level.locks_held"
+at = "locks_held"

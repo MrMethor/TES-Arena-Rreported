@@ -11,6 +11,7 @@
 
 mod attack;
 mod calendar;
+mod clicks;
 mod collision;
 mod combat;
 mod commands;
@@ -22,6 +23,7 @@ use rrc_runtime::{Simulation, Tick};
 use serde::{Deserialize, Serialize};
 
 use calendar::{Calendar, Clock};
+use clicks::{Picking, View};
 use combat::{Fighter, Weapon};
 use commands::{Commands, Keys};
 use movement::{Mouse, Movement, Walker, view_position};
@@ -53,6 +55,9 @@ struct Arena {
     weapon: Weapon,
     mouse: Mouse,
     keys: Keys,
+    view: View,
+    /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
+    picked: Actor,
     level: Level,
 }
 
@@ -80,6 +85,8 @@ struct Player {
     week_bonus: u16,
     /// `player_state`: 0x20, no fatigue.
     state: u16,
+    /// `player_keys`: the keys carried, C5h an empty slot.
+    keys: Vec<u8>,
 }
 
 /// 128 units a cell; x grows west, y south; z is the height (60 standing).
@@ -108,6 +115,26 @@ struct Actor {
     data: u16,
     /// Nonzero once its death's sound played.
     death_sound: u16,
+}
+
+impl Actor {
+    /// An actor's 28 bytes as the original has them (types.toml's `actor`).
+    fn from_record(b: &[u8]) -> Actor {
+        let word = |at: usize| u16::from_le_bytes([b[at], b[at + 1]]);
+        Actor {
+            x: word(0),
+            z: word(2) as i16,
+            y: word(4),
+            speed: word(8),
+            angle: word(10),
+            state: b[12],
+            frame: b[13],
+            look: b[14],
+            flags: word(15),
+            data: word(18),
+            death_sound: word(24),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -200,6 +227,14 @@ struct Level {
     /// Walls that change the level, and walls that act when faced.
     exit_walls: Vec<u8>,
     special_walls: Vec<u8>,
+    /// `level_flat_kinds`: flat numbers with a role (1: an item on a cell with a text, 2: `gone_state`).
+    flat_kinds: Vec<u8>,
+    /// `level_locks`: 3 bytes a lock, a door's cell (x, y; FFFFh once opened) and the key it takes, for
+    /// `lock_count` of them.
+    locks: Vec<u8>,
+    lock_count: u8,
+    /// `locks_held`: nonzero, a door with a lock stays shut.
+    locks_held: u8,
 }
 
 impl Simulation for Arena {
@@ -236,6 +271,8 @@ impl Simulation for Arena {
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = view_position(&self.player);
         self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
+        // The flat drawer's hook for what is under a click (ACD.EXE+22DBB), in the view.
+        clicks::view_picks(&mut self.view, &mut self.picked, tick);
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         let mut walker = Walker {
@@ -244,8 +281,9 @@ impl Simulation for Arena {
             mouse: &mut self.mouse,
             player: &mut self.player,
             flags: &mut self.flags,
-            map: self.map.as_deref().unwrap_or(&[]),
-            level: &self.level,
+            view: &mut self.view,
+            map: self.map.as_deref_mut().unwrap_or(&mut []),
+            level: &mut self.level,
             actor_cells: &self.actor_cells,
         };
         walker.input_frame(tick);
@@ -296,7 +334,25 @@ impl Simulation for Arena {
             flags: &mut self.flags,
         };
         commands.hotkeys(tick);
-        commands.later_keys(tick);
+        commands.function_keys(tick);
+        // What the view's pick is acted on (ACD.EXE+1F4AC).
+        Picking {
+            view: &mut self.view,
+            picked: &mut self.picked,
+            player: &self.player,
+            flags: &self.flags,
+            level: &self.level,
+        }
+        .act_on_pick();
+        Commands {
+            keys: &mut self.keys,
+            movement: &mut self.movement,
+            mouse: &mut self.mouse,
+            weapon: &mut self.weapon,
+            player: &mut self.player,
+            flags: &mut self.flags,
+        }
+        .held_keys(tick);
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
         Calendar {
             clock: &mut self.clock,
@@ -317,9 +373,12 @@ impl Simulation for Arena {
             flags: &mut self.flags,
         }
         .speed_wait();
-        // The loop's top keeps the timer count; its wait ends when the count passes it, and a second
-        // time (a count later) unless world_flags2 & 0x400.
-        let timer = tick.inputs.u16("timer_count");
+        // World_loop clears the view's pick before the sync point (ACD.EXE+0A414).
+        self.view.pick = 0;
+        // The loop's top keeps the timer count (ACD.EXE+0A2B7, read after the sync point: the clock may
+        // have ticked); its wait ends when the count passes it, and a second time (a count later) unless
+        // world_flags2 & 0x400.
+        let timer = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
         self.clock.pass_start = if self.flags.world2 & 0x400 == 0 {
             timer.wrapping_add(1)
         } else {

@@ -141,15 +141,18 @@ impl Commands<'_> {
         }
     }
 
-    /// `command_keys` after `hotkeys` (ACD.EXE+0495A): F2 and F3, then keys it reads without
-    /// `key_pressed`, held.
-    pub fn later_keys(&mut self, tick: &Tick) {
+    /// `command_keys` after `hotkeys` (ACD.EXE+0495A): F2 and F3.
+    pub fn function_keys(&mut self, tick: &Tick) {
         if self.key_pressed(tick, KEY_F2) {
             unported("F2: the player's cell as a message (ACD.EXE+04964)");
         }
         if self.key_pressed(tick, KEY_F3) {
             unported("F3: DS:05E4's bits 1 and 2, and a message (ACD.EXE+0499B)");
         }
+    }
+
+    /// `command_keys` after the view's pick (ACD.EXE+04A28): keys it reads without `key_pressed`, held.
+    pub fn held_keys(&mut self, tick: &Tick) {
         let down = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
         if down(0x31, "ACD.EXE+04A28") {
             unported("N held: DS:8725 (ACD.EXE+04A2F)");

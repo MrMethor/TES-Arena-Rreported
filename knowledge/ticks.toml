@@ -32,3 +32,44 @@ name = "mouse"
 device = "mouse"
 provenance = "agent:claude-opus-5-5"
 evidence = "rrc inputs cell: INT 33h called 232 times in 22 s of play"
+
+[[input]]
+name = "view_pick"
+at = "ACD.EXE+4855E"
+size = 2
+part = "the 3D view (ACD.EXE+0C4BB: the flat or actor under a click)"
+read_at = ["ACD.EXE+22DBB"]
+provenance = "agent"
+evidence = "the flat drawer writes the record of the flat under the click (D7DEh) or an actor's address at +0C521, then calls the hook at DS:CD3A (+22DBB), which reads it at +22DBB; world_loop clears it at +0A414 before the sync point"
+
+[[input]]
+name = "view_flat"
+at = "ACD.EXE+491DE"
+size = 28
+part = "the 3D view (the record of the flat it draws)"
+read_at = ["ACD.EXE+22DED"]
+provenance = "agent"
+evidence = "+22DBB copies the record of the flat under the click from D7DEh to 3D96h with rep movsb at +22DED; the view rebuilds it for each flat it draws"
+
+[[input]]
+name = "view_faced"
+at = "ACD.EXE+48592"
+size = 2
+part = "the 3D view (the cell it faces, FFFF none)"
+read_at = ["ACD.EXE+043B1"]
+provenance = "agent"
+evidence = "+0C923 sets it to FFFF before the ray caster; the click in the view reads it at +043B1 for a special wall within 220"
+
+[[input]]
+name = "view_door"
+at = "ACD.EXE+486B2"
+size = 8
+part = "the 3D view (a door's columns, x0 and x1, and its cell, x and y)"
+read_at = [
+    "ACD.EXE+28C38",
+    "ACD.EXE+28C3E",
+    "ACD.EXE+28C44",
+    "ACD.EXE+28C48",
+]
+provenance = "agent"
+evidence = "+0C923 clears CCB2 and CCB4 before the ray caster; the click in the view (+28C38..+28C82) opens the door when mouse_x + 4 is within CCB2..CCB4 and the cell (CCB6, CCB8) within 2 of the player"

@@ -13,6 +13,7 @@ use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
 use crate::collision::Collider;
+use crate::clicks::View;
 use crate::combat::Weapon;
 use crate::{Flags, Level, Player};
 
@@ -149,9 +150,10 @@ pub struct Walker<'a> {
     pub mouse: &'a mut Mouse,
     pub player: &'a mut Player,
     pub flags: &'a mut Flags,
-    /// What collisions read.
-    pub map: &'a [u16],
-    pub level: &'a Level,
+    pub view: &'a mut View,
+    /// What collisions read; a door clicked opens in it.
+    pub map: &'a mut [u16],
+    pub level: &'a mut Level,
     pub actor_cells: &'a [u16],
 }
 
@@ -191,7 +193,7 @@ impl Walker<'_> {
             if self.mouse.released[0] == 0 {
                 self.movement.speed = 0;
             } else if self.movement.input_flags & 0x2000 == 0 {
-                unported("a click in the view (the middle zone's mover, ACD.EXE+289DE)");
+                self.click_view(tick);
             }
         } else if (self.movement.accel != 0 || self.movement.buttons & 1 != 0)
             && self.movement.input_flags & 0x2000 == 0
@@ -489,7 +491,7 @@ impl Walker<'_> {
             old.1.wrapping_add(along(sine(angle + 128))),
         );
         let collider = Collider {
-            map: self.map,
+            map: &*self.map,
             level: self.level,
             actor_cells: self.actor_cells,
             flags: self.flags,
