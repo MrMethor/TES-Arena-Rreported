@@ -4,6 +4,7 @@ ACD.EXE+01854	update_actors	agent:claude-opus-5-5	0.8	loops the 23 actors once a
 ACD.EXE+01D3C	update_actor	agent:claude-opus-5-5	0.6	called by update_actors for each actor in use; calls move_actor; writes an actor's fields (a watch on the rats)
 ACD.EXE+02025	move_actor	agent:claude-opus-5-5	0.6	writes an actor's x and y (+02049, +0204B), called from update_actor (a watch on the rats)
 ACD.EXE+04009	creature_in_cell	agent		carry if the cell of (AX, BX) is in actor_cells' enemies (REPNE SCASW over DS:196F, 8)
+ACD.EXE+0481E	command_keys	agent		world_loop's pass calls it after move_player: the keys that aren't movement (key_pressed), the walk's slowing, the music, the weapon, the hotkeys, the game minute
 ACD.EXE+06C10	read_file	agent:claude-opus-5-5	0.6	every read of the game's files goes through it (rrc files cell: GLOBAL.BSA aside, all reads return to +06C23)
 ACD.EXE+06E10	random_advance	agent:claude-opus-5-5	0.9	random_seed *= 0x6D002D (+06E13..+06E31)
 ACD.EXE+06EA8	random_word	agent:claude-opus-5-5	0.7	returns the next word of random_pool while it has one (counting random_pool_left down, refilled to random_pool_size), else random_advance; rrc show --c
@@ -26,6 +27,10 @@ ACD.EXE+0F8E1	step_position	agent		moved_position += (AX * 2 * sine[BX] >> 16, A
 ACD.EXE+0FB3A	build_collision_grid	agent		clears collision_grid, then classifies (+0FB81) and stamps (+0FC5B) the 3 x 3 cells
 ACD.EXE+0FB81	cell_shape	agent		a map cell's collision: CL the stamp, SI the shape, carry for none (walls, doors, flats, diagonals, raised blocks)
 ACD.EXE+0FC5B	stamp_shape	agent		copies a shape's nonzero sub-cells into collision_grid as CL, shifted by AX columns and BX rows
+ACD.EXE+16F91	wait_for_click	agent		loops update_mouse, the joystick's mouse (ACD.EXE+2F501), the cursor (ACD.EXE+077EC) and the screen (ACD.EXE+09466) until move_buttons is nonzero (answers mouse_x, mouse_y) or, with player_state & 2, Esc is down (answers FFFF); clears player_state bit 2
+ACD.EXE+2542A	game_menu	agent		Esc in hotkeys: draws the menu (NEW GAME... CONTINUE, frame of the cell session's tick 18), waits for a click (wait_for_click) and runs the button under it from the table at DS:5C2C (x0, y0, x1, y1, near handler; FFFF closes it: CONTINUE)
+ACD.EXE+25520	hotkeys	agent		command_keys calls it: key_pressed for Esc (the game menu), A (ready the weapon, as the crossed swords), C, P, S, U, M, F1, F8 (player_state ^ 2000h), L, R, one a pass
+ACD.EXE+259D8	key_pressed	agent		AX a scan code: CF when key_down[AX] is down and keys_seen[AX] was clear (it sets it); a key up clears keys_seen[AX]
 ACD.EXE+28262	input_frame	agent		move_player calls it through the far pointer at +47DB4 (293E:0002): spell targeting, jumping, key_movement, the mouse zones, the movers
 ACD.EXE+286D3	key_movement	agent		arrow keys (key_down 72, 80, 75, 77; Ctrl 29 strafes) run the mouse movers with mouse_x/mouse_y set to a zone's edge
 ACD.EXE+287BA	move_forward	agent		speed from mouse_y's place in the forward zone (move_zones), along player_angle
@@ -33,3 +38,5 @@ ACD.EXE+28900	turn_left	agent		player_angle -= (zone offset << 8 / width) * turn
 ACD.EXE+2895A	turn_right	agent		player_angle += (zone offset << 8 / width) * turn_speed >> 8 (move_zones +0x40..+0x44)
 ACD.EXE+28F80	walk	agent		AX (speed) * walk_accel >> 8 along BX (angle), via step_position; walk_accel up 0x20 while move_buttons bit 0, else down 0x40
 ACD.EXE+28FE5	mouse_buttons	agent		update_mouse, then buttons_released from move_buttons and buttons_before (+29001)
+ACD.EXE+2F64D	read_joystick	agent		DX 0 unless joystick is nonzero, then ACD.EXE+11B29 reads it
+ACD.EXE+2F742	joystick_button	agent		AL a mask: CF when the joystick's buttons (ACD.EXE+2F64D, DL) have it, after waiting for it to be let go; no joystick, no carry

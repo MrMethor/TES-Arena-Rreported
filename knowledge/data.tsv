@@ -27,6 +27,7 @@ ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_a
 ACD.EXE+3CD78	minute_timers	5	u8[5]	agent		+1D5AA, each minute: for the first 4, if nonzero, one less, and at 0 the next one less
 ACD.EXE+3D347	weapon_frame		u16	agent		the readied weapon's animation: the crossed swords (+258A6) set 30; +038CE counts it toward 32 while input_flags 0x10 (readied), down below 30 when put away (+03B8E draws it)
 ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), -1 for none; +04009 looks a position's cell up in the enemies' 8 (from 196F)
+ACD.EXE+3F1E9	game_speed	1	u8	agent		the command keys: '=' (scan 0Dh) takes 1 down to 0 (Game speed FASTER), '-' (0Ch) adds 1 up to 9 (SLOWER); the command keys' end (ACD.EXE+04CE7) waits that many timer counts
 ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
 ACD.EXE+41F3E	attack_cooldown		u16	agent		20 after a hit (+2AAC7); +1CEE and update_actors count it (the creatures' reaction)
@@ -40,6 +41,7 @@ ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
 ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) runs; 0 and up, +2A718 shows a spell's picture instead
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
+ACD.EXE+445EC	joystick	1	u8	agent		ACD.EXE+2F64D and ACD.EXE+2F501 read the joystick (ACD.EXE+11B29, +11A82) only when it is nonzero; 0 in the cell session
 ACD.EXE+44974	mouse_bounds	8	u16[4]	agent		x min, x max, y min, y max: +08FC8 clamps mouse_x and mouse_y into them after each read (written by +053AE)
 ACD.EXE+44992	mouse_x		u16	agent		the game's mouse x (320 wide): the movers read it; +286D3 sets it to a zone edge around a key's mover
 ACD.EXE+44994	mouse_y		u16	agent		the game's mouse y: the movers read it; +286D3 sets it to 0 (forward) or 0x90 (back) around a key's mover
@@ -47,6 +49,7 @@ ACD.EXE+44BEE	random_pool	4	far	agent:claude-opus-5-5	0.6	random_word reads word
 ACD.EXE+44BF2	random_pool_left	2	u16	agent:claude-opus-5-5	0.6	random_word counts it down and refills it from random_pool_size
 ACD.EXE+44BF4	random_pool_size	2	u16	agent:claude-opus-5-5	0.6	random_reseed sets it to AX/2
 ACD.EXE+44BF6	random_seed	4	u32	agent:claude-opus-5-5	0.9	random_advance multiplies it by 0x6D002D (7143469) in 16-bit halves (+06E13..+06E31); prior-art:OpenTESArena ArenaRandom (value *= 7143469, result the high word); a run: 2605EF6D to 4B261271 in 3 s is 75 draws
+ACD.EXE+44C08	keys_seen	128	u8[128]	agent		key_pressed (ACD.EXE+259D8) sets byte [scan] to 1 when it reports key_down[scan] down and clears it when the key is up: a press is reported once
 ACD.EXE+44C9E	collision_grid	256		agent		the 16 x 16 sub-cells (8 units) of a position's cell: +0FB3A clears it and stamps the 3 x 3 cells' shapes; +0F697 reads the position's sub-cell
 ACD.EXE+46314	clip_rect	8	u16[4]	agent		the drawing clip, x0 y0 x1 y1: +0A5D1 saves it (DS:BA58) and sets the 3D view's (view_rect) around the view's drawing and move_player, +0A606 restores it; the mouse zones (+285DC) compare mouse_y with its y1
 ACD.EXE+46646	key_queue	111		agent:claude-opus-5-5	0.6	keyboard_interrupt: overflow flag +AC46, write pointer +AC48, end +AC4A, ring +AC4C..+ACAF, count +ACB0, E0 flag +ACB2, last scan code +ACB4 (+071C8..+07273)

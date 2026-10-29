@@ -1,13 +1,12 @@
 //! The player's walking and turning: `move_player` (ACD.EXE+0F57C) runs `input_frame` (ACD.EXE+28262)
 //! through a far pointer, which runs `key_movement` (ACD.EXE+286D3) and the movers; `walk`
-//! (ACD.EXE+28F80) steps the position along an angle with the sine table; and the command keys
-//! (ACD.EXE+0481E) slow the walk down when nothing moved.
+//! (ACD.EXE+28F80) steps the position along an angle with the sine table.
 //!
 //! The movers take their speed from where the mouse is in their zone of the view (`move_zones`, a 3 x 3
 //! grid); an arrow key runs one with the mouse put at the zone's edge, for its full speed. Ported so far:
-//! the arrow keys, the mouse zones' choice, walking and turning, and collisions (`collision.rs`). Not
-//! yet: jumping, swimming's bobbing, the mouse movers with a button held, and what `move_player` does
-//! after `input_frame` (ACD.EXE+0F9C4, the floor; doors).
+//! the arrow keys (with Ctrl, strafing), the mouse zones and their movers, walking, turning and
+//! strafing, and collisions (`collision.rs`). Not yet: jumping, swimming's bobbing, and what
+//! `move_player` does after `input_frame` (ACD.EXE+0F9C4, the floor; doors).
 
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
@@ -22,6 +21,12 @@ const NO_MOVER: u16 = 0x77E;
 /// The movers, by their near address in the input code's segment (293Eh, ACD.EXE+28260 + it).
 const MOVE_FORWARD: u16 = 0x55A;
 const MOVE_BACK: u16 = 0x5A9;
+const MOVE_FORWARD_LEFT: u16 = 0x750;
+const MOVE_FORWARD_RIGHT: u16 = 0x768;
+const TURN_LEFT: u16 = 0x6A0;
+const TURN_RIGHT: u16 = 0x6FA;
+const STRAFE_LEFT: u16 = 0x5FE;
+const STRAFE_RIGHT: u16 = 0x651;
 
 /// Scan codes in `key_down`.
 const KEY_UP: usize = 72;
@@ -70,6 +75,30 @@ pub struct Mouse {
     pub released: Vec<u8>,
     /// `buttons_before`: the buttons at the pass's first read.
     pub before: u8,
+}
+
+impl Mouse {
+    /// `update_mouse` (ACD.EXE+08FC8): the mouse driver's buttons (into `move_buttons`) and position
+    /// (`read_mouse` ACD.EXE+09012, x halved), the position kept in `mouse_bounds`.
+    pub fn update(&mut self, buttons: &mut u8, tick: &Tick) {
+        let inputs = tick.inputs.at_site("ACD.EXE+09017");
+        let mouse = inputs.bytes("mouse");
+        let word = |i: usize| u16::from_le_bytes([mouse[2 * i], mouse[2 * i + 1]]);
+        *buttons = word(0) as u8;
+        let within = |v: u16, min: u16, max: u16| {
+            let v = if (v as i16) < 0 { 0 } else { v };
+            if v < min {
+                min
+            } else if v >= max {
+                max
+            } else {
+                v
+            }
+        };
+        let b = &self.bounds;
+        self.x = within(word(1) >> 1, b[0], b[1]);
+        self.y = within(word(2), b[2], b[3]);
+    }
 }
 
 /// A zone of `move_zones`.
@@ -201,7 +230,7 @@ impl Walker<'_> {
             self.movement.input_flags |= 0x2000;
             let x = std::mem::replace(&mut self.mouse.x, 0);
             if down(KEY_CTRL, "ACD.EXE+2873E") {
-                unported("strafing left (ACD.EXE+2885E)");
+                self.strafe_left();
             } else {
                 self.turn_left();
             }
@@ -210,7 +239,7 @@ impl Walker<'_> {
             self.movement.input_flags |= 0x2000;
             let x = std::mem::replace(&mut self.mouse.x, 0x13C);
             if down(KEY_CTRL, "ACD.EXE+2877E") {
-                unported("strafing right (ACD.EXE+288B1)");
+                self.strafe_right();
             } else {
                 self.turn_right();
             }
@@ -219,26 +248,8 @@ impl Walker<'_> {
         self.movement.buttons = held;
     }
 
-    /// `update_mouse` (ACD.EXE+08FC8): the mouse driver's buttons and position (`read_mouse`
-    /// ACD.EXE+09012, x halved), the position kept in `mouse_bounds`.
     fn update_mouse(&mut self, tick: &Tick) {
-        let inputs = tick.inputs.at_site("ACD.EXE+09017");
-        let mouse = inputs.bytes("mouse");
-        let word = |i: usize| u16::from_le_bytes([mouse[2 * i], mouse[2 * i + 1]]);
-        self.movement.buttons = word(0) as u8;
-        let within = |v: u16, min: u16, max: u16| {
-            let v = if (v as i16) < 0 { 0 } else { v };
-            if v < min {
-                min
-            } else if v >= max {
-                max
-            } else {
-                v
-            }
-        };
-        let b = &self.mouse.bounds;
-        self.mouse.x = within(word(1) >> 1, b[0], b[1]);
-        self.mouse.y = within(word(2), b[2], b[3]);
+        self.mouse.update(&mut self.movement.buttons, tick);
     }
 
     /// `mouse_buttons` (ACD.EXE+28FE5): `update_mouse`, then which button was released since the last.
@@ -305,6 +316,12 @@ impl Walker<'_> {
         match mover {
             MOVE_FORWARD => self.move_forward(),
             MOVE_BACK => self.move_back(),
+            MOVE_FORWARD_LEFT => self.forward_left(),
+            MOVE_FORWARD_RIGHT => self.forward_right(),
+            TURN_LEFT => self.turn_left(),
+            TURN_RIGHT => self.turn_right(),
+            STRAFE_LEFT => self.strafe_left(),
+            STRAFE_RIGHT => self.strafe_right(),
             NO_MOVER => {}
             other => unported(&format!("the mover at 293E:{other:04X}")),
         }
@@ -352,9 +369,52 @@ impl Walker<'_> {
         );
     }
 
+    /// The top left zone's mover (ACD.EXE+289B0): `turn_left` by how far left the mouse is in it,
+    /// then `move_forward`.
+    fn forward_left(&mut self) {
+        self.turn_left_in(&zones()[0]);
+        self.move_forward();
+    }
+
+    /// The top right zone's mover (ACD.EXE+289C8): `turn_right` by how far right the mouse is in it,
+    /// then `move_forward`.
+    fn forward_right(&mut self) {
+        self.turn_right_in(&zones()[2]);
+        self.move_forward();
+    }
+
+    /// `strafe_left` (ACD.EXE+2885E): sideways to the left, by how far left the mouse is in the bottom
+    /// left zone (Ctrl Left puts it at 0, for the full speed).
+    fn strafe_left(&mut self) {
+        let zone = &zones()[6];
+        let width = zone.x1.wrapping_sub(zone.x0);
+        let from = self.mouse.x.wrapping_sub(zone.x0).wrapping_sub(width).wrapping_neg();
+        let share = (u32::from(from << 8) / u32::from(width)) as u16;
+        let full = self.swimming(self.movement.max_speed, 2);
+        self.movement.speed = (u32::from(share) * u32::from(full) >> 8) as u16;
+        self.walk(self.movement.speed, self.player.angle.wrapping_sub(0x80) & 0x1FF);
+    }
+
+    /// `strafe_right` (ACD.EXE+288B1): sideways to the right, by how far right the mouse is in the
+    /// bottom right zone (Ctrl Right puts it at 316).
+    fn strafe_right(&mut self) {
+        let zone = &zones()[8];
+        let width = zone.x1.wrapping_sub(zone.x0);
+        let from = self.mouse.x.wrapping_sub(zone.x0);
+        let share = (u32::from(from << 8) / u32::from(width)) as u16;
+        let full = self.swimming(self.movement.max_speed, 2);
+        self.movement.speed = (u32::from(share) * u32::from(full) >> 8) as u16;
+        self.walk(self.movement.speed, self.player.angle.wrapping_add(0x80) & 0x1FF);
+    }
+
     /// `turn_left` (ACD.EXE+28900): by how far left the mouse is in the left zone.
     fn turn_left(&mut self) {
-        let zone = &zones()[3];
+        self.turn_left_in(&zones()[3]);
+    }
+
+    /// `turn_left` from ACD.EXE+28911, by how far left the mouse is in `zone`; with a button held (a
+    /// key holds it).
+    fn turn_left_in(&mut self, zone: &Zone) {
         let width = zone.x1.wrapping_sub(zone.x0);
         let from = self.mouse.x.wrapping_sub(zone.x0).wrapping_sub(width);
         if self.movement.buttons & 1 == 0 {
@@ -371,7 +431,11 @@ impl Walker<'_> {
     /// `turn_right` (ACD.EXE+2895A): by how far right the mouse is in the right zone. The zone is 84
     /// wide and the key puts the mouse at 316, so a key turns by 17 where Left turns by 18.
     fn turn_right(&mut self) {
-        let zone = &zones()[5];
+        self.turn_right_in(&zones()[5]);
+    }
+
+    /// `turn_right` from ACD.EXE+28969, by how far right the mouse is in `zone`.
+    fn turn_right_in(&mut self, zone: &Zone) {
         let width = zone.x1.wrapping_sub(zone.x0);
         let from = self.mouse.x.wrapping_sub(zone.x0);
         if self.movement.buttons & 1 == 0 {
@@ -433,17 +497,6 @@ impl Walker<'_> {
             creature: false,
         };
         (self.player.position.x, self.player.position.y) = collider.collide(new, old);
-    }
-
-    /// The command keys (ACD.EXE+0481E, after `move_player`): with nothing moved this pass the walk
-    /// slows by a quarter of its full share.
-    pub fn slow_down(&mut self) {
-        if self.movement.buttons & 1 == 0
-            && self.movement.input_flags & 0x2000 == 0
-            && self.movement.jump == 0
-        {
-            self.movement.accel = self.movement.accel.saturating_sub(0x40);
-        }
     }
 }
 

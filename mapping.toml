@@ -104,6 +104,8 @@ at = "active_enemies"
 [[map]]
 field = "flags.world"
 at = "world_flags"
+mask = 0xFFFD
+note = "bit 1 is the ray caster's: the ray's major axis is x (ACD.EXE+0B023, +0B028), read only by it (+0AE9B, +0AEDD)"
 
 [[map]]
 field = "flags.world2"
@@ -286,6 +288,18 @@ type = "u8[61]"
 field = "level.file_name"
 at = "level_file_name"
 type = "u8[13]"
+
+[[map]]
+field = "keys.seen"
+at = "keys_seen"
+
+[[map]]
+field = "keys.joystick"
+at = "joystick"
+
+[[map]]
+field = "keys.speed"
+at = "game_speed"
 
 [[ignore]]
 at = "moved_position"

@@ -13,6 +13,7 @@ mod attack;
 mod calendar;
 mod collision;
 mod combat;
+mod commands;
 mod creatures;
 mod movement;
 mod random;
@@ -22,6 +23,7 @@ use serde::{Deserialize, Serialize};
 
 use calendar::{Calendar, Clock};
 use combat::{Fighter, Weapon};
+use commands::{Commands, Keys};
 use movement::{Mouse, Movement, Walker, view_position};
 use random::Random;
 
@@ -50,6 +52,7 @@ struct Arena {
     movement: Movement,
     weapon: Weapon,
     mouse: Mouse,
+    keys: Keys,
     level: Level,
 }
 
@@ -246,8 +249,17 @@ impl Simulation for Arena {
             actor_cells: &self.actor_cells,
         };
         walker.input_frame(tick);
-        // The command keys (ACD.EXE+0481E, through ACD.EXE+0A8EF).
-        walker.slow_down();
+        // command_keys (ACD.EXE+0481E, through ACD.EXE+0A8EF).
+        let mut commands = Commands {
+            keys: &mut self.keys,
+            movement: &mut self.movement,
+            mouse: &mut self.mouse,
+            weapon: &mut self.weapon,
+            player: &mut self.player,
+            flags: &mut self.flags,
+        };
+        commands.first_keys(tick);
+        commands.slow_down();
         // The music (ACD.EXE+22E35, in the command keys before the weapon): in a dungeon it clears
         // creature_near, and a new level draws a track.
         if self.flags.world & 4 != 0 || self.level.location_kind == 4 {
@@ -274,6 +286,17 @@ impl Simulation for Arena {
             random: &mut self.random,
         }
         .weapon(tick);
+        // The hotkeys (ACD.EXE+25520) and the keys after them, later in the command keys.
+        let mut commands = Commands {
+            keys: &mut self.keys,
+            movement: &mut self.movement,
+            mouse: &mut self.mouse,
+            weapon: &mut self.weapon,
+            player: &mut self.player,
+            flags: &mut self.flags,
+        };
+        commands.hotkeys(tick);
+        commands.later_keys(tick);
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
         Calendar {
             clock: &mut self.clock,
@@ -285,6 +308,15 @@ impl Simulation for Arena {
             creatures: self.creatures.as_deref().unwrap_or(&[]),
         }
         .minute_due(tick);
+        Commands {
+            keys: &mut self.keys,
+            movement: &mut self.movement,
+            mouse: &mut self.mouse,
+            weapon: &mut self.weapon,
+            player: &mut self.player,
+            flags: &mut self.flags,
+        }
+        .speed_wait();
         // The loop's top keeps the timer count; its wait ends when the count passes it, and a second
         // time (a count later) unless world_flags2 & 0x400.
         let timer = tick.inputs.u16("timer_count");
