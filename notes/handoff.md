@@ -126,8 +126,16 @@ at the sync point): watch the read, not the sync value. Late input reads: each k
 
 ## Next: M5
 
-M5 is the game's data (DESIGN.md §12): the port reads the person's copy of the game's files. For Arena that
-begins with what the cell session gets from the original today:
+M5 is the game's data (DESIGN.md §12): the port reads the person's copy of the game's files. Done so far
+(2026-10-29, D101-D104): `knowledge/formats.toml` says what `*.MIF` (chunks; `LEVL`'s chunks; `MAP1` and
+`FLOR` a u16 size and LZHUF, `+0EAE4` and `+3137D`) and `*.IMG` (`img_header`; the flags' bit 2 lzss.c's
+LZSS, `+07608`; a palette after when bit 8 is set) are. `rrc asset START.MIF/LEVL/MAP1 --session cell` is
+equal 128 ms after its read, as 50 rows of 100 bytes 256 apart in the level grid (`ACD.EXE+72C70`);
+`rrc asset TITLE.IMG --session cell` is equal 256 ms after its read (64000 pixels at `ACD.EXE+50340`), and
+its PNG is the title. IMG's bit 3 (LZHUF) and bits 0 and 1 (other codings, `+05B5C`, `+05B9A`) aren't in the
+format's methods yet: no session checked them.
+
+What the port still gets from the original, which its own loading should replace:
 1. The level's INF texts the pickup and the player's cell's text read (the hooks `level_texts`, `cell_texts`
    give the port the original's results, D99): parse them from the level's files instead (the level loader,
    EMS: DS:CB88).
