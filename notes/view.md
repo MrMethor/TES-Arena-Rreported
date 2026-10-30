@@ -160,7 +160,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `+0B649` with `+0B6AB`, `+0B6EB`, `+0B720`, `+0B777`, `+0B7A9` (`Lights::face`), the near clip `+0B049`
   with `+0E045`, `+0B145` (`Quad::clip`).
   `collision_grid` (DS:929E) is the near face's scratch too; `move_player` rebuilds it after the view.
-- Next: `+0AC13` itself (the facing test `faces` is ported), `+0D27A` and
+- Ported too: `+0AC13`, a world quad to a wall (`Eye::wall`, the facing test `+0AE0D` with it).
+- Next: `+0D27A` and
   `+0D0A1` (a cell side's quad), `+0CB20`, `+0CC63`; the view's set-up in the pass (`+0E12E`: the lights'
   count; `world_loop` +0A2EF: the first light; `+0A5D1`: the centre and the horizon; `+00390`: the levels
   C8E7..); the textures' EMS pages (DS:C8F0, `+0EC03` loads them) and the light tables at F000h; then where a

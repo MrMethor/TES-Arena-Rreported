@@ -621,6 +621,119 @@ pub fn dark_column(buffer: &mut [u8], x: i16, top: i16, bottom: i16, clip: &Clip
     }
 }
 
+/// A wall quad in the world as `+0AC13` gets it (DI): its first and second corners' x and y, its top's and
+/// bottom's z.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct WorldQuad {
+    pub x0: i16,
+    pub y0: i16,
+    pub x1: i16,
+    pub y1: i16,
+    pub top: i16,
+    pub bottom: i16,
+}
+
+/// The camera: `moved_position` (x, z, y) and `player_angle`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Camera {
+    pub x: i16,
+    pub z: i16,
+    pub y: i16,
+    pub angle: u16,
+}
+
+/// A wall ready for `+0B210`: its screen face (corners; its texture's offset in its EMS page), the page
+/// (DS:BAF2), the part of the texture (BAFC, BAFE), the near face's placement (BAC4..BAAE, BA9C, BA9E), the
+/// light (A85E and the span; none unlit).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Wall {
+    pub face: Face,
+    pub page: u16,
+    pub span: Span,
+    pub near: NearFace,
+    pub light: Option<(u16, i16)>,
+}
+
+/// What `+0AC13` sees the world through: the camera, the sine table, the projection and the clip, the
+/// lights, the face's direction (DS:CCF8), DS:CB37 = 0Dh (no sides), `world_flags` & 4 (BB02 = 2) and &
+/// 8000h (unlit), the textures' first EMS page (DS:C8F0), and a light given once (DS:CB59 bit 0, CB5A).
+pub struct Eye<'a> {
+    pub camera: Camera,
+    pub sines: &'a [i16],
+    pub projection: Projection,
+    pub clip: Clip,
+    pub lights: Lights,
+    pub direction: i16,
+    pub no_sides: bool,
+    pub unlit: bool,
+    pub pages: u16,
+    pub given_light: Option<u8>,
+}
+
+impl Eye<'_> {
+    /// `+0AC13`: a world quad as the screen face it makes, with texture `texture`: none if it is turned
+    /// away (`+0AE0D`), behind the near plane (`+0B049`), beyond the sides (`+0ADD4`), above the view, or
+    /// edge on.
+    pub fn wall(&mut self, q: &WorldQuad, texture: u16) -> Option<Wall> {
+        let c = self.camera;
+        let middle = (midpoint(q.x0, q.x1), midpoint(q.y0, q.y1));
+        if self.direction > -1 && !self.no_sides && faces(middle.0, middle.1, (c.x, c.y), ((self.direction as u8) << 6) as u8) {
+            return None;
+        }
+        // Each corner from the camera, turned with it, 30 nearer.
+        let seen = |x: i16, y: i16| {
+            let (lateral, depth) = rotate(self.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y));
+            (lateral, depth.wrapping_sub(30))
+        };
+        let (top, bottom) = (q.top.wrapping_add(c.z), q.bottom.wrapping_add(c.z));
+        let (l0, d0) = seen(q.x0, q.y0);
+        let (l1, d1) = seen(q.x1, q.y1);
+        let mut quad = Quad { v: [(l0, top, d0), (l1, top, d1), (l1, bottom, d1), (l0, bottom, d0)] };
+        let span = quad.clip()?;
+        let p = self.projection;
+        let (x0, top0) = p.corner(quad.v[0].0, quad.v[0].1, quad.v[0].2.wrapping_add(30))?;
+        let (x1, top1) = p.corner(quad.v[1].0, quad.v[1].1, quad.v[1].2.wrapping_add(30))?;
+        let low = |v: (i16, i16, i16)| {
+            (((i32::from(v.1) * i32::from(p.focal_y)) / i32::from(v.2.wrapping_add(30))) as i16).wrapping_add(p.horizon)
+        };
+        let (bottom1, bottom0) = (low(quad.v[2]), low(quad.v[3]));
+        if bottom1 <= self.clip.top && bottom0 <= self.clip.top {
+            return None;
+        }
+        // The texture from the first corner, or from the second (backwards) where the face runs right to left.
+        let (from, to, first, column_step) = match x0.cmp(&x1) {
+            std::cmp::Ordering::Less => (quad.v[0], quad.v[1], span.first, 0x40u16),
+            std::cmp::Ordering::Greater => (quad.v[1], quad.v[0], 0x1000, 0xFFC0),
+            std::cmp::Ordering::Equal => return None,
+        };
+        let page = texture / 15 + self.pages;
+        let offset = (texture % 15).wrapping_mul(0x1000);
+        let face = Face { corners: [(x0, top0), (x1, top1), (x1, bottom1), (x0, bottom0)], texture: offset };
+        let near = NearFace {
+            left: x0,
+            right: x1,
+            texture: offset,
+            span: span.span,
+            lateral: from.0,
+            lateral_step: to.0.wrapping_sub(from.0),
+            depth: from.2,
+            depth_step: to.2.wrapping_sub(from.2),
+            first,
+            column_step,
+            top: quad.v[0].1,
+            bottom: quad.v[2].1,
+        };
+        let light = if self.unlit {
+            None
+        } else if let Some(level) = self.given_light.take() {
+            Some((u16::from(level) << 8, 0))
+        } else {
+            Some(self.lights.face([(q.x0, q.y0), (q.x1, q.y1)], self.direction, self.no_sides))
+        };
+        Some(Wall { face, page, span, near, light })
+    }
+}
+
 /// `+0A7B4` (its plain copy, DS:CB68 zero): the view's rectangle copied from the buffer to the screen.
 pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip) {
     for y in clip.top.max(0) as usize..=clip.bottom.max(0) as usize {
