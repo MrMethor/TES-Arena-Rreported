@@ -214,6 +214,222 @@ impl Stepper {
     }
 }
 
+/// How the view projects: the horizontal and vertical focal lengths (DS:CCF4, CCF6), the view's centre
+/// column (DS:C3D6), the horizon's row (DS:C3D8).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Projection {
+    pub focal_x: i16,
+    pub focal_y: i16,
+    pub centre: i16,
+    pub horizon: i16,
+}
+
+impl Projection {
+    /// `+0E032`: a top and a bottom height at `depth`, as rows from the horizon (16-bit signed, as `imul`
+    /// and `idiv` give them).
+    pub fn heights(&self, top: i16, bottom: i16, depth: i16) -> (i16, i16) {
+        let scale = |h: i16, focal: i16| ((i32::from(h) * i32::from(focal)) / i32::from(depth)) as i16;
+        (scale(top, self.focal_x), scale(bottom, self.focal_y))
+    }
+}
+
+/// How a column's texture is placed (CS:AA9E, AAA0): its height in texels, and the row it starts at.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Placing {
+    pub height: u16,
+    pub row: u16,
+}
+
+/// The light along a face: its level (8.8, A85E) and how far it goes over the face (BA98), the dither's
+/// second level past it (BA86), the light tables' offset (BAF4).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Light {
+    pub level: u16,
+    pub span: i16,
+    pub dither: u16,
+    pub tables: u16,
+}
+
+impl Light {
+    /// The table at `level` (8.8), its level at most 13.
+    fn table(&self, level: u16) -> u16 {
+        (level & 0xFF00).min(0x0D00).wrapping_add(self.tables)
+    }
+}
+
+/// A near face as `+0BBB6` places it: its corners' columns ([si], [si+4]), its texture's offset ([si+10h]),
+/// its texture columns (BAFC, 64 a column), its first's lateral position and depth (BAC4, BAC6) and their
+/// steps over the face (BAB8, BABA), its first texture column's offset and the step (BAAC, BAAE), its top's
+/// and bottom's heights (BA9C, BA9E).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct NearFace {
+    pub left: i16,
+    pub right: i16,
+    pub texture: u16,
+    pub span: u16,
+    pub lateral: i16,
+    pub lateral_step: i16,
+    pub depth: i16,
+    pub depth_step: i16,
+    pub first: u16,
+    pub column_step: u16,
+    pub top: i16,
+    pub bottom: i16,
+}
+
+/// The entries of the table `+0BBB6` builds (DS:92A0, `collision_grid`'s bytes reused; `move_player`
+/// rebuilds the grid later in the pass): each screen column's texture column, from the face's first placed
+/// column; DS:929E before it 0, the rest FFFFh.
+const TABLE: usize = 398;
+
+/// An entry of the table set (`at` from the first placed column), and those before it still empty.
+fn place(table: &mut [u16; TABLE + 1], at: i16, value: u16) {
+    let mut i = at as usize + 1;
+    if i >= table.len() {
+        return;
+    }
+    table[i] = value;
+    while table[i - 1] == 0xFFFF {
+        i -= 1;
+        table[i] = value;
+    }
+}
+
+/// `+0BBB6`: a near face, perspective-correct. Its texture columns are placed on the screen by their
+/// lateral position over their depth (30 nearer); each screen column gets the texture column placed at it
+/// or the next, a table of them from the first placed (or the clip's left); the top and the bottom go from
+/// the first placed column's depth to the last's (10.6, each a step in before the first column), the light
+/// from `light.level` over the columns, two levels dithered.
+#[allow(clippy::too_many_arguments)]
+pub fn near_face(
+    buffer: &mut [u8],
+    texture: &Segment,
+    face: &NearFace,
+    p: &Projection,
+    clip: &Clip,
+    placing: Placing,
+    how: Drawing,
+    light: &mut Light,
+    dither: &mut Dither,
+) {
+    let columns = face.span >> 6;
+    if columns == 0 || (columns as i16) <= 0 {
+        return;
+    }
+    let mut table = [0xFFFFu16; TABLE + 1];
+    table[0] = 0;
+    let fixed = |v: i16| -> i32 { ((i32::from(v) << 12) / i32::from(columns as i16)) as i16 as i32 };
+    let (lateral_step, depth_step) = (fixed(face.lateral_step), fixed(face.depth_step));
+    let mut lateral = i32::from(face.lateral) << 12;
+    let mut depth = i32::from(face.depth.wrapping_add(30)) << 12;
+    let mut di = face.first;
+    let mut start = face.left;
+    let mut placed = false;
+    let mut near_depth = 0i16;
+    let mut length = 0i16;
+    let mut past_right = false;
+    for _ in 0..=columns {
+        let (l, d) = ((lateral >> 12) as i16, (depth >> 12) as i16);
+        let x = (((i32::from(l) * i32::from(p.focal_x)) / i32::from(d)) as i16).wrapping_add(p.centre);
+        if x > clip.right {
+            past_right = true;
+            break;
+        }
+        if x >= clip.left {
+            if !placed {
+                start = if start < clip.left { clip.left } else { x };
+                near_depth = d;
+                placed = true;
+            }
+            let at = x.wrapping_sub(start);
+            if at >= 0 {
+                length = at;
+                place(&mut table, at, di);
+            }
+        }
+        lateral = lateral.wrapping_add(lateral_step);
+        depth = depth.wrapping_add(depth_step);
+        di = di.wrapping_add(face.column_step);
+    }
+    if past_right {
+        let at = clip.right.wrapping_sub(start);
+        if at > 0 {
+            length = at.wrapping_add(2);
+            place(&mut table, length, di);
+        }
+    } else {
+        if start < clip.left {
+            start = clip.left;
+        }
+        let at = face.right.wrapping_sub(start);
+        if at > 0 {
+            length = at;
+            place(&mut table, at, di.wrapping_sub(face.column_step));
+        }
+    }
+    if length <= 0 {
+        return;
+    }
+    // The edges at the first placed column's depth and at the last's.
+    let (t0, b0) = p.heights(face.top, face.bottom, near_depth);
+    let (top0, bottom0) = (t0.wrapping_add(p.horizon), b0.wrapping_add(p.horizon));
+    let (t1, b1) = p.heights(face.top, face.bottom, (depth >> 12) as i16);
+    let divisor = if (length as u16) > 1 { length } else { 2 };
+    let slope = |a: i16, b: i16| {
+        ((i32::from(b.wrapping_add(p.horizon).wrapping_sub(a)) << 6) / i32::from(divisor)) as i16
+    };
+    let (top_step, bottom_step) = (slope(top0, t1), slope(bottom0, b1));
+    let light_step =
+        if how.unlit { 0 } else { ((i32::from(light.span) << 8) / i32::from(length.wrapping_add(2))) as u16 };
+    let mut count = length;
+    let over = count.wrapping_add(start).wrapping_sub(clip.right);
+    if over > 0 {
+        count = count.wrapping_sub(over).wrapping_add(1);
+    }
+    let mut table_light = light.table(light.level);
+    dither.other = light.table(light.level.wrapping_add(light.dither));
+    let (mut top_acc, mut bottom_acc) = (0i16, 0i16);
+    let mut x = start;
+    for i in 0..count.max(0) as usize {
+        top_acc = top_acc.wrapping_add(top_step);
+        bottom_acc = bottom_acc.wrapping_add(bottom_step);
+        let mut texture_column = table.get(i + 1).copied().unwrap_or(0xFFFF);
+        if texture_column >= 0x1000 {
+            texture_column = 0xFC0;
+        }
+        let c = Column {
+            x,
+            top: top0.wrapping_add(top_acc >> 6),
+            bottom: bottom0.wrapping_add(bottom_acc >> 6),
+            start: texture_column.wrapping_add(face.texture),
+            column: placing.row,
+            light: table_light,
+            height: placing.height,
+        };
+        column(buffer, texture, &c, clip, how, dither);
+        if !how.unlit {
+            light.level = light.level.wrapping_add(light_step);
+            table_light = light.table(light.level);
+            dither.other = light.table(light.level.wrapping_add(light.dither));
+        }
+        x = x.wrapping_add(1);
+    }
+}
+
+/// `+0B7DC`: a column too dark to see, `x`'s rows from `top` to `bottom` (inclusive, clipped) in `colour`
+/// (DS:C3C6).
+pub fn dark_column(buffer: &mut [u8], x: i16, top: i16, bottom: i16, clip: &Clip, colour: u8) {
+    if bottom <= clip.top || top >= clip.bottom {
+        return;
+    }
+    let (top, bottom) = (top.max(clip.top), bottom.min(clip.bottom));
+    for y in top..=bottom {
+        if let Some(p) = buffer.get_mut(y as usize * WIDTH + x as usize) {
+            *p = colour;
+        }
+    }
+}
+
 /// `+0A7B4` (its plain copy, DS:CB68 zero): the view's rectangle copied from the buffer to the screen.
 pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip) {
     for y in clip.top.max(0) as usize..=clip.bottom.max(0) as usize {

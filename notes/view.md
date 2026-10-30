@@ -67,7 +67,16 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   (depth >> 12) + DS:C3D6; the first placed (BAA8, clipped to the clip's left) keeps the depth in BAAA; from
   there each x's entry (x - BAA8) is DI, the texture column (from BAAC, + BAAE each), gaps filled back to the
   last entry; past the clip's right, the table runs to its edge; at the end, to the face's right corner
-  ([si+4]). BAB0: the table's length (none: done). Then `+0E032` (BA9C, BA9E, BAAA): to be read.
+  ([si+4]). BAB0: the table's length (none: done). Then (ported, `view::near_face`): the top and bottom
+  heights BA9C, BA9E projected (`+0E032`) at the first placed column's depth (BAAA) and at the last's (BA94),
+  plus the horizon; their steps over the columns ((delta << 6) / BAB0, at least 2; 10.6, accumulated before
+  each column's use); the light's step (BA98 << 8) / (BAB0 + 2); the columns clipped at the clip's right;
+  the tables BAE6 = min(A85E & FF00h, D00h) + BAF4, BAE8 the same at A85E + BA86 (a dither of two levels),
+  again after each column; each column's texture column from the table (FC0h past 1000h) + BA9A, drawn
+  through CS:B1AB (its CF unread).
+- `+0E032` (ported, `Projection::heights`): AX × DS:CCF4 / CX, BX × DS:CCF6 / CX (16-bit signed).
+- `+0B7DC` (ported, `view::dark_column`): x AX, rows BX to CX (inclusive, clipped; nothing past the clip)
+  filled with DS:C3C6 through generated code (DS:CD8E: an unrolled store, cut short by a RET at 5 × rows).
 - The texture segment (DS:9030, an EMS page frame: E000h) holds the textures and the light tables, which the
   presentation must load as the original does (the INF's textures, NORMAL.LGT): to be read.
 
@@ -87,11 +96,11 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 
 - The presentation (`Screen`, `src/main.rs`) keeps the screen given at the transplant and draws nothing: the
   screen first differs at tick 2 (41105 pixels, the view).
-- Ported (`src/view.rs`, ahead of its callers, tested): the column drawer `+0B835`, a far face's set-up and
-  columns `+0AFD6` and `+0AE59`, the copy `+0A7B4` (its plain path).
-- Next: `+0BBB6`'s rest (from +0BD50, `rrc show ACD.EXE+0BBB6 --asm`), `+0E032`, `+0B7DC` (a dark column);
-  then up the chain, where a face's corners and 3D placement (BAC4, BAC6, BAB8, BABA, BAAC, BAAE, BAFC,
-  BAFE, BA9C, BA9E) are made:
+- Ported (`src/view.rs`, ahead of its callers): the column drawer `+0B835`, a far face's set-up and columns
+  `+0AFD6` and `+0AE59`, a near face `+0BBB6`, `+0E032`, `+0B7DC`, the copy `+0A7B4` (its plain path).
+  `collision_grid` (DS:929E) is the near face's scratch too; `move_player` rebuilds it after the view.
+- Next, up the chain, where a face's corners and 3D placement (BAC4, BAC6, BAB8, BABA, BAAC, BAAE, BAFC,
+  BAFE, BA9C, BA9E, BA98, BA86, A85E, CS:AA9E/AAA0) are made:
   `+0B210` / `+0B1AD` (the face records), `+0D27A`, `+0AC13`, `+0AE0D`, `+093BC`, `+0B049`, `+0ADD4`,
   `+0E032`, `+0B649`.. `+0B7A9` (`rrc pass cell --tick 2 --in ACD.EXE+0CC63 --depth 8` for the order), and
   what fills the texture segment.
