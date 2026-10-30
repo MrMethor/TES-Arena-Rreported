@@ -107,6 +107,12 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 - `+093BC`, a rotation (DI the angle, doubled: T[a] is the word at DS:B03C + 2a = ACD.EXE+46A3C, the port's
   sine table already; T[a + 128] a quarter turn on): x, y doubled; x' = hi(2x × T[a + 128]) + hi(2y × -T[a])
   (-8000h negated is 7FFFh), y' = hi(2x × T[a]) + hi(2y × T[a + 128]); 16-bit `imul` high words.
+- `+0B049`, the near clip (ported, `Quad::clip`), at depth 2: both top corners at 2 or beyond: the whole
+  texture (BAFE 0, BAFC 1000h); else, the length L = max(|lateral0 - lateral1|, |depth0 - depth1|); with
+  depth1 > 2, v0 (and v3) moved onto the plane from v1 (`+0E045`, `+0B145`), BAFC = ((L' << 6) / L) << 6,
+  BAFE = 1000h - BAFC; with depth0 > 2, v1 (and v2) from v0, BAFE 0, BAFC the same; else none (CF).
+- `+0E045` (DI = 2): the lateral where a to b meets the plane, a + (b - a)(2 - a.depth) / (b.depth -
+  a.depth), 20 for a zero denominator; `+0B145`: pushed out to at least 35 either side (ported, `intersect`).
 - `+0ADD4`, a corner projected: lateral outside -3500..3500: CF; at depth 30, the lateral clamped to ±30;
   `+0E032`, + DS:C3D6, + DS:C3D8.
 - `+0B649`, a face's light: DS:CB59 bit 0 (cleared): A85E = CB5A << 8, the span 0; else BA7E = CCF8 << 6,
@@ -151,9 +157,10 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 - Ported (`src/view.rs`, ahead of its callers): the column drawer `+0B835`, a far face's set-up and columns
   `+0AFD6` and `+0AE59`, a near face `+0BBB6`, `+0E032`, `+0B7DC`, the copy `+0A7B4` (its plain path), the
   rotation `+093BC` (`rotate`), a corner's projection `+0ADD4` (`Projection::corner`), a face's light
-  `+0B649` with `+0B6AB`, `+0B6EB`, `+0B720`, `+0B777`, `+0B7A9` (`Lights::face`).
+  `+0B649` with `+0B6AB`, `+0B6EB`, `+0B720`, `+0B777`, `+0B7A9` (`Lights::face`), the near clip `+0B049`
+  with `+0E045`, `+0B145` (`Quad::clip`).
   `collision_grid` (DS:929E) is the near face's scratch too; `move_player` rebuilds it after the view.
-- Next: `+0B049` (the near clip), then `+0AC13` itself (the facing test `faces` is ported), `+0D27A` and
+- Next: `+0AC13` itself (the facing test `faces` is ported), `+0D27A` and
   `+0D0A1` (a cell side's quad), `+0CB20`, `+0CC63`; the view's set-up in the pass (`+0E12E`: the lights'
   count; `world_loop` +0A2EF: the first light; `+0A5D1`: the centre and the horizon; `+00390`: the levels
   C8E7..); the textures' EMS pages (DS:C8F0, `+0EC03` loads them) and the light tables at F000h; then where a

@@ -8,6 +8,75 @@
 /// The screen's width: a row of the buffer, and the step between a column's pixels.
 pub const WIDTH: usize = 320;
 
+/// The near plane's depth, which `+0B049` clips a quad at.
+const NEAR: i16 = 2;
+
+/// A wall quad as the camera sees it (`+0AC13`'s record after the rotation): four vertices (lateral, z,
+/// depth), the top's two (v0, v1) and the bottom's (v2 under v1, v3 under v0).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Quad {
+    pub v: [(i16, i16, i16); 4],
+}
+
+/// The part of the texture a face shows (DS:BAFC, BAFE: its span and first column, 1000h the whole).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Span {
+    pub span: u16,
+    pub first: u16,
+}
+
+/// `+0E045` (to depth 2) and `+0B145`: where the segment from `a` to `b` (lateral, depth) meets the near
+/// plane, its lateral at least 35 either side (16-bit signed; a segment along the plane divides by 20).
+fn intersect(a: (i16, i16), b: (i16, i16)) -> (i16, i16) {
+    let along = i32::from(b.0.wrapping_sub(a.0)) * i32::from(NEAR.wrapping_sub(a.1));
+    let mut across = b.1.wrapping_sub(a.1);
+    if across == 0 {
+        across = 20;
+    }
+    let mut lateral = ((along / i32::from(across)) as i16).wrapping_add(a.0);
+    if lateral < 0 {
+        if lateral >= -35 {
+            lateral = -35;
+        }
+    } else if lateral <= 35 {
+        lateral = 35;
+    }
+    (lateral, NEAR)
+}
+
+impl Quad {
+    /// Its top edge's length as the clip measures it: the longer of the laterals' and the depths'
+    /// differences.
+    fn length(&self) -> u16 {
+        let (a, b) = (self.v[0], self.v[1]);
+        a.0.wrapping_sub(b.0).unsigned_abs().max(a.2.wrapping_sub(b.2).unsigned_abs())
+    }
+
+    /// `+0B049`: the quad clipped to the near plane (depth 2), and the part of the texture left: all of it
+    /// in front of the plane; a corner behind it moved onto it, the texture cut in proportion (from its
+    /// end if the first corner moved); none with both behind.
+    pub fn clip(&mut self) -> Option<Span> {
+        let (d0, d1) = (self.v[0].2, self.v[1].2);
+        if d0 >= NEAR && d1 >= NEAR {
+            return Some(Span { span: 0x1000, first: 0 });
+        }
+        let before = self.length();
+        let part = |q: &Quad| ((((u32::from(q.length())) << 6) / u32::from(before)) as u16) << 6;
+        if d1 > NEAR {
+            let (lateral, depth) = intersect((self.v[1].0, d1), (self.v[0].0, d0));
+            (self.v[0].0, self.v[0].2, self.v[3].0, self.v[3].2) = (lateral, depth, lateral, depth);
+            let span = part(self);
+            Some(Span { span, first: 0x1000u16.wrapping_sub(span) })
+        } else if d0 > NEAR {
+            let (lateral, depth) = intersect((self.v[0].0, d0), (self.v[1].0, d1));
+            (self.v[1].0, self.v[1].2, self.v[2].0, self.v[2].2) = (lateral, depth, lateral, depth);
+            Some(Span { span: part(self), first: 0 })
+        } else {
+            None
+        }
+    }
+}
+
 /// The view's rectangle (`clip_rect`, DS:A914): left, top, right, bottom, inclusive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Clip {
@@ -565,6 +634,21 @@ pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_quad_behind_the_near_plane_is_cut_there() {
+        // Its first corner 10 behind the plane, its second 10 in front, 20 to the right: cut at lateral 10,
+        // pushed out to 35, leaving 15 of the 20: 48/64 of the texture, its end.
+        let mut q = Quad { v: [(0, -50, -8), (20, -50, 12), (20, 50, 12), (0, 50, -8)] };
+        let span = q.clip().unwrap();
+        assert_eq!(q.v[0], (35, -50, 2), "the cut corner pushed out to 35");
+        assert_eq!(q.v[3], (35, 50, 2));
+        assert_eq!(span, Span { span: 0xC00, first: 0x400 });
+        let mut whole = Quad { v: [(0, 0, 5), (20, 0, 9), (20, 0, 9), (0, 0, 5)] };
+        assert_eq!(whole.clip(), Some(Span { span: 0x1000, first: 0 }));
+        let mut behind = Quad { v: [(0, 0, 1), (20, 0, 2), (20, 0, 2), (0, 0, 1)] };
+        assert_eq!(behind.clip(), None);
+    }
 
     #[test]
     fn a_point_turns_with_the_camera() {
