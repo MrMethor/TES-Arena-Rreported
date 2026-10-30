@@ -19,6 +19,9 @@ mod creatures;
 mod movement;
 mod random;
 mod texts;
+// Ported ahead of what calls it (notes/view.md).
+#[allow(dead_code)]
+mod view;
 mod wake;
 
 use rrc_runtime::{Simulation, Tick};

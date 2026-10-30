@@ -1,0 +1,76 @@
+# The 3D view: what it draws and how (M6)
+
+The renderer the port is porting, function by function, as `rrc compare cell --transplant 1 --feed
+level.flats,hit_effects` names it (Rrecreate D107). Inventory: `rrc pass cell --tick 2 --in ACD.EXE+0C923
+--functions` (and `--in ACD.EXE+0D4B4`), D109. The disassembly is read with `rrc show ID --asm`.
+
+## The pass
+
+In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
+
+1. Set-up: `+0E12E`, `+0B4E8`, `+0A483` (`+0DFDB`), `+05C8A` (an EMS page mapped), `+0E106`.
+2. `+0D4B4(0)` then `+0D4B4(-1)`: the floor half, then the ceiling half (the argument's sign), each side of
+   the horizon `DS:C3D8`. The first also walks the cells (`+0C923`) and `+0B358`, `+0B4E8`. Each then draws
+   its plane's rows (`+0DC67`, ×1300 `+0DD85`/`+0DDAA`) and columns (`+0D78C` ×65).
+3. `+0C923` again (the cells), `+0B4F5`, `+0B358`.
+4. ... `move_player`, the command keys ...
+5. `+0A7B4`: the view's rectangle (`clip_rect`, DS:A914) copied from the off-screen buffer (its segment at
+   DS:A900, which holds the whole screen: `ACD.EXE+50340`) to A000, rows through the table of row offsets at
+   DS:A6A0 (y × 320). With `DS:CB68` nonzero, a scaled copy (a screen effect).
+
+## What each function does (as read)
+
+- `+0D4B4` (670 bytes), a half of the view: with `world_flags` & 40h, the half below the horizon filled with
+  `C3C6` (`+09A72`: a rectangle filled with `DS:9288`); with `world_flags` & 4000h, the half above with
+  `C3C7`; else the cells walked (`+0C923`) at twice the view distance `DS:C394` (a quarter, with the camera's
+  height `moved_position[+2]` below 0, and `world_flags` | 20h), then the plane's rows.
+- `+0C923`: the cells' walk set up: `player_cell` from `moved_position` (x >> 7, y >> 7), DS:CCA4/CCA6 the
+  camera's cell, DS:CB92 = DS:CCCA = FFFFh, DS:CD14 = F830h; `+0C980`; then `map_cell` at the camera, its word
+  into DS:CB6C.
+- `+0C980`: the cells around the camera in square rings, from `DS:C394` cells out inward (for each ring r
+  and each a in 0..=r: (±r, ±a) and (±a, ±r)), each through `+0C9FF`; the camera's own cell last; then, with
+  `world_flags` & 20h, `+0D39B` at the camera's cell. Far to near: the painter's order.
+- `+0C9FF` (dx, dy), a cell: skipped outside the map (`level_header` +21, +23) and if it is the last one done;
+  its map word (`level_map_segment`, (y << 8) + 2x): `+0CB20` with DS:D7AC.. the wall's heights (DS:D80A,
+  D80A + D80C), BP = D27A; with `world_flags` & 4 again with heights FF39h/FF9Dh (BP = D22B); its floor word
+  (`floor_map_segment`): a flat on it (`+0CFBA`), water or lava from `floor_limit` (DS:CB5B); unless
+  `world_flags` & 20h, `+0D0A1` with heights FFFEh/62h; else `+0C032`.
+- `+0AB37`, a wall's face (SI: its record, the corners at +0, +4, +8, +0C (x, y each), the texture's offset
+  at +10h): with DS:BA80 and BA82, the corners' y less 2; nothing if it is outside the clip's columns;
+  `+0AFD6` sets it up (none: nothing); the column drawer CS:B1AB is `+0B835`, or `+0B96E` with DS:BB04;
+  DS:BAEC = 0, DS:BB00 = 8AD0h, DS:BAF4 = F000h; with DS:CB38 >= 1 and DS:CCC4 (an animated texture?):
+  `+0BAF3`, its 4 KB copied from DS:CCC2's segment to DS:BA56's at 1000h, DS:9030 = DS:BA56 for the face,
+  [si+10h] = 0, DS:BAF4 = 1000h. Nearer than 500 (DS:BAC6 <= 1F4h): `+0BBB6` draws it; else column by
+  column: `+0AE59` (CF: done), then the drawer with SI = [si+10h] + DS:BAEA, DX = DS:BAE6.
+- `+0B835`, a column (ported, `view::column`): AX = x, BX = the top row, CX = the bottom (exclusive), SI = the
+  first texel, DX = the light table; the texture's height CS:AA9E, its column's offset CS:AAA0. The step is
+  (height << 16) / rows; rows above the clip's top skipped (v += step × rows), the bottom clipped to
+  `clip_rect[+6]` (that row isn't drawn). Each texel from DS:9030's segment through a light table in the same
+  segment (`xlat`), the tables DX and DS:BAE8 swapped every row (BAE8 keeps the last: it carries into the next
+  column), the first by the parity of x xor the first row. DS:BA7F: colour 0 left out; `world_flags` &
+  8000h: unlit (no tables). No rows: CF (the face is done).
+- The texture segment (DS:9030, an EMS page frame: E000h) holds the textures and the light tables, which the
+  presentation must load as the original does (the INF's textures, NORMAL.LGT): to be read.
+
+## The functions (tick 2, beneath `+0C923`; × how many times)
+
+`+0C980` ×2, `+0C9FF` ×2182, `+0CB20` ×1154, `+0D0A1` ×902, `+0CC63` ×1500, `+0CF96` ×59, `+0A8EF` ×22,
+`+25F11` ×20 (the creatures' wake, ported), `+0D27A` ×158, `+0AC13` ×158, `+0AE0D` ×158, `+093BC` ×335,
+`+0B049` ×156, `+0ADD4` ×174, `+0E032` ×186, `+05C8A` ×92, `+0B649` ×87, `+0B6AB` ×87, `+0B7A9` ×87,
+`+0B6EB` ×175, `+0B720` ×175, `+0B777` ×175, `+0B210` ×87, `+0B1AD` ×57, `+0AB37` ×57, `+0AFD6` ×57,
+`+0AE59` ×504, `+0B835` ×770, `+0CFBA` ×2, `map_cell` ×2, `+0C032` ×252, `+0B7DC` ×305, `+704A0` ×305,
+`+0B2A7` ×3, `+0D18E` ×3, `+0C0F1` ×3, `+0C2CE` ×3, `+078A0` ×3, `+0CBFF` ×2, `+0B2E5` ×2, `+0FF26` ×2,
+`+0FF74` ×2, `+0E045` ×3, `+0B145` ×3, `+292D8` ×1, `+0C4BB` ×1, `+078A8` ×1, `+07A2B` ×1, `+44C9E` ×18,
+`+0BBB6` ×3, `+0D39B` ×1. Beneath `+0D4B4` besides: `+0DEA8`, `+0DFA2`, `+0B358`, `+0B4E8`, `+0DC67` ×2,
+`+0DD85` ×1323, `+0DDAA` ×1323, `+0D78C` ×131.
+
+## Status
+
+- The presentation (`Screen`, `src/main.rs`) keeps the screen given at the transplant and draws nothing: the
+  screen first differs at tick 2 (41105 pixels, the view).
+- Ported (`src/view.rs`, ahead of its callers): the column drawer `+0B835` (tested), the copy `+0A7B4`
+  (its plain path).
+- Next: `+0AE59` and `+0AFD6` (a far face's columns), `+0BBB6` (a near face), then up the chain to the cells:
+  `+0B210` / `+0B1AD` (the face records), `+0D27A`, `+0AC13`, `+0AE0D`, `+093BC`, `+0B049`, `+0ADD4`,
+  `+0E032`, `+0B649`.. `+0B7A9` (`rrc pass cell --tick 2 --in ACD.EXE+0CC63 --depth 8` for the order), and
+  what fills the texture segment.
