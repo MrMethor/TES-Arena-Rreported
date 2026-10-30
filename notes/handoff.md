@@ -147,10 +147,14 @@ The toolkit compares a port's frames with the original's screen at each sync poi
 original's events (`docs/porting.md`, "Frames and sound"); the cell session is recorded with its screens
 (trace version 10; `rrc frame cell --tick N --screen`). The port's presentation (`Screen` in
 `src/main.rs`) draws the 3D view's walls (`src/view.rs`, the walls' walk; textures from the INF,
-`src/textures.rs`) and the compass (`src/interface.rs`) into the off-screen buffer and copies the view out:
-`rrc compare cell --transplant 1 --feed level.flats,hit_effects` matches the state, and the screen at ticks 2
-to 17; at tick 18 the game menu (a picture drawn in the pass's wait for a click) differs. `notes/view.md`
-has the renderer as read and what is left. The plan: port the view's drawing into the buffer (walls, floor and
+`src/textures.rs`), the floor and the ceiling (`src/planes.rs`), the compass and the pointer
+(`src/interface.rs`) into the off-screen buffer and copies the view out: `rrc compare cell --transplant 1
+--feed level.flats,hit_effects` matches the state, and the screen at ticks 2 to 17; tick 18 is the game menu
+(a picture drawn in the pass's wait for a click). From `--transplant 19` the screen matches to tick 99; at
+100 the first flat shows (`+0C032`: the actors' per-column lists at DS:D330; `+0C0CE`, `+0C0F1`, `+0C2CE`,
+`+078A8`, `+44C9E`). `notes/view.md` has the renderer as read and what is left. A gap for the toolkit: a
+presentation's own state at a transplant (the off-screen buffer, the lights' cache `+0E12E`) isn't given; the
+port takes the screen for the buffer. The plan: port the view's drawing into the buffer (walls, floor and
 ceiling, then the flats and creatures, the light), then what is drawn over it (the compass, the cursor, the
 status bar's changes, message boxes), each as the comparison names it; the scene the simulation shows
 grows with it. Then the view's hooks and feeds go (`level.flats`, `hit_effects`, `view_*`), the sound (the
