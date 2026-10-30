@@ -104,9 +104,9 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 - `+0AE0D`, the facing test: the quad's midpoint (BAF6 = (x0 + x1) / 2, BAF8 = (y0 + y1) / 2); CH = C0h, or
   40h if the midpoint's x is east of the camera's; CL = 0, or 80h if its y is south; with the face's
   direction DS:CCF8 (0 to 3, × 40h) matching CH or CL: CF. Skipped with CCF8 = -1 or DS:CB37 = 0Dh.
-- `+093BC`, a rotation (DI the angle, a byte offset into the sine table DS:B03C = ACD.EXE+46A3C, the port's
-  already): x, y doubled; x' = hi(2x × T[a + 100h]) + hi(2y × -T[a]) (-8000h negated is 7FFFh), y' = hi(2x ×
-  T[a]) + hi(2y × T[a + 100h]); 16-bit `imul` high words.
+- `+093BC`, a rotation (DI the angle, doubled: T[a] is the word at DS:B03C + 2a = ACD.EXE+46A3C, the port's
+  sine table already; T[a + 128] a quarter turn on): x, y doubled; x' = hi(2x × T[a + 128]) + hi(2y × -T[a])
+  (-8000h negated is 7FFFh), y' = hi(2x × T[a]) + hi(2y × T[a + 128]); 16-bit `imul` high words.
 - `+0ADD4`, a corner projected: lateral outside -3500..3500: CF; at depth 30, the lateral clamped to ±30;
   `+0E032`, + DS:C3D6, + DS:C3D8.
 - `+0B649`, a face's light: DS:CB59 bit 0 (cleared): A85E = CB5A << 8, the span 0; else BA7E = CCF8 << 6,
@@ -115,6 +115,17 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   level (`+0B6EB`, CF: done) into A85E (<< 8), the span the second's less the first's.
 - `+0B6EB`, the light at a point: the least of `+0B720` over the lights at C3DE and at BBCC (BAFA = 14, the
   darkest).
+- `+0B720`, over the lights from SI (6 bytes each: x, y, radius), CX of them, their flags from DI: each
+  light's distance max(|dx|, |dy|) + min / 4 (`shr 2`), its level `+0B777`; with its flag, + DS:BB02 (8; 2
+  with `world_flags` & 4), C8E9 if that reaches C8E7; the least into BAFA; returned: BAFA, or C8E9 if it
+  reaches C8E7 (CF never set).
+- `+0B777` (AX the distance, CX the radius): beyond the radius: C8EB (CF); less half the radius: below 0,
+  level 0; else (d - r/2) / max((r/2) / 13, 1) + 1, C8EB (CF) if it reaches C8E7.
+- `+0B7A9` (a light's x, y): which side of the face's midpoint (BAF6, BAF8) it is, as `+0AE0D`; CF if a side
+  matches BA7E (the face's direction << 6): a light behind the face, dimmer. No flag with CCF8 = -1 or CB37
+  = 0Dh.
+- The lights: DS:C3DE (count C3DC) and DS:BBCC (count BC8C), and the levels C8E7 (the most), C8E9 (one
+  reaching it), C8EB (out of range): where they come from is to be found (`rrc show DS:C3DE` for writers).
 - `+0E032` (ported, `Projection::heights`): AX × DS:CCF4 / CX, BX × DS:CCF6 / CX (16-bit signed).
 - `+0B7DC` (ported, `view::dark_column`): x AX, rows BX to CX (inclusive, clipped; nothing past the clip)
   filled with DS:C3C6 through generated code (DS:CD8E: an unrolled store, cut short by a RET at 5 × rows).
