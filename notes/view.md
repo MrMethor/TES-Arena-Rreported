@@ -49,6 +49,16 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   segment (`xlat`), the tables DX and DS:BAE8 swapped every row (BAE8 keeps the last: it carries into the next
   column), the first by the parity of x xor the first row. DS:BA7F: colour 0 left out; `world_flags` &
   8000h: unlit (no tables). No rows: CF (the face is done).
+- `+0AFD6`, a face set up (ported, `Stepper::new`): the top edge from corner 0 to 1 (DS:CD08 x0, CD0A dx,
+  CD0C top0, CD0E dtop), the bottom edge's rows from corner 3 to 2 (CD10, CD12); its steps (BAEE, BAF0) the
+  longer of |dx| and |dtop|, `world_flags` & 2 when x is (x-major); the light's step A860 = (DX << 8) / steps,
+  DX the caller's (and BA98 = DX). None: AX = 0.
+- `+0AE59`, the next column (ported, `Stepper::next`): step i (BAEC) to steps; the texture column BAEA =
+  ((i << 6) / steps × (BAFC >> 6)) & FC0h + BAFE (FC0h past 1000h; a face over the whole texture ends on
+  column 0: 64 × 64 wraps); t = (i << 12) / steps; x = x0 + (i, or t × dx >> 12); passed over at the last x
+  (BB00) or out of the clip's columns (the light moves on there only); the top likewise, the bottom t × dbottom
+  >> 12 + bottom0; the light A85E += A860, its level (>> 8): 14 and up passed over, 13 (not transparent) drawn
+  dark (`+0B7DC`), else the tables BAE6 = BAE8 = level × 256 + BAF4 (F000h: 13 tables at the segment's top).
 - The texture segment (DS:9030, an EMS page frame: E000h) holds the textures and the light tables, which the
   presentation must load as the original does (the INF's textures, NORMAL.LGT): to be read.
 
@@ -68,9 +78,9 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 
 - The presentation (`Screen`, `src/main.rs`) keeps the screen given at the transplant and draws nothing: the
   screen first differs at tick 2 (41105 pixels, the view).
-- Ported (`src/view.rs`, ahead of its callers): the column drawer `+0B835` (tested), the copy `+0A7B4`
-  (its plain path).
-- Next: `+0AE59` and `+0AFD6` (a far face's columns), `+0BBB6` (a near face), then up the chain to the cells:
+- Ported (`src/view.rs`, ahead of its callers, tested): the column drawer `+0B835`, a far face's set-up and
+  columns `+0AFD6` and `+0AE59`, the copy `+0A7B4` (its plain path).
+- Next: `+0B7DC` (a dark column), `+0BBB6` (a near face: it drew tick 2's first pixel), then up the chain:
   `+0B210` / `+0B1AD` (the face records), `+0D27A`, `+0AC13`, `+0AE0D`, `+093BC`, `+0B049`, `+0ADD4`,
   `+0E032`, `+0B649`.. `+0B7A9` (`rrc pass cell --tick 2 --in ACD.EXE+0CC63 --depth 8` for the order), and
   what fills the texture segment.
