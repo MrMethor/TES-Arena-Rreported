@@ -60,7 +60,19 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   door (CB37 = 0Bh, BA7F = 1, CB38 = its bits 6-7, CCC4 = 0; with the high byte's low bits (it is opening,
   `world_flags` | 1000h): within 2 cells of the camera, CX = 8001h; else CX = 1, or -1 with bit 0 (DL = 1),
   and otherwise the hook slot DS:CD46 through `+0A8EF` (a sound) with DS:C3C8[bits 6-7]; the open amount
-  (al >> 1) + CL, at most 7: the `view_doors` hook's writes, D98). Its plain walls from +0CE61: to read.
+  (al >> 1) + CL, at most 7 (at 7 and far, DL = 1: closing; at 0, DL = 0 and the hook with DS:C3BC); CCC4 =
+  it, the high byte B0h | it << 1 | DL: the `view_doors` hook's writes, D98; a door seen on two sides moves
+  twice a pass); 0Dh (`world_flags` & 20h), a diagonal (CB37 = 0Dh, D742 = 1, the side 2 if the high byte's
+  bit 0, else 0; D808 = CCF8, CCF8 = -2); other kinds: nothing. A cell without bit 15 (+0CE61, `world_flags`
+  & 20h only): both bytes equal, a wall; else a raised platform: the high byte's bits 0-2 index the words
+  DS:CB94 (its bottom, D800; the loader's copy of DS:CC04, scaled with `world_flags2` & 200h) and CC74 (& 3Fh:
+  D80E), bits 3-6 the bytes CC94 (the texture's height, CS:AA9E; AAA0 = 40h - it - D80E) and the words CBC4
+  (its thickness: D802 = it + D800); the heights -D802 and -D800; the low byte's bits 4-7 the cap's texture
+  (DS:CB39, D804: the INF's `*BOXCAP`), bits 0-3 the side's (DS:CB49: `*BOXSIDE`); D742 = 2. Then (+0CF20):
+  with the low byte's bits 6-7, `+0D3F9` (a cell's own light: DS:C2C2 lists 16 cells, their levels at +40h step
+  towards 13 or 0 once a pass, and the next face takes it: CB59 | 1, CB5A); the texture the low byte & 3Fh;
+  the heights D80A, D80A + D80C (a raised piece's lowered by ((high & 0Fh) >> 1) << 3, × 4 - 8 with
+  `world_flags` & 4); BX = the side, `call bp`; CS:AA9E = 40h, AAA0 = 0 again.
 - `+0D27A` (AL the texture + 1, BX the side 0 to 3), a cell side's quad: the face's direction DS:CCF8 = the
   side (unless CCF8 = -2; with BA7F = 2, BA7F = 1 and CCF8 = -1: no facing test); D7D2 = the texture (the
   screen face's [si+10h], SI = D7C2); the corners: the cell's origin (A84A, A84E × 128) plus the side's
@@ -133,9 +145,10 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   index / 15 + DS:C8F0 the EMS page (BAF2, mapped by `+05C8A`), index % 15 × 1000h its offset (15 textures of
   64 × 64 a page, the light tables from F000h); lit (`world_flags` & 8000h clear): `+0B649` (CF: done; AX:
   the light's span); `+0B210`; DS:BA7F = 0.
-- `+0AE0D`, the facing test: the quad's midpoint (BAF6 = (x0 + x1) / 2, BAF8 = (y0 + y1) / 2); CH = C0h, or
-  40h if the midpoint's x is east of the camera's; CL = 0, or 80h if its y is south; with the face's
-  direction DS:CCF8 (0 to 3, × 40h) matching CH or CL: CF. Skipped with CCF8 = -1 or DS:CB37 = 0Dh.
+- `+0AE0D`, the facing test: the quad's midpoint (BAF6 = (x0 + x1) / 2, BAF8 = (y0 + y1) / 2); CH = 40h if
+  the midpoint's x less the camera's is not negative, else C0h; CL = 80h if its y's is not, else 0; with the
+  face's direction DS:CCF8 (0 to 3, × 40h) matching CH or CL: CF (turned away). Skipped with CCF8 <= -1 or
+  DS:CB37 = 0Dh. (`+0B7A9`'s test is the other way round: a light's position less the midpoint's.)
 - `+093BC`, a rotation (DI the angle, doubled: T[a] is the word at DS:B03C + 2a = ACD.EXE+46A3C, the port's
   sine table already; T[a + 128] a quarter turn on): x, y doubled; x' = hi(2x × T[a + 128]) + hi(2y × -T[a])
   (-8000h negated is 7FFFh), y' = hi(2x × T[a]) + hi(2y × T[a + 128]); 16-bit `imul` high words.
@@ -159,16 +172,40 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   reaches C8E7 (CF never set).
 - `+0B777` (AX the distance, CX the radius): beyond the radius: C8EB (CF); less half the radius: below 0,
   level 0; else (d - r/2) / max((r/2) / 13, 1) + 1, C8EB (CF) if it reaches C8E7.
-- `+0B7A9` (a light's x, y): which side of the face's midpoint (BAF6, BAF8) it is, as `+0AE0D`; CF if a side
-  matches BA7E (the face's direction << 6): a light behind the face, dimmer. No flag with CCF8 = -1 or CB37
-  = 0Dh.
-- The lights: DS:C3DE (count C3DC) and DS:BBCC (count BC8C), and the levels C8E7 (the most), C8E9 (one
-  reaching it), C8EB (out of range): where they come from is to be found (`rrc show DS:C3DE` for writers).
+- `+0B7A9` (a light's x, y): which side of the face's midpoint (BAF6, BAF8) it is (CH C0h if the light's x
+  less the midpoint's is not negative, else 40h; CL 0 if its y's is not, else 80h); CF if a side matches
+  BA7E (the face's direction << 6): a light behind the face, dimmer. No flag with CCF8 = -1 or CB37 = 0Dh.
+- The lights: DS:C3DE (count C3DC) and DS:BBCC (count BC8C, not found yet), and the levels C8E7 (the most),
+  C8E9 (one reaching it), C8EB (out of range) (`light_levels`, set by `+00390`). The first light is the
+  camera's: world_loop sets its x, y from `moved_position` each pass (+0A2EF), command_keys its radius
+  (`light_radius`, +048FB: 140h, or with `player_record` +1050 & 100h from a far record's +22h). `+0E12E`, when
+  the camera's 512-unit block ((x >> 9) + (y >> 9), DS:C8ED) changes: C3DC = 1, then each of the level's
+  lights (`level_light_count` at DS:BC90: the MIF's LITE chunk, or `+0081A`) whose distance (max + min / 4)
+  from the camera is under DS:C396 (800h), its radius less a quarter and an eighth.
 - `+0E032` (ported, `Projection::heights`): AX × DS:CCF4 / CX, BX × DS:CCF6 / CX (16-bit signed).
 - `+0B7DC` (ported, `view::dark_column`): x AX, rows BX to CX (inclusive, clipped; nothing past the clip)
   filled with DS:C3C6 through generated code (DS:CD8E: an unrolled store, cut short by a RET at 5 × rows).
-- The texture segment (DS:9030, an EMS page frame: E000h) holds the textures and the light tables, which the
-  presentation must load as the original does (the INF's textures, NORMAL.LGT): to be read.
+- The texture segment (DS:9030, an EMS page frame: E000h) holds the textures and the light tables. The INF
+  loader (`+0EC03`, at a level's start) reads the INF's lines (`+0F1DE`: blanks and `#` comments skipped):
+  `@` a section (its 4th character: `A` FLATS, `U` SOUND, `X` TEXT each read to the next section; `O` FLOORS
+  and `L` WALLS set and clear DS:C8EF bit 7, which `+0F0BC` reads with its low bits, never set: no effect); `*`
+  a keyword (DS:E35B, 10: CEILING, DRYCHASM, WETCHASM, LAVACHASM, LEVELUP, LEVELDOWN, MENU, BOXSIDE, BOXCAP,
+  TOP), most marking the next texture (DS:A29D) and keeping its number (C92F.., exit_walls, CB49, CB39, CD06);
+  any other line names a texture file, which `+0F0BC` reads 4 KB at a time, each a texture, turned to columns
+  (`+0B15B`), 15 a page from DS:C8F0's (A86A counts them from 1, A868 the offset). With `world_flags2` & 400h
+  only the marked ones are read; the others keep what EMS held. `+0B174` puts the light tables in each page at
+  F000h: NORMAL.LGT's 13 (DS:1A6D's file, which `+00B89` reads and `+0AAA2` copies to DS:CCC2's block), then 3
+  all of DS:C3C6. The port's `src/textures.rs`.
+- The faces' list (`+0B210`, `+0B327`, ring of 50-byte records at DS:CD76's far pointer, DS:CB8C long, BAC8
+  of them from BB06) is off in the cell session: DS:CB8C = 0 (`+0A561` allocates none) and DS:BA80 = 1, so
+  each face is drawn as it comes. Otherwise `+0B4F5` takes out faces the nearer ones cover (each corner
+  inside a nearer wall's sure rectangle sets a bit of its +12h; all four: gone) and `+0B358` draws them,
+  walls through `+0AB37`, flats (8765h at +16h) through `+0C0CE` / `+0D18E`, caps (8766h at +1Ah) `+0FF26`.
+- The compass (command_keys' `+04D7C`, after the view, before `+0A7B4`): with `player_state` & 2000h and not
+  `peaceful`, 32 × 7 of SLIDER.IMG (headerless, rows of 289; read whole, `+22B31`) from ((`player_angle` +
+  E0h) & 1FFh) >> 1, at (144, 7) in the buffer; then COMPASS.IMG over it (`+05B08`: an IMG's stored pixels at
+  its header's x, y; colour 0 left out). The port's `src/interface.rs`. (`rrc asset` takes SLIDER.IMG for an
+  IMG with a header: the format's files are too wide.)
 
 ## The functions (tick 2, beneath `+0C923`; × how many times)
 
@@ -184,8 +221,19 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 
 ## Status
 
-- The presentation (`Screen`, `src/main.rs`) keeps the screen given at the transplant and draws nothing: the
-  screen first differs at tick 2 (41105 pixels, the view).
+- The presentation (`Screen`, `src/main.rs`) draws the walls' walk (`view::Walk::walls`: world_loop's
+  `+0C923`, `+0C980`, `+0C9FF`, `+0CB20`, `+0CC63`, `+0D27A`, then `+0AC13`, `+0B210`, `+0AB37`) and the
+  compass, from the camera of the scene before the pass (`moved_position`, `player_angle`: the view is drawn
+  before the player moves) and the textures the INF names. `rrc compare cell --transplant 1 --feed
+  level.flats,hit_effects`: the screen matches at ticks 2 to 17 (the player faces a wall, near: `+0BBB6`);
+  tick 18 is the game menu (its picture, the mouse pointer), drawn in the pass's wait for a click.
+- What the walk doesn't draw yet is `unported` where it would: the floor and the ceiling (`+0D4B4`), the pits
+  (`+0D0A1`), the flats and creatures (`+0CFBA`, `+0C032`), raised platforms and their caps, doors opening,
+  the second layer, a cell's own light, the level's lights.
+- The view's state the port now maps (`sight`): `view_distance`, `light_levels`, `light_radius`,
+  `dark_colours`; `level.light_count`. The walls' heights are world_loop's constants (+0A275); the focal
+  lengths, the centre's shift, the first texture page and the dither's step are the program's (nothing
+  writes them).
 - Ported (`src/view.rs`, ahead of its callers): the column drawer `+0B835`, a far face's set-up and columns
   `+0AFD6` and `+0AE59`, a near face `+0BBB6`, `+0E032`, `+0B7DC`, the copy `+0A7B4` (its plain path), the
   rotation `+093BC` (`rotate`), a corner's projection `+0ADD4` (`Projection::corner`), a face's light
@@ -193,12 +241,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   with `+0E045`, `+0B145` (`Quad::clip`).
   `collision_grid` (DS:929E) is the near face's scratch too; `move_player` rebuilds it after the view.
 - Ported too: `+0AC13`, a world quad to a wall (`Eye::wall`, the facing test `+0AE0D` with it).
-- Next: the rest of `+0CC63` (from +0CDFD: the plain walls' textures and heights, the doors' quads), then
-  `+0CF96`, `+0CBFF` (a cap), `+0D344`, the deferred faces (`+0B327`, `+0B358`), and porting `+0D27A`,
-  `+0CB20`, `+0CC63`, `+0D0A1`, `+0C9FF`, `+0C980`; the view's set-up in the pass (`+0E12E`: the lights'
-  count; `world_loop` +0A2EF: the first light; `+0A5D1`: the centre and the horizon; `+00390`: the levels
-  C8E7..); the textures' EMS pages (DS:C8F0, `+0EC03` loads them) and the light tables at F000h; then where a
-  face's remaining globals are made (BAFC, BAFE, BA86, CS:AA9E/AAA0):
-  `+0B210` / `+0B1AD` (the face records), `+0D27A`, `+0AC13`, `+0AE0D`, `+093BC`, `+0B049`, `+0ADD4`,
-  `+0E032`, `+0B649`.. `+0B7A9` (`rrc pass cell --tick 2 --in ACD.EXE+0CC63 --depth 8` for the order), and
-  what fills the texture segment.
+- Next: the game menu's screen (tick 18); then, as the comparison reaches them, the floor and the ceiling
+  (`+0D4B4`'s walk without 20h and its rows: `+0DC67`, `+0DD85`, `+0DDAA`, `+0D78C`, `+0DEA8`, `+0DFA2`), the
+  flats and creatures (`+0C032`, `+0CFBA`, `+0D18E`, `+0C0CE`), the pits (`+0D0A1`), the caps (`+0CBFF`,
+  `+0B2E5`, `+0FF26`).

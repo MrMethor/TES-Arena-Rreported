@@ -16,11 +16,11 @@ mod collision;
 mod combat;
 mod commands;
 mod creatures;
+mod interface;
 mod movement;
 mod random;
 mod texts;
-// Ported ahead of what calls it (notes/view.md).
-#[allow(dead_code)]
+mod textures;
 mod view;
 mod wake;
 
@@ -61,6 +61,7 @@ struct Arena {
     mouse: Mouse,
     keys: Keys,
     view: View,
+    sight: Sight,
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
     picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
@@ -70,6 +71,18 @@ struct Arena {
     woken_flat: u8,
     drawn_flat_byte: u8,
     level: Level,
+}
+
+/// What the 3D view draws with that the original keeps between passes (M6): how many cells out it reaches
+/// (`view_distance`), its light levels (`light_levels`: the darkest drawn, a light behind a face's, out of
+/// range), the camera's light's radius (`light_radius`, which command_keys sets each pass: not ported, its
+/// light spell's), the colours of the dark and of the ceiling's fill (`dark_colours`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Sight {
+    distance: u16,
+    light_levels: Vec<u16>,
+    light_radius: u16,
+    dark: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -267,6 +280,9 @@ struct Level {
     lock_count: u8,
     /// `locks_held`: nonzero, a door with a lock stays shut.
     locks_held: u8,
+    /// `level_light_count`: the level's lights (DS:BC90), which the view's light takes those near the camera
+    /// of (+0E12E).
+    light_count: u16,
 }
 
 impl Arena {
@@ -483,23 +499,144 @@ impl Simulation for Arena {
     }
 }
 
-/// What there is to draw (M6, Rrecreate D107): nothing yet.
-struct Scene;
+/// What there is to draw (M6, Rrecreate D107): the level's cells, the view's state, and the camera (where
+/// the view is after the pass, which the next pass draws from).
+struct Scene<'a> {
+    map: &'a [u16],
+    floor: &'a [u16],
+    level: &'a Level,
+    sight: &'a Sight,
+    flags: &'a Flags,
+    camera: view::Camera,
+    /// `player_angle` and `player_state` after the pass (the compass's).
+    angle: u16,
+    state: u16,
+}
 
 impl rrc_runtime::present::Shows for Arena {
-    type Scene<'a> = Scene;
+    type Scene<'a> = Scene<'a>;
 
-    fn scene(&self) -> Scene {
-        Scene
+    fn scene(&self) -> Scene<'_> {
+        let (x, y) = view_position(&self.player);
+        let camera = view::Camera { x: x as i16, z: self.player.position.z, y: y as i16, angle: self.player.angle };
+        Scene {
+            map: self.map.as_deref().unwrap_or(&[]),
+            floor: self.floor.as_deref().unwrap_or(&[]),
+            level: &self.level,
+            sight: &self.sight,
+            flags: &self.flags,
+            camera,
+            angle: self.player.angle,
+            state: self.player.state,
+        }
     }
 }
 
-/// The screen (M6): the original's at the transplant, kept; its drawing code is ported part by part as the
-/// comparison names it.
-#[derive(Default)]
-struct Screen;
+/// The view's focal lengths (DS:CCF4, CCF6) and its centre's shift (DS:CB86): nothing writes them.
+const FOCAL: u32 = 0x486F4;
+const CENTRE_SHIFT: u32 = 0x48586;
+/// The textures' first EMS page (DS:C8F0), from which `+0AC13` counts a texture's page.
+const FIRST_PAGE: u32 = 0x482F0;
+/// How far past a near face's light its dither's second table is (DS:BA86, 1.25 levels): nothing writes it.
+const DITHER: u16 = 0x140;
 
-impl rrc_runtime::present::Presentation<Arena> for Screen {}
+/// The screen (M6): the original's at the transplant, then the 3D view as the comparison names its parts
+/// (`notes/view.md`), drawn into the off-screen buffer (DS:A900's segment) and its rectangle copied out.
+#[derive(Default)]
+struct Screen {
+    /// The off-screen buffer: the whole screen.
+    buffer: Vec<u8>,
+    /// The level's textures' pages, and the MIF they are for.
+    pages: Option<(Vec<u8>, Vec<Vec<u8>>)>,
+    /// The camera the next pass draws from: the scene's as it begins.
+    camera: Option<view::Camera>,
+    compass: Option<interface::Compass>,
+}
+
+impl rrc_runtime::present::Presentation<Arena> for Screen {
+    fn start(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, _given: bool) {
+        self.buffer = frame.pixels.clone();
+        self.camera = Some(scene.camera);
+    }
+
+    /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
+    /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
+    fn draw(&mut self, _pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        let Some(camera) = self.camera.replace(scene.camera) else { return };
+        let level = scene.level;
+        if self.pages.as_ref().is_none_or(|(mif, _)| *mif != level.file_name) {
+            let inf = texts::level_inf(&level.file_name);
+            let dark = scene.sight.dark.first().copied().unwrap_or(0);
+            self.pages = Some((level.file_name.clone(), textures::pages(&inf, dark)));
+        }
+        let Some((_, pages)) = &self.pages else { return };
+        let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0);
+        let clip = view::Clip { left: rect(0) as i16, top: rect(1) as i16, right: rect(2) as i16, bottom: rect(3) as i16 };
+        let program = rrc_runtime::original::program();
+        let focal = program.i16s(FOCAL, 2);
+        let projection = view::Projection {
+            focal_x: focal[0],
+            focal_y: focal[1],
+            centre: ((rect(2).wrapping_add(rect(0)) >> 1).wrapping_add(program.u16s(CENTRE_SHIFT, 1)[0])) as i16,
+            horizon: (rect(3).wrapping_add(rect(1)) >> 1) as i16,
+        };
+        // The lights (+0E12E): the camera's, then the level's near it.
+        if level.light_count != 0 {
+            unported("the level's lights (+0E12E)");
+        }
+        let levels = |i: usize| scene.sight.light_levels.get(i).copied().unwrap_or(0);
+        let lights = view::Lights {
+            near: vec![(camera.x, camera.y, scene.sight.light_radius)],
+            more: Vec::new(),
+            most: levels(0),
+            reaching: levels(1),
+            dark: levels(2),
+            behind: if scene.flags.world & 4 != 0 { 2 } else { 8 },
+        };
+        let unlit = scene.flags.world & 0x8000 != 0;
+        let eye = view::Eye {
+            camera,
+            sines: movement::sines(),
+            projection,
+            clip,
+            lights,
+            direction: 0,
+            no_sides: false,
+            unlit,
+            pages: u16::from(program.bytes(FIRST_PAGE, 1)[0]),
+            given_light: None,
+        };
+        let header = |at: usize| {
+            u16::from_le_bytes([level.header.get(at).copied().unwrap_or(0), level.header.get(at + 1).copied().unwrap_or(0)])
+        };
+        let cells = view::Cells {
+            map: scene.map,
+            floor: scene.floor,
+            width: header(21),
+            height: header(23),
+            distance: scene.sight.distance,
+            flags: scene.flags.world,
+            flags2: scene.flags.world2,
+        };
+        if self.buffer.len() < view::WIDTH * 200 {
+            self.buffer.resize(view::WIDTH * 200, 0);
+        }
+        let painter = view::Painter {
+            buffer: &mut self.buffer,
+            pages,
+            clip,
+            projection,
+            dark: scene.sight.dark.first().copied().unwrap_or(0),
+            dither: DITHER,
+            unlit,
+        };
+        view::Walk::new(cells, eye, painter).walls();
+        // command_keys, after move_player: the compass at the pass's end angle.
+        let compass = self.compass.get_or_insert_with(interface::Compass::load);
+        compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
+        view::copy(&self.buffer, &mut frame.pixels, &clip);
+    }
+}
 
 fn main() -> std::process::ExitCode {
     rrc_runtime::main_drawn::<Arena, Screen>()

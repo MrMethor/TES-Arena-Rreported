@@ -84,15 +84,20 @@ fn level_texts(mif_name: &[u8]) -> Vec<Vec<u8>> {
     let mut kept = kept.lock().expect("the level texts' lock");
     kept.entry(mif_name.to_vec())
         .or_insert_with(|| {
-            let mif = game_file(&name(mif_name)).unwrap_or_else(|e| panic!("the level's MIF: {e}"));
-            let inf = info(&mif).unwrap_or_else(|| panic!("{}: no INFO chunk in its LEVL", name(mif_name)));
-            texts(&game_file(&inf).unwrap_or_else(|e| panic!("the level's INF: {e}")))
+            texts(&level_inf(mif_name))
         })
         .clone()
 }
 
+/// The INF of the level whose MIF is `mif_name` (NUL-ended): the one its `INFO` chunk names, decrypted.
+pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
+    let mif = game_file(&name(mif_name)).unwrap_or_else(|e| panic!("the level's MIF: {e}"));
+    let inf = info(&mif).unwrap_or_else(|| panic!("{}: no INFO chunk in its LEVL", name(mif_name)));
+    game_file(&inf).unwrap_or_else(|e| panic!("the level's INF: {e}"))
+}
+
 /// A NUL-ended name.
-fn name(bytes: &[u8]) -> String {
+pub fn name(bytes: &[u8]) -> String {
     bytes.iter().take_while(|&&b| b != 0).map(|&b| char::from(b)).collect()
 }
 
@@ -140,7 +145,7 @@ fn texts(inf: &[u8]) -> Vec<Vec<u8>> {
 
 /// A file of the game as its opener finds it: in the game's folder, else a member of GLOBAL.BSA
 /// (ACD.EXE+06A61), decrypted when its extension is one of two (ACD.EXE+069F1, ACD.EXE+0683A).
-fn game_file(name: &str) -> Result<Vec<u8>, String> {
+pub fn game_file(name: &str) -> Result<Vec<u8>, String> {
     if let Ok(bytes) = file(name) {
         return Ok(bytes);
     }

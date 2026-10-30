@@ -139,8 +139,13 @@ pub fn view_position(player: &Player) -> (u16, u16) {
 
 /// sin(angle), from the original's table.
 pub fn sine(angle: u16) -> i16 {
+    sines()[usize::from(angle)]
+}
+
+/// The original's sine table: 640 words, a quarter turn past a whole one for the cosines.
+pub fn sines() -> &'static [i16] {
     static TABLE: std::sync::OnceLock<Vec<i16>> = std::sync::OnceLock::new();
-    TABLE.get_or_init(|| program().i16s(SINE_TABLE, 640))[usize::from(angle)]
+    TABLE.get_or_init(|| program().i16s(SINE_TABLE, 640))
 }
 
 /// What `input_frame` (ACD.EXE+28262) and the walking it runs see and change.

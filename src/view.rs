@@ -5,6 +5,8 @@
 //! What it draws from that the simulation doesn't keep (the textures and the light tables in the EMS page
 //! frame, DS:9030's segment) is the presentation's, loaded from the game's files.
 
+use crate::textures::TABLES;
+
 /// The screen's width: a row of the buffer, and the step between a column's pixels.
 pub const WIDTH: usize = 320;
 
@@ -207,7 +209,7 @@ pub struct Stepper {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Step {
     Column { x: i16, top: i16, bottom: i16, texture_column: u16, light: u16 },
-    Dark { x: i16, top: i16 },
+    Dark { x: i16, top: i16, bottom: i16 },
 }
 
 impl Stepper {
@@ -276,7 +278,7 @@ impl Stepper {
                 continue;
             }
             if level >= 13 && !transparent {
-                return Some(Step::Dark { x, top });
+                return Some(Step::Dark { x, top, bottom });
             }
             return Some(Step::Column { x, top, bottom, texture_column: column, light: (level << 8).wrapping_add(self.tables) });
         }
@@ -296,11 +298,20 @@ pub fn rotate(sines: &[i16], angle: u16, x: i16, y: i16) -> (i16, i16) {
     (high(x, cos).wrapping_add(high(y, minus_sin)), high(x, sin).wrapping_add(high(y, cos)))
 }
 
-/// Which side of a point another is, as `+0AE0D` and `+0B7A9` say it (C0h east, else 40h, in CH; 80h south
-/// in CL), matching a direction (0 to 3, × 40h).
+/// `+0B7A9`: which side of a face's midpoint a light at (x, y) is (CH C0h if its x is at or past the
+/// midpoint's, else 40h; CL 0 if its y is, else 80h), matching the face's direction (0 to 3, × 40h): behind it.
 fn faces(x: i16, y: i16, from: (i16, i16), direction: u8) -> bool {
     let ch: u8 = if x.wrapping_sub(from.0) < 0 { 0x40 } else { 0xC0 };
     let cl: u8 = if y.wrapping_sub(from.1) < 0 { 0x80 } else { 0 };
+    ch == direction || cl == direction
+}
+
+/// `+0AE0D`: which side of the camera a face's midpoint (x, y) is, the other way round from `+0B7A9` (CH 40h
+/// if its x is at or past the camera's, else C0h; CL 80h if its y is, else 0), matching the face's
+/// direction: turned away.
+fn turned_away(x: i16, y: i16, camera: (i16, i16), direction: u8) -> bool {
+    let ch: u8 = if x.wrapping_sub(camera.0) < 0 { 0xC0 } else { 0x40 };
+    let cl: u8 = if y.wrapping_sub(camera.1) < 0 { 0 } else { 0x80 };
     ch == direction || cl == direction
 }
 
@@ -677,7 +688,7 @@ impl Eye<'_> {
     pub fn wall(&mut self, q: &WorldQuad, texture: u16) -> Option<Wall> {
         let c = self.camera;
         let middle = (midpoint(q.x0, q.x1), midpoint(q.y0, q.y1));
-        if self.direction > -1 && !self.no_sides && faces(middle.0, middle.1, (c.x, c.y), ((self.direction as u8) << 6) as u8) {
+        if self.direction > -1 && !self.no_sides && turned_away(middle.0, middle.1, (c.x, c.y), ((self.direction as u8) << 6) as u8) {
             return None;
         }
         // Each corner from the camera, turned with it, 30 nearer.
@@ -734,6 +745,361 @@ impl Eye<'_> {
     }
 }
 
+/// Where faces are drawn, as they come (DS:BA80 set; the list `+0B210` keeps them in otherwise, drawn by
+/// `+0B358` after `+0B4F5` takes out those nearer faces hide, isn't ported): the off-screen buffer, the
+/// textures' pages (from DS:C8F0's), the clip and the projection, the colour of a column too dark to see
+/// (DS:C3C6), the light's dither (DS:BA86), unlit (`world_flags` & 8000h).
+pub struct Painter<'a> {
+    pub buffer: &'a mut [u8],
+    pub pages: &'a [Vec<u8>],
+    pub clip: Clip,
+    pub projection: Projection,
+    pub dark: u8,
+    pub dither: u16,
+    pub unlit: bool,
+}
+
+impl Painter<'_> {
+    /// `+0B210` and `+0AB37` (DS:BA82 clear; no door opening, `+0BAF3`): a wall's face, unless it is out of
+    /// the clip's columns; within 500 deep perspective-correct (`+0BBB6`), else a column at a time, a column
+    /// with no rows ending it.
+    pub fn wall(&mut self, wall: &Wall, transparent: bool, placing: Placing) {
+        let (a, b) = (wall.face.corners[0].0, wall.face.corners[1].0);
+        let (least, most) = if a <= b { (a, b) } else { (b, a) };
+        if most <= self.clip.left || least >= self.clip.right {
+            return;
+        }
+        let (level, span) = wall.light.unwrap_or((0, 0));
+        let Some((mut s, _)) = Stepper::new(&wall.face, span) else { return };
+        let Some(page) = self.pages.get(usize::from(wall.page)) else {
+            crate::unported("a texture past the level's (its EMS page)");
+            return;
+        };
+        let texture = Segment { bytes: page };
+        let how = Drawing { transparent, unlit: self.unlit };
+        if wall.near.depth as u16 <= 500 {
+            let mut light = Light { level, span, dither: self.dither, tables: TABLES };
+            let mut dither = Dither::default();
+            near_face(self.buffer, &texture, &wall.near, &self.projection, &self.clip, placing, how, &mut light, &mut dither);
+            return;
+        }
+        (s.span, s.first, s.tables, s.light) = (wall.span.span, wall.span.first, TABLES, level);
+        while let Some(step) = s.next(&self.clip, self.unlit, transparent) {
+            match step {
+                Step::Dark { x, top, bottom } => dark_column(self.buffer, x, top, bottom, &self.clip, self.dark),
+                Step::Column { x, top, bottom, texture_column, light } => {
+                    let start = wall.face.texture.wrapping_add(texture_column);
+                    let c = Column { x, top, bottom, start, column: placing.row, light, height: placing.height };
+                    let mut dither = Dither { other: light };
+                    if column(self.buffer, &texture, &c, &self.clip, how, &mut dither) {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The walls' top and height (DS:D80A, D80C), which world_loop sets on entering (+0A275).
+const WALL_TOP: i16 = -100;
+const WALL_HEIGHT: i16 = 100;
+/// `+0D27A`'s table of a side's corners from its cell's origin (DS:D74A): x0, x1, y0, y1 for the sides 0 to
+/// 3; the same for a face that faces no way (+20h); a diagonal's (+40h).
+const SIDES: u32 = 0x4914A;
+/// How a texture is placed unless a cell says otherwise (CS:AA9E, AAA0): all 64 rows, from the first.
+const PLACED: Placing = Placing { height: 0x40, row: 0 };
+
+/// The level as the view walks it: its cells (MAP1 and FLOR, 128 a row), its size (`level_header` +21,
+/// +23), how far the view reaches (`view_distance`), `world_flags` and `world_flags2`.
+pub struct Cells<'a> {
+    pub map: &'a [u16],
+    pub floor: &'a [u16],
+    pub width: u16,
+    pub height: u16,
+    pub distance: u16,
+    pub flags: u16,
+    pub flags2: u16,
+}
+
+impl Cells<'_> {
+    /// The map's word at a byte offset in its segment ((y << 8) + 2x).
+    fn word(&self, at: u16) -> u16 {
+        self.map.get(usize::from(at / 2)).copied().unwrap_or(0)
+    }
+}
+
+/// The view's walk of the cells (`+0C980` and below) and what it keeps as it goes: the camera's cell
+/// (DS:CCA4, CCA6), the last cell done (CD14, D744), the cell's (A84A, A84E), the quad's top and bottom
+/// (D7AC, D7B8), the height a cell's top is seen from above (D810), whether a cell's first side was its
+/// only (D742), its kind (CB37), its face's transparency (BA7F) and direction (CCF8; D808 a diagonal's),
+/// a door's kind and open amount (CB38, CCC4), how its texture is placed (CS:AA9E, AAA0).
+pub struct Walk<'a, 'b> {
+    pub cells: Cells<'a>,
+    pub eye: Eye<'a>,
+    pub painter: Painter<'b>,
+    sides: Vec<i16>,
+    camera_cell: (u16, u16),
+    last: (u16, u16),
+    cell: (u16, u16),
+    top: i16,
+    bottom: i16,
+    cap: i16,
+    handled: u8,
+    kind: u8,
+    transparent: u8,
+    direction: i16,
+    diagonal: i16,
+    door: u8,
+    open: u16,
+    placing: Placing,
+}
+
+impl<'a, 'b> Walk<'a, 'b> {
+    pub fn new(cells: Cells<'a>, eye: Eye<'a>, painter: Painter<'b>) -> Walk<'a, 'b> {
+        Walk {
+            cells,
+            eye,
+            painter,
+            sides: rrc_runtime::original::program().i16s(SIDES, 48),
+            camera_cell: (0, 0),
+            last: (0, 0),
+            cell: (0, 0),
+            top: 0,
+            bottom: 0,
+            cap: 0,
+            handled: 0,
+            kind: 0,
+            transparent: 0,
+            direction: 0,
+            diagonal: 0,
+            door: 0,
+            open: 0,
+            placing: PLACED,
+        }
+    }
+
+    /// world_loop's walk of the walls (+0A367 to +0A385): with the camera at or above the floor, at the
+    /// view's distance and with `world_flags` | 20h (the walls drawn); then `+0C923`: the camera's cell, the
+    /// cells.
+    pub fn walls(&mut self) {
+        if self.eye.camera.z < 0 {
+            crate::unported("the walls' walk with the camera under the floor (+0A375)");
+            return;
+        }
+        self.cells.flags |= 0x20;
+        let c = self.eye.camera;
+        self.camera_cell = ((c.x as u16) >> 7, (c.y as u16) >> 7);
+        self.last = (0xF830, 0);
+        self.rings();
+    }
+
+    /// `+0C980`: the cells in square rings from the farthest in (for a ring r and each a from 0 to r: (a - r,
+    /// -r), (r - a, -r), (r - a, r), (a - r, r), then, but for a = 0, (-r, a - r), (r, a - r) and, but for a
+    /// = r, (r, r - a), (-r, r - a)), then the camera's own. (With `world_flags` & 20h, `+0D39B` then looks
+    /// for the camera cell's text: the step's, Rrecreate D98's `view_cell_text`.)
+    fn rings(&mut self) {
+        for r in (1..=self.cells.distance as i16).rev() {
+            for a in 0..=r {
+                self.cell(a - r, -r);
+                self.cell(r - a, -r);
+                self.cell(r - a, r);
+                self.cell(a - r, r);
+                if a != 0 {
+                    self.cell(-r, a - r);
+                    self.cell(r, a - r);
+                    if a != r {
+                        self.cell(r, r - a);
+                        self.cell(-r, r - a);
+                    }
+                }
+            }
+        }
+        self.cell(0, 0);
+    }
+
+    /// `+0C9FF`: a cell (dx, dy) from the camera's, if it is in the map and not the last one done: its walls.
+    fn cell(&mut self, dx: i16, dy: i16) {
+        let x = dx.wrapping_add(self.camera_cell.0 as i16);
+        let y = dy.wrapping_add(self.camera_cell.1 as i16);
+        if x < 0 || y < 0 {
+            return;
+        }
+        let (x, y) = (x as u16, y as u16);
+        if x >= self.cells.width || y >= self.cells.height || (x, y) == self.last {
+            return;
+        }
+        (self.last, self.cell) = ((x, y), (x, y));
+        let at = (y << 8).wrapping_add(x << 1);
+        (self.top, self.bottom) = (WALL_TOP, WALL_TOP + WALL_HEIGHT);
+        self.walls_of(at);
+        if self.cells.flags & 4 != 0 {
+            crate::unported("the second layer's walls (world_flags & 4, +0CA7B)");
+        }
+        let floor = self.cells.floor.get(usize::from(at / 2)).copied().unwrap_or(0);
+        if floor & 0xFF != 0 {
+            crate::unported("a flat on the floor (+0CFBA)");
+        }
+        if self.cells.flags & 0x20 == 0 {
+            crate::unported("a pit's sides (+0D0A1)");
+        } else {
+            crate::unported("the cell's creatures and things (+0C032)");
+        }
+    }
+
+    /// `+0CB20` (the first layer's): a cell's sides towards the camera, north or south (2, +100h when the
+    /// cell is north of the camera's), then, unless the first was its only, east or west (1, +2 when it is
+    /// east of it); a cell's top seen from above.
+    fn walls_of(&mut self, at: u16) {
+        self.cap = 10000;
+        let word = self.cells.word(at);
+        if word != 0 {
+            let (side, step) = if self.cell.1 < self.camera_cell.1 { (2, 0x100) } else { (0, 0xFF00) };
+            self.handled = 0;
+            self.side(at, step, side);
+            if self.handled != 1 {
+                let (side, step) = if self.cell.0 < self.camera_cell.0 { (1, 2) } else { (3, 0xFFFE) };
+                self.side(at, step, side);
+                if self.handled as i8 > 1 {
+                    crate::unported("a raised platform's top or bottom (+0CB9D, +0CBFF)");
+                    return;
+                }
+            }
+        }
+        let [lo, hi] = word.to_le_bytes();
+        if self.eye.camera.z > self.cap && word as i16 > 0 && lo == hi {
+            crate::unported("a wall's top seen from above (+0CBEC, +0CBFF)");
+        }
+    }
+
+    /// `+0CC63`: a cell's side, `step` bytes on to its neighbour, unless the neighbour hides it (a wall or a
+    /// diagonal): a wall; a cell with bit 15, by its kind (>> 12): 9 see-through, 8 a creature's (its wake is
+    /// the step's, D98's `view_wakes`; nothing more of the cell), 0Ah a raised piece, 0Bh a door, 0Dh a
+    /// diagonal (its only face).
+    fn side(&mut self, at: u16, step: u16, side: u16) {
+        (self.direction, self.kind) = (0, 0);
+        if self.cells.flags2 & 4 != 0 {
+            crate::unported("a side in the second layer (world_flags2 & 4, +0CC76)");
+            return;
+        }
+        let word = self.cells.word(at);
+        let next = self.cells.word(at.wrapping_add(step));
+        let [next_lo, next_hi] = next.to_le_bytes();
+        if next_lo == next_hi && (next as i16 > 0 || next >> 12 == 0xD) {
+            return;
+        }
+        let [lo, hi] = word.to_le_bytes();
+        let walls = self.cells.flags & 0x20 != 0;
+        if word as i16 >= 0 {
+            if !walls {
+                return;
+            }
+            if lo != hi {
+                crate::unported("a raised platform (+0CE76)");
+                return;
+            }
+            return self.texture(lo, hi, side);
+        }
+        match word >> 12 {
+            9 => {
+                if !walls {
+                    return;
+                }
+                (self.kind, self.transparent) = (9, 1);
+                if self.cells.flags2 & 0x200 != 0 && next == word {
+                    return;
+                }
+            }
+            8 => {
+                self.handled = 1;
+                return;
+            }
+            _ if !walls => return,
+            0xA => {
+                (self.kind, self.handled, self.transparent) = (0xA, 1, 3);
+                self.direction = i16::from(lo >> 6);
+            }
+            0xB => {
+                (self.kind, self.transparent, self.door, self.open) = (0xB, 1, lo >> 6, 0);
+                if hi & 0x0F != 0 {
+                    crate::unported("a door opening or closing (+0CD89, the step's: D98's view_doors; +0D344)");
+                    return;
+                }
+            }
+            0xD => {
+                (self.kind, self.handled) = (0xD, 1);
+                let side = if hi & 1 != 0 { 2 } else { 0 };
+                (self.diagonal, self.direction) = (self.direction, -2);
+                return self.texture(lo, hi, side);
+            }
+            _ => return,
+        }
+        self.texture(lo, hi, side)
+    }
+
+    /// `+0CC63` from +0CF20: the side's texture (the cell's low byte's bits 0 to 5, 1 the first), the walls'
+    /// heights (a raised piece's lowered by its high byte's bits 1 to 3, × 8), its quad.
+    fn texture(&mut self, lo: u8, hi: u8, side: u16) {
+        if lo & 0xC0 != 0 {
+            crate::unported("a cell's own light (+0D3F9)");
+        }
+        (self.top, self.bottom) = (WALL_TOP, WALL_TOP + WALL_HEIGHT);
+        if self.transparent == 3 {
+            self.transparent = 2;
+            let mut lower = i16::from(((hi & 0x0F) >> 1) << 3);
+            if self.cells.flags & 4 != 0 {
+                lower = lower.wrapping_mul(4).wrapping_sub(8);
+            }
+            (self.top, self.bottom) = (self.top.wrapping_sub(lower), self.bottom.wrapping_sub(lower));
+        }
+        self.quad(lo & 0x3F, side);
+        self.placing = PLACED;
+    }
+
+    /// `+0D27A`: a side's quad, its corners the cell's origin and the side's from the table (side 1 the y's
+    /// swapped, side 2 the x's), facing the side's way (a raised piece its own way, a diagonal none), then
+    /// `+0AC13` (the face's texture `texture` - 1) and `+0B210`.
+    fn quad(&mut self, texture: u8, side: u16) {
+        let mut by = side;
+        if self.direction != -2 {
+            if self.transparent == 2 {
+                self.transparent = 1;
+                by = self.direction as u16;
+                self.direction = -1;
+            } else {
+                self.direction = side as i16;
+            }
+        }
+        let mut at = usize::from(by) * 4;
+        if self.direction < 0 {
+            at += 16;
+            if self.direction == -2 {
+                self.direction = self.diagonal;
+                at += 16;
+            }
+        }
+        let t = |i: usize| self.sides.get(at + i).copied().unwrap_or(0);
+        let (ox, oy) = ((self.cell.0 << 7) as i16, (self.cell.1 << 7) as i16);
+        let (mut x0, mut x1) = (ox.wrapping_add(t(0)), ox.wrapping_add(t(1)));
+        let (mut y0, mut y1) = (oy.wrapping_add(t(2)), oy.wrapping_add(t(3)));
+        match side {
+            1 => std::mem::swap(&mut y0, &mut y1),
+            2 => std::mem::swap(&mut x0, &mut x1),
+            _ => {}
+        }
+        self.cap = self.top.wrapping_neg();
+        self.eye.direction = self.direction;
+        self.eye.no_sides = self.kind == 0xD;
+        let q = WorldQuad { x0, y0, x1, y1, top: self.top, bottom: self.bottom };
+        if let Some(wall) = self.eye.wall(&q, u16::from(texture.wrapping_sub(1))) {
+            if self.kind == 0xB && self.door as i8 >= 1 && self.open != 0 {
+                crate::unported("an open door's texture (+0BAF3)");
+            }
+            self.painter.wall(&wall, self.transparent != 0, self.placing);
+        }
+        self.transparent = 0;
+    }
+}
+
 /// `+0A7B4` (its plain copy, DS:CB68 zero): the view's rectangle copied from the buffer to the screen.
 pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip) {
     for y in clip.top.max(0) as usize..=clip.bottom.max(0) as usize {
@@ -774,6 +1140,19 @@ mod tests {
         let p = Projection { focal_x: 160, focal_y: 160, centre: 160, horizon: 73 };
         assert_eq!(p.corner(10, -50, 30), Some((160 + 160, 73 - 266)), "pushed out to 30 at the near plane");
         assert_eq!(p.corner(4000, 0, 100), None);
+    }
+
+    #[test]
+    fn a_face_turned_from_the_camera_is_left_out() {
+        // A cell's north side (0) faces north: from a camera north of it, seen; from one south of it, not.
+        assert!(!turned_away(64, 1000, (64, 500), 0));
+        assert!(turned_away(64, 1000, (64, 1500), 0));
+        // Its side at its least x (3, × 40h: C0h) faces the lesser x: seen from a camera there, not from past it.
+        assert!(!turned_away(0, 1000, (-100, 1000), 0xC0));
+        assert!(turned_away(0, 1000, (100, 1000), 0xC0));
+        // The lights' test is the other way round: a light north of a north side is in front of it.
+        assert!(!faces(64, 500, (64, 1000), 0));
+        assert!(faces(64, 1500, (64, 1000), 0));
     }
 
     #[test]

@@ -392,3 +392,23 @@ at = "woken_flat"
 [[map]]
 field = "drawn_flat_byte"
 at = "drawn_flat_byte"
+
+[[map]]
+field = "sight.distance"
+at = "view_distance"
+
+[[map]]
+field = "sight.light_levels"
+at = "light_levels"
+
+[[map]]
+field = "sight.light_radius"
+at = "light_radius"
+
+[[map]]
+field = "sight.dark"
+at = "dark_colours"
+
+[[map]]
+field = "level.light_count"
+at = "level_light_count"
