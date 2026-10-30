@@ -42,6 +42,27 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `+0BAF3`, its 4 KB copied from DS:CCC2's segment to DS:BA56's at 1000h, DS:9030 = DS:BA56 for the face,
   [si+10h] = 0, DS:BAF4 = 1000h. Nearer than 500 (DS:BAC6 <= 1F4h): `+0BBB6` draws it; else column by
   column: `+0AE59` (CF: done), then the drawer with SI = [si+10h] + DS:BAEA, DX = DS:BAE6.
+- `+0CB20` (ES:DI the cell's map word, BP the side's callback: D27A for walls, D22B for the second pass with
+  `world_flags` & 4 and 20h), a map cell's walls: DS:D810 = 10000; an empty cell: only its cap (below); else
+  its north/south side towards the camera (DX = 2 and the neighbour +100h if the cell's y is less than the
+  camera cell's, else DX = 0 and -100h; D742 = D743 = 0) through `+0CC63`; with D742 = 1 nothing more; its
+  east/west side (DX = 1, +2 if the cell's x is less, else 3, -2; D743 = 1) through `+0CC63`; with D742 > 1
+  (and BP = D27A) its top or bottom cap (`+0CBFF`) by the camera's z against D802 / D800; then (0CBCF), with
+  the camera's z above D810 (-D7AC, set by `+0D27A`), the cap of a solid cell (word > 0, both bytes equal) or
+  of DS:D748's layer, at D810's height.
+- `+0D27A` (AL the texture + 1, BX the side 0 to 3), a cell side's quad: the face's direction DS:CCF8 = the
+  side (unless CCF8 = -2; with BA7F = 2, BA7F = 1 and CCF8 = -1: no facing test); D7D2 = the texture (the
+  screen face's [si+10h], SI = D7C2); the corners: the cell's origin (A84A, A84E × 128) plus the side's
+  offsets, 4 words at DS:D74A + side × 8 (+20h with CCF8 < 0; with CCF8 = -2, CCF8 = D808 and +40h):
+  ACD.EXE+4914A in the program; side 1 swaps the y's, side 2 the x's; the world quad DI = D7AA: (x0, D7AC
+  top z, y0), (x1, D7B2, y1), (x1, D7B8 bottom z, y1), (x0, D7BE, y0), the heights set by the caller; D810 =
+  -D7AC; with `world_flags` & 1000h, `+0D344` first (then cleared, CCF8 = -1); `+0AC13`.
+- `+0D0A1` (ES:DI the floor word), a pit's sides: a floor cell under `floor_limit` with a neighbour (towards
+  the camera, east/west then north/south) at or over it (water, lava): the neighbour's side, its texture
+  from the table DS:C92F at (its floor's high byte - DS:9031 - 0Ch), BA7F = 1 (unless `world_flags` & 4
+  without `world_flags2` & 200h), heights FFFEh / 62h (the second with BA82 = 1), through `+0D27A`; at or
+  over the limit itself, with the camera below 0 and a solid map cell over it: its cap (`+0CBFF`, D804 =
+  CD06).
 - `+0B835`, a column (ported, `view::column`): AX = x, BX = the top row, CX = the bottom (exclusive), SI = the
   first texel, DX = the light table; the texture's height CS:AA9E, its column's offset CS:AAA0. The step is
   (height << 16) / rows; rows above the clip's top skipped (v += step × rows), the bottom clipped to
