@@ -43,6 +43,7 @@ ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) 
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them
 ACD.EXE+433D8	move_zones	108		agent		9 records of 12 bytes, a 3x3 grid over the view: mover, cursor, x0, y0, x1, y1 (+28542 finds the mouse's; the movers read their zone's edges); static, in the load image
 ACD.EXE+43446	walk_accel		u16	agent		+28F80 scales a mover's speed by it (MUL, SHR 8): +0x20 a pass up to 0x100 while move_buttons bit 0, else -0x40 to 0; +0481E takes 0x40 a pass with no movement (rrc watch cell, ticks 403-404)
+ACD.EXE+43448	pointer		u16[5]	agent:claude-opus-5-5	0.8	the pointer over the 3D view: x (input_frame sets FFFFh first, +28262: none), y, width, height, and its pixels' offset in ARROWS.CIF (then their segment, DS:7A52), which the mouse zones (+28542, +2866D) set from the zone the mouse is in (its second word: the entry of ARROWS.CIF); command_keys draws it (+04C8B, +05A6A)
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
 ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) runs; 0 and up, +2A718 shows a spell's picture instead

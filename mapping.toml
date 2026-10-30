@@ -412,3 +412,7 @@ at = "dark_colours"
 [[map]]
 field = "level.light_count"
 at = "level_light_count"
+
+[[map]]
+field = "mouse.pointer"
+at = "pointer"

@@ -204,7 +204,12 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 - The compass (command_keys' `+04D7C`, after the view, before `+0A7B4`): with `player_state` & 2000h and not
   `peaceful`, 32 × 7 of SLIDER.IMG (headerless, rows of 289; read whole, `+22B31`) from ((`player_angle` +
   E0h) & 1FFh) >> 1, at (144, 7) in the buffer; then COMPASS.IMG over it (`+05B08`: an IMG's stored pixels at
-  its header's x, y; colour 0 left out). The port's `src/interface.rs`. (`rrc asset` takes SLIDER.IMG for an
+  its header's x, y; colour 0 left out). The port's `src/interface.rs`.
+- The pointer (command_keys +04C8B, after the compass): `pointer` (DS:7A48: x, y, width, height, offset; the
+  segment after), which `input_frame` clears (x FFFFh, +28262) and the mouse zones set (+2866D: the mouse's
+  place, the zone's entry of ARROWS.CIF, 9 stored pictures); drawn with `+05A6A` (clipped to the clip with
+  its bottom at 92h, colour 0 left out); then the buffer's row under the view cleared (+04CC6). With the
+  mouse under the view, the zones draw the plain pointer on the screen itself (+28693, `+077EC`): not ported. (`rrc asset` takes SLIDER.IMG for an
   IMG with a header: the format's files are too wide.)
 
 ## The functions (tick 2, beneath `+0C923`; × how many times)
@@ -226,7 +231,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   compass, from the camera of the scene before the pass (`moved_position`, `player_angle`: the view is drawn
   before the player moves) and the textures the INF names. `rrc compare cell --transplant 1 --feed
   level.flats,hit_effects`: the screen matches at ticks 2 to 17 (the player faces a wall, near: `+0BBB6`);
-  tick 18 is the game menu (its picture, the mouse pointer), drawn in the pass's wait for a click.
+  tick 18 is the game menu (its picture, the mouse pointer), drawn in the pass's wait for a click. From
+  `--transplant 19` it matches to tick 64 (the pointer drawn); at 65 the ceiling shows (`+0D78C`).
 - What the walk doesn't draw yet is `unported` where it would: the floor and the ceiling (`+0D4B4`), the pits
   (`+0D0A1`), the flats and creatures (`+0CFBA`, `+0C032`), raised platforms and their caps, doors opening,
   the second layer, a cell's own light, the level's lights.

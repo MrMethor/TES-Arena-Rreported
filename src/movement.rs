@@ -76,6 +76,19 @@ pub struct Mouse {
     pub released: Vec<u8>,
     /// `buttons_before`: the buttons at the pass's first read.
     pub before: u8,
+    /// `pointer`: the pointer the pass draws over the view (command_keys, ACD.EXE+04C8B): x (FFFFh none),
+    /// y, its picture's width and height, and where its pixels are in ARROWS.CIF.
+    pub pointer: Vec<u16>,
+}
+
+/// The pointers' pictures (DS:4356, `arrows.cif`, which +22B31 reads whole): one a zone, each a header of 6
+/// words (x, y, width, height, flags, length) and its pixels.
+const ARROWS: &str = "arrows.cif";
+
+/// ARROWS.CIF, read once.
+pub fn arrows() -> &'static [u8] {
+    static ARROWS_CIF: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    ARROWS_CIF.get_or_init(|| crate::texts::game_file(ARROWS).unwrap_or_else(|e| panic!("the pointers: {e}")))
 }
 
 impl Mouse {
@@ -105,6 +118,8 @@ impl Mouse {
 /// A zone of `move_zones`.
 struct Zone {
     mover: u16,
+    /// Its pointer: an entry of ARROWS.CIF.
+    cursor: u16,
     x0: u16,
     y0: u16,
     x1: u16,
@@ -117,6 +132,7 @@ fn zones() -> Vec<Zone> {
         .chunks_exact(6)
         .map(|z| Zone {
             mover: z[0],
+            cursor: z[1],
             x0: z[2],
             y0: z[3],
             x1: z[4],
@@ -165,6 +181,9 @@ pub struct Walker<'a> {
 impl Walker<'_> {
     /// `input_frame` (ACD.EXE+28262), its movement.
     pub fn input_frame(&mut self, tick: &Tick) {
+        if let Some(x) = self.mouse.pointer.first_mut() {
+            *x = 0xFFFF;
+        }
         // ACD.EXE+290B8 draws the bars of health, fatigue and magic.
         self.movement.input_flags &= !0x40;
         self.mouse_buttons(tick);
@@ -293,6 +312,14 @@ impl Walker<'_> {
             if old != NO_MOVER && self.movement.buttons & 1 != 0 {
                 self.movement.key_mover = old;
             }
+            // Its pointer at the mouse: the zone's entry of ARROWS.CIF (+2865A: each skipped by its length).
+            let cif = arrows();
+            let word = |at: usize| u16::from_le_bytes([cif.get(at).copied().unwrap_or(0), cif.get(at + 1).copied().unwrap_or(0)]);
+            let mut at = 0usize;
+            for _ in 0..zone.cursor {
+                at += usize::from(word(at + 10)) + 12;
+            }
+            self.mouse.pointer = vec![self.mouse.x, self.mouse.y, word(at + 4), word(at + 6), (at + 12) as u16];
         }
         false
     }

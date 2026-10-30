@@ -511,6 +511,8 @@ struct Scene<'a> {
     /// `player_angle` and `player_state` after the pass (the compass's).
     angle: u16,
     state: u16,
+    /// The pointer the pass drew (`pointer`).
+    pointer: &'a [u16],
 }
 
 impl rrc_runtime::present::Shows for Arena {
@@ -528,6 +530,7 @@ impl rrc_runtime::present::Shows for Arena {
             camera,
             angle: self.player.angle,
             state: self.player.state,
+            pointer: &self.mouse.pointer,
         }
     }
 }
@@ -634,6 +637,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // command_keys, after move_player: the compass at the pass's end angle.
         let compass = self.compass.get_or_insert_with(interface::Compass::load);
         compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
+        interface::pointer(&mut self.buffer, movement::arrows(), scene.pointer, &clip);
         view::copy(&self.buffer, &mut frame.pixels, &clip);
     }
 }
