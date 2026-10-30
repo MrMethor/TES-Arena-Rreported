@@ -84,6 +84,37 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   columns (and with CB37 = 0Ah, its map word has bit 100h): DS:CB92 = the cell's map offset. This is the
   renderer feeding the logic (the `view_*` inputs today, D96): the port's view splits into its geometry (the
   faces, the pick, the creatures woken: logic, in the step) and its pixels (the presentation).
+- The face pipeline for a wall (`rrc pass cell --tick 2 --in ACD.EXE+0D27A --depth 4`): `+0D27A` (from
+  `+0D0A1`) → `+0AC13`: `+0AE0D`, `+093BC` ×2, `+0B049`, `+0ADD4` ×2 (`+0E032`), `+05C8A`, `+0B649` (`+0B6AB`,
+  `+0B6EB` ×2), `+0B210`.
+- `+0AC13`, a wall quad to a screen face (DI: the quad in the world, SI: the screen face): `+0AE0D` (CF:
+  turned away, done); DS:BB02 = 8 (2 with `world_flags` & 4); the world corners kept ([si+18h] x0, [si+1Ah]
+  x1, [si+14h] y0, [si+16h] y1); each corner relative to the camera (x - `moved_position`, z +
+  `moved_position[+2]`, y - `moved_position[+4]`), rotated by `player_angle` (`+093BC`), 30 nearer: the quad
+  becomes four vertices of (lateral, z, depth), 6 bytes each: v0 (top, first), v1 (top, second), v2 (bottom,
+  second), v3 (bottom, first), the input's [di+2] the top's z and [di+0Eh] the bottom's; `+0B049` (CF: done)
+  clips it to the near plane; the tops projected by `+0ADD4` (CF: done) to [si] (x0, top0) and [si+4] (x1,
+  top1), the bottoms by z × CCF6 / (depth + 30) + horizon to [si+0Ah] (bottom1), [si+0Eh] (bottom0), [si+8]
+  = x1, [si+0Ch] = x0; nothing if both bottoms are at or above the clip's top; BA9C, BA9E the top's and
+  bottom's z; the texture from BAFE by +40h (BAAC, BAAE), or, if x0 > x1, from v1 back, from 1000h by -40h;
+  x0 = x1: done; BAC4/BAB8 the lateral and its delta, BAC6/BABA the depth and its; the texture [si+10h]:
+  index / 15 + DS:C8F0 the EMS page (BAF2, mapped by `+05C8A`), index % 15 × 1000h its offset (15 textures of
+  64 × 64 a page, the light tables from F000h); lit (`world_flags` & 8000h clear): `+0B649` (CF: done; AX:
+  the light's span); `+0B210`; DS:BA7F = 0.
+- `+0AE0D`, the facing test: the quad's midpoint (BAF6 = (x0 + x1) / 2, BAF8 = (y0 + y1) / 2); CH = C0h, or
+  40h if the midpoint's x is east of the camera's; CL = 0, or 80h if its y is south; with the face's
+  direction DS:CCF8 (0 to 3, × 40h) matching CH or CL: CF. Skipped with CCF8 = -1 or DS:CB37 = 0Dh.
+- `+093BC`, a rotation (DI the angle, a byte offset into the sine table DS:B03C = ACD.EXE+46A3C, the port's
+  already): x, y doubled; x' = hi(2x × T[a + 100h]) + hi(2y × -T[a]) (-8000h negated is 7FFFh), y' = hi(2x ×
+  T[a]) + hi(2y × T[a + 100h]); 16-bit `imul` high words.
+- `+0ADD4`, a corner projected: lateral outside -3500..3500: CF; at depth 30, the lateral clamped to ±30;
+  `+0E032`, + DS:C3D6, + DS:C3D8.
+- `+0B649`, a face's light: DS:CB59 bit 0 (cleared): A85E = CB5A << 8, the span 0; else BA7E = CCF8 << 6,
+  the midpoint (BAF6, BAF8), `+0B6AB` (which lights reach it: flags at DS:C997, one for each of the lights
+  at DS:C3DE (count C3DC, 6 bytes each) and at DS:BBCC (count BC8C), from `+0B7A9`'s CF); the first corner's
+  level (`+0B6EB`, CF: done) into A85E (<< 8), the span the second's less the first's.
+- `+0B6EB`, the light at a point: the least of `+0B720` over the lights at C3DE and at BBCC (BAFA = 14, the
+  darkest).
 - `+0E032` (ported, `Projection::heights`): AX × DS:CCF4 / CX, BX × DS:CCF6 / CX (16-bit signed).
 - `+0B7DC` (ported, `view::dark_column`): x AX, rows BX to CX (inclusive, clipped; nothing past the clip)
   filled with DS:C3C6 through generated code (DS:CD8E: an unrolled store, cut short by a RET at 5 × rows).
