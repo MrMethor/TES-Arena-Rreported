@@ -149,7 +149,8 @@ original's events (`docs/porting.md`, "Frames and sound"); the cell session is r
 `src/main.rs`) draws the 3D view's walls (`src/view.rs`, the walls' walk; textures from the INF,
 `src/textures.rs`), the floor and the ceiling (`src/planes.rs`), the compass and the pointer
 (`src/interface.rs`) into the off-screen buffer and copies the view out: `rrc compare cell --transplant 1
---feed level.flats,hit_effects` matches the state, and the screen at ticks 2 to 18 (the game menu drawn too); at 19 the status bar's gauges (`+290B8`) differ. From `--transplant 19` the screen matches to tick 99; at
+--feed level.flats,hit_effects` matches the state, and
+the screen at ticks 2 to 99 (the game menu and the gauges drawn too). From `--transplant 19` too; at
 100 the first flat shows (`+0C032`: the actors' per-column lists at DS:D330; `+0C0CE`, `+0C0F1`, `+0C2CE`,
 `+078A8`, `+44C9E`). `notes/view.md` has the renderer as read and what is left. A transplant gives the
 presentation the original's own state (Rrecreate D110, `mapping.toml`'s `[[present]]`): the off-screen buffer

@@ -237,6 +237,11 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   (203, 94) in 70h, then (`detail` - 6) x 5 of it in A5h. The click wait draws the pointer and puts back what
   it covered (`+0541E`); the menu ends copying the whole buffer to the screen (`+0946A`). The step says the pass
   showed it (`menu_shown`, the hotkeys' answer).
+- The gauges (`+290B8`, from `input_frame`'s start, and from the bar's redraw `+04DD6`): health
+  (`player_record` +89 of +91, colour 1Ah, x 57), fatigue (+93 of (+41 + +46) << 6, 9Fh, x 67), magic (+102
+  of +104, 3Eh, x 77); each 4 wide and 26 high from row 168 (`+290F4`: the value at least 0 and at most its
+  most, (value << 8) / most × 26 >> 8 rows from the bottom in its colour, black above; all black with a most
+  of 0), on the screen and in the buffer. The step keeps the values as `input_frame` saw them (`gauges`).
 - The pointer (command_keys +04C8B, after the compass): `pointer` (DS:7A48: x, y, width, height, offset; the
   segment after), which `input_frame` clears (x FFFFh, +28262) and the mouse zones set (+2866D: the mouse's
   place, the zone's entry of ARROWS.CIF, 9 stored pictures); drawn with `+05A6A` (clipped to the clip with
@@ -263,8 +268,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   compass, from the camera of the scene before the pass (`moved_position`, `player_angle`: the view is drawn
   before the player moves) and the textures the INF names. `rrc compare cell --transplant 1 --feed
   level.flats,hit_effects`: the screen matches at ticks 2 to 17 (the player faces a wall, near: `+0BBB6`);
-  tick 18, the game menu, matches too; at 19 the status bar's gauges (`+290B8`, drawn on the screen). From
-  `--transplant 19` it matches to tick 99 (the pointer, the floor and the ceiling drawn); at 100 a flat shows
+  tick 18, the game menu, and the gauges match too, to tick 99. From `--transplant 19` it matches to tick 99 (the pointer, the floor and the ceiling drawn); at 100 a flat shows
   (`+0C2CE`, `+44C9E`).
 - What the walk doesn't draw yet is `unported` where it would: the floor and the ceiling (`+0D4B4`), the pits
   (`+0D0A1`), the flats and creatures (`+0CFBA`, `+0C032`), raised platforms and their caps, doors opening,

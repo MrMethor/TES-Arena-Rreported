@@ -195,6 +195,37 @@ fn blit_opaque(buffer: &mut [u8], img: &[u8]) {
     }
 }
 
+/// The gauges' columns (+290BB..+290E4), their colours, and where they are: 4 wide, 26 high from row 168.
+const GAUGES: [(usize, u8); 3] = [(0x39, 0x1A), (0x43, 0x9F), (0x4D, 0x3E)];
+const GAUGE_TOP: usize = 0xD200 / WIDTH;
+const GAUGE_ROWS: u16 = 0x1A;
+
+/// `+290B8`: the player's gauges (health, fatigue, magic: each its value and its most), on the screen and in
+/// the buffer alike (`+290F4`): of 26 rows, (value << 8) / most × 26 >> 8 from the bottom in its colour, the
+/// rest black; all black with a most of 0. A value is at least 0 and at most its most.
+pub fn gauges(buffer: &mut [u8], screen: &mut [u8], values: &[u16; 6]) {
+    for (i, &(x, colour)) in GAUGES.iter().enumerate() {
+        let (value, most) = (values[2 * i], values[2 * i + 1]);
+        let value = if (value as i16) < 0 { 0 } else { value.min(most) };
+        let filled = if most == 0 {
+            0
+        } else {
+            let share = (u32::from(value) << 8) / u32::from(most);
+            ((share * u32::from(GAUGE_ROWS)) >> 8) as u16
+        };
+        let colour = if most == 0 { 0 } else { colour };
+        for row in 0..usize::from(GAUGE_ROWS) {
+            let c = if row < usize::from(GAUGE_ROWS - filled.min(GAUGE_ROWS)) { 0 } else { colour };
+            let at = (GAUGE_TOP + row) * WIDTH + x;
+            for pixels in [&mut *buffer, &mut *screen] {
+                if let Some(p) = pixels.get_mut(at..at + 4) {
+                    p.fill(c);
+                }
+            }
+        }
+    }
+}
+
 /// command_keys from +04C8B: the pointer (`pointer`, its pixels in ARROWS.CIF) through `+05A6A` (clipped
 /// to `clip` with its bottom at 92h, colour 0 left out), unless its x is negative; then the buffer's row under
 /// the view (`view_rect`'s bottom) cleared (+04CC6).
@@ -287,6 +318,19 @@ mod tests {
         font.draw(&mut buffer, b"!\"", 1, 1, 9);
         assert_eq!(&buffer[WIDTH + 1..WIDTH + 6], &[9, 0, 9, 9, 9]);
         assert_eq!(&buffer[2 * WIDTH + 1..2 * WIDTH + 6], &[0, 9, 0, 0, 0]);
+    }
+
+    #[test]
+    fn a_gauge_fills_from_the_bottom_by_its_share() {
+        let mut buffer = vec![0xFFu8; WIDTH * 200];
+        let mut screen = vec![0xFFu8; WIDTH * 200];
+        // Health half full (13 of 26 rows), fatigue over its most (all), magic with no most (black).
+        gauges(&mut buffer, &mut screen, &[50, 100, 300, 200, 5, 0]);
+        let column = |x: usize| (0..26).map(|r| screen[(168 + r) * WIDTH + x]).collect::<Vec<u8>>();
+        assert_eq!(column(0x39), [vec![0; 13], vec![0x1A; 13]].concat());
+        assert_eq!(column(0x43), vec![0x9F; 26]);
+        assert_eq!(column(0x4D), vec![0; 26]);
+        assert_eq!(buffer[168 * WIDTH + 0x39..][..4], screen[168 * WIDTH + 0x39..][..4], "the buffer too");
     }
 
     #[test]

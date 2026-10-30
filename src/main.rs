@@ -68,6 +68,9 @@ struct Arena {
     /// same: a fed field rebuilds the state from its serialization each tick).
     #[serde(default)]
     menu_shown: bool,
+    /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
+    #[serde(default)]
+    gauges: [u16; 6],
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
     picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
@@ -201,6 +204,9 @@ pub struct Creature {
     stamina: u16,
     /// Below a percentage roll, poison and disease take.
     resistance: u8,
+    /// Spell points, and their most (the bar's third gauge, +290E7).
+    magic: u16,
+    max_magic: u16,
     items: Vec<Item>,
     /// Its spells, for a monster that casts.
     spells: u8,
@@ -418,6 +424,11 @@ impl Simulation for Arena {
         }
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
+        // input_frame draws the player's gauges first (ACD.EXE+290B8): health, fatigue (of the strength and
+        // the endurance, × 64), magic.
+        let r = &self.player.record;
+        let most_fatigue = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
+        self.gauges = [r.hp, r.max_hp, r.stamina, most_fatigue, r.magic, r.max_magic];
         let mut walker = Walker {
             movement: &mut self.movement,
             weapon: &mut self.weapon,
@@ -552,6 +563,8 @@ struct Scene<'a> {
     /// The game menu, when the pass showed it, and the settings it shows.
     menu_shown: bool,
     settings: &'a Settings,
+    /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
+    gauges: [u16; 6],
 }
 
 /// A word of `level_header`.
@@ -577,6 +590,7 @@ impl rrc_runtime::present::Shows for Arena {
             pointer: &self.mouse.pointer,
             menu_shown: self.menu_shown,
             settings: &self.settings,
+            gauges: self.gauges,
         }
     }
 }
@@ -739,6 +753,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             unlit,
         };
         view::Walk::new(cells, eye, painter).walls();
+        // move_player's input_frame: the gauges, on the screen and in the buffer.
+        interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);
         // command_keys, after move_player: the hotkeys' game menu, which ends copying the whole buffer to the
         // screen (+0946A); then the compass at the pass's end angle.
         if scene.menu_shown {
