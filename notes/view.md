@@ -50,6 +50,17 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   (and BP = D27A) its top or bottom cap (`+0CBFF`) by the camera's z against D802 / D800; then (0CBCF), with
   the camera's z above D810 (-D7AC, set by `+0D27A`), the cap of a solid cell (word > 0, both bytes equal) or
   of DS:D748's layer, at D810's height.
+- `+0CC63` (ES:DI the cell, BX the neighbour's offset, DX the side), a side, read to +0CDFD: CCF8 = 0, CB37 =
+  0. With `world_flags2` & 4 (the second layer): an empty cell: nothing; the heights from the words' bits
+  8080h (D741 the cell's, D73F the neighbour's + 1, D740 the difference) decide. Else: a solid neighbour
+  (both bytes equal, positive) or one of type (>> 12) 0Dh hides the side. A cell with bit 15 (type >> 12):
+  9, see-through (CB37 = 9, BA7F = 1; with `world_flags` & 20h only; with `world_flags2` & 200h, not
+  against the same); 8, a flat (D742 = 1, `+0CF96`: the creatures' wake, `+25F11` through `+0A8EF`); 0Ah
+  (`world_flags` & 20h), a raised piece (CB37 = 0Ah, D742 = 1, CCF8 = the word's bits 6-7, BA7F = 3); 0Bh, a
+  door (CB37 = 0Bh, BA7F = 1, CB38 = its bits 6-7, CCC4 = 0; with the high byte's low bits (it is opening,
+  `world_flags` | 1000h): within 2 cells of the camera, CX = 8001h; else CX = 1, or -1 with bit 0 (DL = 1),
+  and otherwise the hook slot DS:CD46 through `+0A8EF` (a sound) with DS:C3C8[bits 6-7]; the open amount
+  (al >> 1) + CL, at most 7: the `view_doors` hook's writes, D98). Its plain walls from +0CE61: to read.
 - `+0D27A` (AL the texture + 1, BX the side 0 to 3), a cell side's quad: the face's direction DS:CCF8 = the
   side (unless CCF8 = -2; with BA7F = 2, BA7F = 1 and CCF8 = -1: no facing test); D7D2 = the texture (the
   screen face's [si+10h], SI = D7C2); the corners: the cell's origin (A84A, A84E × 128) plus the side's
@@ -182,8 +193,9 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   with `+0E045`, `+0B145` (`Quad::clip`).
   `collision_grid` (DS:929E) is the near face's scratch too; `move_player` rebuilds it after the view.
 - Ported too: `+0AC13`, a world quad to a wall (`Eye::wall`, the facing test `+0AE0D` with it).
-- Next: `+0D27A` and
-  `+0D0A1` (a cell side's quad), `+0CB20`, `+0CC63`; the view's set-up in the pass (`+0E12E`: the lights'
+- Next: the rest of `+0CC63` (from +0CDFD: the plain walls' textures and heights, the doors' quads), then
+  `+0CF96`, `+0CBFF` (a cap), `+0D344`, the deferred faces (`+0B327`, `+0B358`), and porting `+0D27A`,
+  `+0CB20`, `+0CC63`, `+0D0A1`, `+0C9FF`, `+0C980`; the view's set-up in the pass (`+0E12E`: the lights'
   count; `world_loop` +0A2EF: the first light; `+0A5D1`: the centre and the horizon; `+00390`: the levels
   C8E7..); the textures' EMS pages (DS:C8F0, `+0EC03` loads them) and the light tables at F000h; then where a
   face's remaining globals are made (BAFC, BAFE, BA86, CS:AA9E/AAA0):
