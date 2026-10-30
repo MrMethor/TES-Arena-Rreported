@@ -16,6 +16,9 @@ ACD.EXE+3C052	player_keys	12	u8[12]	agent		the lock check (ACD.EXE+28D2C) scans 
 ACD.EXE+3C420	game_week		u8	agent		game_minutes / 10080, as a byte: a new week clears week_bonus (+016F0)
 ACD.EXE+3C436	level_file_name	13		agent:claude-opus-5-5	0.7	holds start.mif in the cell session; read at +21CE2 to choose city, town or wilderness by its first letter
 ACD.EXE+3C4B3	actors	644	actor[23]	agent:claude-opus-5-5	0.8	update_actors loops 23 records of 28 bytes from DS:0AB3, skipping flags & 0x4000; [0..14] are NPCs (below DS:0C57), [15..22] enemies; a run: two rats at [15] (2404,0,3438) and [16]; prior-art:OpenTESArena save formats (NPCs[15], Enemies[8] NPCSPRITE, 28 bytes)
+ACD.EXE+3C737	detail		u16	agent:claude-opus-5-5	0.8	the game menu's DETAIL: its bar is (detail - 6) x 5 pixels wide (+25C68); command_keys copies it into view_distance each pass (+04CC0); 10 in the cell session
+ACD.EXE+3C73A	music_volume		u8	agent:claude-opus-5-5	0.7	the game menu's MUSIC box shows it (+25467 with the box at DS:5C92, x 118)
+ACD.EXE+3C73B	sound_volume		u8	agent:claude-opus-5-5	0.7	the game menu's SOUND box shows it (+2545C with the box at DS:5C9A, x 45); +23C88 reads it when it plays a sound
 ACD.EXE+3C749	weapon_type		i8	agent		negative: no weapon (+0397F only draws); +2AD35 halves the damage against kind 7 for types 1, 5 and 6
 ACD.EXE+3C7C0	view_click_modes	10	u16[5]	agent		ACD.EXE+289DE tests DC0, DC2 (with moved_position.z > 0), DC4 (DC6 its level) and DC8 before a plain click: each a mode that takes the next click's cell
 ACD.EXE+3C983	corpses_vanish		u8	agent		+021B1: nonzero, a dead monster's actor is taken out (flags 0x4000) once its death frames end

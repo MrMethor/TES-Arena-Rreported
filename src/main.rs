@@ -63,6 +63,11 @@ struct Arena {
     keys: Keys,
     view: View,
     sight: Sight,
+    settings: Settings,
+    /// Whether this pass showed the game menu (the hotkeys' Esc): the scene's, unmapped (serialized all the
+    /// same: a fed field rebuilds the state from its serialization each tick).
+    #[serde(default)]
+    menu_shown: bool,
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
     picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
@@ -86,6 +91,15 @@ struct Sight {
     dark: Vec<u8>,
     /// `liquid_seen`: the liquid the view's walks last passed over (0 the first, 1 the second, 2 another).
     liquid: u8,
+}
+
+/// The game menu's settings (`detail`, `music_volume`, `sound_volume`): the view's detail, which command_keys
+/// makes the view's distance each pass, and the volumes.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Settings {
+    detail: u16,
+    music_volume: u8,
+    sound_volume: u8,
 }
 
 /// The liquids' animations' first EMS page (DS:C8F2; nothing writes it): negative, none.
@@ -463,7 +477,7 @@ impl Simulation for Arena {
             player: &mut self.player,
             flags: &mut self.flags,
         };
-        commands.hotkeys(tick);
+        self.menu_shown = commands.hotkeys(tick);
         commands.function_keys(tick);
         // What the view's pick is acted on (ACD.EXE+1F4AC).
         Picking {
@@ -535,6 +549,9 @@ struct Scene<'a> {
     state: u16,
     /// The pointer the pass drew (`pointer`).
     pointer: &'a [u16],
+    /// The game menu, when the pass showed it, and the settings it shows.
+    menu_shown: bool,
+    settings: &'a Settings,
 }
 
 /// A word of `level_header`.
@@ -558,6 +575,8 @@ impl rrc_runtime::present::Shows for Arena {
             angle: self.player.angle,
             state: self.player.state,
             pointer: &self.mouse.pointer,
+            menu_shown: self.menu_shown,
+            settings: &self.settings,
         }
     }
 }
@@ -586,6 +605,7 @@ struct Screen {
     animations: [Option<Vec<u8>>; 2],
     water_frame: u8,
     compass: Option<interface::Compass>,
+    menu: Option<interface::Menu>,
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
@@ -719,7 +739,15 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             unlit,
         };
         view::Walk::new(cells, eye, painter).walls();
-        // command_keys, after move_player: the compass at the pass's end angle.
+        // command_keys, after move_player: the hotkeys' game menu, which ends copying the whole buffer to the
+        // screen (+0946A); then the compass at the pass's end angle.
+        if scene.menu_shown {
+            let s = scene.settings;
+            let menu = self.menu.get_or_insert_with(interface::Menu::load);
+            menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
+            let n = frame.pixels.len().min(self.buffer.len());
+            frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+        }
         let compass = self.compass.get_or_insert_with(interface::Compass::load);
         compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
         interface::pointer(&mut self.buffer, movement::arrows(), scene.pointer, &clip);

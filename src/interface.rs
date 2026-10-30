@@ -1,5 +1,5 @@
 //! What the pass draws over the 3D view into the off-screen buffer before `+0A7B4` copies it out (M6): the
-//! compass (command_keys' `+04D7C`) and the pointer (+04C8B).
+//! game menu (the hotkeys' `game_menu`), the compass (command_keys' `+04D7C`) and the pointer (+04C8B).
 
 use crate::texts::game_file;
 use crate::view::{Clip, WIDTH};
@@ -57,6 +57,140 @@ fn blit(buffer: &mut [u8], img: &[u8]) {
                     *p = texel;
                 }
             }
+        }
+    }
+}
+
+/// The game menu's picture (DS:5B49, `op.img`, which `game_menu` reads whole, +25447): an IMG, stored.
+const MENU: u32 = 0x41549;
+/// Its font (DS:102C's, which `game_menu` makes the current one: the third the start-up loads, +21F5F, DS:3A92
+/// `arenafnt.dat`).
+const MENU_FONT: u32 = 0x3F492;
+/// The volumes' boxes (x0, y0, x1, y1): the sound's (DS:5C9A), the music's (DS:5C92).
+const SOUND_BOX: u32 = 0x4169A;
+const MUSIC_BOX: u32 = 0x41692;
+/// The boxes' and the bar's background and their figures' colours (+25C3B, +25C4E).
+const BOX: u8 = 0x70;
+const FIGURES: u8 = 0xA5;
+
+/// A file the program names (NUL-ended, at `at` in its image), read whole.
+fn named(at: u32) -> Vec<u8> {
+    let name = crate::texts::name(rrc_runtime::original::program().bytes(at, 13));
+    game_file(&name).unwrap_or_else(|e| panic!("{name}: {e}"))
+}
+
+/// A font (`+066F6`, `+09E0A`): its height, then each character's width from 21h ('!', its index 1; a
+/// space is '!''s and 1 more), then from 5Fh each character's rows, a 16-bit word each, its leftmost pixel
+/// the top bit.
+pub struct Font {
+    bytes: Vec<u8>,
+}
+
+impl Font {
+    fn byte(&self, at: usize) -> u8 {
+        self.bytes.get(at).copied().unwrap_or(0)
+    }
+
+    /// `+066F6`: a text's width (characters below a space or from 80h count nothing).
+    pub fn width(&self, text: &[u8]) -> u16 {
+        text.iter()
+            .map(|&c| match c {
+                b' ' => u16::from(self.byte(1)) + 1,
+                0x21..=0x7F => u16::from(self.byte(usize::from(c - 0x20))),
+                _ => 0,
+            })
+            .sum()
+    }
+
+    /// `+09E0A`: a text at (x, y) in the buffer in `colour`, each character's set bits.
+    pub fn draw(&self, buffer: &mut [u8], text: &[u8], x: u16, y: u16, colour: u8) {
+        let height = usize::from(self.byte(0));
+        let mut x = usize::from(x);
+        for &c in text {
+            match c {
+                b' ' => x += usize::from(self.byte(1)) + 1,
+                0x21..=0xFF => {
+                    let index = usize::from(c - 0x21);
+                    let width = usize::from(self.byte(index + 1));
+                    let rows = 0x5F + index * 2 * height;
+                    for r in 0..height {
+                        let bits = u16::from_le_bytes([self.byte(rows + 2 * r), self.byte(rows + 2 * r + 1)]);
+                        for col in 0..width.min(16) {
+                            if bits & (0x8000 >> col) != 0 {
+                                if let Some(p) = buffer.get_mut((usize::from(y) + r) * WIDTH + x + col) {
+                                    *p = colour;
+                                }
+                            }
+                        }
+                    }
+                    x += width;
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+/// The game menu (`game_menu`, ACD.EXE+2542A) as it is drawn into the buffer: its picture, the volumes in
+/// their boxes, the detail's bar.
+pub struct Menu {
+    picture: Vec<u8>,
+    font: Font,
+}
+
+impl Menu {
+    pub fn load() -> Menu {
+        Menu { picture: named(MENU), font: Font { bytes: named(MENU_FONT) } }
+    }
+
+    /// `game_menu` to its click: the picture (`+0582C`: stored, at its header's place), the sound's and the
+    /// music's volumes (`+25C28`), the detail (`+25C68`). The pointer the click wait draws is put back
+    /// before the menu closes (`+0541E`).
+    pub fn draw(&self, buffer: &mut [u8], sound: u8, music: u8, detail: u16) {
+        blit_opaque(buffer, &self.picture);
+        let program = rrc_runtime::original::program();
+        for (at, value) in [(SOUND_BOX, sound), (MUSIC_BOX, music)] {
+            let b = program.u16s(at, 4);
+            self.volume(buffer, [b[0], b[1], b[2], b[3]], value);
+        }
+        // +25C68: the bar's 100 x 3 at (203, 94), then (detail - 6) x 5 of it.
+        fill(buffer, 203, 94, 100, 3, BOX);
+        fill(buffer, 203, 94, detail.wrapping_sub(6).wrapping_mul(5), 3, FIGURES);
+    }
+
+    /// `+25C28`: a box filled, its number (`+07028`) centred on its middle a row down (`+05368`).
+    fn volume(&self, buffer: &mut [u8], b: [u16; 4], value: u8) {
+        fill(buffer, b[0], b[1], b[2].wrapping_sub(b[0]).wrapping_add(1), b[3].wrapping_sub(b[1]).wrapping_add(1), BOX);
+        let text = value.to_string();
+        let middle = b[2].wrapping_add(b[0]) >> 1;
+        let x = middle.wrapping_sub(self.font.width(text.as_bytes()) >> 1);
+        self.font.draw(buffer, text.as_bytes(), x, b[1].wrapping_add(1), FIGURES);
+    }
+}
+
+/// `+09A72`: a rectangle filled.
+fn fill(buffer: &mut [u8], x: u16, y: u16, width: u16, height: u16, colour: u8) {
+    for row in 0..usize::from(height) {
+        let at = (usize::from(y) + row) * WIDTH + usize::from(x);
+        if let Some(r) = buffer.get_mut(at..at + usize::from(width)) {
+            r.fill(colour);
+        }
+    }
+}
+
+/// `+0582C`'s stored IMG, opaque (`+059D8`, clipped to the whole screen): its pixels at its header's place.
+fn blit_opaque(buffer: &mut [u8], img: &[u8]) {
+    let word = |at: usize| usize::from(u16::from_le_bytes([img.get(at).copied().unwrap_or(0), img.get(at + 1).copied().unwrap_or(0)]));
+    let (x, y, width, height) = (word(0), word(2), word(4), word(6));
+    if word(8) & 0x0F != 0 {
+        crate::unported("a coded IMG for the menu (+0582C)");
+        return;
+    }
+    for row in 0..height {
+        let from = 12 + row * width;
+        let to = (y + row) * WIDTH + x;
+        if let (Some(src), Some(dst)) = (img.get(from..from + width), buffer.get_mut(to..to + width)) {
+            dst.copy_from_slice(src);
         }
     }
 }
@@ -139,6 +273,20 @@ mod tests {
         let mut untouched = vec![0xFFu8; WIDTH * 200];
         compass.draw(&mut untouched, 0, 0, 0);
         assert!(untouched.iter().all(|&p| p == 0xFF), "without player_state & 2000h, no compass");
+    }
+
+    #[test]
+    fn a_font_s_text_is_measured_and_drawn_by_its_bits() {
+        // Height 2; '!' 3 wide, '"' 2; '!' rows 101 and 010, '"' rows 11 and 00.
+        let mut bytes = vec![0u8; 0x5F + 8];
+        (bytes[0], bytes[1], bytes[2]) = (2, 3, 2);
+        bytes[0x5F..0x5F + 8].copy_from_slice(&[0x00, 0xA0, 0x00, 0x40, 0x00, 0xC0, 0x00, 0x00]);
+        let font = Font { bytes };
+        assert_eq!(font.width(b"! \""), 3 + 4 + 2, "a space is '!' and 1 more");
+        let mut buffer = vec![0u8; WIDTH * 4];
+        font.draw(&mut buffer, b"!\"", 1, 1, 9);
+        assert_eq!(&buffer[WIDTH + 1..WIDTH + 6], &[9, 0, 9, 9, 9]);
+        assert_eq!(&buffer[2 * WIDTH + 1..2 * WIDTH + 6], &[0, 9, 0, 0, 0]);
     }
 
     #[test]

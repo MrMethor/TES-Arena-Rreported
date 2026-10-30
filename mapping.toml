@@ -434,3 +434,15 @@ at = "view_buffer"
 [[present]]
 field = "water_frame"
 at = "water_frame"
+
+[[map]]
+field = "settings.detail"
+at = "detail"
+
+[[map]]
+field = "settings.music_volume"
+at = "music_volume"
+
+[[map]]
+field = "settings.sound_volume"
+at = "sound_volume"

@@ -227,6 +227,16 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `peaceful`, 32 × 7 of SLIDER.IMG (headerless, rows of 289; read whole, `+22B31`) from ((`player_angle` +
   E0h) & 1FFh) >> 1, at (144, 7) in the buffer; then COMPASS.IMG over it (`+05B08`: an IMG's stored pixels at
   its header's x, y; colour 0 left out). The port's `src/interface.rs`.
+- The game menu (`game_menu` +2542A, in the hotkeys, before the compass): the font DS:102C's (`+09AE6`; the
+  start-up's third, arenafnt.dat), OP.IMG read whole (DS:5B49, +25447) and drawn (`+0582C`: stored, at its
+  header's (0, 0), 320 x 147; the clip is the whole screen then, `+0A606` having restored it); the volumes
+  (`+25C28`): `sound_volume` in the box at DS:5C9A, `music_volume` at DS:5C92, each box filled with 70h and its
+  number (`+07028`) in A5h centred on the box's middle a row down (`+05368`: x less half its width,
+  `+066F6`; drawn by `+09E0A`: a font is its height, the characters' widths from '!' (a space '!''s + 1),
+  then from 5Fh each character's 16-bit rows, the top bit leftmost); the detail's bar (`+25C68`): 100 x 3 at
+  (203, 94) in 70h, then (`detail` - 6) x 5 of it in A5h. The click wait draws the pointer and puts back what
+  it covered (`+0541E`); the menu ends copying the whole buffer to the screen (`+0946A`). The step says the pass
+  showed it (`menu_shown`, the hotkeys' answer).
 - The pointer (command_keys +04C8B, after the compass): `pointer` (DS:7A48: x, y, width, height, offset; the
   segment after), which `input_frame` clears (x FFFFh, +28262) and the mouse zones set (+2866D: the mouse's
   place, the zone's entry of ARROWS.CIF, 9 stored pictures); drawn with `+05A6A` (clipped to the clip with
@@ -253,7 +263,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   compass, from the camera of the scene before the pass (`moved_position`, `player_angle`: the view is drawn
   before the player moves) and the textures the INF names. `rrc compare cell --transplant 1 --feed
   level.flats,hit_effects`: the screen matches at ticks 2 to 17 (the player faces a wall, near: `+0BBB6`);
-  tick 18 is the game menu (its picture, the mouse pointer), drawn in the pass's wait for a click. From
+  tick 18, the game menu, matches too; at 19 the status bar's gauges (`+290B8`, drawn on the screen). From
   `--transplant 19` it matches to tick 99 (the pointer, the floor and the ceiling drawn); at 100 a flat shows
   (`+0C2CE`, `+44C9E`).
 - What the walk doesn't draw yet is `unported` where it would: the floor and the ceiling (`+0D4B4`), the pits

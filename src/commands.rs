@@ -94,11 +94,12 @@ impl Commands<'_> {
         }
     }
 
-    /// `hotkeys` (ACD.EXE+25520): the first of its keys pressed this pass does its thing.
-    pub fn hotkeys(&mut self, tick: &Tick) {
+    /// `hotkeys` (ACD.EXE+25520): the first of its keys pressed this pass does its thing. True when it was
+    /// the game menu (the pass shows it).
+    pub fn hotkeys(&mut self, tick: &Tick) -> bool {
         if self.key_pressed(tick, KEY_ESC) || self.joystick_button(0x20) {
             self.game_menu(tick);
-            return;
+            return true;
         }
         // A, or the joystick's first button: ready the weapon or put it away, as the crossed swords.
         let ready = if self.key_pressed(tick, KEY_A) {
@@ -112,7 +113,7 @@ impl Commands<'_> {
         if ready && self.flags.world2 & 0x4000 == 0 {
             self.movement.input_flags ^= 0x10;
             self.weapon.frame = 0x1E;
-            return;
+            return false;
         }
         if self.key_pressed(tick, KEY_C) {
             unported("C: the character sheet (ACD.EXE+2568D)");
@@ -139,6 +140,7 @@ impl Commands<'_> {
         } else if self.key_pressed(tick, KEY_R) {
             unported("R (ACD.EXE+25606)");
         }
+        false
     }
 
     /// `command_keys` after `hotkeys` (ACD.EXE+0495A): F2 and F3.
@@ -203,7 +205,7 @@ impl Commands<'_> {
     }
 
     /// `game_menu` (ACD.EXE+2542A): Esc's menu (NEW GAME, LOAD GAME, SAVE GAME, DROP TO DOS, CONTINUE,
-    /// the volumes and the detail). It is drawn (the renderer's, not ported), then each click on a
+    /// the volumes and the detail). It is drawn (the presentation's: `interface::Menu`), then each click on a
     /// button runs it, until one closes the menu. A click on no button, or Esc (x FFFF, signed below
     /// every button), waits for another.
     fn game_menu(&mut self, tick: &Tick) {
