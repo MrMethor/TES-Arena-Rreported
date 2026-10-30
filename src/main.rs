@@ -480,8 +480,26 @@ impl Simulation for Arena {
     }
 }
 
+/// What there is to draw (M6, Rrecreate D107): nothing yet.
+struct Scene;
+
+impl rrc_runtime::present::Shows for Arena {
+    type Scene<'a> = Scene;
+
+    fn scene(&self) -> Scene {
+        Scene
+    }
+}
+
+/// The screen (M6): the original's at the transplant, kept; its drawing code is ported part by part as the
+/// comparison names it.
+#[derive(Default)]
+struct Screen;
+
+impl rrc_runtime::present::Presentation<Arena> for Screen {}
+
 fn main() -> std::process::ExitCode {
-    rrc_runtime::main::<Arena>()
+    rrc_runtime::main_drawn::<Arena, Screen>()
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.

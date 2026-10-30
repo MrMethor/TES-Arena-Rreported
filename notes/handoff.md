@@ -1,4 +1,4 @@
-# Handoff: continuing the Arena port and the toolkit (2026-10-30, M5 done)
+# Handoff: continuing the Arena port and the toolkit (2026-10-30, M5 done, M6 under way)
 
 What another agent needs to pick this up. The details of what Arena does are in `state.md` (same folder);
 this file says where things are, how to work, what holds, and what is next.
@@ -141,7 +141,22 @@ M5 is the game's data (DESIGN.md §12): the port reads the person's copy of the 
   `+0683A`; the extensions at DS:9188, `+069F1`), its `@TEXT` section's texts in order; `+006BE`'s lookup.
   The hooks `level_texts` and `cell_texts` are gone; the cell session still matches all 650 ticks.
 
-Next, M6 (the renderer): the view's parts the session still feeds or hooks (`level.flats`, `hit_effects`;
+## M6: under way (2026-10-30, Rrecreate D107, D108)
+
+The toolkit compares a port's frames with the original's screen at each sync point, and its sound with the
+original's events (`docs/porting.md`, "Frames and sound"); the cell session is recorded with its screens
+(trace version 10; `rrc frame cell --tick N --screen`). The port has a presentation (`Screen` in
+`src/main.rs`) that keeps the screen given at the transplant and draws nothing yet: `rrc compare cell
+--transplant 1 --feed level.flats,hit_effects` matches the state at all 650 ticks and finds the screen first
+differs at tick 2, the 3D view's 320 x 146 (41105 pixels), copied to the screen by `+0A7B4` (from
+world_loop) from its buffer at `ACD.EXE+50340`, which `+0D78C` (from `+0D4B4`, the ray caster) and then
+`+0B835` (from `+0BBB6` < `+0AB37`) drew. The plan: port the view's drawing into the buffer (walls, floor and
+ceiling, then the flats and creatures, the light), then what is drawn over it (the compass, the cursor, the
+status bar's changes, message boxes), each as the comparison names it; the scene the simulation shows
+grows with it. Then the view's hooks and feeds go (`level.flats`, `hit_effects`, `view_*`), the sound (the
+VOCs, the XMIDI music through the driver), and the platform layer (a window, input, audio).
+
+Also: the view's parts the session still feeds or hooks (`level.flats`, `hit_effects`;
 `view_*`), the creatures' images and sounds the wake loads (ACD.EXE+01A5C, +23D67). Paths the session
 doesn't reach but the dungeon has (unported, `grep -n 'unported("' src/*.rs`): the floor code after the
 input frame (ACD.EXE+0F9C4: water, falling), jumping (+284CA), doors opened by creatures, the hour's and
