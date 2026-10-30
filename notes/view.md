@@ -74,6 +74,16 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   the tables BAE6 = min(A85E & FF00h, D00h) + BAF4, BAE8 the same at A85E + BA86 (a dither of two levels),
   again after each column; each column's texture column from the table (FC0h past 1000h) + BA9A, drawn
   through CS:B1AB (its CF unread).
+- `+0B210`, a face (SI: its record; DX: the light's span, kept in A860): nothing if its columns ([si],
+  [si+4]) are all left of the clip's left or right of its right; `+0B1AD`; with DS:BA80, drawn now
+  (`+0AB37`); else recorded for later at the far pointer DS:CD7A (`+0B327` after): its 16 bytes of corners,
+  AX, BB04 << 8 | BAF2, BAFE, BAFC (| 8000h if transparent, BA7F), A85E, A860, CB38 | CCC4 << 8, BA9C,
+  BA9E, BAC4, BAC6, BAB8, BABA, BAAC, BAAE, CS:AA9E, CS:AAA0. (`+0B358` draws the list, presumably.)
+- `+0B1AD`, the view's pick: with DS:CB37 = 0Bh, the face's columns (CCB2, CCB4), its cell (A84A, A84E to
+  CCB6, CCB8) and map offset (CCCA to CCC8); else CB38 = FFh. If the mouse's x (`mouse_x`) is in the face's
+  columns (and with CB37 = 0Ah, its map word has bit 100h): DS:CB92 = the cell's map offset. This is the
+  renderer feeding the logic (the `view_*` inputs today, D96): the port's view splits into its geometry (the
+  faces, the pick, the creatures woken: logic, in the step) and its pixels (the presentation).
 - `+0E032` (ported, `Projection::heights`): AX × DS:CCF4 / CX, BX × DS:CCF6 / CX (16-bit signed).
 - `+0B7DC` (ported, `view::dark_column`): x AX, rows BX to CX (inclusive, clipped; nothing past the clip)
   filled with DS:C3C6 through generated code (DS:CD8E: an unrolled store, cut short by a RET at 5 × rows).
