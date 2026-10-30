@@ -506,7 +506,8 @@ fn place(table: &mut [u16; TABLE + 1], at: i16, value: u16) {
 /// lateral position over their depth (30 nearer); each screen column gets the texture column placed at it
 /// or the next, a table of them from the first placed (or the clip's left); the top and the bottom go from
 /// the first placed column's depth to the last's (10.6, each a step in before the first column), the light
-/// from `light.level` over the columns, two levels dithered.
+/// from `light.level` over the columns, two levels dithered. `kept` is the first placed column's depth
+/// (DS:BAAA), which a face with none placed takes from the last.
 #[allow(clippy::too_many_arguments)]
 pub fn near_face(
     buffer: &mut [u8],
@@ -518,6 +519,7 @@ pub fn near_face(
     how: Drawing,
     light: &mut Light,
     dither: &mut Dither,
+    kept: &mut i16,
 ) {
     let columns = face.span >> 6;
     if columns == 0 || (columns as i16) <= 0 {
@@ -532,7 +534,8 @@ pub fn near_face(
     let mut di = face.first;
     let mut start = face.left;
     let mut placed = false;
-    let mut near_depth = 0i16;
+    // DS:BAAA: set by the first column placed; none placed, the last near face's.
+    let mut near_depth = *kept;
     let mut length = 0i16;
     let mut past_right = false;
     for _ in 0..=columns {
@@ -578,6 +581,7 @@ pub fn near_face(
         return;
     }
     // The edges at the first placed column's depth and at the last's.
+    *kept = near_depth;
     let (t0, b0) = p.heights(face.top, face.bottom, near_depth);
     let (top0, bottom0) = (t0.wrapping_add(p.horizon), b0.wrapping_add(p.horizon));
     let (t1, b1) = p.heights(face.top, face.bottom, (depth >> 12) as i16);
@@ -762,6 +766,8 @@ pub struct Painter<'a> {
     pub dark: u8,
     pub dither: u16,
     pub unlit: bool,
+    /// The near face's first placed column's depth (DS:BAAA), kept between faces and passes.
+    pub near_depth: &'a mut i16,
 }
 
 impl Painter<'_> {
@@ -785,7 +791,8 @@ impl Painter<'_> {
         if wall.near.depth as u16 <= 500 {
             let mut light = Light { level, span, dither: self.dither, tables: TABLES };
             let mut dither = Dither::default();
-            near_face(self.buffer, &texture, &wall.near, &self.projection, &self.clip, placing, how, &mut light, &mut dither);
+            let p = (&self.projection, &self.clip);
+            near_face(self.buffer, &texture, &wall.near, p.0, p.1, placing, how, &mut light, &mut dither, self.near_depth);
             return;
         }
         (s.span, s.first, s.tables, s.light) = (wall.span.span, wall.span.first, TABLES, level);
@@ -909,9 +916,17 @@ pub struct Sprites<'a> {
 const SIDES: u32 = 0x4914A;
 /// How a texture is placed unless a cell says otherwise (CS:AA9E, AAA0): all 64 rows, from the first.
 const PLACED: Placing = Placing { height: 0x40, row: 0 };
+/// Raised platforms' textures' offsets (DS:CC74, words, & 3Fh) and heights (DS:CC94, bytes): nothing writes
+/// them.
+const BOX_OFFSETS: u32 = 0x48674;
+const BOX_TEXTURE_HEIGHTS: u32 = 0x48694;
+/// A cap's corners' texture places (DS:E8EE: u, v each) and how near its corners may all be (DS:E8EC).
+const CAP_CORNERS: u32 = 0x4A2EE;
+const CAP_NEAR: u32 = 0x4A2EC;
 
 /// The level as the view walks it: its cells (MAP1 and FLOR, 128 a row), its size (`level_header` +21,
-/// +23), the walls' height (`wall_height`: their top at its negative, DS:D80A), how far the view reaches
+/// +23), the walls' height (`wall_height`: their top at its negative, DS:D80A), the raised platforms'
+/// heights and textures (`box_heights`, `box_caps`, `box_sides`), how far the view reaches
 /// (`view_distance`), `world_flags` and `world_flags2`.
 pub struct Cells<'a> {
     pub map: &'a [u16],
@@ -919,6 +934,9 @@ pub struct Cells<'a> {
     pub width: u16,
     pub height: u16,
     pub wall_height: i16,
+    pub box_heights: &'a [u16],
+    pub box_caps: &'a [u8],
+    pub box_sides: &'a [u8],
     pub distance: u16,
     pub flags: u16,
     pub flags2: u16,
@@ -1020,6 +1038,10 @@ pub struct Walk<'a, 'b> {
     placing: Placing,
     /// The flats, when the presentation has them.
     pub sprites: Option<Sprites<'a>>,
+    /// A raised platform's bottom and top heights (DS:D800, D802) and its caps' texture (D804).
+    box_bottom: i16,
+    box_top: i16,
+    cap_texture: u16,
 }
 
 impl<'a, 'b> Walk<'a, 'b> {
@@ -1044,6 +1066,9 @@ impl<'a, 'b> Walk<'a, 'b> {
             open: 0,
             placing: PLACED,
             sprites: None,
+            box_bottom: 0,
+            box_top: 0,
+            cap_texture: 0,
         }
     }
 
@@ -1119,7 +1144,13 @@ impl<'a, 'b> Walk<'a, 'b> {
                 let (side, step) = if self.cell.0 < self.camera_cell.0 { (1, 2) } else { (3, 0xFFFE) };
                 self.side(at, step, side);
                 if self.handled as i8 > 1 {
-                    crate::unported("a raised platform's top or bottom (+0CB9D, +0CBFF)");
+                    // +0CB9D: a raised platform's top seen from above, or its bottom from below.
+                    let z = self.eye.camera.z;
+                    if z > self.box_top {
+                        self.cap(self.box_top, false);
+                    } else if z < self.box_bottom {
+                        self.cap(self.box_bottom.wrapping_add(2), true);
+                    }
                     return;
                 }
             }
@@ -1153,8 +1184,7 @@ impl<'a, 'b> Walk<'a, 'b> {
                 return;
             }
             if lo != hi {
-                crate::unported("a raised platform (+0CE76)");
-                return;
+                return self.box_side(lo, hi, side);
             }
             return self.texture(lo, hi, side);
         }
@@ -1260,6 +1290,88 @@ impl<'a, 'b> Walk<'a, 'b> {
             self.painter.wall(&wall, self.transparent != 0, self.placing);
         }
         self.transparent = 0;
+    }
+
+    /// `+0CC63` from +0CE76: a raised platform's side (a cell without bit 15 whose bytes differ): its bottom
+    /// by the high byte's bits 0 to 2 (`box_heights`; +10h outdoors, +10h more with `world_flags2` & 200h),
+    /// its thickness on it by bits 3 to 6 (from `box_heights`' 24th, +20h with 200h); its texture's height
+    /// by the thickness (DS:CC94) and its first row 40h less that and the offset (DS:CC74); the side's texture
+    /// by the low byte's bits 0 to 3 (`box_sides`), its caps' by bits 4 to 7 (`box_caps`); colour 0 left out.
+    fn box_side(&mut self, lo: u8, hi: u8, side: u16) {
+        let program = rrc_runtime::original::program();
+        let mut at = usize::from(hi & 7) * 2;
+        if self.cells.flags & 4 != 0 {
+            at += 0x10;
+            if self.cells.flags2 & 0x200 != 0 {
+                at += 0x10;
+            }
+        }
+        let heights = |byte: usize| self.cells.box_heights.get(byte / 2).copied().unwrap_or(0) as i16;
+        let offset = program.u16s(BOX_OFFSETS + at as u32, 1)[0] & 0x3F;
+        let bottom = heights(at);
+        let thickness = usize::from((hi >> 3) & 0x0F);
+        let height = u16::from(program.bytes(BOX_TEXTURE_HEIGHTS + thickness as u32, 1)[0]);
+        self.placing = Placing { height, row: 0x40u16.wrapping_sub(height.wrapping_add(offset)) };
+        let mut at = 0x30 + thickness * 2;
+        if self.cells.flags2 & 0x200 != 0 {
+            at += 0x20;
+        }
+        let top = heights(at).wrapping_add(bottom);
+        (self.box_bottom, self.box_top) = (bottom, top);
+        (self.top, self.bottom) = (top.wrapping_neg(), bottom.wrapping_neg());
+        let byte = |table: &[u8], i: u8| table.get(usize::from(i)).copied().unwrap_or(0);
+        self.cap_texture = u16::from(byte(self.cells.box_caps, (lo >> 4) & 0x0F));
+        self.transparent = 1;
+        self.handled = 2;
+        self.quad(byte(self.cells.box_sides, lo & 0x0F), side);
+        self.placing = PLACED;
+    }
+
+    /// `+0CBFF`, `+0B2E5` and `+0FF26`: a cell's top or bottom at `height` (its corners' z its negative),
+    /// wound to be seen from above or from below, its texture DS:D804 (its EMS page and place as a wall's);
+    /// nothing with its corners all nearer than DS:E8EC past 30 (`+0FF74`); filled by `+07C51` with the clip's
+    /// bottom a row down.
+    fn cap(&mut self, height: i16, below: bool) {
+        let program = rrc_runtime::original::program();
+        let z = height.wrapping_neg();
+        let (x0, y0) = ((self.cell.0 << 7) as i16, (self.cell.1 << 7) as i16);
+        let (ya, yb) = if below { (y0, y0.wrapping_add(128)) } else { (y0.wrapping_add(128), y0) };
+        let corners = [(x0, ya), (x0.wrapping_add(128), ya), (x0.wrapping_add(128), yb), (x0, yb)];
+        let index = self.cap_texture.wrapping_sub(1);
+        let page = usize::from(index / 15 + self.eye.pages);
+        let offset = usize::from(index % 15) * 0x1000;
+        let Some(texture) = self.painter.pages.get(page).and_then(|p| p.get(offset..)) else {
+            crate::unported("a cap's texture past the level's");
+            return;
+        };
+        let c = self.eye.camera;
+        let places = program.i16s(CAP_CORNERS, 8);
+        let near = program.i16s(CAP_NEAR, 1)[0];
+        let mut all_near = true;
+        let mut vertices = [crate::polygons::Vertex::default(); 4];
+        for (i, &(x, y)) in corners.iter().enumerate() {
+            let (lateral, depth) = rotate(self.eye.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y));
+            let d = depth.wrapping_sub(30);
+            if d.wrapping_sub(near) >= 0 {
+                all_near = false;
+            }
+            vertices[i] =
+                crate::polygons::Vertex { x: lateral, y: z.wrapping_add(c.z), d, u: places[2 * i], v: places[2 * i + 1] };
+        }
+        if all_near {
+            return;
+        }
+        let (p, clip) = (self.painter.projection, self.painter.clip);
+        let half = |a: i16, b: i16| ((b.wrapping_sub(a).wrapping_add(1) as u16 >> 1) as i16).wrapping_sub(1);
+        let screen = crate::polygons::Screen {
+            focal_x: p.focal_x,
+            focal_y: p.focal_y,
+            half_w: half(clip.left, clip.right),
+            half_h: half(clip.top, clip.bottom.wrapping_add(1)),
+            centre: p.centre,
+            horizon: p.horizon,
+        };
+        crate::polygons::quad(self.painter.buffer, texture, &vertices, &screen);
     }
 
     /// `+0CFBA` from `+0C9FF` (ES the floor): a flat on the floor, its record tested by the map's low byte (as

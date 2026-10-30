@@ -247,6 +247,30 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   the renderer: to port with the creatures). The INF's `@FLATS` lines are the flats in order (`+0F22D`:
   options Y, H, N, F, and another, into the record; `*` keywords mark the next), their files read whole
   into EMS (`+0BED8`); some name no file (`rat.dfa`).
+- Raised platforms (`Walk::box_side`, `Walk::cap`, `src/polygons.rs`): a cell without bit 15 whose bytes
+  differ (`+0CE76`). Its bottom `box_heights`[high & 7] (+10h bytes outdoors, +10h more with `world_flags2` &
+  200h), its top that plus `box_heights`[24 + ((high >> 3) & 0Fh)] (+20h bytes with 200h): `box_heights` is
+  DS:CB94, the INF loader's copy of DS:CC04 (scaled by `*CEILING`'s second number / 256, and × C0h / 256 with
+  200h); the side's texture's height DS:CC94[thickness], its first row 40h - that - (DS:CC74[...] & 3Fh); its
+  texture `box_sides`[low & 0Fh] (DS:CB49, the INF's `*BOXSIDE n`), its caps' `box_caps`[low >> 4] (DS:CB39,
+  `*BOXCAP n`); colour 0 left out; DS:D742 = 2. Then `+0CB20`: with the camera over its top, the top
+  (`+0CBFF`: 4 corners at z = -height, wound for above), under its bottom, the bottom (at bottom + 2, wound
+  for below). `+0B2E5` (DS:BA80): the texture's page and place as a wall's; the clip's bottom a row down;
+  `+0FF26`: the frustum's numbers (half the clip's width and height less 1, the centre, the horizon, the focal
+  lengths); `+0FF74`: each corner turned, its depth less 30, its texture's place from DS:E8EE (u 0 to 3FFFh,
+  v 0 to FFFh); nothing with all corners within DS:E8EC (10) of that; `+07C51`: the quad whole when its
+  farthest corner's depth is under twice its nearest's, else four octagons (the corners' quarters with their
+  edges' midpoints); `+085AE`: normalised (x × CCF4 / half the width, z × CCF6 / half the height, depth + 30),
+  outcodes (`+08950`: 1 x < -d, 2 x > d, 4 y > d, 8 y < -d; 80h at or behind the eye), dropped when all share
+  one, clipped (`+08755`, from the second corner round; `+08839` y = d, `+0887B` y = -d, `+088C0` x = d,
+  `+08907` x = -d: t = (inside's distance << 15) / both's in Q15, an overflow ±7FFFh by the INT 0 handler
+  `+087D4`; values moved by (difference × t) >> 15) up to four rounds, projected (× half / depth + centre);
+  `+08AF2`: filled unlit (DS:AFEE 0: `+08B80`) from the top corner, edges `+08A60` (back) and `+089CE` (on)
+  in 16.16, each row xL to xR with u, v stepped by their spans / width, the texel (v & FFC0h) + (u >> 8); a
+  row with xR < xL leaves the row pointer at xL (the next rows shift); the last row isn't drawn.
+- The near face's first placed column's depth (DS:BAAA, `near_face_depth`) is set only when a column is
+  placed: a face with none placed (a platform's side at the left edge) projects its edges at the last
+  face's. It is the presentation's own state (`[[present]]`).
 - The game menu (`game_menu` +2542A, in the hotkeys, before the compass): the font DS:102C's (`+09AE6`; the
   start-up's third, arenafnt.dat), OP.IMG read whole (DS:5B49, +25447) and drawn (`+0582C`: stored, at its
   header's (0, 0), 320 x 147; the clip is the whole screen then, `+0A606` having restored it); the volumes
@@ -288,8 +312,9 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   compass, from the camera of the scene before the pass (`moved_position`, `player_angle`: the view is drawn
   before the player moves) and the textures the INF names. `rrc compare cell --transplant 1 --feed
   level.flats,hit_effects`: the screen matches at ticks 2 to 17 (the player faces a wall, near: `+0BBB6`);
-  tick 18, the game menu, and the gauges match too, and the still flats from tick 100: to tick 111. At 112 a
-  raised platform's top shows (`+0CB20` → `+0CBFF` → `+0B2E5` → `+0FF26`). From `--transplant 19` too (the pointer, the floor and the ceiling drawn); at 100 a flat shows
+  tick 18, the game menu, and the gauges match too, the still flats from tick 100 and a raised platform at
+  112: to tick 112. At 113 the cell's text shows over the view (`+00605` → `+05368`). From `--transplant 19`
+  too (the pointer, the floor and the ceiling drawn); at 100 a flat shows
   (`+0C2CE`, `+44C9E`).
 - What the walk doesn't draw yet is `unported` where it would: the floor and the ceiling (`+0D4B4`), the pits
   (`+0D0A1`), the flats and creatures (`+0CFBA`, `+0C032`), raised platforms and their caps, doors opening,

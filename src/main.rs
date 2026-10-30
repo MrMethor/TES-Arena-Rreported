@@ -19,6 +19,7 @@ mod creatures;
 mod interface;
 mod movement;
 mod planes;
+mod polygons;
 mod random;
 mod texts;
 mod textures;
@@ -311,6 +312,11 @@ struct Level {
     light_count: u16,
     /// `wall_height`: the walls' height (their top at its negative).
     wall_height: u16,
+    /// Raised platforms' heights (`box_heights`), and their caps' and sides' textures (`box_caps`,
+    /// `box_sides`), as the INF loader sets them.
+    box_heights: Vec<u16>,
+    box_caps: Vec<u8>,
+    box_sides: Vec<u8>,
 }
 
 impl Arena {
@@ -378,6 +384,9 @@ impl Simulation for Arena {
             width: header_word(&self.level, 21),
             height: header_word(&self.level, 23),
             wall_height: self.level.wall_height as i16,
+            box_heights: &self.level.box_heights,
+            box_caps: &self.level.box_caps,
+            box_sides: &self.level.box_sides,
             distance: self.sight.distance,
             flags: self.flags.world,
             flags2: self.flags.world2,
@@ -618,19 +627,22 @@ struct Screen {
     /// (`water_frame`, 0 to 4).
     animations: [Option<Vec<u8>>; 2],
     water_frame: u8,
+    /// The near face's first placed column's depth (DS:BAAA), which a face with none placed reuses.
+    near_depth: i16,
     compass: Option<interface::Compass>,
     menu: Option<interface::Menu>,
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
-    /// From a transplant or a resume (D110): the off-screen buffer (`view_buffer`) and the liquid's frame
-    /// (`water_frame`), the original's.
+    /// From a transplant or a resume (D110): the off-screen buffer (`view_buffer`), the liquid's frame
+    /// (`water_frame`) and the near face's kept depth (`near_face_depth`), the original's.
     fn given(&mut self, own: rrc_runtime::serde_json::Value) -> Result<(), String> {
         let bytes = |v: &rrc_runtime::serde_json::Value| -> Option<Vec<u8>> {
             v.as_array()?.iter().map(|b| b.as_u64().map(|b| b as u8)).collect()
         };
         self.buffer = bytes(&own["view_buffer"]).ok_or("view_buffer: not bytes")?;
         self.water_frame = own["water_frame"].as_u64().ok_or("water_frame: not a number")? as u8;
+        self.near_depth = own["near_face_depth"].as_i64().ok_or("near_face_depth: not a number")? as i16;
         Ok(())
     }
 
@@ -694,6 +706,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             width: header_word(level, 21),
             height: header_word(level, 23),
             wall_height: level.wall_height as i16,
+            box_heights: &level.box_heights,
+            box_caps: &level.box_caps,
+            box_sides: &level.box_sides,
             distance: scene.sight.distance,
             flags: scene.flags.world,
             flags2: scene.flags.world2,
@@ -751,6 +766,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             dark: scene.sight.dark.first().copied().unwrap_or(0),
             dither: DITHER,
             unlit,
+            near_depth: &mut self.near_depth,
         };
         let mut walk = view::Walk::new(cells, eye, painter);
         walk.sprites = Some(view::Sprites {

@@ -446,3 +446,19 @@ at = "music_volume"
 [[map]]
 field = "settings.sound_volume"
 at = "sound_volume"
+
+[[map]]
+field = "level.box_heights"
+at = "box_heights"
+
+[[map]]
+field = "level.box_caps"
+at = "box_caps"
+
+[[map]]
+field = "level.box_sides"
+at = "box_sides"
+
+[[present]]
+field = "near_face_depth"
+at = "near_face_depth"
