@@ -59,6 +59,15 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   (BB00) or out of the clip's columns (the light moves on there only); the top likewise, the bottom t × dbottom
   >> 12 + bottom0; the light A85E += A860, its level (>> 8): 14 and up passed over, 13 (not transparent) drawn
   dark (`+0B7DC`), else the tables BAE6 = BAE8 = level × 256 + BAF4 (F000h: 13 tables at the segment's top).
+- `+0BBB6`, a near face (read to +0BD50): perspective-correct. DS:92A0.. (`collision_grid`'s bytes, reused as
+  scratch: 199 dwords set to FFFFFFFFh) becomes a table of each screen column's texture column; DS:BA81 = 1
+  (the first column not placed yet). For each of the face's texture columns (BAFC >> 6 of them, +1): its
+  lateral position BA90:BA92 (BAC4 << 12, stepped by BA88 = (BAB8 << 12) / columns) and depth BA94 ((BAC6 +
+  30) << 12, stepped by BA8C = (BABA << 12) / columns) give the screen x = (lateral >> 12) × DS:CCF4 /
+  (depth >> 12) + DS:C3D6; the first placed (BAA8, clipped to the clip's left) keeps the depth in BAAA; from
+  there each x's entry (x - BAA8) is DI, the texture column (from BAAC, + BAAE each), gaps filled back to the
+  last entry; past the clip's right, the table runs to its edge; at the end, to the face's right corner
+  ([si+4]). BAB0: the table's length (none: done). Then `+0E032` (BA9C, BA9E, BAAA): to be read.
 - The texture segment (DS:9030, an EMS page frame: E000h) holds the textures and the light tables, which the
   presentation must load as the original does (the INF's textures, NORMAL.LGT): to be read.
 
@@ -80,7 +89,9 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   screen first differs at tick 2 (41105 pixels, the view).
 - Ported (`src/view.rs`, ahead of its callers, tested): the column drawer `+0B835`, a far face's set-up and
   columns `+0AFD6` and `+0AE59`, the copy `+0A7B4` (its plain path).
-- Next: `+0B7DC` (a dark column), `+0BBB6` (a near face: it drew tick 2's first pixel), then up the chain:
+- Next: `+0BBB6`'s rest (from +0BD50, `rrc show ACD.EXE+0BBB6 --asm`), `+0E032`, `+0B7DC` (a dark column);
+  then up the chain, where a face's corners and 3D placement (BAC4, BAC6, BAB8, BABA, BAAC, BAAE, BAFC,
+  BAFE, BA9C, BA9E) are made:
   `+0B210` / `+0B1AD` (the face records), `+0D27A`, `+0AC13`, `+0AE0D`, `+093BC`, `+0B049`, `+0ADD4`,
   `+0E032`, `+0B649`.. `+0B7A9` (`rrc pass cell --tick 2 --in ACD.EXE+0CC63 --depth 8` for the order), and
   what fills the texture segment.
