@@ -425,6 +425,12 @@ at = "wall_height"
 field = "sight.liquid"
 at = "liquid_seen"
 
-[[map]]
-field = "sight.water_frame"
+# The presentation's own state (Rrecreate D110): given at a transplant or a resume.
+
+[[present]]
+field = "view_buffer"
+at = "view_buffer"
+
+[[present]]
+field = "water_frame"
 at = "water_frame"

@@ -106,3 +106,4 @@ ACD.EXE+49213	water_frame		u8	agent:claude-opus-5-5	0.8	the frame of the liquid'
 ACD.EXE+49DA1	locks_held	1	u8	agent		ACD.EXE+28D25: nonzero, a door with a lock stays shut (the carry), key or not
 ACD.EXE+49DA2	collision_shapes	1024		agent		four 16 x 16 shapes (+0FB81 picks): full, a flat's diamond, the two diagonals; static
 ACD.EXE+4A1B8	collision_neighbours	108		agent		two tables of 9 (columns, rows, map offset): the 3 x 3 cells whose shapes +0FB3A stamps, shifted by 11 sub-cells (13 for creatures, E3A1 set); static
+ACD.EXE+50340	view_buffer		u8[64000]	agent:claude-opus-5-5	0.8	the 3D view's off-screen buffer, the whole screen (its segment at DS:A900): the view, the compass and the pointer are drawn into it, +0A7B4 copies the view's rectangle to A000; the game menu draws there too

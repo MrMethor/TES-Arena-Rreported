@@ -152,9 +152,10 @@ original's events (`docs/porting.md`, "Frames and sound"); the cell session is r
 --feed level.flats,hit_effects` matches the state, and the screen at ticks 2 to 17; tick 18 is the game menu
 (a picture drawn in the pass's wait for a click). From `--transplant 19` the screen matches to tick 99; at
 100 the first flat shows (`+0C032`: the actors' per-column lists at DS:D330; `+0C0CE`, `+0C0F1`, `+0C2CE`,
-`+078A8`, `+44C9E`). `notes/view.md` has the renderer as read and what is left. A gap for the toolkit: a
-presentation's own state at a transplant (the off-screen buffer, the lights' cache `+0E12E`) isn't given; the
-port takes the screen for the buffer. The plan: port the view's drawing into the buffer (walls, floor and
+`+078A8`, `+44C9E`). `notes/view.md` has the renderer as read and what is left. A transplant gives the
+presentation the original's own state (Rrecreate D110, `mapping.toml`'s `[[present]]`): the off-screen buffer
+`view_buffer` and `water_frame`; the lights' cache (`+0E12E`: DS:C8ED, C3DC, C3DE) is next once the level's
+lights are mapped. The plan: port the view's drawing into the buffer (walls, floor and
 ceiling, then the flats and creatures, the light), then what is drawn over it (the compass, the cursor, the
 status bar's changes, message boxes), each as the comparison names it; the scene the simulation shows
 grows with it. Then the view's hooks and feeds go (`level.flats`, `hit_effects`, `view_*`), the sound (the

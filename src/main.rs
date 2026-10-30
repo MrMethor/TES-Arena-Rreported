@@ -86,8 +86,6 @@ struct Sight {
     dark: Vec<u8>,
     /// `liquid_seen`: the liquid the view's walks last passed over (0 the first, 1 the second, 2 another).
     liquid: u8,
-    /// `water_frame`: the liquid's animation's frame under the floor, 0 to 4.
-    water_frame: u8,
 }
 
 /// The liquids' animations' first EMS page (DS:C8F2; nothing writes it): negative, none.
@@ -353,11 +351,7 @@ impl Simulation for Arena {
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = view_position(&self.player);
         self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
-        // The view's walks: the liquid's frame under the floor (+0DEA8, from the liquid the last pass saw),
-        // and the liquid this pass's walks pass over (+0CAB6).
-        if self.sight.liquid != 0 && (rrc_runtime::original::program().bytes(WATER_PAGE, 1)[0] as i8) >= 0 {
-            self.sight.water_frame = (self.sight.water_frame + 1) % 5;
-        }
+        // The view's walks: the liquid they pass over (+0CAB6), which the logic reads too.
         let cells = view::Cells {
             map: self.map.as_deref().unwrap_or(&[]),
             floor: self.floor.as_deref().unwrap_or(&[]),
@@ -587,14 +581,26 @@ struct Screen {
     /// The camera the next pass draws from: the scene's as it begins; and the liquid seen then.
     camera: Option<view::Camera>,
     liquid: u8,
-    /// The liquids' animations (water, lava), read when first shown.
+    /// The liquids' animations (water, lava), read when first shown, and the frame under the floor
+    /// (`water_frame`, 0 to 4).
     animations: [Option<Vec<u8>>; 2],
+    water_frame: u8,
     compass: Option<interface::Compass>,
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
-    fn start(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, _given: bool) {
-        self.buffer = frame.pixels.clone();
+    /// From a transplant or a resume (D110): the off-screen buffer (`view_buffer`) and the liquid's frame
+    /// (`water_frame`), the original's.
+    fn given(&mut self, own: rrc_runtime::serde_json::Value) -> Result<(), String> {
+        let bytes = |v: &rrc_runtime::serde_json::Value| -> Option<Vec<u8>> {
+            v.as_array()?.iter().map(|b| b.as_u64().map(|b| b as u8)).collect()
+        };
+        self.buffer = bytes(&own["view_buffer"]).ok_or("view_buffer: not bytes")?;
+        self.water_frame = own["water_frame"].as_u64().ok_or("water_frame: not a number")? as u8;
+        Ok(())
+    }
+
+    fn start(&mut self, scene: &Scene, _frame: &mut rrc_runtime::present::Frame, _given: bool) {
         self.camera = Some(scene.camera);
         self.liquid = scene.sight.liquid;
     }
@@ -670,9 +676,11 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         } else if (program.bytes(WATER_PAGE, 1)[0] as i8) < 0 {
             planes::Background::Nothing
         } else {
+            // +0DEA8: the next of the animation's 5 frames.
+            self.water_frame = (self.water_frame + 1) % 5;
             let water = liquid == 1 || world & 4 != 0;
             let animation = self.animations[usize::from(!water)].get_or_insert_with(|| textures::animation(water));
-            let at = usize::from(scene.sight.water_frame) * textures::FRAME;
+            let at = usize::from(self.water_frame) * textures::FRAME;
             planes::Background::Picture(animation.get(at..).unwrap_or(&[]))
         };
         let lights_at = eye.lights.near.clone();

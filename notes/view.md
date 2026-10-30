@@ -260,7 +260,9 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   (`+0D0A1`), the flats and creatures (`+0CFBA`, `+0C032`), raised platforms and their caps, doors opening,
   the second layer, a cell's own light, the level's lights.
 - The view's state the port now maps (`sight`): `view_distance`, `light_levels`, `light_radius`,
-  `dark_colours`; `level.light_count`. The walls' heights are world_loop's constants (+0A275); the focal
+  `dark_colours`, `liquid_seen` (the logic reads it too); `level.light_count`, `level.wall_height`. The
+  presentation's own (`[[present]]`, Rrecreate D110), given at a transplant: `view_buffer` (ACD.EXE+50340, the
+  whole screen) and `water_frame`. The walls' heights are world_loop's constants (+0A275); the focal
   lengths, the centre's shift, the first texture page and the dither's step are the program's (nothing
   writes them).
 - Ported (`src/view.rs`, ahead of its callers): the column drawer `+0B835`, a far face's set-up and columns
