@@ -214,6 +214,105 @@ impl Stepper {
     }
 }
 
+/// `+093BC`: (x, y), relative to the camera, as it sees them at `angle` (0 to 511): lateral and depth. The
+/// sine table (ACD.EXE+46A3C, 640 words) gives the angle's sine and, a quarter turn on, its cosine; x and y
+/// are doubled (16-bit), and each product's high word kept.
+pub fn rotate(sines: &[i16], angle: u16, x: i16, y: i16) -> (i16, i16) {
+    let a = usize::from(angle);
+    let (sin, cos) = (sines[a], sines[a + 128]);
+    let (x, y) = (x.wrapping_mul(2), y.wrapping_mul(2));
+    let high = |a: i16, b: i16| ((i32::from(a) * i32::from(b)) >> 16) as i16;
+    // `neg` of -8000h overflows, and the code makes it 7FFFh.
+    let minus_sin = if sin == i16::MIN { i16::MAX } else { -sin };
+    (high(x, cos).wrapping_add(high(y, minus_sin)), high(x, sin).wrapping_add(high(y, cos)))
+}
+
+/// Which side of a point another is, as `+0AE0D` and `+0B7A9` say it (C0h east, else 40h, in CH; 80h south
+/// in CL), matching a direction (0 to 3, × 40h).
+fn faces(x: i16, y: i16, from: (i16, i16), direction: u8) -> bool {
+    let ch: u8 = if x.wrapping_sub(from.0) < 0 { 0x40 } else { 0xC0 };
+    let cl: u8 = if y.wrapping_sub(from.1) < 0 { 0x80 } else { 0 };
+    ch == direction || cl == direction
+}
+
+/// A quad's midpoint, as the code takes it ((a + b) >> 1, 16-bit).
+fn midpoint(a: i16, b: i16) -> i16 {
+    ((a as u16).wrapping_add(b as u16) >> 1) as i16
+}
+
+/// The level's lights and how they light a face (`+0B649` and below): the lights (x, y, radius) at DS:C3DE
+/// and at DS:BBCC, the levels C8E7 (the most), C8E9 (one reaching it), C8EB (out of range), how much dimmer a
+/// light behind a face is (DS:BB02: 8, 2 with `world_flags` & 4).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Lights {
+    pub near: Vec<(i16, i16, u16)>,
+    pub more: Vec<(i16, i16, u16)>,
+    pub most: u16,
+    pub reaching: u16,
+    pub dark: u16,
+    pub behind: u16,
+}
+
+impl Lights {
+    /// `+0B777`: a light's level at `distance` within `radius`: 0 within half of it, else past it by steps
+    /// of (half / 13, at least 1), from 1; dark beyond the radius or at the most.
+    fn level(&self, distance: u16, radius: u16) -> u16 {
+        if distance > radius {
+            return self.dark;
+        }
+        let half = radius >> 1;
+        let Some(past) = distance.checked_sub(half) else { return 0 };
+        let step = (half / 13).max(1);
+        let level = past / step + 1;
+        if level >= self.most { self.dark } else { level }
+    }
+
+    /// `+0B720` over `lights`, their flags (behind the face) in turn: the least level, carried in `least`
+    /// (DS:BAFA); returned, or C8E9 if it reaches the most.
+    fn least(&self, lights: &[(i16, i16, u16)], behind: &[bool], x: i16, y: i16, least: &mut u16) -> u16 {
+        for (&(lx, ly, radius), &back) in lights.iter().zip(behind) {
+            let (dx, dy) = (x.wrapping_sub(lx).unsigned_abs(), y.wrapping_sub(ly).unsigned_abs());
+            let (small, large) = if dx <= dy { (dx, dy) } else { (dy, dx) };
+            let mut level = self.level((small >> 2).wrapping_add(large), radius);
+            if back {
+                level = level.wrapping_add(self.behind);
+                if level >= self.most {
+                    level = self.reaching;
+                }
+            }
+            if *least > level {
+                *least = level;
+            }
+        }
+        if *least >= self.most { self.reaching } else { *least }
+    }
+
+    /// `+0B6EB`: the light at a point, the least over both lists (`+0B720`, the least carried from the first
+    /// to the second, from 14).
+    fn at(&self, flags: &[bool], x: i16, y: i16) -> u16 {
+        let mut least = 14;
+        let (near, more) = flags.split_at(self.near.len().min(flags.len()));
+        let first = self.least(&self.near, near, x, y, &mut least);
+        if self.more.is_empty() {
+            return first;
+        }
+        first.min(self.least(&self.more, more, x, y, &mut least))
+    }
+
+    /// `+0B649` (its usual path): a face's light from its world corners (x0, y0) and (x1, y1) and its
+    /// direction (DS:CCF8): the first corner's level (8.8) and the span to the second's. The lights behind it
+    /// (`+0B6AB`, `+0B7A9`) are dimmer; with no direction (-1) or `no_sides` (DS:CB37 = 0Dh), none is.
+    pub fn face(&self, corners: [(i16, i16); 2], direction: i16, no_sides: bool) -> (u16, i16) {
+        let middle = (midpoint(corners[0].0, corners[1].0), midpoint(corners[0].1, corners[1].1));
+        let side = ((direction as u8) << 6) as u8;
+        let behind = |&(x, y, _): &(i16, i16, u16)| direction != -1 && !no_sides && faces(x, y, middle, side);
+        let flags: Vec<bool> = self.near.iter().chain(&self.more).map(behind).collect();
+        let first = self.at(&flags, corners[0].0, corners[0].1);
+        let second = self.at(&flags, corners[1].0, corners[1].1);
+        (first << 8, second.wrapping_sub(first) as i16)
+    }
+}
+
 /// How the view projects: the horizontal and vertical focal lengths (DS:CCF4, CCF6), the view's centre
 /// column (DS:C3D6), the horizon's row (DS:C3D8).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -230,6 +329,29 @@ impl Projection {
     pub fn heights(&self, top: i16, bottom: i16, depth: i16) -> (i16, i16) {
         let scale = |h: i16, focal: i16| ((i32::from(h) * i32::from(focal)) / i32::from(depth)) as i16;
         (scale(top, self.focal_x), scale(bottom, self.focal_y))
+    }
+
+    /// `+0ADD4`: a corner (lateral, z, depth) on the screen; none beyond 3500 either side. At the near
+    /// plane (depth 30) a lateral within 30 is pushed out to 30 (-30 on the left).
+    pub fn corner(&self, lateral: i16, z: i16, depth: i16) -> Option<(i16, i16)> {
+        let mut lateral = lateral;
+        if lateral >= 0 {
+            if lateral as u16 >= 0xDAC {
+                return None;
+            }
+            if depth == 30 && lateral <= 30 {
+                lateral = 30;
+            }
+        } else {
+            if lateral < -3500 {
+                return None;
+            }
+            if depth == 30 && lateral >= -30 {
+                lateral = -30;
+            }
+        }
+        let (x, y) = self.heights(lateral, z, depth);
+        Some((x.wrapping_add(self.centre), y.wrapping_add(self.horizon)))
     }
 }
 
@@ -443,6 +565,30 @@ pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_point_turns_with_the_camera() {
+        // A sine table of 640 words: sin at 0 is 0, cos (a quarter turn on) 16384 (a half).
+        let mut sines = vec![0i16; 640];
+        sines[128] = 16384;
+        sines[256] = 0;
+        // At angle 0: x' = hi(2x × cos) = x / 2, y' = hi(2y × cos) = y / 2.
+        assert_eq!(rotate(&sines, 0, 100, -60), (50, -30));
+        let p = Projection { focal_x: 160, focal_y: 160, centre: 160, horizon: 73 };
+        assert_eq!(p.corner(10, -50, 30), Some((160 + 160, 73 - 266)), "pushed out to 30 at the near plane");
+        assert_eq!(p.corner(4000, 0, 100), None);
+    }
+
+    #[test]
+    fn a_face_is_lit_by_the_nearest_light() {
+        let lights = Lights { near: vec![(0, 0, 1300)], more: vec![], most: 13, reaching: 13, dark: 14, behind: 8 };
+        // Within half the radius: level 0; 650 + 50 × 2 past it at steps of 50: level 3.
+        assert_eq!(lights.level(600, 1300), 0);
+        assert_eq!(lights.level(750, 1300), 3);
+        assert_eq!(lights.level(1301, 1300), 14, "out of range");
+        let (level, span) = lights.face([(0, 100), (0, 750)], -1, false);
+        assert_eq!((level, span), (0, 3));
+    }
 
     #[test]
     fn a_face_s_columns_follow_its_edges() {

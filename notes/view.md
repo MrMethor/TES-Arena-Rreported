@@ -149,10 +149,15 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 - The presentation (`Screen`, `src/main.rs`) keeps the screen given at the transplant and draws nothing: the
   screen first differs at tick 2 (41105 pixels, the view).
 - Ported (`src/view.rs`, ahead of its callers): the column drawer `+0B835`, a far face's set-up and columns
-  `+0AFD6` and `+0AE59`, a near face `+0BBB6`, `+0E032`, `+0B7DC`, the copy `+0A7B4` (its plain path).
+  `+0AFD6` and `+0AE59`, a near face `+0BBB6`, `+0E032`, `+0B7DC`, the copy `+0A7B4` (its plain path), the
+  rotation `+093BC` (`rotate`), a corner's projection `+0ADD4` (`Projection::corner`), a face's light
+  `+0B649` with `+0B6AB`, `+0B6EB`, `+0B720`, `+0B777`, `+0B7A9` (`Lights::face`).
   `collision_grid` (DS:929E) is the near face's scratch too; `move_player` rebuilds it after the view.
-- Next, up the chain, where a face's corners and 3D placement (BAC4, BAC6, BAB8, BABA, BAAC, BAAE, BAFC,
-  BAFE, BA9C, BA9E, BA98, BA86, A85E, CS:AA9E/AAA0) are made:
+- Next: `+0B049` (the near clip), then `+0AC13` itself (the facing test `faces` is ported), `+0D27A` and
+  `+0D0A1` (a cell side's quad), `+0CB20`, `+0CC63`; the view's set-up in the pass (`+0E12E`: the lights'
+  count; `world_loop` +0A2EF: the first light; `+0A5D1`: the centre and the horizon; `+00390`: the levels
+  C8E7..); the textures' EMS pages (DS:C8F0, `+0EC03` loads them) and the light tables at F000h; then where a
+  face's remaining globals are made (BAFC, BAFE, BA86, CS:AA9E/AAA0):
   `+0B210` / `+0B1AD` (the face records), `+0D27A`, `+0AC13`, `+0AE0D`, `+093BC`, `+0B049`, `+0ADD4`,
   `+0E032`, `+0B649`.. `+0B7A9` (`rrc pass cell --tick 2 --in ACD.EXE+0CC63 --depth 8` for the order), and
   what fills the texture segment.
