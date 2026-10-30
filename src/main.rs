@@ -752,7 +752,14 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             dither: DITHER,
             unlit,
         };
-        view::Walk::new(cells, eye, painter).walls();
+        let mut walk = view::Walk::new(cells, eye, painter);
+        walk.sprites = Some(view::Sprites {
+            records: &level.flats,
+            base: level.flat_base,
+            pictures: &textures.flats,
+            lights: &textures.sprite_lights,
+        });
+        walk.walls();
         // move_player's input_frame: the gauges, on the screen and in the buffer.
         interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);
         // command_keys, after move_player: the hotkeys' game menu, which ends copying the whole buffer to the

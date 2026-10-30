@@ -379,6 +379,11 @@ impl Lights {
         first.min(self.least(&self.more, more, x, y, &mut least))
     }
 
+    /// `+0B6EB` with no light behind (DS:C997 cleared): the light at a point, as a flat takes it (+0C861).
+    pub fn plain(&self, x: i16, y: i16) -> u16 {
+        self.at(&vec![false; self.near.len() + self.more.len()], x, y)
+    }
+
     /// `+0B649` (its usual path): a face's light from its world corners (x0, y0) and (x1, y1) and its
     /// direction (DS:CCF8): the first corner's level (8.8) and the span to the second's. The lights behind it
     /// (`+0B6AB`, `+0B7A9`) are dimmer; with no direction (-1) or `no_sides` (DS:CB37 = 0Dh), none is.
@@ -800,6 +805,105 @@ impl Painter<'_> {
     }
 }
 
+/// `+078A8` with `+07A2B`'s rows (8 bits a pixel): a picture of `size` (its width's low byte the stride)
+/// scaled to `on` (width, height) at `at` (left, top) in the buffer, by 8.8 steps of the picture over the
+/// screen (none at 4 or less: nothing drawn), clipped to `clip` (its right and bottom drawn), its colour 0 left
+/// out when `transparent`, from the right when `mirrored`, through `light` (a table) when lit. A row's source
+/// is the step's integer byte, a column's moves by the steps' integer parts (a jump of 128 or more backwards,
+/// as `add si, imm8` takes it).
+#[allow(clippy::too_many_arguments)]
+pub fn sprite(
+    buffer: &mut [u8],
+    pixels: &[u8],
+    size: (u16, u16),
+    at: (i16, i16),
+    on: (i16, i16),
+    clip: &Clip,
+    transparent: bool,
+    mirrored: bool,
+    light: Option<&[u8]>,
+) {
+    let (stride, rows_in) = (size.0 & 0xFF, size.1 & 0xFF);
+    let ((mut left, mut top), (mut width, mut height)) = (at, on);
+    if width <= 0 || height <= 0 {
+        return;
+    }
+    let x_step = ((u32::from(stride) << 8) / u32::from(width as u16)) as u16;
+    if x_step <= 4 {
+        return;
+    }
+    let y_step = ((u32::from(rows_in) << 8) / u32::from(height as u16)) as u16;
+    if y_step <= 4 {
+        return;
+    }
+    let (mut x0, mut y0) = (0u16, 0u16);
+    if top < clip.top {
+        let d = clip.top.wrapping_sub(top);
+        height = height.wrapping_sub(d);
+        if height <= 0 {
+            return;
+        }
+        top = clip.top;
+        y0 = (d as u16).wrapping_mul(y_step);
+    }
+    let over = top.wrapping_add(height).wrapping_sub(1).wrapping_sub(clip.bottom);
+    if over > 0 {
+        height = height.wrapping_sub(over);
+        if height <= 0 {
+            return;
+        }
+    }
+    if left < clip.left {
+        let d = clip.left.wrapping_sub(left);
+        width = width.wrapping_sub(d);
+        if width <= 0 {
+            return;
+        }
+        left = clip.left;
+        x0 = (d as u16).wrapping_mul(x_step);
+    }
+    let over = left.wrapping_add(width).wrapping_sub(1).wrapping_sub(clip.right);
+    if over > 0 {
+        width = width.wrapping_sub(over);
+        if width <= 0 {
+            return;
+        }
+    }
+    let first = u16::from((x0 >> 8) as u8);
+    let start = if mirrored { stride.wrapping_sub(first).wrapping_sub(1) } else { first } as i32;
+    let mut y_acc = y0;
+    for r in 0..usize::from(height as u8) {
+        let row = i32::from((y_acc >> 8) as u8) * i32::from(stride);
+        let (mut column, mut x_acc) = (start, x0);
+        let to = (top as usize + r) * WIDTH + left as usize;
+        for j in 0..width as usize {
+            let texel = pixels.get((row + column).max(0) as usize).copied().unwrap_or(0);
+            if !(transparent && texel == 0) {
+                let colour = light.map_or(texel, |t| t.get(usize::from(texel)).copied().unwrap_or(0));
+                if let Some(p) = buffer.get_mut(to + j) {
+                    *p = colour;
+                }
+            }
+            let before = (x_acc >> 8) as u8;
+            x_acc = x_acc.wrapping_add(x_step);
+            let moved = ((x_acc >> 8) as u8).wrapping_sub(before);
+            let moved = if x_step < 0x100 || moved == 1 { i32::from(moved) } else { i32::from(moved as i8) };
+            column += if mirrored { -moved } else { moved };
+        }
+        y_acc = y_acc.wrapping_add(y_step);
+    }
+}
+
+/// The flats the walk draws: their records (`flat_records`, 5 bytes by flat number: its height offset, ...,
+/// its flags), the level's first (`flat_base`), their pictures from it on, the tables they are lit through
+/// (DS:CCC2's block).
+pub struct Sprites<'a> {
+    pub records: &'a [u8],
+    pub base: u16,
+    pub pictures: &'a [crate::textures::Flat],
+    pub lights: &'a [u8],
+}
+
 /// `+0D27A`'s table of a side's corners from its cell's origin (DS:D74A): x0, x1, y0, y1 for the sides 0 to
 /// 3; the same for a face that faces no way (+20h); a diagonal's (+40h).
 const SIDES: u32 = 0x4914A;
@@ -914,6 +1018,8 @@ pub struct Walk<'a, 'b> {
     door: u8,
     open: u16,
     placing: Placing,
+    /// The flats, when the presentation has them.
+    pub sprites: Option<Sprites<'a>>,
 }
 
 impl<'a, 'b> Walk<'a, 'b> {
@@ -937,6 +1043,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             door: 0,
             open: 0,
             placing: PLACED,
+            sprites: None,
         }
     }
 
@@ -989,7 +1096,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
         let floor = self.cells.floor.get(usize::from(at / 2)).copied().unwrap_or(0);
         if floor & 0xFF != 0 {
-            crate::unported("a flat on the floor (+0CFBA)");
+            self.floor_flat(at, floor);
         }
         if self.cells.flags & 0x20 == 0 {
             crate::unported("a pit's sides (+0D0A1)");
@@ -1063,6 +1170,10 @@ impl<'a, 'b> Walk<'a, 'b> {
             }
             8 => {
                 self.handled = 1;
+                // +0CF96: a creature's place (bit 1: its wake is the step's, D98's `view_wakes`), else a flat.
+                if hi & 2 == 0 {
+                    self.flat(lo, lo, 0);
+                }
                 return;
             }
             _ if !walls => return,
@@ -1150,6 +1261,113 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
         self.transparent = 0;
     }
+
+    /// `+0CFBA` from `+0C9FF` (ES the floor): a flat on the floor, its record tested by the map's low byte (as
+    /// the code reads it), drawn by the floor's: on a wall's cell one less and the walls' height up.
+    fn floor_flat(&mut self, at: u16, floor: u16) {
+        let map = self.cells.word(at);
+        let [lo, hi] = map.to_le_bytes();
+        let (index, height) = if map as i16 > 0 {
+            if lo != hi {
+                crate::unported("a flat on a raised platform (+0FCB9)");
+                return;
+            }
+            ((floor as u8).wrapping_sub(1), self.cells.wall_height)
+        } else {
+            (floor as u8, 0)
+        };
+        self.flat(lo, index, height);
+    }
+
+    /// `+0CFBA` in the walls' walk (`world_flags` & 20h; a record whose first byte is positive is the floor's
+    /// walk's), then `+0D18E`, `+0C0F1` and `+0C746`: flat `index` (from `flat_base`) at its cell's middle,
+    /// `height` up; none 20 or nearer, or 3000 aside and nearer than 500. Its record's first byte raises it (a
+    /// flag 20h hangs it from the walls' top); flag 4 makes it 4 times bigger, 40h twice, 8 unlit. Drawn
+    /// standing on its place, centred, through the light there (`+0B6EB`), colour 0 left out, the clip's
+    /// bottom a row up (+0D21B).
+    fn flat(&mut self, tested: u8, index: u8, height: i16) {
+        let Some(s) = &self.sprites else { return };
+        if self.cells.flags & 0x20 == 0 {
+            crate::unported("a flat in the floor's walk (+0CFBF)");
+            return;
+        }
+        let record = |n: u16, i: usize| s.records.get(5 * usize::from(n) + i).copied().unwrap_or(0);
+        if record(u16::from(tested).wrapping_add(s.base), 0) as i8 > 0 {
+            return;
+        }
+        let c = self.eye.camera;
+        let (x, y) = (((self.cell.0 << 7) + 0x40) as i16, ((self.cell.1 << 7) + 0x40) as i16);
+        let (lateral, depth) = rotate(self.eye.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y));
+        if depth <= 20 || (lateral.unsigned_abs() >= 3000 && (depth as u16) < 500) {
+            return;
+        }
+        // +0D18E
+        let n = u16::from(index).wrapping_add(s.base);
+        let Some(picture) = s.pictures.get(usize::from(n.wrapping_sub(s.base))).filter(|_| n >= s.base) else {
+            return;
+        };
+        let flags = record(n, 3);
+        let mut z = height.wrapping_neg().wrapping_add(i16::from(record(n, 0) as i8));
+        if flags & 0x20 != 0 {
+            z = z.wrapping_sub(self.cells.wall_height);
+        }
+        if picture.kind == b'D' || picture.kind == b'C' {
+            crate::unported("an animated flat (+0D1E8, +0C1E0)");
+            return;
+        }
+        let Some(bytes) = &picture.bytes else {
+            crate::unported("a flat whose file isn't there (not loaded: +0F25E)");
+            return;
+        };
+        if flags & 0x10 != 0 {
+            crate::unported("a flat drawn by +09546's rows (+0C166)");
+            return;
+        }
+        // +0C746
+        let (rx, rz, ry) = (x.wrapping_sub(c.x), z.wrapping_add(c.z), y.wrapping_sub(c.y));
+        let (lateral, mut depth) = rotate(self.eye.sines, c.angle, rx, ry);
+        if depth <= 20 {
+            return;
+        }
+        let p = self.painter.projection;
+        let (sx, sy) = p.heights(lateral, rz, depth);
+        let (mut left, mut top) = (sx.wrapping_add(p.centre), sy.wrapping_add(p.horizon));
+        if flags & 4 != 0 {
+            depth = ((depth as u16) >> 2) as i16;
+        }
+        let word = |at: usize| u16::from_le_bytes([bytes.get(at).copied().unwrap_or(0), bytes.get(at + 1).copied().unwrap_or(0)]);
+        let (mut w, mut h) = (word(4), word(6));
+        let size = (w, h);
+        if flags & 0x40 != 0 {
+            let scaled = |v: u16| ((u32::from(v) * 0x200) >> 8) as u16;
+            (w, h) = (scaled(w), scaled(h));
+        }
+        let (sw, sh) = p.heights(w as i16, h as i16, depth);
+        if sw <= 0 || sh <= 0 {
+            return;
+        }
+        left = left.wrapping_sub(((sw as u16) >> 1) as i16);
+        top = top.wrapping_sub(sh);
+        let clip = Clip { bottom: self.painter.clip.bottom.wrapping_sub(1), ..self.painter.clip };
+        if left.wrapping_add(sw) <= clip.left
+            || left.wrapping_sub(sw) >= clip.right
+            || top >= clip.bottom
+            || top.wrapping_add(sh) <= clip.top
+        {
+            return;
+        }
+        let light = if self.eye.unlit || flags & 8 != 0 {
+            None
+        } else {
+            let level = usize::from(self.eye.lights.plain(x, y));
+            s.lights.get(level * 256..level * 256 + 256)
+        };
+        let pixels = bytes.get(12..).unwrap_or(&[]);
+        sprite(self.painter.buffer, pixels, size, (left, top), (sw, sh), &clip, true, false, light);
+        if flags & 2 != 0 {
+            crate::unported("a flat's +0E37F (its record's flag 2)");
+        }
+    }
 }
 
 /// `+0A7B4` (its plain copy, DS:CB68 zero): the view's rectangle copied from the buffer to the screen.
@@ -1205,6 +1423,25 @@ mod tests {
         // The lights' test is the other way round: a light north of a north side is in front of it.
         assert!(!faces(64, 500, (64, 1000), 0));
         assert!(faces(64, 1500, (64, 1000), 0));
+    }
+
+    #[test]
+    fn a_flat_is_scaled_by_its_steps() {
+        // A 2 x 2 picture (1, 0 / 3, 4) at 4 x 4: each texel 2 x 2 (8.8 steps of 128), its 0 left out; from
+        // the right when mirrored; through a light table that adds 16.
+        let clip = Clip { left: 0, top: 0, right: 319, bottom: 145 };
+        let mut buffer = vec![9u8; WIDTH * 8];
+        sprite(&mut buffer, &[1, 0, 3, 4], (2, 2), (10, 1), (4, 4), &clip, true, false, None);
+        let row = |b: &[u8], y: usize| b[y * WIDTH + 10..y * WIDTH + 14].to_vec();
+        assert_eq!((row(&buffer, 1), row(&buffer, 3)), (vec![1, 1, 9, 9], vec![3, 3, 4, 4]));
+        let table: Vec<u8> = (0..=255u8).map(|t| t.wrapping_add(16)).collect();
+        let mut mirrored = vec![9u8; WIDTH * 8];
+        sprite(&mut mirrored, &[1, 0, 3, 4], (2, 2), (10, 1), (4, 4), &clip, true, true, Some(&table));
+        assert_eq!(row(&mirrored, 4), vec![20, 20, 19, 19]);
+        // Clipped at the left: the steps start where the clip cuts.
+        let mut clipped = vec![9u8; WIDTH * 8];
+        sprite(&mut clipped, &[1, 2, 3, 4], (2, 2), (-1, 1), (4, 4), &clip, true, false, None);
+        assert_eq!(clipped[WIDTH..WIDTH + 3].to_vec(), vec![1, 2, 2]);
     }
 
     #[test]

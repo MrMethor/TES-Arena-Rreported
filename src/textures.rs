@@ -122,15 +122,63 @@ pub fn pages(inf: &[u8], dark: u8) -> Textures {
             page
         })
         .collect();
-    Textures { pages, ceiling, ceiling_drawn }
+    Textures { pages, ceiling, ceiling_drawn, flats: flats(inf), sprite_lights: sprite_lights(dark) }
 }
 
 /// The level's textures in their pages, the ceiling's texture's offset in the page frame (DS:CB64), and
-/// whether the ceiling half is drawn (`*CEILING`'s third number zero: DS:CB5C clear).
+/// whether the ceiling half is drawn (`*CEILING`'s third number zero: DS:CB5C clear); the flats.
 pub struct Textures {
     pub pages: Vec<Vec<u8>>,
     pub ceiling: u16,
     pub ceiling_drawn: bool,
+    /// The flats' pictures, and the tables they are lit through.
+    pub flats: Vec<Flat>,
+    pub sprite_lights: Vec<u8>,
+}
+
+/// A flat's picture as `+0BED8` reads it into EMS, whole: an IMG (its header, then its pixels), or an animation
+/// (by its extension's first letter: `D`, a DFA; `C`, a CFA). Some flats name no file there is (the
+/// creatures', `rat.dfa`, whose pictures their code reads by other names): none.
+pub struct Flat {
+    pub kind: u8,
+    pub bytes: Option<Vec<u8>>,
+}
+
+/// The flats of an INF's `@FLATS` section in order (`+0EC03`'s flats loop, `+0F22D`): each line that isn't a
+/// keyword (`*`: those mark the next flat), its first word a file (a leading `-` dropped), read whole
+/// (`+0BED8`). The flat's options on its line (Y, H, N, F, and another) are its record's (`flat_records`,
+/// the simulation's).
+pub fn flats(inf: &[u8]) -> Vec<Flat> {
+    let mut flats = Vec::new();
+    let mut inside = false;
+    for line in inf.split(|&b| b == b'\r') {
+        let start = line.iter().position(|&b| b > b' ').unwrap_or(line.len());
+        let line = &line[start..];
+        match line.first() {
+            None | Some(b'#') | Some(b'*') => {}
+            Some(b'@') => inside = line.get(3).map(|b| b & 0xDF) == Some(b'A'),
+            Some(_) if inside => {
+                let line = line.strip_prefix(b"-").unwrap_or(line);
+                let end = line.iter().position(|&b| b <= b' ').unwrap_or(line.len());
+                let file = name(&line[..end]);
+                let kind = file.split('.').nth(1).and_then(|e| e.bytes().next()).map_or(0, |b| b & 0xDF);
+                flats.push(Flat { kind, bytes: game_file(&file).ok() });
+            }
+            Some(_) => {}
+        }
+    }
+    flats
+}
+
+/// The light tables the flats are drawn through (DS:CCC2's block, `+0AAA2`): NORMAL.LGT's 13, then a 14th
+/// of 16 zeros and `dark` (DS:C3C6).
+pub fn sprite_lights(dark: u8) -> Vec<u8> {
+    let lgt = name(program().bytes(LIGHT_TABLES, 13));
+    let mut block = game_file(&lgt).unwrap_or_else(|e| panic!("the light tables: {e}"));
+    block.resize(LIGHT_TABLE_COUNT * 256, 0);
+    block.extend(std::iter::repeat_n(0, 16).chain(std::iter::repeat_n(dark, 240)));
+    block.resize(TEXTURE, 0);
+    block
 }
 
 /// The liquids' animations (DS:BA17 `waterani.rci`, DS:BA24 `lavaani.rci`), which `+0DFDB` reads into the
