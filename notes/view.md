@@ -201,6 +201,28 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   each face is drawn as it comes. Otherwise `+0B4F5` takes out faces the nearer ones cover (each corner
   inside a nearer wall's sure rectangle sets a bit of its +12h; all four: gone) and `+0B358` draws them,
   walls through `+0AB37`, flats (8765h at +16h) through `+0C0CE` / `+0D18E`, caps (8766h at +1Ah) `+0FF26`.
+- The floor and the ceiling (`src/planes.rs`): `+0D4B4`'s halves. The floor's: `+0DEA8` first (with
+  `liquid_seen` nonzero and DS:C8F2 not negative, the frame `water_frame` (one on, of 5, each such pass) of
+  `+0DFDB`'s animation, waterani.rci for liquid 1 or outdoors, else lavaani.rci, into the half's rows; with
+  it zero, the half dark), `+0DFA2` (the half above dark with the camera under the floor), the cells' walk
+  without 20h (pits, flats: not ported), then the rows (+0D5BB) with the camera above the floor. The
+  ceiling's (unless `world_flags` & 44h or DS:CB5C, the INF's `*CEILING`'s third number): with
+  `world_flags2` & 8 the half filled with C3C7, else its rows. +0D5BB: 16 rows about the horizon dark (unless
+  `world_flags` & 8004h), then from the 8th row out each row cast (`+0D78C`) from a table of the rows' ends
+  (`+0DA8E` the floor's, with the camera's height; `+0DB78` the ceiling's, with the walls' height less it, the
+  product's high word dropped; both for rows r = 2.. from the horizon: depth = height × CCF6 / r, the clip's
+  edges' laterals depth × (edge - centre) / CCF4, turned by 1FFh - the angle, halved), which the turns and
+  moves rebuild (`input_frame` +283F8, `turn_left`, `+0F9C4`: so the view draws with the last pass's). The
+  light along a row (`+0DC67`): 8 stretches of 40 pixels, the table at each end (`+0DD85`: from the 13th,
+  the least of each light's (max + min / 4 within the radius; within half of it the first, else (d - half)
+  × 13 / half), at most `light_levels`' first; tables DS:CCD2 = F010h + level × 100h) and the step between
+  ((end - start) / ((right - left) >> 4)), 32 bytes a row, a row's last end its next's start. `+0D78C`
+  (lit): u, v in 16.16 (halved units, from the camera's halved place), stepped two pixels a texel; the
+  floor: the cell under it (FLOR's high byte the texture's segment in the page frame, E0h the first) or
+  nothing at or past `floor_limit` (the background shows); the ceiling: DS:CB64's texture (the INF's
+  `*CEILING`'s next texture, else +21EE0's, the frame's first), a stretch at the 13th level at both ends (or
+  with no step) filled with 70h and u moved on by DS:D754, which `floor_limit` loaded into DX spoils (quirk
+  `ceiling_skip_fraction`). `*CEILING`'s first number is also the walls' height (`wall_height`, over 32).
 - The compass (command_keys' `+04D7C`, after the view, before `+0A7B4`): with `player_state` & 2000h and not
   `peaceful`, 32 × 7 of SLIDER.IMG (headerless, rows of 289; read whole, `+22B31`) from ((`player_angle` +
   E0h) & 1FFh) >> 1, at (144, 7) in the buffer; then COMPASS.IMG over it (`+05B08`: an IMG's stored pixels at
@@ -232,7 +254,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   before the player moves) and the textures the INF names. `rrc compare cell --transplant 1 --feed
   level.flats,hit_effects`: the screen matches at ticks 2 to 17 (the player faces a wall, near: `+0BBB6`);
   tick 18 is the game menu (its picture, the mouse pointer), drawn in the pass's wait for a click. From
-  `--transplant 19` it matches to tick 64 (the pointer drawn); at 65 the ceiling shows (`+0D78C`).
+  `--transplant 19` it matches to tick 99 (the pointer, the floor and the ceiling drawn); at 100 a flat shows
+  (`+0C2CE`, `+44C9E`).
 - What the walk doesn't draw yet is `unported` where it would: the floor and the ceiling (`+0D4B4`), the pits
   (`+0D0A1`), the flats and creatures (`+0CFBA`, `+0C032`), raised platforms and their caps, doors opening,
   the second layer, a cell's own light, the level's lights.
@@ -247,7 +270,6 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   with `+0E045`, `+0B145` (`Quad::clip`).
   `collision_grid` (DS:929E) is the near face's scratch too; `move_player` rebuilds it after the view.
 - Ported too: `+0AC13`, a world quad to a wall (`Eye::wall`, the facing test `+0AE0D` with it).
-- Next: the game menu's screen (tick 18); then, as the comparison reaches them, the floor and the ceiling
-  (`+0D4B4`'s walk without 20h and its rows: `+0DC67`, `+0DD85`, `+0DDAA`, `+0D78C`, `+0DEA8`, `+0DFA2`), the
-  flats and creatures (`+0C032`, `+0CFBA`, `+0D18E`, `+0C0CE`), the pits (`+0D0A1`), the caps (`+0CBFF`,
-  `+0B2E5`, `+0FF26`).
+- Next: the flats and creatures (`+0C032`, `+0CFBA`, `+0C2CE`, `+0D18E`, `+0C0CE`, `+44C9E`), then the game
+  menu's screen (tick 18), the pits (`+0D0A1`), the caps (`+0CBFF`, `+0B2E5`, `+0FF26`). The step computes
+  `liquid_seen` and `water_frame` (`view::liquid`: the walks' cells in order).

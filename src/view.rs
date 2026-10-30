@@ -800,9 +800,6 @@ impl Painter<'_> {
     }
 }
 
-/// The walls' top and height (DS:D80A, D80C), which world_loop sets on entering (+0A275).
-const WALL_TOP: i16 = -100;
-const WALL_HEIGHT: i16 = 100;
 /// `+0D27A`'s table of a side's corners from its cell's origin (DS:D74A): x0, x1, y0, y1 for the sides 0 to
 /// 3; the same for a face that faces no way (+20h); a diagonal's (+40h).
 const SIDES: u32 = 0x4914A;
@@ -810,12 +807,14 @@ const SIDES: u32 = 0x4914A;
 const PLACED: Placing = Placing { height: 0x40, row: 0 };
 
 /// The level as the view walks it: its cells (MAP1 and FLOR, 128 a row), its size (`level_header` +21,
-/// +23), how far the view reaches (`view_distance`), `world_flags` and `world_flags2`.
+/// +23), the walls' height (`wall_height`: their top at its negative, DS:D80A), how far the view reaches
+/// (`view_distance`), `world_flags` and `world_flags2`.
 pub struct Cells<'a> {
     pub map: &'a [u16],
     pub floor: &'a [u16],
     pub width: u16,
     pub height: u16,
+    pub wall_height: i16,
     pub distance: u16,
     pub flags: u16,
     pub flags2: u16,
@@ -826,6 +825,69 @@ impl Cells<'_> {
     fn word(&self, at: u16) -> u16 {
         self.map.get(usize::from(at / 2)).copied().unwrap_or(0)
     }
+}
+
+/// `+0C980`'s cells, from the camera's: in square rings from `distance` in (for a ring r and each a from 0
+/// to r: (a - r, -r), (r - a, -r), (r - a, r), (a - r, r), then, but for a = 0, (-r, a - r), (r, a - r)
+/// and, but for a = r, (r, r - a), (-r, r - a)), then the camera's own: the farthest first.
+pub fn rings(distance: u16) -> Vec<(i16, i16)> {
+    let mut cells = Vec::new();
+    for r in (1..=distance as i16).rev() {
+        for a in 0..=r {
+            cells.extend([(a - r, -r), (r - a, -r), (r - a, r), (a - r, r)]);
+            if a != 0 {
+                cells.extend([(-r, a - r), (r, a - r)]);
+                if a != r {
+                    cells.extend([(r, r - a), (-r, r - a)]);
+                }
+            }
+        }
+    }
+    cells.push((0, 0));
+    cells
+}
+
+/// The liquid the view's walks last pass over (+0CAB6, DS:CB5B), unless they pass none: a floor cell at
+/// or past `floor_limit`, 0 if its high byte is the limit's, 1 the next (or any, outdoors), else 2. The
+/// floor half's walk (`+0D4B4`: twice the distance with the camera at or above the floor; a half, under it,
+/// unless `world_flags` & 40h; none with `world_flags` & 4000h), then the walls' (the distance; twice it
+/// under the floor).
+pub fn liquid(cells: &Cells, camera: (u16, u16, i16), floor_limit: u16) -> Option<u8> {
+    let (cx, cy, z) = ((camera.0 >> 7) as i16, (camera.1 >> 7) as i16, camera.2);
+    let d = cells.distance;
+    let first = if cells.flags & 0x4000 != 0 {
+        None
+    } else if z >= 0 {
+        Some(d.wrapping_mul(2))
+    } else if cells.flags & 0x40 == 0 {
+        Some(d.wrapping_mul(2) >> 2)
+    } else {
+        None
+    };
+    let second = if z >= 0 { d } else { d.wrapping_mul(2) };
+    let mut seen = None;
+    for distance in first.into_iter().chain([second]) {
+        for (dx, dy) in rings(distance) {
+            let (x, y) = (dx.wrapping_add(cx), dy.wrapping_add(cy));
+            if x < 0 || y < 0 || x as u16 >= cells.width || y as u16 >= cells.height {
+                continue;
+            }
+            let at = ((y as u16) << 8).wrapping_add((x as u16) << 1);
+            let word = cells.floor.get(usize::from(at / 2)).copied().unwrap_or(0);
+            if word < floor_limit {
+                continue;
+            }
+            let (high, limit) = ((word >> 8) as u8, (floor_limit >> 8) as u8);
+            seen = Some(if high == limit {
+                0
+            } else if cells.flags & 4 != 0 || high == limit.wrapping_add(1) {
+                1
+            } else {
+                2
+            });
+        }
+    }
+    seen
 }
 
 /// The view's walk of the cells (`+0C980` and below) and what it keeps as it goes: the camera's cell
@@ -878,6 +940,12 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
     }
 
+    /// The walls' top and bottom (DS:D80A, D80A + D80C).
+    fn heights(&self) -> (i16, i16) {
+        let top = self.cells.wall_height.wrapping_neg();
+        (top, top.wrapping_add(self.cells.wall_height))
+    }
+
     /// world_loop's walk of the walls (+0A367 to +0A385): with the camera at or above the floor, at the
     /// view's distance and with `world_flags` | 20h (the walls drawn); then `+0C923`: the camera's cell, the
     /// cells.
@@ -893,28 +961,12 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.rings();
     }
 
-    /// `+0C980`: the cells in square rings from the farthest in (for a ring r and each a from 0 to r: (a - r,
-    /// -r), (r - a, -r), (r - a, r), (a - r, r), then, but for a = 0, (-r, a - r), (r, a - r) and, but for a
-    /// = r, (r, r - a), (-r, r - a)), then the camera's own. (With `world_flags` & 20h, `+0D39B` then looks
-    /// for the camera cell's text: the step's, Rrecreate D98's `view_cell_text`.)
+    /// `+0C980` (then, with `world_flags` & 20h, `+0D39B` looks for the camera cell's text: the step's,
+    /// Rrecreate D98's `view_cell_text`).
     fn rings(&mut self) {
-        for r in (1..=self.cells.distance as i16).rev() {
-            for a in 0..=r {
-                self.cell(a - r, -r);
-                self.cell(r - a, -r);
-                self.cell(r - a, r);
-                self.cell(a - r, r);
-                if a != 0 {
-                    self.cell(-r, a - r);
-                    self.cell(r, a - r);
-                    if a != r {
-                        self.cell(r, r - a);
-                        self.cell(-r, r - a);
-                    }
-                }
-            }
+        for (dx, dy) in rings(self.cells.distance) {
+            self.cell(dx, dy);
         }
-        self.cell(0, 0);
     }
 
     /// `+0C9FF`: a cell (dx, dy) from the camera's, if it is in the map and not the last one done: its walls.
@@ -930,7 +982,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
         (self.last, self.cell) = ((x, y), (x, y));
         let at = (y << 8).wrapping_add(x << 1);
-        (self.top, self.bottom) = (WALL_TOP, WALL_TOP + WALL_HEIGHT);
+        (self.top, self.bottom) = self.heights();
         self.walls_of(at);
         if self.cells.flags & 4 != 0 {
             crate::unported("the second layer's walls (world_flags & 4, +0CA7B)");
@@ -1042,7 +1094,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         if lo & 0xC0 != 0 {
             crate::unported("a cell's own light (+0D3F9)");
         }
-        (self.top, self.bottom) = (WALL_TOP, WALL_TOP + WALL_HEIGHT);
+        (self.top, self.bottom) = self.heights();
         if self.transparent == 3 {
             self.transparent = 2;
             let mut lower = i16::from(((hi & 0x0F) >> 1) << 3);

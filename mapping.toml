@@ -416,3 +416,15 @@ at = "level_light_count"
 [[map]]
 field = "mouse.pointer"
 at = "pointer"
+
+[[map]]
+field = "level.wall_height"
+at = "wall_height"
+
+[[map]]
+field = "sight.liquid"
+at = "liquid_seen"
+
+[[map]]
+field = "sight.water_frame"
+at = "water_frame"

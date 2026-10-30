@@ -1,0 +1,353 @@
+//! The floor and the ceiling (M6): `+0D4B4`'s halves of the view, each its rows cast onto its plane
+//! (`+0D78C`), from the tables of each row's ends (`+0DA8E`, `+0DB78`) and of the light along it
+//! (`+0DC67`), over the floor's background (`+0DEA8`: the water's or the lava's picture where a liquid was
+//! seen, else the dark).
+
+use crate::view::{Clip, Projection, WIDTH, rotate};
+
+/// The light tables' offsets by level (DS:CCD2, which +0AAA2 fills): F010h + level × 100h, 15 of them.
+fn level_table(level: u16) -> u16 {
+    0xF010u16.wrapping_add(level.wrapping_mul(0x100))
+}
+/// The level the light starts from at a point (DS:CCEC: DS:CCD2's 13th).
+const DARKEST: u16 = 13;
+/// A table row: its left end's x and y, its right end's (world units halved, from the camera).
+type Row = [i16; 4];
+
+/// What `+0DEA8` puts under the floor's rows: with a liquid seen (DS:CB5B), the water's or the lava's
+/// picture (its frame, 320 wide), or nothing without the animation's page (DS:C8F2 negative); else the dark.
+pub enum Background<'a> {
+    Dark,
+    Picture(&'a [u8]),
+    Nothing,
+}
+
+/// The camera as the planes see it: where it is (`moved_position`), its angle (`player_angle`).
+#[derive(Debug, Clone, Copy)]
+pub struct Eye {
+    pub x: i16,
+    pub z: i16,
+    pub y: i16,
+    pub angle: u16,
+}
+
+/// What the halves draw with: the camera, the projection and the clip (`view_rect`'s), the walls' height
+/// (DS:D80C), `world_flags` and `world_flags2`, the dark colour (DS:C3C6) and the ceiling's fill (C3C7), the
+/// lights (x, y, radius; the camera's first) and the brightest level they reach (`light_levels`' first),
+/// the floor (FLOR) and `floor_limit`, the page frame's page (the textures' first: floor textures by their
+/// cell's high byte, E0h the first; the light tables), the ceiling's texture's offset in it (DS:CB64).
+pub struct Planes<'a> {
+    pub eye: Eye,
+    pub sines: &'a [i16],
+    pub projection: Projection,
+    pub clip: Clip,
+    pub wall_height: i16,
+    pub flags: u16,
+    pub flags2: u16,
+    pub dark: u8,
+    pub ceiling_fill: u8,
+    pub lights: &'a [(i16, i16, u16)],
+    pub most: u16,
+    pub floor: &'a [u16],
+    pub floor_limit: u16,
+    pub page: &'a [u8],
+    pub ceiling: u16,
+}
+
+impl Planes<'_> {
+    /// `+0DA8E` (the floor's, with the camera's height over it) and `+0DB78` (the ceiling's, with the walls'
+    /// height less the camera's: the product's high word dropped before the division): for each row r from
+    /// 2 to `last` (exclusive), its depth (height × DS:CCF6 / r) and the clip's edges' laterals there (depth
+    /// × (left - centre) / DS:CCF4, and its negative), each turned by 1FFh - the angle, halved.
+    fn table(&self, height: u16, last: i16, low_word: bool) -> Vec<Row> {
+        let p = &self.projection;
+        let product = u32::from(height) * u32::from(p.focal_y as u16);
+        let product = if low_word { product & 0xFFFF } else { product };
+        let angle = 0x1FFu16.wrapping_sub(self.eye.angle);
+        (2..last.max(2))
+            .map(|r| {
+                let depth = (product / r as u32) as u16 as i16;
+                let lateral = ((i32::from(depth) * i32::from(self.clip.left.wrapping_sub(p.centre))) / i32::from(p.focal_x)) as i16;
+                let (x0, y0) = rotate(self.sines, angle, lateral, depth);
+                let (x1, y1) = rotate(self.sines, angle, lateral.wrapping_neg(), depth);
+                [x0 >> 1, y0 >> 1, x1 >> 1, y1 >> 1]
+            })
+            .collect()
+    }
+
+    /// `+0DD85`: the light's table at a point: from the 13th level, the least of each light's (`+0DDAA`: its
+    /// distance max + min / 4; within half its radius the first table, and no more of its list; out to the
+    /// radius (half - distance... ) × 13 / half), at most the brightest the lights reach.
+    fn light(&self, x: i16, y: i16) -> u16 {
+        let mut least = level_table(DARKEST);
+        for &(lx, ly, radius) in self.lights {
+            let (dx, dy) = (x.wrapping_sub(lx).unsigned_abs(), y.wrapping_sub(ly).unsigned_abs());
+            let (small, large) = if dx <= dy { (dx, dy) } else { (dy, dx) };
+            let distance = (small >> 2).wrapping_add(large);
+            if distance >= radius {
+                continue;
+            }
+            let half = radius >> 1;
+            let Some(past) = distance.checked_sub(half) else {
+                least = level_table(0);
+                break;
+            };
+            let level = (u32::from(past) * 13 / u32::from(half.max(1))) as u16;
+            if level > 13 {
+                continue;
+            }
+            least = least.min(level_table(level));
+        }
+        least.min(level_table(self.most))
+    }
+
+    /// `+0DC67`: the light along each of `count` rows of `table`, 8 stretches a row: the first's table, then
+    /// each stretch's step (over its 20 pairs of pixels) and the table at its end; a row's last table is
+    /// the next row's first (16 words a row).
+    fn lights(&self, table: &[Row], count: usize) -> Vec<u16> {
+        let mut out = Vec::new();
+        let step = self.clip.right.wrapping_sub(self.clip.left) as u16 >> 4;
+        for row in table.iter().take(count) {
+            let [x0, y0, x1, y1] = row.map(|v| v.wrapping_add(v));
+            let (dx, dy) = (i32::from(x1.wrapping_sub(x0)), i32::from(y1.wrapping_sub(y0)));
+            let (ox, oy) = (self.eye.x.wrapping_add(x0), self.eye.y.wrapping_add(y0));
+            let mut before = self.light(ox, oy);
+            // The last row's end is overwritten by the next row's start.
+            out.pop();
+            out.push(before);
+            let (mut ax, mut ay) = (0i32, 0i32);
+            for _ in 0..8 {
+                ax = ax.wrapping_add(dx);
+                ay = ay.wrapping_add(dy);
+                // `shr ecx, 3` (not `sar`), its low word kept.
+                let (sx, sy) = (((ax as u32) >> 3) as i16, ((ay as u32) >> 3) as i16);
+                let level = self.light(ox.wrapping_add(sx), oy.wrapping_add(sy));
+                out.push((i32::from(level.wrapping_sub(before) as i16) / i32::from(step.max(1) as i16)) as u16);
+                out.push(level);
+                before = level;
+            }
+        }
+        out
+    }
+
+    /// The floor's half (`+0D4B4` with 140h): its background (`+0DEA8`), `+0DFA2` (the half above dark with
+    /// the camera under the floor), then (the cells' walk: its pits and flats not ported) its rows (+0D5BB)
+    /// with the camera over it.
+    pub fn floor_half(&self, buffer: &mut [u8], background: Background) {
+        let flags = self.flags;
+        if flags & 0x40 != 0 {
+            crate::unported("the floor half filled (world_flags & 40h, +0D4BC)");
+            return;
+        }
+        let (horizon, clip) = (self.projection.horizon, self.clip);
+        match background {
+            Background::Picture(frame) => {
+                let rows = (clip.bottom - horizon).max(0) as usize;
+                let at = horizon.max(0) as usize * WIDTH;
+                let n = (rows * WIDTH).min(frame.len());
+                if let Some(to) = buffer.get_mut(at..at + n) {
+                    to.copy_from_slice(&frame[..n]);
+                }
+            }
+            Background::Dark => fill(buffer, clip.left, horizon, clip.right, clip.bottom, self.dark),
+            Background::Nothing => {}
+        }
+        if flags & 4 != 0 {
+            crate::unported("the floor half outdoors (world_flags & 4, +0D502)");
+            return;
+        }
+        if flags & 0x4000 != 0 {
+            fill(buffer, clip.left, horizon, clip.right, clip.bottom, self.dark);
+            fill(buffer, clip.left, clip.top, clip.right, horizon, self.ceiling_fill);
+            return;
+        }
+        if self.eye.z < 0 {
+            fill(buffer, clip.left, clip.top, clip.right, horizon, self.dark);
+        }
+        if self.eye.z <= 0 {
+            return;
+        }
+        let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
+        let table = self.table(self.eye.z as u16, last, false);
+        let rows = self.clip.bottom.wrapping_sub(horizon);
+        self.rows(buffer, &table, rows, 1);
+    }
+
+    /// The ceiling's half (`+0D4B4` with FEC0h): its rows (+0D5BB), or with `world_flags2` & 8 its fill.
+    pub fn ceiling_half(&self, buffer: &mut [u8]) {
+        let horizon = self.projection.horizon;
+        if self.flags2 & 8 != 0 {
+            fill(buffer, self.clip.left, self.clip.top, self.clip.right, horizon, self.ceiling_fill);
+            return;
+        }
+        if self.eye.z <= 0 {
+            return;
+        }
+        let half = (self.wall_height as u16 >> 1) as i16;
+        let table = if self.eye.z == half {
+            let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
+            self.table(self.eye.z as u16, last, false)
+        } else {
+            let mut last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(3);
+            if last as u16 > 100 {
+                last = 102;
+            }
+            self.table(self.wall_height.wrapping_sub(self.eye.z) as u16, last, true)
+        };
+        let rows = horizon.wrapping_sub(self.clip.top).wrapping_add(1);
+        self.rows(buffer, &table, rows, -1);
+    }
+
+    /// +0D5BB: the dark band of 16 rows about the horizon, then each row from the 8th out (down for the
+    /// floor, up for the ceiling) cast onto the plane (`+0D78C`), its light from `+0DC67`'s.
+    fn rows(&self, buffer: &mut [u8], table: &[Row], rows: i16, way: i16) {
+        let horizon = self.projection.horizon;
+        if self.flags & 0x8004 == 0 {
+            let at = (horizon - 8).max(0) as usize * WIDTH;
+            if let Some(band) = buffer.get_mut(at..at + 16 * WIDTH) {
+                band.fill(self.dark);
+            }
+        }
+        if self.flags & 0xC000 != 0 {
+            crate::unported("the floor and the ceiling unlit (world_flags & 8000h, +0D7AD, +0D953)");
+            return;
+        }
+        let lights = self.lights(table, rows.max(0) as usize);
+        let width = self.clip.right.wrapping_sub(self.clip.left).wrapping_add(1);
+        let mut y = horizon + 8 * way;
+        for i in 8..rows.max(8) as usize {
+            let Some(&row) = table.get(i) else { break };
+            let start = (y as usize) * WIDTH + self.clip.left as usize;
+            self.row(buffer, start, row, width, &lights[(i * 16).min(lights.len())..], way < 0);
+            y += way;
+        }
+    }
+
+    /// `+0D78C` (lit): a row from its left end to its right, two pixels a texel, its light per 40 pixels
+    /// stepped along. The floor: each texel from the texture of the cell under it (its high byte E0h + its
+    /// place in the page frame), or none at or past `floor_limit` (a liquid: the background shows). The
+    /// ceiling: its one texture, a stretch that stays at the 13th level filled with 70h.
+    fn row(&self, buffer: &mut [u8], start: usize, row: Row, width: i16, lights: &[u16], ceiling: bool) {
+        let [x0, y0, x1, y1] = row;
+        let mut u = (i32::from(x0) << 16).wrapping_add(i32::from((self.eye.x as u16 >> 1) as i16) << 16);
+        let mut v = (i32::from(y0) << 16).wrapping_add(i32::from((self.eye.y as u16 >> 1) as i16) << 16);
+        let du = (i32::from(x1.wrapping_sub(x0)) << 16) / i32::from(width);
+        let dv = (i32::from(y1.wrapping_sub(y0)) << 16) / i32::from(width);
+        let (du2, dv2) = (du.wrapping_mul(2), dv.wrapping_mul(2));
+        let stretch = (width as u16 >> 3) as usize;
+        // A stretch filled dark moves u on by DS:D754, which +0D86F makes from EDX after loading DX with
+        // `floor_limit` (+0D865): u's step with its fraction replaced.
+        let skip_u = if rrc_runtime::keeps("ceiling_skip_fraction") {
+            (((du as u32) & 0xFFFF_0000) | u32::from(self.floor_limit)) as i32
+        } else {
+            du
+        };
+        let skip_u = skip_u.wrapping_mul(stretch as i32);
+        let page = |at: usize| self.page.get(at).copied().unwrap_or(0);
+        let mut at = start;
+        let word = |i: usize| lights.get(i).copied().unwrap_or(0);
+        for k in 0..8 {
+            let (mut table, step) = (word(2 * k), word(2 * k + 1));
+            let darkest = level_table(DARKEST);
+            if ceiling && table == darkest && (word(2 * k + 2) == darkest || step == 0) {
+                if let Some(p) = buffer.get_mut(at..at + stretch) {
+                    p.fill(0x70);
+                }
+                u = u.wrapping_add(skip_u);
+                v = v.wrapping_add(dv.wrapping_mul(stretch as i32));
+                at += stretch;
+                continue;
+            }
+            for _ in 0..stretch / 2 {
+                u = u.wrapping_add(du2);
+                v = v.wrapping_add(dv2);
+                let (ui, vi) = ((u >> 16) as i16, (v >> 16) as i16);
+                let texel_at = (((vi & 63) as usize) << 6) + (ui & 63) as usize;
+                let texture = if ceiling {
+                    Some(usize::from(self.ceiling))
+                } else {
+                    let cell = (((vi >> 6) as u16) << 8).wrapping_add(((ui >> 6) as u16) << 1) & 0x7FFF;
+                    let high = self.floor.get(usize::from(cell / 2)).copied().unwrap_or(0) & 0xFF00;
+                    if high >= self.floor_limit {
+                        None
+                    } else if high < 0xE000 {
+                        crate::unported("a floor texture outside the page frame");
+                        None
+                    } else {
+                        Some(usize::from(high - 0xE000) << 4)
+                    }
+                };
+                if let Some(texture) = texture {
+                    let texel = page(texture + texel_at);
+                    let colour = page(usize::from(table & 0xFF00) | usize::from(texel));
+                    if let Some(p) = buffer.get_mut(at..at + 2) {
+                        p.fill(colour);
+                    }
+                }
+                at += 2;
+                table = table.wrapping_add(step);
+            }
+        }
+    }
+}
+
+/// `+09A72`: a rectangle, `left` to `right` and `top` to `bottom` inclusive, filled.
+fn fill(buffer: &mut [u8], left: i16, top: i16, right: i16, bottom: i16, colour: u8) {
+    for y in top.max(0)..=bottom.max(-1) {
+        let at = y as usize * WIDTH;
+        if let Some(r) = buffer.get_mut(at + left.max(0) as usize..=at + right.max(0) as usize) {
+            r.fill(colour);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn planes<'a>(lights: &'a [(i16, i16, u16)], sines: &'a [i16]) -> Planes<'a> {
+        Planes {
+            eye: Eye { x: 0, z: 60, y: 0, angle: 0 },
+            sines,
+            projection: Projection { focal_x: 160, focal_y: 160, centre: 159, horizon: 73 },
+            clip: Clip { left: 0, top: 0, right: 319, bottom: 146 },
+            wall_height: 100,
+            flags: 0,
+            flags2: 0,
+            dark: 0x70,
+            ceiling_fill: 0x70,
+            lights,
+            most: 14,
+            floor: &[],
+            floor_limit: 0xEC00,
+            page: &[],
+            ceiling: 0,
+        }
+    }
+
+    #[test]
+    fn the_light_on_the_floor_falls_off_with_distance() {
+        let sines = vec![0i16; 640];
+        let lights = [(0, 0, 320)];
+        let p = planes(&lights, &sines);
+        assert_eq!(p.light(100, 0), 0xF010, "within half the radius: the brightest");
+        // 160 past half of 320: 13 × 80 / 160 = 6 (the integer part of 6.5).
+        assert_eq!(p.light(240, 0), 0xF610);
+        assert_eq!(p.light(400, 0), 0xFD10, "out of reach: the 13th");
+    }
+
+    #[test]
+    fn a_row_s_depth_is_the_height_over_its_distance_from_the_horizon() {
+        // The angle 0: sin 0, cos a half (16384), so a point turns to its own half; halved again.
+        let mut sines = vec![0i16; 640];
+        for s in &mut sines[128..384] {
+            *s = 16384;
+        }
+        let p = planes(&[], &sines);
+        let table = p.table(60, 5, false);
+        assert_eq!(table.len(), 3, "rows 2, 3, 4");
+        // Row 2: depth 60 × 160 / 2 = 4800; the left edge's lateral 4800 × -159 / 160 = -4770.
+        let (x, y) = rotate(&sines, 0x1FF, -4770, 4800);
+        assert_eq!(table[0], [x >> 1, y >> 1, rotate(&sines, 0x1FF, 4770, 4800).0 >> 1, rotate(&sines, 0x1FF, 4770, 4800).1 >> 1]);
+    }
+}

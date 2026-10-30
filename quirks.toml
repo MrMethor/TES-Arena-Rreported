@@ -1,0 +1,6 @@
+[[quirk]]
+name = "ceiling_skip_fraction"
+at = "ACD.EXE+0D865"
+what = "a stretch of the ceiling filled dark moves the texture on by DS:D754, which +0D86F computes from EDX after +0D865 loaded DX with floor_limit: u's step with its fraction replaced by floor_limit's value, times 40"
+provenance = "agent:claude-opus-5-5"
+evidence = "rrc compare cell --transplant 97: tick 98's ceiling differs by a light step in 26 pixels without it; src/planes.rs Planes::row"

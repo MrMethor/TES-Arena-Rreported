@@ -89,6 +89,7 @@ ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when wa
 ACD.EXE+48334	level_flat_kinds	14	u8[14]	agent		ACD.EXE+29ABB scans these 14 flat numbers (repne scasb) for a picked flat; +2998C compares C93B, C93C, C93F, C940; gone_state is C936
 ACD.EXE+48336	gone_state		u8	agent		an actor whose state is this plus flat_base is gone: the weapon's reach (+039FC), update_actors and update_actor skip it
 ACD.EXE+48354	level_creature_flats	64	u8[64]	agent		ACD.EXE+25F78 looks a creature flat's number up here (repne scasb): its index + 1 is the creature made (+1A2E7); FFh past the level's
+ACD.EXE+4855B	liquid_seen		u8	agent:claude-opus-5-5	0.8	the liquid the view's walks last passed over (+0C9FF at +0CADF: a floor cell at or past floor_limit, 0 if its high byte is floor_limit's, 1 the next or any outdoors, else 2); the level's start clears it; +0A483 picks the animation by it (1 waterani.rci, else lavaani.rci), +0DEA8 draws the animation under the floor when it is nonzero, command_keys (+04A48) burns with 2
 ACD.EXE+48560	view_click	4	u16[2]	agent		the click in the view (ACD.EXE+289DE) keeps mouse_x + 4, mouse_y + 4 here (+28CBF) and sets world_flags2 0x80; the flat drawer (+0C4BB) finds what is under it
 ACD.EXE+48590	player_cell		u16	agent		the player's cell as an offset in the map's segment ((y >> 7) * 256 + (x >> 7) * 2): +0FDCA adds the octant's step for the cell in front; sounds take it (CX of +23BCA)
 ACD.EXE+486A8	day_cycle		u16	agent		(game_minutes / 1440) & 31 (+016F7): the moons' day
@@ -100,6 +101,8 @@ ACD.EXE+486D0	floor_map_segment		segment	agent		the floor layer's segment (FLOR)
 ACD.EXE+486FE	time_of_day		u16	agent		(game_minutes % 1440) * 1024 / 1440 (+016F7): the light's time of day
 ACD.EXE+4879E	flat_records	1280		agent		5 bytes a flat, +3 bit 0 solid (+0FB81 tests [cda1 + 5 * (index + flat_base)]); +0468B sets bit 2 of the first flat_base - 16 at load
 ACD.EXE+49206	level_map_segment	2	segment	agent:claude-opus-5-5	0.8	map_cell (+0F565) loads FS from it and reads the word at (y>>7)*256 + (x>>7)*2: a 128x128 grid; a run: the start level's 50x50 walls, door (B010 at 4,23) and flats, which screenshots confirm
+ACD.EXE+4920C	wall_height		u16	agent:claude-opus-5-5	0.8	the walls' height (DS:D80A holds its negative, their top): world_loop sets 100 on entering (+0A27B, +0A23E), then the INF's *CEILING its first number when it is over 32 (+0EF9F); the view's walls (+0C9FF, +0CC63), the ceiling's rows (+0DB78) and cell_shape (+0FBC7) read it
+ACD.EXE+49213	water_frame		u8	agent:claude-opus-5-5	0.8	the frame of the liquid's animation +0DEA8 draws under the floor: one on, of 5, each pass liquid_seen is nonzero
 ACD.EXE+49DA1	locks_held	1	u8	agent		ACD.EXE+28D25: nonzero, a door with a lock stays shut (the carry), key or not
 ACD.EXE+49DA2	collision_shapes	1024		agent		four 16 x 16 shapes (+0FB81 picks): full, a flat's diamond, the two diagonals; static
 ACD.EXE+4A1B8	collision_neighbours	108		agent		two tables of 9 (columns, rows, map offset): the 3 x 3 cells whose shapes +0FB3A stamps, shifted by 11 sub-cells (13 for creatures, E3A1 set); static

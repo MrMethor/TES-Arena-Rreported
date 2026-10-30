@@ -18,6 +18,7 @@ mod commands;
 mod creatures;
 mod interface;
 mod movement;
+mod planes;
 mod random;
 mod texts;
 mod textures;
@@ -83,7 +84,14 @@ struct Sight {
     light_levels: Vec<u16>,
     light_radius: u16,
     dark: Vec<u8>,
+    /// `liquid_seen`: the liquid the view's walks last passed over (0 the first, 1 the second, 2 another).
+    liquid: u8,
+    /// `water_frame`: the liquid's animation's frame under the floor, 0 to 4.
+    water_frame: u8,
 }
+
+/// The liquids' animations' first EMS page (DS:C8F2; nothing writes it): negative, none.
+const WATER_PAGE: u32 = 0x482F2;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Flags {
@@ -283,6 +291,8 @@ struct Level {
     /// `level_light_count`: the level's lights (DS:BC90), which the view's light takes those near the camera
     /// of (+0E12E).
     light_count: u16,
+    /// `wall_height`: the walls' height (their top at its negative).
+    wall_height: u16,
 }
 
 impl Arena {
@@ -343,6 +353,24 @@ impl Simulation for Arena {
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = view_position(&self.player);
         self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
+        // The view's walks: the liquid's frame under the floor (+0DEA8, from the liquid the last pass saw),
+        // and the liquid this pass's walks pass over (+0CAB6).
+        if self.sight.liquid != 0 && (rrc_runtime::original::program().bytes(WATER_PAGE, 1)[0] as i8) >= 0 {
+            self.sight.water_frame = (self.sight.water_frame + 1) % 5;
+        }
+        let cells = view::Cells {
+            map: self.map.as_deref().unwrap_or(&[]),
+            floor: self.floor.as_deref().unwrap_or(&[]),
+            width: header_word(&self.level, 21),
+            height: header_word(&self.level, 23),
+            wall_height: self.level.wall_height as i16,
+            distance: self.sight.distance,
+            flags: self.flags.world,
+            flags2: self.flags.world2,
+        };
+        if let Some(kind) = view::liquid(&cells, (x, y, self.player.position.z), self.level.floor_limit) {
+            self.sight.liquid = kind;
+        }
         // The ray caster steps the doors its rays meet (ACD.EXE+0CC63): its writes of a door cell's high
         // byte (ACD.EXE+0CE2D, Rrecreate D98's hook at the writing instruction), the view's part.
         if let Some(map) = self.map.as_deref_mut() {
@@ -515,6 +543,11 @@ struct Scene<'a> {
     pointer: &'a [u16],
 }
 
+/// A word of `level_header`.
+fn header_word(level: &Level, at: usize) -> u16 {
+    u16::from_le_bytes([level.header.get(at).copied().unwrap_or(0), level.header.get(at + 1).copied().unwrap_or(0)])
+}
+
 impl rrc_runtime::present::Shows for Arena {
     type Scene<'a> = Scene<'a>;
 
@@ -549,10 +582,13 @@ const DITHER: u16 = 0x140;
 struct Screen {
     /// The off-screen buffer: the whole screen.
     buffer: Vec<u8>,
-    /// The level's textures' pages, and the MIF they are for.
-    pages: Option<(Vec<u8>, Vec<Vec<u8>>)>,
-    /// The camera the next pass draws from: the scene's as it begins.
+    /// The level's textures, and the MIF they are for.
+    textures: Option<(Vec<u8>, textures::Textures)>,
+    /// The camera the next pass draws from: the scene's as it begins; and the liquid seen then.
     camera: Option<view::Camera>,
+    liquid: u8,
+    /// The liquids' animations (water, lava), read when first shown.
+    animations: [Option<Vec<u8>>; 2],
     compass: Option<interface::Compass>,
 }
 
@@ -560,19 +596,22 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     fn start(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, _given: bool) {
         self.buffer = frame.pixels.clone();
         self.camera = Some(scene.camera);
+        self.liquid = scene.sight.liquid;
     }
 
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
     fn draw(&mut self, _pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
         let Some(camera) = self.camera.replace(scene.camera) else { return };
+        let liquid = std::mem::replace(&mut self.liquid, scene.sight.liquid);
         let level = scene.level;
-        if self.pages.as_ref().is_none_or(|(mif, _)| *mif != level.file_name) {
+        if self.textures.as_ref().is_none_or(|(mif, _)| *mif != level.file_name) {
             let inf = texts::level_inf(&level.file_name);
             let dark = scene.sight.dark.first().copied().unwrap_or(0);
-            self.pages = Some((level.file_name.clone(), textures::pages(&inf, dark)));
+            self.textures = Some((level.file_name.clone(), textures::pages(&inf, dark)));
         }
-        let Some((_, pages)) = &self.pages else { return };
+        let Some((_, textures)) = &self.textures else { return };
+        let pages = &textures.pages;
         let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0);
         let clip = view::Clip { left: rect(0) as i16, top: rect(1) as i16, right: rect(2) as i16, bottom: rect(3) as i16 };
         let program = rrc_runtime::original::program();
@@ -609,20 +648,58 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             pages: u16::from(program.bytes(FIRST_PAGE, 1)[0]),
             given_light: None,
         };
-        let header = |at: usize| {
-            u16::from_le_bytes([level.header.get(at).copied().unwrap_or(0), level.header.get(at + 1).copied().unwrap_or(0)])
-        };
         let cells = view::Cells {
             map: scene.map,
             floor: scene.floor,
-            width: header(21),
-            height: header(23),
+            width: header_word(level, 21),
+            height: header_word(level, 23),
+            wall_height: level.wall_height as i16,
             distance: scene.sight.distance,
             flags: scene.flags.world,
             flags2: scene.flags.world2,
         };
         if self.buffer.len() < view::WIDTH * 200 {
             self.buffer.resize(view::WIDTH * 200, 0);
+        }
+        // The floor's half, then the ceiling's (unless `world_flags` & 44h or DS:CB5C), as world_loop runs
+        // them (+0A325, +0A356).
+        let dark = scene.sight.dark.first().copied().unwrap_or(0);
+        let world = scene.flags.world;
+        let background = if liquid == 0 {
+            planes::Background::Dark
+        } else if (program.bytes(WATER_PAGE, 1)[0] as i8) < 0 {
+            planes::Background::Nothing
+        } else {
+            let water = liquid == 1 || world & 4 != 0;
+            let animation = self.animations[usize::from(!water)].get_or_insert_with(|| textures::animation(water));
+            let at = usize::from(scene.sight.water_frame) * textures::FRAME;
+            planes::Background::Picture(animation.get(at..).unwrap_or(&[]))
+        };
+        let lights_at = eye.lights.near.clone();
+        let planes = planes::Planes {
+            eye: planes::Eye { x: camera.x, z: camera.z, y: camera.y, angle: camera.angle },
+            sines: movement::sines(),
+            projection,
+            clip,
+            wall_height: level.wall_height as i16,
+            flags: world,
+            flags2: scene.flags.world2,
+            dark,
+            ceiling_fill: scene.sight.dark.get(1).copied().unwrap_or(0),
+            lights: &lights_at,
+            most: levels(0),
+            floor: scene.floor,
+            floor_limit: level.floor_limit,
+            page: pages.first().map_or(&[][..], Vec::as_slice),
+            ceiling: textures.ceiling,
+        };
+        planes.floor_half(&mut self.buffer, background);
+        if world & 0x44 == 0 {
+            if textures.ceiling_drawn {
+                planes.ceiling_half(&mut self.buffer);
+            } else {
+                unported("the ceiling half not drawn (DS:CB5C, +0A33E)");
+            }
         }
         let painter = view::Painter {
             buffer: &mut self.buffer,

@@ -16,12 +16,18 @@ pub const TABLES: u16 = 0xF000;
 const LIGHT_TABLES: u32 = 0x3D46D;
 const LIGHT_TABLE_COUNT: usize = 13;
 
-/// The files of an INF's textures in order, as `+0EC03` reads its lines (`+0F1DE`: blanks before a line
-/// and `#` comments skipped): each line that isn't a section (`@`) or a keyword (`*`), its first word, but
-/// those of the `@FLATS`, `@SOUND` and `@TEXT` sections (to the next section; a section's 4th character
-/// tells it).
-pub fn texture_files(inf: &[u8]) -> Vec<String> {
-    let mut files = Vec::new();
+/// What `+0EC03` reads in an INF's lines that the view draws with, in order (`+0F1DE`: blanks before a line
+/// and `#` comments skipped): a texture file, each line that isn't a section (`@`) or a keyword (`*`), its
+/// first word, but those of the `@FLATS`, `@SOUND` and `@TEXT` sections (to the next section; a section's
+/// 4th character tells it); `*CEILING` (+0EF7A), the next texture the ceiling's, and its numbers.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Line {
+    Texture(String),
+    Ceiling(Vec<u16>),
+}
+
+pub fn lines(inf: &[u8]) -> Vec<Line> {
+    let mut lines = Vec::new();
     let mut elsewhere = false;
     for line in inf.split(|&b| b == b'\r') {
         let start = line.iter().position(|&b| b > b' ').unwrap_or(line.len());
@@ -29,15 +35,36 @@ pub fn texture_files(inf: &[u8]) -> Vec<String> {
         match line.first() {
             None | Some(b'#') => {}
             Some(b'@') => elsewhere = matches!(line.get(3).map(|b| b & 0xDF), Some(b'A' | b'U' | b'X')),
+            Some(b'*') if !elsewhere && line[1..].starts_with(b"CEILING") => {
+                let numbers = line[8..]
+                    .split(|&b| b <= b' ' || b == b',')
+                    .map_while(|w| std::str::from_utf8(w).ok().filter(|w| !w.starts_with('#')))
+                    .filter(|w| !w.is_empty())
+                    .map_while(|w| w.parse::<u16>().ok())
+                    .collect();
+                lines.push(Line::Ceiling(numbers));
+            }
             Some(b'*') => {}
             Some(_) if !elsewhere => {
                 let end = line.iter().position(|&b| b <= b' ').unwrap_or(line.len());
-                files.push(name(&line[..end]));
+                lines.push(Line::Texture(name(&line[..end])));
             }
             Some(_) => {}
         }
     }
-    files
+    lines
+}
+
+/// The files of an INF's textures, in order.
+#[cfg(test)]
+fn texture_files(inf: &[u8]) -> Vec<String> {
+    lines(inf)
+        .into_iter()
+        .filter_map(|l| match l {
+            Line::Texture(file) => Some(file),
+            Line::Ceiling(_) => None,
+        })
+        .collect()
 }
 
 /// A texture as `+0B15B` turns it: the file's rows (64 bytes each) become columns.
@@ -56,13 +83,23 @@ fn columns(rows: &[u8]) -> Vec<u8> {
 /// before left it), turned (`+0B15B`), 15 a page; and in each page the light tables (`+0B174`): NORMAL.LGT's
 /// 13, then 3 all of `dark` (DS:C3C6). With `world_flags2` & 400h the loader reloads only the textures a
 /// table marks; those it doesn't keep what EMS held, which no map cell shows.
-pub fn pages(inf: &[u8], dark: u8) -> Vec<Vec<u8>> {
+pub fn pages(inf: &[u8], dark: u8) -> Textures {
     let lgt = program().bytes(LIGHT_TABLES, 13);
     let lgt = name(lgt);
     let tables = game_file(&lgt).unwrap_or_else(|e| panic!("the light tables: {e}"));
     let mut textures = Vec::new();
     let mut buffer = vec![0u8; TEXTURE];
-    for file in texture_files(inf) {
+    // DS:CB64 from +21EE0 (the frame's first texture) unless `*CEILING` names the next.
+    let (mut ceiling, mut ceiling_drawn) = (0, true);
+    for line in lines(inf) {
+        let file = match line {
+            Line::Texture(file) => file,
+            Line::Ceiling(numbers) => {
+                ceiling = ((textures.len() % PER_PAGE) * TEXTURE) as u16;
+                ceiling_drawn = numbers.get(2).is_none_or(|&n| n == 0);
+                continue;
+            }
+        };
         let bytes = game_file(&file).unwrap_or_else(|e| panic!("a texture of the level: {e}"));
         for chunk in bytes.chunks(TEXTURE) {
             buffer[..chunk.len()].copy_from_slice(chunk);
@@ -70,7 +107,7 @@ pub fn pages(inf: &[u8], dark: u8) -> Vec<Vec<u8>> {
         }
     }
     let count = textures.len().div_ceil(PER_PAGE).max(1);
-    (0..count)
+    let pages = (0..count)
         .map(|p| {
             let mut page = vec![0u8; PAGE];
             for (i, texture) in textures.iter().skip(p * PER_PAGE).take(PER_PAGE).enumerate() {
@@ -84,8 +121,28 @@ pub fn pages(inf: &[u8], dark: u8) -> Vec<Vec<u8>> {
             }
             page
         })
-        .collect()
+        .collect();
+    Textures { pages, ceiling, ceiling_drawn }
 }
+
+/// The level's textures in their pages, the ceiling's texture's offset in the page frame (DS:CB64), and
+/// whether the ceiling half is drawn (`*CEILING`'s third number zero: DS:CB5C clear).
+pub struct Textures {
+    pub pages: Vec<Vec<u8>>,
+    pub ceiling: u16,
+    pub ceiling_drawn: bool,
+}
+
+/// The liquids' animations (DS:BA17 `waterani.rci`, DS:BA24 `lavaani.rci`), which `+0DFDB` reads into the
+/// pages from DS:C8F2's: 5 frames of 320 x 100, one after another.
+pub fn animation(water: bool) -> Vec<u8> {
+    let at = if water { 0x47417 } else { 0x47424 };
+    let file = name(program().bytes(at, 13));
+    game_file(&file).unwrap_or_else(|e| panic!("a liquid's animation: {e}"))
+}
+
+/// A frame of an animation, as `+0DEA8` finds it (page C8F2 + frame / 2, at 7D00h for an odd frame).
+pub const FRAME: usize = 320 * 100;
 
 #[cfg(test)]
 mod tests {
@@ -95,6 +152,8 @@ mod tests {
     fn an_inf_s_textures_are_its_floors_and_walls() {
         let inf = b"@FLOORS\r\n*BOXCAP 0\r\nfloor.set #2\r\n\r\n  # a comment\r\n@WALLS\r\nwall.img\r\n@FLATS\r\n*ITEM 1\r\nflat.img\r\n@SOUND\r\nx.voc\r\n@WALLS\r\nlast.set\r\n";
         assert_eq!(texture_files(inf), ["floor.set", "wall.img", "last.set"]);
+        let ceiling = b"@WALLS\r\n*CEILING 120, 3 1\r\nc.img\r\n";
+        assert_eq!(lines(ceiling), [Line::Ceiling(vec![120, 3, 1]), Line::Texture("c.img".into())]);
     }
 
     #[test]
