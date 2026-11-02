@@ -459,6 +459,10 @@ at = "box_caps"
 field = "level.box_sides"
 at = "box_sides"
 
+[[map]]
+field = "level.chasm_walls"
+at = "chasm_walls"
+
 [[present]]
 field = "near_face_depth"
 at = "near_face_depth"

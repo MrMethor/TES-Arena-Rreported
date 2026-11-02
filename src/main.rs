@@ -341,6 +341,8 @@ struct Level {
     box_heights: Vec<u16>,
     box_caps: Vec<u8>,
     box_sides: Vec<u8>,
+    /// The chasms' walls' textures (`chasm_walls`: the INF's `*DRYCHASM`, `*WETCHASM`, `*LAVACHASM`).
+    chasm_walls: Vec<u8>,
 }
 
 impl Arena {
@@ -411,6 +413,8 @@ impl Simulation for Arena {
             box_heights: &self.level.box_heights,
             box_caps: &self.level.box_caps,
             box_sides: &self.level.box_sides,
+            floor_limit: self.level.floor_limit,
+            chasm_walls: &self.level.chasm_walls,
             distance: self.sight.distance,
             flags: self.flags.world,
             flags2: self.flags.world2,
@@ -779,6 +783,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             box_heights: &level.box_heights,
             box_caps: &level.box_caps,
             box_sides: &level.box_sides,
+            floor_limit: level.floor_limit,
+            chasm_walls: &level.chasm_walls,
             distance: scene.sight.distance,
             flags: scene.flags.world,
             flags2: scene.flags.world2,
@@ -820,14 +826,6 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             page: pages.first().map_or(&[][..], Vec::as_slice),
             ceiling: textures.ceiling,
         };
-        planes.floor_half(&mut self.buffer, background);
-        if world & 0x44 == 0 {
-            if textures.ceiling_drawn {
-                planes.ceiling_half(&mut self.buffer);
-            } else {
-                unported("the ceiling half not drawn (DS:CB5C, +0A33E)");
-            }
-        }
         let painter = view::Painter {
             buffer: &mut self.buffer,
             pages,
@@ -845,6 +843,17 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             pictures: &textures.flats,
             lights: &textures.sprite_lights,
         });
+        if planes.floor_half(walk.painter.buffer, background) {
+            walk.floor();
+            planes.floor_rows(walk.painter.buffer);
+        }
+        if world & 0x44 == 0 {
+            if textures.ceiling_drawn {
+                planes.ceiling_half(walk.painter.buffer);
+            } else {
+                unported("the ceiling half not drawn (DS:CB5C, +0A33E)");
+            }
+        }
         walk.walls();
         // move_player's input_frame: the gauges, on the screen and in the buffer.
         interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);

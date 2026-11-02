@@ -916,6 +916,8 @@ pub struct Sprites<'a> {
 const SIDES: u32 = 0x4914A;
 /// How a texture is placed unless a cell says otherwise (CS:AA9E, AAA0): all 64 rows, from the first.
 const PLACED: Placing = Placing { height: 0x40, row: 0 };
+/// The page frame's segment's high byte (DS:9031: the frame is at E000h).
+const PAGE_FRAME_HIGH: u8 = 0xE0;
 /// Raised platforms' textures' offsets (DS:CC74, words, & 3Fh) and heights (DS:CC94, bytes): nothing writes
 /// them.
 const BOX_OFFSETS: u32 = 0x48674;
@@ -937,6 +939,9 @@ pub struct Cells<'a> {
     pub box_heights: &'a [u16],
     pub box_caps: &'a [u8],
     pub box_sides: &'a [u8],
+    /// `floor_limit`: floor cells from it on are chasms (dry, water, lava), and their walls' textures.
+    pub floor_limit: u16,
+    pub chasm_walls: &'a [u8],
     pub distance: u16,
     pub flags: u16,
     pub flags2: u16,
@@ -1061,6 +1066,8 @@ pub struct Walk<'a, 'b> {
     box_bottom: i16,
     box_top: i16,
     cap_texture: u16,
+    /// DS:BA82: the face's corners 2 rows up (`+0AB37`, a pit's north or south side).
+    raised: bool,
 }
 
 impl<'a, 'b> Walk<'a, 'b> {
@@ -1088,6 +1095,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             box_bottom: 0,
             box_top: 0,
             cap_texture: 0,
+            raised: false,
         }
     }
 
@@ -1110,6 +1118,23 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.camera_cell = ((c.x as u16) >> 7, (c.y as u16) >> 7);
         self.last = (0xF830, 0);
         self.rings();
+    }
+
+    /// `+0D4B4`'s walk under the floor's rows (+0D53D to +0D562): at twice the view's distance, with
+    /// `world_flags` as the pass has them (20h clear: no walls; the pits' sides, `+0D0A1`, and some flats);
+    /// with the camera under the floor a quarter of that, with the walls (not ported).
+    pub fn floor(&mut self) {
+        if self.eye.camera.z < 0 {
+            crate::unported("the floor's walk with the camera under the floor (+0D54D)");
+            return;
+        }
+        let distance = self.cells.distance;
+        self.cells.distance = distance << 1;
+        let c = self.eye.camera;
+        self.camera_cell = ((c.x as u16) >> 7, (c.y as u16) >> 7);
+        self.last = (0xF830, 0);
+        self.rings();
+        self.cells.distance = distance;
     }
 
     /// `+0C980` (then, with `world_flags` & 20h, `+0D39B` looks for the camera cell's text: the step's,
@@ -1143,9 +1168,48 @@ impl<'a, 'b> Walk<'a, 'b> {
             self.floor_flat(at, floor);
         }
         if self.cells.flags & 0x20 == 0 {
-            crate::unported("a pit's sides (+0D0A1)");
+            self.pits(at);
         } else {
             crate::unported("the cell's creatures and things (+0C032)");
+        }
+    }
+
+    /// `+0D0A1` (the floor's walk), a pit's sides: a floor cell under `floor_limit` whose neighbour towards the
+    /// camera, east or west then north or south, is at or past it (a chasm: dry, water or lava): the side
+    /// between them, from 2 over the floor to 98 under it (DS:D7AC.., FFFEh and 62h), its texture
+    /// `chasm_walls`' (the neighbour's floor's high byte less the page frame's, DS:9031, less 0Ch), colour 0
+    /// left out (unless outdoors without `world_flags2` & 200h), the north or south one 2 rows up (DS:BA82).
+    /// The floor's rows then cover the sides but where the floor is a chasm.
+    fn pits(&mut self, at: u16) {
+        let limit = self.cells.floor_limit;
+        let floor = |at: u16| self.cells.floor.get(usize::from(at / 2)).copied().unwrap_or(0);
+        if floor(at) >= limit {
+            let word = self.cells.word(at);
+            let [lo, hi] = word.to_le_bytes();
+            if self.eye.camera.z < 0 && word as i16 > 0 && lo == hi {
+                crate::unported("a chasm's cap seen from under the floor (+0D17F)");
+            }
+            return;
+        }
+        let east_west = if self.cell.0 < self.camera_cell.0 { (1, 2) } else { (3, 0xFFFE) };
+        let north_south = if self.cell.1 < self.camera_cell.1 { (2, 0x100) } else { (0, 0xFF00) };
+        for (raised, (side, step)) in [(false, east_west), (true, north_south)] {
+            let next = floor(at.wrapping_add(step));
+            if next < limit {
+                continue;
+            }
+            let chasm = ((next >> 8) as u8).wrapping_sub(PAGE_FRAME_HIGH).wrapping_sub(0x0C);
+            let Some(&texture) = self.cells.chasm_walls.get(usize::from(chasm)) else {
+                crate::unported("a chasm past the three (+0D0D4 reads on past DS:C92F)");
+                continue;
+            };
+            if self.cells.flags & 4 == 0 || self.cells.flags2 & 0x200 != 0 {
+                self.transparent = 1;
+            }
+            (self.top, self.bottom) = (-2, 0x62);
+            self.raised = raised;
+            self.quad(texture, side);
+            self.raised = false;
         }
     }
 
@@ -1302,7 +1366,12 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.eye.direction = self.direction;
         self.eye.no_sides = self.kind == 0xD;
         let q = WorldQuad { x0, y0, x1, y1, top: self.top, bottom: self.bottom };
-        if let Some(wall) = self.eye.wall(&q, u16::from(texture.wrapping_sub(1))) {
+        if let Some(mut wall) = self.eye.wall(&q, u16::from(texture.wrapping_sub(1))) {
+            if self.raised {
+                for corner in &mut wall.face.corners {
+                    corner.1 = corner.1.wrapping_sub(2);
+                }
+            }
             if self.kind == 0xB && self.door as i8 >= 1 && self.open != 0 {
                 crate::unported("an open door's texture (+0BAF3)");
             }

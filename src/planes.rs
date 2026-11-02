@@ -131,13 +131,12 @@ impl Planes<'_> {
     }
 
     /// The floor's half (`+0D4B4` with 140h): its background (`+0DEA8`), `+0DFA2` (the half above dark with
-    /// the camera under the floor), then (the cells' walk: its pits and flats not ported) its rows (+0D5BB)
-    /// with the camera over it.
-    pub fn floor_half(&self, buffer: &mut [u8], background: Background) {
+    /// the camera under the floor); whether the cells' walk (`view::Walk::floor`) and the rows follow.
+    pub fn floor_half(&self, buffer: &mut [u8], background: Background) -> bool {
         let flags = self.flags;
         if flags & 0x40 != 0 {
             crate::unported("the floor half filled (world_flags & 40h, +0D4BC)");
-            return;
+            return false;
         }
         let (horizon, clip) = (self.projection.horizon, self.clip);
         match background {
@@ -154,19 +153,26 @@ impl Planes<'_> {
         }
         if flags & 4 != 0 {
             crate::unported("the floor half outdoors (world_flags & 4, +0D502)");
-            return;
+            return false;
         }
         if flags & 0x4000 != 0 {
             fill(buffer, clip.left, horizon, clip.right, clip.bottom, self.dark);
             fill(buffer, clip.left, clip.top, clip.right, horizon, self.ceiling_fill);
-            return;
+            return false;
         }
         if self.eye.z < 0 {
             fill(buffer, clip.left, clip.top, clip.right, horizon, self.dark);
         }
+        true
+    }
+
+    /// The floor's rows (+0D5BB) with the camera over it, after the cells' walk: they cover what it drew but
+    /// where the floor is a liquid.
+    pub fn floor_rows(&self, buffer: &mut [u8]) {
         if self.eye.z <= 0 {
             return;
         }
+        let horizon = self.projection.horizon;
         let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
         let table = self.table(self.eye.z as u16, last, false);
         let rows = self.clip.bottom.wrapping_sub(horizon);

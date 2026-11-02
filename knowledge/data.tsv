@@ -93,6 +93,7 @@ ACD.EXE+48166	level_texts	256	u16[128]	agent		ACD.EXE+006BE: level_text_count en
 ACD.EXE+48266	level_text_count	1	u8	agent		ACD.EXE+006BE: how many level_texts entries
 ACD.EXE+482E7	light_levels		u16[3]	agent:claude-opus-5-5	0.8	the view's light levels (+0B720, +0B777): the darkest drawn (14: a level at or past it is out of range), the one a light behind a face falls to (13), out of range (14); +00390 sets them
 ACD.EXE+48317	special_walls	16		agent		wall values +0F76F looks up (REPNE SCASB) when one is hit: found and faced, move_player acts on it (cb6a)
+ACD.EXE+4832F	chasm_walls	3	u8[3]	agent	0.8	the INF's *DRYCHASM, *WETCHASM, *LAVACHASM texture numbers (+0EC03's keywords, before exit_walls); +0D0A1 draws a pit's side with entry (the liquid's floor high byte - DS:9031 - 0Ch)
 ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when walked into (+0F76F compares the hit wall with each)
 ACD.EXE+48334	level_flat_kinds	14	u8[14]	agent		ACD.EXE+29ABB scans these 14 flat numbers (repne scasb) for a picked flat; +2998C compares C93B, C93C, C93F, C940; gone_state is C936
 ACD.EXE+48336	gone_state		u8	agent		an actor whose state is this plus flat_base is gone: the weapon's reach (+039FC), update_actors and update_actor skip it
