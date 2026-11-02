@@ -1,4 +1,4 @@
-# Handoff: continuing the Arena port and the toolkit (2026-10-30, M5 done, M6 under way)
+# Handoff: continuing the Arena port and the toolkit (2026-11-02, M5 done, M6 under way)
 
 What another agent needs to pick this up. The details of what Arena does are in `state.md` (same folder);
 this file says where things are, how to work, what holds, and what is next.
@@ -54,7 +54,7 @@ this file says where things are, how to work, what holds, and what is next.
 - **M4 is done (Rrecreate D100):** `rrc compare cell --transplant 1 --feed level.flats,hit_effects` matches
   every mapped field (86, 78 KB) at all 650 ticks: the game menu Esc opens in tick 17 (its wait for a click),
   the click on Continue held into the next passes (the mouse movers, strafing), the walk, the ruby key picked
-  up (tick 279's pass) with its message box, the gate opened with it (339), the rats woken from their flats
+  up (tick 280's pass, as `rrc watch` numbers it) with its message box, the gate opened with it (339), the rats woken from their flats
   (376, 404, 445; one with an item), put back into their flats out of range, the fists, the rat's death,
   the bites, the clock and fatigue, the random generator.
 - Fed: only the view's animation, `level.flats` (byte 2 of a flat's record) and `hit_effects` (their frames;
@@ -141,32 +141,47 @@ M5 is the game's data (DESIGN.md §12): the port reads the person's copy of the 
   `+0683A`; the extensions at DS:9188, `+069F1`), its `@TEXT` section's texts in order; `+006BE`'s lookup.
   The hooks `level_texts` and `cell_texts` are gone; the cell session still matches all 650 ticks.
 
-## M6: under way (2026-10-30, Rrecreate D107, D108)
+## M6: under way (2026-11-02, Rrecreate D107, D108, D110)
 
 The toolkit compares a port's frames with the original's screen at each sync point, and its sound with the
 original's events (`docs/porting.md`, "Frames and sound"); the cell session is recorded with its screens
-(trace version 10; `rrc frame cell --tick N --screen`). The port's presentation (`Screen` in
-`src/main.rs`) draws the 3D view's walls (`src/view.rs`, the walls' walk; textures from the INF,
-`src/textures.rs`), the floor and the ceiling (`src/planes.rs`), the compass and the pointer
-(`src/interface.rs`) into the off-screen buffer and copies the view out: `rrc compare cell --transplant 1
---feed level.flats,hit_effects` matches the state, and
-the screen at ticks 2 to 99 (the game menu and the gauges drawn too). From `--transplant 19` too; at
-100 the first flat shows (`+0C032`: the actors' per-column lists at DS:D330; `+0C0CE`, `+0C0F1`, `+0C2CE`,
-`+078A8`, `+44C9E`). `notes/view.md` has the renderer as read and what is left. A transplant gives the
-presentation the original's own state (Rrecreate D110, `mapping.toml`'s `[[present]]`): the off-screen buffer
-`view_buffer` and `water_frame`; the lights' cache (`+0E12E`: DS:C8ED, C3DC, C3DE) is next once the level's
-lights are mapped. The plan: port the view's drawing into the buffer (walls, floor and
-ceiling, then the flats and creatures, the light), then what is drawn over it (the compass, the cursor, the
-status bar's changes, message boxes), each as the comparison names it; the scene the simulation shows
-grows with it. Then the view's hooks and feeds go (`level.flats`, `hit_effects`, `view_*`), the sound (the
-VOCs, the XMIDI music through the driver), and the platform layer (a window, input, audio).
+(`rrc frame cell --tick N --screen`). On a difference `rrc compare` writes
+`.rrc/compare/cell/screen-N.png` (the original's, the port's, where they differ) and follows the pixel's
+writes back through copies to the drawing code (D107). A transplant gives the presentation the original's
+own drawing state (D110: `mapping.toml`'s `[[present]]`, the port's `Presentation::given`).
 
-Also: the view's parts the session still feeds or hooks (`level.flats`, `hit_effects`;
-`view_*`), the creatures' images and sounds the wake loads (ACD.EXE+01A5C, +23D67). Paths the session
-doesn't reach but the dungeon has (unported, `grep -n 'unported("' src/*.rs`): the floor code after the
-input frame (ACD.EXE+0F9C4: water, falling), jumping (+284CA), doors opened by creatures, the hour's and
-day's events, random encounters, a locked door's message (+23775), lockpicking (+28D4E), the other hotkeys,
-a weapon or armor carried (+2522F, +201C9), people woken (+1A553), riddles (`^` texts).
+**Where it stands:** `rrc compare cell --transplant 1 --feed level.flats,hit_effects` matches every mapped
+field and the screen through tick 279 (about 25 s). The port draws the floor, ceiling, walls, still flats,
+raised platforms and their caps, the gauges, the cell's message, the game menu, the compass and the pointer:
+`notes/view.md` has each function, the draw order and what is left.
+
+**Next, in order:**
+1. Tick 280 (`notes/view.md`, "Tick 280"): the view runs mid-pass and saw the floor before the pick took the
+   ruby key from it; the port draws after the step. Give the scene the map and floor as the view saw them
+   (as `Screen` already does for the camera), then compare again.
+2. Then whatever the comparison names next: creatures (the rats wake at 376, 404, 445), animated flats, the
+   weapon (the fists from about tick 500), the status bar's redraws, message boxes.
+3. Once the view is drawn: drop the view's feeds and hooks (`level.flats`, `hit_effects`, `view_*`) by porting
+   what the view does for the logic (picks `+0C4BB`, wakes `+25F11`, cell texts, doors).
+4. The toolkit's platform layer (a window, input, audio), starting without a transplant, Arena's sound.
+
+**Watch out:**
+- The port's `unported()` (src/main.rs) does nothing. To see which unported path a pass reaches, or what
+  the port computes, log to a file in the scratchpad temporarily (stderr isn't shown by `rrc compare`); the
+  port keeps running past the compared ticks, so a log holds more passes than the comparison's.
+- Per-pass scene data (`menu_shown`, `message_shown`, `gauges`) must be serialized, unmapped,
+  `#[serde(default)]` fields: feeds re-transplant the state from its serialization each tick and drop
+  `#[serde(skip)]` ones.
+- `rrc pass cell --tick N --in ID --functions` counts calls; a function entered by a jump (`+0CF96` falls
+  into `+0CFBA`) isn't counted as called. `rrc watch` folds repeated writes ("(5 times)").
+- Peek with IDs (`ACD.EXE+...`, `MEM+...`), not Ghidra's segments (its 3BA0 is the image's 2BA0).
+- arena-port has 32 older clippy warnings (precedence, `chunks_exact`, ...); its code was never formatted:
+  run rustfmt (`--config-path ../Rrecreate/rustfmt.toml`) only on lines you change.
+
+Also: paths the session doesn't reach but the dungeon has (unported, `grep -n 'unported("' src/*.rs`): the
+floor code after the input frame (ACD.EXE+0F9C4: water, falling), jumping (+284CA), doors opened by
+creatures, the hour's and day's events, random encounters, a locked door's message (+23775), lockpicking
+(+28D4E), the other hotkeys, a weapon or armor carried (+2522F, +201C9), people woken (+1A553).
 
 ## Toolkit gaps
 

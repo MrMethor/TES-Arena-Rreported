@@ -305,33 +305,47 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 `+0BBB6` ×3, `+0D39B` ×1. Beneath `+0D4B4` besides: `+0DEA8`, `+0DFA2`, `+0B358`, `+0B4E8`, `+0DC67` ×2,
 `+0DD85` ×1323, `+0DDAA` ×1323, `+0D78C` ×131.
 
-## Status
+## Status (2026-11-02)
 
-- The presentation (`Screen`, `src/main.rs`) draws the walls' walk (`view::Walk::walls`: world_loop's
-  `+0C923`, `+0C980`, `+0C9FF`, `+0CB20`, `+0CC63`, `+0D27A`, then `+0AC13`, `+0B210`, `+0AB37`) and the
-  compass, from the camera of the scene before the pass (`moved_position`, `player_angle`: the view is drawn
-  before the player moves) and the textures the INF names. `rrc compare cell --transplant 1 --feed
-  level.flats,hit_effects`: the screen matches at ticks 2 to 17 (the player faces a wall, near: `+0BBB6`);
-  tick 18, the game menu, and the gauges match too, the still flats from tick 100 and a raised platform at
-  112: to tick 112. At 113 the cell's text shows over the view (`+00605` → `+05368`). From `--transplant 19`
-  too (the pointer, the floor and the ceiling drawn); at 100 a flat shows
-  (`+0C2CE`, `+44C9E`).
-- What the walk doesn't draw yet is `unported` where it would: the floor and the ceiling (`+0D4B4`), the pits
-  (`+0D0A1`), the flats and creatures (`+0CFBA`, `+0C032`), raised platforms and their caps, doors opening,
-  the second layer, a cell's own light, the level's lights.
-- The view's state the port now maps (`sight`): `view_distance`, `light_levels`, `light_radius`,
-  `dark_colours`, `liquid_seen` (the logic reads it too); `level.light_count`, `level.wall_height`. The
-  presentation's own (`[[present]]`, Rrecreate D110), given at a transplant: `view_buffer` (ACD.EXE+50340, the
-  whole screen) and `water_frame`. The walls' heights are world_loop's constants (+0A275); the focal
-  lengths, the centre's shift, the first texture page and the dither's step are the program's (nothing
-  writes them).
-- Ported (`src/view.rs`, ahead of its callers): the column drawer `+0B835`, a far face's set-up and columns
-  `+0AFD6` and `+0AE59`, a near face `+0BBB6`, `+0E032`, `+0B7DC`, the copy `+0A7B4` (its plain path), the
-  rotation `+093BC` (`rotate`), a corner's projection `+0ADD4` (`Projection::corner`), a face's light
-  `+0B649` with `+0B6AB`, `+0B6EB`, `+0B720`, `+0B777`, `+0B7A9` (`Lights::face`), the near clip `+0B049`
-  with `+0E045`, `+0B145` (`Quad::clip`).
-  `collision_grid` (DS:929E) is the near face's scratch too; `move_player` rebuilds it after the view.
-- Ported too: `+0AC13`, a world quad to a wall (`Eye::wall`, the facing test `+0AE0D` with it).
-- Next: the flats and creatures (`+0C032`, `+0CFBA`, `+0C2CE`, `+0D18E`, `+0C0CE`, `+44C9E`), then the game
-  menu's screen (tick 18), the pits (`+0D0A1`), the caps (`+0CBFF`, `+0B2E5`, `+0FF26`). The step computes
-  `liquid_seen` and `water_frame` (`view::liquid`: the walks' cells in order).
+- The presentation (`Screen`, `src/main.rs`) draws, in the original's order: the floor and ceiling halves
+  (`src/planes.rs`, `+0D4B4`), the walls' walk (`view::Walk::walls`: `+0C923`, `+0C980`, `+0C9FF`, `+0CB20`,
+  `+0CC63`, `+0D27A`, `+0AC13`, `+0B210`, `+0AB37`), the still flats in it (`Walk::floor_flat` and
+  `Walk::flat`: `+0CFBA`, `+0CF96`, `+0D18E`, `+0C0F1`, `+0C746`, `view::sprite` = `+078A8` with `+07A2B`'s
+  rows), raised platforms' sides and caps (`Walk::box_side`, `Walk::cap`; `src/polygons.rs` = `+07C51`,
+  `+085AE`, `+08950`, `+08755`, `+08AF2`, `+08A60`, `+089CE`), then the gauges (`+290B8`, `+290F4`), the
+  cell's message (`interface::message`: `+00550`, `+005B5`, `+00605`), the game menu (`+2542A`), the compass
+  (`+04D7C`) and the pointer (`+04C8B`, `+05A6A`), and copies the view out (`+0A7B4`).
+- `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
+  compared, and the screen through **tick 279**.
+- The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
+  (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).
+- A flat on a raised platform stands on the platform's top (`Cells::box_heights` = `+0FCB9`, shared with the
+  platform's sides).
+
+### Tick 280: the view saw the floor before the pass changed it
+
+113 pixels differ in (77, 113)-(106, 122): the original draws the ruby key (flat 33: index 5 + `flat_base`
+28, on the raised platform at cell (3, 20), map 1808h, its top 25) and the port doesn't. Found with:
+- `rrc watch cell ACD.EXE+491DE --tick 280 --len 14`: `+0D18E`'s record at DS:D7DE (x*128+64 = 01C0h,
+  height FFE7h, y*128+64 = 0A40h, the flat 21h), called from `+0CFBA` (the floor's flat) via `+0FCB9`;
+- `rrc peek cell --tick 280 moved_position --len 8`: the camera is (379, 2723), cell (2, 21), next to it;
+- `rrc watch cell MEM+7D206 --tick 279 --ticks 2 --len 2` (`floor_map_segment` 7BE0h, + (20 << 8) + 3*2):
+  in pass 280, `+2998C` < `+1F4AC` < `command_keys` (the view's pick acted on: `clicks.rs`, ported) clears the
+  floor's low byte, 06h to 00h: the key is picked up.
+
+The view runs in the pass before `command_keys`, so it draws the key; the port draws its scene after the
+step, from a floor the pick already changed. The camera has this problem solved (`Screen` keeps the camera
+the pass started with); the map and floor need the same: what the view reads, as it was where the view runs.
+A way: the step keeps the map and floor words it changes after the view's place (the pick, doors, ...) with
+their old values in an unmapped `#[serde(default)]` field (feeds re-transplant the state each tick, so a
+`#[serde(skip)]` one is lost), and the scene reads the view's cells through them. Check that the step's view
+place is where `view_*` inputs are consumed, so every later write is caught.
+
+### Left to draw (each `unported` where it would be)
+
+Creatures (`+0C032`'s per-column lists at DS:D330, `+0C0CE`; `+0A8EF` for a creature's place), animated flats
+(DFA, CFA: `+0D1E8`, `+0C1E0`), a flat's `+09546` rows (record flag 10h) and `+0E37F` (flag 2), the flats in
+the floor's walk (`world_flags` & 20h clear, `+0CFBF`), the pits (`+0D0A1`), the second layer
+(`world_flags` & 4, `+0CA7B`), doors opening, the weapon, the status bar's redraws, `+05011`'s status text,
+riddles (`+0073A`), a message naming the player (`%`, `+005CF`), the lights' cache (`+0E12E`), the picks
+(`+0C4BB`: the view's click tested against each sprite; the logic gets it as `view_pick` meanwhile).
