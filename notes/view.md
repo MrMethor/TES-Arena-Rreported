@@ -311,7 +311,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `+0D4B4`: its background, then the cells' walk under its rows, `view::Walk::floor`, at twice the view's
   distance with `world_flags` & 20h clear, which draws the pits' sides, `Walk::pits` = `+0D0A1` with the
   level's `chasm_walls`, then its rows, which cover them but where the floor is a chasm), the ceiling's half,
-  the walls' walk (`view::Walk::walls`: `+0C923`, `+0C980`, `+0C9FF`, `+0CB20`,
+  the walls' walk (with doors on their way: `Walk::door_step` = `+0CD89`, the step's `view_doors` taken
+  again as the view meets each side, and a swinging door's turn, `+0D344`) (`view::Walk::walls`: `+0C923`, `+0C980`, `+0C9FF`, `+0CB20`,
   `+0CC63`, `+0D27A`, `+0AC13`, `+0B210`, `+0AB37`), the still flats in it (`Walk::floor_flat` and
   `Walk::flat`: `+0CFBA`, `+0CF96`, `+0D18E`, `+0C0F1`, `+0C746`, `view::sprite` = `+078A8` with `+07A2B`'s
   rows), raised platforms' sides and caps (`Walk::box_side`, `Walk::cap`; `src/polygons.rs` = `+07C51`,
@@ -320,7 +321,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   down for each next one; a key 0 would overflow its division by 12, not ported), the cell's message (`interface::message`: `+00550`, `+005B5`, `+00605`), the game menu (`+2542A`), the compass
   (`+04D7C`) and the pointer (`+04C8B`, `+05A6A`), and copies the view out (`+0A7B4`).
 - `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
-  compared, and the screen through **tick 340**.
+  compared, and the screen through **tick 360** at least (the gate swinging open, 339 on).
 - The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
   (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).
 - A flat on a raised platform stands on the platform's top (`Cells::box_heights` = `+0FCB9`, shared with the
@@ -338,9 +339,10 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   floor's low byte, 06h to 00h: the key is picked up.
 
 The view runs in the pass before `command_keys`, so it draws the key; the port drew its scene after the
-step, from a floor the pick already changed. The fix: the step copies the map and floor where the view's
-inputs end (after `view_cell_text`), and at its end keeps the cells changed since, with the values the view
-saw (`Arena::seen`, an unmapped `#[serde(default)]` field: feeds re-transplant the state each tick, so a
+step, from a floor the pick already changed. The fix: the step copies the map and floor where the view
+starts (before its `view_doors` writes: the presentation steps the doors itself as it draws each side, so a
+door seen on two sides moves twice, as in the original), and at its end keeps the cells changed since, with
+the values the view started with (`Arena::seen`, an unmapped `#[serde(default)]` field: feeds re-transplant the state each tick, so a
 `#[serde(skip)]` one would be lost); the scene puts them back (`as_seen`). Every later writer (the pick,
 doors, ...) is caught without marking each. The same holds for the rest of what the pass draws: whatever is
 drawn mid-pass is the scene's as it was there. Tick 281's key picture is one: `+04D2F` draws `player_keys`
@@ -352,6 +354,9 @@ Creatures (`+0C032`'s per-column lists at DS:D330, `+0C0CE`; `+0A8EF` for a crea
 (DFA, CFA: `+0D1E8`, `+0C1E0`), a flat's `+09546` rows (record flag 10h) and `+0E37F` (flag 2), the flats in
 the floor's walk (`world_flags` & 20h clear, `+0CFBF`), a chasm's cap seen from under the floor (`+0D17F`),
 the second layer
-(`world_flags` & 4, `+0CA7B`), doors opening, the weapon, the status bar's redraws, `+05011`'s status text,
-riddles (`+0073A`), a message naming the player (`%`, `+005CF`), the lights' cache (`+0E12E`), the picks
+(`world_flags` & 4, `+0CA7B`), the weapon, the status bar's redraws, `+05011`'s status text,
+a sliding or rising door's texture (kinds 1 to 3, `+0BAF3`: the texture copied to DS:BA54's scratch moved by
+the open amount, × 200h bytes for 1 (sideways), × 8 rows of each column for 2 (up), × 100h bytes from each
+half for 3 (apart), the rest 0, transparent; DS:CCC2's 4 KB of light tables after it at 1000h, BAF4 =
+1000h), riddles (`+0073A`), a message naming the player (`%`, `+005CF`), the lights' cache (`+0E12E`), the picks
 (`+0C4BB`: the view's click tested against each sprite; the logic gets it as `view_pick` meanwhile).

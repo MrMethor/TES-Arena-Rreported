@@ -76,8 +76,9 @@ struct Arena {
     /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
     #[serde(default)]
     gauges: [u16; 6],
-    /// The map's and floor's cells the pass changed after its view drew them (the pick taking an item, a
-    /// click on a door...), with the values the view saw: the scene's, unmapped.
+    /// The map's and floor's cells the pass changed from its view's start on (the view's door steps, the
+    /// pick taking an item, a click on a door...), with the values the view started with: the scene's,
+    /// unmapped.
     #[serde(default)]
     seen: Seen,
     /// The keys carried as command_keys drew them this pass (+04D2F, before the pick can give one): the
@@ -422,6 +423,9 @@ impl Simulation for Arena {
         if let Some(kind) = view::liquid(&cells, (x, y, self.player.position.z), self.level.floor_limit) {
             self.sight.liquid = kind;
         }
+        // The cells as the view starts: what the pass changes from here on (the view's own door steps too,
+        // which the presentation takes again as it draws) is kept for the scene.
+        let (drawn_map, drawn_floor) = (self.map.clone(), self.floor.clone());
         // The ray caster steps the doors its rays meet (ACD.EXE+0CC63): its writes of a door cell's high
         // byte (ACD.EXE+0CE2D, Rrecreate D98's hook at the writing instruction), the view's part.
         if let Some(map) = self.map.as_deref_mut() {
@@ -459,8 +463,6 @@ impl Simulation for Arena {
         for _ in tick.inputs.calls("view_cell_text") {
             clicks::cell_text(&mut self.level, &mut self.message, self.player.cell);
         }
-        // The cells as the view drew them: what the rest of the pass changes is kept for the scene.
-        let (drawn_map, drawn_floor) = (self.map.clone(), self.floor.clone());
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         // input_frame draws the player's gauges first (ACD.EXE+290B8): health, fatigue (of the strength and

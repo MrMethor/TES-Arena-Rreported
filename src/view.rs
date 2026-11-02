@@ -1068,6 +1068,10 @@ pub struct Walk<'a, 'b> {
     cap_texture: u16,
     /// DS:BA82: the face's corners 2 rows up (`+0AB37`, a pit's north or south side).
     raised: bool,
+    /// `world_flags` & 1000h: the side is a door on its way (`+0D344`).
+    moving: bool,
+    /// The doors' high bytes the walk stepped (+0CE2D), the last one a cell's.
+    doors: Vec<(u16, u8)>,
 }
 
 impl<'a, 'b> Walk<'a, 'b> {
@@ -1096,6 +1100,17 @@ impl<'a, 'b> Walk<'a, 'b> {
             box_top: 0,
             cap_texture: 0,
             raised: false,
+            moving: false,
+            doors: Vec::new(),
+        }
+    }
+
+    /// The map's word at a byte offset, with the doors' high bytes the walk stepped.
+    fn word(&self, at: u16) -> u16 {
+        let word = self.cells.word(at);
+        match self.doors.iter().rev().find(|&&(door, _)| door == at) {
+            Some(&(_, hi)) => (word & 0xFF) | (u16::from(hi) << 8),
+            None => word,
         }
     }
 
@@ -1218,7 +1233,7 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// east of it); a cell's top seen from above.
     fn walls_of(&mut self, at: u16) {
         self.cap = 10000;
-        let word = self.cells.word(at);
+        let word = self.word(at);
         if word != 0 {
             let (side, step) = if self.cell.1 < self.camera_cell.1 { (2, 0x100) } else { (0, 0xFF00) };
             self.handled = 0;
@@ -1254,8 +1269,8 @@ impl<'a, 'b> Walk<'a, 'b> {
             crate::unported("a side in the second layer (world_flags2 & 4, +0CC76)");
             return;
         }
-        let word = self.cells.word(at);
-        let next = self.cells.word(at.wrapping_add(step));
+        let word = self.word(at);
+        let next = self.word(at.wrapping_add(step));
         let [next_lo, next_hi] = next.to_le_bytes();
         if next_lo == next_hi && (next as i16 > 0 || next >> 12 == 0xD) {
             return;
@@ -1297,8 +1312,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             0xB => {
                 (self.kind, self.transparent, self.door, self.open) = (0xB, 1, lo >> 6, 0);
                 if hi & 0x0F != 0 {
-                    crate::unported("a door opening or closing (+0CD89, the step's: D98's view_doors; +0D344)");
-                    return;
+                    self.open = self.door_step(at, hi);
                 }
             }
             0xD => {
@@ -1310,6 +1324,31 @@ impl<'a, 'b> Walk<'a, 'b> {
             _ => return,
         }
         self.texture(lo, hi, side)
+    }
+
+    /// `+0CD89` to `+0CE2D`: a door on its way (its high byte's low bits) stepped as the view meets it (the
+    /// step does it too, D98's `view_doors`; and its sounds, at either end): within 2 cells of the camera it
+    /// opens, else it goes its way (bit 0: closing); its open amount ((hi & 0Fh) >> 1, 1 more or less) at most
+    /// 7, where one away from the camera turns to closing, and at 0 it stops. The cell's high byte becomes
+    /// B0h | amount << 1 | closing; the side is drawn opened by the amount (DS:CCC4), whichever way it faces.
+    fn door_step(&mut self, at: u16, hi: u8) -> u16 {
+        self.moving = true;
+        let (x, y) = ((at >> 1) & 0x7F, at >> 8);
+        let c = self.eye.camera;
+        let near = ((c.x as u16) >> 7).abs_diff(x) <= 2 && ((c.y as u16) >> 7).abs_diff(y) <= 2;
+        let state = hi & 0x0F;
+        let (step, mut closing) = if !near && state & 1 != 0 { (-1i8, 1u8) } else { (1, 0) };
+        let mut amount = ((state >> 1) as i8).wrapping_add(step);
+        if amount >= 7 {
+            amount = 7;
+            if !near {
+                closing = 1;
+            }
+        } else if amount <= 0 {
+            (amount, closing) = (0, 0);
+        }
+        self.doors.push((at, 0xB0 | (amount as u8) << 1 | closing));
+        amount as u16
     }
 
     /// `+0CC63` from +0CF20: the side's texture (the cell's low byte's bits 0 to 5, 1 the first), the walls'
@@ -1363,6 +1402,15 @@ impl<'a, 'b> Walk<'a, 'b> {
             _ => {}
         }
         self.cap = self.top.wrapping_neg();
+        if self.moving {
+            // +0D344: a swinging door (kind 0) turned on its first edge by (amount + 1) x 16.
+            if self.door == 0 {
+                let angle = (self.open + 1) << 4;
+                let (dx, dy) = rotate(self.eye.sines, angle, x1.wrapping_sub(x0), y1.wrapping_sub(y0));
+                (x1, y1) = (x0.wrapping_add(dx), y0.wrapping_add(dy));
+            }
+            (self.moving, self.direction) = (false, -1);
+        }
         self.eye.direction = self.direction;
         self.eye.no_sides = self.kind == 0xD;
         let q = WorldQuad { x0, y0, x1, y1, top: self.top, bottom: self.bottom };
