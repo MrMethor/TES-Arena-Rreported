@@ -45,13 +45,57 @@ impl Compass {
     }
 }
 
-/// `+05B08`: an IMG's stored pixels at its header's place, its colour 0 left out.
+/// The keys' pictures (DS:4361, `keys.cif`, which +22B31 reads whole: not decoded): twelve, each a 12-byte
+/// header (+4 its width, +6 its height, +0Ah its pixels' size) and its pixels, stored.
+#[derive(Default)]
+pub struct KeyPictures {
+    pictures: Vec<u8>,
+}
+
+impl KeyPictures {
+    pub fn load() -> KeyPictures {
+        KeyPictures { pictures: game_file("keys.cif").unwrap_or_else(|e| panic!("the keys: {e}")) }
+    }
+
+    /// `+04D2F`: each key carried (`player_keys`' 12, C5h an empty slot), picture (key - 1) % 12, at (8, 16)
+    /// and each next one 10 rows down (`+05B08`, its colour 0 left out).
+    pub fn draw(&self, buffer: &mut [u8], keys: &[u8]) {
+        let img = &self.pictures;
+        let mut y = 16;
+        for &key in keys.iter().take(12) {
+            if key == 0xC5 {
+                continue;
+            }
+            if key == 0 {
+                // AX = FFFFh: the division by 12 overflows.
+                crate::unported("key 0's picture (+04D46: #DE)");
+                continue;
+            }
+            let mut at = 0;
+            for _ in 0..(key - 1) % 12 {
+                at += word(img, at + 0x0A) + 0x0C;
+            }
+            put(buffer, img.get(at + 0x0C..).unwrap_or(&[]), (8, y), (word(img, at + 4), word(img, at + 6)));
+            y += 10;
+        }
+    }
+}
+
+/// A word of `bytes`, 0 past their end.
+fn word(bytes: &[u8], at: usize) -> usize {
+    usize::from(u16::from_le_bytes([bytes.get(at).copied().unwrap_or(0), bytes.get(at + 1).copied().unwrap_or(0)]))
+}
+
+/// `+05B08`: an IMG's stored pixels at its header's place.
 fn blit(buffer: &mut [u8], img: &[u8]) {
-    let word = |at: usize| usize::from(u16::from_le_bytes([img.get(at).copied().unwrap_or(0), img.get(at + 1).copied().unwrap_or(0)]));
-    let (x, y, width, height) = (word(0), word(2), word(4), word(6));
+    put(buffer, img.get(12..).unwrap_or(&[]), (word(img, 0), word(img, 2)), (word(img, 4), word(img, 6)));
+}
+
+/// `+05B08`'s drawing: `pixels`, rows of `width`, at (x, y), their colour 0 left out.
+fn put(buffer: &mut [u8], pixels: &[u8], (x, y): (usize, usize), (width, height): (usize, usize)) {
     for row in 0..height {
         for column in 0..width {
-            let texel = img.get(12 + row * width + column).copied().unwrap_or(0);
+            let texel = pixels.get(row * width + column).copied().unwrap_or(0);
             if texel != 0 {
                 if let Some(p) = buffer.get_mut((y + row) * WIDTH + x + column) {
                     *p = texel;

@@ -313,18 +313,19 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `Walk::flat`: `+0CFBA`, `+0CF96`, `+0D18E`, `+0C0F1`, `+0C746`, `view::sprite` = `+078A8` with `+07A2B`'s
   rows), raised platforms' sides and caps (`Walk::box_side`, `Walk::cap`; `src/polygons.rs` = `+07C51`,
   `+085AE`, `+08950`, `+08755`, `+08AF2`, `+08A60`, `+089CE`), then the gauges (`+290B8`, `+290F4`), the
-  cell's message (`interface::message`: `+00550`, `+005B5`, `+00605`), the game menu (`+2542A`), the compass
+  keys carried (`interface::KeyPictures`: `+04D2F`, keys.cif's pictures read whole, at (8, 16) and 10 rows
+  down for each next one; a key 0 would overflow its division by 12, not ported), the cell's message (`interface::message`: `+00550`, `+005B5`, `+00605`), the game menu (`+2542A`), the compass
   (`+04D7C`) and the pointer (`+04C8B`, `+05A6A`), and copies the view out (`+0A7B4`).
 - `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
-  compared, and the screen through **tick 279**.
+  compared, and the screen through **tick 318**.
 - The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
   (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).
 - A flat on a raised platform stands on the platform's top (`Cells::box_heights` = `+0FCB9`, shared with the
   platform's sides).
 
-### Tick 280: the view saw the floor before the pass changed it
+### Tick 280: the view saw the floor before the pass changed it (fixed)
 
-113 pixels differ in (77, 113)-(106, 122): the original draws the ruby key (flat 33: index 5 + `flat_base`
+113 pixels differed in (77, 113)-(106, 122): the original draws the ruby key (flat 33: index 5 + `flat_base`
 28, on the raised platform at cell (3, 20), map 1808h, its top 25) and the port doesn't. Found with:
 - `rrc watch cell ACD.EXE+491DE --tick 280 --len 14`: `+0D18E`'s record at DS:D7DE (x*128+64 = 01C0h,
   height FFE7h, y*128+64 = 0A40h, the flat 21h), called from `+0CFBA` (the floor's flat) via `+0FCB9`;
@@ -333,13 +334,14 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   in pass 280, `+2998C` < `+1F4AC` < `command_keys` (the view's pick acted on: `clicks.rs`, ported) clears the
   floor's low byte, 06h to 00h: the key is picked up.
 
-The view runs in the pass before `command_keys`, so it draws the key; the port draws its scene after the
-step, from a floor the pick already changed. The camera has this problem solved (`Screen` keeps the camera
-the pass started with); the map and floor need the same: what the view reads, as it was where the view runs.
-A way: the step keeps the map and floor words it changes after the view's place (the pick, doors, ...) with
-their old values in an unmapped `#[serde(default)]` field (feeds re-transplant the state each tick, so a
-`#[serde(skip)]` one is lost), and the scene reads the view's cells through them. Check that the step's view
-place is where `view_*` inputs are consumed, so every later write is caught.
+The view runs in the pass before `command_keys`, so it draws the key; the port drew its scene after the
+step, from a floor the pick already changed. The fix: the step copies the map and floor where the view's
+inputs end (after `view_cell_text`), and at its end keeps the cells changed since, with the values the view
+saw (`Arena::seen`, an unmapped `#[serde(default)]` field: feeds re-transplant the state each tick, so a
+`#[serde(skip)]` one would be lost); the scene puts them back (`as_seen`). Every later writer (the pick,
+doors, ...) is caught without marking each. The same holds for the rest of what the pass draws: whatever is
+drawn mid-pass is the scene's as it was there. Tick 281's key picture is one: `+04D2F` draws `player_keys`
+before the pick (`+049D1`) gives the key, so the scene keeps the keys right after the weapon (`keys_drawn`).
 
 ### Left to draw (each `unported` where it would be)
 

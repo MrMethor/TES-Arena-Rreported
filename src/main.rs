@@ -76,6 +76,14 @@ struct Arena {
     /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
     #[serde(default)]
     gauges: [u16; 6],
+    /// The map's and floor's cells the pass changed after its view drew them (the pick taking an item, a
+    /// click on a door...), with the values the view saw: the scene's, unmapped.
+    #[serde(default)]
+    seen: Seen,
+    /// The keys carried as command_keys drew them this pass (+04D2F, before the pick can give one): the
+    /// scene's, unmapped.
+    #[serde(default)]
+    keys_drawn: Vec<u8>,
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
     picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
@@ -447,6 +455,8 @@ impl Simulation for Arena {
         for _ in tick.inputs.calls("view_cell_text") {
             clicks::cell_text(&mut self.level, &mut self.message, self.player.cell);
         }
+        // The cells as the view drew them: what the rest of the pass changes is kept for the scene.
+        let (drawn_map, drawn_floor) = (self.map.clone(), self.floor.clone());
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         // input_frame draws the player's gauges first (ACD.EXE+290B8): health, fatigue (of the strength and
@@ -503,6 +513,8 @@ impl Simulation for Arena {
             random: &mut self.random,
         }
         .weapon(tick);
+        // The keys carried are drawn next (ACD.EXE+04D2F).
+        self.keys_drawn.clone_from(&self.player.keys);
         // The cell's message (ACD.EXE+00550, after the weapon): shown while its timer runs, which runs down
         // only away from its cell.
         self.message_shown = self.message.timer != 0;
@@ -565,6 +577,7 @@ impl Simulation for Arena {
         .speed_wait();
         // World_loop clears the view's pick before the sync point (ACD.EXE+0A414).
         self.view.pick = 0;
+        self.seen = Seen { map: changed(&drawn_map, &self.map), floor: changed(&drawn_floor, &self.floor) };
         // The loop's top keeps the timer count (ACD.EXE+0A2B7, read after the sync point: the clock may
         // have ticked); its wait ends when the count passes it, and a second time (a count later) unless
         // world_flags2 & 0x400.
@@ -577,11 +590,39 @@ impl Simulation for Arena {
     }
 }
 
-/// What there is to draw (M6, Rrecreate D107): the level's cells, the view's state, and the camera (where
-/// the view is after the pass, which the next pass draws from).
+/// Cells a pass changed after its view drew them: (index, the value the view saw).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Seen {
+    map: Vec<(u16, u16)>,
+    floor: Vec<(u16, u16)>,
+}
+
+/// The cells of `after` that differ from `before`, with `before`'s values.
+fn changed(before: &Option<Vec<u16>>, after: &Option<Vec<u16>>) -> Vec<(u16, u16)> {
+    let (Some(before), Some(after)) = (before, after) else { return Vec::new() };
+    before.iter().zip(after).enumerate().filter(|(_, (b, a))| b != a).map(|(i, (&b, _))| (i as u16, b)).collect()
+}
+
+/// `cells` with the ones a pass changed after its view drew them put back as the view saw them.
+fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow::Cow<'a, [u16]> {
+    let cells = cells.as_deref().unwrap_or(&[]);
+    if seen.is_empty() {
+        return std::borrow::Cow::Borrowed(cells);
+    }
+    let mut cells = cells.to_vec();
+    for &(i, old) in seen {
+        if let Some(cell) = cells.get_mut(usize::from(i)) {
+            *cell = old;
+        }
+    }
+    std::borrow::Cow::Owned(cells)
+}
+
+/// What there is to draw (M6, Rrecreate D107): the level's cells as the pass's view saw them, the view's
+/// state, and the camera (where the view is after the pass, which the next pass draws from).
 struct Scene<'a> {
-    map: &'a [u16],
-    floor: &'a [u16],
+    map: std::borrow::Cow<'a, [u16]>,
+    floor: std::borrow::Cow<'a, [u16]>,
     level: &'a Level,
     sight: &'a Sight,
     flags: &'a Flags,
@@ -596,6 +637,8 @@ struct Scene<'a> {
     settings: &'a Settings,
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
     gauges: [u16; 6],
+    /// The keys carried as the pass drew them.
+    keys: &'a [u8],
     /// The cell's message, when the pass showed it.
     message: Option<&'a Message>,
 }
@@ -612,8 +655,8 @@ impl rrc_runtime::present::Shows for Arena {
         let (x, y) = view_position(&self.player);
         let camera = view::Camera { x: x as i16, z: self.player.position.z, y: y as i16, angle: self.player.angle };
         Scene {
-            map: self.map.as_deref().unwrap_or(&[]),
-            floor: self.floor.as_deref().unwrap_or(&[]),
+            map: as_seen(&self.map, &self.seen.map),
+            floor: as_seen(&self.floor, &self.seen.floor),
             level: &self.level,
             sight: &self.sight,
             flags: &self.flags,
@@ -624,6 +667,7 @@ impl rrc_runtime::present::Shows for Arena {
             menu_shown: self.menu_shown,
             settings: &self.settings,
             gauges: self.gauges,
+            keys: &self.keys_drawn,
             message: self.message_shown.then_some(&self.message),
         }
     }
@@ -655,6 +699,7 @@ struct Screen {
     /// The near face's first placed column's depth (DS:BAAA), which a face with none placed reuses.
     near_depth: i16,
     compass: Option<interface::Compass>,
+    keys: Option<interface::KeyPictures>,
     menu: Option<interface::Menu>,
 }
 
@@ -726,8 +771,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             given_light: None,
         };
         let cells = view::Cells {
-            map: scene.map,
-            floor: scene.floor,
+            map: &scene.map,
+            floor: &scene.floor,
             width: header_word(level, 21),
             height: header_word(level, 23),
             wall_height: level.wall_height as i16,
@@ -770,7 +815,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             ceiling_fill: scene.sight.dark.get(1).copied().unwrap_or(0),
             lights: &lights_at,
             most: levels(0),
-            floor: scene.floor,
+            floor: &scene.floor,
             floor_limit: level.floor_limit,
             page: pages.first().map_or(&[][..], Vec::as_slice),
             ceiling: textures.ceiling,
@@ -803,7 +848,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         walk.walls();
         // move_player's input_frame: the gauges, on the screen and in the buffer.
         interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);
-        // command_keys, after move_player and the weapon: the cell's message (+00550).
+        // command_keys, after move_player and the weapon: the keys carried (+04D2F), the cell's message
+        // (+00550).
+        self.keys.get_or_insert_with(interface::KeyPictures::load).draw(&mut self.buffer, scene.keys);
         if let Some(m) = scene.message {
             let texts = texts::memory(&level.file_name);
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
