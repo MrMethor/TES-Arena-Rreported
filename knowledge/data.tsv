@@ -48,6 +48,7 @@ ACD.EXE+41F6A	hit_effects	644	actor[23]	agent		one per actor (+027E5: the actor'
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
 ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them
+ACD.EXE+433A9	bar_pointer_shown	1	u8	agent	0.8	the mouse zones (+28542) set it with the mouse on the bar (+286A8: the pointer moved there on the screen) and, with the mouse in the view, take the pointer off the screen (+0541E) and clear it
 ACD.EXE+433D8	move_zones	108		agent		9 records of 12 bytes, a 3x3 grid over the view: mover, cursor, x0, y0, x1, y1 (+28542 finds the mouse's; the movers read their zone's edges); static, in the load image
 ACD.EXE+43446	walk_accel		u16	agent		+28F80 scales a mover's speed by it (MUL, SHR 8): +0x20 a pass up to 0x100 while move_buttons bit 0, else -0x40 to 0; +0481E takes 0x40 a pass with no movement (rrc watch cell, ticks 403-404)
 ACD.EXE+43448	pointer		u16[5]	agent:claude-opus-5-5	0.8	the pointer over the 3D view: x (input_frame sets FFFFh first, +28262: none), y, width, height, and its pixels' offset in ARROWS.CIF (then their segment, DS:7A52), which the mouse zones (+28542, +2866D) set from the zone the mouse is in (its second word: the entry of ARROWS.CIF); command_keys draws it (+04C8B, +05A6A)
@@ -57,6 +58,7 @@ ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) ru
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
 ACD.EXE+445EC	joystick	1	u8	agent		ACD.EXE+2F64D and ACD.EXE+2F501 read the joystick (ACD.EXE+11B29, +11A82) only when it is nonzero; 0 in the cell session
 ACD.EXE+44974	mouse_bounds	8	u16[4]	agent		x min, x max, y min, y max: +08FC8 clamps mouse_x and mouse_y into them after each read (written by +053AE)
+ACD.EXE+4497C	screen_pointer	22	u8[22]	agent	0.8	the pointer drawn on the screen itself (+05458, +054AB): x, y, the screen under it (far, DS:EDB0), its picture (far, DS:ECB0: arenarw.img, +09AC4), the picture clipped (far, DS:EBB0), its screen offset, width, height
 ACD.EXE+44992	mouse_x		u16	agent		the game's mouse x (320 wide): the movers read it; +286D3 sets it to a zone edge around a key's mover
 ACD.EXE+44994	mouse_y		u16	agent		the game's mouse y: the movers read it; +286D3 sets it to 0 (forward) or 0x90 (back) around a key's mover
 ACD.EXE+44BEE	random_pool	4	far	agent:claude-opus-5-5	0.6	random_word reads words through it while random_pool_left > 0; random_reseed allocates it
@@ -65,6 +67,7 @@ ACD.EXE+44BF4	random_pool_size	2	u16	agent:claude-opus-5-5	0.6	random_reseed set
 ACD.EXE+44BF6	random_seed	4	u32	agent:claude-opus-5-5	0.9	random_advance multiplies it by 0x6D002D (7143469) in 16-bit halves (+06E13..+06E31); prior-art:OpenTESArena ArenaRandom (value *= 7143469, result the high word); a run: 2605EF6D to 4B261271 in 3 s is 75 draws
 ACD.EXE+44C08	keys_seen	128	u8[128]	agent		key_pressed (ACD.EXE+259D8) sets byte [scan] to 1 when it reports key_down[scan] down and clears it when the key is up: a press is reported once
 ACD.EXE+44C9E	collision_grid	256		agent		the 16 x 16 sub-cells (8 units) of a position's cell: +0FB3A clears it and stamps the 3 x 3 cells' shapes; +0F697 reads the position's sub-cell
+ACD.EXE+46302	pointer_drawn	2	u16	agent	0.8	bit 0: the screen pointer is drawn (+05458 sets it, +05422 clears it after putting the screen under it back)
 ACD.EXE+46314	clip_rect	8	u16[4]	agent		the drawing clip, x0 y0 x1 y1: +0A5D1 saves it (DS:BA58) and sets the 3D view's (view_rect) around the view's drawing and move_player, +0A606 restores it; the mouse zones (+285DC) compare mouse_y with its y1
 ACD.EXE+46646	key_queue	111		agent:claude-opus-5-5	0.6	keyboard_interrupt: overflow flag +AC46, write pointer +AC48, end +AC4A, ring +AC4C..+ACAF, count +ACB0, E0 flag +ACB2, last scan code +ACB4 (+071C8..+07273)
 ACD.EXE+466B5	key_down	128	u8[128]	agent:claude-opus-5-5	0.85	keyboard_interrupt writes FF (press) or 00 (release) at +ACB5+scan code (+0728B); the walkthrough's arrows land at +466FD..
@@ -119,4 +122,5 @@ ACD.EXE+49213	water_frame		u8	agent:claude-opus-5-5	0.8	the frame of the liquid'
 ACD.EXE+49DA1	locks_held	1	u8	agent		ACD.EXE+28D25: nonzero, a door with a lock stays shut (the carry), key or not
 ACD.EXE+49DA2	collision_shapes	1024		agent		four 16 x 16 shapes (+0FB81 picks): full, a flat's diamond, the two diagonals; static
 ACD.EXE+4A1B8	collision_neighbours	108		agent		two tables of 9 (columns, rows, map offset): the 3 x 3 cells whose shapes +0FB3A stamps, shifted by 11 sub-cells (13 for creatures, E3A1 set); static
+ACD.EXE+4A7B0	pointer_under	256	u8[256]	agent	0.8	the screen under the screen pointer (+08F2A saves it, +059B5 puts it back): rows of its width
 ACD.EXE+50340	view_buffer		u8[64000]	agent:claude-opus-5-5	0.8	the 3D view's off-screen buffer, the whole screen (its segment at DS:A900): the view, the compass and the pointer are drawn into it, +0A7B4 copies the view's rectangle to A000; the game menu draws there too

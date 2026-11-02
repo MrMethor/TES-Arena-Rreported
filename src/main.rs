@@ -508,6 +508,7 @@ impl Simulation for Arena {
             level: &mut self.level,
             actor_cells: &self.actor_cells,
         };
+        walker.mouse.bar = 0;
         walker.input_frame(tick);
         // command_keys (ACD.EXE+0481E, through ACD.EXE+0A8EF).
         let mut commands = Commands {
@@ -683,6 +684,8 @@ struct Scene<'a> {
     keys: &'a [u8],
     /// The records the renderer's lists held.
     shown: &'a [Shown],
+    /// What the mouse zones did with the pointer on the screen (`Mouse::bar`), and the mouse then.
+    bar: (u8, u16, u16),
     /// The cell's message, when the pass showed it.
     message: Option<&'a Message>,
 }
@@ -737,6 +740,7 @@ impl rrc_runtime::present::Shows for Arena {
             gauges: self.gauges,
             keys: &self.keys_drawn,
             shown: &self.shown,
+            bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
             message: self.message_shown.then_some(&self.message),
         }
     }
@@ -770,6 +774,8 @@ struct Screen {
     compass: Option<interface::Compass>,
     keys: Option<interface::KeyPictures>,
     menu: Option<interface::Menu>,
+    /// The pointer drawn on the screen itself, over the bar.
+    screen_pointer: interface::ScreenPointer,
     /// The creatures' pictures (CFAs) by name, read when first drawn.
     creature_pictures: std::collections::BTreeMap<String, Vec<u8>>,
 }
@@ -784,6 +790,11 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.buffer = bytes(&own["view_buffer"]).ok_or("view_buffer: not bytes")?;
         self.water_frame = own["water_frame"].as_u64().ok_or("water_frame: not a number")? as u8;
         self.near_depth = own["near_face_depth"].as_i64().ok_or("near_face_depth: not a number")? as i16;
+        let place = bytes(&own["screen_pointer"]).ok_or("screen_pointer: not bytes")?;
+        let under = bytes(&own["pointer_under"]).ok_or("pointer_under: not bytes")?;
+        let drawn = own["pointer_drawn"].as_u64().ok_or("pointer_drawn: not a number")?;
+        let on_bar = own["bar_pointer_shown"].as_u64().ok_or("bar_pointer_shown: not a number")?;
+        self.screen_pointer.given(&place, under, drawn & 1 != 0, on_bar != 0);
         Ok(())
     }
 
@@ -952,6 +963,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         walk.walls();
         // move_player's input_frame: the gauges, on the screen and in the buffer.
         interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);
+        // Its mouse zones: the pointer on the screen moved to the mouse on the bar, or taken off it.
+        match scene.bar {
+            (1, x, y) => self.screen_pointer.put(&mut frame.pixels, x, y),
+            (2, _, _) => self.screen_pointer.leave_bar(&mut frame.pixels),
+            _ => {}
+        }
         // command_keys, after move_player and the weapon: the keys carried (+04D2F), the cell's message
         // (+00550).
         self.keys.get_or_insert_with(interface::KeyPictures::load).draw(&mut self.buffer, scene.keys);

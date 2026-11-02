@@ -81,6 +81,81 @@ impl KeyPictures {
     }
 }
 
+/// The pointer drawn on the screen itself (over the bar): its picture (DS:3AEA, `arenarw.img`, 16 x 16 read
+/// whole, its hot spot 0: +21FC3), whether it is over the bar (DS:79A9) and drawn (`pointer_drawn` bit 0),
+/// its place and size (`screen_pointer`), and the screen under it (`pointer_under`, rows of its width).
+#[derive(Default)]
+pub struct ScreenPointer {
+    picture: Vec<u8>,
+    on_bar: bool,
+    drawn: bool,
+    at: (usize, usize),
+    size: (usize, usize),
+    under: Vec<u8>,
+}
+
+/// Its picture's name in the program.
+const SCREEN_POINTER: u32 = 0x3F4EA;
+/// Its picture's side.
+const POINTER_SIDE: usize = 16;
+
+impl ScreenPointer {
+    /// From a transplant (D110): `screen_pointer`'s place (+0, +2) and size (+12h, +14h), the screen under it,
+    /// and the two flags.
+    pub fn given(&mut self, place: &[u8], under: Vec<u8>, drawn: bool, on_bar: bool) {
+        (self.at, self.size) = ((word(place, 0), word(place, 2)), (word(place, 0x12), word(place, 0x14)));
+        (self.under, self.drawn, self.on_bar) = (under, drawn, on_bar);
+    }
+
+    /// `+05422`: if it is drawn, the screen under it put back (`+059B5`).
+    fn take_off(&mut self, screen: &mut [u8]) {
+        if !self.drawn {
+            return;
+        }
+        self.drawn = false;
+        let (w, h) = self.size;
+        for row in 0..h {
+            let to = (self.at.1 + row) * WIDTH + self.at.0;
+            if let (Some(s), Some(d)) = (self.under.get(row * w..row * w + w), screen.get_mut(to..to + w)) {
+                d.copy_from_slice(s);
+            }
+        }
+    }
+
+    /// The mouse zones with the mouse on the bar (+28693, the screen the drawing's): `+077F0` takes it off,
+    /// then `+05458` draws it at the mouse (`+054AB`: 16 x 16, cut at the screen's right from 130h and bottom
+    /// from B8h), the screen under it kept first (`+08F2A`), colour 0 left out (`+05B08`).
+    pub fn put(&mut self, screen: &mut [u8], x: u16, y: u16) {
+        self.on_bar = true;
+        self.take_off(screen);
+        if self.picture.is_empty() {
+            self.picture = named(SCREEN_POINTER);
+        }
+        self.drawn = true;
+        let (x, y) = (usize::from(x), usize::from(y));
+        let w = if x >= 0x130 { 0x140usize.saturating_sub(x) } else { POINTER_SIDE };
+        let h = if y >= 0xB8 { 0xC8usize.saturating_sub(y) } else { POINTER_SIDE };
+        (self.at, self.size) = ((x, y), (w, h));
+        self.under = (0..h)
+            .flat_map(|row| {
+                let from = (y + row) * WIDTH + x;
+                screen.get(from..from + w).unwrap_or(&[]).to_vec()
+            })
+            .collect();
+        let picture: Vec<u8> = (0..h)
+            .flat_map(|row| self.picture.get(row * POINTER_SIDE..row * POINTER_SIDE + w).unwrap_or(&[]).to_vec())
+            .collect();
+        put(screen, &picture, (x, y), (w, h));
+    }
+
+    /// The mouse zones with the mouse in the view (+285E9): if it was over the bar, taken off (`+0541E`).
+    pub fn leave_bar(&mut self, screen: &mut [u8]) {
+        if std::mem::take(&mut self.on_bar) {
+            self.take_off(screen);
+        }
+    }
+}
+
 /// A word of `bytes`, 0 past their end.
 fn word(bytes: &[u8], at: usize) -> usize {
     usize::from(u16::from_le_bytes([bytes.get(at).copied().unwrap_or(0), bytes.get(at + 1).copied().unwrap_or(0)]))

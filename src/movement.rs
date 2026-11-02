@@ -79,6 +79,11 @@ pub struct Mouse {
     /// `pointer`: the pointer the pass draws over the view (command_keys, ACD.EXE+04C8B): x (FFFFh none),
     /// y, its picture's width and height, and where its pixels are in ARROWS.CIF.
     pub pointer: Vec<u16>,
+    /// What the mouse zones (ACD.EXE+28542) did with the pointer on the screen this pass: 0 nothing (they
+    /// didn't run), 1 moved it to the mouse on the bar, 2 took it off the bar (the mouse in the view): the
+    /// scene's, unmapped.
+    #[serde(default)]
+    pub bar: u8,
 }
 
 /// The pointers' pictures (DS:4356, `arrows.cif`, which +22B31 reads whole): one a zone, each a header of 6
@@ -297,12 +302,16 @@ impl Walker<'_> {
         }
         // The clip's bottom: the view's while move_player runs (ACD.EXE+0A5D1 set it).
         if self.mouse.y >= self.level.view_rect[3] {
+            // The pointer moved to the mouse on the screen itself (ACD.EXE+286AF, the presentation's).
+            self.mouse.bar = 1;
             self.movement.mouse_mover = NO_MOVER;
             if self.mouse.released.iter().any(|&r| r != 0) {
                 self.click_bar();
             }
             return true;
         }
+        // Off the bar: the pointer taken off the screen if it is there (ACD.EXE+285E9).
+        self.mouse.bar = 2;
         let (x, y) = (self.mouse.x as i16, self.mouse.y as i16);
         let inside = |z: &&Zone| {
             x >= z.x0 as i16 && x <= z.x1 as i16 && y >= z.y0 as i16 && y <= z.y1 as i16

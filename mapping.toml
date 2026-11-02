@@ -467,6 +467,22 @@ at = "chasm_walls"
 field = "near_face_depth"
 at = "near_face_depth"
 
+[[present]]
+field = "screen_pointer"
+at = "screen_pointer"
+
+[[present]]
+field = "pointer_under"
+at = "pointer_under"
+
+[[present]]
+field = "pointer_drawn"
+at = "pointer_drawn"
+
+[[present]]
+field = "bar_pointer_shown"
+at = "bar_pointer_shown"
+
 [[map]]
 field = "message.timer"
 at = "message_timer"

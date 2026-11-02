@@ -317,11 +317,14 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `Walk::flat`: `+0CFBA`, `+0CF96`, `+0D18E`, `+0C0F1`, `+0C746`, `view::sprite` = `+078A8` with `+07A2B`'s
   rows), raised platforms' sides and caps (`Walk::box_side`, `Walk::cap`; `src/polygons.rs` = `+07C51`,
   `+085AE`, `+08950`, `+08755`, `+08AF2`, `+08A60`, `+089CE`), then the gauges (`+290B8`, `+290F4`), the
-  keys carried (`interface::KeyPictures`: `+04D2F`, keys.cif's pictures read whole, at (8, 16) and 10 rows
+  pointer on the screen itself over the bar (`interface::ScreenPointer`: the mouse zones, `+28542`, move it
+  to the mouse on the bar, `+077F0`, `+05458`, `+054AB`, `+08F2A`, or take it off with the mouse in the view,
+  `+0541E`; `arenarw.img`, the screen under it kept; given at a transplant: `screen_pointer`,
+  `pointer_under`, `pointer_drawn`, `bar_pointer_shown`), the keys carried (`interface::KeyPictures`: `+04D2F`, keys.cif's pictures read whole, at (8, 16) and 10 rows
   down for each next one; a key 0 would overflow its division by 12, not ported), the cell's message (`interface::message`: `+00550`, `+005B5`, `+00605`), the game menu (`+2542A`), the compass
   (`+04D7C`) and the pointer (`+04C8B`, `+05A6A`), and copies the view out (`+0A7B4`).
 - `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
-  compared, and the screen through **tick 556** (the gate swinging open from 339; the water's walls through
+  compared, and the screen through **tick 561** (the weapon from 562, next) (the gate swinging open from 339; the water's walls through
   it, 319; the rats from 488).
 - The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
   (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).
