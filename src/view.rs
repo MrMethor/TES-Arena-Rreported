@@ -947,6 +947,25 @@ impl Cells<'_> {
     fn word(&self, at: u16) -> u16 {
         self.map.get(usize::from(at / 2)).copied().unwrap_or(0)
     }
+
+    /// `+0FCB9`: a raised platform's bottom and top by its map word's high byte: the bottom by bits 0 to 2
+    /// (`box_heights`; +10h outdoors, +10h more with `world_flags2` & 200h), its thickness on it by bits 3 to 6
+    /// (from `box_heights`' 24th, +20h with 200h); with the bottom's byte offset in the table.
+    fn box_heights(&self, hi: u8) -> (usize, i16, i16) {
+        let mut at = usize::from(hi & 7) * 2;
+        if self.flags & 4 != 0 {
+            at += 0x10;
+            if self.flags2 & 0x200 != 0 {
+                at += 0x10;
+            }
+        }
+        let heights = |byte: usize| self.box_heights.get(byte / 2).copied().unwrap_or(0) as i16;
+        let mut thick = 0x30 + usize::from((hi >> 3) & 0x0F) * 2;
+        if self.flags2 & 0x200 != 0 {
+            thick += 0x20;
+        }
+        (at, heights(at), heights(thick).wrapping_add(heights(at)))
+    }
 }
 
 /// `+0C980`'s cells, from the camera's: in square rings from `distance` in (for a ring r and each a from 0
@@ -1293,30 +1312,16 @@ impl<'a, 'b> Walk<'a, 'b> {
     }
 
     /// `+0CC63` from +0CE76: a raised platform's side (a cell without bit 15 whose bytes differ): its bottom
-    /// by the high byte's bits 0 to 2 (`box_heights`; +10h outdoors, +10h more with `world_flags2` & 200h),
-    /// its thickness on it by bits 3 to 6 (from `box_heights`' 24th, +20h with 200h); its texture's height
+    /// and top by the high byte (`+0FCB9`'s reading); its texture's height
     /// by the thickness (DS:CC94) and its first row 40h less that and the offset (DS:CC74); the side's texture
     /// by the low byte's bits 0 to 3 (`box_sides`), its caps' by bits 4 to 7 (`box_caps`); colour 0 left out.
     fn box_side(&mut self, lo: u8, hi: u8, side: u16) {
         let program = rrc_runtime::original::program();
-        let mut at = usize::from(hi & 7) * 2;
-        if self.cells.flags & 4 != 0 {
-            at += 0x10;
-            if self.cells.flags2 & 0x200 != 0 {
-                at += 0x10;
-            }
-        }
-        let heights = |byte: usize| self.cells.box_heights.get(byte / 2).copied().unwrap_or(0) as i16;
+        let (at, bottom, top) = self.cells.box_heights(hi);
         let offset = program.u16s(BOX_OFFSETS + at as u32, 1)[0] & 0x3F;
-        let bottom = heights(at);
-        let thickness = usize::from((hi >> 3) & 0x0F);
-        let height = u16::from(program.bytes(BOX_TEXTURE_HEIGHTS + thickness as u32, 1)[0]);
+        let thickness = u32::from((hi >> 3) & 0x0F);
+        let height = u16::from(program.bytes(BOX_TEXTURE_HEIGHTS + thickness, 1)[0]);
         self.placing = Placing { height, row: 0x40u16.wrapping_sub(height.wrapping_add(offset)) };
-        let mut at = 0x30 + thickness * 2;
-        if self.cells.flags2 & 0x200 != 0 {
-            at += 0x20;
-        }
-        let top = heights(at).wrapping_add(bottom);
         (self.box_bottom, self.box_top) = (bottom, top);
         (self.top, self.bottom) = (top.wrapping_neg(), bottom.wrapping_neg());
         let byte = |table: &[u8], i: u8| table.get(usize::from(i)).copied().unwrap_or(0);
@@ -1375,16 +1380,14 @@ impl<'a, 'b> Walk<'a, 'b> {
     }
 
     /// `+0CFBA` from `+0C9FF` (ES the floor): a flat on the floor, its record tested by the map's low byte (as
-    /// the code reads it), drawn by the floor's: on a wall's cell one less and the walls' height up.
+    /// the code reads it), drawn by the floor's: on a wall's cell one less and the walls' height up, on a
+    /// raised platform's one less and on its top (`+0FCB9`).
     fn floor_flat(&mut self, at: u16, floor: u16) {
         let map = self.cells.word(at);
         let [lo, hi] = map.to_le_bytes();
         let (index, height) = if map as i16 > 0 {
-            if lo != hi {
-                crate::unported("a flat on a raised platform (+0FCB9)");
-                return;
-            }
-            ((floor as u8).wrapping_sub(1), self.cells.wall_height)
+            let height = if lo != hi { self.cells.box_heights(hi).2 } else { self.cells.wall_height };
+            ((floor as u8).wrapping_sub(1), height)
         } else {
             (floor as u8, 0)
         };
