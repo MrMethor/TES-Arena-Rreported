@@ -321,7 +321,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   down for each next one; a key 0 would overflow its division by 12, not ported), the cell's message (`interface::message`: `+00550`, `+005B5`, `+00605`), the game menu (`+2542A`), the compass
   (`+04D7C`) and the pointer (`+04C8B`, `+05A6A`), and copies the view out (`+0A7B4`).
 - `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
-  compared, and the screen through **tick 360** at least (the gate swinging open, 339 on).
+  compared, and the screen through **tick 487** (the gate swinging open from 339; the water's walls through
+  it, 319). Tick 488 is the first creature on the screen (below).
 - The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
   (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).
 - A flat on a raised platform stands on the platform's top (`Cells::box_heights` = `+0FCB9`, shared with the
@@ -347,6 +348,44 @@ the values the view started with (`Arena::seen`, an unmapped `#[serde(default)]`
 doors, ...) is caught without marking each. The same holds for the rest of what the pass draws: whatever is
 drawn mid-pass is the scene's as it was there. Tick 281's key picture is one: `+04D2F` draws `player_keys`
 before the pick (`+049D1`) gives the key, so the scene keeps the keys right after the weapon (`keys_drawn`).
+
+### Tick 488: the first creature drawn (next)
+
+657 pixels differ in (21, 106)-(52, 139): a rat, which the original draws through `+0C539` < `+0C0F1`, its
+rows by `+44C9E` (through `+078A8`); the port draws no creatures. What is read so far:
+- The renderer's lists by column (DS:D330 + 2x: the first node of map column x): nodes of 6 bytes from
+  DS:D43C (128; +0 the next, +2 the cell's y, +4 the record drawn, 0 a free node: `+0C005` takes the first).
+  `clear_pass_tables` (+0C019) empties them each pass; `update_actors` adds each actor in range (`+01B7F` <
+  `+0FE58` < `+0BFC0`: at its cell, x >> 7, y >> 7, the list's end) and, unless `peaceful`, each record of
+  DS:627C's list (28 bytes, its end at DS:627A). The port's `creatures.rs` marks the place (`+01B7F`).
+- The walls' walk (`world_flags` & 20h), at each cell after its walls and flats: `+0C032` (column x, row y):
+  each node of the column at row y (the first node's +4 alone tested for zero) through `+0B2A7` (CX FFFFh;
+  DS:BA80 set: at once) to `+0C0CE`, which finds the node again and calls `+0C0F1` with its record.
+- `+0C0F1` with an actor's record (`actor`: +0 x, +2 z, +4 y, +0Ch state, +0Dh frame, +0Eh look, +0Fh
+  flags, +11h, +14h, +16h; the port maps none of +6, +11h, +14h, +16h yet): DS:CD97 from its flags (2:
+  mirrored, | 4) and, for a state under C0h, the flat record of number `state` (DS:CDA1 + 5 × state: 2 → 8,
+  8 or flags 200h → 2 unlit, 4 → 10h, 40h → +16h = 200h, 10h or flags 20h → 20h and `+0953E`); the
+  creatures' flats are 0 to 27 (`flat_base` 28 on): a rat's state is its flat. A negative frame: still
+  (`+0C26E`, CD96 = 0). Flags 4 (a creature awake): CD97 | 1 (its depth × 1.5). Then DS:D436 = +14h,
+  D438 = +16h (its scale, × /256), BP the frame; look's bit 7: `+0C539`, else `+0C2CE`; both from the
+  picture of DS:D0B8 + 4 × number (offset, EMS page; for a state from C0h on, number FFFFh: DS:D0B4/D0B6,
+  set from +11h and the side, `+0C1A7`). After drawing, unless flags & 2004h, the frame steps (+0Dh + 1,
+  past look & 7Fh back to 0; with flags 100h the record freed, flags = 4000h, `+0E0F5`); with +8 a speed
+  and not flags 8, it moves (+0 and +4 by the sines at +0Ah: a quirk, indexed by BX, the record, not SI).
+  The rat at tick 377: actors[15] = (5C0h, 0, 940h), state 0, frame 0, look 0, flags 800Ch, +11h 34h,
+  +16h 12Ch.
+- `+0C2CE` (CD96 = 1, an animation, DFA): the picture (+6, +8 its width and height) through `+05656`: [si] its
+  frames (a frame past them: nothing decoded), 0Ah of header, the first frame (`+0567A`), each next a delta
+  (`+056A8`) of [si] + 2 bytes, into DS:BA54's buffer; placed as a still flat (`+0E032`, the depth / 4 with
+  CD97 & 10h, × 1.5 with & 1), culled at the clip, lit (`+0B6EB`) unless unlit, the click (`+0C4BB`), then
+  `+078A8` with (1 | 2 mirrored, 8, height, width, ...), `+0A8EF` (DS:CD3E), with CD97 & 8 `+0E37F`.
+- `+0C539` (look's bit 7, a CFA): its height ([si+2]) scaled by D438 and, with CD97 & 1, DS:D434, raises it;
+  D436 moves it aside; its width [si] scaled the same; frame BP's data at +0Ch + 2 × frame, decoded by
+  `+05B65` (CX [si+4], DX [si+2]) into DS:BA54's buffer, its colours at +4Ch, [si+0Ah] bits a pixel; lit
+  through DS:CCC2 + 10h unless unlit or CD97 & 20h; `+0A8EF` (DS:CD5A); `+078A8`.
+- Still to find: who loads the creatures' pictures into EMS and fills DS:D0B8 + 4 × 0..27 (at the level's
+  start, before tick 1: `rrc watch` from the session's start), `+05B65`'s and `+0567A`/`+056A8`'s formats,
+  `+44C9E`'s rows, and what the scene needs (the actors' records drawn, the lists' order).
 
 ### Left to draw (each `unported` where it would be)
 
