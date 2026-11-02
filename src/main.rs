@@ -65,6 +65,10 @@ struct Arena {
     view: View,
     sight: Sight,
     settings: Settings,
+    message: Message,
+    /// Whether this pass showed the cell's message (command_keys' +00550): the scene's, unmapped.
+    #[serde(default)]
+    message_shown: bool,
     /// Whether this pass showed the game menu (the hotkeys' Esc): the scene's, unmapped (serialized all the
     /// same: a fed field rebuilds the state from its serialization each tick).
     #[serde(default)]
@@ -95,6 +99,16 @@ struct Sight {
     dark: Vec<u8>,
     /// `liquid_seen`: the liquid the view's walks last passed over (0 the first, 1 the second, 2 another).
     liquid: u8,
+}
+
+/// The cell's message (`message_timer`, `message_text`, `message_height`, `message_cell`): the passes it
+/// shows for, where its text is among the level's texts, its height, and the cell it was found in.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Message {
+    pub timer: u8,
+    pub text: u16,
+    pub height: u16,
+    pub cell: u16,
 }
 
 /// The game menu's settings (`detail`, `music_volume`, `sound_volume`): the view's detail, which command_keys
@@ -307,6 +321,8 @@ struct Level {
     lock_count: u8,
     /// `locks_held`: nonzero, a door with a lock stays shut.
     locks_held: u8,
+    /// `texts_offset`: where the level's texts start in their EMS page.
+    texts_offset: u16,
     /// `level_light_count`: the level's lights (DS:BC90), which the view's light takes those near the camera
     /// of (+0E12E).
     light_count: u16,
@@ -429,7 +445,7 @@ impl Simulation for Arena {
         }
         // And, after drawing, for the player's cell's text (ACD.EXE+00628).
         for _ in tick.inputs.calls("view_cell_text") {
-            clicks::cell_text(&mut self.level, self.player.cell);
+            clicks::cell_text(&mut self.level, &mut self.message, self.player.cell);
         }
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
@@ -487,6 +503,12 @@ impl Simulation for Arena {
             random: &mut self.random,
         }
         .weapon(tick);
+        // The cell's message (ACD.EXE+00550, after the weapon): shown while its timer runs, which runs down
+        // only away from its cell.
+        self.message_shown = self.message.timer != 0;
+        if self.message_shown && self.player.cell != self.message.cell {
+            self.message.timer -= 1;
+        }
         self.speeds();
         // The hotkeys (ACD.EXE+25520) and the keys after them, later in the command keys.
         let mut commands = Commands {
@@ -574,6 +596,8 @@ struct Scene<'a> {
     settings: &'a Settings,
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
     gauges: [u16; 6],
+    /// The cell's message, when the pass showed it.
+    message: Option<&'a Message>,
 }
 
 /// A word of `level_header`.
@@ -600,6 +624,7 @@ impl rrc_runtime::present::Shows for Arena {
             menu_shown: self.menu_shown,
             settings: &self.settings,
             gauges: self.gauges,
+            message: self.message_shown.then_some(&self.message),
         }
     }
 }
@@ -778,7 +803,14 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         walk.walls();
         // move_player's input_frame: the gauges, on the screen and in the buffer.
         interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);
-        // command_keys, after move_player: the hotkeys' game menu, which ends copying the whole buffer to the
+        // command_keys, after move_player and the weapon: the cell's message (+00550).
+        if let Some(m) = scene.message {
+            let texts = texts::memory(&level.file_name);
+            let menu = self.menu.get_or_insert_with(interface::Menu::load);
+            let top = rect(3).wrapping_sub(m.height);
+            interface::message(&mut self.buffer, menu.font(), &texts, m.text.wrapping_sub(level.texts_offset), top);
+        }
+        // Then the hotkeys' game menu, which ends copying the whole buffer to the
         // screen (+0946A); then the compass at the pass's end angle.
         if scene.menu_shown {
             let s = scene.settings;

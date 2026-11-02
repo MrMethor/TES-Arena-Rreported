@@ -462,3 +462,23 @@ at = "box_sides"
 [[present]]
 field = "near_face_depth"
 at = "near_face_depth"
+
+[[map]]
+field = "message.timer"
+at = "message_timer"
+
+[[map]]
+field = "message.text"
+at = "message_text"
+
+[[map]]
+field = "message.height"
+at = "message_height"
+
+[[map]]
+field = "message.cell"
+at = "message_cell"
+
+[[map]]
+field = "level.texts_offset"
+at = "texts_offset"

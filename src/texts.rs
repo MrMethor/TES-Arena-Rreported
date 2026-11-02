@@ -89,6 +89,123 @@ fn level_texts(mif_name: &[u8]) -> Vec<Vec<u8>> {
         .clone()
 }
 
+/// The level's texts as the INF loader keeps them in EMS from `texts_offset` (+0EE13), cached by the MIF.
+pub fn memory(mif_name: &[u8]) -> Vec<u8> {
+    static KEPT: OnceLock<Mutex<BTreeMap<Vec<u8>, Vec<u8>>>> = OnceLock::new();
+    let kept = KEPT.get_or_init(Default::default);
+    let mut kept = kept.lock().expect("the level texts' lock");
+    kept.entry(mif_name.to_vec()).or_insert_with(|| memory_of(&level_inf(mif_name))).clone()
+}
+
+/// `+0F1DE`: past blanks and `#` comments (to their CR), to the next byte that is neither.
+fn skip_blank(inf: &[u8], mut at: usize) -> usize {
+    while let Some(&b) = inf.get(at) {
+        if b == b'#' {
+            while inf.get(at).is_some_and(|&b| b != b'\r') {
+                at += 1;
+            }
+        } else if b > b' ' {
+            break;
+        } else {
+            at += 1;
+        }
+    }
+    at
+}
+
+/// The `@TEXT` section as `+0EE13` stores it: each line of a text with its CR (its LF and blank lines left
+/// out), the text's last CR made 0 by the next `*` line, an empty text a 0, and a 0 at the section's end.
+/// The first line after a `*` line starts past its blanks (`+0F204`).
+fn memory_of(inf: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let Some(start) = inf.windows(5).position(|w| w.eq_ignore_ascii_case(b"@TEXT")) else { return out };
+    let to_line_end = |at: usize| inf[at..].iter().position(|&b| b == b'\r').map_or(inf.len(), |p| at + p);
+    let mut at = skip_blank(inf, to_line_end(start));
+    loop {
+        let Some(&b) = inf.get(at) else {
+            out.push(0);
+            break;
+        };
+        match b {
+            b'@' => {
+                out.push(0);
+                break;
+            }
+            b'*' => {
+                if let Some(last) = out.last_mut() {
+                    *last = 0;
+                }
+                at = skip_blank(inf, to_line_end(at));
+                if inf.get(at) == Some(&b'*') {
+                    out.push(0);
+                }
+            }
+            b'\r' => at += 2,
+            b'\n' => at += 1,
+            _ => {
+                let end = to_line_end(at);
+                out.extend_from_slice(&inf[at..end]);
+                out.push(b'\r');
+                at = end + 2;
+            }
+        }
+    }
+    out
+}
+
+/// `+006F9`: where text `index` starts in the texts: past `index` of them, each to its 0, a text starting
+/// with ` continuing the one before.
+pub fn place(memory: &[u8], index: usize) -> usize {
+    let mut at = 0;
+    for _ in 0..index {
+        loop {
+            while memory.get(at).is_some_and(|&b| b != 0) {
+                at += 1;
+            }
+            at += 1;
+            if memory.get(at) != Some(&b'`') {
+                break;
+            }
+        }
+    }
+    at
+}
+
+/// The cell's message as `+00628` takes it from a found text: where it starts in the texts (past a
+/// one-time message's `~`; an item 123's after its first line) and its height (`+0065C`: 10, and 10 a CR to
+/// one before a line starting with `:`, or the text's 0).
+pub fn message(level: &Level, found: &Found) -> Option<(u16, u16)> {
+    let memory = memory(&level.file_name);
+    let value = level.texts.get(2 * found.entry + 1).copied().unwrap_or(0);
+    let mut at = place(&memory, usize::from(value & 0xFF));
+    match found.kind {
+        5 if memory.get(at) == Some(&b'~') => at += 1,
+        3 => {
+            while memory.get(at).is_some_and(|&b| b != b'\r') {
+                at += 1;
+            }
+            at += 1;
+        }
+        6 | 5 => {}
+        _ => return None,
+    }
+    let mut height = 10u16;
+    let mut p = at;
+    while let Some(&b) = memory.get(p) {
+        p += 1;
+        if b == 0 {
+            break;
+        }
+        if b == b'\r' {
+            height += 10;
+            if memory.get(p) == Some(&b':') {
+                break;
+            }
+        }
+    }
+    Some((at as u16, height))
+}
+
 /// The INF of the level whose MIF is `mif_name` (NUL-ended): the one its `INFO` chunk names, decrypted.
 pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
     let mif = game_file(&name(mif_name)).unwrap_or_else(|e| panic!("the level's MIF: {e}"));
@@ -185,6 +302,15 @@ mod tests {
         let inf = b"@FLOORS\r\n*BOXCAP 0\r\nfloora.set\r\n\r\n@TEXT\r\n*TEXT 0\r\n+10\r\n*TEXT 1\r\n~You wake.\r\nIt is dark.\r\n\r\n";
         assert_eq!(texts(inf), [b"+10\r\n".to_vec(), b"~You wake.\r\nIt is dark.\r\n".to_vec()]);
         assert_eq!((number(b"10\r\n"), number(b"-3"), number(b"+7x")), (10, 0xFFFD, 7));
+    }
+
+    #[test]
+    fn the_texts_are_kept_as_the_loader_keeps_them() {
+        let inf = b"@TEXT\r\n*TEXT 0\r\n+10\r\n*TEXT 1\r\n~One\r\nTwo\r\n\r\n*TEXT 2\r\n*TEXT 3\r\n`more\r\n@SOUND";
+        let m = memory_of(inf);
+        assert_eq!(m, b"+10\0~One\rTwo\0\0`more\r\0".to_vec());
+        assert_eq!((place(&m, 1), place(&m, 2)), (4, 13));
+        assert_eq!(place(&m, 3), 21, "past text 2 and the one continuing it");
     }
 
     #[test]

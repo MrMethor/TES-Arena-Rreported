@@ -208,9 +208,10 @@ pub fn view_picks(view: &mut View, picked: &mut Actor, tick: &Tick) {
 }
 
 /// ACD.EXE+00628, which the view calls when its slot is set (D98: `view_cell_text`): the player's cell's
-/// text in the level's INF (ACD.EXE+29C06). A message shows (kinds 4 to 6, and an item 123's), not ported
-/// (DS:3C82, 3D40, 3D42, 0DBC); a one-time one (kind 5) is taken: its entry's cell becomes FFFFh.
-pub fn cell_text(level: &mut Level, player_cell: u16) {
+/// text in the level's INF (ACD.EXE+29C06). A message shows (kinds 4 to 6, and an item 123's): 40 passes
+/// (`message_timer`), its text's place, its height, the cell; a one-time one (kind 5) is taken: its entry's
+/// cell becomes FFFFh.
+pub fn cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u16) {
     let Some(found) = texts::at_cell(level, player_cell) else {
         // No entry: ACD.EXE+006BE leaves AX the cell, which this takes for the kind (a quirk).
         unported("the player's cell without a text, taken for a kind (ACD.EXE+00634)");
@@ -226,10 +227,18 @@ pub fn cell_text(level: &mut Level, player_cell: u16) {
     if kind < 4 {
         return;
     }
-    unported("the cell's message shown (ACD.EXE+00646)");
+    if kind == 4 {
+        unported("a riddle (ACD.EXE+0073A, DS:7C5E)");
+        return;
+    }
+    let Some((at, height)) = texts::message(level, &texts::Found { kind: found.kind, ..found }) else { return };
+    message.timer = 40;
+    message.text = level.texts_offset.wrapping_add(at);
     if kind == 5 {
         level.texts[2 * found.entry] = 0xFFFF;
     }
+    message.height = height;
+    message.cell = player_cell;
 }
 
 /// What the command keys' handling of the view's pick sees and changes.

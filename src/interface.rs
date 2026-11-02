@@ -143,6 +143,11 @@ impl Menu {
         Menu { picture: named(MENU), font: Font { bytes: named(MENU_FONT) } }
     }
 
+    /// Its font (DS:102C's), the messages' too.
+    pub fn font(&self) -> &Font {
+        &self.font
+    }
+
     /// `game_menu` to its click: the picture (`+0582C`: stored, at its header's place), the sound's and the
     /// music's volumes (`+25C28`), the detail (`+25C68`). The pointer the click wait draws is put back
     /// before the menu closes (`+0541E`).
@@ -165,6 +170,42 @@ impl Menu {
         let middle = b[2].wrapping_add(b[0]) >> 1;
         let x = middle.wrapping_sub(self.font.width(text.as_bytes()) >> 1);
         self.font.draw(buffer, text.as_bytes(), x, b[1].wrapping_add(1), FIGURES);
+    }
+}
+
+/// The message's colours (+00570, +0061F) and its shadow's (+00610).
+const MESSAGE: u8 = 0xF0;
+const SHADOW: u8 = 0x70;
+
+/// `+00550` (its drawing) and `+005B5`: the message at `at` in the texts, a line at a time from row `top`,
+/// 10 apart, each centred on x 160 in its shadow's colour, then a column right in its own (`+00605`); to its 0
+/// or a line starting with `:`. A `%` would be the player's name (not ported).
+pub fn message(buffer: &mut [u8], font: &Font, texts: &[u8], at: u16, top: u16) {
+    let mut at = usize::from(at);
+    let mut y = top;
+    loop {
+        let mut line = Vec::new();
+        let ended = loop {
+            let b = texts.get(at).copied().unwrap_or(0);
+            at += 1;
+            match b {
+                b':' if at >= 2 && matches!(texts.get(at - 2), Some(0) | Some(b'\r')) => return,
+                b'%' => {
+                    crate::unported("a message naming the player (+005CF)");
+                    at += 3;
+                }
+                0 => break true,
+                b'\r' => break false,
+                _ => line.push(b),
+            }
+        };
+        let x = 0xA0u16.wrapping_sub(font.width(&line) >> 1);
+        font.draw(buffer, &line, x, y, SHADOW);
+        font.draw(buffer, &line, x.wrapping_add(1), y, MESSAGE);
+        if ended {
+            return;
+        }
+        y = y.wrapping_add(10);
     }
 }
 
