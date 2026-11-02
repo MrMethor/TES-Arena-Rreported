@@ -155,6 +155,7 @@ impl Waking<'_> {
         c.experience = dword(0x2D12 + 4 * b);
         self.level.ambient_sound = byte(DS, 0x2BF2 + b) as i8;
         kind.z = i16::from(byte(DS, 0x2C0A + b) as i8);
+        kind.scale = word(0x2C3A + 2 * b);
         self.level.corpses_vanish = byte(DS, 0x2C22 + b);
         let attributes = program().bytes(SEG_3276 + 0x3B2B + 8 * b, 8);
         c.attributes.copy_from_slice(attributes);
@@ -339,6 +340,7 @@ impl Waking<'_> {
             let a = &mut self.actors[i];
             a.flags &= !0x100;
             a.z = if monster { kind.z } else { 0 };
+            a.scale = kind.scale;
             a.death_sound = 0;
             a.data = record as u16 * RECORD;
             let (mut ax, mut bx, near) = self.free_cell(6);
@@ -368,6 +370,7 @@ impl Waking<'_> {
                 flags |= 0x20;
             }
             a.flags = flags;
+            a.picture = 0x34;
             a.state = 0;
             self.held_item(i, x, y);
             self.counts.enemies_in_use += 1;
@@ -473,10 +476,12 @@ fn adjusted(kind: u8) -> u8 {
     }
 }
 
-/// What a kind's tables give its actor (ACD.EXE+1A62E's DS:0FF3, 0F74; DS:0DBE, its +16h, isn't mapped).
+/// What a kind's tables give its actor (ACD.EXE+1A62E's DS:0FF3, 0F74, 0DBE).
 #[derive(Default)]
 struct Kind {
     z: i16,
+    /// Its pictures' scale (DS:0DBE, × /256).
+    scale: u16,
     /// Colours the view remaps it with (0: none).
     palette: (u8, u8),
 }

@@ -151,19 +151,16 @@ writes back through copies to the drawing code (D107). A transplant gives the pr
 own drawing state (D110: `mapping.toml`'s `[[present]]`, the port's `Presentation::given`).
 
 **Where it stands:** `rrc compare cell --transplant 1 --feed level.flats,hit_effects` matches every mapped
-field and the screen through tick 487 (about 12 minutes; `--transplant N --to M` checks a stretch faster).
+field and the screen through tick 556 (about 12 minutes; `--transplant N --to M` checks a stretch faster).
 The port draws the floor (with the floor half's own walk and the pits' sides), ceiling, walls, doors on their
-way (a swinging door turns), still flats, raised platforms and their caps, the gauges, the keys carried, the
+way (a swinging door turns), creatures (CFAs), still flats, raised platforms and their caps, the gauges, the keys carried, the
 cell's message, the game menu, the compass and the pointer: `notes/view.md` has each function, the draw
 order and what is left. The scene is the world as the view started (`Arena::seen`, `keys_drawn`): see
 `notes/view.md`, "Tick 280".
 
 **Next, in order:**
-1. Tick 488 (`notes/view.md`, "Tick 488"): the first creature drawn, a rat. What `+0C0F1`, `+0C2CE` and
-   `+0C539` do is read; find who loads the creatures' pictures, then port the lists, `+0C032` and the
-   drawing.
-2. Then whatever the comparison names next: animated flats, the weapon (the fists from about tick 500), the
-   status bar's redraws, message boxes.
+1. Tick 557: the status bar (`+05B08` < `+05458` < `+077F0`), then whatever the comparison names next:
+   hit effects (blood: `+0C118`), animated flats, the weapon (the fists), message boxes.
 3. Once the view is drawn: drop the view's feeds and hooks (`level.flats`, `hit_effects`, `view_*`) by porting
    what the view does for the logic (picks `+0C4BB`, wakes `+25F11`, cell texts, doors).
 4. The toolkit's platform layer (a window, input, audio), starting without a transplant, Arena's sound.

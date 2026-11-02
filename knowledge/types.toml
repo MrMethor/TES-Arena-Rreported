@@ -24,7 +24,10 @@ fields = [
     { offset = 13, size = 1, name = "frame", type = "u8" },
     { offset = 14, size = 1, name = "look", type = "u8" },
     { offset = 15, size = 2, name = "flags", type = "u16" },
+    { offset = 17, size = 1, name = "picture", type = "u8" },
     { offset = 18, size = 2, name = "data", type = "u16" },
+    { offset = 20, size = 2, name = "lateral", type = "i16" },
+    { offset = 22, size = 2, name = "scale", type = "u16" },
     { offset = 24, size = 2, name = "death_sound", type = "u16" },
 ]
 

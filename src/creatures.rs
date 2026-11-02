@@ -20,9 +20,9 @@ use crate::random::Random;
 use crate::{Actor, Counts, Creature, Flags, Level, Player};
 
 /// The creatures' records' size in their segment.
-const RECORD: u16 = 1054;
+pub const RECORD: u16 = 1054;
 /// The first enemy actor; the 15 before are NPCs.
-const ENEMIES: usize = 15;
+pub const ENEMIES: usize = 15;
 /// Monster races that see through the player's invisibility (ACD.EXE+01CEE).
 const SEERS: [u8; 6] = [0x14, 0x0C, 0x0F, 0x17, 0x16, 0x2A];
 /// A monster race's disease chance (DS:2DE6, a percentage; FEh an aura).
@@ -50,6 +50,15 @@ pub struct Creatures<'a> {
     pub frames: u16,
     /// The view's position as the last pass left it, and the player's height.
     pub view: (u16, u16),
+    /// The renderer's lists (DS:D330's, by map column): what update_actors puts in them, in order.
+    pub listed: &'a mut Vec<Listing>,
+}
+
+/// A record in the renderer's lists (`+0FE58`): an actor's, or its hit effect's, at its cell then.
+pub struct Listing {
+    pub effect: bool,
+    pub index: usize,
+    pub cell: (u16, u16),
 }
 
 impl Creatures<'_> {
@@ -85,8 +94,8 @@ impl Creatures<'_> {
                 self.animate(i);
                 if self.actors[i].flags & 0x4000 == 0 {
                     self.face(i);
+                    self.list(i);
                 }
-                // ACD.EXE+01B7F puts it in the renderer's list.
             } else if self.actors[i].state == gone {
                 self.actors[i].state = 0xC0;
                 self.actors[i].flags |= 0x4000;
@@ -112,6 +121,26 @@ impl Creatures<'_> {
             self.random.word();
         }
         // The list at DS:627C goes to the renderer (ACD.EXE+0FE58).
+    }
+
+    /// ACD.EXE+019C2 and +01B7F: an actor in range goes in the renderer's lists, a dead or gone one too, an
+    /// enemy only if its record's flags2 bit 0 is clear and the level isn't peaceful; a person among the
+    /// enemies by its pictures (+01B93, not ported). DS:627C's list goes in after the actors (not ported).
+    fn list(&mut self, i: usize) {
+        let gone = self.gone();
+        let a = &self.actors[i];
+        if i >= ENEMIES && a.state != gone && a.state != 0xC5 {
+            let hidden = self.record(i).is_some_and(|c| self.creatures[c].flags2 & 1 != 0);
+            if hidden || self.level.peaceful != 0 {
+                return;
+            }
+        }
+        if i >= ENEMIES && !self.record(i).is_some_and(|c| self.creatures[c].flags & 0x1000 != 0) {
+            unported("a person's pictures in the renderer's lists (ACD.EXE+01B93)");
+            return;
+        }
+        let cell = (a.x >> 7, a.y >> 7);
+        self.listed.push(Listing { effect: false, index: i, cell });
     }
 
     /// `update_actor` (ACD.EXE+01D3C).
@@ -454,8 +483,14 @@ impl Creatures<'_> {
     /// ACD.EXE+027BF: a hit's blood is done once its frames are shown.
     fn age_effect(&mut self, i: usize) {
         let e = &mut self.hit_effects[i];
-        if e.flags & 0x4000 == 0 && e.frame >= e.look & 0x7F {
-            e.flags |= 0x4000;
+        if e.flags & 0x4000 == 0 {
+            if e.frame >= e.look & 0x7F {
+                e.flags |= 0x4000;
+            } else {
+                // Its frames running, it goes in the renderer's lists.
+                let cell = (e.x >> 7, e.y >> 7);
+                self.listed.push(Listing { effect: true, index: i, cell });
+            }
         }
     }
 

@@ -321,8 +321,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   down for each next one; a key 0 would overflow its division by 12, not ported), the cell's message (`interface::message`: `+00550`, `+005B5`, `+00605`), the game menu (`+2542A`), the compass
   (`+04D7C`) and the pointer (`+04C8B`, `+05A6A`), and copies the view out (`+0A7B4`).
 - `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
-  compared, and the screen through **tick 487** (the gate swinging open from 339; the water's walls through
-  it, 319). Tick 488 is the first creature on the screen (below).
+  compared, and the screen through **tick 556** (the gate swinging open from 339; the water's walls through
+  it, 319; the rats from 488).
 - The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
   (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).
 - A flat on a raised platform stands on the platform's top (`Cells::box_heights` = `+0FCB9`, shared with the
@@ -349,10 +349,16 @@ doors, ...) is caught without marking each. The same holds for the rest of what 
 drawn mid-pass is the scene's as it was there. Tick 281's key picture is one: `+04D2F` draws `player_keys`
 before the pick (`+049D1`) gives the key, so the scene keeps the keys right after the weapon (`keys_drawn`).
 
-### Tick 488: the first creature drawn (next)
+### Tick 488: the first creature drawn (ported)
 
-657 pixels differ in (21, 106)-(52, 139): a rat, which the original draws through `+0C539` < `+0C0F1`, its
-rows by `+44C9E` (through `+078A8`); the port draws no creatures. What is read so far:
+657 pixels differed in (21, 106)-(52, 139): a rat, which the original draws through `+0C539` < `+0C0F1`, its
+rows by `+44C9E` (the code `+07A2B` generates at DS:929E, through `+078A8`). Ported: `update_actors` fills the
+renderer's lists (`creatures::Listing`, `+01B7F`, `+027BF`), the step keeps their records as the view draws
+them (`Arena::shown`), the walls' walk draws them at their cells (`Walk::listed` = `+0C032`, `+0C0F1`'s
+creature path, `Walk::cfa` = `+0C539`, `view::unpack` = `+05B65`, `view::sprite` with fewer bits a pixel), each
+kind's CFAs read by name (`creature_picture`: DS:2DFE's list by race, `@` the side's file). The actor's +11h
+(`picture`), +14h (`lateral`) and +16h (`scale`, its kind's DS:2C3A word, `wake.rs`) are mapped. What was
+read:
 - The renderer's lists by column (DS:D330 + 2x: the first node of map column x): nodes of 6 bytes from
   DS:D43C (128; +0 the next, +2 the cell's y, +4 the record drawn, 0 a free node: `+0C005` takes the first).
   `clear_pass_tables` (+0C019) empties them each pass; `update_actors` adds each actor in range (`+01B7F` <
@@ -390,9 +396,16 @@ rows by `+44C9E` (through `+078A8`); the port draws no creatures. What is read s
   (+11h >> 1) - 1), offset 0, drawn by `+0C539` (look's bit 7). `+01A5C` (in `update_actors`) reads a
   creature's six CFAs from GLOBAL.BSA when one first wakes (`rrc files cell --file GLOBAL.BSA`: in the passes
   to ticks 377 and 446, 6 reads each through `+07428`, the last to E8000h).
-- Still to read: `+01A5C` (the files' names, the pages), `+05B65` (a CFA frame's decoding) and the CFA header
-  (`+0C539` reads +0 width, +2 height, +4, +0Ah bits a pixel, +0Ch frames' offsets, +4Ch colours), `+44C9E`'s
-  rows, and what the scene needs (the actors' records drawn, in the lists' order).
+- `+01A5C` (from `+25CA0` when the first enemy is made): the name with `@` as 1 to 5 read whole into pages
+  34h >> 1 on (DS:0FFF 1: a page each), the sixth at 8000h in page 19h; the name from `+1A452` (DS:2DFE's
+  list, an empty name first, by race). A CFA: +0 width, +2 height, +4 bytes a row packed, +0Ah bits a pixel,
+  +0Ch the frames' offsets (2 bytes each), +4Ch its colours. `+078A8` for fewer than 8 bits: its colours
+  through the light table into CS:781E (unlit: its colours), the generated rows read each column's field
+  (`mov ax,[si+n]`, `xchg al,ah`, `shr ax,k`, `and al,mask`; a field in the first byte `mov al` alone), 0
+  left out before the table.
+- Not ported: hit effects (state under C0h: a flat's picture, `+0C118`), people's pictures (half pages,
+  +01B93), DFAs (`+0C2CE`), colours remapped (flags 20h, `+0953E`), the renderer's own steps of a frame or a
+  move, DS:627C's list.
 
 ### Left to draw (each `unported` where it would be)
 

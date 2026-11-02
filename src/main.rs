@@ -85,6 +85,10 @@ struct Arena {
     /// scene's, unmapped.
     #[serde(default)]
     keys_drawn: Vec<u8>,
+    /// The records the renderer's lists hold this pass (`+0FE58`, update_actors fills them), as the view
+    /// draws them: the scene's, unmapped.
+    #[serde(default)]
+    shown: Vec<Shown>,
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
     picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
@@ -182,8 +186,13 @@ struct Actor {
     look: u8,
     /// 0x4000: not in use.
     flags: u16,
+    /// Its pictures' first EMS page, × 2 (+11h; a creature's 34h: `+25DEF`).
+    picture: u8,
     /// Its record's offset in the creature data.
     data: u16,
+    /// Moved aside on the screen (+14h), and its pictures' scale, × /256 (+16h, its kind's: `+25D1C`).
+    lateral: i16,
+    scale: u16,
     /// Nonzero once its death's sound played.
     death_sound: u16,
 }
@@ -202,7 +211,10 @@ impl Actor {
             frame: b[13],
             look: b[14],
             flags: word(15),
+            picture: b[17],
             data: word(18),
+            lateral: word(20) as i16,
+            scale: word(22),
             death_sound: word(24),
         }
     }
@@ -380,6 +392,7 @@ impl Simulation for Arena {
         // update_actors (ACD.EXE+01854, through the first ACD.EXE+0A8EF), from the view's position the
         // last pass left.
         let view = view_position(&self.player);
+        let mut listed = Vec::new();
         creatures::Creatures {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
@@ -398,8 +411,22 @@ impl Simulation for Arena {
             woken_flat: self.woken_flat,
             frames: self.clock.frames,
             view,
+            listed: &mut listed,
         }
         .update_actors();
+        // The renderer's lists (`clear_pass_tables` empties them first), as the view will draw them.
+        self.shown = listed
+            .iter()
+            .map(|l| {
+                let record = if l.effect { &self.hit_effects[l.index] } else { &self.actors[l.index] };
+                let creature = usize::from(record.data / creatures::RECORD);
+                let race = match self.creatures.as_deref() {
+                    Some(c) if !l.effect && l.index >= creatures::ENEMIES => c.get(creature).map_or(0, |c| c.race),
+                    _ => 0,
+                };
+                Shown { cell: l.cell, record: record.clone(), race }
+            })
+            .collect();
         // update_actors and the 3D view: not ported, but for the player's cell the view finds
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = view_position(&self.player);
@@ -596,6 +623,15 @@ impl Simulation for Arena {
     }
 }
 
+/// A record the renderer's lists hold, as the view draws it: its cell, the record, and an enemy's race (its
+/// pictures').
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Shown {
+    cell: (u16, u16),
+    record: Actor,
+    race: u8,
+}
+
 /// Cells a pass changed after its view drew them: (index, the value the view saw).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Seen {
@@ -645,8 +681,34 @@ struct Scene<'a> {
     gauges: [u16; 6],
     /// The keys carried as the pass drew them.
     keys: &'a [u8],
+    /// The records the renderer's lists held.
+    shown: &'a [Shown],
     /// The cell's message, when the pass showed it.
     message: Option<&'a Message>,
+}
+
+/// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
+const CREATURE_NAMES: u32 = 0x3E7FE;
+
+/// The CFA a creature is drawn from on the side it shows: its kind's name (`+1A452`: by its race, 2Ah taking
+/// 18h's) with `@` its file's number (`+01A5C` reads the five sides' 1 to 5 into pages from (+11h >> 1), and
+/// the sixth, the side 5 (`+0C1BB`), at 8000h in the page before). None for an effect or a person (not
+/// ported).
+fn creature_picture(shown: &Shown) -> Option<String> {
+    let r = &shown.record;
+    if r.state & 0xC0 != 0xC0 || r.flags & 0x8000 == 0 || shown.race == 0 {
+        return None;
+    }
+    let side = r.state & 0x0F;
+    if side > 5 {
+        unported("a creature's side past 5 (+0C1C8)");
+        return None;
+    }
+    let race = if shown.race == 0x2A { 0x18 } else { shown.race };
+    let list = rrc_runtime::original::program().bytes(CREATURE_NAMES, 400);
+    let name = list.split(|&b| b == 0).nth(usize::from(race))?;
+    let file = if side == 5 { b'6' } else { b'1' + side };
+    Some(String::from_utf8_lossy(name).replace('@', &char::from(file).to_string()))
 }
 
 /// A word of `level_header`.
@@ -674,6 +736,7 @@ impl rrc_runtime::present::Shows for Arena {
             settings: &self.settings,
             gauges: self.gauges,
             keys: &self.keys_drawn,
+            shown: &self.shown,
             message: self.message_shown.then_some(&self.message),
         }
     }
@@ -707,6 +770,8 @@ struct Screen {
     compass: Option<interface::Compass>,
     keys: Option<interface::KeyPictures>,
     menu: Option<interface::Menu>,
+    /// The creatures' pictures (CFAs) by name, read when first drawn.
+    creature_pictures: std::collections::BTreeMap<String, Vec<u8>>,
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
@@ -838,12 +903,40 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             unlit,
             near_depth: &mut self.near_depth,
         };
+        let names: Vec<Option<String>> = scene.shown.iter().map(creature_picture).collect();
+        for name in names.iter().flatten() {
+            if !self.creature_pictures.contains_key(name) {
+                let bytes = texts::game_file(name).unwrap_or_else(|e| panic!("a creature's picture: {e}"));
+                self.creature_pictures.insert(name.clone(), bytes);
+            }
+        }
+        let listed: Vec<view::Listed> = scene
+            .shown
+            .iter()
+            .zip(&names)
+            .map(|(s, name)| {
+                let r = &s.record;
+                view::Listed {
+                    cell: s.cell,
+                    at: (r.x as i16, r.z, r.y as i16),
+                    state: r.state,
+                    frame: r.frame,
+                    look: r.look,
+                    flags: r.flags,
+                    speed: r.speed,
+                    lateral: r.lateral,
+                    scale: r.scale,
+                    picture: name.as_ref().and_then(|n| self.creature_pictures.get(n)).map(Vec::as_slice),
+                }
+            })
+            .collect();
         let mut walk = view::Walk::new(cells, eye, painter);
         walk.sprites = Some(view::Sprites {
             records: &level.flats,
             base: level.flat_base,
             pictures: &textures.flats,
             lights: &textures.sprite_lights,
+            listed: &listed,
         });
         if planes.floor_half(walk.painter.buffer, background) {
             walk.floor();
