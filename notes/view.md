@@ -383,9 +383,16 @@ rows by `+44C9E` (through `+078A8`); the port draws no creatures. What is read s
   D436 moves it aside; its width [si] scaled the same; frame BP's data at +0Ch + 2 × frame, decoded by
   `+05B65` (CX [si+4], DX [si+2]) into DS:BA54's buffer, its colours at +4Ch, [si+0Ah] bits a pixel; lit
   through DS:CCC2 + 10h unless unlit or CD97 & 20h; `+0A8EF` (DS:CD5A); `+078A8`.
-- Still to find: who loads the creatures' pictures into EMS and fills DS:D0B8 + 4 × 0..27 (at the level's
-  start, before tick 1: `rrc watch` from the session's start), `+05B65`'s and `+0567A`/`+056A8`'s formats,
-  `+44C9E`'s rows, and what the scene needs (the actors' records drawn, the lists' order).
+- Flats 0 to 27 aren't creatures: start-up effects (`+22014` loads DS:3B08's list, `exp_ab.cfa`,
+  `exp_ad.cfa`, ...: explosions, `+0BED8`, into EMS from page 0Fh), so `flat_base` is 28. A creature's state
+  is C0h on (the rats at tick 487: state C0h, look FFh, flags 804Ch and 805Ch, +11h 34h, +16h 118h): its
+  picture is a CFA read whole into EMS page (+11h >> 1) + its side (flags 8000h; side 5 at 8000h in page
+  (+11h >> 1) - 1), offset 0, drawn by `+0C539` (look's bit 7). `+01A5C` (in `update_actors`) reads a
+  creature's six CFAs from GLOBAL.BSA when one first wakes (`rrc files cell --file GLOBAL.BSA`: in the passes
+  to ticks 377 and 446, 6 reads each through `+07428`, the last to E8000h).
+- Still to read: `+01A5C` (the files' names, the pages), `+05B65` (a CFA frame's decoding) and the CFA header
+  (`+0C539` reads +0 width, +2 height, +4, +0Ah bits a pixel, +0Ch frames' offsets, +4Ch colours), `+44C9E`'s
+  rows, and what the scene needs (the actors' records drawn, in the lists' order).
 
 ### Left to draw (each `unported` where it would be)
 
