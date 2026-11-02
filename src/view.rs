@@ -1781,13 +1781,59 @@ impl<'a, 'b> Walk<'a, 'b> {
     }
 }
 
-/// `+0A7B4` (its plain copy, DS:CB68 zero): the view's rectangle copied from the buffer to the screen.
-pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip) {
+/// `+0A7B4`: the view's rectangle copied from the buffer to the screen; with a shift (`view_shift`, a hit's
+/// shake) in blocks, 2^|shift| a side (each row of a block its width / 4 dwords), the whole moved by half a
+/// block aside and as many rows down (up when negative), each next block in a row a row up (down), each next
+/// block row a pixel aside; a block row's blocks from where one would start past the view's last row on are
+/// left out.
+pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
+    if shift != 0 {
+        return copy_shaken(buffer, screen, clip, shift);
+    }
     for y in clip.top.max(0) as usize..=clip.bottom.max(0) as usize {
         let (from, to) = (y * WIDTH + clip.left.max(0) as usize, y * WIDTH + clip.right.max(0) as usize + 1);
         if let (Some(src), Some(_)) = (buffer.get(from..to), screen.get(from..to)) {
             screen[from..to].copy_from_slice(src);
         }
+    }
+}
+
+/// `+0A7B4` with DS:CB68 nonzero (+0A7BE to +0A8B9).
+fn copy_shaken(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
+    let cl = u32::from(shift.unsigned_abs());
+    let half = (1u16.checked_shl(cl).unwrap_or(0) >> 1) as i16;
+    let (offset, block_step, row_shift) = if shift < 0 { (-half, 320u16, 0xFFFFu16) } else { (half, 0xFEC0, 1) };
+    let shr = |v: i16| (v as u16).checked_shr(cl).unwrap_or(0);
+    let rows = shr(clip.bottom.wrapping_sub(clip.top).wrapping_add(1));
+    let bytes = usize::from(shr(clip.right.wrapping_sub(clip.left).wrapping_add(1)) >> 2) * 4;
+    let blocks = 1u16.checked_shl(cl).unwrap_or(0) as u8;
+    let row = |y: i16| (y as u16).wrapping_mul(WIDTH as u16);
+    let end = row(clip.bottom.wrapping_add(1));
+    let mut si = row(clip.top).wrapping_add(clip.left as u16);
+    let mut di = si.wrapping_sub(offset as u16).wrapping_add(row(offset));
+    for _ in 0..blocks {
+        for _ in 0..rows {
+            let (row_di, row_si) = (di, si);
+            for _ in 0..blocks {
+                if di < end {
+                    for i in 0..bytes {
+                        let from = usize::from(si.wrapping_add(i as u16));
+                        if let (Some(&p), Some(to)) = (buffer.get(from), screen.get_mut(usize::from(di.wrapping_add(i as u16)))) {
+                            *to = p;
+                        }
+                    }
+                    (di, si) = (di.wrapping_add(bytes as u16).wrapping_add(block_step), si.wrapping_add(bytes as u16));
+                    if di >= end {
+                        break;
+                    }
+                } else {
+                    di = di.wrapping_add(bytes as u16).wrapping_add(block_step);
+                    si = si.wrapping_add(bytes as u16);
+                }
+            }
+            (di, si) = (row_di.wrapping_add(WIDTH as u16), row_si.wrapping_add(WIDTH as u16));
+        }
+        di = di.wrapping_add(row_shift);
     }
 }
 

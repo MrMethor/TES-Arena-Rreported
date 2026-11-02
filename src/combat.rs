@@ -35,6 +35,9 @@ pub struct Weapon {
     pub bow_cooldown: u8,
     /// `attack_cooldown`: 20 after a hit.
     pub attack_cooldown: u16,
+    /// The weapon's picture this pass drew (`+03B8E`): its kind and frame then. The scene's, unmapped.
+    #[serde(default)]
+    pub drawn: Option<(u8, u16)>,
 }
 
 /// What the weapon code sees and changes.
@@ -51,16 +54,30 @@ pub struct Fighter<'a> {
     pub random: &'a mut Random,
 }
 
+impl Weapon {
+    /// `+03B8E`, the weapon's picture drawn at its frame now (the presentation's).
+    fn draw(&mut self) {
+        self.drawn = Some((self.kind, self.frame));
+    }
+}
+
 impl Fighter<'_> {
     /// The weapon code (ACD.EXE+038CE).
     pub fn weapon(&mut self, tick: &Tick) {
         let w = &mut *self.weapon;
+        w.drawn = None;
         w.bow_cooldown = w.bow_cooldown.saturating_sub(1);
         if w.spell_shown >= 0 {
             unported("a spell's picture (ACD.EXE+2A718)");
             return;
         }
-        if w.blocked != 0 || self.flags.world2 & 0x10 != 0 {
+        if w.blocked != 0 {
+            return;
+        }
+        if self.flags.world2 & 0x10 != 0 {
+            if self.flags.world2 & 0x4000 != 0 {
+                w.draw();
+            }
             return;
         }
         if w.kind == 6 {
@@ -72,17 +89,20 @@ impl Fighter<'_> {
             return;
         }
         if w.r#type < 0 {
+            w.draw();
             return;
         }
         let flags = &mut self.movement.input_flags;
         if *flags & 0x10 == 0 {
             // Put away: back down from 30.
             if w.frame >= 30 {
+                w.draw();
                 w.frame -= 1;
             }
             return;
         }
         if w.frame >= 30 && w.frame != 32 {
+            w.draw();
             w.frame += 1;
             return;
         }
@@ -90,6 +110,7 @@ impl Fighter<'_> {
             if w.frame >= 30 {
                 *flags &= !4;
             } else {
+                w.draw();
                 w.frame += 1;
                 match w.frame % 5 {
                     4 => self.reach(),
@@ -104,10 +125,12 @@ impl Fighter<'_> {
             }
         }
         if self.swing_start(tick) {
+            self.weapon.draw();
             return;
         }
         // ACD.EXE+2F474, the joystick's swing: none without one (DS:8BEC 0).
         self.weapon.frame = 32;
+        self.weapon.draw();
     }
 
     /// The swing's start (ACD.EXE+03C9F): with the right button held, the mouse's motion since its last

@@ -156,6 +156,80 @@ impl ScreenPointer {
     }
 }
 
+/// The weapons' pictures' names (DS:674E, by `weapon_type`: `+03C4C` reads the one readied whole into EMS page
+/// DS:C8F4).
+const WEAPON_FILES: u32 = 0x4214E;
+
+/// The file of weapon kind `kind`'s pictures (none for a bow, a spell or none: not ported).
+pub fn weapon_file(kind: u8) -> Option<String> {
+    if kind == 6 || kind > 9 {
+        crate::unported("a bow's, a spell's or no weapon's picture (+03B96, +03BA6)");
+        return None;
+    }
+    let list = rrc_runtime::original::program().bytes(WEAPON_FILES, 160);
+    list.split(|&b| b == 0).nth(usize::from(kind)).map(|n| String::from_utf8_lossy(n).into_owned())
+}
+
+/// `+03B8E` (not a bow): the weapon's picture of frame `frame` (for kinds 7 to 9 from 1Eh on, 14h less),
+/// its entry in the file (`+03C94`: each a 12-byte header, x, y, width, height, flags, length, and its
+/// data), drawn by `+0582C`: with flags 2 by rows (`+05B9A`).
+pub fn weapon(buffer: &mut [u8], cif: &[u8], kind: u8, frame: u16) {
+    let mut picture = frame;
+    if (7..=9).contains(&kind) && frame >= 0x1E {
+        picture -= 0x14;
+    }
+    let mut at = 0;
+    for _ in 0..picture {
+        at += word(cif, at + 0x0A) + 0x0C;
+    }
+    let flags = word(cif, at + 8);
+    if flags & 0x0F != 2 {
+        crate::unported("a weapon's picture not coded by rows (+0582C)");
+        return;
+    }
+    rows(buffer, cif.get(at + 0x0C..).unwrap_or(&[]), (word(cif, at), word(cif, at + 2)), (word(cif, at + 4), word(cif, at + 6)));
+}
+
+/// `+05B9A`: a picture coded by rows at (x, y) in the buffer, unclipped: each of its `height` rows runs to its
+/// `width`, a byte under 80h and that many + 1 bytes, else (& 7Fh) + 1 of the next; 0 left out.
+fn rows(buffer: &mut [u8], data: &[u8], (x, y): (usize, usize), (width, height): (usize, usize)) {
+    let mut at = 0;
+    let byte = |i: usize| data.get(i).copied().unwrap_or(0);
+    for row in 0..height {
+        let mut to = (y + row) * WIDTH + x;
+        let mut left = width;
+        while left != 0 {
+            let code = byte(at);
+            let n = usize::from(code & 0x7F) + 1;
+            if code & 0x80 == 0 {
+                for i in 0..n {
+                    let texel = byte(at + 1 + i);
+                    if texel != 0 {
+                        if let Some(p) = buffer.get_mut(to + i) {
+                            *p = texel;
+                        }
+                    }
+                }
+                at += 1 + n;
+            } else {
+                let texel = byte(at + 1);
+                if texel != 0 {
+                    for p in buffer.iter_mut().skip(to).take(n) {
+                        *p = texel;
+                    }
+                }
+                at += 2;
+            }
+            to += n;
+            if n > left {
+                crate::unported("a row running past its width (+05BF4 goes on)");
+                break;
+            }
+            left -= n;
+        }
+    }
+}
+
 /// A word of `bytes`, 0 past their end.
 fn word(bytes: &[u8], at: usize) -> usize {
     usize::from(u16::from_le_bytes([bytes.get(at).copied().unwrap_or(0), bytes.get(at + 1).copied().unwrap_or(0)]))

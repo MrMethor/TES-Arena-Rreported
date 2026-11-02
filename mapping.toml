@@ -463,6 +463,22 @@ at = "box_sides"
 field = "level.chasm_walls"
 at = "chasm_walls"
 
+[[map]]
+field = "shake.table"
+at = "shake"
+
+[[map]]
+field = "shake.step"
+at = "shake_step"
+
+[[map]]
+field = "shake.shift"
+at = "view_shift"
+
+[[map]]
+field = "shake.options"
+at = "options"
+
 [[present]]
 field = "near_face_depth"
 at = "near_face_depth"

@@ -320,11 +320,17 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   pointer on the screen itself over the bar (`interface::ScreenPointer`: the mouse zones, `+28542`, move it
   to the mouse on the bar, `+077F0`, `+05458`, `+054AB`, `+08F2A`, or take it off with the mouse in the view,
   `+0541E`; `arenarw.img`, the screen under it kept; given at a transplant: `screen_pointer`,
-  `pointer_under`, `pointer_drawn`, `bar_pointer_shown`), the keys carried (`interface::KeyPictures`: `+04D2F`, keys.cif's pictures read whole, at (8, 16) and 10 rows
+  `pointer_under`, `pointer_drawn`, `bar_pointer_shown`), the weapon (`interface::weapon`: `+038CE` notes
+  each `+03B8E` with its kind and frame, `Weapon::drawn`; the kind's file from DS:674E's list, `hand.cif` for
+  the fists; the frame's entry, `+03C94`, less 14h from 1Eh for kinds 7 to 9; drawn by rows, `+0582C` with
+  flags 2, `+05B9A`, unclipped), the keys carried (`interface::KeyPictures`: `+04D2F`, keys.cif's pictures read whole, at (8, 16) and 10 rows
   down for each next one; a key 0 would overflow its division by 12, not ported), the cell's message (`interface::message`: `+00550`, `+005B5`, `+00605`), the game menu (`+2542A`), the compass
-  (`+04D7C`) and the pointer (`+04C8B`, `+05A6A`), and copies the view out (`+0A7B4`).
+  (`+04D7C`) and the pointer (`+04C8B`, `+05A6A`), and copies the view out (`+0A7B4`; with `view_shift`, a
+  bite's shake, in staggered blocks: `view::copy_shaken`. The shake is the logic's, `Shake`: a bite begins it,
+  `+007F7`, its table DS:3C42 for 15 or more, else 3C62; command_keys steps it, `+04BD6`, by F3's mode in
+  `options`).
 - `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
-  compared, and the screen through **tick 561** (the weapon from 562, next) (the gate swinging open from 339; the water's walls through
+  compared, and the screen through **tick 605** (the fists from 562, the bite's shake from 567) (the gate swinging open from 339; the water's walls through
   it, 319; the rats from 488).
 - The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
   (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).

@@ -17,7 +17,7 @@ use crate::collision::Collider;
 use crate::combat::{angle, distance};
 use crate::movement::sine;
 use crate::random::Random;
-use crate::{Actor, Counts, Creature, Flags, Level, Player};
+use crate::{Actor, Counts, Creature, Flags, Level, Player, Shake};
 
 /// The creatures' records' size in their segment.
 pub const RECORD: u16 = 1054;
@@ -52,6 +52,8 @@ pub struct Creatures<'a> {
     pub view: (u16, u16),
     /// The renderer's lists (DS:D330's, by map column): what update_actors puts in them, in order.
     pub listed: &'a mut Vec<Listing>,
+    /// The hit's shake a bite begins.
+    pub shake: &'a mut Shake,
 }
 
 /// A record in the renderer's lists (`+0FE58`): an actor's, or its hit effect's, at its cell then.
@@ -519,6 +521,7 @@ impl Creatures<'_> {
             if self.player.record.items.iter().any(|i| i.flags & 0x80 != 0) {
                 unported("the player's armor's wear (ACD.EXE+2AE7E)");
             }
+            self.shake.begin(damage);
             // ACD.EXE+2A93F: a shield spell takes the blow first.
             let p = &mut self.player.record;
             let mut taken = damage;

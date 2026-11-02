@@ -89,6 +89,8 @@ struct Arena {
     /// draws them: the scene's, unmapped.
     #[serde(default)]
     shown: Vec<Shown>,
+    /// The hit's shake.
+    shake: Shake,
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
     picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
@@ -412,6 +414,7 @@ impl Simulation for Arena {
             frames: self.clock.frames,
             view,
             listed: &mut listed,
+            shake: &mut self.shake,
         }
         .update_actors();
         // The renderer's lists (`clear_pass_tables` empties them first), as the view will draw them.
@@ -600,6 +603,7 @@ impl Simulation for Arena {
             creatures: self.creatures.as_deref().unwrap_or(&[]),
         }
         .minute_due(tick);
+        self.shake.advance(self.flags.world2);
         Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
@@ -620,6 +624,58 @@ impl Simulation for Arena {
             timer.wrapping_add(1)
         } else {
             timer
+        };
+    }
+}
+
+/// The hit's shake: its table (`shake`: a DS offset, 0 none), its offset in it (`shake_step`), the view's
+/// shift this pass (`view_shift`), and `options` (bits 1 and 2: F3's mode for a hit).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Shake {
+    table: u16,
+    step: u16,
+    shift: i16,
+    options: u8,
+}
+
+impl Shake {
+    /// ACD.EXE+007F7, from a bite: unless one runs, a shake begins, the hard one's table for 15 or more.
+    pub fn begin(&mut self, damage: u16) {
+        if self.step == 0 {
+            self.table = if damage >= 15 { 0x3C42 } else { 0x3C62 };
+        }
+    }
+
+    /// command_keys after the game minute (ACD.EXE+04BD6): the view's shift cleared (unless `world_flags2` &
+    /// 10h); a shake running steps to its next offset, 16 of them (its table in the program), the shift by
+    /// F3's mode: 0 the offset, 1 the offset with ±1 doubled, 2 none (and the shake ends at once, dots over the
+    /// view: not ported).
+    fn advance(&mut self, flags2: u16) {
+        if flags2 & 0x10 == 0 {
+            self.shift = 0;
+        }
+        if self.table == 0 {
+            return;
+        }
+        let mode = self.options >> 1;
+        if mode == 2 {
+            (self.table, self.step) = (0, 0xFFFF);
+            unported("the hit's dots over the view (ACD.EXE+04C03)");
+        }
+        self.step = self.step.wrapping_add(1) & 0x0F;
+        if self.step == 0 {
+            self.table = 0;
+            return;
+        }
+        let at = 0x3BA00 + u32::from(self.table.wrapping_add(self.step << 1));
+        let bytes = rrc_runtime::original::program().bytes(at, 2);
+        let offset = i16::from_le_bytes([bytes[0], bytes[1]]);
+        self.shift = match (mode, offset) {
+            (0, _) => offset,
+            (1, 1) => 2,
+            (1, -1) => -2,
+            (1, _) => offset,
+            _ => 0,
         };
     }
 }
@@ -686,6 +742,10 @@ struct Scene<'a> {
     shown: &'a [Shown],
     /// What the mouse zones did with the pointer on the screen (`Mouse::bar`), and the mouse then.
     bar: (u8, u16, u16),
+    /// The weapon's picture the pass drew: its kind and frame.
+    weapon: Option<(u8, u16)>,
+    /// The view's shift as it is copied to the screen (`view_shift`).
+    view_shift: i16,
     /// The cell's message, when the pass showed it.
     message: Option<&'a Message>,
 }
@@ -741,6 +801,8 @@ impl rrc_runtime::present::Shows for Arena {
             keys: &self.keys_drawn,
             shown: &self.shown,
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
+            weapon: self.weapon.drawn,
+            view_shift: self.shake.shift,
             message: self.message_shown.then_some(&self.message),
         }
     }
@@ -776,8 +838,8 @@ struct Screen {
     menu: Option<interface::Menu>,
     /// The pointer drawn on the screen itself, over the bar.
     screen_pointer: interface::ScreenPointer,
-    /// The creatures' pictures (CFAs) by name, read when first drawn.
-    creature_pictures: std::collections::BTreeMap<String, Vec<u8>>,
+    /// The game's pictures by name (the creatures' CFAs, the weapons'), read when first drawn.
+    pictures: std::collections::BTreeMap<String, Vec<u8>>,
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
@@ -916,9 +978,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         };
         let names: Vec<Option<String>> = scene.shown.iter().map(creature_picture).collect();
         for name in names.iter().flatten() {
-            if !self.creature_pictures.contains_key(name) {
+            if !self.pictures.contains_key(name) {
                 let bytes = texts::game_file(name).unwrap_or_else(|e| panic!("a creature's picture: {e}"));
-                self.creature_pictures.insert(name.clone(), bytes);
+                self.pictures.insert(name.clone(), bytes);
             }
         }
         let listed: Vec<view::Listed> = scene
@@ -937,7 +999,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                     speed: r.speed,
                     lateral: r.lateral,
                     scale: r.scale,
-                    picture: name.as_ref().and_then(|n| self.creature_pictures.get(n)).map(Vec::as_slice),
+                    picture: name.as_ref().and_then(|n| self.pictures.get(n)).map(Vec::as_slice),
                 }
             })
             .collect();
@@ -969,8 +1031,16 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             (2, _, _) => self.screen_pointer.leave_bar(&mut frame.pixels),
             _ => {}
         }
-        // command_keys, after move_player and the weapon: the keys carried (+04D2F), the cell's message
+        // command_keys: the weapon (+038CE's +03B8E), then the keys carried (+04D2F), the cell's message
         // (+00550).
+        if let Some((kind, frame)) = scene.weapon {
+            if let Some(name) = interface::weapon_file(kind) {
+                let cif = self.pictures.entry(name.clone()).or_insert_with(|| {
+                    texts::game_file(&name).unwrap_or_else(|e| panic!("the weapon's picture: {e}"))
+                });
+                interface::weapon(&mut self.buffer, cif, kind, frame);
+            }
+        }
         self.keys.get_or_insert_with(interface::KeyPictures::load).draw(&mut self.buffer, scene.keys);
         if let Some(m) = scene.message {
             let texts = texts::memory(&level.file_name);
@@ -990,7 +1060,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         let compass = self.compass.get_or_insert_with(interface::Compass::load);
         compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
         interface::pointer(&mut self.buffer, movement::arrows(), scene.pointer, &clip);
-        view::copy(&self.buffer, &mut frame.pixels, &clip);
+        view::copy(&self.buffer, &mut frame.pixels, &clip, scene.view_shift);
     }
 }
 
