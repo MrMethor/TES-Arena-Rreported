@@ -168,6 +168,9 @@ order and what is left. The scene is the world as the view started (`Arena::seen
 3. The toolkit's platform layer (a window, input, audio), starting without a transplant, Arena's sound.
 
 **Watch out:**
+- Give `rrc data`, `peek`, `watch` and `show` data as `DS:XXXX` (D90), not an ID worked out by hand: DS:5F6A
+  written as ACD.EXE+41F6A (for +4196A) fed the port wrong memory for weeks unnoticed.
+- A newly mapped item or `[[present]]` needs `rrc record cell` (about 5 minutes) before comparing.
 - The port's `unported()` (src/main.rs) does nothing. To see which unported path a pass reaches, or what
   the port computes, log to a file in the scratchpad temporarily (stderr isn't shown by `rrc compare`); the
   port keeps running past the compared ticks, so a log holds more passes than the comparison's.
