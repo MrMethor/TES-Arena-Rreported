@@ -204,10 +204,10 @@ fn rows(buffer: &mut [u8], data: &[u8], (x, y): (usize, usize), (width, height):
             if code & 0x80 == 0 {
                 for i in 0..n {
                     let texel = byte(at + 1 + i);
-                    if texel != 0 {
-                        if let Some(p) = buffer.get_mut(to + i) {
-                            *p = texel;
-                        }
+                    if texel != 0
+                        && let Some(p) = buffer.get_mut(to + i)
+                    {
+                        *p = texel;
                     }
                 }
                 at += 1 + n;

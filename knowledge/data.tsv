@@ -46,8 +46,8 @@ ACD.EXE+3F796	picked	28	actor	agent		ACD.EXE+22DBB copies the record of the flat
 ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
 ACD.EXE+41838	drawn_flat_byte	1	u8	agent		ACD.EXE+25F22: the map's byte under the flat the view's hook was called for, unless creatures are about and awake; +25D73 gives it to woken_flat
+ACD.EXE+4196A	hit_effects	644	actor[23]	agent	0.8	one per actor (+027E5 and +027BF: the actor's offset in actors less 0AB3h, from DS:5F6A; +027E5 writes actor 16's at ACD.EXE+41B2A in tick 605): a hit's blood, at the actor's x and y, z -30, state the effect's flat, look (+14) its picture's frame count | 80h
 ACD.EXE+41F3E	attack_cooldown		u16	agent		20 after a hit (+2AAC7); +1CEE and update_actors count it (the creatures' reaction)
-ACD.EXE+41F6A	hit_effects	644	actor[23]	agent		one per actor (+027E5: the actor's offset in actors, from DS:5F6A): a hit's blood, at the actor's x and y, z -30, state the effect, look (+14) its picture's frame count | 80h
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
 ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them

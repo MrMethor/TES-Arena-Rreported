@@ -330,7 +330,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `+007F7`, its table DS:3C42 for 15 or more, else 3C62; command_keys steps it, `+04BD6`, by F3's mode in
   `options`).
 - `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
-  compared, and the screen through **tick 605** (the fists from 562, the bite's shake from 567) (the gate swinging open from 339; the water's walls through
+  compared, and the screen **at all 650 ticks** (the fists from 562, the bite's shake from 567, the punch's
+  blood from 606) (the gate swinging open from 339; the water's walls through
   it, 319; the rats from 488).
 - The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
   (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).
@@ -412,9 +413,13 @@ read:
   through the light table into CS:781E (unlit: its colours), the generated rows read each column's field
   (`mov ax,[si+n]`, `xchg al,ah`, `shr ax,k`, `and al,mask`; a field in the first byte `mov al` alone), 0
   left out before the table.
-- Not ported: hit effects (state under C0h: a flat's picture, `+0C118`), people's pictures (half pages,
-  +01B93), DFAs (`+0C2CE`), colours remapped (flags 20h, `+0953E`), the renderer's own steps of a frame or a
-  move, DS:627C's list.
+- Hit effects (ported): a state under C0h is a flat's number (`+0C118`): its record's flags (8 unlit, 4 a
+  quarter of the depth, 40h scale 200h), the actor's flags 4 awake; flats under `flat_base` are the start-up
+  ones (DS:3B08's names: `bloodexp.cfa` is 24, the punch's blood at tick 606). The renderer steps their
+  frames (`+0C241`): the logic's, fed meanwhile.
+- Not ported: people's pictures (half pages, +01B93), DFAs (`+0C2CE`), colours remapped (flags 20h,
+  `+0953E`), a still flat in the lists (`+0C26E`), the renderer's own steps of a frame or a move, DS:627C's
+  list.
 
 ### Left to draw (each `unported` where it would be)
 

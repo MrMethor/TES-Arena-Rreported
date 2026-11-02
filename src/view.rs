@@ -986,6 +986,17 @@ pub struct Listed<'a> {
 /// DS:D434, an awake creature's height × /256 (`+0C539`; the game's start sets it, +229A1).
 const AWAKE_HEIGHT: u32 = 0xC8;
 
+/// How `+0C0F1` has a listed record drawn (DS:CD97 and D438): awake (bit 0, its height × DS:D434's), from
+/// the right (bit 2), unlit (bit 1), its size at a quarter of its depth (bit 4), and its scale.
+#[derive(Default)]
+struct Look {
+    awake: bool,
+    mirrored: bool,
+    unlit: bool,
+    quarter: bool,
+    scale: u16,
+}
+
 /// `+0D27A`'s table of a side's corners from its cell's origin (DS:D74A): x0, x1, y0, y1 for the sides 0 to
 /// 3; the same for a face that faces no way (+20h); a diagonal's (+40h).
 const SIDES: u32 = 0x4914A;
@@ -1576,32 +1587,54 @@ impl<'a, 'b> Walk<'a, 'b> {
         crate::polygons::quad(self.painter.buffer, texture, &vertices, &screen);
     }
 
-    /// `+0C0F1` with a record from the renderer's lists. A creature's (its state from C0h on, a side in its low
-    /// bits; flags 8000h, a monster's, a side a page): the depth a third more (DS:CD97 bit 0), then by its
-    /// look's bit 7 `+0C539`; its flags 2 mirror it. After drawing, unless flags & 2004h, the renderer steps
-    /// its frame, and with a speed and not flags 8 moves it (not ported: logic in the renderer).
+    /// `+0C0F1` with a record from the renderer's lists; its flags 2 mirror it. A creature's (its state from
+    /// C0h on, a side in its low bits; flags 8000h, a monster's, a side a page): awake. Else its state is a
+    /// flat's number (a hit effect's: `+0C118`), its record's flags: 8 (or the record's flags 200h) unlit, 4
+    /// its size at a quarter of its depth, 40h its scale 200h; the record's flags 4 awake. Then by its look's
+    /// bit 7 `+0C539`. After drawing, unless flags & 2004h, the renderer steps its frame, and with a speed and
+    /// not flags 8 moves it (not ported: logic in the renderer; the hit effects are fed meanwhile).
     fn listed(&mut self, l: &Listed) {
+        let mut look = Look { mirrored: l.flags & 2 != 0, scale: l.scale, ..Look::default() };
         if l.state & 0xC0 != 0xC0 {
-            crate::unported("a flat's picture in the renderer's lists (+0C118: hit effects)");
-            return;
-        }
-        if l.flags & 4 == 0 {
-            crate::unported("the renderer setting an actor's look (+0C18D)");
-        }
-        if l.flags & 0x20 != 0 {
-            crate::unported("an actor's colours remapped (+0953E)");
-            return;
-        }
-        if l.flags & 0x8000 == 0 {
-            crate::unported("a person's pictures, two a page (+0C1D0)");
-            return;
+            let records = self.sprites.as_ref().map_or(&[][..], |s| s.records);
+            let flags = records.get(5 * usize::from(l.state) + 3).copied().unwrap_or(0);
+            if flags & 2 != 0 {
+                crate::unported("+0E37F after a listed flat (its record's flag 2)");
+            }
+            look.unlit = flags & 8 != 0 || l.flags & 0x200 != 0;
+            look.quarter = flags & 4 != 0;
+            if flags & 0x40 != 0 {
+                look.scale = 0x200;
+            }
+            if l.flags & 0x20 != 0 || flags & 0x10 != 0 {
+                crate::unported("a listed flat's +0953E rows");
+                return;
+            }
+            if (l.frame as i8) < 0 {
+                crate::unported("a still flat in the renderer's lists (+0C26E)");
+                return;
+            }
+            look.awake = l.flags & 4 != 0;
+        } else {
+            if l.flags & 4 == 0 {
+                crate::unported("the renderer setting an actor's look (+0C18D)");
+            }
+            if l.flags & 0x20 != 0 {
+                crate::unported("an actor's colours remapped (+0953E)");
+                return;
+            }
+            if l.flags & 0x8000 == 0 {
+                crate::unported("a person's pictures, two a page (+0C1D0)");
+                return;
+            }
+            look.awake = true;
         }
         if l.look & 0x80 == 0 {
-            crate::unported("an actor's animation through +0C2CE (a DFA)");
+            crate::unported("a listed animation through +0C2CE (a DFA)");
             return;
         }
         if let Some(picture) = l.picture {
-            self.cfa(l, picture);
+            self.cfa(l, picture, &look);
         }
         if l.flags & 0x2004 == 0 {
             crate::unported("the renderer stepping an actor's frame (+0C241)");
@@ -1611,20 +1644,22 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
     }
 
-    /// `+0C539`: a CFA's frame standing at a place. Its height (+2) × the record's scale (+16h, × /256,
-    /// none at 0) × DS:D434's (an awake creature's, × /256) raises it from its foot; its width (+0) × the
-    /// scale; turned and projected (`+0E032`), moved aside by +14h, centred; culled at the clip (its left
-    /// against the right less its width, as a still flat); the frame (its offset at +0Ch + 2 × frame)
-    /// unpacked (`+05B65`, +4 bytes a row), +0Ah bits a pixel through its colours (+4Ch) and the light at its
-    /// place (`+0B6EB`), colour 0 left out (`+078A8`).
-    fn cfa(&mut self, l: &Listed, picture: &[u8]) {
+    /// `+0C539`: a CFA's frame standing at a place. Its height (+2) × the scale (× /256, none at 0) and,
+    /// awake, × DS:D434's (× /256) raises it from its foot; its width (+0) × the scale; turned and projected
+    /// (`+0E032`), moved aside by +14h, centred (its size at a quarter of its depth when `quarter`); culled
+    /// at the clip (its left against the right less its width, as a still flat); the frame (its offset at
+    /// +0Ch + 2 × frame) unpacked (`+05B65`, +4 bytes a row), +0Ah bits a pixel through its colours (+4Ch) and,
+    /// unless unlit, the light at its place (`+0B6EB`), colour 0 left out (`+078A8`).
+    fn cfa(&mut self, l: &Listed, picture: &[u8], look: &Look) {
         let word = |at: usize| u16::from_le_bytes([picture.get(at).copied().unwrap_or(0), picture.get(at + 1).copied().unwrap_or(0)]);
         let scaled = |v: u16, by: u32| ((u32::from(v) * by) >> 8) as u16;
         let mut height = word(2);
-        if l.scale != 0 {
-            height = scaled(height, u32::from(l.scale));
+        if look.scale != 0 {
+            height = scaled(height, u32::from(look.scale));
         }
-        height = scaled(height, AWAKE_HEIGHT);
+        if look.awake {
+            height = scaled(height, AWAKE_HEIGHT);
+        }
         let c = self.eye.camera;
         let (x, z, y) = l.at;
         let (rx, rz, ry) = (x.wrapping_sub(c.x), z.wrapping_sub(height as i16).wrapping_add(c.z), y.wrapping_sub(c.y));
@@ -1635,9 +1670,10 @@ impl<'a, 'b> Walk<'a, 'b> {
         let p = self.painter.projection;
         let (sx, sy) = p.heights(lateral.wrapping_add(l.lateral), rz, depth);
         let (mut left, top) = (sx.wrapping_add(p.centre), sy.wrapping_add(p.horizon));
+        let depth = if look.quarter { ((depth as u16) >> 2) as i16 } else { depth };
         let mut width = word(0);
-        if l.scale != 0 {
-            width = scaled(width, u32::from(l.scale));
+        if look.scale != 0 {
+            width = scaled(width, u32::from(look.scale));
         }
         let (sw, sh) = p.heights(width as i16, height as i16, depth);
         if sw <= 0 || sh <= 0 {
@@ -1657,7 +1693,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         let pixels = unpack(picture.get(data..).unwrap_or(&[]), total);
         let bits = picture.get(0x0A).copied().unwrap_or(8);
         let lights = self.sprites.as_ref().map_or(&[][..], |s| s.lights);
-        let light = if self.eye.unlit {
+        let light = if self.eye.unlit || look.unlit {
             None
         } else {
             let level = usize::from(self.eye.lights.plain(x, y));
@@ -1671,8 +1707,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             Some(colours.iter().map(|&c| light.map_or(c, |t| t.get(usize::from(c)).copied().unwrap_or(0))).collect())
         };
         let size = (word(0), word(2));
-        let mirrored = l.flags & 2 != 0;
-        sprite(self.painter.buffer, &pixels, size, (left, top), (sw, sh), &clip, true, mirrored, table.as_deref(), bits);
+        sprite(self.painter.buffer, &pixels, size, (left, top), (sw, sh), &clip, true, look.mirrored, table.as_deref(), bits);
     }
 
     /// `+0CFBA` from `+0C9FF` (ES the floor): a flat on the floor, its record tested by the map's low byte (as

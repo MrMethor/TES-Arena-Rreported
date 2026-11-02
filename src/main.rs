@@ -753,13 +753,25 @@ struct Scene<'a> {
 /// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
 const CREATURE_NAMES: u32 = 0x3E7FE;
 
-/// The CFA a creature is drawn from on the side it shows: its kind's name (`+1A452`: by its race, 2Ah taking
-/// 18h's) with `@` its file's number (`+01A5C` reads the five sides' 1 to 5 into pages from (+11h >> 1), and
-/// the sixth, the side 5 (`+0C1BB`), at 8000h in the page before). None for an effect or a person (not
-/// ported).
-fn creature_picture(shown: &Shown) -> Option<String> {
+/// The start-up flats' names (DS:3B08: `+22014` reads them as flats 0 on, before the level's, `flat_base`).
+const START_FLATS: u32 = 0x3F508;
+
+/// The picture a listed record is drawn from, by name. A flat's number under `flat_base`: a start-up flat's
+/// (the hit effects', `bloodexp.cfa`...). A creature's on the side it shows: its kind's name (`+1A452`: by
+/// its race, 2Ah taking 18h's) with `@` its file's number (`+01A5C` reads the five sides' 1 to 5 into pages
+/// from (+11h >> 1), and the sixth, the side 5 (`+0C1BB`), at 8000h in the page before). None for a level's
+/// flat (the INF's) or a person (not ported).
+fn listed_picture(shown: &Shown, flat_base: u16) -> Option<String> {
     let r = &shown.record;
-    if r.state & 0xC0 != 0xC0 || r.flags & 0x8000 == 0 || shown.race == 0 {
+    if r.state & 0xC0 != 0xC0 {
+        if u16::from(r.state) >= flat_base {
+            return None;
+        }
+        let list = rrc_runtime::original::program().bytes(START_FLATS, 400);
+        let name = list.split(|&b| b == 0).nth(usize::from(r.state))?;
+        return Some(String::from_utf8_lossy(name).into_owned());
+    }
+    if r.flags & 0x8000 == 0 || shown.race == 0 {
         return None;
     }
     let side = r.state & 0x0F;
@@ -976,7 +988,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             unlit,
             near_depth: &mut self.near_depth,
         };
-        let names: Vec<Option<String>> = scene.shown.iter().map(creature_picture).collect();
+        let names: Vec<Option<String>> = scene.shown.iter().map(|s| listed_picture(s, level.flat_base)).collect();
         for name in names.iter().flatten() {
             if !self.pictures.contains_key(name) {
                 let bytes = texts::game_file(name).unwrap_or_else(|e| panic!("a creature's picture: {e}"));
@@ -999,7 +1011,15 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                     speed: r.speed,
                     lateral: r.lateral,
                     scale: r.scale,
-                    picture: name.as_ref().and_then(|n| self.pictures.get(n)).map(Vec::as_slice),
+                    picture: match name {
+                        Some(n) => self.pictures.get(n).map(Vec::as_slice),
+                        // A level's flat: its picture as the INF's @FLATS read it.
+                        None if r.state & 0xC0 != 0xC0 && u16::from(r.state) >= level.flat_base => textures
+                            .flats
+                            .get(usize::from(u16::from(r.state) - level.flat_base))
+                            .and_then(|f| f.bytes.as_deref()),
+                        None => None,
+                    },
                 }
             })
             .collect();
@@ -1033,13 +1053,13 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         }
         // command_keys: the weapon (+038CE's +03B8E), then the keys carried (+04D2F), the cell's message
         // (+00550).
-        if let Some((kind, frame)) = scene.weapon {
-            if let Some(name) = interface::weapon_file(kind) {
-                let cif = self.pictures.entry(name.clone()).or_insert_with(|| {
-                    texts::game_file(&name).unwrap_or_else(|e| panic!("the weapon's picture: {e}"))
-                });
-                interface::weapon(&mut self.buffer, cif, kind, frame);
-            }
+        if let Some((kind, frame)) = scene.weapon
+            && let Some(name) = interface::weapon_file(kind)
+        {
+            let cif = self.pictures.entry(name.clone()).or_insert_with(|| {
+                texts::game_file(&name).unwrap_or_else(|e| panic!("the weapon's picture: {e}"))
+            });
+            interface::weapon(&mut self.buffer, cif, kind, frame);
         }
         self.keys.get_or_insert_with(interface::KeyPictures::load).draw(&mut self.buffer, scene.keys);
         if let Some(m) = scene.message {
