@@ -57,6 +57,18 @@ this file says where things are, how to work, what holds, and what is next.
   up (tick 280's pass, as `rrc watch` numbers it) with its message box, the gate opened with it (339), the rats woken from their flats
   (376, 404, 445; one with an item), put back into their flats out of range, the fists, the rat's death,
   the bites, the clock and fatigue, the random generator.
+- Session `dungeon` (`sessions/dungeon.inputs`, 2026-11-03, not compared yet): from the cell session's tick
+  650 (`[from]`, D118), 775 ticks to 622 s. The second rat killed at (17, 26) (three swings), then the way
+  to the exit at (46, 48) along rows 25, 31 and 39: eleven rats woken from the flats on the way, fought in two
+  places (hp 25 to 13). It stops at (46, 39) facing south, 8 cells short: what's left is south 8 cells to
+  (46, 47) and the exit wall. Next: `rrc compare dungeon --transplant 1`, then port what it names.
+  Steering it: one stretch at a time, recorded and read back (`rrc peek dungeon --tick N player_position
+  player_angle`, `rrc start dungeon --tick N` for the creatures). A key turns 17 or 18 a pass and walking
+  speeds up 4 a pass, but how many passes a hold covers varies by one; runs are deterministic, so tune a
+  hold until it gives the count. Exact turns: the left button held in a turning zone (x 0-86 or 235-319,
+  y 41-115) turns by how far into it the mouse is (`turn_speed` 18: 1 a pass 6 pixels in, 2 at 10, 17 at
+  82). A wall keeps the player 40 units off, its corner too: at (28, 39) the walk west stuck 34 units into
+  the row until a strafe south (Ctrl Left).
 - Nothing is fed, and nothing of the original's run is read but its inputs (keyboard, mouse, timer, the
   joystick's): since 2026-11-03 the 3D view's part in the game is the step's own walk of it (below).
   `hit_effects` is DS:5F6A (ACD.EXE+4196A; its entry said 41F6A until 2026-11-02, so the feed gave the

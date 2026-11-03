@@ -1,0 +1,104 @@
+# TES Arena, from the cell session's tick 650 (465 s): the second rat, then the first dungeon to its exit
+# Turn east (384): Right turns 17 a pass
+466000:{hold right 200}
+# Walk east 2 cells
+467500:{hold up 1500}
+# On to the middle of cell (22, 26): 7 more passes (walking speeds up 4 units a pass and stops on release)
+469500:{hold up 1500}
+# Turn north (256): Left turns 18 a pass
+471500:{hold left 1500}
+# North into row 25
+473500:{hold up 1280}
+# Turn east (384): 8 passes right, to 390
+476000:{hold right 1700}
+# East along row 25 (walking reaches 30 a pass at the 8th)
+478200:{hold up 3850}
+# On to the middle of (17, 25): 11 passes
+482600:{hold up 2350}
+# Turn south (0): 7 passes right
+485500:{hold right 1500}
+# The rat came out in front, to (17, 26): swing until it dies (the right button dragged down); it dies at the third
+487500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+488800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+490100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+# South 6 cells down the corridor, to row 31
+492500:{hold up 5600}
+# Into the middle of row 31: 5 passes
+498600:{hold up 1100}
+# Turn west (128): 8 passes right, to 133, then the left button held with the mouse 6 pixels into the
+# left turning zone (x 0-86, y 41-115): 1 a pass, 5 passes
+500200:{hold right 1500}
+502000:{mouse 160 80 1}
+503075:{mouse 160 80 0}{mouse 320 80 0}
+# West along row 31 to (28, 31): about 54 passes (215 ms each)
+503800:{hold up 11000}
+# On to the middle of (28, 31): 481 more
+515300:{hold up 6000}
+# Turn south (0): 6 passes left, to 20, then the mouse 10 pixels into the left zone: 2 a pass, 10 passes
+521800:{hold left 1500}
+523800:{mouse 152 80 1}
+525950:{mouse 152 80 0}{mouse 320 80 0}
+# South 8 cells to (28, 39)
+526500:{hold up 8350}
+# Turn west (128): 8 passes right, to 138, then the mouse in the left zone, 2 a pass, 5 passes
+535400:{hold right 1500}
+537400:{mouse 152 80 1}
+538475:{mouse 152 80 0}{mouse 320 80 0}
+# The rats woken along rows 31-38 (six; 13 hit points bitten) followed: one stands in front, at (29, 39).
+# Swing at what comes
+539000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+540300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+541600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+542900:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+544200:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+545500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+546800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+548100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+549400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+550700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+552000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+553300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+# Actor 17 bites from the north, in column 28: turn north (256) and swing
+555000:{hold right 1500}
+557000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+558300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+559600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+560900:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+562200:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+563500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+564800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+566100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+567400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+568700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+# Actor 17 is dead; 16 and 19 are behind the wall, in column 26. Back west (128): the mouse 4 pixels into
+# the left zone turns 17 a pass
+571000:{mouse 8 80 1}
+572500:{mouse 8 80 0}{mouse 320 80 0}
+# The wall at (29, 38) keeps the player 40 units off its corner (34 into row 39): strafe south (Ctrl Left)
+573000:{keydown ctrl}{hold left 600}{keyup ctrl}
+# West along row 39
+574200:{hold up 5000}
+# Rats woken from the flats at (36, 39) and (36, 40) come: one in front, at (34, 39). Swing
+579800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+581100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+582400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+583700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+585000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+586300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+587600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+588900:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+590200:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+591500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+# West along row 39
+594000:{hold up 6000}
+600500:{hold up 7200}
+# At (46, 39), a rat biting from (45, 40): turn south (0), 7 passes left, and swing
+608000:{hold left 1500}
+610000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+611300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+612600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+613900:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+615200:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+616500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+617800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+619100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}

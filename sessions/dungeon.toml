@@ -1,0 +1,15 @@
+description = "the first dungeon from the cell session's end: the second rat, then most of the way to the exit (two fights with rats woken on the way); stops at (46, 39), 8 cells short"
+inputs = "dungeon.inputs"
+seconds = 622.0
+
+[from]
+session = "cell"
+tick = 650
+
+[trace]
+hash = "5935c0b1f4ed572a20653812e93eed663ccd5d38ce533935cafa6f031ce63322"
+run = "3f88748b1497b56914db196f6343979937ed41561f23007148ee4fecb623be54"
+ticks = 775
+clockwork = "0.1.0"
+memory = "65eea8c85fcaee89e9c9a7d5d6080e2dbdae33c33f21d35d1a93fe497c6ba6aa"
+identity = "1e42c2d0110701eb47764802f8e064d9710e6f038df1c840c53c2a7e1f08311c"
