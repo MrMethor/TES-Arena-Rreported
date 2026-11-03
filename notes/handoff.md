@@ -178,9 +178,10 @@ order and what is left. The scene is the world as the view started (`Arena::seen
 - Give `rrc data`, `peek`, `watch` and `show` data as `DS:XXXX` (D90), not an ID worked out by hand: DS:5F6A
   written as ACD.EXE+41F6A (for +4196A) fed the port wrong memory for weeks unnoticed.
 - A newly mapped item or `[[present]]` needs `rrc record cell` (about 5 minutes) before comparing.
-- The port's `unported()` (src/main.rs) does nothing. To see which unported path a pass reaches, or what
-  the port computes, log to a file in the scratchpad temporarily (stderr isn't shown by `rrc compare`); the
-  port keeps running past the compared ticks, so a log holds more passes than the comparison's.
+- The port's `unported()` functions note what they leave out (`rrc_runtime::note`, Rrecreate D115): where a
+  comparison diverges it lists the notes of that pass, and `rrc compare cell --notes` every note of the run
+  (in 600-650, while everything matches: a right click, `+28542`, and a corpse maybe in a door's cell,
+  `+02858`). Other values the port computes still need a temporary log to a file (stderr isn't shown).
 - Per-pass scene data (`menu_shown`, `message_shown`, `gauges`) must be serialized, unmapped,
   `#[serde(default)]` fields: feeds re-transplant the state from its serialization each tick and drop
   `#[serde(skip)]` ones.

@@ -235,4 +235,6 @@ impl Calendar<'_> {
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.
-fn unported(_what: &str) {}
+fn unported(what: &str) {
+    rrc_runtime::note(what);
+}
