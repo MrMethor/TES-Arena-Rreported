@@ -54,6 +54,8 @@ pub struct Creatures<'a> {
     pub listed: &'a mut Vec<Listing>,
     /// The hit's shake a bite begins.
     pub shake: &'a mut Shake,
+    /// The sounds the actors ask play_sound for (ACD.EXE+23BCA): their numbers and cells.
+    pub played: &'a mut Vec<(u8, u16)>,
 }
 
 /// A record in the renderer's lists (`+0FE58`): an actor's, or its hit effect's, at its cell then.
@@ -119,8 +121,10 @@ impl Creatures<'_> {
             }
         }
         if self.counts.enemies != 0 && self.level.ambient_sound >= 0 {
-            // ACD.EXE+02837: below 2001, the ambient sound plays.
-            self.random.word();
+            // ACD.EXE+02837: below 2001, the ambient sound plays (20h: the level's own sample, not in its list).
+            if self.random.word() <= 2000 {
+                self.played.push((0x20, self.player.cell));
+            }
         }
         // The list at DS:627C goes to the renderer (ACD.EXE+0FE58).
     }
@@ -385,6 +389,8 @@ impl Creatures<'_> {
             a.frame = 2;
             if a.death_sound == 0 {
                 a.death_sound += 1;
+                // ACD.EXE+021C7: its fall's sound (14h), at the player's cell.
+                self.played.push((0x14, self.player.cell));
             }
             return;
         }
@@ -508,6 +514,8 @@ impl Creatures<'_> {
             self.player.week_bonus,
         );
         if hit {
+            // ACD.EXE+2AB07: the blow's sound (0Ah), at the player's cell.
+            self.played.push((0x0A, self.player.cell));
             let damage = if attacker.flags & 0x1000 != 0 {
                 self.disease(&attacker);
                 self.random.range(

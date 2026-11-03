@@ -181,6 +181,8 @@ pub struct Walker<'a> {
     pub map: &'a mut [u16],
     pub level: &'a mut Level,
     pub actor_cells: &'a [u16],
+    /// The sounds the pass asks play_sound for (ACD.EXE+23BCA): their numbers and cells.
+    pub played: &'a mut Vec<(u8, u16)>,
 }
 
 impl Walker<'_> {

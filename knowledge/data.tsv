@@ -89,8 +89,13 @@ ACD.EXE+47D94	view_distance		u16	agent:claude-opus-5-5	0.9	how many cells out th
 ACD.EXE+47D98	world_flags	2	u16	agent:claude-opus-5-5	0.6	world_loop leaves its loop when 0x80 is set (+0A3C5, +0A453); move_player sets and clears 0x2000, 0x800 (+0F587, +0FA8C)
 ACD.EXE+47D9A	world_flags2	2	u16	agent:claude-opus-5-5	0.6	world_loop waits for the timer a second time unless 0x400 is set (+0A431); in cell's dungeon passes it is set: pass_start_count is the timer of the tick before, not one more
 ACD.EXE+47D9C	view_rect	8	u16[4]	agent		the 3D view's rectangle, x0 y0 x1 y1 (y1 146): +0A5D1 makes it the clip; the mouse at or below its y1 is on the bar
+ACD.EXE+47DBC	door_shut_sounds	4	u8[4]	agent	0.7	+0CE0F: the view's door step plays door_shut_sounds[the cell's low byte >> 6] at the door's cell when its amount comes to 0
+ACD.EXE+47DC0	door_sounds	4	u8[4]	agent	0.7	+28CCF plays a door's sound when it opens: door_sounds[the door cell's low byte >> 6] at player_cell; next to step_sound
+ACD.EXE+47DC4	step_sound	1	i8	agent	0.7	+0FCF6 (from world_loop +0A2D7): the walk's steps: the sound a step plays (+0FD77; none below 0), 0 (dirtl.voc) in the cell
 ACD.EXE+47DC6	dark_colours		u8[2]	agent:claude-opus-5-5	0.8	the colour of what is too dark to see (a far column, +0B7DC; the light tables 13 to 15, +0B174; the floor half's fill, +0D4B4) and the ceiling half's fill (+0D4B4); set with the location (+00936, +00997, +009FA, +00F05)
+ACD.EXE+47DC8	door_moving_sounds	4	u8[4]	agent	0.6	+0CDD7: the view's door step plays door_moving_sounds[the cell's low byte >> 6] at the door's cell for a door beyond 2 cells that isn't closing
 ACD.EXE+47DD0	moved_position	6	position	agent:claude-opus-5-5	0.7	world_loop copies player_position here, calls move_player (+0F57C), copies it back (+0A3AA..+0A3BE)
+ACD.EXE+47DD8	bob_height	2	u16	agent	0.6	+0FCF6 (from world_loop +0A2D7): the walk's steps: step_bobs' value added at each step unless world_flags2 & 40h (+0FD67)
 ACD.EXE+47DDA	player_angle	2	u16	agent:claude-opus-5-5	0.75	rrc search cell: less while turning left (ticks 64-76, 94-100), more while turning right (123-130), the same while walking or standing; 494 to 296 in 2.4 s of left
 ACD.EXE+47DE2	light_radius		u16	agent:claude-opus-5-5	0.8	the radius of the camera's light (DS:C3DE's first, whose x and y world_loop sets from moved_position each pass, +0A2EF): command_keys sets it each pass (+048FB), 140h, or with player_record +1050 & 100h from a far record's +22h
 ACD.EXE+48024	level_locks	192	u8[192]	agent		ACD.EXE+28D0B looks a door's cell up in these 3-byte entries (x, y, key) for level_lock_count of them; a lock opened is FFFFh; START.MIF's LOCK 04 17 0A is the first
@@ -131,8 +136,12 @@ ACD.EXE+49206	level_map_segment	2	segment	agent:claude-opus-5-5	0.8	map_cell (+0
 ACD.EXE+49208	diagonal_direction	2	i16	agent	0.7	+0CE4D keeps side_direction here before a diagonal's -2; +0D27A puts it back
 ACD.EXE+4920C	wall_height		u16	agent:claude-opus-5-5	0.8	the walls' height (DS:D80A holds its negative, their top): world_loop sets 100 on entering (+0A27B, +0A23E), then the INF's *CEILING its first number when it is over 32 (+0EF9F); the view's walls (+0C9FF, +0CC63), the ceiling's rows (+0DB78) and cell_shape (+0FBC7) read it
 ACD.EXE+49213	water_frame		u8	agent:claude-opus-5-5	0.8	the frame of the liquid's animation +0DEA8 draws under the floor: one on, of 5, each pass liquid_seen is nonzero
+ACD.EXE+49D9D	step_foot	1	u8	agent	0.7	+0FCF6 (from world_loop +0A2D7): the walk's steps: flipped at each step's sound (+0FD80); with world_flags2 10h and 4000h the step it flips to 1 makes none (+0FD87)
 ACD.EXE+49DA1	locks_held	1	u8	agent		ACD.EXE+28D25: nonzero, a door with a lock stays shut (the carry), key or not
 ACD.EXE+49DA2	collision_shapes	1024		agent		four 16 x 16 shapes (+0FB81 picks): full, a flat's diamond, the two diagonals; static
+ACD.EXE+4A1A2	step_from	4	u16[2]	agent	0.8	+0FCF6 (from world_loop +0A2D7): the walk's steps: moved_position's x and z at the last step (+0FD27..+0FD30); a step when the octagonal distance from it passes 46h (+0FD19)
+ACD.EXE+4A1A6	step_phase	2	u16	agent	0.8	+0FCF6 (from world_loop +0A2D7): the walk's steps: the bob's phase, 0 to 7, one on at each step and past a 0 in step_bobs (+0FD1E, +0FD4C)
+ACD.EXE+4A1A8	step_bobs	16	u16[8]	agent	0.8	+0FCF6 (from world_loop +0A2D7): the walk's steps: what each phase adds to bob_height unless world_flags2 & 40h (+0FD44, +0FD67): 0 1 1 2 3 2 1 1
 ACD.EXE+4A1B8	collision_neighbours	108		agent		two tables of 9 (columns, rows, map offset): the 3 x 3 cells whose shapes +0FB3A stamps, shifted by 11 sub-cells (13 for creatures, E3A1 set); static
 ACD.EXE+4A7B0	pointer_under	256	u8[256]	agent	0.8	the screen under the screen pointer (+08F2A saves it, +059B5 puts it back): rows of its width
 ACD.EXE+50340	view_buffer		u8[64000]	agent:claude-opus-5-5	0.8	the 3D view's off-screen buffer, the whole screen (its segment at DS:A900): the view, the compass and the pointer are drawn into it, +0A7B4 copies the view's rectangle to A000; the game menu draws there too

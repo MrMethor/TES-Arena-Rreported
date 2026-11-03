@@ -178,13 +178,21 @@ target/release/arena.exe play --start .rrc/start/cell-2
 
 `src/live.rs` is the original's input handling as `rrc_platform::Live`: the BIOS timer at 18.2 Hz and
 `world_loop`'s wait (past `clock.pass_start`), `keyboard_interrupt` (+0718A: key states, the character queue with
-its F0h and overflow quirks), and the mouse as the driver reports it. It draws; it doesn't sound yet.
+its F0h and overflow quirks), and the mouse as the driver reports it.
+
+**Sound (2026-11-03, Rrecreate D121):** the digitized sounds are the port's (`src/sound.rs`): `play_sound`
+(+23BCA) by the level's INF `@SOUND` list (a sound's number to its VOC) or, for 20h, the creatures' list
+(DS:43D7) at `ambient_sound`; dropped while the driver still plays one, which a comparison gives through the
+hook `sample_status` (ACD.EXE+23C2C) and a live platform from its mixer. Played by: the walk's steps (+0FCF6,
+from the view's position), a door clicked open (+28CCF, `door_sounds`), the view's door steps (+0CDD7,
+`door_moving_sounds`; +0CE0F, `door_shut_sounds`), a cell's sound (+0D3DE), the swing (+03D02), the attack's
+hit and miss (+2AA52, +2AADB), a bite's hit (+2AB07), a monster's fall (+021C7), the ambient roll (+02846). The
+presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared yet.
 
 **Next, in order:**
-1. Sound: the digitized sounds `play_sound` (ACD.EXE+23BCA) starts (68 ticks of the cell session: footsteps
-   every third tick while walking, doors, swings), dropped while the driver still plays one (its status 2: in a
-   comparison a call into a part not ported, D99); then the music, the OPL3 writes of Miles' XMIDI driver
-   (SBP2FM.ADV, at 349 of 651 ticks).
+1. The music: the OPL3 writes of Miles' XMIDI driver (SBP2FM.ADV, its instruments from SAMPLE.OPL, run from the
+   timer interrupt), at 349 of the cell session's 651 ticks: port the driver faithfully (as a toolkit backend
+   other AIL games share), then make `opl` one of the presentation's devices.
 2. Record sessions that show more (animated flats, message boxes, other creatures, the inventory, spells, a
    level change) and port what their comparisons name.
 

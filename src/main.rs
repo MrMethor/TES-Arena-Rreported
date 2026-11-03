@@ -18,6 +18,7 @@ mod commands;
 mod creatures;
 mod interface;
 mod live;
+mod sound;
 mod movement;
 mod planes;
 mod polygons;
@@ -40,6 +41,11 @@ use random::Random;
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Arena {
     player: Player,
+    /// The walk's steps (ACD.EXE+0FCF6).
+    steps: sound::Steps,
+    /// The sounds the pass started (`play_sound`): the scene's, for the presentation to sound.
+    #[serde(default)]
+    sounds: Vec<sound::Started>,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
     /// `hit_effects`: a hit's blood, one per actor.
@@ -291,6 +297,14 @@ pub struct Counts {
 struct Level {
     header: Vec<u8>,
     file_name: Vec<u8>,
+    /// `door_sounds`: the sound a door plays as it opens, by its kind (its cell's low byte >> 6); as it shuts
+    /// (`door_shut_sounds`) and as it goes its way out of reach (`door_moving_sounds`).
+    #[serde(default)]
+    door_sounds: Vec<u8>,
+    #[serde(default)]
+    door_shut_sounds: Vec<u8>,
+    #[serde(default)]
+    door_moving_sounds: Vec<u8>,
     /// `flat_base`: the level's flats start at this record of `flats`.
     flat_base: u16,
     /// `flat_records`: 5 bytes a flat; +3 bit 0, solid.
@@ -349,13 +363,13 @@ impl Arena {
     /// walk's wakes (they take creatures' flats off the map the walls' walk then sees), then the walls' walk's
     /// door steps, wakes, picks, the renderer's writes to the records it draws, the faced cell and the door
     /// found; then the camera cell's text (`+0D39B`).
-    fn view_walks(&mut self, view: (u16, u16)) {
+    fn view_walks(&mut self, view: (u16, u16), tick: &Tick) {
         let camera = view::Camera { x: view.0 as i16, z: self.player.position.z, y: view.1 as i16, angle: self.player.angle };
         let world = self.flags.world;
         self.side_start = self.view.side();
         // As +0D4B4 runs it for the floor's half (`planes::floor_half`), with the camera on or over the floor.
         if world & 0x4044 == 0 && camera.z >= 0 {
-            let (found, _) = self.walk(camera, false);
+            let (found, _, _) = self.walk(camera, false);
             self.wake(&found.wakes, view);
             // Its faces found under the mouse too: the walls' walk clears the faced cell and the door's
             // columns, not the door's cell.
@@ -364,12 +378,20 @@ impl Arena {
         if camera.z < 0 {
             return;
         }
-        let (found, doors) = self.walk(camera, true);
+        let (found, doors, door_sounds) = self.walk(camera, true);
         if let Some(map) = self.map.as_deref_mut() {
             for (at, hi) in doors {
                 if let Some(cell) = map.get_mut(usize::from(at >> 1)) {
                     *cell = (*cell & 0xFF) | (u16::from(hi) << 8);
                 }
+            }
+        }
+        // The door steps' sounds (play_sound): the door's kind's (its cell's low byte >> 6), at its cell.
+        for (shut, at) in door_sounds {
+            let kind = usize::from(self.map.as_deref().and_then(|m| m.get(usize::from(at >> 1))).map_or(0, |c| (c & 0xFF) >> 6));
+            let table = if shut { &self.level.door_shut_sounds } else { &self.level.door_moving_sounds };
+            if let Some(&sound) = table.get(kind) {
+                self.play_sound(sound, at, tick);
             }
         }
         self.wake(&found.wakes, view);
@@ -386,12 +408,12 @@ impl Arena {
         }
         self.view.faced = found.faced;
         self.view.door = found.door.to_vec();
-        self.cell_text(view);
+        self.cell_text(view, tick);
     }
 
     /// One walk of the view's (the floor's, or the walls' with `walls`), unpainted: what it found, and the
     /// doors it stepped.
-    fn walk(&mut self, camera: view::Camera, walls: bool) -> (view::Found, Vec<(u16, u8)>) {
+    fn walk(&mut self, camera: view::Camera, walls: bool) -> (view::Found, Vec<(u16, u8)>, Vec<(bool, u16)>) {
         let level = &self.level;
         let (map, floor) = (self.map.as_deref().unwrap_or(&[]), self.floor.as_deref().unwrap_or(&[]));
         let flats = textures::level_flats(&level.file_name);
@@ -440,9 +462,10 @@ impl Arena {
             walk.floor();
         }
         let (found, doors, side) = (walk.found.take().unwrap_or_default(), std::mem::take(&mut walk.doors), walk.side_left());
+        let sounds = std::mem::take(&mut walk.door_sounds);
         drop(walk);
         self.view.set_side(side);
-        (found, doors)
+        (found, doors, sounds)
     }
 
     /// The wake hook (ACD.EXE+25F11, at DS:CD56) for each creature's place a walk met.
@@ -469,8 +492,9 @@ impl Arena {
 
     /// `+0D39B`, after the walls' walk: the camera cell's first entry in `level_texts`; its text, unless FFh
     /// or the one last given (`cell_text_shown`), through the hook DS:CD52 (ACD.EXE+00628); its sound
-    /// likewise (`cell_sound_played`, the hook DS:CD46: not ported). A cell without one makes both FFh.
-    fn cell_text(&mut self, view: (u16, u16)) {
+    /// likewise (`cell_sound_played`, through DS:CD46: play_sound at the entry's cell, +0D3DE). A cell without
+    /// one makes both FFh.
+    fn cell_text(&mut self, view: (u16, u16), tick: &Tick) {
         let count = usize::from(self.level.text_count);
         if count == 0 {
             return;
@@ -487,7 +511,9 @@ impl Arena {
         }
         if sound != 0xFF && sound != self.view.sound_played {
             self.view.sound_played = sound;
-            unported("a cell's sound (+0D3DE)");
+            // The entry's cell, its low byte doubled: as `player_cell` has one.
+            let [x, y] = key.to_le_bytes();
+            self.play_sound(sound, u16::from_le_bytes([x.wrapping_add(x), y]), tick);
         }
     }
 
@@ -521,10 +547,12 @@ impl Simulation for Arena {
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next.
     fn step(&mut self, tick: &Tick) {
         self.clock.frames = self.clock.frames.wrapping_add(1);
+        self.sounds.clear();
         // update_actors (ACD.EXE+01854, through the first ACD.EXE+0A8EF), from the view's position the
         // last pass left.
         let view = view_position(&self.player);
         let mut listed = Vec::new();
+        let mut played = Vec::new();
         creatures::Creatures {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
@@ -545,8 +573,13 @@ impl Simulation for Arena {
             view,
             listed: &mut listed,
             shake: &mut self.shake,
+            played: &mut played,
         }
         .update_actors();
+        // The sounds the actors played (play_sound), in their order.
+        for (id, cell) in std::mem::take(&mut played) {
+            self.play_sound(id, cell, tick);
+        }
         // The renderer's lists (`clear_pass_tables` empties them first), as the view will draw them.
         self.shown = listed
             .iter()
@@ -564,6 +597,11 @@ impl Simulation for Arena {
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = view_position(&self.player);
         self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
+        // The walk's steps (ACD.EXE+0FCF6, world_loop +0A2D7), from `moved_position` as the last pass left it:
+        // the view's position.
+        if let Some(id) = self.steps.walk((x, y), self.flags.world, self.flags.world2) {
+            self.play_sound(id, self.player.cell, tick);
+        }
         // The view's walks: the liquid they pass over (+0CAB6), which the logic reads too.
         let cells = view::Cells {
             map: self.map.as_deref().unwrap_or(&[]),
@@ -587,7 +625,7 @@ impl Simulation for Arena {
         // which the presentation takes again as it draws) is kept for the scene.
         let (drawn_map, drawn_floor) = (self.map.clone(), self.floor.clone());
         // The view's walks, for what they do to the game.
-        self.view_walks((x, y));
+        self.view_walks((x, y), tick);
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         // input_frame draws the player's gauges first (ACD.EXE+290B8): health, fatigue (of the strength and
@@ -595,6 +633,7 @@ impl Simulation for Arena {
         let r = &self.player.record;
         let most_fatigue = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
         self.gauges = [r.hp, r.max_hp, r.stamina, most_fatigue, r.magic, r.max_magic];
+        let mut played = Vec::new();
         let mut walker = Walker {
             movement: &mut self.movement,
             weapon: &mut self.weapon,
@@ -605,9 +644,14 @@ impl Simulation for Arena {
             map: self.map.as_deref_mut().unwrap_or(&mut []),
             level: &mut self.level,
             actor_cells: &self.actor_cells,
+            played: &mut played,
         };
         walker.mouse.bar = 0;
         walker.input_frame(tick);
+        // The sounds input_frame played (play_sound, ACD.EXE+23BCA), in its order.
+        for (id, cell) in std::mem::take(&mut played) {
+            self.play_sound(id, cell, tick);
+        }
         // command_keys (ACD.EXE+0481E, through ACD.EXE+0A8EF).
         let mut commands = Commands {
             keys: &mut self.keys,
@@ -643,8 +687,13 @@ impl Simulation for Arena {
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             hit_effects: &mut self.hit_effects,
             random: &mut self.random,
+            played: &mut played,
         }
         .weapon(tick);
+        // The weapon's sounds (play_sound), in its order.
+        for (id, cell) in std::mem::take(&mut played) {
+            self.play_sound(id, cell, tick);
+        }
         // The keys carried are drawn next (ACD.EXE+04D2F).
         self.keys_drawn.clone_from(&self.player.keys);
         // The cell's message (ACD.EXE+00550, after the weapon): shown while its timer runs, which runs down
@@ -848,6 +897,8 @@ struct Scene<'a> {
     side_start: view::Side,
     /// The cell's message, when the pass showed it.
     message: Option<&'a Message>,
+    /// The sounds the pass started.
+    sounds: &'a [sound::Started],
 }
 
 /// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
@@ -999,7 +1050,24 @@ impl rrc_runtime::present::Shows for Arena {
             view_shift: self.shake.shift,
             side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
+            sounds: &self.sounds,
         }
+    }
+}
+
+impl Arena {
+    /// play_sound (ACD.EXE+23BCA) from the pass: sound `id` at `cell`.
+    fn play_sound(&mut self, id: u8, cell: u16, tick: &Tick) {
+        let sounds = texts::level_sounds(&self.level.file_name);
+        sound::Player {
+            jumping: self.movement.jump != 0,
+            record_flags2: self.player.record.flags2,
+            world2: self.flags.world2,
+            sounds,
+            ambient: self.level.ambient_sound,
+            started: &mut self.sounds,
+        }
+        .play(id, cell, tick);
     }
 }
 
@@ -1038,6 +1106,23 @@ struct Screen {
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
+    const SOUNDS: bool = true;
+    /// The digitized sounds; not yet the music's OPL3.
+    const SOUND_DEVICES: &'static [&'static str] = &["pcm"];
+
+    /// The sounds the pass started, at their VOCs' rates (the start-up's from power-on isn't ported).
+    fn sound(&mut self, pass: Option<&str>, scene: &Scene, sounds: &mut rrc_runtime::present::Sounds) {
+        if pass.is_none() {
+            return;
+        }
+        for started in scene.sounds {
+            if let Some((rate, samples)) = sound::voice(&started.name) {
+                sounds.pcm.push((*rate, false));
+                sounds.samples.push(samples.clone());
+            }
+        }
+    }
+
     /// From a transplant or a resume (D110): the off-screen buffer (`view_buffer`), the liquid's frame
     /// (`water_frame`) and the near face's kept depth (`near_face_depth`), the original's.
     fn given(&mut self, own: rrc_runtime::serde_json::Value) -> Result<(), String> {

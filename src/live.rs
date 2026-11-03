@@ -63,12 +63,16 @@ impl Live for Arena {
         }
         let k = &devices.keyboard;
         let mouse = devices.mouse.state();
+        // The digital driver's status where play_sound asks it (hook `sample_status`): 2 while the
+        // platform still plays the last sound.
+        let status = rrc_runtime::Call { registers: [("ax".to_owned(), if host.pcm_playing { 2 } else { 0 })].into() };
         let inputs = rrc_platform::inputs(&[
             ("timer_count", &count.to_le_bytes()),
             ("key_down", &k.keys),
             ("key_queue", &k.queue),
             ("mouse", &mouse),
-        ]);
+        ])
+        .with_calls("sample_status", vec![status]);
         devices.mouse.read();
         Next::Tick("play".into(), inputs)
     }

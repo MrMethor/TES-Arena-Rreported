@@ -1181,6 +1181,9 @@ pub struct Walk<'a, 'b> {
     moving: bool,
     /// The doors' high bytes the walk stepped (+0CE2D), the last one a cell's.
     pub doors: Vec<(u16, u8)>,
+    /// The sounds its door steps played, in order: whether the door shut (else it goes its way, out of reach),
+    /// and its cell.
+    pub door_sounds: Vec<(bool, u16)>,
 }
 
 /// What a walk leaves to the next (the original's globals): the last side's kind (DS:CB37), its facing
@@ -1231,6 +1234,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             raised: false,
             moving: false,
             doors: Vec::new(),
+            door_sounds: Vec::new(),
         }
     }
 
@@ -1510,7 +1514,8 @@ impl<'a, 'b> Walk<'a, 'b> {
     }
 
     /// `+0CD89` to `+0CE2D`: a door on its way (its high byte's low bits) stepped as the view meets it (the
-    /// step's walk writes the map, `doors`; its sounds, at either end, not ported): within 2 cells of the camera it
+    /// step's walk writes the map, `doors`; its sounds, `door_sounds`: one going its way out of reach, not
+    /// closing, plays its moving sound (+0CDD7), one shut its shut sound (+0CE0F)): within 2 cells of the camera it
     /// opens, else it goes its way (bit 0: closing); its open amount ((hi & 0Fh) >> 1, 1 more or less) at most
     /// 7, where one away from the camera turns to closing, and at 0 it stops. The cell's high byte becomes
     /// B0h | amount << 1 | closing; the side is drawn opened by the amount (DS:CCC4), whichever way it faces.
@@ -1521,6 +1526,9 @@ impl<'a, 'b> Walk<'a, 'b> {
         let near = ((c.x as u16) >> 7).abs_diff(x) <= 2 && ((c.y as u16) >> 7).abs_diff(y) <= 2;
         let state = hi & 0x0F;
         let (step, mut closing) = if !near && state & 1 != 0 { (-1i8, 1u8) } else { (1, 0) };
+        if !near && state & 1 == 0 {
+            self.door_sounds.push((false, at));
+        }
         let mut amount = ((state >> 1) as i8).wrapping_add(step);
         if amount >= 7 {
             amount = 7;
@@ -1529,6 +1537,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             }
         } else if amount <= 0 {
             (amount, closing) = (0, 0);
+            self.door_sounds.push((true, at));
         }
         self.doors.push((at, 0xB0 | (amount as u8) << 1 | closing));
         amount as u16

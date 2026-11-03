@@ -550,3 +550,40 @@ at = "message_cell"
 [[map]]
 field = "level.texts_offset"
 at = "texts_offset"
+
+# The walk's steps (ACD.EXE+0FCF6), whose sounds the presentation makes.
+[[map]]
+field = "steps.from"
+at = "step_from"
+
+[[map]]
+field = "steps.phase"
+at = "step_phase"
+
+[[map]]
+field = "steps.foot"
+at = "step_foot"
+
+[[map]]
+field = "steps.sound"
+at = "step_sound"
+
+[[map]]
+field = "steps.bob"
+at = "bob_height"
+
+[[ignore]]
+at = "step_bobs"
+note = "a table nothing writes: the walk's bobs by phase"
+
+[[map]]
+field = "level.door_sounds"
+at = "door_sounds"
+
+[[map]]
+field = "level.door_shut_sounds"
+at = "door_shut_sounds"
+
+[[map]]
+field = "level.door_moving_sounds"
+at = "door_moving_sounds"

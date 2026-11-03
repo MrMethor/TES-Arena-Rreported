@@ -1,0 +1,159 @@
+//! The game's sound effects (Rrecreate D108, D121): `play_sound` (ACD.EXE+23BCA) and what calls it, the walk's
+//! steps (ACD.EXE+0FCF6) first. A sound is a number in the level's `@SOUND` list (its INF's, which names its
+//! VOC), played unless the sound driver still plays another: the driver (SBPDIG.ADV, loaded at run time) isn't
+//! ported, so a comparison gives its answer (the hook `sample_status`, the instruction after its call), and a
+//! live platform its own. Each sound started is a digitized sound at its VOC's rate.
+
+use std::collections::BTreeMap;
+
+use rrc_runtime::Tick;
+use rrc_runtime::original::program;
+use serde::{Deserialize, Serialize};
+
+/// `step_bobs` (DS:E7A8): what each of the walk's phases adds to `bob_height`.
+const STEP_BOBS: u32 = 0x4A1A8;
+/// The driver's answer while its sample still plays.
+const PLAYING: u32 = 2;
+/// The creatures' sounds (DS:43D7, one after another), of which `ambient_sound` names the level's: `+23D67`
+/// loads it as sound 20h's sample.
+const AMBIENTS: u32 = 0x3FDD7;
+/// The level's ambient sound's number.
+const AMBIENT: u8 = 0x20;
+
+/// The walk's steps: `step_from` (the position at the last step: x, y), `step_phase`, `step_foot`, `step_sound`
+/// and `bob_height`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Steps {
+    pub from: [u16; 2],
+    pub phase: u16,
+    pub foot: u8,
+    pub sound: i8,
+    pub bob: u16,
+}
+
+impl Steps {
+    /// ACD.EXE+0FCF6 (from world_loop, +0A2D7): a step when the position has gone more than 46h (its octagonal
+    /// distance) from the last, which moves the phase on; then each pass, a phase that adds something moves on
+    /// to the next (the bob runs through the phases after a step, to phase 0's nothing), and unless
+    /// world_flags2 & 40h that phase's bob is added to `bob_height`. A step's sound, `step_sound`, unless
+    /// world_flags & 400h; the foot flips, and with world_flags2 10h and 4000h the step it flips to 1 is silent.
+    /// Nothing with world_flags & 800h.
+    pub fn walk(&mut self, (x, y): (u16, u16), world: u16, world2: u16) -> Option<u8> {
+        let apart = |a: u16, b: u16| (a.wrapping_sub(b) as i16).unsigned_abs();
+        let (a, b) = (apart(self.from[0], x), apart(self.from[1], y));
+        let (near, far) = if a < b { (a, b) } else { (b, a) };
+        let step = (near >> 2).wrapping_add(far) > 0x46;
+        if step {
+            self.phase = (self.phase + 1) & 7;
+            self.from = [x, y];
+        }
+        if world & 0x800 != 0 {
+            return None;
+        }
+        let bob = |phase: u16| program().u16s(STEP_BOBS + 2 * u32::from(phase), 1)[0];
+        let mut add = bob(self.phase);
+        if add != 0 {
+            self.phase = (self.phase + 1) & 7;
+            add = bob(self.phase);
+        }
+        if world2 & 0x40 == 0 {
+            self.bob = self.bob.wrapping_add(add);
+        }
+        if !step || world & 0x400 != 0 || self.sound < 0 {
+            return None;
+        }
+        self.foot ^= 1;
+        if self.foot != 0 && world2 & 0x10 != 0 && world2 & 0x4000 != 0 {
+            return None;
+        }
+        Some(self.sound as u8)
+    }
+}
+
+/// A sound the pass started: its number, its VOC, and the cell it was played at (`player_cell` for a step: the
+/// driver pans it).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Started {
+    pub sound: u8,
+    pub name: String,
+    pub cell: u16,
+}
+
+/// What `play_sound` reads besides the sound: the player's jump and record flags, the world's flags, the
+/// level's sounds by number (its INF's `@SOUND`) and its ambient sound, and the sounds the pass started so far.
+pub struct Player<'a> {
+    pub jumping: bool,
+    pub record_flags2: u16,
+    pub world2: u16,
+    pub sounds: &'a BTreeMap<u8, String>,
+    pub ambient: i8,
+    pub started: &'a mut Vec<Started>,
+}
+
+impl Player<'_> {
+    /// play_sound (ACD.EXE+23BCA): sound `id` at `cell`. None for FFh (nor with sound off, DS:8F64: on here); a
+    /// step's (0 or 1) none while jumping or with the player's flags2 & 80h, and the splash (16h) instead with
+    /// world_flags2 & 10h. Then the level's sound of that number, if it has one, unless the driver still plays
+    /// a sample (its status 2): a sound started earlier in the pass is still playing.
+    pub fn play(&mut self, mut id: u8, cell: u16, tick: &Tick) {
+        if id == 0xFF {
+            return;
+        }
+        if id < 2 {
+            if self.jumping || self.record_flags2 & 0x80 != 0 {
+                return;
+            }
+            if self.world2 & 0x10 != 0 {
+                id = 0x16;
+            }
+        }
+        let name = match id {
+            AMBIENT => ambient_name(self.ambient),
+            _ => self.sounds.get(&id).cloned(),
+        };
+        let Some(name) = name else { return };
+        let status = tick.inputs.next_call("sample_status").map_or(0, |call| call.get("ax") & 0xFF);
+        if status == PLAYING || !self.started.is_empty() {
+            return;
+        }
+        self.started.push(Started { sound: id, name, cell });
+    }
+}
+
+/// The level's ambient sound's VOC: the `ambient`-th of the creatures' sounds (none below 0).
+fn ambient_name(ambient: i8) -> Option<String> {
+    let index = usize::try_from(ambient).ok()?;
+    let list = program().bytes(AMBIENTS, 400);
+    let name = list.split(|&b| b == 0).nth(index).filter(|n| !n.is_empty())?;
+    Some(String::from_utf8_lossy(name).into_owned())
+}
+
+/// The digitized sound a started sound plays: its VOC's rate and samples, read once.
+pub fn voice(name: &str) -> Option<&'static (u32, std::sync::Arc<Vec<u8>>)> {
+    static VOICES: std::sync::Mutex<BTreeMap<String, &'static Option<(u32, std::sync::Arc<Vec<u8>>)>>> =
+        std::sync::Mutex::new(BTreeMap::new());
+    let mut voices = VOICES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let voice = voices.entry(name.to_uppercase()).or_insert_with(|| {
+        let voice = crate::texts::game_file(name).ok().and_then(|bytes| rrc_runtime::audio::voc(&bytes).ok());
+        Box::leak(Box::new(voice.map(|v| (v.rate, std::sync::Arc::new(v.samples)))))
+    });
+    voice.as_ref()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_step_comes_every_46h_and_flips_the_foot() {
+        let mut steps = Steps { from: [274, 3383], phase: 2, ..Steps::default() };
+        // Not far enough: no step; the bob runs on (phase 2 adds 1: on to 3); world_flags2 & 40h: no bob added.
+        assert_eq!(steps.walk((274 + 60, 3383), 3, 0x442), None);
+        assert_eq!((steps.phase, steps.bob), (3, 0));
+        // Far enough: a step, its sound, the foot flipped.
+        assert_eq!(steps.walk((274 + 80, 3383 + 4), 3, 0x442), Some(0));
+        assert_eq!((steps.from, steps.foot), ([354, 3387], 1));
+        // world_flags & 400h: the step without its sound.
+        assert_eq!(steps.walk((354 + 80, 3387), 0x403, 0x442), None);
+    }
+}

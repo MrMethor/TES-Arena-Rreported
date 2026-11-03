@@ -32,3 +32,11 @@ name = "mouse"
 device = "mouse"
 provenance = "agent:claude-opus-5-5"
 evidence = "rrc inputs cell: INT 33h called 232 times in 22 s of play"
+
+[[hook]]
+name = "sample_status"
+at = "ACD.EXE+23C2C"
+part = "the digital sound driver (SBPDIG.ADV)"
+registers = ["ax"]
+provenance = "agent"
+evidence = "play_sound (+23BCA) asks the driver's status of the sound's sample (call +10D22 at +23C27) and plays nothing when it is 2 (+23C2C on)"

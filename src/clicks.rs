@@ -151,8 +151,14 @@ impl Walker<'_> {
             // ACD.EXE+24DD1: the key's message ("the lock opens") in a message box.
             message_box(self.mouse, self.movement, tick);
         }
-        // ACD.EXE+28C95: it opens (the view's DS:CCC8 is its cell in the map), with its sound (+28CCF).
-        self.map[usize::from(offset >> 1)] |= 0x200;
+        // ACD.EXE+28C95: it opens (the view's DS:CCC8 is its cell in the map), with its sound (+28CCF: its
+        // kind's, the cell's low byte >> 6, at the player's cell).
+        let cell = &mut self.map[usize::from(offset >> 1)];
+        *cell |= 0x200;
+        let kind = usize::from((*cell & 0xFF) >> 6);
+        if let Some(&sound) = self.level.door_sounds.get(kind) {
+            self.played.push((sound, self.player.cell));
+        }
         true
     }
 

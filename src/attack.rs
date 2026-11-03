@@ -41,6 +41,9 @@ pub struct Attack<'a> {
     pub week_bonus: u16,
     /// `flat_base` and the level's MIF's name: where a hit effect's picture is.
     pub flats: (u16, &'a [u8]),
+    /// The sounds the attack asks play_sound for (ACD.EXE+23BCA), at `cell` (`player_cell`).
+    pub played: &'a mut Vec<(u8, u16)>,
+    pub cell: u16,
 }
 
 impl Attack<'_> {
@@ -61,7 +64,8 @@ impl Attack<'_> {
             level,
             week_bonus,
         ) {
-            // A miss's sound (ACD.EXE+23BCA).
+            // A miss's sound (ACD.EXE+2AADB: 4).
+            self.played.push((4, self.cell));
             return;
         }
         // The immunities (ACD.EXE+2ACA8, +2ACEB) read creature record 0, not the defender: a monster of
@@ -70,7 +74,8 @@ impl Attack<'_> {
         if first.flags & 0x1000 != 0 && first.race >= 0x11 {
             unported("a monster immune to the weapon (ACD.EXE+2ACA8)");
         }
-        // The hit's sound, then its blood (ACD.EXE+027E5).
+        // The hit's sound (ACD.EXE+2AA52: 9), then its blood (ACD.EXE+027E5).
+        self.played.push((9, self.cell));
         let race = self.creatures[defender].race;
         let effect = if self.creatures[defender].flags & 0x1000 != 0 {
             let index = if race.wrapping_sub(1) == 0x29 {
@@ -410,6 +415,7 @@ mod tests {
             ..Random::default()
         };
         let (mut flags, mut cooldown) = (0x2008, 0);
+        let mut played = Vec::new();
         Attack {
             player: &mut player,
             player_flags: &mut flags,
@@ -421,8 +427,11 @@ mod tests {
             weapon_type: 9,
             week_bonus: 0,
             flats: (28, b""),
+            played: &mut played,
+            cell: 0x0D16,
         }
         .attack(16);
+        assert_eq!(played, [(9, 0x0D16)], "the hit's sound");
         assert_eq!(
             random.seed, 0xBF48_D159,
             "four draws: location, hit, critical, damage"

@@ -52,6 +52,8 @@ pub struct Fighter<'a> {
     pub creatures: &'a mut [Creature],
     pub hit_effects: &'a mut [Actor],
     pub random: &'a mut Random,
+    /// The sounds the weapon asks play_sound for (ACD.EXE+23BCA): their numbers and cells.
+    pub played: &'a mut Vec<(u8, u16)>,
 }
 
 impl Weapon {
@@ -157,7 +159,8 @@ impl Fighter<'_> {
             SWINGS
         };
         self.weapon.frame = u16::from(program().bytes(table + u32::from(direction), 1)[0]);
-        // ACD.EXE+23BCA plays the swing's sound.
+        // ACD.EXE+03D02: the swing's sound (0Bh), at the player's cell.
+        self.played.push((0x0B, self.player.cell));
         true
     }
 
@@ -210,6 +213,8 @@ impl Fighter<'_> {
                 weapon_type: self.weapon.r#type,
                 week_bonus: player.week_bonus,
                 flats: (self.level.flat_base, &self.level.file_name),
+                played: &mut *self.played,
+                cell: player.cell,
             }
             .attack(i);
         }

@@ -320,3 +320,44 @@ mod tests {
         assert_eq!(info(&mif).as_deref(), Some("x.inf"));
     }
 }
+
+/// The level's sounds by number (its INF's `@SOUND`: a VOC and its number a line, which the loader at
+/// ACD.EXE+23DB7 loads in order and DS:C867 maps the numbers to), read once.
+pub fn level_sounds(mif_name: &[u8]) -> &'static std::collections::BTreeMap<u8, String> {
+    static SOUNDS: std::sync::Mutex<
+        std::collections::BTreeMap<Vec<u8>, &'static std::collections::BTreeMap<u8, String>>,
+    > = std::sync::Mutex::new(std::collections::BTreeMap::new());
+    let mut levels = SOUNDS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    levels.entry(mif_name.to_vec()).or_insert_with(|| Box::leak(Box::new(sounds(&level_inf(mif_name)))))
+}
+
+/// An INF's `@SOUND` section: each line a VOC and its number.
+fn sounds(inf: &[u8]) -> std::collections::BTreeMap<u8, String> {
+    let text = String::from_utf8_lossy(inf);
+    let mut in_section = false;
+    let mut out = std::collections::BTreeMap::new();
+    for line in text.lines().map(str::trim) {
+        if line.starts_with('@') {
+            in_section = line.eq_ignore_ascii_case("@SOUND");
+            continue;
+        }
+        let mut words = line.split_whitespace();
+        if let (true, Some(name), Some(number)) = (in_section, words.next(), words.next())
+            && let Ok(number) = number.parse::<u8>()
+        {
+            out.insert(number, name.to_owned());
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod sound_tests {
+    #[test]
+    fn an_inf_s_sounds_are_named_by_number() {
+        let inf = b"@FLATS\r\nx.img\r\n@SOUND\r\narrowfr.voc 2\r\ndirtl.voc 0\r\n\r\n@TEXT\r\n*TEXT 0\r\n";
+        let sounds = super::sounds(inf);
+        assert_eq!((sounds.get(&0).map(String::as_str), sounds.get(&2).map(String::as_str)), (Some("dirtl.voc"), Some("arrowfr.voc")));
+        assert_eq!(sounds.len(), 2);
+    }
+}
