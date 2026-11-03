@@ -205,8 +205,25 @@ presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared 
 1. The music: the OPL3 writes of Miles' XMIDI driver (SBP2FM.ADV, its instruments from SAMPLE.OPL, run from the
    timer interrupt), at 349 of the cell session's 651 ticks: port the driver faithfully (as a toolkit backend
    other AIL games share), then make `opl` one of the presentation's devices.
-2. Record sessions that show more (animated flats, message boxes, other creatures, the inventory, spells, a
-   level change) and port what their comparisons name.
+2. Port what the person's plays name (below, "Play-testing"), most passes first. The dungeon session's
+   census (`rrc compare dungeon --lockstep`, 2026-11-03) already names the random encounters (ACD.EXE+1A032,
+   +1A1BA, and +26B38 whose `player.flags` differ at tick 143), a position the port's collision leaves 16 off
+   at tick 197 with `flags.world`, `movement.accel` and the bite's `shake.shift`, the frames at 13 ticks, a
+   digitized sound at tick 209, raised blocks and a cell's own light.
+
+**Play-testing (2026-11-03, Rrecreate D124):** the person plays the original, rrc compares the port with the
+play as it goes:
+
+```bash
+../Rrecreate/target/release/rrc.exe play first --from cell --tick 650
+```
+
+opens Clockwork's window where the cell session ends (`--tick 2` for the cell at the start; without `--from`,
+power-on and the character's creation). Each minute of play becomes a part (`sessions/first/1`, ...), recorded
+and compared in lockstep: `new differs`, `new note` as they are first found, the whole play's census at the end
+(`.rrc/play/first/census.json`). Recording runs at about the speed of play, so the follower is a part or so
+behind and catches up when the window closes. Commit the play (`sessions/first.session`, `first.toml`,
+`first/`): it is a session to compare against from then on.
 
 **Watch out:**
 - Give `rrc data`, `peek`, `watch` and `show` data as `DS:XXXX` (D90), not an ID worked out by hand: DS:5F6A
