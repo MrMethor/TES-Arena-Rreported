@@ -59,7 +59,7 @@ this file says where things are, how to work, what holds, and what is next.
   the bites, the clock and fatigue, the random generator.
 - Session `dungeon` (`sessions/dungeon.inputs`, 2026-11-03, not compared yet): from the cell session's tick
   650 (`[from]`, D118), 775 ticks to 622 s. The second rat killed at (17, 26) (three swings), then the way
-  to the exit at (46, 48) along rows 25, 31 and 39: eleven rats woken from the flats on the way, fought in two
+  to the exit at (46, 48) along rows 25, 31 and 39: rats woken from the flats on the way, fought in two
   places (hp 25 to 13). It stops at (46, 39) facing south, 8 cells short: what's left is south 8 cells to
   (46, 47) and the exit wall. Next: `rrc compare dungeon --transplant 1`, then port what it names.
   Steering it: one stretch at a time, recorded and read back (`rrc peek dungeon --tick N player_position
