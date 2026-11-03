@@ -191,41 +191,15 @@ pub fn weapon(buffer: &mut [u8], cif: &[u8], kind: u8, frame: u16) {
 }
 
 /// `+05B9A`: a picture coded by rows at (x, y) in the buffer, unclipped: each of its `height` rows runs to its
-/// `width`, a byte under 80h and that many + 1 bytes, else (& 7Fh) + 1 of the next; 0 left out.
+/// `width` in counted runs (`rrc_runtime::codecs::rle`), 0 left out. A run past a row's end would go on
+/// (+05BF4); none of the game's 277 pictures coded by rows has one, so its rows decode as one picture.
 fn rows(buffer: &mut [u8], data: &[u8], (x, y): (usize, usize), (width, height): (usize, usize)) {
-    let mut at = 0;
-    let byte = |i: usize| data.get(i).copied().unwrap_or(0);
-    for row in 0..height {
-        let mut to = (y + row) * WIDTH + x;
-        let mut left = width;
-        while left != 0 {
-            let code = byte(at);
-            let n = usize::from(code & 0x7F) + 1;
-            if code & 0x80 == 0 {
-                for i in 0..n {
-                    let texel = byte(at + 1 + i);
-                    if texel != 0
-                        && let Some(p) = buffer.get_mut(to + i)
-                    {
-                        *p = texel;
-                    }
-                }
-                at += 1 + n;
-            } else {
-                let texel = byte(at + 1);
-                if texel != 0 {
-                    for p in buffer.iter_mut().skip(to).take(n) {
-                        *p = texel;
-                    }
-                }
-                at += 2;
-            }
-            to += n;
-            if n > left {
-                crate::unported("a row running past its width (+05BF4 goes on)");
-                break;
-            }
-            left -= n;
+    let mut pixels = rrc_runtime::codecs::rle(data, width * height);
+    pixels.resize(width * height, 0);
+    for (row, texels) in pixels.chunks(width.max(1)).enumerate() {
+        let to = (y + row) * WIDTH + x;
+        for (p, &texel) in buffer.iter_mut().skip(to).zip(texels).filter(|(_, t)| **t != 0) {
+            *p = texel;
         }
     }
 }

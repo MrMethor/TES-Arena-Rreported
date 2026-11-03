@@ -91,6 +91,32 @@ fields = [
 ]
 
 [[struct]]
+name = "cfa_header"
+size = 76
+provenance = "agent:claude-opus-5-5"
+fields = [
+    { offset = 0, size = 2, name = "width", type = "u16" },
+    { offset = 2, size = 2, name = "height", type = "u16" },
+    { offset = 4, size = 2, name = "row", type = "u16" },
+    { offset = 10, size = 1, name = "bits", type = "u8" },
+    { offset = 11, size = 1, name = "frames", type = "u8" },
+    { offset = 12, size = 62, name = "offsets", type = "u16[31]" },
+]
+
+[[struct]]
+name = "dfa_header"
+size = 12
+provenance = "agent:claude-opus-5-5"
+fields = [
+    { offset = 0, size = 2, name = "frames", type = "u16" },
+    { offset = 2, size = 2, name = "x", type = "i16" },
+    { offset = 4, size = 2, name = "y", type = "i16" },
+    { offset = 6, size = 2, name = "width", type = "u16" },
+    { offset = 8, size = 2, name = "height", type = "u16" },
+    { offset = 10, size = 2, name = "length", type = "u16" },
+]
+
+[[struct]]
 name = "bsa_entry"
 size = 18
 provenance = "agent:claude-opus-5-5"

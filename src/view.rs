@@ -936,28 +936,12 @@ pub fn sprite(
 }
 
 /// `+05B65`: a CFA's frame unpacked into DS:BA54's buffer, `total` bytes (its rows' bytes × its height, a
-/// 16-bit product): a byte under 80h, that many + 1 bytes copied (`+07706`); else (& 7Fh) + 1 of the next
-/// (`+077CC`).
+/// 16-bit product): counted runs (`rrc_runtime::codecs::rle`; a byte under 80h, that many + 1 bytes copied,
+/// `+07706`; else (& 7Fh) + 1 of the next, `+077CC`). A run past `total` would go on through 64K (+05B8F); no
+/// frame of the game's 340 CFAs has one (all 2327 end at their size), and past their bytes the port reads 0.
 pub fn unpack(data: &[u8], total: u16) -> Vec<u8> {
-    let mut out = Vec::with_capacity(usize::from(total));
-    let (mut left, mut at) = (total, 0);
-    let byte = |i: usize| data.get(i).copied().unwrap_or(0);
-    while left != 0 {
-        let code = byte(at);
-        let n = u16::from(code & 0x7F) + 1;
-        if code & 0x80 == 0 {
-            out.extend((0..usize::from(n)).map(|i| byte(at + 1 + i)));
-            at += 1 + usize::from(n);
-        } else {
-            out.extend(std::iter::repeat_n(byte(at + 1), usize::from(n)));
-            at += 2;
-        }
-        if n > left {
-            crate::unported("a CFA frame running past its size (+05B8F goes on through 64K)");
-            break;
-        }
-        left -= n;
-    }
+    let mut out = rrc_runtime::codecs::rle(data, usize::from(total));
+    out.resize(usize::from(total), 0);
     out
 }
 
