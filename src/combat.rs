@@ -209,6 +209,7 @@ impl Fighter<'_> {
                 attack_cooldown: &mut self.weapon.attack_cooldown,
                 weapon_type: self.weapon.r#type,
                 week_bonus: player.week_bonus,
+                flats: (self.level.flat_base, &self.level.file_name),
             }
             .attack(i);
         }

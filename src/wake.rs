@@ -1,5 +1,5 @@
 //! Creatures woken from the flats the 3D view draws. The view calls ACD.EXE+25F11 for each creature flat it
-//! draws (Rrecreate D98: the hook `view_wakes`, with the flat's position, number and cell); within 800 of
+//! meets (`+0CF96`, which the step's walk finds: `view::Found::wakes`, the flat's position, number and cell); within 800 of
 //! the player, a flat on the level's list (`level_creature_flats`) wakes: a free enemy actor gets a record
 //! rolled from its race's tables (ACD.EXE+1A62E) with its loot (ACD.EXE+24FA6), and takes the flat's place
 //! (ACD.EXE+25D0A), the flat gone from the map. Loading the creature's images and its sound (ACD.EXE+01A5C,
@@ -58,7 +58,7 @@ fn dword(offset: u32) -> u32 {
 }
 
 impl Waking<'_> {
-    /// ACD.EXE+25F11, the view's hook for a creature flat it draws (`view_wakes`): at (`x`, `y`), its
+    /// ACD.EXE+25F11, the view's hook for a creature flat it meets (DS:CD56): at (`x`, `y`), its
     /// number `flat`, `cell` its byte offset in the map.
     pub fn flat_drawn(&mut self, x: u16, y: u16, flat: u8, cell: u16) {
         if self.counts.enemies_in_use == 0 || self.player.state & 0x1000 == 0 {

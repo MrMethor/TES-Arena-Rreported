@@ -57,10 +57,12 @@ this file says where things are, how to work, what holds, and what is next.
   up (tick 280's pass, as `rrc watch` numbers it) with its message box, the gate opened with it (339), the rats woken from their flats
   (376, 404, 445; one with an item), put back into their flats out of range, the fists, the rat's death,
   the bites, the clock and fatigue, the random generator.
-- Fed: only the view's animation, `level.flats` (byte 2 of a flat's record) and `hit_effects` (their frames,
-  which the renderer steps, `+0C241`; the array is DS:5F6A, ACD.EXE+4196A: its entry said 41F6A until
-  2026-11-02, so the feed gave the port other memory, harmless to the logic, wrong for the drawing). The rest of what the view does for the logic
-  comes as inputs it writes, calls and results (`knowledge/ticks.toml`, below).
+- Nothing is fed, and nothing of the original's run is read but its inputs (keyboard, mouse, timer, the
+  joystick's): since 2026-11-03 the 3D view's part in the game is the step's own walk of it (below).
+  `hit_effects` is DS:5F6A (ACD.EXE+4196A; its entry said 41F6A until 2026-11-02, so the feed gave the
+  port other memory). `flat_records` is 790 bytes: past them DS:D0B4 is the renderer's scratch and D0B8 the
+  flats' pictures (`flat_pictures`, ignored), which a 1280-byte entry had swept in (the old `level.flats`
+  feed).
 
 ## The port
 
@@ -72,12 +74,17 @@ this file says where things are, how to work, what holds, and what is next.
   view's pick acted on, the game minute; then the clock's `pass_start` (read late at ACD.EXE+0A2B7).
 - `src/clicks.rs`: a click in the view (ACD.EXE+289DE: the faced wall, the door with its lock and message
   box), the view's pick (ACD.EXE+22DBB) and the command keys' action on it (ACD.EXE+1F4AC, +2998C).
-- What the 3D view hands the logic in the pass comes as inputs it writes (Rrecreate D96: `view_pick`,
-  `view_flat`, `view_faced`, `view_door`, read with `at_site` where the original's code reads them), as calls
-  (D98: `view_wakes`, ACD.EXE+25F11, and `view_cell_text`, +00628: `tick.inputs.calls(..)` at the step's view
-  place), as results (D99: `level_texts`, `cell_texts`, the text lookups' returns: `tick.inputs.next_call(..)`)
-  and as its writes to the map (`view_doors`, the ray caster's +0CE2D). A message box empties the keyboard's
-  queue with `tick.inputs.write` (D97).
+- The 3D view's part in the game is found by walking it in the step as the view does, unpainted
+  (`Arena::view_walks`; `view::Walk` with `Painter::paint` false collects a `view::Found`): the floor
+  half's walk's wakes (applied before the walls' walk: a wake takes the flat off the map), then the walls'
+  walk's door steps (`+0CD89`), wakes (`+0CF96` → `+25F11`), picks (`+0C4BB` → `+22DBB`: `clicks::pick`),
+  the renderer's writes to the records it draws (`+0C0F1`: a creature's look, a hit effect's frames and its
+  end), the faced cell and the door found (`+0B1AD`: `view_faced`, `view_door`, mapped); then the camera
+  cell's text (`+0D39B`: `cell_text_shown`, `cell_sound_played`). The last side's kind and facing carry from
+  walk to walk and pass to pass (`side_kind`, `side_direction`, `diagonal_direction`, mapped: a pit's face
+  takes the kind a door left, `+0B1AD` then keeps it as a door). The pictures it measures (sprites' sizes for
+  picks) come from the game's files (`textures::picture`, `level_flats`). A message box empties the
+  keyboard's queue with `tick.inputs.write` (D97).
 - `src/wake.rs`: creatures woken from the view's flats (+25F11 → +1A314: the record rolled from its race's
   tables, +1A62E, +150DF; the loot, +24FA6, an item +25164 checked by +190B2; the actor placed, +25D0A, its
   cell by +01B19's random tries). Quirks kept: a woken actor's speed is read from the floor map (FS left
@@ -100,7 +107,7 @@ this file says where things are, how to work, what holds, and what is next.
 
 ## How to work (the loop that got here)
 
-1. `rrc compare cell --transplant T --feed <what isn't ported>` → the first tick and field that differ, who
+1. `rrc compare cell --transplant T [--feed <what isn't ported>]` → the first tick and field that differ, who
    wrote the original's value (the instruction and call chain; copies are followed to their source, D85),
    and the port's code for that function.
 2. Read the writer: `rrc show ID --asm` (Clockwork's disassembly with the right segments and names, D86;
@@ -151,8 +158,8 @@ original's events (`docs/porting.md`, "Frames and sound"); the cell session is r
 writes back through copies to the drawing code (D107). A transplant gives the presentation the original's
 own drawing state (D110: `mapping.toml`'s `[[present]]`, the port's `Presentation::given`).
 
-**Where it stands:** `rrc compare cell --transplant 1 --feed level.flats,hit_effects` matches every mapped
-field and the screen at all 650 ticks (M6's screen for the cell session) (about 12 minutes; `--transplant N --to M` checks a stretch faster).
+**Where it stands:** `rrc compare cell --transplant 1`, with no feed, matches every mapped field and the
+screen at all 650 ticks (M6's screen for the cell session; the view's part in the game the step's own) (about 12 minutes; `--transplant N --to M` checks a stretch faster).
 The port draws the floor (with the floor half's own walk and the pits' sides), ceiling, walls, doors on their
 way (a swinging door turns), creatures and hit effects (CFAs), the fists, the bite's shake, the pointer over
 the bar, still flats, raised platforms and their caps, the gauges, the keys carried, the
@@ -161,11 +168,11 @@ order and what is left. The scene is the world as the view started (`Arena::seen
 `notes/view.md`, "Tick 280".
 
 **Next, in order:**
-1. The cell session's screen matches: record sessions that show more (animated flats, message boxes, other
-   creatures, the inventory, spells, a level change) and port what their comparisons name.
-2. Drop the view's feeds and hooks: drop the view's feeds and hooks (`level.flats`, `hit_effects`, `view_*`) by porting
-   what the view does for the logic (picks `+0C4BB`, wakes `+25F11`, cell texts, doors).
-3. The toolkit's platform layer (a window, input, audio), starting without a transplant, Arena's sound.
+1. The toolkit's platform layer (a window, keyboard and mouse into the inputs the port reads, sound), and a
+   start without the original running (a transplant kept with the demo, or the level's loading ported):
+   the first playable demo of the cell session's path.
+2. Record sessions that show more (animated flats, message boxes, other creatures, the inventory, spells, a
+   level change) and port what their comparisons name.
 
 **Watch out:**
 - Give `rrc data`, `peek`, `watch` and `show` data as `DS:XXXX` (D90), not an ID worked out by hand: DS:5F6A

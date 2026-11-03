@@ -329,7 +329,12 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   bite's shake, in staggered blocks: `view::copy_shaken`. The shake is the logic's, `Shake`: a bite begins it,
   `+007F7`, its table DS:3C42 for 15 or more, else 3C62; command_keys steps it, `+04BD6`, by F3's mode in
   `options`).
-- `rrc compare cell --transplant 1 --feed level.flats,hit_effects`: every mapped field matches at all ticks
+- The view's part in the game is the step's (2026-11-03): `Arena::view_walks` walks it unpainted
+  (`Painter::paint` false; `view::Found`: the faced cell and door found, `+0B1AD`; wakes, `+0CF96`; picks,
+  `+0C4BB`; the renderer's writes to the listed records, `+0C0F1`; door steps, `Walk::doors`), then
+  `+0D39B`. The last side's kind and facing (DS:CB37, CCF8, D808) carry across walks and passes
+  (`view::Side`): the screen's walks begin with what the step's began with (`Arena::side_start`).
+- `rrc compare cell --transplant 1` (no feed): every mapped field matches at all ticks
   compared, and the screen **at all 650 ticks** (the fists from 562, the bite's shake from 567, the punch's
   blood from 606) (the gate swinging open from 339; the water's walls through
   it, 319; the rats from 488).

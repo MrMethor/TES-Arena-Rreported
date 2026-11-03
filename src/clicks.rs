@@ -1,20 +1,19 @@
 //! A left click in the 3D view (ACD.EXE+289DE, the middle zone's mover) and what comes of it. A mode
 //! waiting for a cell (a spell's) takes it, or a door the view found under the click opens; else the
 //! click is kept for the view (`view_click`). In the next pass the view's flat drawer finds what is
-//! under it as it draws and calls a hook with it (ACD.EXE+22DBB). The renderer isn't ported (M6), so the
-//! port gets what it found as inputs the view writes (Rrecreate D96: `view_pick`, `view_flat`, and the
-//! wall it faces and the door it found, `view_faced`, `view_door`). The command keys then act on the
-//! pick (ACD.EXE+1F4AC): an item is picked up (ACD.EXE+2998C).
+//! under it as it draws and calls a hook with it (ACD.EXE+22DBB). The step finds what the view found by
+//! walking it unpainted (`Arena::view_walks`): the pick, and the wall it faces and the door it found
+//! (`view_faced`, `view_door`). The command keys then act on the pick (ACD.EXE+1F4AC): an item is picked up
+//! (ACD.EXE+2998C).
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::combat::distance;
 use crate::movement::{Mouse, Movement, Walker};
-use crate::{Actor, Flags, Level, Player, texts};
+use crate::{Actor, Flags, Level, Player, texts, view};
 
-/// `view_pick`'s values: the view's record of the flat it draws, and `picked`, where the hook copies it.
-const VIEW_FLAT: u16 = 0xD7DE;
+/// What the view's pick is for a still flat: `picked`, where the hook copies the view's record of it.
 const PICKED: u16 = 0x3D96;
 /// The actors' records in the data segment (`actors`, DS:0AB3), the enemies' from 0C57.
 const ACTORS: u16 = 0x0AB3;
@@ -31,6 +30,53 @@ pub struct View {
     /// World_loop clears it at the pass's end (ACD.EXE+0A414), so the sync points never see it.
     #[serde(default)]
     pub pick: u16,
+    /// `view_faced`: the cell of the last face the view drew under the mouse's column (FFFFh none).
+    pub faced: u16,
+    /// `view_door`: the last door face the view drew, its columns (x0, x1) and its cell (x, y).
+    pub door: Vec<u16>,
+    /// `cell_text_shown`, `cell_sound_played`: the camera cell's text and sound the view last gave
+    /// (`+0D39B`), FFh none.
+    pub text_shown: u8,
+    pub sound_played: u8,
+    /// `side_kind`, `side_direction`, `diagonal_direction`: what the view's walks leave to the next.
+    pub side_kind: u8,
+    pub side_direction: i16,
+    pub diagonal_direction: i16,
+}
+
+impl View {
+    /// What the view's last walk left (`view::Side`).
+    pub fn side(&self) -> view::Side {
+        view::Side { kind: self.side_kind, direction: self.side_direction, diagonal: self.diagonal_direction }
+    }
+
+    pub fn set_side(&mut self, side: view::Side) {
+        (self.side_kind, self.side_direction, self.diagonal_direction) = (side.kind, side.direction, side.diagonal);
+    }
+}
+
+/// The actors' and their hit effects' records in the data segment (`actors`, `hit_effects`), 28 bytes each.
+const RECORD: u16 = 28;
+const HIT_EFFECTS: u16 = 0x5F6A;
+
+/// The flat drawer's hook for what is under a click (ACD.EXE+22DBB, at DS:CD3A), each time the view found
+/// one (`view::Pick`): a still flat's record, the view's at D7DEh, is copied to `picked` (DS:3D96); an
+/// actor stays what it is; anything else (a hit effect) is nothing.
+pub fn pick(view: &mut View, picked: &mut Actor, found: view::Pick, listed: &[(bool, usize)]) {
+    view.pick = match found {
+        view::Pick::Flat { x, z, y, number } => {
+            // DS:D7DE as +0D18E leaves it (its other fields untouched since the start: 0), and +22DDA's, before
+            // the copy: its x, its bytes swapped, plus its y.
+            *picked = Actor { x, z, y, state: number, frame: 0xFF, ..Actor::default() };
+            picked.data = x.rotate_right(8).wrapping_add(y);
+            PICKED
+        }
+        view::Pick::Listed(k) => {
+            let (effect, index) = listed.get(k).copied().unwrap_or((true, 0));
+            let at = if effect { HIT_EFFECTS } else { ACTORS }.wrapping_add(RECORD * index as u16);
+            if (ACTORS..ACTORS_END).contains(&at) { at } else { 0 }
+        }
+    };
 }
 
 impl Walker<'_> {
@@ -48,7 +94,7 @@ impl Walker<'_> {
         if self.player.record.flags & 0x40 != 0 {
             return;
         }
-        self.faced_wall(tick);
+        self.faced_wall();
         self.movement.speed = 0;
         if self.flags.world & 4 == 0 && self.door(tick) {
             return;
@@ -60,8 +106,8 @@ impl Walker<'_> {
 
     /// ACD.EXE+043B1: the wall the view faces (`view_faced`), within 220 and one of the level's special
     /// walls, acts on the click.
-    fn faced_wall(&mut self, tick: &Tick) {
-        let faced = tick.inputs.at_site("ACD.EXE+043B1").u16("view_faced");
+    fn faced_wall(&mut self) {
+        let faced = self.view.faced;
         if faced == 0xFFFF || self.flags.world2 & 0x10 != 0 {
             return;
         }
@@ -80,16 +126,15 @@ impl Walker<'_> {
         }
     }
 
-    /// ACD.EXE+28C2B: the door the view found (`view_door`: its columns, x0 and x1, and its cell),
+    /// ACD.EXE+28C2B: the door the view found (`view_door`: its columns, x0 and x1, and its cell, x and y),
     /// under the click, closed and within two cells of the player's. True when the click was the door's.
     fn door(&mut self, tick: &Tick) -> bool {
-        let door = |site: &str| tick.inputs.at_site(site).bytes("view_door").to_vec();
-        let word = |bytes: &[u8], at: usize| u16::from_le_bytes([bytes[at], bytes[at + 1]]);
+        let door = |i: usize| self.view.door.get(i).copied().unwrap_or(0);
         let x = self.mouse.x.wrapping_add(4) as i16;
-        if word(&door("ACD.EXE+28C38"), 0) as i16 > x || (word(&door("ACD.EXE+28C3E"), 2) as i16) < x {
+        if door(0) as i16 > x || (door(1) as i16) < x {
             return false;
         }
-        let (cell_y, cell_x) = (word(&door("ACD.EXE+28C44"), 6), word(&door("ACD.EXE+28C48"), 4));
+        let (cell_y, cell_x) = (door(3), door(2));
         let offset = (cell_y << 8 & 0xFF00) | u16::from((cell_x as u8).wrapping_add(cell_x as u8));
         if self.map[usize::from(offset >> 1)] & 0x0E00 != 0 {
             return false;
@@ -188,26 +233,7 @@ fn empty_key_queue(tick: &Tick) {
     tick.inputs.write("key_queue", 4, &0xAC4Cu16.to_le_bytes());
 }
 
-/// The flat drawer's hook for what is under a click (ACD.EXE+22DBB, at DS:CD3A), each time the view
-/// called it this pass (D96: the reads it made of `view_pick`): a flat's record, the view's at D7DEh,
-/// is copied to `picked`; an actor stays what it is; anything else is nothing.
-pub fn view_picks(view: &mut View, picked: &mut Actor, tick: &Tick) {
-    while !tick.inputs.read_out("ACD.EXE+22DBB") {
-        let pick = tick.inputs.at_site("ACD.EXE+22DBB").u16("view_pick");
-        view.pick = if pick == VIEW_FLAT {
-            *picked = Actor::from_record(tick.inputs.at_site("ACD.EXE+22DED").bytes("view_flat"));
-            // +22DDA, before the copy: its x, its bytes swapped, plus its y.
-            picked.data = picked.x.rotate_right(8).wrapping_add(picked.y);
-            PICKED
-        } else if (ACTORS..ACTORS_END).contains(&pick) {
-            pick
-        } else {
-            0
-        };
-    }
-}
-
-/// ACD.EXE+00628, which the view calls when its slot is set (D98: `view_cell_text`): the player's cell's
+/// ACD.EXE+00628, which the view calls through its slot DS:CD52 (`+0D39B`, `Arena::cell_text`): the player's cell's
 /// text in the level's INF (ACD.EXE+29C06). A message shows (kinds 4 to 6, and an item 123's): 40 passes
 /// (`message_timer`), its text's place, its height, the cell; a one-time one (kind 5) is taken: its entry's
 /// cell becomes FFFFh.

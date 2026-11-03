@@ -104,6 +104,7 @@ ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when wa
 ACD.EXE+48334	level_flat_kinds	14	u8[14]	agent		ACD.EXE+29ABB scans these 14 flat numbers (repne scasb) for a picked flat; +2998C compares C93B, C93C, C93F, C940; gone_state is C936
 ACD.EXE+48336	gone_state		u8	agent		an actor whose state is this plus flat_base is gone: the weapon's reach (+039FC), update_actors and update_actor skip it
 ACD.EXE+48354	level_creature_flats	64	u8[64]	agent		ACD.EXE+25F78 looks a creature flat's number up here (repne scasb): its index + 1 is the creature made (+1A2E7); FFh past the level's
+ACD.EXE+48537	side_kind	1	u8	agent	0.8	the kind of the side +0CC63 last took (0 at its entry; 9, 0Ah, 0Bh, 0Dh by the map word); kept across walks and passes: +0B1AD takes a pit's face for a door's while it is 0Bh
 ACD.EXE+48539	box_caps		u8[16]	agent:claude-opus-5-5	0.8	a raised platform's top or bottom texture by the cell's low byte's bits 4-7 (+0CF01, into DS:D804): the INF's *BOXCAP n keeps the next texture's number (+0F055)
 ACD.EXE+48549	box_sides		u8[16]	agent:claude-opus-5-5	0.8	a raised platform's side texture by the cell's low byte's bits 0-3 (+0CF14): the INF's *BOXSIDE n keeps the next texture's number (+0F03F)
 ACD.EXE+4855B	liquid_seen		u8	agent:claude-opus-5-5	0.8	the liquid the view's walks last passed over (+0C9FF at +0CADF: a floor cell at or past floor_limit, 0 if its high byte is floor_limit's, 1 the next or any outdoors, else 2); the level's start clears it; +0A483 picks the animation by it (1 waterani.rci, else lavaani.rci), +0DEA8 draws the animation under the floor when it is nonzero, command_keys (+04A48) burns with 2
@@ -111,16 +112,23 @@ ACD.EXE+48560	view_click	4	u16[2]	agent		the click in the view (ACD.EXE+289DE) k
 ACD.EXE+48568	view_shift	2	i16	agent	0.8	+0A7B4 copies the view to the screen in staggered blocks when nonzero (2^|n| a side, the next block a row up or down, the next block row a pixel aside); command_keys sets it from the shake (+04C78), else 0 (+04BDE); move_player clears it (+0F9CF)
 ACD.EXE+48588	texts_offset		u16	agent:claude-opus-5-5	0.7	where the level's texts start in their EMS page (DS:CB8A the segment): the INF loader writes them from there (+0EE31), the cell's text lookup skips from there (+006F9)
 ACD.EXE+48590	player_cell		u16	agent		the player's cell as an offset in the map's segment ((y >> 7) * 256 + (x >> 7) * 2): +0FDCA adds the octant's step for the cell in front; sounds take it (CX of +23BCA)
+ACD.EXE+48592	view_faced	2	u16	agent	0.8	the cell (its map offset) of the last face the view drew whose columns hold mouse_x (+0B1AD; a raised piece's only with its map word's bit 8); +0C923 sets it to FFFF before each walk; the click in the view reads it (+043B1)
 ACD.EXE+48594	box_heights		u16[56]	agent:claude-opus-5-5	0.8	raised platforms' heights (+0CE76): bottoms by the cell's high byte's bits 0-2 (+10h outdoors, +10h more with world_flags2 & 200h), thicknesses from DS:CBC4 by bits 3-6 (+20h with 200h); the INF loader copies DS:CC04 here and scales it (*CEILING's second number / 256, +0EFB3; world_flags2 & 200h: x C0h / 256, +0EC2A)
 ACD.EXE+486A8	day_cycle		u16	agent		(game_minutes / 1440) & 31 (+016F7): the moons' day
+ACD.EXE+486B2	view_door	8	u16[4]	agent	0.8	the last door face the view drew (+0B1AD): its columns x0, x1 (+0C923 clears them before each walk) and its cell x, y (kept); the click in the view opens the door under it (+28C38)
 ACD.EXE+486BA	walk_speed		u16	agent		a mover's speed before walk_accel (+287BA: (zone offset << 8 / zone height) * max_walk_speed >> 8)
 ACD.EXE+486BC	world_frame_count	2	u16	agent:claude-opus-5-5	0.7	world_loop increments it once a pass, after the wait (+0A446)
 ACD.EXE+486BE	max_walk_speed		u16	agent		the movers' full speed (30 in the cell session)
 ACD.EXE+486CE	floor_limit		u16	agent		floor cells from this on are water or lava: +020DC keeps creatures off them, +0F9C4 sets world_flags2 0x10 for the player
 ACD.EXE+486D0	floor_map_segment		segment	agent		the floor layer's segment (FLOR): +020DC stops a creature at z 0 where the floor's cell is floor_limit or more; position_sub_cell uses it below the floor
+ACD.EXE+486F8	side_direction	2	i16	agent	0.8	the side's facing (+0CC63 sets 0, +0D27A the side, -1 after a moving door's +0D344, -2 a diagonal, 0..3 a raised piece's): +0D27A picks the side's corners by it; kept across walks and passes
 ACD.EXE+486FE	time_of_day		u16	agent		(game_minutes % 1440) * 1024 / 1440 (+016F7): the light's time of day
-ACD.EXE+4879E	flat_records	1280		agent		5 bytes a flat, +3 bit 0 solid (+0FB81 tests [cda1 + 5 * (index + flat_base)]); +0468B sets bit 2 of the first flat_base - 16 at load
+ACD.EXE+4879E	flat_records	790		agent	0.8	5 bytes a flat, +3 bit 0 solid (+0FB81 tests [cda1 + 5 * (index + flat_base)]); +0468B sets bit 2 of the first flat_base - 16 at load; 158 of them before DS:D0B4 (the creatures' picture entry, which +0C1D6 writes) and DS:D0B8 (the flats' pictures)
+ACD.EXE+48AB4	flat_pictures	1028		agent	0.7	4 bytes a flat (offset, EMS page): the picture +0C2CE and +0C539 draw for flat number n at D0B8 + 4n; D0B4, n = -1, the creature's +0C0F1 sets from its +11h and side (+0C1D6)
+ACD.EXE+4913D	cell_text_shown	1	u8	agent	0.8	the camera cell's text +0D39B last gave the hook DS:CD52 (+00628); FFh after a cell without an entry
+ACD.EXE+4913E	cell_sound_played	1	u8	agent	0.8	the camera cell's sound +0D39B last gave the hook DS:CD46; FFh after a cell without an entry
 ACD.EXE+49206	level_map_segment	2	segment	agent:claude-opus-5-5	0.8	map_cell (+0F565) loads FS from it and reads the word at (y>>7)*256 + (x>>7)*2: a 128x128 grid; a run: the start level's 50x50 walls, door (B010 at 4,23) and flats, which screenshots confirm
+ACD.EXE+49208	diagonal_direction	2	i16	agent	0.7	+0CE4D keeps side_direction here before a diagonal's -2; +0D27A puts it back
 ACD.EXE+4920C	wall_height		u16	agent:claude-opus-5-5	0.8	the walls' height (DS:D80A holds its negative, their top): world_loop sets 100 on entering (+0A27B, +0A23E), then the INF's *CEILING its first number when it is over 32 (+0EF9F); the view's walls (+0C9FF, +0CC63), the ceiling's rows (+0DB78) and cell_shape (+0FBC7) read it
 ACD.EXE+49213	water_frame		u8	agent:claude-opus-5-5	0.8	the frame of the liquid's animation +0DEA8 draws under the floor: one on, of 5, each pass liquid_seen is nonzero
 ACD.EXE+49DA1	locks_held	1	u8	agent		ACD.EXE+28D25: nonzero, a door with a lock stays shut (the carry), key or not

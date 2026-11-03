@@ -189,6 +189,46 @@ pub fn animation(water: bool) -> Vec<u8> {
     game_file(&file).unwrap_or_else(|e| panic!("a liquid's animation: {e}"))
 }
 
+/// A picture of the game's read once for the run, by name: what the step measures and the screen draws.
+pub fn picture(name: &str) -> &'static [u8] {
+    static PICTURES: std::sync::Mutex<std::collections::BTreeMap<String, &'static [u8]>> =
+        std::sync::Mutex::new(std::collections::BTreeMap::new());
+    let mut pictures = PICTURES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    pictures.entry(name.to_owned()).or_insert_with(|| {
+        let bytes = crate::texts::game_file(name).unwrap_or_else(|e| panic!("a picture: {e}"));
+        Box::leak(bytes.into_boxed_slice())
+    })
+}
+
+/// The start-up flats' names (DS:3B08: `+22014` reads them as flats 0 on, before the level's, `flat_base`).
+const START_FLATS: u32 = 0x3F508;
+
+/// The name of start-up flat `n` (the hit effects', `bloodexp.cfa`...).
+pub fn start_flat(n: u8) -> Option<String> {
+    let list = program().bytes(START_FLATS, 400);
+    let name = list.split(|&b| b == 0).nth(usize::from(n)).filter(|name| !name.is_empty())?;
+    Some(String::from_utf8_lossy(name).into_owned())
+}
+
+/// Flat `n`'s picture (DS:D0B8 + 4n's): a start-up flat's under `flat_base`, else the level's (`level`, its
+/// MIF's name).
+pub fn flat_picture(n: u8, flat_base: u16, level: &[u8]) -> Option<&'static [u8]> {
+    if u16::from(n) < flat_base {
+        return start_flat(n).map(|name| picture(&name));
+    }
+    level_flats(level).get(usize::from(u16::from(n) - flat_base)).and_then(|f| f.bytes.as_deref())
+}
+
+/// A level's flats' pictures (`flats`, its INF's), read once for the run.
+pub fn level_flats(file_name: &[u8]) -> &'static [Flat] {
+    static FLATS: std::sync::Mutex<std::collections::BTreeMap<Vec<u8>, &'static [Flat]>> =
+        std::sync::Mutex::new(std::collections::BTreeMap::new());
+    let mut levels = FLATS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    levels
+        .entry(file_name.to_vec())
+        .or_insert_with(|| Box::leak(flats(&crate::texts::level_inf(file_name)).into_boxed_slice()))
+}
+
 /// A frame of an animation, as `+0DEA8` finds it (page C8F2 + frame / 2, at 7D00h for an odd frame).
 pub const FRAME: usize = 320 * 100;
 

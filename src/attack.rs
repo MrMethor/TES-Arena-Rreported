@@ -39,6 +39,8 @@ pub struct Attack<'a> {
     pub weapon_type: i8,
     /// `week_bonus`: added to the chance to hit an NPC.
     pub week_bonus: u16,
+    /// `flat_base` and the level's MIF's name: where a hit effect's picture is.
+    pub flats: (u16, &'a [u8]),
 }
 
 impl Attack<'_> {
@@ -185,11 +187,13 @@ impl Attack<'_> {
         e.z = -30;
         e.y = y;
         e.state = effect;
-        e.flags = 0x100;
+        // Its picture's frame count (a CFA's +0Bh) | 80h, from the flat's picture (DS:D0B8 + 4 × effect).
+        let count = crate::textures::flat_picture(effect, self.flats.0, self.flats.1)
+            .and_then(|p| p.get(0x0B).copied())
+            .unwrap_or(0);
+        e.look = count | 0x80;
         e.frame = 0;
-        // Its picture's frame count | 80h, from the picture loaded for it (ACD.EXE+05C8A): the graphics
-        // aren't the port's yet.
-        unported("the blood picture's frame count");
+        e.flags = 0x100;
     }
 
     /// The kill (ACD.EXE+2B106 and ACD.EXE+2B0B0): the creature drops its items, is marked dead (its
@@ -414,6 +418,7 @@ mod tests {
             attack_cooldown: &mut cooldown,
             weapon_type: 9,
             week_bonus: 0,
+            flats: (28, b""),
         }
         .attack(16);
         assert_eq!(
@@ -430,6 +435,7 @@ mod tests {
             ),
             (2952, 3315, -30, 24)
         );
+        assert_eq!(effects[16].look, 0x85, "bloodexp.cfa's 5 frames, as the original's at tick 605");
     }
 
     #[test]

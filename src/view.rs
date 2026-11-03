@@ -768,6 +768,8 @@ pub struct Painter<'a> {
     pub unlit: bool,
     /// The near face's first placed column's depth (DS:BAAA), kept between faces and passes.
     pub near_depth: &'a mut i16,
+    /// False for the step's walk, which only finds what the view does to the game.
+    pub paint: bool,
 }
 
 impl Painter<'_> {
@@ -778,6 +780,9 @@ impl Painter<'_> {
         let (a, b) = (wall.face.corners[0].0, wall.face.corners[1].0);
         let (least, most) = if a <= b { (a, b) } else { (b, a) };
         if most <= self.clip.left || least >= self.clip.right {
+            return;
+        }
+        if !self.paint {
             return;
         }
         let (level, span) = wall.light.unwrap_or((0, 0));
@@ -970,8 +975,11 @@ pub struct Sprites<'a> {
 /// A record in the renderer's lists (DS:D330's by map column, `+0FE58`): the cell it was put in, and what
 /// `+0C0F1` reads of it (an actor's or its hit effect's fields: its place, state, frame, look, flags,
 /// speed, +14h and +16h), and its picture (a creature's CFA for the side it shows).
+#[derive(Clone, Copy)]
 pub struct Listed<'a> {
     pub cell: (u16, u16),
+    /// +6: what a let-go record lets go of too (`+0E0F5`).
+    pub pointer: u16,
     pub at: (i16, i16, i16),
     pub state: u8,
     pub frame: u8,
@@ -981,6 +989,34 @@ pub struct Listed<'a> {
     pub lateral: i16,
     pub scale: u16,
     pub picture: Option<&'a [u8]>,
+}
+
+/// What the view's walk does to the game, found by the step's own walk (unpainted), for the step to apply
+/// where the original's view does it: the mouse's x and the click kept for the view (its inputs); the faced
+/// cell and the door found under the mouse (`+0B1AD`); the creatures' places met (`+0CF96`'s wakes); the
+/// sprites under the click (`+0C4BB`); and the renderer's writes to the records it draws (`+0C0F1`).
+#[derive(Debug, Default)]
+pub struct Found {
+    pub mouse_x: u16,
+    pub click: (u16, u16),
+    /// DS:CB92: the cell of the last face drawn whose columns hold the mouse's x (FFFFh none: `+0C923`).
+    pub faced: u16,
+    /// DS:CCB2..CCB8: the last door face's columns (x0, x1; `+0C923` clears them) and its cell (x, y).
+    pub door: [u16; 4],
+    /// `+0CF96`'s calls of the wake hook (DS:CD56): the creature flat's place, its number, its cell.
+    pub wakes: Vec<(u16, u16, u8, u16)>,
+    /// The hook DS:CD3A's calls (`+0C4BB`), in order.
+    pub picks: Vec<Pick>,
+    /// `+0C0F1`'s writes to a listed record: its index in the lists, its frame, flags and look then.
+    pub records: Vec<(usize, u8, u16, u8)>,
+}
+
+/// What `+0C4BB` found under the click: a listed record (its index), or a still flat (DS:D7DE's record:
+/// its place, its height and its number).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pick {
+    Listed(usize),
+    Flat { x: u16, z: i16, y: u16, number: u8 },
 }
 
 /// DS:D434, an awake creature's height × /256 (`+0C539`; the game's start sets it, +229A1).
@@ -1139,6 +1175,7 @@ pub struct Walk<'a, 'b> {
     bottom: i16,
     cap: i16,
     handled: u8,
+    /// DS:CB37, CCF8, D808: the last side's kind and facing, kept across walks and passes (`Side`).
     kind: u8,
     transparent: u8,
     direction: i16,
@@ -1148,6 +1185,8 @@ pub struct Walk<'a, 'b> {
     placing: Placing,
     /// The flats, when the presentation has them.
     pub sprites: Option<Sprites<'a>>,
+    /// What it does to the game, when the step walks it.
+    pub found: Option<Found>,
     /// A raised platform's bottom and top heights (DS:D800, D802) and its caps' texture (D804).
     box_bottom: i16,
     box_top: i16,
@@ -1157,10 +1196,29 @@ pub struct Walk<'a, 'b> {
     /// `world_flags` & 1000h: the side is a door on its way (`+0D344`).
     moving: bool,
     /// The doors' high bytes the walk stepped (+0CE2D), the last one a cell's.
-    doors: Vec<(u16, u8)>,
+    pub doors: Vec<(u16, u8)>,
+}
+
+/// What a walk leaves to the next (the original's globals): the last side's kind (DS:CB37), its facing
+/// (CCF8) and a diagonal's kept facing (D808).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Side {
+    pub kind: u8,
+    pub direction: i16,
+    pub diagonal: i16,
 }
 
 impl<'a, 'b> Walk<'a, 'b> {
+    /// The last side as the walk begins.
+    pub fn begin(&mut self, side: Side) {
+        (self.kind, self.direction, self.diagonal) = (side.kind, side.direction, side.diagonal);
+    }
+
+    /// The last side as the walk left it.
+    pub fn side_left(&self) -> Side {
+        Side { kind: self.kind, direction: self.direction, diagonal: self.diagonal }
+    }
+
     pub fn new(cells: Cells<'a>, eye: Eye<'a>, painter: Painter<'b>) -> Walk<'a, 'b> {
         Walk {
             cells,
@@ -1182,6 +1240,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             open: 0,
             placing: PLACED,
             sprites: None,
+            found: None,
             box_bottom: 0,
             box_top: 0,
             cap_texture: 0,
@@ -1239,7 +1298,7 @@ impl<'a, 'b> Walk<'a, 'b> {
     }
 
     /// `+0C980` (then, with `world_flags` & 20h, `+0D39B` looks for the camera cell's text: the step's,
-    /// Rrecreate D98's `view_cell_text`).
+    /// `Arena::cell_text`).
     fn rings(&mut self) {
         for (dx, dy) in rings(self.cells.distance) {
             self.cell(dx, dy);
@@ -1274,8 +1333,8 @@ impl<'a, 'b> Walk<'a, 'b> {
             // +0C032: the records the renderer's lists hold at this cell, in their order (+0B2A7 with
             // CX FFFFh, DS:BA80 set: drawn as they come, +0C0CE).
             let listed = self.sprites.as_ref().map_or(&[][..], |s| s.listed);
-            for l in listed.iter().filter(|l| l.cell == (x, y)) {
-                self.listed(l);
+            for (k, l) in listed.iter().enumerate().filter(|(_, l)| l.cell == (x, y)) {
+                self.listed(k, l);
             }
         }
     }
@@ -1351,8 +1410,8 @@ impl<'a, 'b> Walk<'a, 'b> {
     }
 
     /// `+0CC63`: a cell's side, `step` bytes on to its neighbour, unless the neighbour hides it (a wall or a
-    /// diagonal): a wall; a cell with bit 15, by its kind (>> 12): 9 see-through, 8 a creature's (its wake is
-    /// the step's, D98's `view_wakes`; nothing more of the cell), 0Ah a raised piece, 0Bh a door, 0Dh a
+    /// diagonal): a wall; a cell with bit 15, by its kind (>> 12): 9 see-through, 8 a creature's (its wake,
+    /// `Found::wakes`; nothing more of the cell), 0Ah a raised piece, 0Bh a door, 0Dh a
     /// diagonal (its only face).
     fn side(&mut self, at: u16, step: u16, side: u16) {
         (self.direction, self.kind) = (0, 0);
@@ -1389,7 +1448,13 @@ impl<'a, 'b> Walk<'a, 'b> {
             }
             8 => {
                 self.handled = 1;
-                // +0CF96: a creature's place (bit 1: its wake is the step's, D98's `view_wakes`), else a flat.
+                if hi & 2 != 0
+                    && let Some(f) = &mut self.found
+                {
+                    let middle = |c: u16| (c << 7).wrapping_add(0x40);
+                    f.wakes.push((middle(self.cell.0), middle(self.cell.1), lo, at));
+                }
+                // +0CF96: a creature's place (bit 1: its wake, above), else a flat.
                 if hi & 2 == 0 {
                     self.flat(lo, lo, 0);
                 }
@@ -1417,8 +1482,51 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.texture(lo, hi, side)
     }
 
+    /// `+0B210`'s `+0B1AD` for a face inside the clip's columns: a door's columns and cell kept (DS:CCB2..);
+    /// with the mouse's x within its columns, its cell is the faced one (DS:CB92; a raised piece's only with
+    /// its map word's bit 8).
+    fn found_face(&mut self, wall: &Wall) {
+        let Some(f) = &mut self.found else { return };
+        let (a, b) = (wall.face.corners[0].0, wall.face.corners[1].0);
+        let (least, most) = if a <= b { (a, b) } else { (b, a) };
+        let clip = self.painter.clip;
+        if most <= clip.left || least >= clip.right {
+            return;
+        }
+        if self.kind == 0xB {
+            f.door = [least as u16, most as u16, self.cell.0, self.cell.1];
+        }
+        let x = f.mouse_x as i16;
+        if least > x || most < x {
+            return;
+        }
+        let at = (self.cell.1 << 8).wrapping_add(self.cell.0 << 1);
+        if self.kind == 0xA && self.cells.word(at) & 0x100 == 0 {
+            return;
+        }
+        f.faced = at;
+    }
+
+    /// `+0C4BB`, with a click kept for the view (`world_flags2` & 80h, or 1000h): a sprite whose rectangle
+    /// (left, top, width, height) holds it, strictly (its x only, with 1000h), is a pick, the hook DS:CD3A's.
+    fn pick_test(&mut self, (left, top, width, height): (i16, i16, i16, i16), pick: Pick) {
+        let flags2 = self.cells.flags2;
+        let Some(f) = &mut self.found else { return };
+        if flags2 & 0x1080 == 0 {
+            return;
+        }
+        let (x, y) = (f.click.0 as i16, f.click.1 as i16);
+        if left >= x || x >= left.wrapping_add(width) {
+            return;
+        }
+        if flags2 & 0x1000 == 0 && (top >= y || y >= top.wrapping_add(height)) {
+            return;
+        }
+        f.picks.push(pick);
+    }
+
     /// `+0CD89` to `+0CE2D`: a door on its way (its high byte's low bits) stepped as the view meets it (the
-    /// step does it too, D98's `view_doors`; and its sounds, at either end): within 2 cells of the camera it
+    /// step's walk writes the map, `doors`; its sounds, at either end, not ported): within 2 cells of the camera it
     /// opens, else it goes its way (bit 0: closing); its open amount ((hi & 0Fh) >> 1, 1 more or less) at most
     /// 7, where one away from the camera turns to closing, and at 0 it stops. The cell's high byte becomes
     /// B0h | amount << 1 | closing; the side is drawn opened by the amount (DS:CCC4), whichever way it faces.
@@ -1506,6 +1614,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.eye.no_sides = self.kind == 0xD;
         let q = WorldQuad { x0, y0, x1, y1, top: self.top, bottom: self.bottom };
         if let Some(mut wall) = self.eye.wall(&q, u16::from(texture.wrapping_sub(1))) {
+            self.found_face(&wall);
             if self.raised {
                 for corner in &mut wall.face.corners {
                     corner.1 = corner.1.wrapping_sub(2);
@@ -1545,6 +1654,9 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// nothing with its corners all nearer than DS:E8EC past 30 (`+0FF74`); filled by `+07C51` with the clip's
     /// bottom a row down.
     fn cap(&mut self, height: i16, below: bool) {
+        if !self.painter.paint {
+            return;
+        }
         let program = rrc_runtime::original::program();
         let z = height.wrapping_neg();
         let (x0, y0) = ((self.cell.0 << 7) as i16, (self.cell.1 << 7) as i16);
@@ -1591,9 +1703,13 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// C0h on, a side in its low bits; flags 8000h, a monster's, a side a page): awake. Else its state is a
     /// flat's number (a hit effect's: `+0C118`), its record's flags: 8 (or the record's flags 200h) unlit, 4
     /// its size at a quarter of its depth, 40h its scale 200h; the record's flags 4 awake. Then by its look's
-    /// bit 7 `+0C539`. After drawing, unless flags & 2004h, the renderer steps its frame, and with a speed and
-    /// not flags 8 moves it (not ported: logic in the renderer; the hit effects are fed meanwhile).
-    fn listed(&mut self, l: &Listed) {
+    /// bit 7 `+0C539`. The renderer writes the record (the step's walk finds it): a creature's not awake has
+    /// its look set to FFh first; after drawing, unless flags & 2004h, its frame steps (past its look's count
+    /// back to 0, and with flags 100h the record let go, flags 4000h); with a speed and not flags 8 it moves
+    /// (not ported).
+    fn listed(&mut self, k: usize, l: &Listed) {
+        let mut l = *l;
+        let mut wrote = false;
         let mut look = Look { mirrored: l.flags & 2 != 0, scale: l.scale, ..Look::default() };
         if l.state & 0xC0 != 0xC0 {
             let records = self.sprites.as_ref().map_or(&[][..], |s| s.records);
@@ -1617,7 +1733,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             look.awake = l.flags & 4 != 0;
         } else {
             if l.flags & 4 == 0 {
-                crate::unported("the renderer setting an actor's look (+0C18D)");
+                (l.look, wrote) = (0xFF, true);
             }
             if l.flags & 0x20 != 0 {
                 crate::unported("an actor's colours remapped (+0953E)");
@@ -1634,13 +1750,26 @@ impl<'a, 'b> Walk<'a, 'b> {
             return;
         }
         if let Some(picture) = l.picture {
-            self.cfa(l, picture, &look);
+            self.cfa(k, &l, picture, &look);
         }
         if l.flags & 0x2004 == 0 {
-            crate::unported("the renderer stepping an actor's frame (+0C241)");
+            // +0C241
+            (l.frame, wrote) = (l.frame.wrapping_add(1), true);
+            if l.frame > l.look & 0x7F {
+                if l.flags & 0x100 != 0 {
+                    l.flags = 0x4000;
+                    if l.pointer != 0 {
+                        crate::unported("a let-go record's +6 (+0E0F5)");
+                    }
+                }
+                l.frame = 0;
+            }
         }
         if l.speed != 0 && l.flags & 8 == 0 {
             crate::unported("the renderer moving an actor (+0C29E)");
+        }
+        if wrote && let Some(f) = &mut self.found {
+            f.records.push((k, l.frame, l.flags, l.look));
         }
     }
 
@@ -1650,7 +1779,7 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// at the clip (its left against the right less its width, as a still flat); the frame (its offset at
     /// +0Ch + 2 × frame) unpacked (`+05B65`, +4 bytes a row), +0Ah bits a pixel through its colours (+4Ch) and,
     /// unless unlit, the light at its place (`+0B6EB`), colour 0 left out (`+078A8`).
-    fn cfa(&mut self, l: &Listed, picture: &[u8], look: &Look) {
+    fn cfa(&mut self, k: usize, l: &Listed, picture: &[u8], look: &Look) {
         let word = |at: usize| u16::from_le_bytes([picture.get(at).copied().unwrap_or(0), picture.get(at + 1).copied().unwrap_or(0)]);
         let scaled = |v: u16, by: u32| ((u32::from(v) * by) >> 8) as u16;
         let mut height = word(2);
@@ -1686,6 +1815,10 @@ impl<'a, 'b> Walk<'a, 'b> {
             || top >= clip.bottom
             || top.wrapping_add(sh) <= clip.top
         {
+            return;
+        }
+        self.pick_test((left, top, sw, sh), Pick::Listed(k));
+        if !self.painter.paint {
             return;
         }
         let data = usize::from(word(0x0C + 2 * usize::from(l.frame)));
@@ -1732,13 +1865,16 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// standing on its place, centred, through the light there (`+0B6EB`), colour 0 left out, the clip's
     /// bottom a row up (+0D21B).
     fn flat(&mut self, tested: u8, index: u8, height: i16) {
+        // +0CFBA: the side's kind is a flat's (DS:CB37, which the next walks see).
+        self.kind = 8;
         let Some(s) = &self.sprites else { return };
+        let (records, base, pictures, lights) = (s.records, s.base, s.pictures, s.lights);
         if self.cells.flags & 0x20 == 0 {
             crate::unported("a flat in the floor's walk (+0CFBF)");
             return;
         }
-        let record = |n: u16, i: usize| s.records.get(5 * usize::from(n) + i).copied().unwrap_or(0);
-        if record(u16::from(tested).wrapping_add(s.base), 0) as i8 > 0 {
+        let record = |n: u16, i: usize| records.get(5 * usize::from(n) + i).copied().unwrap_or(0);
+        if record(u16::from(tested).wrapping_add(base), 0) as i8 > 0 {
             return;
         }
         let c = self.eye.camera;
@@ -1748,8 +1884,8 @@ impl<'a, 'b> Walk<'a, 'b> {
             return;
         }
         // +0D18E
-        let n = u16::from(index).wrapping_add(s.base);
-        let Some(picture) = s.pictures.get(usize::from(n.wrapping_sub(s.base))).filter(|_| n >= s.base) else {
+        let n = u16::from(index).wrapping_add(base);
+        let Some(picture) = pictures.get(usize::from(n.wrapping_sub(base))).filter(|_| n >= base) else {
             return;
         };
         let flags = record(n, 3);
@@ -1802,11 +1938,19 @@ impl<'a, 'b> Walk<'a, 'b> {
         {
             return;
         }
+        // +0C4BB: a still flat (DS:D7DE's record) only if its record's flags bit 0 or its +1 byte.
+        if self.cells.flags2 & 0x400 != 0 || flags & 1 != 0 || record(n, 1) != 0 {
+            let number = n as u8;
+            self.pick_test((left, top, sw, sh), Pick::Flat { x: x as u16, z, y: y as u16, number });
+        }
+        if !self.painter.paint {
+            return;
+        }
         let light = if self.eye.unlit || flags & 8 != 0 {
             None
         } else {
             let level = usize::from(self.eye.lights.plain(x, y));
-            s.lights.get(level * 256..level * 256 + 256)
+            lights.get(level * 256..level * 256 + 256)
         };
         let pixels = bytes.get(12..).unwrap_or(&[]);
         sprite(self.painter.buffer, pixels, size, (left, top), (sw, sh), &clip, true, false, light, 8);

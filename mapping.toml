@@ -230,7 +230,7 @@ at = "flat_base"
 [[map]]
 field = "level.flats"
 at = "flat_records"
-type = "u8[1280]"
+type = "u8[790]"
 
 [[map]]
 field = "level.exit_walls"
@@ -316,6 +316,10 @@ note = "where the random pool is on the heap; null in cell (the pool unused)"
 [[ignore]]
 at = "sine_table"
 note = "static: the port reads it from the program (rrc_runtime::original)"
+
+[[ignore]]
+at = "flat_pictures"
+note = "the flats' pictures' places in EMS, and the renderer's scratch for a creature's (D0B4): the presentation reads the pictures by name"
 
 [[ignore]]
 at = "move_zones"
@@ -462,6 +466,34 @@ at = "box_sides"
 [[map]]
 field = "level.chasm_walls"
 at = "chasm_walls"
+
+[[map]]
+field = "view.faced"
+at = "view_faced"
+
+[[map]]
+field = "view.door"
+at = "view_door"
+
+[[map]]
+field = "view.text_shown"
+at = "cell_text_shown"
+
+[[map]]
+field = "view.sound_played"
+at = "cell_sound_played"
+
+[[map]]
+field = "view.side_kind"
+at = "side_kind"
+
+[[map]]
+field = "view.side_direction"
+at = "side_direction"
+
+[[map]]
+field = "view.diagonal_direction"
+at = "diagonal_direction"
 
 [[map]]
 field = "shake.table"

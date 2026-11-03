@@ -91,6 +91,9 @@ struct Arena {
     shown: Vec<Shown>,
     /// The hit's shake.
     shake: Shake,
+    /// What the view's walks began with this pass (`view::Side`): the scene's, unmapped.
+    #[serde(default)]
+    side_start: view::Side,
     /// `picked`: the record of the flat a click in the view last picked (the view's, copied).
     picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
@@ -179,6 +182,8 @@ struct Actor {
     x: u16,
     z: i16,
     y: u16,
+    /// +6: what letting it go lets go of too (`+0E0F5`), and where moving it moves too (`+0C2BF`).
+    linked: u16,
     /// Its speed (from its record's attribute 4) and heading, 0..511.
     speed: u16,
     angle: u16,
@@ -197,29 +202,6 @@ struct Actor {
     scale: u16,
     /// Nonzero once its death's sound played.
     death_sound: u16,
-}
-
-impl Actor {
-    /// An actor's 28 bytes as the original has them (types.toml's `actor`).
-    fn from_record(b: &[u8]) -> Actor {
-        let word = |at: usize| u16::from_le_bytes([b[at], b[at + 1]]);
-        Actor {
-            x: word(0),
-            z: word(2) as i16,
-            y: word(4),
-            speed: word(8),
-            angle: word(10),
-            state: b[12],
-            frame: b[13],
-            look: b[14],
-            flags: word(15),
-            picture: b[17],
-            data: word(18),
-            lateral: word(20) as i16,
-            scale: word(22),
-            death_sound: word(24),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -361,6 +343,153 @@ struct Level {
 }
 
 impl Arena {
+    /// The 3D view's part in the game: world_loop's walks of the cells (`+0D4B4`'s for the floor's half,
+    /// then the walls', +0A367), walked as the view walks them but unpainted (`view::Found`). The floor's
+    /// walk's wakes (they take creatures' flats off the map the walls' walk then sees), then the walls' walk's
+    /// door steps, wakes, picks, the renderer's writes to the records it draws, the faced cell and the door
+    /// found; then the camera cell's text (`+0D39B`).
+    fn view_walks(&mut self, view: (u16, u16)) {
+        let camera = view::Camera { x: view.0 as i16, z: self.player.position.z, y: view.1 as i16, angle: self.player.angle };
+        let world = self.flags.world;
+        self.side_start = self.view.side();
+        // As +0D4B4 runs it for the floor's half (`planes::floor_half`), with the camera on or over the floor.
+        if world & 0x4044 == 0 && camera.z >= 0 {
+            let (found, _) = self.walk(camera, false);
+            self.wake(&found.wakes, view);
+            // Its faces found under the mouse too: the walls' walk clears the faced cell and the door's
+            // columns, not the door's cell.
+            (self.view.faced, self.view.door) = (found.faced, found.door.to_vec());
+        }
+        if camera.z < 0 {
+            return;
+        }
+        let (found, doors) = self.walk(camera, true);
+        if let Some(map) = self.map.as_deref_mut() {
+            for (at, hi) in doors {
+                if let Some(cell) = map.get_mut(usize::from(at >> 1)) {
+                    *cell = (*cell & 0xFF) | (u16::from(hi) << 8);
+                }
+            }
+        }
+        self.wake(&found.wakes, view);
+        let sources: Vec<(bool, usize)> = self.shown.iter().map(|s| (s.effect, s.index)).collect();
+        for &pick in &found.picks {
+            clicks::pick(&mut self.view, &mut self.picked, pick, &sources);
+        }
+        for &(k, frame, flags, look) in &found.records {
+            let Some(&(effect, index)) = sources.get(k) else { continue };
+            let records = if effect { &mut self.hit_effects } else { &mut self.actors };
+            if let Some(r) = records.get_mut(index) {
+                (r.frame, r.flags, r.look) = (frame, flags, look);
+            }
+        }
+        self.view.faced = found.faced;
+        self.view.door = found.door.to_vec();
+        self.cell_text(view);
+    }
+
+    /// One walk of the view's (the floor's, or the walls' with `walls`), unpainted: what it found, and the
+    /// doors it stepped.
+    fn walk(&mut self, camera: view::Camera, walls: bool) -> (view::Found, Vec<(u16, u8)>) {
+        let level = &self.level;
+        let (map, floor) = (self.map.as_deref().unwrap_or(&[]), self.floor.as_deref().unwrap_or(&[]));
+        let flats = textures::level_flats(&level.file_name);
+        let listed: Vec<view::Listed> = self
+            .shown
+            .iter()
+            .map(|s| {
+                let picture = match listed_picture(s, level.flat_base) {
+                    Some(name) => Some(textures::picture(&name)),
+                    None if s.record.state & 0xC0 != 0xC0 && u16::from(s.record.state) >= level.flat_base => flats
+                        .get(usize::from(u16::from(s.record.state) - level.flat_base))
+                        .and_then(|f| f.bytes.as_deref()),
+                    None => None,
+                };
+                listed(s, picture)
+            })
+            .collect();
+        let (mut buffer, mut near_depth) = (Vec::new(), 0);
+        let painter = view::Painter {
+            buffer: &mut buffer,
+            pages: &[],
+            clip: view_clip(level),
+            projection: projection(level),
+            dark: 0,
+            dither: DITHER,
+            unlit: true,
+            near_depth: &mut near_depth,
+            paint: false,
+        };
+        let cells = view_cells(map, floor, level, &self.sight, &self.flags);
+        let mut walk = view::Walk::new(cells, eye(level, &self.sight, &self.flags, camera), painter);
+        walk.sprites = Some(view::Sprites { records: &level.flats, base: level.flat_base, pictures: flats, lights: &[], listed: &listed });
+        let door = |i: usize| self.view.door.get(i).copied().unwrap_or(0);
+        let click = |i: usize| self.view.click.get(i).copied().unwrap_or(0);
+        walk.found = Some(view::Found {
+            mouse_x: self.mouse.x,
+            click: (click(0), click(1)),
+            faced: 0xFFFF,
+            door: [0, 0, door(2), door(3)],
+            ..view::Found::default()
+        });
+        walk.begin(self.view.side());
+        if walls {
+            walk.walls();
+        } else {
+            walk.floor();
+        }
+        let (found, doors, side) = (walk.found.take().unwrap_or_default(), std::mem::take(&mut walk.doors), walk.side_left());
+        drop(walk);
+        self.view.set_side(side);
+        (found, doors)
+    }
+
+    /// The wake hook (ACD.EXE+25F11, at DS:CD56) for each creature's place a walk met.
+    fn wake(&mut self, wakes: &[(u16, u16, u8, u16)], view: (u16, u16)) {
+        for &(x, y, number, cell) in wakes {
+            wake::Waking {
+                actors: &mut self.actors,
+                actor_cells: &mut self.actor_cells,
+                creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
+                player: &mut self.player,
+                counts: &mut self.counts,
+                level: &mut self.level,
+                map: self.map.as_deref_mut().unwrap_or(&mut []),
+                floor: self.floor.as_deref().unwrap_or(&[]),
+                random: &mut self.random,
+                held_items: &mut self.held_items,
+                woken_flat: &mut self.woken_flat,
+                drawn_flat_byte: &mut self.drawn_flat_byte,
+                view,
+            }
+            .flat_drawn(x, y, number, cell);
+        }
+    }
+
+    /// `+0D39B`, after the walls' walk: the camera cell's first entry in `level_texts`; its text, unless FFh
+    /// or the one last given (`cell_text_shown`), through the hook DS:CD52 (ACD.EXE+00628); its sound
+    /// likewise (`cell_sound_played`, the hook DS:CD46: not ported). A cell without one makes both FFh.
+    fn cell_text(&mut self, view: (u16, u16)) {
+        let count = usize::from(self.level.text_count);
+        if count == 0 {
+            return;
+        }
+        let key = (view.1 >> 7 << 8) | (view.0 >> 7 & 0xFF);
+        let Some(i) = (0..count).find(|&i| self.level.texts.get(2 * i) == Some(&key)) else {
+            (self.view.text_shown, self.view.sound_played) = (0xFF, 0xFF);
+            return;
+        };
+        let [text, sound] = self.level.texts.get(2 * i + 1).copied().unwrap_or(0).to_le_bytes();
+        if text != 0xFF && text != self.view.text_shown {
+            self.view.text_shown = text;
+            clicks::cell_text(&mut self.level, &mut self.message, self.player.cell);
+        }
+        if sound != 0xFF && sound != self.view.sound_played {
+            self.view.sound_played = sound;
+            unported("a cell's sound (+0D3DE)");
+        }
+    }
+
     /// ACD.EXE+23A65, in the command keys: the walk's and the turn's speeds from the player's attribute 4
     /// and load, and the enemies' from theirs, for as many enemy slots from the first as there are active
     /// enemies (`counts.enemies`), whichever slots they are in (a quirk).
@@ -427,7 +556,7 @@ impl Simulation for Arena {
                     Some(c) if !l.effect && l.index >= creatures::ENEMIES => c.get(creature).map_or(0, |c| c.race),
                     _ => 0,
                 };
-                Shown { cell: l.cell, record: record.clone(), race }
+                Shown { cell: l.cell, record: record.clone(), race, effect: l.effect, index: l.index }
             })
             .collect();
         // update_actors and the 3D view: not ported, but for the player's cell the view finds
@@ -456,43 +585,8 @@ impl Simulation for Arena {
         // The cells as the view starts: what the pass changes from here on (the view's own door steps too,
         // which the presentation takes again as it draws) is kept for the scene.
         let (drawn_map, drawn_floor) = (self.map.clone(), self.floor.clone());
-        // The ray caster steps the doors its rays meet (ACD.EXE+0CC63): its writes of a door cell's high
-        // byte (ACD.EXE+0CE2D, Rrecreate D98's hook at the writing instruction), the view's part.
-        if let Some(map) = self.map.as_deref_mut() {
-            for write in tick.inputs.calls("view_doors") {
-                let at = write.get("di") as usize + 1;
-                if let Some(cell) = map.get_mut(at / 2) {
-                    let mut bytes = cell.to_le_bytes();
-                    bytes[at % 2] = write.get("al") as u8;
-                    *cell = u16::from_le_bytes(bytes);
-                }
-            }
-        }
-        // The flat drawer's hook for what is under a click (ACD.EXE+22DBB), in the view.
-        clicks::view_picks(&mut self.view, &mut self.picked, tick);
-        // And for each creature flat it draws (ACD.EXE+25F11, Rrecreate D98).
-        for call in tick.inputs.calls("view_wakes") {
-            wake::Waking {
-                actors: &mut self.actors,
-                actor_cells: &mut self.actor_cells,
-                creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
-                player: &mut self.player,
-                counts: &mut self.counts,
-                level: &mut self.level,
-                map: self.map.as_deref_mut().unwrap_or(&mut []),
-                floor: self.floor.as_deref().unwrap_or(&[]),
-                random: &mut self.random,
-                held_items: &mut self.held_items,
-                woken_flat: &mut self.woken_flat,
-                drawn_flat_byte: &mut self.drawn_flat_byte,
-                view: (x, y),
-            }
-            .flat_drawn(call.get("ax") as u16, call.get("bx") as u16, call.get("cl") as u8, call.get("di") as u16);
-        }
-        // And, after drawing, for the player's cell's text (ACD.EXE+00628).
-        for _ in tick.inputs.calls("view_cell_text") {
-            clicks::cell_text(&mut self.level, &mut self.message, self.player.cell);
-        }
+        // The view's walks, for what they do to the game.
+        self.view_walks((x, y));
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         // input_frame draws the player's gauges first (ACD.EXE+290B8): health, fatigue (of the strength and
@@ -687,6 +781,9 @@ struct Shown {
     cell: (u16, u16),
     record: Actor,
     race: u8,
+    /// Whose record it is: an actor's or its hit effect's, by the actor's index.
+    effect: bool,
+    index: usize,
 }
 
 /// Cells a pass changed after its view drew them: (index, the value the view saw).
@@ -746,15 +843,14 @@ struct Scene<'a> {
     weapon: Option<(u8, u16)>,
     /// The view's shift as it is copied to the screen (`view_shift`).
     view_shift: i16,
+    /// What the view's walks began with (the last pass's last side).
+    side_start: view::Side,
     /// The cell's message, when the pass showed it.
     message: Option<&'a Message>,
 }
 
 /// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
 const CREATURE_NAMES: u32 = 0x3E7FE;
-
-/// The start-up flats' names (DS:3B08: `+22014` reads them as flats 0 on, before the level's, `flat_base`).
-const START_FLATS: u32 = 0x3F508;
 
 /// The picture a listed record is drawn from, by name. A flat's number under `flat_base`: a start-up flat's
 /// (the hit effects', `bloodexp.cfa`...). A creature's on the side it shows: its kind's name (`+1A452`: by
@@ -767,9 +863,7 @@ fn listed_picture(shown: &Shown, flat_base: u16) -> Option<String> {
         if u16::from(r.state) >= flat_base {
             return None;
         }
-        let list = rrc_runtime::original::program().bytes(START_FLATS, 400);
-        let name = list.split(|&b| b == 0).nth(usize::from(r.state))?;
-        return Some(String::from_utf8_lossy(name).into_owned());
+        return textures::start_flat(r.state);
     }
     if r.flags & 0x8000 == 0 || shown.race == 0 {
         return None;
@@ -784,6 +878,93 @@ fn listed_picture(shown: &Shown, flat_base: u16) -> Option<String> {
     let name = list.split(|&b| b == 0).nth(usize::from(race))?;
     let file = if side == 5 { b'6' } else { b'1' + side };
     Some(String::from_utf8_lossy(name).replace('@', &char::from(file).to_string()))
+}
+
+/// The view's rectangle (`view_rect`, the clip's while it draws).
+fn view_clip(level: &Level) -> view::Clip {
+    let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0) as i16;
+    view::Clip { left: rect(0), top: rect(1), right: rect(2), bottom: rect(3) }
+}
+
+/// The view's projection: the focal lengths (DS:CCF4), the centre (the rectangle's, plus DS:CB86's shift) and
+/// the horizon (its middle row).
+fn projection(level: &Level) -> view::Projection {
+    let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0);
+    let program = rrc_runtime::original::program();
+    let focal = program.i16s(FOCAL, 2);
+    view::Projection {
+        focal_x: focal[0],
+        focal_y: focal[1],
+        centre: ((rect(2).wrapping_add(rect(0)) >> 1).wrapping_add(program.u16s(CENTRE_SHIFT, 1)[0])) as i16,
+        horizon: (rect(3).wrapping_add(rect(1)) >> 1) as i16,
+    }
+}
+
+/// What the view sees through, from `camera`: its projection and clip, its lights (+0E12E: the camera's,
+/// then the level's near it), unlit with `world_flags` & 8000h, the textures' first page.
+fn eye(level: &Level, sight: &Sight, flags: &Flags, camera: view::Camera) -> view::Eye<'static> {
+    if level.light_count != 0 {
+        unported("the level's lights (+0E12E)");
+    }
+    let levels = |i: usize| sight.light_levels.get(i).copied().unwrap_or(0);
+    let lights = view::Lights {
+        near: vec![(camera.x, camera.y, sight.light_radius)],
+        more: Vec::new(),
+        most: levels(0),
+        reaching: levels(1),
+        dark: levels(2),
+        behind: if flags.world & 4 != 0 { 2 } else { 8 },
+    };
+    view::Eye {
+        camera,
+        sines: movement::sines(),
+        projection: projection(level),
+        clip: view_clip(level),
+        lights,
+        direction: 0,
+        no_sides: false,
+        unlit: flags.world & 0x8000 != 0,
+        pages: u16::from(rrc_runtime::original::program().bytes(FIRST_PAGE, 1)[0]),
+        given_light: None,
+    }
+}
+
+/// The cells the view walks: the map and floor, the level's sizes, heights and textures, the view's distance
+/// and the world's flags.
+fn view_cells<'a>(map: &'a [u16], floor: &'a [u16], level: &'a Level, sight: &Sight, flags: &Flags) -> view::Cells<'a> {
+    view::Cells {
+        map,
+        floor,
+        width: header_word(level, 21),
+        height: header_word(level, 23),
+        wall_height: level.wall_height as i16,
+        box_heights: &level.box_heights,
+        box_caps: &level.box_caps,
+        box_sides: &level.box_sides,
+        floor_limit: level.floor_limit,
+        chasm_walls: &level.chasm_walls,
+        distance: sight.distance,
+        flags: flags.world,
+        flags2: flags.world2,
+    }
+}
+
+/// A record of the renderer's lists, as the view's walk takes it, with its picture.
+fn listed<'a>(shown: &Shown, picture: Option<&'a [u8]>) -> view::Listed<'a> {
+    let r = &shown.record;
+    view::Listed {
+        cell: shown.cell,
+        pointer: r.linked,
+        at: (r.x as i16, r.z, r.y as i16),
+        state: r.state,
+        frame: r.frame,
+        look: r.look,
+        flags: r.flags,
+        speed: r.speed,
+        lateral: r.lateral,
+        scale: r.scale,
+        picture,
+    }
 }
 
 /// A word of `level_header`.
@@ -815,6 +996,7 @@ impl rrc_runtime::present::Shows for Arena {
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
             weapon: self.weapon.drawn,
             view_shift: self.shake.shift,
+            side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
         }
     }
@@ -891,56 +1073,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         let Some((_, textures)) = &self.textures else { return };
         let pages = &textures.pages;
         let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0);
-        let clip = view::Clip { left: rect(0) as i16, top: rect(1) as i16, right: rect(2) as i16, bottom: rect(3) as i16 };
         let program = rrc_runtime::original::program();
-        let focal = program.i16s(FOCAL, 2);
-        let projection = view::Projection {
-            focal_x: focal[0],
-            focal_y: focal[1],
-            centre: ((rect(2).wrapping_add(rect(0)) >> 1).wrapping_add(program.u16s(CENTRE_SHIFT, 1)[0])) as i16,
-            horizon: (rect(3).wrapping_add(rect(1)) >> 1) as i16,
-        };
-        // The lights (+0E12E): the camera's, then the level's near it.
-        if level.light_count != 0 {
-            unported("the level's lights (+0E12E)");
-        }
+        let (clip, projection) = (view_clip(level), projection(level));
+        let eye = eye(level, scene.sight, scene.flags, camera);
+        let unlit = eye.unlit;
         let levels = |i: usize| scene.sight.light_levels.get(i).copied().unwrap_or(0);
-        let lights = view::Lights {
-            near: vec![(camera.x, camera.y, scene.sight.light_radius)],
-            more: Vec::new(),
-            most: levels(0),
-            reaching: levels(1),
-            dark: levels(2),
-            behind: if scene.flags.world & 4 != 0 { 2 } else { 8 },
-        };
-        let unlit = scene.flags.world & 0x8000 != 0;
-        let eye = view::Eye {
-            camera,
-            sines: movement::sines(),
-            projection,
-            clip,
-            lights,
-            direction: 0,
-            no_sides: false,
-            unlit,
-            pages: u16::from(program.bytes(FIRST_PAGE, 1)[0]),
-            given_light: None,
-        };
-        let cells = view::Cells {
-            map: &scene.map,
-            floor: &scene.floor,
-            width: header_word(level, 21),
-            height: header_word(level, 23),
-            wall_height: level.wall_height as i16,
-            box_heights: &level.box_heights,
-            box_caps: &level.box_caps,
-            box_sides: &level.box_sides,
-            floor_limit: level.floor_limit,
-            chasm_walls: &level.chasm_walls,
-            distance: scene.sight.distance,
-            flags: scene.flags.world,
-            flags2: scene.flags.world2,
-        };
+        let cells = view_cells(&scene.map, &scene.floor, level, scene.sight, scene.flags);
         if self.buffer.len() < view::WIDTH * 200 {
             self.buffer.resize(view::WIDTH * 200, 0);
         }
@@ -987,6 +1125,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             dither: DITHER,
             unlit,
             near_depth: &mut self.near_depth,
+            paint: true,
         };
         let names: Vec<Option<String>> = scene.shown.iter().map(|s| listed_picture(s, level.flat_base)).collect();
         for name in names.iter().flatten() {
@@ -1001,17 +1140,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             .zip(&names)
             .map(|(s, name)| {
                 let r = &s.record;
-                view::Listed {
-                    cell: s.cell,
-                    at: (r.x as i16, r.z, r.y as i16),
-                    state: r.state,
-                    frame: r.frame,
-                    look: r.look,
-                    flags: r.flags,
-                    speed: r.speed,
-                    lateral: r.lateral,
-                    scale: r.scale,
-                    picture: match name {
+                listed(
+                    s,
+                    match name {
                         Some(n) => self.pictures.get(n).map(Vec::as_slice),
                         // A level's flat: its picture as the INF's @FLATS read it.
                         None if r.state & 0xC0 != 0xC0 && u16::from(r.state) >= level.flat_base => textures
@@ -1020,10 +1151,11 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                             .and_then(|f| f.bytes.as_deref()),
                         None => None,
                     },
-                }
+                )
             })
             .collect();
         let mut walk = view::Walk::new(cells, eye, painter);
+        walk.begin(scene.side_start);
         walk.sprites = Some(view::Sprites {
             records: &level.flats,
             base: level.flat_base,

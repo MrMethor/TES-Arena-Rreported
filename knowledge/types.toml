@@ -18,6 +18,7 @@ fields = [
     { offset = 0, size = 2, name = "x", type = "u16" },
     { offset = 2, size = 2, name = "z", type = "i16" },
     { offset = 4, size = 2, name = "y", type = "u16" },
+    { offset = 6, size = 2, name = "linked", type = "u16" },
     { offset = 8, size = 2, name = "speed", type = "u16" },
     { offset = 10, size = 2, name = "angle", type = "u16" },
     { offset = 12, size = 1, name = "state", type = "u8" },
