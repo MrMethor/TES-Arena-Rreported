@@ -159,7 +159,7 @@ writes back through copies to the drawing code (D107). A transplant gives the pr
 own drawing state (D110: `mapping.toml`'s `[[present]]`, the port's `Presentation::given`).
 
 **Where it stands:** `rrc compare cell --transplant 1`, with no feed, matches every mapped field and the
-screen at all 650 ticks (M6's screen for the cell session; the view's part in the game the step's own) (about 12 minutes; `--transplant N --to M` checks a stretch faster).
+screen at all 650 ticks (M6's screen for the cell session; the view's part in the game the step's own) (about 20 s, measured 2026-11-03: the port builds in 7 s, runs the 650 ticks in 8 s, and a divergence's report adds 5-6 s; a full `rrc record cell`, when its hooks, inputs or sync points change, takes 2.5 to 5 minutes, most of it the 302 s of intro and menus before tick 1).
 The port draws the floor (with the floor half's own walk and the pits' sides), ceiling, walls, doors on their
 way (a swinging door turns), creatures and hit effects (CFAs), the fists, the bite's shake, the pointer over
 the bar, still flats, raised platforms and their caps, the gauges, the keys carried, the
