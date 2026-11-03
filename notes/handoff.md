@@ -167,10 +167,24 @@ cell's message, the game menu, the compass and the pointer: `notes/view.md` has 
 order and what is left. The scene is the world as the view started (`Arena::seen`, `keys_drawn`): see
 `notes/view.md`, "Tick 280".
 
+**Playable (2026-11-03, Rrecreate D119, D120):** the port plays in a window from where the cell session's
+original was, without the original running:
+
+```bash
+cargo build --release
+../Rrecreate/target/release/rrc.exe start cell --tick 2      # once: .rrc/start/cell-2 (about a minute)
+target/release/arena.exe play --start .rrc/start/cell-2
+```
+
+`src/live.rs` is the original's input handling as `rrc_platform::Live`: the BIOS timer at 18.2 Hz and
+`world_loop`'s wait (past `clock.pass_start`), `keyboard_interrupt` (+0718A: key states, the character queue with
+its F0h and overflow quirks), and the mouse as the driver reports it. It draws; it doesn't sound yet.
+
 **Next, in order:**
-1. The toolkit's platform layer (a window, keyboard and mouse into the inputs the port reads, sound), and a
-   start without the original running (a transplant kept with the demo, or the level's loading ported):
-   the first playable demo of the cell session's path.
+1. Sound: the digitized sounds `play_sound` (ACD.EXE+23BCA) starts (68 ticks of the cell session: footsteps
+   every third tick while walking, doors, swings), dropped while the driver still plays one (its status 2: in a
+   comparison a call into a part not ported, D99); then the music, the OPL3 writes of Miles' XMIDI driver
+   (SBP2FM.ADV, at 349 of 651 ticks).
 2. Record sessions that show more (animated flats, message boxes, other creatures, the inventory, spells, a
    level change) and port what their comparisons name.
 

@@ -17,6 +17,7 @@ mod combat;
 mod commands;
 mod creatures;
 mod interface;
+mod live;
 mod movement;
 mod planes;
 mod polygons;
@@ -1216,8 +1217,10 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     }
 }
 
+/// A comparison's run, or played (`arena play --start DIR`, from where `rrc start` left the original: the port
+/// doesn't start from power-on).
 fn main() -> std::process::ExitCode {
-    rrc_runtime::main_drawn::<Arena, Screen>()
+    rrc_platform::main::<Arena, Screen>("Arena", None).unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.
