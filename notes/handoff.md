@@ -177,7 +177,9 @@ order and what is left. The scene is the world as the view started (`Arena::seen
 **Watch out:**
 - Give `rrc data`, `peek`, `watch` and `show` data as `DS:XXXX` (D90), not an ID worked out by hand: DS:5F6A
   written as ACD.EXE+41F6A (for +4196A) fed the port wrong memory for weeks unnoticed.
-- A newly mapped item or `[[present]]` needs `rrc record cell` (about 5 minutes) before comparing.
+- A newly named data item needs `rrc record cell` before comparing: seconds when it is in the data segment
+  (D92); a mapping or a type alone needs none (`kept`, D111). Changing inputs, hooks or sync points runs the
+  session again (about 5 minutes).
 - The port's `unported()` functions note what they leave out (`rrc_runtime::note`, Rrecreate D115): where a
   comparison diverges it lists the notes of that pass, and `rrc compare cell --notes` every note of the run
   (in 600-650, while everything matches: a right click, `+28542`, and a corpse maybe in a door's cell,
