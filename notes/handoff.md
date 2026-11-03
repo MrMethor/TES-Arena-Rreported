@@ -218,6 +218,7 @@ play as it goes:
 ../Rrecreate/target/release/rrc.exe play first --from cell --tick 650
 ```
 
+(`play-test.cmd` does it, under a name from the time: the desktop's "Arena play-test" shortcut runs it)
 opens Clockwork's window where the cell session ends (`--tick 2` for the cell at the start; without `--from`,
 power-on and the character's creation). Each minute of play becomes a part (`sessions/first/1`, ...), recorded
 and compared in lockstep: `new differs`, `new note` as they are first found, the whole play's census at the end
