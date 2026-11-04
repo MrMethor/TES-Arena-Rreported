@@ -604,14 +604,26 @@ impl Arena {
         let mut value = rrc_runtime::serde_json::to_value(&*self).map_err(|e| e.to_string())?;
         crate::saves::read_files(&mut value, &engine, &game)?;
         *self = rrc_runtime::serde_json::from_value(value).map_err(|e| format!("the state read: {e}"))?;
+        // +0AA2B: the player's position from moved_position as the save left it; +0AA46: no liquid seen. The
+        // level's INF read again (+0EC03, +0DA8E, +0E5C9): the port keeps the level it has, the same in a save
+        // made there.
+        self.player.position = self.moved.clone();
+        self.sight.liquid = 0xFF;
+        unported("the level's INF read again after a load (ACD.EXE+0AA51: +0EC03, +0DA8E, +0E5C9)");
         self.player.state |= kept;
         self.player.flags |= 0x4000;
         self.player.state &= 0xF9FF;
         self.music.level = 0xFF;
         unported(
-            "a load's rest (+2631B: +19FBE, +2F11C, the spells +2A381, the city data +14754, +0E5C9, +22946, \
-             +0AAA2, the wilderness, STATES +29C5C, +00B4F or +00B15, +264EF, a town's +03503)",
+            "a load's rest (+2631B: +2F11C, the spells +2A381, the city data +14754, +0E5C9, +0AAA2, the \
+             wilderness, STATES +29C5C, +00B4F or +00B15, +264EF, a town's +03503)",
         );
+        // +263C9: the level's creatures' class.
+        self.creature_class();
+        // +263EF: the world set up for play, unless player_state & 4.
+        if self.player.state & 4 == 0 {
+            self.world_setup();
+        }
         if self.flags.world & 4 == 0 {
             self.player.state |= 0x800;
         }

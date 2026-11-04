@@ -241,11 +241,16 @@ presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared 
    sprite also sets), Esc starting it again, "Kindly waiteth" (the text box, `interface::TextBox`, +0965A), and
    the slot's files: the town files deleted, the running game's `*.64` copied, NAMES.DAT, SAVEGAME, SAVEENGN,
    the wilderness's. A comparison gives the port the original's files where it starts (D131, its own saves
-   folder). saveload matches every field and the screen to tick 33. Not yet: the automap written into
-   AUTOMAP.64 (+24088, with the automap), STATES for the main quest's dungeons (+29C0E), the tavern's refusal
-   (+26001: a message box that waits), a save in a town (+03503). Next: loading (`load_screen` +26212, the
-   slot list again, `+2631B` reads the files and leaves `world_loop` for the location loop, +00CAD, to build the
-   level), then saveload's second half.
+   folder). Loading (2026-11-04): LOAD GAME's `load_screen` shares the slot list (`saving::Kind::Load`), copies
+   the slot's files to the running game's, reads SAVEGAME and SAVEENGN into the state (`saves::read_files`), runs
+   `+2631B`'s bits, the creatures' class (`+19FBE`), the world's setup (`setup.rs`, `+22946`) and the level's entry
+   (`+0468B`'s `+04DD6`: the interface's layout, the mouse at the view's middle), then the pass goes on after the
+   hotkeys (the load doesn't leave world_loop). `moved_position` is mapped (`moved`): the save writes the player's
+   position there, the load takes it back. saveload matches every field at all 105 ticks and the screen but at
+   tick 67 (the pointer around the interface's redraw). Not yet: the automap (+24088), STATES (+29C0E, +29C5C),
+   the tavern's refusal and the no-such-game message (message boxes that wait), a save or load in a town or
+   outdoors, the level's INF read again (a save loaded in another level), the encounters' bookkeeping
+   (+1A452, +25CA0), the spells (+2A381), the interface's redraw (+04DD6's drawing).
 4. Then the power-on stretch: the title, the main menu, loading a game, the character's creation (793
    functions run before the cell session's tick 1). The location loop that enters `world_loop` is +00CAD.
 

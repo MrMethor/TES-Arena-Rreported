@@ -31,6 +31,7 @@ mod polygons;
 mod random;
 mod saves;
 mod saving;
+mod setup;
 mod sound;
 mod texts;
 mod textures;
@@ -657,6 +658,10 @@ impl Arena {
     }
 }
 
+/// The interface's layout (DS:883E, `+04F1B` copies it): the view's rectangle (x0, y0, x1, y1) and the height
+/// the mouse is put at.
+const INTERFACE_LAYOUT: u32 = 0x4423E;
+
 /// A message box's flags (+1733B): centred on the clip, kept under it, and 4000h.
 const MESSAGE_BOX: u16 = 0x4007;
 
@@ -968,11 +973,28 @@ impl Arena {
         self.gates.hit(sync, &sources, tick.inputs)
     }
 
-    /// After a load (`+0A9A6`, `+2631B`), the level built from what was read (`+0A72E`, the INF's loader `+0EC03`,
-    /// `+0DA8E`, `+0E5C9`) and set up as one entered (`[CD42]`'s `+0468B`: the doors, `+050B9`, `+04DD6`, the
-    /// location's own): not ported yet. The port keeps the level it has, the same in a save made there.
+    /// After a load, the level set up as one entered (`[CD42]`'s `+0468B`): the doors' states (DS:CD9E..), a
+    /// town's (`+050B9`), then `+04DD6`: when DS:0D39 changed (the world's setup sets its bit 80h) the interface
+    /// is drawn again (the presentation's, not yet), `player_flags` 2000h cleared and set again by the spells'
+    /// icons (`+2973F`), a weapon of kind 6 put away, and the interface's layout taken (`+04F1B`, DS:883E): the
+    /// view's rectangle, the mouse at the view's middle (DS:C3D6) at the layout's height, `world_flags` |
+    /// 2000h; then the location's own (outdoors, `+00390`; not ported).
     fn level_entered(&mut self) {
-        unported("the level built and set up after a load (ACD.EXE+0A9A6's +0EC03, [CD42]'s +0468B)");
+        unported("the doors' states as a level is entered (ACD.EXE+0468B: DS:CD9E..)");
+        self.player.flags |= 0x2000;
+        if self.weapon.kind == 6 {
+            unported("a weapon of kind 6 put away as the interface is drawn (ACD.EXE+04E07)");
+            self.weapon.kind = 0xFF;
+        }
+        let layout = rrc_runtime::original::program().u16s(INTERFACE_LAYOUT, 5);
+        self.level.view_rect = layout[..4].to_vec();
+        self.mouse.x = layout[0].wrapping_add(layout[2]) >> 1;
+        self.mouse.y = layout[4];
+        self.flags.world |= 0x2000;
+        unported("the interface drawn again, its name, gauges and icons (ACD.EXE+04DD6)");
+        if self.flags.world & 4 != 0 {
+            unported("a level entered outdoors (ACD.EXE+046AF on)");
+        }
     }
 
     /// The world's pass after the hotkeys: the keys after them, the pick, the game's minute, to the wait.
