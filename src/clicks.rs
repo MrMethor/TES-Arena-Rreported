@@ -47,11 +47,16 @@ pub struct View {
 impl View {
     /// What the view's last walk left (`view::Side`).
     pub fn side(&self) -> view::Side {
-        view::Side { kind: self.side_kind, direction: self.side_direction, diagonal: self.diagonal_direction }
+        view::Side {
+            kind: self.side_kind,
+            direction: self.side_direction,
+            diagonal: self.diagonal_direction,
+        }
     }
 
     pub fn set_side(&mut self, side: view::Side) {
-        (self.side_kind, self.side_direction, self.diagonal_direction) = (side.kind, side.direction, side.diagonal);
+        (self.side_kind, self.side_direction, self.diagonal_direction) =
+            (side.kind, side.direction, side.diagonal);
     }
 }
 
@@ -67,14 +72,25 @@ pub fn pick(view: &mut View, picked: &mut Actor, found: view::Pick, listed: &[(b
         view::Pick::Flat { x, z, y, number } => {
             // DS:D7DE as +0D18E leaves it (its other fields untouched since the start: 0), and +22DDA's, before
             // the copy: its x, its bytes swapped, plus its y.
-            *picked = Actor { x, z, y, state: number, frame: 0xFF, ..Actor::default() };
+            *picked = Actor {
+                x,
+                z,
+                y,
+                state: number,
+                frame: 0xFF,
+                ..Actor::default()
+            };
             picked.data = x.rotate_right(8).wrapping_add(y);
             PICKED
         }
         view::Pick::Listed(k) => {
             let (effect, index) = listed.get(k).copied().unwrap_or((true, 0));
             let at = if effect { HIT_EFFECTS } else { ACTORS }.wrapping_add(RECORD * index as u16);
-            if (ACTORS..ACTORS_END).contains(&at) { at } else { 0 }
+            if (ACTORS..ACTORS_END).contains(&at) {
+                at
+            } else {
+                0
+            }
         }
     };
 }
@@ -83,7 +99,11 @@ impl Walker<'_> {
     /// The middle zone's mover (ACD.EXE+289DE): a left click in the view.
     pub fn click_view(&mut self, tick: &Tick) {
         let modes = &self.view.click_modes;
-        if modes[0] != 0 || (self.player.position.z > 0 && modes[1] != 0) || modes[2] != 0 || modes[4] != 0 {
+        if modes[0] != 0
+            || (self.player.position.z > 0 && modes[1] != 0)
+            || modes[2] != 0
+            || modes[4] != 0
+        {
             unported("a mode that takes the clicked cell (ACD.EXE+289E8 to ACD.EXE+28BD5)");
             return;
         }
@@ -167,7 +187,12 @@ impl Walker<'_> {
     fn unlock(&mut self, x: u8, y: u8) -> Option<bool> {
         let level = &mut *self.level;
         let count = usize::from(level.lock_count);
-        let Some(lock) = level.locks.chunks_exact_mut(3).take(count).find(|l| l[0] == x && l[1] == y) else {
+        let Some(lock) = level
+            .locks
+            .chunks_exact_mut(3)
+            .take(count)
+            .find(|l| l[0] == x && l[1] == y)
+        else {
             return Some(false);
         };
         if level.locks_held != 0 {
@@ -210,7 +235,10 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
     empty_key_queue(tick);
     loop {
         let buttons = read_mouse(mouse, movement);
-        let keys = tick.inputs.at_site("ACD.EXE+16E85").u16_at("key_queue", KEY_COUNT);
+        let keys = tick
+            .inputs
+            .at_site("ACD.EXE+16E85")
+            .u16_at("key_queue", KEY_COUNT);
         if keys != 0 || buttons != 0 {
             break;
         }
@@ -263,7 +291,15 @@ pub fn cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u
         unported("a riddle (ACD.EXE+0073A, DS:7C5E)");
         return;
     }
-    let Some((at, height)) = texts::message(level, &texts::Found { kind: found.kind, ..found }) else { return };
+    let Some((at, height)) = texts::message(
+        level,
+        &texts::Found {
+            kind: found.kind,
+            ..found
+        },
+    ) else {
+        return;
+    };
     message.timer = 40;
     message.text = level.texts_offset.wrapping_add(at);
     if kind == 5 {
@@ -313,7 +349,11 @@ impl Picking<'_> {
             return false;
         }
         let p = &self.player.position;
-        if distance(self.picked.x.wrapping_sub(p.x), self.picked.y.wrapping_sub(p.y)) > 0xE6 {
+        if distance(
+            self.picked.x.wrapping_sub(p.x),
+            self.picked.y.wrapping_sub(p.y),
+        ) > 0xE6
+        {
             return false;
         }
         if self.flags.world & 4 != 0 {
@@ -340,7 +380,8 @@ impl Picking<'_> {
         self.level.texts[2 * found.entry] = 0xFFFF;
         // ACD.EXE+29AE6: the flat goes, from the floor's low byte, or the map where it is a wall's.
         let x = self.picked.x >> 7;
-        let cell = usize::from((self.picked.y >> 7 << 8 | (x as u8).wrapping_add(x as u8) as u16) >> 1);
+        let cell =
+            usize::from((self.picked.y >> 7 << 8 | (x as u8).wrapping_add(x as u8) as u16) >> 1);
         if (self.map[cell] as i16) < 0 {
             self.map[cell] = 0;
         } else {

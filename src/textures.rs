@@ -34,7 +34,9 @@ pub fn lines(inf: &[u8]) -> Vec<Line> {
         let line = &line[start..];
         match line.first() {
             None | Some(b'#') => {}
-            Some(b'@') => elsewhere = matches!(line.get(3).map(|b| b & 0xDF), Some(b'A' | b'U' | b'X')),
+            Some(b'@') => {
+                elsewhere = matches!(line.get(3).map(|b| b & 0xDF), Some(b'A' | b'U' | b'X'))
+            }
             Some(b'*') if !elsewhere && line[1..].starts_with(b"CEILING") => {
                 let numbers = line[8..]
                     .split(|&b| b <= b' ' || b == b',')
@@ -110,11 +112,22 @@ pub fn pages(inf: &[u8], dark: u8) -> Textures {
     let pages = (0..count)
         .map(|p| {
             let mut page = vec![0u8; PAGE];
-            for (i, texture) in textures.iter().skip(p * PER_PAGE).take(PER_PAGE).enumerate() {
+            for (i, texture) in textures
+                .iter()
+                .skip(p * PER_PAGE)
+                .take(PER_PAGE)
+                .enumerate()
+            {
                 page[i * TEXTURE..][..TEXTURE].copy_from_slice(texture);
             }
-            for (i, table) in page[usize::from(TABLES)..].chunks_exact_mut(256).enumerate() {
-                match tables.get(i * 256..(i + 1) * 256).filter(|_| i < LIGHT_TABLE_COUNT) {
+            for (i, table) in page[usize::from(TABLES)..]
+                .chunks_exact_mut(256)
+                .enumerate()
+            {
+                match tables
+                    .get(i * 256..(i + 1) * 256)
+                    .filter(|_| i < LIGHT_TABLE_COUNT)
+                {
                     Some(from) => table.copy_from_slice(from),
                     None => table.fill(dark),
                 }
@@ -122,7 +135,13 @@ pub fn pages(inf: &[u8], dark: u8) -> Textures {
             page
         })
         .collect();
-    Textures { pages, ceiling, ceiling_drawn, flats: flats(inf), sprite_lights: sprite_lights(dark) }
+    Textures {
+        pages,
+        ceiling,
+        ceiling_drawn,
+        flats: flats(inf),
+        sprite_lights: sprite_lights(dark),
+    }
 }
 
 /// The level's textures in their pages, the ceiling's texture's offset in the page frame (DS:CB64), and
@@ -161,8 +180,15 @@ pub fn flats(inf: &[u8]) -> Vec<Flat> {
                 let line = line.strip_prefix(b"-").unwrap_or(line);
                 let end = line.iter().position(|&b| b <= b' ').unwrap_or(line.len());
                 let file = name(&line[..end]);
-                let kind = file.split('.').nth(1).and_then(|e| e.bytes().next()).map_or(0, |b| b & 0xDF);
-                flats.push(Flat { kind, bytes: game_file(&file).ok() });
+                let kind = file
+                    .split('.')
+                    .nth(1)
+                    .and_then(|e| e.bytes().next())
+                    .map_or(0, |b| b & 0xDF);
+                flats.push(Flat {
+                    kind,
+                    bytes: game_file(&file).ok(),
+                });
             }
             Some(_) => {}
         }
@@ -193,7 +219,9 @@ pub fn animation(water: bool) -> Vec<u8> {
 pub fn picture(name: &str) -> &'static [u8] {
     static PICTURES: std::sync::Mutex<std::collections::BTreeMap<String, &'static [u8]>> =
         std::sync::Mutex::new(std::collections::BTreeMap::new());
-    let mut pictures = PICTURES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut pictures = PICTURES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     pictures.entry(name.to_owned()).or_insert_with(|| {
         let bytes = crate::texts::game_file(name).unwrap_or_else(|e| panic!("a picture: {e}"));
         Box::leak(bytes.into_boxed_slice())
@@ -206,7 +234,10 @@ const START_FLATS: u32 = 0x3F508;
 /// The name of start-up flat `n` (the hit effects', `bloodexp.cfa`...).
 pub fn start_flat(n: u8) -> Option<String> {
     let list = program().bytes(START_FLATS, 400);
-    let name = list.split(|&b| b == 0).nth(usize::from(n)).filter(|name| !name.is_empty())?;
+    let name = list
+        .split(|&b| b == 0)
+        .nth(usize::from(n))
+        .filter(|name| !name.is_empty())?;
     Some(String::from_utf8_lossy(name).into_owned())
 }
 
@@ -216,14 +247,18 @@ pub fn flat_picture(n: u8, flat_base: u16, level: &[u8]) -> Option<&'static [u8]
     if u16::from(n) < flat_base {
         return start_flat(n).map(|name| picture(&name));
     }
-    level_flats(level).get(usize::from(u16::from(n) - flat_base)).and_then(|f| f.bytes.as_deref())
+    level_flats(level)
+        .get(usize::from(u16::from(n) - flat_base))
+        .and_then(|f| f.bytes.as_deref())
 }
 
 /// A level's flats' pictures (`flats`, its INF's), read once for the run.
 pub fn level_flats(file_name: &[u8]) -> &'static [Flat] {
     static FLATS: std::sync::Mutex<std::collections::BTreeMap<Vec<u8>, &'static [Flat]>> =
         std::sync::Mutex::new(std::collections::BTreeMap::new());
-    let mut levels = FLATS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut levels = FLATS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     levels
         .entry(file_name.to_vec())
         .or_insert_with(|| Box::leak(flats(&crate::texts::level_inf(file_name)).into_boxed_slice()))
@@ -241,7 +276,13 @@ mod tests {
         let inf = b"@FLOORS\r\n*BOXCAP 0\r\nfloor.set #2\r\n\r\n  # a comment\r\n@WALLS\r\nwall.img\r\n@FLATS\r\n*ITEM 1\r\nflat.img\r\n@SOUND\r\nx.voc\r\n@WALLS\r\nlast.set\r\n";
         assert_eq!(texture_files(inf), ["floor.set", "wall.img", "last.set"]);
         let ceiling = b"@WALLS\r\n*CEILING 120, 3 1\r\nc.img\r\n";
-        assert_eq!(lines(ceiling), [Line::Ceiling(vec![120, 3, 1]), Line::Texture("c.img".into())]);
+        assert_eq!(
+            lines(ceiling),
+            [
+                Line::Ceiling(vec![120, 3, 1]),
+                Line::Texture("c.img".into())
+            ]
+        );
     }
 
     #[test]

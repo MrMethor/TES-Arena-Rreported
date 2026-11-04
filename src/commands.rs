@@ -5,18 +5,11 @@
 //! has none.
 
 use rrc_runtime::Tick;
-use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
 use crate::combat::Weapon;
 use crate::movement::{Mouse, Movement};
 use crate::{Flags, Player};
-
-/// The game menu's buttons (DS:5C2C): x0, y0, x1, y1 and the handler (near, in segment 3542h; FFFF
-/// closes the menu), up to an x0 of FFFF.
-const MENU_BUTTONS: u32 = 0x4162C;
-const MENU_BUTTONS_MAX: usize = 16;
-const CLOSE: u16 = 0xFFFF;
 
 /// Scan codes.
 const KEY_ESC: usize = 0x01;
@@ -124,7 +117,8 @@ impl Commands<'_> {
             unported("U (ACD.EXE+2576D)");
         } else if self.key_pressed(tick, KEY_M) || self.joystick_button(0x10) {
             let shift = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key);
-            if shift(KEY_SHIFT_LEFT, "ACD.EXE+255B3") | shift(KEY_SHIFT_RIGHT, "ACD.EXE+255B6") != 0 {
+            if shift(KEY_SHIFT_LEFT, "ACD.EXE+255B3") | shift(KEY_SHIFT_RIGHT, "ACD.EXE+255B6") != 0
+            {
                 unported("Shift M (ACD.EXE+257DF)");
             } else {
                 unported("M: the map (ACD.EXE+2587A)");
@@ -161,7 +155,8 @@ impl Commands<'_> {
         if down(0x38, "ACD.EXE+04B3A") && down(0x3F, "ACD.EXE+04B41") {
             unported("Alt F5 (ACD.EXE+04B48)");
         }
-        if down(0x30, "ACD.EXE+04B6A") && down(0x10, "ACD.EXE+04B71") && down(0x2D, "ACD.EXE+04B78") {
+        if down(0x30, "ACD.EXE+04B6A") && down(0x10, "ACD.EXE+04B71") && down(0x2D, "ACD.EXE+04B78")
+        {
             unported("B Q X held: DS:8812 (ACD.EXE+04B7F)");
         }
     }
@@ -195,7 +190,7 @@ impl Commands<'_> {
     }
 
     /// `joystick_button` (ACD.EXE+2F742): a joystick button of `mask` pressed, once it is let go.
-    fn joystick_button(&self, mask: u8) -> bool {
+    pub fn joystick_button(&self, mask: u8) -> bool {
         if self.read_joystick() & mask == 0 {
             return false;
         }
@@ -203,40 +198,21 @@ impl Commands<'_> {
         true
     }
 
-    /// `game_menu` (ACD.EXE+2542A) at a click tick: Esc's menu (NEW GAME, LOAD GAME, SAVE GAME, DROP TO DOS,
-    /// CONTINUE, the volumes and the detail), drawn when it opened (the presentation's: `interface::Menu`),
-    /// waits for a click; a click on a button runs it, and true when it closes the menu. A click on no
-    /// button, or Esc (x FFFF, signed below every button), waits for another.
-    pub fn game_menu_click(&mut self, tick: &Tick) -> bool {
-        let Some((x, y)) = self.poll_click(tick) else { return false };
-        if self.joystick_button(0x20) {
-            return true;
-        }
-        let words = program().u16s(MENU_BUTTONS, MENU_BUTTONS_MAX * 5);
-        let buttons: Vec<&[u16]> = words.chunks_exact(5).take_while(|b| b[0] != 0xFFFF).collect();
-        let (x, y) = (x as i16, y as i16);
-        let hit = buttons.iter().find(|b| x >= b[0] as i16 && x <= b[2] as i16 && y >= b[1] as i16 && y <= b[3] as i16);
-        match hit.map(|b| b[4]) {
-            None => false,
-            // ACD.EXE+254D4 clears bit 0 of DS:A902 (the screen's) as it closes.
-            Some(CLOSE) => true,
-            Some(handler) => {
-                // Its carry closes the menu; after one that doesn't, ACD.EXE+05454 and the next wait.
-                unported(&format!("the game menu's button at 3542:{handler:04X}"));
-                false
-            }
-        }
-    }
-
     /// One poll of `wait_for_click` (ACD.EXE+16F91, the click tick's): the mouse read; a click where a button
     /// is down, or, with `player_state` & 2, Esc (x FFFF); either clears that bit. The pointer is drawn where
     /// the mouse is (the presentation's).
-    fn poll_click(&mut self, tick: &Tick) -> Option<(u16, u16)> {
+    pub fn poll_click(&mut self, tick: &Tick) -> Option<(u16, u16)> {
         self.mouse.update(&mut self.movement.buttons, tick);
         if self.keys.joystick != 0 {
             unported("the joystick moving the mouse (ACD.EXE+2F501)");
         }
-        if self.player.state & 2 != 0 && tick.inputs.at_site("ACD.EXE+16FB4").u8_at("key_down", KEY_ESC) != 0 {
+        if self.player.state & 2 != 0
+            && tick
+                .inputs
+                .at_site("ACD.EXE+16FB4")
+                .u8_at("key_down", KEY_ESC)
+                != 0
+        {
             self.player.state &= !2;
             return Some((0xFFFF, self.mouse.y));
         }

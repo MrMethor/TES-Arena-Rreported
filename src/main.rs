@@ -23,11 +23,12 @@ mod commands;
 mod creatures;
 mod interface;
 mod live;
-mod sound;
+mod menus;
 mod movement;
 mod planes;
 mod polygons;
 mod random;
+mod sound;
 mod texts;
 mod textures;
 mod view;
@@ -395,7 +396,12 @@ impl Arena {
     /// door steps, wakes, picks, the renderer's writes to the records it draws, the faced cell and the door
     /// found; then the camera cell's text (`+0D39B`).
     fn view_walks(&mut self, view: (u16, u16), tick: &Tick) {
-        let camera = view::Camera { x: view.0 as i16, z: self.player.position.z, y: view.1 as i16, angle: self.player.angle };
+        let camera = view::Camera {
+            x: view.0 as i16,
+            z: self.player.position.z,
+            y: view.1 as i16,
+            angle: self.player.angle,
+        };
         let world = self.flags.world;
         self.side_start = self.view.side();
         // As +0D4B4 runs it for the floor's half (`planes::floor_half`), with the camera on or over the floor.
@@ -419,8 +425,17 @@ impl Arena {
         }
         // The door steps' sounds (play_sound): the door's kind's (its cell's low byte >> 6), at its cell.
         for (shut, at) in door_sounds {
-            let kind = usize::from(self.map.as_deref().and_then(|m| m.get(usize::from(at >> 1))).map_or(0, |c| (c & 0xFF) >> 6));
-            let table = if shut { &self.level.door_shut_sounds } else { &self.level.door_moving_sounds };
+            let kind = usize::from(
+                self.map
+                    .as_deref()
+                    .and_then(|m| m.get(usize::from(at >> 1)))
+                    .map_or(0, |c| (c & 0xFF) >> 6),
+            );
+            let table = if shut {
+                &self.level.door_shut_sounds
+            } else {
+                &self.level.door_moving_sounds
+            };
             if let Some(&sound) = table.get(kind) {
                 self.play_sound(sound, at, tick);
             }
@@ -431,8 +446,14 @@ impl Arena {
             clicks::pick(&mut self.view, &mut self.picked, pick, &sources);
         }
         for &(k, frame, flags, look) in &found.records {
-            let Some(&(effect, index)) = sources.get(k) else { continue };
-            let records = if effect { &mut self.hit_effects } else { &mut self.actors };
+            let Some(&(effect, index)) = sources.get(k) else {
+                continue;
+            };
+            let records = if effect {
+                &mut self.hit_effects
+            } else {
+                &mut self.actors
+            };
             if let Some(r) = records.get_mut(index) {
                 (r.frame, r.flags, r.look) = (frame, flags, look);
             }
@@ -444,9 +465,16 @@ impl Arena {
 
     /// One walk of the view's (the floor's, or the walls' with `walls`), unpainted: what it found, and the
     /// doors it stepped.
-    fn walk(&mut self, camera: view::Camera, walls: bool) -> (view::Found, Vec<(u16, u8)>, Vec<(bool, u16)>) {
+    fn walk(
+        &mut self,
+        camera: view::Camera,
+        walls: bool,
+    ) -> (view::Found, Vec<(u16, u8)>, Vec<(bool, u16)>) {
         let level = &self.level;
-        let (map, floor) = (self.map.as_deref().unwrap_or(&[]), self.floor.as_deref().unwrap_or(&[]));
+        let (map, floor) = (
+            self.map.as_deref().unwrap_or(&[]),
+            self.floor.as_deref().unwrap_or(&[]),
+        );
         let flats = textures::level_flats(&level.file_name);
         let listed: Vec<view::Listed> = self
             .shown
@@ -454,9 +482,13 @@ impl Arena {
             .map(|s| {
                 let picture = match listed_picture(s, level.flat_base) {
                     Some(name) => Some(textures::picture(&name)),
-                    None if s.record.state & 0xC0 != 0xC0 && u16::from(s.record.state) >= level.flat_base => flats
-                        .get(usize::from(u16::from(s.record.state) - level.flat_base))
-                        .and_then(|f| f.bytes.as_deref()),
+                    None if s.record.state & 0xC0 != 0xC0
+                        && u16::from(s.record.state) >= level.flat_base =>
+                    {
+                        flats
+                            .get(usize::from(u16::from(s.record.state) - level.flat_base))
+                            .and_then(|f| f.bytes.as_deref())
+                    }
                     None => None,
                 };
                 listed(s, picture)
@@ -475,8 +507,15 @@ impl Arena {
             paint: false,
         };
         let cells = view_cells(map, floor, level, &self.sight, &self.flags);
-        let mut walk = view::Walk::new(cells, eye(level, &self.sight, &self.flags, camera), painter);
-        walk.sprites = Some(view::Sprites { records: &level.flats, base: level.flat_base, pictures: flats, lights: &[], listed: &listed });
+        let mut walk =
+            view::Walk::new(cells, eye(level, &self.sight, &self.flags, camera), painter);
+        walk.sprites = Some(view::Sprites {
+            records: &level.flats,
+            base: level.flat_base,
+            pictures: flats,
+            lights: &[],
+            listed: &listed,
+        });
         let door = |i: usize| self.view.door.get(i).copied().unwrap_or(0);
         let click = |i: usize| self.view.click.get(i).copied().unwrap_or(0);
         walk.found = Some(view::Found {
@@ -492,7 +531,11 @@ impl Arena {
         } else {
             walk.floor();
         }
-        let (found, doors, side) = (walk.found.take().unwrap_or_default(), std::mem::take(&mut walk.doors), walk.side_left());
+        let (found, doors, side) = (
+            walk.found.take().unwrap_or_default(),
+            std::mem::take(&mut walk.doors),
+            walk.side_left(),
+        );
         let sounds = std::mem::take(&mut walk.door_sounds);
         drop(walk);
         self.view.set_side(side);
@@ -535,7 +578,13 @@ impl Arena {
             (self.view.text_shown, self.view.sound_played) = (0xFF, 0xFF);
             return;
         };
-        let [text, sound] = self.level.texts.get(2 * i + 1).copied().unwrap_or(0).to_le_bytes();
+        let [text, sound] = self
+            .level
+            .texts
+            .get(2 * i + 1)
+            .copied()
+            .unwrap_or(0)
+            .to_le_bytes();
         if text != 0xFF && text != self.view.text_shown {
             self.view.text_shown = text;
             clicks::cell_text(&mut self.level, &mut self.message, self.player.cell);
@@ -559,11 +608,18 @@ impl Arena {
         self.movement.turn_speed = (share >> 1) as u16 + 13;
         let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
         let creatures = self.creatures.as_deref().unwrap_or(&[]);
-        for a in self.actors.iter_mut().skip(15).take(usize::from(self.counts.enemies)) {
+        for a in self
+            .actors
+            .iter_mut()
+            .skip(15)
+            .take(usize::from(self.counts.enemies))
+        {
             if a.flags & 0x4000 != 0 || a.state == 0xC5 || a.state == gone {
                 continue;
             }
-            let Some(c) = creatures.get(usize::from(a.data / 1054)) else { continue };
+            let Some(c) = creatures.get(usize::from(a.data / 1054)) else {
+                continue;
+            };
             a.speed = (u16::from(c.attributes[4]) * 20 >> 8) + 20;
         }
     }
@@ -623,13 +679,25 @@ impl Simulation for Arena {
         self.shown = listed
             .iter()
             .map(|l| {
-                let record = if l.effect { &self.hit_effects[l.index] } else { &self.actors[l.index] };
+                let record = if l.effect {
+                    &self.hit_effects[l.index]
+                } else {
+                    &self.actors[l.index]
+                };
                 let creature = usize::from(record.data / creatures::RECORD);
                 let race = match self.creatures.as_deref() {
-                    Some(c) if !l.effect && l.index >= creatures::ENEMIES => c.get(creature).map_or(0, |c| c.race),
+                    Some(c) if !l.effect && l.index >= creatures::ENEMIES => {
+                        c.get(creature).map_or(0, |c| c.race)
+                    }
                     _ => 0,
                 };
-                Shown { cell: l.cell, record: record.clone(), race, effect: l.effect, index: l.index }
+                Shown {
+                    cell: l.cell,
+                    record: record.clone(),
+                    race,
+                    effect: l.effect,
+                    index: l.index,
+                }
             })
             .collect();
         // update_actors and the 3D view: not ported, but for the player's cell the view finds
@@ -657,7 +725,11 @@ impl Simulation for Arena {
             flags: self.flags.world,
             flags2: self.flags.world2,
         };
-        if let Some(kind) = view::liquid(&cells, (x, y, self.player.position.z), self.level.floor_limit) {
+        if let Some(kind) = view::liquid(
+            &cells,
+            (x, y, self.player.position.z),
+            self.level.floor_limit,
+        ) {
             self.sight.liquid = kind;
         }
         // The cells as the view starts: what the pass changes from here on (the view's own door steps too,
@@ -671,7 +743,14 @@ impl Simulation for Arena {
         // the endurance, × 64), magic.
         let r = &self.player.record;
         let most_fatigue = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
-        self.gauges = [r.hp, r.max_hp, r.stamina, most_fatigue, r.magic, r.max_magic];
+        self.gauges = [
+            r.hp,
+            r.max_hp,
+            r.stamina,
+            most_fatigue,
+            r.magic,
+            r.max_magic,
+        ];
         let mut played = Vec::new();
         let mut walker = Walker {
             movement: &mut self.movement,
@@ -755,7 +834,10 @@ impl Simulation for Arena {
         // A screen opened: the pass waits in it for a click, and goes on when it closes.
         if self.menu_shown {
             self.modal = Modal::GameMenu;
-            self.rest = Some(Rest { map: drawn_map, floor: drawn_floor });
+            self.rest = Some(Rest {
+                map: drawn_map,
+                floor: drawn_floor,
+            });
             return;
         }
         self.rest_of_pass(tick, drawn_map, drawn_floor);
@@ -767,18 +849,12 @@ impl Arena {
     /// screen does with a click; when it closes, the world's pass goes on after the hotkeys.
     fn click(&mut self, tick: &Tick) {
         self.menu_shown = false;
-        let mut commands = Commands {
-            keys: &mut self.keys,
-            movement: &mut self.movement,
-            mouse: &mut self.mouse,
-            weapon: &mut self.weapon,
-            player: &mut self.player,
-            flags: &mut self.flags,
-        };
         let closed = match self.modal {
-            Modal::GameMenu => commands.game_menu_click(tick),
+            Modal::GameMenu => self.game_menu_click(tick),
             Modal::World => {
-                unported("a wait for a click in a screen the port didn't open (a transplant at a click tick)");
+                unported(
+                    "a wait for a click in a screen the port didn't open (a transplant at a click tick)",
+                );
                 false
             }
         };
@@ -790,7 +866,12 @@ impl Arena {
     }
 
     /// The world's pass after the hotkeys: the keys after them, the pick, the game's minute, to the wait.
-    fn rest_of_pass(&mut self, tick: &Tick, drawn_map: Option<Vec<u16>>, drawn_floor: Option<Vec<u16>>) {
+    fn rest_of_pass(
+        &mut self,
+        tick: &Tick,
+        drawn_map: Option<Vec<u16>>,
+        drawn_floor: Option<Vec<u16>>,
+    ) {
         let mut commands = Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
@@ -845,7 +926,10 @@ impl Arena {
         .speed_wait();
         // World_loop clears the view's pick before the sync point (ACD.EXE+0A414).
         self.view.pick = 0;
-        self.seen = Seen { map: changed(&drawn_map, &self.map), floor: changed(&drawn_floor, &self.floor) };
+        self.seen = Seen {
+            map: changed(&drawn_map, &self.map),
+            floor: changed(&drawn_floor, &self.floor),
+        };
         // The wait (ACD.EXE+0A428): once the count passed the pass's start, a second time a count later
         // unless world_flags2 & 0x400 (+0A439).
         if self.flags.world2 & 0x400 == 0 {
@@ -927,8 +1011,16 @@ struct Seen {
 
 /// The cells of `after` that differ from `before`, with `before`'s values.
 fn changed(before: &Option<Vec<u16>>, after: &Option<Vec<u16>>) -> Vec<(u16, u16)> {
-    let (Some(before), Some(after)) = (before, after) else { return Vec::new() };
-    before.iter().zip(after).enumerate().filter(|(_, (b, a))| b != a).map(|(i, (&b, _))| (i as u16, b)).collect()
+    let (Some(before), Some(after)) = (before, after) else {
+        return Vec::new();
+    };
+    before
+        .iter()
+        .zip(after)
+        .enumerate()
+        .filter(|(_, (b, a))| b != a)
+        .map(|(i, (&b, _))| (i as u16, b))
+        .collect()
 }
 
 /// `cells` with the ones a pass changed after its view drew them put back as the view saw them.
@@ -1019,7 +1111,12 @@ fn listed_picture(shown: &Shown, flat_base: u16) -> Option<String> {
 /// The view's rectangle (`view_rect`, the clip's while it draws).
 fn view_clip(level: &Level) -> view::Clip {
     let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0) as i16;
-    view::Clip { left: rect(0), top: rect(1), right: rect(2), bottom: rect(3) }
+    view::Clip {
+        left: rect(0),
+        top: rect(1),
+        right: rect(2),
+        bottom: rect(3),
+    }
 }
 
 /// The view's projection: the focal lengths (DS:CCF4), the centre (the rectangle's, plus DS:CB86's shift) and
@@ -1031,7 +1128,8 @@ fn projection(level: &Level) -> view::Projection {
     view::Projection {
         focal_x: focal[0],
         focal_y: focal[1],
-        centre: ((rect(2).wrapping_add(rect(0)) >> 1).wrapping_add(program.u16s(CENTRE_SHIFT, 1)[0])) as i16,
+        centre: ((rect(2).wrapping_add(rect(0)) >> 1)
+            .wrapping_add(program.u16s(CENTRE_SHIFT, 1)[0])) as i16,
         horizon: (rect(3).wrapping_add(rect(1)) >> 1) as i16,
     }
 }
@@ -1067,7 +1165,13 @@ fn eye(level: &Level, sight: &Sight, flags: &Flags, camera: view::Camera) -> vie
 
 /// The cells the view walks: the map and floor, the level's sizes, heights and textures, the view's distance
 /// and the world's flags.
-fn view_cells<'a>(map: &'a [u16], floor: &'a [u16], level: &'a Level, sight: &Sight, flags: &Flags) -> view::Cells<'a> {
+fn view_cells<'a>(
+    map: &'a [u16],
+    floor: &'a [u16],
+    level: &'a Level,
+    sight: &Sight,
+    flags: &Flags,
+) -> view::Cells<'a> {
     view::Cells {
         map,
         floor,
@@ -1105,7 +1209,10 @@ fn listed<'a>(shown: &Shown, picture: Option<&'a [u8]>) -> view::Listed<'a> {
 
 /// A word of `level_header`.
 fn header_word(level: &Level, at: usize) -> u16 {
-    u16::from_le_bytes([level.header.get(at).copied().unwrap_or(0), level.header.get(at + 1).copied().unwrap_or(0)])
+    u16::from_le_bytes([
+        level.header.get(at).copied().unwrap_or(0),
+        level.header.get(at + 1).copied().unwrap_or(0),
+    ])
 }
 
 impl rrc_runtime::present::Shows for Arena {
@@ -1113,7 +1220,12 @@ impl rrc_runtime::present::Shows for Arena {
 
     fn scene(&self) -> Scene<'_> {
         let (x, y) = view_position(&self.player);
-        let camera = view::Camera { x: x as i16, z: self.player.position.z, y: y as i16, angle: self.player.angle };
+        let camera = view::Camera {
+            x: x as i16,
+            z: self.player.position.z,
+            y: y as i16,
+            angle: self.player.angle,
+        };
         Scene {
             map: as_seen(&self.map, &self.seen.map),
             floor: as_seen(&self.floor, &self.seen.floor),
@@ -1196,7 +1308,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     const SOUND_DEVICES: &'static [&'static str] = &["pcm"];
 
     /// The sounds the pass started, at their VOCs' rates (the start-up's from power-on isn't ported).
-    fn sound(&mut self, pass: Option<&str>, scene: &Scene, sounds: &mut rrc_runtime::present::Sounds) {
+    fn sound(
+        &mut self,
+        pass: Option<&str>,
+        scene: &Scene,
+        sounds: &mut rrc_runtime::present::Sounds,
+    ) {
         if pass.is_none() {
             return;
         }
@@ -1212,16 +1329,28 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// (`water_frame`) and the near face's kept depth (`near_face_depth`), the original's.
     fn given(&mut self, own: rrc_runtime::serde_json::Value) -> Result<(), String> {
         let bytes = |v: &rrc_runtime::serde_json::Value| -> Option<Vec<u8>> {
-            v.as_array()?.iter().map(|b| b.as_u64().map(|b| b as u8)).collect()
+            v.as_array()?
+                .iter()
+                .map(|b| b.as_u64().map(|b| b as u8))
+                .collect()
         };
         self.buffer = bytes(&own["view_buffer"]).ok_or("view_buffer: not bytes")?;
-        self.water_frame = own["water_frame"].as_u64().ok_or("water_frame: not a number")? as u8;
-        self.near_depth = own["near_face_depth"].as_i64().ok_or("near_face_depth: not a number")? as i16;
+        self.water_frame = own["water_frame"]
+            .as_u64()
+            .ok_or("water_frame: not a number")? as u8;
+        self.near_depth = own["near_face_depth"]
+            .as_i64()
+            .ok_or("near_face_depth: not a number")? as i16;
         let place = bytes(&own["screen_pointer"]).ok_or("screen_pointer: not bytes")?;
         let under = bytes(&own["pointer_under"]).ok_or("pointer_under: not bytes")?;
-        let drawn = own["pointer_drawn"].as_u64().ok_or("pointer_drawn: not a number")?;
-        let on_bar = own["bar_pointer_shown"].as_u64().ok_or("bar_pointer_shown: not a number")?;
-        self.screen_pointer.given(&place, under, drawn & 1 != 0, on_bar != 0);
+        let drawn = own["pointer_drawn"]
+            .as_u64()
+            .ok_or("pointer_drawn: not a number")?;
+        let on_bar = own["bar_pointer_shown"]
+            .as_u64()
+            .ok_or("bar_pointer_shown: not a number")?;
+        self.screen_pointer
+            .given(&place, under, drawn & 1 != 0, on_bar != 0);
         Ok(())
     }
 
@@ -1244,22 +1373,36 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                     frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                     self.after_hotkeys(scene, frame);
                 }
-                _ => {
+                Modal::GameMenu => {
+                    // Its buttons redraw the volumes' boxes and the detail's bar into the buffer (+25C28,
+                    // +25C68): drawn again from the settings.
+                    let s = scene.settings;
+                    let menu = self.menu.get_or_insert_with(interface::Menu::load);
+                    menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
                     frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                    self.screen_pointer.put(&mut frame.pixels, scene.bar.1, scene.bar.2);
+                    self.screen_pointer
+                        .put(&mut frame.pixels, scene.bar.1, scene.bar.2);
                 }
             }
             return;
         }
-        let Some(camera) = self.camera.replace(scene.camera) else { return };
+        let Some(camera) = self.camera.replace(scene.camera) else {
+            return;
+        };
         let liquid = std::mem::replace(&mut self.liquid, scene.sight.liquid);
         let level = scene.level;
-        if self.textures.as_ref().is_none_or(|(mif, _)| *mif != level.file_name) {
+        if self
+            .textures
+            .as_ref()
+            .is_none_or(|(mif, _)| *mif != level.file_name)
+        {
             let inf = texts::level_inf(&level.file_name);
             let dark = scene.sight.dark.first().copied().unwrap_or(0);
             self.textures = Some((level.file_name.clone(), textures::pages(&inf, dark)));
         }
-        let Some((_, textures)) = &self.textures else { return };
+        let Some((_, textures)) = &self.textures else {
+            return;
+        };
         let pages = &textures.pages;
         let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0);
         let program = rrc_runtime::original::program();
@@ -1283,13 +1426,19 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             // +0DEA8: the next of the animation's 5 frames.
             self.water_frame = (self.water_frame + 1) % 5;
             let water = liquid == 1 || world & 4 != 0;
-            let animation = self.animations[usize::from(!water)].get_or_insert_with(|| textures::animation(water));
+            let animation = self.animations[usize::from(!water)]
+                .get_or_insert_with(|| textures::animation(water));
             let at = usize::from(self.water_frame) * textures::FRAME;
             planes::Background::Picture(animation.get(at..).unwrap_or(&[]))
         };
         let lights_at = eye.lights.near.clone();
         let planes = planes::Planes {
-            eye: planes::Eye { x: camera.x, z: camera.z, y: camera.y, angle: camera.angle },
+            eye: planes::Eye {
+                x: camera.x,
+                z: camera.z,
+                y: camera.y,
+                angle: camera.angle,
+            },
             sines: movement::sines(),
             projection,
             clip,
@@ -1316,10 +1465,15 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             near_depth: &mut self.near_depth,
             paint: true,
         };
-        let names: Vec<Option<String>> = scene.shown.iter().map(|s| listed_picture(s, level.flat_base)).collect();
+        let names: Vec<Option<String>> = scene
+            .shown
+            .iter()
+            .map(|s| listed_picture(s, level.flat_base))
+            .collect();
         for name in names.iter().flatten() {
             if !self.pictures.contains_key(name) {
-                let bytes = texts::game_file(name).unwrap_or_else(|e| panic!("a creature's picture: {e}"));
+                let bytes =
+                    texts::game_file(name).unwrap_or_else(|e| panic!("a creature's picture: {e}"));
                 self.pictures.insert(name.clone(), bytes);
             }
         }
@@ -1334,10 +1488,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                     match name {
                         Some(n) => self.pictures.get(n).map(Vec::as_slice),
                         // A level's flat: its picture as the INF's @FLATS read it.
-                        None if r.state & 0xC0 != 0xC0 && u16::from(r.state) >= level.flat_base => textures
-                            .flats
-                            .get(usize::from(u16::from(r.state) - level.flat_base))
-                            .and_then(|f| f.bytes.as_deref()),
+                        None if r.state & 0xC0 != 0xC0 && u16::from(r.state) >= level.flat_base => {
+                            textures
+                                .flats
+                                .get(usize::from(u16::from(r.state) - level.flat_base))
+                                .and_then(|f| f.bytes.as_deref())
+                        }
                         None => None,
                     },
                 )
@@ -1382,12 +1538,20 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             });
             interface::weapon(&mut self.buffer, cif, kind, frame);
         }
-        self.keys.get_or_insert_with(interface::KeyPictures::load).draw(&mut self.buffer, scene.keys);
+        self.keys
+            .get_or_insert_with(interface::KeyPictures::load)
+            .draw(&mut self.buffer, scene.keys);
         if let Some(m) = scene.message {
             let texts = texts::memory(&level.file_name);
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
             let top = rect(3).wrapping_sub(m.height);
-            interface::message(&mut self.buffer, menu.font(), &texts, m.text.wrapping_sub(level.texts_offset), top);
+            interface::message(
+                &mut self.buffer,
+                menu.font(),
+                &texts,
+                m.text.wrapping_sub(level.texts_offset),
+                top,
+            );
         }
         // Then the hotkeys' game menu, drawn into the buffer: the pass waits in it for a click, whose polls
         // copy it to the screen.
@@ -1416,7 +1580,8 @@ impl Screen {
 /// A comparison's run, or played (`arena play --start DIR`, from where `rrc start` left the original: the port
 /// doesn't start from power-on).
 fn main() -> std::process::ExitCode {
-    rrc_platform::main::<Arena, Screen>("Arena", None).unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
+    rrc_platform::main::<Arena, Screen>("Arena", None)
+        .unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.

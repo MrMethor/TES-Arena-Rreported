@@ -51,7 +51,9 @@ impl Quad {
     /// differences.
     fn length(&self) -> u16 {
         let (a, b) = (self.v[0], self.v[1]);
-        a.0.wrapping_sub(b.0).unsigned_abs().max(a.2.wrapping_sub(b.2).unsigned_abs())
+        a.0.wrapping_sub(b.0)
+            .unsigned_abs()
+            .max(a.2.wrapping_sub(b.2).unsigned_abs())
     }
 
     /// `+0B049`: the quad clipped to the near plane (depth 2), and the part of the texture left: all of it
@@ -60,7 +62,10 @@ impl Quad {
     pub fn clip(&mut self) -> Option<Span> {
         let (d0, d1) = (self.v[0].2, self.v[1].2);
         if d0 >= NEAR && d1 >= NEAR {
-            return Some(Span { span: 0x1000, first: 0 });
+            return Some(Span {
+                span: 0x1000,
+                first: 0,
+            });
         }
         let before = self.length();
         let part = |q: &Quad| ((((u32::from(q.length())) << 6) / u32::from(before)) as u16) << 6;
@@ -68,11 +73,17 @@ impl Quad {
             let (lateral, depth) = intersect((self.v[1].0, d1), (self.v[0].0, d0));
             (self.v[0].0, self.v[0].2, self.v[3].0, self.v[3].2) = (lateral, depth, lateral, depth);
             let span = part(self);
-            Some(Span { span, first: 0x1000u16.wrapping_sub(span) })
+            Some(Span {
+                span,
+                first: 0x1000u16.wrapping_sub(span),
+            })
         } else if d0 > NEAR {
             let (lateral, depth) = intersect((self.v[0].0, d0), (self.v[1].0, d1));
             (self.v[1].0, self.v[1].2, self.v[2].0, self.v[2].2) = (lateral, depth, lateral, depth);
-            Some(Span { span: part(self), first: 0 })
+            Some(Span {
+                span: part(self),
+                first: 0,
+            })
         } else {
             None
         }
@@ -132,7 +143,14 @@ pub struct Drawing {
 /// texture's height over the column's), clipped to `clip`'s rows, each through a light table, the column's
 /// and `dither.other` swapped row by row, the first by the parity of x xor the first row. Done (CF) when the
 /// column has no rows; clipped away, not done.
-pub fn column(buffer: &mut [u8], texture: &Segment, c: &Column, clip: &Clip, how: Drawing, dither: &mut Dither) -> bool {
+pub fn column(
+    buffer: &mut [u8],
+    texture: &Segment,
+    c: &Column,
+    clip: &Clip,
+    how: Drawing,
+    dither: &mut Dither,
+) -> bool {
     let rows = c.bottom.wrapping_sub(c.top) as u16;
     if rows == 0 {
         return true;
@@ -145,7 +163,11 @@ pub fn column(buffer: &mut [u8], texture: &Segment, c: &Column, clip: &Clip, how
         v = v.wrapping_add(step.wrapping_mul(u32::from(skipped)));
         top = clip.top;
     }
-    let bottom = if c.bottom > clip.bottom { clip.bottom } else { c.bottom };
+    let bottom = if c.bottom > clip.bottom {
+        clip.bottom
+    } else {
+        c.bottom
+    };
     let count = bottom.wrapping_sub(top);
     if count <= 0 {
         return false;
@@ -159,7 +181,11 @@ pub fn column(buffer: &mut [u8], texture: &Segment, c: &Column, clip: &Clip, how
     for _ in 0..count {
         let texel = texture.at((v >> 16) as u16);
         if !(how.transparent && texel == 0) {
-            let colour = if how.unlit { texel } else { texture.at(light.wrapping_add(u16::from(texel))) };
+            let colour = if how.unlit {
+                texel
+            } else {
+                texture.at(light.wrapping_add(u16::from(texel)))
+            };
             if let Some(p) = buffer.get_mut(usize::from(at)) {
                 *p = colour;
             }
@@ -208,8 +234,18 @@ pub struct Stepper {
 /// to draw dark (`+0B7DC`, at the next-to-last level).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Step {
-    Column { x: i16, top: i16, bottom: i16, texture_column: u16, light: u16 },
-    Dark { x: i16, top: i16, bottom: i16 },
+    Column {
+        x: i16,
+        top: i16,
+        bottom: i16,
+        texture_column: u16,
+        light: u16,
+    },
+    Dark {
+        x: i16,
+        top: i16,
+        bottom: i16,
+    },
 }
 
 impl Stepper {
@@ -257,8 +293,18 @@ impl Stepper {
             }
             let t = ((u32::from(i) << 12) / u32::from(self.steps)) as i32;
             let along = |delta: i16| ((t * i32::from(delta)) >> 12) as i16;
-            let signed = |delta: i16| if delta < 0 { (i as i16).wrapping_neg() } else { i as i16 };
-            let x = self.x0.wrapping_add(if self.x_major { signed(self.dx) } else { along(self.dx) });
+            let signed = |delta: i16| {
+                if delta < 0 {
+                    (i as i16).wrapping_neg()
+                } else {
+                    i as i16
+                }
+            };
+            let x = self.x0.wrapping_add(if self.x_major {
+                signed(self.dx)
+            } else {
+                along(self.dx)
+            });
             if x == self.last_x {
                 continue;
             }
@@ -267,10 +313,20 @@ impl Stepper {
                 self.light = self.light.wrapping_add(self.light_step);
                 continue;
             }
-            let top = self.top0.wrapping_add(if self.x_major { along(self.dtop) } else { signed(self.dtop) });
+            let top = self.top0.wrapping_add(if self.x_major {
+                along(self.dtop)
+            } else {
+                signed(self.dtop)
+            });
             let bottom = along(self.dbottom).wrapping_add(self.bottom0);
             if unlit {
-                return Some(Step::Column { x, top, bottom, texture_column: column, light: 0 });
+                return Some(Step::Column {
+                    x,
+                    top,
+                    bottom,
+                    texture_column: column,
+                    light: 0,
+                });
             }
             self.light = self.light.wrapping_add(self.light_step);
             let level = self.light >> 8;
@@ -280,7 +336,13 @@ impl Stepper {
             if level >= 13 && !transparent {
                 return Some(Step::Dark { x, top, bottom });
             }
-            return Some(Step::Column { x, top, bottom, texture_column: column, light: (level << 8).wrapping_add(self.tables) });
+            return Some(Step::Column {
+                x,
+                top,
+                bottom,
+                texture_column: column,
+                light: (level << 8).wrapping_add(self.tables),
+            });
         }
     }
 }
@@ -295,13 +357,20 @@ pub fn rotate(sines: &[i16], angle: u16, x: i16, y: i16) -> (i16, i16) {
     let high = |a: i16, b: i16| ((i32::from(a) * i32::from(b)) >> 16) as i16;
     // `neg` of -8000h overflows, and the code makes it 7FFFh.
     let minus_sin = if sin == i16::MIN { i16::MAX } else { -sin };
-    (high(x, cos).wrapping_add(high(y, minus_sin)), high(x, sin).wrapping_add(high(y, cos)))
+    (
+        high(x, cos).wrapping_add(high(y, minus_sin)),
+        high(x, sin).wrapping_add(high(y, cos)),
+    )
 }
 
 /// `+0B7A9`: which side of a face's midpoint a light at (x, y) is (CH C0h if its x is at or past the
 /// midpoint's, else 40h; CL 0 if its y is, else 80h), matching the face's direction (0 to 3, × 40h): behind it.
 fn faces(x: i16, y: i16, from: (i16, i16), direction: u8) -> bool {
-    let ch: u8 = if x.wrapping_sub(from.0) < 0 { 0x40 } else { 0xC0 };
+    let ch: u8 = if x.wrapping_sub(from.0) < 0 {
+        0x40
+    } else {
+        0xC0
+    };
     let cl: u8 = if y.wrapping_sub(from.1) < 0 { 0x80 } else { 0 };
     ch == direction || cl == direction
 }
@@ -310,8 +379,16 @@ fn faces(x: i16, y: i16, from: (i16, i16), direction: u8) -> bool {
 /// if its x is at or past the camera's, else C0h; CL 80h if its y is, else 0), matching the face's
 /// direction: turned away.
 fn turned_away(x: i16, y: i16, camera: (i16, i16), direction: u8) -> bool {
-    let ch: u8 = if x.wrapping_sub(camera.0) < 0 { 0xC0 } else { 0x40 };
-    let cl: u8 = if y.wrapping_sub(camera.1) < 0 { 0 } else { 0x80 };
+    let ch: u8 = if x.wrapping_sub(camera.0) < 0 {
+        0xC0
+    } else {
+        0x40
+    };
+    let cl: u8 = if y.wrapping_sub(camera.1) < 0 {
+        0
+    } else {
+        0x80
+    };
     ch == direction || cl == direction
 }
 
@@ -341,7 +418,9 @@ impl Lights {
             return self.dark;
         }
         let half = radius >> 1;
-        let Some(past) = distance.checked_sub(half) else { return 0 };
+        let Some(past) = distance.checked_sub(half) else {
+            return 0;
+        };
         let step = (half / 13).max(1);
         let level = past / step + 1;
         if level >= self.most { self.dark } else { level }
@@ -349,9 +428,19 @@ impl Lights {
 
     /// `+0B720` over `lights`, their flags (behind the face) in turn: the least level, carried in `least`
     /// (DS:BAFA); returned, or C8E9 if it reaches the most.
-    fn least(&self, lights: &[(i16, i16, u16)], behind: &[bool], x: i16, y: i16, least: &mut u16) -> u16 {
+    fn least(
+        &self,
+        lights: &[(i16, i16, u16)],
+        behind: &[bool],
+        x: i16,
+        y: i16,
+        least: &mut u16,
+    ) -> u16 {
         for (&(lx, ly, radius), &back) in lights.iter().zip(behind) {
-            let (dx, dy) = (x.wrapping_sub(lx).unsigned_abs(), y.wrapping_sub(ly).unsigned_abs());
+            let (dx, dy) = (
+                x.wrapping_sub(lx).unsigned_abs(),
+                y.wrapping_sub(ly).unsigned_abs(),
+            );
             let (small, large) = if dx <= dy { (dx, dy) } else { (dy, dx) };
             let mut level = self.level((small >> 2).wrapping_add(large), radius);
             if back {
@@ -364,7 +453,11 @@ impl Lights {
                 *least = level;
             }
         }
-        if *least >= self.most { self.reaching } else { *least }
+        if *least >= self.most {
+            self.reaching
+        } else {
+            *least
+        }
     }
 
     /// `+0B6EB`: the light at a point, the least over both lists (`+0B720`, the least carried from the first
@@ -388,9 +481,14 @@ impl Lights {
     /// direction (DS:CCF8): the first corner's level (8.8) and the span to the second's. The lights behind it
     /// (`+0B6AB`, `+0B7A9`) are dimmer; with no direction (-1) or `no_sides` (DS:CB37 = 0Dh), none is.
     pub fn face(&self, corners: [(i16, i16); 2], direction: i16, no_sides: bool) -> (u16, i16) {
-        let middle = (midpoint(corners[0].0, corners[1].0), midpoint(corners[0].1, corners[1].1));
+        let middle = (
+            midpoint(corners[0].0, corners[1].0),
+            midpoint(corners[0].1, corners[1].1),
+        );
         let side = ((direction as u8) << 6) as u8;
-        let behind = |&(x, y, _): &(i16, i16, u16)| direction != -1 && !no_sides && faces(x, y, middle, side);
+        let behind = |&(x, y, _): &(i16, i16, u16)| {
+            direction != -1 && !no_sides && faces(x, y, middle, side)
+        };
         let flags: Vec<bool> = self.near.iter().chain(&self.more).map(behind).collect();
         let first = self.at(&flags, corners[0].0, corners[0].1);
         let second = self.at(&flags, corners[1].0, corners[1].1);
@@ -412,7 +510,8 @@ impl Projection {
     /// `+0E032`: a top and a bottom height at `depth`, as rows from the horizon (16-bit signed, as `imul`
     /// and `idiv` give them).
     pub fn heights(&self, top: i16, bottom: i16, depth: i16) -> (i16, i16) {
-        let scale = |h: i16, focal: i16| ((i32::from(h) * i32::from(focal)) / i32::from(depth)) as i16;
+        let scale =
+            |h: i16, focal: i16| ((i32::from(h) * i32::from(focal)) / i32::from(depth)) as i16;
         (scale(top, self.focal_x), scale(bottom, self.focal_y))
     }
 
@@ -527,7 +626,8 @@ pub fn near_face(
     }
     let mut table = [0xFFFFu16; TABLE + 1];
     table[0] = 0;
-    let fixed = |v: i16| -> i32 { ((i32::from(v) << 12) / i32::from(columns as i16)) as i16 as i32 };
+    let fixed =
+        |v: i16| -> i32 { ((i32::from(v) << 12) / i32::from(columns as i16)) as i16 as i32 };
     let (lateral_step, depth_step) = (fixed(face.lateral_step), fixed(face.depth_step));
     let mut lateral = i32::from(face.lateral) << 12;
     let mut depth = i32::from(face.depth.wrapping_add(30)) << 12;
@@ -540,7 +640,8 @@ pub fn near_face(
     let mut past_right = false;
     for _ in 0..=columns {
         let (l, d) = ((lateral >> 12) as i16, (depth >> 12) as i16);
-        let x = (((i32::from(l) * i32::from(p.focal_x)) / i32::from(d)) as i16).wrapping_add(p.centre);
+        let x =
+            (((i32::from(l) * i32::from(p.focal_x)) / i32::from(d)) as i16).wrapping_add(p.centre);
         if x > clip.right {
             past_right = true;
             break;
@@ -590,8 +691,11 @@ pub fn near_face(
         ((i32::from(b.wrapping_add(p.horizon).wrapping_sub(a)) << 6) / i32::from(divisor)) as i16
     };
     let (top_step, bottom_step) = (slope(top0, t1), slope(bottom0, b1));
-    let light_step =
-        if how.unlit { 0 } else { ((i32::from(light.span) << 8) / i32::from(length.wrapping_add(2))) as u16 };
+    let light_step = if how.unlit {
+        0
+    } else {
+        ((i32::from(light.span) << 8) / i32::from(length.wrapping_add(2))) as u16
+    };
     let mut count = length;
     let over = count.wrapping_add(start).wrapping_sub(clip.right);
     if over > 0 {
@@ -697,24 +801,45 @@ impl Eye<'_> {
     pub fn wall(&mut self, q: &WorldQuad, texture: u16) -> Option<Wall> {
         let c = self.camera;
         let middle = (midpoint(q.x0, q.x1), midpoint(q.y0, q.y1));
-        if self.direction > -1 && !self.no_sides && turned_away(middle.0, middle.1, (c.x, c.y), ((self.direction as u8) << 6) as u8) {
+        if self.direction > -1
+            && !self.no_sides
+            && turned_away(
+                middle.0,
+                middle.1,
+                (c.x, c.y),
+                ((self.direction as u8) << 6) as u8,
+            )
+        {
             return None;
         }
         // Each corner from the camera, turned with it, 30 nearer.
         let seen = |x: i16, y: i16| {
-            let (lateral, depth) = rotate(self.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y));
+            let (lateral, depth) = rotate(
+                self.sines,
+                c.angle,
+                x.wrapping_sub(c.x),
+                y.wrapping_sub(c.y),
+            );
             (lateral, depth.wrapping_sub(30))
         };
         let (top, bottom) = (q.top.wrapping_add(c.z), q.bottom.wrapping_add(c.z));
         let (l0, d0) = seen(q.x0, q.y0);
         let (l1, d1) = seen(q.x1, q.y1);
-        let mut quad = Quad { v: [(l0, top, d0), (l1, top, d1), (l1, bottom, d1), (l0, bottom, d0)] };
+        let mut quad = Quad {
+            v: [
+                (l0, top, d0),
+                (l1, top, d1),
+                (l1, bottom, d1),
+                (l0, bottom, d0),
+            ],
+        };
         let span = quad.clip()?;
         let p = self.projection;
         let (x0, top0) = p.corner(quad.v[0].0, quad.v[0].1, quad.v[0].2.wrapping_add(30))?;
         let (x1, top1) = p.corner(quad.v[1].0, quad.v[1].1, quad.v[1].2.wrapping_add(30))?;
         let low = |v: (i16, i16, i16)| {
-            (((i32::from(v.1) * i32::from(p.focal_y)) / i32::from(v.2.wrapping_add(30))) as i16).wrapping_add(p.horizon)
+            (((i32::from(v.1) * i32::from(p.focal_y)) / i32::from(v.2.wrapping_add(30))) as i16)
+                .wrapping_add(p.horizon)
         };
         let (bottom1, bottom0) = (low(quad.v[2]), low(quad.v[3]));
         if bottom1 <= self.clip.top && bottom0 <= self.clip.top {
@@ -728,7 +853,10 @@ impl Eye<'_> {
         };
         let page = texture / 15 + self.pages;
         let offset = (texture % 15).wrapping_mul(0x1000);
-        let face = Face { corners: [(x0, top0), (x1, top1), (x1, bottom1), (x0, bottom0)], texture: offset };
+        let face = Face {
+            corners: [(x0, top0), (x1, top1), (x1, bottom1), (x0, bottom0)],
+            texture: offset,
+        };
         let near = NearFace {
             left: x0,
             right: x1,
@@ -748,9 +876,18 @@ impl Eye<'_> {
         } else if let Some(level) = self.given_light.take() {
             Some((u16::from(level) << 8, 0))
         } else {
-            Some(self.lights.face([(q.x0, q.y0), (q.x1, q.y1)], self.direction, self.no_sides))
+            Some(
+                self.lights
+                    .face([(q.x0, q.y0), (q.x1, q.y1)], self.direction, self.no_sides),
+            )
         };
-        Some(Wall { face, page, span, near, light })
+        Some(Wall {
+            face,
+            page,
+            span,
+            near,
+            light,
+        })
     }
 }
 
@@ -786,27 +923,64 @@ impl Painter<'_> {
             return;
         }
         let (level, span) = wall.light.unwrap_or((0, 0));
-        let Some((mut s, _)) = Stepper::new(&wall.face, span) else { return };
+        let Some((mut s, _)) = Stepper::new(&wall.face, span) else {
+            return;
+        };
         let Some(page) = self.pages.get(usize::from(wall.page)) else {
             crate::unported("a texture past the level's (its EMS page)");
             return;
         };
         let texture = Segment { bytes: page };
-        let how = Drawing { transparent, unlit: self.unlit };
+        let how = Drawing {
+            transparent,
+            unlit: self.unlit,
+        };
         if wall.near.depth as u16 <= 500 {
-            let mut light = Light { level, span, dither: self.dither, tables: TABLES };
+            let mut light = Light {
+                level,
+                span,
+                dither: self.dither,
+                tables: TABLES,
+            };
             let mut dither = Dither::default();
             let p = (&self.projection, &self.clip);
-            near_face(self.buffer, &texture, &wall.near, p.0, p.1, placing, how, &mut light, &mut dither, self.near_depth);
+            near_face(
+                self.buffer,
+                &texture,
+                &wall.near,
+                p.0,
+                p.1,
+                placing,
+                how,
+                &mut light,
+                &mut dither,
+                self.near_depth,
+            );
             return;
         }
         (s.span, s.first, s.tables, s.light) = (wall.span.span, wall.span.first, TABLES, level);
         while let Some(step) = s.next(&self.clip, self.unlit, transparent) {
             match step {
-                Step::Dark { x, top, bottom } => dark_column(self.buffer, x, top, bottom, &self.clip, self.dark),
-                Step::Column { x, top, bottom, texture_column, light } => {
+                Step::Dark { x, top, bottom } => {
+                    dark_column(self.buffer, x, top, bottom, &self.clip, self.dark)
+                }
+                Step::Column {
+                    x,
+                    top,
+                    bottom,
+                    texture_column,
+                    light,
+                } => {
                     let start = wall.face.texture.wrapping_add(texture_column);
-                    let c = Column { x, top, bottom, start, column: placing.row, light, height: placing.height };
+                    let c = Column {
+                        x,
+                        top,
+                        bottom,
+                        start,
+                        column: placing.row,
+                        light,
+                        height: placing.height,
+                    };
                     let mut dither = Dither { other: light };
                     if column(self.buffer, &texture, &c, &self.clip, how, &mut dither) {
                         break;
@@ -862,7 +1036,10 @@ pub fn sprite(
         top = clip.top;
         y0 = (d as u16).wrapping_mul(y_step);
     }
-    let over = top.wrapping_add(height).wrapping_sub(1).wrapping_sub(clip.bottom);
+    let over = top
+        .wrapping_add(height)
+        .wrapping_sub(1)
+        .wrapping_sub(clip.bottom);
     if over > 0 {
         height = height.wrapping_sub(over);
         if height <= 0 {
@@ -878,7 +1055,10 @@ pub fn sprite(
         left = clip.left;
         x0 = (d as u16).wrapping_mul(x_step);
     }
-    let over = left.wrapping_add(width).wrapping_sub(1).wrapping_sub(clip.right);
+    let over = left
+        .wrapping_add(width)
+        .wrapping_sub(1)
+        .wrapping_sub(clip.right);
     if over > 0 {
         width = width.wrapping_sub(over);
         if width <= 0 {
@@ -886,7 +1066,11 @@ pub fn sprite(
         }
     }
     let first = u16::from((x0 >> 8) as u8);
-    let start = if mirrored { stride.wrapping_sub(first).wrapping_sub(1) } else { first } as i32;
+    let start = if mirrored {
+        stride.wrapping_sub(first).wrapping_sub(1)
+    } else {
+        first
+    } as i32;
     let mut y_acc = y0;
     for r in 0..usize::from(height as u8) {
         let row = i32::from((y_acc >> 8) as u8) * i32::from(row_bytes);
@@ -905,7 +1089,8 @@ pub fn sprite(
                 let window = u16::from_be_bytes([byte(at), byte(at + 1)]);
                 let texel = (window >> ((16 - u16::from(bits) - (bit & 7)) & 0x0F)) as u8 & mask;
                 if !(transparent && texel == 0) {
-                    let colour = light.map_or(texel, |t| t.get(usize::from(texel)).copied().unwrap_or(0));
+                    let colour =
+                        light.map_or(texel, |t| t.get(usize::from(texel)).copied().unwrap_or(0));
                     if let Some(p) = buffer.get_mut(to + j) {
                         *p = colour;
                     }
@@ -918,9 +1103,13 @@ pub fn sprite(
         let (mut column, mut x_acc) = (start, x0);
         let to = (top as usize + r) * WIDTH + left as usize;
         for j in 0..width as usize {
-            let texel = pixels.get((row + column).max(0) as usize).copied().unwrap_or(0);
+            let texel = pixels
+                .get((row + column).max(0) as usize)
+                .copied()
+                .unwrap_or(0);
             if !(transparent && texel == 0) {
-                let colour = light.map_or(texel, |t| t.get(usize::from(texel)).copied().unwrap_or(0));
+                let colour =
+                    light.map_or(texel, |t| t.get(usize::from(texel)).copied().unwrap_or(0));
                 if let Some(p) = buffer.get_mut(to + j) {
                     *p = colour;
                 }
@@ -928,7 +1117,11 @@ pub fn sprite(
             let before = (x_acc >> 8) as u8;
             x_acc = x_acc.wrapping_add(x_step);
             let moved = ((x_acc >> 8) as u8).wrapping_sub(before);
-            let moved = if x_step < 0x100 || moved == 1 { i32::from(moved) } else { i32::from(moved as i8) };
+            let moved = if x_step < 0x100 || moved == 1 {
+                i32::from(moved)
+            } else {
+                i32::from(moved as i8)
+            };
             column += if mirrored { -moved } else { moved };
         }
         y_acc = y_acc.wrapping_add(y_step);
@@ -1021,7 +1214,10 @@ struct Look {
 /// 3; the same for a face that faces no way (+20h); a diagonal's (+40h).
 const SIDES: u32 = 0x4914A;
 /// How a texture is placed unless a cell says otherwise (CS:AA9E, AAA0): all 64 rows, from the first.
-const PLACED: Placing = Placing { height: 0x40, row: 0 };
+const PLACED: Placing = Placing {
+    height: 0x40,
+    row: 0,
+};
 /// The page frame's segment's high byte (DS:9031: the frame is at E000h).
 const PAGE_FRAME_HIGH: u8 = 0xE0;
 /// Raised platforms' textures' offsets (DS:CC74, words, & 3Fh) and heights (DS:CC94, bytes): nothing writes
@@ -1203,7 +1399,11 @@ impl<'a, 'b> Walk<'a, 'b> {
 
     /// The last side as the walk left it.
     pub fn side_left(&self) -> Side {
-        Side { kind: self.kind, direction: self.direction, diagonal: self.diagonal }
+        Side {
+            kind: self.kind,
+            direction: self.direction,
+            diagonal: self.diagonal,
+        }
     }
 
     pub fn new(cells: Cells<'a>, eye: Eye<'a>, painter: Painter<'b>) -> Walk<'a, 'b> {
@@ -1311,7 +1511,12 @@ impl<'a, 'b> Walk<'a, 'b> {
         if self.cells.flags & 4 != 0 {
             crate::unported("the second layer's walls (world_flags & 4, +0CA7B)");
         }
-        let floor = self.cells.floor.get(usize::from(at / 2)).copied().unwrap_or(0);
+        let floor = self
+            .cells
+            .floor
+            .get(usize::from(at / 2))
+            .copied()
+            .unwrap_or(0);
         if floor & 0xFF != 0 {
             self.floor_flat(at, floor);
         }
@@ -1335,7 +1540,13 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// The floor's rows then cover the sides but where the floor is a chasm.
     fn pits(&mut self, at: u16) {
         let limit = self.cells.floor_limit;
-        let floor = |at: u16| self.cells.floor.get(usize::from(at / 2)).copied().unwrap_or(0);
+        let floor = |at: u16| {
+            self.cells
+                .floor
+                .get(usize::from(at / 2))
+                .copied()
+                .unwrap_or(0)
+        };
         if floor(at) >= limit {
             let word = self.cells.word(at);
             let [lo, hi] = word.to_le_bytes();
@@ -1344,14 +1555,24 @@ impl<'a, 'b> Walk<'a, 'b> {
             }
             return;
         }
-        let east_west = if self.cell.0 < self.camera_cell.0 { (1, 2) } else { (3, 0xFFFE) };
-        let north_south = if self.cell.1 < self.camera_cell.1 { (2, 0x100) } else { (0, 0xFF00) };
+        let east_west = if self.cell.0 < self.camera_cell.0 {
+            (1, 2)
+        } else {
+            (3, 0xFFFE)
+        };
+        let north_south = if self.cell.1 < self.camera_cell.1 {
+            (2, 0x100)
+        } else {
+            (0, 0xFF00)
+        };
         for (raised, (side, step)) in [(false, east_west), (true, north_south)] {
             let next = floor(at.wrapping_add(step));
             if next < limit {
                 continue;
             }
-            let chasm = ((next >> 8) as u8).wrapping_sub(PAGE_FRAME_HIGH).wrapping_sub(0x0C);
+            let chasm = ((next >> 8) as u8)
+                .wrapping_sub(PAGE_FRAME_HIGH)
+                .wrapping_sub(0x0C);
             let Some(&texture) = self.cells.chasm_walls.get(usize::from(chasm)) else {
                 crate::unported("a chasm past the three (+0D0D4 reads on past DS:C92F)");
                 continue;
@@ -1373,11 +1594,19 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.cap = 10000;
         let word = self.word(at);
         if word != 0 {
-            let (side, step) = if self.cell.1 < self.camera_cell.1 { (2, 0x100) } else { (0, 0xFF00) };
+            let (side, step) = if self.cell.1 < self.camera_cell.1 {
+                (2, 0x100)
+            } else {
+                (0, 0xFF00)
+            };
             self.handled = 0;
             self.side(at, step, side);
             if self.handled != 1 {
-                let (side, step) = if self.cell.0 < self.camera_cell.0 { (1, 2) } else { (3, 0xFFFE) };
+                let (side, step) = if self.cell.0 < self.camera_cell.0 {
+                    (1, 2)
+                } else {
+                    (3, 0xFFFE)
+                };
                 self.side(at, step, side);
                 if self.handled as i8 > 1 {
                     // +0CB9D: a raised platform's top seen from above, or its bottom from below.
@@ -1440,7 +1669,8 @@ impl<'a, 'b> Walk<'a, 'b> {
                     && let Some(f) = &mut self.found
                 {
                     let middle = |c: u16| (c << 7).wrapping_add(0x40);
-                    f.wakes.push((middle(self.cell.0), middle(self.cell.1), lo, at));
+                    f.wakes
+                        .push((middle(self.cell.0), middle(self.cell.1), lo, at));
                 }
                 // +0CF96: a creature's place (bit 1: its wake, above), else a flat.
                 if hi & 2 == 0 {
@@ -1525,7 +1755,11 @@ impl<'a, 'b> Walk<'a, 'b> {
         let c = self.eye.camera;
         let near = ((c.x as u16) >> 7).abs_diff(x) <= 2 && ((c.y as u16) >> 7).abs_diff(y) <= 2;
         let state = hi & 0x0F;
-        let (step, mut closing) = if !near && state & 1 != 0 { (-1i8, 1u8) } else { (1, 0) };
+        let (step, mut closing) = if !near && state & 1 != 0 {
+            (-1i8, 1u8)
+        } else {
+            (1, 0)
+        };
         if !near && state & 1 == 0 {
             self.door_sounds.push((false, at));
         }
@@ -1556,7 +1790,10 @@ impl<'a, 'b> Walk<'a, 'b> {
             if self.cells.flags & 4 != 0 {
                 lower = lower.wrapping_mul(4).wrapping_sub(8);
             }
-            (self.top, self.bottom) = (self.top.wrapping_sub(lower), self.bottom.wrapping_sub(lower));
+            (self.top, self.bottom) = (
+                self.top.wrapping_sub(lower),
+                self.bottom.wrapping_sub(lower),
+            );
         }
         self.quad(lo & 0x3F, side);
         self.placing = PLACED;
@@ -1598,14 +1835,26 @@ impl<'a, 'b> Walk<'a, 'b> {
             // +0D344: a swinging door (kind 0) turned on its first edge by (amount + 1) x 16.
             if self.door == 0 {
                 let angle = (self.open + 1) << 4;
-                let (dx, dy) = rotate(self.eye.sines, angle, x1.wrapping_sub(x0), y1.wrapping_sub(y0));
+                let (dx, dy) = rotate(
+                    self.eye.sines,
+                    angle,
+                    x1.wrapping_sub(x0),
+                    y1.wrapping_sub(y0),
+                );
                 (x1, y1) = (x0.wrapping_add(dx), y0.wrapping_add(dy));
             }
             (self.moving, self.direction) = (false, -1);
         }
         self.eye.direction = self.direction;
         self.eye.no_sides = self.kind == 0xD;
-        let q = WorldQuad { x0, y0, x1, y1, top: self.top, bottom: self.bottom };
+        let q = WorldQuad {
+            x0,
+            y0,
+            x1,
+            y1,
+            top: self.top,
+            bottom: self.bottom,
+        };
         if let Some(mut wall) = self.eye.wall(&q, u16::from(texture.wrapping_sub(1))) {
             self.found_face(&wall);
             if self.raised {
@@ -1616,7 +1865,8 @@ impl<'a, 'b> Walk<'a, 'b> {
             if self.kind == 0xB && self.door as i8 >= 1 && self.open != 0 {
                 crate::unported("an open door's texture (+0BAF3)");
             }
-            self.painter.wall(&wall, self.transparent != 0, self.placing);
+            self.painter
+                .wall(&wall, self.transparent != 0, self.placing);
         }
         self.transparent = 0;
     }
@@ -1631,7 +1881,10 @@ impl<'a, 'b> Walk<'a, 'b> {
         let offset = program.u16s(BOX_OFFSETS + at as u32, 1)[0] & 0x3F;
         let thickness = u32::from((hi >> 3) & 0x0F);
         let height = u16::from(program.bytes(BOX_TEXTURE_HEIGHTS + thickness, 1)[0]);
-        self.placing = Placing { height, row: 0x40u16.wrapping_sub(height.wrapping_add(offset)) };
+        self.placing = Placing {
+            height,
+            row: 0x40u16.wrapping_sub(height.wrapping_add(offset)),
+        };
         (self.box_bottom, self.box_top) = (bottom, top);
         (self.top, self.bottom) = (top.wrapping_neg(), bottom.wrapping_neg());
         let byte = |table: &[u8], i: u8| table.get(usize::from(i)).copied().unwrap_or(0);
@@ -1653,8 +1906,17 @@ impl<'a, 'b> Walk<'a, 'b> {
         let program = rrc_runtime::original::program();
         let z = height.wrapping_neg();
         let (x0, y0) = ((self.cell.0 << 7) as i16, (self.cell.1 << 7) as i16);
-        let (ya, yb) = if below { (y0, y0.wrapping_add(128)) } else { (y0.wrapping_add(128), y0) };
-        let corners = [(x0, ya), (x0.wrapping_add(128), ya), (x0.wrapping_add(128), yb), (x0, yb)];
+        let (ya, yb) = if below {
+            (y0, y0.wrapping_add(128))
+        } else {
+            (y0.wrapping_add(128), y0)
+        };
+        let corners = [
+            (x0, ya),
+            (x0.wrapping_add(128), ya),
+            (x0.wrapping_add(128), yb),
+            (x0, yb),
+        ];
         let index = self.cap_texture.wrapping_sub(1);
         let page = usize::from(index / 15 + self.eye.pages);
         let offset = usize::from(index % 15) * 0x1000;
@@ -1668,19 +1930,31 @@ impl<'a, 'b> Walk<'a, 'b> {
         let mut all_near = true;
         let mut vertices = [crate::polygons::Vertex::default(); 4];
         for (i, &(x, y)) in corners.iter().enumerate() {
-            let (lateral, depth) = rotate(self.eye.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y));
+            let (lateral, depth) = rotate(
+                self.eye.sines,
+                c.angle,
+                x.wrapping_sub(c.x),
+                y.wrapping_sub(c.y),
+            );
             let d = depth.wrapping_sub(30);
             if d.wrapping_sub(near) >= 0 {
                 all_near = false;
             }
-            vertices[i] =
-                crate::polygons::Vertex { x: lateral, y: z.wrapping_add(c.z), d, u: places[2 * i], v: places[2 * i + 1] };
+            vertices[i] = crate::polygons::Vertex {
+                x: lateral,
+                y: z.wrapping_add(c.z),
+                d,
+                u: places[2 * i],
+                v: places[2 * i + 1],
+            };
         }
         if all_near {
             return;
         }
         let (p, clip) = (self.painter.projection, self.painter.clip);
-        let half = |a: i16, b: i16| ((b.wrapping_sub(a).wrapping_add(1) as u16 >> 1) as i16).wrapping_sub(1);
+        let half = |a: i16, b: i16| {
+            ((b.wrapping_sub(a).wrapping_add(1) as u16 >> 1) as i16).wrapping_sub(1)
+        };
         let screen = crate::polygons::Screen {
             focal_x: p.focal_x,
             focal_y: p.focal_y,
@@ -1703,10 +1977,17 @@ impl<'a, 'b> Walk<'a, 'b> {
     fn listed(&mut self, k: usize, l: &Listed) {
         let mut l = *l;
         let mut wrote = false;
-        let mut look = Look { mirrored: l.flags & 2 != 0, scale: l.scale, ..Look::default() };
+        let mut look = Look {
+            mirrored: l.flags & 2 != 0,
+            scale: l.scale,
+            ..Look::default()
+        };
         if l.state & 0xC0 != 0xC0 {
             let records = self.sprites.as_ref().map_or(&[][..], |s| s.records);
-            let flags = records.get(5 * usize::from(l.state) + 3).copied().unwrap_or(0);
+            let flags = records
+                .get(5 * usize::from(l.state) + 3)
+                .copied()
+                .unwrap_or(0);
             if flags & 2 != 0 {
                 crate::unported("+0E37F after a listed flat (its record's flag 2)");
             }
@@ -1773,7 +2054,12 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// +0Ch + 2 × frame) unpacked (`+05B65`, +4 bytes a row), +0Ah bits a pixel through its colours (+4Ch) and,
     /// unless unlit, the light at its place (`+0B6EB`), colour 0 left out (`+078A8`).
     fn cfa(&mut self, k: usize, l: &Listed, picture: &[u8], look: &Look) {
-        let word = |at: usize| u16::from_le_bytes([picture.get(at).copied().unwrap_or(0), picture.get(at + 1).copied().unwrap_or(0)]);
+        let word = |at: usize| {
+            u16::from_le_bytes([
+                picture.get(at).copied().unwrap_or(0),
+                picture.get(at + 1).copied().unwrap_or(0),
+            ])
+        };
         let scaled = |v: u16, by: u32| ((u32::from(v) * by) >> 8) as u16;
         let mut height = word(2);
         if look.scale != 0 {
@@ -1784,7 +2070,11 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
         let c = self.eye.camera;
         let (x, z, y) = l.at;
-        let (rx, rz, ry) = (x.wrapping_sub(c.x), z.wrapping_sub(height as i16).wrapping_add(c.z), y.wrapping_sub(c.y));
+        let (rx, rz, ry) = (
+            x.wrapping_sub(c.x),
+            z.wrapping_sub(height as i16).wrapping_add(c.z),
+            y.wrapping_sub(c.y),
+        );
         let (lateral, depth) = rotate(self.eye.sines, c.angle, rx, ry);
         if depth <= 20 {
             return;
@@ -1792,7 +2082,11 @@ impl<'a, 'b> Walk<'a, 'b> {
         let p = self.painter.projection;
         let (sx, sy) = p.heights(lateral.wrapping_add(l.lateral), rz, depth);
         let (mut left, top) = (sx.wrapping_add(p.centre), sy.wrapping_add(p.horizon));
-        let depth = if look.quarter { ((depth as u16) >> 2) as i16 } else { depth };
+        let depth = if look.quarter {
+            ((depth as u16) >> 2) as i16
+        } else {
+            depth
+        };
         let mut width = word(0);
         if look.scale != 0 {
             width = scaled(width, u32::from(look.scale));
@@ -1830,10 +2124,26 @@ impl<'a, 'b> Walk<'a, 'b> {
             light.map(<[u8]>::to_vec)
         } else {
             let colours = picture.get(0x4C..0x4C + (1usize << bits)).unwrap_or(&[]);
-            Some(colours.iter().map(|&c| light.map_or(c, |t| t.get(usize::from(c)).copied().unwrap_or(0))).collect())
+            Some(
+                colours
+                    .iter()
+                    .map(|&c| light.map_or(c, |t| t.get(usize::from(c)).copied().unwrap_or(0)))
+                    .collect(),
+            )
         };
         let size = (word(0), word(2));
-        sprite(self.painter.buffer, &pixels, size, (left, top), (sw, sh), &clip, true, look.mirrored, table.as_deref(), bits);
+        sprite(
+            self.painter.buffer,
+            &pixels,
+            size,
+            (left, top),
+            (sw, sh),
+            &clip,
+            true,
+            look.mirrored,
+            table.as_deref(),
+            bits,
+        );
     }
 
     /// `+0CFBA` from `+0C9FF` (ES the floor): a flat on the floor, its record tested by the map's low byte (as
@@ -1843,7 +2153,11 @@ impl<'a, 'b> Walk<'a, 'b> {
         let map = self.cells.word(at);
         let [lo, hi] = map.to_le_bytes();
         let (index, height) = if map as i16 > 0 {
-            let height = if lo != hi { self.cells.box_heights(hi).2 } else { self.cells.wall_height };
+            let height = if lo != hi {
+                self.cells.box_heights(hi).2
+            } else {
+                self.cells.wall_height
+            };
             ((floor as u8).wrapping_sub(1), height)
         } else {
             (floor as u8, 0)
@@ -1871,18 +2185,31 @@ impl<'a, 'b> Walk<'a, 'b> {
             return;
         }
         let c = self.eye.camera;
-        let (x, y) = (((self.cell.0 << 7) + 0x40) as i16, ((self.cell.1 << 7) + 0x40) as i16);
-        let (lateral, depth) = rotate(self.eye.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y));
+        let (x, y) = (
+            ((self.cell.0 << 7) + 0x40) as i16,
+            ((self.cell.1 << 7) + 0x40) as i16,
+        );
+        let (lateral, depth) = rotate(
+            self.eye.sines,
+            c.angle,
+            x.wrapping_sub(c.x),
+            y.wrapping_sub(c.y),
+        );
         if depth <= 20 || (lateral.unsigned_abs() >= 3000 && (depth as u16) < 500) {
             return;
         }
         // +0D18E
         let n = u16::from(index).wrapping_add(base);
-        let Some(picture) = pictures.get(usize::from(n.wrapping_sub(base))).filter(|_| n >= base) else {
+        let Some(picture) = pictures
+            .get(usize::from(n.wrapping_sub(base)))
+            .filter(|_| n >= base)
+        else {
             return;
         };
         let flags = record(n, 3);
-        let mut z = height.wrapping_neg().wrapping_add(i16::from(record(n, 0) as i8));
+        let mut z = height
+            .wrapping_neg()
+            .wrapping_add(i16::from(record(n, 0) as i8));
         if flags & 0x20 != 0 {
             z = z.wrapping_sub(self.cells.wall_height);
         }
@@ -1899,7 +2226,11 @@ impl<'a, 'b> Walk<'a, 'b> {
             return;
         }
         // +0C746
-        let (rx, rz, ry) = (x.wrapping_sub(c.x), z.wrapping_add(c.z), y.wrapping_sub(c.y));
+        let (rx, rz, ry) = (
+            x.wrapping_sub(c.x),
+            z.wrapping_add(c.z),
+            y.wrapping_sub(c.y),
+        );
         let (lateral, mut depth) = rotate(self.eye.sines, c.angle, rx, ry);
         if depth <= 20 {
             return;
@@ -1910,7 +2241,12 @@ impl<'a, 'b> Walk<'a, 'b> {
         if flags & 4 != 0 {
             depth = ((depth as u16) >> 2) as i16;
         }
-        let word = |at: usize| u16::from_le_bytes([bytes.get(at).copied().unwrap_or(0), bytes.get(at + 1).copied().unwrap_or(0)]);
+        let word = |at: usize| {
+            u16::from_le_bytes([
+                bytes.get(at).copied().unwrap_or(0),
+                bytes.get(at + 1).copied().unwrap_or(0),
+            ])
+        };
         let (mut w, mut h) = (word(4), word(6));
         let size = (w, h);
         if flags & 0x40 != 0 {
@@ -1923,7 +2259,10 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
         left = left.wrapping_sub(((sw as u16) >> 1) as i16);
         top = top.wrapping_sub(sh);
-        let clip = Clip { bottom: self.painter.clip.bottom.wrapping_sub(1), ..self.painter.clip };
+        let clip = Clip {
+            bottom: self.painter.clip.bottom.wrapping_sub(1),
+            ..self.painter.clip
+        };
         if left.wrapping_add(sw) <= clip.left
             || left.wrapping_sub(sw) >= clip.right
             || top >= clip.bottom
@@ -1934,7 +2273,15 @@ impl<'a, 'b> Walk<'a, 'b> {
         // +0C4BB: a still flat (DS:D7DE's record) only if its record's flags bit 0 or its +1 byte.
         if self.cells.flags2 & 0x400 != 0 || flags & 1 != 0 || record(n, 1) != 0 {
             let number = n as u8;
-            self.pick_test((left, top, sw, sh), Pick::Flat { x: x as u16, z, y: y as u16, number });
+            self.pick_test(
+                (left, top, sw, sh),
+                Pick::Flat {
+                    x: x as u16,
+                    z,
+                    y: y as u16,
+                    number,
+                },
+            );
         }
         if !self.painter.paint {
             return;
@@ -1946,7 +2293,18 @@ impl<'a, 'b> Walk<'a, 'b> {
             lights.get(level * 256..level * 256 + 256)
         };
         let pixels = bytes.get(12..).unwrap_or(&[]);
-        sprite(self.painter.buffer, pixels, size, (left, top), (sw, sh), &clip, true, false, light, 8);
+        sprite(
+            self.painter.buffer,
+            pixels,
+            size,
+            (left, top),
+            (sw, sh),
+            &clip,
+            true,
+            false,
+            light,
+            8,
+        );
         if flags & 2 != 0 {
             crate::unported("a flat's +0E37F (its record's flag 2)");
         }
@@ -1963,7 +2321,10 @@ pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
         return copy_shaken(buffer, screen, clip, shift);
     }
     for y in clip.top.max(0) as usize..=clip.bottom.max(0) as usize {
-        let (from, to) = (y * WIDTH + clip.left.max(0) as usize, y * WIDTH + clip.right.max(0) as usize + 1);
+        let (from, to) = (
+            y * WIDTH + clip.left.max(0) as usize,
+            y * WIDTH + clip.right.max(0) as usize + 1,
+        );
         if let (Some(src), Some(_)) = (buffer.get(from..to), screen.get(from..to)) {
             screen[from..to].copy_from_slice(src);
         }
@@ -1974,7 +2335,11 @@ pub fn copy(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
 fn copy_shaken(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
     let cl = u32::from(shift.unsigned_abs());
     let half = (1u16.checked_shl(cl).unwrap_or(0) >> 1) as i16;
-    let (offset, block_step, row_shift) = if shift < 0 { (-half, 320u16, 0xFFFFu16) } else { (half, 0xFEC0, 1) };
+    let (offset, block_step, row_shift) = if shift < 0 {
+        (-half, 320u16, 0xFFFFu16)
+    } else {
+        (half, 0xFEC0, 1)
+    };
     let shr = |v: i16| (v as u16).checked_shr(cl).unwrap_or(0);
     let rows = shr(clip.bottom.wrapping_sub(clip.top).wrapping_add(1));
     let bytes = usize::from(shr(clip.right.wrapping_sub(clip.left).wrapping_add(1)) >> 2) * 4;
@@ -1990,11 +2355,17 @@ fn copy_shaken(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
                 if di < end {
                     for i in 0..bytes {
                         let from = usize::from(si.wrapping_add(i as u16));
-                        if let (Some(&p), Some(to)) = (buffer.get(from), screen.get_mut(usize::from(di.wrapping_add(i as u16)))) {
+                        if let (Some(&p), Some(to)) = (
+                            buffer.get(from),
+                            screen.get_mut(usize::from(di.wrapping_add(i as u16))),
+                        ) {
                             *to = p;
                         }
                     }
-                    (di, si) = (di.wrapping_add(bytes as u16).wrapping_add(block_step), si.wrapping_add(bytes as u16));
+                    (di, si) = (
+                        di.wrapping_add(bytes as u16).wrapping_add(block_step),
+                        si.wrapping_add(bytes as u16),
+                    );
                     if di >= end {
                         break;
                     }
@@ -2003,7 +2374,10 @@ fn copy_shaken(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
                     si = si.wrapping_add(bytes as u16);
                 }
             }
-            (di, si) = (row_di.wrapping_add(WIDTH as u16), row_si.wrapping_add(WIDTH as u16));
+            (di, si) = (
+                row_di.wrapping_add(WIDTH as u16),
+                row_si.wrapping_add(WIDTH as u16),
+            );
         }
         di = di.wrapping_add(row_shift);
     }
@@ -2017,14 +2391,32 @@ mod tests {
     fn a_quad_behind_the_near_plane_is_cut_there() {
         // Its first corner 10 behind the plane, its second 10 in front, 20 to the right: cut at lateral 10,
         // pushed out to 35, leaving 15 of the 20: 48/64 of the texture, its end.
-        let mut q = Quad { v: [(0, -50, -8), (20, -50, 12), (20, 50, 12), (0, 50, -8)] };
+        let mut q = Quad {
+            v: [(0, -50, -8), (20, -50, 12), (20, 50, 12), (0, 50, -8)],
+        };
         let span = q.clip().unwrap();
         assert_eq!(q.v[0], (35, -50, 2), "the cut corner pushed out to 35");
         assert_eq!(q.v[3], (35, 50, 2));
-        assert_eq!(span, Span { span: 0xC00, first: 0x400 });
-        let mut whole = Quad { v: [(0, 0, 5), (20, 0, 9), (20, 0, 9), (0, 0, 5)] };
-        assert_eq!(whole.clip(), Some(Span { span: 0x1000, first: 0 }));
-        let mut behind = Quad { v: [(0, 0, 1), (20, 0, 2), (20, 0, 2), (0, 0, 1)] };
+        assert_eq!(
+            span,
+            Span {
+                span: 0xC00,
+                first: 0x400
+            }
+        );
+        let mut whole = Quad {
+            v: [(0, 0, 5), (20, 0, 9), (20, 0, 9), (0, 0, 5)],
+        };
+        assert_eq!(
+            whole.clip(),
+            Some(Span {
+                span: 0x1000,
+                first: 0
+            })
+        );
+        let mut behind = Quad {
+            v: [(0, 0, 1), (20, 0, 2), (20, 0, 2), (0, 0, 1)],
+        };
         assert_eq!(behind.clip(), None);
     }
 
@@ -2036,8 +2428,17 @@ mod tests {
         sines[256] = 0;
         // At angle 0: x' = hi(2x × cos) = x / 2, y' = hi(2y × cos) = y / 2.
         assert_eq!(rotate(&sines, 0, 100, -60), (50, -30));
-        let p = Projection { focal_x: 160, focal_y: 160, centre: 160, horizon: 73 };
-        assert_eq!(p.corner(10, -50, 30), Some((160 + 160, 73 - 266)), "pushed out to 30 at the near plane");
+        let p = Projection {
+            focal_x: 160,
+            focal_y: 160,
+            centre: 160,
+            horizon: 73,
+        };
+        assert_eq!(
+            p.corner(10, -50, 30),
+            Some((160 + 160, 73 - 266)),
+            "pushed out to 30 at the near plane"
+        );
         assert_eq!(p.corner(4000, 0, 100), None);
     }
 
@@ -2058,43 +2459,121 @@ mod tests {
     fn a_flat_is_scaled_by_its_steps() {
         // A 2 x 2 picture (1, 0 / 3, 4) at 4 x 4: each texel 2 x 2 (8.8 steps of 128), its 0 left out; from
         // the right when mirrored; through a light table that adds 16.
-        let clip = Clip { left: 0, top: 0, right: 319, bottom: 145 };
+        let clip = Clip {
+            left: 0,
+            top: 0,
+            right: 319,
+            bottom: 145,
+        };
         let mut buffer = vec![9u8; WIDTH * 8];
-        sprite(&mut buffer, &[1, 0, 3, 4], (2, 2), (10, 1), (4, 4), &clip, true, false, None, 8);
+        sprite(
+            &mut buffer,
+            &[1, 0, 3, 4],
+            (2, 2),
+            (10, 1),
+            (4, 4),
+            &clip,
+            true,
+            false,
+            None,
+            8,
+        );
         let row = |b: &[u8], y: usize| b[y * WIDTH + 10..y * WIDTH + 14].to_vec();
-        assert_eq!((row(&buffer, 1), row(&buffer, 3)), (vec![1, 1, 9, 9], vec![3, 3, 4, 4]));
+        assert_eq!(
+            (row(&buffer, 1), row(&buffer, 3)),
+            (vec![1, 1, 9, 9], vec![3, 3, 4, 4])
+        );
         let table: Vec<u8> = (0..=255u8).map(|t| t.wrapping_add(16)).collect();
         let mut mirrored = vec![9u8; WIDTH * 8];
-        sprite(&mut mirrored, &[1, 0, 3, 4], (2, 2), (10, 1), (4, 4), &clip, true, true, Some(&table), 8);
+        sprite(
+            &mut mirrored,
+            &[1, 0, 3, 4],
+            (2, 2),
+            (10, 1),
+            (4, 4),
+            &clip,
+            true,
+            true,
+            Some(&table),
+            8,
+        );
         assert_eq!(row(&mirrored, 4), vec![20, 20, 19, 19]);
         // Clipped at the left: the steps start where the clip cuts.
         let mut clipped = vec![9u8; WIDTH * 8];
-        sprite(&mut clipped, &[1, 2, 3, 4], (2, 2), (-1, 1), (4, 4), &clip, true, false, None, 8);
+        sprite(
+            &mut clipped,
+            &[1, 2, 3, 4],
+            (2, 2),
+            (-1, 1),
+            (4, 4),
+            &clip,
+            true,
+            false,
+            None,
+            8,
+        );
         assert_eq!(clipped[WIDTH..WIDTH + 3].to_vec(), vec![1, 2, 2]);
     }
 
     #[test]
     fn a_cfa_frame_is_unpacked_by_runs() {
         // 2 bytes copied (01h: 1 + 1), then 3 of 7 (82h: 2 + 1).
-        assert_eq!(unpack(&[0x01, 0xAA, 0xBB, 0x82, 0x07], 5), vec![0xAA, 0xBB, 7, 7, 7]);
+        assert_eq!(
+            unpack(&[0x01, 0xAA, 0xBB, 0x82, 0x07], 5),
+            vec![0xAA, 0xBB, 7, 7, 7]
+        );
     }
 
     #[test]
     fn a_packed_picture_reads_its_pixels_high_bits_first() {
         // 3 x 1 at 3 bits a pixel: 101 000 011 (then 0000000): pixels 5, 0, 3; through colours that add 40.
-        let clip = Clip { left: 0, top: 0, right: 319, bottom: 145 };
+        let clip = Clip {
+            left: 0,
+            top: 0,
+            right: 319,
+            bottom: 145,
+        };
         let colours: Vec<u8> = (0..8u8).map(|c| c + 40).collect();
         let mut buffer = vec![9u8; WIDTH * 4];
-        sprite(&mut buffer, &[0b1010_0001, 0b1000_0000], (3, 1), (0, 0), (3, 1), &clip, true, false, Some(&colours), 3);
+        sprite(
+            &mut buffer,
+            &[0b1010_0001, 0b1000_0000],
+            (3, 1),
+            (0, 0),
+            (3, 1),
+            &clip,
+            true,
+            false,
+            Some(&colours),
+            3,
+        );
         assert_eq!(buffer[..3].to_vec(), vec![45, 9, 43], "its 0 left out");
         let mut mirrored = vec![9u8; WIDTH * 4];
-        sprite(&mut mirrored, &[0b1010_0001, 0b1000_0000], (3, 1), (0, 0), (3, 1), &clip, true, true, Some(&colours), 3);
+        sprite(
+            &mut mirrored,
+            &[0b1010_0001, 0b1000_0000],
+            (3, 1),
+            (0, 0),
+            (3, 1),
+            &clip,
+            true,
+            true,
+            Some(&colours),
+            3,
+        );
         assert_eq!(mirrored[..3].to_vec(), vec![43, 9, 45]);
     }
 
     #[test]
     fn a_face_is_lit_by_the_nearest_light() {
-        let lights = Lights { near: vec![(0, 0, 1300)], more: vec![], most: 13, reaching: 13, dark: 14, behind: 8 };
+        let lights = Lights {
+            near: vec![(0, 0, 1300)],
+            more: vec![],
+            most: 13,
+            reaching: 13,
+            dark: 14,
+            behind: 8,
+        };
         // Within half the radius: level 0; 650 + 50 × 2 past it at steps of 50: level 3.
         assert_eq!(lights.level(600, 1300), 0);
         assert_eq!(lights.level(750, 1300), 3);
@@ -2106,16 +2585,42 @@ mod tests {
     #[test]
     fn a_face_s_columns_follow_its_edges() {
         // A face 4 columns wide from x 10, its top falling from 0 to 4, its bottom 20; the light 2 levels on.
-        let face = Face { corners: [(10, 0), (14, 4), (14, 20), (10, 20)], texture: 0 };
+        let face = Face {
+            corners: [(10, 0), (14, 4), (14, 20), (10, 20)],
+            texture: 0,
+        };
         let (mut s, _) = Stepper::new(&face, 2).unwrap();
         (s.span, s.first, s.tables, s.light) = (0x1000, 0, 0xF000, 0);
-        let clip = Clip { left: 0, top: 0, right: 319, bottom: 145 };
+        let clip = Clip {
+            left: 0,
+            top: 0,
+            right: 319,
+            bottom: 145,
+        };
         let first = s.next(&clip, false, false).unwrap();
-        assert_eq!(first, Step::Column { x: 10, top: 0, bottom: 20, texture_column: 0, light: 0xF000 });
+        assert_eq!(
+            first,
+            Step::Column {
+                x: 10,
+                top: 0,
+                bottom: 20,
+                texture_column: 0,
+                light: 0xF000
+            }
+        );
         let columns: Vec<Step> = std::iter::from_fn(|| s.next(&clip, false, false)).collect();
         assert_eq!(columns.len(), 4, "x 11 to 14");
         // The last step's column: 64 × 64 = 1000h, which `and 0FC0h` wraps to column 0 (as the original).
-        assert_eq!(columns[3], Step::Column { x: 14, top: 4, bottom: 20, texture_column: 0, light: 0xF200 });
+        assert_eq!(
+            columns[3],
+            Step::Column {
+                x: 14,
+                top: 4,
+                bottom: 20,
+                texture_column: 0,
+                light: 0xF200
+            }
+        );
     }
 
     #[test]
@@ -2128,13 +2633,44 @@ mod tests {
             bytes[0x200 + i] = (i as u8).wrapping_add(0x20);
         }
         let mut buffer = vec![0u8; WIDTH * 8];
-        let clip = Clip { left: 0, top: 0, right: 319, bottom: 7 };
-        let c = Column { x: 2, top: 0, bottom: 8, start: 0, column: 0, light: 0x100, height: 4 };
+        let clip = Clip {
+            left: 0,
+            top: 0,
+            right: 319,
+            bottom: 7,
+        };
+        let c = Column {
+            x: 2,
+            top: 0,
+            bottom: 8,
+            start: 0,
+            column: 0,
+            light: 0x100,
+            height: 4,
+        };
         let mut dither = Dither { other: 0x200 };
-        assert!(!column(&mut buffer, &Segment { bytes: &bytes }, &c, &clip, Drawing::default(), &mut dither));
+        assert!(!column(
+            &mut buffer,
+            &Segment { bytes: &bytes },
+            &c,
+            &clip,
+            Drawing::default(),
+            &mut dither
+        ));
         let drawn: Vec<u8> = (0..7).map(|y| buffer[y * WIDTH + 2]).collect();
-        assert_eq!(drawn, [0x11, 0x21, 0x12, 0x22, 0x13, 0x23, 0x14], "two rows a texel, the tables taking turns");
-        assert_eq!(buffer[7 * WIDTH + 2], 0, "the clip's bottom row isn't drawn");
-        assert_eq!(dither.other, 0x100, "seven swaps: the column's first table is the other one now");
+        assert_eq!(
+            drawn,
+            [0x11, 0x21, 0x12, 0x22, 0x13, 0x23, 0x14],
+            "two rows a texel, the tables taking turns"
+        );
+        assert_eq!(
+            buffer[7 * WIDTH + 2],
+            0,
+            "the clip's bottom row isn't drawn"
+        );
+        assert_eq!(
+            dither.other, 0x100,
+            "seven swaps: the column's first table is the other one now"
+        );
     }
 }

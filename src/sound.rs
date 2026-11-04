@@ -112,11 +112,18 @@ impl Player<'_> {
             _ => self.sounds.get(&id).cloned(),
         };
         let Some(name) = name else { return };
-        let status = tick.inputs.next_call("sample_status").map_or(0, |call| call.get("ax") & 0xFF);
+        let status = tick
+            .inputs
+            .next_call("sample_status")
+            .map_or(0, |call| call.get("ax") & 0xFF);
         if status == PLAYING || !self.started.is_empty() {
             return;
         }
-        self.started.push(Started { sound: id, name, cell });
+        self.started.push(Started {
+            sound: id,
+            name,
+            cell,
+        });
     }
 }
 
@@ -124,18 +131,28 @@ impl Player<'_> {
 fn ambient_name(ambient: i8) -> Option<String> {
     let index = usize::try_from(ambient).ok()?;
     let list = program().bytes(AMBIENTS, 400);
-    let name = list.split(|&b| b == 0).nth(index).filter(|n| !n.is_empty())?;
+    let name = list
+        .split(|&b| b == 0)
+        .nth(index)
+        .filter(|n| !n.is_empty())?;
     Some(String::from_utf8_lossy(name).into_owned())
 }
 
 /// The digitized sound a started sound plays: its VOC's rate and samples, read once.
 pub fn voice(name: &str) -> Option<&'static (u32, std::sync::Arc<Vec<u8>>)> {
-    static VOICES: std::sync::Mutex<BTreeMap<String, &'static Option<(u32, std::sync::Arc<Vec<u8>>)>>> =
-        std::sync::Mutex::new(BTreeMap::new());
-    let mut voices = VOICES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    static VOICES: std::sync::Mutex<
+        BTreeMap<String, &'static Option<(u32, std::sync::Arc<Vec<u8>>)>>,
+    > = std::sync::Mutex::new(BTreeMap::new());
+    let mut voices = VOICES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let voice = voices.entry(name.to_uppercase()).or_insert_with(|| {
-        let voice = crate::texts::game_file(name).ok().and_then(|bytes| rrc_runtime::audio::voc(&bytes).ok());
-        Box::leak(Box::new(voice.map(|v| (v.rate, std::sync::Arc::new(v.samples)))))
+        let voice = crate::texts::game_file(name)
+            .ok()
+            .and_then(|bytes| rrc_runtime::audio::voc(&bytes).ok());
+        Box::leak(Box::new(
+            voice.map(|v| (v.rate, std::sync::Arc::new(v.samples))),
+        ))
     });
     voice.as_ref()
 }
@@ -146,7 +163,11 @@ mod tests {
 
     #[test]
     fn a_step_comes_every_46h_and_flips_the_foot() {
-        let mut steps = Steps { from: [274, 3383], phase: 2, ..Steps::default() };
+        let mut steps = Steps {
+            from: [274, 3383],
+            phase: 2,
+            ..Steps::default()
+        };
         // Not far enough: no step; the bob runs on (phase 2 adds 1: on to 3); world_flags2 & 40h: no bob added.
         assert_eq!(steps.walk((274 + 60, 3383), 3, 0x442), None);
         assert_eq!((steps.phase, steps.bob), (3, 0));

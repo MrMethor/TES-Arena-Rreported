@@ -42,7 +42,12 @@ pub struct Devices {
 
 impl Default for Devices {
     fn default() -> Devices {
-        Devices { keyboard: Keyboard::new(), mouse: MouseDriver::default(), started: None, polled: None }
+        Devices {
+            keyboard: Keyboard::new(),
+            mouse: MouseDriver::default(),
+            started: None,
+            polled: None,
+        }
     }
 }
 
@@ -59,8 +64,11 @@ impl Live for Arena {
         }
         // The mouse in the driver's 640 × 200 (mode 13h).
         devices.mouse.take(host, (2, 1));
-        let (ms, base) = *devices.started.get_or_insert((host.ms, self.clock.pass_start));
-        let count = base.wrapping_add((host.ms.saturating_sub(ms) * PIT_HZ / BIOS_DIVISOR / 1000) as u16);
+        let (ms, base) = *devices
+            .started
+            .get_or_insert((host.ms, self.clock.pass_start));
+        let count =
+            base.wrapping_add((host.ms.saturating_sub(ms) * PIT_HZ / BIOS_DIVISOR / 1000) as u16);
         let sync = if self.modal != crate::Modal::World {
             let now = (devices.keyboard.keys, devices.mouse.state());
             if devices.polled == Some(now) {
@@ -78,7 +86,9 @@ impl Live for Arena {
         let mouse = devices.mouse.state();
         // The digital driver's status where play_sound asks it (hook `sample_status`): 2 while the
         // platform still plays the last sound.
-        let status = rrc_runtime::Call { registers: [("ax".to_owned(), if host.pcm_playing { 2 } else { 0 })].into() };
+        let status = rrc_runtime::Call {
+            registers: [("ax".to_owned(), if host.pcm_playing { 2 } else { 0 })].into(),
+        };
         let inputs = rrc_platform::inputs(&[
             ("timer_count", &count.to_le_bytes()),
             ("key_down", &k.keys),
@@ -109,7 +119,10 @@ struct Keyboard {
 impl Keyboard {
     /// Empty: the ring's pointers at its start.
     fn new() -> Keyboard {
-        let mut k = Keyboard { keys: [0; 128], queue: [0; 111] };
+        let mut k = Keyboard {
+            keys: [0; 128],
+            queue: [0; 111],
+        };
         k.set(WRITE, RING);
         k.set(READ, RING);
         k
@@ -189,16 +202,29 @@ mod tests {
 
     #[test]
     fn keys_set_their_states_and_queue_their_characters() {
-        let mut k = Keyboard { keys: [0; 128], queue: [0; 111] };
+        let mut k = Keyboard {
+            keys: [0; 128],
+            queue: [0; 111],
+        };
         k.set(WRITE, RING);
         k.set(READ, RING);
         // The tables, as the program's data has them: 'e' at 12h, 'E' shifted.
-        let (plain, shifted) = (|c: u8| program().bytes(PLAIN + u32::from(c), 1)[0], |c: u8| program().bytes(SHIFTED + u32::from(c), 1)[0]);
+        let (plain, shifted) = (
+            |c: u8| program().bytes(PLAIN + u32::from(c), 1)[0],
+            |c: u8| program().bytes(SHIFTED + u32::from(c), 1)[0],
+        );
         if plain(0x12) != b'e' || shifted(0x12) != b'E' {
             return; // Without the person's copy of the game there are no tables to test with.
         }
         k.interrupt(0x12);
-        assert_eq!((k.keys[0x12], k.word(COUNT), k.queue[usize::from(RING - QUEUE_DS)]), (0xFF, 1, b'e'));
+        assert_eq!(
+            (
+                k.keys[0x12],
+                k.word(COUNT),
+                k.queue[usize::from(RING - QUEUE_DS)]
+            ),
+            (0xFF, 1, b'e')
+        );
         k.interrupt(0x92);
         assert_eq!(k.keys[0x12], 0, "let go");
         // Left Shift down is Right Shift's too, and shifts.

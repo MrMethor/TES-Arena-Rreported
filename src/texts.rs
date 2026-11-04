@@ -46,7 +46,13 @@ pub fn lookup(level: &Level, key: u16) -> Option<Found> {
     let count = usize::from(level.text_count);
     let entry = (0..count).find(|&i| level.texts.get(2 * i) == Some(&key))?;
     let value = level.texts.get(2 * entry + 1).copied().unwrap_or(0);
-    let found = |kind, number| Some(Found { kind, number, entry });
+    let found = |kind, number| {
+        Some(Found {
+            kind,
+            number,
+            entry,
+        })
+    };
     if value == 0xFFFF {
         return found(1, 0);
     }
@@ -54,7 +60,9 @@ pub fn lookup(level: &Level, key: u16) -> Option<Found> {
         return found(2, 0);
     }
     let texts = level_texts(&level.file_name);
-    let text = texts.get(usize::from(value & 0xFF)).map_or(&[][..], Vec::as_slice);
+    let text = texts
+        .get(usize::from(value & 0xFF))
+        .map_or(&[][..], Vec::as_slice);
     match text.first() {
         Some(b'+') => found(3, number(&text[1..])),
         Some(b'^') => found(4, 0),
@@ -73,7 +81,9 @@ fn number(text: &[u8]) -> u16 {
     let n = digits
         .iter()
         .take_while(|b| b.is_ascii_digit())
-        .fold(0u16, |n, b| n.wrapping_mul(10).wrapping_add(u16::from(b - b'0')));
+        .fold(0u16, |n, b| {
+            n.wrapping_mul(10).wrapping_add(u16::from(b - b'0'))
+        });
     if negative { n.wrapping_neg() } else { n }
 }
 
@@ -83,9 +93,7 @@ fn level_texts(mif_name: &[u8]) -> Vec<Vec<u8>> {
     let kept = KEPT.get_or_init(Default::default);
     let mut kept = kept.lock().expect("the level texts' lock");
     kept.entry(mif_name.to_vec())
-        .or_insert_with(|| {
-            texts(&level_inf(mif_name))
-        })
+        .or_insert_with(|| texts(&level_inf(mif_name)))
         .clone()
 }
 
@@ -94,7 +102,9 @@ pub fn memory(mif_name: &[u8]) -> Vec<u8> {
     static KEPT: OnceLock<Mutex<BTreeMap<Vec<u8>, Vec<u8>>>> = OnceLock::new();
     let kept = KEPT.get_or_init(Default::default);
     let mut kept = kept.lock().expect("the level texts' lock");
-    kept.entry(mif_name.to_vec()).or_insert_with(|| memory_of(&level_inf(mif_name))).clone()
+    kept.entry(mif_name.to_vec())
+        .or_insert_with(|| memory_of(&level_inf(mif_name)))
+        .clone()
 }
 
 /// `+0F1DE`: past blanks and `#` comments (to their CR), to the next byte that is neither.
@@ -118,8 +128,18 @@ fn skip_blank(inf: &[u8], mut at: usize) -> usize {
 /// The first line after a `*` line starts past its blanks (`+0F204`).
 fn memory_of(inf: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
-    let Some(start) = inf.windows(5).position(|w| w.eq_ignore_ascii_case(b"@TEXT")) else { return out };
-    let to_line_end = |at: usize| inf[at..].iter().position(|&b| b == b'\r').map_or(inf.len(), |p| at + p);
+    let Some(start) = inf
+        .windows(5)
+        .position(|w| w.eq_ignore_ascii_case(b"@TEXT"))
+    else {
+        return out;
+    };
+    let to_line_end = |at: usize| {
+        inf[at..]
+            .iter()
+            .position(|&b| b == b'\r')
+            .map_or(inf.len(), |p| at + p)
+    };
     let mut at = skip_blank(inf, to_line_end(start));
     loop {
         let Some(&b) = inf.get(at) else {
@@ -215,7 +235,11 @@ pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
 
 /// A NUL-ended name.
 pub fn name(bytes: &[u8]) -> String {
-    bytes.iter().take_while(|&&b| b != 0).map(|&b| char::from(b)).collect()
+    bytes
+        .iter()
+        .take_while(|&&b| b != 0)
+        .map(|&b| char::from(b))
+        .collect()
 }
 
 /// The INF a MIF names: its `LEVL` chunk's `INFO` (chunks of a 4-byte tag and a u16 length).
@@ -225,14 +249,20 @@ fn info(mif: &[u8]) -> Option<String> {
         let mut at = 0;
         while at + 6 <= bytes.len() {
             let len = usize::from(u16::from_le_bytes([bytes[at + 4], bytes[at + 5]]));
-            let body = bytes.get(at + 6..at + 6 + len).unwrap_or(&bytes[at + 6..]).to_vec();
+            let body = bytes
+                .get(at + 6..at + 6 + len)
+                .unwrap_or(&bytes[at + 6..])
+                .to_vec();
             out.push((bytes[at..at + 4].to_vec(), body));
             at += 6 + len;
         }
         out
     };
     let levl = chunks(mif).into_iter().find(|(tag, _)| tag == b"LEVL")?.1;
-    chunks(&levl).into_iter().find(|(tag, _)| tag == b"INFO").map(|(_, body)| name(&body))
+    chunks(&levl)
+        .into_iter()
+        .find(|(tag, _)| tag == b"INFO")
+        .map(|(_, body)| name(&body))
 }
 
 /// An INF's texts: each `*TEXT`'s lines in its `@TEXT` section, to the next `*` or `@` line, in their
@@ -241,7 +271,10 @@ fn texts(inf: &[u8]) -> Vec<Vec<u8>> {
     let mut texts: Vec<Vec<u8>> = Vec::new();
     let mut section = false;
     let mut current: Option<Vec<u8>> = None;
-    for line in inf.split(|&b| b == b'\n').map(|l| l.strip_suffix(b"\r").unwrap_or(l)) {
+    for line in inf
+        .split(|&b| b == b'\n')
+        .map(|l| l.strip_suffix(b"\r").unwrap_or(l))
+    {
         if line.starts_with(b"@") || line.starts_with(b"*") {
             texts.extend(current.take());
             if line.starts_with(b"@") {
@@ -268,12 +301,18 @@ pub fn game_file(name: &str) -> Result<Vec<u8>, String> {
     }
     let bsa = file(ARCHIVE)?;
     let count = usize::from(u16::from_le_bytes([bsa[0], bsa[1]]));
-    let directory = bsa.len().checked_sub(count * 18).ok_or("GLOBAL.BSA is shorter than its directory")?;
+    let directory = bsa
+        .len()
+        .checked_sub(count * 18)
+        .ok_or("GLOBAL.BSA is shorter than its directory")?;
     let mut offset = 2;
     for entry in bsa[directory..].chunks_exact(18) {
         let size = u32::from_le_bytes([entry[14], entry[15], entry[16], entry[17]]) as usize;
         if self::name(&entry[..12]).eq_ignore_ascii_case(name) {
-            let mut bytes = bsa.get(offset..offset + size).ok_or("a member past GLOBAL.BSA's end")?.to_vec();
+            let mut bytes = bsa
+                .get(offset..offset + size)
+                .ok_or("a member past GLOBAL.BSA's end")?
+                .to_vec();
             if encrypted(name) {
                 let key = program().bytes(KEY, 8);
                 for (i, b) in bytes.iter_mut().enumerate() {
@@ -284,13 +323,21 @@ pub fn game_file(name: &str) -> Result<Vec<u8>, String> {
         }
         offset += size;
     }
-    Err(format!("{name}: neither in the game's folder nor in GLOBAL.BSA"))
+    Err(format!(
+        "{name}: neither in the game's folder nor in GLOBAL.BSA"
+    ))
 }
 
 /// Whether a member's extension (its last three characters) is one of the two encrypted.
 fn encrypted(name: &str) -> bool {
-    let tail = name.as_bytes().get(name.len().saturating_sub(3)..).unwrap_or(&[]);
-    program().bytes(ENCRYPTED, 8).chunks(4).any(|ext| self::name(ext).as_bytes().eq_ignore_ascii_case(tail))
+    let tail = name
+        .as_bytes()
+        .get(name.len().saturating_sub(3)..)
+        .unwrap_or(&[]);
+    program()
+        .bytes(ENCRYPTED, 8)
+        .chunks(4)
+        .any(|ext| self::name(ext).as_bytes().eq_ignore_ascii_case(tail))
 }
 
 #[cfg(test)]
@@ -300,8 +347,17 @@ mod tests {
     #[test]
     fn an_inf_s_texts_are_its_text_section_s() {
         let inf = b"@FLOORS\r\n*BOXCAP 0\r\nfloora.set\r\n\r\n@TEXT\r\n*TEXT 0\r\n+10\r\n*TEXT 1\r\n~You wake.\r\nIt is dark.\r\n\r\n";
-        assert_eq!(texts(inf), [b"+10\r\n".to_vec(), b"~You wake.\r\nIt is dark.\r\n".to_vec()]);
-        assert_eq!((number(b"10\r\n"), number(b"-3"), number(b"+7x")), (10, 0xFFFD, 7));
+        assert_eq!(
+            texts(inf),
+            [
+                b"+10\r\n".to_vec(),
+                b"~You wake.\r\nIt is dark.\r\n".to_vec()
+            ]
+        );
+        assert_eq!(
+            (number(b"10\r\n"), number(b"-3"), number(b"+7x")),
+            (10, 0xFFFD, 7)
+        );
     }
 
     #[test]
@@ -316,7 +372,15 @@ mod tests {
     #[test]
     fn a_mif_names_its_inf() {
         let levl = [&b"NAME"[..], &[2, 0], b"ab", b"INFO", &[6, 0], b"x.inf\0"].concat();
-        let mif = [&b"MHDR"[..], &[1, 0], &[0], b"LEVL", &(levl.len() as u16).to_le_bytes(), &levl].concat();
+        let mif = [
+            &b"MHDR"[..],
+            &[1, 0],
+            &[0],
+            b"LEVL",
+            &(levl.len() as u16).to_le_bytes(),
+            &levl,
+        ]
+        .concat();
         assert_eq!(info(&mif).as_deref(), Some("x.inf"));
     }
 }
@@ -327,8 +391,12 @@ pub fn level_sounds(mif_name: &[u8]) -> &'static std::collections::BTreeMap<u8, 
     static SOUNDS: std::sync::Mutex<
         std::collections::BTreeMap<Vec<u8>, &'static std::collections::BTreeMap<u8, String>>,
     > = std::sync::Mutex::new(std::collections::BTreeMap::new());
-    let mut levels = SOUNDS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    levels.entry(mif_name.to_vec()).or_insert_with(|| Box::leak(Box::new(sounds(&level_inf(mif_name)))))
+    let mut levels = SOUNDS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    levels
+        .entry(mif_name.to_vec())
+        .or_insert_with(|| Box::leak(Box::new(sounds(&level_inf(mif_name)))))
 }
 
 /// An INF's `@SOUND` section: each line a VOC and its number.
@@ -357,7 +425,13 @@ mod sound_tests {
     fn an_inf_s_sounds_are_named_by_number() {
         let inf = b"@FLATS\r\nx.img\r\n@SOUND\r\narrowfr.voc 2\r\ndirtl.voc 0\r\n\r\n@TEXT\r\n*TEXT 0\r\n";
         let sounds = super::sounds(inf);
-        assert_eq!((sounds.get(&0).map(String::as_str), sounds.get(&2).map(String::as_str)), (Some("dirtl.voc"), Some("arrowfr.voc")));
+        assert_eq!(
+            (
+                sounds.get(&0).map(String::as_str),
+                sounds.get(&2).map(String::as_str)
+            ),
+            (Some("dirtl.voc"), Some("arrowfr.voc"))
+        );
         assert_eq!(sounds.len(), 2);
     }
 }

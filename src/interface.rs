@@ -24,7 +24,10 @@ pub struct Compass {
 impl Compass {
     pub fn load() -> Compass {
         let read = |name: &str| game_file(name).unwrap_or_else(|e| panic!("the compass: {e}"));
-        Compass { slider: read(SLIDER), frame: read(FRAME) }
+        Compass {
+            slider: read(SLIDER),
+            frame: read(FRAME),
+        }
     }
 
     /// `+04D7C`: with `player_state` & 2000h, unless the level is peaceful, the slider's 32 columns from
@@ -37,7 +40,10 @@ impl Compass {
         for row in 0..STRIP_SIZE.1 {
             let src = from + row * SLIDER_ROW;
             let dst = (STRIP.1 + row) * WIDTH + STRIP.0;
-            if let (Some(s), Some(d)) = (self.slider.get(src..src + STRIP_SIZE.0), buffer.get_mut(dst..dst + STRIP_SIZE.0)) {
+            if let (Some(s), Some(d)) = (
+                self.slider.get(src..src + STRIP_SIZE.0),
+                buffer.get_mut(dst..dst + STRIP_SIZE.0),
+            ) {
                 d.copy_from_slice(s);
             }
         }
@@ -54,7 +60,9 @@ pub struct KeyPictures {
 
 impl KeyPictures {
     pub fn load() -> KeyPictures {
-        KeyPictures { pictures: game_file("keys.cif").unwrap_or_else(|e| panic!("the keys: {e}")) }
+        KeyPictures {
+            pictures: game_file("keys.cif").unwrap_or_else(|e| panic!("the keys: {e}")),
+        }
     }
 
     /// `+04D2F`: each key carried (`player_keys`' 12, C5h an empty slot), picture (key - 1) % 12, at (8, 16)
@@ -75,7 +83,12 @@ impl KeyPictures {
             for _ in 0..(key - 1) % 12 {
                 at += word(img, at + 0x0A) + 0x0C;
             }
-            put(buffer, img.get(at + 0x0C..).unwrap_or(&[]), (8, y), (word(img, at + 4), word(img, at + 6)));
+            put(
+                buffer,
+                img.get(at + 0x0C..).unwrap_or(&[]),
+                (8, y),
+                (word(img, at + 4), word(img, at + 6)),
+            );
             y += 10;
         }
     }
@@ -103,7 +116,10 @@ impl ScreenPointer {
     /// From a transplant (D110): `screen_pointer`'s place (+0, +2) and size (+12h, +14h), the screen under it,
     /// and the two flags.
     pub fn given(&mut self, place: &[u8], under: Vec<u8>, drawn: bool, on_bar: bool) {
-        (self.at, self.size) = ((word(place, 0), word(place, 2)), (word(place, 0x12), word(place, 0x14)));
+        (self.at, self.size) = (
+            (word(place, 0), word(place, 2)),
+            (word(place, 0x12), word(place, 0x14)),
+        );
         (self.under, self.drawn, self.on_bar) = (under, drawn, on_bar);
     }
 
@@ -116,7 +132,10 @@ impl ScreenPointer {
         let (w, h) = self.size;
         for row in 0..h {
             let to = (self.at.1 + row) * WIDTH + self.at.0;
-            if let (Some(s), Some(d)) = (self.under.get(row * w..row * w + w), screen.get_mut(to..to + w)) {
+            if let (Some(s), Some(d)) = (
+                self.under.get(row * w..row * w + w),
+                screen.get_mut(to..to + w),
+            ) {
                 d.copy_from_slice(s);
             }
         }
@@ -133,8 +152,16 @@ impl ScreenPointer {
         }
         self.drawn = true;
         let (x, y) = (usize::from(x), usize::from(y));
-        let w = if x >= 0x130 { 0x140usize.saturating_sub(x) } else { POINTER_SIDE };
-        let h = if y >= 0xB8 { 0xC8usize.saturating_sub(y) } else { POINTER_SIDE };
+        let w = if x >= 0x130 {
+            0x140usize.saturating_sub(x)
+        } else {
+            POINTER_SIDE
+        };
+        let h = if y >= 0xB8 {
+            0xC8usize.saturating_sub(y)
+        } else {
+            POINTER_SIDE
+        };
         (self.at, self.size) = ((x, y), (w, h));
         self.under = (0..h)
             .flat_map(|row| {
@@ -143,7 +170,12 @@ impl ScreenPointer {
             })
             .collect();
         let picture: Vec<u8> = (0..h)
-            .flat_map(|row| self.picture.get(row * POINTER_SIDE..row * POINTER_SIDE + w).unwrap_or(&[]).to_vec())
+            .flat_map(|row| {
+                self.picture
+                    .get(row * POINTER_SIDE..row * POINTER_SIDE + w)
+                    .unwrap_or(&[])
+                    .to_vec()
+            })
             .collect();
         put(screen, &picture, (x, y), (w, h));
     }
@@ -167,7 +199,9 @@ pub fn weapon_file(kind: u8) -> Option<String> {
         return None;
     }
     let list = rrc_runtime::original::program().bytes(WEAPON_FILES, 160);
-    list.split(|&b| b == 0).nth(usize::from(kind)).map(|n| String::from_utf8_lossy(n).into_owned())
+    list.split(|&b| b == 0)
+        .nth(usize::from(kind))
+        .map(|n| String::from_utf8_lossy(n).into_owned())
 }
 
 /// `+03B8E` (not a bow): the weapon's picture of frame `frame` (for kinds 7 to 9 from 1Eh on, 14h less),
@@ -187,7 +221,12 @@ pub fn weapon(buffer: &mut [u8], cif: &[u8], kind: u8, frame: u16) {
         crate::unported("a weapon's picture not coded by rows (+0582C)");
         return;
     }
-    rows(buffer, cif.get(at + 0x0C..).unwrap_or(&[]), (word(cif, at), word(cif, at + 2)), (word(cif, at + 4), word(cif, at + 6)));
+    rows(
+        buffer,
+        cif.get(at + 0x0C..).unwrap_or(&[]),
+        (word(cif, at), word(cif, at + 2)),
+        (word(cif, at + 4), word(cif, at + 6)),
+    );
 }
 
 /// `+05B9A`: a picture coded by rows at (x, y) in the buffer, unclipped: each of its `height` rows runs to its
@@ -198,7 +237,12 @@ fn rows(buffer: &mut [u8], data: &[u8], (x, y): (usize, usize), (width, height):
     pixels.resize(width * height, 0);
     for (row, texels) in pixels.chunks(width.max(1)).enumerate() {
         let to = (y + row) * WIDTH + x;
-        for (p, &texel) in buffer.iter_mut().skip(to).zip(texels).filter(|(_, t)| **t != 0) {
+        for (p, &texel) in buffer
+            .iter_mut()
+            .skip(to)
+            .zip(texels)
+            .filter(|(_, t)| **t != 0)
+        {
             *p = texel;
         }
     }
@@ -206,12 +250,20 @@ fn rows(buffer: &mut [u8], data: &[u8], (x, y): (usize, usize), (width, height):
 
 /// A word of `bytes`, 0 past their end.
 fn word(bytes: &[u8], at: usize) -> usize {
-    usize::from(u16::from_le_bytes([bytes.get(at).copied().unwrap_or(0), bytes.get(at + 1).copied().unwrap_or(0)]))
+    usize::from(u16::from_le_bytes([
+        bytes.get(at).copied().unwrap_or(0),
+        bytes.get(at + 1).copied().unwrap_or(0),
+    ]))
 }
 
 /// `+05B08`: an IMG's stored pixels at its header's place.
 fn blit(buffer: &mut [u8], img: &[u8]) {
-    put(buffer, img.get(12..).unwrap_or(&[]), (word(img, 0), word(img, 2)), (word(img, 4), word(img, 6)));
+    put(
+        buffer,
+        img.get(12..).unwrap_or(&[]),
+        (word(img, 0), word(img, 2)),
+        (word(img, 4), word(img, 6)),
+    );
 }
 
 /// `+05B08`'s drawing: `pixels`, rows of `width`, at (x, y), their colour 0 left out.
@@ -281,10 +333,15 @@ impl Font {
                     let width = usize::from(self.byte(index + 1));
                     let rows = 0x5F + index * 2 * height;
                     for r in 0..height {
-                        let bits = u16::from_le_bytes([self.byte(rows + 2 * r), self.byte(rows + 2 * r + 1)]);
+                        let bits = u16::from_le_bytes([
+                            self.byte(rows + 2 * r),
+                            self.byte(rows + 2 * r + 1),
+                        ]);
                         for col in 0..width.min(16) {
                             if bits & (0x8000 >> col) != 0 {
-                                if let Some(p) = buffer.get_mut((usize::from(y) + r) * WIDTH + x + col) {
+                                if let Some(p) =
+                                    buffer.get_mut((usize::from(y) + r) * WIDTH + x + col)
+                                {
                                     *p = colour;
                                 }
                             }
@@ -307,7 +364,12 @@ pub struct Menu {
 
 impl Menu {
     pub fn load() -> Menu {
-        Menu { picture: named(MENU), font: Font { bytes: named(MENU_FONT) } }
+        Menu {
+            picture: named(MENU),
+            font: Font {
+                bytes: named(MENU_FONT),
+            },
+        }
     }
 
     /// Its font (DS:102C's), the messages' too.
@@ -327,16 +389,31 @@ impl Menu {
         }
         // +25C68: the bar's 100 x 3 at (203, 94), then (detail - 6) x 5 of it.
         fill(buffer, 203, 94, 100, 3, BOX);
-        fill(buffer, 203, 94, detail.wrapping_sub(6).wrapping_mul(5), 3, FIGURES);
+        fill(
+            buffer,
+            203,
+            94,
+            detail.wrapping_sub(6).wrapping_mul(5),
+            3,
+            FIGURES,
+        );
     }
 
     /// `+25C28`: a box filled, its number (`+07028`) centred on its middle a row down (`+05368`).
     fn volume(&self, buffer: &mut [u8], b: [u16; 4], value: u8) {
-        fill(buffer, b[0], b[1], b[2].wrapping_sub(b[0]).wrapping_add(1), b[3].wrapping_sub(b[1]).wrapping_add(1), BOX);
+        fill(
+            buffer,
+            b[0],
+            b[1],
+            b[2].wrapping_sub(b[0]).wrapping_add(1),
+            b[3].wrapping_sub(b[1]).wrapping_add(1),
+            BOX,
+        );
         let text = value.to_string();
         let middle = b[2].wrapping_add(b[0]) >> 1;
         let x = middle.wrapping_sub(self.font.width(text.as_bytes()) >> 1);
-        self.font.draw(buffer, text.as_bytes(), x, b[1].wrapping_add(1), FIGURES);
+        self.font
+            .draw(buffer, text.as_bytes(), x, b[1].wrapping_add(1), FIGURES);
     }
 }
 
@@ -388,7 +465,12 @@ fn fill(buffer: &mut [u8], x: u16, y: u16, width: u16, height: u16, colour: u8) 
 
 /// `+0582C`'s stored IMG, opaque (`+059D8`, clipped to the whole screen): its pixels at its header's place.
 fn blit_opaque(buffer: &mut [u8], img: &[u8]) {
-    let word = |at: usize| usize::from(u16::from_le_bytes([img.get(at).copied().unwrap_or(0), img.get(at + 1).copied().unwrap_or(0)]));
+    let word = |at: usize| {
+        usize::from(u16::from_le_bytes([
+            img.get(at).copied().unwrap_or(0),
+            img.get(at + 1).copied().unwrap_or(0),
+        ]))
+    };
     let (x, y, width, height) = (word(0), word(2), word(4), word(6));
     if word(8) & 0x0F != 0 {
         crate::unported("a coded IMG for the menu (+0582C)");
@@ -397,7 +479,9 @@ fn blit_opaque(buffer: &mut [u8], img: &[u8]) {
     for row in 0..height {
         let from = 12 + row * width;
         let to = (y + row) * WIDTH + x;
-        if let (Some(src), Some(dst)) = (img.get(from..from + width), buffer.get_mut(to..to + width)) {
+        if let (Some(src), Some(dst)) =
+            (img.get(from..from + width), buffer.get_mut(to..to + width))
+        {
             dst.copy_from_slice(src);
         }
     }
@@ -414,7 +498,11 @@ const GAUGE_ROWS: u16 = 0x1A;
 pub fn gauges(buffer: &mut [u8], screen: &mut [u8], values: &[u16; 6]) {
     for (i, &(x, colour)) in GAUGES.iter().enumerate() {
         let (value, most) = (values[2 * i], values[2 * i + 1]);
-        let value = if (value as i16) < 0 { 0 } else { value.min(most) };
+        let value = if (value as i16) < 0 {
+            0
+        } else {
+            value.min(most)
+        };
         let filled = if most == 0 {
             0
         } else {
@@ -423,7 +511,11 @@ pub fn gauges(buffer: &mut [u8], screen: &mut [u8], values: &[u16; 6]) {
         };
         let colour = if most == 0 { 0 } else { colour };
         for row in 0..usize::from(GAUGE_ROWS) {
-            let c = if row < usize::from(GAUGE_ROWS - filled.min(GAUGE_ROWS)) { 0 } else { colour };
+            let c = if row < usize::from(GAUGE_ROWS - filled.min(GAUGE_ROWS)) {
+                0
+            } else {
+                colour
+            };
             let at = (GAUGE_TOP + row) * WIDTH + x;
             for pixels in [&mut *buffer, &mut *screen] {
                 if let Some(p) = pixels.get_mut(at..at + 4) {
@@ -440,8 +532,18 @@ pub fn gauges(buffer: &mut [u8], screen: &mut [u8], values: &[u16; 6]) {
 pub fn pointer(buffer: &mut [u8], arrows: &[u8], pointer: &[u16], clip: &Clip) {
     let at = |i: usize| pointer.get(i).copied().unwrap_or(0);
     if at(0) as i16 >= 0 {
-        let clip = Clip { bottom: 0x92, ..*clip };
-        blit_clipped(buffer, arrows, usize::from(at(4)), (at(0) as i16, at(1) as i16), (at(2) as i16, at(3) as i16), &clip);
+        let clip = Clip {
+            bottom: 0x92,
+            ..*clip
+        };
+        blit_clipped(
+            buffer,
+            arrows,
+            usize::from(at(4)),
+            (at(0) as i16, at(1) as i16),
+            (at(2) as i16, at(3) as i16),
+            &clip,
+        );
     }
     let row = clip.bottom.max(0) as usize * WIDTH;
     if let Some(r) = buffer.get_mut(row..row + WIDTH) {
@@ -451,7 +553,14 @@ pub fn pointer(buffer: &mut [u8], arrows: &[u8], pointer: &[u16], clip: &Clip) {
 
 /// `+05A6A`: `size` pixels from `pixels[from..]` at `place`, clipped to `clip` (its bottom and right
 /// inclusive), colour 0 left out.
-fn blit_clipped(buffer: &mut [u8], pixels: &[u8], from: usize, place: (i16, i16), size: (i16, i16), clip: &Clip) {
+fn blit_clipped(
+    buffer: &mut [u8],
+    pixels: &[u8],
+    from: usize,
+    place: (i16, i16),
+    size: (i16, i16),
+    clip: &Clip,
+) {
     let (mut x, mut y) = place;
     let (mut width, mut height) = size;
     let mut from = from as isize;
@@ -483,7 +592,10 @@ fn blit_clipped(buffer: &mut [u8], pixels: &[u8], from: usize, place: (i16, i16)
     for row in 0..height as usize {
         let at = (y as usize + row) * WIDTH + x as usize;
         for column in 0..width as usize {
-            let texel = pixels.get((from + column as isize) as usize).copied().unwrap_or(0);
+            let texel = pixels
+                .get((from + column as isize) as usize)
+                .copied()
+                .unwrap_or(0);
             if texel != 0 {
                 if let Some(p) = buffer.get_mut(at + column) {
                     *p = texel;
@@ -500,7 +612,9 @@ mod tests {
 
     #[test]
     fn the_compass_s_strip_follows_the_angle() {
-        let slider: Vec<u8> = (0..SLIDER_ROW * 7).map(|i| (i % SLIDER_ROW) as u8).collect();
+        let slider: Vec<u8> = (0..SLIDER_ROW * 7)
+            .map(|i| (i % SLIDER_ROW) as u8)
+            .collect();
         let frame = [&[0u8, 0, 0, 0, 2, 0, 1, 0, 0, 0, 2, 0][..], &[0, 9]].concat();
         let compass = Compass { slider, frame };
         let mut buffer = vec![0xFFu8; WIDTH * 200];
@@ -511,7 +625,10 @@ mod tests {
         assert_eq!(buffer[1], 9);
         let mut untouched = vec![0xFFu8; WIDTH * 200];
         compass.draw(&mut untouched, 0, 0, 0);
-        assert!(untouched.iter().all(|&p| p == 0xFF), "without player_state & 2000h, no compass");
+        assert!(
+            untouched.iter().all(|&p| p == 0xFF),
+            "without player_state & 2000h, no compass"
+        );
     }
 
     #[test]
@@ -534,11 +651,19 @@ mod tests {
         let mut screen = vec![0xFFu8; WIDTH * 200];
         // Health half full (13 of 26 rows), fatigue over its most (all), magic with no most (black).
         gauges(&mut buffer, &mut screen, &[50, 100, 300, 200, 5, 0]);
-        let column = |x: usize| (0..26).map(|r| screen[(168 + r) * WIDTH + x]).collect::<Vec<u8>>();
+        let column = |x: usize| {
+            (0..26)
+                .map(|r| screen[(168 + r) * WIDTH + x])
+                .collect::<Vec<u8>>()
+        };
         assert_eq!(column(0x39), [vec![0; 13], vec![0x1A; 13]].concat());
         assert_eq!(column(0x43), vec![0x9F; 26]);
         assert_eq!(column(0x4D), vec![0; 26]);
-        assert_eq!(buffer[168 * WIDTH + 0x39..][..4], screen[168 * WIDTH + 0x39..][..4], "the buffer too");
+        assert_eq!(
+            buffer[168 * WIDTH + 0x39..][..4],
+            screen[168 * WIDTH + 0x39..][..4],
+            "the buffer too"
+        );
     }
 
     #[test]
@@ -546,11 +671,20 @@ mod tests {
         // A 3 x 2 picture after 2 bytes, at (318, 145): two columns and both rows inside (the clip's right and
         // bottom are drawn), and the row under the view cleared after.
         let pixels = [9, 9, 1, 2, 3, 4, 5, 6];
-        let clip = Clip { left: 0, top: 0, right: 319, bottom: 146 };
+        let clip = Clip {
+            left: 0,
+            top: 0,
+            right: 319,
+            bottom: 146,
+        };
         let mut buffer = vec![0xFFu8; WIDTH * 200];
         blit_clipped(&mut buffer, &pixels, 2, (318, 145), (3, 2), &clip);
         assert_eq!(&buffer[145 * WIDTH + 318..][..2], &[1, 2]);
-        assert_eq!(&buffer[146 * WIDTH + 318..][..2], &[4, 5], "the next row skips what the clip left out");
+        assert_eq!(
+            &buffer[146 * WIDTH + 318..][..2],
+            &[4, 5],
+            "the next row skips what the clip left out"
+        );
         pointer(&mut buffer, &pixels, &[318, 145, 3, 2, 2], &clip);
         assert!(buffer[146 * WIDTH..147 * WIDTH].iter().all(|&p| p == 0));
         assert_eq!(buffer[145 * WIDTH + 318], 1);

@@ -211,6 +211,25 @@ presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared 
    at tick 197 with `flags.world`, `movement.accel` and the bite's `shake.shift`, the frames at 13 ticks, a
    digitized sound at tick 209, raised blocks and a cell's own light.
 
+**Menus and systems (from 2026-11-04, the person's order):** port everything first, compare in batches after
+(a lockstep census of the recorded sessions at each batch's end, no manual testing until the scope is in). Order:
+1. Done: screens over the world. `wait_for_click`'s poll (ACD.EXE+16F91) is the sync point `click`, gated on the
+   mouse and `key_down` (D48); the world's pass stops where the hotkeys open a screen (`Modal`, its rest in
+   `Rest`), each click tick is one poll (`menus.rs`), the pass goes on after the hotkeys when it closes. The
+   presentation draws the screen into the buffer and each poll copies it to the screen with the pointer. Live
+   play gives a click tick when the mouse or a key changed. The cell session matches all 656 ticks (6 click).
+2. The game menu (`game_menu` +2542A; buttons DS:5C2C, handlers in segment 3542h = +25420): the volumes
+   (+25BA5, +25BBC, +25BE6, +25BFE) and the detail (+25A73) are in; NEW GAME +25A47, LOAD +25A3E, SAVE +25A37,
+   DROP TO DOS +259FB not yet. A handler answers in its carry whether the menu closes. Open question: a held
+   button may run its handler on every poll, with no tick between (the comparison will say).
+3. The hotkeys' screens (`hotkeys` +25520): C +2568D (opens +2598A only with `player_flags` & 8 clear: the
+   cell session's end has it set, so C does nothing there), P +25699 (sets DS:061E/61A/61C and
+   `player_flags` |= 1), S +2579C (+258D1), U +2576D (an item at DS:01A4), M +2587A (the automap, +02CFE),
+   Shift M +257DF (the world map), L +256C3 (the logbook), R +25606 (rest, +15B8E), F1 +254DE. Ghidra has no
+   functions for most: name each entry (`rrc name`) and `rrc analyze` before reading them with `--c`.
+4. Then the power-on stretch: the title, the main menu, loading a game, the character's creation (793
+   functions run before the cell session's tick 1). The location loop that enters `world_loop` is +00CAD.
+
 **Play-testing (2026-11-03, Rrecreate D124):** the person plays the original, rrc compares the port with the
 play as it goes:
 

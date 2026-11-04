@@ -42,7 +42,13 @@ struct Clipped {
 /// The midpoint of two corners, each value's (a + b) >> 1.
 fn midpoint(a: &Vertex, b: &Vertex) -> Vertex {
     let m = |p: i16, q: i16| ((i32::from(p) + i32::from(q)) >> 1) as i16;
-    Vertex { x: m(a.x, b.x), y: m(a.y, b.y), d: m(a.d, b.d), u: m(a.u, b.u), v: m(a.v, b.v) }
+    Vertex {
+        x: m(a.x, b.x),
+        y: m(a.y, b.y),
+        d: m(a.d, b.d),
+        u: m(a.u, b.u),
+        v: m(a.v, b.v),
+    }
 }
 
 /// `+07C51` with 4 corners: nothing with all of them behind the camera; drawn whole when the farthest's depth
@@ -66,7 +72,16 @@ pub fn quad(buffer: &mut [u8], texture: &[u8], v: &[Vertex; 4], s: &Screen) {
     let c = midpoint(&m01, &m23);
     let piece = |a: &Vertex, b: &Vertex, e: &Vertex, f: &Vertex| {
         // From the corner a round: a, a-b, b, b-c, c, c-f, f, f-a.
-        [*a, midpoint(a, b), *b, midpoint(b, e), *e, midpoint(e, f), *f, midpoint(f, a)]
+        [
+            *a,
+            midpoint(a, b),
+            *b,
+            midpoint(b, e),
+            *e,
+            midpoint(e, f),
+            *f,
+            midpoint(f, a),
+        ]
     };
     polygon(buffer, texture, &piece(&v[0], &m01, &c, &m30), s);
     polygon(buffer, texture, &piece(&m01, &v[1], &m12, &c), s);
@@ -81,12 +96,30 @@ fn outcode(x: i16, y: i16, d: i16) -> u8 {
     if neg < 0 {
         // d > 0.
         if x < neg {
-            return if y > d { 5 } else if y < neg { 9 } else { 1 };
+            return if y > d {
+                5
+            } else if y < neg {
+                9
+            } else {
+                1
+            };
         }
         if x > d {
-            return if y > d { 6 } else if y < neg { 0x0A } else { 2 };
+            return if y > d {
+                6
+            } else if y < neg {
+                0x0A
+            } else {
+                2
+            };
         }
-        return if y > d { 4 } else if y < neg { 8 } else { 0 };
+        return if y > d {
+            4
+        } else if y < neg {
+            8
+        } else {
+            0
+        };
     }
     if x >= neg {
         if y > d {
@@ -110,7 +143,10 @@ fn outcode(x: i16, y: i16, d: i16) -> u8 {
 /// the dividend's high word xor the divisor.
 fn share(dx: i16, cx: i16) -> i16 {
     let dividend = i32::from(dx) << 15;
-    match (cx != 0).then(|| dividend / i32::from(cx)).filter(|q| i16::try_from(*q).is_ok()) {
+    match (cx != 0)
+        .then(|| dividend / i32::from(cx))
+        .filter(|q| i16::try_from(*q).is_ok())
+    {
         Some(q) => q as i16,
         None if ((dx >> 1) ^ cx) < 0 => -0x7FFF,
         None => 0x7FFF,
@@ -128,10 +164,22 @@ fn along(base: i16, other: i16, t: i16) -> i16 {
 fn meet(plane: u8, inside: &Clipped, outside: &Clipped) -> Clipped {
     let (b, s) = (inside, outside);
     let (cx, dx) = match plane {
-        4 => (s.y.wrapping_sub(b.y).wrapping_sub(s.d).wrapping_add(b.d), b.d.wrapping_sub(b.y)),
-        8 => (b.y.wrapping_add(b.d).wrapping_sub(s.d).wrapping_sub(s.y), b.d.wrapping_add(b.y)),
-        2 => (s.d.wrapping_sub(s.x).wrapping_add(b.x).wrapping_sub(b.d), b.x.wrapping_sub(b.d)),
-        _ => (b.x.wrapping_add(b.d).wrapping_sub(s.d).wrapping_sub(s.x), b.d.wrapping_add(b.x)),
+        4 => (
+            s.y.wrapping_sub(b.y).wrapping_sub(s.d).wrapping_add(b.d),
+            b.d.wrapping_sub(b.y),
+        ),
+        8 => (
+            b.y.wrapping_add(b.d).wrapping_sub(s.d).wrapping_sub(s.y),
+            b.d.wrapping_add(b.y),
+        ),
+        2 => (
+            s.d.wrapping_sub(s.x).wrapping_add(b.x).wrapping_sub(b.d),
+            b.x.wrapping_sub(b.d),
+        ),
+        _ => (
+            b.x.wrapping_add(b.d).wrapping_sub(s.d).wrapping_sub(s.x),
+            b.d.wrapping_add(b.x),
+        ),
     };
     let t = share(dx, cx);
     let (x, y) = (along(b.x, s.x, t), along(b.y, s.y, t));
@@ -143,7 +191,14 @@ fn meet(plane: u8, inside: &Clipped, outside: &Clipped) -> Clipped {
     };
     let u = along(b.u, s.u, t);
     let v = if s.v == b.v { b.v } else { along(b.v, s.v, t) };
-    Clipped { x, y, d, code: outcode(x, y, d), u, v }
+    Clipped {
+        x,
+        y,
+        d,
+        code: outcode(x, y, d),
+        u,
+        v,
+    }
 }
 
 /// `+08755`: the polygon clipped against one plane (its outcode bit), from its second corner round to its
@@ -174,15 +229,31 @@ fn clip(list: &[Clipped], plane: u8) -> Vec<Clipped> {
 /// its corners are out past one plane, clipped against those any is out past (y = d, y = -d, x = d, x = -d,
 /// up to four rounds), projected back (× half / depth + the centre) and filled.
 fn polygon(buffer: &mut [u8], texture: &[u8], corners: &[Vertex], s: &Screen) {
-    let scale = |v: i16, focal: i16, half: i16| ((i32::from(v) * i32::from(focal)) / i32::from(half)) as i16;
+    let scale = |v: i16, focal: i16, half: i16| {
+        ((i32::from(v) * i32::from(focal)) / i32::from(half)) as i16
+    };
     let mut list: Vec<Clipped> = corners
         .iter()
         .map(|c| {
-            let (x, y, d) = (scale(c.x, s.focal_x, s.half_w), scale(c.y, s.focal_y, s.half_h), c.d.wrapping_add(30));
-            Clipped { x, y, d, code: outcode(x, y, d), u: c.u, v: c.v }
+            let (x, y, d) = (
+                scale(c.x, s.focal_x, s.half_w),
+                scale(c.y, s.focal_y, s.half_h),
+                c.d.wrapping_add(30),
+            );
+            Clipped {
+                x,
+                y,
+                d,
+                code: outcode(x, y, d),
+                u: c.u,
+                v: c.v,
+            }
         })
         .collect();
-    let codes = |l: &[Clipped]| l.iter().fold((0u8, 0xFFu8), |(or, and), c| (or | c.code, and & c.code));
+    let codes = |l: &[Clipped]| {
+        l.iter()
+            .fold((0u8, 0xFFu8), |(or, and), c| (or | c.code, and & c.code))
+    };
     let (mut or, and) = codes(&list);
     if and != 0 {
         return;
@@ -209,8 +280,14 @@ fn polygon(buffer: &mut [u8], texture: &[u8], corners: &[Vertex], s: &Screen) {
     let projected: Vec<[i16; 4]> = list
         .iter()
         .map(|c| {
-            let back = |v: i16, half: i16| ((i32::from(v) * i32::from(half)) / i32::from(c.d)) as i16;
-            [back(c.x, s.half_w).wrapping_add(s.centre), back(c.y, s.half_h).wrapping_add(s.horizon), c.u, c.v]
+            let back =
+                |v: i16, half: i16| ((i32::from(v) * i32::from(half)) / i32::from(c.d)) as i16;
+            [
+                back(c.x, s.half_w).wrapping_add(s.centre),
+                back(c.y, s.half_h).wrapping_add(s.horizon),
+                c.u,
+                c.v,
+            ]
         })
         .collect();
     fill(buffer, texture, &projected);
@@ -276,8 +353,12 @@ fn fill(buffer: &mut [u8], texture: &[u8], corners: &[[i16; 4]]) {
             });
         }
     };
-    let Some(mut left) = next(top, true, y, &mut left_count) else { return };
-    let Some(mut right) = next(top, false, y, &mut left_count) else { return };
+    let Some(mut left) = next(top, true, y, &mut left_count) else {
+        return;
+    };
+    let Some(mut right) = next(top, false, y, &mut left_count) else {
+        return;
+    };
     let texel = |at: u16| texture.get(usize::from(at)).copied().unwrap_or(0);
     let (mut du, mut dv) = (0i16, 0i16);
     loop {
@@ -294,7 +375,9 @@ fn fill(buffer: &mut [u8], texture: &[u8], corners: &[[i16; 4]]) {
             let width = xr.wrapping_sub(xl);
             if width >= 0 {
                 if width > 0 {
-                    let span = |r: i32, l: i16| i32::from(((r >> 16) as i16).wrapping_sub(l)) / i32::from(width);
+                    let span = |r: i32, l: i16| {
+                        i32::from(((r >> 16) as i16).wrapping_sub(l)) / i32::from(width)
+                    };
                     (du, dv) = (span(right.u, u) as i16, span(right.v, v) as i16);
                 }
                 for _ in 0..=width {
@@ -337,7 +420,14 @@ mod tests {
     #[test]
     fn a_corner_s_outcode_names_the_planes_it_is_past() {
         assert_eq!(outcode(0, 0, 10), 0);
-        assert_eq!((outcode(-11, 0, 10), outcode(11, 11, 10), outcode(0, -11, 10)), (1, 6, 8));
+        assert_eq!(
+            (
+                outcode(-11, 0, 10),
+                outcode(11, 11, 10),
+                outcode(0, -11, 10)
+            ),
+            (1, 6, 8)
+        );
         assert_eq!(outcode(0, 0, 0), 0x8A, "at the eye");
     }
 
@@ -356,10 +446,23 @@ mod tests {
             *t = (i % 64 + (i / 64) * 100) as u8;
         }
         let mut buffer = vec![0xFFu8; WIDTH * 4];
-        let corners = [[10, 0, 0, 0], [14, 0, 4 << 8, 0], [14, 2, 4 << 8, 128], [10, 2, 0, 128]];
+        let corners = [
+            [10, 0, 0, 0],
+            [14, 0, 4 << 8, 0],
+            [14, 2, 4 << 8, 128],
+            [10, 2, 0, 128],
+        ];
         fill(&mut buffer, &texture, &corners);
-        assert_eq!(&buffer[10..15], &[0, 1, 2, 3, 4], "the left edge to the right, both drawn");
-        assert_eq!(&buffer[WIDTH + 10..WIDTH + 15], &[100, 101, 102, 103, 104], "v a row on");
+        assert_eq!(
+            &buffer[10..15],
+            &[0, 1, 2, 3, 4],
+            "the left edge to the right, both drawn"
+        );
+        assert_eq!(
+            &buffer[WIDTH + 10..WIDTH + 15],
+            &[100, 101, 102, 103, 104],
+            "v a row on"
+        );
         assert_eq!(buffer[2 * WIDTH + 10], 0xFF, "the last row isn't drawn");
     }
 }

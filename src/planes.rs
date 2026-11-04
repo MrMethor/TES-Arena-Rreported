@@ -67,7 +67,9 @@ impl Planes<'_> {
         (2..last.max(2))
             .map(|r| {
                 let depth = (product / r as u32) as u16 as i16;
-                let lateral = ((i32::from(depth) * i32::from(self.clip.left.wrapping_sub(p.centre))) / i32::from(p.focal_x)) as i16;
+                let lateral = ((i32::from(depth)
+                    * i32::from(self.clip.left.wrapping_sub(p.centre)))
+                    / i32::from(p.focal_x)) as i16;
                 let (x0, y0) = rotate(self.sines, angle, lateral, depth);
                 let (x1, y1) = rotate(self.sines, angle, lateral.wrapping_neg(), depth);
                 [x0 >> 1, y0 >> 1, x1 >> 1, y1 >> 1]
@@ -81,7 +83,10 @@ impl Planes<'_> {
     fn light(&self, x: i16, y: i16) -> u16 {
         let mut least = level_table(DARKEST);
         for &(lx, ly, radius) in self.lights {
-            let (dx, dy) = (x.wrapping_sub(lx).unsigned_abs(), y.wrapping_sub(ly).unsigned_abs());
+            let (dx, dy) = (
+                x.wrapping_sub(lx).unsigned_abs(),
+                y.wrapping_sub(ly).unsigned_abs(),
+            );
             let (small, large) = if dx <= dy { (dx, dy) } else { (dy, dx) };
             let distance = (small >> 2).wrapping_add(large);
             if distance >= radius {
@@ -109,7 +114,10 @@ impl Planes<'_> {
         let step = self.clip.right.wrapping_sub(self.clip.left) as u16 >> 4;
         for row in table.iter().take(count) {
             let [x0, y0, x1, y1] = row.map(|v| v.wrapping_add(v));
-            let (dx, dy) = (i32::from(x1.wrapping_sub(x0)), i32::from(y1.wrapping_sub(y0)));
+            let (dx, dy) = (
+                i32::from(x1.wrapping_sub(x0)),
+                i32::from(y1.wrapping_sub(y0)),
+            );
             let (ox, oy) = (self.eye.x.wrapping_add(x0), self.eye.y.wrapping_add(y0));
             let mut before = self.light(ox, oy);
             // The last row's end is overwritten by the next row's start.
@@ -122,7 +130,10 @@ impl Planes<'_> {
                 // `shr ecx, 3` (not `sar`), its low word kept.
                 let (sx, sy) = (((ax as u32) >> 3) as i16, ((ay as u32) >> 3) as i16);
                 let level = self.light(ox.wrapping_add(sx), oy.wrapping_add(sy));
-                out.push((i32::from(level.wrapping_sub(before) as i16) / i32::from(step.max(1) as i16)) as u16);
+                out.push(
+                    (i32::from(level.wrapping_sub(before) as i16) / i32::from(step.max(1) as i16))
+                        as u16,
+                );
                 out.push(level);
                 before = level;
             }
@@ -148,7 +159,14 @@ impl Planes<'_> {
                     to.copy_from_slice(&frame[..n]);
                 }
             }
-            Background::Dark => fill(buffer, clip.left, horizon, clip.right, clip.bottom, self.dark),
+            Background::Dark => fill(
+                buffer,
+                clip.left,
+                horizon,
+                clip.right,
+                clip.bottom,
+                self.dark,
+            ),
             Background::Nothing => {}
         }
         if flags & 4 != 0 {
@@ -156,8 +174,22 @@ impl Planes<'_> {
             return false;
         }
         if flags & 0x4000 != 0 {
-            fill(buffer, clip.left, horizon, clip.right, clip.bottom, self.dark);
-            fill(buffer, clip.left, clip.top, clip.right, horizon, self.ceiling_fill);
+            fill(
+                buffer,
+                clip.left,
+                horizon,
+                clip.right,
+                clip.bottom,
+                self.dark,
+            );
+            fill(
+                buffer,
+                clip.left,
+                clip.top,
+                clip.right,
+                horizon,
+                self.ceiling_fill,
+            );
             return false;
         }
         if self.eye.z < 0 {
@@ -183,7 +215,14 @@ impl Planes<'_> {
     pub fn ceiling_half(&self, buffer: &mut [u8]) {
         let horizon = self.projection.horizon;
         if self.flags2 & 8 != 0 {
-            fill(buffer, self.clip.left, self.clip.top, self.clip.right, horizon, self.ceiling_fill);
+            fill(
+                buffer,
+                self.clip.left,
+                self.clip.top,
+                self.clip.right,
+                horizon,
+                self.ceiling_fill,
+            );
             return;
         }
         if self.eye.z <= 0 {
@@ -215,7 +254,9 @@ impl Planes<'_> {
             }
         }
         if self.flags & 0xC000 != 0 {
-            crate::unported("the floor and the ceiling unlit (world_flags & 8000h, +0D7AD, +0D953)");
+            crate::unported(
+                "the floor and the ceiling unlit (world_flags & 8000h, +0D7AD, +0D953)",
+            );
             return;
         }
         let lights = self.lights(table, rows.max(0) as usize);
@@ -224,7 +265,14 @@ impl Planes<'_> {
         for i in 8..rows.max(8) as usize {
             let Some(&row) = table.get(i) else { break };
             let start = (y as usize) * WIDTH + self.clip.left as usize;
-            self.row(buffer, start, row, width, &lights[(i * 16).min(lights.len())..], way < 0);
+            self.row(
+                buffer,
+                start,
+                row,
+                width,
+                &lights[(i * 16).min(lights.len())..],
+                way < 0,
+            );
             y += way;
         }
     }
@@ -233,10 +281,20 @@ impl Planes<'_> {
     /// stepped along. The floor: each texel from the texture of the cell under it (its high byte E0h + its
     /// place in the page frame), or none at or past `floor_limit` (a liquid: the background shows). The
     /// ceiling: its one texture, a stretch that stays at the 13th level filled with 70h.
-    fn row(&self, buffer: &mut [u8], start: usize, row: Row, width: i16, lights: &[u16], ceiling: bool) {
+    fn row(
+        &self,
+        buffer: &mut [u8],
+        start: usize,
+        row: Row,
+        width: i16,
+        lights: &[u16],
+        ceiling: bool,
+    ) {
         let [x0, y0, x1, y1] = row;
-        let mut u = (i32::from(x0) << 16).wrapping_add(i32::from((self.eye.x as u16 >> 1) as i16) << 16);
-        let mut v = (i32::from(y0) << 16).wrapping_add(i32::from((self.eye.y as u16 >> 1) as i16) << 16);
+        let mut u =
+            (i32::from(x0) << 16).wrapping_add(i32::from((self.eye.x as u16 >> 1) as i16) << 16);
+        let mut v =
+            (i32::from(y0) << 16).wrapping_add(i32::from((self.eye.y as u16 >> 1) as i16) << 16);
         let du = (i32::from(x1.wrapping_sub(x0)) << 16) / i32::from(width);
         let dv = (i32::from(y1.wrapping_sub(y0)) << 16) / i32::from(width);
         let (du2, dv2) = (du.wrapping_mul(2), dv.wrapping_mul(2));
@@ -272,7 +330,8 @@ impl Planes<'_> {
                 let texture = if ceiling {
                     Some(usize::from(self.ceiling))
                 } else {
-                    let cell = (((vi >> 6) as u16) << 8).wrapping_add(((ui >> 6) as u16) << 1) & 0x7FFF;
+                    let cell =
+                        (((vi >> 6) as u16) << 8).wrapping_add(((ui >> 6) as u16) << 1) & 0x7FFF;
                     let high = self.floor.get(usize::from(cell / 2)).copied().unwrap_or(0) & 0xFF00;
                     if high >= self.floor_limit {
                         None
@@ -313,10 +372,25 @@ mod tests {
 
     fn planes<'a>(lights: &'a [(i16, i16, u16)], sines: &'a [i16]) -> Planes<'a> {
         Planes {
-            eye: Eye { x: 0, z: 60, y: 0, angle: 0 },
+            eye: Eye {
+                x: 0,
+                z: 60,
+                y: 0,
+                angle: 0,
+            },
             sines,
-            projection: Projection { focal_x: 160, focal_y: 160, centre: 159, horizon: 73 },
-            clip: Clip { left: 0, top: 0, right: 319, bottom: 146 },
+            projection: Projection {
+                focal_x: 160,
+                focal_y: 160,
+                centre: 159,
+                horizon: 73,
+            },
+            clip: Clip {
+                left: 0,
+                top: 0,
+                right: 319,
+                bottom: 146,
+            },
             wall_height: 100,
             flags: 0,
             flags2: 0,
@@ -336,7 +410,11 @@ mod tests {
         let sines = vec![0i16; 640];
         let lights = [(0, 0, 320)];
         let p = planes(&lights, &sines);
-        assert_eq!(p.light(100, 0), 0xF010, "within half the radius: the brightest");
+        assert_eq!(
+            p.light(100, 0),
+            0xF010,
+            "within half the radius: the brightest"
+        );
         // 160 past half of 320: 13 × 80 / 160 = 6 (the integer part of 6.5).
         assert_eq!(p.light(240, 0), 0xF610);
         assert_eq!(p.light(400, 0), 0xFD10, "out of reach: the 13th");
@@ -354,6 +432,14 @@ mod tests {
         assert_eq!(table.len(), 3, "rows 2, 3, 4");
         // Row 2: depth 60 × 160 / 2 = 4800; the left edge's lateral 4800 × -159 / 160 = -4770.
         let (x, y) = rotate(&sines, 0x1FF, -4770, 4800);
-        assert_eq!(table[0], [x >> 1, y >> 1, rotate(&sines, 0x1FF, 4770, 4800).0 >> 1, rotate(&sines, 0x1FF, 4770, 4800).1 >> 1]);
+        assert_eq!(
+            table[0],
+            [
+                x >> 1,
+                y >> 1,
+                rotate(&sines, 0x1FF, 4770, 4800).0 >> 1,
+                rotate(&sines, 0x1FF, 4770, 4800).1 >> 1
+            ]
+        );
     }
 }

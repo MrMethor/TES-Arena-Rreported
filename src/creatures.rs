@@ -136,17 +136,27 @@ impl Creatures<'_> {
         let gone = self.gone();
         let a = &self.actors[i];
         if i >= ENEMIES && a.state != gone && a.state != 0xC5 {
-            let hidden = self.record(i).is_some_and(|c| self.creatures[c].flags2 & 1 != 0);
+            let hidden = self
+                .record(i)
+                .is_some_and(|c| self.creatures[c].flags2 & 1 != 0);
             if hidden || self.level.peaceful != 0 {
                 return;
             }
         }
-        if i >= ENEMIES && !self.record(i).is_some_and(|c| self.creatures[c].flags & 0x1000 != 0) {
+        if i >= ENEMIES
+            && !self
+                .record(i)
+                .is_some_and(|c| self.creatures[c].flags & 0x1000 != 0)
+        {
             unported("a person's pictures in the renderer's lists (ACD.EXE+01B93)");
             return;
         }
         let cell = (a.x >> 7, a.y >> 7);
-        self.listed.push(Listing { effect: false, index: i, cell });
+        self.listed.push(Listing {
+            effect: false,
+            index: i,
+            cell,
+        });
     }
 
     /// `update_actor` (ACD.EXE+01D3C).
@@ -497,7 +507,11 @@ impl Creatures<'_> {
             } else {
                 // Its frames running, it goes in the renderer's lists.
                 let cell = (e.x >> 7, e.y >> 7);
-                self.listed.push(Listing { effect: true, index: i, cell });
+                self.listed.push(Listing {
+                    effect: true,
+                    index: i,
+                    cell,
+                });
             }
         }
     }
@@ -597,22 +611,33 @@ impl Creatures<'_> {
     /// it (ACD.EXE+02675): the last woken flat's (`woken_flat`), whatever flat it woke from (a quirk).
     fn back_into_flat(&mut self, i: usize) {
         if self.player.state & 0x1000 != 0 && self.actors[i].state != 0xC5 {
-            self.counts.enemies_in_use = self.actors[ENEMIES..].iter().filter(|a| a.flags & 0x4000 == 0).count() as u16;
+            self.counts.enemies_in_use = self.actors[ENEMIES..]
+                .iter()
+                .filter(|a| a.flags & 0x4000 == 0)
+                .count() as u16;
             let (x, y) = (self.actors[i].x >> 7, self.actors[i].y >> 7);
             let actor_at = (0x0AB3 + 28 * i as u16).to_le_bytes();
-            if let Some(held) = self.held_items.chunks_exact_mut(6).find(|h| h[0..2] == actor_at) {
+            if let Some(held) = self
+                .held_items
+                .chunks_exact_mut(6)
+                .find(|h| h[0..2] == actor_at)
+            {
                 held[0..2].copy_from_slice(&[0xFF, 0xFF]);
                 let entry = u16::from_le_bytes([held[2], held[3]]);
                 self.level.texts[usize::from(entry / 2)] = y << 8 | x;
             }
             let mut cell = y << 8 | u16::from((x as u8).wrapping_add(x as u8));
-            let free = |cell: u16, map: &[u16]| map.get(usize::from(cell >> 1)).is_some_and(|&w| w == 0);
+            let free =
+                |cell: u16, map: &[u16]| map.get(usize::from(cell >> 1)).is_some_and(|&w| w == 0);
             let placed = if free(cell, self.map) {
                 true
             } else {
                 // DS:0DAA: the nine cells around, as offsets.
                 let next = rrc_runtime::original::program().u16s(0x3BA00 + 0xDAA, 9);
-                match next.iter().find(|&&off| free(cell.wrapping_add(off), self.map)) {
+                match next
+                    .iter()
+                    .find(|&&off| free(cell.wrapping_add(off), self.map))
+                {
                     Some(&off) => {
                         cell = cell.wrapping_add(off);
                         true

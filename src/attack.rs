@@ -446,7 +446,10 @@ mod tests {
             ),
             (2952, 3315, -30, 24)
         );
-        assert_eq!(effects[16].look, 0x85, "bloodexp.cfa's 5 frames, as the original's at tick 605");
+        assert_eq!(
+            effects[16].look, 0x85,
+            "bloodexp.cfa's 5 frames, as the original's at tick 605"
+        );
     }
 
     #[test]
