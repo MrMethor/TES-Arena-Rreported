@@ -185,7 +185,7 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   measured (+09A0C: padding 5, DS:1026's font, DS:3A7C), their heights centred on row 100, boxes in marble tiles
   centred across `clip_rect` (bottom 92h in rest). `+053AA` keeps the mouse to the options' boxes: the driver's
   ranges (INT 33h 7, 8) and, with the game's mouse outside, its position at their middle (INT 33h 4), the program's
-  own changes to the driver (`Mouse::set_bounds`).
+  own changes to the driver (`Mouse::set_bounds`, through the runtime's `mouse::MouseRanges`, Rrecreate D133).
 
 ## Random encounters (`src/encounters.rs`)
 
@@ -240,7 +240,7 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
 - A sync point added to `ticks.toml` that the base session passes renumbers it: `choice_wait` added 14 ticks to
   cell's character creation (its world from tick 85, 740 ticks); until `rrc record cell` the comparisons run the
   original from power-on against the old trace and compare the wrong ticks.
-- The program's own mouse driver calls (INT 33h ranges and positions) aren't late reads: the port makes them in
-  its input (`tick.inputs.write("mouse", ...)`, `Mouse::set_bounds`).
+- The program's own mouse driver calls (INT 33h ranges and positions; reads of the motion and the counts, which
+  clear them) aren't late reads: the port makes them with `rrc_runtime::mouse` (Rrecreate D133).
 - A word the code uses as its own scratch (DS:A886, A888, 12D0) shows in lockstep as a difference in a few passes:
   name it as scratch and `[[ignore]]` it.

@@ -59,7 +59,9 @@ whether they were followed, and in the save/load/sheet work they partly weren't.
   step now (the logbook's close sets `interface_stale`, the pass's command keys run it; a load's
   `level_entered` calls it).
 - Toolkit (Rrecreate, pushed): D129 (gates), D130 (reads by round, `Tick::spun`), D131 (a comparison's saves
-  folder with the original's changed files, `RRC_SAVES`; `saved`, `save`, `delete`, `saved_names`), D132.
+  folder with the original's changed files, `RRC_SAVES`; `saved`, `save`, `delete`, `saved_names`), D132, D133 (a
+  program's own mouse driver calls: `rrc_runtime::mouse`, `MouseRanges` in the port's `Mouse::driver`, which
+  `live.rs`'s `wrote` hands the platform's driver).
   Clockwork's protocol is 14, traces version 11, the port's inputs file version 3.
 
 **Done 2026-11-05** (`notes/systems.md` has what each does): rest (R: its refusals, CAMP OPTIONS in the choice box,
@@ -79,10 +81,7 @@ from cell's tick 431.
 2. Rest's untested paths, as a session reaches them: "You don't need to rest.", a click in the choice box, Esc in
    the hours' editor (all ported); a tavern's room (+15CBF, +16097: not ported); the main quest's vision as the
    player wakes (+1ECEF: due once, `+1EC80` sets DS:0F76; not ported: no rest here lasted to its end).
-3. A toolkit gap this found: the program's own mouse driver calls (INT 33h 4, 7, 8: a position and ranges) aren't
-   late reads, so a port has to make the driver's change itself in its input. Arena's `Mouse::set_bounds` copies
-   Clockwork's driver to do it; the runtime should offer that (a decision, docs, tests), so other ports don't.
-4. The screens' drawing (below), the world map itself (+26F70: a session in a town or the wilderness first).
+3. The screens' drawing (below), the world map itself (+26F70: a session in a town or the wilderness first).
    S is the status (done), not steal.
 
 **Not ported yet in what was done:** the automap written into AUTOMAP (+24088) and its notes (`automap_note`

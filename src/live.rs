@@ -100,13 +100,15 @@ impl Live for Arena {
         Next::Tick(sync.into(), inputs)
     }
 
-    /// The pass emptied the key queue (`take_keys`, ACD.EXE+16E76): the handler finds it so.
+    /// The pass emptied the key queue (`take_keys`, ACD.EXE+16E76): the handler finds it so. Its calls to the mouse
+    /// driver (a choice box's ranges and position, Rrecreate D133) go to the driver.
     fn wrote(&self, devices: &mut Devices, inputs: &Inputs) {
         for (at, byte) in inputs.written("key_queue") {
             if let Some(b) = devices.keyboard.queue.get_mut(at) {
                 *b = byte;
             }
         }
+        devices.mouse.wrote(&self.mouse.driver, inputs);
     }
 }
 

@@ -84,6 +84,10 @@ pub struct Mouse {
     /// scene's, unmapped.
     #[serde(default)]
     pub bar: u8,
+    /// What the mouse driver keeps that its device doesn't report, its ranges and granularity (Rrecreate D133): the
+    /// port's own, unmapped (after a transplant mode 13h's, until `set_bounds` sets them).
+    #[serde(default)]
+    pub driver: rrc_runtime::mouse::MouseRanges,
 }
 
 /// The pointers' pictures (DS:4356, `arrows.cif`, which +22B31 reads whole): one a zone, each a header of 6
@@ -122,36 +126,26 @@ impl Mouse {
     }
 
     /// `+053AE` (`+053AA`): `mouse_bounds` from (x, y), `width` by `height`; with a mouse driver (DS:B03A 1), its
-    /// ranges (INT 33h 07h, x doubled: to twice the right less 1; 08h: y to the bottom less 1), which keep its
-    /// position within them, and if `mouse_x` or `mouse_y` is outside the bounds (signed), its position at their
-    /// middle (04h, x not doubled: the driver's range takes it). The driver's changes are the program's own, which
-    /// the port makes in its input (Rrecreate D97); its granularity in mode 13h keeps x even.
+    /// ranges (INT 33h 07h, x doubled: to twice the right less 1; 08h: y to the bottom less 1), and if `mouse_x` or
+    /// `mouse_y` is outside the bounds (signed), its position at their middle (04h, x not doubled: the driver's
+    /// range takes it). The driver's calls are the runtime's (Rrecreate D133).
     pub fn set_bounds(&mut self, tick: &Tick, (x, y): (u16, u16), (width, height): (u16, u16)) {
         let x1 = x.wrapping_add(width).wrapping_sub(1);
         let y1 = y.wrapping_add(height).wrapping_sub(1);
         self.bounds = vec![x, x1, y, y1];
-        let state = tick.inputs.current("mouse");
-        let word = |i: usize| i16::from_le_bytes([state[2 * i], state[2 * i + 1]]);
-        let range = |a: u16, b: u16| {
-            let (a, b) = (i32::from(a as i16), i32::from(b as i16));
-            (a.min(b), a.max(b))
-        };
-        let rx = range(x.wrapping_add(x), x1.wrapping_add(x1).wrapping_sub(1));
-        let ry = range(y, y1.wrapping_sub(1));
-        let mut at = (
-            i32::from(word(1)).clamp(rx.0, rx.1),
-            i32::from(word(2)).clamp(ry.0, ry.1),
-        );
+        let inputs = tick.inputs;
+        self.driver
+            .set_x_range(inputs, x.wrapping_add(x) as i16, x1.wrapping_add(x1).wrapping_sub(1) as i16);
+        self.driver
+            .set_y_range(inputs, y as i16, y1.wrapping_sub(1) as i16);
         let outside = |v: u16, low: u16, high: u16| (v as i16) < low as i16 || (v as i16) > high as i16;
         if outside(self.x, x, x1) || outside(self.y, y, y1) {
-            at = (
-                i32::from((x1.wrapping_add(x) >> 1) as i16).clamp(rx.0, rx.1),
-                i32::from((y1.wrapping_add(y) >> 1) as i16).clamp(ry.0, ry.1),
+            self.driver.set_position(
+                inputs,
+                (x1.wrapping_add(x) >> 1) as i16,
+                (y1.wrapping_add(y) >> 1) as i16,
             );
         }
-        let mut bytes = (at.0 as u16 & 0xFFFE).to_le_bytes().to_vec();
-        bytes.extend((at.1 as u16).to_le_bytes());
-        tick.inputs.write("mouse", 2, &bytes);
     }
 }
 
