@@ -251,6 +251,17 @@ presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared 
    the tavern's refusal and the no-such-game message (message boxes that wait), a save or load in a town or
    outdoors, the level's INF read again (a save loaded in another level), the encounters' bookkeeping
    (+1A452, +25CA0), the spells (+2A381), the interface's redraw (+04DD6's drawing).
+3b. The character sheet (2026-11-04, `sheet.rs`, `items.rs`): F1 opens `character_sheet` (+254DE; C is cast,
+   `cast_spell`). Screens of buttons (+17634) poll at `button_wait` (+17731) and wait for the release with no sync
+   point (+17761: the late reads, Rrecreate D132). The equipment's page (Next Page) wears and takes off items
+   (what a class may use, what's in the way, the derived numbers, the weapon's type). The session `sheet` (F1,
+   Next Page, the shortsword worn, Exit, Done; from cell's tick 671, cycle 3624050760) matches every field in all
+   its passes. Not yet: the sheet's drawing (CHARSHET.$$$ and SAVEFACE.$$$ the original wrote at character
+   creation, in the saves folder; CHARSTAT.IMG, PAGE2.IMG, EQUIP.IMG, the clothes MPANTS/MSSHIRT, 0EQUIP.CIF's
+   worn items: IMG flags 4 LZSS, 8 LZHUF, both in the runtime's codecs; the stats' text +12721 reads record fields
+   the port doesn't model: +14F61's whole derivation; the palette CHARSHT.COL, 8 bytes then 768 of 8-bit RGB),
+   the list's arrows, Drop, the spellbook, an item's description (right click), magic items' effects, the bar's
+   portrait (it opens the sheet inside move_player).
 4. Then the power-on stretch: the title, the main menu, loading a game, the character's creation (793
    functions run before the cell session's tick 1). The location loop that enters `world_loop` is +00CAD.
 
