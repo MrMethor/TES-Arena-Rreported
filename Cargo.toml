@@ -13,3 +13,5 @@ path = "src/main.rs"
 rrc-runtime = { path = "../Rrecreate/runtime" }
 rrc-platform = { path = "../Rrecreate/platform" }
 serde = { version = "1", features = ["derive"] }
+# The knowledge's types, which saved games' records are laid out as (saves.rs).
+toml = "0.9"

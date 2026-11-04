@@ -587,3 +587,30 @@ at = "door_shut_sounds"
 [[map]]
 field = "level.door_moving_sounds"
 at = "door_moving_sounds"
+
+# A saved game's blocks (notes/saves.md, Rrecreate D126): what of them the port doesn't model, carried as it was
+# and written under the modeled fields when the port saves. Static arrays of the program: at fixed places.
+[[carry]]
+field = "saved.engine"
+at = "ACD.EXE+3BBA4"
+type = "u8[3663]"
+
+[[carry]]
+field = "saved.enemies"
+at = "ACD.EXE+6A360"
+type = "u8[8432]"
+
+[[carry]]
+field = "saved.expanded"
+at = "MEM+EA000"
+type = "u8[5600]"
+
+[[carry]]
+field = "saved.below"
+at = "ACD.EXE+3AAC0"
+type = "u8[288]"
+
+[[carry]]
+field = "saved.game"
+at = "ACD.EXE+47508"
+type = "u8[3559]"

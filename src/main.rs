@@ -28,6 +28,7 @@ mod movement;
 mod planes;
 mod polygons;
 mod random;
+mod saves;
 mod sound;
 mod texts;
 mod textures;
@@ -93,6 +94,10 @@ struct Arena {
     /// What the world's pass a screen stopped goes on with when the screen closes.
     #[serde(default)]
     rest: Option<Rest>,
+    /// The original's memory in a saved game's blocks that the port doesn't model, as it came (Rrecreate
+    /// D126): `mapping.toml`'s `[[carry]]`, or the save it loaded.
+    #[serde(default)]
+    saved: saves::Carried,
     /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
     #[serde(default)]
     gauges: [u16; 6],
