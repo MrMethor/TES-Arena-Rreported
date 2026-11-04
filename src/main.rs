@@ -8,6 +8,11 @@
 //! A pass runs, from the sync point: the creatures (`update_actors`, not ported yet), the 3D view, the
 //! player's movement (`move_player`, `movement.rs`), the command keys, then the wait for the timer
 //! (`rrc pass cell --tick 404` lists it). The port starts from a transplant of the original's state.
+//!
+//! A screen the command keys open over the world (the game menu) waits for a click in `wait_for_click`
+//! (ACD.EXE+16F91), and each poll of it where the mouse or a key changed is a tick of its own (`click`): the
+//! world's pass stops where the screen opens, each click tick is one poll, and the pass goes on from there
+//! when the screen closes (`Modal`, `Rest`). A transplant is from a `play` tick.
 
 mod attack;
 mod calendar;
@@ -80,6 +85,13 @@ struct Arena {
     /// same: a fed field rebuilds the state from its serialization each tick).
     #[serde(default)]
     menu_shown: bool,
+    /// The screen open over the world, whose wait for a click the original is in at a `click` tick; the
+    /// port's own, unmapped (the original keeps it on its stack).
+    #[serde(default)]
+    modal: Modal,
+    /// What the world's pass a screen stopped goes on with when the screen closes.
+    #[serde(default)]
+    rest: Option<Rest>,
     /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
     #[serde(default)]
     gauges: [u16; 6],
@@ -116,6 +128,25 @@ struct Arena {
 /// (`view_distance`), its light levels (`light_levels`: the darkest drawn, a light behind a face's, out of
 /// range), the camera's light's radius (`light_radius`, which command_keys sets each pass: not ported, its
 /// light spell's), the colours of the dark and of the ceiling's fill (`dark_colours`).
+/// A screen open over the world: the command keys opened it, and the original waits in it for a click
+/// (`wait_for_click`, ACD.EXE+16F91).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+enum Modal {
+    /// None: the world's own pass.
+    #[default]
+    World,
+    /// `game_menu` (ACD.EXE+2542A), from Esc.
+    GameMenu,
+}
+
+/// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
+/// view began (the scene's `seen`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Rest {
+    map: Option<Vec<u16>>,
+    floor: Option<Vec<u16>>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Sight {
     distance: u16,
@@ -544,8 +575,16 @@ impl Simulation for Arena {
         Arena::default()
     }
 
-    /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next.
+    /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next; or from a
+    /// screen's wait for a click (`click`), one poll of it.
     fn step(&mut self, tick: &Tick) {
+        if tick.sync == "click" {
+            self.click(tick);
+            return;
+        }
+        // The loop's top keeps the timer count (ACD.EXE+0A2B7, read after the sync point: the clock may
+        // have ticked); the wait at the pass's end waits for the count to pass it.
+        self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
         self.clock.frames = self.clock.frames.wrapping_add(1);
         self.sounds.clear();
         // update_actors (ACD.EXE+01854, through the first ACD.EXE+0A8EF), from the view's position the
@@ -713,6 +752,53 @@ impl Simulation for Arena {
             flags: &mut self.flags,
         };
         self.menu_shown = commands.hotkeys(tick);
+        // A screen opened: the pass waits in it for a click, and goes on when it closes.
+        if self.menu_shown {
+            self.modal = Modal::GameMenu;
+            self.rest = Some(Rest { map: drawn_map, floor: drawn_floor });
+            return;
+        }
+        self.rest_of_pass(tick, drawn_map, drawn_floor);
+    }
+}
+
+impl Arena {
+    /// A screen's wait for a click (`click` tick): one poll of `wait_for_click` (ACD.EXE+16F91), and what the
+    /// screen does with a click; when it closes, the world's pass goes on after the hotkeys.
+    fn click(&mut self, tick: &Tick) {
+        self.menu_shown = false;
+        let mut commands = Commands {
+            keys: &mut self.keys,
+            movement: &mut self.movement,
+            mouse: &mut self.mouse,
+            weapon: &mut self.weapon,
+            player: &mut self.player,
+            flags: &mut self.flags,
+        };
+        let closed = match self.modal {
+            Modal::GameMenu => commands.game_menu_click(tick),
+            Modal::World => {
+                unported("a wait for a click in a screen the port didn't open (a transplant at a click tick)");
+                false
+            }
+        };
+        if closed {
+            self.modal = Modal::World;
+            let rest = self.rest.take().unwrap_or_default();
+            self.rest_of_pass(tick, rest.map, rest.floor);
+        }
+    }
+
+    /// The world's pass after the hotkeys: the keys after them, the pick, the game's minute, to the wait.
+    fn rest_of_pass(&mut self, tick: &Tick, drawn_map: Option<Vec<u16>>, drawn_floor: Option<Vec<u16>>) {
+        let mut commands = Commands {
+            keys: &mut self.keys,
+            movement: &mut self.movement,
+            mouse: &mut self.mouse,
+            weapon: &mut self.weapon,
+            player: &mut self.player,
+            flags: &mut self.flags,
+        };
         commands.function_keys(tick);
         // What the view's pick is acted on (ACD.EXE+1F4AC).
         Picking {
@@ -760,15 +846,11 @@ impl Simulation for Arena {
         // World_loop clears the view's pick before the sync point (ACD.EXE+0A414).
         self.view.pick = 0;
         self.seen = Seen { map: changed(&drawn_map, &self.map), floor: changed(&drawn_floor, &self.floor) };
-        // The loop's top keeps the timer count (ACD.EXE+0A2B7, read after the sync point: the clock may
-        // have ticked); its wait ends when the count passes it, and a second time (a count later) unless
-        // world_flags2 & 0x400.
-        let timer = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
-        self.clock.pass_start = if self.flags.world2 & 0x400 == 0 {
-            timer.wrapping_add(1)
-        } else {
-            timer
-        };
+        // The wait (ACD.EXE+0A428): once the count passed the pass's start, a second time a count later
+        // unless world_flags2 & 0x400 (+0A439).
+        if self.flags.world2 & 0x400 == 0 {
+            self.clock.pass_start = self.clock.pass_start.wrapping_add(1);
+        }
     }
 }
 
@@ -881,6 +963,8 @@ struct Scene<'a> {
     /// The game menu, when the pass showed it, and the settings it shows.
     menu_shown: bool,
     settings: &'a Settings,
+    /// The screen open after the pass (a click tick's pass polls it).
+    modal: Modal,
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
     gauges: [u16; 6],
     /// The keys carried as the pass drew them.
@@ -1042,6 +1126,7 @@ impl rrc_runtime::present::Shows for Arena {
             pointer: &self.mouse.pointer,
             menu_shown: self.menu_shown,
             settings: &self.settings,
+            modal: self.modal,
             gauges: self.gauges,
             keys: &self.keys_drawn,
             shown: &self.shown,
@@ -1147,7 +1232,25 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
 
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
-    fn draw(&mut self, _pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+    fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        // A screen's poll (`wait_for_click`): the pointer drawn at the mouse (+077EC), the buffer the screen drew
+        // into copied to the screen (+09466). Closing, the pointer is taken off (+0541E) and the buffer copied
+        // (+09466), and the world's pass goes on: what it draws after the hotkeys.
+        if pass == "click" {
+            let n = frame.pixels.len().min(self.buffer.len());
+            match scene.modal {
+                Modal::World => {
+                    self.screen_pointer.take_off(&mut frame.pixels);
+                    frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                    self.after_hotkeys(scene, frame);
+                }
+                _ => {
+                    frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                    self.screen_pointer.put(&mut frame.pixels, scene.bar.1, scene.bar.2);
+                }
+            }
+            return;
+        }
         let Some(camera) = self.camera.replace(scene.camera) else { return };
         let liquid = std::mem::replace(&mut self.liquid, scene.sight.liquid);
         let level = scene.level;
@@ -1286,15 +1389,23 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             let top = rect(3).wrapping_sub(m.height);
             interface::message(&mut self.buffer, menu.font(), &texts, m.text.wrapping_sub(level.texts_offset), top);
         }
-        // Then the hotkeys' game menu, which ends copying the whole buffer to the
-        // screen (+0946A); then the compass at the pass's end angle.
+        // Then the hotkeys' game menu, drawn into the buffer: the pass waits in it for a click, whose polls
+        // copy it to the screen.
         if scene.menu_shown {
             let s = scene.settings;
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
             menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
-            let n = frame.pixels.len().min(self.buffer.len());
-            frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+            return;
         }
+        self.after_hotkeys(scene, frame);
+    }
+}
+
+impl Screen {
+    /// What the world's pass draws after the hotkeys: the compass at the pass's end angle, the pointer in the
+    /// view, the view's rectangle copied to the screen.
+    fn after_hotkeys(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        let (level, clip) = (scene.level, view_clip(scene.level));
         let compass = self.compass.get_or_insert_with(interface::Compass::load);
         compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
         interface::pointer(&mut self.buffer, movement::arrows(), scene.pointer, &clip);

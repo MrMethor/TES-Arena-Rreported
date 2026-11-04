@@ -108,7 +108,7 @@ impl ScreenPointer {
     }
 
     /// `+05422`: if it is drawn, the screen under it put back (`+059B5`).
-    fn take_off(&mut self, screen: &mut [u8]) {
+    pub fn take_off(&mut self, screen: &mut [u8]) {
         if !self.drawn {
             return;
         }

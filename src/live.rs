@@ -36,11 +36,13 @@ pub struct Devices {
     mouse: MouseDriver,
     /// When play began and the count then: the pass's start the port was given.
     started: Option<(u64, u16)>,
+    /// The key states and the mouse at the last click tick: a screen's poll is a tick when they changed.
+    polled: Option<([u8; 128], [u8; 46])>,
 }
 
 impl Default for Devices {
     fn default() -> Devices {
-        Devices { keyboard: Keyboard::new(), mouse: MouseDriver::default(), started: None }
+        Devices { keyboard: Keyboard::new(), mouse: MouseDriver::default(), started: None, polled: None }
     }
 }
 
@@ -49,7 +51,8 @@ impl Live for Arena {
 
     /// world_loop's wait (ACD.EXE+0A428): until the timer count has passed `pass_start` (its second wait, a
     /// count later, is in `pass_start` already); then a pass with the key states, the key queue, the mouse
-    /// driver's state and the count.
+    /// driver's state and the count. With a screen open, its wait for a click (`wait_for_click`, ACD.EXE+16F91)
+    /// instead: a poll whenever the mouse or a key changed, as the click tick's gate has it (D48).
     fn next(&self, devices: &mut Devices, host: &Host) -> Next {
         for &byte in &host.scancodes {
             devices.keyboard.interrupt(byte);
@@ -58,9 +61,19 @@ impl Live for Arena {
         devices.mouse.take(host, (2, 1));
         let (ms, base) = *devices.started.get_or_insert((host.ms, self.clock.pass_start));
         let count = base.wrapping_add((host.ms.saturating_sub(ms) * PIT_HZ / BIOS_DIVISOR / 1000) as u16);
-        if count.wrapping_sub(self.clock.pass_start) as i16 <= 0 {
-            return Next::Wait;
-        }
+        let sync = if self.modal != crate::Modal::World {
+            let now = (devices.keyboard.keys, devices.mouse.state());
+            if devices.polled == Some(now) {
+                return Next::Wait;
+            }
+            devices.polled = Some(now);
+            "click"
+        } else {
+            if count.wrapping_sub(self.clock.pass_start) as i16 <= 0 {
+                return Next::Wait;
+            }
+            "play"
+        };
         let k = &devices.keyboard;
         let mouse = devices.mouse.state();
         // The digital driver's status where play_sound asks it (hook `sample_status`): 2 while the
@@ -74,7 +87,7 @@ impl Live for Arena {
         ])
         .with_calls("sample_status", vec![status]);
         devices.mouse.read();
-        Next::Tick("play".into(), inputs)
+        Next::Tick(sync.into(), inputs)
     }
 
     /// The pass emptied the key queue (`take_keys`, ACD.EXE+16E76): the handler finds it so.

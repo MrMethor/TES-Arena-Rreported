@@ -6,6 +6,16 @@ provenance = "agent:claude-opus-5-5"
 evidence = "world_loop waits at +0A428..+0A444 for timer_count to pass pass_start_count (twice unless 47D9A&0400); +0C019 only clears tables; rrc show world_loop --asm"
 note = "where world_loop's wait for the timer is over: the 3D world's pass (dungeons, towns, wilderness)"
 
+[[sync]]
+name = "click"
+at = "ACD.EXE+16F91"
+when_changed = [
+    "mouse",
+    "key_down",
+]
+provenance = "agent"
+evidence = "wait_for_click's poll (+16F91: update_mouse, the cursor, the screen, Esc, the buttons, round again): a screen's wait for a click; gated, a tick when the mouse or a key changed (D48)"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"

@@ -95,10 +95,9 @@ impl Commands<'_> {
     }
 
     /// `hotkeys` (ACD.EXE+25520): the first of its keys pressed this pass does its thing. True when it was
-    /// the game menu (the pass shows it).
+    /// the game menu: the pass shows it, and waits in it for a click (`game_menu_click`).
     pub fn hotkeys(&mut self, tick: &Tick) -> bool {
         if self.key_pressed(tick, KEY_ESC) || self.joystick_button(0x20) {
-            self.game_menu(tick);
             return true;
         }
         // A, or the joystick's first button: ready the weapon or put it away, as the crossed swords.
@@ -204,53 +203,48 @@ impl Commands<'_> {
         true
     }
 
-    /// `game_menu` (ACD.EXE+2542A): Esc's menu (NEW GAME, LOAD GAME, SAVE GAME, DROP TO DOS, CONTINUE,
-    /// the volumes and the detail). It is drawn (the presentation's: `interface::Menu`), then each click on a
-    /// button runs it, until one closes the menu. A click on no button, or Esc (x FFFF, signed below
-    /// every button), waits for another.
-    fn game_menu(&mut self, tick: &Tick) {
+    /// `game_menu` (ACD.EXE+2542A) at a click tick: Esc's menu (NEW GAME, LOAD GAME, SAVE GAME, DROP TO DOS,
+    /// CONTINUE, the volumes and the detail), drawn when it opened (the presentation's: `interface::Menu`),
+    /// waits for a click; a click on a button runs it, and true when it closes the menu. A click on no
+    /// button, or Esc (x FFFF, signed below every button), waits for another.
+    pub fn game_menu_click(&mut self, tick: &Tick) -> bool {
+        let Some((x, y)) = self.poll_click(tick) else { return false };
+        if self.joystick_button(0x20) {
+            return true;
+        }
         let words = program().u16s(MENU_BUTTONS, MENU_BUTTONS_MAX * 5);
         let buttons: Vec<&[u16]> = words.chunks_exact(5).take_while(|b| b[0] != 0xFFFF).collect();
-        loop {
-            let (x, y) = self.wait_for_click(tick);
-            if self.joystick_button(0x20) {
-                break;
-            }
-            let (x, y) = (x as i16, y as i16);
-            let hit = buttons.iter().find(|b| {
-                x >= b[0] as i16 && x <= b[2] as i16 && y >= b[1] as i16 && y <= b[3] as i16
-            });
-            match hit.map(|b| b[4]) {
-                None => {}
-                Some(CLOSE) => break,
-                Some(handler) => {
-                    // Its carry closes the menu.
-                    unported(&format!("the game menu's button at 3542:{handler:04X}"));
-                }
+        let (x, y) = (x as i16, y as i16);
+        let hit = buttons.iter().find(|b| x >= b[0] as i16 && x <= b[2] as i16 && y >= b[1] as i16 && y <= b[3] as i16);
+        match hit.map(|b| b[4]) {
+            None => false,
+            // ACD.EXE+254D4 clears bit 0 of DS:A902 (the screen's) as it closes.
+            Some(CLOSE) => true,
+            Some(handler) => {
+                // Its carry closes the menu; after one that doesn't, ACD.EXE+05454 and the next wait.
+                unported(&format!("the game menu's button at 3542:{handler:04X}"));
+                false
             }
         }
-        // ACD.EXE+254D4 clears bit 0 of DS:A902 (the screen's).
     }
 
-    /// `wait_for_click` (ACD.EXE+16F91): the mouse read until a button is down (where it is), or, with
-    /// `player_state` & 2, Esc is (x FFFF); either clears that bit. The cursor is drawn where the mouse
-    /// is, each time round (not ported).
-    fn wait_for_click(&mut self, tick: &Tick) -> (u16, u16) {
-        loop {
-            self.mouse.update(&mut self.movement.buttons, tick);
-            if self.keys.joystick != 0 {
-                unported("the joystick moving the mouse (ACD.EXE+2F501)");
-            }
-            if self.player.state & 2 != 0 && tick.inputs.at_site("ACD.EXE+16FB4").u8_at("key_down", KEY_ESC) != 0
-            {
-                self.player.state &= !2;
-                return (0xFFFF, self.mouse.y);
-            }
-            if self.movement.buttons != 0 {
-                self.player.state &= !2;
-                return (self.mouse.x, self.mouse.y);
-            }
+    /// One poll of `wait_for_click` (ACD.EXE+16F91, the click tick's): the mouse read; a click where a button
+    /// is down, or, with `player_state` & 2, Esc (x FFFF); either clears that bit. The pointer is drawn where
+    /// the mouse is (the presentation's).
+    fn poll_click(&mut self, tick: &Tick) -> Option<(u16, u16)> {
+        self.mouse.update(&mut self.movement.buttons, tick);
+        if self.keys.joystick != 0 {
+            unported("the joystick moving the mouse (ACD.EXE+2F501)");
         }
+        if self.player.state & 2 != 0 && tick.inputs.at_site("ACD.EXE+16FB4").u8_at("key_down", KEY_ESC) != 0 {
+            self.player.state &= !2;
+            return Some((0xFFFF, self.mouse.y));
+        }
+        if self.movement.buttons != 0 {
+            self.player.state &= !2;
+            return Some((self.mouse.x, self.mouse.y));
+        }
+        None
     }
 }
 
