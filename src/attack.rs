@@ -384,6 +384,7 @@ mod tests {
             condition: 300,
             flags: 0x44,
             material: 255,
+            ..Item::default()
         };
         let mut player = Creature {
             race: 2,
