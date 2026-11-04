@@ -20,6 +20,7 @@ mod clicks;
 mod collision;
 mod combat;
 mod commands;
+mod editor;
 mod creatures;
 mod interface;
 mod live;
