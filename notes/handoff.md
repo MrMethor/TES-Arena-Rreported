@@ -170,7 +170,8 @@ original's events (`docs/porting.md`, "Frames and sound"); the cell session is r
 writes back through copies to the drawing code (D107). A transplant gives the presentation the original's
 own drawing state (D110: `mapping.toml`'s `[[present]]`, the port's `Presentation::given`).
 
-**Where it stands:** `rrc compare cell --transplant 1`, with no feed, matches every mapped field and the
+**Where it stands:** `rrc compare cell --transplant 14` (its first world tick since 2026-11-04: ticks 1 to 13 are
+the key waits of the character's name, Rrecreate D128), with no feed, matches every mapped field and the
 screen at all 650 ticks (M6's screen for the cell session; the view's part in the game the step's own) (about 20 s, measured 2026-11-03: the port builds in 7 s, runs the 650 ticks in 8 s, and a divergence's report adds 5-6 s; a full `rrc record cell`, when its hooks, inputs or sync points change, takes 2.5 to 5 minutes, most of it the 302 s of intro and menus before tick 1).
 The port draws the floor (with the floor half's own walk and the pits' sides), ceiling, walls, doors on their
 way (a swinging door turns), creatures and hit effects (CFAs), the fists, the bite's shake, the pointer over
@@ -213,6 +214,10 @@ presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared 
 
 **Menus and systems (from 2026-11-04, the person's order):** port everything first, compare in batches after
 (a lockstep census of the recorded sessions at each batch's end, no manual testing until the scope is in). Order:
+0. Ticks: each screen's waits are sync points of their own (`click`, `save_release`, `slot_release`, `key`,
+   `key_release` so far), so a session that passes through one numbers its ticks otherwise: the cell session's
+   world starts at its tick 14 now, and the sessions based on it keep their base tick's cycle (Rrecreate D128),
+   which `rrc record` finds again. Older notes' tick numbers of the cell session are 13 lower than now.
 1. Done: screens over the world. `wait_for_click`'s poll (ACD.EXE+16F91) is the sync point `click`, gated on the
    mouse and `key_down` (D48); the world's pass stops where the hotkeys open a screen (`Modal`, its rest in
    `Rest`), each click tick is one poll (`menus.rs`), the pass goes on after the hotkeys when it closes. The

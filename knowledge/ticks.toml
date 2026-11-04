@@ -16,6 +16,38 @@ when_changed = [
 provenance = "agent"
 evidence = "wait_for_click's poll (+16F91: update_mouse, the cursor, the screen, Esc, the buttons, round again): a screen's wait for a click; gated, a tick when the mouse or a key changed (D48)"
 
+[[sync]]
+name = "save_release"
+at = "ACD.EXE+25FD2"
+when_changed = ["mouse"]
+provenance = "agent"
+evidence = "save_screen's first loop (+25FD2: move_buttons tested, update_mouse, the joystick's mouse, again): the button that chose SAVE GAME let go"
+
+[[sync]]
+name = "slot_release"
+at = "ACD.EXE+267A7"
+when_changed = ["mouse"]
+provenance = "agent"
+evidence = "+266E8 (the slot list) after a click on a slot (+267A7: move_buttons & 3 tested, update_mouse, again)"
+
+[[sync]]
+name = "key"
+at = "ACD.EXE+0A172"
+when_changed = [
+    "mouse",
+    "key_down",
+    "key_queue",
+]
+provenance = "agent"
+evidence = "+0A172, the text editor's (+09EE9) wait for a key: update_mouse, a right button cancels, the cursor drawn, a key taken from the queue (+0713C), the arrows' states"
+
+[[sync]]
+name = "key_release"
+at = "ACD.EXE+0A17E"
+when_changed = ["mouse"]
+provenance = "agent"
+evidence = "+0A17E: the text editor's key wait after a right click, until it is let go (then carry: cancelled)"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"
