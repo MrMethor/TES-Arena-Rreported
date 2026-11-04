@@ -4,8 +4,9 @@
 //! part that changed runs its event: the minute's (ACD.EXE+01644) wears the player out (stamina -11) and
 //! counts the minute timers down; the hour's and the day's do more.
 //!
-//! Ported: the minute, the hour's and day's dispatch, the time of day and the week. Not yet: the hour's
-//! and the day's events, spell effects' durations, the auras, random encounters, collapsing from fatigue.
+//! Ported: the minute, the hour's and day's dispatch, the time of day and the week; the random encounters'
+//! rolls are the world's (`encounters.rs`, which `Arena::advance_minutes` runs where the events call them). Not
+//! yet: the hour's and the day's own events, spell effects' durations, the auras, collapsing from fatigue.
 
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
@@ -51,30 +52,25 @@ pub struct Calendar<'a> {
 }
 
 impl Calendar<'_> {
-    /// The command keys' minute (ACD.EXE+04BB9): a game minute when the timer count is 90 past the last.
-    pub fn minute_due(&mut self, tick: &Tick) {
+    /// The command keys' minute (ACD.EXE+04BB9): a game minute is due when the timer count is 90 past the last.
+    pub fn minute_due(&mut self, tick: &Tick) -> bool {
         let now = tick.inputs.at_site("ACD.EXE+04BB9").u16("timer_count");
         if now.wrapping_sub(self.clock.minute_start) < 90 {
-            return;
+            return false;
         }
         self.clock.minute_start = tick.inputs.at_site("ACD.EXE+04BC5").u16("timer_count");
-        self.advance(1);
+        true
     }
 
-    /// ACD.EXE+0142D: `minutes` game minutes, one at a time, until the world loop is left (0x80).
-    fn advance(&mut self, minutes: u32) {
-        for _ in 0..minutes {
-            if self.flags.world & 0x80 != 0 {
-                return;
-            }
-            self.minute();
-        }
-    }
-
-    /// ACD.EXE+01459: one minute more, the date, the light's time and the week.
-    fn minute(&mut self) {
+    /// ACD.EXE+01459's start: one minute more, and the date's parts (+01570) kept: those that changed, in order,
+    /// whose events run next (`day`, `hour`, `minute_event`).
+    pub fn next_minute(&mut self) -> Vec<usize> {
         self.clock.minutes = self.clock.minutes.wrapping_add(1);
-        self.date();
+        self.date()
+    }
+
+    /// ACD.EXE+01459's end: the light's time and the week.
+    pub fn after_minute(&mut self) {
         // ACD.EXE+016F7 (DS:CB5C, which fixes it at noon, is clear).
         let m = self.clock.minutes;
         self.clock.day_cycle = (m / 1440) as u16 & 0x1F;
@@ -87,8 +83,8 @@ impl Calendar<'_> {
         }
     }
 
-    /// ACD.EXE+01570: the date's parts, each part that changed running its event.
-    fn date(&mut self) {
+    /// ACD.EXE+01570: the date's parts; those that changed, each of which runs its event.
+    fn date(&mut self) -> Vec<usize> {
         let minutes = self.clock.minutes;
         let year = (minutes / 518_400) as u16 + 389;
         let mut rest = minutes % 518_400;
@@ -109,33 +105,36 @@ impl Calendar<'_> {
             (rest % 1440 / 60) as u16,
             (rest % 60) as u16,
         ];
+        let mut changed = Vec::new();
         for (i, part) in parts.into_iter().enumerate() {
             if self.clock.date[i] == part {
                 continue;
             }
             self.clock.date[i] = part;
-            match i {
-                // The year's and the month's events do nothing (ACD.EXE+01605, +01606).
-                2 => unported("the day's event (ACD.EXE+01607)"),
-                3 => self.hour(),
-                4 => self.minute_event(),
-                _ => {}
+            // The year's and the month's events do nothing (ACD.EXE+01605, +01606).
+            if i >= 2 {
+                changed.push(i);
             }
         }
+        changed
     }
 
-    /// The hour's event (ACD.EXE+01622).
-    fn hour(&mut self) {
+    /// The day's event (ACD.EXE+01607).
+    pub fn day(&mut self) {
+        unported("the day's event (ACD.EXE+01607)");
+    }
+
+    /// The hour's event (ACD.EXE+01622): `+1B228`, then, unless the player tires not (`player_state` & 20h), in the
+    /// wilderness or while peaceful (resting), a random encounter's roll (`+1A1BA`): true when it is due.
+    pub fn hour(&mut self) -> bool {
         unported("the hour's event (ACD.EXE+1B228)");
-        if self.player.state & 0x20 == 0
+        self.player.state & 0x20 == 0
             && (self.flags.world2 & 0x200 != 0 || self.level.peaceful != 0)
-        {
-            self.encounters("an hour's random encounter (ACD.EXE+1A1BA)");
-        }
     }
 
-    /// The minute's event (ACD.EXE+01644).
-    fn minute_event(&mut self) {
+    /// The minute's event (ACD.EXE+01644); at its end, which random encounters it rolls: the quests' (`+1A032`)
+    /// and, where the location allows, `+1A1BA`.
+    pub fn minute_event(&mut self) -> (bool, bool) {
         self.auras();
         // ACD.EXE+2D734: spell effects' durations, for the player and each enemy in use.
         let enemies = self
@@ -173,7 +172,7 @@ impl Calendar<'_> {
             unported("ACD.EXE+26B38");
         }
         if self.player.state & 0x20 != 0 {
-            return;
+            return (false, false);
         }
         self.fatigue();
         if self.flags.world2 & 0x10 != 0 && self.flags.world2 & 0x4000 == 0 {
@@ -181,15 +180,15 @@ impl Calendar<'_> {
             for _ in 0..more {
                 self.fatigue();
                 if self.player.record.flags & 0x100 != 0 {
-                    return;
+                    return (false, false);
                 }
             }
         }
-        self.encounters("a random encounter (ACD.EXE+1A032)");
         let kind = self.level.location_kind;
-        if kind == 0 || (self.flags.world & 4 == 0 && (kind == 4 || self.level.peaceful == 0)) {
-            self.encounters("a random encounter (ACD.EXE+1A1BA)");
-        }
+        (
+            true,
+            kind == 0 || (self.flags.world & 4 == 0 && (kind == 4 || self.level.peaceful == 0)),
+        )
     }
 
     /// ACD.EXE+2A971: a monster with an aura (its race's DS:2DE6 entry FEh) within 200 hurts the player.
@@ -211,13 +210,6 @@ impl Calendar<'_> {
                 return;
             }
             unported("an aura's damage (ACD.EXE+2A825)");
-        }
-    }
-
-    /// The random encounters wait while NPCs or enemies are about (or the player's flags 0x200).
-    fn encounters(&self, what: &str) {
-        if self.player.flags & 0x200 == 0 && self.counts.npcs == 0 && self.counts.enemies == 0 {
-            unported(what);
         }
     }
 

@@ -23,6 +23,7 @@ mod combat;
 mod commands;
 mod creatures;
 mod editor;
+mod encounters;
 mod interface;
 mod items;
 mod live;
@@ -32,6 +33,7 @@ mod movement;
 mod planes;
 mod polygons;
 mod random;
+mod rest;
 mod saves;
 mod saving;
 mod setup;
@@ -126,6 +128,12 @@ struct Arena {
     /// The logbook, while it shows: the port's own, unmapped.
     #[serde(default)]
     logbook: Option<logbook::Logbook>,
+    /// Rest's state between passes (`rest_*`, and `+2917C`'s `recovery_*`).
+    #[serde(default)]
+    resting: rest::Resting,
+    /// The rest's screens (CAMP OPTIONS, the hours' editor), while they are open: the port's own, unmapped.
+    #[serde(default)]
+    camp: Option<rest::Camp>,
     /// DS:0D39's bit 80h: a screen closed over the interface (`logbook_key`, +25767), so `interface_redraw` in
     /// the pass's command keys (+04C83) finds DS:0D39 unlike its copy DS:1011 and draws it again. The port's
     /// own, unmapped.
@@ -197,6 +205,8 @@ enum Modal {
     Automap,
     /// The logbook (`logbook_key`, ACD.EXE+256C3): its wait (`logbook_wait`).
     Logbook,
+    /// The rest's screens (`rest`, ACD.EXE+15B8E): the choice box's wait (`choice_wait`), the hours' editor's.
+    Camp,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -317,6 +327,9 @@ pub struct Creature {
     defence: i16,
     to_hit: i16,
     fight_bonus: i16,
+    /// +53h: the endurance's bonus to health ((endurance - 74h) / 19h), which resting's recovery takes.
+    #[serde(default)]
+    health_bonus: i16,
     hp: u16,
     max_hp: u16,
     stamina: u16,
@@ -901,6 +914,8 @@ impl Arena {
         };
         commands.first_keys(tick);
         commands.slow_down();
+        // +03F7E (a boat's flags: not ported), then the rest's pass (+15F75).
+        self.rest_pass(tick);
         // The music (ACD.EXE+22E35, in the command keys before the weapon): in a dungeon it clears
         // creature_near, and a new level draws a track.
         if self.flags.world & 4 != 0 || self.level.location_kind == 4 {
@@ -975,6 +990,7 @@ impl Arena {
                 self.status(tick);
                 None
             }
+            commands::Hotkey::Rest => self.rest_key(tick).then_some(Modal::Camp),
             commands::Hotkey::None => None,
         };
         if let Some(modal) = waits {
@@ -990,6 +1006,51 @@ impl Arena {
 }
 
 impl Arena {
+    /// The clock and what its events see.
+    fn calendar(&mut self) -> Calendar<'_> {
+        Calendar {
+            clock: &mut self.clock,
+            player: &mut self.player,
+            flags: &self.flags,
+            level: &self.level,
+            counts: &self.counts,
+            actors: &self.actors,
+            creatures: self.creatures.as_deref().unwrap_or(&[]),
+        }
+    }
+
+    /// `+0142D`: `minutes` game minutes, one at a time until the world loop is left (`world_flags` 80h): each a
+    /// minute more (+01459), its date's parts that changed running their events in order (the day's, the hour's,
+    /// the minute's: the hour's and the minute's rolling random encounters, `encounters.rs`), then the light's
+    /// time and the week.
+    fn advance_minutes(&mut self, _tick: &Tick, minutes: u32) {
+        for _ in 0..minutes {
+            if self.flags.world & 0x80 != 0 {
+                return;
+            }
+            for part in self.calendar().next_minute() {
+                match part {
+                    2 => self.calendar().day(),
+                    3 => {
+                        if self.calendar().hour() {
+                            self.encounter_roll();
+                        }
+                    }
+                    _ => {
+                        let (quest, roll) = self.calendar().minute_event();
+                        if quest {
+                            self.encounter_quest();
+                        }
+                        if roll {
+                            self.encounter_roll();
+                        }
+                    }
+                }
+            }
+            self.calendar().after_minute();
+        }
+    }
+
     /// A screen's wait for a click (`click` tick): one poll of `wait_for_click` (ACD.EXE+16F91), and what the
     /// screen does with a click; when it closes, the world's pass goes on after the hotkeys.
     fn click(&mut self, tick: &Tick) {
@@ -1002,6 +1063,7 @@ impl Arena {
             Modal::Sheet => self.sheet_tick(tick),
             Modal::Automap => self.automap_tick(tick),
             Modal::Logbook => self.logbook_tick(tick),
+            Modal::Camp => self.camp_tick(tick),
             Modal::World => {
                 unported(
                     "a wait in a screen the port didn't open (a transplant at a screen's tick)",
@@ -1099,16 +1161,9 @@ impl Arena {
         }
         .held_keys(tick);
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
-        Calendar {
-            clock: &mut self.clock,
-            player: &mut self.player,
-            flags: &self.flags,
-            level: &self.level,
-            counts: &self.counts,
-            actors: &self.actors,
-            creatures: self.creatures.as_deref().unwrap_or(&[]),
+        if self.calendar().minute_due(tick) {
+            self.advance_minutes(tick, 1);
         }
-        .minute_due(tick);
         self.shake.advance(self.flags.world2);
         // +04C83: the interface drawn again if a screen closed over it.
         if std::mem::take(&mut self.interface_stale) {

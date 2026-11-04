@@ -133,7 +133,7 @@ impl Commands<'_> {
         } else if self.key_pressed(tick, KEY_L) {
             return Hotkey::Logbook;
         } else if self.key_pressed(tick, KEY_R) {
-            unported("R (ACD.EXE+25606)");
+            return Hotkey::Rest;
         }
         Hotkey::None
     }
@@ -242,6 +242,8 @@ pub enum Hotkey {
     Logbook,
     /// S: the status (`key_s_action`, +258D1), a box the pass waits in.
     Status,
+    /// R: rest (`rest_key`, +25606).
+    Rest,
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.

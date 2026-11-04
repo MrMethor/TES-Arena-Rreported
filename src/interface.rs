@@ -311,6 +311,12 @@ pub struct Font {
 }
 
 impl Font {
+    /// The font the program names at `at` (NUL-ended, in its image), read whole: as the start-up loads each
+    /// (+21F46 on: DS:3A7C into DS:1026, DS:3A87 into DS:1028, DS:3A92 into DS:102C...).
+    pub fn named(at: u32) -> Font {
+        Font { bytes: named(at) }
+    }
+
     pub fn byte(&self, at: usize) -> u8 {
         self.bytes.get(at).copied().unwrap_or(0)
     }
@@ -551,6 +557,51 @@ impl TextBox {
         TextBox {
             tiles: named(BOX_TILES),
         }
+    }
+
+    /// `+09A0C`: `text` measured as a box would hold it, `padding` on each side (`+098A0`), not yet in whole tiles:
+    /// its width and height.
+    pub fn measure(font: &Font, text: &[u8], padding: u16) -> (u16, u16) {
+        let lines = lines(text);
+        let widest = lines.iter().map(|(l, _)| font.width(l)).max().unwrap_or(0);
+        let row = u16::from(font.byte(0)) + 1;
+        (
+            padding.wrapping_mul(2).wrapping_add(widest),
+            padding
+                .wrapping_mul(2)
+                .wrapping_add((lines.len() as u16).wrapping_mul(row)),
+        )
+    }
+
+    /// The box `+0965E` makes for `text` (as `draw` places it): x, y, width and height, in whole tiles, at (x, y)
+    /// or centred on `clip` as `flags` say.
+    pub fn rect(
+        font: &Font,
+        text: &[u8],
+        (x, y): (u16, u16),
+        flags: u16,
+        padding: u16,
+        clip: [u16; 4],
+    ) -> [u16; 4] {
+        let (mut width, mut height) = TextBox::measure(font, text, padding);
+        let (tw, th) = TILE;
+        if width % tw != 0 {
+            width = width.wrapping_add(tw - width % tw);
+        }
+        if height % th != 0 {
+            height = height.wrapping_add(th - height % th);
+        }
+        let left = if flags & 2 != 0 {
+            middle(clip[0], clip[2]).wrapping_sub(width >> 1)
+        } else {
+            x
+        };
+        let top = if flags & 4 != 0 {
+            middle(clip[1], clip[3]).wrapping_sub(height >> 1)
+        } else {
+            y
+        };
+        [left, top, width, height]
     }
 
     /// `+0965E`: `text`'s lines measured (`+098A0`), the box around them `padding` wide on each side, rounded up

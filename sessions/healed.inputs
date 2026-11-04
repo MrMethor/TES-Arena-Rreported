@@ -1,0 +1,19 @@
+# From the cell session's tick 431 (400.1 s: no keys held, no enemies active, fatigue below its most): R, then U
+# (Until fully healed): the rest's passes (+15D70) until nothing needs rest, its end's message box and a click; R and
+# U again: "You don't need to rest." and a click; R, and a click on Camp for a while (its box 81-236 x 91-114; clicks
+# give x twice the game's): the hours' editor, Esc (empties the text), Enter (no hours: the rest's end).
+402000:{keydown r}
+402300:{keyup r}
+404000:{keydown u}
+404300:{keyup u}
+410000:{click 320 80}
+412000:{keydown r}
+412300:{keyup r}
+414000:{keydown u}
+414300:{keyup u}
+416000:{click 320 80}
+418000:{keydown r}
+418300:{keyup r}
+420000:{click 300 100}
+422000:{esc}
+423000:{enter}

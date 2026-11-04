@@ -278,4 +278,5 @@ pub fn derive(r: &mut Creature) {
     r.to_hit = a(3) - 0x80;
     r.fight_bonus = 0x32;
     r.resistance = r.attributes[5] >> 2;
+    r.health_bonus = (a(5) - 0x74) / 0x19;
 }

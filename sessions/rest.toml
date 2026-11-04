@@ -1,16 +1,16 @@
-description = "rest from the cell session's end: R, Until fully healed (U), a click"
+description = "rest from the cell session's tick 430: R, Camp for a while (C), 3 hours, a click; R, Until fully healed (U), a click"
 inputs = "rest.inputs"
-seconds = 478.0
+seconds = 436.0
 
 [from]
 session = "cell"
-tick = 726
-cycle = 3693493674
+tick = 431
+cycle = 3200684616
 
 [trace]
-hash = "c831bf349d52165f274e982c8a127d03de4bc348ae7afea34c061fdfff824b53"
-run = "cb09ac1e20d4639d1123612422ddeeba1a66664e64130ff1131e7dcf3ebb6bf7"
-ticks = 63
+hash = "467e56da7942d1586bea694b44a1c76725283d5812dcef676c247c010ec428a4"
+run = "3480c181a02a1aa7c4d690a4fd75c6ce58de9d2d705ae4efc56f79d38124be97"
+ticks = 108
 clockwork = "0.1.0"
-memory = "fdd97efaeafc33b366c04b776af8426bd93ac24b388fef92c8b5b8d2f65adc77"
-identity = "3725d2977cb2a2b7f9bf5f6082c11efc9b7b2ed4667a72ea8f01a2ad2c37c271"
+memory = "257ae59646b948c70b2f3fc5d1604c2b9420e64a3f984eea6f8e648f249d1e7e"
+identity = "51d39ea8de3b0d42eee5b0d64c68eace39a3f3d0678024114f74c6b81a186d48"

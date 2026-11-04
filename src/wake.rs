@@ -94,6 +94,72 @@ impl Waking<'_> {
         if self.counts.npcs != 0 {
             return;
         }
+        self.made(creature, 1, x, y, cell);
+    }
+
+    /// `+1A314` with an encounter's kind (`+1A1BA`): its creatures by the player's level (`+1A387`), none that a quest
+    /// under way is after (`+1BADC`, `+1BB11`), made and put on free cells near the view (the player's state's 1000h
+    /// is clear).
+    pub fn encounter(&mut self, kind: u16, quests: &[u8]) {
+        if self.player.state & 0x8000 != 0 {
+            unported("the staff's piece's vision before an encounter (ACD.EXE+1F25C, DS:12AC)");
+        }
+        let Some([count, creature, _class]) = self.encounter_record(kind) else {
+            return;
+        };
+        if crate::encounters::quest_after(quests, creature, 6, 0x30)
+            || crate::encounters::quest_after(quests, creature, 4, 0x2F)
+        {
+            return;
+        }
+        self.made(creature, u16::from(count), 0, 0, 0);
+    }
+
+    /// `+1A387`: an encounter's record (segment 3276's, 3 bytes from +455E: how many, the creature, a person's
+    /// class), by a level: the player's and 1 (20 at most) and a roll below 4, spread (`+161BE`: dice of twice it,
+    /// folded at it) until at least its half (else again, made even), at least 1, below 3 at the player's level 0;
+    /// then, of the kind's row (+40B8, 55h a kind), the first two records of that level, one by a word's low bit.
+    /// With one record of it an odd bit takes DS:A838's left-over word, with none DS:A836's: not ported.
+    fn encounter_record(&mut self, kind: u16) -> Option<[u8; 3]> {
+        let level = u16::from(self.player.record.level);
+        let mut l = (level + 1).min(0x14).wrapping_add(self.random.below(4));
+        let mut found = loop {
+            let mut r = self.dice(l.wrapping_mul(2));
+            if r > l {
+                r = l.wrapping_sub(r.wrapping_sub(l));
+            }
+            if r >= l >> 1 {
+                break r;
+            }
+            l = (l >> 1) << 1;
+        };
+        if found == 0 {
+            found = 1;
+        }
+        if level == 0 && found >= 2 {
+            found = self.random.below(3);
+        }
+        let row = program().bytes(SEG_3276 + 0x40B8 + 0x55 * u32::from(kind), 0x55);
+        let matches: Vec<usize> = row
+            .iter()
+            .enumerate()
+            .filter(|&(_, &b)| b == found as u8)
+            .map(|(i, _)| i)
+            .take(2)
+            .collect();
+        let odd = self.random.word() & 1 != 0;
+        let Some(&index) = matches.get(usize::from(odd)) else {
+            unported("an encounter's record from DS:A836's left-over words (ACD.EXE+1A41F)");
+            return None;
+        };
+        let at = SEG_3276 + 0x455E + 3 * index as u32;
+        let b = program().bytes(at, 3);
+        Some([b[0], b[1], b[2]])
+    }
+
+    /// `+1A314`'s end: with creatures about, only another of the first's kind (`+1A430`); `count` of `creature`
+    /// made (`+1A4CD`); the first named and its pictures loaded (`+1A452`, `+25CA0`); placed (`+25D0A`).
+    fn made(&mut self, creature: u8, count: u16, x: u16, y: u16, cell: u16) {
         // ACD.EXE+1A430: with creatures about, only another of the first's kind.
         if self.counts.enemies_in_use != 0 {
             let first = &self.creatures[0];
@@ -106,7 +172,7 @@ impl Waking<'_> {
                 return;
             }
         }
-        let (made, kind) = self.make(creature);
+        let (made, kind) = self.make(creature, count);
         if self.counts.enemies_in_use == 0 {
             // ACD.EXE+1A452 names it (text); ACD.EXE+25CA0 loads its images and sound, and marks the enemy
             // actors as monsters'.
@@ -120,9 +186,9 @@ impl Waking<'_> {
         self.place(made, &kind, x, y, cell);
     }
 
-    /// ACD.EXE+1A4CD: up to one creature (as many as there are free enemy actors), each a record rolled
+    /// ACD.EXE+1A4CD: `count` creatures, as many as there are free enemy actors, each a record rolled
     /// (ACD.EXE+1A52F); how many, and what the kind's tables gave the placing.
-    fn make(&mut self, creature: u8) -> (u16, Kind) {
+    fn make(&mut self, creature: u8, count: u16) -> (u16, Kind) {
         let free = self.actors[ENEMIES..]
             .iter()
             .filter(|a| a.flags & 0x4000 != 0)
@@ -131,23 +197,26 @@ impl Waking<'_> {
         if free == 0 {
             return (0, kind);
         }
+        let count = count.min(free);
         self.player.state &= !8;
         if creature >= 0x18 && creature != 0x2A {
             unported("people made (ACD.EXE+1A553)");
             return (0, kind);
         }
-        // ACD.EXE+25E2F: the first free enemy actor not taken yet.
-        let Some(i) = (ENEMIES..ENEMIES + 8)
-            .find(|&i| self.actors[i].flags & 0x4000 != 0 && self.actors[i].flags & 0x100 == 0)
-        else {
-            return (0, kind);
-        };
-        self.actors[i].flags |= 0x100;
-        let record = i - ENEMIES;
-        kind = self.roll(record, creature);
-        self.loot(record);
+        for _ in 0..count {
+            // ACD.EXE+25E2F: the first free enemy actor not taken yet.
+            let Some(i) = (ENEMIES..ENEMIES + 8)
+                .find(|&i| self.actors[i].flags & 0x4000 != 0 && self.actors[i].flags & 0x100 == 0)
+            else {
+                break;
+            };
+            self.actors[i].flags |= 0x100;
+            let record = i - ENEMIES;
+            kind = self.roll(record, creature);
+            self.loot(record);
+        }
         self.player.state &= !8;
-        (1, kind)
+        (count, kind)
     }
 
     /// ACD.EXE+1A62E: record `record` rolled for a creature of kind `creature` from its race's tables.
@@ -222,6 +291,8 @@ impl Waking<'_> {
         c.resistance = c.attributes[5] >> 2;
         // ACD.EXE+1508E.
         let hp_bonus = (a(5) - 0x80 + 0xC) / 0x19;
+        // +53h, kept (+14F61).
+        c.health_bonus = hp_bonus;
         let dice = u16::from(byte(DS, 0x2BD5 + u32::from(c.class & 0x1F)));
         let hp = self.dice(dice).wrapping_add(hp_bonus as u16).max(1);
         (c.hp, c.max_hp) = (hp, hp);

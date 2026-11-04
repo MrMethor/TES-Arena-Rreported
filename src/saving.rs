@@ -634,7 +634,7 @@ impl Arena {
     }
 
     /// `update_mouse` (`+08FC4`) and the joystick's mouse (`+2F501`).
-    fn update_mouse(&mut self, tick: &Tick) {
+    pub(crate) fn update_mouse(&mut self, tick: &Tick) {
         self.mouse.update(&mut self.movement.buttons, tick);
         if self.keys.joystick != 0 {
             unported("the joystick moving the mouse (ACD.EXE+2F501)");

@@ -1,8 +1,17 @@
-# From the cell session's tick 726: R (held) opens CAMP OPTIONS (rest_key, +25606: rest_allowed, then rest
-# +15B8E's choice box at the sync point choice_wait); U (held) picks Until fully healed; then a click, for the
-# message box that may follow ("You don't need to rest."), and the world goes on.
-466000:{keydown r}
-466300:{keyup r}
-468000:{keydown u}
-468300:{keyup u}
-470000:{click 320 80}
+# From the cell session's tick 430 (400.1 s: no keys held, no enemies active, fatigue below its most; at the cell
+# session's end a rat is active and rest_allowed refuses: "You can't camp. Enemies are nearby!!!"): R (held: the
+# hotkeys read key_down as a pass runs) opens CAMP OPTIONS (rest_key +25606: rest_allowed, then rest +15B8E's choice
+# box, its poll the sync point choice_wait); C picks Camp for a while; the hours asked (+15FFF): 3, Enter; the rest
+# runs over passes (+15D70) and its end's message box takes a click. Then R again, U (Until fully healed), and the
+# click its end's message box waits for.
+402000:{keydown r}
+402300:{keyup r}
+404000:{keydown c}
+404300:{keyup c}
+406000:3{enter}
+414000:{click 320 80}
+416000:{keydown r}
+416300:{keyup r}
+418000:{keydown u}
+418300:{keyup u}
+428000:{click 320 80}

@@ -164,6 +164,16 @@ impl Carried {
             .copied()
             .unwrap_or(0)
     }
+
+    /// The original's write of a byte of the player's block the port doesn't model (where it is carried).
+    pub fn set_engine_byte(&mut self, ds: usize, value: u8) {
+        if let Some(b) = ds
+            .checked_sub(PLAYER_BLOCK)
+            .and_then(|at| self.engine.get_mut(at))
+        {
+            *b = value;
+        }
+    }
 }
 
 /// The player's block's place in the data segment (`SAVEENGN`'s first).

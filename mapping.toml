@@ -630,3 +630,35 @@ type = "u8[288]"
 field = "saved.game"
 at = "ACD.EXE+47508"
 type = "u8[3559]"
+
+[[map]]
+field = "resting.fatigue_most"
+at = "rest_fatigue_most"
+
+[[map]]
+field = "resting.hours"
+at = "rest_hours"
+
+[[map]]
+field = "resting.mode"
+at = "rest_mode"
+
+[[map]]
+field = "resting.passes"
+at = "rest_passes"
+
+[[map]]
+field = "resting.room"
+at = "rest_room"
+
+[[ignore]]
+at = "scratch_a886"
+note = "a word many routines use for their own (+2917C's hours, the view's caps each pass): no state between them"
+
+[[ignore]]
+at = "scratch_a888"
+note = "a word many routines use for their own (+2917C's class bonus, the view's caps, the automap): no state between them"
+
+[[ignore]]
+at = "scratch_12d0"
+note = "a word +2917C and sheet_backdrop each use for their own: no state between them"
