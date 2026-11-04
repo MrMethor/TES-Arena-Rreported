@@ -18,13 +18,15 @@ use crate::editor::{self, Edited, Editor};
 use crate::{Arena, unported};
 
 /// The saved games' bookkeeping: `game_number` (the running game's files', 40h: `*.64`), `save_slot` (the slot a
-/// save or load works on), `loaded_flag_80` (input_flags & 80h when a game was loaded) and `save_names`
-/// (NAMES.DAT as the slot list last read it, 10 of 48 bytes).
+/// save or load works on) and `loaded_flag_80` (input_flags & 80h when a game was loaded); and NAMES.DAT as the
+/// slot list last read it, 10 of 48 bytes (`save_names`, DS:9686: a buffer the world's pass uses for other
+/// things, so the port's own, unmapped).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Games {
     pub number: u8,
     pub slot: u8,
     pub loaded_80: u8,
+    #[serde(default)]
     pub names: Vec<u8>,
 }
 
@@ -108,8 +110,9 @@ pub enum Drawn {
     Polls(u64),
     /// An arrow moved the cursor: `text_blink` 0 (`+0A005`, `+0A026`).
     Arrow,
-    /// A message box (`+17308`) that doesn't wait (input_flags & 800h): its text, from the program's image.
-    Message(u32),
+    /// A message box (`+17308`) that doesn't wait (input_flags & 800h): its text, from the program's image, and
+    /// its colour (DS:9288).
+    Message(u32, u8),
 }
 
 /// The slot list's names' rows: from y 4, 14 apart, centred on x A0h, colour 0Fh; a row cleared before its
@@ -123,6 +126,10 @@ const EDIT_BOX: (u16, u16) = (0x135, 9);
 const EDIT_MOST: u16 = 0x2F;
 /// Where a click on a slot counts: x 5 to 13Ah.
 const SLOT_X: (u16, u16) = (5, 0x13A);
+/// The wilderness's files a save copies (`+2619B`: 4).
+const WILDERNESS: u32 = 4;
+/// The messages' colour (DS:9288, D4h at +267E3).
+const MESSAGE_COLOUR: u8 = 0xD4;
 /// "Kindly waiteth. Ye olde diske needs be accessed..." (DS:5F26).
 const KINDLY_WAITETH: u32 = 0x41926;
 /// The key queue's keys that the key wait makes nothing: 83h to 8Eh.
@@ -438,26 +445,51 @@ impl Arena {
             unported("a message box's wait for the buttons to be let go (ACD.EXE+17325)");
         }
         editor::empty_key_queue(tick);
-        self.save_drawn.push(Drawn::Message(text));
+        self.save_drawn.push(Drawn::Message(text, MESSAGE_COLOUR));
     }
 
-    /// The slot's files (`+260A6` on): NAMES.DAT, SAVEGAME.0N and SAVEENGN.0N from the port's state; the running
-    /// game's files copied to the slot's (`+265E2`) and the wilderness's (`+261A8`) not yet.
+    /// The slot's files (`+260B9` on), each as the original writes it into the game's folder (the saves folder,
+    /// Rrecreate D131): the slot's town files deleted (`RE*.0N`, `IN*.0N`, `+166D1`); the running game's
+    /// (`*.<game_number>`) copied to the slot's (`+265E2`), the automap first written into its own (`+24055`: not
+    /// ported, nor the automap); NAMES.DAT (`+09DD2`); SAVEGAME.0N (`+0A94E`) and SAVEENGN.0N from the port's
+    /// state; and the wilderness's four (`WILD00n.RMD`) copied to the slot's (`+2619B`).
     fn write_slot(&mut self) {
+        use rrc_runtime::original::{delete, save, saved, saved_names};
         let n = self.games.slot;
+        let slot = |name: &str| format!("{name}.{n:02}");
+        let mut failed = Vec::new();
+        for pattern in ["RE*", "IN*"] {
+            for name in saved_names(&slot(pattern)) {
+                if let Err(e) = delete(&name) {
+                    failed.push(e);
+                }
+            }
+        }
+        unported("the automap written into the running game's AUTOMAP (ACD.EXE+24088)");
+        let copy = |from: &str, to: &str| saved(from).and_then(|bytes| save(to, &bytes));
+        for name in saved_names(&format!("*.{:02}", self.games.number)) {
+            let stem = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
+            if let Err(e) = copy(&name, &slot(stem)) {
+                failed.push(e);
+            }
+        }
         let names = self.games.names.clone();
-        let file = |name: &str| format!("{name}.{:02}", n);
-        let result = self.saved_files().and_then(|(engine, game)| {
-            rrc_runtime::original::save("NAMES.DAT", &names)?;
-            rrc_runtime::original::save(&file("SAVEGAME"), &game)?;
-            rrc_runtime::original::save(&file("SAVEENGN"), &engine)
+        // +0A961: SAVEGAME's writing puts the player's position in moved_position (the next pass starts from it).
+        self.moved = self.player.position.clone();
+        let written = self.saved_files().and_then(|(engine, game)| {
+            save("NAMES.DAT", &names)?;
+            save(&slot("SAVEGAME"), &game)?;
+            save(&slot("SAVEENGN"), &engine)
         });
-        if let Err(e) = result {
+        failed.extend(written.err());
+        for i in 1..=WILDERNESS {
+            if let Err(e) = copy(&format!("WILD00{i}.RMD"), &slot(&format!("WILD00{i}"))) {
+                failed.push(e);
+            }
+        }
+        for e in failed {
             unported(&format!("the slot's files: {e}"));
         }
-        unported(
-            "the running game's files copied to the slot's (ACD.EXE+265E2: *.64, the automap +24055, WILD00n)",
-        );
     }
 
     /// `update_mouse` (`+08FC4`) and the joystick's mouse (`+2F501`).

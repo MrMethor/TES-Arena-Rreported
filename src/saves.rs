@@ -132,6 +132,9 @@ const FIELDS: &[Field] = &[
     game("steps.sound", 0x105BC, "i8"),
     game("sight.dark", 0x105BE, "u8[2]"),
     game("level.door_moving_sounds", 0x105C0, "u8[4]"),
+    // DS:C3D0, moved_position: the player's position as the save left it (+0A961), which world_loop takes back
+    // as it starts (+0A2A3).
+    game("moved", 0x105C8, "position"),
     game("steps.bob", 0x105D0, "u16"),
     game("player.angle", 0x105D2, "u16"),
     game("sight.light_radius", 0x105DA, "u16"),

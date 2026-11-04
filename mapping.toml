@@ -148,10 +148,6 @@ field = "games.loaded_80"
 at = "loaded_flag_80"
 
 [[map]]
-field = "games.names"
-at = "save_names"
-
-[[map]]
 field = "movement.jump"
 at = "jump_state"
 
@@ -317,9 +313,9 @@ at = "joystick"
 field = "keys.speed"
 at = "game_speed"
 
-[[ignore]]
+[[map]]
+field = "moved"
 at = "moved_position"
-note = "world_loop's copy of player_position while move_player runs; the same at every sync point"
 
 [[ignore]]
 at = "world_loop_step"

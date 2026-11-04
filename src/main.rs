@@ -50,6 +50,10 @@ use random::Random;
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Arena {
     player: Player,
+    /// `moved_position`: the view's place. world_loop sets it after move_player each pass (+0A3AA: the player's
+    /// position; +0A919: 14 units behind it), and the next pass's creatures, steps and view start from it;
+    /// writing SAVEGAME puts the player's own there (+0A961).
+    moved: Position,
     /// The walk's steps (ACD.EXE+0FCF6).
     steps: sound::Steps,
     /// The sounds the pass started (`play_sound`): the scene's, for the presentation to sound.
@@ -650,6 +654,9 @@ impl Arena {
     }
 }
 
+/// A message box's flags (+1733B): centred on the clip, kept under it, and 4000h.
+const MESSAGE_BOX: u16 = 0x4007;
+
 /// A sync point's gate's sources (`knowledge/ticks.toml`'s `when_changed`): none for one not gated.
 fn gate_sources(sync: &str) -> &'static [String] {
     static SYNCS: std::sync::OnceLock<std::collections::BTreeMap<String, Vec<String>>> =
@@ -705,7 +712,7 @@ impl Simulation for Arena {
         self.sounds.clear();
         // update_actors (ACD.EXE+01854, through the first ACD.EXE+0A8EF), from the view's position the
         // last pass left.
-        let view = view_position(&self.player);
+        let view = (self.moved.x, self.moved.y);
         let mut listed = Vec::new();
         let mut played = Vec::new();
         creatures::Creatures {
@@ -762,7 +769,7 @@ impl Simulation for Arena {
             .collect();
         // update_actors and the 3D view: not ported, but for the player's cell the view finds
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
-        let (x, y) = view_position(&self.player);
+        let (x, y) = (self.moved.x, self.moved.y);
         self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
         // The walk's steps (ACD.EXE+0FCF6, world_loop +0A2D7), from `moved_position` as the last pass left it:
         // the view's position.
@@ -826,6 +833,14 @@ impl Simulation for Arena {
         };
         walker.mouse.bar = 0;
         walker.input_frame(tick);
+        // +0A3AA..+0A3BE: move_player moved the player (on moved_position, copied back); +0A919: the view's
+        // place 14 units behind.
+        let (x, y) = view_position(&self.player);
+        self.moved = Position {
+            x,
+            z: self.player.position.z,
+            y,
+        };
         // The sounds input_frame played (play_sound, ACD.EXE+23BCA), in its order.
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
@@ -1296,11 +1311,11 @@ impl rrc_runtime::present::Shows for Arena {
     type Scene<'a> = Scene<'a>;
 
     fn scene(&self) -> Scene<'_> {
-        let (x, y) = view_position(&self.player);
+        // The view's place as the pass left it, which the next draws from.
         let camera = view::Camera {
-            x: x as i16,
-            z: self.player.position.z,
-            y: y as i16,
+            x: self.moved.x as i16,
+            z: self.moved.z,
+            y: self.moved.y as i16,
             angle: self.player.angle,
         };
         Scene {
@@ -1376,6 +1391,7 @@ struct Screen {
     keys: Option<interface::KeyPictures>,
     menu: Option<interface::Menu>,
     slot_list: Option<interface::SlotList>,
+    text_box: Option<interface::TextBox>,
     /// The text editor's box, while it edits, and its text and cursor as last drawn.
     edit_box: Option<interface::EditBox>,
     edited: (Vec<u8>, u16),
@@ -1474,6 +1490,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                 self.after_hotkeys(scene, frame);
             }
+            // The view's place as the pass left it (a save moves it, +0A961): the next pass draws from it.
+            self.camera = Some(scene.camera);
             return;
         }
         let Some(camera) = self.camera.replace(scene.camera) else {
@@ -1708,8 +1726,24 @@ impl Screen {
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
             }
             Drawn::Arrow => self.text_blink = 0,
-            // The message box's drawing (+0965A) isn't ported yet.
-            Drawn::Message(_) => {}
+            // +1730C: the box drawn into the buffer (+0965A: flags 4007h, padding 5, in DS:9288's colour), shown
+            // through the dissolve (+16937, which ends as the buffer: left out) and copied (+09466).
+            Drawn::Message(at, colour) => {
+                let text = rrc_runtime::original::program().bytes(*at, 256);
+                let text = &text[..text.iter().position(|&b| b == 0).unwrap_or(text.len())];
+                let boxes = self.text_box.get_or_insert_with(interface::TextBox::load);
+                self.text_blink = boxes.draw(
+                    &mut self.buffer,
+                    font,
+                    text,
+                    (0, 0),
+                    MESSAGE_BOX,
+                    5,
+                    *colour,
+                    interface::SCREEN_CLIP,
+                );
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+            }
         }
     }
 

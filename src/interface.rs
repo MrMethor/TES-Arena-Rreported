@@ -525,6 +525,213 @@ impl EditBox {
     }
 }
 
+/// The text boxes' tiles (DS:1036's: `marble.cif`, DS:3AD5, read whole at the start-up, +21FA5): nine of 3 x 3,
+/// one after another, the corners and sides by rows (top left, top, top right, left, middle, right, bottom left,
+/// bottom, bottom right).
+const BOX_TILES: u32 = 0x3F4D5;
+const TILE: (u16, u16) = (3, 3);
+/// The clip a screen's text box centres on (`clip_rect`, the whole screen out of the 3D view's drawing).
+pub const SCREEN_CLIP: [u16; 4] = [0, 0, 319, 199];
+
+/// A text box's flags (`+0965A`'s CX): kept under it (1), centred across (2) and down (4) on the clip; drawing
+/// (80h); a line ended with CR, centred on the box (40h).
+const BOX_DRAWING: u16 = 0x80;
+const LINE_CENTRED: u16 = 0x40;
+/// Its text's codes: 0Ch n, the n-th font; 09h n, colour n from there on.
+const FONT_CODE: u8 = 0x0C;
+const COLOUR_CODE: u8 = 0x09;
+
+/// The text box (`+0965A`) in its tiles.
+pub struct TextBox {
+    tiles: Vec<u8>,
+}
+
+impl TextBox {
+    pub fn load() -> TextBox {
+        TextBox {
+            tiles: named(BOX_TILES),
+        }
+    }
+
+    /// `+0965E`: `text`'s lines measured (`+098A0`), the box around them `padding` wide on each side, rounded up
+    /// to whole tiles (`+09798`) and drawn (`+09727`), at (x, y) or centred on `clip` as `flags` say, and the lines
+    /// drawn in it from `colour` on, each centred on the box if it ended with CR, else from its left. What it
+    /// leaves in DS:A84C (`text_blink`): the flags, as it changed them.
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw(
+        &self,
+        buffer: &mut [u8],
+        font: &Font,
+        text: &[u8],
+        (x, y): (u16, u16),
+        flags: u16,
+        padding: u16,
+        colour: u8,
+        clip: [u16; 4],
+    ) -> u16 {
+        let mut flags = flags;
+        let (mut text_x, mut text_y) = (padding, padding);
+        let (mut width, mut height) = (padding.wrapping_mul(2), padding.wrapping_mul(2));
+        let lines = lines(text);
+        // +098A0 measuring: the widest line, and a row of the font's height and 1 a line.
+        let widest = lines.iter().map(|(l, _)| font.width(l)).max().unwrap_or(0);
+        let row = u16::from(font.byte(0)) + 1;
+        width = width.wrapping_add(widest);
+        height = height.wrapping_add((lines.len() as u16).wrapping_mul(row));
+        if lines.last().is_some_and(|(_, centred)| *centred) {
+            flags |= LINE_CENTRED;
+        } else {
+            flags &= !LINE_CENTRED;
+        }
+        // +096D0: across, from the box's x or centred on the clip, as measured.
+        let mut left = x;
+        if flags & 2 != 0 {
+            left = middle(clip[0], clip[2]).wrapping_sub(width >> 1);
+        }
+        text_x = text_x.wrapping_add(left);
+        if flags & 4 == 0 {
+            text_y = text_y.wrapping_add(y);
+        }
+        let centre = (width >> 1).wrapping_add(left);
+        // +09798: whole tiles, half of what the rounding added before the text.
+        let (tw, th) = TILE;
+        let mut across = width / tw;
+        if width % tw != 0 {
+            let more = tw - width % tw;
+            width = width.wrapping_add(more);
+            text_x = text_x.wrapping_add(more >> 1);
+            across += 1;
+        }
+        let mut down = height / th;
+        if height % th != 0 {
+            let more = th - height % th;
+            height = height.wrapping_add(more);
+            text_y = text_y.wrapping_add((more + 1) >> 1);
+            down += 1;
+        }
+        let mut left = x;
+        if flags & 2 != 0 {
+            left = middle(clip[0], clip[2]).wrapping_sub(width >> 1);
+        }
+        let mut top = y;
+        if flags & 4 != 0 {
+            top = middle(clip[1], clip[3]).wrapping_sub(height >> 1);
+            text_y = text_y.wrapping_add(top);
+        }
+        // Kept under it (flag 1, +09824): its background into the caller's buffer, for the caller to put back
+        // (the presentation keeps none: no box it draws is taken off yet).
+        if flags & 1 != 0 {
+            flags |= 0x20;
+        }
+        self.tiles(buffer, (left, top), across, down);
+        // +098A0 drawing: each line, from its left or centred, its colours as its codes change them.
+        flags |= BOX_DRAWING;
+        let mut colour = colour;
+        for (line, centred) in &lines {
+            let mut at = if *centred {
+                centre.wrapping_sub(font.width(line) >> 1)
+            } else {
+                text_x
+            };
+            let mut start = 0;
+            let mut i = 0;
+            while i < line.len() {
+                match line[i] {
+                    COLOUR_CODE => {
+                        let piece = &line[start..i];
+                        font.draw(buffer, piece, at, text_y, colour);
+                        if *centred {
+                            at = at.wrapping_add(font.width(piece));
+                        }
+                        colour = line.get(i + 1).copied().unwrap_or(colour);
+                        i += 2;
+                        start = i;
+                    }
+                    FONT_CODE => {
+                        crate::unported("a text box's text changing its font (+09974)");
+                        i += 2;
+                    }
+                    _ => i += 1,
+                }
+            }
+            font.draw(buffer, line.get(start..).unwrap_or(&[]), at, text_y, colour);
+            text_y = text_y.wrapping_add(row);
+        }
+        flags
+    }
+
+    /// `+09727`: the box's tiles, `across` x `down` from (x, y), the corners and sides in their places; each
+    /// tile's colour 0 left out (`+09A34`). The middle runs are done at least once, as the original's loops.
+    fn tiles(&self, buffer: &mut [u8], (x, y): (u16, u16), across: u16, down: u16) {
+        let (tw, th) = TILE;
+        let mut tile_row = |row: u16, (first, middle, last): (usize, usize, usize)| {
+            let top = y.wrapping_add(row.wrapping_mul(th));
+            let mut left = x;
+            self.tile(buffer, first, (left, top));
+            let mut n = across.wrapping_sub(2);
+            loop {
+                left = left.wrapping_add(tw);
+                self.tile(buffer, middle, (left, top));
+                n = n.wrapping_sub(1);
+                if n == 0 {
+                    break;
+                }
+            }
+            self.tile(buffer, last, (left.wrapping_add(tw), top));
+        };
+        tile_row(0, (0, 1, 2));
+        let middles = down.wrapping_sub(2) as i16;
+        for row in 0..middles.max(0) as u16 {
+            tile_row(row + 1, (3, 4, 5));
+        }
+        tile_row(1 + middles.max(0) as u16, (6, 7, 8));
+    }
+
+    /// `+09A34`: tile `n` at (x, y), its colour 0 left out.
+    fn tile(&self, buffer: &mut [u8], n: usize, (x, y): (u16, u16)) {
+        let (tw, th) = (usize::from(TILE.0), usize::from(TILE.1));
+        let at = n * tw * th;
+        put(
+            buffer,
+            self.tiles.get(at..at + tw * th).unwrap_or(&[]),
+            (usize::from(x), usize::from(y)),
+            (tw, th),
+        );
+    }
+}
+
+/// `(a + b) / 2`, as `+096DF` takes a clip's middle.
+fn middle(a: u16, b: u16) -> u16 {
+    a.wrapping_add(b) >> 1
+}
+
+/// A text box's lines (`+098A0`): each to a 0, CR or LF (the codes 0Ch and 09h take the byte after them along),
+/// and whether CR ended it (centred). After a line, the text goes on unless it ended or the next is 0.
+fn lines(text: &[u8]) -> Vec<(Vec<u8>, bool)> {
+    let mut lines = Vec::new();
+    let mut i = 0;
+    loop {
+        let mut line = Vec::new();
+        let end = loop {
+            let b = text.get(i).copied().unwrap_or(0);
+            i += 1;
+            match b {
+                FONT_CODE | COLOUR_CODE => {
+                    line.push(b);
+                    line.push(text.get(i).copied().unwrap_or(0));
+                    i += 1;
+                }
+                0 | b'\r' | b'\n' => break b,
+                _ => line.push(b),
+            }
+        };
+        lines.push((line, end == b'\r'));
+        if end == 0 || text.get(i).copied().unwrap_or(0) == 0 {
+            return lines;
+        }
+    }
+}
+
 /// The message's colours (+00570, +0061F) and its shadow's (+00610).
 const MESSAGE: u8 = 0xF0;
 const SHADOW: u8 = 0x70;

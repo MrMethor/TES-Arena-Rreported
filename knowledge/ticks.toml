@@ -55,6 +55,13 @@ when_changed = ["key_down"]
 provenance = "agent"
 evidence = "+0A096: the text editor's wait, once it ended, for Enter (key_down[1Ch]) to be let go; then +07112 empties the key queue"
 
+[[sync]]
+name = "load_release"
+at = "ACD.EXE+2623B"
+when_changed = ["mouse"]
+provenance = "agent"
+evidence = "load_screen's first loop (+2623B: update_mouse, the joystick's mouse, move_buttons tested, again): the button that chose LOAD GAME let go; again after the no-such-game message (+2629B)"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"

@@ -215,7 +215,7 @@ presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared 
 **Menus and systems (from 2026-11-04, the person's order):** port everything first, compare in batches after
 (a lockstep census of the recorded sessions at each batch's end, no manual testing until the scope is in). Order:
 0. Ticks: each screen's waits are sync points of their own (`click`, `save_release`, `slot_release`, `key`,
-   `key_release` so far), so a session that passes through one numbers its ticks otherwise: the cell session's
+   `key_release`, `enter_release` so far), so a session that passes through one numbers its ticks otherwise: the cell session's
    world starts at its tick 14 now, and the sessions based on it keep their base tick's cycle (Rrecreate D128),
    which `rrc record` finds again. Older notes' tick numbers of the cell session are 13 lower than now.
 1. Done: screens over the world. `wait_for_click`'s poll (ACD.EXE+16F91) is the sync point `click`, gated on the
@@ -234,11 +234,18 @@ presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared 
    functions for most: name each entry (`rrc name`) and `rrc analyze` before reading them with `--c`.
 3a. Saved games (the person: loadable both ways; `notes/saves.md`): `saves.rs` writes and reads a slot's
    SAVEENGN and SAVEGAME (carried blocks, `[[carry]]`, under the modeled fields; SAVEENGN's first block
-   encrypted, +26802), checked against the original's slot. Next: the save screen (`save_screen` +25FD2): its
-   release wait (+25FD2's loop) and the text editor's key wait (+0A172, in +09EE9, which character creation's
-   name entry +17574 uses too) as sync points of their own, gated; the slot list (+266E8: NAMES.DAT, click
-   ticks); the refusal in a tavern (+17308); then the running game's files (*.64 copied to *.0N: start folders
-   must carry the original's written files) and loading, which builds the level as the location loop does.
+   encrypted, +26802), checked against the original's slot. Done (2026-11-04): the save screen (`saving.rs`,
+   `editor.rs`): its waits are gated sync points the pass ends at when the hit counts and goes round as the
+   original did when it doesn't (Rrecreate D129, D130: `Gates::hit`, `Tick::spun`, `Inputs::more_rounds`); the
+   slot list, the editor (its cursor's blink is the presentation's `text_blink`, DS:A84C, which the view's last
+   sprite also sets), Esc starting it again, "Kindly waiteth" (the text box, `interface::TextBox`, +0965A), and
+   the slot's files: the town files deleted, the running game's `*.64` copied, NAMES.DAT, SAVEGAME, SAVEENGN,
+   the wilderness's. A comparison gives the port the original's files where it starts (D131, its own saves
+   folder). saveload matches every field and the screen to tick 33. Not yet: the automap written into
+   AUTOMAP.64 (+24088, with the automap), STATES for the main quest's dungeons (+29C0E), the tavern's refusal
+   (+26001: a message box that waits), a save in a town (+03503). Next: loading (`load_screen` +26212, the
+   slot list again, `+2631B` reads the files and leaves `world_loop` for the location loop, +00CAD, to build the
+   level), then saveload's second half.
 4. Then the power-on stretch: the title, the main menu, loading a game, the character's creation (793
    functions run before the cell session's tick 1). The location loop that enters `world_loop` is +00CAD.
 
