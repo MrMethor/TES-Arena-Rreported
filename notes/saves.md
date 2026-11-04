@@ -4,6 +4,23 @@ Found 2026-11-04 from the session `saveload` (from the cell session's tick 656: 
 "test", then LOAD GAME of it) with `rrc files saveload --file NAME`; the original's files of that run are in
 `.rrc/saves-original/slot2/` (`clockwork run ... --save-changes`; game-derived, never committed).
 
+## Outside sources (checked 2026-11-04)
+
+- `prior-art:OpenTESArena` (`OpenTESArena/src/Assets/ArenaTypes.h`, `SaveGame`, `SaveEngine`, `Names`): agrees on
+  the sizes (166,631; 17,983; 480 as 10 × 48) and on SAVEGAME's order: a 320 × 200 screen, a 256 × 3 palette (the
+  768 bytes at +FA00), the game state, then 128 × 128 × 3 words of level (the map, the floor, and a third layer,
+  MAP2: our dungeon has none, so the original writes it from a null pointer). Its 1,054-byte record (`NPCData`)
+  agrees with the knowledge's `creature`: seed, race +4, class +5, level +6, female +7, home city +8, a 32-byte
+  name +9 (for a creature, its own data: the knowledge's damage at +9, +10), attributes +41, base attributes +49,
+  16 derived values from +57 (`+14F61`'s), hp +89, its most +91, stamina +93, spell points +102, their most +104,
+  face +107, 40 items from +110, the spells' count +870 and 160 ids, gold +1031, experience +1033. Its 19-byte
+  item: slot id +0, weight +1, hands +3 (the knowledge's `hands`), two parameters +4, +5 (the damage), condition
+  +6 and its most +8, price +10, flags +14, `x` +15, material +16, `y` +17, attribute +18 (the magic effect's
+  bytes `item_wear` reads). It doesn't decrypt SAVEENGN's player block: the XOR (`save_crypt`, +26802) is the
+  original's, confirmed on its slot.
+- `prior-art:UESP` (Arena:Files): NAMES.DAT's names are 48 bytes padded with zeros, and nothing ties them to the
+  files; a slot's files share its extension.
+
 ## What a slot is
 
 Slot N (0 to 9) is the files `*.0N` in the game's folder, and its name in `NAMES.DAT`. The running game keeps its

@@ -54,7 +54,7 @@ packed = "header.length"
 palette = "after"
 read_by = "ACD.EXE+0582C"
 provenance = "agent:claude-opus-5-5"
-evidence = "+0582C decodes by the flags: bit 2 with +07608 (lzss.c's Decode, a ring of spaces to FEEh, the header's length of bytes), bit 3 with +3137D (lzhuf, after a u16 of the size: 64000 in QUOTE.IMG), none with the pixels after the header; bits 0 and 1 with counted runs (+05B5C, and +05B9A by rows, drawing as it goes: the weapons' frames of HAND.CIF, flags 0802h); TITLE.IMG (flags 0104h) has 768 bytes of palette after its 20431"
+evidence = "+0582C decodes by the flags: bit 2 with +07608 (lzss.c's Decode, a ring of spaces to FEEh, the header's length of bytes), bit 3 with +3137D (lzhuf, after a u16 of the size: 64000 in QUOTE.IMG), none with the pixels after the header; bits 0 and 1 with counted runs (+05B5C, and +05B9A by rows, drawing as it goes: the weapons' frames of HAND.CIF, flags 0802h); TITLE.IMG (flags 0104h) has 768 bytes of palette after its 20431; prior-art:UESP (User:Alfwyn/Sandbox8: 4 LZSS, 8 compressed with an int16 uncompressed size after the header, 100h 768 bytes of palette)"
 
 [[format]]
 name = "pictures"
