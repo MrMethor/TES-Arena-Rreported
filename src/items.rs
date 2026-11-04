@@ -1,0 +1,281 @@
+//! The player's items and what equipping them does: an item's record (19 bytes from the record's +6Eh, 40 of
+//! them: `Item`), its category (flags bits 2-3: 0 armour or a shield, 1 a weapon, 2 other, 3 none to wear), its
+//! hand (bits 4-5), present (40h) and worn (80h); what a class may wield (`+190B2`) and whether a magic item fits
+//! (`+19144`); equipping and taking off (`+18F45`: the weapon or shield in its way taken off, `+18F84`), the record's
+//! derived numbers again (`+14F61`), and the readied weapon's type (`+18C5A`).
+
+use crate::{Arena, Creature, Item, unported};
+
+/// An item's flags: present, worn, magic.
+const PRESENT: u8 = 0x40;
+const WORN: u8 = 0x80;
+const MAGIC: u8 = 1;
+/// What each class may wield (segment 3276's DS:3C25: a word a class, the offset of a list of item classes ended
+/// by FFh, 0 for any), and the shields it may carry (3C71); its armour's most (3CA4, by material).
+const CLASS_WEAPONS: u32 = 0x36385;
+const CLASS_SHIELDS: u32 = 0x363D1;
+const CLASS_ARMOUR: u32 = 0x36404;
+/// Segment 3276's base, for the lists' offsets.
+const SEGMENT_3276: u32 = 0x32760;
+/// An item's class by its kind's low 7 bits (DS:36DD, signed: below 0 none), for kinds from 80h.
+const ITEM_CLASSES: u32 = 0x3F0DD;
+/// A class's magic (3276:6150, by class & 1Fh: 0 none, 2 twice the intelligence's).
+const CLASS_MAGIC: u32 = 0x388B0;
+
+/// `+18DCE`: an item's category.
+pub fn category(item: &Item) -> u8 {
+    (item.flags & 0x0C) >> 2
+}
+
+/// `+18DD9`: an item's hand (its flags' bits 4-5).
+pub fn hand(item: &Item) -> u8 {
+    (item.flags & 0x30) >> 4
+}
+
+/// `+18ED6`: an item's class: its kind below 80h, else the table's (DS:36DD), signed; carry (None) when that is
+/// below 0.
+pub fn item_class(kind: u8) -> Option<u16> {
+    let class = class_word(kind);
+    (class as i16 >= 0).then_some(class)
+}
+
+/// `+18ED6`'s AX: the kind below 80h, else the table's byte sign-extended.
+fn class_word(kind: u8) -> u16 {
+    if kind < 0x80 {
+        return u16::from(kind);
+    }
+    let class = rrc_runtime::original::program().bytes(ITEM_CLASSES + u32::from(kind & 0x7F), 1)[0] as i8;
+    class as i16 as u16
+}
+
+/// `+18E42`: a shield's class (7 to 10).
+fn shield(class: u16) -> bool {
+    (7..=10).contains(&class)
+}
+
+/// `+19132`: whether `class` is in the list at `at` in segment 3276 (FFh ends it).
+fn listed(at: u16, class: u16) -> bool {
+    let program = rrc_runtime::original::program();
+    (0u32..256)
+        .map(|i| program.bytes(SEGMENT_3276 + u32::from(at) + i, 1)[0])
+        .take_while(|&b| b != 0xFF)
+        .any(|b| u16::from(b) == class & 0xFF)
+}
+
+impl Arena {
+    /// `+190B2`: whether the player's class (`class`, record +5 & 1Fh) may use the item: one of kind from 8Dh, or
+    /// worn out (condition 0), or of category 3 can't; a weapon's class in its class's list (none, any); a shield's
+    /// in its shields' list; armour no better than its most (the 11h class's of material 2 can't); other, yes.
+    pub(crate) fn may_use(&self, index: usize, class: u8) -> bool {
+        let Some(item) = self.player.record.items.get(index) else {
+            return false;
+        };
+        if item.kind >= 0x8D || item.condition == 0 {
+            return false;
+        }
+        let program = rrc_runtime::original::program();
+        let word = |at: u32| program.u16s(at + 2 * u32::from(class), 1)[0];
+        match category(item) {
+            3 => false,
+            1 => {
+                let list = word(CLASS_WEAPONS);
+                list == 0 || listed(list, class_word(item.kind))
+            }
+            0 => {
+                let kind = item_class(item.kind);
+                if kind.is_some_and(shield) {
+                    return listed(word(CLASS_SHIELDS), kind.unwrap_or(0));
+                }
+                let most = program.bytes(CLASS_ARMOUR + u32::from(class), 1)[0];
+                let worn = hand(item);
+                worn >= most && !(class == 0x11 && worn == 2)
+            }
+            _ => true,
+        }
+    }
+
+    /// `+19144`: whether an item fits as worn: armour (kind from 80h), one worn, or one not magic does; a magic
+    /// item of category 2 is checked against the hand of the others (not ported).
+    pub(crate) fn fits(&self, index: usize) -> bool {
+        let Some(item) = self.player.record.items.get(index) else {
+            return false;
+        };
+        if item.kind & 0x80 != 0 || item.flags & WORN != 0 || item.flags & MAGIC == 0 {
+            return true;
+        }
+        if category(item) != 2 {
+            return true;
+        }
+        unported("a magic item's hand against the others' (ACD.EXE+1915E)");
+        true
+    }
+
+    /// `+18F45`: worn or taken off. Armour of kind 80h to 88h first loses its hand. Worn, taken off (`+16A5A`);
+    /// else what's in its way taken off (`+18F84`), its magic on (`+169B4`), the record's numbers again (`+14F61`).
+    /// Its worn bit flipped.
+    pub(crate) fn wear(&mut self, index: usize) {
+        let Some(item) = self.player.record.items.get_mut(index) else {
+            return;
+        };
+        if item.kind & 0x80 != 0 && item.kind <= 0x88 {
+            item.flags &= 0xCF;
+        }
+        if item.flags & WORN != 0 {
+            self.take_off_effects(index);
+        } else {
+            self.out_of_the_way(index);
+            self.magic_on(index);
+            derive(&mut self.player.record);
+        }
+        if let Some(item) = self.player.record.items.get_mut(index) {
+            item.flags ^= WORN;
+        }
+    }
+
+    /// `+18F84`: a weapon takes off the worn weapon (`+18E67`), and a two-handed one (its hands byte not 1) the worn
+    /// shield too (`+18E88`); armour takes off the worn armour of its own hand (`+18D9A`), a shield the worn shield.
+    fn out_of_the_way(&mut self, index: usize) {
+        let items = &self.player.record.items;
+        let Some(item) = items.get(index) else { return };
+        match category(item) {
+            1 => {
+                let two_handed = item.hands.wrapping_sub(1) != 0;
+                if let Some(worn) = self.worn_weapon() {
+                    self.take_off(worn);
+                }
+                if two_handed {
+                    unported("a two-handed weapon takes off the shield (ACD.EXE+18FDF, +18E88)");
+                }
+            }
+            0 => {
+                let kind = item_class(item.kind);
+                if kind.is_some_and(shield) {
+                    unported("a shield taking off the worn shield (ACD.EXE+18FDF, +18E88)");
+                } else {
+                    if let Some(worn) = self.worn_like(class_word(item.kind), 0) {
+                        self.take_off(worn);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// `+16A5A` and the worn bit flipped.
+    fn take_off(&mut self, index: usize) {
+        self.take_off_effects(index);
+        if let Some(item) = self.player.record.items.get_mut(index) {
+            item.flags ^= WORN;
+        }
+    }
+
+    /// `+16A5A`: a worn magic item's effect off (not ported), then the record's numbers again (`+14F61`).
+    fn take_off_effects(&mut self, index: usize) {
+        if self.player.record.items.get(index).is_some_and(|i| i.flags & WORN != 0 && i.flags & MAGIC != 0) {
+            unported("a magic item's effect taken off (ACD.EXE+16A66)");
+        }
+        derive(&mut self.player.record);
+    }
+
+    /// `+169B4`: a magic item's effect on (not ported).
+    fn magic_on(&mut self, index: usize) {
+        if self.player.record.items.get(index).is_some_and(|i| i.kind & 0x80 == 0 && i.flags & MAGIC != 0) {
+            unported("a magic item's effect on (ACD.EXE+169C3)");
+        }
+    }
+
+    /// `+18E50`, `+18E67`: the items present (DS:129D's count, `+18DB2`), and the first of them worn of category 1.
+    fn worn_weapon(&self) -> Option<usize> {
+        let items = &self.player.record.items;
+        let present = items.iter().take(40).filter(|i| i.flags & PRESENT != 0).count();
+        items.iter().take(present).position(|i| i.flags & WORN != 0 && category(i) == 1)
+    }
+
+    /// `+18D9A` with `+18F13`: among the first DS:129D items, a present one of item class `class` and category
+    /// `category` that is worn.
+    fn worn_like(&self, class: u16, category_: u16) -> Option<usize> {
+        let items = &self.player.record.items;
+        let present = items.iter().take(40).filter(|i| i.flags & PRESENT != 0).count();
+        items.iter().take(present).position(|i| {
+            i.flags & PRESENT != 0
+                && class_word(i.kind) == class
+                && u16::from(category(i)) == category_
+                && i.flags & WORN != 0
+        })
+    }
+
+    /// `+18C5A`: the readied weapon's type (`weapon_type`): the worn weapon's by its item class (0 none, 1 below
+    /// 0Bh, 2 to 5 for 0Bh to 0Eh, 5 for 0Fh, 6 above); none worn, 7 and the hand of a worn item of class 3 and
+    /// category 1 (2 without one).
+    pub(crate) fn weapon_type(&mut self) {
+        let items = &self.player.record.items;
+        let r#type = match self.worn_weapon() {
+            None => {
+                let hand = self
+                    .worn_like(3, 1)
+                    .and_then(|i| items.get(i))
+                    .map_or(2, |i| u16::from(hand(i)));
+                (hand + 7) as i8
+            }
+            Some(i) if items[i].condition == 0xFFFF => {
+                unported("a worn weapon of condition FFFFh (ACD.EXE+18C7B)");
+                return;
+            }
+            Some(i) => match item_class(items[i].kind) {
+                None | Some(0) => 0,
+                Some(c) if c < 0x0B => 1,
+                Some(c) if c < 0x0F => (c - 0x0B + 2) as i8,
+                Some(0x0F) => 5,
+                Some(_) => 6,
+            },
+        };
+        self.weapon.r#type = r#type;
+    }
+}
+
+/// `+17447`: `v` × 100 / 256, rounded away from zero from half.
+fn percent(v: i16) -> i16 {
+    let p = i32::from(v) * 100;
+    let (q, r) = (p / 256, (p % 256).abs());
+    let q = q as i16;
+    if r >= 0x80 {
+        if v >= 0 { q.wrapping_add(1) } else { q.wrapping_sub(1) }
+    } else {
+        q
+    }
+}
+
+/// `+15113`: the spell points `points` give a class (record +5): none without its 20h bit (or for 23h); E6h the
+/// points; else by its magic (3276:6150): 0 one and a half, 2 twice, other one and three quarters; 23h three times.
+fn magic(class: u8, points: i16) -> u16 {
+    let p = points as u16;
+    let mut total = 0u16;
+    if class & 0x20 != 0 && class != 0x23 {
+        total = p;
+        if class != 0xE6 {
+            let kind = rrc_runtime::original::program().bytes(CLASS_MAGIC + u32::from(class & 0x1F), 1)[0];
+            if kind == 2 {
+                total = total.wrapping_add(p);
+            } else {
+                if kind != 0 {
+                    total = total.wrapping_add(p >> 2);
+                }
+                total = total.wrapping_add(p >> 1);
+            }
+        }
+    }
+    if class == 0x23 { p.wrapping_mul(3) } else { total }
+}
+
+/// `+14F61`: what a record's attributes give, as the port models them: the damage bonus (strength), the most
+/// spell points (intelligence, `+15113`), defence and to-hit (agility), the fight bonus (the luck's divisor
+/// doubled: 50, a quirk), the resistance (endurance).
+pub fn derive(r: &mut Creature) {
+    let a = |i: usize| i16::from(r.attributes[i]);
+    r.damage_bonus = (a(0) - 0x80 + 6) / 13;
+    r.max_magic = magic(r.class, percent(a(1)));
+    r.defence = a(3) - 0x80;
+    r.to_hit = a(3) - 0x80;
+    r.fight_bonus = 0x32;
+    r.resistance = r.attributes[5] >> 2;
+}

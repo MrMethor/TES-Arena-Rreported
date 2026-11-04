@@ -23,6 +23,7 @@ mod commands;
 mod creatures;
 mod editor;
 mod interface;
+mod items;
 mod live;
 mod menus;
 mod movement;
@@ -32,6 +33,7 @@ mod random;
 mod saves;
 mod saving;
 mod setup;
+mod sheet;
 mod sound;
 mod texts;
 mod textures;
@@ -111,6 +113,9 @@ struct Arena {
     /// The save screen, while it is open: the port's own, unmapped.
     #[serde(default)]
     saving: Option<saving::Saving>,
+    /// The character sheet, while it is open: the port's own, unmapped.
+    #[serde(default)]
+    sheet: Option<sheet::Sheet>,
     /// The screen the pass began in (a screen's tick): the scene's, unmapped.
     #[serde(default)]
     began: Modal,
@@ -171,6 +176,8 @@ enum Modal {
     GameMenu,
     /// The game menu's save screen (`save_screen`, ACD.EXE+25FD2): it waits at its own sync points too.
     Save,
+    /// The character sheet (`character_sheet`, ACD.EXE+254DE): its screens of buttons' waits (`button_wait`).
+    Sheet,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -316,6 +323,9 @@ pub struct Creature {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Item {
     kind: u8,
+    /// +3: a weapon's hands (not 1, two-handed: it takes off the shield, +18F91).
+    #[serde(default)]
+    hands: u8,
     low: u8,
     high: u8,
     condition: u16,
@@ -328,6 +338,7 @@ impl Item {
     fn from_record(b: &[u8]) -> Item {
         Item {
             kind: b[0],
+            hands: b[3],
             low: b[4],
             high: b[5],
             condition: u16::from_le_bytes([b[6], b[7]]),
@@ -884,6 +895,15 @@ impl Arena {
                 }
             }
         }
+        // +03C4C: the weapon drawn follows the readied one's type (unless a spell's picture shows, or
+        // player_flags & 10h), its swing's frame 0; its picture read (the presentation's).
+        let w = &mut self.weapon;
+        if w.r#type as u8 != w.kind && w.spell_shown < 0 && self.player.flags & 0x10 == 0 {
+            w.kind = w.r#type as u8;
+            if w.r#type >= 0 {
+                w.frame = 0;
+            }
+        }
         // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
         Fighter {
             weapon: &mut self.weapon,
@@ -920,10 +940,16 @@ impl Arena {
             player: &mut self.player,
             flags: &mut self.flags,
         };
-        self.menu_shown = commands.hotkeys(tick);
-        // A screen opened: the pass waits in it for a click, and goes on when it closes.
-        if self.menu_shown {
-            self.modal = Modal::GameMenu;
+        let hotkey = commands.hotkeys(tick);
+        self.menu_shown = hotkey == commands::Hotkey::Menu;
+        // A screen opened: the pass waits in it, and goes on when it closes.
+        let waits = match hotkey {
+            commands::Hotkey::Menu => Some(Modal::GameMenu),
+            commands::Hotkey::Sheet => (!self.open_sheet(tick)).then_some(Modal::Sheet),
+            commands::Hotkey::None => None,
+        };
+        if let Some(modal) = waits {
+            self.modal = modal;
             self.rest = Some(Rest {
                 map: drawn_map,
                 floor: drawn_floor,
@@ -944,6 +970,7 @@ impl Arena {
             Modal::GameMenu => self.game_menu_click(tick),
             // The save and load screens' waits; ended, the button's carry closes the menu (+25A3C).
             Modal::Save => self.saving_tick(tick),
+            Modal::Sheet => self.sheet_tick(tick),
             Modal::World => {
                 unported(
                     "a wait in a screen the port didn't open (a transplant at a screen's tick)",

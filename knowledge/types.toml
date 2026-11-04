@@ -70,6 +70,7 @@ size = 19
 provenance = "agent:claude-opus-5-5"
 fields = [
     { offset = 0, size = 1, name = "kind", type = "u8" },
+    { offset = 3, size = 1, name = "hands", type = "u8" },
     { offset = 4, size = 1, name = "low", type = "u8" },
     { offset = 5, size = 1, name = "high", type = "u8" },
     { offset = 6, size = 2, name = "condition", type = "u16" },

@@ -29,7 +29,7 @@ ACD.EXE+0FB81	cell_shape	agent		a map cell's collision: CL the stamp, SI the sha
 ACD.EXE+0FC5B	stamp_shape	agent		copies a shape's nonzero sub-cells into collision_grid as CL, shifted by AX columns and BX rows
 ACD.EXE+16F91	wait_for_click	agent		loops update_mouse, the joystick's mouse (ACD.EXE+2F501), the cursor (ACD.EXE+077EC) and the screen (ACD.EXE+09466) until move_buttons is nonzero (answers mouse_x, mouse_y) or, with player_state & 2, Esc is down (answers FFFF); clears player_state bit 2
 ACD.EXE+2542A	game_menu	agent		Esc in hotkeys: draws the menu (NEW GAME... CONTINUE, frame of the cell session's tick 18), waits for a click (wait_for_click) and runs the button under it from the table at DS:5C2C (x0, y0, x1, y1, near handler; FFFF closes it: CONTINUE)
-ACD.EXE+254DE	help_key	agent		hotkeys' F1 (or the joystick's button 8): the player's record (DS:01A4) through +29CF0
+ACD.EXE+254DE	character_sheet	agent		hotkeys' F1 (or the joystick's button 8) and the bar's portrait (button 8, x 15-53, y 166-194): the player's record (DS:01A4) shown by +29CF0
 ACD.EXE+25520	hotkeys	agent		command_keys calls it: key_pressed for Esc (the game menu), A (ready the weapon, as the crossed swords), C, P, S, U, M, F1, F8 (player_state ^ 2000h), L, R, one a pass
 ACD.EXE+25606	rest_key	agent		hotkeys' R: +25625, then +15B8E unless carry
 ACD.EXE+25699	key_p	agent		hotkeys' P: sets DS:061E to FFFDh, DS:061A:061C to 5B5Ch:DS, player_flags |= 1
@@ -38,7 +38,7 @@ ACD.EXE+2576D	key_u	agent		hotkeys' U: an item of the player's record (DS:01A4) 
 ACD.EXE+257DF	world_map_key	agent		hotkeys' Shift M (M with a Shift down)
 ACD.EXE+2587A	automap_key	agent		hotkeys' M: takes the pointer off, calls +02CFE with DS:A91A/A91C set to C7h/C8h
 ACD.EXE+258D1	key_s_action	agent		hotkeys' S (+2579C) calls it
-ACD.EXE+2598A	character_sheet	agent		hotkeys' C (+2568D) calls it unless player_flags & 8
+ACD.EXE+2598A	cast_spell	agent		hotkeys' C (+2568D) unless player_flags & 8, and the bar's button 4: the player's spells (record +870 a count, +871 on) chosen with +2A2FB, or with C and a Shift held (or the right button released) the last one again (DS:5CAE), and cast with +2A40F
 ACD.EXE+259D8	key_pressed	agent		AX a scan code: CF when key_down[AX] is down and keys_seen[AX] was clear (it sets it); a key up clears keys_seen[AX]
 ACD.EXE+259FB	menu_drop_to_dos	agent		game_menu's DROP TO DOS button (DS:5C2C's fourth entry, handler 3542:05DB)
 ACD.EXE+25A37	menu_save_game	agent		game_menu's SAVE GAME button (DS:5C2C's third entry, handler 3542:0617)

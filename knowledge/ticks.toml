@@ -62,6 +62,16 @@ when_changed = ["mouse"]
 provenance = "agent"
 evidence = "load_screen's first loop (+2623B: update_mouse, the joystick's mouse, move_buttons tested, again): the button that chose LOAD GAME let go; again after the no-such-game message (+2629B)"
 
+[[sync]]
+name = "button_wait"
+at = "ACD.EXE+17731"
+when_changed = [
+    "mouse",
+    "key_queue",
+]
+provenance = "agent"
+evidence = "+17634's poll (+17731: update_mouse, the joystick's mouse, the pointer, the screen, a button down or a key from the queue +07138, else again): the wait of a screen of buttons (the character sheet's +12638, +12B6F, +14505)"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"

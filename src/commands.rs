@@ -87,11 +87,11 @@ impl Commands<'_> {
         }
     }
 
-    /// `hotkeys` (ACD.EXE+25520): the first of its keys pressed this pass does its thing. True when it was
-    /// the game menu: the pass shows it, and waits in it for a click (`game_menu_click`).
-    pub fn hotkeys(&mut self, tick: &Tick) -> bool {
+    /// `hotkeys` (ACD.EXE+25520): the first of its keys pressed this pass does its thing; the game menu and the
+    /// character sheet are screens the pass waits in.
+    pub fn hotkeys(&mut self, tick: &Tick) -> Hotkey {
         if self.key_pressed(tick, KEY_ESC) || self.joystick_button(0x20) {
-            return true;
+            return Hotkey::Menu;
         }
         // A, or the joystick's first button: ready the weapon or put it away, as the crossed swords.
         let ready = if self.key_pressed(tick, KEY_A) {
@@ -105,10 +105,10 @@ impl Commands<'_> {
         if ready && self.flags.world2 & 0x4000 == 0 {
             self.movement.input_flags ^= 0x10;
             self.weapon.frame = 0x1E;
-            return false;
+            return Hotkey::None;
         }
         if self.key_pressed(tick, KEY_C) {
-            unported("C: the character sheet (ACD.EXE+2568D)");
+            unported("C: cast a spell (ACD.EXE+2568D, cast_spell)");
         } else if self.key_pressed(tick, KEY_P) {
             unported("P (ACD.EXE+25699)");
         } else if self.key_pressed(tick, KEY_S) {
@@ -124,7 +124,7 @@ impl Commands<'_> {
                 unported("M: the map (ACD.EXE+2587A)");
             }
         } else if self.key_pressed(tick, KEY_F1) || self.joystick_button(8) {
-            unported("F1 (ACD.EXE+254DE)");
+            return Hotkey::Sheet;
         } else if self.key_pressed(tick, KEY_F8) {
             // The compass (ACD.EXE+04D7C draws it).
             self.player.state ^= 0x2000;
@@ -133,7 +133,7 @@ impl Commands<'_> {
         } else if self.key_pressed(tick, KEY_R) {
             unported("R (ACD.EXE+25606)");
         }
-        false
+        Hotkey::None
     }
 
     /// `command_keys` after `hotkeys` (ACD.EXE+0495A): F2 and F3.
@@ -222,6 +222,16 @@ impl Commands<'_> {
         }
         None
     }
+}
+
+/// What the hotkeys opened.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Hotkey {
+    None,
+    /// Esc: the game menu (`game_menu`).
+    Menu,
+    /// F1: the character sheet (`character_sheet`, +254DE).
+    Sheet,
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.

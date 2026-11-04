@@ -1,0 +1,16 @@
+description = "the character sheet from the cell session's end: F1, its next page and back, Esc"
+inputs = "sheet.inputs"
+seconds = 482.0
+
+[from]
+session = "cell"
+tick = 671
+cycle = 3624050760
+
+[trace]
+hash = "3c6b0ec27557b07fb83cd793677bb9031a99c1c2c249426fa448961b51dd7bdd"
+run = "229eb9b448c360ebafe6b4ea8a63523e854c4682ee0956a6d9e72df209a033df"
+ticks = 103
+clockwork = "0.1.0"
+memory = "591bfc2bc79ab19a62742ac01743afc12c451b1f26f26629df878481e002ac99"
+identity = "5bbab374247d80814a66ef6269015a5c66834d6024fe3680d33d6453a6a753d5"

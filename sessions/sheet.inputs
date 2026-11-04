@@ -1,0 +1,9 @@
+# From the cell session's tick 671: the character sheet (F1, held: the hotkeys read key_down as a pass runs);
+# Next Page (106-158 x 178-193) to the equipment; the shortsword in its list (14-156 x 50-127); Exit (0-47 x
+# 188-200) back to the first page; Done (0-31 x 170-187) closes it. Clicks give x twice the game's.
+466000:{keydown f1}
+466300:{keyup f1}
+468500:{click 264 185}
+470500:{click 120 55}
+472500:{click 40 194}
+474500:{click 30 178}
