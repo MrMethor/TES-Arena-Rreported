@@ -43,6 +43,7 @@ mod status;
 mod texts;
 mod textures;
 mod travel;
+mod using;
 mod view;
 mod wake;
 
@@ -128,9 +129,16 @@ struct Arena {
     /// The logbook, while it shows: the port's own, unmapped.
     #[serde(default)]
     logbook: Option<logbook::Logbook>,
-    /// Rest's state between passes (`rest_*`, and `+2917C`'s `recovery_*`).
+    /// Rest's state between passes (`rest_*`).
     #[serde(default)]
     resting: rest::Resting,
+    /// The status line's text (`status_text`, near: its segment is the data segment's) and the passes it shows
+    /// for (`status_timer`; FFFEh and FFFDh until cleared).
+    #[serde(default)]
+    status: Status,
+    /// The status line's text this pass drew (command_keys' +00511), if any: the scene's, unmapped.
+    #[serde(default)]
+    status_shown: Option<u16>,
     /// The rest's screens (CAMP OPTIONS, the hours' editor), while they are open: the port's own, unmapped.
     #[serde(default)]
     camp: Option<rest::Camp>,
@@ -235,6 +243,13 @@ pub struct Message {
     pub text: u16,
     pub height: u16,
     pub cell: u16,
+}
+
+/// The status line's text and its timer.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Status {
+    pub text: u16,
+    pub timer: u16,
 }
 
 /// The game menu's settings (`detail`, `music_volume`, `sound_volume`): the view's detail, which command_keys
@@ -362,7 +377,15 @@ pub struct Item {
     high: u8,
     condition: u16,
     flags: u8,
+    /// +0Fh: a magic item's effect (FFh none); +11h, the amount it changes; +12h, the attribute it changes (FFh
+    /// none: with +11h C1h, `player_flags` | 1000h).
+    #[serde(default)]
+    magic: u8,
     material: u8,
+    #[serde(default)]
+    magic_amount: u8,
+    #[serde(default)]
+    magic_attribute: u8,
 }
 
 impl Item {
@@ -375,7 +398,10 @@ impl Item {
             high: b[5],
             condition: u16::from_le_bytes([b[6], b[7]]),
             flags: b[14],
+            magic: b[15],
             material: b[16],
+            magic_amount: b[17],
+            magic_attribute: b[18],
         }
     }
 }
@@ -876,6 +902,17 @@ impl Arena {
             r.magic,
             r.max_magic,
         ];
+        // Then the status line (+2826D): FFFEh's text cleared, and a click mode's (`view_click_modes`' third word)
+        // shown until cleared (DS:7F35).
+        if self.status.timer == 0xFFFE {
+            self.status.timer = 0;
+        }
+        if self.view.click_modes.get(2).is_some_and(|&m| m != 0) {
+            self.status = Status {
+                text: 0x7F35,
+                timer: 0xFFFE,
+            };
+        }
         let mut played = Vec::new();
         let mut walker = Walker {
             movement: &mut self.movement,
@@ -912,7 +949,9 @@ impl Arena {
             player: &mut self.player,
             flags: &mut self.flags,
         };
-        commands.first_keys(tick);
+        if let Some(text) = commands.first_keys(tick) {
+            self.status = Status { text, timer: 10 };
+        }
         commands.slow_down();
         // +03F7E (a boat's flags: not ported), then the rest's pass (+15F75).
         self.rest_pass(tick);
@@ -964,6 +1003,11 @@ impl Arena {
         if self.message_shown && self.player.cell != self.message.cell {
             self.message.timer -= 1;
         }
+        // The status line's text (ACD.EXE+00511): drawn while its timer runs (the presentation's), counted down.
+        self.status_shown = (self.status.timer != 0).then_some(self.status.text);
+        if self.status.timer != 0 {
+            self.status.timer -= 1;
+        }
         self.speeds();
         // The hotkeys (ACD.EXE+25520) and the keys after them, later in the command keys.
         let mut commands = Commands {
@@ -991,6 +1035,23 @@ impl Arena {
                 None
             }
             commands::Hotkey::Rest => self.rest_key(tick).then_some(Modal::Camp),
+            commands::Hotkey::Cast => {
+                unported("a spell cast: the player's spells chosen (+2A2FB) and cast (+2A40F), cast_spell +2598A");
+                None
+            }
+            commands::Hotkey::Steal => {
+                // key_p (+25699): "Select target for pilfering..." (DS:5B5C) until cleared, and the next pick steals.
+                self.status = Status {
+                    text: 0x5B5C,
+                    timer: 0xFFFD,
+                };
+                self.player.flags |= 1;
+                None
+            }
+            commands::Hotkey::Use => {
+                self.use_key();
+                None
+            }
             commands::Hotkey::None => None,
         };
         if let Some(modal) = waits {
@@ -1330,9 +1391,14 @@ struct Scene<'a> {
     side_start: view::Side,
     /// The cell's message, when the pass showed it.
     message: Option<&'a Message>,
+    /// The status line's text, when the pass drew it.
+    status: Option<u16>,
     /// The sounds the pass started.
     sounds: &'a [sound::Started],
 }
+
+/// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
+const STATUS_FORMATTED: u16 = 0x7979;
 
 /// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
 const CREATURE_NAMES: u32 = 0x3E7FE;
@@ -1506,6 +1572,7 @@ impl rrc_runtime::present::Shows for Arena {
             view_shift: self.shake.shift,
             side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
+            status: self.status_shown,
             sounds: &self.sounds,
         }
     }
@@ -1829,6 +1896,19 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 m.text.wrapping_sub(level.texts_offset),
                 top,
             );
+        }
+        // The status line's text (+00511): in DS:102C's font, centred on x A0h at row 14h in 70h, then a column
+        // right in 9Fh. Its text is the program's; one the pass formatted (DS:7979) isn't ported.
+        if let Some(at) = scene.status {
+            if at == STATUS_FORMATTED {
+                unported("a status text the pass formatted (DS:7979)");
+            } else {
+                let bytes = rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), 80);
+                let text = &bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len())];
+                let menu = self.menu.get_or_insert_with(interface::Menu::load);
+                menu.font().centred(&mut self.buffer, text, 0xA0, 0x14, 0x70);
+                menu.font().centred(&mut self.buffer, text, 0xA1, 0x14, 0x9F);
+            }
         }
         // Then the hotkeys' game menu, drawn into the buffer: the pass waits in it for a click, whose polls
         // copy it to the screen.

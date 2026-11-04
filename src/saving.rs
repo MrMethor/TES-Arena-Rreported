@@ -533,6 +533,7 @@ impl Arena {
             }
         }
         self.movement.accel = 0;
+        self.status.timer = 0;
         self.saving = Some(Saving {
             kind: Kind::Load,
             ..Saving::default()
@@ -611,6 +612,8 @@ impl Arena {
         self.sight.liquid = 0xFF;
         unported("the level's INF read again after a load (ACD.EXE+0AA51: +0EC03, +0DA8E, +0E5C9)");
         self.player.state |= kept;
+        // saveengn_read (+263B7): no status text.
+        self.status.timer = 0;
         self.player.flags |= 0x4000;
         self.player.state &= 0xF9FF;
         self.music.level = 0xFF;

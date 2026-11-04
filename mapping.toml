@@ -662,3 +662,15 @@ note = "a word many routines use for their own (+2917C's class bonus, the view's
 [[ignore]]
 at = "scratch_12d0"
 note = "a word +2917C and sheet_backdrop each use for their own: no state between them"
+
+[[map]]
+field = "status.text"
+at = "status_text"
+
+[[map]]
+field = "status.timer"
+at = "status_timer"
+
+[[ignore]]
+at = "status_text_segment"
+note = "status_text's segment: every writer puts the data segment there"

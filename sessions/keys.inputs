@@ -1,0 +1,18 @@
+# From the cell session's tick 431 (400.1 s): U (no usable item: nothing), C (player_flags & 8: nothing), P (steal: its
+# status text until cleared, player_flags | 1), - (Game speed SLOWER, 10 passes), = (FASTER), F4 twice (Pixelation
+# toggled), each held (the hotkeys read key_down as a pass runs); then a click in the view (the pick, stealing).
+402000:{keydown u}
+402300:{keyup u}
+404000:{keydown c}
+404300:{keyup c}
+406000:{keydown p}
+406300:{keyup p}
+408000:{keydown -}
+408300:{keyup -}
+410000:{keydown =}
+410300:{keyup =}
+412000:{keydown f4}
+412300:{keyup f4}
+414000:{keydown f4}
+414300:{keyup f4}
+416000:{click 320 60}

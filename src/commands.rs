@@ -52,28 +52,32 @@ pub struct Commands<'a> {
 }
 
 impl Commands<'_> {
-    /// `command_keys`' start (ACD.EXE+0481E): the game speed's keys and F4's pixelation.
-    pub fn first_keys(&mut self, tick: &Tick) {
+    /// `command_keys`' start (ACD.EXE+0481E): the game speed's keys and F4's pixelation. The status line's text
+    /// they show for 10 passes, the last's: "Game speed FASTER" (DS:8925), "...SLOWER" (DS:8938), "Pixelation
+    /// toggled" (DS:8911).
+    pub fn first_keys(&mut self, tick: &Tick) -> Option<u16> {
+        let mut text = None;
         if self.key_pressed(tick, KEY_EQUALS) {
             if self.keys.speed == 0 {
                 // A byte decremented below 0 is set back to 0, with no message.
             } else {
                 self.keys.speed -= 1;
-                unported("the message Game speed FASTER (DS:8925 in DS:061A)");
+                text = Some(0x8925);
             }
         }
         if self.key_pressed(tick, KEY_MINUS) {
             self.keys.speed += 1;
             if self.keys.speed < 10 {
-                unported("the message Game speed SLOWER (DS:8938 in DS:061A)");
+                text = Some(0x8938);
             } else {
                 self.keys.speed = 9;
             }
         }
         if self.key_pressed(tick, KEY_F4) {
             self.player.flags ^= 2;
-            unported("the message Pixelation toggled (DS:8911 in DS:061A)");
+            text = Some(0x8911);
         }
+        text
     }
 
     /// The command keys (ACD.EXE+04896): with nothing moved this pass the walk slows by a quarter of its
@@ -110,13 +114,16 @@ impl Commands<'_> {
             return Hotkey::None;
         }
         if self.key_pressed(tick, KEY_C) {
-            unported("C: cast a spell (ACD.EXE+2568D, cast_spell)");
+            // +2568D: cast_spell unless player_flags & 8 (none to cast).
+            if self.player.flags & 8 == 0 {
+                return Hotkey::Cast;
+            }
         } else if self.key_pressed(tick, KEY_P) {
-            unported("P (ACD.EXE+25699)");
+            return Hotkey::Steal;
         } else if self.key_pressed(tick, KEY_S) {
             return Hotkey::Status;
         } else if self.key_pressed(tick, KEY_U) {
-            unported("U (ACD.EXE+2576D)");
+            return Hotkey::Use;
         } else if self.key_pressed(tick, KEY_M) || self.joystick_button(0x10) {
             let shift = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key);
             if shift(KEY_SHIFT_LEFT, "ACD.EXE+255B3") | shift(KEY_SHIFT_RIGHT, "ACD.EXE+255B6") != 0
@@ -244,6 +251,12 @@ pub enum Hotkey {
     Status,
     /// R: rest (`rest_key`, +25606).
     Rest,
+    /// C: a spell cast (`cast_spell`, +2598A).
+    Cast,
+    /// P: the next pick steals (`key_p`, +25699).
+    Steal,
+    /// U: an item used (`key_u`, +2576D).
+    Use,
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.

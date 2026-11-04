@@ -27,6 +27,29 @@ pub fn category(item: &Item) -> u8 {
     (item.flags & 0x0C) >> 2
 }
 
+/// `+193CA`: whether U may use an item: one present (flags 40h) of category 3; of a kind from 80h, worn (80h) or of a
+/// kind from 8Dh, but 88h; else worn and magic (flags 1): of category 2 in hand 0, or with an effect (+0Fh not 0) on no
+/// attribute (+12h FFh) but C1h's (+11h).
+pub fn usable(item: &Item) -> bool {
+    if item.flags & 0x40 == 0 {
+        return false;
+    }
+    let category = category(item);
+    if category == 3 {
+        return true;
+    }
+    if item.kind & 0x80 != 0 {
+        return item.kind != 0x88 && (item.kind >= 0x8D || item.flags & 0x80 != 0);
+    }
+    if item.flags & 0x80 == 0 || item.flags & 1 == 0 {
+        return false;
+    }
+    if category == 2 {
+        return hand(item) == 0;
+    }
+    item.magic_attribute == 0xFF && item.magic_amount != 0xC1 && item.magic != 0
+}
+
 /// `+18DD9`: an item's hand (its flags' bits 4-5).
 pub fn hand(item: &Item) -> u8 {
     (item.flags & 0x30) >> 4

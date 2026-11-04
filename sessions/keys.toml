@@ -1,0 +1,16 @@
+description = "the hotkeys U, C and P, the speed keys and F4 from the cell session's tick 431, then a click in the view"
+inputs = "keys.inputs"
+seconds = 420.0
+
+[from]
+session = "cell"
+tick = 431
+cycle = 3200684616
+
+[trace]
+hash = "6ed6b198fa961a06b113c8b8ead5dcf111188917a3095c8e47e08e17c61783b0"
+run = "da29c9a960918f5d1fecc3ad95dadb42d81dffc101d2078d8c882df8e64176cb"
+ticks = 95
+clockwork = "0.1.0"
+memory = "36b44e8d955240c0c09442fa4c6f22a22b4a6969ba0470017d63ab53fa163d78"
+identity = "2232fbd842bb6bbdfb840b673787e723bb6a20e30ac42ee680cb956bf1e805a1"

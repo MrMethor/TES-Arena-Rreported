@@ -76,7 +76,10 @@ fields = [
     { offset = 5, size = 1, name = "high", type = "u8" },
     { offset = 6, size = 2, name = "condition", type = "u16" },
     { offset = 14, size = 1, name = "flags", type = "u8" },
+    { offset = 15, size = 1, name = "magic", type = "u8" },
     { offset = 16, size = 1, name = "material", type = "u8" },
+    { offset = 17, size = 1, name = "magic_amount", type = "u8" },
+    { offset = 18, size = 1, name = "magic_attribute", type = "u8" },
 ]
 
 [[struct]]
