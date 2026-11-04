@@ -149,6 +149,76 @@ mouse to the view's middle (159, 61), world_flags | 2000h (the port's `interface
 `level_entered` uses too). A log with entries (its pages, More...) isn't ported: a new game's log is empty.
 Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button).
 
+## Rest (`src/rest.rs`; sessions `rest`, `healed`)
+
+- `rest_key` (+25606, R; the bar's button 7) calls `rest_allowed` (+25625): refused, a message box (DS:5CD2 with
+  `active_enemies`; DS:5CF8 on a boat, world_flags2 & 10h, or in a town, world_flags & 4, outside the wilderness);
+  in location_kind 4 the places 0Bh and 8 allow it, 4 (a tavern) has its own check (+1D324), the rest only after a
+  load (`loaded_flag_80`). At the cell session's end a rat is active: rest is refused there. The sessions start
+  from cell's tick 431 (no keys held, no enemies, fatigue short of its most).
+- `rest` (+15B8E): `rest_fatigue_most` (DS:1014) = (attributes 0 and 5) << 6, `rest_hours` 0, then CAMP OPTIONS
+  (+15C57) in the choice box: C (camping a while) puts the actors away (+15BF9: enemies' counts 0, every actor
+  gone, the enemies first through +0269E), `rest_mode` 1, and asks the hours (+15FFF, +16140: the text editor at
+  (FCh, 44h), 20 x 12, 3 characters, Esc empties it; DS:4980 its buffer; +1619C digits only, else asked again;
+  +052B6's number; empty or 0 ends the rest); then `rest_hours`, an hour's recovery at once and `peaceful` 1. U
+  (until healed): `rest_hours` 1, `rest_mode` 0, +15C85 ("You don't need to rest.", DS:4A05, unless fatigue + 60 is
+  below its most, health below its most, or a caster's spell points below theirs), the actors away, `peaceful`,
+  and a first pass (+15D70).
+- Each pass (`+15F75`, from command_keys after `+03F7E`): an active enemy ends it with "There are enemies
+  nearby..." (DS:49E9, a message box), a mouse button down ends it; else +15EAF (a while) or +15D70 (healed):
+  `rest_passes` + 1, 20 game minutes (+0142D: each minute's events, the hour's with `peaceful` rolling an
+  encounter), each third pass an hour's recovery (`+2917C`), `rest_hours` - 1 (a while; at 0: +06BDE's wait, the
+  vision if due, "You wake up..." DS:49C3) or + 1 (healed, until nothing needs rest: the end, the vision if due,
+  "You are healed..." DS:49B1). The end (+15C41): DS:0D39 | 80h (the interface drawn again), `peaceful`,
+  `rest_hours`, `rest_passes` 0.
+- `+2917C` (an hour's recovery): `+2927E` (attributes under their base gain endurance / 10, then `record_derive`),
+  health (its most x hours: 16-bit) x (health bonus +53h x 5 + 60, + 20 for class 24h) / 1000, with DS:21FD's room
+  bonus by `rest_room` (class 0Fh adds the health bonus) x hours, at least 1; fatigue (most x hours / 1000) x
+  (bonus x 5 + 70); a caster's spell points their most x hours / 8. DS:A886, A888 and 12D0 hold its numbers: words
+  other code uses too (`scratch_*`, ignored).
+- Not ported: taverns' rooms (+15CBF, +16097, +15EBD, +15D7E), the main quest's vision (+1ECEF, due once at level 1
+  or more with fewer than 8 staff pieces: +1EC80 sets DS:0F76), the choice box's drawing.
+- The choice box (+11B4E, +324BA; its poll the sync point `choice_wait`, +32658): the mouse read once before the
+  poll's loop (+3264E); each poll: the left button picks (the row whose box top the mouse is at or below, once
+  the buttons are let go, the mouse's place kept over that wait), the right button or Esc cancels (-1, flags
+  4000h), a letter (DS:4945 "CU", uppercased) picks; else update_mouse and round. Its layout: title and options
+  measured (+09A0C: padding 5, DS:1026's font, DS:3A7C), their heights centred on row 100, boxes in marble tiles
+  centred across `clip_rect` (bottom 92h in rest). `+053AA` keeps the mouse to the options' boxes: the driver's
+  ranges (INT 33h 7, 8) and, with the game's mouse outside, its position at their middle (INT 33h 4), the program's
+  own changes to the driver (`Mouse::set_bounds`).
+
+## Random encounters (`src/encounters.rs`)
+
+- `+1A1BA` runs from the minute's event (location kind 0, or with world_flags & 4 clear in a town or while not
+  `peaceful`) and from the hour's (in the wilderness or while `peaceful`): none with NPCs or enemies active,
+  `player_flags` & 200h, or the player's cell a raised platform (+1A849). `+1A21A`: the chance (DS:6810 by location
+  kind, +5 at night or while resting in a dungeon) and the kind (dungeons 7; the wilderness DS:0A50, at night + 7;
+  a town's places their own); `+1A2A0`: at night, days F3h and 11Bh of the year give 25. A roll (`+16EB2`) below it
+  makes kind's creatures (`+1A314`'s encounter path, `wake.rs`): the record from segment 3276's table (+40B8, 55h
+  a kind) by a level rolled about the player's (`+1A387`, `+161BE`), 3 bytes from +455E (how many, the creature, a
+  person's class); a quest after that creature stops it (`+1BADC`, `+1BB11`); made (`+1A4CD`, `+1A52F`: as many
+  as free enemy actors) and placed on free cells near the view (`+25D0A`, `+01B19`).
+- In the start dungeon by day the chance is 0; resting, the first hour's roll made two rats in both rest sessions.
+- `+1A032` (each minute): a quest's monster, only while the first quest under way (DS:0E6E, bits 6-7 of +4 1)
+  isn't of kind 6 (`+1B8CA`); not ported past that.
+- Not ported: an encounter's record when its level has one match and the roll is odd (DS:A838's left-over word),
+  the staff's vision before one (`player_state` & 8000h, +1F25C), people (+1A553).
+
+## U, P, C and the status line
+
+- U (`key_u` +2576D): the usable items (`+193CA`: category 3; kinds from 80h worn or from 8Dh, not 88h; else worn
+  and magic, category 2 in hand 0 or an effect on no attribute) listed into DS:9686 (their count DS:127C); none,
+  nothing. The list (+25B18, +31C30) and using one (+19427: 8Fh +23991, 8Dh +2393A, else +2A4B3) aren't ported.
+- P (`key_p` +25699): "Select target for pilfering..." (DS:5B5C) until cleared and `player_flags` | 1: the next
+  pick steals (+1F4AC's +200B7 on a creature; a locked door's lockpicking, +28D4E); `+256AF` (from +1F4AC, the bar's
+  right click +28542, +28D0B) clears it and the text. Stealing isn't ported.
+- C (+2568D): `cast_spell` (+2598A) unless `player_flags` & 8, which the sessions' player has: no session casts.
+- The status line: `status_text` (DS:061A, near; its segment DS:061C always the data segment) and `status_timer`
+  (DS:061E): `+00511` in command_keys (after the cell's message) draws it centred at (A0h, 14h) in 70h and 9Fh and
+  counts it down; FFFEh (input_frame's, with `view_click_modes`' third word: DS:7F35) and FFFDh (P's) last until
+  cleared. Writers: the speed keys and F4 (10 passes), +1F4AC and +24DD1 (DS:7979, formatted: not drawn yet), +2998C
+  (DS:7C4B, DS:7CD3: 15 passes), the load (0).
+
 ## The command keys' smaller steps
 
 - `+048BE` clears `player_flags` 4000h every pass (a loaded SAVEENGN can bring it): the port's `slow_down`.
@@ -167,3 +237,10 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
 - `rrc check` reports `gone_state overlaps level_flat_kinds`: an old, known overlap.
 - `rrc compare --lockstep` lists every field's differences past the screen's; `--transplant` stops at the first
   difference, a screen's included.
+- A sync point added to `ticks.toml` that the base session passes renumbers it: `choice_wait` added 14 ticks to
+  cell's character creation (its world from tick 85, 740 ticks); until `rrc record cell` the comparisons run the
+  original from power-on against the old trace and compare the wrong ticks.
+- The program's own mouse driver calls (INT 33h ranges and positions) aren't late reads: the port makes them in
+  its input (`tick.inputs.write("mouse", ...)`, `Mouse::set_bounds`).
+- A word the code uses as its own scratch (DS:A886, A888, 12D0) shows in lockstep as a difference in a few passes:
+  name it as scratch and `[[ignore]]` it.

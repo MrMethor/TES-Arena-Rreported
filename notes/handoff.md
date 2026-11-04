@@ -1,15 +1,15 @@
-# Handoff: continuing the Arena port and the toolkit (2026-11-04: menus and systems under way)
+# Handoff: continuing the Arena port and the toolkit (2026-11-05: menus and systems under way)
 
 What another agent needs to pick this up. The details of what Arena does are in `state.md` (same folder);
 this file says where things are, how to work, what holds, and what is next.
 
-## Pick up here (2026-11-04)
+## Pick up here (2026-11-05)
 
 **The person's direction:** port the menus and systems' *logic* first, in this order, and draw their screens
 later; compare in batches (a census of the recorded sessions after each system), not by playing. Order: the game
-menu, save and load (done), the character sheet and inventory (logic done), the automap, the world map, the
-logbook and the status, rest, use, steal and spells, then the power-on stretch (title, main menu, load, the
-character's creation). Each finished system: commit (arena-port locally, never pushed, no remote); a toolkit
+menu, save and load (done), the character sheet and inventory (logic done), the automap, the world map's refusals,
+the logbook and the status (done), rest (done), use, steal and spells (their keys done as far as the sessions'
+player reaches: see below), then the power-on stretch (title, main menu, load, the character's creation). Each finished system: commit (arena-port locally, never pushed, no remote); a toolkit
 change in Rrecreate: a decision in `docs/decisions.md`, tests, clippy, then commit and push to `main`.
 
 **Read `notes/systems.md` too:** the addresses, tables, variables and routines found in the menus and systems
@@ -28,20 +28,23 @@ whether they were followed, and in the save/load/sheet work they partly weren't.
 5. name everything learned at once (`rrc name`, `rrc data`, with evidence); Recreate and tesa-decomp stay out.
 
 **Where things are now:**
-- Sessions: `cell` (726 ticks; its world from tick 71: button_wait 1, 17-70 are character creation's screens,
-  key 2-14, enter_release 15-16, click 88-93); from cell's tick 726 (cycle 3717394295): `dungeon`, `saveload`,
-  `automap` (M, the up arrow held, Esc), `travel` (Shift M refused in the dungeon, a click), `logbook` (L, More...,
-  the bar's right closes it), `status` (S, a click); `sheet` (from cell's tick 671, cycle 3624050760: F1, Next
-  Page, the shortsword worn, Exit, Done).
-- Census (all hold as of the commit after `33faae9`): `rrc compare cell --transplant 71` (every field, frame and
-  sound at all 656 ticks); `rrc compare saveload --lockstep` (every field at all 104 passes; 2 screens differ,
-  the pointer around the interface's redraw at tick 67; `--transplant` stops at that first screen difference);
-  `--lockstep` for `sheet` (every field; 13 screens: not drawn), `automap` (every field; 4 screens: not drawn),
-  `travel` (every field, frame and sound), `logbook` (every field; 5 screens: not drawn), `status` (every field;
-  1 screen: the box isn't drawn), `dungeon` (the known list below, unchanged).
+- Sessions: `cell` (740 ticks; its world from tick 85: character creation's screens before it pass
+  `choice_wait` 14 times, which `button_wait`, `key`, `enter_release` and `click` ticks surround); from cell's tick
+  740 (cycle 3717394295): `dungeon`, `saveload`, `automap` (M, the up arrow held, Esc), `travel` (Shift M refused
+  in the dungeon, a click), `logbook` (L, More..., the bar's right closes it), `status` (S, a click); `sheet` (from
+  cell's tick 685, cycle 3624050760: F1, Next Page, the shortsword worn, Exit, Done); from cell's tick 431 (cycle
+  3200684616: no keys held, no enemy active): `rest` (R, C, 3 hours: an encounter's rats interrupt the first),
+  `healed` (R, U: an encounter again; the later R refused; Esc's game menu), `keys` (U, C, P, -, =, F4 twice, a
+  click).
+- Census (all recorded again and compared 2026-11-05, after the commit `4a5ec3f`): `rrc compare cell --transplant
+  85` (every field, frame and sound at all 656 ticks, about 30 s); `--lockstep` for `travel` and `keys` (every
+  field, frame and sound), `saveload` (every field; 2 screens: the pointer around the interface's redraw at tick
+  67), `sheet` (every field; 13 screens), `automap` (4), `logbook` (5), `status` (1), `rest` (12: CAMP OPTIONS and
+  the hours' editor), `healed` (5): those screens not drawn yet; `dungeon` (the known list below; the random
+  encounters it named are ported now, and it has no other difference).
 - Sync points (`knowledge/ticks.toml`): play, click (wait_for_click), save_release, slot_release, key,
   key_release, enter_release (the text editor), load_release, button_wait (screens of buttons, +17731),
-  automap_wait (+02DB5), logbook_wait (+28032). A screen's wait is gated (D48); the port asks `Gates::hit`
+  automap_wait (+02DB5), logbook_wait (+28032), choice_wait (+32658, the choice box). A screen's wait is gated (D48); the port asks `Gates::hit`
   whether a hit counts (D129), goes round as the original did (D130: `Inputs::more_rounds`, `Tick::spun`), and a
   gate compares what the pass last read (D132). Pattern to copy: `automap.rs`'s `run_automap` (the smallest:
   arrive, count or go round, poll). Waits with no redraw (the message box, the status) need no sync point: the
@@ -50,7 +53,8 @@ whether they were followed, and in the save/load/sheet work they partly weren't.
 - Port modules added: `saving.rs` (save and load screens), `editor.rs` (the text editor), `setup.rs`
   (`world_setup` +22946, the creatures' class +19FBE), `sheet.rs` (screens of buttons, the sheet), `items.rs`
   (what a class may use, wearing, the derived numbers), `automap.rs`, `travel.rs` (the world map's key and its
-  refusals), `logbook.rs`, `status.rs`. `Modal` has World, GameMenu, Save, Sheet, Automap, Logbook; `step` sends
+  refusals), `logbook.rs`, `status.rs`, `rest.rs` (rest, the choice box), `encounters.rs` (the random encounters'
+  rolls), `using.rs` (U). `Modal` has World, GameMenu, Save, Sheet, Automap, Logbook, Camp; `step` sends
   every non-play tick to `click()`, which dispatches by the modal. `interface_redraw` (+04DD6) is the port's own
   step now (the logbook's close sets `interface_stale`, the pass's command keys run it; a load's
   `level_entered` calls it).
@@ -58,36 +62,39 @@ whether they were followed, and in the save/load/sheet work they partly weren't.
   folder with the original's changed files, `RRC_SAVES`; `saved`, `save`, `delete`, `saved_names`), D132.
   Clockwork's protocol is 14, traces version 11, the port's inputs file version 3.
 
-**Rest (started, not ported):** `rest_key` (+25606) calls `rest_allowed` (+25625: "You can't camp. Enemies are
-nearby!!!" DS:5CD2 with `active_enemies`; "You can't camp here." DS:5CF8 with world_flags2 & 10h or world_flags
-& 4; allowed outside location_kind 4), then `rest` (+15B8E, named, not yet a Ghidra function: `rrc analyze` for
-`--c`): DS:1014 from +15FC7, DS:1016 0; CAMP OPTIONS (+15C57 via the choice box +11B4E/+324BA: "Camp for a
-while" C, "Until fully healed" U; -1 cancels); 0 (a while): +15BF9 (active_enemies 0, every enemy actor not
-gone gets +0269E and flags | 4000h), DS:1018 1, +15FFF ("How many hours do you wish to rest?"); 1 (healed):
-DS:1016 + 1, DS:1018 0, +15C85 ("You don't need to rest." DS:4A05 unless the hour, health
-player_record+1FD < +1FF, or a caster's spell points +20A < +20C call for it), then +15BF9 and the rest loop
-+15D70 (DS:1013 1; a tavern's room, location 4 with DS:0D48 4: +15CBF). Texts at DS:4934 on: "You are
-healed...", "You wake up...", "Your time is up...", "There are enemies nearby...". The choice box's poll
-`choice_wait` (+32658) is a sync point now, but the recorded `rest` session (R at 466000, U at 468000) hit no
-`choice_wait` (63 play ticks, the first R read late at tick 20): find out why (`rrc trace rest --tick N`) before
-porting; re-record any session that passes +32658.
+**Done 2026-11-05** (`notes/systems.md` has what each does): rest (R: its refusals, CAMP OPTIONS in the choice box,
+the hours' editor, resting a pass at a time with an hour's recovery each third, until healed); the random
+encounters' roll (`+1A1BA`, from the hour's event while resting and the minute's where the location allows; the
+creatures `+1A314` makes for one); the status line's text (`status_text`, `status_timer`: drawn and counted down;
+the speed keys', F4's, P's, a click mode's); U (nothing without a usable item); P (the stealing mode and its
+text); C (nothing with `player_flags` & 8). The sessions' player is a warrior with no usable item, so for U and C
+only their checks run. A rest at the cell session's end is refused (a rat is active): the rest sessions start
+from cell's tick 431.
 
-**Next:** the keys are (`notes/systems.md`, the hotkeys): R rest (`rest_key` +25606, above), U use (`key_u` +2576D), P
-steal (`key_p` +25699: "Select target for pilfering...", player_flags | 1: a pick mode for the next click), C
-spells (`cast_spell` +2568D/+2598A), then the power-on stretch (title, main menu, load, character creation).
-S is the status (done), not steal. The world map itself (+26F70) needs a session in a town or the wilderness:
-the start dungeon refuses travel, so it waits until the port follows a load or an exit outdoors.
+**Next:**
+1. The power-on stretch (title, main menu, load, the character's creation), which `cell` passes before tick 85.
+   A character made there as a caster, with a potion, gives the sessions that spells (`cast_spell` +2598A: the
+   choice +2A2FB, the cast +2A40F, the spells +2A381), the use list (+25B18, +31C30) and using an item (+19427:
+   +23991, +2393A, +2A4B3) need; stealing (+200B7) needs an NPC (a town).
+2. Rest's untested paths, as a session reaches them: "You don't need to rest.", a click in the choice box, Esc in
+   the hours' editor (all ported); a tavern's room (+15CBF, +16097: not ported); the main quest's vision as the
+   player wakes (+1ECEF: due once, `+1EC80` sets DS:0F76; not ported: no rest here lasted to its end).
+3. A toolkit gap this found: the program's own mouse driver calls (INT 33h 4, 7, 8: a position and ranges) aren't
+   late reads, so a port has to make the driver's change itself in its input. Arena's `Mouse::set_bounds` copies
+   Clockwork's driver to do it; the runtime should offer that (a decision, docs, tests), so other ports don't.
+4. The screens' drawing (below), the world map itself (+26F70: a session in a town or the wilderness first).
+   S is the status (done), not steal.
 
 **Not ported yet in what was done:** the automap written into AUTOMAP (+24088) and its notes (`automap_note`
 +031FE); the world map and travel; a log with entries (its pages); STATES (+29C0E, +29C5C); a save or load in a
 town or outdoors; a save loaded in another level (its INF read again); the encounters' bookkeeping (+1A452,
-+25CA0); the spells (+2A381); the sheet's list arrows, Drop, the spellbook, an item's description, magic items'
++25CA0); a quest's monster encounter (+1A083); the spells (+2A381); the sheet's list arrows, Drop, the spellbook, an item's description, magic items'
 effects, the bar's portrait and the bar's other buttons (they open screens inside move_player); NEW GAME and DROP
 TO DOS. Drawing, later: the sheet (CHARSHET.$$$ and SAVEFACE.$$$ from the saves folder, CHARSTAT.IMG, PAGE2.IMG,
 EQUIP.IMG, the clothes, 0EQUIP.CIF, the stats' text `+12721`, which reads record fields only `record_derive`
 +14F61 gives: the port derives few of them; the palette CHARSHT.COL, 8 bytes then 768 of 8-bit RGB), the
-automap, the logbook (`logbook.img`), the status's and message boxes' text boxes, and the interface's redraw
-(`interface_redraw` +04DD6).
+automap, the logbook (`logbook.img`), the status's and message boxes' text boxes, the choice box and the hours'
+editor, a formatted status text (DS:7979), and the interface's redraw (`interface_redraw` +04DD6).
 
 ## The goal, and what this repository is for
 
@@ -256,8 +263,8 @@ original's events (`docs/porting.md`, "Frames and sound"); the cell session is r
 writes back through copies to the drawing code (D107). A transplant gives the presentation the original's
 own drawing state (D110: `mapping.toml`'s `[[present]]`, the port's `Presentation::given`).
 
-**Where it stands:** `rrc compare cell --transplant 14` (its first world tick since 2026-11-04: ticks 1 to 13 are
-the key waits of the character's name, Rrecreate D128), with no feed, matches every mapped field and the
+**Where it stands:** `rrc compare cell --transplant 85` (its first world tick since 2026-11-05: the ticks before are
+the power-on and character creation's screens and waits, Rrecreate D128), with no feed, matches every mapped field and the
 screen at all 650 ticks (M6's screen for the cell session; the view's part in the game the step's own) (about 20 s, measured 2026-11-03: the port builds in 7 s, runs the 650 ticks in 8 s, and a divergence's report adds 5-6 s; a full `rrc record cell`, when its hooks, inputs or sync points change, takes 2.5 to 5 minutes, most of it the 302 s of intro and menus before tick 1).
 The port draws the floor (with the floor half's own walk and the pits' sides), ceiling, walls, doors on their
 way (a swinging door turns), creatures and hit effects (CFAs), the fists, the bite's shake, the pointer over

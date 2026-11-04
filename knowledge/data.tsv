@@ -11,9 +11,9 @@ ACD.EXE+3BFE2	woken_flat	1	u8	agent		+25D73: the map byte under the flat the las
 ACD.EXE+3BFE3	jump_state		u8	agent		nonzero while jumping: +284CA adds the jump table at DS:7A58 to the height and counts it up; movement keys skip
 ACD.EXE+3BFE4	options	1	u8	agent	0.7	bit 0 set at a new game (+00C90); bits 1-2 F3's mode for a hit (command_keys +0499B: 0 the shake's offsets as they are, 1 its ±1 doubled, 2 dots over the view instead)
 ACD.EXE+3BFE6	location_kind		u8	agent		2 in the start dungeon; the minute (+0165D, +016C7) and the encounters (+1A05C) compare it with 0, 2, 3 and 4
-ACD.EXE+3C01A	status_text		u16	agent:claude-opus-5-5		the status line's text, a near pointer (DS:061C its segment): +00511 draws it at (A0h, 14h) while status_timer runs; key_p's DS:5B5C, the speed keys' DS:8925 and DS:8938, F4's DS:8911, input_frame's DS:7F35 with a click mode, +2998C's DS:7C4B and DS:7CD3, +24DD1's and +1F4AC's DS:7979
-ACD.EXE+3C01C	status_text_segment		u16	agent:claude-opus-5-5		status_text's segment: every writer puts the data segment there
-ACD.EXE+3C01E	status_timer		u16	agent:claude-opus-5-5		+00511 (command_keys, after the cell's message) counts it down each pass, drawing status_text while it runs; FFFEh (input_frame's, with a click mode) and FFFDh (key_p's) until cleared: input_frame clears FFFEh, +256AF clears it with player_flags' bit 0; load_screen and saveengn_read clear it
+ACD.EXE+3C01A	status_text	2	u16	agent:claude-opus-5-5		the status line's text, a near pointer (DS:061C its segment): +00511 draws it at (A0h, 14h) while status_timer runs; key_p's DS:5B5C, the speed keys' DS:8925 and DS:8938, F4's DS:8911, input_frame's DS:7F35 with a click mode, +2998C's DS:7C4B and DS:7CD3, +24DD1's and +1F4AC's DS:7979
+ACD.EXE+3C01C	status_text_segment	2	u16	agent:claude-opus-5-5		status_text's segment: every writer puts the data segment there
+ACD.EXE+3C01E	status_timer	2	u16	agent:claude-opus-5-5		+00511 (command_keys, after the cell's message) counts it down each pass, drawing status_text while it runs; FFFEh (input_frame's, with a click mode) and FFFDh (key_p's) until cleared: input_frame clears FFFEh, +256AF clears it with player_flags' bit 0; load_screen and saveengn_read clear it
 ACD.EXE+3C020	weapon_blocked		u16	agent		nonzero: the weapon code (+038CE) does nothing; the right click's handling (+285B0) clears it
 ACD.EXE+3C022	held_items	48	u8[48]	agent		+25ED3: a creature woken on a cell whose text is an item holds it: 8 entries of its cell key, the text entry's offset in level_texts and the item; +29B6A gives it when the creature's body is clicked
 ACD.EXE+3C052	player_keys	12	u8[12]	agent		the lock check (ACD.EXE+28D2C) scans these 12 for a lock's key (repne scasb) and marks the one used C5h; C5h is an empty slot; the cell session's ruby key is 0Ah here until the gate
@@ -35,15 +35,15 @@ ACD.EXE+3CA0D	ambient_sound		i8	agent		+02837: 0 and up, a pass with enemies abo
 ACD.EXE+3CA10	fixed_music		u8	agent		nonzero: a new level keeps the track (+22EC7)
 ACD.EXE+3CA12	weapon_kind		u8	agent		6: a bow (+03906 shoots); 7 to 9 swing by the second table (DS:67CA, +03CE5); 9 in cell with the fists readied
 ACD.EXE+3CA13	peaceful		u8	agent		nonzero: no fatigue (+29012), the creatures don't act (update_actors, +01673), the hour's checks run (+01637)
-ACD.EXE+3CA14	rest_fatigue_most		u16	agent:claude-opus-5-5		rest +15C78: (player_record+29h + +2Eh, the attributes at DS:1CD and DS:1D2) << 6 (+15FC7); +15C85 and +15D70 rest on until stamina+60 reaches it
-ACD.EXE+3CA16	rest_hours		u16	agent:claude-opus-5-5		rest: +15FFF sets the hours typed (camping a while), +15EAF counts them down an hour each third pass; until healed +15D70 counts up the hours rested; +15C41 clears it
-ACD.EXE+3CA18	rest_mode		u8	agent:claude-opus-5-5		rest +15BAB: 1 camping a while (+15EAF each pass), +15BB9: 0 until healed (+15D70 each pass); +15F75 dispatches on it
+ACD.EXE+3CA14	rest_fatigue_most	2	u16	agent:claude-opus-5-5		rest +15C78: (player_record+29h + +2Eh, the attributes at DS:1CD and DS:1D2) << 6 (+15FC7); +15C85 and +15D70 rest on until stamina+60 reaches it
+ACD.EXE+3CA16	rest_hours	2	u16	agent:claude-opus-5-5		rest: +15FFF sets the hours typed (camping a while), +15EAF counts them down an hour each third pass; until healed +15D70 counts up the hours rested; +15C41 clears it
+ACD.EXE+3CA18	rest_mode	1	u8	agent:claude-opus-5-5		rest +15BAB: 1 camping a while (+15EAF each pass), +15BB9: 0 until healed (+15D70 each pass); +15F75 dispatches on it
 ACD.EXE+3CA1B	creature_near		u8	agent		update_actors clears it; update_actor sets it when a creature is within 170 of the view
 ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_actors loads FS from it to read actor.data's record (+0199F, +019C8); a run: segment 6B4E, the rats' records at offsets 0 and 041E (1054) with hp 4/4 and 6/6; prior-art:OpenTESArena save formats (NPCDATA, 1054 bytes)
 ACD.EXE+3CC6C	automap_view	4	i16[2]	agent:claude-opus-5-5	0.8	automap sets it from moved_position's x and +4 (+02D22), the buttons move it by 80h, automap_clamp bounds it; session automap: 0C0Fh,0D1Dh then the up button held 0C9Dh, 0A1Dh. Also +2653F's scratch (the save code's two file handles)
-ACD.EXE+3CCD0	scratch_12d0		u16	agent:claude-opus-5-5		a word used for their own by +2917C (the stamina's most it recovers to: (DS:1CD + DS:1D2) << 6) and sheet_backdrop
+ACD.EXE+3CCD0	scratch_12d0	2	u16	agent:claude-opus-5-5		a word used for their own by +2917C (the stamina's most it recovers to: (DS:1CD + DS:1D2) << 6) and sheet_backdrop
 ACD.EXE+3CD78	minute_timers	5	u8[5]	agent		+1D5AA, each minute: for the first 4, if nonzero, one less, and at 0 the next one less
-ACD.EXE+3CDC8	rest_room		u8	agent:claude-opus-5-5		+2917C indexes DS:21FD's signed recovery bonus by it; rest's paths set it 0 (camping); a tavern's room otherwise
+ACD.EXE+3CDC8	rest_room	1	u8	agent:claude-opus-5-5		+2917C indexes DS:21FD's signed recovery bonus by it; rest's paths set it 0 (camping); a tavern's room otherwise
 ACD.EXE+3D31D	loaded_flag_80		u8	agent		input_flags & 80h when a game was loaded (+264DC..+264E9); save_screen puts input_flags' bit 80h back from it before saving (+260A6)
 ACD.EXE+3D347	weapon_frame		u16	agent		the readied weapon's animation: the crossed swords (+258A6) set 30; +038CE counts it toward 32 while input_flags 0x10 (readied), down below 30 when put away (+03B8E draws it)
 ACD.EXE+3D349	shake_step	2	u16	agent	0.8	the shake's offset, 0 to 15: command_keys steps it (+04C36) and takes the table's word there into view_shift
@@ -58,7 +58,7 @@ ACD.EXE+3F742	message_text		u16	agent:claude-opus-5-5	0.8	where the message's te
 ACD.EXE+3F796	picked	28	actor	agent		ACD.EXE+22DBB copies the record of the flat under a click there (rep movsb at +22DED) and points view_pick's DS:CB5E at it; ACD.EXE+2998C acts on it
 ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
-ACD.EXE+403E6	rest_passes		u8	agent:claude-opus-5-5		+15EAF and +15D70: incremented each resting pass; at 3 an hour passes (+2917C) and it is 0 again; +15C41 clears it
+ACD.EXE+403E6	rest_passes	1	u8	agent:claude-opus-5-5		+15EAF and +15D70: incremented each resting pass; at 3 an hour passes (+2917C) and it is 0 again; +15C41 clears it
 ACD.EXE+4170D	travel_refusals	101	u8[101]	agent:claude-opus-5-5	0.85	world_map_key's messages: 'You cannot travel from here.' (DS:5D0D), '...when monsters are near...' (DS:5D2A), '...from a boat...' (DS:5D56)
 ACD.EXE+41838	drawn_flat_byte	1	u8	agent		ACD.EXE+25F22: the map's byte under the flat the view's hook was called for, unless creatures are about and awake; +25D73 gives it to woken_flat
 ACD.EXE+4196A	hit_effects	644	actor[23]	agent	0.8	one per actor (+027E5 and +027BF: the actor's offset in actors less 0AB3h, from DS:5F6A; +027E5 writes actor 16's at ACD.EXE+41B2A in tick 605): a hit's blood, at the actor's x and y, z -30, state the effect's flat, look (+14) its picture's frame count | 80h
@@ -90,8 +90,8 @@ ACD.EXE+44C08	keys_seen	128	u8[128]	agent		key_pressed (ACD.EXE+259D8) sets byte
 ACD.EXE+44C9E	collision_grid	256		agent		the 16 x 16 sub-cells (8 units) of a position's cell: +0FB3A clears it and stamps the 3 x 3 cells' shapes; +0F697 reads the position's sub-cell
 ACD.EXE+45086	save_names		u8[480]	agent		NAMES.DAT, 10 saved games' names of 48 bytes, as the slot list reads it (+26728) and draws each not empty (+2673D); save_screen edits one at DS:1044 and writes it back (+260F1). A buffer the world's pass uses for other things too
 ACD.EXE+4624C	text_blink		u16	agent		shared scratch word: the text editor's polls of its key wait, the cursor XORed at each 8th (+0A0D9), 0 when an arrow moves it (+0A005, +0A026), not reset as it starts (+09EE9); the view's last sprite drawn sets it to its projected height (+0C3B8 in +0C2CE, +0C628 in +0C539); the message box (+0965E), +0F0BC and +148F3 use it too
-ACD.EXE+46286	scratch_a886		u16	agent:claude-opus-5-5		a word many routines use for their own: +2917C's hours recovered, the view's caps (+0CBFF) each pass, +01B19's cell tries, +11BD2
-ACD.EXE+46288	scratch_a888		u16	agent:claude-opus-5-5		a word many routines use for their own: +2917C's class bonus (14h for class 24h), the view's caps (+0CBFF) each pass, the automap, automap_note, +11BD2, +148F3
+ACD.EXE+46286	scratch_a886	2	u16	agent:claude-opus-5-5		a word many routines use for their own: +2917C's hours recovered, the view's caps (+0CBFF) each pass, +01B19's cell tries, +11BD2
+ACD.EXE+46288	scratch_a888	1	u8	agent:claude-opus-5-5		a byte many routines use for their own: the automap's (& FDh), +2917C's class bonus (a word: 0 or 14h, so it clears automap_level, DS:A889, which the automap sets again as it opens), the view's caps (+0CBFF) each pass, automap_note, +11BD2, +148F3
 ACD.EXE+46289	automap_level	1	u8	agent:claude-opus-5-5	0.85	automap notes level_number here (+02D17) and puts it back as it closes (+02EAA)
 ACD.EXE+46302	pointer_drawn	2	u16	agent	0.8	bit 0: the screen pointer is drawn (+05458 sets it, +05422 clears it after putting the screen under it back)
 ACD.EXE+46314	clip_rect	8	u16[4]	agent		the drawing clip, x0 y0 x1 y1: +0A5D1 saves it (DS:BA58) and sets the 3D view's (view_rect) around the view's drawing and move_player, +0A606 restores it; the mouse zones (+285DC) compare mouse_y with its y1
