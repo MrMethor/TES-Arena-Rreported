@@ -80,7 +80,8 @@ impl Arena {
             // +25A73: the detail from where the bar was clicked, a step each 5 pixels from 6.
             DETAIL => s.detail = u16::from((x.wrapping_sub(DETAIL_LEFT) / 5) as u8) + 6,
             NEW_GAME => unported("the game menu's NEW GAME (ACD.EXE+25A47)"),
-            LOAD_GAME => unported("the game menu's LOAD GAME (ACD.EXE+25A3E)"),
+            // +25A3E: the load screen, and the carry once it ended.
+            LOAD_GAME => return self.load_game(tick),
             // +25A37: the save screen, and the carry (the menu closes) once it ended.
             SAVE_GAME => return self.save_game(tick),
             DROP_TO_DOS => unported("the game menu's DROP TO DOS (ACD.EXE+259FB)"),

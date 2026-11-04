@@ -113,6 +113,9 @@ struct Arena {
     /// The screen the pass began in (a screen's tick): the scene's, unmapped.
     #[serde(default)]
     began: Modal,
+    /// A game was loaded in this pass: world_loop is entered again (the port's own, unmapped).
+    #[serde(default)]
+    loaded: bool,
     /// What the save screen drew this pass, in order: the scene's, unmapped.
     #[serde(default)]
     save_drawn: Vec<saving::Drawn>,
@@ -705,6 +708,13 @@ impl Simulation for Arena {
             self.click(tick);
             return;
         }
+        self.world_pass(tick);
+    }
+}
+
+impl Arena {
+    /// world_loop's pass from its top (+0A2B7) to its wait for the timer, or to a screen the hotkeys open.
+    fn world_pass(&mut self, tick: &Tick) {
         // The loop's top keeps the timer count (ACD.EXE+0A2B7, read after the sync point: the clock may
         // have ticked); the wait at the pass's end waits for the count to pass it.
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
@@ -927,7 +937,7 @@ impl Arena {
         self.began = self.modal;
         let closed = match self.modal {
             Modal::GameMenu => self.game_menu_click(tick),
-            // The save screen's waits; ended, SAVE GAME's carry closes the menu (+25A3C).
+            // The save and load screens' waits; ended, the button's carry closes the menu (+25A3C).
             Modal::Save => self.saving_tick(tick),
             Modal::World => {
                 unported(
@@ -943,6 +953,10 @@ impl Arena {
         if closed {
             self.modal = Modal::World;
             let rest = self.rest.take().unwrap_or_default();
+            // A game loaded: its level set up as one entered (`[CD42]`), then the pass goes on after the hotkeys.
+            if std::mem::take(&mut self.loaded) {
+                self.level_entered();
+            }
             self.rest_of_pass(tick, rest.map, rest.floor);
         }
     }
@@ -952,6 +966,13 @@ impl Arena {
     fn reaches(&self, sync: &str, tick: &Tick) -> bool {
         let sources: Vec<&str> = gate_sources(sync).iter().map(String::as_str).collect();
         self.gates.hit(sync, &sources, tick.inputs)
+    }
+
+    /// After a load (`+0A9A6`, `+2631B`), the level built from what was read (`+0A72E`, the INF's loader `+0EC03`,
+    /// `+0DA8E`, `+0E5C9`) and set up as one entered (`[CD42]`'s `+0468B`: the doors, `+050B9`, `+04DD6`, the
+    /// location's own): not ported yet. The port keeps the level it has, the same in a save made there.
+    fn level_entered(&mut self) {
+        unported("the level built and set up after a load (ACD.EXE+0A9A6's +0EC03, [CD42]'s +0468B)");
     }
 
     /// The world's pass after the hotkeys: the keys after them, the pick, the game's minute, to the wait.

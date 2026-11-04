@@ -5,6 +5,11 @@
 //! waits `key`, `key_release`, `enter_release`). Esc in the editor starts the screen again; Enter saves: "Kindly
 //! waiteth", the slot's files (`+24055` on), and the game menu closes.
 //!
+//! The load screen (`load_screen`, ACD.EXE+26212, from LOAD GAME, `+25A3E`) shares the slot list: it waits for
+//! the button to be let go (`load_release`), lists the slots, and loads the one clicked: its files copied to the
+//! running game's, read into the state (`+0A9A6`, `+2631B`), the level set up as one entered (`[CD42]`,
+//! `Arena::level_entered`), and the game menu closes.
+//!
 //! Each wait is a gated sync point (Rrecreate D48): a pass that reaches one ends there when the hit counts
 //! (`Arena::reaches`, D129), else polls it as the original did. A wait's first poll reads the inputs into the
 //! state; polled twice in a pass with nothing changed, it would go the same way again, so the pass ends there too:
@@ -51,10 +56,20 @@ pub enum Wait {
     KeyRelease,
     /// Its wait, ended, for Enter to be let go (`+0A096`, `enter_release`).
     EnterRelease,
+    /// `+2623B`: the button that chose LOAD GAME let go (`load_release`).
+    LoadRelease,
+}
+
+/// Which screen: the save screen or the load screen (the slot list is both's).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Kind {
+    #[default]
+    Save,
+    Load,
 }
 
 /// How many waits there are.
-const WAITS: usize = 6;
+const WAITS: usize = 7;
 
 impl Wait {
     /// Its sync point's name.
@@ -66,6 +81,7 @@ impl Wait {
             Wait::Key => "key",
             Wait::KeyRelease => "key_release",
             Wait::EnterRelease => "enter_release",
+            Wait::LoadRelease => "load_release",
         }
     }
 }
@@ -73,6 +89,8 @@ impl Wait {
 /// The save screen as the original's stack and its variables hold it: the port's own, unmapped.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Saving {
+    /// The save screen or the load screen.
+    pub kind: Kind,
     /// The wait the original is in.
     pub wait: Wait,
     /// The slot clicked (the slot list's answer) and its row's place (DS:127A, DS:127C).
@@ -82,6 +100,8 @@ pub struct Saving {
     pub editor: Option<Editor>,
     /// How the editor ended, while it waits for Enter to be let go.
     pub ended: Option<Edited>,
+    /// The load screen loaded a game: its level is set up (`[CD42]`) before the pass goes on after the hotkeys.
+    pub loaded: bool,
 }
 
 /// What the save screen drew in a pass, in order (the scene's, unmapped): the presentation draws it so.
@@ -204,12 +224,13 @@ impl Arena {
                 Wait::Key => self.key_poll(tick),
                 Wait::KeyRelease => self.key_release(tick),
                 Wait::EnterRelease => self.enter_release(tick),
+                Wait::LoadRelease => self.load_release(tick),
             };
             match next {
                 Polled::Again => {}
                 Polled::To(to) => wait = to,
                 Polled::Ended => {
-                    self.saving = None;
+                    self.loaded = self.saving.take().is_some_and(|s| s.loaded);
                     return true;
                 }
             }
@@ -265,7 +286,10 @@ impl Arena {
             return Polled::Again;
         };
         if (x as i16) < 0 {
-            self.games.slot = self.games.number;
+            // The save screen sets save_slot back (+261E2); the load screen leaves it (+2631A).
+            if self.saving.as_ref().is_some_and(|s| s.kind == Kind::Save) {
+                self.games.slot = self.games.number;
+            }
             return Polled::Ended;
         }
         if !(SLOT_X.0..=SLOT_X.1).contains(&x) || y < ROW_TOP {
@@ -290,6 +314,9 @@ impl Arena {
         }
         let row = (EDIT_X, u16::from(slot) * ROW + ROW_TOP);
         self.games.slot = slot;
+        if self.saving.as_ref().is_some_and(|s| s.kind == Kind::Load) {
+            return self.load_slot(tick);
+        }
         let at = usize::from(slot) * NAME;
         let name = self.games.names.get(at..at + NAME).unwrap_or(&[]).to_vec();
         // +26041: the pointer taken off, the row cleared, pointer_drawn | 1000h (Esc may end the editor), and
@@ -490,6 +517,108 @@ impl Arena {
         for e in failed {
             unported(&format!("the slot's files: {e}"));
         }
+    }
+
+    /// The game menu's LOAD GAME (`+25A3E`): `load_screen` (+26212) from its start: the running game's town files
+    /// and log deleted (`in*.64`, `log.64`, `re*.64`), DS:061E and `walk_accel` 0, the heap checked (`+23B32`),
+    /// then its wait for the button to be let go. True when it ended in this pass.
+    pub(crate) fn load_game(&mut self, tick: &Tick) -> bool {
+        use rrc_runtime::original::{delete, saved_names};
+        let running = self.games.number;
+        for pattern in ["IN*", "LOG", "RE*"] {
+            for name in saved_names(&format!("{pattern}.{running:02}")) {
+                if let Err(e) = delete(&name) {
+                    unported(&format!("the running game's files: {e}"));
+                }
+            }
+        }
+        self.movement.accel = 0;
+        self.saving = Some(Saving {
+            kind: Kind::Load,
+            ..Saving::default()
+        });
+        self.run_saving(tick, Wait::LoadRelease, true)
+    }
+
+    /// `+2623B`: update_mouse and the joystick's mouse, round again while a button is down; let go, DS:C995 1,
+    /// the pointer taken off (`+0541E`), and the slot list.
+    fn load_release(&mut self, tick: &Tick) -> Polled {
+        self.update_mouse(tick);
+        if self.movement.buttons != 0 {
+            return Polled::Again;
+        }
+        self.save_drawn.push(Drawn::TakeOff);
+        self.slot_list()
+    }
+
+    /// `+2625D`: the slot clicked loaded, if it holds a game: save_slot its; the digitized sound stopped
+    /// (`+23BAC`, the presentation's); no SAVEGAME there, "No game saved here...." (a message box that waits) and
+    /// the release wait again. Else the music let go (`+2FE28`), the automap written (`+2404C`), the light table
+    /// read (`+234CA`), "Kindly waiteth", the running game's files deleted (`+261FA`) and the slot's copied to
+    /// them (`+26671`), the city data checked (`+242AE`), the slot's files read into the state, and the level set
+    /// up (`[CD42]`).
+    fn load_slot(&mut self, tick: &Tick) -> Polled {
+        use rrc_runtime::original::{delete, save, saved, saved_names};
+        let n = self.games.slot;
+        if saved(&format!("SAVEGAME.{n:02}")).is_err() {
+            unported("No game saved here (ACD.EXE+26293: a message box that waits for a click)");
+            return Polled::To(Wait::LoadRelease);
+        }
+        unported("the automap written into the running game's AUTOMAP (ACD.EXE+24088)");
+        if self.player.state & 4 != 0 {
+            unported("a load with player_state & 4 (ACD.EXE+262B2, +0A232)");
+        }
+        self.message_box(tick, KINDLY_WAITETH);
+        let running = self.games.number;
+        let mut failed = Vec::new();
+        for name in saved_names(&format!("*.{running:02}")) {
+            failed.extend(delete(&name).err());
+        }
+        for name in saved_names(&format!("*.{n:02}")) {
+            let stem = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
+            failed.extend(
+                saved(&name)
+                    .and_then(|bytes| save(&format!("{stem}.{running:02}"), &bytes))
+                    .err(),
+            );
+        }
+        for e in failed {
+            unported(&format!("the running game's files: {e}"));
+        }
+        if let Err(e) = self.read_slot(n) {
+            unported(&format!("the slot's files: {e}"));
+        }
+        if let Some(s) = &mut self.saving {
+            s.loaded = true;
+        }
+        Polled::Ended
+    }
+
+    /// `+0A9A6` and `+2631B`: SAVEGAME.0N and SAVEENGN.0N read into the state (`saves::read_files`), player_state's
+    /// bit 4 kept; then player_state & F9FFh | 800h, player_flags | 4000h, the music's level none (FFh),
+    /// save_slot game_number's, input_flags & FDFFh, loaded_flag_80 from input_flags & 80h.
+    fn read_slot(&mut self, n: u8) -> Result<(), String> {
+        let engine = rrc_runtime::original::saved(&format!("SAVEENGN.{n:02}"))?;
+        let game = rrc_runtime::original::saved(&format!("SAVEGAME.{n:02}"))?;
+        let kept = self.player.state & 4;
+        let mut value = rrc_runtime::serde_json::to_value(&*self).map_err(|e| e.to_string())?;
+        crate::saves::read_files(&mut value, &engine, &game)?;
+        *self = rrc_runtime::serde_json::from_value(value).map_err(|e| format!("the state read: {e}"))?;
+        self.player.state |= kept;
+        self.player.flags |= 0x4000;
+        self.player.state &= 0xF9FF;
+        self.music.level = 0xFF;
+        unported(
+            "a load's rest (+2631B: +19FBE, +2F11C, the spells +2A381, the city data +14754, +0E5C9, +22946, \
+             +0AAA2, the wilderness, STATES +29C5C, +00B4F or +00B15, +264EF, a town's +03503)",
+        );
+        if self.flags.world & 4 == 0 {
+            self.player.state |= 0x800;
+        }
+        self.games.slot = self.games.number;
+        self.movement.input_flags &= 0xFDFF;
+        self.games.loaded_80 = u8::from(self.movement.input_flags & 0x80 != 0);
+        Ok(())
     }
 
     /// `update_mouse` (`+08FC4`) and the joystick's mouse (`+2F501`).
