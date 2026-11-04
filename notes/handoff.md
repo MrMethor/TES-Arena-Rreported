@@ -227,6 +227,13 @@ presentation makes the `pcm` device (`SOUND_DEVICES`); the music isn't compared 
    `player_flags` |= 1), S +2579C (+258D1), U +2576D (an item at DS:01A4), M +2587A (the automap, +02CFE),
    Shift M +257DF (the world map), L +256C3 (the logbook), R +25606 (rest, +15B8E), F1 +254DE. Ghidra has no
    functions for most: name each entry (`rrc name`) and `rrc analyze` before reading them with `--c`.
+3a. Saved games (the person: loadable both ways; `notes/saves.md`): `saves.rs` writes and reads a slot's
+   SAVEENGN and SAVEGAME (carried blocks, `[[carry]]`, under the modeled fields; SAVEENGN's first block
+   encrypted, +26802), checked against the original's slot. Next: the save screen (`save_screen` +25FD2): its
+   release wait (+25FD2's loop) and the text editor's key wait (+0A172, in +09EE9, which character creation's
+   name entry +17574 uses too) as sync points of their own, gated; the slot list (+266E8: NAMES.DAT, click
+   ticks); the refusal in a tavern (+17308); then the running game's files (*.64 copied to *.0N: start folders
+   must carry the original's written files) and loading, which builds the level as the location loop does.
 4. Then the power-on stretch: the title, the main menu, loading a game, the character's creation (793
    functions run before the cell session's tick 1). The location loop that enters `world_loop` is +00CAD.
 
