@@ -12,6 +12,9 @@ logbook and the status, rest, use, steal and spells, then the power-on stretch (
 character's creation). Each finished system: commit (arena-port locally, never pushed, no remote); a toolkit
 change in Rrecreate: a decision in `docs/decisions.md`, tests, clippy, then commit and push to `main`.
 
+**Read `notes/systems.md` too:** the addresses, tables, variables and routines found in the menus and systems
+(read but not all ported), and the tools' traps.
+
 **Follow the playbook's rules every time** (Rrecreate `docs/porting.md` "How to work", D77, D32): the person asked
 whether they were followed, and in the save/load/sheet work they partly weren't. For each system:
 1. look in the knowledge first (`rrc show NAME`, `knowledge/formats.toml`: the picture format was already there);
