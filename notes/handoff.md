@@ -1,7 +1,68 @@
-# Handoff: continuing the Arena port and the toolkit (2026-11-02, M5 done, M6 under way)
+# Handoff: continuing the Arena port and the toolkit (2026-11-04: menus and systems under way)
 
 What another agent needs to pick this up. The details of what Arena does are in `state.md` (same folder);
 this file says where things are, how to work, what holds, and what is next.
+
+## Pick up here (2026-11-04)
+
+**The person's direction:** port the menus and systems' *logic* first, in this order, and draw their screens
+later; compare in batches (a census of the recorded sessions after each system), not by playing. Order: the game
+menu, save and load (done), the character sheet and inventory (logic done), the automap, the world map, the
+logbook and the status, rest, use, steal and spells, then the power-on stretch (title, main menu, load, the
+character's creation). Each finished system: commit (arena-port locally, never pushed, no remote); a toolkit
+change in Rrecreate: a decision in `docs/decisions.md`, tests, clippy, then commit and push to `main`.
+
+**Follow the playbook's rules every time** (Rrecreate `docs/porting.md` "How to work", D77, D32): the person asked
+whether they were followed, and in the save/load/sheet work they partly weren't. For each system:
+1. look in the knowledge first (`rrc show NAME`, `knowledge/formats.toml`: the picture format was already there);
+2. read the decompiled code (`rrc show NAME --c`; a function Ghidra lacks: `rrc name` it, `rrc analyze`, then
+   `--c`), the disassembly (`--asm`, `--listing`) only for what it gets wrong;
+3. outside sources before working anything out: OpenTESArena's source (`gh api repos/afritz1/OpenTESArena/
+   contents/OpenTESArena/src/...`; read it, ask the person before saving files) and UESP (WebFetch on
+   `en.uesp.net/wiki/...` works; `content1.uesp.net` refuses), recorded as `prior-art:<source>` evidence;
+4. the game's files (`rrc files SESSION`), then a scripted session (held keys: `{keydown K}`/`{keyup K}` 300 ms
+   apart, since `key_pressed` reads `key_down` as a pass runs; clicks give x twice the game's);
+5. name everything learned at once (`rrc name`, `rrc data`, with evidence); Recreate and tesa-decomp stay out.
+
+**Where things are now:**
+- Sessions: `cell` (726 ticks; its world from tick 71: button_wait 1, 17-70 are character creation's screens,
+  key 2-14, enter_release 15-16, click 88-93), `dungeon` and `saveload` (both from cell's tick 726, cycle
+  3717394295), `sheet` (from cell's tick 671, cycle 3624050760: F1, Next Page, the shortsword worn, Exit, Done).
+- Census (all hold as of commit `1c5ad31`): `rrc compare cell --transplant 71` (every field, frame and sound);
+  `rrc compare saveload --transplant 1` (every field at all 105 ticks; the screen differs only at tick 67, the
+  pointer around the interface's redraw); `rrc compare sheet --lockstep` (every field; 13 screens differ: the
+  sheet isn't drawn); `rrc compare dungeon --lockstep` (the known list below, unchanged).
+- Sync points (`knowledge/ticks.toml`): play, click (wait_for_click), save_release, slot_release, key,
+  key_release, enter_release (the text editor), load_release, button_wait (screens of buttons, +17731). A
+  screen's wait is gated (D48); the port asks `Gates::hit` whether a hit counts (D129), goes round as the original
+  did (D130: `Inputs::more_rounds`, `Tick::spun`), and a gate compares what the pass last read (D132). Pattern to
+  copy: `saving.rs`'s `run_saving` and `sheet.rs`'s `run_sheet` (arrive, count or go round, poll).
+- Port modules added: `saving.rs` (save and load screens), `editor.rs` (the text editor), `setup.rs`
+  (`world_setup` +22946, the creatures' class +19FBE), `sheet.rs` (screens of buttons, the sheet), `items.rs`
+  (what a class may use, wearing, the derived numbers). `Modal` has World, GameMenu, Save, Sheet; `step` sends
+  every non-play tick to `click()`, which dispatches by the modal.
+- Toolkit (Rrecreate, pushed): D129 (gates), D130 (reads by round, `Tick::spun`), D131 (a comparison's saves
+  folder with the original's changed files, `RRC_SAVES`; `saved`, `save`, `delete`, `saved_names`), D132.
+  Clockwork's protocol is 14, traces version 11, the port's inputs file version 3.
+
+**Next, the automap (started):** `automap_key` (+2587A, M; the bar's map button +257A0) calls `automap`
+(+02CFE, named and decompiled: `rrc show automap --c`). It has its own loop (update_mouse each round, from about
++02DB5: make its head a gated sync point on mouse and key_down, as `button_wait`), leaves on Esc, a click at x
+F0h-120h, y A4h-BBh, or the joystick; five buttons (rectangles DS:66CA, handlers DS:66F2: scrolling, then
++0377D, +02F10); a click elsewhere outside towns and the wilderness runs +031FE (a note on the map?). It reads
+AUTOMAP.<n> (`+24088` writes the level's 4096 bytes at +1004; the automap is EMS page 11h, MEM+E4000). Check
+OpenTESArena's automap code and UESP's Arena automap page first; record a session (M, a scroll, Esc) from
+cell's tick 726.
+
+**Not ported yet in what was done:** the automap written into AUTOMAP (+24088); STATES (+29C0E, +29C5C); message
+boxes that wait for a click (the tavern's refusal, No game saved here: `message_box` without input_flags
+& 800h, +16E76); a save or load in a town or outdoors; a save loaded in another level (its INF read again);
+the encounters' bookkeeping (+1A452, +25CA0); the spells (+2A381); the sheet's list arrows, Drop, the spellbook,
+an item's description, magic items' effects, the bar's portrait (it opens the sheet inside move_player); NEW GAME
+and DROP TO DOS. Drawing, later: the sheet (CHARSHET.$$$ and SAVEFACE.$$$ from the saves folder, CHARSTAT.IMG,
+PAGE2.IMG, EQUIP.IMG, the clothes, 0EQUIP.CIF, the stats' text `+12721`, which reads record fields only
+`record_derive` +14F61 gives: the port derives few of them; the palette CHARSHT.COL, 8 bytes then 768 of 8-bit
+RGB) and the interface's redraw after a load (`interface_redraw` +04DD6).
 
 ## The goal, and what this repository is for
 
