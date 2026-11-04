@@ -1,0 +1,8 @@
+# From the cell session's tick 726: R (held) opens CAMP OPTIONS (rest_key, +25606: rest_allowed, then rest
+# +15B8E's choice box at the sync point choice_wait); U (held) picks Until fully healed; then a click, for the
+# message box that may follow ("You don't need to rest."), and the world goes on.
+466000:{keydown r}
+466300:{keyup r}
+468000:{keydown u}
+468300:{keyup u}
+470000:{click 320 80}

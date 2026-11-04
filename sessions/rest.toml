@@ -1,0 +1,16 @@
+description = "rest from the cell session's end: R, Until fully healed (U), a click"
+inputs = "rest.inputs"
+seconds = 478.0
+
+[from]
+session = "cell"
+tick = 726
+cycle = 3693493674
+
+[trace]
+hash = "c831bf349d52165f274e982c8a127d03de4bc348ae7afea34c061fdfff824b53"
+run = "cb09ac1e20d4639d1123612422ddeeba1a66664e64130ff1131e7dcf3ebb6bf7"
+ticks = 63
+clockwork = "0.1.0"
+memory = "fdd97efaeafc33b366c04b776af8426bd93ac24b388fef92c8b5b8d2f65adc77"
+identity = "3725d2977cb2a2b7f9bf5f6082c11efc9b7b2ed4667a72ea8f01a2ad2c37c271"

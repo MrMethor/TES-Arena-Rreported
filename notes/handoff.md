@@ -58,7 +58,21 @@ whether they were followed, and in the save/load/sheet work they partly weren't.
   folder with the original's changed files, `RRC_SAVES`; `saved`, `save`, `delete`, `saved_names`), D132.
   Clockwork's protocol is 14, traces version 11, the port's inputs file version 3.
 
-**Next:** the keys are (`notes/systems.md`, the hotkeys): R rest (`rest_key` +25606), U use (`key_u` +2576D), P
+**Rest (started, not ported):** `rest_key` (+25606) calls `rest_allowed` (+25625: "You can't camp. Enemies are
+nearby!!!" DS:5CD2 with `active_enemies`; "You can't camp here." DS:5CF8 with world_flags2 & 10h or world_flags
+& 4; allowed outside location_kind 4), then `rest` (+15B8E, named, not yet a Ghidra function: `rrc analyze` for
+`--c`): DS:1014 from +15FC7, DS:1016 0; CAMP OPTIONS (+15C57 via the choice box +11B4E/+324BA: "Camp for a
+while" C, "Until fully healed" U; -1 cancels); 0 (a while): +15BF9 (active_enemies 0, every enemy actor not
+gone gets +0269E and flags | 4000h), DS:1018 1, +15FFF ("How many hours do you wish to rest?"); 1 (healed):
+DS:1016 + 1, DS:1018 0, +15C85 ("You don't need to rest." DS:4A05 unless the hour, health
+player_record+1FD < +1FF, or a caster's spell points +20A < +20C call for it), then +15BF9 and the rest loop
++15D70 (DS:1013 1; a tavern's room, location 4 with DS:0D48 4: +15CBF). Texts at DS:4934 on: "You are
+healed...", "You wake up...", "Your time is up...", "There are enemies nearby...". The choice box's poll
+`choice_wait` (+32658) is a sync point now, but the recorded `rest` session (R at 466000, U at 468000) hit no
+`choice_wait` (63 play ticks, the first R read late at tick 20): find out why (`rrc trace rest --tick N`) before
+porting; re-record any session that passes +32658.
+
+**Next:** the keys are (`notes/systems.md`, the hotkeys): R rest (`rest_key` +25606, above), U use (`key_u` +2576D), P
 steal (`key_p` +25699: "Select target for pilfering...", player_flags | 1: a pick mode for the next click), C
 spells (`cast_spell` +2568D/+2598A), then the power-on stretch (title, main menu, load, character creation).
 S is the status (done), not steal. The world map itself (+26F70) needs a session in a town or the wilderness:

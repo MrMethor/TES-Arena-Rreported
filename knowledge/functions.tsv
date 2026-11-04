@@ -49,6 +49,7 @@ ACD.EXE+12FFD	equipment_page	agent		the sheet's equipment page: set up and drawn
 ACD.EXE+13406	equipment_list_click	agent		the equipment list's handler: the row under the mouse selected (+1359E); the selected one clicked again (not a right click) worn or taken off when the class may use it (+190B2) and it fits (+19144): +18F45, +18C5A, the figure drawn again (session sheet ticks 67-68: the shortsword worn)
 ACD.EXE+1359E	equipment_list_row	agent		the equipment list's row under mouse_y (61 the first's bottom, 11 apart, as many as the items present DS:129D and DS:126C, at most 7) plus DS:1297: DS:1296; none FFh; past the items DS:1270 1 (+13896); a right click's description (+132C8)
 ACD.EXE+14F61	record_derive	agent		a record's numbers from its attributes (+29h on): damage bonus +39h, +3Bh, spell points +3Dh and +68h (+15113), +3Fh, +43h, +45h, defence +47h, to hit +49h, +4Bh, +4Dh, +4Fh, +51h, +53h, +55h, the fight bonus +57h (its divisor doubled: 50), +5Fh, resistance +62h, +64h, +6Ah
+ACD.EXE+15B8E	rest	agent:claude-opus-5-5	0.6	rest_key calls it once rest_allowed allows it
 ACD.EXE+16E76	message_wait	agent:claude-opus-5-5	0.85	message_box's wait unless input_flags & 800h: the key queue emptied, then update_mouse and the joystick's mouse until key_queue's count (DS:ACB0) or move_buttons is nonzero
 ACD.EXE+16F91	wait_for_click	agent		loops update_mouse, the joystick's mouse (ACD.EXE+2F501), the cursor (ACD.EXE+077EC) and the screen (ACD.EXE+09466) until move_buttons is nonzero (answers mouse_x, mouse_y) or, with player_state & 2, Esc is down (answers FFFF); clears player_state bit 2
 ACD.EXE+17308	message_box	agent		the buttons' release (+17325), the key queue emptied, text_box with flags 4007h padding 5 into the buffer, the dissolve (+16937), copied; with input_flags & 800h no wait, else +16E76 waits for a click
@@ -66,6 +67,7 @@ ACD.EXE+2542A	game_menu	agent		Esc in hotkeys: draws the menu (NEW GAME... CONTI
 ACD.EXE+254DE	character_sheet	agent		hotkeys' F1 (or the joystick's button 8) and the bar's portrait (button 8, x 15-53, y 166-194): the player's record (DS:01A4) shown by +29CF0
 ACD.EXE+25520	hotkeys	agent		command_keys calls it: key_pressed for Esc (the game menu), A (ready the weapon, as the crossed swords), C, P, S, U, M, F1, F8 (player_state ^ 2000h), L, R, one a pass
 ACD.EXE+25606	rest_key	agent		hotkeys' R: +25625, then +15B8E unless carry
+ACD.EXE+25625	rest_allowed	agent:claude-opus-5-5	0.85	rest_key calls it first: carry (refused, a message box) with active_enemies (DS:5CD2), world_flags2 & 10h or world_flags & 4 (DS:5CF8); allowed with world_flags2 & 200h, outside location_kind 4, or there with DS:0D48 0Bh or 8, DS:191D; DS:0D48 4: +1D324
 ACD.EXE+25699	key_p	agent		hotkeys' P: sets DS:061E to FFFDh, DS:061A:061C to 5B5Ch:DS, player_flags |= 1
 ACD.EXE+256C3	logbook_key	agent		hotkeys' L: draws into a copy of the screen (+06E38, +0A69E) and waits
 ACD.EXE+2576D	key_u	agent		hotkeys' U: an item of the player's record (DS:01A4) through +25A8A and +19427

@@ -92,6 +92,16 @@ when_changed = [
 provenance = "agent"
 note = "the logbook's wait (+2802C, from +28032: the pointer off, the joystick's mouse, update_mouse with the buttons kept, the pointer, the screen; the joystick's button 20h or Esc ends it, a click on the bottom bar: x 25h-4Ch More..., 107h-127h ends it)"
 
+[[sync]]
+name = "choice_wait"
+at = "ACD.EXE+32658"
+when_changed = [
+    "mouse",
+    "key_queue",
+]
+provenance = "agent:claude-opus-5-5"
+note = "the choice box's poll (+324BA's loop from +32658: a left button picks the row under mouse_y once let go, the right button (flags 4000h) or Esc from the key queue (+07138) cancels, a key that is an option's letter picks it; else update_mouse, the joystick's mouse, the pointer, the screen): CAMP OPTIONS (+15C57) and the sheet's boxes"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"
