@@ -1,0 +1,12 @@
+# From the cell session's tick 656: save the game in the third slot as "test", then load it again
+466000:{esc}
+467000:{esc}
+# SAVE GAME (129-192 x 118-146), the third slot, a name
+469000:{click 320 132}
+471000:{click 320 34}
+473000:test{enter}
+# The game menu again, LOAD GAME (65-128 x 118-146), the third slot
+479000:{esc}
+480000:{esc}
+482000:{click 192 132}
+484000:{click 320 34}
