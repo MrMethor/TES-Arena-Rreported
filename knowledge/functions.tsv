@@ -3,6 +3,7 @@ ACD.EXE+0018B	timer_interrupt	agent:claude-opus-5-5	0.9	INT 08h's vector at 0118
 ACD.EXE+01854	update_actors	agent:claude-opus-5-5	0.8	loops the 23 actors once a pass (rrc calls cell: 176 calls in 176 ticks), calls update_actor for each one in use; writes their positions (a watch on the rats)
 ACD.EXE+01D3C	update_actor	agent:claude-opus-5-5	0.6	called by update_actors for each actor in use; calls move_actor; writes an actor's fields (a watch on the rats)
 ACD.EXE+02025	move_actor	agent:claude-opus-5-5	0.6	writes an actor's x and y (+02049, +0204B), called from update_actor (a watch on the rats)
+ACD.EXE+02CFE	automap	agent		automap_key (M, the bar's map button with no button released) calls it with clip_rect's bottom 199 and DS:A91C 200, then sets them back and pointer_drawn & FFFEh
 ACD.EXE+03C4C	weapon_kind_follow	agent		command_keys +04937: weapon_kind follows weapon_type unless a spell is shown or player_flags & 10h; weapon_frame 0, the weapon's picture read (session sheet tick 75)
 ACD.EXE+04009	creature_in_cell	agent		carry if the cell of (AX, BX) is in actor_cells' enemies (REPNE SCASW over DS:196F, 8)
 ACD.EXE+0468B	level_entered	agent		DS:CD42's first task, called after a load: the doors' records (DS:CD9E) | 4, a town's (+050B9), the interface drawn again if DS:0D39 changed (+04DD6), the location's own
