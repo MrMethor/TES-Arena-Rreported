@@ -1,0 +1,8 @@
+# From the cell session's tick 726: L (held) opens the logbook (logbook_key, +256C3), empty in the start dungeon
+# ("Your logbook is empty."); in its wait (+28032) a click on the bottom bar's left part (x 25h-4Ch: More...)
+# finds nothing more, one on its right part (107h-127h, y B4h-C3h) closes it; then the world goes on. Clicks
+# give x twice the game's.
+466000:{keydown l}
+466300:{keyup l}
+469000:{click 100 188}
+471000:{click 560 188}

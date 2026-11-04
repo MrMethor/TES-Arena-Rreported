@@ -1,0 +1,8 @@
+# From the cell session's tick 726: Shift M (held, as the hotkeys read key_down as a pass runs) in the start
+# dungeon, where world_map_key's check (+257AF) shows "You cannot travel from here." in a message box that waits
+# for a click (+16E76); a click on the view dismisses it, then the world goes on.
+466000:{keydown lshift}
+466100:{keydown m}
+466400:{keyup m}
+466500:{keyup lshift}
+469000:{click 320 80}

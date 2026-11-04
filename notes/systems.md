@@ -20,14 +20,14 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 - **The bar's buttons** (DS:5BD2, 9 of 5 words: x0, y0, x1, y1, handler in segment 3542h):
   0 (91,153)-(114,170) +258A6 the crossed swords (ready); 1 (120,153)-(143,170) +257A0 the map (`world_map_key`
   with a button released, else `automap_key`); 2 (148,153)-(172,170) +25699 (`key_p`); 3 (178,153)-(202,170)
-  +2579C (S, steal); 4 (91,177)-(114,195) +2568D (C, `cast_spell`); 5 (120,177)-(143,195) +256C3 (L, the
+  +2579C (S, the status: `key_s_action`); 4 (91,177)-(114,195) +2568D (C, `cast_spell`); 5 (120,177)-(143,195) +256C3 (L, the
   logbook); 6 (148,177)-(172,195) +2576D (U, use); 7 (178,177)-(202,195) +25606 (R, rest); 8 (15,166)-(53,194)
   +254DE (`character_sheet`, the portrait). The port's `click_bar` (movement.rs) runs only the swords; the
   rest note `unported`. The bar's clicks run inside `input_frame` (move_player), before `command_keys`: a screen
   opened there opens mid-pass (the portrait's sheet isn't ported for that reason).
 - **The hotkeys** (`hotkeys` +25520, scan codes): Esc 01h `game_menu`; A 1Eh (or the joystick's first button)
-  ready; C 2Eh `cast_spell` unless `player_flags` & 8 (Shift C repeats the last spell, DS:5CAE); P 19h `key_p`;
-  S 1Fh +2579C; U 16h `key_u`; M 32h `automap_key`, Shift M `world_map_key`; F1 3Bh `character_sheet`; F8 42h
+  ready; C 2Eh `cast_spell` unless `player_flags` & 8 (Shift C repeats the last spell, DS:5CAE); P 19h `key_p` (steal);
+  S 1Fh +2579C (the status); U 16h `key_u`; M 32h `automap_key`, Shift M `world_map_key`; F1 3Bh `character_sheet`; F8 42h
   `player_state` ^= 2000h (the compass); L 26h `logbook_key`; R 13h `rest_key`. F2 and F3 are read after them
   (`function_keys`). `key_pressed` (+259D8) is true once per press: key_down down and `keys_seen` clear.
 - **The game menu's buttons** (DS:5C2C): the port has them (`menus.rs`); NEW GAME +25A47 and DROP TO DOS +259FB
@@ -106,15 +106,52 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 - `+056CC` draws an IMG file by flags in BX: 1 keeps what's under it, 2 to a given place, 4 read into EMS
   (DS:9030's segment).
 
-## The automap (next)
+## The automap (logic ported: `src/automap.rs`; session `automap`)
 
-`automap` (+02CFE, decompiled): DS:A866/A865 from `exit_walls`, DS:A888 & FDh, DS:A889 the level; the screen
-saved (+0A69E), the view's place (DS:126C/126E from moved_position), +03796, +0377D, the palette cleared, its
-pictures read (DS:A86C, A86E: +07508; A868, A88E: +0742C), +02F10 draws, then its loop: the screen copied,
-update_mouse, +3F26:0445 (the arrows' keys?); on change +03796, +0377D, +02F10 again; Esc (key_down[1]), the
-joystick, or a click at (F0h-120h, A4h-BBh) leaves: memory freed, the screen and palette back (+0A7A0), the
-level number back; a click on one of five buttons (DS:66CA rectangles, DS:66F2 handlers) scrolls; elsewhere,
-not in a town or the wilderness, +031FE (a note?). OpenTESArena has an automap panel; UESP an automap page.
+`automap_key` (+2587A, M) calls `automap` (+02CFE): DS:A866/A865 from `exit_walls`, DS:A888 & FDh, the level
+noted (`automap_level` DS:A889), the screen saved (+0A69E), the view (`automap_view` DS:126C/126E: x and y as
+moved_position's; also the save code's scratch for two file handles, +2653F, so it isn't mapped), then
+`automap_clamp` (+03796), +0377D, its pictures read, +02F10 draws; then its loop (`automap_wait`, +02DB5): the
+screen copied, update_mouse, the special device (+2F6A5, DS:8BEC), the joystick's button 10h, the pointer
+(+036B6), Esc (`key_down[1]`, read at +02E20), then with `move_buttons` & 3: the exit (x F0h-120h, y A4h-BBh),
+the five buttons (`automap_buttons` DS:66CA in order, the first hit: up, down, right, left, centre; handlers
+`automap_handlers` DS:66F2: `automap_up` DS:126E - 80h, `_down` + 80h, `_right` DS:126C - 80h, `_left` + 80h,
+`_centre` back to moved_position; each `automap_clamp`), held they scroll every poll (no release wait: the
+session's held click scrolled five times in one tick); elsewhere, not in location_kind 4 nor the wilderness,
+`automap_note` (+031FE: a player's note, as OpenTESArena's `AutomapUiState` has; not ported). Closing (+02EAA):
+memory freed, the screen and palette back (+0A7A0), DS:8F96/8F98 0, the level number back. `automap_clamp`
+works only in levels at least 60 by 42 (the header's +21/+23). Prior art: OpenTESArena `AutomapUiMVC.h`
+(the compass regions, the drawing area 25,40,179,125, the colours). Not drawn yet; the automap's memory of
+seen cells (AUTOMAP.<n>, +24088) isn't ported.
+
+## The world map's key (`src/travel.rs`; session `travel`)
+
+`world_map_key` (+257DF, Shift M; the bar's map button with a button released): `travel_allowed` (+257AF)
+refuses unless world_flags & 4 or DS:1A81 (a program constant, 0): "You cannot travel from here." (DS:5D0D);
+then a boat (world_flags2 & 10h and 4000h, DS:5D56) and enemies near (`active_enemies`, DS:5D2A) refuse. Each
+refusal is `message_box` (+17308) waiting for a click (`message_wait` +16E76, no sync point: the pass waits;
+the port's `clicks::message_box`). Past them: +0A611, +0A602, `world_map` (+26F70; carry: a journey: DS:0FCE 0,
+DS:C994 1, +25866, world_flags | 80h). No session reaches the world map: the start dungeon refuses. It needs a
+session in a town or the wilderness first (a save loaded there, which the port doesn't follow yet).
+Prior art: OpenTESArena `WorldMapUiState`, `ProvinceMapUiState`.
+
+## The logbook (`src/logbook.rs`; session `logbook`)
+
+`logbook_key` (+256C3, L; the bar's button 5): the screen kept, `logbook.img`, update_mouse and +077EC, then
+`logbook_show` (+27EB8): opens `LOG.<save_slot>` (`logbook_file_name` +28013: two decimal digits) in the
+running game's folder; missing or empty, "Your logbook is empty." (DS:78EF) at A0h,64h. Its loop
+(`logbook_poll` +2802C, sync point `logbook_wait` at +28032): the joystick's mouse, update_mouse with the
+buttons it had ORed in (a click stays down: a quirk the port keeps), the pointer, the screen; it closes on the
+joystick's button 20h, Esc (+2805D) or the buttons down on the bar's right (x 107h-127h, y B4h-C3h); the bar's
+left (25h-4Ch) is More... (+280A2: with no entries, nothing). Closing: the palette black, the screen back,
+DS:0D39 | 80h (`interface_state`), so `command_keys` +04C83 runs `interface_redraw` in the same pass: the
+mouse to the view's middle (159, 61), world_flags | 2000h (the port's `interface_redraw`, which the load's
+`level_entered` uses too). A log with entries (its pages, More...) isn't ported: a new game's log is empty.
+Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button).
+
+## The command keys' smaller steps
+
+- `+048BE` clears `player_flags` 4000h every pass (a loaded SAVEENGN can bring it): the port's `slow_down`.
 
 ## The tools' traps
 

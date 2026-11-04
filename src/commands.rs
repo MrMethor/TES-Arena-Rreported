@@ -77,7 +77,8 @@ impl Commands<'_> {
     }
 
     /// The command keys (ACD.EXE+04896): with nothing moved this pass the walk slows by a quarter of its
-    /// full share.
+    /// full share; the heap checked (+23B32), then `player_flags` 4000h cleared (+048BE: a loaded game's
+    /// SAVEENGN can bring it).
     pub fn slow_down(&mut self) {
         if self.movement.buttons & 1 == 0
             && self.movement.input_flags & 0x2000 == 0
@@ -85,6 +86,7 @@ impl Commands<'_> {
         {
             self.movement.accel = self.movement.accel.saturating_sub(0x40);
         }
+        self.player.flags &= !0x4000;
     }
 
     /// `hotkeys` (ACD.EXE+25520): the first of its keys pressed this pass does its thing; the game menu and the
@@ -112,16 +114,16 @@ impl Commands<'_> {
         } else if self.key_pressed(tick, KEY_P) {
             unported("P (ACD.EXE+25699)");
         } else if self.key_pressed(tick, KEY_S) {
-            unported("S (ACD.EXE+2579C)");
+            return Hotkey::Status;
         } else if self.key_pressed(tick, KEY_U) {
             unported("U (ACD.EXE+2576D)");
         } else if self.key_pressed(tick, KEY_M) || self.joystick_button(0x10) {
             let shift = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key);
             if shift(KEY_SHIFT_LEFT, "ACD.EXE+255B3") | shift(KEY_SHIFT_RIGHT, "ACD.EXE+255B6") != 0
             {
-                unported("Shift M (ACD.EXE+257DF)");
+                return Hotkey::WorldMap;
             } else {
-                unported("M: the map (ACD.EXE+2587A)");
+                return Hotkey::Automap;
             }
         } else if self.key_pressed(tick, KEY_F1) || self.joystick_button(8) {
             return Hotkey::Sheet;
@@ -129,7 +131,7 @@ impl Commands<'_> {
             // The compass (ACD.EXE+04D7C draws it).
             self.player.state ^= 0x2000;
         } else if self.key_pressed(tick, KEY_L) {
-            unported("L (ACD.EXE+256C3)");
+            return Hotkey::Logbook;
         } else if self.key_pressed(tick, KEY_R) {
             unported("R (ACD.EXE+25606)");
         }
@@ -232,6 +234,14 @@ pub enum Hotkey {
     Menu,
     /// F1: the character sheet (`character_sheet`, +254DE).
     Sheet,
+    /// M: the automap (`automap_key`, +2587A).
+    Automap,
+    /// Shift M: the world map (`world_map_key`, +257DF).
+    WorldMap,
+    /// L: the logbook (`logbook_key`, +256C3).
+    Logbook,
+    /// S: the status (`key_s_action`, +258D1), a box the pass waits in.
+    Status,
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.

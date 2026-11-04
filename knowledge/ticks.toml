@@ -72,6 +72,26 @@ when_changed = [
 provenance = "agent"
 evidence = "+17634's poll (+17731: update_mouse, the joystick's mouse, the pointer, the screen, a button down or a key from the queue +07138, else again): the wait of a screen of buttons (the character sheet's +12638, +12B6F, +14505)"
 
+[[sync]]
+name = "automap_wait"
+at = "ACD.EXE+02DB5"
+when_changed = [
+    "mouse",
+    "key_down",
+]
+provenance = "agent"
+evidence = "automap's loop (+02DB5: the screen copied, update_mouse, +2F6A5 the keys moving the view, Esc, the joystick, the exit's area, its five buttons, again): its wait, gated"
+
+[[sync]]
+name = "logbook_wait"
+at = "ACD.EXE+28032"
+when_changed = [
+    "mouse",
+    "key_down",
+]
+provenance = "agent"
+note = "the logbook's wait (+2802C, from +28032: the pointer off, the joystick's mouse, update_mouse with the buttons kept, the pointer, the screen; the joystick's button 20h or Esc ends it, a click on the bottom bar: x 25h-4Ch More..., 107h-127h ends it)"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"

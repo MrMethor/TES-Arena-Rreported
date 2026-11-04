@@ -15,6 +15,7 @@
 //! when the screen closes (`Modal`, `Rest`). A transplant is from a `play` tick.
 
 mod attack;
+mod automap;
 mod calendar;
 mod clicks;
 mod collision;
@@ -25,6 +26,7 @@ mod editor;
 mod interface;
 mod items;
 mod live;
+mod logbook;
 mod menus;
 mod movement;
 mod planes;
@@ -35,8 +37,10 @@ mod saving;
 mod setup;
 mod sheet;
 mod sound;
+mod status;
 mod texts;
 mod textures;
+mod travel;
 mod view;
 mod wake;
 
@@ -116,6 +120,17 @@ struct Arena {
     /// The character sheet, while it is open: the port's own, unmapped.
     #[serde(default)]
     sheet: Option<sheet::Sheet>,
+    /// The automap, while it shows: the port's own, unmapped.
+    #[serde(default)]
+    automap: Option<automap::Automap>,
+    /// The logbook, while it shows: the port's own, unmapped.
+    #[serde(default)]
+    logbook: Option<logbook::Logbook>,
+    /// DS:0D39's bit 80h: a screen closed over the interface (`logbook_key`, +25767), so `interface_redraw` in
+    /// the pass's command keys (+04C83) finds DS:0D39 unlike its copy DS:1011 and draws it again. The port's
+    /// own, unmapped.
+    #[serde(default)]
+    interface_stale: bool,
     /// The screen the pass began in (a screen's tick): the scene's, unmapped.
     #[serde(default)]
     began: Modal,
@@ -178,6 +193,10 @@ enum Modal {
     Save,
     /// The character sheet (`character_sheet`, ACD.EXE+254DE): its screens of buttons' waits (`button_wait`).
     Sheet,
+    /// The automap (`automap`, ACD.EXE+02CFE): its loop's wait (`automap_wait`).
+    Automap,
+    /// The logbook (`logbook_key`, ACD.EXE+256C3): its wait (`logbook_wait`).
+    Logbook,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -946,6 +965,16 @@ impl Arena {
         let waits = match hotkey {
             commands::Hotkey::Menu => Some(Modal::GameMenu),
             commands::Hotkey::Sheet => (!self.open_sheet(tick)).then_some(Modal::Sheet),
+            commands::Hotkey::Automap => (!self.open_automap(tick)).then_some(Modal::Automap),
+            commands::Hotkey::Logbook => (!self.open_logbook(tick)).then_some(Modal::Logbook),
+            commands::Hotkey::WorldMap => {
+                self.world_map_key(tick);
+                None
+            }
+            commands::Hotkey::Status => {
+                self.status(tick);
+                None
+            }
             commands::Hotkey::None => None,
         };
         if let Some(modal) = waits {
@@ -971,6 +1000,8 @@ impl Arena {
             // The save and load screens' waits; ended, the button's carry closes the menu (+25A3C).
             Modal::Save => self.saving_tick(tick),
             Modal::Sheet => self.sheet_tick(tick),
+            Modal::Automap => self.automap_tick(tick),
+            Modal::Logbook => self.logbook_tick(tick),
             Modal::World => {
                 unported(
                     "a wait in a screen the port didn't open (a transplant at a screen's tick)",
@@ -1001,13 +1032,21 @@ impl Arena {
     }
 
     /// After a load, the level set up as one entered (`[CD42]`'s `+0468B`): the doors' states (DS:CD9E..), a
-    /// town's (`+050B9`), then `+04DD6`: when DS:0D39 changed (the world's setup sets its bit 80h) the interface
-    /// is drawn again (the presentation's, not yet), `player_flags` 2000h cleared and set again by the spells'
-    /// icons (`+2973F`), a weapon of kind 6 put away, and the interface's layout taken (`+04F1B`, DS:883E): the
-    /// view's rectangle, the mouse at the view's middle (DS:C3D6) at the layout's height, `world_flags` |
-    /// 2000h; then the location's own (outdoors, `+00390`; not ported).
+    /// town's (`+050B9`), then `interface_redraw` (the world's setup set DS:0D39's bit 80h); then the location's
+    /// own (outdoors, `+00390`; not ported).
     fn level_entered(&mut self) {
         unported("the doors' states as a level is entered (ACD.EXE+0468B: DS:CD9E..)");
+        self.interface_redraw();
+        if self.flags.world & 4 != 0 {
+            unported("a level entered outdoors (ACD.EXE+046AF on)");
+        }
+    }
+
+    /// `interface_redraw` (+04DD6) when DS:0D39 changed: the interface is drawn again (the presentation's, not
+    /// yet), `player_flags` 2000h cleared and set again by the spells' icons (`+2973F`), a weapon of kind 6 put
+    /// away, and the interface's layout taken (`+04F1B`, DS:883E): the view's rectangle, the mouse at the view's
+    /// middle (DS:C3D6) at the layout's height, `world_flags` | 2000h.
+    fn interface_redraw(&mut self) {
         self.player.flags |= 0x2000;
         if self.weapon.kind == 6 {
             unported("a weapon of kind 6 put away as the interface is drawn (ACD.EXE+04E07)");
@@ -1019,9 +1058,6 @@ impl Arena {
         self.mouse.y = layout[4];
         self.flags.world |= 0x2000;
         unported("the interface drawn again, its name, gauges and icons (ACD.EXE+04DD6)");
-        if self.flags.world & 4 != 0 {
-            unported("a level entered outdoors (ACD.EXE+046AF on)");
-        }
     }
 
     /// The world's pass after the hotkeys: the keys after them, the pick, the game's minute, to the wait.
@@ -1074,6 +1110,10 @@ impl Arena {
         }
         .minute_due(tick);
         self.shake.advance(self.flags.world2);
+        // +04C83: the interface drawn again if a screen closed over it.
+        if std::mem::take(&mut self.interface_stale) {
+            self.interface_redraw();
+        }
         Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,

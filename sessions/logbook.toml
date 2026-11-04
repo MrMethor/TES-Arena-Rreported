@@ -1,0 +1,16 @@
+description = "the logbook from the cell session's end: L, empty, a click on the bar closes it"
+inputs = "logbook.inputs"
+seconds = 476.0
+
+[from]
+session = "cell"
+tick = 726
+cycle = 3717394295
+
+[trace]
+hash = "0440fc30de071937503537c1521db130dacb4dc3f6c9280687a7b446c8a3d5d4"
+run = "d640eac3200cd83fa89f762f603869f5e64e7df158ab702993f3ec4569c897f2"
+ticks = 32
+clockwork = "0.1.0"
+memory = "e4f1f0ae8f98225e8ad4fe7dea1435f6db9dfe880ca35d429697a5805d1848b2"
+identity = "5b32d230dc18e68d4654f1d49f7960355e2773e3399773c76db93dcc02e1e9cc"

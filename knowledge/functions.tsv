@@ -4,6 +4,13 @@ ACD.EXE+01854	update_actors	agent:claude-opus-5-5	0.8	loops the 23 actors once a
 ACD.EXE+01D3C	update_actor	agent:claude-opus-5-5	0.6	called by update_actors for each actor in use; calls move_actor; writes an actor's fields (a watch on the rats)
 ACD.EXE+02025	move_actor	agent:claude-opus-5-5	0.6	writes an actor's x and y (+02049, +0204B), called from update_actor (a watch on the rats)
 ACD.EXE+02CFE	automap	agent		automap_key (M, the bar's map button with no button released) calls it with clip_rect's bottom 199 and DS:A91C 200, then sets them back and pointer_drawn & FFFEh
+ACD.EXE+031FE	automap_note	agent:claude-opus-5-5	0.6	automap's loop calls it on a click off the buttons and the exit outside location_kind 4 and the wilderness; prior-art:OpenTESArena AutomapUiState.cpp onMouseButtonChanged: a left click off the compass and exit begins a note
+ACD.EXE+03796	automap_clamp	agent:claude-opus-5-5	0.85	in a level whose header +21/+23 (DS:C357/C359) are at least 3Ch and 2Ah, keeps DS:126C in F00h..width*80h-E80h and DS:126E in A7Fh..depth*80h-A00h (past the far edge: one cell, 80h, back); signed compares
+ACD.EXE+037ED	automap_up	agent:claude-opus-5-5	0.9	automap's first button (DS:66CA's 263,24-281,38, the compass's top): DS:126E -= 80h, then automap_clamp; prior-art:OpenTESArena AutomapUiMVC.h CompassUpRegion (264,23,14,14); session automap: the view's y 0D1Dh to 0C9Dh
+ACD.EXE+037F7	automap_down	agent:claude-opus-5-5	0.9	automap's second button (262,58-280,72): DS:126E += 80h, then automap_clamp; prior-art:OpenTESArena CompassDownRegion (264,60,14,14)
+ACD.EXE+03801	automap_right	agent:claude-opus-5-5	0.9	automap's third button (282,42-300,56): DS:126C -= 80h, then automap_clamp; prior-art:OpenTESArena CompassRightRegion (284,41,14,14), which moves the map's offset by -x
+ACD.EXE+0380B	automap_left	agent:claude-opus-5-5	0.9	automap's fourth button (242,41-260,55): DS:126C += 80h, then automap_clamp; prior-art:OpenTESArena CompassLeftRegion (245,41,14,14)
+ACD.EXE+03815	automap_centre	agent:claude-opus-5-5	0.9	automap's fifth button (260,41-282,56, the compass's middle): DS:126C/126E = moved_position's x and y (DS:C3D0, DS:C3D4), then automap_clamp
 ACD.EXE+03C4C	weapon_kind_follow	agent		command_keys +04937: weapon_kind follows weapon_type unless a spell is shown or player_flags & 10h; weapon_frame 0, the weapon's picture read (session sheet tick 75)
 ACD.EXE+04009	creature_in_cell	agent		carry if the cell of (AX, BX) is in actor_cells' enemies (REPNE SCASW over DS:196F, 8)
 ACD.EXE+0468B	level_entered	agent		DS:CD42's first task, called after a load: the doors' records (DS:CD9E) | 4, a town's (+050B9), the interface drawn again if DS:0D39 changed (+04DD6), the location's own
@@ -42,6 +49,7 @@ ACD.EXE+12FFD	equipment_page	agent		the sheet's equipment page: set up and drawn
 ACD.EXE+13406	equipment_list_click	agent		the equipment list's handler: the row under the mouse selected (+1359E); the selected one clicked again (not a right click) worn or taken off when the class may use it (+190B2) and it fits (+19144): +18F45, +18C5A, the figure drawn again (session sheet ticks 67-68: the shortsword worn)
 ACD.EXE+1359E	equipment_list_row	agent		the equipment list's row under mouse_y (61 the first's bottom, 11 apart, as many as the items present DS:129D and DS:126C, at most 7) plus DS:1297: DS:1296; none FFh; past the items DS:1270 1 (+13896); a right click's description (+132C8)
 ACD.EXE+14F61	record_derive	agent		a record's numbers from its attributes (+29h on): damage bonus +39h, +3Bh, spell points +3Dh and +68h (+15113), +3Fh, +43h, +45h, defence +47h, to hit +49h, +4Bh, +4Dh, +4Fh, +51h, +53h, +55h, the fight bonus +57h (its divisor doubled: 50), +5Fh, resistance +62h, +64h, +6Ah
+ACD.EXE+16E76	message_wait	agent:claude-opus-5-5	0.85	message_box's wait unless input_flags & 800h: the key queue emptied, then update_mouse and the joystick's mouse until key_queue's count (DS:ACB0) or move_buttons is nonzero
 ACD.EXE+16F91	wait_for_click	agent		loops update_mouse, the joystick's mouse (ACD.EXE+2F501), the cursor (ACD.EXE+077EC) and the screen (ACD.EXE+09466) until move_buttons is nonzero (answers mouse_x, mouse_y) or, with player_state & 2, Esc is down (answers FFFF); clears player_state bit 2
 ACD.EXE+17308	message_box	agent		the buttons' release (+17325), the key queue emptied, text_box with flags 4007h padding 5 into the buffer, the dissolve (+16937), copied; with input_flags & 800h no wait, else +16E76 waits for a click
 ACD.EXE+17634	button_screen	agent		a screen of buttons (ES:SI a table of CX 62h-byte entries: x, y, w, h, key at +59h, far handler +5Eh): each round the key queue emptied and, unless DS:B7C4 & 4, the release waited (+17761); polls (+17731, sync button_wait); the first button whose key matches (capitals) or under a pressed mouse runs; DS:B7C4 & 1 ends it (session sheet)
@@ -61,6 +69,7 @@ ACD.EXE+25606	rest_key	agent		hotkeys' R: +25625, then +15B8E unless carry
 ACD.EXE+25699	key_p	agent		hotkeys' P: sets DS:061E to FFFDh, DS:061A:061C to 5B5Ch:DS, player_flags |= 1
 ACD.EXE+256C3	logbook_key	agent		hotkeys' L: draws into a copy of the screen (+06E38, +0A69E) and waits
 ACD.EXE+2576D	key_u	agent		hotkeys' U: an item of the player's record (DS:01A4) through +25A8A and +19427
+ACD.EXE+257AF	travel_allowed	agent:claude-opus-5-5	0.85	world_map_key calls it first: no carry when world_flags & 4 or DS:1A81; else the message box 'You cannot travel from here.' (DS:5D0D) and carry; session travel: Shift M in the start dungeon shows it
 ACD.EXE+257DF	world_map_key	agent		hotkeys' Shift M (M with a Shift down)
 ACD.EXE+2587A	automap_key	agent		hotkeys' M: takes the pointer off, calls +02CFE with DS:A91A/A91C set to C7h/C8h
 ACD.EXE+258D1	key_s_action	agent		hotkeys' S (+2579C) calls it
@@ -77,6 +86,10 @@ ACD.EXE+265E2	running_files_copy	agent		save_screen: each *.<game_number> file c
 ACD.EXE+26671	slot_files_copy	agent		load_screen: each *.<save_slot> file copied to the running game's *.<game_number> (+2653F)
 ACD.EXE+266E8	slot_list	agent		save_screen and load_screen call it: loadsave.img, NAMES.DAT read to DS:9686, each name not empty over a cleared row from y 4, 14 apart; wait_for_click with player_state|2; Esc carry; a click at x 5-13Ah, its row's release waited (+267A7, sync slot_release); slot (y-4)/14, past 9 again; DS:127A/127C the row (session saveload, ticks 17-21)
 ACD.EXE+26802	save_crypt	agent		SAVEENGN's player block (SI, CX bytes) XORed in place: byte i with the low byte of (n-i) rotated right by its low 4 bits (the original's slot decodes so)
+ACD.EXE+26F70	world_map	agent:claude-opus-5-5	0.6	world_map_key calls it once travel is allowed (no boat, no enemies near); carry: a journey chosen (DS:0FCE 0, DS:C994 1, +25866, world_flags | 80h); prior-art:OpenTESArena WorldMapUiState/ProvinceMapUiState
+ACD.EXE+27EB8	logbook_show	agent:claude-opus-5-5	0.85	logbook_key calls it after logbook.img: opens LOG.<save_slot> (DS:78D6 'log.', +28013 puts the slot's two digits), reads it whole into [9030h]; missing or empty, 'Your logbook is empty.' (DS:78EF) centred at A0h,64h; then logbook_poll until carry. Session logbook: empty after a new game
+ACD.EXE+28013	logbook_file_name	agent:claude-opus-5-5	0.8	writes save_slot's two decimal digits after the '.' of the log's name (DS:78D6 'log.')
+ACD.EXE+2802C	logbook_poll	agent:claude-opus-5-5	0.85	logbook_show's loop: the joystick's mouse, update_mouse ORed with the buttons it had, the pointer, the screen; carry (close) on joystick button 20h, Esc, or the buttons down at y B4h-C3h, x 107h-127h; x 25h-4Ch: More... (+280A2); session logbook: More with an empty log changes nothing, the right part closes it
 ACD.EXE+28262	input_frame	agent		move_player calls it through the far pointer at +47DB4 (293E:0002): spell targeting, jumping, key_movement, the mouse zones, the movers
 ACD.EXE+286D3	key_movement	agent		arrow keys (key_down 72, 80, 75, 77; Ctrl 29 strafes) run the mouse movers with mouse_x/mouse_y set to a zone's edge
 ACD.EXE+287BA	move_forward	agent		speed from mouse_y's place in the forward zone (move_zones), along player_angle

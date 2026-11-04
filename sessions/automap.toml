@@ -1,0 +1,16 @@
+description = "the automap from the cell session's end: M, its first button, Esc"
+inputs = "automap.inputs"
+seconds = 476.0
+
+[from]
+session = "cell"
+tick = 726
+cycle = 3717394295
+
+[trace]
+hash = "b36d3649e24daae815d8f83087beb400e7c0ec0c674f7a3f97a7ce23618660c8"
+run = "0c8857ff75131c0c5ec5cebaabbcae9a3108d965551ea168809289ead8d03586"
+ticks = 29
+clockwork = "0.1.0"
+memory = "545fedaeb33a331270d381c8b721d2240fb459aa9691b7695cbad621f8548ad6"
+identity = "52924a87b96968deb30fa73a310a9c994fe1066fdd98adbad1ce86e2e3bb1246"

@@ -1,0 +1,7 @@
+# From the cell session's tick 726: the automap (M, held: the hotkeys read key_down as a pass runs), its first
+# button (263-281 x 24-38, DS:66CA), then Esc (held) closes it. Clicks give x twice the game's.
+466000:{keydown m}
+466300:{keyup m}
+468500:{click 544 31}
+471000:{keydown esc}
+471300:{keyup esc}

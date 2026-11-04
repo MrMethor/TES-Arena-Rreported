@@ -1,0 +1,6 @@
+# From the cell session's tick 726: S (held) shows the status (key_s_action, +258D1): "You are in %s. It is %s.
+# The date is %s. You are currently carrying %d kg out of %d kg." in a text box; the pass waits in it (no sync
+# point) for the buttons let go, then the joystick, Esc or a click, then that click let go.
+466000:{keydown s}
+466300:{keyup s}
+469000:{click 320 80}

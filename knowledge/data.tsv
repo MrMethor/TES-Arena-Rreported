@@ -18,6 +18,7 @@ ACD.EXE+3C420	game_week		u8	agent		game_minutes / 10080, as a byte: a new week c
 ACD.EXE+3C436	level_file_name	13		agent:claude-opus-5-5	0.7	holds start.mif in the cell session; read at +21CE2 to choose city, town or wilderness by its first letter
 ACD.EXE+3C4B3	actors	644	actor[23]	agent:claude-opus-5-5	0.8	update_actors loops 23 records of 28 bytes from DS:0AB3, skipping flags & 0x4000; [0..14] are NPCs (below DS:0C57), [15..22] enemies; a run: two rats at [15] (2404,0,3438) and [16]; prior-art:OpenTESArena save formats (NPCs[15], Enemies[8] NPCSPRITE, 28 bytes)
 ACD.EXE+3C737	detail		u16	agent:claude-opus-5-5	0.8	the game menu's DETAIL: its bar is (detail - 6) x 5 pixels wide (+25C68); command_keys copies it into view_distance each pass (+04CC0); 10 in the cell session
+ACD.EXE+3C739	interface_state	1	u8	agent:claude-opus-5-5	0.7	interface_redraw compares it with DS:1011 and, if unlike, stores it & 7Fh in both and draws the interface again; logbook_key (+25767), command_keys (+04B30) and world_setup (+2298A) set its bit 80h
 ACD.EXE+3C73A	music_volume		u8	agent:claude-opus-5-5	0.7	the game menu's MUSIC box shows it (+25467 with the box at DS:5C92, x 118)
 ACD.EXE+3C73B	sound_volume		u8	agent:claude-opus-5-5	0.7	the game menu's SOUND box shows it (+2545C with the box at DS:5C9A, x 45); +23C88 reads it when it plays a sound
 ACD.EXE+3C749	weapon_type		i8	agent		negative: no weapon (+0397F only draws); +2AD35 halves the damage against kind 7 for types 1, 5 and 6
@@ -33,6 +34,7 @@ ACD.EXE+3CA12	weapon_kind		u8	agent		6: a bow (+03906 shoots); 7 to 9 swing by t
 ACD.EXE+3CA13	peaceful		u8	agent		nonzero: no fatigue (+29012), the creatures don't act (update_actors, +01673), the hour's checks run (+01637)
 ACD.EXE+3CA1B	creature_near		u8	agent		update_actors clears it; update_actor sets it when a creature is within 170 of the view
 ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_actors loads FS from it to read actor.data's record (+0199F, +019C8); a run: segment 6B4E, the rats' records at offsets 0 and 041E (1054) with hp 4/4 and 6/6; prior-art:OpenTESArena save formats (NPCDATA, 1054 bytes)
+ACD.EXE+3CC6C	automap_view	4	i16[2]	agent:claude-opus-5-5	0.8	automap sets it from moved_position's x and +4 (+02D22), the buttons move it by 80h, automap_clamp bounds it; session automap: 0C0Fh,0D1Dh then the up button held 0C9Dh, 0A1Dh. Also +2653F's scratch (the save code's two file handles)
 ACD.EXE+3CD78	minute_timers	5	u8[5]	agent		+1D5AA, each minute: for the first 4, if nonzero, one less, and at 0 the next one less
 ACD.EXE+3D31D	loaded_flag_80		u8	agent		input_flags & 80h when a game was loaded (+264DC..+264E9); save_screen puts input_flags' bit 80h back from it before saving (+260A6)
 ACD.EXE+3D347	weapon_frame		u16	agent		the readied weapon's animation: the crossed swords (+258A6) set 30; +038CE counts it toward 32 while input_flags 0x10 (readied), down below 30 when put away (+03B8E draws it)
@@ -48,10 +50,14 @@ ACD.EXE+3F742	message_text		u16	agent:claude-opus-5-5	0.8	where the message's te
 ACD.EXE+3F796	picked	28	actor	agent		ACD.EXE+22DBB copies the record of the flat under a click there (rep movsb at +22DED) and points view_pick's DS:CB5E at it; ACD.EXE+2998C acts on it
 ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
+ACD.EXE+4170D	travel_refusals	101	u8[101]	agent:claude-opus-5-5	0.85	world_map_key's messages: 'You cannot travel from here.' (DS:5D0D), '...when monsters are near...' (DS:5D2A), '...from a boat...' (DS:5D56)
 ACD.EXE+41838	drawn_flat_byte	1	u8	agent		ACD.EXE+25F22: the map's byte under the flat the view's hook was called for, unless creatures are about and awake; +25D73 gives it to woken_flat
 ACD.EXE+4196A	hit_effects	644	actor[23]	agent	0.8	one per actor (+027E5 and +027BF: the actor's offset in actors less 0AB3h, from DS:5F6A; +027E5 writes actor 16's at ACD.EXE+41B2A in tick 605): a hit's blood, at the actor's x and y, z -30, state the effect's flat, look (+14) its picture's frame count | 80h
 ACD.EXE+41F3E	attack_cooldown		u16	agent		20 after a hit (+2AAC7); +1CEE and update_actors count it (the creatures' reaction)
+ACD.EXE+420CA	automap_buttons	40	u16[20]	agent:claude-opus-5-5	0.9	automap's loop (+02E57) tests mouse_x/y against these five rectangles (x0,y0,x1,y1) in order and calls DS:66F2's handler of the first hit: up, down, right, left, centre
+ACD.EXE+420F2	automap_handlers	10	u16[5]	agent:claude-opus-5-5	0.9	automap's loop calls [di] for the button DS:66CA hit: +037ED, +037F7, +03801, +0380B, +03815
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
+ACD.EXE+432EF	logbook_empty_text	23	u8[23]	agent:claude-opus-5-5	0.9	'Your logbook is empty.', logbook_show's text with no log (+27F4F)
 ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them
 ACD.EXE+433A9	bar_pointer_shown	1	u8	agent	0.8	the mouse zones (+28542) set it with the mouse on the bar (+286A8: the pointer moved there on the screen) and, with the mouse in the view, take the pointer off the screen (+0541E) and clear it
@@ -75,6 +81,7 @@ ACD.EXE+44C08	keys_seen	128	u8[128]	agent		key_pressed (ACD.EXE+259D8) sets byte
 ACD.EXE+44C9E	collision_grid	256		agent		the 16 x 16 sub-cells (8 units) of a position's cell: +0FB3A clears it and stamps the 3 x 3 cells' shapes; +0F697 reads the position's sub-cell
 ACD.EXE+45086	save_names		u8[480]	agent		NAMES.DAT, 10 saved games' names of 48 bytes, as the slot list reads it (+26728) and draws each not empty (+2673D); save_screen edits one at DS:1044 and writes it back (+260F1). A buffer the world's pass uses for other things too
 ACD.EXE+4624C	text_blink		u16	agent		shared scratch word: the text editor's polls of its key wait, the cursor XORed at each 8th (+0A0D9), 0 when an arrow moves it (+0A005, +0A026), not reset as it starts (+09EE9); the view's last sprite drawn sets it to its projected height (+0C3B8 in +0C2CE, +0C628 in +0C539); the message box (+0965E), +0F0BC and +148F3 use it too
+ACD.EXE+46289	automap_level	1	u8	agent:claude-opus-5-5	0.85	automap notes level_number here (+02D17) and puts it back as it closes (+02EAA)
 ACD.EXE+46302	pointer_drawn	2	u16	agent	0.8	bit 0: the screen pointer is drawn (+05458 sets it, +05422 clears it after putting the screen under it back)
 ACD.EXE+46314	clip_rect	8	u16[4]	agent		the drawing clip, x0 y0 x1 y1: +0A5D1 saves it (DS:BA58) and sets the 3D view's (view_rect) around the view's drawing and move_player, +0A606 restores it; the mouse zones (+285DC) compare mouse_y with its y1
 ACD.EXE+46646	key_queue	111		agent:claude-opus-5-5	0.6	keyboard_interrupt: overflow flag +AC46, write pointer +AC48, end +AC4A, ring +AC4C..+ACAF, count +ACB0, E0 flag +ACB2, last scan code +ACB4 (+071C8..+07273)

@@ -1,0 +1,16 @@
+description = "Shift M in the start dungeon from the cell session's end: the world map's refusal, a click"
+inputs = "travel.inputs"
+seconds = 476.0
+
+[from]
+session = "cell"
+tick = 726
+cycle = 3717394295
+
+[trace]
+hash = "9574b554611f6b3a69a5533846edc725fac0cfef08c7871b58a6e3c2a21ad12c"
+run = "5f4c43bbceb750b3a6bc5f27edfc7a4c8dc1607060b6093f0e68c98eab85afc5"
+ticks = 35
+clockwork = "0.1.0"
+memory = "14d8d0b344f8767ab9878fd2f8f617882eccb47ea9357a4d36f7a108cc81a47b"
+identity = "9b1e70f95ad4897b2c238ad33d44b9035b2e5fce59cb1fb20f569819b8b64ff3"
