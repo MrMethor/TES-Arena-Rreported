@@ -13,7 +13,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 /// What a key did.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Edited {
     /// Still editing.
     Editing,
@@ -24,8 +24,9 @@ pub enum Edited {
 }
 
 /// The editor's own state (DS:A836 on): its buffer, as the program's memory holds it (a zero after the text),
-/// the cursor (A83E), the text's length (A840), its most (A842), its box (x, y at A836, A838; the size at
-/// A844, A846), and the cursor's blink count (A84C).
+/// the cursor (A83E), the text's length (A840), its most (A842), and its box (x, y at A836, A838; the size at
+/// A844, A846). The cursor's blink count (A84C, `text_blink`) is the presentation's: only the cursor's drawing
+/// reads it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Editor {
     pub buffer: Vec<u8>,
@@ -36,20 +37,37 @@ pub struct Editor {
     pub size: (u16, u16),
     /// Whether Esc ends it (`pointer_drawn` & 1000h when it began).
     pub cancellable: bool,
-    pub blink: u16,
 }
 
 impl Editor {
     /// `+09EE9` from its start: the buffer's text (to its zero), the cursor where `+0A1B9` puts it for a pixel
     /// offset of 0 (its start), the key queue emptied (`+07112`).
-    pub fn new(buffer: Vec<u8>, at: (u16, u16), size: (u16, u16), most: u16, cancellable: bool) -> Editor {
+    pub fn new(
+        buffer: Vec<u8>,
+        at: (u16, u16),
+        size: (u16, u16),
+        most: u16,
+        cancellable: bool,
+    ) -> Editor {
         let length = buffer.iter().position(|&b| b == 0).unwrap_or(buffer.len()) as u16;
-        Editor { buffer, cursor: 0, length, most, at, size, cancellable, blink: 0 }
+        Editor {
+            buffer,
+            cursor: 0,
+            length,
+            most,
+            at,
+            size,
+            cancellable,
+        }
     }
 
     /// The text, to its zero.
     pub fn text(&self) -> &[u8] {
-        let end = self.buffer.iter().position(|&b| b == 0).unwrap_or(self.buffer.len());
+        let end = self
+            .buffer
+            .iter()
+            .position(|&b| b == 0)
+            .unwrap_or(self.buffer.len());
         &self.buffer[..end]
     }
 
@@ -75,14 +93,9 @@ impl Editor {
             }
             0x0E => self.cursor = 0,
             0x0F => self.cursor = self.length,
-            0x01 if self.cursor != self.length => {
-                self.blink = 0;
-                self.cursor += 1;
-            }
-            0xFF if self.cursor != 0 => {
-                self.blink = 0;
-                self.cursor -= 1;
-            }
+            // The arrows; moving, they set the blink count 0 too (the presentation's).
+            0x01 if self.cursor != self.length => self.cursor += 1,
+            0xFF if self.cursor != 0 => self.cursor -= 1,
             0x08 | 0x7F | 0x01 | 0xFF => {}
             k if k < 0x20 || self.most == self.length || self.cursor == self.most => {}
             k => {
@@ -147,17 +160,36 @@ const QUEUE: u16 = 0xAC46;
 /// `+0713C`, from the key wait: a key from the key queue if one waits (`+07306`: the program's own writes to the
 /// queue, which later reads see: Rrecreate D97), else none.
 pub fn take_key(tick: &Tick) -> Option<u8> {
-    let queue = tick.inputs.at_site("ACD.EXE+0713C");
-    if queue.u16_at("key_queue", COUNT / 2) == 0 {
+    // Each read where its instruction makes it (a late read has the bytes that instruction read): +07143 tests
+    // the count; +07306 tests it again (+0730B), reads the read pointer (+07314) and the key (+07318), and
+    // lowers the count (+07328).
+    let inputs = &tick.inputs;
+    if inputs
+        .at_site("ACD.EXE+07143")
+        .u16_at("key_queue", COUNT / 2)
+        == 0
+    {
         return None;
     }
-    let read = queue.u16_at("key_queue", READ / 2);
-    let key = queue.u8_at("key_queue", usize::from(read.wrapping_sub(QUEUE)));
-    let next = if read + 1 == RING_END { RING } else { read + 1 };
-    let count = queue.u16_at("key_queue", COUNT / 2) - 1;
-    tick.inputs.write("key_queue", READ, &next.to_le_bytes());
-    tick.inputs.write("key_queue", COUNT, &count.to_le_bytes());
-    tick.inputs.write("key_queue", 0, &[0, 0]);
+    inputs.at_site("ACD.EXE+0730B");
+    let read = inputs
+        .at_site("ACD.EXE+07314")
+        .u16_at("key_queue", READ / 2);
+    let key = inputs
+        .at_site("ACD.EXE+07318")
+        .u8_at("key_queue", usize::from(read.wrapping_sub(QUEUE)));
+    let next = if read.wrapping_add(1) == RING_END {
+        RING
+    } else {
+        read.wrapping_add(1)
+    };
+    let count = inputs
+        .at_site("ACD.EXE+07328")
+        .u16_at("key_queue", COUNT / 2)
+        .wrapping_sub(1);
+    inputs.write("key_queue", READ, &next.to_le_bytes());
+    inputs.write("key_queue", COUNT, &count.to_le_bytes());
+    inputs.write("key_queue", 0, &[0, 0]);
     Some(key)
 }
 

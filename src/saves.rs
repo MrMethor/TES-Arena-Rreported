@@ -153,6 +153,19 @@ fn types() -> &'static Types {
     })
 }
 
+impl Carried {
+    /// A byte of the player's block (DS:01A4 on) by its offset in the data segment, as carried: 0 if not there.
+    pub fn engine_byte(&self, ds: usize) -> u8 {
+        ds.checked_sub(PLAYER_BLOCK)
+            .and_then(|at| self.engine.get(at))
+            .copied()
+            .unwrap_or(0)
+    }
+}
+
+/// The player's block's place in the data segment (`SAVEENGN`'s first).
+const PLAYER_BLOCK: usize = 0x01A4;
+
 impl Arena {
     /// The slot's `SAVEENGN` and `SAVEGAME` as the original writes them: the carried blocks, each modeled field
     /// over them; the screen's buffer, the 768 bytes after it and the null pointer's block (none read back) zero.

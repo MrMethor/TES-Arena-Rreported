@@ -180,6 +180,11 @@ impl ScreenPointer {
         put(screen, &picture, (x, y), (w, h));
     }
 
+    /// `pointer_drawn` & FFFEh with the screen under it left (`+266E8`): the screen is drawn again after.
+    pub fn forget(&mut self) {
+        self.drawn = false;
+    }
+
     /// The mouse zones with the mouse in the view (+285E9): if it was over the bar, taken off (`+0541E`).
     pub fn leave_bar(&mut self, screen: &mut [u8]) {
         if std::mem::take(&mut self.on_bar) {
@@ -306,8 +311,14 @@ pub struct Font {
 }
 
 impl Font {
-    fn byte(&self, at: usize) -> u8 {
+    pub fn byte(&self, at: usize) -> u8 {
         self.bytes.get(at).copied().unwrap_or(0)
+    }
+
+    /// `+05368`: a text centred on x (its width halved before it).
+    pub fn centred(&self, buffer: &mut [u8], text: &[u8], x: u16, y: u16, colour: u8) {
+        let x = x.wrapping_sub(self.width(text) >> 1);
+        self.draw(buffer, text, x, y, colour);
     }
 
     /// `+066F6`: a text's width (characters below a space or from 80h count nothing).
@@ -417,6 +428,103 @@ impl Menu {
     }
 }
 
+/// The slot list's picture (DS:5E7B, `loadsave.img`, `+266E8` reads it whole and draws it with `+0582C`).
+const SLOT_LIST: u32 = 0x4187B;
+/// The names' colour, and the rows' cleared before them (`+2674E`, `+2675B`).
+const NAMES: u8 = 0x0F;
+const CLEARED: u8 = 0;
+
+/// The save and load screens' slot list (`+266E8`) as it is drawn into the buffer: its picture, each name not
+/// empty centred on x A0h in its row (from y 4, 14 apart), over the row cleared from x 5, 136h x 6.
+pub struct SlotList {
+    picture: Vec<u8>,
+}
+
+impl SlotList {
+    pub fn load() -> SlotList {
+        SlotList {
+            picture: named(SLOT_LIST),
+        }
+    }
+
+    pub fn draw(&self, buffer: &mut [u8], font: &Font, names: &[u8]) {
+        blit_opaque(buffer, &self.picture);
+        let rows = (crate::saving::ROW_TOP..).step_by(usize::from(crate::saving::ROW));
+        for (name, y) in names.chunks(crate::saving::NAME).zip(rows) {
+            if name.first().is_none_or(|&b| b == 0) {
+                continue;
+            }
+            fill(buffer, 5, y, 0x136, 6, CLEARED);
+            let text = &name[..name.iter().position(|&b| b == 0).unwrap_or(name.len())];
+            font.centred(buffer, text, 0xA0, y, NAMES);
+        }
+    }
+}
+
+/// The text editor's box (`+09EE9`): its place and size, and the buffer under it as it began (`+08F2A`), which
+/// each drawing of the text puts back first (`+059A4`). Its rows run on past the screen's right into the next.
+#[derive(Default)]
+pub struct EditBox {
+    at: (u16, u16),
+    size: (u16, u16),
+    under: Vec<u8>,
+}
+
+/// The editor's text's colour (DS:9288, `+26063`).
+const EDITED: u8 = 0x0F;
+
+impl EditBox {
+    /// `+08F2A`: the buffer under the box kept.
+    pub fn keep(buffer: &[u8], at: (u16, u16), size: (u16, u16)) -> EditBox {
+        let under = (0..usize::from(size.1))
+            .flat_map(|row| {
+                let from = (usize::from(at.1) + row) * WIDTH + usize::from(at.0);
+                buffer
+                    .get(from..from + usize::from(size.0))
+                    .unwrap_or(&[])
+                    .to_vec()
+            })
+            .collect();
+        EditBox { at, size, under }
+    }
+
+    /// `+0A0AE`: the box's background put back, the text drawn at its place.
+    pub fn text(&self, buffer: &mut [u8], font: &Font, text: &[u8]) {
+        let w = usize::from(self.size.0);
+        for row in 0..usize::from(self.size.1) {
+            let to = (usize::from(self.at.1) + row) * WIDTH + usize::from(self.at.0);
+            if let (Some(s), Some(d)) = (
+                self.under.get(row * w..row * w + w),
+                buffer.get_mut(to..to + w),
+            ) {
+                d.copy_from_slice(s);
+            }
+        }
+        font.draw(buffer, text, self.at.0, self.at.1, EDITED);
+    }
+
+    /// `+0A0D9`: the cursor's character XORed with the text's colour, the font's height less a row: from the
+    /// text's width before the cursor (`+0A1F6`), as wide as the character there (a space's, or past the text's
+    /// end).
+    pub fn blink(&self, buffer: &mut [u8], font: &Font, text: &[u8], cursor: u16) {
+        let before = font.width(text.get(..usize::from(cursor)).unwrap_or(text));
+        let c = text.get(usize::from(cursor)).copied().unwrap_or(0);
+        let width = match c.wrapping_sub(0x20) as i8 {
+            n if n > 0 => font.byte(usize::from(n as u8)),
+            _ => font.byte(1).wrapping_add(1),
+        };
+        let x = usize::from(self.at.0.wrapping_add(before));
+        for row in 0..usize::from(font.byte(0).saturating_sub(1)) {
+            let at = (usize::from(self.at.1) + row) * WIDTH + x;
+            if let Some(r) = buffer.get_mut(at..at + usize::from(width)) {
+                for p in r {
+                    *p ^= EDITED;
+                }
+            }
+        }
+    }
+}
+
 /// The message's colours (+00570, +0061F) and its shadow's (+00610).
 const MESSAGE: u8 = 0xF0;
 const SHADOW: u8 = 0x70;
@@ -454,7 +562,7 @@ pub fn message(buffer: &mut [u8], font: &Font, texts: &[u8], at: u16, top: u16) 
 }
 
 /// `+09A72`: a rectangle filled.
-fn fill(buffer: &mut [u8], x: u16, y: u16, width: u16, height: u16, colour: u8) {
+pub fn fill(buffer: &mut [u8], x: u16, y: u16, width: u16, height: u16, colour: u8) {
     for row in 0..usize::from(height) {
         let at = (usize::from(y) + row) * WIDTH + usize::from(x);
         if let Some(r) = buffer.get_mut(at..at + usize::from(width)) {
@@ -473,7 +581,7 @@ fn blit_opaque(buffer: &mut [u8], img: &[u8]) {
     };
     let (x, y, width, height) = (word(0), word(2), word(4), word(6));
     if word(8) & 0x0F != 0 {
-        crate::unported("a coded IMG for the menu (+0582C)");
+        crate::unported("a coded IMG for a screen (+0582C)");
         return;
     }
     for row in 0..height {

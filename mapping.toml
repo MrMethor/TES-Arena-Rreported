@@ -136,6 +136,22 @@ field = "movement.input_flags"
 at = "input_flags"
 
 [[map]]
+field = "games.number"
+at = "game_number"
+
+[[map]]
+field = "games.slot"
+at = "save_slot"
+
+[[map]]
+field = "games.loaded_80"
+at = "loaded_flag_80"
+
+[[map]]
+field = "games.names"
+at = "save_names"
+
+[[map]]
 field = "movement.jump"
 at = "jump_state"
 
@@ -526,6 +542,10 @@ at = "pointer_under"
 [[present]]
 field = "pointer_drawn"
 at = "pointer_drawn"
+
+[[present]]
+field = "text_blink"
+at = "text_blink"
 
 [[present]]
 field = "bar_pointer_shown"

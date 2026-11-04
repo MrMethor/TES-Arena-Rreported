@@ -1,6 +1,6 @@
 //! The screens the command keys open over the world, at their click ticks (`wait_for_click`'s polls): the game
 //! menu (`game_menu`, ACD.EXE+2542A). Each click tick is one poll; a click on a button runs it, and a button
-//! answers with its carry whether the menu closes.
+//! answers with its carry whether the menu closes. SAVE GAME opens the save screen (`saving.rs`).
 
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
@@ -61,13 +61,13 @@ impl Arena {
             None => false,
             // ACD.EXE+254D4 clears bit 0 of DS:A902 (the screen's) as it closes.
             Some(CLOSE) => true,
-            Some(handler) => self.menu_button(handler, x),
+            Some(handler) => self.menu_button(handler, x, tick),
         }
     }
 
     /// A button's handler (segment 3542h): its carry, whether the menu closes. The settings' buttons redraw
     /// their box (+25C28) or the bar (+25C68): the presentation's, from the settings.
-    fn menu_button(&mut self, handler: u16, x: u16) -> bool {
+    fn menu_button(&mut self, handler: u16, x: u16, tick: &Tick) -> bool {
         let s = &mut self.settings;
         match handler {
             // +25BA5, +25BE6: the sound's volume a step up or down, within 0 to 100.
@@ -81,7 +81,8 @@ impl Arena {
             DETAIL => s.detail = u16::from((x.wrapping_sub(DETAIL_LEFT) / 5) as u8) + 6,
             NEW_GAME => unported("the game menu's NEW GAME (ACD.EXE+25A47)"),
             LOAD_GAME => unported("the game menu's LOAD GAME (ACD.EXE+25A3E)"),
-            SAVE_GAME => unported("the game menu's SAVE GAME (ACD.EXE+25A37)"),
+            // +25A37: the save screen, and the carry (the menu closes) once it ended.
+            SAVE_GAME => return self.save_game(tick),
             DROP_TO_DOS => unported("the game menu's DROP TO DOS (ACD.EXE+259FB)"),
             other => unported(&format!("the game menu's button at 3542:{other:04X}")),
         }

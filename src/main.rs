@@ -20,8 +20,8 @@ mod clicks;
 mod collision;
 mod combat;
 mod commands;
-mod editor;
 mod creatures;
+mod editor;
 mod interface;
 mod live;
 mod menus;
@@ -30,6 +30,7 @@ mod planes;
 mod polygons;
 mod random;
 mod saves;
+mod saving;
 mod sound;
 mod texts;
 mod textures;
@@ -99,6 +100,22 @@ struct Arena {
     /// D126): `mapping.toml`'s `[[carry]]`, or the save it loaded.
     #[serde(default)]
     saved: saves::Carried,
+    /// The saved games' bookkeeping (`game_number`, `save_slot`, `loaded_flag_80`, `save_names`).
+    #[serde(default)]
+    games: saving::Games,
+    /// The save screen, while it is open: the port's own, unmapped.
+    #[serde(default)]
+    saving: Option<saving::Saving>,
+    /// The screen the pass began in (a screen's tick): the scene's, unmapped.
+    #[serde(default)]
+    began: Modal,
+    /// What the save screen drew this pass, in order: the scene's, unmapped.
+    #[serde(default)]
+    save_drawn: Vec<saving::Drawn>,
+    /// The gated sync points' sources at each one's last tick (Rrecreate D129): whether a hit the pass reaches
+    /// counts. The port's own, unmapped.
+    #[serde(default)]
+    gates: rrc_runtime::Gates,
     /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
     #[serde(default)]
     gauges: [u16; 6],
@@ -144,6 +161,8 @@ enum Modal {
     World,
     /// `game_menu` (ACD.EXE+2542A), from Esc.
     GameMenu,
+    /// The game menu's save screen (`save_screen`, ACD.EXE+25FD2): it waits at its own sync points too.
+    Save,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -631,6 +650,34 @@ impl Arena {
     }
 }
 
+/// A sync point's gate's sources (`knowledge/ticks.toml`'s `when_changed`): none for one not gated.
+fn gate_sources(sync: &str) -> &'static [String] {
+    static SYNCS: std::sync::OnceLock<std::collections::BTreeMap<String, Vec<String>>> =
+        std::sync::OnceLock::new();
+    #[derive(Deserialize)]
+    struct Ticks {
+        sync: Vec<Sync>,
+    }
+    #[derive(Deserialize)]
+    struct Sync {
+        name: String,
+        #[serde(default)]
+        when_changed: Vec<String>,
+    }
+    SYNCS
+        .get_or_init(|| {
+            let ticks: Ticks = toml::from_str(include_str!("../knowledge/ticks.toml"))
+                .unwrap_or_else(|e| panic!("knowledge/ticks.toml: {e}"));
+            ticks
+                .sync
+                .into_iter()
+                .map(|s| (s.name, s.when_changed))
+                .collect()
+        })
+        .get(sync)
+        .map_or(&[], Vec::as_slice)
+}
+
 impl Simulation for Arena {
     /// The port starts from a transplant of the original (the dungeon's state at a tick).
     fn start() -> Arena {
@@ -640,7 +687,14 @@ impl Simulation for Arena {
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next; or from a
     /// screen's wait for a click (`click`), one poll of it.
     fn step(&mut self, tick: &Tick) {
-        if tick.sync == "click" {
+        // A gated sync point's tick: its sources now are its gate's (D129).
+        let sources = gate_sources(tick.sync);
+        if !sources.is_empty() {
+            let sources: Vec<&str> = sources.iter().map(String::as_str).collect();
+            self.gates.ticked(tick.sync, &sources, tick.inputs);
+        }
+        self.save_drawn.clear();
+        if tick.sync != "play" {
             self.click(tick);
             return;
         }
@@ -855,20 +909,34 @@ impl Arena {
     /// screen does with a click; when it closes, the world's pass goes on after the hotkeys.
     fn click(&mut self, tick: &Tick) {
         self.menu_shown = false;
+        self.began = self.modal;
         let closed = match self.modal {
             Modal::GameMenu => self.game_menu_click(tick),
+            // The save screen's waits; ended, SAVE GAME's carry closes the menu (+25A3C).
+            Modal::Save => self.saving_tick(tick),
             Modal::World => {
                 unported(
-                    "a wait for a click in a screen the port didn't open (a transplant at a click tick)",
+                    "a wait in a screen the port didn't open (a transplant at a screen's tick)",
                 );
                 false
             }
         };
+        // A button opened the save screen, which waits.
+        if !closed && self.saving.is_some() {
+            self.modal = Modal::Save;
+        }
         if closed {
             self.modal = Modal::World;
             let rest = self.rest.take().unwrap_or_default();
             self.rest_of_pass(tick, rest.map, rest.floor);
         }
+    }
+
+    /// Whether a hit the pass reaches at a gated sync point is the next tick: a source changed since its last
+    /// (D129). If not, the pass goes round it, and the reads after it are the next round's (D130).
+    fn reaches(&self, sync: &str, tick: &Tick) -> bool {
+        let sources: Vec<&str> = gate_sources(sync).iter().map(String::as_str).collect();
+        self.gates.hit(sync, &sources, tick.inputs)
     }
 
     /// The world's pass after the hotkeys: the keys after them, the pick, the game's minute, to the wait.
@@ -1061,8 +1129,11 @@ struct Scene<'a> {
     /// The game menu, when the pass showed it, and the settings it shows.
     menu_shown: bool,
     settings: &'a Settings,
-    /// The screen open after the pass (a click tick's pass polls it).
+    /// The screen open after the pass (a click tick's pass polls it), and the one it began in.
     modal: Modal,
+    began: Modal,
+    /// What the save screen drew in the pass, in order.
+    save_drawn: &'a [saving::Drawn],
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
     gauges: [u16; 6],
     /// The keys carried as the pass drew them.
@@ -1245,6 +1316,8 @@ impl rrc_runtime::present::Shows for Arena {
             menu_shown: self.menu_shown,
             settings: &self.settings,
             modal: self.modal,
+            began: self.began,
+            save_drawn: &self.save_drawn,
             gauges: self.gauges,
             keys: &self.keys_drawn,
             shown: &self.shown,
@@ -1302,6 +1375,13 @@ struct Screen {
     compass: Option<interface::Compass>,
     keys: Option<interface::KeyPictures>,
     menu: Option<interface::Menu>,
+    slot_list: Option<interface::SlotList>,
+    /// The text editor's box, while it edits, and its text and cursor as last drawn.
+    edit_box: Option<interface::EditBox>,
+    edited: (Vec<u8>, u16),
+    /// `text_blink` (DS:A84C): the editor's polls, its cursor blinking each 8th; the view's last sprite's
+    /// height sets it.
+    text_blink: u16,
     /// The pointer drawn on the screen itself, over the bar.
     screen_pointer: interface::ScreenPointer,
     /// The game's pictures by name (the creatures' CFAs, the weapons'), read when first drawn.
@@ -1344,6 +1424,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.water_frame = own["water_frame"]
             .as_u64()
             .ok_or("water_frame: not a number")? as u8;
+        self.text_blink = own["text_blink"]
+            .as_u64()
+            .ok_or("text_blink: not a number")? as u16;
         self.near_depth = own["near_face_depth"]
             .as_i64()
             .ok_or("near_face_depth: not a number")? as i16;
@@ -1371,24 +1454,25 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // A screen's poll (`wait_for_click`): the pointer drawn at the mouse (+077EC), the buffer the screen drew
         // into copied to the screen (+09466). Closing, the pointer is taken off (+0541E) and the buffer copied
         // (+09466), and the world's pass goes on: what it draws after the hotkeys.
-        if pass == "click" {
+        if pass != "play" {
             let n = frame.pixels.len().min(self.buffer.len());
-            match scene.modal {
-                Modal::World => {
-                    self.screen_pointer.take_off(&mut frame.pixels);
-                    frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                    self.after_hotkeys(scene, frame);
-                }
-                Modal::GameMenu => {
-                    // Its buttons redraw the volumes' boxes and the detail's bar into the buffer (+25C28,
-                    // +25C68): drawn again from the settings.
-                    let s = scene.settings;
-                    let menu = self.menu.get_or_insert_with(interface::Menu::load);
-                    menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
-                    frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                    self.screen_pointer
-                        .put(&mut frame.pixels, scene.bar.1, scene.bar.2);
-                }
+            // The game menu's poll: its buttons redraw the volumes' boxes and the detail's bar into the buffer
+            // (+25C28, +25C68), drawn again from the settings.
+            if scene.began == Modal::GameMenu {
+                let s = scene.settings;
+                let menu = self.menu.get_or_insert_with(interface::Menu::load);
+                menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                self.screen_pointer
+                    .put(&mut frame.pixels, scene.bar.1, scene.bar.2);
+            }
+            for drawn in scene.save_drawn {
+                self.save_drawn(drawn, frame);
+            }
+            if scene.modal == Modal::World {
+                self.screen_pointer.take_off(&mut frame.pixels);
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                self.after_hotkeys(scene, frame);
             }
             return;
         }
@@ -1526,6 +1610,10 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             }
         }
         walk.walls();
+        // The last sprite drawn leaves its height in DS:A84C (+0C628).
+        if let Some(height) = walk.sprite_height {
+            self.text_blink = height;
+        }
         // move_player's input_frame: the gauges, on the screen and in the buffer.
         interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);
         // Its mouse zones: the pointer on the screen moved to the mouse on the bar, or taken off it.
@@ -1572,6 +1660,59 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
 }
 
 impl Screen {
+    /// What the save screen drew, as the original draws it (`saving::Drawn`).
+    fn save_drawn(&mut self, drawn: &saving::Drawn, frame: &mut rrc_runtime::present::Frame) {
+        use saving::Drawn;
+        let n = frame.pixels.len().min(self.buffer.len());
+        let menu = self.menu.get_or_insert_with(interface::Menu::load);
+        let font = menu.font();
+        match drawn {
+            Drawn::Slots(names) => {
+                self.screen_pointer.forget();
+                let list = self.slot_list.get_or_insert_with(interface::SlotList::load);
+                list.draw(&mut self.buffer, font, names);
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+            }
+            Drawn::Poll(x, y) => {
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                self.screen_pointer.put(&mut frame.pixels, *x, *y);
+            }
+            Drawn::TakeOff => self.screen_pointer.take_off(&mut frame.pixels),
+            &Drawn::Clear(x, y, w, h) => interface::fill(&mut self.buffer, x, y, w, h, 0),
+            &Drawn::Keep(x, y, w, h) => {
+                self.edit_box = Some(interface::EditBox::keep(&self.buffer, (x, y), (w, h)));
+            }
+            Drawn::Text {
+                text,
+                cursor,
+                copied,
+            } => {
+                if let Some(edit) = &self.edit_box {
+                    edit.text(&mut self.buffer, font, text);
+                }
+                self.edited = (text.clone(), *cursor);
+                if *copied {
+                    frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                }
+            }
+            // Each poll: every 8th of the count the cursor's character XORed, the count on; the buffer copied.
+            Drawn::Polls(polls) => {
+                for _ in 0..*polls {
+                    if self.text_blink & 7 == 0
+                        && let Some(edit) = &self.edit_box
+                    {
+                        edit.blink(&mut self.buffer, font, &self.edited.0, self.edited.1);
+                    }
+                    self.text_blink = self.text_blink.wrapping_add(1);
+                }
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+            }
+            Drawn::Arrow => self.text_blink = 0,
+            // The message box's drawing (+0965A) isn't ported yet.
+            Drawn::Message(_) => {}
+        }
+    }
+
     /// What the world's pass draws after the hotkeys: the compass at the pass's end angle, the pointer in the
     /// view, the view's rectangle copied to the screen.
     fn after_hotkeys(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {

@@ -1380,6 +1380,8 @@ pub struct Walk<'a, 'b> {
     /// The sounds its door steps played, in order: whether the door shut (else it goes its way, out of reach),
     /// and its cell.
     pub door_sounds: Vec<(bool, u16)>,
+    /// The last sprite's height on the screen, which the original leaves in DS:A84C (`text_blink`, +0C628).
+    pub sprite_height: Option<u16>,
 }
 
 /// What a walk leaves to the next (the original's globals): the last side's kind (DS:CB37), its facing
@@ -1435,6 +1437,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             moving: false,
             doors: Vec::new(),
             door_sounds: Vec::new(),
+            sprite_height: None,
         }
     }
 
@@ -2104,6 +2107,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         {
             return;
         }
+        self.sprite_height = Some(sh as u16);
         self.pick_test((left, top, sw, sh), Pick::Listed(k));
         if !self.painter.paint {
             return;

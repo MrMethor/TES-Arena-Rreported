@@ -48,6 +48,13 @@ when_changed = ["mouse"]
 provenance = "agent"
 evidence = "+0A17E: the text editor's key wait after a right click, until it is let go (then carry: cancelled)"
 
+[[sync]]
+name = "enter_release"
+at = "ACD.EXE+0A096"
+when_changed = ["key_down"]
+provenance = "agent"
+evidence = "+0A096: the text editor's wait, once it ended, for Enter (key_down[1Ch]) to be let go; then +07112 empties the key queue"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"

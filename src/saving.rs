@@ -1,0 +1,493 @@
+//! The save screen (`save_screen`, ACD.EXE+25FD2), from the game menu's SAVE GAME (`+25A37`, which closes the
+//! menu after it). It waits for the button that chose it to be let go (`save_release`), lists the slots
+//! (`+266E8`: `loadsave.img`, NAMES.DAT's names) and waits for a click on one (`wait_for_click`, `click`) and for
+//! it to be let go (`slot_release`), then edits the slot's name in its row with the text editor (`editor.rs`: its
+//! waits `key`, `key_release`, `enter_release`). Esc in the editor starts the screen again; Enter saves: "Kindly
+//! waiteth", the slot's files (`+24055` on), and the game menu closes.
+//!
+//! Each wait is a gated sync point (Rrecreate D48): a pass that reaches one ends there when the hit counts
+//! (`Arena::reaches`, D129), else polls it as the original did. A wait's first poll reads the inputs into the
+//! state; polled twice in a pass with nothing changed, it would go the same way again, so the pass ends there too:
+//! the original spins there until a source changes (the next tick, at that wait).
+
+use rrc_runtime::Tick;
+use serde::{Deserialize, Serialize};
+
+use crate::commands::Commands;
+use crate::editor::{self, Edited, Editor};
+use crate::{Arena, unported};
+
+/// The saved games' bookkeeping: `game_number` (the running game's files', 40h: `*.64`), `save_slot` (the slot a
+/// save or load works on), `loaded_flag_80` (input_flags & 80h when a game was loaded) and `save_names`
+/// (NAMES.DAT as the slot list last read it, 10 of 48 bytes).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Games {
+    pub number: u8,
+    pub slot: u8,
+    pub loaded_80: u8,
+    pub names: Vec<u8>,
+}
+
+/// A slot's name: 48 bytes, to its zero.
+pub const NAME: usize = 0x30;
+/// The slots.
+pub const SLOTS: usize = 10;
+
+/// The save screen's waits, each a gated sync point (`knowledge/ticks.toml`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Wait {
+    /// `+25FD2`: the button that chose SAVE GAME let go (`save_release`).
+    #[default]
+    Release,
+    /// The slot list's `wait_for_click` (`click`).
+    Slots,
+    /// `+267A7`: the slot's click let go (`slot_release`).
+    SlotRelease,
+    /// The editor's wait for a key (`+0A172`, `key`).
+    Key,
+    /// Its wait for the right button to be let go (`+0A17E`, `key_release`).
+    KeyRelease,
+    /// Its wait, ended, for Enter to be let go (`+0A096`, `enter_release`).
+    EnterRelease,
+}
+
+/// How many waits there are.
+const WAITS: usize = 6;
+
+impl Wait {
+    /// Its sync point's name.
+    pub fn sync(self) -> &'static str {
+        match self {
+            Wait::Release => "save_release",
+            Wait::Slots => "click",
+            Wait::SlotRelease => "slot_release",
+            Wait::Key => "key",
+            Wait::KeyRelease => "key_release",
+            Wait::EnterRelease => "enter_release",
+        }
+    }
+}
+
+/// The save screen as the original's stack and its variables hold it: the port's own, unmapped.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Saving {
+    /// The wait the original is in.
+    pub wait: Wait,
+    /// The slot clicked (the slot list's answer) and its row's place (DS:127A, DS:127C).
+    pub slot: u8,
+    pub row: (u16, u16),
+    /// The editor, from the slot's name on (DS:1044 its buffer).
+    pub editor: Option<Editor>,
+    /// How the editor ended, while it waits for Enter to be let go.
+    pub ended: Option<Edited>,
+}
+
+/// What the save screen drew in a pass, in order (the scene's, unmapped): the presentation draws it so.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum Drawn {
+    /// The slot list into the buffer (`+266E8`): `loadsave.img`, each name not empty over a cleared row
+    /// (`+09A6E`, `+05364`); the buffer copied to the screen (`+09466`).
+    Slots(Vec<u8>),
+    /// A poll of `wait_for_click`: the pointer drawn at the mouse (`+077EC`), the buffer copied.
+    Poll(u16, u16),
+    /// The pointer taken off (`+0541E`).
+    TakeOff,
+    /// A rectangle filled with colour 0 (`+09A6E`): x, y, width, height.
+    Clear(u16, u16, u16, u16),
+    /// The editor's box kept from the buffer as it begins (`+08F2A`): x, y, width, height.
+    Keep(u16, u16, u16, u16),
+    /// The editor's text drawn over its box's background (`+0A0AE`), the buffer copied after it or not; the
+    /// cursor where it is, for the blinks.
+    Text {
+        text: Vec<u8>,
+        cursor: u16,
+        copied: bool,
+    },
+    /// Polls of the editor's key wait, each the cursor's blink (`+0A0D9`, every 8th of `text_blink`'s count) and
+    /// the buffer copied (`+0A18F`).
+    Polls(u64),
+    /// An arrow moved the cursor: `text_blink` 0 (`+0A005`, `+0A026`).
+    Arrow,
+    /// A message box (`+17308`) that doesn't wait (input_flags & 800h): its text, from the program's image.
+    Message(u32),
+}
+
+/// The slot list's names' rows: from y 4, 14 apart, centred on x A0h, colour 0Fh; a row cleared before its
+/// name 136h x 6 from x 5 (colour 0).
+pub const ROW_TOP: u16 = 4;
+pub const ROW: u16 = 0x0E;
+/// The slot's row the editor edits in (DS:127A's x; the box 135h x 9).
+const EDIT_X: u16 = 5;
+const EDIT_BOX: (u16, u16) = (0x135, 9);
+/// The editor's longest text (DX at +26074).
+const EDIT_MOST: u16 = 0x2F;
+/// Where a click on a slot counts: x 5 to 13Ah.
+const SLOT_X: (u16, u16) = (5, 0x13A);
+/// "Kindly waiteth. Ye olde diske needs be accessed..." (DS:5F26).
+const KINDLY_WAITETH: u32 = 0x41926;
+/// The key queue's keys that the key wait makes nothing: 83h to 8Eh.
+const NO_KEYS: std::ops::RangeInclusive<u8> = 0x83..=0x8E;
+/// key_down's arrows: right (4Dh) and left (4Bh), and Enter (1Ch).
+const KEY_RIGHT: usize = 0x4D;
+const KEY_LEFT: usize = 0x4B;
+const KEY_ENTER: usize = 0x1C;
+/// The town's location kind, where the tavern, store or temple (DS:0D48 4 to 6) refuse a save.
+const TOWN: u8 = 4;
+
+/// What a poll of a wait did.
+enum Polled {
+    /// Back to the same wait: the original spins there until a source changes.
+    Again,
+    /// On to another wait.
+    To(Wait),
+    /// The save screen ended (saved, or cancelled at the slot list): the game menu closes.
+    Ended,
+}
+
+impl Arena {
+    /// The game menu's SAVE GAME (`+25A37`): the save screen from its start. True when it ended in this pass.
+    pub(crate) fn save_game(&mut self, tick: &Tick) -> bool {
+        self.saving = Some(Saving::default());
+        self.run_saving(tick, Wait::Release, true)
+    }
+
+    /// A tick at the save screen's wait: its poll, and on to the next wait. True when the screen ended.
+    pub(crate) fn saving_tick(&mut self, tick: &Tick) -> bool {
+        let Some(wait) = self.saving.as_ref().map(|s| s.wait) else {
+            unported("a save screen's wait the port didn't open (a transplant into it)");
+            return false;
+        };
+        if tick.sync != wait.sync() {
+            unported(&format!(
+                "the save screen waiting at {}, the tick at {}",
+                wait.sync(),
+                tick.sync
+            ));
+        }
+        self.run_saving(tick, wait, false)
+    }
+
+    /// From a wait on: reached in the pass (`arrived`), it is the next tick if the hit counts; else polled, and
+    /// so on. True when the screen ended.
+    fn run_saving(&mut self, tick: &Tick, mut wait: Wait, mut arrived: bool) -> bool {
+        // Each wait's polls this pass, and its hits that didn't count.
+        let (mut polled, mut passed) = ([0u64; WAITS], [0u64; WAITS]);
+        loop {
+            let w = wait as usize;
+            if arrived {
+                // A wait's first poll reads the inputs into the state (update_mouse); a second with nothing
+                // changed goes the same way, so it spins: while the original's pass read something that arrived
+                // in a later round, and as many times as it went round the wait its pass ended at (the tick's
+                // `spun`, D130), else no more.
+                let more =
+                    tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed[w] < spun);
+                if self.reaches(wait.sync(), tick) || (polled[w] >= 2 && !more) {
+                    if let Some(s) = &mut self.saving {
+                        s.wait = wait;
+                    }
+                    return false;
+                }
+                passed[w] += 1;
+            }
+            polled[w] += 1;
+            let next = match wait {
+                Wait::Release => self.save_release(tick),
+                Wait::Slots => self.slots_poll(tick),
+                Wait::SlotRelease => self.slot_release(tick),
+                Wait::Key => self.key_poll(tick),
+                Wait::KeyRelease => self.key_release(tick),
+                Wait::EnterRelease => self.enter_release(tick),
+            };
+            match next {
+                Polled::Again => {}
+                Polled::To(to) => wait = to,
+                Polled::Ended => {
+                    self.saving = None;
+                    return true;
+                }
+            }
+            arrived = true;
+        }
+    }
+
+    /// `+25FD2`: while a button is down, update_mouse and the joystick's mouse (`+2F501`), and round again; let
+    /// go, the save screen proper.
+    fn save_release(&mut self, tick: &Tick) -> Polled {
+        if self.movement.buttons != 0 {
+            self.update_mouse(tick);
+            return Polled::Again;
+        }
+        // A town's tavern, store or temple refuses (+25FE5): its message waits for a click (+17308).
+        if self.level.location_kind == TOWN && (4..=6).contains(&self.town_place()) {
+            unported("the save screen's refusal in a tavern, store or temple (ACD.EXE+26001)");
+            return Polled::Ended;
+        }
+        // +29C0E: the main quest's dungeons keep their state in STATES.<n> (DS:0A47 3, DS:0A4C & 1Fh below 2).
+        if self.quest_dungeon() {
+            unported("STATES.00 written for the main quest's dungeon (ACD.EXE+29C0E)");
+        }
+        self.slot_list()
+    }
+
+    /// `+266E8`: the slot list drawn (NAMES.DAT read, `loadsave.img`), then its wait for a click.
+    fn slot_list(&mut self) -> Polled {
+        let names = rrc_runtime::original::saved("NAMES.DAT").unwrap_or_else(|e| {
+            unported(&format!("NAMES.DAT: {e}"));
+            Vec::new()
+        });
+        let mut names = names;
+        names.resize(NAME * SLOTS, 0);
+        self.games.names = names;
+        self.save_drawn.push(Drawn::Slots(self.games.names.clone()));
+        self.wait_for_slot()
+    }
+
+    /// `+2677B`: `player_state` | 2 (Esc answers too), and the wait for a click.
+    fn wait_for_slot(&mut self) -> Polled {
+        self.player.state |= 2;
+        Polled::To(Wait::Slots)
+    }
+
+    /// A poll of the slot list's `wait_for_click`: Esc cancels (+267D1, carry: the screen ends with save_slot
+    /// game_number's, +261E2); a click on a row of the list's x waits for its release; any other back to the wait.
+    fn slots_poll(&mut self, tick: &Tick) -> Polled {
+        let clicked = self.poll_click(tick);
+        let (x, y) = (self.mouse.x, self.mouse.y);
+        self.save_drawn.push(Drawn::Poll(x, y));
+        let Some((x, y)) = clicked else {
+            return Polled::Again;
+        };
+        if (x as i16) < 0 {
+            self.games.slot = self.games.number;
+            return Polled::Ended;
+        }
+        if !(SLOT_X.0..=SLOT_X.1).contains(&x) || y < ROW_TOP {
+            return self.wait_for_slot();
+        }
+        if let Some(s) = &mut self.saving {
+            s.slot = ((y - ROW_TOP) / ROW) as u8;
+        }
+        Polled::To(Wait::SlotRelease)
+    }
+
+    /// `+267A7`: while button 1 or 2 is down, update_mouse; let go, a slot past the tenth waits for another click,
+    /// else its row (DS:127A, DS:127C) and the editor on its name (`+2602B` on).
+    fn slot_release(&mut self, tick: &Tick) -> Polled {
+        if self.movement.buttons & 3 != 0 {
+            self.update_mouse(tick);
+            return Polled::Again;
+        }
+        let slot = self.saving.as_ref().map_or(0, |s| s.slot);
+        if usize::from(slot) >= SLOTS {
+            return self.wait_for_slot();
+        }
+        let row = (EDIT_X, u16::from(slot) * ROW + ROW_TOP);
+        self.games.slot = slot;
+        let at = usize::from(slot) * NAME;
+        let name = self.games.names.get(at..at + NAME).unwrap_or(&[]).to_vec();
+        // +26041: the pointer taken off, the row cleared, pointer_drawn | 1000h (Esc may end the editor), and
+        // the editor in colour 0Fh at 10 right of the row, its cursor at the start.
+        self.save_drawn.push(Drawn::TakeOff);
+        self.save_drawn
+            .push(Drawn::Clear(row.0, row.1, EDIT_BOX.0, EDIT_BOX.1));
+        let at = (row.0 + 10, row.1);
+        let editor = Editor::new(name, at, EDIT_BOX, EDIT_MOST, true);
+        // +09EE9: the key queue emptied, the box's background kept, the text drawn, the buffer copied.
+        editor::empty_key_queue(tick);
+        self.save_drawn
+            .push(Drawn::Keep(at.0, at.1, EDIT_BOX.0, EDIT_BOX.1));
+        self.save_drawn.push(Drawn::Text {
+            text: editor.text().to_vec(),
+            cursor: editor.cursor,
+            copied: true,
+        });
+        if let Some(s) = &mut self.saving {
+            s.row = row;
+            s.editor = Some(editor);
+            s.ended = None;
+        }
+        Polled::To(Wait::Key)
+    }
+
+    /// `+0A172`: update_mouse; the right button waits for its release (then ends the editor as Enter does);
+    /// else the cursor's blink, the buffer copied, and a key from the queue, or the arrows' states, or round again.
+    /// A key edits the text (`Editor::key`), drawn again, and back to the wait; Enter or Esc end it.
+    fn key_poll(&mut self, tick: &Tick) -> Polled {
+        self.update_mouse(tick);
+        if self.movement.buttons & 2 != 0 {
+            return Polled::To(Wait::KeyRelease);
+        }
+        // +0A0D9, +0A18F: the cursor's blink and the buffer copied (the presentation's), one poll more.
+        match self.save_drawn.last_mut() {
+            Some(Drawn::Polls(n)) => *n += 1,
+            _ => self.save_drawn.push(Drawn::Polls(1)),
+        }
+        let key = match editor::take_key(tick) {
+            Some(0) | None => {
+                let down =
+                    |site: &str, key: usize| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
+                if down("ACD.EXE+0A199", KEY_RIGHT) {
+                    1
+                } else if down("ACD.EXE+0A1A0", KEY_LEFT) {
+                    0xFF
+                } else {
+                    return Polled::Again;
+                }
+            }
+            Some(k) if NO_KEYS.contains(&k) => 0,
+            Some(k) => k,
+        };
+        let Some(editor) = self.saving.as_mut().and_then(|s| s.editor.as_mut()) else {
+            return Polled::Ended;
+        };
+        let cursor = editor.cursor;
+        let edited = editor.key(key);
+        if matches!(key, 0x01 | 0xFF) && editor.cursor != cursor {
+            self.save_drawn.push(Drawn::Arrow);
+        }
+        match edited {
+            Edited::Editing => {
+                self.save_drawn.push(Drawn::Text {
+                    text: editor.text().to_vec(),
+                    cursor: editor.cursor,
+                    copied: true,
+                });
+                Polled::To(Wait::Key)
+            }
+            ended => {
+                if let Some(s) = &mut self.saving {
+                    s.ended = Some(ended);
+                }
+                Polled::To(Wait::EnterRelease)
+            }
+        }
+    }
+
+    /// `+0A17E`: while the right button is down, update_mouse; let go, the editor ends as Enter ends it (carry).
+    fn key_release(&mut self, tick: &Tick) -> Polled {
+        self.update_mouse(tick);
+        if self.movement.buttons & 2 != 0 {
+            return Polled::Again;
+        }
+        if let Some(s) = &mut self.saving {
+            s.ended = Some(Edited::Done);
+        }
+        Polled::To(Wait::EnterRelease)
+    }
+
+    /// `+0A096`: while Enter is down, round again; let go, the key queue emptied (`+07112`), the text drawn over
+    /// its box (`+0A0AE`, not copied), and back in `save_screen` (+26085): cancelled (Esc cleared
+    /// pointer_drawn's 1000h), the screen again from its start; else the name kept and the slot saved.
+    fn enter_release(&mut self, tick: &Tick) -> Polled {
+        if tick
+            .inputs
+            .at_site("ACD.EXE+0A096")
+            .u8_at("key_down", KEY_ENTER)
+            != 0
+        {
+            return Polled::Again;
+        }
+        editor::empty_key_queue(tick);
+        let Some(saving) = self.saving.as_mut() else {
+            return Polled::Ended;
+        };
+        let editor = saving.editor.take().unwrap_or_default();
+        self.save_drawn.push(Drawn::Text {
+            text: editor.text().to_vec(),
+            cursor: editor.cursor,
+            copied: false,
+        });
+        if saving.ended == Some(Edited::Cancelled) {
+            *saving = Saving::default();
+            return Polled::To(Wait::Release);
+        }
+        // +26092: the name (48 bytes of the buffer) back into the names.
+        let at = usize::from(saving.slot) * NAME;
+        let mut name = editor.buffer;
+        name.resize(NAME, 0);
+        if let Some(to) = self.games.names.get_mut(at..at + NAME) {
+            to.copy_from_slice(&name);
+        }
+        self.save_slot(tick);
+        Polled::Ended
+    }
+
+    /// `+260A3` on: "Kindly waiteth" (`+267D3`, a message box that doesn't wait), input_flags' 80h as the last
+    /// load had it, the slot's files written, save_slot back to game_number's.
+    fn save_slot(&mut self, tick: &Tick) {
+        self.message_box(tick, KINDLY_WAITETH);
+        self.movement.input_flags &= !0x80;
+        if self.games.loaded_80 != 0 {
+            self.movement.input_flags |= 0x80;
+        }
+        self.write_slot();
+        self.games.slot = self.games.number;
+        if self.level.location_kind == TOWN {
+            unported("a save in a town (ACD.EXE+03503)");
+        }
+        // +242AE reads each province's record of CITYDATA.<game_number> back (DS:1429) and checks its names: the
+        // port doesn't keep the record.
+    }
+
+    /// `+17308` with input_flags & 800h (`+267E3`): the buttons let go (update_mouse until then, +17325), the key
+    /// queue emptied (`+0710E`), the box drawn and copied; no wait. pointer_drawn's bit 0 cleared after (the
+    /// presentation's).
+    fn message_box(&mut self, tick: &Tick, text: u32) {
+        self.update_mouse(tick);
+        if self.movement.buttons != 0 {
+            unported("a message box's wait for the buttons to be let go (ACD.EXE+17325)");
+        }
+        editor::empty_key_queue(tick);
+        self.save_drawn.push(Drawn::Message(text));
+    }
+
+    /// The slot's files (`+260A6` on): NAMES.DAT, SAVEGAME.0N and SAVEENGN.0N from the port's state; the running
+    /// game's files copied to the slot's (`+265E2`) and the wilderness's (`+261A8`) not yet.
+    fn write_slot(&mut self) {
+        let n = self.games.slot;
+        let names = self.games.names.clone();
+        let file = |name: &str| format!("{name}.{:02}", n);
+        let result = self.saved_files().and_then(|(engine, game)| {
+            rrc_runtime::original::save("NAMES.DAT", &names)?;
+            rrc_runtime::original::save(&file("SAVEGAME"), &game)?;
+            rrc_runtime::original::save(&file("SAVEENGN"), &engine)
+        });
+        if let Err(e) = result {
+            unported(&format!("the slot's files: {e}"));
+        }
+        unported(
+            "the running game's files copied to the slot's (ACD.EXE+265E2: *.64, the automap +24055, WILD00n)",
+        );
+    }
+
+    /// `update_mouse` (`+08FC4`) and the joystick's mouse (`+2F501`).
+    fn update_mouse(&mut self, tick: &Tick) {
+        self.mouse.update(&mut self.movement.buttons, tick);
+        if self.keys.joystick != 0 {
+            unported("the joystick moving the mouse (ACD.EXE+2F501)");
+        }
+    }
+
+    /// One poll of `wait_for_click` (`commands::poll_click`).
+    fn poll_click(&mut self, tick: &Tick) -> Option<(u16, u16)> {
+        Commands {
+            keys: &mut self.keys,
+            movement: &mut self.movement,
+            mouse: &mut self.mouse,
+            weapon: &mut self.weapon,
+            player: &mut self.player,
+            flags: &mut self.flags,
+        }
+        .poll_click(tick)
+    }
+
+    /// DS:0D48 (the town's place the player is in): carried in the player's block.
+    fn town_place(&self) -> u8 {
+        self.saved.engine_byte(0x0D48)
+    }
+
+    /// `+29CDB`: DS:0A47 is 3 and DS:0A4C & 1Fh below 2 (carried in the player's block).
+    fn quest_dungeon(&self) -> bool {
+        self.saved.engine_byte(0x0A47) == 3 && self.saved.engine_byte(0x0A4C) & 0x1F < 2
+    }
+}
