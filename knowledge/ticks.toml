@@ -129,6 +129,18 @@ device = "mouse"
 provenance = "agent:claude-opus-5-5"
 evidence = "rrc inputs cell: INT 33h called 232 times in 22 s of play"
 
+[[input]]
+name = "bios_clock"
+at = "MEM+0046C"
+size = 4
+part = "the BIOS's timer interrupt (INT 08h counts it)"
+read_at = [
+    "ACD.EXE+09D6A",
+    "ACD.EXE+09D6D",
+]
+provenance = "agent:claude-opus-5-5"
+evidence = "+09D64 reads the BIOS's tick count (0:046C, a dword); random_reseed (+06FC2) seeds the generator from it, OR 1, as the start-up (+21EE0) runs: the seed at the main menu, 00080041h"
+
 [[hook]]
 name = "sample_status"
 at = "ACD.EXE+23C2C"

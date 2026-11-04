@@ -73,6 +73,18 @@ text); C (nothing with `player_flags` & 8). The sessions' player is a warrior wi
 only their checks run. A rest at the cell session's end is refused (a rat is active): the rest sessions start
 from cell's tick 431.
 
+**The power-on stretch, begun (2026-11-05):** the port has a `Stage` (MainMenu, Creation, Game; a transplant is in
+the game) and runs from power-on (`rrc compare cell` without a transplant). `start` sets the program's initial
+data and the start-up's (the actors free, the item slots, the date, game_number 40h...); `power_on` (Rrecreate
+D134) seeds the generator from the BIOS clock (the input `bios_clock`, read at +09D6A/+09D6D): the seed matches.
+Still differing at tick 1: more initial data (hit_effects, mouse.released, level.view_rect, actor_cells,
+level.flats, exit_walls, special_walls, music.track 49): read each from the image (program().bytes at its
+address) or find its start-up writer (`rrc watch cell NAME --tick 1 --ticks 1`: the `start` lines). Then the main
+menu (+010C9: a screen of buttons, button_screen(3, 6300:4276); load, new game, exit; sheet.rs's screens of
+buttons made general for it), then character creation (+13DD8: +13EF9, +14051, +140D1, +14102, +14242, +12ECF,
++143A9, +144EE, +14505; OpenTESArena's ChooseClass*/ChooseName/ChooseGender/ChooseRace/ChooseAttributes as prior
+art), then the intro after it (+1ED99) and the game's start (+00C66, the location loop +00CAD loading the level).
+
 **Next:**
 1. The power-on stretch (title, main menu, load, the character's creation), which `cell` passes before tick 85.
    A character made there as a caster, with a potion, gives the sessions that spells (`cast_spell` +2598A: the

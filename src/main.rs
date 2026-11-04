@@ -190,6 +190,22 @@ struct Arena {
     woken_flat: u8,
     drawn_flat_byte: u8,
     level: Level,
+    /// Where the program is (`+0102E`, the game's main): its main menu, the character's creation, or the game
+    /// (`+00C66`, world_loop's). The port's own, unmapped: a transplant into the world is in the game.
+    #[serde(default)]
+    stage: Stage,
+}
+
+/// The program's stage, before the world: from power-on, its main menu.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+enum Stage {
+    /// The main menu (`+010C9`): its screen of buttons.
+    MainMenu,
+    /// A new game's character made (`+13DD8`).
+    Creation,
+    /// The game (`+00C66`): world_loop and the screens over it.
+    #[default]
+    Game,
 }
 
 /// What the 3D view draws with that the original keeps between passes (M6): how many cells out it reaches
@@ -764,8 +780,56 @@ fn gate_sources(sync: &str) -> &'static [String] {
 
 impl Simulation for Arena {
     /// The port starts from a transplant of the original (the dungeon's state at a tick).
+    /// Power-on to the main menu's first poll (the first sync point hit, `button_wait`): what the start-up leaves.
+    /// The program's own initial data (the time of day's 256, the mouse mover's 77Eh: the loader copies them in);
+    /// the actors free (flags 4000h), the player's 40 item slots, the date's parts and the minute's timers, none set
+    /// yet; `+15391`: no game's number on the command line (DS:472C's text, which Clockwork's runs don't give),
+    /// so 40h, the running game's, for the game and the save slot.
     fn start() -> Arena {
-        Arena::default()
+        let program = rrc_runtime::original::program();
+        let word = |at: u32| program.u16s(at, 1)[0];
+        let mut arena = Arena {
+            stage: Stage::MainMenu,
+            ..Arena::default()
+        };
+        arena.clock.time_of_day = word(TIME_OF_DAY);
+        arena.movement.mouse_mover = word(MOUSE_MOVER);
+        // More of the program's initial data: the walk's and the turn's speeds, no spell's picture, the gone state,
+        // the hit effects free, the mouse's bounds (0 to 319, 0 to 199).
+        arena.movement.max_speed = word(0x486BE);
+        arena.movement.turn_speed = word(0x47D92);
+        arena.weapon.spell_shown = program.bytes(0x43980, 1)[0] as i8;
+        arena.level.gone_state = program.bytes(0x48336, 1)[0];
+        arena.hit_effects = arena.actors.clone();
+        arena.mouse.bounds = program.u16s(0x44974, 4);
+        arena.actors = vec![
+            Actor {
+                flags: 0x4000,
+                ..Actor::default()
+            };
+            23
+        ];
+        arena.player.record.items = vec![Item::default(); 40];
+        arena.clock.date = vec![0; 5];
+        arena.clock.minute_timers = vec![0; 5];
+        arena.games.number = 0x40;
+        arena.games.slot = 0x40;
+        arena
+    }
+
+    /// The start-up's pass (Rrecreate D134): `random_reseed` (+06FC2) from the start-up (`+21EE0`, AX 0) seeds the
+    /// generator from the BIOS clock (`bios_clock`, read at +09D6A and +09D6D), its low bit set; its pool none.
+    fn power_on(&mut self, tick: &Tick) {
+        let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
+        let high = tick
+            .inputs
+            .at_site("ACD.EXE+09D6D")
+            .u16_at("bios_clock", 1);
+        self.random.seed = (u32::from(high) << 16 | u32::from(low)) | 1;
+        (self.random.pool_left, self.random.pool_size) = (0, 0);
+        // The intro (+01246) reads the mouse (update_mouse): its place, kept in the bounds.
+        self.mouse.update(&mut self.movement.buttons, tick);
+        unported("the intro's other reads of the mouse (+013BF, +0654A): read once");
     }
 
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next; or from a
@@ -778,6 +842,10 @@ impl Simulation for Arena {
             self.gates.ticked(tick.sync, &sources, tick.inputs);
         }
         self.save_drawn.clear();
+        if self.stage != Stage::Game {
+            unported("the power-on stretch: the main menu and the character's creation (+010C9, +13DD8)");
+            return;
+        }
         if tick.sync != "play" {
             self.click(tick);
             return;
@@ -1373,6 +1441,8 @@ struct Scene<'a> {
     /// The screen open after the pass (a click tick's pass polls it), and the one it began in.
     modal: Modal,
     began: Modal,
+    /// The program's stage.
+    stage: Stage,
     /// What the save screen drew in the pass, in order.
     save_drawn: &'a [saving::Drawn],
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
@@ -1396,6 +1466,10 @@ struct Scene<'a> {
     /// The sounds the pass started.
     sounds: &'a [sound::Started],
 }
+
+/// The program's initial data the start-up leaves as it is: the time of day (DS:CCFE), the mouse mover (DS:7A54).
+const TIME_OF_DAY: u32 = 0x486FE;
+const MOUSE_MOVER: u32 = 0x43454;
 
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
 const STATUS_FORMATTED: u16 = 0x7979;
@@ -1563,6 +1637,7 @@ impl rrc_runtime::present::Shows for Arena {
             settings: &self.settings,
             modal: self.modal,
             began: self.began,
+            stage: self.stage,
             save_drawn: &self.save_drawn,
             gauges: self.gauges,
             keys: &self.keys_drawn,
@@ -1699,6 +1774,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        if scene.stage != Stage::Game {
+            return;
+        }
         // A screen's poll (`wait_for_click`): the pointer drawn at the mouse (+077EC), the buffer the screen drew
         // into copied to the screen (+09466). Closing, the pointer is taken off (+0541E) and the buffer copied
         // (+09466), and the world's pass goes on: what it draws after the hotkeys.
