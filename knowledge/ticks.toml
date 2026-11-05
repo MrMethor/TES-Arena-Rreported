@@ -113,6 +113,16 @@ when_changed = [
 provenance = "agent:claude-opus-5-5"
 evidence = "the list box's loop (+31C30, from +17074: the classes' list, the spells', the load screen's...): +31C4A its poll, +31DC4 the click on its arrows, bar or list (DS:B7F6's handlers) and the keys (key_down 48h, 50h, 49h, 51h), the screen, two retraces (+06BDE), again; button_flags & 1 ends it"
 
+[[sync]]
+name = "region_wait"
+at = "ACD.EXE+315C9"
+when_changed = [
+    "mouse",
+    "key_queue",
+]
+provenance = "agent:claude-opus-5-5"
+evidence = "+3159C's loop (the race's provinces' map, from +14102 with DS:3FC7): +315C9 its poll: button_flags & 1 ends it; a key from the queue (+07138, capitals) to a region (+31701, +3187C); the regions under the mouse (+31683, +3172A: a click runs one's handler, +318B1); update_mouse, the joystick, the pointer, the screen; again"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"

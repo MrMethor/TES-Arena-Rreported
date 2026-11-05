@@ -101,3 +101,4 @@ ACD.EXE+28F80	walk	agent		AX (speed) * walk_accel >> 8 along BX (angle), via ste
 ACD.EXE+28FE5	mouse_buttons	agent		update_mouse, then buttons_released from move_buttons and buttons_before (+29001)
 ACD.EXE+2F64D	read_joystick	agent		DX 0 unless joystick is nonzero, then ACD.EXE+11B29 reads it
 ACD.EXE+2F742	joystick_button	agent		AL a mask: CF when the joystick's buttons (ACD.EXE+2F64D, DL) have it, after waiting for it to be let go; no joystick, no carry
+ACD.EXE+3159C	region_screen	agent:claude-opus-5-5		a screen of regions (ES:SI a 26h-byte spec copied to the stack, +31A24 set up): its loop polls at +315C9 (region_wait) until button_flags & 1; the race's provinces' map (+14102, DS:3FC7)
