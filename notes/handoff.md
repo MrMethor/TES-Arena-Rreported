@@ -154,6 +154,8 @@ What it took:
   `level_entered` does the start-up's flats' records (+3 | 4) and, in a dungeon, `walk_accel` 0 and +25EA0 again.
 - The carried memory from power-on is the image's now (Rrecreate D137); `rrc watch --chain N` shows a write's
   callers deeper than three (a pass too big for `rrc pass`'s log, as the attributes' 15 million calls).
+- `rrc compare` names each field that differs at a divergence, a line each with how many of its values do
+  (Rrecreate D140): before, a map differing in 48 cells hid every other field behind it.
 
 **Next:**
 1. From power-on, the rest of what `level_entered` does in a dungeon (+29C5C, +0081A, +237D0, +1B8EC, +24330,
