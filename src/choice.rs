@@ -6,14 +6,18 @@
 
 use rrc_runtime::Tick;
 
+use serde::{Deserialize, Serialize};
+
+use crate::drawn::Drawn;
 use crate::editor;
-use crate::interface::{Font, TextBox};
+use crate::interface::{Font, TextBox, Tiles};
+use crate::view::WIDTH;
 use crate::{Arena, unported};
 
 /// The image's data segment.
 const DS: u32 = 0x3BA00;
 /// The choice box's font (DS:1026's: the start-up's first, DS:3A7C) and its boxes' padding (+11B87's 5).
-const FONT: u32 = 0x3F47C;
+pub const FONT: u32 = 0x3F47C;
 const PADDING: u16 = 5;
 /// Its flags (+11B89's 4006h, `+324BA` or-ing 9 and clearing 4 once it has centred the boxes down).
 const FLAGS: u16 = 0x400B;
@@ -26,27 +30,63 @@ const KEY_ESC: usize = 0x01;
 /// A choice box's answer: an option's index, or none (cancelled).
 pub type Choice = Option<usize>;
 
-/// A choice box: its title, its options' letters and texts, the clip it is laid out in (`clip_rect`), and the
-/// size of the tiles its boxes are made of (the tile set its caller made current, `+09AF8`).
-#[derive(Debug, Clone, PartialEq)]
+/// The texts' colour in the world (DS:9288).
+pub const WORLD_COLOUR: u8 = 0xD4;
+
+/// A choice box: its title, its options' letters and texts, the clip it is laid out in (`clip_rect`), the tiles
+/// its boxes are made of (the tile set its caller made current, `+09AF8`) and its texts' colour (DS:9288).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ChoiceBox {
     pub title: Vec<u8>,
     pub letters: Vec<u8>,
     pub options: Vec<Vec<u8>>,
     pub clip: [u16; 4],
-    pub tile: (u16, u16),
+    pub tiles: Tiles,
+    pub colour: u8,
+}
+
+/// A box drawn into the buffer, and the buffer that was under it (`+08F2A`'s block).
+pub struct Kept {
+    pub rect: [u16; 4],
+    pub under: Vec<u8>,
+}
+
+impl Kept {
+    /// The buffer under `rect` (clipped to the screen).
+    pub fn of(buffer: &[u8], rect: [u16; 4]) -> Kept {
+        let [x, y, w, h] = rect.map(usize::from);
+        let under = (y..y + h)
+            .flat_map(|row| {
+                buffer
+                    .get(row * WIDTH + x..row * WIDTH + x + w)
+                    .unwrap_or(&[])
+                    .to_vec()
+            })
+            .collect();
+        Kept { rect, under }
+    }
+
+    /// `+0933C`: put back.
+    pub fn put_back(&self, buffer: &mut [u8]) {
+        let [x, y, w, h] = self.rect.map(usize::from);
+        for (row, src) in (y..y + h).zip(self.under.chunks(w.max(1))) {
+            if let Some(dst) = buffer.get_mut(row * WIDTH + x..row * WIDTH + x + src.len()) {
+                dst.copy_from_slice(src);
+            }
+        }
+    }
 }
 
 /// A NUL-ended text of the program's, at `at` (linear in the image).
 pub fn text(at: u32) -> Vec<u8> {
-    let b = rrc_runtime::original::program().bytes(at, 64);
+    let b = rrc_runtime::original::program().bytes(at, 256);
     b[..b.iter().position(|&c| c == 0).unwrap_or(b.len())].to_vec()
 }
 
 impl ChoiceBox {
     /// The box whose title, letters and options' pointers are at these places in the data segment (DS offsets);
     /// as many letters as options.
-    pub fn in_program(title: u16, letters: u16, options: u16, clip: [u16; 4], tile: (u16, u16)) -> ChoiceBox {
+    pub fn in_program(title: u16, letters: u16, options: u16, clip: [u16; 4], tiles: Tiles) -> ChoiceBox {
         let program = rrc_runtime::original::program();
         let options: Vec<Vec<u8>> = program
             .u16s(DS + u32::from(options), 8)
@@ -59,7 +99,8 @@ impl ChoiceBox {
             letters: program.bytes(DS + u32::from(letters), options.len()).to_vec(),
             options,
             clip,
-            tile,
+            tiles,
+            colour: WORLD_COLOUR,
         }
     }
 
@@ -82,17 +123,55 @@ impl ChoiceBox {
             PADDING,
             self.clip,
             widest,
-            self.tile,
+            self.tiles.size,
         );
         let mut y = title_box[1].wrapping_add(title_box[3]);
         self.options
             .iter()
             .map(|o| {
-                let b = TextBox::rect(&font, o, (0, y), FLAGS, PADDING, self.clip, widest, self.tile);
+                let b = TextBox::rect(&font, o, (0, y), FLAGS, PADDING, self.clip, widest, self.tiles.size);
                 y = b[1].wrapping_add(b[3]);
                 b
             })
             .collect()
+    }
+}
+
+impl ChoiceBox {
+    /// `+324BA`'s drawing: the title's box, centred across and down on row 100 with the options' (their heights'
+    /// sum), as wide as the widest (flags & 8), then each option's below the one before, each drawn (`text_box`)
+    /// over the buffer kept under it (flags & 1): the boxes kept, the title's first; and what the last left in
+    /// DS:A84C (`text_blink`).
+    pub fn draw(&self, buffer: &mut [u8], boxes: &TextBox) -> (Vec<Kept>, u16) {
+        let font = Font::named(FONT);
+        let texts: Vec<&Vec<u8>> = std::iter::once(&self.title).chain(&self.options).collect();
+        let measured: Vec<(u16, u16)> = texts
+            .iter()
+            .map(|t| TextBox::measure(&font, t, PADDING))
+            .collect();
+        let total = measured.iter().fold(0u16, |n, m| n.wrapping_add(m.1));
+        let widest = measured.iter().map(|m| m.0).max().unwrap_or(0);
+        let mut y = 0x64u16.wrapping_sub(total >> 1);
+        let mut kept = Vec::new();
+        let mut blink = 0;
+        for text in texts {
+            let rect = TextBox::rect(&font, text, (0, y), FLAGS, PADDING, self.clip, widest, self.tiles.size);
+            kept.push(Kept::of(buffer, rect));
+            let (flags, drawn) = boxes.draw(
+                buffer,
+                &font,
+                text,
+                (0, y),
+                FLAGS,
+                PADDING,
+                self.colour,
+                self.clip,
+                widest,
+            );
+            y = drawn[1].wrapping_add(drawn[3]);
+            blink = flags;
+        }
+        (kept, blink)
     }
 }
 
@@ -105,6 +184,7 @@ impl Arena {
             return false;
         }
         editor::empty_key_queue(tick);
+        self.drawn.push(Drawn::Choice(b.clone()));
         let boxes = b.boxes();
         if let (Some(first), Some(last)) = (boxes.first(), boxes.last()) {
             let height = last[1].wrapping_add(last[3]).wrapping_sub(first[1]);
@@ -136,6 +216,8 @@ impl Arena {
             };
             let Some(choice) = picked else {
                 self.mouse.update(&mut self.movement.buttons, tick);
+                self.drawn
+                    .push(Drawn::PointerPoll(self.mouse.x, self.mouse.y));
                 return None;
             };
             choice
@@ -149,6 +231,9 @@ impl Arena {
             let below = b.boxes().iter().filter(|r| self.mouse.y >= r[1]).count();
             choice = below.checked_sub(1);
         }
+        // +3270F: the boxes taken off; `choice_box`'s dissolve to the buffer (+16937) and its copy (+09466).
+        self.drawn.push(Drawn::ChoiceEnd);
+        self.drawn.push(Drawn::Copied);
         // +11BC2: the bounds 135h wide.
         self.mouse.set_bounds(tick, (0, 0), SCREEN_BOUNDS);
         editor::empty_key_queue(tick);

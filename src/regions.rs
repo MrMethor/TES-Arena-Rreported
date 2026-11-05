@@ -129,6 +129,9 @@ impl Arena {
         if self.keys.joystick != 0 {
             unported("the joystick in a screen of regions (ACD.EXE+2F501)");
         }
+        // +3164E: the pointer, the buffer copied, the pointer off (as after the key and the buttons before).
+        self.drawn
+            .push(crate::drawn::Drawn::PointerPoll(self.mouse.x, self.mouse.y));
         false
     }
 

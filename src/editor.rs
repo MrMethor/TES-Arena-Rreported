@@ -12,6 +12,8 @@
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
+use crate::drawn::Drawn;
+
 /// What a key did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Edited {
@@ -245,6 +247,11 @@ impl crate::Arena {
                     running.wait = Wait::KeyRelease;
                     return Polled::Again;
                 }
+                // +0A0D9, +0A18F: the cursor's blink and the buffer copied, one poll more.
+                match self.drawn.last_mut() {
+                    Some(Drawn::Polls(n)) => *n += 1,
+                    _ => self.drawn.push(Drawn::Polls(1)),
+                }
                 let key = match take_key(tick) {
                     Some(0) | None => {
                         let down = |site: &str, key: usize| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
@@ -259,8 +266,18 @@ impl crate::Arena {
                     Some(k) if NO_KEYS.contains(&k) => 0,
                     Some(k) => k,
                 };
-                match running.editor.key(key) {
-                    Edited::Editing => {}
+                let cursor = running.editor.cursor;
+                let edited = running.editor.key(key);
+                if matches!(key, 0x01 | 0xFF) && running.editor.cursor != cursor {
+                    self.drawn.push(Drawn::Arrow);
+                }
+                match edited {
+                    // +0A0AE, +0946A: the text drawn again over its box, the buffer copied.
+                    Edited::Editing => self.drawn.push(Drawn::Text {
+                        text: running.editor.text().to_vec(),
+                        cursor: running.editor.cursor,
+                        copied: true,
+                    }),
                     ended => {
                         running.ended = Some(ended);
                         running.wait = Wait::EnterRelease;
@@ -281,6 +298,12 @@ impl crate::Arena {
                     return Polled::Again;
                 }
                 empty_key_queue(tick);
+                // The text drawn over its box once more (`+0A0AE`), not copied.
+                self.drawn.push(Drawn::Text {
+                    text: running.editor.text().to_vec(),
+                    cursor: running.editor.cursor,
+                    copied: false,
+                });
                 Polled::Ended(running.ended.unwrap_or(Edited::Done))
             }
         }

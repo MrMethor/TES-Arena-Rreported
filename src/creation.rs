@@ -9,6 +9,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::choice::ChoiceBox;
+use crate::drawn::Drawn;
 use crate::editor;
 use crate::listbox::Spec;
 use crate::regions::PROVINCES;
@@ -34,7 +35,9 @@ const CLASS_OPTIONS: u16 = 0x3F6D;
 /// The whole screen's clip (`clip_rect`), which the creation's screens draw in, and the tiles its boxes are
 /// made of: `parch.cif`'s 20 by 20 (DS:3AE0, `+0756C` reads them into DS:1038, `+09AF8` makes them current).
 const SCREEN_CLIP: [u16; 4] = [0, 0, 319, 199];
-const PARCHMENT: (u16, u16) = (20, 20);
+const PARCHMENT: crate::interface::Tiles = crate::interface::PARCHMENT;
+/// The texts' colour in the creation (DS:9288, `+13EF9` sets it).
+const COLOUR: u8 = 0xEE;
 /// The classes' list (`+13FB8`): the classes by their place in it (DS:2AEE, 18), in the list box of kind 6
 /// (`+17074`: popup2.img, the title DS:3F56 at (160, 32), its spec DS:515A), its rows the font's (DS:1026's,
 /// font_a.dat: `+17074` makes it current).
@@ -42,8 +45,16 @@ const CLASSES: u32 = DS + 0x2AEE;
 const CLASS_COUNT: u16 = 18;
 const CLASS_LIST: Spec = Spec { at: 0x515A };
 const LIST_FONT: u32 = 0x3F47C;
+/// The list's picture (DS:4F56, `popup2.img`) and title (DS:3F56); the classes' names (DS:2A62, `+16EC5`'s n-th).
+const LIST_PICTURE: u32 = DS + 0x4F56;
+const LIST_TITLE: u32 = DS + 0x3F56;
+const CLASS_NAMES: u32 = DS + 0x2A62;
+/// DS:102A's font in the creation (`+13E52`: DS:3EF2, `font_c.dat`).
+const CREATION_FONT: u32 = DS + 0x3EF2;
 /// The image's data segment.
 const DS: u32 = 0x3BA00;
+/// The creation's picture (DS:3ED9, `startgam.mnu`).
+const START_PICTURE: u32 = DS + 0x3ED9;
 /// The weapons' tables `+201F2` makes a weapon from, by its kind: the hands (DS:229E), the weight (DS:22B0, a
 /// word), the price (DS:22D4), the damage (DS:22FB: low, high).
 const WEAPON_HANDS: u32 = DS + 0x229E;
@@ -60,6 +71,13 @@ const FIRST_SLOT: usize = 0x0212;
 const NAME: usize = 0x01AD;
 const NAME_MOST: u16 = 0x12;
 const NAME_AT: (u16, u16) = (0x3C, 100);
+/// The editor's box's height (`+17574`'s BP), and the prompt (3276:35F8) and its frame (DS:4FBC: `%s\r`, 37
+/// spaces and a CR).
+const NAME_ROWS: u16 = 0x0C;
+const NAME_PROMPT: u32 = 0x32760 + 0x35F8;
+/// The race's prompt (3276:362A: the name, then the class's).
+const RACE_PROMPT: u32 = 0x32760 + 0x362A;
+const NAME_FORMAT: u32 = DS + 0x4FBC;
 /// The gender's choice box (`+140D1`): its title (3276:3614, which `+08D14` copies to DS:1044), letters
 /// (DS:3F85) and options (DS:3F88); the record's +7 the answer.
 const GENDER_TITLE: u32 = 0x32760 + 0x3614;
@@ -139,6 +157,7 @@ pub struct Making {
 fn class_how() -> ChoiceBox {
     let mut b = ChoiceBox::in_program(0x1044, CLASS_LETTERS, CLASS_OPTIONS, SCREEN_CLIP, PARCHMENT);
     b.title = crate::choice::text(CLASS_HOW);
+    b.colour = COLOUR;
     b
 }
 
@@ -178,6 +197,15 @@ impl Arena {
     /// DS:1026's (the presentation's), then how the class is chosen in a choice box, to its poll.
     fn class_how(&mut self, tick: &Tick) {
         self.creation = Creation::ClassHow;
+        let picture = crate::texts::name(rrc_runtime::original::program().bytes(START_PICTURE, 13));
+        self.drawn.extend([
+            Drawn::Black,
+            Drawn::Cleared,
+            Drawn::Copied,
+            Drawn::PointerOff,
+            Drawn::Picture(picture, 0x44),
+            Drawn::PointerOff,
+        ]);
         if !self.open_choice(tick, &class_how()) {
             return;
         }
@@ -206,20 +234,7 @@ impl Arena {
             }
             // The screen of buttons counts its own arrivals (its round's start comes before its poll).
             if arrived && !matches!(self.creation, Creation::Attributes | Creation::Face) {
-                let sync = match self.creation {
-                    Creation::ClassHow
-                    | Creation::Gender
-                    | Creation::RaceConfirm
-                    | Creation::Keep => "choice_wait",
-                    Creation::Race => "region_wait",
-                    Creation::Attributes | Creation::Face => "button_wait",
-                    Creation::ClassList => "list_wait",
-                    Creation::Name => self
-                        .naming
-                        .running
-                        .as_ref()
-                        .map_or("key", |r| r.wait.sync()),
-                };
+                let sync = self.creation_waits_at();
                 if self.arrives(sync, tick, polls, passed) {
                     return;
                 }
@@ -265,11 +280,17 @@ impl Arena {
                             );
                             return;
                         }
+                        // +17574's end: the box taken off (+0933C), the dissolve (+16937), the buffer copied. Then
                         // +140C9: a name, the gender; none, the name again.
-                        editor::Polled::Ended(_) if running.editor.text().is_empty() => {
-                            self.name(tick)
+                        editor::Polled::Ended(_) => {
+                            self.drawn
+                                .extend([Drawn::TextBoxEnd, Drawn::Copied, Drawn::Copied]);
+                            if running.editor.text().is_empty() {
+                                self.name(tick)
+                            } else {
+                                self.gender(tick)
+                            }
                         }
-                        editor::Polled::Ended(_) => self.gender(tick),
                     }
                 }
                 Creation::Gender => match self.choice_poll(tick, &gender_box()) {
@@ -346,17 +367,70 @@ impl Arena {
 }
 
 impl Arena {
+    /// The sync point of the creation's wait.
+    pub(crate) fn creation_waits_at(&self) -> &'static str {
+        match self.creation {
+            Creation::ClassHow | Creation::Gender | Creation::RaceConfirm | Creation::Keep => {
+                "choice_wait"
+            }
+            Creation::Race => "region_wait",
+            Creation::Attributes | Creation::Face => "button_wait",
+            Creation::ClassList => "list_wait",
+            Creation::Name => self
+                .naming
+                .running
+                .as_ref()
+                .map_or("key", |r| r.wait.sync()),
+        }
+    }
+
     /// `+13FB8`: the classes' names listed (DS:1044, the presentation's), `button_flags` 0, and the list box
     /// (`+17074` kind 6: `button_flags` kept and 0, then its loop `+31C30`: & FEh, set up).
     fn class_list(&mut self, tick: &Tick) {
         self.creation = Creation::ClassList;
+        let program = rrc_runtime::original::program();
+        let picture = crate::texts::name(program.bytes(START_PICTURE, 13));
+        // +13FB8: the pointer off, the picture into the buffer (+17619 with 0), the buffer copied.
+        self.drawn.extend([Drawn::PointerOff, Drawn::Picture(picture, 4), Drawn::Copied]);
         self.buttons.flags = 0;
+        // +17074 with kind 6: the buffer kept; `popup2.img` (DS:4F56, +056C8 with 14h: no palette); the title
+        // (DS:3F56) centred on (A0h, 20h) in DS:102A's font (the creation's `font_c.dat`, DS:3EF2) in colour 1; the
+        // buffer copied; the rows in DS:1026's font.
+        self.drawn.extend([
+            Drawn::KeepBuffer,
+            Drawn::Picture(crate::texts::name(program.bytes(LIST_PICTURE, 13)), 0x14),
+            Drawn::Centred {
+                font: CREATION_FONT,
+                text: crate::choice::text(LIST_TITLE),
+                x: 0xA0,
+                y: 0x20,
+                colour: 1,
+            },
+            Drawn::Copied,
+        ]);
+        self.list.texts = (0..CLASS_COUNT)
+            .map(|i| {
+                let class = program.bytes(CLASSES + u32::from(i), 1)[0] & 0x1F;
+                nth_text(CLASS_NAMES, usize::from(class))
+            })
+            .collect();
+        self.list.font = LIST_FONT;
+        self.list.colours = [0xFD, 0xFD, 0xF9, 0xF2, 0xF5];
         self.open_list(tick, CLASS_LIST, CLASS_COUNT, list_row());
     }
 
     /// The list's end: `+17074` puts `button_flags` back (0), and a row at or past the count (a byte's compare)
     /// becomes the last; `+13FB8`: the class its place's (DS:2AEE), the record's +5 (`+13EF9`); and `+1401C`.
     fn class_chosen(&mut self, chosen: u16) {
+        // +17074's end: the buffer put back; +13EF9: the pointer off, the picture into the buffer, the buffer
+        // copied.
+        let picture = crate::texts::name(rrc_runtime::original::program().bytes(START_PICTURE, 13));
+        self.drawn.extend([
+            Drawn::PutBackBuffer,
+            Drawn::PointerOff,
+            Drawn::Picture(picture, 4),
+            Drawn::Copied,
+        ]);
         self.buttons.flags = 0;
         let mut chosen = chosen;
         if chosen as u8 >= CLASS_COUNT as u8 {
@@ -394,6 +468,39 @@ impl Arena {
     /// (`+09EE5`) on the name in the record, 18 at most, Esc not ending it.
     fn name(&mut self, tick: &Tick) {
         self.creation = Creation::Name;
+        // The prompt with the class's name (+26EA5: the record's class, DS:2A62's n-th), its CR made spaces, as
+        // many as (10 less the name's length) times 2 less 4 (DS:110C, none below 0), and a CR; then `%s\r` and
+        // a row of spaces for the editor (DS:4FBC) over it.
+        let class = nth_text(CLASS_NAMES, usize::from(self.player.record.class & 0x1F));
+        let mut prompt = format_texts(&crate::choice::text(NAME_PROMPT), std::slice::from_ref(&class));
+        let length = class.len() as i16;
+        let pad = if length == 10 { 0 } else { ((10 - length) * 2 - 4).max(0) };
+        if pad > 0 {
+            prompt.pop();
+            prompt.extend(std::iter::repeat_n(b' ', pad as usize));
+            prompt.push(b'\r');
+        }
+        let text = format_texts(&crate::choice::text(NAME_FORMAT), &[prompt]);
+        // +17574: the box drawn (`text_box`, flags 7: kept under, centred; padding 0Ah) in DS:1026's font, the
+        // creation's tiles and colour; the dissolve to the buffer (+16937).
+        self.drawn.extend([
+            Drawn::TextBox {
+                text,
+                flags: 7,
+                padding: 0x0A,
+                font: LIST_FONT,
+                tiles: PARCHMENT,
+                colour: COLOUR,
+            },
+            Drawn::Copied,
+            // +09EE9: the editor's box kept, its text drawn, the buffer copied.
+            Drawn::EditorBox {
+                at: NAME_AT,
+                size: (NAME_MOST * 15 + 5, NAME_ROWS),
+                font: LIST_FONT,
+                colour: COLOUR,
+            },
+        ]);
         editor::empty_key_queue(tick);
         let mut buffer = vec![0u8; usize::from(NAME_MOST) + 1];
         buffer[0] = self.player.record.damage_low;
@@ -402,7 +509,12 @@ impl Arena {
             *b = self.saved.engine_byte(NAME + i);
         }
         let width = NAME_MOST * 15;
-        let editor = editor::Editor::new(buffer, NAME_AT, (width + 5, 0), NAME_MOST, false);
+        let editor = editor::Editor::new(buffer, NAME_AT, (width + 5, NAME_ROWS), NAME_MOST, false);
+        self.drawn.push(Drawn::Text {
+            text: editor.text().to_vec(),
+            cursor: editor.cursor,
+            copied: true,
+        });
         editor::empty_key_queue(tick);
         self.naming.running = Some(editor::Running {
             editor,
@@ -430,16 +542,61 @@ impl Arena {
 }
 
 impl Arena {
-    /// `+14102`: the palette black, the provinces' map and its pictures drawn (`top.dfa` played: +17498), all the
-    /// presentation's; then its rounds (`race_prompt`).
+    /// `+14102`: the palette black (+16EF2), the buffer cleared and copied; the map (`tamriel.mnu`, DS:3EE6) and
+    /// `noexit.img` (DS:3EC4) drawn into DS:902E's segment, the map's palette (+056C8 with 84h: not drawn); `top.dfa`
+    /// played (+17498: the map scrolled in); then its rounds (`race_prompt`).
     fn race(&mut self, tick: &Tick) {
+        let (map, noexit) = map_pictures();
+        self.drawn.extend([
+            Drawn::Black,
+            Drawn::Cleared,
+            Drawn::Copied,
+            Drawn::Picture(map.clone(), 0x84),
+        ]);
+        unported("the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends");
+        self.drawn.extend([
+            Drawn::Picture(map, 0x10),
+            Drawn::Picture(noexit, 0x14),
+            Drawn::Copied,
+        ]);
         self.race_prompt(tick);
     }
 
-    /// `+14177`: the prompt (3276:362A with the name and the class's: the presentation's) in a message box
-    /// (`+1730C`), then `region_screen` with the provinces (`+3159C`, `button_flags` | 2 meanwhile).
+    /// `+14177`: the prompt (3276:362A with the name and the class's) in a message box (`+1730C`: kept, drawn with
+    /// flags 4007h and padding 5 in DS:1026's font, the dissolve and the copy; its wait; taken off, the dissolve, the
+    /// copy); the buffer cleared; then `region_screen` with the provinces (`+3159C`, `button_flags` | 2 meanwhile):
+    /// its set-up (`+31A24`) draws the map from its file (`+05828`, no palette), its call (`+1422C`: `noexit.img`
+    /// with 50h, copied) and copies the buffer.
     fn race_prompt(&mut self, tick: &Tick) {
+        let name: Vec<u8> = (NAME..)
+            .map(|at| self.saved.engine_byte(at))
+            .take_while(|&b| b != 0)
+            .take(usize::from(NAME_MOST))
+            .collect();
+        let class = nth_text(CLASS_NAMES, usize::from(self.player.record.class & 0x1F));
+        let text = format_texts(&crate::choice::text(RACE_PROMPT), &[name, class]);
+        self.drawn.extend([
+            Drawn::TextBox {
+                text,
+                flags: 0x4007,
+                padding: 5,
+                font: LIST_FONT,
+                tiles: PARCHMENT,
+                colour: COLOUR,
+            },
+            Drawn::Copied,
+        ]);
         crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        let (map, noexit) = map_pictures();
+        self.drawn.extend([
+            Drawn::TextBoxEnd,
+            Drawn::Copied,
+            Drawn::Copied,
+            Drawn::Cleared,
+            Drawn::Picture(map, 0x10),
+            Drawn::Picture(noexit, 0x54),
+            Drawn::Copied,
+        ]);
         self.creation = Creation::Race;
         self.buttons.flags |= 2;
         self.open_regions(tick, PROVINCES);
@@ -471,6 +628,7 @@ impl Arena {
             &crate::choice::text(CONFIRM_TEXT),
             &[nth_text(PEOPLE_NAMES, race), nth_text(PROVINCE_NAMES, race)],
         );
+        b.colour = COLOUR;
         b
     }
 }
@@ -578,9 +736,25 @@ impl Arena {
 /// `+14610`'s choice box: its title (3276:3A43, copied by `+08D14`), letters (DS:3F9C), options (DS:3F9F), of
 /// DS:103A's tiles (3 by 3, DS:3AF6's: the screen's).
 fn keep_box() -> ChoiceBox {
-    let mut b = ChoiceBox::in_program(0x1044, KEEP_LETTERS, KEEP_OPTIONS, SCREEN_CLIP, (3, 3));
+    let mut b = ChoiceBox::in_program(
+        0x1044,
+        KEEP_LETTERS,
+        KEEP_OPTIONS,
+        SCREEN_CLIP,
+        crate::interface::MARBLE2,
+    );
     b.title = crate::choice::text(KEEP_TITLE);
+    b.colour = COLOUR;
     b
+}
+
+/// The provinces' map and what is drawn over it (DS:3EE6, DS:3EC4).
+fn map_pictures() -> (String, String) {
+    let program = rrc_runtime::original::program();
+    (
+        crate::texts::name(program.bytes(DS + 0x3EE6, 13)),
+        crate::texts::name(program.bytes(DS + 0x3EC4, 13)),
+    )
 }
 
 /// `+16EC5`: the n-th of the texts one after another (each to its NUL) from `at`.
@@ -623,6 +797,7 @@ fn gender_box() -> ChoiceBox {
         PARCHMENT,
     );
     b.title = crate::choice::text(GENDER_TITLE);
+    b.colour = COLOUR;
     b
 }
 

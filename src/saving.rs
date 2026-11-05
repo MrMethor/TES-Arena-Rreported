@@ -19,6 +19,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::commands::Commands;
+use crate::drawn::Drawn;
 use crate::editor::{self, Edited, Editor};
 use crate::{Arena, unported};
 
@@ -105,37 +106,6 @@ pub struct Saving {
     pub ended: Option<Edited>,
     /// The load screen loaded a game: its level is set up (`[CD42]`) before the pass goes on after the hotkeys.
     pub loaded: bool,
-}
-
-/// What the save screen drew in a pass, in order (the scene's, unmapped): the presentation draws it so.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub enum Drawn {
-    /// The slot list into the buffer (`+266E8`): `loadsave.img`, each name not empty over a cleared row
-    /// (`+09A6E`, `+05364`); the buffer copied to the screen (`+09466`).
-    Slots(Vec<u8>),
-    /// A poll of `wait_for_click`: the pointer drawn at the mouse (`+077EC`), the buffer copied.
-    Poll(u16, u16),
-    /// The pointer taken off (`+0541E`).
-    TakeOff,
-    /// A rectangle filled with colour 0 (`+09A6E`): x, y, width, height.
-    Clear(u16, u16, u16, u16),
-    /// The editor's box kept from the buffer as it begins (`+08F2A`): x, y, width, height.
-    Keep(u16, u16, u16, u16),
-    /// The editor's text drawn over its box's background (`+0A0AE`), the buffer copied after it or not; the
-    /// cursor where it is, for the blinks.
-    Text {
-        text: Vec<u8>,
-        cursor: u16,
-        copied: bool,
-    },
-    /// Polls of the editor's key wait, each the cursor's blink (`+0A0D9`, every 8th of `text_blink`'s count) and
-    /// the buffer copied (`+0A18F`).
-    Polls(u64),
-    /// An arrow moved the cursor: `text_blink` 0 (`+0A005`, `+0A026`).
-    Arrow,
-    /// A message box (`+17308`) that doesn't wait (input_flags & 800h): its text, from the program's image, and
-    /// its colour (DS:9288).
-    Message(u32, u8),
 }
 
 /// The slot list's names' rows: from y 4, 14 apart, centred on x A0h, colour 0Fh; a row cleared before its
@@ -267,7 +237,7 @@ impl Arena {
         let mut names = names;
         names.resize(NAME * SLOTS, 0);
         self.games.names = names;
-        self.save_drawn.push(Drawn::Slots(self.games.names.clone()));
+        self.drawn.push(Drawn::Slots(self.games.names.clone()));
         self.wait_for_slot()
     }
 
@@ -282,7 +252,7 @@ impl Arena {
     fn slots_poll(&mut self, tick: &Tick) -> Polled {
         let clicked = self.poll_click(tick);
         let (x, y) = (self.mouse.x, self.mouse.y);
-        self.save_drawn.push(Drawn::Poll(x, y));
+        self.drawn.push(Drawn::Poll(x, y));
         let Some((x, y)) = clicked else {
             return Polled::Again;
         };
@@ -322,16 +292,16 @@ impl Arena {
         let name = self.games.names.get(at..at + NAME).unwrap_or(&[]).to_vec();
         // +26041: the pointer taken off, the row cleared, pointer_drawn | 1000h (Esc may end the editor), and
         // the editor in colour 0Fh at 10 right of the row, its cursor at the start.
-        self.save_drawn.push(Drawn::TakeOff);
-        self.save_drawn
+        self.drawn.push(Drawn::TakeOff);
+        self.drawn
             .push(Drawn::Clear(row.0, row.1, EDIT_BOX.0, EDIT_BOX.1));
         let at = (row.0 + 10, row.1);
         let editor = Editor::new(name, at, EDIT_BOX, EDIT_MOST, true);
         // +09EE9: the key queue emptied, the box's background kept, the text drawn, the buffer copied.
         editor::empty_key_queue(tick);
-        self.save_drawn
+        self.drawn
             .push(Drawn::Keep(at.0, at.1, EDIT_BOX.0, EDIT_BOX.1));
-        self.save_drawn.push(Drawn::Text {
+        self.drawn.push(Drawn::Text {
             text: editor.text().to_vec(),
             cursor: editor.cursor,
             copied: true,
@@ -353,9 +323,9 @@ impl Arena {
             return Polled::To(Wait::KeyRelease);
         }
         // +0A0D9, +0A18F: the cursor's blink and the buffer copied (the presentation's), one poll more.
-        match self.save_drawn.last_mut() {
+        match self.drawn.last_mut() {
             Some(Drawn::Polls(n)) => *n += 1,
-            _ => self.save_drawn.push(Drawn::Polls(1)),
+            _ => self.drawn.push(Drawn::Polls(1)),
         }
         let key = match editor::take_key(tick) {
             Some(0) | None => {
@@ -378,11 +348,11 @@ impl Arena {
         let cursor = editor.cursor;
         let edited = editor.key(key);
         if matches!(key, 0x01 | 0xFF) && editor.cursor != cursor {
-            self.save_drawn.push(Drawn::Arrow);
+            self.drawn.push(Drawn::Arrow);
         }
         match edited {
             Edited::Editing => {
-                self.save_drawn.push(Drawn::Text {
+                self.drawn.push(Drawn::Text {
                     text: editor.text().to_vec(),
                     cursor: editor.cursor,
                     copied: true,
@@ -427,7 +397,7 @@ impl Arena {
             return Polled::Ended;
         };
         let editor = saving.editor.take().unwrap_or_default();
-        self.save_drawn.push(Drawn::Text {
+        self.drawn.push(Drawn::Text {
             text: editor.text().to_vec(),
             cursor: editor.cursor,
             copied: false,
@@ -473,7 +443,7 @@ impl Arena {
             unported("a message box's wait for the buttons to be let go (ACD.EXE+17325)");
         }
         editor::empty_key_queue(tick);
-        self.save_drawn.push(Drawn::Message(text, MESSAGE_COLOUR));
+        self.drawn.push(Drawn::Message(text, MESSAGE_COLOUR));
     }
 
     /// The slot's files (`+260B9` on), each as the original writes it into the game's folder (the saves folder,
@@ -568,7 +538,7 @@ impl Arena {
         if self.movement.buttons != 0 {
             return Polled::Again;
         }
-        self.save_drawn.push(Drawn::TakeOff);
+        self.drawn.push(Drawn::TakeOff);
         self.slot_list()
     }
 

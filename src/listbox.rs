@@ -10,6 +10,7 @@
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
+use crate::drawn::Drawn;
 use crate::{Arena, unported};
 
 /// The image's data segment.
@@ -44,6 +45,16 @@ const KEY_ESC: usize = 0x01;
 pub struct ListBox {
     pub rows: Vec<u16>,
     pub thumb: Vec<u16>,
+    /// Its texts (the spec's +22h: DS:1044's, one after another) and their font (its name's place): the
+    /// presentation's, unmapped.
+    #[serde(default)]
+    pub texts: Vec<Vec<u8>>,
+    #[serde(default)]
+    pub font: u32,
+    /// The colours `+17074` sets in the spec by the list's kind: the texts' (+28h), past the count's (+2Bh), the
+    /// thumb's edges (+2Ch, +2Dh) and its inside (+2Eh).
+    #[serde(default)]
+    pub colours: [u8; 5],
 }
 
 /// A list box's spec as the program holds it, at a DS offset.
@@ -58,14 +69,15 @@ impl Spec {
     }
 
     /// Region `i` (0 the up arrow, 1 the down arrow, 2 the bar, 3 the list): x, y, width, height.
-    fn region(self, i: usize) -> [u16; 4] {
+    pub fn region(self, i: usize) -> [u16; 4] {
         let w = self.words();
         [w[4 * i], w[4 * i + 1], w[4 * i + 2], w[4 * i + 3]]
     }
 
-    fn flags(self) -> u16 {
+    pub fn flags(self) -> u16 {
         self.words()[0x10]
     }
+
 
     /// +29h: rows past the texts' count.
     fn more(self) -> u16 {
@@ -90,8 +102,24 @@ impl Arena {
         if spec.region(3)[2] == 0 {
             return;
         }
+        // +31D44, +32205: the list's and the bar's regions kept from the buffer.
+        self.drawn.push(Drawn::ListOpen(spec));
         self.select(0);
         let _ = self.list_input(tick, spec, row);
+        self.list_drawn(spec);
+    }
+
+    /// `+31FE8` at each input's end: the rows, the selection and the arrows, and the bar's thumb (`+3228F`).
+    fn list_drawn(&mut self, spec: Spec) {
+        let l = &self.list;
+        self.drawn.push(Drawn::ListRows {
+            spec,
+            texts: l.texts.clone(),
+            font: l.font,
+            colours: l.colours,
+            rows: l.rows.clone(),
+            thumb: l.thumb.clone(),
+        });
     }
 
     fn set_up_list(&mut self, spec: Spec, count: u16, row: u8) {
@@ -120,7 +148,11 @@ impl Arena {
     /// (+2F65D) and update_mouse, the pointer, the screen (the presentation's). The row chosen (FFFFh, none) when
     /// it ends, the key queue emptied.
     pub(crate) fn list_poll(&mut self, tick: &Tick, spec: Spec, row: u8) -> Option<u16> {
-        if let Some(chosen) = self.list_input(tick, spec, row) {
+        let input = self.list_input(tick, spec, row);
+        self.list_drawn(spec);
+        if let Some(chosen) = input {
+            // +31D63: the list's region put back (flags & 1) and the bar's.
+            self.drawn.push(Drawn::ListEnd(spec));
             crate::editor::empty_key_queue(tick);
             return Some(chosen);
         }
@@ -128,6 +160,8 @@ impl Arena {
             unported("the joystick in a list box (ACD.EXE+2F65D)");
         }
         self.mouse.update(&mut self.movement.buttons, tick);
+        self.drawn
+            .push(Drawn::PointerPoll(self.mouse.x, self.mouse.y));
         None
     }
 

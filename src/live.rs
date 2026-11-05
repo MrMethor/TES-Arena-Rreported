@@ -34,8 +34,10 @@ const RIGHT_SHIFT: usize = 0x36;
 pub struct Devices {
     keyboard: Keyboard,
     mouse: MouseDriver,
-    /// When play began and the count then: the pass's start the port was given.
+    /// When play began and the count then: the pass's start the port was given; or since the pass last wrote the
+    /// count (a level's start sets it 0).
     started: Option<(u64, u16)>,
+    rebase: Option<u16>,
     /// The key states and the mouse at the last click tick: a screen's poll is a tick when they changed.
     polled: Option<([u8; 128], [u8; 46])>,
 }
@@ -46,6 +48,7 @@ impl Default for Devices {
             keyboard: Keyboard::new(),
             mouse: MouseDriver::default(),
             started: None,
+            rebase: None,
             polled: None,
         }
     }
@@ -56,32 +59,35 @@ impl Live for Arena {
 
     /// world_loop's wait (ACD.EXE+0A428): until the timer count has passed `pass_start` (its second wait, a
     /// count later, is in `pass_start` already); then a pass with the key states, the key queue, the mouse
-    /// driver's state and the count. With a screen open, its wait for a click (`wait_for_click`, ACD.EXE+16F91)
-    /// instead: a poll whenever the mouse or a key changed, as the click tick's gate has it (D48).
+    /// driver's state and the count. At a screen's wait (the main menu's, the creation's, a screen over the
+    /// world's: `Arena::waits_at`) instead: a poll whenever the mouse or a key changed, as their gates have it
+    /// (D48).
     fn next(&self, devices: &mut Devices, host: &Host) -> Next {
         for &byte in &host.scancodes {
             devices.keyboard.interrupt(byte);
         }
         // The mouse in the driver's 640 × 200 (mode 13h).
         devices.mouse.take(host, (2, 1));
+        if let Some(count) = devices.rebase.take() {
+            devices.started = Some((host.ms, count));
+        }
         let (ms, base) = *devices
             .started
             .get_or_insert((host.ms, self.clock.pass_start));
         let count =
             base.wrapping_add((host.ms.saturating_sub(ms) * PIT_HZ / BIOS_DIVISOR / 1000) as u16);
-        let sync = if self.modal != crate::Modal::World {
+        let sync = self.waits_at();
+        if sync == "play" {
+            if count.wrapping_sub(self.clock.pass_start) as i16 <= 0 {
+                return Next::Wait;
+            }
+        } else {
             let now = (devices.keyboard.keys, devices.mouse.state());
             if devices.polled == Some(now) {
                 return Next::Wait;
             }
             devices.polled = Some(now);
-            "click"
-        } else {
-            if count.wrapping_sub(self.clock.pass_start) as i16 <= 0 {
-                return Next::Wait;
-            }
-            "play"
-        };
+        }
         let k = &devices.keyboard;
         let mouse = devices.mouse.state();
         // The digital driver's status where play_sound asks it (hook `sample_status`): 2 while the
@@ -101,14 +107,35 @@ impl Live for Arena {
     }
 
     /// The pass emptied the key queue (`take_keys`, ACD.EXE+16E76): the handler finds it so. Its calls to the mouse
-    /// driver (a choice box's ranges and position, Rrecreate D133) go to the driver.
+    /// driver (a choice box's ranges and position, Rrecreate D133) go to the driver. A count it set (a level's
+    /// start: 0) counts on from there.
     fn wrote(&self, devices: &mut Devices, inputs: &Inputs) {
         for (at, byte) in inputs.written("key_queue") {
             if let Some(b) = devices.keyboard.queue.get_mut(at) {
                 *b = byte;
             }
         }
+        let count = inputs.written("timer_count");
+        if !count.is_empty() {
+            let mut bytes = [0u8; 2];
+            for (at, byte) in count {
+                if let Some(b) = bytes.get_mut(at) {
+                    *b = byte;
+                }
+            }
+            devices.rebase = Some(u16::from_le_bytes(bytes));
+        }
         devices.mouse.wrote(&self.mouse.driver, inputs);
+    }
+
+    /// From power-on (Rrecreate D134, D141): the session's command line, and the BIOS's count of the day (0:046C,
+    /// at its 18.2 Hz) from the host's time of day, which `+21EE0` seeds the generator from.
+    fn power_on(&self, _: &mut Devices, host: &Host, recorded: &Inputs) -> Inputs {
+        let count = (host.day_ms * PIT_HZ / BIOS_DIVISOR / 1000) as u32;
+        rrc_platform::inputs(&[
+            ("bios_clock", &count.to_le_bytes()),
+            ("command_line", recorded.bytes("command_line")),
+        ])
     }
 }
 

@@ -151,6 +151,11 @@ impl Arena {
         !self.run_camp(tick, Wait::Choice, true)
     }
 
+    /// The sync point of the rest's screens' wait.
+    pub(crate) fn camp_waits_at(&self) -> &'static str {
+        self.camp.as_ref().map_or("choice_wait", |c| c.wait.sync())
+    }
+
     /// A tick at one of the rest's waits. True when its screens closed.
     pub(crate) fn camp_tick(&mut self, tick: &Tick) -> bool {
         let Some(wait) = self.camp.as_ref().map(|c| c.wait) else {
@@ -542,5 +547,11 @@ impl Arena {
 
 /// CAMP OPTIONS' choice box (+15C57), in the rest's clip, of DS:1036's tiles (marble.cif's, +15C5F).
 fn camp_box() -> ChoiceBox {
-    ChoiceBox::in_program(CAMP_TITLE, CAMP_LETTERS, CAMP_OPTIONS, REST_CLIP, crate::interface::TILE)
+    ChoiceBox::in_program(
+        CAMP_TITLE,
+        CAMP_LETTERS,
+        CAMP_OPTIONS,
+        REST_CLIP,
+        crate::interface::MARBLE,
+    )
 }

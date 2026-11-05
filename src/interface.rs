@@ -180,6 +180,35 @@ impl ScreenPointer {
         put(screen, &picture, (x, y), (w, h));
     }
 
+    /// `+05458` drawing it at (x, y) into `surface` (16 x 16, cut at the right from 130h and the bottom from B8h,
+    /// colour 0 left out) where `+0541E` takes it off again before anything else draws there: what is under it
+    /// isn't kept.
+    pub fn draw_on(&mut self, surface: &mut [u8], x: u16, y: u16) {
+        if self.picture.is_empty() {
+            self.picture = named(SCREEN_POINTER);
+        }
+        let (x, y) = (usize::from(x), usize::from(y));
+        let w = if x >= 0x130 {
+            0x140usize.saturating_sub(x)
+        } else {
+            POINTER_SIDE
+        };
+        let h = if y >= 0xB8 {
+            0xC8usize.saturating_sub(y)
+        } else {
+            POINTER_SIDE
+        };
+        let picture: Vec<u8> = (0..h)
+            .flat_map(|row| {
+                self.picture
+                    .get(row * POINTER_SIDE..row * POINTER_SIDE + w)
+                    .unwrap_or(&[])
+                    .to_vec()
+            })
+            .collect();
+        put(surface, &picture, (x, y), (w, h));
+    }
+
     /// `pointer_drawn` & FFFEh with the screen under it left (`+266E8`): the screen is drawn again after.
     pub fn forget(&mut self) {
         self.drawn = false;
@@ -474,14 +503,18 @@ pub struct EditBox {
     at: (u16, u16),
     size: (u16, u16),
     under: Vec<u8>,
+    /// Its font (its name's place) and its text's colour (DS:9288).
+    pub font: u32,
+    colour: u8,
 }
 
-/// The editor's text's colour (DS:9288, `+26063`).
-const EDITED: u8 = 0x0F;
+/// The save screen's editor's text's colour (DS:9288, `+26063`), and its font (the menu's, DS:102C).
+pub const EDITED: u8 = 0x0F;
+pub const EDITED_FONT: u32 = MENU_FONT;
 
 impl EditBox {
     /// `+08F2A`: the buffer under the box kept.
-    pub fn keep(buffer: &[u8], at: (u16, u16), size: (u16, u16)) -> EditBox {
+    pub fn keep(buffer: &[u8], at: (u16, u16), size: (u16, u16), font: u32, colour: u8) -> EditBox {
         let under = (0..usize::from(size.1))
             .flat_map(|row| {
                 let from = (usize::from(at.1) + row) * WIDTH + usize::from(at.0);
@@ -491,7 +524,13 @@ impl EditBox {
                     .to_vec()
             })
             .collect();
-        EditBox { at, size, under }
+        EditBox {
+            at,
+            size,
+            under,
+            font,
+            colour,
+        }
     }
 
     /// `+0A0AE`: the box's background put back, the text drawn at its place.
@@ -506,7 +545,7 @@ impl EditBox {
                 d.copy_from_slice(s);
             }
         }
-        font.draw(buffer, text, self.at.0, self.at.1, EDITED);
+        font.draw(buffer, text, self.at.0, self.at.1, self.colour);
     }
 
     /// `+0A0D9`: the cursor's character XORed with the text's colour, the font's height less a row: from the
@@ -524,18 +563,38 @@ impl EditBox {
             let at = (usize::from(self.at.1) + row) * WIDTH + x;
             if let Some(r) = buffer.get_mut(at..at + usize::from(width)) {
                 for p in r {
-                    *p ^= EDITED;
+                    *p ^= self.colour;
                 }
             }
         }
     }
 }
 
-/// The text boxes' tiles (DS:1036's: `marble.cif`, DS:3AD5, read whole at the start-up, +21FA5): nine of 3 x 3,
-/// one after another, the corners and sides by rows (top left, top, top right, left, middle, right, bottom left,
-/// bottom, bottom right).
-const BOX_TILES: u32 = 0x3F4D5;
-pub const TILE: (u16, u16) = (3, 3);
+/// A set of tiles text boxes are made of (`+09AF8` makes one current, DS:B038): its file, read whole (`+0756C`),
+/// nine tiles one after another, the corners and sides by rows (top left, top, top right, left, middle, right,
+/// bottom left, bottom, bottom right); and their size.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Tiles {
+    /// The file's name, in the program's data.
+    pub name: u32,
+    pub size: (u16, u16),
+}
+
+/// DS:1036's, `marble.cif` (DS:3AD5, read at the start-up, +21FA5): the world's boxes.
+pub const MARBLE: Tiles = Tiles {
+    name: 0x3F4D5,
+    size: (3, 3),
+};
+/// DS:1038's, `parch.cif` (DS:3AE0, read by the creation's start, +13DD8): its boxes.
+pub const PARCHMENT: Tiles = Tiles {
+    name: 0x3F4E0,
+    size: (20, 20),
+};
+/// DS:103A's, `marble2.cif` (DS:3AF6).
+pub const MARBLE2: Tiles = Tiles {
+    name: 0x3F4F6,
+    size: (3, 3),
+};
 /// The clip a screen's text box centres on (`clip_rect`, the whole screen out of the 3D view's drawing).
 pub const SCREEN_CLIP: [u16; 4] = [0, 0, 319, 199];
 
@@ -550,12 +609,19 @@ const COLOUR_CODE: u8 = 0x09;
 /// The text box (`+0965A`) in its tiles.
 pub struct TextBox {
     tiles: Vec<u8>,
+    size: (u16, u16),
 }
 
 impl TextBox {
+    /// In the world's tiles.
     pub fn load() -> TextBox {
+        TextBox::of(MARBLE)
+    }
+
+    pub fn of(tiles: Tiles) -> TextBox {
         TextBox {
-            tiles: named(BOX_TILES),
+            tiles: named(tiles.name),
+            size: tiles.size,
         }
     }
 
@@ -608,10 +674,11 @@ impl TextBox {
         [left, top, width, height]
     }
 
-    /// `+0965E`: `text`'s lines measured (`+098A0`), the box around them `padding` wide on each side, rounded up
-    /// to whole tiles (`+09798`) and drawn (`+09727`), at (x, y) or centred on `clip` as `flags` say, and the lines
-    /// drawn in it from `colour` on, each centred on the box if it ended with CR, else from its left. What it
-    /// leaves in DS:A84C (`text_blink`): the flags, as it changed them.
+    /// `+0965E`: `text`'s lines measured (`+098A0`), the box around them `padding` wide on each side (with flags &
+    /// 8, `fixed` wide: its FS), rounded up to whole tiles (`+09798`) and drawn (`+09727`), at (x, y) or centred on
+    /// `clip` as `flags` say, and the lines drawn in it from `colour` on, each centred on the box if it ended with
+    /// CR, else from its left. What it leaves in DS:A84C (`text_blink`): the flags, as it changed them; and the box
+    /// (x, y, width, height).
     #[allow(clippy::too_many_arguments)]
     pub fn draw(
         &self,
@@ -623,7 +690,8 @@ impl TextBox {
         padding: u16,
         colour: u8,
         clip: [u16; 4],
-    ) -> u16 {
+        fixed: u16,
+    ) -> (u16, [u16; 4]) {
         let mut flags = flags;
         let (mut text_x, mut text_y) = (padding, padding);
         let (mut width, mut height) = (padding.wrapping_mul(2), padding.wrapping_mul(2));
@@ -633,6 +701,10 @@ impl TextBox {
         let row = u16::from(font.byte(0)) + 1;
         width = width.wrapping_add(widest);
         height = height.wrapping_add((lines.len() as u16).wrapping_mul(row));
+        // +096C0: flags & 8, the width given.
+        if flags & 8 != 0 {
+            width = fixed;
+        }
         if lines.last().is_some_and(|(_, centred)| *centred) {
             flags |= LINE_CENTRED;
         } else {
@@ -649,7 +721,7 @@ impl TextBox {
         }
         let centre = (width >> 1).wrapping_add(left);
         // +09798: whole tiles, half of what the rounding added before the text.
-        let (tw, th) = TILE;
+        let (tw, th) = self.size;
         let mut across = width / tw;
         if width % tw != 0 {
             let more = tw - width % tw;
@@ -712,13 +784,13 @@ impl TextBox {
             font.draw(buffer, line.get(start..).unwrap_or(&[]), at, text_y, colour);
             text_y = text_y.wrapping_add(row);
         }
-        flags
+        (flags, [left, top, width, height])
     }
 
     /// `+09727`: the box's tiles, `across` x `down` from (x, y), the corners and sides in their places; each
     /// tile's colour 0 left out (`+09A34`). The middle runs are done at least once, as the original's loops.
     fn tiles(&self, buffer: &mut [u8], (x, y): (u16, u16), across: u16, down: u16) {
-        let (tw, th) = TILE;
+        let (tw, th) = self.size;
         let mut tile_row = |row: u16, (first, middle, last): (usize, usize, usize)| {
             let top = y.wrapping_add(row.wrapping_mul(th));
             let mut left = x;
@@ -744,7 +816,7 @@ impl TextBox {
 
     /// `+09A34`: tile `n` at (x, y), its colour 0 left out.
     fn tile(&self, buffer: &mut [u8], n: usize, (x, y): (u16, u16)) {
-        let (tw, th) = (usize::from(TILE.0), usize::from(TILE.1));
+        let (tw, th) = (usize::from(self.size.0), usize::from(self.size.1));
         let at = n * tw * th;
         put(
             buffer,
@@ -833,17 +905,74 @@ pub fn fill(buffer: &mut [u8], x: u16, y: u16, width: u16, height: u16, colour: 
     }
 }
 
-/// `+0582C`'s IMG, opaque (`+059D8`, clipped to the whole screen): its pixels at its header's place.
+/// `+0582C`'s IMG at its header's place: with its flags' 800h its colour 0 left out (`+05B08`), else opaque
+/// (`+059D8`, clipped to the whole screen).
 fn blit_opaque(buffer: &mut [u8], img: &[u8]) {
     let word = |at: usize| usize::from(word_at(img, at));
-    let (x, y, width) = (word(0), word(2), word(4));
+    let (x, y, width, flags) = (word(0), word(2), word(4), word(8));
     let Some(pixels) = img_pixels(img) else {
         return;
     };
+    if flags & 0x800 != 0 {
+        put(buffer, &pixels, (x, y), (width, word(6)));
+        return;
+    }
     for (row, src) in pixels.chunks_exact(width.max(1)).enumerate() {
         let to = (y + row) * WIDTH + x;
         if let Some(dst) = buffer.get_mut(to..to + width) {
             dst.copy_from_slice(src);
+        }
+    }
+}
+
+/// `+07338`: a line from `from` to `to` in `colour`: from the upper end (the target's when level), as many pixels
+/// as the longer side (the far end left out), the shorter side stepped by the error's sign.
+pub fn line(buffer: &mut [u8], from: (u16, u16), to: (u16, u16), colour: u8) {
+    let (mut start, mut end) = (to, from);
+    if to.1 >= from.1 {
+        (start, end) = (from, to);
+    }
+    let dy = i32::from(end.1.wrapping_sub(start.1));
+    let dx = i32::from(end.0 as i16) - i32::from(start.0 as i16);
+    let (major, minor, along_x) = if dx.abs() >= dy {
+        (dx.abs(), dy, true)
+    } else {
+        (dy, dx.abs(), false)
+    };
+    let step_x = if dx < 0 { -1 } else { 1 };
+    let (mut x, mut y) = (i32::from(start.0), i32::from(start.1));
+    let mut error = -major;
+    for _ in 0..major {
+        if let Some(p) = buffer.get_mut((y * WIDTH as i32 + x) as usize) {
+            *p = colour;
+        }
+        error += minor;
+        let stepped = error >= 0;
+        if stepped {
+            error -= major;
+        }
+        if along_x {
+            x += step_x;
+            if stepped {
+                y += 1;
+            }
+        } else {
+            y += 1;
+            if stepped {
+                x += step_x;
+            }
+        }
+    }
+}
+
+/// `+09D88`: a rectangle's colours remapped through `table`.
+pub fn remap(buffer: &mut [u8], [x, y, w, h]: [u16; 4], table: &[u8]) {
+    for row in 0..usize::from(h) {
+        let at = (usize::from(y) + row) * WIDTH + usize::from(x);
+        if let Some(r) = buffer.get_mut(at..at + usize::from(w)) {
+            for p in r {
+                *p = table.get(usize::from(*p)).copied().unwrap_or(*p);
+            }
         }
     }
 }
@@ -880,6 +1009,27 @@ pub fn img_pixels(img: &[u8]) -> Option<Vec<u8>> {
 pub fn img_palette(img: &[u8]) -> Option<&[u8]> {
     let word = |at: usize| usize::from(word_at(img, at));
     (word(8) & 0x100 != 0).then(|| img.get(12 + word(10)..12 + word(10) + 768)).flatten()
+}
+
+/// `+056CC`: the IMG named `name` drawn into the buffer at its place (`+0582C`) unless flags & 80h; with 40h the
+/// buffer copied to the screen (`+0946A`); its palette, if it has one and flags lack 10h, to the DAC (`+09B56`:
+/// each value's low 6 bits; with 20h faded to it, `+05E50`: where the fade ends).
+pub fn picture(buffer: &mut [u8], frame: &mut rrc_runtime::present::Frame, name: &str, flags: u16) {
+    let img = crate::textures::picture(name);
+    if flags & 0x80 == 0 {
+        blit_opaque(buffer, img);
+    }
+    if flags & 0x40 != 0 {
+        let n = frame.pixels.len().min(buffer.len());
+        frame.pixels[..n].copy_from_slice(&buffer[..n]);
+    }
+    if flags & 0x10 == 0
+        && let Some(p) = img_palette(img)
+    {
+        for (to, from) in frame.palette.iter_mut().zip(p) {
+            *to = from & 0x3F;
+        }
+    }
 }
 
 /// The main menu's picture (DS:4E0D, `menu.img`).

@@ -25,6 +25,7 @@ mod collision;
 mod combat;
 mod commands;
 mod creation;
+mod drawn;
 mod creatures;
 mod editor;
 mod encounters;
@@ -190,7 +191,7 @@ struct Arena {
     loaded: bool,
     /// What the save screen drew this pass, in order: the scene's, unmapped.
     #[serde(default)]
-    save_drawn: Vec<saving::Drawn>,
+    drawn: Vec<drawn::Drawn>,
     /// The gated sync points' sources at each one's last tick (Rrecreate D129): whether a hit the pass reaches
     /// counts. The port's own, unmapped.
     #[serde(default)]
@@ -872,7 +873,7 @@ impl Simulation for Arena {
             let sources: Vec<&str> = sources.iter().map(String::as_str).collect();
             self.gates.ticked(tick.sync, &sources, tick.inputs);
         }
-        self.save_drawn.clear();
+        self.drawn.clear();
         match self.stage {
             Stage::MainMenu => return self.main_menu(tick),
             Stage::Creation => return self.creation_tick(tick, true),
@@ -1260,6 +1261,21 @@ impl Arena {
         }
     }
 
+    /// The sync point the pass waits at: where a live play's next tick is.
+    pub(crate) fn waits_at(&self) -> &'static str {
+        match (self.stage, self.modal) {
+            (Stage::MainMenu, _) => "button_wait",
+            (Stage::Creation, _) => self.creation_waits_at(),
+            (Stage::Game, Modal::World) => "play",
+            (Stage::Game, Modal::Save) => self.saving.as_ref().map_or("click", |s| s.wait.sync()),
+            (Stage::Game, Modal::Sheet) => "button_wait",
+            (Stage::Game, Modal::Automap) => "automap_wait",
+            (Stage::Game, Modal::Logbook) => "logbook_wait",
+            (Stage::Game, Modal::Camp) => self.camp_waits_at(),
+            (Stage::Game, Modal::GameMenu) => "click",
+        }
+    }
+
     /// The pass arrived at a gated wait, having polled it `polled` times and gone round it `passed`: whether the tick
     /// is there (Rrecreate D138: `Gates::arrives`). Its gate says so; else, once the pass polled the wait, when the
     /// original went round no more (`Tick::spun`) and read nothing in a later round: a device's change after the
@@ -1529,7 +1545,7 @@ struct Scene<'a> {
     /// The program's stage.
     stage: Stage,
     /// What the save screen drew in the pass, in order.
-    save_drawn: &'a [saving::Drawn],
+    drawn: &'a [drawn::Drawn],
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
     gauges: [u16; 6],
     /// The keys carried as the pass drew them.
@@ -1721,7 +1737,7 @@ impl rrc_runtime::present::Shows for Arena {
             modal: self.modal,
             began: self.began,
             stage: self.stage,
-            save_drawn: &self.save_drawn,
+            drawn: &self.drawn,
             gauges: self.gauges,
             keys: &self.keys_drawn,
             shown: &self.shown,
@@ -1751,6 +1767,21 @@ impl Arena {
         }
         .play(id, cell, tick);
     }
+}
+
+/// The pairs of colours a list's tables swap (DS:3992: 4 of them, a byte each way).
+const LIST_PAIRS: u32 = 0x3BA00 + 0x3992;
+
+/// A list's tables of colours (`+32472`, from the start-up with DS:3992's 4 pairs): each the colours as they
+/// are, then for each pair (a, b) the selected row's (DS:B80E) a to b, and the arrows' (DS:B90E) b to a.
+fn list_tables() -> ([u8; 256], [u8; 256]) {
+    let mut highlight: [u8; 256] = std::array::from_fn(|i| i as u8);
+    let mut normal = highlight;
+    for pair in rrc_runtime::original::program().bytes(LIST_PAIRS, 8).chunks_exact(2) {
+        highlight[usize::from(pair[0])] = pair[1];
+        normal[usize::from(pair[1])] = pair[0];
+    }
+    (highlight, normal)
 }
 
 /// The view's focal lengths (DS:CCF4, CCF6) and its centre's shift (DS:CB86): nothing writes them.
@@ -1791,6 +1822,15 @@ struct Screen {
     text_blink: u16,
     /// The pointer drawn on the screen itself, over the bar.
     screen_pointer: interface::ScreenPointer,
+    /// The text boxes by their tile sets, and the boxes a choice box drew with what was under them.
+    text_boxes: std::collections::BTreeMap<u32, interface::TextBox>,
+    kept: Vec<choice::Kept>,
+    /// The fonts by their names' places; the buffer a list box kept whole, and its list's and bar's regions.
+    fonts: std::collections::BTreeMap<u32, interface::Font>,
+    whole: Vec<u8>,
+    list_kept: Option<(choice::Kept, choice::Kept)>,
+    /// The buffer under the text box drawn last.
+    text_kept: Option<choice::Kept>,
     /// The game's pictures by name (the creatures' CFAs, the weapons'), read when first drawn.
     pictures: std::collections::BTreeMap<String, Vec<u8>>,
 }
@@ -1875,7 +1915,11 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             self.main_menu(scene, frame, true);
             return;
         }
-        if scene.stage != Stage::Game {
+        // The creation's screens: what their code drew.
+        if scene.stage == Stage::Creation {
+            for drawn in scene.drawn {
+                self.drawn(drawn, frame);
+            }
             return;
         }
         // A screen's poll (`wait_for_click`): the pointer drawn at the mouse (+077EC), the buffer the screen drew
@@ -1893,8 +1937,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 self.screen_pointer
                     .put(&mut frame.pixels, scene.bar.1, scene.bar.2);
             }
-            for drawn in scene.save_drawn {
-                self.save_drawn(drawn, frame);
+            for drawn in scene.drawn {
+                self.drawn(drawn, frame);
             }
             if scene.modal == Modal::World {
                 self.screen_pointer.take_off(&mut frame.pixels);
@@ -2120,9 +2164,12 @@ impl Screen {
         }
     }
 
-    /// What the save screen drew, as the original draws it (`saving::Drawn`).
-    fn save_drawn(&mut self, drawn: &saving::Drawn, frame: &mut rrc_runtime::present::Frame) {
-        use saving::Drawn;
+    /// What a screen drew, as the original draws it (`drawn::Drawn`).
+    fn drawn(&mut self, drawn: &drawn::Drawn, frame: &mut rrc_runtime::present::Frame) {
+        use drawn::Drawn;
+        if self.buffer.len() < view::WIDTH * 200 {
+            self.buffer.resize(view::WIDTH * 200, 0);
+        }
         let n = frame.pixels.len().min(self.buffer.len());
         let menu = self.menu.get_or_insert_with(interface::Menu::load);
         let font = menu.font();
@@ -2140,7 +2187,49 @@ impl Screen {
             Drawn::TakeOff => self.screen_pointer.take_off(&mut frame.pixels),
             &Drawn::Clear(x, y, w, h) => interface::fill(&mut self.buffer, x, y, w, h, 0),
             &Drawn::Keep(x, y, w, h) => {
-                self.edit_box = Some(interface::EditBox::keep(&self.buffer, (x, y), (w, h)));
+                self.edit_box = Some(interface::EditBox::keep(
+                    &self.buffer,
+                    (x, y),
+                    (w, h),
+                    interface::EDITED_FONT,
+                    interface::EDITED,
+                ));
+            }
+            &Drawn::EditorBox {
+                at,
+                size,
+                font,
+                colour,
+            } => {
+                self.edit_box = Some(interface::EditBox::keep(&self.buffer, at, size, font, colour));
+            }
+            Drawn::TextBox {
+                text,
+                flags,
+                padding,
+                font,
+                tiles,
+                colour,
+            } => {
+                let font = self
+                    .fonts
+                    .entry(*font)
+                    .or_insert_with(|| interface::Font::named(*font));
+                let clip = interface::SCREEN_CLIP;
+                let rect = interface::TextBox::rect(font, text, (0, 0), *flags, *padding, clip, 0, tiles.size);
+                self.text_kept = Some(choice::Kept::of(&self.buffer, rect));
+                let boxes = self
+                    .text_boxes
+                    .entry(tiles.name)
+                    .or_insert_with(|| interface::TextBox::of(*tiles));
+                // text_box leaves its flags in DS:A84C (`text_blink`).
+                (self.text_blink, _) =
+                    boxes.draw(&mut self.buffer, font, text, (0, 0), *flags, *padding, *colour, clip, 0);
+            }
+            Drawn::TextBoxEnd => {
+                if let Some(kept) = self.text_kept.take() {
+                    kept.put_back(&mut self.buffer);
+                }
             }
             Drawn::Text {
                 text,
@@ -2148,6 +2237,10 @@ impl Screen {
                 copied,
             } => {
                 if let Some(edit) = &self.edit_box {
+                    let font = self
+                        .fonts
+                        .entry(edit.font)
+                        .or_insert_with(|| interface::Font::named(edit.font));
                     edit.text(&mut self.buffer, font, text);
                 }
                 self.edited = (text.clone(), *cursor);
@@ -2161,6 +2254,10 @@ impl Screen {
                     if self.text_blink & 7 == 0
                         && let Some(edit) = &self.edit_box
                     {
+                        let font = self
+                            .fonts
+                            .entry(edit.font)
+                            .or_insert_with(|| interface::Font::named(edit.font));
                         edit.blink(&mut self.buffer, font, &self.edited.0, self.edited.1);
                     }
                     self.text_blink = self.text_blink.wrapping_add(1);
@@ -2168,13 +2265,79 @@ impl Screen {
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
             }
             Drawn::Arrow => self.text_blink = 0,
+            Drawn::Black => frame.palette.fill(0),
+            Drawn::Cleared => self.buffer.fill(0),
+            Drawn::Copied => frame.pixels[..n].copy_from_slice(&self.buffer[..n]),
+            Drawn::PointerOff => self.screen_pointer.take_off(&mut frame.pixels),
+            Drawn::Picture(name, flags) => {
+                interface::picture(&mut self.buffer, frame, name, *flags);
+            }
+            Drawn::Choice(b) => {
+                let boxes = self
+                    .text_boxes
+                    .entry(b.tiles.name)
+                    .or_insert_with(|| interface::TextBox::of(b.tiles));
+                (self.kept, self.text_blink) = b.draw(&mut self.buffer, boxes);
+            }
+            Drawn::ChoiceEnd => {
+                let kept = std::mem::take(&mut self.kept);
+                for k in kept.iter().skip(1).chain(kept.first()) {
+                    k.put_back(&mut self.buffer);
+                }
+            }
+            Drawn::PointerPoll(x, y) => {
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                self.screen_pointer.draw_on(&mut frame.pixels, *x, *y);
+            }
+            Drawn::KeepBuffer => self.whole = self.buffer.clone(),
+            Drawn::PutBackBuffer => {
+                let n = self.whole.len().min(self.buffer.len());
+                self.buffer[..n].copy_from_slice(&self.whole[..n]);
+            }
+            Drawn::Centred {
+                font,
+                text,
+                x,
+                y,
+                colour,
+            } => {
+                let font = self
+                    .fonts
+                    .entry(*font)
+                    .or_insert_with(|| interface::Font::named(*font));
+                font.centred(&mut self.buffer, text, *x, *y, *colour);
+            }
+            Drawn::ListOpen(spec) => {
+                self.list_kept = Some((
+                    choice::Kept::of(&self.buffer, spec.region(3)),
+                    choice::Kept::of(&self.buffer, spec.region(2)),
+                ));
+            }
+            Drawn::ListRows {
+                spec,
+                texts,
+                font,
+                colours,
+                rows,
+                thumb,
+            } => self.list_rows(*spec, (texts, *font, *colours), rows, thumb),
+            Drawn::ListEnd(spec) => {
+                if let Some((list, bar)) = self.list_kept.take() {
+                    if spec.flags() & 1 != 0 {
+                        list.put_back(&mut self.buffer);
+                    }
+                    if spec.region(2)[2] != 0 {
+                        bar.put_back(&mut self.buffer);
+                    }
+                }
+            }
             // +1730C: the box drawn into the buffer (+0965A: flags 4007h, padding 5, in DS:9288's colour), shown
             // through the dissolve (+16937, which ends as the buffer: left out) and copied (+09466).
             Drawn::Message(at, colour) => {
                 let text = rrc_runtime::original::program().bytes(*at, 256);
                 let text = &text[..text.iter().position(|&b| b == 0).unwrap_or(text.len())];
                 let boxes = self.text_box.get_or_insert_with(interface::TextBox::load);
-                self.text_blink = boxes.draw(
+                (self.text_blink, _) = boxes.draw(
                     &mut self.buffer,
                     font,
                     text,
@@ -2183,10 +2346,102 @@ impl Screen {
                     5,
                     *colour,
                     interface::SCREEN_CLIP,
+                    0,
                 );
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
             }
         }
+    }
+
+    /// `+31FE8`: the list's region put back, its rows from the top (left-aligned a column in, centred with the
+    /// spec's 1000h, from the right with 2000h), each in the spec's colour (+28h; past the texts' count +2Bh's); the
+    /// selected row remapped (`+32174`: DS:B80E), and the arrows (DS:B90E). Then the bar (`+3228F`): its region put
+    /// back, the thumb filled (+2Eh) and edged (+2Ch left and bottom, +2Dh right and top, `+07338`'s lines).
+    fn list_rows(
+        &mut self,
+        spec: listbox::Spec,
+        (texts, font, colours): (&[Vec<u8>], u32, [u8; 5]),
+        rows: &[u16],
+        thumb: &[u16],
+    ) {
+        let (highlight, normal) = list_tables();
+        let (highlight, normal) = (&highlight[..], &normal[..]);
+        let font = self
+            .fonts
+            .entry(font)
+            .or_insert_with(|| interface::Font::named(font));
+        let row = u16::from(font.byte(0));
+        let list = spec.region(3);
+        if let Some((kept, _)) = &self.list_kept {
+            kept.put_back(&mut self.buffer);
+        }
+        let r = |i: usize| rows.get(i).copied().unwrap_or(0);
+        let (shown, selected, top, total) = (r(0), r(1), r(2), r(3));
+        let mut colour = colours[0];
+        let mut left = texts.len();
+        if left == 0 {
+            colour = colours[1];
+        }
+        let flags = spec.flags();
+        let mut x = list[0];
+        if flags & 0x1000 != 0 {
+            x = x.wrapping_add(list[2] >> 1);
+        } else if flags & 0x2000 != 0 {
+            x = x.wrapping_add(list[2]);
+        }
+        if flags & 0x3000 == 0 {
+            x = x.wrapping_add(1);
+        }
+        let mut y = list[1].wrapping_add(1);
+        // +3213E: past the texts' count, +2Bh's colour.
+        let mut next = |colour: &mut u8| {
+            left = left.wrapping_sub(1);
+            if left == 0 {
+                *colour = colours[1];
+            }
+        };
+        for _ in 0..top {
+            next(&mut colour);
+        }
+        let n = total.wrapping_sub(top).min(shown);
+        for i in 0..usize::from(n) {
+            let text = texts.get(usize::from(top) + i).map_or(&[][..], Vec::as_slice);
+            if text.first() == Some(&9) {
+                unported("a list's text setting a colour of the palette (+32080)");
+            }
+            match flags & 0x3000 {
+                0x1000 => font.centred(&mut self.buffer, text, x, y, colour),
+                0x2000 => unported("a list's texts from the right (+09370)"),
+                _ => font.draw(&mut self.buffer, text, x, y, colour),
+            }
+            next(&mut colour);
+            y = y.wrapping_add(row);
+        }
+        let at = list[1]
+            .wrapping_add(1)
+            .wrapping_add(selected.wrapping_sub(top).wrapping_mul(row));
+        interface::remap(&mut self.buffer, [list[0], at, list[2], row], highlight);
+        for arrow in [spec.region(0), spec.region(1)] {
+            if arrow[2] != 0 {
+                interface::remap(&mut self.buffer, arrow, normal);
+            }
+        }
+        let bar = spec.region(2);
+        if bar[2] == 0 || thumb.len() < 4 {
+            return;
+        }
+        if let Some((_, kept)) = &self.list_kept {
+            kept.put_back(&mut self.buffer);
+        }
+        let (tx, ty, tw, th) = (thumb[0], thumb[1], thumb[2], thumb[3]);
+        interface::fill(&mut self.buffer, tx, ty, tw, th, colours[4]);
+        let bottom = ty.wrapping_add(th).wrapping_sub(1);
+        let (lit, shade) = (colours[2], colours[3]);
+        interface::line(&mut self.buffer, (tx, ty), (tx, bottom), lit);
+        interface::line(&mut self.buffer, (tx, bottom), (tx.wrapping_add(tw), bottom), lit);
+        let right = tx.wrapping_add(tw).wrapping_sub(1);
+        interface::line(&mut self.buffer, (right, bottom), (right, ty), shade);
+        interface::line(&mut self.buffer, (right, ty), (tx.wrapping_sub(1), ty), shade);
     }
 
     /// What the world's pass draws after the hotkeys: the compass at the pass's end angle, the pointer in the
