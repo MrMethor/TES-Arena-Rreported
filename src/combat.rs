@@ -40,6 +40,19 @@ pub struct Weapon {
     pub drawn: Option<(u8, u16)>,
 }
 
+impl Weapon {
+    /// `weapon_kind_follow` (+03C4C): the weapon drawn follows the readied one's type (unless a spell's picture
+    /// shows, or `player_flags` & 10h), its swing's frame 0; its picture read (the presentation's).
+    pub fn follow_type(&mut self, player_flags: u16) {
+        if self.r#type as u8 != self.kind && self.spell_shown < 0 && player_flags & 0x10 == 0 {
+            self.kind = self.r#type as u8;
+            if self.r#type >= 0 {
+                self.frame = 0;
+            }
+        }
+    }
+}
+
 /// What the weapon code sees and changes.
 pub struct Fighter<'a> {
     pub weapon: &'a mut Weapon,

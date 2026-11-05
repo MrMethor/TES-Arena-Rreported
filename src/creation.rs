@@ -20,7 +20,12 @@ const ITEMS: usize = 40;
 const KEYS: usize = 12;
 const NO_KEY: u8 = 0xC5;
 /// The player's block's bytes the start clears or sets (DS offsets, the carried `saved.engine`'s).
-const CLEARED: [std::ops::Range<usize>; 4] = [0x01A4..0x05C2, 0x0F76..0x0F81, 0x0E6E..0x0F12, 0x0F12..0x0FE2];
+const CLEARED: [std::ops::Range<usize>; 4] = [
+    0x01A4..0x05C2,
+    0x0F76..0x0F81,
+    0x0E6E..0x0F12,
+    0x0F12..0x0FE2,
+];
 /// "How do you wish\rto select your class?\r" (3276:3520), which `+08D14` (sprintf, no format in it) copies to
 /// DS:1044, the box's title; its letters (DS:3F6A, "GS") and options (DS:3F6D: Generate, Select).
 const CLASS_HOW: u32 = 0x32760 + 0x3520;
@@ -190,7 +195,9 @@ impl Arena {
             // original could go round them for ever. Ended, the comparison shows where.
             rounds += 1;
             if rounds > STEP_ROUNDS {
-                unported("the creation's pass going round its waits without end: it no longer follows the original");
+                unported(
+                    "the creation's pass going round its waits without end: it no longer follows the original",
+                );
                 return;
             }
             // A wait of its own: its rounds counted from its arrival.
@@ -200,11 +207,18 @@ impl Arena {
             // The screen of buttons counts its own arrivals (its round's start comes before its poll).
             if arrived && !matches!(self.creation, Creation::Attributes | Creation::Face) {
                 let sync = match self.creation {
-                    Creation::ClassHow | Creation::Gender | Creation::RaceConfirm | Creation::Keep => "choice_wait",
+                    Creation::ClassHow
+                    | Creation::Gender
+                    | Creation::RaceConfirm
+                    | Creation::Keep => "choice_wait",
                     Creation::Race => "region_wait",
                     Creation::Attributes | Creation::Face => "button_wait",
                     Creation::ClassList => "list_wait",
-                    Creation::Name => self.naming.running.as_ref().map_or("key", |r| r.wait.sync()),
+                    Creation::Name => self
+                        .naming
+                        .running
+                        .as_ref()
+                        .map_or("key", |r| r.wait.sync()),
                 };
                 if self.arrives(sync, tick, polls, passed) {
                     return;
@@ -246,11 +260,15 @@ impl Arena {
                             }
                         }
                         editor::Polled::Ended(editor::Edited::Cancelled) => {
-                            unported("the name's editor ended by Esc, which it doesn't let (pointer_drawn & 1000h)");
+                            unported(
+                                "the name's editor ended by Esc, which it doesn't let (pointer_drawn & 1000h)",
+                            );
                             return;
                         }
                         // +140C9: a name, the gender; none, the name again.
-                        editor::Polled::Ended(_) if running.editor.text().is_empty() => self.name(tick),
+                        editor::Polled::Ended(_) if running.editor.text().is_empty() => {
+                            self.name(tick)
+                        }
                         editor::Polled::Ended(_) => self.gender(tick),
                     }
                 }
@@ -442,7 +460,13 @@ impl Arena {
     /// `+16229`'s choice box, its title the confirmation (`+08D14` with the people's and the province's names).
     fn race_confirm(&self) -> ChoiceBox {
         let race = usize::from(self.player.record.race);
-        let mut b = ChoiceBox::in_program(0x1044, YES_NO_LETTERS, YES_NO_OPTIONS, SCREEN_CLIP, PARCHMENT);
+        let mut b = ChoiceBox::in_program(
+            0x1044,
+            YES_NO_LETTERS,
+            YES_NO_OPTIONS,
+            SCREEN_CLIP,
+            PARCHMENT,
+        );
         b.title = format_texts(
             &crate::choice::text(CONFIRM_TEXT),
             &[nth_text(PEOPLE_NAMES, race), nth_text(PROVINCE_NAMES, race)],
@@ -475,7 +499,11 @@ impl Arena {
         let health = r.max_hp.wrapping_add(r.health_bonus as u16);
         (r.hp, r.max_hp) = (health, health);
         for a in &mut r.attributes {
-            *a = if *a == 100 { 0xFF } else { crate::attributes::scale_up(i16::from(*a as i8)) as u8 };
+            *a = if *a == 100 {
+                0xFF
+            } else {
+                crate::attributes::scale_up(i16::from(*a as i8)) as u8
+            };
         }
         r.base_attributes = r.attributes;
     }
@@ -516,7 +544,11 @@ impl Arena {
     /// the face, DS:0FD4 the race's tens and the face (| 80h for a woman), both carried; then `+13DD8`'s end.
     fn face_chosen(&mut self, tick: &Tick) {
         if !self.creating.face_done {
-            self.creating.face = if self.creating.face == 9 { 0 } else { self.creating.face + 1 };
+            self.creating.face = if self.creating.face == 9 {
+                0
+            } else {
+                self.creating.face + 1
+            };
             self.face_screen(tick);
             return;
         }
@@ -527,19 +559,19 @@ impl Arena {
             portrait |= 0x80;
         }
         self.saved.set_engine_byte(PORTRAIT, portrait);
-        self.creation_end();
+        self.creation_end(tick);
     }
 
     /// `+13EBB`: `player_state` & ~10h, the pointer off (the presentation's), the palette black, the music stopped,
     /// DS:12BA 0, the record's flags | 4000h and its experience 700; the figure written away again (`+12ECF`:
     /// `input_flags` | 200h); then the main menu's `+0113E` on (the intro's cinematic).
-    fn creation_end(&mut self) {
+    fn creation_end(&mut self, tick: &Tick) {
         self.player.state &= !0x10;
         let r = &mut self.player.record;
         r.flags |= 0x4000;
         r.experience = 700;
         self.movement.input_flags |= 0x200;
-        unported("the new game's cinematic and the game's start (ACD.EXE+0113E: +1ED99, +2204C, +261E9, +00C66)");
+        self.start_new_game(tick);
     }
 }
 
@@ -575,12 +607,21 @@ fn format_texts(format: &[u8], texts: &[Vec<u8>]) -> Vec<u8> {
 }
 
 fn running_wait(naming: &Naming) -> editor::Wait {
-    naming.running.as_ref().map_or(editor::Wait::Key, |r| r.wait)
+    naming
+        .running
+        .as_ref()
+        .map_or(editor::Wait::Key, |r| r.wait)
 }
 
 /// `+140D1`'s choice box, of the creation's tiles.
 fn gender_box() -> ChoiceBox {
-    let mut b = ChoiceBox::in_program(0x1044, GENDER_LETTERS, GENDER_OPTIONS, SCREEN_CLIP, PARCHMENT);
+    let mut b = ChoiceBox::in_program(
+        0x1044,
+        GENDER_LETTERS,
+        GENDER_OPTIONS,
+        SCREEN_CLIP,
+        PARCHMENT,
+    );
     b.title = crate::choice::text(GENDER_TITLE);
     b
 }
@@ -632,4 +673,3 @@ mod tests {
         assert_eq!(b.options, [b"Generate\r".to_vec(), b"Select\r".to_vec()]);
     }
 }
-

@@ -28,15 +28,17 @@ mod creation;
 mod creatures;
 mod editor;
 mod encounters;
+mod inf;
 mod interface;
 mod items;
+mod listbox;
 mod live;
 mod location;
-mod listbox;
 mod logbook;
 mod main_menu;
 mod menus;
 mod movement;
+mod new_game;
 mod planes;
 mod polygons;
 mod random;
@@ -49,8 +51,8 @@ mod sheet;
 mod sound;
 mod startup;
 mod status;
-mod texts;
 mod template;
+mod texts;
 mod textures;
 mod travel;
 mod using;
@@ -222,6 +224,8 @@ struct Arena {
     /// under the last flat the view's hook kept it for.
     woken_flat: u8,
     drawn_flat_byte: u8,
+    /// `weather`: each of the 36 places' weather, rolled as a game starts (`+148F3`).
+    weather: Vec<u8>,
     level: Level,
     /// Where the program is (`+0102E`, the game's main): its main menu, the character's creation, or the game
     /// (`+00C66`, world_loop's). The port's own, unmapped: a transplant into the world is in the game.
@@ -538,6 +542,8 @@ struct Level {
     box_sides: Vec<u8>,
     /// The chasms' walls' textures (`chasm_walls`: the INF's `*DRYCHASM`, `*WETCHASM`, `*LAVACHASM`).
     chasm_walls: Vec<u8>,
+    /// `noon_light`: nonzero, the light noon's whatever the hour and no ceiling drawn (the INF's `*CEILING`).
+    noon_light: u8,
 }
 
 impl Arena {
@@ -830,13 +836,14 @@ impl Simulation for Arena {
     /// menu's screen of buttons (`main_menu.rs`) to its first poll.
     fn power_on(&mut self, tick: &Tick) {
         let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
-        let high = tick
-            .inputs
-            .at_site("ACD.EXE+09D6D")
-            .u16_at("bios_clock", 1);
+        let high = tick.inputs.at_site("ACD.EXE+09D6D").u16_at("bios_clock", 1);
         self.random.seed = (u32::from(high) << 16 | u32::from(low)) | 1;
         (self.random.pool_left, self.random.pool_size) = (0, 0);
-        let tail = tick.inputs.at_site("ACD.EXE+00126").bytes("command_line").to_vec();
+        let tail = tick
+            .inputs
+            .at_site("ACD.EXE+00126")
+            .bytes("command_line")
+            .to_vec();
         self.game_number(&tail);
         // +261FA, +261E9: the running game's files deleted, the new game's (*.65) copied to them.
         self.new_game_files();
@@ -880,12 +887,19 @@ impl Simulation for Arena {
 }
 
 impl Arena {
-    /// world_loop's pass from its top (+0A2B7) to its wait for the timer, or to a screen the hotkeys open.
+    /// world_loop's pass from its sync point (+0A446: the frame counted, the pass's tables cleared) to the next, or
+    /// to a screen the hotkeys open.
     fn world_pass(&mut self, tick: &Tick) {
+        self.clock.frames = self.clock.frames.wrapping_add(1);
+        self.from_top(tick);
+    }
+
+    /// world_loop's pass from its top (+0A2B7) to its wait for the timer, or to a screen the hotkeys open: a pass
+    /// from the sync point's after it, a level's first from world_loop's entry.
+    fn from_top(&mut self, tick: &Tick) {
         // The loop's top keeps the timer count (ACD.EXE+0A2B7, read after the sync point: the clock may
         // have ticked); the wait at the pass's end waits for the count to pass it.
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
-        self.clock.frames = self.clock.frames.wrapping_add(1);
         self.sounds.clear();
         // update_actors (ACD.EXE+01854, through the first ACD.EXE+0A8EF), from the view's position the
         // last pass left.
@@ -1048,6 +1062,16 @@ impl Arena {
         commands.slow_down();
         // +03F7E (a boat's flags: not ported), then the rest's pass (+15F75).
         self.rest_pass(tick);
+        // +048CF: `world_flags2` bit 0 the record's flags2 & 80h; the camera's light 320 (+048FB), or with the
+        // record's flags2 & 100h (a light spell) the spell's (DS:1020's record, +22h) × 256 + 200h.
+        self.flags.world2 &= !1;
+        if self.player.record.flags2 & 0x80 != 0 {
+            self.flags.world2 |= 1;
+        }
+        self.sight.light_radius = 0x140;
+        if self.player.record.flags2 & 0x100 != 0 {
+            unported("the camera's light from a light spell (ACD.EXE+048EC)");
+        }
         // The music (ACD.EXE+22E35, in the command keys before the weapon): in a dungeon it clears
         // creature_near, and a new level draws a track.
         if self.flags.world & 4 != 0 || self.level.location_kind == 4 {
@@ -1061,15 +1085,9 @@ impl Arena {
                 }
             }
         }
-        // +03C4C: the weapon drawn follows the readied one's type (unless a spell's picture shows, or
-        // player_flags & 10h), its swing's frame 0; its picture read (the presentation's).
-        let w = &mut self.weapon;
-        if w.r#type as u8 != w.kind && w.spell_shown < 0 && self.player.flags & 0x10 == 0 {
-            w.kind = w.r#type as u8;
-            if w.r#type >= 0 {
-                w.frame = 0;
-            }
-        }
+        // +0492C, then +05104 (not ported).
+        self.no_spells_icon();
+        self.weapon.follow_type(self.player.flags);
         // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
         Fighter {
             weapon: &mut self.weapon,
@@ -1129,7 +1147,9 @@ impl Arena {
             }
             commands::Hotkey::Rest => self.rest_key(tick).then_some(Modal::Camp),
             commands::Hotkey::Cast => {
-                unported("a spell cast: the player's spells chosen (+2A2FB) and cast (+2A40F), cast_spell +2598A");
+                unported(
+                    "a spell cast: the player's spells chosen (+2A2FB) and cast (+2A40F), cast_spell +2598A",
+                );
                 None
             }
             commands::Hotkey::Steal => {
@@ -1240,7 +1260,6 @@ impl Arena {
         }
     }
 
-
     /// The pass arrived at a gated wait, having polled it `polled` times and gone round it `passed`: whether the tick
     /// is there (Rrecreate D138: `Gates::arrives`). Its gate says so; else, once the pass polled the wait, when the
     /// original went round no more (`Tick::spun`) and read nothing in a later round: a device's change after the
@@ -1250,15 +1269,33 @@ impl Arena {
         self.gates.arrives(sync, &sources, tick, polled, passed)
     }
 
-    /// After a load, the level set up as one entered (`[CD42]`'s `+0468B`): the doors' states (DS:CD9E..), a
-    /// town's (`+050B9`), then `interface_redraw` (the world's setup set DS:0D39's bit 80h); then the location's
-    /// own (outdoors, `+00390`; not ported).
+    /// A level entered, after its load or a game's (`[CD42]`'s `+0468B`): the start-up's flats but the last 16 (the
+    /// hit effects') not solid to pass (their records' +3 | 4), a town's (`+050B9`), then `interface_redraw` (the
+    /// world's setup set DS:0D39's bit 80h); then the location's own (outdoors, `+00390`; not ported); indoors,
+    /// unless `player_flags` & 4000h, `walk_accel` 0 and the creatures' flats marked again (`+25EA0`).
     fn level_entered(&mut self) {
-        unported("the doors' states as a level is entered (ACD.EXE+0468B: DS:CD9E..)");
+        let start_flats = usize::from(self.level.flat_base.saturating_sub(16));
+        for record in self.level.flats.chunks_exact_mut(5).take(start_flats) {
+            record[3] |= 4;
+        }
+        if self.level.location_kind == 4 {
+            unported("a town's flats as a level is entered (ACD.EXE+050B9)");
+        }
         self.interface_redraw();
         if self.flags.world & 4 != 0 {
             unported("a level entered outdoors (ACD.EXE+046AF on)");
+            return;
         }
+        if self.player.flags & 0x4000 != 0 {
+            return;
+        }
+        if self.level.location_kind == 4 {
+            unported("a town entered (ACD.EXE+0476F: +05160, +0513A)");
+        }
+        unported("a dungeon entered: ACD.EXE+29C5C, +0081A");
+        self.movement.accel = 0;
+        self.creature_flats_marked();
+        unported("a dungeon entered: ACD.EXE+237D0, +1B8EC, +24330, +23ADC, +047D7, +0368E");
     }
 
     /// `interface_redraw` (+04DD6) when DS:0D39 changed: the interface is drawn again (the presentation's, not
@@ -1276,7 +1313,17 @@ impl Arena {
         self.mouse.x = layout[0].wrapping_add(layout[2]) >> 1;
         self.mouse.y = layout[4];
         self.flags.world |= 0x2000;
+        self.player.flags &= !8;
+        self.no_spells_icon();
         unported("the interface drawn again, its name, gauges and icons (ACD.EXE+04DD6)");
+    }
+
+    /// `+295DA`: `player_flags` 8 for a class that casts no spells (the record's +5 without 20h), its icon drawn
+    /// (the presentation's) as it is set.
+    fn no_spells_icon(&mut self) {
+        if self.player.record.class & 0x20 == 0 {
+            self.player.flags |= 8;
+        }
     }
 
     /// The world's pass after the hotkeys: the keys after them, the pick, the game's minute, to the wait.
@@ -1317,6 +1364,12 @@ impl Arena {
             flags: &mut self.flags,
         }
         .held_keys(tick);
+        // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day.
+        if self.flags.world & 4 != 0 {
+            unported("the light outdoors by the time of day (ACD.EXE+0039A)");
+        } else {
+            self.sight.light_levels = vec![0x0E, 0x0D, 0x0E];
+        }
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
         if self.calendar().minute_due(tick) {
             self.advance_minutes(tick, 1);
@@ -1335,6 +1388,10 @@ impl Arena {
             flags: &mut self.flags,
         }
         .speed_wait();
+        // +0A3F9 (+0A5D1): the clip the view's rectangle again, the horizon its middle row (`bob_height`, which the
+        // walk's steps moved).
+        let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        self.steps.bob = rect(1).wrapping_add(rect(3)) >> 1;
         // World_loop clears the view's pick before the sync point (ACD.EXE+0A414).
         self.view.pick = 0;
         self.seen = Seen {
@@ -2028,8 +2085,10 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 let bytes = rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), 80);
                 let text = &bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len())];
                 let menu = self.menu.get_or_insert_with(interface::Menu::load);
-                menu.font().centred(&mut self.buffer, text, 0xA0, 0x14, 0x70);
-                menu.font().centred(&mut self.buffer, text, 0xA1, 0x14, 0x9F);
+                menu.font()
+                    .centred(&mut self.buffer, text, 0xA0, 0x14, 0x70);
+                menu.font()
+                    .centred(&mut self.buffer, text, 0xA1, 0x14, 0x9F);
             }
         }
         // Then the hotkeys' game menu, drawn into the buffer: the pass waits in it for a click, whose polls

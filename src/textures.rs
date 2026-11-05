@@ -231,6 +231,14 @@ pub fn picture(name: &str) -> &'static [u8] {
 /// The start-up flats' names (DS:3B08: `+22014` reads them as flats 0 on, before the level's, `flat_base`).
 const START_FLATS: u32 = 0x3F508;
 
+/// How many start-up flats there are (`+0BED8` reads the list to an empty name): the level's flats' base.
+pub fn start_flats() -> usize {
+    let list = program().bytes(START_FLATS, 400);
+    list.split(|&b| b == 0)
+        .take_while(|name| !name.is_empty())
+        .count()
+}
+
 /// The name of start-up flat `n` (the hit effects', `bloodexp.cfa`...).
 pub fn start_flat(n: u8) -> Option<String> {
     let list = program().bytes(START_FLATS, 400);

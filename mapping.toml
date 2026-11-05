@@ -471,6 +471,10 @@ field = "held_items"
 at = "held_items"
 
 [[map]]
+field = "weather"
+at = "weather"
+
+[[map]]
 field = "woken_flat"
 at = "woken_flat"
 
@@ -547,6 +551,10 @@ at = "box_sides"
 [[map]]
 field = "level.chasm_walls"
 at = "chasm_walls"
+
+[[map]]
+field = "level.noon_light"
+at = "noon_light"
 
 [[map]]
 field = "view.faced"

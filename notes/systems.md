@@ -222,6 +222,47 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
 ## The command keys' smaller steps
 
 - `+048BE` clears `player_flags` 4000h every pass (a loaded SAVEENGN can bring it): the port's `slow_down`.
+- `+048CF`: `world_flags2` bit 0 the record's +1050 (flags2) & 80h; `light_radius` 140h, or with flags2 & 100h
+  (a light spell) DS:1020's record's +22h x 256 + 200h. `+0492C` (+295DA): `player_flags` | 8 for a class without
+  20h (no spells: C does nothing). `+04B84` (+00390): indoors `light_levels` 14, 13, 14; outdoors by
+  `time_of_day` (100h to 300h, its tables DS:3D46, DS:3D66; not ported).
+- world_loop's `+0A3F9` (+0A5D1): the clip the view's rectangle (DS:C39C) again, DS:C3D6 its middle column (plus
+  DS:CB86) and `bob_height` its middle row, to which the walk's steps add.
+
+## A new game and a level's load (`src/new_game.rs`, `src/inf.rs`; session `cell` from power-on)
+
+- The main menu's New game, after the creation (+0113E): the cinematic +1ED99 (template 578h), +2204C once (DS:3B07
+  bit 0): the creatures' records (8 of 20F0h bytes all, DS:1042), DS:1B94's 101 words (i x 28F5Ch's high words),
+  the clock (+013FC: 548D0h minutes, the date's words B7h, 8, 0, 0Ch, 0, the week 16h, +016F7), +03C4C, `weather`
+  (+148F3, DS:0A5A: 36 places, each by its climate DS:3532 and the month's season DS:3526 one of five, DS:3556),
+  the spells' files +2A381, `player_state` | 2000h, the start-up's flats +22014 (DS:3B08's names: `flat_base`
+  their count, 28); then +261E9, `player_flags` & 7FFFh, +0102E, +00C66 (start.mif, "Imperial Dungeons").
+- +00997 (a level's defaults: NORMAL.LGT, `dark_colours` 70h, `music_level` FFh, DS:CB84 0, `player_state` |
+  800h, the flags' bits cleared), +00AA9 (the buttons' release, `level_text_count` 0, +22B9B: `world_setup`,
+  `held_items` and DS:0F88 FFh; +01776: the actors' flags 4000h, C000h from 15; +03503 the automap's files), then
+  world_loop, whose entry (+0A26F) loads the level (+0A4ED: `load_level` from DS:C37F unless DS:CD5E, a loader of
+  its own, or `#`); world_setup set DS:CD2A (+04632), DS:CD2E (+04531) and DS:CD42 (`level_entered`).
+- `load_level` (+0E880): the MIF's MHDR (61 bytes, `level_header`: +2 and +10 the starts' x and y, +18 the level
+  index, +21 the width, +23 the depth), DS:BB0B the next level (FFh none), past `level_number` LEVLs (+0EB88), the
+  level's chunks (`read_level_chunks` +0E930, to a LEVL or the end): LOCK (DS:C624, 3 bytes each), TRIG (DS:C766, 4
+  each), TARG (DS:C6E5, 2 each), TEXT (EMS at `texts_offset`), LITE (DS:BC90, 6 each), FLOR and MAP1 (+0EAE4:
+  a u16 size, LZHUF, the header's width x depth words into 128-word rows, FLOR's plus the page frame's segment
+  E000h; +0F321 fills the rest with E000h, MAP1's too), MAP2 (`world_flags` | 4), NAME (DS:C294), INFO (the INF's
+  name into DS:E2BE, DS:CB84 then it). The view at the first start unless `world_flags2` & 200h.
+- The INF (+0EC03): DS:C2B5 its name; `box_heights` from DS:CC04 (x C0h/256 outdoors); +0F366 marks the textures
+  and flats the map uses (DS:A29E..: with `world_flags2` & 400h only those are read again); `flat_records` (DS:CD9E,
+  790 bytes) 0; DS:8FAA's page entries 0; `exit_walls` FFh; DS:C934..C994 FFh (the `*ITEM` kinds); DS:C867 (the
+  sounds by number) and `special_walls` FFh; the light tables in each texture page (+0B174). Then its text
+  (+0742C into DS:BA54): `+0F1DE` past blanks and `#` comments; a section by its 4th letter (A flats, U sounds, X
+  texts; O floors and L walls set DS:C8EF's bit 7: how +0F15C turns a texture, +07706 or +0B15B); a `*` keyword
+  (DS:E35B: CEILING +0EF7A, DRYCHASM, WETCHASM, LAVACHASM `chasm_walls`, LEVELUP, LEVELDOWN `exit_walls`, MENU n
+  `special_walls`, BOXSIDE n `box_sides` DS:CB49, BOXCAP n `box_caps` DS:CB39, TOP n DS:CD06): each the next
+  texture's number (DS:A86A, from 1), others (DOOR, TRANS...) skipped; a texture's file (+0F0BC: as many as its
+  4 KB reads, or with `world_flags2` & 400h an IMG's 1 and a SET's `#n` unless marked). `@FLATS` (+0ED0D): a flat
+  line (+0F22D) its record at `flat_base` + DS:A86C (Y +0, H +1, N +2, F +3, any other letter +4), `*ITEM n` DS:C934 +
+  n the next flat's number; then the flats' pictures (+0BED8: DS:CA97 + n their frame counts, `flat_pictures`'
+  +894 the next free flat). `@SOUND` (+0EDAD): DS:C867[n] the sound's index, the hook DS:CD4A. `@TEXT` (+0EE13): the
+  texts into EMS, `*TEXT n` DS:C8A7[n]. At the end DS:CD2E's tasks, DS:CB84 0.
 
 ## The tools' traps
 

@@ -71,10 +71,8 @@ impl Calendar<'_> {
 
     /// ACD.EXE+01459's end: the light's time and the week.
     pub fn after_minute(&mut self) {
-        // ACD.EXE+016F7 (DS:CB5C, which fixes it at noon, is clear).
+        light(self.clock, self.level.noon_light != 0);
         let m = self.clock.minutes;
-        self.clock.day_cycle = (m / 1440) as u16 & 0x1F;
-        self.clock.time_of_day = (((m % 1440) << 10) / 1440) as u16;
         let week = (m / 10080) as u8;
         if week != self.clock.week {
             self.clock.week = week;
@@ -227,6 +225,14 @@ impl Calendar<'_> {
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.
+/// ACD.EXE+016F7: the light's time from the minutes: the day in a cycle of 32, the time of the day in 1024ths; at a
+/// level's `noon_light` (the INF's `*CEILING`), the first day's noon (720 minutes).
+pub fn light(clock: &mut Clock, noon: bool) {
+    let m = if noon { 720 } else { clock.minutes };
+    clock.day_cycle = (m / 1440) as u16 & 0x1F;
+    clock.time_of_day = (((m % 1440) << 10) / 1440) as u16;
+}
+
 fn unported(what: &str) {
     rrc_runtime::note(what);
 }

@@ -1,0 +1,338 @@
+//! A new game's start, the character made (the main menu's `+0113E` on): the story's cinematic (`+1ED99`), the
+//! first game's set-up (`+2204C`: the clock, the provinces' weather), the new game's files (`+261E9`), then the game
+//! (`+00C66`): the start dungeon's defaults (`+00997`), its load (`+00AA9`, world_loop's entry `+0A26F`, `+0A4ED`,
+//! `load_level` `+0E880` reading START.MIF), to world_loop's first pass.
+
+use rrc_runtime::Tick;
+use rrc_runtime::original::program;
+
+use crate::{Arena, Stage, unported};
+
+/// The cinematic's template (#1400): the story's text over its FLC.
+const STORY_TEMPLATE: u16 = 0x578;
+/// The new game's start: the clock (`+013FC`): the minutes and the date's words (the year's as the original has
+/// it: the next minute's date makes it the year again), the week.
+const START_MINUTES: u32 = 0x548D0;
+const START_DATE: [u16; 5] = [0xB7, 8, 0, 0x0C, 0];
+const START_WEEK: u8 = 0x16;
+/// The start dungeon (DS:4BD1): its MIF.
+const START_LEVEL: &[u8] = b"start.mif";
+/// The program's data segment's base in the image (DS:0).
+const DS: u32 = 0x3BA00;
+/// `+148F3`'s tables: each month's season (DS:3526), the 36 provinces' climates (DS:3532), and by climate the
+/// weathers (DS:3556: a word, the five of each season after another).
+const SEASONS: u32 = DS + 0x3526;
+const CLIMATES: u32 = DS + 0x3532;
+const WEATHERS: u32 = DS + 0x3556;
+/// The weathers' places: 36 provinces' and cities' (DS:0A5A).
+const PLACES: usize = 36;
+/// The page frame's segment (DS:9030): the floor's words are its offsets, and the rows past a level's are it.
+const PAGE_FRAME: u16 = 0xE000;
+/// A level's map rows: 128 cells.
+const ROW: usize = 128;
+/// A creature's record's items (its +110: 40 of 19 bytes).
+const CREATURE_ITEMS: usize = 40;
+
+impl Arena {
+    /// `+13EBB`'s end: the main menu's `+0113E` on, to the world's first pass.
+    pub(crate) fn start_new_game(&mut self, tick: &Tick) {
+        // +0113E: DS:803C 0 (the cinematic's music let play), pointer_drawn's (the presentation's), DS:9288 2Fh.
+        self.cinematic(STORY_TEMPLATE);
+        self.player.state &= !4;
+        self.first_game();
+        // +261E9: the running game's files the new game's, its slot the game's number.
+        self.new_game_files();
+        self.player.flags &= 0x7FFF;
+        // +0102E: DS:CB8A the page frame, the music stopped (+2FE28); then +00C66.
+        self.start_game(tick);
+    }
+
+    /// `+1ED99`: the template `key` (`+2F969`), DS:137E 0, `minute_timers`' word at +2 the key, DS:101C 0, its text
+    /// (`+1BCB4` with AX 2: a variant rolled), the FLC played with it (`+23040`: its waits have no sync point, the
+    /// presentation's), the music again (`+04EFD`, `+264EF`: not ported).
+    fn cinematic(&mut self, key: u16) {
+        let t = &mut self.clock.minute_timers;
+        if t.len() >= 4 {
+            t[2..4].copy_from_slice(&key.to_le_bytes());
+        }
+        let _ = self.template_variant(key);
+        unported("the cinematic's FLC and the music after it (ACD.EXE+23040, +04EFD, +264EF)");
+    }
+
+    /// `+2204C`, the first game (DS:3B07 & 1, then set): the allocations (the creatures' records: 8, all 0), the
+    /// table at DS:1B94 (unmapped), the clock (`+013FC`), the weapon's kind (`+03C4C`), the weather (`+148F3`), the
+    /// spells' files (`+2A381`: not ported), `player_state` | 2000h, the start-up's flats (`+22014`: not ported),
+    /// DS:CD00 FFFFh.
+    fn first_game(&mut self) {
+        let record = crate::Creature {
+            items: vec![Default::default(); CREATURE_ITEMS],
+            ..Default::default()
+        };
+        self.creatures = Some(vec![record; 8]);
+        self.clock.minutes = START_MINUTES;
+        self.clock.date = START_DATE.to_vec();
+        self.clock.week = START_WEEK;
+        crate::calendar::light(&mut self.clock, self.level.noon_light != 0);
+        self.weapon.follow_type(self.player.flags);
+        self.weather();
+        unported("the spells' files (ACD.EXE+2A381: SPELLS.64, SPELLSG.64)");
+        self.player.state |= 0x2000;
+        // +22014: the start-up's flats read (their pictures the presentation's), the level's after them.
+        self.level.flat_base = crate::textures::start_flats() as u16;
+    }
+
+    /// `+148F3`: each of the 36 places' weather, by its climate and the season (`+14C16`: the month, DS:3526's):
+    /// a roll of 100 (`+161D2`), above 89 the fifth, above 69 the fourth, below 10 the first, below 30 the second,
+    /// else the third.
+    fn weather(&mut self) {
+        let p = program();
+        let year = self.clock.minutes % 518_400;
+        let month = (year / 43_200).min(12);
+        let season = u32::from(p.bytes(SEASONS + month, 1)[0]);
+        let climates = p.bytes(CLIMATES, PLACES);
+        let mut weather = Vec::with_capacity(PLACES);
+        for &climate in climates {
+            let at = p.u16s(WEATHERS + 2 * u32::from(climate), 1)[0];
+            let five = p.bytes(DS + u32::from(at) + 5 * season, 5);
+            let r = crate::attributes::roll(&mut self.random, 100);
+            // In the original's order: above 89, above 69, below 10, below 30.
+            let pick = if r > 89 {
+                4
+            } else if r > 69 {
+                3
+            } else if r < 10 {
+                0
+            } else if r < 30 {
+                1
+            } else {
+                2
+            };
+            weather.push(five[pick]);
+        }
+        self.weather = weather;
+    }
+
+    /// `+00C66`: the task lists (`+00B4F`: world_loop's), `level_file_name` the start dungeon's MIF and DS:0A22 its
+    /// name ("Imperial Dungeons", unmapped), `world_flags` & 7FFBh, `location_kind` 2, `level_number` 0,
+    /// `options` | 1 (a new game's: +00C98 takes it back as the level is left); then `+00997`.
+    fn start_game(&mut self, tick: &Tick) {
+        let name = &mut self.level.file_name;
+        name.resize(name.len().max(START_LEVEL.len() + 1), 0);
+        name[..START_LEVEL.len()].copy_from_slice(START_LEVEL);
+        name[START_LEVEL.len()] = 0;
+        self.flags.world &= 0x7FFB;
+        self.level.location_kind = 2;
+        self.level.number = 0;
+        self.shake.options |= 1;
+        self.level_defaults(tick);
+    }
+
+    /// `+00997`: the light's tables (`+00B89`: NORMAL.LGT, the presentation's), DS:0F81 0, DS:C8FC 0Dh, DS:C8FD 2,
+    /// `player_state` | 800h, `world_flags` & 7FFBh, `world_flags2` & FDFFh, `dark_colours` 70h, DS:CB84 0 (the
+    /// INF none yet), `music_level` FFh, DS:430E 0; then `+00AA9`.
+    fn level_defaults(&mut self, tick: &Tick) {
+        self.player.state |= 0x800;
+        self.flags.world &= 0x7FFB;
+        self.flags.world2 &= 0xFDFF;
+        self.sight.dark = vec![0x70, 0x70];
+        self.music.level = 0xFF;
+        self.enter_level(tick);
+    }
+
+    /// `+00AA9`: the buttons let go (`+08FC4`), `interface_state` | 80h, `level_text_count` 0, DS:C37F the level's
+    /// MIF; `+22B9B`: the weapon's frame 0, DS:C38C 0, `world_setup`, `+05D70`, the held items none (and DS:0F88's
+    /// 32 words); the actors' flags (`+01776`); the automap's files (`+03503`: not ported); then world_loop.
+    fn enter_level(&mut self, tick: &Tick) {
+        if !self.release_buttons(tick, 0xFF) {
+            return;
+        }
+        self.level.text_count = 0;
+        self.weapon.frame = 0;
+        self.world_setup();
+        self.held_items.iter_mut().for_each(|b| *b = 0xFF);
+        // +01776: each actor gone (4000h), the 8 enemies' from the 15th also not drawn (8000h).
+        for (i, actor) in self.actors.iter_mut().enumerate() {
+            actor.flags = if i < crate::creatures::ENEMIES {
+                0x4000
+            } else {
+                0xC000
+            };
+        }
+        unported("the automap's files as a level is entered (ACD.EXE+03503)");
+        self.world_entry(tick);
+    }
+
+    /// world_loop's entry (`+0A26F`): `timer_count` 0, DS:D80A FF9Ch and `wall_height` 100, `max_walk_speed`
+    /// DS:C390's, the view's height 60; the view's rectangle (`+0A5D1`, the presentation's); the level (`+0A4ED`);
+    /// its INF (`+0EC03`); the doors (`+0A8EF` with DS:CD42: `level_entered`); the player where the view is; the
+    /// first pass from the loop's top.
+    fn world_entry(&mut self, tick: &Tick) {
+        tick.inputs.write("timer_count", 0, &[0, 0]);
+        self.level.wall_height = 100;
+        unported("world_loop's walk speed from DS:C390 (ACD.EXE+0A281)");
+        self.moved.z = 60;
+        self.level_load(tick);
+        self.read_inf();
+        // DS:CD42's task, which world_setup set.
+        self.level_entered();
+        self.player.position.x = self.moved.x;
+        self.player.position.z = self.moved.z;
+        self.player.position.y = self.moved.y;
+        self.stage = Stage::Game;
+        self.from_top(tick);
+    }
+
+    /// `+0A4ED`: `floor_limit` the page frame's C00h on (its water and lava), DS:C2C2's 32 words FFFFh, the rain
+    /// (`+0E322`: none but in DS:BB09's 82h), DS:? 60h words 8000h (`+0E122`), `liquid_seen` 1, the water's
+    /// animation, the view's tables (`+0A561`, `+0DA8E`); then, without a loader of the level's own (DS:CD5E),
+    /// `load_level` from DS:C37F, unless it begins with `#`; then DS:CD2A's task and `+0E5C9`.
+    fn level_load(&mut self, tick: &Tick) {
+        self.level.floor_limit = PAGE_FRAME + 0xC00;
+        self.sight.liquid = 1;
+        unported(
+            "the level's view tables and the rain (ACD.EXE+0E322, +0E122, +0DFDB, +0A561, +0DA8E)",
+        );
+        self.load_level();
+        self.dungeon_loaded(tick);
+        unported("+0E5C9 as a level is loaded");
+    }
+
+    /// DS:CD2A's task, which world_setup set (`+04632`): `world_flags` | 1 for a race 6 or a class C9h (the player's
+    /// record's +4, +5), DS:42B9 0, the music (`+231F9` outdoors, unless `player_state` & 800h; else the palette:
+    /// the presentation's), `minute_start` the clock's count.
+    fn dungeon_loaded(&mut self, tick: &Tick) {
+        let r = &self.player.record;
+        if r.class == 0xC9 || r.race == 6 {
+            self.flags.world |= 1;
+        }
+        let outdoors = self.flags.world2 & 0x200 != 0 || self.flags.world & 4 != 0;
+        if self.player.state & 0x800 == 0 && outdoors {
+            unported("the music as a level outdoors is loaded (ACD.EXE+231F9)");
+        }
+        self.clock.minute_start = tick.inputs.at_site("ACD.EXE+04684").u16("timer_count");
+    }
+
+    /// `load_level` (`+0E880`): the level's MIF (`level_file_name`) opened, DS:C765 0, DS:BC90's 0x600 bytes 0 (the
+    /// lights), the map's and the floor's segments; its MHDR into `level_header`, `level_number` its +18 (DS:BB0B's
+    /// next level none: FFh); the level's chunks (`read_level_chunks`, past its `LEVL`s to the level's: `+0EB88`);
+    /// then the view where MHDR's first start is (its +2 and +10), unless outdoors (`world_flags2` & 200h).
+    fn load_level(&mut self) {
+        let name = crate::texts::name(&self.level.file_name);
+        let mif = match crate::texts::game_file(&name) {
+            Ok(mif) => mif,
+            Err(e) => {
+                unported(&format!("the level's MIF: {e}"));
+                return;
+            }
+        };
+        let chunks = chunks(&mif);
+        let mut chunks = chunks.iter();
+        let Some((b"MHDR", header)) = chunks.next().map(|(t, b)| (t, b)) else {
+            unported("a MIF that doesn't begin with its MHDR");
+            return;
+        };
+        let header_len = self.level.header.len();
+        self.level.header = header.clone();
+        self.level.header.resize(header_len.max(61), 0);
+        self.level.number = self.level.header[18];
+        let width = usize::from(crate::header_word(&self.level, 21));
+        let depth = usize::from(crate::header_word(&self.level, 23));
+        // +0EB88: past `level_number` LEVLs (each its tag and length read, then skipped), into the level's.
+        let mut levels = chunks.filter(|(tag, _)| tag == b"LEVL");
+        let Some((_, levl)) = levels.nth(usize::from(self.level.number)) else {
+            unported("a MIF without the level's LEVL");
+            return;
+        };
+        for (tag, body) in self::chunks(levl) {
+            self.level_chunk(&tag, &body, width, depth);
+        }
+        unported("the MIF's file let go (ACD.EXE+06766)");
+        if self.flags.world2 & 0x200 == 0 {
+            self.moved.x = crate::header_word(&self.level, 2);
+            self.moved.y = crate::header_word(&self.level, 10);
+        }
+    }
+
+    /// `read_level_chunks`' chunk: LOCK the locks (3 bytes each), TRIG the texts' cells (4 bytes each), TARG
+    /// DS:C6E5 (2 bytes each), TEXT the texts in EMS, LITE the lights (6 bytes each), FLOR the floor, MAP1 the map,
+    /// MAP2 the second map (`world_flags` | 4), NAME DS:C294, INFO the INF's name (DS:E2BE, unless DS:CB84 has one);
+    /// any other skipped.
+    fn level_chunk(&mut self, tag: &[u8], body: &[u8], width: usize, depth: usize) {
+        let into = |to: &mut Vec<u8>| {
+            let n = body.len().min(to.len());
+            to[..n].copy_from_slice(&body[..n]);
+        };
+        match tag {
+            b"LOCK" => {
+                into(&mut self.level.locks);
+                self.level.lock_count = (body.len() / 3) as u8;
+            }
+            b"TRIG" => {
+                let words = body.len() / 2;
+                for (i, w) in body
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .take(words.min(self.level.texts.len()))
+                    .enumerate()
+                {
+                    self.level.texts[i] = u16::from_le_bytes(*w);
+                }
+                self.level.text_count = (body.len() >> 2) as u8;
+            }
+            b"LITE" => {
+                unported("the level's lights (DS:BC90)");
+                self.level.light_count = (body.len() / 6) as u16;
+            }
+            b"FLOR" => self.floor = Some(map_layer(body, PAGE_FRAME, width, depth)),
+            b"MAP1" => self.map = Some(map_layer(body, 0, width, depth)),
+            b"MAP2" => {
+                self.flags.world |= 4;
+                unported("the level's second map (MAP2)");
+            }
+            b"TARG" | b"TEXT" => unported("a MIF's TARG or TEXT chunk"),
+            _ => {}
+        }
+    }
+}
+
+/// A MIF's chunks: a tag of 4 bytes, a u16 length, the body.
+fn chunks(bytes: &[u8]) -> Vec<([u8; 4], Vec<u8>)> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at + 6 <= bytes.len() {
+        let tag = [bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]];
+        let len = usize::from(u16::from_le_bytes([bytes[at + 4], bytes[at + 5]]));
+        let body = bytes
+            .get(at + 6..at + 6 + len)
+            .unwrap_or(&bytes[at + 6..])
+            .to_vec();
+        out.push((tag, body));
+        at += 6 + len;
+    }
+    out
+}
+
+/// `+0EAE4` and `+0F321`: a map's layer: its size, then LZHUF, `width` words a row for `depth` rows, each word `add`
+/// more, into rows of 128; the rest of each row and the rows past the depth the page frame's segment.
+fn map_layer(body: &[u8], add: u16, width: usize, depth: usize) -> Vec<u16> {
+    let size = usize::from(u16::from_le_bytes([
+        body.first().copied().unwrap_or(0),
+        body.get(1).copied().unwrap_or(0),
+    ]));
+    let bytes = rrc_runtime::codecs::lzhuf(body.get(2..).unwrap_or(&[]), size);
+    let words: Vec<u16> = bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&w| u16::from_le_bytes(w))
+        .collect();
+    let mut layer = vec![PAGE_FRAME; ROW * ROW];
+    for row in 0..depth.min(ROW) {
+        for x in 0..width.min(ROW) {
+            let word = words.get(row * width + x).copied().unwrap_or(0);
+            layer[row * ROW + x] = word.wrapping_add(add);
+        }
+    }
+    layer
+}

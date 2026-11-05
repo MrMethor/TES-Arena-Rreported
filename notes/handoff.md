@@ -74,8 +74,8 @@ only their checks run. A rest at the cell session's end is refused (a rat is act
 from cell's tick 431.
 
 **The power-on stretch (2026-11-05):** `rrc compare cell --fields` (Rrecreate D136: the mapped fields alone,
-not the screens the port doesn't draw yet) runs the port from power-on and matches every mapped field through
-tick 94, the whole creation (without `--fields` it stops at tick 2's screen; tick 1's screen and sound
+not the screens the port doesn't draw yet) runs the port from power-on and matches every mapped field at all
+750 ticks: the creation, the new game's start and the start dungeon's play (without `--fields` it stops at tick 2's screen; tick 1's screen and sound
 match). Cell's ticks now (750: `list_wait` and `region_wait` added): 1 the main menu; 2-3 how the class is chosen;
 4-9 the classes' list; 10-22 the name's keys, 23-24 Enter's release; 25-27 the gender; 28-31 the provinces' map
 (`region_wait`); 32-34 the race's confirmation; 35-37 the attributes' screen (`button_wait`); 38-40 kept? (Yes,
@@ -131,19 +131,34 @@ What it took:
 - The face (+14505: a message box, a screen of two buttons, the portrait for the next of ten, Done +14600; the
   record's +6Bh and DS:0FD4, carried), the caster's spells (+144EE), +13DD8's end (`player_state` & ~10h, the
   flags | 4000h, experience 700, `input_flags` | 200h).
-- Next, the pass from tick 94 to the world's first (95): the main menu's +0113E on: the cinematic (+1ED99:
-  `minute_timers`' word 578h, the story's template #1400 with its roll, +23040 plays its FLC with the text; its
-  waits have no sync point and read the clock 80 million times, the late reads say when), +2204C (the first
-  game's set-up: allocations, the table at DS:1B94, `player_state` | 2000h), +261E9, and the game (+00C66:
-  `location_kind` 2, `level_number` 0, +00997: the level's defaults, then +00AA9: the start dungeon loaded,
-  `world_setup` +22946 with +22B9B, +01776, +03503, then `world_loop`'s first pass to its sync point). The load
-  from the MIF and INF is the next big piece (setup.rs has `world_setup`'s part for a saved game's load).
+- The new game's start (`new_game.rs`, the pass from tick 94 to 95): the cinematic's state (+1ED99: `minute_timers`'
+  word 578h, template #1400's roll; its FLC is the presentation's, its waits have no sync point), the first game
+  (+2204C: the creatures' 8 records of 40 items, the clock +013FC, `weapon_kind_follow`, the 36 places' `weather`
+  +148F3, named and mapped; `flat_base` the start-up's flats' count, +22014), +261E9, then the game (+00C66:
+  `level_file_name` start.mif, `location_kind` 2, `level_number` 0; +00997's defaults; +00AA9: the release,
+  `world_setup`, the held items, the actors' flags +01776; world_loop's entry +0A26F: `timer_count` 0 written,
+  `wall_height` 100, the view's height 60; +0A4ED: `floor_limit`, `liquid_seen`, `load_level` +0E880 reading the
+  MIF's MHDR and its LEVL's chunks (LOCK, TRIG, MAP1, FLOR: LZHUF rows of the header's width, FLOR's words the page
+  frame's offsets E000h on, the rest of the 128 x 128 E000h), DS:CD2A's task +04632 (`world_flags` 1, the
+  minute's start); the INF; `level_entered` (DS:CD42's); the first pass from the loop's top (`from_top`: the
+  frame is counted at the sync point, +0A446, so a level's first pass doesn't).
+- The INF (`inf.rs`, +0EC03, for the logic): the platforms' heights (DS:CC04's), the flats' records (`@FLATS`'
+  options), `*ITEM n` the next flat's kind (`level_flat_kinds`, `gone_state` its third, `level_creature_flats`
+  from 32), the walls' keywords (the next texture's number, numbered through `@FLOORS` and `@WALLS`), `*CEILING`
+  (the walls' height, the heights' scale, `noon_light` named and mapped: +016F7's noon); its end's task (+04531,
+  +25EA0): the creatures' flats marked in the map (bit 9).
+- Found on the way, in every pass: command_keys' camera light (+048FB: 320, a light spell's not ported) and
+  `world_flags2` bit 0, the light levels indoors (+00390: 14, 13, 14), the no-spells flag (+295DA: `player_flags`
+  8 for a class without 20h, in `interface_redraw` and each pass), the horizon (`bob_height`, +0A3F9: the view's
+  middle row again). The transplanted sessions had them from the original; from power-on they had to be ported.
+  `level_entered` does the start-up's flats' records (+3 | 4) and, in a dungeon, `walk_accel` 0 and +25EA0 again.
 - The carried memory from power-on is the image's now (Rrecreate D137); `rrc watch --chain N` shows a write's
   callers deeper than three (a pass too big for `rrc pass`'s log, as the attributes' 15 million calls).
 
 **Next:**
-1. The power-on stretch (title, main menu, load, the character's creation), which `cell` passes before tick 85.
-   A character made there as a caster, with a potion, gives the sessions that spells (`cast_spell` +2598A: the
+1. From power-on, the rest of what `level_entered` does in a dungeon (+29C5C, +0081A, +237D0, +1B8EC, +24330,
+   +23ADC, +047D7), the load from the main menu (+0117E), and a session made from power-on with a caster: a
+   character made there as a caster, with a potion, gives the sessions that spells (`cast_spell` +2598A: the
    choice +2A2FB, the cast +2A40F, the spells +2A381), the use list (+25B18, +31C30) and using an item (+19427:
    +23991, +2393A, +2A4B3) need; stealing (+200B7) needs an NPC (a town).
 2. Rest's untested paths, as a session reaches them: "You don't need to rest.", a click in the choice box, Esc in
