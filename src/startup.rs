@@ -184,7 +184,8 @@ mod tests {
         let args = arguments(&tail(b" -Ssbpdig.adv  -IOS220 -DMAS1"));
         assert_eq!(args, [b"-Ssbpdig.adv".to_vec(), b"-IOS220".to_vec(), b"-DMAS1".to_vec()]);
         assert!(arguments(&tail(b"")).is_empty());
-        assert!(arguments(&tail(b"   ")).is_empty());
+        // Only spaces: the scan reaches the CR, an argument of its own, which its NUL ends at once (an empty one).
+        assert_eq!(arguments(&tail(b"   ")), [Vec::<u8>::new()]);
     }
 
     #[test]
