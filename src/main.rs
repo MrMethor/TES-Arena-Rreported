@@ -27,6 +27,7 @@ mod encounters;
 mod interface;
 mod items;
 mod live;
+mod location;
 mod logbook;
 mod menus;
 mod movement;
@@ -780,45 +781,23 @@ fn gate_sources(sync: &str) -> &'static [String] {
 
 impl Simulation for Arena {
     /// The port starts from a transplant of the original (the dungeon's state at a tick).
-    /// Power-on to the main menu's first poll (the first sync point hit, `button_wait`): what the start-up leaves.
-    /// The program's own initial data (the time of day's 256, the mouse mover's 77Eh: the loader copies them in);
-    /// the actors free (flags 4000h), the player's 40 item slots, the date's parts and the minute's timers, none set
-    /// yet; `+15391`: no game's number on the command line (DS:472C's text, which Clockwork's runs don't give),
-    /// so 40h, the running game's, for the game and the save slot.
+    /// From power-on, the state starts from the program's own initial data (Rrecreate D135): the speeds, the
+    /// mouse's bounds, the actors' and hit effects' free flags, the time of day... as the loader leaves them.
+    const INITIAL_DATA: bool = true;
+
+    /// Power-on: the program in its main menu (the first sync point hit, `button_wait`), over the image's data.
     fn start() -> Arena {
-        let program = rrc_runtime::original::program();
-        let word = |at: u32| program.u16s(at, 1)[0];
-        let mut arena = Arena {
+        Arena {
             stage: Stage::MainMenu,
             ..Arena::default()
-        };
-        arena.clock.time_of_day = word(TIME_OF_DAY);
-        arena.movement.mouse_mover = word(MOUSE_MOVER);
-        // More of the program's initial data: the walk's and the turn's speeds, no spell's picture, the gone state,
-        // the hit effects free, the mouse's bounds (0 to 319, 0 to 199).
-        arena.movement.max_speed = word(0x486BE);
-        arena.movement.turn_speed = word(0x47D92);
-        arena.weapon.spell_shown = program.bytes(0x43980, 1)[0] as i8;
-        arena.level.gone_state = program.bytes(0x48336, 1)[0];
-        arena.hit_effects = arena.actors.clone();
-        arena.mouse.bounds = program.u16s(0x44974, 4);
-        arena.actors = vec![
-            Actor {
-                flags: 0x4000,
-                ..Actor::default()
-            };
-            23
-        ];
-        arena.player.record.items = vec![Item::default(); 40];
-        arena.clock.date = vec![0; 5];
-        arena.clock.minute_timers = vec![0; 5];
-        arena.games.number = 0x40;
-        arena.games.slot = 0x40;
-        arena
+        }
     }
 
-    /// The start-up's pass (Rrecreate D134): `random_reseed` (+06FC2) from the start-up (`+21EE0`, AX 0) seeds the
-    /// generator from the BIOS clock (`bios_clock`, read at +09D6A and +09D6D), its low bit set; its pool none.
+    /// The start-up's pass (Rrecreate D134), what its code does to the image's data: `random_reseed` (+06FC2) from
+    /// `+21EE0` (AX 0) seeds the generator from the BIOS clock (`bios_clock`, read at +09D6A and +09D6D), its low bit
+    /// set, its pool none; `+15391` finds no game's number on the command line (DS:472C's text, which Clockwork's
+    /// runs don't give), so 40h, the running game's, for the game and the save slot; the intro (+01246) reads the
+    /// mouse (update_mouse).
     fn power_on(&mut self, tick: &Tick) {
         let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
         let high = tick
@@ -827,7 +806,13 @@ impl Simulation for Arena {
             .u16_at("bios_clock", 1);
         self.random.seed = (u32::from(high) << 16 | u32::from(low)) | 1;
         (self.random.pool_left, self.random.pool_size) = (0, 0);
-        // The intro (+01246) reads the mouse (update_mouse): its place, kept in the bounds.
+        self.games.number = 0x40;
+        self.games.slot = 0x40;
+        // +261FA, +261E9: the running game's files deleted, the new game's (*.65) copied to them.
+        self.new_game_files();
+        // +15428 with location 23h: by the current location's province and kind as the image has them.
+        let record = rrc_runtime::original::program().bytes(CURRENT_LOCATION + 0x24, 2);
+        self.set_location(0x23, record[0], record[1]);
         self.mouse.update(&mut self.movement.buttons, tick);
         unported("the intro's other reads of the mouse (+013BF, +0654A): read once");
     }
@@ -1467,9 +1452,8 @@ struct Scene<'a> {
     sounds: &'a [sound::Started],
 }
 
-/// The program's initial data the start-up leaves as it is: the time of day (DS:CCFE), the mouse mover (DS:7A54).
-const TIME_OF_DAY: u32 = 0x486FE;
-const MOUSE_MOVER: u32 = 0x43454;
+/// The current location's record (DS:0A22).
+const CURRENT_LOCATION: u32 = 0x3C422;
 
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
 const STATUS_FORMATTED: u16 = 0x7979;

@@ -519,6 +519,25 @@ impl Arena {
         }
     }
 
+    /// `+261FA` and `+261E9`: the running game's files (`*.<game_number>`) deleted, save_slot the game number's, and
+    /// the new game's (`*.65`, `+265FD`) copied to the running game's, each whole (`+2653F`).
+    pub(crate) fn new_game_files(&mut self) {
+        use rrc_runtime::original::{delete, save, saved, saved_names};
+        let running = self.games.number;
+        let mut failed = Vec::new();
+        for name in saved_names(&format!("*.{running:02}")) {
+            failed.extend(delete(&name).err());
+        }
+        self.games.slot = running;
+        for name in saved_names("*.65") {
+            let stem = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
+            failed.extend(saved(&name).and_then(|bytes| save(&format!("{stem}.{running:02}"), &bytes)).err());
+        }
+        for e in failed {
+            unported(&format!("the new game's files: {e}"));
+        }
+    }
+
     /// The game menu's LOAD GAME (`+25A3E`): `load_screen` (+26212) from its start: the running game's town files
     /// and log deleted (`in*.64`, `log.64`, `re*.64`), DS:061E and `walk_accel` 0, the heap checked (`+23B32`),
     /// then its wait for the button to be let go. True when it ended in this pass.
