@@ -73,8 +73,14 @@ text); C (nothing with `player_flags` & 8). The sessions' player is a warrior wi
 only their checks run. A rest at the cell session's end is refused (a rat is active): the rest sessions start
 from cell's tick 431.
 
-**The power-on stretch (2026-11-05):** `rrc compare cell` without a transplant runs the port from power-on; every
-mapped field matches at ticks 1 and 2, and tick 1's screen and sound too. What it took:
+**The power-on stretch (2026-11-05):** `rrc compare cell --fields` (Rrecreate D136: the mapped fields alone,
+not the screens the port doesn't draw yet) runs the port from power-on and matches every mapped field through
+tick 27 (without `--fields` it stops at tick 2's screen; tick 1's screen and sound match). Cell's ticks now (750:
+`list_wait` and `region_wait` added): 1 the main menu; 2-3 how the class is chosen; 4-9 the classes' list; 10-22
+the name's keys, 23-24 Enter's release; 25-27 the gender; 28-31 the provinces' map (`region_wait`); 32-34 the
+race's confirmation (+16229, a choice box); 35-37 `button_wait`; 38-40 `choice_wait`; 41-88 `button_wait` (the
+attributes, +143A9); 89-91 `choice_wait`; 92-94 `button_wait`; 95 on, the world (`play`).
+What it took:
 - `start` is the base of every transplant's unmapped fields (the runtime overlays the mapped ones on it): keep it
   the game's default; what is power-on's alone goes in `power_on` (putting `Stage::MainMenu` in `start` made every
   transplanted session run as the main menu).
@@ -88,23 +94,33 @@ mapped field matches at ticks 1 and 2, and tick 1's screen and sound too. What i
   it). From power-on the start-up's sound is the digital driver's two checks (SBPDIG.ADV detects and sets up the
   card each by playing 4 bytes at 11111 Hz: `sound::driver_check`; their bytes are the interrupt table's first
   entry, which the port plays as silence).
-- The main menu (`main_menu.rs`) is a screen of buttons (`buttons.rs`, made general out of `sheet.rs`:
-  `button_flags` DS:B7C4 and `button_index` DS:B7C6 named and mapped); Start New Game runs the creation
-  (`creation.rs`): +13DD8's start (the record and blocks cleared, the keys C5h; its fourth clear goes on from DI,
-  not the SI it sets: DS:0F12 to 0FE1), then +13EF9's choice box (`choice.rs`, made general out of `rest.rs`: a
-  box's boxes are all as wide as the widest text, flags & 8, and made of the current tile set's tiles: parch.cif's
-  20 x 20 in the creation, marble's 3 x 3 in the rest).
-- Not ported on the way: the intro (+01246) past its mouse read, the new game's intro (+01323: its music, scroll.flc,
-  the story's scrolls), the drivers' loading, the free-disk check (+16E14), the creation's music, its screens'
-  pictures (the comparison stops at tick 2's screen, startgam.mnu not drawn).
-- Next in the creation: the person chose Select, so +13FB8, the classes' list (18 classes, DS:2AEE's, named by
-  +16EC5 into DS:1044), in a list box (+17074 with kind 6: popup2.img, its spec at DS:515A: the up and down arrows,
-  the scroll bar, the list 150 x 66 at (84, 45), six rows; its loop +31C30, which polls at +31C4A: no sync point
-  there yet, so the whole list passes in cell's tick 3 to 4; add one, `list_wait`, gated on mouse, key_down and
-  key_queue, and re-record cell). Then +1401C, the name (+14051: the editor, `key`), the gender (+140D1, a choice
-  box), +14102, the race (+14242: the province map, `button_wait`), the figure (+12ECF), the attributes (+143A9:
-  `button_wait`), +144EE, +14505; OpenTESArena's ChooseClass/ChooseName/ChooseGender/ChooseRace/ChooseAttributes as
-  prior art; then the cinematic (+1ED99) and the game's start (+00C66, the location loop +00CAD loading the level).
+- General pieces made from Arena's: `buttons.rs` (screens of buttons, out of `sheet.rs`: `button_flags` DS:B7C4,
+  `button_index` DS:B7C6 named and mapped), `choice.rs` (choice boxes, out of `rest.rs`: every box as wide as
+  the widest text, flags & 8, made of the current tile set's tiles: parch.cif's 20 x 20 in the creation, marble's
+  3 x 3 in the rest), `listbox.rs` (+17074's list boxes, their loop +31C30: arrows, the bar's thumb, the list,
+  the keys; `class_list_rows` and `class_list_thumb` named and mapped), `editor::Running`/`edit_poll` (the text
+  editor's three waits, for any caller; rest.rs and saving.rs still have their own copies).
+- The creation (`creation.rs`): +13DD8's start (the record and blocks cleared, keys C5h; its fourth clear goes on
+  from DI, not the SI it sets), how the class is chosen (+13EF9), the classes' list (+13FB8: the class DS:2AEE's
+  of the row), the class's first weapon (+1401C: `+201F2`/`+20971`, the weapons' tables by the class's group;
+  Ghidra calls it +101F2, wrongly), the name (+14051: the editor on the record from +9, whose first two bytes are
+  the type's `damage_low`, `damage_high`), the gender (+140D1: the record's +7, carried).
+- Not ported on the way: the intro (+01246) past its mouse read, the new game's intro (+01323: its music,
+  scroll.flc, the story's scrolls), the drivers' loading, the free-disk check (+16E14), the creation's music, its
+  screens' pictures, the class's ten questions (Generate).
+- Next: the race (+14102): the provinces' map drawn, two message boxes (+17498 with DS:3F16, +1730C with the
+  prompt: `message_wait`, no sync point), then `region_screen` (+3159C, DS:3FC7, `button_flags` | 2 meanwhile;
+  read so far: +31A24 sets it up from its 26h-byte spec into DS:B7CC on and `button_index` FFFFh; +3172A finds
+  the region under the mouse, a rectangle and then a bit of its mask, a far pointer at the region's +5Ah, 8
+  pixels a byte; +31683 a left button runs the region's handler, +5Eh, through +318B1: the provinces' +14236 sets
+  the race; the right button is Esc, 1Bh, through +31701/+3187C; +319FE its end); then +14F3F (the record's +8
+  55h at tick 28) and +16229's confirmation (a choice box) round again until yes. Then +12ECF (the figure),
+  +143A9 (the attributes: `button_wait`, its rolls), +144EE, +14505; OpenTESArena's ChooseRace and
+  ChooseAttributes as prior art; then the cinematic (+1ED99) and the game's start (+00C66, the location loop
+  +00CAD loading the level).
+- Open in the toolkit: from power-on the carried memory (`[[carry]]`, D126) starts empty (D135's initial data has
+  the mapped fields only), so a new game's save would lack it; giving it as the image holds it means the port's
+  start-up must make every write to it, which nothing compares.
 
 **Next:**
 1. The power-on stretch (title, main menu, load, the character's creation), which `cell` passes before tick 85.
