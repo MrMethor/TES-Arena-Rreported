@@ -113,8 +113,10 @@ What it took:
   read so far: +31A24 sets it up from its 26h-byte spec into DS:B7CC on and `button_index` FFFFh; +3172A finds
   the region under the mouse, a rectangle and then a bit of its mask, a far pointer at the region's +5Ah, 8
   pixels a byte; +31683 a left button runs the region's handler, +5Eh, through +318B1: the provinces' +14236 sets
-  the race; the right button is Esc, 1Bh, through +31701/+3187C; +319FE its end); then +14F3F (the record's +8
-  55h at tick 28) and +16229's confirmation (a choice box) round again until yes. Then +12ECF (the figure),
+  the race to `button_index`, the region's place, and closes it, +31596; the right button is Esc, 1Bh, through
+  +31701/+3187C; +319FE its end); then +14F3F: the record's +8 the race times 32 and a random number below 32
+  (+55A7; below 31 for the Argonians, race 7): 55h at tick 28; and +16229's confirmation (a choice box) round
+  again until yes. Then +12ECF (the figure),
   +143A9 (the attributes: `button_wait`, its rolls), +144EE, +14505; OpenTESArena's ChooseRace and
   ChooseAttributes as prior art; then the cinematic (+1ED99) and the game's start (+00C66, the location loop
   +00CAD loading the level).
