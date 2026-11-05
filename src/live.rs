@@ -57,6 +57,9 @@ impl Default for Devices {
 impl Live for Arena {
     type Devices = Devices;
 
+    /// The program draws its pointer into its screen (`+05458`, `+077EC`): the host's is hidden (Rrecreate D142).
+    const OWN_POINTER: bool = true;
+
     /// world_loop's wait (ACD.EXE+0A428): until the timer count has passed `pass_start` (its second wait, a
     /// count later, is in `pass_start` already); then a pass with the key states, the key queue, the mouse
     /// driver's state and the count. At a screen's wait (the main menu's, the creation's, a screen over the
