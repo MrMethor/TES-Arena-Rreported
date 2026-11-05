@@ -535,7 +535,7 @@ impl EditBox {
 /// one after another, the corners and sides by rows (top left, top, top right, left, middle, right, bottom left,
 /// bottom, bottom right).
 const BOX_TILES: u32 = 0x3F4D5;
-const TILE: (u16, u16) = (3, 3);
+pub const TILE: (u16, u16) = (3, 3);
 /// The clip a screen's text box centres on (`clip_rect`, the whole screen out of the 3D view's drawing).
 pub const SCREEN_CLIP: [u16; 4] = [0, 0, 319, 199];
 
@@ -573,8 +573,10 @@ impl TextBox {
         )
     }
 
-    /// The box `+0965E` makes for `text` (as `draw` places it): x, y, width and height, in whole tiles, at (x, y)
-    /// or centred on `clip` as `flags` say.
+    /// The box `+0965E` makes for `text` (as `draw` places it): x, y, width and height, in whole tiles (the tile
+    /// set's, DS:B038's: `tile`), at (x, y) or centred on `clip` as `flags` say; with flags & 8, `width` in place
+    /// of the text's (its FS, +096C0).
+    #[allow(clippy::too_many_arguments)]
     pub fn rect(
         font: &Font,
         text: &[u8],
@@ -582,9 +584,11 @@ impl TextBox {
         flags: u16,
         padding: u16,
         clip: [u16; 4],
+        width: u16,
+        (tw, th): (u16, u16),
     ) -> [u16; 4] {
-        let (mut width, mut height) = TextBox::measure(font, text, padding);
-        let (tw, th) = TILE;
+        let (measured, mut height) = TextBox::measure(font, text, padding);
+        let mut width = if flags & 8 != 0 { width } else { measured };
         if width % tw != 0 {
             width = width.wrapping_add(tw - width % tw);
         }

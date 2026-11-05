@@ -16,11 +16,14 @@
 
 mod attack;
 mod automap;
+mod buttons;
 mod calendar;
+mod choice;
 mod clicks;
 mod collision;
 mod combat;
 mod commands;
+mod creation;
 mod creatures;
 mod editor;
 mod encounters;
@@ -29,6 +32,7 @@ mod items;
 mod live;
 mod location;
 mod logbook;
+mod main_menu;
 mod menus;
 mod movement;
 mod planes;
@@ -132,6 +136,12 @@ struct Arena {
     /// The character sheet, while it is open: the port's own, unmapped.
     #[serde(default)]
     sheet: Option<sheet::Sheet>,
+    /// The screens of buttons (`button_flags`, `button_index`; the screens open, the port's own).
+    #[serde(default)]
+    buttons: buttons::Buttons,
+    /// Where the character's creation waits: the port's own.
+    #[serde(default)]
+    creation: creation::Creation,
     /// The automap, while it shows: the port's own, unmapped.
     #[serde(default)]
     automap: Option<automap::Automap>,
@@ -207,7 +217,7 @@ struct Arena {
 
 /// The program's stage, before the world: from power-on, its main menu.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-enum Stage {
+pub(crate) enum Stage {
     /// The main menu (`+010C9`): its screen of buttons.
     MainMenu,
     /// A new game's character made (`+13DD8`).
@@ -793,18 +803,17 @@ impl Simulation for Arena {
     /// mouse's bounds, the actors' and hit effects' free flags, the time of day... as the loader leaves them.
     const INITIAL_DATA: bool = true;
 
-    /// Power-on: the program in its main menu (the first sync point hit, `button_wait`), over the image's data.
+    /// The state a transplant's mapped fields go over (its unmapped fields: the port's own, a transplant into the
+    /// world is in the game), and from power-on the program's initial data (`power_on` makes it the main menu's).
     fn start() -> Arena {
-        Arena {
-            stage: Stage::MainMenu,
-            ..Arena::default()
-        }
+        Arena::default()
     }
 
     /// The start-up's pass (Rrecreate D134), what its code does to the image's data: `random_reseed` (+06FC2) from
     /// `+21EE0` (AX 0) seeds the generator from the BIOS clock (`bios_clock`, read at +09D6A and +09D6D), its low bit
     /// set, its pool none; `+15391` the game's number from the command line (`command_line`, `startup.rs`), and
-    /// with arguments `+11FAA` their sound options; the intro (+01246) reads the mouse (update_mouse).
+    /// with arguments `+11FAA` their sound options; the intro (+01246) reads the mouse (update_mouse); the main
+    /// menu's screen of buttons (`main_menu.rs`) to its first poll.
     fn power_on(&mut self, tick: &Tick) {
         let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
         let high = tick
@@ -827,6 +836,11 @@ impl Simulation for Arena {
         }
         self.mouse.update(&mut self.movement.buttons, tick);
         unported("the intro's other reads of the mouse (+013BF, +0654A): read once");
+        // +010C9's round: the free disk's check (+16E14: under 5 MB a message, not ported), then the main menu's
+        // screen of buttons, its first round to its poll: `button_index` 0.
+        self.stage = Stage::MainMenu;
+        self.enter(buttons::Screen::MainMenu);
+        self.buttons.index = 0;
     }
 
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next; or from a
@@ -839,9 +853,10 @@ impl Simulation for Arena {
             self.gates.ticked(tick.sync, &sources, tick.inputs);
         }
         self.save_drawn.clear();
-        if self.stage != Stage::Game {
-            unported("the power-on stretch: the main menu and the character's creation (+010C9, +13DD8)");
-            return;
+        match self.stage {
+            Stage::MainMenu => return self.main_menu(tick),
+            Stage::Creation => return self.creation_tick(tick, true),
+            Stage::Game => {}
         }
         if tick.sync != "play" {
             self.click(tick);

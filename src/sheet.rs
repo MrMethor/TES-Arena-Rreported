@@ -1,9 +1,5 @@
-//! The character sheet (`character_sheet`, ACD.EXE+254DE: F1, or the bar's portrait), a screen of buttons:
-//! `+17634` runs a table of buttons (62h bytes each: x, y, width, height, a key at +59h, a far handler at +5Eh):
-//! each round it empties the key queue, waits for the buttons to be let go (`+17761`, no sync point: the late
-//! reads say when) unless DS:B7C4 & 4, and polls (`+17731`, the sync point `button_wait`) until a button is down
-//! or a key comes; the first button whose key is the key (in capitals) or under the mouse with a button down
-//! runs its handler (after the buttons are let go, again unless & 4); DS:B7C4 & 1 ends it.
+//! The character sheet (`character_sheet`, ACD.EXE+254DE: F1, or the bar's portrait), screens of buttons
+//! (`buttons.rs`).
 //!
 //! The sheet's first page (the stats) has Next Page (N: the equipment's page, a screen of buttons of its own,
 //! `+12FFD`) and Done (Esc). The equipment's page lists the items: a click selects one, a click on the selected
@@ -13,56 +9,8 @@
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
+use crate::buttons::{CLOSE, NO_RELEASE, Screen};
 use crate::{Arena, unported};
-
-/// A screen of buttons the sheet runs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Screen {
-    /// The first page (3276:52B0): Next Page, Done.
-    First,
-    /// The equipment's page (3276:57D8): the list, its arrows, Drop, Exit, Spellbook.
-    Equipment,
-}
-
-impl Screen {
-    /// Its table in the program and how many buttons.
-    fn table(self) -> (u32, usize) {
-        match self {
-            Screen::First => (0x37A10, 2),
-            Screen::Equipment => (0x37F38, 6),
-        }
-    }
-}
-
-/// A button's rectangle and key.
-struct Button {
-    x: u16,
-    y: u16,
-    width: u16,
-    height: u16,
-    key: u8,
-}
-
-fn buttons(screen: Screen) -> Vec<Button> {
-    let (at, n) = screen.table();
-    let program = rrc_runtime::original::program();
-    (0..n as u32)
-        .map(|i| {
-            let e = program.u16s(at + 0x62 * i, 4);
-            Button {
-                x: e[0],
-                y: e[1],
-                width: e[2],
-                height: e[3],
-                key: program.bytes(at + 0x62 * i + 0x59, 1)[0],
-            }
-        })
-        .collect()
-}
-
-/// DS:B7C4's bits: the screen of buttons ends; its rounds don't wait for the buttons to be let go.
-const CLOSE: u8 = 1;
-const NO_RELEASE: u8 = 4;
 
 /// The equipment's list (DS:1296 on): the item selected (FFh none), the first shown, which list (1, the items),
 /// DS:1299, DS:1270, DS:1272, and the entries after the items (DS:126C).
@@ -81,21 +29,12 @@ pub struct List {
 pub struct Sheet {
     /// DS:129B: 1 while the equipment's page shows.
     pub page: u8,
-    /// DS:B7C4, and as the sheet found it (put back as it closes).
-    pub flags: u8,
+    /// `button_flags` as the sheet found it (+12644: put back as it closes, +1269D).
     pub kept_flags: u8,
-    /// The screens of buttons open, the innermost last.
-    pub screens: Vec<Screen>,
     /// The level's map and floor, written away while the sheet shows.
     pub map: Option<Vec<u16>>,
     pub floor: Option<Vec<u16>>,
     pub list: List,
-}
-
-/// The poll: one more round, or what came (a key, 0 for a button).
-enum Polled {
-    Again,
-    Came(u8),
 }
 
 /// How many items a record holds.
@@ -117,12 +56,13 @@ impl Arena {
             map: self.map.take(),
             floor: self.floor.take(),
             page: 1,
+            kept_flags: self.buttons.flags,
             ..Sheet::default()
         };
         sheet.page ^= 1;
         self.sheet = Some(sheet);
         self.enter(Screen::First);
-        self.run_sheet(tick, false)
+        self.run_buttons(tick, false)
     }
 
     /// `+17853`: the sheet's backdrop by where the player stands: a cell whose map word's low byte isn't 0, or
@@ -142,137 +82,20 @@ impl Arena {
 
     /// A tick at the sheet's wait: its poll, and on. True when the sheet closed.
     pub(crate) fn sheet_tick(&mut self, tick: &Tick) -> bool {
-        if self.sheet.is_none() {
+        if self.sheet.is_none() || self.innermost().is_none() {
             unported("a wait in a screen of buttons the port didn't open (a transplant into it)");
             return false;
         }
-        self.run_sheet(tick, true)
+        self.run_buttons(tick, true)
     }
 
-    /// `+17634`'s start: DS:B7C4's close bit off, the screen pushed.
-    fn enter(&mut self, screen: Screen) {
-        if let Some(s) = &mut self.sheet {
-            s.flags &= !CLOSE;
-            s.screens.push(screen);
-        }
-    }
-
-    /// The rounds of the innermost screen of buttons: from its round's start (`at_wait` false) or its poll. True
-    /// when the sheet closed.
-    fn run_sheet(&mut self, tick: &Tick, mut at_wait: bool) -> bool {
-        let (mut polled, mut passed) = (0u64, 0u64);
-        let mut arrived = false;
-        loop {
-            if !at_wait {
-                // +17722: the key queue emptied (+0710E); unless & 4, the buttons let go (+17761).
-                crate::editor::empty_key_queue(tick);
-                if self.sheet_flags() & NO_RELEASE == 0 {
-                    self.buttons_let_go(tick);
-                }
-                at_wait = true;
-                arrived = true;
-            }
-            if arrived {
-                let more = tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed < spun);
-                if self.reaches("button_wait", tick) || (polled >= 2 && !more) {
-                    return false;
-                }
-                passed += 1;
-            }
-            polled += 1;
-            let key = match self.button_poll(tick) {
-                Polled::Again => {
-                    arrived = true;
-                    continue;
-                }
-                Polled::Came(key) => key,
-            };
-            let Some(screen) = self.sheet.as_ref().and_then(|s| s.screens.last().copied()) else {
-                return true;
-            };
-            let hit = self.button_hit(screen, key);
-            if let Some(i) = hit {
-                if self.sheet_flags() & NO_RELEASE == 0 {
-                    self.buttons_let_go(tick);
-                }
-                self.button_handler(screen, i, tick);
-                // A screen opened by the handler starts its rounds.
-                let innermost = self.sheet.as_ref().and_then(|s| s.screens.last().copied());
-                if innermost != Some(screen) {
-                    at_wait = false;
-                    continue;
-                }
-                // Ended: the screen closes, and what opened it goes on.
-                while self.sheet_flags() & CLOSE != 0 {
-                    if self.close_screen(tick) {
-                        return true;
-                    }
-                }
-            }
-            at_wait = false;
-        }
-    }
-
-    fn sheet_flags(&self) -> u8 {
-        self.sheet.as_ref().map_or(0, |s| s.flags)
-    }
-
-    /// `+17731`: update_mouse and the joystick's mouse, the pointer drawn and the screen copied (the
-    /// presentation's); a button down, or a key from the queue (`+07138`), else round again.
-    fn button_poll(&mut self, tick: &Tick) -> Polled {
-        self.mouse.update(&mut self.movement.buttons, tick);
-        if self.keys.joystick != 0 {
-            unported("the joystick moving the mouse (ACD.EXE+2F501)");
-        }
-        if self.movement.buttons != 0 {
-            return Polled::Came(0);
-        }
-        match crate::editor::take_key(tick) {
-            Some(k) if k != 0 => Polled::Came(k),
-            _ => Polled::Again,
-        }
-    }
-
-    /// `+176B5`, `+176CD`: the first button whose key is the key (a small letter as its capital), or with a
-    /// button down whose rectangle holds the mouse.
-    fn button_hit(&self, screen: Screen, key: u8) -> Option<usize> {
-        let key = if key.is_ascii_lowercase() { key - 0x20 } else { key };
-        let (x, y) = (self.mouse.x, self.mouse.y);
-        buttons(screen).iter().position(|b| {
-            (key != 0 && b.key == key)
-                || (self.movement.buttons != 0
-                    && x >= b.x
-                    && y >= b.y
-                    && x <= b.x.wrapping_add(b.width)
-                    && y <= b.y.wrapping_add(b.height))
-        })
-    }
-
-    /// `+17761`: update_mouse while a button is down. No sync point: the late reads say when it was let go.
-    fn buttons_let_go(&mut self, tick: &Tick) {
-        loop {
-            self.mouse.update(&mut self.movement.buttons, tick);
-            if self.movement.buttons == 0 {
-                return;
-            }
-            if tick.inputs.read_out("ACD.EXE+09017") {
-                unported("a button held through a screen's wait for it to be let go (ACD.EXE+17761)");
-                return;
-            }
-        }
-    }
-
-    /// A button's handler, by its screen and place.
-    fn button_handler(&mut self, screen: Screen, i: usize, tick: &Tick) {
+    /// A sheet's button's handler, by its screen and place.
+    pub(crate) fn sheet_button(&mut self, screen: Screen, i: usize, tick: &Tick) {
         match (screen, i) {
             // +126A7: Next Page: the page flipped; 1, the equipment's page (+12FFD).
             (Screen::First, 0) => self.next_page(),
             // +31596: Done, Exit.
-            (Screen::First, 1) | (Screen::Equipment, 4) => {
-                if let Some(s) = &mut self.sheet {
-                    s.flags |= CLOSE;
-                }
-            }
+            (Screen::First, 1) | (Screen::Equipment, 4) => self.buttons.flags |= CLOSE,
             (Screen::Equipment, 0) => self.list_clicked(tick),
             (Screen::Equipment, 1) => unported("the equipment list's up arrow (ACD.EXE+1338A)"),
             (Screen::Equipment, 2) => unported("the equipment list's down arrow (ACD.EXE+133D4)"),
@@ -297,33 +120,29 @@ impl Arena {
             ..List::default()
         };
         unported("the equipment list's entries after the items (ACD.EXE+1BB46, +24B6D)");
-        s.flags |= NO_RELEASE;
+        self.buttons.flags |= NO_RELEASE;
         self.enter(Screen::Equipment);
     }
 
-    /// The innermost screen of buttons ended: popped, and what opened it goes on. True when the sheet closed.
-    fn close_screen(&mut self, tick: &Tick) -> bool {
-        let Some(s) = &mut self.sheet else { return true };
-        match s.screens.pop() {
-            Some(Screen::Equipment) => {
-                // +13016: & 4 off, the buttons let go; +126C0: the page back, DS:B7C4 0, the first page drawn.
-                s.flags &= !NO_RELEASE;
-                self.buttons_let_go(tick);
-                if let Some(s) = &mut self.sheet {
-                    s.page ^= 1;
-                    s.flags = 0;
-                }
-                false
+    /// A sheet's screen of buttons ended and popped. True when the sheet closed.
+    pub(crate) fn sheet_screen_closed(&mut self, screen: Screen, tick: &Tick) -> bool {
+        if screen == Screen::Equipment {
+            // +13016: & 4 off, the buttons let go; +126C0: the page back, DS:B7C4 0, the first page drawn.
+            self.buttons.flags &= !NO_RELEASE;
+            self.buttons_let_go(tick);
+            if let Some(s) = &mut self.sheet {
+                s.page ^= 1;
             }
-            _ => {
-                // +1268E: the pointer off, DS:B7C4 as it was; +25515: the level read back (+0A6B5), +24D69.
-                let s = self.sheet.take().unwrap_or_default();
-                self.map = s.map;
-                self.floor = s.floor;
-                unported("the level read back as the sheet closes and +24D69 (ACD.EXE+0A6B5)");
-                true
-            }
+            self.buttons.flags = 0;
+            return false;
         }
+        // +1268E: the pointer off, DS:B7C4 as it was; +25515: the level read back (+0A6B5), +24D69.
+        let s = self.sheet.take().unwrap_or_default();
+        self.buttons.flags = s.kept_flags;
+        self.map = s.map;
+        self.floor = s.floor;
+        unported("the level read back as the sheet closes and +24D69 (ACD.EXE+0A6B5)");
+        true
     }
 
     /// `+13406`: a click in the equipment's list: the row under the mouse selected (`+1359E`); a click on the one

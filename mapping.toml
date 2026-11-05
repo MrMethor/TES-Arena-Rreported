@@ -148,6 +148,14 @@ field = "games.loaded_80"
 at = "loaded_flag_80"
 
 [[map]]
+field = "buttons.flags"
+at = "button_flags"
+
+[[map]]
+field = "buttons.index"
+at = "button_index"
+
+[[map]]
 field = "games.number_text"
 at = "game_number_text"
 type = "u8[2]"

@@ -1,0 +1,36 @@
+//! The main menu (`+010C9`, from the game's main `+0102E` after the start-up): the intro (`+01246`) once, then
+//! round after round its picture (`menu.img`, `+056CC`) and its screen of buttons (`buttons.rs`: Load Saved
+//! Game, Start New Game, Exit), the palette faded to black after it (`+16EF2`); by `button_index`: 0, the load
+//! screen and round again; 2, the program ends; 1, a new game: its intro (`+01323`), the character made
+//! (`+13DD8`), its cinematic (`+1ED99`), then the game (`+00C66`).
+
+use rrc_runtime::Tick;
+
+use crate::{Arena, Stage, unported};
+
+/// The main menu's buttons, by `button_index`.
+const LOAD: u16 = 0;
+const NEW_GAME: u16 = 1;
+
+impl Arena {
+    /// A tick at the main menu's poll (`button_wait`): its rounds; closed, by the button.
+    pub(crate) fn main_menu(&mut self, tick: &Tick) {
+        if !self.run_buttons(tick, true) {
+            return;
+        }
+        // +0111A: the palette faded to black (+16EF2: DS:929E's 768 bytes 0, +05E3E), the presentation's.
+        match self.buttons.index {
+            NEW_GAME => self.new_game(tick),
+            LOAD => unported("the main menu's Load Saved Game (load_screen, ACD.EXE+0117E)"),
+            _ => unported("the main menu's Exit (ACD.EXE+011B1): the program ends"),
+        }
+    }
+
+    /// `+01130` on: the new game's intro (`+01323`: its music, `scroll.flc`, the story's scrolls until a key is
+    /// down), then the character made (`+13DD8`).
+    fn new_game(&mut self, tick: &Tick) {
+        unported("the new game's intro (ACD.EXE+01323): its music, scroll.flc and the story's scrolls");
+        self.stage = Stage::Creation;
+        self.begin_creation(tick);
+    }
+}

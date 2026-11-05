@@ -16,26 +16,19 @@
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
+use crate::choice::{Choice, ChoiceBox};
 use crate::clicks::message_box;
 use crate::editor::{self, Edited, Editor};
-use crate::interface::{Font, TextBox};
 use crate::{Arena, unported};
 
 /// The image's data segment.
 const DS: u32 = 0x3BA00;
 /// CAMP OPTIONS (DS:4934), its letters (DS:4945, "CU") and its options' texts (DS:4948, near pointers to a 0).
-const CAMP_TITLE: u32 = DS + 0x4934;
-const CAMP_LETTERS: u32 = DS + 0x4945;
-const CAMP_OPTIONS: u32 = DS + 0x4948;
-/// The choice box's font (DS:1026's: the start-up's first, DS:3A7C) and its boxes' padding (+11B87's 5).
-const CHOICE_FONT: u32 = 0x3F47C;
-const CHOICE_PADDING: u16 = 5;
-/// Its flags (+15C57's 4006h, `+324BA` or-ing 9 and clearing 4 once it has centred the boxes down).
-const CHOICE_FLAGS: u16 = 0x400B;
+const CAMP_TITLE: u16 = 0x4934;
+const CAMP_LETTERS: u16 = 0x4945;
+const CAMP_OPTIONS: u16 = 0x4948;
 /// The clip the rest draws in (`clip_rect`, its bottom 92h from `rest`, +15B92).
 const REST_CLIP: [u16; 4] = [0, 0, 319, 0x92];
-/// The mouse's bounds' size a choice box leaves (+11BC2: 135h by C8h from 0, 0).
-const SCREEN_BOUNDS: (u16, u16) = (0x135, 0xC8);
 /// The hours' buffer (DS:4980; the question's text after it, DS:4984), its box's place and size, its most.
 const HOURS_BUFFER: u32 = DS + 0x4980;
 const HOURS_AT: (u16, u16) = (0xFC, 0x44);
@@ -48,9 +41,6 @@ const ROOM_BONUS: u32 = DS + 0x21FD;
 const VISION_DUE: usize = 0x0F76;
 const STAFF_PIECES: usize = 0x0F77;
 const VISION_SHOWN: usize = 0x0F7A;
-/// The mouse's read in update_mouse, where the late reads say when the original's waits ended.
-const MOUSE_READ: &str = "ACD.EXE+09017";
-const KEY_ESC: usize = 0x01;
 const KEY_RIGHT: usize = 0x4D;
 const KEY_LEFT: usize = 0x4B;
 const KEY_ENTER: usize = 0x1C;
@@ -111,9 +101,6 @@ enum Polled {
     Ended,
 }
 
-/// A choice box's answer: an option's index, or none (cancelled).
-type Choice = Option<usize>;
-
 impl Arena {
     /// `rest_key` (+25606): `rest_allowed`, then `rest`. True when a screen of it waits (the pass stops there).
     pub(crate) fn rest_key(&mut self, tick: &Tick) -> bool {
@@ -156,21 +143,10 @@ impl Arena {
         let r = &self.player.record;
         self.resting.fatigue_most = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
         self.resting.hours = 0;
-        // `choice_box` (+11B4E): while a button is down, update_mouse; the key queue emptied (+0710E); the box
-        // drawn (+324BA: the presentation's), then its poll.
-        if !self.camp_release(tick, 3) {
+        // CAMP OPTIONS (+15C57) in `choice_box`, to its poll.
+        if !self.open_choice(tick, &camp_box()) {
             return false;
         }
-        editor::empty_key_queue(tick);
-        // +324BA: the boxes drawn (the presentation's), the mouse kept to the options' (+053AA).
-        let boxes = choice_boxes();
-        if let (Some(first), Some(last)) = (boxes.first(), boxes.last()) {
-            let height = last[1].wrapping_add(last[3]).wrapping_sub(first[1]);
-            self.mouse
-                .set_bounds(tick, (first[0], first[1]), (first[2], height));
-        }
-        // +3264E: update_mouse and the joystick's mouse once before the poll's loop.
-        self.update_mouse(tick);
         self.camp = Some(Camp::default());
         !self.run_camp(tick, Wait::Choice, true)
     }
@@ -203,7 +179,7 @@ impl Arena {
             }
             polled[w] += 1;
             let next = match wait {
-                Wait::Choice => match self.choice_poll(tick) {
+                Wait::Choice => match self.choice_poll(tick, &camp_box()) {
                     None => Polled::Again,
                     Some(choice) => self.camp_chosen(tick, choice),
                 },
@@ -220,71 +196,6 @@ impl Arena {
                 }
             }
             arrived = true;
-        }
-    }
-
-    /// One poll of the choice box (`+32658`, `choice_wait`): the left button picks; the right button (its flags
-    /// 4000h, from +15C57's 4006h) or Esc cancels; a key that is an option's letter (`+09D74` uppercases a to z)
-    /// picks that option; else update_mouse, the joystick's mouse, the pointer and the screen (the
-    /// presentation's), and again (+326A4). A pick waits for the buttons to be let go, the mouse's place kept over the
-    /// wait (DS:8F92, 8F94); a click's option is then the last box whose top the mouse is at or below (none above
-    /// the first). Then `choice_box`'s end: the mouse's bounds the screen's again (+11BC2), the key queue emptied
-    /// (+0710E), and while Esc is down, round (+11BB6).
-    fn choice_poll(&mut self, tick: &Tick) -> Option<Choice> {
-        let clicked = self.movement.buttons & 1 != 0;
-        let mut choice = if clicked || self.movement.buttons & 2 != 0 {
-            None
-        } else {
-            let picked = match editor::take_key(tick) {
-                Some(0x1B) => Some(None),
-                Some(key) if key != 0 => {
-                    let letter = if key.is_ascii_lowercase() { key - 0x20 } else { key };
-                    choice_letters()
-                        .iter()
-                        .position(|&l| l == letter)
-                        .map(Some)
-                }
-                _ => None,
-            };
-            let Some(choice) = picked else {
-                self.update_mouse(tick);
-                return None;
-            };
-            choice
-        };
-        let (x, y) = (self.mouse.x, self.mouse.y);
-        let _ = self.camp_release(tick, 0xFF);
-        (self.mouse.x, self.mouse.y) = (x, y);
-        // +326EF: the whole screen's bounds (+053AA), then the click's row.
-        self.mouse.set_bounds(tick, (0, 0), (0x140, 0xC8));
-        if clicked {
-            let below = choice_boxes().iter().filter(|b| self.mouse.y >= b[1]).count();
-            choice = below.checked_sub(1);
-        }
-        // +11BC2: the bounds 135h wide.
-        self.mouse.set_bounds(tick, (0, 0), SCREEN_BOUNDS);
-        editor::empty_key_queue(tick);
-        while tick.inputs.at_site("ACD.EXE+11BB6").u8_at("key_down", KEY_ESC) != 0 {
-            if tick.inputs.read_out("ACD.EXE+11BB6") {
-                unported("the choice box's wait for Esc, which the original left otherwise");
-                break;
-            }
-        }
-        Some(choice)
-    }
-
-    /// update_mouse and the joystick's mouse until no button of `mask` is down (no sync point: the pass waits).
-    /// False when the late reads ran out first.
-    fn camp_release(&mut self, tick: &Tick, mask: u8) -> bool {
-        loop {
-            self.update_mouse(tick);
-            if self.movement.buttons & mask == 0 {
-                return true;
-            }
-            if tick.inputs.read_out(MOUSE_READ) {
-                unported("a wait for the buttons' release, which the original left otherwise");
-                return false;
-            }
         }
     }
 
@@ -631,53 +542,7 @@ impl Arena {
     }
 }
 
-/// `+324BA`'s layout: the title and options measured (`+09A0C`), their heights' sum centred down on row 100, and
-/// each box (`text_box`, in whole tiles, centred across) below the one before: the options' boxes (x, y, width,
-/// height).
-fn choice_boxes() -> Vec<[u16; 4]> {
-    let program = rrc_runtime::original::program();
-    let text = |at: u32| {
-        let b = program.bytes(at, 64);
-        b[..b.iter().position(|&c| c == 0).unwrap_or(b.len())].to_vec()
-    };
-    let font = Font::named(CHOICE_FONT);
-    let title = text(CAMP_TITLE);
-    let options: Vec<Vec<u8>> = program
-        .u16s(CAMP_OPTIONS, 8)
-        .iter()
-        .take_while(|&&p| p != 0)
-        .map(|&p| text(DS + u32::from(p)))
-        .collect();
-    let total = std::iter::once(&title)
-        .chain(&options)
-        .map(|t| TextBox::measure(&font, t, CHOICE_PADDING).1)
-        .fold(0u16, u16::wrapping_add);
-    let title_box = TextBox::rect(
-        &font,
-        &title,
-        (0, 0x64u16.wrapping_sub(total >> 1)),
-        CHOICE_FLAGS,
-        CHOICE_PADDING,
-        REST_CLIP,
-    );
-    let mut y = title_box[1].wrapping_add(title_box[3]);
-    options
-        .iter()
-        .map(|o| {
-            let b = TextBox::rect(&font, o, (0, y), CHOICE_FLAGS, CHOICE_PADDING, REST_CLIP);
-            y = b[1].wrapping_add(b[3]);
-            b
-        })
-        .collect()
-}
-
-/// The choice box's letters (DS:4945) for its options (DS:4948's pointers, to their 0).
-fn choice_letters() -> Vec<u8> {
-    let program = rrc_runtime::original::program();
-    let options = program
-        .u16s(CAMP_OPTIONS, 8)
-        .iter()
-        .take_while(|&&p| p != 0)
-        .count();
-    program.bytes(CAMP_LETTERS, options).to_vec()
+/// CAMP OPTIONS' choice box (+15C57), in the rest's clip, of DS:1036's tiles (marble.cif's, +15C5F).
+fn camp_box() -> ChoiceBox {
+    ChoiceBox::in_program(CAMP_TITLE, CAMP_LETTERS, CAMP_OPTIONS, REST_CLIP, crate::interface::TILE)
 }

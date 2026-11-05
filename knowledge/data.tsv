@@ -108,6 +108,8 @@ ACD.EXE+46646	key_queue	111		agent:claude-opus-5-5	0.6	keyboard_interrupt: overf
 ACD.EXE+466B5	key_down	128	u8[128]	agent:claude-opus-5-5	0.85	keyboard_interrupt writes FF (press) or 00 (release) at +ACB5+scan code (+0728B); the walkthrough's arrows land at +466FD..
 ACD.EXE+469F9	move_buttons		u8	agent		bit 0: the movement runs from input this pass; +286D3 sets it to 1 around the key movers, +28F80 accelerates while it is set
 ACD.EXE+46A3C	sine_table	1280	i16[640]	agent		sin(a) at a (0..511, 32767 = 1), cos at a + 128: +0F8E1 steps x by speed * 2 * sine[angle] >> 16; in the load image (not computed), no rounding of sin gives it
+ACD.EXE+471C4	button_flags	1	u8	agent:claude-opus-5-5		button_screen (+17634): bit 0 off as it starts (+17648), on to end it (+31596, the handlers' close); bit 4: its rounds don't wait for the buttons' release (+17727); the sheet keeps it and puts it back (+12644, +1269D)
+ACD.EXE+471C6	button_index	2	u16	agent:claude-opus-5-5		button_screen: 0 each round (+17658), 1 more for each button that isn't hit (+17674): the button hit's place, or how many; the main menu goes by it (+0111F: 0 load, 1 new game, 2 exit)
 ACD.EXE+4744B	world_loop_step	1	u8	agent:claude-opus-5-5	0.6	world_loop sets it to 0, 1, 2, ... 0xE as the pass goes on (+0A2B2 ...)
 ACD.EXE+47460	pass_start_count	2	u16	agent:claude-opus-5-5	0.8	world_loop copies timer_count here at its top (+0A2B7) and waits until timer_count passes it (+0A428)
 ACD.EXE+47462	player_position	6	position	agent:claude-opus-5-5	0.8	rrc search cell: changes while walking (ticks 78-88, 104-118, 146-161), not while turning or standing; world_loop step 10 copies it to moved_position, calls move_player, copies it back (+0A3AA..+0A3BE); y stays 60

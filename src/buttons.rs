@@ -1,0 +1,214 @@
+//! Screens of buttons (`button_screen`, ACD.EXE+17634): the main menu's, the character sheet's, ... A table of
+//! buttons (62h bytes each: x, y, width, height, a key at +59h, a far handler at +5Eh) run round after round: the
+//! pointer taken off and drawn again (`+0541E`, `+05454`), DS:B7C4's bit 0 off; each round `button_index` 0, the
+//! key queue emptied and, unless DS:B7C4 & 4, the buttons waited for to be let go (`+17761`, no sync point: the
+//! late reads say when), then polls (`+17731`, the sync point `button_wait`) until a button is down or a key comes;
+//! the first button whose key is the key (in capitals) or under the mouse with a button down runs its handler
+//! (after the buttons are let go, again unless & 4), `button_index` its place (else how many there are); DS:B7C4
+//! & 1 ends it.
+
+use rrc_runtime::Tick;
+use serde::{Deserialize, Serialize};
+
+use crate::{Arena, unported};
+
+/// A screen of buttons, by the table its caller gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Screen {
+    /// The main menu (`+010C9`, 3276:6300): Load Saved Game (L), Start New Game (S), Exit (E), each closing it.
+    MainMenu,
+    /// The character sheet's first page (3276:52B0): Next Page, Done.
+    First,
+    /// The character sheet's equipment page (3276:57D8): the list, its arrows, Drop, Exit, Spellbook.
+    Equipment,
+}
+
+impl Screen {
+    /// Its table in the program and how many buttons.
+    fn table(self) -> (u32, usize) {
+        match self {
+            Screen::MainMenu => (0x38A60, 3),
+            Screen::First => (0x37A10, 2),
+            Screen::Equipment => (0x37F38, 6),
+        }
+    }
+}
+
+/// A button's rectangle and key.
+struct Button {
+    x: u16,
+    y: u16,
+    width: u16,
+    height: u16,
+    key: u8,
+}
+
+fn buttons(screen: Screen) -> Vec<Button> {
+    let (at, n) = screen.table();
+    let program = rrc_runtime::original::program();
+    (0..n as u32)
+        .map(|i| {
+            let e = program.u16s(at + 0x62 * i, 4);
+            Button {
+                x: e[0],
+                y: e[1],
+                width: e[2],
+                height: e[3],
+                key: program.bytes(at + 0x62 * i + 0x59, 1)[0],
+            }
+        })
+        .collect()
+}
+
+/// `button_flags`' bits: the screen of buttons ends; its rounds don't wait for the buttons to be let go.
+pub const CLOSE: u8 = 1;
+pub const NO_RELEASE: u8 = 4;
+
+/// The screens of buttons: `button_flags` (DS:B7C4), `button_index` (DS:B7C6), and the screens open, the
+/// innermost last (the port's own, unmapped).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Buttons {
+    pub flags: u8,
+    pub index: u16,
+    #[serde(default)]
+    pub screens: Vec<Screen>,
+}
+
+/// The poll: one more round, or what came (a key, 0 for a button).
+enum Polled {
+    Again,
+    Came(u8),
+}
+
+impl Arena {
+    /// `+17634`'s start: DS:B7C4's close bit off, the screen pushed.
+    pub(crate) fn enter(&mut self, screen: Screen) {
+        self.buttons.flags &= !CLOSE;
+        self.buttons.screens.push(screen);
+    }
+
+    /// The screen of buttons innermost.
+    pub(crate) fn innermost(&self) -> Option<Screen> {
+        self.buttons.screens.last().copied()
+    }
+
+    /// The rounds of the innermost screen of buttons: from its round's start (`at_wait` false) or its poll. True
+    /// when the outermost closed (what opened it goes on).
+    pub(crate) fn run_buttons(&mut self, tick: &Tick, mut at_wait: bool) -> bool {
+        let (mut polled, mut passed) = (0u64, 0u64);
+        let mut arrived = false;
+        loop {
+            if !at_wait {
+                // +17652: the index 0; +17722: the key queue emptied (+0710E); unless & 4, the buttons let go
+                // (+17761).
+                self.buttons.index = 0;
+                crate::editor::empty_key_queue(tick);
+                if self.buttons.flags & NO_RELEASE == 0 {
+                    self.buttons_let_go(tick);
+                }
+                at_wait = true;
+                arrived = true;
+            }
+            if arrived {
+                let more = tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed < spun);
+                if self.reaches("button_wait", tick) || (polled >= 2 && !more) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            let key = match self.button_poll(tick) {
+                Polled::Again => {
+                    arrived = true;
+                    continue;
+                }
+                Polled::Came(key) => key,
+            };
+            let Some(screen) = self.innermost() else {
+                return true;
+            };
+            let hit = self.button_hit(screen, key);
+            self.buttons.index = hit.map_or(buttons(screen).len(), |i| i) as u16;
+            if let Some(i) = hit {
+                if self.buttons.flags & NO_RELEASE == 0 {
+                    self.buttons_let_go(tick);
+                }
+                self.button_handler(screen, i, tick);
+                // A screen opened by the handler starts its rounds.
+                if self.innermost() != Some(screen) {
+                    at_wait = false;
+                    continue;
+                }
+                // Ended: the screen closes, and what opened it goes on.
+                while self.buttons.flags & CLOSE != 0 {
+                    if self.close_screen(tick) {
+                        return true;
+                    }
+                }
+            }
+            at_wait = false;
+        }
+    }
+
+    /// `+17731`: update_mouse and the joystick's mouse, the pointer drawn and the screen copied (the
+    /// presentation's); a button down, or a key from the queue (`+07138`), else round again.
+    fn button_poll(&mut self, tick: &Tick) -> Polled {
+        self.mouse.update(&mut self.movement.buttons, tick);
+        if self.keys.joystick != 0 {
+            unported("the joystick moving the mouse (ACD.EXE+2F501)");
+        }
+        if self.movement.buttons != 0 {
+            return Polled::Came(0);
+        }
+        match crate::editor::take_key(tick) {
+            Some(k) if k != 0 => Polled::Came(k),
+            _ => Polled::Again,
+        }
+    }
+
+    /// `+176B5`, `+176CD`: the first button whose key is the key (a small letter as its capital), or with a
+    /// button down whose rectangle holds the mouse.
+    fn button_hit(&self, screen: Screen, key: u8) -> Option<usize> {
+        let key = if key.is_ascii_lowercase() { key - 0x20 } else { key };
+        let (x, y) = (self.mouse.x, self.mouse.y);
+        buttons(screen).iter().position(|b| {
+            (key != 0 && b.key == key)
+                || (self.movement.buttons != 0
+                    && x >= b.x
+                    && y >= b.y
+                    && x <= b.x.wrapping_add(b.width)
+                    && y <= b.y.wrapping_add(b.height))
+        })
+    }
+
+    /// `+17761`: update_mouse while a button is down. No sync point: the late reads say when it was let go.
+    pub(crate) fn buttons_let_go(&mut self, tick: &Tick) {
+        loop {
+            self.mouse.update(&mut self.movement.buttons, tick);
+            if self.movement.buttons == 0 {
+                return;
+            }
+            if tick.inputs.read_out("ACD.EXE+09017") {
+                unported("a button held through a screen's wait for it to be let go (ACD.EXE+17761)");
+                return;
+            }
+        }
+    }
+
+    /// A button's handler, by its screen and place.
+    fn button_handler(&mut self, screen: Screen, i: usize, tick: &Tick) {
+        match screen {
+            // +31596: each of the main menu's closes it.
+            Screen::MainMenu => self.buttons.flags |= CLOSE,
+            Screen::First | Screen::Equipment => self.sheet_button(screen, i, tick),
+        }
+    }
+
+    /// The innermost screen of buttons ended: popped, and what opened it goes on. True when the outermost closed.
+    fn close_screen(&mut self, tick: &Tick) -> bool {
+        match self.buttons.screens.pop() {
+            Some(Screen::MainMenu) | None => true,
+            Some(screen @ (Screen::First | Screen::Equipment)) => self.sheet_screen_closed(screen, tick),
+        }
+    }
+}

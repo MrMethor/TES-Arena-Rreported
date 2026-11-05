@@ -73,17 +73,38 @@ text); C (nothing with `player_flags` & 8). The sessions' player is a warrior wi
 only their checks run. A rest at the cell session's end is refused (a rat is active): the rest sessions start
 from cell's tick 431.
 
-**The power-on stretch, begun (2026-11-05):** the port has a `Stage` (MainMenu, Creation, Game; a transplant is in
-the game) and runs from power-on (`rrc compare cell` without a transplant). `start` sets the program's initial
-data and the start-up's (the actors free, the item slots, the date, game_number 40h...); `power_on` (Rrecreate
-D134) seeds the generator from the BIOS clock (the input `bios_clock`, read at +09D6A/+09D6D): the seed matches.
-Still differing at tick 1: more initial data (hit_effects, mouse.released, level.view_rect, actor_cells,
-level.flats, exit_walls, special_walls, music.track 49): read each from the image (program().bytes at its
-address) or find its start-up writer (`rrc watch cell NAME --tick 1 --ticks 1`: the `start` lines). Then the main
-menu (+010C9: a screen of buttons, button_screen(3, 6300:4276); load, new game, exit; sheet.rs's screens of
-buttons made general for it), then character creation (+13DD8: +13EF9, +14051, +140D1, +14102, +14242, +12ECF,
-+143A9, +144EE, +14505; OpenTESArena's ChooseClass*/ChooseName/ChooseGender/ChooseRace/ChooseAttributes as prior
-art), then the intro after it (+1ED99) and the game's start (+00C66, the location loop +00CAD loading the level).
+**The power-on stretch (2026-11-05):** `rrc compare cell` without a transplant runs the port from power-on; every
+mapped field matches at ticks 1 and 2, and tick 1's screen and sound too. What it took:
+- `start` is the base of every transplant's unmapped fields (the runtime overlays the mapped ones on it): keep it
+  the game's default; what is power-on's alone goes in `power_on` (putting `Stage::MainMenu` in `start` made every
+  transplanted session run as the main menu).
+- The initial data is the image's (`INITIAL_DATA`, Rrecreate D135); `power_on` (D134) does the start-up's code:
+  the seed from `bios_clock`; the command line (`command_line`, DOS's command tail at MEM+01100, read at +00126:
+  `startup.rs`: the C start-up's split, +15391's `STA=` search over the PSP's 64K for the game's number, +11FAA's
+  sound options, named and mapped); the game's files (+261FA, +261E9); the location 23h's map name
+  (`location.rs`, `cityw3.mif`; the rest of the record isn't ported); the main menu's screen of buttons entered.
+- The presentation: the main menu's picture (`menu.img`, LZHUF-packed, with its palette; `interface::img_pixels`
+  decodes stored, LZSS and LZHUF IMGs); no pointer at the first poll's top (the sync point is before the poll draws
+  it). From power-on the start-up's sound is the digital driver's two checks (SBPDIG.ADV detects and sets up the
+  card each by playing 4 bytes at 11111 Hz: `sound::driver_check`; their bytes are the interrupt table's first
+  entry, which the port plays as silence).
+- The main menu (`main_menu.rs`) is a screen of buttons (`buttons.rs`, made general out of `sheet.rs`:
+  `button_flags` DS:B7C4 and `button_index` DS:B7C6 named and mapped); Start New Game runs the creation
+  (`creation.rs`): +13DD8's start (the record and blocks cleared, the keys C5h; its fourth clear goes on from DI,
+  not the SI it sets: DS:0F12 to 0FE1), then +13EF9's choice box (`choice.rs`, made general out of `rest.rs`: a
+  box's boxes are all as wide as the widest text, flags & 8, and made of the current tile set's tiles: parch.cif's
+  20 x 20 in the creation, marble's 3 x 3 in the rest).
+- Not ported on the way: the intro (+01246) past its mouse read, the new game's intro (+01323: its music, scroll.flc,
+  the story's scrolls), the drivers' loading, the free-disk check (+16E14), the creation's music, its screens'
+  pictures (the comparison stops at tick 2's screen, startgam.mnu not drawn).
+- Next in the creation: the person chose Select, so +13FB8, the classes' list (18 classes, DS:2AEE's, named by
+  +16EC5 into DS:1044), in a list box (+17074 with kind 6: popup2.img, its spec at DS:515A: the up and down arrows,
+  the scroll bar, the list 150 x 66 at (84, 45), six rows; its loop +31C30, which polls at +31C4A: no sync point
+  there yet, so the whole list passes in cell's tick 3 to 4; add one, `list_wait`, gated on mouse, key_down and
+  key_queue, and re-record cell). Then +1401C, the name (+14051: the editor, `key`), the gender (+140D1, a choice
+  box), +14102, the race (+14242: the province map, `button_wait`), the figure (+12ECF), the attributes (+143A9:
+  `button_wait`), +144EE, +14505; OpenTESArena's ChooseClass/ChooseName/ChooseGender/ChooseRace/ChooseAttributes as
+  prior art; then the cinematic (+1ED99) and the game's start (+00C66, the location loop +00CAD loading the level).
 
 **Next:**
 1. The power-on stretch (title, main menu, load, the character's creation), which `cell` passes before tick 85.
