@@ -38,8 +38,47 @@ const ARROWS_MIDDLE: u8 = 0x34;
 const BONUS_MOST: u8 = 0x19;
 /// The attribute's top value.
 const TOP: u8 = 100;
-/// The message box of the first roll (DS:37C5).
-const ROLLED_TEXT: u32 = DS + 0x37C5;
+/// The message box of the first roll (3276:37C5); the story's texts (3276:36EC, 3276:3742, 3276:3780) and the race's
+/// text's head (DS:3EAA, 13h bytes); the record's name (DS:01AD).
+const ROLLED_TEXT: u32 = 0x32760 + 0x37C5;
+const WELCOME: u32 = 0x32760 + 0x36EC;
+const CLASS_TEXT: u32 = 0x32760 + 0x3742;
+const FAREWELL: u32 = 0x32760 + 0x3780;
+const RACE_HEAD: u32 = DS + 0x3EAA;
+const NAME: usize = 0x01AD;
+/// The race's text's lines (DS:137E 28h, `+1633F`).
+const RACE_LINE: usize = 0x28;
+
+/// `+1431E`'s text from the template's (`+1BCB4`, its key's line left out): its line feeds spaces (`+1631F`), broken
+/// at a space into lines of 28h at most (`+1633F`: a line feed for the space), after DS:3EAA's 13h bytes ("Know ye
+/// this also:" and a CR), the line feeds CRs, and a CR at its end.
+fn race_text(template: &[u8]) -> Vec<u8> {
+    let start = template.iter().position(|&b| b != b'\r' && b != b'\n').unwrap_or(template.len());
+    let mut text: Vec<u8> = template[start..]
+        .iter()
+        .map(|&b| if b == b'\n' { b' ' } else { b })
+        .collect();
+    while text.last().is_some_and(|&b| b == b' ' || b == b'\r') {
+        text.pop();
+    }
+    // +1633F: from the start, past 28h characters back to a space, made a line feed; on from after it.
+    let mut at = 0;
+    while text.len() - at > RACE_LINE {
+        let mut i = at + RACE_LINE;
+        while i > at && text[i] != b' ' {
+            i -= 1;
+        }
+        if i == at {
+            break;
+        }
+        text[i] = b'\n';
+        at = i + 1;
+    }
+    let mut out = rrc_runtime::original::program().bytes(RACE_HEAD, 0x13).to_vec();
+    out.extend(text.iter().map(|&b| if b == b'\n' { b'\r' } else { b }));
+    out.push(b'\r');
+    out
+}
 
 /// The name of a picture the program names at `at`.
 fn picture(at: u32) -> String {
@@ -96,20 +135,44 @@ fn percent_up(v: u16) -> u16 {
 }
 
 impl Arena {
-    /// `+14242`'s message boxes and `+1431E`.
+    /// `+14242`'s message boxes (DS:102C's font, the creation's tiles and DS:9288 EEh) and `+1431E`'s: the welcome
+    /// (3276:36EC with the class's name, the name, DS:2F06's and DS:2B49's: a woman's first `his home` made `her`),
+    /// the race's text, the class's (3276:3742 with 3276:38D4's n-th and the class's name), the farewell (3276:3780).
     pub(crate) fn race_story(&mut self, tick: &Tick) {
-        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
-        // +1431E: the template's key, DS:137E 28h and DS:101C 1 (unmapped), the text (+1BCB4 with AX 2: copied,
-        // not shown), its message box.
+        use crate::creation::{format_texts, nth_text};
+        let look = (crate::sheet_page::FONT, crate::interface::PARCHMENT, 0xEE);
+        let r = &self.player.record;
+        let race = usize::from(r.race);
+        let class = nth_text(DS + 0x2A62, usize::from(r.class & 0x1F));
+        let name: Vec<u8> = (NAME..)
+            .map(|at| self.saved.engine_byte(at))
+            .take_while(|&b| b != 0)
+            .take(0x12)
+            .collect();
+        let mut welcome = format_texts(
+            &crate::choice::text(WELCOME),
+            &[class.clone(), name, nth_text(DS + 0x2F06, race), nth_text(DS + 0x2B49, race)],
+        );
+        if self.saved.engine_byte(GENDER) != 0
+            && let Some(at) = welcome.windows(8).position(|w| w == b"his home")
+        {
+            welcome[at..at + 3].copy_from_slice(b"her");
+        }
+        self.boxed_message(tick, welcome, look);
+        // +1431E: the template's key, DS:137E 28h and DS:101C 1 (unmapped), the text (+1BCB4 with AX 2), its message
+        // box.
         let key = RACE_TEMPLATE.wrapping_add(u16::from(self.player.record.race));
         let t = &mut self.clock.minute_timers;
         if t.len() >= 4 {
             t[2..4].copy_from_slice(&key.to_le_bytes());
         }
-        let _ = self.template_variant(key);
-        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
-        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
-        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        let text = self.template_variant(key);
+        self.boxed_message(tick, race_text(&text), look);
+        let r = &self.player.record;
+        let quality = nth_text(0x32760 + 0x38D4, usize::from(r.class & 0x1F));
+        let class_text = format_texts(&crate::choice::text(CLASS_TEXT), &[quality, class]);
+        self.boxed_message(tick, class_text, look);
+        self.boxed_message(tick, crate::choice::text(FAREWELL), look);
     }
 
     /// `+143A9` to its screen: (its pictures drawn), `weapon_type` 9; then the roll.
@@ -191,21 +254,10 @@ impl Arena {
         if !self.creating.rolled {
             self.creating.rolled = true;
             // +12FD5: the sheet's palette; +144BD: a message box (DS:37C5) in the screen's tiles (DS:103A's).
-            self.drawn.extend([
-                Drawn::Palette(picture(crate::sheet_page::PALETTE)),
-                Drawn::TextBox {
-                    text: crate::choice::text(ROLLED_TEXT),
-                    flags: 0x4007,
-                    padding: 5,
-                    font: crate::sheet_page::FONT,
-                    tiles: crate::interface::MARBLE2,
-                    colour: crate::sheet_page::COLOUR,
-                },
-                Drawn::Copied,
-            ]);
-            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
             self.drawn
-                .extend([Drawn::TextBoxEnd, Drawn::Copied, Drawn::Copied]);
+                .push(Drawn::Palette(picture(crate::sheet_page::PALETTE)));
+            let look = (crate::sheet_page::FONT, crate::interface::MARBLE2, crate::sheet_page::COLOUR);
+            self.boxed_message(tick, crate::choice::text(ROLLED_TEXT), look);
         }
     }
 

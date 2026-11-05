@@ -215,7 +215,7 @@ impl Walker<'_> {
 /// `input_flags` & 0x800) until a key or a click (ACD.EXE+16E76), then until they are let go again
 /// (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112). It is drawn and the
 /// screen faded out and in (not ported).
-pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
+pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> bool {
     let site = "ACD.EXE+09017";
     // `update_mouse` and the joystick's mouse (ACD.EXE+2F501, none here), as a modal wait polls them.
     let read_mouse = |mouse: &mut Mouse, movement: &mut Movement| {
@@ -230,7 +230,7 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
     }
     empty_key_queue(tick);
     if movement.input_flags & 0x800 != 0 {
-        return;
+        return true;
     }
     empty_key_queue(tick);
     loop {
@@ -243,8 +243,8 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
             break;
         }
         if tick.inputs.read_out(site) && tick.inputs.read_out("ACD.EXE+16E85") {
-            unported("a message box the original left otherwise");
-            return;
+            unported("a message box unanswered in the pass (live: it waits)");
+            return false;
         }
     }
     while read_mouse(mouse, movement) != 0 {
@@ -253,6 +253,7 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
             mouse.let_go(&mut movement.buttons, 0xFF);
         }
     }
+    true
 }
 
 /// `key_queue`'s count of keys waiting (DS:ACB0), in words.

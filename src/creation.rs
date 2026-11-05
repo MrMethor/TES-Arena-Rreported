@@ -104,8 +104,9 @@ const RECORD_FACE: usize = 0x01A4 + 0x6B;
 const PORTRAIT: usize = 0x0FD4;
 /// The attributes kept? (`+14610`).
 const KEEP_TITLE: u32 = 0x32760 + 0x3A43;
-/// The face's message box (3276:3824).
+/// The face's message box (3276:3824), and the points left's (DS:3F2B).
 const FACE_TEXT: u32 = 0x32760 + 0x3824;
+const BONUS_LEFT: u32 = DS + 0x3F2B;
 const KEEP_LETTERS: u16 = 0x3F9C;
 const KEEP_OPTIONS: u16 = 0x3F9F;
 
@@ -348,7 +349,10 @@ impl Arena {
                     // +14650: Yes; points left, a message box (3F2B) and the screen again (+12B6C); else the end.
                     Some(Some(0)) => {
                         if self.creating.bonus != 0 {
-                            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+                            // DS:3F2B, in the screen's tiles and DS:9288 FEh.
+                            let text = crate::choice::text(BONUS_LEFT);
+                            let look = (crate::sheet_page::FONT, crate::interface::MARBLE2, crate::sheet_page::COLOUR);
+                            self.boxed_message(tick, text, look);
                             self.attributes_screen();
                         } else {
                             self.attributes_kept();
@@ -577,23 +581,9 @@ impl Arena {
             .collect();
         let class = nth_text(CLASS_NAMES, usize::from(self.player.record.class & 0x1F));
         let text = format_texts(&crate::choice::text(RACE_PROMPT), &[name, class]);
-        self.drawn.extend([
-            Drawn::TextBox {
-                text,
-                flags: 0x4007,
-                padding: 5,
-                font: LIST_FONT,
-                tiles: PARCHMENT,
-                colour: COLOUR,
-            },
-            Drawn::Copied,
-        ]);
-        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        self.boxed_message(tick, text, (LIST_FONT, PARCHMENT, COLOUR));
         let (map, noexit) = map_pictures();
         self.drawn.extend([
-            Drawn::TextBoxEnd,
-            Drawn::Copied,
-            Drawn::Copied,
             Drawn::Cleared,
             Drawn::Picture(map, 0x10),
             Drawn::Picture(noexit, 0x54),
@@ -685,20 +675,9 @@ impl Arena {
     /// first face (DS:129A 0) and its screen.
     fn begin_face(&mut self, tick: &Tick) {
         // A message box (3276:3824) in DS:102C's font, the screen's tiles and DS:9288 FEh.
-        self.drawn.extend([
-            Drawn::TextBox {
-                text: crate::choice::text(FACE_TEXT),
-                flags: 0x4007,
-                padding: 5,
-                font: crate::sheet_page::FONT,
-                tiles: crate::interface::MARBLE2,
-                colour: crate::sheet_page::COLOUR,
-            },
-            Drawn::Copied,
-        ]);
-        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
-        self.drawn
-            .extend([Drawn::TextBoxEnd, Drawn::Copied, Drawn::Copied]);
+        let text = crate::choice::text(FACE_TEXT);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE2, crate::sheet_page::COLOUR);
+        self.boxed_message(tick, text, look);
         self.buttons.flags &= 0xFB;
         self.creating.face = 0;
         self.face_screen(tick);
@@ -787,13 +766,13 @@ fn map_pictures() -> (String, String) {
 }
 
 /// `+16EC5`: the n-th of the texts one after another (each to its NUL) from `at`.
-fn nth_text(at: u32, n: usize) -> Vec<u8> {
+pub(crate) fn nth_text(at: u32, n: usize) -> Vec<u8> {
     let bytes = rrc_runtime::original::program().bytes(at, 0x400);
     bytes.split(|&b| b == 0).nth(n).unwrap_or(&[]).to_vec()
 }
 
 /// `+08D14` (sprintf) with `%s` alone: each the next text.
-fn format_texts(format: &[u8], texts: &[Vec<u8>]) -> Vec<u8> {
+pub(crate) fn format_texts(format: &[u8], texts: &[Vec<u8>]) -> Vec<u8> {
     let mut out = Vec::new();
     let mut texts = texts.iter();
     let mut i = 0;

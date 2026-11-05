@@ -197,6 +197,10 @@ struct Arena {
     /// port's own, unmapped).
     #[serde(default)]
     waited: u16,
+    /// The message boxes the pass drew whose waits weren't answered in it (played live: the host's key or click
+    /// hadn't come), each a `message` tick's (the port's own, unmapped).
+    #[serde(default)]
+    message_waits: u8,
     /// The gated sync points' sources at each one's last tick (Rrecreate D129): whether a hit the pass reaches
     /// counts. The port's own, unmapped.
     #[serde(default)]
@@ -891,6 +895,10 @@ impl Simulation for Arena {
         }
         self.drawn.clear();
         self.waited = 0;
+        if tick.sync == "message" {
+            self.message_answered(tick);
+            return;
+        }
         match self.stage {
             Stage::MainMenu => return self.main_menu(tick),
             Stage::Creation => return self.creation_tick(tick, true),
@@ -1278,6 +1286,56 @@ impl Arena {
         }
     }
 
+    /// A message box's waits (`clicks::message_box`) after its drawing (a `TextBox` and its copy): unanswered in the
+    /// pass, as a live play's are, it waits there (`Drawn::Wait`) for a `message` tick. True when it was answered.
+    pub(crate) fn message_wait(&mut self, tick: &Tick) -> bool {
+        let answered = clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        let n = self.drawn.len();
+        let drawn = n >= 2 && matches!(self.drawn[n - 2], drawn::Drawn::TextBox { .. });
+        if !answered && drawn {
+            self.drawn.push(drawn::Drawn::Wait);
+            self.message_waits = self.message_waits.saturating_add(1);
+        }
+        answered
+    }
+
+    /// `+1730C`: a message box: drawn into the buffer (`text_box`, flags 4007h, padding 5) over what it keeps, the
+    /// dissolve and the copy; its waits (`message_wait`); taken off, the dissolve, the copy.
+    pub(crate) fn boxed_message(
+        &mut self,
+        tick: &Tick,
+        text: Vec<u8>,
+        (font, tiles, colour): (u32, interface::Tiles, u8),
+    ) {
+        self.drawn.extend([
+            drawn::Drawn::TextBox {
+                text,
+                flags: 0x4007,
+                padding: 5,
+                font,
+                tiles,
+                colour,
+            },
+            drawn::Drawn::Copied,
+        ]);
+        self.message_wait(tick);
+        self.drawn.extend([
+            drawn::Drawn::TextBoxEnd,
+            drawn::Drawn::Copied,
+            drawn::Drawn::Copied,
+        ]);
+    }
+
+    /// A `message` tick: a message box answered (a key, a click), the click's button taken as let go (the box's
+    /// wait for its release) and the key queue emptied (`+07112`).
+    fn message_answered(&mut self, tick: &Tick) {
+        self.message_waits = self.message_waits.saturating_sub(1);
+        self.mouse.update(&mut self.movement.buttons, tick);
+        self.mouse.let_go(&mut self.movement.buttons, 0xFF);
+        editor::empty_key_queue(tick);
+        self.sounds.clear();
+    }
+
     /// `+06BDE`: `n` retraces waited (the screen's 70 a second), which take time but change nothing.
     pub(crate) fn retraces(&mut self, n: u16) {
         self.waited = self.waited.saturating_add(n);
@@ -1285,6 +1343,9 @@ impl Arena {
 
     /// The sync point the pass waits at: where a live play's next tick is.
     pub(crate) fn waits_at(&self) -> &'static str {
+        if self.message_waits != 0 {
+            return "message";
+        }
         match (self.stage, self.modal) {
             (Stage::MainMenu, _) => "button_wait",
             (Stage::Creation, _) => self.creation_waits_at(),
@@ -1897,6 +1958,8 @@ struct Screen {
     text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
     in_world: bool,
+    /// What a pass drew after a message box's wait, until it is answered.
+    after_wait: Vec<drawn::Drawn>,
     /// The sheet's page and its arrows' column as kept.
     page_kept: Option<choice::Kept>,
     arrows_kept: Option<choice::Kept>,
@@ -1982,15 +2045,19 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        // A message box answered: what its pass drew after it.
+        if pass == "message" {
+            let kept = std::mem::take(&mut self.after_wait);
+            self.records(&kept, frame);
+            return;
+        }
         if scene.stage == Stage::MainMenu {
             self.main_menu(scene, frame, true);
             return;
         }
         // The creation's screens: what their code drew.
         if scene.stage == Stage::Creation {
-            for drawn in scene.drawn {
-                self.drawn(drawn, frame);
-            }
+            self.records(scene.drawn, frame);
             return;
         }
         // Into the world from a screen (a new game's start, a game loaded from the main menu): what the pass drew
@@ -1998,9 +2065,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // from where the level puts the player.
         if !std::mem::replace(&mut self.in_world, true) {
             self.camera = Some(scene.camera);
-            for drawn in scene.drawn {
-                self.drawn(drawn, frame);
-            }
+            self.records(scene.drawn, frame);
             let start = scene.drawn.iter().rev().find_map(|d| match d {
                 drawn::Drawn::ViewStart { sight, flags, .. } => Some((sight, flags)),
                 _ => None,
@@ -2028,9 +2093,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 self.screen_pointer
                     .put(&mut frame.pixels, scene.bar.1, scene.bar.2);
             }
-            for drawn in scene.drawn {
-                self.drawn(drawn, frame);
-            }
+            self.records(scene.drawn, frame);
             if scene.modal == Modal::World {
                 self.screen_pointer.take_off(&mut frame.pixels);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
@@ -2255,6 +2318,19 @@ impl Screen {
         }
     }
 
+    /// A pass's records drawn in order, to a message box's wait (`Drawn::Wait`): the rest kept for the `message` tick
+    /// that answers it.
+    fn records(&mut self, records: &[drawn::Drawn], frame: &mut rrc_runtime::present::Frame) {
+        let mut records = records.iter();
+        while let Some(drawn) = records.next() {
+            if matches!(drawn, drawn::Drawn::Wait) {
+                self.after_wait = records.cloned().collect();
+                return;
+            }
+            self.drawn(drawn, frame);
+        }
+    }
+
     /// What a screen drew, as the original draws it (`drawn::Drawn`).
     fn drawn(&mut self, drawn: &drawn::Drawn, frame: &mut rrc_runtime::present::Frame) {
         use drawn::Drawn;
@@ -2437,6 +2513,7 @@ impl Screen {
             }
             Drawn::Face(faces, n) => interface::face(&mut self.buffer, faces, *n),
             Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
+            Drawn::Wait => {}
             Drawn::Interface {
                 no_spells,
                 name,

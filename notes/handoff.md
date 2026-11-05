@@ -374,15 +374,20 @@ target/release/arena.exe play --start .rrc/start/cell-0
 From a dungeon snapshot instead: `rrc start cell --tick N` with N 95 or later (the world's ticks since the creation
 is in the session; the old `cell-2` folder predates that and is still a dungeon). `live.rs`'s test
 `played_live_from_power_on_a_new_game_reaches_the_dungeon` plays it with keys and clicks, as the platform runs it.
-Played live, a screen's tick is one poll (Rrecreate D143); the retraces a pass waited (`Arena::retraces`, +06BDE: the
+A message box drawn (`Arena::boxed_message`: the creation's, the province's question, the story's four, the first
+roll's, points left, the face's) whose wait isn't answered in the pass (live: no later reads) marks it
+(`Drawn::Wait`, `message_waits`): the pass goes on, the presentation draws its records to the mark and keeps the rest,
+and the live platform gives a `message` tick only for a key or a press (`Arena::message_answered`: the click taken as
+let go, the key queue emptied), which draws the rest; the logic after a box runs before its answer. In a comparison
+the original's reads answer each box in the pass: no mark. Played live, a screen's tick is one poll (Rrecreate D143); the retraces a pass waited (`Arena::retraces`, +06BDE: the
 attributes' arrows 20, the lists' rounds 2) hold the next tick back as long, and a held button keeps polling, so a
 click on the arrows is a point and holding repeats as in the original; the host's cursor is kept on the driver's
 pointer and no click between frames is lost (D145). A wait in a pass for the buttons' release (no sync point) that reads out, as it does live with the host's button
 still down, takes them as let go and hides them from the program until they are (`Mouse::let_go`): clicking Start
 New Game opens the class's box though the intro that let the button go isn't ported. What live play lacks: the new
 game's intro (scroll.flc, the story's scrolls) and the cinematic before the dungeon
-(+1ED99, an FLC with its sounds: the comparison from power-on stops at tick 95's sound); message boxes don't wait for
-a click (a wait in a pass with no sync point has no later reads live; they flash by); the main menu's Load Saved
+(+1ED99, an FLC with its sounds: the comparison from power-on stops at tick 95's sound); the world's message boxes
+(a key found, a lock, the rest's end, the travel refusals: not drawn yet) don't wait; the main menu's Load Saved
 Game (+0117E); Esc as the face's Done is still down as the dungeon's first pass looks (no cinematic between): the
 game menu opens.
 

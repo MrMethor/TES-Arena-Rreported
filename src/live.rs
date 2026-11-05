@@ -45,6 +45,8 @@ pub struct Devices {
     /// The retraces the last pass waited (`Arena::waited`), and the host's time the next tick waits for.
     retraces: u16,
     until: u64,
+    /// A message box's wait: its buttons let go since it began, so a press answers it.
+    armed: bool,
 }
 
 impl Default for Devices {
@@ -57,6 +59,7 @@ impl Default for Devices {
             polled: None,
             retraces: 0,
             until: 0,
+            armed: false,
         }
     }
 }
@@ -100,7 +103,17 @@ impl Live for Arena {
         let count =
             base.wrapping_add((host.ms.saturating_sub(ms) * PIT_HZ / BIOS_DIVISOR / 1000) as u16);
         let sync = self.waits_at();
-        if sync == "play" {
+        if sync == "message" {
+            // A message box's wait (+16E76): a key in the queue, or a button pressed once all were let go.
+            if devices.mouse.buttons == 0 {
+                devices.armed = true;
+            }
+            let key = devices.keyboard.word(COUNT) != 0;
+            if !key && !(devices.armed && devices.mouse.buttons != 0) {
+                return Next::Wait;
+            }
+            devices.armed = false;
+        } else if sync == "play" {
             if count.wrapping_sub(self.clock.pass_start) as i16 <= 0 {
                 return Next::Wait;
             }
@@ -261,6 +274,7 @@ mod tests {
     /// The host as the platform would run it: `frames` frames of 14 ms, the scan codes and the mouse given in the
     /// first; each tick the loop takes stepped, and what it wrote taken back.
     fn run(state: &mut Arena, devices: &mut Devices, host: &mut Host, frames: usize, number: &mut u64) {
+        use rrc_runtime::present::{Presentation, Shows};
         for f in 0..frames {
             host.ms += 14;
             if f > 0 {
@@ -271,8 +285,27 @@ mod tests {
                 state.step(&tick);
                 state.wrote(devices, &inputs);
                 *number += 1;
+                // The presentation as the platform runs it.
+                SCREEN.with_borrow_mut(|(screen, frame)| {
+                    screen.draw(&sync, &state.scene(), frame);
+                    // While a message box waits, what its pass drew after it is kept; answered, drawn.
+                    let waiting = state.waits_at() == "message";
+                    assert_eq!(!screen.after_wait.is_empty(), waiting, "kept while a box waits ({sync})");
+                    if let Ok(dir) = std::env::var("ARENA_FRAMES")
+                        && waiting
+                    {
+                        let mut bytes = frame.palette.clone();
+                        bytes.extend(&frame.pixels);
+                        std::fs::write(format!("{dir}/wait-{number}.raw"), bytes).unwrap();
+                    }
+                });
             }
         }
+    }
+
+    thread_local! {
+        static SCREEN: std::cell::RefCell<(crate::Screen, rrc_runtime::present::Frame)> =
+            std::cell::RefCell::new((crate::Screen::default(), rrc_runtime::present::Frame::new(320, 200)));
     }
 
     /// A key pressed and let go.
@@ -281,6 +314,22 @@ mod tests {
         run(state, devices, host, 20, number);
         host.scancodes = vec![code | 0x80];
         run(state, devices, host, 20, number);
+    }
+
+    /// Each message box waiting answered: a click for the first, a key (space) for the rest.
+    fn answer(state: &mut Arena, devices: &mut Devices, host: &mut Host, number: &mut u64) {
+        let mut first = true;
+        while state.waits_at() == "message" {
+            if first {
+                host.buttons = 1;
+                run(state, devices, host, 5, number);
+                host.buttons = 0;
+                run(state, devices, host, 5, number);
+                first = false;
+            } else {
+                key(state, devices, host, 0x39, number);
+            }
+        }
     }
 
     /// A left click at (x, y).
@@ -356,10 +405,16 @@ mod tests {
             key(&mut state, d, h, code, n);
         }
         assert_eq!(state.creation, crate::creation::Creation::Race, "at the provinces' map");
+        // The province's question waits for a key (Rrecreate's live message box), then the map.
+        assert_eq!(state.waits_at(), "message", "the province's question");
+        answer(&mut state, d, h, n);
         let skyrim = crate::regions::PROVINCES.point_in(2).expect("a point of Skyrim's");
         click(&mut state, d, h, skyrim, n);
         assert_eq!(state.creation, crate::creation::Creation::RaceConfirm, "a province picked");
         key(&mut state, d, h, 0x15, n);
+        // The story's four boxes, then the first roll's.
+        assert_eq!(state.message_waits, 5, "the story's boxes and the first roll's");
+        answer(&mut state, d, h, n);
         assert_eq!(state.creation, crate::creation::Creation::Attributes, "the attributes");
         // The up arrow beside the strength, above its middle: a click (held 140 ms, the mouse still) a point; the
         // arrows' 20 retraces waited out before the next poll (Rrecreate D143).
@@ -367,17 +422,28 @@ mod tests {
         let up = (0x29, state.creating.arrows_y + 2);
         click(&mut state, d, h, up, n);
         assert_eq!(state.creating.bonus, bonus - 1, "one point a click");
+        // Done and Save with points left: "You must distribute all your bonus points." waits, then the screen again.
+        let done = program().u16s(0x32760 + 0x5312, 4);
+        let done = (done[0] + done[2] / 2, done[1] + done[3] / 2);
+        let save = crate::creation::keep_box().boxes()[0];
+        let save = (save[0] + save[2] / 2, save[1] + save[3] / 2);
+        click(&mut state, d, h, done, n);
+        click(&mut state, d, h, save, n);
+        assert_eq!(state.waits_at(), "message", "the points left's message");
+        answer(&mut state, d, h, n);
+        assert_eq!(state.creation, crate::creation::Creation::Attributes, "the screen again");
+        assert_eq!(state.creating.bonus, bonus - 1, "the points as they were");
         for _ in 1..bonus {
             let up = (0x29, state.creating.arrows_y + 2);
             click(&mut state, d, h, up, n);
         }
         assert_eq!(state.creating.bonus, 0, "the bonus points spent");
-        // Done (the attributes' first button), then Save (the box's first option), clicked.
-        let done = program().u16s(0x32760 + 0x5312, 4);
-        click(&mut state, d, h, (done[0] + done[2] / 2, done[1] + done[3] / 2), n);
+        // Done, then Save, clicked.
+        click(&mut state, d, h, done, n);
         assert_eq!(state.creation, crate::creation::Creation::Keep, "kept?");
-        let save = crate::creation::keep_box().boxes()[0];
-        click(&mut state, d, h, (save[0] + save[2] / 2, save[1] + save[3] / 2), n);
+        click(&mut state, d, h, save, n);
+        assert_eq!(state.waits_at(), "message", "the face's message");
+        answer(&mut state, d, h, n);
         assert_eq!(state.creation, crate::creation::Creation::Face, "the face");
         // Done (the face's second button, 3276:5E90's; Esc would still be down as the dungeon's first pass looks at
         // the keys: the cinematic between isn't ported).
