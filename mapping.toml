@@ -148,6 +148,16 @@ field = "games.loaded_80"
 at = "loaded_flag_80"
 
 [[map]]
+field = "list.rows"
+at = "class_list_rows"
+type = "u16[4]"
+
+[[map]]
+field = "list.thumb"
+at = "class_list_thumb"
+type = "u16[4]"
+
+[[map]]
 field = "buttons.flags"
 at = "button_flags"
 

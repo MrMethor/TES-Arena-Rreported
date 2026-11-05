@@ -1,0 +1,349 @@
+//! List boxes (`+17074`: by its kind a picture and a title drawn, the presentation's; then its spec's loop,
+//! `+31C30`). The spec: four regions (the up arrow, the down arrow, the scroll bar, the list: x, y, width, height),
+//! its flags (+20h: 4000h, the right button or Esc cancels), its texts, their count (+26h) and more (+29h), and as
+//! it runs its rows (+37h: shown, selected, top, total) and the bar's thumb (+4Dh: x, y, width, height). The loop
+//! (+31C4A, the sync point `list_wait`): a left button in a region runs its handler (DS:B7F6's: up, down, the bar,
+//! the list), `button_flags` & 1 ending it; else the keys (down, up, Page Down, Page Up, Home, End, Enter ends it),
+//! the right button or Esc (cancelled: none selected, FFFFh); then update_mouse, the pointer, the screen, two
+//! retraces, again. Its end: the key queue emptied (+0710E).
+
+use rrc_runtime::Tick;
+use serde::{Deserialize, Serialize};
+
+use crate::{Arena, unported};
+
+/// The image's data segment.
+const DS: u32 = 0x3BA00;
+/// None selected.
+pub const NONE: u16 = 0xFFFF;
+/// The rows' places in `ListBox::rows`.
+const SHOWN: usize = 0;
+const SELECTED: usize = 1;
+const TOP: usize = 2;
+const TOTAL: usize = 3;
+/// The thumb's places in `ListBox::thumb`.
+const Y: usize = 1;
+const H: usize = 3;
+/// The spec's flags: the right button or Esc cancels.
+const CANCELS: u16 = 0x4000;
+/// The keys the loop reads (`key_down`'s scan codes) and where it reads them.
+const KEYS: [(usize, &str); 7] = [
+    (0x50, "ACD.EXE+31E19"),
+    (0x48, "ACD.EXE+31E26"),
+    (0x51, "ACD.EXE+31E33"),
+    (0x49, "ACD.EXE+31E77"),
+    (0x47, "ACD.EXE+31E9D"),
+    (0x4F, "ACD.EXE+31EA4"),
+    (0x1C, "ACD.EXE+31EBB"),
+];
+const KEY_ESC: usize = 0x01;
+
+/// The list box's rows (shown, selected, top, total) and its bar's thumb (x, y, width, height), as its spec holds
+/// them (`class_list_rows`, `class_list_thumb`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ListBox {
+    pub rows: Vec<u16>,
+    pub thumb: Vec<u16>,
+}
+
+/// A list box's spec as the program holds it, at a DS offset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Spec {
+    pub at: u16,
+}
+
+impl Spec {
+    fn words(self) -> Vec<u16> {
+        rrc_runtime::original::program().u16s(DS + u32::from(self.at), 0x11)
+    }
+
+    /// Region `i` (0 the up arrow, 1 the down arrow, 2 the bar, 3 the list): x, y, width, height.
+    fn region(self, i: usize) -> [u16; 4] {
+        let w = self.words();
+        [w[4 * i], w[4 * i + 1], w[4 * i + 2], w[4 * i + 3]]
+    }
+
+    fn flags(self) -> u16 {
+        self.words()[0x10]
+    }
+
+    /// +29h: rows past the texts' count.
+    fn more(self) -> u16 {
+        let b = rrc_runtime::original::program().bytes(DS + u32::from(self.at) + 0x29, 2);
+        u16::from_le_bytes([b[0], b[1]])
+    }
+
+    /// +2Fh, +33h: the far calls on a new selection and each round (none in the specs ported).
+    fn calls(self) -> bool {
+        let b = rrc_runtime::original::program().bytes(DS + u32::from(self.at) + 0x2F, 8);
+        b.iter().any(|&b| b != 0)
+    }
+}
+
+impl Arena {
+    /// `+31CA8` and `+32205`: none selected, the first row on top, as many rows shown as the list's height holds of
+    /// the font's (`row`: its first byte; a byte's division), all of them the texts' `count` and the spec's more;
+    /// with a bar, the thumb its rectangle, as high as the rows shown are of all (at least 3) when not all show.
+    /// Then (+31D56) the first row selected and the input once, whose end is dropped (CF cleared).
+    pub(crate) fn open_list(&mut self, tick: &Tick, spec: Spec, count: u16, row: u8) {
+        self.set_up_list(spec, count, row);
+        if spec.region(3)[2] == 0 {
+            return;
+        }
+        self.select(0);
+        let _ = self.list_input(tick, spec, row);
+    }
+
+    fn set_up_list(&mut self, spec: Spec, count: u16, row: u8) {
+        if spec.calls() {
+            unported("a list box's own calls on a selection or a round (+31C50, +3216F)");
+        }
+        let list = spec.region(3);
+        let shown = if row == 0 { 0 } else { (list[3] / u16::from(row)) & 0xFF };
+        let total = count.wrapping_add(spec.more());
+        self.list.rows = vec![shown, NONE, 0, total];
+        let bar = spec.region(2);
+        if bar[2] == 0 {
+            return;
+        }
+        self.list.thumb = bar.to_vec();
+        if total > shown {
+            let h = u32::from(bar[3]);
+            let (total, shown) = (u32::from(total), u32::from(shown));
+            let part = (h / total * shown) as u16;
+            let more = ((h % total * shown) / total) as u16;
+            self.list.thumb[H] = part.wrapping_add(more).max(3);
+        }
+    }
+
+    /// One round of the list box's loop (+31C4A, `list_wait`): its input (+31DC4); not ended, the joystick's
+    /// (+2F65D) and update_mouse, the pointer, the screen (the presentation's). The row chosen (FFFFh, none) when
+    /// it ends, the key queue emptied.
+    pub(crate) fn list_poll(&mut self, tick: &Tick, spec: Spec, row: u8) -> Option<u16> {
+        if let Some(chosen) = self.list_input(tick, spec, row) {
+            crate::editor::empty_key_queue(tick);
+            return Some(chosen);
+        }
+        if self.keys.joystick != 0 {
+            unported("the joystick in a list box (ACD.EXE+2F65D)");
+        }
+        self.mouse.update(&mut self.movement.buttons, tick);
+        None
+    }
+
+    /// `+31DC4`: a left button in a region (signed against its edges, its far edges in) runs the region's handler,
+    /// and ends the list if it set `button_flags` & 1 (cleared); else the keys; else the right button or Esc, when
+    /// the spec cancels: the buttons and Esc let go, none selected, the end.
+    fn list_input(&mut self, tick: &Tick, spec: Spec, row: u8) -> Option<u16> {
+        if self.movement.buttons & 1 != 0 {
+            let (x, y) = (self.mouse.x as i16, self.mouse.y as i16);
+            for i in 0..4 {
+                let r = spec.region(i).map(|v| v as i16);
+                let inside = x >= r[0]
+                    && x <= r[0].wrapping_add(r[2])
+                    && y >= r[1]
+                    && y <= r[1].wrapping_add(r[3]);
+                if !inside {
+                    continue;
+                }
+                match i {
+                    0 => self.list_up(spec),
+                    1 => self.list_down(spec),
+                    2 => self.list_bar(spec),
+                    _ => self.list_click(tick, spec, row),
+                }
+                if self.buttons.flags & 1 != 0 {
+                    self.buttons.flags &= !1;
+                    return Some(self.list.rows[SELECTED]);
+                }
+                return None;
+            }
+        }
+        let down = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
+        let r = self.list.rows.clone();
+        let (shown, top, total) = (r[SHOWN], r[TOP], r[TOTAL]);
+        if down(KEYS[0].0, KEYS[0].1) {
+            self.list_down(spec);
+            return None;
+        }
+        if down(KEYS[1].0, KEYS[1].1) {
+            self.list_up(spec);
+            return None;
+        }
+        if down(KEYS[2].0, KEYS[2].1) {
+            // +31E3A: ten retraces, then a page down: the top to the last row shown, the last page's at most.
+            self.page_to(spec, top.wrapping_add(shown).wrapping_sub(1));
+            return None;
+        }
+        if down(KEYS[3].0, KEYS[3].1) {
+            // +31E7E: ten retraces, then a page up, the selection with it.
+            let at = top.wrapping_sub(shown).wrapping_add(1);
+            let at = if (at as i16) < 0 { 0 } else { at };
+            self.list.rows[SELECTED] = at;
+            self.scroll_to(spec, at);
+            return None;
+        }
+        if down(KEYS[4].0, KEYS[4].1) {
+            self.list.rows[SELECTED] = 0;
+            self.scroll_to(spec, 0);
+            return None;
+        }
+        if down(KEYS[5].0, KEYS[5].1) {
+            // +31EAB: the last selected, and the last page.
+            self.list.rows[SELECTED] = total.wrapping_sub(1);
+            self.page_to(spec, total.wrapping_sub(shown));
+            return None;
+        }
+        if down(KEYS[6].0, KEYS[6].1) {
+            // +31EC2: Enter let go, the end.
+            while tick.inputs.at_site("ACD.EXE+31EC2").u8_at("key_down", KEYS[6].0) != 0 {
+                if tick.inputs.read_out("ACD.EXE+31EC2") {
+                    unported("a list box's wait for Enter, which the original left otherwise");
+                    break;
+                }
+            }
+            return Some(self.list.rows[SELECTED]);
+        }
+        if self.keys.joystick != 0 {
+            unported("the joystick's buttons in a list box (ACD.EXE+31ECD)");
+        }
+        let cancel =
+            self.movement.buttons & 2 != 0 || tick.inputs.at_site("ACD.EXE+31EF6").u8_at("key_down", KEY_ESC) != 0;
+        if !cancel || spec.flags() & CANCELS == 0 {
+            return None;
+        }
+        unported("a list box cancelled: its wait for Esc and the right button let go (ACD.EXE+31F05)");
+        self.list.rows[SELECTED] = NONE;
+        Some(NONE)
+    }
+
+    /// `+31E4B` (Page Down, End): with fewer rows than shown, the last selected and the top 0; else the top `at`,
+    /// the last page's at most (the last then selected).
+    fn page_to(&mut self, spec: Spec, at: u16) {
+        let r = &self.list.rows;
+        let last_top = r[TOTAL].wrapping_sub(r[SHOWN]);
+        if (last_top as i16) < 0 {
+            self.list.rows[SELECTED] = r[TOTAL].wrapping_sub(1);
+            self.scroll_to(spec, 0);
+        } else if at <= last_top {
+            self.scroll_to(spec, at);
+        } else {
+            self.list.rows[SELECTED] = r[TOTAL].wrapping_sub(1);
+            self.scroll_to(spec, last_top);
+        }
+    }
+
+    /// `+31F52`, the up arrow: the row above selected (none above none's: FFFEh), the list scrolled up a row when
+    /// it was the top.
+    fn list_up(&mut self, spec: Spec) {
+        let at = self.list.rows[SELECTED].wrapping_sub(1);
+        if at == NONE {
+            return;
+        }
+        let top = self.list.rows[TOP];
+        self.select(at);
+        if at < top {
+            self.scroll_to(spec, top.wrapping_sub(1));
+        }
+    }
+
+    /// `+31F78`, the down arrow: the row below selected (the last at most), the list scrolled down a row when it
+    /// is past the rows shown (unless the last page shows).
+    fn list_down(&mut self, spec: Spec) {
+        let r = self.list.rows.clone();
+        let mut at = r[SELECTED].wrapping_add(1);
+        if at >= r[TOTAL] {
+            at = at.wrapping_sub(1);
+        }
+        let below = r[TOP].wrapping_add(r[SHOWN]);
+        if at < below {
+            self.select(at);
+        } else if below.wrapping_add(1) <= r[TOTAL] {
+            self.select(at);
+            self.scroll_to(spec, r[TOP].wrapping_add(1));
+        }
+    }
+
+    /// `+32325`, the bar: the thumb's middle to the mouse (within the bar), and the top row by the thumb's place
+    /// (`+3235E`: its share of the bar, of all the rows and one more, the last page's at most).
+    fn list_bar(&mut self, spec: Spec) {
+        let bar = spec.region(2);
+        if bar[2] == 0 {
+            return;
+        }
+        let t = &self.list.thumb;
+        let mut y = self.mouse.y.wrapping_sub(t[H] >> 1);
+        if (y as i16) <= (bar[1] as i16) {
+            y = bar[1];
+        }
+        let bottom = bar[1].wrapping_add(bar[3]).wrapping_sub(t[H]);
+        if y > bottom {
+            y = bottom;
+        }
+        self.list.thumb[Y] = y;
+        let r = &self.list.rows;
+        let share = (u32::from(y.wrapping_sub(bar[1])) << 10) / u32::from(bar[3].max(1));
+        let mut top = (share.wrapping_mul(u32::from(r[TOTAL]) + 1) >> 10) as u16;
+        let last_top = r[TOTAL].wrapping_sub(r[SHOWN]);
+        if top > last_top {
+            top = last_top;
+        }
+        self.scroll_to(spec, top);
+    }
+
+    /// `+31FAD`, the list: the row under the mouse (each row's bottom from the list's top, `row` apart: the rows
+    /// above the mouse past the top); clicked again (or the only row), the end (`button_flags` | 1); selected, and
+    /// the button let go.
+    fn list_click(&mut self, tick: &Tick, spec: Spec, row: u8) {
+        let r = self.list.rows.clone();
+        let mouse_y = self.mouse.y;
+        let mut edge = spec.region(3)[1];
+        let mut at = r[TOP];
+        let rows = r[TOTAL].wrapping_sub(1);
+        if rows == 0 {
+            self.buttons.flags |= 1;
+        } else {
+            for _ in 0..rows {
+                edge = edge.wrapping_add(u16::from(row));
+                if mouse_y > edge {
+                    at = at.wrapping_add(1);
+                }
+            }
+            if at == r[SELECTED] {
+                self.buttons.flags |= 1;
+            }
+        }
+        self.select(at);
+        let _ = self.release_buttons(tick, 1);
+    }
+
+    /// `+3215A`: the row selected (the spec's call on a new one: none in the specs ported).
+    fn select(&mut self, at: u16) {
+        self.list.rows[SELECTED] = at;
+    }
+
+    /// `+323F8`: the top row `at`, the selection kept among the rows shown, and the thumb by the top (`+323A1`: its
+    /// share of all the rows down the bar; at the last page the bar's bottom, as the thumb moves).
+    fn scroll_to(&mut self, spec: Spec, at: u16) {
+        self.list.rows[TOP] = at;
+        let r = self.list.rows.clone();
+        if r[SELECTED] < at {
+            self.select(at);
+        } else if r[SELECTED] > at.wrapping_add(r[SHOWN]).wrapping_sub(1) {
+            self.select(at.wrapping_add(r[SHOWN]).wrapping_sub(1));
+        }
+        let bar = spec.region(2);
+        if bar[2] == 0 {
+            return;
+        }
+        let y = (((u32::from(at) << 10).wrapping_mul(u32::from(bar[3])) / u32::from(r[TOTAL].max(1))) >> 10) as u16;
+        let mut y = y.wrapping_add(bar[1]);
+        if self.list.thumb[Y] == y {
+            return;
+        }
+        if at == r[TOTAL].wrapping_sub(r[SHOWN]) {
+            y = bar[1].wrapping_add(bar[3]).wrapping_sub(self.list.thumb[H]);
+        }
+        self.list.thumb[Y] = y;
+    }
+}

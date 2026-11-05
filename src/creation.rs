@@ -9,6 +9,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::choice::ChoiceBox;
+use crate::listbox::Spec;
 use crate::{Arena, Creature, Item, unported};
 
 /// The record's item slots (types.toml's `creature`: `item[40]`).
@@ -27,6 +28,26 @@ const CLASS_OPTIONS: u16 = 0x3F6D;
 /// made of: `parch.cif`'s 20 by 20 (DS:3AE0, `+0756C` reads them into DS:1038, `+09AF8` makes them current).
 const SCREEN_CLIP: [u16; 4] = [0, 0, 319, 199];
 const PARCHMENT: (u16, u16) = (20, 20);
+/// The classes' list (`+13FB8`): the classes by their place in it (DS:2AEE, 18), in the list box of kind 6
+/// (`+17074`: popup2.img, the title DS:3F56 at (160, 32), its spec DS:515A), its rows the font's (DS:1026's,
+/// font_a.dat: `+17074` makes it current).
+const CLASSES: u32 = DS + 0x2AEE;
+const CLASS_COUNT: u16 = 18;
+const CLASS_LIST: Spec = Spec { at: 0x515A };
+const LIST_FONT: u32 = 0x3F47C;
+/// The image's data segment.
+const DS: u32 = 0x3BA00;
+/// The weapons' tables `+201F2` makes a weapon from, by its kind: the hands (DS:229E), the weight (DS:22B0, a
+/// word), the price (DS:22D4), the damage (DS:22FB: low, high).
+const WEAPON_HANDS: u32 = DS + 0x229E;
+const WEAPON_WEIGHTS: u32 = DS + 0x22B0;
+const WEAPON_PRICES: u32 = DS + 0x22D4;
+const WEAPON_DAMAGE: u32 = DS + 0x22FB;
+/// The item `+20971` builds, its flags: 40h in use, 4 (the 1 of a magic one off).
+const NEW_ITEM_FLAGS: u8 = 0x44;
+/// The item's 19 bytes, and the record's first slot (DS:0212) `+1401C` copies it to.
+const ITEM_SIZE: usize = 0x13;
+const FIRST_SLOT: usize = 0x0212;
 
 /// Where the creation waits: the port's own, unmapped.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +55,8 @@ pub enum Creation {
     /// `+13EF9`'s choice box: how the class is chosen (Generate, Select).
     #[default]
     ClassHow,
+    /// `+13FB8`'s list box: the class.
+    ClassList,
 }
 
 /// `+13EF9`'s choice box.
@@ -89,10 +112,19 @@ impl Arena {
     pub(crate) fn creation_tick(&mut self, tick: &Tick, polled: bool) {
         let (mut polls, mut passed) = (0u64, 0u64);
         let mut arrived = !polled;
+        let mut waiting = self.creation;
         loop {
+            // A wait of its own: its rounds counted from its arrival.
+            if self.creation != waiting {
+                (waiting, polls, passed) = (self.creation, 0, 0);
+            }
             if arrived {
+                let sync = match self.creation {
+                    Creation::ClassHow => "choice_wait",
+                    Creation::ClassList => "list_wait",
+                };
                 let more = tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed < spun);
-                if self.reaches("choice_wait", tick) || (polls >= 2 && !more) {
+                if self.reaches(sync, tick) || (polls >= 2 && !more) {
                     return;
                 }
                 passed += 1;
@@ -106,15 +138,97 @@ impl Arena {
                         unported("the class from the ten questions (ACD.EXE+13F4A)");
                         return;
                     }
-                    Some(_) => {
-                        unported("the class from the list (ACD.EXE+13FB8)");
+                    Some(_) => self.class_list(tick),
+                },
+                Creation::ClassList => {
+                    if let Some(chosen) = self.list_poll(tick, CLASS_LIST, list_row()) {
+                        self.class_chosen(chosen);
+                        unported("the name (ACD.EXE+14051)");
                         return;
                     }
-                },
+                }
             }
             arrived = true;
         }
     }
+}
+
+impl Arena {
+    /// `+13FB8`: the classes' names listed (DS:1044, the presentation's), `button_flags` 0, and the list box
+    /// (`+17074` kind 6: `button_flags` kept and 0, then its loop `+31C30`: & FEh, set up).
+    fn class_list(&mut self, tick: &Tick) {
+        self.creation = Creation::ClassList;
+        self.buttons.flags = 0;
+        self.open_list(tick, CLASS_LIST, CLASS_COUNT, list_row());
+    }
+
+    /// The list's end: `+17074` puts `button_flags` back (0), and a row at or past the count (a byte's compare)
+    /// becomes the last; `+13FB8`: the class its place's (DS:2AEE), the record's +5 (`+13EF9`); and `+1401C`.
+    fn class_chosen(&mut self, chosen: u16) {
+        self.buttons.flags = 0;
+        let mut chosen = chosen;
+        if chosen as u8 >= CLASS_COUNT as u8 {
+            chosen = (chosen & 0xFF00) | (CLASS_COUNT - 1);
+        }
+        let class = rrc_runtime::original::program().bytes(CLASSES + u32::from(chosen), 1)[0];
+        self.player.record.class = class;
+        self.class_weapon(class & 0x1F);
+    }
+
+    /// `+1401C`: the class's weapon (`+201F2`, of kind 1 for a class below 6, 2 below 12, else 3) in the record's
+    /// first slot, and the weapon's type (`+18C5A`).
+    fn class_weapon(&mut self, class: u8) {
+        let kind = if class >= 12 {
+            3
+        } else if class >= 6 {
+            2
+        } else {
+            1
+        };
+        let bytes = new_weapon(kind);
+        for (i, &b) in bytes.iter().enumerate() {
+            self.saved.set_engine_byte(FIRST_SLOT + i, b);
+        }
+        if let Some(slot) = self.player.record.items.first_mut() {
+            *slot = Item::from_record(&bytes);
+        }
+        self.weapon_type();
+    }
+}
+
+/// The list's rows: its font's first byte.
+fn list_row() -> u8 {
+    crate::interface::Font::named(LIST_FONT).byte(0)
+}
+
+/// `+201F2` with a weapon's kind (BL; not FFh, which picks one at random: not ported) and level 0 (AL): its
+/// level then 20, which the kind's (DS:22E6) is at most for the three kinds `+1401C` asks; and `+20971`, its 19
+/// bytes: the kind, its weight (+1), hands (+3) and damage (+4, +5); its condition and its most (+6, +8: the
+/// weight's high byte times 100, or 50 for 80h, 25 for 40h, `+20C52`); its price (+0Ah: the table's times 3 / 4, at
+/// least 1); the flags 44h (+0Eh); not magic (DS:13F4 0): no effect (+0Fh 0) and no material (+10h FFh).
+fn new_weapon(kind: u8) -> [u8; ITEM_SIZE] {
+    let program = rrc_runtime::original::program();
+    let k = u32::from(kind);
+    let byte = |at: u32| program.bytes(at, 1)[0];
+    let weight = program.u16s(WEAPON_WEIGHTS + 2 * k, 1)[0];
+    let condition: u16 = match weight {
+        0x80 => 50,
+        0x40 => 25,
+        w => (w >> 8).wrapping_mul(100),
+    };
+    let price = ((u32::from(byte(WEAPON_PRICES + k)) * 3) >> 2).max(1);
+    let mut item = [0u8; ITEM_SIZE];
+    item[0] = kind;
+    item[1..3].copy_from_slice(&weight.to_le_bytes());
+    item[3] = byte(WEAPON_HANDS + k);
+    item[4] = byte(WEAPON_DAMAGE + 2 * k);
+    item[5] = byte(WEAPON_DAMAGE + 2 * k + 1);
+    item[6..8].copy_from_slice(&condition.to_le_bytes());
+    item[8..10].copy_from_slice(&condition.to_le_bytes());
+    item[0x0A..0x0E].copy_from_slice(&price.to_le_bytes());
+    item[0x0E] = NEW_ITEM_FLAGS;
+    item[0x10] = 0xFF;
+    item
 }
 
 #[cfg(test)]

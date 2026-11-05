@@ -31,6 +31,7 @@ mod interface;
 mod items;
 mod live;
 mod location;
+mod listbox;
 mod logbook;
 mod main_menu;
 mod menus;
@@ -142,6 +143,9 @@ struct Arena {
     /// Where the character's creation waits: the port's own.
     #[serde(default)]
     creation: creation::Creation,
+    /// The list box's rows and thumb (`class_list_rows`, `class_list_thumb`).
+    #[serde(default)]
+    list: listbox::ListBox,
     /// The automap, while it shows: the port's own, unmapped.
     #[serde(default)]
     automap: Option<automap::Automap>,
@@ -425,7 +429,7 @@ pub struct Item {
 
 impl Item {
     /// An item's 19 bytes as the original has them (types.toml's `item`).
-    fn from_record(b: &[u8]) -> Item {
+    pub(crate) fn from_record(b: &[u8]) -> Item {
         Item {
             kind: b[0],
             hands: b[3],

@@ -102,6 +102,17 @@ when_changed = [
 provenance = "agent:claude-opus-5-5"
 note = "the choice box's poll (+324BA's loop from +32658: a left button picks the row under mouse_y once let go, the right button (flags 4000h) or Esc from the key queue (+07138) cancels, a key that is an option's letter picks it; else update_mouse, the joystick's mouse, the pointer, the screen): CAMP OPTIONS (+15C57) and the sheet's boxes"
 
+[[sync]]
+name = "list_wait"
+at = "ACD.EXE+31C4A"
+when_changed = [
+    "mouse",
+    "key_down",
+    "key_queue",
+]
+provenance = "agent:claude-opus-5-5"
+evidence = "the list box's loop (+31C30, from +17074: the classes' list, the spells', the load screen's...): +31C4A its poll, +31DC4 the click on its arrows, bar or list (DS:B7F6's handlers) and the keys (key_down 48h, 50h, 49h, 51h), the screen, two retraces (+06BDE), again; button_flags & 1 ends it"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"
