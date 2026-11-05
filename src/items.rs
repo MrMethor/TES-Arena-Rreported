@@ -303,9 +303,13 @@ fn magic(class: u8, points: i16) -> u16 {
 pub fn derive(r: &mut Creature) {
     let a = |i: usize| i16::from(r.attributes[i]);
     r.damage_bonus = (a(0) - 0x80 + 6) / 13;
+    r.carry_most = (a(0) * 2) as u16;
     r.max_magic = magic(r.class, percent(a(1)));
+    r.magic_defence = -(a(2) - 0x80);
     r.defence = a(3) - 0x80;
     r.to_hit = a(3) - 0x80;
+    r.health_shown = (a(5) - 0x80 + 0x0C) / 0x19;
+    r.charisma = a(6) - 0x80;
     r.fight_bonus = 0x32;
     r.resistance = r.attributes[5] >> 2;
     r.health_bonus = (a(5) - 0x74) / 0x19;

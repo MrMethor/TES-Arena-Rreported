@@ -100,4 +100,49 @@ pub enum Drawn {
     },
     /// Its end (`+31D63`): the list's region put back (the spec's flags & 1), and the bar's.
     ListEnd(Spec),
+    /// Texts drawn (`+09E06`) at their places in a font (its name's place) and a colour.
+    Texts {
+        font: u32,
+        colour: u8,
+        texts: Vec<(u16, u16, Vec<u8>)>,
+    },
+    /// The character's figure (`+12707`): the body put over the buffer, its colour 0 left out (CHARSHET.$$$ read
+    /// back, `+05B04`), then the face (SAVEFACE.$$$), the pants and the shirt as `+17619` with 0 draws them.
+    Figure(crate::sheet_page::Figure),
+    /// A palette file (`+12FD5`: `+07530` reads it, `+09B4E` gives it to the DAC).
+    Palette(String),
+    /// The arrows (`+12C35`: `updown.img` read whole into DS:902E's segment at 67B9h; `+12C94` puts its first 8 by
+    /// 10h bytes over the buffer at (26h, y), colour 0 left out).
+    Arrows(u16),
+    /// The sheet's page kept (`+12BFE`: (0, 0), A7h by 9Fh, into DS:902E's segment in DS:1032's page) and put back
+    /// (`+12DDD`); the arrows' column kept (`+12C35`: (26h, 30h), 8 by 48h, in page 5) and put back (`+12E05`).
+    KeepPage,
+    PagePutBack,
+    KeepArrows,
+    ArrowsPutBack,
+    /// The head's place kept from the body as `+143A9` drew it (`+143DD`: (DAh, 0), 4Ah by 37h, page 1) and put back
+    /// (`+145D6`).
+    KeepHead,
+    HeadPutBack,
+    /// The `n`-th face of the faces' file drawn at its place (`+05828`: no palette).
+    Face(String, u8),
+    /// The view as world_loop's top finds it (its place, the light, the flags): a level's first pass draws from it.
+    ViewStart {
+        camera: crate::view::Camera,
+        sight: crate::Sight,
+        flags: crate::Flags,
+    },
+    /// The interface drawn again (`interface_redraw` +04DD6): the clip the whole screen (`+09A9C`); `p1.img` read
+    /// whole into the buffer from row 147 (DS:B7C0); with `no_spells`, `nospell.img` read whole and put at (5Bh, B1h), 19h by 13h
+    /// (`+295DA`); the name's first word at (11h, 9Ah) in DS:102E's font in F0h (`+1650C`); the status (`+04E81`:
+    /// `status.cif`'s n-th IMG at its place); the portrait (`+146A0`: the faces' file's n-th face at (0Eh, A6h));
+    /// the buffer copied; the gauges, on the screen and in the buffer (`+290B8`).
+    Interface {
+        no_spells: bool,
+        name: Vec<u8>,
+        status: u8,
+        faces: String,
+        face: u8,
+        gauges: [u16; 6],
+    },
 }

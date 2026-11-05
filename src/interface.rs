@@ -1032,10 +1032,129 @@ pub fn picture(buffer: &mut [u8], frame: &mut rrc_runtime::present::Frame, name:
     }
 }
 
+/// `+0582C` with an IMG's own bytes: drawn at its place by its flags (+056CC's 0: no copy; its palette, if it
+/// has one, to the DAC).
+fn picture_bytes(buffer: &mut [u8], frame: &mut rrc_runtime::present::Frame, img: &[u8]) {
+    blit_opaque(buffer, img);
+    if let Some(p) = img_palette(img) {
+        for (to, from) in frame.palette.iter_mut().zip(p) {
+            *to = from & 0x3F;
+        }
+    }
+}
+
+/// The character's figure (`+12707`): the body drawn into a cleared screen (`+12ECF`'s CHARSHET.$$$) put over the
+/// buffer with its colour 0 left out (`+05B04`); the face, the `face`-th of the faces' file's IMGs one after
+/// another (`+1760C`; SAVEFACE.$$$), at its place; the pants and the shirt (`+17619` with 0).
+pub fn figure(buffer: &mut [u8], frame: &mut rrc_runtime::present::Frame, f: &crate::sheet_page::Figure) {
+    let mut body = vec![0u8; WIDTH * 200];
+    blit_opaque(&mut body, crate::textures::picture(&f.body));
+    put(buffer, &body, (0, 0), (WIDTH, 200));
+    if let Some(img) = nth_face(&f.faces, f.face) {
+        picture_bytes(buffer, frame, img);
+    }
+    picture(buffer, frame, &f.pants, 4);
+    picture(buffer, frame, &f.shirt, 4);
+}
+
+/// `+1760C`: the `n`-th of a faces' file's IMGs, one after another.
+fn nth_face(faces: &str, n: u8) -> Option<&'static [u8]> {
+    let bytes = crate::textures::picture(faces);
+    let mut at = 0usize;
+    for _ in 0..n {
+        at += 12 + usize::from(word_at(bytes, at + 10));
+    }
+    bytes.get(at..)
+}
+
+/// `+05828` with the `n`-th face: drawn at its place by its flags, no palette.
+pub fn face(buffer: &mut [u8], faces: &str, n: u8) {
+    if let Some(img) = nth_face(faces, n) {
+        blit_opaque(buffer, img);
+    }
+}
+
+/// `+07534`: a palette file to the DAC (`+09B56`): 300h bytes as they are, else past an 8-byte header (a .COL's),
+/// each of 8 bits made the DAC's 6.
+pub fn palette_file(frame: &mut rrc_runtime::present::Frame, name: &str) {
+    let bytes = crate::textures::picture(name);
+    if bytes.len() == 0x300 {
+        frame.palette[..0x300].copy_from_slice(bytes);
+        return;
+    }
+    let p = bytes.get(8..776).unwrap_or(&[]);
+    for (to, from) in frame.palette.iter_mut().zip(p) {
+        *to = from >> 2;
+    }
+}
+
+/// The interface's pictures and its font (DS:12E4 `p1.img`, DS:7CFA `nospell.img`, DS:8856 `status.cif`; DS:102E's
+/// `teenyfnt.dat`, DS:3A9F).
+const BAR: u32 = 0x3BA00 + 0x12E4;
+const NO_SPELLS: u32 = 0x3BA00 + 0x7CFA;
+const STATUS: u32 = 0x3BA00 + 0x8856;
+const TEENY_FONT: u32 = 0x3BA00 + 0x3A9F;
+const NAME_COLOUR: u8 = 0xF0;
+
+/// `interface_redraw`'s drawing (`drawn::Drawn::Interface`).
+#[allow(clippy::too_many_arguments)]
+pub fn interface(
+    buffer: &mut [u8],
+    screen: &mut [u8],
+    no_spells: bool,
+    name: &[u8],
+    status: u8,
+    (faces, face): (&str, u8),
+    gauge_values: &[u16; 6],
+) {
+    let named_file = |at: u32| crate::textures::picture(&crate::texts::name(rrc_runtime::original::program().bytes(at, 13)));
+    // +09A9C: the clip the whole screen (nothing drawn).
+    let bar = named_file(BAR);
+    let to = 0xB7C0usize;
+    let n = bar.len().min(buffer.len().saturating_sub(to));
+    buffer[to..to + n].copy_from_slice(&bar[..n]);
+    if no_spells {
+        let icon = named_file(NO_SPELLS);
+        // +0599C: the file's bytes as they are, row by row.
+        for (row, src) in icon.chunks(0x19).take(0x13).enumerate() {
+            let to = (0xB1 + row) * WIDTH + 0x5B;
+            if let Some(dst) = buffer.get_mut(to..to + src.len()) {
+                dst.copy_from_slice(src);
+            }
+        }
+    }
+    Font::named(TEENY_FONT).draw(buffer, name, 0x11, 0x9A, NAME_COLOUR);
+    let icons = named_file(STATUS);
+    let mut at = 0usize;
+    for _ in 0..status {
+        at += 12 + usize::from(word_at(icons, at + 10));
+    }
+    if let Some(img) = icons.get(at..) {
+        blit_opaque(buffer, img);
+    }
+    if let Some(img) = nth_face(faces, face) {
+        let mut placed = img.to_vec();
+        placed[0..2].copy_from_slice(&0x0Eu16.to_le_bytes());
+        placed[2..4].copy_from_slice(&0xA6u16.to_le_bytes());
+        blit_opaque(buffer, &placed);
+    }
+    let n = screen.len().min(buffer.len());
+    screen[..n].copy_from_slice(&buffer[..n]);
+    gauges(buffer, screen, gauge_values);
+}
+
+/// `+12C94`: the arrows' file's first 8 by 10h bytes over the buffer at (26h, y), colour 0 left out.
+pub fn arrows(buffer: &mut [u8], y: u16) {
+    let name = crate::texts::name(rrc_runtime::original::program().bytes(crate::sheet_page::ARROWS, 13));
+    let bytes = crate::textures::picture(&name);
+    put(buffer, bytes.get(..0x80).unwrap_or(bytes), (0x26, usize::from(y)), (8, 0x10));
+}
+
 /// The main menu's picture (DS:4E0D, `menu.img`).
 const MAIN_MENU: u32 = 0x4080D;
 
-/// The main menu's screen (`+010C9`'s round): the buffer black (`+09A9C`), and `+056CC` with flags 40h: the
+/// The main menu's screen (`+010C9`'s round): the clip the whole screen (`+09A9C`), the buffer cleared (`+0942A`),
+/// and `+056CC` with flags 40h: the
 /// picture at its place, the buffer copied to the screen (`+0946A`), its palette to the DAC (`+09B56`: each
 /// value's low 6 bits, the DAC's).
 pub fn main_menu(buffer: &mut [u8], palette: &mut [u8]) {

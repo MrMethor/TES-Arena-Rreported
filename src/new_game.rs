@@ -143,9 +143,9 @@ impl Arena {
     /// MIF; `+22B9B`: the weapon's frame 0, DS:C38C 0, `world_setup`, `+05D70`, the held items none (and DS:0F88's
     /// 32 words); the actors' flags (`+01776`); the automap's files (`+03503`: not ported); then world_loop.
     fn enter_level(&mut self, tick: &Tick) {
-        if !self.release_buttons(tick, 0xFF) {
-            return;
-        }
+        // Read out (a live play: the button still down) it goes on, the comparison showing where it no longer
+        // follows the original.
+        let _ = self.release_buttons(tick, 0xFF);
         self.level.text_count = 0;
         self.weapon.frame = 0;
         self.world_setup();
@@ -179,6 +179,17 @@ impl Arena {
         self.player.position.z = self.moved.z;
         self.player.position.y = self.moved.y;
         self.stage = Stage::Game;
+        // The first pass draws from where the level put the view, as the loop's top finds it.
+        self.drawn.push(crate::drawn::Drawn::ViewStart {
+            camera: crate::view::Camera {
+                x: self.moved.x as i16,
+                z: self.moved.z,
+                y: self.moved.y as i16,
+                angle: self.player.angle,
+            },
+            sight: self.sight.clone(),
+            flags: self.flags.clone(),
+        });
         self.from_top(tick);
     }
 
@@ -208,6 +219,10 @@ impl Arena {
         let outdoors = self.flags.world2 & 0x200 != 0 || self.flags.world & 4 != 0;
         if self.player.state & 0x800 == 0 && outdoors {
             unported("the music as a level outdoors is loaded (ACD.EXE+231F9)");
+        } else {
+            // +0466E: `pal.col` (DS:1304) to the DAC.
+            let name = crate::texts::name(rrc_runtime::original::program().bytes(0x3BA00 + 0x1304, 13));
+            self.drawn.push(crate::drawn::Drawn::Palette(name));
         }
         self.clock.minute_start = tick.inputs.at_site("ACD.EXE+04684").u16("timer_count");
     }

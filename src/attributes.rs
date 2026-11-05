@@ -9,6 +9,8 @@
 
 use rrc_runtime::Tick;
 
+use crate::drawn::Drawn;
+use crate::sheet_page::{BONUS, PAGE};
 use crate::{Arena, unported};
 
 /// The image's data segment.
@@ -36,6 +38,13 @@ const ARROWS_MIDDLE: u8 = 0x34;
 const BONUS_MOST: u8 = 0x19;
 /// The attribute's top value.
 const TOP: u8 = 100;
+/// The message box of the first roll (DS:37C5).
+const ROLLED_TEXT: u32 = DS + 0x37C5;
+
+/// The name of a picture the program names at `at`.
+fn picture(at: u32) -> String {
+    crate::texts::name(rrc_runtime::original::program().bytes(at, 13))
+}
 
 /// `+161D2`: a roll from 0 to `n`: below 9 a word % `n`; else (`+161ED`) dice of 6, 5 or 4 sides less one that
 /// make it (n first by 6 and 5; neither, n and 1 again), summed (`+16209`), rolled again past `n`.
@@ -106,9 +115,19 @@ impl Arena {
     /// `+143A9` to its screen: (its pictures drawn), `weapon_type` 9; then the roll.
     pub(crate) fn begin_attributes(&mut self, tick: &Tick) {
         // +12ECF: the figure and the face drawn and written to CHARSHET.$$$ and SAVEFACE.$$$ (pictures the sheet
-        // reads back: the presentation's), then `input_flags` | 200h.
-        unported("the character's figure written away (ACD.EXE+12ECF: CHARSHET.$$$, SAVEFACE.$$$)");
+        // reads back: the presentation draws them from their files), then `input_flags` | 200h. +143A9: the buffer
+        // cleared, the body (+12F5A with 50h: drawn, copied), cleared again, the palette black.
         self.movement.input_flags |= 0x200;
+        let body = self.figure().body;
+        self.drawn.extend([
+            Drawn::PointerOff,
+            Drawn::Cleared,
+            Drawn::Cleared,
+            Drawn::Picture(body, 0x54),
+            Drawn::KeepHead,
+            Drawn::Cleared,
+            Drawn::Black,
+        ]);
         self.weapon.r#type = 9;
         self.roll_attributes(tick);
     }
@@ -118,6 +137,8 @@ impl Arena {
     /// (`first`) a message box (`+144AF`).
     pub(crate) fn roll_attributes(&mut self, tick: &Tick) {
         self.buttons_let_go(tick);
+        // +14410: the pointer off; +14423: the page (`charstat.img`, +17619 with 10h: no palette).
+        self.drawn.extend([Drawn::PointerOff, Drawn::Picture(picture(PAGE), 0x14)]);
         let gold = u32::from(self.random.range(GOLD_RANGE.0, GOLD_RANGE.1));
         for (i, b) in gold.to_le_bytes().iter().enumerate() {
             self.saved.set_engine_byte(GOLD + i, *b);
@@ -150,11 +171,41 @@ impl Arena {
         let health = rolled.max(1);
         self.player.record.max_hp = health.wrapping_add(HEALTH_MORE);
         self.player.record.hp = health.wrapping_add(HEALTH_MORE);
-        // +144DB: the bonus points.
+        // +144DB: the bonus points' box (`bonus.img`), the points.
+        self.drawn.push(Drawn::Picture(picture(BONUS), 0x14));
         self.creating.bonus = roll(&mut self.random, 0x19) as u8;
+        // +12BFE: the page kept; +12EBE: the bonus points, the arrows (+12C35: at 30h, their middle DS:1297 38h),
+        // the texts; +12707: the pointer off, the figure; the buffer copied.
+        self.creating.arrows_y = ARROWS_Y;
+        self.creating.arrows_middle = ARROWS_Y as u8 + 8;
+        self.drawn.extend([
+            Drawn::KeepPage,
+            self.bonus_text(),
+            Drawn::KeepArrows,
+            Drawn::Arrows(ARROWS_Y),
+            self.page_texts(),
+            Drawn::PointerOff,
+            Drawn::Figure(self.figure()),
+            Drawn::Copied,
+        ]);
         if !self.creating.rolled {
             self.creating.rolled = true;
+            // +12FD5: the sheet's palette; +144BD: a message box (DS:37C5) in the screen's tiles (DS:103A's).
+            self.drawn.extend([
+                Drawn::Palette(picture(crate::sheet_page::PALETTE)),
+                Drawn::TextBox {
+                    text: crate::choice::text(ROLLED_TEXT),
+                    flags: 0x4007,
+                    padding: 5,
+                    font: crate::sheet_page::FONT,
+                    tiles: crate::interface::MARBLE2,
+                    colour: crate::sheet_page::COLOUR,
+                },
+                Drawn::Copied,
+            ]);
             crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            self.drawn
+                .extend([Drawn::TextBoxEnd, Drawn::Copied, Drawn::Copied]);
         }
     }
 
@@ -177,10 +228,13 @@ impl Arena {
         }
         crate::items::derive(r);
         let a = r.attributes;
-        let mut carried = Vec::new();
-        carried.push((0x5F, (u16::from(a[2].wrapping_add(a[5])) / 200) as u8));
-        carried.push((0x6A, (u16::from(a[0].wrapping_add(a[1])) / 400) as u8));
-        unported("the record's +64h from its +43h (ACD.EXE+12D86), +43h not modeled");
+        // +15013, +15027: a byte's sum (its carry lost) and 200h over 400h, 400h over 800h: none; +15045: +43h's
+        // low byte.
+        let carried = [
+            (0x5F, ((u16::from(a[2].wrapping_add(a[5])) + 0x200) / 0x400) as u8),
+            (0x6A, ((u16::from(a[0].wrapping_add(a[1])) + 0x400) / 0x800) as u8),
+            (0x64, r.magic_defence as u8),
+        ];
         r.stamina = (u16::from(a[0]) + u16::from(a[5])) << 6;
         r.resistance = percent_up(u16::from(a[5] >> 2)) as u8;
         r.attributes = shown;
@@ -204,6 +258,12 @@ impl Arena {
                 self.creating.picked = picked;
                 self.creating.arrows_y = 8 * u16::from(picked) + ARROWS_Y;
                 self.creating.arrows_middle = (self.creating.arrows_y + 8) as u8;
+                // +12E05: the pointer off, the arrows' column put back, the arrows beside the attribute.
+                self.drawn.extend([
+                    Drawn::PointerOff,
+                    Drawn::ArrowsPutBack,
+                    Drawn::Arrows(self.creating.arrows_y),
+                ]);
             }
             ARROWS => self.attribute_arrows(),
             _ => {
@@ -242,6 +302,14 @@ impl Arena {
         };
         if changed {
             self.record_numbers(self.creating.picked == 1);
+            // +12D32: the page put back, its texts, the bonus points, the arrows; the buffer copied.
+            self.drawn.extend([
+                Drawn::PagePutBack,
+                self.page_texts(),
+                self.bonus_text(),
+                Drawn::Arrows(self.creating.arrows_y),
+                Drawn::Copied,
+            ]);
         }
     }
 }

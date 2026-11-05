@@ -758,7 +758,7 @@ pub struct WorldQuad {
 }
 
 /// The camera: `moved_position` (x, z, y) and `player_angle`.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Camera {
     pub x: i16,
     pub z: i16,

@@ -48,6 +48,7 @@ mod rest;
 mod saves;
 mod saving;
 mod setup;
+mod sheet_page;
 mod sheet;
 mod sound;
 mod startup;
@@ -399,6 +400,17 @@ pub struct Creature {
     /// +53h: the endurance's bonus to health ((endurance - 74h) / 19h), which resting's recovery takes.
     #[serde(default)]
     health_bonus: i16,
+    /// What `record_derive` (+14F61) sets that the sheet shows (the port's own, unmapped): +3Bh twice the
+    /// strength (Max Kilos), +43h the willpower's (80h less it: Magic Def), +4Fh the endurance's (as +53h: the
+    /// sheet's Health), +55h the personality's (less 80h: Charisma).
+    #[serde(default)]
+    pub(crate) carry_most: u16,
+    #[serde(default)]
+    pub(crate) magic_defence: i16,
+    #[serde(default)]
+    pub(crate) health_shown: i16,
+    #[serde(default)]
+    pub(crate) charisma: i16,
     hp: u16,
     max_hp: u16,
     stamina: u16,
@@ -1319,6 +1331,7 @@ impl Arena {
     /// away, and the interface's layout taken (`+04F1B`, DS:883E): the view's rectangle, the mouse at the view's
     /// middle (DS:C3D6) at the layout's height, `world_flags` | 2000h.
     fn interface_redraw(&mut self) {
+        let drawn_before = self.player.flags & 8 != 0;
         self.player.flags |= 0x2000;
         if self.weapon.kind == 6 {
             unported("a weapon of kind 6 put away as the interface is drawn (ACD.EXE+04E07)");
@@ -1331,7 +1344,42 @@ impl Arena {
         self.flags.world |= 0x2000;
         self.player.flags &= !8;
         self.no_spells_icon();
-        unported("the interface drawn again, its name, gauges and icons (ACD.EXE+04DD6)");
+        let _ = drawn_before;
+        // The drawing (`drawn::Drawn::Interface`): the name's first word (`+1650C`), the status (`+04E81`: 0; 1 a
+        // record's flags & 1, 2 with 2 or 20h, 3 its health at most a tenth of its most; 4 by +26AD0, not ported),
+        // the portrait (the faces' file with DS:12BA 0).
+        let r = &self.player.record;
+        let name: Vec<u8> = (0x01AD..)
+            .map(|at| self.saved.engine_byte(at))
+            .take_while(|&b| b != 0 && b != b' ')
+            .take(0x14)
+            .collect();
+        let mut status = 0;
+        if r.flags & 1 != 0 {
+            status = 1;
+        }
+        if r.flags & 0x22 != 0 {
+            status = 2;
+        }
+        if r.hp <= r.max_hp / 10 {
+            status = 3;
+        }
+        let mut figure = self.figure();
+        if let Some(dot) = figure.faces.find('.') {
+            figure.faces.replace_range(dot - 2..dot - 1, "0");
+        }
+        let most_fatigue = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
+        self.drawn.extend([
+            drawn::Drawn::PointerOff,
+            drawn::Drawn::Interface {
+                no_spells: self.player.record.class & 0x20 == 0,
+                name,
+                status,
+                faces: figure.faces,
+                face: figure.face,
+                gauges: [r.hp, r.max_hp, r.stamina, most_fatigue, r.magic, r.max_magic],
+            },
+        ]);
     }
 
     /// `+295DA`: `player_flags` 8 for a class that casts no spells (the record's +5 without 20h), its icon drawn
@@ -1524,6 +1572,7 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 
 /// What there is to draw (M6, Rrecreate D107): the level's cells as the pass's view saw them, the view's
 /// state, and the camera (where the view is after the pass, which the next pass draws from).
+#[derive(Clone)]
 struct Scene<'a> {
     map: std::borrow::Cow<'a, [u16]>,
     floor: std::borrow::Cow<'a, [u16]>,
@@ -1769,6 +1818,11 @@ impl Arena {
     }
 }
 
+/// The sheet's page's block and its arrows' column (`+12BFE`, `+12C35`).
+const PAGE_BLOCK: [u16; 4] = [0, 0, 0xA7, 0x9F];
+const ARROWS_BLOCK: [u16; 4] = [0x26, 0x30, 8, 0x48];
+const HEAD_BLOCK: [u16; 4] = [0xDA, 0, 0x4A, 0x37];
+
 /// The pairs of colours a list's tables swap (DS:3992: 4 of them, a byte each way).
 const LIST_PAIRS: u32 = 0x3BA00 + 0x3992;
 
@@ -1831,6 +1885,12 @@ struct Screen {
     list_kept: Option<(choice::Kept, choice::Kept)>,
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
+    /// Whether the world's passes are drawn (not the menus' or the creation's screens).
+    in_world: bool,
+    /// The sheet's page and its arrows' column as kept.
+    page_kept: Option<choice::Kept>,
+    arrows_kept: Option<choice::Kept>,
+    head_kept: Option<choice::Kept>,
     /// The game's pictures by name (the creatures' CFAs, the weapons'), read when first drawn.
     pictures: std::collections::BTreeMap<String, Vec<u8>>,
 }
@@ -1903,6 +1963,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     fn start(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, _given: bool) {
         self.camera = Some(scene.camera);
         self.liquid = scene.sight.liquid;
+        self.in_world = scene.stage == Stage::Game;
         if scene.stage == Stage::MainMenu {
             self.main_menu(scene, frame, false);
         }
@@ -1920,6 +1981,26 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             for drawn in scene.drawn {
                 self.drawn(drawn, frame);
             }
+            return;
+        }
+        // Into the world from a screen (a new game's start, a game loaded from the main menu): what the pass drew
+        // before world_loop (the palette, the interface), then its first pass from the loop's top, the view drawn
+        // from where the level puts the player.
+        if !std::mem::replace(&mut self.in_world, true) {
+            self.camera = Some(scene.camera);
+            for drawn in scene.drawn {
+                self.drawn(drawn, frame);
+            }
+            let start = scene.drawn.iter().rev().find_map(|d| match d {
+                drawn::Drawn::ViewStart { sight, flags, .. } => Some((sight, flags)),
+                _ => None,
+            });
+            let mut first = scene.clone();
+            if let Some((sight, flags)) = start {
+                (first.sight, first.flags) = (sight, flags);
+            }
+            self.liquid = first.sight.liquid;
+            self.draw("play", &first, frame);
             return;
         }
         // A screen's poll (`wait_for_click`): the pointer drawn at the mouse (+077EC), the buffer the screen drew
@@ -2321,6 +2402,58 @@ impl Screen {
                 rows,
                 thumb,
             } => self.list_rows(*spec, (texts, *font, *colours), rows, thumb),
+            Drawn::Texts {
+                font,
+                colour,
+                texts,
+            } => {
+                let font = self
+                    .fonts
+                    .entry(*font)
+                    .or_insert_with(|| interface::Font::named(*font));
+                for (x, y, text) in texts {
+                    font.draw(&mut self.buffer, text, *x, *y, *colour);
+                }
+            }
+            Drawn::Figure(f) => interface::figure(&mut self.buffer, frame, f),
+            Drawn::Palette(name) => interface::palette_file(frame, name),
+            &Drawn::Arrows(y) => interface::arrows(&mut self.buffer, y),
+            Drawn::KeepPage => self.page_kept = Some(choice::Kept::of(&self.buffer, PAGE_BLOCK)),
+            Drawn::KeepHead => self.head_kept = Some(choice::Kept::of(&self.buffer, HEAD_BLOCK)),
+            Drawn::HeadPutBack => {
+                if let Some(k) = &self.head_kept {
+                    k.put_back(&mut self.buffer);
+                }
+            }
+            Drawn::Face(faces, n) => interface::face(&mut self.buffer, faces, *n),
+            Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
+            Drawn::Interface {
+                no_spells,
+                name,
+                status,
+                faces,
+                face,
+                gauges,
+            } => interface::interface(
+                &mut self.buffer,
+                &mut frame.pixels,
+                *no_spells,
+                name,
+                *status,
+                (faces, *face),
+                gauges,
+            ),
+            Drawn::KeepArrows => self.arrows_kept = Some(choice::Kept::of(&self.buffer, ARROWS_BLOCK)),
+            Drawn::PagePutBack => {
+                if let Some(k) = &self.page_kept {
+                    k.put_back(&mut self.buffer);
+                }
+            }
+            Drawn::ArrowsPutBack => {
+                if let Some(k) = &self.arrows_kept {
+                    k.put_back(&mut self.buffer);
+                }
+            }
             Drawn::ListEnd(spec) => {
                 if let Some((list, bar)) = self.list_kept.take() {
                     if spec.flags() & 1 != 0 {

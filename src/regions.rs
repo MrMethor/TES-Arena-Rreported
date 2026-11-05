@@ -78,6 +78,18 @@ impl Screen {
     }
 }
 
+#[cfg(test)]
+impl Screen {
+    /// A point region `i` holds and no region after it does (`+3172A` takes the last), for a test's click.
+    pub(crate) fn point_in(self, i: usize) -> Option<(u16, u16)> {
+        let regions = self.regions();
+        let r = regions.get(i)?;
+        (0..r.rect[3])
+            .flat_map(|dy| (0..r.rect[2]).map(move |dx| (r.rect[0] + dx, r.rect[1] + dy)))
+            .find(|&(x, y)| r.holds(x, y) && !regions[i + 1..].iter().any(|later| later.holds(x, y)))
+    }
+}
+
 impl Region {
     /// `+3172A`'s test: the mouse in the rectangle (signed, its far edges in), and its bit in the mask (the
     /// row's bytes, (width + 7) / 8, the bit 80h >> (x % 8)).

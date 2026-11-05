@@ -104,6 +104,8 @@ const RECORD_FACE: usize = 0x01A4 + 0x6B;
 const PORTRAIT: usize = 0x0FD4;
 /// The attributes kept? (`+14610`).
 const KEEP_TITLE: u32 = 0x32760 + 0x3A43;
+/// The face's message box (3276:3824).
+const FACE_TEXT: u32 = 0x32760 + 0x3824;
 const KEEP_LETTERS: u16 = 0x3F9C;
 const KEEP_OPTIONS: u16 = 0x3F9F;
 
@@ -682,7 +684,21 @@ impl Arena {
     /// `+14505`: DS:12BA 1, a message box (3276:3824), the faces read (`+146EF`), `button_flags` & FBh; then the
     /// first face (DS:129A 0) and its screen.
     fn begin_face(&mut self, tick: &Tick) {
+        // A message box (3276:3824) in DS:102C's font, the screen's tiles and DS:9288 FEh.
+        self.drawn.extend([
+            Drawn::TextBox {
+                text: crate::choice::text(FACE_TEXT),
+                flags: 0x4007,
+                padding: 5,
+                font: crate::sheet_page::FONT,
+                tiles: crate::interface::MARBLE2,
+                colour: crate::sheet_page::COLOUR,
+            },
+            Drawn::Copied,
+        ]);
         crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        self.drawn
+            .extend([Drawn::TextBoxEnd, Drawn::Copied, Drawn::Copied]);
         self.buttons.flags &= 0xFB;
         self.creating.face = 0;
         self.face_screen(tick);
@@ -690,6 +706,16 @@ impl Arena {
 
     /// `+14544`: the face drawn, the buttons let go (`+17761`), DS:1298 0, and the screen of buttons (3276:5E90).
     fn face_screen(&mut self, tick: &Tick) {
+        // +14544: the pointer off, the head's place put back (+145D6), the face (+05828), the shirt again
+        // (+13DC6), the pointer drawn and the buffer copied.
+        let figure = self.figure();
+        self.drawn.extend([
+            Drawn::PointerOff,
+            Drawn::HeadPutBack,
+            Drawn::Face(figure.faces, self.creating.face),
+            Drawn::Picture(figure.shirt, 4),
+            Drawn::PointerPoll(self.mouse.x, self.mouse.y),
+        ]);
         self.buttons_let_go(tick);
         self.creating.face_done = false;
         self.creation = Creation::Face;
@@ -724,6 +750,8 @@ impl Arena {
     /// DS:12BA 0, the record's flags | 4000h and its experience 700; the figure written away again (`+12ECF`:
     /// `input_flags` | 200h); then the main menu's `+0113E` on (the intro's cinematic).
     fn creation_end(&mut self, tick: &Tick) {
+        // +13ECD: the palette black.
+        self.drawn.push(Drawn::Black);
         self.player.state &= !0x10;
         let r = &mut self.player.record;
         r.flags |= 0x4000;
@@ -744,7 +772,8 @@ fn keep_box() -> ChoiceBox {
         crate::interface::MARBLE2,
     );
     b.title = crate::choice::text(KEEP_TITLE);
-    b.colour = COLOUR;
+    // DS:9288 as the attributes' screen left it (`+14407`: FEh).
+    b.colour = crate::sheet_page::COLOUR;
     b
 }
 

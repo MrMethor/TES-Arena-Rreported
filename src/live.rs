@@ -128,14 +128,16 @@ impl Live for Arena {
         devices.mouse.wrote(&self.mouse.driver, inputs);
     }
 
-    /// From power-on (Rrecreate D134, D141): the session's command line, and the BIOS's count of the day (0:046C,
-    /// at its 18.2 Hz) from the host's time of day, which `+21EE0` seeds the generator from.
+    /// From power-on (Rrecreate D134, D141): the session's start-up's inputs (its command line, the mouse driver's
+    /// state), with the BIOS's count of the day (0:046C, at its 18.2 Hz) from the host's time of day, which
+    /// `+21EE0` seeds the generator from.
     fn power_on(&self, _: &mut Devices, host: &Host, recorded: &Inputs) -> Inputs {
         let count = (host.day_ms * PIT_HZ / BIOS_DIVISOR / 1000) as u32;
-        rrc_platform::inputs(&[
-            ("bios_clock", &count.to_le_bytes()),
-            ("command_line", recorded.bytes("command_line")),
-        ])
+        let names = ["timer_count", "key_down", "key_queue", "mouse", "command_line"];
+        let mut inputs: Vec<(&str, &[u8])> = names.iter().map(|&n| (n, recorded.bytes(n))).collect();
+        let count = count.to_le_bytes();
+        inputs.push(("bios_clock", &count));
+        rrc_platform::inputs(&inputs)
     }
 }
 
@@ -228,6 +230,95 @@ impl Keyboard {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rrc_runtime::{Simulation, Tick};
+
+    /// The host as the platform would run it: `frames` frames of 14 ms, the scan codes and the mouse given in the
+    /// first; each tick the loop takes stepped, and what it wrote taken back.
+    fn run(state: &mut Arena, devices: &mut Devices, host: &mut Host, frames: usize, number: &mut u64) {
+        for f in 0..frames {
+            host.ms += 14;
+            if f > 0 {
+                host.scancodes.clear();
+            }
+            if let Next::Tick(sync, inputs) = state.next(devices, host) {
+                let tick = Tick { number: *number, sync: &sync, inputs: &inputs, spun: None, next: None };
+                state.step(&tick);
+                state.wrote(devices, &inputs);
+                *number += 1;
+            }
+        }
+    }
+
+    /// A key pressed and let go.
+    fn key(state: &mut Arena, devices: &mut Devices, host: &mut Host, code: u8, number: &mut u64) {
+        host.scancodes = vec![code];
+        run(state, devices, host, 20, number);
+        host.scancodes = vec![code | 0x80];
+        run(state, devices, host, 20, number);
+    }
+
+    /// A left click at (x, y).
+    fn click(state: &mut Arena, devices: &mut Devices, host: &mut Host, (x, y): (u16, u16), number: &mut u64) {
+        host.mouse = Some((i32::from(x), i32::from(y)));
+        run(state, devices, host, 10, number);
+        host.buttons = 1;
+        run(state, devices, host, 10, number);
+        host.buttons = 0;
+        run(state, devices, host, 20, number);
+    }
+
+    /// Played live from power-on (`rrc start cell --tick 0`'s folder; skipped without it), as a player would: the
+    /// main menu's Start New Game, the class's choice (Select), the list's first class (Enter), a name, the gender
+    /// (M), a province clicked and kept (Y), the bonus points to the strength (the up arrow), Done (Esc), the
+    /// attributes saved (S), the first face (Done), and into the start dungeon.
+    #[test]
+    fn played_live_from_power_on_a_new_game_reaches_the_dungeon() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".rrc/start/cell-0");
+        if !dir.join("state.json").is_file() {
+            return;
+        }
+        let started = rrc_runtime::started::<Arena>(&dir).unwrap();
+        let mut state = started.state;
+        let mut devices = Devices::default();
+        let mut host = Host::default();
+        let inputs = state.power_on(&mut devices, &host, &started.power_on.unwrap_or_default());
+        let tick = Tick { number: 0, sync: "power-on", inputs: &inputs, spun: None, next: None };
+        Simulation::power_on(&mut state, &tick);
+        // The main menu's Start New Game's key (its button's +59h), as a scan code.
+        let letter = program().bytes(0x38A60 + 0x62 + 0x59, 1)[0];
+        let code = (0..0x60u8).find(|&c| program().bytes(PLAIN + u32::from(c), 1)[0] == letter.to_ascii_lowercase());
+        let (d, h, n) = (&mut devices, &mut host, &mut 1u64);
+        run(&mut state, d, h, 20, n);
+        key(&mut state, d, h, code.unwrap_or(0x1F), n);
+        assert_eq!(state.stage, crate::Stage::Creation, "Start New Game");
+        for code in [0x1F, 0x1C, 0x1E, 0x1C, 0x32] {
+            key(&mut state, d, h, code, n);
+        }
+        assert_eq!(state.creation, crate::creation::Creation::Race, "at the provinces' map");
+        let skyrim = crate::regions::PROVINCES.point_in(2).expect("a point of Skyrim's");
+        click(&mut state, d, h, skyrim, n);
+        assert_eq!(state.creation, crate::creation::Creation::RaceConfirm, "a province picked");
+        key(&mut state, d, h, 0x15, n);
+        assert_eq!(state.creation, crate::creation::Creation::Attributes, "the attributes");
+        // The up arrow beside the strength, above its middle.
+        for _ in 0..state.creating.bonus {
+            let up = (0x29, state.creating.arrows_y + 2);
+            click(&mut state, d, h, up, n);
+        }
+        assert_eq!(state.creating.bonus, 0, "the bonus points spent");
+        key(&mut state, d, h, 0x01, n);
+        assert_eq!(state.creation, crate::creation::Creation::Keep, "kept?");
+        key(&mut state, d, h, 0x1F, n);
+        assert_eq!(state.creation, crate::creation::Creation::Face, "the face");
+        // Done (the face's second button, 3276:5E90's; Esc would still be down as the dungeon's first pass looks at
+        // the keys: the cinematic between isn't ported).
+        let done = program().u16s(0x32760 + 0x5E90 + 0x62, 4);
+        click(&mut state, d, h, (done[0] + done[2] / 2, done[1] + done[3] / 2), n);
+        assert_eq!(state.stage, crate::Stage::Game, "in the start dungeon");
+        let frames = state.clock.frames;
+        run(&mut state, d, h, 60, n);
+        assert!(state.clock.frames > frames, "the world's passes run: {frames}, {}", state.clock.frames);
+    }
 
     #[test]
     fn keys_set_their_states_and_queue_their_characters() {

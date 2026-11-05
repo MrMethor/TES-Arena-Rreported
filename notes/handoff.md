@@ -90,6 +90,11 @@ What it took:
   `startup.rs`: the C start-up's split, +15391's `STA=` search over the PSP's 64K for the game's number, +11FAA's
   sound options, named and mapped); the game's files (+261FA, +261E9); the location 23h's map name
   (`location.rs`, `cityw3.mif`; the rest of the record isn't ported); the main menu's screen of buttons entered.
+- The screens drawn (2026-11-05): from power-on cell's screens match the original's at ticks 1-95, the creation's
+  every screen and the dungeon's first frame (the interface, `pal.col`, the view from the loop's top). The pass
+  records what the original's code drew, in order (`drawn.rs`: pictures by `+056CC`'s flags, choice and text boxes
+  kept and taken off, list boxes, the editor, the sheet's page and figure, the interface's redraw), and the
+  presentation draws them (`Screen::drawn`). The sheet's page (`sheet_page.rs`) is the in-game sheet's too.
 - The presentation: the main menu's picture (`menu.img`, LZHUF-packed, with its palette; `interface::img_pixels`
   decodes stored, LZSS and LZHUF IMGs); no pointer at the first poll's top (the sync point is before the poll draws
   it). From power-on the start-up's sound is the digital driver's two checks (SBPDIG.ADV detects and sets up the
@@ -357,14 +362,23 @@ cell's message, the game menu, the compass and the pointer: `notes/view.md` has 
 order and what is left. The scene is the world as the view started (`Arena::seen`, `keys_drawn`): see
 `notes/view.md`, "Tick 280".
 
-**Playable (2026-11-03, Rrecreate D119, D120):** the port plays in a window from where the cell session's
-original was, without the original running:
+**Playable from power-on (2026-11-05, Rrecreate D141):** the port plays the whole new game in a window, the
+main menu, the character's creation and the start dungeon, without the original running:
 
 ```bash
 cargo build --release
-../Rrecreate/target/release/rrc.exe start cell --tick 2      # once: .rrc/start/cell-2 (about a minute)
-target/release/arena.exe play --start .rrc/start/cell-2
+../Rrecreate/target/release/rrc.exe start cell --tick 0      # once: .rrc/start/cell-0 (the initial data, the command line)
+target/release/arena.exe play --start .rrc/start/cell-0
 ```
+
+From a dungeon snapshot instead: `rrc start cell --tick N` with N 95 or later (the world's ticks since the creation
+is in the session; the old `cell-2` folder predates that and is still a dungeon). `live.rs`'s test
+`played_live_from_power_on_a_new_game_reaches_the_dungeon` plays it with keys and clicks, as the platform runs it.
+What live play lacks: the new game's intro (scroll.flc, the story's scrolls) and the cinematic before the dungeon
+(+1ED99, an FLC with its sounds: the comparison from power-on stops at tick 95's sound); message boxes don't wait for
+a click (a wait in a pass with no sync point has no later reads live; they flash by); the main menu's Load Saved
+Game (+0117E); Esc as the face's Done is still down as the dungeon's first pass looks (no cinematic between): the
+game menu opens.
 
 `src/live.rs` is the original's input handling as `rrc_platform::Live`: the BIOS timer at 18.2 Hz and
 `world_loop`'s wait (past `clock.pass_start`), `keyboard_interrupt` (+0718A: key states, the character queue with
