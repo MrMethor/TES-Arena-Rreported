@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::choice::ChoiceBox;
 use crate::editor;
 use crate::listbox::Spec;
+use crate::regions::PROVINCES;
 use crate::{Arena, Creature, Item, unported};
 
 /// The record's item slots (types.toml's `creature`: `item[40]`).
@@ -60,6 +61,18 @@ const GENDER_TITLE: u32 = 0x32760 + 0x3614;
 const GENDER_LETTERS: u16 = 0x3F85;
 const GENDER_OPTIONS: u16 = 0x3F88;
 const GENDER: usize = 0x01AB;
+/// The record's +8: the home, a place in the province (`+14F3F`).
+const HOME: usize = 0x01AC;
+/// The provinces' names (DS:2B49) and their people's (DS:2F06), NUL-ended one after another (`+16EC5` finds the
+/// n-th); the confirmation's text (3276:369F, two `%s`: the people's, then the province's); its letters (DS:4B60,
+/// "YN") and options (DS:4B63: Yes, No).
+const PROVINCE_NAMES: u32 = DS + 0x2B49;
+const PEOPLE_NAMES: u32 = DS + 0x2F06;
+const CONFIRM_TEXT: u32 = 0x32760 + 0x369F;
+const YES_NO_LETTERS: u16 = 0x4B60;
+const YES_NO_OPTIONS: u16 = 0x4B63;
+/// The Argonians' race.
+const ARGONIAN: u8 = 7;
 
 /// Where the creation waits: the port's own, unmapped.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -73,6 +86,10 @@ pub enum Creation {
     Name,
     /// `+140D1`'s choice box: the gender.
     Gender,
+    /// `+14102`'s provinces' map (`regions.rs`): the race.
+    Race,
+    /// `+14102`'s confirmation (`+16229`'s choice box): the province as home.
+    RaceConfirm,
 }
 
 /// The name's editor while it runs: the port's own.
@@ -142,7 +159,8 @@ impl Arena {
             }
             if arrived {
                 let sync = match self.creation {
-                    Creation::ClassHow | Creation::Gender => "choice_wait",
+                    Creation::ClassHow | Creation::Gender | Creation::RaceConfirm => "choice_wait",
+                    Creation::Race => "region_wait",
                     Creation::ClassList => "list_wait",
                     Creation::Name => self.naming.running.as_ref().map_or("key", |r| r.wait.sync()),
                 };
@@ -201,9 +219,23 @@ impl Arena {
                         // +140FE: AL, the option's place (FFh cancelled), the record's +7.
                         let gender = choice.map_or(0xFF, |c| c as u8);
                         self.saved.set_engine_byte(GENDER, gender);
-                        unported("the race (ACD.EXE+14102: the provinces' map, a screen of buttons)");
+                        self.race(tick);
+                    }
+                },
+                Creation::Race => {
+                    if self.regions_poll(tick, PROVINCES) {
+                        self.race_chosen(tick);
+                    }
+                }
+                Creation::RaceConfirm => match self.choice_poll(tick, &self.race_confirm()) {
+                    None => {}
+                    // +1421B: 0 (Yes), the home (+15428 with the record's +8); else the prompt again.
+                    Some(Some(0)) => {
+                        self.set_location(u16::from(self.saved.engine_byte(HOME)));
+                        unported("the creation past the race (ACD.EXE+13E97: +12ECF, the attributes +143A9)");
                         return;
                     }
+                    Some(_) => self.race_prompt(tick),
                 },
             }
             arrived = true;
@@ -293,6 +325,69 @@ impl Arena {
         self.creation = Creation::Gender;
         let _ = self.open_choice(tick, &gender_box());
     }
+}
+
+impl Arena {
+    /// `+14102`: the palette black, the provinces' map and its pictures drawn (`top.dfa` played: +17498), all the
+    /// presentation's; then its rounds (`race_prompt`).
+    fn race(&mut self, tick: &Tick) {
+        self.race_prompt(tick);
+    }
+
+    /// `+14177`: the prompt (3276:362A with the name and the class's: the presentation's) in a message box
+    /// (`+1730C`), then `region_screen` with the provinces (`+3159C`, `button_flags` | 2 meanwhile).
+    fn race_prompt(&mut self, tick: &Tick) {
+        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        self.creation = Creation::Race;
+        self.buttons.flags |= 2;
+        self.open_regions(tick, PROVINCES);
+    }
+
+    /// `+141D1`: `button_flags` & FDh; `+14F3F`: the record's +8 the race times 32 and a random number below 32
+    /// (31 for the Argonians, `+16EE7`); then `+16229`'s choice box.
+    fn race_chosen(&mut self, tick: &Tick) {
+        self.buttons.flags &= 0xFD;
+        let race = self.player.record.race;
+        let below = if race == ARGONIAN { 0x1F } else { 0x20 };
+        let home = (u16::from(race) * 0x20).wrapping_add(self.random.below(below)) as u8;
+        self.saved.set_engine_byte(HOME, home);
+        self.creation = Creation::RaceConfirm;
+        let _ = self.open_choice(tick, &self.race_confirm());
+    }
+
+    /// `+16229`'s choice box, its title the confirmation (`+08D14` with the people's and the province's names).
+    fn race_confirm(&self) -> ChoiceBox {
+        let race = usize::from(self.player.record.race);
+        let mut b = ChoiceBox::in_program(0x1044, YES_NO_LETTERS, YES_NO_OPTIONS, SCREEN_CLIP, PARCHMENT);
+        b.title = format_texts(
+            &crate::choice::text(CONFIRM_TEXT),
+            &[nth_text(PEOPLE_NAMES, race), nth_text(PROVINCE_NAMES, race)],
+        );
+        b
+    }
+}
+
+/// `+16EC5`: the n-th of the texts one after another (each to its NUL) from `at`.
+fn nth_text(at: u32, n: usize) -> Vec<u8> {
+    let bytes = rrc_runtime::original::program().bytes(at, 0x400);
+    bytes.split(|&b| b == 0).nth(n).unwrap_or(&[]).to_vec()
+}
+
+/// `+08D14` (sprintf) with `%s` alone: each the next text.
+fn format_texts(format: &[u8], texts: &[Vec<u8>]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut texts = texts.iter();
+    let mut i = 0;
+    while i < format.len() {
+        if format[i] == b'%' && format.get(i + 1) == Some(&b's') {
+            out.extend_from_slice(texts.next().map_or(&[][..], Vec::as_slice));
+            i += 2;
+        } else {
+            out.push(format[i]);
+            i += 1;
+        }
+    }
+    out
 }
 
 fn running_wait(naming: &Naming) -> editor::Wait {

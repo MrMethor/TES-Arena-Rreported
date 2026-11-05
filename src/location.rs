@@ -10,6 +10,7 @@
 //! mapped field holds yet.
 
 use rrc_runtime::original::program;
+use serde::{Deserialize, Serialize};
 
 use crate::{Arena, unported};
 
@@ -30,18 +31,36 @@ const VILLAGE_ON_WATER: (u32, u16) = (DS + 0x4841, 2);
 const IMPERIAL_PROVINCE: u8 = 8;
 /// The map file name's length in the record.
 const NAME: usize = 13;
+/// The record's +25h for a main quest's dungeon.
+const MAIN_QUEST: u8 = 3;
+
+/// The current location's record's province (+24h), kind (+25h: 0 a city-state, 1 a town, 2 a village, 3 a main
+/// quest's dungeon) and id (+2Ah) (`location_province`, `location_type`, `location_id`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Location {
+    pub province: u8,
+    pub kind: u8,
+    pub id: u8,
+}
 
 impl Arena {
-    /// `+15428` with location `id`: in a main quest's dungeon (the record's +25h 3, `+1544C`) its own; else, the
-    /// province by the id (the Imperial City's, 100h, where the record's province is 8), and `+154C4`.
-    pub(crate) fn set_location(&mut self, id: u16, province: u8, kind: u8) {
-        if kind == 3 {
+    /// `+15428` with location `id`: in a main quest's dungeon (the record's kind 3, `+1544C`) its own; else, where
+    /// the record's province is the Imperial City's (8), 100h; and `+154C4`: the record's id (0 for 100h) and
+    /// province (the id >> 5, or 8), its kind and map's name (`+15645`).
+    pub(crate) fn set_location(&mut self, id: u16) {
+        if self.location.kind == MAIN_QUEST {
             unported("a main quest dungeon's location (ACD.EXE+1544C)");
             return;
         }
-        let id = if province == IMPERIAL_PROVINCE { 0x100 } else { id };
-        let province = if id == 0x100 { IMPERIAL_PROVINCE } else { (id as u8) >> 5 };
-        let name = map_name(id as u8, province);
+        let id = if self.location.province == IMPERIAL_PROVINCE { 0x100 } else { id };
+        let l = &mut self.location;
+        if id == 0x100 {
+            (l.id, l.province) = (0, IMPERIAL_PROVINCE);
+        } else {
+            (l.id, l.province) = (id as u8, (id as u8) >> 5);
+        }
+        let (name, kind) = map_name(l.id, l.province);
+        l.kind = kind;
         let at = name.len().min(NAME - 1);
         self.level.file_name[..at].copy_from_slice(&name[..at]);
         self.level.file_name[at] = 0;
@@ -49,19 +68,20 @@ impl Arena {
     }
 }
 
-/// `+154C4`'s map name for location `id` in `province`: the Imperial City's own; else `+15645`'s format by the id's
-/// place in its province and whether it is on the water, with the id modulo its count, plus 1 (`+15B7B`).
-fn map_name(id: u8, province: u8) -> Vec<u8> {
+/// `+154C4`'s map name for location `id` in `province`, and its kind: the Imperial City's own (a city-state);
+/// else `+15645`'s format and kind by the id's place in its province and whether it is on the water, with the id
+/// modulo its count, plus 1 (`+15B7B`).
+fn map_name(id: u8, province: u8) -> (Vec<u8>, u8) {
     let program = program();
     let text = |at: u32| {
         let b = program.bytes(at, 16);
         b[..b.iter().position(|&c| c == 0).unwrap_or(b.len())].to_vec()
     };
     if province == IMPERIAL_PROVINCE {
-        return text(IMPERIAL);
+        return (text(IMPERIAL), 0);
     }
     let on_water = program.bytes(ON_WATER, ON_WATER_COUNT).contains(&id);
-    let ((format, count), _) = match (id & 0x1F, on_water) {
+    let ((format, count), kind) = match (id & 0x1F, on_water) {
         (0..8, true) => (CITY_ON_WATER, 0),
         (0..8, false) => (CITY, 0),
         (8..16, true) => (TOWN_ON_WATER, 1),
@@ -75,7 +95,7 @@ fn map_name(id: u8, province: u8) -> Vec<u8> {
     let mut name = format[..at].to_vec();
     name.extend(number.to_string().bytes());
     name.extend_from_slice(format.get(at + 2..).unwrap_or(&[]));
-    name
+    (name, kind)
 }
 
 #[cfg(test)]
@@ -85,7 +105,7 @@ mod tests {
     #[test]
     fn a_location_s_map_is_named_by_its_kind_and_the_water() {
         // Taneth (23h: province 1, a city-state on the water), as the start-up names it.
-        assert_eq!(map_name(0x23, 1), b"cityw3.mif");
-        assert_eq!(map_name(0, 8), b"imperial.mif");
+        assert_eq!(map_name(0x23, 1), (b"cityw3.mif".to_vec(), 0));
+        assert_eq!(map_name(0, 8), (b"imperial.mif".to_vec(), 0));
     }
 }

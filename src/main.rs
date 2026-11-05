@@ -39,6 +39,7 @@ mod movement;
 mod planes;
 mod polygons;
 mod random;
+mod regions;
 mod rest;
 mod saves;
 mod saving;
@@ -127,6 +128,9 @@ struct Arena {
     /// The command line's sound options (`music_driver`, `digital_driver`, their ports, IRQs and DMA channels).
     #[serde(default)]
     sound_options: startup::SoundOptions,
+    /// The current location's record's province, kind and id.
+    #[serde(default)]
+    location: location::Location,
     /// The start-up loaded a digital driver, whose detection and set-up each played its check (`+2FD54`): the
     /// presentation's, the port's own.
     #[serde(default)]
@@ -832,9 +836,8 @@ impl Simulation for Arena {
         self.game_number(&tail);
         // +261FA, +261E9: the running game's files deleted, the new game's (*.65) copied to them.
         self.new_game_files();
-        // +15428 with location 23h: by the current location's province and kind as the image has them.
-        let record = rrc_runtime::original::program().bytes(CURRENT_LOCATION + 0x24, 2);
-        self.set_location(0x23, record[0], record[1]);
+        // +15428 with location 23h, from the current location's record as the image has it.
+        self.set_location(0x23);
         // +0102E: with arguments past the program's name (argc 2 or more), +11FAA.
         let arguments = startup::arguments(&tail);
         if !arguments.is_empty() {
@@ -1486,9 +1489,6 @@ struct Scene<'a> {
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
 }
-
-/// The current location's record (DS:0A22).
-const CURRENT_LOCATION: u32 = 0x3C422;
 
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
 const STATUS_FORMATTED: u16 = 0x7979;

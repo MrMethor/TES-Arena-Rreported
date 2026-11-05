@@ -148,6 +148,18 @@ field = "games.loaded_80"
 at = "loaded_flag_80"
 
 [[map]]
+field = "location.province"
+at = "location_province"
+
+[[map]]
+field = "location.kind"
+at = "location_type"
+
+[[map]]
+field = "location.id"
+at = "location_id"
+
+[[map]]
 field = "list.rows"
 at = "class_list_rows"
 type = "u16[4]"
