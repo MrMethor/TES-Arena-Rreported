@@ -270,6 +270,41 @@ mod tests {
         run(state, devices, host, 20, number);
     }
 
+    /// The main menu's Start New Game clicked, live from power-on.
+    #[test]
+    fn played_live_the_main_menu_takes_a_click() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".rrc/start/cell-0");
+        if !dir.join("state.json").is_file() {
+            return;
+        }
+        let started = rrc_runtime::started::<Arena>(&dir).unwrap();
+        let mut state = started.state;
+        let mut devices = Devices::default();
+        let mut host = Host::default();
+        let inputs = state.power_on(&mut devices, &host, &started.power_on.unwrap_or_default());
+        let tick = Tick { number: 0, sync: "power-on", inputs: &inputs, spun: None, next: None };
+        Simulation::power_on(&mut state, &tick);
+        let (d, h, n) = (&mut devices, &mut host, &mut 1u64);
+        run(&mut state, d, h, 20, n);
+        // Start New Game, pressed: the new game's choice box drawn as the button is held (the original's intro
+        // lets it go first; the port's box waits for it as the program did).
+        let b = program().u16s(0x38A60 + 0x62, 4);
+        h.mouse = Some((i32::from(b[0] + b[2] / 2), i32::from(b[1] + b[3] / 2)));
+        run(&mut state, d, h, 5, n);
+        h.buttons = 1;
+        let mut boxed = false;
+        for _ in 0..10 {
+            run(&mut state, d, h, 1, n);
+            boxed |= state.drawn.iter().any(|d| matches!(d, crate::drawn::Drawn::Choice(_)));
+        }
+        assert_eq!(state.stage, crate::Stage::Creation, "Start New Game clicked");
+        assert!(boxed, "the class's choice box drawn");
+        // Still held, then let go over Generate: no option picked until a click.
+        h.buttons = 0;
+        run(&mut state, d, h, 10, n);
+        assert_eq!(state.creation, crate::creation::Creation::ClassHow, "no option picked by the held button");
+    }
+
     /// Played live from power-on (`rrc start cell --tick 0`'s folder; skipped without it), as a player would: the
     /// main menu's Start New Game, the class's choice (Select), the list's first class (Enter), a name, the gender
     /// (M), a province clicked and kept (Y), the bonus points to the strength (the up arrow), Done (Esc), the

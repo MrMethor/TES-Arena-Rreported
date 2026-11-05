@@ -88,6 +88,10 @@ pub struct Mouse {
     /// port's own, unmapped (after a transplant mode 13h's, until `set_bounds` sets them).
     #[serde(default)]
     pub driver: rrc_runtime::mouse::MouseRanges,
+    /// Buttons a wait for their release took as let go when its reads ran out (played live, a pass can't wait for
+    /// the host's mouse): the program doesn't see them until they are (the port's own, unmapped).
+    #[serde(default)]
+    pub release_pending: u8,
 }
 
 /// The pointers' pictures (DS:4356, `arrows.cif`, which +22B31 reads whole): one a zone, each a header of 6
@@ -109,7 +113,9 @@ impl Mouse {
         let inputs = tick.inputs.at_site("ACD.EXE+09017");
         let mouse = inputs.bytes("mouse");
         let word = |i: usize| u16::from_le_bytes([mouse[2 * i], mouse[2 * i + 1]]);
-        *buttons = word(0) as u8;
+        let down = word(0) as u8;
+        self.release_pending &= down;
+        *buttons = down & !self.release_pending;
         let within = |v: u16, min: u16, max: u16| {
             let v = if (v as i16) < 0 { 0 } else { v };
             if v < min {
@@ -123,6 +129,13 @@ impl Mouse {
         let b = &self.bounds;
         self.x = within(word(1) >> 1, b[0], b[1]);
         self.y = within(word(2), b[2], b[3]);
+    }
+
+    /// A wait for the release of `mask`'s buttons whose reads ran out (played live: the button is still down on the
+    /// host as the pass goes on): those held taken as let go, unseen until they are.
+    pub fn let_go(&mut self, buttons: &mut u8, mask: u8) {
+        self.release_pending |= *buttons & mask;
+        *buttons &= !mask;
     }
 
     /// `+053AE` (`+053AA`): `mouse_bounds` from (x, y), `width` by `height`; with a mouse driver (DS:B03A 1), its

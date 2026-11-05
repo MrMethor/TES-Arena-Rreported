@@ -247,7 +247,8 @@ impl Arena {
     }
 
     /// update_mouse and the joystick's mouse until no button of `mask` is down (no sync point: the pass waits).
-    /// False when the late reads ran out first.
+    /// When the reads ran out first (played live: the host's button still down; in a comparison the port no longer
+    /// follows), the buttons held are taken as let go (`Mouse::let_go`). Always true now.
     pub(crate) fn release_buttons(&mut self, tick: &Tick, mask: u8) -> bool {
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
@@ -255,8 +256,9 @@ impl Arena {
                 return true;
             }
             if tick.inputs.read_out(MOUSE_READ) {
-                unported("a wait for the buttons' release, which the original left otherwise");
-                return false;
+                unported("a wait for the buttons' release read out (live: taken as let go)");
+                self.mouse.let_go(&mut self.movement.buttons, mask);
+                return true;
             }
         }
     }

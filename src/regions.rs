@@ -185,8 +185,9 @@ impl Arena {
                             break;
                         }
                         if tick.inputs.read_out("ACD.EXE+09017") {
-                            unported("a region's button held, which the original let go otherwise");
-                            return;
+                            unported("a region's button's release read out (live: taken as let go)");
+                            self.mouse.let_go(&mut self.movement.buttons, 0xFF);
+                            break;
                         }
                     }
                 }

@@ -224,8 +224,8 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
     };
     while read_mouse(mouse, movement) != 0 {
         if tick.inputs.read_out(site) {
-            unported("a message box the original left otherwise");
-            return;
+            unported("a message box's wait for the buttons' release read out (live: taken as let go)");
+            mouse.let_go(&mut movement.buttons, 0xFF);
         }
     }
     empty_key_queue(tick);
@@ -249,8 +249,8 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) {
     }
     while read_mouse(mouse, movement) != 0 {
         if tick.inputs.read_out(site) {
-            unported("a message box the original left otherwise");
-            return;
+            unported("a message box's wait for the buttons' release read out (live: taken as let go)");
+            mouse.let_go(&mut movement.buttons, 0xFF);
         }
     }
 }

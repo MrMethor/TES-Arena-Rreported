@@ -204,7 +204,8 @@ impl Arena {
                 return;
             }
             if tick.inputs.read_out("ACD.EXE+09017") {
-                unported("a button held through a screen's wait for it to be let go (ACD.EXE+17761)");
+                unported("a screen's wait for its button to be let go read out (ACD.EXE+17761; live: taken as let go)");
+                self.mouse.let_go(&mut self.movement.buttons, 0xFF);
                 return;
             }
         }
