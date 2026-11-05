@@ -1,0 +1,261 @@
+//! The creation after the race: its story (`+14242`) and the attributes (`+143A9`). The story: the welcome (3276:36EC
+//! with the name, the class's, the people's and the province's names; "his" made "her" for a woman), the race's
+//! text (`+1431E`: `minute_timers`' word at +2 the race's template, 581h and the race, `+1BCB4` with it), the class's
+//! (3276:3742) and one more (3276:3780), each in a message box (`+1730C`). The attributes are rolled (`+14407`):
+//! the gold (DS:05C2, 50 to 199), each attribute four dice and 1 made 0-255 (`+17474`) and the race's base added
+//! (3276:3A63, 8 a gender), then shown as 0-100 (`+17447`) and kept as the base too; the spell points, the record's
+//! numbers (`+12D48`, `record_derive`), the health (the class's die and its bonus, 25 more), the bonus points (DS:129C,
+//! five dice: the port's own); the first time a message box. Then their screen of buttons (`+12B6F`).
+
+use rrc_runtime::Tick;
+
+use crate::{Arena, unported};
+
+/// The image's data segment.
+const DS: u32 = 0x3BA00;
+/// The race's template's key (`+1431E`: 581h and the race), in `minute_timers` from its +2.
+const RACE_TEMPLATE: u16 = 0x581;
+/// The gold rolled (DS:05C2, a dword, in the carried player's block) and its range (`+144C7`).
+const GOLD: usize = 0x05C2;
+const GOLD_RANGE: (u16, u16) = (0x32, 0xC8);
+/// The races' bases for the attributes (3276:3A63: 16 bytes a race, a woman's 8 after a man's).
+const RACE_BASES: u32 = 0x32760 + 0x3A63;
+/// The classes' health dice (DS:2BD5, by the class & 1Fh).
+const HEALTH_DICE: u32 = DS + 0x2BD5;
+/// The record's gender (+7).
+const GENDER: usize = 0x01AB;
+/// The record's bytes the type doesn't map that `+12D48` sets (+64h, +5Fh, +6Ah).
+const RECORD: usize = 0x01A4;
+/// The health added to the roll (`+1446D`).
+const HEALTH_MORE: u16 = 0x19;
+/// The attributes' screen's arrows (its button 9), their first place (the table's), and where the roll puts their
+/// middle (DS:1297 34h); the bonus points a point can go back to at most (DS:9686's 19h, `+14407`).
+pub const ARROWS: usize = 9;
+const ARROWS_Y: u16 = 0x30;
+const ARROWS_MIDDLE: u8 = 0x34;
+const BONUS_MOST: u8 = 0x19;
+/// The attribute's top value.
+const TOP: u8 = 100;
+
+/// `+161D2`: a roll from 0 to `n`: below 9 a word % `n`; else (`+161ED`) dice of 6, 5 or 4 sides less one that
+/// make it (n first by 6 and 5; neither, n and 1 again), summed (`+16209`), rolled again past `n`.
+pub fn roll(random: &mut crate::random::Random, n: u16) -> u16 {
+    loop {
+        let total = if n <= 8 {
+            random.below(n)
+        } else {
+            let (count, sides) = dice(n);
+            (0..count).fold(0u16, |t, _| t.wrapping_add(random.below(sides)))
+        };
+        if total <= n {
+            return total;
+        }
+    }
+}
+
+/// `+161ED`: the dice for `n`: 6, then 5, as the die that divides it (its count n / die, its sides die + 1); neither,
+/// n + 1, and again.
+fn dice(n: u16) -> (u16, u16) {
+    let mut n = n;
+    loop {
+        for die in [6u16, 5] {
+            if n % die == 0 {
+                return (n / die, die + 1);
+            }
+        }
+        n += 1;
+    }
+}
+
+/// `+17474`: `v` × 256 / 100, rounded away from zero from half.
+pub fn scale_up(v: i16) -> i16 {
+    let p = i32::from(v) * 256;
+    let (q, r) = (p / 100, (p % 100).abs());
+    let q = q as i16;
+    if r >= 0x32 {
+        if v >= 0 { q.wrapping_add(1) } else { q.wrapping_sub(1) }
+    } else {
+        q
+    }
+}
+
+/// `+173E9`: `v` × 100 / 256, rounded up from half (unsigned).
+fn percent_up(v: u16) -> u16 {
+    let p = u32::from(v) * 100;
+    let q = (p / 256) as u16;
+    if p % 256 >= 0x80 { q.wrapping_add(1) } else { q }
+}
+
+impl Arena {
+    /// `+14242`'s message boxes and `+1431E`.
+    pub(crate) fn race_story(&mut self, tick: &Tick) {
+        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        // +1431E: the template's key, DS:137E 28h and DS:101C 1 (unmapped), the text (+1BCB4 with AX 2: copied,
+        // not shown), its message box.
+        let key = RACE_TEMPLATE.wrapping_add(u16::from(self.player.record.race));
+        let t = &mut self.clock.minute_timers;
+        if t.len() >= 4 {
+            t[2..4].copy_from_slice(&key.to_le_bytes());
+        }
+        let _ = self.template_variant(key);
+        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+    }
+
+    /// `+143A9` to its screen: (its pictures drawn), `weapon_type` 9; then the roll.
+    pub(crate) fn begin_attributes(&mut self, tick: &Tick) {
+        // +12ECF: the figure and the face drawn and written to CHARSHET.$$$ and SAVEFACE.$$$ (pictures the sheet
+        // reads back: the presentation's), then `input_flags` | 200h.
+        unported("the character's figure written away (ACD.EXE+12ECF: CHARSHET.$$$, SAVEFACE.$$$)");
+        self.movement.input_flags |= 0x200;
+        self.weapon.r#type = 9;
+        self.roll_attributes(tick);
+    }
+
+    /// `+14407`: the buttons let go, the gold, `button_flags` | 4, the level 0, the attributes rolled, made 0-100
+    /// and kept as the base, the record's numbers, the health and 25 more, the bonus points; the first time
+    /// (`first`) a message box (`+144AF`).
+    pub(crate) fn roll_attributes(&mut self, tick: &Tick) {
+        self.buttons_let_go(tick);
+        let gold = u32::from(self.random.range(GOLD_RANGE.0, GOLD_RANGE.1));
+        for (i, b) in gold.to_le_bytes().iter().enumerate() {
+            self.saved.set_engine_byte(GOLD + i, *b);
+        }
+        self.buttons.flags |= 4;
+        self.player.record.level = 0;
+        self.creating.arrows_middle = ARROWS_MIDDLE;
+        if self.creating.arrows_y == 0 {
+            self.creating.arrows_y = ARROWS_Y;
+        }
+        // +1504C: four dice of 0 to 5 and 1, made 0-255, the race's base added (a byte).
+        let gender = self.saved.engine_byte(GENDER);
+        let base = RACE_BASES + 16 * u32::from(self.player.record.race) + if gender != 0 { 8 } else { 0 };
+        let bases = rrc_runtime::original::program().bytes(base, 8);
+        for i in 0..8 {
+            let v = scale_up(roll(&mut self.random, 0x14) as i16 + 1) as u8;
+            self.player.record.attributes[i] = v.wrapping_add(bases[i]);
+        }
+        // +12947: shown as 0-100, and kept as the base.
+        for a in &mut self.player.record.attributes {
+            *a = crate::items::percent(i16::from(*a)) as u8;
+        }
+        self.player.record.base_attributes = self.player.record.attributes;
+        // +1445A: DS:1296 1 (the spell points), then 0.
+        self.record_numbers(true);
+        self.creating.picked = 0;
+        // +1508E: the class's die, its bonus, at least 1; 25 more.
+        let die = rrc_runtime::original::program().bytes(HEALTH_DICE + u32::from(self.player.record.class & 0x1F), 1)[0];
+        let rolled = roll(&mut self.random, u16::from(die)).wrapping_add(self.player.record.health_bonus as u16);
+        let health = rolled.max(1);
+        self.player.record.max_hp = health.wrapping_add(HEALTH_MORE);
+        self.player.record.hp = health.wrapping_add(HEALTH_MORE);
+        // +144DB: the bonus points.
+        self.creating.bonus = roll(&mut self.random, 0x19) as u8;
+        if !self.creating.rolled {
+            self.creating.rolled = true;
+            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        }
+    }
+
+    /// `+12D48` (DS:1296 1): the spell points (`+15113` with the 0-100 intelligence: the most, and the points
+    /// themselves in the creation); the attributes made 0-255 (`+12952`: 100 is FFh) for `record_derive` and the
+    /// numbers after it (+64h, +5Fh, +6Ah: carried; the stamina; the resistance, `+173E9` of the endurance / 4),
+    /// then back as they were.
+    fn record_numbers(&mut self, spell_points: bool) {
+        let r = &mut self.player.record;
+        if spell_points {
+            let points = crate::items::spell_points(r.class, i16::from(r.attributes[1]));
+            r.max_magic = points.0;
+            if self.player.state & 0x10 != 0 {
+                r.magic = points.1;
+            }
+        }
+        let shown = r.attributes;
+        for a in &mut r.attributes {
+            *a = if *a == 100 { 0xFF } else { scale_up(i16::from(*a as i8)) as u8 };
+        }
+        crate::items::derive(r);
+        let a = r.attributes;
+        let mut carried = Vec::new();
+        carried.push((0x5F, (u16::from(a[2].wrapping_add(a[5])) / 200) as u8));
+        carried.push((0x6A, (u16::from(a[0].wrapping_add(a[1])) / 400) as u8));
+        unported("the record's +64h from its +43h (ACD.EXE+12D86), +43h not modeled");
+        r.stamina = (u16::from(a[0]) + u16::from(a[5])) << 6;
+        r.resistance = percent_up(u16::from(a[5] >> 2)) as u8;
+        r.attributes = shown;
+        for (at, v) in carried {
+            self.saved.set_engine_byte(RECORD + at, v);
+        }
+    }
+}
+
+impl Arena {
+    /// The attributes' screen's handlers: Done (`+31596`, the screen closed); an attribute (`+12E05`: picked,
+    /// DS:1296 its place, the arrows moved beside it: y 30h and 8 a row, their middle 8 lower); the arrows
+    /// (`+12CCE`: above their middle a point from the bonus to the attribute, while it is under 100; below it, one
+    /// back while the attribute is over its base and the bonus under 25; then the record's numbers, the spell
+    /// points only while the intelligence is picked: `+12D48` reads DS:1296 as 1); the name (`+12E68`: not ported).
+    pub(crate) fn attributes_button(&mut self, i: usize, tick: &Tick) {
+        match i {
+            0 => self.buttons.flags |= 1,
+            1..=8 => {
+                let picked = (i - 1) as u8;
+                self.creating.picked = picked;
+                self.creating.arrows_y = 8 * u16::from(picked) + ARROWS_Y;
+                self.creating.arrows_middle = (self.creating.arrows_y + 8) as u8;
+            }
+            ARROWS => self.attribute_arrows(),
+            _ => {
+                let _ = tick;
+                unported("the name edited again on the attributes' screen (ACD.EXE+12E68)");
+            }
+        }
+    }
+
+    /// `+12CCE` (after 20 retraces).
+    fn attribute_arrows(&mut self) {
+        let i = usize::from(self.creating.picked);
+        let r = &mut self.player.record;
+        let (Some(&value), Some(&base)) = (r.attributes.get(i), r.base_attributes.get(i)) else {
+            unported("the attributes' arrows past the eight (DS:1296)");
+            return;
+        };
+        let up = self.mouse.y <= u16::from(self.creating.arrows_middle);
+        let changed = if up {
+            if value >= TOP || self.creating.bonus == 0 {
+                return;
+            }
+            // +12D0A: one more, unless past 100 (then as it was, and the record's numbers anyway).
+            if value + 1 <= TOP {
+                r.attributes[i] = value + 1;
+                self.creating.bonus -= 1;
+            }
+            true
+        } else {
+            if value <= base || self.creating.bonus >= BONUS_MOST {
+                return;
+            }
+            r.attributes[i] = value - 1;
+            self.creating.bonus += 1;
+            true
+        };
+        if changed {
+            self.record_numbers(self.creating.picked == 1);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn twenty_is_four_dice_of_six_sides_less_one() {
+        assert_eq!(dice(20), (4, 6));
+        assert_eq!(dice(25), (5, 6));
+        assert_eq!(dice(13), (3, 6), "13 and 1, and 1 again: 15 by 5");
+        assert_eq!((scale_up(1), scale_up(21), scale_up(67)), (3, 54, 172));
+        assert_eq!(percent_up(53), 21);
+    }
+}

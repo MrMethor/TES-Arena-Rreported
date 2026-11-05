@@ -75,11 +75,12 @@ from cell's tick 431.
 
 **The power-on stretch (2026-11-05):** `rrc compare cell --fields` (Rrecreate D136: the mapped fields alone,
 not the screens the port doesn't draw yet) runs the port from power-on and matches every mapped field through
-tick 27 (without `--fields` it stops at tick 2's screen; tick 1's screen and sound match). Cell's ticks now (750:
-`list_wait` and `region_wait` added): 1 the main menu; 2-3 how the class is chosen; 4-9 the classes' list; 10-22
-the name's keys, 23-24 Enter's release; 25-27 the gender; 28-31 the provinces' map (`region_wait`); 32-34 the
-race's confirmation (+16229, a choice box); 35-37 `button_wait`; 38-40 `choice_wait`; 41-88 `button_wait` (the
-attributes, +143A9); 89-91 `choice_wait`; 92-94 `button_wait`; 95 on, the world (`play`).
+tick 94, the whole creation (without `--fields` it stops at tick 2's screen; tick 1's screen and sound
+match). Cell's ticks now (750: `list_wait` and `region_wait` added): 1 the main menu; 2-3 how the class is chosen;
+4-9 the classes' list; 10-22 the name's keys, 23-24 Enter's release; 25-27 the gender; 28-31 the provinces' map
+(`region_wait`); 32-34 the race's confirmation; 35-37 the attributes' screen (`button_wait`); 38-40 kept? (Yes,
+with points left); 41-88 the screen again (the arrows); 89-91 kept?; 92-94 the face (`button_wait`); 95 on, the
+world (`play`).
 What it took:
 - `start` is the base of every transplant's unmapped fields (the runtime overlays the mapped ones on it): keep it
   the game's default; what is power-on's alone goes in `power_on` (putting `Stage::MainMenu` in `start` made every
@@ -108,21 +109,37 @@ What it took:
 - Not ported on the way: the intro (+01246) past its mouse read, the new game's intro (+01323: its music,
   scroll.flc, the story's scrolls), the drivers' loading, the free-disk check (+16E14), the creation's music, its
   screens' pictures, the class's ten questions (Generate).
-- Next: the race (+14102): the provinces' map drawn, two message boxes (+17498 with DS:3F16, +1730C with the
-  prompt: `message_wait`, no sync point), then `region_screen` (+3159C, DS:3FC7, `button_flags` | 2 meanwhile;
-  read so far: +31A24 sets it up from its 26h-byte spec into DS:B7CC on and `button_index` FFFFh; +3172A finds
-  the region under the mouse, a rectangle and then a bit of its mask, a far pointer at the region's +5Ah, 8
-  pixels a byte; +31683 a left button runs the region's handler, +5Eh, through +318B1: the provinces' +14236 sets
-  the race to `button_index`, the region's place, and closes it, +31596; the right button is Esc, 1Bh, through
-  +31701/+3187C; +319FE its end); then +14F3F: the record's +8 the race times 32 and a random number below 32
-  (+55A7; below 31 for the Argonians, race 7): 55h at tick 28; and +16229's confirmation (a choice box) round
-  again until yes. Then +12ECF (the figure),
-  +143A9 (the attributes: `button_wait`, its rolls), +144EE, +14505; OpenTESArena's ChooseRace and
-  ChooseAttributes as prior art; then the cinematic (+1ED99) and the game's start (+00C66, the location loop
-  +00CAD loading the level).
-- Open in the toolkit: from power-on the carried memory (`[[carry]]`, D126) starts empty (D135's initial data has
-  the mapped fields only), so a new game's save would lack it; giving it as the image holds it means the port's
-  start-up must make every write to it, which nothing compares.
+- The race (`regions.rs`: `region_screen` +3159C, regions of any shape, each a mask from the screen's file after
+  its picture; the provinces' handler +14236 sets the race), the home's roll (+14F3F: the record's +8, race x 32
+  and a roll below 32) and the yes/no box until Yes, then +15428 with the home (the current location's province,
+  kind and id named, mapped and kept by `set_location`). The story (`attributes.rs`: +14242's message boxes,
+  +1431E: `minute_timers`' word the race's template, 581h and the race; `template.rs` reads TEMPLATE.DAT, whose
+  keys are decimal, and `+1BF3E` rolls `range(0, the &s)` once; the code engine +2DA2A keeps the seed and puts it
+  back). The attributes (+143A9, +14407): the gold, four dice of 0-5 and 1 an attribute (`+161D2`, `+161ED`), made
+  0-255 and the race's base added (3276:3A63), shown 0-100, the record's numbers (+12D48, `record_derive`), the
+  health (the class's die and `health_bonus`, 25 more), the bonus points; their screen of buttons (the arrows'
+  button moves: `+12E05` writes its y into the table, so `buttons.rs` takes it from the state; DS:1296 is both
+  the attribute picked and `+12D48`'s spell points' switch), kept? (+14610), +14668's end.
+- Found on the way: a wait's arrival (`Arena::arrives`, all six loops, Rrecreate D139's `Gates::arrives`): the
+  runtime gives each tick the next tick's sync point (`Tick::next`); a wait that isn't it is not the tick (the
+  original's gate passed over the hit); at it, the gate or the original having gone round no more (`Tick::spun`): a
+  button let go after the pass's last read counts in Clockwork's gate only. Only the wait's own sources' later
+  rounds keep it going round (`more_rounds_of`: the cinematic's clock, read in later rounds, kept the keep box
+  going round for ever). The creation's loop has a bound (`STEP_ROUNDS`): waits left as soon as entered consume
+  no input, and a port that no longer follows the original went round them for ever (the keep box's No, the roll's
+  screen's Done under the face's click, and again).
+- The face (+14505: a message box, a screen of two buttons, the portrait for the next of ten, Done +14600; the
+  record's +6Bh and DS:0FD4, carried), the caster's spells (+144EE), +13DD8's end (`player_state` & ~10h, the
+  flags | 4000h, experience 700, `input_flags` | 200h).
+- Next, the pass from tick 94 to the world's first (95): the main menu's +0113E on: the cinematic (+1ED99:
+  `minute_timers`' word 578h, the story's template #1400 with its roll, +23040 plays its FLC with the text; its
+  waits have no sync point and read the clock 80 million times, the late reads say when), +2204C (the first
+  game's set-up: allocations, the table at DS:1B94, `player_state` | 2000h), +261E9, and the game (+00C66:
+  `location_kind` 2, `level_number` 0, +00997: the level's defaults, then +00AA9: the start dungeon loaded,
+  `world_setup` +22946 with +22B9B, +01776, +03503, then `world_loop`'s first pass to its sync point). The load
+  from the MIF and INF is the next big piece (setup.rs has `world_setup`'s part for a saved game's load).
+- The carried memory from power-on is the image's now (Rrecreate D137); `rrc watch --chain N` shows a write's
+  callers deeper than three (a pass too big for `rrc pass`'s log, as the attributes' 15 million calls).
 
 **Next:**
 1. The power-on stretch (title, main menu, load, the character's creation), which `cell` passes before tick 85.

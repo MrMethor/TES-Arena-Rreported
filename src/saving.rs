@@ -209,9 +209,7 @@ impl Arena {
                 // changed goes the same way, so it spins: while the original's pass read something that arrived
                 // in a later round, and as many times as it went round the wait its pass ended at (the tick's
                 // `spun`, D130), else no more.
-                let more =
-                    tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed[w] < spun);
-                if self.reaches(wait.sync(), tick) || (polled[w] >= 2 && !more) {
+                if self.arrives(wait.sync(), tick, polled[w], passed[w]) {
                     if let Some(s) = &mut self.saving {
                         s.wait = wait;
                     }

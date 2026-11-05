@@ -64,8 +64,7 @@ impl Arena {
         let (mut polled, mut passed) = (0u64, 0u64);
         loop {
             if arrived {
-                let more = tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed < spun);
-                if self.reaches("automap_wait", tick) || (polled >= 2 && !more) {
+                if self.arrives("automap_wait", tick, polled, passed) {
                     return false;
                 }
                 passed += 1;

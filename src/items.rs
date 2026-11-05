@@ -257,7 +257,7 @@ impl Arena {
 }
 
 /// `+17447`: `v` × 100 / 256, rounded away from zero from half.
-fn percent(v: i16) -> i16 {
+pub(crate) fn percent(v: i16) -> i16 {
     let p = i32::from(v) * 100;
     let (q, r) = (p / 256, (p % 256).abs());
     let q = q as i16;
@@ -266,6 +266,13 @@ fn percent(v: i16) -> i16 {
     } else {
         q
     }
+}
+
+/// `+15113`'s two results for `points`: the most (BX) and the points (AX), which differ for the class 23h (the
+/// most three times them, the points none).
+pub(crate) fn spell_points(class: u8, points: i16) -> (u16, u16) {
+    let most = magic(class, points);
+    if class == 0x23 { (most, 0) } else { (most, most) }
 }
 
 /// `+15113`: the spell points `points` give a class (record +5): none without its 20h bit (or for 23h); E6h the

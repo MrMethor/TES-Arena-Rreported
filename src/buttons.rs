@@ -21,6 +21,11 @@ pub enum Screen {
     First,
     /// The character sheet's equipment page (3276:57D8): the list, its arrows, Drop, Exit, Spellbook.
     Equipment,
+    /// The creation's attributes (`+12B6F`, 3276:5312): Done (Esc), the eight attributes (S I W A D E P L), the
+    /// arrows beside the one picked (which move: `+12E05` writes their y), the name.
+    Attributes,
+    /// The creation's face (`+14505`, 3276:5E90): the portrait (F: the next), Done (Esc, `+14600`).
+    Face,
 }
 
 impl Screen {
@@ -30,6 +35,8 @@ impl Screen {
             Screen::MainMenu => (0x38A60, 3),
             Screen::First => (0x37A10, 2),
             Screen::Equipment => (0x37F38, 6),
+            Screen::Attributes => (0x37A72, 11),
+            Screen::Face => (0x385F0, 2),
         }
     }
 }
@@ -110,8 +117,7 @@ impl Arena {
                 arrived = true;
             }
             if arrived {
-                let more = tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed < spun);
-                if self.reaches("button_wait", tick) || (polled >= 2 && !more) {
+                if self.arrives("button_wait", tick, polled, passed) {
                     return false;
                 }
                 passed += 1;
@@ -171,7 +177,13 @@ impl Arena {
     fn button_hit(&self, screen: Screen, key: u8) -> Option<usize> {
         let key = if key.is_ascii_lowercase() { key - 0x20 } else { key };
         let (x, y) = (self.mouse.x, self.mouse.y);
-        buttons(screen).iter().position(|b| {
+        let mut buttons = buttons(screen);
+        if screen == Screen::Attributes
+            && let Some(arrows) = buttons.get_mut(crate::attributes::ARROWS)
+        {
+            arrows.y = self.creating.arrows_y;
+        }
+        buttons.iter().position(|b| {
             (key != 0 && b.key == key)
                 || (self.movement.buttons != 0
                     && x >= b.x
@@ -201,14 +213,24 @@ impl Arena {
             // +31596: each of the main menu's closes it.
             Screen::MainMenu => self.buttons.flags |= CLOSE,
             Screen::First | Screen::Equipment => self.sheet_button(screen, i, tick),
+            Screen::Attributes => self.attributes_button(i, tick),
+            // The portrait (+31596) closes it; Done (+14600): & FBh, closed, DS:1298 1.
+            Screen::Face => {
+                if i == 1 {
+                    self.buttons.flags &= 0xFB;
+                    self.creating.face_done = true;
+                }
+                self.buttons.flags |= CLOSE;
+            }
         }
     }
 
     /// The innermost screen of buttons ended: popped, and what opened it goes on. True when the outermost closed.
     fn close_screen(&mut self, tick: &Tick) -> bool {
         match self.buttons.screens.pop() {
-            Some(Screen::MainMenu) | None => true,
+            Some(Screen::MainMenu | Screen::Attributes | Screen::Face) | None => true,
             Some(screen @ (Screen::First | Screen::Equipment)) => self.sheet_screen_closed(screen, tick),
         }
     }
 }
+

@@ -73,6 +73,16 @@ const YES_NO_LETTERS: u16 = 0x4B60;
 const YES_NO_OPTIONS: u16 = 0x4B63;
 /// The Argonians' race.
 const ARGONIAN: u8 = 7;
+/// The most rounds of the creation's waits in a pass (the original's longest waits go round some thousands).
+const STEP_ROUNDS: u64 = 10_000_000;
+/// The record's spells (+366h on), face (+6Bh); the portrait (DS:0FD4).
+const RECORD_SPELLS: usize = 0x01A4 + 0x366;
+const RECORD_FACE: usize = 0x01A4 + 0x6B;
+const PORTRAIT: usize = 0x0FD4;
+/// The attributes kept? (`+14610`).
+const KEEP_TITLE: u32 = 0x32760 + 0x3A43;
+const KEEP_LETTERS: u16 = 0x3F9C;
+const KEEP_OPTIONS: u16 = 0x3F9F;
 
 /// Where the creation waits: the port's own, unmapped.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -90,12 +100,34 @@ pub enum Creation {
     Race,
     /// `+14102`'s confirmation (`+16229`'s choice box): the province as home.
     RaceConfirm,
+    /// `+143A9`'s attributes' screen of buttons (`+12B6F`).
+    Attributes,
+    /// `+14610`'s choice box: the attributes kept.
+    Keep,
+    /// `+14505`'s screen of buttons: the face.
+    Face,
 }
 
 /// The name's editor while it runs: the port's own.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Naming {
     pub running: Option<editor::Running>,
+}
+
+/// The attributes' bonus points (DS:129C), whether they were rolled before (DS:1299), the one picked (DS:1296) and
+/// its arrows' place (their button's y, and DS:1297 their middle): the port's own.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Making {
+    pub bonus: u8,
+    pub rolled: bool,
+    pub picked: u8,
+    pub arrows_y: u16,
+    pub arrows_middle: u8,
+    /// The attributes' screen entered, its rounds not begun.
+    pub entered: bool,
+    /// The face shown (DS:129A), and Done pressed (DS:1298).
+    pub face: u8,
+    pub face_done: bool,
 }
 
 /// `+13EF9`'s choice box.
@@ -152,20 +184,29 @@ impl Arena {
         let (mut polls, mut passed) = (0u64, 0u64);
         let mut arrived = !polled;
         let mut waiting = self.creation;
+        let mut rounds = 0u64;
         loop {
+            // Waits left as soon as entered, one after another, consume no input: a port that no longer follows the
+            // original could go round them for ever. Ended, the comparison shows where.
+            rounds += 1;
+            if rounds > STEP_ROUNDS {
+                unported("the creation's pass going round its waits without end: it no longer follows the original");
+                return;
+            }
             // A wait of its own: its rounds counted from its arrival.
             if self.creation != waiting {
                 (waiting, polls, passed) = (self.creation, 0, 0);
             }
-            if arrived {
+            // The screen of buttons counts its own arrivals (its round's start comes before its poll).
+            if arrived && !matches!(self.creation, Creation::Attributes | Creation::Face) {
                 let sync = match self.creation {
-                    Creation::ClassHow | Creation::Gender | Creation::RaceConfirm => "choice_wait",
+                    Creation::ClassHow | Creation::Gender | Creation::RaceConfirm | Creation::Keep => "choice_wait",
                     Creation::Race => "region_wait",
+                    Creation::Attributes | Creation::Face => "button_wait",
                     Creation::ClassList => "list_wait",
                     Creation::Name => self.naming.running.as_ref().map_or("key", |r| r.wait.sync()),
                 };
-                let more = tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed < spun);
-                if self.reaches(sync, tick) || (polls >= 2 && !more) {
+                if self.arrives(sync, tick, polls, passed) {
                     return;
                 }
                 passed += 1;
@@ -232,10 +273,53 @@ impl Arena {
                     // +1421B: 0 (Yes), the home (+15428 with the record's +8); else the prompt again.
                     Some(Some(0)) => {
                         self.set_location(u16::from(self.saved.engine_byte(HOME)));
-                        unported("the creation past the race (ACD.EXE+13E97: +12ECF, the attributes +143A9)");
-                        return;
+                        // +13E8F: the story; +13E97: the palette black (+16EF6), the figure (+12ECF), the attributes.
+                        self.race_story(tick);
+                        self.begin_attributes(tick);
+                        self.attributes_screen();
                     }
                     Some(_) => self.race_prompt(tick),
+                },
+                Creation::Attributes => {
+                    // Its rounds from the poll (a screen just entered: from its start).
+                    let entered = std::mem::take(&mut self.creating.entered);
+                    if self.run_buttons(tick, !entered) {
+                        // +12B81: & FBh, the buttons let go; +14610: & FBh, kept?
+                        self.buttons.flags &= 0xFB;
+                        self.buttons_let_go(tick);
+                        self.keep_attributes(tick);
+                    }
+                    if self.creation == Creation::Attributes {
+                        return;
+                    }
+                }
+                Creation::Face => {
+                    let entered = std::mem::take(&mut self.creating.entered);
+                    if self.run_buttons(tick, !entered) {
+                        self.face_chosen(tick);
+                    }
+                    if self.creation == Creation::Face {
+                        return;
+                    }
+                }
+                Creation::Keep => match self.choice_poll(tick, &keep_box()) {
+                    None => {}
+                    // +14650: Yes; points left, a message box (3F2B) and the screen again (+12B6C); else the end.
+                    Some(Some(0)) => {
+                        if self.creating.bonus != 0 {
+                            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+                            self.attributes_screen();
+                        } else {
+                            self.attributes_kept();
+                            self.class_spells();
+                            self.begin_face(tick);
+                        }
+                    }
+                    // Else (+143D7) rolled again.
+                    Some(_) => {
+                        self.roll_attributes(tick);
+                        self.attributes_screen();
+                    }
                 },
             }
             arrived = true;
@@ -367,6 +451,106 @@ impl Arena {
     }
 }
 
+impl Arena {
+    /// `+12B6F`: the attributes' screen of buttons, entered (its rounds start at the next poll).
+    fn attributes_screen(&mut self) {
+        self.creation = Creation::Attributes;
+        self.creating.entered = true;
+        self.buttons.screens.clear();
+        self.enter(crate::buttons::Screen::Attributes);
+    }
+
+    /// `+14610`: `button_flags` & FBh, and whether they are kept, in a choice box.
+    fn keep_attributes(&mut self, tick: &Tick) {
+        self.buttons.flags &= 0xFB;
+        self.creation = Creation::Keep;
+        let _ = self.open_choice(tick, &keep_box());
+    }
+
+    /// `+14668`: & FBh; the health its most and the record's +4Fh (`health_bonus`, the same); the attributes made
+    /// 0-255 (`+12952`) and the base as they are.
+    fn attributes_kept(&mut self) {
+        self.buttons.flags &= 0xFB;
+        let r = &mut self.player.record;
+        let health = r.max_hp.wrapping_add(r.health_bonus as u16);
+        (r.hp, r.max_hp) = (health, health);
+        for a in &mut r.attributes {
+            *a = if *a == 100 { 0xFF } else { crate::attributes::scale_up(i16::from(*a as i8)) as u8 };
+        }
+        r.base_attributes = r.attributes;
+    }
+}
+
+impl Arena {
+    /// `+144EE`: a class with its 20h bit (a caster) gets its spells (the record's +366h 2, +367h 3Dh, +368h 3Eh:
+    /// carried).
+    fn class_spells(&mut self) {
+        if self.player.record.class & 0x20 != 0 {
+            self.player.record.spells = 2;
+            self.saved.set_engine_byte(RECORD_SPELLS, 2);
+            self.saved.set_engine_byte(RECORD_SPELLS + 1, 0x3D);
+            self.saved.set_engine_byte(RECORD_SPELLS + 2, 0x3E);
+        }
+    }
+
+    /// `+14505`: DS:12BA 1, a message box (3276:3824), the faces read (`+146EF`), `button_flags` & FBh; then the
+    /// first face (DS:129A 0) and its screen.
+    fn begin_face(&mut self, tick: &Tick) {
+        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        self.buttons.flags &= 0xFB;
+        self.creating.face = 0;
+        self.face_screen(tick);
+    }
+
+    /// `+14544`: the face drawn, the buttons let go (`+17761`), DS:1298 0, and the screen of buttons (3276:5E90).
+    fn face_screen(&mut self, tick: &Tick) {
+        self.buttons_let_go(tick);
+        self.creating.face_done = false;
+        self.creation = Creation::Face;
+        self.creating.entered = true;
+        self.buttons.screens.clear();
+        self.enter(crate::buttons::Screen::Face);
+    }
+
+    /// `+1458C`: not Done, the next face (after the tenth, the first) and the screen again; Done, the record's +6Bh
+    /// the face, DS:0FD4 the race's tens and the face (| 80h for a woman), both carried; then `+13DD8`'s end.
+    fn face_chosen(&mut self, tick: &Tick) {
+        if !self.creating.face_done {
+            self.creating.face = if self.creating.face == 9 { 0 } else { self.creating.face + 1 };
+            self.face_screen(tick);
+            return;
+        }
+        let face = self.creating.face;
+        self.saved.set_engine_byte(RECORD_FACE, face);
+        let mut portrait = self.player.record.race.wrapping_mul(10).wrapping_add(face);
+        if self.saved.engine_byte(GENDER) != 0 {
+            portrait |= 0x80;
+        }
+        self.saved.set_engine_byte(PORTRAIT, portrait);
+        self.creation_end();
+    }
+
+    /// `+13EBB`: `player_state` & ~10h, the pointer off (the presentation's), the palette black, the music stopped,
+    /// DS:12BA 0, the record's flags | 4000h and its experience 700; the figure written away again (`+12ECF`:
+    /// `input_flags` | 200h); then the main menu's `+0113E` on (the intro's cinematic).
+    fn creation_end(&mut self) {
+        self.player.state &= !0x10;
+        let r = &mut self.player.record;
+        r.flags |= 0x4000;
+        r.experience = 700;
+        self.movement.input_flags |= 0x200;
+        unported("the new game's cinematic and the game's start (ACD.EXE+0113E: +1ED99, +2204C, +261E9, +00C66)");
+    }
+}
+
+/// `+14610`'s choice box: its title (3276:3A43, copied by `+08D14`), letters (DS:3F9C), options (DS:3F9F), of
+/// DS:103A's tiles (3 by 3, DS:3AF6's: the screen's).
+fn keep_box() -> ChoiceBox {
+    let mut b = ChoiceBox::in_program(0x1044, KEEP_LETTERS, KEEP_OPTIONS, SCREEN_CLIP, (3, 3));
+    b.title = crate::choice::text(KEEP_TITLE);
+    b
+}
+
 /// `+16EC5`: the n-th of the texts one after another (each to its NUL) from `at`.
 fn nth_text(at: u32, n: usize) -> Vec<u8> {
     let bytes = rrc_runtime::original::program().bytes(at, 0x400);
@@ -448,3 +632,4 @@ mod tests {
         assert_eq!(b.options, [b"Generate\r".to_vec(), b"Select\r".to_vec()]);
     }
 }
+

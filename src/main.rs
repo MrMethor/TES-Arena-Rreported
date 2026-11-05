@@ -15,6 +15,7 @@
 //! when the screen closes (`Modal`, `Rest`). A transplant is from a `play` tick.
 
 mod attack;
+mod attributes;
 mod automap;
 mod buttons;
 mod calendar;
@@ -49,6 +50,7 @@ mod sound;
 mod startup;
 mod status;
 mod texts;
+mod template;
 mod textures;
 mod travel;
 mod using;
@@ -149,6 +151,8 @@ struct Arena {
     creation: creation::Creation,
     #[serde(default)]
     naming: creation::Naming,
+    #[serde(default)]
+    creating: creation::Making,
     /// The list box's rows and thumb (`class_list_rows`, `class_list_thumb`).
     #[serde(default)]
     list: listbox::ListBox,
@@ -1236,11 +1240,14 @@ impl Arena {
         }
     }
 
-    /// Whether a hit the pass reaches at a gated sync point is the next tick: a source changed since its last
-    /// (D129). If not, the pass goes round it, and the reads after it are the next round's (D130).
-    fn reaches(&self, sync: &str, tick: &Tick) -> bool {
+
+    /// The pass arrived at a gated wait, having polled it `polled` times and gone round it `passed`: whether the tick
+    /// is there (Rrecreate D138: `Gates::arrives`). Its gate says so; else, once the pass polled the wait, when the
+    /// original went round no more (`Tick::spun`) and read nothing in a later round: a device's change after the
+    /// pass's last read (a button let go while the pass waited) counts in Clockwork's gate only.
+    fn arrives(&self, sync: &str, tick: &Tick, polled: u64, passed: u64) -> bool {
         let sources: Vec<&str> = gate_sources(sync).iter().map(String::as_str).collect();
-        self.gates.hit(sync, &sources, tick.inputs)
+        self.gates.arrives(sync, &sources, tick, polled, passed)
     }
 
     /// After a load, the level set up as one entered (`[CD42]`'s `+0468B`): the doors' states (DS:CD9E..), a

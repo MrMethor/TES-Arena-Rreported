@@ -167,9 +167,7 @@ impl Arena {
         loop {
             let w = wait as usize;
             if arrived {
-                let more =
-                    tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed[w] < spun);
-                if self.reaches(wait.sync(), tick) || (polled[w] >= 2 && !more) {
+                if self.arrives(wait.sync(), tick, polled[w], passed[w]) {
                     if let Some(c) = &mut self.camp {
                         c.wait = wait;
                     }
