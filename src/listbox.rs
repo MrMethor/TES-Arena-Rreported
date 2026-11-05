@@ -162,6 +162,8 @@ impl Arena {
         self.mouse.update(&mut self.movement.buttons, tick);
         self.drawn
             .push(Drawn::PointerPoll(self.mouse.x, self.mouse.y));
+        // +31C8F: two retraces a round.
+        self.retraces(2);
         None
     }
 
@@ -206,11 +208,13 @@ impl Arena {
         }
         if down(KEYS[2].0, KEYS[2].1) {
             // +31E3A: ten retraces, then a page down: the top to the last row shown, the last page's at most.
+            self.retraces(10);
             self.page_to(spec, top.wrapping_add(shown).wrapping_sub(1));
             return None;
         }
         if down(KEYS[3].0, KEYS[3].1) {
             // +31E7E: ten retraces, then a page up, the selection with it.
+            self.retraces(10);
             let at = top.wrapping_sub(shown).wrapping_add(1);
             let at = if (at as i16) < 0 { 0 } else { at };
             self.list.rows[SELECTED] = at;

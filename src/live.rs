@@ -12,6 +12,8 @@ use crate::Arena;
 
 /// The PIT's input clock and the BIOS's divisor: INT 08h comes 1193182 / 65536 times a second.
 const PIT_HZ: u64 = 1_193_182;
+/// Mode 13h's retraces a second.
+const RETRACES_HZ: u64 = 70;
 const BIOS_DIVISOR: u64 = 65_536;
 /// The key tables (DS:A944, unshifted; DS:A9C4, shifted), 100h apart a layout (DS:AC44's: 0 here).
 const PLAIN: u32 = 0x46344;
@@ -40,6 +42,9 @@ pub struct Devices {
     rebase: Option<u16>,
     /// The key states and the mouse at the last click tick: a screen's poll is a tick when they changed.
     polled: Option<([u8; 128], [u8; 46])>,
+    /// The retraces the last pass waited (`Arena::waited`), and the host's time the next tick waits for.
+    retraces: u16,
+    until: u64,
 }
 
 impl Default for Devices {
@@ -50,6 +55,8 @@ impl Default for Devices {
             started: None,
             rebase: None,
             polled: None,
+            retraces: 0,
+            until: 0,
         }
     }
 }
@@ -59,6 +66,11 @@ impl Live for Arena {
 
     /// The program draws its pointer into its screen (`+05458`, `+077EC`): the host's is hidden (Rrecreate D142).
     const OWN_POINTER: bool = true;
+
+    /// The driver's pointer, its x halved (mode 13h's 640 across): the host's cursor is kept there (Rrecreate D145).
+    fn pointer(&self, devices: &Devices) -> Option<(i32, i32)> {
+        Some((devices.mouse.x / 2, devices.mouse.y))
+    }
 
     /// world_loop's wait (ACD.EXE+0A428): until the timer count has passed `pass_start` (its second wait, a
     /// count later, is in `pass_start` already); then a pass with the key states, the key queue, the mouse
@@ -74,6 +86,14 @@ impl Live for Arena {
         if let Some(count) = devices.rebase.take() {
             devices.started = Some((host.ms, count));
         }
+        // The retraces the last pass waited (+06BDE), at the screen's 70 a second: time the original took there.
+        let retraces = std::mem::take(&mut devices.retraces);
+        if retraces != 0 {
+            devices.until = host.ms + u64::from(retraces) * 1000 / RETRACES_HZ;
+        }
+        if host.ms < devices.until {
+            return Next::Wait;
+        }
         let (ms, base) = *devices
             .started
             .get_or_insert((host.ms, self.clock.pass_start));
@@ -85,8 +105,10 @@ impl Live for Arena {
                 return Next::Wait;
             }
         } else {
+            // A poll when the keys or the mouse changed, or while a button is held: the original's loop polls on,
+            // and a held button's handler acts each time (the attributes' arrows).
             let now = (devices.keyboard.keys, devices.mouse.state());
-            if devices.polled == Some(now) {
+            if devices.polled == Some(now) && devices.mouse.buttons == 0 {
                 return Next::Wait;
             }
             devices.polled = Some(now);
@@ -118,6 +140,7 @@ impl Live for Arena {
                 *b = byte;
             }
         }
+        devices.retraces = self.waited;
         let count = inputs.written("timer_count");
         if !count.is_empty() {
             let mut bytes = [0u8; 2];
@@ -338,15 +361,23 @@ mod tests {
         assert_eq!(state.creation, crate::creation::Creation::RaceConfirm, "a province picked");
         key(&mut state, d, h, 0x15, n);
         assert_eq!(state.creation, crate::creation::Creation::Attributes, "the attributes");
-        // The up arrow beside the strength, above its middle.
-        for _ in 0..state.creating.bonus {
+        // The up arrow beside the strength, above its middle: a click (held 140 ms, the mouse still) a point; the
+        // arrows' 20 retraces waited out before the next poll (Rrecreate D143).
+        let bonus = state.creating.bonus;
+        let up = (0x29, state.creating.arrows_y + 2);
+        click(&mut state, d, h, up, n);
+        assert_eq!(state.creating.bonus, bonus - 1, "one point a click");
+        for _ in 1..bonus {
             let up = (0x29, state.creating.arrows_y + 2);
             click(&mut state, d, h, up, n);
         }
         assert_eq!(state.creating.bonus, 0, "the bonus points spent");
-        key(&mut state, d, h, 0x01, n);
+        // Done (the attributes' first button), then Save (the box's first option), clicked.
+        let done = program().u16s(0x32760 + 0x5312, 4);
+        click(&mut state, d, h, (done[0] + done[2] / 2, done[1] + done[3] / 2), n);
         assert_eq!(state.creation, crate::creation::Creation::Keep, "kept?");
-        key(&mut state, d, h, 0x1F, n);
+        let save = crate::creation::keep_box().boxes()[0];
+        click(&mut state, d, h, (save[0] + save[2] / 2, save[1] + save[3] / 2), n);
         assert_eq!(state.creation, crate::creation::Creation::Face, "the face");
         // Done (the face's second button, 3276:5E90's; Esc would still be down as the dungeon's first pass looks at
         // the keys: the cinematic between isn't ported).

@@ -193,6 +193,10 @@ struct Arena {
     /// What the save screen drew this pass, in order: the scene's, unmapped.
     #[serde(default)]
     drawn: Vec<drawn::Drawn>,
+    /// The retraces the pass waited (`+06BDE`): time, not state, which a live play's next tick waits out (the
+    /// port's own, unmapped).
+    #[serde(default)]
+    waited: u16,
     /// The gated sync points' sources at each one's last tick (Rrecreate D129): whether a hit the pass reaches
     /// counts. The port's own, unmapped.
     #[serde(default)]
@@ -886,6 +890,7 @@ impl Simulation for Arena {
             self.gates.ticked(tick.sync, &sources, tick.inputs);
         }
         self.drawn.clear();
+        self.waited = 0;
         match self.stage {
             Stage::MainMenu => return self.main_menu(tick),
             Stage::Creation => return self.creation_tick(tick, true),
@@ -1271,6 +1276,11 @@ impl Arena {
             }
             self.rest_of_pass(tick, rest.map, rest.floor);
         }
+    }
+
+    /// `+06BDE`: `n` retraces waited (the screen's 70 a second), which take time but change nothing.
+    pub(crate) fn retraces(&mut self, n: u16) {
+        self.waited = self.waited.saturating_add(n);
     }
 
     /// The sync point the pass waits at: where a live play's next tick is.

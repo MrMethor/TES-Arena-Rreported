@@ -273,8 +273,9 @@ impl Arena {
         }
     }
 
-    /// `+12CCE` (after 20 retraces).
+    /// `+12CCE` (after 20 retraces, `+12CD9`).
     fn attribute_arrows(&mut self) {
+        self.retraces(20);
         let i = usize::from(self.creating.picked);
         let r = &mut self.player.record;
         let (Some(&value), Some(&base)) = (r.attributes.get(i), r.base_attributes.get(i)) else {

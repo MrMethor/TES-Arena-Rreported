@@ -374,7 +374,10 @@ target/release/arena.exe play --start .rrc/start/cell-0
 From a dungeon snapshot instead: `rrc start cell --tick N` with N 95 or later (the world's ticks since the creation
 is in the session; the old `cell-2` folder predates that and is still a dungeon). `live.rs`'s test
 `played_live_from_power_on_a_new_game_reaches_the_dungeon` plays it with keys and clicks, as the platform runs it.
-A wait in a pass for the buttons' release (no sync point) that reads out, as it does live with the host's button
+Played live, a screen's tick is one poll (Rrecreate D143); the retraces a pass waited (`Arena::retraces`, +06BDE: the
+attributes' arrows 20, the lists' rounds 2) hold the next tick back as long, and a held button keeps polling, so a
+click on the arrows is a point and holding repeats as in the original; the host's cursor is kept on the driver's
+pointer and no click between frames is lost (D145). A wait in a pass for the buttons' release (no sync point) that reads out, as it does live with the host's button
 still down, takes them as let go and hides them from the program until they are (`Mouse::let_go`): clicking Start
 New Game opens the class's box though the intro that let the button go isn't ported. What live play lacks: the new
 game's intro (scroll.flc, the story's scrolls) and the cinematic before the dungeon

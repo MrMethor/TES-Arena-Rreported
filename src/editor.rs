@@ -266,6 +266,10 @@ impl crate::Arena {
                     Some(k) if NO_KEYS.contains(&k) => 0,
                     Some(k) => k,
                 };
+                // +06BE2: the arrows held, 5 retraces apart.
+                if matches!(key, 0x01 | 0xFF) {
+                    self.retraces(5);
+                }
                 let cursor = running.editor.cursor;
                 let edited = running.editor.key(key);
                 if matches!(key, 0x01 | 0xFF) && running.editor.cursor != cursor {

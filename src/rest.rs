@@ -386,6 +386,7 @@ impl Arena {
             return;
         }
         // +06BDE: 10 retraces waited (the screen's time, not the state's).
+        self.retraces(10);
         if self.vision_due() {
             self.vision();
         }

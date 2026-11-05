@@ -763,7 +763,7 @@ impl Arena {
 
 /// `+14610`'s choice box: its title (3276:3A43, copied by `+08D14`), letters (DS:3F9C), options (DS:3F9F), of
 /// DS:103A's tiles (3 by 3, DS:3AF6's: the screen's).
-fn keep_box() -> ChoiceBox {
+pub(crate) fn keep_box() -> ChoiceBox {
     let mut b = ChoiceBox::in_program(
         0x1044,
         KEEP_LETTERS,
