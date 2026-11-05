@@ -193,6 +193,100 @@ pub fn take_key(tick: &Tick) -> Option<u8> {
     Some(key)
 }
 
+/// The editor's waits as its caller runs them: the key's (`+0A172`, `key`), the right button's release
+/// (`+0A17E`, `key_release`), Enter's (`+0A096`, `enter_release`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Wait {
+    #[default]
+    Key,
+    KeyRelease,
+    EnterRelease,
+}
+
+impl Wait {
+    pub fn sync(self) -> &'static str {
+        match self {
+            Wait::Key => "key",
+            Wait::KeyRelease => "key_release",
+            Wait::EnterRelease => "enter_release",
+        }
+    }
+}
+
+/// An editor running: its state, its wait, and how it ended while Enter is let go.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Running {
+    pub editor: Editor,
+    pub wait: Wait,
+    pub ended: Option<Edited>,
+}
+
+/// What a poll of a running editor did: one more round of its wait, or it ended (how).
+pub enum Polled {
+    Again,
+    Ended(Edited),
+}
+
+/// The keys the key wait makes nothing (83h to 8Eh), and the scan codes it reads.
+const NO_KEYS: std::ops::RangeInclusive<u8> = 0x83..=0x8E;
+const KEY_RIGHT: usize = 0x4D;
+const KEY_LEFT: usize = 0x4B;
+const KEY_ENTER: usize = 0x1C;
+
+impl crate::Arena {
+    /// One poll of a running editor's wait: the key's (update_mouse; the right button down, its release's wait; a
+    /// key from the queue, or the arrows held, edits; Enter or Esc end it), the right button's release (ended as
+    /// Enter), Enter's release (then the key queue emptied, `+07112`: its end).
+    pub(crate) fn edit_poll(&mut self, tick: &Tick, running: &mut Running) -> Polled {
+        match running.wait {
+            Wait::Key => {
+                self.mouse.update(&mut self.movement.buttons, tick);
+                if self.movement.buttons & 2 != 0 {
+                    running.wait = Wait::KeyRelease;
+                    return Polled::Again;
+                }
+                let key = match take_key(tick) {
+                    Some(0) | None => {
+                        let down = |site: &str, key: usize| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
+                        if down("ACD.EXE+0A199", KEY_RIGHT) {
+                            1
+                        } else if down("ACD.EXE+0A1A0", KEY_LEFT) {
+                            0xFF
+                        } else {
+                            return Polled::Again;
+                        }
+                    }
+                    Some(k) if NO_KEYS.contains(&k) => 0,
+                    Some(k) => k,
+                };
+                match running.editor.key(key) {
+                    Edited::Editing => {}
+                    ended => {
+                        running.ended = Some(ended);
+                        running.wait = Wait::EnterRelease;
+                    }
+                }
+                Polled::Again
+            }
+            Wait::KeyRelease => {
+                self.mouse.update(&mut self.movement.buttons, tick);
+                if self.movement.buttons & 2 == 0 {
+                    running.ended = Some(Edited::Done);
+                    running.wait = Wait::EnterRelease;
+                }
+                Polled::Again
+            }
+            Wait::EnterRelease => {
+                if tick.inputs.at_site("ACD.EXE+0A096").u8_at("key_down", KEY_ENTER) != 0 {
+                    return Polled::Again;
+                }
+                empty_key_queue(tick);
+                Polled::Ended(running.ended.unwrap_or(Edited::Done))
+            }
+        }
+    }
+}
+
 /// `+07112`: the key queue emptied (nothing waiting, its pointers at its start).
 pub fn empty_key_queue(tick: &Tick) {
     tick.inputs.write("key_queue", 0, &[0, 0]);

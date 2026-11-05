@@ -9,6 +9,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::choice::ChoiceBox;
+use crate::editor;
 use crate::listbox::Spec;
 use crate::{Arena, Creature, Item, unported};
 
@@ -48,6 +49,17 @@ const NEW_ITEM_FLAGS: u8 = 0x44;
 /// The item's 19 bytes, and the record's first slot (DS:0212) `+1401C` copies it to.
 const ITEM_SIZE: usize = 0x13;
 const FIRST_SLOT: usize = 0x0212;
+/// The name, in the record from +9 (DS:01AD: its first two bytes the creature type's `damage_low` and
+/// `damage_high`), 18 at most (`+14051`'s CX), and its editor's box (`+17574`: x 3Ch, y 100, 15 a character).
+const NAME: usize = 0x01AD;
+const NAME_MOST: u16 = 0x12;
+const NAME_AT: (u16, u16) = (0x3C, 100);
+/// The gender's choice box (`+140D1`): its title (3276:3614, which `+08D14` copies to DS:1044), letters
+/// (DS:3F85) and options (DS:3F88); the record's +7 the answer.
+const GENDER_TITLE: u32 = 0x32760 + 0x3614;
+const GENDER_LETTERS: u16 = 0x3F85;
+const GENDER_OPTIONS: u16 = 0x3F88;
+const GENDER: usize = 0x01AB;
 
 /// Where the creation waits: the port's own, unmapped.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,6 +69,16 @@ pub enum Creation {
     ClassHow,
     /// `+13FB8`'s list box: the class.
     ClassList,
+    /// `+14051`'s editor (`+17574`): the name.
+    Name,
+    /// `+140D1`'s choice box: the gender.
+    Gender,
+}
+
+/// The name's editor while it runs: the port's own.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Naming {
+    pub running: Option<editor::Running>,
 }
 
 /// `+13EF9`'s choice box.
@@ -120,8 +142,9 @@ impl Arena {
             }
             if arrived {
                 let sync = match self.creation {
-                    Creation::ClassHow => "choice_wait",
+                    Creation::ClassHow | Creation::Gender => "choice_wait",
                     Creation::ClassList => "list_wait",
+                    Creation::Name => self.naming.running.as_ref().map_or("key", |r| r.wait.sync()),
                 };
                 let more = tick.inputs.more_rounds() || tick.spun.is_some_and(|spun| passed < spun);
                 if self.reaches(sync, tick) || (polls >= 2 && !more) {
@@ -143,10 +166,45 @@ impl Arena {
                 Creation::ClassList => {
                     if let Some(chosen) = self.list_poll(tick, CLASS_LIST, list_row()) {
                         self.class_chosen(chosen);
-                        unported("the name (ACD.EXE+14051)");
-                        return;
+                        // +13E76: the font freed (+0930A), DS:9288 EEh: the presentation's.
+                        self.name(tick);
                     }
                 }
+                Creation::Name => {
+                    let Some(mut running) = self.naming.running.take() else {
+                        unported("the name's editor the port didn't open (a transplant into it)");
+                        return;
+                    };
+                    let before = running.wait;
+                    let polled = self.edit_poll(tick, &mut running);
+                    self.write_name(&running.editor);
+                    match polled {
+                        editor::Polled::Again => {
+                            self.naming.running = Some(running);
+                            // Another wait of the editor's: its rounds counted from its arrival.
+                            if running_wait(&self.naming) != before {
+                                (polls, passed) = (0, 0);
+                            }
+                        }
+                        editor::Polled::Ended(editor::Edited::Cancelled) => {
+                            unported("the name's editor ended by Esc, which it doesn't let (pointer_drawn & 1000h)");
+                            return;
+                        }
+                        // +140C9: a name, the gender; none, the name again.
+                        editor::Polled::Ended(_) if running.editor.text().is_empty() => self.name(tick),
+                        editor::Polled::Ended(_) => self.gender(tick),
+                    }
+                }
+                Creation::Gender => match self.choice_poll(tick, &gender_box()) {
+                    None => {}
+                    Some(choice) => {
+                        // +140FE: AL, the option's place (FFh cancelled), the record's +7.
+                        let gender = choice.map_or(0xFF, |c| c as u8);
+                        self.saved.set_engine_byte(GENDER, gender);
+                        unported("the race (ACD.EXE+14102: the provinces' map, a screen of buttons)");
+                        return;
+                    }
+                },
             }
             arrived = true;
         }
@@ -194,6 +252,58 @@ impl Arena {
         }
         self.weapon_type();
     }
+}
+
+impl Arena {
+    /// `+14051`: DS:1044 emptied, the prompt (3276:35F8, the class's name in it: `+26EA5`) padded by its length,
+    /// all the presentation's; then `+17574`: the key queue emptied (+0710E), the prompt's box, and the editor
+    /// (`+09EE5`) on the name in the record, 18 at most, Esc not ending it.
+    fn name(&mut self, tick: &Tick) {
+        self.creation = Creation::Name;
+        editor::empty_key_queue(tick);
+        let mut buffer = vec![0u8; usize::from(NAME_MOST) + 1];
+        buffer[0] = self.player.record.damage_low;
+        buffer[1] = self.player.record.damage_high;
+        for (i, b) in buffer.iter_mut().enumerate().skip(2) {
+            *b = self.saved.engine_byte(NAME + i);
+        }
+        let width = NAME_MOST * 15;
+        let editor = editor::Editor::new(buffer, NAME_AT, (width + 5, 0), NAME_MOST, false);
+        editor::empty_key_queue(tick);
+        self.naming.running = Some(editor::Running {
+            editor,
+            ..editor::Running::default()
+        });
+    }
+
+    /// The editor's buffer is the record's from +9: its first two bytes the type's `damage_low`, `damage_high`,
+    /// all of it the carried block's.
+    fn write_name(&mut self, editor: &editor::Editor) {
+        let b = &editor.buffer;
+        self.player.record.damage_low = b.first().copied().unwrap_or(0);
+        self.player.record.damage_high = b.get(1).copied().unwrap_or(0);
+        for (i, &byte) in b.iter().enumerate() {
+            self.saved.set_engine_byte(NAME + i, byte);
+        }
+    }
+
+    /// `+140D1`: the gender's title copied to DS:1044, the pointer off, the font DS:1026's, and its choice box.
+    fn gender(&mut self, tick: &Tick) {
+        self.naming.running = None;
+        self.creation = Creation::Gender;
+        let _ = self.open_choice(tick, &gender_box());
+    }
+}
+
+fn running_wait(naming: &Naming) -> editor::Wait {
+    naming.running.as_ref().map_or(editor::Wait::Key, |r| r.wait)
+}
+
+/// `+140D1`'s choice box, of the creation's tiles.
+fn gender_box() -> ChoiceBox {
+    let mut b = ChoiceBox::in_program(0x1044, GENDER_LETTERS, GENDER_OPTIONS, SCREEN_CLIP, PARCHMENT);
+    b.title = crate::choice::text(GENDER_TITLE);
+    b
 }
 
 /// The list's rows: its font's first byte.

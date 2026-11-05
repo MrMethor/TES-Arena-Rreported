@@ -140,9 +140,11 @@ struct Arena {
     /// The screens of buttons (`button_flags`, `button_index`; the screens open, the port's own).
     #[serde(default)]
     buttons: buttons::Buttons,
-    /// Where the character's creation waits: the port's own.
+    /// Where the character's creation waits, and its name's editor: the port's own.
     #[serde(default)]
     creation: creation::Creation,
+    #[serde(default)]
+    naming: creation::Naming,
     /// The list box's rows and thumb (`class_list_rows`, `class_list_thumb`).
     #[serde(default)]
     list: listbox::ListBox,
