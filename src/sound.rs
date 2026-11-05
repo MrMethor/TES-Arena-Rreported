@@ -138,6 +138,16 @@ fn ambient_name(ambient: i8) -> Option<String> {
     Some(String::from_utf8_lossy(name).into_owned())
 }
 
+/// The check the digital driver (SBPDIG.ADV, loaded by `+2FD54`) plays as it detects the card and as it sets it
+/// up (its `+62F05` on): time constant A6h (1,000,000 / (256 - A6h) Hz), 4 bytes from 0000:0000, then waits for the
+/// card's interrupt. Those bytes are the PC's interrupt table's first entry (INT 0's: the program's handler where
+/// DOS loaded it, `+001BA`), which the port doesn't have: it plays silence there, as many.
+pub fn driver_check() -> (u32, std::sync::Arc<Vec<u8>>) {
+    const TIME_CONSTANT: u32 = 0xA6;
+    const BYTES: usize = 4;
+    (1_000_000 / (256 - TIME_CONSTANT), std::sync::Arc::new(vec![0x80; BYTES]))
+}
+
 /// The digitized sound a started sound plays: its VOC's rate and samples, read once.
 pub fn voice(name: &str) -> Option<&'static (u32, std::sync::Arc<Vec<u8>>)> {
     static VOICES: std::sync::Mutex<

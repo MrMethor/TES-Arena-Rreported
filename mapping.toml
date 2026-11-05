@@ -148,6 +148,45 @@ field = "games.loaded_80"
 at = "loaded_flag_80"
 
 [[map]]
+field = "games.number_text"
+at = "game_number_text"
+type = "u8[2]"
+
+[[map]]
+field = "sound_options.music_driver"
+at = "music_driver"
+type = "u8[60]"
+
+[[map]]
+field = "sound_options.digital_driver"
+at = "digital_driver"
+type = "u8[60]"
+
+[[map]]
+field = "sound_options.music_port"
+at = "music_port"
+
+[[map]]
+field = "sound_options.music_irq"
+at = "music_irq"
+
+[[map]]
+field = "sound_options.music_dma"
+at = "music_dma"
+
+[[map]]
+field = "sound_options.digital_port"
+at = "digital_port"
+
+[[map]]
+field = "sound_options.digital_irq"
+at = "digital_irq"
+
+[[map]]
+field = "sound_options.digital_dma"
+at = "digital_dma"
+
+[[map]]
 field = "movement.jump"
 at = "jump_state"
 

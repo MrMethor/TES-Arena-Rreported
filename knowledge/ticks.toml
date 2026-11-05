@@ -141,6 +141,15 @@ read_at = [
 provenance = "agent:claude-opus-5-5"
 evidence = "+09D64 reads the BIOS's tick count (0:046C, a dword); random_reseed (+06FC2) seeds the generator from it, OR 1, as the start-up (+21EE0) runs: the seed at the main menu, 00080041h"
 
+[[input]]
+name = "command_line"
+at = "MEM+01100"
+size = 128
+part = "DOS's command tail (PSP:80h), as the program was started"
+read_at = ["ACD.EXE+00126"]
+provenance = "agent:claude-opus-5-5"
+evidence = "the C start-up (+00118) reads its length at +00126 and splits the arguments in place (+00135, +00147, NULs at +00149); +11FAA takes the sound options from them, +15391 searches the PSP's 64K for STA=; the PSP is at 0108h in Clockwork's runs"
+
 [[hook]]
 name = "sample_status"
 at = "ACD.EXE+23C2C"

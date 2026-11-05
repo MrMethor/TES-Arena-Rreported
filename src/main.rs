@@ -40,6 +40,7 @@ mod saving;
 mod setup;
 mod sheet;
 mod sound;
+mod startup;
 mod status;
 mod texts;
 mod textures;
@@ -115,9 +116,16 @@ struct Arena {
     /// D126): `mapping.toml`'s `[[carry]]`, or the save it loaded.
     #[serde(default)]
     saved: saves::Carried,
-    /// The saved games' bookkeeping (`game_number`, `save_slot`, `loaded_flag_80`, `save_names`).
+    /// The saved games' bookkeeping (`game_number`, `save_slot`, `loaded_flag_80`, `save_names`, its digits).
     #[serde(default)]
     games: saving::Games,
+    /// The command line's sound options (`music_driver`, `digital_driver`, their ports, IRQs and DMA channels).
+    #[serde(default)]
+    sound_options: startup::SoundOptions,
+    /// The start-up loaded a digital driver, whose detection and set-up each played its check (`+2FD54`): the
+    /// presentation's, the port's own.
+    #[serde(default)]
+    digital_checked: bool,
     /// The save screen, while it is open: the port's own, unmapped.
     #[serde(default)]
     saving: Option<saving::Saving>,
@@ -795,9 +803,8 @@ impl Simulation for Arena {
 
     /// The start-up's pass (Rrecreate D134), what its code does to the image's data: `random_reseed` (+06FC2) from
     /// `+21EE0` (AX 0) seeds the generator from the BIOS clock (`bios_clock`, read at +09D6A and +09D6D), its low bit
-    /// set, its pool none; `+15391` finds no game's number on the command line (DS:472C's text, which Clockwork's
-    /// runs don't give), so 40h, the running game's, for the game and the save slot; the intro (+01246) reads the
-    /// mouse (update_mouse).
+    /// set, its pool none; `+15391` the game's number from the command line (`command_line`, `startup.rs`), and
+    /// with arguments `+11FAA` their sound options; the intro (+01246) reads the mouse (update_mouse).
     fn power_on(&mut self, tick: &Tick) {
         let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
         let high = tick
@@ -806,13 +813,18 @@ impl Simulation for Arena {
             .u16_at("bios_clock", 1);
         self.random.seed = (u32::from(high) << 16 | u32::from(low)) | 1;
         (self.random.pool_left, self.random.pool_size) = (0, 0);
-        self.games.number = 0x40;
-        self.games.slot = 0x40;
+        let tail = tick.inputs.at_site("ACD.EXE+00126").bytes("command_line").to_vec();
+        self.game_number(&tail);
         // +261FA, +261E9: the running game's files deleted, the new game's (*.65) copied to them.
         self.new_game_files();
         // +15428 with location 23h: by the current location's province and kind as the image has them.
         let record = rrc_runtime::original::program().bytes(CURRENT_LOCATION + 0x24, 2);
         self.set_location(0x23, record[0], record[1]);
+        // +0102E: with arguments past the program's name (argc 2 or more), +11FAA.
+        let arguments = startup::arguments(&tail);
+        if !arguments.is_empty() {
+            self.digital_checked = self.command_line(&arguments);
+        }
         self.mouse.update(&mut self.movement.buttons, tick);
         unported("the intro's other reads of the mouse (+013BF, +0654A): read once");
     }
@@ -1450,6 +1462,8 @@ struct Scene<'a> {
     status: Option<u16>,
     /// The sounds the pass started.
     sounds: &'a [sound::Started],
+    /// The start-up's digital driver played its checks.
+    digital_checked: bool,
 }
 
 /// The current location's record (DS:0A22).
@@ -1633,6 +1647,7 @@ impl rrc_runtime::present::Shows for Arena {
             message: self.message_shown.then_some(&self.message),
             status: self.status_shown,
             sounds: &self.sounds,
+            digital_checked: self.digital_checked,
         }
     }
 }
@@ -1700,7 +1715,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// The digitized sounds; not yet the music's OPL3.
     const SOUND_DEVICES: &'static [&'static str] = &["pcm"];
 
-    /// The sounds the pass started, at their VOCs' rates (the start-up's from power-on isn't ported).
+    /// The sounds the pass started, at their VOCs' rates; from power-on, the start-up's: a digital driver's
+    /// checks (`sound::driver_check`).
     fn sound(
         &mut self,
         pass: Option<&str>,
@@ -1708,6 +1724,14 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         sounds: &mut rrc_runtime::present::Sounds,
     ) {
         if pass.is_none() {
+            if scene.digital_checked {
+                // +2FD54: the driver's detection (+10C13) and its set-up (+10C19) each check it.
+                for _ in 0..2 {
+                    let (rate, samples) = sound::driver_check();
+                    sounds.pcm.push((rate, false));
+                    sounds.samples.push(samples);
+                }
+            }
             return;
         }
         for started in scene.sounds {
@@ -1750,14 +1774,22 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         Ok(())
     }
 
-    fn start(&mut self, scene: &Scene, _frame: &mut rrc_runtime::present::Frame, _given: bool) {
+    /// From power-on, the start-up's pass drew the main menu; from a transplant, the screen is the original's.
+    fn start(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, _given: bool) {
         self.camera = Some(scene.camera);
         self.liquid = scene.sight.liquid;
+        if scene.stage == Stage::MainMenu {
+            self.main_menu(scene, frame, false);
+        }
     }
 
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        if scene.stage == Stage::MainMenu {
+            self.main_menu(scene, frame, true);
+            return;
+        }
         if scene.stage != Stage::Game {
             return;
         }
@@ -1985,6 +2017,22 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
 }
 
 impl Screen {
+    /// The main menu's round (`+010C9`): its picture copied to the screen (`+056CC` with 40h). The sync point is
+    /// the poll's top (+17731): the first tick shows the picture alone; a pass that `polled` drew the pointer at
+    /// the mouse and copied the buffer to the screen (+077EC, +09466).
+    fn main_menu(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, polled: bool) {
+        if self.buffer.len() < view::WIDTH * 200 {
+            self.buffer.resize(view::WIDTH * 200, 0);
+        }
+        interface::main_menu(&mut self.buffer, &mut frame.palette);
+        let n = frame.pixels.len().min(self.buffer.len());
+        frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+        if polled {
+            self.screen_pointer
+                .put(&mut frame.pixels, scene.bar.1, scene.bar.2);
+        }
+    }
+
     /// What the save screen drew, as the original draws it (`saving::Drawn`).
     fn save_drawn(&mut self, drawn: &saving::Drawn, frame: &mut rrc_runtime::present::Frame) {
         use saving::Drawn;

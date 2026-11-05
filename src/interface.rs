@@ -829,26 +829,70 @@ pub fn fill(buffer: &mut [u8], x: u16, y: u16, width: u16, height: u16, colour: 
     }
 }
 
-/// `+0582C`'s stored IMG, opaque (`+059D8`, clipped to the whole screen): its pixels at its header's place.
+/// `+0582C`'s IMG, opaque (`+059D8`, clipped to the whole screen): its pixels at its header's place.
 fn blit_opaque(buffer: &mut [u8], img: &[u8]) {
-    let word = |at: usize| {
-        usize::from(u16::from_le_bytes([
-            img.get(at).copied().unwrap_or(0),
-            img.get(at + 1).copied().unwrap_or(0),
-        ]))
-    };
-    let (x, y, width, height) = (word(0), word(2), word(4), word(6));
-    if word(8) & 0x0F != 0 {
-        crate::unported("a coded IMG for a screen (+0582C)");
+    let word = |at: usize| usize::from(word_at(img, at));
+    let (x, y, width) = (word(0), word(2), word(4));
+    let Some(pixels) = img_pixels(img) else {
         return;
-    }
-    for row in 0..height {
-        let from = 12 + row * width;
+    };
+    for (row, src) in pixels.chunks_exact(width.max(1)).enumerate() {
         let to = (y + row) * WIDTH + x;
-        if let (Some(src), Some(dst)) =
-            (img.get(from..from + width), buffer.get_mut(to..to + width))
-        {
+        if let Some(dst) = buffer.get_mut(to..to + width) {
             dst.copy_from_slice(src);
+        }
+    }
+}
+
+fn word_at(bytes: &[u8], at: usize) -> u16 {
+    u16::from_le_bytes([
+        bytes.get(at).copied().unwrap_or(0),
+        bytes.get(at + 1).copied().unwrap_or(0),
+    ])
+}
+
+/// `+0582C`'s decoding of an IMG (its 12-byte header: x, y, width, height, flags, length) by its flags' low
+/// bits: none, the pixels as they are; 4, `+07608`'s LZSS (lzss.c's); 8, `+3137D`'s LZHUF after a word of the
+/// size. Width × height pixels; the counted runs (1, 2: drawn as they are decoded) aren't here.
+pub fn img_pixels(img: &[u8]) -> Option<Vec<u8>> {
+    let word = |at: usize| usize::from(word_at(img, at));
+    let (width, height, flags, length) = (word(4), word(6), word(8), word(10));
+    let size = width * height;
+    let data = img.get(12..(12 + length).min(img.len())).unwrap_or(&[]);
+    let mut pixels = match flags & 0x0F {
+        0 => data.get(..size).unwrap_or(data).to_vec(),
+        4 => rrc_runtime::codecs::Lzss::OKUMURA.decode(data, size),
+        8 => rrc_runtime::codecs::lzhuf(data.get(2..).unwrap_or(&[]), size.min(word_at(data, 0).into())),
+        _ => {
+            crate::unported("an IMG coded by counted runs for a screen (+0582C)");
+            return None;
+        }
+    };
+    pixels.resize(size, 0);
+    Some(pixels)
+}
+
+/// An IMG's palette (flags & 100h: 768 bytes after its data, `+056CC` gives it to the DAC with `+09B56`).
+pub fn img_palette(img: &[u8]) -> Option<&[u8]> {
+    let word = |at: usize| usize::from(word_at(img, at));
+    (word(8) & 0x100 != 0).then(|| img.get(12 + word(10)..12 + word(10) + 768)).flatten()
+}
+
+/// The main menu's picture (DS:4E0D, `menu.img`).
+const MAIN_MENU: u32 = 0x4080D;
+
+/// The main menu's screen (`+010C9`'s round): the buffer black (`+09A9C`), and `+056CC` with flags 40h: the
+/// picture at its place, the buffer copied to the screen (`+0946A`), its palette to the DAC (`+09B56`: each
+/// value's low 6 bits, the DAC's).
+pub fn main_menu(buffer: &mut [u8], palette: &mut [u8]) {
+    let img = crate::textures::picture(&crate::texts::name(
+        rrc_runtime::original::program().bytes(MAIN_MENU, 13),
+    ));
+    buffer.fill(0);
+    blit_opaque(buffer, img);
+    if let Some(p) = img_palette(img) {
+        for (to, from) in palette.iter_mut().zip(p) {
+            *to = from & 0x3F;
         }
     }
 }

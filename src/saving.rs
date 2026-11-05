@@ -33,6 +33,9 @@ pub struct Games {
     pub loaded_80: u8,
     #[serde(default)]
     pub names: Vec<u8>,
+    /// `game_number_text`: the game's number in two decimal digits, as its files' names take it.
+    #[serde(default)]
+    pub number_text: Vec<u8>,
 }
 
 /// A slot's name: 48 bytes, to its zero.

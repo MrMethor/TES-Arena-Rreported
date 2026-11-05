@@ -52,6 +52,14 @@ ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's ce
 ACD.EXE+3D46C	save_slot		u8	agent		the slot a save or load works on (save_screen +2602B: the slot clicked); the files' names take its number (+14758, +03503); back to game_number after (+261CD, +261E5)
 ACD.EXE+3D480	game_number		u8	agent		the running game's files' number, 40h (*.64) unless taken (+15391 at start-up); save_screen copies *.<it> to the slot's (+265E2) and sets save_slot back to it (+261CA)
 ACD.EXE+3F1E9	game_speed	1	u8	agent		the command keys: '=' (scan 0Dh) takes 1 down to 0 (Game speed FASTER), '-' (0Ch) adds 1 up to 9 (SLOWER); the command keys' end (ACD.EXE+04CE7) waits that many timer counts
+ACD.EXE+3F1EB	music_driver	60	u8[60]	agent:claude-opus-5-5		+11FAA copies -mFILENAME's name there (+120F1); nonzero, +2FBAF loads that music driver (from +120D1)
+ACD.EXE+3F227	digital_driver	60	u8[60]	agent:claude-opus-5-5		+11FAA copies -sFILENAME's name there; nonzero, +2FD54 loads that digital driver (from +120BB): its detection (+10C13) and init (+10C19) each play 4 bytes at time constant A6h
+ACD.EXE+3F264	music_port	2	u16	agent:claude-opus-5-5		+11FAA: the I/O port of -iomXXX (hex, +120B1) (FFFFh when not given)
+ACD.EXE+3F266	music_irq	2	u16	agent:claude-opus-5-5		+11FAA: the IRQ of -irqmXX (decimal, +052B6) (FFFFh when not given)
+ACD.EXE+3F268	music_dma	2	u16	agent:claude-opus-5-5		+11FAA: the DMA channel of -dmamX (FFFFh when not given)
+ACD.EXE+3F26A	digital_port	2	u16	agent:claude-opus-5-5		+11FAA: the I/O port of -iosXXX (hex, +120B1) (FFFFh when not given)
+ACD.EXE+3F26C	digital_irq	2	u16	agent:claude-opus-5-5		+11FAA: the IRQ of -irqsXX (decimal, +052B6) (FFFFh when not given)
+ACD.EXE+3F26E	digital_dma	2	u16	agent:claude-opus-5-5		+11FAA: the DMA channel of -dmasX (FFFFh when not given)
 ACD.EXE+3F682	message_timer		u8	agent:claude-opus-5-5	0.8	the cell's message's passes left: +00628 sets 40 when the player's cell has a message (kinds 4 to 6), command_keys' +00550 draws it while nonzero and counts down only once the player has left its cell
 ACD.EXE+3F740	message_height		u16	agent:claude-opus-5-5	0.8	the message's height, 10 a line and 10 (+00628's count of CRs, to a line starting with a colon): it is drawn from the view's bottom less this (+00581)
 ACD.EXE+3F742	message_text		u16	agent:claude-opus-5-5	0.8	where the message's text is in the texts' EMS page (+0064F, from the lookup's DS:7C60: past a one-time message's ~)
@@ -75,6 +83,7 @@ ACD.EXE+43446	walk_accel		u16	agent		+28F80 scales a mover's speed by it (MUL, S
 ACD.EXE+43448	pointer		u16[5]	agent:claude-opus-5-5	0.8	the pointer over the 3D view: x (input_frame sets FFFFh first, +28262: none), y, width, height, and its pixels' offset in ARROWS.CIF (then their segment, DS:7A52), which the mouse zones (+28542, +2866D) set from the zone the mouse is in (its second word: the entry of ARROWS.CIF); command_keys draws it (+04C8B, +05A6A)
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
+ACD.EXE+4370D	game_number_text	2	u8[2]	agent:claude-opus-5-5		+15391 sets it to the game number's two decimal digits: 3436h ('64') when the PSP's 64K hold no STA= (+153BC), else from the number (+15418); the image has '00'
 ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) runs; 0 and up, +2A718 shows a spell's picture instead
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
 ACD.EXE+445EC	joystick	1	u8	agent		ACD.EXE+2F64D and ACD.EXE+2F501 read the joystick (ACD.EXE+11B29, +11A82) only when it is nonzero; 0 in the cell session
