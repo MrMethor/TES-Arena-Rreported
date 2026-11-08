@@ -668,6 +668,8 @@ impl Arena {
             self.saved.set_engine_byte(RECORD_SPELLS, 2);
             self.saved.set_engine_byte(RECORD_SPELLS + 1, 0x3D);
             self.saved.set_engine_byte(RECORD_SPELLS + 2, 0x3E);
+            self.spells.known.resize(0xA2, 0);
+            self.spells.known[..2].copy_from_slice(&[0x3D, 0x3E]);
         }
     }
 

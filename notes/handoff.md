@@ -44,8 +44,10 @@ whether they were followed, and in the save/load/sheet work they partly weren't.
   frame and sound at all 656 ticks; about 30 s); `mainload --fields` (every field at all 30 ticks); `--lockstep` for
   `travel`, `keys`, `cast` and `heal` (every field, frame and sound), `saveload` (every field; 2 screens: the pointer
   around the interface's redraw at tick 67), `sheet` (every field; 13 screens), `automap` (4), `logbook` (5), `status`
-  (1), `rest` (12), `healed` (5), `use` (4: the list's item names), `dart` (24: the missile and the hand): those
-  screens not drawn yet; `dungeon` (the known list below). A session's mapped data must be in its trace: a new `[[map]]`
+  (1), `rest` (12), `healed` (5), `use` (4: the list's item names), `dart` (24: the missile and the hand), `spellbook`
+  (every field; 247 screens: the effects' icons and a status message, see `Pick up` below): those screens not drawn yet;
+  `dungeon` (4 fields left: `player.flags` at tick 143, the level-up check +26B38; `view.door`, `faced`, `side_direction`
+  at tick 209). A session's mapped data must be in its trace: a new `[[map]]`
   or named item means `rrc record` for every session (about 15 minutes, cell first); name data before such a batch.
 - Sync points (`knowledge/ticks.toml`): play, click (wait_for_click), save_release, slot_release, key,
   key_release, enter_release (the text editor), load_release, button_wait (screens of buttons, +17731),
@@ -173,9 +175,8 @@ missiles' flight, walls, bursts); U (the list, the item's magic by charges or co
 
 **Next:**
 1. Spells and items, as far as sessions need: a missile striking an actor (`+2A6A8`, `spell_resisted` +2D808, effect 04h),
-   Resist (effect 0Ah, `+2D217`), a potion (`+2A559`), an item breaking (`+2AC2B`), the use list's names (`+18CC8`,
-   `+27CEC`); drawing: the missile's flat, its moving light in the view, the hand (`+2A718`). For a target: `mainload`'s
-   dungeon has creatures to find, or a scenario's edit.
+   the other targeted effects (00h, 01h, 06h, 09h, 0Dh, 15h), a potion (`+2A559`), an item breaking (`+2AC2B`), the use
+   list's names (`+18CC8`, `+27CEC`); drawing: the missile's flat, its moving light in the view, the hand (`+2A718`).
 2. Walking between levels (`wall_hit` +0F76F, the exit walls), which is what reaches the rest of `level_entered`
    (+29C5C, +0081A, +237D0, +1B8EC, +24330, +23ADC, +047D7). A new game and a load both set `player_flags` & 4000h and
    skip it, and **no session can reach it yet**: the start dungeon has one level, and the level slot 0 is saved in has

@@ -312,7 +312,11 @@ impl Creatures<'_> {
             level: self.level,
             actor_cells: self.actor_cells,
             flags: self.flags,
-            z: self.player.position.z,
+            floor: &[],
+            z: std::cell::Cell::new(self.player.position.z),
+            angle: self.player.angle,
+            climbing: std::cell::Cell::new(None),
+            climbed: std::cell::Cell::new(false),
             creature: true,
         };
         let at = collider.collide(new, (a.x, a.y));

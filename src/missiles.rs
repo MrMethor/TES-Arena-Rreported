@@ -200,6 +200,25 @@ impl Walker<'_> {
     }
 }
 
+/// `+0FCB9`: a platform's bottom (`box_heights` by the cell's high byte's low 3 bits, the outdoors' further on) and top
+/// (that plus DS:CBC4's, `box_heights` from its 24th word, by its next 4).
+pub(crate) fn platform(heights: &[u16], flags: &crate::Flags, high: u8) -> (u16, u16) {
+    let mut at = usize::from(high & 7);
+    if flags.world & 4 != 0 {
+        at += 8;
+        if flags.world2 & 0x200 != 0 {
+            at += 8;
+        }
+    }
+    let bottom = heights.get(at).copied().unwrap_or(0);
+    let mut at = usize::from((high >> 3) & 0xF);
+    if flags.world2 & 0x200 != 0 {
+        at += 0x10;
+    }
+    let rise = heights.get(24 + at).copied().unwrap_or(0);
+    (bottom, bottom.wrapping_add(rise))
+}
+
 /// `+2A11E`: a place's cell's offset in the map.
 fn cell_of(x: u16, y: u16) -> u16 {
     (y >> 7 << 8) | (x >> 7 << 1)
@@ -305,22 +324,8 @@ impl Arena {
 
     /// `+0FCB9`: a platform's bottom (`box_heights` by the cell's high byte's low 3 bits, the outdoors' further
     /// on) and top (that plus DS:CBC4's by its next 4).
-    fn platform(&self, high: u8) -> (u16, u16) {
-        let mut at = usize::from(high & 7);
-        if self.flags.world & 4 != 0 {
-            at += 8;
-            if self.flags.world2 & 0x200 != 0 {
-                at += 8;
-            }
-        }
-        let bottom = self.level.box_heights.get(at).copied().unwrap_or(0);
-        let mut at = usize::from((high >> 3) & 0xF);
-        if self.flags.world2 & 0x200 != 0 {
-            at += 0x10;
-        }
-        // DS:CBC4 is `box_heights` from its 24th word (DS:CB94 + 30h).
-        let rise = self.level.box_heights.get(24 + at).copied().unwrap_or(0);
-        (bottom, bottom.wrapping_add(rise))
+    pub(crate) fn platform(&self, high: u8) -> (u16, u16) {
+        platform(&self.level.box_heights, &self.flags, high)
     }
 
     /// `+2A1D1`: it stops: one less. Bursting (+2A1FB): its sound, the middle of its cell, 10 up, the burst's state

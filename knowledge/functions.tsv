@@ -56,6 +56,7 @@ ACD.EXE+0F60A	test_position	agent		for collide: the creatures' cells (far pointe
 ACD.EXE+0F697	position_sub_cell	agent		builds collision_grid for the position's cell (+0FB3A) and returns its sub-cell's value (AL)
 ACD.EXE+0F76F	wall_hit	agent		the level's exit walls change the level; a wall in special_walls returns its index (AX, ZF clear); else ZF set
 ACD.EXE+0F8E1	step_position	agent		moved_position += (AX * 2 * sine[BX] >> 16, AX * 2 * sine[BX + 128] >> 16), then collide (+0F478) from the old position
+ACD.EXE+0F9C4	floor_step	agent:claude-opus-5-5	0.85	move_player after input_frame: world_flags2 & EFh, world_flags & F7FFh, view_shift 0; the height the player's place wants; falling (800h) or at it (water: 10h and the view's bob)
 ACD.EXE+0FB3A	build_collision_grid	agent		clears collision_grid, then classifies (+0FB81) and stamps (+0FC5B) the 3 x 3 cells
 ACD.EXE+0FB81	cell_shape	agent		a map cell's collision: CL the stamp, SI the shape, carry for none (walls, doors, flats, diagonals, raised blocks)
 ACD.EXE+0FC5B	stamp_shape	agent		copies a shape's nonzero sub-cells into collision_grid as CL, shifted by AX columns and BX rows

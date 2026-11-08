@@ -307,6 +307,35 @@ Records: 85 bytes (prior art: OpenTESArena `ArenaTypes::SpellData`): params 6 x 
   What a burst or a hit does to an actor (`+2A6A8`, `+2D6A9`, `spell_resisted`, effect 04h Fire Dart's damage): not
   ported; `dart` hits a wall.
 
+## Spell effects (`spell_effects.rs`, `status_effects.rs`; session `spellbook`)
+
+`spellbook` casts each of the 35 general spells with no target in turn (a scenario: spell points, hurt, `known_spells`;
+an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h shield and wall, 03h cures, 05h Sanctuary,
+0Ah resistances, 0Bh attributes, 0Ch stamina and health, 0Fh Invisibility, 10h Levitate, 11h Light, 12h Wizard Lock,
+13h Open, 14h Troll's Blood, 16h, 17h Mirror, 18h Spell Shield.
+- `spell_timers` (DS:1020's far pointer, +3AAC0): the player's 40h bytes, then each enemy's: 4 bytes a bit of the record's
+  `flags2` (which is DS:05BE for the player, +41Ah): a word of how long, a word of how much. `spell_durations` (+2D769)
+  counts them each game minute. A save holds the first 120h (`saved.below`).
+- `status_records` (DS:0660, 16 of 3Ch, in the save's block; `status_effects.rs` has the layout): attributes raised, health
+  over time, poisons and diseases. `status_add` +2ECD2, stepped each game minute (+2EE38). Their +2EDD2 message (DS:1405)
+  isn't drawn; +2F0F6 frees one.
+- **Quirk:** a cure's status text tests DX for the player's record after the roll's division has left a remainder in it,
+  so no cure ever shows one.
+- `+2826D`: while `view_click_modes`' third (Open's chance) is set, "Pick spell target." stays up (`status_timer` FFFEh).
+- Not ported: effects on other targets, `spell_resisted` (+2D808), 00h, 01h, 04h damage, 06h, 09h, 0Dh, 15h; a cure's
+  own records (`+2EBD4`); Wanderlight; effects' consequences that no session exercises yet.
+
+## The floor (`floor.rs`, `collision.rs`)
+
+`floor_step` (+0F9C4, in `move_player` after `input_frame`): the height the place wants (`floor_target`: a wall's top, the
+ground 3Ch, a dry chasm -80, water -25 and the like), a fall (`fall_speed` doubling every other pass, `world_flags` 800h,
+which makes `input_frame` just keep walking, +28436) or arrival; in water `world_flags2` 10h and the view's bob. Below the
+ground the collision grid is built from the floor layer, with every neighbour that isn't water or a chasm a wall (+0FB88),
+and `test_position` a blocked move may climb out (+0F649, +0F955: facing along it and clear at the ground: 6 up, 24 for
+`world_flags` & 1; at the ground `fall_held` 6). `fall_held` (DS:E39F) keeps the player from falling. Raised blocks
+(+0FBB3) stamp unless they're over the player or a low enough step (DS:E8C0, 30h). Levitate: `world_flags2` & 1 bobs the
+height in `input_frame` (DS:7A6E). Jumping (`+284CA`) still isn't ported.
+
 ## U (`using.rs`; session `use`)
 
 `key_u`: `+25A9E`'s usable items by `+193CA` (`items::usable`), in `panel_list`; `+19427` the item of that row; kinds

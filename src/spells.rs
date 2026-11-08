@@ -24,8 +24,6 @@ const COST: usize = 0x32;
 const PANEL_LIST: Spec = Spec { at: 0x5AF4 };
 const PANEL_COLOURS: [u8; 5] = [0xFD, 0xFE, 0xF9, 0xF2, 0xF5];
 const PANEL_FONT: u32 = DS + 0x3A9F;
-/// The player's first spell in the record (DS:01A4 + 367h).
-const RECORD_SPELLS: usize = 0x01A4 + 0x367;
 /// `+2A40F`'s refusals: "Silence spell prevents spell casting." and "Not enough spell points...".
 const SILENCED: u32 = DS + 0x7D77;
 const NOT_ENOUGH: u32 = DS + 0x7D9D;
@@ -61,6 +59,15 @@ pub struct Spells {
     /// `own_spell_records`, the player's (3276:2A80).
     #[serde(default)]
     pub own: Vec<u8>,
+    /// `known_spells`: the player's spells (the record's +871 on, `spells` their count).
+    #[serde(default)]
+    pub known: Vec<u8>,
+    /// `status_records` (DS:0660): `status_effects.rs`.
+    #[serde(default)]
+    pub status: Vec<u8>,
+    /// `spell_timers`: what the effects last (`spell_effects.rs`); a save holds its first 120h.
+    #[serde(default)]
+    pub timers: Vec<u8>,
     /// `spell_aim` (DS:0A21): what the spell waiting aims at, for the view.
     #[serde(default)]
     pub aim: u8,
@@ -82,6 +89,11 @@ pub struct Choosing {
 }
 
 impl Spells {
+    /// The player's spell at a place in the list.
+    fn known_at(&self, place: usize) -> u8 {
+        self.known.get(place).copied().unwrap_or(0)
+    }
+
     /// A spell's record by its number (`spell_record` +2A369).
     fn record(&self, number: u8) -> &[u8] {
         let (records, at) = if number & 0x80 != 0 {
@@ -188,7 +200,7 @@ impl Arena {
             return false;
         }
         let mut names: Vec<Vec<u8>> = (0..count)
-            .map(|i| self.spells.name(self.saved.engine_byte(RECORD_SPELLS + i)))
+            .map(|i| self.spells.name(self.spells.known_at(i)))
             .collect();
         let mut rows: Vec<u8> = (0..count as u8).collect();
         if count == 1 {
@@ -278,7 +290,7 @@ impl Arena {
             None => chosen as u8,
         };
         self.spells.last = place;
-        let number = self.saved.engine_byte(RECORD_SPELLS + usize::from(place));
+        let number = self.spells.known_at(usize::from(place));
         self.cast(tick, number);
     }
 
@@ -369,58 +381,6 @@ impl Arena {
             return;
         }
         self.spells.active[slot * ACTIVE + 0x0A] &= 0xFE;
-        self.spell_effects(&record, level);
-    }
-
-    /// `spell_effects` (+2CDDC): the record's three effects (+29h), each with its sub-effect (+2Ch) and its numbers,
-    /// by DS:83E2's handlers.
-    fn spell_effects(&mut self, record: &[u8], level: u16) {
-        for i in 0..3 {
-            let (effect, sub) = (record[0x29 + i], record[0x2C + i]);
-            if effect >= 0x19 {
-                continue;
-            }
-            match (effect, sub) {
-                // +2D2CA (DS:8442's) and DS:0D39 | 80h, for `interface_redraw`.
-                (0x0C, 1) => {
-                    self.spell_heal(record, i, level);
-                    self.interface_stale = true;
-                }
-                // +2D563: Open: `view_click_modes`' fourth the level and third the chance: the next click takes a
-                // cell for it (+28BD5).
-                (0x13, _) => {
-                    let word = |at: usize| u16::from_le_bytes([record[at + 2 * i], record[at + 2 * i + 1]]);
-                    let by = word(0x18);
-                    let scale = if by == 0 { 0 } else { level / by };
-                    if let Some(modes) = self.view.click_modes.get_mut(2..4) {
-                        modes[0] = scale.wrapping_mul(word(6)).wrapping_add(word(0));
-                        modes[1] = level;
-                    }
-                }
-                _ => unported(&format!(
-                    "a spell's effect {effect:02X}h, {sub} (ACD.EXE+2CE0F, DS:83E2)"
-                )),
-            }
-        }
-    }
-
-    /// `+2D318`: health back: a number from the first pair (+2D976) and one from the second by the level
-    /// (`+2D984`), the second times the caster's level + 1 over the third number (+2D66A), to its most.
-    fn spell_heal(&mut self, record: &[u8], i: usize, level: u16) {
-        let word = |at: usize| u16::from_le_bytes([record[at + 2 * i], record[at + 2 * i + 1]]);
-        let first = self.random.range(word(0), word(6).wrapping_add(1));
-        let second = self.random.range(word(0x0C), word(0x12).wrapping_add(1));
-        let by = word(0x18);
-        let scale = if by == 0 {
-            unported("a spell's number by the level, dividing by 0 (ACD.EXE+2D670)");
-            0
-        } else {
-            level / by
-        };
-        let r = &mut self.player.record;
-        let healed = first
-            .wrapping_add(scale.wrapping_mul(second))
-            .wrapping_add(r.hp);
-        r.hp = healed.min(r.max_hp);
+        self.spell_effects(&record, level, crate::spell_effects::Target::Player);
     }
 }

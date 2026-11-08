@@ -472,6 +472,9 @@ impl Arena {
             }
         }
         let names = self.games.names.clone();
+        if self.spells.timers.len() >= 0x120 {
+            self.saved.below = self.spells.timers[..0x120].to_vec();
+        }
         // +0A961: SAVEGAME's writing puts the player's position in moved_position (the next pass starts from it).
         self.moved = self.player.position.clone();
         let written = self.saved_files().and_then(|(engine, game)| {
@@ -613,6 +616,10 @@ impl Arena {
              wilderness, STATES +29C5C, +00B4F or +00B15, +264EF, a town's +03503)",
         );
         self.read_spells(n);
+        // A save holds the first 120h of `spell_timers` (`saved.below`).
+        self.spells.timers.resize(0x240, 0);
+        let kept = self.saved.below.len().min(0x120);
+        self.spells.timers[..kept].copy_from_slice(&self.saved.below[..kept]);
         // +263C9: the level's creatures' class.
         self.creature_class();
         // +263EF, or from the main menu DS:BA76's task (+262E5): the world set up for play.

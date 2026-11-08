@@ -49,6 +49,11 @@ pub struct Calendar<'a> {
     pub counts: &'a Counts,
     pub actors: &'a [Actor],
     pub creatures: &'a [Creature],
+    /// What spells' effects last (`spell_timers`), and the interface to draw again as one runs out.
+    pub spell_timers: &'a mut Vec<u8>,
+    pub interface_stale: &'a mut bool,
+    /// The status effects' step is due (+2EE38, which needs the whole state).
+    pub status_due: &'a mut bool,
 }
 
 impl Calendar<'_> {
@@ -135,19 +140,26 @@ impl Calendar<'_> {
     pub fn minute_event(&mut self) -> (bool, bool) {
         self.auras();
         // ACD.EXE+2D734: spell effects' durations, for the player and each enemy in use.
-        let enemies = self
-            .actors
-            .iter()
-            .skip(15)
-            .filter(|a| a.flags & 0x4000 == 0);
-        let spells = self.player.record.flags2 != 0
-            || enemies
-                .filter_map(|a| self.creatures.get(usize::from(a.data / 1054)))
-                .any(|c| c.flags2 != 0);
-        if spells {
-            unported("spell effects' durations (ACD.EXE+2D769)");
+        self.spell_timers.resize(0x40 * 9, 0);
+        let (own, others) = self.spell_timers.split_at_mut(0x40);
+        if crate::spell_effects::spell_durations(&mut self.player.record.flags2, own) {
+            *self.interface_stale = true;
         }
-        // ACD.EXE+2EE38: the 16 entries at DS:0660 (none active in the start dungeon).
+        let enemies = self.actors.iter().skip(15).take(8);
+        let on_enemy = enemies
+            .zip(others.chunks_exact_mut(0x40))
+            .any(|(a, _)| {
+                a.flags & 0x4000 == 0
+                    && self
+                        .creatures
+                        .get(usize::from(a.data / 1054))
+                        .is_some_and(|c| c.flags2 != 0)
+            });
+        if on_enemy {
+            unported("spell effects' durations on an enemy (ACD.EXE+2D75A)");
+        }
+        // ACD.EXE+2EE38: the 16 entries at DS:0660: the caller's (`status_effects_step`), each minute.
+        *self.status_due = true;
         // ACD.EXE+26864: a zero attribute kills.
         if self.player.record.attributes.contains(&0) {
             unported("the player's death by a zero attribute (ACD.EXE+26B14)");

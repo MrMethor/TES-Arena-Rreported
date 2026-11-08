@@ -27,18 +27,40 @@ const OTHER_DIAGONAL: u8 = 3;
 pub struct Collider<'a> {
     /// The level's cells, by row (y) then column (x).
     pub map: &'a [u16],
+    /// Its floor's: below the ground the player's grid is of these (+0F6BD).
+    pub floor: &'a [u16],
     pub level: &'a Level,
     /// `actor_cells`: each actor's cell key, the enemies from 15.
     pub actor_cells: &'a [u16],
     pub flags: &'a Flags,
-    /// The height the player is at (60 standing).
-    pub z: i16,
+    /// The height the player is at (60 standing): a climb out of a chasm raises it (`+0F955`).
+    pub z: std::cell::Cell<i16>,
+    /// The player's angle (DS:C3DA), for a climb.
+    pub angle: u16,
+    /// What a test did to `world_flags`' 200h (climbing), and whether a climb reached the ground (`fall_held` 6).
+    pub climbing: std::cell::Cell<Option<bool>>,
+    pub climbed: std::cell::Cell<bool>,
     /// A creature moving (DS:E3A1 set, `+02566`): the shapes reach 13 sub-cells, no creature's cell is
     /// checked, and a hit cell just blocks.
     pub creature: bool,
 }
 
+/// What `test_position` answers: free, not, or (its carry) not and no more tests.
+enum Test {
+    Free,
+    Blocked,
+    Stopped,
+}
+
+/// DS:E8C0: how high a step up the player takes.
+const STEP_UP: i16 = 0x30;
+
 impl Collider<'_> {
+    /// `+0FCB9`: a raised block's bottom and top, as `Arena::platform`.
+    fn block(&self, high: u8) -> (u16, u16) {
+        crate::missiles::platform(&self.level.box_heights, self.flags, high)
+    }
+
     /// `collide` (ACD.EXE+0F478): the first free of the new position, the new x with the old y and the
     /// old x with the new y; else the old position.
     pub fn collide(&self, new: (u16, u16), old: (u16, u16)) -> (u16, u16) {
@@ -47,8 +69,10 @@ impl Collider<'_> {
         // creature's cell matches; after a creature stopped one, AX | 1 and BX, the same cell again.
         let mut registers = new;
         for candidate in [new, (new.0, old.1), (old.0, new.1)] {
-            if self.test(candidate, &mut registers) {
-                return candidate;
+            match self.test(candidate, old, &mut registers) {
+                Test::Free => return candidate,
+                Test::Stopped => return old,
+                Test::Blocked => {}
             }
             if self.flags.world & 0x80 != 0 {
                 break;
@@ -58,14 +82,14 @@ impl Collider<'_> {
     }
 
     /// `test_position` (ACD.EXE+0F60A): whether (x, y) is free.
-    fn test(&self, (x, y): (u16, u16), registers: &mut (u16, u16)) -> bool {
+    fn test(&self, (x, y): (u16, u16), old: (u16, u16), registers: &mut (u16, u16)) -> Test {
         if self.creature {
             let sub = (y & 0x7F) >> 3 << 4 | (x & 0x7F) >> 3;
             let value = self.grid(x, y)[usize::from(sub)];
             if value == 0xB0 && self.flags.world2 & 2 != 0 {
                 unported("a creature opening a door (ACD.EXE+0F6F3)");
             }
-            return value == 0;
+            return if value == 0 { Test::Free } else { Test::Blocked };
         }
         // creature_in_cell (ACD.EXE+04009), through the far pointer at DS:CD6A.
         let (ax, bx) = *registers;
@@ -79,18 +103,22 @@ impl Collider<'_> {
             .any(|&cell| cell == key)
         {
             registers.0 |= 1;
-            return false;
+            return Test::Blocked;
         }
         // position_sub_cell (ACD.EXE+0F697).
         let sub = (y & 0x7F) >> 3 << 4 | (x & 0x7F) >> 3;
         let value = self.grid(x, y)[usize::from(sub)];
         *registers = (u16::from(value), sub);
         if value == 0 {
-            return true;
+            return Test::Free;
         }
-        if self.z < 0x3C {
-            unported("a position under the floor (ACD.EXE+0F649)");
-            return false;
+        // +0F649, from every way to it: not climbing, and below the ground a climb.
+        if self.z.get() < 0x3C {
+            self.climbing.set(Some(false));
+            return self.climb((x, y), old);
+        }
+        if value & 0x80 != 0 {
+            self.climbing.set(Some(false));
         }
         if value & 0x80 == 0 {
             // wall_hit (ACD.EXE+0F76F).
@@ -98,9 +126,47 @@ impl Collider<'_> {
                 unported("an exit wall, which changes the level (ACD.EXE+0F778)");
             } else if self.level.special_walls.contains(&value) {
                 unported("a special wall (ACD.EXE+0F8BD, ACD.EXE+0F913)");
+            } else {
+                self.climbing.set(Some(false));
             }
         }
-        false
+        Test::Blocked
+    }
+
+    /// `+0F655` and `+0F955`: blocked below the ground: by the way it moves most (y, x) and the player's angle, facing
+    /// along it (within 10h, the other way round moving back), and with the place free at the ground: up by 6 (18 more
+    /// for `world_flags` & 1); at the ground (a pass's `fall_held` 6: free only if exactly there), else climbing on.
+    fn climb(&self, (x, y): (u16, u16), (old_x, old_y): (u16, u16)) -> Test {
+        let (dx, dy) = (x.wrapping_sub(old_x) as i16, y.wrapping_sub(old_y) as i16);
+        let (back, angle) = if dx.unsigned_abs() < dy.unsigned_abs() {
+            (dy < 0, self.angle)
+        } else {
+            (dx < 0, self.angle.wrapping_sub(0x80) & 0x1FF)
+        };
+        let angle = if back { angle.wrapping_sub(0x100) & 0x1FF } else { angle };
+        if angle >= 0x10 && angle < 0x1F0 {
+            return Test::Blocked;
+        }
+        let z = self.z.get();
+        self.z.set(0x3C);
+        let sub = (y & 0x7F) >> 3 << 4 | (x & 0x7F) >> 3;
+        let value = self.grid(x, y)[usize::from(sub)];
+        self.z.set(z);
+        if value != 0 || self.flags.world2 & 0x4000 != 0 {
+            return Test::Blocked;
+        }
+        let mut up = z.wrapping_add(6);
+        if self.flags.world & 1 != 0 {
+            up = up.wrapping_add(0x12);
+        }
+        if up < 0x3C {
+            self.z.set(up);
+            self.climbing.set(Some(true));
+            return Test::Stopped;
+        }
+        self.z.set(0x3C);
+        self.climbed.set(true);
+        if up == 0x3C { Test::Free } else { Test::Blocked }
     }
 
     /// `build_collision_grid` (ACD.EXE+0FB3A): the position's cell's 16 x 16 sub-cells with the shapes
@@ -115,6 +181,17 @@ impl Collider<'_> {
             NEIGHBOURS
         };
         let neighbours = program().i16s(table, 27);
+        // Below the ground (+0FB88), each neighbour floor that isn't water or a chasm a wall, its stamp +0FB5B's count.
+        if !self.creature && self.z.get() < 0x3C {
+            for (i, n) in neighbours.chunks_exact(3).enumerate() {
+                let offset = at.wrapping_add(n[2] as u16);
+                let cell = self.floor.get(usize::from(offset >> 1)).copied().unwrap_or(0);
+                if cell < self.level.floor_limit {
+                    stamp_shape(&mut grid, FULL, n[0], n[1], 9 - i as u8);
+                }
+            }
+            return grid;
+        }
         for n in neighbours.chunks_exact(3) {
             let offset = at.wrapping_add(n[2] as u16);
             let cell = match self.map.get(usize::from(offset >> 1)) {
@@ -142,8 +219,19 @@ impl Collider<'_> {
             if high == low || (self.flags.world2 & 0x400 != 0 && self.creature) {
                 return Some((low, FULL));
             }
-            unported("a raised block (ACD.EXE+0FBB3)");
-            return None;
+            // +0FBB3: a raised block: nothing while it's over the player, or a step low enough (DS:E8C0, 30h) to go
+            // up onto (but above the walls' height, outside the wilderness).
+            let (bottom, top) = self.block(high);
+            if bottom as i16 > self.z.get() {
+                return None;
+            }
+            let wild = self.flags.world2 & 0x200 != 0;
+            let top = if wild { top } else { top.wrapping_add(0x3C) };
+            if !wild && top >= self.level.wall_height {
+                return Some((top as u8, FULL));
+            }
+            let rise = top.wrapping_sub(self.z.get() as u16);
+            return ((rise as i16) > STEP_UP).then_some((rise as u8, FULL));
         }
         match cell >> 12 {
             0x8 => {

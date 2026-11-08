@@ -2,6 +2,38 @@
 # at every tick, and a transplant builds the port's state from them.
 
 [[map]]
+field = "floor_state.levitate"
+at = "levitate_phase"
+
+[[map]]
+field = "floor_state.target"
+at = "floor_target"
+
+[[map]]
+field = "floor_state.speed"
+at = "fall_speed"
+
+[[map]]
+field = "floor_state.swim"
+at = "swim_phase"
+
+[[map]]
+field = "fall_held"
+at = "fall_held"
+
+[[map]]
+field = "spells.status"
+at = "status_records"
+
+[[map]]
+field = "spells.known"
+at = "known_spells"
+
+[[map]]
+field = "spells.timers"
+at = "spell_timers"
+
+[[map]]
 field = "missiles.records"
 at = "missiles"
 

@@ -5,8 +5,7 @@
 //! The movers take their speed from where the mouse is in their zone of the view (`move_zones`, a 3 x 3
 //! grid); an arrow key runs one with the mouse put at the zone's edge, for its full speed. Ported so far:
 //! the arrow keys (with Ctrl, strafing), the mouse zones and their movers, walking, turning and
-//! strafing, and collisions (`collision.rs`). Not yet: jumping, swimming's bobbing, and what
-//! `move_player` does after `input_frame` (ACD.EXE+0F9C4, the floor; doors).
+//! strafing, collisions (`collision.rs`) and the floor (`floor.rs`). Not yet: jumping.
 
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
@@ -230,17 +229,57 @@ pub struct Walker<'a> {
     pub missiles: &'a mut crate::missiles::Missiles,
     pub random: &'a mut crate::random::Random,
     pub status: &'a mut crate::Status,
+    /// The floor's cells, for collisions below the ground.
+    pub floor_cells: &'a [u16],
+    /// Levitating's bob and whether the player is held from falling.
+    pub floor: &'a mut crate::floor::FloorStep,
+    pub fall_held: &'a mut u8,
 }
 
+/// DS:7F35: "Pick spell target."
+const PICK_TARGET: u16 = 0x7F35;
+/// Levitating's bob: 8 words (DS:7A6E).
+const LEVITATE_BOB: u32 = 0x3BA00 + 0x7A6E;
+
 impl Walker<'_> {
+    /// `+2829A` with `world_flags2` & 1 (Levitate: the command keys set it): the height by the bob's next phase, 8 more
+    /// below the ground; held from falling (`fall_held`) up to 46h.
+    fn levitating(&mut self) {
+        if self.flags.world2 & 1 == 0 {
+            return;
+        }
+        let phase = (self.floor.levitate + 1) & 7;
+        self.floor.levitate = phase;
+        let bob = program().i16s(LEVITATE_BOB + 2 * u32::from(phase), 1)[0];
+        let z = &mut self.player.position.z;
+        *z = z.wrapping_add(bob);
+        if *z < 0x3C {
+            *z = z.wrapping_add(8);
+        }
+        if *self.fall_held == 0 && *z <= 0x46 {
+            *self.fall_held = 1;
+        }
+    }
+
     /// `input_frame` (ACD.EXE+28262), its movement.
     pub fn input_frame(&mut self, tick: &Tick) {
         if let Some(x) = self.mouse.pointer.first_mut() {
             *x = 0xFFFF;
         }
         // ACD.EXE+290B8 draws the bars of health, fatigue and magic.
+        // +2826D: "Pick spell target." for as long as a spell's number waits for a cell (Open's).
+        if self.status.timer == 0xFFFE {
+            self.status.timer = 0;
+        }
+        if self.view.click_modes.get(2).is_some_and(|&m| m != 0) {
+            *self.status = crate::Status {
+                text: PICK_TARGET,
+                timer: 0xFFFE,
+            };
+        }
         self.movement.input_flags &= !0x40;
         self.mouse_buttons(tick);
+        self.levitating();
         self.flags.world &= !0x200;
         // ACD.EXE+284CA: jumping (not ported) answers in the carry.
         self.flags.world2 &= 0x7FFF;
@@ -253,7 +292,9 @@ impl Walker<'_> {
             self.flags.world &= !0x100;
             return;
         }
+        // +28436: falling, the walk goes on as it was (+286C8), which may climb out.
         if self.flags.world & 0x800 != 0 {
+            self.walk(self.movement.speed, self.player.angle);
             return;
         }
         self.update_mouse(tick);
@@ -607,10 +648,25 @@ impl Walker<'_> {
             level: self.level,
             actor_cells: self.actor_cells,
             flags: self.flags,
-            z: self.player.position.z,
+            floor: self.floor_cells,
+            z: std::cell::Cell::new(self.player.position.z),
+            angle: self.player.angle,
+            climbing: std::cell::Cell::new(None),
+            climbed: std::cell::Cell::new(false),
             creature: false,
         };
-        (self.player.position.x, self.player.position.y) = collider.collide(new, old);
+        let at = collider.collide(new, old);
+        let (z, climbing, climbed) = (collider.z.get(), collider.climbing.get(), collider.climbed.get());
+        (self.player.position.x, self.player.position.y) = at;
+        self.player.position.z = z;
+        match climbing {
+            Some(true) => self.flags.world |= 0x200,
+            Some(false) => self.flags.world &= !0x200,
+            None => {}
+        }
+        if climbed {
+            *self.fall_held = 6;
+        }
     }
 }
 

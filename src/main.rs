@@ -28,6 +28,7 @@ mod creation;
 mod drawn;
 mod creatures;
 mod editor;
+mod floor;
 mod encounters;
 mod inf;
 mod interface;
@@ -52,6 +53,8 @@ mod setup;
 mod sheet_page;
 mod sheet;
 mod sound;
+mod status_effects;
+mod spell_effects;
 mod spells;
 mod startup;
 mod status;
@@ -180,6 +183,15 @@ struct Arena {
     /// `missile_hit`: the actor in a missile's cell as it was last tested (FFFFh none): the port's own, unmapped.
     #[serde(default)]
     missile_hit: u16,
+    /// The floor under the player: `floor.rs`.
+    #[serde(default)]
+    floor_state: floor::FloorStep,
+    /// `fall_held` (DS:E39F): nonzero, the player doesn't fall.
+    #[serde(default)]
+    fall_held: u8,
+    /// The minute asked for the status effects' step: the port's own, unmapped.
+    #[serde(default)]
+    status_due: bool,
     /// The spell list, while it waits: the port's own, unmapped.
     #[serde(default)]
     choosing: Option<spells::Choosing>,
@@ -1069,6 +1081,8 @@ impl Arena {
             };
         }
         let mut played = Vec::new();
+        // move_player's top (+0F57C).
+        self.fall_held = self.fall_held.saturating_sub(1);
         let mut walker = Walker {
             movement: &mut self.movement,
             weapon: &mut self.weapon,
@@ -1084,6 +1098,9 @@ impl Arena {
             missiles: &mut self.missiles,
             random: &mut self.random,
             status: &mut self.status,
+            floor_cells: self.floor.as_deref().unwrap_or(&[]),
+            floor: &mut self.floor_state,
+            fall_held: &mut self.fall_held,
         };
         walker.mouse.bar = 0;
         walker.input_frame(tick);
@@ -1091,6 +1108,8 @@ impl Arena {
         if std::mem::take(&mut self.missiles.weapon_again) {
             self.weapon_type();
         }
+        // +0F5A4: the floor under the player.
+        self.floor_step();
         // +0A3AA..+0A3BE: move_player moved the player (on moved_position, copied back); +0A919: the view's
         // place 14 units behind.
         let (x, y) = view_position(&self.player);
@@ -1125,8 +1144,10 @@ impl Arena {
             self.flags.world2 |= 1;
         }
         self.sight.light_radius = 0x140;
+        // +048EC: a light spell's: its number (`spell_timers` +22h) x 256 + 200h.
         if self.player.record.flags2 & 0x100 != 0 {
-            unported("the camera's light from a light spell (ACD.EXE+048EC)");
+            let at = self.spells.timers.get(0x22..0x24).map_or(0, |b| u16::from_le_bytes([b[0], b[1]]));
+            self.sight.light_radius = (at << 8).wrapping_add(0x200);
         }
         // The music (ACD.EXE+22E35, in the command keys before the weapon): in a dungeon it clears
         // creature_near, and a new level draws a track.
@@ -1238,6 +1259,9 @@ impl Arena {
             counts: &self.counts,
             actors: &self.actors,
             creatures: self.creatures.as_deref().unwrap_or(&[]),
+            spell_timers: &mut self.spells.timers,
+            interface_stale: &mut self.interface_stale,
+            status_due: &mut self.status_due,
         }
     }
 
@@ -1554,6 +1578,9 @@ impl Arena {
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
         if self.calendar().minute_due(tick) {
             self.advance_minutes(tick, 1);
+        }
+        if std::mem::take(&mut self.status_due) {
+            self.status_effects_step();
         }
         self.shake.advance(self.flags.world2);
         // +04C83: the interface drawn again if a screen closed over it.

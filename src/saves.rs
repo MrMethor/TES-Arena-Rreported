@@ -103,6 +103,8 @@ const FIELDS: &[Field] = &[
     engine("weapon.blocked", 0x047C, "u16"),
     engine("held_items", 0x047E, "u8[48]"),
     engine("player.keys", 0x04AE, "u8[12]"),
+    engine("spells.known", 0x0367, "u8[162]"),
+    engine("spells.status", 0x04BC, "u8[960]"),
     engine("clock.week", 0x087C, "u8"),
     engine("spells.aim", 0x087D, "u8"),
     engine("level.file_name", 0x0892, "u8[13]"),

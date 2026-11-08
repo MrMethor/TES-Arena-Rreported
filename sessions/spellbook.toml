@@ -1,0 +1,279 @@
+description = "from mainload's end, a scenario: each spell with no target cast in turn"
+inputs = "spellbook.inputs"
+seconds = 185.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438803
+
+[trace]
+hash = "6c7da1ed681f00261a713ce7ed27b384818da86b3294a099042ebc18350d6968"
+run = "0f803f413ee352a19a932ffc991fb65242507152cd3ec603a086b11b30f72d01"
+ticks = 281
+clockwork = "0.1.0"
+memory = "774fa9fd7343e20ab59af999dd8e41436ed5ef79ee6fe02c40ea7d65d1e54157"
+identity = "e74476e8165431fe24ce55741f1de7f7c6226529afd1d9ad48f87fd2d371ae17"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: spell points, hurt, the spells known"
+
+[edit.value]
+hp = 5
+magic = 30000
+spells = 35
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[35]"
+note = "the spells known"
+value = [
+    0,
+    1,
+    2,
+    4,
+    5,
+    7,
+    9,
+    13,
+    14,
+    15,
+    17,
+    18,
+    21,
+    23,
+    24,
+    27,
+    33,
+    36,
+    37,
+    38,
+    41,
+    44,
+    45,
+    46,
+    48,
+    49,
+    50,
+    51,
+    52,
+    54,
+    55,
+    56,
+    58,
+    60,
+    62,
+]
+
+[[edit]]
+tick = 3
+at = "last_spell"
+note = "the next to cast"
+value = 0
+
+[[edit]]
+tick = 11
+at = "last_spell"
+note = "the next to cast"
+value = 1
+
+[[edit]]
+tick = 19
+at = "last_spell"
+note = "the next to cast"
+value = 2
+
+[[edit]]
+tick = 27
+at = "last_spell"
+note = "the next to cast"
+value = 3
+
+[[edit]]
+tick = 35
+at = "last_spell"
+note = "the next to cast"
+value = 4
+
+[[edit]]
+tick = 43
+at = "last_spell"
+note = "the next to cast"
+value = 5
+
+[[edit]]
+tick = 51
+at = "last_spell"
+note = "the next to cast"
+value = 6
+
+[[edit]]
+tick = 59
+at = "last_spell"
+note = "the next to cast"
+value = 7
+
+[[edit]]
+tick = 67
+at = "last_spell"
+note = "the next to cast"
+value = 8
+
+[[edit]]
+tick = 75
+at = "last_spell"
+note = "the next to cast"
+value = 9
+
+[[edit]]
+tick = 84
+at = "last_spell"
+note = "the next to cast"
+value = 10
+
+[[edit]]
+tick = 92
+at = "last_spell"
+note = "the next to cast"
+value = 11
+
+[[edit]]
+tick = 100
+at = "last_spell"
+note = "the next to cast"
+value = 12
+
+[[edit]]
+tick = 108
+at = "last_spell"
+note = "the next to cast"
+value = 13
+
+[[edit]]
+tick = 116
+at = "last_spell"
+note = "the next to cast"
+value = 14
+
+[[edit]]
+tick = 124
+at = "last_spell"
+note = "the next to cast"
+value = 15
+
+[[edit]]
+tick = 132
+at = "last_spell"
+note = "the next to cast"
+value = 16
+
+[[edit]]
+tick = 140
+at = "last_spell"
+note = "the next to cast"
+value = 17
+
+[[edit]]
+tick = 148
+at = "last_spell"
+note = "the next to cast"
+value = 18
+
+[[edit]]
+tick = 156
+at = "last_spell"
+note = "the next to cast"
+value = 19
+
+[[edit]]
+tick = 165
+at = "last_spell"
+note = "the next to cast"
+value = 20
+
+[[edit]]
+tick = 173
+at = "last_spell"
+note = "the next to cast"
+value = 21
+
+[[edit]]
+tick = 181
+at = "last_spell"
+note = "the next to cast"
+value = 22
+
+[[edit]]
+tick = 189
+at = "last_spell"
+note = "the next to cast"
+value = 23
+
+[[edit]]
+tick = 197
+at = "last_spell"
+note = "the next to cast"
+value = 24
+
+[[edit]]
+tick = 205
+at = "last_spell"
+note = "the next to cast"
+value = 25
+
+[[edit]]
+tick = 213
+at = "last_spell"
+note = "the next to cast"
+value = 26
+
+[[edit]]
+tick = 221
+at = "last_spell"
+note = "the next to cast"
+value = 27
+
+[[edit]]
+tick = 229
+at = "last_spell"
+note = "the next to cast"
+value = 28
+
+[[edit]]
+tick = 237
+at = "last_spell"
+note = "the next to cast"
+value = 29
+
+[[edit]]
+tick = 246
+at = "last_spell"
+note = "the next to cast"
+value = 30
+
+[[edit]]
+tick = 254
+at = "last_spell"
+note = "the next to cast"
+value = 31
+
+[[edit]]
+tick = 262
+at = "last_spell"
+note = "the next to cast"
+value = 32
+
+[[edit]]
+tick = 270
+at = "last_spell"
+note = "the next to cast"
+value = 33
+
+[[edit]]
+tick = 278
+at = "last_spell"
+note = "the next to cast"
+value = 34

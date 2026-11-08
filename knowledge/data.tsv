@@ -1,8 +1,10 @@
 # id	name	size	type	provenance	confidence	evidence
 ACD.EXE+32760	general_spell_records	10880	u8[10880]	agent:claude-opus-5-5	0.9	+2A381 reads SPELLSG.<save_slot> here (3276:0): 128 spells of 85 bytes, a number without bit 7; prior-art:OpenTESArena ArenaTypes.h SpellsG
 ACD.EXE+351E0	own_spell_records	2720	u8[2720]	agent:claude-opus-5-5	0.9	+2A381 reads SPELLS.<save_slot> here (3276:2A80): the player's 32, a number with bit 7; prior-art:OpenTESArena ArenaTypes.h Spells
+ACD.EXE+3AAC0	spell_timers	576	u8[576]	agent:claude-opus-5-5	0.8	DS:1020's far pointer (3BC4:0, running at 118h more): the effects' numbers +2D7B0 finds: the player's 40h bytes first, each enemy's 40h on (by its place in actors); a save holds its first 120h
 ACD.EXE+3BB51	timer_count	2	u16	agent:claude-opus-5-5	0.9	the INT 08h handler at +0018B increments it (18.2 Hz, chained to the BIOS)
 ACD.EXE+3BBA4	player_record	1054	creature	agent		the player's record, as the creatures' (NPCDATA): the attack (+2AA10) takes DS:01A4 as the attacker; hp at +0x59 (DS:1FD), level +6 (DS:1AA), race +4 (7 Argonian: +287BA), items from +0x6E (DS:212)
+ACD.EXE+3BF0B	known_spells	162	u8[162]	agent:claude-opus-5-5	0.8	the player's record's +871 on: cast_spell's spells, the count at +870; bit 7 of a number, the player's own
 ACD.EXE+3BFC6	week_bonus		u16	agent		added to the chance to hit an NPC (+2AFC1); cleared each week (+016F0)
 ACD.EXE+3BFC8	player_state		u16	agent		0x20: no fatigue (+01687) and no hourly checks (+01627); random encounters clear 0x1000 (+1A204)
 ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
@@ -19,6 +21,7 @@ ACD.EXE+3C01E	status_timer	2	u16	agent:claude-opus-5-5		+00511 (command_keys, af
 ACD.EXE+3C020	weapon_blocked		u16	agent		nonzero: the weapon code (+038CE) does nothing; the right click's handling (+285B0) clears it
 ACD.EXE+3C022	held_items	48	u8[48]	agent		+25ED3: a creature woken on a cell whose text is an item holds it: 8 entries of its cell key, the text entry's offset in level_texts and the item; +29B6A gives it when the creature's body is clicked
 ACD.EXE+3C052	player_keys	12	u8[12]	agent		the lock check (ACD.EXE+28D2C) scans these 12 for a lock's key (repne scasb) and marks the one used C5h; C5h is an empty slot; the cell session's ruby key is 0Ah here until the gate
+ACD.EXE+3C060	status_records	960	u8[960]	agent:claude-opus-5-5	0.8	16 records of 3Ch: status_add +2ECD2 makes one, +2EE38 steps them a game minute: attributes raised (Orc Strength), health over time (Troll's Blood), poisons; in the save's block
 ACD.EXE+3C420	game_week		u8	agent		game_minutes / 10080, as a byte: a new week clears week_bonus (+016F0)
 ACD.EXE+3C421	spell_aim	1	u8	agent:claude-opus-5-5	0.6	spell_target: 0 to touch (target 1), 1 aimed (2, 4 or flags & 80h), FFh else
 ACD.EXE+3C436	level_file_name	13		agent:claude-opus-5-5	0.7	holds start.mif in the cell session; read at +21CE2 to choose city, town or wilderness by its first letter
@@ -96,6 +99,7 @@ ACD.EXE+43446	walk_accel		u16	agent		+28F80 scales a mover's speed by it (MUL, S
 ACD.EXE+43448	pointer		u16[5]	agent:claude-opus-5-5	0.8	the pointer over the 3D view: x (input_frame sets FFFFh first, +28262: none), y, width, height, and its pixels' offset in ARROWS.CIF (then their segment, DS:7A52), which the mouse zones (+28542, +2866D) set from the zone the mouse is in (its second word: the entry of ARROWS.CIF); command_keys draws it (+04C8B, +05A6A)
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
+ACD.EXE+4346C	levitate_phase	2	u16	agent:claude-opus-5-5	0.85	input_frame with world_flags2 & 1: 0 to 7, the place in DS:7A6E's bob added to the height
 ACD.EXE+4370D	game_number_text	2	u8[2]	agent:claude-opus-5-5		+15391 sets it to the game number's two decimal digits: 3436h ('64') when the PSP's 64K hold no STA= (+153BC), else from the number (+15418); the image has '00'
 ACD.EXE+437B8	missile_count	2	u16	agent:claude-opus-5-5	0.8	missile_launch + 1; missiles_step - 1 as one is gone or stops, + 1 as it bursts
 ACD.EXE+437BA	spell_input_flags	1	u8	agent:claude-opus-5-5	0.7	spell_begin keeps input_flags' low byte here as a spell waits for its click, spell_wait_end puts it back
@@ -191,11 +195,15 @@ ACD.EXE+49208	diagonal_direction	2	i16	agent	0.7	+0CE4D keeps side_direction her
 ACD.EXE+4920C	wall_height		u16	agent:claude-opus-5-5	0.8	the walls' height (DS:D80A holds its negative, their top): world_loop sets 100 on entering (+0A27B, +0A23E), then the INF's *CEILING its first number when it is over 32 (+0EF9F); the view's walls (+0C9FF, +0CC63), the ceiling's rows (+0DB78) and cell_shape (+0FBC7) read it
 ACD.EXE+49213	water_frame		u8	agent:claude-opus-5-5	0.8	the frame of the liquid's animation +0DEA8 draws under the floor: one on, of 5, each pass liquid_seen is nonzero
 ACD.EXE+49D9D	step_foot	1	u8	agent	0.7	+0FCF6 (from world_loop +0A2D7): the walk's steps: flipped at each step's sound (+0FD80); with world_flags2 10h and 4000h the step it flips to 1 makes none (+0FD87)
+ACD.EXE+49D9F	fall_held	1	u8	agent:claude-opus-5-5	0.5	+0FA79: nonzero, the player doesn't fall (world_flags 800h isn't set)
 ACD.EXE+49DA1	locks_held	1	u8	agent		ACD.EXE+28D25: nonzero, a door with a lock stays shut (the carry), key or not
 ACD.EXE+49DA2	collision_shapes	1024		agent		four 16 x 16 shapes (+0FB81 picks): full, a flat's diamond, the two diagonals; static
 ACD.EXE+4A1A2	step_from	4	u16[2]	agent	0.8	+0FCF6 (from world_loop +0A2D7): the walk's steps: moved_position's x and z at the last step (+0FD27..+0FD30); a step when the octagonal distance from it passes 46h (+0FD19)
 ACD.EXE+4A1A6	step_phase	2	u16	agent	0.8	+0FCF6 (from world_loop +0A2D7): the walk's steps: the bob's phase, 0 to 7, one on at each step and past a 0 in step_bobs (+0FD1E, +0FD4C)
 ACD.EXE+4A1A8	step_bobs	16	u16[8]	agent	0.8	+0FCF6 (from world_loop +0A2D7): the walk's steps: what each phase adds to bob_height unless world_flags2 & 40h (+0FD44, +0FD67): 0 1 1 2 3 2 1 1
 ACD.EXE+4A1B8	collision_neighbours	108		agent		two tables of 9 (columns, rows, map offset): the 3 x 3 cells whose shapes +0FB3A stamps, shifted by 11 sub-cells (13 for creatures, E3A1 set); static
+ACD.EXE+4A2B6	swim_phase	2	u16	agent:claude-opus-5-5	0.85	+0F9C4: in water, 0 to 15 every other pass: the place in DS:E824 (view_shift) and DS:E844 (bob_height)
+ACD.EXE+4A2BC	floor_target	2	i16	agent:claude-opus-5-5	0.85	+0F9C4: the height the place under the player wants: 3Ch the ground, a platform's top (+0F73B), FFB0h a dry chasm, FFE7h water, FFF6h on a boat, outdoors FFCEh
+ACD.EXE+4A2BE	fall_speed	2	u16	agent:claude-opus-5-5	0.85	+0F9C4: taken from the height each pass falling, doubled every other pass, 4 again as the floor is reached
 ACD.EXE+4A7B0	pointer_under	256	u8[256]	agent	0.8	the screen under the screen pointer (+08F2A saves it, +059B5 puts it back): rows of its width
 ACD.EXE+50340	view_buffer		u8[64000]	agent:claude-opus-5-5	0.8	the 3D view's off-screen buffer, the whole screen (its segment at DS:A900): the view, the compass and the pointer are drawn into it, +0A7B4 copies the view's rectangle to A000; the game menu draws there too
