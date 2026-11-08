@@ -1,0 +1,5 @@
+# From power-on: past the intro, the main menu's Load game (0-320 x 0-63; driver x doubled), the slot list's first
+# row (y 4-17): the game folder's own save in slot 0, then its world for some seconds.
+25000:{enter} {enter} {enter}
+62000:{click 320 30}
+65000:{click 320 8}

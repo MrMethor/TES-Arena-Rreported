@@ -28,20 +28,21 @@ whether they were followed, and in the save/load/sheet work they partly weren't.
 5. name everything learned at once (`rrc name`, `rrc data`, with evidence); Recreate and tesa-decomp stay out.
 
 **Where things are now:**
-- Sessions: `cell` (740 ticks; its world from tick 85: character creation's screens before it pass
-  `choice_wait` 14 times, which `button_wait`, `key`, `enter_release` and `click` ticks surround); from cell's tick
-  740 (cycle 3717394295): `dungeon`, `saveload`, `automap` (M, the up arrow held, Esc), `travel` (Shift M refused
-  in the dungeon, a click), `logbook` (L, More..., the bar's right closes it), `status` (S, a click); `sheet` (from
-  cell's tick 685, cycle 3624050760: F1, Next Page, the shortsword worn, Exit, Done); from cell's tick 431 (cycle
-  3200684616: no keys held, no enemy active): `rest` (R, C, 3 hours: an encounter's rats interrupt the first),
-  `healed` (R, U: an encounter again; the later R refused; Esc's game menu), `keys` (U, C, P, -, =, F4 twice, a
-  click).
-- Census (all recorded again and compared 2026-11-05, after the commit `4a5ec3f`): `rrc compare cell --transplant
-  85` (every field, frame and sound at all 656 ticks, about 30 s); `--lockstep` for `travel` and `keys` (every
-  field, frame and sound), `saveload` (every field; 2 screens: the pointer around the interface's redraw at tick
-  67), `sheet` (every field; 13 screens), `automap` (4), `logbook` (5), `status` (1), `rest` (12: CAMP OPTIONS and
-  the hours' editor), `healed` (5): those screens not drawn yet; `dungeon` (the known list below; the random
-  encounters it named are ported now, and it has no other difference).
+- Sessions: `cell` (750 ticks; its world from tick 95: `button_wait`, `list_wait`, `key`, `enter_release`,
+  `choice_wait`, `region_wait` and `click` ticks before it); from cell's tick 750 (cycle 3717394295): `dungeon`,
+  `saveload`, `automap` (M, the up arrow held, Esc), `travel` (Shift M refused in the dungeon, a click), `logbook`
+  (L, More..., the bar's right closes it), `status` (S, a click); `sheet` (from cell's tick 695, cycle 3624050760:
+  F1, Next Page, the shortsword worn, Exit, Done); from cell's tick 441 (cycle 3200684616: no keys held, no enemy
+  active): `rest` (R, C, 3 hours: an encounter's rats interrupt the first), `healed` (R, U: an encounter again; the
+  later R refused; Esc's game menu), `keys` (U, C, P, -, =, F4 twice, a click). From power-on, `mainload` (the main
+  menu's Load game, the game folder's own slot 0: Custos, a level 4 caster with Fire Dart and Light Heal, in level 0
+  of a two-level dungeon, 39699021.mif, STKEEP1.INF); `cast` (from its end: C, the panel's list, Down, Enter: Not
+  enough spell points, a click). These two need that save in the game folder.
+- Census (2026-11-08): `rrc compare cell --fields` (every field at all 750 ticks); `--transplant 95` (every field,
+  frame and sound at all 656 ticks; about 30 s); `mainload --fields` (every field at all 30 ticks); `--lockstep` for
+  `travel` and `keys` (every field, frame and sound), `saveload` (every field; 2 screens: the pointer around the
+  interface's redraw at tick 67), `sheet` (every field; 13 screens), `automap` (4), `logbook` (5), `status` (1),
+  `rest` (12), `healed` (5): those screens not drawn yet; `dungeon` (the known list below).
 - Sync points (`knowledge/ticks.toml`): play, click (wait_for_click), save_release, slot_release, key,
   key_release, enter_release (the text editor), load_release, button_wait (screens of buttons, +17731),
   automap_wait (+02DB5), logbook_wait (+28032), choice_wait (+32658, the choice box). A screen's wait is gated (D48); the port asks `Gates::hit`

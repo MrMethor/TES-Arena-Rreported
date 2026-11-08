@@ -27,7 +27,7 @@ const WEATHERS: u32 = DS + 0x3556;
 /// The weathers' places: 36 provinces' and cities' (DS:0A5A).
 const PLACES: usize = 36;
 /// The page frame's segment (DS:9030): the floor's words are its offsets, and the rows past a level's are it.
-const PAGE_FRAME: u16 = 0xE000;
+pub(crate) const PAGE_FRAME: u16 = 0xE000;
 /// A level's map rows: 128 cells.
 const ROW: usize = 128;
 /// A creature's record's items (its +110: 40 of 19 bytes).
@@ -63,7 +63,7 @@ impl Arena {
     /// table at DS:1B94 (unmapped), the clock (`+013FC`), the weapon's kind (`+03C4C`), the weather (`+148F3`), the
     /// spells' files (`+2A381`: not ported), `player_state` | 2000h, the start-up's flats (`+22014`: not ported),
     /// DS:CD00 FFFFh.
-    fn first_game(&mut self) {
+    pub(crate) fn first_game(&mut self) {
         let record = crate::Creature {
             items: vec![Default::default(); CREATURE_ITEMS],
             ..Default::default()
@@ -174,7 +174,7 @@ impl Arena {
         self.level_load(tick);
         self.read_inf();
         // DS:CD42's task, which world_setup set.
-        self.level_entered();
+        self.level_entered(tick);
         self.player.position.x = self.moved.x;
         self.player.position.z = self.moved.z;
         self.player.position.y = self.moved.y;

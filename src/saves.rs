@@ -12,6 +12,7 @@ use rrc_runtime::types::values::{Reader, at_path, decode, encode, size};
 use serde::{Deserialize, Serialize};
 
 use crate::Arena;
+use crate::new_game::PAGE_FRAME;
 
 /// The original's memory in a slot's blocks, as it came: what of it the port doesn't model leaves a save so.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -98,11 +99,15 @@ const FIELDS: &[Field] = &[
     engine("movement.jump", 0x043F, "u8"),
     engine("shake.options", 0x0440, "u8"),
     engine("level.location_kind", 0x0442, "u8"),
+    engine("status.text", 0x0476, "u16"),
     engine("weapon.blocked", 0x047C, "u16"),
     engine("held_items", 0x047E, "u8[48]"),
     engine("player.keys", 0x04AE, "u8[12]"),
     engine("clock.week", 0x087C, "u8"),
     engine("level.file_name", 0x0892, "u8[13]"),
+    engine("location.province", 0x08A2, "u8"),
+    engine("location.kind", 0x08A3, "u8"),
+    engine("location.id", 0x08A8, "u8"),
     engine("actors", 0x090F, "actor[23]"),
     engine("settings.detail", 0x0B93, "u16"),
     engine("settings.music_volume", 0x0B96, "u8"),
@@ -212,6 +217,14 @@ impl Arena {
                 File::Engine => &mut engine,
                 File::Game => &mut game,
             };
+            // +0A665: the floor's cells are offsets from the page frame in the file (+0A653).
+            let shifted;
+            let value = if f.path == "floor" {
+                shifted = floor_shifted(value, PAGE_FRAME.wrapping_neg());
+                &shifted
+            } else {
+                value
+            };
             let pieces = encode(&fit(value, f.ty, types), f.ty, &r)
                 .map_err(|e| format!("{}: {e}", f.path))?;
             for (offset, bytes) in pieces {
@@ -270,6 +283,12 @@ pub fn read_files(state: &mut Value, engine: &[u8], game: &[u8]) -> Result<(), S
         let n = size(f.ty, types)? as usize;
         let value =
             decode(&file[f.at..f.at + n], f.ty, &r).map_err(|e| format!("{}: {e}", f.path))?;
+        // +0A72E's +0A653: the floor's cells the page frame's offsets again.
+        let value = if f.path == "floor" {
+            floor_shifted(&value, PAGE_FRAME)
+        } else {
+            value
+        };
         set_path(state, f.path, value);
     }
     let block = |file: &[u8], (at, len): (usize, usize)| file[at..at + len].to_vec();
@@ -286,6 +305,19 @@ pub fn read_files(state: &mut Value, engine: &[u8], game: &[u8]) -> Result<(), S
         serde_json::to_value(carried).map_err(|e| e.to_string())?,
     );
     Ok(())
+}
+
+/// The floor's cells (`+0A653`), each with `by` added, as 16 bits.
+fn floor_shifted(value: &Value, by: u16) -> Value {
+    match value {
+        Value::Array(cells) => Value::Array(
+            cells
+                .iter()
+                .map(|c| Value::from(c.as_u64().map_or(0, |c| (c as u16).wrapping_add(by))))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
 }
 
 /// `value` with only what the type has: a structure's fields the type declares (the port's own left out), its
@@ -347,6 +379,15 @@ mod tests {
             std::fs::read(dir.join("SAVEENGN.02")).ok()?,
             std::fs::read(dir.join("SAVEGAME.02")).ok()?,
         ))
+    }
+
+    #[test]
+    fn a_files_floor_is_offsets_from_the_page_frame() {
+        // +0A665 and +0A72E: in memory the page frame's offsets (E200h), in the file without it (0200h).
+        let memory = serde_json::json!([0xE200, 0xE400]);
+        let file = floor_shifted(&memory, PAGE_FRAME.wrapping_neg());
+        assert_eq!(file, serde_json::json!([0x0200, 0x0400]));
+        assert_eq!(floor_shifted(&file, PAGE_FRAME), memory);
     }
 
     #[test]

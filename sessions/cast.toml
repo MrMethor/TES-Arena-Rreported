@@ -1,0 +1,16 @@
+description = "from the mainload session's end: C, the spell list"
+inputs = "cast.inputs"
+seconds = 92.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438803
+
+[trace]
+hash = "e35b012ed5e3dc13880bf9d2fb5ad0eb2861204e85550e00b789af38d5336fcf"
+run = "21c048d432f786e0af6d0b71c8c52d6b1efe86c8e2b3e945bf3809cc59c10a13"
+ticks = 30
+clockwork = "0.1.0"
+memory = "9e887e3b0f4a2d5d3d373275c8104213442d0917c478da73a5378ff000f4ff5d"
+identity = "23596cba3f5359b4f1e9f0e92ee93670d95c3cb9e68c363d69f767275d88633b"

@@ -74,6 +74,7 @@ ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22E
 ACD.EXE+403E6	rest_passes	1	u8	agent:claude-opus-5-5		+15EAF and +15D70: incremented each resting pass; at 3 an hour passes (+2917C) and it is 0 again; +15C41 clears it
 ACD.EXE+40B91	class_list_rows	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec (DS:515A, kind 6 of +17074) at +37h: its rows shown (+31CA8: the list's height by the font's), selected (FFFFh none), top, total (the count and +29h)
 ACD.EXE+40BA7	class_list_thumb	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec at +4Dh: the scroll bar's thumb, x, y, width, height (+32205: the bar's, as high as the rows shown of all, at least 3; +323A1 moves it with the top row)
+ACD.EXE+416AE	last_spell	1	u8	agent:claude-opus-5-5	0.85	cast_spell: the row of the last spell chosen, FFh none; Shift C or a released right button casts it again
 ACD.EXE+4170D	travel_refusals	101	u8[101]	agent:claude-opus-5-5	0.85	world_map_key's messages: 'You cannot travel from here.' (DS:5D0D), '...when monsters are near...' (DS:5D2A), '...from a boat...' (DS:5D56)
 ACD.EXE+41838	drawn_flat_byte	1	u8	agent		ACD.EXE+25F22: the map's byte under the flat the view's hook was called for, unless creatures are about and awake; +25D73 gives it to woken_flat
 ACD.EXE+4196A	hit_effects	644	actor[23]	agent	0.8	one per actor (+027E5 and +027BF: the actor's offset in actors less 0AB3h, from DS:5F6A; +027E5 writes actor 16's at ACD.EXE+41B2A in tick 605): a hit's blood, at the actor's x and y, z -30, state the effect's flat, look (+14) its picture's frame count | 80h
@@ -92,6 +93,7 @@ ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
 ACD.EXE+4370D	game_number_text	2	u8[2]	agent:claude-opus-5-5		+15391 sets it to the game number's two decimal digits: 3436h ('64') when the PSP's 64K hold no STA= (+153BC), else from the number (+15418); the image has '00'
 ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) runs; 0 and up, +2A718 shows a spell's picture instead
+ACD.EXE+43986	active_spells	176	u8[176]	agent:claude-opus-5-5	0.7	spell_slot's 8 records, 16h each: +0 the spell (far), +4 the caster (far), +8 the level + 1, +0Ah flags (1 used, 20h waits for a target), +14h FFFFh
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
 ACD.EXE+445EC	joystick	1	u8	agent		ACD.EXE+2F64D and ACD.EXE+2F501 read the joystick (ACD.EXE+11B29, +11A82) only when it is nonzero; 0 in the cell session
 ACD.EXE+44974	mouse_bounds	8	u16[4]	agent		x min, x max, y min, y max: +08FC8 clamps mouse_x and mouse_y into them after each read (written by +053AE)

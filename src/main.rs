@@ -1254,6 +1254,8 @@ impl Arena {
     /// A screen's wait for a click (`click` tick): one poll of `wait_for_click` (ACD.EXE+16F91), and what the
     /// screen does with a click; when it closes, the world's pass goes on after the hotkeys.
     fn click(&mut self, tick: &Tick) {
+        // The load screen from the main menu: `world_setup` clears it once a game is read.
+        let from_menu = self.player.state & 4 != 0;
         self.menu_shown = false;
         self.began = self.modal;
         let closed = match self.modal {
@@ -1275,15 +1277,34 @@ impl Arena {
         if !closed && self.saving.is_some() {
             self.modal = Modal::Save;
         }
+        if closed && from_menu {
+            self.load_closed(tick);
+            return;
+        }
         if closed {
             self.modal = Modal::World;
             let rest = self.rest.take().unwrap_or_default();
             // A game loaded: its level set up as one entered (`[CD42]`), then the pass goes on after the hotkeys.
             if std::mem::take(&mut self.loaded) {
-                self.level_entered();
+                self.level_entered(tick);
             }
             self.rest_of_pass(tick, rest.map, rest.floor);
         }
+    }
+
+    /// The load screen from the main menu ended (`+262D9`): a game read, `+0A232` set it up: `player_flags` |
+    /// 4000h, `world_setup` (DS:BA76's), the level's INF (all in `read_slot`), the level entered (`[CD42]`), and
+    /// world_loop from its top (`+0A2A3`). None read (cancelled), the main menu again (`+010E2`).
+    pub(crate) fn load_closed(&mut self, tick: &Tick) {
+        self.modal = Modal::World;
+        if !std::mem::take(&mut self.loaded) {
+            unported("the load screen cancelled, the main menu again (ACD.EXE+010E2)");
+            self.player.state &= !4;
+            self.stage = Stage::MainMenu;
+            return;
+        }
+        self.level_entered(tick);
+        self.from_top(tick);
     }
 
     /// A message box's waits (`clicks::message_box`) after its drawing (a `TextBox` and its copy): unanswered in the
@@ -1372,7 +1393,7 @@ impl Arena {
     /// hit effects') not solid to pass (their records' +3 | 4), a town's (`+050B9`), then `interface_redraw` (the
     /// world's setup set DS:0D39's bit 80h); then the location's own (outdoors, `+00390`; not ported); indoors,
     /// unless `player_flags` & 4000h, `walk_accel` 0 and the creatures' flats marked again (`+25EA0`).
-    fn level_entered(&mut self) {
+    fn level_entered(&mut self, tick: &Tick) {
         let start_flats = usize::from(self.level.flat_base.saturating_sub(16));
         for record in self.level.flats.chunks_exact_mut(5).take(start_flats) {
             record[3] |= 4;
@@ -1380,7 +1401,7 @@ impl Arena {
         if self.level.location_kind == 4 {
             unported("a town's flats as a level is entered (ACD.EXE+050B9)");
         }
-        self.interface_redraw();
+        self.interface_redraw(tick);
         if self.flags.world & 4 != 0 {
             unported("a level entered outdoors (ACD.EXE+046AF on)");
             return;
@@ -1401,7 +1422,7 @@ impl Arena {
     /// yet), `player_flags` 2000h cleared and set again by the spells' icons (`+2973F`), a weapon of kind 6 put
     /// away, and the interface's layout taken (`+04F1B`, DS:883E): the view's rectangle, the mouse at the view's
     /// middle (DS:C3D6) at the layout's height, `world_flags` | 2000h.
-    fn interface_redraw(&mut self) {
+    fn interface_redraw(&mut self, tick: &Tick) {
         let drawn_before = self.player.flags & 8 != 0;
         self.player.flags |= 0x2000;
         if self.weapon.kind == 6 {
@@ -1410,6 +1431,7 @@ impl Arena {
         }
         let layout = rrc_runtime::original::program().u16s(INTERFACE_LAYOUT, 5);
         self.level.view_rect = layout[..4].to_vec();
+        self.mouse.set_bounds(tick, (0, 0), (0x135, 0xC8));
         self.mouse.x = layout[0].wrapping_add(layout[2]) >> 1;
         self.mouse.y = layout[4];
         self.flags.world |= 0x2000;
@@ -1512,7 +1534,7 @@ impl Arena {
         self.shake.advance(self.flags.world2);
         // +04C83: the interface drawn again if a screen closed over it.
         if std::mem::take(&mut self.interface_stale) {
-            self.interface_redraw();
+            self.interface_redraw(tick);
         }
         Commands {
             keys: &mut self.keys,

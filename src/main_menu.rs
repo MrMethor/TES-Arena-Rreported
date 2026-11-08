@@ -6,7 +6,7 @@
 
 use rrc_runtime::Tick;
 
-use crate::{Arena, Stage, unported};
+use crate::{Arena, Modal, Stage, unported};
 
 /// The main menu's buttons, by `button_index`.
 const LOAD: u16 = 0;
@@ -21,8 +21,21 @@ impl Arena {
         // +0111A: the palette faded to black (+16EF2: DS:929E's 768 bytes 0, +05E3E), the presentation's.
         match self.buttons.index {
             NEW_GAME => self.new_game(tick),
-            LOAD => unported("the main menu's Load Saved Game (load_screen, ACD.EXE+0117E)"),
+            LOAD => self.load_from_menu(tick),
             _ => unported("the main menu's Exit (ACD.EXE+011B1): the program ends"),
+        }
+    }
+
+    /// `+0117E`: the music let go (`+2FE28`), the first game's state (`first_game`: what a save doesn't hold), the
+    /// screen black, `pal.col`, `player_state` | 4 and the load screen; a game loaded, its end enters the world
+    /// (`Arena::click`, `+0A232`).
+    fn load_from_menu(&mut self, tick: &Tick) {
+        self.first_game();
+        self.player.state |= 4;
+        self.stage = Stage::Game;
+        self.modal = Modal::Save;
+        if self.load_game(tick) {
+            self.load_closed(tick);
         }
     }
 

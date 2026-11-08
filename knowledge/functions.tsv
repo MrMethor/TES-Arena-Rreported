@@ -97,6 +97,7 @@ ACD.EXE+259FB	menu_drop_to_dos	agent		game_menu's DROP TO DOS button (DS:5C2C's 
 ACD.EXE+25A37	menu_save_game	agent		game_menu's SAVE GAME button (DS:5C2C's third entry, handler 3542:0617)
 ACD.EXE+25A3E	menu_load_game	agent		game_menu's LOAD GAME button (DS:5C2C's second entry, handler 3542:061E)
 ACD.EXE+25A47	menu_new_game	agent		game_menu's NEW GAME button (DS:5C2C's first entry, handler 3542:0627)
+ACD.EXE+25B18	panel_list	agent:claude-opus-5-5	0.85	the list in the bar's panel: spec DS:5AF4 with its texts, count, colours FDh, FEh, F9h, F2h, F5h, font DS:102E (teeny), the panel kept, list box +31C30, kept back; cast_spell's spells and U's
 ACD.EXE+25EA0	mark_creature_flats	agent:claude-opus-5-5	0.9	each map cell whose high byte is 8xh and whose flat is one of the first 50 level_creature_flats gets the high byte's bit 1 (from +04531, DS:CD2E's task, and level_entered)
 ACD.EXE+25FD2	save_screen	agent		menu_save_game (+25A37) calls it, then sets carry: the menu closes
 ACD.EXE+26212	load_screen	agent		menu_load_game (+25A3E) calls it, then sets carry: the menu closes; +266E8 in it waits for a click
@@ -117,6 +118,17 @@ ACD.EXE+2895A	turn_right	agent		player_angle += (zone offset << 8 / width) * tur
 ACD.EXE+28F80	walk	agent		AX (speed) * walk_accel >> 8 along BX (angle), via step_position; walk_accel up 0x20 while move_buttons bit 0, else down 0x40
 ACD.EXE+28FE5	mouse_buttons	agent		update_mouse, then buttons_released from move_buttons and buttons_before (+29001)
 ACD.EXE+295DA	no_spells_icon	agent:claude-opus-5-5	0.8	player_flags | 8 and its icon drawn for a class without the record's +5 bit 20h, unless set (interface_redraw, command_keys +0492C)
+ACD.EXE+29DEA	spell_begin	agent:claude-opus-5-5	0.8	cast's: a free active spell record (spell_slot, DS:7F86, 16h each), its level + 1 at +8, the caster at +4, the spell at +0, DS:0620; spell_target; no target wanted, spell_on_caster at once; else input_flags & FFEFh, DS:0D49 FFh, for a click
+ACD.EXE+29EB4	spell_slot	agent:claude-opus-5-5	0.85	the first active spell record of DS:7F86 (16h each) with +0Ah bit 0 clear, its +0Ah 1
+ACD.EXE+29EC9	spell_target	agent:claude-opus-5-5	0.8	by the spell's target (+24h) and flags (+27h & 80h): none wanted (0 or less) no carry; else carry, DS:061E FFFDh, a status text (DS:7F35, 7F4A or 7F62), +0Ah | 20h, DS:0620, DS:0A21 0, 1 or FFh
+ACD.EXE+29F4C	spell_on_caster	agent:claude-opus-5-5	0.8	DS:0D5C the player's record, DS:0D5A 1, spell_apply
+ACD.EXE+2A2FB	spell_choose	agent:claude-opus-5-5	0.85	cast_spell's choice: the spells' names (+2A344) one after another into DS:929E; [8036h] 9: sorted (+00B9C) and the panel's list (+25B18), the row mapped through DS:1044; else a list box (+17070); session cast: Fire Dart, Light Heal
+ACD.EXE+2A344	spell_name	agent:claude-opus-5-5	0.85	a spell's name (+34h of its 85-byte record) copied on: 3276:0's SPELLS records, with bit 7 3276:2A80's SPELLSG; prior-art:OpenTESArena ArenaTypes.h SpellData (85 bytes, name at +34h)
+ACD.EXE+2A369	spell_record	agent:claude-opus-5-5	0.85	a spell's record in GS:SI: 3276:0's SPELLS (32), with bit 7 3276:2A80's SPELLSG (128), 85 bytes each; prior-art:OpenTESArena ArenaTypes.h SpellData
+ACD.EXE+2A40F	cast	agent:claude-opus-5-5	0.85	cast_spell's spell cast: refused while silenced (DS:05BE & 200h: 'Silence spell prevents spell casting.'); cost = record +32h / (level + 1), 'Not enough spell points...' (session cast) else taken from the spell points (+20Ah), DS:0F84 the cost, spell_begin
+ACD.EXE+2A631	spell_apply	agent:claude-opus-5-5	0.8	for each of the DS:0D5A targets at DS:0D5C (far pointers): the caster on itself with target 0 or less goes straight on, target 3 not at all, else a resistance check (+2D808, carry: resisted); then spell_effects (+2CDDC)
+ACD.EXE+2CDDC	spell_effects	agent:claude-opus-5-5	0.6	spell_apply's, for each target
+ACD.EXE+2D808	spell_resisted	agent:claude-opus-5-5	0.6	spell_apply's check before the effects: carry skips them
 ACD.EXE+2F64D	read_joystick	agent		DX 0 unless joystick is nonzero, then ACD.EXE+11B29 reads it
 ACD.EXE+2F742	joystick_button	agent		AL a mask: CF when the joystick's buttons (ACD.EXE+2F64D, DL) have it, after waiting for it to be let go; no joystick, no carry
 ACD.EXE+3159C	region_screen	agent:claude-opus-5-5		a screen of regions (ES:SI a 26h-byte spec copied to the stack, +31A24 set up): its loop polls at +315C9 (region_wait) until button_flags & 1; the race's provinces' map (+14102, DS:3FC7)

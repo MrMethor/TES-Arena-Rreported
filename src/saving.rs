@@ -556,10 +556,11 @@ impl Arena {
             return Polled::To(Wait::LoadRelease);
         }
         unported("the automap written into the running game's AUTOMAP (ACD.EXE+24088)");
-        if self.player.state & 4 != 0 {
-            unported("a load with player_state & 4 (ACD.EXE+262B2, +0A232)");
-        }
         self.message_box(tick, KINDLY_WAITETH);
+        // From the main menu, +0A232's +0A49C as it enters the world: the floor's limit, which no save holds.
+        if self.player.state & 4 != 0 {
+            self.level.floor_limit = crate::new_game::PAGE_FRAME + 0xC00;
+        }
         let running = self.games.number;
         let mut failed = Vec::new();
         for name in saved_names(&format!("*.{running:02}")) {
@@ -595,12 +596,11 @@ impl Arena {
         let mut value = rrc_runtime::serde_json::to_value(&*self).map_err(|e| e.to_string())?;
         crate::saves::read_files(&mut value, &engine, &game)?;
         *self = rrc_runtime::serde_json::from_value(value).map_err(|e| format!("the state read: {e}"))?;
-        // +0AA2B: the player's position from moved_position as the save left it; +0AA46: no liquid seen. The
-        // level's INF read again (+0EC03, +0DA8E, +0E5C9): the port keeps the level it has, the same in a save
-        // made there.
+        // +0AA2B: the player's position from moved_position as the save left it; +0AA46: no liquid seen; +0AA51:
+        // the level's INF read again (+0DA8E's tables and +0E5C9 are the presentation's).
         self.player.position = self.moved.clone();
         self.sight.liquid = 0xFF;
-        unported("the level's INF read again after a load (ACD.EXE+0AA51: +0EC03, +0DA8E, +0E5C9)");
+        self.read_inf();
         self.player.state |= kept;
         // saveengn_read (+263B7): no status text.
         self.status.timer = 0;
@@ -613,10 +613,8 @@ impl Arena {
         );
         // +263C9: the level's creatures' class.
         self.creature_class();
-        // +263EF: the world set up for play, unless player_state & 4.
-        if self.player.state & 4 == 0 {
-            self.world_setup();
-        }
+        // +263EF, or from the main menu DS:BA76's task (+262E5): the world set up for play.
+        self.world_setup();
         if self.flags.world & 4 == 0 {
             self.player.state |= 0x800;
         }

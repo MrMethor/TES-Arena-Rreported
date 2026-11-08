@@ -188,8 +188,12 @@ impl Arena {
                         .iter()
                         .find(|(name, _)| text.bytes[text.at..].starts_with(name));
                     if let Some(&(name, keyword)) = keyword {
-                        text.at += name.len();
+                        // The handler reads numbers on, even into the next line (`*CEILING` with one); the
+                        // loader goes on from its own line.
+                        let line = text.at + name.len();
+                        text.at = line;
                         keyword_line(&mut text, level, keyword, texture);
+                        text.at = line;
                     }
                     more = text.next_line();
                 }

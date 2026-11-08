@@ -23,9 +23,9 @@ impl Arena {
     pub(crate) fn world_setup(&mut self) {
         self.message.timer = 0;
         self.clock.frames = 0;
-        if self.player.state & 4 != 0 {
-            unported("a load inside the world's setup (ACD.EXE+2295E, player_state & 4)");
-        }
+        // +2295E: with player_state & 4, a load from the main menu, saveengn_read here (the port's `read_slot`)
+        // and the bit cleared.
+        self.player.state &= !4;
         if self.flags.world & 4 != 0 && self.enemies_gone() == 8 {
             unported("the world's setup outdoors with every enemy gone (ACD.EXE+017F9)");
         }

@@ -1,0 +1,11 @@
+description = "from power-on, the main menu's Load game, the game folder's save in slot 0"
+inputs = "mainload.inputs"
+seconds = 75.0
+
+[trace]
+hash = "c353ab7b5327b60a463e66f61cb51532369f963905206b3d1186fc44faebafac"
+run = "c9849b93ddbef14065a5e771413276281573f22f4a145b46bbda3c49e7738cd3"
+ticks = 30
+clockwork = "0.1.0"
+memory = "5e1b3818d05923425e2066acc05c2bf6fee6a221c67ca7aa8c5cd621f9a5856b"
+identity = "d84a0e8d28eb86c6a2ff39c1dbfaee044fe438f6cc60d17b45ab91ddd6d6c620"
