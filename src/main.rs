@@ -38,6 +38,7 @@ mod location;
 mod logbook;
 mod main_menu;
 mod menus;
+mod missiles;
 mod movement;
 mod new_game;
 mod planes;
@@ -173,6 +174,12 @@ struct Arena {
     /// The panel's list box (DS:5AF4): `panel_list_rows`, `panel_list_thumb`.
     #[serde(default)]
     panel_list: listbox::ListBox,
+    /// Missiles flying and the moving lights.
+    #[serde(default)]
+    missiles: missiles::Missiles,
+    /// `missile_hit`: the actor in a missile's cell as it was last tested (FFFFh none): the port's own, unmapped.
+    #[serde(default)]
+    missile_hit: u16,
     /// The spell list, while it waits: the port's own, unmapped.
     #[serde(default)]
     choosing: Option<spells::Choosing>,
@@ -967,8 +974,11 @@ impl Arena {
             played: &mut played,
         }
         .update_actors();
-        // The sounds the actors played (play_sound), in their order.
+        // The sounds the actors played (play_sound), in their order, and the missiles' (+2A131, after them).
         for (id, cell) in std::mem::take(&mut played) {
+            self.play_sound(id, cell, tick);
+        }
+        for (id, cell) in self.missiles_step() {
             self.play_sound(id, cell, tick);
         }
         // The renderer's lists (`clear_pass_tables` empties them first), as the view will draw them.
@@ -1070,9 +1080,17 @@ impl Arena {
             level: &mut self.level,
             actor_cells: &self.actor_cells,
             played: &mut played,
+            spells: &self.spells,
+            missiles: &mut self.missiles,
+            random: &mut self.random,
+            status: &mut self.status,
         };
         walker.mouse.bar = 0;
         walker.input_frame(tick);
+        // +29D9F: a spell thrown works the weapon's type out again.
+        if std::mem::take(&mut self.missiles.weapon_again) {
+            self.weapon_type();
+        }
         // +0A3AA..+0A3BE: move_player moved the player (on moved_position, copied back); +0A919: the view's
         // place 14 units behind.
         let (x, y) = view_position(&self.player);
@@ -1194,10 +1212,7 @@ impl Arena {
                 self.player.flags |= 1;
                 None
             }
-            commands::Hotkey::Use => {
-                self.use_key();
-                None
-            }
+            commands::Hotkey::Use => self.use_key(tick).then_some(Modal::Spells),
             commands::Hotkey::None => None,
         };
         if let Some(modal) = waits {

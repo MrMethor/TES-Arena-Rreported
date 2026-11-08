@@ -1,6 +1,23 @@
 # Structures and enumerations (docs/formats.md).
 
 [[struct]]
+name = "missile"
+size = 28
+provenance = "agent:claude-opus-5-5"
+fields = [
+    { offset = 0, size = 2, name = "x", type = "u16" },
+    { offset = 2, size = 2, name = "z", type = "i16" },
+    { offset = 4, size = 2, name = "y", type = "u16" },
+    { offset = 6, size = 2, name = "light", type = "u16" },
+    { offset = 10, size = 2, name = "angle", type = "u16" },
+    { offset = 12, size = 1, name = "state", type = "u8" },
+    { offset = 15, size = 2, name = "flags", type = "u16" },
+    { offset = 17, size = 1, name = "life", type = "u8" },
+    { offset = 18, size = 2, name = "spell", type = "u16" },
+    { offset = 26, size = 2, name = "delay", type = "u16" },
+]
+
+[[struct]]
 name = "position"
 size = 6
 provenance = "agent:claude-opus-5-5"

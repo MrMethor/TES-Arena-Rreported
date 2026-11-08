@@ -104,6 +104,7 @@ const FIELDS: &[Field] = &[
     engine("held_items", 0x047E, "u8[48]"),
     engine("player.keys", 0x04AE, "u8[12]"),
     engine("clock.week", 0x087C, "u8"),
+    engine("spells.aim", 0x087D, "u8"),
     engine("level.file_name", 0x0892, "u8[13]"),
     engine("location.province", 0x08A2, "u8"),
     engine("location.kind", 0x08A3, "u8"),

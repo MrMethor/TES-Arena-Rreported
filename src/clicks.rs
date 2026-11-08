@@ -107,8 +107,9 @@ impl Walker<'_> {
             unported("a mode that takes the clicked cell (ACD.EXE+289E8 to ACD.EXE+28BD5)");
             return;
         }
-        if self.weapon.blocked != 0 {
-            unported("a click on what blocks the weapon (ACD.EXE+28BE2)");
+        // +28BE2: a click a spell waits for; one that isn't thrown (at a target it touches) goes on as any click.
+        if self.weapon.blocked != 0 && self.spell_click_throws() {
+            self.spell_thrown();
             return;
         }
         if self.player.record.flags & 0x40 != 0 {

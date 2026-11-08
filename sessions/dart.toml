@@ -1,0 +1,24 @@
+description = "from mainload's end, spell points given: C, Fire Dart, a click thrown"
+inputs = "dart.inputs"
+seconds = 90.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438803
+
+[trace]
+hash = "fa3ea34e4e4db78b4cc740993b0ad6fb4d52a88d90af66849a36b4b9e051a35a"
+run = "f34ffeab75f8cac25c5b2fda369cc778fe7c9fb9b70be0c7409a688febf5657b"
+ticks = 37
+clockwork = "0.1.0"
+memory = "2409afc6bf640ce9ac6a0fc1761a5cec36295b570801df61300e42b0e2181c87"
+identity = "c2c9135603443cdd5792cd1ce3bdfad7c7ec204f458815871c39dfedb6d5df82"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: spell points to cast with"
+
+[edit.value]
+magic = 100

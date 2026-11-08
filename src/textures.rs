@@ -249,6 +249,11 @@ pub fn start_flat(n: u8) -> Option<String> {
     Some(String::from_utf8_lossy(name).into_owned())
 }
 
+/// A hand's picture's frames (a CFA's +0Bh, `+2A602`).
+pub fn hand_frames(name: &str) -> u8 {
+    crate::texts::game_file(name).ok().and_then(|p| p.get(0x0B).copied()).unwrap_or(1)
+}
+
 /// Flat `n`'s picture (DS:D0B8 + 4n's): a start-up flat's under `flat_base`, else the level's (`level`, its
 /// MIF's name).
 pub fn flat_picture(n: u8, flat_base: u16, level: &[u8]) -> Option<&'static [u8]> {

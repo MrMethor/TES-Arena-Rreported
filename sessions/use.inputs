@@ -1,0 +1,8 @@
+# From the mainload session's end: U (held) lists the usable items in the bar's panel; Down, Enter picks the second,
+# a worn item of category 2 whose spell is Open (its charges pay); some seconds on.
+76000:{keydown u}
+76300:{keyup u}
+78000:{keydown down}
+78300:{keyup down}
+80000:{keydown enter}
+80300:{keyup enter}

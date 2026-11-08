@@ -225,6 +225,11 @@ pub struct Walker<'a> {
     pub actor_cells: &'a [u16],
     /// The sounds the pass asks play_sound for (ACD.EXE+23BCA): their numbers and cells.
     pub played: &'a mut Vec<(u8, u16)>,
+    /// A click a spell waits for throws it (`missiles.rs`).
+    pub spells: &'a crate::spells::Spells,
+    pub missiles: &'a mut crate::missiles::Missiles,
+    pub random: &'a mut crate::random::Random,
+    pub status: &'a mut crate::Status,
 }
 
 impl Walker<'_> {

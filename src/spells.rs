@@ -32,16 +32,21 @@ const NOT_ENOUGH: u32 = DS + 0x7D9D;
 /// The refusals' colour (DS:9288 D4h).
 const REFUSAL_COLOUR: u8 = 0xD4;
 /// A spell's target's place.
-const TARGET: usize = 0x24;
+pub(crate) const TARGET: usize = 0x24;
 /// `active_spells`: 8 records of 16h.
 const ACTIVE: usize = 0x16;
 const ACTIVE_SPELLS: usize = 8;
+const ACTIVE_AT: u16 = 0x7F86;
 /// The far pointers an active spell holds: the records' segment (3276h, running at 118h more), the player's
 /// own records' place in it, and the player's record in the data segment (3BA0h, as so).
 const RECORDS_SEGMENT: u16 = 0x3276 + 0x118;
 const OWN_AT: u16 = 0x2A80;
 const PLAYER_RECORD: u16 = 0x01A4;
 const DATA_SEGMENT: u16 = 0x3BA0 + 0x118;
+/// `spell_target`'s status texts: to touch, aimed, at a place (DS:7F35, 7F4A, 7F62).
+const TEXT_NEAR: u16 = 0x7F35;
+const TEXT_AIMED: u16 = 0x7F4A;
+const TEXT_PLACE: u16 = 0x7F62;
 /// `key_down`'s C and Shifts, as `cast_spell` reads them.
 const KEY_C: usize = 0x2E;
 const KEY_SHIFT_LEFT: usize = 0x2A;
@@ -56,12 +61,12 @@ pub struct Spells {
     /// `own_spell_records`, the player's (3276:2A80).
     #[serde(default)]
     pub own: Vec<u8>,
+    /// `spell_aim` (DS:0A21): what the spell waiting aims at, for the view.
+    #[serde(default)]
+    pub aim: u8,
     /// `active_spells` (DS:7F86).
     #[serde(default)]
     pub active: Vec<u8>,
-    /// `player_afflictions` (DS:05BE): bit 9 silenced (a spell's effect sets it, +2D143).
-    #[serde(default)]
-    pub afflictions: u16,
     /// `last_spell`: the row last chosen, FFh none.
     #[serde(default)]
     pub last: u8,
@@ -71,6 +76,9 @@ pub struct Spells {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Choosing {
     pub rows: Vec<u8>,
+    /// U's list (each row an item's place), not C's.
+    #[serde(default)]
+    pub using: bool,
 }
 
 impl Spells {
@@ -82,6 +90,38 @@ impl Spells {
             (&self.general, usize::from(number) * RECORD)
         };
         records.get(at..at + RECORD).unwrap_or(&[])
+    }
+
+    /// The record of an `active_spells` entry (its DS offset): by the far pointer it holds.
+    pub(crate) fn active_record(&self, active: u16) -> &[u8] {
+        let Some(at) = self.active_at(active) else {
+            return &[];
+        };
+        let place = usize::from(u16::from_le_bytes([self.active[at], self.active[at + 1]]));
+        let (records, place) = match place.checked_sub(usize::from(OWN_AT)) {
+            Some(own) => (&self.own, own),
+            None => (&self.general, place),
+        };
+        records.get(place..place + RECORD).unwrap_or(&[])
+    }
+
+    /// Its flags (+0Ah).
+    pub(crate) fn active_flags(&self, active: u16) -> u16 {
+        self.active_at(active).map_or(0, |at| {
+            u16::from_le_bytes([self.active[at + 0x0A], self.active[at + 0x0B]])
+        })
+    }
+
+    fn active_at(&self, active: u16) -> Option<usize> {
+        let at = usize::from(active.checked_sub(ACTIVE_AT)?);
+        (at + ACTIVE <= self.active.len()).then_some(at)
+    }
+
+    /// Its cost (+32h).
+    pub(crate) fn cost(&self, number: u8) -> u16 {
+        self.record(number)
+            .get(COST..COST + 2)
+            .map_or(0, |b| u16::from_le_bytes([b[0], b[1]]))
     }
 
     /// Its name (`spell_name` +2A344).
@@ -163,8 +203,15 @@ impl Arena {
                 }
             }
         }
+        self.open_panel_list(tick, names, Choosing { rows, using: false })
+    }
+
+    /// `panel_list` (+25B18) up to its wait, for C's spells and U's items: the panel kept and the list opened. True
+    /// when it waits.
+    pub(crate) fn open_panel_list(&mut self, tick: &Tick, names: Vec<Vec<u8>>, choosing: Choosing) -> bool {
         // The list machinery's state is the panel's while it runs, the class list's being its own in memory.
         std::mem::swap(&mut self.list, &mut self.panel_list);
+        let count = names.len() as u16;
         self.list.texts = names;
         self.list.font = PANEL_FONT;
         self.list.colours = PANEL_COLOURS;
@@ -172,9 +219,9 @@ impl Arena {
         self.drawn.extend([Drawn::PointerOff, Drawn::KeepBuffer]);
         self.buttons.flags &= !1;
         let row = Font::named(PANEL_FONT).byte(0);
-        self.open_list(tick, PANEL_LIST, count as u16, row);
+        self.open_list(tick, PANEL_LIST, count, row);
         std::mem::swap(&mut self.list, &mut self.panel_list);
-        self.choosing = Some(Choosing { rows });
+        self.choosing = Some(choosing);
         self.run_spell_list(tick, true)
     }
 
@@ -207,9 +254,16 @@ impl Arena {
                 Some(chosen) => {
                     // +25B7B: the screen back, copied.
                     self.drawn.extend([Drawn::PutBackBuffer, Drawn::Copied]);
-                    let rows = self.choosing.take().map(|c| c.rows);
+                    let choosing = self.choosing.take().unwrap_or_default();
                     if chosen != NONE {
-                        self.spell_row(tick, chosen, rows.as_deref());
+                        if choosing.using {
+                            let place = choosing.rows.get(usize::from(chosen)).copied();
+                            if let Some(place) = place {
+                                self.item_used(place);
+                            }
+                        } else {
+                            self.spell_row(tick, chosen, Some(&choosing.rows));
+                        }
                     }
                     return false;
                 }
@@ -228,35 +282,44 @@ impl Arena {
         self.cast(tick, number);
     }
 
+    /// `+2A429`, `+2A4B3`: `view_click_modes` 0, but the fourth.
+    pub(crate) fn clear_click_modes(&mut self) {
+        for (i, mode) in self.view.click_modes.iter_mut().enumerate() {
+            if i != 3 {
+                *mode = 0;
+            }
+        }
+    }
+
     /// `cast` (+2A40F).
     fn cast(&mut self, tick: &Tick, number: u8) {
         let look = (interface::EDITED_FONT, interface::MARBLE, REFUSAL_COLOUR);
-        if self.spells.afflictions & 0x200 != 0 {
+        // The record's +41Ah bit 9 (DS:05BE, the player's): silenced (a spell's effect sets it, +2D143).
+        if self.player.record.flags2 & 0x200 != 0 {
             let text = crate::choice::text(SILENCED);
             self.boxed_message(tick, text, look);
             return;
         }
+        // +2A429: no mode takes the next click's cell.
+        self.clear_click_modes();
         // +2A443: `weapon_type` from what the player wears, whichever the spell.
         self.weapon_type();
-        let record = self.spells.record(number);
-        let cost = record
-            .get(COST..COST + 2)
-            .map_or(0, |b| u16::from_le_bytes([b[0], b[1]]));
-        let cost = cost / (u16::from(self.player.record.level) + 1);
+        let level = u16::from(self.player.record.level) + 1;
+        let cost = self.spells.cost(number) / level;
         if self.player.record.magic < cost {
             let text = crate::choice::text(NOT_ENOUGH);
             self.boxed_message(tick, text, look);
             return;
         }
         self.player.record.magic -= cost;
-        self.spell_begin(number);
+        self.spell_begin(number, level);
     }
 
     /// `spell_begin` (+29DEA): a free record of `active_spells` (`spell_slot`, +29EB4, its +0Ah 1): the spell (far),
     /// the caster (far), the caster's level + 1 (also DS:1292, for the effects), +14h FFFFh. A spell with a target
     /// waits for a click (`spell_target` +29EC9: not ported); one on the caster goes on at once (`spell_on_caster`
     /// +29F4C, `spell_apply` +2A631: the record's +0Ah bit 0 cleared), to its effects.
-    fn spell_begin(&mut self, number: u8) {
+    pub(crate) fn spell_begin(&mut self, number: u8, level: u16) {
         let spells = &mut self.spells;
         spells.active.resize(ACTIVE * ACTIVE_SPELLS, 0);
         let Some(slot) = (0..ACTIVE_SPELLS).find(|i| spells.active[i * ACTIVE + 0x0A] & 1 == 0) else {
@@ -268,7 +331,6 @@ impl Arena {
         } else {
             (u16::from(number) * RECORD as u16, RECORDS_SEGMENT)
         };
-        let level = u16::from(self.player.record.level) + 1;
         let a = &mut spells.active[slot * ACTIVE..(slot + 1) * ACTIVE];
         a[0..2].copy_from_slice(&at.to_le_bytes());
         a[2..4].copy_from_slice(&segment.to_le_bytes());
@@ -279,8 +341,31 @@ impl Arena {
         a[0x14..0x16].copy_from_slice(&0xFFFFu16.to_le_bytes());
         let record = spells.record(number).to_vec();
         let flags = u16::from_le_bytes([record[0x27], record[0x28]]);
-        if flags & 0x80 != 0 || record[TARGET] as i8 > 0 {
-            unported("a spell with a target (spell_target, ACD.EXE+29EC9)");
+        let target = record[TARGET] as i8;
+        if flags & 0x80 != 0 || target > 0 {
+            // `spell_target` (+29EC9): its text, the record's +0Ah | 20h, `weapon_blocked` the record, DS:0A21 (the
+            // view's aim); +29E24: `input_flags`' low byte kept, its 10h off, `weapon_type` none (DS:0D49).
+            let (text, aim) = if flags & 0x80 != 0 || target == 2 || target == 4 {
+                (TEXT_AIMED, 1)
+            } else if target == 1 {
+                (TEXT_NEAR, 0)
+            } else {
+                (TEXT_PLACE, 0xFF)
+            };
+            self.spells.active[slot * ACTIVE + 0x0A] |= 0x20;
+            self.spells.aim = aim;
+            self.weapon.blocked = ACTIVE_AT + (slot * ACTIVE) as u16;
+            self.status = crate::Status {
+                text,
+                timer: 0xFFFD,
+            };
+            self.missiles.input_flags = self.movement.input_flags as u8;
+            self.movement.input_flags &= 0xFFEF;
+            self.weapon.r#type = -1;
+            // +2A47D: outdoors' own (location_kind 0) as it waits.
+            if self.level.location_kind == 0 && target > 0 {
+                unported("a spell's wait where location_kind is 0 (ACD.EXE+2A488)");
+            }
             return;
         }
         self.spells.active[slot * ACTIVE + 0x0A] &= 0xFE;
@@ -300,6 +385,17 @@ impl Arena {
                 (0x0C, 1) => {
                     self.spell_heal(record, i, level);
                     self.interface_stale = true;
+                }
+                // +2D563: Open: `view_click_modes`' fourth the level and third the chance: the next click takes a
+                // cell for it (+28BD5).
+                (0x13, _) => {
+                    let word = |at: usize| u16::from_le_bytes([record[at + 2 * i], record[at + 2 * i + 1]]);
+                    let by = word(0x18);
+                    let scale = if by == 0 { 0 } else { level / by };
+                    if let Some(modes) = self.view.click_modes.get_mut(2..4) {
+                        modes[0] = scale.wrapping_mul(word(6)).wrapping_add(word(0));
+                        modes[1] = level;
+                    }
                 }
                 _ => unported(&format!(
                     "a spell's effect {effect:02X}h, {sub} (ACD.EXE+2CE0F, DS:83E2)"

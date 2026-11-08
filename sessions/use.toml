@@ -1,0 +1,16 @@
+description = "from mainload's end: U, the second usable item (Open)"
+inputs = "use.inputs"
+seconds = 86.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438803
+
+[trace]
+hash = "c23318f1b9726735f9752df1b400af2a70a6f83b7e976668f2c8c2ac82eb495d"
+run = "33f13b76c5612528418aa1ea70d23672e2b8e7ac296ada8be46c34640e74b162"
+ticks = 25
+clockwork = "0.1.0"
+memory = "4cc9db042aab73b1738597982a88d0d2e015bbbf8db27f898a758c5a41f213a6"
+identity = "f8be21df1f696ab84ce2a4e63799c19223621bb6d8bbcf630bd924e3cc80981b"

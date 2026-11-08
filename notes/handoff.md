@@ -1,9 +1,9 @@
-# Handoff: continuing the Arena port and the toolkit (2026-11-05: menus and systems under way)
+# Handoff: continuing the Arena port and the toolkit (2026-11-08: menus and systems under way)
 
 What another agent needs to pick this up. The details of what Arena does are in `state.md` (same folder);
 this file says where things are, how to work, what holds, and what is next.
 
-## Pick up here (2026-11-05)
+## Pick up here (2026-11-08)
 
 **The person's direction:** port the menus and systems' *logic* first, in this order, and draw their screens
 later; compare in batches (a census of the recorded sessions after each system), not by playing. Order: the game
@@ -36,13 +36,17 @@ whether they were followed, and in the save/load/sheet work they partly weren't.
   active): `rest` (R, C, 3 hours: an encounter's rats interrupt the first), `healed` (R, U: an encounter again; the
   later R refused; Esc's game menu), `keys` (U, C, P, -, =, F4 twice, a click). From power-on, `mainload` (the main
   menu's Load game, the game folder's own slot 0: Custos, a level 4 caster with Fire Dart and Light Heal, in level 0
-  of a two-level dungeon, 39699021.mif, STKEEP1.INF); `cast` (from its end: C, the panel's list, Down, Enter: Not
-  enough spell points, a click). These two need that save in the game folder.
+  of a two-level dungeon, 39699021.mif, STKEEP1.INF), and from its end `cast` (C, the panel's list, Down, Enter: Not
+  enough spell points, a click), `heal` (the same with a scenario's spell points and hurt: Light Heal), `dart` (a
+  scenario's spell points: C, Fire Dart, a click: it flies and bursts on a wall), `use` (U, Down, Enter: an item's
+  Open). These five need that save in the game folder.
 - Census (2026-11-08): `rrc compare cell --fields` (every field at all 750 ticks); `--transplant 95` (every field,
   frame and sound at all 656 ticks; about 30 s); `mainload --fields` (every field at all 30 ticks); `--lockstep` for
-  `travel` and `keys` (every field, frame and sound), `saveload` (every field; 2 screens: the pointer around the
-  interface's redraw at tick 67), `sheet` (every field; 13 screens), `automap` (4), `logbook` (5), `status` (1),
-  `rest` (12), `healed` (5): those screens not drawn yet; `dungeon` (the known list below).
+  `travel`, `keys`, `cast` and `heal` (every field, frame and sound), `saveload` (every field; 2 screens: the pointer
+  around the interface's redraw at tick 67), `sheet` (every field; 13 screens), `automap` (4), `logbook` (5), `status`
+  (1), `rest` (12), `healed` (5), `use` (4: the list's item names), `dart` (24: the missile and the hand): those
+  screens not drawn yet; `dungeon` (the known list below). A session's mapped data must be in its trace: a new `[[map]]`
+  or named item means `rrc record` for every session (about 15 minutes, cell first); name data before such a batch.
 - Sync points (`knowledge/ticks.toml`): play, click (wait_for_click), save_release, slot_release, key,
   key_release, enter_release (the text editor), load_release, button_wait (screens of buttons, +17731),
   automap_wait (+02DB5), logbook_wait (+28032), choice_wait (+32658, the choice box). A screen's wait is gated (D48); the port asks `Gates::hit`
@@ -163,16 +167,23 @@ What it took:
 - `rrc compare` names each field that differs at a divergence, a line each with how many of its values do
   (Rrecreate D140): before, a map differing in 48 cells hid every other field behind it.
 
+**Done 2026-11-08** (`notes/systems.md` has what each does): the main menu's Load game; saves' floor corrected both
+ways; the level's INF read on every load; C (the spell list, the cast's refusals and cost, Light Heal, spells thrown:
+missiles' flight, walls, bursts); U (the list, the item's magic by charges or condition, Open).
+
 **Next:**
-1. From power-on, the rest of what `level_entered` does in a dungeon (+29C5C, +0081A, +237D0, +1B8EC, +24330,
-   +23ADC, +047D7), the load from the main menu (+0117E), and a session made from power-on with a caster: a
-   character made there as a caster, with a potion, gives the sessions that spells (`cast_spell` +2598A: the
-   choice +2A2FB, the cast +2A40F, the spells +2A381), the use list (+25B18, +31C30) and using an item (+19427:
-   +23991, +2393A, +2A4B3) need; stealing (+200B7) needs an NPC (a town).
-2. Rest's untested paths, as a session reaches them: "You don't need to rest.", a click in the choice box, Esc in
+1. Spells and items, as far as sessions need: a missile striking an actor (`+2A6A8`, `spell_resisted` +2D808, effect 04h),
+   Resist (effect 0Ah, `+2D217`), a potion (`+2A559`), an item breaking (`+2AC2B`), the use list's names (`+18CC8`,
+   `+27CEC`); drawing: the missile's flat, its moving light in the view, the hand (`+2A718`). For a target: `mainload`'s
+   dungeon has creatures to find, or a scenario's edit.
+2. Walking between levels (`wall_hit` +0F76F, the exit walls), which is what reaches the rest of `level_entered`
+   (+29C5C, +0081A, +237D0, +1B8EC, +24330, +23ADC, +047D7). A new game and a load both set `player_flags` & 4000h and
+   skip it, and **no session can reach it yet**: the start dungeon has one level, and the level slot 0 is saved in has
+   only the wall up, which leaves the dungeon. It needs outdoors first, or a save on a level with a wall down.
+3. Rest's untested paths, as a session reaches them: "You don't need to rest.", a click in the choice box, Esc in
    the hours' editor (all ported); a tavern's room (+15CBF, +16097: not ported); the main quest's vision as the
    player wakes (+1ECEF: due once, `+1EC80` sets DS:0F76; not ported: no rest here lasted to its end).
-3. The screens' drawing (below), the world map itself (+26F70: a session in a town or the wilderness first).
+4. The screens' drawing (below), the world map itself (+26F70: a session in a town or the wilderness first).
    S is the status (done), not steal.
 
 **Not ported yet in what was done:** the automap written into AUTOMAP (+24088) and its notes (`automap_note`

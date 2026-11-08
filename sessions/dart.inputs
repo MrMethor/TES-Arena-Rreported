@@ -1,0 +1,7 @@
+# From the mainload session's end, with spell points (the scenario's edit): C, Enter picks Fire Dart (target 2:
+# spell_target's text and DS:0D49, a click wanted), a click on the view throws it; some seconds on.
+76000:{keydown c}
+76300:{keyup c}
+78000:{keydown enter}
+78300:{keyup enter}
+80000:{click 320 70}

@@ -199,6 +199,7 @@ impl Arena {
     /// `load_level` from DS:C37F, unless it begins with `#`; then DS:CD2A's task and `+0E5C9`.
     fn level_load(&mut self, tick: &Tick) {
         self.level.floor_limit = PAGE_FRAME + 0xC00;
+        self.missiles.lights_off();
         self.sight.liquid = 1;
         unported(
             "the level's view tables and the rain (ACD.EXE+0E322, +0E122, +0DFDB, +0A561, +0DA8E)",

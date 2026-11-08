@@ -32,6 +32,9 @@ pub struct Weapon {
     pub blocked: u16,
     /// `spell_shown`: 0 and up, a spell's picture instead of the weapon.
     pub spell_shown: i8,
+    /// That picture's frames (its CFA's +0Bh): the port's own, unmapped.
+    #[serde(default)]
+    pub spell_frames: u8,
     pub bow_cooldown: u8,
     /// `attack_cooldown`: 20 after a hit.
     pub attack_cooldown: u16,
@@ -82,9 +85,17 @@ impl Fighter<'_> {
         let w = &mut *self.weapon;
         w.drawn = None;
         w.bow_cooldown = w.bow_cooldown.saturating_sub(1);
+        // +2A718: a spell's picture instead of the weapon (the presentation's), as many passes as it has frames.
         if w.spell_shown >= 0 {
-            unported("a spell's picture (ACD.EXE+2A718)");
-            return;
+            if w.spell_shown as u8 >= w.spell_frames {
+                w.spell_shown = -1;
+            } else {
+                w.spell_shown += 1;
+            }
+            // The pass it ends in, the weapon's code goes on (+038DE reads it after).
+            if w.spell_shown >= 0 {
+                return;
+            }
         }
         if w.blocked != 0 {
             return;

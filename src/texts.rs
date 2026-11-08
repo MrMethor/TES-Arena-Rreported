@@ -233,6 +233,13 @@ pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
     game_file(&inf).unwrap_or_else(|e| panic!("the level's INF: {e}"))
 }
 
+/// The `n`th of NUL-ended names one after another at an image place (`+16EDF`).
+pub fn nth_text(at: u32, n: usize) -> String {
+    let list = program().bytes(at, 64);
+    let name = list.split(|&b| b == 0).nth(n).unwrap_or(&[]);
+    String::from_utf8_lossy(name).into_owned()
+}
+
 /// A NUL-ended name.
 pub fn name(bytes: &[u8]) -> String {
     bytes

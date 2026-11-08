@@ -560,6 +560,7 @@ impl Arena {
         // From the main menu, +0A232's +0A49C as it enters the world: the floor's limit, which no save holds.
         if self.player.state & 4 != 0 {
             self.level.floor_limit = crate::new_game::PAGE_FRAME + 0xC00;
+            self.missiles.lights_off();
         }
         let running = self.games.number;
         let mut failed = Vec::new();

@@ -264,6 +264,60 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   +894 the next free flat). `@SOUND` (+0EDAD): DS:C867[n] the sound's index, the hook DS:CD4A. `@TEXT` (+0EE13): the
   texts into EMS, `*TEXT n` DS:C8A7[n]. At the end DS:CD2E's tasks, DS:CB84 0.
 
+## Loading from the main menu (`main_menu.rs`, `Arena::load_closed`; session `mainload`)
+
+`+0117E`: the music let go, `first_game`, the screen black, `pal.col`, `player_state` | 4, `load_screen`. With that
+bit `load_screen` doesn't go through `+262FF`: `+262D9` sets `player_flags` | 4000h, DS:C38C 0, DS:BA76 the far
+pointer of `world_setup`, and calls `+0A232`, which is the way into world_loop for a load: wall height, the view's
+height, `+0A49C` (`floor_limit`, the rain, the moving lights 8000h, the view's tables; no `load_level`), `savegame_read`
+(the game block, DS:BA72 hook, moved_position, the map and floor, then DS:BA76's `world_setup`, which with bit 4 runs
+`saveengn_read`, clears the bit and does the light's time; liquid FFh; `read_inf`; `+0DA8E`; `+0E5C9`), `[CD42]`
+(`level_entered`), `+0A606`, and world_loop's top. It never returns to the menu while the game runs.
+`level_entered` returns early with `player_flags` & 4000h, as both a new game and a load have: **the rest of what it
+does in a dungeon (+29C5C, +0081A, +237D0, +1B8EC, +24330, +23ADC, +047D7) runs only for a level walked into**, and
+walking between levels isn't ported (`wall_hit` +0F76F, the exit walls). **No session can reach it yet:** the start
+dungeon has one level, its exit leaving for the city; slot 0's dungeon has two, but the level it's saved in (0) has
+only the wall up, at cell (39, 1) (value 13h, no 12h in its map), and up from level 0 leaves the dungeon too (DS:CD4E).
+Both need outdoors first, or a save on a level with a wall down.
+
+**Save files' floor:** the file holds the floor's cells without the page frame (`+0A665` writes with `-[9030h]` added,
+`+0A72E` adds it back). The port had this wrong both ways until 2026-11-08 and only agreed with itself.
+
+## Spells (`spells.rs`, `missiles.rs`; sessions `cast`, `heal`, `dart`)
+
+Records: 85 bytes (prior art: OpenTESArena `ArenaTypes::SpellData`): params 6 x 3 words at +0, target +24h, element
++26h, flags +27h, effects +29h, sub-effects +2Ch, attributes +2Fh, cost +32h, name +34h. `+2A381` reads SPELLSG to
+3276:0 (128) and SPELLS to 3276:2A80 (32); a number's bit 7 picks the player's own.
+- `cast_spell` (+2598A): the list `spell_choose` (+2A2FB) sorted by name (+00B9C; **one spell isn't sorted and DS:1044
+  stays as it was, whatever it holds picks the spell**: a quirk, noted, not ported), in `panel_list` (+25B18, spec
+  DS:5AF4, the panel's own rows at +37h and thumb at +4Dh, which is why the port swaps `list` and `panel_list`).
+- `cast` (+2A40F): DS:05BE & 200h "Silence..."; **the cost is record +32h / (level + 1)**; "Not enough spell
+  points..."; `spell_begin` (+29DEA): a record of `active_spells` (DS:7F86, 8 of 16h). No target (+24h 0 or less, flags
+  without 80h): `spell_on_caster` at once. Else `spell_target` (+29EC9): status text (DS:7F35 to touch, 7F4A aimed,
+  7F62 a place), `weapon_blocked` the record, `spell_aim`, `input_flags` & FFEFh, `weapon_type` none.
+- The click: `+28BE2`: flags & 80h or target 2, 3, 4: `spell_thrown` (+29CF0); target 2 and 4 `missile_launch`, target 3
+  and flags & 80h aren't ported; target 1 (touch) goes on as any click (not ported past that).
+- `spell_effects` (+2CDDC): for the three effects, handlers at DS:83E2 (base +2CDD0 + the word), sub-effect tables at
+  e.g. DS:8442. Ported: 0Ch sub 1 (`+2D318`, heal), 13h (`+2D563`, Open: `view_click_modes`). Numbers: first pair `range(w0, w6+1)`; second `range(wC, w12+1)` x (level + 1 over w18). The caster's own
+  (target 0 or less) skips `spell_resisted` (+2D808).
+- Missiles (`missiles` DS:7DBC, 12 of 1Ch; `missile_count`): launched from the player's place, z = -(height) / 2, the
+  angle from the mouse off the view's middle; a hand picture by element (DS:7D49: `fire.cfa`...), whose frames are the
+  missile's delay and `spell_shown`'s length; `moving_lights` (DS:BB0C) carry their light. `missiles_step` (+2A131)
+  after `update_actors`. **Fields only:** the missile's picture, its light in the view and the hand aren't drawn yet.
+  What a burst or a hit does to an actor (`+2A6A8`, `+2D6A9`, `spell_resisted`, effect 04h Fire Dart's damage): not
+  ported; `dart` hits a wall.
+
+## U (`using.rs`; session `use`)
+
+`key_u`: `+25A9E`'s usable items by `+193CA` (`items::usable`), in `panel_list`; `+19427` the item of that row; kinds
+8Fh, 8Dh (+23991, +2393A) not ported; else `item_magic` (+2A4B3) by category: 3, a potion's (+2A559: not ported); 2 with
+hand 0, its charges (+3) pay and the level is DS:7F81's by kind (a table of 4, so kinds above 3 read on); else its
+condition (+6) pays cost / 15 (a kind from 80h: half the cost at level 20), `+2AC2B` as it breaks (not ported).
+**Slot 0's** usable items: item 10 (Resist Shock, effect 0Ah: `+2D217`, not ported), item 13 (Open). `view_click_modes`
+(DS:0DC0 to 0DC8) are the spells' next-click numbers: Open's third is its chance and fourth its level; cast and
+`item_magic` clear all but the fourth first. A click with one set takes a cell (`click_view`: not ported).
+The list's names (`+18CC8`; magic items' `+27CEC`, by hand DS:786A's handlers, `+27DDB`, `+27E0A`) aren't drawn.
+
 ## The tools' traps
 
 - Bash heredocs with quotes or backslashes break in this shell: write a script with the Write tool and run it

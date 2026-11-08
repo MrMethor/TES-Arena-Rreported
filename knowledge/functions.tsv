@@ -40,6 +40,8 @@ ACD.EXE+0A94E	savegame_write	agent		save_screen: moved_position from player_posi
 ACD.EXE+0A9A6	savegame_read	agent		load_screen: SAVEGAME's blocks read (the screen skipped with DS:C995), player_position from moved_position (+0AA2B), the map and floor (+0A72E), liquid_seen FFh, the level's INF again (+0EC03, +0DA8E, +0E5C9)
 ACD.EXE+0AA5D	profile_mark	agent:claude-opus-5-5	0.6	a RET alone, called with AX = 0x64..0x70 between world_loop's steps
 ACD.EXE+0C019	clear_pass_tables	agent:claude-opus-5-5	0.5	zeroes 128 words at DS:D330 and a word in each of 128 6-byte entries at DS:D43C; called after world_loop's wait
+ACD.EXE+0E0CA	moving_light_on	agent:claude-opus-5-5	0.8	the first free of DS:BB0C's 32: x, y, radius; count + 1
+ACD.EXE+0E0F5	moving_light_off	agent:claude-opus-5-5	0.8	count - 1, x 8000h
 ACD.EXE+0E880	load_level	agent:claude-opus-5-5	0.7	opens the level's MIF file and reads its chunks (rrc files cell --file START.MIF: MHDR into level_header, LEVL's NAME, INFO, NUMF, TRIG, LOCK, MAP1, FLOR), from world_loop's start (+0A4ED)
 ACD.EXE+0E930	read_level_chunks	agent:claude-opus-5-5	0.5	reads START.MIF's LEVL sub-chunks for load_level (rrc files cell --file START.MIF)
 ACD.EXE+0EC03	read_inf	agent:claude-opus-5-5	0.8	the level's INF (named by the MIF's INFO): the platforms' heights, the flats' records and kinds, the walls' keywords (DS:E35B), the textures' pages, the sounds and texts; at its end DS:CD2E's tasks (session cell tick 95: rrc watch)
@@ -47,6 +49,7 @@ ACD.EXE+0F06B	inf_number	agent:claude-opus-5-5	0.8	the next number on an INF's l
 ACD.EXE+0F0BC	inf_texture_line	agent:claude-opus-5-5	0.7	a texture's file: its 4 KB textures read into the pages (DS:A868, DS:A86B), DS:A86A one more each; with world_flags2 & 400h an IMG's 1 or a SET's #n skipped unless marked (DS:A29D)
 ACD.EXE+0F22D	inf_flat_line	agent:claude-opus-5-5	0.8	an @FLATS line: the flat's record at flat_base + DS:A86C (its first four bytes 0; Y +0, H +1, N +2, F +3, any other letter +4), its name into the list, DS:A86C + 1
 ACD.EXE+0F478	collide	agent		tries the new position, new x with old y, old x with new y, then the old (+0F60A each): the first free one
+ACD.EXE+0F4EB	position_taken	agent:claude-opus-5-5	0.8	missile_blocked's +0A946: by map_cell, carry when the place can't hold a thing: walls, shut doors, solid flats, a platform's height
 ACD.EXE+0F565	map_cell	agent:claude-opus-5-5	0.85	FS = level_map_segment; tests the word at (BX>>7)*256 + (AX>>7)*2: the cell at x=AX, y=BX
 ACD.EXE+0F57C	move_player	agent:claude-opus-5-5	0.6	world_loop calls it on moved_position between the copies (+0A3B3); the position changes only while walking
 ACD.EXE+0F60A	test_position	agent		for collide: the creatures' cells (far pointer DS:CD6A, +04009) unless E3A1, then the sub-cell (+0F697): 0 free; a wall hit runs +0F76F
@@ -118,14 +121,20 @@ ACD.EXE+2895A	turn_right	agent		player_angle += (zone offset << 8 / width) * tur
 ACD.EXE+28F80	walk	agent		AX (speed) * walk_accel >> 8 along BX (angle), via step_position; walk_accel up 0x20 while move_buttons bit 0, else down 0x40
 ACD.EXE+28FE5	mouse_buttons	agent		update_mouse, then buttons_released from move_buttons and buttons_before (+29001)
 ACD.EXE+295DA	no_spells_icon	agent:claude-opus-5-5	0.8	player_flags | 8 and its icon drawn for a class without the record's +5 bit 20h, unless set (interface_redraw, command_keys +0492C)
+ACD.EXE+29CF0	spell_thrown	agent:claude-opus-5-5	0.8	+28BE2's: the click a spell waits for; by its target: 1 at what was clicked, 3 at a place, 2 and 4 missile_launch; then spell_wait_end
+ACD.EXE+29D9C	spell_wait_end	agent:claude-opus-5-5	0.85	weapon_type, input_flags' low byte back (DS:7DBA), weapon_kind FFh, weapon frame 1Eh, weapon_blocked 0, status_timer 0
 ACD.EXE+29DEA	spell_begin	agent:claude-opus-5-5	0.8	cast's: a free active spell record (spell_slot, DS:7F86, 16h each), its level + 1 at +8, the caster at +4, the spell at +0, DS:0620; spell_target; no target wanted, spell_on_caster at once; else input_flags & FFEFh, DS:0D49 FFh, for a click
 ACD.EXE+29EB4	spell_slot	agent:claude-opus-5-5	0.85	the first active spell record of DS:7F86 (16h each) with +0Ah bit 0 clear, its +0Ah 1
 ACD.EXE+29EC9	spell_target	agent:claude-opus-5-5	0.8	by the spell's target (+24h) and flags (+27h & 80h): none wanted (0 or less) no carry; else carry, DS:061E FFFDh, a status text (DS:7F35, 7F4A or 7F62), +0Ah | 20h, DS:0620, DS:0A21 0, 1 or FFh
 ACD.EXE+29F4C	spell_on_caster	agent:claude-opus-5-5	0.8	DS:0D5C the player's record, DS:0D5A 1, spell_apply
+ACD.EXE+29FD2	missile_launch	agent:claude-opus-5-5	0.85	the first of missiles with life 0: from the place and angle at DS:929E, state +2A5CA's + 0Ch, life 1Eh, light 1F4h, sound 7; session dart
+ACD.EXE+2A131	missiles_step	agent:claude-opus-5-5	0.85	each pass after update_actors: a delay counted, a life counted, two moves of 50 along the angle, each tested (missile_blocked)
+ACD.EXE+2A279	missile_blocked	agent:claude-opus-5-5	0.8	carry: an actor's in its cell (+28CE7) that's an enemy's, or +0F4EB finds the place taken
 ACD.EXE+2A2FB	spell_choose	agent:claude-opus-5-5	0.85	cast_spell's choice: the spells' names (+2A344) one after another into DS:929E; [8036h] 9: sorted (+00B9C) and the panel's list (+25B18), the row mapped through DS:1044; else a list box (+17070); session cast: Fire Dart, Light Heal
 ACD.EXE+2A344	spell_name	agent:claude-opus-5-5	0.85	a spell's name (+34h of its 85-byte record) copied on: 3276:0's SPELLS records, with bit 7 3276:2A80's SPELLSG; prior-art:OpenTESArena ArenaTypes.h SpellData (85 bytes, name at +34h)
 ACD.EXE+2A369	spell_record	agent:claude-opus-5-5	0.85	a spell's record in GS:SI: 3276:0's SPELLS (32), with bit 7 3276:2A80's SPELLSG (128), 85 bytes each; prior-art:OpenTESArena ArenaTypes.h SpellData
 ACD.EXE+2A40F	cast	agent:claude-opus-5-5	0.85	cast_spell's spell cast: refused while silenced (DS:05BE & 200h: 'Silence spell prevents spell casting.'); cost = record +32h / (level + 1), 'Not enough spell points...' (session cast) else taken from the spell points (+20Ah), DS:0F84 the cost, spell_begin
+ACD.EXE+2A5CA	missile_picture	agent:claude-opus-5-5	0.7	by the spell's element: 5, state 5; else the hand's picture (DS:7D49 fire.cfa...) read, spell_shown 0, its frames in DX; a state from DS:7F21
 ACD.EXE+2A631	spell_apply	agent:claude-opus-5-5	0.8	for each of the DS:0D5A targets at DS:0D5C (far pointers): the caster on itself with target 0 or less goes straight on, target 3 not at all, else a resistance check (+2D808, carry: resisted); then spell_effects (+2CDDC)
 ACD.EXE+2CDDC	spell_effects	agent:claude-opus-5-5	0.6	spell_apply's, for each target
 ACD.EXE+2D808	spell_resisted	agent:claude-opus-5-5	0.6	spell_apply's check before the effects: carry skips them

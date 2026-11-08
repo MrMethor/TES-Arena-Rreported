@@ -3,7 +3,6 @@ ACD.EXE+32760	general_spell_records	10880	u8[10880]	agent:claude-opus-5-5	0.9	+2
 ACD.EXE+351E0	own_spell_records	2720	u8[2720]	agent:claude-opus-5-5	0.9	+2A381 reads SPELLS.<save_slot> here (3276:2A80): the player's 32, a number with bit 7; prior-art:OpenTESArena ArenaTypes.h Spells
 ACD.EXE+3BB51	timer_count	2	u16	agent:claude-opus-5-5	0.9	the INT 08h handler at +0018B increments it (18.2 Hz, chained to the BIOS)
 ACD.EXE+3BBA4	player_record	1054	creature	agent		the player's record, as the creatures' (NPCDATA): the attack (+2AA10) takes DS:01A4 as the attacker; hp at +0x59 (DS:1FD), level +6 (DS:1AA), race +4 (7 Argonian: +287BA), items from +0x6E (DS:212)
-ACD.EXE+3BFBE	player_afflictions	2	u16	agent:claude-opus-5-5	0.6	cast refuses with bit 9 ('Silence spell prevents spell casting.'); a spell's effect writes it (+2D143)
 ACD.EXE+3BFC6	week_bonus		u16	agent		added to the chance to hit an NPC (+2AFC1); cleared each week (+016F0)
 ACD.EXE+3BFC8	player_state		u16	agent		0x20: no fatigue (+01687) and no hourly checks (+01627); random encounters clear 0x1000 (+1A204)
 ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
@@ -21,6 +20,7 @@ ACD.EXE+3C020	weapon_blocked		u16	agent		nonzero: the weapon code (+038CE) does 
 ACD.EXE+3C022	held_items	48	u8[48]	agent		+25ED3: a creature woken on a cell whose text is an item holds it: 8 entries of its cell key, the text entry's offset in level_texts and the item; +29B6A gives it when the creature's body is clicked
 ACD.EXE+3C052	player_keys	12	u8[12]	agent		the lock check (ACD.EXE+28D2C) scans these 12 for a lock's key (repne scasb) and marks the one used C5h; C5h is an empty slot; the cell session's ruby key is 0Ah here until the gate
 ACD.EXE+3C420	game_week		u8	agent		game_minutes / 10080, as a byte: a new week clears week_bonus (+016F0)
+ACD.EXE+3C421	spell_aim	1	u8	agent:claude-opus-5-5	0.6	spell_target: 0 to touch (target 1), 1 aimed (2, 4 or flags & 80h), FFh else
 ACD.EXE+3C436	level_file_name	13		agent:claude-opus-5-5	0.7	holds start.mif in the cell session; read at +21CE2 to choose city, town or wilderness by its first letter
 ACD.EXE+3C446	location_province	1	u8	agent:claude-opus-5-5		the current location's record (DS:0A22) +24h: +154C4 sets it to the location's id >> 5 (8 for the Imperial City's, AX 100h); +15428 reads it (8: the Imperial City)
 ACD.EXE+3C447	location_type	1	u8	agent:claude-opus-5-5		the current location's record +25h: +154C4 sets it from +15645 (0 a city-state, 1 a town, 2 a village, by the id's place in its province); 3, a main quest's dungeon (+15428 then +1544C)
@@ -97,6 +97,9 @@ ACD.EXE+43448	pointer		u16[5]	agent:claude-opus-5-5	0.8	the pointer over the 3D 
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
 ACD.EXE+4370D	game_number_text	2	u8[2]	agent:claude-opus-5-5		+15391 sets it to the game number's two decimal digits: 3436h ('64') when the PSP's 64K hold no STA= (+153BC), else from the number (+15418); the image has '00'
+ACD.EXE+437B8	missile_count	2	u16	agent:claude-opus-5-5	0.8	missile_launch + 1; missiles_step - 1 as one is gone or stops, + 1 as it bursts
+ACD.EXE+437BA	spell_input_flags	1	u8	agent:claude-opus-5-5	0.7	spell_begin keeps input_flags' low byte here as a spell waits for its click, spell_wait_end puts it back
+ACD.EXE+437BC	missiles	336	missile[12]	agent:claude-opus-5-5	0.8	missile_launch fills the first with +11h 0, missiles_step moves them, 12 of 1Ch as actors' records; session dart
 ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) runs; 0 and up, +2A718 shows a spell's picture instead
 ACD.EXE+43986	active_spells	176	u8[176]	agent:claude-opus-5-5	0.7	spell_slot's 8 records, 16h each: +0 the spell (far), +4 the caster (far), +8 the level + 1, +0Ah flags (1 used, 20h waits for a target), +14h FFFFh
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
@@ -129,6 +132,8 @@ ACD.EXE+47460	pass_start_count	2	u16	agent:claude-opus-5-5	0.8	world_loop copies
 ACD.EXE+47462	player_position	6	position	agent:claude-opus-5-5	0.8	rrc search cell: changes while walking (ticks 78-88, 104-118, 146-161), not while turning or standing; world_loop step 10 copies it to moved_position, calls move_player, copies it back (+0A3AA..+0A3BE); y stays 60
 ACD.EXE+474AA	near_face_depth		i16	agent:claude-opus-5-5	0.8	the near face's first placed texture column's depth (+0BC94), which projects its edges (+0BD4C); a face that places none takes the last face's (the view's own state, between faces and passes)
 ACD.EXE+4750A	level_number		u8	agent		the dungeon's level: the music (+22EBB) changes when it differs from music_level; wall_hit (+0F791) counts it on the level's exits
+ACD.EXE+4750C	moving_lights	192	u16[96]	agent:claude-opus-5-5	0.8	+0E122 fills it with 8000h; +0E0CA takes the first of 32 of 6 bytes with x 8000h: x, y, radius; missiles carry one (radius 1F4h)
+ACD.EXE+4768C	moving_light_count	2	u16	agent:claude-opus-5-5	0.8	+0E0CA + 1 (at most 20h), +0E0F5 - 1 (not below 0)
 ACD.EXE+4768E	level_light_count		u16	agent:claude-opus-5-5	0.8	how many of the level's lights (x, y, radius, 6 bytes each) follow at DS:BC90: the MIF's LITE chunk (read_level_chunks +0E9D8), or +0081A from the map; +0E12E copies those near the camera after the camera's own light (DS:C3DE)
 ACD.EXE+47D42	level_header	61		agent:claude-opus-5-5	0.7	load_level reads START.MIF's 61-byte MHDR into it (rrc files cell --file START.MIF); prior-art:OpenTESArena save formats (LevelHeader, MIFHEADER, 61 bytes)
 ACD.EXE+47D8E	flat_base		u16	agent		the level's flats start at this record of flat_records (+0FB81 adds it to a flat's index; written by +22014)
