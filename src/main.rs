@@ -51,6 +51,7 @@ mod setup;
 mod sheet_page;
 mod sheet;
 mod sound;
+mod spells;
 mod startup;
 mod status;
 mod template;
@@ -166,6 +167,15 @@ struct Arena {
     /// The logbook, while it shows: the port's own, unmapped.
     #[serde(default)]
     logbook: Option<logbook::Logbook>,
+    /// The spells' records and the last chosen.
+    #[serde(default)]
+    spells: spells::Spells,
+    /// The panel's list box (DS:5AF4): `panel_list_rows`, `panel_list_thumb`.
+    #[serde(default)]
+    panel_list: listbox::ListBox,
+    /// The spell list, while it waits: the port's own, unmapped.
+    #[serde(default)]
+    choosing: Option<spells::Choosing>,
     /// Rest's state between passes (`rest_*`).
     #[serde(default)]
     resting: rest::Resting,
@@ -278,6 +288,8 @@ enum Modal {
     Logbook,
     /// The rest's screens (`rest`, ACD.EXE+15B8E): the choice box's wait (`choice_wait`), the hours' editor's.
     Camp,
+    /// The spell list in the bar's panel (`spell_choose`, ACD.EXE+2A2FB): its wait (`list_wait`).
+    Spells,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -1172,12 +1184,7 @@ impl Arena {
                 None
             }
             commands::Hotkey::Rest => self.rest_key(tick).then_some(Modal::Camp),
-            commands::Hotkey::Cast => {
-                unported(
-                    "a spell cast: the player's spells chosen (+2A2FB) and cast (+2A40F), cast_spell +2598A",
-                );
-                None
-            }
+            commands::Hotkey::Cast => self.cast_key(tick).then_some(Modal::Spells),
             commands::Hotkey::Steal => {
                 // key_p (+25699): "Select target for pilfering..." (DS:5B5C) until cleared, and the next pick steals.
                 self.status = Status {
@@ -1265,6 +1272,7 @@ impl Arena {
             Modal::Sheet => self.sheet_tick(tick),
             Modal::Automap => self.automap_tick(tick),
             Modal::Logbook => self.logbook_tick(tick),
+            Modal::Spells => self.spell_list_tick(tick),
             Modal::Camp => self.camp_tick(tick),
             Modal::World => {
                 unported(
@@ -1375,6 +1383,7 @@ impl Arena {
             (Stage::Game, Modal::Sheet) => "button_wait",
             (Stage::Game, Modal::Automap) => "automap_wait",
             (Stage::Game, Modal::Logbook) => "logbook_wait",
+            (Stage::Game, Modal::Spells) => "list_wait",
             (Stage::Game, Modal::Camp) => self.camp_waits_at(),
             (Stage::Game, Modal::GameMenu) => "click",
         }
@@ -2317,6 +2326,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             let s = scene.settings;
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
             menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
+            return;
+        }
+        // A screen the hotkeys opened that draws what its code drew (the spell list): the pass stops there, before
+        // the compass, the pointer and the view's copy.
+        if scene.modal == Modal::Spells {
+            self.records(scene.drawn, frame);
             return;
         }
         self.after_hotkeys(scene, frame);

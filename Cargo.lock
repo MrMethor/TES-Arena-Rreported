@@ -669,6 +669,7 @@ dependencies = [
  "nuked-opl3",
  "rrc-runtime",
  "tinyaudio",
+ "winapi",
 ]
 
 [[package]]

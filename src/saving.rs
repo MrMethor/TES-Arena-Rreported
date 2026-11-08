@@ -608,9 +608,10 @@ impl Arena {
         self.player.state &= 0xF9FF;
         self.music.level = 0xFF;
         unported(
-            "a load's rest (+2631B: +2F11C, the spells +2A381, the city data +14754, +0E5C9, +0AAA2, the \
+            "a load's rest (+2631B: +2F11C, the city data +14754, +0E5C9, +0AAA2, the \
              wilderness, STATES +29C5C, +00B4F or +00B15, +264EF, a town's +03503)",
         );
+        self.read_spells(n);
         // +263C9: the level's creatures' class.
         self.creature_class();
         // +263EF, or from the main menu DS:BA76's task (+262E5): the world set up for play.

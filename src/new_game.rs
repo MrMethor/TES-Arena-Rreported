@@ -75,7 +75,7 @@ impl Arena {
         crate::calendar::light(&mut self.clock, self.level.noon_light != 0);
         self.weapon.follow_type(self.player.flags);
         self.weather();
-        unported("the spells' files (ACD.EXE+2A381: SPELLS.64, SPELLSG.64)");
+        self.read_spells(self.games.slot);
         self.player.state |= 0x2000;
         // +22014: the start-up's flats read (their pictures the presentation's), the level's after them.
         self.level.flat_base = crate::textures::start_flats() as u16;

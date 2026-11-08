@@ -1,6 +1,9 @@
 # id	name	size	type	provenance	confidence	evidence
+ACD.EXE+32760	general_spell_records	10880	u8[10880]	agent:claude-opus-5-5	0.9	+2A381 reads SPELLSG.<save_slot> here (3276:0): 128 spells of 85 bytes, a number without bit 7; prior-art:OpenTESArena ArenaTypes.h SpellsG
+ACD.EXE+351E0	own_spell_records	2720	u8[2720]	agent:claude-opus-5-5	0.9	+2A381 reads SPELLS.<save_slot> here (3276:2A80): the player's 32, a number with bit 7; prior-art:OpenTESArena ArenaTypes.h Spells
 ACD.EXE+3BB51	timer_count	2	u16	agent:claude-opus-5-5	0.9	the INT 08h handler at +0018B increments it (18.2 Hz, chained to the BIOS)
 ACD.EXE+3BBA4	player_record	1054	creature	agent		the player's record, as the creatures' (NPCDATA): the attack (+2AA10) takes DS:01A4 as the attacker; hp at +0x59 (DS:1FD), level +6 (DS:1AA), race +4 (7 Argonian: +287BA), items from +0x6E (DS:212)
+ACD.EXE+3BFBE	player_afflictions	2	u16	agent:claude-opus-5-5	0.6	cast refuses with bit 9 ('Silence spell prevents spell casting.'); a spell's effect writes it (+2D143)
 ACD.EXE+3BFC6	week_bonus		u16	agent		added to the chance to hit an NPC (+2AFC1); cleared each week (+016F0)
 ACD.EXE+3BFC8	player_state		u16	agent		0x20: no fatigue (+01687) and no hourly checks (+01627); random encounters clear 0x1000 (+1A204)
 ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
@@ -74,6 +77,8 @@ ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22E
 ACD.EXE+403E6	rest_passes	1	u8	agent:claude-opus-5-5		+15EAF and +15D70: incremented each resting pass; at 3 an hour passes (+2917C) and it is 0 again; +15C41 clears it
 ACD.EXE+40B91	class_list_rows	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec (DS:515A, kind 6 of +17074) at +37h: its rows shown (+31CA8: the list's height by the font's), selected (FFFFh none), top, total (the count and +29h)
 ACD.EXE+40BA7	class_list_thumb	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec at +4Dh: the scroll bar's thumb, x, y, width, height (+32205: the bar's, as high as the rows shown of all, at least 3; +323A1 moves it with the top row)
+ACD.EXE+4152B	panel_list_rows	8	u16[4]	agent:claude-opus-5-5	0.8	the panel's list spec DS:5AF4's rows at +37h: shown, selected, top, total, as class_list_rows' (+31CA8)
+ACD.EXE+41541	panel_list_thumb	8	u16[4]	agent:claude-opus-5-5	0.7	the panel's list spec DS:5AF4's bar thumb at +4Dh: x, y, width, height, as class_list_thumb's
 ACD.EXE+416AE	last_spell	1	u8	agent:claude-opus-5-5	0.85	cast_spell: the row of the last spell chosen, FFh none; Shift C or a released right button casts it again
 ACD.EXE+4170D	travel_refusals	101	u8[101]	agent:claude-opus-5-5	0.85	world_map_key's messages: 'You cannot travel from here.' (DS:5D0D), '...when monsters are near...' (DS:5D2A), '...from a boat...' (DS:5D56)
 ACD.EXE+41838	drawn_flat_byte	1	u8	agent		ACD.EXE+25F22: the map's byte under the flat the view's hook was called for, unless creatures are about and awake; +25D73 gives it to woken_flat

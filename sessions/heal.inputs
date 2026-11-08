@@ -1,0 +1,9 @@
+# From the mainload session's end, with spell points and hurt (the scenario's edit): C, the panel's list, Down, Enter:
+# Light Heal cast on the caster (spell_on_caster, +2D318); a click on nothing.
+76000:{keydown c}
+76300:{keyup c}
+78000:{keydown down}
+78300:{keyup down}
+80000:{keydown enter}
+80300:{keyup enter}
+84000:{click 320 80}

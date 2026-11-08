@@ -2,6 +2,34 @@
 # at every tick, and a transplant builds the port's state from them.
 
 [[map]]
+field = "spells.active"
+at = "active_spells"
+
+[[map]]
+field = "panel_list.rows"
+at = "panel_list_rows"
+
+[[map]]
+field = "panel_list.thumb"
+at = "panel_list_thumb"
+
+[[map]]
+field = "spells.own"
+at = "own_spell_records"
+
+[[map]]
+field = "spells.general"
+at = "general_spell_records"
+
+[[map]]
+field = "spells.last"
+at = "last_spell"
+
+[[map]]
+field = "spells.afflictions"
+at = "player_afflictions"
+
+[[map]]
 field = "player.position"
 at = "player_position"
 
