@@ -18,6 +18,8 @@ const TEXT_FAILED: u16 = 0x7BFA;
 /// `+2D2B7`'s, as an attribute's status effect can't be added (DS:83B6).
 const TEXT_REFUSED: u16 = 0x83B6;
 const TEXT_TIMER: u16 = 0x0F;
+/// The flags of `flags2` that ease an element's harm (DS:7D44, by element).
+const ELEMENT_FLAGS: u32 = 0x3BA00 + 0x7D44;
 /// `spell_timers`: bytes for each, the player's and the 8 enemies'.
 const TIMERS_EACH: usize = 0x40;
 const TIMERS: usize = TIMERS_EACH * 9;
@@ -85,6 +87,23 @@ impl Arena {
 
     fn spell_effect(&mut self, effect: u8, sub: u8, n: &Numbers, target: Target) {
         match (effect, sub) {
+            // +2D058: harm, by the spell's element (+26h).
+            (0x04, 0) => {
+                let amount = (self.spell_rolls(n) as i16).wrapping_neg();
+                self.spell_harm(target, amount, usize::from(n.record[0x26]));
+            }
+            // +2D0C0, +2D0CC: stamina's, spell points' (not below 0).
+            (0x04, 1) => {
+                let amount = (self.spell_rolls(n) as i16).wrapping_neg() as u16;
+                let r = self.target(target);
+                r.stamina = r.stamina.wrapping_add(amount);
+            }
+            (0x04, 2) => {
+                let amount = (self.spell_rolls(n) as i16).wrapping_neg() as u16;
+                let r = self.target(target);
+                let left = r.magic.wrapping_add(amount);
+                r.magic = if (left as i16) < 0 { 0 } else { left };
+            }
             // +2CF8C: a shield's points (the record's +41Ch).
             (0x02, 0) => {
                 self.target(target).shield = n.scaled().wrapping_add(n.word(0));
@@ -250,6 +269,125 @@ impl Arena {
         }
     }
 
+    /// `spell_apply` (+2A631) on a target other than the caster: the record free again, its resistance (`spell_resisted`)
+    /// and its effects.
+    pub(crate) fn spell_apply(&mut self, spell: u16, record: &[u8], target: Target, played: &mut Vec<(u8, u16)>) {
+        let level = self.spells.active_free(spell);
+        if self.spell_resisted(record, level, target) {
+            return;
+        }
+        self.harm_played = std::mem::take(played);
+        self.spell_effects(record, level, target);
+        *played = std::mem::take(&mut self.harm_played);
+    }
+
+    /// `spell_resisted` (+2D808): a class 23h's chance (attributes 1 and 2's mean, at most C0h) to take the spell's points
+    /// instead; the record's flags2: 1000h Spell Shield, 400h and 800h by their numbers (+2D916): the last two not ported.
+    fn spell_resisted(&mut self, record: &[u8], level: u16, target: Target) -> bool {
+        let r = self.target(target);
+        let (class, attributes, flags2) = (r.class, r.attributes, r.flags2);
+        if class == 0x23 {
+            let mean = (u16::from(attributes[1]) + u16::from(attributes[2])) >> 1;
+            let chance = mean.min(0xC0) as u8;
+            if (self.random.word() as u8) < chance {
+                let cost = u16::from_le_bytes([record[0x32], record[0x33]]);
+                let r = self.target(target);
+                let got = cost / (u16::from(r.level) + 1);
+                r.magic = r.magic.wrapping_add(got).min(r.max_magic);
+                return true;
+            }
+        }
+        if flags2 & 0x1C00 == 0 {
+            return false;
+        }
+        let _ = level;
+        unported("a target's Spell Shield, Mirror or 400h against a spell (ACD.EXE+2D86A)");
+        false
+    }
+
+    /// `+2D06B`: harm: its shield first (`+2A93F`), its element (`+2A825`), then health (and flags 80h's most, on a record
+    /// without 4000h); health's most kept; a creature's end (`+2B0B0`), the player's (`+2D0A5`).
+    fn spell_harm(&mut self, target: Target, amount: i16, element: usize) {
+        let r = self.target(target);
+        let mut left = amount.unsigned_abs();
+        if r.flags & 0x1000 == 0 && r.shield != 0 {
+            let shield = r.shield as i16;
+            let after = shield.wrapping_sub(left as i16);
+            if after < 0 {
+                r.shield = 0;
+                left = after.unsigned_abs();
+            } else {
+                r.shield = after as u16;
+                left = 0;
+            }
+        }
+        let signed = if amount < 0 { (left as i16).wrapping_neg() } else { left as i16 };
+        let roll = self.random_for_element(target, signed, element);
+        let chance = if element < 5 { self.element_chance(target, element) } else { 0 };
+        let r = self.target(target);
+        let by = elemental(r, signed, element, roll, chance) as u16;
+        if r.flags & 0x80 != 0 && r.flags & 0x4000 == 0 {
+            r.max_hp = r.max_hp.wrapping_add(by);
+        }
+        r.hp = r.hp.wrapping_add(by);
+        if (r.hp as i16) > (r.max_hp as i16) {
+            r.hp = r.max_hp;
+        }
+        match target {
+            Target::Player => {
+                self.interface_stale = true;
+                if (self.player.record.hp as i16) <= 0 {
+                    unported("the player's death by a spell (ACD.EXE+26B14)");
+                }
+            }
+            Target::Enemy(i) => self.creature_harmed(i),
+        }
+    }
+
+    /// `+2A825`'s roll comes only if the element's in range and the harm isn't taken by the attribute first.
+    fn random_for_element(&mut self, target: Target, amount: i16, element: usize) -> u8 {
+        let r = self.target(target);
+        let resist = i16::from(r.attributes[2]) / 0x1A;
+        let reduced = if amount < 0 { amount.wrapping_add(resist) } else { amount.wrapping_sub(resist) };
+        let through = if amount < 0 { reduced < 0 } else { reduced > 0 };
+        if through && element < 5 { self.random.percent() as u8 } else { 0 }
+    }
+
+    /// `+2B0B0`, on a creature: its end at no health left (`Attack::kill`), else nothing (a soul gem's not ported).
+    fn creature_harmed(&mut self, enemy: usize) {
+        if self.player.record.flags2 & 2 != 0 {
+            unported("Sanctuary's end as a creature is harmed (ACD.EXE+2D11A)");
+        }
+        let actor = 15 + enemy;
+        let Some(defender) = self.actors.get(actor).map(|a| usize::from(a.data / 1054)) else {
+            return;
+        };
+        let dead = self.creatures.as_deref().and_then(|c| c.get(defender)).is_some_and(|c| (c.hp as i16) <= 0);
+        if !dead {
+            if self.player.flags & 0x40 != 0 {
+                unported("a soul gem (ACD.EXE+2B1B4)");
+            }
+            return;
+        }
+        let mut played = std::mem::take(&mut self.harm_played);
+        crate::attack::Attack {
+            player: &mut self.player.record,
+            player_flags: &mut self.player.flags,
+            creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
+            actors: &mut self.actors,
+            hit_effects: &mut self.hit_effects,
+            random: &mut self.random,
+            attack_cooldown: &mut self.weapon.attack_cooldown,
+            weapon_type: self.weapon.r#type,
+            week_bonus: self.player.week_bonus,
+            flats: (self.level.flat_base, &self.level.file_name),
+            played: &mut played,
+            cell: self.player.cell,
+        }
+        .kill(defender, actor);
+        self.harm_played = played;
+    }
+
     /// `+2D611`'s form: the flag, how much at `at` + 2, how long at `at`.
     fn spell_kept(&mut self, n: &Numbers, target: Target, flag: u16, at: usize) {
         self.target(target).flags2 |= flag;
@@ -284,7 +422,10 @@ impl Arena {
     fn target(&mut self, target: Target) -> &mut Creature {
         match target {
             Target::Player => &mut self.player.record,
-            Target::Enemy(i) => &mut self.creatures.get_or_insert_with(Vec::new)[i],
+            Target::Enemy(i) => {
+                let at = usize::from(self.actors[15 + i].data / 1054);
+                &mut self.creatures.get_or_insert_with(Vec::new)[at]
+            }
         }
     }
 
@@ -312,6 +453,51 @@ impl Arena {
             timer: TEXT_TIMER,
         };
     }
+}
+
+/// `+2A825`: harm less the third attribute / 26, nothing if it takes it all; with `roll` below the element's chance (+60h
+/// on) through whole, else half, or none on the races and flags that shield from it; then what creatures' races do with
+/// an element (a record with flags 1000h): race 11h twice fire's, 12h half fire and cold and twice shock, 13h half fire and
+/// cold and heals by shock.
+fn elemental(r: &Creature, amount: i16, element: usize, roll: u8, chance: u8) -> i16 {
+    let resist = i16::from(r.attributes[2]) / 0x1A;
+    let mut harm = if amount < 0 { amount.wrapping_add(resist) } else { amount.wrapping_sub(resist) };
+    if (amount < 0 && harm >= 0) || (amount >= 0 && harm <= 0) {
+        return 0;
+    }
+    if element >= 5 {
+        return harm;
+    }
+    let creature = r.flags & 0x1000 != 0;
+    let shields = !creature && ((r.race == 2 && element == 1) || (r.race == 0 && element == 4));
+    let mask = rrc_runtime::original::program().bytes(ELEMENT_FLAGS + element as u32, 1)[0];
+    let flagged = r.flags2 as u8 & mask != 0;
+    if roll < chance {
+        if shields {
+            return harm >> 1;
+        }
+        if flagged {
+            harm >>= 1;
+        }
+    } else {
+        harm >>= 1;
+        if shields {
+            return 0;
+        }
+        if flagged {
+            harm = 0;
+        }
+    }
+    if creature {
+        harm = match (r.race, element) {
+            (0x11, 0) => harm.wrapping_mul(2),
+            (0x12, 0 | 1) | (0x13, 0 | 1) => harm >> 1,
+            (0x12, 3) => harm.wrapping_mul(2),
+            (0x13, 3) => harm.wrapping_neg(),
+            _ => harm,
+        };
+    }
+    harm
 }
 
 /// `spell_durations` (+2D769) on a record and its `spell_timers`: for each bit of `flags2`, 4 bytes a bit: set, its

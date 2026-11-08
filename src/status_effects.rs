@@ -271,7 +271,7 @@ impl Arena {
             self.player.record.attributes[i] = value as u8;
         }
         crate::items::derive(&mut self.player.record);
-        self.record_levels();
+        self.player_levels();
         // Spell points, then stamina, then health.
         let by = self.status_word(part + 0x10) as i16;
         if by != 0 {
@@ -313,31 +313,80 @@ impl Arena {
         }
         moved == reached
     }
+}
 
-    /// `+26C29`: what a record's level and class give (+60h to +64h): by the level's band (a band each 3 levels, of 7)
-    /// and the class's group (a sixth, thirds of 0, 7 and 13 on).
-    fn record_levels(&mut self) {
-        let r = &self.player.record;
-        let mut group = u32::from(r.class & 0x1F);
-        if r.flags & 0x1000 != 0 {
-            group = 0;
-        }
-        let (mut level, mut band) = (0u8, 0u32);
-        while band < 7 && r.level > level {
-            level = level.wrapping_add(3);
-            band += 1;
-        }
-        if group > 6 {
+/// `+26C29`: which of the tables' rows a record's level and class take: by the level's band (a band each 3 levels, of 7) and
+/// the class's group (flags 1000h the first; a sixth band on past class 6, another past 0Ch). Its tables are at offsets
+/// 47D2h, 47EAh and 4802h **in DS as it finds it, the record's own segment**: the program's tables are at 3276:47D2, so
+/// the player's come from the data segment and a creature's from what follows its records in memory: a bug.
+fn levels_row(r: &crate::Creature) -> usize {
+    let mut group = u32::from(r.class & 0x1F);
+    if r.flags & 0x1000 != 0 {
+        group = 0;
+    }
+    let (mut level, mut band) = (0u8, 0usize);
+    while band < 7 && r.level > level {
+        level = level.wrapping_add(3);
+        band += 1;
+    }
+    if group > 6 {
+        band += 6;
+        if group > 0x0C {
             band += 6;
-            if group > 0x0C {
-                band += 6;
+        }
+    }
+    band
+}
+
+impl Arena {
+    /// `+26C29` on the player: +60h, +61h, +63h the first table's, +62h the second's (0 for class 0Fh), +64h the third's;
+    /// all but `resistance` carried with the record.
+    pub(crate) fn player_levels(&mut self) {
+        let row = levels_row(&self.player.record);
+        let table = |at: u32| rrc_runtime::original::program().bytes(DS + at + row as u32, 1)[0];
+        let (a, b, c) = (table(0x47D2), table(0x47EA), table(0x4802));
+        for (at, value) in [(0x60, a), (0x61, a), (0x63, a), (0x64, c)] {
+            self.saved.set_engine_byte(0x01A4 + at, value);
+        }
+        self.player.record.resistance = if self.player.record.class == 0x0F { 0 } else { b };
+    }
+
+    /// An element's chance of a record (+60h on, by the element): `resistance` the third.
+    pub(crate) fn element_chance(&self, target: crate::spell_effects::Target, element: usize) -> u8 {
+        match target {
+            crate::spell_effects::Target::Player => {
+                if element == 2 {
+                    return self.player.record.resistance;
+                }
+                self.saved.engine_byte(0x01A4 + 0x60 + element)
+            }
+            crate::spell_effects::Target::Enemy(i) => {
+                let record = usize::from(self.actors[15 + i].data / 1054);
+                if element == 2 {
+                    return self.creatures.as_deref().and_then(|c| c.get(record)).map_or(0, |c| c.resistance);
+                }
+                self.saved.enemies.get(record * 1054 + 0x60 + element).copied().unwrap_or(0)
             }
         }
-        let table = |at: u32| rrc_runtime::original::program().bytes(DS + at + band, 1)[0];
-        let (a, b) = (table(0x47D2), table(0x47EA));
-        let is_0f = r.class == 0x0F;
-        let r = &mut self.player.record;
-        r.resistance = if is_0f { 0 } else { b };
-        let _ = a;
+    }
+}
+
+/// `+150DF`'s `+26C29` on a creature made: +60h, +61h, +63h from what memory holds after the creatures' records
+/// (`creature_table`, carried from the original where a comparison starts: from power-on the port doesn't have it);
+/// `record_derive` then overwrites +62h and +64h (+64h, +43h's low byte: the third attribute's).
+pub(crate) fn creature_levels(carried: &mut [u8], table: &[u8], record: usize, c: &crate::Creature) {
+    let row = levels_row(c);
+    let a = table.get(row).copied();
+    if a.is_none() {
+        unported("a creature's elements from the memory after the records (ACD.EXE+26C5D), from power-on");
+    }
+    let a = a.unwrap_or(0);
+    let low = (0x80 - i16::from(c.attributes[2])) as u8;
+    let at = record * 1054;
+    if let Some(bytes) = carried.get_mut(at + 0x60..at + 0x65) {
+        bytes[0] = a;
+        bytes[1] = a;
+        bytes[3] = a;
+        bytes[4] = low;
     }
 }

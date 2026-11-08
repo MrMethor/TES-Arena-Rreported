@@ -94,6 +94,14 @@ impl Missiles {
         self.lights = vec![FREE; LIGHT_WORDS];
     }
 
+    /// `+292BE`, in the command keys: with no missile flying, no moving light.
+    pub(crate) fn lights_quiet(&mut self) {
+        if self.count == 0 {
+            self.light_count = 0;
+            self.lights_off();
+        }
+    }
+
     /// `+0E0CA`: a free moving light: its DS offset (the count's value when all 32 are taken, as the original's SI).
     fn light_on(&mut self, x: u16, y: u16, radius: u16) -> u16 {
         if self.light_count == 0x20 {
@@ -352,19 +360,21 @@ impl Arena {
         m.angle = 0xFFFF;
         let spell = m.spell;
         self.missiles.count = self.missiles.count.wrapping_add(1);
-        self.missile_struck(spell);
+        self.missile_struck(spell, played);
     }
 
-    /// `+2A6A8`: what it struck: none, nothing; an actor (an enemy's, by `missile_hit`) its spell's effects
-    /// (`spell_apply`): not ported yet, no session's missile strikes one.
-    fn missile_struck(&mut self, spell: u16) {
-        let record = self.spells.active_record(spell);
+    /// `+2A6A8`: what it struck: none, nothing; an enemy (by `missile_hit`) its spell's effects (`spell_apply`). The
+    /// spells on all around aren't ported.
+    fn missile_struck(&mut self, spell: u16, played: &mut Vec<(u8, u16)>) {
+        let record = self.spells.active_record(spell).to_vec();
         if matches!(record.get(TARGET), Some(3 | 4)) {
             unported("a spell's burst on all around (ACD.EXE+2D6A9)");
             return;
         }
-        if self.missile_hit != NONE && self.missile_hit >= FIRST_ENEMY {
-            unported("a missile striking an actor (ACD.EXE+2A6CA, spell_apply)");
+        if self.missile_hit == NONE || self.missile_hit < FIRST_ENEMY {
+            return;
         }
+        let enemy = usize::from(self.missile_hit - FIRST_ENEMY);
+        self.spell_apply(spell, &record, crate::spell_effects::Target::Enemy(enemy), played);
     }
 }

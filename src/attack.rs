@@ -203,7 +203,7 @@ impl Attack<'_> {
 
     /// The kill (ACD.EXE+2B106 and ACD.EXE+2B0B0): the creature drops its items, is marked dead (its
     /// actor's state C5h), and the player gains its experience.
-    fn kill(&mut self, defender: usize, actor: usize) {
+    pub(crate) fn kill(&mut self, defender: usize, actor: usize) {
         let target = &mut self.creatures[defender];
         if target.flags & 0x80 == 0 && target.flags & 0x100 != 0 {
             return;

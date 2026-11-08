@@ -1,0 +1,42 @@
+description = "from dungeon's tick 440, a scenario's caster: Fire Dart at the rat ahead"
+inputs = "strike.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491877
+
+[trace]
+hash = "11bd24cfb3e0eab162f66b38093b17ce428a1481c4e47833ecb3947cc90cfe25"
+run = "b146c7c151a371ddfa3d238e1b54aee75186fb2b3ab8fdc91e256e7eba6df443"
+ticks = 58
+clockwork = "0.1.0"
+memory = "7220abe9a033c059cbba8cb22c5c6314bc70cce41c2e2b7c8dd7a2b10cf4cb01"
+identity = "540387c5f9dbebc2cf1ae9e185c674ca7faa5be7020fb4b8474423792b6133b6"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 500
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    61,
+    62,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

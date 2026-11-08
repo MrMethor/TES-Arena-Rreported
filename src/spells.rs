@@ -59,6 +59,9 @@ pub struct Spells {
     /// `own_spell_records`, the player's (3276:2A80).
     #[serde(default)]
     pub own: Vec<u8>,
+    /// `creature_table`: what memory holds after the creatures' records, where `+26C29` looks (`status_effects.rs`).
+    #[serde(default)]
+    pub creature_table: Vec<u8>,
     /// `known_spells`: the player's spells (the record's +871 on, `spells` their count).
     #[serde(default)]
     pub known: Vec<u8>,
@@ -115,6 +118,15 @@ impl Spells {
             None => (&self.general, place),
         };
         records.get(place..place + RECORD).unwrap_or(&[])
+    }
+
+    /// Its level + 1 (+8), and it's free again (+2A631: +0Ah bit 0).
+    pub(crate) fn active_free(&mut self, active: u16) -> u16 {
+        let Some(at) = self.active_at(active) else {
+            return 1;
+        };
+        self.active[at + 0x0A] &= 0xFE;
+        u16::from_le_bytes([self.active[at + 8], self.active[at + 9]])
     }
 
     /// Its flags (+0Ah).

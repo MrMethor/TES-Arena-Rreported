@@ -58,6 +58,8 @@ impl Arena {
             woken_flat: &mut self.woken_flat,
             drawn_flat_byte: &mut self.drawn_flat_byte,
             view,
+            carried: &mut self.saved.enemies,
+            creature_table: &self.spells.creature_table,
         }
         .encounter(kind, &quests);
     }

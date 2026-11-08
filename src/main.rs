@@ -189,6 +189,9 @@ struct Arena {
     /// `fall_held` (DS:E39F): nonzero, the player doesn't fall.
     #[serde(default)]
     fall_held: u8,
+    /// The sounds a spell's harm makes as it runs (a kill's): the port's own, unmapped.
+    #[serde(default)]
+    harm_played: Vec<(u8, u16)>,
     /// The minute asked for the status effects' step: the port's own, unmapped.
     #[serde(default)]
     status_due: bool,
@@ -768,6 +771,8 @@ impl Arena {
                 woken_flat: &mut self.woken_flat,
                 drawn_flat_byte: &mut self.drawn_flat_byte,
                 view,
+                carried: &mut self.saved.enemies,
+                creature_table: &self.spells.creature_table,
             }
             .flat_drawn(x, y, number, cell);
         }
@@ -1582,6 +1587,7 @@ impl Arena {
         if std::mem::take(&mut self.status_due) {
             self.status_effects_step();
         }
+        self.missiles.lights_quiet();
         self.shake.advance(self.flags.world2);
         // +04C83: the interface drawn again if a screen closed over it.
         if std::mem::take(&mut self.interface_stale) {

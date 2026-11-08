@@ -831,3 +831,8 @@ at = "status_timer"
 [[ignore]]
 at = "status_text_segment"
 note = "status_text's segment: every writer puts the data segment there"
+
+[[carry]]
+field = "spells.creature_table"
+at = "ACD.EXE+6EB32"
+type = "u8[24]"

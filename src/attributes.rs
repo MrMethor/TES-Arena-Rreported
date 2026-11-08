@@ -285,7 +285,8 @@ impl Arena {
         let carried = [
             (0x5F, ((u16::from(a[2].wrapping_add(a[5])) + 0x200) / 0x400) as u8),
             (0x6A, ((u16::from(a[0].wrapping_add(a[1])) + 0x400) / 0x800) as u8),
-            (0x64, r.magic_defence as u8),
+            // +12D86: the percent of the magic defence (+43h).
+            (0x64, crate::items::percent(r.magic_defence) as u8),
         ];
         r.stamina = (u16::from(a[0]) + u16::from(a[5])) << 6;
         r.resistance = percent_up(u16::from(a[5] >> 2)) as u8;

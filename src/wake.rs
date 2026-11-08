@@ -41,6 +41,9 @@ pub struct Waking<'a> {
     pub drawn_flat_byte: &'a mut u8,
     /// `moved_position` while the view draws: the view's position, 14 units behind the player.
     pub view: (u16, u16),
+    /// What's carried of the creatures' records, and what memory holds after them (`status_effects.rs`).
+    pub carried: &'a mut Vec<u8>,
+    pub creature_table: &'a [u8],
 }
 
 /// A table's byte, word or double word at `offset` of the data segment (or segment 3276h).
@@ -249,6 +252,7 @@ impl Waking<'_> {
         c.attributes.copy_from_slice(attributes);
         c.base_attributes.copy_from_slice(attributes);
         self.stats(&mut c);
+        crate::status_effects::creature_levels(self.carried, self.creature_table, record, &c);
         c.damage_low = byte(DS, 0x2D8A + 2 * b);
         c.damage_high = byte(DS, 0x2D8B + 2 * b);
         let low = word(0x2CB2 + 4 * b);
