@@ -51,6 +51,26 @@ impl Compass {
     }
 }
 
+/// `+28E12`, at `input_frame`'s end: what a place spell's clicks left say (`view_click_modes`' first word, else its
+/// second), its format by the word's sign: "Create walls : %d" (DS:7A7E), "Destroy walls : %d" (DS:7A90), "Create
+/// floors : %d" (DS:7AA3), "Destroy floors : %d" (DS:7AB6). It's formatted into DS:1044, which nothing maps; the
+/// program draws it in DS:102C's font at (BEh, 2) in 70h, then at (BDh, 2) in 9Fh. None when both are 0.
+pub fn place_clicks(modes: [u16; 2]) -> Option<Vec<u8>> {
+    let (count, formats) = match modes {
+        [0, 0] => return None,
+        [0, floors] => (floors as i16, (0x7AA3, 0x7AB6)),
+        [walls, _] => (walls as i16, (0x7A7E, 0x7A90)),
+    };
+    let at = if count < 0 { formats.1 } else { formats.0 };
+    let bytes = rrc_runtime::original::program().bytes(0x3BA00 + at, 24);
+    let format = &bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len())];
+    // The format ends in "%d", and a word's negative is its own at 8000h, which %d shows as it is.
+    let shown = format.strip_suffix(b"%d").unwrap_or(format);
+    let mut text = shown.to_vec();
+    text.extend(count.wrapping_abs().to_string().bytes());
+    Some(text)
+}
+
 /// The keys' pictures (DS:4361, `keys.cif`, which +22B31 reads whole: not decoded): twelve, each a 12-byte
 /// header (+4 its width, +6 its height, +0Ah its pixels' size) and its pixels, stored.
 #[derive(Default)]

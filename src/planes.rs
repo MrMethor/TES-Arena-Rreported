@@ -97,6 +97,11 @@ impl Planes<'_> {
                 least = level_table(0);
                 break;
             };
+            if half == 0 {
+                crate::unported(
+                    "a light of radius below 2: the original divides by zero and stops (ACD.EXE+0DDDA)",
+                );
+            }
             let level = (u32::from(past) * 13 / u32::from(half.max(1))) as u16;
             if level > 13 {
                 continue;

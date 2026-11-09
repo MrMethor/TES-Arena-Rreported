@@ -62,9 +62,10 @@ impl Arena {
         let cell = self
             .map
             .as_deref()
-            .and_then(|m| m.get(at))
-            .copied()
-            .unwrap_or(0);
+            .and_then(|m| m.get(at)) .copied() .unwrap_or_else(|| {
+ crate::unported("the floor's step past the map: the original reads on in its segment (ACD.EXE+0F5A4)");
+ 0
+ });
         let mut water = false;
         if z >= GROUND && cell != 0 {
             if (cell >> 8) as u8 == cell as u8 {
@@ -76,9 +77,10 @@ impl Arena {
             let floor = self
                 .floor
                 .as_deref()
-                .and_then(|f| f.get(at))
-                .copied()
-                .unwrap_or(0);
+                .and_then(|f| f.get(at)) .copied() .unwrap_or_else(|| {
+ crate::unported("the floor's step past the floor's layer: the original reads on in its segment (ACD.EXE+0F5A4)");
+ 0
+ });
             if floor < self.level.floor_limit || (self.flags.world2 & 1 != 0 && z <= 0x3E) {
                 self.floor_state.target = GROUND;
             } else if floor.wrapping_sub(FRAME) == DRY {

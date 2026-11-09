@@ -44,7 +44,7 @@ pub fn entry(key: u16) -> Option<Vec<u8>> {
 
 impl Arena {
     /// `+1BF3E`'s pick: a roll of `+06EEE` from 0 below the count of the text's `&`s (so its last part is never
-    /// picked, a quirk; none, a division by zero: not ported), and that part.
+    /// picked, quirk `template_last_part_unpicked`; none, a division by zero: not ported), and that part.
     pub(crate) fn template_variant(&mut self, key: u16) -> Vec<u8> {
         let Some(text) = entry(key) else {
             unported("a template the file hasn't (ACD.EXE+1BD2E)");
@@ -57,7 +57,12 @@ impl Arena {
             );
             return text;
         }
-        let pick = self.random.range(0, marks);
+        let parts = if rrc_runtime::keeps("template_last_part_unpicked") {
+            marks
+        } else {
+            marks + 1
+        };
+        let pick = self.random.range(0, parts);
         text.split(|&b| b == b'&')
             .nth(usize::from(pick))
             .unwrap_or(&[])

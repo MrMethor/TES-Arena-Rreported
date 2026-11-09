@@ -50,6 +50,8 @@ pub struct Creatures<'a> {
     /// `held_items` and `woken_flat` (`wake.rs`): a creature put back into its flat gives its item back.
     pub held_items: &'a mut [u8],
     pub woken_flat: u8,
+    /// Which flat each enemy woke from: the port's own, for the fix of `flat_back_last_woken`.
+    pub flats_woken: &'a [u8; 8],
     /// `world_frame_count`, this pass's.
     pub frames: u16,
     /// The view's position as the last pass left it, and the player's height.
@@ -279,8 +281,8 @@ impl Creatures<'_> {
     }
 
     /// ACD.EXE+024BE. Its choice between the two side steps measures each one's own coordinates (the
-    /// distance routine takes only AX and BX), not their distance to the view; and with both blocked the
-    /// creature lands at (6000h, 6000h).
+    /// distance routine takes only AX and BX), not their distance to the view (quirk `side_step_own_coordinates`);
+    /// and with both blocked the creature lands at (6000h, 6000h).
     fn step_toward(&mut self, i: usize) -> (u16, u16) {
         let heading = self.actors[i].angle;
         let (at, blocked) = self.step(i, heading);
@@ -299,7 +301,15 @@ impl Creatures<'_> {
                 *side = at;
             }
         }
-        let chosen = if distance(sides[0].0, sides[0].1) < distance(sides[1].0, sides[1].1) {
+        let view = self.view;
+        let measure = |s: (u16, u16)| {
+            if rrc_runtime::keeps("side_step_own_coordinates") {
+                distance(s.0, s.1)
+            } else {
+                distance(s.0.wrapping_sub(view.0), s.1.wrapping_sub(view.1))
+            }
+        };
+        let chosen = if measure(sides[0]) < measure(sides[1]) {
             sides[0]
         } else {
             sides[1]
@@ -549,7 +559,7 @@ impl Creatures<'_> {
             // ACD.EXE+2AB07: the blow's sound (0Ah), at the player's cell.
             self.played.push((0x0A, self.player.cell));
             let damage = if attacker.flags & 0x1000 != 0 {
-                self.disease(&attacker);
+                self.disease(&attacker, blow);
                 self.random.range(
                     u16::from(attacker.damage_low),
                     u16::from(attacker.damage_high),
@@ -558,7 +568,7 @@ impl Creatures<'_> {
                 unported("an NPC's blow (ACD.EXE+2AB39)");
                 0
             };
-            self.armour_worn(blow, damage);
+            self.armour_worn(blow, damage, &attacker);
             self.shake.begin(damage);
             // ACD.EXE+2A93F: a shield spell takes the blow first.
             let p = &mut self.player.record;
@@ -585,7 +595,7 @@ impl Creatures<'_> {
 
     /// `+2AE7E`: a blow at a place wears the worn shield (classes 7 to 10, its table DS:5DC5 by the place at bit 7), or else
     /// the worn armour of the place's class.
-    fn armour_worn(&mut self, place: u16, damage: u16) {
+    fn armour_worn(&mut self, place: u16, damage: u16, attacker: &Creature) {
         use crate::items::{category, class_word};
         let items = &self.player.record.items;
         let present = items
@@ -610,19 +620,20 @@ impl Creatures<'_> {
         let Some(at) = covering.map(|(_, at)| at).or_else(|| worn(place)) else {
             return;
         };
-        self.item_worn(at, damage);
+        self.item_worn(at, damage, attacker);
     }
 
     /// `+2AB8C`: an item takes a blow on its condition (+6): by the creature in the first record: races 11h to 13h and
     /// from 14h, unless the item's material stands up to them, take only what they are; else the blow, doubled for 7 races
     /// (DS:8298) on material 2, by the material's table (DS:8276, without `player_flags` 20h); half for a kind from 80h. At
-    /// 0, or past C350h, it's broken.
-    fn item_worn(&mut self, at: usize, damage: u16) {
-        let first = self
-            .creatures
-            .first()
-            .filter(|c| c.flags & 0x1000 != 0)
-            .map(|c| c.race);
+    /// 0, or past C350h, it's broken. The first record's race, not the attacker's: quirk `checks_read_record_0`.
+    fn item_worn(&mut self, at: usize, damage: u16, attacker: &Creature) {
+        let first = if rrc_runtime::keeps("checks_read_record_0") {
+            self.creatures.first()
+        } else {
+            Some(attacker)
+        };
+        let first = first.filter(|c| c.flags & 0x1000 != 0).map(|c| c.race);
         let program = rrc_runtime::original::program();
         let item = &self.player.record.items[at];
         let (magic, material) = (item.flags & 1 != 0, item.material);
@@ -677,7 +688,7 @@ impl Creatures<'_> {
 
     /// ACD.EXE+2AD6D: a monster's bite may poison or sicken: its race's chance (DS:2DE6), then the
     /// player's resistance.
-    fn disease(&mut self, attacker: &Creature) {
+    fn disease(&mut self, attacker: &Creature, blow: u16) {
         let chance = if attacker.race == 0x16 {
             5
         } else {
@@ -716,8 +727,22 @@ impl Creatures<'_> {
         }
         if !immune && p.class != 0x0F && roll < p.resistance {
             // +2AE21 looks for a worn item at the blow's place with +18D89's category 4, of which there is none (a
-            // category is 0 to 3): so no armour (DS:8298's races) ever protects. A disease by the race's list.
+            // category is 0 to 3): so no armour (DS:8298's races) ever protects (quirk `armour_never_stops_disease`).
+            // A disease by the race's list.
             let program = rrc_runtime::original::program();
+            if !rrc_runtime::keeps("armour_never_stops_disease") {
+                use crate::items::{category, class_word};
+                let items = &self.player.record.items;
+                let worn = items.iter().take(40).any(|i| {
+                    i.flags & 0x40 != 0
+                        && i.flags & 0x80 != 0
+                        && class_word(i.kind) == blow
+                        && category(i) == 0
+                });
+                if worn && program.bytes(DS + 0x8298, 7).contains(&attacker.race) {
+                    return;
+                }
+            }
             let Some(row) = program
                 .bytes(DS + 0x82BB, 4)
                 .iter()
@@ -752,7 +777,8 @@ impl Creatures<'_> {
     /// ACD.EXE+025CE: creature `i`, out of range, back into a flat while creatures are awake: the enemies
     /// in use counted again (ACD.EXE+025AD, the later ones of this pass counted once more as they come), the
     /// item it held back on its cell's text, and a flat in the map at its cell or the first free one next to
-    /// it (ACD.EXE+02675): the last woken flat's (`woken_flat`), whatever flat it woke from (a quirk).
+    /// it (ACD.EXE+02675): the last woken flat's (`woken_flat`), whatever flat it woke from (quirk
+    /// `flat_back_last_woken`).
     fn back_into_flat(&mut self, i: usize) {
         if self.player.state & 0x1000 != 0 && self.actors[i].state != 0xC5 {
             self.counts.enemies_in_use = self.actors[ENEMIES..]
@@ -790,7 +816,17 @@ impl Creatures<'_> {
                 }
             };
             if placed {
-                self.map[usize::from(cell >> 1)] = 0x8200 | u16::from(self.woken_flat);
+                let own = self
+                    .flats_woken
+                    .get(i.wrapping_sub(ENEMIES))
+                    .copied()
+                    .unwrap_or(0);
+                let flat = if rrc_runtime::keeps("flat_back_last_woken") || own == 0 {
+                    self.woken_flat
+                } else {
+                    own
+                };
+                self.map[usize::from(cell >> 1)] = 0x8200 | u16::from(flat);
             }
         }
         self.retire(i);

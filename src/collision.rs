@@ -64,11 +64,15 @@ impl Collider<'_> {
     /// `collide` (ACD.EXE+0F478): the first free of the new position, the new x with the old y and the
     /// old x with the new y; else the old position.
     pub fn collide(&self, new: (u16, u16), old: (u16, u16)) -> (u16, u16) {
-        // test_position checks the creatures with AX and BX as the test before left them (a quirk): the
+        // test_position checks the creatures with AX and BX as the test before left them (quirk
+        // `collision_stale_registers`): the
         // new position for the first candidate, then the grid's value and the sub-cell, which no
         // creature's cell matches; after a creature stopped one, AX | 1 and BX, the same cell again.
         let mut registers = new;
         for candidate in [new, (new.0, old.1), (old.0, new.1)] {
+            if !rrc_runtime::keeps("collision_stale_registers") {
+                registers = candidate;
+            }
             match self.test(candidate, old, &mut registers) {
                 Test::Free => return candidate,
                 Test::Stopped => return old,
@@ -199,9 +203,10 @@ impl Collider<'_> {
                 let offset = at.wrapping_add(n[2] as u16);
                 let cell = self
                     .floor
-                    .get(usize::from(offset >> 1))
-                    .copied()
-                    .unwrap_or(0);
+                    .get(usize::from(offset >> 1)) .copied() .unwrap_or_else(|| {
+ crate::unported("a cell past the floor's layer: the original reads on in its segment (ACD.EXE+0FB81)");
+ 0
+ });
                 if cell < self.level.floor_limit {
                     stamp_shape(&mut grid, FULL, n[0], n[1], 9 - i as u8);
                 }

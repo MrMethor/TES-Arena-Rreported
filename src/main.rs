@@ -189,11 +189,14 @@ struct Arena {
     pending_cast: Option<missiles::PendingCast>,
     #[serde(skip)]
     cast_place: (u16, i16, u16),
-    #[serde(skip)]
+    #[serde(default)]
     status_own: (u16, Vec<u8>),
     /// An item a blow on the player broke, for `item_breaks` after the actors.
     #[serde(skip)]
     broken_item: Option<usize>,
+    /// Which flat each enemy woke from: the port's own, for the fix of `flat_back_last_woken`.
+    #[serde(default)]
+    flats_woken: [u8; 8],
     /// The floor under the player: `floor.rs`.
     #[serde(default)]
     floor_state: floor::FloorStep,
@@ -251,6 +254,9 @@ struct Arena {
     /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
     #[serde(default)]
     gauges: [u16; 6],
+    /// The place spell's clicks left as `input_frame` showed them at its end (+28E12): the scene's, unmapped.
+    #[serde(default)]
+    place_clicks: [u16; 2],
     /// The map's and floor's cells the pass changed from its view's start on (the view's door steps, the
     /// pick taking an item, a click on a door...), with the values the view started with: the scene's,
     /// unmapped.
@@ -338,6 +344,18 @@ struct Sight {
     distance: u16,
     light_levels: Vec<u16>,
     light_radius: u16,
+    /// `near_light_count`: the lights the view takes, the camera's first (DS:C3DC).
+    #[serde(default)]
+    near_light_count: u16,
+    /// `near_lights`: those after the camera's, x, y and radius: the level's near the camera at `+0E12E`.
+    #[serde(default)]
+    near_lights: Vec<u16>,
+    /// `light_block`: the camera's 512-unit block when they were taken (DS:C8ED).
+    #[serde(default)]
+    light_block: u16,
+    /// `light_reach`: how near a level's light is taken (DS:C396).
+    #[serde(default)]
+    light_reach: u16,
     dark: Vec<u8>,
     /// `liquid_seen`: the liquid the view's walks last passed over (0 the first, 1 the second, 2 another).
     liquid: u8,
@@ -603,6 +621,9 @@ struct Level {
     /// `level_light_count`: the level's lights (DS:BC90), which the view's light takes those near the camera
     /// of (+0E12E).
     light_count: u16,
+    /// `level_lights`: x, y and radius each: the MIF's LITE, or from the map (+0081A).
+    #[serde(default)]
+    lights: Vec<u16>,
     /// `wall_height`: the walls' height (their top at its negative).
     wall_height: u16,
     /// Raised platforms' heights (`box_heights`), and their caps' and sides' textures (`box_caps`,
@@ -796,6 +817,110 @@ impl Arena {
     }
 
     /// `+0D476`, each pass: a dissolving wall that's got to 0Dh is gone, one coming back at 0 is whole.
+    /// `+0E12E`, as the camera's 512-unit block changes (it's `moved_position`, which the view draws from): the view's
+    /// lights are the camera's and each of the level's whose distance (max + min / 4) from it is under
+    /// `light_reach`, its radius less a quarter and an eighth. Not with `world_flags` & 8000h.
+    pub(crate) fn near_lights_step(&mut self) {
+        if self.flags.world & 0x8000 != 0 {
+            return;
+        }
+        let (x, y) = (self.moved.x, self.moved.y);
+        let block = (x >> 9).wrapping_add(y >> 9);
+        if self.sight.light_block == block {
+            return;
+        }
+        self.sight.light_block = block;
+        self.sight.near_light_count = 1;
+        let count = usize::from(self.level.light_count);
+        if count * 3 > self.level.lights.len() {
+            unported(
+                "more lights than `level_lights` holds: the original reads on (ACD.EXE+0E160)",
+            );
+        }
+        let mut place = 0;
+        for light in self.level.lights.chunks_exact(3).take(count) {
+            let (dx, dy) = (
+                (light[0].wrapping_sub(x) as i16).wrapping_abs() as u16,
+                (light[1].wrapping_sub(y) as i16).wrapping_abs() as u16,
+            );
+            if (dx.min(dy) >> 2).wrapping_add(dx.max(dy)) >= self.sight.light_reach {
+                continue;
+            }
+            if self.sight.near_lights.len() < place + 3 {
+                unported(
+                    "more near lights than `near_lights` holds: the original writes on (ACD.EXE+0E18B)",
+                );
+                break;
+            }
+            let quarter = light[2] >> 2;
+            self.sight.near_lights[place] = light[0];
+            self.sight.near_lights[place + 1] = light[1];
+            self.sight.near_lights[place + 2] =
+                light[2].wrapping_sub(quarter).wrapping_sub(quarter >> 1);
+            place += 3;
+            self.sight.near_light_count = self.sight.near_light_count.wrapping_add(1);
+        }
+    }
+
+    /// `+0081A`, as a dungeon is entered: the level's lights from its map: each cell with a flat (the floor's low byte
+    /// less 1, else the map's low byte with its high byte 80h) whose record has a light (+4, its radius's high byte), at the
+    /// cell's middle.
+    fn lights_from_map(&mut self) {
+        let (width, depth) = (
+            usize::from(header_word(&self.level, 21)),
+            usize::from(header_word(&self.level, 23)),
+        );
+        let flat_base = usize::from(self.level.flat_base);
+        self.level.light_count = 0;
+        let mut place = 0;
+        for row in 0..depth {
+            for column in 0..width {
+                let at = row * 128 + column;
+                let floor = self
+                    .floor
+                    .as_deref()
+                    .and_then(|f| f.get(at))
+                    .copied()
+                    .unwrap_or(0);
+                let map = self
+                    .map
+                    .as_deref()
+                    .and_then(|m| m.get(at))
+                    .copied()
+                    .unwrap_or(0);
+                let flat = if floor & 0xFF != 0 {
+                    usize::from(floor & 0xFF) - 1
+                } else if map >> 8 == 0x80 {
+                    usize::from(map & 0xFF)
+                } else {
+                    continue;
+                };
+                let radius = self.level.flats.get((flat + flat_base) * 5 + 4).copied();
+                let Some(radius) = radius else {
+                    unported(
+                        "a flat's light past `flat_records`: the original reads on (ACD.EXE+00861)",
+                    );
+                    continue;
+                };
+                if radius == 0 {
+                    continue;
+                }
+                if self.level.lights.len() < place + 3 {
+                    unported(
+                        "more lights than `level_lights` holds: the original writes on (ACD.EXE+0086C)",
+                    );
+                    continue;
+                }
+                self.level.lights[place] = 0x40 + column as u16 * 0x80;
+                self.level.lights[place + 1] = 0x40 + row as u16 * 0x80;
+                self.level.lights[place + 2] = u16::from(radius) << 8;
+                place += 3;
+                self.level.light_count = self.level.light_count.wrapping_add(1);
+            }
+        }
+        self.sight.light_block = 0xFFFF;
+    }
+
     fn moving_walls_step(&mut self) {
         let Some(map) = self.map.as_deref_mut() else {
             return;
@@ -834,6 +959,7 @@ impl Arena {
                 random: &mut self.random,
                 held_items: &mut self.held_items,
                 woken_flat: &mut self.woken_flat,
+                flats_woken: &mut self.flats_woken,
                 drawn_flat_byte: &mut self.drawn_flat_byte,
                 view,
                 carried: &mut self.saved.enemies,
@@ -878,7 +1004,7 @@ impl Arena {
 
     /// ACD.EXE+23A65, in the command keys: the walk's and the turn's speeds from the player's attribute 4
     /// and load, and the enemies' from theirs, for as many enemy slots from the first as there are active
-    /// enemies (`counts.enemies`), whichever slots they are in (a quirk).
+    /// enemies (`counts.enemies`), whichever slots they are in (quirk `speeds_by_count`).
     fn speeds(&mut self) {
         let share = u32::from(self.player.record.attributes[4]) * 20 >> 8;
         let left = 0x100 - u32::from(self.player.record.encumbrance);
@@ -891,7 +1017,11 @@ impl Arena {
             .actors
             .iter_mut()
             .skip(15)
-            .take(usize::from(self.counts.enemies))
+            .take(if rrc_runtime::keeps("speeds_by_count") {
+                usize::from(self.counts.enemies)
+            } else {
+                8
+            })
         {
             if a.flags & 0x4000 != 0 || a.state == 0xC5 || a.state == gone {
                 continue;
@@ -1050,6 +1180,7 @@ impl Arena {
             flags: &self.flags,
             held_items: &mut self.held_items,
             woken_flat: self.woken_flat,
+            flats_woken: &self.flats_woken,
             frames: self.clock.frames,
             view,
             listed: &mut listed,
@@ -1136,6 +1267,9 @@ impl Arena {
         // which the presentation takes again as it draws) is kept for the scene.
         let (drawn_map, drawn_floor) = (self.map.clone(), self.floor.clone());
         // The view's walks, for what they do to the game.
+        // +0A303, before the view. The moving lights as it draws with them: a spell thrown later in the pass adds one.
+        self.near_lights_step();
+        self.seen.moving_lights = self.missiles.lights.clone();
         self.view_walks((x, y), tick);
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
@@ -1198,6 +1332,9 @@ impl Arena {
         if let Some(cast) = self.pending_cast.take() {
             self.spell_at_place(cast, tick);
         }
+        // +28412, input_frame's end: what the place spells' counter shows.
+        let mode = |at: usize| self.view.click_modes.get(at).copied().unwrap_or(0);
+        self.place_clicks = [mode(0), mode(1)];
         // +29D9F: a spell thrown works the weapon's type out again.
         if std::mem::take(&mut self.missiles.weapon_again) {
             self.weapon_type();
@@ -1562,7 +1699,8 @@ impl Arena {
         if self.level.location_kind == 4 {
             unported("a town entered (ACD.EXE+0476F: +05160, +0513A)");
         }
-        unported("a dungeon entered: ACD.EXE+29C5C, +0081A");
+        unported("a dungeon entered: ACD.EXE+29C5C");
+        self.lights_from_map();
         self.movement.accel = 0;
         self.creature_flats_marked();
         unported("a dungeon entered: ACD.EXE+237D0, +1B8EC, +24330, +23ADC, +047D7, +0368E");
@@ -1720,6 +1858,7 @@ impl Arena {
         self.seen = Seen {
             map: changed(&drawn_map, &self.map),
             floor: changed(&drawn_floor, &self.floor),
+            moving_lights: std::mem::take(&mut self.seen.moving_lights),
         };
         // The wait (ACD.EXE+0A428): once the count passed the pass's start, a second time a count later
         // unless world_flags2 & 0x400 (+0A439).
@@ -1800,6 +1939,8 @@ struct Shown {
 struct Seen {
     map: Vec<(u16, u16)>,
     floor: Vec<(u16, u16)>,
+    /// `moving_lights` as the view drew with them.
+    moving_lights: Vec<u16>,
 }
 
 /// The cells of `after` that differ from `before`, with `before`'s values.
@@ -1858,6 +1999,8 @@ struct Scene<'a> {
     drawn: &'a [drawn::Drawn],
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
     gauges: [u16; 6],
+    /// The place spell's clicks left as the pass showed them.
+    place_clicks: [u16; 2],
     /// The keys carried as the pass drew them.
     keys: &'a [u8],
     /// The records the renderer's lists held.
@@ -1957,12 +2100,17 @@ fn eye(
     moving: &[u16],
     camera: view::Camera,
 ) -> view::Eye<'static> {
-    if level.light_count != 0 {
-        unported("the level's lights (+0E12E)");
-    }
     let levels = |i: usize| sight.light_levels.get(i).copied().unwrap_or(0);
     let lights = view::Lights {
-        near: vec![(camera.x, camera.y, sight.light_radius)],
+        near: std::iter::once((camera.x, camera.y, sight.light_radius))
+            .chain(
+                sight
+                    .near_lights
+                    .chunks_exact(3)
+                    .take(usize::from(sight.near_light_count.saturating_sub(1)))
+                    .map(|l| (l[0] as i16, l[1] as i16, l[2])),
+            )
+            .collect(),
         // +0E106: the moving lights, in the order they're held.
         more: moving
             .chunks_exact(3)
@@ -2068,6 +2216,7 @@ impl rrc_runtime::present::Shows for Arena {
             stage: self.stage,
             drawn: &self.drawn,
             gauges: self.gauges,
+            place_clicks: self.place_clicks,
             keys: &self.keys_drawn,
             shown: &self.shown,
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
@@ -2076,7 +2225,7 @@ impl rrc_runtime::present::Shows for Arena {
                 .weapon
                 .hand_drawn
                 .map(|f| (self.weapon.spell_hand.clone(), f)),
-            moving_lights: &self.missiles.lights,
+            moving_lights: &self.seen.moving_lights,
             moving_walls: &self.view.moving_walls,
             view_shift: self.shake.shift,
             side_start: self.side_start,
@@ -2367,7 +2516,14 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             let at = usize::from(self.water_frame) * textures::FRAME;
             planes::Background::Picture(animation.get(at..).unwrap_or(&[]))
         };
-        let lights_at = eye.lights.near.clone();
+        // +0DD85: the lights at DS:C3DE, then the moving ones (DS:BBCC).
+        let lights_at: Vec<_> = eye
+            .lights
+            .near
+            .iter()
+            .chain(&eye.lights.more)
+            .copied()
+            .collect();
         let planes = planes::Planes {
             eye: planes::Eye {
                 x: camera.x,
@@ -2468,6 +2624,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             (1, x, y) => self.screen_pointer.put(&mut frame.pixels, x, y),
             (2, _, _) => self.screen_pointer.leave_bar(&mut frame.pixels),
             _ => {}
+        }
+        // Its end (+28E12): a place spell's clicks left.
+        if let Some(text) = interface::place_clicks(scene.place_clicks) {
+            let menu = self.menu.get_or_insert_with(interface::Menu::load);
+            menu.font().draw(&mut self.buffer, &text, 0xBE, 2, 0x70);
+            menu.font().draw(&mut self.buffer, &text, 0xBD, 2, 0x9F);
         }
         // command_keys: the weapon (+038CE's +03B8E, or a spell's hands, +2A718), then the keys carried (+04D2F), the
         // cell's message (+00550).

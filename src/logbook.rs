@@ -93,7 +93,10 @@ impl Arena {
         };
         let kept = commands.movement.buttons;
         commands.mouse.update(&mut commands.movement.buttons, tick);
-        commands.movement.buttons |= kept;
+        // A click stays down for it (quirk `logbook_click_stays`).
+        if rrc_runtime::keeps("logbook_click_stays") {
+            commands.movement.buttons |= kept;
+        }
         if commands.joystick_button(0x20) {
             return Polled::Closed;
         }

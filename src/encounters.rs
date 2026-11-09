@@ -56,6 +56,7 @@ impl Arena {
             random: &mut self.random,
             held_items: &mut self.held_items,
             woken_flat: &mut self.woken_flat,
+            flats_woken: &mut self.flats_woken,
             drawn_flat_byte: &mut self.drawn_flat_byte,
             view,
             carried: &mut self.saved.enemies,
@@ -91,9 +92,10 @@ impl Arena {
         let word = self
             .map
             .as_deref()
-            .and_then(|m| m.get(usize::from(self.player.cell >> 1)))
-            .copied()
-            .unwrap_or(0);
+            .and_then(|m| m.get(usize::from(self.player.cell >> 1))) .copied() .unwrap_or_else(|| {
+ crate::unported("the player's cell past the map: the original reads on in its segment (the encounters')");
+ 0
+ });
         let [lo, hi] = word.to_le_bytes();
         !(word as i16 > 0 && lo != hi)
     }

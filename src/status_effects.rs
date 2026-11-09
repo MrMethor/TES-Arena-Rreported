@@ -228,10 +228,11 @@ impl Arena {
                 continue;
             }
             // +2F259: a record whose eighth base attribute (+38h) has none of the bits CCh is freed (after an int3, which
-            // does nothing), and the record goes on as a free one.
-            if self
-                .status_record(at)
-                .is_some_and(|r| r.base_attributes[7] & 0xCC == 0)
+            // does nothing), and the record goes on as a free one (quirk `status_check_bits`).
+            if rrc_runtime::keeps("status_check_bits")
+                && self
+                    .status_record(at)
+                    .is_some_and(|r| r.base_attributes[7] & 0xCC == 0)
             {
                 self.status_free(at);
             }
@@ -423,8 +424,10 @@ impl Arena {
                 }
                 if hp == 0 {
                     // +2F0DC writes BP (how many values moved, for the test after) through FS: a creature's kill leaves
-                    // it the level's map (+02858), so at A836h in it: past the map, a cell of the floor's layer.
+                    // it the level's map (+02858), so at A836h in it: past the map, a cell of the floor's layer (quirk
+                    // `status_kill_stray_cell`).
                     if flags & 0x1000 != 0
+                        && rrc_runtime::keeps("status_kill_stray_cell")
                         && let Some(cell) = self.floor.as_mut().and_then(|f| f.get_mut(STRAY_CELL))
                     {
                         *cell = moved;
@@ -580,7 +583,8 @@ pub(crate) fn disease_on(
 /// `+26C29`: which of the tables' rows a record's level and class take: by the level's band (a band each 3 levels, of 7) and
 /// the class's group (flags 1000h the first; a sixth band on past class 6, another past 0Ch). Its tables are at offsets
 /// 47D2h, 47EAh and 4802h **in DS as it finds it, the record's own segment**: the program's tables are at 3276:47D2, so
-/// the player's come from the data segment and a creature's from what follows its records in memory: a bug.
+/// the player's come from the data segment and a creature's from what follows its records in memory (quirk
+/// `creature_levels_from_memory`).
 fn levels_row(r: &Creature) -> usize {
     let mut group = u32::from(r.class & 0x1F);
     if r.flags & 0x1000 != 0 {
@@ -637,9 +641,10 @@ impl Arena {
                 }
                 self.saved
                     .enemies
-                    .get(record * 1054 + 0x60 + element)
-                    .copied()
-                    .unwrap_or(0)
+                    .get(record * 1054 + 0x60 + element) .copied() .unwrap_or_else(|| {
+ crate::unported("a resistance past the enemies' records: the original reads on (status effects)");
+ 0
+ })
             }
         }
     }
@@ -668,7 +673,12 @@ fn creature_levels_after(carried: &mut [u8], table: &[u8], record: usize, c: &mu
 /// has cached there, as they are this tick, which the port doesn't model). A port playing on its own has no such input,
 /// and takes the tables the code means, the program's at 3276:47D2.
 fn level_byte(table: &[u8], at: usize) -> u8 {
-    table.get(at).copied().unwrap_or_else(|| {
+    let memory = if rrc_runtime::keeps("creature_levels_from_memory") {
+        table.get(at).copied()
+    } else {
+        None
+    };
+    memory.unwrap_or_else(|| {
         rrc_runtime::original::program().bytes(TEXT_SEGMENT + 0x47D2 + at as u32, 1)[0]
     })
 }

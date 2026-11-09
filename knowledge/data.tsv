@@ -140,11 +140,13 @@ ACD.EXE+4750A	level_number		u8	agent		the dungeon's level: the music (+22EBB) ch
 ACD.EXE+4750C	moving_lights	192	u16[96]	agent:claude-opus-5-5	0.8	+0E122 fills it with 8000h; +0E0CA takes the first of 32 of 6 bytes with x 8000h: x, y, radius; missiles carry one (radius 1F4h)
 ACD.EXE+4768C	moving_light_count	2	u16	agent:claude-opus-5-5	0.8	+0E0CA + 1 (at most 20h), +0E0F5 - 1 (not below 0)
 ACD.EXE+4768E	level_light_count		u16	agent:claude-opus-5-5	0.8	how many of the level's lights (x, y, radius, 6 bytes each) follow at DS:BC90: the MIF's LITE chunk (read_level_chunks +0E9D8), or +0081A from the map; +0E12E copies those near the camera after the camera's own light (DS:C3DE)
+ACD.EXE+47690	level_lights	1536	u16[768]	agent:claude-opus-5-5		x, y and radius of the level's lights: LITE (+0E9CB) or +0081A; read by +0E160
 ACD.EXE+47CC2	moving_walls	128	u16[64]	agent:claude-opus-5-5	0.85	32 cell offsets (FFFFh free, +0A4ED) then a word each, mode and progress: +0D456, +0D476, +0D3F9
 ACD.EXE+47D42	level_header	61		agent:claude-opus-5-5	0.7	load_level reads START.MIF's 61-byte MHDR into it (rrc files cell --file START.MIF); prior-art:OpenTESArena save formats (LevelHeader, MIFHEADER, 61 bytes)
 ACD.EXE+47D8E	flat_base		u16	agent		the level's flats start at this record of flat_records (+0FB81 adds it to a flat's index; written by +22014)
 ACD.EXE+47D92	turn_speed		u16	agent		the turners' full speed (+28900, +2895A; 18 in the cell session)
 ACD.EXE+47D94	view_distance		u16	agent:claude-opus-5-5	0.9	how many cells out the 3D view reaches (10 in the cell session): the cells' walk (+0C980) counts it down and restores it, world_loop doubles it around the walls' walk (+0A36B) and halves it back; command_keys (+04CC3) and +22A48 change it
+ACD.EXE+47D96	light_reach	2	u16	agent:claude-opus-5-5		+0E182 compares a light's distance with it
 ACD.EXE+47D98	world_flags	2	u16	agent:claude-opus-5-5	0.6	world_loop leaves its loop when 0x80 is set (+0A3C5, +0A453); move_player sets and clears 0x2000, 0x800 (+0F587, +0FA8C)
 ACD.EXE+47D9A	world_flags2	2	u16	agent:claude-opus-5-5	0.6	world_loop waits for the timer a second time unless 0x400 is set (+0A431); in cell's dungeon passes it is set: pass_start_count is the timer of the tick before, not one more
 ACD.EXE+47D9C	view_rect	8	u16[4]	agent		the 3D view's rectangle, x0 y0 x1 y1 (y1 146): +0A5D1 makes it the clip; the mouse at or below its y1 is on the bar
@@ -156,12 +158,15 @@ ACD.EXE+47DC8	door_moving_sounds	4	u8[4]	agent	0.6	+0CDD7: the view's door step 
 ACD.EXE+47DD0	moved_position	6	position	agent:claude-opus-5-5	0.7	world_loop copies player_position here, calls move_player (+0F57C), copies it back (+0A3AA..+0A3BE)
 ACD.EXE+47DD8	bob_height	2	u16	agent	0.6	+0FCF6 (from world_loop +0A2D7): the walk's steps: step_bobs' value added at each step unless world_flags2 & 40h (+0FD67)
 ACD.EXE+47DDA	player_angle	2	u16	agent:claude-opus-5-5	0.75	rrc search cell: less while turning left (ticks 64-76, 94-100), more while turning right (123-130), the same while walking or standing; 494 to 296 in 2.4 s of left
+ACD.EXE+47DDC	near_light_count	2	u16	agent:claude-opus-5-5		+0E14E sets it to 1, +0E19A counts; the view's +0B720 loops over it
 ACD.EXE+47DE2	light_radius		u16	agent:claude-opus-5-5	0.8	the radius of the camera's light (DS:C3DE's first, whose x and y world_loop sets from moved_position each pass, +0A2EF): command_keys sets it each pass (+048FB), 140h, or with player_record +1050 & 100h from a far record's +22h
+ACD.EXE+47DE4	near_lights	576	u16[288]	agent:claude-opus-5-5		+0E12E writes the level's lights near the camera after the camera's own at DS:C3DE; level_locks follows at DS:C624
 ACD.EXE+48024	level_locks	192	u8[192]	agent		ACD.EXE+28D0B looks a door's cell up in these 3-byte entries (x, y, key) for level_lock_count of them; a lock opened is FFFFh; START.MIF's LOCK 04 17 0A is the first
 ACD.EXE+480E4	level_lock_count	1	u8	agent		ACD.EXE+28D0B: how many level_locks entries there are; +28BBF adds one
 ACD.EXE+48166	level_texts	256	u16[128]	agent		ACD.EXE+006BE: level_text_count entries of a cell (x, y) and a text index (FFFFh none, low byte FFh a lock); a text taken has its cell set FFFFh (+29AE2, +25F03)
 ACD.EXE+48266	level_text_count	1	u8	agent		ACD.EXE+006BE: how many level_texts entries
 ACD.EXE+482E7	light_levels		u16[3]	agent:claude-opus-5-5	0.8	the view's light levels (+0B720, +0B777): the darkest drawn (14: a level at or past it is out of range), the one a light behind a face falls to (13), out of range (14); +00390 sets them
+ACD.EXE+482ED	light_block	2	u16	agent:claude-opus-5-5		+0E143: (x >> 9) + (y >> 9) of moved_position; +0E88B and +0088F set FFFFh
 ACD.EXE+48317	special_walls	16		agent		wall values +0F76F looks up (REPNE SCASB) when one is hit: found and faced, move_player acts on it (cb6a)
 ACD.EXE+4832F	chasm_walls	3	u8[3]	agent	0.8	the INF's *DRYCHASM, *WETCHASM, *LAVACHASM texture numbers (+0EC03's keywords, before exit_walls); +0D0A1 draws a pit's side with entry (the liquid's floor high byte - DS:9031 - 0Ch)
 ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when walked into (+0F76F compares the hit wall with each)

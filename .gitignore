@@ -1,3 +1,4 @@
 /rrc.local.toml
 /.rrc/
 /target/
+/.claude/settings.local.json

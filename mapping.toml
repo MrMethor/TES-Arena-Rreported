@@ -844,3 +844,23 @@ note = "status_text's segment: every writer puts the data segment there"
 field = "spells.creature_segment"
 at = "creature_data_segment"
 type = "u16"
+
+[[map]]
+field = "level.lights"
+at = "level_lights"
+
+[[map]]
+field = "sight.near_light_count"
+at = "near_light_count"
+
+[[map]]
+field = "sight.near_lights"
+at = "near_lights"
+
+[[map]]
+field = "sight.light_block"
+at = "light_block"
+
+[[map]]
+field = "sight.light_reach"
+at = "light_reach"

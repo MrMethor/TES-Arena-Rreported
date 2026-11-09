@@ -2086,7 +2086,14 @@ impl<'a, 'b> Walk<'a, 'b> {
             }
         }
         if l.speed != 0 && l.flags & 8 == 0 {
-            crate::unported("the renderer moving an actor (+0C29E)");
+            // By the sines at +0Ah, indexed by BX, the record, not SI (quirk `renderer_moves_by_record`): not ported.
+            if rrc_runtime::keeps("renderer_moves_by_record") {
+                crate::unported("the renderer moving an actor (+0C29E)");
+            } else {
+                crate::unported(
+                    "the renderer moving an actor by its own angle (+0C29E), the fix not written",
+                );
+            }
         }
         if wrote && let Some(f) = &mut self.found {
             f.records.push((k, l.frame, l.flags, l.look));

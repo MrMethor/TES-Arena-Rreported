@@ -1,6 +1,246 @@
 [[quirk]]
+name = "armour_never_stops_disease"
+at = "ACD.EXE+2AE69"
+what = "+18D89 is asked for category 4, and a category is 0 to 3: armour against 7 races (DS:8298) never stops a bite's disease"
+fix = "category 0"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +2AE69, +18F13; hit-43 compares"
+
+[[quirk]]
+name = "aura_own_coordinates"
+at = "ACD.EXE+2A971"
+what = "an aura's distance is of the monster's own coordinates, the routine reading only AX and BX: never in range but at the map's corner"
+fix = "measures from the player"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +2A971; cell --fields compares"
+
+[[quirk]]
+name = "burn_numbers_left_over"
+at = "ACD.EXE+2CF37"
+what = "BX popped and CX left by +2A93F: a burn's period is the element and it lasts FFFFh minutes"
+fix = "period 1, the spell's length"
+provenance = "agent:claude-opus-5-5"
+evidence = "hit-30 compares"
+
+[[quirk]]
 name = "ceiling_skip_fraction"
 at = "ACD.EXE+0D865"
 what = "a stretch of the ceiling filled dark moves the texture on by DS:D754, which +0D86F computes from EDX after +0D865 loaded DX with floor_limit: u's step with its fraction replaced by floor_limit's value, times 40"
 provenance = "agent:claude-opus-5-5"
 evidence = "rrc compare cell --transplant 97: tick 98's ceiling differs by a light step in 26 pixels without it; src/planes.rs Planes::row"
+
+[[quirk]]
+name = "cell_text_kind_from_cell"
+at = "ACD.EXE+00634"
+what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows"
+fix = "nothing shows"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +006BE, +00634; not ported, noted"
+
+[[quirk]]
+name = "checks_read_record_0"
+at = "ACD.EXE+2ACA8"
+what = "weapon immunity (+2ACA8, +2ACEB), halving (+2AD35) and armour wear read creature record 0, not the one in the fight"
+fix = "the defender, or the attacker for wear"
+provenance = "agent:claude-opus-5-5"
+evidence = "bitten, dungeon compare"
+
+[[quirk]]
+name = "collision_stale_registers"
+at = "ACD.EXE+0F478"
+what = "test_position checks the creatures with AX and BX as the test before left them: only the first candidate is really checked"
+fix = "each candidate is checked"
+provenance = "agent:claude-opus-5-5"
+evidence = "cell --fields compares"
+
+[[quirk]]
+name = "creature_levels_from_memory"
+at = "ACD.EXE+26C5D"
+what = "+26C29 reads its tables at 47D2h, 47EAh, 4802h in DS as it finds it: with a creature's record, whatever pictures the program has cached after the records (an input in comparisons; played on its own the port has the tables, either way)"
+fix = "the program's tables at 3276:47D2"
+provenance = "agent:claude-opus-5-5"
+evidence = "hit-42: creatures[2].resistance E0h, picture data"
+
+[[quirk]]
+name = "disease_table_overrun"
+at = "ACD.EXE+2CEAE"
+what = "a spell's disease rolls below 14 on a table of 13 numbers: the 14th is the byte after it (4Fh)"
+fix = "below 13"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +2CEAE, DS:83D5; no session reaches it"
+
+[[quirk]]
+name = "editor_insert_keeps_zero"
+at = "ACD.EXE+0A08A"
+what = "the text editor's insert moves the text back to front (std, rep movsb) but not the zero after it: the byte after the text ends it then"
+fix = "the zero moves too"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +0A08A; no session inserts in the middle"
+
+[[quirk]]
+name = "enemy_timers_one_low"
+at = "ACD.EXE+2D740"
+what = "+2D769 moves DI past the record's timers only if it has flags2: with the player's 0, enemies' timers are read a record below where +2D7B0 sets them, so a creature's Silence ends at the next minute"
+fix = "always past the player's"
+provenance = "agent:claude-opus-5-5"
+evidence = "h-32, h-47 compare"
+
+[[quirk]]
+name = "fight_bonus_fifty"
+at = "ACD.EXE+1500E"
+what = "+14FFE divides the eighth attribute's value by 19h, then doubles the divisor, not the quotient: 50 for every record"
+fix = "twice the quotient"
+provenance = "agent:claude-opus-5-5"
+evidence = "add bx,bx at +1500E; cell --fields compares"
+
+[[quirk]]
+name = "flat_back_last_woken"
+at = "ACD.EXE+02675"
+what = "a creature put back into a flat gets the last woken flat's, whatever it woke from"
+fix = "the flat it woke from"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +025CE, +02675"
+
+[[quirk]]
+name = "item_level_table_overrun"
+at = "ACD.EXE+2A4F2"
+what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 reads on"
+fix = "kinds above 3 take the last"
+provenance = "agent:claude-opus-5-5"
+evidence = "DS:7F81 = 08 0B 0E 11 00 ..."
+
+[[quirk]]
+name = "key_overflow_marks_last"
+at = "ACD.EXE+071E9"
+what = "while the key queue has overflowed, a press marks the last code kept instead of its own"
+fix = "its own code"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +071E9; live play only"
+
+[[quirk]]
+name = "leech_toward_base"
+at = "ACD.EXE+2D4B2"
+what = "an attribute leech moves both records toward their base value: nothing moves from it"
+fix = "toward 0 and 255"
+provenance = "agent:claude-opus-5-5"
+evidence = "hit-11: creature 51, player 141 unchanged"
+
+[[quirk]]
+name = "logbook_click_stays"
+at = "ACD.EXE+2802C"
+what = "the logbook's loop ORs the buttons it had into update_mouse's: a click stays down"
+fix = "the buttons as they are"
+provenance = "agent:claude-opus-5-5"
+evidence = "logbook compares"
+
+[[quirk]]
+name = "poison_period_element"
+at = "ACD.EXE+2CE53"
+what = "BX popped before status_add: a poison's first period is the spell's element"
+fix = "the spell's number"
+provenance = "agent:claude-opus-5-5"
+evidence = "h-20 compares"
+
+[[quirk]]
+name = "renderer_moves_by_record"
+at = "ACD.EXE+0C29E"
+what = "the renderer moves an actor by the sines at +0Ah indexed by BX, the record, not SI"
+fix = "its own angle"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +0C29E; not ported, noted"
+
+[[quirk]]
+name = "resist_last_spell_level"
+at = "ACD.EXE+2D8A9"
+what = "Spell Shield, 400h and Mirror use DS:1292, the last spell's effects' or begun spell's level, not this one's"
+fix = "this spell's level"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +2D8A9, +2D91D; no session has them"
+
+[[quirk]]
+name = "sample_format_wrong_segment"
+at = "ACD.EXE+23E68"
+what = "loading a level's samples, +23E5B leaves DS on the file buffer's segment, so +23E68 reads the sample's far pointer (stored at +23E45 through the right DS) and +23E6C the driver's handle from the wrong segment, for AIL's call 85h"
+fix = "reads them through the data segment"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +23E45, +23E5B, +23E68; mainload's tick 10: 4 bytes read at ACD.EXE+4FA02, not the table at DS:44F0, in +23DB7 < read_inf; rrc suspects: 96 bytes nothing wrote"
+
+[[quirk]]
+name = "side_step_own_coordinates"
+at = "ACD.EXE+024BE"
+what = "the choice between two side steps measures each one's own coordinates, the distance routine reading only AX and BX, not their distance to the view"
+fix = "the distance to the view"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +024BE; cell --fields compares"
+
+[[quirk]]
+name = "single_spell_stale_row"
+at = "ACD.EXE+00BC3"
+what = "a list of one isn't sorted and DS:1044 stays as it was: whatever it holds picks the spell"
+fix = "the one row"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +00B9F; not ported, noted"
+
+[[quirk]]
+name = "speeds_by_count"
+at = "ACD.EXE+23A65"
+what = "the enemies' speeds are set for as many slots from the first as there are active enemies, whichever slots they're in"
+fix = "all 8 slots"
+provenance = "agent:claude-opus-5-5"
+evidence = "dungeon compares"
+
+[[quirk]]
+name = "spell_chance_no_text"
+at = "ACD.EXE+2D947"
+what = "+2D947's and a cure's status texts test DX for the player's record after a division left its remainder there: none ever shows"
+fix = "the player's own show"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +2D947; spellbook, h-20 compare"
+
+[[quirk]]
+name = "spell_drain_no_clamp"
+at = "ACD.EXE+2D453"
+what = "a spell point transfer writes the most onto the most, so nothing keeps the points to it"
+fix = "the points kept to the most"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +2D44B to +2D453; no session has it"
+
+[[quirk]]
+name = "status_check_bits"
+at = "ACD.EXE+2F259"
+what = "a status record whose record's +38h has none of the bits CCh is freed after an int3"
+fix = "not freed"
+provenance = "agent:claude-opus-5-5"
+evidence = "the asm: +2F259; cell compares that it doesn't happen on its records"
+
+[[quirk]]
+name = "status_kill_stray_cell"
+at = "ACD.EXE+2F0DC"
+what = "a status effect's kill writes BP through the FS +02858 left: at A836h in the map's segment, a cell of the floor"
+fix = "no write"
+provenance = "agent:claude-opus-5-5"
+evidence = "hit-30: floor[5139]"
+
+[[quirk]]
+name = "status_second_from_dx"
+at = "ACD.EXE+2D9BE"
+what = "a status record's second period is what a multiplication left in DX; its mode then doesn't use it"
+fix = "1"
+provenance = "agent:claude-opus-5-5"
+evidence = "h-20, h-59 compare"
+
+[[quirk]]
+name = "template_last_part_unpicked"
+at = "ACD.EXE+1BF3E"
+what = "a roll from 0 below the count of & marks: a template's last part is never picked"
+fix = "one more"
+provenance = "agent:claude-opus-5-5"
+evidence = "cell --fields compares the roll"
+
+[[quirk]]
+name = "woken_speed_from_floor"
+at = "ACD.EXE+25D9D"
+what = "a woken creature's speed reads the record's attribute 4 through FS, which the free cell's search left on the floor's segment: the floor's byte at the record's offset + 2Dh"
+fix = "the record's attribute"
+provenance = "agent:claude-opus-5-5"
+evidence = "cell --fields compares"

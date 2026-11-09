@@ -101,7 +101,12 @@ pub struct Choosing {
 impl Spells {
     /// The player's spell at a place in the list.
     fn known_at(&self, place: usize) -> u8 {
-        self.known.get(place).copied().unwrap_or(0)
+        self.known.get(place).copied().unwrap_or_else(|| {
+            crate::unported(
+                "a place past the known spells: the original reads on (the spell list's)",
+            );
+            0
+        })
     }
 
     /// A spell's record by its number (`spell_record` +2A369).
@@ -111,7 +116,12 @@ impl Spells {
         } else {
             (&self.general, usize::from(number) * RECORD)
         };
-        records.get(at..at + RECORD).unwrap_or(&[])
+        records.get(at..at + RECORD).unwrap_or_else(|| {
+            crate::unported(
+                "a spell's number past its records: the original reads on (3276:0, 3276:2A80)",
+            );
+            &[]
+        })
     }
 
     /// The record of an `active_spells` entry (its DS offset): by the far pointer it holds.
@@ -131,7 +141,10 @@ impl Spells {
             Some(own) => (&self.own, own),
             None => (&self.general, place),
         };
-        records.get(place..place + RECORD).unwrap_or(&[])
+        records.get(place..place + RECORD).unwrap_or_else(|| {
+ crate::unported("an active spell's record past the records: the original reads on (3276:0, 3276:2A80)");
+ &[]
+ })
     }
 
     /// Its level + 1 (+8), and it's free again (+2A631: +0Ah bit 0).
@@ -232,8 +245,11 @@ impl Arena {
             .collect();
         let mut rows: Vec<u8> = (0..count as u8).collect();
         if count == 1 {
-            // +00B9F: one isn't sorted, and DS:1044 is left as it is: whatever it holds picks the spell.
-            unported("a single spell: the row taken through DS:1044 as it was (ACD.EXE+00BC3)");
+            // +00B9F: one isn't sorted, and DS:1044 is left as it is: whatever it holds picks the spell (quirk
+            // `single_spell_stale_row`): not ported; the fix takes the one row.
+            if rrc_runtime::keeps("single_spell_stale_row") {
+                unported("a single spell: the row taken through DS:1044 as it was (ACD.EXE+00BC3)");
+            }
         }
         for i in 0..count.saturating_sub(1) {
             for j in i + 1..count {
@@ -319,7 +335,10 @@ impl Arena {
     /// `cast_spell`'s end: the row noted (`last_spell`), the spell at its place cast.
     fn spell_row(&mut self, tick: &Tick, chosen: u16, rows: Option<&[u8]>) {
         let place = match rows {
-            Some(rows) => rows.get(usize::from(chosen)).copied().unwrap_or(0),
+            Some(rows) => rows.get(usize::from(chosen)).copied().unwrap_or_else(|| {
+                crate::unported("a row past the list's: the original reads on (DS:1044's)");
+                0
+            }),
             None => chosen as u8,
         };
         self.spells.last = place;

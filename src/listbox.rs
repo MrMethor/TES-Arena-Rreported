@@ -334,6 +334,11 @@ impl Arena {
         }
         self.list.thumb[Y] = y;
         let r = &self.list.rows;
+        if bar[3] == 0 {
+            crate::unported(
+                "a list's bar of no height: the original divides by zero and stops (ACD.EXE+3237D)",
+            );
+        }
         let share = (u32::from(y.wrapping_sub(bar[1])) << 10) / u32::from(bar[3].max(1));
         let mut top = (share.wrapping_mul(u32::from(r[TOTAL]) + 1) >> 10) as u16;
         let last_top = r[TOTAL].wrapping_sub(r[SHOWN]);
@@ -387,6 +392,11 @@ impl Arena {
         let bar = spec.region(2);
         if bar[2] == 0 {
             return;
+        }
+        if r[TOTAL] == 0 {
+            crate::unported(
+                "a list of no rows: the original divides by zero and stops (ACD.EXE+323C5)",
+            );
         }
         let y = (((u32::from(at) << 10).wrapping_mul(u32::from(bar[3]))
             / u32::from(r[TOTAL].max(1)))

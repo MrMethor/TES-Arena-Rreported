@@ -42,6 +42,8 @@ impl Arena {
         self.level.door_sounds = DOOR_SOUNDS.to_vec();
         self.steps.sound = 0;
         self.sight.distance = self.settings.detail;
+        // +22A9F.
+        self.sight.light_reach = 0x800;
         self.movement.accel = 0;
         self.flags.world2 |= 0x400;
         let (x, y) = (self.moved.x, self.moved.y);

@@ -73,9 +73,15 @@ impl Attack<'_> {
             self.played.push((4, self.cell));
             return;
         }
-        // The immunities (ACD.EXE+2ACA8, +2ACEB) read creature record 0, not the defender: a monster of
+        // The immunities (ACD.EXE+2ACA8, +2ACEB) read creature record 0 (quirk `checks_read_record_0`), not the
+        // defender: a monster of
         // races 11h to 13h, or 14h and up, needs a weapon of a material.
-        let first = &self.creatures[0];
+        let checked = if rrc_runtime::keeps("checks_read_record_0") {
+            0
+        } else {
+            defender
+        };
+        let first = &self.creatures[checked];
         if first.flags & 0x1000 != 0 && first.race >= 0x11 {
             unported("a monster immune to the weapon (ACD.EXE+2ACA8)");
         }
@@ -96,7 +102,7 @@ impl Attack<'_> {
         let multiplier = self.multiplier();
         let mut damage = self.damage(multiplier);
         // ACD.EXE+2AD35: halved against record 0 if a monster of race 7, for weapon types 1, 5 and 6.
-        let first = &self.creatures[0];
+        let first = &self.creatures[checked];
         if first.flags & 0x1000 != 0 && first.race == 7 && [1, 5, 6].contains(&self.weapon_type) {
             damage >>= 1;
         }

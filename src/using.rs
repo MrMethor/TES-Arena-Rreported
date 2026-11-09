@@ -76,7 +76,13 @@ impl Arena {
                 return;
             }
             2 if kind & 0x80 == 0 => {
-                let level = rrc_runtime::original::program().bytes(LEVELS + u32::from(kind), 1)[0];
+                // DS:7F81 has 4 levels, and a kind above 3 reads on (quirk `item_level_table_overrun`).
+                let row = if rrc_runtime::keeps("item_level_table_overrun") {
+                    kind
+                } else {
+                    kind.min(3)
+                };
+                let level = rrc_runtime::original::program().bytes(LEVELS + u32::from(row), 1)[0];
                 if hand == 0 {
                     // +2A501: its charges (+3) pay for it.
                     let item = &mut self.player.record.items[at];
@@ -105,6 +111,9 @@ impl Arena {
                 self.item_breaks(at);
             }
             return;
+        }
+        if level == 0 {
+            unported("an item of no level: the original divides by zero and stops (ACD.EXE+2A525)");
         }
         let (left, broke) = item
             .condition

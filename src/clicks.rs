@@ -402,6 +402,11 @@ impl Walker<'_> {
         let sum = u16::from(r.attributes[1]) + u16::from(r.attributes[3]);
         let per = rrc_runtime::original::program()
             .bytes(0x3BA00 + 0x2A3E + u32::from(r.class & 0x1F), 1)[0];
+        if per == 0 || lock == 0 {
+            unported(
+                "a lock's chance: the original divides by zero and stops (ACD.EXE+16D6E, +16D7F)",
+            );
+        }
         let quotient = (crate::items::percent(sum as i16) as u16) / u16::from(per.max(1)) & 0xFF;
         let scaled = u32::from(quotient) * (u32::from(r.level) + 1) * 100;
         let chance = (scaled / (u32::from(lock).max(1) * 100)) as i16;
@@ -505,8 +510,11 @@ fn empty_key_queue(tick: &Tick) {
 /// cell becomes FFFFh.
 pub fn cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u16) {
     let Some(found) = texts::at_cell(level, player_cell) else {
-        // No entry: ACD.EXE+006BE leaves AX the cell, which this takes for the kind (a quirk).
-        unported("the player's cell without a text, taken for a kind (ACD.EXE+00634)");
+        // No entry: ACD.EXE+006BE leaves AX the cell, which this takes for the kind (quirk `cell_text_kind_from_cell`):
+        // not ported, the text it then shows being DS:7C60's as it was. The fix shows nothing.
+        if rrc_runtime::keeps("cell_text_kind_from_cell") {
+            unported("the player's cell without a text, taken for a kind (ACD.EXE+00634)");
+        }
         return;
     };
     let mut kind = found.kind;

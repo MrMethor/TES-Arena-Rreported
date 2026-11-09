@@ -36,9 +36,9 @@ pub struct Weapon {
     #[serde(default)]
     pub spell_frames: u8,
     /// That picture's file, and the frame of it this pass drew (`+2A718`): the scene's, unmapped.
-    #[serde(skip)]
+    #[serde(default)]
     pub spell_hand: String,
-    #[serde(skip)]
+    #[serde(default)]
     pub hand_drawn: Option<u8>,
     pub bow_cooldown: u8,
     /// `attack_cooldown`: 20 after a hit.

@@ -69,6 +69,7 @@ impl Live for Arena {
 
     /// The program draws its pointer into its screen (`+05458`, `+077EC`): the host's is hidden (Rrecreate D142).
     const OWN_POINTER: bool = true;
+    const QUIRKS: &'static str = include_str!("../quirks.toml");
 
     /// The driver's pointer, its x halved (mode 13h's 640 across): the host's cursor is kept there (Rrecreate D145).
     fn pointer(&self, devices: &Devices) -> Option<(i32, i32)> {
@@ -231,7 +232,7 @@ impl Keyboard {
         self.set(AFTER_F0, 0);
         let (key, state) = if code & 0x80 != 0 {
             (code & 0x7F, 0)
-        } else if self.word(OVERFLOW) != 0 {
+        } else if self.word(OVERFLOW) != 0 && rrc_runtime::keeps("key_overflow_marks_last") {
             (self.queue[LAST], 0xFF)
         } else {
             self.queue[LAST] = code;

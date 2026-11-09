@@ -60,7 +60,12 @@ pub struct Calendar<'a> {
 /// then x 24/16 for each after.
 fn level_reached(experience: u32, class: usize) -> u8 {
     let words = rrc_runtime::original::program().u16s(0x32760 + 0x47AE, 0x20);
-    let mut needed = u32::from(words.get(class).copied().unwrap_or(0));
+    let mut needed = u32::from(words.get(class).copied().unwrap_or_else(|| {
+        crate::unported(
+            "a class past the table of levels' numbers: the original reads on (ACD.EXE+26B93)",
+        );
+        0
+    }));
     let mut level = 0u32;
     while experience >= needed {
         level += 1;
@@ -180,7 +185,12 @@ impl Calendar<'_> {
         self.spell_timers.resize(0x40 * 9, 0);
         // +2D769 moves DI past the record's timers only if it has any flags2: with the player's 0, the enemies' are one
         // record lower than where a spell sets them (+2D7B0), and a timer set runs out at the next minute.
-        let first = usize::from(self.player.record.flags2 != 0);
+        // (quirk `enemy_timers_one_low`)
+        let first = if rrc_runtime::keeps("enemy_timers_one_low") {
+            usize::from(self.player.record.flags2 != 0)
+        } else {
+            1
+        };
         let (own, _) = self.spell_timers.split_at_mut(0x40);
         if crate::spell_effects::spell_durations(&mut self.player.record.flags2, own) {
             *self.interface_stale = true;
@@ -247,13 +257,19 @@ impl Calendar<'_> {
 
     /// ACD.EXE+2A971: a monster with an aura (its race's DS:2DE6 entry FEh) within 200 hurts the player.
     /// The distance it takes is of the monster's own coordinates (the routine reads only AX and BX), so
-    /// none is within 200 but at the map's corner: a quirk. The first in range without one ends it.
+    /// none is within 200 but at the map's corner (quirk `aura_own_coordinates`). The first in range without one ends it.
     fn auras(&self) {
         for actor in self.actors.iter().skip(15) {
             if actor.flags & 0x4000 != 0 || actor.state == 0xC5 {
                 continue;
             }
-            if crate::combat::distance(actor.x, actor.y) > 200 {
+            let (x, y) = if rrc_runtime::keeps("aura_own_coordinates") {
+                (actor.x, actor.y)
+            } else {
+                let at = &self.player.position;
+                (actor.x.wrapping_sub(at.x), actor.y.wrapping_sub(at.y))
+            };
+            if crate::combat::distance(x, y) > 200 {
                 continue;
             }
             let Some(c) = self.creatures.get(usize::from(actor.data / 1054)) else {

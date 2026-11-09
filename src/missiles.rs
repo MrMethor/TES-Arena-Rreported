@@ -280,12 +280,18 @@ pub(crate) fn platform(heights: &[u16], flags: &crate::Flags, high: u8) -> (u16,
             at += 8;
         }
     }
-    let bottom = heights.get(at).copied().unwrap_or(0);
+    let bottom = heights.get(at).copied().unwrap_or_else(|| {
+        crate::unported("a missile's height past its table: the original reads on (missiles)");
+        0
+    });
     let mut at = usize::from((high >> 3) & 0xF);
     if flags.world2 & 0x200 != 0 {
         at += 0x10;
     }
-    let rise = heights.get(24 + at).copied().unwrap_or(0);
+    let rise = heights.get(24 + at).copied().unwrap_or_else(|| {
+        crate::unported("a missile's rise past its table: the original reads on (missiles)");
+        0
+    });
     (bottom, bottom.wrapping_add(rise))
 }
 
@@ -397,7 +403,12 @@ impl Arena {
             return false;
         };
         let at = usize::from(y >> 7) << 7 | usize::from(x >> 7);
-        let cell = map.get(at).copied().unwrap_or(0);
+        let cell = map.get(at).copied().unwrap_or_else(|| {
+            crate::unported(
+                "a missile past the map: the original reads on in its segment (missiles)",
+            );
+            0
+        });
         if cell == 0 {
             return false;
         }

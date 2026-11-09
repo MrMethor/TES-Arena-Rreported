@@ -403,9 +403,19 @@ fn magic(class: u8, points: i16) -> u16 {
     }
 }
 
+/// `+14FFE`: (the eighth attribute less 80h, and 0Ch) / 19h, which is meant doubled, and it's the divisor that's doubled:
+/// 50 for every record (quirk `fight_bonus_fifty`).
+pub fn fight_bonus(attribute: u8) -> i16 {
+    if rrc_runtime::keeps("fight_bonus_fifty") {
+        0x32
+    } else {
+        ((i16::from(attribute) - 0x80 + 0x0C) / 0x19) * 2
+    }
+}
+
 /// `+14F61`: what a record's attributes give, as the port models them: the damage bonus (strength), the most
 /// spell points (intelligence, `+15113`), defence and to-hit (agility), the fight bonus (the luck's divisor
-/// doubled: 50, a quirk), the resistance (endurance).
+/// doubled: 50, quirk `fight_bonus_fifty`), the resistance (endurance).
 pub fn derive(r: &mut Creature) {
     let a = |i: usize| i16::from(r.attributes[i]);
     r.damage_bonus = (a(0) - 0x80 + 6) / 13;
@@ -416,7 +426,7 @@ pub fn derive(r: &mut Creature) {
     r.to_hit = a(3) - 0x80;
     r.health_shown = (a(5) - 0x80 + 0x0C) / 0x19;
     r.charisma = a(6) - 0x80;
-    r.fight_bonus = 0x32;
+    r.fight_bonus = fight_bonus(r.attributes[7]);
     r.resistance = r.attributes[5] >> 2;
     r.health_bonus = (a(5) - 0x74) / 0x19;
 }

@@ -37,6 +37,8 @@ pub struct Waking<'a> {
     pub random: &'a mut Random,
     pub held_items: &'a mut [u8],
     pub woken_flat: &'a mut u8,
+    /// Which flat each enemy woke from: the port's own, for the fix of `flat_back_last_woken`.
+    pub flats_woken: &'a mut [u8; 8],
     /// `drawn_flat_byte` (DS:5E38): the map's byte under the last flat ACD.EXE+25F11 kept it for.
     pub drawn_flat_byte: &'a mut u8,
     /// `moved_position` while the view draws: the view's position, 14 units behind the player.
@@ -290,8 +292,8 @@ impl Waking<'_> {
         c.damage_bonus = (a(0) - 0x80 + 6) / 13;
         c.defence = a(3) - 0x80;
         c.to_hit = a(3) - 0x80;
-        // ACD.EXE+15010: the divisor doubled, not the quotient: 50 for every creature made (a quirk).
-        c.fight_bonus = 0x32;
+        // ACD.EXE+15010: the divisor doubled, not the quotient: 50 for every creature made (quirk `fight_bonus_fifty`).
+        c.fight_bonus = crate::items::fight_bonus(c.attributes[7]);
         c.resistance = c.attributes[5] >> 2;
         // ACD.EXE+1508E.
         let hp_bonus = (a(5) - 0x80 + 0xC) / 0x19;
@@ -456,6 +458,7 @@ impl Waking<'_> {
             if self.player.state & 0x1000 != 0 {
                 self.map[usize::from(cell >> 1)] = 0;
                 *self.woken_flat = *self.drawn_flat_byte;
+                self.flats_woken[i - ENEMIES] = *self.drawn_flat_byte;
                 (ax, bx) = (x, y);
             }
             let (vx, vy) = self.view;
@@ -463,12 +466,16 @@ impl Waking<'_> {
             (a.x, a.y) = (ax, bx);
             a.angle = angle(ax, bx, vx, vy) & 0x1C0;
             // ACD.EXE+25D9D reads the record's attribute 4 through FS, which the free cell's search left on
-            // the floor map's segment (ACD.EXE+026DC): the floor's byte at the record's offset + 2Dh (a quirk).
+            // the floor map's segment (ACD.EXE+026DC): the floor's byte at the record's offset + 2Dh (quirk
+            // `woken_speed_from_floor`).
             let at = usize::from(record as u16 * RECORD + 0x2D);
-            let byte = self
-                .floor
-                .get(at / 2)
-                .map_or(0, |w| w.to_le_bytes()[at % 2]);
+            let byte = if rrc_runtime::keeps("woken_speed_from_floor") {
+                self.floor
+                    .get(at / 2)
+                    .map_or(0, |w| w.to_le_bytes()[at % 2])
+            } else {
+                self.creatures[usize::from(record as u16)].attributes[4]
+            };
             a.speed = (u16::from(byte) * 20 >> 8) + 20;
             let mut flags = 0x0C;
             if monster {

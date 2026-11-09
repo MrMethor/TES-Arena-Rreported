@@ -28,6 +28,11 @@ impl Random {
     /// when they are equal; no caller ported here does that.)
     pub fn range(&mut self, low: u16, high: u16) -> u16 {
         let word = self.word();
+        if high == low {
+            crate::unported(
+                "a roll of no range: the original divides by zero and stops (ACD.EXE+06EEE)",
+            );
+        }
         low.wrapping_add(word % high.wrapping_sub(low).max(1))
     }
 

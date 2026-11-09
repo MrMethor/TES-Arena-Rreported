@@ -107,9 +107,15 @@ impl Editor {
                     self.set(self.cursor, 0);
                 } else {
                     // Within: the text from the cursor moved a place on, back to front (`rep movsb` with the
-                    // direction flag set), which moves the zero after the text no further: a quirk, the byte
+                    // direction flag set), which moves the zero after the text no further (quirk
+                    // `editor_insert_keeps_zero`), the byte
                     // after it in the buffer ends the text then.
-                    for i in (self.cursor..self.length).rev() {
+                    let moved = if rrc_runtime::keeps("editor_insert_keeps_zero") {
+                        self.length
+                    } else {
+                        self.length + 1
+                    };
+                    for i in (self.cursor..moved).rev() {
                         let byte = self.get(i);
                         self.set(i + 1, byte);
                     }

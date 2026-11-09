@@ -236,6 +236,8 @@ impl Arena {
     /// next level none: FFh); the level's chunks (`read_level_chunks`, past its `LEVL`s to the level's: `+0EB88`);
     /// then the view where MHDR's first start is (its +2 and +10), unless outdoors (`world_flags2` & 200h).
     fn load_level(&mut self) {
+        // +0E88B: the view's lights are taken again.
+        self.sight.light_block = 0xFFFF;
         let name = crate::texts::name(&self.level.file_name);
         let mif = match crate::texts::game_file(&name) {
             Ok(mif) => mif,
@@ -300,8 +302,15 @@ impl Arena {
                 self.level.text_count = (body.len() >> 2) as u8;
             }
             b"LITE" => {
-                unported("the level's lights (DS:BC90)");
                 self.level.light_count = (body.len() / 6) as u16;
+                if self.level.lights.len() * 2 < body.len() {
+                    unported(
+                        "more lights than `level_lights` holds: the original reads on (ACD.EXE+0E9CB)",
+                    );
+                }
+                for (word, light) in self.level.lights.iter_mut().zip(body.chunks_exact(2)) {
+                    *word = u16::from_le_bytes([light[0], light[1]]);
+                }
             }
             b"FLOR" => self.floor = Some(map_layer(body, PAGE_FRAME, width, depth)),
             b"MAP1" => self.map = Some(map_layer(body, 0, width, depth)),
