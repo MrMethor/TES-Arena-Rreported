@@ -11,6 +11,8 @@ fields = [
     { offset = 6, size = 2, name = "light", type = "u16" },
     { offset = 10, size = 2, name = "angle", type = "u16" },
     { offset = 12, size = 1, name = "state", type = "u8" },
+    { offset = 13, size = 1, name = "frame", type = "u8" },
+    { offset = 14, size = 1, name = "look", type = "u8" },
     { offset = 15, size = 2, name = "flags", type = "u16" },
     { offset = 17, size = 1, name = "life", type = "u8" },
     { offset = 18, size = 2, name = "spell", type = "u16" },
@@ -88,6 +90,7 @@ size = 19
 provenance = "agent:claude-opus-5-5"
 fields = [
     { offset = 0, size = 1, name = "kind", type = "u8" },
+    { offset = 1, size = 2, name = "count", type = "u16" },
     { offset = 3, size = 1, name = "hands", type = "u8" },
     { offset = 4, size = 1, name = "low", type = "u8" },
     { offset = 5, size = 1, name = "high", type = "u8" },

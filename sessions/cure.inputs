@@ -1,0 +1,14 @@
+# From dungeon's tick 440, a scenario's caster who knows Cure Disease and Spell Drain: C, Down, Enter, a click: the rat left
+# alive bites, and sickens the player (as hit-43 has it); C, Enter: Cure Disease, its status record freed, or not.
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+563561:{keydown down}
+563861:{keyup down}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 320 70}
+576561:{keydown c}
+576861:{keyup c}
+582561:{keydown enter}
+582861:{keyup enter}

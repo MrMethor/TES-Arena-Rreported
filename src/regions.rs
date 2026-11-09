@@ -55,7 +55,9 @@ impl Screen {
     fn regions(self) -> Vec<Region> {
         let program = rrc_runtime::original::program();
         let spec = DS + u32::from(self.at);
-        if program.u16s(spec + 0x14, 1)[0] != 0 || program.bytes(spec + 0x0C, 4).iter().any(|&b| b != 0) {
+        if program.u16s(spec + 0x14, 1)[0] != 0
+            || program.bytes(spec + 0x0C, 4).iter().any(|&b| b != 0)
+        {
             unported("a screen of regions' second table of buttons (+3187C, +318CD)");
         }
         let name = crate::texts::name(program.bytes(self.far(0), 13));
@@ -72,7 +74,11 @@ impl Screen {
                 let size = usize::from(r[2].wrapping_add(7) >> 3) * usize::from(r[3]);
                 let mask = file.get(at..at + size).unwrap_or(&[]).to_vec();
                 at += size;
-                Region { rect, key: program.bytes(e + 0x59, 1)[0], mask }
+                Region {
+                    rect,
+                    key: program.bytes(e + 0x59, 1)[0],
+                    mask,
+                }
             })
             .collect()
     }
@@ -86,7 +92,9 @@ impl Screen {
         let r = regions.get(i)?;
         (0..r.rect[3])
             .flat_map(|dy| (0..r.rect[2]).map(move |dx| (r.rect[0] + dx, r.rect[1] + dy)))
-            .find(|&(x, y)| r.holds(x, y) && !regions[i + 1..].iter().any(|later| later.holds(x, y)))
+            .find(|&(x, y)| {
+                r.holds(x, y) && !regions[i + 1..].iter().any(|later| later.holds(x, y))
+            })
     }
 }
 
@@ -102,7 +110,9 @@ impl Region {
         let (dx, dy) = (x.wrapping_sub(self.rect[0]), y.wrapping_sub(self.rect[1]));
         let row = usize::from(self.rect[2].wrapping_add(7) >> 3);
         let at = row * usize::from(dy) + usize::from(dx >> 3);
-        self.mask.get(at).is_some_and(|&b| b & (0x80u8 >> (dx % 8)) != 0)
+        self.mask
+            .get(at)
+            .is_some_and(|&b| b & (0x80u8 >> (dx % 8)) != 0)
     }
 }
 
@@ -130,7 +140,11 @@ impl Arena {
         }
         let regions = screen.regions();
         if let Some(key) = crate::editor::take_key(tick).filter(|&k| k != 0) {
-            let key = if (0x61..0x80).contains(&key) { key - 0x20 } else { key };
+            let key = if (0x61..0x80).contains(&key) {
+                key - 0x20
+            } else {
+                key
+            };
             self.region_key(screen, &regions, key);
         }
         self.under_mouse(&regions);
@@ -161,7 +175,10 @@ impl Arena {
     /// `+3172A`: `button_index` the last region holding the mouse, else FFFFh.
     fn under_mouse(&mut self, regions: &[Region]) {
         let (x, y) = (self.mouse.x, self.mouse.y);
-        self.buttons.index = regions.iter().rposition(|r| r.holds(x, y)).map_or(NONE, |i| i as u16);
+        self.buttons.index = regions
+            .iter()
+            .rposition(|r| r.holds(x, y))
+            .map_or(NONE, |i| i as u16);
     }
 
     /// `+31683`: the right button alone, Esc's key (a region's, else the buttons let go); the left, over a region,
@@ -185,7 +202,9 @@ impl Arena {
                             break;
                         }
                         if tick.inputs.read_out("ACD.EXE+09017") {
-                            unported("a region's button's release read out (live: taken as let go)");
+                            unported(
+                                "a region's button's release read out (live: taken as let go)",
+                            );
                             self.mouse.let_go(&mut self.movement.buttons, 0xFF);
                             break;
                         }

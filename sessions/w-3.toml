@@ -1,0 +1,43 @@
+description = "from dungeon's tick 440, a scenario's level 5 caster: general spell 3 (far)"
+inputs = "w-3.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765071
+
+[trace]
+hash = "afe9a901e68d268001bdf706c9d1658f2af07a950f558978dce4f424aa0472a7"
+run = "9f76e41265184c792f778371aed5ef394e01f0bab05515aad4b1a35e0e5d3500"
+ticks = 62
+clockwork = "0.1.0"
+memory = "a4887d877e6bc322150935a4bac0856ceb7fc47bb055b7b2ce04cb5b3709a567"
+identity = "edde3729deaab767bba6ad959cbe3c825c1fc59a6cd80eaf20f61ffe39d6eddb"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+level = 5
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    3,
+    3,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

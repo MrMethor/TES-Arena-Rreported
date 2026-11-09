@@ -42,7 +42,9 @@ impl Arena {
     /// `+01130` on: the new game's intro (`+01323`: its music, `scroll.flc`, the story's scrolls until a key is
     /// down), then the character made (`+13DD8`).
     fn new_game(&mut self, tick: &Tick) {
-        unported("the new game's intro (ACD.EXE+01323): its music, scroll.flc and the story's scrolls");
+        unported(
+            "the new game's intro (ACD.EXE+01323): its music, scroll.flc and the story's scrolls",
+        );
         self.stage = Stage::Creation;
         self.begin_creation(tick);
     }

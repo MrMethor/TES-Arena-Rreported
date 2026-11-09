@@ -17,8 +17,10 @@ use crate::{Actor, Flags, Level, Player, texts, view};
 const PICKED: u16 = 0x3D96;
 /// The actors' records in the data segment (`actors`, DS:0AB3), the enemies' from 0C57.
 const ACTORS: u16 = 0x0AB3;
-const ENEMIES: u16 = 0x0C57;
-const ACTORS_END: u16 = 0x0D37;
+/// The program's second data segment (3276h), which holds a locked door's texts.
+const TEXTS: u32 = 0x32760;
+pub(crate) const ENEMIES: u16 = 0x0C57;
+pub(crate) const ACTORS_END: u16 = 0x0D37;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct View {
@@ -26,6 +28,10 @@ pub struct View {
     pub click: Vec<u16>,
     /// `view_click_modes`: nonzero, a mode that takes the next click's cell (a spell's).
     pub click_modes: Vec<u16>,
+    /// `moving_walls` (DS:C2C2): 32 cells whose walls are dissolving (FFFFh none), then a word for each, its mode (0, 1
+    /// the way back) and how far it's got (0 to 0Dh).
+    #[serde(default)]
+    pub moving_walls: Vec<u16>,
     /// What the view's pick is in the pass (DS:CB5E): `PICKED` for a flat, an actor's record, 0 none.
     /// World_loop clears it at the pass's end (ACD.EXE+0A414), so the sync points never see it.
     #[serde(default)]
@@ -98,13 +104,7 @@ pub fn pick(view: &mut View, picked: &mut Actor, found: view::Pick, listed: &[(b
 impl Walker<'_> {
     /// The middle zone's mover (ACD.EXE+289DE): a left click in the view.
     pub fn click_view(&mut self, tick: &Tick) {
-        let modes = &self.view.click_modes;
-        if modes[0] != 0
-            || (self.player.position.z > 0 && modes[1] != 0)
-            || modes[2] != 0
-            || modes[4] != 0
-        {
-            unported("a mode that takes the clicked cell (ACD.EXE+289E8 to ACD.EXE+28BD5)");
+        if !self.click_modes() {
             return;
         }
         // +28BE2: a click a spell waits for; one that isn't thrown (at a target it touches) goes on as any click.
@@ -123,6 +123,190 @@ impl Walker<'_> {
         // ACD.EXE+28CAC: kept for the view, which finds what is under it.
         self.flags.world2 |= 0x80;
         self.view.click = vec![self.mouse.x.wrapping_add(4), self.mouse.y.wrapping_add(4)];
+    }
+
+    /// `+289E8` to `+28BD5`: what a place spell's next click does (`view_click_modes`): Passwall takes the faced wall,
+    /// Pitfalls makes a pit of the cell clicked, Open and Wizard Lock act on the faced door. False when it's all the click
+    /// does; a refusal's text, and the click goes on.
+    fn click_modes(&mut self) -> bool {
+        let mode = |modes: &[u16], i: usize| modes.get(i).copied().unwrap_or(0);
+        let modes = &self.view.click_modes;
+        let (wall, pit, open, lock) = (
+            mode(modes, 0),
+            mode(modes, 1),
+            mode(modes, 2),
+            mode(modes, 4),
+        );
+        let faced = self.view.faced;
+        if wall != 0 {
+            if wall as i16 >= 0 {
+                unported("a wall made by a click (ACD.EXE+28A3B)");
+                return false;
+            }
+            if faced == 0xFFFF {
+                return false;
+            }
+            let word = self.map[usize::from(faced >> 1)];
+            let [lo, hi] = word.to_le_bytes();
+            let texture = lo & 0x3F;
+            if lo != hi
+                || word == 0
+                || self.level.exit_walls.contains(&texture)
+                || self.level.special_walls.contains(&texture)
+            {
+                self.spell_refused();
+                return true;
+            }
+            self.moving_wall(faced, 0);
+            self.view.click_modes[0] = wall.wrapping_add(1);
+            return false;
+        }
+        if self.player.position.z > 0 && pit != 0 {
+            if pit as i16 >= 0 {
+                unported("a pit filled by a click (ACD.EXE+28ACA)");
+                return false;
+            }
+            let Some(cell) = self.clicked_cell() else {
+                self.spell_refused();
+                return true;
+            };
+            if self.actor_cells.iter().take(23).any(|&c| c == cell)
+                || self.map[usize::from(cell >> 1)] != 0
+                || self.floor_cells[usize::from(cell >> 1)] >= self.level.floor_limit
+            {
+                self.spell_refused();
+                return true;
+            }
+            self.floor_cells[usize::from(cell >> 1)] = self
+                .level
+                .floor_limit
+                .wrapping_add(u16::from(self.sight_liquid) << 8);
+            self.view.click_modes[1] = pit.wrapping_add(1);
+            return false;
+        }
+        if open != 0 {
+            if faced == 0xFFFF {
+                self.flags.world2 |= 0x80;
+                self.view.click = vec![self.mouse.x.wrapping_add(4), self.mouse.y.wrapping_add(4)];
+                return false;
+            }
+            if self.map[usize::from(faced >> 1)] >> 12 == 0x0B {
+                let Some(at) = self.lock_at(faced) else {
+                    return true;
+                };
+                let held = self.level.locks[at * 3 + 2];
+                let sure = held <= 0x19 && open == 0x7D0;
+                let by = i32::from(mode(&self.view.click_modes, 3) as u8)
+                    .wrapping_sub(i32::from(held)) as i8;
+                let chance = (i16::from(by) * 5).wrapping_add(open as i16);
+                let opens = sure || self.random.percent() as i16 <= chance;
+                self.view.click_modes[2] = 0;
+                if opens {
+                    let cell = &mut self.map[usize::from(faced >> 1)];
+                    *cell |= 0x200;
+                    if let Some(&sound) = self.level.door_sounds.get(usize::from(*cell as u8 >> 6))
+                    {
+                        self.played.push((sound, self.player.cell));
+                    }
+                    self.level.locks[at * 3] = 0xFF;
+                    self.level.locks[at * 3 + 1] = 0xFF;
+                    self.spell_says(crate::spell_effects::TEXT_WORKED);
+                } else {
+                    self.spell_refused();
+                }
+            }
+        }
+        if lock != 0 {
+            if faced == 0xFFFF || self.map[usize::from(faced >> 1)] >> 12 != 0x0B {
+                return false;
+            }
+            if self.lock_at(faced).is_some() {
+                return true;
+            }
+            let at = usize::from(self.level.lock_count) * 3;
+            self.level
+                .locks
+                .resize(self.level.locks.len().max(at + 3), 0);
+            self.level.locks[at] = (faced as u8) >> 1;
+            self.level.locks[at + 1] = (faced >> 8) as u8;
+            self.level.locks[at + 2] = lock as u8;
+            self.level.lock_count += 1;
+            self.view.click_modes[4] = 0;
+            self.spell_says(crate::spell_effects::TEXT_WORKED);
+            self.played.push((0x15, self.player.cell));
+        }
+        true
+    }
+
+    /// `+29706`: a click mode's failure.
+    fn spell_refused(&mut self) {
+        self.spell_says(crate::spell_effects::TEXT_FAILED);
+    }
+
+    fn spell_says(&mut self, text: u16) {
+        *self.status = crate::Status {
+            text,
+            timer: crate::spell_effects::TEXT_TIMER,
+        };
+    }
+
+    /// `+28DF7`: the level's lock on a cell.
+    fn lock_at(&self, faced: u16) -> Option<usize> {
+        let (x, y) = ((faced as u8) >> 1, (faced >> 8) as u8);
+        self.level
+            .locks
+            .chunks_exact(3)
+            .take(usize::from(self.level.lock_count))
+            .position(|l| l[0] == x && l[1] == y)
+    }
+
+    /// `+0D456`: a wall starts to dissolve (or, by the number, to come): in a free place of `moving_walls`, the cell's bits
+    /// 4040h on.
+    fn moving_wall(&mut self, at: u16, number: u16) {
+        let walls = &mut self.view.moving_walls;
+        walls.resize(64, 0);
+        if let Some(i) = walls.iter().take(32).position(|&w| w == 0xFFFF) {
+            walls[i] = at;
+            walls[i + 32] = number;
+            self.map[usize::from(at >> 1)] |= 0x4040;
+        }
+    }
+
+    /// `+28DB2`, `+0DB43`: the floor's cell (a word's offset in the map) under the pointer: by the height the player's at,
+    /// the rows below the horizon make a depth, the columns from the centre a side; turned by the player's angle.
+    fn clicked_cell(&self) -> Option<u16> {
+        let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        let row = self.mouse.y.wrapping_add(4).wrapping_sub(self.horizon) as i16;
+        if row <= 0 || row >= rect(3) as i16 {
+            return None;
+        }
+        let program = rrc_runtime::original::program();
+        let focal = program.i16s(0x486F4, 2);
+        let depth = (u32::from(self.player.position.z as u16) * u32::from(focal[1] as u16))
+            / u32::from(row as u16);
+        let column = self
+            .mouse
+            .x
+            .wrapping_add(4)
+            .wrapping_sub(rect(2).wrapping_add(rect(0)) >> 1) as i16;
+        let side = (i32::from(depth as u16 as i16) * i32::from(column)) / i32::from(focal[0]);
+        let angle = 0x1FFu16.wrapping_sub(self.player.angle) & 0x1FF;
+        let (x, y) = crate::view::rotate(
+            crate::movement::sines(),
+            angle,
+            side as i16,
+            depth as u16 as i16,
+        );
+        let x = (x as u16).wrapping_add(self.player.position.x) as i16;
+        let y = (y as u16).wrapping_add(self.player.position.y) as i16;
+        if x < 0 || y < 0 {
+            return None;
+        }
+        let (x, y) = ((x as u16) >> 7, (y as u16) >> 7);
+        if y >= crate::header_word(self.level, 23) || x >= crate::header_word(self.level, 21) {
+            return None;
+        }
+        Some((y << 8) | (x * 2))
     }
 
     /// ACD.EXE+043B1: the wall the view faces (`view_faced`), within 220 and one of the level's special
@@ -164,9 +348,12 @@ impl Walker<'_> {
         if !near(self.player.position.x, cell_x) || !near(self.player.position.y, cell_y) {
             return false;
         }
-        let Some(key_used) = self.unlock(cell_x as u8, cell_y as u8) else {
-            unported("a door that stays shut: its message (ACD.EXE+23775)");
-            return true;
+        let key_used = match self.unlock(cell_x as u8, cell_y as u8) {
+            Ok(key_used) => key_used,
+            Err(lock) => {
+                self.door_shut(lock);
+                return true;
+            }
         };
         if key_used {
             // ACD.EXE+24DD1: the key's message ("the lock opens") in a message box.
@@ -183,9 +370,48 @@ impl Walker<'_> {
         true
     }
 
-    /// ACD.EXE+28D0B: the level's lock on the door at (`x`, `y`). None: it stays shut; Some(true): a key
-    /// of the player's opened it, used up (the lock is gone); Some(false): it has none.
-    fn unlock(&mut self, x: u8, y: u8) -> Option<bool> {
+    /// `+23775`: a locked door's text (unless a failure's showing): by what `+16D39` makes of the lock (with its roll), one
+    /// of 13 (3276:5074), or at lock 14h and over another (3276:528B).
+    fn door_shut(&mut self, lock: u8) {
+        if self.status.timer != 0 && self.status.text == crate::spell_effects::TEXT_FAILED {
+            return;
+        }
+        let chance = self.lock_chance(lock);
+        let row = (i32::from((chance as u8) / 5) - 6).clamp(0, 0x0C) as usize;
+        let place = if lock >= 0x14 {
+            TEXTS + 0x528B
+        } else {
+            crate::texts::nth_place(TEXTS + 0x5074, row)
+        };
+        let at = (place - TEXTS) as u16;
+        let bytes = rrc_runtime::original::program().bytes(place, 80);
+        *self.status_own = (
+            at,
+            bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(80)].to_vec(),
+        );
+        *self.status = crate::Status {
+            text: at,
+            timer: crate::spell_effects::TEXT_TIMER,
+        };
+    }
+
+    /// `+16D39`: the chance of a lock (the second and fourth attributes' percent over the class's number, DS:2A3E, by the
+    /// level; over the lock), after a roll, kept within 0 to 100. A lock of 0 would divide by 0.
+    fn lock_chance(&mut self, lock: u8) -> i16 {
+        let r = &self.player.record;
+        let sum = u16::from(r.attributes[1]) + u16::from(r.attributes[3]);
+        let per = rrc_runtime::original::program()
+            .bytes(0x3BA00 + 0x2A3E + u32::from(r.class & 0x1F), 1)[0];
+        let quotient = (crate::items::percent(sum as i16) as u16) / u16::from(per.max(1)) & 0xFF;
+        let scaled = u32::from(quotient) * (u32::from(r.level) + 1) * 100;
+        let chance = (scaled / (u32::from(lock).max(1) * 100)) as i16;
+        self.random.word();
+        chance.clamp(0, 100)
+    }
+
+    /// ACD.EXE+28D0B: the level's lock on the door at (`x`, `y`). Err: it stays shut, the lock's number; Ok(true): a key
+    /// of the player's opened it, used up (the lock is gone); Ok(false): it has none.
+    fn unlock(&mut self, x: u8, y: u8) -> Result<bool, u8> {
         let level = &mut *self.level;
         let count = usize::from(level.lock_count);
         let Some(lock) = level
@@ -194,21 +420,21 @@ impl Walker<'_> {
             .take(count)
             .find(|l| l[0] == x && l[1] == y)
         else {
-            return Some(false);
+            return Ok(false);
         };
         if level.locks_held != 0 {
-            return None;
+            return Err(lock[2]);
         }
         let Some(slot) = self.player.keys.iter().position(|&k| k == lock[2]) else {
             // ACD.EXE+28D43: DS:13CC is the key it takes.
             if self.player.flags & 1 != 0 {
                 unported("picking a lock (ACD.EXE+28D4E)");
             }
-            return None;
+            return Err(lock[2]);
         };
         self.player.keys[slot] = 0xC5;
         (lock[0], lock[1]) = (0xFF, 0xFF);
-        Some(true)
+        Ok(true)
     }
 }
 
@@ -225,7 +451,9 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> b
     };
     while read_mouse(mouse, movement) != 0 {
         if tick.inputs.read_out(site) {
-            unported("a message box's wait for the buttons' release read out (live: taken as let go)");
+            unported(
+                "a message box's wait for the buttons' release read out (live: taken as let go)",
+            );
             mouse.let_go(&mut movement.buttons, 0xFF);
         }
     }
@@ -250,7 +478,9 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> b
     }
     while read_mouse(mouse, movement) != 0 {
         if tick.inputs.read_out(site) {
-            unported("a message box's wait for the buttons' release read out (live: taken as let go)");
+            unported(
+                "a message box's wait for the buttons' release read out (live: taken as let go)",
+            );
             mouse.let_go(&mut movement.buttons, 0xFF);
         }
     }
@@ -329,10 +559,6 @@ impl Picking<'_> {
     pub fn act_on_pick(&mut self, tick: &Tick) {
         let pick = self.view.pick;
         if pick == 0 {
-            return;
-        }
-        if (ENEMIES..ACTORS_END).contains(&pick) {
-            unported("a click on a creature: what it is, then ACD.EXE+2998C (ACD.EXE+1F4C6)");
             return;
         }
         if !self.pick_up(pick, tick) {

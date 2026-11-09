@@ -65,7 +65,9 @@ pub fn arguments(tail: &[u8]) -> Vec<Vec<u8>> {
 fn hex(text: &[u8]) -> u16 {
     let mut n = 0u16;
     for &b in text {
-        let Some(mut d) = b.checked_sub(0x30) else { break };
+        let Some(mut d) = b.checked_sub(0x30) else {
+            break;
+        };
         if d > 9 {
             d = d.wrapping_sub(7);
         }
@@ -133,7 +135,9 @@ impl Arena {
             let at = |i: usize| a.get(i).copied().unwrap_or(0);
             let from = |i: usize| a.get(i..).unwrap_or(&[]);
             if at(0) != b'-' {
-                unported("a command line the program refuses (ACD.EXE+11FAA: +06F8C says so, and it ends)");
+                unported(
+                    "a command line the program refuses (ACD.EXE+11FAA: +06F8C says so, and it ends)",
+                );
                 return false;
             }
             if at(1) == b'S' {
@@ -144,22 +148,38 @@ impl Arena {
                 self.keys.speed = at(7).wrapping_sub(b'0');
             } else if at(1) == b'D' {
                 let v = decimal(from(5));
-                if at(4) == b'S' { o.digital_dma = v } else { o.music_dma = v }
+                if at(4) == b'S' {
+                    o.digital_dma = v
+                } else {
+                    o.music_dma = v
+                }
             } else if at(2) == b'R' {
                 let v = decimal(from(5));
-                if at(4) == b'S' { o.digital_irq = v } else { o.music_irq = v }
+                if at(4) == b'S' {
+                    o.digital_irq = v
+                } else {
+                    o.music_irq = v
+                }
             } else if at(2) == b'O' {
                 let v = hex(from(4));
-                if at(3) == b'S' { o.digital_port = v } else { o.music_port = v }
+                if at(3) == b'S' {
+                    o.digital_port = v
+                } else {
+                    o.music_port = v
+                }
             } else {
-                unported("a command line the program refuses (ACD.EXE+11FAA: +06F8C says so, and it ends)");
+                unported(
+                    "a command line the program refuses (ACD.EXE+11FAA: +06F8C says so, and it ends)",
+                );
                 return false;
             }
         }
         let named = |field: &[u8]| field.first().is_some_and(|&b| b != 0);
         let digital = named(&o.digital_driver);
         if digital {
-            unported("the digital driver loaded (ACD.EXE+2FD54): its memory and the driver's own state");
+            unported(
+                "the digital driver loaded (ACD.EXE+2FD54): its memory and the driver's own state",
+            );
         }
         if named(&o.music_driver) {
             unported("the music driver loaded (ACD.EXE+2FBAF) and its music");
@@ -182,7 +202,14 @@ mod tests {
     #[test]
     fn the_start_up_splits_the_tail_at_spaces() {
         let args = arguments(&tail(b" -Ssbpdig.adv  -IOS220 -DMAS1"));
-        assert_eq!(args, [b"-Ssbpdig.adv".to_vec(), b"-IOS220".to_vec(), b"-DMAS1".to_vec()]);
+        assert_eq!(
+            args,
+            [
+                b"-Ssbpdig.adv".to_vec(),
+                b"-IOS220".to_vec(),
+                b"-DMAS1".to_vec()
+            ]
+        );
         assert!(arguments(&tail(b"")).is_empty());
         // Only spaces: the scan reaches the CR, an argument of its own, which its NUL ends at once (an empty one).
         assert_eq!(arguments(&tail(b"   ")), [Vec::<u8>::new()]);
@@ -191,18 +218,26 @@ mod tests {
     #[test]
     fn numbers_are_read_as_the_program_reads_them() {
         assert_eq!((hex(b"220"), hex(b"3E8"), hex(b"2:")), (0x220, 0x3E8, 0x23));
-        assert_eq!((decimal(b"7"), decimal(b"-1"), decimal(b"12x")), (7, 0xFFFF, 12));
+        assert_eq!(
+            (decimal(b"7"), decimal(b"-1"), decimal(b"12x")),
+            (7, 0xFFFF, 12)
+        );
     }
 
     #[test]
     fn the_sound_options_go_to_their_fields() {
         let mut arena = Arena::default();
-        let args = arguments(&tail(b" -Ssbpdig.adv -IOS220 -IRQS7 -DMAS1 -Msbp2fm.adv -IOM388 -IRQM5 -DMAM3 -delay:4"));
+        let args = arguments(&tail(
+            b" -Ssbpdig.adv -IOS220 -IRQS7 -DMAS1 -Msbp2fm.adv -IOM388 -IRQM5 -DMAM3 -delay:4",
+        ));
         assert!(arena.command_line(&args));
         let o = &arena.sound_options;
         assert_eq!(&o.digital_driver[..11], b"SBPDIG.ADV\0");
         assert_eq!(&o.music_driver[..11], b"SBP2FM.ADV\0");
-        assert_eq!((o.digital_port, o.digital_irq, o.digital_dma), (0x220, 7, 1));
+        assert_eq!(
+            (o.digital_port, o.digital_irq, o.digital_dma),
+            (0x220, 7, 1)
+        );
         assert_eq!((o.music_port, o.music_irq, o.music_dma), (0x388, 5, 3));
         assert_eq!(arena.keys.speed, 4);
     }

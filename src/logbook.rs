@@ -97,7 +97,12 @@ impl Arena {
         if commands.joystick_button(0x20) {
             return Polled::Closed;
         }
-        if tick.inputs.at_site("ACD.EXE+2805D").u8_at("key_down", KEY_ESC) != 0 {
+        if tick
+            .inputs
+            .at_site("ACD.EXE+2805D")
+            .u8_at("key_down", KEY_ESC)
+            != 0
+        {
             return Polled::Closed;
         }
         if self.movement.buttons == 0 {

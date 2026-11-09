@@ -11,9 +11,15 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::combat::Weapon;
+use crate::creatures::Listing;
+use crate::movement::Movement;
 use crate::movement::{Walker, sine};
+use crate::random::Random;
+use crate::spell_effects::Target;
 use crate::spells::TARGET;
-use crate::{Arena, unported};
+use crate::{Arena, Status, unported};
+use rrc_runtime::Tick;
 
 /// The image's data segment.
 const DS: u32 = 0x3BA00;
@@ -42,6 +48,10 @@ const FREE: u16 = 0x8000;
 const RADIUS: u16 = 0x1F4;
 /// None hit (`missile_hit`, DS:7A44), and the first of the enemies' actors.
 const NONE: u16 = 0xFFFF;
+/// The program's second data segment (3276h).
+const TEXT_SEGMENT: u32 = 0x32760;
+/// A touch spell's blood (`+29D73`).
+const TOUCH_BLOOD: u8 = 0x19;
 const FIRST_ENEMY: u16 = 15;
 
 /// A missile (the type `missile`).
@@ -54,8 +64,12 @@ pub struct Missile {
     pub light: u16,
     /// +0Ah: its angle x 2, a word's place in the sine table; negative, it no longer moves.
     pub angle: u16,
-    /// +0Ch: its flat.
+    /// +0Ch: its flat; +0Dh, the frame of it the view's at; +0Eh, the last frame | 80h (`+0FDEA`).
     pub state: u8,
+    #[serde(default)]
+    pub frame: u8,
+    #[serde(default)]
+    pub look: u8,
     pub flags: u16,
     /// +11h: the passes it has left; 0, the record is free.
     pub life: u8,
@@ -71,6 +85,9 @@ pub struct Missiles {
     /// `missiles`.
     #[serde(default)]
     pub records: Vec<Missile>,
+    /// The record thrown in the walker's pass, for the view's lists after it.
+    #[serde(skip)]
+    pub launched: Option<usize>,
     /// `missile_count`.
     #[serde(default)]
     pub count: u16,
@@ -132,6 +149,53 @@ impl Missiles {
     }
 }
 
+/// A spell the click at a place or on the caster threw, and the moved position then (`spell_thrown`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct PendingCast {
+    pub spell: u16,
+    pub x: u16,
+    pub z: i16,
+    pub y: u16,
+}
+
+/// `+0FDEA`'s +0Eh: a flat's last frame with bit 7, from its picture's count (a CFA's +0Bh).
+fn flat_look(state: u8, flat_base: u16, level: &[u8]) -> u8 {
+    let count = crate::textures::flat_picture(state, flat_base, level)
+        .and_then(|p| p.get(0x0B).copied())
+        .unwrap_or(1);
+    (count | 0x80).wrapping_sub(1)
+}
+
+/// `missile_picture` (+2A5CA) with AX 0: the hand's picture by the spell's element, shown from its first frame (its frames
+/// the delay); and a state by a roll.
+fn missile_picture(weapon: &mut Weapon, random: &mut Random, element: usize) -> (u8, u8) {
+    let name = crate::texts::nth_text(HANDS, element);
+    let frames = crate::textures::hand_frames(&name);
+    weapon.spell_shown = 0;
+    weapon.spell_frames = frames;
+    weapon.spell_hand = name;
+    let roll = u32::from(random.word() & 1) * 2 + 1;
+    (
+        frames,
+        rrc_runtime::original::program().bytes(STATES + (element as u32 * 4) + roll, 1)[0],
+    )
+}
+
+/// `spell_wait_end` (+29D9C): the weapon back; the type worked out again after the caller's done.
+fn spell_wait_end(
+    missiles: &mut Missiles,
+    movement: &mut Movement,
+    weapon: &mut Weapon,
+    status: &mut Status,
+) {
+    missiles.weapon_again = true;
+    movement.input_flags = (movement.input_flags & 0xFF00) | u16::from(missiles.input_flags);
+    weapon.kind = 0xFF;
+    weapon.frame = 0x1E;
+    weapon.blocked = 0;
+    status.timer = 0;
+}
+
 impl Walker<'_> {
     /// `+28BE2`: whether the click that a spell waits for throws it.
     pub(crate) fn spell_click_throws(&self) -> bool {
@@ -149,18 +213,18 @@ impl Walker<'_> {
         let record = self.spells.active_record(spell);
         let flags = u16::from_le_bytes([record[0x27], record[0x28]]);
         if flags & 0x80 != 0 || record[TARGET] == 3 {
-            unported("a spell at the place clicked (ACD.EXE+29D0F, +29D64)");
-        } else {
-            self.missile_launch(spell, &record);
+            // +29D0F, +29D64: at the place or on the caster, as the port's spell code is the whole game's: straight after.
+            let p = &self.player.position;
+            *self.pending_cast = Some(PendingCast {
+                spell,
+                x: p.x,
+                z: p.z,
+                y: p.y,
+            });
+            return;
         }
-        // +29D9C.
-        self.missiles.weapon_again = true;
-        self.movement.input_flags =
-            (self.movement.input_flags & 0xFF00) | u16::from(self.missiles.input_flags);
-        self.weapon.kind = 0xFF;
-        self.weapon.frame = 0x1E;
-        self.weapon.blocked = 0;
-        self.status.timer = 0;
+        self.missile_launch(spell, &record);
+        spell_wait_end(self.missiles, self.movement, self.weapon, self.status);
     }
 
     /// `missile_launch` (+29FD2) by the player: from +29DC2's place and angle (moved_position is the player's in
@@ -181,12 +245,7 @@ impl Walker<'_> {
             unported("a thrown spell of element 5 (ACD.EXE+2A5D3)");
             return;
         }
-        let name = crate::texts::nth_text(HANDS, element);
-        let frames = crate::textures::hand_frames(&name);
-        self.weapon.spell_shown = 0;
-        self.weapon.spell_frames = frames;
-        let roll = u32::from(self.random.word() & 1) * 2 + 1;
-        let state = rrc_runtime::original::program().bytes(STATES + (element as u32 * 4) + roll, 1)[0];
+        let (frames, state) = missile_picture(self.weapon, self.random, element);
         let position = &self.player.position;
         let (x, z, y) = (position.x, position.z, position.y);
         let light = missiles.light_on(x, y, RADIUS);
@@ -194,7 +253,10 @@ impl Walker<'_> {
         let m = &mut missiles.records[slot];
         m.flags = FLAG_MISSILE | if bursts { FLAG_BURSTS } else { 0 };
         m.state = state.wrapping_add(FLYING);
+        m.frame = 0;
+        m.look = flat_look(m.state, self.level.flat_base, &self.level.file_name);
         m.spell = spell;
+        missiles.launched = Some(slot);
         m.delay = u16::from(frames).wrapping_sub(1);
         m.angle = angle << 1;
         m.x = x;
@@ -234,7 +296,7 @@ fn cell_of(x: u16, y: u16) -> u16 {
 
 impl Arena {
     /// `missiles_step` (+2A131): the sounds it makes come back for the pass's order.
-    pub(crate) fn missiles_step(&mut self) -> Vec<(u8, u16)> {
+    pub(crate) fn missiles_step(&mut self, listed: &mut Vec<Listing>) -> Vec<(u8, u16)> {
         let mut played = Vec::new();
         for i in 0..self.missiles.records.len().min(MISSILES) {
             let m = &mut self.missiles.records[i];
@@ -255,17 +317,47 @@ impl Arena {
             if (m.angle as i16) >= 0 && self.missile_flies(i, &mut played) {
                 continue;
             }
-            // +2A1A7: the light where it is now.
-            let m = &self.missiles.records[i];
+            // +2A1A7: the light where it is now; `+0FDEA`: in the view's lists.
+            let flats = (self.level.flat_base, self.level.file_name.clone());
+            let m = &mut self.missiles.records[i];
+            m.look = flat_look(m.state, flats.0, &flats.1);
             let (x, y, light) = (m.x, m.y, m.light);
-            if m.life != 0
-                && let Some(word) = self.missiles.light_word(light)
-            {
-                self.missiles.lights[word] = x;
-                self.missiles.lights[word + 1] = y;
+            if m.life != 0 {
+                listed.push(Listing {
+                    effect: false,
+                    missile: true,
+                    index: i,
+                    cell: (x >> 7, y >> 7),
+                });
+                if let Some(word) = self.missiles.light_word(light) {
+                    self.missiles.lights[word] = x;
+                    self.missiles.lights[word + 1] = y;
+                }
             }
         }
         played
+    }
+
+    /// A missile's record as the view's lists hold it (`+0BFC0`).
+    pub(crate) fn missile_shown(&self, i: usize) -> crate::Shown {
+        let m = &self.missiles.records[i];
+        crate::Shown {
+            cell: (m.x >> 7, m.y >> 7),
+            record: crate::Actor {
+                x: m.x,
+                z: m.z,
+                y: m.y,
+                state: m.state,
+                frame: m.frame,
+                look: m.look,
+                flags: m.flags,
+                ..crate::Actor::default()
+            },
+            race: 0,
+            effect: false,
+            missile: true,
+            index: i,
+        }
     }
 
     /// Its two moves. True when it stopped.
@@ -357,24 +449,198 @@ impl Arena {
             .and_then(|p| p.get(0x0B).copied())
             .unwrap_or(1);
         m.life = (frames & 0x7F).wrapping_sub(1);
+        m.frame = 0;
+        m.look = m.life;
         m.angle = 0xFFFF;
-        let spell = m.spell;
+        let (spell, at) = (m.spell, (m.x, m.y));
         self.missiles.count = self.missiles.count.wrapping_add(1);
-        self.missile_struck(spell, played);
+        self.missile_struck(spell, at, played);
     }
 
     /// `+2A6A8`: what it struck: none, nothing; an enemy (by `missile_hit`) its spell's effects (`spell_apply`). The
     /// spells on all around aren't ported.
-    fn missile_struck(&mut self, spell: u16, played: &mut Vec<(u8, u16)>) {
+    fn missile_struck(&mut self, spell: u16, at: (u16, u16), played: &mut Vec<(u8, u16)>) {
         let record = self.spells.active_record(spell).to_vec();
         if matches!(record.get(TARGET), Some(3 | 4)) {
-            unported("a spell's burst on all around (ACD.EXE+2D6A9)");
+            let targets = self.spell_area(at.0, at.1);
+            self.spell_apply(spell, &record, &targets, played);
             return;
         }
         if self.missile_hit == NONE || self.missile_hit < FIRST_ENEMY {
             return;
         }
         let enemy = usize::from(self.missile_hit - FIRST_ENEMY);
-        self.spell_apply(spell, &record, crate::spell_effects::Target::Enemy(enemy), played);
+        self.spell_apply(spell, &record, &[Target::Enemy(enemy)], played);
+    }
+
+    /// `+2D6A9`: what's around a place: the player first, if in the 21 cells about it (DS:8451: offsets in the map's
+    /// words), then each of the 8 enemies there, not gone and not dead.
+    fn spell_area(&self, x: u16, y: u16) -> Vec<Target> {
+        let centre = cell_of(x, y);
+        let around = rrc_runtime::original::program().u16s(DS + 0x8451, 21);
+        let near = |cell: u16| {
+            around
+                .iter()
+                .any(|&offset| centre.wrapping_add(offset) == cell)
+        };
+        let mut targets = Vec::new();
+        if near(self.player.cell) {
+            targets.push(Target::Player);
+        }
+        for enemy in 0..8 {
+            let a = &self.actors[usize::from(FIRST_ENEMY) + enemy];
+            if a.flags & 0x4000 == 0 && a.state != 0xC5 && near(cell_of(a.x, a.y)) {
+                targets.push(Target::Enemy(enemy));
+            }
+        }
+        targets
+    }
+
+    /// `spell_thrown`'s other two: target 3 (+29D25: the hand, its sound at the player's cell, all around the moved
+    /// position) and flags 80h (+29D64: on the caster).
+    pub(crate) fn spell_at_place(&mut self, cast: PendingCast, tick: &Tick) {
+        let PendingCast { spell, x, z, y } = cast;
+        let record = self.spells.active_record(spell).to_vec();
+        self.cast_place = (x, z, y);
+        let mut played = Vec::new();
+        if record[TARGET] == 3 {
+            if self.spells.active_word(spell, 0x14) as i16 >= 0 {
+                unported("a spell at the place of what's kept with it (ACD.EXE+29D18)");
+            }
+            let element = usize::from(record[ELEMENT]);
+            if element != 5 {
+                missile_picture(&mut self.weapon, &mut self.random, element);
+            }
+            played.push((SOUND_BURST, self.player.cell));
+            let targets = self.spell_area(x, y);
+            self.spell_apply(spell, &record, &targets, &mut played);
+        } else {
+            self.spell_apply(spell, &record, &[Target::Player], &mut played);
+        }
+        self.spell_thrown_end(played, tick);
+    }
+
+    fn spell_thrown_end(&mut self, played: Vec<(u8, u16)>, tick: &Tick) {
+        spell_wait_end(
+            &mut self.missiles,
+            &mut self.movement,
+            &mut self.weapon,
+            &mut self.status,
+        );
+        if std::mem::take(&mut self.missiles.weapon_again) {
+            self.weapon_type();
+        }
+        for (id, cell) in played {
+            self.play_sound(id, cell, tick);
+        }
+    }
+
+    /// Wanderlight (+29F60): a missile of flags 200h from the moved position along the player's angle, with a light of
+    /// its number's strength; its sound; another missile counted.
+    pub(crate) fn wanderlight(&mut self, word: u16) {
+        let radius = (word << 8).wrapping_add(0x64);
+        let (x, z, y) = self.cast_place;
+        let angle = self.player.angle;
+        let missiles = &mut self.missiles;
+        missiles.records.resize_with(MISSILES, Default::default);
+        let Some(slot) = missiles.records.iter().position(|m| m.life == 0) else {
+            unported("no free missile (ACD.EXE+29F6A goes on past the records)");
+            return;
+        };
+        let light = missiles.light_on(x, y, radius);
+        let m = &mut missiles.records[slot];
+        m.flags = FLAG_MISSILE;
+        m.state = 0x16;
+        m.frame = 0;
+        m.look = flat_look(0x16, self.level.flat_base, &self.level.file_name);
+        m.spell = 1;
+        m.angle = angle << 1;
+        m.x = x;
+        m.z = z.wrapping_neg() >> 1;
+        m.y = y;
+        m.light = light;
+        m.life = LIFE;
+        missiles.count = missiles.count.wrapping_add(1);
+        self.harm_played.push((SOUND_THROWN, cell_of(x, y)));
+        let shown = self.missile_shown(slot);
+        self.shown.push(shown);
+    }
+
+    /// `+1F4C6`, in the command keys: the view's pick is an enemy. Within a cell (`+20042`), a spell that waits is thrown
+    /// at it: a touch spell's blood on it (`+027E5`) and its effects (`+29D6D`). Else its name in the status line; and a
+    /// dead one in reach (`+2998C`, +29B3D) gives what it had.
+    pub(crate) fn creature_picked(&mut self, pick: u16, tick: &Tick) {
+        let actor = usize::from((pick - 0x0AB3) / 0x1C);
+        let (x, y, data) = {
+            let a = &self.actors[actor];
+            (a.x, a.y, a.data)
+        };
+        let p = &self.player.position;
+        let (px, py) = (p.x, p.y);
+        let (a, b) = (
+            ((x >> 7) as i16 - (px >> 7) as i16).unsigned_abs(),
+            ((y >> 7) as i16 - (py >> 7) as i16).unsigned_abs(),
+        );
+        let (short, long) = if a <= b { (a, b) } else { (b, a) };
+        if (short >> 2) + long <= 1 && self.weapon.blocked != 0 {
+            self.spell_touched(actor, tick);
+            return;
+        }
+        let name = self
+            .creatures
+            .as_deref()
+            .and_then(|c| c.get(usize::from(data / 1054)))
+            .map_or_else(String::new, |c| {
+                if c.flags & 0x1000 != 0 {
+                    crate::texts::nth_text(TEXT_SEGMENT + 0x465D, usize::from(c.race))
+                } else {
+                    crate::texts::nth_text(DS + 0x2A62, usize::from(c.class & 0x1F))
+                }
+            });
+        self.status_own = (
+            crate::STATUS_FORMATTED,
+            format!("You see a {name}...").into_bytes(),
+        );
+        self.status.text = crate::STATUS_FORMATTED;
+        self.status.timer = 0x0F;
+        let a = &self.actors[actor];
+        if crate::combat::distance(x.wrapping_sub(px), y.wrapping_sub(py)) <= 0xE6
+            && a.flags & 0x4000 == 0
+            && (a.state == 0xC5
+                || a.state
+                    == self
+                        .level
+                        .gone_state
+                        .wrapping_add(self.level.flat_base as u8))
+        {
+            unported("a creature's body clicked (ACD.EXE+29B6A)");
+        }
+    }
+
+    /// `spell_thrown` with a target (+29D6D).
+    fn spell_touched(&mut self, actor: usize, tick: &Tick) {
+        let spell = self.weapon.blocked;
+        let record = self.spells.active_record(spell).to_vec();
+        if record[TARGET] != 1 {
+            unported("a spell other than a touch's waiting as an enemy's clicked (ACD.EXE+29D0A)");
+            return;
+        }
+        let (x, y) = (self.actors[actor].x, self.actors[actor].y);
+        let flats = (self.level.flat_base, self.level.file_name.clone());
+        crate::attack::blood(
+            &mut self.hit_effects,
+            (x, y),
+            actor,
+            TOUCH_BLOOD,
+            (flats.0, &flats.1),
+        );
+        let mut played = Vec::new();
+        self.spell_apply(
+            spell,
+            &record,
+            &[Target::Enemy(actor - usize::from(FIRST_ENEMY))],
+            &mut played,
+        );
+        self.spell_thrown_end(played, tick);
     }
 }

@@ -51,6 +51,7 @@ ACD.EXE+3CA18	rest_mode	1	u8	agent:claude-opus-5-5		rest +15BAB: 1 camping a whi
 ACD.EXE+3CA1B	creature_near		u8	agent		update_actors clears it; update_actor sets it when a creature is within 170 of the view
 ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_actors loads FS from it to read actor.data's record (+0199F, +019C8); a run: segment 6B4E, the rats' records at offsets 0 and 041E (1054) with hp 4/4 and 6/6; prior-art:OpenTESArena save formats (NPCDATA, 1054 bytes)
 ACD.EXE+3CC6C	automap_view	4	i16[2]	agent:claude-opus-5-5	0.8	automap sets it from moved_position's x and +4 (+02D22), the buttons move it by 80h, automap_clamp bounds it; session automap: 0C0Fh,0D1Dh then the up button held 0C9Dh, 0A1Dh. Also +2653F's scratch (the save code's two file handles)
+ACD.EXE+3CC92	spell_level	2	u16	agent:claude-opus-5-5	0.85	spell_effects +2CDDC writes the active spell's level; spell_resisted's Mirror-like 400h (+2D8A9) divides by it, so it reads the last spell's; +2D916 too
 ACD.EXE+3CCD0	scratch_12d0	2	u16	agent:claude-opus-5-5		a word used for their own by +2917C (the stamina's most it recovers to: (DS:1CD + DS:1D2) << 6) and sheet_backdrop
 ACD.EXE+3CD78	minute_timers	5	u8[5]	agent		+1D5AA, each minute: for the first 4, if nonzero, one less, and at 0 the next one less
 ACD.EXE+3CDC8	rest_room	1	u8	agent:claude-opus-5-5		+2917C indexes DS:21FD's signed recovery bonus by it; rest's paths set it 0 (camping); a tavern's room otherwise
@@ -139,6 +140,7 @@ ACD.EXE+4750A	level_number		u8	agent		the dungeon's level: the music (+22EBB) ch
 ACD.EXE+4750C	moving_lights	192	u16[96]	agent:claude-opus-5-5	0.8	+0E122 fills it with 8000h; +0E0CA takes the first of 32 of 6 bytes with x 8000h: x, y, radius; missiles carry one (radius 1F4h)
 ACD.EXE+4768C	moving_light_count	2	u16	agent:claude-opus-5-5	0.8	+0E0CA + 1 (at most 20h), +0E0F5 - 1 (not below 0)
 ACD.EXE+4768E	level_light_count		u16	agent:claude-opus-5-5	0.8	how many of the level's lights (x, y, radius, 6 bytes each) follow at DS:BC90: the MIF's LITE chunk (read_level_chunks +0E9D8), or +0081A from the map; +0E12E copies those near the camera after the camera's own light (DS:C3DE)
+ACD.EXE+47CC2	moving_walls	128	u16[64]	agent:claude-opus-5-5	0.85	32 cell offsets (FFFFh free, +0A4ED) then a word each, mode and progress: +0D456, +0D476, +0D3F9
 ACD.EXE+47D42	level_header	61		agent:claude-opus-5-5	0.7	load_level reads START.MIF's 61-byte MHDR into it (rrc files cell --file START.MIF); prior-art:OpenTESArena save formats (LevelHeader, MIFHEADER, 61 bytes)
 ACD.EXE+47D8E	flat_base		u16	agent		the level's flats start at this record of flat_records (+0FB81 adds it to a flat's index; written by +22014)
 ACD.EXE+47D92	turn_speed		u16	agent		the turners' full speed (+28900, +2895A; 18 in the cell session)

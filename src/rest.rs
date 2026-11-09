@@ -487,7 +487,8 @@ impl Arena {
         } else {
             0
         };
-        let room = rrc_runtime::original::program().bytes(ROOM_BONUS + u32::from(self.resting.room), 1)[0];
+        let room =
+            rrc_runtime::original::program().bytes(ROOM_BONUS + u32::from(self.resting.room), 1)[0];
         ax = ax.wrapping_add(room as i8 as i16 as u16);
         cx = cx.wrapping_add(ax.wrapping_mul(hours));
         if cx as i16 <= 0 {

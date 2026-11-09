@@ -351,7 +351,11 @@ impl Arena {
                         if self.creating.bonus != 0 {
                             // DS:3F2B, in the screen's tiles and DS:9288 FEh.
                             let text = crate::choice::text(BONUS_LEFT);
-                            let look = (crate::sheet_page::FONT, crate::interface::MARBLE2, crate::sheet_page::COLOUR);
+                            let look = (
+                                crate::sheet_page::FONT,
+                                crate::interface::MARBLE2,
+                                crate::sheet_page::COLOUR,
+                            );
                             self.boxed_message(tick, text, look);
                             self.attributes_screen();
                         } else {
@@ -397,7 +401,8 @@ impl Arena {
         let program = rrc_runtime::original::program();
         let picture = crate::texts::name(program.bytes(START_PICTURE, 13));
         // +13FB8: the pointer off, the picture into the buffer (+17619 with 0), the buffer copied.
-        self.drawn.extend([Drawn::PointerOff, Drawn::Picture(picture, 4), Drawn::Copied]);
+        self.drawn
+            .extend([Drawn::PointerOff, Drawn::Picture(picture, 4), Drawn::Copied]);
         self.buttons.flags = 0;
         // +17074 with kind 6: the buffer kept; `popup2.img` (DS:4F56, +056C8 with 14h: no palette); the title
         // (DS:3F56) centred on (A0h, 20h) in DS:102A's font (the creation's `font_c.dat`, DS:3EF2) in colour 1; the
@@ -478,9 +483,16 @@ impl Arena {
         // many as (10 less the name's length) times 2 less 4 (DS:110C, none below 0), and a CR; then `%s\r` and
         // a row of spaces for the editor (DS:4FBC) over it.
         let class = nth_text(CLASS_NAMES, usize::from(self.player.record.class & 0x1F));
-        let mut prompt = format_texts(&crate::choice::text(NAME_PROMPT), std::slice::from_ref(&class));
+        let mut prompt = format_texts(
+            &crate::choice::text(NAME_PROMPT),
+            std::slice::from_ref(&class),
+        );
         let length = class.len() as i16;
-        let pad = if length == 10 { 0 } else { ((10 - length) * 2 - 4).max(0) };
+        let pad = if length == 10 {
+            0
+        } else {
+            ((10 - length) * 2 - 4).max(0)
+        };
         if pad > 0 {
             prompt.pop();
             prompt.extend(std::iter::repeat_n(b' ', pad as usize));
@@ -678,7 +690,11 @@ impl Arena {
     fn begin_face(&mut self, tick: &Tick) {
         // A message box (3276:3824) in DS:102C's font, the screen's tiles and DS:9288 FEh.
         let text = crate::choice::text(FACE_TEXT);
-        let look = (crate::sheet_page::FONT, crate::interface::MARBLE2, crate::sheet_page::COLOUR);
+        let look = (
+            crate::sheet_page::FONT,
+            crate::interface::MARBLE2,
+            crate::sheet_page::COLOUR,
+        );
         self.boxed_message(tick, text, look);
         self.buttons.flags &= 0xFB;
         self.creating.face = 0;

@@ -78,7 +78,6 @@ impl Spec {
         self.words()[0x10]
     }
 
-
     /// +29h: rows past the texts' count.
     fn more(self) -> u16 {
         let b = rrc_runtime::original::program().bytes(DS + u32::from(self.at) + 0x29, 2);
@@ -127,7 +126,11 @@ impl Arena {
             unported("a list box's own calls on a selection or a round (+31C50, +3216F)");
         }
         let list = spec.region(3);
-        let shown = if row == 0 { 0 } else { (list[3] / u16::from(row)) & 0xFF };
+        let shown = if row == 0 {
+            0
+        } else {
+            (list[3] / u16::from(row)) & 0xFF
+        };
         let total = count.wrapping_add(spec.more());
         self.list.rows = vec![shown, NONE, 0, total];
         let bar = spec.region(2);
@@ -234,7 +237,12 @@ impl Arena {
         }
         if down(KEYS[6].0, KEYS[6].1) {
             // +31EC2: Enter let go, the end.
-            while tick.inputs.at_site("ACD.EXE+31EC2").u8_at("key_down", KEYS[6].0) != 0 {
+            while tick
+                .inputs
+                .at_site("ACD.EXE+31EC2")
+                .u8_at("key_down", KEYS[6].0)
+                != 0
+            {
                 if tick.inputs.read_out("ACD.EXE+31EC2") {
                     unported("a list box's wait for Enter, which the original left otherwise");
                     break;
@@ -245,12 +253,18 @@ impl Arena {
         if self.keys.joystick != 0 {
             unported("the joystick's buttons in a list box (ACD.EXE+31ECD)");
         }
-        let cancel =
-            self.movement.buttons & 2 != 0 || tick.inputs.at_site("ACD.EXE+31EF6").u8_at("key_down", KEY_ESC) != 0;
+        let cancel = self.movement.buttons & 2 != 0
+            || tick
+                .inputs
+                .at_site("ACD.EXE+31EF6")
+                .u8_at("key_down", KEY_ESC)
+                != 0;
         if !cancel || spec.flags() & CANCELS == 0 {
             return None;
         }
-        unported("a list box cancelled: its wait for Esc and the right button let go (ACD.EXE+31F05)");
+        unported(
+            "a list box cancelled: its wait for Esc and the right button let go (ACD.EXE+31F05)",
+        );
         self.list.rows[SELECTED] = NONE;
         Some(NONE)
     }
@@ -374,7 +388,9 @@ impl Arena {
         if bar[2] == 0 {
             return;
         }
-        let y = (((u32::from(at) << 10).wrapping_mul(u32::from(bar[3])) / u32::from(r[TOTAL].max(1))) >> 10) as u16;
+        let y = (((u32::from(at) << 10).wrapping_mul(u32::from(bar[3]))
+            / u32::from(r[TOTAL].max(1)))
+            >> 10) as u16;
         let mut y = y.wrapping_add(bar[1]);
         if self.list.thumb[Y] == y {
             return;

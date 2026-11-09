@@ -59,8 +59,15 @@ pub struct Spells {
     /// `own_spell_records`, the player's (3276:2A80).
     #[serde(default)]
     pub own: Vec<u8>,
-    /// `creature_table`: what memory holds after the creatures' records, where `+26C29` looks (`status_effects.rs`).
+    /// DS:1292, `spell_level`: the level of the last spell's effects.
     #[serde(default)]
+    pub level: u16,
+    /// `creature_data_segment` as it runs: a status record on a creature holds it: carried.
+    #[serde(default)]
+    pub creature_segment: u16,
+    /// `creature_levels_memory`: what memory holds after the creatures' records, where `+26C29` looks, this tick
+    /// (`status_effects.rs`).
+    #[serde(skip)]
     pub creature_table: Vec<u8>,
     /// `known_spells`: the player's spells (the record's +871 on, `spells` their count).
     #[serde(default)]
@@ -105,6 +112,13 @@ impl Spells {
             (&self.general, usize::from(number) * RECORD)
         };
         records.get(at..at + RECORD).unwrap_or(&[])
+    }
+
+    /// The record of an `active_spells` entry (its DS offset): by the far pointer it holds.
+    pub(crate) fn active_word(&self, active: u16, place: usize) -> u16 {
+        self.active_at(active)
+            .and_then(|at| self.active.get(at + place..at + place + 2))
+            .map_or(0, |w| u16::from_le_bytes([w[0], w[1]]))
     }
 
     /// The record of an `active_spells` entry (its DS offset): by the far pointer it holds.
@@ -208,7 +222,9 @@ impl Arena {
     fn spell_choose(&mut self, tick: &Tick) -> bool {
         let count = usize::from(self.player.record.spells);
         if count == 0 {
-            unported("no spells to choose from: `spell_choose` leaves AX as it was (ACD.EXE+2A2FE)");
+            unported(
+                "no spells to choose from: `spell_choose` leaves AX as it was (ACD.EXE+2A2FE)",
+            );
             return false;
         }
         let mut names: Vec<Vec<u8>> = (0..count)
@@ -232,7 +248,12 @@ impl Arena {
 
     /// `panel_list` (+25B18) up to its wait, for C's spells and U's items: the panel kept and the list opened. True
     /// when it waits.
-    pub(crate) fn open_panel_list(&mut self, tick: &Tick, names: Vec<Vec<u8>>, choosing: Choosing) -> bool {
+    pub(crate) fn open_panel_list(
+        &mut self,
+        tick: &Tick,
+        names: Vec<Vec<u8>>,
+        choosing: Choosing,
+    ) -> bool {
         // The list machinery's state is the panel's while it runs, the class list's being its own in memory.
         std::mem::swap(&mut self.list, &mut self.panel_list);
         let count = names.len() as u16;
@@ -346,12 +367,16 @@ impl Arena {
     pub(crate) fn spell_begin(&mut self, number: u8, level: u16) {
         let spells = &mut self.spells;
         spells.active.resize(ACTIVE * ACTIVE_SPELLS, 0);
-        let Some(slot) = (0..ACTIVE_SPELLS).find(|i| spells.active[i * ACTIVE + 0x0A] & 1 == 0) else {
+        let Some(slot) = (0..ACTIVE_SPELLS).find(|i| spells.active[i * ACTIVE + 0x0A] & 1 == 0)
+        else {
             unported("no free active spell (ACD.EXE+29EB4 goes on past the records)");
             return;
         };
         let (at, segment) = if number & 0x80 != 0 {
-            (OWN_AT + u16::from(number & 0x7F) * RECORD as u16, RECORDS_SEGMENT)
+            (
+                OWN_AT + u16::from(number & 0x7F) * RECORD as u16,
+                RECORDS_SEGMENT,
+            )
         } else {
             (u16::from(number) * RECORD as u16, RECORDS_SEGMENT)
         };
@@ -361,6 +386,8 @@ impl Arena {
         a[4..6].copy_from_slice(&PLAYER_RECORD.to_le_bytes());
         a[6..8].copy_from_slice(&DATA_SEGMENT.to_le_bytes());
         a[8..10].copy_from_slice(&level.to_le_bytes());
+        // +2AA05.
+        spells.level = level;
         a[0x0A..0x0C].copy_from_slice(&1u16.to_le_bytes());
         a[0x14..0x16].copy_from_slice(&0xFFFFu16.to_le_bytes());
         let record = spells.record(number).to_vec();

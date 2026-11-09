@@ -1,0 +1,23 @@
+description = "from mainload's end, a scenario: an item without charges used"
+inputs = "brk.inputs"
+seconds = 88.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438803
+
+[trace]
+hash = "3a1e73c3c595ffa9112f0049f24aa64c91813430cd5b310fa48a7bc5c4649ecc"
+run = "3329ef653f9fa3d5ef0bd829c98bba501188fbdea8b327c408c18110c5286277"
+ticks = 30
+clockwork = "0.1.0"
+memory = "6274e0c554d96695b87b66352684b84b6c56a4528f473d10e26b5510c33e5781"
+identity = "8477ee6fb84240be43cb196cb1fe5459ce46360b33946fa2ae7a80486c808da2"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BD0C"
+type = "u8"
+note = "a scenario: no charges left"
+value = 0

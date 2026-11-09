@@ -1,0 +1,254 @@
+description = "from dungeon's tick 440, a scenario's player in armour: a rat's bites wear it"
+inputs = "bitten.inputs"
+seconds = 640.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765071
+
+[trace]
+hash = "4810d48b113d7baf63ec0502b829aed66dfed3f2f6b3a36902691dbd4c3e4e90"
+run = "12beaac7722cbaf898384a14e65f319bc159ec9e52cd52d983c6ec939e935665"
+ticks = 385
+clockwork = "0.1.0"
+memory = "f280c3bc2214694dbbb68ced1dbcc6a7c8bb96f21ddf6f8edc7bc815b3295275"
+identity = "4cce83f80d55b99791c5f8b929b5a71b045a6b04f7f8fa114166a16da2d716b9"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC25"
+type = "u8[19]"
+note = "a scenario: armour worn"
+value = [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    44,
+    1,
+    44,
+    1,
+    0,
+    0,
+    0,
+    0,
+    192,
+    255,
+    1,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC38"
+type = "u8[19]"
+note = "a scenario: armour worn"
+value = [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    44,
+    1,
+    44,
+    1,
+    0,
+    0,
+    0,
+    0,
+    192,
+    255,
+    1,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC4B"
+type = "u8[19]"
+note = "a scenario: armour worn"
+value = [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    44,
+    1,
+    44,
+    1,
+    0,
+    0,
+    0,
+    0,
+    192,
+    255,
+    1,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC5E"
+type = "u8[19]"
+note = "a scenario: armour worn"
+value = [
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    44,
+    1,
+    44,
+    1,
+    0,
+    0,
+    0,
+    0,
+    192,
+    255,
+    1,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC71"
+type = "u8[19]"
+note = "a scenario: armour worn"
+value = [
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    44,
+    1,
+    44,
+    1,
+    0,
+    0,
+    0,
+    0,
+    192,
+    255,
+    1,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC84"
+type = "u8[19]"
+note = "a scenario: armour worn"
+value = [
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    44,
+    1,
+    44,
+    1,
+    0,
+    0,
+    0,
+    0,
+    192,
+    255,
+    1,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC97"
+type = "u8[19]"
+note = "a scenario: armour worn"
+value = [
+    6,
+    0,
+    0,
+    0,
+    0,
+    0,
+    44,
+    1,
+    44,
+    1,
+    0,
+    0,
+    0,
+    0,
+    192,
+    255,
+    1,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: enough health to be bitten for long"
+
+[edit.value]
+hp = 3000
+max_hp = 3000
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A369"
+type = "u8[2]"
+note = "a scenario: a creature that bites hard"
+value = [
+    60,
+    90,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A787"
+type = "u8[2]"
+note = "a scenario: a creature that bites hard"
+value = [
+    60,
+    90,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABA5"
+type = "u8[2]"
+note = "a scenario: a creature that bites hard"
+value = [
+    60,
+    90,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6AFC3"
+type = "u8[2]"
+note = "a scenario: a creature that bites hard"
+value = [
+    60,
+    90,
+]

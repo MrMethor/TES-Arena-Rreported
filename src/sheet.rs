@@ -69,13 +69,19 @@ impl Arena {
     /// one of 23 cells (DS:1951), input_flags | 20h; else, the wilderness or outdoors, & DFh; else by the floor
     /// (DS:12D0, `+178A8`: not ported), & DFh.
     fn sheet_backdrop(&mut self) {
-        let word = self.map.as_deref().and_then(|m| m.get(usize::from(self.player.cell / 2))).copied();
+        let word = self
+            .map
+            .as_deref()
+            .and_then(|m| m.get(usize::from(self.player.cell / 2)))
+            .copied();
         if word.is_some_and(|w| w & 0xFF != 0) {
             self.movement.input_flags |= 0x20;
             return;
         }
         if self.flags.world2 & 0x200 == 0 && self.flags.world & 4 == 0 {
-            unported("the sheet's backdrop from the listed cells and the floor (ACD.EXE+1787C, +1789D)");
+            unported(
+                "the sheet's backdrop from the listed cells and the floor (ACD.EXE+1787C, +1789D)",
+            );
         }
         self.movement.input_flags &= 0xFFDF;
     }
@@ -149,14 +155,18 @@ impl Arena {
     /// selected wears it or takes it off, if the class may use it (`+190B2`) and it fits (`+19144`): `+18F45`, the
     /// weapon's type (`+18C5A`), the figure drawn again; then the buttons let go.
     fn list_clicked(&mut self, tick: &Tick) {
-        let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else { return };
+        let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else {
+            return;
+        };
         if list.closes != 0 {
             unported("the equipment list closing on a click (ACD.EXE+1340D)");
             return;
         }
         let old = list.selected;
         self.list_row();
-        let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else { return };
+        let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else {
+            return;
+        };
         if list.selected == 0xFF {
             unported("a click under the equipment list's rows (ACD.EXE+1350D)");
             return;
@@ -173,7 +183,9 @@ impl Arena {
                     let index = usize::from(list.selected);
                     let class = self.player.record.class & 0x1F;
                     if !self.may_use(index, class) {
-                        unported("an item the class can't use: its message (ACD.EXE+134AF, +13520)");
+                        unported(
+                            "an item the class can't use: its message (ACD.EXE+134AF, +13520)",
+                        );
                     } else if !self.fits(index) {
                         unported("an item that doesn't fit: its message (ACD.EXE+134B8)");
                     } else {

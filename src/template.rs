@@ -16,16 +16,24 @@ pub fn entry(key: u16) -> Option<Vec<u8>> {
     let mut at = 0;
     while let Some(i) = file[at..].iter().position(|&b| b == b'#') {
         let start = at + i + 1;
-        let line_end = file[start..].iter().position(|&b| b == b'\r' || b == b'\n').map_or(file.len(), |e| start + e);
+        let line_end = file[start..]
+            .iter()
+            .position(|&b| b == b'\r' || b == b'\n')
+            .map_or(file.len(), |e| start + e);
         let name = &file[start..line_end];
         let digits = name.iter().take_while(|b| b.is_ascii_digit()).count();
-        let number = std::str::from_utf8(&name[..digits]).ok().and_then(|d| d.parse::<u16>().ok());
+        let number = std::str::from_utf8(&name[..digits])
+            .ok()
+            .and_then(|d| d.parse::<u16>().ok());
         let letter = name.get(digits).filter(|b| b.is_ascii_alphabetic());
         let this = number.map(|n| match letter {
             Some(&l) => n | (u16::from(l.to_ascii_uppercase() - b'A') << 8) | 0x8000,
             None => n,
         });
-        let text_end = file[line_end..].iter().position(|&b| b == b'#').map_or(file.len(), |e| line_end + e);
+        let text_end = file[line_end..]
+            .iter()
+            .position(|&b| b == b'#')
+            .map_or(file.len(), |e| line_end + e);
         if this == Some(key) {
             return Some(file[line_end..text_end].to_vec());
         }
@@ -44,11 +52,16 @@ impl Arena {
         };
         let marks = text.iter().filter(|&&b| b == b'&').count() as u16;
         if marks == 0 {
-            unported("a template without a variant's mark: the original divides by zero (ACD.EXE+1BF63)");
+            unported(
+                "a template without a variant's mark: the original divides by zero (ACD.EXE+1BF63)",
+            );
             return text;
         }
         let pick = self.random.range(0, marks);
-        text.split(|&b| b == b'&').nth(usize::from(pick)).unwrap_or(&[]).to_vec()
+        text.split(|&b| b == b'&')
+            .nth(usize::from(pick))
+            .unwrap_or(&[])
+            .to_vec()
     }
 }
 

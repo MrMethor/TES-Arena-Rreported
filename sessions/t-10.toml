@@ -1,0 +1,43 @@
+description = "from dungeon's tick 440, a scenario's level 5 caster: general spell 10 (touch)"
+inputs = "t-10.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765071
+
+[trace]
+hash = "3230399e303d2dd2f434bc6c0551c9f4db455946cf7458d8c56b2b06092974f4"
+run = "fe36058d3de450700ce258ceb4a9076bbb65eefe1e44cb612278fc9997ead817"
+ticks = 62
+clockwork = "0.1.0"
+memory = "01ca7aa77ff2ae9848a91205638be2620e85254c4ad8040fa2abedd2a7a7b190"
+identity = "3827a2c1d89dd1a1da7fe082f9b66e4d45c14468e2327341fdb11d515408cdeb"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+level = 5
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    10,
+    10,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

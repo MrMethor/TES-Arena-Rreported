@@ -1,6 +1,6 @@
 //! The status effects: 16 records of 3Ch at DS:0660 (`status_records`, in the save's block), each a change a record
 //! undergoes a step at a time, a game minute at a time (`status_effects_step` ACD.EXE+2EE38), then undoes: an attribute
-//! raised by a spell (Orc Strength), health back over time (Troll's Blood), and the poisons and diseases.
+//! raised by a spell (Orc Strength), health back over time (Troll's Blood), and the poisons, diseases and curses.
 //!
 //! A record: +0 passes to the next step, +2 how many game minutes the first part lasts, +4 its period; +6 the 8
 //! attributes' steps, +0Eh health's, +10h spell points', +12h stamina's. The second part (undoing) from +14h: +14h passes
@@ -9,13 +9,17 @@
 //! points, stamina; +3Ah its kind (the flag's place in DS:2BE7), +3Bh FFh free, else how many steps. `status_add`
 //! +2ECD2 makes one, `status_step` +2EE5A, and `status_apply` +2EF07 steps the record they're on.
 
+use crate::random::Random;
+use crate::saves::Carried;
 use crate::spell_effects::Target;
-use crate::{Arena, unported};
+use crate::{Arena, Creature, unported};
 
 /// The image's data segment.
 const DS: u32 = 0x3BA00;
 const RECORDS: usize = 16;
 const RECORD: usize = 0x3C;
+/// A creature's record, as actors' +12h hold its offset.
+const CREATURE: u16 = 1054;
 /// The flags (a record's +40Dh) by kind (DS:2BE7).
 const KINDS: u32 = DS + 0x2BE7;
 const KIND_COUNT: usize = 11;
@@ -33,14 +37,21 @@ const COUNT: usize = 0x3B;
 /// The far pointer's offset of the player's record, and the data segment as it runs.
 const PLAYER_RECORD: u16 = 0x01A4;
 const DATA_SEGMENT: u16 = 0x3BA0 + 0x118;
+/// The floor's cell a status effect's kill writes on (`status_apply`): at A836h in the map's segment.
+const STRAY_CELL: usize = (0xA836 - 0x8010) / 2;
+/// The diseases' lists of places, and the segment they're in (3276h).
+const TEXT_SEGMENT: u32 = 0x32760;
+const DISEASE_PLACES: u32 = 0x32760 + 0x78B0;
+/// A record's count of each kind (+40Fh) as the port carries it.
+const COUNTS: usize = 0x40F;
 /// The modes of the second part.
 const FOR_EVER: u16 = 0xFFFF;
 const NONE: u16 = 0xFFFD;
 const STOPS: u16 = 0xFFFC;
 const ONGOING: u16 = 0xFFFB;
 
-/// `+2F07B`: a value moved by `by` kept within the limit it moves toward. Whether it reached it; moved at all.
-fn clamp(value: i32, by: i16, limit: u16) -> (u16, bool) {
+/// `+2F07B`: a value moved by `by` kept within the limit it moves toward. Whether it reached it.
+pub(crate) fn clamp(value: i32, by: i16, limit: u16) -> (u16, bool) {
     let limit32 = i32::from(limit);
     if by > 0 && value as u32 >= limit32 as u32 {
         return (limit, true);
@@ -52,15 +63,33 @@ fn clamp(value: i32, by: i16, limit: u16) -> (u16, bool) {
 }
 
 /// `+17474`: a step's number as 256ths of 100: x 256 / 100, rounded away from 0 from a half.
-fn scaled(v: i16) -> i16 {
+pub(crate) fn scaled(v: i16) -> i16 {
     let p = i32::from(v) * 256;
     let (q, r) = (p / 100, (p % 100).abs());
     let q = q as i16;
     if r >= 0x32 {
-        if v >= 0 { q.wrapping_add(1) } else { q.wrapping_sub(1) }
+        if v >= 0 {
+            q.wrapping_add(1)
+        } else {
+            q.wrapping_sub(1)
+        }
     } else {
         q
     }
+}
+
+/// What `status_add` (+2ECD2) takes.
+pub(crate) struct NewStatus {
+    /// AX: the flag.
+    pub mask: u16,
+    /// BX: the first part's period.
+    pub period: u16,
+    /// CX: how long it lasts.
+    pub lasting: u16,
+    /// DX: the second part's period.
+    pub second: u16,
+    /// BP: its mode.
+    pub mode: u16,
 }
 
 impl Arena {
@@ -72,13 +101,22 @@ impl Arena {
         self.spells.status[at..at + 2].copy_from_slice(&value.to_le_bytes());
     }
 
-    /// The record a status record is on, by its far pointer: the player's is all this port's spells reach.
-    fn status_on_player(&self, record: usize) -> bool {
-        self.status_word(record + ON) == PLAYER_RECORD
+    /// A word a status record's part holds, set.
+    pub(crate) fn status_word_set(&mut self, at: usize, value: u16) {
+        self.status_set(at, value);
     }
 
-    /// `+2F227`: whether a status record of kind 4 already changes this attribute (`attribute`) on the player, when
-    /// `player_flags`' record has 10h.
+    /// The record a status record is on, by its far pointer's offset.
+    fn status_record(&mut self, at: usize) -> Option<&mut Creature> {
+        let on = self.status_word(at + ON);
+        if on == PLAYER_RECORD {
+            return Some(&mut self.player.record);
+        }
+        self.creatures.as_mut()?.get_mut(usize::from(on / CREATURE))
+    }
+
+    /// `+2F227`: whether a status record of kind 4 already changes this attribute on the player, when the player's
+    /// record has flags 10h.
     pub(crate) fn status_refused(&self, attribute: usize) -> bool {
         if self.player.record.flags & 0x10 == 0 {
             return false;
@@ -86,62 +124,92 @@ impl Arena {
         (0..RECORDS).any(|i| {
             let at = i * RECORD;
             self.spells.status.get(at + KIND) == Some(&4)
-                && self.spells.status.get(at + 6 + attribute).is_some_and(|&b| b != 0)
+                && self
+                    .spells
+                    .status
+                    .get(at + 6 + attribute)
+                    .is_some_and(|&b| b != 0)
         })
     }
 
-    /// `status_add` (+2ECD2) with its `+2ED80`: the flag on the record (kept in its own count); a free record: 1 to its
-    /// first step, its part's numbers, what the record is now. `+2EDD2`'s message (DS:1405) is the presentation's; the
-    /// interface drawn again. The record's place; none when the flag was on already.
-    pub(crate) fn status_add(
-        &mut self,
-        target: Target,
-        (mask, period, lasting, second, mode): (u16, u16, u16, u16, u16),
-    ) -> Option<usize> {
-        if target != Target::Player {
-            unported("a status effect on an enemy (ACD.EXE+2ECD2)");
-            return None;
-        }
-        self.spells.status.resize(RECORDS * RECORD, 0);
-        if !matches!(mask, 0 | 0x100 | 0x20 | 0x10) && self.player.record.flags & mask != 0 {
-            return None;
-        }
-        self.player.record.flags |= mask;
-        // +2EDC3: the flag's place in DS:2BE7 (+40Fh's count of it below 9 kept with the carried record).
-        let table = rrc_runtime::original::program().bytes(KINDS, KIND_COUNT);
-        let kind = table.iter().position(|&b| b == mask as u8).unwrap_or(KIND_COUNT - 1);
-        let kind = kind.min(9);
-        if kind < 9 {
-            let at = 0x01A4 + 0x40F + kind;
-            let count = self.saved.engine_byte(at).wrapping_add(1);
-            self.saved.set_engine_byte(at, count);
-        }
-        let free = (0..RECORDS)
-            .find(|i| self.spells.status[i * RECORD + COUNT] == 0xFF)
-            .unwrap_or(RECORDS - 1);
-        let at = free * RECORD;
-        self.spells.status[at + KIND] = kind as u8;
-        self.status_set(at + STEP, 1);
-        self.status_set(at + LEFT, lasting.max(1));
-        self.status_set(at + PERIOD, period);
-        self.status_set(at + SECOND, 1);
-        self.status_set(at + MODE, mode);
-        self.status_set(at + SECOND_PERIOD, second);
-        self.status_set(at + ON, PLAYER_RECORD);
-        self.status_set(at + ON + 2, DATA_SEGMENT);
-        self.spells.status[at + COUNT] = 0;
-        let r = &self.player.record;
-        let attributes = r.attributes;
-        let (hp, magic, stamina) = (r.hp, r.magic, r.stamina);
-        self.spells.status[at + KEPT..at + KEPT + 8].copy_from_slice(&attributes);
-        self.status_set(at + KEPT + 8, hp);
-        self.status_set(at + KEPT + 10, magic);
-        self.status_set(at + KEPT + 12, stamina);
+    /// `status_add` (+2ECD2) on a target, and the interface drawn again. The record's place; none when the flag was on
+    /// already.
+    pub(crate) fn status_add(&mut self, target: Target, new: NewStatus) -> Option<usize> {
+        let (record, on, segment) = match target {
+            Target::Player => (&mut self.player.record, PLAYER_RECORD, DATA_SEGMENT),
+            Target::Enemy(i) => {
+                let on = self.actors.get(15 + i)?.data;
+                let record = self
+                    .creatures
+                    .as_mut()?
+                    .get_mut(usize::from(on / CREATURE))?;
+                (record, on, self.spells.creature_segment)
+            }
+        };
+        let at = status_new(
+            &mut self.spells.status,
+            &mut self.saved,
+            record,
+            (on, segment),
+            new,
+        )?;
         self.interface_stale = true;
         Some(at)
     }
 
-    /// A step's number of a status record: `+2F0F6` frees one.
+    /// `+2EBD4`: a flag off a record, its count one less; the status records on it of the flag's kind (kind 0's: also all
+    /// from 0Ah on, the diseases) freed, and then its count 0.
+    pub(crate) fn status_cure(&mut self, target: Target, mask: u16) {
+        let (on, segment) = match target {
+            Target::Player => (PLAYER_RECORD, DATA_SEGMENT),
+            Target::Enemy(i) => (self.actors[15 + i].data, self.spells.creature_segment),
+        };
+        self.spell_target(target).flags &= !mask;
+        if mask == 0x100 {
+            return;
+        }
+        let table = rrc_runtime::original::program().bytes(KINDS, KIND_COUNT);
+        let kind = table
+            .iter()
+            .position(|&b| b == mask as u8)
+            .unwrap_or(KIND_COUNT - 1);
+        if kind < 9 {
+            count_add(&mut self.saved, on, kind, 0xFF);
+        }
+        let mut any = false;
+        for i in 0..self.spells.status.len() / RECORD {
+            let at = i * RECORD;
+            if self.status_word(at + ON) != on || self.status_word(at + ON + 2) != segment {
+                continue;
+            }
+            let held = self.spells.status[at + KIND];
+            if (kind == 0 && held >= 0x0A) || usize::from(held) == kind {
+                any = true;
+                self.status_free(at);
+            }
+        }
+        if any {
+            count_set(&mut self.saved, on, kind, 0);
+        }
+    }
+
+    /// `+2F143` on the player: the disease `number`, and the interface drawn again.
+    pub(crate) fn disease_on_player(&mut self, number: u8) {
+        let status = &mut self.spells.status;
+        if disease_on(
+            status,
+            &mut self.saved,
+            &mut self.player.record,
+            &mut self.random,
+            number,
+        )
+        .is_some()
+        {
+            self.interface_stale = true;
+        }
+    }
+
+    /// `+2F0F6`: a record freed.
     fn status_free(&mut self, at: usize) {
         self.spells.status[at..at + RECORD].fill(0);
         self.spells.status[at + COUNT] = 0xFF;
@@ -159,9 +227,13 @@ impl Arena {
             if self.spells.status[at + COUNT] == 0xFF {
                 continue;
             }
-            if !self.status_on_player(at) {
-                unported("a status effect on an enemy, stepped (ACD.EXE+2EE5A)");
-                continue;
+            // +2F259: a record whose eighth base attribute (+38h) has none of the bits CCh is freed (after an int3, which
+            // does nothing), and the record goes on as a free one.
+            if self
+                .status_record(at)
+                .is_some_and(|r| r.base_attributes[7] & 0xCC == 0)
+            {
+                self.status_free(at);
             }
             if self.status_word(at + LEFT) != 0 {
                 self.status_first(at);
@@ -190,8 +262,8 @@ impl Arena {
             let period = self.status_word(at + PERIOD);
             self.status_set(at + STEP, period);
             self.status_count(at);
-            let _ = self.status_apply(at, at, false);
-            if self.status_word(at + LEFT) != 0 {
+            // A death leaves SI FFFFh (+2F0E2): the test reads DS:0001, not 0, and goes no further.
+            if self.status_apply(at, at, false).is_none() || self.status_word(at + LEFT) != 0 {
                 return;
             }
         }
@@ -208,10 +280,11 @@ impl Arena {
         }
         let kind = if kind < 0x0A { kind } else { 0 };
         let mask = rrc_runtime::original::program().bytes(KINDS + kind as u32, 1)[0];
-        self.player.record.flags &= !u16::from(mask);
-        let count = 0x01A4 + 0x40F + kind;
-        let left = self.saved.engine_byte(count).wrapping_sub(1);
-        self.saved.set_engine_byte(count, left);
+        let on = self.status_word(at + ON);
+        if let Some(r) = self.status_record(at) {
+            r.flags &= !u16::from(mask);
+        }
+        count_add(&mut self.saved, on, kind, 0xFF);
     }
 
     /// +3Bh, one more, past FEh 0.
@@ -242,76 +315,265 @@ impl Arena {
         let period = self.status_word(at + SECOND_PERIOD);
         self.status_set(at + SECOND, period);
         self.status_count(at);
-        let same = self.status_apply(at, at + SECOND, true);
+        // A death leaves SI FFFFh: DS:0015 isn't 0, and nothing's freed by this.
+        let Some(same) = self.status_apply(at, at + SECOND, true) else {
+            return;
+        };
         if same || self.status_word(at + MODE) == 0 {
             self.status_free(at);
         }
     }
 
-    /// `status_apply` (+2EF07): the steps at `part` on the player's record. `undoing` (DS:A838): toward what it was
-    /// (+2Ch), else toward 0 or the most. Whether every value that moved has reached its limit.
-    fn status_apply(&mut self, at: usize, part: usize, undoing: bool) -> bool {
+    /// `status_apply` (+2EF07): the steps at `part` on the record it's on. `undoing` (DS:A838): toward what it was
+    /// (+2Ch), else toward 0 or the most. Whether every value that moved has reached its limit; none on a death.
+    fn status_apply(&mut self, at: usize, part: usize, undoing: bool) -> Option<bool> {
+        let on = self.status_word(at + ON);
+        let steps: Vec<i16> = (0..8)
+            .map(|i| scaled(i16::from(self.spells.status[part + 6 + i] as i8)))
+            .collect();
+        let kept: Vec<u16> = (0..8)
+            .map(|i| u16::from(self.spells.status[at + KEPT + i]))
+            .collect();
+        let (magic_by, stamina_by, hp_by) = (
+            self.status_word(part + 0x10) as i16,
+            self.status_word(part + 0x12) as i16,
+            self.status_word(part + 0x0E) as i16,
+        );
+        let Some(r) = self.status_record(at) else {
+            return Some(true);
+        };
         let (mut moved, mut reached) = (0u16, 0u16);
         for i in 0..8 {
-            let by = scaled(i16::from(self.spells.status[part + 6 + i] as i8));
+            let by = steps[i];
             if by == 0 {
                 continue;
             }
             let limit = if undoing {
-                u16::from(self.spells.status[at + KEPT + i])
+                kept[i]
             } else if by > 0 {
                 0xFF
             } else {
                 0
             };
-            let value = i32::from(self.player.record.attributes[i]) + i32::from(by);
+            let value = i32::from(r.attributes[i]) + i32::from(by);
             let (value, at_limit) = clamp(value, by, limit);
             moved += 1;
             reached += u16::from(at_limit);
-            self.player.record.attributes[i] = value as u8;
+            r.attributes[i] = value as u8;
         }
-        crate::items::derive(&mut self.player.record);
-        self.player_levels();
+        crate::items::derive(r);
+        // +26C29, in the record's own segment (see below).
+        if on == PLAYER_RECORD {
+            self.player_levels();
+        } else {
+            let at = usize::from(on / CREATURE);
+            if let Some(c) = self.creatures.as_mut().and_then(|c| c.get_mut(at)) {
+                creature_levels_after(&mut self.saved.enemies, &self.spells.creature_table, at, c);
+            }
+        }
+        let Some(r) = self.status_record(at) else {
+            return Some(true);
+        };
         // Spell points, then stamina, then health.
-        let by = self.status_word(part + 0x10) as i16;
-        if by != 0 {
-            let r = &mut self.player.record;
-            let limit = if by < 0 { 0 } else { r.max_magic };
-            let (value, at_limit) = clamp(i32::from(r.magic) + i32::from(by), by, limit);
+        if magic_by != 0 {
+            let limit = if magic_by < 0 { 0 } else { r.max_magic };
+            let (value, at_limit) =
+                clamp(i32::from(r.magic) + i32::from(magic_by), magic_by, limit);
             r.magic = value;
             moved += 1;
             reached += u16::from(at_limit);
         }
-        let by = self.status_word(part + 0x12) as i16;
-        if by != 0 {
-            let r = &mut self.player.record;
-            let wide = i32::from(by) << 6;
-            let limit = if by < 0 { 0 } else { (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6 };
+        if stamina_by != 0 {
+            let wide = i32::from(stamina_by) << 6;
+            let limit = if stamina_by < 0 {
+                0
+            } else {
+                (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6
+            };
             let (value, at_limit) = clamp(i32::from(r.stamina) + wide, wide as i16, limit);
             r.stamina = value;
             moved += 1;
             reached += u16::from(at_limit);
         }
-        let by = self.status_word(part + 0x0E) as i16;
-        if by != 0 {
-            let r = &mut self.player.record;
-            if by < 0 && r.shield != 0 {
+        if hp_by != 0 {
+            if hp_by < 0 && r.shield != 0 {
                 unported("a status effect's harm on a shield (ACD.EXE+2A93F)");
             }
             if r.flags & 0x80 != 0 && r.flags & 0x4000 == 0 {
                 unported("a status effect's health on flags 80h (ACD.EXE+2F01B)");
             } else {
-                let limit = if by < 0 { 0 } else { r.max_hp };
-                let (value, at_limit) = clamp(i32::from(r.hp as i16) + i32::from(by), by, limit);
+                let limit = if hp_by < 0 { 0 } else { r.max_hp };
+                let (value, at_limit) =
+                    clamp(i32::from(r.hp as i16) + i32::from(hp_by), hp_by, limit);
                 r.hp = value;
                 moved += 1;
                 reached += u16::from(at_limit);
-                if r.hp == 0 {
-                    unported("death by a status effect (ACD.EXE+2F0C9)");
+                // +2F0A6: health at 0 is a death (+2F0C9: the player's, or +2F0E8); a creature's is `+2F0E8` (+2B0B0) anyway.
+                let (hp, flags) = (r.hp, r.flags);
+                if flags & 0x4000 != 0 && hp == 0 {
+                    unported("the player's death by a status effect (ACD.EXE+26B14)");
+                } else if flags & 0x4000 == 0 && (hp == 0 || flags & 0x1000 != 0) {
+                    if let Some(enemy) = self
+                        .actors
+                        .get(15..)
+                        .and_then(|a| a.iter().position(|a| a.data == on))
+                    {
+                        self.creature_harmed(enemy);
+                    }
+                }
+                if hp == 0 {
+                    // +2F0DC writes BP (how many values moved, for the test after) through FS: a creature's kill leaves
+                    // it the level's map (+02858), so at A836h in it: past the map, a cell of the floor's layer.
+                    if flags & 0x1000 != 0
+                        && let Some(cell) = self.floor.as_mut().and_then(|f| f.get_mut(STRAY_CELL))
+                    {
+                        *cell = moved;
+                    }
+                    return None;
                 }
             }
         }
-        moved == reached
+        Some(moved == reached)
+    }
+}
+
+/// The carried count of a kind (+40Fh) on the record at `on`.
+fn count_add(saved: &mut Carried, on: u16, kind: usize, by: u8) {
+    if on == PLAYER_RECORD {
+        let at = 0x01A4 + COUNTS + kind;
+        let count = saved.engine_byte(at).wrapping_add(by);
+        saved.set_engine_byte(at, count);
+    } else if let Some(b) = saved.enemies.get_mut(usize::from(on) + COUNTS + kind) {
+        *b = b.wrapping_add(by);
+    }
+}
+
+/// The carried count of a kind (+40Fh) on the record at `on`, set.
+fn count_set(saved: &mut Carried, on: u16, kind: usize, value: u8) {
+    if on == PLAYER_RECORD {
+        saved.set_engine_byte(0x01A4 + COUNTS + kind, value);
+    } else if let Some(b) = saved.enemies.get_mut(usize::from(on) + COUNTS + kind) {
+        *b = value;
+    }
+}
+
+/// `status_add` (+2ECD2) with its `+2ED80`: the flag on the record (kept in its own count); a free record: 1 to its first
+/// step, its part's numbers, what the record is now. `+2EDD2`'s message (DS:1405) is the presentation's; DS:0D39's bit
+/// 80h is the caller's. The record's place; none when the flag was on already.
+pub(crate) fn status_new(
+    status: &mut Vec<u8>,
+    saved: &mut Carried,
+    r: &mut Creature,
+    (on, segment): (u16, u16),
+    new: NewStatus,
+) -> Option<usize> {
+    let NewStatus {
+        mask,
+        period,
+        lasting,
+        second,
+        mode,
+    } = new;
+    status.resize(RECORDS * RECORD, 0);
+    if !matches!(mask, 0 | 0x100 | 0x20 | 0x10) && r.flags & mask != 0 {
+        return None;
+    }
+    r.flags |= mask;
+    // +2EDC3: the flag's place in DS:2BE7 (+40Fh's count of it below 9 kept with the carried record).
+    let table = rrc_runtime::original::program().bytes(KINDS, KIND_COUNT);
+    let kind = table
+        .iter()
+        .position(|&b| b == mask as u8)
+        .unwrap_or(KIND_COUNT - 1);
+    let kind = kind.min(9);
+    if kind < 9 {
+        count_add(saved, on, kind, 1);
+    }
+    let free = (0..RECORDS)
+        .find(|i| status[i * RECORD + COUNT] == 0xFF)
+        .unwrap_or(RECORDS - 1);
+    let at = free * RECORD;
+    let mut set = |place: usize, value: u16| {
+        status[at + place..at + place + 2].copy_from_slice(&value.to_le_bytes())
+    };
+    set(STEP, 1);
+    set(LEFT, lasting.max(1));
+    set(PERIOD, period);
+    set(SECOND, 1);
+    set(MODE, mode);
+    set(SECOND_PERIOD, second);
+    set(ON, on);
+    set(ON + 2, segment);
+    set(KEPT + 8, r.hp);
+    set(KEPT + 10, r.magic);
+    set(KEPT + 12, r.stamina);
+    status[at + KIND] = kind as u8;
+    status[at + COUNT] = 0;
+    status[at + KEPT..at + KEPT + 8].copy_from_slice(&r.attributes);
+    Some(at)
+}
+
+/// `+2EC54`: the records on the creature at `on` let go. Whether there were any.
+pub(crate) fn status_release(status: &mut [u8], on: u16) -> bool {
+    let mut any = false;
+    for record in status.chunks_exact_mut(RECORD) {
+        let held = u16::from_le_bytes([record[ON], record[ON + 1]]);
+        let segment = u16::from_le_bytes([record[ON + 2], record[ON + 3]]);
+        if held == on && segment != 0 && segment != DATA_SEGMENT {
+            record.fill(0);
+            record[COUNT] = 0xFF;
+            record[KIND] = 0xFF;
+            any = true;
+        }
+    }
+    any
+}
+
+/// `+2F143` on the player: a disease: `+2F167`'s numbers: for the 3 at DS:8BE8, 3 to 17 turns of 5A0h minutes and no
+/// second part; the rest go on (FFFBh) a step each 5A0h minutes. Its number is the record's kind; `+2F1B7`: its steps,
+/// at the places its list holds (3276:78B0, by the number less 0Ah, FFh-ended), each a roll between the numbers at
+/// DS:8BBC, negated.
+pub(crate) fn disease_on(
+    status: &mut Vec<u8>,
+    saved: &mut Carried,
+    r: &mut Creature,
+    random: &mut Random,
+    number: u8,
+) -> Option<usize> {
+    let program = rrc_runtime::original::program();
+    let (lasting, mode) = if program.bytes(DS + 0x8BE8, 3).contains(&number) {
+        (random.range(3, 0x12).wrapping_mul(0x5A0), NONE)
+    } else {
+        (0x5A0, ONGOING)
+    };
+    let new = NewStatus {
+        mask: 1,
+        period: 0x5A0,
+        lasting,
+        second: 1,
+        mode,
+    };
+    let at = status_new(status, saved, r, (PLAYER_RECORD, DATA_SEGMENT), new)?;
+    status[at + KIND] = number;
+    let row = 2 * u32::from(number.wrapping_sub(0x0A));
+    let list = program.bytes(DISEASE_PLACES + row, 2);
+    let mut list = TEXT_SEGMENT + u32::from(u16::from_le_bytes([list[0], list[1]]));
+    let numbers = program.bytes(DS + 0x8BBC + row, 2);
+    loop {
+        let place = program.bytes(list, 1)[0];
+        if place == 0xFF {
+            return Some(at);
+        }
+        let step = random
+            .range(u16::from(numbers[0]), u16::from(numbers[1]))
+            .wrapping_neg();
+        let place = at + 6 + usize::from(place);
+        if place < at + 6 + 8 {
+            status[place] = step as u8;
+        } else {
+            status[place..place + 2].copy_from_slice(&step.to_le_bytes());
+        }
+        list += 1;
     }
 }
 
@@ -319,7 +581,7 @@ impl Arena {
 /// the class's group (flags 1000h the first; a sixth band on past class 6, another past 0Ch). Its tables are at offsets
 /// 47D2h, 47EAh and 4802h **in DS as it finds it, the record's own segment**: the program's tables are at 3276:47D2, so
 /// the player's come from the data segment and a creature's from what follows its records in memory: a bug.
-fn levels_row(r: &crate::Creature) -> usize {
+fn levels_row(r: &Creature) -> usize {
     let mut group = u32::from(r.class & 0x1F);
     if r.flags & 0x1000 != 0 {
         group = 0;
@@ -348,39 +610,73 @@ impl Arena {
         for (at, value) in [(0x60, a), (0x61, a), (0x63, a), (0x64, c)] {
             self.saved.set_engine_byte(0x01A4 + at, value);
         }
-        self.player.record.resistance = if self.player.record.class == 0x0F { 0 } else { b };
+        self.player.record.resistance = if self.player.record.class == 0x0F {
+            0
+        } else {
+            b
+        };
     }
 
     /// An element's chance of a record (+60h on, by the element): `resistance` the third.
-    pub(crate) fn element_chance(&self, target: crate::spell_effects::Target, element: usize) -> u8 {
+    pub(crate) fn element_chance(&self, target: Target, element: usize) -> u8 {
         match target {
-            crate::spell_effects::Target::Player => {
+            Target::Player => {
                 if element == 2 {
                     return self.player.record.resistance;
                 }
                 self.saved.engine_byte(0x01A4 + 0x60 + element)
             }
-            crate::spell_effects::Target::Enemy(i) => {
-                let record = usize::from(self.actors[15 + i].data / 1054);
+            Target::Enemy(i) => {
+                let record = usize::from(self.actors[15 + i].data / CREATURE);
                 if element == 2 {
-                    return self.creatures.as_deref().and_then(|c| c.get(record)).map_or(0, |c| c.resistance);
+                    return self
+                        .creatures
+                        .as_deref()
+                        .and_then(|c| c.get(record))
+                        .map_or(0, |c| c.resistance);
                 }
-                self.saved.enemies.get(record * 1054 + 0x60 + element).copied().unwrap_or(0)
+                self.saved
+                    .enemies
+                    .get(record * 1054 + 0x60 + element)
+                    .copied()
+                    .unwrap_or(0)
             }
         }
     }
 }
 
-/// `+150DF`'s `+26C29` on a creature made: +60h, +61h, +63h from what memory holds after the creatures' records
-/// (`creature_table`, carried from the original where a comparison starts: from power-on the port doesn't have it);
-/// `record_derive` then overwrites +62h and +64h (+64h, +43h's low byte: the third attribute's).
-pub(crate) fn creature_levels(carried: &mut [u8], table: &[u8], record: usize, c: &crate::Creature) {
+/// `+26C29` on a creature after `record_derive` (+14F5D), as `status_apply` has them: all five from what memory holds
+/// after the creatures' records (+62h the table at 24 on, +64h at 48 on; +62h 0 for class 0Fh).
+fn creature_levels_after(carried: &mut [u8], table: &[u8], record: usize, c: &mut Creature) {
     let row = levels_row(c);
-    let a = table.get(row).copied();
-    if a.is_none() {
-        unported("a creature's elements from the memory after the records (ACD.EXE+26C5D), from power-on");
+    let (a, b, third) = (
+        level_byte(table, row),
+        level_byte(table, row + 24),
+        level_byte(table, row + 48),
+    );
+    let at = record * 1054;
+    if let Some(bytes) = carried.get_mut(at + 0x60..at + 0x65) {
+        bytes[0] = a;
+        bytes[1] = a;
+        bytes[3] = a;
+        bytes[4] = third;
     }
-    let a = a.unwrap_or(0);
+    c.resistance = if c.class == 0x0F { 0 } else { b };
+}
+
+/// A byte of what `+26C29` finds in a creature's segment: `creature_levels_memory` (an input: the pictures the program
+/// has cached there, as they are this tick, which the port doesn't model). A port playing on its own has no such input,
+/// and takes the tables the code means, the program's at 3276:47D2.
+fn level_byte(table: &[u8], at: usize) -> u8 {
+    table.get(at).copied().unwrap_or_else(|| {
+        rrc_runtime::original::program().bytes(TEXT_SEGMENT + 0x47D2 + at as u32, 1)[0]
+    })
+}
+
+/// `+150DF`'s `+26C29` on a creature made: +60h, +61h, +63h from what memory holds after the creatures' records
+/// ([`level_byte`]); `record_derive` then overwrites +62h and +64h (+64h, +43h's low byte: the third attribute's).
+pub(crate) fn creature_levels(carried: &mut [u8], table: &[u8], record: usize, c: &Creature) {
+    let a = level_byte(table, levels_row(c));
     let low = (0x80 - i16::from(c.attributes[2])) as u8;
     let at = record * 1054;
     if let Some(bytes) = carried.get_mut(at + 0x60..at + 0x65) {
@@ -388,5 +684,48 @@ pub(crate) fn creature_levels(carried: &mut [u8], table: &[u8], record: usize, c
         bytes[1] = a;
         bytes[3] = a;
         bytes[4] = low;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_step_stops_at_its_limit_going_either_way() {
+        assert_eq!(clamp(120, 10, 0xFF), (120, false));
+        assert_eq!(clamp(300, 10, 0xFF), (0xFF, true));
+        assert_eq!(clamp(-3, -10, 0), (0, true));
+        // Toward a base value it can only go back to it: a leech moves nothing off the base.
+        assert_eq!(clamp(41, -26, 51), (51, true));
+        assert_eq!(clamp(167, 26, 141), (141, true));
+    }
+
+    #[test]
+    fn a_step_scales_as_the_original_rounds_it() {
+        assert_eq!(scaled(0), 0);
+        assert_eq!(scaled(100), 256);
+        assert_eq!(scaled(-10), -26);
+        assert_eq!(scaled(10), 26);
+    }
+
+    #[test]
+    fn a_creature_s_records_let_go_but_not_a_free_one_or_the_player_s() {
+        let mut status = vec![0u8; RECORDS * RECORD];
+        let on = |status: &mut [u8], i: usize, record: u16, segment: u16| {
+            let at = i * RECORD + ON;
+            status[at..at + 2].copy_from_slice(&record.to_le_bytes());
+            status[at + 2..at + 4].copy_from_slice(&segment.to_le_bytes());
+        };
+        on(&mut status, 0, 1054 * 2, 0x4E6B);
+        on(&mut status, 1, PLAYER_RECORD, DATA_SEGMENT);
+        on(&mut status, 2, 0, 0);
+        assert!(status_release(&mut status, 1054 * 2));
+        assert_eq!(status[COUNT], 0xFF, "the creature's");
+        assert_ne!(status[RECORD + COUNT], 0xFF, "the player's");
+        assert!(
+            !status_release(&mut status, 0),
+            "offset 0 and no segment is a free record"
+        );
     }
 }

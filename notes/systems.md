@@ -295,17 +295,23 @@ Records: 85 bytes (prior art: OpenTESArena `ArenaTypes::SpellData`): params 6 x 
   points..."; `spell_begin` (+29DEA): a record of `active_spells` (DS:7F86, 8 of 16h). No target (+24h 0 or less, flags
   without 80h): `spell_on_caster` at once. Else `spell_target` (+29EC9): status text (DS:7F35 to touch, 7F4A aimed,
   7F62 a place), `weapon_blocked` the record, `spell_aim`, `input_flags` & FFEFh, `weapon_type` none.
-- The click: `+28BE2`: flags & 80h or target 2, 3, 4: `spell_thrown` (+29CF0); target 2 and 4 `missile_launch`, target 3
-  and flags & 80h aren't ported; target 1 (touch) goes on as any click (not ported past that).
+- The click: `+28BE2`: flags & 80h or target 2, 3, 4: `spell_thrown` (+29CF0); target 2 and 4 `missile_launch`; target 3
+  all around the moved position (`spell_at_place`, `+2D6A9` in the 21 cells of DS:8451; the caster not); flags & 80h on the
+  caster (Wanderlight, +29F60: a missile with its own light). Target 1 (touch) goes on as any click: the view picks what's
+  under it, and `creature_picked` (+1F4C6) throws it at an enemy within a cell (`+20042`), with blood 19h; else "You see a
+  %s..." (status text 7979h, formatted, the port's `status_own`).
 - `spell_effects` (+2CDDC): for the three effects, handlers at DS:83E2 (base +2CDD0 + the word), sub-effect tables at
   e.g. DS:8442. Ported: 0Ch sub 1 (`+2D318`, heal), 13h (`+2D563`, Open: `view_click_modes`). Numbers: first pair `range(w0, w6+1)`; second `range(wC, w12+1)` x (level + 1 over w18). The caster's own
   (target 0 or less) skips `spell_resisted` (+2D808).
 - Missiles (`missiles` DS:7DBC, 12 of 1Ch; `missile_count`): launched from the player's place, z = -(height) / 2, the
   angle from the mouse off the view's middle; a hand picture by element (DS:7D49: `fire.cfa`...), whose frames are the
   missile's delay and `spell_shown`'s length; `moving_lights` (DS:BB0C) carry their light. `missiles_step` (+2A131)
-  after `update_actors`. **Fields only:** the missile's picture, its light in the view and the hand aren't drawn yet.
-  What a burst or a hit does to an actor (`+2A6A8`, `+2D6A9`, `spell_resisted`, effect 04h Fire Dart's damage): not
-  ported; `dart` hits a wall.
+  after `update_actors`, each listed for the view (`+0FDEA`, its frame +0Dh and last frame +0Eh); `+0E106` copies the lights
+  to the view's. The hands: `interface::spell_hand` (+2A718), at the picture's place and mirrored at x 9Fh.
+  What a burst or a hit does: `missile_struck` (+2A6A8): target 3 and 4 all around, else the actor in its cell.
+- Sessions, each with one spell from `dungeon`'s tick 440 (a rat ahead; edits: a class 35 caster, `known_spells`, the
+  no-spells flag): `strike`, `hit-N` (the far spells at the session's level), `h-N` (at level 30), `t-N` (touch: the click
+  at the rat, x 181, y 111), `a-N` (area), `w-3` (Wanderlight), `pass`, `pit`, `lock` (below). The list is sorted by name.
 
 ## Spell effects (`spell_effects.rs`, `status_effects.rs`; session `spellbook`)
 
@@ -322,8 +328,49 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
 - **Quirk:** a cure's status text tests DX for the player's record after the roll's division has left a remainder in it,
   so no cure ever shows one.
 - `+2826D`: while `view_click_modes`' third (Open's chance) is set, "Pick spell target." stays up (`status_timer` FFFEh).
-- Not ported: effects on other targets, `spell_resisted` (+2D808), 00h, 01h, 04h damage, 06h, 09h, 0Dh, 15h; a cure's
-  own records (`+2EBD4`); Wanderlight; effects' consequences that no session exercises yet.
+- On enemies too now: 00h (disease, poison, paralysis, curse), 01h (burns), 04h, 09h (Volendrung), 0Dh (Leech, Lifesteal,
+  Spell Drain), 15h (Silence). Status records hold the record they're on by a far pointer: `creature_segment`.
+- **Quirks kept:** `+2D947`'s text tests DX where a record's offset belongs: none ever shows. `+2D9BE`'s second period is
+  the multiplication's high word. Poison's and burns' record period is the element (BX popped), burns' length FFFFh (CX left
+  by `+2A93F`). Attribute leeches (`+2D49C`) move toward the *base* attribute: nothing moves from it. `+2D769` moves DI only
+  when flags2 isn't 0: with the player's 0, enemies' timers are read one record lower than `+2D7B0` set them, so a creature's
+  Silence ends at the next minute. `+2F259`: a status record is freed if its record's +38h has none of bits CCh, after an
+  `int3`. A status kill writes BP through the FS `+02858` left: `floor[5139]`.
+- **A creature's elements come from picture data.** `+26C29` (level and class to +60h..+64h) reads its tables at 47D2h, 47EAh
+  and 4802h in DS as it finds it: with a creature's record, what follows the creatures' records: the program's cache of
+  pictures (RLE, seen changing tick by tick). It runs when a creature's made, and on every status step on one. The port has
+  it as an input, `creature_levels_memory` (72 bytes at ACD.EXE+6EB32); playing on its own (no input), the tables the code
+  means (3276:47D2). It isn't modelled: the allocator of that cache would be.
+- A disease (`disease_on`, +2F143): 3 (DS:8BE8) last 3 to 17 x 5A0h minutes, the rest go on (mode FFFBh); the record's kind is
+  its number; its steps at the places of 3276:78B0's list. From a spell on the player: below 14, of a table of 13 (the 14th
+  the byte after it, 4Fh: a bug). From a bite (`+2AE0C`): the race's list (DS:82BB, DS:82BF); `+18D89`'s category 4 never
+  matches, so armour never protects.
+- A kill clears the level-up's flag at the next minute (`level_check`, +26B38: `+26B93` by the class's number, 3276:47AE);
+  a new level (+26B50, its screen +12974) isn't ported.
+- The camera under the floor (`Walk::floor`, `walls`): the floor's walk at half the distance with the walls (world_flags
+  20h, set only for it), then at twice the distance without: the pits' sides and doors.
+- Spell Shield, 400h and Mirror (`spell_resisted`'s flags2, `+2D916`), against a spell at a place or a burst that reaches the
+  player: no session has them yet. They use DS:1292 (`spell_level`), the *last* spell's level. A cure (`status_cure`, +2EBD4)
+  frees the status records of the flag's kind (kind 0: also all from 0Ah on), session `cure`. Sanctuary ends as a creature is
+  harmed unless its second word is set (`sanctuary_end`, +2D11A).
+- A blow on the player wears armour (`armour_worn`, +2AE7E: the worn shield if its table at DS:5DC5 covers the blow's place,
+  else the worn armour of the place's class; `item_worn`, +2AB8C): session `bitten`. A rat's the first record's race decides
+  (+2ACA8, +2ACEB): **the first record's, not the attacker's**.
+- Not ported: a shield under a status effect, the player's death, an artifact breaking.
+
+## The place spells' clicks (`clicks.rs` `click_modes`; sessions `pass`, `pit`, `lock`)
+
+`view_click_modes`' first: Passwall (negative: the faced wall, unless an exit or special wall: `+0D456` puts the cell in
+`moving_walls`, DS:C2C2, 32 cells then 32 words of mode and progress, the cell's bits 4040h on; +1 a cell, positive isn't
+ported). Its second: Pitfalls (negative, z over 0: `+28DB2`, `+0DB43`, the floor's cell under the pointer: empty, no actor,
+under `floor_limit`: it's made a pit by `liquid_seen`). Third and fourth: Open (a lock, `+28DF7`: 7D0h and lock at most 19h
+sure; else (level - lock) x 5 + the chance, by a roll). Fifth: Wizard Lock (a new lock of the number). Only the view's *middle*
+zone gets these: a click at the sides of the view is a turn. A click with no reason to stop goes on as any click, so a locked
+door's text follows Wizard Lock (`door_shut`, +23775, by `+16D39`'s chance: 3276:5074's 13 or 3276:528B: not the data
+segment, `status_own`).
+- `+0D476` each pass: at progress 0Dh the wall's gone (cell 0), mode 1 at 0 back whole. `+0D3F9` as the view draws a side
+  with bits C0h: if it's among the first 16, its light is `given_light`, and the cell's first such side steps it (DS:D73C,
+  cleared per cell, so several cells step in one pass).
 
 ## The floor (`floor.rs`, `collision.rs`)
 
@@ -339,13 +386,15 @@ height in `input_frame` (DS:7A6E). Jumping (`+284CA`) still isn't ported.
 ## U (`using.rs`; session `use`)
 
 `key_u`: `+25A9E`'s usable items by `+193CA` (`items::usable`), in `panel_list`; `+19427` the item of that row; kinds
-8Fh, 8Dh (+23991, +2393A) not ported; else `item_magic` (+2A4B3) by category: 3, a potion's (+2A559: not ported); 2 with
-hand 0, its charges (+3) pay and the level is DS:7F81's by kind (a table of 4, so kinds above 3 read on); else its
-condition (+6) pays cost / 15 (a kind from 80h: half the cost at level 20), `+2AC2B` as it breaks (not ported).
+8Fh, 8Dh (+23991, +2393A) not ported; else `item_magic` (+2A4B3) by category: 3, a potion (+2A559: FFh 25 spell points, else
+its spell at level 10h; then `item_remove` +191CD, one fewer by its count at +1, and `items_sort` +19251, which puts all the
+items in order); 2 with hand 0, its charges (+3) pay and the level is DS:7F81's by kind (a table of 4, so kinds above 3 read
+on); else its condition (+6) pays cost / 15 (a kind from 80h: half the cost at level 20, cast even as it breaks).
+`item_breaks` (+2AC2B): "Your %s is broken." (an artifact's +1BCAC isn't ported). Sessions `pot-a`, `pot-b`, `pot-c`, `brk`.
 **Slot 0's** usable items: item 10 (Resist Shock, effect 0Ah: `+2D217`, not ported), item 13 (Open). `view_click_modes`
 (DS:0DC0 to 0DC8) are the spells' next-click numbers: Open's third is its chance and fourth its level; cast and
-`item_magic` clear all but the fourth first. A click with one set takes a cell (`click_view`: not ported).
-The list's names (`+18CC8`; magic items' `+27CEC`, by hand DS:786A's handlers, `+27DDB`, `+27E0A`) aren't drawn.
+`item_magic` clear all but the fourth first. A click with one set takes a cell (above).
+The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:786A's handlers at CS +27CE0, `+27DDB`, `+27E0A`).
 
 ## The tools' traps
 

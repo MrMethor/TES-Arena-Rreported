@@ -199,6 +199,8 @@ impl Arena {
     /// `load_level` from DS:C37F, unless it begins with `#`; then DS:CD2A's task and `+0E5C9`.
     fn level_load(&mut self, tick: &Tick) {
         self.level.floor_limit = PAGE_FRAME + 0xC00;
+        self.view.moving_walls.resize(64, 0);
+        self.view.moving_walls[..32].fill(0xFFFF);
         self.missiles.lights_off();
         self.sight.liquid = 1;
         unported(
@@ -222,7 +224,8 @@ impl Arena {
             unported("the music as a level outdoors is loaded (ACD.EXE+231F9)");
         } else {
             // +0466E: `pal.col` (DS:1304) to the DAC.
-            let name = crate::texts::name(rrc_runtime::original::program().bytes(0x3BA00 + 0x1304, 13));
+            let name =
+                crate::texts::name(rrc_runtime::original::program().bytes(0x3BA00 + 0x1304, 13));
             self.drawn.push(crate::drawn::Drawn::Palette(name));
         }
         self.clock.minute_start = tick.inputs.at_site("ACD.EXE+04684").u16("timer_count");

@@ -235,9 +235,24 @@ pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
 
 /// The `n`th of NUL-ended names one after another at an image place (`+16EDF`).
 pub fn nth_text(at: u32, n: usize) -> String {
-    let list = program().bytes(at, 64);
-    let name = list.split(|&b| b == 0).nth(n).unwrap_or(&[]);
-    String::from_utf8_lossy(name).into_owned()
+    let mut at = nth_place(at, n);
+    let mut name = Vec::new();
+    while program().bytes(at, 1)[0] != 0 {
+        name.push(program().bytes(at, 1)[0]);
+        at += 1;
+    }
+    String::from_utf8_lossy(&name).into_owned()
+}
+
+/// `+16EC5`: where the n-th of the NUL-ended texts from `at` starts.
+pub fn nth_place(mut at: u32, n: usize) -> u32 {
+    for _ in 0..n {
+        while program().bytes(at, 1)[0] != 0 {
+            at += 1;
+        }
+        at += 1;
+    }
+    at
 }
 
 /// A NUL-ended name.

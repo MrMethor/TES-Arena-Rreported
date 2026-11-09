@@ -62,8 +62,17 @@ impl Arena {
         let category = crate::items::category(item);
         let hand = crate::items::hand(item);
         let level = match category {
+            // +2A559: a potion: FFh, 25 spell points, at most the most; else its spell at record level 0Fh; and it's gone.
             3 => {
-                unported("a potion or the like used (ACD.EXE+2A559)");
+                let r = &mut self.player.record;
+                if number == 0xFF {
+                    r.magic = r.magic.wrapping_add(0x19).min(r.max_magic);
+                } else {
+                    // +29DED: the spell's level is the record's and one.
+                    self.spell_begin(number, 0x10);
+                }
+                self.item_remove(at);
+                self.items_sort();
                 return;
             }
             2 if kind & 0x80 == 0 => {
@@ -72,7 +81,7 @@ impl Arena {
                     // +2A501: its charges (+3) pay for it.
                     let item = &mut self.player.record.items[at];
                     if item.hands == 0 {
-                        unported("an item with no charges left (ACD.EXE+2AC2B)");
+                        self.item_breaks(at);
                         return;
                     }
                     item.hands -= 1;
@@ -83,31 +92,133 @@ impl Arena {
             }
             _ => LEVEL_DEFAULT,
         };
-        // +2A50F: its condition (+6) pays: the spell's cost, by the level (a kind from 80h: half, at level 20).
+        // +2A50F: its condition (+6) pays: the spell's cost, by the level (a kind from 80h: half, at level 20, and
+        // what makes it negative is still cast).
         let cost = self.spells.cost(number);
-        let (cost, level) = if kind & 0x80 != 0 {
-            (cost >> 1, 0x14)
-        } else {
-            (cost / u16::from(level.max(1)), level)
-        };
         let item = &mut self.player.record.items[at];
-        let (left, broke) = item.condition.overflowing_sub(cost);
+        if kind & 0x80 != 0 {
+            item.condition = item.condition.wrapping_sub(cost >> 1);
+            let broke = (item.condition as i16) < 0;
+            self.spell_begin(number, 0x14);
+            if broke {
+                self.player.record.items[at].condition = 0;
+                self.item_breaks(at);
+            }
+            return;
+        }
+        let (left, broke) = item
+            .condition
+            .overflowing_sub(cost / u16::from(level.max(1)));
         if broke {
             item.condition = 0;
-            unported("an item that breaks as it is used (ACD.EXE+2AC2B)");
+            self.item_breaks(at);
             return;
         }
         item.condition = left;
         self.spell_begin(number, u16::from(level));
     }
+
+    /// `+2AC2B`: the item's broken: its name in the status line, no longer worn; the weapon's type again. A kind from 80h
+    /// (an artifact) goes altogether, with its own text (+1BCAC, not ported).
+    pub(crate) fn item_breaks(&mut self, at: usize) {
+        let item = &mut self.player.record.items[at];
+        if item.kind & 0x80 != 0 {
+            unported("an artifact that breaks (ACD.EXE+2AC30, +1BCAC)");
+            return;
+        }
+        let flags = item.flags;
+        item.flags |= 2;
+        let name = item_name(item);
+        item.flags = flags & 0x7F;
+        let mut text = b"Your ".to_vec();
+        text.extend(name);
+        text.extend(b" is broken.");
+        self.status_own = (crate::STATUS_FORMATTED, text);
+        self.status.text = crate::STATUS_FORMATTED;
+        self.status.timer = 0x1E;
+        self.movement.input_flags &= !0x10;
+        self.weapon_type();
+    }
 }
 
-/// `+18CC4`: an item's name, where the program holds it whole; a magic item's (`+27CEC`, by its material and its
-/// effect) isn't ported, nor drawn.
-fn item_name(item: &Item) -> Vec<u8> {
+/// The name lists (`+18CC8`, `+27CEC`), in the data segment.
+fn listed(list: u32, n: usize) -> Vec<u8> {
+    crate::texts::nth_text(DS + list, n).into_bytes()
+}
+
+/// `+18CC4`: an item's name. A kind from 80h, DS:35F0's. Not magic (flags 1) or broken (flags 2): the plain name, armour's by
+/// its hand's list. A potion: its kind's, or "Potion" broken. Else `+27CEC`'s, in DS:1395.
+pub(crate) fn item_name(item: &Item) -> Vec<u8> {
     if item.kind & 0x80 != 0 {
         return crate::texts::nth_text(SPECIAL_NAMES, usize::from(item.kind & 0x7F)).into_bytes();
     }
-    unported("an item's name in the use list (ACD.EXE+18CC8, +27CEC)");
-    Vec::new()
+    let kind = usize::from(item.kind);
+    let category = crate::items::category(item);
+    let hand = usize::from(crate::items::hand(item));
+    let plain = |category: u8| {
+        if category != 0 {
+            return listed(0x2204, kind);
+        }
+        let table = rrc_runtime::original::program().u16s(DS + 0x5D7C, 3);
+        listed(u32::from(table[hand.min(2)]), kind)
+    };
+    if item.flags & 1 == 0 {
+        return plain(category);
+    }
+    let with = |mut name: Vec<u8>, list: u32, n: u8| {
+        if n != 0xFF {
+            name.push(b' ');
+            name.extend(listed(list, usize::from(n)));
+        }
+        name
+    };
+    let material = |mut name: Vec<u8>| {
+        if item.material != 0xFF {
+            let mut made = listed(0x263F, usize::from(item.material));
+            made.push(b' ');
+            made.append(&mut name);
+            name = made;
+        }
+        name
+    };
+    let broken = item.flags & 2 != 0;
+    match category {
+        3 if broken => listed(0x5E30, 0),
+        3 => listed(0x28CD, kind),
+        // +18D40, +27D2F: by its hand: 0 of a list by its material's weight; 1 a plain one; 2 by its material, and never
+        // what it does.
+        2 => {
+            let effect = match (hand, broken) {
+                (_, true) => 0xFF,
+                (2, false) => 0,
+                _ => item.magic,
+            };
+            match hand {
+                0 => {
+                    let list = match item.material {
+                        0 => 0x1E03,
+                        1 => 0x1F0A,
+                        _ => 0x1F9F,
+                    };
+                    with(listed(0x1DD1, kind), list, effect)
+                }
+                1 => with(listed(0x2028, kind), 0x2052, effect),
+                _ => {
+                    let at = usize::from(item.material) + 3;
+                    if effect == 0 {
+                        let mut name = listed(0x263F, at);
+                        name.push(b' ');
+                        name.extend(listed(0x2028, kind));
+                        name
+                    } else {
+                        listed(0x2028, kind)
+                    }
+                }
+            }
+        }
+        _ if broken => plain(category),
+        // +27DDB, +27E0A: its material, the kind, what it does.
+        0 => material(with(listed(0x2424, kind), 0x254D, item.magic)),
+        _ => material(with(listed(0x2204, kind), 0x231F, item.magic)),
+    }
 }

@@ -1,0 +1,7 @@
+# From mainload's end, a scenario's second usable item without charges: U, Down, Enter: it's broken.
+76000:{keydown u}
+76300:{keyup u}
+78000:{keydown down}
+78300:{keyup down}
+80000:{keydown enter}
+80300:{keyup enter}

@@ -72,7 +72,8 @@ impl Arena {
             return;
         }
         let place = self.saved.engine_byte(TOWN_PLACE);
-        if self.level.location_kind == TOWN && self.games.loaded_80 == 0 && place != 4 && place < 8 {
+        if self.level.location_kind == TOWN && self.games.loaded_80 == 0 && place != 4 && place < 8
+        {
             return;
         }
         if !self.quest_wants_monster() {
@@ -109,7 +110,9 @@ impl Arena {
     /// (4) by its place: from 8 as a dungeon's (8 at night's kind 7, only while resting), else none unless a game
     /// was loaded, then 20 (its kind 6, the place 7's 7).
     fn encounter_odds(&self, night: bool) -> (u16, u16, bool) {
-        let chance = |at: u8| u16::from(rrc_runtime::original::program().bytes(CHANCES + u32::from(at), 1)[0]);
+        let chance = |at: u8| {
+            u16::from(rrc_runtime::original::program().bytes(CHANCES + u32::from(at), 1)[0])
+        };
         let resting = self.level.peaceful != 0;
         let dungeon = |at: u8| (chance(if resting { at + 5 } else { at }), 7, false);
         match self.level.location_kind {
@@ -143,7 +146,11 @@ impl Arena {
             return chance;
         }
         let day = (self.clock.minutes % 0x7E900) / 0x5A0;
-        if day == 0xF3 || day == 0x11B { 0x19 } else { chance }
+        if day == 0xF3 || day == 0x11B {
+            0x19
+        } else {
+            chance
+        }
     }
 
     /// The quests (DS:0E6E, 4 of 34h), as the player's block carries them.
@@ -158,7 +165,9 @@ impl Arena {
     fn quest_wants_monster(&self) -> bool {
         let quests = self.quests();
         quests
-            .as_chunks::<QUEST>().0.iter()
+            .as_chunks::<QUEST>()
+            .0
+            .iter()
             .map(|q| u16::from_le_bytes([q[4], q[5]]))
             .find(|w| (w & 0xC0) >> 6 == 1)
             .is_some_and(|w| (w & 0xE00) >> 9 != 6)
@@ -169,7 +178,9 @@ impl Arena {
 /// is after `creature`.
 pub fn quest_after(quests: &[u8], creature: u8, kind: u16, at: usize) -> bool {
     quests
-        .as_chunks::<QUEST>().0.iter()
+        .as_chunks::<QUEST>()
+        .0
+        .iter()
         .find(|q| {
             let w = u16::from_le_bytes([q[4], q[5]]);
             (w & 0xC0) >> 6 == 1 && (w & 0xE00) >> 9 == kind

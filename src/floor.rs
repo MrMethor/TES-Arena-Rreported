@@ -59,7 +59,12 @@ impl Arena {
         let p = &self.player.position;
         let (x, z, y) = (p.x, p.z, p.y);
         let at = usize::from(y >> 7) << 7 | usize::from(x >> 7);
-        let cell = self.map.as_deref().and_then(|m| m.get(at)).copied().unwrap_or(0);
+        let cell = self
+            .map
+            .as_deref()
+            .and_then(|m| m.get(at))
+            .copied()
+            .unwrap_or(0);
         let mut water = false;
         if z >= GROUND && cell != 0 {
             if (cell >> 8) as u8 == cell as u8 {
@@ -68,7 +73,12 @@ impl Arena {
                 self.platform_top(cell, z);
             }
         } else {
-            let floor = self.floor.as_deref().and_then(|f| f.get(at)).copied().unwrap_or(0);
+            let floor = self
+                .floor
+                .as_deref()
+                .and_then(|f| f.get(at))
+                .copied()
+                .unwrap_or(0);
             if floor < self.level.floor_limit || (self.flags.world2 & 1 != 0 && z <= 0x3E) {
                 self.floor_state.target = GROUND;
             } else if floor.wrapping_sub(FRAME) == DRY {
@@ -149,6 +159,9 @@ impl Arena {
         let program = rrc_runtime::original::program();
         let at = 2 * u32::from(phase);
         self.shake.shift = program.i16s(SWIM_SHIFT + at, 1)[0];
-        self.steps.bob = self.steps.bob.wrapping_add(program.u16s(SWIM_HEIGHT + at, 1)[0]);
+        self.steps.bob = self
+            .steps
+            .bob
+            .wrapping_add(program.u16s(SWIM_HEIGHT + at, 1)[0]);
     }
 }

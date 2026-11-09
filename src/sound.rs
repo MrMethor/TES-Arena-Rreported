@@ -145,7 +145,10 @@ fn ambient_name(ambient: i8) -> Option<String> {
 pub fn driver_check() -> (u32, std::sync::Arc<Vec<u8>>) {
     const TIME_CONSTANT: u32 = 0xA6;
     const BYTES: usize = 4;
-    (1_000_000 / (256 - TIME_CONSTANT), std::sync::Arc::new(vec![0x80; BYTES]))
+    (
+        1_000_000 / (256 - TIME_CONSTANT),
+        std::sync::Arc::new(vec![0x80; BYTES]),
+    )
 }
 
 /// The digitized sound a started sound plays: its VOC's rate and samples, read once.

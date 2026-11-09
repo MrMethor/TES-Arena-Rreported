@@ -263,6 +263,47 @@ pub fn weapon(buffer: &mut [u8], cif: &[u8], kind: u8, frame: u16) {
     );
 }
 
+/// `+2A718`: a spell's hands: frame `frame` of the CFA, at its own place (+6, +8) and mirrored at x 9Fh.
+pub fn spell_hand(buffer: &mut [u8], picture: &[u8], frame: u8) {
+    let at = |i: usize| {
+        picture
+            .get(i..i + 2)
+            .map_or(0, |w| u16::from_le_bytes([w[0], w[1]]))
+    };
+    let (width, height) = (at(0), at(2));
+    let data = usize::from(at(0x0C + 2 * usize::from(frame)));
+    let pixels = crate::view::unpack(
+        picture.get(data..).unwrap_or(&[]),
+        at(4).wrapping_mul(height),
+    );
+    let bits = picture.get(0x0A).copied().unwrap_or(8);
+    let colours = picture
+        .get(0x4C..0x4C + (1usize << bits.min(8)))
+        .unwrap_or(&[]);
+    let table = (bits != 8).then_some(colours);
+    let clip = crate::view::Clip {
+        left: 0,
+        top: 0,
+        right: 319,
+        bottom: 199,
+    };
+    let on = (width as i16, height as i16);
+    for (x, mirrored) in [(at(6) as i16, false), (0x9F, true)] {
+        crate::view::sprite(
+            buffer,
+            &pixels,
+            (width, height),
+            (x, at(8) as i16),
+            on,
+            &clip,
+            true,
+            mirrored,
+            table,
+            bits,
+        );
+    }
+}
+
 /// `+05B9A`: a picture coded by rows at (x, y) in the buffer, unclipped: each of its `height` rows runs to its
 /// `width` in counted runs (`rrc_runtime::codecs::rle`), 0 left out. A run past a row's end would go on
 /// (+05BF4); none of the game's 277 pictures coded by rows has one, so its rows decode as one picture.
@@ -995,7 +1036,10 @@ pub fn img_pixels(img: &[u8]) -> Option<Vec<u8>> {
     let mut pixels = match flags & 0x0F {
         0 => data.get(..size).unwrap_or(data).to_vec(),
         4 => rrc_runtime::codecs::Lzss::OKUMURA.decode(data, size),
-        8 => rrc_runtime::codecs::lzhuf(data.get(2..).unwrap_or(&[]), size.min(word_at(data, 0).into())),
+        8 => rrc_runtime::codecs::lzhuf(
+            data.get(2..).unwrap_or(&[]),
+            size.min(word_at(data, 0).into()),
+        ),
         _ => {
             crate::unported("an IMG coded by counted runs for a screen (+0582C)");
             return None;
@@ -1008,7 +1052,9 @@ pub fn img_pixels(img: &[u8]) -> Option<Vec<u8>> {
 /// An IMG's palette (flags & 100h: 768 bytes after its data, `+056CC` gives it to the DAC with `+09B56`).
 pub fn img_palette(img: &[u8]) -> Option<&[u8]> {
     let word = |at: usize| usize::from(word_at(img, at));
-    (word(8) & 0x100 != 0).then(|| img.get(12 + word(10)..12 + word(10) + 768)).flatten()
+    (word(8) & 0x100 != 0)
+        .then(|| img.get(12 + word(10)..12 + word(10) + 768))
+        .flatten()
 }
 
 /// `+056CC`: the IMG named `name` drawn into the buffer at its place (`+0582C`) unless flags & 80h; with 40h the
@@ -1046,7 +1092,11 @@ fn picture_bytes(buffer: &mut [u8], frame: &mut rrc_runtime::present::Frame, img
 /// The character's figure (`+12707`): the body drawn into a cleared screen (`+12ECF`'s CHARSHET.$$$) put over the
 /// buffer with its colour 0 left out (`+05B04`); the face, the `face`-th of the faces' file's IMGs one after
 /// another (`+1760C`; SAVEFACE.$$$), at its place; the pants and the shirt (`+17619` with 0).
-pub fn figure(buffer: &mut [u8], frame: &mut rrc_runtime::present::Frame, f: &crate::sheet_page::Figure) {
+pub fn figure(
+    buffer: &mut [u8],
+    frame: &mut rrc_runtime::present::Frame,
+    f: &crate::sheet_page::Figure,
+) {
     let mut body = vec![0u8; WIDTH * 200];
     blit_opaque(&mut body, crate::textures::picture(&f.body));
     put(buffer, &body, (0, 0), (WIDTH, 200));
@@ -1107,7 +1157,11 @@ pub fn interface(
     (faces, face): (&str, u8),
     gauge_values: &[u16; 6],
 ) {
-    let named_file = |at: u32| crate::textures::picture(&crate::texts::name(rrc_runtime::original::program().bytes(at, 13)));
+    let named_file = |at: u32| {
+        crate::textures::picture(&crate::texts::name(
+            rrc_runtime::original::program().bytes(at, 13),
+        ))
+    };
     // +09A9C: the clip the whole screen (nothing drawn).
     let bar = named_file(BAR);
     let to = 0xB7C0usize;
@@ -1145,9 +1199,15 @@ pub fn interface(
 
 /// `+12C94`: the arrows' file's first 8 by 10h bytes over the buffer at (26h, y), colour 0 left out.
 pub fn arrows(buffer: &mut [u8], y: u16) {
-    let name = crate::texts::name(rrc_runtime::original::program().bytes(crate::sheet_page::ARROWS, 13));
+    let name =
+        crate::texts::name(rrc_runtime::original::program().bytes(crate::sheet_page::ARROWS, 13));
     let bytes = crate::textures::picture(&name);
-    put(buffer, bytes.get(..0x80).unwrap_or(bytes), (0x26, usize::from(y)), (8, 0x10));
+    put(
+        buffer,
+        bytes.get(..0x80).unwrap_or(bytes),
+        (0x26, usize::from(y)),
+        (8, 0x10),
+    );
 }
 
 /// The main menu's picture (DS:4E0D, `menu.img`).

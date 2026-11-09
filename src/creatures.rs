@@ -17,6 +17,8 @@ use crate::collision::Collider;
 use crate::combat::{angle, distance};
 use crate::movement::sine;
 use crate::random::Random;
+use crate::saves::Carried;
+use crate::status_effects::{NewStatus, disease_on, status_new};
 use crate::{Actor, Counts, Creature, Flags, Level, Player, Shake};
 
 /// The creatures' records' size in their segment.
@@ -27,6 +29,8 @@ pub const ENEMIES: usize = 15;
 const SEERS: [u8; 6] = [0x14, 0x0C, 0x0F, 0x17, 0x16, 0x2A];
 /// A monster race's disease chance (DS:2DE6, a percentage; FEh an aura).
 const DISEASE: u32 = 0x3E7E6;
+/// The image's data segment.
+const DS: u32 = 0x3BA00;
 
 /// What the creatures see and change.
 pub struct Creatures<'a> {
@@ -56,11 +60,19 @@ pub struct Creatures<'a> {
     pub shake: &'a mut Shake,
     /// The sounds the actors ask play_sound for (ACD.EXE+23BCA): their numbers and cells.
     pub played: &'a mut Vec<(u8, u16)>,
+    /// What a bite's paralysis or disease changes (`status_effects.rs`).
+    pub status: &'a mut Vec<u8>,
+    pub saved: &'a mut Carried,
+    pub interface_stale: &'a mut bool,
+    /// An item a blow broke (`+2AC07`), for `item_breaks` after the actors.
+    pub broken: &'a mut Option<usize>,
 }
 
 /// A record in the renderer's lists (`+0FE58`): an actor's, or its hit effect's, at its cell then.
 pub struct Listing {
     pub effect: bool,
+    /// A missile's, by its place in `missiles`.
+    pub missile: bool,
     pub index: usize,
     pub cell: (u16, u16),
 }
@@ -154,6 +166,7 @@ impl Creatures<'_> {
         let cell = (a.x >> 7, a.y >> 7);
         self.listed.push(Listing {
             effect: false,
+            missile: false,
             index: i,
             cell,
         });
@@ -513,6 +526,7 @@ impl Creatures<'_> {
                 let cell = (e.x >> 7, e.y >> 7);
                 self.listed.push(Listing {
                     effect: true,
+                    missile: false,
                     index: i,
                     cell,
                 });
@@ -522,7 +536,7 @@ impl Creatures<'_> {
 
     /// The bite (ACD.EXE+2AAE8): monster `c` attacks the player.
     fn bite(&mut self, c: usize) {
-        let _location = location(self.random);
+        let blow = location(self.random);
         let attacker = self.creatures[c].clone();
         let hit = hit_roll(
             self.random,
@@ -544,9 +558,7 @@ impl Creatures<'_> {
                 unported("an NPC's blow (ACD.EXE+2AB39)");
                 0
             };
-            if self.player.record.items.iter().any(|i| i.flags & 0x80 != 0) {
-                unported("the player's armor's wear (ACD.EXE+2AE7E)");
-            }
+            self.armour_worn(blow, damage);
             self.shake.begin(damage);
             // ACD.EXE+2A93F: a shield spell takes the blow first.
             let p = &mut self.player.record;
@@ -565,6 +577,102 @@ impl Creatures<'_> {
             }
         }
         // ACD.EXE+2AB76: a tenth of the hit points or less flags the bar's warning (DS:0D39).
+        let p = &self.player.record;
+        if p.hp <= p.max_hp / 10 {
+            *self.interface_stale = true;
+        }
+    }
+
+    /// `+2AE7E`: a blow at a place wears the worn shield (classes 7 to 10, its table DS:5DC5 by the place at bit 7), or else
+    /// the worn armour of the place's class.
+    fn armour_worn(&mut self, place: u16, damage: u16) {
+        use crate::items::{category, class_word};
+        let items = &self.player.record.items;
+        let present = items
+            .iter()
+            .take(40)
+            .filter(|i| i.flags & 0x40 != 0)
+            .count();
+        let worn = |class: u16| {
+            items.iter().take(present).position(|i| {
+                i.flags & 0x40 != 0
+                    && i.flags & 0x80 != 0
+                    && class_word(i.kind) == class
+                    && category(i) == 0
+            })
+        };
+        let program = rrc_runtime::original::program();
+        let shield = (7..11u16).find_map(|class| worn(class).map(|at| (class, at)));
+        let covering = shield.filter(|&(class, _)| {
+            let table = program.u16s(DS + 0x5DC5 + u32::from(class - 7) * 2, 1)[0];
+            program.bytes(DS + u32::from(table) + u32::from(place), 1)[0] & 0x80 != 0
+        });
+        let Some(at) = covering.map(|(_, at)| at).or_else(|| worn(place)) else {
+            return;
+        };
+        self.item_worn(at, damage);
+    }
+
+    /// `+2AB8C`: an item takes a blow on its condition (+6): by the creature in the first record: races 11h to 13h and
+    /// from 14h, unless the item's material stands up to them, take only what they are; else the blow, doubled for 7 races
+    /// (DS:8298) on material 2, by the material's table (DS:8276, without `player_flags` 20h); half for a kind from 80h. At
+    /// 0, or past C350h, it's broken.
+    fn item_worn(&mut self, at: usize, damage: u16) {
+        let first = self
+            .creatures
+            .first()
+            .filter(|c| c.flags & 0x1000 != 0)
+            .map(|c| c.race);
+        let program = rrc_runtime::original::program();
+        let item = &self.player.record.items[at];
+        let (magic, material) = (item.flags & 1 != 0, item.material);
+        let mut wear = damage;
+        let mut scaled = true;
+        match first {
+            Some(race @ 0x11..=0x13) => {
+                let n = u16::from(race - 0x11);
+                if !(magic && (material as i8) >= (n as i8) + 3) && n != 0 {
+                    (wear, scaled) = (n, false);
+                }
+            }
+            Some(race @ 0x14..) => {
+                // +2ACEB: a material at the race's number (DS:829F): wears by that number, which only stops at 0.
+                let n = u32::from(race - 0x14);
+                if magic && !(n == 2 && material == 2) {
+                    let number = program.bytes(DS + 0x829F + n, 1)[0];
+                    if number == 0 && material as i8 >= 0 {
+                        (wear, scaled) = (0, false);
+                    }
+                }
+            }
+            _ => {}
+        }
+        if scaled {
+            let doubled = first.is_some_and(|race| program.bytes(DS + 0x8298, 7).contains(&race));
+            if doubled && material == 2 {
+                wear = wear.wrapping_shl(1);
+            }
+            if self.player.flags & 0x20 == 0 {
+                let row = if magic && material != 0xFF {
+                    u32::from(material)
+                } else {
+                    1
+                };
+                let by = u16::from(program.bytes(DS + 0x8276 + row, 1)[0]);
+                wear = wear.wrapping_mul(by).wrapping_add(0x32) / 100;
+            }
+        }
+        let item = &mut self.player.record.items[at];
+        if item.kind & 0x80 != 0 {
+            wear >>= 1;
+        }
+        item.condition = item.condition.wrapping_sub(wear);
+        if item.condition == 0 {
+            *self.broken = Some(at);
+        } else if (item.condition as i16) < 0 && item.condition > 0xC350 {
+            item.condition = 0;
+            *self.broken = Some(at);
+        }
     }
 
     /// ACD.EXE+2AD6D: a monster's bite may poison or sicken: its race's chance (DS:2DE6), then the
@@ -591,11 +699,43 @@ impl Creatures<'_> {
             && [3, 9].contains(&attacker.race)
             && roll < p.resistance
         {
-            unported("poison (ACD.EXE+2ADE9)");
+            // +2ADE9: paralysis, 1 to 6 minutes.
+            let lasting = self.random.below(6).wrapping_add(1);
+            let new = NewStatus {
+                mask: 0x40,
+                period: 1,
+                lasting,
+                second: 1,
+                mode: 0xFFFD,
+            };
+            let p = &mut self.player.record;
+            if status_new(self.status, self.saved, p, (0x01A4, 0x3BA0 + 0x118), new).is_some() {
+                *self.interface_stale = true;
+            }
             return;
         }
         if !immune && p.class != 0x0F && roll < p.resistance {
-            unported("a disease (ACD.EXE+2AE21)");
+            // +2AE21 looks for a worn item at the blow's place with +18D89's category 4, of which there is none (a
+            // category is 0 to 3): so no armour (DS:8298's races) ever protects. A disease by the race's list.
+            let program = rrc_runtime::original::program();
+            let Some(row) = program
+                .bytes(DS + 0x82BB, 4)
+                .iter()
+                .position(|&r| r == attacker.race)
+            else {
+                return;
+            };
+            let list = program.bytes(DS + 0x82BF + 2 * row as u32, 2);
+            let list = DS + u32::from(u16::from_le_bytes([list[0], list[1]]));
+            let count = (0..)
+                .take_while(|&i| program.bytes(list + i, 1)[0] != 0xFF)
+                .count() as u16;
+            let pick = u32::from(self.random.below(count));
+            let number = program.bytes(list + pick, 1)[0];
+            let p = &mut self.player.record;
+            if disease_on(self.status, self.saved, p, self.random, number).is_some() {
+                *self.interface_stale = true;
+            }
         }
     }
 

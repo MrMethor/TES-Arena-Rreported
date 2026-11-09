@@ -1,0 +1,69 @@
+description = "from dungeon's tick 440, a scenario's caster before a door: Wizard Lock, then Open"
+inputs = "lock.inputs"
+seconds = 582.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765071
+
+[trace]
+hash = "e858d4358ca9da03814012ab15b53ab83ec82301d2dbc0520b0606a4a53b69be"
+run = "8f15450b0b7d7c38804130b37d35466d208b27beff8512d9e5608c0a6c2fe151"
+ticks = 56
+clockwork = "0.1.0"
+memory = "6a5664dfe46fb04177bcc783ee4cf41f6d94e0db8f54ed8a27df010ebcfb4141"
+identity = "9059b4224b4a554937271d8206c301b8c264779b2720d2fc87833eb4010439ba"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+level = 30
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    9,
+    4,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the door"
+
+[edit.value]
+x = 4416
+y = 5184
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the door"
+
+[edit.value]
+x = 4416
+y = 5184
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the door"
+value = 0

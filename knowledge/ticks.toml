@@ -171,6 +171,13 @@ read_at = ["ACD.EXE+00126"]
 provenance = "agent:claude-opus-5-5"
 evidence = "the C start-up (+00118) reads its length at +00126 and splits the arguments in place (+00135, +00147, NULs at +00149); +11FAA takes the sound options from them, +15391 searches the PSP's 64K for STA=; the PSP is at 0108h in Clockwork's runs"
 
+[[input]]
+name = "creature_levels_memory"
+at = "ACD.EXE+6EB32"
+size = 72
+provenance = "agent:claude-opus-5-5"
+evidence = "+26C29 reads the tables at offsets 47D2h, 47EAh and 4802h in DS as it finds it: with a creature's record, its segment 4E6Bh, 72 bytes that a session shows changing tick by tick (RLE picture data: E8 83 EA 81...): a creature's elements come from what the program's cache holds there (hit-42, ticks 1, 30, 52)"
+
 [[hook]]
 name = "sample_status"
 at = "ACD.EXE+23C2C"

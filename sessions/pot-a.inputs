@@ -1,0 +1,9 @@
+# From mainload's end, a scenario's potion of spell points in the 22nd place: U, Down, Down, Enter.
+76000:{keydown u}
+76300:{keyup u}
+78000:{keydown down}
+78300:{keyup down}
+78600:{keydown down}
+78900:{keyup down}
+80000:{keydown enter}
+80300:{keyup enter}

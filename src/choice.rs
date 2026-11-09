@@ -86,7 +86,13 @@ pub fn text(at: u32) -> Vec<u8> {
 impl ChoiceBox {
     /// The box whose title, letters and options' pointers are at these places in the data segment (DS offsets);
     /// as many letters as options.
-    pub fn in_program(title: u16, letters: u16, options: u16, clip: [u16; 4], tiles: Tiles) -> ChoiceBox {
+    pub fn in_program(
+        title: u16,
+        letters: u16,
+        options: u16,
+        clip: [u16; 4],
+        tiles: Tiles,
+    ) -> ChoiceBox {
         let program = rrc_runtime::original::program();
         let options: Vec<Vec<u8>> = program
             .u16s(DS + u32::from(options), 8)
@@ -96,7 +102,9 @@ impl ChoiceBox {
             .collect();
         ChoiceBox {
             title: text(DS + u32::from(title)),
-            letters: program.bytes(DS + u32::from(letters), options.len()).to_vec(),
+            letters: program
+                .bytes(DS + u32::from(letters), options.len())
+                .to_vec(),
             options,
             clip,
             tiles,
@@ -129,7 +137,16 @@ impl ChoiceBox {
         self.options
             .iter()
             .map(|o| {
-                let b = TextBox::rect(&font, o, (0, y), FLAGS, PADDING, self.clip, widest, self.tiles.size);
+                let b = TextBox::rect(
+                    &font,
+                    o,
+                    (0, y),
+                    FLAGS,
+                    PADDING,
+                    self.clip,
+                    widest,
+                    self.tiles.size,
+                );
                 y = b[1].wrapping_add(b[3]);
                 b
             })
@@ -155,7 +172,16 @@ impl ChoiceBox {
         let mut kept = Vec::new();
         let mut blink = 0;
         for text in texts {
-            let rect = TextBox::rect(&font, text, (0, y), FLAGS, PADDING, self.clip, widest, self.tiles.size);
+            let rect = TextBox::rect(
+                &font,
+                text,
+                (0, y),
+                FLAGS,
+                PADDING,
+                self.clip,
+                widest,
+                self.tiles.size,
+            );
             kept.push(Kept::of(buffer, rect));
             let (flags, drawn) = boxes.draw(
                 buffer,
@@ -188,7 +214,8 @@ impl Arena {
         let boxes = b.boxes();
         if let (Some(first), Some(last)) = (boxes.first(), boxes.last()) {
             let height = last[1].wrapping_add(last[3]).wrapping_sub(first[1]);
-            self.mouse.set_bounds(tick, (first[0], first[1]), (first[2], height));
+            self.mouse
+                .set_bounds(tick, (first[0], first[1]), (first[2], height));
         }
         self.mouse.update(&mut self.movement.buttons, tick);
         true
@@ -209,7 +236,11 @@ impl Arena {
             let picked = match editor::take_key(tick) {
                 Some(0x1B) => Some(None),
                 Some(key) if key != 0 => {
-                    let letter = if key.is_ascii_lowercase() { key - 0x20 } else { key };
+                    let letter = if key.is_ascii_lowercase() {
+                        key - 0x20
+                    } else {
+                        key
+                    };
                     b.letters.iter().position(|&l| l == letter).map(Some)
                 }
                 _ => None,
@@ -237,7 +268,12 @@ impl Arena {
         // +11BC2: the bounds 135h wide.
         self.mouse.set_bounds(tick, (0, 0), SCREEN_BOUNDS);
         editor::empty_key_queue(tick);
-        while tick.inputs.at_site("ACD.EXE+11BB6").u8_at("key_down", KEY_ESC) != 0 {
+        while tick
+            .inputs
+            .at_site("ACD.EXE+11BB6")
+            .u8_at("key_down", KEY_ESC)
+            != 0
+        {
             if tick.inputs.read_out("ACD.EXE+11BB6") {
                 unported("the choice box's wait for Esc, which the original left otherwise");
                 break;

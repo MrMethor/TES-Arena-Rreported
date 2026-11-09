@@ -10,14 +10,15 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::status_effects::{NewStatus, clamp, scaled};
 use crate::{Arena, Creature, Status, unported};
 
 /// The status texts: a spell worked, it didn't (DS:7C05, DS:7BFA).
-const TEXT_WORKED: u16 = 0x7C05;
-const TEXT_FAILED: u16 = 0x7BFA;
+pub(crate) const TEXT_WORKED: u16 = 0x7C05;
+pub(crate) const TEXT_FAILED: u16 = 0x7BFA;
 /// `+2D2B7`'s, as an attribute's status effect can't be added (DS:83B6).
 const TEXT_REFUSED: u16 = 0x83B6;
-const TEXT_TIMER: u16 = 0x0F;
+pub(crate) const TEXT_TIMER: u16 = 0x0F;
 /// The flags of `flags2` that ease an element's harm (DS:7D44, by element).
 const ELEMENT_FLAGS: u32 = 0x3BA00 + 0x7D44;
 /// `spell_timers`: bytes for each, the player's and the 8 enemies'.
@@ -36,6 +37,8 @@ struct Numbers<'a> {
     record: &'a [u8],
     i: usize,
     level: u16,
+    /// +2Fh: which attribute or value it's on (BP).
+    on: u8,
 }
 
 impl Numbers<'_> {
@@ -54,6 +57,19 @@ impl Numbers<'_> {
         self.level / by
     }
 
+    /// `+2D9BE`'s numbers for a new status record: as long as +1Eh's by the level (the second period what that
+    /// multiplication leaves in DX).
+    fn affliction(&self, mask: u16) -> NewStatus {
+        let lasting = u32::from(self.word(0x1E)) * u32::from(self.level);
+        NewStatus {
+            mask,
+            period: self.word(0x12),
+            lasting: lasting as u16,
+            second: (lasting >> 16) as u16,
+            mode: 0xFFFD,
+        }
+    }
+
     /// `+2D687`: that times +6's.
     fn scaled(&self) -> u16 {
         self.by_level().wrapping_mul(self.word(6))
@@ -68,25 +84,207 @@ impl Numbers<'_> {
         } else {
             self.level / by
         };
-        times.wrapping_mul(self.word(0x1E)).wrapping_add(self.word(0x1E))
+        times
+            .wrapping_mul(self.word(0x1E))
+            .wrapping_add(self.word(0x1E))
     }
 }
 
 impl Arena {
     /// `spell_effects` (+2CDDC) on a target.
     pub(crate) fn spell_effects(&mut self, record: &[u8], level: u16, target: Target) {
+        self.spells.level = level;
         for i in 0..3 {
             let (effect, sub) = (record[0x29 + i], record[0x2C + i]);
             if effect >= 0x19 {
                 continue;
             }
-            let n = Numbers { record, i, level };
+            let n = Numbers {
+                record,
+                i,
+                level,
+                on: record[0x2F + i],
+            };
             self.spell_effect(effect, sub, &n, target);
         }
     }
 
     fn spell_effect(&mut self, effect: u8, sub: u8, n: &Numbers, target: Target) {
         match (effect, sub) {
+            // +2CE9C, +2CEDC: a disease's or a curse's steps on attributes: 0, 3 and 4... by the flag; the player's
+            // own (flags 4000h) a random disease (+2F143).
+            (0x00, 0) => {
+                if !self.spell_chance(n) {
+                    return;
+                }
+                if self.spell_target(target).flags & 0x4000 != 0 {
+                    // +2CEAE: below 14, and DS:83D5 has 13 numbers: the last the byte after them (a bug).
+                    let row = u32::from(self.random.below(0x0E));
+                    let number =
+                        rrc_runtime::original::program().bytes(0x3BA00 + 0x83D5 + row, 1)[0];
+                    self.disease_on_player(number);
+                    return;
+                }
+                let step = n.word(0x0C).wrapping_neg() as u8;
+                if let Some(at) = self.status_add(target, n.affliction(1)) {
+                    for place in [6, 9, 0x0A, 0x0B] {
+                        self.spells.status[at + place] = step;
+                    }
+                }
+            }
+            (0x00, 3) => {
+                if !self.spell_chance(n) {
+                    return;
+                }
+                let step = n.word(0x0C).wrapping_neg() as u8;
+                if let Some(at) = self.status_add(target, n.affliction(4)) {
+                    for place in [7, 8, 0x0C, 0x0D] {
+                        self.spells.status[at + place] = step;
+                    }
+                }
+            }
+            // +2CE31: poison: not with flags2 40h or class 0Fh; its step the element's (+2A825) of the number.
+            (0x00, 1) => {
+                let r = self.spell_target(target);
+                if r.flags2 & 0x40 != 0 || r.class == 0x0F {
+                    return;
+                }
+                if !self.spell_chance(n) {
+                    return;
+                }
+                let element = usize::from(n.record[0x26]);
+                let step =
+                    self.spell_elemental(target, n.word(0x0C).wrapping_neg() as i16, element);
+                // +2CE53: BX popped: the record's period is the element.
+                let new = NewStatus {
+                    period: element as u16,
+                    ..n.affliction(2)
+                };
+                if let Some(at) = self.status_add(target, new) {
+                    self.status_word_set(at + 0x0E, step as u16);
+                }
+                self.interface_stale = true;
+            }
+            // +2CE75: paralysis: not race 4 or class 11h; no steps.
+            (0x00, 2) => {
+                if !self.spell_chance(n) {
+                    return;
+                }
+                let r = self.spell_target(target);
+                if r.race == 4 || r.class == 0x11 {
+                    return;
+                }
+                let new = NewStatus {
+                    mask: 0x40,
+                    period: 1,
+                    lasting: n.lasting(),
+                    second: 1,
+                    mode: 0xFFFD,
+                };
+                self.status_add(target, new);
+            }
+            // +2CF24, +2CF50, +2CF6B: burning: health's by the shield and element, stamina's, spell points' a step a minute.
+            (0x01, sub) => {
+                let (amount, high) = self.spell_rolls_high(n);
+                let amount = (amount as i16).wrapping_neg();
+                let new = NewStatus {
+                    mask: 0x200,
+                    period: 1,
+                    lasting: n.word(0x1E),
+                    second: high,
+                    mode: 0xFFFD,
+                };
+                match sub {
+                    0 => {
+                        let element = usize::from(n.record[0x26]);
+                        let left = self.spell_shield(target, amount);
+                        let step = self.spell_elemental(target, left, element);
+                        // +2A93F leaves CX FFFFh for harm (0 else), and BX is popped: the record's period is the
+                        // element, and it lasts FFFFh minutes.
+                        let new = NewStatus {
+                            period: element as u16,
+                            lasting: if amount < 0 { 0xFFFF } else { 0 },
+                            ..new
+                        };
+                        if let Some(at) = self.status_add(target, new) {
+                            self.status_word_set(at + 0x0E, step as u16);
+                        }
+                        self.interface_stale = true;
+                    }
+                    1 => {
+                        if let Some(at) = self.status_add(target, new) {
+                            self.status_word_set(at + 0x12, (amount as u16) << 6);
+                        }
+                    }
+                    _ => {
+                        if let Some(at) = self.status_add(target, new) {
+                            self.status_word_set(at + 0x10, amount as u16);
+                        }
+                    }
+                }
+            }
+            // +2D156, +2D173: the next click's cell passes (Passwall, Pitfalls): not at location_kind 0.
+            (0x06, sub @ (0 | 1)) => {
+                if target == Target::Player {
+                    if self.level.location_kind == 0 {
+                        self.spell_failed();
+                    } else if let Some(mode) = self.view.click_modes.get_mut(usize::from(sub)) {
+                        *mode = mode.wrapping_sub(n.word(0));
+                    }
+                }
+            }
+            // +2D1D4: an attribute's fall and its coming back (Volendrung).
+            (0x09, _) => {
+                let attribute = usize::from(n.on & 0x0F);
+                let lasting = n.word(0x1E).wrapping_mul(n.level);
+                let new = NewStatus {
+                    mask: 0x200,
+                    period: lasting,
+                    lasting,
+                    second: n.word(0x18),
+                    mode: 0xFFFF,
+                };
+                if let Some(at) = self.status_add(target, new) {
+                    self.spells.status[at + 6 + attribute] = n.word(0).wrapping_neg() as u8;
+                    self.spells.status[at + 0x14 + 6 + attribute] = n.word(6) as u8;
+                    self.spell_worked();
+                }
+            }
+            // +2D39E: a transfer to the caster: of an attribute (+2D49C), health (+2D405), stamina (+2D461) or spell
+            // points (+2D428); by +2Fh's place, sub-effect 1 the record's +8 on. A failure's text, else a success's.
+            (0x0D, sub) => {
+                let place = if sub == 0 {
+                    n.on
+                } else {
+                    n.on.wrapping_mul(2).wrapping_add(8)
+                } & 0x0F;
+                let amount = n.word(0).wrapping_neg() as i16;
+                let worked = self.spell_transfer(target, place, amount);
+                if worked {
+                    self.spell_worked();
+                } else {
+                    self.spell_failed();
+                }
+                self.interface_stale = true;
+            }
+            // +2D5AB: Silence: a roll by the level over the target's.
+            (0x15, _) => {
+                let by = (u16::from(self.spell_target(target).level))
+                    .wrapping_sub(n.level)
+                    .wrapping_neg();
+                let chance = n.scaled().wrapping_add(by.wrapping_mul(5));
+                if self.random.percent() as i16 > chance as i16 {
+                    if target == Target::Player {
+                        self.spell_failed();
+                    }
+                    return;
+                }
+                self.spell_target(target).flags2 |= 0x200;
+                self.timer_set(target, 0x24, n.lasting());
+                if target == Target::Player {
+                    self.spell_worked();
+                }
+            }
             // +2D058: harm, by the spell's element (+26h).
             (0x04, 0) => {
                 let amount = (self.spell_rolls(n) as i16).wrapping_neg();
@@ -151,8 +349,14 @@ impl Arena {
                     return;
                 }
                 let lasting = n.word(0x1E).wrapping_mul(n.level);
-                let params = (0x10, lasting, lasting, n.word(0x18), 0xFFFF);
-                let Some(at) = self.status_add(target, params) else {
+                let new = NewStatus {
+                    mask: 0x10,
+                    period: lasting,
+                    lasting,
+                    second: n.word(0x18),
+                    mode: 0xFFFF,
+                };
+                let Some(at) = self.status_add(target, new) else {
                     self.status = Status {
                         text: TEXT_REFUSED,
                         timer: TEXT_TIMER,
@@ -165,7 +369,14 @@ impl Arena {
             // +2D573: Troll's Blood: health a step, for the level x +18h's minutes, each +6's; flag 80h.
             (0x14, _) => {
                 let lasting = n.word(0x18).wrapping_mul(n.level);
-                if let Some(at) = self.status_add(target, (0x80, n.word(6), lasting, 1, 0xFFFD)) {
+                let new = NewStatus {
+                    mask: 0x80,
+                    period: n.word(6),
+                    lasting,
+                    second: 1,
+                    mode: 0xFFFD,
+                };
+                if let Some(at) = self.status_add(target, new) {
                     let amount = n.word(0);
                     self.spells.status[at + 0x0E..at + 0x10].copy_from_slice(&amount.to_le_bytes());
                 }
@@ -213,7 +424,11 @@ impl Arena {
             // +2D4F3: Levitate: not on the ground in a wall's cell.
             (0x10, _) => {
                 let cell = usize::from(self.player.cell >> 1);
-                let walled = self.map.as_deref().and_then(|m| m.get(cell)).is_some_and(|&c| c != 0);
+                let walled = self
+                    .map
+                    .as_deref()
+                    .and_then(|m| m.get(cell))
+                    .is_some_and(|&c| c != 0);
                 if self.moved.z <= 0 && walled {
                     self.spell_failed();
                     return;
@@ -231,7 +446,7 @@ impl Arena {
             (0x11, _) => {
                 let flags = u16::from_le_bytes([n.record[0x27], n.record[0x28]]);
                 if flags & 0x80 != 0 {
-                    unported("Wanderlight (ACD.EXE+29F60)");
+                    self.wanderlight(n.word(0));
                     return;
                 }
                 self.target(target).flags2 |= 0x100;
@@ -271,19 +486,38 @@ impl Arena {
 
     /// `spell_apply` (+2A631) on a target other than the caster: the record free again, its resistance (`spell_resisted`)
     /// and its effects.
-    pub(crate) fn spell_apply(&mut self, spell: u16, record: &[u8], target: Target, played: &mut Vec<(u8, u16)>) {
+    pub(crate) fn spell_apply(
+        &mut self,
+        spell: u16,
+        record: &[u8],
+        targets: &[Target],
+        played: &mut Vec<(u8, u16)>,
+    ) {
         let level = self.spells.active_free(spell);
-        if self.spell_resisted(record, level, target) {
-            return;
-        }
+        let kind = record[0x24];
         self.harm_played = std::mem::take(played);
-        self.spell_effects(record, level, target);
+        let mut targets = targets.to_vec();
+        let mut at = 0;
+        while let Some(&target) = targets.get(at) {
+            at += 1;
+            // +2A662: the caster: a spell at a place doesn't touch it; one of target 0 or below isn't resisted.
+            let caster = target == Target::Player;
+            if caster && kind == 3 {
+                continue;
+            }
+            if (!caster || kind as i8 > 0) && self.spell_resisted(record, target, &mut targets) {
+                continue;
+            }
+            self.spell_effects(record, level, target);
+        }
         *played = std::mem::take(&mut self.harm_played);
     }
 
     /// `spell_resisted` (+2D808): a class 23h's chance (attributes 1 and 2's mean, at most C0h) to take the spell's points
-    /// instead; the record's flags2: 1000h Spell Shield, 400h and 800h by their numbers (+2D916): the last two not ported.
-    fn spell_resisted(&mut self, record: &[u8], level: u16, target: Target) -> bool {
+    /// instead; the record's flags2 by their numbers (`+2D916`): 1000h Spell Shield stops it; 400h takes its cost over the
+    /// **last** spell's level (DS:1292, which only `spell_effects` writes) as spell points; 800h Mirror turns it on the caster
+    /// (the list one longer).
+    fn spell_resisted(&mut self, record: &[u8], target: Target, targets: &mut Vec<Target>) -> bool {
         let r = self.target(target);
         let (class, attributes, flags2) = (r.class, r.attributes, r.flags2);
         if class == 0x23 {
@@ -300,32 +534,48 @@ impl Arena {
         if flags2 & 0x1C00 == 0 {
             return false;
         }
-        let _ = level;
-        unported("a target's Spell Shield, Mirror or 400h against a spell (ACD.EXE+2D86A)");
+        if flags2 & 0x1000 != 0 && self.spell_turned(target, 0x30) {
+            return true;
+        }
+        if flags2 & 0x400 != 0 && self.spell_turned(target, 0x28) {
+            let cost = u16::from_le_bytes([record[0x32], record[0x33]]);
+            let got = cost.checked_div(self.spells.level).unwrap_or(0);
+            let r = self.target(target);
+            r.magic = r.magic.wrapping_add(got).min(r.max_magic);
+            return true;
+        }
+        if flags2 & 0x800 != 0 && self.spell_turned(target, 0x2C) {
+            targets.push(Target::Player);
+            return true;
+        }
         false
+    }
+
+    /// `+2D916`: a roll against the number kept at `place` + 2 in the record's timers, and 5 for each level it's over the
+    /// last spell's.
+    fn spell_turned(&mut self, target: Target, place: usize) -> bool {
+        let level = i16::from(self.target(target).level) + 1;
+        let by = i16::from(level.wrapping_sub(self.spells.level as i16) as i8) * 5;
+        let base = match target {
+            Target::Player => 0,
+            Target::Enemy(i) => (i + 1) * TIMERS_EACH,
+        } + place
+            + 2;
+        let number = self
+            .spells
+            .timers
+            .get(base..base + 2)
+            .map_or(0, |w| u16::from_le_bytes([w[0], w[1]]));
+        let chance = number.wrapping_add(by as u16).wrapping_add(1);
+        self.random.percent() < chance
     }
 
     /// `+2D06B`: harm: its shield first (`+2A93F`), its element (`+2A825`), then health (and flags 80h's most, on a record
     /// without 4000h); health's most kept; a creature's end (`+2B0B0`), the player's (`+2D0A5`).
     fn spell_harm(&mut self, target: Target, amount: i16, element: usize) {
+        let signed = self.spell_shield(target, amount);
+        let by = self.spell_elemental(target, signed, element) as u16;
         let r = self.target(target);
-        let mut left = amount.unsigned_abs();
-        if r.flags & 0x1000 == 0 && r.shield != 0 {
-            let shield = r.shield as i16;
-            let after = shield.wrapping_sub(left as i16);
-            if after < 0 {
-                r.shield = 0;
-                left = after.unsigned_abs();
-            } else {
-                r.shield = after as u16;
-                left = 0;
-            }
-        }
-        let signed = if amount < 0 { (left as i16).wrapping_neg() } else { left as i16 };
-        let roll = self.random_for_element(target, signed, element);
-        let chance = if element < 5 { self.element_chance(target, element) } else { 0 };
-        let r = self.target(target);
-        let by = elemental(r, signed, element, roll, chance) as u16;
         if r.flags & 0x80 != 0 && r.flags & 0x4000 == 0 {
             r.max_hp = r.max_hp.wrapping_add(by);
         }
@@ -348,21 +598,31 @@ impl Arena {
     fn random_for_element(&mut self, target: Target, amount: i16, element: usize) -> u8 {
         let r = self.target(target);
         let resist = i16::from(r.attributes[2]) / 0x1A;
-        let reduced = if amount < 0 { amount.wrapping_add(resist) } else { amount.wrapping_sub(resist) };
+        let reduced = if amount < 0 {
+            amount.wrapping_add(resist)
+        } else {
+            amount.wrapping_sub(resist)
+        };
         let through = if amount < 0 { reduced < 0 } else { reduced > 0 };
-        if through && element < 5 { self.random.percent() as u8 } else { 0 }
+        if through && element < 5 {
+            self.random.percent() as u8
+        } else {
+            0
+        }
     }
 
     /// `+2B0B0`, on a creature: its end at no health left (`Attack::kill`), else nothing (a soul gem's not ported).
-    fn creature_harmed(&mut self, enemy: usize) {
-        if self.player.record.flags2 & 2 != 0 {
-            unported("Sanctuary's end as a creature is harmed (ACD.EXE+2D11A)");
-        }
+    pub(crate) fn creature_harmed(&mut self, enemy: usize) {
+        sanctuary_end(&mut self.player.record.flags2, &mut self.spells.timers);
         let actor = 15 + enemy;
         let Some(defender) = self.actors.get(actor).map(|a| usize::from(a.data / 1054)) else {
             return;
         };
-        let dead = self.creatures.as_deref().and_then(|c| c.get(defender)).is_some_and(|c| (c.hp as i16) <= 0);
+        let dead = self
+            .creatures
+            .as_deref()
+            .and_then(|c| c.get(defender))
+            .is_some_and(|c| (c.hp as i16) <= 0);
         if !dead {
             if self.player.flags & 0x40 != 0 {
                 unported("a soul gem (ACD.EXE+2B1B4)");
@@ -383,9 +643,130 @@ impl Arena {
             flats: (self.level.flat_base, &self.level.file_name),
             played: &mut played,
             cell: self.player.cell,
+            status: &mut self.spells.status,
+            interface_stale: &mut self.interface_stale,
+            timers: &mut self.spells.timers,
         }
         .kill(defender, actor);
         self.harm_played = played;
+    }
+
+    /// `+2D947`: whether a roll is below a chance (+0 and by the level). Its text never shows (it tests the roll's remainder
+    /// where a record's offset belongs).
+    fn spell_chance(&mut self, n: &Numbers) -> bool {
+        let chance = n.scaled().wrapping_add(n.word(0));
+        self.random.percent() < chance
+    }
+
+    /// `+2D9A7`'s rolls, and what they leave in DX (the second's multiplication's high word).
+    fn spell_rolls_high(&mut self, n: &Numbers) -> (u16, u16) {
+        let first = self.random.range(n.word(0), n.word(6).wrapping_add(1));
+        let second = self
+            .random
+            .range(n.word(0x0C), n.word(0x12).wrapping_add(1));
+        let wide = u32::from(n.by_level()) * u32::from(second);
+        (first.wrapping_add(wide as u16), (wide >> 16) as u16)
+    }
+
+    /// `+2A93F`: what a shield leaves of harm.
+    fn spell_shield(&mut self, target: Target, amount: i16) -> i16 {
+        let r = self.target(target);
+        let mut left = amount.unsigned_abs();
+        if r.flags & 0x1000 == 0 && r.shield != 0 {
+            let after = (r.shield as i16).wrapping_sub(left as i16);
+            if after < 0 {
+                r.shield = 0;
+                left = after.unsigned_abs();
+            } else {
+                r.shield = after as u16;
+                left = 0;
+            }
+        }
+        if amount < 0 {
+            (left as i16).wrapping_neg()
+        } else {
+            left as i16
+        }
+    }
+
+    /// `+2A825` with its roll.
+    fn spell_elemental(&mut self, target: Target, amount: i16, element: usize) -> i16 {
+        let roll = self.random_for_element(target, amount, element);
+        let chance = if element < 5 {
+            self.element_chance(target, element)
+        } else {
+            0
+        };
+        elemental(self.target(target), amount, element, roll, chance)
+    }
+
+    /// `+2D3D4`: the record's value down by `amount`, the caster's up (the pair of a loop, `+2D4D6`). False when the target
+    /// has no spell points to take (`+2D428`, or it's a creature).
+    fn spell_transfer(&mut self, target: Target, place: u8, amount: i16) -> bool {
+        match place {
+            // +2D49C: +2F048 with DS:A838 1: by the step scaled as a status effect's, toward the record's base value: so
+            // neither moves from it, whatever it takes.
+            0..=7 => {
+                let at = usize::from(place);
+                for (who, by) in [(target, amount), (Target::Player, amount.wrapping_neg())] {
+                    let r = self.target(who);
+                    let by = scaled(i16::from(by as i8));
+                    if by != 0 {
+                        let value = i32::from(r.attributes[at]) + i32::from(by);
+                        let (value, _) = clamp(value, by, u16::from(r.base_attributes[at]));
+                        r.attributes[at] = value as u8;
+                    }
+                    crate::items::derive(r);
+                }
+                true
+            }
+            8 => {
+                self.spell_harm(target, amount, 4);
+                let r = &mut self.player.record;
+                r.hp = r.hp.wrapping_add(amount.wrapping_neg() as u16);
+                if (r.hp as i16) > (r.max_hp as i16) {
+                    r.hp = r.max_hp;
+                }
+                true
+            }
+            0x0C => {
+                let r = self.target(target);
+                if r.flags & 0x1000 != 0 || r.magic == 0 {
+                    return false;
+                }
+                for (who, by) in [(target, amount), (Target::Player, amount.wrapping_neg())] {
+                    let r = self.target(who);
+                    let value = (r.magic as i16).wrapping_add(by);
+                    if value < 0 {
+                        r.magic = 0;
+                    } else {
+                        r.magic = value as u16;
+                        if (r.magic as i16) > (r.max_magic as i16) {
+                            r.max_magic = r.magic;
+                        }
+                    }
+                }
+                true
+            }
+            _ => {
+                for (who, by) in [(target, amount), (Target::Player, amount.wrapping_neg())] {
+                    let r = self.target(who);
+                    let value = r.stamina.wrapping_add((by as u16) << 6);
+                    let most = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
+                    r.stamina = if by < 0 && (value as i16) < 0 {
+                        0
+                    } else {
+                        value.min(most)
+                    };
+                }
+                true
+            }
+        }
+    }
+
+    /// The record a spell's on.
+    pub(crate) fn spell_target(&mut self, target: Target) -> &mut Creature {
+        self.target(target)
     }
 
     /// `+2D611`'s form: the flag, how much at `at` + 2, how long at `at`.
@@ -400,22 +781,23 @@ impl Arena {
     /// `+2D976` and `+2D984`: a roll of the first pair, and of the second by the level.
     fn spell_rolls(&mut self, n: &Numbers) -> u16 {
         let first = self.random.range(n.word(0), n.word(6).wrapping_add(1));
-        let second = self.random.range(n.word(0x0C), n.word(0x12).wrapping_add(1));
+        let second = self
+            .random
+            .range(n.word(0x0C), n.word(0x12).wrapping_add(1));
         first.wrapping_add(n.by_level().wrapping_mul(second))
     }
 
-    /// `+2D947` and `+2EBD4`: a cure: below its chance, those flags off the record's (+40Dh), each's count by `+2EDC3`
-    /// one less (not ported: carried); the records of DS:0660 aren't ported. Its texts test DX for the player's record
-    /// after the roll's division left its remainder there, so **no cure shows one**: a quirk.
+    /// `+2D947` and `+2EBD4`: a cure: below its chance, those flags off the record's (+40Dh) and their status records gone
+    /// (`status_cure`). Its texts test DX for the player's record after the roll's division left its remainder there, so
+    /// **no cure shows one**: a quirk.
     fn spell_cure(&mut self, n: &Numbers, target: Target, masks: &[u16]) {
         let chance = n.scaled().wrapping_add(n.word(0));
         if self.random.percent() >= chance {
             return;
         }
         for &mask in masks {
-            self.target(target).flags &= !mask;
+            self.status_cure(target, mask);
         }
-        unported("a cure's records and counts (ACD.EXE+2EBD4: +40Fh, DS:0660)");
     }
 
     /// The target's record.
@@ -461,7 +843,11 @@ impl Arena {
 /// cold and heals by shock.
 fn elemental(r: &Creature, amount: i16, element: usize, roll: u8, chance: u8) -> i16 {
     let resist = i16::from(r.attributes[2]) / 0x1A;
-    let mut harm = if amount < 0 { amount.wrapping_add(resist) } else { amount.wrapping_sub(resist) };
+    let mut harm = if amount < 0 {
+        amount.wrapping_add(resist)
+    } else {
+        amount.wrapping_sub(resist)
+    };
     if (amount < 0 && harm >= 0) || (amount >= 0 && harm <= 0) {
         return 0;
     }
@@ -498,6 +884,20 @@ fn elemental(r: &Creature, amount: i16, element: usize, roll: u8, chance: u8) ->
         };
     }
     harm
+}
+
+/// `+2D11A`: Sanctuary (the player's flags2 2) ends as a creature is harmed, when its timer's second word (+6) is 0.
+pub(crate) fn sanctuary_end(flags2: &mut u16, timers: &mut [u8]) {
+    if *flags2 & 2 == 0 {
+        return;
+    }
+    let Some(words) = timers.get_mut(4..8) else {
+        return;
+    };
+    if words[2] == 0 && words[3] == 0 {
+        words.fill(0);
+        *flags2 &= !2;
+    }
 }
 
 /// `spell_durations` (+2D769) on a record and its `spell_timers`: for each bit of `flags2`, 4 bytes a bit: set, its

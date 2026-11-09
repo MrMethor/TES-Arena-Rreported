@@ -53,7 +53,10 @@ const RACE_LINE: usize = 0x28;
 /// at a space into lines of 28h at most (`+1633F`: a line feed for the space), after DS:3EAA's 13h bytes ("Know ye
 /// this also:" and a CR), the line feeds CRs, and a CR at its end.
 fn race_text(template: &[u8]) -> Vec<u8> {
-    let start = template.iter().position(|&b| b != b'\r' && b != b'\n').unwrap_or(template.len());
+    let start = template
+        .iter()
+        .position(|&b| b != b'\r' && b != b'\n')
+        .unwrap_or(template.len());
     let mut text: Vec<u8> = template[start..]
         .iter()
         .map(|&b| if b == b'\n' { b' ' } else { b })
@@ -74,7 +77,9 @@ fn race_text(template: &[u8]) -> Vec<u8> {
         text[i] = b'\n';
         at = i + 1;
     }
-    let mut out = rrc_runtime::original::program().bytes(RACE_HEAD, 0x13).to_vec();
+    let mut out = rrc_runtime::original::program()
+        .bytes(RACE_HEAD, 0x13)
+        .to_vec();
     out.extend(text.iter().map(|&b| if b == b'\n' { b'\r' } else { b }));
     out.push(b'\r');
     out
@@ -121,7 +126,11 @@ pub fn scale_up(v: i16) -> i16 {
     let (q, r) = (p / 100, (p % 100).abs());
     let q = q as i16;
     if r >= 0x32 {
-        if v >= 0 { q.wrapping_add(1) } else { q.wrapping_sub(1) }
+        if v >= 0 {
+            q.wrapping_add(1)
+        } else {
+            q.wrapping_sub(1)
+        }
     } else {
         q
     }
@@ -131,7 +140,11 @@ pub fn scale_up(v: i16) -> i16 {
 fn percent_up(v: u16) -> u16 {
     let p = u32::from(v) * 100;
     let q = (p / 256) as u16;
-    if p % 256 >= 0x80 { q.wrapping_add(1) } else { q }
+    if p % 256 >= 0x80 {
+        q.wrapping_add(1)
+    } else {
+        q
+    }
 }
 
 impl Arena {
@@ -151,7 +164,12 @@ impl Arena {
             .collect();
         let mut welcome = format_texts(
             &crate::choice::text(WELCOME),
-            &[class.clone(), name, nth_text(DS + 0x2F06, race), nth_text(DS + 0x2B49, race)],
+            &[
+                class.clone(),
+                name,
+                nth_text(DS + 0x2F06, race),
+                nth_text(DS + 0x2B49, race),
+            ],
         );
         if self.saved.engine_byte(GENDER) != 0
             && let Some(at) = welcome.windows(8).position(|w| w == b"his home")
@@ -201,7 +219,8 @@ impl Arena {
     pub(crate) fn roll_attributes(&mut self, tick: &Tick) {
         self.buttons_let_go(tick);
         // +14410: the pointer off; +14423: the page (`charstat.img`, +17619 with 10h: no palette).
-        self.drawn.extend([Drawn::PointerOff, Drawn::Picture(picture(PAGE), 0x14)]);
+        self.drawn
+            .extend([Drawn::PointerOff, Drawn::Picture(picture(PAGE), 0x14)]);
         let gold = u32::from(self.random.range(GOLD_RANGE.0, GOLD_RANGE.1));
         for (i, b) in gold.to_le_bytes().iter().enumerate() {
             self.saved.set_engine_byte(GOLD + i, *b);
@@ -214,7 +233,8 @@ impl Arena {
         }
         // +1504C: four dice of 0 to 5 and 1, made 0-255, the race's base added (a byte).
         let gender = self.saved.engine_byte(GENDER);
-        let base = RACE_BASES + 16 * u32::from(self.player.record.race) + if gender != 0 { 8 } else { 0 };
+        let base =
+            RACE_BASES + 16 * u32::from(self.player.record.race) + if gender != 0 { 8 } else { 0 };
         let bases = rrc_runtime::original::program().bytes(base, 8);
         for i in 0..8 {
             let v = scale_up(roll(&mut self.random, 0x14) as i16 + 1) as u8;
@@ -229,8 +249,10 @@ impl Arena {
         self.record_numbers(true);
         self.creating.picked = 0;
         // +1508E: the class's die, its bonus, at least 1; 25 more.
-        let die = rrc_runtime::original::program().bytes(HEALTH_DICE + u32::from(self.player.record.class & 0x1F), 1)[0];
-        let rolled = roll(&mut self.random, u16::from(die)).wrapping_add(self.player.record.health_bonus as u16);
+        let die = rrc_runtime::original::program()
+            .bytes(HEALTH_DICE + u32::from(self.player.record.class & 0x1F), 1)[0];
+        let rolled = roll(&mut self.random, u16::from(die))
+            .wrapping_add(self.player.record.health_bonus as u16);
         let health = rolled.max(1);
         self.player.record.max_hp = health.wrapping_add(HEALTH_MORE);
         self.player.record.hp = health.wrapping_add(HEALTH_MORE);
@@ -256,7 +278,11 @@ impl Arena {
             // +12FD5: the sheet's palette; +144BD: a message box (DS:37C5) in the screen's tiles (DS:103A's).
             self.drawn
                 .push(Drawn::Palette(picture(crate::sheet_page::PALETTE)));
-            let look = (crate::sheet_page::FONT, crate::interface::MARBLE2, crate::sheet_page::COLOUR);
+            let look = (
+                crate::sheet_page::FONT,
+                crate::interface::MARBLE2,
+                crate::sheet_page::COLOUR,
+            );
             self.boxed_message(tick, crate::choice::text(ROLLED_TEXT), look);
         }
     }
@@ -276,15 +302,25 @@ impl Arena {
         }
         let shown = r.attributes;
         for a in &mut r.attributes {
-            *a = if *a == 100 { 0xFF } else { scale_up(i16::from(*a as i8)) as u8 };
+            *a = if *a == 100 {
+                0xFF
+            } else {
+                scale_up(i16::from(*a as i8)) as u8
+            };
         }
         crate::items::derive(r);
         let a = r.attributes;
         // +15013, +15027: a byte's sum (its carry lost) and 200h over 400h, 400h over 800h: none; +15045: +43h's
         // low byte.
         let carried = [
-            (0x5F, ((u16::from(a[2].wrapping_add(a[5])) + 0x200) / 0x400) as u8),
-            (0x6A, ((u16::from(a[0].wrapping_add(a[1])) + 0x400) / 0x800) as u8),
+            (
+                0x5F,
+                ((u16::from(a[2].wrapping_add(a[5])) + 0x200) / 0x400) as u8,
+            ),
+            (
+                0x6A,
+                ((u16::from(a[0].wrapping_add(a[1])) + 0x400) / 0x800) as u8,
+            ),
             // +12D86: the percent of the magic defence (+43h).
             (0x64, crate::items::percent(r.magic_defence) as u8),
         ];

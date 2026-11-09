@@ -1,0 +1,7 @@
+# From dungeon's tick 440, a scenario's caster who knows Pitfalls: C, Enter, a click on the floor ahead.
+557800:{mouse 320 115 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 320 115}

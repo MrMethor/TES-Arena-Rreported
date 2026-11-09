@@ -48,12 +48,36 @@ pub struct Calendar<'a> {
     pub level: &'a Level,
     pub counts: &'a Counts,
     pub actors: &'a [Actor],
-    pub creatures: &'a [Creature],
+    pub creatures: &'a mut [Creature],
     /// What spells' effects last (`spell_timers`), and the interface to draw again as one runs out.
     pub spell_timers: &'a mut Vec<u8>,
     pub interface_stale: &'a mut bool,
     /// The status effects' step is due (+2EE38, which needs the whole state).
     pub status_due: &'a mut bool,
+}
+
+/// `+26B93` with `+26BFE`: the level an experience makes: the class's number (3276:47AE) x 30/16 a level for the first 9,
+/// then x 24/16 for each after.
+fn level_reached(experience: u32, class: usize) -> u8 {
+    let words = rrc_runtime::original::program().u16s(0x32760 + 0x47AE, 0x20);
+    let mut needed = u32::from(words.get(class).copied().unwrap_or(0));
+    let mut level = 0u32;
+    while experience >= needed {
+        level += 1;
+        if level == 9 {
+            break;
+        }
+        needed = needed.wrapping_mul(0x1E) >> 4;
+    }
+    if level >= 9 {
+        needed = needed.wrapping_mul(0x18) >> 4;
+        level = 9;
+        while experience >= needed {
+            level += 1;
+            needed = needed.wrapping_mul(0x18) >> 4;
+        }
+    }
+    level as u8
 }
 
 impl Calendar<'_> {
@@ -137,26 +161,46 @@ impl Calendar<'_> {
 
     /// The minute's event (ACD.EXE+01644); at its end, which random encounters it rolls: the quests' (`+1A032`)
     /// and, where the location allows, `+1A1BA`.
+    /// `+26B38`: a kill's flag off, and the level the experience makes (`+26B93`): above the record's, a new one (not
+    /// ported: its health rolls and its screen, +12974).
+    fn level_check(&mut self) {
+        if self.player.state & 0x20 != 0 {
+            return;
+        }
+        self.player.flags &= !0x100;
+        let class = usize::from(self.player.record.class & 0x1F);
+        if level_reached(self.player.record.experience, class) > self.player.record.level {
+            unported("a new level (ACD.EXE+26B50, +12974)");
+        }
+    }
+
     pub fn minute_event(&mut self) -> (bool, bool) {
         self.auras();
         // ACD.EXE+2D734: spell effects' durations, for the player and each enemy in use.
         self.spell_timers.resize(0x40 * 9, 0);
-        let (own, others) = self.spell_timers.split_at_mut(0x40);
+        // +2D769 moves DI past the record's timers only if it has any flags2: with the player's 0, the enemies' are one
+        // record lower than where a spell sets them (+2D7B0), and a timer set runs out at the next minute.
+        let first = usize::from(self.player.record.flags2 != 0);
+        let (own, _) = self.spell_timers.split_at_mut(0x40);
         if crate::spell_effects::spell_durations(&mut self.player.record.flags2, own) {
             *self.interface_stale = true;
         }
-        let enemies = self.actors.iter().skip(15).take(8);
-        let on_enemy = enemies
+        let others = &mut self.spell_timers[first * 0x40..];
+        for (a, timers) in self
+            .actors
+            .iter()
+            .skip(15)
+            .take(8)
             .zip(others.chunks_exact_mut(0x40))
-            .any(|(a, _)| {
-                a.flags & 0x4000 == 0
-                    && self
-                        .creatures
-                        .get(usize::from(a.data / 1054))
-                        .is_some_and(|c| c.flags2 != 0)
-            });
-        if on_enemy {
-            unported("spell effects' durations on an enemy (ACD.EXE+2D75A)");
+        {
+            if a.flags & 0x4000 != 0 {
+                continue;
+            }
+            if let Some(c) = self.creatures.get_mut(usize::from(a.data / 1054))
+                && crate::spell_effects::spell_durations(&mut c.flags2, timers)
+            {
+                *self.interface_stale = true;
+            }
         }
         // ACD.EXE+2EE38: the 16 entries at DS:0660: the caller's (`status_effects_step`), each minute.
         *self.status_due = true;
@@ -179,7 +223,7 @@ impl Calendar<'_> {
             && self.level.peaceful == 0
             && self.player.flags & 0x100 != 0
         {
-            unported("ACD.EXE+26B38");
+            self.level_check();
         }
         if self.player.state & 0x20 != 0 {
             return (false, false);
@@ -247,4 +291,22 @@ pub fn light(clock: &mut Clock, noon: bool) {
 
 fn unported(what: &str) {
     rrc_runtime::note(what);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_level_takes_more_and_more_experience() {
+        let class = 0;
+        assert_eq!(level_reached(0, class), 0);
+        let mut last = 0;
+        for experience in [1_000u32, 10_000, 100_000, 1_000_000, 10_000_000] {
+            let level = level_reached(experience, class);
+            assert!(level >= last, "at {experience}: {level} after {last}");
+            last = level;
+        }
+        assert!(last > 9, "past the ninth, by the smaller step: {last}");
+    }
 }

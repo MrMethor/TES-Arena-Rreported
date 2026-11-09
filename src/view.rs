@@ -1344,6 +1344,12 @@ pub fn liquid(cells: &Cells, camera: (u16, u16, i16), floor_limit: u16) -> Optio
 /// only (D742), its kind (CB37), its face's transparency (BA7F) and direction (CCF8; D808 a diagonal's),
 /// a door's kind and open amount (CB38, CCC4), how its texture is placed (CS:AA9E, AAA0).
 pub struct Walk<'a, 'b> {
+    /// `moving_walls`, this walk's copy, stepped when `steps` (the step's walks, not the picture's, the pass having done
+    /// it); DS:D73C; the cell of the side being drawn.
+    pub fading: Vec<u16>,
+    pub steps: bool,
+    stepped: bool,
+    side_at: u16,
     pub cells: Cells<'a>,
     pub eye: Eye<'a>,
     pub painter: Painter<'b>,
@@ -1410,6 +1416,10 @@ impl<'a, 'b> Walk<'a, 'b> {
 
     pub fn new(cells: Cells<'a>, eye: Eye<'a>, painter: Painter<'b>) -> Walk<'a, 'b> {
         Walk {
+            fading: Vec::new(),
+            steps: false,
+            stepped: false,
+            side_at: 0,
             cells,
             eye,
             painter,
@@ -1457,31 +1467,37 @@ impl<'a, 'b> Walk<'a, 'b> {
     }
 
     /// world_loop's walk of the walls (+0A367 to +0A385): with the camera at or above the floor, at the
-    /// view's distance and with `world_flags` | 20h (the walls drawn); then `+0C923`: the camera's cell, the
-    /// cells.
+    /// view's distance and with `world_flags` | 20h (the walls drawn); under it, at twice the distance and without (the
+    /// pits' sides and the doors); then `+0C923`: the camera's cell, the cells.
     pub fn walls(&mut self) {
-        if self.eye.camera.z < 0 {
-            crate::unported("the walls' walk with the camera under the floor (+0A375)");
-            return;
-        }
-        self.cells.flags |= 0x20;
         let c = self.eye.camera;
+        let distance = self.cells.distance;
+        if c.z < 0 {
+            self.cells.distance = distance << 1;
+        } else {
+            self.cells.flags |= 0x20;
+        }
         self.camera_cell = ((c.x as u16) >> 7, (c.y as u16) >> 7);
         self.last = (0xF830, 0);
         self.rings();
+        self.cells.distance = distance;
     }
 
     /// `+0D4B4`'s walk under the floor's rows (+0D53D to +0D562): at twice the view's distance, with
     /// `world_flags` as the pass has them (20h clear: no walls; the pits' sides, `+0D0A1`, and some flats);
-    /// with the camera under the floor a quarter of that, with the walls (not ported).
+    /// with the camera under the floor a quarter of that, with the walls (none with `world_flags` & 40h).
     pub fn floor(&mut self) {
-        if self.eye.camera.z < 0 {
-            crate::unported("the floor's walk with the camera under the floor (+0D54D)");
-            return;
-        }
         let distance = self.cells.distance;
         self.cells.distance = distance << 1;
         let c = self.eye.camera;
+        if c.z < 0 {
+            if self.cells.flags & 0x40 != 0 {
+                self.cells.distance = distance;
+                return;
+            }
+            self.cells.distance = (distance << 1) >> 2;
+            self.cells.flags |= 0x20;
+        }
         self.camera_cell = ((c.x as u16) >> 7, (c.y as u16) >> 7);
         self.last = (0xF830, 0);
         self.rings();
@@ -1508,6 +1524,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             return;
         }
         (self.last, self.cell) = ((x, y), (x, y));
+        self.stepped = false;
         let at = (y << 8).wrapping_add(x << 1);
         (self.top, self.bottom) = self.heights();
         self.walls_of(at);
@@ -1635,6 +1652,7 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// diagonal (its only face).
     fn side(&mut self, at: u16, step: u16, side: u16) {
         (self.direction, self.kind) = (0, 0);
+        self.side_at = at;
         if self.cells.flags2 & 4 != 0 {
             crate::unported("a side in the second layer (world_flags2 & 4, +0CC76)");
             return;
@@ -1780,11 +1798,36 @@ impl<'a, 'b> Walk<'a, 'b> {
         amount as u16
     }
 
+    /// `+0D3F9`: a cell with bits C0h in its low byte. In the first 16 `moving_walls`, its light is given (DS:CB59, CB5A); the
+    /// first such side of the cell (DS:D73C, `+0C9FF` clears it), if it's one, gets a step further, in the step's walk.
+    fn fading_cell(&mut self) {
+        let at = self.side_at;
+        if let Some(i) = self.fading.iter().take(16).position(|&w| w == at)
+            && let Some(&word) = self.fading.get(i + 32)
+        {
+            let [mode, mut progress] = word.to_le_bytes();
+            if mode <= 1 {
+                if !self.stepped && self.steps {
+                    progress = if mode == 0 {
+                        progress.wrapping_add(1).min(0x0D)
+                    } else if progress == 0 || progress > 0x80 {
+                        0
+                    } else {
+                        progress - 1
+                    };
+                }
+                self.fading[i + 32] = u16::from_le_bytes([mode, progress]);
+                self.eye.given_light = Some(progress);
+            }
+        }
+        self.stepped = true;
+    }
+
     /// `+0CC63` from +0CF20: the side's texture (the cell's low byte's bits 0 to 5, 1 the first), the walls'
     /// heights (a raised piece's lowered by its high byte's bits 1 to 3, × 8), its quad.
     fn texture(&mut self, lo: u8, hi: u8, side: u16) {
         if lo & 0xC0 != 0 {
-            crate::unported("a cell's own light (+0D3F9)");
+            self.fading_cell();
         }
         (self.top, self.bottom) = self.heights();
         if self.transparent == 3 {

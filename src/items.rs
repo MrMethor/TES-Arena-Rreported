@@ -63,11 +63,12 @@ pub fn item_class(kind: u8) -> Option<u16> {
 }
 
 /// `+18ED6`'s AX: the kind below 80h, else the table's byte sign-extended.
-fn class_word(kind: u8) -> u16 {
+pub(crate) fn class_word(kind: u8) -> u16 {
     if kind < 0x80 {
         return u16::from(kind);
     }
-    let class = rrc_runtime::original::program().bytes(ITEM_CLASSES + u32::from(kind & 0x7F), 1)[0] as i8;
+    let class =
+        rrc_runtime::original::program().bytes(ITEM_CLASSES + u32::from(kind & 0x7F), 1)[0] as i8;
     class as i16 as u16
 }
 
@@ -184,6 +185,75 @@ impl Arena {
         }
     }
 
+    /// `+191CD`: the item at a place gone: its effects off; a potion one fewer (its count, +1, from 0) and still there
+    /// while the count isn't below 0; the later items up one.
+    pub(crate) fn item_remove(&mut self, index: usize) {
+        self.take_off_effects(index);
+        let items = &mut self.player.record.items;
+        let Some(item) = items.get_mut(index) else {
+            return;
+        };
+        if category(item) == 3 {
+            item.flags |= PRESENT;
+            item.count = item.count.wrapping_sub(1);
+            if (item.count as i16) >= 0 {
+                return;
+            }
+        }
+        let last = items.len().min(40) - 1;
+        items[index..=last].rotate_left(1);
+        items[last] = Item::from_record(&[0; 19]);
+    }
+
+    /// `+19251`: the items put in order: armour, shields, weapons, category 2 (those of hand 0, then the rest), potions;
+    /// within each, by class, in `+1934D`'s order.
+    pub(crate) fn items_sort(&mut self) {
+        let items = &mut self.player.record.items;
+        let count = items
+            .iter()
+            .take(40)
+            .filter(|i| i.flags & PRESENT != 0)
+            .count();
+        if count == 0 {
+            return;
+        }
+        let mut order: Vec<usize> = Vec::new();
+        let listed =
+            |order: &mut Vec<usize>, class: u16, category_: u8, test: &dyn Fn(&Item) -> bool| {
+                for (i, item) in items.iter().enumerate().take(count) {
+                    if item.flags & PRESENT != 0
+                        && class_word(item.kind) == class
+                        && category(item) == category_
+                        && test(item)
+                    {
+                        order.push(i);
+                    }
+                }
+            };
+        for class in [2, 6, 0, 3, 4, 1, 5, 7, 8, 9, 10] {
+            listed(&mut order, class, 0, &|_| true);
+        }
+        for class in 0..18 {
+            listed(&mut order, class, 1, &|_| true);
+        }
+        for others in [false, true] {
+            for class in 0..4 {
+                listed(&mut order, class, 2, &|i| (hand(i) != 0) == others);
+            }
+        }
+        for class in 0..15 {
+            listed(&mut order, class, 3, &|_| true);
+        }
+        let len = order.len();
+        for place in 0..len {
+            let from = order[place];
+            let at = order.iter().position(|&o| o == place).unwrap_or(len - 1);
+            order[at] = from;
+            items.swap(place, from);
+            order[place] = place;
+        }
+    }
+
     /// `+16A5A` and the worn bit flipped.
     fn take_off(&mut self, index: usize) {
         self.take_off_effects(index);
@@ -194,7 +264,13 @@ impl Arena {
 
     /// `+16A5A`: a worn magic item's effect off (not ported), then the record's numbers again (`+14F61`).
     fn take_off_effects(&mut self, index: usize) {
-        if self.player.record.items.get(index).is_some_and(|i| i.flags & WORN != 0 && i.flags & MAGIC != 0) {
+        if self
+            .player
+            .record
+            .items
+            .get(index)
+            .is_some_and(|i| i.flags & WORN != 0 && i.flags & MAGIC != 0)
+        {
             unported("a magic item's effect taken off (ACD.EXE+16A66)");
         }
         derive(&mut self.player.record);
@@ -202,7 +278,13 @@ impl Arena {
 
     /// `+169B4`: a magic item's effect on (not ported).
     fn magic_on(&mut self, index: usize) {
-        if self.player.record.items.get(index).is_some_and(|i| i.kind & 0x80 == 0 && i.flags & MAGIC != 0) {
+        if self
+            .player
+            .record
+            .items
+            .get(index)
+            .is_some_and(|i| i.kind & 0x80 == 0 && i.flags & MAGIC != 0)
+        {
             unported("a magic item's effect on (ACD.EXE+169C3)");
         }
     }
@@ -210,15 +292,26 @@ impl Arena {
     /// `+18E50`, `+18E67`: the items present (DS:129D's count, `+18DB2`), and the first of them worn of category 1.
     fn worn_weapon(&self) -> Option<usize> {
         let items = &self.player.record.items;
-        let present = items.iter().take(40).filter(|i| i.flags & PRESENT != 0).count();
-        items.iter().take(present).position(|i| i.flags & WORN != 0 && category(i) == 1)
+        let present = items
+            .iter()
+            .take(40)
+            .filter(|i| i.flags & PRESENT != 0)
+            .count();
+        items
+            .iter()
+            .take(present)
+            .position(|i| i.flags & WORN != 0 && category(i) == 1)
     }
 
     /// `+18D9A` with `+18F13`: among the first DS:129D items, a present one of item class `class` and category
     /// `category` that is worn.
     fn worn_like(&self, class: u16, category_: u16) -> Option<usize> {
         let items = &self.player.record.items;
-        let present = items.iter().take(40).filter(|i| i.flags & PRESENT != 0).count();
+        let present = items
+            .iter()
+            .take(40)
+            .filter(|i| i.flags & PRESENT != 0)
+            .count();
         items.iter().take(present).position(|i| {
             i.flags & PRESENT != 0
                 && class_word(i.kind) == class
@@ -262,7 +355,11 @@ pub(crate) fn percent(v: i16) -> i16 {
     let (q, r) = (p / 256, (p % 256).abs());
     let q = q as i16;
     if r >= 0x80 {
-        if v >= 0 { q.wrapping_add(1) } else { q.wrapping_sub(1) }
+        if v >= 0 {
+            q.wrapping_add(1)
+        } else {
+            q.wrapping_sub(1)
+        }
     } else {
         q
     }
@@ -272,7 +369,11 @@ pub(crate) fn percent(v: i16) -> i16 {
 /// most three times them, the points none).
 pub(crate) fn spell_points(class: u8, points: i16) -> (u16, u16) {
     let most = magic(class, points);
-    if class == 0x23 { (most, 0) } else { (most, most) }
+    if class == 0x23 {
+        (most, 0)
+    } else {
+        (most, most)
+    }
 }
 
 /// `+15113`: the spell points `points` give a class (record +5): none without its 20h bit (or for 23h); E6h the
@@ -283,7 +384,8 @@ fn magic(class: u8, points: i16) -> u16 {
     if class & 0x20 != 0 && class != 0x23 {
         total = p;
         if class != 0xE6 {
-            let kind = rrc_runtime::original::program().bytes(CLASS_MAGIC + u32::from(class & 0x1F), 1)[0];
+            let kind =
+                rrc_runtime::original::program().bytes(CLASS_MAGIC + u32::from(class & 0x1F), 1)[0];
             if kind == 2 {
                 total = total.wrapping_add(p);
             } else {
@@ -294,7 +396,11 @@ fn magic(class: u8, points: i16) -> u16 {
             }
         }
     }
-    if class == 0x23 { p.wrapping_mul(3) } else { total }
+    if class == 0x23 {
+        p.wrapping_mul(3)
+    } else {
+        total
+    }
 }
 
 /// `+14F61`: what a record's attributes give, as the port models them: the damage bonus (strength), the most

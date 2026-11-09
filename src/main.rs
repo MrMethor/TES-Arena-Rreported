@@ -25,11 +25,11 @@ mod collision;
 mod combat;
 mod commands;
 mod creation;
-mod drawn;
 mod creatures;
+mod drawn;
 mod editor;
-mod floor;
 mod encounters;
+mod floor;
 mod inf;
 mod interface;
 mod items;
@@ -50,14 +50,14 @@ mod rest;
 mod saves;
 mod saving;
 mod setup;
-mod sheet_page;
 mod sheet;
+mod sheet_page;
 mod sound;
-mod status_effects;
 mod spell_effects;
 mod spells;
 mod startup;
 mod status;
+mod status_effects;
 mod template;
 mod texts;
 mod textures;
@@ -183,6 +183,17 @@ struct Arena {
     /// `missile_hit`: the actor in a missile's cell as it was last tested (FFFFh none): the port's own, unmapped.
     #[serde(default)]
     missile_hit: u16,
+    /// A spell at a place or on the caster the walker's click threw (`spell_thrown`), the moved position it found, and
+    /// a status line's text not in the data segment (DS:7979's, as the pass formatted it; 3276:5074's): its offset, its bytes.
+    #[serde(skip)]
+    pending_cast: Option<missiles::PendingCast>,
+    #[serde(skip)]
+    cast_place: (u16, i16, u16),
+    #[serde(skip)]
+    status_own: (u16, Vec<u8>),
+    /// An item a blow on the player broke, for `item_breaks` after the actors.
+    #[serde(skip)]
+    broken_item: Option<usize>,
     /// The floor under the player: `floor.rs`.
     #[serde(default)]
     floor_state: floor::FloorStep,
@@ -478,6 +489,9 @@ pub struct Creature {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Item {
     kind: u8,
+    /// +1: a potion's count less one.
+    #[serde(default)]
+    count: u16,
     /// +3: a weapon's hands (not 1, two-handed: it takes off the shield, +18F91).
     #[serde(default)]
     hands: u8,
@@ -501,6 +515,7 @@ impl Item {
     pub(crate) fn from_record(b: &[u8]) -> Item {
         Item {
             kind: b[0],
+            count: u16::from_le_bytes([b[1], b[2]]),
             hands: b[3],
             low: b[4],
             high: b[5],
@@ -617,15 +632,12 @@ impl Arena {
         let world = self.flags.world;
         self.side_start = self.view.side();
         // As +0D4B4 runs it for the floor's half (`planes::floor_half`), with the camera on or over the floor.
-        if world & 0x4044 == 0 && camera.z >= 0 {
+        if world & 0x4044 == 0 {
             let (found, _, _) = self.walk(camera, false);
             self.wake(&found.wakes, view);
             // Its faces found under the mouse too: the walls' walk clears the faced cell and the door's
             // columns, not the door's cell.
             (self.view.faced, self.view.door) = (found.faced, found.door.to_vec());
-        }
-        if camera.z < 0 {
-            return;
         }
         let (found, doors, door_sounds) = self.walk(camera, true);
         if let Some(map) = self.map.as_deref_mut() {
@@ -653,7 +665,17 @@ impl Arena {
             }
         }
         self.wake(&found.wakes, view);
-        let sources: Vec<(bool, usize)> = self.shown.iter().map(|s| (s.effect, s.index)).collect();
+        // A missile's a record outside the actors: nothing picked (`clicks::pick` tests the range).
+        let sources: Vec<(bool, usize)> = self
+            .shown
+            .iter()
+            .map(|s| {
+                (
+                    s.effect || s.missile,
+                    if s.missile { 0xFFFF } else { s.index },
+                )
+            })
+            .collect();
         for &pick in &found.picks {
             clicks::pick(&mut self.view, &mut self.picked, pick, &sources);
         }
@@ -661,6 +683,12 @@ impl Arena {
             let Some(&(effect, index)) = sources.get(k) else {
                 continue;
             };
+            if let Some(s) = self.shown.get(k).filter(|s| s.missile) {
+                if let Some(m) = self.missiles.records.get_mut(s.index) {
+                    (m.frame, m.flags, m.look) = (frame, flags, look);
+                }
+                continue;
+            }
             let records = if effect {
                 &mut self.hit_effects
             } else {
@@ -719,8 +747,17 @@ impl Arena {
             paint: false,
         };
         let cells = view_cells(map, floor, level, &self.sight, &self.flags);
-        let mut walk =
-            view::Walk::new(cells, eye(level, &self.sight, &self.flags, camera), painter);
+        let mut walk = view::Walk::new(
+            cells,
+            eye(
+                level,
+                &self.sight,
+                &self.flags,
+                &self.missiles.lights,
+                camera,
+            ),
+            painter,
+        );
         walk.sprites = Some(view::Sprites {
             records: &level.flats,
             base: level.flat_base,
@@ -738,11 +775,14 @@ impl Arena {
             ..view::Found::default()
         });
         walk.begin(self.view.side());
+        walk.fading = self.view.moving_walls.clone();
+        walk.steps = true;
         if walls {
             walk.walls();
         } else {
             walk.floor();
         }
+        let fading = std::mem::take(&mut walk.fading);
         let (found, doors, side) = (
             walk.found.take().unwrap_or_default(),
             std::mem::take(&mut walk.doors),
@@ -750,8 +790,33 @@ impl Arena {
         );
         let sounds = std::mem::take(&mut walk.door_sounds);
         drop(walk);
+        self.view.moving_walls = fading;
         self.view.set_side(side);
         (found, doors, sounds)
+    }
+
+    /// `+0D476`, each pass: a dissolving wall that's got to 0Dh is gone, one coming back at 0 is whole.
+    fn moving_walls_step(&mut self) {
+        let Some(map) = self.map.as_deref_mut() else {
+            return;
+        };
+        let walls = &mut self.view.moving_walls;
+        for i in 0..walls.len().min(64) / 2 {
+            if walls[i] == 0xFFFF {
+                continue;
+            }
+            let at = usize::from(walls[i] >> 1);
+            let [mode, progress] = walls[i + 32].to_le_bytes();
+            if mode == 0 {
+                if progress == 0x0D {
+                    walls[i] = 0xFFFF;
+                    map[at] = 0;
+                }
+            } else if progress == 0 {
+                walls[i] = 0xFFFF;
+                map[at] &= 0x3F3F;
+            }
+        }
     }
 
     /// The wake hook (ACD.EXE+25F11, at DS:CD56) for each creature's place a walk met.
@@ -923,6 +988,7 @@ impl Simulation for Arena {
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next; or from a
     /// screen's wait for a click (`click`), one poll of it.
     fn step(&mut self, tick: &Tick) {
+        self.spells.creature_table = tick.inputs.bytes("creature_levels_memory").to_vec();
         // A gated sync point's tick: its sources now are its gate's (D129).
         let sources = gate_sources(tick.sync);
         if !sources.is_empty() {
@@ -989,19 +1055,29 @@ impl Arena {
             listed: &mut listed,
             shake: &mut self.shake,
             played: &mut played,
+            status: &mut self.spells.status,
+            saved: &mut self.saved,
+            interface_stale: &mut self.interface_stale,
+            broken: &mut self.broken_item,
         }
         .update_actors();
+        if let Some(at) = self.broken_item.take() {
+            self.item_breaks(at);
+        }
         // The sounds the actors played (play_sound), in their order, and the missiles' (+2A131, after them).
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
         }
-        for (id, cell) in self.missiles_step() {
+        for (id, cell) in self.missiles_step(&mut listed) {
             self.play_sound(id, cell, tick);
         }
         // The renderer's lists (`clear_pass_tables` empties them first), as the view will draw them.
         self.shown = listed
             .iter()
             .map(|l| {
+                if l.missile {
+                    return self.missile_shown(l.index);
+                }
                 let record = if l.effect {
                     &self.hit_effects[l.index]
                 } else {
@@ -1019,6 +1095,7 @@ impl Arena {
                     record: record.clone(),
                     race,
                     effect: l.effect,
+                    missile: false,
                     index: l.index,
                 }
             })
@@ -1088,6 +1165,7 @@ impl Arena {
         let mut played = Vec::new();
         // move_player's top (+0F57C).
         self.fall_held = self.fall_held.saturating_sub(1);
+        let horizon = projection(&self.level).horizon as u16;
         let mut walker = Walker {
             movement: &mut self.movement,
             weapon: &mut self.weapon,
@@ -1103,12 +1181,23 @@ impl Arena {
             missiles: &mut self.missiles,
             random: &mut self.random,
             status: &mut self.status,
-            floor_cells: self.floor.as_deref().unwrap_or(&[]),
+            floor_cells: self.floor.as_deref_mut().unwrap_or(&mut []),
+            sight_liquid: self.sight.liquid,
+            horizon,
             floor: &mut self.floor_state,
             fall_held: &mut self.fall_held,
+            pending_cast: &mut self.pending_cast,
+            status_own: &mut self.status_own,
         };
         walker.mouse.bar = 0;
         walker.input_frame(tick);
+        if let Some(i) = self.missiles.launched.take() {
+            let shown = self.missile_shown(i);
+            self.shown.push(shown);
+        }
+        if let Some(cast) = self.pending_cast.take() {
+            self.spell_at_place(cast, tick);
+        }
         // +29D9F: a spell thrown works the weapon's type out again.
         if std::mem::take(&mut self.missiles.weapon_again) {
             self.weapon_type();
@@ -1123,6 +1212,7 @@ impl Arena {
             z: self.player.position.z,
             y,
         };
+        self.moving_walls_step();
         // The sounds input_frame played (play_sound, ACD.EXE+23BCA), in its order.
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
@@ -1151,7 +1241,11 @@ impl Arena {
         self.sight.light_radius = 0x140;
         // +048EC: a light spell's: its number (`spell_timers` +22h) x 256 + 200h.
         if self.player.record.flags2 & 0x100 != 0 {
-            let at = self.spells.timers.get(0x22..0x24).map_or(0, |b| u16::from_le_bytes([b[0], b[1]]));
+            let at = self
+                .spells
+                .timers
+                .get(0x22..0x24)
+                .map_or(0, |b| u16::from_le_bytes([b[0], b[1]]));
             self.sight.light_radius = (at << 8).wrapping_add(0x200);
         }
         // The music (ACD.EXE+22E35, in the command keys before the weapon): in a dungeon it clears
@@ -1182,6 +1276,9 @@ impl Arena {
             hit_effects: &mut self.hit_effects,
             random: &mut self.random,
             played: &mut played,
+            status: &mut self.spells.status,
+            interface_stale: &mut self.interface_stale,
+            timers: &mut self.spells.timers,
         }
         .weapon(tick);
         // The weapon's sounds (play_sound), in its order.
@@ -1263,7 +1360,7 @@ impl Arena {
             level: &self.level,
             counts: &self.counts,
             actors: &self.actors,
-            creatures: self.creatures.as_deref().unwrap_or(&[]),
+            creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             spell_timers: &mut self.spells.timers,
             interface_stale: &mut self.interface_stale,
             status_due: &mut self.status_due,
@@ -1523,7 +1620,14 @@ impl Arena {
                 status,
                 faces: figure.faces,
                 face: figure.face,
-                gauges: [r.hp, r.max_hp, r.stamina, most_fatigue, r.magic, r.max_magic],
+                gauges: [
+                    r.hp,
+                    r.max_hp,
+                    r.stamina,
+                    most_fatigue,
+                    r.magic,
+                    r.max_magic,
+                ],
             },
         ]);
     }
@@ -1553,18 +1657,23 @@ impl Arena {
         };
         commands.function_keys(tick);
         // What the view's pick is acted on (ACD.EXE+1F4AC).
-        Picking {
-            view: &mut self.view,
-            picked: &mut self.picked,
-            player: &mut self.player,
-            flags: &self.flags,
-            level: &mut self.level,
-            map: self.map.as_deref_mut().unwrap_or(&mut []),
-            floor: self.floor.as_deref_mut().unwrap_or(&mut []),
-            mouse: &mut self.mouse,
-            movement: &mut self.movement,
+        let pick = self.view.pick;
+        if (clicks::ENEMIES..clicks::ACTORS_END).contains(&pick) {
+            self.creature_picked(pick, tick);
+        } else {
+            Picking {
+                view: &mut self.view,
+                picked: &mut self.picked,
+                player: &mut self.player,
+                flags: &self.flags,
+                level: &mut self.level,
+                map: self.map.as_deref_mut().unwrap_or(&mut []),
+                floor: self.floor.as_deref_mut().unwrap_or(&mut []),
+                mouse: &mut self.mouse,
+                movement: &mut self.movement,
+            }
+            .act_on_pick(tick);
         }
-        .act_on_pick(tick);
         Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
@@ -1679,8 +1788,10 @@ struct Shown {
     cell: (u16, u16),
     record: Actor,
     race: u8,
-    /// Whose record it is: an actor's or its hit effect's, by the actor's index.
+    /// Whose record it is: an actor's or its hit effect's, by the actor's index; or a missile's by its place.
     effect: bool,
+    #[serde(default)]
+    missile: bool,
     index: usize,
 }
 
@@ -1755,6 +1866,12 @@ struct Scene<'a> {
     bar: (u8, u16, u16),
     /// The weapon's picture the pass drew: its kind and frame.
     weapon: Option<(u8, u16)>,
+    /// A spell's hands this pass drew: its file and frame.
+    hand: Option<(String, u8)>,
+    /// `moving_lights`, as the view's lights.
+    moving_lights: &'a [u16],
+    /// `moving_walls`, as the view lights them.
+    moving_walls: &'a [u16],
     /// The view's shift as it is copied to the screen (`view_shift`).
     view_shift: i16,
     /// What the view's walks began with (the last pass's last side).
@@ -1763,6 +1880,8 @@ struct Scene<'a> {
     message: Option<&'a Message>,
     /// The status line's text, when the pass drew it.
     status: Option<u16>,
+    /// A status text not in the data segment: its offset, its bytes.
+    status_own: (u16, Vec<u8>),
     /// The sounds the pass started.
     sounds: &'a [sound::Started],
     /// The start-up's digital driver played its checks.
@@ -1770,7 +1889,7 @@ struct Scene<'a> {
 }
 
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
-const STATUS_FORMATTED: u16 = 0x7979;
+pub(crate) const STATUS_FORMATTED: u16 = 0x7979;
 
 /// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
 const CREATURE_NAMES: u32 = 0x3E7FE;
@@ -1831,14 +1950,25 @@ fn projection(level: &Level) -> view::Projection {
 
 /// What the view sees through, from `camera`: its projection and clip, its lights (+0E12E: the camera's,
 /// then the level's near it), unlit with `world_flags` & 8000h, the textures' first page.
-fn eye(level: &Level, sight: &Sight, flags: &Flags, camera: view::Camera) -> view::Eye<'static> {
+fn eye(
+    level: &Level,
+    sight: &Sight,
+    flags: &Flags,
+    moving: &[u16],
+    camera: view::Camera,
+) -> view::Eye<'static> {
     if level.light_count != 0 {
         unported("the level's lights (+0E12E)");
     }
     let levels = |i: usize| sight.light_levels.get(i).copied().unwrap_or(0);
     let lights = view::Lights {
         near: vec![(camera.x, camera.y, sight.light_radius)],
-        more: Vec::new(),
+        // +0E106: the moving lights, in the order they're held.
+        more: moving
+            .chunks_exact(3)
+            .filter(|l| l[0] != 0x8000)
+            .map(|l| (l[0] as i16, l[1] as i16, l[2]))
+            .collect(),
         most: levels(0),
         reaching: levels(1),
         dark: levels(2),
@@ -1942,10 +2072,17 @@ impl rrc_runtime::present::Shows for Arena {
             shown: &self.shown,
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
             weapon: self.weapon.drawn,
+            hand: self
+                .weapon
+                .hand_drawn
+                .map(|f| (self.weapon.spell_hand.clone(), f)),
+            moving_lights: &self.missiles.lights,
+            moving_walls: &self.view.moving_walls,
             view_shift: self.shake.shift,
             side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
             status: self.status_shown,
+            status_own: self.status_own.clone(),
             sounds: &self.sounds,
             digital_checked: self.digital_checked,
         }
@@ -1981,7 +2118,10 @@ const LIST_PAIRS: u32 = 0x3BA00 + 0x3992;
 fn list_tables() -> ([u8; 256], [u8; 256]) {
     let mut highlight: [u8; 256] = std::array::from_fn(|i| i as u8);
     let mut normal = highlight;
-    for pair in rrc_runtime::original::program().bytes(LIST_PAIRS, 8).chunks_exact(2) {
+    for pair in rrc_runtime::original::program()
+        .bytes(LIST_PAIRS, 8)
+        .chunks_exact(2)
+    {
         highlight[usize::from(pair[0])] = pair[1];
         normal[usize::from(pair[1])] = pair[0];
     }
@@ -2203,7 +2343,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0);
         let program = rrc_runtime::original::program();
         let (clip, projection) = (view_clip(level), projection(level));
-        let eye = eye(level, scene.sight, scene.flags, camera);
+        let eye = eye(level, scene.sight, scene.flags, scene.moving_lights, camera);
         let unlit = eye.unlit;
         let levels = |i: usize| scene.sight.light_levels.get(i).copied().unwrap_or(0);
         let cells = view_cells(&scene.map, &scene.floor, level, scene.sight, scene.flags);
@@ -2296,6 +2436,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             })
             .collect();
         let mut walk = view::Walk::new(cells, eye, painter);
+        walk.fading = scene.moving_walls.to_vec();
         walk.begin(scene.side_start);
         walk.sprites = Some(view::Sprites {
             records: &level.flats,
@@ -2328,8 +2469,14 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             (2, _, _) => self.screen_pointer.leave_bar(&mut frame.pixels),
             _ => {}
         }
-        // command_keys: the weapon (+038CE's +03B8E), then the keys carried (+04D2F), the cell's message
-        // (+00550).
+        // command_keys: the weapon (+038CE's +03B8E, or a spell's hands, +2A718), then the keys carried (+04D2F), the
+        // cell's message (+00550).
+        if let Some((name, frame)) = &scene.hand {
+            let picture = self.pictures.entry(name.clone()).or_insert_with(|| {
+                texts::game_file(name).unwrap_or_else(|e| panic!("a spell's hands: {e}"))
+            });
+            interface::spell_hand(&mut self.buffer, picture, *frame);
+        }
         if let Some((kind, frame)) = scene.weapon
             && let Some(name) = interface::weapon_file(kind)
         {
@@ -2356,10 +2503,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // The status line's text (+00511): in DS:102C's font, centred on x A0h at row 14h in 70h, then a column
         // right in 9Fh. Its text is the program's; one the pass formatted (DS:7979) isn't ported.
         if let Some(at) = scene.status {
-            if at == STATUS_FORMATTED {
-                unported("a status text the pass formatted (DS:7979)");
-            } else {
-                let bytes = rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), 80);
+            {
+                let bytes = if at == scene.status_own.0 {
+                    scene.status_own.1.as_slice()
+                } else {
+                    rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), 80)
+                };
                 let text = &bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len())];
                 let menu = self.menu.get_or_insert_with(interface::Menu::load);
                 menu.font()
@@ -2453,7 +2602,13 @@ impl Screen {
                 font,
                 colour,
             } => {
-                self.edit_box = Some(interface::EditBox::keep(&self.buffer, at, size, font, colour));
+                self.edit_box = Some(interface::EditBox::keep(
+                    &self.buffer,
+                    at,
+                    size,
+                    font,
+                    colour,
+                ));
             }
             Drawn::TextBox {
                 text,
@@ -2468,15 +2623,33 @@ impl Screen {
                     .entry(*font)
                     .or_insert_with(|| interface::Font::named(*font));
                 let clip = interface::SCREEN_CLIP;
-                let rect = interface::TextBox::rect(font, text, (0, 0), *flags, *padding, clip, 0, tiles.size);
+                let rect = interface::TextBox::rect(
+                    font,
+                    text,
+                    (0, 0),
+                    *flags,
+                    *padding,
+                    clip,
+                    0,
+                    tiles.size,
+                );
                 self.text_kept = Some(choice::Kept::of(&self.buffer, rect));
                 let boxes = self
                     .text_boxes
                     .entry(tiles.name)
                     .or_insert_with(|| interface::TextBox::of(*tiles));
                 // text_box leaves its flags in DS:A84C (`text_blink`).
-                (self.text_blink, _) =
-                    boxes.draw(&mut self.buffer, font, text, (0, 0), *flags, *padding, *colour, clip, 0);
+                (self.text_blink, _) = boxes.draw(
+                    &mut self.buffer,
+                    font,
+                    text,
+                    (0, 0),
+                    *flags,
+                    *padding,
+                    *colour,
+                    clip,
+                    0,
+                );
             }
             Drawn::TextBoxEnd => {
                 if let Some(kept) = self.text_kept.take() {
@@ -2615,7 +2788,9 @@ impl Screen {
                 (faces, *face),
                 gauges,
             ),
-            Drawn::KeepArrows => self.arrows_kept = Some(choice::Kept::of(&self.buffer, ARROWS_BLOCK)),
+            Drawn::KeepArrows => {
+                self.arrows_kept = Some(choice::Kept::of(&self.buffer, ARROWS_BLOCK))
+            }
             Drawn::PagePutBack => {
                 if let Some(k) = &self.page_kept {
                     k.put_back(&mut self.buffer);
@@ -2710,7 +2885,9 @@ impl Screen {
         }
         let n = total.wrapping_sub(top).min(shown);
         for i in 0..usize::from(n) {
-            let text = texts.get(usize::from(top) + i).map_or(&[][..], Vec::as_slice);
+            let text = texts
+                .get(usize::from(top) + i)
+                .map_or(&[][..], Vec::as_slice);
             if text.first() == Some(&9) {
                 unported("a list's text setting a colour of the palette (+32080)");
             }
@@ -2743,10 +2920,20 @@ impl Screen {
         let bottom = ty.wrapping_add(th).wrapping_sub(1);
         let (lit, shade) = (colours[2], colours[3]);
         interface::line(&mut self.buffer, (tx, ty), (tx, bottom), lit);
-        interface::line(&mut self.buffer, (tx, bottom), (tx.wrapping_add(tw), bottom), lit);
+        interface::line(
+            &mut self.buffer,
+            (tx, bottom),
+            (tx.wrapping_add(tw), bottom),
+            lit,
+        );
         let right = tx.wrapping_add(tw).wrapping_sub(1);
         interface::line(&mut self.buffer, (right, bottom), (right, ty), shade);
-        interface::line(&mut self.buffer, (right, ty), (tx.wrapping_sub(1), ty), shade);
+        interface::line(
+            &mut self.buffer,
+            (right, ty),
+            (tx.wrapping_sub(1), ty),
+            shade,
+        );
     }
 
     /// What the world's pass draws after the hotkeys: the compass at the pass's end angle, the pointer in the

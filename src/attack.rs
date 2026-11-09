@@ -44,6 +44,11 @@ pub struct Attack<'a> {
     /// The sounds the attack asks play_sound for (ACD.EXE+23BCA), at `cell` (`player_cell`).
     pub played: &'a mut Vec<(u8, u16)>,
     pub cell: u16,
+    /// `status_records`: a kill lets go of those on the creature (`+2EC54`), and the interface is drawn again.
+    pub status: &'a mut [u8],
+    pub interface_stale: &'a mut bool,
+    /// `spell_timers`: a blow may end Sanctuary.
+    pub timers: &'a mut [u8],
 }
 
 impl Attack<'_> {
@@ -115,9 +120,7 @@ impl Attack<'_> {
             p.hp = p.hp.min(p.max_hp);
         }
         // ACD.EXE+2B0B0.
-        if self.player.flags2 & 2 != 0 {
-            unported("ACD.EXE+2D11A");
-        }
+        crate::spell_effects::sanctuary_end(&mut self.player.flags2, self.timers);
         if (self.creatures[defender].hp as i16) <= 0 {
             self.kill(defender, actor);
         } else if *self.player_flags & 0x40 != 0 {
@@ -186,19 +189,8 @@ impl Attack<'_> {
 
     /// ACD.EXE+027E5: a hit's blood on the actor's spot, 30 above its feet.
     fn blood(&mut self, actor: usize, effect: u8) {
-        let (x, y) = (self.actors[actor].x, self.actors[actor].y);
-        let e = &mut self.hit_effects[actor];
-        e.x = x;
-        e.z = -30;
-        e.y = y;
-        e.state = effect;
-        // Its picture's frame count (a CFA's +0Bh) | 80h, from the flat's picture (DS:D0B8 + 4 × effect).
-        let count = crate::textures::flat_picture(effect, self.flats.0, self.flats.1)
-            .and_then(|p| p.get(0x0B).copied())
-            .unwrap_or(0);
-        e.look = count | 0x80;
-        e.frame = 0;
-        e.flags = 0x100;
+        let at = (self.actors[actor].x, self.actors[actor].y);
+        blood(self.hit_effects, at, actor, effect, self.flats);
     }
 
     /// The kill (ACD.EXE+2B106 and ACD.EXE+2B0B0): the creature drops its items, is marked dead (its
@@ -210,6 +202,9 @@ impl Attack<'_> {
         }
         if target.flags & 0x1000 == 0 || (target.race != 0x0E && target.race != 0x16) {
             // ACD.EXE+2EC54: what refers to it lets go (DS:0660, 16 entries); its flags' low byte clears.
+            if crate::status_effects::status_release(self.status, (defender * 1054) as u16) {
+                *self.interface_stale = true;
+            }
             target.flags &= 0xFF00;
         }
         // ACD.EXE+2B19E: its items unequipped and dropped.
@@ -274,6 +269,28 @@ impl Attack<'_> {
             .iter()
             .any(|i| i.flags & 0x80 != 0 && i.kind == kind)
     }
+}
+
+/// ACD.EXE+027E5: a hit's blood on the actor's spot, 30 above its feet.
+pub(crate) fn blood(
+    hit_effects: &mut [Actor],
+    (x, y): (u16, u16),
+    actor: usize,
+    effect: u8,
+    flats: (u16, &[u8]),
+) {
+    let e = &mut hit_effects[actor];
+    e.x = x;
+    e.z = -30;
+    e.y = y;
+    e.state = effect;
+    // Its picture's frame count (a CFA's +0Bh) | 80h, from the flat's picture (DS:D0B8 + 4 × effect).
+    let count = crate::textures::flat_picture(effect, flats.0, flats.1)
+        .and_then(|p| p.get(0x0B).copied())
+        .unwrap_or(0);
+    e.look = count | 0x80;
+    e.frame = 0;
+    e.flags = 0x100;
 }
 
 /// ACD.EXE+2B097: where the blow lands, 0 to 7, by a word % 20.
@@ -430,6 +447,9 @@ mod tests {
             flats: (28, b""),
             played: &mut played,
             cell: 0x0D16,
+            status: &mut [],
+            interface_stale: &mut false,
+            timers: &mut [],
         }
         .attack(16);
         assert_eq!(played, [(9, 0x0D16)], "the hit's sound");

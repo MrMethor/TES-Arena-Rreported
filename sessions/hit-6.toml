@@ -1,0 +1,42 @@
+description = "from dungeon's tick 440, a scenario's caster: general spell 6 at the rat ahead"
+inputs = "hit-6.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765071
+
+[trace]
+hash = "08e458b6f3dfbc190ecf3c3c55d75f184a668748a177944ffa2fc2c924283c32"
+run = "28caaa25385daa0ceed9533233487ee34968407a0391c448432e170f6512aba2"
+ticks = 59
+clockwork = "0.1.0"
+memory = "d943e77460743e2ff5a5f276b99b55a1dae9dbe9278909eaf3c8b6cb19cfc2ff"
+identity = "979511ff37fd1c7fd05a70293ecd6604c259f2a09de1f432d1c371c29f444305"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    6,
+    6,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

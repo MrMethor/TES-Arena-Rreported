@@ -96,7 +96,12 @@ impl Arena {
             return Polled::Closed;
         }
         // +036B6: the pointer over the map (the presentation's).
-        if tick.inputs.at_site("ACD.EXE+02E20").u8_at("key_down", KEY_ESC) != 0 {
+        if tick
+            .inputs
+            .at_site("ACD.EXE+02E20")
+            .u8_at("key_down", KEY_ESC)
+            != 0
+        {
             return Polled::Closed;
         }
         if self.movement.buttons & 3 == 0 {
@@ -115,7 +120,9 @@ impl Arena {
             self.automap_scroll(button);
             return Polled::Again;
         }
-        if self.level.location_kind != 4 && !(self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0) {
+        if self.level.location_kind != 4
+            && !(self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0)
+        {
             unported("a note on the automap (automap_note, ACD.EXE+031FE)");
         }
         Polled::Again
@@ -144,7 +151,10 @@ impl Arena {
     /// 30 and 21 short of the far edges (the width times 80h less E80h, the depth's less A00h; there one cell
     /// back). Signed, as the original compares.
     fn automap_clamp(&self, automap: &mut Automap) {
-        let (width, depth) = (header_word(&self.level, 21) as i16, header_word(&self.level, 23) as i16);
+        let (width, depth) = (
+            header_word(&self.level, 21) as i16,
+            header_word(&self.level, 23) as i16,
+        );
         if width < 0x3C || depth < 0x2A {
             return;
         }

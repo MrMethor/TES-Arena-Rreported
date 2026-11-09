@@ -172,8 +172,15 @@ impl Live for Arena {
     /// `+21EE0` seeds the generator from.
     fn power_on(&self, _: &mut Devices, host: &Host, recorded: &Inputs) -> Inputs {
         let count = (host.day_ms * PIT_HZ / BIOS_DIVISOR / 1000) as u32;
-        let names = ["timer_count", "key_down", "key_queue", "mouse", "command_line"];
-        let mut inputs: Vec<(&str, &[u8])> = names.iter().map(|&n| (n, recorded.bytes(n))).collect();
+        let names = [
+            "timer_count",
+            "key_down",
+            "key_queue",
+            "mouse",
+            "command_line",
+        ];
+        let mut inputs: Vec<(&str, &[u8])> =
+            names.iter().map(|&n| (n, recorded.bytes(n))).collect();
         let count = count.to_le_bytes();
         inputs.push(("bios_clock", &count));
         rrc_platform::inputs(&inputs)
@@ -273,7 +280,13 @@ mod tests {
 
     /// The host as the platform would run it: `frames` frames of 14 ms, the scan codes and the mouse given in the
     /// first; each tick the loop takes stepped, and what it wrote taken back.
-    fn run(state: &mut Arena, devices: &mut Devices, host: &mut Host, frames: usize, number: &mut u64) {
+    fn run(
+        state: &mut Arena,
+        devices: &mut Devices,
+        host: &mut Host,
+        frames: usize,
+        number: &mut u64,
+    ) {
         use rrc_runtime::present::{Presentation, Shows};
         for f in 0..frames {
             host.ms += 14;
@@ -281,7 +294,13 @@ mod tests {
                 host.scancodes.clear();
             }
             if let Next::Tick(sync, inputs) = state.next(devices, host) {
-                let tick = Tick { number: *number, sync: &sync, inputs: &inputs, spun: None, next: None };
+                let tick = Tick {
+                    number: *number,
+                    sync: &sync,
+                    inputs: &inputs,
+                    spun: None,
+                    next: None,
+                };
                 state.step(&tick);
                 state.wrote(devices, &inputs);
                 *number += 1;
@@ -290,7 +309,11 @@ mod tests {
                     screen.draw(&sync, &state.scene(), frame);
                     // While a message box waits, what its pass drew after it is kept; answered, drawn.
                     let waiting = state.waits_at() == "message";
-                    assert_eq!(!screen.after_wait.is_empty(), waiting, "kept while a box waits ({sync})");
+                    assert_eq!(
+                        !screen.after_wait.is_empty(),
+                        waiting,
+                        "kept while a box waits ({sync})"
+                    );
                     if let Ok(dir) = std::env::var("ARENA_FRAMES")
                         && waiting
                     {
@@ -333,7 +356,13 @@ mod tests {
     }
 
     /// A left click at (x, y).
-    fn click(state: &mut Arena, devices: &mut Devices, host: &mut Host, (x, y): (u16, u16), number: &mut u64) {
+    fn click(
+        state: &mut Arena,
+        devices: &mut Devices,
+        host: &mut Host,
+        (x, y): (u16, u16),
+        number: &mut u64,
+    ) {
         host.mouse = Some((i32::from(x), i32::from(y)));
         run(state, devices, host, 10, number);
         host.buttons = 1;
@@ -354,7 +383,13 @@ mod tests {
         let mut devices = Devices::default();
         let mut host = Host::default();
         let inputs = state.power_on(&mut devices, &host, &started.power_on.unwrap_or_default());
-        let tick = Tick { number: 0, sync: "power-on", inputs: &inputs, spun: None, next: None };
+        let tick = Tick {
+            number: 0,
+            sync: "power-on",
+            inputs: &inputs,
+            spun: None,
+            next: None,
+        };
         Simulation::power_on(&mut state, &tick);
         let (d, h, n) = (&mut devices, &mut host, &mut 1u64);
         run(&mut state, d, h, 20, n);
@@ -367,14 +402,25 @@ mod tests {
         let mut boxed = false;
         for _ in 0..10 {
             run(&mut state, d, h, 1, n);
-            boxed |= state.drawn.iter().any(|d| matches!(d, crate::drawn::Drawn::Choice(_)));
+            boxed |= state
+                .drawn
+                .iter()
+                .any(|d| matches!(d, crate::drawn::Drawn::Choice(_)));
         }
-        assert_eq!(state.stage, crate::Stage::Creation, "Start New Game clicked");
+        assert_eq!(
+            state.stage,
+            crate::Stage::Creation,
+            "Start New Game clicked"
+        );
         assert!(boxed, "the class's choice box drawn");
         // Still held, then let go over Generate: no option picked until a click.
         h.buttons = 0;
         run(&mut state, d, h, 10, n);
-        assert_eq!(state.creation, crate::creation::Creation::ClassHow, "no option picked by the held button");
+        assert_eq!(
+            state.creation,
+            crate::creation::Creation::ClassHow,
+            "no option picked by the held button"
+        );
     }
 
     /// Played live from power-on (`rrc start cell --tick 0`'s folder; skipped without it), as a player would: the
@@ -392,11 +438,18 @@ mod tests {
         let mut devices = Devices::default();
         let mut host = Host::default();
         let inputs = state.power_on(&mut devices, &host, &started.power_on.unwrap_or_default());
-        let tick = Tick { number: 0, sync: "power-on", inputs: &inputs, spun: None, next: None };
+        let tick = Tick {
+            number: 0,
+            sync: "power-on",
+            inputs: &inputs,
+            spun: None,
+            next: None,
+        };
         Simulation::power_on(&mut state, &tick);
         // The main menu's Start New Game's key (its button's +59h), as a scan code.
         let letter = program().bytes(0x38A60 + 0x62 + 0x59, 1)[0];
-        let code = (0..0x60u8).find(|&c| program().bytes(PLAIN + u32::from(c), 1)[0] == letter.to_ascii_lowercase());
+        let code = (0..0x60u8)
+            .find(|&c| program().bytes(PLAIN + u32::from(c), 1)[0] == letter.to_ascii_lowercase());
         let (d, h, n) = (&mut devices, &mut host, &mut 1u64);
         run(&mut state, d, h, 20, n);
         key(&mut state, d, h, code.unwrap_or(0x1F), n);
@@ -404,18 +457,35 @@ mod tests {
         for code in [0x1F, 0x1C, 0x1E, 0x1C, 0x32] {
             key(&mut state, d, h, code, n);
         }
-        assert_eq!(state.creation, crate::creation::Creation::Race, "at the provinces' map");
+        assert_eq!(
+            state.creation,
+            crate::creation::Creation::Race,
+            "at the provinces' map"
+        );
         // The province's question waits for a key (Rrecreate's live message box), then the map.
         assert_eq!(state.waits_at(), "message", "the province's question");
         answer(&mut state, d, h, n);
-        let skyrim = crate::regions::PROVINCES.point_in(2).expect("a point of Skyrim's");
+        let skyrim = crate::regions::PROVINCES
+            .point_in(2)
+            .expect("a point of Skyrim's");
         click(&mut state, d, h, skyrim, n);
-        assert_eq!(state.creation, crate::creation::Creation::RaceConfirm, "a province picked");
+        assert_eq!(
+            state.creation,
+            crate::creation::Creation::RaceConfirm,
+            "a province picked"
+        );
         key(&mut state, d, h, 0x15, n);
         // The story's four boxes, then the first roll's.
-        assert_eq!(state.message_waits, 5, "the story's boxes and the first roll's");
+        assert_eq!(
+            state.message_waits, 5,
+            "the story's boxes and the first roll's"
+        );
         answer(&mut state, d, h, n);
-        assert_eq!(state.creation, crate::creation::Creation::Attributes, "the attributes");
+        assert_eq!(
+            state.creation,
+            crate::creation::Creation::Attributes,
+            "the attributes"
+        );
         // The up arrow beside the strength, above its middle: a click (held 140 ms, the mouse still) a point; the
         // arrows' 20 retraces waited out before the next poll (Rrecreate D143).
         let bonus = state.creating.bonus;
@@ -431,7 +501,11 @@ mod tests {
         click(&mut state, d, h, save, n);
         assert_eq!(state.waits_at(), "message", "the points left's message");
         answer(&mut state, d, h, n);
-        assert_eq!(state.creation, crate::creation::Creation::Attributes, "the screen again");
+        assert_eq!(
+            state.creation,
+            crate::creation::Creation::Attributes,
+            "the screen again"
+        );
         assert_eq!(state.creating.bonus, bonus - 1, "the points as they were");
         for _ in 1..bonus {
             let up = (0x29, state.creating.arrows_y + 2);
@@ -448,11 +522,21 @@ mod tests {
         // Done (the face's second button, 3276:5E90's; Esc would still be down as the dungeon's first pass looks at
         // the keys: the cinematic between isn't ported).
         let done = program().u16s(0x32760 + 0x5E90 + 0x62, 4);
-        click(&mut state, d, h, (done[0] + done[2] / 2, done[1] + done[3] / 2), n);
+        click(
+            &mut state,
+            d,
+            h,
+            (done[0] + done[2] / 2, done[1] + done[3] / 2),
+            n,
+        );
         assert_eq!(state.stage, crate::Stage::Game, "in the start dungeon");
         let frames = state.clock.frames;
         run(&mut state, d, h, 60, n);
-        assert!(state.clock.frames > frames, "the world's passes run: {frames}, {}", state.clock.frames);
+        assert!(
+            state.clock.frames > frames,
+            "the world's passes run: {frames}, {}",
+            state.clock.frames
+        );
     }
 
     #[test]

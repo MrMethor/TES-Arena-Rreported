@@ -1,0 +1,15 @@
+# From dungeon's tick 440, set before the door at (34, 41), facing it: a scenario's caster who knows Open and Wizard Lock (the
+# list's order): C, Down, Enter, a click on the door locks it; C, Enter, a click on it: it opens, or stays locked.
+557800:{mouse 320 70 0}
+558561:{keydown c}
+558861:{keyup c}
+563561:{keydown down}
+563861:{keyup down}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 320 70}
+568561:{keydown c}
+568861:{keyup c}
+574561:{keydown enter}
+574861:{keyup enter}
+576561:{click 320 70}

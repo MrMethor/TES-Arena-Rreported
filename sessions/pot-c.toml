@@ -1,0 +1,43 @@
+description = "from mainload's end, a scenario: two potions, one drunk"
+inputs = "pot-c.inputs"
+seconds = 88.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438803
+
+[trace]
+hash = "9707f170dbf25f959e915955161c03b66bb16cf0aeb6278731ff2d757c46fecb"
+run = "06a6615ac21b047a77604eebd6edd330eb228b9d8b8898efaf9570e91fc67817"
+ticks = 32
+clockwork = "0.1.0"
+memory = "4da3fd305efd0ede1c0042657c37192c759a01b8bc30d538567fc0f7328b7479"
+identity = "3b757862d7e6db72466c9c52301cfcaf07213173e8a31f736cf7cdd4224467c8"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BDA1"
+type = "u8[19]"
+note = "a scenario: a potion"
+value = [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    77,
+    0,
+    0,
+    255,
+    255,
+]

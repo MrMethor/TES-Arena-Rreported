@@ -1,0 +1,43 @@
+description = "from dungeon's tick 440, a scenario's caster: Pitfalls on the floor ahead"
+inputs = "pit.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765071
+
+[trace]
+hash = "26558113b8b0b2caae2c5796aebac89997dc51d1b10c5e150a00ff3c20c9d4bc"
+run = "251823a5011bbf1f8d6ea5f8e149349935b2ca4365f5951402f8cbe27b9e2d06"
+ticks = 61
+clockwork = "0.1.0"
+memory = "d5b00995876cb51d7bd50e42279d27b0b7b52cc2a3621414ea5649a656d93c04"
+identity = "63bcd52ccc2dd4ce7ae232e8615d273862eef37b539a114e1fb0da5720d691e1"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+level = 30
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    29,
+    29,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

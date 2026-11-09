@@ -505,7 +505,11 @@ impl Arena {
         self.games.slot = running;
         for name in saved_names("*.65") {
             let stem = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
-            failed.extend(saved(&name).and_then(|bytes| save(&format!("{stem}.{running:02}"), &bytes)).err());
+            failed.extend(
+                saved(&name)
+                    .and_then(|bytes| save(&format!("{stem}.{running:02}"), &bytes))
+                    .err(),
+            );
         }
         for e in failed {
             unported(&format!("the new game's files: {e}"));
@@ -564,6 +568,8 @@ impl Arena {
         if self.player.state & 4 != 0 {
             self.level.floor_limit = crate::new_game::PAGE_FRAME + 0xC00;
             self.missiles.lights_off();
+            self.view.moving_walls.resize(64, 0);
+            self.view.moving_walls[..32].fill(0xFFFF);
         }
         let running = self.games.number;
         let mut failed = Vec::new();
@@ -599,7 +605,8 @@ impl Arena {
         let kept = self.player.state & 4;
         let mut value = rrc_runtime::serde_json::to_value(&*self).map_err(|e| e.to_string())?;
         crate::saves::read_files(&mut value, &engine, &game)?;
-        *self = rrc_runtime::serde_json::from_value(value).map_err(|e| format!("the state read: {e}"))?;
+        *self = rrc_runtime::serde_json::from_value(value)
+            .map_err(|e| format!("the state read: {e}"))?;
         // +0AA2B: the player's position from moved_position as the save left it; +0AA46: no liquid seen; +0AA51:
         // the level's INF read again (+0DA8E's tables and +0E5C9 are the presentation's).
         self.player.position = self.moved.clone();

@@ -52,7 +52,11 @@ impl Arena {
     /// `+25E86`: how many of the 8 enemies' actors are gone (`flags` & 4000h).
     fn enemies_gone(&self) -> usize {
         let enemies = self.actors.get(crate::creatures::ENEMIES..).unwrap_or(&[]);
-        enemies.iter().take(8).filter(|a| a.flags & 0x4000 != 0).count()
+        enemies
+            .iter()
+            .take(8)
+            .filter(|a| a.flags & 0x4000 != 0)
+            .count()
     }
 
     /// `+02631`: standing (the view's height not below 0) where the map's cell is a door or wall (its two bytes
@@ -107,7 +111,9 @@ impl Arena {
             -1
         };
         self.counts.enemies_in_use = 0;
-        unported("the encounters' bookkeeping as a level's creatures are set up (ACD.EXE+1A452, +25CA0)");
+        unported(
+            "the encounters' bookkeeping as a level's creatures are set up (ACD.EXE+1A452, +25CA0)",
+        );
         let enemies = self.actors.get(crate::creatures::ENEMIES..).unwrap_or(&[]);
         self.counts.enemies = u16::from(enemies.iter().take(8).any(|a| a.flags & 0x4000 == 0));
     }

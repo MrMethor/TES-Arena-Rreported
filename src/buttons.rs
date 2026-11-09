@@ -178,7 +178,11 @@ impl Arena {
     /// `+176B5`, `+176CD`: the first button whose key is the key (a small letter as its capital), or with a
     /// button down whose rectangle holds the mouse.
     fn button_hit(&self, screen: Screen, key: u8) -> Option<usize> {
-        let key = if key.is_ascii_lowercase() { key - 0x20 } else { key };
+        let key = if key.is_ascii_lowercase() {
+            key - 0x20
+        } else {
+            key
+        };
         let (x, y) = (self.mouse.x, self.mouse.y);
         let mut buttons = buttons(screen);
         if screen == Screen::Attributes
@@ -204,7 +208,9 @@ impl Arena {
                 return;
             }
             if tick.inputs.read_out("ACD.EXE+09017") {
-                unported("a screen's wait for its button to be let go read out (ACD.EXE+17761; live: taken as let go)");
+                unported(
+                    "a screen's wait for its button to be let go read out (ACD.EXE+17761; live: taken as let go)",
+                );
                 self.mouse.let_go(&mut self.movement.buttons, 0xFF);
                 return;
             }
@@ -233,8 +239,9 @@ impl Arena {
     fn close_screen(&mut self, tick: &Tick) -> bool {
         match self.buttons.screens.pop() {
             Some(Screen::MainMenu | Screen::Attributes | Screen::Face) | None => true,
-            Some(screen @ (Screen::First | Screen::Equipment)) => self.sheet_screen_closed(screen, tick),
+            Some(screen @ (Screen::First | Screen::Equipment)) => {
+                self.sheet_screen_closed(screen, tick)
+            }
         }
     }
 }
-

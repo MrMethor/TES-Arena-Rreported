@@ -146,11 +146,15 @@ impl Mouse {
         let y1 = y.wrapping_add(height).wrapping_sub(1);
         self.bounds = vec![x, x1, y, y1];
         let inputs = tick.inputs;
-        self.driver
-            .set_x_range(inputs, x.wrapping_add(x) as i16, x1.wrapping_add(x1).wrapping_sub(1) as i16);
+        self.driver.set_x_range(
+            inputs,
+            x.wrapping_add(x) as i16,
+            x1.wrapping_add(x1).wrapping_sub(1) as i16,
+        );
         self.driver
             .set_y_range(inputs, y as i16, y1.wrapping_sub(1) as i16);
-        let outside = |v: u16, low: u16, high: u16| (v as i16) < low as i16 || (v as i16) > high as i16;
+        let outside =
+            |v: u16, low: u16, high: u16| (v as i16) < low as i16 || (v as i16) > high as i16;
         if outside(self.x, x, x1) || outside(self.y, y, y1) {
             self.driver.set_position(
                 inputs,
@@ -230,10 +234,16 @@ pub struct Walker<'a> {
     pub random: &'a mut crate::random::Random,
     pub status: &'a mut crate::Status,
     /// The floor's cells, for collisions below the ground.
-    pub floor_cells: &'a [u16],
+    pub floor_cells: &'a mut [u16],
+    /// `liquid_seen`, and the view's horizon (DS:C3D8).
+    pub sight_liquid: u8,
+    pub horizon: u16,
     /// Levitating's bob and whether the player is held from falling.
     pub floor: &'a mut crate::floor::FloorStep,
     pub fall_held: &'a mut u8,
+    pub pending_cast: &'a mut Option<crate::missiles::PendingCast>,
+    /// A status text the program doesn't hold in the data segment: its offset, and its bytes.
+    pub status_own: &'a mut (u16, Vec<u8>),
 }
 
 /// DS:7F35: "Pick spell target."
@@ -648,7 +658,7 @@ impl Walker<'_> {
             level: self.level,
             actor_cells: self.actor_cells,
             flags: self.flags,
-            floor: self.floor_cells,
+            floor: &*self.floor_cells,
             z: std::cell::Cell::new(self.player.position.z),
             angle: self.player.angle,
             climbing: std::cell::Cell::new(None),
@@ -656,7 +666,11 @@ impl Walker<'_> {
             creature: false,
         };
         let at = collider.collide(new, old);
-        let (z, climbing, climbed) = (collider.z.get(), collider.climbing.get(), collider.climbed.get());
+        let (z, climbing, climbed) = (
+            collider.z.get(),
+            collider.climbing.get(),
+            collider.climbed.get(),
+        );
         (self.player.position.x, self.player.position.y) = at;
         self.player.position.z = z;
         match climbing {
@@ -674,4 +688,3 @@ impl Walker<'_> {
 fn unported(what: &str) {
     rrc_runtime::note(what);
 }
-

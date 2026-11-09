@@ -52,7 +52,11 @@ impl Arena {
             unported("a main quest dungeon's location (ACD.EXE+1544C)");
             return;
         }
-        let id = if self.location.province == IMPERIAL_PROVINCE { 0x100 } else { id };
+        let id = if self.location.province == IMPERIAL_PROVINCE {
+            0x100
+        } else {
+            id
+        };
         let l = &mut self.location;
         if id == 0x100 {
             (l.id, l.province) = (0, IMPERIAL_PROVINCE);
@@ -64,7 +68,9 @@ impl Arena {
         let at = name.len().min(NAME - 1);
         self.level.file_name[..at].copy_from_slice(&name[..at]);
         self.level.file_name[at] = 0;
-        unported("the current location's record past its map's name (ACD.EXE+154C4: +14758, +14AC3, +156D1, +15613)");
+        unported(
+            "the current location's record past its map's name (ACD.EXE+154C4: +14758, +14AC3, +156D1, +15613)",
+        );
     }
 }
 
@@ -91,7 +97,10 @@ fn map_name(id: u8, province: u8) -> (Vec<u8>, u8) {
     };
     let number = u16::from(id) % count + 1;
     let format = text(format);
-    let at = format.windows(2).position(|w| w == b"%d").unwrap_or(format.len());
+    let at = format
+        .windows(2)
+        .position(|w| w == b"%d")
+        .unwrap_or(format.len());
     let mut name = format[..at].to_vec();
     name.extend(number.to_string().bytes());
     name.extend_from_slice(format.get(at + 2..).unwrap_or(&[]));

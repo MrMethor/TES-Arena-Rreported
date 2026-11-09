@@ -1,0 +1,43 @@
+description = "from mainload's end, a scenario: a potion of a spell at a target"
+inputs = "pot-b.inputs"
+seconds = 88.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438803
+
+[trace]
+hash = "01d4ccea72d6ded40ae2959f3412060c76f484005fda9c19b70eb3a8787ab13b"
+run = "192a347262094414256d9fa86486685bde25b63968a9c3105b13d2668813fbe1"
+ticks = 32
+clockwork = "0.1.0"
+memory = "382d529f5a012a4e84c81134b61f1bab68e3a236b8234e70c8b5cb0d6ccaaee4"
+identity = "b9ec152e981971ea088d019ebf70e9eb51d61b42f2f33d7da6f2d2a9c9d8388c"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BDA1"
+type = "u8[19]"
+note = "a scenario: a potion"
+value = [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    77,
+    0,
+    0,
+    61,
+    255,
+]

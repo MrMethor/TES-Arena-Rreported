@@ -75,7 +75,11 @@ fn nth_text(at: u32, n: usize) -> Vec<u8> {
 
 /// `+16235`: a signed number, `+%u` from 0, else `%d`.
 fn signed(v: i16) -> Vec<u8> {
-    if v >= 0 { format!("+{v}").into_bytes() } else { format!("{v}").into_bytes() }
+    if v >= 0 {
+        format!("+{v}").into_bytes()
+    } else {
+        format!("{v}").into_bytes()
+    }
 }
 
 impl Arena {
@@ -86,7 +90,11 @@ impl Arena {
         let woman = self.saved.engine_byte(GENDER) != 0;
         let race = digit(self.player.record.race);
         let gender = if woman { b'f' } else { b'm' };
-        let cloth = if self.player.record.class & 0x20 != 0 { b'r' } else { b's' };
+        let cloth = if self.player.record.class & 0x20 != 0 {
+            b'r'
+        } else {
+            b's'
+        };
         Figure {
             body: name_with(BODY[usize::from(woman)], &[], &[(1, race)]),
             faces: name_with(FACES[usize::from(woman)], &[], &[(1, race), (2, b'1')]),
@@ -108,7 +116,11 @@ impl Arena {
     /// `+12721`'s texts, each at its place: in the creation (`player_state` & 10h) the attributes as they are
     /// (0-100) and the health its most.
     pub(crate) fn page_texts(&self) -> crate::drawn::Drawn {
-        crate::drawn::Drawn::Texts { font: FONT, colour: COLOUR, texts: self.page_texts_at() }
+        crate::drawn::Drawn::Texts {
+            font: FONT,
+            colour: COLOUR,
+            texts: self.page_texts_at(),
+        }
     }
 
     fn page_texts_at(&self) -> Vec<(u16, u16, Vec<u8>)> {
@@ -119,13 +131,25 @@ impl Arena {
         let gold = u32::from_le_bytes(std::array::from_fn(|i| self.saved.engine_byte(GOLD + i)));
         texts.push((0x2D, 0x90, number(gold)));
         // +12759: the name, the race, the class.
-        let name: Vec<u8> = (NAME..).map(|at| self.saved.engine_byte(at)).take_while(|&b| b != 0).take(0x40).collect();
+        let name: Vec<u8> = (NAME..)
+            .map(|at| self.saved.engine_byte(at))
+            .take_while(|&b| b != 0)
+            .take(0x40)
+            .collect();
         texts.push((0x0B, 7, name));
         texts.push((0x0B, 0x10, nth_text(RACE_NAMES, usize::from(r.race))));
-        texts.push((0x0B, 0x19, nth_text(DS + 0x2A62, usize::from(r.class & 0x1F))));
+        texts.push((
+            0x0B,
+            0x19,
+            nth_text(DS + 0x2A62, usize::from(r.class & 0x1F)),
+        ));
         // +12793: the attributes, 8 apart.
         for (i, &a) in r.attributes.iter().enumerate() {
-            let v = if creating { u16::from(a) } else { crate::items::percent(i16::from(a)) as u16 };
+            let v = if creating {
+                u16::from(a)
+            } else {
+                crate::items::percent(i16::from(a)) as u16
+            };
             texts.push((0x1A, 0x34 + 8 * i as u16, number(u32::from(v))));
         }
         // +127C6: the health, the fatigue, the spell points, the level, the experience.
@@ -133,8 +157,16 @@ impl Arena {
         texts.push((0x2D, 0x7F, format!("{hp}/{}", r.max_hp).into_bytes()));
         let sum = u16::from(r.attributes[0]) + u16::from(r.attributes[5]);
         let most = if creating { sum } else { percent_up(sum) };
-        texts.push((0x2D, 0x87, format!("{}/{most}", percent_up(r.stamina >> 6)).into_bytes()));
-        texts.push((0x56, 0x3C, format!("{}/{}", r.magic, r.max_magic).into_bytes()));
+        texts.push((
+            0x2D,
+            0x87,
+            format!("{}/{most}", percent_up(r.stamina >> 6)).into_bytes(),
+        ));
+        texts.push((
+            0x56,
+            0x3C,
+            format!("{}/{}", r.magic, r.max_magic).into_bytes(),
+        ));
         texts.push((0x2D, 0xA7, number(u32::from(r.level) + 1)));
         texts.push((0x2D, 0x9E, number(r.experience)));
         // +12848: the derived numbers; then four of them as percentages fifths (+1293B, +12967).
@@ -155,5 +187,9 @@ impl Arena {
 fn percent_up(v: u16) -> u16 {
     let p = u32::from(v) * 100;
     let q = (p / 256) as u16;
-    if p % 256 >= 0x80 { q.wrapping_add(1) } else { q }
+    if p % 256 >= 0x80 {
+        q.wrapping_add(1)
+    } else {
+        q
+    }
 }

@@ -254,7 +254,9 @@ impl crate::Arena {
                 }
                 let key = match take_key(tick) {
                     Some(0) | None => {
-                        let down = |site: &str, key: usize| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
+                        let down = |site: &str, key: usize| {
+                            tick.inputs.at_site(site).u8_at("key_down", key) != 0
+                        };
                         if down("ACD.EXE+0A199", KEY_RIGHT) {
                             1
                         } else if down("ACD.EXE+0A1A0", KEY_LEFT) {
@@ -298,7 +300,12 @@ impl crate::Arena {
                 Polled::Again
             }
             Wait::EnterRelease => {
-                if tick.inputs.at_site("ACD.EXE+0A096").u8_at("key_down", KEY_ENTER) != 0 {
+                if tick
+                    .inputs
+                    .at_site("ACD.EXE+0A096")
+                    .u8_at("key_down", KEY_ENTER)
+                    != 0
+                {
                     return Polled::Again;
                 }
                 empty_key_queue(tick);

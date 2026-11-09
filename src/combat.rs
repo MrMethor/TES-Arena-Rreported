@@ -35,6 +35,11 @@ pub struct Weapon {
     /// That picture's frames (its CFA's +0Bh): the port's own, unmapped.
     #[serde(default)]
     pub spell_frames: u8,
+    /// That picture's file, and the frame of it this pass drew (`+2A718`): the scene's, unmapped.
+    #[serde(skip)]
+    pub spell_hand: String,
+    #[serde(skip)]
+    pub hand_drawn: Option<u8>,
     pub bow_cooldown: u8,
     /// `attack_cooldown`: 20 after a hit.
     pub attack_cooldown: u16,
@@ -70,6 +75,11 @@ pub struct Fighter<'a> {
     pub random: &'a mut Random,
     /// The sounds the weapon asks play_sound for (ACD.EXE+23BCA): their numbers and cells.
     pub played: &'a mut Vec<(u8, u16)>,
+    /// `status_records`: a kill lets go of those on the creature.
+    pub status: &'a mut [u8],
+    pub interface_stale: &'a mut bool,
+    /// `spell_timers`: a blow may end Sanctuary.
+    pub timers: &'a mut [u8],
 }
 
 impl Weapon {
@@ -84,12 +94,14 @@ impl Fighter<'_> {
     pub fn weapon(&mut self, tick: &Tick) {
         let w = &mut *self.weapon;
         w.drawn = None;
+        w.hand_drawn = None;
         w.bow_cooldown = w.bow_cooldown.saturating_sub(1);
         // +2A718: a spell's picture instead of the weapon (the presentation's), as many passes as it has frames.
         if w.spell_shown >= 0 {
             if w.spell_shown as u8 >= w.spell_frames {
                 w.spell_shown = -1;
             } else {
+                w.hand_drawn = Some(w.spell_shown as u8);
                 w.spell_shown += 1;
             }
             // The pass it ends in, the weapon's code goes on (+038DE reads it after).
@@ -239,6 +251,9 @@ impl Fighter<'_> {
                 flats: (self.level.flat_base, &self.level.file_name),
                 played: &mut *self.played,
                 cell: player.cell,
+                status: &mut *self.status,
+                interface_stale: &mut *self.interface_stale,
+                timers: &mut *self.timers,
             }
             .attack(i);
         }

@@ -34,6 +34,10 @@ field = "spells.timers"
 at = "spell_timers"
 
 [[map]]
+field = "spells.level"
+at = "spell_level"
+
+[[map]]
 field = "missiles.records"
 at = "missiles"
 
@@ -507,6 +511,10 @@ field = "view.click"
 at = "view_click"
 
 [[map]]
+field = "view.moving_walls"
+at = "moving_walls"
+
+[[map]]
 field = "view.click_modes"
 at = "view_click_modes"
 
@@ -833,6 +841,6 @@ at = "status_text_segment"
 note = "status_text's segment: every writer puts the data segment there"
 
 [[carry]]
-field = "spells.creature_table"
-at = "ACD.EXE+6EB32"
-type = "u8[24]"
+field = "spells.creature_segment"
+at = "creature_data_segment"
+type = "u16"

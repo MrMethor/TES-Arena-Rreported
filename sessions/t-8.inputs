@@ -1,0 +1,16 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: a caster of level 5 who knows spell 8:
+# C, Enter once the list is up (the first row), a click on the view's middle.
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 362 111}
+567561:{click 362 111}
+568561:{click 362 111}
+569561:{click 362 111}
+570561:{click 362 111}
+571561:{click 362 111}
+572561:{click 362 111}
+573561:{click 362 111}
+574561:{click 362 111}

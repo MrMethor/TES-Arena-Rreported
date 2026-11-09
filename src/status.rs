@@ -46,7 +46,12 @@ impl Arena {
                 return;
             }
             let down = buttons(&mut commands);
-            if tick.inputs.at_site("ACD.EXE+2596F").u8_at("key_down", KEY_ESC) != 0 {
+            if tick
+                .inputs
+                .at_site("ACD.EXE+2596F")
+                .u8_at("key_down", KEY_ESC)
+                != 0
+            {
                 return;
             }
             if down != 0 {

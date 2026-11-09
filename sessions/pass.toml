@@ -1,0 +1,49 @@
+description = "from dungeon's tick 440, a scenario's caster: Passwall on the wall faced"
+inputs = "pass.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765071
+
+[trace]
+hash = "62b975cf83445fe8b4e3a74263fd3a08447698db9e0863a46a6a7d1c263d928d"
+run = "a98bf9fde7a420cda3251eaeb00e90bd326dd392d6f31f200d6304aae810afc0"
+ticks = 61
+clockwork = "0.1.0"
+memory = "30fc82fed393afe3d6dfa2695e12a8420e3363959d2ac7236f9f0581bac8b9dc"
+identity = "9f82eb2e0d9fa4b0a69eee8c4734c19add0487026c97203ce3e825c699807531"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+level = 30
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    34,
+    34,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the wall on the left"
+value = 384

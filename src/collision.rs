@@ -89,7 +89,11 @@ impl Collider<'_> {
             if value == 0xB0 && self.flags.world2 & 2 != 0 {
                 unported("a creature opening a door (ACD.EXE+0F6F3)");
             }
-            return if value == 0 { Test::Free } else { Test::Blocked };
+            return if value == 0 {
+                Test::Free
+            } else {
+                Test::Blocked
+            };
         }
         // creature_in_cell (ACD.EXE+04009), through the far pointer at DS:CD6A.
         let (ax, bx) = *registers;
@@ -143,7 +147,11 @@ impl Collider<'_> {
         } else {
             (dx < 0, self.angle.wrapping_sub(0x80) & 0x1FF)
         };
-        let angle = if back { angle.wrapping_sub(0x100) & 0x1FF } else { angle };
+        let angle = if back {
+            angle.wrapping_sub(0x100) & 0x1FF
+        } else {
+            angle
+        };
         if angle >= 0x10 && angle < 0x1F0 {
             return Test::Blocked;
         }
@@ -166,7 +174,11 @@ impl Collider<'_> {
         }
         self.z.set(0x3C);
         self.climbed.set(true);
-        if up == 0x3C { Test::Free } else { Test::Blocked }
+        if up == 0x3C {
+            Test::Free
+        } else {
+            Test::Blocked
+        }
     }
 
     /// `build_collision_grid` (ACD.EXE+0FB3A): the position's cell's 16 x 16 sub-cells with the shapes
@@ -185,7 +197,11 @@ impl Collider<'_> {
         if !self.creature && self.z.get() < 0x3C {
             for (i, n) in neighbours.chunks_exact(3).enumerate() {
                 let offset = at.wrapping_add(n[2] as u16);
-                let cell = self.floor.get(usize::from(offset >> 1)).copied().unwrap_or(0);
+                let cell = self
+                    .floor
+                    .get(usize::from(offset >> 1))
+                    .copied()
+                    .unwrap_or(0);
                 if cell < self.level.floor_limit {
                     stamp_shape(&mut grid, FULL, n[0], n[1], 9 - i as u8);
                 }
