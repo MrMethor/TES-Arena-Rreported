@@ -30,8 +30,10 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   S 1Fh +2579C (the status); U 16h `key_u`; M 32h `automap_key`, Shift M `world_map_key`; F1 3Bh `character_sheet`; F8 42h
   `player_state` ^= 2000h (the compass); L 26h `logbook_key`; R 13h `rest_key`. F2 and F3 are read after them
   (`function_keys`). `key_pressed` (+259D8) is true once per press: key_down down and `keys_seen` clear.
-- **The game menu's buttons** (DS:5C2C): the port has them (`menus.rs`); NEW GAME +25A47 and DROP TO DOS +259FB
-  aren't ported.
+- **The game menu's buttons** (DS:5C2C, `game_menu` +2542A): the port has them (`menus.rs`): the volumes (+25BA5,
+  +25BBC, +25BE6, +25BFE), the detail (+25A73), LOAD +25A3E, SAVE +25A37; NEW GAME +25A47 and DROP TO DOS +259FB
+  aren't ported. A handler answers in its carry whether the menu closes. `wait_for_click`'s poll (+16F91) is the
+  sync point `click`.
 
 ## Fonts, tiles and pictures the start-up loads (+21F51 on)
 

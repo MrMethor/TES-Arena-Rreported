@@ -1,7 +1,7 @@
 # The 3D view: what it draws and how (M6)
 
-The renderer the port is porting, function by function, as `rrc compare cell --transplant 1 --feed
-level.flats,hit_effects` names it (Rrecreate D107). Inventory: `rrc pass cell --tick 2 --in ACD.EXE+0C923
+The renderer the port is porting, function by function, as `rrc compare` names it at a frame that differs
+(Rrecreate D107). Inventory: `rrc pass cell --tick 2 --in ACD.EXE+0C923
 --functions` (and `--in ACD.EXE+0D4B4`), D109. The disassembly is read with `rrc show ID --asm`.
 
 ## The pass
@@ -305,7 +305,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
 `+0BBB6` ×3, `+0D39B` ×1. Beneath `+0D4B4` besides: `+0DEA8`, `+0DFA2`, `+0B358`, `+0B4E8`, `+0DC67` ×2,
 `+0DD85` ×1323, `+0DDAA` ×1323, `+0D78C` ×131.
 
-## Status (2026-11-02)
+## What the presentation draws
 
 - The presentation (`Screen`, `src/main.rs`) draws, in the original's order: the floor's half (`src/planes.rs`,
   `+0D4B4`: its background, then the cells' walk under its rows, `view::Walk::floor`, at twice the view's
@@ -334,10 +334,6 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `+0C4BB`; the renderer's writes to the listed records, `+0C0F1`; door steps, `Walk::doors`), then
   `+0D39B`. The last side's kind and facing (DS:CB37, CCF8, D808) carry across walks and passes
   (`view::Side`): the screen's walks begin with what the step's began with (`Arena::side_start`).
-- `rrc compare cell --transplant 1` (no feed): every mapped field matches at all ticks
-  compared, and the screen **at all 650 ticks** (the fists from 562, the bite's shake from 567, the punch's
-  blood from 606) (the gate swinging open from 339; the water's walls through
-  it, 319; the rats from 488).
 - The presentation's own state given at a transplant (`[[present]]`, Rrecreate D110): `view_buffer`
   (ACD.EXE+50340), `water_frame`, `near_face_depth` (DS:BAAA, kept across faces and passes).
 - A flat on a raised platform stands on the platform's top (`Cells::box_heights` = `+0FCB9`, shared with the
@@ -421,20 +417,11 @@ read:
 - Hit effects (ported): a state under C0h is a flat's number (`+0C118`): its record's flags (8 unlit, 4 a
   quarter of the depth, 40h scale 200h), the actor's flags 4 awake; flats under `flat_base` are the start-up
   ones (DS:3B08's names: `bloodexp.cfa` is 24, the punch's blood at tick 606). The renderer steps their
-  frames (`+0C241`): the logic's, fed meanwhile.
+  frames (`+0C241`): in the logic, the step's own walk of the view makes them (`view::Found`).
 - Not ported: people's pictures (half pages, +01B93), DFAs (`+0C2CE`), colours remapped (flags 20h,
   `+0953E`), a still flat in the lists (`+0C26E`), the renderer's own steps of a frame or a move, DS:627C's
   list.
 
-### Left to draw (each `unported` where it would be)
+### Left to draw
 
-Creatures (`+0C032`'s per-column lists at DS:D330, `+0C0CE`; `+0A8EF` for a creature's place), animated flats
-(DFA, CFA: `+0D1E8`, `+0C1E0`), a flat's `+09546` rows (record flag 10h) and `+0E37F` (flag 2), the flats in
-the floor's walk (`world_flags` & 20h clear, `+0CFBF`), a chasm's cap seen from under the floor (`+0D17F`),
-the second layer
-(`world_flags` & 4, `+0CA7B`), the weapon, the status bar's redraws, `+05011`'s status text,
-a sliding or rising door's texture (kinds 1 to 3, `+0BAF3`: the texture copied to DS:BA54's scratch moved by
-the open amount, × 200h bytes for 1 (sideways), × 8 rows of each column for 2 (up), × 100h bytes from each
-half for 3 (apart), the rest 0, transparent; DS:CCC2's 4 KB of light tables after it at 1000h, BAF4 =
-1000h), riddles (`+0073A`), a message naming the player (`%`, `+005CF`), the lights' cache (`+0E12E`), the picks
-(`+0C4BB`: the view's click tested against each sprite; the logic gets it as `view_pick` meanwhile).
+What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' src/view.rs src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.

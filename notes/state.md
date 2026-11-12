@@ -105,10 +105,19 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
 - The music (`+22E35`, in the command keys) clears `creature_near` each pass in a dungeon and draws a
   track on a new level.
 
-## Where it stands
+## Clicks and the view's part in the game
 
-`rrc compare cell --transplant 450 --feed map,level.flats,hit_effects`: every mapped field matches at
-all 201 ticks to the session's end (walking, collisions, the mouse, the fists, the attacks and the rat's
-death, the rats' bites, the clock, fatigue, the generator). Still fed: the map (creatures waking take
-their flats out), the flats' animation (the view's) and the hit effects' frames (the renderer's). From
-410 the rats match until the view wakes one again at 446.
+- `src/clicks.rs`: a click in the view (ACD.EXE+289DE: the faced wall, the door with its lock and message box), the
+  view's pick (ACD.EXE+22DBB) and the command keys' action on it (ACD.EXE+1F4AC, +2998C).
+- The 3D view's part in the game is found by walking it in the step as the view does, unpainted
+  (`Arena::view_walks`; `view::Walk` with `Painter::paint` false collects a `view::Found`): the floor half's walk's
+  wakes (applied before the walls' walk: a wake takes the flat off the map), then the walls' walk's door steps
+  (`+0CD89`), wakes (`+0CF96` → `+25F11`), picks (`+0C4BB` → `+22DBB`: `clicks::pick`), the renderer's writes to the
+  records it draws (`+0C0F1`: a creature's look, a hit effect's frames and its end), the faced cell and the door found
+  (`+0B1AD`: `view_faced`, `view_door`); then the camera cell's text (`+0D39B`: `cell_text_shown`,
+  `cell_sound_played`). The last side's kind and facing carry from walk to walk and pass to pass (`side_kind`,
+  `side_direction`, `diagonal_direction`: a pit's face takes the kind a door left, `+0B1AD` then keeps it as a door).
+  The pictures it measures (sprites' sizes for picks) come from the game's files (`textures::picture`,
+  `level_flats`). A message box empties the keyboard's queue with `tick.inputs.write` (D97).
+- `hit_effects` is DS:5F6A. `flat_records` is 790 bytes: past them DS:D0B4 is the renderer's scratch and D0B8 the
+  flats' pictures (`flat_pictures`, ignored).
