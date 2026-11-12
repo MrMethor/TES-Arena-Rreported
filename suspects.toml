@@ -2584,6 +2584,8 @@ at = "ACD.EXE+23E68"
 kind = "uninit"
 what = "96 bytes from ACD.EXE+4FA02"
 sessions = ["mainload"]
+verdict = "changes nothing: what AIL's call 85h is handed from the wrong segment (+23E5B): the sound driver's alone; the port plays the sample from its file"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+25731"

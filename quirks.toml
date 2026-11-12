@@ -24,14 +24,6 @@ provenance = "agent:claude-opus-5-5"
 evidence = "hit-30 compares"
 
 [[quirk]]
-name = "ceiling_skip_fraction"
-at = "ACD.EXE+0D865"
-what = "a stretch of the ceiling filled dark moves the texture on by DS:D754, which +0D86F computes from EDX after +0D865 loaded DX with floor_limit: u's step with its fraction replaced by floor_limit's value, times 40"
-fix = "the stretch moves u on by u's own step, its fraction kept"
-provenance = "agent:claude-opus-5-5"
-evidence = "rrc compare cell --transplant 97: tick 98's ceiling differs by a light step in 26 pixels without it; src/planes.rs Planes::row"
-
-[[quirk]]
 name = "cell_text_kind_from_cell"
 at = "ACD.EXE+00634"
 what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows"
@@ -173,22 +165,6 @@ what = "Spell Shield, 400h and Mirror use DS:1292, the last spell's effects' or 
 fix = "this spell's level"
 provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +2D8A9, +2D91D; no session has them"
-
-[[quirk]]
-name = "sample_format_wrong_segment"
-at = "ACD.EXE+23E68"
-what = "loading a level's samples, +23E5B leaves DS on the file buffer's segment, so +23E68 reads the sample's far pointer (stored at +23E45 through the right DS) and +23E6C the driver's handle from the wrong segment, for AIL's call 85h"
-fix = "reads them through the data segment"
-provenance = "agent:claude-opus-5-5"
-evidence = "the asm: +23E45, +23E5B, +23E68; mainload's tick 10: 4 bytes read at ACD.EXE+4FA02, not the table at DS:44F0, in +23DB7 < read_inf; rrc suspects: 96 bytes nothing wrote"
-
-[[quirk]]
-name = "side_check_lost"
-at = "ACD.EXE+03B73"
-what = "the side check +03D17 (the actor's heading against the way to what its +6 links) sets the carry, and xor ax,ax at +03B73 clears it before the jae: the attack is always given 0 (DS:1298), which nothing reads in play"
-fix = "the attack is given the check's result: DS:1298 is 1 when +03D17 sets the carry (the port's fixed path notes the check, not ported yet)"
-provenance = "agent:claude-opus-5-5"
-evidence = "rrc show ACD.EXE+03B6D --asm; +2AA10 keeps AX at DS:1298, +2AA92 hands it to +2B262, which sets AX at once; notes/state.md"
 
 [[quirk]]
 name = "side_step_own_coordinates"

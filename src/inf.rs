@@ -149,11 +149,8 @@ impl Arena {
         let inf = level_inf(&self.level.file_name);
         self.inf_read(&inf);
         // +23DB7, its samples for the driver: each is loaded, then +23E68 reads its far pointer and +23E6C the driver through
-        // DS still the file buffer's (+23E5B), so what AIL's 85h gets isn't the sample (quirk
-        // `sample_format_wrong_segment`). The driver isn't ported: the port plays a sample from its file either way.
-        if !rrc_runtime::keeps("sample_format_wrong_segment") {
-            crate::unported("a sample formatted for the driver: there's no driver (ACD.EXE+23E68)");
-        }
+        // DS still the file buffer's (+23E5B), so what AIL's 85h gets isn't the sample. The driver isn't ported: the
+        // port plays a sample from its file either way, and the slip changes nothing the game does (Rrecreate D163).
     }
 
     /// `+0EC03` on the INF's text.

@@ -5,10 +5,11 @@ Before anything else, and again whenever your context is summarised, run in this
 - `rrc rules`: the playbook's rules and this port's own (`RULES.md`), as they are written;
 - `rrc status`: where the port stands and the next step.
 
-**The first rule:** every bug of the original is reproduced in the port and has a switch, so that both the bug and
-its fix can be had. Register each the moment it is found (`rrc quirk NAME --at ID --what TEXT --fix TEXT`) and branch
-on it (`rrc_runtime::keeps`). Every one, with no exception: a bug left out or fixed by accident can't be found again
-by any comparison, and can cost the whole port.
+**The first rule:** every bug of the original that changes what the game does is reproduced in the port and has a
+switch, so that both the bug and its fix can be had. Register each the moment it is found (`rrc quirk NAME --at ID
+--what TEXT --fix TEXT`) and branch on it (`rrc_runtime::keeps`). Every one, with no exception: a bug left out or
+fixed by accident can't be found again by any comparison, and can cost the whole port. A bug that changes nothing the
+game does (a value nothing reads, a drawing slip the game goes on the same through) is said so and left.
 
 Then work by the playbook, Rrecreate's `docs/porting.md`: one workflow for every port, in stages, each done when the
 toolkit says so. Where the work stands is what `rrc status` says, never what a note says; `notes/` holds what was

@@ -77,8 +77,8 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   first frame (DS:67CA for kinds 7 to 9); five frames, the fourth tries every actor within 191 units and
   48/512 of the facing, from the view's position (14 units behind the player, `+0A919`).
 - The attack (`+2AA10`): location (word % 20), hit (% 256 against the chance), a critical's percentage
-  (classes with 0x40), damage (the fists' range 2 to 3, + damage bonus). Quirks: the side check's result is
-  lost to an XOR (`+03B6D`, side_check_lost); the immunity and halving checks read creature record 0 (checks_read_record_0).
+  (classes with 0x40), damage (the fists' range 2 to 3, + damage bonus). The side check's result is
+  lost to an XOR (`+03B6D`): it reaches only DS:1298, which nothing reads, so it changes nothing; the immunity and halving checks read creature record 0 (checks_read_record_0).
 - The player's record (DS:01A4) has the creatures' layout; `player_status` is its flags (+0x40D).
 
 ## The clock

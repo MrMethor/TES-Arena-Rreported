@@ -63,7 +63,12 @@ what it changes isn't mapped. Each wants a scenario.
 - `key_overflow_marks_last`: the live keyboard's, in `live.rs`; comparisons don't run it.
 - `resist_last_spell_level`, `spell_drain_no_clamp`: no session has Spell Shield, Mirror or a spell point transfer that
   overflows; read from the code only.
-- `ceiling_skip_fraction`: the renderer's, from before this file.
+
+## Taken out of the register (2026-11-12, Rrecreate D163)
+
+A bug of the original that changes nothing the game does is not registered: `side_check_lost` (a result only DS:1298
+gets, which nothing reads), `ceiling_skip_fraction` (a texture step in the ceiling's drawing, drawn as the original
+does) and `sample_format_wrong_segment` (what the sound driver is handed; the port plays the sample from its file).
 
 ## Where the port gives way instead
 

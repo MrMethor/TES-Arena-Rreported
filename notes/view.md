@@ -221,8 +221,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   floor: the cell under it (FLOR's high byte the texture's segment in the page frame, E0h the first) or
   nothing at or past `floor_limit` (the background shows); the ceiling: DS:CB64's texture (the INF's
   `*CEILING`'s next texture, else +21EE0's, the frame's first), a stretch at the 13th level at both ends (or
-  with no step) filled with 70h and u moved on by DS:D754, which `floor_limit` loaded into DX spoils (quirk
-  `ceiling_skip_fraction`). `*CEILING`'s first number is also the walls' height (`wall_height`, over 32).
+  with no step) filled with 70h and u moved on by DS:D754, which `floor_limit` loaded into DX spoils (drawn
+  so; it changes nothing the game does, so no switch: Rrecreate D163). `*CEILING`'s first number is also the walls' height (`wall_height`, over 32).
 - The compass (command_keys' `+04D7C`, after the view, before `+0A7B4`): with `player_state` & 2000h and not
   `peaceful`, 32 × 7 of SLIDER.IMG (headerless, rows of 289; read whole, `+22B31`) from ((`player_angle` +
   E0h) & 1FFh) >> 1, at (144, 7) in the buffer; then COMPASS.IMG over it (`+05B08`: an IMG's stored pixels at

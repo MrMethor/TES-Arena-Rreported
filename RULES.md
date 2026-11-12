@@ -10,5 +10,5 @@
 - How to work (`docs/porting.md`, "How to work", D77): the analysis first (decompiled code shows how it
   works, not how it runs), outside sources expected but not relied on, the game's files, then runs to
   confirm. Don't play the game to find things; use the whole toolkit.
-- Fidelity first: as identical as possible, quirks and bugs included. Every bug of the original is registered as it's found (`rrc quirk`, `quirks.toml`) and the port branches on `rrc_runtime::keeps` (D18, D74, `docs/porting.md` "Quirks"); a comment or a note alone doesn't count, and nothing departs from the original silently.
+- Fidelity first: as identical as possible, quirks and bugs included. Every bug of the original that changes what the game does is registered as it's found (`rrc quirk`, `quirks.toml`; one that changes nothing is said so and left, the person 2026-11-12, Rrecreate D163) and the port branches on `rrc_runtime::keeps` (D18, D74, `docs/porting.md` "Quirks"); a comment or a note alone doesn't count, and nothing departs from the original silently.
 - Clockwork stays deterministic. Keep working through the plan without stopping to ask; report what holds.

@@ -305,12 +305,9 @@ impl Planes<'_> {
         let (du2, dv2) = (du.wrapping_mul(2), dv.wrapping_mul(2));
         let stretch = (width as u16 >> 3) as usize;
         // A stretch filled dark moves u on by DS:D754, which +0D86F makes from EDX after loading DX with
-        // `floor_limit` (+0D865): u's step with its fraction replaced.
-        let skip_u = if rrc_runtime::keeps("ceiling_skip_fraction") {
-            (((du as u32) & 0xFFFF_0000) | u32::from(self.floor_limit)) as i32
-        } else {
-            du
-        };
+        // `floor_limit` (+0D865): u's step with its fraction replaced, as the original draws it. A drawing slip that
+        // changes nothing the game does (Rrecreate D163).
+        let skip_u = (((du as u32) & 0xFFFF_0000) | u32::from(self.floor_limit)) as i32;
         let skip_u = skip_u.wrapping_mul(stretch as i32);
         let page = |at: usize| self.page.get(at).copied().unwrap_or(0);
         let mut at = start;
