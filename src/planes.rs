@@ -384,6 +384,12 @@ mod tests {
                 y: 0,
                 angle: 0,
             },
+            built: Eye {
+                x: 0,
+                z: 60,
+                y: 0,
+                angle: 0,
+            },
             sines,
             projection: Projection {
                 focal_x: 160,
