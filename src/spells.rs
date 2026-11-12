@@ -245,17 +245,20 @@ impl Arena {
             .collect();
         let mut rows: Vec<u8> = (0..count as u8).collect();
         if count == 1 {
-            // +00B9F: one isn't sorted, and DS:1044 is left as it is: whatever it holds picks the spell (quirk
-            // `single_spell_stale_row`): not ported; the fix takes the one row.
+            // +00B9F: one isn't sorted, and DS:1044 is left as it is: its first byte, whatever the last of the
+            // routines that use the buffer left there (`text_buffer_first`, notes/quirks.md), picks the spell (quirk
+            // `single_spell_stale_row`): the port doesn't keep that byte; the fix takes the one row.
             if rrc_runtime::keeps("single_spell_stale_row") {
                 unported("a single spell: the row taken through DS:1044 as it was (ACD.EXE+00BC3)");
             }
-        }
-        for i in 0..count.saturating_sub(1) {
-            for j in i + 1..count {
-                if before(&names[j], &names[i]) {
-                    names.swap(i, j);
-                    rows.swap(i, j);
+        } else {
+            // +00C36: the rows 0 on written to DS:1044, which the sort swaps with the names.
+            for i in 0..count - 1 {
+                for j in i + 1..count {
+                    if before(&names[j], &names[i]) {
+                        names.swap(i, j);
+                        rows.swap(i, j);
+                    }
                 }
             }
         }

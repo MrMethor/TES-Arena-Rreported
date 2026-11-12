@@ -174,7 +174,7 @@ impl Arena {
                 if let Some(at) = self.status_add(target, new) {
                     self.status_word_set(at + 0x0E, step as u16);
                 }
-                self.interface_stale = true;
+                self.interface.stale = true;
             }
             // +2CE75: paralysis: not race 4 or class 11h; no steps.
             (0x00, 2) => {
@@ -224,7 +224,7 @@ impl Arena {
                         if let Some(at) = self.status_add(target, new) {
                             self.status_word_set(at + 0x0E, step as u16);
                         }
-                        self.interface_stale = true;
+                        self.interface.stale = true;
                     }
                     1 => {
                         if let Some(at) = self.status_add(target, new) {
@@ -280,7 +280,7 @@ impl Arena {
                 } else {
                     self.spell_failed();
                 }
-                self.interface_stale = true;
+                self.interface.stale = true;
             }
             // +2D5AB: Silence: a roll by the level over the target's.
             (0x15, _) => {
@@ -395,7 +395,7 @@ impl Arena {
                     let amount = n.word(0);
                     self.spells.status[at + 0x0E..at + 0x10].copy_from_slice(&amount.to_le_bytes());
                 }
-                self.interface_stale = true;
+                self.interface.stale = true;
             }
             // +2D217: a resistance: how long by the player's level (+1AAh) over +0Ch's, times +1Eh's; how much; the
             // flag and the two words by the sub-effect.
@@ -421,19 +421,19 @@ impl Arena {
                 let most = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
                 let stamina = (got << 6).wrapping_add(r.stamina);
                 r.stamina = stamina.min(most);
-                self.interface_stale = true;
+                self.interface.stale = true;
             }
             (0x0C, 1) => {
                 let amount = self.spell_rolls(n);
                 let r = self.target(target);
                 r.hp = amount.wrapping_add(r.hp).min(r.max_hp);
-                self.interface_stale = true;
+                self.interface.stale = true;
             }
             // +2D4E3: Invisibility.
             (0x0F, _) => {
                 self.target(target).flags2 |= 1;
                 let lasting = n.scaled().wrapping_add(n.word(0));
-                self.interface_stale = true;
+                self.interface.stale = true;
                 self.timer_set(target, 0, lasting);
             }
             // +2D4F3: Levitate: not on the ground in a wall's cell.
@@ -450,7 +450,7 @@ impl Arena {
                 }
                 self.target(target).flags2 |= 0x80;
                 let lasting = n.scaled().wrapping_add(n.word(0));
-                self.interface_stale = true;
+                self.interface.stale = true;
                 self.timer_set(target, 0x1C, lasting);
                 // +284A4: a boat left.
                 if self.flags.world2 & 0x4000 != 0 {
@@ -488,7 +488,7 @@ impl Arena {
                 let amount = n.scaled();
                 self.timer_set(target, 0x2A, amount);
                 self.timer_set(target, 0x28, n.lasting());
-                self.interface_stale = true;
+                self.interface.stale = true;
             }
             // +2D611: Mirror, +2D633: Spell Shield: flags 800h, 1000h; how much and how long.
             (0x17, _) => self.spell_kept(n, target, 0x800, 0x2C),
@@ -625,7 +625,7 @@ impl Arena {
         }
         match target {
             Target::Player => {
-                self.interface_stale = true;
+                self.interface.stale = true;
                 if (self.player.record.hp as i16) <= 0 {
                     unported("the player's death by a spell (ACD.EXE+26B14)");
                 }
@@ -684,7 +684,7 @@ impl Arena {
             played: &mut played,
             cell: self.player.cell,
             status: &mut self.spells.status,
-            interface_stale: &mut self.interface_stale,
+            interface_stale: &mut self.interface.stale,
             timers: &mut self.spells.timers,
         }
         .kill(defender, actor);
@@ -833,7 +833,7 @@ impl Arena {
         let amount = n.scaled().wrapping_add(n.word(0));
         self.timer_set(target, at + 2, amount);
         self.timer_set(target, at, n.lasting());
-        self.interface_stale = true;
+        self.interface.stale = true;
     }
 
     /// `+2D976` and `+2D984`: a roll of the first pair, and of the second by the level.

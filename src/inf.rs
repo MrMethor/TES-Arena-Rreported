@@ -281,8 +281,9 @@ fn keyword_line(text: &mut Text, level: &mut crate::Level, keyword: Keyword, tex
             let n = usize::from(text.next_number(&mut after) & 0xF);
             set(&mut level.box_caps, n);
         }
-        // +0F021: DS:CD06 the number (unmapped: the presentation's).
-        Keyword::Top => {}
+        // +0F021: `top_texture` (DS:CD06) the number's low byte, signed (`cbw`); the texture DS:A86A marked used
+        // (DS:A29D's, as the other keywords' textures: `textures`).
+        Keyword::Top => level.top_texture = text.next_number(&mut after) as u8 as i8 as i16 as u16,
     }
 }
 

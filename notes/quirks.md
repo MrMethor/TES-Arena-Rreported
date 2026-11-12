@@ -45,8 +45,21 @@ what it changes isn't mapped. Each wants a scenario.
 
 ## Not reached by any session, or not ported
 
-- `cell_text_kind_from_cell`, `single_spell_stale_row`, `renderer_moves_by_record`: the kept path is an `unported` note (the
-  original's stale state isn't modelled). `renderer_moves_by_record`'s fix isn't written either: it notes too.
+- `cell_text_kind_from_cell` (reproduced 2026-11-12): with no entry for the cell, `+00628` shows the text `+006BE` last placed
+  (`level_text_place`, DS:7C60, mapped) for the cell's key from 4 on, and for 5 takes the word past `level_texts`; SI is
+  `cell_text_entry` (DS:3D44, mapped). Two cases stay notes: a level with no texts (SI the view's) and cell 3 (BX the
+  view's). No session reaches it: it wants a cell marked for a text whose entry isn't there (a one-time text taken).
+- `single_spell_stale_row`: the kept path is a note. The row is DS:1044's first byte (`text_buffer_first`, ignored), which
+  about ten routines write their texts to: `interface_redraw`'s name (+1650C, a strcpy), the status's time (+01508),
+  the creation's choice box (+13EF9) and name prompt (+17574), the story (+1431E), rest's question (+16140) and status
+  line (+15F99), a place spell's clicks left (+28E12), a key's message (+248B3 on), the save screen's copy (+2603F), the
+  sheet's stats (+12721), the automap's file read (+032FE), light_by_hour outdoors, `+26C83`'s item text, and the spell
+  list's rows (+00C36). Reproducing it means the port keeps that byte through all of them (found with `rrc watch
+  SESSION text_buffer_first`, 2026-11-12); most of their texts aren't made by the port yet.
+- `renderer_moves_by_record`: the kept path is a note, and so is the fix. `+0C29E` moves a record by the words at the
+  sine table's place plus the record's address (DS:B03C + BX, DS:B13C + BX: for people, DS:BAEF on), not its angle's;
+  those are the renderer's and the level's state, which change as it runs (`rrc peek cell` at ticks 1 and 400). It
+  runs for records with a speed and flags & 8 clear (people walking in towns), which the port doesn't have.
 - `key_overflow_marks_last`: the live keyboard's, in `live.rs`; comparisons don't run it.
 - `resist_last_spell_level`, `spell_drain_no_clamp`: no session has Spell Shield, Mirror or a spell point transfer that
   overflows; read from the code only.

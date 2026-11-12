@@ -153,7 +153,7 @@ impl Arena {
             (on, segment),
             new,
         )?;
-        self.interface_stale = true;
+        self.interface.stale = true;
         Some(at)
     }
 
@@ -205,7 +205,7 @@ impl Arena {
         )
         .is_some()
         {
-            self.interface_stale = true;
+            self.interface.stale = true;
         }
     }
 
@@ -214,7 +214,7 @@ impl Arena {
         self.spells.status[at..at + RECORD].fill(0);
         self.spells.status[at + COUNT] = 0xFF;
         self.spells.status[at + KIND] = 0xFF;
-        self.interface_stale = true;
+        self.interface.stale = true;
     }
 
     /// `status_effects_step` (+2EE38): each game minute.

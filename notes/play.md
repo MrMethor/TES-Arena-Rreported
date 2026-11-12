@@ -12,6 +12,10 @@ target/release/arena.exe play --start .rrc/start/cell-0
 ```
 
 - From a dungeon snapshot instead: `rrc start cell --tick N` with N at or after the world's first tick.
+- The keys of the world are the game's actions (`src/actions.rs`, Rrecreate D162): `arena play --actions` lists them
+  with the host's keys that do them, and `arena play --controls FILE` binds them to others (`forward = W, Up`); each
+  still reaches the port as the key the original reads, so play under any controls is the comparisons' program. The
+  screens' keys (a list's arrows, Enter, Esc to leave a screen) and the Shift of Shift M are read as keys.
 - `live.rs` is the original's input handling as `rrc_platform::Live`: the BIOS timer at 18.2 Hz and `world_loop`'s
   wait (past `clock.pass_start`), `keyboard_interrupt` (+0718A: key states, the character queue with its F0h and
   overflow quirks, `key_f0_prefix` and `key_overflow_marks_last`), and the mouse as the driver reports it. Its test

@@ -732,6 +732,22 @@ at = "message_cell"
 field = "level.texts_offset"
 at = "texts_offset"
 
+[[ignore]]
+at = "text_buffer_first"
+note = "a buffer about ten routines format their texts into (notes/quirks.md); the port doesn't keep it, so single_spell_stale_row's kept path is a note"
+
+[[map]]
+field = "level.top_texture"
+at = "top_texture"
+
+[[map]]
+field = "level.text_place"
+at = "level_text_place"
+
+[[map]]
+field = "level.text_entry"
+at = "cell_text_entry"
+
 # The walk's steps (ACD.EXE+0FCF6), whose sounds the presentation makes.
 [[map]]
 field = "steps.from"
@@ -864,3 +880,37 @@ at = "light_block"
 [[map]]
 field = "sight.light_reach"
 at = "light_reach"
+
+[[map]]
+field = "interface"
+at = "interface_state"
+type = "interface_flags"
+note = "bit 80h only: the redraw's trigger; the other bits are the interface's layout, the drawing's"
+
+[[ignore]]
+at = "class_ids"
+note = "static: the port reads it from the program (rrc_runtime::original)"
+
+[[ignore]]
+at = "travel_refusals"
+note = "static texts: the port reads them from the program (rrc_runtime::original)"
+
+[[ignore]]
+at = "automap_buttons"
+note = "static: the port reads it from the program (rrc_runtime::original)"
+
+[[ignore]]
+at = "automap_handlers"
+note = "static: the handlers' addresses, which the port's automap_scroll is"
+
+[[ignore]]
+at = "logbook_empty_text"
+note = "static text: the port reads it from the program (rrc_runtime::original)"
+
+[[ignore]]
+at = "automap_level"
+note = "the automap's own while it shows (the port's automap.level): written as it opens, read as it closes, nothing between"
+
+[[ignore]]
+at = "automap_view"
+note = "a scratch word three routines use for their own, each writing it before reading: the automap's view while it shows (the port's automap.view), the save code's file handles (+2653F), the sheet's entries after the items (cleared at +13048, counted by +1BB46 and +24B6D, read at +135A8): no state between them"

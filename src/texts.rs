@@ -29,13 +29,48 @@ pub struct Found {
 }
 
 /// ACD.EXE+29BF2: the text of the cell at (x, y) in the world (128 a cell).
-pub fn at(level: &Level, x: u16, y: u16) -> Option<Found> {
-    lookup(level, ((y >> 7) & 0xFF) << 8 | ((x >> 7) & 0xFF))
+pub fn at(level: &mut Level, x: u16, y: u16) -> Option<Found> {
+    found_at(level, ((y >> 7) & 0xFF) << 8 | ((x >> 7) & 0xFF))
 }
 
-/// ACD.EXE+29C06: the text of the player's cell, `player_cell` an offset in the map ((y << 8) + x * 2).
-pub fn at_cell(level: &Level, player_cell: u16) -> Option<Found> {
-    lookup(level, player_cell & 0xFF00 | (player_cell & 0xFF) >> 1)
+/// ACD.EXE+29C06's key for the player's cell, `player_cell` an offset in the map ((y << 8) + x * 2): what AX
+/// holds into `+006BE`, and out of it when no entry is the cell's.
+pub fn cell_key(player_cell: u16) -> u16 {
+    player_cell & 0xFF00 | (player_cell & 0xFF) >> 1
+}
+
+/// ACD.EXE+29C06: the text of the player's cell.
+pub fn at_cell(level: &mut Level, player_cell: u16) -> Option<Found> {
+    found_at(level, cell_key(player_cell))
+}
+
+/// `+006BE` as its callers run it: the entry of cell `key`, and `level_text_place` (DS:7C60) where it leaves it.
+fn found_at(level: &mut Level, key: u16) -> Option<Found> {
+    let found = lookup(level, key)?;
+    if let Some(at) = placed(level, &found) {
+        level.text_place = level.texts_offset.wrapping_add(at);
+    }
+    Some(found)
+}
+
+/// Where `+006BE` puts `level_text_place` for what it found, as an offset in the texts: an item 123's text
+/// after its first line (+00727), a riddle's after its first line (+00766), a one-time message's past its `~`
+/// (+007C9), a message's (+007DA). The rest leave it as it was.
+fn placed(level: &Level, found: &Found) -> Option<u16> {
+    match found.kind {
+        3 if found.number == 0x7B => message(level, found).map(|(at, _)| at),
+        5 | 6 => message(level, found).map(|(at, _)| at),
+        4 => {
+            let memory = memory(&level.file_name);
+            let value = level.texts.get(2 * found.entry + 1).copied().unwrap_or(0);
+            let mut at = place(&memory, usize::from(value & 0xFF)) + 1;
+            while memory.get(at - 1).is_some_and(|&b| b != b'\r') {
+                at += 1;
+            }
+            Some(at as u16)
+        }
+        _ => None,
+    }
 }
 
 /// ACD.EXE+006BE: the entry of `level_texts` that is cell `key` (y << 8 | x), the first of
@@ -209,6 +244,15 @@ pub fn message(level: &Level, found: &Found) -> Option<(u16, u16)> {
         6 | 5 => {}
         _ => return None,
     }
+    Some((at as u16, height_in(&memory, at)))
+}
+
+/// `+0065C`: a message's height from where it starts in the level's texts (an offset in them).
+pub fn height(level: &Level, at: u16) -> u16 {
+    height_in(&memory(&level.file_name), usize::from(at))
+}
+
+fn height_in(memory: &[u8], at: usize) -> u16 {
     let mut height = 10u16;
     let mut p = at;
     while let Some(&b) = memory.get(p) {
@@ -223,7 +267,7 @@ pub fn message(level: &Level, found: &Found) -> Option<(u16, u16)> {
             }
         }
     }
-    Some((at as u16, height))
+    height
 }
 
 /// The INF of the level whose MIF is `mif_name` (NUL-ended): the one its `INFO` chunk names, decrypted.

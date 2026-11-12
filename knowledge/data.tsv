@@ -50,6 +50,7 @@ ACD.EXE+3CA16	rest_hours	2	u16	agent:claude-opus-5-5		rest: +15FFF sets the hour
 ACD.EXE+3CA18	rest_mode	1	u8	agent:claude-opus-5-5		rest +15BAB: 1 camping a while (+15EAF each pass), +15BB9: 0 until healed (+15D70 each pass); +15F75 dispatches on it
 ACD.EXE+3CA1B	creature_near		u8	agent		update_actors clears it; update_actor sets it when a creature is within 170 of the view
 ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_actors loads FS from it to read actor.data's record (+0199F, +019C8); a run: segment 6B4E, the rats' records at offsets 0 and 041E (1054) with hp 4/4 and 6/6; prior-art:OpenTESArena save formats (NPCDATA, 1054 bytes)
+ACD.EXE+3CA44	text_buffer_first	1	u8	agent	0.7	the first byte of a 500-byte buffer (+14051 clears 7Dh dwords) many routines use for their own: +17574's box formats its text there, +1431E the story, light_by_hour outdoors a palette colour (+003FE, +0041F, +00470), +26C83 an item's text, +00C36 the spell list's rows; +00BC3 leaves it as the row of a list of one
 ACD.EXE+3CC6C	automap_view	4	i16[2]	agent:claude-opus-5-5	0.8	automap sets it from moved_position's x and +4 (+02D22), the buttons move it by 80h, automap_clamp bounds it; session automap: 0C0Fh,0D1Dh then the up button held 0C9Dh, 0A1Dh. Also +2653F's scratch (the save code's two file handles)
 ACD.EXE+3CC92	spell_level	2	u16	agent:claude-opus-5-5	0.85	spell_effects +2CDDC writes the active spell's level; spell_resisted's Mirror-like 400h (+2D8A9) divides by it, so it reads the last spell's; +2D916 too
 ACD.EXE+3CCD0	scratch_12d0	2	u16	agent:claude-opus-5-5		a word used for their own by +2917C (the stamina's most it recovers to: (DS:1CD + DS:1D2) << 6) and sheet_backdrop
@@ -75,6 +76,7 @@ ACD.EXE+3F26E	digital_dma	2	u16	agent:claude-opus-5-5		+11FAA: the DMA channel o
 ACD.EXE+3F682	message_timer		u8	agent:claude-opus-5-5	0.8	the cell's message's passes left: +00628 sets 40 when the player's cell has a message (kinds 4 to 6), command_keys' +00550 draws it while nonzero and counts down only once the player has left its cell
 ACD.EXE+3F740	message_height		u16	agent:claude-opus-5-5	0.8	the message's height, 10 a line and 10 (+00628's count of CRs, to a line starting with a colon): it is drawn from the view's bottom less this (+00581)
 ACD.EXE+3F742	message_text		u16	agent:claude-opus-5-5	0.8	where the message's text is in the texts' EMS page (+0064F, from the lookup's DS:7C60: past a one-time message's ~)
+ACD.EXE+3F744	cell_text_entry	2	u16	agent	0.7	+00628 stores SI as +006BE left it (+00630): the found entry's place in level_texts (DS:C766 + 4 x the entry), or past the table with none
 ACD.EXE+3F796	picked	28	actor	agent		ACD.EXE+22DBB copies the record of the flat under a click there (rep movsb at +22DED) and points view_pick's DS:CB5E at it; ACD.EXE+2998C acts on it
 ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
@@ -101,6 +103,7 @@ ACD.EXE+43448	pointer		u16[5]	agent:claude-opus-5-5	0.8	the pointer over the 3D 
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
 ACD.EXE+4346C	levitate_phase	2	u16	agent:claude-opus-5-5	0.85	input_frame with world_flags2 & 1: 0 to 7, the place in DS:7A6E's bob added to the height
+ACD.EXE+43660	level_text_place	2	u16	agent	0.8	+00628 copies it into message_text (+0064B) and measures the text there for its height (+0065F): where +006BE's lookup put the text it found (its offset in the texts' EMS page)
 ACD.EXE+4370D	game_number_text	2	u8[2]	agent:claude-opus-5-5		+15391 sets it to the game number's two decimal digits: 3436h ('64') when the PSP's 64K hold no STA= (+153BC), else from the number (+15418); the image has '00'
 ACD.EXE+437B8	missile_count	2	u16	agent:claude-opus-5-5	0.8	missile_launch + 1; missiles_step - 1 as one is gone or stops, + 1 as it bursts
 ACD.EXE+437BA	spell_input_flags	1	u8	agent:claude-opus-5-5	0.7	spell_begin keeps input_flags' low byte here as a spell waits for its click, spell_wait_end puts it back
@@ -193,6 +196,7 @@ ACD.EXE+486CE	floor_limit		u16	agent		floor cells from this on are water or lava
 ACD.EXE+486D0	floor_map_segment		segment	agent		the floor layer's segment (FLOR): +020DC stops a creature at z 0 where the floor's cell is floor_limit or more; position_sub_cell uses it below the floor
 ACD.EXE+486F8	side_direction	2	i16	agent	0.8	the side's facing (+0CC63 sets 0, +0D27A the side, -1 after a moving door's +0D344, -2 a diagonal, 0..3 a raised piece's): +0D27A picks the side's corners by it; kept across walks and passes
 ACD.EXE+486FE	time_of_day		u16	agent		(game_minutes % 1440) * 1024 / 1440 (+016F7): the light's time of day
+ACD.EXE+48706	top_texture	2	u16	agent	0.8	+0F021, the INF's *TOP: the number's low byte, signed (cbw); the cap's texture (DS:D804) of a chasm seen from under the floor (+0D17F) and of a wall's top from above (+0CBEC), drawn by +0CBFF
 ACD.EXE+4879E	flat_records	790		agent	0.8	5 bytes a flat, +3 bit 0 solid (+0FB81 tests [cda1 + 5 * (index + flat_base)]); +0468B sets bit 2 of the first flat_base - 16 at load; 158 of them before DS:D0B4 (the creatures' picture entry, which +0C1D6 writes) and DS:D0B8 (the flats' pictures)
 ACD.EXE+48AB4	flat_pictures	1028		agent	0.7	4 bytes a flat (offset, EMS page): the picture +0C2CE and +0C539 draw for flat number n at D0B8 + 4n; D0B4, n = -1, the creature's +0C0F1 sets from its +11h and side (+0C1D6)
 ACD.EXE+4913D	cell_text_shown	1	u8	agent	0.8	the camera cell's text +0D39B last gave the hook DS:CD52 (+00628); FFh after a cell without an entry

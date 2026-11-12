@@ -1,0 +1,202 @@
+[[sweep]]
+date = "2026-11-12"
+searched = [
+    "the game's file formats (MIF",
+    "INF",
+    "IMG",
+    "CIF",
+    "BSA)",
+    "its wikis' bug and glitch lists",
+    "its patch notes",
+    "its main quest",
+    "its modding tools",
+    "its reimplementations",
+    "the image's strings: 'Copyright (C) 1991",
+    "1992 Miles Design' (AIL 2's drivers) and Borland's C0 'Divide error'",
+    "LZSS and LZHUF's sources",
+]
+none = [
+    "library",
+    "extender",
+]
+provenance = "agent"
+
+[[source]]
+name = "AIL2"
+kind = "sound"
+at = "https://github.com/Tronix286/AIL2"
+covers = [
+    "ail",
+    "xmidi",
+    "opl",
+    "sound-blaster",
+    "digital",
+    "timer",
+    "drivers",
+    "music",
+]
+trust = "John Miles' public-domain release (2000) of AIL V2.14; Arena's drivers are 1991-1992's AIL 2: each routine checked against the run"
+provenance = "agent"
+
+[[source]]
+name = "OpenTESArena"
+kind = "reimplementation"
+at = "https://github.com/afritz1/OpenTESArena"
+covers = [
+    "bsa",
+    "mif",
+    "inf",
+    "img",
+    "cif",
+    "dfa",
+    "cfa",
+    "voc",
+    "xmi",
+    "levels",
+    "renderer",
+    "saves",
+    "creatures",
+    "spells",
+    "items",
+    "text",
+]
+trust = "its own reading of the files and the look; not the original's code paths, rolls or bugs"
+provenance = "agent"
+
+[[source]]
+name = "Recreate"
+kind = "other"
+excluded = "the person: disregarded, not read or used (Rrecreate D66, D69)"
+provenance = "agent"
+
+[[source]]
+name = "UESP"
+kind = "wiki"
+at = "https://en.uesp.net/wiki/Arena:Arena"
+covers = [
+    "classes",
+    "races",
+    "spells",
+    "items",
+    "creatures",
+    "quests",
+    "places",
+    "rest",
+    "saves",
+]
+trust = "names and rules as players saw them; formulas and timings only as the original confirms"
+provenance = "agent"
+
+[[source]]
+name = "arena-tools"
+kind = "tools"
+at = "https://en.uesp.net/wiki/Arena:Files"
+covers = [
+    "bsa",
+    "inf",
+    "img",
+    "template",
+    "saves",
+]
+trust = "ArenaToolBox, ArenaSuite, bsa_f-ex and the save editors: downloads, not read; the person's call"
+provenance = "agent"
+
+[[source]]
+name = "okumura-lzss"
+kind = "compression"
+at = "https://okumuralab.org/~okumura/compression/"
+covers = [
+    "lzss",
+    "lzhuf",
+    "img",
+    "mif",
+]
+trust = "lzss.c (Okumura) and lzhuf.c (Yoshizaki), 1988-89, the codecs the IMG and MIF use"
+provenance = "agent"
+
+[[source]]
+name = "tesa-decomp"
+kind = "other"
+excluded = "the person: disregarded, not read or used (Rrecreate D66, D69)"
+provenance = "agent"
+
+[[source]]
+name = "uesp-bugs"
+kind = "bugs"
+at = "https://en.uesp.net/wiki/Arena:Bugs"
+covers = [
+    "bugs",
+    "rest",
+    "journal",
+    "disease",
+    "maps",
+]
+trust = "each entry a candidate quirk and a session to write; some don't reproduce (its talk page)"
+provenance = "agent"
+
+[[source]]
+name = "uesp-daggerfall-images"
+kind = "formats"
+at = "https://en.uesp.net/wiki/Daggerfall_Mod:Image_formats"
+covers = [
+    "img",
+    "cif",
+    "col",
+    "palette",
+]
+trust = "Daggerfall's IMG and CIF, which Arena's share with differences: check each field"
+provenance = "agent"
+
+[[source]]
+name = "uesp-files"
+kind = "formats"
+at = "https://en.uesp.net/wiki/Arena:Files"
+covers = [
+    "bsa",
+    "inf",
+    "img",
+    "cif",
+    "mif",
+    "saves",
+    "template",
+]
+trust = "the community's readings of the files, and its tools' list"
+provenance = "agent"
+
+[[source]]
+name = "uesp-glitches"
+kind = "bugs"
+at = "https://en.uesp.net/wiki/Arena:Glitches"
+covers = [
+    "bugs",
+    "automap",
+    "repair",
+    "inns",
+]
+trust = "each entry a candidate quirk and a session to write"
+provenance = "agent"
+
+[[source]]
+name = "uesp-main-quest"
+kind = "walkthrough"
+at = "https://en.uesp.net/wiki/Arena:Main_Quest"
+covers = [
+    "quests",
+    "dungeons",
+    "riddles",
+    "places",
+]
+trust = "the route and the dungeons' places: they script sessions"
+provenance = "agent"
+
+[[source]]
+name = "uesp-patch"
+kind = "patches"
+at = "https://en.uesp.net/wiki/Arena:Patch"
+covers = [
+    "versions",
+    "music",
+    "ending",
+]
+trust = "1.07 is the CD's: the music and the ending's differences from the floppies"
+provenance = "agent"

@@ -510,13 +510,11 @@ fn empty_key_queue(tick: &Tick) {
 /// cell becomes FFFFh.
 pub fn cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u16) {
     let Some(found) = texts::at_cell(level, player_cell) else {
-        // No entry: ACD.EXE+006BE leaves AX the cell, which this takes for the kind (quirk `cell_text_kind_from_cell`):
-        // not ported, the text it then shows being DS:7C60's as it was. The fix shows nothing.
-        if rrc_runtime::keeps("cell_text_kind_from_cell") {
-            unported("the player's cell without a text, taken for a kind (ACD.EXE+00634)");
-        }
+        no_cell_text(level, message, player_cell);
         return;
     };
+    // +00630: SI as +006BE left it, the entry's place.
+    level.text_entry = LEVEL_TEXTS.wrapping_add(4 * found.entry as u16);
     let mut kind = found.kind;
     if kind == 3 {
         if found.number != 0x7B {
@@ -546,6 +544,45 @@ pub fn cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u
         level.texts[2 * found.entry] = 0xFFFF;
     }
     message.height = height;
+    message.cell = player_cell;
+}
+
+/// `level_texts`' place in the data segment (DS:C766): `cell_text_entry` is one of its entries'.
+const LEVEL_TEXTS: u16 = 0xC766;
+
+/// `+00628` when no entry of `level_texts` is the player's cell: `+006BE` leaves AX the cell's key and SI past
+/// the table (DS:C766 + 4 x `level_text_count`), and `+00628` takes them for the kind and the entry (quirk
+/// `cell_text_kind_from_cell`): from 4 on, a message of the text `+006BE` last placed (DS:7C60, as it was)
+/// shows, for the cell, and for 5 the word past the table's entries is taken (FFFFh). The fix shows nothing.
+fn no_cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u16) {
+    let count = usize::from(level.text_count);
+    if count == 0 {
+        // +006BE's jcxz goes straight to its stc: SI is what the view's +0D39B left.
+        unported("no entry of level_texts in a level with none: SI the caller's (ACD.EXE+00630)");
+    } else {
+        level.text_entry = LEVEL_TEXTS.wrapping_add(4 * count as u16);
+    }
+    if !rrc_runtime::keeps("cell_text_kind_from_cell") {
+        return;
+    }
+    let key = texts::cell_key(player_cell);
+    match key {
+        0..=2 => return,
+        3 => {
+            unported("cell 3 without a text, taken for an item: BX the caller's (ACD.EXE+00639)");
+            return;
+        }
+        _ => {}
+    }
+    message.timer = 40;
+    message.text = level.text_place;
+    if key == 5 {
+        match level.texts.get_mut(2 * count) {
+            Some(word) if count != 0 => *word = 0xFFFF,
+            _ => unported("cell 5 without a text: [SI] past level_texts written (ACD.EXE+00658)"),
+        }
+    }
+    message.height = texts::height(level, level.text_place.wrapping_sub(level.texts_offset));
     message.cell = player_cell;
 }
 

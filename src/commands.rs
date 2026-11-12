@@ -4,6 +4,9 @@
 //! cell session's tick 17 to 18 is 25 s of it). The joystick, read with them, isn't ported: the session
 //! has none.
 
+use rrc_runtime::actions::Action;
+
+use crate::actions;
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
@@ -13,23 +16,8 @@ use crate::{Flags, Player};
 
 /// Scan codes.
 const KEY_ESC: usize = 0x01;
-const KEY_MINUS: usize = 0x0C;
-const KEY_EQUALS: usize = 0x0D;
-const KEY_R: usize = 0x13;
-const KEY_U: usize = 0x16;
-const KEY_P: usize = 0x19;
-const KEY_A: usize = 0x1E;
-const KEY_S: usize = 0x1F;
-const KEY_L: usize = 0x26;
 const KEY_SHIFT_LEFT: usize = 0x2A;
-const KEY_C: usize = 0x2E;
-const KEY_M: usize = 0x32;
 const KEY_SHIFT_RIGHT: usize = 0x36;
-const KEY_F1: usize = 0x3B;
-const KEY_F2: usize = 0x3C;
-const KEY_F3: usize = 0x3D;
-const KEY_F4: usize = 0x3E;
-const KEY_F8: usize = 0x42;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Keys {
@@ -57,7 +45,7 @@ impl Commands<'_> {
     /// toggled" (DS:8911).
     pub fn first_keys(&mut self, tick: &Tick) -> Option<u16> {
         let mut text = None;
-        if self.key_pressed(tick, KEY_EQUALS) {
+        if self.key_pressed(tick, actions::FASTER) {
             if self.keys.speed == 0 {
                 // A byte decremented below 0 is set back to 0, with no message.
             } else {
@@ -65,7 +53,7 @@ impl Commands<'_> {
                 text = Some(0x8925);
             }
         }
-        if self.key_pressed(tick, KEY_MINUS) {
+        if self.key_pressed(tick, actions::SLOWER) {
             self.keys.speed += 1;
             if self.keys.speed < 10 {
                 text = Some(0x8938);
@@ -73,7 +61,7 @@ impl Commands<'_> {
                 self.keys.speed = 9;
             }
         }
-        if self.key_pressed(tick, KEY_F4) {
+        if self.key_pressed(tick, actions::PIXELATION) {
             self.player.flags ^= 2;
             text = Some(0x8911);
         }
@@ -96,11 +84,11 @@ impl Commands<'_> {
     /// `hotkeys` (ACD.EXE+25520): the first of its keys pressed this pass does its thing; the game menu and the
     /// character sheet are screens the pass waits in.
     pub fn hotkeys(&mut self, tick: &Tick) -> Hotkey {
-        if self.key_pressed(tick, KEY_ESC) || self.joystick_button(0x20) {
+        if self.key_pressed(tick, actions::MENU) || self.joystick_button(0x20) {
             return Hotkey::Menu;
         }
         // A, or the joystick's first button: ready the weapon or put it away, as the crossed swords.
-        let ready = if self.key_pressed(tick, KEY_A) {
+        let ready = if self.key_pressed(tick, actions::READY) {
             true
         } else if self.read_joystick() & 1 != 0 {
             while self.read_joystick() & 1 != 0 {}
@@ -113,18 +101,18 @@ impl Commands<'_> {
             self.weapon.frame = 0x1E;
             return Hotkey::None;
         }
-        if self.key_pressed(tick, KEY_C) {
+        if self.key_pressed(tick, actions::CAST) {
             // +2568D: cast_spell unless player_flags & 8 (none to cast).
             if self.player.flags & 8 == 0 {
                 return Hotkey::Cast;
             }
-        } else if self.key_pressed(tick, KEY_P) {
+        } else if self.key_pressed(tick, actions::STEAL) {
             return Hotkey::Steal;
-        } else if self.key_pressed(tick, KEY_S) {
+        } else if self.key_pressed(tick, actions::STATUS) {
             return Hotkey::Status;
-        } else if self.key_pressed(tick, KEY_U) {
+        } else if self.key_pressed(tick, actions::USE) {
             return Hotkey::Use;
-        } else if self.key_pressed(tick, KEY_M) || self.joystick_button(0x10) {
+        } else if self.key_pressed(tick, actions::MAP) || self.joystick_button(0x10) {
             let shift = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key);
             if shift(KEY_SHIFT_LEFT, "ACD.EXE+255B3") | shift(KEY_SHIFT_RIGHT, "ACD.EXE+255B6") != 0
             {
@@ -132,14 +120,14 @@ impl Commands<'_> {
             } else {
                 return Hotkey::Automap;
             }
-        } else if self.key_pressed(tick, KEY_F1) || self.joystick_button(8) {
+        } else if self.key_pressed(tick, actions::SHEET) || self.joystick_button(8) {
             return Hotkey::Sheet;
-        } else if self.key_pressed(tick, KEY_F8) {
+        } else if self.key_pressed(tick, actions::COMPASS) {
             // The compass (ACD.EXE+04D7C draws it).
             self.player.state ^= 0x2000;
-        } else if self.key_pressed(tick, KEY_L) {
+        } else if self.key_pressed(tick, actions::LOGBOOK) {
             return Hotkey::Logbook;
-        } else if self.key_pressed(tick, KEY_R) {
+        } else if self.key_pressed(tick, actions::REST) {
             return Hotkey::Rest;
         }
         Hotkey::None
@@ -147,10 +135,10 @@ impl Commands<'_> {
 
     /// `command_keys` after `hotkeys` (ACD.EXE+0495A): F2 and F3.
     pub fn function_keys(&mut self, tick: &Tick) {
-        if self.key_pressed(tick, KEY_F2) {
+        if self.key_pressed(tick, actions::WHERE) {
             unported("F2: the player's cell as a message (ACD.EXE+04964)");
         }
-        if self.key_pressed(tick, KEY_F3) {
+        if self.key_pressed(tick, actions::F3) {
             unported("F3: DS:05E4's bits 1 and 2, and a message (ACD.EXE+0499B)");
         }
     }
@@ -178,7 +166,10 @@ impl Commands<'_> {
     }
 
     /// `key_pressed` (ACD.EXE+259D8): the key is down and wasn't reported since it went down.
-    fn key_pressed(&mut self, tick: &Tick, key: usize) -> bool {
+    fn key_pressed(&mut self, tick: &Tick, action: &Action) -> bool {
+        let Some(key) = action.key() else {
+            return false;
+        };
         if tick.inputs.at_site("ACD.EXE+259DD").u8_at("key_down", key) == 0 {
             self.keys.seen[key] = 0;
             return false;

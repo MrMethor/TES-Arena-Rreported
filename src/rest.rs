@@ -442,7 +442,7 @@ impl Arena {
 
     /// `+15C41`: the rest ended: the interface drawn again (DS:0D39 | 80h), `peaceful`, the hours and the passes 0.
     fn rest_end(&mut self) {
-        self.interface_stale = true;
+        self.interface.stale = true;
         self.level.peaceful = 0;
         self.resting.hours = 0;
         self.resting.passes = 0;
@@ -500,7 +500,7 @@ impl Arena {
         }
         r.hp = cx;
         if r.hp <= r.max_hp / 10 {
-            self.interface_stale = true;
+            self.interface.stale = true;
         }
         let most = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
         let per = ((u32::from(most) * u32::from(hours)) / 1000) as u16;

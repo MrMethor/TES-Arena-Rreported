@@ -7,6 +7,9 @@
 //! the arrow keys (with Ctrl, strafing), the mouse zones and their movers, walking, turning and
 //! strafing, collisions (`collision.rs`) and the floor (`floor.rs`). Not yet: jumping.
 
+use rrc_runtime::actions::Action;
+
+use crate::actions;
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
@@ -28,12 +31,6 @@ const TURN_RIGHT: u16 = 0x6FA;
 const STRAFE_LEFT: u16 = 0x5FE;
 const STRAFE_RIGHT: u16 = 0x651;
 
-/// Scan codes in `key_down`.
-const KEY_UP: usize = 72;
-const KEY_DOWN: usize = 80;
-const KEY_LEFT: usize = 75;
-const KEY_RIGHT: usize = 77;
-const KEY_CTRL: usize = 29;
 
 /// The sine table: sin(a) for a in 0..640 (512 a turn, 32767 = 1); cos(a) is sine(a + 128).
 const SINE_TABLE: u32 = 0x46A3C;
@@ -343,33 +340,33 @@ impl Walker<'_> {
         let held = self.movement.buttons;
         self.movement.buttons = 1;
         // Each key as its own instruction read it: a key pressed during the pass is seen by the reads after.
-        let down = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
-        if down(KEY_UP, "ACD.EXE+286ED") {
+        let down = |action: &Action, site: &str| action.held(tick.inputs.at_site(site).bytes("key_down"), 0);
+        if down(actions::FORWARD, "ACD.EXE+286ED") {
             self.movement.input_flags |= 0x2000;
             let y = std::mem::replace(&mut self.mouse.y, 0);
             self.move_forward();
             self.mouse.y = y;
             self.movement.key_mover = MOVE_FORWARD;
-        } else if down(KEY_DOWN, "ACD.EXE+28713") {
+        } else if down(actions::BACK, "ACD.EXE+28713") {
             self.movement.input_flags |= 0x2000;
             let y = std::mem::replace(&mut self.mouse.y, 0x90);
             self.move_back();
             self.mouse.y = y;
             self.movement.key_mover = MOVE_BACK;
         }
-        if down(KEY_LEFT, "ACD.EXE+28737") {
+        if down(actions::TURN_LEFT, "ACD.EXE+28737") {
             self.movement.input_flags |= 0x2000;
             let x = std::mem::replace(&mut self.mouse.x, 0);
-            if down(KEY_CTRL, "ACD.EXE+2873E") {
+            if down(actions::SIDESTEP, "ACD.EXE+2873E") {
                 self.strafe_left();
             } else {
                 self.turn_left();
             }
             self.mouse.x = x;
-        } else if down(KEY_RIGHT, "ACD.EXE+28777") {
+        } else if down(actions::TURN_RIGHT, "ACD.EXE+28777") {
             self.movement.input_flags |= 0x2000;
             let x = std::mem::replace(&mut self.mouse.x, 0x13C);
-            if down(KEY_CTRL, "ACD.EXE+2877E") {
+            if down(actions::SIDESTEP, "ACD.EXE+2877E") {
                 self.strafe_right();
             } else {
                 self.turn_right();

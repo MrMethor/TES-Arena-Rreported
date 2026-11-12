@@ -73,7 +73,7 @@ impl Arena {
                 Polled::Closed => {
                     // +25767: DS:0D39 | 80h, for `interface_redraw`.
                     self.logbook = None;
-                    self.interface_stale = true;
+                    self.interface.stale = true;
                     return true;
                 }
             }

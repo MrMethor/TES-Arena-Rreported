@@ -150,3 +150,11 @@ fields = [
     { offset = 12, size = 2, name = "unknown", type = "u16" },
     { offset = 14, size = 4, name = "size", type = "u32" },
 ]
+
+[[bits]]
+name = "interface_flags"
+size = 1
+provenance = "agent:claude-opus-5-5"
+fields = [
+    { bit = 7, name = "stale", type = "bool" },
+]

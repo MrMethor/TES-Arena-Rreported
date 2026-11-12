@@ -14,6 +14,7 @@
 //! world's pass stops where the screen opens, each click tick is one poll, and the pass goes on from there
 //! when the screen closes (`Modal`, `Rest`). A transplant is from a `play` tick.
 
+mod actions;
 mod attack;
 mod attributes;
 mod automap;
@@ -225,11 +226,11 @@ struct Arena {
     /// The rest's screens (CAMP OPTIONS, the hours' editor), while they are open: the port's own, unmapped.
     #[serde(default)]
     camp: Option<rest::Camp>,
-    /// DS:0D39's bit 80h: a screen closed over the interface (`logbook_key`, +25767), so `interface_redraw` in
-    /// the pass's command keys (+04C83) finds DS:0D39 unlike its copy DS:1011 and draws it again. The port's
-    /// own, unmapped.
+    /// `interface_state` (DS:0D39): its bit 80h, a screen closed over the interface (`logbook_key`, +25767), so
+    /// `interface_redraw` in the pass's command keys (+04C83) finds DS:0D39 unlike its copy DS:1011 and draws it
+    /// again. Mapped (`interface_flags`); its other bits, the interface's layout, are the drawing's.
     #[serde(default)]
-    interface_stale: bool,
+    interface: InterfaceFlags,
     /// The screen the pass began in (a screen's tick): the scene's, unmapped.
     #[serde(default)]
     began: Modal,
@@ -293,6 +294,13 @@ struct Arena {
 }
 
 /// The program's stage, before the world: from power-on, its main menu.
+/// `interface_state`'s bits the logic keeps (knowledge/types.toml, `interface_flags`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InterfaceFlags {
+    /// Bit 80h: the interface is drawn again at the next `interface_redraw` (+04DD6), which clears it.
+    pub stale: bool,
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum Stage {
     /// The main menu (`+010C9`): its screen of buttons.
@@ -618,6 +626,16 @@ struct Level {
     locks_held: u8,
     /// `texts_offset`: where the level's texts start in their EMS page.
     texts_offset: u16,
+    /// `top_texture` (DS:CD06): the INF's `*TOP` number (+0F021), the texture of a chasm's cap seen from under the
+    /// floor (+0D17F) and of a wall's top seen from above (+0CBEC).
+    #[serde(default)]
+    top_texture: u16,
+    /// `level_text_place` (DS:7C60): where the last text `+006BE` placed starts in the texts' EMS page.
+    #[serde(default)]
+    text_place: u16,
+    /// `cell_text_entry` (DS:3D44): the entry of `level_texts` `+00628` was left at (DS:C766 + 4 an entry).
+    #[serde(default)]
+    text_entry: u16,
     /// `level_light_count`: the level's lights (DS:BC90), which the view's light takes those near the camera
     /// of (+0E12E).
     light_count: u16,
@@ -1188,7 +1206,7 @@ impl Arena {
             played: &mut played,
             status: &mut self.spells.status,
             saved: &mut self.saved,
-            interface_stale: &mut self.interface_stale,
+            interface_stale: &mut self.interface.stale,
             broken: &mut self.broken_item,
         }
         .update_actors();
@@ -1252,6 +1270,7 @@ impl Arena {
             box_sides: &self.level.box_sides,
             floor_limit: self.level.floor_limit,
             chasm_walls: &self.level.chasm_walls,
+            top_texture: self.level.top_texture,
             distance: self.sight.distance,
             flags: self.flags.world,
             flags2: self.flags.world2,
@@ -1414,7 +1433,7 @@ impl Arena {
             random: &mut self.random,
             played: &mut played,
             status: &mut self.spells.status,
-            interface_stale: &mut self.interface_stale,
+            interface_stale: &mut self.interface.stale,
             timers: &mut self.spells.timers,
         }
         .weapon(tick);
@@ -1499,7 +1518,7 @@ impl Arena {
             actors: &self.actors,
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             spell_timers: &mut self.spells.timers,
-            interface_stale: &mut self.interface_stale,
+            interface_stale: &mut self.interface.stale,
             status_due: &mut self.status_due,
         }
     }
@@ -1837,7 +1856,7 @@ impl Arena {
         self.missiles.lights_quiet();
         self.shake.advance(self.flags.world2);
         // +04C83: the interface drawn again if a screen closed over it.
-        if std::mem::take(&mut self.interface_stale) {
+        if std::mem::take(&mut self.interface.stale) {
             self.interface_redraw(tick);
         }
         Commands {
@@ -2156,6 +2175,7 @@ fn view_cells<'a>(
         box_sides: &level.box_sides,
         floor_limit: level.floor_limit,
         chasm_walls: &level.chasm_walls,
+        top_texture: level.top_texture,
         distance: sight.distance,
         flags: flags.world,
         flags2: flags.world2,

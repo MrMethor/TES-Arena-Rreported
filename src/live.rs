@@ -70,6 +70,8 @@ impl Live for Arena {
     /// The program draws its pointer into its screen (`+05458`, `+077EC`): the host's is hidden (Rrecreate D142).
     const OWN_POINTER: bool = true;
     const QUIRKS: &'static str = include_str!("../quirks.toml");
+    /// The game's actions in the world (`actions.rs`, Rrecreate D162): `arena play --controls FILE` binds them.
+    const ACTIONS: &'static [rrc_runtime::actions::Action] = crate::actions::ACTIONS;
 
     /// The driver's pointer, its x halved (mode 13h's 640 across): the host's cursor is kept there (Rrecreate D145).
     fn pointer(&self, devices: &Devices) -> Option<(i32, i32)> {

@@ -1244,6 +1244,8 @@ pub struct Cells<'a> {
     /// `floor_limit`: floor cells from it on are chasms (dry, water, lava), and their walls' textures.
     pub floor_limit: u16,
     pub chasm_walls: &'a [u8],
+    /// `top_texture` (DS:CD06): a chasm's cap seen from under the floor, a wall's top from above.
+    pub top_texture: u16,
     pub distance: u16,
     pub flags: u16,
     pub flags2: u16,
@@ -1571,7 +1573,9 @@ impl<'a, 'b> Walk<'a, 'b> {
             let word = self.cells.word(at);
             let [lo, hi] = word.to_le_bytes();
             if self.eye.camera.z < 0 && word as i16 > 0 && lo == hi {
-                crate::unported("a chasm's cap seen from under the floor (+0D17F)");
+                // +0D17F: the chasm's cap seen from under the floor: at 0, from below, its texture `top_texture`.
+                self.cap_texture = self.cells.top_texture;
+                self.cap(0, true);
             }
             return;
         }
