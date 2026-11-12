@@ -434,6 +434,15 @@ back at 60: tick 198's pass built them at 80, which tick 199's frame shows. Also
 (+0A523) and a save's (+0AA54). The port keeps them as `Tables` (the presentation's, unmapped; a transplant takes the
 camera's) and draws from them as the pass began. The dungeon matches to tick 208 since.
 
+### The dungeon's tick 209: inside the water's chasm (open, 2026-11-12)
+
+The eye at -20 (`moved_position` 310AECFFC00F at tick 208), in the water's chasm. The original draws a band of stone
+across the view (rows 17 to 98, `rrc compare dungeon --transplant 1`, `screen-209.png`); the port leaves it dark but
+for a part. Its pixel at (317, 17) is a cell's side (+0B835, through +0BBB6 < +0AB37: the walls' walk) written twice,
+2Dh (+0B91F) then 29h (+0B947); the port draws the first only. Likely the chasm's own sides seen from inside it
+(the camera's cell and its neighbours from 0 down, at twice the distance, `Walk::walls` with the camera under the
+floor). Next: `rrc pass dungeon --tick 209 --in ACD.EXE+0C923 --functions` against the port's walk.
+
 The chasm's cap seen from under the floor (+0D17F) is drawn now: at 0, from below, with `top_texture` (DS:CD06, the
 INF's `*TOP`).
 
