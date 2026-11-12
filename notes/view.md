@@ -439,9 +439,13 @@ camera's) and draws from them as the pass began. The dungeon matches to tick 208
 The eye at -20 (`moved_position` 310AECFFC00F at tick 208), in the water's chasm. The original draws a band of stone
 across the view (rows 17 to 98, `rrc compare dungeon --transplant 1`, `screen-209.png`); the port leaves it dark but
 for a part. Its pixel at (317, 17) is a cell's side (+0B835, through +0BBB6 < +0AB37: the walls' walk) written twice,
-2Dh (+0B91F) then 29h (+0B947); the port draws the first only. Likely the chasm's own sides seen from inside it
-(the camera's cell and its neighbours from 0 down, at twice the distance, `Walk::walls` with the camera under the
-floor). Next: `rrc pass dungeon --tick 209 --in ACD.EXE+0C923 --functions` against the port's walk.
+2Dh (+0B91F) then 29h (+0B947); the port draws the first only. The second write is a pit's side
+(+0D0A1 < +0C9FF < +0C980 < +0C923: the walls' walk, with the camera under the floor). Not its heights: `+0C9FF` sets
+DS:D7AC.. to -2 and 62h before calling it (+0CAEB), and `+0D0A1` sets them again after its first side, as the port
+has it (tried otherwise: tick 2 differed). In tick 209's pass the original calls `+0D0A1` 1599 times and draws 186
+sides (+0D27A; `rrc pass dungeon --tick 209 --in ACD.EXE+0D0A1 --functions`). Next: the port's count of the pit
+sides it draws there (a temporary log), to see which it leaves out; a side within the eye's own cell, nearer than
+the quads' near limit, is the first suspect.
 
 The chasm's cap seen from under the floor (+0D17F) is drawn now: at 0, from below, with `top_texture` (DS:CD06, the
 INF's `*TOP`).
