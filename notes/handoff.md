@@ -283,7 +283,8 @@ In `RULES.md`, which `rrc rules` prints at every session's start and after every
   keyboard's queue with `tick.inputs.write` (D97).
 - `src/wake.rs`: creatures woken from the view's flats (+25F11 → +1A314: the record rolled from its race's
   tables, +1A62E, +150DF; the loot, +24FA6, an item +25164 checked by +190B2; the actor placed, +25D0A, its
-  cell by +01B19's random tries). Quirks kept: a woken actor's speed is read from the floor map (FS left
+  cell by +01B19's random tries). Quirks kept (woken_speed_from_floor, speeds_by_count, fight_bonus_fifty,
+  flat_back_last_woken): a woken actor's speed is read from the floor map (FS left
   there), the speeds' pass (+23A65, main.rs `speeds`) covers only as many enemy slots as there are active
   enemies, every made creature's fight bonus is 50, a flat put back is the last woken one's (+025CE).
 - `src/movement.rs` (input frame, movers, walking), `collision.rs` (collide, the 16 x 16 sub-cell grid, a
@@ -299,7 +300,7 @@ In `RULES.md`, which `rrc rules` prints at every session's start and after every
 - Static tables come from the original program through `rrc_runtime::original::program()` (D82), at their
   image offsets (the sine table at +46A3C, the movement zones, collision shapes, combat tables).
 - `knowledge/` (functions.tsv, data.tsv, types.toml, ticks.toml) is what `rrc` knows; `notes/state.md` is
-  what each subsystem does, its quirks and how it was found.
+  what each subsystem does, its quirks (registered: `rrc quirk`) and how it was found.
 
 ## How to work (the loop that got here)
 
@@ -317,7 +318,7 @@ In `RULES.md`, which `rrc rules` prints at every session's start and after every
    existing type need no new recording), then `rrc record cell` when new data items were named: seconds when
    they are all in the data segment (it reads the memory the last recording kept, D92), else 4 to 8 minutes
    (run it in the background).
-5. Port the function faithfully, with its quirks; compare again. Feed what isn't ported (`--feed`, D84) and
+5. Port the function faithfully, with its quirks (each registered: `rrc quirk`); compare again. Feed what isn't ported (`--feed`, D84) and
    remove it from the list once it is.
 6. Commit the port; fix toolkit gaps in Rrecreate (decision, docs, tests, push).
 
@@ -395,7 +396,7 @@ game menu opens.
 
 `src/live.rs` is the original's input handling as `rrc_platform::Live`: the BIOS timer at 18.2 Hz and
 `world_loop`'s wait (past `clock.pass_start`), `keyboard_interrupt` (+0718A: key states, the character queue with
-its F0h and overflow quirks), and the mouse as the driver reports it.
+its F0h and overflow quirks, key_f0_prefix and key_overflow_marks_last), and the mouse as the driver reports it.
 
 **Sound (2026-11-03, Rrecreate D121):** the digitized sounds are the port's (`src/sound.rs`): `play_sound`
 (+23BCA) by the level's INF `@SOUND` list (a sound's number to its VOC) or, for 20h, the creatures' list

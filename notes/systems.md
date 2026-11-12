@@ -141,7 +141,7 @@ Prior art: OpenTESArena `WorldMapUiState`, `ProvinceMapUiState`.
 `logbook_show` (+27EB8): opens `LOG.<save_slot>` (`logbook_file_name` +28013: two decimal digits) in the
 running game's folder; missing or empty, "Your logbook is empty." (DS:78EF) at A0h,64h. Its loop
 (`logbook_poll` +2802C, sync point `logbook_wait` at +28032): the joystick's mouse, update_mouse with the
-buttons it had ORed in (a click stays down: a quirk the port keeps), the pointer, the screen; it closes on the
+buttons it had ORed in (a click stays down: quirk logbook_click_stays), the pointer, the screen; it closes on the
 joystick's button 20h, Esc (+2805D) or the buttons down on the bar's right (x 107h-127h, y B4h-C3h); the bar's
 left (25h-4Ch) is More... (+280A2: with no entries, nothing). Closing: the palette black, the screen back,
 DS:0D39 | 80h (`interface_state`), so `command_keys` +04C83 runs `interface_redraw` in the same pass: the
@@ -289,7 +289,7 @@ Records: 85 bytes (prior art: OpenTESArena `ArenaTypes::SpellData`): params 6 x 
 +26h, flags +27h, effects +29h, sub-effects +2Ch, attributes +2Fh, cost +32h, name +34h. `+2A381` reads SPELLSG to
 3276:0 (128) and SPELLS to 3276:2A80 (32); a number's bit 7 picks the player's own.
 - `cast_spell` (+2598A): the list `spell_choose` (+2A2FB) sorted by name (+00B9C; **one spell isn't sorted and DS:1044
-  stays as it was, whatever it holds picks the spell**: a quirk, noted, not ported), in `panel_list` (+25B18, spec
+  stays as it was, whatever it holds picks the spell**: quirk single_spell_stale_row, its kept path not ported yet), in `panel_list` (+25B18, spec
   DS:5AF4, the panel's own rows at +37h and thumb at +4Dh, which is why the port swaps `list` and `panel_list`).
 - `cast` (+2A40F): DS:05BE & 200h "Silence..."; **the cost is record +32h / (level + 1)**; "Not enough spell
   points..."; `spell_begin` (+29DEA): a record of `active_spells` (DS:7F86, 8 of 16h). No target (+24h 0 or less, flags
@@ -325,12 +325,13 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
 - `status_records` (DS:0660, 16 of 3Ch, in the save's block; `status_effects.rs` has the layout): attributes raised, health
   over time, poisons and diseases. `status_add` +2ECD2, stepped each game minute (+2EE38). Their +2EDD2 message (DS:1405)
   isn't drawn; +2F0F6 frees one.
-- **Quirk:** a cure's status text tests DX for the player's record after the roll's division has left a remainder in it,
+- **Quirk spell_chance_no_text:** a cure's status text tests DX for the player's record after the roll's division has left a remainder in it,
   so no cure ever shows one.
 - `+2826D`: while `view_click_modes`' third (Open's chance) is set, "Pick spell target." stays up (`status_timer` FFFEh).
 - On enemies too now: 00h (disease, poison, paralysis, curse), 01h (burns), 04h, 09h (Volendrung), 0Dh (Leech, Lifesteal,
   Spell Drain), 15h (Silence). Status records hold the record they're on by a far pointer: `creature_segment`.
-- **Quirks kept:** `+2D947`'s text tests DX where a record's offset belongs: none ever shows. `+2D9BE`'s second period is
+- **Quirks kept** (spell_chance_no_text, status_second_from_dx, poison_period_element, burn_numbers_left_over,
+  leech_toward_base, enemy_timers_one_low): `+2D947`'s text tests DX where a record's offset belongs: none ever shows. `+2D9BE`'s second period is
   the multiplication's high word. Poison's and burns' record period is the element (BX popped), burns' length FFFFh (CX left
   by `+2A93F`). Attribute leeches (`+2D49C`) move toward the *base* attribute: nothing moves from it. `+2D769` moves DI only
   when flags2 isn't 0: with the player's 0, enemies' timers are read one record lower than `+2D7B0` set them, so a creature's
@@ -343,7 +344,7 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
   means (3276:47D2). It isn't modelled: the allocator of that cache would be.
 - A disease (`disease_on`, +2F143): 3 (DS:8BE8) last 3 to 17 x 5A0h minutes, the rest go on (mode FFFBh); the record's kind is
   its number; its steps at the places of 3276:78B0's list. From a spell on the player: below 14, of a table of 13 (the 14th
-  the byte after it, 4Fh: a bug). From a bite (`+2AE0C`): the race's list (DS:82BB, DS:82BF); `+18D89`'s category 4 never
+  the byte after it, 4Fh: quirk disease_table_overrun). From a bite (`+2AE0C`): the race's list (DS:82BB, DS:82BF); `+18D89`'s category 4 never
   matches, so armour never protects.
 - A kill clears the level-up's flag at the next minute (`level_check`, +26B38: `+26B93` by the class's number, 3276:47AE);
   a new level (+26B50, its screen +12974) isn't ported.

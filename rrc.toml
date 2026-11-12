@@ -3,6 +3,7 @@ name = "arena"
 title = "The Elder Scrolls: Arena"
 
 [port]
+scope = ["*"]
 imports = false
 # The port (src/main.rs); rrc compare runs it with `run` and its options.
 command = ["cargo", "run", "--quiet", "--release", "--"]

@@ -59,7 +59,7 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   11 sub-cells toward it (13 for creatures), so walls keep the player 40 units off. Walls are full squares,
   closed doors too, flats a diamond if their record (`flat_records` + `flat_base`) says solid, `Dxxx` the
   diagonals. The tables are static (`collision_neighbours`, `collision_shapes`).
-- Quirk: `creature_in_cell` reads AX and BX as the previous test left them, so only the first candidate is
+- Quirk collision_stale_registers: `creature_in_cell` reads AX and BX as the previous test left them, so only the first candidate is
   checked against the creatures (the port keeps it).
 - A wall in `exit_walls` changes the level; one in `special_walls`, faced (`+0F913`), acts (`cb6a`).
 
@@ -78,15 +78,15 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   48/512 of the facing, from the view's position (14 units behind the player, `+0A919`).
 - The attack (`+2AA10`): location (word % 20), hit (% 256 against the chance), a critical's percentage
   (classes with 0x40), damage (the fists' range 2 to 3, + damage bonus). Quirks: the side check's result is
-  lost to an XOR (`+03B6D`); the immunity and halving checks read creature record 0.
+  lost to an XOR (`+03B6D`, side_check_lost); the immunity and halving checks read creature record 0 (checks_read_record_0).
 - The player's record (DS:01A4) has the creatures' layout; `player_status` is its flags (+0x40D).
 
 ## The clock
 
 - `game_minutes` + 1 when `timer_count` is 90 past `minute_start` (`+04BB9`, in the command keys after the
   weapon); split into `game_date` (`+01570`), each changed part running its event. The minute's (`+01644`):
-  fatigue (stamina -11), `minute_timers`; the auras' check measures monsters' own coordinates (a quirk:
-  never in range); random encounters wait while enemies are active (`active_enemies`).
+  fatigue (stamina -11), `minute_timers`; the auras' check measures monsters' own coordinates (quirk
+  aura_own_coordinates: never in range); random encounters wait while enemies are active (`active_enemies`).
 - Creatures wake from flats the 3D view draws: `+25F11`, for each creature flat drawn within 800 units
   and on the level's list (DS:C954), spawns an actor (`+1A314`).
 
@@ -97,7 +97,7 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   and one pass in eight starts an attack whose frame 10 bites), the range check (800), the animation
   (one in 32 an idle sound), the side the viewer sees into the state. Then the ambient sound's draw.
 - `move_actor` steps twice the speed along the heading through `collide` in creature mode (DS:E3A1: 13
-  sub-cells); stuck, it tries 100/512 to either side and picks by the candidates' own coordinates (a quirk).
+  sub-cells); stuck, it tries 100/512 to either side and picks by the candidates' own coordinates (quirk side_step_own_coordinates).
 - The bite (`+2AAE8`): the same hit roll with the player defending (the week's bonus, class C9h's cut to
   an eighth times level + 1, at least 51), the rat's damage `damage_low` + word % range, a 5% disease roll.
 - Creatures wake from flats the 3D view draws (`+25F11`) and go back into them beyond 800 (`+025CE`):

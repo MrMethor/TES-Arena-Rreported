@@ -1,0 +1,16 @@
+# arena: a port made with Rrecreate
+
+Before anything else, and again whenever your context is summarised, run in this folder:
+
+- `rrc rules`: the playbook's rules and this port's own (`RULES.md`), as they are written;
+- `rrc status`: where the port stands and the next step.
+
+**The first rule:** every bug of the original is reproduced in the port and has a switch, so that both the bug and
+its fix can be had. Register each the moment it is found (`rrc quirk NAME --at ID --what TEXT --fix TEXT`) and branch
+on it (`rrc_runtime::keeps`). Every one, with no exception: a bug left out or fixed by accident can't be found again
+by any comparison, and can cost the whole port.
+
+Then work by the playbook, Rrecreate's `docs/porting.md`: one workflow for every port, in stages, each done when the
+toolkit says so. Where the work stands is what `rrc status` says, never what a note says; `notes/` holds what was
+learned about the game and why. A session of work ends with `rrc check` passing and a commit. The game's files are
+never committed, nor anything extracted from them.

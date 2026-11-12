@@ -1,7 +1,7 @@
-# The original's bugs and their switches
+# The original's bugs and their switches (`rrc quirk`, `quirks.toml`)
 
 The register is `quirks.toml`; `rrc quirk` lists each with the port's code that branches on it. This file says how far each
-switch has been checked, which the register doesn't. A comparison keeps every quirk, so it says nothing of a fix's code:
+switch has been checked (now also `shown` in `quirks.toml`, Rrecreate D160). A comparison keeps every quirk (`rrc quirk`), so it says nothing of a fix's code:
 only `rrc compare SESSION --fix NAME` (Rrecreate D149) runs it. A player flips one with `arena play ... --fix NAME`
 (repeatable; a name not in `quirks.toml` is refused). Saves don't record which are on, and there's no menu: Rrecreate's M7.
 
@@ -27,7 +27,7 @@ With `rrc compare SESSION --transplant 1 --fields --fix NAME` (`cell` without th
 
 ## Tried: no difference, so the fix's code isn't shown to work
 
-The kept path matches on these sessions; the fix made no difference on them, so either no session reaches the quirk or
+The kept path matches on these sessions; the fix made no difference on them, so either no session reaches the quirk (`rrc quirk`) or
 what it changes isn't mapped. Each wants a scenario.
 
 | Quirk | Sessions tried |

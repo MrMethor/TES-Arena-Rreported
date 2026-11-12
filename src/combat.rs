@@ -231,8 +231,13 @@ impl Fighter<'_> {
             if i < 15 {
                 unported("hitting an NPC (ACD.EXE+03AED)");
             } else {
-                // ACD.EXE+03B6D: its check of which side the player is on (ACD.EXE+03D17) is lost to an
-                // XOR that clears the carry: the attack always gets 0.
+                // ACD.EXE+03B6D: its side check (ACD.EXE+03D17: the actor's heading against the way to what its +6
+                // links) is lost to the XOR at +03B73, which clears the carry: the attack always gets 0. The
+                // original's bug, kept: quirk side_check_lost. Its result would only reach DS:1298, which nothing
+                // reads in play; the fixed path's check isn't ported yet and notes so.
+                if !rrc_runtime::keeps("side_check_lost") {
+                    unported("side_check_lost fixed: the side check's result (ACD.EXE+03D17) for the attack");
+                }
                 enemies.push(i);
             }
         }

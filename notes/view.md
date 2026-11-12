@@ -392,7 +392,7 @@ read:
   picture of DS:D0B8 + 4 × number (offset, EMS page; for a state from C0h on, number FFFFh: DS:D0B4/D0B6,
   set from +11h and the side, `+0C1A7`). After drawing, unless flags & 2004h, the frame steps (+0Dh + 1,
   past look & 7Fh back to 0; with flags 100h the record freed, flags = 4000h, `+0E0F5`); with +8 a speed
-  and not flags 8, it moves (+0 and +4 by the sines at +0Ah: a quirk, indexed by BX, the record, not SI).
+  and not flags 8, it moves (+0 and +4 by the sines at +0Ah: quirk renderer_moves_by_record, indexed by BX, the record, not SI).
   The rat at tick 377: actors[15] = (5C0h, 0, 940h), state 0, frame 0, look 0, flags 800Ch, +11h 34h,
   +16h 12Ch.
 - `+0C2CE` (CD96 = 1, an animation, DFA): the picture (+6, +8 its width and height) through `+05656`: [si] its

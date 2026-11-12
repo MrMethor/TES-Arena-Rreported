@@ -215,17 +215,23 @@ impl Keyboard {
     }
 
     /// `keyboard_interrupt` (ACD.EXE+0718A), for a byte from port 60h. After an F0h byte the next is a release
-    /// (+071BC); a release clears its key (+07280). A press keeps its scan code (+071F2) and queues its
+    /// (+071BC; F0h taken as a prefix at +071C8 is the original's bug, kept: quirk key_f0_prefix); a release clears its key (+07280). A press keeps its scan code (+071F2) and queues its
     /// character from the shifted table while either Shift is down (the left one sets the right one's state
     /// too, +07228), else the plain one (DS:A902 & 20h, which skips the shifted, is clear in play); while the
     /// queue has overflowed a press marks the last code kept instead of its own (+071E9). Left Shift's state
     /// is Right Shift's too (+0728D). F12's flag (DS:ADB4), the BIOS buffer and Ctrl+Alt+Del's restart are
     /// left out: no input.
     fn interrupt(&mut self, byte: u8) {
+        self.interrupt_as(byte, rrc_runtime::keeps("key_f0_prefix"));
+    }
+
+    /// The same, F0h taken as a release's prefix (+071C8), the original's way, or (quirk key_f0_prefix fixed) as
+    /// what it is in the PC's scan codes (set 1), the release of key 70h. A parameter, so a test runs both ways.
+    fn interrupt_as(&mut self, byte: u8, f0_prefix: bool) {
         let mut code = byte;
         if self.word(AFTER_F0) != 0 {
             code |= 0x80;
-        } else if code == 0xF0 {
+        } else if code == 0xF0 && f0_prefix {
             self.set(AFTER_F0, 0xFFFF);
             return;
         }
@@ -574,10 +580,15 @@ mod tests {
         assert_eq!(k.queue[usize::from(RING - QUEUE_DS) + 1], b'E');
         k.interrupt(0xAA);
         assert_eq!((k.keys[LEFT_SHIFT], k.keys[RIGHT_SHIFT]), (0, 0));
-        // After F0h, a release.
+        // After F0h, a release (quirk key_f0_prefix kept).
         k.interrupt(0x12);
-        k.interrupt(0xF0);
-        k.interrupt(0x12);
+        k.interrupt_as(0xF0, true);
+        k.interrupt_as(0x12, true);
         assert_eq!(k.keys[0x12], 0);
+        // Fixed, F0h is key 70h's release, and the next byte a press.
+        k.keys[0x70] = 0xFF;
+        k.interrupt_as(0xF0, false);
+        k.interrupt_as(0x12, false);
+        assert_eq!((k.keys[0x70], k.keys[0x12]), (0, 0xFF));
     }
 }
