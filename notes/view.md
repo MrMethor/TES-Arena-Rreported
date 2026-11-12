@@ -422,19 +422,17 @@ read:
   `+0953E`), a still flat in the lists (`+0C26E`), the renderer's own steps of a frame or a move, DS:627C's
   list.
 
-### The dungeon's tick 199: the planes' tables (open, 2026-11-12)
+### The dungeon's tick 199: the planes' tables (2026-11-12)
 
-The dungeon session's frames differ from tick 199 (13 frames): the ceiling's and floor's rows, the same height and
-angle as the port's. The original doesn't build the planes' row tables every frame: `+0DA8E` (the floor's, DS:CD82;
-its end `+0DB78`, the ceiling's, DS:CD7E) runs only when the logic calls it: a turn (`turn_left`/`turn_right`'s end,
-+28954), `input_frame`'s end while DS:127C is set (levitating sets it, +282C4; the slot list's row too, +267CA), a
-climb out of a chasm (+0F9A5, at the raised height, before the eye is put back at 60), a fall (+0FAD6), a level's
-load (+0A523, +0A49C) and a save's (+0AA54). Tick 198's pass built them mid-collision at a height of 80 (`rrc watch
-dungeon DS:C3D2 --tick 198 --reads`), tick 199's at 60 from `input_frame`; the frame at 198 matched the port's,
-drawn from 60, and 199's didn't. Keeping the tables as the logic built them (the height and angle of the last build,
-drawn from) moved the first difference to tick 7, where a turn builds them: which build a frame is drawn from, in
-the pass's order, isn't settled. Next: `rrc pass dungeon --tick 199 --functions` for where `+0DA8E` and `+0D4B4`
-run in the pass, and the same at tick 7.
+The original doesn't build the planes' row tables every frame: `+0DA8E` (the floor's, DS:CD82; its end `+0DB78`, the
+ceiling's, DS:CD7E) runs when the logic calls it, and a pass draws the view (+0A325, +0A356) before `move_player`
+(+0A3B3) (`rrc pass dungeon --tick 199`), so a frame is cast from the tables the passes before left. They're built at
+`input_frame`'s end (+283EA) whenever DS:127C is set, which is every pass: `+0A8EF`'s stack check (+047FD) leaves its
+caller's segment (0118h) there; but a turn (+28954) clears it and builds them itself, and the falling and jumping
+path (+28436) ends past the check. A climb out of a chasm builds them at the raised height (+0F9A5) and puts the eye
+back at 60: tick 198's pass built them at 80, which tick 199's frame shows. Also a fall (+0FAD6), a level's load
+(+0A523) and a save's (+0AA54). The port keeps them as `Tables` (the presentation's, unmapped; a transplant takes the
+camera's) and draws from them as the pass began. The dungeon matches to tick 208 since.
 
 The chasm's cap seen from under the floor (+0D17F) is drawn now: at 0, from below, with `top_texture` (DS:CD06, the
 INF's `*TOP`).

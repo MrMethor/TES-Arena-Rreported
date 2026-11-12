@@ -369,6 +369,35 @@ struct Sight {
     liquid: u8,
 }
 
+/// The planes' tables as `+0DA8E` builds them (the floor's at DS:CD82, the ceiling's at DS:CD7E, `+0DB78`): from the
+/// height and the angle then. A pass draws the view (+0A325, +0A356) before it moves the player (+0A3B3), so a frame's
+/// floor and ceiling are cast from the tables as the passes before it left them; a climb out of a chasm builds them at
+/// the raised height and leaves them so as it puts the eye back at 60 (+0F9A5). Built by a turn (+28954),
+/// `input_frame`'s end while due (DS:127C: levitating, +282C4), a climb, a fall (+0FAD6), a level's load (+0A523) and a
+/// save's (+0AA54). The presentation's, unmapped: a transplant gives none, and the camera's are taken.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+pub struct Tables {
+    /// The height and the angle they were last built at.
+    pub built: Option<(i16, u16)>,
+    /// As the pass began, which its view is drawn from.
+    pub drawn: Option<(i16, u16)>,
+    /// DS:127C set: `input_frame`'s end builds them.
+    pub due: bool,
+}
+
+impl Tables {
+    /// `+0DA8E`: not with `world_flags` & 4000h, nor at a height (100 more with `world_flags` & 40h) at or below 0.
+    pub fn build(&mut self, world: u16, z: i16, angle: u16) {
+        if world & 0x4000 != 0 {
+            return;
+        }
+        let height = if world & 0x40 != 0 { z.wrapping_add(100) } else { z };
+        if height > 0 {
+            self.built = Some((z, angle));
+        }
+    }
+}
+
 /// The cell's message (`message_timer`, `message_text`, `message_height`, `message_cell`): the passes it
 /// shows for, where its text is among the level's texts, its height, and the cell it was found in.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -626,6 +655,9 @@ struct Level {
     locks_held: u8,
     /// `texts_offset`: where the level's texts start in their EMS page.
     texts_offset: u16,
+    /// The planes' tables (the presentation's, unmapped).
+    #[serde(default)]
+    tables: Tables,
     /// `top_texture` (DS:CD06): the INF's `*TOP` number (+0F021), the texture of a chasm's cap seen from under the
     /// floor (+0D17F) and of a wall's top seen from above (+0CBEC).
     #[serde(default)]
@@ -1289,6 +1321,11 @@ impl Arena {
         // +0A303, before the view. The moving lights as it draws with them: a spell thrown later in the pass adds one.
         self.near_lights_step();
         self.seen.moving_lights = self.missiles.lights.clone();
+        // The view is drawn here (+0A325, +0A356), from the tables as the passes before left them. +0A8EF's stack check
+        // (+047FD) put its caller's return address at DS:127A, its segment (0118h, never 0) at DS:127C: the tables are
+        // due at input_frame's end, every pass a turn doesn't build them first.
+        self.level.tables.drawn = self.level.tables.built;
+        self.level.tables.due = true;
         self.view_walks((x, y), tick);
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
@@ -1344,6 +1381,10 @@ impl Arena {
         };
         walker.mouse.bar = 0;
         walker.input_frame(tick);
+        // +283EA: DS:127C set, the tables built.
+        if std::mem::take(&mut walker.level.tables.due) {
+            walker.level.tables.build(walker.flags.world, walker.player.position.z, walker.player.angle);
+        }
         if let Some(i) = self.missiles.launched.take() {
             let shown = self.missile_shown(i);
             self.shown.push(shown);
@@ -1995,6 +2036,8 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 /// state, and the camera (where the view is after the pass, which the next pass draws from).
 #[derive(Clone)]
 struct Scene<'a> {
+    /// The planes' tables' height and angle the view is drawn from.
+    tables: Option<(i16, u16)>,
     map: std::borrow::Cow<'a, [u16]>,
     floor: std::borrow::Cow<'a, [u16]>,
     level: &'a Level,
@@ -2226,6 +2269,7 @@ impl rrc_runtime::present::Shows for Arena {
             sight: &self.sight,
             flags: &self.flags,
             camera,
+            tables: self.level.tables.drawn,
             angle: self.player.angle,
             state: self.player.state,
             pointer: &self.mouse.pointer,
@@ -2550,6 +2594,10 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 z: camera.z,
                 y: camera.y,
                 angle: camera.angle,
+            },
+            built: {
+                let (z, angle) = scene.tables.unwrap_or((camera.z, camera.angle));
+                planes::Eye { x: camera.x, z, y: camera.y, angle }
             },
             sines: movement::sines(),
             projection,

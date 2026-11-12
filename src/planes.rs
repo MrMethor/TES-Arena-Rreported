@@ -38,6 +38,9 @@ pub struct Eye {
 /// cell's high byte, E0h the first; the light tables), the ceiling's texture's offset in it (DS:CB64).
 pub struct Planes<'a> {
     pub eye: Eye,
+    /// The height and angle the tables were built at (`Tables`): the rows are cast from them, the light and the
+    /// texels from the eye.
+    pub built: Eye,
     pub sines: &'a [i16],
     pub projection: Projection,
     pub clip: Clip,
@@ -63,7 +66,7 @@ impl Planes<'_> {
         let p = &self.projection;
         let product = u32::from(height) * u32::from(p.focal_y as u16);
         let product = if low_word { product & 0xFFFF } else { product };
-        let angle = 0x1FFu16.wrapping_sub(self.eye.angle);
+        let angle = 0x1FFu16.wrapping_sub(self.built.angle);
         (2..last.max(2))
             .map(|r| {
                 let depth = (product / r as u32) as u16 as i16;
@@ -211,7 +214,7 @@ impl Planes<'_> {
         }
         let horizon = self.projection.horizon;
         let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
-        let table = self.table(self.eye.z as u16, last, false);
+        let table = self.table(self.built.z as u16, last, false);
         let rows = self.clip.bottom.wrapping_sub(horizon);
         self.rows(buffer, &table, rows, 1);
     }
@@ -234,15 +237,16 @@ impl Planes<'_> {
             return;
         }
         let half = (self.wall_height as u16 >> 1) as i16;
-        let table = if self.eye.z == half {
+        // +0DB78, as it built them: at half the walls' height the floor's table copied.
+        let table = if self.built.z == half {
             let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
-            self.table(self.eye.z as u16, last, false)
+            self.table(self.built.z as u16, last, false)
         } else {
             let mut last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(3);
             if last as u16 > 100 {
                 last = 102;
             }
-            self.table(self.wall_height.wrapping_sub(self.eye.z) as u16, last, true)
+            self.table(self.wall_height.wrapping_sub(self.built.z) as u16, last, true)
         };
         let rows = horizon.wrapping_sub(self.clip.top).wrapping_add(1);
         self.rows(buffer, &table, rows, -1);

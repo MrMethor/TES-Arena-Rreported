@@ -263,6 +263,8 @@ impl Walker<'_> {
         if *z < 0x3C {
             *z = z.wrapping_add(8);
         }
+        // +282C4: DS:127C 1, the tables due at input_frame's end.
+        self.level.tables.due = true;
         if *self.fall_held == 0 && *z <= 0x46 {
             *self.fall_held = 1;
         }
@@ -292,6 +294,8 @@ impl Walker<'_> {
         self.flags.world2 &= 0x7FFF;
         self.flags.world &= !0x100;
         if self.movement.jump != 0 {
+            // +28309: on to +28436, which ends past input_frame's check of DS:127C: no tables built.
+            self.level.tables.due = false;
             return;
         }
         self.flags.world2 &= !0x80;
@@ -302,6 +306,8 @@ impl Walker<'_> {
         // +28436: falling, the walk goes on as it was (+286C8), which may climb out.
         if self.flags.world & 0x800 != 0 {
             self.walk(self.movement.speed, self.player.angle);
+            // Its end is past input_frame's check of DS:127C (+283EA): no tables built but by a climb.
+            self.level.tables.due = false;
             return;
         }
         self.update_mouse(tick);
@@ -588,6 +594,9 @@ impl Walker<'_> {
             self.player.angle = self.player.angle.wrapping_sub(turn);
         }
         self.player.angle &= 0x1FF;
+        // DS:127C 0 and the tables built at the angle turned to (+28954).
+        self.level.tables.due = false;
+        self.level.tables.build(self.flags.world, self.player.position.z, self.player.angle);
     }
 
     /// `turn_right` (ACD.EXE+2895A): by how far right the mouse is in the right zone. The zone is 84
@@ -609,6 +618,9 @@ impl Walker<'_> {
             self.player.angle = self.player.angle.wrapping_add(turn);
         }
         self.player.angle &= 0x1FF;
+        // DS:127C 0 and the tables built at the angle turned to (+28954).
+        self.level.tables.due = false;
+        self.level.tables.build(self.flags.world, self.player.position.z, self.player.angle);
     }
 
     /// The turners' angle: their share of `turn_speed`, halved in water but for Argonians.
@@ -660,14 +672,19 @@ impl Walker<'_> {
             angle: self.player.angle,
             climbing: std::cell::Cell::new(None),
             climbed: std::cell::Cell::new(false),
+            tables: std::cell::Cell::new(None),
             creature: false,
         };
         let at = collider.collide(new, old);
-        let (z, climbing, climbed) = (
+        let (z, climbing, climbed, tables) = (
             collider.z.get(),
             collider.climbing.get(),
             collider.climbed.get(),
+            collider.tables.get(),
         );
+        if let Some(z) = tables {
+            self.level.tables.build(self.flags.world, z, self.player.angle);
+        }
         (self.player.position.x, self.player.position.y) = at;
         self.player.position.z = z;
         match climbing {

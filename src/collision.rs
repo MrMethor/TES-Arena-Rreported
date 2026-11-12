@@ -40,6 +40,8 @@ pub struct Collider<'a> {
     /// What a test did to `world_flags`' 200h (climbing), and whether a climb reached the ground (`fall_held` 6).
     pub climbing: std::cell::Cell<Option<bool>>,
     pub climbed: std::cell::Cell<bool>,
+    /// A climb built the planes' tables at the height it raised the player to (+0F9A5), before putting it at 60.
+    pub tables: std::cell::Cell<Option<i16>>,
     /// A creature moving (DS:E3A1 set, `+02566`): the shapes reach 13 sub-cells, no creature's cell is
     /// checked, and a hit cell just blocks.
     pub creature: bool,
@@ -170,6 +172,10 @@ impl Collider<'_> {
         let mut up = z.wrapping_add(6);
         if self.flags.world & 1 != 0 {
             up = up.wrapping_add(0x12);
+        }
+        // +0F99D: the tables built at the raised height.
+        if up > 0 {
+            self.tables.set(Some(up));
         }
         if up < 0x3C {
             self.z.set(up);

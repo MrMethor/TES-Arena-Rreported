@@ -125,6 +125,8 @@ impl Arena {
             self.player.position.x = nudged(x);
             self.player.position.y = nudged(y);
         }
+        // +0FAD6: the tables built at the height fallen to.
+        self.level.tables.build(self.flags.world, fallen, self.player.angle);
     }
 
     /// `+0F73B`: a platform's top under the player as the height it wants: unless it's over the player, or (but in the

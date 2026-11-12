@@ -203,9 +203,9 @@ impl Arena {
         self.view.moving_walls[..32].fill(0xFFFF);
         self.missiles.lights_off();
         self.sight.liquid = 1;
-        unported(
-            "the level's view tables and the rain (ACD.EXE+0E322, +0E122, +0DFDB, +0A561, +0DA8E)",
-        );
+        unported("the level's view tables and the rain (ACD.EXE+0E322, +0E122, +0DFDB, +0A561)");
+        // +0A523: the planes' tables built.
+        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
         self.load_level();
         self.dungeon_loaded(tick);
         unported("+0E5C9 as a level is loaded");

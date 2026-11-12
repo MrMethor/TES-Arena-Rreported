@@ -340,6 +340,7 @@ impl Creatures<'_> {
             angle: self.player.angle,
             climbing: std::cell::Cell::new(None),
             climbed: std::cell::Cell::new(false),
+            tables: std::cell::Cell::new(None),
             creature: true,
         };
         let at = collider.collide(new, (a.x, a.y));

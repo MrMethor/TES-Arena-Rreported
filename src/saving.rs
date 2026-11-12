@@ -611,6 +611,8 @@ impl Arena {
         // the level's INF read again (+0DA8E's tables and +0E5C9 are the presentation's).
         self.player.position = self.moved.clone();
         self.sight.liquid = 0xFF;
+        // +0AA54: the planes' tables built.
+        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
         // +0AA40: the view's lights are taken again, by world_loop's next pass (+0A303).
         self.sight.light_block = 0xFFFF;
         self.read_inf();
