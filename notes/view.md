@@ -447,6 +447,16 @@ The dungeon session matches in state, frames and sound at all 775 ticks since.
 The chasm's cap seen from under the floor (+0D17F) is drawn now: at 0, from below, with `top_texture` (DS:CD06, the
 INF's `*TOP`).
 
+### The bar's spell button after a spell's effect (open, 2026-11-12)
+
+Six sessions' first frame difference is 99 pixels of the bar's spell button, (94, 177)-(115, 195) (h-11 at tick
+30, a-26, hit-11, hit-30, h-32, t-31). A spell's transfer (`+2D39E`, `spell_effects` from `missiles_step` in
+`+0A8EF`) sets `interface_state` 80h (+2D3BE), and `interface_redraw` in the same pass's command keys copies the
+bar's picture back (+094A7 in +0946A, from P1.IMG as read: (113, 177) is B2h); the port's frame keeps 70h there,
+though its step also redraws in that pass (`interface.stale`, `Drawn::Interface`). The class has 20h (no no-spells
+icon either side). Next: what the port's presentation draws over the bar after the redraw at that tick (the cast's
+button pressed?), against the original's writes to MEM+ADDB1 in ticks 28 to 30.
+
 ### Left to draw
 
 What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' src/view.rs src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.
