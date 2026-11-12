@@ -914,3 +914,11 @@ note = "the automap's own while it shows (the port's automap.level): written as 
 [[ignore]]
 at = "automap_view"
 note = "a scratch word three routines use for their own, each writing it before reading: the automap's view while it shows (the port's automap.view), the save code's file handles (+2653F), the sheet's entries after the items (cleared at +13048, counted by +1BB46 and +24B6D, read at +135A8): no state between them"
+
+[[map]]
+field = "water_flags"
+at = "water_flags"
+
+[[map]]
+field = "water_flat"
+at = "water_flat"

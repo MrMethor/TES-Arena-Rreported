@@ -204,6 +204,12 @@ struct Arena {
     /// `fall_held` (DS:E39F): nonzero, the player doesn't fall.
     #[serde(default)]
     fall_held: u8,
+    /// `water_flags` (DS:8848): `world_flags2` as the last pass that went into the water or out of it left it.
+    #[serde(default)]
+    water_flags: u16,
+    /// `water_flat` (DS:C942): the flat whose cells become the next one in the water and back out of it; FFh none.
+    #[serde(default)]
+    water_flat: u8,
     /// The sounds a spell's harm makes as it runs (a kill's): the port's own, unmapped.
     #[serde(default)]
     harm_played: Vec<(u8, u16)>,
@@ -1427,7 +1433,8 @@ impl Arena {
             self.status = Status { text, timer: 10 };
         }
         commands.slow_down();
-        // +03F7E (a boat's flags: not ported), then the rest's pass (+15F75).
+        self.water_step(tick);
+        // Then the rest's pass (+15F75).
         self.rest_pass(tick);
         // +048CF: `world_flags2` bit 0 the record's flags2 & 80h; the camera's light 320 (+048FB), or with the
         // record's flags2 & 100h (a light spell) the spell's (DS:1020's record, +22h) × 256 + 200h.
@@ -2304,6 +2311,35 @@ impl rrc_runtime::present::Shows for Arena {
 
 impl Arena {
     /// play_sound (ACD.EXE+23BCA) from the pass: sound `id` at `cell`.
+    /// `+03F7E` (command_keys): into the water or out of it, by `world_flags2` & 10h (the floor's, swimming) against
+    /// `water_flags`. In: `water_flat`'s flats swapped for the next (`+03FD6`), the flags kept, and unless
+    /// `player_flags` & 4 the splash (sound 17h at the player's cell, +03FBF). Out: `player_flags` & ~4, the swap back
+    /// (`+03FC5`), the flags kept.
+    fn water_step(&mut self, tick: &Tick) {
+        let swap = |flat: u8| {
+            if flat != 0xFF {
+                unported("water_flat's flats swapped in the map (ACD.EXE+03FE7)");
+            }
+        };
+        if self.flags.world2 & 0x10 == 0 {
+            // +03F86: out of the water, every pass.
+            self.player.flags &= !4;
+            if self.water_flags & 0x10 != 0 {
+                swap(self.water_flat);
+                self.water_flags = self.flags.world2;
+            }
+            return;
+        }
+        if self.water_flags & 0x10 != 0 {
+            return;
+        }
+        swap(self.water_flat);
+        self.water_flags = self.flags.world2;
+        if self.player.flags & 4 == 0 {
+            self.play_sound(0x17, self.player.cell, tick);
+        }
+    }
+
     fn play_sound(&mut self, id: u8, cell: u16, tick: &Tick) {
         let sounds = texts::level_sounds(&self.level.file_name);
         sound::Player {

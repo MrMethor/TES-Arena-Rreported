@@ -434,18 +434,15 @@ back at 60: tick 198's pass built them at 80, which tick 199's frame shows. Also
 (+0A523) and a save's (+0AA54). The port keeps them as `Tables` (the presentation's, unmapped; a transplant takes the
 camera's) and draws from them as the pass began. The dungeon matches to tick 208 since.
 
-### The dungeon's tick 209: inside the water's chasm (open, 2026-11-12)
+### The dungeon's tick 209: inside the water's chasm (2026-11-12)
 
-The eye at -20 (`moved_position` 310AECFFC00F at tick 208), in the water's chasm. The original draws a band of stone
-across the view (rows 17 to 98, `rrc compare dungeon --transplant 1`, `screen-209.png`); the port leaves it dark but
-for a part. Its pixel at (317, 17) is a cell's side (+0B835, through +0BBB6 < +0AB37: the walls' walk) written twice,
-2Dh (+0B91F) then 29h (+0B947); the port draws the first only. The second write is a pit's side
-(+0D0A1 < +0C9FF < +0C980 < +0C923: the walls' walk, with the camera under the floor). Not its heights: `+0C9FF` sets
-DS:D7AC.. to -2 and 62h before calling it (+0CAEB), and `+0D0A1` sets them again after its first side, as the port
-has it (tried otherwise: tick 2 differed). In tick 209's pass the original calls `+0D0A1` 1599 times and draws 186
-sides (+0D27A; `rrc pass dungeon --tick 209 --in ACD.EXE+0D0A1 --functions`). Next: the port's count of the pit
-sides it draws there (a temporary log), to see which it leaves out; a side within the eye's own cell, nearer than
-the quads' near limit, is the first suspect.
+The eye at -20, in the water's chasm: the original draws the pits' sides around it in the walls' walk, as a band of
+stone across the view. The port drew none: its floor half under the floor sets `world_flags` 20h for its walk
+(+0D55A) and kept it, so the walls' walk that follows skipped the pits; `+0C923` clears 20h as its walk ends
+(+0C97A). (Not the sides' heights: `+0C9FF` sets DS:D7AC.. to -2 and 62h before the pits, +0CAEB.) Found by
+counting the sides the port drew there against the original's 186 (`rrc pass dungeon --tick 209 --in
+ACD.EXE+0D0A1 --functions`). The same tick's sound was the splash into the water (`+03F7E`, `water_step`).
+The dungeon session matches in state, frames and sound at all 775 ticks since.
 
 The chasm's cap seen from under the floor (+0D17F) is drawn now: at 0, from below, with `top_texture` (DS:CD06, the
 INF's `*TOP`).

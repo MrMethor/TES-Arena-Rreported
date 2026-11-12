@@ -1482,6 +1482,8 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.camera_cell = ((c.x as u16) >> 7, (c.y as u16) >> 7);
         self.last = (0xF830, 0);
         self.rings();
+        // +0C97A: the walk over, `world_flags` & 20h cleared (the floor's half under the floor set it).
+        self.cells.flags &= !0x20;
         self.cells.distance = distance;
     }
 
@@ -1503,6 +1505,8 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.camera_cell = ((c.x as u16) >> 7, (c.y as u16) >> 7);
         self.last = (0xF830, 0);
         self.rings();
+        // +0C97A: the walk over, `world_flags` & 20h cleared (the floor's half under the floor set it).
+        self.cells.flags &= !0x20;
         self.cells.distance = distance;
     }
 

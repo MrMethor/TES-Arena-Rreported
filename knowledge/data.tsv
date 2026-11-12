@@ -110,6 +110,7 @@ ACD.EXE+437BA	spell_input_flags	1	u8	agent:claude-opus-5-5	0.7	spell_begin keeps
 ACD.EXE+437BC	missiles	336	missile[12]	agent:claude-opus-5-5	0.8	missile_launch fills the first with +11h 0, missiles_step moves them, 12 of 1Ch as actors' records; session dart
 ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) runs; 0 and up, +2A718 shows a spell's picture instead
 ACD.EXE+43986	active_spells	176	u8[176]	agent:claude-opus-5-5	0.7	spell_slot's 8 records, 16h each: +0 the spell (far), +4 the caster (far), +8 the level + 1, +0Ah flags (1 used, 20h waits for a target), +14h FFFFh
+ACD.EXE+44248	water_flags	2	u16	agent	0.8	+03F7E (command_keys): world_flags2 as the last pass that went into or out of the water (its 10h) left it, copied at +03F97 and +03FAD; against it the splash (sound 17h, +03FBF) and the flats' swap (+03FD6, +03FC5)
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
 ACD.EXE+445EC	joystick	1	u8	agent		ACD.EXE+2F64D and ACD.EXE+2F501 read the joystick (ACD.EXE+11B29, +11A82) only when it is nonzero; 0 in the cell session
 ACD.EXE+44974	mouse_bounds	8	u16[4]	agent		x min, x max, y min, y max: +08FC8 clamps mouse_x and mouse_y into them after each read (written by +053AE)
@@ -175,6 +176,7 @@ ACD.EXE+4832F	chasm_walls	3	u8[3]	agent	0.8	the INF's *DRYCHASM, *WETCHASM, *LAV
 ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when walked into (+0F76F compares the hit wall with each)
 ACD.EXE+48334	level_flat_kinds	14	u8[14]	agent		ACD.EXE+29ABB scans these 14 flat numbers (repne scasb) for a picked flat; +2998C compares C93B, C93C, C93F, C940; gone_state is C936
 ACD.EXE+48336	gone_state		u8	agent		an actor whose state is this plus flat_base is gone: the weapon's reach (+039FC), update_actors and update_actor skip it
+ACD.EXE+48342	water_flat	1	u8	agent	0.6	+03FD6, +03FC5: the flat number whose cells (kind 8) become the next in the water and back out of it (+03FE7); FFh none (the start dungeon's)
 ACD.EXE+48354	level_creature_flats	64	u8[64]	agent		ACD.EXE+25F78 looks a creature flat's number up here (repne scasb): its index + 1 is the creature made (+1A2E7); FFh past the level's
 ACD.EXE+48537	side_kind	1	u8	agent	0.8	the kind of the side +0CC63 last took (0 at its entry; 9, 0Ah, 0Bh, 0Dh by the map word); kept across walks and passes: +0B1AD takes a pit's face for a door's while it is 0Bh
 ACD.EXE+48539	box_caps		u8[16]	agent:claude-opus-5-5	0.8	a raised platform's top or bottom texture by the cell's low byte's bits 4-7 (+0CF01, into DS:D804): the INF's *BOXCAP n keeps the next texture's number (+0F055)
