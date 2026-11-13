@@ -472,8 +472,10 @@ mapped; `status_new` writes them for every caller (a spell's, a bite's poison or
 
 spellbook matches to tick 101, where the floor's and ceiling's rows (+0D78C) differ by a shade over the whole view
 (34 against 33 at (0, 0)): the player levitates (`levitate_phase`), whose bob moves the eye's height in
-`input_frame` (+282B4) and asks for the tables (DS:127C, +282C4), built at its end. Next: the height the original's
-`+0DA8E` reads in tick 100's pass (`rrc watch spellbook DS:C3D2 --tick 100 --reads`) against the port's `Tables`.
+`input_frame` (+282B4) and asks for the tables (DS:127C, +282C4), built at its end. In tick 100's pass the original builds
+no tables at all (`rrc watch spellbook DS:C3D2 --tick 100 --reads`: only +0D545 reads the height, 91), so its
+`input_frame` took a path past its check of DS:127C (+28436: falling or `jump_state`), where the port's built them.
+Next: which path, against the port's `input_frame` (its jump's and 100h's early returns).
 
 ### Left to draw
 
