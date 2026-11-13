@@ -204,6 +204,10 @@ struct Arena {
     /// `fall_held` (DS:E39F): nonzero, the player doesn't fall.
     #[serde(default)]
     fall_held: u8,
+    /// The view's place as the world's pass began, which it draws from (the presentation's, unmapped): an edit at the
+    /// sync point before is in it (Rrecreate D165).
+    #[serde(default)]
+    view_camera: Option<view::Camera>,
     /// A status effect's text (`effect_text`, DS:1405, 35 bytes) and its passes left (`effect_text_timer`, DS:1428).
     #[serde(default)]
     effect: Effect,
@@ -1228,6 +1232,13 @@ impl Arena {
         // have ticked); the wait at the pass's end waits for the count to pass it.
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
         self.sounds.clear();
+        // The view is drawn from where the last pass left it, with what an edit wrote at the sync point since.
+        self.view_camera = Some(view::Camera {
+            x: self.moved.x as i16,
+            z: self.moved.z,
+            y: self.moved.y as i16,
+            angle: self.player.angle,
+        });
         // update_actors (ACD.EXE+01854, through the first ACD.EXE+0A8EF), from the view's position the
         // last pass left.
         let view = (self.moved.x, self.moved.y);
@@ -2068,6 +2079,8 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 /// state, and the camera (where the view is after the pass, which the next pass draws from).
 #[derive(Clone)]
 struct Scene<'a> {
+    /// The view's place as the world's pass began.
+    view_camera: Option<view::Camera>,
     /// The effect's text this pass drew (+05011).
     effect: Option<Vec<u8>>,
     /// The planes' tables' height and angle the view is drawn from.
@@ -2303,6 +2316,7 @@ impl rrc_runtime::present::Shows for Arena {
             sight: &self.sight,
             flags: &self.flags,
             camera,
+            view_camera: self.view_camera,
             tables: self.level.tables.drawn,
             angle: self.player.angle,
             state: self.player.state,
@@ -2599,7 +2613,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             self.camera = Some(scene.camera);
             return;
         }
-        let Some(camera) = self.camera.replace(scene.camera) else {
+        // The view's place as the pass began (the step's: an edit at the sync point is in it), else as the last left it.
+        let kept = self.camera.replace(scene.camera);
+        let Some(camera) = scene.view_camera.or(kept) else {
             return;
         };
         let liquid = std::mem::replace(&mut self.liquid, scene.sight.liquid);
