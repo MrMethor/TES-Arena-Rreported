@@ -208,6 +208,10 @@ struct Arena {
     /// sync point before is in it (Rrecreate D165).
     #[serde(default)]
     view_camera: Option<view::Camera>,
+    /// `light_radius` and `light_levels` as the view is drawn (the presentation's, unmapped): command_keys sets them
+    /// after it (+048FB, +04B84), so a frame is lit as the pass before left them.
+    #[serde(default)]
+    view_light: Option<(u16, Vec<u16>)>,
     /// A status effect's text (`effect_text`, DS:1405, 35 bytes) and its passes left (`effect_text_timer`, DS:1428).
     #[serde(default)]
     effect: Effect,
@@ -1359,6 +1363,7 @@ impl Arena {
         // due at input_frame's end, every pass a turn doesn't build them first.
         self.level.tables.drawn = self.level.tables.built;
         self.level.tables.due = true;
+        self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
         self.view_walks((x, y), tick);
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
@@ -2081,6 +2086,8 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 /// state, and the camera (where the view is after the pass, which the next pass draws from).
 #[derive(Clone)]
 struct Scene<'a> {
+    /// The light the view was drawn with.
+    view_light: Option<(u16, Vec<u16>)>,
     /// The view's place as the world's pass began.
     view_camera: Option<view::Camera>,
     /// The effect's text this pass drew (+05011).
@@ -2319,6 +2326,7 @@ impl rrc_runtime::present::Shows for Arena {
             flags: &self.flags,
             camera,
             view_camera: self.view_camera,
+            view_light: self.view_light.clone(),
             tables: self.level.tables.drawn,
             angle: self.player.angle,
             state: self.player.state,
@@ -2575,7 +2583,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // Into the world from a screen (a new game's start, a game loaded from the main menu): what the pass drew
         // before world_loop (the palette, the interface), then its first pass from the loop's top, the view drawn
         // from where the level puts the player.
-        if !std::mem::replace(&mut self.in_world, true) {
+        // (A screen's poll before it, the main menu's load screen, is drawn as a screen below.)
+        if (pass == "play" || scene.modal == Modal::World) && !std::mem::replace(&mut self.in_world, true) {
             self.camera = Some(scene.camera);
             self.records(scene.drawn, frame);
             let start = scene.drawn.iter().rev().find_map(|d| match d {
@@ -2586,6 +2595,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             if let Some((sight, flags)) = start {
                 (first.sight, first.flags) = (sight, flags);
             }
+            // Its view is from where the level put the player, lit as the view's start recorded it; its records are drawn.
+            (first.view_camera, first.view_light) = (None, None);
+            first.drawn = &[];
             self.liquid = first.sight.liquid;
             self.draw("play", &first, frame);
             return;
@@ -2615,11 +2627,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             self.camera = Some(scene.camera);
             return;
         }
-        // The view's place as the pass began (the step's: an edit at the sync point is in it), else as the last left it.
-        let kept = self.camera.replace(scene.camera);
-        let Some(camera) = scene.view_camera.or(kept) else {
+        // Nothing drawn before a pass of the world's has (a level's entry draws first, above). Then the view's place as
+        // the pass began (the step's: an edit at the sync point is in it), else as the last left it.
+        let Some(kept) = self.camera.replace(scene.camera) else {
             return;
         };
+        let camera = scene.view_camera.unwrap_or(kept);
         let liquid = std::mem::replace(&mut self.liquid, scene.sight.liquid);
         let level = scene.level;
         if self
@@ -2638,9 +2651,14 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         let rect = |i: usize| level.view_rect.get(i).copied().unwrap_or(0);
         let program = rrc_runtime::original::program();
         let (clip, projection) = (view_clip(level), projection(level));
-        let eye = eye(level, scene.sight, scene.flags, scene.moving_lights, camera);
+        // Lit as the view was drawn, before command_keys set the light for the pass after (+048FB, +04B84).
+        let mut lit = scene.sight.clone();
+        if let Some((radius, levels)) = &scene.view_light {
+            (lit.light_radius, lit.light_levels) = (*radius, levels.clone());
+        }
+        let eye = eye(level, &lit, scene.flags, scene.moving_lights, camera);
         let unlit = eye.unlit;
-        let levels = |i: usize| scene.sight.light_levels.get(i).copied().unwrap_or(0);
+        let levels = |i: usize| lit.light_levels.get(i).copied().unwrap_or(0);
         let cells = view_cells(&scene.map, &scene.floor, level, scene.sight, scene.flags);
         if self.buffer.len() < view::WIDTH * 200 {
             self.buffer.resize(view::WIDTH * 200, 0);
