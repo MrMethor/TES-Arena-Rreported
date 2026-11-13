@@ -2797,6 +2797,11 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             self.records(scene.drawn, frame);
             return;
         }
+        // +04C83: the interface drawn again in the pass's command keys, to the buffer and the screen (a screen closed
+        // over it, a spell's effect: `interface_state` & 80h).
+        for d in scene.drawn.iter().filter(|d| matches!(d, drawn::Drawn::Interface { .. })) {
+            self.records(std::slice::from_ref(d), frame);
+        }
         self.after_hotkeys(scene, frame);
     }
 }
