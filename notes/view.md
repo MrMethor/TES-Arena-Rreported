@@ -468,14 +468,12 @@ is made, writes them: "You are %s." (3276:481A) for the player, "%s is %s." (327
 `+26EA5`), the kind's name from 3276:4830 by the record's +3Ah (9 none, from 10 the first), the timer 15. Both are
 mapped; `status_new` writes them for every caller (a spell's, a bite's poison or disease).
 
-### Levitating's planes (open, 2026-11-13)
+### Levitating's planes
 
-spellbook matches to tick 101, where the floor's and ceiling's rows (+0D78C) differ by a shade over the whole view
-(34 against 33 at (0, 0)): the player levitates (`levitate_phase`), whose bob moves the eye's height in
-`input_frame` (+282B4) and asks for the tables (DS:127C, +282C4), built at its end. In tick 100's pass the original builds
-no tables at all (`rrc watch spellbook DS:C3D2 --tick 100 --reads`: only +0D545 reads the height, 91), so its
-`input_frame` took a path past its check of DS:127C (+28436: falling or `jump_state`), where the port's built them.
-Next: which path, against the port's `input_frame` (its jump's and 100h's early returns).
+Levitating moves the eye by its bob (`+282B4`) and asks `input_frame` for the tables (DS:127C, `+282C4`), but the
+pass goes on to `floor_step`, which puts the height back to `floor_target` and builds the tables there (`+0FAE3`,
+`+0FAE7`): the view stays cast from the ground's height while the bob is under way (spellbook from tick 100;
+`rrc watch spellbook moved_position.z --tick 101` shows the three writes).
 
 ### Left to draw
 

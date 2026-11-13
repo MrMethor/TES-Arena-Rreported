@@ -146,10 +146,12 @@ impl Arena {
         self.floor_state.target = top as i16;
     }
 
-    /// `+0FADA`: at the height it wants; in water, the view's bob, the next phase every other pass.
+    /// `+0FADA`: at the height it wants, the tables built there (+0FAE7: levitating's bob is undone so, before
+    /// `input_frame` builds them); in water, the view's bob, the next phase every other pass.
     fn floor_reached(&mut self, target: i16, z: i16, water: bool) {
         if z != target {
             self.player.position.z = target;
+            self.level.tables.build(self.flags.world, target, self.player.angle);
             self.floor_state.speed = FIRST_SPEED;
         }
         if !water {
