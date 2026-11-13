@@ -11,6 +11,8 @@ use crate::{Arena, Modal, Stage, unported};
 /// The main menu's buttons, by `button_index`.
 const LOAD: u16 = 0;
 const NEW_GAME: u16 = 1;
+/// The load screen's palette (DS:1304).
+const PALETTE: &str = "pal.col";
 
 impl Arena {
     /// A tick at the main menu's poll (`button_wait`): its rounds; closed, by the button.
@@ -31,6 +33,12 @@ impl Arena {
     /// (`Arena::click`, `+0A232`).
     fn load_from_menu(&mut self, tick: &Tick) {
         self.first_game();
+        // +01188: the buffer cleared and copied to the screen; `pal.col` (DS:1304) read and given to the DAC.
+        self.drawn.extend([
+            crate::drawn::Drawn::Cleared,
+            crate::drawn::Drawn::Copied,
+            crate::drawn::Drawn::Palette(PALETTE.into()),
+        ]);
         self.player.state |= 4;
         self.stage = Stage::Game;
         self.modal = Modal::Save;

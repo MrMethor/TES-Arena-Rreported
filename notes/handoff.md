@@ -40,6 +40,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `cargo build --release -p rrc -p clockwork` (a running `rrc record` or `clockwork serve` locks the exes).
 - The port: `cargo build --release` here; `rrc compare` runs it (`[port] command` in `rrc.toml`). `cargo test
   --release`: tests that read the program's tables find it themselves (Rrecreate D91).
+- A census of every session (`rrc work --run`) takes most of an hour and runs `cargo run` on the code as it is; rrc
+  refuses a run whose code changed under it (Rrecreate D167). To work meanwhile, edit a copy: `git worktree add` it in
+  the scratchpad, make `Cargo.toml`'s `../Rrecreate` paths absolute (never commit that), copy `rrc.local.toml`, and
+  link its `.rrc` to this one's (a junction: delete the link itself, not through it, before removing the worktree);
+  compare there only sessions the census has already passed or won't reach yet.
 - Its code was never run through rustfmt and has older clippy warnings: run rustfmt (`--config-path
   ../Rrecreate/rustfmt.toml`) only on lines you change.
 

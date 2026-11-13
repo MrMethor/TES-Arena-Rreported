@@ -475,6 +475,19 @@ pass goes on to `floor_step`, which puts the height back to `floor_target` and b
 `+0FAE7`): the view stays cast from the ground's height while the bob is under way (spellbook from tick 100;
 `rrc watch spellbook moved_position.z --tick 101` shows the three writes).
 
+### Screens' pointers, the liquid, a load's first view (2026-11-13)
+
+- A screen's poll draws the pointer into the buffer (`+077EC`: `+077F0` takes it off, `+05458` draws it, what is
+  under it kept), and the buffer is copied (`+09466`): a copy before it is taken off shows it (a load's slot release,
+  then "Kindly waiteth": saveload). The world's bar pointer is on the screen itself (`+28693`).
+  `interface::ScreenPointer` keeps which. A message box that doesn't wait (`+17308` with input_flags & 800h)
+  clears `pointer_drawn`'s bit 0, so the take-off after it (`+0541E`) leaves the pointer in the buffer.
+- The liquid's animation (`+0A483`, before the view): the water's with `world_flags` & 4 or `liquid_seen` 1, else
+  the lava's, by `liquid_seen` as the pass begins (a load sets it; the view's walk sets it again, `+0CAB6`).
+- A game loaded from the main menu: the load screen runs world_loop (`+0D4B4 < load_screen`); its first view is
+  from where its first pass began, not where a level's entry puts the player (the main menu's load: `+01188` clears
+  the buffer and copies it, `pal.col` given before the load screen).
+
 ### Left to draw
 
 What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' src/view.rs src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.

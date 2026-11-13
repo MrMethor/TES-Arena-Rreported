@@ -184,7 +184,7 @@ impl Arena {
 }
 
 /// `+173E9`: `v` × 100 / 256, rounded up from half.
-fn percent_up(v: u16) -> u16 {
+pub(crate) fn percent_up(v: u16) -> u16 {
     let p = u32::from(v) * 100;
     let q = (p / 256) as u16;
     if p % 256 >= 0x80 {

@@ -216,6 +216,10 @@ struct Arena {
     /// wall's place after the view is drawn, so its last frame still shows it at its last light.
     #[serde(default)]
     view_walls: Option<Vec<u16>>,
+    /// `liquid_seen` as the pass begins (the presentation's, unmapped): `+0A483` picks the liquid's animation by it
+    /// before the view's walk sets it again (+0CAB6); a load sets it.
+    #[serde(default)]
+    view_liquid: Option<u8>,
     /// A status effect's text (`effect_text`, DS:1405, 35 bytes) and its passes left (`effect_text_timer`, DS:1428).
     #[serde(default)]
     effect: Effect,
@@ -225,6 +229,9 @@ struct Arena {
     /// The rest's text this pass drew (+15F99): the scene's, unmapped.
     #[serde(default)]
     rest_shown: Option<Vec<u8>>,
+    /// The status's text this pass showed in its box (`key_s_action`): the scene's, unmapped.
+    #[serde(default)]
+    status_boxed: Option<Vec<u8>>,
     /// `water_flags` (DS:8848): `world_flags2` as the last pass that went into the water or out of it left it.
     #[serde(default)]
     water_flags: u16,
@@ -1246,6 +1253,7 @@ impl Arena {
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
         self.sounds.clear();
         self.rest_shown = None;
+        self.status_boxed = None;
         // The view is drawn from where the last pass left it, with what an edit wrote at the sync point since.
         self.view_camera = Some(view::Camera {
             x: self.moved.x as i16,
@@ -1352,6 +1360,7 @@ impl Arena {
             flags: self.flags.world,
             flags2: self.flags.world2,
         };
+        self.view_liquid = Some(self.sight.liquid);
         if let Some(kind) = view::liquid(
             &cells,
             (x, y, self.player.position.z),
@@ -2107,12 +2116,16 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 struct Scene<'a> {
     /// The light the view was drawn with.
     view_light: Option<(u16, Vec<u16>)>,
+    /// The liquid seen as the pass began.
+    view_liquid: Option<u8>,
     /// The view's place as the world's pass began.
     view_camera: Option<view::Camera>,
     /// The effect's text this pass drew (+05011).
     effect: Option<Vec<u8>>,
     /// The rest's text this pass drew (+15F99).
     rest: Option<Vec<u8>>,
+    /// The status's text this pass showed in its box (`key_s_action`).
+    status_box: Option<Vec<u8>>,
     /// The planes' tables' height and angle the view is drawn from.
     tables: Option<(i16, u16)>,
     map: std::borrow::Cow<'a, [u16]>,
@@ -2340,14 +2353,28 @@ impl rrc_runtime::present::Shows for Arena {
             angle: self.player.angle,
         };
         Scene {
-            map: as_seen(&self.map, &self.seen.map),
-            floor: as_seen(&self.floor, &self.seen.floor),
+            // While the sheet shows, the level is written away (+0A611): the view its opening pass drew had it.
+            map: as_seen(
+                match &self.sheet {
+                    Some(s) if self.map.is_none() => &s.map,
+                    _ => &self.map,
+                },
+                &self.seen.map,
+            ),
+            floor: as_seen(
+                match &self.sheet {
+                    Some(s) if self.floor.is_none() => &s.floor,
+                    _ => &self.floor,
+                },
+                &self.seen.floor,
+            ),
             level: &self.level,
             sight: &self.sight,
             flags: &self.flags,
             camera,
             view_camera: self.view_camera,
             view_light: self.view_light.clone(),
+            view_liquid: self.view_liquid,
             tables: self.level.tables.drawn,
             angle: self.player.angle,
             state: self.player.state,
@@ -2376,6 +2403,7 @@ impl rrc_runtime::present::Shows for Arena {
             status: self.status_shown,
             effect: self.effect_shown.clone(),
             rest: self.rest_shown.clone(),
+            status_box: self.status_boxed.clone(),
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
             digital_checked: self.digital_checked,
@@ -2616,11 +2644,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 _ => None,
             });
             let mut first = scene.clone();
+            // A level entered: its view is from where the level put the player, lit as the view's start recorded it.
+            // A game loaded from the main menu: as its first pass began (the load screen runs world_loop).
             if let Some((sight, flags)) = start {
                 (first.sight, first.flags) = (sight, flags);
+                (first.view_camera, first.view_light, first.view_liquid) = (None, None, None);
             }
-            // Its view is from where the level put the player, lit as the view's start recorded it; its records are drawn.
-            (first.view_camera, first.view_light) = (None, None);
             first.drawn = &[];
             self.liquid = first.sight.liquid;
             self.draw("play", &first, frame);
@@ -2638,8 +2667,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 let menu = self.menu.get_or_insert_with(interface::Menu::load);
                 menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                self.screen_pointer
-                    .put(&mut frame.pixels, scene.bar.1, scene.bar.2);
+                self.screen_pointer.put_on(
+                    &mut self.buffer,
+                    &mut frame.pixels,
+                    (scene.bar.1, scene.bar.2),
+                    false,
+                );
             }
             self.records(scene.drawn, frame);
             if scene.modal == Modal::World {
@@ -2651,7 +2684,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                         .or_insert_with(|| interface::Font::named(choice::FONT));
                     font.centred(&mut self.buffer, text, 0xA0, 0x14, 0x3E);
                 }
-                self.screen_pointer.take_off(&mut frame.pixels);
+                self.screen_pointer
+                    .take_off_from(&mut self.buffer, &mut frame.pixels);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                 self.after_hotkeys(scene, frame, true);
             }
@@ -2666,6 +2700,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         };
         let camera = scene.view_camera.unwrap_or(kept);
         let liquid = std::mem::replace(&mut self.liquid, scene.sight.liquid);
+        // The animation is the one `liquid_seen` picks as the pass begins (+0A483).
+        let liquid = scene.view_liquid.unwrap_or(liquid);
         let level = scene.level;
         if self
             .textures
@@ -2821,8 +2857,13 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);
         // Its mouse zones: the pointer on the screen moved to the mouse on the bar, or taken off it.
         match scene.bar {
-            (1, x, y) => self.screen_pointer.put(&mut frame.pixels, x, y),
-            (2, _, _) => self.screen_pointer.leave_bar(&mut frame.pixels),
+            (1, x, y) => {
+                self.screen_pointer
+                    .put_on(&mut self.buffer, &mut frame.pixels, (x, y), false)
+            }
+            (2, _, _) => self
+                .screen_pointer
+                .leave_bar(&mut self.buffer, &mut frame.pixels),
             _ => {}
         }
         // Its end (+28E12): a place spell's clicks left.
@@ -2887,6 +2928,24 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                     .centred(&mut self.buffer, text, 0xA1, 0x14, 0x9F);
             }
         }
+        // The hotkeys' status (S, `key_s_action`): its box into the buffer and the buffer copied; the pass waits in it
+        // and goes on.
+        if let Some(text) = &scene.status_box {
+            self.drawn(
+                &drawn::Drawn::TextBox {
+                    text: text.clone(),
+                    flags: 6,
+                    clip: interface::SCREEN_CLIP,
+                    padding: 5,
+                    font: interface::MENU_FONT,
+                    tiles: interface::MARBLE,
+                    colour: 0xFC,
+                },
+                frame,
+            );
+            let n = frame.pixels.len().min(self.buffer.len());
+            frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+        }
         // Then the hotkeys' game menu, drawn into the buffer: the pass waits in it for a click, whose polls
         // copy it to the screen.
         if scene.menu_shown {
@@ -2897,7 +2956,10 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         }
         // A screen the hotkeys opened that draws what its code drew (the spell list): the pass stops there, before
         // the compass, the pointer and the view's copy.
-        if matches!(scene.modal, Modal::Spells | Modal::Logbook | Modal::Camp) {
+        if matches!(
+            scene.modal,
+            Modal::Spells | Modal::Logbook | Modal::Camp | Modal::Sheet
+        ) {
             self.records(scene.drawn, frame);
             return;
         }
@@ -2968,11 +3030,15 @@ impl Screen {
                 list.draw(&mut self.buffer, font, names);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
             }
+            // +077EC: the pointer into the buffer at the mouse, what is under it kept; +09466: the buffer copied.
             Drawn::Poll(x, y) => {
+                self.screen_pointer
+                    .put_on(&mut self.buffer, &mut frame.pixels, (*x, *y), true);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                self.screen_pointer.put(&mut frame.pixels, *x, *y);
             }
-            Drawn::TakeOff => self.screen_pointer.take_off(&mut frame.pixels),
+            Drawn::TakeOff => self
+                .screen_pointer
+                .take_off_from(&mut self.buffer, &mut frame.pixels),
             &Drawn::Clear(x, y, w, h) => interface::fill(&mut self.buffer, x, y, w, h, 0),
             &Drawn::Keep(x, y, w, h) => {
                 self.edit_box = Some(interface::EditBox::keep(
@@ -3081,7 +3147,9 @@ impl Screen {
             Drawn::Black => frame.palette.fill(0),
             Drawn::Cleared => self.buffer.fill(0),
             Drawn::Copied => frame.pixels[..n].copy_from_slice(&self.buffer[..n]),
-            Drawn::PointerOff => self.screen_pointer.take_off(&mut frame.pixels),
+            Drawn::PointerOff => self
+                .screen_pointer
+                .take_off_from(&mut self.buffer, &mut frame.pixels),
             Drawn::Picture(name, flags) => {
                 interface::picture(&mut self.buffer, frame, name, *flags);
             }
@@ -3232,6 +3300,9 @@ impl Screen {
                     0,
                 );
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                // `pointer_drawn`'s bit 0 cleared after it (+17308 with input_flags & 800h): a take-off after leaves the
+                // pointer where it is.
+                self.screen_pointer.forget();
             }
         }
     }

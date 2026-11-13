@@ -10,6 +10,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::buttons::{CLOSE, NO_RELEASE, Screen};
+use crate::drawn::Drawn;
 use crate::{Arena, unported};
 
 /// The equipment's list (DS:1296 on): the item selected (FFh none), the first shown, which list (1, the items),
@@ -37,6 +38,9 @@ pub struct Sheet {
     pub list: List,
 }
 
+/// The first page's buttons' picture (DS:3DD8, `page2.img`).
+const PAGE_BUTTONS: u32 = 0x3BA00 + 0x3DD8;
+
 /// How many items a record holds.
 const ITEMS: usize = 40;
 
@@ -61,8 +65,27 @@ impl Arena {
         };
         sheet.page ^= 1;
         self.sheet = Some(sheet);
+        // +12670: the palette faded to black (+16EF2); +126A7, +126CE: the first page drawn.
+        self.drawn.push(Drawn::Black);
+        self.first_page();
         self.enter(Screen::First);
         self.run_buttons(tick, false)
+    }
+
+    /// `+126CE`: the sheet's first page: the pointer off (+126A7's, +126D9), the figure (+12707), `charstat.img`
+    /// over it and the texts (+12721), `page2.img` (its buttons), the buffer copied, the sheet's palette (+12FD5).
+    fn first_page(&mut self) {
+        let page = |at: u32| crate::texts::name(rrc_runtime::original::program().bytes(at, 13));
+        self.drawn.extend([
+            Drawn::PointerOff,
+            Drawn::PointerOff,
+            Drawn::Figure(self.figure()),
+            Drawn::Picture(page(crate::sheet_page::PAGE), 0x10),
+            self.page_texts(),
+            Drawn::Picture(page(PAGE_BUTTONS), 0x10),
+            Drawn::Copied,
+            Drawn::Palette(page(crate::sheet_page::PALETTE)),
+        ]);
     }
 
     /// `+17853`: the sheet's backdrop by where the player stands: a cell whose map word's low byte isn't 0, or

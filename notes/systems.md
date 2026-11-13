@@ -104,7 +104,12 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   fatigue at (2Dh,87h), spell points +68h/+66h at (56h,3Ch), the level +6 at (2Dh,0A7h), experience +409h at
   (2Dh,9Eh), and +12848's derived values from +39h on); PAGE2.IMG; the screen copied; the palette (+12FD5:
   CHARSHT.COL, 8 bytes then 768 of 8-bit RGB, set by +09B4E).
-- The equipment's page (+13020): EQUIP.IMG, the list (+13078, writes BACKMSG.$$$), the figure (+13CF1).
+  Drawn since 2026-11-13 (`Sheet::first_page`). The derived values are the record's own (+3Bh twice the strength,
+  +43h, +4Fh, +55h: `+14F61`'s), now mapped: a transplant gives them; +12848 makes four of them percentages in place
+  and puts them back.
+- The equipment's page (+13020): EQUIP.IMG, the list (+13078, writes BACKMSG.$$$), the figure (+13CF1). Not drawn
+  yet: `+12F87`'s figure again, the list's region kept (+08F26), the items' names (+13708), the worn armour on the
+  figure (+18FF4).
 - `+056CC` draws an IMG file by flags in BX: 1 keeps what's under it, 2 to a given place, 4 read into EMS
   (DS:9030's segment).
 

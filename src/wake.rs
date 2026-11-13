@@ -295,6 +295,11 @@ impl Waking<'_> {
         // ACD.EXE+15010: the divisor doubled, not the quotient: 50 for every creature made (quirk `fight_bonus_fifty`).
         c.fight_bonus = crate::items::fight_bonus(c.attributes[7]);
         c.resistance = c.attributes[5] >> 2;
+        // +3Bh twice the strength, +43h the willpower's, +4Fh the endurance's, +55h the personality's.
+        c.carry_most = (a(0) * 2) as u16;
+        c.magic_defence = -(a(2) - 0x80);
+        c.health_shown = (a(5) - 0x80 + 0x0C) / 0x19;
+        c.charisma = a(6) - 0x80;
         // ACD.EXE+1508E.
         let hp_bonus = (a(5) - 0x80 + 0xC) / 0x19;
         // +53h, kept (+14F61).

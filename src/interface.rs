@@ -125,6 +125,8 @@ pub struct ScreenPointer {
     at: (usize, usize),
     size: (usize, usize),
     under: Vec<u8>,
+    /// Drawn into the buffer (a screen's poll, `+077EC`, which the buffer's copy shows), not on the screen.
+    in_buffer: bool,
 }
 
 /// Its picture's name in the program.
@@ -141,6 +143,23 @@ impl ScreenPointer {
             (word(place, 0x12), word(place, 0x14)),
         );
         (self.under, self.drawn, self.on_bar) = (under, drawn, on_bar);
+    }
+
+    /// `+05422` where it was drawn: the buffer or the screen.
+    pub fn take_off_from(&mut self, buffer: &mut [u8], screen: &mut [u8]) {
+        if self.in_buffer {
+            self.take_off(buffer);
+        } else {
+            self.take_off(screen);
+        }
+    }
+
+    /// Drawn at the mouse where the drawing goes: the screen (the world's bar), or the buffer (a screen's poll,
+    /// `+077EC`: `+077F0` takes it off, `+05458` draws it, what is under it kept), taken off first where it was.
+    pub fn put_on(&mut self, buffer: &mut [u8], screen: &mut [u8], (x, y): (u16, u16), in_buffer: bool) {
+        self.take_off_from(buffer, screen);
+        self.in_buffer = in_buffer;
+        self.put(if in_buffer { buffer } else { screen }, x, y);
     }
 
     /// `+05422`: if it is drawn, the screen under it put back (`+059B5`).
@@ -235,9 +254,9 @@ impl ScreenPointer {
     }
 
     /// The mouse zones with the mouse in the view (+285E9): if it was over the bar, taken off (`+0541E`).
-    pub fn leave_bar(&mut self, screen: &mut [u8]) {
+    pub fn leave_bar(&mut self, buffer: &mut [u8], screen: &mut [u8]) {
         if std::mem::take(&mut self.on_bar) {
-            self.take_off(screen);
+            self.take_off_from(buffer, screen);
         }
     }
 }
