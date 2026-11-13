@@ -1200,6 +1200,8 @@ impl Simulation for Arena {
         }
         self.drawn.clear();
         self.waited = 0;
+        // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
+        self.sounds.clear();
         if tick.sync == "message" {
             self.message_answered(tick);
             return;
@@ -2607,7 +2609,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             if scene.modal == Modal::World {
                 self.screen_pointer.take_off(&mut frame.pixels);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                self.after_hotkeys(scene, frame);
+                self.after_hotkeys(scene, frame, true);
             }
             // The view's place as the pass left it (a save moves it, +0A961): the next pass draws from it.
             self.camera = Some(scene.camera);
@@ -2841,6 +2843,10 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             self.records(scene.drawn, frame);
             return;
         }
+        // The compass (+04D7C at +04957), after the hotkeys (a screen they open comes first) and before the interface's
+        // redraw (+04C83), which copies it to the screen with the rest.
+        let compass = self.compass.get_or_insert_with(interface::Compass::load);
+        compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
         // +05011: the effect's text at the view's bottom less 0Bh, in DS:102C's font centred on x A0h in FDh, then a
         // column right in FCh.
         if let Some(text) = &scene.effect {
@@ -2854,7 +2860,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         for d in scene.drawn.iter().filter(|d| matches!(d, drawn::Drawn::Interface { .. })) {
             self.records(std::slice::from_ref(d), frame);
         }
-        self.after_hotkeys(scene, frame);
+        self.after_hotkeys(scene, frame, false);
     }
 }
 
@@ -3259,12 +3265,14 @@ impl Screen {
         );
     }
 
-    /// What the world's pass draws after the hotkeys: the compass at the pass's end angle, the pointer in the
-    /// view, the view's rectangle copied to the screen.
-    fn after_hotkeys(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+    /// What the world's pass draws after the hotkeys: the pointer in the view, the view's rectangle copied to the
+    /// screen; and the compass at the pass's end angle where a screen closed (`compass`: a play pass drew it already).
+    fn after_hotkeys(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, compass: bool) {
         let (level, clip) = (scene.level, view_clip(scene.level));
-        let compass = self.compass.get_or_insert_with(interface::Compass::load);
-        compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
+        if compass {
+            let compass = self.compass.get_or_insert_with(interface::Compass::load);
+            compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
+        }
         interface::pointer(&mut self.buffer, movement::arrows(), scene.pointer, &clip);
         view::copy(&self.buffer, &mut frame.pixels, &clip, scene.view_shift);
     }
