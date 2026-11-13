@@ -60,12 +60,13 @@ impl Attack<'_> {
             return;
         }
         let defender = usize::from(data / RECORD);
-        let _location = location(self.random);
+        let place = location(self.random);
         let (week_bonus, level) = (self.week_bonus, self.player.level);
         if !hit_roll(
             self.random,
             self.player,
             &self.creatures[defender],
+            place,
             level,
             week_bonus,
         ) {
@@ -313,6 +314,7 @@ pub fn hit_roll(
     random: &mut Random,
     a: &Creature,
     d: &Creature,
+    place: u16,
     player_level: u8,
     week_bonus: u16,
 ) -> bool {
@@ -324,12 +326,9 @@ pub fn hit_roll(
     if a.flags & 0x1000 == 0 && [1, 3, 5].contains(&a.race) {
         chance = chance.wrapping_add(share(i16::from(a.level)));
     }
-    // ACD.EXE+2B01F: less the defender's armor at the location (ACD.EXE+1945C), from its equipped items.
-    if d.items.iter().any(|i| i.flags & 0x80 != 0) {
-        unported("the defender's armor (ACD.EXE+1945C)");
-    }
+    // ACD.EXE+2B01F: less the defender's armor where the blow lands (ACD.EXE+1945C, DS:129A).
     chance = chance
-        .wrapping_sub(share(0))
+        .wrapping_sub(share(crate::items::place_armour(d, place)))
         .wrapping_add(a.to_hit.wrapping_sub(d.defence));
     let roll = random.below(0x100) as i16;
     if d.flags & 0x1000 == 0 {

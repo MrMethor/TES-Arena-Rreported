@@ -100,6 +100,10 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   sub-cells); stuck, it tries 100/512 to either side and picks by the candidates' own coordinates (quirk side_step_own_coordinates).
 - The bite (`+2AAE8`): the same hit roll with the player defending (the week's bonus, class C9h's cut to
   an eighth times level + 1, at least 51), the rat's damage `damage_low` + word % range, a 5% disease roll.
+- The hit roll takes the defender's armour where the blow lands (`+2B097`'s place, DS:129A; `+1945C`,
+  `items::place_armour`): the +4 of the armour worn at that place (category 0, its class the place: 7 a shield's);
+  a shield's share at other places (`+18E1A`) and rings' and magic items' (`+19498`) aren't ported, and noted where
+  worn. The sheet's armour ratings take the same (`+19059`).
 - Creatures wake from flats the 3D view draws (`+25F11`) and go back into them beyond 800 (`+025CE`):
   that needs the ray caster, so comparisons start after the last wake.
 - The music (`+22E35`, in the command keys) clears `creature_near` each pass in a dungeon and draws a

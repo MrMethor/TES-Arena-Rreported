@@ -107,9 +107,17 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   Drawn since 2026-11-13 (`Sheet::first_page`). The derived values are the record's own (+3Bh twice the strength,
   +43h, +4Fh, +55h: `+14F61`'s), now mapped: a transplant gives them; +12848 makes four of them percentages in place
   and puts them back.
-- The equipment's page (+13020): EQUIP.IMG, the list (+13078, writes BACKMSG.$$$), the figure (+13CF1). Not drawn
-  yet: `+12F87`'s figure again, the list's region kept (+08F26), the items' names (+13708), the worn armour on the
-  figure (+18FF4).
+- The equipment's page (+13020): EQUIP.IMG, the list (+13078, writes BACKMSG.$$$), the figure (+13CF1). Drawn since
+  2026-11-13 (`Sheet::equipment_page`, `figure_page`): the figure, EQUIP.IMG, the name, race, class and level at
+  (80h,17h); the list (+13708: rows 0Bh apart from 32h at x 0Eh in DS:102E's font, A0h, 58h usable, 55h worn, 68h/65h
+  magic identified; the selected row's outline +13BEF, four lines each from where the last ended); the armour's
+  ratings (+18FF4: 10 less a fifth of the place's armour and the record's +4Bh as a percentage, at DS:5D8D's places,
+  a woman's DS:5DA9, in 8Ah and a column left in C3h); the weapons worn (the n-th IMG of `<gender>equip.cif`, n
+  the kind, on the first page too). A click that wears an item draws +13CF1 again. Not yet: armour worn on the
+  figure (+138CD, +13AC7), a magic weapon's colours (+139FF), a shield's or a magic item's armour (+18E1A,
+  +19498), the other list (+1369C).
+- The sheet opens with the screen and palette kept (+0A611) and closes with them back (+0A6B5: black, the screen
+  back and copied, faded to the palette kept, the planes' tables built).
 - `+056CC` draws an IMG file by flags in BX: 1 keeps what's under it, 2 to a given place, 4 read into EMS
   (DS:9030's segment).
 

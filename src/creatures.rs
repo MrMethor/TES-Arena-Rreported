@@ -555,6 +555,7 @@ impl Creatures<'_> {
             self.random,
             &attacker,
             &self.player.record,
+            blow,
             self.player.record.level,
             self.player.week_bonus,
         );

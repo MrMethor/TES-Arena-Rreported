@@ -292,6 +292,7 @@ impl Waking<'_> {
         c.damage_bonus = (a(0) - 0x80 + 6) / 13;
         c.defence = a(3) - 0x80;
         c.to_hit = a(3) - 0x80;
+        c.armour_agility = a(3) - 0x80;
         // ACD.EXE+15010: the divisor doubled, not the quotient: 50 for every creature made (quirk `fight_bonus_fifty`).
         c.fight_bonus = crate::items::fight_bonus(c.attributes[7]);
         c.resistance = c.attributes[5] >> 2;

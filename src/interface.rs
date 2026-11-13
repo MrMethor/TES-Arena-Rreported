@@ -1182,7 +1182,7 @@ pub fn palette_file(frame: &mut rrc_runtime::present::Frame, name: &str) {
 const BAR: u32 = 0x3BA00 + 0x12E4;
 const NO_SPELLS: u32 = 0x3BA00 + 0x7CFA;
 const STATUS: u32 = 0x3BA00 + 0x8856;
-const TEENY_FONT: u32 = 0x3BA00 + 0x3A9F;
+pub const TEENY_FONT: u32 = 0x3BA00 + 0x3A9F;
 const NAME_COLOUR: u8 = 0xF0;
 
 /// `interface_redraw`'s drawing (`drawn::Drawn::Interface`).

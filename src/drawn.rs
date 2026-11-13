@@ -80,6 +80,11 @@ pub enum Drawn {
     KeepScreen,
     ScreenBack,
     PaletteBack,
+    /// Lines (`+07338`, each from where the last ended) in a colour.
+    Lines {
+        colour: u8,
+        lines: Vec<((u16, u16), (u16, u16))>,
+    },
     /// The buffer kept whole (`+17074`: into DS:902E's segment), and put back.
     KeepBuffer,
     PutBackBuffer,

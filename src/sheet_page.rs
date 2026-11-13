@@ -74,7 +74,7 @@ fn nth_text(at: u32, n: usize) -> Vec<u8> {
 }
 
 /// `+16235`: a signed number, `+%u` from 0, else `%d`.
-fn signed(v: i16) -> Vec<u8> {
+pub(crate) fn signed(v: i16) -> Vec<u8> {
     if v >= 0 {
         format!("+{v}").into_bytes()
     } else {
@@ -123,6 +123,21 @@ impl Arena {
         }
     }
 
+    /// `+12759`: the name, the race, the class.
+    pub(crate) fn name_texts(&self) -> Vec<(u16, u16, Vec<u8>)> {
+        let r = &self.player.record;
+        let name: Vec<u8> = (NAME..)
+            .map(|at| self.saved.engine_byte(at))
+            .take_while(|&b| b != 0)
+            .take(0x40)
+            .collect();
+        vec![
+            (0x0B, 7, name),
+            (0x0B, 0x10, nth_text(RACE_NAMES, usize::from(r.race))),
+            (0x0B, 0x19, nth_text(DS + 0x2A62, usize::from(r.class & 0x1F))),
+        ]
+    }
+
     fn page_texts_at(&self) -> Vec<(u16, u16, Vec<u8>)> {
         let r = &self.player.record;
         let creating = self.player.state & 0x10 != 0;
@@ -130,19 +145,7 @@ impl Arena {
         let mut texts = Vec::new();
         let gold = u32::from_le_bytes(std::array::from_fn(|i| self.saved.engine_byte(GOLD + i)));
         texts.push((0x2D, 0x90, number(gold)));
-        // +12759: the name, the race, the class.
-        let name: Vec<u8> = (NAME..)
-            .map(|at| self.saved.engine_byte(at))
-            .take_while(|&b| b != 0)
-            .take(0x40)
-            .collect();
-        texts.push((0x0B, 7, name));
-        texts.push((0x0B, 0x10, nth_text(RACE_NAMES, usize::from(r.race))));
-        texts.push((
-            0x0B,
-            0x19,
-            nth_text(DS + 0x2A62, usize::from(r.class & 0x1F)),
-        ));
+        texts.extend(self.name_texts());
         // +12793: the attributes, 8 apart.
         for (i, &a) in r.attributes.iter().enumerate() {
             let v = if creating {

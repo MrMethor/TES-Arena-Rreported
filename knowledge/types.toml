@@ -69,6 +69,7 @@ fields = [
     { offset = 67, size = 2, name = "magic_defence", type = "i16" },
     { offset = 71, size = 2, name = "defence", type = "i16" },
     { offset = 73, size = 2, name = "to_hit", type = "i16" },
+    { offset = 75, size = 2, name = "armour_agility", type = "i16" },
     { offset = 79, size = 2, name = "health_shown", type = "i16" },
     { offset = 83, size = 2, name = "health_bonus", type = "i16" },
     { offset = 85, size = 2, name = "charisma", type = "i16" },

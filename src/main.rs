@@ -545,6 +545,9 @@ pub struct Creature {
     damage_bonus: i16,
     defence: i16,
     to_hit: i16,
+    /// +4Bh: the agility's (less 80h, as `defence`), which the sheet's armour ratings take (`+19059`).
+    #[serde(default)]
+    pub(crate) armour_agility: i16,
     fight_bonus: i16,
     /// +53h: the endurance's bonus to health ((endurance - 74h) / 19h), which resting's recovery takes.
     #[serde(default)]
@@ -3183,6 +3186,11 @@ impl Screen {
                 if let Some((_, palette)) = self.screen_kept.take() {
                     let n = palette.len().min(frame.palette.len());
                     frame.palette[..n].copy_from_slice(&palette[..n]);
+                }
+            }
+            Drawn::Lines { colour, lines } => {
+                for &(from, to) in lines {
+                    interface::line(&mut self.buffer, from, to, *colour);
                 }
             }
             Drawn::KeepBuffer => self.whole = self.buffer.clone(),

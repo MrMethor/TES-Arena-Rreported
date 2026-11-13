@@ -349,6 +349,25 @@ impl Arena {
     }
 }
 
+/// `+1945C`: the armour at a place of the body (`place`, 0 to 7): the +4 of the armour worn there (present and worn,
+/// category 0, its class the place: `+18D9A`); a shield's share (`+18E1A`) and the rings' and magic items' (category
+/// 2, `+19498`) aren't ported, and noted where one is worn.
+pub fn place_armour(r: &Creature, place: u16) -> i16 {
+    let worn = |i: &&Item| i.flags & 0xC0 == 0xC0;
+    if r.items.iter().filter(worn).any(|i| {
+        (category(i) == 0 && item_class(i.kind).is_some_and(shield))
+            || category(i) == 2
+            || matches!(i.kind, 0x85 | 0x8A..=0x8C)
+    }) {
+        unported("a shield's or a magic item's armour (ACD.EXE+18E1A, +19498)");
+    }
+    r.items
+        .iter()
+        .filter(worn)
+        .find(|i| category(i) == 0 && item_class(i.kind) == Some(place))
+        .map_or(0, |i| i16::from(i.low as i8))
+}
+
 /// `+17447`: `v` × 100 / 256, rounded away from zero from half.
 pub(crate) fn percent(v: i16) -> i16 {
     let p = i32::from(v) * 100;
@@ -424,6 +443,7 @@ pub fn derive(r: &mut Creature) {
     r.magic_defence = -(a(2) - 0x80);
     r.defence = a(3) - 0x80;
     r.to_hit = a(3) - 0x80;
+    r.armour_agility = a(3) - 0x80;
     r.health_shown = (a(5) - 0x80 + 0x0C) / 0x19;
     r.charisma = a(6) - 0x80;
     r.fight_bonus = fight_bonus(r.attributes[7]);

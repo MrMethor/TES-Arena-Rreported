@@ -40,6 +40,40 @@ pub struct Sheet {
 
 /// The first page's buttons' picture (DS:3DD8, `page2.img`).
 const PAGE_BUTTONS: u32 = 0x3BA00 + 0x3DD8;
+/// The equipment's page (DS:3E59 `equip.img`), the other list's (DS:3E94 `spellbk.img`, DS:3E89 `equipb.img`).
+const EQUIP: u32 = 0x3BA00 + 0x3E59;
+const SPELLBOOK: u32 = 0x3BA00 + 0x3E94;
+const EQUIP_B: u32 = 0x3BA00 + 0x3E89;
+/// The pieces' pictures (DS:3E6D, `0equip.cif`: its first character the gender, +13DA2).
+const EQUIP_FILE: u32 = 0x3BA00 + 0x3E6D;
+
+/// A name in the program's data.
+fn page_name(at: u32) -> String {
+    crate::texts::name(rrc_runtime::original::program().bytes(at, 13))
+}
+/// The list's rows: x, the first's y, apart.
+const LIST_X: u16 = 0x0E;
+const LIST_TOP: u16 = 0x32;
+const LIST_ROW: u16 = 0x0B;
+/// The armour ratings' places (x, y) by the body's places: a man's (DS:5D8D), a woman's (DS:5DA9).
+const RATINGS_MAN: u32 = 0x3BA00 + 0x5D8D;
+const RATINGS_WOMAN: u32 = 0x3BA00 + 0x5DA9;
+
+/// `+13BEF`: the selected row's outline in A0h, from (0Ch, y - 2): its top to 9Dh, down to (9Ch, y + 10), back to
+/// 0Bh, up to the start, each line from where the last ended, the last two a row up.
+fn outline(y: u16) -> Drawn {
+    let top = y.wrapping_sub(2);
+    let bottom = top + 0x0C;
+    Drawn::Lines {
+        colour: 0xA0,
+        lines: vec![
+            ((0x0C, top), (0x9D, top)),
+            ((0x9D, top), (0x9C, bottom)),
+            ((0x9C, bottom - 1), (0x0B, bottom)),
+            ((0x0B, bottom - 1), (0x0C, top)),
+        ],
+    }
+}
 
 /// How many items a record holds.
 const ITEMS: usize = 40;
@@ -56,6 +90,8 @@ impl Arena {
         }
         self.sheet_backdrop();
         unported("the files the sheet writes (CHARSHET.$$$, SCREENSV.$$2: +12ECF, +0A611)");
+        // +0A611: the palette kept (+06E3C, DS:A39E) and the screen (+0A69E).
+        self.drawn.push(Drawn::KeepScreen);
         let mut sheet = Sheet {
             map: self.map.take(),
             floor: self.floor.take(),
@@ -72,20 +108,184 @@ impl Arena {
         self.run_buttons(tick, false)
     }
 
-    /// `+126CE`: the sheet's first page: the pointer off (+126A7's, +126D9), the figure (+12707), `charstat.img`
+    /// `+126CE`: the sheet's first page: the pointer off (+126A7's, +126D9), the figure (+12707, the pieces worn
+    /// with it: +12FEA's +13D25), `charstat.img`
     /// over it and the texts (+12721), `page2.img` (its buttons), the buffer copied, the sheet's palette (+12FD5).
     fn first_page(&mut self) {
         let page = |at: u32| crate::texts::name(rrc_runtime::original::program().bytes(at, 13));
+        let pieces = self.pieces_worn();
         self.drawn.extend([
             Drawn::PointerOff,
             Drawn::PointerOff,
             Drawn::Figure(self.figure()),
+        ]);
+        self.drawn.extend(pieces);
+        self.drawn.extend([
             Drawn::Picture(page(crate::sheet_page::PAGE), 0x10),
             self.page_texts(),
             Drawn::Picture(page(PAGE_BUTTONS), 0x10),
             Drawn::Copied,
             Drawn::Palette(page(crate::sheet_page::PALETTE)),
         ]);
+    }
+
+    /// `+13020`'s drawing: `+13078`, the figure (CHARSHET.$$$, +12F87) kept and `equip.img` over it, the list's
+    /// regions kept, the palette; `+13CF1`, the kept figure put back over it with `equip.img` again (the other list's
+    /// pictures with DS:129A 0), the face without a helmet, the pants, a cuirass, the shirt, the pieces worn
+    /// (`+13D25`), the name, race and class and the level (`+13C35`), the list (`+13708`), the armour's ratings
+    /// (`+18FF4`); the buffer copied.
+    fn equipment_page(&mut self) {
+        let page = |at: u32| crate::texts::name(rrc_runtime::original::program().bytes(at, 13));
+        let mut drawn = vec![
+            Drawn::PointerOff,
+            Drawn::Cleared,
+            Drawn::Figure(self.figure()),
+            Drawn::Picture(page(EQUIP), 0),
+            Drawn::Palette(page(crate::sheet_page::PALETTE)),
+        ];
+        drawn.extend(self.figure_page());
+        drawn.push(Drawn::Copied);
+        self.drawn.extend(drawn);
+    }
+
+    /// `+13CF1`: the pointer off; the kept figure over the page, the list's region back and `equip.img` again (the
+    /// other list's pictures with DS:129A 0: `+13B31`); the face (no helmet), the pants, the shirt and the pieces
+    /// worn (`+13D25`); the name, race, class and level (`+13C35`); the pointer off, the list (`+13708`) and the
+    /// armour's ratings (`+18FF4`).
+    fn figure_page(&self) -> Vec<Drawn> {
+        let page = |at: u32| crate::texts::name(rrc_runtime::original::program().bytes(at, 13));
+        let worn_armour = self.player.record.items.iter().any(|i| {
+            i.flags & 0xC0 == 0xC0 && crate::items::category(i) == 0
+        });
+        if worn_armour {
+            unported("the armour worn on the sheet's figure (ACD.EXE+138CD, +13AC7)");
+        }
+        let mut drawn = vec![
+            Drawn::PointerOff,
+            Drawn::Figure(self.figure()),
+            Drawn::Picture(page(EQUIP), 0),
+        ];
+        let list_mode = self.sheet.as_ref().map_or(1, |s| s.list.mode);
+        if list_mode == 0 {
+            drawn.extend([Drawn::Picture(page(SPELLBOOK), 0), Drawn::Picture(page(EQUIP_B), 0)]);
+        }
+        drawn.extend(self.pieces_worn());
+        let mut names = self.name_texts();
+        names.push((0x80, 0x17, (u16::from(self.player.record.level) + 1).to_string().into_bytes()));
+        drawn.push(Drawn::Texts {
+            font: crate::sheet_page::FONT,
+            colour: crate::sheet_page::COLOUR,
+            texts: names,
+        });
+        drawn.push(Drawn::PointerOff);
+        drawn.extend(self.equipment_list());
+        drawn.extend(self.armour_ratings());
+        drawn
+    }
+
+    /// `+13D25`'s pieces worn (`+138CD`, each item worn of those present, in order): a weapon, the n-th picture of
+    /// `<gender>equip.cif` (DS:3E6D, `+13DA2`; n its kind, or its class from 80h) at its place (`+05828`).
+    fn pieces_worn(&self) -> Vec<Drawn> {
+        let woman = self.saved.engine_byte(0x01AB);
+        let mut file = page_name(EQUIP_FILE);
+        file.replace_range(0..1, &char::from(b'0' + woman).to_string());
+        let present = self.player.record.items.iter().filter(|i| i.flags & 0x40 != 0).count();
+        let mut drawn = Vec::new();
+        for item in self.player.record.items.iter().take(present) {
+            if item.flags & 0x80 == 0 || crate::items::category(item) != 1 {
+                continue;
+            }
+            if item.flags & 1 != 0 {
+                unported("a magic weapon's colours on the sheet's figure (ACD.EXE+1393B, +139FF)");
+                continue;
+            }
+            let n = if item.kind & 0x80 != 0 {
+                crate::items::item_class(item.kind).unwrap_or(0) as u8
+            } else {
+                item.kind
+            };
+            drawn.push(Drawn::Face(file.clone(), n));
+        }
+        drawn
+    }
+
+    /// `+13708`: the list's rows in DS:102E's font, from the first shown (DS:1297), 7 at most, 0Bh apart from 32h at
+    /// x 0Eh: each present item's name (`item_name`) in A0h, 58h if the class may use it (`+190B2`), 55h worn; a magic
+    /// one identified 68h (worn 65h); the selected one's outline first (`+13BEF`).
+    fn equipment_list(&self) -> Vec<Drawn> {
+        let mut drawn = Vec::new();
+        let list = self.sheet.as_ref().map(|s| s.list.clone()).unwrap_or_default();
+        if list.mode == 0 {
+            unported("the sheet's other list (ACD.EXE+1369C)");
+            return drawn;
+        }
+        let items = &self.player.record.items;
+        let class = self.player.record.class & 0x1F;
+        let top = usize::from(list.top);
+        let rows = 7.min(ITEMS.saturating_sub(top));
+        for k in 0..rows {
+            let index = top + k;
+            let y = LIST_TOP + LIST_ROW * k as u16;
+            let Some(item) = items.get(index) else { break };
+            if item.flags & 0x40 == 0 {
+                continue;
+            }
+            let mut colour = 0xA0;
+            if self.may_use(index, class) {
+                colour = if item.flags & 0x80 != 0 { 0x55 } else { 0x58 };
+            }
+            if usize::from(list.selected) == index {
+                drawn.push(outline(y));
+            }
+            if item.flags & 3 == 3 {
+                colour = if item.flags & 0x80 != 0 { 0x65 } else { 0x68 };
+            }
+            let name = if crate::items::category(item) == 3 && item.flags & 2 == 0 {
+                unported("an unidentified magic item's name on the sheet (ACD.EXE+13870)");
+                Vec::new()
+            } else {
+                crate::using::item_name(item)
+            };
+            drawn.push(Drawn::Texts {
+                font: crate::interface::TEENY_FONT,
+                colour,
+                texts: vec![(LIST_X, y, name)],
+            });
+        }
+        drawn
+    }
+
+    /// `+18FF4`: the armour's ratings by the body's places (`+19059`: 10 less a fifth of the place's armour, `+1945C`,
+    /// and the record's +4Bh made a percentage), each at its place (DS:5D8D, a woman's DS:5DA9) in 8Ah, then a column
+    /// left in C3h.
+    fn armour_ratings(&self) -> Vec<Drawn> {
+        let r = &self.player.record;
+        let program = rrc_runtime::original::program();
+        let woman = self.saved.engine_byte(0x01AB) != 0;
+        let places = program.u16s(if woman { RATINGS_WOMAN } else { RATINGS_MAN }, 14);
+        let bonus = crate::items::percent(r.armour_agility);
+        let ratings: Vec<i16> = (0..7u16)
+            .map(|place| 10 - crate::items::place_armour(r, place).wrapping_add(bonus) / 5)
+            .collect();
+        let texts = |dx: u16| {
+            ratings
+                .iter()
+                .enumerate()
+                .map(|(i, &v)| (places[2 * i].wrapping_sub(dx), places[2 * i + 1], crate::sheet_page::signed(v)))
+                .collect()
+        };
+        vec![
+            Drawn::Texts {
+                font: crate::sheet_page::FONT,
+                colour: 0x8A,
+                texts: texts(0),
+            },
+            Drawn::Texts {
+                font: crate::sheet_page::FONT,
+                colour: 0xC3,
+                texts: texts(1),
+            },
+        ]
     }
 
     /// `+17853`: the sheet's backdrop by where the player stands: a cell whose map word's low byte isn't 0, or
@@ -149,6 +349,7 @@ impl Arena {
             ..List::default()
         };
         unported("the equipment list's entries after the items (ACD.EXE+1BB46, +24B6D)");
+        self.equipment_page();
         self.buttons.flags |= NO_RELEASE;
         self.enter(Screen::Equipment);
     }
@@ -163,14 +364,27 @@ impl Arena {
                 s.page ^= 1;
             }
             self.buttons.flags = 0;
+            self.first_page();
             return false;
         }
-        // +1268E: the pointer off, DS:B7C4 as it was; +25515: the level read back (+0A6B5), +24D69.
+        // +1268E: the pointer off, the palette black (+16EF6), DS:B7C4 as it was; +25515: the level read back
+        // (+0A6B5): the palette black, the screen back (+0A7A0) and copied (+0946A), the palette faded back to the one
+        // kept (+05E3E), the planes' tables built (+0DA8E); +24D69.
+        self.drawn.extend([
+            Drawn::PointerOff,
+            Drawn::Black,
+            Drawn::ScreenBack,
+            Drawn::Copied,
+            Drawn::PaletteBack,
+        ]);
         let s = self.sheet.take().unwrap_or_default();
         self.buttons.flags = s.kept_flags;
         self.map = s.map;
         self.floor = s.floor;
-        unported("the level read back as the sheet closes and +24D69 (ACD.EXE+0A6B5)");
+        self.level
+            .tables
+            .build(self.flags.world, self.player.position.z, self.player.angle);
+        unported("+24D69 as the sheet closes: the entries of DS:0FF2's list marked 1 put in the map (ACD.EXE+24D69)");
         true
     }
 
@@ -214,6 +428,9 @@ impl Arena {
                     } else {
                         self.wear(index);
                         self.weapon_type();
+                        // +13470: the figure's page drawn again (+13CF1).
+                        let page = self.figure_page();
+                        self.drawn.extend(page);
                     }
                 }
             }
