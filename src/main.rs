@@ -222,6 +222,9 @@ struct Arena {
     /// The effect's text this pass drew (+05011): the scene's, unmapped.
     #[serde(default)]
     effect_shown: Option<Vec<u8>>,
+    /// The rest's text this pass drew (+15F99): the scene's, unmapped.
+    #[serde(default)]
+    rest_shown: Option<Vec<u8>>,
     /// `water_flags` (DS:8848): `world_flags2` as the last pass that went into the water or out of it left it.
     #[serde(default)]
     water_flags: u16,
@@ -1242,6 +1245,7 @@ impl Arena {
         // have ticked); the wait at the pass's end waits for the count to pass it.
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
         self.sounds.clear();
+        self.rest_shown = None;
         // The view is drawn from where the last pass left it, with what an edit wrote at the sync point since.
         self.view_camera = Some(view::Camera {
             x: self.moved.x as i16,
@@ -1722,6 +1726,7 @@ impl Arena {
             drawn::Drawn::TextBox {
                 text,
                 flags: 0x4007,
+                clip: interface::SCREEN_CLIP,
                 padding: 5,
                 font,
                 tiles,
@@ -2106,6 +2111,8 @@ struct Scene<'a> {
     view_camera: Option<view::Camera>,
     /// The effect's text this pass drew (+05011).
     effect: Option<Vec<u8>>,
+    /// The rest's text this pass drew (+15F99).
+    rest: Option<Vec<u8>>,
     /// The planes' tables' height and angle the view is drawn from.
     tables: Option<(i16, u16)>,
     map: std::borrow::Cow<'a, [u16]>,
@@ -2368,6 +2375,7 @@ impl rrc_runtime::present::Shows for Arena {
             message: self.message_shown.then_some(&self.message),
             status: self.status_shown,
             effect: self.effect_shown.clone(),
+            rest: self.rest_shown.clone(),
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
             digital_checked: self.digital_checked,
@@ -2635,6 +2643,14 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             }
             self.records(scene.drawn, frame);
             if scene.modal == Modal::World {
+                // The rest's first pass, from its choice (+15BED's +15D70): its text into the buffer.
+                if let Some(text) = &scene.rest {
+                    let font = self
+                        .fonts
+                        .entry(choice::FONT)
+                        .or_insert_with(|| interface::Font::named(choice::FONT));
+                    font.centred(&mut self.buffer, text, 0xA0, 0x14, 0x3E);
+                }
                 self.screen_pointer.take_off(&mut frame.pixels);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                 self.after_hotkeys(scene, frame, true);
@@ -2815,8 +2831,16 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             menu.font().draw(&mut self.buffer, &text, 0xBE, 2, 0x70);
             menu.font().draw(&mut self.buffer, &text, 0xBD, 2, 0x9F);
         }
-        // command_keys: the weapon (+038CE's +03B8E, or a spell's hands, +2A718), then the keys carried (+04D2F), the
-        // cell's message (+00550).
+        // command_keys: the rest's text (+15F75's +15F99: in DS:1026's font, centred on x A0h at row 14h in 3Eh);
+        // the weapon (+038CE's +03B8E, or a spell's hands, +2A718), then the keys carried (+04D2F), the cell's
+        // message (+00550).
+        if let Some(text) = &scene.rest {
+            let font = self
+                .fonts
+                .entry(choice::FONT)
+                .or_insert_with(|| interface::Font::named(choice::FONT));
+            font.centred(&mut self.buffer, text, 0xA0, 0x14, 0x3E);
+        }
         if let Some((name, frame)) = &scene.hand {
             let picture = self.pictures.entry(name.clone()).or_insert_with(|| {
                 texts::game_file(name).unwrap_or_else(|e| panic!("a spell's hands: {e}"))
@@ -2976,6 +3000,7 @@ impl Screen {
             Drawn::TextBox {
                 text,
                 flags,
+                clip,
                 padding,
                 font,
                 tiles,
@@ -2985,7 +3010,7 @@ impl Screen {
                     .fonts
                     .entry(*font)
                     .or_insert_with(|| interface::Font::named(*font));
-                let clip = interface::SCREEN_CLIP;
+                let clip = *clip;
                 let rect = interface::TextBox::rect(
                     font,
                     text,

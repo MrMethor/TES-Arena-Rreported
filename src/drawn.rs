@@ -29,10 +29,11 @@ pub enum Drawn {
         colour: u8,
     },
     /// A text box (`text_box`) drawn into the buffer over the buffer kept under it (flags & 1), in a font (its
-    /// name's place), the tiles and a colour; and taken off again (`+0933C`).
+    /// name's place), the tiles and a colour, centred on the clip as its flags say; and taken off again (`+0933C`).
     TextBox {
         text: Vec<u8>,
         flags: u16,
+        clip: [u16; 4],
         padding: u16,
         font: u32,
         tiles: crate::interface::Tiles,

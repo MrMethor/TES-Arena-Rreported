@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::choice::{Choice, ChoiceBox};
 use crate::clicks::message_box;
+use crate::drawn::Drawn;
 use crate::editor::{self, Edited, Editor};
 use crate::{Arena, unported};
 
@@ -27,6 +28,23 @@ const DS: u32 = 0x3BA00;
 const CAMP_TITLE: u16 = 0x4934;
 const CAMP_LETTERS: u16 = 0x4945;
 const CAMP_OPTIONS: u16 = 0x4948;
+/// The rest's texts (+15F99: `%u` the hours): until healed, "%u hour passed...." (DS:48E3) and "%u hours
+/// passed...." (DS:48F6); camping, "%u hour remaining..." (DS:4909) and "%u hours remaining..." (DS:491E).
+const HEALED_HOUR: u32 = DS + 0x48E3;
+const HEALED_HOURS: u32 = DS + 0x48F6;
+const AWHILE_HOUR: u32 = DS + 0x4909;
+const AWHILE_HOURS: u32 = DS + 0x491E;
+
+/// `+15F99`'s text: its format (`+08D14`) with the hours for `%u`.
+fn hours_text(format: u32, hours: u16) -> Vec<u8> {
+    let format = crate::choice::text(format);
+    let at = format.windows(2).position(|w| w == b"%u").unwrap_or(format.len());
+    let mut text = format[..at].to_vec();
+    text.extend(hours.to_string().bytes());
+    text.extend_from_slice(format.get(at + 2..).unwrap_or(&[]));
+    text
+}
+
 /// The clip the rest draws in (`clip_rect`, its bottom 92h from `rest`, +15B92).
 const REST_CLIP: [u16; 4] = [0, 0, 319, 0x92];
 /// The hours' buffer (DS:4980; the question's text after it, DS:4984), its box's place and size, its most.
@@ -34,6 +52,10 @@ const HOURS_BUFFER: u32 = DS + 0x4980;
 const HOURS_AT: (u16, u16) = (0xFC, 0x44);
 const HOURS_BOX: (u16, u16) = (20, 12);
 const HOURS_MOST: u16 = 3;
+/// The question (DS:4984) in its text box (`text_box`, flags 7: kept under, centred; padding 0Ah), in DS:102C's
+/// font, DS:1036's tiles, colour 60h (DS:9288).
+const HOURS_QUESTION: u32 = DS + 0x4984;
+const HOURS_COLOUR: u8 = 0x60;
 /// DS:21FD: a room's recovery bonus, signed, by `rest_room`.
 const ROOM_BONUS: u32 = DS + 0x21FD;
 /// The quests (DS:0E6E, 4 of 34h) and the vision's bytes (DS:0F76 shown once, 0F77 the staff's pieces found,
@@ -241,6 +263,30 @@ impl Arena {
         buffer[..4].fill(0);
         editor::empty_key_queue(tick);
         let editor = Editor::new(buffer, HOURS_AT, HOURS_BOX, HOURS_MOST, false);
+        // +16162: the question's box into the buffer; +09EE9: the editor's box kept, its text drawn, the buffer
+        // copied.
+        self.drawn.extend([
+            Drawn::TextBox {
+                text: crate::choice::text(HOURS_QUESTION),
+                flags: 7,
+                clip: REST_CLIP,
+                padding: 0x0A,
+                font: crate::interface::MENU_FONT,
+                tiles: crate::interface::MARBLE,
+                colour: HOURS_COLOUR,
+            },
+            Drawn::EditorBox {
+                at: HOURS_AT,
+                size: HOURS_BOX,
+                font: crate::interface::MENU_FONT,
+                colour: HOURS_COLOUR,
+            },
+            Drawn::Text {
+                text: editor.text().to_vec(),
+                cursor: editor.cursor,
+                copied: true,
+            },
+        ]);
         editor::empty_key_queue(tick);
         if let Some(c) = &mut self.camp {
             c.editor = Some(editor);
@@ -255,6 +301,11 @@ impl Arena {
         self.update_mouse(tick);
         if self.movement.buttons & 2 != 0 {
             return Polled::To(Wait::KeyRelease);
+        }
+        // +0A0D9, +0A18F: the cursor's blink and the buffer copied, one poll more.
+        match self.drawn.last_mut() {
+            Some(Drawn::Polls(n)) => *n += 1,
+            _ => self.drawn.push(Drawn::Polls(1)),
         }
         let key = match editor::take_key(tick) {
             Some(0) | None => {
@@ -277,8 +328,21 @@ impl Arena {
         let Some(editor) = camp.editor.as_mut() else {
             return Polled::Ended;
         };
-        match editor.key(key) {
-            Edited::Editing => Polled::To(Wait::Key),
+        let cursor = editor.cursor;
+        let edited = editor.key(key);
+        if matches!(key, 0x01 | 0xFF) && editor.cursor != cursor {
+            self.drawn.push(Drawn::Arrow);
+        }
+        match edited {
+            // +0A0AE, +0946A: the text drawn again over its box, the buffer copied.
+            Edited::Editing => {
+                self.drawn.push(Drawn::Text {
+                    text: editor.text().to_vec(),
+                    cursor: editor.cursor,
+                    copied: true,
+                });
+                Polled::To(Wait::Key)
+            }
             ended => {
                 camp.ended = Some(ended);
                 Polled::To(Wait::EnterRelease)
@@ -312,12 +376,23 @@ impl Arena {
             return Polled::Again;
         }
         editor::empty_key_queue(tick);
-        let text = self
+        let (text, cursor) = self
             .camp
             .as_mut()
             .and_then(|c| c.editor.take())
-            .map(|e| e.text().to_vec())
+            .map(|e| (e.text().to_vec(), e.cursor))
             .unwrap_or_default();
+        // The text drawn over its box once more (`+0A0AE`), not copied; the question's box taken off (+16191) and
+        // the buffer copied (+16196).
+        self.drawn.extend([
+            Drawn::Text {
+                text: text.clone(),
+                cursor,
+                copied: false,
+            },
+            Drawn::TextBoxEnd,
+            Drawn::Copied,
+        ]);
         if text.is_empty() {
             self.rest_end();
             return Polled::Ended;
@@ -339,6 +414,9 @@ impl Arena {
         self.resting.hours = hours;
         self.resting.room = 0;
         self.recover(1);
+        // +1607C: the hours left drawn.
+        let format = if hours == 1 { AWHILE_HOUR } else { AWHILE_HOURS };
+        self.rest_shown = Some(hours_text(format, hours));
         self.level.peaceful = 1;
         Polled::Ended
     }
@@ -373,6 +451,9 @@ impl Arena {
             return;
         }
         self.resting.passes = self.resting.passes.wrapping_add(1);
+        // +15EEC: the hours left drawn (the pass's third draws them again before they are one less: the same).
+        let format = if self.resting.hours == 1 { AWHILE_HOUR } else { AWHILE_HOURS };
+        self.rest_shown = Some(hours_text(format, self.resting.hours));
         self.advance_minutes(tick, 20);
         if self.resting.passes != 3 {
             return;
@@ -402,6 +483,9 @@ impl Arena {
             return;
         }
         self.resting.passes = self.resting.passes.wrapping_add(1);
+        // +15DC6: the hours passed drawn (the pass's third draws them again before they are one more: the same).
+        let format = if self.resting.hours == 1 { HEALED_HOUR } else { HEALED_HOURS };
+        self.rest_shown = Some(hours_text(format, self.resting.hours));
         self.advance_minutes(tick, 20);
         if self.resting.passes == 3 {
             self.resting.passes = 0;

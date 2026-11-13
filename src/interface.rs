@@ -379,7 +379,7 @@ fn put(buffer: &mut [u8], pixels: &[u8], (x, y): (usize, usize), (width, height)
 const MENU: u32 = 0x41549;
 /// Its font (DS:102C's, which `game_menu` makes the current one: the third the start-up loads, +21F5F, DS:3A92
 /// `arenafnt.dat`).
-const MENU_FONT: u32 = 0x3F492;
+pub const MENU_FONT: u32 = 0x3F492;
 /// The volumes' boxes (x0, y0, x1, y1): the sound's (DS:5C9A), the music's (DS:5C92).
 const SOUND_BOX: u32 = 0x4169A;
 const MUSIC_BOX: u32 = 0x41692;

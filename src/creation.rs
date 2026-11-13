@@ -505,6 +505,7 @@ impl Arena {
             Drawn::TextBox {
                 text,
                 flags: 7,
+                clip: crate::interface::SCREEN_CLIP,
                 padding: 0x0A,
                 font: LIST_FONT,
                 tiles: PARCHMENT,
