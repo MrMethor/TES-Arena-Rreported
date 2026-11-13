@@ -1826,7 +1826,7 @@ impl Arena {
         self.no_spells_icon();
         let _ = drawn_before;
         // The drawing (`drawn::Drawn::Interface`): the name's first word (`+1650C`), the status (`+04E81`: 0; 1 a
-        // record's flags & 1, 2 with 2 or 20h, 3 its health at most a tenth of its most; 4 by +26AD0, not ported),
+        // record's flags & 1, 2 with 2 or 20h, 3 its health at most a tenth of its most; 4 by +26AD0),
         // the portrait (the faces' file with DS:12BA 0).
         let r = &self.player.record;
         let name: Vec<u8> = (0x01AD..)
@@ -1834,7 +1834,16 @@ impl Arena {
             .take_while(|&b| b != 0 && b != b' ')
             .take(0x14)
             .collect();
+        // +04E81's icon: 4 when `+26AD0` sets its carry (a status record kept on the player, DS:0660's 16 of 3Ch, and the
+        // player with none of flags 1, 2, 20h; or its flags2 or shield not 0); 1 with flags 1; 2 with 2 or 20h; 3 its
+        // health at most a tenth of its most.
         let mut status = 0;
+        let held = self.spells.status.chunks_exact(0x3C).take(16).any(|s| {
+            u16::from_le_bytes([s[0x28], s[0x29]]) == 0x01A4 && s[0x3B] != 0xFF
+        });
+        if (held && r.flags & 0x23 == 0) || r.flags2 != 0 || r.shield != 0 {
+            status = 4;
+        }
         if r.flags & 1 != 0 {
             status = 1;
         }

@@ -468,6 +468,13 @@ is made, writes them: "You are %s." (3276:481A) for the player, "%s is %s." (327
 `+26EA5`), the kind's name from 3276:4830 by the record's +3Ah (9 none, from 10 the first), the timer 15. Both are
 mapped; `status_new` writes them for every caller (a spell's, a bite's poison or disease).
 
+### Levitating's planes (open, 2026-11-13)
+
+spellbook matches to tick 101, where the floor's and ceiling's rows (+0D78C) differ by a shade over the whole view
+(34 against 33 at (0, 0)): the player levitates (`levitate_phase`), whose bob moves the eye's height in
+`input_frame` (+282B4) and asks for the tables (DS:127C, +282C4), built at its end. Next: the height the original's
+`+0DA8E` reads in tick 100's pass (`rrc watch spellbook DS:C3D2 --tick 100 --reads`) against the port's `Tables`.
+
 ### Left to draw
 
 What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' src/view.rs src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.
