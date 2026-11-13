@@ -11,6 +11,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::commands::Commands;
+use crate::drawn::Drawn;
 use crate::{Arena, unported};
 
 /// The bottom bar's rows, its More... part and its close part.
@@ -19,6 +20,10 @@ const BAR_X: (u16, u16) = (0x25, 0x127);
 const MORE_TO: u16 = 0x4C;
 const CLOSE_FROM: u16 = 0x107;
 const KEY_ESC: usize = 1;
+/// "Your logbook is empty." (DS:78EF), centred at (A0h, 64h) in DS:1026's font in 61h (DS:9288).
+const EMPTY: u32 = 0x3BA00 + 0x78EF;
+const EMPTY_AT: (u16, u16) = (0xA0, 0x64);
+const EMPTY_COLOUR: u8 = 0x61;
 
 /// The logbook while it shows: the port's own, unmapped.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -38,10 +43,33 @@ impl Arena {
     /// update_mouse (+25707) and the pointer drawn where it is (+077EC), then `logbook_show`'s log read. True when
     /// it closed in this pass.
     pub(crate) fn open_logbook(&mut self, tick: &Tick) -> bool {
+        // The screen and the palette kept (+06E38, +0A69E), the palette black (+16EF2), the pointer off (+0541E),
+        // `logbook.img` with its palette (+056C8 with 4) and the buffer copied (+09466).
+        self.drawn.extend([
+            Drawn::KeepScreen,
+            Drawn::Black,
+            Drawn::PointerOff,
+            Drawn::Picture("logbook.img".into(), 4),
+            Drawn::Copied,
+        ]);
         self.mouse.update(&mut self.movement.buttons, tick);
+        self.drawn.push(Drawn::Poll(self.mouse.x, self.mouse.y));
         let name = format!("LOG.{:02}", self.games.slot);
         let log = rrc_runtime::original::saved(&name).unwrap_or_default();
-        if !log.is_empty() {
+        // logbook_show: the pointer off (+27EBD); an empty log's text, centred, and the buffer copied (+27F47).
+        self.drawn.push(Drawn::PointerOff);
+        if log.is_empty() {
+            self.drawn.extend([
+                Drawn::Centred {
+                    font: crate::choice::FONT,
+                    text: crate::choice::text(EMPTY),
+                    x: EMPTY_AT.0,
+                    y: EMPTY_AT.1,
+                    colour: EMPTY_COLOUR,
+                },
+                Drawn::Copied,
+            ]);
+        } else {
             unported("a logbook with entries (ACD.EXE+27F15)");
         }
         self.logbook = Some(Logbook { log });
@@ -71,7 +99,14 @@ impl Arena {
             match self.logbook_poll(tick) {
                 Polled::Again => arrived = true,
                 Polled::Closed => {
-                    // +25767: DS:0D39 | 80h, for `interface_redraw`.
+                    // The palette black (+25728), the screen back (+0A7A0) and copied, the palette faded back to the one
+                    // kept (+05E3E). +25767: DS:0D39 | 80h, for `interface_redraw`.
+                    self.drawn.extend([
+                        Drawn::Black,
+                        Drawn::ScreenBack,
+                        Drawn::Copied,
+                        Drawn::PaletteBack,
+                    ]);
                     self.logbook = None;
                     self.interface.stale = true;
                     return true;
@@ -93,6 +128,9 @@ impl Arena {
         };
         let kept = commands.movement.buttons;
         commands.mouse.update(&mut commands.movement.buttons, tick);
+        // The pointer drawn at the mouse and the buffer copied (+2804A, +2804F).
+        self.drawn
+            .push(Drawn::Poll(commands.mouse.x, commands.mouse.y));
         // A click stays down for it (quirk `logbook_click_stays`).
         if rrc_runtime::keeps("logbook_click_stays") {
             commands.movement.buttons |= kept;

@@ -74,6 +74,11 @@ pub enum Drawn {
     /// A choice box's poll (`+326A4`): the pointer drawn into the buffer at the mouse (`+05454`), the buffer copied
     /// to the screen (`+09466`), the pointer taken off the buffer again (`+0541E`).
     PointerPoll(u16, u16),
+    /// The screen kept (`+0A69E`: the buffer written to a file, DS:BA3D) and the palette (`+06E38`: the DAC's, into
+    /// DS:9A6E); the buffer read back (`+0A7A0`); the palette faded back to the one kept (`+05E3E`: its end).
+    KeepScreen,
+    ScreenBack,
+    PaletteBack,
     /// The buffer kept whole (`+17074`: into DS:902E's segment), and put back.
     KeepBuffer,
     PutBackBuffer,

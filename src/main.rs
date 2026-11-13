@@ -212,6 +212,10 @@ struct Arena {
     /// after it (+048FB, +04B84), so a frame is lit as the pass before left them.
     #[serde(default)]
     view_light: Option<(u16, Vec<u16>)>,
+    /// `moving_walls` as the view walked them (the presentation's, unmapped): `moving_walls_step` (+0A3DA) frees a
+    /// wall's place after the view is drawn, so its last frame still shows it at its last light.
+    #[serde(default)]
+    view_walls: Option<Vec<u16>>,
     /// A status effect's text (`effect_text`, DS:1405, 35 bytes) and its passes left (`effect_text_timer`, DS:1428).
     #[serde(default)]
     effect: Effect,
@@ -1365,6 +1369,7 @@ impl Arena {
         self.level.tables.due = true;
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
         self.view_walks((x, y), tick);
+        self.view_walls = Some(self.view.moving_walls.clone());
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         // input_frame draws the player's gauges first (ACD.EXE+290B8): health, fatigue (of the strength and
@@ -2357,7 +2362,7 @@ impl rrc_runtime::present::Shows for Arena {
                 .hand_drawn
                 .map(|f| (self.weapon.spell_hand.clone(), f)),
             moving_lights: &self.seen.moving_lights,
-            moving_walls: &self.view.moving_walls,
+            moving_walls: self.view_walls.as_deref().unwrap_or(&self.view.moving_walls),
             view_shift: self.shake.shift,
             side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
@@ -2482,6 +2487,8 @@ struct Screen {
     /// The fonts by their names' places; the buffer a list box kept whole, and its list's and bar's regions.
     fonts: std::collections::BTreeMap<u32, interface::Font>,
     whole: Vec<u8>,
+    /// The screen and the palette a screen kept (`Drawn::KeepScreen`).
+    screen_kept: Option<(Vec<u8>, Vec<u8>)>,
     list_kept: Option<(choice::Kept, choice::Kept)>,
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
@@ -2866,7 +2873,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         }
         // A screen the hotkeys opened that draws what its code drew (the spell list): the pass stops there, before
         // the compass, the pointer and the view's copy.
-        if scene.modal == Modal::Spells {
+        if matches!(scene.modal, Modal::Spells | Modal::Logbook | Modal::Camp) {
             self.records(scene.drawn, frame);
             return;
         }
@@ -3069,6 +3076,21 @@ impl Screen {
             Drawn::PointerPoll(x, y) => {
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                 self.screen_pointer.draw_on(&mut frame.pixels, *x, *y);
+            }
+            Drawn::KeepScreen => {
+                self.screen_kept = Some((self.buffer.clone(), frame.palette.to_vec()));
+            }
+            Drawn::ScreenBack => {
+                if let Some((kept, _)) = &self.screen_kept {
+                    let n = kept.len().min(self.buffer.len());
+                    self.buffer[..n].copy_from_slice(&kept[..n]);
+                }
+            }
+            Drawn::PaletteBack => {
+                if let Some((_, palette)) = self.screen_kept.take() {
+                    let n = palette.len().min(frame.palette.len());
+                    frame.palette[..n].copy_from_slice(&palette[..n]);
+                }
             }
             Drawn::KeepBuffer => self.whole = self.buffer.clone(),
             Drawn::PutBackBuffer => {
