@@ -152,6 +152,7 @@ impl Arena {
             record,
             (on, segment),
             new,
+            &mut self.effect,
         )?;
         self.interface.stale = true;
         Some(at)
@@ -202,6 +203,7 @@ impl Arena {
             &mut self.player.record,
             &mut self.random,
             number,
+            &mut self.effect,
         )
         .is_some()
         {
@@ -461,7 +463,7 @@ fn count_set(saved: &mut Carried, on: u16, kind: usize, value: u8) {
 }
 
 /// `status_add` (+2ECD2) with its `+2ED80`: the flag on the record (kept in its own count); a free record: 1 to its first
-/// step, its part's numbers, what the record is now. `+2EDD2`'s message (DS:1405) is the presentation's; DS:0D39's bit
+/// step, its part's numbers, what the record is now. `+2EDD2`'s message (DS:1405) is `Arena::effect_text`'s; DS:0D39's bit
 /// 80h is the caller's. The record's place; none when the flag was on already.
 pub(crate) fn status_new(
     status: &mut Vec<u8>,
@@ -469,6 +471,7 @@ pub(crate) fn status_new(
     r: &mut Creature,
     (on, segment): (u16, u16),
     new: NewStatus,
+    effect: &mut crate::Effect,
 ) -> Option<usize> {
     let NewStatus {
         mask,
@@ -513,7 +516,40 @@ pub(crate) fn status_new(
     status[at + KIND] = kind as u8;
     status[at + COUNT] = 0;
     status[at + KEPT..at + KEPT + 8].copy_from_slice(&r.attributes);
+    effect_text(effect, status[at + KIND], r, on == PLAYER_RECORD);
     Some(at)
+}
+
+/// `+2EDD2` (status_add's, after `+2ED80`): the effect's text (`effect_text`, DS:1405): its kind's name (3276:4830, by
+/// the record's +3Ah: 9 none, from 10 the first's) after "You are %s." (3276:481A) for the player, or after the
+/// creature's name in "%s is %s." (3276:4826) for a creature (`+26EA5`: by its +4 in 3276:465D's with flags 1000h,
+/// else its class's); sprintf's text and NUL over the 35 bytes, the rest as it was; `effect_text_timer` 15.
+fn effect_text(effect: &mut crate::Effect, kind: u8, r: &Creature, player: bool) {
+    const TEXTS: u32 = 0x32760;
+    let kind = match usize::from(kind) {
+        9 => return,
+        k if k >= 10 => 0,
+        k => k,
+    };
+    let name = crate::creation::nth_text(TEXTS + 0x4830, kind);
+    let text = if player {
+        crate::creation::format_texts(&crate::choice::text(TEXTS + 0x481A), &[name])
+    } else {
+        let who = if r.flags & 0x1000 != 0 {
+            crate::creation::nth_text(TEXTS + 0x465D, usize::from(r.race))
+        } else {
+            crate::creation::nth_text(DS + 0x2A62, usize::from(r.class & 0x1F))
+        };
+        crate::creation::format_texts(&crate::choice::text(TEXTS + 0x4826), &[who, name])
+    };
+    if text.len() >= 35 {
+        crate::unported("an effect's text past its 35 bytes (+2EE26)");
+    }
+    effect.text.resize(35, 0);
+    for (place, &b) in effect.text.iter_mut().zip(text.iter().chain(std::iter::once(&0))) {
+        *place = b;
+    }
+    effect.timer = 0x0F;
 }
 
 /// `+2EC54`: the records on the creature at `on` let go. Whether there were any.
@@ -542,6 +578,7 @@ pub(crate) fn disease_on(
     r: &mut Creature,
     random: &mut Random,
     number: u8,
+    effect: &mut crate::Effect,
 ) -> Option<usize> {
     let program = rrc_runtime::original::program();
     let (lasting, mode) = if program.bytes(DS + 0x8BE8, 3).contains(&number) {
@@ -556,7 +593,7 @@ pub(crate) fn disease_on(
         second: 1,
         mode,
     };
-    let at = status_new(status, saved, r, (PLAYER_RECORD, DATA_SEGMENT), new)?;
+    let at = status_new(status, saved, r, (PLAYER_RECORD, DATA_SEGMENT), new, effect)?;
     status[at + KIND] = number;
     let row = 2 * u32::from(number.wrapping_sub(0x0A));
     let list = program.bytes(DISEASE_PLACES + row, 2);

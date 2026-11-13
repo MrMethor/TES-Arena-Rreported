@@ -204,6 +204,12 @@ struct Arena {
     /// `fall_held` (DS:E39F): nonzero, the player doesn't fall.
     #[serde(default)]
     fall_held: u8,
+    /// A status effect's text (`effect_text`, DS:1405, 35 bytes) and its passes left (`effect_text_timer`, DS:1428).
+    #[serde(default)]
+    effect: Effect,
+    /// The effect's text this pass drew (+05011): the scene's, unmapped.
+    #[serde(default)]
+    effect_shown: Option<Vec<u8>>,
     /// `water_flags` (DS:8848): `world_flags2` as the last pass that went into the water or out of it left it.
     #[serde(default)]
     water_flags: u16,
@@ -412,6 +418,13 @@ pub struct Message {
     pub text: u16,
     pub height: u16,
     pub cell: u16,
+}
+
+/// A status effect's text (`+2EDD2`) and the passes it shows for (`+05011`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Effect {
+    pub text: Vec<u8>,
+    pub timer: u8,
 }
 
 /// The status line's text and its timer.
@@ -1244,6 +1257,7 @@ impl Arena {
             played: &mut played,
             status: &mut self.spells.status,
             saved: &mut self.saved,
+            effect: &mut self.effect,
             interface_stale: &mut self.interface.stale,
             broken: &mut self.broken_item,
         }
@@ -1903,6 +1917,17 @@ impl Arena {
         }
         self.missiles.lights_quiet();
         self.shake.advance(self.flags.world2);
+        // +05011 (+04C7B): the effect's text while no cell message shows: drawn (the presentation's) and counted down,
+        // its 35 bytes cleared at 0 (+05065).
+        self.effect_shown = None;
+        if self.message.timer == 0 && self.effect.text.first().is_some_and(|&b| b != 0) {
+            let end = self.effect.text.iter().position(|&b| b == 0).unwrap_or(self.effect.text.len());
+            self.effect_shown = Some(self.effect.text[..end].to_vec());
+            self.effect.timer = self.effect.timer.wrapping_sub(1);
+            if self.effect.timer == 0 {
+                self.effect.text.iter_mut().for_each(|b| *b = 0);
+            }
+        }
         // +04C83: the interface drawn again if a screen closed over it.
         if std::mem::take(&mut self.interface.stale) {
             self.interface_redraw(tick);
@@ -2043,6 +2068,8 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 /// state, and the camera (where the view is after the pass, which the next pass draws from).
 #[derive(Clone)]
 struct Scene<'a> {
+    /// The effect's text this pass drew (+05011).
+    effect: Option<Vec<u8>>,
     /// The planes' tables' height and angle the view is drawn from.
     tables: Option<(i16, u16)>,
     map: std::borrow::Cow<'a, [u16]>,
@@ -2302,6 +2329,7 @@ impl rrc_runtime::present::Shows for Arena {
             side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
             status: self.status_shown,
+            effect: self.effect_shown.clone(),
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
             digital_checked: self.digital_checked,
@@ -2796,6 +2824,14 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         if scene.modal == Modal::Spells {
             self.records(scene.drawn, frame);
             return;
+        }
+        // +05011: the effect's text at the view's bottom less 0Bh, in DS:102C's font centred on x A0h in FDh, then a
+        // column right in FCh.
+        if let Some(text) = &scene.effect {
+            let y = level.view_rect.get(3).copied().unwrap_or(0).wrapping_sub(0x0B);
+            let menu = self.menu.get_or_insert_with(interface::Menu::load);
+            menu.font().centred(&mut self.buffer, text, 0xA0, y, 0xFD);
+            menu.font().centred(&mut self.buffer, text, 0xA1, y, 0xFC);
         }
         // +04C83: the interface drawn again in the pass's command keys, to the buffer and the screen (a screen closed
         // over it, a spell's effect: `interface_state` & 80h).

@@ -65,6 +65,8 @@ pub struct Creatures<'a> {
     /// What a bite's paralysis or disease changes (`status_effects.rs`).
     pub status: &'a mut Vec<u8>,
     pub saved: &'a mut Carried,
+    /// A status effect's text (`+2EDD2`), which a bite's poison or disease writes.
+    pub effect: &'a mut crate::Effect,
     pub interface_stale: &'a mut bool,
     /// An item a blow broke (`+2AC07`), for `item_breaks` after the actors.
     pub broken: &'a mut Option<usize>,
@@ -721,7 +723,7 @@ impl Creatures<'_> {
                 mode: 0xFFFD,
             };
             let p = &mut self.player.record;
-            if status_new(self.status, self.saved, p, (0x01A4, 0x3BA0 + 0x118), new).is_some() {
+            if status_new(self.status, self.saved, p, (0x01A4, 0x3BA0 + 0x118), new, self.effect).is_some() {
                 *self.interface_stale = true;
             }
             return;
@@ -759,7 +761,7 @@ impl Creatures<'_> {
             let pick = u32::from(self.random.below(count));
             let number = program.bytes(list + pick, 1)[0];
             let p = &mut self.player.record;
-            if disease_on(self.status, self.saved, p, self.random, number).is_some() {
+            if disease_on(self.status, self.saved, p, self.random, number, self.effect).is_some() {
                 *self.interface_stale = true;
             }
         }

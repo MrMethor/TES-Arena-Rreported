@@ -458,6 +458,16 @@ icon either side). The port's presentation drew a play pass's `Drawn` records on
 redraw never reached its screen; it draws the pass's `Drawn::Interface` now, after the hotkeys, as +04C83 does.
 h-11 matches in state, frames and sound since.
 
+### A status effect's text (2026-11-13)
+
+"You are Diseased." over the view's bottom (hit-43 at tick 40, and cure, hit-63, bitten) is `+05011` (command_keys,
++04C7B, just before the interface's redraw): while no cell message shows (`message_timer` 0), `effect_text` (DS:1405,
+35 bytes) in DS:102C's font centred on x A0h at the view's bottom less 0Bh, in FDh then a column right in FCh; then
+`effect_text_timer` (DS:1428) counted down, and at 0 the 35 bytes cleared. `+2EDD2`, in `status_add` after its record
+is made, writes them: "You are %s." (3276:481A) for the player, "%s is %s." (3276:4826) for a creature (its name by
+`+26EA5`), the kind's name from 3276:4830 by the record's +3Ah (9 none, from 10 the first), the timer 15. Both are
+mapped; `status_new` writes them for every caller (a spell's, a bite's poison or disease).
+
 ### Left to draw
 
 What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' src/view.rs src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.

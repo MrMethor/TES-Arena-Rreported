@@ -922,3 +922,11 @@ at = "water_flags"
 [[map]]
 field = "water_flat"
 at = "water_flat"
+
+[[map]]
+field = "effect.text"
+at = "effect_text"
+
+[[map]]
+field = "effect.timer"
+at = "effect_text_timer"
