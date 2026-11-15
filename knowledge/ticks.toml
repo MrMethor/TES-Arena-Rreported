@@ -185,3 +185,25 @@ part = "the digital sound driver (SBPDIG.ADV)"
 registers = ["ax"]
 provenance = "agent"
 evidence = "play_sound (+23BCA) asks the driver's status of the sound's sample (call +10D22 at +23C27) and plays nothing when it is 2 (+23C2C on)"
+
+[[hook]]
+name = "music_service"
+at = "ACD.EXE+6682C"
+part = "the music driver's timer: AIL 2's RTC interrupt (+1055C) calls it every 8333 us"
+registers = []
+provenance = "agent"
+confidence = 0.9
+evidence = "AIL's timer 0 callback (its table at ACD.EXE+0FFD8: 6464:336C), the only timer running: SBP2FM.ADV's XMIDI service, loaded at 6464:0000"
+interrupts = true
+
+[[hook]]
+name = "music_call"
+at = "ACD.EXE+10544"
+part = "AIL 2's drivers (SBP2FM.ADV, SBPDIG.ADV)"
+registers = [
+    "ax",
+    "bx",
+]
+provenance = "agent"
+confidence = 0.9
+evidence = "AIL's API dispatcher: each stub (+10C13 on) loads its function number into AX and jumps here; BX the driver's handle; numbers as AIL 2.14's AIL.INC (97h register a sequence, AAh start, ABh stop, B1h volume...)"
