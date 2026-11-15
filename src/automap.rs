@@ -10,6 +10,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::commands::Commands;
+use crate::drawn::Drawn;
 use crate::{Arena, header_word, unported};
 
 /// `automap_buttons` (DS:66CA): five rectangles (x0, y0, x1, y1), the compass's up, down, right, left, middle.
@@ -19,6 +20,10 @@ const EXIT_X: (u16, u16) = (0xF0, 0x120);
 const EXIT_Y: (u16, u16) = (0xA4, 0xBB);
 /// Esc's key.
 const KEY_ESC: usize = 1;
+/// The seen record's size: 128 x 128 cells, a byte each.
+pub const SEEN: usize = 0x4000;
+/// `seen_marks` (DS:6674): the 9 x 9 cells around the view's and how well each is seen from it, by row.
+const MARKS: u32 = 0x42074;
 
 /// The automap while it shows: the level it began on (DS:A889, the level number put back as it closes) and the
 /// place the map is centred on (`automap_view`, DS:126C and DS:126E: x and y as moved_position's). The port's
@@ -41,12 +46,19 @@ impl Arena {
     /// pictures read and drawn (+03796, +0377D, +02F10: the presentation's), then its loop. True when it closed
     /// in this pass.
     pub(crate) fn open_automap(&mut self, tick: &Tick) -> bool {
+        // +02D0F: the seen record written into the AUTOMAP file first (+24055).
+        self.write_automap_entry();
         let mut automap = Automap {
             level: self.level.number,
             view: (self.moved.x as i16, self.moved.y as i16),
         };
         self.automap_clamp(&mut automap);
         self.automap = Some(automap);
+        // The screen kept (+0A69E) and the palette (+06E3C), the palette faded to black (+05E3E: its end); the map
+        // drawn (+02F10), the buffer copied (+0946A) and the palette faded to the picture's (+05E3E).
+        self.drawn.extend([Drawn::KeepScreen, Drawn::Black]);
+        self.draw_automap();
+        self.drawn.extend([Drawn::Copied, Drawn::Picture(PICTURE.into(), 0x80)]);
         self.run_automap(tick, true)
     }
 
@@ -83,6 +95,8 @@ impl Arena {
     /// `+02DB5` once: the screen copied, update_mouse, the special device's moves (DS:8BEC: not ported), DS:6700
     /// 1, then the ways out, the buttons and a click on the map.
     fn automap_poll(&mut self, tick: &Tick) -> Polled {
+        // The buffer copied to the screen (+0946A).
+        self.drawn.push(Drawn::Copied);
         let commands = Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
@@ -95,6 +109,9 @@ impl Arena {
         if commands.joystick_button(0x10) {
             return Polled::Closed;
         }
+        // +036B6: the pointer at the mouse, in the clip (the view's, its bottom 199 for the automap: +2587A).
+        let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0) as i16;
+        self.drawn.push(Drawn::AutomapPointer((self.mouse.x, self.mouse.y), [rect(0), rect(1), rect(2), 199]));
         // +036B6: the pointer over the map (the presentation's).
         if tick
             .inputs
@@ -116,8 +133,9 @@ impl Arena {
             .chunks_exact(4)
             .position(|r| x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])
         {
-            // Its handler (`automap_scroll`), then +0377D and +02F10 draw the map again: the presentation's.
+            // Its handler (`automap_scroll`), then +0377D and +02F10 draw the map again.
             self.automap_scroll(button);
+            self.draw_automap();
             return Polled::Again;
         }
         if self.level.location_kind != 4
@@ -144,6 +162,35 @@ impl Arena {
         }
         self.automap_clamp(&mut automap);
         self.automap = Some(automap);
+    }
+
+    /// `mark_seen` (+03491), every world pass after the view's pick (+049D6), but at a location of kind 4 and in the
+    /// wilderness: the 9 x 9 cells centred on the view's (`moved_position`'s x and y over 80h) raised to `MARKS`'
+    /// values. The cells are offsets in a 16-bit register, from the view's row's start plus its column, less four
+    /// rows and four columns: a cell past a row's end is the next row's start, and before it the row before's end.
+    pub(crate) fn mark_seen(&mut self) {
+        if self.level.location_kind == 4 || (self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0) {
+            return;
+        }
+        if self.automap_seen.len() < SEEN {
+            self.automap_seen.resize(SEEN, 0);
+        }
+        let marks = rrc_runtime::original::program().bytes(MARKS, 81);
+        let start = (self.moved.y & 0xFF80).wrapping_add((self.moved.x >> 7) & 0x7F).wrapping_sub(0x204);
+        for (row, marks) in marks.chunks_exact(9).enumerate() {
+            for (column, &mark) in marks.iter().enumerate() {
+                let at = usize::from(start.wrapping_add(row as u16 * 0x80 + column as u16));
+                if mark == 0 {
+                    continue;
+                }
+                match self.automap_seen.get_mut(at) {
+                    Some(seen) if *seen < mark => *seen = mark,
+                    Some(_) => {}
+                    // The page frame's other pages, at the map's first or last rows: not modelled.
+                    None => unported("mark_seen past the seen record (ACD.EXE+034DD at the map's edge)"),
+                }
+            }
+        }
     }
 
     /// `automap_clamp` (+03796): in a level at least 60 cells wide and 42 deep (the level header's +21 and +23,
@@ -177,5 +224,420 @@ impl Arena {
         if let Some(a) = self.automap.take() {
             self.level.number = a.level;
         }
+        // The palette faded to black (+05E3E: its end), the screen back (+0A7A0) and copied (+0946A), the palette
+        // faded back to the one kept.
+        self.drawn.extend([Drawn::Black, Drawn::ScreenBack, Drawn::Copied, Drawn::PaletteBack]);
     }
+
+    /// `+02F10`: `automap.img` into the buffer (+02FFD, +0582C); but at a location of kind 3, the place's name
+    /// (DS:0A22) centred on x 7Bh at y 19h in colour 74h, then on 79h at 17h in 18h, in `font_a.dat` (+05368); the
+    /// cells (`+0377D`'s window: the view's place over 80h, less 1Eh columns and 15h rows); the notes (+032FE).
+    fn draw_automap(&mut self) {
+        let Some(automap) = &self.automap else { return };
+        let origin = (
+            (automap.view.0 as u16 >> 7).wrapping_sub(0x1E),
+            (automap.view.1 as u16 >> 7).wrapping_sub(0x15),
+        );
+        self.drawn.push(Drawn::Picture(PICTURE.into(), 0x10));
+        if self.level.location_kind != 3 {
+            let name: Vec<u8> =
+                (0x0A22..0x0A22 + 20).map(|at| self.saved.engine_byte(at)).take_while(|&b| b != 0).collect();
+            for (x, y, colour) in [(0x7B, 0x19, 0x74), (0x79, 0x17, 0x18)] {
+                self.drawn.push(Drawn::Centred { font: TITLE_FONT, text: name.clone(), x, y, colour });
+            }
+        }
+        let camera = self.view_camera.as_ref().map_or((self.moved.x, self.moved.y), |c| (c.x as u16, c.y as u16));
+        let wall = |i: usize| self.level.exit_walls.get(i).copied().unwrap_or(0);
+        let cells = Cells {
+            origin,
+            size: (header_word(&self.level, 21), header_word(&self.level, 23)),
+            camera: (camera.0 >> 7, camera.1 >> 7),
+            angle: self.player.angle,
+            wild: self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0,
+            seen: self.automap_seen.clone(),
+            map: self.map.clone().unwrap_or_default(),
+            floor: self.floor.clone().unwrap_or_default(),
+            floor_limit: self.level.floor_limit,
+            exits: (wall(0), wall(1)),
+            special: self.level.special_walls.clone(),
+        };
+        self.drawn.push(Drawn::AutomapCells(Box::new(cells)));
+        if self.level.location_kind != 4 && !(self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0) {
+            self.automap_notes();
+        }
+    }
+
+    /// `+032FE`: the level's notes, from its AUTOMAP entry's first half (64 of a place and 60 characters), those in
+    /// the window drawn in `font_s.dat`: not ported; none kept is what the sessions have.
+    fn automap_notes(&self) {
+        let Ok(bytes) = rrc_runtime::original::saved(&self.automap_file.name()) else { return };
+        let at = self.automap_file.at as usize + 4;
+        let notes = bytes.get(at..at + 0x1000).unwrap_or(&[]);
+        if notes.chunks_exact(0x40).any(|note| note[..2] != [0, 0]) {
+            unported("a note on the automap drawn (ACD.EXE+032FE)");
+        }
+    }
+}
+
+/// The AUTOMAP file's entries: 16, each a level's key (`automap_key`, +0386F) and 2000h bytes, the level's seen
+/// cells packed into the second 1000h, four a byte.
+const ENTRY: usize = 0x2004;
+const ENTRIES: usize = 16;
+/// The seen values a cell's two bits stand for (DS:4730).
+const UNPACKED: u32 = 0x3BA00 + 0x4730;
+
+/// The running game's AUTOMAP file as the level entered keeps it: `automap_next_entry` (DS:5DA, the entry a new
+/// level takes, round), `automap_entry_kept` (DS:6636: the level has its entry), `automap_entry_at` (DS:66C6, where in
+/// the file), `automap_key` (DS:6637) and `automap_file_digits` (DS:6643, the name's two digits, the save slot's).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AutomapFile {
+    pub next: u8,
+    pub kept: u8,
+    pub at: u32,
+    pub key: u32,
+    pub digits: u16,
+}
+
+impl AutomapFile {
+    fn name(&self) -> String {
+        let [tens, ones] = self.digits.to_le_bytes();
+        format!("AUTOMAP.{}{}", char::from(tens), char::from(ones))
+    }
+}
+
+impl Arena {
+    /// `+24059`: the kind of map a place keeps: 0 none, all of it seen (a location of kind 4, the wilderness), 1 a
+    /// town's, 2 a dungeon's.
+    fn automap_kind(&self) -> u8 {
+        if self.flags.world & 4 == 0 {
+            if self.level.location_kind == 4 { 0 } else { 2 }
+        } else if self.flags.world2 & 0x200 != 0 {
+            0
+        } else {
+            1
+        }
+    }
+
+    /// `+0386F`: the level's key in the AUTOMAP file: C0000000h with `options` bit 0; else the location's type (3 for
+    /// a location of kind 3 indoors), province and level number in the top byte, its id in the next, and in a
+    /// wilderness's block (`player_state` 4000h) the block's place in the low word.
+    fn automap_key(&self) -> u32 {
+        if self.shake.options & 1 != 0 {
+            return 0xC000_0000;
+        }
+        let kind = if self.flags.world & 4 == 0 && self.level.location_kind == 3 { 3 } else { self.location.kind };
+        let top = (kind << 3).wrapping_add(self.location.province) << 3 | self.level.number;
+        let low = if self.player.state & 0x4000 != 0 {
+            unported("the AUTOMAP key of a wilderness block (ACD.EXE+0387D)");
+            0
+        } else {
+            0
+        };
+        u32::from(top) << 24 | u32::from(self.location.id) << 16 | low
+    }
+
+    /// `+03503`, as a level is entered, a game loaded or a town's game saved: the file's name from the save slot, the
+    /// seen record cleared (+034F1), then by the place's kind (+24059): none, all of it seen (+03536, 15h); else the
+    /// level's entry read (+03546), and a town's all seen too.
+    pub(crate) fn automap_files(&mut self) {
+        let slot = self.games.slot;
+        self.automap_file.digits = u16::from_le_bytes([b'0' + slot / 10, b'0' + slot % 10]);
+        self.automap_seen = vec![0; SEEN];
+        let kind = self.automap_kind();
+        if kind != 0 {
+            self.read_automap_entry();
+        }
+        if kind != 2 {
+            self.automap_seen.fill(0x15);
+        }
+    }
+
+    /// `+03546`: the level's entry in the AUTOMAP file, made if the file isn't there or isn't 20040h bytes long (the
+    /// original fills a new one from the level's map segment, which runs into the page frame: the port writes the
+    /// map it keeps and zeros), found by its key, or else made in the next entry (zeros, the seen record cleared).
+    fn read_automap_entry(&mut self) {
+        use rrc_runtime::original::{saved, save};
+        let file = &mut self.automap_file;
+        if file.next >= ENTRIES as u8 {
+            file.next = 0;
+        }
+        let name = file.name();
+        let mut bytes = match saved(&name) {
+            Ok(bytes) if bytes.len() == ENTRY * ENTRIES => bytes,
+            _ => {
+                unported("a new AUTOMAP file's filler past the level's map (ACD.EXE+0356C: the map segment)");
+                let map: Vec<u8> = self.map.iter().flatten().flat_map(|w| w.to_le_bytes()).collect();
+                let mut bytes = vec![0; ENTRY * ENTRIES];
+                let n = map.len().min(bytes.len());
+                bytes[..n].copy_from_slice(&map[..n]);
+                bytes
+            }
+        };
+        let key = self.automap_key();
+        let file = &mut self.automap_file;
+        file.kept = 1;
+        let found = (0..ENTRIES).find(|&i| bytes[i * ENTRY..i * ENTRY + 4] == key.to_le_bytes());
+        match found {
+            Some(i) => {
+                file.at = (i * ENTRY) as u32;
+                file.key = key;
+                let packed = bytes[i * ENTRY + 0x1004..i * ENTRY + ENTRY].to_vec();
+                self.automap_seen = unpack(&packed);
+            }
+            None => {
+                let at = usize::from(file.next) * ENTRY;
+                file.next = (file.next + 1) & 0x0F;
+                (file.at, file.key) = (at as u32, key);
+                bytes[at..at + 4].copy_from_slice(&key.to_le_bytes());
+                bytes[at + 4..at + ENTRY].fill(0);
+                self.automap_seen = vec![0; SEEN];
+            }
+        }
+        if let Err(e) = save(&name, &bytes) {
+            unported(&format!("the AUTOMAP file written: {e}"));
+        }
+    }
+
+    /// `+24088`, as the automap opens and before a game is saved or loaded: where the place keeps a map and its
+    /// entry is kept, the seen record packed (+2425E) into the entry's second half.
+    pub(crate) fn write_automap_entry(&mut self) {
+        use rrc_runtime::original::{saved, save};
+        if self.automap_kind() == 0 || self.automap_file.kept == 0 {
+            return;
+        }
+        let name = self.automap_file.name();
+        let Ok(mut bytes) = saved(&name) else {
+            unported("the automap written into an AUTOMAP file that isn't there (ACD.EXE+240AE)");
+            return;
+        };
+        let at = self.automap_file.at as usize + 0x1004;
+        if bytes.len() < at + 0x1000 {
+            bytes.resize(at + 0x1000, 0);
+        }
+        let mut seen = self.automap_seen.clone();
+        seen.resize(SEEN, 0);
+        bytes[at..at + 0x1000].copy_from_slice(&pack(&seen));
+        if let Err(e) = save(&name, &bytes) {
+            unported(&format!("the AUTOMAP file written: {e}"));
+        }
+    }
+}
+
+/// `+2425E`: four cells a byte, the first in the top two bits: 0 as 0, 7 as 1, 0Eh as 2, any other as 3.
+fn pack(seen: &[u8]) -> Vec<u8> {
+    seen.chunks_exact(4)
+        .map(|cells| {
+            cells.iter().fold(0u8, |byte, &cell| {
+                let code = match cell {
+                    0 => 0,
+                    7 => 1,
+                    0x0E => 2,
+                    _ => 3,
+                };
+                byte << 2 | code
+            })
+        })
+        .collect()
+}
+
+/// `+2428A`: each byte's four cells by DS:4730, its low two bits first, so each four come back reversed
+/// (`automap_cells_reversed`); fixed, in the order `pack` packed them.
+fn unpack(packed: &[u8]) -> Vec<u8> {
+    let values = rrc_runtime::original::program().bytes(UNPACKED, 4);
+    let reversed = rrc_runtime::keeps("automap_cells_reversed");
+    packed
+        .iter()
+        .flat_map(|&byte| {
+            let codes = [byte & 3, byte >> 2 & 3, byte >> 4 & 3, byte >> 6];
+            let codes = if reversed { codes } else { [codes[3], codes[2], codes[1], codes[0]] };
+            codes.map(|code| values[usize::from(code)])
+        })
+        .collect()
+}
+
+/// The automap's picture and fonts (`automap.img`, DS:6646; `font_a.dat`, DS:665D, the place's name; `font_s.dat`,
+/// DS:6652, the notes').
+pub const PICTURE: &str = "automap.img";
+pub const TITLE_FONT: u32 = 0x3BA00 + 0x665D;
+
+/// What `+02F10` draws the cells from: the cells' window (`A880`, `A882`: its first column and row), the level's size
+/// (DS:C357, C359), the camera's cell as the view last walked (DS:CCA4, CCA6), `player_angle`, the wilderness's
+/// way (+03161: not ported), the seen record, the map and floor layers, `floor_limit`, `exit_walls` (DS:A866, A865)
+/// and `special_walls` (DS:C917).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Cells {
+    pub origin: (u16, u16),
+    pub size: (u16, u16),
+    pub camera: (u16, u16),
+    pub angle: u16,
+    pub wild: bool,
+    pub seen: Vec<u8>,
+    pub map: Vec<u16>,
+    pub floor: Vec<u16>,
+    pub floor_limit: u16,
+    pub exits: (u8, u8),
+    pub special: Vec<u8>,
+}
+
+/// The player's arrow (+24129).
+const ARROW: u8 = 0x96;
+/// A cell drawn whole in both passes (a special wall's, a door's of kind 0Bh).
+const WHOLE: u8 = 0x4A;
+
+impl Cells {
+    /// `+0303C`: a cell's colour, or none (out of the level, not seen, or nothing drawn there).
+    fn colour(&self, x: u16, y: u16) -> Option<u8> {
+        if (x as i16) < 0 || (y as i16) < 0 || x >= self.size.0 || y >= self.size.1 {
+            return None;
+        }
+        if (x, y) == self.camera {
+            return Some(ARROW);
+        }
+        let at = usize::from(y & 0xFF) << 7 | usize::from(x & 0x7F);
+        let seen = self.seen.get(at).copied().unwrap_or(0);
+        if seen == 0 {
+            return None;
+        }
+        let dark = 0x15u8.wrapping_sub(seen);
+        let word = self.map.get(at).copied().unwrap_or(0);
+        let solid = (word as i16) > 0;
+        let [low, high] = word.to_le_bytes();
+        if (word as i16) >= 0 && high != low {
+            return shade(0xF4, dark);
+        }
+        if (word as i16) < 0 {
+            match word >> 12 {
+                8 => {}
+                9 if high & 1 != 0 => return None,
+                9 | 0x0A => return Some(0x3F - (seen >> 1)),
+                0x0B => return Some(WHOLE),
+                _ => return None,
+            }
+        }
+        // +030D3: by the floor layer.
+        let floor = self.floor.get(at).copied().unwrap_or(0);
+        if floor < self.floor_limit {
+            if !solid {
+                return None;
+            }
+            // +03825: an exit's wall, a special wall, or the wall's shade.
+            let wall = (word & 0x3F) as u8;
+            return Some(if wall == self.exits.1 {
+                0x97
+            } else if wall == self.exits.0 {
+                0x95
+            } else if self.special.contains(&wall) {
+                WHOLE
+            } else {
+                0x3F - (seen >> 1)
+            });
+        }
+        if floor == self.floor_limit {
+            return shade(if solid { 0xF4 } else { 0xD4 }, dark);
+        }
+        shade(if floor == self.floor_limit.wrapping_add(0x100) { 0xB4 } else { 0x94 }, dark)
+    }
+
+    /// `+02F6D`, twice: the 60 by 42 cells at (25, 40) on, 3 by 3 pixels each, the columns from the window's last to
+    /// its first; the first pass fills each cell, the second (but in the wilderness) edges each with its neighbours'
+    /// (+241E1). The player's cell is its arrow in both.
+    pub fn draw(&self, buffer: &mut [u8]) {
+        if self.wild {
+            unported("the automap in the wilderness (ACD.EXE+03161)");
+            return;
+        }
+        for pass in 0..2 {
+            for row in 0..0x2Au16 {
+                let y = self.origin.1.wrapping_add(row);
+                let base = 0x3219 + usize::from(row) * 0x3C0;
+                for column in 0..0x3Cu16 {
+                    let x = self.origin.0.wrapping_add(0x3B - column);
+                    let at = base + usize::from(column) * 3;
+                    match self.colour(x, y) {
+                        None => {}
+                        Some(ARROW) => arrow(buffer, at, self.angle),
+                        Some(colour) if pass == 0 || colour == WHOLE => fill(buffer, at, colour),
+                        Some(colour) => edge(buffer, at, colour),
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A shade of `base` `dark` steps darker, if it stays in base's 64 colours (compared signed, as the original does).
+fn shade(base: u8, dark: u8) -> Option<u8> {
+    let colour = base.wrapping_sub(dark);
+    ((colour as i8) >= ((base & 0xC0) as i8)).then_some(colour)
+}
+
+/// A cell's 3 by 3 pixels in one colour (+02FD4).
+fn fill(buffer: &mut [u8], at: usize, colour: u8) {
+    for row in 0..3 {
+        for x in 0..3 {
+            if let Some(p) = buffer.get_mut(at + row * 0x140 + x) {
+                *p = colour;
+            }
+        }
+    }
+}
+
+/// The player's arrow (+24129), in colour 96h, by the angle's eighth (`player_angle` + 20h, of 200h).
+fn arrow(buffer: &mut [u8], at: usize, angle: u16) {
+    let points: &[(usize, usize)] = match (angle.wrapping_add(0x20) & 0x1FF) >> 6 {
+        0 => &[(0, 1), (1, 2), (2, 1)],
+        1 => &[(0, 0), (0, 1), (0, 2), (1, 2), (2, 2)],
+        2 => &[(1, 0), (0, 1), (1, 2)],
+        3 => &[(1, 0), (2, 0), (0, 0), (0, 1), (0, 2)],
+        4 => &[(1, 0), (0, 1), (2, 1)],
+        5 => &[(0, 0), (1, 0), (2, 0), (2, 2), (2, 1)],
+        6 => &[(1, 0), (2, 1), (1, 2)],
+        _ => &[(2, 0), (2, 1), (0, 2), (1, 2), (2, 2)],
+    };
+    for &(x, y) in points {
+        if let Some(p) = buffer.get_mut(at + y * 0x140 + x) {
+            *p = ARROW;
+        }
+    }
+}
+
+/// `+241E1`: a cell's pixels in its colour, those at its edges blended with a neighbouring cell's pixel where they are
+/// alike (+240F1); a corner tries a second neighbour where the first isn't. The middle is its colour.
+fn edge(buffer: &mut [u8], at: usize, colour: u8) {
+    let get = |buffer: &[u8], p: usize, offset: isize| buffer.get(p.wrapping_add_signed(offset)).copied().unwrap_or(0);
+    // +240F1 at `p` with the neighbour's pixel: true where it blended.
+    let mix = |buffer: &mut [u8], p: usize, neighbour: u8| -> bool {
+        let blends = (neighbour as i8) >= 0x30
+            && neighbour != ARROW
+            && neighbour.wrapping_sub(0xF4) & 0x80 == 0
+            && colour >> 5 == neighbour >> 5;
+        if let Some(px) = buffer.get_mut(p) {
+            *px = if blends { neighbour.wrapping_add(colour) >> 1 } else { colour };
+        }
+        blends
+    };
+    // A pixel from one neighbour, or where it isn't alike, the same pixel from a second.
+    let corner = |buffer: &mut [u8], p: usize, first: isize, second: isize| {
+        let n = get(buffer, p, first);
+        if !mix(buffer, p, n) {
+            let n = get(buffer, p, second);
+            mix(buffer, p, n);
+        }
+    };
+    let (row1, row2) = (at + 0x140, at + 0x280);
+    corner(buffer, at, 0x13D, -0x27F);
+    let n = get(buffer, at + 1, -0x27F);
+    mix(buffer, at + 1, n);
+    corner(buffer, at + 2, 0x144, 0x501);
+    let n = get(buffer, row1, 0x13D);
+    mix(buffer, row1, n);
+    if let Some(p) = buffer.get_mut(row1 + 1) {
+        *p = colour;
+    }
+    let n = get(buffer, row1 + 2, 0x144);
+    mix(buffer, row1 + 2, n);
+    corner(buffer, row2, 0x13D, 0x501);
+    let n = get(buffer, row2 + 1, 0x501);
+    mix(buffer, row2 + 1, n);
+    corner(buffer, row2 + 2, 0x144, 0x501);
 }

@@ -141,7 +141,7 @@ impl Arena {
 
     /// `+00AA9`: the buttons let go (`+08FC4`), `interface_state` | 80h, `level_text_count` 0, DS:C37F the level's
     /// MIF; `+22B9B`: the weapon's frame 0, DS:C38C 0, `world_setup`, `+05D70`, the held items none (and DS:0F88's
-    /// 32 words); the actors' flags (`+01776`); the automap's files (`+03503`: not ported); then world_loop.
+    /// 32 words); the actors' flags (`+01776`); the automap's files (`+03503`); then world_loop.
     fn enter_level(&mut self, tick: &Tick) {
         // Read out (a live play: the button still down) it goes on, the comparison showing where it no longer
         // follows the original.
@@ -158,7 +158,7 @@ impl Arena {
                 0xC000
             };
         }
-        unported("the automap's files as a level is entered (ACD.EXE+03503)");
+        self.automap_files();
         self.world_entry(tick);
     }
 

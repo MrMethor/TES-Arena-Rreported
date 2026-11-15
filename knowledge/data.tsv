@@ -10,6 +10,7 @@ ACD.EXE+3BFC8	player_state		u16	agent		0x20: no fatigue (+01687) and no hourly c
 ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
 ACD.EXE+3BFCC	game_minutes		u32	agent		the game's time in minutes: +01459 adds one (from +0142D, which the command keys call when timer_count is 90 past minute_start) and splits it (+01570)
 ACD.EXE+3BFD0	game_date	10	u16[5]	agent		year (minutes / 518400 + 389), month (DS:4ECE's month lengths), day (/ 1440), hour (/ 60), minute: +01570 stores each and runs its event when it changes (+01605, +01606, +01607, +01622, +01644)
+ACD.EXE+3BFDA	automap_next_entry	1	u8	agent	0.9	the AUTOMAP file's entry a new level takes next, 0 to 15 round (+035E5); +03546 sets it as a level is entered (+03503), +24088 reads it as the automap opens or a game is saved
 ACD.EXE+3BFE0	input_flags		u16	agent		0x2000: a movement key moved the player this pass (+286D3 sets, clears at its start); +0481E decays walk_accel only without it
 ACD.EXE+3BFE2	woken_flat	1	u8	agent		+25D73: the map byte under the flat the last creature woke from (+25F22 keeps it)
 ACD.EXE+3BFE3	jump_state		u8	agent		nonzero while jumping: +284CA adds the jump table at DS:7A58 to the height and counts it up; movement keys skip
@@ -92,6 +93,10 @@ ACD.EXE+4170D	travel_refusals	101	u8[101]	agent:claude-opus-5-5	0.85	world_map_k
 ACD.EXE+41838	drawn_flat_byte	1	u8	agent		ACD.EXE+25F22: the map's byte under the flat the view's hook was called for, unless creatures are about and awake; +25D73 gives it to woken_flat
 ACD.EXE+4196A	hit_effects	644	actor[23]	agent	0.8	one per actor (+027E5 and +027BF: the actor's offset in actors less 0AB3h, from DS:5F6A; +027E5 writes actor 16's at ACD.EXE+41B2A in tick 605): a hit's blood, at the actor's x and y, z -30, state the effect's flat, look (+14) its picture's frame count | 80h
 ACD.EXE+41F3E	attack_cooldown		u16	agent		20 after a hit (+2AAC7); +1CEE and update_actors count it (the creatures' reaction)
+ACD.EXE+42036	automap_entry_kept	1	u8	agent	0.9	1 once the level has its AUTOMAP entry (+03604, +03640), 0 as a game loads (+264C7); +03546 sets it as a level is entered (+03503), +24088 reads it as the automap opens or a game is saved
+ACD.EXE+42037	automap_level_key	4	u32	agent	0.9	the level's key in the AUTOMAP file (+0386F: location type, province, level, id), as read or written (+035C1, +0360D); +03546 sets it as a level is entered (+03503)
+ACD.EXE+42043	automap_file_digits	2	u16	agent	0.9	the AUTOMAP file name's two digits (DS:663B automap.NN), the save slot's at +03503; +03546 sets it as a level is entered (+03503), +24088 reads it as the automap opens or a game is saved
+ACD.EXE+420C6	automap_entry_at	4	u32	agent	0.9	where the level's entry is in the AUTOMAP file (+035FD, +03654); +24088 writes the packed cells at it + 1004h; +03546 sets it as a level is entered (+03503), +24088 reads it as the automap opens or a game is saved
 ACD.EXE+420CA	automap_buttons	40	u16[20]	agent:claude-opus-5-5	0.9	automap's loop (+02E57) tests mouse_x/y against these five rectangles (x0,y0,x1,y1) in order and calls DS:66F2's handler of the first hit: up, down, right, left, centre
 ACD.EXE+420F2	automap_handlers	10	u16[5]	agent:claude-opus-5-5	0.9	automap's loop calls [di] for the button DS:66CA hit: +037ED, +037F7, +03801, +0380B, +03815
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
@@ -222,3 +227,4 @@ ACD.EXE+4A2BC	floor_target	2	i16	agent:claude-opus-5-5	0.85	+0F9C4: the height t
 ACD.EXE+4A2BE	fall_speed	2	u16	agent:claude-opus-5-5	0.85	+0F9C4: taken from the height each pass falling, doubled every other pass, 4 again as the floor is reached
 ACD.EXE+4A7B0	pointer_under	256	u8[256]	agent	0.8	the screen under the screen pointer (+08F2A saves it, +059B5 puts it back): rows of its width
 ACD.EXE+50340	view_buffer		u8[64000]	agent:claude-opus-5-5	0.8	the 3D view's off-screen buffer, the whole screen (its segment at DS:A900): the view, the compass and the pointer are drawn into it, +0A7B4 copies the view's rectangle to A000; the game menu draws there too
+EMS#1+110000	automap_seen	16384	u8[16384]	agent	0.9	the automap's record of the cells seen, one byte a cell of the 128x128 grid at y*128+x (0 never, 7, 0Eh, 15h): EMS handle 1's page 44h, mapped by context 11h; mark_seen (+03491) raises it every world pass from a 9x9 table (DS:6674), +03503 clears and reads it at a level's entry, +02F10 draws it; rrc watch cell MEM+E0000 --program

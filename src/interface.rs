@@ -1472,3 +1472,30 @@ mod tests {
         assert_eq!(buffer[145 * WIDTH + 318], 1);
     }
 }
+
+/// The automap's pointer (`+036B6`, each poll of its loop): what was under it last put back (`+03698`, `+059A4`);
+/// `pointer.img` at the mouse, its bottom row there, moved back where it would pass the clip's right or its bottom
+/// (the bottom's own row left out, as the original reckons it), what is under it kept (`+08F2A`) and its pixels drawn
+/// through `+05A6A`, colour 0 left out.
+pub fn automap_pointer(buffer: &mut [u8], kept: &mut Option<crate::choice::Kept>, mouse: (u16, u16), clip: &Clip) {
+    if let Some(kept) = kept.take() {
+        kept.put_back(buffer);
+    }
+    let img = crate::textures::picture("pointer.img");
+    let Some(pixels) = img_pixels(img) else { return };
+    let (width, height) = (word_at(img, 4) as i16, word_at(img, 6) as i16);
+    let (mut x, mut y) = (mouse.0 as i16, (mouse.1 as i16).wrapping_sub(height));
+    let (mut kept_x, mut kept_y) = (x.max(0), y.max(0));
+    let over = x.wrapping_add(width).wrapping_sub(1).wrapping_sub(clip.right);
+    if over > 0 {
+        kept_x = kept_x.wrapping_sub(over);
+        x = x.wrapping_sub(over);
+    }
+    let over = y.wrapping_add(height).wrapping_sub(clip.bottom);
+    if over > 0 {
+        kept_y = kept_y.wrapping_sub(over);
+        y = y.wrapping_sub(over);
+    }
+    *kept = Some(crate::choice::Kept::of(buffer, [kept_x as u16, kept_y as u16, width as u16, height as u16]));
+    blit_clipped(buffer, &pixels, 0, (x, y), (width, height), clip);
+}

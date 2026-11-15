@@ -121,7 +121,7 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 - `+056CC` draws an IMG file by flags in BX: 1 keeps what's under it, 2 to a given place, 4 read into EMS
   (DS:9030's segment).
 
-## The automap (logic ported: `src/automap.rs`; session `automap`)
+## The automap (ported and drawn: `src/automap.rs`; session `automap` matches in every field, frame and sound)
 
 `automap_key` (+2587A, M) calls `automap` (+02CFE): DS:A866/A865 from `exit_walls`, DS:A888 & FDh, the level
 noted (`automap_level` DS:A889), the screen saved (+0A69E), the view (`automap_view` DS:126C/126E: x and y as
@@ -136,8 +136,36 @@ session's held click scrolled five times in one tick); elsewhere, not in locatio
 `automap_note` (+031FE: a player's note, as OpenTESArena's `AutomapUiState` has; not ported). Closing (+02EAA):
 memory freed, the screen and palette back (+0A7A0), DS:8F96/8F98 0, the level number back. `automap_clamp`
 works only in levels at least 60 by 42 (the header's +21/+23). Prior art: OpenTESArena `AutomapUiMVC.h`
-(the compass regions, the drawing area 25,40,179,125, the colours). Not drawn yet; the automap's memory of
-seen cells (AUTOMAP.<n>, +24088) isn't ported.
+(the compass regions, the drawing area 25,40,179,125, the colours).
+
+**The cells seen** (`automap_seen`, `EMS#1+110000`: EMS handle 1's page 44h, which the game's context 11h maps
+at E000:0000; Rrecreate D172): a byte a cell of the 128 x 128 grid at y * 128 + x, 0 never seen, else 7, 0Eh or
+15h. `mark_seen` (+03491) runs every world pass after the view's pick (+049D6), not at a location of kind 4 nor
+in the wilderness: the 9 x 9 cells around moved_position's cell raised to the table at DS:6674 (21 in the middle
+3 x 3, 14, then 7; its row 7 isn't its row 1's mirror). The offsets are 16-bit from the row's start plus the column
+less 204h, so a cell past a row's end is the next row's (found: the start cell's marks reach row 21's column 127).
+Found with `rrc watch cell MEM+E0000 --len 16384 --program` (Rrecreate D171): the page frame's host copies are
+counted, not kept.
+
+**The AUTOMAP file** (`AUTOMAP.<save slot>`, DS:663B; 20040h bytes): 16 entries of 2004h, each a level's key
+(+0386F: the location's type (3 for kind 3 indoors), province and level in the top byte, its id below; C0000000h
+with `options` bit 0) then 1000h of notes (64 of a place and 60 characters) and 1000h of the cells packed four a
+byte (+2425E: 0, 7, 0Eh, else as 0 to 3, the first cell in the top bits). `+03503` (a level entered, every load
+at +264CC, a town's save at +261D7): the name's digits from `save_slot`, the record cleared (+034F1), then by
++24059's kind: 0 (kind 4, the wilderness) all 15h; else the level's entry (+03546: the file made from the map
+segment if missing or not 20040h long, found by key, or else the next entry (`automap_next_entry`, round) made
+with zeros), and a town's all 15h. `+24088` (the automap opening, a save, a load) writes the packed cells to the
+entry at +1004h. The unpacking (+2428A) takes a byte's low bits first: the quirk `automap_cells_reversed`. The
+new file's filler past the map the port keeps is noted unported (the segment runs into the page frame).
+
+**Drawn** (+02F10): `automap.img`, the location's name (DS:0A22) in `font_a.dat` centred on x 7Bh at y 19h in
+74h then 79h, 17h in 18h (not at location kind 3); the 60 x 42 cells at (25, 40), 3 x 3 each, the columns from
+the window's last (+0377D: the view over 80h less 1Eh, 15h) to its first, coloured by +0303C from the map and
+floor words, the seen value's darkness, `floor_limit`, the exits' and special walls; a second pass (but in the
+wilderness: +03161, not ported) edges each cell with its neighbours' pixels where they are alike (+241E1, +240F1:
+its signed compares kept); the player's cell (DS:CCA4, the view's camera) its arrow (+24129) by the angle's
+eighth. Notes (+032FE) aren't drawn (noted unported where one is kept). Each poll copies the buffer, then draws
+`pointer.img` at the mouse, its bottom row there (+036B6), what it covers kept and put back next poll.
 
 ## The world map's key (`src/travel.rs`; session `travel`)
 

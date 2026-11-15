@@ -15,6 +15,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +2A971; cell --fields compares"
 
 [[quirk]]
+name = "automap_cells_reversed"
+at = "ACD.EXE+2428A"
+what = "the automap's seen cells come back from the AUTOMAP file reversed in each run of four: +2425E packs four cells a byte with the first in the top two bits, +2428A unpacks the byte's low two bits first, so a level re-entered (or a game loaded) shows each four cells' seen values mirrored on its automap, and saving writes them so"
+fix = "unpack the first cell from the byte's top two bits, as +2425E packed it"
+provenance = "agent"
+
+[[quirk]]
 name = "burn_numbers_left_over"
 at = "ACD.EXE+2CF37"
 what = "BX popped and CX left by +2A93F: a burn's period is the element and it lasts FFFFh minutes"

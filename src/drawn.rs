@@ -137,6 +137,10 @@ pub enum Drawn {
     HeadPutBack,
     /// The `n`-th face of the faces' file drawn at its place (`+05828`: no palette).
     Face(String, u8),
+    /// The automap's cells (`+02F10`'s two passes over them, into the buffer).
+    AutomapCells(Box<crate::automap::Cells>),
+    /// The automap's pointer at the mouse (`+036B6`), in the clip (left, top, right, bottom).
+    AutomapPointer((u16, u16), [i16; 4]),
     /// A message box waits here for a key or a click (played live: unanswered in the pass, `Arena::message_wait`):
     /// what was drawn after it shows once it is answered, a `message` tick.
     Wait,

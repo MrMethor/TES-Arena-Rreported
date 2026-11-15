@@ -169,6 +169,13 @@ struct Arena {
     /// The automap, while it shows: the port's own, unmapped.
     #[serde(default)]
     automap: Option<automap::Automap>,
+    /// `automap_seen` (EMS handle 1's page 44h, Rrecreate D172): how well each of the level's 128 x 128 cells was
+    /// seen, by row then column (0 never, 7, 0Eh, 15h).
+    #[serde(default)]
+    automap_seen: Vec<u8>,
+    /// The running game's AUTOMAP file as the level entered keeps it.
+    #[serde(default)]
+    automap_file: automap::AutomapFile,
     /// The logbook, while it shows: the port's own, unmapped.
     #[serde(default)]
     logbook: Option<logbook::Logbook>,
@@ -1942,6 +1949,8 @@ impl Arena {
             }
             .act_on_pick(tick);
         }
+        // +049D6: the cells around the view marked seen.
+        self.mark_seen();
         Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
@@ -2541,6 +2550,8 @@ struct Screen {
     head_kept: Option<choice::Kept>,
     /// The game's pictures by name (the creatures' CFAs, the weapons'), read when first drawn.
     pictures: std::collections::BTreeMap<String, Vec<u8>>,
+    /// What the automap's pointer was drawn over.
+    automap_pointer: Option<choice::Kept>,
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
@@ -2961,7 +2972,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // the compass, the pointer and the view's copy.
         if matches!(
             scene.modal,
-            Modal::Spells | Modal::Logbook | Modal::Camp | Modal::Sheet
+            Modal::Spells | Modal::Logbook | Modal::Camp | Modal::Sheet | Modal::Automap
         ) {
             self.records(scene.drawn, frame);
             return;
@@ -3197,6 +3208,15 @@ impl Screen {
             Drawn::PutBackBuffer => {
                 let n = self.whole.len().min(self.buffer.len());
                 self.buffer[..n].copy_from_slice(&self.whole[..n]);
+            }
+            // The map drawn over the pointer: what was under it is forgotten (DS:A888 & FDh).
+            Drawn::AutomapCells(cells) => {
+                cells.draw(&mut self.buffer);
+                self.automap_pointer = None;
+            }
+            Drawn::AutomapPointer(mouse, [left, top, right, bottom]) => {
+                let clip = view::Clip { left: *left, top: *top, right: *right, bottom: *bottom };
+                interface::automap_pointer(&mut self.buffer, &mut self.automap_pointer, *mouse, &clip);
             }
             Drawn::Centred {
                 font,

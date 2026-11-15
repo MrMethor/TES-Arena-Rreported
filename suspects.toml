@@ -1,234 +1,234 @@
 [[ran]]
 session = "a-16"
-run = "16a0daf86debcb72fbc597faecea832814f4e8b44478dcea01bc2a8789e7ed83"
+run = "2fac7d112626fc4866d3a92c0862104e25d7c07825a8b9f3b48ed2abebe91100"
 
 [[ran]]
 session = "a-26"
-run = "9a2f9546db268ad7c5b5bfd30f2e5e9a3b7d25456015217e0d87b745d37441c6"
+run = "98abefa7e61a429b250df88e6b50915207257f4ca1e3be5aa897c8f827df9d72"
 
 [[ran]]
 session = "a-35"
-run = "d3eaacf13f85ed2926dd2dee9cafb639da9de9f54f4bdb7ee3c6c0bf061a36df"
+run = "bc02a73d5ce3cfd4de31dc193b01e2f4c53f00cc4583598afb69d1fd8a077601"
 
 [[ran]]
 session = "automap"
-run = "0c8857ff75131c0c5ec5cebaabbcae9a3108d965551ea168809289ead8d03586"
+run = "fab32e3d2e6bb93c3a57e82120c66745b5022508bcd57d22be2a5fd7782cda97"
 
 [[ran]]
 session = "bitten"
-run = "12beaac7722cbaf898384a14e65f319bc159ec9e52cd52d983c6ec939e935665"
+run = "d3a81e4a67446bf84af5c75d870dec47538cb7c2f8c8a9865f23a5dc2affb1bc"
 
 [[ran]]
 session = "brk"
-run = "3329ef653f9fa3d5ef0bd829c98bba501188fbdea8b327c408c18110c5286277"
+run = "d12d5fe8ebae7e42ab422e4291fce77b8b6e10033080cd8917288427d8e9fba7"
 
 [[ran]]
 session = "cast"
-run = "21c048d432f786e0af6d0b71c8c52d6b1efe86c8e2b3e945bf3809cc59c10a13"
+run = "d19dd8ace26408b079151da9b67f5e59a901b9b393e304fab9bce1a1e87f4ebd"
 
 [[ran]]
 session = "cell"
-run = "ff6cbf081a8fc11b8dc24619df21843aa1a35316999cb52058b21656f18e38b9"
+run = "cf8870b20f1fa12a52ce4df6158c6462132fbe5e276d740caa843c03283b8a4a"
 
 [[ran]]
 session = "cure"
-run = "8ec2a445ae3b8157029bc6cfcfb9e1ab01b1b22f7351a11b430d634d1a2f99d0"
+run = "f90de251a9be4ee6b8d7a304380a6c40c8469dfb23382a191ed5f324a9ea5447"
 
 [[ran]]
 session = "dart"
-run = "f34ffeab75f8cac25c5b2fda369cc778fe7c9fb9b70be0c7409a688febf5657b"
+run = "3bc6e7c78af1d7a6e9d45a9801d7f37ed094159f3e401f1e8f1cd0e89fa52d7c"
 
 [[ran]]
 session = "dungeon"
-run = "220213172a8ec417b29ab12e26746032fbb92e8750262eed55c562af22547a4e"
+run = "80327722d8604a71cda40e8a088fa4c016be64070b497dc2ca1af732a4ed6aec"
 
 [[ran]]
 session = "h-11"
-run = "9bbf083288a79b26ace6056e8f8e083e69fb57cf4d4d178426a8077ce8a57364"
+run = "d7fa0d518632de627e2416b3068eed9bc0a4394ade692644c9f4943496d008ae"
 
 [[ran]]
 session = "h-20"
-run = "b0c150f7079b43025a224afdaef025c668178083b18b096d5f142cb4d4083de1"
+run = "8f845a71fd2a4e33eb81d66923362874272228697d2a4ba4ea4d5bd285a6cff2"
 
 [[ran]]
 session = "h-32"
-run = "7ba31c2beffeced7716b49cccf01408ce5733fabb9e5c90ecd7b44e0304df57b"
+run = "8230e52842534f732f862cdc5ec6d39441c6ae93034e623d255d0d37e0d8e037"
 
 [[ran]]
 session = "h-47"
-run = "22dd32ec32901e994f20bbfb49703fb0285cedfd7c2323641d4a017f34538c29"
+run = "c61edb0acfcfdd569303637fc54bb2809a15473653466647608293742358736b"
 
 [[ran]]
 session = "h-59"
-run = "953d2a7521ac2694e2af3e253d22f9069dbddead53608bc6ee27e9b054f5e4ad"
+run = "61b2c2c0adbec5137d304023f8da9f042720de29bde2b17dba520f1ec0b98f26"
 
 [[ran]]
 session = "heal"
-run = "23884a76dc0c5cf74c8050d8d13d87b88650d9267d26c8274c1e41b640e37172"
+run = "552e71ded4577124118c48ea8c23b7dad3e2fe6f31912d1f208808777673b44b"
 
 [[ran]]
 session = "healed"
-run = "22c9e4fcec3056e58fc4f5116d994e98f1cac14b49e3ea2305230fb18f0c2408"
+run = "ed3bd182be015f10afcaa56705356332c8cfd5f3cea7e60348abe33393d0f277"
 
 [[ran]]
 session = "hit-11"
-run = "fe870e9e3f5e5effc6b0ef0d53d930e647053c3ed8993e89b2dd186613c05e90"
+run = "169deafe5c926097d975a66647faac5489ca407279ea56728258f06ad06edd41"
 
 [[ran]]
 session = "hit-12"
-run = "f9abf1a5bf169efbd88340d69d80cfe692d792d9d321965f90b2320185e709e1"
+run = "432c2912a4adf61363eedca1be8c8a9d004e36876d54adb47c3542d816918bba"
 
 [[ran]]
 session = "hit-20"
-run = "18bfda4cab7cd9d3831df0024b3b998facc7ab8e9c37b58a9368d3a733e36a9e"
+run = "8eca94885e65b35b229966f57b0fd59cc2b030093b2ffee20c5b5910ca12dd78"
 
 [[ran]]
 session = "hit-22"
-run = "233de9cd1067b84b27c3a934cf1ba1e8da280bd3f46e6e9e0c119eb75abc59ad"
+run = "4655bf8470f815845a192986bff78625cd1ab52d5c683478e918341d60300dad"
 
 [[ran]]
 session = "hit-25"
-run = "6e0fc6c837260dd9d95b4dd3af9268771617c6202a8370fae3f4dc6650611880"
+run = "970ab791520416e8283c3abfe98aa86427a251c2be636cfc4c6de4efb59dbaf9"
 
 [[ran]]
 session = "hit-28"
-run = "15fb1e715878467ce0c6dab9b03a232f74164c4268615bc7f68fbde82cc78880"
+run = "039396b9d788c4dac77ef1924553e9aa2763d1408a9649cfbebde75a0ce13eb1"
 
 [[ran]]
 session = "hit-30"
-run = "210c4d361263fa34c4122ba939fc9cb831443cfec8ab32a4a28d57c8d9fea040"
+run = "e9a725f0b57cb61d5c69f9381c1633119332efe0c1f4c00df7c21b64c7abb80f"
 
 [[ran]]
 session = "hit-32"
-run = "1b93dffc6a4e39792e5c5fe5052b6e8c8f62a23ce6f498aea5d1ee8d3232c780"
+run = "65a4dbc5edd6e76a1e56456eeca4a25b20ca913f6937abd718b9c169f0a890c6"
 
 [[ran]]
 session = "hit-39"
-run = "ada9f49e3c8957d94b92aeed612a2169166b195e771b85f129b1e3ebb288c24f"
+run = "3ce96172b74e7a3c84563d38b0763b359b175f98c2d9be1de1bc2ac3c3c55559"
 
 [[ran]]
 session = "hit-40"
-run = "59e222f32979223210a45fe2480e5dbc70923bdb31007ace34295eae47bee6b9"
+run = "5181cd29f00b608d433d82e06c31835859366f9fbf3c24640b090a1c835e18e2"
 
 [[ran]]
 session = "hit-42"
-run = "d047ab105a4667c09fa6a69afa022c8deddf9813490359c5994024ef089e8622"
+run = "6b1bd5bb473cae7bc0ed7a81ae195519c7e2631f0651a0da2faa5269bce93bbf"
 
 [[ran]]
 session = "hit-43"
-run = "0e1ecb82b47935930d7a7e2b939601a0564bfababc279e4b9c4269cdaad9c74c"
+run = "bb24550f01bfc2d06665fac379efd56202680787e41b36f8ccf8ac613eaa2d0a"
 
 [[ran]]
 session = "hit-47"
-run = "c22a88e119fd55c86ca7ccae25ba131468bcd71da8ad9ff0737b37ed44a7bcfd"
+run = "2269092d412e0a06ca39a000c121f5fc5f719d58980d6e6214560208d8b25707"
 
 [[ran]]
 session = "hit-57"
-run = "c2a42acac361798934037490d6734a91bcd92253acefbc768f69ae206d34ee50"
+run = "7b01674dcc5c085a749b7acece3ac2366ce267ad4bc8f32262ed49c037c2d144"
 
 [[ran]]
 session = "hit-59"
-run = "850607234f00fee0495b03e9a2f078ec1e0c2fc0b45a0b2abae6017b58113f57"
+run = "d179386f3e0f6c171bc605c0a92cc9022a80fda43d4de1a5e6c9f395eb715c69"
 
 [[ran]]
 session = "hit-6"
-run = "28caaa25385daa0ceed9533233487ee34968407a0391c448432e170f6512aba2"
+run = "6f4cab3ec79573911926508974e2c5ebba57a0a707f5bbe7250694d3b099a1ce"
 
 [[ran]]
 session = "hit-63"
-run = "cd3102b09440df77a9c57e27e01e1830799c6d35109869e7bd1fe90d42ba3ddf"
+run = "796d060b61d06b9c8d81e3816964c7cfa1d45538da9b94005bad4b527c7e4cf7"
 
 [[ran]]
 session = "keys"
-run = "da29c9a960918f5d1fecc3ad95dadb42d81dffc101d2078d8c882df8e64176cb"
+run = "a6a77cd118c665a0e3a68826b7b2dcef81dc7ae677cf9b609f83426088574038"
 
 [[ran]]
 session = "lock"
-run = "8f15450b0b7d7c38804130b37d35466d208b27beff8512d9e5608c0a6c2fe151"
+run = "00007c0b0bd5dfba8242b998e54da644e966ace8a8fca9c278fc056c30135fe2"
 
 [[ran]]
 session = "logbook"
-run = "d640eac3200cd83fa89f762f603869f5e64e7df158ab702993f3ec4569c897f2"
+run = "0748895b9479289eaf25980c4ad762b13ef2addd40143684a41f56efbd4734bd"
 
 [[ran]]
 session = "mainload"
-run = "c9849b93ddbef14065a5e771413276281573f22f4a145b46bbda3c49e7738cd3"
+run = "6eef49a4bd2140b2e51852e108e5a08a9683d7d4da6d4c029962bd5cd82f553b"
 
 [[ran]]
 session = "pass"
-run = "a98bf9fde7a420cda3251eaeb00e90bd326dd392d6f31f200d6304aae810afc0"
+run = "f7106f5501730fd13f6568a7058023e75b98ac9f7eecdb2cd0eb4277bf8092ab"
 
 [[ran]]
 session = "pit"
-run = "251823a5011bbf1f8d6ea5f8e149349935b2ca4365f5951402f8cbe27b9e2d06"
+run = "ee4a52ede247832f4c1375915af32ace8a2a58bfd3cd36d574616ca0a3889db2"
 
 [[ran]]
 session = "pot-a"
-run = "b83eb306b876f436b2ab9d68b7d1637a5aedd46fa241ae867dce8ba00e03ffeb"
+run = "2d814a1cd0d2da34f2febb12e5d92534429c07bb835b0b22eb32c828ae5a7bca"
 
 [[ran]]
 session = "pot-b"
-run = "192a347262094414256d9fa86486685bde25b63968a9c3105b13d2668813fbe1"
+run = "279ee2f1a8c14911a70456d54714ac4a9ffac4e7717bddf1158a5c1c46bbb4e3"
 
 [[ran]]
 session = "pot-c"
-run = "06a6615ac21b047a77604eebd6edd330eb228b9d8b8898efaf9570e91fc67817"
+run = "ca34e963bf3211f1674ef40d377c219d1a1c6425d54b3a29837141f8fa670e59"
 
 [[ran]]
 session = "rest"
-run = "3480c181a02a1aa7c4d690a4fd75c6ce58de9d2d705ae4efc56f79d38124be97"
+run = "36796ee7cca7c89adf308d40bc10aadd3209915db2f3bd806dfe961bc5ea3889"
 
 [[ran]]
 session = "saveload"
-run = "f08e9e581a08d8da7b017c9f627ea8c1e110b52a55e8a17bcedd9eba31d63817"
+run = "f6db27cf1e9f05711baf1837ccedd61415bd0f925e0a325d7c78a8e897c8dfdb"
 
 [[ran]]
 session = "sheet"
-run = "229eb9b448c360ebafe6b4ea8a63523e854c4682ee0956a6d9e72df209a033df"
+run = "6c0f4aa14ede961fa5b29721bda8c4a1d7e9295a03632aa1347b4aaae4c2d034"
 
 [[ran]]
 session = "spellbook"
-run = "0f803f413ee352a19a932ffc991fb65242507152cd3ec603a086b11b30f72d01"
+run = "a57b20d2ee67b2ed8b686bfb04346117f7e987517b84a47095155d14b3194a7c"
 
 [[ran]]
 session = "status"
-run = "dc650fff3bf18b3ce687fb3a9c7b04d5b264c9598a352ff7377cc9b05f83f5e9"
+run = "4ecc766f355160d9151b1877346fef5f2a5fb8e42ca3009f25e0f8b1501da8b7"
 
 [[ran]]
 session = "strike"
-run = "b146c7c151a371ddfa3d238e1b54aee75186fb2b3ab8fdc91e256e7eba6df443"
+run = "b0b3a2b5c9aa8fe61d539cb53119f27f0b3a9cf8710a9e3020bb0d6a9e07aa38"
 
 [[ran]]
 session = "t-10"
-run = "fe36058d3de450700ce258ceb4a9076bbb65eefe1e44cb612278fc9997ead817"
+run = "fe68bd03b8da24392702f33023227acaf9835efce1434132e853eaed4576fe5a"
 
 [[ran]]
 session = "t-19"
-run = "4451ea335eadbb566e3476b436f44e4f271d2e116df3a99f073224eefabeabfa"
+run = "baa39d823d6b85bc0a9fb61b1a4e60969ce3e19dff466c591b64c0bea632d7d7"
 
 [[ran]]
 session = "t-31"
-run = "f71082fe696eabc1d095f8c50ad65541043e8e7648f16a47b3e9f866e431fcf0"
+run = "013d3a3ba6af5ff8321ef6dc3b9ae5f2602de3540e6424df07dcf605df34a6e6"
 
 [[ran]]
 session = "t-53"
-run = "ae4d84f14626fb029f2bc00adcddf42119783ba05acdd71466889b31ab5b7ed5"
+run = "1e2b9c93292bb6ea64735797f386eac5d7f66f39107fbd1a8c03ed891e749dda"
 
 [[ran]]
 session = "t-8"
-run = "e7bb932a0ea81515982d47e5dcfb216caaf616753cd8266e9867b04b7a96055e"
+run = "20763f2fea54511ce6a8f9b21fe7c4f45e7b0173e6f3bccf9988184ab020e4ce"
 
 [[ran]]
 session = "travel"
-run = "5f4c43bbceb750b3a6bc5f27edfc7a4c8dc1607060b6093f0e68c98eab85afc5"
+run = "3aebb8a80f0c5b10cfbe08b7ee5aa93ac7d6ef50dd494c4ed36d63a471abba9b"
 
 [[ran]]
 session = "use"
-run = "33f13b76c5612528418aa1ea70d23672e2b8e7ac296ada8be46c34640e74b162"
+run = "f199c2aaa9bf6d4883136bf398d78e24a071cd0ffc4c6fe46c0e436c7b82fd4c"
 
 [[ran]]
 session = "w-3"
-run = "9f76e41265184c792f778371aed5ef394e01f0bab05515aad4b1a35e0e5d3500"
+run = "ded075c2da211130f74e91777c4391e0ea871a19f2c313b317e2d0696d5f0208"
 
 [[suspect]]
 at = "ACD.EXE+0006F"
@@ -250,12 +250,65 @@ verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lin
 provenance = "agent:claude-opus-5-5"
 
 [[suspect]]
+at = "ACD.EXE+00C3E"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "cast",
+    "cure",
+    "dart",
+    "h-11",
+    "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
+    "heal",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-47",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "lock",
+    "pass",
+    "pit",
+    "strike",
+    "t-10",
+    "t-19",
+    "t-31",
+    "t-53",
+    "t-8",
+    "w-3",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
 at = "ACD.EXE+011E4"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 268 269 270 271 272 273 274 279"
 sessions = [
     "cell",
+    "cell",
+    "healed",
     "mainload",
+    "mainload",
+    "rest",
+    "saveload",
     "saveload",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
@@ -267,7 +320,12 @@ kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 268 269 270 271 272 273 274 279"
 sessions = [
     "cell",
+    "cell",
+    "healed",
     "mainload",
+    "mainload",
+    "rest",
+    "saveload",
     "saveload",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
@@ -284,6 +342,20 @@ sessions = [
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
+
+[[suspect]]
+at = "ACD.EXE+01A6A"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "healed",
+    "mainload",
+    "rest",
+    "saveload",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+02D47"
@@ -306,12 +378,12 @@ at = "ACD.EXE+05EB8"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
 sessions = [
+    "a-16",
+    "automap",
     "cell",
     "logbook",
     "mainload",
     "sheet",
-    "a-16",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -321,9 +393,9 @@ at = "ACD.EXE+06332"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
 sessions = [
+    "a-16",
     "cell",
     "mainload",
-    "a-16",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -333,9 +405,9 @@ at = "ACD.EXE+0633C"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 258 261 264 267 270 273 276 279"
 sessions = [
+    "a-16",
     "cell",
     "mainload",
-    "a-16",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -345,9 +417,9 @@ at = "ACD.EXE+06341"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 259 262 265 268 271 274 277"
 sessions = [
+    "a-16",
     "cell",
     "mainload",
-    "a-16",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -357,12 +429,45 @@ at = "ACD.EXE+06346"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 257 260 263 266 269 272 275 278"
 sessions = [
+    "a-16",
     "cell",
     "mainload",
-    "a-16",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
+
+[[suspect]]
+at = "ACD.EXE+0670A"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "healed",
+    "rest",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+0670F"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "healed",
+    "rest",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+0671F"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 2"
+sessions = [
+    "healed",
+    "rest",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+069F1"
@@ -370,7 +475,12 @@ kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 268 269 270 271 272 273 274 275"
 sessions = [
     "cell",
+    "cell",
+    "healed",
     "mainload",
+    "mainload",
+    "rest",
+    "saveload",
     "saveload",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
@@ -401,6 +511,17 @@ verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lin
 provenance = "agent:claude-opus-5-5"
 
 [[suspect]]
+at = "ACD.EXE+0704D"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "sheet",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
 at = "ACD.EXE+07556"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
@@ -425,16 +546,39 @@ verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lin
 provenance = "agent:claude-opus-5-5"
 
 [[suspect]]
+at = "ACD.EXE+0770C"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "bitten",
+    "cell",
+    "healed",
+    "logbook",
+    "rest",
+    "saveload",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+0778E"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["cell"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
 at = "ACD.EXE+077E2"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
 sessions = [
+    "a-16",
     "cell",
     "cell",
     "logbook",
     "mainload",
     "sheet",
-    "a-16",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -444,11 +588,20 @@ at = "ACD.EXE+07A67"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 277 278 297 298 319"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -482,15 +635,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -500,11 +644,20 @@ at = "ACD.EXE+07A7F"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 257 258 279 280 299 300"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -538,15 +691,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -556,11 +700,20 @@ at = "ACD.EXE+07A83"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 259 260 281 282 301 302"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -594,15 +747,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -612,11 +756,20 @@ at = "ACD.EXE+07A87"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 261 262 283 284 303 304"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -650,15 +803,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -668,11 +812,20 @@ at = "ACD.EXE+07A9B"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 281 282"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -706,15 +859,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -724,11 +868,20 @@ at = "ACD.EXE+07AA1"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 277 278 319"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -762,15 +915,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -780,11 +924,20 @@ at = "ACD.EXE+07AA7"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 263 283 305"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -818,15 +971,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -836,11 +980,20 @@ at = "ACD.EXE+07AB4"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 264 265 284 285 306 307"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -874,15 +1027,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -894,6 +1038,7 @@ what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 257 264 271 278 285 2
 sessions = [
     "cell",
     "dungeon",
+    "pass",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -905,6 +1050,7 @@ what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 258 259 272 273 286 2
 sessions = [
     "cell",
     "dungeon",
+    "pass",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -914,11 +1060,20 @@ at = "ACD.EXE+07ADE"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 266 286 308"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -952,15 +1107,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -970,11 +1116,20 @@ at = "ACD.EXE+07AED"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 268 269 288 289 310 311"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -1008,15 +1163,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1026,20 +1172,43 @@ at = "ACD.EXE+07B03"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 272"
 sessions = [
-    "cell",
-    "dungeon",
-    "logbook",
-    "saveload",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "logbook",
+    "pass",
+    "saveload",
+    "status",
+    "strike",
+    "t-53",
+    "t-8",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1049,20 +1218,43 @@ at = "ACD.EXE+07B06"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 273"
 sessions = [
-    "cell",
-    "dungeon",
-    "logbook",
-    "saveload",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "logbook",
+    "pass",
+    "saveload",
+    "status",
+    "strike",
+    "t-53",
+    "t-8",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1072,17 +1264,38 @@ at = "ACD.EXE+07B15"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 274"
 sessions = [
-    "cell",
-    "dungeon",
-    "logbook",
-    "saveload",
-    "status",
-    "travel",
     "a-26",
     "automap",
+    "cell",
+    "cure",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "logbook",
+    "pass",
+    "saveload",
+    "status",
+    "strike",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1092,11 +1305,20 @@ at = "ACD.EXE+07B22"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 270 290 312"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -1130,15 +1352,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1148,11 +1361,20 @@ at = "ACD.EXE+07B31"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 271 272 291 292 313 314"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -1186,15 +1408,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1204,11 +1417,20 @@ at = "ACD.EXE+07B35"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 273 293 315"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -1242,15 +1464,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1260,11 +1473,20 @@ at = "ACD.EXE+07B40"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 267 287 309"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -1298,15 +1520,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1316,11 +1529,20 @@ at = "ACD.EXE+07B47"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 274 275 294 295 316 317"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -1354,15 +1576,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1372,11 +1585,20 @@ at = "ACD.EXE+07B4B"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 276 296 318"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
     "hit-11",
     "hit-12",
     "hit-20",
@@ -1410,15 +1632,6 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "h-32",
-    "h-47",
-    "h-59",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1439,17 +1652,38 @@ at = "ACD.EXE+07B6E"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 266 267 280 281 299 300 318 319"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "rest",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "pass",
+    "rest",
+    "strike",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1459,17 +1693,38 @@ at = "ACD.EXE+07B85"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 268 269 282 283 301 302"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "rest",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "pass",
+    "rest",
+    "strike",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1479,17 +1734,38 @@ at = "ACD.EXE+07B89"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 270 271 284 285 303 304"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "rest",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "pass",
+    "rest",
+    "strike",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1499,17 +1775,38 @@ at = "ACD.EXE+07B8D"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 258 259 272 273 286 287 305 306"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "rest",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "pass",
+    "rest",
+    "strike",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1519,17 +1816,38 @@ at = "ACD.EXE+07BA1"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 270 271 277 278 294 295"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "rest",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "pass",
+    "rest",
+    "strike",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1539,17 +1857,38 @@ at = "ACD.EXE+07BA7"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 266 267 273 274 290 291 307 308"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "rest",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "pass",
+    "rest",
+    "strike",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1559,17 +1898,38 @@ at = "ACD.EXE+07BAD"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 258 262 272 279 288 296 307 313"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "rest",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "pass",
+    "rest",
+    "strike",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1579,17 +1939,38 @@ at = "ACD.EXE+07BBA"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 270 271 289 290 308 309"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "rest",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "pass",
+    "rest",
+    "strike",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1599,17 +1980,18 @@ at = "ACD.EXE+07BC0"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 271 272 284 285 299 300"
 sessions = [
+    "automap",
     "cell",
     "dungeon",
     "healed",
     "keys",
+    "lock",
     "logbook",
     "rest",
     "saveload",
     "sheet",
     "status",
     "travel",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1619,17 +2001,18 @@ at = "ACD.EXE+07BD1"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 258 259 273 274 286 287 301 302"
 sessions = [
+    "automap",
     "cell",
     "dungeon",
     "healed",
     "keys",
+    "lock",
     "logbook",
     "rest",
     "saveload",
     "sheet",
     "status",
     "travel",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1639,24 +2022,46 @@ at = "ACD.EXE+07BD4"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 260 275 288 303"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "keys",
-    "logbook",
-    "rest",
-    "saveload",
-    "sheet",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "keys",
+    "lock",
+    "logbook",
+    "pass",
+    "rest",
+    "saveload",
+    "sheet",
+    "status",
+    "strike",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1666,24 +2071,46 @@ at = "ACD.EXE+07BD7"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 261 276 289 304"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "keys",
-    "logbook",
-    "rest",
-    "saveload",
-    "sheet",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "keys",
+    "lock",
+    "logbook",
+    "pass",
+    "rest",
+    "saveload",
+    "sheet",
+    "status",
+    "strike",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1693,24 +2120,46 @@ at = "ACD.EXE+07BE6"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 261 276 289 304"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "keys",
-    "logbook",
-    "rest",
-    "saveload",
-    "sheet",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "keys",
+    "lock",
+    "logbook",
+    "pass",
+    "rest",
+    "saveload",
+    "sheet",
+    "status",
+    "strike",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1720,24 +2169,46 @@ at = "ACD.EXE+07BEE"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 262 263 277 278 290 291 305 306"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "keys",
-    "logbook",
-    "rest",
-    "saveload",
-    "sheet",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "keys",
+    "lock",
+    "logbook",
+    "pass",
+    "rest",
+    "saveload",
+    "sheet",
+    "status",
+    "strike",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1747,24 +2218,46 @@ at = "ACD.EXE+07BF1"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 264 279 292 307"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "keys",
-    "logbook",
-    "rest",
-    "saveload",
-    "sheet",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "keys",
+    "lock",
+    "logbook",
+    "pass",
+    "rest",
+    "saveload",
+    "sheet",
+    "status",
+    "strike",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1774,24 +2267,46 @@ at = "ACD.EXE+07BF5"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 265 266 280 281 293 294 308 309"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "keys",
-    "logbook",
-    "rest",
-    "saveload",
-    "sheet",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "keys",
+    "lock",
+    "logbook",
+    "pass",
+    "rest",
+    "saveload",
+    "sheet",
+    "status",
+    "strike",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1801,24 +2316,46 @@ at = "ACD.EXE+07BFB"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 267 282 295"
 sessions = [
-    "cell",
-    "dungeon",
-    "healed",
-    "keys",
-    "logbook",
-    "rest",
-    "saveload",
-    "sheet",
-    "status",
-    "travel",
-    "dart",
     "a-16",
     "a-26",
     "a-35",
     "automap",
+    "cell",
+    "cure",
+    "dart",
+    "dungeon",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "healed",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "keys",
+    "lock",
+    "logbook",
+    "pass",
+    "rest",
+    "saveload",
+    "sheet",
+    "status",
+    "strike",
+    "travel",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1828,6 +2365,7 @@ at = "ACD.EXE+07C1B"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 283"
 sessions = [
+    "automap",
     "cell",
     "dungeon",
     "logbook",
@@ -1835,7 +2373,6 @@ sessions = [
     "sheet",
     "status",
     "travel",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1845,17 +2382,18 @@ at = "ACD.EXE+07C1F"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 268 269 296 297"
 sessions = [
+    "automap",
     "cell",
     "dungeon",
     "healed",
     "keys",
+    "lock",
     "logbook",
     "rest",
     "saveload",
     "sheet",
     "status",
     "travel",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1865,17 +2403,18 @@ at = "ACD.EXE+07C2C"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 270 298"
 sessions = [
+    "automap",
     "cell",
     "dungeon",
     "healed",
     "keys",
+    "lock",
     "logbook",
     "rest",
     "saveload",
     "sheet",
     "status",
     "travel",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1885,7 +2424,9 @@ at = "ACD.EXE+07C38"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 310"
 sessions = [
+    "automap",
     "cell",
+    "dart",
     "dungeon",
     "healed",
     "logbook",
@@ -1894,11 +2435,47 @@ sessions = [
     "sheet",
     "status",
     "travel",
-    "dart",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
+
+[[suspect]]
+at = "ACD.EXE+08D93"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "pass",
+    "pit",
+    "sheet",
+    "spellbook",
+    "t-53",
+    "t-8",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+08E17"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "status",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+08E32"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "status",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09534"
@@ -1909,16 +2486,28 @@ verdict = "not a bug: +094F2 copies the off-screen buffer to the screen and 12 b
 provenance = "agent:claude-opus-5-5"
 
 [[suspect]]
+at = "ACD.EXE+098B9"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "t-53",
+    "t-8",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
 at = "ACD.EXE+09B7F"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 258 261 264 267 270 273 276 279"
 sessions = [
+    "a-16",
+    "automap",
     "cell",
     "logbook",
     "mainload",
     "sheet",
-    "a-16",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1928,12 +2517,12 @@ at = "ACD.EXE+09B81"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 259 262 265 268 271 274 277"
 sessions = [
+    "a-16",
+    "automap",
     "cell",
     "logbook",
     "mainload",
     "sheet",
-    "a-16",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1943,12 +2532,12 @@ at = "ACD.EXE+09B83"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 257 260 263 266 269 272 275 278"
 sessions = [
+    "a-16",
+    "automap",
     "cell",
     "logbook",
     "mainload",
     "sheet",
-    "a-16",
-    "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1958,9 +2547,9 @@ at = "ACD.EXE+09BB4"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
 sessions = [
+    "a-16",
     "cell",
     "mainload",
-    "a-16",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1981,9 +2570,127 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+09CA5"
 kind = "past"
 what = "level_file_name (ACD.EXE+3C436, 13 bytes): offsets -10 -9 -8 -7 -6 -5 -4 -3"
-sessions = ["cell"]
+sessions = [
+    "a-26",
+    "bitten",
+    "cell",
+    "cell",
+    "cure",
+    "h-11",
+    "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
+    "heal",
+    "healed",
+    "hit-11",
+    "hit-30",
+    "hit-39",
+    "hit-42",
+    "hit-43",
+    "hit-63",
+    "logbook",
+    "mainload",
+    "rest",
+    "saveload",
+    "spellbook",
+    "t-10",
+    "t-19",
+    "t-31",
+    "t-53",
+]
 verdict = "not a bug: strcpy into another string just before level_file_name; it ends 3 bytes short of it"
 provenance = "agent:claude-opus-5-5"
+
+[[suspect]]
+at = "ACD.EXE+09CBA"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "saveload",
+    "status",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+09E27"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "a-26",
+    "bitten",
+    "cell",
+    "cure",
+    "h-11",
+    "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
+    "heal",
+    "healed",
+    "hit-11",
+    "hit-30",
+    "hit-39",
+    "hit-42",
+    "hit-43",
+    "hit-63",
+    "logbook",
+    "mainload",
+    "pass",
+    "pit",
+    "rest",
+    "saveload",
+    "sheet",
+    "spellbook",
+    "t-10",
+    "t-19",
+    "t-31",
+    "t-53",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+0A08B"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["saveload"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+0A0EB"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["saveload"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+0A163"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["saveload"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+0A209"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["saveload"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+0A218"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["saveload"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0A6E3"
@@ -1998,16 +2705,16 @@ at = "ACD.EXE+0B6BA"
 kind = "past"
 what = "near_lights (ACD.EXE+47DE4, 576 bytes): offsets -3"
 sessions = [
+    "brk",
+    "cast",
+    "dart",
+    "heal",
     "mainload",
     "pot-a",
     "pot-b",
     "pot-c",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -2017,16 +2724,16 @@ at = "ACD.EXE+0B72A"
 kind = "past"
 what = "near_lights (ACD.EXE+47DE4, 576 bytes): offsets -3"
 sessions = [
+    "brk",
+    "cast",
+    "dart",
+    "heal",
     "mainload",
     "pot-a",
     "pot-b",
     "pot-c",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -2036,16 +2743,16 @@ at = "ACD.EXE+0B73B"
 kind = "past"
 what = "near_lights (ACD.EXE+47DE4, 576 bytes): offsets -2 -1"
 sessions = [
+    "brk",
+    "cast",
+    "dart",
+    "heal",
     "mainload",
     "pot-a",
     "pot-b",
     "pot-c",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -2055,11 +2762,23 @@ at = "ACD.EXE+0BBCE"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
+    "brk",
+    "cast",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
+    "heal",
     "healed",
     "hit-11",
     "hit-12",
@@ -2101,18 +2820,6 @@ sessions = [
     "travel",
     "use",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "brk",
-    "cast",
-    "h-32",
-    "h-47",
-    "h-59",
-    "heal",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2122,21 +2829,23 @@ at = "ACD.EXE+0BCAA"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 258 259 272 273 286 287 300 301"
 sessions = [
+    "brk",
+    "cast",
     "cell",
+    "dart",
     "dungeon",
+    "heal",
     "healed",
     "keys",
+    "lock",
     "mainload",
+    "pass",
     "pot-a",
     "pot-b",
     "pot-c",
     "rest",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2146,21 +2855,23 @@ at = "ACD.EXE+0BCAE"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 266 267 268 269 270 271"
 sessions = [
+    "brk",
+    "cast",
     "cell",
+    "dart",
     "dungeon",
+    "heal",
     "healed",
     "keys",
+    "lock",
     "mainload",
+    "pass",
     "pot-a",
     "pot-b",
     "pot-c",
     "rest",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2170,21 +2881,23 @@ at = "ACD.EXE+0BCB8"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 266 267 268 269 270 271"
 sessions = [
+    "brk",
+    "cast",
     "cell",
+    "dart",
     "dungeon",
+    "heal",
     "healed",
     "keys",
+    "lock",
     "mainload",
+    "pass",
     "pot-a",
     "pot-b",
     "pot-c",
     "rest",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2263,21 +2976,23 @@ at = "ACD.EXE+0BE63"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
 sessions = [
+    "brk",
+    "cast",
     "cell",
+    "dart",
     "dungeon",
+    "heal",
     "healed",
     "keys",
+    "lock",
     "mainload",
+    "pass",
     "pot-a",
     "pot-b",
     "pot-c",
     "rest",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2359,11 +3074,23 @@ at = "ACD.EXE+0C029"
 kind = "past"
 what = "flat_pictures (ACD.EXE+48AB4, 1028 bytes): offsets 1028 1029 1034 1035 1040 1041 1046 1047"
 sessions = [
+    "a-16",
+    "a-26",
+    "a-35",
+    "automap",
+    "bitten",
+    "brk",
+    "cast",
     "cell",
     "cure",
+    "dart",
     "dungeon",
     "h-11",
     "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
+    "heal",
     "healed",
     "hit-11",
     "hit-12",
@@ -2405,18 +3132,6 @@ sessions = [
     "travel",
     "use",
     "w-3",
-    "dart",
-    "a-16",
-    "a-26",
-    "a-35",
-    "automap",
-    "bitten",
-    "brk",
-    "cast",
-    "h-32",
-    "h-47",
-    "h-59",
-    "heal",
 ]
 verdict = "not a bug: clear_pass_tables clears its own table of 128 at DS:D43C; flat_pictures' named 1028 bytes is too long (at most 158 flats, flat_records' 790 bytes), not an overrun"
 provenance = "agent:claude-opus-5-5"
@@ -2426,16 +3141,16 @@ at = "ACD.EXE+0DDB3"
 kind = "past"
 what = "near_lights (ACD.EXE+47DE4, 576 bytes): offsets -3"
 sessions = [
+    "brk",
+    "cast",
+    "dart",
+    "heal",
     "mainload",
     "pot-a",
     "pot-b",
     "pot-c",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -2445,16 +3160,16 @@ at = "ACD.EXE+0DDC6"
 kind = "past"
 what = "near_lights (ACD.EXE+47DE4, 576 bytes): offsets -2 -1"
 sessions = [
+    "brk",
+    "cast",
+    "dart",
+    "heal",
     "mainload",
     "pot-a",
     "pot-b",
     "pot-c",
     "spellbook",
     "use",
-    "dart",
-    "brk",
-    "cast",
-    "heal",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -2464,12 +3179,32 @@ at = "ACD.EXE+0E116"
 kind = "past"
 what = "moving_lights (ACD.EXE+4750C, 192 bytes): offsets 192 193 194 195"
 sessions = [
-    "dart",
     "a-16",
     "a-26",
+    "cure",
+    "dart",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "strike",
 ]
 verdict = "not a bug: +0E106 copies the moving lights that are on into the list after moving_lights (DI from DS:BBCC, its own 32 x 6 bytes), compacted for the view: these writes are that list's, which isn't named, not past moving_lights"
 provenance = "agent:claude-opus-5-5"
@@ -2479,12 +3214,32 @@ at = "ACD.EXE+0E118"
 kind = "past"
 what = "moving_lights (ACD.EXE+4750C, 192 bytes): offsets 196 197"
 sessions = [
-    "dart",
     "a-16",
     "a-26",
+    "cure",
+    "dart",
+    "h-11",
+    "h-20",
     "h-32",
     "h-47",
     "h-59",
+    "hit-11",
+    "hit-12",
+    "hit-20",
+    "hit-22",
+    "hit-25",
+    "hit-28",
+    "hit-30",
+    "hit-32",
+    "hit-39",
+    "hit-40",
+    "hit-42",
+    "hit-43",
+    "hit-57",
+    "hit-59",
+    "hit-6",
+    "hit-63",
+    "strike",
 ]
 verdict = "not a bug: +0E106 copies the moving lights that are on into the list after moving_lights (DI from DS:BBCC, its own 32 x 6 bytes), compacted for the view: these writes are that list's, which isn't named, not past moving_lights"
 provenance = "agent:claude-opus-5-5"
@@ -2552,20 +3307,165 @@ verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lin
 provenance = "agent:claude-opus-5-5"
 
 [[suspect]]
+at = "ACD.EXE+1405A"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["cell"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+140A4"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["cell"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+14399"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["cell"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+16167"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = ["rest"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+1618E"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = ["rest"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+1632B"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["cell"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+16330"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["cell"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+16529"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "a-26",
+    "bitten",
+    "cell",
+    "cure",
+    "h-11",
+    "h-20",
+    "h-32",
+    "h-47",
+    "h-59",
+    "heal",
+    "healed",
+    "hit-11",
+    "hit-30",
+    "hit-39",
+    "hit-42",
+    "hit-43",
+    "hit-63",
+    "logbook",
+    "mainload",
+    "rest",
+    "saveload",
+    "spellbook",
+    "t-10",
+    "t-19",
+    "t-31",
+    "t-53",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+175A6"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = ["cell"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+175E8"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = ["cell"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
 at = "ACD.EXE+18DB8"
 kind = "past"
 what = "weather (ACD.EXE+3C45A, 36 bytes): offsets 42 61"
 sessions = [
+    "bitten",
+    "bitten",
     "cell",
     "cure",
     "cure",
     "dungeon",
+    "h-20",
+    "h-20",
+    "hit-43",
+    "hit-43",
+    "hit-63",
+    "hit-63",
     "strike",
-    "bitten",
-    "bitten",
 ]
 verdict = "not a bug: +18DB2 counts a list of 40 items at DS:0A76, the next thing after weather and not yet named; it stays within it"
 provenance = "agent:claude-opus-5-5"
+
+[[suspect]]
+at = "ACD.EXE+1BC49"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = ["sheet"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+23E0C"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "mainload",
+    "saveload",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+23E24"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "mainload",
+    "saveload",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+23E2B"
@@ -2596,12 +3496,69 @@ verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lin
 provenance = "agent:claude-opus-5-5"
 
 [[suspect]]
+at = "ACD.EXE+2603F"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["saveload"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+2609F"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["saveload"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+26622"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "cell",
+    "mainload",
+    "saveload",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+266AC"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "mainload",
+    "saveload",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
 at = "ACD.EXE+2683D"
 kind = "past"
 what = "game_number_text (ACD.EXE+4370D, 2 bytes): offsets -2 -1 2"
-sessions = ["mainload"]
+sessions = [
+    "a-16",
+    "automap",
+    "cell",
+    "healed",
+    "saveload",
+    "saveload",
+]
 verdict = "not a bug: reads the whole of a file's name around its number; game_number_text names only the number"
 provenance = "agent:claude-opus-5-5"
+
+[[suspect]]
+at = "ACD.EXE+2A334"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = [
+    "cure",
+    "lock",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+31A71"

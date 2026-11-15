@@ -428,7 +428,7 @@ impl Arena {
         self.write_slot();
         self.games.slot = self.games.number;
         if self.level.location_kind == TOWN {
-            unported("a save in a town (ACD.EXE+03503)");
+            self.automap_files();
         }
         // +242AE reads each province's record of CITYDATA.<game_number> back (DS:1429) and checks its names: the
         // port doesn't keep the record.
@@ -448,8 +448,8 @@ impl Arena {
 
     /// The slot's files (`+260B9` on), each as the original writes it into the game's folder (the saves folder,
     /// Rrecreate D131): the slot's town files deleted (`RE*.0N`, `IN*.0N`, `+166D1`); the running game's
-    /// (`*.<game_number>`) copied to the slot's (`+265E2`), the automap first written into its own (`+24055`: not
-    /// ported, nor the automap); NAMES.DAT (`+09DD2`); SAVEGAME.0N (`+0A94E`) and SAVEENGN.0N from the port's
+    /// (`*.<game_number>`) copied to the slot's (`+265E2`), the automap first written into its own (`+24055`);
+    /// NAMES.DAT (`+09DD2`); SAVEGAME.0N (`+0A94E`) and SAVEENGN.0N from the port's
     /// state; and the wilderness's four (`WILD00n.RMD`) copied to the slot's (`+2619B`).
     fn write_slot(&mut self) {
         use rrc_runtime::original::{delete, save, saved, saved_names};
@@ -463,7 +463,7 @@ impl Arena {
                 }
             }
         }
-        unported("the automap written into the running game's AUTOMAP (ACD.EXE+24088)");
+        self.write_automap_entry();
         let copy = |from: &str, to: &str| saved(from).and_then(|bytes| save(to, &bytes));
         for name in saved_names(&format!("*.{:02}", self.games.number)) {
             let stem = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
@@ -562,7 +562,7 @@ impl Arena {
             unported("No game saved here (ACD.EXE+26293: a message box that waits for a click)");
             return Polled::To(Wait::LoadRelease);
         }
-        unported("the automap written into the running game's AUTOMAP (ACD.EXE+24088)");
+        self.write_automap_entry();
         self.message_box(tick, KINDLY_WAITETH);
         // From the main menu, +0A232's +0A49C as it enters the world: the floor's limit, which no save holds.
         if self.player.state & 4 != 0 {
@@ -624,7 +624,7 @@ impl Arena {
         self.music.level = 0xFF;
         unported(
             "a load's rest (+2631B: +2F11C, the city data +14754, +0E5C9, +0AAA2, the \
-             wilderness, STATES +29C5C, +00B4F or +00B15, +264EF, a town's +03503)",
+             wilderness, STATES +29C5C, +00B4F or +00B15, +264EF)",
         );
         self.read_spells(n);
         // A save holds the first 120h of `spell_timers` (`saved.below`).
@@ -639,6 +639,9 @@ impl Arena {
             self.player.state |= 0x800;
         }
         self.games.slot = self.games.number;
+        // +264C7: the level's entry not kept, then the automap's files (+03503).
+        self.automap_file.kept = 0;
+        self.automap_files();
         self.movement.input_flags &= 0xFDFF;
         self.games.loaded_80 = u8::from(self.movement.input_flags & 0x80 != 0);
         Ok(())

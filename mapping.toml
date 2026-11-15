@@ -930,3 +930,28 @@ at = "effect_text"
 [[map]]
 field = "effect.timer"
 at = "effect_text_timer"
+
+[[map]]
+field = "automap_seen"
+at = "automap_seen"
+note = "in EMS (Rrecreate D172): mark_seen raises it every world pass, a level's entry clears and reads it"
+
+[[map]]
+field = "automap_file.next"
+at = "automap_next_entry"
+
+[[map]]
+field = "automap_file.kept"
+at = "automap_entry_kept"
+
+[[map]]
+field = "automap_file.key"
+at = "automap_level_key"
+
+[[map]]
+field = "automap_file.digits"
+at = "automap_file_digits"
+
+[[map]]
+field = "automap_file.at"
+at = "automap_entry_at"
