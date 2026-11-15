@@ -82,13 +82,22 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   start dungeon has one level, and slot 0's level has only the wall up, which leaves the dungeon: it needs
   outdoors first, or a save on a level with a wall down.
 - A newly named data item, inputs, hooks or sync points need `rrc record` for every session that runs through them
-  (about 15 minutes for all, cell first): name everything an item needs before such a batch (rule 10). A mapping or
-  a type alone needs none (D111); data in the data segment records in seconds (D92).
+  (cell first): name everything an item needs before such a batch (rule 10). A mapping or a type alone needs none
+  (D111); data in the data segment records in seconds (D92). A run from scratch of all 58 is about 45 minutes, and
+  `rrc suspects` on each as much again; recorded again with the same run, nothing more is needed.
+- Each session keeps the game folder it was recorded on (`[folder]`, Rrecreate D170): the person playing the Steam
+  copy (its `*.64` files) no longer changes a run. `rrc record ROOT --folder` takes the folder again; a session
+  based on one whose run changed starts at the same tick number with `rrc record SESSION --rebase`.
 
 ## Traps met
 
-- A rebuilt Clockwork changes its source hash and invalidates the sessions' snapshots: the next `rrc watch`, `pass`
-  or `peek` starts from power-on (minutes); `rrc record` rebuilds them.
+- A change to Clockwork's machine (not its analysis tools, Rrecreate D173) changes its source hash and makes every
+  session's recording stale: the next `rrc watch`, `pass` or `peek` starts from power-on (minutes), and every
+  session needs `rrc record` again (about 45 minutes for the 58).
+- The person's PC has 8 GB: a watch of a large range (the EMS page frame, 64 KB) took it down twice. Watch a few
+  bytes over a few ticks; `rrc watch --program` (D171) leaves out the host's copies (DOS reads, EMS mapping).
+- Memory in EMS is named by handle and offset (`EMS#1+110000`, D172): the automap's record; the page frame
+  (`MEM+E0000`) shows only what the current context maps.
 - Values at a sync point can differ from what code sees mid-pass (the drawing clip DS:A91A is 146 during
   `move_player`, 199 at the sync point): watch the read, not the sync value. Late input reads: each key or mouse read
   uses `tick.inputs.at_site("ACD.EXE+...")` at the instruction that reads it.
