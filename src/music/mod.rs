@@ -37,6 +37,9 @@ const STOP_SEQ: u16 = 0xAB;
 const SET_REL_VOL: u16 = 0xB1;
 const SET_CON_VAL: u16 = 0xB7;
 
+/// The service's period, in microseconds: AIL's timer 0 (120 Hz).
+pub const SERVICE_US: u64 = 8333;
+
 /// The hooks the driver follows (`knowledge/ticks.toml`): its service from the timer's interrupt, the game's calls.
 const SERVICE: &str = "music_service";
 const CALL: &str = "music_call";
@@ -101,6 +104,15 @@ impl Driver {
                 self.serve();
             }
         }
+    }
+
+    /// Played live, while the game waits: `count` services (D176), their OPL writes apart from the pass's.
+    pub fn serve_live(&mut self, count: u64) -> Vec<(u16, u8)> {
+        let pass = std::mem::take(&mut self.opl);
+        for _ in 0..count {
+            self.serve();
+        }
+        std::mem::replace(&mut self.opl, pass)
     }
 
     /// `serve_driver`, from the timer's interrupt.

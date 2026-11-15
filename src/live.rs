@@ -47,6 +47,9 @@ pub struct Devices {
     until: u64,
     /// A message box's wait: its buttons let go since it began, so a press answers it.
     armed: bool,
+    /// The music driver's services: when the host's clock for them began, and how many it has run.
+    music: Option<u64>,
+    services: u64,
 }
 
 impl Default for Devices {
@@ -60,6 +63,8 @@ impl Default for Devices {
             retraces: 0,
             until: 0,
             armed: false,
+            music: None,
+            services: 0,
         }
     }
 }
@@ -150,6 +155,16 @@ impl Live for Arena {
     /// The pass emptied the key queue (`take_keys`, ACD.EXE+16E76): the handler finds it so. Its calls to the mouse
     /// driver (a choice box's ranges and position, Rrecreate D133) go to the driver. A count it set (a level's
     /// start: 0) counts on from there.
+    /// While the game waits: the music driver's services due by the host's clock (AIL's timer: one each 8333 us,
+    /// Rrecreate D176), their OPL writes sounded.
+    fn between(&mut self, devices: &mut Devices, host: &Host, sounds: &mut rrc_runtime::present::Sounds) {
+        let begun = *devices.music.get_or_insert(host.ms);
+        let due = host.ms.saturating_sub(begun) * 1000 / crate::music::SERVICE_US;
+        let count = due.saturating_sub(devices.services);
+        devices.services = due;
+        sounds.opl.extend(self.music_driver.serve_live(count));
+    }
+
     fn wrote(&self, devices: &mut Devices, inputs: &Inputs) {
         for (at, byte) in inputs.written("key_queue") {
             if let Some(b) = devices.keyboard.queue.get_mut(at) {
