@@ -8,8 +8,9 @@ use rrc_runtime::original::program;
 
 use crate::{Arena, Stage, unported};
 
-/// The cinematic's template (#1400): the story's text over its FLC.
+/// The cinematic's template (#1400): the story's text over its FLC; its song (DS:809A).
 const STORY_TEMPLATE: u16 = 0x578;
+const STORY_SONG: u16 = 0x809A;
 /// The new game's start: the clock (`+013FC`): the minutes and the date's words (the year's as the original has
 /// it: the next minute's date makes it the year again), the week.
 const START_MINUTES: u32 = 0x548D0;
@@ -37,26 +38,41 @@ impl Arena {
     /// `+13EBB`'s end: the main menu's `+0113E` on, to the world's first pass.
     pub(crate) fn start_new_game(&mut self, tick: &Tick) {
         // +0113E: DS:803C 0 (the cinematic's music let play), pointer_drawn's (the presentation's), DS:9288 2Fh.
-        self.cinematic(STORY_TEMPLATE);
+        self.cinematic(STORY_TEMPLATE, STORY_SONG);
         self.player.state &= !4;
         self.first_game();
         // +261E9: the running game's files the new game's, its slot the game's number.
         self.new_game_files();
         self.player.flags &= 0x7FFF;
-        // +0102E: DS:CB8A the page frame, the music stopped (+2FE28); then +00C66.
+        // +0102E: DS:CB8A the page frame, the music let go (+2FE28); then +00C66.
+        self.music_driver.stop_song();
         self.start_game(tick);
     }
 
-    /// `+1ED99`: the template `key` (`+2F969`), DS:137E 0, `minute_timers`' word at +2 the key, DS:101C 0, its text
-    /// (`+1BCB4` with AX 2: a variant rolled), the FLC played with it (`+23040`: its waits have no sync point, the
-    /// presentation's), the music again (`+04EFD`, `+264EF`: not ported).
-    fn cinematic(&mut self, key: u16) {
+    /// `+1ED99`: `song_playing` kept, the template `key` (`+2F969`), DS:137E 0, `minute_timers`' word at +2 the key,
+    /// DS:101C 0, its text (`+1BCB4` with AX 2: a variant rolled); its song (the name at `song` in DS: the music let go,
+    /// +2FE28, this one started, +2FA0F), the FLC played with it (`+23040`: its waits have no sync point, the
+    /// presentation's); `song_playing` back, the music let go, `+04EFD`, and in a town its song (`+264EF`), else the
+    /// song that played (`song_playing`, if any) again.
+    fn cinematic(&mut self, key: u16, song: u16) {
+        let playing = self.music.playing;
         let t = &mut self.clock.minute_timers;
         if t.len() >= 4 {
             t[2..4].copy_from_slice(&key.to_le_bytes());
         }
         let _ = self.template_variant(key);
-        unported("the cinematic's FLC and the music after it (ACD.EXE+23040, +04EFD, +264EF)");
+        self.music_driver.stop_song();
+        self.music_driver.start_song(&crate::music::name_at(song), self.settings.music_volume);
+        unported("the cinematic's FLC (ACD.EXE+23040)");
+        self.music.playing = playing;
+        self.music_driver.stop_song();
+        unported("+04EFD after a cinematic: DS:9288 0, +09A72");
+        if self.level.location_kind == 4 {
+            unported("a town's song after a cinematic (ACD.EXE+264EF: the name at DS:0FF0's word)");
+        } else if self.music.playing != 0 {
+            let name = self.song_name(self.music.playing);
+            self.music_driver.start_song(&name, self.settings.music_volume);
+        }
     }
 
     /// `+2204C`, the first game (DS:3B07 & 1, then set): the allocations (the creatures' records: 8, all 0), the
@@ -136,6 +152,7 @@ impl Arena {
         self.flags.world2 &= 0xFDFF;
         self.sight.dark = vec![0x70, 0x70];
         self.music.level = 0xFF;
+        self.music.hold = 0;
         self.enter_level(tick);
     }
 

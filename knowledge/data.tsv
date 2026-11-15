@@ -36,6 +36,7 @@ ACD.EXE+3C739	interface_state	1	u8	agent:claude-opus-5-5	0.7	interface_redraw co
 ACD.EXE+3C73A	music_volume		u8	agent:claude-opus-5-5	0.7	the game menu's MUSIC box shows it (+25467 with the box at DS:5C92, x 118)
 ACD.EXE+3C73B	sound_volume		u8	agent:claude-opus-5-5	0.7	the game menu's SOUND box shows it (+2545C with the box at DS:5C9A, x 45); +23C88 reads it when it plays a sound
 ACD.EXE+3C749	weapon_type		i8	agent		negative: no weapon (+0397F only draws); +2AD35 halves the damage against kind 7 for types 1, 5 and 6
+ACD.EXE+3C756	song_playing	2	u16	agent	0.8	+239F6 starts a song only when its name's offset (SI) differs, then keeps SI here; +1ED9D keeps it over a cinematic and starts it again after
 ACD.EXE+3C7BC	message_cell		u16	agent:claude-opus-5-5	0.8	the player_cell the message was found in (+00685): its timer runs down only away from it (+0055B)
 ACD.EXE+3C7C0	view_click_modes	10	u16[5]	agent		ACD.EXE+289DE tests DC0, DC2 (with moved_position.z > 0), DC4 (DC6 its level) and DC8 before a plain click: each a mode that takes the next click's cell
 ACD.EXE+3C983	corpses_vanish		u8	agent		+021B1: nonzero, a dead monster's actor is taken out (flags 0x4000) once its death frames end
@@ -83,6 +84,7 @@ ACD.EXE+3F744	cell_text_entry	2	u16	agent	0.7	+00628 stores SI as +006BE left it
 ACD.EXE+3F796	picked	28	actor	agent		ACD.EXE+22DBB copies the record of the flat under a click there (rep movsb at +22DED) and points view_pick's DS:CB5E at it; ACD.EXE+2998C acts on it
 ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
+ACD.EXE+3FD0E	song_hold	1	u8	agent	0.6	+239F6: nonzero, no other song starts; the song at DS:4272 sets it 1Eh; level_defaults (+00A59) writes it
 ACD.EXE+403E6	rest_passes	1	u8	agent:claude-opus-5-5		+15EAF and +15D70: incremented each resting pass; at 3 an hour passes (+2917C) and it is 0 again; +15C41 clears it
 ACD.EXE+40B91	class_list_rows	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec (DS:515A, kind 6 of +17074) at +37h: its rows shown (+31CA8: the list's height by the font's), selected (FFFFh none), top, total (the count and +29h)
 ACD.EXE+40BA7	class_list_thumb	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec at +4Dh: the scroll bar's thumb, x, y, width, height (+32205: the bar's, as high as the rows shown of all, at least 3; +323A1 moves it with the top row)

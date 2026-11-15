@@ -11,6 +11,8 @@ use crate::{Arena, Modal, Stage, unported};
 /// The main menu's buttons, by `button_index`.
 const LOAD: u16 = 0;
 const NEW_GAME: u16 = 1;
+/// The new game's intro's song (DS:4D87).
+const NEW_GAME_SONG: u16 = 0x4D87;
 /// The load screen's palette (DS:1304).
 const PALETTE: &str = "pal.col";
 
@@ -50,9 +52,11 @@ impl Arena {
     /// `+01130` on: the new game's intro (`+01323`: its music, `scroll.flc`, the story's scrolls until a key is
     /// down), then the character made (`+13DD8`).
     fn new_game(&mut self, tick: &Tick) {
-        unported(
-            "the new game's intro (ACD.EXE+01323): its music, scroll.flc and the story's scrolls",
-        );
+        // +01323: the music let go (+2FE28), the intro's song (+2FA0F with DS:4D87), its screens, the song let go.
+        self.music_driver.stop_song();
+        self.music_driver.start_song(&crate::music::name_at(NEW_GAME_SONG), self.settings.music_volume);
+        unported("the new game's intro (ACD.EXE+01323): scroll.flc and the story's scrolls");
+        self.music_driver.stop_song();
         self.stage = Stage::Creation;
         self.begin_creation(tick);
     }

@@ -639,7 +639,10 @@ impl Item {
     }
 }
 
-/// The music's choice (ACD.EXE+22E35).
+/// The intro's song (DS:4D7A).
+const INTRO_SONG: u16 = 0x4D7A;
+
+/// The music's choice (ACD.EXE+22E35) and the song playing (+239F6).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Music {
     /// The level it was chosen for, and the track ('1' to '5').
@@ -647,7 +650,21 @@ struct Music {
     track: u8,
     /// Nonzero: a new level keeps the track.
     fixed: u8,
+    /// The song +239F6 started last: its name's offset in DS (`song_playing`, DS:0D56).
+    #[serde(default)]
+    playing: u16,
+    /// Nonzero: +239F6 starts no other song (`song_hold`, DS:430E).
+    #[serde(default)]
+    hold: u8,
 }
+
+/// `song_playing` (DS:0D56) and `song_hold` (DS:430E).
+const SONG_PLAYING: u16 = 0x0D56;
+const SONG_HOLD: u16 = 0x430E;
+/// The dungeon's song (DS:427E), its track's digit at +7 (DS:4285: `music_track`).
+const DUNGEON_SONG: u16 = 0x427E;
+/// The song that holds the others off for 30 (+23A0B: DS:4272).
+const HOLDING_SONG: u16 = 0x4272;
 
 /// update_actors' counts of the actors in use (DS:0FF7 to 0FFB).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1192,6 +1209,7 @@ impl Simulation for Arena {
     /// with arguments `+11FAA` their sound options; the intro (+01246) reads the mouse (update_mouse); the main
     /// menu's screen of buttons (`main_menu.rs`) to its first poll.
     fn power_on(&mut self, tick: &Tick) {
+        self.music_driver.begin(tick.inputs.runs());
         let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
         let high = tick.inputs.at_site("ACD.EXE+09D6D").u16_at("bios_clock", 1);
         self.random.seed = (u32::from(high) << 16 | u32::from(low)) | 1;
@@ -1213,6 +1231,13 @@ impl Simulation for Arena {
         if !arguments.is_empty() {
             self.digital_checked = self.command_line(&arguments);
         }
+        // The song playing and the hold as the image has them (not mapped yet: the driver's state isn't either).
+        let image = |at: u16, len| rrc_runtime::original::program().bytes(music::DS + u32::from(at), len).to_vec();
+        self.music.playing = u16::from_le_bytes([image(SONG_PLAYING, 2)[0], image(SONG_PLAYING, 2)[1]]);
+        self.music.hold = image(SONG_HOLD, 1)[0];
+        // +01246, the intro: the music let go (+2FE28; none yet), then its song (+2FA0F with DS:4D7A).
+        self.music_driver.stop_song();
+        self.music_driver.start_song(&music::name_at(INTRO_SONG), self.settings.music_volume);
         self.mouse.update(&mut self.movement.buttons, tick);
         unported("the intro's other reads of the mouse (+013BF, +0654A): read once");
         // +010C9's round: the free disk's check (+16E14: under 5 MB a message, not ported), then the main menu's
@@ -1220,12 +1245,50 @@ impl Simulation for Arena {
         self.stage = Stage::MainMenu;
         self.enter(buttons::Screen::MainMenu);
         self.buttons.index = 0;
+        self.music_driver.finish();
     }
 
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next; or from a
     /// screen's wait for a click (`click`), one poll of it.
     fn step(&mut self, tick: &Tick) {
         self.music_driver.opl.clear();
+        // The music driver follows the pass's services and calls in their order (D174), its last services at the end.
+        self.music_driver.begin(tick.inputs.runs());
+        self.pass(tick);
+        self.music_driver.finish();
+    }
+}
+
+impl Arena {
+    /// A song's name at `offset` in DS, as the game has it there: the dungeon's with its track.
+    pub(crate) fn song_name(&self, offset: u16) -> Vec<u8> {
+        let mut name = music::name_at(offset);
+        if offset == DUNGEON_SONG {
+            if let Some(digit) = name.get_mut(7) {
+                *digit = self.music.track;
+            }
+        }
+        name
+    }
+
+    /// `+239F6`: the song whose name is at `offset` in DS, unless the driver isn't loaded, it is the one playing or a
+    /// song holds the others off; the song at DS:4272 holds them for 30. The song playing let go (+2FE28), this one
+    /// started (+2FA0F).
+    fn play_song(&mut self, offset: u16) {
+        if !self.music_driver.loaded || self.music.playing == offset || self.music.hold != 0 {
+            return;
+        }
+        if offset == HOLDING_SONG {
+            self.music.hold = 0x1E;
+        }
+        self.music.playing = offset;
+        self.music_driver.stop_song();
+        let name = self.song_name(offset);
+        self.music_driver.start_song(&name, self.settings.music_volume);
+    }
+
+    /// The tick's pass, from its sync point to the next one.
+    fn pass(&mut self, tick: &Tick) {
         self.spells.creature_table = tick.inputs.bytes("creature_levels_memory").to_vec();
         // A gated sync point's tick: its sources now are its gate's (D129).
         let sources = gate_sources(tick.sync);
@@ -1252,9 +1315,7 @@ impl Simulation for Arena {
         }
         self.world_pass(tick);
     }
-}
 
-impl Arena {
     /// world_loop's pass from its sync point (+0A446: the frame counted, the pass's tables cleared) to the next, or
     /// to a screen the hotkeys open.
     fn world_pass(&mut self, tick: &Tick) {
@@ -1530,6 +1591,7 @@ impl Arena {
                 if self.music.fixed == 0 {
                     self.music.track = (self.random.word() as u8 % 5) + b'1';
                 }
+                self.play_song(DUNGEON_SONG);
             }
         }
         // +0492C, then +05104 (not ported).

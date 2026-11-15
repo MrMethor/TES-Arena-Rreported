@@ -156,6 +156,9 @@ pub struct Making {
     pub face_done: bool,
 }
 
+/// The creation's song (DS:3ECF).
+const CREATION_SONG: u16 = 0x3ECF;
+
 /// `+13EF9`'s choice box.
 fn class_how() -> ChoiceBox {
     let mut b = ChoiceBox::in_program(0x1044, CLASS_LETTERS, CLASS_OPTIONS, SCREEN_CLIP, PARCHMENT);
@@ -167,7 +170,8 @@ fn class_how() -> ChoiceBox {
 impl Arena {
     /// `+13DD8`'s start, then the first screen to its wait.
     pub(crate) fn begin_creation(&mut self, tick: &Tick) {
-        unported("the creation's music (ACD.EXE+2FA0F with DS:3ECF)");
+        // The creation's song (+2FA0F with DS:3ECF).
+        self.music_driver.start_song(&crate::music::name_at(CREATION_SONG), self.settings.music_volume);
         self.movement.input_flags &= 0xFDFF;
         self.player.state |= 0x10;
         self.clock.minutes = 0;
@@ -748,8 +752,9 @@ impl Arena {
     /// DS:12BA 0, the record's flags | 4000h and its experience 700; the figure written away again (`+12ECF`:
     /// `input_flags` | 200h); then the main menu's `+0113E` on (the intro's cinematic).
     fn creation_end(&mut self, tick: &Tick) {
-        // +13ECD: the palette black.
+        // +13ECD: the palette black, the music let go (+2FE28).
         self.drawn.push(Drawn::Black);
+        self.music_driver.stop_song();
         self.player.state &= !0x10;
         let r = &mut self.player.record;
         r.flags |= 0x4000;

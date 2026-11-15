@@ -43,10 +43,23 @@ synthesizer behind `xmidi`'s MIDI messages.
 
 ## Where it stands
 
-- 2026-11-15: the driver's start-up (`init_driver`: `reset_synth`, `init_synth`, the channels' defaults) is
-  ported (`src/music/`): cell's first 489 OPL writes match from power-on. The first difference is write 490, the
-  intro's first note setting up its voice (`note_on`, `update_voice`: not ported). The presentation declares only
-  `pcm` until the music matches more widely; a trial build with `"opl"` in `SOUND_DEVICES` and
-  `rrc compare cell --to 3` shows how far the OPL matches.
-- Next: the start-up's set-up after init (+2FCD2: the state table size, the timbre cache: 96h, 99h, 9Ah), the
-  intro's song (+2FA0F: register, timbres from SAMPLE.OPL, controllers, start), then the service and notes.
+- 2026-11-15: the driver is ported whole for SBP2FM (`src/music/`: `xmidi.rs` the sequencer, `yamaha.rs` the
+  synthesizer: cache, slots, voices, priority, registers), and the game's side: the set-up after init (96h, 99h,
+  9Ah: the cache of 3584), `Driver::start_song` (+2FA0F: the XMI from the folder or GLOBAL.BSA, sequence 0, its
+  timbres from SAMPLE.OPL by +16283's search, part volume 127 on channels 1-16, start, the menu's volume),
+  `Driver::stop_song` (+2FE28: fade to 0 over 800 ms, stop, release), `Arena::play_song` (+239F6: by the name's
+  offset, `song_playing`, `song_hold`), the intro's (`percntro.xmi`, DS:4D7A), the new game's (DS:4D87), the
+  creation's (`sheet.xmi`, DS:3ECF), the cinematic's (DS:809A, +1ED9D: the song before it again after), the
+  dungeon's (DS:427E with its track's digit). The services run where the hooks' runs put them among the game's
+  calls (`Driver::begin`, `call`, `finish`: each call takes the services before the run's next call of its AX).
+- **cell from power-on: every OPL write matches at all 750 ticks** (a trial build with only `"opl"` in
+  `SOUND_DEVICES`; with `"pcm"` too the comparison stops first at the cinematic's digitized sound, tick 95, as
+  before). The sound-only slips of the source are reproduced and say `changes nothing` (`ALL_NOTES_OFF` and
+  `release_sustain` turning notes off by `S_note`; `update_priority`'s `alt_voice[si]`).
+- Not yet: `"opl"` in `SOUND_DEVICES`. The sessions from a transplant start with the driver's state in the
+  original's memory (its segment 6464h, the state table, the XMI and the timbre cache on the heap), which isn't
+  mapped, so their music can't match yet; `song_playing` and `song_hold` are named and read from the image at
+  power-on, to be mapped with it (one re-recording round for all).
+- Next: map the driver's state (the transplant: `Driver` from the original's memory), then `"opl"` declared and
+  every session compared; the other songs (towns, outdoors: +22E3D, +22EB0, +264EF; the game menu's volume,
+  +25BDD/+25C1F; save/load, +220CD, load_screen); then play: the service at 120 Hz by the platform's clock.
