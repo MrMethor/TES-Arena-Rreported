@@ -40,3 +40,13 @@ synthesizer behind `xmidi`'s MIDI messages.
 2. A song: register, timbres, controllers, start; the service's events, notes and voices.
 3. Every song and call in the sessions; then from transplants (the driver's state mapped from its memory).
 4. Play: the service at 120 Hz by the platform's clock.
+
+## Where it stands
+
+- 2026-11-15: the driver's start-up (`init_driver`: `reset_synth`, `init_synth`, the channels' defaults) is
+  ported (`src/music/`): cell's first 489 OPL writes match from power-on. The first difference is write 490, the
+  intro's first note setting up its voice (`note_on`, `update_voice`: not ported). The presentation declares only
+  `pcm` until the music matches more widely; a trial build with `"opl"` in `SOUND_DEVICES` and
+  `rrc compare cell --to 3` shows how far the OPL matches.
+- Next: the start-up's set-up after init (+2FCD2: the state table size, the timbre cache: 96h, 99h, 9Ah), the
+  intro's song (+2FA0F: register, timbres from SAMPLE.OPL, controllers, start), then the service and notes.

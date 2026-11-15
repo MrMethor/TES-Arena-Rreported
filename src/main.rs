@@ -18,6 +18,7 @@ mod actions;
 mod attack;
 mod attributes;
 mod automap;
+mod music;
 mod buttons;
 mod calendar;
 mod choice;
@@ -176,6 +177,9 @@ struct Arena {
     /// The running game's AUTOMAP file as the level entered keeps it.
     #[serde(default)]
     automap_file: automap::AutomapFile,
+    /// The music driver (`SBP2FM.ADV`, `notes/music.md`): its state, and the pass's OPL writes.
+    #[serde(default)]
+    music_driver: music::Driver,
     /// The logbook, while it shows: the port's own, unmapped.
     #[serde(default)]
     logbook: Option<logbook::Logbook>,
@@ -1221,6 +1225,7 @@ impl Simulation for Arena {
     /// world_loop (ACD.EXE+0A26F): one pass, from the sync point (ACD.EXE+0A446) to the next; or from a
     /// screen's wait for a click (`click`), one poll of it.
     fn step(&mut self, tick: &Tick) {
+        self.music_driver.opl.clear();
         self.spells.creature_table = tick.inputs.bytes("creature_levels_memory").to_vec();
         // A gated sync point's tick: its sources now are its gate's (D129).
         let sources = gate_sources(tick.sync);
@@ -2195,6 +2200,8 @@ struct Scene<'a> {
     sounds: &'a [sound::Started],
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
+    /// The music driver's OPL writes in the pass.
+    opl: &'a [(u16, u8)],
 }
 
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
@@ -2421,6 +2428,7 @@ impl rrc_runtime::present::Shows for Arena {
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
             digital_checked: self.digital_checked,
+            opl: &self.music_driver.opl,
         }
     }
 }
@@ -2569,6 +2577,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         scene: &Scene,
         sounds: &mut rrc_runtime::present::Sounds,
     ) {
+        // The music driver's OPL writes in the pass (or the start-up's).
+        sounds.opl.extend_from_slice(scene.opl);
         if pass.is_none() {
             if scene.digital_checked {
                 // +2FD54: the driver's detection (+10C13) and its set-up (+10C19) each check it.
