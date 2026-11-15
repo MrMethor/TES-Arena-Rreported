@@ -94,6 +94,7 @@ const FIELDS: &[Field] = &[
     engine("player.flags", 0x0426, "u16"),
     engine("clock.minutes", 0x0428, "u32"),
     engine("clock.date", 0x042C, "u16[5]"),
+    engine("automap_file.next", 0x0436, "u8"),
     engine("movement.input_flags", 0x043C, "u16"),
     engine("woken_flat", 0x043E, "u8"),
     engine("movement.jump", 0x043F, "u8"),

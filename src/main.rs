@@ -1198,6 +1198,8 @@ impl Simulation for Arena {
             .bytes("command_line")
             .to_vec();
         self.game_number(&tail);
+        // +05DD3: the expanded memory allocated (EMS handle 1), its pages zeros: the automap's seen record among them.
+        self.automap_seen = vec![0; automap::SEEN];
         // +261FA, +261E9: the running game's files deleted, the new game's (*.65) copied to them.
         self.new_game_files();
         // +15428 with location 23h, from the current location's record as the image has it.

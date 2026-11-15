@@ -19,6 +19,7 @@ name = "automap_cells_reversed"
 at = "ACD.EXE+2428A"
 what = "the automap's seen cells come back from the AUTOMAP file reversed in each run of four: +2425E packs four cells a byte with the first in the top two bits, +2428A unpacks the byte's low two bits first, so a level re-entered (or a game loaded) shows each four cells' seen values mirrored on its automap, and saving writes them so"
 fix = "unpack the first cell from the byte's top two bits, as +2425E packed it"
+shown = "mainload tick 10: automap_seen[425]"
 provenance = "agent"
 
 [[quirk]]
