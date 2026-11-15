@@ -562,6 +562,7 @@ impl Arena {
             unported("No game saved here (ACD.EXE+26293: a message box that waits for a click)");
             return Polled::To(Wait::LoadRelease);
         }
+        self.music_driver.stop_song();
         self.write_automap_entry();
         self.message_box(tick, KINDLY_WAITETH);
         // From the main menu, +0A232's +0A49C as it enters the world: the floor's limit, which no save holds.
@@ -605,8 +606,11 @@ impl Arena {
         let kept = self.player.state & 4;
         let mut value = rrc_runtime::serde_json::to_value(&*self).map_err(|e| e.to_string())?;
         crate::saves::read_files(&mut value, &engine, &game)?;
+        // The music driver's services and calls left in the pass aren't state: they go on after the read.
+        let runs = self.music_driver.take_runs();
         *self = rrc_runtime::serde_json::from_value(value)
             .map_err(|e| format!("the state read: {e}"))?;
+        self.music_driver.give_runs(runs);
         // +0AA2B: the player's position from moved_position as the save left it; +0AA46: no liquid seen; +0AA51:
         // the level's INF read again (+0DA8E's tables and +0E5C9 are the presentation's).
         self.player.position = self.moved.clone();
@@ -621,6 +625,9 @@ impl Arena {
         self.status.timer = 0;
         self.player.flags |= 0x4000;
         self.player.state &= 0xF9FF;
+        // +263AC: no song started by name (`song_playing` FFFFh), the music's level none: the world's next pass
+        // starts the level's again.
+        self.music.playing = 0xFFFF;
         self.music.level = 0xFF;
         unported(
             "a load's rest (+2631B: +2F11C, the city data +14754, +0E5C9, +0AAA2, the \

@@ -34,6 +34,7 @@ impl Arena {
     /// screen black, `pal.col`, `player_state` | 4 and the load screen; a game loaded, its end enters the world
     /// (`Arena::click`, `+0A232`).
     fn load_from_menu(&mut self, tick: &Tick) {
+        self.music_driver.stop_song();
         self.first_game();
         // +01188: the buffer cleared and copied to the screen; `pal.col` (DS:1304) read and given to the DAC.
         self.drawn.extend([

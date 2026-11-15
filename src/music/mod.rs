@@ -46,7 +46,7 @@ const CALL: &str = "music_call";
 
 /// A run of the pass the driver follows: its service, or a call of the game's (AX: the function).
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Run {
+pub enum Run {
     Service,
     Call(u16),
 }
@@ -81,6 +81,15 @@ impl Driver {
                 _ => None,
             })
             .collect();
+    }
+
+    /// The pass's runs not made yet, taken out (the state rebuilt in the pass: a load), and given back.
+    pub fn take_runs(&mut self) -> VecDeque<Run> {
+        std::mem::take(&mut self.runs)
+    }
+
+    pub fn give_runs(&mut self, runs: VecDeque<Run>) {
+        self.runs = runs;
     }
 
     /// The pass ends: the services after the game's last call.
@@ -203,6 +212,7 @@ impl Driver {
         self.call(REL_SEQ_HND);
         self.xmidi.release(self.song);
         self.song_file = None;
+        self.xmidi.table.file_freed();
     }
 }
 

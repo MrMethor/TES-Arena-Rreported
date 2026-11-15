@@ -231,7 +231,7 @@ impl Default for Synth {
             s_duration: [0; NUM_SLOTS],
             s_status: [FREE; NUM_SLOTS],
             s_type: [0; NUM_SLOTS],
-            s_voice: [0xFF; NUM_SLOTS],
+            s_voice: [0; NUM_SLOTS],
             s_channel: [0; NUM_SLOTS],
             s_note: [0; NUM_SLOTS],
             s_keynum: [0; NUM_SLOTS],

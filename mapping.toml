@@ -1504,29 +1504,33 @@ at = "seq_evnt_ptr"
 type = "far"
 into = "music_driver.xmidi.table.data"
 
-[[map]]
+[[carry]]
 field = "music_driver.xmidi.table.for_ptrs[0]"
 at = "MEM+694A0"
 type = "far"
 into = "music_driver.xmidi.table.data"
+note = "a FOR loop's start, read only while its loop runs: those left from the last song point into its freed file (D179)"
 
-[[map]]
+[[carry]]
 field = "music_driver.xmidi.table.for_ptrs[1]"
 at = "MEM+694A4"
 type = "far"
 into = "music_driver.xmidi.table.data"
+note = "a FOR loop's start, read only while its loop runs: those left from the last song point into its freed file (D179)"
 
-[[map]]
+[[carry]]
 field = "music_driver.xmidi.table.for_ptrs[2]"
 at = "MEM+694A8"
 type = "far"
 into = "music_driver.xmidi.table.data"
+note = "a FOR loop's start, read only while its loop runs: those left from the last song point into its freed file (D179)"
 
-[[map]]
+[[carry]]
 field = "music_driver.xmidi.table.for_ptrs[3]"
 at = "MEM+694AC"
 type = "far"
 into = "music_driver.xmidi.table.data"
+note = "a FOR loop's start, read only while its loop runs: those left from the last song point into its freed file (D179)"
 
 [[map]]
 field = "music_driver.song"
