@@ -1275,7 +1275,7 @@ impl Arena {
     /// song holds the others off; the song at DS:4272 holds them for 30. The song playing let go (+2FE28), this one
     /// started (+2FA0F).
     fn play_song(&mut self, offset: u16) {
-        if !self.music_driver.loaded || self.music.playing == offset || self.music.hold != 0 {
+        if !self.music_driver.loaded() || self.music.playing == offset || self.music.hold != 0 {
             return;
         }
         if offset == HOLDING_SONG {
@@ -2629,7 +2629,7 @@ struct Screen {
 impl rrc_runtime::present::Presentation<Arena> for Screen {
     const SOUNDS: bool = true;
     /// The digitized sounds; not yet the music's OPL3.
-    const SOUND_DEVICES: &'static [&'static str] = &["pcm"];
+    const SOUND_DEVICES: &'static [&'static str] = &["pcm", "opl"];
 
     /// The sounds the pass started, at their VOCs' rates; from power-on, the start-up's: a digital driver's
     /// checks (`sound::driver_check`).

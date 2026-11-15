@@ -955,3 +955,608 @@ at = "automap_file_digits"
 [[map]]
 field = "automap_file.at"
 at = "automap_entry_at"
+
+[[map]]
+field = "music_driver.synth.note_event"
+at = "note_event"
+
+[[map]]
+field = "music_driver.synth.timb_hist_l"
+at = "timb_hist_l"
+
+[[map]]
+field = "music_driver.synth.timb_hist_h"
+at = "timb_hist_h"
+
+[[map]]
+field = "music_driver.synth.timb_offsets"
+at = "timb_offsets"
+
+[[map]]
+field = "music_driver.synth.timb_bank"
+at = "timb_bank"
+
+[[map]]
+field = "music_driver.synth.timb_num"
+at = "timb_num"
+
+[[map]]
+field = "music_driver.synth.timb_attribs"
+at = "timb_attribs"
+
+[[map]]
+field = "music_driver.synth.cache_size"
+at = "cache_size"
+
+[[map]]
+field = "music_driver.synth.cache_end"
+at = "cache_end"
+
+[[map]]
+field = "music_driver.synth.tv_accum"
+at = "TV_accum"
+
+[[map]]
+field = "music_driver.synth.pri_accum"
+at = "pri_accum"
+
+[[map]]
+field = "music_driver.synth.vol_update"
+at = "vol_update"
+
+[[map]]
+field = "music_driver.synth.rover_2op"
+at = "rover_2op"
+
+[[map]]
+field = "music_driver.synth.rover_4op"
+at = "rover_4op"
+
+[[map]]
+field = "music_driver.synth.conn_shadow"
+at = "conn_shadow"
+
+[[map]]
+field = "music_driver.synth.s_timbre_off"
+at = "S_timbre_off"
+
+[[map]]
+field = "music_driver.synth.s_duration"
+at = "S_duration"
+
+[[map]]
+field = "music_driver.synth.s_status"
+at = "S_status"
+
+[[map]]
+field = "music_driver.synth.s_type"
+at = "S_type"
+
+[[map]]
+field = "music_driver.synth.s_voice"
+at = "S_voice"
+
+[[map]]
+field = "music_driver.synth.s_channel"
+at = "S_channel"
+
+[[map]]
+field = "music_driver.synth.s_note"
+at = "S_note"
+
+[[map]]
+field = "music_driver.synth.s_keynum"
+at = "S_keynum"
+
+[[map]]
+field = "music_driver.synth.s_transpose"
+at = "S_transpose"
+
+[[map]]
+field = "music_driver.synth.s_velocity"
+at = "S_velocity"
+
+[[map]]
+field = "music_driver.synth.s_sustain"
+at = "S_sustain"
+
+[[map]]
+field = "music_driver.synth.s_update"
+at = "S_update"
+
+[[map]]
+field = "music_driver.synth.s_kbf_shadow"
+at = "S_KBF_shadow"
+
+[[map]]
+field = "music_driver.synth.s_block"
+at = "S_BLOCK"
+
+[[map]]
+field = "music_driver.synth.s_fbc"
+at = "S_FBC"
+
+[[map]]
+field = "music_driver.synth.s_ksltl_0"
+at = "S_KSLTL_0"
+
+[[map]]
+field = "music_driver.synth.s_ksltl_1"
+at = "S_KSLTL_1"
+
+[[map]]
+field = "music_driver.synth.s_avekm_0"
+at = "S_AVEKM_0"
+
+[[map]]
+field = "music_driver.synth.s_avekm_1"
+at = "S_AVEKM_1"
+
+[[map]]
+field = "music_driver.synth.s_ad_0"
+at = "S_AD_0"
+
+[[map]]
+field = "music_driver.synth.s_ad_1"
+at = "S_AD_1"
+
+[[map]]
+field = "music_driver.synth.s_sr_0"
+at = "S_SR_0"
+
+[[map]]
+field = "music_driver.synth.s_sr_1"
+at = "S_SR_1"
+
+[[map]]
+field = "music_driver.synth.s_scale_01"
+at = "S_scale_01"
+
+[[map]]
+field = "music_driver.synth.s_ws_val"
+at = "S_ws_val"
+
+[[map]]
+field = "music_driver.synth.s_m1_val"
+at = "S_m1_val"
+
+[[map]]
+field = "music_driver.synth.s_m0_val"
+at = "S_m0_val"
+
+[[map]]
+field = "music_driver.synth.s_fb_val"
+at = "S_fb_val"
+
+[[map]]
+field = "music_driver.synth.s_p_val"
+at = "S_p_val"
+
+[[map]]
+field = "music_driver.synth.s_v1_val"
+at = "S_v1_val"
+
+[[map]]
+field = "music_driver.synth.s_v0_val"
+at = "S_v0_val"
+
+[[map]]
+field = "music_driver.synth.s_f_val"
+at = "S_f_val"
+
+[[map]]
+field = "music_driver.synth.s_ksltl_2"
+at = "S_KSLTL_2"
+
+[[map]]
+field = "music_driver.synth.s_ksltl_3"
+at = "S_KSLTL_3"
+
+[[map]]
+field = "music_driver.synth.s_avekm_2"
+at = "S_AVEKM_2"
+
+[[map]]
+field = "music_driver.synth.s_avekm_3"
+at = "S_AVEKM_3"
+
+[[map]]
+field = "music_driver.synth.s_ad_2"
+at = "S_AD_2"
+
+[[map]]
+field = "music_driver.synth.s_ad_3"
+at = "S_AD_3"
+
+[[map]]
+field = "music_driver.synth.s_sr_2"
+at = "S_SR_2"
+
+[[map]]
+field = "music_driver.synth.s_sr_3"
+at = "S_SR_3"
+
+[[map]]
+field = "music_driver.synth.s_ws_val_2"
+at = "S_ws_val_2"
+
+[[map]]
+field = "music_driver.synth.s_m3_val"
+at = "S_m3_val"
+
+[[map]]
+field = "music_driver.synth.s_m2_val"
+at = "S_m2_val"
+
+[[map]]
+field = "music_driver.synth.s_v3_val"
+at = "S_v3_val"
+
+[[map]]
+field = "music_driver.synth.s_v2_val"
+at = "S_v2_val"
+
+[[map]]
+field = "music_driver.synth.s_scale_23"
+at = "S_scale_23"
+
+[[map]]
+field = "music_driver.synth.midi_vol"
+at = "MIDI_vol"
+
+[[map]]
+field = "music_driver.synth.midi_pan"
+at = "MIDI_pan"
+
+[[map]]
+field = "music_driver.synth.midi_pitch_l"
+at = "MIDI_pitch_l"
+
+[[map]]
+field = "music_driver.synth.midi_pitch_h"
+at = "MIDI_pitch_h"
+
+[[map]]
+field = "music_driver.synth.midi_express"
+at = "MIDI_express"
+
+[[map]]
+field = "music_driver.synth.midi_mod"
+at = "MIDI_mod"
+
+[[map]]
+field = "music_driver.synth.midi_sus"
+at = "MIDI_sus"
+
+[[map]]
+field = "music_driver.synth.midi_vprot"
+at = "MIDI_vprot"
+
+[[map]]
+field = "music_driver.synth.midi_timbre"
+at = "MIDI_timbre"
+
+[[map]]
+field = "music_driver.synth.midi_bank"
+at = "MIDI_bank"
+
+[[map]]
+field = "music_driver.synth.midi_program"
+at = "MIDI_program"
+
+[[map]]
+field = "music_driver.synth.rbs_timbres"
+at = "RBS_timbres"
+
+[[map]]
+field = "music_driver.synth.midi_voices"
+at = "MIDI_voices"
+
+[[map]]
+field = "music_driver.synth.v_channel"
+at = "V_channel"
+
+[[map]]
+field = "music_driver.synth.s_v_priority"
+at = "S_V_priority"
+
+[[map]]
+field = "music_driver.xmidi.sequence_count"
+at = "sequence_count"
+
+[[map]]
+field = "music_driver.xmidi.current_handle"
+at = "current_handle"
+
+[[map]]
+field = "music_driver.xmidi.service_active"
+at = "service_active"
+
+[[map]]
+field = "music_driver.xmidi.global_controls"
+at = "global_controls"
+
+[[map]]
+field = "music_driver.xmidi.global_program"
+at = "global_program"
+
+[[map]]
+field = "music_driver.xmidi.global_pitch_l"
+at = "global_pitch_l"
+
+[[map]]
+field = "music_driver.xmidi.global_pitch_h"
+at = "global_pitch_h"
+
+[[map]]
+field = "music_driver.xmidi.active_notes"
+at = "active_notes"
+
+[[map]]
+field = "music_driver.xmidi.lock_status"
+at = "lock_status"
+
+[[map]]
+field = "music_driver.xmidi.init_ok"
+at = "init_OK"
+
+[[map]]
+field = "music_driver.xmidi.sequence_state[0]"
+at = "MEM+66F7B"
+type = "far"
+set = true
+
+[[map]]
+field = "music_driver.xmidi.sequence_state[1]"
+at = "MEM+66F7F"
+type = "far"
+set = true
+
+[[map]]
+field = "music_driver.xmidi.sequence_state[2]"
+at = "MEM+66F83"
+type = "far"
+set = true
+
+[[map]]
+field = "music_driver.xmidi.sequence_state[3]"
+at = "MEM+66F87"
+type = "far"
+set = true
+
+[[map]]
+field = "music_driver.xmidi.sequence_state[4]"
+at = "MEM+66F8B"
+type = "far"
+set = true
+
+[[map]]
+field = "music_driver.xmidi.sequence_state[5]"
+at = "MEM+66F8F"
+type = "far"
+set = true
+
+[[map]]
+field = "music_driver.xmidi.sequence_state[6]"
+at = "MEM+66F93"
+type = "far"
+set = true
+
+[[map]]
+field = "music_driver.xmidi.sequence_state[7]"
+at = "MEM+66F97"
+type = "far"
+set = true
+
+[[map]]
+field = "music_driver.xmidi.table.cur_callback"
+at = "seq_cur_callback"
+
+[[map]]
+field = "music_driver.xmidi.table.seq_handle"
+at = "seq_seq_handle"
+
+[[map]]
+field = "music_driver.xmidi.table.seq_started"
+at = "seq_seq_started"
+
+[[map]]
+field = "music_driver.xmidi.table.status"
+at = "seq_status"
+
+[[map]]
+field = "music_driver.xmidi.table.post_release"
+at = "seq_post_release"
+
+[[map]]
+field = "music_driver.xmidi.table.interval_cnt"
+at = "seq_interval_cnt"
+
+[[map]]
+field = "music_driver.xmidi.table.note_count"
+at = "seq_note_count"
+
+[[map]]
+field = "music_driver.xmidi.table.vol_percent"
+at = "seq_vol_percent"
+
+[[map]]
+field = "music_driver.xmidi.table.vol_target"
+at = "seq_vol_target"
+
+[[map]]
+field = "music_driver.xmidi.table.vol_accum"
+at = "seq_vol_accum"
+
+[[map]]
+field = "music_driver.xmidi.table.vol_period"
+at = "seq_vol_period"
+
+[[map]]
+field = "music_driver.xmidi.table.tempo_error"
+at = "seq_tempo_error"
+
+[[map]]
+field = "music_driver.xmidi.table.tempo_percent"
+at = "seq_tempo_percent"
+
+[[map]]
+field = "music_driver.xmidi.table.tempo_target"
+at = "seq_tempo_target"
+
+[[map]]
+field = "music_driver.xmidi.table.tempo_accum"
+at = "seq_tempo_accum"
+
+[[map]]
+field = "music_driver.xmidi.table.tempo_period"
+at = "seq_tempo_period"
+
+[[map]]
+field = "music_driver.xmidi.table.beat_count"
+at = "seq_beat_count"
+
+[[map]]
+field = "music_driver.xmidi.table.measure_count"
+at = "seq_measure_count"
+
+[[map]]
+field = "music_driver.xmidi.table.time_numerator"
+at = "seq_time_numerator"
+
+[[map]]
+field = "music_driver.xmidi.table.time_fraction"
+at = "seq_time_fraction"
+
+[[map]]
+field = "music_driver.xmidi.table.beat_fraction"
+at = "seq_beat_fraction"
+
+[[map]]
+field = "music_driver.xmidi.table.time_per_beat"
+at = "seq_time_per_beat"
+
+[[map]]
+field = "music_driver.xmidi.table.for_loop_cnt"
+at = "seq_for_loop_cnt"
+
+[[map]]
+field = "music_driver.xmidi.table.chan_map"
+at = "seq_chan_map"
+
+[[map]]
+field = "music_driver.xmidi.table.chan_program"
+at = "seq_chan_program"
+
+[[map]]
+field = "music_driver.xmidi.table.chan_pitch_l"
+at = "seq_chan_pitch_l"
+
+[[map]]
+field = "music_driver.xmidi.table.chan_pitch_h"
+at = "seq_chan_pitch_h"
+
+[[map]]
+field = "music_driver.xmidi.table.chan_indirect"
+at = "seq_chan_indirect"
+
+[[map]]
+field = "music_driver.xmidi.table.chan_controls"
+at = "seq_chan_controls"
+
+[[map]]
+field = "music_driver.xmidi.table.note_chan"
+at = "seq_note_chan"
+
+[[map]]
+field = "music_driver.xmidi.table.note_num"
+at = "seq_note_num"
+
+[[map]]
+field = "music_driver.xmidi.table.note_time_l"
+at = "seq_note_time_l"
+
+[[map]]
+field = "music_driver.xmidi.table.note_time_h"
+at = "seq_note_time_h"
+
+[[map]]
+field = "music_driver.xmidi.table.timb"
+at = "seq_timb"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music_driver.xmidi.table.rbrn"
+at = "seq_rbrn"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music_driver.xmidi.table.evnt"
+at = "seq_evnt"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music_driver.xmidi.table.evnt_ptr"
+at = "seq_evnt_ptr"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music_driver.xmidi.table.for_ptrs[0]"
+at = "MEM+694A0"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music_driver.xmidi.table.for_ptrs[1]"
+at = "MEM+694A4"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music_driver.xmidi.table.for_ptrs[2]"
+at = "MEM+694A8"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music_driver.xmidi.table.for_ptrs[3]"
+at = "MEM+694AC"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music_driver.song"
+at = "song_handle"
+
+[[map]]
+field = "music_driver.song_file"
+at = "song_file"
+type = "far"
+into = "music_driver.xmidi.table.data"
+
+[[map]]
+field = "music.playing"
+at = "song_playing"
+
+[[map]]
+field = "music.hold"
+at = "song_hold"
+
+[[map]]
+field = "music_driver.synth.cache"
+via = "timbre_cache"
+type = "u8[3584]"
+
+[[carry]]
+field = "music_driver.xmidi.table.data"
+via = "song_file"
+type = "u8[24576]"
+note = "the song's XMIDI file, with the heap past it (the largest, SHEET.XMI, is 24196 bytes): data the driver only reads"
+
+[[ignore]]
+at = "song_state"
+note = "the state table's far pointer (6945:0000, allocated at start-up): its fields are mapped where it points"

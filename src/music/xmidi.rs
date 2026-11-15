@@ -53,16 +53,19 @@ const V_PROT: usize = 8;
 /// `state_table`'s size (AIL_STATE_TAB_SIZE's answer).
 pub const STATE_SIZE: u16 = 0x208;
 
-/// A sequence's state table (`state_table`): its XMIDI data, and where in it its chunks and next event are.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// A sequence's state table (`state_table`, the game's memory it was given): its XMIDI data, and where in it its
+/// chunks and next event are.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Sequence {
-    /// The XMIDI file the game registered it from (the CAT or FORM, whole), and the offsets of its TIMB, RBRN and
-    /// EVNT chunks (TIMB and RBRN none if missing), and of the next event.
+    /// The XMIDI file the game registered it from (the CAT or FORM, whole: the game's buffer, carried at a
+    /// transplant with the heap past it), and how far into it its TIMB, RBRN and EVNT chunks and next event are
+    /// (the source's far pointers; TIMB and RBRN none if missing).
+    #[serde(default, deserialize_with = "bytes_or_none")]
     pub data: Vec<u8>,
-    pub timb: Option<usize>,
-    pub rbrn: Option<usize>,
-    pub evnt: usize,
-    pub evnt_ptr: usize,
+    pub timb: Option<u16>,
+    pub rbrn: Option<u16>,
+    pub evnt: u16,
+    pub evnt_ptr: u16,
     pub cur_callback: u16,
     pub seq_handle: u16,
     pub seq_started: u16,
@@ -85,7 +88,7 @@ pub struct Sequence {
     pub time_fraction: u32,
     pub beat_fraction: u32,
     pub time_per_beat: u32,
-    pub for_ptrs: [usize; FOR_NEST],
+    pub for_ptrs: [Option<u16>; FOR_NEST],
     pub for_loop_cnt: [u16; FOR_NEST],
     pub chan_map: [u8; NUM_CHANS],
     pub chan_program: [u8; NUM_CHANS],
@@ -96,14 +99,23 @@ pub struct Sequence {
     pub chan_controls: Vec<u8>,
     pub note_chan: [u8; MAX_NOTES],
     pub note_num: [u8; MAX_NOTES],
-    pub note_time: [u32; MAX_NOTES],
+    /// Each queued note's intervals left (`note_time_l`, `note_time_h`).
+    pub note_time_l: [u16; MAX_NOTES],
+    pub note_time_h: [u16; MAX_NOTES],
+}
+
+/// A carried buffer: null (its pointer null) is none.
+fn bytes_or_none<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<u8>, D::Error> {
+    Ok(Option::<Vec<u8>>::deserialize(d)?.unwrap_or_default())
 }
 
 /// The sequencer's state (the source's names).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Sequencer {
-    /// The registered sequences by handle (handle 4n is entry n).
-    pub sequences: Vec<Option<Sequence>>,
+    /// The state table the game gives a sequence (Arena's one, `song_state`), and whether each handle points to it
+    /// (`sequence_state`, handle 4n is entry n: set, or null where the handle is free).
+    pub table: Sequence,
+    pub sequence_state: [bool; NSEQS],
     pub sequence_count: u16,
     pub current_handle: u16,
     pub service_active: u16,
@@ -123,7 +135,8 @@ pub struct Sequencer {
 impl Default for Sequencer {
     fn default() -> Sequencer {
         Sequencer {
-            sequences: vec![None; NSEQS],
+            table: Sequence { chan_controls: vec![0; NUM_CONTROLS * NUM_CHANS], ..Sequence::default() },
+            sequence_state: [false; NSEQS],
             sequence_count: 0,
             current_handle: 0,
             service_active: 0,
@@ -209,7 +222,25 @@ fn find_seq(data: &[u8], num: u16) -> Option<usize> {
     }
 }
 
+/// The state table of handle entry `index`, where one is registered there.
+fn registered<'a>(state: &[bool; NSEQS], table: &'a mut Sequence, index: usize) -> Option<&'a mut Sequence> {
+    state.get(index).copied().unwrap_or(false).then_some(table)
+}
+
+fn registered_ref<'a>(state: &[bool; NSEQS], table: &'a Sequence, index: usize) -> Option<&'a Sequence> {
+    state.get(index).copied().unwrap_or(false).then_some(table)
+}
+
 impl Sequence {
+    /// A queued note's intervals left.
+    fn note_time(&self, slot: usize) -> u32 {
+        u32::from(self.note_time_h[slot]) << 16 | u32::from(self.note_time_l[slot])
+    }
+
+    fn set_note_time(&mut self, slot: usize, time: u32) {
+        (self.note_time_l[slot], self.note_time_h[slot]) = (time as u16, (time >> 16) as u16);
+    }
+
     /// `rewind_seq`: the loops none, the channels mapped to themselves, the sequence's programs, pitch wheels,
     /// indirections, controllers and notes none; no callback, interval or note; the volume and tempo 100%, no beat,
     /// no measure (FFFFh: before the first time signature), 4/4 and 120 beats a minute.
@@ -257,7 +288,7 @@ impl Sequencer {
         self.global_program = [0xFF; NUM_CHANS];
         self.global_pitch_l = [0xFF; NUM_CHANS];
         self.global_pitch_h = [0xFF; NUM_CHANS];
-        self.sequences = vec![None; NSEQS];
+        self.sequence_state = [false; NSEQS];
         self.lock_status = [0; NUM_CHANS];
         self.active_notes = [0; NUM_CHANS];
         synth.reset(opl);
@@ -292,75 +323,44 @@ impl Sequencer {
         if handle == 0xFFFF {
             return None;
         }
-        self.sequences.get_mut(usize::from(handle / 4)).and_then(Option::as_mut)
+        registered(&self.sequence_state, &mut self.table, usize::from(handle / 4))
     }
 
-    /// `register_seq` (97h): sequence `num` of the XMIDI `data` in the first free handle: its TIMB, RBRN and EVNT
-    /// chunks found (EVNT the last), stopped, not started, rewound. FFFFh where no handle is free or the sequence
-    /// isn't there.
+    /// `register_seq` (97h): sequence `num` of the XMIDI `data` in the first free handle, its state table the game's:
+    /// TIMB and RBRN none (their segments cleared), then its chunks found to EVNT (the last): its handle, EVNT, no
+    /// release waiting, not started, stopped, counted, rewound; what else the table holds stays. FFFFh where no
+    /// handle is free or the sequence isn't there. (The game gives no controller table: `ctrl_ptr` stays null.)
     pub fn register(&mut self, data: Vec<u8>, num: u16) -> u16 {
-        let Some(free) = self.sequences.iter().position(Option::is_none) else { return 0xFFFF };
+        let Some(free) = self.sequence_state.iter().position(|&set| !set) else { return 0xFFFF };
         let Some(start) = find_seq(&data, num) else { return 0xFFFF };
         let handle = (free * 4) as u16;
-        let (mut timb, mut rbrn) = (None, None);
+        self.sequence_state[free] = true;
+        let seq = &mut self.table;
+        (seq.timb, seq.rbrn) = (None, None);
         let mut at = start + 12;
         let evnt = loop {
             if at + 8 > data.len() {
+                crate::unported("an XMIDI sequence without its EVNT chunk (XMIDI.ASM register_seq)");
                 return 0xFFFF;
             }
             let next = at + be32(&data, at + 4) as usize + 8;
             if tag(&data, at, b"TIMB") {
-                timb = Some(at);
+                seq.timb = Some(at as u16);
             } else if tag(&data, at, b"RBRN") {
-                rbrn = Some(at);
+                seq.rbrn = Some(at as u16);
             } else if tag(&data, at, b"EVNT") {
                 break at;
             }
             at = next;
         };
-        let mut seq = Sequence {
-            data,
-            timb,
-            rbrn,
-            evnt,
-            evnt_ptr: 0,
-            cur_callback: 0xFFFF,
-            seq_handle: handle,
-            seq_started: 0,
-            status: SEQ_STOPPED,
-            post_release: 0,
-            interval_cnt: 0,
-            note_count: 0,
-            vol_percent: DEF_SYNTH_VOL,
-            vol_target: DEF_SYNTH_VOL,
-            vol_accum: 0,
-            vol_period: 0,
-            tempo_error: 0,
-            tempo_percent: 100,
-            tempo_target: 100,
-            tempo_accum: 0,
-            tempo_period: 0,
-            beat_count: 0,
-            measure_count: 0,
-            time_numerator: 4,
-            time_fraction: 0,
-            beat_fraction: 0,
-            time_per_beat: 0,
-            for_ptrs: [0; FOR_NEST],
-            for_loop_cnt: [0; FOR_NEST],
-            chan_map: [0; NUM_CHANS],
-            chan_program: [0; NUM_CHANS],
-            chan_pitch_l: [0; NUM_CHANS],
-            chan_pitch_h: [0; NUM_CHANS],
-            chan_indirect: [0; NUM_CHANS],
-            chan_controls: Vec::new(),
-            note_chan: [0; MAX_NOTES],
-            note_num: [0; MAX_NOTES],
-            note_time: [0; MAX_NOTES],
-        };
-        seq.rewind();
-        self.sequences[free] = Some(seq);
+        seq.data = data;
+        seq.seq_handle = handle;
+        seq.evnt = evnt as u16;
+        seq.post_release = 0;
+        seq.seq_started = 0;
+        seq.status = SEQ_STOPPED;
         self.sequence_count += 1;
+        self.table.rewind();
         handle
     }
 
@@ -368,7 +368,7 @@ impl Sequencer {
     /// number low and its bank high; FFFFh for none or no handle.
     pub fn request(&mut self, synth: &Synth, handle: u16) -> u16 {
         match self.seq(handle) {
-            Some(seq) => synth.get_request(&seq.data, seq.timb),
+            Some(seq) => synth.get_request(&seq.data, seq.timb.map(usize::from)),
             None => 0xFFFF,
         }
     }
@@ -380,7 +380,7 @@ impl Sequencer {
             seq.post_release = 1;
             return;
         }
-        self.sequences[usize::from(handle / 4)] = None;
+        self.sequence_state[usize::from(handle / 4)] = false;
         self.sequence_count = self.sequence_count.wrapping_sub(1);
     }
 
@@ -394,7 +394,7 @@ impl Sequencer {
         }
         let seq = self.seq(handle).expect("checked");
         seq.rewind();
-        seq.evnt_ptr = seq.evnt + 8;
+        seq.evnt_ptr = seq.evnt.wrapping_add(8);
         seq.status = SEQ_PLAYING;
         seq.seq_started = 1;
     }
@@ -408,7 +408,7 @@ impl Sequencer {
         let index = usize::from(handle / 4);
         self.flush_note_queue(synth, opl, index);
         self.reset_sequence(synth, opl, index);
-        if let Some(seq) = self.sequences[index].as_mut() {
+        if let Some(seq) = registered(&self.sequence_state, &mut self.table, index) {
             seq.status = SEQ_STOPPED;
         }
     }
@@ -458,7 +458,7 @@ impl Sequencer {
     /// `XMIDI_volume`: each channel's part volume scaled by the sequence's volume (at most 127), in the shadow, sent
     /// where the channel isn't locked.
     fn xmidi_volume(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize) {
-        let Some(seq) = self.sequences[index].as_ref() else { return };
+        let Some(seq) = registered_ref(&self.sequence_state, &self.table, index) else { return };
         let (percent, controls, map) = (seq.vol_percent, seq.chan_controls.clone(), seq.chan_map);
         for chan in 0..NUM_CHANS {
             let pv = controls[PV * NUM_CHANS + chan];
@@ -476,7 +476,7 @@ impl Sequencer {
     /// `flush_note_queue`: the sequence's queued notes off.
     fn flush_note_queue(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize) {
         for slot in 0..MAX_NOTES {
-            let Some(seq) = self.sequences[index].as_mut() else { return };
+            let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return };
             let chan = seq.note_chan[slot];
             if chan == 0xFF {
                 continue;
@@ -486,7 +486,7 @@ impl Sequencer {
             self.active_notes[usize::from(physical)] = self.active_notes[usize::from(physical)].wrapping_sub(1);
             send(synth, opl, 0x80 | physical, num, 0);
         }
-        if let Some(seq) = self.sequences[index].as_mut() {
+        if let Some(seq) = registered(&self.sequence_state, &mut self.table, index) {
             seq.note_count = 0;
         }
     }
@@ -494,11 +494,11 @@ impl Sequencer {
     /// `flush_channel_notes`: every sequence's queued notes on channel `chan` off.
     fn flush_channel_notes(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, chan: u8) {
         for index in 0..NSEQS {
-            if self.sequences[index].as_ref().is_none_or(|s| s.note_count == 0) {
+            if registered_ref(&self.sequence_state, &self.table, index).is_none_or(|s| s.note_count == 0) {
                 continue;
             }
             for slot in 0..MAX_NOTES {
-                let Some(seq) = self.sequences[index].as_mut() else { break };
+                let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { break };
                 if seq.note_chan[slot] != chan {
                     continue;
                 }
@@ -506,7 +506,7 @@ impl Sequencer {
                 let (num, physical) = (seq.note_num[slot], seq.chan_map[usize::from(chan)]);
                 self.active_notes[usize::from(physical)] = self.active_notes[usize::from(physical)].wrapping_sub(1);
                 send(synth, opl, 0x80 | physical, num, 0);
-                if let Some(seq) = self.sequences[index].as_mut() {
+                if let Some(seq) = registered(&self.sequence_state, &mut self.table, index) {
                     seq.note_count = seq.note_count.wrapping_sub(1);
                 }
             }
@@ -517,7 +517,7 @@ impl Sequencer {
     /// released, its channel protection and voice protection off.
     fn reset_sequence(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize) {
         for chan in 0..NUM_CHANS {
-            let Some(seq) = self.sequences[index].as_ref() else { return };
+            let Some(seq) = registered_ref(&self.sequence_state, &self.table, index) else { return };
             let controls = seq.chan_controls.clone();
             if (controls[SUS * NUM_CHANS + chan] as i8) >= 64 {
                 self.global_controls[SUS * NUM_CHANS + chan] = 0;
@@ -525,9 +525,9 @@ impl Sequencer {
             }
             if (controls[C_LOCK * NUM_CHANS + chan] as i8) >= 64 {
                 self.flush_channel_notes(synth, opl, chan as u8);
-                let physical = self.sequences[index].as_ref().map_or(chan as u8, |s| s.chan_map[chan]);
+                let physical = registered_ref(&self.sequence_state, &self.table, index).map_or(chan as u8, |s| s.chan_map[chan]);
                 self.release_channel(synth, opl, u16::from(physical) + 1);
-                if let Some(seq) = self.sequences[index].as_mut() {
+                if let Some(seq) = registered(&self.sequence_state, &mut self.table, index) {
                     seq.chan_map[chan] = chan as u8;
                 }
             }
@@ -599,7 +599,7 @@ impl Sequencer {
     /// (part volume scaled, beat and bar cleared, callback, FOR and NEXT, protection, lock, indirection) or sent.
     fn control(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize, chan: u8, control: u8, val: u8) {
         let chan_i = usize::from(chan & 0x0F);
-        let Some(seq) = self.sequences[index].as_mut() else { return };
+        let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return };
         let mut value = val;
         if seq.chan_indirect[chan_i] != 0xFF {
             seq.chan_indirect[chan_i] = 0xFF;
@@ -629,7 +629,7 @@ impl Sequencer {
             FOR_LOOP => {
                 if let Some(i) = seq.for_loop_cnt.iter().position(|&c| c == 0xFFFF) {
                     seq.for_loop_cnt[i] = u16::from(value);
-                    seq.for_ptrs[i] = seq.evnt_ptr;
+                    seq.for_ptrs[i] = Some(seq.evnt_ptr);
                 }
             }
             NEXT_LOOP => {
@@ -644,7 +644,7 @@ impl Sequencer {
                             return;
                         }
                     }
-                    seq.evnt_ptr = seq.for_ptrs[i];
+                    seq.evnt_ptr = seq.for_ptrs[i].unwrap_or(0);
                 }
             }
             CHAN_PROTECT => {
@@ -657,14 +657,14 @@ impl Sequencer {
                 if (value as i8) >= 64 {
                     let got = self.lock_channel(synth, opl).wrapping_sub(1);
                     let physical = if got == 0xFFFF { chan_i as u8 } else { got as u8 };
-                    if let Some(seq) = self.sequences[index].as_mut() {
+                    if let Some(seq) = registered(&self.sequence_state, &mut self.table, index) {
                         seq.chan_map[chan_i] = physical;
                     }
                 } else {
                     self.flush_channel_notes(synth, opl, chan_i as u8);
-                    let physical = self.sequences[index].as_ref().map_or(chan_i as u8, |s| s.chan_map[chan_i]);
+                    let physical = registered_ref(&self.sequence_state, &self.table, index).map_or(chan_i as u8, |s| s.chan_map[chan_i]);
                     self.release_channel(synth, opl, u16::from(physical) + 1);
-                    if let Some(seq) = self.sequences[index].as_mut() {
+                    if let Some(seq) = registered(&self.sequence_state, &mut self.table, index) {
                         seq.chan_map[chan_i] = chan_i as u8;
                     }
                 }
@@ -687,7 +687,7 @@ impl Sequencer {
         if self.lock_status[chan] & 0x80 != 0 {
             return;
         }
-        let physical = self.sequences[index].as_ref().map_or(chan as u8, |s| s.chan_map[chan]);
+        let physical = registered_ref(&self.sequence_state, &self.table, index).map_or(chan as u8, |s| s.chan_map[chan]);
         send(synth, opl, 0xB0 | physical, control, value);
     }
 
@@ -702,7 +702,7 @@ impl Sequencer {
         let mut seqcnt = self.sequence_count;
         let mut index = 0usize;
         while seqcnt != 0 {
-            let Some(handle) = (index..NSEQS).find(|&i| self.sequences[i].is_some()) else { break };
+            let Some(handle) = (index..NSEQS).find(|&i| self.sequence_state[i]) else { break };
             index = handle;
             self.current_handle = (index * 4) as u16;
             self.serve_sequence(synth, opl, index);
@@ -714,7 +714,7 @@ impl Sequencer {
 
     /// One sequence's service.
     fn serve_sequence(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize) {
-        let Some(seq) = self.sequences[index].as_mut() else { return };
+        let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return };
         if seq.status != SEQ_PLAYING {
             return;
         }
@@ -722,17 +722,17 @@ impl Sequencer {
         seq.tempo_error = error;
         error = error.wrapping_sub(100);
         while error >= 0 {
-            let Some(seq) = self.sequences[index].as_mut() else { return };
+            let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return };
             seq.tempo_error = error;
             if seq.note_count != 0 {
                 self.expire_notes(synth, opl, index);
             }
-            let Some(seq) = self.sequences[index].as_mut() else { return };
+            let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return };
             seq.interval_cnt = seq.interval_cnt.wrapping_sub(1);
             if seq.interval_cnt <= 0 && !self.events(synth, opl, index) {
                 return;
             }
-            let Some(seq) = self.sequences[index].as_mut() else { return };
+            let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return };
             // The beat: the fraction past a beat's time a beat on, past the numerator a measure (the low words
             // compared signed).
             let mut fraction = seq.beat_fraction.wrapping_add(seq.time_fraction);
@@ -747,7 +747,7 @@ impl Sequencer {
             seq.beat_fraction = fraction;
             error = seq.tempo_error.wrapping_sub(100);
         }
-        let Some(seq) = self.sequences[index].as_mut() else { return };
+        let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return };
         if seq.tempo_percent != seq.tempo_target {
             let rising = (seq.tempo_percent as i16) < (seq.tempo_target as i16);
             let (accum, change) = gradient(seq.tempo_accum, seq.tempo_period);
@@ -770,15 +770,16 @@ impl Sequencer {
     /// `__do_queue`: each queued note's time down by an interval; those past it off.
     fn expire_notes(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize) {
         for slot in 0..MAX_NOTES {
-            let Some(seq) = self.sequences[index].as_mut() else { return };
+            let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return };
             if seq.note_count == 0 {
                 return;
             }
             if seq.note_chan[slot] == 0xFF {
                 continue;
             }
-            seq.note_time[slot] = seq.note_time[slot].wrapping_sub(1);
-            if (seq.note_time[slot] as i32) >= 0 {
+            let time = seq.note_time(slot).wrapping_sub(1);
+            seq.set_note_time(slot, time);
+            if (time as i32) >= 0 {
                 continue;
             }
             let chan = std::mem::replace(&mut seq.note_chan[slot], 0xFF);
@@ -793,12 +794,12 @@ impl Sequencer {
     /// False where the sequence stopped playing (its end).
     fn events(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize) -> bool {
         loop {
-            let Some(seq) = self.sequences[index].as_mut() else { return false };
-            let at = seq.evnt_ptr;
+            let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return false };
+            let at = usize::from(seq.evnt_ptr);
             let byte = |i: usize| seq.data.get(at + i).copied().unwrap_or(0);
             let status = byte(0);
             if status < 0x80 {
-                seq.evnt_ptr = at + 1;
+                seq.evnt_ptr = (at + 1) as u16;
                 seq.interval_cnt = i16::from(status);
                 return true;
             }
@@ -835,8 +836,8 @@ impl Sequencer {
                 }
                 _ => self.note_on(synth, opl, index),
             };
-            let Some(seq) = self.sequences[index].as_mut() else { return false };
-            seq.evnt_ptr += size;
+            let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return false };
+            seq.evnt_ptr = seq.evnt_ptr.wrapping_add(size as u16);
             if seq.status != SEQ_PLAYING {
                 return false;
             }
@@ -849,15 +850,15 @@ impl Sequencer {
         if self.lock_status[chan] & 0x80 != 0 {
             return;
         }
-        let physical = self.sequences[index].as_ref().map_or(chan as u8, |s| s.chan_map[chan]);
+        let physical = registered_ref(&self.sequence_state, &self.table, index).map_or(chan as u8, |s| s.chan_map[chan]);
         send(synth, opl, (status & 0xF0) | physical, d1, d2);
     }
 
     /// `XMIDI_note_on`: a note with its duration (a variable-length number of intervals) into the note queue (entry
     /// 0 overwritten where it is full), counted on its channel and sent; nothing on a locked channel. The event's size.
     fn note_on(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize) -> usize {
-        let Some(seq) = self.sequences[index].as_mut() else { return 3 };
-        let at = seq.evnt_ptr;
+        let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return 3 };
+        let at = usize::from(seq.evnt_ptr);
         let byte = |i: usize| seq.data.get(at + i).copied().unwrap_or(0);
         let (chan, note, velocity) = (byte(0) & 0x0F, byte(1), byte(2));
         let (duration, end) = vln(&seq.data, at + 3);
@@ -874,7 +875,7 @@ impl Sequencer {
         };
         seq.note_chan[slot] = chan;
         seq.note_num[slot] = note;
-        seq.note_time[slot] = duration.wrapping_sub(1);
+        seq.set_note_time(slot, duration.wrapping_sub(1));
         let physical = seq.chan_map[usize::from(chan)];
         self.active_notes[usize::from(physical)] = self.active_notes[usize::from(physical)].wrapping_add(1);
         send(synth, opl, 0x90 | physical, note, velocity);
@@ -884,8 +885,8 @@ impl Sequencer {
     /// `XMIDI_meta`: a meta-event: the end of the sequence (what it owns let go, done, released where that waits),
     /// a time signature, a tempo; others skipped. The event's size.
     fn meta(&mut self, synth: &mut Synth, opl: &mut Vec<(u16, u8)>, index: usize) -> usize {
-        let Some(seq) = self.sequences[index].as_mut() else { return 2 };
-        let at = seq.evnt_ptr;
+        let Some(seq) = registered(&self.sequence_state, &mut self.table, index) else { return 2 };
+        let at = usize::from(seq.evnt_ptr);
         let kind = seq.data.get(at + 1).copied().unwrap_or(0);
         let (len, data_at) = vln(&seq.data, at + 2);
         let size = (data_at - at) + len as usize;
@@ -893,7 +894,7 @@ impl Sequencer {
         match kind {
             0x2F => {
                 self.reset_sequence(synth, opl, index);
-                if let Some(seq) = self.sequences[index].as_mut() {
+                if let Some(seq) = registered(&self.sequence_state, &mut self.table, index) {
                     seq.status = SEQ_DONE;
                     if seq.post_release != 0 {
                         let handle = self.current_handle;
@@ -925,8 +926,8 @@ impl Sequencer {
 
     /// `XMIDI_sysex`: a System Exclusive message, skipped (the OPL3 takes none). The event's size.
     fn sysex(&mut self, index: usize) -> usize {
-        let Some(seq) = self.sequences[index].as_ref() else { return 1 };
-        let at = seq.evnt_ptr;
+        let Some(seq) = registered_ref(&self.sequence_state, &self.table, index) else { return 1 };
+        let at = usize::from(seq.evnt_ptr);
         let (len, data_at) = vln(&seq.data, at + 1);
         (data_at - at) + len as usize
     }

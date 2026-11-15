@@ -56,12 +56,10 @@ enum Run {
 pub struct Driver {
     pub xmidi: Sequencer,
     pub synth: Synth,
-    /// The driver loaded and initialized (+2FBAF: DS:8F5E's far pointer to its image, nonzero).
+    /// The song's file the game loaded (`song_file`, DS:EB8D: the sequence's data, 0, or none), and its
+    /// sequence's handle (`song_handle`, DS:EB00).
     #[serde(default)]
-    pub loaded: bool,
-    /// A song loaded (5A50:008D's far pointer to its XMIDI file, nonzero), and its sequence's handle (5A50:0000).
-    #[serde(default)]
-    pub song_loaded: bool,
+    pub song_file: Option<u16>,
     #[serde(default)]
     pub song: u16,
     /// The pass's OPL writes, in order: (register, value), bank 1's from 100h.
@@ -126,6 +124,7 @@ impl Driver {
     /// for the game's allocation), the timbre cache's (99h: 3584) and the cache the game allocates given it (9Ah).
     /// The description's data suffix isn't `AD` (it is `OPL`), so `fixed_music` stays.
     pub fn init(&mut self) {
+        // The driver loaded and initialized: `init_OK` (the game's own test is DS:8F5E's pointer to its image).
         self.call(INIT_DRVR);
         let Driver { xmidi, synth, opl, .. } = self;
         xmidi.init(synth, opl);
@@ -133,7 +132,11 @@ impl Driver {
         self.call(T_CACHE_SIZE);
         self.call(DEFINE_T_CACHE);
         self.synth.define_cache(yamaha::DEF_TC_SIZE);
-        self.loaded = true;
+    }
+
+    /// The driver loaded (+2FBAF; the game tests DS:8F5E's pointer to its image, set with `init_OK`).
+    pub fn loaded(&self) -> bool {
+        self.xmidi.init_ok != 0
     }
 
     /// +2FA0F: the song `name` (a file of the game: the folder's or GLOBAL.BSA's, +07412) loaded, its sequence 0
@@ -141,7 +144,7 @@ impl Driver {
     /// for it: +16283) and installed (9Ch); then each channel's part volume 127 (B7h, channels 1 to 16), the
     /// sequence started (AAh) and its volume the game menu's (`volume`, B1h, at once). Nothing without the driver.
     pub fn start_song(&mut self, name: &[u8], volume: u8) {
-        if !self.loaded {
+        if !self.loaded() {
             return;
         }
         let name = String::from_utf8_lossy(name).into_owned();
@@ -149,7 +152,7 @@ impl Driver {
             Ok(data) => data,
             Err(_) => return,
         };
-        self.song_loaded = true;
+        self.song_file = Some(0);
         let library = rrc_runtime::original::file(TIMBRES).ok();
         self.call(REG_SEQ);
         self.song = self.xmidi.register(data, 0);
@@ -188,7 +191,7 @@ impl Driver {
     /// +2FE28: a loaded song faded out (B1h: volume 0 over 800 ms), a second's wait (+06B98 with 70), stopped (ABh),
     /// released (98h) and its file freed.
     pub fn stop_song(&mut self) {
-        if !self.song_loaded {
+        if self.song_file.is_none() {
             return;
         }
         self.call(SET_REL_VOL);
@@ -199,7 +202,7 @@ impl Driver {
         xmidi.stop(synth, opl, *song);
         self.call(REL_SEQ_HND);
         self.xmidi.release(self.song);
-        self.song_loaded = false;
+        self.song_file = None;
     }
 }
 

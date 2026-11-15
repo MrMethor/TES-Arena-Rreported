@@ -123,8 +123,10 @@ pub struct Synth {
     /// The timbre cache: its bytes (the game's memory it was given), its end; each entry's last note event, offset,
     /// bank, number and attributes (bit 7 in use, 6 protected).
     pub cache: Vec<u8>,
+    pub cache_size: u16,
     pub cache_end: u16,
-    pub timb_hist: Vec<u32>,
+    pub timb_hist_l: Vec<u16>,
+    pub timb_hist_h: Vec<u16>,
     pub timb_offsets: Vec<u16>,
     pub timb_bank: Vec<u8>,
     pub timb_num: Vec<u8>,
@@ -147,16 +149,34 @@ pub struct Synth {
     pub s_kbf_shadow: [u8; NUM_SLOTS],
     pub s_block: [u8; NUM_SLOTS],
     pub s_fbc: [u8; NUM_SLOTS],
-    pub s_ksltl: [[u8; NUM_SLOTS]; 4],
-    pub s_avekm: [[u8; NUM_SLOTS]; 4],
-    pub s_ad: [[u8; NUM_SLOTS]; 4],
-    pub s_sr: [[u8; NUM_SLOTS]; 4],
+    pub s_ksltl_0: [u8; NUM_SLOTS],
+    pub s_ksltl_1: [u8; NUM_SLOTS],
+    pub s_ksltl_2: [u8; NUM_SLOTS],
+    pub s_ksltl_3: [u8; NUM_SLOTS],
+    pub s_avekm_0: [u8; NUM_SLOTS],
+    pub s_avekm_1: [u8; NUM_SLOTS],
+    pub s_avekm_2: [u8; NUM_SLOTS],
+    pub s_avekm_3: [u8; NUM_SLOTS],
+    pub s_ad_0: [u8; NUM_SLOTS],
+    pub s_ad_1: [u8; NUM_SLOTS],
+    pub s_ad_2: [u8; NUM_SLOTS],
+    pub s_ad_3: [u8; NUM_SLOTS],
+    pub s_sr_0: [u8; NUM_SLOTS],
+    pub s_sr_1: [u8; NUM_SLOTS],
+    pub s_sr_2: [u8; NUM_SLOTS],
+    pub s_sr_3: [u8; NUM_SLOTS],
     pub s_scale_01: [u8; NUM_SLOTS],
     pub s_scale_23: [u8; NUM_SLOTS],
     pub s_ws_val: [u16; NUM_SLOTS],
     pub s_ws_val_2: [u16; NUM_SLOTS],
-    pub s_m_val: [[u16; NUM_SLOTS]; 4],
-    pub s_v_val: [[u16; NUM_SLOTS]; 4],
+    pub s_m0_val: [u16; NUM_SLOTS],
+    pub s_m1_val: [u16; NUM_SLOTS],
+    pub s_m2_val: [u16; NUM_SLOTS],
+    pub s_m3_val: [u16; NUM_SLOTS],
+    pub s_v0_val: [u16; NUM_SLOTS],
+    pub s_v1_val: [u16; NUM_SLOTS],
+    pub s_v2_val: [u16; NUM_SLOTS],
+    pub s_v3_val: [u16; NUM_SLOTS],
     pub s_fb_val: [u16; NUM_SLOTS],
     pub s_p_val: [u16; NUM_SLOTS],
     pub s_f_val: [u16; NUM_SLOTS],
@@ -175,8 +195,11 @@ pub struct Synth {
     pub rover_4op: u16,
     pub conn_shadow: u8,
     /// `update_priority`'s locals, kept from a call to the next as the stack kept them (high and low priority slots).
+    #[serde(default)]
     pub high_p: u16,
+    #[serde(default)]
     pub low_p: u16,
+    #[serde(default)]
     pub low_4_p: Option<u16>,
 }
 
@@ -196,8 +219,10 @@ impl Default for Synth {
             midi_program: [0xFF; NUM_CHANS],
             midi_voices: [0; NUM_CHANS],
             cache: Vec::new(),
+            cache_size: 0,
             cache_end: 0,
-            timb_hist: vec![0; MAX_TIMBS],
+            timb_hist_l: vec![0; MAX_TIMBS],
+            timb_hist_h: vec![0; MAX_TIMBS],
             timb_offsets: vec![0; MAX_TIMBS],
             timb_bank: vec![0; MAX_TIMBS],
             timb_num: vec![0; MAX_TIMBS],
@@ -217,22 +242,40 @@ impl Default for Synth {
             s_kbf_shadow: [0; NUM_SLOTS],
             s_block: [0; NUM_SLOTS],
             s_fbc: [0; NUM_SLOTS],
-            s_ksltl: [[0; NUM_SLOTS]; 4],
-            s_avekm: [[0; NUM_SLOTS]; 4],
-            s_ad: [[0; NUM_SLOTS]; 4],
-            s_sr: [[0; NUM_SLOTS]; 4],
+            s_ksltl_0: [0; NUM_SLOTS],
+            s_ksltl_1: [0; NUM_SLOTS],
+            s_ksltl_2: [0; NUM_SLOTS],
+            s_ksltl_3: [0; NUM_SLOTS],
+            s_avekm_0: [0; NUM_SLOTS],
+            s_avekm_1: [0; NUM_SLOTS],
+            s_avekm_2: [0; NUM_SLOTS],
+            s_avekm_3: [0; NUM_SLOTS],
+            s_ad_0: [0; NUM_SLOTS],
+            s_ad_1: [0; NUM_SLOTS],
+            s_ad_2: [0; NUM_SLOTS],
+            s_ad_3: [0; NUM_SLOTS],
+            s_sr_0: [0; NUM_SLOTS],
+            s_sr_1: [0; NUM_SLOTS],
+            s_sr_2: [0; NUM_SLOTS],
+            s_sr_3: [0; NUM_SLOTS],
             s_scale_01: [0; NUM_SLOTS],
             s_scale_23: [0; NUM_SLOTS],
             s_ws_val: [0; NUM_SLOTS],
             s_ws_val_2: [0; NUM_SLOTS],
-            s_m_val: [[0; NUM_SLOTS]; 4],
-            s_v_val: [[0; NUM_SLOTS]; 4],
+            s_m0_val: [0; NUM_SLOTS],
+            s_m1_val: [0; NUM_SLOTS],
+            s_m2_val: [0; NUM_SLOTS],
+            s_m3_val: [0; NUM_SLOTS],
+            s_v0_val: [0; NUM_SLOTS],
+            s_v1_val: [0; NUM_SLOTS],
+            s_v2_val: [0; NUM_SLOTS],
+            s_v3_val: [0; NUM_SLOTS],
             s_fb_val: [0; NUM_SLOTS],
             s_p_val: [0; NUM_SLOTS],
             s_f_val: [0; NUM_SLOTS],
             s_v_priority: [0; NUM_SLOTS],
             v_channel: [0xFF; NUM_VOICES],
-            rbs_timbres: Vec::new(),
+            rbs_timbres: vec![0; RBS_LEN],
             note_event: 0,
             tv_accum: 0,
             pri_accum: 0,
@@ -311,7 +354,17 @@ impl Synth {
     /// `define_cache` (9Ah): the cache the game gives, `size` bytes, empty.
     pub fn define_cache(&mut self, size: u16) {
         self.cache = vec![0; usize::from(size)];
+        self.cache_size = size;
         self.cache_end = 0;
+    }
+
+    /// A timbre's last note event (`timb_hist_l`, `timb_hist_h`).
+    fn hist(&self, entry: usize) -> u32 {
+        u32::from(self.timb_hist_h[entry]) << 16 | u32::from(self.timb_hist_l[entry])
+    }
+
+    fn set_hist(&mut self, entry: usize, event: u32) {
+        (self.timb_hist_l[entry], self.timb_hist_h[entry]) = (event as u16, (event >> 16) as u16);
     }
 
     /// `index_timbre`: the cache's index of the timbre `bank`:`num` in use, FFh where it isn't cached.
@@ -355,7 +408,7 @@ impl Synth {
             let size = u16::from_le_bytes([timbre.first().copied().unwrap_or(0), timbre.get(1).copied().unwrap_or(0)]);
             let (entry, offset) = loop {
                 match (0..MAX_TIMBS).find(|&i| self.timb_attribs[i] & 0x80 == 0) {
-                    Some(entry) if self.cache_end.wrapping_add(size) <= self.cache.len() as u16 => {
+                    Some(entry) if self.cache_end.wrapping_add(size) <= self.cache_size => {
                         break (entry, self.cache_end);
                     }
                     _ => {
@@ -370,7 +423,7 @@ impl Synth {
             self.timb_num[entry] = num;
             self.timb_bank[entry] = bank;
             self.timb_attribs[entry] = 0x80;
-            self.timb_hist[entry] = self.note_event;
+            self.set_hist(entry, self.note_event);
             self.note_event = self.note_event.wrapping_add(1);
             self.timb_offsets[entry] = offset;
             let start = usize::from(offset);
@@ -394,8 +447,8 @@ impl Synth {
             if self.timb_attribs[i] & 0x80 == 0 || self.timb_attribs[i] & 0x40 != 0 {
                 continue;
             }
-            if self.timb_hist[i] <= oldest {
-                oldest = self.timb_hist[i];
+            if self.hist(i) <= oldest {
+                oldest = self.hist(i);
                 found = Some(i);
             }
         }
@@ -577,7 +630,7 @@ impl Synth {
         let entry = usize::from(timbre);
         let offset = self.timb_offsets[entry];
         self.note_event = self.note_event.wrapping_add(1);
-        self.timb_hist[entry] = self.note_event;
+        self.set_hist(entry, self.note_event);
         let Some(slot) = (0..NUM_SLOTS).find(|&s| self.s_status[s] == FREE) else { return };
         let at = usize::from(offset);
         let byte = |i: usize| self.cache.get(at + i).copied().unwrap_or(0);
@@ -619,18 +672,18 @@ impl Synth {
         self.s_p_val[slot] = 32767;
         self.s_fbc[slot] = fb_c & 1;
         self.s_fb_val[slot] = u16::from(fb_c) << 12;
-        self.s_ksltl[0][slot] = mod_ksltl & 0xC0;
-        self.s_v_val[0][slot] = u16::from(!mod_ksltl & 0x3F) << 10;
-        self.s_ksltl[1][slot] = car_ksltl & 0xC0;
-        self.s_v_val[1][slot] = u16::from(!car_ksltl & 0x3F) << 10;
-        self.s_avekm[0][slot] = mod_avekm & 0xF0;
-        self.s_m_val[0][slot] = u16::from(mod_avekm) << 12;
-        self.s_avekm[1][slot] = car_avekm & 0xF0;
-        self.s_m_val[1][slot] = u16::from(car_avekm) << 12;
-        self.s_ad[0][slot] = mod_ad;
-        self.s_sr[0][slot] = mod_sr;
-        self.s_ad[1][slot] = car_ad;
-        self.s_sr[1][slot] = car_sr;
+        self.s_ksltl_0[slot] = mod_ksltl & 0xC0;
+        self.s_v0_val[slot] = u16::from(!mod_ksltl & 0x3F) << 10;
+        self.s_ksltl_1[slot] = car_ksltl & 0xC0;
+        self.s_v1_val[slot] = u16::from(!car_ksltl & 0x3F) << 10;
+        self.s_avekm_0[slot] = mod_avekm & 0xF0;
+        self.s_m0_val[slot] = u16::from(mod_avekm) << 12;
+        self.s_avekm_1[slot] = car_avekm & 0xF0;
+        self.s_m1_val[slot] = u16::from(car_avekm) << 12;
+        self.s_ad_0[slot] = mod_ad;
+        self.s_sr_0[slot] = mod_sr;
+        self.s_ad_1[slot] = car_ad;
+        self.s_sr_1[slot] = car_sr;
         self.s_ws_val[slot] = u16::from(car_ws) | u16::from(mod_ws) << 8;
         self.s_scale_01[slot] = self.s_fbc[slot] | 2;
         self.s_update[slot] = U_ALL_REGS;
@@ -650,18 +703,18 @@ impl Synth {
         let algorithm = usize::from(self.s_fbc[slot] & 3);
         self.s_scale_01[slot] = table(CARRIER_01, algorithm);
         self.s_scale_23[slot] = table(CARRIER_23, algorithm);
-        self.s_ksltl[2][slot] = o_mod_ksltl & 0xC0;
-        self.s_v_val[2][slot] = u16::from(!o_mod_ksltl & 0x3F) << 10;
-        self.s_ksltl[3][slot] = o_car_ksltl & 0xC0;
-        self.s_v_val[3][slot] = u16::from(!o_car_ksltl & 0x3F) << 10;
-        self.s_avekm[2][slot] = o_mod_avekm & 0xF0;
-        self.s_m_val[2][slot] = u16::from(o_mod_avekm) << 12;
-        self.s_avekm[3][slot] = o_car_avekm & 0xF0;
-        self.s_m_val[3][slot] = u16::from(o_car_avekm) << 12;
-        self.s_ad[2][slot] = o_mod_ad;
-        self.s_sr[2][slot] = o_mod_sr;
-        self.s_ad[3][slot] = o_car_ad;
-        self.s_sr[3][slot] = o_car_sr;
+        self.s_ksltl_2[slot] = o_mod_ksltl & 0xC0;
+        self.s_v2_val[slot] = u16::from(!o_mod_ksltl & 0x3F) << 10;
+        self.s_ksltl_3[slot] = o_car_ksltl & 0xC0;
+        self.s_v3_val[slot] = u16::from(!o_car_ksltl & 0x3F) << 10;
+        self.s_avekm_2[slot] = o_mod_avekm & 0xF0;
+        self.s_m2_val[slot] = u16::from(o_mod_avekm) << 12;
+        self.s_avekm_3[slot] = o_car_avekm & 0xF0;
+        self.s_m3_val[slot] = u16::from(o_car_avekm) << 12;
+        self.s_ad_2[slot] = o_mod_ad;
+        self.s_sr_2[slot] = o_mod_sr;
+        self.s_ad_3[slot] = o_car_ad;
+        self.s_sr_3[slot] = o_car_sr;
         self.s_ws_val_2[slot] = u16::from(o_car_ws) | u16::from(o_mod_ws) << 8;
     }
 
@@ -849,18 +902,18 @@ impl Synth {
             let update_save = self.s_update[slot];
             let pair = Pair {
                 voice: voice + 3,
-                m0: self.s_m_val[2][slot],
-                m1: self.s_m_val[3][slot],
-                avekm_0: self.s_avekm[2][slot],
-                avekm_1: self.s_avekm[3][slot],
-                v0: self.s_v_val[2][slot],
-                v1: self.s_v_val[3][slot],
-                ksltl_0: self.s_ksltl[2][slot],
-                ksltl_1: self.s_ksltl[3][slot],
-                ad_0: self.s_ad[2][slot],
-                ad_1: self.s_ad[3][slot],
-                sr_0: self.s_sr[2][slot],
-                sr_1: self.s_sr[3][slot],
+                m0: self.s_m2_val[slot],
+                m1: self.s_m3_val[slot],
+                avekm_0: self.s_avekm_2[slot],
+                avekm_1: self.s_avekm_3[slot],
+                v0: self.s_v2_val[slot],
+                v1: self.s_v3_val[slot],
+                ksltl_0: self.s_ksltl_2[slot],
+                ksltl_1: self.s_ksltl_3[slot],
+                ad_0: self.s_ad_2[slot],
+                ad_1: self.s_ad_3[slot],
+                sr_0: self.s_sr_2[slot],
+                sr_1: self.s_sr_3[slot],
                 fb_val: 0,
                 ws_val: self.s_ws_val_2[slot],
                 fbc: self.s_fbc[slot] >> 1,
@@ -871,18 +924,18 @@ impl Synth {
         }
         let pair = Pair {
             voice,
-            m0: self.s_m_val[0][slot],
-            m1: self.s_m_val[1][slot],
-            avekm_0: self.s_avekm[0][slot],
-            avekm_1: self.s_avekm[1][slot],
-            v0: self.s_v_val[0][slot],
-            v1: self.s_v_val[1][slot],
-            ksltl_0: self.s_ksltl[0][slot],
-            ksltl_1: self.s_ksltl[1][slot],
-            ad_0: self.s_ad[0][slot],
-            ad_1: self.s_ad[1][slot],
-            sr_0: self.s_sr[0][slot],
-            sr_1: self.s_sr[1][slot],
+            m0: self.s_m0_val[slot],
+            m1: self.s_m1_val[slot],
+            avekm_0: self.s_avekm_0[slot],
+            avekm_1: self.s_avekm_1[slot],
+            v0: self.s_v0_val[slot],
+            v1: self.s_v1_val[slot],
+            ksltl_0: self.s_ksltl_0[slot],
+            ksltl_1: self.s_ksltl_1[slot],
+            ad_0: self.s_ad_0[slot],
+            ad_1: self.s_ad_1[slot],
+            sr_0: self.s_sr_0[slot],
+            sr_1: self.s_sr_1[slot],
             fb_val: self.s_fb_val[slot],
             ws_val: self.s_ws_val[slot],
             fbc: self.s_fbc[slot],
