@@ -56,10 +56,19 @@ synthesizer behind `xmidi`'s MIDI messages.
   `SOUND_DEVICES`; with `"pcm"` too the comparison stops first at the cinematic's digitized sound, tick 95, as
   before). The sound-only slips of the source are reproduced and say `changes nothing` (`ALL_NOTES_OFF` and
   `release_sustain` turning notes off by `S_note`; `update_priority`'s `alt_voice[si]`).
-- Not yet: `"opl"` in `SOUND_DEVICES`. The sessions from a transplant start with the driver's state in the
-  original's memory (its segment 6464h, the state table, the XMI and the timbre cache on the heap), which isn't
-  mapped, so their music can't match yet; `song_playing` and `song_hold` are named and read from the image at
-  power-on, to be mapped with it (one re-recording round for all).
-- Next: map the driver's state (the transplant: `Driver` from the original's memory), then `"opl"` declared and
-  every session compared; the other songs (towns, outdoors: +22E3D, +22EB0, +264EF; the game menu's volume,
-  +25BDD/+25C1F; save/load, +220CD, load_screen); then play: the service at 120 Hz by the platform's clock.
+- 2026-11-16: **the driver's state mapped** (331 fields with the rest of the port's): YAMAHA.INC's and XMIDI.ASM's
+  variables at their places in SBP2FM.ADV, loaded at 6464:0000 (MEM+64640 on: `knowledge/data.tsv` names them by
+  the source's names, the offsets worked out from its declarations and checked against memory); the game's state
+  table at 6945:0000 (`seq_*`); the timbre cache through `timbre_cache`; the song's file carried through `song_file`
+  (Rrecreate D177, 24576 bytes: the largest XMI is SHEET.XMI's 24196); the driver's pointers into it (TIMB, RBRN,
+  EVNT, EVNT_ptr) read as how far into the file they point, the handles' as set or not (D178); the FOR loops' only
+  given at a transplant, not compared (D179: the ones left from the last song point into its freed file). Both
+  allocated at start-up, so the same in every session. The port's driver state mirrors the source's arrays;
+  `register_seq` writes only what the source does; the service walks the handles from -4; the slots' voices start
+  at the file's zeros. `"opl"` is in `SOUND_DEVICES`: every session compares the music.
+- A load (+2625D) lets the song go and +263AC sets `song_playing` FFFFh, so the world's next pass starts the level's
+  song again; the load rebuilds the port's state through serde, and the driver's runs left in the pass are kept
+  over it (they aren't state).
+- Not yet: the songs of towns and the outdoors (+22E3D, +22EB0, +264EF), the game menu's music volume (+25BDD,
+  +25C1F), the other callers of +2FE28 and +2FA0F (+00CAD, +220CD, +2FE90); the music in live play is served by the
+  host's clock in the waits (D176) and timed by the sound output's buffer.

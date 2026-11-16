@@ -3,7 +3,7 @@ inputs = "mainload.inputs"
 seconds = 75.0
 
 [trace]
-hash = "5477764e797039da269e7e36a17757b151b30e6ed380b2f7f4ede6f9b118b33c"
+hash = "24e858c1d68b9e447595fdddaf71715ca060e5307af39b385d68b1032cd8bbaf"
 run = "6eef49a4bd2140b2e51852e108e5a08a9683d7d4da6d4c029962bd5cd82f553b"
 ticks = 30
 clockwork = "0.1.0"
