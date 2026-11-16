@@ -1,0 +1,112 @@
+//! A cinematic's narration (`+2F75A`, `+2F82C`, `+2F98F`, `+2F89E`, and the speech in the FLC's callback `+230AC`):
+//! the template's speech, `SPEECH\KKKK_PPx.VOC` (KKKK the key, PP the page, x `a` then `b`), a pair of chunks to each
+//! page of three lines of the text. The chunks are loaded two at a time into four EMS pages in turn (`+2F98F`: the
+//! loads' count DS:8F5C), and played in turn through the digital driver (`+2F82C`: the plays' count DS:8F5A; a page
+//! whose first word is 0, no chunk loaded, plays nothing). The callback asks the driver at each frame whether the
+//! chunk still plays (7Ch): when it doesn't, an odd count plays the pair's second chunk; an even one turns the text's
+//! page (3 lines) and plays the next pair's first, while 3 lines are left. When the driver answers is the sound
+//! card's timing: the run's calls through the dispatcher (hook `music_call`) say where each chunk was started (7Bh),
+//! and the port plays one where the original did.
+
+use crate::sound::Started;
+
+/// The speech file's name (DS:8F3A, as `+2F969` and `+2F98F` make it).
+fn chunk_name(key: u16, page: u8, part: u8) -> String {
+    format!("SPEECH\\{key:04}_{page:02}{}.VOC", part as char)
+}
+
+/// The narration's state while its cinematic plays.
+pub struct Narration {
+    key: u16,
+    /// The next pair's page number (the name's digits), the plays' and the loads' counts.
+    page: u8,
+    plays: u16,
+    loads: u16,
+    /// What each EMS page holds: a chunk's name, or none (its first word 0).
+    pages: [Option<String>; 4],
+    /// The text's lines left (DS:43D2).
+    lines: u16,
+}
+
+impl Narration {
+    /// `+2F75A`: the speech there where its first chunk opens (`SPEECH\KKKK_00a.VOC`); the first pair loaded.
+    pub fn start(key: u16, lines: u16) -> Option<Narration> {
+        rrc_runtime::original::file(&chunk_name(key, 0, b'a')).ok()?;
+        let mut n = Narration { key, page: 0, plays: 0, loads: 0, pages: [None, None, None, None], lines };
+        n.load_pair();
+        Some(n)
+    }
+
+    /// `+2F98F`: the pair's chunks `a` and `b` read into the next two EMS pages (none where the file isn't there), the
+    /// page number on.
+    fn load_pair(&mut self) {
+        for part in [b'a', b'b'] {
+            let name = chunk_name(self.key, self.page, part);
+            let loaded = rrc_runtime::original::file(&name).is_ok();
+            self.pages[usize::from(self.loads & 3)] = loaded.then_some(name);
+            self.loads = self.loads.wrapping_add(1);
+        }
+        self.loads &= 3;
+        self.page = self.page.wrapping_add(1);
+    }
+
+    /// `+2F82C`: the chunk in the plays' page started, if one is there (7Bh, 7Dh), the count on; at an even count the
+    /// next pair loaded. Whether a chunk was there (AX).
+    fn next(&mut self, started: &mut Vec<Started>) -> bool {
+        let chunk = self.pages[usize::from(self.plays & 3)].clone();
+        let played = chunk.is_some();
+        if let Some(name) = chunk {
+            started.push(Started { sound: 0xFF, name, cell: 0 });
+            self.plays = self.plays.wrapping_add(1);
+        }
+        if self.plays & 1 == 0 {
+            self.load_pair();
+            self.plays &= 3;
+        }
+        played
+    }
+
+    /// `+23040`'s narration: the first chunk (`+2F82C` before the FLC), then, at each frame where the driver said the
+    /// chunk had ended and the original started the next (`chunks` in all), the callback's speech (`+23159` on): an
+    /// odd count, the pair's second; an even one, the page turned (`+2318C`: 3 lines on) and the next pair's first,
+    /// where 3 lines are left.
+    pub fn play(&mut self, chunks: usize, started: &mut Vec<Started>) {
+        if chunks == 0 {
+            return;
+        }
+        self.next(started);
+        for _ in 1..chunks {
+            if self.plays & 1 != 0 {
+                if !self.next(started) {
+                    crate::unported("a narration's chunk the run started where the port has none (ACD.EXE+23161)");
+                }
+            } else if self.lines >= 3 {
+                self.lines -= 3;
+                if !self.next(started) {
+                    crate::unported("a narration's chunk the run started where the port has none (ACD.EXE+231CF)");
+                }
+            } else {
+                crate::unported("a narration's chunk the run started past the text's last page (ACD.EXE+2317B)");
+            }
+        }
+    }
+}
+
+/// `+1EE80`: the text's lines, each CR and each LF ending one (both of a CR LF: an empty line between), the last
+/// ended by the text's end.
+pub fn lines(text: &[u8]) -> u16 {
+    let text = text.split(|&b| b == 0).next().unwrap_or(&[]);
+    text.iter().filter(|&&b| b == b'\r' || b == b'\n').count() as u16 + 1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_s_lines_end_at_each_cr_and_lf() {
+        assert_eq!(lines(b"one\r\ntwo\0junk"), 3);
+        assert_eq!(lines(b""), 1);
+        assert_eq!(chunk_name(1400, 3, b'b'), "SPEECH\\1400_03b.VOC");
+    }
+}

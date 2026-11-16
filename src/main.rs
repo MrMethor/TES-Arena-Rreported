@@ -19,6 +19,7 @@ mod attack;
 mod attributes;
 mod automap;
 mod music;
+mod narration;
 mod buttons;
 mod calendar;
 mod choice;
@@ -90,6 +91,9 @@ struct Arena {
     /// The sounds the pass started (`play_sound`): the scene's, for the presentation to sound.
     #[serde(default)]
     sounds: Vec<sound::Started>,
+    /// The chunks of a cinematic's narration the pass started, before the world's own sounds (`narration.rs`).
+    #[serde(default)]
+    narrated: Vec<sound::Started>,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
     /// `hit_effects`: a hit's blood, one per actor.
@@ -1300,6 +1304,7 @@ impl Arena {
         self.waited = 0;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
+        self.narrated.clear();
         if tick.sync == "message" {
             self.message_answered(tick);
             return;
@@ -2258,8 +2263,9 @@ struct Scene<'a> {
     status: Option<u16>,
     /// A status text not in the data segment: its offset, its bytes.
     status_own: (u16, Vec<u8>),
-    /// The sounds the pass started.
+    /// The sounds the pass started, a cinematic's narration's first.
     sounds: &'a [sound::Started],
+    narrated: &'a [sound::Started],
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
     /// The music driver's OPL writes in the pass.
@@ -2489,6 +2495,7 @@ impl rrc_runtime::present::Shows for Arena {
             status_box: self.status_boxed.clone(),
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
+            narrated: &self.narrated,
             digital_checked: self.digital_checked,
             opl: &self.music_driver.opl,
         }
@@ -2652,7 +2659,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             }
             return;
         }
-        for started in scene.sounds {
+        for started in scene.narrated.iter().chain(scene.sounds) {
             if let Some((rate, samples)) = sound::voice(&started.name) {
                 sounds.pcm.push((*rate, false));
                 sounds.samples.push(samples.clone());

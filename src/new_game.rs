@@ -49,10 +49,11 @@ impl Arena {
         self.start_game(tick);
     }
 
-    /// `+1ED99`: `song_playing` kept, the template `key` (`+2F969`), DS:137E 0, `minute_timers`' word at +2 the key,
-    /// DS:101C 0, its text (`+1BCB4` with AX 2: a variant rolled); its song (the name at `song` in DS: the music let go,
-    /// +2FE28, this one started, +2FA0F), the FLC played with it (`+23040`: its waits have no sync point, the
-    /// presentation's); `song_playing` back, the music let go, `+04EFD`, and in a town its song (`+264EF`), else the
+    /// `+1ED99`: `song_playing` kept, the template `key` (`+2F969`: its speech's name), DS:137E 0, `minute_timers`'
+    /// word at +2 the key, DS:101C 0, its text (`+1BCB4` with AX 2: a variant rolled; its lines, `+1EE80`); its song
+    /// (the name at `song` in DS: the music let go, +2FE28, this one started, +2FA0F), the FLC played with it
+    /// (`+23040`: its waits have no sync point, its frames and text the presentation's) and the narration
+    /// (`narration.rs`); `song_playing` back, the music let go, `+04EFD`, and in a town its song (`+264EF`), else the
     /// song that played (`song_playing`, if any) again.
     fn cinematic(&mut self, key: u16, song: u16) {
         let playing = self.music.playing;
@@ -60,10 +61,15 @@ impl Arena {
         if t.len() >= 4 {
             t[2..4].copy_from_slice(&key.to_le_bytes());
         }
-        let _ = self.template_variant(key);
+        let text = self.template_variant(key);
         self.music_driver.stop_song();
         self.music_driver.start_song(&crate::music::name_at(song), self.settings.music_volume);
-        unported("the cinematic's FLC (ACD.EXE+23040)");
+        // +23040: the narration's chunks, as many as the original started before the FLC's end let the song go.
+        let chunks = self.music_driver.calls_before(crate::music::P_VOC_FILE, crate::music::SET_REL_VOL);
+        if let Some(mut narration) = crate::narration::Narration::start(key, crate::narration::lines(&text)) {
+            narration.play(chunks, &mut self.narrated);
+        }
+        unported("the cinematic's FLC and its text (ACD.EXE+23040, +230AC): the presentation's");
         self.music.playing = playing;
         self.music_driver.stop_song();
         unported("+04EFD after a cinematic: DS:9288 0, +09A72");

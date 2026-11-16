@@ -72,3 +72,9 @@ synthesizer behind `xmidi`'s MIDI messages.
 - Not yet: the songs of towns and the outdoors (+22E3D, +22EB0, +264EF), the game menu's music volume (+25BDD,
   +25C1F), the other callers of +2FE28 and +2FA0F (+00CAD, +220CD, +2FE90); the music in live play is served by the
   host's clock in the waits (D176) and timed by the sound output's buffer.
+- 2026-11-16: the cinematic's narration (`src/narration.rs`: +2F75A, +2F82C, +2F98F and the FLC callback's speech,
+  +23159 on): `SPEECH\KKKK_PPx.VOC`, a pair of chunks to each page of three lines, four EMS pages in turn; the port
+  starts a chunk where the run's dispatcher calls (`music_call`) show the original started one (7Bh: the driver's
+  "still playing" answer is the sound card's timing). **cell matches from power-on to its end in every field, frame,
+  digitized sound and OPL write: all 58 sessions match.** The FLC's pictures and the text over them are still not
+  drawn (frames inside a pass aren't compared, and the live platform can't show them).

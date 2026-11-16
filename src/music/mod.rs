@@ -34,7 +34,9 @@ const T_REQ: u16 = 0x9B;
 const INSTALL_T: u16 = 0x9C;
 const START_SEQ: u16 = 0xAA;
 const STOP_SEQ: u16 = 0xAB;
-const SET_REL_VOL: u16 = 0xB1;
+pub const SET_REL_VOL: u16 = 0xB1;
+/// The digitized sound's: a VOC file played (AIL_P_VOC_FILE), through the same dispatcher.
+pub const P_VOC_FILE: u16 = 0x7B;
 const SET_CON_VAL: u16 = 0xB7;
 
 /// The service's period, in microseconds: AIL's timer 0 (120 Hz).
@@ -90,6 +92,15 @@ impl Driver {
 
     pub fn give_runs(&mut self, runs: VecDeque<Run>) {
         self.runs = runs;
+    }
+
+    /// How many times the game calls `function` in the pass's runs left before its next call of `until`.
+    pub fn calls_before(&self, function: u16, until: u16) -> usize {
+        self.runs
+            .iter()
+            .take_while(|run| **run != Run::Call(until))
+            .filter(|run| **run == Run::Call(function))
+            .count()
     }
 
     /// The pass ends: the services after the game's last call.
