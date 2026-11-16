@@ -8,6 +8,32 @@ use rrc_runtime::original::program;
 
 use crate::{Arena, Stage, unported};
 
+/// The story's cinematic's FLC (DS:8085, `vision.flc`).
+const CINEMATIC_FLC_NAME: &str = "VISION.FLC";
+
+/// A cinematic's frames as the run played them, from `start` in the pass's runs (where the pass is), to the song's
+/// fade after it (B1h): each frame's poll of the digital driver (7Ch), and whether a chunk was started after it
+/// (7Bh: the chunk had ended).
+fn polls(tick: &rrc_runtime::Tick, start: usize) -> Vec<bool> {
+    let mut polls: Vec<bool> = Vec::new();
+    for (name, call) in tick.inputs.runs().iter().skip(start) {
+        if name != "music_call" {
+            continue;
+        }
+        match call.get("ax") as u16 {
+            crate::music::VOC_PB_STAT => polls.push(false),
+            crate::music::P_VOC_FILE => {
+                if let Some(last) = polls.last_mut() {
+                    *last = true;
+                }
+            }
+            crate::music::SET_REL_VOL => break,
+            _ => {}
+        }
+    }
+    polls
+}
+
 /// The cinematic's template (#1400): the story's text over its FLC; its song (DS:809A).
 const STORY_TEMPLATE: u16 = 0x578;
 const STORY_SONG: u16 = 0x809A;
@@ -38,7 +64,7 @@ impl Arena {
     /// `+13EBB`'s end: the main menu's `+0113E` on, to the world's first pass.
     pub(crate) fn start_new_game(&mut self, tick: &Tick) {
         // +0113E: DS:803C 0 (the cinematic's music let play), pointer_drawn's (the presentation's), DS:9288 2Fh.
-        self.cinematic(STORY_TEMPLATE, STORY_SONG);
+        self.cinematic(STORY_TEMPLATE, STORY_SONG, tick);
         self.player.state &= !4;
         self.first_game();
         // +261E9: the running game's files the new game's, its slot the game's number.
@@ -55,7 +81,7 @@ impl Arena {
     /// (`+23040`: its waits have no sync point, its frames and text the presentation's) and the narration
     /// (`narration.rs`); `song_playing` back, the music let go, `+04EFD`, and in a town its song (`+264EF`), else the
     /// song that played (`song_playing`, if any) again.
-    fn cinematic(&mut self, key: u16, song: u16) {
+    fn cinematic(&mut self, key: u16, song: u16, tick: &Tick) {
         let playing = self.music.playing;
         let t = &mut self.clock.minute_timers;
         if t.len() >= 4 {
@@ -64,12 +90,21 @@ impl Arena {
         let text = self.template_variant(key);
         self.music_driver.stop_song();
         self.music_driver.start_song(&crate::music::name_at(song), self.settings.music_volume);
-        // +23040: the narration's chunks, as many as the original started before the FLC's end let the song go.
-        let chunks = self.music_driver.calls_before(crate::music::P_VOC_FILE, crate::music::SET_REL_VOL);
-        if let Some(mut narration) = crate::narration::Narration::start(key, crate::narration::lines(&text)) {
-            narration.play(chunks, &mut self.narrated);
+        // +23040: the FLC with its callback, frame by frame as the run went (the driver's polls, the chunks after).
+        let first_name: Vec<u8> = (0x01AD..)
+            .map(|at| self.saved.engine_byte(at))
+            .take_while(|&b| b != 0 && b != b' ')
+            .take(0x14)
+            .collect();
+        let text = crate::cinematic::text(&text, &first_name);
+        let mut cinematic = crate::cinematic::Cinematic::start(CINEMATIC_FLC_NAME, &text, key, &mut self.narrated);
+        for ended in polls(tick, self.music_driver.position(tick.inputs.runs())) {
+            cinematic.frame(ended, &mut self.narrated);
+            if cinematic.ended {
+                break;
+            }
         }
-        unported("the cinematic's FLC and its text (ACD.EXE+23040, +230AC): the presentation's");
+        self.cinematic = Some(cinematic);
         self.music.playing = playing;
         self.music_driver.stop_song();
         unported("+04EFD after a cinematic: DS:9288 0, +09A72");

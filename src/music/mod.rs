@@ -35,8 +35,10 @@ const INSTALL_T: u16 = 0x9C;
 const START_SEQ: u16 = 0xAA;
 const STOP_SEQ: u16 = 0xAB;
 pub const SET_REL_VOL: u16 = 0xB1;
-/// The digitized sound's: a VOC file played (AIL_P_VOC_FILE), through the same dispatcher.
+/// The digitized sound's, through the same dispatcher: a VOC file played (AIL_P_VOC_FILE), its status asked
+/// (AIL_VOC_PB_STAT).
 pub const P_VOC_FILE: u16 = 0x7B;
+pub const VOC_PB_STAT: u16 = 0x7C;
 const SET_CON_VAL: u16 = 0xB7;
 
 /// The service's period, in microseconds: AIL's timer 0 (120 Hz).
@@ -67,9 +69,11 @@ pub struct Driver {
     /// The pass's OPL writes, in order: (register, value), bank 1's from 100h.
     #[serde(default)]
     pub opl: Vec<(u16, u8)>,
-    /// The pass's services and calls not yet made, in the order the run made them.
+    /// The pass's services and calls not yet made, in the order the run made them, and how many it made so far.
     #[serde(skip)]
     runs: VecDeque<Run>,
+    #[serde(skip)]
+    made: usize,
 }
 
 impl Driver {
@@ -83,6 +87,21 @@ impl Driver {
                 _ => None,
             })
             .collect();
+        self.made = 0;
+    }
+
+    /// Where the pass is in its runs (`runs`, every hook's): past the services and calls the driver made so far.
+    pub fn position(&self, runs: &[(String, Call)]) -> usize {
+        let mut left = self.made;
+        for (i, (name, _)) in runs.iter().enumerate() {
+            if left == 0 {
+                return i;
+            }
+            if name == SERVICE || name == CALL {
+                left -= 1;
+            }
+        }
+        runs.len()
     }
 
     /// The pass's runs not made yet, taken out (the state rebuilt in the pass: a load), and given back.
@@ -94,18 +113,10 @@ impl Driver {
         self.runs = runs;
     }
 
-    /// How many times the game calls `function` in the pass's runs left before its next call of `until`.
-    pub fn calls_before(&self, function: u16, until: u16) -> usize {
-        self.runs
-            .iter()
-            .take_while(|run| **run != Run::Call(until))
-            .filter(|run| **run == Run::Call(function))
-            .count()
-    }
-
     /// The pass ends: the services after the game's last call.
     pub fn finish(&mut self) {
         while let Some(run) = self.runs.pop_front() {
+            self.made += 1;
             if run == Run::Service {
                 self.serve();
             }
@@ -117,6 +128,7 @@ impl Driver {
     fn call(&mut self, function: u16) {
         let Some(at) = self.runs.iter().position(|run| *run == Run::Call(function)) else { return };
         let before: Vec<Run> = self.runs.drain(..=at).collect();
+        self.made += before.len();
         for run in before {
             if run == Run::Service {
                 self.serve();

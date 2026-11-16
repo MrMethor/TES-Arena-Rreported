@@ -1,0 +1,227 @@
+//! A cinematic (`+23040`): an FLC played in a loop (`+0654A`) with a callback at each frame (`+230AC`) that draws the
+//! text under the picture, three lines at a time, and drives the narration (`narration.rs`). The loop decodes its
+//! frames in turn (`+0618F`), the first of each round with the palette set (`+09B9B`); the callback draws; the frame
+//! is shown (`+0946A`). Past its last frame, while DS:A902 has 200h (a new game's cinematic), it rewinds (`+064F0`:
+//! the first frame decoded again, not shown) and goes round from the second: the ring frame closes each round. The
+//! callback ends it (100h) once the narration has nothing left; a key ends it too (`+06697`).
+//!
+//! The simulation keeps where the loop and the callback are; what each frame showed is the presentation's to draw
+//! (`Shown`). In a comparison the pass plays it whole, each frame's callback following the run: the driver asked
+//! whether the chunk still plays (7Ch, a frame), and a chunk started after (7Bh, the chunk had ended).
+
+use serde::{Deserialize, Serialize};
+
+use crate::narration::Narration;
+use crate::sound::Started;
+
+/// What the callback drew into the buffer before the frame was shown.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum Draw {
+    /// The text's lines from `first`, `count` of them (`+230E5`: at most 3, centred on 160 from y AAh, 10 apart).
+    Lines { first: u16, count: u16 },
+    /// The text's area cleared (`+2318C`: rows A7h on, 20h of them, in colour 0): a page turned.
+    Cleared,
+    /// Nothing (the cinematic ending).
+    Nothing,
+}
+
+/// A frame the loop showed: the FLC's frames decoded since the last (after a rewind, the first then the second),
+/// whether the palette was set before it (a round's first), and what the callback drew.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Shown {
+    pub decoded: Vec<u16>,
+    pub palette: bool,
+    pub draw: Draw,
+}
+
+/// A cinematic playing: its FLC and text, the loop's and the callback's state, its narration, and the frames the
+/// pass showed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Cinematic {
+    pub flc: String,
+    /// The text's lines (`+1EE80`), the first to draw (DS:43CE) and how many are left (DS:43D2).
+    pub lines: Vec<Vec<u8>>,
+    pub first: u16,
+    pub left: u16,
+    /// The FLC's frames (its header's count, cs:66D3), the round's frames left (CX), the next frame decoded, and
+    /// whether the next shown is a round's first.
+    pub frames: u16,
+    pub round_left: u16,
+    pub next: u16,
+    pub round_first: bool,
+    pub narration: Option<Narration>,
+    pub ended: bool,
+    pub shown: Vec<Shown>,
+}
+
+impl Cinematic {
+    /// `+23040` set up: the FLC `flc` (its frames' count from its header), the text's lines, the narration of
+    /// template `key` (its first chunk started, `+2F82C`).
+    pub fn start(flc: &str, text: &[u8], key: u16, started: &mut Vec<Started>) -> Cinematic {
+        let frames = rrc_runtime::original::file(flc)
+            .ok()
+            .and_then(|b| b.get(6..8).map(|w| u16::from_le_bytes([w[0], w[1]])))
+            .unwrap_or(0);
+        let mut narration = Narration::start(key);
+        if let Some(n) = narration.as_mut() {
+            n.next(started);
+        }
+        let text = text.split(|&b| b == 0).next().unwrap_or(&[]);
+        let lines = text.split(|&b| b == b'\r' || b == b'\n').map(<[u8]>::to_vec).collect::<Vec<_>>();
+        Cinematic {
+            flc: flc.to_owned(),
+            left: lines.len() as u16,
+            lines,
+            first: 0,
+            frames,
+            round_left: frames,
+            next: 0,
+            round_first: true,
+            narration,
+            ended: false,
+            shown: Vec::new(),
+        }
+    }
+
+    /// One frame of `+0654A`: the next frame decoded, the callback (`ended`: the driver said the chunk no longer
+    /// plays), the frame shown; the round's end rewinding. Ends where the callback says so.
+    pub fn frame(&mut self, ended: bool, started: &mut Vec<Started>) {
+        let mut decoded = Vec::new();
+        if self.next > self.frames {
+            // +064F0: the first frame decoded again, not shown; the round from the second.
+            decoded.push(0);
+            self.next = 1;
+        }
+        decoded.push(self.next);
+        self.next += 1;
+        let draw = self.callback(ended, started);
+        self.shown.push(Shown { decoded, palette: self.round_first, draw });
+        self.round_first = false;
+        self.round_left = self.round_left.saturating_sub(1);
+        if self.round_left == 0 {
+            // +0667F: a new game's cinematic (DS:A902 200h) goes round again.
+            self.round_left = self.frames;
+            self.round_first = true;
+            self.next = self.frames + 1;
+        }
+    }
+
+    /// `+230AC`, with the digital driver there (DS:8F62): the chunk still playing, the text drawn; ended, an odd
+    /// count's second chunk played, or an even one's page turned and the next pair's first played while 3 lines are
+    /// left, or the cinematic ended (`+2317B`, DS:A902 200h: 100h).
+    fn callback(&mut self, ended: bool, started: &mut Vec<Started>) -> Draw {
+        if !ended {
+            return self.text();
+        }
+        let Some(narration) = self.narration.as_mut() else {
+            self.ended = true;
+            return Draw::Nothing;
+        };
+        if narration.odd() {
+            if narration.next(started) {
+                return self.text();
+            }
+        } else if self.left >= 3 {
+            // +2318C: three lines on, the area cleared, the next pair's first.
+            self.first += 3;
+            self.left -= 3;
+            narration.next(started);
+            return Draw::Cleared;
+        }
+        self.ended = true;
+        Draw::Nothing
+    }
+
+    /// `+230E5`: the lines left from the first, at most 3.
+    fn text(&self) -> Draw {
+        if self.left == 0 || (self.left as i16) < 0 {
+            return Draw::Nothing;
+        }
+        Draw::Lines { first: self.first, count: self.left.min(3) }
+    }
+}
+
+/// `+1BCB4`'s text with AX 2, a cinematic's: the variant through `+1BF83` (carriage returns dropped, a line feed a
+/// space, a space dropped before any character or before another, letters, digits, `%` and `!.?',_-:` kept, the rest
+/// dropped), its `%pcf` the character's first name (`+2DA2A`), runs of spaces squeezed (`+1BE99`: two or three one),
+/// then broken into lines of 60 at most (`+1633F`, with DS:137E 0 made 3Ch): a line feed for the space before.
+pub fn text(variant: &[u8], first_name: &[u8]) -> Vec<u8> {
+    let mut kept: Vec<u8> = Vec::new();
+    for (i, &b) in variant.iter().enumerate() {
+        if b == 0 {
+            break;
+        }
+        let b = match b {
+            b'\n' if kept.is_empty() => continue,
+            b'\n' => b' ',
+            other => other,
+        };
+        match b {
+            b'%' | b'!' | b'.' | b'?' | b'\'' | b',' | b'_' | b'-' | b':' => kept.push(b),
+            b' ' => {
+                if !kept.is_empty() && variant.get(i + 1) != Some(&b' ') {
+                    kept.push(b);
+                }
+            }
+            b'0'..=b'9' | b'A'..=b'Z' | b'a'..=b'z' => kept.push(b),
+            _ => {}
+        }
+    }
+    // +2DA2A: the codes filled.
+    let mut filled = Vec::new();
+    let mut at = 0;
+    while at < kept.len() {
+        if kept[at..].starts_with(b"%pcf") {
+            filled.extend_from_slice(first_name);
+            at += 4;
+        } else {
+            if kept[at] == b'%' {
+                crate::unported("a template's code other than %pcf in a cinematic's text (ACD.EXE+2DA2A)");
+            }
+            filled.push(kept[at]);
+            at += 1;
+        }
+    }
+    // +1BE99: a space with one or two more after it, one.
+    let mut squeezed = Vec::new();
+    let mut at = 0;
+    while at < filled.len() {
+        if filled[at] == b' ' && filled.get(at + 1) == Some(&b' ') {
+            at += 1;
+            if filled.get(at + 1) == Some(&b' ') {
+                at += 1;
+            }
+        }
+        squeezed.push(filled[at]);
+        at += 1;
+    }
+    // +1633F: while more than 60 are left, back from 60 on to a space, which ends the line.
+    const WIDTH: usize = 0x3C;
+    let mut start = 0;
+    while squeezed.len() - start > WIDTH {
+        let mut i = start + WIDTH;
+        while i > start && squeezed[i] != b' ' {
+            i -= 1;
+        }
+        if squeezed[i] != b' ' {
+            break;
+        }
+        squeezed[i] = b'\n';
+        start = i + 1;
+    }
+    squeezed
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cinematic_s_text_is_one_paragraph_broken_at_60() {
+        let t = text(b"\r\nDo not fear.\r\n%pcf, listen  to me.\r\n", b"Ann");
+        assert_eq!(t, b"Do not fear. Ann, listen to me. ", "the last line feed a space too");
+        let long = text(&[b"word ".repeat(20), b"end".to_vec()].concat(), b"");
+        let first = long.split(|&b| b == b'\n').next().unwrap();
+        assert!(first.len() <= 60 && first.ends_with(b"word"), "{:?}", String::from_utf8_lossy(&long));
+    }
+}

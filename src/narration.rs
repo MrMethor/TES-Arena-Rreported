@@ -16,6 +16,7 @@ fn chunk_name(key: u16, page: u8, part: u8) -> String {
 }
 
 /// The narration's state while its cinematic plays.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Narration {
     key: u16,
     /// The next pair's page number (the name's digits), the plays' and the loads' counts.
@@ -24,15 +25,13 @@ pub struct Narration {
     loads: u16,
     /// What each EMS page holds: a chunk's name, or none (its first word 0).
     pages: [Option<String>; 4],
-    /// The text's lines left (DS:43D2).
-    lines: u16,
 }
 
 impl Narration {
     /// `+2F75A`: the speech there where its first chunk opens (`SPEECH\KKKK_00a.VOC`); the first pair loaded.
-    pub fn start(key: u16, lines: u16) -> Option<Narration> {
+    pub fn start(key: u16) -> Option<Narration> {
         rrc_runtime::original::file(&chunk_name(key, 0, b'a')).ok()?;
-        let mut n = Narration { key, page: 0, plays: 0, loads: 0, pages: [None, None, None, None], lines };
+        let mut n = Narration { key, page: 0, plays: 0, loads: 0, pages: [None, None, None, None] };
         n.load_pair();
         Some(n)
     }
@@ -52,7 +51,7 @@ impl Narration {
 
     /// `+2F82C`: the chunk in the plays' page started, if one is there (7Bh, 7Dh), the count on; at an even count the
     /// next pair loaded. Whether a chunk was there (AX).
-    fn next(&mut self, started: &mut Vec<Started>) -> bool {
+    pub fn next(&mut self, started: &mut Vec<Started>) -> bool {
         let chunk = self.pages[usize::from(self.plays & 3)].clone();
         let played = chunk.is_some();
         if let Some(name) = chunk {
@@ -66,37 +65,10 @@ impl Narration {
         played
     }
 
-    /// `+23040`'s narration: the first chunk (`+2F82C` before the FLC), then, at each frame where the driver said the
-    /// chunk had ended and the original started the next (`chunks` in all), the callback's speech (`+23159` on): an
-    /// odd count, the pair's second; an even one, the page turned (`+2318C`: 3 lines on) and the next pair's first,
-    /// where 3 lines are left.
-    pub fn play(&mut self, chunks: usize, started: &mut Vec<Started>) {
-        if chunks == 0 {
-            return;
-        }
-        self.next(started);
-        for _ in 1..chunks {
-            if self.plays & 1 != 0 {
-                if !self.next(started) {
-                    crate::unported("a narration's chunk the run started where the port has none (ACD.EXE+23161)");
-                }
-            } else if self.lines >= 3 {
-                self.lines -= 3;
-                if !self.next(started) {
-                    crate::unported("a narration's chunk the run started where the port has none (ACD.EXE+231CF)");
-                }
-            } else {
-                crate::unported("a narration's chunk the run started past the text's last page (ACD.EXE+2317B)");
-            }
-        }
+    /// The plays' count is odd (DS:8F5A & 1): the pair's second chunk is next.
+    pub fn odd(&self) -> bool {
+        self.plays & 1 != 0
     }
-}
-
-/// `+1EE80`: the text's lines, each CR and each LF ending one (both of a CR LF: an empty line between), the last
-/// ended by the text's end.
-pub fn lines(text: &[u8]) -> u16 {
-    let text = text.split(|&b| b == 0).next().unwrap_or(&[]);
-    text.iter().filter(|&&b| b == b'\r' || b == b'\n').count() as u16 + 1
 }
 
 #[cfg(test)]
@@ -104,9 +76,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_text_s_lines_end_at_each_cr_and_lf() {
-        assert_eq!(lines(b"one\r\ntwo\0junk"), 3);
-        assert_eq!(lines(b""), 1);
+    fn a_chunk_is_named_by_its_key_page_and_part() {
         assert_eq!(chunk_name(1400, 3, b'b'), "SPEECH\\1400_03b.VOC");
     }
 }

@@ -20,6 +20,8 @@ mod attributes;
 mod automap;
 mod music;
 mod narration;
+mod cinematic;
+mod flc_player;
 mod buttons;
 mod calendar;
 mod choice;
@@ -94,6 +96,9 @@ struct Arena {
     /// The chunks of a cinematic's narration the pass started, before the world's own sounds (`narration.rs`).
     #[serde(default)]
     narrated: Vec<sound::Started>,
+    /// A cinematic the pass played, and the frames it showed (`cinematic.rs`): the presentation's to draw.
+    #[serde(default)]
+    cinematic: Option<cinematic::Cinematic>,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
     /// `hit_effects`: a hit's blood, one per actor.
@@ -1305,6 +1310,7 @@ impl Arena {
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
         self.narrated.clear();
+        self.cinematic = None;
         if tick.sync == "message" {
             self.message_answered(tick);
             return;
@@ -2266,6 +2272,8 @@ struct Scene<'a> {
     /// The sounds the pass started, a cinematic's narration's first.
     sounds: &'a [sound::Started],
     narrated: &'a [sound::Started],
+    /// A cinematic the pass played, its frames.
+    cinematic: Option<&'a cinematic::Cinematic>,
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
     /// The music driver's OPL writes in the pass.
@@ -2496,6 +2504,7 @@ impl rrc_runtime::present::Shows for Arena {
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
             narrated: &self.narrated,
+            cinematic: self.cinematic.as_ref(),
             digital_checked: self.digital_checked,
             opl: &self.music_driver.opl,
         }
@@ -2584,6 +2593,8 @@ const DITHER: u16 = 0x140;
 struct Screen {
     /// The off-screen buffer: the whole screen.
     buffer: Vec<u8>,
+    /// A cinematic's FLC as Arena's player plays it, and the DAC's colours while it shows.
+    cinematic: Option<(flc_player::Player, Vec<u8>)>,
     /// The level's textures, and the MIF they are for.
     textures: Option<(Vec<u8>, textures::Textures)>,
     /// The camera the next pass draws from: the scene's as it begins; and the liquid seen then.
@@ -2635,8 +2646,57 @@ struct Screen {
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
     const SOUNDS: bool = true;
-    /// The digitized sounds; not yet the music's OPL3.
+    /// The digitized sounds and the music's OPL3.
     const SOUND_DEVICES: &'static [&'static str] = &["pcm", "opl"];
+
+    /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
+    /// round's first, the callback's drawing (the text in DS:102C's font, DS:9288's colour 2Fh, centred on 160 from
+    /// y AAh, 10 apart; or its area cleared, rows A7h to C6h), shown for its time (the FLC's speed).
+    fn between(&mut self, _: &str, scene: &Scene, shown: &mut Vec<rrc_runtime::present::Shown>) {
+        let Some(c) = scene.cinematic else { return };
+        if self.cinematic.is_none() {
+            let Some(player) = flc_player::Player::open(&c.flc) else {
+                unported("a cinematic's FLC that won't open");
+                return;
+            };
+            self.cinematic = Some((player, vec![0; 768]));
+        }
+        let Some((player, dac)) = self.cinematic.as_mut() else { return };
+        let font = interface::Font::named(interface::MENU_FONT);
+        let refreshes = (player.flc.speed * 70).div_ceil(1000).max(1);
+        for frame in &c.shown {
+            for &n in &frame.decoded {
+                player.decode(usize::from(n));
+            }
+            if frame.palette {
+                dac.clone_from(&player.palette);
+            }
+            match frame.draw {
+                cinematic::Draw::Lines { first, count } => {
+                    for i in 0..count {
+                        if let Some(line) = c.lines.get(usize::from(first + i)) {
+                            font.centred(&mut player.pixels, line, 0xA0, 0xAA + 10 * i, 0x2F);
+                        }
+                    }
+                }
+                cinematic::Draw::Cleared => {
+                    let (from, to) = (0xA7 * 320, ((0xA7 + 0x20) * 320).min(player.pixels.len()));
+                    player.pixels[from..to].fill(0);
+                }
+                cinematic::Draw::Nothing => {}
+            }
+            let picture = rrc_runtime::present::Frame {
+                width: player.flc.width,
+                height: player.flc.height,
+                palette: dac.clone(),
+                pixels: player.pixels.clone(),
+            };
+            shown.push(rrc_runtime::present::Shown { frame: picture, refreshes });
+        }
+        if c.ended {
+            self.cinematic = None;
+        }
+    }
 
     /// The sounds the pass started, at their VOCs' rates; from power-on, the start-up's: a digital driver's
     /// checks (`sound::driver_check`).
