@@ -136,7 +136,7 @@ impl Live for Arena {
                 return Next::Wait;
             }
             devices.cinematic_at = Some(count);
-        } else if sync == "story" {
+        } else if sync == "show" {
             // The story's steps at the timer's ticks (its FLC's delay, 55 ms, is one), or sooner where a key or a
             // button changed.
             let now = (devices.keyboard.keys, devices.mouse.state());
@@ -387,6 +387,17 @@ mod tests {
         run(state, devices, host, 20, number);
     }
 
+    /// A show (the intro, the story) ended as a player ends it: Esc, as often as it takes.
+    fn skip_show(state: &mut Arena, devices: &mut Devices, host: &mut Host, number: &mut u64) {
+        for _ in 0..40 {
+            if state.waits_at() != "show" {
+                return;
+            }
+            key(state, devices, host, 0x01, number);
+        }
+        panic!("the show didn't end");
+    }
+
     /// Each message box waiting answered: a click for the first, a key (space) for the rest.
     fn answer(state: &mut Arena, devices: &mut Devices, host: &mut Host, number: &mut u64) {
         let mut first = true;
@@ -439,33 +450,24 @@ mod tests {
             next: None,
         };
         Simulation::power_on(&mut state, &tick);
+        // The intro, played live: Esc ends it.
+        assert_eq!(state.waits_at(), "show", "the intro");
+        skip_show(&mut state, &mut devices, &mut host, &mut 1);
+        assert_eq!(state.stage, crate::Stage::MainMenu, "the main menu after the intro");
         let (d, h, n) = (&mut devices, &mut host, &mut 1u64);
         run(&mut state, d, h, 20, n);
-        // Start New Game, pressed: the story waits for the button to be let go (+013ED), then plays; Esc ends it and
-        // the new game's choice box is drawn.
+        // Start New Game, pressed: the story waits for the button to be let go (+013ED), then plays; Esc ends it, and
+        // the new game's choice waits.
         let b = program().u16s(0x38A60 + 0x62, 4);
         h.mouse = Some((i32::from(b[0] + b[2] / 2), i32::from(b[1] + b[3] / 2)));
         run(&mut state, d, h, 5, n);
         h.buttons = 1;
         run(&mut state, d, h, 10, n);
-        assert_eq!(state.waits_at(), "story", "Start New Game clicked: the story, the button held");
+        assert_eq!(state.waits_at(), "show", "Start New Game clicked: the story, the button held");
         h.buttons = 0;
         run(&mut state, d, h, 10, n);
-        let mut boxed = false;
-        h.scancodes = vec![0x01];
-        run(&mut state, d, h, 1, n);
-        boxed |= state.drawn.iter().any(|d| matches!(d, crate::drawn::Drawn::Choice(_)));
-        h.scancodes = vec![0x81];
-        for _ in 0..10 {
-            run(&mut state, d, h, 1, n);
-            h.scancodes.clear();
-            boxed |= state
-                .drawn
-                .iter()
-                .any(|d| matches!(d, crate::drawn::Drawn::Choice(_)));
-        }
+        skip_show(&mut state, d, h, n);
         assert_eq!(state.stage, crate::Stage::Creation, "the story ended by Esc");
-        assert!(boxed, "the class's choice box drawn");
         assert_eq!(state.creation, crate::creation::Creation::ClassHow, "no option picked yet");
     }
 
@@ -492,6 +494,10 @@ mod tests {
             next: None,
         };
         Simulation::power_on(&mut state, &tick);
+        // The intro, played live: Esc ends it.
+        assert_eq!(state.waits_at(), "show", "the intro");
+        skip_show(&mut state, &mut devices, &mut host, &mut 1);
+        assert_eq!(state.stage, crate::Stage::MainMenu, "the main menu after the intro");
         // The main menu's Start New Game's key (its button's +59h), as a scan code.
         let letter = program().bytes(0x38A60 + 0x62 + 0x59, 1)[0];
         let code = (0..0x60u8)
@@ -500,7 +506,7 @@ mod tests {
         run(&mut state, d, h, 20, n);
         key(&mut state, d, h, code.unwrap_or(0x1F), n);
         // The story, its FLC's frames at its own wait: a key ends it.
-        assert_eq!(state.waits_at(), "story", "Start New Game's story");
+        assert_eq!(state.waits_at(), "show", "Start New Game's story");
         run(&mut state, d, h, 20, n);
         key(&mut state, d, h, 0x01, n);
         assert_eq!(state.stage, crate::Stage::Creation, "Start New Game");

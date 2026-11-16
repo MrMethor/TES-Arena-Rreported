@@ -57,28 +57,38 @@ impl Arena {
         // let go, the palette black (+16EF2, the presentation's).
         self.music_driver.stop_song();
         self.music_driver.start_song(&crate::music::name_at(NEW_GAME_SONG), self.settings.music_volume);
-        // Played live (no recorded run), the story goes on at the ticks of its own wait (`story_tick`).
-        let recorded = tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call");
-        if !recorded {
-            let live = self.story_live(tick);
-            self.live_story = Some(live);
+        // Played live (no recorded run), the story goes on at the ticks of its own wait (`show_tick`).
+        if !crate::story::recorded(tick) {
+            self.live_story = Some(crate::story::Live::new(crate::story::Show::Story));
             return;
         }
-        let story = self.story(tick);
+        let story = self.show(crate::story::Show::Story, tick);
         self.story = Some(story);
         self.after_story_scroll(tick);
     }
 
-    /// Played live, the story's next step; at its end the rest of `+01323`, then the creation.
-    pub(crate) fn story_tick(&mut self, tick: &Tick) {
+    /// Played live, a show's next step; at its end what follows it: the intro's, the main menu; the story's, the rest
+    /// of `+01323` and the creation.
+    pub(crate) fn show_tick(&mut self, tick: &Tick) {
         let Some(mut live) = self.live_story.take() else { return };
-        if self.story_step(&mut live, tick) {
-            // The creation's screen drawn at this tick, not the story's step.
+        if self.show_step(&mut live, tick) {
+            // The next screen drawn at this tick, not the show's step.
             self.story = None;
-            self.after_story_scroll(tick);
+            match live.show {
+                crate::story::Show::Intro => self.main_menu_first(),
+                crate::story::Show::Story => self.after_story_scroll(tick),
+            }
         } else {
             self.live_story = Some(live);
         }
+    }
+
+    /// `+010C9`'s round after the intro: the free disk's check (`+16E14`: under 5 MB a message, not ported), then
+    /// the main menu's screen of buttons, its first round to its poll: `button_index` 0.
+    pub(crate) fn main_menu_first(&mut self) {
+        self.stage = Stage::MainMenu;
+        self.enter(crate::buttons::Screen::MainMenu);
+        self.buttons.index = 0;
     }
 
     /// `+01388`: the song let go, the palette black (+16EF2, the presentation's); then `+13DD8`, the character made.

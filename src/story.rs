@@ -1,60 +1,163 @@
-//! The new game's story (`+01323`, after Start New Game): `scroll.flc` played once (`+0654A` with DS:A902's 200h
-//! clear: no rounds, a key or a button ending it), then, unless Esc is down, `intro01.img` to `intro09.img` (DS:4DD1,
-//! its digit DS:4DD7 counted on), each put up (`+01393`: read, drawn with its palette, dissolved to the screen,
-//! `+16937`) and kept 350 retraces (`+013BF`), which a button or a key in the queue cuts short; Esc stops it.
+//! The game's shows of pictures: the start-up's intro (`+01246`, before the main menu) and the new game's story
+//! (`+01323`, after Start New Game). Each is a script of the same acts (`Act`): the buttons waited out (`+013ED`), an
+//! FLC played once (`+0654A` with DS:A902's 200h clear: a key or a button ending it), the palette faded to black
+//! (`+16EF2`), a picture put up (read, drawn with its palette, faded or dissolved in) and kept a number of retraces
+//! (`+013BF`: a button or a key in the queue cutting it short), Esc stopping the show, and a run of pictures from a
+//! table (`+01393`, a name's digit counted on, each kept its table's retraces). However a show stops, it ends with
+//! the palette black (`+0131D`, `+0138D`).
 //!
-//! The simulation follows the original's reads one by one (Rrecreate D93: the n-th read at an instruction is the
-//! original's n-th there), so a key the person pressed during a picture's wait ends it where it ended; what each step
-//! showed is the presentation's to draw (`Step`).
+//! In a comparison a show plays whole in its pass, following the original's reads one by one (Rrecreate D93: the n-th
+//! read at an instruction is the original's n-th there), so a key the person pressed ends it where it ended; played
+//! live, it goes on at the ticks of a wait of its own (`show`), by the timer. What each step showed is the
+//! presentation's to draw (`Step`).
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::Arena;
 
-/// The story's FLC (DS:4DE7) and its pictures' name (DS:4DD1, the digit at +6), how many and how long each is kept.
-const FLC: &str = "SCROLL.FLC";
-const PICTURE: u32 = 0x3BA00 + 0x4DD1;
-const PICTURES: u8 = 9;
-const KEPT: usize = 350;
+/// Whether the pass has a recorded run to follow (a comparison's), not a live platform's.
+pub fn recorded(tick: &Tick) -> bool {
+    tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call")
+}
+
+/// The data segment's place in the image.
+const DS: u32 = 0x3BA00;
 /// `key_queue`'s count of keys in it; `key_down`'s Esc.
 const QUEUE_COUNT: usize = 0x6A;
 const ESC: usize = 1;
+/// The timer's ticks (18.2 a second) a retrace (70 a second) is, for live play.
+const TICKS_PER_RETRACE: f64 = 18.2 / 70.0;
 
-/// What a step of the story showed.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub enum Step {
-    /// An FLC frame decoded and shown, the palette set before it (the first).
-    Flc { frame: u16, palette: bool },
-    /// A picture put up, its palette with it.
-    Picture(String),
+/// An act of a show.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Act {
+    Release,
+    Flc(&'static str),
+    Black,
+    /// A picture by its name, kept so many retraces.
+    Kept(&'static str, u16),
+    /// Esc down where `site` reads `key_down`: the show stops.
+    Esc(&'static str),
+    /// `count` pictures named at `name` in DS (its digit at `digit`, from '1'), each kept the word at `table` + 4n + 2
+    /// in DS; Esc tested at `esc` after each.
+    Pictures { name: u16, digit: usize, table: u16, count: u8, esc: &'static str },
 }
 
-/// The story as the pass showed it.
+/// Which show.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum Show {
+    Intro,
+    Story,
+}
+
+impl Show {
+    fn acts(self) -> &'static [Act] {
+        match self {
+            // +01259 on: intro.flc (+231D5, DS:914A's callback none), title.img (+05828, faded in, +05E3E),
+            // quote.img (+056C8 with 64h), then the scrolls.
+            Show::Intro => &[
+                Act::Release,
+                Act::Flc("INTRO.FLC"),
+                Act::Black,
+                Act::Kept("TITLE.IMG", 0x118),
+                Act::Black,
+                Act::Kept("QUOTE.IMG", 0x1A4),
+                Act::Esc("ACD.EXE+012CD"),
+                Act::Release,
+                Act::Flc("SCROLL.FLC"),
+                Act::Esc("ACD.EXE+012F0"),
+                Act::Pictures { name: 0x4DC4, digit: 7, table: 0x4D94, count: 3, esc: "ACD.EXE+01314" },
+            ],
+            // +01336 on.
+            Show::Story => &[
+                Act::Release,
+                Act::Flc("SCROLL.FLC"),
+                Act::Esc("ACD.EXE+0135B"),
+                Act::Pictures { name: 0x4DD1, digit: 6, table: 0x4DA0, count: 9, esc: "ACD.EXE+0137F" },
+            ],
+        }
+    }
+}
+
+/// What a step of a show showed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum Step {
+    /// An FLC's frame decoded and shown, the palette set before it (the first).
+    Flc { flc: String, frame: u16, palette: bool },
+    /// A picture put up, its palette with it, and the retraces it was held (in a comparison, as the run went: a wait
+    /// cut short at once holds it none).
+    Picture(String, u16),
+    /// The palette faded to black.
+    Black,
+}
+
+/// What a show's pass (or live tick) showed.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Story {
-    pub flc: String,
     pub shown: Vec<Step>,
 }
 
+/// A run of pictures' n-th's name (from 0) and how long it is kept.
+fn table_picture(name: u16, digit: usize, table: u16, n: u8) -> (String, u16) {
+    let p = rrc_runtime::original::program();
+    let mut bytes = crate::texts::name(p.bytes(DS + u32::from(name), 13)).into_bytes();
+    if let Some(d) = bytes.get_mut(digit) {
+        *d = b'1' + n;
+    }
+    let kept = p.bytes(DS + u32::from(table) + 4 * u32::from(n) + 2, 2);
+    (String::from_utf8_lossy(&bytes).into_owned(), u16::from_le_bytes([kept[0], kept[1]]))
+}
+
+/// An FLC's frames (its header's count) and the timer's ticks each waits (its speed over 55 ms, at least 1).
+fn flc_header(name: &str) -> (u16, u16) {
+    let header = rrc_runtime::original::file(name).ok().and_then(|b| b.get(..20).map(<[u8]>::to_vec));
+    let word = |at: usize| header.as_ref().map_or(0, |h| u32::from(u16::from_le_bytes([h[at], h[at + 1]])));
+    let speed = word(16) | word(18) << 16;
+    (word(6) as u16, (speed.max(0x37) / 0x37) as u16)
+}
+
+/// Esc down where the instruction `site` reads `key_down`.
+fn esc(tick: &Tick, site: &str) -> bool {
+    tick.inputs.at_site(site).bytes("key_down").get(ESC).is_some_and(|&k| k != 0)
+}
+
+/// A key in the queue where the instruction `site` reads it.
+fn queued(tick: &Tick, site: &str) -> bool {
+    tick.inputs.at_site(site).bytes("key_queue").get(QUEUE_COUNT..QUEUE_COUNT + 2).is_some_and(|w| w != [0, 0])
+}
+
 impl Arena {
-    /// `+01336` on: the buttons waited out, `scroll.flc`, the pictures; the steps it showed.
-    pub(crate) fn story(&mut self, tick: &Tick) -> Story {
-        let mut story = Story { flc: FLC.to_owned(), shown: Vec::new() };
-        self.release_wait(tick);
-        if self.flc_once(tick, &mut story) {
-            return story;
-        }
-        if esc(tick, "ACD.EXE+0135B") {
-            return story;
-        }
-        for n in 0..PICTURES {
-            story.shown.push(Step::Picture(picture_name(n)));
-            self.picture_wait(tick);
-            if esc(tick, "ACD.EXE+0137F") {
-                break;
+    /// A show played whole in the pass, as the run went: what it showed.
+    pub(crate) fn show(&mut self, show: Show, tick: &Tick) -> Story {
+        let mut story = Story::default();
+        'acts: for act in show.acts() {
+            match *act {
+                Act::Release => self.release_wait(tick),
+                Act::Flc(name) => self.flc_once(tick, name, &mut story),
+                Act::Black => story.shown.push(Step::Black),
+                Act::Kept(name, retraces) => {
+                    let held = self.kept_wait(tick, retraces);
+                    story.shown.push(Step::Picture(name.to_owned(), held));
+                }
+                Act::Esc(site) => {
+                    if esc(tick, site) {
+                        break;
+                    }
+                }
+                Act::Pictures { name, digit, table, count, esc: site } => {
+                    for n in 0..count {
+                        let (picture, retraces) = table_picture(name, digit, table, n);
+                        let held = self.kept_wait(tick, retraces);
+                        story.shown.push(Step::Picture(picture, held));
+                        if esc(tick, site) {
+                            break 'acts;
+                        }
+                    }
+                }
             }
         }
+        story.shown.push(Step::Black);
         story
     }
 
@@ -67,137 +170,181 @@ impl Arena {
                 return;
             }
         }
-        crate::unported("a button held down through a story's wait (ACD.EXE+013F0)");
+        crate::unported("a button held down through a show's wait (ACD.EXE+013F0)");
     }
 
     /// `+0654A`, DS:A902's 200h clear: each frame decoded, then a key in the queue (`+065CD`) or a button down
-    /// (`update_mouse`, `+065E0`) ends it unshown; else shown, the first with the palette set. Whether it was ended so.
-    fn flc_once(&mut self, tick: &Tick, story: &mut Story) -> bool {
-        let frames = rrc_runtime::original::file(FLC)
-            .ok()
-            .and_then(|b| b.get(6..8).map(|w| u16::from_le_bytes([w[0], w[1]])))
-            .unwrap_or(0);
+    /// (`update_mouse`) ends it unshown; else shown, the first with the palette set.
+    fn flc_once(&mut self, tick: &Tick, name: &str, story: &mut Story) {
+        let (frames, _) = flc_header(name);
         for frame in 0..frames {
-            let queue = tick.inputs.at_site("ACD.EXE+065CD").bytes("key_queue").to_vec();
+            let key = queued(tick, "ACD.EXE+065CD");
             self.mouse.update(&mut self.movement.buttons, tick);
-            if queue.get(QUEUE_COUNT..QUEUE_COUNT + 2).is_some_and(|w| w != [0, 0]) || self.movement.buttons != 0 {
-                crate::unported("a story's FLC ended by a key or a button (ACD.EXE+06697: the keys waited out)");
-                return true;
+            if key || self.movement.buttons != 0 {
+                crate::unported("a show's FLC ended by a key or a button (ACD.EXE+06697: the keys waited out)");
+                crate::editor::empty_key_queue(tick);
+                return;
             }
-            story.shown.push(Step::Flc { frame, palette: frame == 0 });
+            story.shown.push(Step::Flc { flc: name.to_owned(), frame, palette: frame == 0 });
         }
-        false
     }
 
-    /// `+013BF` with 350: each retrace a button down or a key in the queue (`+013CA`) ends it, and then the buttons
-    /// are waited out unless Esc is down (`+013E2`); kept to its end, they are waited out (`+013DB`).
-    fn picture_wait(&mut self, tick: &Tick) {
-        for _ in 0..KEPT {
+    /// `+013BF`: each retrace a button down or a key in the queue (`+013CA`) ends it, and then the buttons are
+    /// waited out unless Esc is down (`+013E2`); kept to its end, they are waited out (`+013DB`). The retraces it
+    /// waited.
+    fn kept_wait(&mut self, tick: &Tick, retraces: u16) -> u16 {
+        for held in 0..retraces {
             self.mouse.update(&mut self.movement.buttons, tick);
-            let queue = tick.inputs.at_site("ACD.EXE+013CA").bytes("key_queue").to_vec();
-            if self.movement.buttons != 0 || queue.get(QUEUE_COUNT..QUEUE_COUNT + 2).is_some_and(|w| w != [0, 0]) {
+            if self.movement.buttons != 0 || queued(tick, "ACD.EXE+013CA") {
                 if !esc(tick, "ACD.EXE+013E2") {
                     self.release_wait(tick);
                 }
-                return;
+                return held;
             }
         }
         self.release_wait(tick);
+        retraces
     }
 }
 
-/// Esc down where the instruction `site` reads `key_down`.
-fn esc(tick: &Tick, site: &str) -> bool {
-    tick.inputs.at_site(site).bytes("key_down").get(ESC).is_some_and(|&k| k != 0)
-}
-
-/// Where a story played live is (Rrecreate D176): its FLC's next frame, or its picture shown at the timer's count.
+/// A show played live: its act, and where in it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub enum Live {
-    /// `+013ED`: the buttons waited out, then the FLC.
-    Release { frames: u16, delay: u16 },
-    Flc { next: u16, frames: u16, delay: u16, at: u16 },
-    Picture { n: u8, at: Option<u16> },
+pub struct Live {
+    pub show: Show,
+    pub act: usize,
+    pub at: At,
 }
 
-/// A picture's 350 retraces in the timer's ticks (18.2 a second): live play's time for it.
-const KEPT_TICKS: u16 = 91;
+/// Where in an act a live show is.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum At {
+    Start,
+    /// An FLC's next frame, and the timer's count when the last was shown.
+    Flc { next: u16, frames: u16, delay: u16, shown: u16 },
+    /// A run's next picture.
+    Next(u8),
+    /// A picture (a run's n-th) shown at the timer's count, kept so many retraces.
+    Kept { n: u8, since: u16, retraces: u16 },
+    /// The buttons waited out after a picture cut short, then the run's n-th (or the next act).
+    Released(u8),
+}
+
+impl Live {
+    pub fn new(show: Show) -> Live {
+        Live { show, act: 0, at: At::Start }
+    }
+
+    /// The show stopped: to its end.
+    fn stop(&mut self) {
+        self.act = usize::MAX;
+        self.at = At::Start;
+    }
+
+    fn next_act(&mut self) {
+        self.act += 1;
+        self.at = At::Start;
+    }
+}
 
 impl Arena {
-    /// Played live: the story begun, the key queue emptied (`+07112`), the buttons to be waited out.
-    pub(crate) fn story_live(&mut self, tick: &Tick) -> Live {
-        crate::editor::empty_key_queue(tick);
-        let header = rrc_runtime::original::file(FLC).ok().and_then(|b| b.get(..20).map(<[u8]>::to_vec));
-        let word = |at: usize| header.as_ref().map_or(0, |h| u32::from(u16::from_le_bytes([h[at], h[at + 1]])));
-        let speed = word(16) | word(18) << 16;
-        Live::Release { frames: word(6) as u16, delay: (speed.max(0x37) / 0x37) as u16 }
-    }
-
-    /// Played live, the story's next step at its wait's tick: an FLC frame (a key or a button ending it), or a
-    /// picture put up, then kept until its time is up or a button or a key cuts it short (Esc ending the story).
-    /// Whether the story ended.
-    pub(crate) fn story_step(&mut self, live: &mut Live, tick: &Tick) -> bool {
+    /// Played live, a show's next step at its wait's tick: its acts in turn, an FLC's frame at its delay, a picture
+    /// kept for its retraces by the timer or cut short. Whether it ended (its last black shown).
+    pub(crate) fn show_step(&mut self, live: &mut Live, tick: &Tick) -> bool {
         let count = tick.inputs.u16("timer_count");
-        let mut story = Story { flc: FLC.to_owned(), shown: Vec::new() };
-        let cut = |arena: &mut Arena| {
-            let queue = tick.inputs.bytes("key_queue").to_vec();
-            arena.mouse.update(&mut arena.movement.buttons, tick);
-            arena.movement.buttons != 0 || queue.get(QUEUE_COUNT..QUEUE_COUNT + 2).is_some_and(|w| w != [0, 0])
+        let mut story = Story::default();
+        let acts = live.show.acts();
+        let key = |tick: &Tick| {
+            tick.inputs.bytes("key_queue").get(QUEUE_COUNT..QUEUE_COUNT + 2).is_some_and(|w| w != [0, 0])
         };
-        let ended = match live {
-            Live::Release { frames, delay } => {
-                self.mouse.update(&mut self.movement.buttons, tick);
-                if self.movement.buttons == 0 {
-                    *live = Live::Flc { next: 0, frames: *frames, delay: *delay, at: count };
-                }
-                false
-            }
-            Live::Flc { next, frames, at, .. } => {
-                if cut(self) {
+        let esc_down = |tick: &Tick| tick.inputs.bytes("key_down").get(ESC).is_some_and(|&k| k != 0);
+        let ended = loop {
+            let Some(&act) = acts.get(live.act) else {
+                story.shown.push(Step::Black);
+                break true;
+            };
+            match (act, live.at.clone()) {
+                (Act::Release, _) | (_, At::Released(_)) => {
+                    self.mouse.update(&mut self.movement.buttons, tick);
+                    if self.movement.buttons != 0 {
+                        break false;
+                    }
                     crate::editor::empty_key_queue(tick);
-                    true
-                } else {
-                    story.shown.push(Step::Flc { frame: *next, palette: *next == 0 });
-                    *next += 1;
-                    *at = count;
-                    if *next >= *frames {
-                        let esc = tick.inputs.bytes("key_down").get(ESC).is_some_and(|&k| k != 0);
-                        *live = Live::Picture { n: 0, at: None };
-                        esc
-                    } else {
-                        false
+                    match (act, live.at.clone()) {
+                        (Act::Pictures { .. }, At::Released(n)) => live.at = At::Next(n),
+                        _ => live.next_act(),
                     }
                 }
-            }
-            Live::Picture { n, at } => match *at {
-                None => {
-                    story.shown.push(Step::Picture(picture_name(*n)));
-                    *at = Some(count);
-                    false
+                (Act::Flc(name), At::Start) => {
+                    let (frames, delay) = flc_header(name);
+                    live.at = At::Flc { next: 0, frames, delay, shown: count };
                 }
-                Some(shown) => {
-                    let esc = tick.inputs.bytes("key_down").get(ESC).is_some_and(|&k| k != 0);
-                    if cut(self) || count.wrapping_sub(shown) >= KEPT_TICKS {
+                (Act::Flc(name), At::Flc { next, frames, delay, shown }) => {
+                    if next >= frames {
+                        live.next_act();
+                        continue;
+                    }
+                    if next > 0 && count.wrapping_sub(shown) < delay {
+                        break false;
+                    }
+                    self.mouse.update(&mut self.movement.buttons, tick);
+                    if key(tick) || self.movement.buttons != 0 {
                         crate::editor::empty_key_queue(tick);
-                        *n += 1;
-                        *at = None;
-                        esc || *n >= PICTURES
+                        live.next_act();
+                        continue;
+                    }
+                    story.shown.push(Step::Flc { flc: name.to_owned(), frame: next, palette: next == 0 });
+                    live.at = At::Flc { next: next + 1, frames, delay, shown: count };
+                    break false;
+                }
+                (Act::Black, _) => {
+                    story.shown.push(Step::Black);
+                    live.next_act();
+                }
+                (Act::Esc(_), _) => {
+                    if esc_down(tick) {
+                        live.stop();
                     } else {
-                        false
+                        live.next_act();
                     }
                 }
-            },
+                (Act::Kept(name, retraces), At::Start) => {
+                    story.shown.push(Step::Picture(name.to_owned(), retraces));
+                    live.at = At::Kept { n: 0, since: count, retraces };
+                    break false;
+                }
+                (Act::Pictures { .. }, At::Start) => live.at = At::Next(0),
+                (Act::Pictures { name, digit, table, count: pictures, .. }, At::Next(n)) => {
+                    if n >= pictures {
+                        live.next_act();
+                        continue;
+                    }
+                    let (picture, retraces) = table_picture(name, digit, table, n);
+                    story.shown.push(Step::Picture(picture, retraces));
+                    live.at = At::Kept { n, since: count, retraces };
+                    break false;
+                }
+                (_, At::Kept { n, since, retraces }) => {
+                    self.mouse.update(&mut self.movement.buttons, tick);
+                    let cut = key(tick) || self.movement.buttons != 0;
+                    let due = f64::from(count.wrapping_sub(since)) >= f64::from(retraces) * TICKS_PER_RETRACE;
+                    if !cut && !due {
+                        break false;
+                    }
+                    // +013BF: cut short with Esc down, no wait for the buttons; then the run's test of Esc.
+                    if esc_down(tick) {
+                        if matches!(act, Act::Pictures { .. }) {
+                            live.stop();
+                        } else {
+                            live.next_act();
+                        }
+                        continue;
+                    }
+                    live.at = At::Released(n + 1);
+                }
+                (_, At::Flc { .. }) | (_, At::Next(_)) => live.at = At::Start,
+            }
         };
         self.story = Some(story);
         ended
     }
-}
-
-/// The n-th picture's name (from 0): DS:4DD1's with its digit.
-fn picture_name(n: u8) -> String {
-    let mut name = crate::texts::name(rrc_runtime::original::program().bytes(PICTURE, 13)).into_bytes();
-    if let Some(digit) = name.get_mut(6) {
-        *digit = b'1' + n;
-    }
-    String::from_utf8_lossy(&name).into_owned()
 }

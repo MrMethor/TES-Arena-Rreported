@@ -90,3 +90,12 @@ synthesizer behind `xmidi`'s MIDI messages.
   reads one by one (the person's Esc in cell at the 561st poll of the key queue, `intro02.img`'s wait). Its 52
   pictures are among the original's, the FLC's last frame shown for less than a refresh (Rrecreate D181). Played
   live, a wait of its own (`story`): the button let go, the FLC's frames, each picture about 5 s.
+- 2026-11-16: the start-up's intro (`src/story.rs`, +01246) as a show of the same acts as the story: `intro.flc`,
+  the palette black, `title.img` held 280 retraces, black, `quote.img` 420, Esc, `scroll.flc`, Esc, `scroll01.img`
+  to `scroll03.img`; then the main menu. What a show's steps showed, as the original: the black (+16EF6) fades
+  over the screen and then copies the cleared buffer; an FLC decodes into the buffer, its first frame not waited
+  for (the timer's count set to 0 at its open runs through the decoding of it and the next: with a delay of one
+  tick, less than a refresh); a picture is held the retraces its wait ran, as the run went (in cell keys were
+  queued, so each page's dissolve began as the one before ended). From power-on its pictures fall in the start-up's
+  pass (Rrecreate D182): **cell's and mainload's 137 are among the original's 456, in order** (5 shown for less than
+  a refresh). Played live, the show is a wait of its own (`show`) until the main menu.

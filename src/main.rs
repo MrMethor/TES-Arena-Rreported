@@ -1253,16 +1253,19 @@ impl Simulation for Arena {
         let image = |at: u16, len| rrc_runtime::original::program().bytes(music::DS + u32::from(at), len).to_vec();
         self.music.playing = u16::from_le_bytes([image(SONG_PLAYING, 2)[0], image(SONG_PLAYING, 2)[1]]);
         self.music.hold = image(SONG_HOLD, 1)[0];
-        // +01246, the intro: the music let go (+2FE28; none yet), then its song (+2FA0F with DS:4D7A).
+        // +01246, the intro: the music let go (+2FE28; none yet), its song (+2FA0F with DS:4D7A), then its show
+        // (`story.rs`). Played live (no recorded run), the show goes on at the ticks of its own wait, the main menu
+        // after it.
         self.music_driver.stop_song();
         self.music_driver.start_song(&music::name_at(INTRO_SONG), self.settings.music_volume);
-        self.mouse.update(&mut self.movement.buttons, tick);
-        unported("the intro's other reads of the mouse (+013BF, +0654A): read once");
-        // +010C9's round: the free disk's check (+16E14: under 5 MB a message, not ported), then the main menu's
-        // screen of buttons, its first round to its poll: `button_index` 0.
-        self.stage = Stage::MainMenu;
-        self.enter(buttons::Screen::MainMenu);
-        self.buttons.index = 0;
+        if !story::recorded(tick) {
+            self.live_story = Some(story::Live::new(story::Show::Intro));
+            self.music_driver.finish();
+            return;
+        }
+        let shown = self.show(story::Show::Intro, tick);
+        self.story = Some(shown);
+        self.main_menu_first();
         self.music_driver.finish();
     }
 
@@ -1325,8 +1328,8 @@ impl Arena {
             self.cinematic_tick(tick);
             return;
         }
-        if tick.sync == "story" {
-            self.story_tick(tick);
+        if tick.sync == "show" {
+            self.show_tick(tick);
             return;
         }
         if tick.sync == "message" {
@@ -1881,7 +1884,7 @@ impl Arena {
             return "cinematic";
         }
         if self.live_story.is_some() {
-            return "story";
+            return "show";
         }
         if self.message_waits != 0 {
             return "message";
@@ -2804,14 +2807,17 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
-        // Played live, the story's step at its own wait's tick, as `between` draws it.
-        if pass == "story" && let Some(story) = scene.story {
+        // Played live, a show's step at its own wait's tick, as `between` draws it; a tick of its wait that showed
+        // nothing new keeps the screen.
+        if pass == "show" && scene.story.is_some() {
             let mut shown = Vec::new();
-            self.story_shown(story, &mut shown);
+            if let Some(story) = scene.story {
+                self.story_shown(story, &mut shown);
+            }
             if let Some(last) = shown.pop() {
                 *frame = last.frame;
-                return;
             }
+            return;
         }
         // Played live, a cinematic's frame at its own wait's tick (Rrecreate D176), the pictures `between` makes.
         if pass == "cinematic" && scene.cinematic.is_some_and(|c| !c.ended) {
@@ -3192,22 +3198,36 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
 }
 
 impl Screen {
-    /// The new game's story (`story.rs`): `scroll.flc`'s frames as Arena's player decodes them, the first with its
-    /// palette; each picture drawn into the buffer with its palette (`+0582C`), dissolved to the screen and copied
-    /// (`+16937`, `+0946A`: the buffer at their end). Each shown for its time: a frame the FLC's (the last, a picture
-    /// after it, less than a refresh), a picture 350 retraces.
+    /// A show's pictures (`story.rs`: the start-up's intro, the new game's story): an FLC's frames as Arena's player
+    /// decodes them, the first with its palette; each picture drawn into the buffer with its palette (`+0582C`),
+    /// faded or dissolved to the screen (`+16937`, `+0946A`: the buffer at their end); the palette black. Each shown
+    /// for its time: a frame the FLC's (the first less, the last less than a refresh when a picture follows at
+    /// once), a picture its retraces.
     fn story_shown(&mut self, story: &story::Story, shown: &mut Vec<rrc_runtime::present::Shown>) {
+        // The start-up's intro comes before any screen sized the buffer.
+        if self.buffer.len() < view::WIDTH * 200 {
+            self.buffer.resize(view::WIDTH * 200, 0);
+        }
         if matches!(story.shown.first(), Some(story::Step::Flc { frame: 0, .. })) || self.story.is_none() {
             self.story = Some((None, rrc_runtime::present::Frame::new(320, 200)));
         }
         let Some((mut player, mut picture)) = self.story.take() else { return };
         for (i, step) in story.shown.iter().enumerate() {
             // The FLC's last frame, a picture read and dissolved over it at once: less than a refresh (Rrecreate D181).
-            let fleeting = matches!(story.shown.get(i + 1), Some(story::Step::Picture(_)));
+            let fleeting = matches!(story.shown.get(i + 1), Some(story::Step::Picture(..)));
             match step {
-                story::Step::Flc { frame, palette } => {
-                    if player.is_none() {
-                        player = flc_player::Player::open(&story.flc);
+                // +16EF6: the palette faded to black over the screen, its end shown for about a refresh (Rrecreate
+                // D181), then the buffer cleared and copied to the screen (+16F19).
+                story::Step::Black => {
+                    picture.palette.fill(0);
+                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: 0 });
+                    self.buffer.fill(0);
+                    picture.pixels.fill(0);
+                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: 1 });
+                }
+                story::Step::Flc { flc, frame, palette } => {
+                    if *frame == 0 || player.is_none() {
+                        player = flc_player::Player::open(flc);
                     }
                     let Some(p) = player.as_mut() else {
                         unported("a story's FLC that won't open");
@@ -3218,12 +3238,25 @@ impl Screen {
                         picture.palette.clone_from(&p.palette);
                     }
                     picture.pixels.clone_from(&p.pixels);
-                    let refreshes = if fleeting { 0 } else { (p.flc.speed * 70).div_ceil(1000).max(1) };
+                    // Decoded into the buffer (+0618F), the picture after it drawn over what it leaves.
+                    let n = self.buffer.len().min(p.pixels.len());
+                    self.buffer[..n].copy_from_slice(&p.pixels[..n]);
+                    // The first frame isn't waited for: the timer's count, set to 0 as the FLC opened (+06590), runs
+                    // through its decoding and the next's, so it is shown its delay (whole timer's ticks, +06594)
+                    // less up to a tick, which the port doesn't time: with a delay of one, less than a refresh.
+                    let delay = p.flc.speed.max(0x37) / 0x37;
+                    let refreshes = if fleeting {
+                        0
+                    } else if *frame == 0 {
+                        ((delay - 1) * 55 * 70) / 1000
+                    } else {
+                        (p.flc.speed * 70).div_ceil(1000).max(1)
+                    };
                     shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes });
                 }
-                story::Step::Picture(name) => {
+                story::Step::Picture(name, retraces) => {
                     interface::picture(&mut self.buffer, &mut picture, name, 0x40);
-                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: 350 });
+                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: u32::from(*retraces) });
                 }
             }
         }
