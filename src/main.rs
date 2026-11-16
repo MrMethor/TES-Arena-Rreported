@@ -20,6 +20,7 @@ mod attributes;
 mod automap;
 mod music;
 mod narration;
+mod story;
 mod cinematic;
 mod flc_player;
 mod buttons;
@@ -99,6 +100,11 @@ struct Arena {
     /// A cinematic the pass played, and the frames it showed (`cinematic.rs`): the presentation's to draw.
     #[serde(default)]
     cinematic: Option<cinematic::Cinematic>,
+    /// The new game's story the pass showed (`story.rs`): the presentation's to draw; and played live, where it is.
+    #[serde(default)]
+    story: Option<story::Story>,
+    #[serde(default)]
+    live_story: Option<story::Live>,
     /// A cinematic played live, frame by frame at the ticks of its own wait (`cinematic`).
     #[serde(default)]
     live_cinematic: Option<cinematic::Live>,
@@ -1314,8 +1320,13 @@ impl Arena {
         self.sounds.clear();
         self.narrated.clear();
         self.cinematic = None;
+        self.story = None;
         if tick.sync == "cinematic" {
             self.cinematic_tick(tick);
+            return;
+        }
+        if tick.sync == "story" {
+            self.story_tick(tick);
             return;
         }
         if tick.sync == "message" {
@@ -1869,6 +1880,9 @@ impl Arena {
         if self.live_cinematic.is_some() {
             return "cinematic";
         }
+        if self.live_story.is_some() {
+            return "story";
+        }
         if self.message_waits != 0 {
             return "message";
         }
@@ -2283,8 +2297,9 @@ struct Scene<'a> {
     /// The sounds the pass started, a cinematic's narration's first.
     sounds: &'a [sound::Started],
     narrated: &'a [sound::Started],
-    /// A cinematic the pass played, its frames.
+    /// A cinematic the pass played, its frames; the new game's story it showed.
     cinematic: Option<&'a cinematic::Cinematic>,
+    story: Option<&'a story::Story>,
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
     /// The music driver's OPL writes in the pass.
@@ -2516,6 +2531,7 @@ impl rrc_runtime::present::Shows for Arena {
             sounds: &self.sounds,
             narrated: &self.narrated,
             cinematic: self.cinematic.as_ref(),
+            story: self.story.as_ref(),
             digital_checked: self.digital_checked,
             opl: &self.music_driver.opl,
         }
@@ -2606,6 +2622,8 @@ struct Screen {
     buffer: Vec<u8>,
     /// A cinematic's FLC as Arena's player plays it, and the DAC's colours while it shows.
     cinematic: Option<(flc_player::Player, Vec<u8>)>,
+    /// The story's FLC and the picture it shows, across live ticks.
+    story: Option<(Option<flc_player::Player>, rrc_runtime::present::Frame)>,
     /// The level's textures, and the MIF they are for.
     textures: Option<(Vec<u8>, textures::Textures)>,
     /// The camera the next pass draws from: the scene's as it begins; and the liquid seen then.
@@ -2664,6 +2682,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// round's first, the callback's drawing (the text in DS:102C's font, DS:9288's colour 2Fh, centred on 160 from
     /// y AAh, 10 apart; or its area cleared, rows A7h to C6h), shown for its time (the FLC's speed).
     fn between(&mut self, _: &str, scene: &Scene, shown: &mut Vec<rrc_runtime::present::Shown>) {
+        if let Some(story) = scene.story {
+            self.story_shown(story, shown);
+        }
         let Some(c) = scene.cinematic else { return };
         if self.cinematic.is_none() {
             let Some(player) = flc_player::Player::open(&c.flc) else {
@@ -2783,6 +2804,15 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        // Played live, the story's step at its own wait's tick, as `between` draws it.
+        if pass == "story" && let Some(story) = scene.story {
+            let mut shown = Vec::new();
+            self.story_shown(story, &mut shown);
+            if let Some(last) = shown.pop() {
+                *frame = last.frame;
+                return;
+            }
+        }
         // Played live, a cinematic's frame at its own wait's tick (Rrecreate D176), the pictures `between` makes.
         if pass == "cinematic" && scene.cinematic.is_some_and(|c| !c.ended) {
             let mut shown = Vec::new();
@@ -3162,6 +3192,44 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
 }
 
 impl Screen {
+    /// The new game's story (`story.rs`): `scroll.flc`'s frames as Arena's player decodes them, the first with its
+    /// palette; each picture drawn into the buffer with its palette (`+0582C`), dissolved to the screen and copied
+    /// (`+16937`, `+0946A`: the buffer at their end). Each shown for its time: a frame the FLC's (the last, a picture
+    /// after it, less than a refresh), a picture 350 retraces.
+    fn story_shown(&mut self, story: &story::Story, shown: &mut Vec<rrc_runtime::present::Shown>) {
+        if matches!(story.shown.first(), Some(story::Step::Flc { frame: 0, .. })) || self.story.is_none() {
+            self.story = Some((None, rrc_runtime::present::Frame::new(320, 200)));
+        }
+        let Some((mut player, mut picture)) = self.story.take() else { return };
+        for (i, step) in story.shown.iter().enumerate() {
+            // The FLC's last frame, a picture read and dissolved over it at once: less than a refresh (Rrecreate D181).
+            let fleeting = matches!(story.shown.get(i + 1), Some(story::Step::Picture(_)));
+            match step {
+                story::Step::Flc { frame, palette } => {
+                    if player.is_none() {
+                        player = flc_player::Player::open(&story.flc);
+                    }
+                    let Some(p) = player.as_mut() else {
+                        unported("a story's FLC that won't open");
+                        return;
+                    };
+                    p.decode(usize::from(*frame));
+                    if *palette {
+                        picture.palette.clone_from(&p.palette);
+                    }
+                    picture.pixels.clone_from(&p.pixels);
+                    let refreshes = if fleeting { 0 } else { (p.flc.speed * 70).div_ceil(1000).max(1) };
+                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes });
+                }
+                story::Step::Picture(name) => {
+                    interface::picture(&mut self.buffer, &mut picture, name, 0x40);
+                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: 350 });
+                }
+            }
+        }
+        self.story = Some((player, picture));
+    }
+
     /// The main menu's round (`+010C9`): its picture copied to the screen (`+056CC` with 40h). The sync point is
     /// the poll's top (+17731): the first tick shows the picture alone; a pass that `polled` drew the pointer at
     /// the mouse and copied the buffer to the screen (+077EC, +09466).

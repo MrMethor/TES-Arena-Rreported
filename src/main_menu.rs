@@ -50,13 +50,39 @@ impl Arena {
         }
     }
 
-    /// `+01130` on: the new game's intro (`+01323`: its music, `scroll.flc`, the story's scrolls until a key is
-    /// down), then the character made (`+13DD8`).
+    /// `+01130` on: the new game's story (`+01323`: its music, `scroll.flc`, the story's pictures until Esc), then
+    /// the character made (`+13DD8`).
     fn new_game(&mut self, tick: &Tick) {
-        // +01323: the music let go (+2FE28), the intro's song (+2FA0F with DS:4D87), its screens, the song let go.
+        // +01323: the music let go (+2FE28), the story's song (+2FA0F with DS:4D87), the story (`story.rs`), the song
+        // let go, the palette black (+16EF2, the presentation's).
         self.music_driver.stop_song();
         self.music_driver.start_song(&crate::music::name_at(NEW_GAME_SONG), self.settings.music_volume);
-        unported("the new game's intro (ACD.EXE+01323): scroll.flc and the story's scrolls");
+        // Played live (no recorded run), the story goes on at the ticks of its own wait (`story_tick`).
+        let recorded = tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call");
+        if !recorded {
+            let live = self.story_live(tick);
+            self.live_story = Some(live);
+            return;
+        }
+        let story = self.story(tick);
+        self.story = Some(story);
+        self.after_story_scroll(tick);
+    }
+
+    /// Played live, the story's next step; at its end the rest of `+01323`, then the creation.
+    pub(crate) fn story_tick(&mut self, tick: &Tick) {
+        let Some(mut live) = self.live_story.take() else { return };
+        if self.story_step(&mut live, tick) {
+            // The creation's screen drawn at this tick, not the story's step.
+            self.story = None;
+            self.after_story_scroll(tick);
+        } else {
+            self.live_story = Some(live);
+        }
+    }
+
+    /// `+01388`: the song let go, the palette black (+16EF2, the presentation's); then `+13DD8`, the character made.
+    fn after_story_scroll(&mut self, tick: &Tick) {
         self.music_driver.stop_song();
         self.stage = Stage::Creation;
         self.begin_creation(tick);

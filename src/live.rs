@@ -50,8 +50,9 @@ pub struct Devices {
     /// The music driver's services: when the host's clock for them began, and how many it has run.
     music: Option<u64>,
     services: u64,
-    /// A cinematic's last frame: the timer's count then.
+    /// A cinematic's last frame: the timer's count then; the story's last step's.
     cinematic_at: Option<u16>,
+    story_at: Option<u16>,
 }
 
 impl Default for Devices {
@@ -68,6 +69,7 @@ impl Default for Devices {
             music: None,
             services: 0,
             cinematic_at: None,
+            story_at: None,
         }
     }
 }
@@ -134,6 +136,15 @@ impl Live for Arena {
                 return Next::Wait;
             }
             devices.cinematic_at = Some(count);
+        } else if sync == "story" {
+            // The story's steps at the timer's ticks (its FLC's delay, 55 ms, is one), or sooner where a key or a
+            // button changed.
+            let now = (devices.keyboard.keys, devices.mouse.state());
+            if devices.story_at == Some(count) && devices.polled == Some(now) {
+                return Next::Wait;
+            }
+            devices.story_at = Some(count);
+            devices.polled = Some(now);
         } else if sync == "play" {
             if count.wrapping_sub(self.clock.pass_start) as i16 <= 0 {
                 return Next::Wait;
@@ -430,34 +441,32 @@ mod tests {
         Simulation::power_on(&mut state, &tick);
         let (d, h, n) = (&mut devices, &mut host, &mut 1u64);
         run(&mut state, d, h, 20, n);
-        // Start New Game, pressed: the new game's choice box drawn as the button is held (the original's intro
-        // lets it go first; the port's box waits for it as the program did).
+        // Start New Game, pressed: the story waits for the button to be let go (+013ED), then plays; Esc ends it and
+        // the new game's choice box is drawn.
         let b = program().u16s(0x38A60 + 0x62, 4);
         h.mouse = Some((i32::from(b[0] + b[2] / 2), i32::from(b[1] + b[3] / 2)));
         run(&mut state, d, h, 5, n);
         h.buttons = 1;
+        run(&mut state, d, h, 10, n);
+        assert_eq!(state.waits_at(), "story", "Start New Game clicked: the story, the button held");
+        h.buttons = 0;
+        run(&mut state, d, h, 10, n);
         let mut boxed = false;
+        h.scancodes = vec![0x01];
+        run(&mut state, d, h, 1, n);
+        boxed |= state.drawn.iter().any(|d| matches!(d, crate::drawn::Drawn::Choice(_)));
+        h.scancodes = vec![0x81];
         for _ in 0..10 {
             run(&mut state, d, h, 1, n);
+            h.scancodes.clear();
             boxed |= state
                 .drawn
                 .iter()
                 .any(|d| matches!(d, crate::drawn::Drawn::Choice(_)));
         }
-        assert_eq!(
-            state.stage,
-            crate::Stage::Creation,
-            "Start New Game clicked"
-        );
+        assert_eq!(state.stage, crate::Stage::Creation, "the story ended by Esc");
         assert!(boxed, "the class's choice box drawn");
-        // Still held, then let go over Generate: no option picked until a click.
-        h.buttons = 0;
-        run(&mut state, d, h, 10, n);
-        assert_eq!(
-            state.creation,
-            crate::creation::Creation::ClassHow,
-            "no option picked by the held button"
-        );
+        assert_eq!(state.creation, crate::creation::Creation::ClassHow, "no option picked yet");
     }
 
     /// Played live from power-on (`rrc start cell --tick 0`'s folder; skipped without it), as a player would: the
@@ -490,6 +499,10 @@ mod tests {
         let (d, h, n) = (&mut devices, &mut host, &mut 1u64);
         run(&mut state, d, h, 20, n);
         key(&mut state, d, h, code.unwrap_or(0x1F), n);
+        // The story, its FLC's frames at its own wait: a key ends it.
+        assert_eq!(state.waits_at(), "story", "Start New Game's story");
+        run(&mut state, d, h, 20, n);
+        key(&mut state, d, h, 0x01, n);
         assert_eq!(state.stage, crate::Stage::Creation, "Start New Game");
         for code in [0x1F, 0x1C, 0x1E, 0x1C, 0x32] {
             key(&mut state, d, h, code, n);

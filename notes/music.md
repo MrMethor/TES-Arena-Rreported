@@ -85,3 +85,8 @@ synthesizer behind `xmidi`'s MIDI messages.
   between ticks (Rrecreate D180): **cell's 298 are among the original's 914, in order**. Played live, it is a wait
   of its own (`cinematic`), a frame each 3 of the timer's ticks (its speed, 171 ms, over 55), the narration's chunk
   "still playing" the platform's digitized sound; a key or a button down ends it, as in the original.
+- 2026-11-16: the new game's story (`src/story.rs`, +01323): `scroll.flc` once, then `intro01.img` to `intro09.img`
+  held 350 retraces each, cut short by a button or a key, Esc ending it; in a comparison it follows the original's
+  reads one by one (the person's Esc in cell at the 561st poll of the key queue, `intro02.img`'s wait). Its 52
+  pictures are among the original's, the FLC's last frame shown for less than a refresh (Rrecreate D181). Played
+  live, a wait of its own (`story`): the button let go, the FLC's frames, each picture about 5 s.
