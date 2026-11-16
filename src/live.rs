@@ -50,6 +50,8 @@ pub struct Devices {
     /// The music driver's services: when the host's clock for them began, and how many it has run.
     music: Option<u64>,
     services: u64,
+    /// A cinematic's last frame: the timer's count then.
+    cinematic_at: Option<u16>,
 }
 
 impl Default for Devices {
@@ -65,6 +67,7 @@ impl Default for Devices {
             armed: false,
             music: None,
             services: 0,
+            cinematic_at: None,
         }
     }
 }
@@ -121,6 +124,16 @@ impl Live for Arena {
                 return Next::Wait;
             }
             devices.armed = false;
+        } else if sync == "cinematic" {
+            // +0660A: each frame but a round's first waits for the timer to count its delay since the last.
+            let c = self.live_cinematic.as_ref().map(|l| &l.cinematic);
+            if let (Some(c), Some(at)) = (c, devices.cinematic_at)
+                && !c.round_first
+                && count.wrapping_sub(at) < c.delay
+            {
+                return Next::Wait;
+            }
+            devices.cinematic_at = Some(count);
         } else if sync == "play" {
             if count.wrapping_sub(self.clock.pass_start) as i16 <= 0 {
                 return Next::Wait;
@@ -543,8 +556,9 @@ mod tests {
         assert_eq!(state.waits_at(), "message", "the face's message");
         answer(&mut state, d, h, n);
         assert_eq!(state.creation, crate::creation::Creation::Face, "the face");
-        // Done (the face's second button, 3276:5E90's; Esc would still be down as the dungeon's first pass looks at
-        // the keys: the cinematic between isn't ported).
+        // Done (the face's second button, 3276:5E90's), then the story's cinematic, its frames at its own wait: with
+        // no sound playing each chunk of its narration has ended at the next frame, and its pages turn to the text's
+        // end.
         let done = program().u16s(0x32760 + 0x5E90 + 0x62, 4);
         click(
             &mut state,
@@ -553,6 +567,13 @@ mod tests {
             (done[0] + done[2] / 2, done[1] + done[3] / 2),
             n,
         );
+        assert_eq!(state.waits_at(), "cinematic", "the story's cinematic");
+        for _ in 0..60 {
+            if state.live_cinematic.is_none() {
+                break;
+            }
+            run(&mut state, d, h, 20, n);
+        }
         assert_eq!(state.stage, crate::Stage::Game, "in the start dungeon");
         let frames = state.clock.frames;
         run(&mut state, d, h, 60, n);

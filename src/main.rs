@@ -99,6 +99,9 @@ struct Arena {
     /// A cinematic the pass played, and the frames it showed (`cinematic.rs`): the presentation's to draw.
     #[serde(default)]
     cinematic: Option<cinematic::Cinematic>,
+    /// A cinematic played live, frame by frame at the ticks of its own wait (`cinematic`).
+    #[serde(default)]
+    live_cinematic: Option<cinematic::Live>,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
     /// `hit_effects`: a hit's blood, one per actor.
@@ -1311,6 +1314,10 @@ impl Arena {
         self.sounds.clear();
         self.narrated.clear();
         self.cinematic = None;
+        if tick.sync == "cinematic" {
+            self.cinematic_tick(tick);
+            return;
+        }
         if tick.sync == "message" {
             self.message_answered(tick);
             return;
@@ -1858,6 +1865,10 @@ impl Arena {
 
     /// The sync point the pass waits at: where a live play's next tick is.
     pub(crate) fn waits_at(&self) -> &'static str {
+        // Played live, a cinematic's frames: a wait of its own, which no recorded run has.
+        if self.live_cinematic.is_some() {
+            return "cinematic";
+        }
         if self.message_waits != 0 {
             return "message";
         }
@@ -2772,6 +2783,17 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        // Played live, a cinematic's frame at its own wait's tick (Rrecreate D176), the pictures `between` makes.
+        if pass == "cinematic" && scene.cinematic.is_some_and(|c| !c.ended) {
+            let mut shown = Vec::new();
+            self.between(pass, scene, &mut shown);
+            if let Some(last) = shown.pop() {
+                *frame = last.frame;
+            }
+            return;
+        }
+        // No cinematic plays on: its player let go.
+        self.cinematic = None;
         // A message box answered: what its pass drew after it.
         if pass == "message" {
             let kept = std::mem::take(&mut self.after_wait);

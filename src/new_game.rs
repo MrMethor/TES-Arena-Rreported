@@ -64,7 +64,14 @@ impl Arena {
     /// `+13EBB`'s end: the main menu's `+0113E` on, to the world's first pass.
     pub(crate) fn start_new_game(&mut self, tick: &Tick) {
         // +0113E: DS:803C 0 (the cinematic's music let play), pointer_drawn's (the presentation's), DS:9288 2Fh.
-        self.cinematic(STORY_TEMPLATE, STORY_SONG, tick);
+        // Played live, the cinematic goes on at the ticks after (`cinematic_tick`), and this after it.
+        if self.cinematic(STORY_TEMPLATE, STORY_SONG, tick) {
+            self.after_story(tick);
+        }
+    }
+
+    /// The main menu's `+01162` on, the story's cinematic played: the game started.
+    fn after_story(&mut self, tick: &Tick) {
         self.player.state &= !4;
         self.first_game();
         // +261E9: the running game's files the new game's, its slot the game's number.
@@ -81,7 +88,9 @@ impl Arena {
     /// (`+23040`: its waits have no sync point, its frames and text the presentation's) and the narration
     /// (`narration.rs`); `song_playing` back, the music let go, `+04EFD`, and in a town its song (`+264EF`), else the
     /// song that played (`song_playing`, if any) again.
-    fn cinematic(&mut self, key: u16, song: u16, tick: &Tick) {
+    /// Whether it ended in the pass: a comparison plays it whole, as the run went; played live, it goes on frame by
+    /// frame (`cinematic_tick`).
+    fn cinematic(&mut self, key: u16, song: u16, tick: &Tick) -> bool {
         let playing = self.music.playing;
         let t = &mut self.clock.minute_timers;
         if t.len() >= 4 {
@@ -98,13 +107,54 @@ impl Arena {
             .collect();
         let text = crate::cinematic::text(&text, &first_name);
         let mut cinematic = crate::cinematic::Cinematic::start(CINEMATIC_FLC_NAME, &text, key, &mut self.narrated);
+        let recorded = tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call");
+        if !recorded {
+            self.live_cinematic = Some(crate::cinematic::Live { cinematic, playing });
+            return false;
+        }
         for ended in polls(tick, self.music_driver.position(tick.inputs.runs())) {
-            cinematic.frame(ended, &mut self.narrated);
+            cinematic.frame(ended, false, &mut self.narrated);
             if cinematic.ended {
                 break;
             }
         }
         self.cinematic = Some(cinematic);
+        self.cinematic_ended(playing);
+        true
+    }
+
+    /// Played live (Rrecreate D176): a cinematic's next frame (`+0654A`'s round): a key in the queue ends it before
+    /// the frame (`+06697`: the keys let go, the queue emptied); else the frame, its callback told whether the narration's
+    /// chunk still plays (the platform's digitized sound: the driver's status 2) and whether a button is down. Ended,
+    /// the rest of `+1ED99`, then the game.
+    pub(crate) fn cinematic_tick(&mut self, tick: &Tick) {
+        let Some(mut live) = self.live_cinematic.take() else { return };
+        let queue = tick.inputs.bytes("key_queue");
+        let key = queue.get(0x6A..0x6C).is_some_and(|w| w != [0, 0]);
+        if !key {
+            let playing = tick.inputs.calls("sample_status").first().is_some_and(|c| c.get("ax") == 2);
+            // +065E0: update_mouse (move_buttons), which the callback tests.
+            self.mouse.update(&mut self.movement.buttons, tick);
+            let held = self.movement.buttons & 3 != 0;
+            live.cinematic.shown.clear();
+            live.cinematic.frame(!playing, held, &mut self.narrated);
+        }
+        if key || live.cinematic.ended {
+            live.cinematic.ended = true;
+            if key {
+                crate::editor::empty_key_queue(tick);
+            }
+            self.cinematic = Some(live.cinematic);
+            self.cinematic_ended(live.playing);
+            self.after_story(tick);
+            return;
+        }
+        self.cinematic = Some(live.cinematic.clone());
+        self.live_cinematic = Some(live);
+    }
+
+    /// `+1EE48` on: `song_playing` back, the music let go, `+04EFD`, and in a town its song, else the one that played.
+    fn cinematic_ended(&mut self, playing: u16) {
         self.music.playing = playing;
         self.music_driver.stop_song();
         unported("+04EFD after a cinematic: DS:9288 0, +09A72");

@@ -78,3 +78,10 @@ synthesizer behind `xmidi`'s MIDI messages.
   "still playing" answer is the sound card's timing). **cell matches from power-on to its end in every field, frame,
   digitized sound and OPL write: all 58 sessions match.** The FLC's pictures and the text over them are still not
   drawn (frames inside a pass aren't compared, and the live platform can't show them).
+- 2026-11-16: the cinematic's pictures (`src/cinematic.rs`, `src/flc_player.rs`): +23040's FLC loop and its
+  callback as a state, one frame at a time; the text through the game's text engine (one paragraph, `%pcf`, broken
+  at 60); VISION.FLC as Arena's own player decodes it, its slips kept. In a comparison the pass plays it whole as the
+  run went (each frame a 7Ch poll, a 7Bh after it where the chunk had ended) and the presentation gives its pictures
+  between ticks (Rrecreate D180): **cell's 298 are among the original's 914, in order**. Played live, it is a wait
+  of its own (`cinematic`), a frame each 3 of the timer's ticks (its speed, 171 ms, over 55), the narration's chunk
+  "still playing" the platform's digitized sound; a key or a button down ends it, as in the original.

@@ -34,6 +34,13 @@ pub struct Shown {
     pub draw: Draw,
 }
 
+/// A cinematic played live: where it is, and the song that played before it (`song_playing`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Live {
+    pub cinematic: Cinematic,
+    pub playing: u16,
+}
+
 /// A cinematic playing: its FLC and text, the loop's and the callback's state, its narration, and the frames the
 /// pass showed.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -43,9 +50,10 @@ pub struct Cinematic {
     pub lines: Vec<Vec<u8>>,
     pub first: u16,
     pub left: u16,
-    /// The FLC's frames (its header's count, cs:66D3), the round's frames left (CX), the next frame decoded, and
-    /// whether the next shown is a round's first.
+    /// The FLC's frames (its header's count, cs:66D3), the timer's ticks a frame waits (its speed over 55 ms, at least
+    /// 1), the round's frames left (CX), the next frame decoded, and whether the next shown is a round's first.
     pub frames: u16,
+    pub delay: u16,
     pub round_left: u16,
     pub next: u16,
     pub round_first: bool,
@@ -58,10 +66,11 @@ impl Cinematic {
     /// `+23040` set up: the FLC `flc` (its frames' count from its header), the text's lines, the narration of
     /// template `key` (its first chunk started, `+2F82C`).
     pub fn start(flc: &str, text: &[u8], key: u16, started: &mut Vec<Started>) -> Cinematic {
-        let frames = rrc_runtime::original::file(flc)
-            .ok()
-            .and_then(|b| b.get(6..8).map(|w| u16::from_le_bytes([w[0], w[1]])))
-            .unwrap_or(0);
+        let header = rrc_runtime::original::file(flc).ok().and_then(|b| b.get(..20).map(<[u8]>::to_vec));
+        let word = |at: usize| header.as_ref().map_or(0, |h| u32::from(u16::from_le_bytes([h[at], h[at + 1]])));
+        let frames = word(6) as u16;
+        let speed = word(16) | word(18) << 16;
+        let delay = (speed.max(0x37) / 0x37) as u16;
         let mut narration = Narration::start(key);
         if let Some(n) = narration.as_mut() {
             n.next(started);
@@ -74,6 +83,7 @@ impl Cinematic {
             lines,
             first: 0,
             frames,
+            delay,
             round_left: frames,
             next: 0,
             round_first: true,
@@ -84,8 +94,9 @@ impl Cinematic {
     }
 
     /// One frame of `+0654A`: the next frame decoded, the callback (`ended`: the driver said the chunk no longer
-    /// plays), the frame shown; the round's end rewinding. Ends where the callback says so.
-    pub fn frame(&mut self, ended: bool, started: &mut Vec<Started>) {
+    /// plays; `held`: a mouse button down, DS:AFF9 & 3), the frame shown; the round's end rewinding. Ends where the
+    /// callback says so.
+    pub fn frame(&mut self, ended: bool, held: bool, started: &mut Vec<Started>) {
         let mut decoded = Vec::new();
         if self.next > self.frames {
             // +064F0: the first frame decoded again, not shown; the round from the second.
@@ -94,7 +105,13 @@ impl Cinematic {
         }
         decoded.push(self.next);
         self.next += 1;
-        let draw = self.callback(ended, started);
+        // A button down: +2317B, DS:A902 200h: the cinematic ends, the frame shown as it was decoded.
+        let draw = if held {
+            self.ended = true;
+            Draw::Nothing
+        } else {
+            self.callback(ended, started)
+        };
         self.shown.push(Shown { decoded, palette: self.round_first, draw });
         self.round_first = false;
         self.round_left = self.round_left.saturating_sub(1);
