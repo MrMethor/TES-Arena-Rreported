@@ -198,7 +198,7 @@ impl Live for Arena {
     /// The original's handlers at a sync point (Rrecreate D194: a check of the port's own starts each pass from them):
     /// what `keyboard_interrupt` kept there, the driver's state (its ranges the port's, Rrecreate D133) and the count,
     /// which the timer counts on from that moment.
-    fn given(&self, devices: &mut Devices, inputs: &Inputs, host: &Host) {
+    fn given(&self, devices: &mut Devices, inputs: &Inputs, host: &Host) -> bool {
         let (keys, queue) = (inputs.bytes("key_down"), inputs.bytes("key_queue"));
         if keys.len() == devices.keyboard.keys.len() {
             devices.keyboard.keys.copy_from_slice(keys);
@@ -212,6 +212,7 @@ impl Live for Arena {
             devices.started = Some((host.ms, u16::from_le_bytes([*low, *high])));
             devices.rebase = None;
         }
+        true
     }
 
     fn wrote(&self, devices: &mut Devices, inputs: &Inputs) {
