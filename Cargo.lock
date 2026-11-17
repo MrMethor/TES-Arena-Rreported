@@ -668,6 +668,7 @@ dependencies = [
  "minifb",
  "nuked-opl3",
  "rrc-runtime",
+ "serde_json",
  "tinyaudio",
  "winapi",
 ]
