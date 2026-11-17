@@ -13,7 +13,7 @@ run = "432c2912a4adf61363eedca1be8c8a9d004e36876d54adb47c3542d816918bba"
 ticks = 60
 clockwork = "0.1.0"
 memory = "f965e40cf8e2015c8617ec3cd5d4cac8c7703a23cae842aef7b7c42dc86ad288"
-identity = "d0e53f3ca19d8a5a183b75ff2a40fb28e930e0a94779a6edbab3697959e1b9db"
+identity = "f9c183928cd9fe0f12ffc8d1da27e129a14f01a5ebe71d1457deba764047186b"
 
 [[edit]]
 tick = 2
