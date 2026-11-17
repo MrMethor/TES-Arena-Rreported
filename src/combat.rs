@@ -158,15 +158,19 @@ impl Fighter<'_> {
                     }
                     _ => {}
                 }
-                // INT 33h 0Bh: the mouse's motion counts from here.
+                // INT 33h 0Bh (+03A93): the mouse's motion counts from here, read and cleared (Rrecreate D133).
+                rrc_runtime::mouse::read_motion(tick.inputs, "ACD.EXE+03A98");
                 return;
             }
         }
         if self.swing_start(tick) {
+            // +03A9F: the motion read again, the swing begun.
+            rrc_runtime::mouse::read_motion(tick.inputs, "ACD.EXE+03AA4");
             self.weapon.draw();
             return;
         }
-        // ACD.EXE+2F474, the joystick's swing: none without one (DS:8BEC 0).
+        // ACD.EXE+2F474, the joystick's swing: none without one (DS:8BEC 0); +03AC5, the motion read, frame 32.
+        rrc_runtime::mouse::read_motion(tick.inputs, "ACD.EXE+03ACA");
         self.weapon.frame = 32;
         self.weapon.draw();
     }
@@ -178,10 +182,9 @@ impl Fighter<'_> {
             self.movement.input_flags &= !4;
             return false;
         }
-        let inputs = tick.inputs.at_site("ACD.EXE+03CB3");
-        let mouse = inputs.bytes("mouse");
-        let word = |i: usize| u16::from_le_bytes([mouse[2 * i], mouse[2 * i + 1]]);
-        let (mx, my) = (word(3), word(4));
+        // INT 33h 0Bh (+03CAE): the motion since its last read, which the call clears.
+        let (mx, my) = rrc_runtime::mouse::read_motion(tick.inputs, "ACD.EXE+03CB3");
+        let (mx, my) = (mx as u16, my as u16);
         if distance(mx, my) < 0x40 {
             self.movement.input_flags &= !4;
             return false;
