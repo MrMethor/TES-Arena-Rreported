@@ -125,6 +125,8 @@ const WILDERNESS: u32 = 4;
 const MESSAGE_COLOUR: u8 = 0xD4;
 /// "Kindly waiteth. Ye olde diske needs be accessed..." (DS:5F26).
 const KINDLY_WAITETH: u32 = 0x41926;
+/// "No game saved here...." (DS:5F0F).
+const NO_GAME_SAVED: u32 = 0x4190F;
 /// The key queue's keys that the key wait makes nothing: 83h to 8Eh.
 const NO_KEYS: std::ops::RangeInclusive<u8> = 0x83..=0x8E;
 /// key_down's arrows: right (4Dh) and left (4Bh), and Enter (1Ch).
@@ -559,7 +561,12 @@ impl Arena {
         use rrc_runtime::original::{delete, save, saved, saved_names};
         let n = self.games.slot;
         if saved(&format!("SAVEGAME.{n:02}")).is_err() {
-            unported("No game saved here (ACD.EXE+26293: a message box that waits for a click)");
+            // +26283: DS:102C's font and DS:1036's tiles made current, "No game saved here...." in a message box that
+            // waits (+1730C) in DS:9288's colour (from the main menu nothing has set it yet: 0; in the game, the
+            // world's), then the button's release waited for again (+2623B).
+            let colour = if self.player.state & 4 != 0 { 0 } else { crate::choice::WORLD_COLOUR };
+            let look = (crate::sheet_page::FONT, crate::interface::MARBLE, colour);
+            self.boxed_message(tick, crate::choice::text(NO_GAME_SAVED), look);
             return Polled::To(Wait::LoadRelease);
         }
         self.music_driver.stop_song();

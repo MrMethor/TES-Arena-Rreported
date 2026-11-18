@@ -1674,6 +1674,8 @@ impl Arena {
             flags: &mut self.flags,
         };
         let hotkey = commands.hotkeys(tick);
+        // A bar button clicked in move_player (`click_bar`): its hotkey, which came first.
+        let hotkey = self.mouse.bar_key.take().unwrap_or(hotkey);
         self.menu_shown = hotkey == commands::Hotkey::Menu;
         // A screen opened: the pass waits in it, and goes on when it closes.
         let waits = match hotkey {

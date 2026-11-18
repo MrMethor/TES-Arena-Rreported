@@ -88,6 +88,9 @@ pub struct Mouse {
     /// the host's mouse): the program doesn't see them until they are (the port's own, unmapped).
     #[serde(default)]
     pub release_pending: u8,
+    /// A button of the bar clicked this pass that does what a hotkey does (`click_bar`), for the command keys.
+    #[serde(skip)]
+    pub bar_key: Option<crate::commands::Hotkey>,
 }
 
 /// The pointers' pictures (DS:4356, `arrows.cif`, which +22B31 reads whole): one a zone, each a header of 6
@@ -456,8 +459,12 @@ impl Walker<'_> {
         false
     }
 
-    /// A click on the bar (ACD.EXE+254DA, ACD.EXE+25AEE): the button under the mouse.
+    /// A click on the bar (ACD.EXE+254DA, ACD.EXE+25AEE): the button under the mouse. The crossed swords act here;
+    /// the others call what the hotkeys call (`hotkeys`, +25520), which the port does at the command keys, later in
+    /// the pass than the original's, which opens their screens here in move_player: noted, so a comparison sets the
+    /// pass's state to the original's (Rrecreate D198's plays clicked them).
     fn click_bar(&mut self) {
+        use crate::commands::Hotkey;
         let buttons = program().u16s(BAR_BUTTONS, 9 * 5);
         let (x, y) = (self.mouse.x, self.mouse.y);
         let Some(button) = buttons
@@ -474,8 +481,28 @@ impl Walker<'_> {
                     self.weapon.frame = 0x1E;
                 }
             }
+            // +257A0: the map, a left click the automap, else the world map.
+            0x380 if self.mouse.released.first().is_some_and(|&r| r != 0) => self.bar_key(Hotkey::Automap),
+            0x380 => self.bar_key(Hotkey::WorldMap),
+            // +25699 (key_p), +2579C (the status), +256C3 (logbook_key), +2576D (key_u), +25606 (rest_key), +254DE
+            // (character_sheet).
+            0x279 => self.bar_key(Hotkey::Steal),
+            0x37C => self.bar_key(Hotkey::Status),
+            0x2A3 => self.bar_key(Hotkey::Logbook),
+            0x34D => self.bar_key(Hotkey::Use),
+            0x1E6 => self.bar_key(Hotkey::Rest),
+            0xBE => self.bar_key(Hotkey::Sheet),
+            // +2568D: cast_spell unless player_flags & 8 (none to cast).
+            0x26D if self.player.flags & 8 == 0 => self.bar_key(Hotkey::Cast),
+            0x26D => {}
             other => unported(&format!("the bar's button at 3542:{other:04X}")),
         }
+    }
+
+    /// A bar button's hotkey, for the command keys (`click_bar`).
+    fn bar_key(&mut self, key: crate::commands::Hotkey) {
+        unported("a bar button's hotkey at the command keys, not in move_player (ACD.EXE+254DA)");
+        self.mouse.bar_key = Some(key);
     }
 
     fn run_mover(&mut self, mover: u16) {

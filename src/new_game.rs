@@ -113,7 +113,18 @@ impl Arena {
             return false;
         }
         for ended in polls(tick, self.music_driver.position(tick.inputs.runs())) {
-            cinematic.frame(ended, false, &mut self.narrated);
+            // Each frame as `cinematic_tick` plays it live: a key in the queue ends it (+065CD, +06697: the queue
+            // emptied); else update_mouse (+065E0), whose buttons the callback tests. A frame's read of the mouse is
+            // the original's (a click ends it; Rrecreate D198's play: the reads after it lined up only so).
+            let queue = tick.inputs.at_site("ACD.EXE+065CD").bytes("key_queue").to_vec();
+            if queue.get(0x6A..0x6C).is_some_and(|w| w != [0, 0]) {
+                crate::editor::empty_key_queue(tick);
+                cinematic.ended = true;
+                break;
+            }
+            self.mouse.update(&mut self.movement.buttons, tick);
+            let held = self.movement.buttons & 3 != 0;
+            cinematic.frame(ended, held, &mut self.narrated);
             if cinematic.ended {
                 break;
             }
