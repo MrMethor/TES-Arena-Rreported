@@ -12,8 +12,9 @@ use crate::Arena;
 
 /// The PIT's input clock and the BIOS's divisor: INT 08h comes 1193182 / 65536 times a second.
 const PIT_HZ: u64 = 1_193_182;
-/// Mode 13h's retraces a second.
-const RETRACES_HZ: u64 = 70;
+/// Mode 13h's refreshes: one each 17045 of the PIT's ticks from power-on (70 a second), as the machine the original
+/// runs on has them.
+const REFRESH_PIT: u64 = PIT_HZ / 70;
 const BIOS_DIVISOR: u64 = 65_536;
 /// The key tables (DS:A944, unshifted; DS:A9C4, shifted), 100h apart a layout (DS:AC44's: 0 here).
 const PLAIN: u32 = 0x46344;
@@ -107,11 +108,14 @@ impl Live for Arena {
         if let Some(count) = devices.rebase.take() {
             devices.started = Some((host.us, count));
         }
-        // The retraces the last pass waited (+06BDE), at the screen's 70 a second from the pass: time the original
-        // took there (Rrecreate D197's check found the next pass a frame late, counted from the frame after it).
+        // The retraces the last pass waited (+06BDE): time the original took there. A wait for the retrace ends where
+        // the screen's next refresh begins, so the pass's end at its retraces' last refresh after it, on the screen's
+        // own grid (Rrecreate D197's check found the next pass a frame late counted from the frame after the pass, and
+        // a moment late counted as whole frames from the pass).
         let retraces = std::mem::take(&mut devices.retraces);
         if retraces != 0 {
-            devices.until = devices.passed + u64::from(retraces) * 1_000_000 / RETRACES_HZ;
+            let refresh = devices.passed * PIT_HZ / 1_000_000 / REFRESH_PIT + u64::from(retraces);
+            devices.until = (refresh * REFRESH_PIT * 1_000_000).div_ceil(PIT_HZ);
         }
         if host.us < devices.until {
             return Next::Wait;
