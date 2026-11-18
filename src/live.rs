@@ -219,7 +219,7 @@ impl Live for Arena {
         if queue.len() == devices.keyboard.queue.len() {
             devices.keyboard.queue.copy_from_slice(queue);
         }
-        devices.mouse.given(inputs.bytes("mouse"));
+        devices.mouse.given(inputs.bytes("mouse"), host, (2, 1));
         devices.mouse.ranges = self.mouse.driver.clone();
         let count = match inputs.bytes("timer_count") {
             [low, high] => Some(u16::from_le_bytes([*low, *high])),
