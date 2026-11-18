@@ -33,22 +33,25 @@ const LEFT_SHIFT: usize = 0x2A;
 const RIGHT_SHIFT: usize = 0x36;
 
 /// The original's input handling, live.
+#[derive(Clone)]
 pub struct Devices {
     keyboard: Keyboard,
     mouse: MouseDriver,
-    /// When play began and the count then: the pass's start the port was given; or since the pass last wrote the
-    /// count (a level's start sets it 0).
+    /// When (the host's µs) play began and the count then: the pass's start the port was given; or since the pass
+    /// last wrote the count (a level's start sets it 0).
     started: Option<(u64, u16)>,
     rebase: Option<u16>,
     /// The key states and the mouse at each gated wait's last tick, by its sync point (Rrecreate D48: each gate keeps
     /// its own): a screen's poll is a tick when they changed since that wait's, the first at a wait always.
     polled: std::collections::BTreeMap<String, ([u8; 128], [u8; 46])>,
-    /// The retraces the last pass waited (`Arena::waited`), and the host's time the next tick waits for.
+    /// The retraces the last pass waited (`Arena::waited`), the host's time (µs) the pass came at, and the time the
+    /// next tick waits for: the retraces counted from the pass, where the original's waited them.
     retraces: u16,
+    passed: u64,
     until: u64,
     /// A message box's wait: its buttons let go since it began, so a press answers it.
     armed: bool,
-    /// The music driver's services: when the host's clock for them began, and how many it has run.
+    /// The music driver's services: when (µs) the host's clock for them began, and how many it has run.
     music: Option<u64>,
     services: u64,
     /// A cinematic's last frame: the timer's count then; the story's last step's.
@@ -65,6 +68,7 @@ impl Default for Devices {
             rebase: None,
             polled: Default::default(),
             retraces: 0,
+            passed: 0,
             until: 0,
             armed: false,
             music: None,
@@ -101,24 +105,26 @@ impl Live for Arena {
         // The mouse in the driver's 640 × 200 (mode 13h).
         devices.mouse.take(host, (2, 1));
         if let Some(count) = devices.rebase.take() {
-            devices.started = Some((host.ms, count));
+            devices.started = Some((host.us, count));
         }
-        // The retraces the last pass waited (+06BDE), at the screen's 70 a second: time the original took there.
+        // The retraces the last pass waited (+06BDE), at the screen's 70 a second from the pass: time the original
+        // took there (Rrecreate D197's check found the next pass a frame late, counted from the frame after it).
         let retraces = std::mem::take(&mut devices.retraces);
         if retraces != 0 {
-            devices.until = host.ms + u64::from(retraces) * 1000 / RETRACES_HZ;
+            devices.until = devices.passed + u64::from(retraces) * 1_000_000 / RETRACES_HZ;
         }
-        if host.ms < devices.until {
+        if host.us < devices.until {
             return Next::Wait;
         }
-        let (ms, base) = *devices
+        let (us, base) = *devices
             .started
-            .get_or_insert((host.ms, self.clock.pass_start));
+            .get_or_insert((host.us, self.clock.pass_start));
         // The INT 08h's that came since: the PIT's boundaries crossed (every 65536 of its 1193182 Hz from power-on), not
         // the time elapsed, so the count moves where the original's did (Rrecreate D194's check found it a count
-        // behind where an interrupt came between the pass and the platform's frame).
-        let boundaries = |ms: u64| ms * PIT_HZ / BIOS_DIVISOR / 1000;
-        let count = base.wrapping_add(boundaries(host.ms).saturating_sub(boundaries(ms)) as u16);
+        // behind where an interrupt came between the pass and the platform's frame), in µs, as a boundary may come
+        // within the sync point's millisecond (Rrecreate D197).
+        let boundaries = |us: u64| us * PIT_HZ / BIOS_DIVISOR / 1_000_000;
+        let count = base.wrapping_add(boundaries(host.us).saturating_sub(boundaries(us)) as u16);
         let sync = self.waits_at();
         if sync == "message" {
             // A message box's wait (+16E76): a key in the queue, or a button pressed once all were let go.
@@ -179,6 +185,7 @@ impl Live for Arena {
         // The driver's counts and motion are cleared where the program asks for them (05h, 06h, 0Bh), which the pass's
         // writes give back (`wrote`), not at every pass: Rrecreate D194's check found them cleared where the original's
         // weren't.
+        devices.passed = host.us;
         Next::Tick(sync.into(), inputs)
     }
 
@@ -188,8 +195,8 @@ impl Live for Arena {
     /// While the game waits: the music driver's services due by the host's clock (AIL's timer: one each 8333 us,
     /// Rrecreate D176), their OPL writes sounded.
     fn between(&mut self, devices: &mut Devices, host: &Host, sounds: &mut rrc_runtime::present::Sounds) {
-        let begun = *devices.music.get_or_insert(host.ms);
-        let due = host.ms.saturating_sub(begun) * 1000 / crate::music::SERVICE_US;
+        let begun = *devices.music.get_or_insert(host.us);
+        let due = host.us.saturating_sub(begun) / crate::music::SERVICE_US;
         let count = due.saturating_sub(devices.services);
         devices.services = due;
         sounds.opl.extend(self.music_driver.serve_live(count));
@@ -197,8 +204,10 @@ impl Live for Arena {
 
     /// The original's handlers at a sync point (Rrecreate D194: a check of the port's own starts each pass from them):
     /// what `keyboard_interrupt` kept there, the driver's state (its ranges the port's, Rrecreate D133) and the count,
-    /// which the timer counts on from that moment.
-    fn given(&self, devices: &mut Devices, inputs: &Inputs, host: &Host) -> bool {
+    /// which the timer counts on from that moment. The wait there took its tick then (Rrecreate D197): a screen's next
+    /// poll is a tick when they changed since the original's, a cinematic's frame and the story's step count from the
+    /// original's, not the port's own pass before.
+    fn given(&self, devices: &mut Devices, taken: Option<&str>, inputs: &Inputs, host: &Host) -> bool {
         let (keys, queue) = (inputs.bytes("key_down"), inputs.bytes("key_queue"));
         if keys.len() == devices.keyboard.keys.len() {
             devices.keyboard.keys.copy_from_slice(keys);
@@ -208,9 +217,25 @@ impl Live for Arena {
         }
         devices.mouse.given(inputs.bytes("mouse"));
         devices.mouse.ranges = self.mouse.driver.clone();
-        if let [low, high] = inputs.bytes("timer_count") {
-            devices.started = Some((host.ms, u16::from_le_bytes([*low, *high])));
+        let count = match inputs.bytes("timer_count") {
+            [low, high] => Some(u16::from_le_bytes([*low, *high])),
+            _ => None,
+        };
+        devices.passed = host.us;
+        if let Some(count) = count {
+            devices.started = Some((host.us, count));
             devices.rebase = None;
+        }
+        match taken {
+            None | Some("play" | "message") => {}
+            Some("cinematic") => devices.cinematic_at = count,
+            Some(sync) => {
+                if sync == "show" {
+                    devices.story_at = count;
+                }
+                let polled = (devices.keyboard.keys, devices.mouse.state());
+                devices.polled.insert(sync.to_owned(), polled);
+            }
         }
         true
     }
@@ -256,6 +281,7 @@ impl Live for Arena {
 }
 
 /// What `keyboard_interrupt` keeps: `key_down` (FFh while a key is down) and `key_queue`.
+#[derive(Clone)]
 struct Keyboard {
     keys: [u8; 128],
     queue: [u8; 111],
@@ -363,7 +389,7 @@ mod tests {
     ) {
         use rrc_runtime::present::{Presentation, Shows};
         for f in 0..frames {
-            host.ms += 14;
+            host.us += 14_000;
             if f > 0 {
                 host.scancodes.clear();
             }
@@ -448,7 +474,7 @@ mod tests {
         (x, y): (u16, u16),
         number: &mut u64,
     ) {
-        host.mouse = Some((i32::from(x), i32::from(y)));
+        host.mouse = Some((f32::from(x), f32::from(y)));
         run(state, devices, host, 10, number);
         host.buttons = 1;
         run(state, devices, host, 10, number);
@@ -485,7 +511,7 @@ mod tests {
         // Start New Game, pressed: the story waits for the button to be let go (+013ED), then plays; Esc ends it, and
         // the new game's choice waits.
         let b = program().u16s(0x38A60 + 0x62, 4);
-        h.mouse = Some((i32::from(b[0] + b[2] / 2), i32::from(b[1] + b[3] / 2)));
+        h.mouse = Some((f32::from(b[0] + b[2] / 2), f32::from(b[1] + b[3] / 2)));
         run(&mut state, d, h, 5, n);
         h.buttons = 1;
         run(&mut state, d, h, 10, n);
