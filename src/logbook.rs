@@ -53,6 +53,7 @@ impl Arena {
             Drawn::Copied,
         ]);
         self.mouse.update(&mut self.movement.buttons, tick);
+        self.mouse.pointer_drawn(tick);
         self.drawn.push(Drawn::Poll(self.mouse.x, self.mouse.y));
         let name = format!("LOG.{:02}", self.games.slot);
         let log = rrc_runtime::original::saved(&name).unwrap_or_default();
@@ -128,6 +129,7 @@ impl Arena {
         };
         let kept = commands.movement.buttons;
         commands.mouse.update(&mut commands.movement.buttons, tick);
+        commands.mouse.pointer_drawn(tick);
         // The pointer drawn at the mouse and the buffer copied (+2804A, +2804F).
         self.drawn
             .push(Drawn::Poll(commands.mouse.x, commands.mouse.y));

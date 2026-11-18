@@ -206,6 +206,8 @@ impl Commands<'_> {
         if self.keys.joystick != 0 {
             unported("the joystick moving the mouse (ACD.EXE+2F501)");
         }
+        // +16FA2: the pointer drawn at the mouse, the driver put there.
+        self.mouse.pointer_drawn(tick);
         if self.player.state & 2 != 0
             && tick
                 .inputs

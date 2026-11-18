@@ -197,6 +197,8 @@ impl Arena {
                     // +319C2: while a button is down, update_mouse and the region under the mouse.
                     loop {
                         self.mouse.update(&mut self.movement.buttons, tick);
+                        // +319DF: the pointer drawn at the mouse, the driver put there.
+                        self.mouse.pointer_drawn(tick);
                         self.under_mouse(regions);
                         if self.movement.buttons == 0 {
                             break;

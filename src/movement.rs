@@ -127,6 +127,15 @@ impl Mouse {
         self.y = within(word(2), b[2], b[3]);
     }
 
+    /// `+077F0`'s call with a mouse driver (DS:B03A 1, as everywhere here): after a poll draws the pointer at the
+    /// mouse (`+077EC`), the driver's position put there, `mouse_x` doubled (INT 33h 04h, kept in its ranges): the
+    /// driver goes on from the clamped position, its x even. A move that comes between the poll's read and this call
+    /// is undone, motion counted (Rrecreate D197's check found the port's driver kept one).
+    pub fn pointer_drawn(&mut self, tick: &Tick) {
+        let (x, y) = (self.x.wrapping_shl(1) as i16, self.y as i16);
+        self.driver.set_position(tick.inputs, x, y);
+    }
+
     /// A wait for the release of `mask`'s buttons whose reads ran out (played live: the button is still down on the
     /// host as the pass goes on): those held taken as let go, unseen until they are.
     pub fn let_go(&mut self, buttons: &mut u8, mask: u8) {

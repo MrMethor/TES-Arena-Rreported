@@ -166,6 +166,7 @@ impl Arena {
         if self.keys.joystick != 0 {
             unported("the joystick moving the mouse (ACD.EXE+2F501)");
         }
+        self.mouse.pointer_drawn(tick);
         if self.movement.buttons != 0 {
             return Polled::Came(0);
         }
