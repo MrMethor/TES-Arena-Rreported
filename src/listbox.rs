@@ -163,8 +163,7 @@ impl Arena {
             unported("the joystick in a list box (ACD.EXE+2F65D)");
         }
         self.mouse.update(&mut self.movement.buttons, tick);
-        self.drawn
-            .push(Drawn::PointerPoll(self.mouse.x, self.mouse.y));
+        self.pointer_polled();
         // +31C8F: two retraces a round.
         self.retraces(2);
         None

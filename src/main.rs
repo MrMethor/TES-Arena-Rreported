@@ -1893,6 +1893,17 @@ impl Arena {
         self.drawn.extend([drawn::Drawn::Copied, drawn::Drawn::Copied]);
     }
 
+    /// A screen's poll: the pointer drawn at the mouse over the buffer copied to the screen (`Drawn::PointerPoll`). A run
+    /// of them leaves the screen as its last did, so it is kept as that one: a wait the port no longer follows can go
+    /// round millions of times in a pass (`creation_tick`), each a copy of the screen to draw.
+    pub(crate) fn pointer_polled(&mut self) {
+        let (x, y) = (self.mouse.x, self.mouse.y);
+        match self.drawn.last_mut() {
+            Some(drawn::Drawn::PointerPoll(px, py)) => (*px, *py) = (x, y),
+            _ => self.drawn.push(drawn::Drawn::PointerPoll(x, y)),
+        }
+    }
+
     /// `+16937`: the buffer dissolved to the screen, unless `player_flags` & 2 (F4's pixelation off).
     pub(crate) fn dissolve(&mut self) {
         if self.player.flags & 2 == 0 {

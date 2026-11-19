@@ -247,8 +247,7 @@ impl Arena {
             };
             let Some(choice) = picked else {
                 self.mouse.update(&mut self.movement.buttons, tick);
-                self.drawn
-                    .push(Drawn::PointerPoll(self.mouse.x, self.mouse.y));
+                self.pointer_polled();
                 return None;
             };
             choice

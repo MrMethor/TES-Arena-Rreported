@@ -161,8 +161,7 @@ impl Arena {
     fn button_poll(&mut self, tick: &Tick) -> Polled {
         self.mouse.update(&mut self.movement.buttons, tick);
         // +17742: the pointer moved to the mouse in the buffer, the buffer copied.
-        self.drawn
-            .push(crate::drawn::Drawn::PointerPoll(self.mouse.x, self.mouse.y));
+        self.pointer_polled();
         if self.keys.joystick != 0 {
             unported("the joystick moving the mouse (ACD.EXE+2F501)");
         }
