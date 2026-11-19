@@ -1098,7 +1098,7 @@ pub fn img_palette(img: &[u8]) -> Option<&[u8]> {
 
 /// `+056CC`: the IMG named `name` drawn into the buffer at its place (`+0582C`) unless flags & 80h; with 40h the
 /// buffer copied to the screen (`+0946A`); its palette, if it has one and flags lack 10h, to the DAC (`+09B56`:
-/// each value's low 6 bits; with 20h faded to it, `+05E50`: where the fade ends).
+/// each value's low 6 bits; with 20h faded to it, `+05E50`: the presentation's records fade it, `transitions`).
 pub fn picture(buffer: &mut [u8], frame: &mut rrc_runtime::present::Frame, name: &str, flags: u16) {
     let img = crate::textures::picture(name);
     if flags & 0x80 == 0 {

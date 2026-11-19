@@ -262,8 +262,9 @@ impl Arena {
             let below = b.boxes().iter().filter(|r| self.mouse.y >= r[1]).count();
             choice = below.checked_sub(1);
         }
-        // +3270F: the boxes taken off; `choice_box`'s dissolve to the buffer (+16937) and its copy (+09466).
+        // +3270F: the boxes taken off; `choice_box`'s dissolve to the buffer (+11BA9's +16937) and its copy (+09466).
         self.drawn.push(Drawn::ChoiceEnd);
+        self.dissolve();
         self.drawn.push(Drawn::Copied);
         // +11BC2: the bounds 135h wide.
         self.mouse.set_bounds(tick, (0, 0), SCREEN_BOUNDS);

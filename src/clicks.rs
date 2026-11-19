@@ -459,8 +459,8 @@ impl Walker<'_> {
 
 /// The message box a message waits in (ACD.EXE+1730C): until the mouse buttons are let go, then (unless
 /// `input_flags` & 0x800) until a key or a click (ACD.EXE+16E76), then until they are let go again
-/// (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112). It is drawn and the
-/// screen faded out and in (not ported).
+/// (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112). It is drawn and dissolved in and
+/// out by `Arena::boxed_message`.
 pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> bool {
     let site = "ACD.EXE+09017";
     // `update_mouse` and the joystick's mouse (ACD.EXE+2F501, none here), as a modal wait polls them.

@@ -85,9 +85,12 @@ impl Show {
 pub enum Step {
     /// An FLC's frame decoded and shown, the palette set before it (the first).
     Flc { flc: String, frame: u16, palette: bool },
-    /// A picture put up, its palette with it, and the retraces it was held (in a comparison, as the run went: a wait
-    /// cut short at once holds it none).
-    Picture(String, u16),
+    /// A picture put up and its palette faded in (`+05828`, `+09466`, then `+05E3E` with 12 steps; `+056C8` with
+    /// 64h), and the retraces it was held (in a comparison, as the run went: a wait cut short at once holds it none).
+    Faded(String, u16),
+    /// A run's picture (`+01393`): drawn into the buffer, dissolved to the screen unless F4's pixelation is off
+    /// (`+16937`: whether it ran), copied; and the retraces it was held.
+    Picture(String, u16, bool),
     /// The palette faded to black.
     Black,
 }
@@ -138,7 +141,7 @@ impl Arena {
                 Act::Black => story.shown.push(Step::Black),
                 Act::Kept(name, retraces) => {
                     let held = self.kept_wait(tick, retraces);
-                    story.shown.push(Step::Picture(name.to_owned(), held));
+                    story.shown.push(Step::Faded(name.to_owned(), held));
                 }
                 Act::Esc(site) => {
                     if esc(tick, site) {
@@ -148,8 +151,9 @@ impl Arena {
                 Act::Pictures { name, digit, table, count, esc: site } => {
                     for n in 0..count {
                         let (picture, retraces) = table_picture(name, digit, table, n);
+                        let dissolved = self.player.flags & 2 == 0;
                         let held = self.kept_wait(tick, retraces);
-                        story.shown.push(Step::Picture(picture, held));
+                        story.shown.push(Step::Picture(picture, held, dissolved));
                         if esc(tick, site) {
                             break 'acts;
                         }
@@ -308,7 +312,9 @@ impl Arena {
                     }
                 }
                 (Act::Kept(name, retraces), At::Start) => {
-                    story.shown.push(Step::Picture(name.to_owned(), retraces));
+                    story.shown.push(Step::Faded(name.to_owned(), retraces));
+                    // Its wait begins after the fade's retraces.
+                    let retraces = retraces + crate::transitions::FADE_IN_RETRACES;
                     live.at = At::Kept { n: 0, since: count, retraces };
                     break false;
                 }
@@ -319,7 +325,10 @@ impl Arena {
                         continue;
                     }
                     let (picture, retraces) = table_picture(name, digit, table, n);
-                    story.shown.push(Step::Picture(picture, retraces));
+                    let dissolved = self.player.flags & 2 == 0;
+                    story.shown.push(Step::Picture(picture, retraces, dissolved));
+                    // Its wait begins after the dissolve's retraces.
+                    let retraces = retraces + if dissolved { crate::transitions::DISSOLVE_RETRACES } else { 0 };
                     live.at = At::Kept { n, since: count, retraces };
                     break false;
                 }

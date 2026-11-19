@@ -206,7 +206,7 @@ impl Arena {
         self.creation = Creation::ClassHow;
         let picture = crate::texts::name(rrc_runtime::original::program().bytes(START_PICTURE, 13));
         self.drawn.extend([
-            Drawn::Black,
+            Drawn::Darkened,
             Drawn::Cleared,
             Drawn::Copied,
             Drawn::PointerOff,
@@ -290,8 +290,9 @@ impl Arena {
                         // +17574's end: the box taken off (+0933C), the dissolve (+16937), the buffer copied. Then
                         // +140C9: a name, the gender; none, the name again.
                         editor::Polled::Ended(_) => {
-                            self.drawn
-                                .extend([Drawn::TextBoxEnd, Drawn::Copied, Drawn::Copied]);
+                            self.drawn.push(Drawn::TextBoxEnd);
+                            self.dissolve();
+                            self.drawn.extend([Drawn::Copied, Drawn::Copied]);
                             if running.editor.text().is_empty() {
                                 self.name(tick)
                             } else {
@@ -321,6 +322,7 @@ impl Arena {
                         self.set_location(u16::from(self.saved.engine_byte(HOME)));
                         // +13E8F: the story; +13E97: the palette black (+16EF6), the figure (+12ECF), the attributes.
                         self.race_story(tick);
+                        self.drawn.push(Drawn::Darkened);
                         self.begin_attributes(tick);
                         self.attributes_screen();
                     }
@@ -505,16 +507,17 @@ impl Arena {
         let text = format_texts(&crate::choice::text(NAME_FORMAT), &[prompt]);
         // +17574: the box drawn (`text_box`, flags 7: kept under, centred; padding 0Ah) in DS:1026's font, the
         // creation's tiles and colour; the dissolve to the buffer (+16937).
+        self.drawn.push(Drawn::TextBox {
+            text,
+            flags: 7,
+            clip: crate::interface::SCREEN_CLIP,
+            padding: 0x0A,
+            font: LIST_FONT,
+            tiles: PARCHMENT,
+            colour: COLOUR,
+        });
+        self.dissolve();
         self.drawn.extend([
-            Drawn::TextBox {
-                text,
-                flags: 7,
-                clip: crate::interface::SCREEN_CLIP,
-                padding: 0x0A,
-                font: LIST_FONT,
-                tiles: PARCHMENT,
-                colour: COLOUR,
-            },
             Drawn::Copied,
             // +09EE9: the editor's box kept, its text drawn, the buffer copied.
             Drawn::EditorBox {
@@ -571,7 +574,7 @@ impl Arena {
     fn race(&mut self, tick: &Tick) {
         let (map, noexit) = map_pictures();
         self.drawn.extend([
-            Drawn::Black,
+            Drawn::Darkened,
             Drawn::Cleared,
             Drawn::Copied,
             Drawn::Picture(map.clone(), 0x84),
@@ -752,8 +755,8 @@ impl Arena {
     /// DS:12BA 0, the record's flags | 4000h and its experience 700; the figure written away again (`+12ECF`:
     /// `input_flags` | 200h); then the main menu's `+0113E` on (the intro's cinematic).
     fn creation_end(&mut self, tick: &Tick) {
-        // +13ECD: the palette black, the music let go (+2FE28).
-        self.drawn.push(Drawn::Black);
+        // +13ECD: the palette black (+16EF6), the music let go (+2FE28).
+        self.drawn.push(Drawn::Darkened);
         self.music_driver.stop_song();
         self.player.state &= !0x10;
         let r = &mut self.player.record;

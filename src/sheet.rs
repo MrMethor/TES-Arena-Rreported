@@ -102,7 +102,7 @@ impl Arena {
         sheet.page ^= 1;
         self.sheet = Some(sheet);
         // +12670: the palette faded to black (+16EF2); +126A7, +126CE: the first page drawn.
-        self.drawn.push(Drawn::Black);
+        self.drawn.push(Drawn::Darkened);
         self.first_page();
         self.enter(Screen::First);
         self.run_buttons(tick, false)
@@ -372,6 +372,7 @@ impl Arena {
         // kept (+05E3E), the planes' tables built (+0DA8E); +24D69.
         self.drawn.extend([
             Drawn::PointerOff,
+            Drawn::Darkened,
             Drawn::Black,
             Drawn::ScreenBack,
             Drawn::Copied,

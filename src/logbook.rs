@@ -47,7 +47,7 @@ impl Arena {
         // `logbook.img` with its palette (+056C8 with 4) and the buffer copied (+09466).
         self.drawn.extend([
             Drawn::KeepScreen,
-            Drawn::Black,
+            Drawn::Darkened,
             Drawn::PointerOff,
             Drawn::Picture("logbook.img".into(), 4),
             Drawn::Copied,

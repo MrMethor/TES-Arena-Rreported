@@ -87,6 +87,7 @@ ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
 ACD.EXE+3FD0E	song_hold	1	u8	agent	0.6	+239F6: nonzero, no other song starts; the song at DS:4272 sets it 1Eh; level_defaults (+00A59) writes it
 ACD.EXE+403E6	rest_passes	1	u8	agent:claude-opus-5-5		+15EAF and +15D70: incremented each resting pass; at 3 an hour passes (+2917C) and it is 0 again; +15C41 clears it
+ACD.EXE+4058E	dissolve_seed	2	u16	agent	0.95	+169A5: the dissolve's generator (x * 5E5h + 29h), read and written there only; +16937 calls it 64000 times a dissolve
 ACD.EXE+40B91	class_list_rows	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec (DS:515A, kind 6 of +17074) at +37h: its rows shown (+31CA8: the list's height by the font's), selected (FFFFh none), top, total (the count and +29h)
 ACD.EXE+40BA7	class_list_thumb	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec at +4Dh: the scroll bar's thumb, x, y, width, height (+32205: the bar's, as high as the rows shown of all, at least 3; +323A1 moves it with the top row)
 ACD.EXE+4152B	panel_list_rows	8	u16[4]	agent:claude-opus-5-5	0.8	the panel's list spec DS:5AF4's rows at +37h: shown, selected, top, total, as class_list_rows' (+31CA8)

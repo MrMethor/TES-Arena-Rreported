@@ -55,17 +55,28 @@ pub enum Drawn {
     /// A message box (`+17308`) that doesn't wait (input_flags & 800h): its text, from the program's image, and
     /// its colour (DS:9288).
     Message(u32, u8),
-    /// The palette black (`+16EF6`: DS:929E's 300h bytes 0, given to the DAC).
+    /// A show or a cinematic plays here (the scene's `story`, `cinematic`): what the pass drew before it is drawn
+    /// first, what it drew after it after.
+    Show,
+    /// The palette black at once (DS:929E's 300h bytes 0 to the DAC, `+09B56`).
     Black,
+    /// `+16EF6`: the palette faded to black in 8 steps (DS:929E's 300h bytes 0, `+05E3E`), the buffer and the screen
+    /// cleared (`+16F19`).
+    Darkened,
+    /// The palette faded to black (DS:929E's bytes 0, `+05E3E`) in so many steps, the screen kept.
+    FadedOut(i16),
+    /// The buffer dissolved to the screen (`+16937`, the whole screen: `transitions::dissolve`), which F4's pixelation
+    /// leaves out (`player_flags` & 2): recorded only where it runs. The buffer copied after it (`+09466`) is its own.
+    Dissolve,
     /// The buffer cleared to colour 0 (`+09426`).
     Cleared,
-    /// The buffer copied to the screen (`+09466`; a dissolve's end, `+16937`, is the buffer too).
+    /// The buffer copied to the screen (`+09466`).
     Copied,
     /// The pointer taken off the screen where it was drawn (`+0541E`).
     PointerOff,
     /// A picture (`+056CC`, by `+17619` with flags | 4): the IMG named so drawn into the buffer at its place
     /// (`+0582C`) unless flags & 80h; with 40h the buffer copied to the screen (`+0946A`); its palette, if it has
-    /// one and flags lack 10h, to the DAC (`+09B56`; with 20h faded to it, `+05E50`: its end).
+    /// one and flags lack 10h, to the DAC (`+09B56`; with 20h faded to it in 12 steps, `+05E50`).
     Picture(String, u16),
     /// A choice box's boxes drawn into the buffer (`+324BA`), each over the buffer kept under it (flags & 1).
     Choice(ChoiceBox),
@@ -76,7 +87,7 @@ pub enum Drawn {
     /// to the screen (`+09466`), the pointer taken off the buffer again (`+0541E`).
     PointerPoll(u16, u16),
     /// The screen kept (`+0A69E`: the buffer written to a file, DS:BA3D) and the palette (`+06E38`: the DAC's, into
-    /// DS:9A6E); the buffer read back (`+0A7A0`); the palette faded back to the one kept (`+05E3E`: its end).
+    /// DS:9A6E); the buffer read back (`+0A7A0`); the palette faded back to the one kept (`+05E3E` with 12 steps).
     KeepScreen,
     ScreenBack,
     PaletteBack,

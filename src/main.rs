@@ -33,6 +33,7 @@ mod commands;
 mod creation;
 mod creatures;
 mod drawn;
+mod transitions;
 mod editor;
 mod encounters;
 mod floor;
@@ -1848,12 +1849,18 @@ impl Arena {
         self.from_top(tick);
     }
 
-    /// A message box's waits (`clicks::message_box`) after its drawing (a `TextBox` and its copy): unanswered in the
-    /// pass, as a live play's are, it waits there (`Drawn::Wait`) for a `message` tick. True when it was answered.
+    /// A message box's waits (`clicks::message_box`) after its drawing (a `TextBox`, its dissolve and its copy):
+    /// unanswered in the pass, as a live play's are, it waits there (`Drawn::Wait`) for a `message` tick. True when it
+    /// was answered.
     pub(crate) fn message_wait(&mut self, tick: &Tick) -> bool {
         let answered = clicks::message_box(&mut self.mouse, &mut self.movement, tick);
-        let n = self.drawn.len();
-        let drawn = n >= 2 && matches!(self.drawn[n - 2], drawn::Drawn::TextBox { .. });
+        let drawn = matches!(
+            self.drawn
+                .iter()
+                .rev()
+                .find(|d| !matches!(d, drawn::Drawn::Copied | drawn::Drawn::Dissolve)),
+            Some(drawn::Drawn::TextBox { .. })
+        );
         if !answered && drawn {
             self.drawn.push(drawn::Drawn::Wait);
             self.message_waits = self.message_waits.saturating_add(1);
@@ -1869,24 +1876,28 @@ impl Arena {
         text: Vec<u8>,
         (font, tiles, colour): (u32, interface::Tiles, u8),
     ) {
-        self.drawn.extend([
-            drawn::Drawn::TextBox {
-                text,
-                flags: 0x4007,
-                clip: interface::SCREEN_CLIP,
-                padding: 5,
-                font,
-                tiles,
-                colour,
-            },
-            drawn::Drawn::Copied,
-        ]);
+        self.drawn.push(drawn::Drawn::TextBox {
+            text,
+            flags: 0x4007,
+            clip: interface::SCREEN_CLIP,
+            padding: 5,
+            font,
+            tiles,
+            colour,
+        });
+        self.dissolve();
+        self.drawn.push(drawn::Drawn::Copied);
         self.message_wait(tick);
-        self.drawn.extend([
-            drawn::Drawn::TextBoxEnd,
-            drawn::Drawn::Copied,
-            drawn::Drawn::Copied,
-        ]);
+        self.drawn.push(drawn::Drawn::TextBoxEnd);
+        self.dissolve();
+        self.drawn.extend([drawn::Drawn::Copied, drawn::Drawn::Copied]);
+    }
+
+    /// `+16937`: the buffer dissolved to the screen, unless `player_flags` & 2 (F4's pixelation off).
+    pub(crate) fn dissolve(&mut self) {
+        if self.player.flags & 2 == 0 {
+            self.drawn.push(drawn::Drawn::Dissolve);
+        }
     }
 
     /// A `message` tick: a message box answered (a key, a click), the click's button taken as let go (the box's
@@ -2335,9 +2346,11 @@ struct Scene<'a> {
     /// The sounds the pass started, a cinematic's narration's first.
     sounds: &'a [sound::Started],
     narrated: &'a [sound::Started],
-    /// A cinematic the pass played, its frames; the new game's story it showed.
+    /// A cinematic the pass played, its frames; the new game's story it showed, and whether a show plays on live
+    /// after the pass (its steps at ticks of their own).
     cinematic: Option<&'a cinematic::Cinematic>,
     story: Option<&'a story::Story>,
+    live_show: bool,
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
     /// The music driver's OPL writes in the pass.
@@ -2572,6 +2585,7 @@ impl rrc_runtime::present::Shows for Arena {
             narrated: &self.narrated,
             cinematic: self.cinematic.as_ref(),
             story: self.story.as_ref(),
+            live_show: self.live_story.is_some(),
             digital_checked: self.digital_checked,
             opl: &self.music_driver.opl,
         }
@@ -2662,8 +2676,13 @@ struct Screen {
     buffer: Vec<u8>,
     /// A cinematic's FLC as Arena's player plays it, and the DAC's colours while it shows.
     cinematic: Option<(flc_player::Player, Vec<u8>)>,
-    /// The story's FLC and the picture it shows, across live ticks.
-    story: Option<(Option<flc_player::Player>, rrc_runtime::present::Frame)>,
+    /// The story's FLC, across live ticks.
+    story: Option<flc_player::Player>,
+    /// The pictures the pass showed before its screen (Rrecreate D180, D205), as its drawing made them: a cinematic's,
+    /// a show's, a fade's steps and a dissolve's.
+    pending: Vec<rrc_runtime::present::Shown>,
+    /// The dissolve's generator (DS:4B8E, `+169A5`): the program's initial value until it is given or first used.
+    dissolve_seed: Option<u16>,
     /// The level's textures, and the MIF they are for.
     textures: Option<(Vec<u8>, textures::Textures)>,
     /// The camera the next pass draws from: the scene's as it begins; and the liquid seen then.
@@ -2718,56 +2737,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// The digitized sounds and the music's OPL3.
     const SOUND_DEVICES: &'static [&'static str] = &["pcm", "opl"];
 
-    /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
-    /// round's first, the callback's drawing (the text in DS:102C's font, DS:9288's colour 2Fh, centred on 160 from
-    /// y AAh, 10 apart; or its area cleared, rows A7h to C6h), shown for its time (the FLC's speed).
-    fn between(&mut self, _: &str, scene: &Scene, shown: &mut Vec<rrc_runtime::present::Shown>) {
-        if let Some(story) = scene.story {
-            self.story_shown(story, shown);
-        }
-        let Some(c) = scene.cinematic else { return };
-        if self.cinematic.is_none() {
-            let Some(player) = flc_player::Player::open(&c.flc) else {
-                unported("a cinematic's FLC that won't open");
-                return;
-            };
-            self.cinematic = Some((player, vec![0; 768]));
-        }
-        let Some((player, dac)) = self.cinematic.as_mut() else { return };
-        let font = interface::Font::named(interface::MENU_FONT);
-        let refreshes = (player.flc.speed * 70).div_ceil(1000).max(1);
-        for frame in &c.shown {
-            for &n in &frame.decoded {
-                player.decode(usize::from(n));
-            }
-            if frame.palette {
-                dac.clone_from(&player.palette);
-            }
-            match frame.draw {
-                cinematic::Draw::Lines { first, count } => {
-                    for i in 0..count {
-                        if let Some(line) = c.lines.get(usize::from(first + i)) {
-                            font.centred(&mut player.pixels, line, 0xA0, 0xAA + 10 * i, 0x2F);
-                        }
-                    }
-                }
-                cinematic::Draw::Cleared => {
-                    let (from, to) = (0xA7 * 320, ((0xA7 + 0x20) * 320).min(player.pixels.len()));
-                    player.pixels[from..to].fill(0);
-                }
-                cinematic::Draw::Nothing => {}
-            }
-            let picture = rrc_runtime::present::Frame {
-                width: player.flc.width,
-                height: player.flc.height,
-                palette: dac.clone(),
-                pixels: player.pixels.clone(),
-            };
-            shown.push(rrc_runtime::present::Shown { frame: picture, refreshes });
-        }
-        if c.ended {
-            self.cinematic = None;
-        }
+    /// The pictures the pass showed before its screen, as `draw` (or `start`) made them (Rrecreate D205).
+    fn between(&mut self, _: &str, _: &Scene, shown: &mut Vec<rrc_runtime::present::Shown>) {
+        shown.append(&mut self.pending);
     }
 
     /// The sounds the pass started, at their VOCs' rates; from power-on, the start-up's: a digital driver's
@@ -2815,6 +2787,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.text_blink = own["text_blink"]
             .as_u64()
             .ok_or("text_blink: not a number")? as u16;
+        // Not given (a start folder from before it was): the program's initial value.
+        self.dissolve_seed = own["dissolve_seed"].as_u64().map(|s| s as u16);
         self.near_depth = own["near_face_depth"]
             .as_i64()
             .ok_or("near_face_depth: not a number")? as i16;
@@ -2831,8 +2805,13 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         Ok(())
     }
 
-    /// From power-on, the start-up's pass drew the main menu; from a transplant, the screen is the original's.
-    fn start(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, _given: bool) {
+    /// From power-on, the start-up's pass showed the intro and drew the main menu; from a transplant, the screen is the
+    /// original's.
+    fn start(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, given: bool) {
+        self.pending.clear();
+        if !given {
+            self.shows(scene, frame);
+        }
         self.camera = Some(scene.camera);
         self.liquid = scene.sight.liquid;
         self.in_world = scene.stage == Stage::Game;
@@ -2841,30 +2820,35 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         }
     }
 
+    /// The pass's screen: what it drew before a show or a cinematic played (`Drawn::Show`), the show's pictures, then
+    /// the rest it drew (`draw_pass`).
+    fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        self.pending.clear();
+        let mut rest = scene.clone();
+        if let Some(at) = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Show)) {
+            self.records(&scene.drawn[..at], frame);
+            rest.drawn = &scene.drawn[at + 1..];
+        }
+        let scene = &rest;
+        self.shows(scene, frame);
+        // Played live, a show's step or a cinematic's frame at its own wait's tick (Rrecreate D176): its last picture
+        // is the tick's screen, the ones before it the pass's (a fade's steps); a tick of its wait that showed nothing
+        // new keeps the screen.
+        let live_show = scene.live_show && scene.story.is_some();
+        if live_show || (pass == "cinematic" && scene.cinematic.is_some_and(|c| !c.ended)) {
+            if let Some(last) = self.pending.pop() {
+                *frame = last.frame;
+            }
+            return;
+        }
+        self.draw_pass(pass, scene, frame);
+    }
+}
+
+impl Screen {
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
-    fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
-        // Played live, a show's step at its own wait's tick, as `between` draws it; a tick of its wait that showed
-        // nothing new keeps the screen.
-        if pass == "show" && scene.story.is_some() {
-            let mut shown = Vec::new();
-            if let Some(story) = scene.story {
-                self.story_shown(story, &mut shown);
-            }
-            if let Some(last) = shown.pop() {
-                *frame = last.frame;
-            }
-            return;
-        }
-        // Played live, a cinematic's frame at its own wait's tick (Rrecreate D176), the pictures `between` makes.
-        if pass == "cinematic" && scene.cinematic.is_some_and(|c| !c.ended) {
-            let mut shown = Vec::new();
-            self.between(pass, scene, &mut shown);
-            if let Some(last) = shown.pop() {
-                *frame = last.frame;
-            }
-            return;
-        }
+    fn draw_pass(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
         // No cinematic plays on: its player let go.
         self.cinematic = None;
         // A message box answered: what its pass drew after it.
@@ -2902,7 +2886,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             }
             first.drawn = &[];
             self.liquid = first.sight.liquid;
-            self.draw("play", &first, frame);
+            self.draw_pass("play", &first, frame);
             return;
         }
         // A screen's poll (`wait_for_click`): the pointer drawn at the mouse (+077EC), the buffer the screen drew
@@ -3236,28 +3220,91 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
 }
 
 impl Screen {
-    /// A show's pictures (`story.rs`: the start-up's intro, the new game's story): an FLC's frames as Arena's player
-    /// decodes them, the first with its palette; each picture drawn into the buffer with its palette (`+0582C`),
-    /// faded or dissolved to the screen (`+16937`, `+0946A`: the buffer at their end); the palette black. Each shown
-    /// for its time: a frame the FLC's (the first less, the last less than a refresh when a picture follows at
-    /// once), a picture its retraces.
-    fn story_shown(&mut self, story: &story::Story, shown: &mut Vec<rrc_runtime::present::Shown>) {
+    /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
+    /// round's first, the callback's drawing (the text in DS:102C's font, DS:9288's colour 2Fh, centred on 160 from
+    /// y AAh, 10 apart; or its area cleared, rows A7h to C6h), shown for its time (the FLC's speed).
+    fn cinematic_shown(&mut self, c: &cinematic::Cinematic) {
+        if self.cinematic.is_none() {
+            let Some(player) = flc_player::Player::open(&c.flc) else {
+                unported("a cinematic's FLC that won't open");
+                return;
+            };
+            self.cinematic = Some((player, vec![0; 768]));
+        }
+        let Some((player, dac)) = self.cinematic.as_mut() else { return };
+        let font = interface::Font::named(interface::MENU_FONT);
+        let refreshes = (player.flc.speed * 70).div_ceil(1000).max(1);
+        for frame in &c.shown {
+            for &n in &frame.decoded {
+                player.decode(usize::from(n));
+            }
+            if frame.palette {
+                dac.clone_from(&player.palette);
+            }
+            match frame.draw {
+                cinematic::Draw::Lines { first, count } => {
+                    for i in 0..count {
+                        if let Some(line) = c.lines.get(usize::from(first + i)) {
+                            font.centred(&mut player.pixels, line, 0xA0, 0xAA + 10 * i, 0x2F);
+                        }
+                    }
+                }
+                cinematic::Draw::Cleared => {
+                    let (from, to) = (0xA7 * 320, ((0xA7 + 0x20) * 320).min(player.pixels.len()));
+                    player.pixels[from..to].fill(0);
+                }
+                cinematic::Draw::Nothing => {}
+            }
+            let picture = rrc_runtime::present::Frame {
+                width: player.flc.width,
+                height: player.flc.height,
+                palette: dac.clone(),
+                pixels: player.pixels.clone(),
+            };
+            self.pending.push(rrc_runtime::present::Shown { frame: picture, refreshes });
+        }
+        if c.ended {
+            self.cinematic = None;
+        }
+    }
+
+    /// What the pass showed before its drawing: the story's steps, the screen as they left it; a cinematic's frames.
+    fn shows(&mut self, scene: &Scene, screen: &mut rrc_runtime::present::Frame) {
+        if let Some(story) = scene.story {
+            let mut shown = std::mem::take(&mut self.pending);
+            self.story_shown(story, &mut shown, screen);
+            self.pending = shown;
+        }
+        if let Some(c) = scene.cinematic {
+            self.cinematic_shown(c);
+        }
+    }
+
+    /// A show's pictures (`story.rs`: the start-up's intro, the new game's story), over the screen as it was: an
+    /// FLC's frames as Arena's player decodes them, the first with its palette; a picture faded in, or drawn into
+    /// the buffer with its palette (`+0582C`) and dissolved to the screen (`+16937`, then `+0946A`); the palette
+    /// faded to black. Each shown for its time: a frame the FLC's (the first less, the last less than a refresh when
+    /// a picture follows at once), a fade's and a dissolve's steps theirs, a picture its retraces.
+    fn story_shown(
+        &mut self,
+        story: &story::Story,
+        shown: &mut Vec<rrc_runtime::present::Shown>,
+        screen: &mut rrc_runtime::present::Frame,
+    ) {
         // The start-up's intro comes before any screen sized the buffer.
         if self.buffer.len() < view::WIDTH * 200 {
             self.buffer.resize(view::WIDTH * 200, 0);
         }
-        if matches!(story.shown.first(), Some(story::Step::Flc { frame: 0, .. })) || self.story.is_none() {
-            self.story = Some((None, rrc_runtime::present::Frame::new(320, 200)));
-        }
-        let Some((mut player, mut picture)) = self.story.take() else { return };
+        let mut player = self.story.take();
+        let mut picture = screen.clone();
         for (i, step) in story.shown.iter().enumerate() {
             // The FLC's last frame, a picture read and dissolved over it at once: less than a refresh (Rrecreate D181).
             let fleeting = matches!(story.shown.get(i + 1), Some(story::Step::Picture(..)));
             match step {
-                // +16EF6: the palette faded to black over the screen, its end shown for about a refresh (Rrecreate
-                // D181), then the buffer cleared and copied to the screen (+16F19).
+                // +16EF6: the palette faded to black over the screen in 8 steps, its end shown for about a refresh
+                // (Rrecreate D181), then the buffer cleared and copied to the screen (+16F19).
                 story::Step::Black => {
-                    picture.palette.fill(0);
+                    transitions::fade(&mut picture, &[0; 768], 8, shown);
                     shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: 0 });
                     self.buffer.fill(0);
                     picture.pixels.fill(0);
@@ -3292,13 +3339,38 @@ impl Screen {
                     };
                     shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes });
                 }
-                story::Step::Picture(name, retraces) => {
-                    interface::picture(&mut self.buffer, &mut picture, name, 0x40);
+                // +05828, +09466: drawn into the buffer and copied, its palette faded in (+05E3E with 12 steps).
+                story::Step::Faded(name, retraces) => {
+                    interface::picture(&mut self.buffer, &mut picture, name, 0x50);
+                    if let Some(target) = interface::img_palette(textures::picture(name)) {
+                        transitions::fade(&mut picture, target, 12, shown);
+                    }
+                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: u32::from(*retraces) });
+                }
+                // +01393: drawn into the buffer (+0742C, +0582C), dissolved (+16937) and copied (+0946A).
+                story::Step::Picture(name, retraces, dissolved) => {
+                    interface::picture(&mut self.buffer, &mut picture, name, 0);
+                    if *dissolved {
+                        let mut seed = self.seed();
+                        transitions::dissolve(&mut picture, &self.buffer, &mut seed, shown);
+                        self.dissolve_seed = Some(seed);
+                    }
+                    let n = picture.pixels.len().min(self.buffer.len());
+                    picture.pixels[..n].copy_from_slice(&self.buffer[..n]);
                     shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: u32::from(*retraces) });
                 }
             }
         }
-        self.story = Some((player, picture));
+        self.story = player;
+        *screen = picture;
+    }
+
+    /// The dissolve's generator (DS:4B8E): the program's initial value until it was given or used.
+    fn seed(&mut self) -> u16 {
+        *self.dissolve_seed.get_or_insert_with(|| {
+            let bytes = rrc_runtime::original::program().bytes(0x3BA00 + 0x4B8E, 2);
+            u16::from_le_bytes([bytes[0], bytes[1]])
+        })
     }
 
     /// The main menu's round (`+010C9`): its picture copied to the screen (`+056CC` with 40h). The sync point is
@@ -3460,12 +3532,31 @@ impl Screen {
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
             }
             Drawn::Arrow => self.text_blink = 0,
+            Drawn::Show => {}
             Drawn::Black => frame.palette.fill(0),
+            Drawn::Darkened => {
+                transitions::fade(frame, &[0; 768], 8, &mut self.pending);
+                self.buffer.fill(0);
+                frame.pixels.fill(0);
+            }
+            Drawn::FadedOut(steps) => transitions::fade(frame, &[0; 768], *steps, &mut self.pending),
+            Drawn::Dissolve => {
+                let mut seed = self.seed();
+                transitions::dissolve(frame, &self.buffer, &mut seed, &mut self.pending);
+                self.dissolve_seed = Some(seed);
+            }
             Drawn::Cleared => self.buffer.fill(0),
             Drawn::Copied => frame.pixels[..n].copy_from_slice(&self.buffer[..n]),
             Drawn::PointerOff => self
                 .screen_pointer
                 .take_off_from(&mut self.buffer, &mut frame.pixels),
+            // With 20h (and its palette), faded to it in 12 steps (+056CC's +05E50).
+            Drawn::Picture(name, flags) if flags & 0x30 == 0x20 => {
+                interface::picture(&mut self.buffer, frame, name, flags | 0x10);
+                if let Some(target) = interface::img_palette(textures::picture(name)) {
+                    transitions::fade(frame, target, 12, &mut self.pending);
+                }
+            }
             Drawn::Picture(name, flags) => {
                 interface::picture(&mut self.buffer, frame, name, *flags);
             }
@@ -3497,8 +3588,7 @@ impl Screen {
             }
             Drawn::PaletteBack => {
                 if let Some((_, palette)) = self.screen_kept.take() {
-                    let n = palette.len().min(frame.palette.len());
-                    frame.palette[..n].copy_from_slice(&palette[..n]);
+                    transitions::fade(frame, &palette, 12, &mut self.pending);
                 }
             }
             Drawn::Lines { colour, lines } => {

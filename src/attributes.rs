@@ -49,34 +49,17 @@ const NAME: usize = 0x01AD;
 /// The race's text's lines (DS:137E 28h, `+1633F`).
 const RACE_LINE: usize = 0x28;
 
-/// `+1431E`'s text from the template's (`+1BCB4`, its key's line left out): its line feeds spaces (`+1631F`), broken
-/// at a space into lines of 28h at most (`+1633F`: a line feed for the space), after DS:3EAA's 13h bytes ("Know ye
-/// this also:" and a CR), the line feeds CRs, and a CR at its end.
+/// `+1431E`'s text: the template's (`+1BCB4` with AX 2 and DS:137E 28h: filtered, its spaces squeezed, in lines of 28h,
+/// `cinematic::template_text`), its line feeds spaces (`+1631F`), broken into lines of 28h again (`+1633F`), after
+/// DS:3EAA's 13h bytes ("Know ye this also:" and a CR), the line feeds CRs, and a CR at its end.
 fn race_text(template: &[u8]) -> Vec<u8> {
-    let start = template
-        .iter()
-        .position(|&b| b != b'\r' && b != b'\n')
-        .unwrap_or(template.len());
-    let mut text: Vec<u8> = template[start..]
-        .iter()
-        .map(|&b| if b == b'\n' { b' ' } else { b })
-        .collect();
-    while text.last().is_some_and(|&b| b == b' ' || b == b'\r') {
-        text.pop();
-    }
-    // +1633F: from the start, past 28h characters back to a space, made a line feed; on from after it.
-    let mut at = 0;
-    while text.len() - at > RACE_LINE {
-        let mut i = at + RACE_LINE;
-        while i > at && text[i] != b' ' {
-            i -= 1;
+    let mut text = crate::cinematic::template_text(template, b"", RACE_LINE);
+    for b in &mut text {
+        if *b == b'\n' {
+            *b = b' ';
         }
-        if i == at {
-            break;
-        }
-        text[i] = b'\n';
-        at = i + 1;
     }
+    crate::cinematic::break_lines(&mut text, RACE_LINE);
     let mut out = rrc_runtime::original::program()
         .bytes(RACE_HEAD, 0x13)
         .to_vec();
@@ -207,7 +190,7 @@ impl Arena {
             Drawn::Picture(body, 0x54),
             Drawn::KeepHead,
             Drawn::Cleared,
-            Drawn::Black,
+            Drawn::Darkened,
         ]);
         self.weapon.r#type = 9;
         self.roll_attributes(tick);

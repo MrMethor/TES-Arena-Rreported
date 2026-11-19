@@ -712,6 +712,10 @@ at = "text_blink"
 field = "bar_pointer_shown"
 at = "bar_pointer_shown"
 
+[[present]]
+field = "dissolve_seed"
+at = "dissolve_seed"
+
 [[map]]
 field = "message.timer"
 at = "message_timer"

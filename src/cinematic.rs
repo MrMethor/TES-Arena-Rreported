@@ -158,11 +158,16 @@ impl Cinematic {
     }
 }
 
-/// `+1BCB4`'s text with AX 2, a cinematic's: the variant through `+1BF83` (carriage returns dropped, a line feed a
-/// space, a space dropped before any character or before another, letters, digits, `%` and `!.?',_-:` kept, the rest
-/// dropped), its `%pcf` the character's first name (`+2DA2A`), runs of spaces squeezed (`+1BE99`: two or three one),
-/// then broken into lines of 60 at most (`+1633F`, with DS:137E 0 made 3Ch): a line feed for the space before.
+/// `+1BCB4`'s text with AX 2, a cinematic's: lines of 60 at most (DS:137E 0, made 3Ch: `template_text`).
 pub fn text(variant: &[u8], first_name: &[u8]) -> Vec<u8> {
+    template_text(variant, first_name, 0x3C)
+}
+
+/// `+1BCB4`'s text with AX 2: the variant through `+1BF83` (carriage returns dropped, a line feed a space, a space
+/// dropped before any character or before another, letters, digits, `%` and `!.?',_-:` kept, the rest dropped), its
+/// `%pcf` the character's first name (`+2DA2A`), runs of spaces squeezed (`+1BE99`: two or three one), then broken
+/// into lines of DS:137E's `width` at most (`+1633F`: `break_lines`).
+pub fn template_text(variant: &[u8], first_name: &[u8], width: usize) -> Vec<u8> {
     let mut kept: Vec<u8> = Vec::new();
     for (i, &b) in variant.iter().enumerate() {
         if b == 0 {
@@ -212,21 +217,24 @@ pub fn text(variant: &[u8], first_name: &[u8]) -> Vec<u8> {
         squeezed.push(filled[at]);
         at += 1;
     }
-    // +1633F: while more than 60 are left, back from 60 on to a space, which ends the line.
-    const WIDTH: usize = 0x3C;
+    break_lines(&mut squeezed, width);
+    squeezed
+}
+
+/// `+1633F`: while more than `width` are left, back from `width` on to a space, which ends the line (a line feed).
+pub fn break_lines(text: &mut [u8], width: usize) {
     let mut start = 0;
-    while squeezed.len() - start > WIDTH {
-        let mut i = start + WIDTH;
-        while i > start && squeezed[i] != b' ' {
+    while text.len() - start > width {
+        let mut i = start + width;
+        while i > start && text[i] != b' ' {
             i -= 1;
         }
-        if squeezed[i] != b' ' {
+        if text[i] != b' ' {
             break;
         }
-        squeezed[i] = b'\n';
+        text[i] = b'\n';
         start = i + 1;
     }
-    squeezed
 }
 
 #[cfg(test)]

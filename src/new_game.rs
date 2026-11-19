@@ -99,6 +99,8 @@ impl Arena {
         let text = self.template_variant(key);
         self.music_driver.stop_song();
         self.music_driver.start_song(&crate::music::name_at(song), self.settings.music_volume);
+        // The FLC plays after what the pass drew so far (the creation's end: the palette black).
+        self.drawn.push(crate::drawn::Drawn::Show);
         // +23040: the FLC with its callback, frame by frame as the run went (the driver's polls, the chunks after).
         let first_name: Vec<u8> = (0x01AD..)
             .map(|at| self.saved.engine_byte(at))
@@ -142,12 +144,13 @@ impl Arena {
         let Some(mut live) = self.live_cinematic.take() else { return };
         let queue = tick.inputs.bytes("key_queue");
         let key = queue.get(0x6A..0x6C).is_some_and(|w| w != [0, 0]);
+        // What this tick shows: no frame when a key ended it.
+        live.cinematic.shown.clear();
         if !key {
             let playing = tick.inputs.calls("sample_status").first().is_some_and(|c| c.get("ax") == 2);
             // +065E0: update_mouse (move_buttons), which the callback tests.
             self.mouse.update(&mut self.movement.buttons, tick);
             let held = self.movement.buttons & 3 != 0;
-            live.cinematic.shown.clear();
             live.cinematic.frame(!playing, held, &mut self.narrated);
         }
         if key || live.cinematic.ended {

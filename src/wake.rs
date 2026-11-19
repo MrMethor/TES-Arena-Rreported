@@ -565,7 +565,15 @@ impl Waking<'_> {
                     continue;
                 }
                 let at = usize::from(key >> 1);
-                if self.map[at] != 0 || self.floor[at] >= self.level.floor_limit {
+                let (Some(&wall), Some(&floor)) = (self.map.get(at), self.floor.get(at)) else {
+                    // Past the level's 128 rows, +026DC reads whatever memory follows the map's and the floor's 32 KB
+                    // (quirk `free_cell_past_the_map`), which the port doesn't hold: the fix's way either way.
+                    if rrc_runtime::keeps("free_cell_past_the_map") {
+                        unported("a free cell past the level's 128 rows: what +026DC reads past the map and the floor");
+                    }
+                    continue;
+                };
+                if wall != 0 || floor >= self.level.floor_limit {
                     continue;
                 }
                 return (x, y, key);

@@ -143,6 +143,46 @@ session = "keys"
 run = "a6a77cd118c665a0e3a68826b7b2dcef81dc7ae677cf9b609f83426088574038"
 
 [[ran]]
+session = "live-20261118-1952"
+run = "0f1f7388a8fc0e4feb224fbed0886301418e9fa1b5e54179cd4d3b447908aae8"
+
+[[ran]]
+session = "live-20261118-2215"
+run = "11dcd0f260350312b1d74468ba74b589d40e787cf6d9798ee000e187dcb959bc"
+
+[[ran]]
+session = "live-20261118-2250"
+run = "51dfb29ad4ac837021850d9bd8bde806a6053d2a6be269de1272fed5e1fb4df8"
+
+[[ran]]
+session = "live-20261119-0020"
+run = "698ae4f27c7c815c452827f4eb3e583585623896faec4e213360c234a73c2ad1"
+
+[[ran]]
+session = "live-20261119-0041"
+run = "fe060f857428f3b0bb7a90d81cbdb92a9cc06c2df83755489f562c60e8c801cb"
+
+[[ran]]
+session = "live-20261119-0047"
+run = "335ec201b7835aff88dc83a2400c14911dbb382feea51ecd22d5f500a2db904c"
+
+[[ran]]
+session = "live-20261119-0106"
+run = "183697fc19ea87e1905fbf65953e882bf620b991dd93de48f74c18a90cddb053"
+
+[[ran]]
+session = "live-20261119-0141"
+run = "2ba18204b43ea47debebc1bd4703c4a47ba29ac2f1c517c1913924b215fcfb10"
+
+[[ran]]
+session = "live-20261119-0153"
+run = "b2de4ab8f5f9a6db6f1d38c91a3201aed34e8d5295961b029fd1ae5d3b2e7f64"
+
+[[ran]]
+session = "live-20261119-0200"
+run = "03749dffa424f93af947a7f7b15b4b7b419be5912ee2a480c79588e7748ca5f0"
+
+[[ran]]
 session = "lock"
 run = "00007c0b0bd5dfba8242b998e54da644e966ace8a8fca9c278fc056c30135fe2"
 
@@ -310,6 +350,25 @@ sessions = [
     "rest",
     "saveload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0153",
+    "live-20261119-0200",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -327,6 +386,25 @@ sessions = [
     "rest",
     "saveload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0153",
+    "live-20261119-0200",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -339,6 +417,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -353,7 +440,31 @@ sessions = [
     "mainload",
     "rest",
     "saveload",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+01AF9"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = ["live-20261119-0141"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+01B0A"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["live-20261119-0141"]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -361,7 +472,10 @@ provenance = "agent"
 at = "ACD.EXE+02D47"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
-sessions = ["automap"]
+sessions = [
+    "automap",
+    "live-20261118-2215",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
 
@@ -369,7 +483,10 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+02ED1"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
-sessions = ["automap"]
+sessions = [
+    "automap",
+    "live-20261118-2215",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
 
@@ -384,6 +501,16 @@ sessions = [
     "logbook",
     "mainload",
     "sheet",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -396,6 +523,16 @@ sessions = [
     "a-16",
     "cell",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -408,6 +545,16 @@ sessions = [
     "a-16",
     "cell",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -420,6 +567,16 @@ sessions = [
     "a-16",
     "cell",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -432,6 +589,16 @@ sessions = [
     "a-16",
     "cell",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -443,6 +610,8 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
 sessions = [
     "healed",
     "rest",
+    "live-20261119-0141",
+    "live-20261119-0153",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -454,6 +623,8 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
 sessions = [
     "healed",
     "rest",
+    "live-20261119-0141",
+    "live-20261119-0153",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -465,6 +636,8 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 2"
 sessions = [
     "healed",
     "rest",
+    "live-20261119-0141",
+    "live-20261119-0153",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -482,6 +655,23 @@ sessions = [
     "rest",
     "saveload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0153",
+    "live-20261119-0200",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -490,7 +680,12 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+06E75"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 258 261 264 267 270 273 276 279"
-sessions = ["saveload"]
+sessions = [
+    "saveload",
+    "live-20261118-1952",
+    "live-20261119-0153",
+    "live-20261119-0200",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
 
@@ -498,7 +693,12 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+06E77"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 259 262 265 268 271 274 277"
-sessions = ["saveload"]
+sessions = [
+    "saveload",
+    "live-20261118-1952",
+    "live-20261119-0153",
+    "live-20261119-0200",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
 
@@ -506,7 +706,12 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+06E79"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 257 260 263 266 269 272 275 278"
-sessions = ["saveload"]
+sessions = [
+    "saveload",
+    "live-20261118-1952",
+    "live-20261119-0153",
+    "live-20261119-0200",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
 
@@ -517,6 +722,10 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
 sessions = [
     "cell",
     "sheet",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0141",
+    "live-20261119-0153",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -529,6 +738,15 @@ sessions = [
     "cell",
     "mainload",
     "sheet",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -541,6 +759,15 @@ sessions = [
     "cell",
     "mainload",
     "sheet",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -556,6 +783,8 @@ sessions = [
     "logbook",
     "rest",
     "saveload",
+    "live-20261118-1952",
+    "live-20261119-0020",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -564,7 +793,11 @@ provenance = "agent"
 at = "ACD.EXE+0778E"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -579,6 +812,14 @@ sessions = [
     "logbook",
     "mainload",
     "sheet",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -635,6 +876,8 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261119-0047",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -691,6 +934,8 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261119-0047",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -747,6 +992,8 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261119-0047",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -803,6 +1050,8 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261119-0047",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -859,6 +1108,8 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261119-0047",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -915,6 +1166,8 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261119-0047",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -971,6 +1224,8 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261119-0047",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1027,6 +1282,8 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261119-0047",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1039,6 +1296,13 @@ sessions = [
     "cell",
     "dungeon",
     "pass",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1051,6 +1315,13 @@ sessions = [
     "cell",
     "dungeon",
     "pass",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1107,6 +1378,13 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1163,6 +1441,13 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1209,6 +1494,12 @@ sessions = [
     "t-53",
     "t-8",
     "travel",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1255,6 +1546,12 @@ sessions = [
     "t-53",
     "t-8",
     "travel",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1296,6 +1593,12 @@ sessions = [
     "status",
     "strike",
     "travel",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1352,6 +1655,13 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1408,6 +1718,13 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1464,6 +1781,13 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1520,6 +1844,13 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1576,6 +1907,13 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1632,6 +1970,13 @@ sessions = [
     "t-8",
     "travel",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1643,6 +1988,11 @@ what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 274 296 297 299 303 3
 sessions = [
     "cell",
     "dungeon",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1684,6 +2034,9 @@ sessions = [
     "pass",
     "rest",
     "strike",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1725,6 +2078,9 @@ sessions = [
     "pass",
     "rest",
     "strike",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1766,6 +2122,9 @@ sessions = [
     "pass",
     "rest",
     "strike",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1807,6 +2166,9 @@ sessions = [
     "pass",
     "rest",
     "strike",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1848,6 +2210,9 @@ sessions = [
     "pass",
     "rest",
     "strike",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1889,6 +2254,9 @@ sessions = [
     "pass",
     "rest",
     "strike",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1930,6 +2298,9 @@ sessions = [
     "pass",
     "rest",
     "strike",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1971,6 +2342,9 @@ sessions = [
     "pass",
     "rest",
     "strike",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -1992,6 +2366,15 @@ sessions = [
     "sheet",
     "status",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2013,6 +2396,15 @@ sessions = [
     "sheet",
     "status",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2062,6 +2454,15 @@ sessions = [
     "status",
     "strike",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2111,6 +2512,15 @@ sessions = [
     "status",
     "strike",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2160,6 +2570,15 @@ sessions = [
     "status",
     "strike",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2209,6 +2628,15 @@ sessions = [
     "status",
     "strike",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2258,6 +2686,15 @@ sessions = [
     "status",
     "strike",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2307,6 +2744,15 @@ sessions = [
     "status",
     "strike",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2356,6 +2802,15 @@ sessions = [
     "status",
     "strike",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2373,6 +2828,13 @@ sessions = [
     "sheet",
     "status",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2394,6 +2856,15 @@ sessions = [
     "sheet",
     "status",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2415,6 +2886,15 @@ sessions = [
     "sheet",
     "status",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2435,6 +2915,15 @@ sessions = [
     "sheet",
     "status",
     "travel",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2451,6 +2940,9 @@ sessions = [
     "spellbook",
     "t-53",
     "t-8",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2462,6 +2954,9 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
 sessions = [
     "cell",
     "status",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2473,6 +2968,9 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
 sessions = [
     "cell",
     "status",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0141",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2481,7 +2979,11 @@ provenance = "agent"
 at = "ACD.EXE+09534"
 kind = "uninit"
 what = "12 bytes from ACD.EXE+5FD44"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: +094F2 copies the off-screen buffer to the screen and 12 bytes of the creation screen's were never drawn; they read 0 here and in the port's buffer, and cell's frames match there"
 provenance = "agent:claude-opus-5-5"
 
@@ -2493,6 +2995,8 @@ sessions = [
     "cell",
     "t-53",
     "t-8",
+    "live-20261118-1952",
+    "live-20261119-0020",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2508,6 +3012,16 @@ sessions = [
     "logbook",
     "mainload",
     "sheet",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2523,6 +3037,16 @@ sessions = [
     "logbook",
     "mainload",
     "sheet",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2538,6 +3062,16 @@ sessions = [
     "logbook",
     "mainload",
     "sheet",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2550,6 +3084,16 @@ sessions = [
     "a-16",
     "cell",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2562,9 +3106,26 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
+
+[[suspect]]
+at = "ACD.EXE+09C5A"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = ["live-20261119-0020"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09CA5"
@@ -2598,6 +3159,18 @@ sessions = [
     "t-19",
     "t-31",
     "t-53",
+    "live-20261118-1952",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: strcpy into another string just before level_file_name; it ends 3 bytes short of it"
 provenance = "agent:claude-opus-5-5"
@@ -2610,6 +3183,11 @@ sessions = [
     "cell",
     "saveload",
     "status",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2648,6 +3226,15 @@ sessions = [
     "t-19",
     "t-31",
     "t-53",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2696,7 +3283,11 @@ provenance = "agent"
 at = "ACD.EXE+0A6E3"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
-sessions = ["sheet"]
+sessions = [
+    "sheet",
+    "live-20261118-1952",
+    "live-20261119-0141",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
 
@@ -2715,6 +3306,14 @@ sessions = [
     "pot-c",
     "spellbook",
     "use",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -2734,6 +3333,14 @@ sessions = [
     "pot-c",
     "spellbook",
     "use",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -2753,6 +3360,14 @@ sessions = [
     "pot-c",
     "spellbook",
     "use",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -2820,6 +3435,15 @@ sessions = [
     "travel",
     "use",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2846,6 +3470,15 @@ sessions = [
     "rest",
     "spellbook",
     "use",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2872,6 +3505,15 @@ sessions = [
     "rest",
     "spellbook",
     "use",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2898,6 +3540,15 @@ sessions = [
     "rest",
     "spellbook",
     "use",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2909,6 +3560,14 @@ what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 270 271 290 291 302 3
 sessions = [
     "cell",
     "dungeon",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2920,6 +3579,14 @@ what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 298 299 300 301 302 3
 sessions = [
     "cell",
     "dungeon",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2931,6 +3598,14 @@ what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 266 267 268 269 300 3
 sessions = [
     "cell",
     "dungeon",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2945,6 +3620,15 @@ sessions = [
     "healed",
     "keys",
     "rest",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2959,6 +3643,15 @@ sessions = [
     "healed",
     "keys",
     "rest",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -2967,7 +3660,14 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+0BD35"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 262 263 268 269 276 277 294 295"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0141",
+    "live-20261119-0153",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
 
@@ -2993,6 +3693,15 @@ sessions = [
     "rest",
     "spellbook",
     "use",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3005,6 +3714,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3017,6 +3735,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3029,6 +3756,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3041,6 +3777,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3053,6 +3798,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3065,6 +3819,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3132,6 +3895,15 @@ sessions = [
     "travel",
     "use",
     "w-3",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: clear_pass_tables clears its own table of 128 at DS:D43C; flat_pictures' named 1028 bytes is too long (at most 158 flats, flat_records' 790 bytes), not an overrun"
 provenance = "agent:claude-opus-5-5"
@@ -3151,6 +3923,14 @@ sessions = [
     "pot-c",
     "spellbook",
     "use",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -3170,6 +3950,14 @@ sessions = [
     "pot-c",
     "spellbook",
     "use",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the view's lights are one table from DS:C3DE, the camera's first; near_lights is named from its second entry"
 provenance = "agent:claude-opus-5-5"
@@ -3255,6 +4043,24 @@ sessions = [
     "mainload",
     "saveload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0153",
+    "live-20261119-0200",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: read_inf's clear of the level's tables runs on past level_flat_kinds on purpose: a sweep"
 provenance = "agent:claude-opus-5-5"
@@ -3266,6 +4072,8 @@ what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 290 304 318"
 sessions = [
     "cell",
     "saveload",
+    "live-20261118-1952",
+    "live-20261119-0020",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3278,6 +4086,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3290,6 +4107,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3302,6 +4128,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3310,7 +4145,11 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+1405A"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3318,7 +4157,11 @@ provenance = "agent"
 at = "ACD.EXE+140A4"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3326,15 +4169,38 @@ provenance = "agent"
 at = "ACD.EXE+14399"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+14E69"
+kind = "past"
+what = "random_seed (ACD.EXE+44BF6, 4 bytes): offsets 4 5"
+sessions = ["live-20261119-0141"]
+verdict = "changes nothing: +14E69 pushes DS:91F6..91FB as two dwords (random_seed and the word after it, which no code reads or writes) and +14EF9 pops them back: the word after the seed is as it was"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+14EF9"
+kind = "past"
+what = "random_seed (ACD.EXE+44BF6, 4 bytes): offsets 4 5"
+sessions = ["live-20261119-0141"]
+verdict = "changes nothing: +14E69 pushes DS:91F6..91FB as two dwords (random_seed and the word after it, which no code reads or writes) and +14EF9 pops them back: the word after the seed is as it was"
 provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+16167"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
-sessions = ["rest"]
+sessions = [
+    "rest",
+    "live-20261119-0141",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3342,7 +4208,10 @@ provenance = "agent"
 at = "ACD.EXE+1618E"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
-sessions = ["rest"]
+sessions = [
+    "rest",
+    "live-20261119-0141",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3350,7 +4219,11 @@ provenance = "agent"
 at = "ACD.EXE+1632B"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3358,7 +4231,11 @@ provenance = "agent"
 at = "ACD.EXE+16330"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3393,6 +4270,15 @@ sessions = [
     "t-19",
     "t-31",
     "t-53",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3401,7 +4287,11 @@ provenance = "agent"
 at = "ACD.EXE+175A6"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3409,7 +4299,11 @@ provenance = "agent"
 at = "ACD.EXE+175E8"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3439,8 +4333,23 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+1BC49"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
-sessions = ["sheet"]
+sessions = [
+    "sheet",
+    "live-20261118-1952",
+    "live-20261119-0141",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+22DED"
+kind = "past"
+what = "view_flat_look (ACD.EXE+491EC, 1 byte): offsets -2 -1 1 2"
+sessions = [
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
+verdict = "not a bug: +22DBB copies DS:D7DE's 1Ch-byte record whole to picked (DS:3D96); view_flat_look names only its +0Eh: the record's other bytes"
 provenance = "agent"
 
 [[suspect]]
@@ -3451,6 +4360,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3463,6 +4381,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3475,6 +4402,15 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -3483,7 +4419,16 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+23E68"
 kind = "uninit"
 what = "96 bytes from ACD.EXE+4FA02"
-sessions = ["mainload"]
+sessions = [
+    "mainload",
+    "live-20261118-2215",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
+]
 verdict = "changes nothing: what AIL's call 85h is handed from the wrong segment (+23E5B): the sound driver's alone; the port plays the sample from its file"
 provenance = "agent"
 
@@ -3499,7 +4444,12 @@ provenance = "agent:claude-opus-5-5"
 at = "ACD.EXE+2603F"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["saveload"]
+sessions = [
+    "saveload",
+    "live-20261118-1952",
+    "live-20261119-0153",
+    "live-20261119-0200",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3507,7 +4457,12 @@ provenance = "agent"
 at = "ACD.EXE+2609F"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["saveload"]
+sessions = [
+    "saveload",
+    "live-20261118-1952",
+    "live-20261119-0153",
+    "live-20261119-0200",
+]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
@@ -3519,6 +4474,16 @@ sessions = [
     "cell",
     "mainload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3530,6 +4495,14 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
 sessions = [
     "mainload",
     "saveload",
+    "live-20261118-2215",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3545,9 +4518,19 @@ sessions = [
     "healed",
     "saveload",
     "saveload",
+    "live-20261118-1952",
+    "live-20261118-1952",
 ]
 verdict = "not a bug: reads the whole of a file's name around its number; game_number_text names only the number"
 provenance = "agent:claude-opus-5-5"
+
+[[suspect]]
+at = "ACD.EXE+26C91"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1"
+sessions = ["live-20261119-0141"]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+2A334"
@@ -3564,7 +4547,11 @@ provenance = "agent"
 at = "ACD.EXE+31A71"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
-sessions = ["cell"]
+sessions = [
+    "cell",
+    "live-20261118-1952",
+    "live-20261119-0020",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
 
@@ -3575,6 +4562,16 @@ what = "659 bytes from ACD.EXE+2AB8E"
 sessions = [
     "cell",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent:claude-opus-5-5"
@@ -3586,6 +4583,16 @@ what = "pointer_under (ACD.EXE+4A7B0, 256 bytes): offsets 319"
 sessions = [
     "cell",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent:claude-opus-5-5"
@@ -3599,6 +4606,26 @@ sessions = [
     "cell",
     "mainload",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0153",
+    "live-20261119-0200",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent:claude-opus-5-5"
@@ -3610,6 +4637,16 @@ what = "game_number_text (ACD.EXE+4370D, 2 bytes): offsets -1"
 sessions = [
     "cell",
     "mainload",
+    "live-20261118-1952",
+    "live-20261118-2215",
+    "live-20261118-2250",
+    "live-20261119-0020",
+    "live-20261119-0041",
+    "live-20261119-0047",
+    "live-20261119-0106",
+    "live-20261119-0141",
+    "live-20261119-0153",
+    "live-20261119-0200",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent:claude-opus-5-5"

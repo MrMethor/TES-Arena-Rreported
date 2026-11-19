@@ -54,11 +54,11 @@ impl Arena {
         };
         self.automap_clamp(&mut automap);
         self.automap = Some(automap);
-        // The screen kept (+0A69E) and the palette (+06E3C), the palette faded to black (+05E3E: its end); the map
-        // drawn (+02F10), the buffer copied (+0946A) and the palette faded to the picture's (+05E3E).
-        self.drawn.extend([Drawn::KeepScreen, Drawn::Black]);
+        // The screen kept (+0A69E) and the palette (+06E3C), the palette faded to black (+05E3E, 12 steps); the map
+        // drawn (+02F10), the buffer copied (+0946A) and the palette faded to the picture's (+05E3E, 12 steps).
+        self.drawn.extend([Drawn::KeepScreen, Drawn::FadedOut(12)]);
         self.draw_automap();
-        self.drawn.extend([Drawn::Copied, Drawn::Picture(PICTURE.into(), 0x80)]);
+        self.drawn.extend([Drawn::Copied, Drawn::Picture(PICTURE.into(), 0xA0)]);
         self.run_automap(tick, true)
     }
 
@@ -224,9 +224,9 @@ impl Arena {
         if let Some(a) = self.automap.take() {
             self.level.number = a.level;
         }
-        // The palette faded to black (+05E3E: its end), the screen back (+0A7A0) and copied (+0946A), the palette
+        // The palette faded to black (+05E3E, 12 steps), the screen back (+0A7A0) and copied (+0946A), the palette
         // faded back to the one kept.
-        self.drawn.extend([Drawn::Black, Drawn::ScreenBack, Drawn::Copied, Drawn::PaletteBack]);
+        self.drawn.extend([Drawn::FadedOut(12), Drawn::ScreenBack, Drawn::Copied, Drawn::PaletteBack]);
     }
 
     /// `+02F10`: `automap.img` into the buffer (+02FFD, +0582C); but at a location of kind 3, the place's name

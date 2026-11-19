@@ -114,6 +114,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +025CE, +02675"
 
 [[quirk]]
+name = "free_cell_past_the_map"
+at = "ACD.EXE+026DC"
+what = "a free cell's random offsets (ACD.EXE+01B19) can wrap y past the level's 128 rows; its test reads the word at the cell's offset in the map's and the floor's segments past their 32 KB, whatever memory follows them, which may take a cell outside the level for a woken creature"
+fix = "a cell past the level's 128 rows is never free"
+provenance = "agent"
+
+[[quirk]]
 name = "item_level_table_overrun"
 at = "ACD.EXE+2A4F2"
 what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 reads on"

@@ -37,7 +37,9 @@ impl Arena {
         self.music_driver.stop_song();
         self.first_game();
         // +01188: the buffer cleared and copied to the screen; `pal.col` (DS:1304) read and given to the DAC.
+        // +0111A's fade to black first (+16EF2), from the screen the polls left.
         self.drawn.extend([
+            crate::drawn::Drawn::Darkened,
             crate::drawn::Drawn::Cleared,
             crate::drawn::Drawn::Copied,
             crate::drawn::Drawn::Palette(PALETTE.into()),
@@ -57,12 +59,17 @@ impl Arena {
         // let go, the palette black (+16EF2, the presentation's).
         self.music_driver.stop_song();
         self.music_driver.start_song(&crate::music::name_at(NEW_GAME_SONG), self.settings.music_volume);
-        // Played live (no recorded run), the story goes on at the ticks of its own wait (`show_tick`).
+        // After the polls before the click, +0111A's fade to black (+16EF2), the story's first step. Played live (no
+        // recorded run), the story goes on at the ticks of its own wait (`show_tick`).
+        self.drawn.push(crate::drawn::Drawn::Show);
+        let darkened = crate::story::Story { shown: vec![crate::story::Step::Black] };
         if !crate::story::recorded(tick) {
             self.live_story = Some(crate::story::Live::new(crate::story::Show::Story));
+            self.story = Some(darkened);
             return;
         }
-        let story = self.show(crate::story::Show::Story, tick);
+        let mut story = self.show(crate::story::Show::Story, tick);
+        story.shown.splice(0..0, darkened.shown);
         self.story = Some(story);
         self.after_story_scroll(tick);
     }
@@ -72,8 +79,7 @@ impl Arena {
     pub(crate) fn show_tick(&mut self, tick: &Tick) {
         let Some(mut live) = self.live_story.take() else { return };
         if self.show_step(&mut live, tick) {
-            // The next screen drawn at this tick, not the show's step.
-            self.story = None;
+            // The next screen drawn at this tick, after the show's last steps (its fade to black).
             match live.show {
                 crate::story::Show::Intro => self.main_menu_first(),
                 crate::story::Show::Story => self.after_story_scroll(tick),

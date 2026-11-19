@@ -411,9 +411,16 @@ mod tests {
                 state.step(&tick);
                 state.wrote(devices, &inputs);
                 *number += 1;
-                // The presentation as the platform runs it.
+                // The presentation as the platform runs it: the pass's screen, then its pictures before it (D205).
                 SCREEN.with_borrow_mut(|(screen, frame)| {
                     screen.draw(&sync, &state.scene(), frame);
+                    let mut pictures = Vec::new();
+                    screen.between(&sync, &state.scene(), &mut pictures);
+                    SHOWN.with_borrow_mut(|shown| {
+                        if let Some(shown) = shown {
+                            shown.push((sync.to_string(), pictures, frame.clone()));
+                        }
+                    });
                     // While a message box waits, what its pass drew after it is kept; answered, drawn.
                     let waiting = state.waits_at() == "message";
                     assert_eq!(
@@ -433,9 +440,71 @@ mod tests {
         }
     }
 
+    /// A tick's sync point, the pictures its pass showed before its screen, and the screen.
+    type Shown = (String, Vec<rrc_runtime::present::Shown>, rrc_runtime::present::Frame);
+
     thread_local! {
         static SCREEN: std::cell::RefCell<(crate::Screen, rrc_runtime::present::Frame)> =
             std::cell::RefCell::new((crate::Screen::default(), rrc_runtime::present::Frame::new(320, 200)));
+        /// While a test keeps them: each tick's sync point, the pictures its pass showed before its screen, and the
+        /// screen.
+        static SHOWN: std::cell::RefCell<Option<Vec<Shown>>> = const { std::cell::RefCell::new(None) };
+    }
+
+    /// Played live from power-on, Start New Game as the window shows it (Rrecreate D205): the main menu faded to
+    /// black in its pass (+0111A's +16EF2: 7 steps, then black), then the story's `scroll.flc` from its first frame, a
+    /// frame a tick, in order.
+    #[test]
+    fn played_live_the_story_starts_from_the_menu_s_fade_and_the_flc_s_first_frame() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".rrc/start/cell-0");
+        if !dir.join("state.json").is_file() {
+            return;
+        }
+        let started = rrc_runtime::started::<Arena>(&dir).unwrap();
+        let mut state = started.state;
+        let mut devices = Devices::default();
+        let mut host = Host::default();
+        let inputs = state.power_on(&mut devices, &host, &started.power_on.unwrap_or_default());
+        let tick = Tick { number: 0, sync: "power-on", inputs: &inputs, spun: None, next: None };
+        Simulation::power_on(&mut state, &tick);
+        skip_show(&mut state, &mut devices, &mut host, &mut 1);
+        let letter = program().bytes(0x38A60 + 0x62 + 0x59, 1)[0];
+        let code = (0..0x60u8)
+            .find(|&c| program().bytes(PLAIN + u32::from(c), 1)[0] == letter.to_ascii_lowercase());
+        let (d, h, n) = (&mut devices, &mut host, &mut 1u64);
+        run(&mut state, d, h, 20, n);
+        let menu = SCREEN.with_borrow(|(_, frame)| frame.clone());
+        SHOWN.set(Some(Vec::new()));
+        h.scancodes = vec![code.unwrap_or(0x1F)];
+        run(&mut state, d, h, 20, n);
+        h.scancodes = vec![code.unwrap_or(0x1F) | 0x80];
+        run(&mut state, d, h, 60, n);
+        let shown = SHOWN.take().unwrap_or_default();
+        // The pass that took the key: the menu's fade, then the screen black.
+        let at = shown.iter().position(|(_, pictures, _)| !pictures.is_empty()).expect("the menu's fade");
+        let (fade, black) = (&shown[at].1, &shown[at].2);
+        assert_eq!(fade.len(), 8, "7 steps and their end, shown for none (D181)");
+        assert!(fade.iter().all(|s| s.frame.pixels == menu.pixels), "the menu fades as it is");
+        assert!(fade[0].frame.palette != menu.palette && fade[0].refreshes == 3);
+        assert!(black.palette.iter().all(|&c| c == 0) && black.pixels.iter().all(|&p| p == 0));
+        // Then the FLC's frames from its first, each its tick's screen.
+        let mut flc = crate::flc_player::Player::open("SCROLL.FLC").expect("scroll.flc");
+        let frames: Vec<&rrc_runtime::present::Frame> = shown[at + 1..]
+            .iter()
+            .filter(|(sync, _, _)| sync == "show")
+            .map(|(_, _, frame)| frame)
+            .collect();
+        let mut distinct: Vec<&rrc_runtime::present::Frame> = Vec::new();
+        for f in frames {
+            if distinct.last() != Some(&f) {
+                distinct.push(f);
+            }
+        }
+        assert!(distinct.len() >= 4, "the story's frames: {}", distinct.len());
+        for (k, f) in distinct.iter().take(4).enumerate() {
+            flc.decode(k);
+            assert_eq!(f.pixels, flc.pixels, "the FLC's frame {k}");
+        }
     }
 
     /// A key pressed and let go.

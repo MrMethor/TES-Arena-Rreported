@@ -462,6 +462,30 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - DROP TO DOS (`+259FB`): a yes and no choice box (`+1621F`, title DS:4B50, colour C0h); yes, the running game's files
   deleted and the program ends.
 
+## The screen's transitions (`transitions.rs`; Rrecreate D205)
+
+- A fade (`+05E50`, by `+05E3E`): from the DAC's palette to a target in N steps, each colour's step its distance x
+  100h over N (IDIV, towards 0), added N - 1 times (a sum under 0 is 0, the high byte to the DAC), then the target.
+  N is 8 for `+16EF6` (the palette to black, then the buffer and the screen cleared; `+16EF2` calls it), 12 for a
+  picture with 20h (`+056CC`) and the automap's, the logbook's and the sheet's fades, 6 for `region_screen`'s (`+31A24`,
+  skipped while DS:B7E4: the race's map sets it, so not ported). A black at once is `+09B56` with zeros (the logbook's
+  and `+0A6B5`'s closing).
+- `+09B56` writes the DAC a third at a time, each after a retrace began; a third outlasts the retrace's two lines at
+  8 million instructions a second, so a write is whole from the third refresh: a step is 3 refreshes, its partial
+  pictures among the original's refreshes, passed over by the comparison.
+- The dissolve (`+16937`, always the whole screen): 64000 places, each DS:4B8E x 5E5h + 29h mod 64000 (`+169A5`), the
+  buffer's pixel copied to the screen; a retrace waited where the count left is a multiple of 400h (62 waits: 513
+  pixels, then 1024 a refresh). It misses some places; every caller copies the buffer after it (`+09466`). F4's
+  pixelation (`player_flags` & 2) skips it. Its callers: `+01393` (the shows' run of pictures), `+11B4E` (a choice
+  box's end), `+1730C` (a message box, in and out), `+17574` (the creation's editor box, in and out). DS:4B8E is the
+  presentation's (`dissolve_seed`, a `[[present]]` item).
+- A pass's drawing is in the original's order: what it drew before a show or a cinematic (`Drawn::Show`, where the
+  simulation starts one) comes before the show's pictures, the rest after; the screen is where the show left it.
+- Comparing the pictures found what the tick's screens hid: the race's box (`+1431E`) takes the template's text as
+  `+1BCB4` with AX 2 gives it (`+1BF83`'s filter, DS:137E 28h: `cinematic::template_text`), not the file's lines.
+- A woken creature's free cell (`+01B19`) can wrap past the level's 128 rows; `+026DC` then reads past the map and
+  the floor (quirk `free_cell_past_the_map`; the port, which doesn't hold that memory, takes no such cell).
+
 ## The tools' traps
 
 - Bash heredocs with quotes or backslashes break in this shell: write a script with the Write tool and run it
