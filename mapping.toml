@@ -1564,3 +1564,11 @@ note = "the song's XMIDI file, with the heap past it (the largest, SHEET.XMI, is
 [[ignore]]
 at = "song_state"
 note = "the state table's far pointer (6945:0000, allocated at start-up): its fields are mapped where it points"
+
+[[map]]
+field = "view.flat_look"
+at = "view_flat_look"
+
+[[map]]
+field = "spells.cost_paid"
+at = "spell_cost_paid"

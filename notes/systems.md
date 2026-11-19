@@ -440,11 +440,35 @@ on); else its condition (+6) pays cost / 15 (a kind from 80h: half the cost at l
 `item_magic` clear all but the fourth first. A click with one set takes a cell (above).
 The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:786A's handlers at CS +27CE0, `+27DDB`, `+27E0A`).
 
+## What the person's 16-million play found (2026-11-19, live-20261119-0200)
+
+- The view's distance is the detail, each pass (`+04CC0`): a game loaded with another detail has it at once.
+- Animated flats (`+0D1E1`, `+0C2CE`): DS:CA97 by the flat's number holds a DFA's first byte (a CFA's +0Bh | 80h,
+  `+0BED8`); the frame is `world_frame_count`'s low byte modulo it, decoded by `+05656` (the first frame's counted
+  runs, then the k-th delta block's pieces over it). DS:D7DE's +0Eh keeps the last animated flat's count, which a still
+  flat picked copies to `picked` (`view_flat_look`). The floor's walk draws the flats whose record's first byte is
+  positive, the walls' walk the others (`+0CFBF`).
+- A swing that reaches no actor (`+03D43`): at the cell ahead (`player_cell` + DS:E38C by the view's eighth of a
+  turn), a flat of `level_flat_kinds`' eighth (resists 50) or a door in `level_locks` (its lock x 5); sound 1Bh, the
+  damage with `player_flags` 20h (the fists lose a health point at a percentage of 20 or more, `+2AF13`); 6 or more,
+  the crime check (`+03EBE`: a town or kind 4 with no enemy about, not ported), then a percentage at most strength x
+  100 / 256 less the resistance breaks it (the flat the kinds' ninth, sound 15h; the lock FFFFh, the door 200h and its
+  sound).
+- A creature's carried item (`+25164`): armour by `+201C9` or a weapon by `+201F2` (the port had them the other way
+  round). `+202C6` rolls the armour's material and drops the roll (quirk `carried_armour_plate`).
+- The right click (`+28542`): gives up what waits for a click; the spell points back from `spell_cost_paid`
+  (DS:0F84, the last cast's: quirk `right_click_refunds_last_cast`, UESP's glitch); then `+256AF` (quirk
+  `pilfer_cancel_tests_other_flags`).
+- DROP TO DOS (`+259FB`): a yes and no choice box (`+1621F`, title DS:4B50, colour C0h); yes, the running game's files
+  deleted and the program ends.
+
 ## The tools' traps
 
 - Bash heredocs with quotes or backslashes break in this shell: write a script with the Write tool and run it
   (`cat FILE | python -`).
 - The Store Python can't read `%LOCALAPPDATA%`: copy traces from `rrc trace SESSION --path` to `.rrc/tmp` first.
+- A Python script that rewrites a source file writes CRLF on Windows: open it with `newline=""`.
+- A new `[[map]]` entry makes every session's trace lack it: `rrc record` each again before comparing.
 - `cargo test -p rrc` uses the debug `clockwork.exe`: `cargo build -p clockwork` first after a Clockwork change.
 - Adding a field to a port struct breaks the struct literals in tests (`attack.rs`): `..Default::default()`.
 - A new sync point renumbers every session that passes it: `rrc record` the base, then the sessions on it

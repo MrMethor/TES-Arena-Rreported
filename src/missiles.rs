@@ -210,7 +210,7 @@ impl Walker<'_> {
     /// `spell_thrown` (+29CF0).
     pub(crate) fn spell_thrown(&mut self) {
         let spell = self.weapon.blocked;
-        let record = self.spells.active_record(spell);
+        let record = self.spells.active_record(spell).to_vec();
         let flags = u16::from_le_bytes([record[0x27], record[0x28]]);
         if flags & 0x80 != 0 || record[TARGET] == 3 {
             // +29D0F, +29D64: at the place or on the caster, as the port's spell code is the whole game's: straight after.

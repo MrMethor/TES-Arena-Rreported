@@ -48,6 +48,10 @@ pub struct View {
     pub side_kind: u8,
     pub side_direction: i16,
     pub diagonal_direction: i16,
+    /// `view_flat_look` (DS:D7DE's +0Eh): the last animated flat's frames the view drew, which a still flat
+    /// picked keeps (`view::Found::flat_look`).
+    #[serde(default)]
+    pub flat_look: u8,
 }
 
 impl View {
@@ -75,7 +79,15 @@ const HIT_EFFECTS: u16 = 0x5F6A;
 /// actor stays what it is; anything else (a hit effect) is nothing.
 pub fn pick(view: &mut View, picked: &mut Actor, found: view::Pick, listed: &[(bool, usize)]) {
     view.pick = match found {
-        view::Pick::Flat { x, z, y, number } => {
+        view::Pick::Flat {
+            x,
+            z,
+            y,
+            number,
+            frame,
+            look,
+            scale,
+        } => {
             // DS:D7DE as +0D18E leaves it (its other fields untouched since the start: 0), and +22DDA's, before
             // the copy: its x, its bytes swapped, plus its y.
             *picked = Actor {
@@ -83,7 +95,9 @@ pub fn pick(view: &mut View, picked: &mut Actor, found: view::Pick, listed: &[(b
                 z,
                 y,
                 state: number,
-                frame: 0xFF,
+                frame,
+                look,
+                scale,
                 ..Actor::default()
             };
             picked.data = x.rotate_right(8).wrapping_add(y);

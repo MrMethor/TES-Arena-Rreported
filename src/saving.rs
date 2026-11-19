@@ -521,7 +521,8 @@ impl Arena {
     /// The game menu's LOAD GAME (`+25A3E`): `load_screen` (+26212) from its start: the running game's town files
     /// and log deleted (`in*.64`, `log.64`, `re*.64`), DS:061E and `walk_accel` 0, the heap checked (`+23B32`),
     /// then its wait for the button to be let go. True when it ended in this pass.
-    pub(crate) fn load_game(&mut self, tick: &Tick) -> bool {
+    /// The running game's files deleted (`+166D1`): its towns' (`IN*`, `RE*`) and its log, of its number.
+    pub(crate) fn delete_running_game(&self) {
         use rrc_runtime::original::{delete, saved_names};
         let running = self.games.number;
         for pattern in ["IN*", "LOG", "RE*"] {
@@ -531,6 +532,10 @@ impl Arena {
                 }
             }
         }
+    }
+
+    pub(crate) fn load_game(&mut self, tick: &Tick) -> bool {
+        self.delete_running_game();
         self.movement.accel = 0;
         self.status.timer = 0;
         self.saving = Some(Saving {

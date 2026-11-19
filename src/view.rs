@@ -1138,6 +1138,44 @@ pub fn unpack(data: &[u8], total: u16) -> Vec<u8> {
     out
 }
 
+/// `+05656`: frame `frame` of a DFA (its frames at +0, its width and height at +6 and +8): none past its frames.
+/// The first frame's runs at +0Ah, counted (`+0567A`: under 80h, as many bytes as it and one more copied; else
+/// the next byte as many times as its low bits and one more); each next frame a block counted the same, from the
+/// first frame: frame k is the first with the k-th block's pieces copied over it (`+056A8`: after the count,
+/// how many pieces, each an offset, a length and its bytes).
+pub fn dfa_frame(dfa: &[u8], frame: u16) -> Option<Vec<u8>> {
+    let word = |at: usize| {
+        usize::from(u16::from_le_bytes([
+            dfa.get(at).copied().unwrap_or(0),
+            dfa.get(at + 1).copied().unwrap_or(0),
+        ]))
+    };
+    if word(0) <= usize::from(frame) {
+        return None;
+    }
+    let size = word(6) * word(8);
+    let (mut pixels, _) = rrc_runtime::codecs::rle_counted(dfa.get(10..)?, size);
+    pixels.resize(size, 0);
+    if frame > 0 {
+        let mut at = 10;
+        for _ in 0..frame {
+            at += word(at) + 2;
+        }
+        let mut piece = at + 4;
+        for _ in 0..word(at + 2) {
+            let (offset, length) = (word(piece), word(piece + 2));
+            piece += 4;
+            for i in 0..length {
+                if let (Some(to), Some(&b)) = (pixels.get_mut(offset + i), dfa.get(piece + i)) {
+                    *to = b;
+                }
+            }
+            piece += length;
+        }
+    }
+    Some(pixels)
+}
+
 /// The flats the walk draws: their records (`flat_records`, 5 bytes by flat number: its height offset, ...,
 /// its flags), the level's first (`flat_base`), their pictures from it on, the tables they are lit through
 /// (DS:CCC2's block); and what the renderer's lists hold.
@@ -1147,6 +1185,8 @@ pub struct Sprites<'a> {
     pub pictures: &'a [crate::textures::Flat],
     pub lights: &'a [u8],
     pub listed: &'a [Listed<'a>],
+    /// `world_frame_count`'s low byte (DS:CCBC), which picks an animated flat's frame (`+0D1F5`).
+    pub frames: u8,
 }
 
 /// A record in the renderer's lists (DS:D330's by map column, `+0FE58`): the cell it was put in, and what
@@ -1186,14 +1226,25 @@ pub struct Found {
     pub picks: Vec<Pick>,
     /// `+0C0F1`'s writes to a listed record: its index in the lists, its frame, flags and look then.
     pub records: Vec<(usize, u8, u16, u8)>,
+    /// DS:D7DE's +0Eh (`view_flat_look`): the last animated flat's frames (`+0D1EC`), which a still flat's
+    /// record keeps (nothing clears it). The walk starts from the view's and leaves it here.
+    pub flat_look: u8,
 }
 
-/// What `+0C4BB` found under the click: a listed record (its index), or a still flat (DS:D7DE's record:
-/// its place, its height and its number).
+/// What `+0C4BB` found under the click: a listed record (its index), or a flat (DS:D7DE's record: its place,
+/// its height, its number, its frame (FFh still) and look, its scale (200h with its record's flag 40h)).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pick {
     Listed(usize),
-    Flat { x: u16, z: i16, y: u16, number: u8 },
+    Flat {
+        x: u16,
+        z: i16,
+        y: u16,
+        number: u8,
+        frame: u8,
+        look: u8,
+        scale: u16,
+    },
 }
 
 /// DS:D434, an awake creature's height × /256 (`+0C539`; the game's start sets it, +229A1).
@@ -2227,23 +2278,23 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.flat(lo, index, height);
     }
 
-    /// `+0CFBA` in the walls' walk (`world_flags` & 20h; a record whose first byte is positive is the floor's
-    /// walk's), then `+0D18E`, `+0C0F1` and `+0C746`: flat `index` (from `flat_base`) at its cell's middle,
+    /// `+0CFBA` (in the walls' walk, `world_flags` & 20h, a flat whose record's first byte isn't positive; in the
+    /// floor's, one whose is), then `+0D18E`, `+0C0F1` and `+0C746`: flat `index` (from `flat_base`) at its cell's middle,
     /// `height` up; none 20 or nearer, or 3000 aside and nearer than 500. Its record's first byte raises it (a
-    /// flag 20h hangs it from the walls' top); flag 4 makes it 4 times bigger, 40h twice, 8 unlit. Drawn
-    /// standing on its place, centred, through the light there (`+0B6EB`), colour 0 left out, the clip's
-    /// bottom a row up (+0D21B).
+    /// flag 20h hangs it from the walls' top); flag 4 makes it 4 times bigger, 40h twice (not a DFA), 8 unlit.
+    /// Drawn standing on its place, centred, through the light there (`+0B6EB`), colour 0 left out, the clip's
+    /// bottom a row up (+0D21B). A DFA's frame is the world's frame count's (`+0C2CE`).
     fn flat(&mut self, tested: u8, index: u8, height: i16) {
         // +0CFBA: the side's kind is a flat's (DS:CB37, which the next walks see).
         self.kind = 8;
         let Some(s) = &self.sprites else { return };
-        let (records, base, pictures, lights) = (s.records, s.base, s.pictures, s.lights);
-        if self.cells.flags & 0x20 == 0 {
-            crate::unported("a flat in the floor's walk (+0CFBF)");
-            return;
-        }
+        let (records, base, pictures, lights, frames) =
+            (s.records, s.base, s.pictures, s.lights, s.frames);
         let record = |n: u16, i: usize| records.get(5 * usize::from(n) + i).copied().unwrap_or(0);
-        if record(u16::from(tested).wrapping_add(base), 0) as i8 > 0 {
+        // +0CFBF: the floor's walk (`world_flags` without 20h) takes the flats whose record's first byte is positive
+        // (+0CFEB), the walls' walk the others (+0D014).
+        let raised = record(u16::from(tested).wrapping_add(base), 0) as i8 > 0;
+        if raised != (self.cells.flags & 0x20 == 0) {
             return;
         }
         let c = self.eye.camera;
@@ -2275,10 +2326,26 @@ impl<'a, 'b> Walk<'a, 'b> {
         if flags & 0x20 != 0 {
             z = z.wrapping_sub(self.cells.wall_height);
         }
-        if picture.kind == b'D' || picture.kind == b'C' {
-            crate::unported("an animated flat (+0D1E8, +0C1E0)");
-            return;
-        }
+        // +0D1E1: an animated flat's frames (DS:CA97 by its number, as +0BED8 read them: a DFA's first byte, a
+        // CFA's +0Bh | 80h; a still flat's 0) go to DS:D7DE's +0Eh, and its frame is the world's frame count's
+        // low byte modulo them (+0D1F5); a still flat's frame is FFh (+0D1A0), its +0Eh the last animated one's.
+        let count = match (picture.kind, &picture.bytes) {
+            (b'D', Some(b)) => b.first().copied().unwrap_or(0),
+            (b'C', Some(b)) => b.get(0x0B).copied().unwrap_or(0) | 0x80,
+            _ => 0,
+        };
+        let (frame, look) = if count == 0 {
+            (0xFF, self.found.as_ref().map_or(0, |f| f.flat_look))
+        } else {
+            let Some(frame) = frames.checked_rem(count & 0x7F) else {
+                crate::unported("an animated flat of no frames (+0D1FD divides by 0)");
+                return;
+            };
+            if let Some(f) = &mut self.found {
+                f.flat_look = count;
+            }
+            (frame, count)
+        };
         let Some(bytes) = &picture.bytes else {
             crate::unported("a flat whose file isn't there (not loaded: +0F25E)");
             return;
@@ -2287,7 +2354,12 @@ impl<'a, 'b> Walk<'a, 'b> {
             crate::unported("a flat drawn by +09546's rows (+0C166)");
             return;
         }
-        // +0C746
+        if count & 0x80 != 0 {
+            crate::unported("an animated flat of a CFA (+0C539)");
+            return;
+        }
+        // +0C746, a still flat; +0C2CE, a DFA's (`+0C1E0`): placed alike, but for what is said.
+        let animated = count != 0;
         let (rx, rz, ry) = (
             x.wrapping_sub(c.x),
             z.wrapping_add(c.z),
@@ -2300,6 +2372,10 @@ impl<'a, 'b> Walk<'a, 'b> {
         let p = self.painter.projection;
         let (sx, sy) = p.heights(lateral, rz, depth);
         let (mut left, mut top) = (sx.wrapping_add(p.centre), sy.wrapping_add(p.horizon));
+        // +0C331: a DFA whose middle is at the clip's right or past it isn't drawn.
+        if animated && left >= self.painter.clip.right {
+            return;
+        }
         if flags & 4 != 0 {
             depth = ((depth as u16) >> 2) as i16;
         }
@@ -2309,9 +2385,15 @@ impl<'a, 'b> Walk<'a, 'b> {
                 bytes.get(at + 1).copied().unwrap_or(0),
             ])
         };
-        let (mut w, mut h) = (word(4), word(6));
+        // A DFA's size at +6 and +8 (+0C360), unscaled; an IMG's at +4 and +6, × DS:D438 / 256 (+0C7B8: 200h with
+        // its record's flag 40h, +0C14C).
+        let (mut w, mut h) = if animated {
+            (word(6), word(8))
+        } else {
+            (word(4), word(6))
+        };
         let size = (w, h);
-        if flags & 0x40 != 0 {
+        if !animated && flags & 0x40 != 0 {
             let scaled = |v: u16| ((u32::from(v) * 0x200) >> 8) as u16;
             (w, h) = (scaled(w), scaled(h));
         }
@@ -2325,14 +2407,15 @@ impl<'a, 'b> Walk<'a, 'b> {
             bottom: self.painter.clip.bottom.wrapping_sub(1),
             ..self.painter.clip
         };
+        // A still flat's culled at the right by its left less its width (+0C805), a DFA's not (+0C39F).
         if left.wrapping_add(sw) <= clip.left
-            || left.wrapping_sub(sw) >= clip.right
+            || (!animated && left.wrapping_sub(sw) >= clip.right)
             || top >= clip.bottom
             || top.wrapping_add(sh) <= clip.top
         {
             return;
         }
-        // +0C4BB: a still flat (DS:D7DE's record) only if its record's flags bit 0 or its +1 byte.
+        // +0C4BB: a flat (DS:D7DE's record) only if its record's flags bit 0 or its +1 byte.
         if self.cells.flags2 & 0x400 != 0 || flags & 1 != 0 || record(n, 1) != 0 {
             let number = n as u8;
             self.pick_test(
@@ -2342,6 +2425,9 @@ impl<'a, 'b> Walk<'a, 'b> {
                     z,
                     y: y as u16,
                     number,
+                    frame,
+                    look,
+                    scale: if flags & 0x40 != 0 { 0x200 } else { 0 },
                 },
             );
         }
@@ -2354,7 +2440,18 @@ impl<'a, 'b> Walk<'a, 'b> {
             let level = usize::from(self.eye.lights.plain(x, y));
             lights.get(level * 256..level * 256 + 256)
         };
-        let pixels = bytes.get(12..).unwrap_or(&[]);
+        let decoded;
+        let pixels = if animated {
+            // +0C3C7: the frame decoded into DS:BA54's buffer (`+05656`).
+            let Some(d) = dfa_frame(bytes, u16::from(frame)) else {
+                crate::unported("a DFA's frame past its frames (+05658: the buffer as it was)");
+                return;
+            };
+            decoded = d;
+            &decoded[..]
+        } else {
+            bytes.get(12..).unwrap_or(&[])
+        };
         sprite(
             self.painter.buffer,
             pixels,

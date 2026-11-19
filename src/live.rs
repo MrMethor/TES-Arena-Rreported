@@ -100,6 +100,9 @@ impl Live for Arena {
     /// world's: `Arena::waits_at`) instead: a poll whenever the mouse or a key changed, as their gates have it
     /// (D48).
     fn next(&self, devices: &mut Devices, host: &Host) -> Next {
+        if self.ended {
+            return Next::End;
+        }
         for &byte in &host.scancodes {
             devices.keyboard.interrupt(byte);
         }

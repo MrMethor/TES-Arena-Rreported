@@ -81,6 +81,9 @@ pub struct Spells {
     /// `spell_aim` (DS:0A21): what the spell waiting aims at, for the view.
     #[serde(default)]
     pub aim: u8,
+    /// `spell_cost_paid` (DS:0F84): the spell points the last cast took, which a right click gives back.
+    #[serde(default)]
+    pub cost_paid: u16,
     /// `active_spells` (DS:7F86).
     #[serde(default)]
     pub active: Vec<u8>,
@@ -379,6 +382,8 @@ impl Arena {
             return;
         }
         self.player.record.magic -= cost;
+        // +2A473: what it took, which a right click gives back (`spell_cost_paid`).
+        self.spells.cost_paid = cost;
         self.spell_begin(number, level);
     }
 

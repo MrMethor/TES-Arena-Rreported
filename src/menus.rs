@@ -5,8 +5,23 @@
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 
+use crate::choice::ChoiceBox;
 use crate::commands::Commands;
 use crate::{Arena, unported};
+
+/// DROP TO DOS's choice box (`+1621F`, `+16229`): its title (DS:4B50), its letters and options (yes, no), in the
+/// screen's clip, of DS:1036's tiles, its texts in C0h (DS:9288).
+fn drop_box() -> ChoiceBox {
+    let mut b = ChoiceBox::in_program(
+        0x4B50,
+        0x4B60,
+        0x4B63,
+        crate::interface::SCREEN_CLIP,
+        crate::interface::MARBLE,
+    );
+    b.colour = 0xC0;
+    b
+}
 
 /// The game menu's buttons (DS:5C2C): x0, y0, x1, y1, the handler's near address in segment 3542h (FFFFh:
 /// CONTINUE, which closes it), to the first x of FFFFh.
@@ -45,6 +60,8 @@ impl Arena {
         let Some((x, y)) = commands.poll_click(tick) else {
             return false;
         };
+        // Where the poll drew the pointer, which a button that waits (DROP TO DOS's box) leaves on the screen.
+        let pointer = (commands.mouse.x, commands.mouse.y);
         if commands.joystick_button(0x20) {
             return true;
         }
@@ -53,6 +70,7 @@ impl Arena {
             .chunks_exact(5)
             .take_while(|b| b[0] != 0xFFFF)
             .collect();
+        self.menu_pointer = Some(pointer);
         let (sx, sy) = (x as i16, y as i16);
         let hit = buttons.iter().find(|b| {
             sx >= b[0] as i16 && sx <= b[2] as i16 && sy >= b[1] as i16 && sy <= b[3] as i16
@@ -62,6 +80,49 @@ impl Arena {
             // ACD.EXE+254D4 clears bit 0 of DS:A902 (the screen's) as it closes.
             Some(CLOSE) => true,
             Some(handler) => self.menu_button(handler, x, tick),
+        }
+    }
+
+    /// `menu_drop_to_dos` (ACD.EXE+259FB): the texts' font and tiles made current (+09AE6, +09AF8: DS:1026's, DS:1036's)
+    /// and their colour C0h, then a yes and no choice box (`+1621F`) to its poll. No carry: the menu stays.
+    fn drop_to_dos(&mut self, tick: &Tick) -> bool {
+        if !self.open_choice(tick, &drop_box()) {
+            return false;
+        }
+        self.dropping = true;
+        self.run_dropping(tick, true);
+        false
+    }
+
+    /// A tick at DROP TO DOS's wait (`choice_wait`). False: the menu stays.
+    pub(crate) fn dropping_tick(&mut self, tick: &Tick) -> bool {
+        self.run_dropping(tick, false);
+        false
+    }
+
+    /// From the choice box's wait on (as `rest::run_camp`): reached in the pass (`arrived`), it is the next tick if the
+    /// hit counts; else polled, and on. Yes: the program ends (`+220CD`: its memory, the sound drivers and the screen's
+    /// mode given back), the running game's files deleted (`+166D1`: `log`, `re*` and `in*` of its number, DS:5CBD,
+    /// 5CAF, 5CB6); no, or cancelled, the menu again.
+    fn run_dropping(&mut self, tick: &Tick, mut arrived: bool) {
+        let (mut polled, mut passed) = (0, 0);
+        loop {
+            if arrived {
+                if self.arrives("choice_wait", tick, polled, passed) {
+                    return;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            if let Some(choice) = self.choice_poll(tick, &drop_box()) {
+                self.dropping = false;
+                if choice == Some(0) {
+                    self.delete_running_game();
+                    self.ended = true;
+                }
+                return;
+            }
+            arrived = true;
         }
     }
 
@@ -84,7 +145,7 @@ impl Arena {
             LOAD_GAME => return self.load_game(tick),
             // +25A37: the save screen, and the carry (the menu closes) once it ended.
             SAVE_GAME => return self.save_game(tick),
-            DROP_TO_DOS => unported("the game menu's DROP TO DOS (ACD.EXE+259FB)"),
+            DROP_TO_DOS => return self.drop_to_dos(tick),
             other => unported(&format!("the game menu's button at 3542:{other:04X}")),
         }
         false

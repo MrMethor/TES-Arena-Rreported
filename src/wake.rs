@@ -365,21 +365,22 @@ impl Waking<'_> {
         }
     }
 
-    /// ACD.EXE+25164: an item carried, of up to 20 tries: a weapon's generator or an accessory's (a coin's
-    /// toss), its condition times a rolled factor, until one the record's class can use (ACD.EXE+190B2);
+    /// ACD.EXE+25164: an item carried, of up to 20 tries: armour (`+201C9`) or a weapon (`+201F2`) by a coin's
+    /// toss, its condition times a rolled factor, until one the record's class can use (ACD.EXE+190B2);
     /// after 20, the last.
     fn magic_item(&mut self, record: usize, level: u8) {
         let class = self.creatures[record].class;
         let mut item = [0u8; ITEM];
         for _ in 0..20 {
-            if self.random.range(0, 2) == 0 {
+            item = if self.random.range(0, 2) == 0 {
                 if self.creatures[record].flags & 0x1000 == 0 {
                     unported("a person's item (ACD.EXE+19097)");
+                    return;
                 }
-                unported("a weapon carried (ACD.EXE+201C9)");
-                return;
-            }
-            item = self.accessory(level);
+                self.armour(level)
+            } else {
+                self.weapon(level)
+            };
             // ACD.EXE+251D3: a factor (DS:4F0A) by a roll below 7 against DS:4F07's steps.
             let roll = self.random.range(0, 7) as u8;
             let mut step = 0;
@@ -408,9 +409,59 @@ impl Waking<'_> {
         *slot = Item::from_record(&item);
     }
 
-    /// ACD.EXE+201F2 with no kind asked for: an item of a random kind (below 12h) the level allows
+    /// ACD.EXE+201C9 with no kind asked for (DS:101E FFh): a piece of armour (`+202C6`, one item). Its material is
+    /// a roll of 3 (+202DA), which FFh drops for the list's first (quirk `carried_armour_plate`): plate. Its
+    /// piece a roll of 11 (`+20304`), the next while the level is under the piece's (the material's levels);
+    /// built by `+20822`: the piece, its price's 3/4 (at least 1), class 0 (armour), the material in flags'
+    /// bits 4 and 5 and at +10h, its size (+1) and condition (`+20C52`), its rating (+4: 45, 30, 15); a
+    /// shield (pieces 7 to 10, `+18E42`) its own rating (DS:86FD) and no material in its flags.
+    fn armour(&mut self, level: u8) -> [u8; ITEM] {
+        // The materials' tables (+203C3, +203E0, +203FD; +20822): the pieces' prices, least levels, sizes and
+        // rating.
+        const MATERIALS: [(u32, u32, u32, u8); 3] = [
+            (0x24F4, 0x2725, 0x252B, 0x2D),
+            (0x24E9, 0x27C7, 0x2515, 0x1E),
+            (0x24DE, 0x2877, 0x24FF, 0x0F),
+        ];
+        let rolled = self.random.range(0, 3);
+        let material = if rrc_runtime::keeps("carried_armour_plate") {
+            0
+        } else {
+            rolled
+        };
+        let (prices, levels, sizes, rating) = MATERIALS[usize::from(material)];
+        // +20304: the piece rolled, then the next until one the level reaches (no end: none past the list).
+        let mut piece = u32::from(self.random.range(0, 0x0B));
+        while level < byte(DS, levels + piece) {
+            piece += 1;
+        }
+        let price = u32::from(byte(DS, prices + piece));
+        let mut item = [0u8; ITEM];
+        item[0] = piece as u8;
+        item[0x0A..0x0E].copy_from_slice(&((price * 3) >> 2).max(1).to_le_bytes());
+        item[0x0E] = 0x40 | ((material as u8) << 4);
+        let size = word(sizes + 2 * piece);
+        item[1..3].copy_from_slice(&size.to_le_bytes());
+        // ACD.EXE+20C52: its condition.
+        let condition = match size {
+            0x80 => 0x32,
+            0x40 => 0x19,
+            _ => (size >> 8 & 0xFF) * 100,
+        };
+        item[6..8].copy_from_slice(&condition.to_le_bytes());
+        item[8..10].copy_from_slice(&condition.to_le_bytes());
+        item[0x10] = material as u8;
+        item[4] = rating;
+        if (7..=10).contains(&piece) {
+            item[4] = byte(DS, 0x86FD + piece - 7);
+            item[0x0E] &= 0xCF;
+        }
+        item
+    }
+
+    /// ACD.EXE+201F2 with no kind asked for: a weapon of a random kind (below 12h) the level allows
     /// (DS:22E6), built from the kind's tables (ACD.EXE+20971).
-    fn accessory(&mut self, level: u8) -> [u8; ITEM] {
+    fn weapon(&mut self, level: u8) -> [u8; ITEM] {
         let kind = loop {
             let kind = self.random.range(0, 0x12);
             if level >= byte(DS, 0x22E6 + u32::from(kind)) {

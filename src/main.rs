@@ -142,6 +142,9 @@ struct Arena {
     /// same: a fed field rebuilds the state from its serialization each tick).
     #[serde(default)]
     menu_shown: bool,
+    /// Where the game menu's poll drew the pointer this pass (a button may move the mouse after): the scene's.
+    #[serde(default)]
+    menu_pointer: Option<(u16, u16)>,
     /// The screen open over the world, whose wait for a click the original is in at a `click` tick; the
     /// port's own, unmapped (the original keeps it on its stack).
     #[serde(default)]
@@ -169,6 +172,12 @@ struct Arena {
     /// The save screen, while it is open: the port's own, unmapped.
     #[serde(default)]
     saving: Option<saving::Saving>,
+    /// DROP TO DOS's choice box, while it waits (`menus.rs`): the port's own, unmapped.
+    #[serde(default)]
+    dropping: bool,
+    /// The program ended (DROP TO DOS, `+220CD`): a played port exits.
+    #[serde(default)]
+    ended: bool,
     /// The character sheet, while it is open: the port's own, unmapped.
     #[serde(default)]
     sheet: Option<sheet::Sheet>,
@@ -400,6 +409,8 @@ enum Modal {
     Camp,
     /// The spell list in the bar's panel (`spell_choose`, ACD.EXE+2A2FB): its wait (`list_wait`).
     Spells,
+    /// The game menu's DROP TO DOS (`menu_drop_to_dos`, ACD.EXE+259FB): its choice box's wait (`choice_wait`).
+    Dropping,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -861,6 +872,7 @@ impl Arena {
         }
         self.view.faced = found.faced;
         self.view.door = found.door.to_vec();
+        self.view.flat_look = found.flat_look;
         self.cell_text(view, tick);
     }
 
@@ -925,6 +937,7 @@ impl Arena {
             pictures: flats,
             lights: &[],
             listed: &listed,
+            frames: self.clock.frames as u8,
         });
         let door = |i: usize| self.view.door.get(i).copied().unwrap_or(0);
         let click = |i: usize| self.view.click.get(i).copied().unwrap_or(0);
@@ -933,6 +946,7 @@ impl Arena {
             click: (click(0), click(1)),
             faced: 0xFFFF,
             door: [0, 0, door(2), door(3)],
+            flat_look: self.view.flat_look,
             ..view::Found::default()
         });
         walk.begin(self.view.side());
@@ -1533,7 +1547,7 @@ impl Arena {
             level: &mut self.level,
             actor_cells: &self.actor_cells,
             played: &mut played,
-            spells: &self.spells,
+            spells: &mut self.spells,
             missiles: &mut self.missiles,
             random: &mut self.random,
             status: &mut self.status,
@@ -1636,7 +1650,9 @@ impl Arena {
             player: &mut self.player,
             flags: &self.flags,
             actors: &mut self.actors,
-            level: &self.level,
+            level: &mut self.level,
+            map: self.map.as_deref_mut().unwrap_or(&mut []),
+            enemies: self.counts.enemies,
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             hit_effects: &mut self.hit_effects,
             random: &mut self.random,
@@ -1772,9 +1788,11 @@ impl Arena {
         // The load screen from the main menu: `world_setup` clears it once a game is read.
         let from_menu = self.player.state & 4 != 0;
         self.menu_shown = false;
+        self.menu_pointer = None;
         self.began = self.modal;
         let closed = match self.modal {
             Modal::GameMenu => self.game_menu_click(tick),
+            Modal::Dropping => self.dropping_tick(tick),
             // The save and load screens' waits; ended, the button's carry closes the menu (+25A3C).
             Modal::Save => self.saving_tick(tick),
             Modal::Sheet => self.sheet_tick(tick),
@@ -1789,9 +1807,16 @@ impl Arena {
                 false
             }
         };
-        // A button opened the save screen, which waits.
+        // A button opened the save screen, which waits; DROP TO DOS's box waits, and back to the menu after.
         if !closed && self.saving.is_some() {
             self.modal = Modal::Save;
+        }
+        if !closed && matches!(self.modal, Modal::GameMenu | Modal::Dropping) {
+            self.modal = if self.dropping {
+                Modal::Dropping
+            } else {
+                Modal::GameMenu
+            };
         }
         if closed && from_menu {
             self.load_closed(tick);
@@ -1902,6 +1927,7 @@ impl Arena {
             (Stage::Game, Modal::Spells) => "list_wait",
             (Stage::Game, Modal::Camp) => self.camp_waits_at(),
             (Stage::Game, Modal::GameMenu) => "click",
+            (Stage::Game, Modal::Dropping) => "choice_wait",
         }
     }
 
@@ -2084,6 +2110,9 @@ impl Arena {
             self.status_effects_step();
         }
         self.missiles.lights_quiet();
+        // +04CC0: the view's distance the detail, each pass (a game loaded with another detail has it from its first;
+        // Rrecreate D198's plays found it).
+        self.sight.distance = self.settings.detail;
         self.shake.advance(self.flags.world2);
         // +05011 (+04C7B): the effect's text while no cell message shows: drawn (the presentation's) and counted down,
         // its 35 bytes cleared at 0 (+05065).
@@ -2242,6 +2271,8 @@ struct Scene<'a> {
     view_liquid: Option<u8>,
     /// The view's place as the world's pass began.
     view_camera: Option<view::Camera>,
+    /// `world_frame_count`'s low byte as the view was drawn (an animated flat's frame).
+    view_frames: u8,
     /// The effect's text this pass drew (+05011).
     effect: Option<Vec<u8>>,
     /// The rest's text this pass drew (+15F99).
@@ -2281,6 +2312,8 @@ struct Scene<'a> {
     shown: &'a [Shown],
     /// What the mouse zones did with the pointer on the screen (`Mouse::bar`), and the mouse then.
     bar: (u8, u16, u16),
+    /// Where the game menu's poll drew the pointer, when it did.
+    menu_pointer: Option<(u16, u16)>,
     /// The weapon's picture the pass drew: its kind and frame.
     weapon: Option<(u8, u16)>,
     /// A spell's hands this pass drew: its file and frame.
@@ -2501,6 +2534,7 @@ impl rrc_runtime::present::Shows for Arena {
             flags: &self.flags,
             camera,
             view_camera: self.view_camera,
+            view_frames: self.clock.frames as u8,
             view_light: self.view_light.clone(),
             view_liquid: self.view_liquid,
             tables: self.level.tables.drawn,
@@ -2518,6 +2552,7 @@ impl rrc_runtime::present::Shows for Arena {
             keys: &self.keys_drawn,
             shown: &self.shown,
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
+            menu_pointer: self.menu_pointer,
             weapon: self.weapon.drawn,
             hand: self
                 .weapon
@@ -2885,7 +2920,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 self.screen_pointer.put_on(
                     &mut self.buffer,
                     &mut frame.pixels,
-                    (scene.bar.1, scene.bar.2),
+                    scene.menu_pointer.unwrap_or((scene.bar.1, scene.bar.2)),
                     false,
                 );
             }
@@ -3051,6 +3086,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             pictures: &textures.flats,
             lights: &textures.sprite_lights,
             listed: &listed,
+            frames: scene.view_frames,
         });
         if planes.floor_half(walk.painter.buffer, background) {
             walk.floor();

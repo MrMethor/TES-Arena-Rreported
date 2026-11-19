@@ -4,8 +4,8 @@
 //! picks; a swing runs five frames and on the fourth tries to hit every actor in reach (191 units, 48 of
 //! 512 off the player's facing), measured from the view's position, 14 units behind the player.
 //!
-//! Ported: the fists. Not yet: the attack itself (ACD.EXE+2AA10), bows, spells, and a swing that reaches
-//! no actor but hits a door or a flat (ACD.EXE+03D43).
+//! Ported: the fists, and a swing that reaches no actor at a locked door or a breakable flat ahead
+//! (ACD.EXE+03D43). Not yet: bows, spells, a bash outside.
 
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
@@ -19,6 +19,8 @@ use crate::{Actor, Creature, Flags, Level, Player};
 /// A swing's first frame by its direction (16 of them): weapons, then kinds 7 to 9 (the fists).
 const SWINGS: u32 = 0x421BA;
 const FIST_SWINGS: u32 = 0x421CA;
+/// The cell ahead's offset by the view's eighth of a turn (DS:E38C).
+const CELL_AHEAD: u32 = 0x49D8C;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Weapon {
@@ -68,7 +70,12 @@ pub struct Fighter<'a> {
     pub player: &'a mut Player,
     pub flags: &'a Flags,
     pub actors: &'a mut [Actor],
-    pub level: &'a Level,
+    /// The level: a bash breaks a flat or opens a lock (`level_locks`).
+    pub level: &'a mut Level,
+    /// The map, which a bash changes.
+    pub map: &'a mut [u16],
+    /// `active_enemies`: a bash with none about may be a crime.
+    pub enemies: u16,
     /// What the attack changes.
     pub creatures: &'a mut [Creature],
     pub hit_effects: &'a mut [Actor],
@@ -241,28 +248,119 @@ impl Fighter<'_> {
             }
         }
         for i in enemies {
-            let player = &mut *self.player;
-            Attack {
-                player: &mut player.record,
-                player_flags: &mut player.flags,
-                creatures: &mut *self.creatures,
-                actors: &mut *self.actors,
-                hit_effects: &mut *self.hit_effects,
-                random: &mut *self.random,
-                attack_cooldown: &mut self.weapon.attack_cooldown,
-                weapon_type: self.weapon.r#type,
-                week_bonus: player.week_bonus,
-                flats: (self.level.flat_base, &self.level.file_name),
-                played: &mut *self.played,
-                cell: player.cell,
-                status: &mut *self.status,
-                interface_stale: &mut *self.interface_stale,
-                timers: &mut *self.timers,
-            }
-            .attack(i);
+            self.attacker().attack(i);
         }
         if hits == 0 {
-            unported("a swing at the cell in front (ACD.EXE+03D43): doors and flats");
+            self.bash();
+        }
+    }
+
+    /// The attack's view of the fight.
+    fn attacker(&mut self) -> Attack<'_> {
+        let player = &mut *self.player;
+        Attack {
+            player: &mut player.record,
+            player_flags: &mut player.flags,
+            creatures: &mut *self.creatures,
+            actors: &mut *self.actors,
+            hit_effects: &mut *self.hit_effects,
+            random: &mut *self.random,
+            attack_cooldown: &mut self.weapon.attack_cooldown,
+            weapon_type: self.weapon.r#type,
+            week_bonus: player.week_bonus,
+            flats: (self.level.flat_base, &self.level.file_name),
+            played: &mut *self.played,
+            cell: player.cell,
+            status: &mut *self.status,
+            interface_stale: &mut *self.interface_stale,
+            timers: &mut *self.timers,
+        }
+    }
+
+    /// ACD.EXE+03D43: a swing that reached no actor, at the cell in front (`+0FDCA`: `player_cell` and the
+    /// offset of the view's eighth of a turn, DS:E38C). A wall bashed outside (`world_flags` 4) isn't ported. A
+    /// flat of the level's breakable kind (`level_flat_kinds`'s eighth) resists 50; a door of the level's locks
+    /// (kind 0Bh) its lock × 5. Then the blow's sound (1Bh) and its damage (`Attack::bash`): under 6 nothing
+    /// more; else the crime check (`+03EBE`), and a percentage at most the strength × 100 / 256 less the
+    /// resistance breaks it: the flat becomes the kinds' ninth (sound 15h); the lock opens (FFFFh) and the door
+    /// with it (bit 200h, the door's sound).
+    fn bash(&mut self) {
+        enum Bashed {
+            Flat,
+            Lock(usize),
+        }
+        let eighth = usize::from((self.player.angle.wrapping_add(0x20) & 0x1FF) >> 6);
+        let ahead = program().u16s(CELL_AHEAD, 8)[eighth];
+        let cell = self.player.cell.wrapping_add(ahead);
+        let at = usize::from(cell >> 1);
+        let word = self.map.get(at).copied().unwrap_or(0);
+        if word & 0x8000 == 0 {
+            if self.flags.world & 4 != 0 {
+                unported("a swing at a wall outside (ACD.EXE+03D5E)");
+            }
+            return;
+        }
+        let (bashed, resists) = match word >> 12 {
+            8 => {
+                if self.level.flat_kinds.get(7) != Some(&(word as u8)) {
+                    return;
+                }
+                (Bashed::Flat, 50)
+            }
+            0x0B => {
+                let (x, y) = ((cell as u8) >> 1, (cell >> 8) as u8);
+                let Some(lock) = self
+                    .level
+                    .locks
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
+                    .take(usize::from(self.level.lock_count))
+                    .position(|l| l[0] == x && l[1] == y)
+                else {
+                    return;
+                };
+                let held = self.level.locks.get(lock * 3 + 2).copied().unwrap_or(0);
+                (Bashed::Lock(lock), u16::from(held) * 5)
+            }
+            _ => return,
+        };
+        self.played.push((0x1B, self.player.cell));
+        if self.attacker().bash() < 6 {
+            return;
+        }
+        self.crime_check();
+        let roll = self.random.percent() as i16;
+        let strength = u16::from(self.player.record.attributes[0]);
+        let most = ((strength * 100) >> 8).wrapping_sub(resists) as i16;
+        if most < 0 || roll > most {
+            return;
+        }
+        let Some(cell_word) = self.map.get_mut(at) else {
+            return;
+        };
+        match bashed {
+            Bashed::Flat => {
+                *cell_word = 0x8000 | u16::from(self.level.flat_kinds.get(8).copied().unwrap_or(0));
+                self.played.push((0x15, self.player.cell));
+            }
+            Bashed::Lock(lock) => {
+                self.level.locks[lock * 3] = 0xFF;
+                self.level.locks[lock * 3 + 1] = 0xFF;
+                *cell_word |= 0x200;
+                let kind = usize::from((*cell_word as u8) >> 6);
+                if let Some(&sound) = self.level.door_sounds.get(kind) {
+                    self.played.push((sound, self.player.cell));
+                }
+            }
+        }
+    }
+
+    /// ACD.EXE+03EBE: a blow at a door or a flat with no enemy about, in a town (`world_flags` 4) or a place of kind
+    /// 4 (and DS:0D48 not 8 or 0Bh), is a crime (`+15BF9`): not ported.
+    fn crime_check(&mut self) {
+        if self.enemies == 0 && (self.flags.world & 4 != 0 || self.level.location_kind == 4) {
+            unported("a blow at a door or a flat seen as a crime (ACD.EXE+03EBE: +15BF9)");
         }
     }
 }

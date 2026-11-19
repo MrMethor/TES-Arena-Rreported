@@ -40,6 +40,7 @@ ACD.EXE+3C756	song_playing	2	u16	agent	0.8	+239F6 starts a song only when its na
 ACD.EXE+3C7BC	message_cell		u16	agent:claude-opus-5-5	0.8	the player_cell the message was found in (+00685): its timer runs down only away from it (+0055B)
 ACD.EXE+3C7C0	view_click_modes	10	u16[5]	agent		ACD.EXE+289DE tests DC0, DC2 (with moved_position.z > 0), DC4 (DC6 its level) and DC8 before a plain click: each a mode that takes the next click's cell
 ACD.EXE+3C983	corpses_vanish		u8	agent		+021B1: nonzero, a dead monster's actor is taken out (flags 0x4000) once its death frames end
+ACD.EXE+3C984	spell_cost_paid	2	u16	agent	0.8	cast (+2A473) keeps the spell points it took; the right click (+285A4) gives them back to the player's (+66h) unless 8000h, and clears it first when view_click_modes' DC0 or DC2 is set (+28586)
 ACD.EXE+3C9F7	active_npcs		u16	agent		update_actors' count of NPC actors in use this pass (+0192C): encounters wait while it is nonzero
 ACD.EXE+3C9F9	enemies_in_use		u16	agent		update_actors' count of enemy actors in use this pass (+0192C)
 ACD.EXE+3C9FB	active_enemies		u16	agent		update_actors' first loop: enemy actors in use, alive and not gone; encounters (+1A04B) and the minute's +26B38 wait while it is nonzero
@@ -212,6 +213,7 @@ ACD.EXE+4879E	flat_records	790		agent	0.8	5 bytes a flat, +3 bit 0 solid (+0FB81
 ACD.EXE+48AB4	flat_pictures	1028		agent	0.7	4 bytes a flat (offset, EMS page): the picture +0C2CE and +0C539 draw for flat number n at D0B8 + 4n; D0B4, n = -1, the creature's +0C0F1 sets from its +11h and side (+0C1D6)
 ACD.EXE+4913D	cell_text_shown	1	u8	agent	0.8	the camera cell's text +0D39B last gave the hook DS:CD52 (+00628); FFh after a cell without an entry
 ACD.EXE+4913E	cell_sound_played	1	u8	agent	0.8	the camera cell's sound +0D39B last gave the hook DS:CD46; FFh after a cell without an entry
+ACD.EXE+491EC	view_flat_look	1	u8	agent	0.8	DS:D7DE's +0Eh, the view's flat record: +0D1EC writes an animated flat's frames there (DS:CA97 by its number, +0BED8: a DFA's first byte, a CFA's +0Bh | 80h); nothing else does, so a still flat picked (+22DBB copies the record to picked) keeps the last one's
 ACD.EXE+49206	level_map_segment	2	segment	agent:claude-opus-5-5	0.8	map_cell (+0F565) loads FS from it and reads the word at (y>>7)*256 + (x>>7)*2: a 128x128 grid; a run: the start level's 50x50 walls, door (B010 at 4,23) and flats, which screenshots confirm
 ACD.EXE+49208	diagonal_direction	2	i16	agent	0.7	+0CE4D keeps side_direction here before a diagonal's -2; +0D27A puts it back
 ACD.EXE+4920C	wall_height		u16	agent:claude-opus-5-5	0.8	the walls' height (DS:D80A holds its negative, their top): world_loop sets 100 on entering (+0A27B, +0A23E), then the INF's *CEILING its first number when it is over 32 (+0EF9F); the view's walls (+0C9FF, +0CC63), the ceiling's rows (+0DB78) and cell_shape (+0FBC7) read it

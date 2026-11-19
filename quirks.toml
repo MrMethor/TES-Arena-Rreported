@@ -32,6 +32,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "hit-30 compares"
 
 [[quirk]]
+name = "carried_armour_plate"
+at = "ACD.EXE+202E6"
+what = "An item a creature carries from +201C9 (no kind asked, DS:101E FFh) rolls its material of 3 (+202DA), then sends FFh to the whole list's start (xor bx,bx at +202F4): the roll is dropped and the item is always plate (+203C3), never chain or leather"
+fix = "the rolled material: plate, chain or leather (+203C3, +203E0, +203FD)"
+provenance = "agent"
+
+[[quirk]]
 name = "cell_text_kind_from_cell"
 at = "ACD.EXE+00634"
 what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows"
@@ -150,6 +157,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "logbook compares"
 
 [[quirk]]
+name = "pilfer_cancel_tests_other_flags"
+at = "ACD.EXE+256AF"
+what = "+256AF, which ends pilfering (player_flags bit 0) and its text, tests player_flags against FFFEh, every bit but pilfering's: pilfering alone isn't ended, and with any other flag (8 the sessions' player has) the status text is cleared though nothing was pilfered"
+fix = "tested against bit 0: pilfering ended and its text cleared, nothing else"
+provenance = "agent"
+
+[[quirk]]
 name = "poison_period_element"
 at = "ACD.EXE+2CE53"
 what = "BX popped before status_add: a poison's first period is the spell's element"
@@ -173,6 +187,13 @@ what = "Spell Shield, 400h and Mirror use DS:1292, the last spell's effects' or 
 fix = "this spell's level"
 provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +2D8A9, +2D91D; no session has them"
+
+[[quirk]]
+name = "right_click_refunds_last_cast"
+at = "ACD.EXE+285A4"
+what = "A right click that gives up a waiting spell adds spell_cost_paid to the player's spell points: the last cast's cost, kept after a refund and not set by an item's spell, so cancelling an item's spell gives points it never took, past the most too (UESP's glitch)"
+fix = "the points given back once (spell_cost_paid cleared) and at most to the most"
+provenance = "agent"
 
 [[quirk]]
 name = "side_step_own_coordinates"

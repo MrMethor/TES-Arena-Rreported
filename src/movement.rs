@@ -237,8 +237,8 @@ pub struct Walker<'a> {
     pub actor_cells: &'a [u16],
     /// The sounds the pass asks play_sound for (ACD.EXE+23BCA): their numbers and cells.
     pub played: &'a mut Vec<(u8, u16)>,
-    /// A click a spell waits for throws it (`missiles.rs`).
-    pub spells: &'a crate::spells::Spells,
+    /// A click a spell waits for throws it (`missiles.rs`); a right click gives it up.
+    pub spells: &'a mut crate::spells::Spells,
     pub missiles: &'a mut crate::missiles::Missiles,
     pub random: &'a mut crate::random::Random,
     pub status: &'a mut crate::Status,
@@ -409,11 +409,72 @@ impl Walker<'_> {
         }
     }
 
+    /// ACD.EXE+28542: the right button let go gives up what waits for a click. A sure opening
+    /// (`view_click_modes`' third 7D0h) only ends. Else, with a mode or a spell waiting (`weapon_blocked`; not the
+    /// fourth mode, the lock's level), the modes cleared (with the first or the second, `spell_cost_paid` first),
+    /// the spell points `spell_cost_paid` holds given back unless 8000h (quirk `right_click_refunds_last_cast`:
+    /// the last cast's, again, past the most), and the weapon back as `spell_wait_end` has it, `spell_aim` 0. Then
+    /// `+256AF`, pilfering's end.
+    fn right_click(&mut self) {
+        let modes = &mut self.view.click_modes;
+        modes.resize(modes.len().max(5), 0);
+        if modes[2] == 0x7D0 {
+            modes[2] = 0;
+        } else if modes[0] != 0
+            || modes[1] != 0
+            || modes[2] != 0
+            || modes[4] != 0
+            || self.weapon.blocked != 0
+        {
+            if modes[0] != 0 || modes[1] != 0 {
+                self.spells.cost_paid = 0;
+            }
+            (modes[0], modes[1], modes[2], modes[4]) = (0, 0, 0, 0);
+            let cost = self.spells.cost_paid;
+            if cost != 0x8000 {
+                let record = &mut self.player.record;
+                if rrc_runtime::keeps("right_click_refunds_last_cast") {
+                    record.magic = record.magic.wrapping_add(cost);
+                } else {
+                    record.magic = record
+                        .magic
+                        .saturating_add(cost)
+                        .min(record.max_magic.max(record.magic));
+                    self.spells.cost_paid = 0;
+                }
+            }
+            self.weapon.blocked = 0;
+            self.spells.aim = 0;
+            self.movement.input_flags =
+                (self.movement.input_flags & 0xFF00) | u16::from(self.missiles.input_flags);
+            self.weapon.kind = 0xFF;
+            self.weapon.frame = 0x1E;
+            // +285CF: `weapon_type_set` (+18C56), at the input frame's end here.
+            self.missiles.weapon_again = true;
+        }
+        self.pilfering_ends();
+    }
+
+    /// ACD.EXE+256AF: pilfering (`player_flags` bit 0) ends, and the status text with it (`status_timer` 0) — but
+    /// tested against every other bit (quirk `pilfer_cancel_tests_other_flags`): with pilfering alone nothing ends,
+    /// with any other flag the text is cleared, pilfering or not.
+    pub(crate) fn pilfering_ends(&mut self) {
+        let mask = if rrc_runtime::keeps("pilfer_cancel_tests_other_flags") {
+            0xFFFE
+        } else {
+            1
+        };
+        if self.player.flags & mask != 0 {
+            self.status.timer = 0;
+            self.player.flags &= !1;
+        }
+    }
+
     /// The mouse zones (ACD.EXE+28542, from ACD.EXE+28379): the zone the mouse is in chooses
     /// `mouse_mover`. True with the mouse on the bar below the view.
     fn mouse_zones(&mut self) -> bool {
         if self.mouse.released[1] != 0 {
-            unported("a right click (ACD.EXE+28542 to ACD.EXE+285D4)");
+            self.right_click();
         }
         // The clip's bottom: the view's while move_player runs (ACD.EXE+0A5D1 set it).
         if self.mouse.y >= self.level.view_rect[3] {

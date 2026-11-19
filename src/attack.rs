@@ -188,9 +188,23 @@ impl Attack<'_> {
         let damage = roll
             .wrapping_add(self.player.damage_bonus as u16)
             .wrapping_mul(multiplier);
-        if self.player.class == 0x0E {
+        let bashing = *self.player_flags & 0x20 != 0;
+        if self.player.class == 0x0E && !bashing {
             unported("class 0Eh's blow (ACD.EXE+2AF35)");
         }
+        // +2AF13: the fists' blow at a door or a flat hurts them, at a percentage of 20 or more.
+        if bashing && self.weapon().is_none() && self.random.percent() >= 20 {
+            self.player.hp = self.player.hp.wrapping_sub(1);
+        }
+        damage
+    }
+
+    /// ACD.EXE+2AEA7: the player's blow at a door or a flat, the damage roll times 1 with `player_flags` 20h on
+    /// (+03E35): no class 0Eh's blow, and the fists hurt.
+    pub fn bash(&mut self) -> u16 {
+        *self.player_flags |= 0x20;
+        let damage = self.damage(1);
+        *self.player_flags &= !0x20;
         damage
     }
 
