@@ -7,7 +7,7 @@ rem (sessions\live-YYYYMMDD-HHMM). Close the game's window to stop.
 title Arena: the live comparison
 rem The emulated PC's instructions a second (Rrecreate D203): the game's frames a second follow it. 8000000 is
 rem Clockwork's default (about 5 a second in the dungeon); past about 14000000 the comparison falls behind the play.
-set "IPS=24000000"
+set "IPS=16000000"
 cd /d "%~dp0"
 for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmm"') do set "NAME=live-%%t"
 echo Playing as the session %NAME%, on a PC of %IPS% instructions a second. Close the game's window to stop.
