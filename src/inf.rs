@@ -144,15 +144,45 @@ impl Text<'_> {
 }
 
 impl Arena {
+    /// The INF the level was read with: a town's by its weather and climate (as `+00896` names it), else its MIF's
+    /// INFO; none where the level has no MIF yet.
+    pub(crate) fn inf_again(&mut self) {
+        // No level entered yet (DS:C37F none): no INF.
+        if crate::to_nul(&self.level.mif).is_empty() {
+            return;
+        }
+        let mif = self.level.mif_name();
+        self.level.inf = if mif.first() == Some(&b'#') {
+            let at = 0x3BA00 + u32::from(self.town_inf());
+            crate::texts::name(rrc_runtime::original::program().bytes(at, 13)).into_bytes()
+        } else {
+            crate::texts::info_name(mif).into_bytes()
+        };
+    }
+
+    /// `+00896`'s INF for the place: the wilderness's (DS:3CF8) or a town's (DS:3C98) by the climate's row and the
+    /// weather (81h's 1 as 3).
+    pub(crate) fn town_inf(&self) -> u16 {
+        let weather = u16::from(self.town.weather & 0x7F);
+        let row = self.town.climate_row;
+        if self.flags.world2 & 0x200 != 0 {
+            (((row >> 2) & 0xFF) * 3 + weather) * 8 + 0x3CF8
+        } else {
+            let kind = if self.town.weather & 0x80 != 0 && weather == 1 { 3 } else { weather };
+            (kind + row) * 8 + 0x3C98
+        }
+    }
+
     /// `+0EC03`: the level's INF (its MIF's `INFO`) read.
     pub(crate) fn read_inf(&mut self) {
         // DS:CB84's name (a town's by its weather, `+00896`), else the MIF's INFO.
-        self.level.inf = if self.town.inf_at != 0 {
+        let name = if self.town.inf_at != 0 {
             let at = 0x3BA00 + u32::from(self.town.inf_at);
             crate::texts::name(rrc_runtime::original::program().bytes(at, 13)).into_bytes()
         } else {
-            Vec::new()
+            crate::texts::info_name(self.level.mif_name()).into_bytes()
         };
+        self.level.inf = name;
         let inf = level_inf(self.level.inf_key());
         self.inf_read(&inf);
         // +0EF68: DS:CB84 cleared.

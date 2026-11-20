@@ -1,5 +1,5 @@
 //! The Elder Scrolls: Arena (`ACD.EXE`, the CD version), ported: its first dungeon's gameplay as a
-//! simulation that `rrc compare` checks against the original tick by tick (Rrecreate's DESIGN.md §6, §7).
+//! simulation that `rrc compare` checks against the original tick by tick (Rrecreate's DESIGN.md Ã‚Â§6, Ã‚Â§7).
 //!
 //! A tick ends where `world_loop`'s wait for the timer is over (ACD.EXE+0A446); its inputs are the timer
 //! count, the key states and queue, and the mouse (`knowledge/ticks.toml`). The state is what
@@ -352,6 +352,10 @@ struct Arena {
     /// draws them: the scene's, unmapped.
     #[serde(default)]
     shown: Vec<Shown>,
+    /// The renderer's lists of a pass a place was left in: world_loop's loop ended before `clear_pass_tables`, so the
+    /// next place's first pass draws them too (before its own, by the records as they are then).
+    #[serde(default)]
+    stale_shown: Vec<Shown>,
     /// The hit's shake.
     shake: Shake,
     /// What the view's walks began with this pass (`view::Side`): the scene's, unmapped.
@@ -569,11 +573,11 @@ struct Actor {
     look: u8,
     /// 0x4000: not in use.
     flags: u16,
-    /// Its pictures' first EMS page, × 2 (+11h; a creature's 34h: `+25DEF`).
+    /// Its pictures' first EMS page, Ãƒâ€” 2 (+11h; a creature's 34h: `+25DEF`).
     picture: u8,
     /// Its record's offset in the creature data.
     data: u16,
-    /// Moved aside on the screen (+14h), and its pictures' scale, × /256 (+16h, its kind's: `+25D1C`).
+    /// Moved aside on the screen (+14h), and its pictures' scale, Ãƒâ€” /256 (+16h, its kind's: `+25D1C`).
     lateral: i16,
     scale: u16,
     /// Nonzero once its death's sound played.
@@ -719,13 +723,14 @@ pub struct Counts {
 struct Level {
     header: Vec<u8>,
     file_name: Vec<u8>,
-    /// DS:C37F: the MIF enter_level was given (empty: `file_name`'s; a town's `#`, which level_load doesn't load).
+    /// DS:C37F: the MIF enter_level was given (a town's `#`, which level_load doesn't load), 13 bytes.
     #[serde(default)]
     mif: Vec<u8>,
     /// DS:E39E: a level changed by an exit wall (no exit wall works again while it is set).
     #[serde(default)]
     changed: u8,
-    /// The INF read_inf read last when it was named on its own (a town's, DS:CB84's); empty: the MIF's INFO's.
+    /// The INF read_inf read last (its name, to its NUL): the port's own, unmapped (`Arena::inf_again` after a
+    /// transplant).
     #[serde(default)]
     inf: Vec<u8>,
     /// `door_sounds`: the sound a door plays as it opens, by its kind (its cell's low byte >> 6); as it shuts
@@ -851,14 +856,31 @@ impl Arena {
 }
 
 impl Level {
-    /// What the level's INF is found by: its own name (a town's), else its MIF's.
+    /// What the level's INF is found by: its name as read_inf copied it (DS:C2B5), else its MIF's.
     pub(crate) fn inf_key(&self) -> &[u8] {
-        if self.inf.is_empty() {
-            &self.file_name
-        } else {
-            &self.inf
-        }
+        let inf = to_nul(&self.inf);
+        if inf.is_empty() { self.mif_name() } else { inf }
     }
+
+    /// The MIF enter_level was given (DS:C37F, to its NUL), else the location's (`level_file_name`).
+    pub(crate) fn mif_name(&self) -> &[u8] {
+        let mif = to_nul(&self.mif);
+        if mif.is_empty() { to_nul(&self.file_name) } else { mif }
+    }
+
+    /// enter_level's `+09CA4`: `name` into DS:C37F to its NUL, the bytes past it as they were.
+    pub(crate) fn set_mif(&mut self, name: &[u8]) {
+        let name = to_nul(name);
+        self.mif.resize(self.mif.len().max(13), 0);
+        let n = name.len().min(12);
+        self.mif[..n].copy_from_slice(&name[..n]);
+        self.mif[n] = 0;
+    }
+}
+
+/// The bytes before the first NUL.
+pub(crate) fn to_nul(bytes: &[u8]) -> &[u8] {
+    &bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len())]
 }
 
 impl Arena {
@@ -1309,7 +1331,18 @@ impl Simulation for Arena {
     /// The state a transplant's mapped fields go over (its unmapped fields: the port's own, a transplant into the
     /// world is in the game), and from power-on the program's initial data (`power_on` makes it the main menu's).
     fn start() -> Arena {
-        Arena::default()
+        let mut arena = Arena::default();
+        // DS:C37F (the MIF's name): 13 bytes, none at power-on.
+        arena.level.mif = vec![0; 13];
+        arena
+    }
+
+    /// A transplant, the INF the level was read with worked out again (`inf_again`).
+    fn transplant(mapped: rrc_runtime::serde_json::Value) -> Result<Self, String> {
+        let mut arena: Arena = rrc_runtime::serde_json::from_value(mapped)
+            .map_err(|e| format!("the transplant doesn't fit the port's state: {e}"))?;
+        arena.inf_again();
+        Ok(arena)
     }
 
     /// The start-up's pass (Rrecreate D134), what its code does to the image's data: `random_reseed` (+06FC2) from
@@ -1479,7 +1512,15 @@ impl Arena {
             self.play_sound(id, cell, tick);
         }
         // The renderer's lists (`clear_pass_tables` empties them first), as the view will draw them.
-        self.shown = listed
+        // A place left in the last pass: its lists still there, by the records as they are now.
+        let mut stale = std::mem::take(&mut self.stale_shown);
+        for s in stale.iter_mut().filter(|s| !s.missile) {
+            let records = if s.effect { &self.hit_effects } else { &self.actors };
+            if let Some(r) = records.get(s.index) {
+                s.record = r.clone();
+            }
+        }
+        let fresh: Vec<Shown> = listed
             .iter()
             .map(|l| {
                 if l.missile {
@@ -1507,6 +1548,8 @@ impl Arena {
                 }
             })
             .collect();
+        stale.extend(fresh);
+        self.shown = stale;
         // update_actors and the 3D view: not ported, but for the player's cell the view finds
         // (ACD.EXE+0C923), from the view's position as the last pass left it.
         let (x, y) = (self.moved.x, self.moved.y);
@@ -1559,7 +1602,7 @@ impl Arena {
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
         self.flags.world &= !0x2000;
         // input_frame draws the player's gauges first (ACD.EXE+290B8): health, fatigue (of the strength and
-        // the endurance, × 64), magic.
+        // the endurance, Ãƒâ€” 64), magic.
         let r = &self.player.record;
         let most_fatigue = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
         self.gauges = [
@@ -1634,7 +1677,7 @@ impl Arena {
         // +0F5A4: the floor under the player.
         self.floor_step();
         if let Some(exit) = exit {
-            self.exit_wall(exit);
+            self.exit_wall(exit, tick);
         }
         // +0A3C5: world_loop's loop ends as `world_flags` has 80h, moved_position the player's (+0A3BE).
         if self.flags.world & 0x80 != 0 {
@@ -1675,7 +1718,7 @@ impl Arena {
         // Then the rest's pass (+15F75).
         self.rest_pass(tick);
         // +048CF: `world_flags2` bit 0 the record's flags2 & 80h; the camera's light 320 (+048FB), or with the
-        // record's flags2 & 100h (a light spell) the spell's (DS:1020's record, +22h) × 256 + 200h.
+        // record's flags2 & 100h (a light spell) the spell's (DS:1020's record, +22h) Ãƒâ€” 256 + 200h.
         self.flags.world2 &= !1;
         if self.player.record.flags2 & 0x80 != 0 {
             self.flags.world2 |= 1;
@@ -1692,8 +1735,12 @@ impl Arena {
         }
         // The music (ACD.EXE+22E35, in the command keys before the weapon): in a dungeon it clears
         // creature_near, and a new level draws a track.
-        if self.flags.world & 4 != 0 || self.level.location_kind == 4 {
-            unported("the music outdoors or in a town (ACD.EXE+22E3D, +22EB0)");
+        if self.flags.world & 4 != 0 {
+            self.outdoor_music();
+        } else if self.level.location_kind == 4 {
+            // +22EB0: the building's song (DS:0FF0's name).
+            let song = self.town.building_song;
+            self.play_song(song);
         } else {
             self.creature_near = 0;
             if self.level.number != self.music.level {
@@ -1703,6 +1750,11 @@ impl Arena {
                 }
                 self.play_song(DUNGEON_SONG);
             }
+        }
+        // +04903: a building's greeting (DS:191F, cleared; DS:CB5E FFFFh meanwhile, DS:101C and DS:137E 0).
+        if self.town.greeting != 0 {
+            self.town.greeting = 0;
+            self.greeting(tick);
         }
         // +0492C, then +05104 (not ported).
         self.no_spells_icon();
@@ -2193,6 +2245,7 @@ impl Arena {
             flags: &mut self.flags,
         }
         .held_keys(tick);
+        self.citizens_again();
         // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day.
         self.light_by_hour();
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
@@ -2270,7 +2323,7 @@ impl Shake {
 
     /// command_keys after the game minute (ACD.EXE+04BD6): the view's shift cleared (unless `world_flags2` &
     /// 10h); a shake running steps to its next offset, 16 of them (its table in the program), the shift by
-    /// F3's mode: 0 the offset, 1 the offset with ±1 doubled, 2 none (and the shake ends at once, dots over the
+    /// F3's mode: 0 the offset, 1 the offset with Ã‚Â±1 doubled, 2 none (and the shake ends at once, dots over the
     /// view: not ported).
     fn advance(&mut self, flags2: u16) {
         if flags2 & 0x10 == 0 {

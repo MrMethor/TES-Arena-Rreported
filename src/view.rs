@@ -2118,11 +2118,12 @@ impl<'a, 'b> Walk<'a, 'b> {
                 crate::unported("an actor's colours remapped (+0953E)");
                 return;
             }
-            if l.flags & 0x8000 == 0 {
-                crate::unported("a person's pictures, two a page (+0C1D0)");
-                return;
-            }
             look.awake = true;
+            if l.flags & 0x8000 == 0 {
+                // +0C1D0: a person's pictures, two a page (not drawn yet); its frame goes on as anyone's (+0C241).
+                crate::unported("a person's pictures, two a page (+0C1D0)");
+                l.picture = None;
+            }
         }
         if l.look & 0x80 == 0 {
             crate::unported("a listed animation through +0C2CE (a DFA)");

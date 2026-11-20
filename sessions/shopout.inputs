@@ -1,0 +1,6 @@
+# From shop's end (tick 90: inside the village's equipment store, equip4.mif, at (11, 11) facing south), its door out
+# (a special wall, texture 36h on) right ahead at (11, 12): a click on it leaves the store (indoors every special wall's
+# handler is +044BD), and the loop over places makes the village again and puts the player where the store was entered
+# from (DS:0FCE). Roadmap phase 3.
+657000:{mouse 320 70 0}
+658000:{click 320 70}

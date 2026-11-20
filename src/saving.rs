@@ -657,6 +657,21 @@ impl Arena {
         if self.flags.world & 4 == 0 {
             self.player.state |= 0x800;
         }
+        // +263F4: the INF's noon light & 7Fh, DS:4BD0 the place's kind (the wilderness's, +26414, not ported).
+        self.level.noon_light &= 0x7F;
+        self.town.entered = self.level.location_kind;
+        if self.flags.world2 & 0x200 != 0 {
+            unported("a game loaded in the wilderness (ACD.EXE+2641C: +217B4)");
+        }
+        // +2648B: outdoors `player_state` & F7FFh; else the task lists, the start dungeon's (`+00B4F`, with
+        // `options` & 1 or `player_state` & 80h) or a dungeon's (`+00B15`).
+        if self.flags.world & 4 != 0 {
+            self.player.state &= 0xF7FF;
+        } else if (self.level.location_kind == 2 && self.shake.options & 1 != 0) || self.player.state & 0x80 != 0 {
+            self.town.leave_task = crate::places::START_LEAVE;
+        } else {
+            self.town.leave_task = crate::places::DUNGEON_LEAVE;
+        }
         self.games.slot = self.games.number;
         // +264C7: the level's entry not kept, then the automap's files (+03503).
         self.automap_file.kept = 0;

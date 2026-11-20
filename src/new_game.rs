@@ -241,12 +241,20 @@ impl Arena {
         name.resize(name.len().max(START_LEVEL.len() + 1), 0);
         name[..START_LEVEL.len()].copy_from_slice(START_LEVEL);
         name[START_LEVEL.len()] = 0;
+        // +00C74: the record's name the start dungeon's (DS:4BDB), to its NUL (`+09CA4`).
+        let start_name = program().bytes(DS + 0x4BDB, 0x14);
+        let end = start_name.iter().position(|&b| b == 0).map_or(start_name.len(), |n| n + 1);
+        let record = &mut self.location.name;
+        record.resize(record.len().max(0x14), 0);
+        record[..end].copy_from_slice(&start_name[..end]);
         self.flags.world &= 0x7FFB;
         self.level.location_kind = 2;
         self.level.number = 0;
         self.shake.options |= 1;
-        // +00B4F: the start dungeon's leaving task (DS:CD4E).
+        // +00B4F: the start dungeon's leaving task (DS:CD4E); enter_level's MIF the record's (SI 0A36h).
         self.town.leave_task = crate::places::START_LEAVE;
+        let file = self.level.file_name.clone();
+        self.level.set_mif(&file);
         self.level_defaults(tick);
     }
 
@@ -334,7 +342,7 @@ impl Arena {
         // +0A529: DS:C3B0's task (`+04632`), then DS:C37F's MIF, unless it begins with `#` (a town's, made before),
         // then DS:CD2A's task (`+045B2`).
         self.dungeon_loaded(tick);
-        if self.level.mif.first() != Some(&b'#') {
+        if self.level.mif_name().first() != Some(&b'#') {
             self.load_level();
         }
         self.level_settled();
@@ -396,7 +404,7 @@ impl Arena {
     pub(crate) fn load_level(&mut self) {
         // +0E88B: the view's lights are taken again.
         self.sight.light_block = 0xFFFF;
-        let name = crate::texts::name(&self.level.file_name);
+        let name = crate::texts::name(self.level.mif_name());
         let mif = match crate::texts::game_file(&name) {
             Ok(mif) => mif,
             Err(e) => {

@@ -1663,3 +1663,42 @@ at = "view_flat_look"
 [[map]]
 field = "spells.cost_paid"
 at = "spell_cost_paid"
+
+[[map]]
+field = "town.song_on"
+at = "town_song_on"
+
+[[map]]
+field = "town.building"
+at = "building_kind"
+
+[[map]]
+field = "town.building_song"
+at = "building_song"
+
+[[map]]
+field = "town.back"
+at = "town_back"
+type = "u16[2]"
+
+[[map]]
+field = "town.interior_at"
+at = "interior_at"
+
+[[map]]
+field = "town.interior"
+at = "interior_name"
+type = "u8[13]"
+
+[[map]]
+field = "town.door"
+at = "door_clicked"
+
+[[map]]
+field = "level.mif"
+at = "level_mif"
+type = "u8[13]"
+
+[[map]]
+field = "town.greeting"
+at = "greeting_due"

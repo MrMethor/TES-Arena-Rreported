@@ -80,6 +80,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +2CEAE, DS:83D5; no session reaches it"
 
 [[quirk]]
+name = "door_click_replaces_citizens"
+at = "ACD.EXE+0445E"
+what = "After any special wall's handler (+043B1), active_npcs is set 0, so command_keys (+04A7A) makes the town's citizens again: a locked house's door clicked moves every citizen to a new random place"
+fix = "active_npcs cleared only when the handler left the place (world_flags & 80h)"
+shown = "door tick 13: actors[0].angle"
+provenance = "agent"
+
+[[quirk]]
 name = "editor_insert_keeps_zero"
 at = "ACD.EXE+0A08A"
 what = "the text editor's insert moves the text back to front (std, rep movsb) but not the zero after it: the byte after the text ends it then"

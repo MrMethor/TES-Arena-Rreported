@@ -340,9 +340,48 @@ impl Walker<'_> {
         if (high as i8) >= 0 && low != high {
             return;
         }
-        if self.level.special_walls.contains(&(low & 0x3F)) {
-            unported("a special wall faced and clicked (ACD.EXE+04407)");
+        let Some(index) = self.level.special_walls.iter().position(|&w| w == low & 0x3F) else {
+            return;
+        };
+        // +04407: a town's handler (DS:898B): a house's and a noble's here; the rest after the pass's walk
+        // (`places::special_wall`).
+        let town = self.flags.world & 4 != 0 && self.flags.world2 & 0x200 == 0;
+        if town && matches!(index, 4..=6 | 9) {
+            let kind = if index == 9 { 3 } else { 2 };
+            let open = self.house_lock(kind, faced);
+            *self.exit = Some(crate::places::Exit::House(kind, faced, open));
+            return;
         }
+        *self.exit = Some(crate::places::Exit::Special(index as u8, faced));
+    }
+
+    /// `+04054` for a house (kinds 2 and 3, `+050A9`'s carry): with `player_flags` & 800h open (+040FD); else the lock
+    /// (`+0414E`, the lock's mode, `view_click_modes`' third: none shut, 7D0h a sure opening, cleared; else the
+    /// level's chance, not ported). Shut: `+0402F`'s roll (1 to 10, the cell as the generator's seed, the old seed
+    /// given back), DS:191F 0, and unless pilfering (`player_flags` & 1, `+040A2`) the lock's text (`+23775`).
+    fn house_lock(&mut self, kind: u8, faced: u16) -> bool {
+        if self.player.flags & 0x800 != 0 {
+            return true;
+        }
+        let mode = self.view.click_modes.get(2).copied().unwrap_or(0);
+        if mode == 0x7D0 {
+            self.view.click_modes[2] = 0;
+            return true;
+        }
+        if mode != 0 {
+            unported("a house's lock opened by the level's chance (ACD.EXE+04166)");
+        }
+        let _ = kind;
+        let seed = self.random.seed;
+        self.random.seed = u32::from(faced) << 16 | u32::from(faced);
+        let roll = (self.random.word() % 10) as u8 + 1;
+        self.random.seed = seed;
+        if self.player.flags & 1 != 0 {
+            unported("pilfering a house (ACD.EXE+040A2)");
+        } else {
+            self.door_shut(roll);
+        }
+        false
     }
 
     /// ACD.EXE+28C2B: the door the view found (`view_door`: its columns, x0 and x1, and its cell, x and y),

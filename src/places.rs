@@ -8,8 +8,8 @@
 //!
 //! A town (`+11BD2`, with the record's place on the province's map as the random generator's seed, the old seed kept
 //! and given back): its base map (the record's MIF, `load_level`), the map's raised walls set by the map's edges
-//! (`+11EE9`); a grid of side × side blocks, six of them one each of the first six kinds (`+11DFE`: a random free
-//! cell), the rest drawn by DS:3731's weights; each block a MIF of 20 × 20 cells (`+11CE2`: its kind's two letters,
+//! (`+11EE9`); a grid of side Ã— side blocks, six of them one each of the first six kinds (`+11DFE`: a random free
+//! cell), the rest drawn by DS:3731's weights; each block a MIF of 20 Ã— 20 cells (`+11CE2`: its kind's two letters,
 //! "BD", a number and a letter for its turn, all random) whose FLOR, MAP1 and MAP2 are copied into the level's at the
 //! block's place.
 
@@ -31,18 +31,21 @@ const BLOCK: usize = 20;
 const ROW: u16 = 0x100;
 /// The town's map's name for enter_level (DS:1385): `#`, which level_load doesn't load.
 const NO_MIF: &[u8] = b"#";
-/// `+00896`'s INF names, 8 bytes each: a town's by the weather and the climate (DS:3C98), the wilderness's (DS:3CF8).
-const TOWN_INFS: u16 = 0x3C98;
-const WILD_INFS: u16 = 0x3CF8;
 /// The start dungeon's leaving, DS:CD4E's task (`+044BD`, as `+00B4F` sets it: its segment the code's).
 pub(crate) const START_LEAVE: u32 = 0x0118_44BD;
+/// A dungeon's and a building's leaving (`+00B15` sets it: `+04537`).
+pub(crate) const DUNGEON_LEAVE: u32 = 0x0118_4537;
+/// DS:876E: the buildings' MIFs' names by kind from 1 (`%s%d.mif`, DS:871C).
+const BUILDINGS: u32 = DS + 0x876E;
+/// DS:1351: where `+0506D` writes a building's MIF's name (DS:0D58 points at it).
+const INTERIOR_NAME: u16 = 0x1351;
 /// `+1EE9F`'s files deleted as the start dungeon is left (DS:5CC4, DS:5CCB).
 const LEFT_DELETED: [&str; 2] = ["EQ*.??", "GL*.??"];
 
 /// What the game's loop over places keeps (the town's grid, the place's weather, the leaving's task).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Town {
-    /// DS:486B: the town's blocks, side × side: 0 free, 1 reserved, else the block's kind + 2.
+    /// DS:486B: the town's blocks, side Ã— side: 0 free, 1 reserved, else the block's kind + 2.
     #[serde(default)]
     pub grid: Vec<u8>,
     /// DS:4BD0: `location_kind` as `+00CAD` took it last.
@@ -68,6 +71,31 @@ pub struct Town {
     /// DS:CD4E: the task an exit wall up from the first level runs (a far pointer, 0 none).
     #[serde(default)]
     pub leave_task: u32,
+    /// DS:0D48: the kind of the building entered (1 a palace, 2 a house, 3 a noble's, 4 a tavern, 5 a temple, 6 an
+    /// equipment store, 7 a mages' guild).
+    #[serde(default)]
+    pub building: u8,
+    /// DS:0FF0: the building's song (a DS offset of its name).
+    #[serde(default)]
+    pub building_song: u16,
+    /// DS:0FCE, DS:0FD0: where in the town the building was entered from (the view's place), 0 none.
+    #[serde(default)]
+    pub back: Vec<u16>,
+    /// DS:0D58: the MIF of the building the loop over places enters next (a DS offset: DS:1351's), 0 none.
+    #[serde(default)]
+    pub interior_at: u16,
+    /// DS:1351: that MIF's name.
+    #[serde(default)]
+    pub interior: Vec<u8>,
+    /// DS:0FD2: the special wall clicked (`view_faced` as it was).
+    #[serde(default)]
+    pub door: u16,
+    /// DS:191F: a building's greeting due (the command keys show it, `+04903`).
+    #[serde(default)]
+    pub greeting: u8,
+    /// DS:430F: the town's song plays (`+22E00` sets it; the music outdoors waits for its end).
+    #[serde(default)]
+    pub song_on: u8,
     /// DS:3C87: the light's step outdoors (`light_by_hour`: DS:3D46's at dawn and dusk, A00h by night, FFFFh by day).
     #[serde(default)]
     pub light_step: u16,
@@ -85,12 +113,20 @@ impl Default for Town {
             latitude: 0,
             inf_at: 0,
             leave_task: 0,
+            building: 0,
+            building_song: 0,
+            back: vec![0; 2],
+            interior_at: 0,
+            interior: vec![0; 13],
+            door: 0,
+            greeting: 0,
+            song_on: 0,
             light_step: 0,
         }
     }
 }
 
-/// The exit wall walked into, as `wall_hit` (+0F76F) found it.
+/// The exit wall walked into, as `wall_hit` (+0F76F) found it, or a special wall clicked (`+043DC`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Exit {
     /// LEVELUP from the first level: DS:CD4E's task.
@@ -98,24 +134,194 @@ pub enum Exit {
     /// LEVELUP to the level above, LEVELDOWN to the next.
     Up,
     Down,
+    /// A special wall faced and clicked: its place in `special_walls`, and the faced cell (`view_faced`).
+    Special(u8, u16),
+    /// A house's or a noble's door clicked (`+042B4`, `+042C3`): its kind, the cell, and whether it opened (the
+    /// lock's text shown already when not).
+    House(u8, u16, bool),
 }
 
 impl Arena {
     /// An exit wall's work (`wall_hit`, +0F778 on): leaving runs DS:CD4E's task with `level_number` one less (FFh) for
     /// it; a level's change isn't ported.
-    pub(crate) fn exit_wall(&mut self, exit: Exit) {
+    pub(crate) fn exit_wall(&mut self, exit: Exit, tick: &Tick) {
         match exit {
-            Exit::Leave => {
-                if self.town.leave_task == START_LEAVE {
-                    self.start_left();
-                } else if self.town.leave_task != 0 {
-                    unported("a level's leaving task other than the start dungeon's (DS:CD4E)");
-                }
-            }
+            Exit::Leave => match self.town.leave_task {
+                START_LEAVE => self.start_left(),
+                DUNGEON_LEAVE => self.dungeon_left(),
+                0 => {}
+                _ => unported("a level's leaving task the port doesn't know (DS:CD4E)"),
+            },
             Exit::Up | Exit::Down => {
                 unported("a level changed by its exit wall (ACD.EXE+0EBB5, DS:CD6E's task)");
             }
+            Exit::Special(index, cell) => {
+                self.special_wall(index, cell);
+                self.door_clicked();
+            }
+            Exit::House(kind, cell, open) => {
+                self.house_door(kind, cell, open, tick);
+                self.door_clicked();
+            }
         }
+    }
+
+    /// `+0445E`, after any special wall's handler: `active_npcs` 0, so the command keys make the town's citizens
+    /// again (`+04A7A`): a locked door clicked moves them all (quirk `door_click_replaces_citizens`); fixed, only as
+    /// the place is left.
+    fn door_clicked(&mut self) {
+        if rrc_runtime::keeps("door_click_replaces_citizens") || self.flags.world & 0x80 != 0 {
+            self.counts.npcs = 0;
+        }
+    }
+
+    /// `+04A7A` (command_keys): in a town by day (`time_of_day` 110h to 2F0h), not peaceful, with no NPC and no enemy
+    /// actor in use, the citizens made again (15 of speed 10, `+01793`; their pictures `+017F9`, the presentation's;
+    /// the wilderness's not ported).
+    pub(crate) fn citizens_again(&mut self) {
+        let c = &self.counts;
+        if c.npcs != 0 || c.enemies_in_use != 0 || self.level.peaceful != 0 || self.flags.world & 4 == 0 {
+            return;
+        }
+        if !(0x110..=0x2F0).contains(&self.clock.time_of_day) {
+            return;
+        }
+        if self.flags.world2 & 0x200 != 0 {
+            unported("the wilderness's citizens made again (ACD.EXE+04AB4: +21808)");
+            return;
+        }
+        let view = (self.moved.x, self.moved.y);
+        let (mut listed, mut played) = (Vec::new(), Vec::new());
+        self.creatures_seen(view, &mut listed, &mut played).place_citizens(0x0F, 0x0A);
+    }
+
+    /// `+04537`, a building's or a dungeon's leaving: the level's texts kept (`+29C0E`, its file: not ported); a
+    /// building's (`location_kind` 4), or with `player_state` & 80h, `world_flags` | 80h; with 4000h, that cleared and
+    /// the same; else the world map from where the dungeon is (not ported).
+    fn dungeon_left(&mut self) {
+        unported("a level's texts kept as it is left (ACD.EXE+29C0E)");
+        if self.level.location_kind == 4 || self.player.state & 0x80 != 0 {
+            self.flags.world |= 0x80;
+        } else if self.player.state & 0x4000 != 0 {
+            self.player.state &= 0xBFFF;
+            self.flags.world |= 0x80;
+        } else {
+            unported("a dungeon left to the world map (ACD.EXE+04563)");
+        }
+    }
+
+    /// `+043DC`'s handler for the special wall at `index` of `special_walls`, faced at `cell`: DL a hash of the cell
+    /// (its bits turned by 4, its own xor'ed, the low byte modulo 8), DS:0FD2 the cell; a town's (DS:898B): the
+    /// houses' (1Fh, 24h, 29h) and the nobles' (36h) entered, the shops, the temples, the guilds, the taverns and the
+    /// palace by their hours (not ported), the gates out to the wilderness (not ported).
+    fn special_wall(&mut self, index: u8, cell: u16) {
+        let hash = ((cell.rotate_right(4) ^ cell) & 0xFF) % 8;
+        self.town.door = cell;
+        if self.flags.world & 4 == 0 {
+            // Indoors (DS:89CB): every special wall the way out, +044BD (as the start dungeon's leaving).
+            self.start_left();
+            return;
+        }
+        if self.flags.world2 & 0x200 != 0 {
+            unported("a special wall clicked in the wilderness (DS:894B's handlers)");
+            return;
+        }
+        match index {
+            0 => self.service_door(0x87D5, 6, 4, hash),
+            1 => {
+                unported("a tavern's door: +1D988");
+                let song = if (self.random.word() as i16) < 0 { 0x87FA } else { 0x87E2 };
+                self.service_door(song, 4, 2, hash);
+            }
+            2 => self.service_door(0x87C9, 7, 1, hash),
+            3 => self.service_door(0x87BE, 5, 3, hash),
+            7 | 8 => unported("a town's gate clicked: the wilderness (ACD.EXE+043A0)"),
+            11..=13 => unported("a palace clicked (ACD.EXE+04192)"),
+            _ => {}
+        }
+    }
+
+    /// `+04054` with the building's song and kind (DS:0FF0, DS:0D48): DS:191D 0; its MIF's name (`+0506D`: the
+    /// kind's name, a palace's by the place's kind, and the hash + 1, at DS:1351); a house or a noble's entered
+    /// (`+050A9`; the others by their hours, `+168F8`, not ported): `player_flags` & F7FFh, the music let go
+    /// (`+0418C`), the fade (`+16EF2`, the presentation's), the automap's entry written (`+24055`), `location_kind` 4,
+    /// DS:0FCE/0FD0 the player's place (move_player's moved_position), `world_flags` | 80h, DS:0D58 the name's, and the automap's entry let go
+    /// (`+2404C`).
+    /// A house's or a noble's door (`+042B4`, `+042C3`: the song DS:87ED, the kind) through `+04054`: the name, then
+    /// (`+050A9`'s carry for 2 and 3) opened by the lock's mode (the walker's `+0414E`): `+040FD`, the door's sound
+    /// (15h at the player's cell), DS:191F 0, DS:191D 1, then entered; else the lock's text was shown.
+    fn house_door(&mut self, kind: u8, cell: u16, open: bool, tick: &Tick) {
+        let hash = ((cell.rotate_right(4) ^ cell) & 0xFF) % 8;
+        self.town.door = cell;
+        self.building_named(0x87ED, kind, hash);
+        if !open {
+            return;
+        }
+        let at = self.player.cell;
+        self.play_sound(0x15, at, tick);
+        unported("a house opened: +29719");
+        self.building_entered();
+    }
+
+    /// A service's door (`+04322` equipment, `+042D2` a tavern, `+04341` a mages' guild, `+04303` a temple): DS:191F 1
+    /// (the greeting), the template DS:137A, DS:137E 0, then `+04054`: the name, and by its hours (`+168F8`) entered
+    /// (`+04118`); closed, the lock as a house's (not ported).
+    fn service_door(&mut self, song: u16, kind: u8, template: u16, hash: u16) {
+        self.town.greeting = 1;
+        if let Some(t) = self.clock.minute_timers.get_mut(2..4) {
+            t.copy_from_slice(&template.to_le_bytes());
+        }
+        self.building_named(song, kind, hash);
+        if !self.open_now(kind) {
+            unported("a closed service's door (ACD.EXE+0406B on)");
+            return;
+        }
+        self.building_entered();
+    }
+
+    /// `+168F8` (`+050A9` for kinds but 2 and 3): closed on the kind's holiday (`+1638A`: today one of DS:33AD's days,
+    /// its entry at DS:3353 the kind, with its next byte 0); kinds 1, 5, 6 and 7 open by day (`time_of_day` 100h to
+    /// 2FFh); the others always.
+    fn open_now(&self, kind: u8) -> bool {
+        if let Some(holiday) = holiday(self.clock.minutes) {
+            let entry = program().bytes(DS + 0x3353 + 6 * u32::from(holiday), 2);
+            if entry[0] == kind && entry[1] == 0 {
+                return false;
+            }
+        }
+        if matches!(kind, 1 | 5 | 6 | 7) {
+            return (0x100..0x300).contains(&self.clock.time_of_day);
+        }
+        true
+    }
+
+    /// `+04054`'s first part: DS:0FF0 the building's song, DS:0D48 its kind, its MIF's name (`+0506D`).
+    fn building_named(&mut self, song: u16, kind: u8, hash: u16) {
+        self.town.building_song = song;
+        self.town.building = kind;
+        let mut which = usize::from(kind);
+        if kind == 1 && self.location.kind != 0 {
+            which = if self.location.kind == 1 { 9 } else { 10 };
+        }
+        let name = format!("{}{}.mif", crate::texts::nth_text(BUILDINGS, which - 1), hash + 1);
+        let at = name.len().min(12);
+        self.town.interior.resize(13, 0);
+        self.town.interior[..at].copy_from_slice(&name.as_bytes()[..at]);
+        self.town.interior[at] = 0;
+    }
+
+    /// `+04118`: a building entered (see `building_named`'s caller).
+    fn building_entered(&mut self) {
+        self.player.flags &= 0xF7FF;
+        self.music_driver.stop_song();
+        self.drawn.push(crate::drawn::Drawn::Black);
+        self.write_automap_entry();
+        self.level.location_kind = 4;
+        self.town.back = vec![self.player.position.x, self.player.position.y];
+        self.flags.world |= 0x80;
+        self.town.interior_at = INTERIOR_NAME;
+        self.write_automap_entry();
+        self.automap_file.kept = 0;
     }
 
     /// `+044BD`, the start dungeon's leaving: `world_flags` | 80h (world_loop ends its loop); `+1EE9F`: with DS:0F76 the
@@ -138,6 +344,8 @@ impl Arena {
     /// DS:CD52 and DS:CD4E none, `player_state` & F7FFh), a new game's start (`+00C98`: `options` & FEh, the place a
     /// town); then the loop over places.
     pub(crate) fn level_left(&mut self, tick: &Tick) {
+        // The loop ended before `clear_pass_tables`: the renderer's lists stay for the next place's first pass.
+        self.stale_shown = std::mem::take(&mut self.shown);
         self.map = None;
         self.floor = None;
         self.map2 = None;
@@ -145,20 +353,40 @@ impl Arena {
         self.automap_file.kept = 0;
         self.interface.stale = true;
         self.drawn.push(crate::drawn::Drawn::Black);
-        match self.level.location_kind {
-            2 => {
-                self.town.leave_task = 0;
-                self.player.state &= 0xF7FF;
-                if self.shake.options & 1 != 0 {
-                    self.shake.options &= 0xFE;
-                    self.level.location_kind = 0;
-                } else {
+        if self.shake.options & 1 != 0 {
+            // The new game's start dungeon (start_game's): +00997's end, +00C98: the place a town.
+            self.town.leave_task = 0;
+            self.player.state &= 0xF7FF;
+            self.shake.options &= 0xFE;
+            self.level.location_kind = 0;
+        } else {
+            match self.town.entered {
+                // A town: +00A83's end (+23B32, the heap checked), +00ED5's +00D8C.
+                0 => {}
+                // A dungeon: +00993's end, +00ED5's +00EBE.
+                2 => {
+                    self.town.leave_task = 0;
+                    self.player.state &= 0xF7FF;
                     self.player.state &= 0xFF7F;
                 }
-            }
-            kind => {
-                unported(&format!("a place of kind {kind} left (ACD.EXE+00ED5)"));
-                return;
+                // A building: +00936's end; +00ED5's +00E80: the music let go, `location_kind` 1 with
+                // `player_state` & 4000h (cleared, `world_flags2` | 2000h), else 0.
+                4 => {
+                    self.town.leave_task = 0;
+                    self.player.state &= 0xF7FF;
+                    self.music_driver.stop_song();
+                    if self.player.state & 0x4000 != 0 {
+                        self.player.state &= 0xBFFF;
+                        self.level.location_kind = 1;
+                        self.flags.world2 |= 0x2000;
+                    } else {
+                        self.level.location_kind = 0;
+                    }
+                }
+                kind => {
+                    unported(&format!("a place of kind {kind} left (ACD.EXE+00ED5)"));
+                    return;
+                }
             }
         }
         self.places(tick);
@@ -194,8 +422,28 @@ impl Arena {
                 self.make_town();
                 self.enter_town(tick);
             }
+            4 if self.town.interior_at != 0 => {
+                self.town.interior_at = 0;
+                self.enter_interior(tick);
+            }
             kind => unported(&format!("a place of kind {kind} entered (ACD.EXE+00D8F on)")),
         }
+    }
+
+    /// `+00936`, a building entered: the light's table (`+00B89`, the presentation's), the fog none, DS:C8FC 0Dh and
+    /// DS:C8FD 2, `player_state` | 800h, `world_flags` & 7FFBh, `world_flags2` & FDFFh, the dark colours 70h, the
+    /// tasks (`+00B15`: DS:CD4E a dungeon's leaving), DS:CB84 none; enter_level with its MIF (DS:1351).
+    fn enter_interior(&mut self, tick: &Tick) {
+        self.town.fog = 0;
+        self.player.state |= 0x800;
+        self.flags.world &= 0x7FFB;
+        self.flags.world2 &= 0xFDFF;
+        self.sight.dark = vec![0x70, 0x70];
+        self.town.leave_task = DUNGEON_LEAVE;
+        self.town.inf_at = 0;
+        let name = self.town.interior.clone();
+        self.level.set_mif(&name);
+        self.enter_level(tick);
     }
 
     /// `+00F05`: the place's weather: DS:0DA8 the climate's row of INFs (0 for climates 1 and 4, 4 for 3 and 5, else
@@ -257,7 +505,7 @@ impl Arena {
         self.flags.world |= 0x8000;
         let seed = self.random.seed;
         if self.location.province == 8 {
-            self.load_level();
+            self.load_record_mif();
             self.raised_walls();
             self.random.seed = seed;
             return;
@@ -272,7 +520,7 @@ impl Arena {
             }
         }
         let mut at = self.location.start;
-        self.load_level();
+        self.load_record_mif();
         self.raised_walls();
         for kind in 0..6 {
             self.place_block(kind, cells);
@@ -301,6 +549,15 @@ impl Arena {
                 .wrapping_add(ROW * BLOCK as u16);
         }
         self.random.seed = seed;
+    }
+
+    /// `+0E87C` with SI 0A36h: load_level of the record's own MIF (`level_file_name`), DS:C37F as it was.
+    fn load_record_mif(&mut self) {
+        let mif = std::mem::take(&mut self.level.mif);
+        let file = self.level.file_name.clone();
+        self.level.set_mif(&file);
+        self.load_level();
+        self.level.mif = mif;
     }
 
     /// `+11DFE`: a random free cell of the grid (not above 0, signed) given `kind` + 2.
@@ -434,20 +691,28 @@ impl Arena {
     fn enter_town(&mut self, tick: &Tick) {
         self.player.state &= 0xF1FF;
         self.flags.world |= 4;
-        let weather = u16::from(self.town.weather & 0x7F);
-        let row = self.town.climate_row;
-        if self.flags.world2 & 0x200 != 0 {
-            self.town.inf_at = (((row >> 2) & 0xFF) * 3 + weather) * 8 + WILD_INFS;
-        } else {
-            let mut kind = weather;
-            if self.town.weather & 0x80 != 0 && kind == 1 {
-                kind = 3;
-            }
-            self.town.inf_at = (kind + row) * 8 + TOWN_INFS;
-        }
-        self.level.mif = NO_MIF.to_vec();
+        self.town.inf_at = self.town_inf();
+        self.level.set_mif(NO_MIF);
         self.enter_level(tick);
     }
+}
+
+/// `+2EB3C`: today's holiday's place in DS:33AD's days of the year (sorted words, to day 158h), if today is one.
+pub(crate) fn holiday(minutes: u32) -> Option<u16> {
+    let day = (minutes % 0x7E900 / 0x5A0) as i16;
+    if day > 0x158 {
+        return None;
+    }
+    let days = program().i16s(DS + 0x33AD, 64);
+    for (i, &d) in days.iter().enumerate() {
+        if d == day {
+            return Some(i as u16);
+        }
+        if d > day {
+            return None;
+        }
+    }
+    None
 }
 
 /// A block's chunk decoded: its size and LZHUF (`+11DC8`, `+3137D`), 400 words.
@@ -465,7 +730,7 @@ fn block_words(chunk: &[u8]) -> Vec<u16> {
         .collect()
 }
 
-/// A block's 20 × 20 words into a layer of 128-word rows from the byte offset `at`.
+/// A block's 20 Ã— 20 words into a layer of 128-word rows from the byte offset `at`.
 fn copy_block(layer: &mut [u16], words: &[u16], at: u16) {
     for row in 0..BLOCK {
         for column in 0..BLOCK {

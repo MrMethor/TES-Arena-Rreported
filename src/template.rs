@@ -12,6 +12,11 @@ const FILE: &str = "TEMPLATE.DAT";
 
 /// The text of the entry with `key` (to the next `#`), if the file has it.
 pub fn entry(key: u16) -> Option<Vec<u8>> {
+    entry_nth(key, 0)
+}
+
+/// The text of the `nth` entry (from 0) with `key`: a key the file has once for each climate (`+1BD38`).
+pub fn entry_nth(key: u16, mut nth: u8) -> Option<Vec<u8>> {
     let file = crate::texts::game_file(FILE).ok()?;
     let mut at = 0;
     while let Some(i) = file[at..].iter().position(|&b| b == b'#') {
@@ -35,18 +40,79 @@ pub fn entry(key: u16) -> Option<Vec<u8>> {
             .position(|&b| b == b'#')
             .map_or(file.len(), |e| line_end + e);
         if this == Some(key) {
-            return Some(file[line_end..text_end].to_vec());
+            if nth == 0 {
+                return Some(file[line_end..text_end].to_vec());
+            }
+            nth -= 1;
         }
         at = text_end;
     }
     None
 }
 
+/// DS:1C5E: by day, a greeting's letter by the season (8 a season) and the weather (its low bits, 81h and 82h as 5
+/// and 6); DS:6E8B: by night, by the season; DS:6EAA: which of a key's sets is the climate's (by DS:0DA8 / 4).
+const DAY_LETTERS: u32 = 0x3BA00 + 0x1C5E;
+const NIGHT_LETTERS: u32 = 0x3BA00 + 0x6E8B;
+const CLIMATE_SETS: u32 = 0x3BA00 + 0x6EAA;
+
 impl Arena {
+    /// `+16F32`: the season, by the month (`game_date`'s second word: its place in DS:5204's twelve, a third of it, then
+    /// its place in DS:5210's four).
+    fn season(&self) -> u8 {
+        let p = rrc_runtime::original::program();
+        let month = self.clock.date.get(1).copied().unwrap_or(0) as u8;
+        let months = p.bytes(0x3BA00 + 0x5204, 12);
+        let index = months.iter().position(|&m| m == month).unwrap_or(0) as u8 / 3;
+        let seasons = p.bytes(0x3BA00 + 0x5210, 4);
+        seasons.iter().position(|&s| s == index).unwrap_or(0) as u8
+    }
+
+    /// `+04903`'s greeting: `+1BCAC` with AX 0: the template DS:137A's text (`+1BCB4`: for a key to 4, or 0Eh, its
+    /// letter, `+1C02A`: a palace's or by day, 6:00 to 18:00, by the season and the weather, else the night's by the
+    /// season; for a key to 4 the climate's set), a variant of it (`+1BF3E`), its codes (`+2DA2A`, its own seed: the
+    /// presentation's), in a message box that waits for a click.
+    pub(crate) fn greeting(&mut self, tick: &rrc_runtime::Tick) {
+        let p = rrc_runtime::original::program();
+        let key = self
+            .clock
+            .minute_timers
+            .get(2..4)
+            .map_or(0, |t| u16::from_le_bytes([t[0], t[1]]));
+        let mut full = key;
+        if key == 0x0E || key <= 4 {
+            let season = u32::from(self.season());
+            let day = (self.clock.minutes % 0x5A0) as u16;
+            let letter = if self.town.building == 1 || (0x168..=0x438).contains(&day) {
+                let w = self.town.weather;
+                let weather = (w & 0x7F) | ((w & 0x80) >> 5);
+                p.bytes(DAY_LETTERS + season * 8 + u32::from(weather), 1)[0]
+            } else {
+                p.bytes(NIGHT_LETTERS + season, 1)[0]
+            };
+            let letter = u16::from(letter.to_ascii_uppercase().wrapping_sub(b'A'));
+            full = key | letter << 8 | 0x8000;
+        }
+        let set = if key <= 4 {
+            p.bytes(CLIMATE_SETS + u32::from(self.town.climate_row >> 2), 1)[0]
+        } else {
+            0
+        };
+        let text = self.template_variant_nth(full, set);
+        unported("a greeting's codes filled (ACD.EXE+2DA2A: %en and the others)");
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message(tick, text, look);
+    }
+
     /// `+1BF3E`'s pick: a roll of `+06EEE` from 0 below the count of the text's `&`s (so its last part is never
     /// picked, quirk `template_last_part_unpicked`; none, a division by zero: not ported), and that part.
     pub(crate) fn template_variant(&mut self, key: u16) -> Vec<u8> {
-        let Some(text) = entry(key) else {
+        self.template_variant_nth(key, 0)
+    }
+
+    /// `template_variant` of the `nth` entry with `key`.
+    pub(crate) fn template_variant_nth(&mut self, key: u16, nth: u8) -> Vec<u8> {
+        let Some(text) = entry_nth(key, nth) else {
             unported("a template the file hasn't (ACD.EXE+1BD2E)");
             return Vec::new();
         };

@@ -1,0 +1,6 @@
+# From exit's end (tick 31: the village Neugrad Watch, the gate at the player's back), facing south a house's door
+# (texture 29h, a special wall) two cells ahead at (6, 4), within reach: a click on it enters the house (the town's
+# special walls' handler +042B4: DS:0D48 2, then +04054; world_flags | 80h, and the loop over places enters the
+# interior's MIF, +00936). Roadmap phase 3.
+633000:{mouse 320 70 0}
+634000:{click 320 70}

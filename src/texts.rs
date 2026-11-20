@@ -270,15 +270,27 @@ fn height_in(memory: &[u8], at: usize) -> u16 {
     height
 }
 
-/// The INF of the level whose MIF is `mif_name` (NUL-ended): the one its `INFO` chunk names, decrypted.
-pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
-    // An INF's own name (a town's, DS:CB84's): the INF itself.
-    let own = name(mif_name);
-    if own.to_ascii_lowercase().ends_with(".inf") {
-        return game_file(&own).unwrap_or_else(|e| panic!("the level's INF: {e}"));
+/// The INF a MIF's INFO names (the MIF by its NUL-ended name); none where the MIF has none (a town's base map, read
+/// before a level is: the INF is the place's own).
+pub fn info_name(mif_name: &[u8]) -> String {
+    match game_file(&name(mif_name)) {
+        Ok(mif) => info(&mif).unwrap_or_default(),
+        Err(e) => {
+            crate::unported(&format!("the level's MIF: {e}"));
+            String::new()
+        }
     }
-    let mif = game_file(&name(mif_name)).unwrap_or_else(|e| panic!("the level's MIF: {e}"));
-    let inf = info(&mif).unwrap_or_else(|| panic!("{}: no INFO chunk in its LEVL", name(mif_name)));
+}
+
+/// The INF of the level whose MIF is `mif_name` (NUL-ended): the one its `INFO` chunk names, decrypted; or an INF by
+/// its own name (a town's, DS:CB84's). None where there is none to read.
+pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
+    let own = name(mif_name);
+    let inf = if own.to_ascii_lowercase().ends_with(".inf") { own } else { info_name(mif_name) };
+    if inf.is_empty() {
+        crate::unported("a level's INF where there is none (no level read yet, or a MIF without INFO)");
+        return Vec::new();
+    }
     game_file(&inf).unwrap_or_else(|e| panic!("the level's INF: {e}"))
 }
 

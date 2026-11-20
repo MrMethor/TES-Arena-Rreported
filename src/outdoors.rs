@@ -202,6 +202,34 @@ impl Arena {
         self.town.fog = fog;
     }
 
+    /// `+22E3D` (command_keys' music outdoors): `creature_near` 0; while the town's song plays (DS:430F, `+2F9FD`'s
+    /// status 1) none; else the song by the place: swimming's, by night (`time_of_day` to 10Ch, from 2F4h) the
+    /// night's, else the weather's (DS:BB09: 0, 1, 81h, 2, else), started unless it plays (`+239F6`).
+    pub(crate) fn outdoor_music(&mut self) {
+        self.creature_near = 0;
+        if self.town.song_on != 0 {
+            if self.music_driver.song_status() == 1 {
+                return;
+            }
+            self.town.song_on = 0;
+        }
+        let t = self.clock.time_of_day;
+        let song = if self.flags.world2 & 0x10 != 0 {
+            0x4265
+        } else if t <= 0x10C || t >= 0x2F4 {
+            0x421C
+        } else {
+            match self.town.weather {
+                0 => 0x4226,
+                1 => 0x4233,
+                0x81 => 0x4240,
+                2 => 0x424C,
+                _ => 0x4259,
+            }
+        };
+        self.play_song(song);
+    }
+
     /// `+22E00`, a town entered: the music let go (`+2FE28`), DS:430F 1, and the town's song by its kind (+3 in the
     /// desert's climate, DS:4310's names) started (`+2FA0F`).
     pub(crate) fn town_song(&mut self) {
@@ -209,6 +237,7 @@ impl Arena {
             return;
         }
         self.music_driver.stop_song();
+        self.town.song_on = 1;
         let mut kind = u32::from(self.location.kind);
         if self.town.climate_row == 4 {
             kind += 3;

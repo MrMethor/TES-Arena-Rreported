@@ -524,4 +524,42 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   in the map), the seed DS:0A48 into DS:91F6, six placed blocks (`+11EE9`), the rest drawn by weight (DS:3731, 3 bytes an
   entry), each block's map copied in (`+11CE2`). Prior art: OpenTESArena ArenaCityUtils.
 - The start dungeon's exit is the LEVELUP wall (texture 0Fh) at cell (46, 48), from (46, 47) facing south (angle 0):
-  session `exit` (from `dungeon`'s end, the player set there by a scenario's edit), not recorded yet.
+  session `exit` (from `dungeon`'s end, the player set there by a scenario's edit). Ported (`places.rs`,
+  `location.rs`, `outdoors.rs`, citizens in `creatures.rs`): `exit` matches in every mapped field from tick 12 to its
+  end (31), the village entered at tick 14, in the same pass the exit wall was walked into.
+- The leaving runs in one pass: wall_hit's task sets world_flags | 80h, the rest of input_frame and floor_step go
+  on, world_loop's loop ends after move_player; enter_level's end (+2404C the automap, interface_state | 80h, the
+  fade), `+00997`'s end (DS:CD32, CD52, CD4E none, player_state & F7FFh), `+00C98` (options & 1: the place a town),
+  then `+00CAD`'s round: `+15428` (the record whole: CITYDATA.<save_slot>'s province record, 4CCh bytes, a location
+  25 bytes; TERRAIN.IMG's byte under it for the climate, quirk `terrain_header_read`), `+00F05` (the weather by
+  DS:0A5A[record +2Fh]: BB09, the fog DS:0F81/82, a second draw for 81h's thunder), `+11BD2`, `+00A83` (the INF by
+  DS:3C98 + 8 × (weather + DS:0DA8), the map `#` so level_load loads nothing), enter_level, and the town's first pass.
+- A town's entry, in order: world_setup (water_flags 0), level_load: DS:C3B0's task (+04632: outdoors the horizon,
+  +231F9, its own seed given back), DS:CD2A's (+045B2: by day 15 citizens of speed 10, +01793/+02054, three draws a
+  try), +0E5C9 (pictures); read_inf (the town's INF; DS:CB84 cleared at its end); level_entered: interface_redraw
+  (interface_state & 7Fh), light_by_hour (by day player_state | 200h, the windows 801Dh unlit as 801Eh, without fog
+  world_flags | 8000h), +157FF and +1AC98 (the town's buildings and the day's jobs: unmapped, their seeds given back),
+  +22E00 (the town's song, DS:430F). The first pass: citizens walk (+026F5: they stop within 200 while the player
+  stands), the view's floor half outdoors runs DS:CD1A's task (+2339D: with fog world_flags & 7FFFh, world_flags2 |
+  20h, the camera's light 280h, the fog | 80h), command_keys' music outdoors waits for the town's song (AEh status),
+  then plays the weather's (DS:4226 + by BB09).
+- `+11CE2` names a block by a draw below its kind's count, 0 as 1 (quirk `town_block_numbers`, shown on exit tick 14):
+  each kind's last block (EQBD13, TVBD15, BSBD20...) is never built.
+- Not yet: the view's second layer (MAP2's walls, +0CA7B, +0CC76), the wilderness (+217B4), the shops' and
+  temples' screens, the night's citizens (none by night: +045B2 tests the hour), the jobs (+1AC98).
+- A town's buildings are entered by a click on their door, within 220 (`+043B1`, the view's faced cell): the special
+  walls' handlers by the place (DS:898B a town's, DS:894B the wilderness's, DS:89CB indoors), by the wall's place in
+  `special_walls`: 0 equipment (+04322, kind 6), 1 a tavern (+042D2, 4), 2 a mages' guild (+04341, 7), 3 a temple
+  (+04303, 5), 4 to 6 houses (+042B4, 2), 7 and 8 the gates (+043A0: the wilderness), 9 a noble's (+042C3, 3), 11 to
+  13 the palace (+04192, 1). After any handler `active_npcs` is 0 (+0445E), so command_keys (+04A7A) makes the
+  citizens again (quirk `door_click_replaces_citizens`). `+04054` names the MIF (`%s%d.mif`, DS:876E's kinds, the
+  door's hash + 1, at DS:1351); houses and nobles' are locked unless the lock's mode (`view_click_modes`' third) opens
+  them, a random "locked" text (`+0402F`'s roll with the cell as the seed, `+23775`) instead; the others by their
+  hours (`+168F8`: by day, closed on their holidays, `+2EB3C`, DS:33AD) are entered: location_kind 4, DS:0FCE/0FD0
+  the player's place, world_flags | 80h, DS:0D58 the MIF; the loop over places enters it (`+00936`, a dungeon's
+  defaults and `+00B15`'s leaving +04537). Inside, command_keys' greeting (DS:191F: the template DS:137A through
+  `+1BCB4`, its letter by the hour and the weather, `+1C02A`) waits in a message box. Sessions: `door` (a house,
+  locked: matches to its end), `shop` (equip4.mif, its greeting answered: not ported yet).
+- The village of `exit` (Neugrad Watch, location 55h of province 2, village1.mif, 87 × 87): the player enters at
+  cell (6, 2) facing south below the gate (6, 0)/(7, 0) (textures 2Eh, 2Dh); a door (texture 29h) is two cells south
+  at (6, 4).

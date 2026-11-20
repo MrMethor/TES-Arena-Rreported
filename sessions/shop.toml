@@ -1,0 +1,48 @@
+description = "An equipment store of the village entered by a click on its door (roadmap phase 3)"
+inputs = "shop.inputs"
+seconds = 655.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "ce87b2d39b89410c9b69713e4a77cb5f422af827f6a120fd40b4e92d62e62c99"
+run = "df658e5e7955f6f19d293e80aefd13f4dd774acc5eb078498514f8b3294c5840"
+ticks = 90
+clockwork = "0.1.0"
+memory = "98fa2506ff21cca5b24e94c5936aa7538525cdf12e925c25b00334b84dd58dd3"
+identity = "c3b6027da4e6947679264df23eda3c1b3869c40f903714fe07a591ec6dd24775"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (the level's screen is phase 6's)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the equipment store's door"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the equipment store's door"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the store's door, south"
+value = 0

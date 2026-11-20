@@ -24,9 +24,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   cut from its ticks, follow it again after the port changes (`--resume`; `--other-build` after Clockwork changes),
   and commit it (rules 15 to 17). The plays so far are `sessions/live-*` (2026-11-18 and 19; `live-20261119-1236`
   is the 15-minute one, from power-on past the first dungeon).
-- The scope is all the sessions (`rrc scope`, 2026-11-12), which takes in the plays: `rrc work --run` counts each
-  in lockstep, minutes and about a gigabyte for the 15-minute one. Set the scope to the short sessions (and the plays
-  whose census is the work list) before running it (rule 17).
+- The scope is the short sessions (`rrc scope`, 2026-11-20, rule 17), the 58 of the two dungeons and `exit`: `rrc
+  work --run` counts each in lockstep (about half an hour for them all). The plays stay out until their census is the
+  work list.
+- The whole game is ported by `notes/roadmap.md`'s phases, broad first. Phases 1 and 2 began 2026-11-20: the start
+  dungeon left, the village Neugrad Watch made and entered, its citizens and its light (`exit` matches to its end;
+  `notes/systems.md`, "The game's loop over places"). Next: `door` (a house entered from the village by a click,
+  phase 3), then a session walking the village's streets, then the town left for the wilderness.
+- A new mapped field (`mapping.toml`) needs every scope session recorded again: `rrc record NAME` without `--run`
+  takes the run and memory kept and takes seconds for all of them; `--run` (as `rerecord.py` does) runs Clockwork
+  again, about 45 minutes.
 - The menus and systems: their logic first, their screens after; compare in batches (a census of the recorded
   sessions after each system), not by playing (2026-11-04).
 - M6's open points (2026-11-12): the music and the actions seam stay M6's; the order is the frames past the first

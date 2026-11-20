@@ -1,0 +1,22 @@
+description = "A house of the village entered by a click on its door (roadmap phase 3)"
+inputs = "door.inputs"
+seconds = 645.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "b64804cad14e8615fbace8e72bfac04c3e0c01e443ace0ac1a487e9dd04c018c"
+run = "e957f6a11ba1c94dfb827c1ad5b3c2a5c61ba322dd8dc15b5d1e772181a0a958"
+ticks = 74
+clockwork = "0.1.0"
+memory = "b2a6ca3b59ea6a011e8fd30a91f80a9cb76e65a07667704f57af4aeeaead1fbf"
+identity = "9fe90418ff73076a24f9070237cc9681ea2975b871d99c4c01b71511815fdbc0"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (phase 6's)"
+value = 0

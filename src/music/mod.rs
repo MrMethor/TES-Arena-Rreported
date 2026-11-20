@@ -34,6 +34,7 @@ const T_REQ: u16 = 0x9B;
 const INSTALL_T: u16 = 0x9C;
 const START_SEQ: u16 = 0xAA;
 const STOP_SEQ: u16 = 0xAB;
+const SEQ_STAT: u16 = 0xAE;
 pub const SET_REL_VOL: u16 = 0xB1;
 /// The digitized sound's, through the same dispatcher: a VOC file played (AIL_P_VOC_FILE), its status asked
 /// (AIL_VOC_PB_STAT).
@@ -218,6 +219,12 @@ impl Driver {
         self.call(SET_REL_VOL);
         let Driver { xmidi, synth, opl, song, .. } = self;
         xmidi.set_rel_volume(synth, opl, *song, u16::from(volume), 0);
+    }
+
+    /// +2F9FD: the song's sequence's status (AEh: 1 playing).
+    pub fn song_status(&mut self) -> u16 {
+        self.call(SEQ_STAT);
+        self.xmidi.status(self.song)
     }
 
     /// +2FE28: a loaded song faded out (B1h: volume 0 over 800 ms), a second's wait (+06B98 with 70), stopped (ABh),

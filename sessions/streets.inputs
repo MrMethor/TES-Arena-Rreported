@@ -1,0 +1,8 @@
+# From exit's end (tick 31: the village Neugrad Watch at cell (6, 2), facing south below its gate): a turn left to the
+# east (about 80h), then a walk along the street of rows 2 and 3 past the citizens, a turn, and on (roadmap phase 2:
+# walking in a town, the citizens near and far, the view's second layer).
+633000:{mouse 320 70 0}
+633500:{hold left 450}
+634500:{hold up 4000}
+639000:{hold right 450}
+640000:{hold up 3000}

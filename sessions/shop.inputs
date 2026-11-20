@@ -1,0 +1,6 @@
+# From exit's end (tick 31: the village Neugrad Watch), set by a scenario's edits at (13, 6) facing south, an
+# equipment store's door (texture 06h) at (13, 8) under its sign (13, 7): a click on it by day enters the store
+# (+04322: DS:0D48 6, +04054 by its hours, +168F8; the loop over places enters equip%d.mif, +00936). Roadmap phase 3.
+633000:{mouse 320 70 0}
+634000:{click 320 70}
+638000:{click 320 70}
