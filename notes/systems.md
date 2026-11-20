@@ -509,3 +509,19 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   clear them) aren't late reads: the port makes them with `rrc_runtime::mouse` (Rrecreate D133).
 - A word the code uses as its own scratch (DS:A886, A888, 12D0) shows in lockstep as a difference in a few passes:
   name it as scratch and `[[ignore]]` it.
+
+## The game's loop over places (2026-11-20; roadmap phases 1 and 2)
+
+- `+00CAD` (from `start_game` +00C66) is the game's loop over places, by `location_kind`: 0 a town (`+15428` the location's
+  record, `+00F05` the weather and the sky by the place's climate, `+11BD2` the town made, `+00A83` world_flags | 4 and
+  `enter_level`, then `+00ED5` the world loop by DS:4BD0), 1 the wilderness (`+217B4` its chunks, world_flags2 | 200h,
+  `+21C8C`), 3 a dungeon of the main quest's (`+23814`, `+028BC`, `+009FA`), 2 a dungeon (`+00993`); the world loop
+  leaves with world_flags & 80h and the loop goes on to the next place. It ends with player_flags & 8000h or DS:05B1 & 100h.
+- `wall_hit` (+0F76F): exit_walls[0] (LEVELUP) on level 0, or exit_walls[1] (LEVELDOWN) past the last level, runs the
+  task at DS:CD4E (the start dungeon's: +044BD, set by +00B4F); another level: the task at DS:CD6E (`world_setup`'s), then
+  `+0EBB5` (the level's chunks read again), angle + 180, `+0DA8E`, the INF again if DS:CB84, the buttons' release, DS:C3B8's task.
+- `+11BD2` makes a town: a grid of blocks (DS:486B, DS:0A43 a side; 20 x 20 cells each, `+0x28` a block and `+0x1400` a row
+  in the map), the seed DS:0A48 into DS:91F6, six placed blocks (`+11EE9`), the rest drawn by weight (DS:3731, 3 bytes an
+  entry), each block's map copied in (`+11CE2`). Prior art: OpenTESArena ArenaCityUtils.
+- The start dungeon's exit is the LEVELUP wall (texture 0Fh) at cell (46, 48), from (46, 47) facing south (angle 0):
+  session `exit` (from `dungeon`'s end, the player set there by a scenario's edit), not recorded yet.

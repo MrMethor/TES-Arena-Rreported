@@ -1,0 +1,33 @@
+inputs = "exit.inputs"
+seconds = 700.0
+
+[from]
+session = "dungeon"
+tick = 774
+cycle = 4973091935
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the start dungeon's exit"
+
+[edit.value]
+x = 5952
+y = 6080
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the start dungeon's exit"
+
+[edit.value]
+x = 5952
+y = 6080
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the exit, south"
+value = 0
