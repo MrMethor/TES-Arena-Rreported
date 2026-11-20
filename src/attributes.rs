@@ -18,7 +18,6 @@ const DS: u32 = 0x3BA00;
 /// The race's template's key (`+1431E`: 581h and the race), in `minute_timers` from its +2.
 const RACE_TEMPLATE: u16 = 0x581;
 /// The gold rolled (DS:05C2, a dword, in the carried player's block) and its range (`+144C7`).
-const GOLD: usize = 0x05C2;
 const GOLD_RANGE: (u16, u16) = (0x32, 0xC8);
 /// The races' bases for the attributes (3276:3A63: 16 bytes a race, a woman's 8 after a man's).
 const RACE_BASES: u32 = 0x32760 + 0x3A63;
@@ -204,10 +203,8 @@ impl Arena {
         // +14410: the pointer off; +14423: the page (`charstat.img`, +17619 with 10h: no palette).
         self.drawn
             .extend([Drawn::PointerOff, Drawn::Picture(picture(PAGE), 0x14)]);
-        let gold = u32::from(self.random.range(GOLD_RANGE.0, GOLD_RANGE.1));
-        for (i, b) in gold.to_le_bytes().iter().enumerate() {
-            self.saved.set_engine_byte(GOLD + i, *b);
-        }
+        // +144C7: the gold (DS:05C2) 50 to 199.
+        self.player.gold = u32::from(self.random.range(GOLD_RANGE.0, GOLD_RANGE.1));
         self.buttons.flags |= 4;
         self.player.record.level = 0;
         self.creating.arrows_middle = ARROWS_MIDDLE;

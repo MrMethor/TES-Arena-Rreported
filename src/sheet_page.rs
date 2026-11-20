@@ -27,7 +27,6 @@ const RACE_NAMES: u32 = DS + 0x2B94;
 const GENDER: usize = 0x01AB;
 const FACE: usize = 0x01A4 + 0x6B;
 const NAME: usize = 0x01AD;
-const GOLD: usize = 0x05C2;
 /// The texts' colour (DS:9288 FEh) and font (DS:102C's, `arenafnt.dat`: `+13EAA` makes it current).
 pub const COLOUR: u8 = 0xFE;
 pub const FONT: u32 = DS + 0x3A92;
@@ -143,7 +142,7 @@ impl Arena {
         let creating = self.player.state & 0x10 != 0;
         let number = |v: u32| v.to_string().into_bytes();
         let mut texts = Vec::new();
-        let gold = u32::from_le_bytes(std::array::from_fn(|i| self.saved.engine_byte(GOLD + i)));
+        let gold = self.player.gold;
         texts.push((0x2D, 0x90, number(gold)));
         texts.extend(self.name_texts());
         // +12793: the attributes, 8 apart.

@@ -653,3 +653,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   then +19F1E's deal (the text again, YES); NO a counter-offer typed (DS:13D3 2, the editor, `+052F2`), weighed
   against the offer with draws (+16EE7); then gold (DS:05C2) less the price, the item given (+212E2, +21312) and
   sorted. In `buy` the dagger (1 gp) is bought: gold 152 to 151.
+- `store_sell` (+20F1B): the inventory's list (+2174E), an item of 80h on refused (DS:1A0D), its value (category 3:
+  100 if priced; 2: the price / 4; else the price times its condition over its most), the haggle selling (+1233C),
+  gold added, a magic one into the stock (+21542, +20D66, +2102C), the item removed (`item_remove`).
+- `tavern_menu` (+1D27C): DS:137F 4; MENU OPTIONS (DS:723C, letters BGSRE): Buy Drinks (+1D4C3), Get a Room
+  (+1D5CB), Sneak into a Room (+1D5D9), Rumors (+1D68C), Exit; with a room had (DS:12BE or DS:12BC) only BRE (DS:72B8).
+  Its close +1D3D1.
