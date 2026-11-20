@@ -55,11 +55,13 @@ fn condition(item: &mut Item, size: u16, magic: bool, price: u32) {
     item[8..10].copy_from_slice(&c.to_le_bytes());
 }
 
-/// The choice record (DS:13F3..13FF) a weapon or a piece of armour is built from.
-#[derive(Default)]
-struct Choice {
-    /// +1 (13F4): magic.
+/// The choice record (DS:13F3..13FF) a weapon or a piece of armour is built from, and a store's stock is made of.
+#[derive(Default, Clone)]
+pub struct Choice {
+    /// +1 (13F4): magic (a material or an enchantment).
     magic: bool,
+    /// +2 (13F5): a weapon.
+    weapon: bool,
     /// +3 (13F6): a plain armour's material (0 plate, 1 chain, 2 leather).
     plain_material: u8,
     /// +4 (13F7): the material (FFh none).
@@ -73,6 +75,193 @@ struct Choice {
     /// +0B, +0C (13FE, 13FF): the enchantment's two bytes.
     spell: u8,
     attribute: u8,
+}
+
+/// A stock's record: the choice's 13 bytes.
+pub type Record = [u8; 13];
+
+impl Choice {
+    /// The choice's 13 bytes (as `+2047B` and `+20496` copy them).
+    pub fn record(&self) -> Record {
+        let mut r = [0u8; 13];
+        r[1] = u8::from(self.magic);
+        r[2] = u8::from(self.weapon);
+        r[3] = self.plain_material;
+        r[4] = self.material;
+        r[5] = self.kind;
+        r[6] = self.enchantment;
+        r[7..11].copy_from_slice(&self.price.to_le_bytes());
+        r[11] = self.spell;
+        r[12] = self.attribute;
+        r
+    }
+
+    /// A choice from its 13 bytes.
+    pub fn from_record(r: &Record) -> Choice {
+        Choice {
+            magic: r[1] != 0,
+            weapon: r[2] != 0,
+            plain_material: r[3],
+            material: r[4],
+            kind: r[5],
+            enchantment: r[6],
+            price: u32::from_le_bytes([r[7], r[8], r[9], r[10]]),
+            spell: r[11],
+            attribute: r[12],
+        }
+    }
+
+    /// The item it builds (`+20971` or `+20822`).
+    pub fn item(&self) -> Item {
+        if self.weapon { weapon_built(self) } else { armour_built(self) }
+    }
+}
+
+/// A store's stock as `+20166` makes it: plain armour of each material and weapons the store's level reaches
+/// (`+20C27`), then from level 7 that many draws of a magic weapon (`+20542`) or piece of armour (`+2062D`), each
+/// the player's class can use (`class_may_use`) and none twice (DS:1044's codes, `+2080B`); each list sorted by
+/// price (`+20CBB`). The weapons' list, then the armour's.
+pub fn stock(random: &mut Random, level: u8, class: u8) -> (Vec<Record>, Vec<Record>) {
+    let (mut weapons, mut armour) = (Vec::new(), Vec::new());
+    let mut codes: Vec<u8> = Vec::new();
+    // +20C27: +202C6's three materials (+203C3, +203E0, +203FD: +20366), then +2041A.
+    for (m, prices, levels) in [(0u8, 0x24F4u32, 0x2725u32), (1, 0x24E9, 0x27C7), (2, 0x24DE, 0x2877)] {
+        for piece in 0..0x0B {
+            if level < byte(levels + piece) {
+                continue;
+            }
+            let c = Choice {
+                plain_material: m,
+                kind: piece as u8,
+                price: u32::from(byte(prices + piece)),
+                ..Default::default()
+            };
+            if crate::wake::usable(&armour_built(&c), class) {
+                armour.push(c.record());
+            }
+        }
+    }
+    for kind in 0..0x12u32 {
+        if level < byte(0x22E6 + kind) {
+            continue;
+        }
+        let c = Choice { weapon: true, kind: kind as u8, price: u32::from(byte(0x22D4 + kind)), ..Default::default() };
+        if crate::wake::usable(&weapon_built(&c), class) {
+            weapons.push(c.record());
+        }
+    }
+    if level >= 7 {
+        for _ in 0..level {
+            if random.range(0, 2) != 0 {
+                if let Some(r) = store_magic_weapon(random, level, class, &mut codes) {
+                    weapons.push(r);
+                }
+            } else if let Some(r) = store_magic_armour(random, level, class, &mut codes) {
+                armour.push(r);
+            }
+        }
+    }
+    price_sorted(&mut weapons);
+    price_sorted(&mut armour);
+    (weapons, armour)
+}
+
+/// `+2080B`: a stock's code (DS:12D0) looked up in DS:1044's list: there already, true; else appended.
+fn duplicate(codes: &mut Vec<u8>, code: u8) -> bool {
+    if codes.contains(&code) {
+        return true;
+    }
+    if codes.len() < 200 {
+        codes.push(code);
+    }
+    false
+}
+
+/// `+20542` for a store: up to 200 tries (DS:1294) of a weapon the level allows (its code 0Ah + the kind), its magic
+/// part (the codes the material and enchantment add), none twice, one the class can use.
+fn store_magic_weapon(random: &mut Random, level: u8, class: u8, codes: &mut Vec<u8>) -> Option<Record> {
+    for _ in 0..200 {
+        let (k, mut code) = loop {
+            let k = random.range(0, 0x12);
+            if level >= byte(0x22E6 + u32::from(k)) {
+                break (k, 0x0Au8.wrapping_add(k as u8));
+            }
+        };
+        let mut c = Choice { magic: true, weapon: true, kind: k as u8, ..Default::default() };
+        c.price = u32::from(byte(0x22D4 + u32::from(k)));
+        code = code.wrapping_add(magic_part_coded(random, &mut c, true, level));
+        if duplicate(codes, code) {
+            continue;
+        }
+        if crate::wake::usable(&weapon_built(&c), class) {
+            return Some(c.record());
+        }
+    }
+    None
+}
+
+/// `+2062D` for a store: a piece the level allows (its code 64h + the piece), its magic part, none twice (up to 200
+/// tries from DS:1294's resting value: 0 here); one the class can't use is none (no try again).
+fn store_magic_armour(random: &mut Random, level: u8, class: u8, codes: &mut Vec<u8>) -> Option<Record> {
+    for _ in 0..200 {
+        let (p, mut code) = loop {
+            let p = random.range(0, 0x0B);
+            if byte(0x2541 + u32::from(p)) <= level {
+                break (p, 0x64u8.wrapping_add(p as u8));
+            }
+        };
+        let mut c = Choice { magic: true, kind: p as u8, ..Default::default() };
+        c.price = u32::from(byte(0x24F4 + u32::from(p)));
+        code = code.wrapping_add(magic_part_coded(random, &mut c, false, level));
+        if duplicate(codes, code) {
+            continue;
+        }
+        return crate::wake::usable(&armour_built(&c), class).then(|| c.record());
+    }
+    None
+}
+
+/// `magic_part` with the code it adds to DS:12D0: a material 10 + its index, an enchantment alone 14h + its index,
+/// both 10 + the material + the enchantment.
+fn magic_part_coded(random: &mut Random, c: &mut Choice, weapon: bool, level: u8) -> u8 {
+    let roll = random.range(1, 0x0B);
+    match threshold(roll, 0x22F8).min(2) {
+        0 => {
+            material(random, c);
+            10u8.wrapping_add(c.material)
+        }
+        1 => {
+            enchantment(random, c, weapon, level, false);
+            0x14u8.wrapping_add(c.enchantment)
+        }
+        _ => {
+            material(random, c);
+            let code = 10u8.wrapping_add(c.material);
+            enchantment(random, c, weapon, level, true);
+            code.wrapping_add(c.enchantment)
+        }
+    }
+}
+
+/// `+20CBB`: a list sorted by price (its +7 dword), each place taking the cheapest after it in turn.
+pub fn price_sorted(list: &mut [Record]) {
+    let n = list.len();
+    if n <= 1 {
+        return;
+    }
+    let price = |r: &Record| u32::from_le_bytes([r[7], r[8], r[9], r[10]]);
+    let mut inner = n - 1;
+    for si in 0..n - 1 {
+        let mut lowest = price(&list[si]);
+        for k in 0..inner {
+            let di = si + 1 + k;
+            if price(&list[di]) < lowest {
+                list.swap(si, di);
+                lowest = price(&list[si]);
+            }
+        }
+        inner -= 1;
+    }
 }
 
 /// `+206FC`: a material: a roll of 1 to 99 against DS:2680's thresholds, the price times DS:2882's / 4.

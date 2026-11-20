@@ -615,7 +615,7 @@ const ITEM: usize = 19;
 
 /// ACD.EXE+190B2: whether class `class` can use `item`: by its kind's category (flags bits 2-3), the
 /// class's lists (DS 3276:3C25 for weapons, 3C71 for some armor) and its minimum (3C A4).
-fn usable(item: &[u8; ITEM], class: u8) -> bool {
+pub(crate) fn usable(item: &[u8; ITEM], class: u8) -> bool {
     let kind = item[0];
     if kind >= 0x8D || u16::from_le_bytes([item[6], item[7]]) == 0 {
         return false;
