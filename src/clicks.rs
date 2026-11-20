@@ -343,11 +343,13 @@ impl Walker<'_> {
         let Some(index) = self.level.special_walls.iter().position(|&w| w == low & 0x3F) else {
             return;
         };
-        // +04407: a town's handler (DS:898B): a house's and a noble's here; the rest after the pass's walk
-        // (`places::special_wall`).
-        let town = self.flags.world & 4 != 0 && self.flags.world2 & 0x200 == 0;
-        if town && matches!(index, 4..=6 | 9) {
-            let kind = if index == 9 { 3 } else { 2 };
+        // +04407: a town's handler (DS:898B), or the wilderness's (DS:894B): a house's and a noble's here; the rest
+        // after the pass's walk (`places::special_wall`).
+        let outdoors = self.flags.world & 4 != 0;
+        let wild = outdoors && self.flags.world2 & 0x200 != 0;
+        let house = if wild { index == 2 } else { outdoors && matches!(index, 4..=6 | 9) };
+        if house {
+            let kind = if index == 9 && !wild { 3 } else { 2 };
             let open = self.house_lock(kind, faced);
             *self.exit = Some(crate::places::Exit::House(kind, faced, open));
             return;

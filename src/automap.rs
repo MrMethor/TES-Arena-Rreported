@@ -22,6 +22,8 @@ const EXIT_Y: (u16, u16) = (0xA4, 0xBB);
 const KEY_ESC: usize = 1;
 /// The seen record's size: 128 x 128 cells, a byte each.
 pub const SEEN: usize = 0x4000;
+/// Where the wilderness's grid is in the page frame as the seen record's context maps it (page 47h's 3000h: F000h).
+const GRID_IN_FRAME: usize = 0xF000;
 /// `seen_marks` (DS:6674): the 9 x 9 cells around the view's and how well each is seen from it, by row.
 const MARKS: u32 = 0x42074;
 
@@ -183,10 +185,17 @@ impl Arena {
                 if mark == 0 {
                     continue;
                 }
-                match self.automap_seen.get_mut(at) {
+                // Past the record (the offset wrapped at the map's first rows): the page frame's last 4 KB are the
+                // wilderness's grid (page 47h's F000h), which the wilderness makes again before it reads it
+                // (changes nothing); the frame's other pages are not modelled.
+                let seen = if at >= GRID_IN_FRAME {
+                    self.wild.grid.get_mut(at - GRID_IN_FRAME)
+                } else {
+                    self.automap_seen.get_mut(at)
+                };
+                match seen {
                     Some(seen) if *seen < mark => *seen = mark,
                     Some(_) => {}
-                    // The page frame's other pages, at the map's first or last rows: not modelled.
                     None => unported("mark_seen past the seen record (ACD.EXE+034DD at the map's edge)"),
                 }
             }

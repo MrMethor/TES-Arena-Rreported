@@ -172,6 +172,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "logbook compares"
 
 [[quirk]]
+name = "made_blocks_locks_and_texts_unplaced"
+at = "ACD.EXE+02AA2"
+what = "a made dungeon's blocks (+02A73) append their LOCK and TRIG entries as the block's MIF gives them, its own cells (0..31), not moved to where the block is put as TARG's are: every block's locks and texts land on the first block's cells"
+fix = "each LOCK's and TRIG's cell moved by the block's place (its column and row times 32), as TARG's"
+provenance = "agent"
+
+[[quirk]]
 name = "pilfer_cancel_tests_other_flags"
 at = "ACD.EXE+256AF"
 what = "+256AF, which ends pilfering (player_flags bit 0) and its text, tests player_flags against FFFEh, every bit but pilfering's: pilfering alone isn't ended, and with any other flag (8 the sessions' player has) the status text is cleared though nothing was pilfered"
@@ -300,6 +307,20 @@ at = "ACD.EXE+11D06"
 what = "A town's block MIF is numbered by a draw below its kind's count (DS:36FE), 0 named 1: each kind's last block (EQBD13, MGBD11, NBBD10 to 12, TPBD12, TVBD15, TSBD11, BSBD20) is never built, and its first is built twice as often"
 fix = "the number drawn plus 1: every block of the kind's count built as often"
 shown = "exit tick 14: actors[0].angle"
+provenance = "agent"
+
+[[quirk]]
+name = "wild_town_raised_walls_lost"
+at = "ACD.EXE+21AC5"
+what = "a town's raised walls (Axh, textures 33h..35h) are looked for among words of two equal bytes only (+21ABD), which none is, so they never reach the wilderness's chunks (3030h, MAP2 B0B0h)"
+fix = "a raised wall tested before the bytes' equality"
+provenance = "agent"
+
+[[quirk]]
+name = "wild_town_walls_next_map2"
+at = "ACD.EXE+21B06"
+what = "a town's walls kept as the wilderness's chunks (+21A2A) take their MAP2's 8080h bits from the next cell's MAP2 (GS:[SI] after the LODSW), not their own"
+fix = "each wall's own MAP2 word (GS:[SI-2])"
 provenance = "agent"
 
 [[quirk]]

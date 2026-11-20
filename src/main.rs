@@ -44,6 +44,7 @@ mod listbox;
 mod live;
 mod location;
 mod logbook;
+mod made;
 mod main_menu;
 mod menus;
 mod missiles;
@@ -74,6 +75,7 @@ mod travel;
 mod using;
 mod view;
 mod wake;
+mod wild;
 
 use rrc_runtime::{Simulation, Tick};
 use serde::{Deserialize, Serialize};
@@ -132,6 +134,12 @@ struct Arena {
     /// The game's loop over places: the town's grid, the place's weather, the leaving's task (`places.rs`).
     #[serde(default)]
     town: places::Town,
+    /// The wilderness: its grid of chunks and the window the map is of it (`wild.rs`).
+    #[serde(default)]
+    wild: wild::Wild,
+    /// A made dungeon: its seed and its stairs (`made.rs`).
+    #[serde(default)]
+    made: made::Made,
     random: Random,
     clock: Clock,
     counts: Counts,
@@ -775,6 +783,11 @@ struct Level {
     /// `lock_count` of them.
     locks: Vec<u8>,
     lock_count: u8,
+    /// `level_targets` (DS:C6E5): 64 cells (x, y) a MIF's TARG gives, `target_count` (DS:C765) of them.
+    #[serde(default)]
+    targets: Vec<u16>,
+    #[serde(default)]
+    target_count: u8,
     /// `locks_held`: nonzero, a door with a lock stays shut.
     locks_held: u8,
     /// `texts_offset`: where the level's texts start in their EMS page.
@@ -823,6 +836,7 @@ impl Arena {
         let still = (m.mouse_mover == 0x77E || m.speed == 0 || m.buttons & 1 == 0)
             && m.input_flags & 0x10 == 0
             && self.player.record.flags2 & 1 == 0;
+        let wild_peopled = self.flags.world2 & 0x200 != 0 && self.wild_peopled();
         creatures::Creatures {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
@@ -851,6 +865,7 @@ impl Arena {
             interface_stale: &mut self.interface.stale,
             broken: &mut self.broken_item,
             still,
+            wild_peopled,
         }
     }
 }
@@ -1118,7 +1133,7 @@ impl Arena {
     /// `+0081A`, as a dungeon is entered: the level's lights from its map: each cell with a flat (the floor's low byte
     /// less 1, else the map's low byte with its high byte 80h) whose record has a light (+4, its radius's high byte), at the
     /// cell's middle.
-    fn lights_from_map(&mut self) {
+    pub(crate) fn lights_from_map(&mut self) {
         let (width, depth) = (
             usize::from(header_word(&self.level, 21)),
             usize::from(header_word(&self.level, 23)),
@@ -1334,6 +1349,7 @@ impl Simulation for Arena {
         let mut arena = Arena::default();
         // DS:C37F (the MIF's name): 13 bytes, none at power-on.
         arena.level.mif = vec![0; 13];
+        arena.level.targets = vec![0; 64];
         arena
     }
 
@@ -1659,6 +1675,10 @@ impl Arena {
         // +283EA: DS:127C set, the tables built.
         if std::mem::take(&mut walker.level.tables.due) {
             walker.level.tables.build(walker.flags.world, walker.player.position.z, walker.player.angle);
+        }
+        // +283FD: in the wilderness, the window moved with the view and its chunks read (+21A15).
+        if self.flags.world2 & 0x200 != 0 && self.flags.world & 4 != 0 {
+            self.wild_chunks(true);
         }
         if let Some(i) = self.missiles.launched.take() {
             let shown = self.missile_shown(i);

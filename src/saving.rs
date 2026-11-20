@@ -661,7 +661,18 @@ impl Arena {
         self.level.noon_light &= 0x7F;
         self.town.entered = self.level.location_kind;
         if self.flags.world2 & 0x200 != 0 {
-            unported("a game loaded in the wilderness (ACD.EXE+2641C: +217B4)");
+            // +2641C: the place the wilderness (`location_kind` and DS:4BD0 1), its grid made again (+217B4), and
+            // the slot's chunks of the town (`WILD00n.0N`) copied to the running ones (+2653F).
+            self.level.location_kind = 1;
+            self.town.entered = 1;
+            self.wild_grid_again();
+            for i in 1..=4 {
+                let copied = rrc_runtime::original::saved(&format!("WILD00{i}.{n:02}"))
+                    .and_then(|bytes| rrc_runtime::original::save(&format!("WILD00{i}.RMD"), &bytes));
+                if let Err(e) = copied {
+                    unported(&format!("a wilderness chunk of the slot: {e}"));
+                }
+            }
         }
         // +2648B: outdoors `player_state` & F7FFh; else the task lists, the start dungeon's (`+00B4F`, with
         // `options` & 1 or `player_state` & 80h) or a dungeon's (`+00B15`).
@@ -702,13 +713,13 @@ impl Arena {
         .poll_click(tick)
     }
 
-    /// DS:0D48 (the town's place the player is in): carried in the player's block.
+    /// DS:0D48 (the town's place the player is in: `town.building`).
     fn town_place(&self) -> u8 {
-        self.saved.engine_byte(0x0D48)
+        self.town.building
     }
 
-    /// `+29CDB`: DS:0A47 is 3 and DS:0A4C & 1Fh below 2 (carried in the player's block).
+    /// `+29CDB`: `location_type` (DS:0A47) is 3 and `location_id` (DS:0A4C) & 1Fh below 2.
     fn quest_dungeon(&self) -> bool {
-        self.saved.engine_byte(0x0A47) == 3 && self.saved.engine_byte(0x0A4C) & 0x1F < 2
+        self.location.kind == 3 && self.location.id & 0x1F < 2
     }
 }

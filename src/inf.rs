@@ -152,7 +152,7 @@ impl Arena {
             return;
         }
         let mif = self.level.mif_name();
-        self.level.inf = if mif.first() == Some(&b'#') {
+        self.level.inf = if mif.first() == Some(&b'#') || self.flags.world2 & 0x200 != 0 {
             let at = 0x3BA00 + u32::from(self.town_inf());
             crate::texts::name(rrc_runtime::original::program().bytes(at, 13)).into_bytes()
         } else {
@@ -251,6 +251,8 @@ impl Arena {
         // `gone_state` is the third (`*ITEM 2`: a corpse's flat).
         level.gone_state = kinds[2];
         level.creature_flats = kinds[CREATURE_KINDS..].to_vec();
+        // The fifteenth (DS:C942, a `*` flat of kind 14): `water_flat`, the wilderness's water.
+        self.water_flat = kinds[FLAT_KINDS];
         // DS:CD2E's task (+04531), then DS:CB84 0 (the INF read).
         self.creature_flats_marked();
     }

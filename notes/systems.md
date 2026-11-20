@@ -563,3 +563,65 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The village of `exit` (Neugrad Watch, location 55h of province 2, village1.mif, 87 × 87): the player enters at
   cell (6, 2) facing south below the gate (6, 0)/(7, 0) (textures 2Eh, 2Dh); a door (texture 29h) is two cells south
   at (6, 4).
+
+## The wilderness (2026-11-20; roadmap phase 7, session `gate`)
+
+- A town's gate (special walls 7 and 8, +043A0): world_flags | 80h, location_kind 1, `+21A2A`: the town's map outside
+  its MIF's size cleared, then its four 64 x 64 quarters (DS:3963's offsets) written as WILD001..004.RMD (DS:3889,
+  digits DS:388D..F): each cell's MAP1 a wall of the town's walls and gates only (raised 0Ah with 33h..35h: 3030h and
+  MAP2 B0B0h; 2Fh, 2Dh, 2Eh: 3030h, 2F2Fh, 2E2Eh with MAP2 3030h | the MAP2's 8080h bits; else 0), FLOR its word less
+  the page frame & 0FFFh; the 6000h bytes (FLOR, MAP1 at +2000h, MAP2 at +4000h) packed by `+23643` (a word count,
+  then runs: n > 0, n words; n < 0, a word -n times; its run splitting, and the word read past its input's end the
+  output's first, the port's to copy) and saved (+09DD2).
+- `+00CAD`'s kind 1: `+15428` (the record again), `+00F05`, world_flags2 | 200h, `+21834`: the generator's seed the
+  record's name's first dword (or with world_flags2 & 2000h, back from a dungeon: DS:0616 and the INF 3895h), DS:0616
+  it; DS:0604 FFFFh; the grid of 64 x 64 chunk numbers at EMS page 11h's F000h, each `+21CB6` (a word against
+  DS:3900's thresholds, then a draw modulo the list's count: its number), `+21CDC` (by the record's MIF's first
+  letter, c/t/v, and a "w" at +4 or +7: a coastal town's water chunks, DS:3882's masks, 38h in four 32 x 32
+  squares), the centre four 1, 2, 3, 4 (the town's own, F7DFh, F7E0h, F81Fh, F820h); DS:0608/060A 31, 31 with the view
+  moved into 1000h..3000h (30 or 32 by its side); `+21D3F` the view 300 out of the gate the player clicked (DS:0FD2
+  against `player_cell`); the seed given back; `+00F05` again. Then `+0090A`: walk_accel 0, player_state & F9FFh,
+  world_flags2 | 200h, world_flags | 4, `+00896` (the wild's INF: DS:3CF8 + 8 × (climate_row / 4 × 3 + weather)),
+  enter_level with WILD.MIF (DS:1319), whose base map load_level reads (the view kept: world_flags2 & 200h).
+- Chunks: DS:CD2A's task (+045B2) outdoors in the wild calls `+21934` (+21A15): unless DS:ACC2, `+21BE4` (the view
+  past a quarter's edge, x or y >> 12 0 or 3: the window moved 2000h, DS:0608/060A by one, every actor moved with it),
+  then `+21B70` (the 2 x 2 chunk numbers at the grid's (DS:0608, DS:060A), DS:0604..0607; any changed, or
+  player_state & 40h: each loaded into its quarter of the map, `+21939`, player_flags | 4, water_flags 0,
+  player_state & F9FFh); and `+21808` (the quarter the view is in: its chunk in DS:392E's list, the citizens').
+  The same check runs at input_frame's end (`+2840D`: +21A15, outdoors in the wild), and a citizen out of range is
+  put back only where the view's chunk has people (`+01936`). A game loaded in the wild (`+2641C`): kind 1, the grid
+  again (`+217B4`: the name's seed, nothing else), the slot's `WILD00n.0N` copied to the running `WILD00n.RMD`.
+
+
+## Made dungeons (2026-11-20; roadmap phase 9)
+
+- `+00CAD`'s kind 3 (`+00DE6`): the seed `location_global`'s second dword; a wilderness dungeon's (its special walls
+  8 and 9, `+008EC`: the window kept, `player_state` | 80h, kind 3) plus DS:060A << 6 + DS:0608, and `player_state` |
+  4000h. `+23814`: 1 or 2 levels (`+06EEE` 1..3), 4 at DS:0FE2..0FE5's two places (the main quest's). `+028BC`: two
+  blocks by two (the wilderness's) or two by one, `world_flags2` | 800h, DS:05FC the seed, the header's +19 the
+  levels, DS:05E8 the stairs (`+02939`: a block by two draws, the way down never the way up's); blank.mif loaded with
+  the header's size kept. `+009FA`: the tasks (`+00B15`, or `+00B4F` with 80h: DS:CD32 `+02957`), rd1.inf, enter_level
+  with `#`.
+- A level (`+02957`: `+0299F`): the map 0101h, the seed DS:05FC + the level, a group (draw & 3 times 8), per block
+  random1.mif's LEVL (draw & 7 + group) read at the block (`+02A73`: LOCK and TRIG as they are, quirk
+  made_blocks_locks_and_texts_unplaced; TARG moved; LITE from the first each block; FLOR + E000h, MAP1); the way up
+  1D1Dh, the way down 1C1Ch but on the last; the edge 7800h (`+02CC6`); lights from the map (`+0081A`). Entered
+  (`+02974`), the view half a cell east and a cell and a half south of level 0's way up.
+- The stairs (wall_hit +0F76F): DS:CD6E's task (`+051B8`: the fog cleared, the texts kept), the level less or more one
+  (down past the last, or up past the first: DS:CD4E's task, the leaving), `+0EBB5` (a made one's `+02957`, a MIF's
+  LEVL and `+00B0B`), `level_changed`, the view turned round. Left (`+00E35`): back to the wilderness with 80h
+  (`world_flags2` | 2000h, DS:0FCE 0), else the place's kind.
+
+## Services (2026-11-20; roadmap phase 5, survey)
+
+- A click on a flat or an NPC (`+1F531`, in `+1F4AC`): in a building of a kind DS:869B lists (4 tavern, 5 temple,
+  7 mages' guild, 6 equipment), its handler from DS:869F's far table: `tavern_menu` +1D27C, `temple_menu` +1DB98,
+  `guild_menu` +1C07E, `equipment_menu` +20DCE. In the wilderness a flat of kind 15 (DS:C943, the INF's `*ITEM 15`:
+  tents, haystacks) is a dungeon too (`+008EC`), and the water flats `+23710`.
+- `equipment_menu`: DS:137F 6; the store's stock (`+21343`: its file DS:8B09, `EQ...` in the running files' folder,
+  read back when made less than a day (5A0h minutes) before, else drawn (`+20166`) with DS:12E0 as the seed, and its
+  greeting `+1A85E`); `choice_box` MENU OPTIONS (DS:8A74: Buy, Sell, Repair, sTeal, Exit) to Exit, each by DS:8ACD:
+  `store_buy` +210E1 (the weapons' or the armour's list, the price `+157F1`/`+1214B`, the haggle `+19960`, gold at
+  DS:05C2, the item given `+212E2`/`+21312` and sorted), `store_sell` +20F1B, `store_repair` +1DFEC, `store_steal`
+  +21606; leaving it (`+20E66`) writes the stock back (the minute, the two lists' counts DS:12CF/12C6 and 13-byte
+  items).

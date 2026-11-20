@@ -1,0 +1,36 @@
+description = "The wilderness's window moved a chunk north (roadmap phase 7)"
+inputs = "wildedge.inputs"
+seconds = 660.0
+
+[from]
+session = "gate"
+tick = 85
+cycle = 5197892940
+
+[trace]
+hash = "fd5524a00e86044fd33a8b66f328b722e61880b83392a8869e35d0fcaae86cae"
+run = "fb7e3d4a66d694021568fc4784d769ba8477b2422adee131495531621fbac5f7"
+ticks = 81
+clockwork = "0.1.0"
+memory = "91a797befbf917627927ca5f021add89d326870557c32e430d23a85306532449"
+identity = "8faadb0c09d21e23887b2a9fd7fe56e253948fb5c7252e3c14ef60c6203df0b5"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: past the window's middle half, north"
+
+[edit.value]
+x = 9024
+y = 4080
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: past the window's middle half, north"
+
+[edit.value]
+x = 9024
+y = 4080
+z = 60

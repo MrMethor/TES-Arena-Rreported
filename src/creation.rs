@@ -190,6 +190,8 @@ impl Arena {
             self.saved.set_engine_byte(at, 0);
         }
         self.saved.set_engine_byte(0x0FE4, 0xFF);
+        // DS:0FE2..0FE5 among them: the main quest's dungeons none yet (the third byte FFh).
+        self.made.quest_places = vec![0, 0, 0xFF, 0];
         for at in 0x0FD4..0x0FDE {
             self.saved.set_engine_byte(at, 0xFF);
         }

@@ -1,0 +1,16 @@
+description = "The wilderness walked north across a chunk's edge (roadmap phase 7)"
+inputs = "wild.inputs"
+seconds = 680.0
+
+[from]
+session = "gate"
+tick = 85
+cycle = 5197892940
+
+[trace]
+hash = "e6ee3777b5d31dcd377a606b1a3434f274e90169187f6681b35608dc9229f132"
+run = "208e90327ead825bea4f8f330d96305200b6da15add034c08a04d23bfea3d098"
+ticks = 162
+clockwork = "0.1.0"
+memory = "3c2e624796d4ee0b53e43f6c9d3269c81183b2ba2e4aadec5cf15fcb52b37717"
+identity = "22be876b727bcd7f0d44095809ea3acc41b96e6f569cfea181aece3e7c534831"

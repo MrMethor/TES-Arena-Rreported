@@ -355,7 +355,8 @@ impl Arena {
     /// was entered from (DS:0FCE); with
     /// `player_state` & 800h (a dungeon's) no citizens (`+01793` with none) and with `world_flags2` & 800h `+02974`;
     /// else in a town by day (`time_of_day` 100h to 300h) 15 citizens of speed 10 (`+01793`) and their pictures
-    /// (`+017F9`, the presentation's); the wilderness's not ported.
+    /// (`+017F9`, the presentation's); in the wilderness its chunks read first (`+21934`), and 7 citizens where the
+    /// view's chunk has people (`+21808`).
     fn level_settled(&mut self) {
         // +045B2: outside a building or a dungeon, the place a building was entered from (DS:0FCE, taken), the view
         // there.
@@ -365,24 +366,31 @@ impl Arena {
             self.moved.y = self.town.back.get(1).copied().unwrap_or(0);
         }
         if self.player.state & 0x800 != 0 {
+            // +045E7: a made dungeon's level made and the view at its way up (+02974).
             if self.flags.world2 & 0x800 != 0 {
-                unported("DS:CD2A's task with world_flags2 & 800h (ACD.EXE+02974)");
+                self.made_settled();
             }
             return;
         }
         if self.flags.world & 4 == 0 {
             return;
         }
+        // +04607: the wilderness's chunks read (+21934), and its citizens 7 where the view's chunk has people
+        // (+21808), else none.
+        let mut count = 0x0F;
         if self.flags.world2 & 0x200 != 0 {
-            unported("the wilderness's citizens as it is loaded (ACD.EXE+04607: +21934, +21808)");
-            return;
+            self.wild_chunks(false);
+            if !self.wild_peopled() {
+                return;
+            }
+            count = 7;
         }
         if !(0x100..=0x300).contains(&self.clock.time_of_day) {
             return;
         }
         let view = (self.moved.x, self.moved.y);
         let (mut listed, mut played) = (Vec::new(), Vec::new());
-        self.creatures_seen(view, &mut listed, &mut played).place_citizens(0x0F, 0x0A);
+        self.creatures_seen(view, &mut listed, &mut played).place_citizens(count, 0x0A);
     }
 
     /// DS:C3B0's task, which world_setup set (`+04632`): `world_flags` | 1 for a race 6 or a class C9h (the player's
@@ -410,10 +418,17 @@ impl Arena {
     /// next level none: FFh); the level's chunks (`read_level_chunks`, past its `LEVL`s to the level's: `+0EB88`);
     /// then the view where MHDR's first start is (its +2 and +10), unless outdoors (`world_flags2` & 200h).
     pub(crate) fn load_level(&mut self) {
+        let name = self.level.mif_name().to_vec();
+        self.load_level_named(&name);
+    }
+
+    /// `load_level` with the MIF `name` (its SI: a made dungeon's blank.mif, `+028BC`).
+    pub(crate) fn load_level_named(&mut self, name: &[u8]) {
         // +0E88B: the view's lights are taken again; +0E899: the level's lights (DS:BC90's 600h bytes) none.
         self.sight.light_block = 0xFFFF;
         self.level.lights.iter_mut().for_each(|w| *w = 0);
-        let name = crate::texts::name(self.level.mif_name());
+        self.level.target_count = 0;
+        let name = crate::texts::name(name);
         let mif = match crate::texts::game_file(&name) {
             Ok(mif) => mif,
             Err(e) => {
@@ -453,7 +468,7 @@ impl Arena {
     /// DS:C6E5 (2 bytes each), TEXT the texts in EMS, LITE the lights (6 bytes each), FLOR the floor, MAP1 the map,
     /// MAP2 the second map (`world_flags` | 4), NAME DS:C294, INFO the INF's name (DS:E2BE, unless DS:CB84 has one);
     /// any other skipped.
-    fn level_chunk(&mut self, tag: &[u8], body: &[u8], width: usize, depth: usize) {
+    pub(crate) fn level_chunk(&mut self, tag: &[u8], body: &[u8], width: usize, depth: usize) {
         let into = |to: &mut Vec<u8>| {
             let n = body.len().min(to.len());
             to[..n].copy_from_slice(&body[..n]);
@@ -493,7 +508,14 @@ impl Arena {
                 self.flags.world |= 4;
                 self.map2 = Some(map_layer(body, 0, width, depth));
             }
-            b"TARG" | b"TEXT" => unported("a MIF's TARG or TEXT chunk"),
+            b"TARG" => {
+                self.level.targets.resize(64, 0);
+                for (t, w) in self.level.targets.iter_mut().zip(body.as_chunks::<2>().0) {
+                    *t = u16::from_le_bytes(*w);
+                }
+                self.level.target_count = (body.len() >> 1) as u8;
+            }
+            b"TEXT" => unported("a MIF's TEXT chunk"),
             _ => {}
         }
     }

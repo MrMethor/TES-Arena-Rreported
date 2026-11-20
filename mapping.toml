@@ -1702,3 +1702,48 @@ type = "u8[13]"
 [[map]]
 field = "town.greeting"
 at = "greeting_due"
+
+[[map]]
+field = "wild.grid"
+at = "wild_grid"
+note = "in EMS (Rrecreate D172): made as the wilderness is entered"
+
+[[map]]
+field = "wild.last"
+at = "wild_last"
+
+[[map]]
+field = "wild.chunks"
+at = "wild_chunks"
+
+[[map]]
+field = "wild.window"
+at = "wild_window"
+
+[[map]]
+field = "wild.kept"
+at = "wild_kept"
+
+[[map]]
+field = "wild.seed"
+at = "wild_seed"
+
+[[map]]
+field = "made.stairs"
+at = "made_stairs"
+
+[[map]]
+field = "made.seed"
+at = "made_seed"
+
+[[map]]
+field = "made.quest_places"
+at = "quest_dungeons"
+
+[[map]]
+field = "level.targets"
+at = "level_targets"
+
+[[map]]
+field = "level.target_count"
+at = "target_count"

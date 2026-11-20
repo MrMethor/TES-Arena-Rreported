@@ -144,7 +144,7 @@ impl Arena {
         } else if self.level.location_kind != TOWN {
             false
         } else {
-            match self.saved.engine_byte(0x0D48) {
+            match self.town.building {
                 0x0B | 8 => false,
                 TAVERN => {
                     unported("resting in a tavern: its own check (ACD.EXE+1D324)");
@@ -243,7 +243,7 @@ impl Arena {
                     return Polled::Ended;
                 }
                 self.quiet();
-                if self.level.location_kind == TOWN && self.saved.engine_byte(0x0D48) == TAVERN {
+                if self.level.location_kind == TOWN && self.town.building == TAVERN {
                     unported("resting in a tavern's room until healed (ACD.EXE+15CBF)");
                     return Polled::Ended;
                 }
@@ -407,7 +407,7 @@ impl Arena {
             self.rest_end();
             return Polled::Ended;
         }
-        if self.level.location_kind == TOWN && self.saved.engine_byte(0x0D48) == TAVERN {
+        if self.level.location_kind == TOWN && self.town.building == TAVERN {
             unported("resting in a tavern's room for hours (ACD.EXE+16097)");
             return Polled::Ended;
         }
@@ -446,7 +446,7 @@ impl Arena {
     /// `+15EAF`: camping, a pass of it: the status line's message (+15F99), 20 minutes; each third pass an hour's
     /// recovery and the hours one less; at none, the vision if it is due, "You wake up..." and the end.
     fn rest_awhile_pass(&mut self, tick: &Tick) {
-        if self.level.location_kind == TOWN && self.saved.engine_byte(0x0D48) == TAVERN {
+        if self.level.location_kind == TOWN && self.town.building == TAVERN {
             unported("a pass of resting in a tavern's room (ACD.EXE+15EBD)");
             return;
         }
@@ -478,7 +478,7 @@ impl Arena {
     /// `+15D70`: until healed, a pass of it: as camping's, but each third pass's hour counted up, until nothing
     /// needs rest: then the end, the vision if it is due, and "You are healed..." (a message box).
     fn rest_healed_pass(&mut self, tick: &Tick) {
-        if self.level.location_kind == TOWN && self.saved.engine_byte(0x0D48) == TAVERN {
+        if self.level.location_kind == TOWN && self.town.building == TAVERN {
             unported("a pass of resting in a tavern's room until healed (ACD.EXE+15D7E)");
             return;
         }

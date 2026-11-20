@@ -73,6 +73,8 @@ pub struct Creatures<'a> {
     /// The player not walking, as a citizen near stops for it (`+026F5`): no mouse mover (77Eh), no speed or the
     /// left button up; `input_flags` without 10h; the record's flags2 without 1 (DS:05BE).
     pub still: bool,
+    /// In the wilderness, whether the chunk the view is in has people (`+21808`).
+    pub wild_peopled: bool,
 }
 
 /// A record in the renderer's lists (`+0FE58`): an actor's, or its hit effect's, at its cell then.
@@ -119,10 +121,9 @@ impl Creatures<'_> {
                 && self.actors[i].state != gone
                 && self.actors[i].flags & 4 == 0
                 && self.flags.world & 0x8000 != 0
-                && if self.flags.world2 & 0x200 != 0 {
-                    unported("a citizen out of range in the wilderness (ACD.EXE+0199F: +21798)");
-                    false
-                } else {
+                // In the wilderness only where the view's chunk has people (+01936: +21808).
+                && (self.flags.world2 & 0x200 == 0 || self.wild_peopled)
+                && {
                     self.place_citizen(i);
                     true
                 };

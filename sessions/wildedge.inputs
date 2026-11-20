@@ -1,0 +1,5 @@
+# From gate's end (tick 85: the wilderness outside Neugrad Watch's north gate), a scenario's edit puts the player
+# past the window's middle half (y 0FF0h, its part 0): the next pass's +21BE4 moves the view and every actor 2000h
+# south and the window a chunk north (DS:060A 29), and +21B70 reads the four chunks it now shows (the game's own
+# WILDnnn.RMD, from GLOBAL.BSA). A step on after it. Roadmap phase 7.
+652000:{hold up 1500}

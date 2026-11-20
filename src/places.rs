@@ -152,9 +152,7 @@ impl Arena {
                 0 => {}
                 _ => unported("a level's leaving task the port doesn't know (DS:CD4E)"),
             },
-            Exit::Up | Exit::Down => {
-                unported("a level changed by its exit wall (ACD.EXE+0EBB5, DS:CD6E's task)");
-            }
+            Exit::Up | Exit::Down => self.level_stairs(exit == Exit::Down, tick),
             Exit::Special(index, cell) => {
                 self.special_wall(index, cell);
                 self.door_clicked();
@@ -164,6 +162,79 @@ impl Arena {
                 self.door_clicked();
             }
         }
+    }
+
+    /// wall_hit's way up (`+0F7A6`, the level number not the first) or down (`+0F83A`): DS:CD6E's task (`+051B8`), the
+    /// level one less or one more (down past the dungeon's levels, the header's +19: DS:CD4E's task, the leaving,
+    /// and the number as it was), the level read (`+0EBB5`), `level_changed` 1, DS:A850 FFFEh, the view turned round
+    /// (`player_angle` + 100h), the planes' tables (`+0DA8E`), the INF if DS:CB84 names one, the buttons let go.
+    fn level_stairs(&mut self, down: bool, tick: &Tick) {
+        self.level_change_task();
+        if down {
+            let next = self.level.number.wrapping_add(1);
+            if u16::from(next) >= crate::header_word(&self.level, 19) {
+                match self.town.leave_task {
+                    START_LEAVE => self.start_left(),
+                    DUNGEON_LEAVE => self.dungeon_left(),
+                    _ => unported("a level's leaving task the port doesn't know (DS:CD4E)"),
+                }
+                return;
+            }
+            self.level.number = next;
+        } else {
+            self.level.number = self.level.number.wrapping_sub(1);
+        }
+        self.level_read();
+        self.level.changed = 1;
+        self.player.angle = self.player.angle.wrapping_add(0x100) & 0x1FF;
+        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
+        if self.town.inf_at != 0 {
+            self.read_inf();
+        }
+        let _ = self.release_buttons(tick, 0xFF);
+    }
+
+    /// `+051B8`, DS:CD6E's task (world_setup's) as a level is changed: the fog cleared (`+234CA`), the level's texts
+    /// kept (`+29C0E`: not ported), DS:3C82 0.
+    fn level_change_task(&mut self) {
+        self.fog_cleared();
+        unported("a level's texts kept as it is changed (ACD.EXE+29C0E)");
+    }
+
+    /// `+0EBB5`: `level_text_count` 0; a made dungeon's level made (DS:CD32's task, `+02957`); else the MIF's level
+    /// `level_number` read (`read_level_chunks`) and DS:CD32's task (`+00B0B`: the lights from the map, `walk_accel`
+    /// 0).
+    fn level_read(&mut self) {
+        self.level.text_count = 0;
+        if self.level.mif_name().first() == Some(&b'#') {
+            self.made_level();
+            return;
+        }
+        let name = crate::texts::name(self.level.mif_name());
+        match crate::texts::game_file(&name) {
+            Ok(mif) => {
+                let (width, depth) = (
+                    usize::from(crate::header_word(&self.level, 21)),
+                    usize::from(crate::header_word(&self.level, 23)),
+                );
+                let levels: Vec<Vec<u8>> = crate::new_game::chunks(&mif)
+                    .into_iter()
+                    .filter(|(tag, _)| tag == b"LEVL")
+                    .map(|(_, body)| body)
+                    .collect();
+                match levels.get(usize::from(self.level.number)) {
+                    Some(levl) => {
+                        for (tag, body) in crate::new_game::chunks(levl) {
+                            self.level_chunk(&tag, &body, width, depth);
+                        }
+                    }
+                    None => unported("a MIF without the level's LEVL"),
+                }
+            }
+            Err(e) => unported(&format!("the level's MIF: {e}")),
+        }
+        self.lights_from_map();
+        self.movement.accel = 0;
     }
 
     /// `+0445E`, after any special wall's handler: `active_npcs` 0, so the command keys make the town's citizens
@@ -186,13 +257,17 @@ impl Arena {
         if !(0x110..=0x2F0).contains(&self.clock.time_of_day) {
             return;
         }
-        if self.flags.world2 & 0x200 != 0 {
-            unported("the wilderness's citizens made again (ACD.EXE+04AB4: +21808)");
+        // In the wilderness 7, where the view's chunk has people (+21808), else none.
+        let count = if self.flags.world2 & 0x200 == 0 {
+            0x0F
+        } else if self.wild_peopled() {
+            7
+        } else {
             return;
-        }
+        };
         let view = (self.moved.x, self.moved.y);
         let (mut listed, mut played) = (Vec::new(), Vec::new());
-        self.creatures_seen(view, &mut listed, &mut played).place_citizens(0x0F, 0x0A);
+        self.creatures_seen(view, &mut listed, &mut played).place_citizens(count, 0x0A);
     }
 
     /// `+04537`, a building's or a dungeon's leaving: the level's texts kept (`+29C0E`, its file: not ported); a
@@ -213,7 +288,7 @@ impl Arena {
     /// `+043DC`'s handler for the special wall at `index` of `special_walls`, faced at `cell`: DL a hash of the cell
     /// (its bits turned by 4, its own xor'ed, the low byte modulo 8), DS:0FD2 the cell; a town's (DS:898B): the
     /// houses' (1Fh, 24h, 29h) and the nobles' (36h) entered, the shops, the temples, the guilds, the taverns and the
-    /// palace by their hours (not ported), the gates out to the wilderness (not ported).
+    /// palace by their hours (not ported), the gates out to the wilderness (`gate_clicked`); the wilderness's, `wild_wall`.
     fn special_wall(&mut self, index: u8, cell: u16) {
         let hash = ((cell.rotate_right(4) ^ cell) & 0xFF) % 8;
         self.town.door = cell;
@@ -223,7 +298,11 @@ impl Arena {
             return;
         }
         if self.flags.world2 & 0x200 != 0 {
-            unported("a special wall clicked in the wilderness (DS:894B's handlers)");
+            self.wild_wall(index, hash);
+            return;
+        }
+        if matches!(index, 7 | 8) {
+            self.gate_clicked();
             return;
         }
         match index {
@@ -235,8 +314,47 @@ impl Arena {
             }
             2 => self.service_door(0x87C9, 7, 1, hash),
             3 => self.service_door(0x87BE, 5, 3, hash),
-            7 | 8 => unported("a town's gate clicked: the wilderness (ACD.EXE+043A0)"),
             11..=13 => unported("a palace clicked (ACD.EXE+04192)"),
+            _ => {}
+        }
+    }
+
+    /// The wilderness's handlers (DS:894B) for the special wall at `index`: 1 a crypt (`+04360`: kind 8) and 5 a
+    /// tower (`+04374`: kind 0Bh), DS:191F 0 and the song DS:8805, through `+04054`; 2 a house (`clicks.rs`); 3 a
+    /// tavern and 4 a temple as a town's; 6 and 7 the town's gates (`+0429B`): `world_flags` | 80h, `world_flags2` &
+    /// FDFFh, `location_kind` 0 (the view cleared and shown: the presentation's); 8 and 9 a dungeon (`+008EC`): the
+    /// window kept (`+21C8C`), `player_state` | 80h, `world_flags` | 80h, `world_flags2` & FDFFh, `location_kind` 3;
+    /// the rest nothing.
+    fn wild_wall(&mut self, index: u8, hash: u16) {
+        match index {
+            1 | 5 => {
+                self.town.greeting = 0;
+                let kind = if index == 1 { 8 } else { 0x0B };
+                self.building_named(0x8805, kind, hash);
+                if !self.open_now(kind) {
+                    unported("a closed wilderness building's door (ACD.EXE+0406B on)");
+                    return;
+                }
+                self.building_entered();
+            }
+            3 => {
+                unported("a tavern's door: +1D988");
+                let song = if (self.random.word() as i16) < 0 { 0x87FA } else { 0x87E2 };
+                self.service_door(song, 4, 2, hash);
+            }
+            4 => self.service_door(0x87BE, 5, 3, hash),
+            6 | 7 => {
+                self.flags.world |= 0x80;
+                self.flags.world2 &= 0xFDFF;
+                self.level.location_kind = 0;
+            }
+            8 | 9 => {
+                self.wild_left();
+                self.player.state |= 0x80;
+                self.flags.world |= 0x80;
+                self.flags.world2 &= 0xFDFF;
+                self.level.location_kind = 3;
+            }
             _ => {}
         }
     }
@@ -363,6 +481,17 @@ impl Arena {
             match self.town.entered {
                 // A town: +00A83's end (+23B32, the heap checked), +00ED5's +00D8C.
                 0 => {}
+                // The wilderness: +00ED5's +00DC2: its window and view kept (+21C8C), `player_state` | 4000h if a
+                // building in it was entered, `world_flags2` & FDFFh.
+                1 => {
+                    self.wild_left();
+                    if self.level.location_kind == 4 {
+                        self.player.state |= 0x4000;
+                    }
+                    self.flags.world2 &= 0xFDFF;
+                }
+                // A made dungeon: +009FA's end, +00ED5's +00E35.
+                3 => self.made_left(),
                 // A dungeon: +00993's end, +00ED5's +00EBE.
                 2 => {
                     self.town.leave_task = 0;
@@ -422,6 +551,8 @@ impl Arena {
                 self.make_town();
                 self.enter_town(tick);
             }
+            1 => self.enter_wild(tick),
+            3 => self.enter_made(tick),
             4 if self.town.interior_at != 0 => {
                 self.town.interior_at = 0;
                 self.enter_interior(tick);
@@ -451,7 +582,7 @@ impl Arena {
     /// it, the moons' phase or the word) and DS:BB09 (a desert's snow rain), the dark colours 70h; with BB09's 81h a
     /// roll for the thunder (`player_state` | 1); with fog by night more (DS:837A), and the dark colours 64h (FOG.LGT
     /// read: the presentation's); the palette (`+07534`, `+09B56`).
-    fn place_weather(&mut self) {
+    pub(crate) fn place_weather(&mut self) {
         let climate = self.location.climate;
         self.town.climate_row = match climate {
             1 | 4 => 0,

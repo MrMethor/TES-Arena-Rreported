@@ -89,7 +89,15 @@ ACD.EXE+19144	item_fits	agent		carry when an item fits as worn: armour (kind fro
 ACD.EXE+191CD	item_remove	agent:claude-opus-5-5	0.85	its effects off; a potion's count less one, gone below 0; the later items up one
 ACD.EXE+19251	items_sort	agent:claude-opus-5-5	0.85	the items reordered: by class within armour, shields, weapons, category 2, potions (+1934D, +19375)
 ACD.EXE+19FBE	creature_class_setup	agent		the level's creatures' class from the first record's race and flags: ambient_sound (DS:2BF2 by race, monsters only), DS:0FF3, enemies_in_use 0, the encounters' setup (+1A452, +25CA0), active_enemies (session saveload tick 67)
+ACD.EXE+1C07E	guild_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 7 (a mages' guild)
+ACD.EXE+1D27C	tavern_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 4 (a tavern)
+ACD.EXE+1DB98	temple_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 5 (a temple)
+ACD.EXE+1DFEC	store_repair	agent	0.7	DS:8ACD's third handler (Repair) of equipment_menu
 ACD.EXE+1F4C6	creature_picked	agent:claude-opus-5-5	0.85	the view's pick an enemy: within a cell the waiting spell is thrown; else You see a %s..., +2998C; t-8 compared
+ACD.EXE+20DCE	equipment_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 6 (DS:869B): choice_box MENU OPTIONS (DS:8A74; Buy, Sell, Repair, sTeal, Exit), each by DS:8ACD's near table
+ACD.EXE+20F1B	store_sell	agent	0.7	DS:8ACD's second handler (Sell) of equipment_menu
+ACD.EXE+210E1	store_buy	agent	0.7	DS:8ACD's first handler (Buy) of equipment_menu
+ACD.EXE+21606	store_steal	agent	0.7	DS:8ACD's fourth handler (sTeal) of equipment_menu
 ACD.EXE+2204C	first_game	agent:claude-opus-5-5	0.8	once (DS:3B07 bit 0): the creatures' records allocated (creature_data_segment), DS:1B94's table, the clock (+013FC), weapon_kind_follow, the weather (+148F3), the spells' files (+2A381), player_state | 2000h, the start-up's flats (+22014)
 ACD.EXE+22946	world_setup	agent		after a load (+2631B) and as play starts: the message's timer 0, world_frame_count 0, world_flags2 | 442h, weapon_kind FFh, world_loop's task lists, the doors' and steps' sounds, view_distance from detail, walk_accel 0, player_cell from moved_position, +02631 (session saveload tick 67)
 ACD.EXE+2542A	game_menu	agent		Esc in hotkeys: draws the menu (NEW GAME... CONTINUE, frame of the cell session's tick 18), waits for a click (wait_for_click) and runs the button under it from the table at DS:5C2C (x0, y0, x1, y1, near handler; FFFF closes it: CONTINUE)

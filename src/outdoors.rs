@@ -130,7 +130,7 @@ impl Arena {
 
     /// `+234CA`: the fog cleared: the light levels 14, 13, 14, the dark colours 70h, the fog none, DS:3C8B FFFFh
     /// (NORMAL.LGT read again: the presentation's).
-    fn fog_cleared(&mut self) {
+    pub(crate) fn fog_cleared(&mut self) {
         self.sight.light_levels = DARK_LEVELS.to_vec();
         self.sight.dark = vec![0x70, 0x70];
         self.town.fog = 0;

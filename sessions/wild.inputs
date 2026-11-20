@@ -1,0 +1,5 @@
+# From gate's end (tick 85: the wilderness outside Neugrad Watch's north gate, at (0x2340, 0x1F94) in its window,
+# chunk (31, 30)): a walk north out of the window's middle half (y below 1000h): +21BE4 moves the window a chunk
+# north and every actor with it, +21B70 reads the chunks it now shows (the game's own WILDnnn.RMD), +21808 the
+# citizens of the chunk the view is in. Roadmap phase 7.
+651000:{hold up 25000}

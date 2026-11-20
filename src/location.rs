@@ -365,3 +365,11 @@ mod tests {
         assert_eq!(map_name(0, 8), (b"imperial.mif".to_vec(), 0));
     }
 }
+
+impl Location {
+    /// `location_name`'s first dword (the wilderness's grid's seed, `+21834`).
+    pub fn name_seed(&self) -> u32 {
+        let b = |i: usize| self.name.get(i).copied().unwrap_or(0);
+        u32::from_le_bytes([b(0), b(1), b(2), b(3)])
+    }
+}
