@@ -99,6 +99,25 @@ pub struct Town {
     /// DS:3C87: the light's step outdoors (`light_by_hour`: DS:3D46's at dawn and dusk, A00h by night, FFFFh by day).
     #[serde(default)]
     pub light_step: u16,
+    /// `+157FF`'s lists: the taverns' (DS:1AB5's), the equipment stores' (DS:1008's) and the temples' (DS:1004's)
+    /// doors, each its cell (y << 8 | x, little-endian) and two draws (its name's parts); their counts (DS:1387,
+    /// DS:138B, DS:1389: the doors found, at most what the blocks' headers count); the mages' guild's door (DS:138D)
+    /// and the palace's (DS:138F), the first in the map.
+    #[serde(default)]
+    pub lists: TownLists,
+}
+
+/// The town's lists of its services (`+157FF`): the port's own but their counts and the two doors.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct TownLists {
+    pub taverns: Vec<[u8; 4]>,
+    pub stores: Vec<[u8; 4]>,
+    pub temples: Vec<[u8; 4]>,
+    pub tavern_count: u16,
+    pub store_count: u16,
+    pub temple_count: u16,
+    pub guild_door: u16,
+    pub palace_door: u16,
 }
 
 impl Default for Town {
@@ -122,6 +141,7 @@ impl Default for Town {
             greeting: 0,
             song_on: 0,
             light_step: 0,
+            lists: TownLists::default(),
         }
     }
 }
@@ -711,27 +731,7 @@ impl Arena {
     /// added), MAP1 and MAP2 copied, 20 words a row.
     fn read_block(&mut self, value: u8, at: u16) {
         let Some(kind) = value.checked_sub(2) else { return };
-        let p = program();
-        let code = p.bytes(BLOCK_CODES + 2 * u32::from(kind), 2);
-        let count = p.u16s(BLOCK_COUNTS + 2 * u32::from(kind), 1)[0];
-        let turn = b'a' + (self.random.word() & 3) as u8;
-        let mut number = self.random.word() % count;
-        // The number drawn below the count, 0 named 1 (quirk `town_block_numbers`): each kind's last block never
-        // built, its first twice as often; fixed, the number plus 1.
-        if !rrc_runtime::keeps("town_block_numbers") {
-            number += 1;
-        }
-        let (tens, units) = (number / 10, number % 10);
-        let mut name = code.to_vec();
-        name.extend_from_slice(b"bd");
-        if number > 9 {
-            name.extend([b'0' + tens as u8, b'0' + units as u8]);
-        } else {
-            name.push(if units == 0 { b'1' } else { b'0' + units as u8 });
-        }
-        name.push(turn);
-        name.extend_from_slice(b".mif");
-        let name = String::from_utf8_lossy(&name).to_string();
+        let name = self.block_name(kind);
         let mif = match crate::texts::game_file(&name) {
             Ok(mif) => mif,
             Err(e) => {
@@ -768,6 +768,146 @@ impl Arena {
                 _ => {}
             }
         }
+    }
+
+    /// A block's MIF's name (`+11CE2`, `+15AC9`): the kind's letters and BD, a random turn's letter, then a random
+    /// number below the kind's count (above 9 two digits, else one, 0 as 1).
+    fn block_name(&mut self, kind: u8) -> String {
+        let p = program();
+        let code = p.bytes(BLOCK_CODES + 2 * u32::from(kind), 2);
+        let count = p.u16s(BLOCK_COUNTS + 2 * u32::from(kind), 1)[0];
+        let turn = b'a' + (self.random.word() & 3) as u8;
+        let mut number = self.random.word() % count;
+        // The number drawn below the count, 0 named 1 (quirk `town_block_numbers`): each kind's last block never
+        // built, its first twice as often; fixed, the number plus 1.
+        if !rrc_runtime::keeps("town_block_numbers") {
+            number += 1;
+        }
+        let (tens, units) = (number / 10, number % 10);
+        let mut name = code.to_vec();
+        name.extend_from_slice(b"bd");
+        if number > 9 {
+            name.extend([b'0' + tens as u8, b'0' + units as u8]);
+        } else {
+            name.push(if units == 0 { b'1' } else { b'0' + units as u8 });
+        }
+        name.push(turn);
+        name.extend_from_slice(b".mif");
+        String::from_utf8_lossy(&name).to_string()
+    }
+
+    /// `+157FF` (`+15803`) for the town the player is in (DS:0A22's record; `+14758` reads its province's record:
+    /// the port reads it where it needs it): the game's random state kept; the town's seed (its +26h << 16 | +28h,
+    /// kept at DS:8B98); the grid made again as `make_town` makes it (`+15B5C`, DS:3731's draw); each block named
+    /// as `read_block` names it (`+15AC9`), its MIF's header (6 on, 3Dh bytes) adding its taverns, stores and temples
+    /// (+1Bh, +1Dh, +1Fh) to the counts; then the doors in the map (`+15A0F`): the taverns' (texture
+    /// `special_walls[1]`, draws below 17h and 17h) from the seed the grid left, the stores' (`[0]`, 14h and 0Ah) and
+    /// the temples' (`[3]`, 3 and 5, 9 or 0Ah by the first) each from the town's seed, each scan's own draws undone
+    /// after it, each count at most the doors found; the guild's door (`[2]`) and the palace's (`[11]`), the first
+    /// of each; the temples' first entry's draws 0802h or 0701h in the towns 2 and E0h.
+    pub(crate) fn town_lists(&mut self) {
+        let kept = self.random.seed;
+        let seed = u32::from(self.location.x) << 16 | u32::from(self.location.y);
+        self.random.seed = seed;
+        let side = usize::from(self.location.side);
+        let cells = side * side;
+        self.town.grid.resize(crate::location::GRID.max(cells), 0);
+        for cell in self.town.grid.iter_mut().take(cells) {
+            if *cell != 1 {
+                *cell = 0;
+            }
+        }
+        for kind in 0..6 {
+            self.place_block(kind, cells);
+        }
+        let free = self.town.grid[..cells].iter().filter(|&&c| c == 0).count();
+        let draw = program().bytes(BLOCK_DRAW, 30);
+        for _ in 0..free {
+            let roll = self.random.word();
+            let kind = draw
+                .chunks_exact(3)
+                .find(|e| roll <= u16::from_le_bytes([e[0], e[1]]))
+                .map_or(0, |e| e[2]);
+            self.place_block(kind, cells);
+        }
+        let mut lists = TownLists::default();
+        for cell in 0..cells {
+            let Some(kind) = self.town.grid[cell].checked_sub(2) else { continue };
+            let name = self.block_name(kind);
+            match crate::texts::game_file(&name) {
+                Ok(mif) => {
+                    let word = |at: usize| u16::from_le_bytes([mif.get(6 + at).copied().unwrap_or(0), mif.get(7 + at).copied().unwrap_or(0)]);
+                    lists.tavern_count = lists.tavern_count.wrapping_add(word(0x1B));
+                    lists.store_count = lists.store_count.wrapping_add(word(0x1D));
+                    lists.temple_count = lists.temple_count.wrapping_add(word(0x1F));
+                }
+                Err(e) => unported(&format!("a town's block's header: {e}")),
+            }
+        }
+        let walls = self.level.special_walls.clone();
+        let wall = |i: usize| walls.get(i).copied().unwrap_or(0xFF);
+        lists.taverns = self.doors(wall(1), 0x17, 0x17, false);
+        self.random.seed = seed;
+        lists.stores = self.doors(wall(0), 0x14, 0x0A, false);
+        self.random.seed = seed;
+        lists.temples = self.doors(wall(3), 3, 2, true);
+        lists.tavern_count = lists.tavern_count.min(lists.taverns.len() as u16);
+        lists.store_count = lists.store_count.min(lists.stores.len() as u16);
+        lists.temple_count = lists.temple_count.min(lists.temples.len() as u16);
+        let first = |texture: u8, map: &[u16]| {
+            let w = u16::from_le_bytes([texture, texture]);
+            let i = map.iter().take(0x4000).position(|&m| m == w).unwrap_or(0x3FFF);
+            ((i / 128) << 8 | (i % 128)) as u16
+        };
+        let map = self.map.as_deref().unwrap_or(&[]);
+        lists.guild_door = first(wall(2), map);
+        lists.palace_door = first(wall(11), map);
+        let special = match self.location.id {
+            2 => Some([0x01, 0x07]),
+            0xE0 => Some([0x02, 0x08]),
+            _ => None,
+        };
+        if let (Some(d), Some(t)) = (special, lists.temples.first_mut()) {
+            t[2..4].copy_from_slice(&d);
+        }
+        self.town.lists = lists;
+        self.random.seed = kept;
+    }
+
+    /// `+15A0F`: each word of the map that is `texture` twice, in order: its cell (y << 8 | x) and a draw below
+    /// `first`, then below `second` (a temple's by its first: 0 below 5, 1 below 9, 2 below 0Ah, kept for the next),
+    /// both drawn again while that pair is an earlier door's; the seed as it was after.
+    fn doors(&mut self, texture: u8, first: u16, second: u16, temple: bool) -> Vec<[u8; 4]> {
+        let kept = self.random.seed;
+        let w = u16::from_le_bytes([texture, texture]);
+        let cells: Vec<usize> = match self.map.as_deref() {
+            Some(map) => map.iter().take(0x4000).enumerate().filter(|(_, m)| **m == w).map(|(i, _)| i).collect(),
+            None => Vec::new(),
+        };
+        let mut second = second;
+        let mut list: Vec<[u8; 4]> = Vec::new();
+        for i in cells {
+            let cell = ((i / 128) << 8 | (i % 128)) as u16;
+            let pair = loop {
+                let a = self.random.range(0, first) as u8;
+                if temple {
+                    second = match a {
+                        0 => 5,
+                        1 => 9,
+                        2 => 0x0A,
+                        _ => second,
+                    };
+                }
+                let b = self.random.range(0, second) as u8;
+                if !list.iter().any(|e| e[2] == a && e[3] == b) {
+                    break [a, b];
+                }
+            };
+            let [lo, hi] = cell.to_le_bytes();
+            list.push([lo, hi, pair[0], pair[1]]);
+        }
+        self.random.seed = kept;
+        list
     }
 
     /// `+11EE9`: the map's raised walls of kind 9 with 34h or 35h (`+0A5xx`, A5h above): by the map's edges, the

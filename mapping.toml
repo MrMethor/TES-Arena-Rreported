@@ -1767,3 +1767,23 @@ at = "keeper_flat"
 [[map]]
 field = "player.gold"
 at = "player_gold"
+
+[[map]]
+field = "town.lists.tavern_count"
+at = "tavern_count"
+
+[[map]]
+field = "town.lists.store_count"
+at = "store_count"
+
+[[map]]
+field = "town.lists.temple_count"
+at = "temple_count"
+
+[[map]]
+field = "town.lists.guild_door"
+at = "guild_door"
+
+[[map]]
+field = "town.lists.palace_door"
+at = "palace_door"

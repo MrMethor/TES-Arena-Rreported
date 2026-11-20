@@ -407,3 +407,8 @@ ACD.EXE+3C9F2	pile_count	1	u8	agent:claude-opus-5-5	0.8	DS:0FF2: how many record
 ACD.EXE+405F6	pile_building	28	u8[28]	agent:claude-opus-5-5	0.7	DS:4BF6..4C11: the pile +24330 is making, a pile_table record, kept between tries (a gold pile carries the item bytes the last one left)
 ACD.EXE+48343	keeper_flat	1	u8	agent:claude-opus-5-5	0.7	DS:C943: the INF's flat kind 15 (read_inf's kinds from DS:C934): a building's keeper, whose click runs the building's service (+1F62F); in the wilderness the tents and haystacks that are dungeons (+1F73C)
 ACD.EXE+3BFC2	player_gold	4	u32	agent:claude-opus-5-5	0.8	DS:05C2, just past player_record: the gold carried; the stores take a price from it (+210E1, +19C51), the sheet shows it (+16D9C: Gold left)
+ACD.EXE+3CD87	tavern_count	2	u16	agent:claude-opus-5-5	0.8	DS:1387: +15803 counts the taverns (the blocks' MIF headers' +1Bh, +15AC9), at most the doors of special_walls[1] found (+15A0F, DS:1AB5's list); +1B6A4 draws a job's tavern below it
+ACD.EXE+3CD8B	store_count	2	u16	agent:claude-opus-5-5	0.8	DS:138B: +15803 counts the equipment stores (the headers' +1Dh), at most the doors of special_walls[0] found (DS:1008's list)
+ACD.EXE+3CD89	temple_count	2	u16	agent:claude-opus-5-5	0.8	DS:1389: +15803 counts the temples (the headers' +1Fh), at most the doors of special_walls[3] found (DS:1004's list)
+ACD.EXE+3CD8D	guild_door	2	u16	agent:claude-opus-5-5	0.8	DS:138D: +15803, the first map word of special_walls[2] twice (the mages' guild's door), y << 8 | x; +0473D gives it to a quest's record
+ACD.EXE+3CD8F	palace_door	2	u16	agent:claude-opus-5-5	0.8	DS:138F: +15803, the first map word of special_walls[11] twice (the palace's door), y << 8 | x

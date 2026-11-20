@@ -2217,6 +2217,7 @@ impl Arena {
             if self.flags.world2 & 0x200 != 0 {
                 return;
             }
+            self.town_lists();
             if self.player.flags & 0x4000 == 0 {
                 unported("a town's jobs of the day (ACD.EXE+1AC98)");
                 self.town_song();
