@@ -351,11 +351,19 @@ impl Arena {
         }
     }
 
-    /// DS:CD2A's task, which world_setup set (`+045B2`): coming back to a town from inside (DS:0FCE) not ported; with
+    /// DS:CD2A's task, which world_setup set (`+045B2`): coming back to a town from inside, the view where the building
+    /// was entered from (DS:0FCE); with
     /// `player_state` & 800h (a dungeon's) no citizens (`+01793` with none) and with `world_flags2` & 800h `+02974`;
     /// else in a town by day (`time_of_day` 100h to 300h) 15 citizens of speed 10 (`+01793`) and their pictures
     /// (`+017F9`, the presentation's); the wilderness's not ported.
     fn level_settled(&mut self) {
+        // +045B2: outside a building or a dungeon, the place a building was entered from (DS:0FCE, taken), the view
+        // there.
+        let kind = self.level.location_kind;
+        if kind != 4 && kind != 2 && self.town.back.first().is_some_and(|&x| x != 0) {
+            self.moved.x = std::mem::replace(&mut self.town.back[0], 0);
+            self.moved.y = self.town.back.get(1).copied().unwrap_or(0);
+        }
         if self.player.state & 0x800 != 0 {
             if self.flags.world2 & 0x800 != 0 {
                 unported("DS:CD2A's task with world_flags2 & 800h (ACD.EXE+02974)");
@@ -402,8 +410,9 @@ impl Arena {
     /// next level none: FFh); the level's chunks (`read_level_chunks`, past its `LEVL`s to the level's: `+0EB88`);
     /// then the view where MHDR's first start is (its +2 and +10), unless outdoors (`world_flags2` & 200h).
     pub(crate) fn load_level(&mut self) {
-        // +0E88B: the view's lights are taken again.
+        // +0E88B: the view's lights are taken again; +0E899: the level's lights (DS:BC90's 600h bytes) none.
         self.sight.light_block = 0xFFFF;
+        self.level.lights.iter_mut().for_each(|w| *w = 0);
         let name = crate::texts::name(self.level.mif_name());
         let mif = match crate::texts::game_file(&name) {
             Ok(mif) => mif,
