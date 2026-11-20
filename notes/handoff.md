@@ -29,8 +29,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   work list.
 - The whole game is ported by `notes/roadmap.md`'s phases, broad first. Phases 1 and 2 began 2026-11-20: the start
   dungeon left, the village Neugrad Watch made and entered, its citizens and its light (`exit` matches to its end;
-  `notes/systems.md`, "The game's loop over places"). Next: `door` (a house entered from the village by a click,
-  phase 3), then a session walking the village's streets, then the town left for the wilderness.
+  `notes/systems.md`, "The game's loop over places"). Phase 3 began: `door` (a house, locked), `shop` (a store
+  entered, its greeting), `shopout` (left), `streets` (the village walked) match. Next: `gate` (recorded: the
+  village left by its gate, tick 14 the wilderness): the gate's handler +043A0 (world_flags | 80h, location_kind 1,
+  +21A2A: the town's quadrants saved as WILD001..004.RMD), the loop's kind 1 (+15428, +00F05, +21834: a 64 x 64 grid of
+  chunk numbers at EMS page 11h's F000h drawn by DS:3900's weights (+21CB6), the town's chunks (+21CDC), the centre 2 x 2
+  the town's own, DS:0608/060A the chunk's place, +21D3F a step out of the gate), +0090A (enter_level, the wild's INF
+  by +00896), then the chunks loaded as the player walks. Then the shops' screens (phase 5), the citizens' talk (4),
+  the level-up's screen (6: the sessions edit the experience to none meanwhile).
 - A new mapped field (`mapping.toml`) needs every scope session recorded again: `rrc record NAME` without `--run`
   takes the run and memory kept and takes seconds for all of them; `--run` (as `rerecord.py` does) runs Clockwork
   again, about 45 minutes.

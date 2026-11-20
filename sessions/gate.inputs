@@ -1,0 +1,5 @@
+# From exit's end (tick 31: the village Neugrad Watch), set by a scenario's edits at (6, 1) facing north, the town's gate
+# (textures 2Eh, 2Dh) at (6, 0) and (7, 0): a click on it leaves the town for the wilderness (+043A0: world_flags | 80h,
+# location_kind 1, +21A2A; the loop over places makes the wilderness, +21834). Roadmap phase 7.
+633000:{mouse 320 70 0}
+634000:{click 320 70}
