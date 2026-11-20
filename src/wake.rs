@@ -349,9 +349,11 @@ impl Waking<'_> {
             .collect();
         let level = self.creatures[record].level.wrapping_add(1);
         if came[0] {
-            // ACD.EXE+2503C: gold, if a roll is at least the first chance (DS:0407h of the record, not mapped).
+            // ACD.EXE+2503C: gold, if a roll is at least the first chance: a roll of 1 to 10 times the level + 1
+            // (the record's +407h).
             if self.random.range(0, 0x65) >= u16::from(chances[0]) {
-                self.random.range(1, 0xB);
+                let r = self.random.range(1, 0xB);
+                self.creatures[record].gold = r.wrapping_mul(u16::from(level));
             }
         }
         if came[1] && level > 3 {
