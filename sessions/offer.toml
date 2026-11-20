@@ -1,0 +1,42 @@
+description = "A tavern's job offered and refused, its menu left (roadmap phases 5 and 10)"
+inputs = "offer.inputs"
+seconds = 674.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "7728ace224353bd583e8b95256cdcec9b89c88507fcc42e05c811e36fa4e29a2"
+run = "3d97b5b0cb79d1fe86e4d50e0c88873dc1ce659bea3d2423a73a56c1ecd13c58"
+ticks = 40
+clockwork = "0.1.0"
+memory = "0dcb97c60e92fefceda407e390f4935b13dffabb0e1ea63c2f39e94e5901335d"
+identity = "ef3bd41352d558bb3448f597155094098e3fbf5d6bc6acecb7e15ffa608cd54b"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

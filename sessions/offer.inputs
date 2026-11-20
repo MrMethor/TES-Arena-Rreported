@@ -1,0 +1,11 @@
+# From tavern's end (tick 70: inside the village's tavern), a scenario's edits put the player at (13, 12) facing -y
+# (angle 256), two cells from the keeper (the flat 801Ch at (13, 10)): a click on him (+1F531: a building of kind 4)
+# runs tavern_menu (+1D27C): his word before a job (template 56h, a message box) answered by a click, the job offered
+# here (template 57h + its kind, a Yes or No) refused (N: its state 0, template 5Bh's box answered), then MENU OPTIONS
+# (DS:723C) left (E). Roadmap phases 5 and 10.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:n
+666000:{click 320 90}
+669000:e

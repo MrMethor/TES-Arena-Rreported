@@ -124,7 +124,7 @@ fn stock_names(seed: u32, game: u8) -> (String, String) {
 
 /// `+163E7`: the stock's level: a roll of 0 to 100 against DS:4B72's thresholds picks a pair from the location's
 /// type's (DS:4B76 a city's, 4B7E a town's, 4B86 a village's), and a draw between them.
-fn stock_level(random: &mut crate::random::Random, location_type: u8) -> u8 {
+pub(crate) fn stock_level(random: &mut crate::random::Random, location_type: u8) -> u8 {
     let p = rrc_runtime::original::program();
     let roll = random.range(0, 0x65);
     let mut i = 0u32;
@@ -142,7 +142,7 @@ fn stock_level(random: &mut crate::random::Random, location_type: u8) -> u8 {
 
 /// `+16438`: the haggle's margins by the service (DS:137F: a tavern's, an equipment store's, the others'), each the
 /// level plus a draw.
-fn stock_margins(random: &mut crate::random::Random, kind: u8, level: u8) -> [u8; 2] {
+pub(crate) fn stock_margins(random: &mut crate::random::Random, kind: u8, level: u8) -> [u8; 2] {
     let (cx, ax) = match kind {
         4 => (random.range(1, 0x65), random.range(0x28, 0x3D)),
         6 => (random.range(1, 0x65), random.range(0x1E, 0x47)),
@@ -210,10 +210,7 @@ impl Arena {
         }
         match self.town.building {
             EQUIPMENT => self.equipment_menu(tick),
-            TAVERN => {
-                unported("a tavern's keeper clicked (tavern_menu, ACD.EXE+1D27C)");
-                false
-            }
+            TAVERN => self.tavern_menu(tick),
             TEMPLE => {
                 unported("a temple's keeper clicked (temple_menu, ACD.EXE+1DB98)");
                 false
