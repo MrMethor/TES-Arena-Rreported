@@ -1,0 +1,54 @@
+# The roadmap: Arena whole (Rrecreate D214)
+
+The plan for porting the whole game, made 2026-11-20 at the person's word: every system, in the order the game is
+reached, broad first; small differences are left to the play-testing after. **A plan, not its state:** what holds is
+`rrc status --all`, `rrc progress` and each phase's sessions matching (rule 13). Each phase starts with its survey
+(the analysis, then the outside sources, then the game's files, then runs: the playbook's "How to work"), names what
+it finds, ports it a subsystem at a time by the work loop, and is done when its sessions match in their fields; the
+frames and the sound of each are phase 11's, after the logic.
+
+What the port has (2026-11-20): from power-on the intro, the main menu, the character's creation and the start
+cinematic; the start dungeon and slot 0's dungeon level: walking, collisions, the floor, doors and locks, creatures
+and their combat, the random generator, the clock and the minute's and hour's events, spells, missiles and their
+effects, status effects, rest, random encounters, the automap, the logbook (empty), U, P and C, the status line, the
+character sheet's two pages, the game menu, saving and loading in a dungeon, the transitions, AIL's music driver;
+drawn and sounded, and played in a window. 58 sessions, all in those two dungeons.
+
+## The phases
+
+| Phase | What | Entry points known | Sessions that show it |
+|---|---|---|---|
+| 0 Ground | The scope set to the short sessions (the long plays out until their census is the work list, rule 17); the plays recorded as the knowledge is now | | the 58, the plays |
+| 1 Leaving a dungeon | A level's exit walls (LEVELUP, LEVELDOWN: `exit_walls`), `wall_hit` (+0F76F); `level_entered`'s whole path for a level walked into (+29C5C, +0081A, +237D0, +1B8EC, +24330, +23ADC, +047D7); the start dungeon's exit to the city (the vision before it); a dungeon's exit to the wilderness (DS:CD4E) | +0F76F, +22B9B, +00997, +00AA9, +0A26F, +0A4ED, `load_level` +0E880, `read_inf` +0EC03 | `exit` (cell's dungeon walked to its exit, a scenario edit of the place first), `up` (mainload's wall up at (39, 1)) |
+| 2 Cities, towns, villages | Making the place (CITYDATA, the location's record +154C4, the blocks: `c`/`t`/`v` level files, +21CE2's masks; prior art ArenaCityUtils), loading it (its MIF, INF, `world_setup`'s town task lists), the gates, walking in it, the outdoor light by the time of day (+00390, DS:3D46, DS:3D66), the weather (+148F3 DS:0A5A), the town's automap | +154C4, +15645, +21CE2, +217B4, +21834, +00390 | `city` (from `exit`'s arrival, walking the streets), `town`, `village` |
+| 3 Interiors | Doors into buildings (the door's kind by the block), the interiors made (ArenaInteriorUtils: taverns, stores, mages' guilds, temples, palaces, houses, the crypts), loading and leaving them | the door's handler from `wall_hit`/the click | `tavern`, `store`, `guild`, `temple`, `palace` (walked in from `city`) |
+| 4 NPCs | Citizens made, walking and drawn (by climate), guards (their levels by city type), talking (the greeting, rumours, "where is", directions; the dialogue's screens), the crime: stealing (P, +200B7), lockpicking (+28D4E), attacking a citizen, the guards' answer | +1F4AC, +200B7, +1A553 (people), DS:5B5C | `talk` (a citizen asked each thing), `steal`, `guards` |
+| 5 Services | The equipment store (buy, sell, repair, the haggle), the mages' guild (spells bought, the spellmaker, magic items, identify), the temple (heal, cure, blessings), the tavern (rooms: rest there, +15CBF, +16097; drinks; rumours; a job), the palace (an audience, a job) | +1D324 (the tavern's rest), +15CBF, +16097, +15EBD, +15D7E | one session a service, from its interior's session |
+| 6 Items and the character | Loot: a body's or a pile's items (the loot window), picking up, gold; the equipment page whole (armour on the figure +138CD, +13AC7, magic colours +139FF, the other list +1369C); identify; the level-up (+26B50, its screen +12974, +12B6F's points); the player's death and what follows | +26B38, +26B50, +12974, +12B6F, +1BB46, +24B6D | `loot`, `levelup`, `death` |
+| 7 The wilderness | Its chunks made (WILD*.RMD, ArenaWildUtils, `wild001`), loading as the player walks (`world_flags2` & 200h), a dungeon's or a town's entrance in it, its encounters (DS:0A50), the weather and the sky outdoors | +0E5C9, +0AAA2, `saveengn_read`'s wild files | `wild` (from `up`'s arrival), `wild-night` |
+| 8 Travel | The world map and the provinces' maps (`world_map` +26F70, `travel_allowed` +257AF), the journey (days, the arrival, a city's or a dungeon's), the calendar on the way | +26F70, +257AF, +25866 | `travel` (a journey from `city` to another) |
+| 9 Generated dungeons | Dungeons made by the seed (the main quest's and the random ones: MapGeneration), their levels, keys, creatures and treasure, their exits | | `crypt` (a random one), `quest-dungeon` |
+| 10 Quests | The main quest (Ria Silmane's visions +1ECEF, +1EC80, the staff's pieces, the eight dungeons, the last), side jobs (palace, tavern: delivery, escort, a kill, the time given), the logbook's entries and pages (+27EB8, +280A2), quest items, rewards; holidays | +1ECEF, +1EC80, +1BADC, +1BB11, +1A032, +1B8CA | `job` (a tavern's job taken and done), `staff` (a piece found), `vision` |
+| 11 Presentation | The frames and the sound of all of it: outdoors (the sky, the horizon, the sun and moons, the stars, the rain and snow), the city's and the wilderness's look, the citizens' and the interiors', the services' screens, the world map; the music by place, weather and time (the towns' and the outdoors' songs, the taverns', the dungeons' others), the weather's sounds | | every session above, from its start |
+| 12 The rest of the program | The game menu's NEW GAME (+25A47) and DROP TO DOS (+259FB), saving and loading in every kind of place (the town's +03503, the wild files, CITYDATA's +242AE), the options, the ending | +25A47, +259FB, +242AE | `savetown`, `savewild` |
+
+## Order and why
+
+Phases 1 to 3 open the game: nothing past the first dungeon can be compared before a session reaches it, and every
+later phase needs a city and its buildings. Phases 4 to 6 are what a player does in them, 7 and 8 what connects them,
+9 and 10 the game's goal; 11 draws and sounds what 1 to 10 made match, as stage 6 does; 12 is what's left. Within a
+phase the logic first (`rrc compare --fields`), then on.
+
+## How the sessions are made
+
+No session reaches past the first dungeon yet, and the person's saves hold one dungeon (slot 0). The sessions are
+scripted from `cell` and `mainload` (rule 2): walking stretch by stretch (the handoff's "Steering a walk"), a
+scenario's edit where the walk would be long (the place before an exit: playbook "A scenario by edits"), each the
+base of the next phase's (`[from]`). The person's plays come where a script can't plan the stretch: asked for once a
+phase's sessions run, followed alongside (the playbook's "Playing alongside"), their censuses the work list.
+
+## What counts as done
+
+A phase is done when its sessions match in their mapped fields from their start (phase 11: in frames and sound too),
+its paths not ported are noted where they are (`unported`), and its bugs are registered with their switches (`rrc quirk`). The
+whole is done at roughly 90 to 95 of what the game does, by the systems above: the rest is the play-testing's.
