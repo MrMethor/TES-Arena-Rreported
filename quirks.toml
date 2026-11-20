@@ -280,6 +280,21 @@ provenance = "agent:claude-opus-5-5"
 evidence = "cell --fields compares the roll"
 
 [[quirk]]
+name = "terrain_header_read"
+at = "ACD.EXE+15707"
+what = "A location's climate (+156D1) reads TERRAIN.IMG's byte at row * 320 + column of the file, its 12-byte IMG header not skipped: the colour 12 pixels before the location's place on the world map, another climate for about a fifth of the map's places"
+fix = "the location's own pixel, the header skipped (as +15732 reads the picture when the place is on the water)"
+provenance = "agent"
+
+[[quirk]]
+name = "town_block_numbers"
+at = "ACD.EXE+11D06"
+what = "A town's block MIF is numbered by a draw below its kind's count (DS:36FE), 0 named 1: each kind's last block (EQBD13, MGBD11, NBBD10 to 12, TPBD12, TVBD15, TSBD11, BSBD20) is never built, and its first is built twice as often"
+fix = "the number drawn plus 1: every block of the kind's count built as often"
+shown = "exit tick 14: actors[0].angle"
+provenance = "agent"
+
+[[quirk]]
 name = "woken_speed_from_floor"
 at = "ACD.EXE+25D9D"
 what = "a woken creature's speed reads the record's attribute 4 through FS, which the free cell's search left on the floor's segment: the floor's byte at the record's offset + 2Dh"

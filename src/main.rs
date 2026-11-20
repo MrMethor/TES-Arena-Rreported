@@ -49,6 +49,8 @@ mod menus;
 mod missiles;
 mod movement;
 mod new_game;
+mod outdoors;
+mod places;
 mod planes;
 mod polygons;
 mod random;
@@ -124,6 +126,12 @@ struct Arena {
     creatures: Option<Vec<Creature>>,
     /// The level's 128 x 128 cells, by row (y) then column (x).
     map: Option<Vec<u16>>,
+    /// The level's second map (MAP2, DS:D748's segment): a town's upper floor.
+    #[serde(default)]
+    map2: Option<Vec<u16>>,
+    /// The game's loop over places: the town's grid, the place's weather, the leaving's task (`places.rs`).
+    #[serde(default)]
+    town: places::Town,
     random: Random,
     clock: Clock,
     counts: Counts,
@@ -711,6 +719,15 @@ pub struct Counts {
 struct Level {
     header: Vec<u8>,
     file_name: Vec<u8>,
+    /// DS:C37F: the MIF enter_level was given (empty: `file_name`'s; a town's `#`, which level_load doesn't load).
+    #[serde(default)]
+    mif: Vec<u8>,
+    /// DS:E39E: a level changed by an exit wall (no exit wall works again while it is set).
+    #[serde(default)]
+    changed: u8,
+    /// The INF read_inf read last when it was named on its own (a town's, DS:CB84's); empty: the MIF's INFO's.
+    #[serde(default)]
+    inf: Vec<u8>,
     /// `door_sounds`: the sound a door plays as it opens, by its kind (its cell's low byte >> 6); as it shuts
     /// (`door_shut_sounds`) and as it goes its way out of reach (`door_moving_sounds`).
     #[serde(default)]
@@ -790,12 +807,71 @@ struct Level {
 }
 
 impl Arena {
+    /// The creatures' part of the state (`creatures.rs`), the view at `view`, and the pass's lists.
+    pub(crate) fn creatures_seen<'a>(
+        &'a mut self,
+        view: (u16, u16),
+        listed: &'a mut Vec<creatures::Listing>,
+        played: &'a mut Vec<(u8, u16)>,
+    ) -> creatures::Creatures<'a> {
+        let m = &self.movement;
+        let still = (m.mouse_mover == 0x77E || m.speed == 0 || m.buttons & 1 == 0)
+            && m.input_flags & 0x10 == 0
+            && self.player.record.flags2 & 1 == 0;
+        creatures::Creatures {
+            actors: &mut self.actors,
+            actor_cells: &mut self.actor_cells,
+            creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
+            hit_effects: &mut self.hit_effects,
+            player: &mut self.player,
+            counts: &mut self.counts,
+            creature_near: &mut self.creature_near,
+            attack_cooldown: &mut self.weapon.attack_cooldown,
+            random: &mut self.random,
+            map: self.map.as_deref_mut().unwrap_or(&mut []),
+            floor: self.floor.as_deref().unwrap_or(&[]),
+            level: &mut self.level,
+            flags: &self.flags,
+            held_items: &mut self.held_items,
+            woken_flat: self.woken_flat,
+            flats_woken: &self.flats_woken,
+            frames: self.clock.frames,
+            view,
+            listed,
+            shake: &mut self.shake,
+            played,
+            status: &mut self.spells.status,
+            saved: &mut self.saved,
+            effect: &mut self.effect,
+            interface_stale: &mut self.interface.stale,
+            broken: &mut self.broken_item,
+            still,
+        }
+    }
+}
+
+impl Level {
+    /// What the level's INF is found by: its own name (a town's), else its MIF's.
+    pub(crate) fn inf_key(&self) -> &[u8] {
+        if self.inf.is_empty() {
+            &self.file_name
+        } else {
+            &self.inf
+        }
+    }
+}
+
+impl Arena {
     /// The 3D view's part in the game: world_loop's walks of the cells (`+0D4B4`'s for the floor's half,
     /// then the walls', +0A367), walked as the view walks them but unpainted (`view::Found`). The floor's
     /// walk's wakes (they take creatures' flats off the map the walls' walk then sees), then the walls' walk's
     /// door steps, wakes, picks, the renderer's writes to the records it draws, the faced cell and the door
     /// found; then the camera cell's text (`+0D39B`).
     fn view_walks(&mut self, view: (u16, u16), tick: &Tick) {
+        // +0D4FA, outdoors and not under a ceiling of flats (40h): DS:CD1A's task, the sky's and the fog's.
+        if self.flags.world & 0x40 == 0 && self.flags.world & 4 != 0 {
+            self.sky_task();
+        }
         let camera = view::Camera {
             x: view.0 as i16,
             z: self.player.position.z,
@@ -889,7 +965,7 @@ impl Arena {
             self.map.as_deref().unwrap_or(&[]),
             self.floor.as_deref().unwrap_or(&[]),
         );
-        let flats = textures::level_flats(&level.file_name);
+        let flats = textures::level_flats(level.inf_key());
         let listed: Vec<view::Listed> = self
             .shown
             .iter()
@@ -1391,35 +1467,7 @@ impl Arena {
         let view = (self.moved.x, self.moved.y);
         let mut listed = Vec::new();
         let mut played = Vec::new();
-        creatures::Creatures {
-            actors: &mut self.actors,
-            actor_cells: &mut self.actor_cells,
-            creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
-            hit_effects: &mut self.hit_effects,
-            player: &mut self.player,
-            counts: &mut self.counts,
-            creature_near: &mut self.creature_near,
-            attack_cooldown: &mut self.weapon.attack_cooldown,
-            random: &mut self.random,
-            map: self.map.as_deref_mut().unwrap_or(&mut []),
-            floor: self.floor.as_deref().unwrap_or(&[]),
-            level: &mut self.level,
-            flags: &self.flags,
-            held_items: &mut self.held_items,
-            woken_flat: self.woken_flat,
-            flats_woken: &self.flats_woken,
-            frames: self.clock.frames,
-            view,
-            listed: &mut listed,
-            shake: &mut self.shake,
-            played: &mut played,
-            status: &mut self.spells.status,
-            saved: &mut self.saved,
-            effect: &mut self.effect,
-            interface_stale: &mut self.interface.stale,
-            broken: &mut self.broken_item,
-        }
-        .update_actors();
+        self.creatures_seen(view, &mut listed, &mut played).update_actors();
         if let Some(at) = self.broken_item.take() {
             self.item_breaks(at);
         }
@@ -1534,6 +1582,7 @@ impl Arena {
             };
         }
         let mut played = Vec::new();
+        let mut exit = None;
         // move_player's top (+0F57C).
         self.fall_held = self.fall_held.saturating_sub(1);
         let horizon = projection(&self.level).horizon as u16;
@@ -1559,6 +1608,8 @@ impl Arena {
             fall_held: &mut self.fall_held,
             pending_cast: &mut self.pending_cast,
             status_own: &mut self.status_own,
+            leave_task: self.town.leave_task,
+            exit: &mut exit,
         };
         walker.mouse.bar = 0;
         walker.input_frame(tick);
@@ -1582,6 +1633,18 @@ impl Arena {
         }
         // +0F5A4: the floor under the player.
         self.floor_step();
+        if let Some(exit) = exit {
+            self.exit_wall(exit);
+        }
+        // +0A3C5: world_loop's loop ends as `world_flags` has 80h, moved_position the player's (+0A3BE).
+        if self.flags.world & 0x80 != 0 {
+            self.moved = self.player.position.clone();
+            for (id, cell) in std::mem::take(&mut played) {
+                self.play_sound(id, cell, tick);
+            }
+            self.level_left(tick);
+            return;
+        }
         // +0A3AA..+0A3BE: move_player moved the player (on moved_position, copied back); +0A919: the view's
         // place 14 units behind.
         let (x, y) = view_position(&self.player);
@@ -1976,7 +2039,17 @@ impl Arena {
         }
         self.interface_redraw(tick);
         if self.flags.world & 4 != 0 {
-            unported("a level entered outdoors (ACD.EXE+046AF on)");
+            // +046AF: the light by the hour; in a town the buildings' list (+157FF: its grid made again from its
+            // seed, the counts of its services), the day's jobs (+1AC98) and the town's song (+22E00), then the
+            // quests' records for this place (DS:0E6E).
+            self.light_by_hour();
+            if self.flags.world2 & 0x200 != 0 {
+                return;
+            }
+            if self.player.flags & 0x4000 == 0 {
+                unported("a town's jobs of the day (ACD.EXE+1AC98)");
+                self.town_song();
+            }
             return;
         }
         if self.player.flags & 0x4000 != 0 {
@@ -1997,6 +2070,8 @@ impl Arena {
     /// away, and the interface's layout taken (`+04F1B`, DS:883E): the view's rectangle, the mouse at the view's
     /// middle (DS:C3D6) at the layout's height, `world_flags` | 2000h.
     fn interface_redraw(&mut self, tick: &Tick) {
+        // +04DE1: `interface_state` & 7Fh, as drawn.
+        self.interface.stale = false;
         let drawn_before = self.player.flags & 8 != 0;
         self.player.flags |= 0x2000;
         if self.weapon.kind == 6 {
@@ -2119,11 +2194,7 @@ impl Arena {
         }
         .held_keys(tick);
         // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day.
-        if self.flags.world & 4 != 0 {
-            unported("the light outdoors by the time of day (ACD.EXE+0039A)");
-        } else {
-            self.sight.light_levels = vec![0x0E, 0x0D, 0x0E];
-        }
+        self.light_by_hour();
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
         if self.calendar().minute_due(tick) {
             self.advance_minutes(tick, 1);
@@ -2635,7 +2706,7 @@ impl Arena {
     }
 
     fn play_sound(&mut self, id: u8, cell: u16, tick: &Tick) {
-        let sounds = texts::level_sounds(&self.level.file_name);
+        let sounds = texts::level_sounds(self.level.inf_key());
         sound::Player {
             jumping: self.movement.jump != 0,
             record_flags2: self.player.record.flags2,
@@ -2951,11 +3022,11 @@ impl Screen {
         if self
             .textures
             .as_ref()
-            .is_none_or(|(mif, _)| *mif != level.file_name)
+            .is_none_or(|(mif, _)| mif != level.inf_key())
         {
-            let inf = texts::level_inf(&level.file_name);
+            let inf = texts::level_inf(level.inf_key());
             let dark = scene.sight.dark.first().copied().unwrap_or(0);
-            self.textures = Some((level.file_name.clone(), textures::pages(&inf, dark)));
+            self.textures = Some((level.inf_key().to_vec(), textures::pages(&inf, dark)));
         }
         let Some((_, textures)) = &self.textures else {
             return;
@@ -3146,7 +3217,7 @@ impl Screen {
             .get_or_insert_with(interface::KeyPictures::load)
             .draw(&mut self.buffer, scene.keys);
         if let Some(m) = scene.message {
-            let texts = texts::memory(&level.file_name);
+            let texts = texts::memory(level.inf_key());
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
             let top = rect(3).wrapping_sub(m.height);
             interface::message(

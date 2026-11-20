@@ -253,6 +253,9 @@ pub struct Walker<'a> {
     pub pending_cast: &'a mut Option<crate::missiles::PendingCast>,
     /// A status text the program doesn't hold in the data segment: its offset, and its bytes.
     pub status_own: &'a mut (u16, Vec<u8>),
+    /// DS:CD4E's task, and the exit wall walked into in the pass.
+    pub leave_task: u32,
+    pub exit: &'a mut Option<crate::places::Exit>,
 }
 
 /// DS:7F35: "Pick spell target."
@@ -771,14 +774,25 @@ impl Walker<'_> {
             climbed: std::cell::Cell::new(false),
             tables: std::cell::Cell::new(None),
             creature: false,
+            cell: self.player.cell,
+            exit: std::cell::Cell::new(None),
         };
         let at = collider.collide(new, old);
-        let (z, climbing, climbed, tables) = (
+        let (z, climbing, climbed, tables, exit) = (
             collider.z.get(),
             collider.climbing.get(),
             collider.climbed.get(),
             collider.tables.get(),
+            collider.exit.get(),
         );
+        // An exit wall: the start dungeon's leaving sets `world_flags` | 80h at once (DS:CD4E's task), its files
+        // deleted after the pass's walk (`places::exit_wall`).
+        if let Some(exit) = exit {
+            if exit == crate::places::Exit::Leave && self.leave_task == crate::places::START_LEAVE {
+                self.flags.world |= 0x80;
+            }
+            *self.exit = Some(exit);
+        }
         if let Some(z) = tables {
             self.level.tables.build(self.flags.world, z, self.player.angle);
         }

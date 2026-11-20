@@ -245,6 +245,8 @@ impl Arena {
         self.level.location_kind = 2;
         self.level.number = 0;
         self.shake.options |= 1;
+        // +00B4F: the start dungeon's leaving task (DS:CD4E).
+        self.town.leave_task = crate::places::START_LEAVE;
         self.level_defaults(tick);
     }
 
@@ -264,10 +266,11 @@ impl Arena {
     /// `+00AA9`: the buttons let go (`+08FC4`), `interface_state` | 80h, `level_text_count` 0, DS:C37F the level's
     /// MIF; `+22B9B`: the weapon's frame 0, DS:C38C 0, `world_setup`, `+05D70`, the held items none (and DS:0F88's
     /// 32 words); the actors' flags (`+01776`); the automap's files (`+03503`); then world_loop.
-    fn enter_level(&mut self, tick: &Tick) {
+    pub(crate) fn enter_level(&mut self, tick: &Tick) {
         // Read out (a live play: the button still down) it goes on, the comparison showing where it no longer
         // follows the original.
         let _ = self.release_buttons(tick, 0xFF);
+        self.interface.stale = true;
         self.level.text_count = 0;
         self.weapon.frame = 0;
         self.world_setup();
@@ -328,12 +331,45 @@ impl Arena {
         unported("the level's view tables and the rain (ACD.EXE+0E322, +0E122, +0DFDB, +0A561)");
         // +0A523: the planes' tables built.
         self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
-        self.load_level();
+        // +0A529: DS:C3B0's task (`+04632`), then DS:C37F's MIF, unless it begins with `#` (a town's, made before),
+        // then DS:CD2A's task (`+045B2`).
         self.dungeon_loaded(tick);
-        unported("+0E5C9 as a level is loaded");
+        if self.level.mif.first() != Some(&b'#') {
+            self.load_level();
+        }
+        self.level_settled();
+        if self.flags.world & 4 != 0 {
+            unported("+0E5C9 as a level outdoors is loaded (its animations' pictures)");
+        }
     }
 
-    /// DS:CD2A's task, which world_setup set (`+04632`): `world_flags` | 1 for a race 6 or a class C9h (the player's
+    /// DS:CD2A's task, which world_setup set (`+045B2`): coming back to a town from inside (DS:0FCE) not ported; with
+    /// `player_state` & 800h (a dungeon's) no citizens (`+01793` with none) and with `world_flags2` & 800h `+02974`;
+    /// else in a town by day (`time_of_day` 100h to 300h) 15 citizens of speed 10 (`+01793`) and their pictures
+    /// (`+017F9`, the presentation's); the wilderness's not ported.
+    fn level_settled(&mut self) {
+        if self.player.state & 0x800 != 0 {
+            if self.flags.world2 & 0x800 != 0 {
+                unported("DS:CD2A's task with world_flags2 & 800h (ACD.EXE+02974)");
+            }
+            return;
+        }
+        if self.flags.world & 4 == 0 {
+            return;
+        }
+        if self.flags.world2 & 0x200 != 0 {
+            unported("the wilderness's citizens as it is loaded (ACD.EXE+04607: +21934, +21808)");
+            return;
+        }
+        if !(0x100..=0x300).contains(&self.clock.time_of_day) {
+            return;
+        }
+        let view = (self.moved.x, self.moved.y);
+        let (mut listed, mut played) = (Vec::new(), Vec::new());
+        self.creatures_seen(view, &mut listed, &mut played).place_citizens(0x0F, 0x0A);
+    }
+
+    /// DS:C3B0's task, which world_setup set (`+04632`): `world_flags` | 1 for a race 6 or a class C9h (the player's
     /// record's +4, +5), DS:42B9 0, the music (`+231F9` outdoors, unless `player_state` & 800h; else the palette:
     /// the presentation's), `minute_start` the clock's count.
     fn dungeon_loaded(&mut self, tick: &Tick) {
@@ -357,7 +393,7 @@ impl Arena {
     /// lights), the map's and the floor's segments; its MHDR into `level_header`, `level_number` its +18 (DS:BB0B's
     /// next level none: FFh); the level's chunks (`read_level_chunks`, past its `LEVL`s to the level's: `+0EB88`);
     /// then the view where MHDR's first start is (its +2 and +10), unless outdoors (`world_flags2` & 200h).
-    fn load_level(&mut self) {
+    pub(crate) fn load_level(&mut self) {
         // +0E88B: the view's lights are taken again.
         self.sight.light_block = 0xFFFF;
         let name = crate::texts::name(&self.level.file_name);
@@ -438,7 +474,7 @@ impl Arena {
             b"MAP1" => self.map = Some(map_layer(body, 0, width, depth)),
             b"MAP2" => {
                 self.flags.world |= 4;
-                unported("the level's second map (MAP2)");
+                self.map2 = Some(map_layer(body, 0, width, depth));
             }
             b"TARG" | b"TEXT" => unported("a MIF's TARG or TEXT chunk"),
             _ => {}
@@ -447,7 +483,7 @@ impl Arena {
 }
 
 /// A MIF's chunks: a tag of 4 bytes, a u16 length, the body.
-fn chunks(bytes: &[u8]) -> Vec<([u8; 4], Vec<u8>)> {
+pub(crate) fn chunks(bytes: &[u8]) -> Vec<([u8; 4], Vec<u8>)> {
     let mut out = Vec::new();
     let mut at = 0;
     while at + 6 <= bytes.len() {

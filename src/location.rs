@@ -1,13 +1,14 @@
-//! The current location (DS:0A22: its name, its map's file name at +14h, `level_file_name`, its province at +24h,
-//! its id at +2Ah, ...), which the start-up sets to location 23h (`+15428`, from the game's main `+0102E`) and a
-//! journey or a load sets again.
+//! The current location (DS:0A22, 38h bytes: its name, its map's file name at +14h, `level_file_name`, its province
+//! at +24h, its id at +2Ah, ...), which the start-up sets to location 23h (`+15428`, from the game's main `+0102E`),
+//! the game's loop over places (`+00CAD`) sets again as it makes a town, and a journey or a load sets too.
 //!
-//! Ported: its map's file name (`+154C4` with `+15645`, `+15B7B`): by the id's place in its province (below 8 a
-//! city-state, below 16 a town, else a village) and whether it is on the water (DS:47E2's list), a format
-//! (`city%d.mif`, `cityw%d.mif`, `town%d.mif`...) and how many maps of it there are, the id modulo that, plus 1. Not
-//! yet: the rest of the record (the province's city data from `CITYDATA.<slot>`, `+14758`; the world map's
-//! coordinates, `+14AC3`; the terrain's climate, `+156D1`; the layout's counts at DS:486B, `+15613`), which no
-//! mapped field holds yet.
+//! `+154C4` makes the record from the location's id: its kind and map by the id's place in its province (below 8 a
+//! city-state, below 16 a town, else a village) and whether it is on the water (DS:47E2's list, `+15645`); the town's
+//! reserved blocks (`+15613`, DS:48C8's lists); its map's file name (`+15B7B`: the kind's format with the id modulo
+//! its count, plus 1); where its blocks start in the map (the kind's table of cells); its name and place on the
+//! province's map (`CITYDATA.<save_slot>`, `+14758`: 1228 bytes a province, 25 a location); the side of its grid of
+//! blocks (6 less its kind); the weather's place (`+157BC`), its climate (`+156D1`: TERRAIN.IMG under it), its
+//! latitude (`+157DE`) and its place on the world's map (`+14AC3`).
 
 use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
@@ -19,34 +20,107 @@ const DS: u32 = 0x3BA00;
 /// The locations on the water (DS:47E2, 3Ah ids).
 const ON_WATER: u32 = DS + 0x47E2;
 const ON_WATER_COUNT: usize = 0x3A;
-/// The Imperial City's (province 8) map, and the formats by kind and water: (format, how many) (`+15645`).
-const IMPERIAL: u32 = DS + 0x48BB;
-const CITY: (u32, u16) = (DS + 0x484F, 5);
-const CITY_ON_WATER: (u32, u16) = (DS + 0x485A, 3);
-const TOWN: (u32, u16) = (DS + 0x481C, 5);
-const TOWN_ON_WATER: (u32, u16) = (DS + 0x4827, 2);
-const VILLAGE: (u32, u16) = (DS + 0x4833, 5);
-const VILLAGE_ON_WATER: (u32, u16) = (DS + 0x4841, 2);
+/// By kind and water (`+15645`): the map's format and how many there are, and the table of where their blocks start
+/// (a cell's column and row a map). The Imperial City's (province 8) one map, its table DS:0000's.
+const IMPERIAL: Layout = Layout { format: DS + 0x48BB, count: 1, starts: DS, inland: false, kind: 0 };
+const CITY: Layout = Layout { format: DS + 0x484F, count: 5, starts: DS + 0x48AB, inland: true, kind: 0 };
+const CITY_ON_WATER: Layout = Layout { format: DS + 0x485A, count: 3, starts: DS + 0x48B5, inland: false, kind: 0 };
+const TOWN: Layout = Layout { format: DS + 0x481C, count: 5, starts: DS + 0x488F, inland: true, kind: 1 };
+const TOWN_ON_WATER: Layout = Layout { format: DS + 0x4827, count: 2, starts: DS + 0x4899, inland: false, kind: 1 };
+const VILLAGE: Layout = Layout { format: DS + 0x4833, count: 5, starts: DS + 0x489D, inland: true, kind: 2 };
+const VILLAGE_ON_WATER: Layout = Layout { format: DS + 0x4841, count: 2, starts: DS + 0x48A7, inland: false, kind: 2 };
+/// `+15613`'s lists of reserved blocks (DS:48C8: NUL-ended lists of grid cells, one a layout).
+const RESERVED: u32 = DS + 0x48C8;
+/// The town's grid of blocks (DS:486B, 36 cells).
+pub(crate) const GRID: usize = 0x24;
 /// The province the Imperial City is (DS:0A46, the record's +24h).
 const IMPERIAL_PROVINCE: u8 = 8;
 /// The map file name's length in the record.
 const NAME: usize = 13;
 /// The record's +25h for a main quest's dungeon.
 const MAIN_QUEST: u8 = 3;
+/// CITYDATA's record of a province (`+14758`: 4CCh bytes): its map's place at +14h (x, y, width, height), its 32
+/// locations from +1Ch, 19h bytes each (a name of 20, x, y, the visibility).
+const PROVINCE: usize = 0x4CC;
+const LOCATIONS: usize = 0x1C;
+const LOCATION: usize = 0x19;
+/// `+14BFB`'s climates: TERRAIN.IMG's colours (DS:1920, 7), the water's the last.
+const CLIMATES: u32 = DS + 0x1920;
+const WATER: usize = 6;
+/// TERRAIN.IMG's width, and its header (an IMG's 12 bytes).
+const TERRAIN_WIDTH: usize = 0x140;
+const IMG_HEADER: usize = 12;
 
-/// The current location's record's province (+24h), kind (+25h: 0 a city-state, 1 a town, 2 a village, 3 a main
-/// quest's dungeon) and id (+2Ah) (`location_province`, `location_type`, `location_id`).
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+/// The current location's record (DS:0A22): `location_province`, `location_type` (+25h: 0 a city-state, 1 a town, 2
+/// a village, 3 a main quest's dungeon) and `location_id`, and the rest of it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Location {
     pub province: u8,
     pub kind: u8,
     pub id: u8,
+    /// Its name (+0, 20 bytes).
+    #[serde(default)]
+    pub name: Vec<u8>,
+    /// +21h: the side of its grid of blocks (6 less the kind).
+    #[serde(default)]
+    pub side: u8,
+    /// +22h: where its blocks start in the map, as a byte offset in the map's segment.
+    #[serde(default)]
+    pub start: u16,
+    /// +26h, +28h: its place on the province's map; +2Bh its visibility (its high nibble scales `global`).
+    #[serde(default)]
+    pub x: u16,
+    #[serde(default)]
+    pub y: u16,
+    #[serde(default)]
+    pub visibility: u8,
+    /// +2Ch: 100 less its row on the world's map (`+157DE`), 9 bits.
+    #[serde(default)]
+    pub latitude: u16,
+    /// +2Eh: its climate (`+156D1`); +2Fh: its place's weather (DS:0A5A's index, `+157BC`).
+    #[serde(default)]
+    pub climate: u8,
+    #[serde(default)]
+    pub weather_at: u8,
+    /// +30h to +37h: its place on the world's map, scaled by the visibility; the row and the column (its low
+    /// byte) times the province.
+    #[serde(default)]
+    pub global: Vec<u16>,
+}
+
+impl Default for Location {
+    fn default() -> Self {
+        Location {
+            province: 0,
+            kind: 0,
+            id: 0,
+            name: vec![0; 0x14],
+            side: 0,
+            start: 0,
+            x: 0,
+            y: 0,
+            visibility: 0,
+            latitude: 0,
+            climate: 0,
+            weather_at: 0,
+            global: vec![0; 4],
+        }
+    }
+}
+
+/// `+15645`'s answer for a location.
+struct Layout {
+    format: u32,
+    count: u16,
+    starts: u32,
+    /// DX: 1 off the water.
+    inland: bool,
+    kind: u8,
 }
 
 impl Arena {
     /// `+15428` with location `id`: in a main quest's dungeon (the record's kind 3, `+1544C`) its own; else, where
-    /// the record's province is the Imperial City's (8), 100h; and `+154C4`: the record's id (0 for 100h) and
-    /// province (the id >> 5, or 8), its kind and map's name (`+15645`).
+    /// the record's province is the Imperial City's (8), 100h; and `+154C4`.
     pub(crate) fn set_location(&mut self, id: u16) {
         if self.location.kind == MAIN_QUEST {
             unported("a main quest dungeon's location (ACD.EXE+1544C)");
@@ -57,54 +131,227 @@ impl Arena {
         } else {
             id
         };
+        self.make_location(id);
+    }
+
+    /// `+154C4`: the record made for location `id` (100h the Imperial City).
+    fn make_location(&mut self, id: u16) {
+        let p = program();
         let l = &mut self.location;
         if id == 0x100 {
             (l.id, l.province) = (0, IMPERIAL_PROVINCE);
         } else {
             (l.id, l.province) = (id as u8, (id as u8) >> 5);
         }
-        let (name, kind) = map_name(l.id, l.province);
-        l.kind = kind;
+        let layout = layout(l.id, l.province);
+        l.kind = layout.kind;
+        let number = if l.province == IMPERIAL_PROVINCE {
+            0x100
+        } else {
+            u16::from(l.id)
+        } % layout.count;
+        if l.province != IMPERIAL_PROVINCE {
+            let index = number + if layout.inland { 0 } else { 5 };
+            self.town.grid = reserved(index);
+        }
+        // +15B7B: the format with the number plus 1.
+        let name = format_number(&text(layout.format), number + 1);
         let at = name.len().min(NAME - 1);
+        self.level.file_name.resize(self.level.file_name.len().max(NAME), 0);
         self.level.file_name[..at].copy_from_slice(&name[..at]);
         self.level.file_name[at] = 0;
-        unported(
-            "the current location's record past its map's name (ACD.EXE+154C4: +14758, +14AC3, +156D1, +15613)",
-        );
+        let start = p.bytes(layout.starts + 2 * u32::from(number), 2);
+        let l = &mut self.location;
+        l.start = u16::from(start[0]) * 2 + (u16::from(start[1]) << 8);
+        let in_province = if l.province == IMPERIAL_PROVINCE { 8 } else { l.id >> 5 };
+        let Some(province) = province_record(self.games.slot, in_province) else {
+            return;
+        };
+        let at = LOCATIONS + LOCATION * usize::from(l.id & 0x1F);
+        let word = |at: usize| u16::from_le_bytes([province[at], province[at + 1]]);
+        l.x = word(at + 0x14);
+        l.y = word(at + 0x16);
+        l.visibility = province[at + 0x18];
+        // +09CA0: the name to its NUL.
+        let name = &province[at..at + 0x14];
+        let end = name.iter().position(|&b| b == 0).map_or(name.len(), |n| n + 1);
+        l.name.resize(l.name.len().max(0x14), 0);
+        l.name[..end].copy_from_slice(&name[..end]);
+        l.side = 6u8.wrapping_sub(l.kind);
+        let (x, y, province_number) = (l.x, l.y, l.province);
+        l.weather_at = weather_place(x, y, province_number);
+        let slot = self.games.slot;
+        let climate = climate(slot, x, y, province_number);
+        let (gx, gy) = world_place(slot, x, y, province_number);
+        let l = &mut self.location;
+        l.climate = climate;
+        l.latitude = gy.wrapping_sub(0x64).wrapping_neg().wrapping_add(0x200) & 0x1FF;
+        let shift = (l.visibility >> 4) * 2;
+        let province = u16::from(l.province);
+        l.global = vec![
+            gx << shift,
+            gy << shift,
+            gy.wrapping_mul(province),
+            (gx & 0xFF) * province,
+        ];
     }
 }
 
-/// `+154C4`'s map name for location `id` in `province`, and its kind: the Imperial City's own (a city-state);
-/// else `+15645`'s format and kind by the id's place in its province and whether it is on the water, with the id
-/// modulo its count, plus 1 (`+15B7B`).
-fn map_name(id: u8, province: u8) -> (Vec<u8>, u8) {
-    let program = program();
-    let text = |at: u32| {
-        let b = program.bytes(at, 16);
-        b[..b.iter().position(|&c| c == 0).unwrap_or(b.len())].to_vec()
-    };
-    if province == IMPERIAL_PROVINCE {
-        return (text(IMPERIAL), 0);
+/// `+157BC`: the weather's place, a quarter of the province by the location's x (from A0h) and y (from 64h), signed.
+fn weather_place(x: u16, y: u16, province: u8) -> u8 {
+    let mut place = u16::from(province) << 2;
+    if x as i16 >= 0xA0 {
+        place += 1;
     }
-    let on_water = program.bytes(ON_WATER, ON_WATER_COUNT).contains(&id);
-    let ((format, count), kind) = match (id & 0x1F, on_water) {
-        (0..8, true) => (CITY_ON_WATER, 0),
-        (0..8, false) => (CITY, 0),
-        (8..16, true) => (TOWN_ON_WATER, 1),
-        (8..16, false) => (TOWN, 1),
-        (_, true) => (VILLAGE_ON_WATER, 2),
-        (_, false) => (VILLAGE, 2),
+    if y as i16 >= 0x64 {
+        place += 2;
+    }
+    place as u8
+}
+
+/// `+14758`: CITYDATA's record of `province` (`CITYDATA.<slot>`, 4CCh bytes from province × 4CCh).
+fn province_record(slot: u8, province: u8) -> Option<Vec<u8>> {
+    let name = format!("CITYDATA.{slot:02}");
+    let bytes = match rrc_runtime::original::saved(&name) {
+        Ok(bytes) => bytes,
+        Err(e) => {
+            unported(&format!("the province's record: {e}"));
+            return None;
+        }
     };
-    let number = u16::from(id) % count + 1;
-    let format = text(format);
-    let at = format
-        .windows(2)
-        .position(|w| w == b"%d")
-        .unwrap_or(format.len());
+    let at = PROVINCE * usize::from(province);
+    let Some(record) = bytes.get(at..at + PROVINCE) else {
+        unported("CITYDATA shorter than its province's record");
+        return None;
+    };
+    Some(record.to_vec())
+}
+
+/// `+14AC3`: a location's place on the world's map: the province's map's place (its record's +14h on) and its x and y
+/// scaled by the province's width over 320 and height over 200, in hundredths, each a 16-bit unsigned division.
+fn world_place(slot: u8, x: u16, y: u16, province: u8) -> (u16, u16) {
+    let Some(record) = province_record(slot, province) else {
+        return (0, 0);
+    };
+    let word = |at: usize| u16::from_le_bytes([record[at], record[at + 1]]);
+    let (left, top, width, height) = (word(0x14), word(0x16), word(0x18), word(0x1A));
+    let across = (u32::from(width) * 100 / 0x140) as u16;
+    let down = (u32::from(height) * 100 / 200) as u16;
+    let gy = (u32::from(y) * u32::from(down) / 100) as u16;
+    let gx = (u32::from(x) * u32::from(across) / 100) as u16;
+    (gx.wrapping_add(left), gy.wrapping_add(top))
+}
+
+/// `+156D1`: the climate under a location: TERRAIN.IMG's byte at its place on the world's map (`+14BFB`: its index in
+/// DS:1920's colours, 7 for none); on the water (`+15732`) the nearest other around it, looked for in the picture.
+fn climate(slot: u8, x: u16, y: u16, province: u8) -> u8 {
+    let (gx, gy) = world_place(slot, x, y, province);
+    let terrain = match crate::texts::game_file("TERRAIN.IMG") {
+        Ok(bytes) => bytes,
+        Err(e) => {
+            unported(&format!("the climate: {e}"));
+            return 0;
+        }
+    };
+    let at = usize::from(gy) * TERRAIN_WIDTH + usize::from(gx);
+    // The file's byte, its header not skipped (quirk `terrain_header_read`): the pixel 12 before.
+    let byte_at = if rrc_runtime::keeps("terrain_header_read") { at } else { at + IMG_HEADER };
+    let colour = terrain.get(byte_at).copied().unwrap_or(0);
+    let found = climate_of(colour);
+    if found != WATER {
+        return found as u8;
+    }
+    // +15732: in the picture (its header skipped), out from the place until a colour other than the water's.
+    let pixels = terrain.get(IMG_HEADER..).unwrap_or(&[]);
+    let water = program().bytes(CLIMATES + WATER as u32, 1)[0];
+    let pixel = |offset: isize| -> u8 {
+        let i = (at as isize + offset).rem_euclid(0x10000) as usize;
+        pixels.get(i).copied().unwrap_or(0)
+    };
+    let (mut row, mut column) = (TERRAIN_WIDTH as isize, 1isize);
+    loop {
+        for offset in [row, -row, column, -column] {
+            if pixel(offset) != water {
+                return climate_of(pixel(offset)) as u8;
+            }
+        }
+        row += TERRAIN_WIDTH as isize;
+        column += 1;
+    }
+}
+
+/// `+14BFB`: a terrain colour's place in DS:1920's 7, else 7.
+fn climate_of(colour: u8) -> usize {
+    let colours = program().bytes(CLIMATES, 7);
+    colours.iter().position(|&c| c == colour).unwrap_or(7)
+}
+
+/// `+15613`: the grid cleared, then each cell of the layout's list of reserved blocks counted up.
+fn reserved(index: u16) -> Vec<u8> {
+    let mut grid = vec![0u8; GRID];
+    let p = program();
+    let mut at = RESERVED;
+    // +16EC5: past `index` lists, each to its NUL.
+    for _ in 0..index {
+        while p.bytes(at, 1)[0] != 0 {
+            at += 1;
+        }
+        at += 1;
+    }
+    loop {
+        let cell = p.bytes(at, 1)[0];
+        if cell == 0 {
+            break;
+        }
+        if let Some(c) = grid.get_mut(usize::from(cell)) {
+            *c = c.wrapping_add(1);
+        } else {
+            unported("a reserved block past the grid (ACD.EXE+1563A)");
+        }
+        at += 1;
+    }
+    grid
+}
+
+/// A NUL-ended text of the program's at `at`.
+fn text(at: u32) -> Vec<u8> {
+    let b = program().bytes(at, 16);
+    b[..b.iter().position(|&c| c == 0).unwrap_or(b.len())].to_vec()
+}
+
+/// A format's `%d` with `number`.
+fn format_number(format: &[u8], number: u16) -> Vec<u8> {
+    let Some(at) = format.windows(2).position(|w| w == b"%d") else {
+        return format.to_vec();
+    };
     let mut name = format[..at].to_vec();
     name.extend(number.to_string().bytes());
     name.extend_from_slice(format.get(at + 2..).unwrap_or(&[]));
-    (name, kind)
+    name
+}
+
+/// `+15645`: the kind, map and table of a location, by its id's place in its province and the water.
+fn layout(id: u8, province: u8) -> Layout {
+    if province == IMPERIAL_PROVINCE {
+        return IMPERIAL;
+    }
+    let on_water = program().bytes(ON_WATER, ON_WATER_COUNT).contains(&id);
+    match (id & 0x1F, on_water) {
+        (0..8, true) => CITY_ON_WATER,
+        (0..8, false) => CITY,
+        (8..16, true) => TOWN_ON_WATER,
+        (8..16, false) => TOWN,
+        (_, true) => VILLAGE_ON_WATER,
+        (_, false) => VILLAGE,
+    }
+}
+
+/// A location's map's name and kind (`+15645`, `+15B7B`).
+#[cfg(test)]
+fn map_name(id: u8, province: u8) -> (Vec<u8>, u8) {
+    let layout = layout(id, province);
+    let number = if province == IMPERIAL_PROVINCE { 0x100 } else { u16::from(id) } % layout.count;
+    (format_number(&text(layout.format), number + 1), layout.kind)
 }
 
 #[cfg(test)]

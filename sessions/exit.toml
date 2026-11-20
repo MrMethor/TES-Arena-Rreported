@@ -6,6 +6,14 @@ session = "dungeon"
 tick = 774
 cycle = 4973091935
 
+[trace]
+hash = "8cdf37e5c6f96ad4692738c2ccc688c08aeb535ab94d40111c6a8b61ad80ce48"
+run = "5598813ec07e629186ff651819ea8bc7b171d582bd444b9e0f561e3777866626"
+ticks = 31
+clockwork = "0.1.0"
+memory = "351c7ec675ba6b3b89dc3332455fea09f4f5546c9034033e13737aa6c2faa4d5"
+identity = "f386c4c71717c5e4c6f717060c4b6dacbe3a4564ffcf4d61e1bd0a66ef556e07"
+
 [[edit]]
 tick = 2
 at = "player_position"

@@ -1,4 +1,4 @@
-//! A spell thrown: Fire Dart and its like. A click while a spell waits for one (`weapon_blocked` holds its
+﻿//! A spell thrown: Fire Dart and its like. A click while a spell waits for one (`weapon_blocked` holds its
 //! `active_spells` record, ACD.EXE+28BE2) runs `spell_thrown` (+29CF0): a spell whose target is 2 or 4 makes a missile
 //! (`missile_launch` +29FD2) from where the player stands (+29DC2: the mouse's x off the view's middle turning the
 //! player's angle), and the wait ends (`spell_wait_end` +29D9C).
@@ -254,7 +254,7 @@ impl Walker<'_> {
         m.flags = FLAG_MISSILE | if bursts { FLAG_BURSTS } else { 0 };
         m.state = state.wrapping_add(FLYING);
         m.frame = 0;
-        m.look = flat_look(m.state, self.level.flat_base, &self.level.file_name);
+        m.look = flat_look(m.state, self.level.flat_base, self.level.inf_key());
         m.spell = spell;
         missiles.launched = Some(slot);
         m.delay = u16::from(frames).wrapping_sub(1);
@@ -324,7 +324,7 @@ impl Arena {
                 continue;
             }
             // +2A1A7: the light where it is now; `+0FDEA`: in the view's lists.
-            let flats = (self.level.flat_base, self.level.file_name.clone());
+            let flats = (self.level.flat_base, self.level.inf_key().to_vec());
             let m = &mut self.missiles.records[i];
             m.look = flat_look(m.state, flats.0, &flats.1);
             let (x, y, light) = (m.x, m.y, m.light);
@@ -442,7 +442,7 @@ impl Arena {
     /// `+2A1D1`: it stops: one less. Bursting (+2A1FB): its sound, the middle of its cell, 10 up, the burst's state
     /// (the flying's less 0Ch) for as many passes as that picture has frames, one more again.
     fn missile_stopped(&mut self, i: usize, played: &mut Vec<(u8, u16)>) {
-        let flats = (self.level.flat_base, self.level.file_name.clone());
+        let flats = (self.level.flat_base, self.level.inf_key().to_vec());
         let m = &mut self.missiles.records[i];
         self.missiles.count = self.missiles.count.wrapping_sub(1);
         m.life = 0;
@@ -563,7 +563,7 @@ impl Arena {
         m.flags = FLAG_MISSILE;
         m.state = 0x16;
         m.frame = 0;
-        m.look = flat_look(0x16, self.level.flat_base, &self.level.file_name);
+        m.look = flat_look(0x16, self.level.flat_base, self.level.inf_key());
         m.spell = 1;
         m.angle = angle << 1;
         m.x = x;
@@ -637,7 +637,7 @@ impl Arena {
             return;
         }
         let (x, y) = (self.actors[actor].x, self.actors[actor].y);
-        let flats = (self.level.flat_base, self.level.file_name.clone());
+        let flats = (self.level.flat_base, self.level.inf_key().to_vec());
         crate::attack::blood(
             &mut self.hit_effects,
             (x, y),

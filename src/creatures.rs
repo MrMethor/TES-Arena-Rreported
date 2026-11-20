@@ -70,6 +70,9 @@ pub struct Creatures<'a> {
     pub interface_stale: &'a mut bool,
     /// An item a blow broke (`+2AC07`), for `item_breaks` after the actors.
     pub broken: &'a mut Option<usize>,
+    /// The player not walking, as a citizen near stops for it (`+026F5`): no mouse mover (77Eh), no speed or the
+    /// left button up; `input_flags` without 10h; the record's flags2 without 1 (DS:05BE).
+    pub still: bool,
 }
 
 /// A record in the renderer's lists (`+0FE58`): an actor's, or its hit effect's, at its cell then.
@@ -109,7 +112,21 @@ impl Creatures<'_> {
             }
             self.actor_cells[i] = 0xFFFF;
             self.update_actor(i);
-            if self.in_range(i) {
+            // Out of range, a citizen in a town (`world_flags` & 8000h) is put somewhere else near (+02054) and goes on
+            // as one in range.
+            let in_range = self.in_range(i);
+            let placed_again = !in_range
+                && self.actors[i].state != gone
+                && self.actors[i].flags & 4 == 0
+                && self.flags.world & 0x8000 != 0
+                && if self.flags.world2 & 0x200 != 0 {
+                    unported("a citizen out of range in the wilderness (ACD.EXE+0199F: +21798)");
+                    false
+                } else {
+                    self.place_citizen(i);
+                    true
+                };
+            if in_range || placed_again {
                 self.actors[i].flags &= !0x4000;
                 self.animate(i);
                 if self.actors[i].flags & 0x4000 == 0 {
@@ -122,12 +139,8 @@ impl Creatures<'_> {
                 self.retire(i);
             } else {
                 self.actors[i].flags |= 0x4000;
-                if self.actors[i].flags & 4 != 0 {
-                    if i >= ENEMIES {
-                        self.back_into_flat(i);
-                    }
-                } else if self.flags.world & 0x8000 != 0 {
-                    unported("an NPC out of range (ACD.EXE+02054)");
+                if self.actors[i].flags & 4 != 0 && i >= ENEMIES {
+                    self.back_into_flat(i);
                 }
             }
             self.age_effect(i);
@@ -183,7 +196,7 @@ impl Creatures<'_> {
             if self.actors[i].state == gone {
                 self.actors[i].frame = 0xFF;
             } else {
-                unported("an idle actor's walk (ACD.EXE+026F5)");
+                self.citizen_walk(i);
             }
             return;
         }
@@ -344,6 +357,8 @@ impl Creatures<'_> {
             climbed: std::cell::Cell::new(false),
             tables: std::cell::Cell::new(None),
             creature: true,
+            cell: 0,
+            exit: std::cell::Cell::new(None),
         };
         let at = collider.collide(new, (a.x, a.y));
         (at, self.blocked(i, at))
@@ -390,10 +405,30 @@ impl Creatures<'_> {
         d < if i >= ENEMIES { 0x320 } else { 0xC00 }
     }
 
-    /// ACD.EXE+0222D: the animation, for monsters.
+    /// ACD.EXE+0222D: the animation. A citizen's (+02233): gone, none (FFh); walking, its frames 0 to 5; standing,
+    /// frame 6 (one in eight from 6 to 7), then on to 8 one pass in eight, and back to 6.
     fn animate(&mut self, i: usize) {
         if i < ENEMIES {
-            unported("an NPC's animation (ACD.EXE+0223F)");
+            let gone = self.gone();
+            let frames = self.frames;
+            let a = &mut self.actors[i];
+            if a.state == gone {
+                a.frame = 0xFF;
+            } else if a.flags & 1 == 0 {
+                a.frame = a.frame.wrapping_add(1);
+                if a.frame >= 6 {
+                    a.frame = 0;
+                }
+            } else if a.frame <= 6 {
+                if self.random.word() & 7 == 0 {
+                    self.actors[i].frame += 1;
+                }
+            } else if frames & 7 == 0 {
+                a.frame = a.frame.wrapping_add(1);
+                if a.frame > 8 {
+                    a.frame = 6;
+                }
+            }
             return;
         }
         let Some(c) = self.record(i) else { return };
@@ -842,6 +877,125 @@ impl Creatures<'_> {
         if let Some(c) = self.record(i) {
             self.creatures[c].flags &= 0xFF00;
         }
+    }
+
+    /// `+01793`: in a town (`world_flags` & 4) `count` citizens, the first actors: their cells none first, each put
+    /// near (`+02054`), its cell, `speed`, flags 2008h and pictures 34h, one in two (a draw's bit 0) 39h and flags |
+    /// 1000h.
+    pub fn place_citizens(&mut self, count: u16, speed: u16) {
+        if self.flags.world & 4 == 0 || count == 0 {
+            return;
+        }
+        self.actor_cells.iter_mut().take(23).for_each(|c| *c = 0xFFFF);
+        for i in 0..usize::from(count) {
+            self.place_citizen(i);
+            let a = &mut self.actors[i];
+            self.actor_cells[i] = cell_key(a.x, a.y);
+            a.speed = speed;
+            a.flags = 0x2008;
+            a.picture = 0x34;
+            if self.random.word() & 1 != 0 {
+                let a = &mut self.actors[i];
+                a.picture = 0x39;
+                a.flags |= 0x1000;
+            }
+        }
+    }
+
+    /// `+02054`: a citizen put at a random place 2048 to 3071 from the view, at a random angle (three draws a try),
+    /// inside the level (signed) and in a cell's middle with no wall and a floor below the limit (`+026DC`); then a
+    /// draw: a citizen's +12h its low 15 bits, and its heading its 180h.
+    fn place_citizen(&mut self, i: usize) {
+        let (vx, vy) = self.view;
+        let width = crate::header_word(self.level, 21).wrapping_mul(0x80) as i16;
+        let depth = crate::header_word(self.level, 23).wrapping_mul(0x80) as i16;
+        let reach = |r: u16, s: i16| ((i32::from(((r & 0x3FF) + 0x800) as i16) * i32::from(s)) >> 16) as u16;
+        let (x, y) = loop {
+            let (x, y) = loop {
+                let turn = self.random.word() & 0x1FF;
+                let rx = self.random.word();
+                let ry = self.random.word();
+                let x = reach(rx, sine(turn)).wrapping_add(vx);
+                if (x as i16) < 0 || width <= x as i16 {
+                    continue;
+                }
+                let y = reach(ry, sine(turn + 128)).wrapping_add(vy);
+                if (y as i16) < 0 || depth <= y as i16 {
+                    continue;
+                }
+                break (x, y);
+            };
+            let (x, y) = ((x & 0xFF80) + 0x40, (y & 0xFF80) + 0x40);
+            if !self.walled(cell_key(x, y)) {
+                break (x, y);
+            }
+        };
+        let r = self.random.word();
+        let a = &mut self.actors[i];
+        (a.x, a.y) = (x, y);
+        let r = if i < ENEMIES {
+            a.data = r & 0x7FFF;
+            r & 0x7FFF
+        } else {
+            r
+        };
+        a.angle = r & 0x180;
+    }
+
+    /// `+026DC`: a cell (its offset in the map's segment) with a wall, or a floor at the limit or past it.
+    fn walled(&self, key: u16) -> bool {
+        let at = usize::from(key >> 1);
+        match (self.map.get(at), self.floor.get(at)) {
+            (Some(&wall), Some(&floor)) => wall != 0 || floor >= self.level.floor_limit,
+            _ => {
+                unported("a cell past the level's 128 rows (ACD.EXE+026DC)");
+                true
+            }
+        }
+    }
+
+    /// `+026F5`: a citizen within 200 of the view while the player stands (`still`) stops (flags | 1, its frame from
+    /// 6); else it walks: across its row or column, in a cell's middle (31h to 4Fh), the cell ahead taken by an actor
+    /// (+28CE7) or walled (`+026DC`) turns it a quarter, a draw's sign which way; else a step of 16 (DS:61F6).
+    fn citizen_walk(&mut self, i: usize) {
+        let (vx, vy) = self.view;
+        let a = &mut self.actors[i];
+        let dx = (vx.wrapping_sub(a.x) as i16).unsigned_abs();
+        let dy = (vy.wrapping_sub(a.y) as i16).unsigned_abs();
+        let (near, far) = if dy <= dx { (dy, dx) } else { (dx, dy) };
+        let d = (near >> 2).wrapping_add(far);
+        if d < 200 && self.still {
+            a.flags |= 1;
+            if a.frame < 6 {
+                a.frame = 6;
+            }
+            return;
+        }
+        a.flags &= !1;
+        let along = if a.angle & 0x80 == 0 {
+            a.x = (a.x & 0xFF80) + 0x40;
+            a.y
+        } else {
+            a.y = (a.y & 0xFF80) + 0x40;
+            a.x
+        };
+        let quarter = u32::from(a.angle >> 7);
+        let p = rrc_runtime::original::program();
+        if (0x32..0x4F).contains(&(along & 0x7F)) {
+            let step = p.u16s(DS + 0x61EE + 2 * quarter, 1)[0];
+            let ahead = cell_key(a.x, a.y).wrapping_add(step);
+            if self.actor_cells.iter().take(23).any(|&c| c == ahead) || self.walled(ahead) {
+                let r = self.random.word();
+                let a = &mut self.actors[i];
+                let turn: u16 = if r & 0x8000 != 0 { 0x80u16.wrapping_neg() } else { 0x80 };
+                a.angle = a.angle.wrapping_add(turn) & 0x1FF;
+                return;
+            }
+        }
+        let step = p.i16s(DS + 0x61F6 + 4 * quarter, 2);
+        let a = &mut self.actors[i];
+        a.x = a.x.wrapping_add(step[0] as u16);
+        a.y = a.y.wrapping_add(step[1] as u16);
     }
 
     /// The actor's record in the creatures' segment.

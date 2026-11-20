@@ -45,6 +45,10 @@ pub struct Collider<'a> {
     /// A creature moving (DS:E3A1 set, `+02566`): the shapes reach 13 sub-cells, no creature's cell is
     /// checked, and a hit cell just blocks.
     pub creature: bool,
+    /// `player_cell`, for an exit wall faced (`+0FDAA`).
+    pub cell: u16,
+    /// An exit wall walked into and faced (`wall_hit`, +0F778): what it does is the caller's.
+    pub exit: std::cell::Cell<Option<crate::places::Exit>>,
 }
 
 /// What `test_position` answers: free, not, or (its carry) not and no more tests.
@@ -58,6 +62,15 @@ enum Test {
 const STEP_UP: i16 = 0x30;
 
 impl Collider<'_> {
+    /// `+0FDAA`: the cell ahead (by the player's angle's quarter, DS:E384's steps) has the wall `value` (its low
+    /// byte).
+    fn faces(&self, value: u8) -> bool {
+        let quarter = (self.angle.wrapping_add(0x40) & 0x1FF) >> 7;
+        let step = program().u16s(0x3BA00 + 0xE384 + 2 * u32::from(quarter), 1)[0];
+        let at = self.cell.wrapping_add(step);
+        self.map.get(usize::from(at >> 1)).is_some_and(|&w| w as u8 == value)
+    }
+
     /// `+0FCB9`: a raised block's bottom and top, as `Arena::platform`.
     fn block(&self, high: u8) -> (u16, u16) {
         crate::missiles::platform(&self.level.box_heights, self.flags, high)
@@ -80,7 +93,7 @@ impl Collider<'_> {
                 Test::Stopped => return old,
                 Test::Blocked => {}
             }
-            if self.flags.world & 0x80 != 0 {
+            if self.flags.world & 0x80 != 0 || self.exit.get() == Some(crate::places::Exit::Leave) {
                 break;
             }
         }
@@ -131,9 +144,22 @@ impl Collider<'_> {
             self.climbing.set(Some(false));
         }
         if value & 0x80 == 0 {
-            // wall_hit (ACD.EXE+0F76F).
-            if self.level.exit_walls.contains(&value) {
-                unported("an exit wall, which changes the level (ACD.EXE+0F778)");
+            // wall_hit (ACD.EXE+0F76F): LEVELUP, then LEVELDOWN (not with `world_flags2` & 100h), each faced and with
+            // no level changed just before (DS:E39E).
+            let exits = &self.level.exit_walls;
+            if exits.first() == Some(&value) {
+                if self.faces(value) && self.level.changed == 0 {
+                    let up = if (self.level.number.wrapping_sub(1) as i8) < 0 {
+                        crate::places::Exit::Leave
+                    } else {
+                        crate::places::Exit::Up
+                    };
+                    self.exit.set(Some(up));
+                }
+            } else if exits.get(1) == Some(&value) {
+                if self.faces(value) && self.level.changed == 0 && self.flags.world2 & 0x100 == 0 {
+                    self.exit.set(Some(crate::places::Exit::Down));
+                }
             } else if self.level.special_walls.contains(&value) {
                 unported("a special wall (ACD.EXE+0F8BD, ACD.EXE+0F913)");
             } else {

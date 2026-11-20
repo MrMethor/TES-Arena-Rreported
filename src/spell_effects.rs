@@ -680,7 +680,7 @@ impl Arena {
             attack_cooldown: &mut self.weapon.attack_cooldown,
             weapon_type: self.weapon.r#type,
             week_bonus: self.player.week_bonus,
-            flats: (self.level.flat_base, &self.level.file_name),
+            flats: (self.level.flat_base, self.level.inf_key()),
             played: &mut played,
             cell: self.player.cell,
             status: &mut self.spells.status,

@@ -1,0 +1,219 @@
+//! Outdoors: the light by the hour (`light_by_hour`, +00390) as a town is entered and every pass's command keys go;
+//! a town's windows by day and by night (`+0033D`, `+22BCC`); the sky's task in the view's floor half (DS:CD1A's,
+//! `+2339D`) with the fog (`+23441`, `+23576`, `+2352F`, `+234CA`); and the town's song as it is entered (`+22E00`).
+//!
+//! By day (`time_of_day` 110h to 2F0h) `player_state` | 200h once, the windows unlit (a wall of kind 80h's texture
+//! 1Dh as 1Eh) and the level's lights none, and without fog `world_flags` | 8000h (the citizens put again out of
+//! range); at dawn and dusk the light levels by DS:3D46's step, and by night 14, 13, 14: `player_state` | 400h once,
+//! the windows lit (1Eh as 1Dh) each a light of 380h at its cell's middle. The pictures, the palette's steps and the
+//! horizon (`+231F9`, its own seed kept and given back) are the presentation's.
+
+use rrc_runtime::original::program;
+
+use crate::{Arena, unported};
+
+const DS: u32 = 0x3BA00;
+/// DS:3D46: dawn's and dusk's light steps (16 words: the light levels' first by the high byte).
+const LIGHT_STEPS: u32 = DS + 0x3D46;
+/// The light levels by night, in fog and indoors.
+const DARK_LEVELS: [u16; 3] = [0x0E, 0x0D, 0x0E];
+/// DS:4310: the towns' songs, by the location's kind (+3 in the desert's climate).
+const TOWN_SONGS: u32 = DS + 0x4310;
+/// A window's textures (a wall of kind 80h): lit, unlit.
+const LIT: u8 = 0x1D;
+const UNLIT: u8 = 0x1E;
+
+impl Arena {
+    /// `light_by_hour` (+00390): indoors the light levels 14, 13, 14; outdoors by the hour (see the module's top).
+    pub(crate) fn light_by_hour(&mut self) {
+        if self.flags.world & 4 == 0 {
+            self.sight.light_levels = DARK_LEVELS.to_vec();
+            return;
+        }
+        let t = self.clock.time_of_day;
+        if !(0x100..=0x300).contains(&t) {
+            self.flags.world &= 0x7FFF;
+            self.sight.light_levels = DARK_LEVELS.to_vec();
+            self.town_night();
+            // DS:3C87 A00h: the windows' and the sky's colours (+0027A, +002F2, the palette's 71h), the presentation's.
+            self.town.light_step = 0xA00;
+            return;
+        }
+        if t < 0x110 || t > 0x2F0 {
+            self.flags.world &= 0x7FFF;
+            self.town_night();
+            let step = if t < 0x110 { t - 0x100 } else { 0x300 - t };
+            let v = program().u16s(LIGHT_STEPS + 2 * u32::from(step), 1)[0];
+            if v != self.town.light_step {
+                self.town.light_step = v;
+                let first = ((v >> 9) as i16 - 1).max(0) as u16 + (v >> 8);
+                let second = (first as i16 - 1).max(0) as u16;
+                self.sight.light_levels = vec![first, second, second + 2];
+            }
+            return;
+        }
+        self.town.light_step = 0xFFFF;
+        if self.player.state & 0x200 != 0 {
+            return;
+        }
+        self.player.state |= 0x200;
+        self.town_day();
+        if self.town.fog != 0 {
+            return;
+        }
+        self.flags.world |= 0x8000;
+    }
+
+    /// `+0033D`: by day, `player_state` & FBFFh, the level's lights none, a town's windows unlit; the horizon
+    /// (`+231F9`) the presentation's.
+    fn town_day(&mut self) {
+        self.player.state &= 0xFBFF;
+        self.level.light_count = 0;
+        if self.flags.world2 & 0x200 != 0 {
+            return;
+        }
+        let (width, depth) = self.town_size();
+        let Some(map) = self.map.as_deref_mut() else { return };
+        for row in 0..depth {
+            for cell in map.iter_mut().skip(row * 128).take(width) {
+                if *cell == 0x8000 | u16::from(LIT) {
+                    *cell = 0x8000 | u16::from(UNLIT);
+                }
+            }
+        }
+    }
+
+    /// `+22BCC`: by night, once (`player_state` & 400h): the fog cleared (`+234CA`), `player_state` | 400h and & FDFFh,
+    /// the lights from the map (`+00810`); in a town the windows lit, each a light of 380h at its cell's middle.
+    fn town_night(&mut self) {
+        if self.player.state & 0x400 != 0 {
+            return;
+        }
+        self.fog_cleared();
+        self.player.state |= 0x400;
+        self.player.state &= 0xFDFF;
+        self.lights_from_map();
+        if self.flags.world2 & 0x200 != 0 {
+            return;
+        }
+        let (width, depth) = self.town_size();
+        let Some(map) = self.map.as_deref_mut() else { return };
+        for row in 0..depth {
+            for column in 0..width {
+                let cell = &mut map[row * 128 + column];
+                if *cell >> 8 != 0x80 {
+                    continue;
+                }
+                if *cell as u8 == UNLIT {
+                    *cell = 0x8000 | u16::from(LIT);
+                }
+                if *cell as u8 == LIT {
+                    let at = 3 * usize::from(self.level.light_count);
+                    let light = [column as u16 * 0x80 + 0x40, row as u16 * 0x80 + 0x40, 0x380];
+                    if let Some(slot) = self.level.lights.get_mut(at..at + 3) {
+                        slot.copy_from_slice(&light);
+                    } else {
+                        unported("a window's light past level_lights (ACD.EXE+22C42)");
+                    }
+                    self.level.light_count += 1;
+                }
+            }
+        }
+    }
+
+    /// The level's columns and rows (its header's +21, +23), at most 128.
+    fn town_size(&self) -> (usize, usize) {
+        let width = usize::from(crate::header_word(&self.level, 21)).min(128);
+        let depth = usize::from(crate::header_word(&self.level, 23)).min(128);
+        (width, depth)
+    }
+
+    /// `+234CA`: the fog cleared: the light levels 14, 13, 14, the dark colours 70h, the fog none, DS:3C8B FFFFh
+    /// (NORMAL.LGT read again: the presentation's).
+    fn fog_cleared(&mut self) {
+        self.sight.light_levels = DARK_LEVELS.to_vec();
+        self.sight.dark = vec![0x70, 0x70];
+        self.town.fog = 0;
+        self.town.fog2 = 0;
+    }
+
+    /// DS:CD1A's task (`+2339D`), in the view's floor half outdoors (`+0D513`): `+23441`, the fog: with the INF's
+    /// noon light, or by day with fog (or by night the fog's second flag, `+2352F`), fogged: the light levels 14, 13,
+    /// 14, `+23576`, the camera's light 280h and the near lights one, `world_flags` & 7FFFh, `world_flags2` | 20h;
+    /// else `world_flags2` & FFDFh and with fog `+234CA`. Not fogged, the sky (`+294B1`, `+233DD`, `+22EE6`) is the
+    /// presentation's.
+    pub(crate) fn sky_task(&mut self) {
+        let t = self.clock.time_of_day;
+        let fogged = if self.level.noon_light != 0 {
+            true
+        } else if self.flags.world & 4 == 0 || !(0x100..=0x300).contains(&t) {
+            false
+        } else if self.town.fog == 0 {
+            if self.town.fog2 != 0 {
+                self.fog_again();
+                return;
+            }
+            false
+        } else {
+            true
+        };
+        if !fogged {
+            self.flags.world2 &= 0xFFDF;
+            if self.town.fog != 0 {
+                self.fog_cleared();
+            }
+            return;
+        }
+        self.sight.light_levels = DARK_LEVELS.to_vec();
+        self.fog_on();
+        self.sight.light_radius = 0x280;
+        self.sight.near_light_count = 1;
+        self.flags.world &= 0x7FFF;
+        self.flags.world2 |= 0x20;
+    }
+
+    /// `+23576`: the fog put on once (the INF's noon light | 80h, else the fog | 80h): the light levels 14, 13, 14
+    /// (FOG.LGT, its colours and the palette's 71h: the presentation's).
+    fn fog_on(&mut self) {
+        if self.level.noon_light != 0 {
+            if self.level.noon_light & 0x80 != 0 {
+                return;
+            }
+            self.level.noon_light |= 0x80;
+            self.fog_again();
+        } else {
+            if self.town.fog & 0x80 != 0 {
+                return;
+            }
+            self.town.fog |= 0x80;
+        }
+        self.sight.light_levels = DARK_LEVELS.to_vec();
+    }
+
+    /// `+2352F`: the light levels 14, 13, 14, the fog its second flag's, the dark colours 64h, and `+23576` with the
+    /// fog 1 for it, the fog given back after.
+    fn fog_again(&mut self) {
+        self.sight.light_levels = DARK_LEVELS.to_vec();
+        self.town.fog = self.town.fog2;
+        self.sight.dark = vec![0x64, 0x64];
+        let fog = self.town.fog;
+        self.town.fog = 1;
+        self.fog_on();
+        self.town.fog = fog;
+    }
+
+    /// `+22E00`, a town entered: the music let go (`+2FE28`), DS:430F 1, and the town's song by its kind (+3 in the
+    /// desert's climate, DS:4310's names) started (`+2FA0F`).
+    pub(crate) fn town_song(&mut self) {
+        if self.level.location_kind != 0 {
+            return;
+        }
+        self.music_driver.stop_song();
+        let mut kind = u32::from(self.location.kind);
+        if self.town.climate_row == 4 {
+            kind += 3;
+        }
+        let name = crate::texts::nth_text(TOWN_SONGS, kind as usize);
+        self.music_driver.start_song(name.as_bytes(), self.settings.music_volume);
+    }
+}

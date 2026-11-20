@@ -146,8 +146,17 @@ impl Text<'_> {
 impl Arena {
     /// `+0EC03`: the level's INF (its MIF's `INFO`) read.
     pub(crate) fn read_inf(&mut self) {
-        let inf = level_inf(&self.level.file_name);
+        // DS:CB84's name (a town's by its weather, `+00896`), else the MIF's INFO.
+        self.level.inf = if self.town.inf_at != 0 {
+            let at = 0x3BA00 + u32::from(self.town.inf_at);
+            crate::texts::name(rrc_runtime::original::program().bytes(at, 13)).into_bytes()
+        } else {
+            Vec::new()
+        };
+        let inf = level_inf(self.level.inf_key());
         self.inf_read(&inf);
+        // +0EF68: DS:CB84 cleared.
+        self.town.inf_at = 0;
         // +23DB7, its samples for the driver: each is loaded, then +23E68 reads its far pointer and +23E6C the driver through
         // DS still the file buffer's (+23E5B), so what AIL's 85h gets isn't the sample. The driver isn't ported: the
         // port plays a sample from its file either way, and the slip changes nothing the game does (Rrecreate D163).

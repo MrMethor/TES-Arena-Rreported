@@ -61,7 +61,7 @@ fn placed(level: &Level, found: &Found) -> Option<u16> {
         3 if found.number == 0x7B => message(level, found).map(|(at, _)| at),
         5 | 6 => message(level, found).map(|(at, _)| at),
         4 => {
-            let memory = memory(&level.file_name);
+            let memory = memory(level.inf_key());
             let value = level.texts.get(2 * found.entry + 1).copied().unwrap_or(0);
             let mut at = place(&memory, usize::from(value & 0xFF)) + 1;
             while memory.get(at - 1).is_some_and(|&b| b != b'\r') {
@@ -94,7 +94,7 @@ pub fn lookup(level: &Level, key: u16) -> Option<Found> {
     if value & 0xFF == 0xFF {
         return found(2, 0);
     }
-    let texts = level_texts(&level.file_name);
+    let texts = level_texts(level.inf_key());
     let text = texts
         .get(usize::from(value & 0xFF))
         .map_or(&[][..], Vec::as_slice);
@@ -230,7 +230,7 @@ pub fn place(memory: &[u8], index: usize) -> usize {
 /// one-time message's `~`; an item 123's after its first line) and its height (`+0065C`: 10, and 10 a CR to
 /// one before a line starting with `:`, or the text's 0).
 pub fn message(level: &Level, found: &Found) -> Option<(u16, u16)> {
-    let memory = memory(&level.file_name);
+    let memory = memory(level.inf_key());
     let value = level.texts.get(2 * found.entry + 1).copied().unwrap_or(0);
     let mut at = place(&memory, usize::from(value & 0xFF));
     match found.kind {
@@ -249,7 +249,7 @@ pub fn message(level: &Level, found: &Found) -> Option<(u16, u16)> {
 
 /// `+0065C`: a message's height from where it starts in the level's texts (an offset in them).
 pub fn height(level: &Level, at: u16) -> u16 {
-    height_in(&memory(&level.file_name), usize::from(at))
+    height_in(&memory(level.inf_key()), usize::from(at))
 }
 
 fn height_in(memory: &[u8], at: usize) -> u16 {
@@ -272,6 +272,11 @@ fn height_in(memory: &[u8], at: usize) -> u16 {
 
 /// The INF of the level whose MIF is `mif_name` (NUL-ended): the one its `INFO` chunk names, decrypted.
 pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
+    // An INF's own name (a town's, DS:CB84's): the INF itself.
+    let own = name(mif_name);
+    if own.to_ascii_lowercase().ends_with(".inf") {
+        return game_file(&own).unwrap_or_else(|e| panic!("the level's INF: {e}"));
+    }
     let mif = game_file(&name(mif_name)).unwrap_or_else(|e| panic!("the level's MIF: {e}"));
     let inf = info(&mif).unwrap_or_else(|| panic!("{}: no INFO chunk in its LEVL", name(mif_name)));
     game_file(&inf).unwrap_or_else(|e| panic!("the level's INF: {e}"))

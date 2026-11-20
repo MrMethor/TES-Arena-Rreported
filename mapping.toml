@@ -244,6 +244,93 @@ field = "location.id"
 at = "location_id"
 
 [[map]]
+field = "location.name"
+at = "location_name"
+type = "u8[20]"
+
+[[map]]
+field = "location.side"
+at = "location_side"
+
+[[map]]
+field = "location.start"
+at = "location_start"
+
+[[map]]
+field = "location.x"
+at = "location_x"
+
+[[map]]
+field = "location.y"
+at = "location_y"
+
+[[map]]
+field = "location.visibility"
+at = "location_visibility"
+
+[[map]]
+field = "location.latitude"
+at = "location_latitude"
+
+[[map]]
+field = "location.climate"
+at = "location_climate"
+
+[[map]]
+field = "location.weather_at"
+at = "location_weather_at"
+
+[[map]]
+field = "location.global"
+at = "location_global"
+type = "u16[4]"
+
+[[map]]
+field = "town.grid"
+at = "town_blocks"
+type = "u8[36]"
+
+[[map]]
+field = "town.entered"
+at = "place_entered"
+
+[[map]]
+field = "town.climate_row"
+at = "climate_row"
+
+[[map]]
+field = "town.weather"
+at = "place_weather"
+
+[[map]]
+field = "town.fog"
+at = "place_fog"
+
+[[map]]
+field = "town.fog2"
+at = "place_fog_again"
+
+[[map]]
+field = "town.latitude"
+at = "place_latitude"
+
+[[map]]
+field = "town.inf_at"
+at = "inf_name_at"
+
+[[map]]
+field = "town.leave_task"
+at = "leave_task"
+
+[[map]]
+field = "level.changed"
+at = "level_changed"
+
+[[map]]
+field = "town.light_step"
+at = "light_step"
+
+[[map]]
 field = "list.rows"
 at = "class_list_rows"
 type = "u16[4]"

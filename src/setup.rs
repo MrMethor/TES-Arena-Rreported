@@ -26,12 +26,13 @@ impl Arena {
         // +2295E: with player_state & 4, a load from the main menu, saveengn_read here (the port's `read_slot`)
         // and the bit cleared.
         self.player.state &= !4;
-        if self.flags.world & 4 != 0 && self.enemies_gone() == 8 {
-            unported("the world's setup outdoors with every enemy gone (ACD.EXE+017F9)");
-        }
+        // +017F9 outdoors with every enemy gone: the citizens' pictures read (DS:6270's offsets), the presentation's.
+        let _ = self.flags.world & 4 != 0 && self.enemies_gone() == 8;
         if self.player.state & 0x800 == 0 {
             // +0068A: the music's level none, the texts shown none, and +22D68 (the music).
             self.music.level = 0xFF;
+            self.music.playing = 0xFFFF;
+            self.town.light_step = 0xFFFF;
             unported("the music let go as the world is set up (ACD.EXE+0068A's +22D68)");
         }
         self.flags.world2 |= 0x42;
@@ -44,6 +45,7 @@ impl Arena {
         self.sight.distance = self.settings.detail;
         // +22A9F.
         self.sight.light_reach = 0x800;
+        self.water_flags = 0;
         self.movement.accel = 0;
         self.flags.world2 |= 0x400;
         let (x, y) = (self.moved.x, self.moved.y);
