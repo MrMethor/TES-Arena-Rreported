@@ -1,4 +1,16 @@
 # From exit's end (tick 31: the village Neugrad Watch, the start dungeon's experience on the record): the game's
 # minute checks the level (+26B38): the experience makes a new one (+26B50: the health's most), and the attributes'
-# screen (+12974) asks the bonus points spent. Roadmap phase 6.
+# screen (+12974) asks the bonus points spent. Roadmap phase 6. The message box answered; the strength's up arrow
+# (38-46 x 48-55) twice (the original takes the first only); the agility picked (its row, y 76-83) and two points
+# on it (its arrows at 72); Done (0-31 x 170-187) with a point left: its message box (DS:3E17) answered, the round
+# again, the last point, Done ends it. Clicks give x twice the game's.
 640000:{click 320 80}
+642000:{click 84 50}
+644000:{click 84 50}
+646000:{click 30 80}
+648000:{click 84 74}
+650000:{click 84 74}
+652000:{click 30 178}
+654000:{click 320 80}
+656000:{click 84 74}
+658000:{click 30 178}

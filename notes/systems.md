@@ -669,3 +669,19 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   so, the health its most and back; else the attributes' screen (as the creation's, DS:12BA 1, player_state | 10h)
   with 3 + a draw below 4 bonus points a level (DS:129C, DS:9686), its buttons' wait `button_wait` (the session's
   tick 2), the attributes made (+12947 and back), `record_derive`.
+- Ported (`src/levelup.rs`): the minute splits at the level check (`minute_event` None, the rest `minute_rest`), the
+  pass resumed after the screen (`Rest.after_level_up`). +17773 starts `fanfare1.voc` (DS:4F18, +23CCB) and boxes
+  DS:4F25 in DS:102C's font, DS:1036's tiles, colour 60h. The screen keeps the palette and the screen (+0A611) and
+  lets the map go (the scene draws the view from the kept one), takes off the worn magic items that change an
+  attribute (+19913: flags C1h, +12h not FFh, among as many first places as items are present; +1994E puts them on
+  again), clears and darkens; each round (+12B8A) lets the buttons go, `button_flags` | 4, and draws the page only
+  with DS:1299 0 (`creating.rolled`): the creation's first roll and each level-up round set it, so after a
+  character made in the same run the level-up's page isn't drawn (a drawing slip: the buttons work the same).
+  Closed: & FBh, the buttons let go; points left, the box DS:3E17 and the round again. The end puts the screen back
+  (+0A6B5: black, the screen, copied, the palette faded back).
+- A screen's poll draws the pointer into the buffer (`+077EC`, what is under it kept), so a message box's copies
+  show it until `+0541E` takes it off: the presentation does the same now.
+- The session spends the points (the strength's second arrow click isn't taken by the original either), presses
+  Done with one left (the box), spends it and ends: every field, sound and the screen's frames match; the world's
+  frames after it differ by the town's view (the floor half and the second layer's walls, `world_flags` & 4, not
+  ported: roadmap phase 11).

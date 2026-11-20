@@ -44,6 +44,7 @@ mod listbox;
 mod live;
 mod location;
 mod logbook;
+mod levelup;
 mod made;
 mod making;
 mod main_menu;
@@ -148,6 +149,11 @@ struct Arena {
     /// A service's screen while it is open (`store.rs`).
     #[serde(default)]
     store: Option<store::Store>,
+    /// A new level's screen while it runs, and the levels a minute's check gained (`levelup.rs`).
+    #[serde(default)]
+    level_up: Option<levelup::LevelUp>,
+    #[serde(default)]
+    levels_gained: u8,
     random: Random,
     clock: Clock,
     counts: Counts,
@@ -442,6 +448,8 @@ enum Modal {
     Dropping,
     /// A service's screens (`equipment_menu`, ACD.EXE+20DCE): MENU OPTIONS' wait (`choice_wait`).
     Store,
+    /// A new level's attributes' screen (`+12974`): its buttons' wait (`button_wait`).
+    LevelUp,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -453,6 +461,9 @@ struct Rest {
     /// The screen was opened by the view's pick (a service's): the pass goes on after it.
     #[serde(default)]
     after_pick: bool,
+    /// The screen was a new level's, in the game's minute: the minute and the pass go on after it.
+    #[serde(default)]
+    after_level_up: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1882,6 +1893,7 @@ impl Arena {
                 map: drawn_map,
                 floor: drawn_floor,
                 after_pick: false,
+                after_level_up: false,
             });
             return;
         }
@@ -1903,6 +1915,7 @@ impl Arena {
             spell_timers: &mut self.spells.timers,
             interface_stale: &mut self.interface.stale,
             status_due: &mut self.status_due,
+            levels_gained: &mut self.levels_gained,
         }
     }
 
@@ -1910,10 +1923,11 @@ impl Arena {
     /// minute more (+01459), its date's parts that changed running their events in order (the day's, the hour's,
     /// the minute's: the hour's and the minute's rolling random encounters, `encounters.rs`), then the light's
     /// time and the week.
-    fn advance_minutes(&mut self, _tick: &Tick, minutes: u32) {
+    /// True when a new level's screen waits (the minute's rest and the pass go on after it, `minute_resumed`).
+    fn advance_minutes(&mut self, tick: &Tick, minutes: u32) -> bool {
         for _ in 0..minutes {
             if self.flags.world & 0x80 != 0 {
-                return;
+                return false;
             }
             for part in self.calendar().next_minute() {
                 match part {
@@ -1924,18 +1938,44 @@ impl Arena {
                         }
                     }
                     _ => {
-                        let (quest, roll) = self.calendar().minute_event();
-                        if quest {
-                            self.encounter_quest();
-                        }
-                        if roll {
-                            self.encounter_roll();
-                        }
+                        let (quest, roll) = match self.calendar().minute_event() {
+                            Some(rolls) => rolls,
+                            None => {
+                                // +26B50: the level-up, before the minute's rest.
+                                let levels = std::mem::take(&mut self.levels_gained);
+                                if self.level_gained(tick, levels) {
+                                    if minutes > 1 {
+                                        unported("a new level's screen among several minutes (resting)");
+                                    }
+                                    return true;
+                                }
+                                self.calendar().minute_rest()
+                            }
+                        };
+                        self.minute_encounters(quest, roll);
                     }
                 }
             }
             self.calendar().after_minute();
         }
+        false
+    }
+
+    /// The minute's encounters: the quests' (`+1A032`), and the random roll (`+1A1BA`).
+    fn minute_encounters(&mut self, quest: bool, roll: bool) {
+        if quest {
+            self.encounter_quest();
+        }
+        if roll {
+            self.encounter_roll();
+        }
+    }
+
+    /// After a new level's screen: the rest of its minute (`minute_rest`, its encounters, `after_minute`).
+    fn minute_resumed(&mut self) {
+        let (quest, roll) = self.calendar().minute_rest();
+        self.minute_encounters(quest, roll);
+        self.calendar().after_minute();
     }
 
     /// A screen's wait for a click (`click` tick): one poll of `wait_for_click` (ACD.EXE+16F91), and what the
@@ -1957,6 +1997,7 @@ impl Arena {
             Modal::Spells => self.spell_list_tick(tick),
             Modal::Camp => self.camp_tick(tick),
             Modal::Store => self.store_tick(tick),
+            Modal::LevelUp => self.level_up_tick(tick),
             Modal::World => {
                 unported(
                     "a wait in a screen the port didn't open (a transplant at a screen's tick)",
@@ -1986,7 +2027,10 @@ impl Arena {
             if std::mem::take(&mut self.loaded) {
                 self.level_entered(tick);
             }
-            if rest.after_pick {
+            if rest.after_level_up {
+                self.minute_resumed();
+                self.after_minute_pass(tick, rest.map, rest.floor);
+            } else if rest.after_pick {
                 self.after_pick(tick, rest.map, rest.floor);
             } else {
                 self.rest_of_pass(tick, rest.map, rest.floor);
@@ -2109,6 +2153,7 @@ impl Arena {
             (Stage::Game, Modal::Spells) => "list_wait",
             (Stage::Game, Modal::Camp) => self.camp_waits_at(),
             (Stage::Game, Modal::Store) => self.store_waits_at(),
+            (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
             (Stage::Game, Modal::Dropping) => "choice_wait",
         }
@@ -2340,6 +2385,7 @@ impl Arena {
                     map: drawn_map,
                     floor: drawn_floor,
                     after_pick: true,
+                    after_level_up: false,
                 });
                 return;
             }
@@ -2365,9 +2411,21 @@ impl Arena {
         // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day.
         self.light_by_hour();
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
-        if self.calendar().minute_due(tick) {
-            self.advance_minutes(tick, 1);
+        if self.calendar().minute_due(tick) && self.advance_minutes(tick, 1) {
+            self.modal = Modal::LevelUp;
+            self.rest = Some(Rest {
+                map: drawn_map,
+                floor: drawn_floor,
+                after_pick: false,
+                after_level_up: true,
+            });
+            return;
         }
+        self.after_minute_pass(tick, drawn_map, drawn_floor);
+    }
+
+    /// The world's pass after the game's minute: the status effects, the shake, the interface, to the wait.
+    fn after_minute_pass(&mut self, tick: &Tick, drawn_map: Option<Vec<u16>>, drawn_floor: Option<Vec<u16>>) {
         if std::mem::take(&mut self.status_due) {
             self.status_effects_step();
         }
@@ -2778,17 +2836,19 @@ impl rrc_runtime::present::Shows for Arena {
             angle: self.player.angle,
         };
         Scene {
-            // While the sheet shows, the level is written away (+0A611): the view its opening pass drew had it.
+            // While the sheet or a level-up shows, the level is written away (+0A611): the view its opening pass drew had it.
             map: as_seen(
-                match &self.sheet {
-                    Some(s) if self.map.is_none() => &s.map,
+                match (&self.sheet, &self.level_up) {
+                    (Some(s), _) if self.map.is_none() => &s.map,
+                    (_, Some(l)) if self.map.is_none() => &l.map,
                     _ => &self.map,
                 },
                 &self.seen.map,
             ),
             floor: as_seen(
-                match &self.sheet {
-                    Some(s) if self.floor.is_none() => &s.floor,
+                match (&self.sheet, &self.level_up) {
+                    (Some(s), _) if self.floor.is_none() => &s.floor,
+                    (_, Some(l)) if self.floor.is_none() => &l.floor,
                     _ => &self.floor,
                 },
                 &self.seen.floor,
@@ -3444,7 +3504,12 @@ impl Screen {
         // the compass, the pointer and the view's copy.
         if matches!(
             scene.modal,
-            Modal::Spells | Modal::Logbook | Modal::Camp | Modal::Sheet | Modal::Automap
+            Modal::Spells
+                | Modal::Logbook
+                | Modal::Camp
+                | Modal::Sheet
+                | Modal::Automap
+                | Modal::LevelUp
         ) {
             self.records(scene.drawn, frame);
             return;
@@ -3824,9 +3889,12 @@ impl Screen {
                     k.put_back(&mut self.buffer);
                 }
             }
+            // +077EC: taken off where it was, drawn at the mouse into the buffer (what is under it kept: a copy of
+            // the buffer before `+0541E` takes it off, a message box's, shows it), the buffer copied.
             Drawn::PointerPoll(x, y) => {
+                self.screen_pointer
+                    .put_on(&mut self.buffer, &mut frame.pixels, (*x, *y), true);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                self.screen_pointer.draw_on(&mut frame.pixels, *x, *y);
             }
             Drawn::KeepScreen => {
                 self.screen_kept = Some((self.buffer.clone(), frame.palette.to_vec()));

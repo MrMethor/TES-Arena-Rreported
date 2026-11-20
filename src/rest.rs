@@ -454,7 +454,7 @@ impl Arena {
         // +15EEC: the hours left drawn (the pass's third draws them again before they are one less: the same).
         let format = if self.resting.hours == 1 { AWHILE_HOUR } else { AWHILE_HOURS };
         self.rest_shown = Some(hours_text(format, self.resting.hours));
-        self.advance_minutes(tick, 20);
+        let _ = self.advance_minutes(tick, 20);
         if self.resting.passes != 3 {
             return;
         }
@@ -486,7 +486,7 @@ impl Arena {
         // +15DC6: the hours passed drawn (the pass's third draws them again before they are one more: the same).
         let format = if self.resting.hours == 1 { HEALED_HOUR } else { HEALED_HOURS };
         self.rest_shown = Some(hours_text(format, self.resting.hours));
-        self.advance_minutes(tick, 20);
+        let _ = self.advance_minutes(tick, 20);
         if self.resting.passes == 3 {
             self.resting.passes = 0;
             self.resting.room = 0;

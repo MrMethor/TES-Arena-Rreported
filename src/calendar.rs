@@ -54,6 +54,8 @@ pub struct Calendar<'a> {
     pub interface_stale: &'a mut bool,
     /// The status effects' step is due (+2EE38, which needs the whole state).
     pub status_due: &'a mut bool,
+    /// The levels the minute's level check gained (the level-up's, `Arena::level_gained`).
+    pub levels_gained: &'a mut u8,
 }
 
 /// `+26B93` with `+26BFE`: the level an experience makes: the class's number (3276:47AE) x 30/16 a level for the first 9,
@@ -174,12 +176,16 @@ impl Calendar<'_> {
         }
         self.player.flags &= !0x100;
         let class = usize::from(self.player.record.class & 0x1F);
-        if level_reached(self.player.record.experience, class) > self.player.record.level {
-            unported("a new level (ACD.EXE+26B50, +12974)");
+        let reached = level_reached(self.player.record.experience, class);
+        if reached > self.player.record.level {
+            // +26BEA: the record's level the new one, the levels gained for +26B50.
+            *self.levels_gained = reached - self.player.record.level;
+            self.player.record.level = reached;
         }
     }
 
-    pub fn minute_event(&mut self) -> (bool, bool) {
+    /// None when a level was gained: the level-up runs before the rest (`minute_rest`).
+    pub fn minute_event(&mut self) -> Option<(bool, bool)> {
         self.auras();
         // ACD.EXE+2D734: spell effects' durations, for the player and each enemy in use.
         self.spell_timers.resize(0x40 * 9, 0);
@@ -234,7 +240,15 @@ impl Calendar<'_> {
             && self.player.flags & 0x100 != 0
         {
             self.level_check();
+            if *self.levels_gained != 0 {
+                return None;
+            }
         }
+        Some(self.minute_rest())
+    }
+
+    /// The minute's event after the level check: the fatigue, and which random encounters it rolls.
+    pub fn minute_rest(&mut self) -> (bool, bool) {
         if self.player.state & 0x20 != 0 {
             return (false, false);
         }
