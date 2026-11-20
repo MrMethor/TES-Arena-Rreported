@@ -1,0 +1,42 @@
+description = "The equipment store's shopkeeper clicked: its menu (roadmap phase 5)"
+inputs = "store.inputs"
+seconds = 670.0
+
+[from]
+session = "shop"
+tick = 90
+cycle = 5237651318
+
+[trace]
+hash = "cd3b22fc6c7bece894c0e30e6150f2cd4e971fafdd4151bad07563bb002a1f74"
+run = "c718f833ad53c3fbd63680e179871e14237924c9d1c5c78e824100df07b2ddcc"
+ticks = 18
+clockwork = "0.1.0"
+memory = "ed9675ef8a5bd92b8b63cb17c13bb6fd797aaf0f659236abefe3c3462bab6783"
+identity = "8ed7e2b26414582977cf0f2732ac1f8c32e1e59950783122c473f6d528b593c8"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells south of the shopkeeper"
+
+[edit.value]
+x = 1472
+y = 1216
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells south of the shopkeeper"
+
+[edit.value]
+x = 1472
+y = 1216
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the shopkeeper, north"
+value = 256

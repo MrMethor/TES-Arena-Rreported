@@ -14,7 +14,7 @@ use crate::movement::{Mouse, Movement, Walker};
 use crate::{Actor, Flags, Level, Player, texts, view};
 
 /// What the view's pick is for a still flat: `picked`, where the hook copies the view's record of it.
-const PICKED: u16 = 0x3D96;
+pub const PICKED: u16 = 0x3D96;
 /// The actors' records in the data segment (`actors`, DS:0AB3), the enemies' from 0C57.
 const ACTORS: u16 = 0x0AB3;
 /// The program's second data segment (3276h), which holds a locked door's texts.
@@ -656,14 +656,13 @@ pub struct Picking<'a> {
 
 impl Picking<'_> {
     /// ACD.EXE+1F4AC, in the command keys: the view's pick acted on.
-    pub fn act_on_pick(&mut self, tick: &Tick) {
+    /// True when it wasn't done with: `+1F531` runs (`Arena::npc_clicked`).
+    pub fn act_on_pick(&mut self, tick: &Tick) -> bool {
         let pick = self.view.pick;
         if pick == 0 {
-            return;
+            return false;
         }
-        if !self.pick_up(pick, tick) {
-            unported("a click on a flat or an NPC that isn't picked up (ACD.EXE+1F531)");
-        }
+        !self.pick_up(pick, tick)
     }
 
     /// ACD.EXE+2998C: the flat the view picked, within 230, picked up by its kind (the level's

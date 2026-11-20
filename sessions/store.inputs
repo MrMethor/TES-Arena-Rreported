@@ -1,0 +1,6 @@
+# From shop's end (tick 90: inside the village's equipment store, equip4.mif), a scenario's edits put the player at
+# (11, 9) facing north, two cells from the shopkeeper (the flat 801Ch at (11, 7)): a click on it (+1F531: a building
+# of kind 6, DS:869B) opens equipment_menu (+20DCE): the store's stock (+21343), the shopkeeper's greeting, and the
+# MENU OPTIONS choice box. Roadmap phase 5.
+657000:{mouse 320 70 0}
+658000:{click 320 70}

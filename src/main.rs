@@ -69,6 +69,7 @@ mod spells;
 mod startup;
 mod status;
 mod status_effects;
+mod store;
 mod template;
 mod texts;
 mod textures;
@@ -144,6 +145,9 @@ struct Arena {
     /// The piles of gold and items on the levels (`making.rs`).
     #[serde(default)]
     piles: making::Piles,
+    /// A service's screen while it is open (`store.rs`).
+    #[serde(default)]
+    store: Option<store::Store>,
     random: Random,
     clock: Clock,
     counts: Counts,
@@ -436,6 +440,8 @@ enum Modal {
     Spells,
     /// The game menu's DROP TO DOS (`menu_drop_to_dos`, ACD.EXE+259FB): its choice box's wait (`choice_wait`).
     Dropping,
+    /// A service's screens (`equipment_menu`, ACD.EXE+20DCE): MENU OPTIONS' wait (`choice_wait`).
+    Store,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -444,6 +450,9 @@ enum Modal {
 struct Rest {
     map: Option<Vec<u16>>,
     floor: Option<Vec<u16>>,
+    /// The screen was opened by the view's pick (a service's): the pass goes on after it.
+    #[serde(default)]
+    after_pick: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -787,6 +796,9 @@ struct Level {
     /// `lock_count` of them.
     locks: Vec<u8>,
     lock_count: u8,
+    /// `keeper_flat` (DS:C943, the INF's flat kind 15): a building's keeper (`+1F62F`), the wilderness's tents.
+    #[serde(default)]
+    keeper_flat: u8,
     /// `level_targets` (DS:C6E5): 64 cells (x, y) a MIF's TARG gives, `target_count` (DS:C765) of them.
     #[serde(default)]
     targets: Vec<u16>,
@@ -1866,6 +1878,7 @@ impl Arena {
             self.rest = Some(Rest {
                 map: drawn_map,
                 floor: drawn_floor,
+                after_pick: false,
             });
             return;
         }
@@ -1940,6 +1953,7 @@ impl Arena {
             Modal::Logbook => self.logbook_tick(tick),
             Modal::Spells => self.spell_list_tick(tick),
             Modal::Camp => self.camp_tick(tick),
+            Modal::Store => self.store_tick(tick),
             Modal::World => {
                 unported(
                     "a wait in a screen the port didn't open (a transplant at a screen's tick)",
@@ -1969,7 +1983,11 @@ impl Arena {
             if std::mem::take(&mut self.loaded) {
                 self.level_entered(tick);
             }
-            self.rest_of_pass(tick, rest.map, rest.floor);
+            if rest.after_pick {
+                self.after_pick(tick, rest.map, rest.floor);
+            } else {
+                self.rest_of_pass(tick, rest.map, rest.floor);
+            }
         }
     }
 
@@ -2087,6 +2105,7 @@ impl Arena {
             (Stage::Game, Modal::Logbook) => "logbook_wait",
             (Stage::Game, Modal::Spells) => "list_wait",
             (Stage::Game, Modal::Camp) => self.camp_waits_at(),
+            (Stage::Game, Modal::Store) => self.store_waits_at(),
             (Stage::Game, Modal::GameMenu) => "click",
             (Stage::Game, Modal::Dropping) => "choice_wait",
         }
@@ -2299,7 +2318,7 @@ impl Arena {
         if (clicks::ENEMIES..clicks::ACTORS_END).contains(&pick) {
             self.creature_picked(pick, tick);
         } else {
-            Picking {
+            let npc = Picking {
                 view: &mut self.view,
                 picked: &mut self.picked,
                 player: &mut self.player,
@@ -2311,7 +2330,23 @@ impl Arena {
                 movement: &mut self.movement,
             }
             .act_on_pick(tick);
+            // +1F531: a flat or an NPC the pick didn't take; a service's screen stops the pass there.
+            if npc && self.npc_clicked(tick) {
+                self.modal = Modal::Store;
+                self.rest = Some(Rest {
+                    map: drawn_map,
+                    floor: drawn_floor,
+                    after_pick: true,
+                });
+                return;
+            }
         }
+        self.after_pick(tick, drawn_map, drawn_floor);
+    }
+
+    /// The world's pass after the view's pick (`+1F4AC`'s return): the cells seen, the held keys, the game's minute,
+    /// to the wait.
+    fn after_pick(&mut self, tick: &Tick, drawn_map: Option<Vec<u16>>, drawn_floor: Option<Vec<u16>>) {
         // +049D6: the cells around the view marked seen.
         self.mark_seen();
         Commands {

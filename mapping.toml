@@ -1759,3 +1759,7 @@ at = "pile_count"
 [[map]]
 field = "piles.building"
 at = "pile_building"
+
+[[map]]
+field = "level.keeper_flat"
+at = "keeper_flat"
