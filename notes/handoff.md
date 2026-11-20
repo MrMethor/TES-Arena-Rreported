@@ -32,11 +32,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   entered and left, the streets walked (`exit`, `door`, `shop`, `shopout`, `streets` match; `notes/systems.md`, "The
   game's loop over places"). Phase 7, the wilderness (`notes/systems.md`, "The wilderness"): `gate` (the village left
   by its gate), `wild` (walked) and `wildedge` (the window moved a chunk north by an edit) match in every field. Phase
-  9, made dungeons (`src/made.rs`, "Made dungeons" in the notes): written, not yet compared; `sessions/crypt.inputs`
-  is ready for `rrc session add crypt --from gate --tick 85 --seconds 660 --inputs sessions/crypt.inputs`, with edits
-  at tick 2: `wild_window` [26, 35], `player_position` and `moved_position` (9792, 6464, z 60), `player_angle` 256
-  (grid (27, 35) is chunk 41h, WILD065.RMD, whose dungeon door is at (12, 49)). Then the shops' screens (phase 5),
-  the citizens' talk (4), the level-up's screen (6: the sessions edit the experience to none meanwhile).
+  9, made dungeons (`src/made.rs`, "Made dungeons" in the notes): `crypt` (a scenario: grid (27, 35)'s chunk 41h,
+  WILD065.RMD, its dungeon door at (12, 49) clicked) enters the made dungeon and matches but for what its entry's
+  treasure draws: `level_entered`'s dungeon path still lacks +24330, the treasure (piles at the level's TARG cells,
+  DS:0FF2 of 1Ch bytes in EMS context 6's 9030:A000; gold, potions +1D13A, magic items +1D188, plain and magic
+  weapons and armour +201C9, +201F2, +20262, +2028E with +20542, +2062D, +20822, +20971, +2080B), and +29C5C, +047D7,
+  +23ADC. Those item makers are the stores' stock's too (phase 5, "Services" in the notes). Then the shops'
+  screens (phase 5), the citizens' talk (4), the level-up's screen (6: the sessions edit the experience to none
+  meanwhile).
 - The wilderness's grid is in EMS (`wild_grid`, `EMS#1+11F000`): since Rrecreate D217 a recording that adds an item
   there runs the session (about 20 minutes for the scope); items in the data segment still record in seconds.
 - A new mapped field (`mapping.toml`) needs every scope session recorded again: `rrc record NAME` without `--run`

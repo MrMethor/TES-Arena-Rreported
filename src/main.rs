@@ -45,6 +45,7 @@ mod live;
 mod location;
 mod logbook;
 mod made;
+mod making;
 mod main_menu;
 mod menus;
 mod missiles;
@@ -140,6 +141,9 @@ struct Arena {
     /// A made dungeon: its seed and its stairs (`made.rs`).
     #[serde(default)]
     made: made::Made,
+    /// The piles of gold and items on the levels (`making.rs`).
+    #[serde(default)]
+    piles: making::Piles,
     random: Random,
     clock: Clock,
     counts: Counts,
@@ -2134,7 +2138,61 @@ impl Arena {
         self.lights_from_map();
         self.movement.accel = 0;
         self.creature_flats_marked();
-        unported("a dungeon entered: ACD.EXE+237D0, +1B8EC, +24330, +23ADC, +047D7, +0368E");
+        // +237D0: a main quest dungeon's last level, its piece of the staff (+23851).
+        if self.level.location_kind == 3
+            && u16::from(self.level.number) == crate::header_word(&self.level, 19).wrapping_sub(1)
+        {
+            let q = &self.made.quest_places;
+            let (id, province) = (self.location.id & 0x1F, self.location.province);
+            if (province == q[1] && id == q[0]) || (province == q[3] && id == q[2]) {
+                unported("a main quest dungeon's last level: its piece of the staff (ACD.EXE+23851)");
+            }
+        }
+        // +1B8EC: input_flags and player_flags & FBFFh; a job's dungeon's last level, its item (not ported).
+        self.movement.input_flags &= 0xFBFF;
+        self.player.flags &= 0xFBFF;
+        if self.player.state & 0x4000 == 0
+            && self.level.location_kind == 3
+            && u16::from(self.level.number) + 1 == crate::header_word(&self.level, 19)
+        {
+            unported("a job's item on a dungeon's last level (ACD.EXE+1B919)");
+        }
+        // DS:4C91 FFh, the level's treasure (+24330).
+        self.treasure_placed(tick);
+        self.quest_flat_cleared();
+        self.creature_floor_flats_cleared();
+        if self.location.kind == 3 && self.location.id & 0x1F == 0 && self.location.province == 4 {
+            unported("the province 4 quest dungeon's entry (ACD.EXE+0368E)");
+        }
+    }
+
+    /// `+23ADC`: in a main quest place (`location_type` 3, not province 8), the first cell (by rows of the level's
+    /// width) whose word is the flat DS:C941 (the INF's 14th kind) | 8000h none, unless it is the staff's place's
+    /// (DS:0F77's DS:80EC entry) and the place's id & 1Fh is 0 or DS:0F7D is 0.
+    fn quest_flat_cleared(&mut self) {
+        if self.location.kind != 3 || self.location.province == 8 {
+            return;
+        }
+        let flat = self.level.flat_kinds.get(13).copied().unwrap_or(0xFF);
+        let target = u16::from_le_bytes([flat, 0x80]);
+        let (width, depth) = (
+            usize::from(header_word(&self.level, 21)),
+            usize::from(header_word(&self.level, 23)),
+        );
+        let Some(map) = self.map.as_ref() else { return };
+        let found = (0..depth.min(128))
+            .find_map(|row| (0..width.min(128)).map(|x| row * 128 + x).find(|&i| map[i] == target));
+        let Some(at) = found else { return };
+        let pieces = usize::from(self.saved.engine_byte(0x0F77));
+        let staff_province = rrc_runtime::original::program().bytes(0x3BA00 + 0x80EC + pieces as u32, 1)[0];
+        if self.location.province == staff_province
+            && (self.location.id & 0x1F == 0 || self.saved.engine_byte(0x0F7D) == 0)
+        {
+            return;
+        }
+        if let Some(map) = self.map.as_mut() {
+            map[at] = 0;
+        }
     }
 
     /// `interface_redraw` (+04DD6) when DS:0D39 changed: the interface is drawn again (the presentation's, not

@@ -625,3 +625,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:05C2, the item given `+212E2`/`+21312` and sorted), `store_sell` +20F1B, `store_repair` +1DFEC, `store_steal`
   +21606; leaving it (`+20E66`) writes the stock back (the minute, the two lists' counts DS:12CF/12C6 and 13-byte
   items).
+
+## Treasure (2026-11-20; roadmap phases 6 and 9, `src/making.rs`)
+
+- A level's treasure (`+24330`, from `level_entered`'s dungeon path with DS:4C91 FFh): the piles (DS:0FF2 of them,
+  `pile_table` at EMS context 6's 9030:A000, 200 of 1Ch bytes; the one being made at DS:4BF6, kept between tries) get,
+  for up to half the level's TARG cells' tries, each kind of treasure by its chance (DS:4D5A by the place's kind
+  `+24531`: 0 a house, 1 a palace, 2 a noble's, 3 outdoors or a dungeon, 4 a crypt or a tower, 5 the wilderness):
+  gold (DS:4D22's handlers), a magic item or a potion (`+2469C`: the seed's low bit), a worn weapon or armour
+  (`+2474C`, level 16, its condition a share by DS:4D6E/4D73), a magic weapon or armour (`+247F8`), each a pile at a
+  TARG cell not taken (`+24628`, never the last), and the pile's flat (`+244F8`: the INF's `*ITEM 3` for a magic
+  weapon alone, else 4 to 6). Quirks: treasure_cap_from_page_frame (the tries' cap read from E000:4D76, the input
+  `treasure_cap`), treasure_magic_kind_leaked (the level handler's BX as the magic arms' kind).
+- The item makers: plain armour `+201C9` and weapons `+201F2` (`wake.rs`), magic ones `+20262`/`+2028E` (`+20542`,
+  `+2062D` with DS:13F0 1: a kind, then by a roll of 10 a material `+206FC`, an enchantment `+2075D`, or both
+  `+20803`; built by `+20971`/`+20822`), a potion `+1D13A`, a magic item `+1D188` (three kinds by a draw: `+1CEA6`,
+  `+1CF57` level 7 on, `+1CFF0`; built by `+1CD76`). The stores' stock (`+20166`) uses the same with DS:13F0 0 (the
+  store's own lists, `class_may_use`, the duplicates' list DS:1044): not ported.
+- The rest of a dungeon's entry: `+237D0` (the staff's piece, not ported), `+1B8EC` (input_flags and player_flags &
+  FBFFh; a job's item, not ported), `+23ADC` (a quest place's flat), `+047D7` (the floor's creature flats cleared).

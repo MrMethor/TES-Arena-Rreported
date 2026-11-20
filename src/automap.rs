@@ -329,16 +329,20 @@ impl Arena {
 
     /// `+0386F`: the level's key in the AUTOMAP file: C0000000h with `options` bit 0; else the location's type (3 for
     /// a location of kind 3 indoors), province and level number in the top byte, its id in the next, and in a
-    /// wilderness's block (`player_state` 4000h) the block's place in the low word.
+    /// wilderness's dungeon (`player_state` 4000h) the grid's chunk it was entered from in the low word.
     fn automap_key(&self) -> u32 {
         if self.shake.options & 1 != 0 {
             return 0xC000_0000;
         }
         let kind = if self.flags.world & 4 == 0 && self.level.location_kind == 3 { 3 } else { self.location.kind };
         let top = (kind << 3).wrapping_add(self.location.province) << 3 | self.level.number;
+        // +0387D: the chunk of the wilderness's grid the player left it from (DS:060C/060E's window, a chunk on where
+        // the kept view, DS:0610/0612, was past 2000h), its x low and y high.
         let low = if self.player.state & 0x4000 != 0 {
-            unported("the AUTOMAP key of a wilderness block (ACD.EXE+0387D)");
-            0
+            let k = |i: usize| self.wild.kept.get(i).copied().unwrap_or(0);
+            let x = (k(0) as u8).wrapping_add(u8::from(k(2) >= 0x2000));
+            let y = (k(1) as u8).wrapping_add(u8::from(k(3) >= 0x2000));
+            u32::from(u16::from_le_bytes([x, y]))
         } else {
             0
         };

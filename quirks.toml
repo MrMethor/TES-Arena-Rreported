@@ -310,6 +310,20 @@ shown = "exit tick 14: actors[0].angle"
 provenance = "agent"
 
 [[quirk]]
+name = "treasure_cap_from_page_frame"
+at = "ACD.EXE+2444C"
+what = "a level's treasure (+24431) stops its tries when the level's piles reach [4D76h] read with DS the page frame's segment: the byte the page frame holds at E000:4D76 (texture data, 48h in a made dungeon), not DS:4D76's half of the TARG cells"
+fix = "the cap DS:4D76: half the level's TARG cells, at least 1"
+provenance = "agent"
+
+[[quirk]]
+name = "treasure_magic_kind_leaked"
+at = "ACD.EXE+247FF"
+what = "a level's magic weapon or armour (+247F8) takes as the kind it asks for the BX its level's handler left (a dungeon's 5, a house's 5, a noble's 9, a crypt's 3, a palace's 2), and a magic weapon so asked is made at level 20 (+20262)"
+fix = "BX FFFFh: a kind drawn, at the level asked"
+provenance = "agent"
+
+[[quirk]]
 name = "wild_town_raised_walls_lost"
 at = "ACD.EXE+21AC5"
 what = "a town's raised walls (Axh, textures 33h..35h) are looked for among words of two equal bytes only (+21ABD), which none is, so they never reach the wilderness's chunks (3030h, MAP2 B0B0h)"

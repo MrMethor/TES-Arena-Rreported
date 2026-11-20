@@ -1747,3 +1747,15 @@ at = "level_targets"
 [[map]]
 field = "level.target_count"
 at = "target_count"
+
+[[map]]
+field = "piles.records"
+at = "pile_table"
+
+[[map]]
+field = "piles.count"
+at = "pile_count"
+
+[[map]]
+field = "piles.building"
+at = "pile_building"

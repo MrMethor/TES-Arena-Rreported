@@ -378,6 +378,8 @@ impl Arena {
         let at = self.player.cell;
         self.play_sound(0x15, at, tick);
         unported("a house opened: +29719");
+        self.town.greeting = 0;
+        self.games.loaded_80 = 1;
         self.building_entered();
     }
 
@@ -415,6 +417,7 @@ impl Arena {
 
     /// `+04054`'s first part: DS:0FF0 the building's song, DS:0D48 its kind, its MIF's name (`+0506D`).
     fn building_named(&mut self, song: u16, kind: u8, hash: u16) {
+        self.games.loaded_80 = 0;
         self.town.building_song = song;
         self.town.building = kind;
         let mut which = usize::from(kind);

@@ -1,0 +1,51 @@
+description = "A wilderness dungeon's door clicked: the made dungeon entered (roadmap phase 9)"
+inputs = "crypt.inputs"
+seconds = 660.0
+
+[from]
+session = "gate"
+tick = 85
+cycle = 5197892940
+
+[trace]
+hash = "faed8e1bda3a0537bdcd3b06c28908c1fec3d1b6630c40708b7f757326b2c878"
+run = "353fd555d62836e8a44fc288953b31b67b0488fb1eb9e85bd659307e26b540ed"
+ticks = 28
+clockwork = "0.1.0"
+memory = "4dcaaec09114d6928d9ca58cf349a26b325f364703eaf296d1b6cdc9710c63d5"
+identity = "f67982d427cab7921c60672b9c55c9b2cfeb93d94712bc74bac53900cc7d1b92"
+
+[[edit]]
+tick = 2
+at = "wild_window"
+note = "a scenario: the window at grid (26, 35), chunk 41h in its east quarter"
+value = [
+    26,
+    35,
+]
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of WILD065's dungeon door"
+
+[edit.value]
+x = 9792
+y = 6464
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of WILD065's dungeon door"
+
+[edit.value]
+x = 9792
+y = 6464
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the door, north"
+value = 256

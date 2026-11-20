@@ -377,9 +377,9 @@ impl Waking<'_> {
                     unported("a person's item (ACD.EXE+19097)");
                     return;
                 }
-                self.armour(level)
+                armour(self.random, level)
             } else {
-                self.weapon(level)
+                weapon(self.random, level)
             };
             // ACD.EXE+251D3: a factor (DS:4F0A) by a roll below 7 against DS:4F07's steps.
             let roll = self.random.range(0, 7) as u8;
@@ -407,88 +407,6 @@ impl Waking<'_> {
             return;
         };
         *slot = Item::from_record(&item);
-    }
-
-    /// ACD.EXE+201C9 with no kind asked for (DS:101E FFh): a piece of armour (`+202C6`, one item). Its material is
-    /// a roll of 3 (+202DA), which FFh drops for the list's first (quirk `carried_armour_plate`): plate. Its
-    /// piece a roll of 11 (`+20304`), the next while the level is under the piece's (the material's levels);
-    /// built by `+20822`: the piece, its price's 3/4 (at least 1), class 0 (armour), the material in flags'
-    /// bits 4 and 5 and at +10h, its size (+1) and condition (`+20C52`), its rating (+4: 45, 30, 15); a
-    /// shield (pieces 7 to 10, `+18E42`) its own rating (DS:86FD) and no material in its flags.
-    fn armour(&mut self, level: u8) -> [u8; ITEM] {
-        // The materials' tables (+203C3, +203E0, +203FD; +20822): the pieces' prices, least levels, sizes and
-        // rating.
-        const MATERIALS: [(u32, u32, u32, u8); 3] = [
-            (0x24F4, 0x2725, 0x252B, 0x2D),
-            (0x24E9, 0x27C7, 0x2515, 0x1E),
-            (0x24DE, 0x2877, 0x24FF, 0x0F),
-        ];
-        let rolled = self.random.range(0, 3);
-        let material = if rrc_runtime::keeps("carried_armour_plate") {
-            0
-        } else {
-            rolled
-        };
-        let (prices, levels, sizes, rating) = MATERIALS[usize::from(material)];
-        // +20304: the piece rolled, then the next until one the level reaches (no end: none past the list).
-        let mut piece = u32::from(self.random.range(0, 0x0B));
-        while level < byte(DS, levels + piece) {
-            piece += 1;
-        }
-        let price = u32::from(byte(DS, prices + piece));
-        let mut item = [0u8; ITEM];
-        item[0] = piece as u8;
-        item[0x0A..0x0E].copy_from_slice(&((price * 3) >> 2).max(1).to_le_bytes());
-        item[0x0E] = 0x40 | ((material as u8) << 4);
-        let size = word(sizes + 2 * piece);
-        item[1..3].copy_from_slice(&size.to_le_bytes());
-        // ACD.EXE+20C52: its condition.
-        let condition = match size {
-            0x80 => 0x32,
-            0x40 => 0x19,
-            _ => (size >> 8 & 0xFF) * 100,
-        };
-        item[6..8].copy_from_slice(&condition.to_le_bytes());
-        item[8..10].copy_from_slice(&condition.to_le_bytes());
-        item[0x10] = material as u8;
-        item[4] = rating;
-        if (7..=10).contains(&piece) {
-            item[4] = byte(DS, 0x86FD + piece - 7);
-            item[0x0E] &= 0xCF;
-        }
-        item
-    }
-
-    /// ACD.EXE+201F2 with no kind asked for: a weapon of a random kind (below 12h) the level allows
-    /// (DS:22E6), built from the kind's tables (ACD.EXE+20971).
-    fn weapon(&mut self, level: u8) -> [u8; ITEM] {
-        let kind = loop {
-            let kind = self.random.range(0, 0x12);
-            if level >= byte(DS, 0x22E6 + u32::from(kind)) {
-                break kind;
-            }
-        };
-        let k = u32::from(kind);
-        let mut item = [0u8; ITEM];
-        item[0x0E] = 0x40 | 0x04;
-        item[4..6].copy_from_slice(&word(0x22FB + 2 * k).to_le_bytes());
-        item[3] = byte(DS, 0x229E + k);
-        // Not magical: no material.
-        item[0x10] = 0xFF;
-        let price = (u32::from(byte(DS, 0x22D4 + k)) * 3 >> 2).max(1);
-        item[0x0A..0x0E].copy_from_slice(&price.to_le_bytes());
-        item[0] = kind as u8;
-        let size = word(0x22B0 + 2 * k);
-        item[1..3].copy_from_slice(&size.to_le_bytes());
-        // ACD.EXE+20C52: its condition.
-        let condition = match size {
-            0x80 => 0x32,
-            0x40 => 0x19,
-            _ => (size >> 8 & 0xFF) * 100,
-        };
-        item[6..8].copy_from_slice(&condition.to_le_bytes());
-        item[8..10].copy_from_slice(&condition.to_le_bytes());
-        item
     }
 
     /// ACD.EXE+25D0A: `made` creatures (one) put in their actors: where the flat was, turned to the player,
@@ -608,6 +526,88 @@ impl Waking<'_> {
         held[2..4].copy_from_slice(&offset.to_le_bytes());
         held[4..6].copy_from_slice(&item.to_le_bytes());
     }
+}
+
+/// ACD.EXE+201C9 with no kind asked for (DS:101E FFh): a piece of armour (`+202C6`, one item). Its material is
+/// a roll of 3 (+202DA), which FFh drops for the list's first (quirk `carried_armour_plate`): plate. Its
+/// piece a roll of 11 (`+20304`), the next while the level is under the piece's (the material's levels);
+/// built by `+20822`: the piece, its price's 3/4 (at least 1), class 0 (armour), the material in flags'
+/// bits 4 and 5 and at +10h, its size (+1) and condition (`+20C52`), its rating (+4: 45, 30, 15); a
+/// shield (pieces 7 to 10, `+18E42`) its own rating (DS:86FD) and no material in its flags.
+pub fn armour(random: &mut Random, level: u8) -> [u8; ITEM] {
+    // The materials' tables (+203C3, +203E0, +203FD; +20822): the pieces' prices, least levels, sizes and
+    // rating.
+    const MATERIALS: [(u32, u32, u32, u8); 3] = [
+        (0x24F4, 0x2725, 0x252B, 0x2D),
+        (0x24E9, 0x27C7, 0x2515, 0x1E),
+        (0x24DE, 0x2877, 0x24FF, 0x0F),
+    ];
+    let rolled = random.range(0, 3);
+    let material = if rrc_runtime::keeps("carried_armour_plate") {
+        0
+    } else {
+        rolled
+    };
+    let (prices, levels, sizes, rating) = MATERIALS[usize::from(material)];
+    // +20304: the piece rolled, then the next until one the level reaches (no end: none past the list).
+    let mut piece = u32::from(random.range(0, 0x0B));
+    while level < byte(DS, levels + piece) {
+        piece += 1;
+    }
+    let price = u32::from(byte(DS, prices + piece));
+    let mut item = [0u8; ITEM];
+    item[0] = piece as u8;
+    item[0x0A..0x0E].copy_from_slice(&((price * 3) >> 2).max(1).to_le_bytes());
+    item[0x0E] = 0x40 | ((material as u8) << 4);
+    let size = word(sizes + 2 * piece);
+    item[1..3].copy_from_slice(&size.to_le_bytes());
+    // ACD.EXE+20C52: its condition.
+    let condition = match size {
+        0x80 => 0x32,
+        0x40 => 0x19,
+        _ => (size >> 8 & 0xFF) * 100,
+    };
+    item[6..8].copy_from_slice(&condition.to_le_bytes());
+    item[8..10].copy_from_slice(&condition.to_le_bytes());
+    item[0x10] = material as u8;
+    item[4] = rating;
+    if (7..=10).contains(&piece) {
+        item[4] = byte(DS, 0x86FD + piece - 7);
+        item[0x0E] &= 0xCF;
+    }
+    item
+}
+
+/// ACD.EXE+201F2 with no kind asked for: a weapon of a random kind (below 12h) the level allows
+/// (DS:22E6), built from the kind's tables (ACD.EXE+20971).
+pub fn weapon(random: &mut Random, level: u8) -> [u8; ITEM] {
+    let kind = loop {
+        let kind = random.range(0, 0x12);
+        if level >= byte(DS, 0x22E6 + u32::from(kind)) {
+            break kind;
+        }
+    };
+    let k = u32::from(kind);
+    let mut item = [0u8; ITEM];
+    item[0x0E] = 0x40 | 0x04;
+    item[4..6].copy_from_slice(&word(0x22FB + 2 * k).to_le_bytes());
+    item[3] = byte(DS, 0x229E + k);
+    // Not magical: no material.
+    item[0x10] = 0xFF;
+    let price = (u32::from(byte(DS, 0x22D4 + k)) * 3 >> 2).max(1);
+    item[0x0A..0x0E].copy_from_slice(&price.to_le_bytes());
+    item[0] = kind as u8;
+    let size = word(0x22B0 + 2 * k);
+    item[1..3].copy_from_slice(&size.to_le_bytes());
+    // ACD.EXE+20C52: its condition.
+    let condition = match size {
+        0x80 => 0x32,
+        0x40 => 0x19,
+        _ => (size >> 8 & 0xFF) * 100,
+    };
+    item[6..8].copy_from_slice(&condition.to_le_bytes());
+    item[8..10].copy_from_slice(&condition.to_le_bytes());
+    item
 }
 
 /// An item record's bytes (DS:13DA while it is built).

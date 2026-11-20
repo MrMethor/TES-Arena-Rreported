@@ -207,3 +207,12 @@ registers = [
 provenance = "agent"
 confidence = 0.9
 evidence = "AIL's API dispatcher: each stub (+10C13 on) loads its function number into AX and jumps here; BX the driver's handle; numbers as AIL 2.14's AIL.INC (97h register a sequence, AAh start, ABh stop, B1h volume...)"
+
+[[input]]
+name = "treasure_cap"
+at = "MEM+E4D76"
+size = 1
+part = "what the page frame holds at E000:4D76 under EMS context 6 (page 19h: the level's textures, loaded by the presentation's code)"
+read_at = ["ACD.EXE+2444C"]
+provenance = "agent:claude-opus-5-5"
+evidence = "+24431 compares the level's piles with [4D76h] while DS is the page frame's segment (DS:9030), so it reads E000:4D76 (crypt tick 15: 48h, among 47h/48h texels), not DS:4D76; quirk treasure_cap_from_page_frame"
