@@ -1763,3 +1763,7 @@ at = "pile_building"
 [[map]]
 field = "level.keeper_flat"
 at = "keeper_flat"
+
+[[map]]
+field = "player.gold"
+at = "player_gold"

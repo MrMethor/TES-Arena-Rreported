@@ -564,6 +564,9 @@ struct Player {
     cell: u16,
     /// `week_bonus`: added to the chance to hit an NPC; cleared each week.
     week_bonus: u16,
+    /// `player_gold` (DS:05C2): the gold carried.
+    #[serde(default)]
+    gold: u32,
     /// `player_state`: 0x20, no fatigue.
     state: u16,
     /// `player_keys`: the keys carried, C5h an empty slot.

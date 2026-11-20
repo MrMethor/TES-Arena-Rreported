@@ -89,6 +89,7 @@ const fn game(path: &'static str, at: usize, ty: &'static str) -> Field {
 /// floor after it.
 const FIELDS: &[Field] = &[
     engine("player.record", 0x0000, "creature"),
+    engine("player.gold", 0x041E, "u32"),
     engine("player.week_bonus", 0x0422, "u16"),
     engine("player.state", 0x0424, "u16"),
     engine("player.flags", 0x0426, "u16"),

@@ -406,3 +406,4 @@ EMS#1+6A000	pile_table	5600	u8[5600]	agent:claude-opus-5-5	0.8	the piles of gold
 ACD.EXE+3C9F2	pile_count	1	u8	agent:claude-opus-5-5	0.8	DS:0FF2: how many records pile_table holds (200 at most: +24330 makes none at C8h)
 ACD.EXE+405F6	pile_building	28	u8[28]	agent:claude-opus-5-5	0.7	DS:4BF6..4C11: the pile +24330 is making, a pile_table record, kept between tries (a gold pile carries the item bytes the last one left)
 ACD.EXE+48343	keeper_flat	1	u8	agent:claude-opus-5-5	0.7	DS:C943: the INF's flat kind 15 (read_inf's kinds from DS:C934): a building's keeper, whose click runs the building's service (+1F62F); in the wilderness the tents and haystacks that are dungeons (+1F73C)
+ACD.EXE+3BFC2	player_gold	4	u32	agent:claude-opus-5-5	0.8	DS:05C2, just past player_record: the gold carried; the stores take a price from it (+210E1, +19C51), the sheet shows it (+16D9C: Gold left)

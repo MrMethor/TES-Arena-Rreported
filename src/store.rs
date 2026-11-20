@@ -19,7 +19,49 @@ const TAVERN: u8 = 4;
 const TEMPLE: u8 = 5;
 const GUILD: u8 = 7;
 const EQUIPMENT: u8 = 6;
+/// BUY OPTIONS (DS:8AD5), its letters (DS:8AE5, "WA") and its options (DS:8AE8).
+const BUY_TITLE: u16 = 0x8AD5;
+const BUY_LETTERS: u16 = 0x8AE5;
+const BUY_OPTIONS: u16 = 0x8AE8;
+/// The store's lists' spec (`+17074` kinds 1 and 2: popup3.img or popup4.img, DS:50B0).
+const STORE_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x50B0 };
+/// The haggle's row of buttons (`+17941`): x 59h to E1h, y 7Fh to 8Bh, each a third (to 88h, B5h, E1h).
+const ROW: [u16; 4] = [0x59, 0xE1, 0x7F, 0x8B];
+/// The holidays' entries (DS:3353, 6 bytes a holiday): +2 the weapons' price factor, +3 the armour's (`+163AB`).
+const HOLIDAYS: u32 = 0x3BA00 + 0x3353;
 
+/// Where a service's screens wait.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Wait {
+    /// MENU OPTIONS (`choice_wait`).
+    #[default]
+    Menu,
+    /// BUY OPTIONS (`choice_wait`).
+    BuyOptions,
+    /// The weapons' or the armour's list (`list_wait`).
+    List,
+    /// The keeper's offer, its row of buttons (`row_wait`).
+    Offer,
+    /// The deal's confirmation, its row (`row_wait`).
+    Deal,
+}
+
+impl Wait {
+    fn sync(self) -> &'static str {
+        match self {
+            Wait::Menu | Wait::BuyOptions => "choice_wait",
+            Wait::List => "list_wait",
+            Wait::Offer | Wait::Deal => "row_wait",
+        }
+    }
+}
+
+/// What a poll of a wait did.
+enum Polled {
+    Again,
+    To(Wait),
+    Closed,
+}
 /// A service's screen while it is open: the port's own, unmapped.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Store {
@@ -35,6 +77,25 @@ pub struct Store {
     pub armour: Vec<crate::making::Record>,
     /// The `re` file's entries (DS:76E3, 5 of 18h bytes: the items left to repair), as read.
     pub repairs: Vec<u8>,
+    /// Where its screens wait.
+    #[serde(default)]
+    pub wait: Wait,
+    /// Buying: the weapons' list (DS:12DE), the record chosen (DS:13C8) and the price offered (DS:65A3).
+    #[serde(default)]
+    pub weapons_list: bool,
+    #[serde(default)]
+    pub chosen: u16,
+    #[serde(default)]
+    pub price: u32,
+    /// DS:13C9: 1 on the service's holiday (`+1638A`), else FFh.
+    #[serde(default)]
+    pub holiday: bool,
+    /// The store's list box's own rows and thumb (its spec DS:50B0, unmapped), and `button_flags` as `+17074`
+    /// found it (kept and 0 while the list runs).
+    #[serde(default)]
+    pub list: crate::listbox::ListBox,
+    #[serde(default)]
+    pub button_flags: u8,
 }
 
 /// The stock's file names (`+214E2`, DS:8B09 and DS:8B18): the seed in decimal, its first two characters `eq` (the
@@ -79,10 +140,20 @@ fn menu_box() -> ChoiceBox {
     ChoiceBox::in_program(MENU_TITLE, MENU_LETTERS, MENU_OPTIONS, STORE_CLIP, crate::interface::MARBLE)
 }
 
+/// BUY OPTIONS' choice box (+214C9), in the same font and tiles.
+fn buy_box() -> ChoiceBox {
+    ChoiceBox::in_program(BUY_TITLE, BUY_LETTERS, BUY_OPTIONS, STORE_CLIP, crate::interface::MARBLE)
+}
+
+/// The list's rows' height: DS:102E's font's (the interface's, which `store_buy` makes current).
+fn list_row() -> u8 {
+    crate::interface::Font::named(crate::interface::TEENY_FONT).byte(0)
+}
+
 /// `+21454`: a stock's file read back (past its minute): the armour's count and records, then the weapons'.
 fn stock_read(file: &[u8]) -> (Vec<crate::making::Record>, Vec<crate::making::Record>) {
     let mut at = 4;
-    let mut list = |at: &mut usize| {
+    let list = |at: &mut usize| {
         let n = usize::from(file.get(*at).copied().unwrap_or(0));
         *at += 1;
         let records: Vec<crate::making::Record> = (0..n)
@@ -168,7 +239,6 @@ impl Arena {
             let entry = rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h), 1);
             entry[0] == EQUIPMENT
         });
-        self.resting.room = if holiday { 1 } else { 0xFF };
         // +214E2: the seed the door's place (its low byte halved), as the town's list of stores (+157F1) has it.
         let door = self.town.door;
         let seed = u32::from(u16::from_le_bytes([(door as u8) >> 1, (door >> 8) as u8]));
@@ -187,7 +257,11 @@ impl Arena {
         let margins = stock_margins(&mut self.random, EQUIPMENT, level);
         let (weapons, armour) = match fresh {
             Some(f) => stock_read(f),
-            None => crate::making::stock(&mut self.random, level, self.player.record.class & 0x1F),
+            None => {
+                // +20166: DS:13C8 (`rest_room`, shared) FFh.
+                self.resting.room = 0xFF;
+                crate::making::stock(&mut self.random, level, self.player.record.class & 0x1F)
+            }
         };
         self.random.seed = kept;
         self.store = Some(Store {
@@ -198,12 +272,14 @@ impl Arena {
             weapons,
             armour,
             repairs,
+            holiday,
+            ..Default::default()
         });
     }
 
     /// The sync point of a service's screen's wait.
     pub(crate) fn store_waits_at(&self) -> &'static str {
-        "choice_wait"
+        self.store.as_ref().map_or("choice_wait", |s| s.wait.sync())
     }
 
     /// A tick at the store's wait. True when it closed.
@@ -215,35 +291,252 @@ impl Arena {
         self.store_menu_poll(tick, false)
     }
 
-    /// MENU OPTIONS' poll, from its wait on (as the rest's camp box): reached in the pass (`arrived`), it is the
-    /// next tick if the hit counts. True when the store closed.
+    /// The store's screens from their wait on (as the rest's camp box): reached in the pass (`arrived`), a wait is
+    /// the next tick if the hit counts; else polled, and on. True when the store closed.
     fn store_menu_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
-        let (mut polled, mut passed) = (0u64, 0u64);
+        let (mut polled, mut passed) = ([0u64; 5], [0u64; 5]);
         loop {
+            let Some(wait) = self.store.as_ref().map(|s| s.wait) else { return true };
+            let w = wait as usize;
             if arrived {
-                if self.arrives("choice_wait", tick, polled, passed) {
+                if self.arrives(wait.sync(), tick, polled[w], passed[w]) {
                     return false;
                 }
-                passed += 1;
+                passed[w] += 1;
             }
-            polled += 1;
-            if let Some(choice) = self.choice_poll(tick, &menu_box()) {
-                match choice {
-                    // Esc or Exit: the store closed.
-                    None | Some(4) => {
-                        self.store_closed();
-                        return true;
-                    }
-                    Some(i) => {
-                        let what = ["store_buy +210E1", "store_sell +20F1B", "store_repair +1DFEC", "store_steal +21606"];
-                        unported(&format!("the store's {} (ACD.EXE)", what[i.min(3)]));
-                        self.store_closed();
-                        return true;
+            polled[w] += 1;
+            let next = match wait {
+                Wait::Menu => match self.choice_poll(tick, &menu_box()) {
+                    None => Polled::Again,
+                    Some(choice) => self.menu_chosen(tick, choice),
+                },
+                Wait::BuyOptions => match self.choice_poll(tick, &buy_box()) {
+                    None => Polled::Again,
+                    Some(choice) => self.buy_option(tick, choice),
+                },
+                Wait::List => match self.store_list_poll(tick) {
+                    None => Polled::Again,
+                    Some(row) => self.buy_chosen(tick, row),
+                },
+                Wait::Offer => match self.row_poll(tick) {
+                    None => Polled::Again,
+                    Some(button) => self.offer_answered(tick, button),
+                },
+                Wait::Deal => match self.row_poll(tick) {
+                    None => Polled::Again,
+                    Some(button) => self.deal_answered(tick, button),
+                },
+            };
+            match next {
+                Polled::Again => {}
+                Polled::To(to) => {
+                    if let Some(s) = &mut self.store {
+                        s.wait = to;
                     }
                 }
+                Polled::Closed => return true,
             }
             arrived = true;
         }
+    }
+
+    /// MENU OPTIONS answered: Esc or Exit closes the store; Buy (`store_buy`); the others not ported (closing).
+    fn menu_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> Polled {
+        match choice {
+            None | Some(4) => {
+                self.store_closed();
+                Polled::Closed
+            }
+            Some(0) => self.store_buy(tick),
+            Some(i) => {
+                let what = ["store_sell +20F1B", "store_repair +1DFEC", "store_steal +21606"];
+                unported(&format!("the store's {} (ACD.EXE)", what[(i - 1).min(2)]));
+                self.store_closed();
+                Polled::Closed
+            }
+        }
+    }
+
+    /// Back to MENU OPTIONS (`+20DF9`: its box again).
+    fn menu_again(&mut self, tick: &Tick) -> Polled {
+        self.mouse.update(&mut self.movement.buttons, tick);
+        if !self.open_choice(tick, &menu_box()) {
+            self.store_closed();
+            return Polled::Closed;
+        }
+        Polled::To(Wait::Menu)
+    }
+
+    /// `store_buy` (+210E1): no room in the inventory (`+177F5`: the 40 slots' flags 40h), its message box
+    /// (DS:19DE, `+1730C`) and back; else with both lists BUY OPTIONS (`+214C9`), with one its list.
+    fn store_buy(&mut self, tick: &Tick) -> Polled {
+        if self.player.record.items.iter().all(|i| i.flags & 0x40 != 0) {
+            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            return self.menu_again(tick);
+        }
+        let Some(s) = &self.store else { return Polled::Closed };
+        match (s.armour.is_empty(), s.weapons.is_empty()) {
+            (true, _) => self.buy_list(tick, true),
+            (false, true) => self.buy_list(tick, false),
+            _ => {
+                if !self.open_choice(tick, &buy_box()) {
+                    return self.menu_again(tick);
+                }
+                Polled::To(Wait::BuyOptions)
+            }
+        }
+    }
+
+    /// BUY OPTIONS answered: cancelled, back (`+17900`, `+21294`); Weapon or Armor, its list.
+    fn buy_option(&mut self, tick: &Tick, choice: crate::choice::Choice) -> Polled {
+        match choice {
+            None => self.menu_again(tick),
+            Some(i) => self.buy_list(tick, i == 0),
+        }
+    }
+
+    /// The weapons' (`+20A82`) or the armour's (`+20B44`) list in `+17074` (kind 1 or 2, DS:50B0), its rows the stock's.
+    fn buy_list(&mut self, tick: &Tick, weapons: bool) -> Polled {
+        let Some(s) = &mut self.store else { return Polled::Closed };
+        s.weapons_list = weapons;
+        let count = if weapons { s.weapons.len() } else { s.armour.len() } as u16;
+        // +17074: button_flags kept and 0; the store's list its own (swapped in while it runs).
+        s.button_flags = self.buttons.flags;
+        self.buttons.flags = 0;
+        std::mem::swap(&mut self.list, &mut s.list);
+        self.list.texts = Vec::new();
+        self.list.font = crate::interface::TEENY_FONT;
+        self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
+        self.open_list(tick, STORE_LIST, count, list_row());
+        self.store_list_swapped();
+        Polled::To(Wait::List)
+    }
+
+    /// The store's list's own state and the class list's (mapped) swapped.
+    fn store_list_swapped(&mut self) {
+        if let Some(s) = &mut self.store {
+            std::mem::swap(&mut self.list, &mut s.list);
+        }
+    }
+
+    /// One round of the store's list (its own state swapped in for it).
+    fn store_list_poll(&mut self, tick: &Tick) -> Option<u16> {
+        self.store_list_swapped();
+        let row = self.list_poll(tick, STORE_LIST, list_row());
+        self.store_list_swapped();
+        row
+    }
+
+    /// The list's row chosen (one at or past the count the last, `+172C9`), none back to the menu; else the
+    /// record and its price (on the service's holiday its factor, `+163AB`), and the haggle (+19960): the keeper's
+    /// offer (`+19ECC`: its text, `+19D3D`'s draw of 3, and the row).
+    fn buy_chosen(&mut self, tick: &Tick, row: u16) -> Polled {
+        let Some(s) = &mut self.store else { return Polled::Closed };
+        // +17074's end: button_flags as it was.
+        self.buttons.flags = s.button_flags;
+        let list = if s.weapons_list { &s.weapons } else { &s.armour };
+        if row == crate::listbox::NONE || list.is_empty() {
+            return self.menu_again(tick);
+        }
+        let row = row.min(list.len() as u16 - 1);
+        let r = list[usize::from(row)];
+        let mut price = u32::from_le_bytes([r[7], r[8], r[9], r[10]]);
+        // DS:13C8 (`rest_room`, shared) the row chosen.
+        self.resting.room = row as u8;
+        if s.holiday {
+            let h = crate::places::holiday(self.clock.minutes).unwrap_or(0);
+            let factor = rrc_runtime::original::program()
+                .bytes(HOLIDAYS + 6 * u32::from(h) + if s.weapons_list { 2 } else { 3 }, 1)[0];
+            price = price.wrapping_mul(u32::from(factor)) >> 2;
+            if price == 0 && factor != 0 {
+                price = 1;
+            }
+        }
+        if price > 0xFDE8 {
+            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
+        }
+        let Some(s) = &mut self.store else { return Polled::Closed };
+        s.chosen = row;
+        s.price = price;
+        unported("the keeper's name and texts (ACD.EXE+1214B, +19D3D: equip.dat), the presentation's");
+        self.random.range(0, 3);
+        self.row_opened(tick);
+        Polled::To(Wait::Offer)
+    }
+
+    /// The keeper's offer answered (`+19ECC`): YES takes it (`+19C89`), then the deal (`+19F1E`: its text, a draw,
+    /// the row); NO at a price of 1 or CANCEL, none (`+19BFB`); NO otherwise a counter offer (not ported: none).
+    fn offer_answered(&mut self, tick: &Tick, button: u16) -> Polled {
+        match button {
+            0 => {
+                self.random.range(0, 3);
+                self.row_opened(tick);
+                Polled::To(Wait::Deal)
+            }
+            1 if self.store.as_ref().is_some_and(|s| s.price != 1) => {
+                unported("a counter offer typed in the haggle (ACD.EXE+19A29: +167C8 with DS:13D3 2)");
+                self.menu_again(tick)
+            }
+            _ => self.menu_again(tick),
+        }
+    }
+
+    /// The deal answered: YES, the item weighed (`+212A1`, `+166D9`: past the strength's limit, none), the gold
+    /// (DS:05C2) checked (too little: its message DS:198C, none) and taken, the record taken from the stock if it is
+    /// magic (`+212E2`, `+21312`), the item built into the inventory's first free slot (`+20CAC`, `+20C9A`) and the
+    /// inventory sorted; else none. Back to the menu.
+    fn deal_answered(&mut self, tick: &Tick, button: u16) -> Polled {
+        if button != 0 {
+            return self.menu_again(tick);
+        }
+        let Some(s) = self.store.clone() else { return Polled::Closed };
+        let list = if s.weapons_list { &s.weapons } else { &s.armour };
+        let Some(record) = list.get(usize::from(s.chosen)).copied() else { return self.menu_again(tick) };
+        let mut choice = crate::making::Choice::from_record(&record);
+        if self.player.gold < s.price {
+            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            return self.menu_again(tick);
+        }
+        unported("the bought item's weight against the strength's limit (ACD.EXE+166D9)");
+        self.player.gold -= s.price;
+        if record[1] == 1
+            && let Some(st) = &mut self.store
+        {
+            let list = if st.weapons_list { &mut st.weapons } else { &mut st.armour };
+            list.remove(usize::from(s.chosen));
+        }
+        // +20971 or +20822 build the item from the record with DS:1391 the price paid.
+        choice.set_price(s.price);
+        let item = choice.item();
+        if let Some(slot) = self.player.record.items.iter_mut().find(|i| i.flags & 0x40 == 0) {
+            *slot = crate::Item::from_record(&item);
+        }
+        self.items_sort();
+        self.menu_again(tick)
+    }
+
+    /// `+17941`'s set-up: the buttons let go twice (`wait_buttons_up`), the screen.
+    fn row_opened(&mut self, tick: &Tick) {
+        let _ = self.release_buttons(tick, 0xFF);
+    }
+
+    /// One round of `+17941` (`row_wait`): update_mouse; a button down on the row picks its third by x.
+    fn row_poll(&mut self, tick: &Tick) -> Option<u16> {
+        self.mouse.update(&mut self.movement.buttons, tick);
+        if self.movement.buttons == 0 {
+            return None;
+        }
+        let (x, y) = (self.mouse.x, self.mouse.y);
+        if !(ROW[0]..=ROW[1]).contains(&x) || !(ROW[2]..=ROW[3]).contains(&y) {
+            return None;
+        }
+        let mut edge = 0x88;
+        let mut button = 0;
+        while x > edge && button < 3 {
+            edge += 0x2D;
+            button += 1;
+        }
+        Some(button)
     }
 
     /// `+20E46`: the stock written back (`+20E66`: not ported yet), DS:137F and DS:13C9 FFh, the clip and the screen
@@ -268,7 +561,6 @@ impl Arena {
             }
         }
         self.store = None;
-        self.resting.room = 0xFF;
         self.interface.stale = true;
     }
 }

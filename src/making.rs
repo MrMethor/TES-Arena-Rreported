@@ -111,6 +111,11 @@ impl Choice {
         }
     }
 
+    /// DS:1391 as the item is built: the price its 3/4 are the item's.
+    pub fn set_price(&mut self, price: u32) {
+        self.price = price;
+    }
+
     /// The item it builds (`+20971` or `+20822`).
     pub fn item(&self) -> Item {
         if self.weapon { weapon_built(self) } else { armour_built(self) }
@@ -771,6 +776,8 @@ impl Arena {
             if level < 3 {
                 return false;
             }
+            // +1D188: DS:13C8 (`rest_room`, shared) its BL, FFh.
+            self.resting.room = 0xFF;
             match magic_item(&mut self.random, level, 0xFF) {
                 Some(item) => item,
                 None => return false,

@@ -1,6 +1,8 @@
-# From store's end (tick 18: the village's equipment store, MENU OPTIONS waiting): B (store_buy +210E1), W (BUY
+# From store's tick 16 (the village's equipment store, the player before its keeper): the keeper clicked (MENU
+# OPTIONS), B (store_buy +210E1), W (BUY
 # OPTIONS: Weapon, +214C9), Enter held on the weapons' list's first line (the Dagger, +17074's list_wait), then what
 # the price's question asks. Roadmap phase 5.
+658000:{click 320 70}
 660000:{keydown b}
 660300:{keyup b}
 662000:{keydown w}
