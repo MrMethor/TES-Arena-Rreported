@@ -1,0 +1,13 @@
+# From store's tick 16 (the village's equipment store, the player before its keeper, a shortsword its only item):
+# the keeper clicked (MENU OPTIONS), S (store_sell +20F1B): the inventory's list (+2174E, +17074 kind 0Bh:
+# list_wait), Enter held on its first line, the keeper's offer (the haggle buying, +1233C) YES and the deal YES.
+# Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown s}
+660300:{keyup s}
+663000:{keydown enter}
+663300:{keyup enter}
+665000:{mouse 224 133 0}
+665500:{click 224 133}
+667000:{mouse 224 133 0}
+667500:{click 224 133}

@@ -579,8 +579,8 @@ impl Arena {
 
     /// `+1F4C6`, in the command keys: the view's pick is an enemy. Within a cell (`+20042`), a spell that waits is thrown
     /// at it: a touch spell's blood on it (`+027E5`) and its effects (`+29D6D`). Else its name in the status line; and a
-    /// dead one in reach (`+2998C`, +29B3D) gives what it had.
-    pub(crate) fn creature_picked(&mut self, pick: u16, tick: &Tick) {
+    /// dead one in reach (`+2998C`, +29B3D) gives what it had. True when its list waits.
+    pub(crate) fn creature_picked(&mut self, pick: u16, tick: &Tick) -> bool {
         let actor = usize::from((pick - 0x0AB3) / 0x1C);
         let (x, y, data) = {
             let a = &self.actors[actor];
@@ -595,7 +595,7 @@ impl Arena {
         let (short, long) = if a <= b { (a, b) } else { (b, a) };
         if (short >> 2) + long <= 1 && self.weapon.blocked != 0 {
             self.spell_touched(actor, tick);
-            return;
+            return false;
         }
         let name = self
             .creatures
@@ -624,8 +624,9 @@ impl Arena {
                         .gone_state
                         .wrapping_add(self.level.flat_base as u8))
         {
-            unported("a creature's body clicked (ACD.EXE+29B6A)");
+            return self.body_clicked(actor, tick);
         }
+        false
     }
 
     /// `spell_thrown` with a target (+29D6D).

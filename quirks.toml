@@ -172,6 +172,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "logbook compares"
 
 [[quirk]]
+name = "loot_potion_stack_kept"
+at = "ACD.EXE+24CB1"
+what = "a body's potion taken (+24CB1): the player gets a copy of the whole stack, and item_remove (+191EB) leaves the body the stack less one while its count isn't below 0: potions are doubled"
+fix = "the body's potion stack removed whole as it is taken"
+provenance = "agent"
+
+[[quirk]]
 name = "made_blocks_locks_and_texts_unplaced"
 at = "ACD.EXE+02AA2"
 what = "a made dungeon's blocks (+02A73) append their LOCK and TRIG entries as the block's MIF gives them, its own cells (0..31), not moved to where the block is put as TARG's are: every block's locks and texts land on the first block's cells"

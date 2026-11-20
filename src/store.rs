@@ -23,8 +23,18 @@ const EQUIPMENT: u8 = 6;
 const BUY_TITLE: u16 = 0x8AD5;
 const BUY_LETTERS: u16 = 0x8AE5;
 const BUY_OPTIONS: u16 = 0x8AE8;
-/// The store's lists' spec (`+17074` kinds 1 and 2: popup3.img or popup4.img, DS:50B0).
+/// The store's lists' spec (`+17074` kinds 1 and 2: popup3.img or popup4.img, DS:50B0); the inventory's to sell
+/// (kind 0Bh, DS:5006).
 const STORE_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x50B0 };
+const SELL_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x5006 };
+/// The prices `+215B8` reads for a magic item sold into the stock: the weapons' (DS:22D4) and their enchantments'
+/// (DS:23F7), the armour's (DS:24F4) and theirs (DS:2623), by the kind and the enchantment; the materials' factors
+/// (DS:2882, a word each, over 4).
+const WEAPON_PRICES: u32 = 0x3BA00 + 0x22D4;
+const WEAPON_MAGIC_PRICES: u32 = 0x3BA00 + 0x23F7;
+const ARMOUR_PRICES: u32 = 0x3BA00 + 0x24F4;
+const ARMOUR_MAGIC_PRICES: u32 = 0x3BA00 + 0x2623;
+const MATERIAL_FACTORS: u32 = 0x3BA00 + 0x2882;
 /// The haggle's row of buttons (`+17941`): x 59h to E1h, y 7Fh to 8Bh, each a third (to 88h, B5h, E1h).
 const ROW: [u16; 4] = [0x59, 0xE1, 0x7F, 0x8B];
 /// The holidays' entries (DS:3353, 6 bytes a holiday): +2 the weapons' price factor, +3 the armour's (`+163AB`).
@@ -96,6 +106,12 @@ pub struct Store {
     pub list: crate::listbox::ListBox,
     #[serde(default)]
     pub button_flags: u8,
+    /// Selling (`store_sell`): the list is the inventory's, the haggle the keeper's buying; DS:8A70 a potion's or a
+    /// category 2 item's value.
+    #[serde(default)]
+    pub selling: bool,
+    #[serde(default)]
+    pub sold_value: u32,
 }
 
 /// The stock's file names (`+214E2`, DS:8B09 and DS:8B18): the seed in decimal, its first two characters `eq` (the
@@ -316,6 +332,7 @@ impl Arena {
                 },
                 Wait::List => match self.store_list_poll(tick) {
                     None => Polled::Again,
+                    Some(row) if self.store.as_ref().is_some_and(|s| s.selling) => self.sell_chosen(tick, row),
                     Some(row) => self.buy_chosen(tick, row),
                 },
                 Wait::Offer => match self.row_poll(tick) {
@@ -348,17 +365,181 @@ impl Arena {
                 Polled::Closed
             }
             Some(0) => self.store_buy(tick),
+            Some(1) => self.store_sell(tick),
             Some(i) => {
-                let what = ["store_sell +20F1B", "store_repair +1DFEC", "store_steal +21606"];
-                unported(&format!("the store's {} (ACD.EXE)", what[(i - 1).min(2)]));
+                let what = ["store_repair +1DFEC", "store_steal +21606"];
+                unported(&format!("the store's {} (ACD.EXE)", what[(i - 2).min(1)]));
                 self.store_closed();
                 Polled::Closed
             }
         }
     }
 
+    /// `store_sell` (+20F1B): the bar kept (`+178CC`) and the gold shown in it (`+16D9C`: the presentation's); the
+    /// inventory's list (`+2174E`): the items present, in order up to the first that isn't; none, DS:19C5's message in
+    /// the bar (`+16671`) and back; else their names in `+17074` (kind 0Bh, DS:5006's list).
+    fn store_sell(&mut self, tick: &Tick) -> Polled {
+        let count =
+            self.player.record.items.iter().take(0x28).take_while(|i| i.flags & 0x40 != 0).count() as u16;
+        if count == 0 {
+            self.bar_message(tick);
+            return self.menu_again(tick);
+        }
+        let Some(s) = &mut self.store else { return Polled::Closed };
+        s.selling = true;
+        s.button_flags = self.buttons.flags;
+        self.buttons.flags = 0;
+        std::mem::swap(&mut self.list, &mut s.list);
+        self.list.texts = Vec::new();
+        self.list.font = crate::interface::TEENY_FONT;
+        self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
+        unported("the inventory's names in the store's list (ACD.EXE+2174E: item_name, +21529), the presentation's");
+        self.open_list(tick, SELL_LIST, count, list_row());
+        self.store_list_swapped();
+        Polled::To(Wait::List)
+    }
+
+    /// `+16671`: a message in the store's bar (DS:102E's font, at 23h, 91h in C0h), its polls until a button is down
+    /// (the pointer drawn, the presentation's), then `+17900`: the bar back, the buttons let go.
+    fn bar_message(&mut self, tick: &Tick) {
+        unported("a message in the store's bar (ACD.EXE+16671), the presentation's");
+        loop {
+            self.mouse.update(&mut self.movement.buttons, tick);
+            if self.movement.buttons != 0 {
+                break;
+            }
+            if tick.inputs.read_out("ACD.EXE+09017") {
+                unported("the store's bar message's wait read out (ACD.EXE+16691; live: taken as answered)");
+                break;
+            }
+        }
+        self.buttons_let_go(tick);
+    }
+
+    /// The inventory's row chosen (`+2174E`'s end, DS:13C8): none, `+17900` and back. An item of a kind from 80h, or
+    /// one not a potion whose condition is 0, can't be sold (DS:1A0D in the bar); a worn one asks first (`+20FFC`, not
+    /// ported). Its value: a potion 100 if it has a price, over 4 (DS:8A70); category 2 its price over 4 (DS:8A70);
+    /// else its price times its condition over the condition's most; at least 1 (DS:1391). Then the haggle, the
+    /// keeper buying (`+1233C`: `+19960` with DH 4): the offer, its text (a draw of 3) and the row.
+    fn sell_chosen(&mut self, tick: &Tick, row: u16) -> Polled {
+        let Some(s) = &mut self.store else { return Polled::Closed };
+        self.buttons.flags = s.button_flags;
+        s.selling = false;
+        let count =
+            self.player.record.items.iter().take(0x28).take_while(|i| i.flags & 0x40 != 0).count() as u16;
+        if row == crate::listbox::NONE || count == 0 {
+            self.buttons_let_go(tick);
+            return self.menu_again(tick);
+        }
+        let row = row.min(count - 1);
+        self.resting.room = row as u8;
+        let item = self.player.record.items[usize::from(row)].clone();
+        let category = crate::items::category(&item);
+        if item.kind >= 0x80 || (category != 3 && item.condition == 0) {
+            self.bar_message(tick);
+            return self.menu_again(tick);
+        }
+        if category != 3 && item.flags & 0x80 != 0 {
+            unported("selling a worn item: its question (ACD.EXE+20FFC, +11B4E)");
+            return self.menu_again(tick);
+        }
+        let value = match category {
+            3 | 2 => {
+                let v = if category == 3 && item.price != 0 { 100 } else { item.price } >> 2;
+                if let Some(s) = &mut self.store {
+                    s.sold_value = v;
+                }
+                v
+            }
+            _ => {
+                if item.max_condition == 0 {
+                    unported("an item sold whose condition's most is 0: a division by zero (ACD.EXE+20F96)");
+                    return self.menu_again(tick);
+                }
+                (u64::from(item.condition) * u64::from(item.price) / u64::from(item.max_condition)) as u32
+            }
+        };
+        let value = value.max(1);
+        if value > 0xFDE8 {
+            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
+        }
+        let Some(s) = &mut self.store else { return Polled::Closed };
+        s.selling = true;
+        s.chosen = row;
+        s.price = value;
+        unported("the keeper's name and texts selling (ACD.EXE+1233C: +157F1, +1214B, +19D3D), the presentation's");
+        self.random.range(0, 3);
+        self.row_opened(tick);
+        Polled::To(Wait::Offer)
+    }
+
+    /// The sale (`+20FAE` on): the item no longer present (& BFh), a worn one's weapon type again (`weapon_type_set`),
+    /// the gold more by the price agreed (DS:65B8, the price the text showed); a magic item not a potion nor of category
+    /// 2 into the stock (`+21542`, `+20D66`, `+2102C`); the item removed (`item_remove`).
+    fn sold(&mut self) {
+        let Some(s) = self.store.clone() else { return };
+        let index = usize::from(s.chosen);
+        let Some(item) = self.player.record.items.get_mut(index) else { return };
+        item.flags &= 0xBF;
+        let item = item.clone();
+        if item.flags & 0x80 != 0 {
+            self.weapon_type();
+        }
+        self.player.gold = self.player.gold.wrapping_add(s.price);
+        let category = crate::items::category(&item);
+        if category != 2 && category != 3 && item.flags & 1 != 0 {
+            self.sold_into_stock(&item, category);
+        }
+        self.item_remove(index);
+    }
+
+    /// `+21542`: the stock's price: the kind's (`+215B8`, the weapons' or the armour's table) times the material's
+    /// factor over 4 where it has one, plus the enchantment's; `+20D66`: its record (magic, a weapon, the material,
+    /// the kind, the enchantment and its two bytes); `+2102C`: appended to its list, which is sorted by price.
+    fn sold_into_stock(&mut self, item: &crate::Item, category: u8) {
+        let program = rrc_runtime::original::program();
+        let weapon = category != 0;
+        let (prices, magic_prices) =
+            if weapon { (WEAPON_PRICES, WEAPON_MAGIC_PRICES) } else { (ARMOUR_PRICES, ARMOUR_MAGIC_PRICES) };
+        let mut price = u32::from(program.bytes(prices + u32::from(item.kind), 1)[0]);
+        if item.material != 0xFF {
+            let at = MATERIAL_FACTORS + 2 * u32::from(item.material);
+            let factor = u16::from_le_bytes([program.bytes(at, 2)[0], program.bytes(at + 1, 1)[0]]);
+            price = (u32::from(factor) * price & 0xFFFF) >> 2;
+        }
+        if item.magic != 0xFF {
+            let at = magic_prices + 2 * u32::from(item.magic);
+            let bytes = program.bytes(at, 2);
+            price = u32::from(u16::from_le_bytes([bytes[0], bytes[1]])) + (price & 0xFFFF);
+        } else if item.material == 0xFF {
+            // +215FF: neither, EAX is still the kind (a magic item has one or the other: never met).
+            price = u32::from(item.kind);
+        }
+        let mut record = [0u8; 13];
+        record[1] = 1;
+        record[2] = u8::from(weapon);
+        record[4] = item.material;
+        record[5] = item.kind;
+        record[6] = item.magic;
+        record[7..11].copy_from_slice(&price.to_le_bytes());
+        record[11] = item.magic_attribute;
+        record[12] = item.magic_amount;
+        let Some(s) = &mut self.store else { return };
+        if weapon {
+            s.weapons_list = false;
+            s.weapons.push(record);
+            crate::making::price_sorted(&mut s.weapons);
+        } else {
+            s.armour.push(record);
+            crate::making::price_sorted(&mut s.armour);
+        }
+    }
+
     /// Back to MENU OPTIONS (`+20DF9`: its box again).
     fn menu_again(&mut self, tick: &Tick) -> Polled {
+        if let Some(s) = &mut self.store {
+            s.selling = false;
+        }
         self.mouse.update(&mut self.movement.buttons, tick);
         if !self.open_choice(tick, &menu_box()) {
             self.store_closed();
@@ -421,8 +602,9 @@ impl Arena {
 
     /// One round of the store's list (its own state swapped in for it).
     fn store_list_poll(&mut self, tick: &Tick) -> Option<u16> {
+        let spec = if self.store.as_ref().is_some_and(|s| s.selling) { SELL_LIST } else { STORE_LIST };
         self.store_list_swapped();
-        let row = self.list_poll(tick, STORE_LIST, list_row());
+        let row = self.list_poll(tick, spec, list_row());
         self.store_list_swapped();
         row
     }
@@ -487,6 +669,13 @@ impl Arena {
     /// inventory sorted; else none. Back to the menu.
     fn deal_answered(&mut self, tick: &Tick, button: u16) -> Polled {
         if button != 0 {
+            return self.menu_again(tick);
+        }
+        if self.store.as_ref().is_some_and(|s| s.selling) {
+            self.sold();
+            if let Some(s) = &mut self.store {
+                s.selling = false;
+            }
             return self.menu_again(tick);
         }
         let Some(s) = self.store.clone() else { return Polled::Closed };

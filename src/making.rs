@@ -599,7 +599,7 @@ impl Default for Piles {
 impl Arena {
     /// `+24531`: the treasure's kind of the place: the wilderness 5; outdoors or not in a building 3; a palace 1, a
     /// noble's 2, a crypt or a tower 4, else 0.
-    fn treasure_kind(&self) -> u8 {
+    pub(crate) fn treasure_kind(&self) -> u8 {
         if self.flags.world2 & 0x200 != 0 {
             5
         } else if self.flags.world & 4 != 0 || self.level.location_kind != 4 {

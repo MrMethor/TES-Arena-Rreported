@@ -45,6 +45,7 @@ mod live;
 mod location;
 mod logbook;
 mod levelup;
+mod loot;
 mod made;
 mod making;
 mod main_menu;
@@ -152,6 +153,9 @@ struct Arena {
     /// A new level's screen while it runs, and the levels a minute's check gained (`levelup.rs`).
     #[serde(default)]
     level_up: Option<levelup::LevelUp>,
+    /// A body's list while it waits (`loot.rs`).
+    #[serde(default)]
+    loot: Option<loot::Loot>,
     #[serde(default)]
     levels_gained: u8,
     random: Random,
@@ -450,6 +454,8 @@ enum Modal {
     Store,
     /// A new level's attributes' screen (`+12974`): its buttons' wait (`button_wait`).
     LevelUp,
+    /// A body's items' list (`+24E2F`'s `+17070`): its wait (`list_wait`).
+    Loot,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -660,6 +666,9 @@ pub struct Creature {
     magic: u16,
     max_magic: u16,
     items: Vec<Item>,
+    /// +407h: the gold a body gives (`+24A78`).
+    #[serde(default)]
+    gold: u16,
     /// Its spells, for a monster that casts.
     spells: u8,
     experience: u32,
@@ -685,6 +694,11 @@ pub struct Item {
     low: u8,
     high: u8,
     condition: u16,
+    /// +8: the condition's most; +0Ah: the price (what selling it is worth, `store_sell`).
+    #[serde(default)]
+    max_condition: u16,
+    #[serde(default)]
+    price: u32,
     flags: u8,
     /// +0Fh: a magic item's effect (FFh none); +11h, the amount it changes; +12h, the attribute it changes (FFh
     /// none: with +11h C1h, `player_flags` | 1000h).
@@ -707,6 +721,8 @@ impl Item {
             low: b[4],
             high: b[5],
             condition: u16::from_le_bytes([b[6], b[7]]),
+            max_condition: u16::from_le_bytes([b[8], b[9]]),
+            price: u32::from_le_bytes([b[10], b[11], b[12], b[13]]),
             flags: b[14],
             magic: b[15],
             material: b[16],
@@ -1997,6 +2013,7 @@ impl Arena {
             Modal::Spells => self.spell_list_tick(tick),
             Modal::Camp => self.camp_tick(tick),
             Modal::Store => self.store_tick(tick),
+            Modal::Loot => self.loot_tick(tick),
             Modal::LevelUp => self.level_up_tick(tick),
             Modal::World => {
                 unported(
@@ -2108,6 +2125,16 @@ impl Arena {
         }
     }
 
+    /// A screen of buttons' poll (`+077EC`), the pointer left in the buffer (`Drawn::PointerKept`); a run kept as its
+    /// last, as `pointer_polled`'s.
+    pub(crate) fn pointer_kept(&mut self) {
+        let (x, y) = (self.mouse.x, self.mouse.y);
+        match self.drawn.last_mut() {
+            Some(drawn::Drawn::PointerKept(px, py)) => (*px, *py) = (x, y),
+            _ => self.drawn.push(drawn::Drawn::PointerKept(x, y)),
+        }
+    }
+
     /// `+16937`: the buffer dissolved to the screen, unless `player_flags` & 2 (F4's pixelation off).
     pub(crate) fn dissolve(&mut self) {
         if self.player.flags & 2 == 0 {
@@ -2153,6 +2180,7 @@ impl Arena {
             (Stage::Game, Modal::Spells) => "list_wait",
             (Stage::Game, Modal::Camp) => self.camp_waits_at(),
             (Stage::Game, Modal::Store) => self.store_waits_at(),
+            (Stage::Game, Modal::Loot) => "list_wait",
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
             (Stage::Game, Modal::Dropping) => "choice_wait",
@@ -2364,9 +2392,21 @@ impl Arena {
         // What the view's pick is acted on (ACD.EXE+1F4AC).
         let pick = self.view.pick;
         if (clicks::ENEMIES..clicks::ACTORS_END).contains(&pick) {
-            self.creature_picked(pick, tick);
+            // A body's list stops the pass there.
+            if self.creature_picked(pick, tick) {
+                self.modal = Modal::Loot;
+                self.rest = Some(Rest {
+                    map: drawn_map,
+                    floor: drawn_floor,
+                    after_pick: true,
+                    after_level_up: false,
+                });
+                return;
+            }
         } else {
+            let mut pile = None;
             let npc = Picking {
+                pile: &mut pile,
                 view: &mut self.view,
                 picked: &mut self.picked,
                 player: &mut self.player,
@@ -2378,6 +2418,19 @@ impl Arena {
                 movement: &mut self.movement,
             }
             .act_on_pick(tick);
+            // +29B1C: a pile's list stops the pass there.
+            if let Some((kind, cell)) = pile
+                && self.pile_clicked(kind, cell, tick)
+            {
+                self.modal = Modal::Loot;
+                self.rest = Some(Rest {
+                    map: drawn_map,
+                    floor: drawn_floor,
+                    after_pick: true,
+                    after_level_up: false,
+                });
+                return;
+            }
             // +1F531: a flat or an NPC the pick didn't take; a service's screen stops the pass there.
             if npc && self.npc_clicked(tick) {
                 self.modal = Modal::Store;
@@ -3510,6 +3563,7 @@ impl Screen {
                 | Modal::Sheet
                 | Modal::Automap
                 | Modal::LevelUp
+                | Modal::Loot
         ) {
             self.records(scene.drawn, frame);
             return;
@@ -3889,9 +3943,16 @@ impl Screen {
                     k.put_back(&mut self.buffer);
                 }
             }
-            // +077EC: taken off where it was, drawn at the mouse into the buffer (what is under it kept: a copy of
-            // the buffer before `+0541E` takes it off, a message box's, shows it), the buffer copied.
+            // +05454 draws nothing while the pointer is drawn (one a screen of buttons kept in the buffer): the first
+            // poll copies it and its +0541E takes it off; the polls after draw at the mouse (a run kept as its last).
             Drawn::PointerPoll(x, y) => {
+                self.screen_pointer
+                    .take_off_from(&mut self.buffer, &mut frame.pixels);
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                self.screen_pointer.draw_on(&mut frame.pixels, *x, *y);
+            }
+            // +077EC: taken off where it was, drawn at the mouse into the buffer (what is under it kept), copied.
+            Drawn::PointerKept(x, y) => {
                 self.screen_pointer
                     .put_on(&mut self.buffer, &mut frame.pixels, (*x, *y), true);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);

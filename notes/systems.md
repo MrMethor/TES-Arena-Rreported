@@ -653,9 +653,20 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   then +19F1E's deal (the text again, YES); NO a counter-offer typed (DS:13D3 2, the editor, `+052F2`), weighed
   against the offer with draws (+16EE7); then gold (DS:05C2) less the price, the item given (+212E2, +21312) and
   sorted. In `buy` the dagger (1 gp) is bought: gold 152 to 151.
-- `store_sell` (+20F1B): the inventory's list (+2174E), an item of 80h on refused (DS:1A0D), its value (category 3:
-  100 if priced; 2: the price / 4; else the price times its condition over its most), the haggle selling (+1233C),
-  gold added, a magic one into the stock (+21542, +20D66, +2102C), the item removed (`item_remove`).
+- `store_sell` (+20F1B, session `sell`, ported): the inventory's list (+2174E: the items present up to the first that
+  isn't, in `+17074` kind 0Bh, DS:5006's list; none, DS:19C5 in the bar, +16671), an item of 80h on or of condition 0
+  refused (DS:1A0D), a worn one asked first (+20FFC, not ported), its value (category 3: 100 if priced; 2: the price /
+  4, DS:8A70; else the price times its condition over its most, both the item's +0Ah and +8, now in `types.toml`),
+  at least 1 (DS:1391), the haggle the keeper buying (+1233C: +19960 with DH 4, the same draw of 3 and rows), gold
+  more by the price the text showed (DS:65B8), a magic one into the stock (+21542: the kind's price from DS:22D4 or
+  DS:24F4 by the material's factor, plus the enchantment's from DS:23F7 or DS:2623; +20D66's record; +2102C appended
+  and sorted), the item removed (`item_remove`). In `sell` the shortsword (300 of 300, price 3) goes for 3: gold 152
+  to 155.
+- `store_repair` (+1DFEC) and `store_steal` (+21606), read, not ported: repair keeps up to 5 items (the `re` file's
+  entries DS:76E3, 18h bytes: in use, the minute it is ready, the item) with its own offer screen (+1E17B: +1E5E9,
+  +1E5D4's options at DS:775B); steal rolls the chance (+16D39: the store's level, agility and luck, the class's
+  DS:2A3E) and gives a random stock record built (+2164C, DS:13EF 1), or the guards (+03F6E, +03EBE) and the keepers
+  gone from the map (+050B9, DS:191D 1).
 - `tavern_menu` (+1D27C): DS:137F 4; MENU OPTIONS (DS:723C, letters BGSRE): Buy Drinks (+1D4C3), Get a Room
   (+1D5CB), Sneak into a Room (+1D5D9), Rumors (+1D68C), Exit; with a room had (DS:12BE or DS:12BC) only BRE (DS:72B8).
   Its close +1D3D1.
@@ -679,9 +690,36 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   character made in the same run the level-up's page isn't drawn (a drawing slip: the buttons work the same).
   Closed: & FBh, the buttons let go; points left, the box DS:3E17 and the round again. The end puts the screen back
   (+0A6B5: black, the screen, copied, the palette faded back).
-- A screen's poll draws the pointer into the buffer (`+077EC`, what is under it kept), so a message box's copies
-  show it until `+0541E` takes it off: the presentation does the same now.
+- A screen of buttons' poll draws the pointer into the buffer (`+077EC`, what is under it kept: `Drawn::PointerKept`),
+  so a message box's copies show it until `+0541E` takes it off. A choice box's, a list's and a screen of regions'
+  poll draws it (`+05454`), copies and takes it off (`+0541E`); `+05458` draws nothing while one is drawn, so their
+  first poll shows the kept one and takes it off (`Drawn::PointerPoll`).
 - The session spends the points (the strength's second arrow click isn't taken by the original either), presses
   Done with one left (the box), spends it and ends: every field, sound and the screen's frames match; the world's
   frames after it differ by the town's view (the floor half and the second layer's walls, `world_flags` & 4, not
   ported: roadmap phase 11).
+
+## Loot (2026-11-20; roadmap phase 6, `src/loot.rs`)
+
+- A body clicked within reach (`+29B6A`, from the enemy's pick: no flag 4000h, its state C5h or the gone flat's):
+  a creature holding its cell's item (`held_items`, DS:0622) lets it go: item 7Bh its text on the player's cell,
+  else the text none and the key given (`+19456` AH 3, `+248C5`). Else `+19456` (`+248B3`) with AH 0 (a monster: AL
+  its +4) or 1 (a person: its +5): `+24658` keeps DS:12BC..12C2 and clears DS:4BF6; `+24A78`: the body's gold (+407h,
+  now the creature type's `gold`) to the player's and "You have found %u gold pieces!!" (DS:4CFA); DS:4BF4 1 then 0
+  at once (+24AC1, +24AC7), so with no items "The %s has nothing usable." (DS:4C70) follows the gold too (changes
+  nothing the game does). `+24E2F`: its items present (40 from +6Eh, up to the first not present) in `+17070`'s list
+  (kind 0Bh, DS:5006's spec, `list_wait`), each taken (`+24CB1`: the first free place, the weight `+166D5` not
+  ported, the copy, `items_sort`, then `item_remove` on the body's record: a potion one fewer and kept while its count
+  isn't below 0, the player having had the whole stack: quirk `loot_potion_stack_kept`), until none is left listed.
+- A pile's flat (`flat_kinds` other than 1, 11, 12; a treasure's, 8, too: its `+23873` in a quest's dungeon not
+  ported; a chest's, 7, not ported) clicked: `+29B1C`, `+19456` AH 0Fh with its cell; the staff's piece (kind 13,
+  `+248E6`) not ported; `+24B1A` finds the level's records at the cell (none: `+24330` makes them, not ported);
+  `+24967` lists those of the place's treasure kind (`+24531`), each first made right (`+245AD`: no gold and no
+  price, gold 0Fh) and named (`+24482`); none, "There is nothing usable left here." (DS:4CD7). A row taken
+  (`+24BB3`: the row-th record at the cell of the level among DS:0FF2, `+24C12`): its gold to the player's, else its
+  item (a potion with one of its class not flagged 2 carried one more of that, `+18EF4`), the cell's flat gone with
+  its last row (`+24AE9`), the record out of the table (`+1780D`) and DS:0FF2 one less; then listed again.
+- Shown: the body's path by `t-8` and `t-53` (the rat's body clicked: "The Rat has nothing usable."), every field,
+  frame and sound. The pile's is ported from the code but no session reaches it yet: a scenario before the crypt's
+  pile at (38, 25) shows no flat there (the piles `+24330` places as a level is entered are map words, which become
+  actors only as a level is loaded: a session needs a level entered again, or a treasure flat of the level's own).

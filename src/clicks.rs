@@ -652,6 +652,8 @@ pub struct Picking<'a> {
     pub floor: &'a mut [u16],
     pub mouse: &'a mut Mouse,
     pub movement: &'a mut Movement,
+    /// A pile's flat picked (`+29B1C`): its kind and its cell, for `Arena::pile_clicked`.
+    pub pile: &'a mut Option<(u8, u16)>,
 }
 
 impl Picking<'_> {
@@ -688,15 +690,21 @@ impl Picking<'_> {
         }
         let kinds = &self.level.flat_kinds;
         let kind = (u16::from(self.picked.state).wrapping_sub(self.level.flat_base)) as u8;
-        if kind == kinds[8] || kind == kinds[7] {
-            unported("a treasure or a chest (ACD.EXE+299C5, ACD.EXE+299D5: ACD.EXE+23873)");
+        if kind == kinds[7] {
+            unported("a chest (ACD.EXE+299D5: +23873, the lock +0414E)");
             return true;
+        }
+        if kind == kinds[8] && self.level.location_kind == 3 {
+            unported("a treasure in a quest's dungeon (ACD.EXE+23873: its item, +1EA80)");
         }
         if kind == kinds[11] || kind == kinds[12] || !kinds.contains(&kind) {
             return false;
         }
         if kind != kinds[1] {
-            unported("another kind of flat picked (ACD.EXE+29B1C)");
+            // +29B1C: `+19456` with AH 0Fh, the flat's kind and its cell.
+            let x = (self.picked.x >> 7) as u8;
+            let cell = (self.picked.y >> 7) << 8 | u16::from(x.wrapping_add(x));
+            *self.pile = Some((kind, cell));
             return true;
         }
         // ACD.EXE+29AD0: an item on a cell with a text, the flat's cell's (ACD.EXE+29BF2): `+` its number.

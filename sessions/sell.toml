@@ -1,0 +1,16 @@
+description = "The shortsword sold in the village's equipment store (roadmap phase 5)"
+inputs = "sell.inputs"
+seconds = 672.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "697de0453ee665cfe228c7b3a04e3330946541bdabff9db36b8d4984a2180877"
+run = "6ca65560b16294357e8b41e6a3dbd14ec1b22018464d66a26e26fc8dc4160772"
+ticks = 12
+clockwork = "0.1.0"
+memory = "de715ab558e01cdff31a9fc02e04d69ff39701268590dabeac2f95caa23c1c61"
+identity = "9f416cc2a5d3515b5799b9f57b9ca32fae4270f2b83c5eef61e0dc5d6cf0aa14"
