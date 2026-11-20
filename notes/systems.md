@@ -719,7 +719,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+24BB3`: the row-th record at the cell of the level among DS:0FF2, `+24C12`): its gold to the player's, else its
   item (a potion with one of its class not flagged 2 carried one more of that, `+18EF4`), the cell's flat gone with
   its last row (`+24AE9`), the record out of the table (`+1780D`) and DS:0FF2 one less; then listed again.
+- `+24967`'s listing copies each of the 200 records to DS:4BF6 in turn (the 200th stays there), and `+245AD` makes
+  the copy right, never the table; `+24BB3` copies the record taken there, made right again.
 - Shown: the body's path by `t-8` and `t-53` (the rat's body clicked: "The Rat has nothing usable."), every field,
-  frame and sound. The pile's is ported from the code but no session reaches it yet: a scenario before the crypt's
-  pile at (38, 25) shows no flat there (the piles `+24330` places as a level is entered are map words, which become
-  actors only as a level is loaded: a session needs a level entered again, or a treasure flat of the level's own).
+  frame and sound; the pile's by `pile` (from crypt's end, the player at (38, 24) facing +y, angle 0: 512 is a turn;
+  the pile's 37 gold and its weapon taken, gold 152 to 189, DS:0FF2 25 to 23): every field but the crypt's
+  `view.flat_look` and `picked.frame` that follows it.

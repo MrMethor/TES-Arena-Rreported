@@ -56,6 +56,15 @@ fn list_row() -> u8 {
     crate::interface::Font::named(crate::interface::TEENY_FONT).byte(0)
 }
 
+/// `+245AD` on a pile record's copy: no gold, no item (+7 FFh) and no item's price: its gold 0Fh.
+fn made_right(r: &mut [u8]) {
+    let gold = u16::from_le_bytes([r[5], r[6]]);
+    let price = u32::from_le_bytes([r[0x13], r[0x14], r[0x15], r[0x16]]);
+    if gold == 0xFFFF && r[7] == 0xFF && price == 0 {
+        r[5..7].copy_from_slice(&0x0Fu16.to_le_bytes());
+    }
+}
+
 /// A pile record's cell.
 fn pile_cell(r: &[u8]) -> u16 {
     u16::from_le_bytes([r[2], r[3]])
@@ -84,6 +93,7 @@ impl Arena {
         let index = usize::from(self.actors[actor].data / 1054);
         // +248B3's +24658: DS:12BC the creature's +4 or +5, DS:12BD 0 or 1, DS:12BE its record; DS:4BF6 cleared,
         // DS:4BF4 0. +24A78: the gold.
+        self.piles.building.fill(0);
         let gold = self
             .creatures
             .as_mut()
@@ -229,6 +239,8 @@ impl Arena {
     /// (`flat_kinds[13]`, DS:C941) not ported; else the cell's piles: with none of the level there (`+24B1A`),
     /// `+24330` makes them as it is clicked (not ported); then listed (`pile_items`). True when the list waits.
     pub(crate) fn pile_clicked(&mut self, kind: u8, cell: u16, tick: &Tick) -> bool {
+        // +24658: DS:12BC the kind, DS:12BD 0Fh, DS:12C0 the cell; DS:4BF6 cleared, DS:4BF4 0.
+        self.piles.building.fill(0);
         if self.level.flat_kinds.get(13) == Some(&kind) {
             unported("the staff's piece found (ACD.EXE+248E6: +24F24, the vision)");
             return false;
@@ -242,23 +254,25 @@ impl Arena {
         self.pile_items(cell, tick)
     }
 
-    /// `+24967`: among the 200 records, the level's at the cell of the place's treasure kind (`+24531`), each made
-    /// right (`+245AD`: no gold, no item's price, its gold 0Fh) and named (`+24482`, the presentation's); none, "There
-    /// is nothing usable left here." (`+24A56`); else listed (`+17070` kind 0Bh, DS:4D79 their count). True when the
-    /// list waits.
+    /// `+24967`: each of the 200 records copied to DS:4BF6 in turn (the last's stays there), those of the level at the
+    /// cell of the place's treasure kind (`+24531`) counted and named (`+24482`, the presentation's, after `+245AD`
+    /// on the copy); none, "There is nothing usable left here." (`+24A56`); else listed (`+17070` kind 0Bh, DS:4D79
+    /// their count). True when the list waits.
     fn pile_items(&mut self, cell: u16, tick: &Tick) -> bool {
         let (number, kind) = (self.level.number, self.treasure_kind());
-        let mut count = 0u8;
-        for r in self.piles.records.chunks_exact_mut(PILE).take(PILES) {
-            if r[4] == number && r[1] == kind && pile_cell(r) == cell {
-                let gold = u16::from_le_bytes([r[5], r[6]]);
-                let price = u32::from_le_bytes([r[0x13], r[0x14], r[0x15], r[0x16]]);
-                if gold == 0xFFFF && r[7] == 0xFF && price == 0 {
-                    r[5..7].copy_from_slice(&0x0Fu16.to_le_bytes());
-                }
-                count = count.wrapping_add(1);
-            }
+        let count = self
+            .piles
+            .records
+            .chunks_exact(PILE)
+            .take(PILES)
+            .filter(|r| r[4] == number && r[1] == kind && pile_cell(r) == cell)
+            .count() as u8;
+        let last = (PILES - 1) * PILE;
+        let mut copy = self.piles.records[last..last + PILE].to_vec();
+        if copy[4] == number && copy[1] == kind && pile_cell(&copy) == cell {
+            made_right(&mut copy);
         }
+        self.piles.building.copy_from_slice(&copy);
         if count == 0 {
             self.loot_message(tick, NOTHING_LEFT);
             return false;
@@ -291,6 +305,10 @@ impl Arena {
         };
         self.resting.room = index as u8;
         let record: Vec<u8> = self.piles.records[index * PILE..index * PILE + PILE].to_vec();
+        // +24BFB: the record copied to DS:4BF6, and made right there (+24A12's +245AD).
+        let mut record = record;
+        made_right(&mut record);
+        self.piles.building.copy_from_slice(&record);
         let wild = self.flags.world2 & 0x200 != 0;
         if wild {
             unported("a pile taken in the wilderness (ACD.EXE+24C2E: DS:13DA's item)");

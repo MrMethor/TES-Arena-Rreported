@@ -1,0 +1,10 @@
+# From crypt's end (tick 28: the crypt's first level, its treasure placed: at (38, 25) a pile of 37 gold and a
+# weapon), a scenario puts the player at (38, 24) facing it, the pile's flat a cell ahead: a click on it (+29B1C,
+# +19456 with AH 0Fh: +24967's list, list_wait), Enter held on the first row (the gold), the list again, Enter on
+# the weapon. Roadmap phase 6.
+662000:{mouse 320 112 0}
+663000:{click 320 112}
+666000:{keydown enter}
+666300:{keyup enter}
+669000:{keydown enter}
+669300:{keyup enter}
