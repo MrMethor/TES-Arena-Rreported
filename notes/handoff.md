@@ -34,12 +34,24 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   by its gate), `wild` (walked) and `wildedge` (the window moved a chunk north by an edit) match in every field. Phase
   9, made dungeons (`src/made.rs`): `crypt` (a wilderness dungeon's door clicked) matches but `view.flat_look`;
   its treasure (`src/making.rs`: +24330, the item makers) matches. Phase 5 began (`src/store.rs`): `store` (the
-  keeper clicked, MENU OPTIONS) and `buy` (B, Weapon, the Dagger, YES, YES: 1 gp) match; the stock is drawn and
-  kept in its `eq` file. Next in the store: Sell (+20F1B), Repair (+1DFEC), sTeal (+21606), a counter offer
-  (+19A29: the editor with DS:13D3 2), the weight's check (+166D9); then the tavern (+1D27C), the temple (+1DB98),
-  the mages' guild (+1C07E); the citizens' talk (phase 4: +1F70E), the level-up's screen (6: the sessions edit the
-  experience to none meanwhile). A session that starts inside a screen can't be compared (the port can't open a
-  screen from a transplant): start it before the screen opens.
+  keeper clicked, MENU OPTIONS), `buy` (B, Weapon, the Dagger, YES, YES: 1 gp) and `sell` (the shortsword for 3)
+  match; the stock is drawn and kept in its `eq` file. Phase 6: `levelup` (the first new level, its screen, points
+  spent, Done) matches; loot (`src/loot.rs`): a body (`t-8`, `t-53`) and a pile (`pile`) match. Phase 3: `tavern`
+  (a tavern entered) matches; inside, the keeper first offers a job (quests, phase 10).
+- Next, in this order (2026-11-20): the town's lists of its buildings (`+157FF`: the taverns DS:1AB5/1387, the
+  others DS:1004/1389, DS:1008/138B, DS:138D; the stores' stock seed is "taken as found" without it), then the
+  day's jobs (`+1AC98`, as a town is entered: its own seed from the BIOS ticks, `+09D60`, the game's random state
+  restored after; the tavern's jobs DS:0DCA, 4 of 29h, made by DS:6DCC's makers, `+1B70F`...; the palace's DS:0E6E,
+  4 of 34h, by DS:6CC4's), then the keeper's offer (`+1A85E`: `+1AA63`, `+1B680`, `+1B5D6`), then the tavern's
+  menu (`+1D27C`: a room, `+1D691`: the list, the days typed, the haggle with DH 3; drinks, rumors) and its room's
+  rest (`rest.rs`' tavern notes). The scenario for it is set aside in the scratchpad (`room`: from tavern's end at
+  (13, 12) facing -y, the keeper at (13, 10), a click at (320, 90)). Still in the store: Repair (+1DFEC), sTeal
+  (+21606), a counter offer (+19A29), the weight's check (+166D9), a worn item sold (+20FFC).
+- Scenario traps: a turn is 512 (angle 0 faces +y, 128 +x, 256 -y, 384 -x); a wall's click measures from the faced
+  cell's corner (within 220: approach a door from -x or -y, as `shop` and `tavern` do); a click low in the view is
+  the walk-back zone; PowerShell strips the quotes of a JSON argument to a native program (edit sessions from bash).
+  A session that starts inside a screen can't be compared (the port can't open a screen from a transplant): start
+  it before the screen opens.
 - The wilderness's grid is in EMS (`wild_grid`, `EMS#1+11F000`): since Rrecreate D217 a recording that adds an item
   there runs the session (about 20 minutes for the scope); items in the data segment still record in seconds.
 - A new mapped field (`mapping.toml`) needs every scope session recorded again: `rrc record NAME` without `--run`
