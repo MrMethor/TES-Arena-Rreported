@@ -184,6 +184,16 @@ impl Arena {
                 self.saved.set_engine_byte(at, 0);
             }
         }
+        // +13E21: the palaces' jobs (DS:0E6E, A4h bytes), then with SI set where DI was meant (DS:0DCA) DS:0F12 on
+        // for D0h: the palaces' whole, the jobs' day (DS:0FC8), the way back and the door clicked (DS:0FCE..0FD3);
+        // the taverns' jobs an earlier game of the run made stay (quirk `new_game_tavern_jobs_kept`).
+        self.jobs.palace.fill(0);
+        self.jobs.day = 0;
+        self.town.back = vec![0; 2];
+        self.town.door = 0;
+        if !rrc_runtime::keeps("new_game_tavern_jobs_kept") {
+            self.jobs.tavern.fill(0);
+        }
         // +1EC67.
         self.saved.set_engine_byte(0x0AB2, 0xFF);
         for at in 0x0FDD..0x0FF0 {

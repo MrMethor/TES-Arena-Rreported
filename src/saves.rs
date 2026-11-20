@@ -104,6 +104,9 @@ const FIELDS: &[Field] = &[
     engine("made.stairs", 0x0444, "u8[20]"),
     engine("made.seed", 0x0458, "u32"),
     engine("made.quest_places", 0x0E3E, "u8[4]"),
+    engine("jobs.tavern", 0x0C26, "u8[164]"),
+    engine("jobs.palace", 0x0CCA, "u8[208]"),
+    engine("jobs.day", 0x0E24, "u16"),
     engine("piles.count", 0x0E4E, "u8"),
     // The EMS page frame's EA000h block: the piles' table (context 6's 9030:A000).
     engine("piles.records", 0x2F3F, "u8[5600]"),

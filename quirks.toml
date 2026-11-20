@@ -186,6 +186,13 @@ fix = "each LOCK's and TRIG's cell moved by the block's place (its column and ro
 provenance = "agent"
 
 [[quirk]]
+name = "new_game_tavern_jobs_kept"
+at = "ACD.EXE+13DD8"
+what = "a new character's start clears the jobs with SI set where DI was meant (+13E2E): its second fill clears DS:0F12..0FE1 again, after the palaces' jobs, and the taverns' jobs (DS:0DCA) an earlier game of the run made stay, taken ones included"
+fix = "the taverns' jobs cleared as the palaces' are"
+provenance = "agent"
+
+[[quirk]]
 name = "pilfer_cancel_tests_other_flags"
 at = "ACD.EXE+256AF"
 what = "+256AF, which ends pilfering (player_flags bit 0) and its text, tests player_flags against FFFEh, every bit but pilfering's: pilfering alone isn't ended, and with any other flag (8 the sessions' player has) the status text is cleared though nothing was pilfered"
