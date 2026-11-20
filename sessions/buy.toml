@@ -1,0 +1,16 @@
+description = "A weapon bought in the village's equipment store (roadmap phase 5)"
+inputs = "buy.inputs"
+seconds = 676.0
+
+[from]
+session = "store"
+tick = 18
+cycle = 5267206421
+
+[trace]
+hash = "9a08b1311a8a406a6fa6344bacae9040e64ba05e0230df42ae6737b4483f4054"
+run = "9c130e5fcba382be9d00b4a598efd7449c2d8642489e175035802535ece696a6"
+ticks = 12
+clockwork = "0.1.0"
+memory = "f6855d0635495d33ac1fcdd35141bc3e8635fec59f803fb020349e3a0c9eb666"
+identity = "824771666000ac5bad1185b439cb4d34aac44ca8e2b8e8d0e55659628ef9b180"

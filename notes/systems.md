@@ -644,3 +644,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   store's own lists, `class_may_use`, the duplicates' list DS:1044): not ported.
 - The rest of a dungeon's entry: `+237D0` (the staff's piece, not ported), `+1B8EC` (input_flags and player_flags &
   FBFFh; a job's item, not ported), `+23ADC` (a quest place's flat), `+047D7` (the floor's creature flats cleared).
+- `store_buy` (+210E1, session `buy`): the inventory's room (+177F5), BUY OPTIONS (DS:8AD5, Weapon or Armor, +214C9) when
+  the stock has both, the list (+20A82 or +20B44's lines, +17074: `list_wait`, Enter held picks), the record and its
+  price (holiday: +163AB), then the haggle (+19960, DS:65A1 1 buying): the offer from the price and the margins
+  (DS:13CA, DS:13CB, the player's personality DS:01D3 through +17447), the keeper's text (+19D3D: a variant drawn
+  with random_word, from equip.dat; `%n` its name, `%mm` the price, which writes DS:65B8) and the buttons (+19ECC:
+  +167C8 with DS:13D3 1, the row YES/NO/CANCEL at x 59h-E1h, y 7Fh-8Bh: `row_wait` +17951); YES takes the offer,
+  then +19F1E's deal (the text again, YES); NO a counter-offer typed (DS:13D3 2, the editor, `+052F2`), weighed
+  against the offer with draws (+16EE7); then gold (DS:05C2) less the price, the item given (+212E2, +21312) and
+  sorted. In `buy` the dagger (1 gp) is bought: gold 152 to 151.

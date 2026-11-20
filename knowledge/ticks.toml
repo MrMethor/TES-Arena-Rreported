@@ -114,6 +114,24 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the list box's loop (+31C30, from +17074: the classes' list, the spells', the load screen's...): +31C4A its poll, +31DC4 the click on its arrows, bar or list (DS:B7F6's handlers) and the keys (key_down 48h, 50h, 49h, 51h), the screen, two retraces (+06BDE), again; button_flags & 1 ends it"
 
 [[sync]]
+name = "row_wait"
+at = "ACD.EXE+17951"
+when_changed = [
+    "mouse",
+    "key_down",
+    "key_queue",
+]
+provenance = "agent:claude-opus-5-5"
+evidence = "+17941's loop (from +167C8 with DS:13D3 1: the haggle's price, +19ECC): +17951 its poll: update_mouse, the keys (+2F501), the screen; a left button (move_buttons) on the row x 59h-E1h, y 7Fh-8Bh picks one of three by x (to 88h, B5h, E1h), else again"
+
+[[sync]]
+name = "page_wait"
+at = "ACD.EXE+16837"
+when_changed = ["mouse"]
+provenance = "agent:claude-opus-5-5"
+evidence = "+167C8's loop between a text's pages (+16818: the page's mark at (11Dh, A9h), then from +16837: update_mouse, the pointer, the screen, again until move_buttons): the keeper's long texts in the stores' haggle (+19ECC)"
+
+[[sync]]
 name = "region_wait"
 at = "ACD.EXE+315C9"
 when_changed = [
