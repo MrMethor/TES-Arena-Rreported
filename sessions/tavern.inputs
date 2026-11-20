@@ -1,0 +1,7 @@
+# From exit's end (tick 31: the village Neugrad Watch), set by a scenario's edits at (50, 49) facing +y (angle 0),
+# a tavern's door (texture 0Bh, special wall 1) at (50, 51) beyond its sign (50, 50): a click on it by day enters the
+# tavern (+04322's handler 1: +1D988's room file, +04054 by its hours; the loop over places enters tavern%d.mif).
+# Roadmap phases 3 and 5.
+633000:{mouse 320 70 0}
+634000:{click 320 70}
+638000:{click 320 70}
