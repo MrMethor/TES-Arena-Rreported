@@ -659,3 +659,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - `tavern_menu` (+1D27C): DS:137F 4; MENU OPTIONS (DS:723C, letters BGSRE): Buy Drinks (+1D4C3), Get a Room
   (+1D5CB), Sneak into a Room (+1D5D9), Rumors (+1D68C), Exit; with a room had (DS:12BE or DS:12BC) only BRE (DS:72B8).
   Its close +1D3D1.
+
+## The level-up (2026-11-20; roadmap phase 6, session `levelup`)
+
+- The game's minute's `level_check` (+26B38): `level_by_experience` (+26B93) above the record's level sets it and
+  gives the levels gained; each the health's most (+5Bh) more by a draw below the class's die (DS:2BD5) + 1 + the
+  health bonus (+4Fh), and `+26C29` (the record's level tables); then `+12974` with the levels: the record's +5Dh and
+  +66h kept; DS:12AE 1 with DS:0FDD 8Eh, else a message box (+17773, a click: the session's 640 s); `+12B06` saying
+  so, the health its most and back; else the attributes' screen (as the creation's, DS:12BA 1, player_state | 10h)
+  with 3 + a draw below 4 bonus points a level (DS:129C, DS:9686), its buttons' wait `button_wait` (the session's
+  tick 2), the attributes made (+12947 and back), `record_derive`.

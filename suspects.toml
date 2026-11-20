@@ -163,6 +163,10 @@ session = "keys"
 run = "a6a77cd118c665a0e3a68826b7b2dcef81dc7ae677cf9b609f83426088574038"
 
 [[ran]]
+session = "levelup"
+run = "aa0f264b93c1f0b01f21614c28f23ac003dc40c1b3ec995dc73d4a9004e48d49"
+
+[[ran]]
 session = "live-20261118-1952"
 run = "0f1f7388a8fc0e4feb224fbed0886301418e9fa1b5e54179cd4d3b447908aae8"
 
@@ -597,6 +601,7 @@ sessions = [
     "shopout",
     "gate",
     "crypt",
+    "levelup",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -833,6 +838,7 @@ sessions = [
     "live-20261119-0141",
     "live-20261119-0153",
     "live-20261119-1236",
+    "levelup",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -860,6 +866,7 @@ sessions = [
     "shopout",
     "gate",
     "crypt",
+    "levelup",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -887,6 +894,7 @@ sessions = [
     "shopout",
     "gate",
     "crypt",
+    "levelup",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -949,6 +957,7 @@ sessions = [
     "shop",
     "store",
     "buy",
+    "levelup",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3334,6 +3343,7 @@ sessions = [
     "live-20261119-0020",
     "live-20261119-0141",
     "live-20261119-1236",
+    "levelup",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3423,6 +3433,7 @@ sessions = [
     "shopout",
     "gate",
     "crypt",
+    "levelup",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3454,6 +3465,7 @@ sessions = [
     "shopout",
     "gate",
     "crypt",
+    "levelup",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3485,6 +3497,7 @@ sessions = [
     "shopout",
     "gate",
     "crypt",
+    "levelup",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3671,6 +3684,7 @@ sessions = [
     "gate",
     "crypt",
     "buy",
+    "levelup",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -3909,6 +3923,7 @@ sessions = [
     "crypt",
     "store",
     "buy",
+    "levelup",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4460,6 +4475,7 @@ sessions = [
     "crypt",
     "store",
     "buy",
+    "levelup",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"

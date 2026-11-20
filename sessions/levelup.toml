@@ -1,0 +1,16 @@
+description = "The first new level and its screen (roadmap phase 6)"
+inputs = "levelup.inputs"
+seconds = 655.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "98eb1a8afcd34dd070fd8c1ac2f1989c4ccd7d9c23b2a5b2c00d5dba84b7c419"
+run = "aa0f264b93c1f0b01f21614c28f23ac003dc40c1b3ec995dc73d4a9004e48d49"
+ticks = 2
+clockwork = "0.1.0"
+memory = "914c0d158d4c55e193215e0332772bad7901bf1fc0da0940e913b6a4b2b9e66f"
+identity = "f5ada0e3ef3bd05f12b65632ed73775f5b540d92061a6ff854714f696c99c3d7"
