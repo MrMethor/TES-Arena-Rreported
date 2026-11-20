@@ -15,9 +15,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The person's direction
 
-- The goal is the toolkit (Rrecreate D70): Arena is its test game, ported as far as a test needs. Each gap Arena
-  shows is fixed in the toolkit as a general feature (a decision, tests, docs), never as an Arena-only trick.
-- The scope is all the sessions (`rrc scope`, 2026-11-12).
+- The goal is the toolkit (Rrecreate D70). Since 2026-11-20 Arena is ported whole, before M7, as the test of the
+  toolkit in full (Rrecreate D214, the person's): from power-on through the game the person plays, matched and
+  playable. Each gap Arena shows is still fixed in the toolkit as a general feature (a decision, tests, docs), never
+  as an Arena-only trick.
+- The person's plays (`rrc play`, the playbook's "Playing alongside") find what no script reaches: read each play's
+  census and `follow.log` (`.rrc/play/NAME/`), work its items from transplants with `--to` and from short sessions
+  cut from its ticks, follow it again after the port changes (`--resume`; `--other-build` after Clockwork changes),
+  and commit it (rules 15 to 17). The plays so far are `sessions/live-*` (2026-11-18 and 19; `live-20261119-1236`
+  is the 15-minute one, from power-on past the first dungeon).
+- The scope is all the sessions (`rrc scope`, 2026-11-12), which takes in the plays: `rrc work --run` counts each
+  in lockstep, minutes and about a gigabyte for the 15-minute one. Set the scope to the short sessions (and the plays
+  whose census is the work list) before running it (rule 17).
 - The menus and systems: their logic first, their screens after; compare in batches (a census of the recorded
   sessions after each system), not by playing (2026-11-04).
 - M6's open points (2026-11-12): the music and the actions seam stay M6's; the order is the frames past the first
