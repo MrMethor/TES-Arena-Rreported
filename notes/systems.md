@@ -725,3 +725,25 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   frame and sound; the pile's by `pile` (from crypt's end, the player at (38, 24) facing +y, angle 0: 512 is a turn;
   the pile's 37 gold and its weapon taken, gold 152 to 189, DS:0FF2 25 to 23): every field but the crypt's
   `view.flat_look` and `picked.frame` that follows it.
+
+## The town's lists and the day's jobs (2026-11-20; roadmap phases 2 and 10)
+
+- `+157FF` (`places.rs`' `town_lists`), as a town is entered (`level_entered`'s +046C1): the game's random state
+  kept; the town's seed (its record's +26h << 16 | +28h, DS:8B98); the grid made again as `make_town` makes it
+  (`+15B5C`); each block named as `read_block` names it (`+15AC9`: the same two draws and quirk
+  `town_block_numbers`), its MIF's header (6 on, 3Dh bytes) adding +1Bh, +1Dh, +1Fh to the taverns', stores' and
+  temples' counts (DS:1387, DS:138B, DS:1389); then `+15A0F` for each: the map's words that are its texture twice,
+  each a cell (y << 8 | x) and two draws (taverns below 17h and 17h, from the seed the grid left; stores below 14h and
+  0Ah and temples below 3 and 5, 9 or 0Ah by the first, each from the town's seed), drawn again while the pair is an
+  earlier door's, the scan's draws undone after it; each count at most the doors found; the guild's door (DS:138D)
+  and the palace's (DS:138F), the first in the map; the temples' first entry 0701h or 0802h in the places 2 and E0h.
+  In the village: 9 taverns, 9 stores, 2 temples, the guild at (13, 51), no palace (7F7Fh).
+- `+1AC98` (`jobs.rs`), next, on a new day (`day_cycle` not DS:0FC8): the jobs not taken cleared (`+1AD5F`), a seed
+  of the BIOS's clock (`bios_clock` at +09D6A, +09D6D), the game's random state kept; a draw below 20 under the
+  player's level makes a palace's (not ported); else up to 4 taverns' (`+1B6A4`: offered at a tavern of the list
+  drawn, no two at one; a kind below 4 but 2; +1B7A1's seed << 2 with a bit; the destination `+1B728`: a tavern, a
+  store, a temple or the guild by a draw below 4, its entry drawn again while it is the offering tavern; +1B7BF's
+  draw below 10, or the third kind's +1B81D; its time the day's noon and a day more; the reward 15 to 20 times the
+  level + 1). `exit` makes the village's four and they match in every byte, as through `tavern`.
+- The offer (`+1A85E`: `+1A890` for a tavern, `+1A8D9`, `+1A9F9`: `+1B680`'s text by DS:0AB0, `+1B691`, the template
+  `+1BCB4` and its codes `+2DA2A`, a Yes/No) is next; then the tavern's menu.

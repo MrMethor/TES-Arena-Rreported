@@ -412,3 +412,6 @@ ACD.EXE+3CD8B	store_count	2	u16	agent:claude-opus-5-5	0.8	DS:138B: +15803 counts
 ACD.EXE+3CD89	temple_count	2	u16	agent:claude-opus-5-5	0.8	DS:1389: +15803 counts the temples (the headers' +1Fh), at most the doors of special_walls[3] found (DS:1004's list)
 ACD.EXE+3CD8D	guild_door	2	u16	agent:claude-opus-5-5	0.8	DS:138D: +15803, the first map word of special_walls[2] twice (the mages' guild's door), y << 8 | x; +0473D gives it to a quest's record
 ACD.EXE+3CD8F	palace_door	2	u16	agent:claude-opus-5-5	0.8	DS:138F: +15803, the first map word of special_walls[11] twice (the palace's door), y << 8 | x
+ACD.EXE+3C9C8	jobs_day	2	u16	agent:claude-opus-5-5	0.8	DS:0FC8: +1AC98 makes the day's jobs when day_cycle isn't it, then sets it (read and written there only)
+ACD.EXE+3C7CA	tavern_jobs	164	u8[164]	agent:claude-opus-5-5	0.8	DS:0DCA: the taverns' 4 jobs of 29h bytes (+1B6A4 makes each: +4 its flags, its state in bits 6-7 (+1B492), +10h the tavern of DS:1AB5's list it is offered at, +14h where it goes (+1B728), +18h the reward); +1AD5F clears those not taken; tavern's end: 4 of them
+ACD.EXE+3C86E	palace_jobs	208	u8[208]	agent:claude-opus-5-5	0.8	DS:0E6E: the palaces' 4 jobs of 34h bytes (+1ADA2 makes one when a draw below 20 is under the player's level; +1AD5F clears those not taken)

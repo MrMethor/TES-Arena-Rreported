@@ -1787,3 +1787,15 @@ at = "guild_door"
 [[map]]
 field = "town.lists.palace_door"
 at = "palace_door"
+
+[[map]]
+field = "jobs.day"
+at = "jobs_day"
+
+[[map]]
+field = "jobs.tavern"
+at = "tavern_jobs"
+
+[[map]]
+field = "jobs.palace"
+at = "palace_jobs"

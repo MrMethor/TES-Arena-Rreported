@@ -1,0 +1,245 @@
+//! The day's jobs (roadmap phase 10; notes/systems.md, "Jobs"): as a town is entered (`level_entered`'s +046CE), on
+//! a new day (`day_cycle` not DS:0FC8), `+1AC98` clears the jobs not taken (`+1AD5F`) and makes new ones from a seed of
+//! the BIOS's clock (`+09D60`), the game's random state kept: by a draw below 20 under the player's level a palace's
+//! (DS:0E6E, 4 of 34h bytes: not ported), else up to 4 taverns' (DS:0DCA, 4 of 29h: `+1B6A4`), each from a tavern of
+//! the town's list to a tavern, a store, a temple or the mages' guild (`+1B728`), its reward and its time.
+
+use rrc_runtime::Tick;
+use serde::{Deserialize, Serialize};
+
+use crate::{Arena, unported};
+
+/// A tavern's job's record, and a palace's.
+pub const TAVERN_JOB: usize = 0x29;
+pub const PALACE_JOB: usize = 0x34;
+/// DS:0A7E: 8 entries of 6 bytes (a place's id, a byte, the minute it ends) whose palace's jobs `+1B42E` clears.
+const ENDINGS: usize = 8;
+
+/// The jobs: DS:0FC8, DS:0DCA and DS:0E6E (mapped), DS:0A7E (read).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Jobs {
+    /// DS:0FC8: the `day_cycle` the jobs were made on.
+    pub day: u16,
+    /// The seed they were made from (DS:A836, a scratch other code shares: not mapped).
+    pub seed: u32,
+    /// DS:0DCA: the taverns' 4 records: +0 the seed, +4 the flags (bits 6-7 its state: 0 free, 2 offered, 1 and 3
+    /// taken; 9-11 its kind; 12-15 where it goes), +6 a draw, +8 its time (the day's noon), +0Ch a day after, +10h
+    /// the tavern it is offered at (the list's entry), +14h where it goes, +18h the reward, +1Ch FFh, +1Eh the seed
+    /// then (<< 2, its low bit a draw), +24h and +25h the place's id, +26h to +28h the third kind's.
+    pub tavern: Vec<u8>,
+    /// DS:0E6E: the palaces' 4 records.
+    pub palace: Vec<u8>,
+    /// DS:0A7E: the palaces' jobs' endings.
+    pub endings: Vec<u8>,
+}
+
+impl Default for Jobs {
+    fn default() -> Self {
+        Jobs {
+            day: 0,
+            seed: 0,
+            tavern: vec![0; 4 * TAVERN_JOB],
+            palace: vec![0; 4 * PALACE_JOB],
+            endings: vec![0xFF; ENDINGS * 6],
+        }
+    }
+}
+
+/// `+1B492`: a record's state (its flags' bits 6 and 7).
+pub fn state(record: &[u8]) -> u16 {
+    (u16::from_le_bytes([record[4], record[5]]) & 0xC0) >> 6
+}
+
+fn dword(r: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes([r[at], r[at + 1], r[at + 2], r[at + 3]])
+}
+
+fn set_dword(r: &mut [u8], at: usize, v: u32) {
+    r[at..at + 4].copy_from_slice(&v.to_le_bytes());
+}
+
+fn set_flags(r: &mut [u8], v: u16) {
+    r[4..6].copy_from_slice(&v.to_le_bytes());
+}
+
+fn flags(r: &[u8]) -> u16 {
+    u16::from_le_bytes([r[4], r[5]])
+}
+
+impl Arena {
+    /// `+1AC98`: on a new day, the jobs cleared and made again (see the module's top); the game's random state kept.
+    pub(crate) fn jobs_of_the_day(&mut self, tick: &Tick) {
+        if self.jobs.tavern.len() < 4 * TAVERN_JOB {
+            self.jobs = crate::jobs::Jobs::default();
+        }
+        if self.clock.day_cycle == self.jobs.day {
+            return;
+        }
+        let kept = self.random.seed;
+        // +1ACAE: the town's lists again (the same as at its entry).
+        self.jobs_cleared();
+        self.jobs.day = self.clock.day_cycle;
+        // +09D60: the BIOS's clock.
+        let low = tick.inputs.at_site("ACD.EXE+09D6A").u16("bios_clock");
+        let high = tick.inputs.at_site("ACD.EXE+09D6D").u16_at("bios_clock", 1);
+        let seed = u32::from(high) << 16 | u32::from(low);
+        self.random.seed = seed;
+        self.jobs.seed = seed;
+        if self.location.province == 8 {
+            self.random.seed = kept;
+            return;
+        }
+        if self.random.below(0x14) < u16::from(self.player.record.level)
+            && (0..4).any(|i| state(&self.jobs.palace[i * PALACE_JOB..]) == 0)
+        {
+            // +1ACF2: the first free palace's record, its time and seed, +1ADA2's job (not ported); with none free
+            // the taverns' are made instead.
+            unported("a palace's job made (ACD.EXE+1ADA2)");
+            self.random.seed = kept;
+            return;
+        }
+        let count = self.town.lists.tavern_count;
+        let makes = if count >= 4 {
+            4
+        } else {
+            let taken = (0..4)
+                .filter(|&i| matches!(state(&self.jobs.tavern[i * TAVERN_JOB..]), 1 | 2))
+                .count() as u16;
+            count.wrapping_sub(taken)
+        };
+        for _ in 0..makes {
+            // +1B4BC: the first free record; none, done.
+            let Some(i) = (0..4).find(|&i| state(&self.jobs.tavern[i * TAVERN_JOB..]) == 0) else { break };
+            let time = self.job_time();
+            let r = &mut self.jobs.tavern[i * TAVERN_JOB..(i + 1) * TAVERN_JOB];
+            set_dword(r, 8, time);
+            set_dword(r, 0, seed);
+            self.tavern_job(i);
+        }
+        self.random.seed = kept;
+    }
+
+    /// `+1AD5F`: the records of both lists that aren't taken (state 1 or 3) cleared; `+1B42E`: the palaces' whose
+    /// ending (DS:0A7E's entries) has come cleared (not ported); DS:0F42 0.
+    fn jobs_cleared(&mut self) {
+        for r in self.jobs.tavern.chunks_exact_mut(TAVERN_JOB) {
+            if !matches!(state(r), 1 | 3) {
+                r.fill(0);
+            }
+        }
+        for r in self.jobs.palace.chunks_exact_mut(PALACE_JOB) {
+            if !matches!(state(r), 1 | 3) {
+                r.fill(0);
+            }
+        }
+        let minutes = self.clock.minutes;
+        if self.jobs.endings.chunks_exact(6).any(|e| dword(e, 2) <= minutes) {
+            unported("a palace's job ended (ACD.EXE+1B42E: +1B466)");
+        }
+    }
+
+    /// `+1B4CF`: the day's noon (the minutes' day times 1440, plus 720).
+    fn job_time(&self) -> u32 {
+        let minutes = self.clock.minutes;
+        let day = (minutes / 0x5A0) as u16;
+        (u32::from(day) * 0x5A0).wrapping_add(0x2D0)
+    }
+
+    /// `+1B6A4`: tavern job `i`: its flags 180h, +1Ch FFh, the tavern it is offered at drawn from the town's list
+    /// (again while another job is offered there), the place's id twice, then a kind drawn below 4 but 2: 0
+    /// (`+1B70F`), 1 (`+1B7EB`) or 3 (`+1B804`).
+    fn tavern_job(&mut self, i: usize) {
+        let at = i * TAVERN_JOB;
+        {
+            let r = &mut self.jobs.tavern[at..at + TAVERN_JOB];
+            set_flags(r, 0x180);
+            r[0x1C] = 0xFF;
+            set_dword(r, 0x10, 0);
+        }
+        let count = self.town.lists.tavern_count;
+        let source = loop {
+            let k = usize::from(self.random.range(0, count));
+            let entry = self.town.lists.taverns.get(k).map_or(0, |e| u32::from_le_bytes(*e));
+            if !(0..4).any(|j| dword(&self.jobs.tavern[j * TAVERN_JOB..], 0x10) == entry) {
+                break entry;
+            }
+        };
+        let id = self.location.id;
+        let r = &mut self.jobs.tavern[at..at + TAVERN_JOB];
+        set_dword(r, 0x10, source);
+        r[0x25] = id;
+        r[0x24] = id;
+        let kind = loop {
+            let k = self.random.below(4);
+            if k != 2 {
+                break k;
+            }
+        };
+        // +1B4B0: the kind in bits 9 to 11.
+        let r = &mut self.jobs.tavern[at..at + TAVERN_JOB];
+        set_flags(r, flags(r) & 0xF1FF | (kind << 9));
+        self.job_seed_bit(at);
+        if kind == 3 {
+            // +1B81D: a percent draw at most 70 (+28h), a draw below 12 twice it plus that (+6, +27h), +26h 0.
+            let p = self.random.percent();
+            let b = u16::from(p <= 0x46);
+            let a = self.random.below(0x0C);
+            let r = &mut self.jobs.tavern[at..at + TAVERN_JOB];
+            r[0x28] = b as u8;
+            let v = a.wrapping_mul(2).wrapping_add(b);
+            r[6..8].copy_from_slice(&v.to_le_bytes());
+            r[0x27] = v as u8;
+            r[0x26] = 0;
+        }
+        self.job_destination(at);
+        if kind != 3 {
+            // +1B7BF: a draw below 10 (+6).
+            let v = self.random.below(0x0A);
+            self.jobs.tavern[at + 6..at + 8].copy_from_slice(&v.to_le_bytes());
+        }
+        // +1B792: its last minute a day after its time (+0Ch); +1B7CD: the reward, a draw of 15 to 20 times the
+        // player's level + 1 (+18h).
+        let r = &mut self.jobs.tavern[at..at + TAVERN_JOB];
+        let end = dword(r, 8).wrapping_add(0x5A0);
+        set_dword(r, 0x0C, end);
+        let reward = u32::from(self.random.range(0x0F, 0x15)) * (u32::from(self.player.record.level) + 1);
+        set_dword(&mut self.jobs.tavern[at..at + TAVERN_JOB], 0x18, reward);
+    }
+
+    /// `+1B7A1`: +1Eh the seed after a percent draw, shifted left 2, its low bit 1 with the draw at most 40.
+    fn job_seed_bit(&mut self, at: usize) {
+        let p = self.random.percent();
+        let bit = u32::from(p <= 0x28);
+        let v = self.random.seed << 2 | bit;
+        set_dword(&mut self.jobs.tavern[at..at + TAVERN_JOB], 0x1E, v);
+    }
+
+    /// `+1B728`: where the job goes, drawn below 4 (bits 12 to 15): 0 a tavern, 1 an equipment store, 3 a temple (an
+    /// entry of their list drawn, all again while it is the tavern it is offered at), 2 the mages' guild's door.
+    fn job_destination(&mut self, at: usize) {
+        loop {
+            let t = self.random.range(0, 4);
+            let r = &mut self.jobs.tavern[at..at + TAVERN_JOB];
+            set_flags(r, flags(r) & 0x0FFF | (t << 12));
+            let lists = &self.town.lists;
+            let (list, count) = match t {
+                0 => (&lists.taverns, lists.tavern_count),
+                1 => (&lists.stores, lists.store_count),
+                3 => (&lists.temples, lists.temple_count),
+                _ => {
+                    let door = u32::from(lists.guild_door);
+                    set_dword(&mut self.jobs.tavern[at..at + TAVERN_JOB], 0x14, door);
+                    return;
+                }
+            };
+            let list = list.clone();
+            let k = usize::from(self.random.range(0, count));
+            let entry = list.get(k).map_or(0, |e| u32::from_le_bytes(*e));
+            if dword(&self.jobs.tavern[at..], 0x10) == entry {
+                continue;
+            }
+            set_dword(&mut self.jobs.tavern[at..at + TAVERN_JOB], 0x14, entry);
+            return;
+        }
+    }
+}

@@ -44,6 +44,7 @@ mod listbox;
 mod live;
 mod location;
 mod logbook;
+mod jobs;
 mod levelup;
 mod loot;
 mod made;
@@ -156,6 +157,9 @@ struct Arena {
     /// A body's list while it waits (`loot.rs`).
     #[serde(default)]
     loot: Option<loot::Loot>,
+    /// The day's jobs (`jobs.rs`).
+    #[serde(default)]
+    jobs: jobs::Jobs,
     #[serde(default)]
     levels_gained: u8,
     random: Random,
@@ -2219,7 +2223,7 @@ impl Arena {
             }
             self.town_lists();
             if self.player.flags & 0x4000 == 0 {
-                unported("a town's jobs of the day (ACD.EXE+1AC98)");
+                self.jobs_of_the_day(tick);
                 self.town_song();
             }
             return;
