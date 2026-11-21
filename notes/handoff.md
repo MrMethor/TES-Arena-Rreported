@@ -38,15 +38,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   match; the stock is drawn and kept in its `eq` file. Phase 6: `levelup` (the first new level, its screen, points
   spent, Done) matches; loot (`src/loot.rs`): a body (`t-8`, `t-53`) and a pile (`pile`) match. Phase 3: `tavern`
   (a tavern entered) matches; inside, the keeper first offers a job (quests, phase 10).
-- Next, in this order (2026-11-20): the town's lists of its buildings (`+157FF`: the taverns DS:1AB5/1387, the
-  others DS:1004/1389, DS:1008/138B, DS:138D; the stores' stock seed is "taken as found" without it), then the
-  day's jobs (`+1AC98`, as a town is entered: its own seed from the BIOS ticks, `+09D60`, the game's random state
-  restored after; the tavern's jobs DS:0DCA, 4 of 29h, made by DS:6DCC's makers, `+1B70F`...; the palace's DS:0E6E,
-  4 of 34h, by DS:6CC4's), then the keeper's offer (`+1A85E`: `+1AA63`, `+1B680`, `+1B5D6`), then the tavern's
-  menu (`+1D27C`: a room, `+1D691`: the list, the days typed, the haggle with DH 3; drinks, rumors) and its room's
-  rest (`rest.rs`' tavern notes). The scenario for it is set aside in the scratchpad (`room`: from tavern's end at
-  (13, 12) facing -y, the keeper at (13, 10), a click at (320, 90)). Still in the store: Repair (+1DFEC), sTeal
-  (+21606), a counter offer (+19A29), the weight's check (+166D9), a worn item sold (+20FFC).
+- Done since (2026-11-21): the town's lists (`+157FF`), the day's jobs (`+1AC98`, saved and cleared as the original
+  does), the tavern (`src/tavern.rs`: the keeper's job offered, refused or taken; MENU OPTIONS; a room rented,
+  `room`; rested in, `roomrest`), the temple (`src/temple.rs`: `temple`, `heal2`; the blessing), loot (`pile`, the
+  bodies). The job offer's Yes or No box's layout needs the template codes filled (`+2DA2A`, a trie of about 60 codes
+  at 3276:7686, each a handler on its own seed): `offer` and `room` differ only by the mouse's bounds there.
+- Next (2026-11-21): the world map and the journey (`world_map` +26F70: `region_screen`, the provinces' maps,
+  `+27719`, `+29612`; `travel.rs` refuses only), then the mages' guild (`guild_menu` +1C07E: casters BDSLE, the
+  others BDSE), the citizens' talk (phase 4, `+1F70E`), the main quest's visions (`+1ECEF`), the template codes
+  (`+2DA2A`). Still in the services: the tavern's drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the
+  temple's cure (+1DCAE), the store's Repair (+1DFEC) and sTeal (+21606), a counter offer (+19A29), the weight's
+  check (+166D9), a worn item sold (+20FFC), the jobs taken done (+1A8D9), the palaces' jobs (+1ADA2).
 - Scenario traps: a turn is 512 (angle 0 faces +y, 128 +x, 256 -y, 384 -x); a wall's click measures from the faced
   cell's corner (within 220: approach a door from -x or -y, as `shop` and `tavern` do); a click low in the view is
   the walk-back zone; PowerShell strips the quotes of a JSON argument to a native program (edit sessions from bash).
