@@ -474,6 +474,25 @@ pub fn magic_item(random: &mut Random, level: u8, of: u8) -> Option<Item> {
 }
 
 impl Magic {
+    /// A record from its 11 bytes (a mages' guild's stock's).
+    pub(crate) fn from_bytes(b: &[u8; 11]) -> Magic {
+        Magic {
+            kind: b[0],
+            of: b[1],
+            group: b[2],
+            enchantment: b[3],
+            amount: b[4],
+            price: u32::from_le_bytes([b[5], b[6], b[7], b[8]]),
+            spell: b[9],
+            attribute: b[10],
+        }
+    }
+
+    /// `+1CD76`: the item built from the record.
+    pub(crate) fn built(&self) -> Item {
+        magic_built(self)
+    }
+
     /// The record's 11 bytes as DS:7033 holds them (a mages' guild's stock keeps them so).
     pub(crate) fn bytes(&self) -> [u8; 11] {
         let mut b = [0u8; 11];

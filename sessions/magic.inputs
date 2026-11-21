@@ -1,0 +1,17 @@
+# From guildin's end (tick 81: inside the village's mages' guild), 5000 gold and the player put two cells from the
+# keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSE: a warrior); B (+1C3CC: PICK ITEM, "PM"), M (the
+# magic items, +1CC67: the stock's list, +17074 kind 7), Enter on its first row (the cheapest), the haggle (+19960:
+# the keeper's offer, YES; the deal, YES), the item built (+1CD76), then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown b}
+662300:{keyup b}
+664000:{keydown m}
+664300:{keyup m}
+666000:{keydown enter}
+666300:{keyup enter}
+669000:{mouse 224 133 0}
+669500:{click 224 133}
+672000:{mouse 224 133 0}
+672500:{click 224 133}
+676000:e

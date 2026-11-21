@@ -1,0 +1,48 @@
+description = "The village's mages' guild: Detect Magic on an item (roadmap phase 5)"
+inputs = "identify.inputs"
+seconds = 684.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "0e4c11e1b6a4e019ddf772d410aac2067e4414fd59c6826de31a77d924be0aff"
+run = "944dd11ca1329e2ab8bf16f292d6e31c214832763c4dc6231f131a651a3c9572"
+ticks = 68
+clockwork = "0.1.0"
+memory = "cb853d5555df1590e01d58a9dd47160f734f68084b208669d6affe41601bf383"
+identity = "d570addba2d71b7445e47b325a73ad8d8c46c531dff5835902e029059b13c849"
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].flags"
+note = "a scenario: the item carried not identified (flags 2)"
+value = 70
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

@@ -1,0 +1,15 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the item carried made unidentified (flags 46h)
+# and the player put two cells from the keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSE); D
+# (Detect Magic, +1C479: the inventory's list, +2174E), Enter on its first row, the price asked in the bar's row
+# (+167C8 with DS:13D3 1), YES, "The item is now identified" (DS:714F's message box) answered by a click, then E.
+# Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown d}
+662300:{keyup d}
+665000:{keydown enter}
+665300:{keyup enter}
+668000:{mouse 224 133 0}
+668500:{click 224 133}
+672000:{click 224 133}
+676000:e

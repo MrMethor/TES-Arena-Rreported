@@ -129,6 +129,13 @@ fix = "a cell past the level's 128 rows is never free"
 provenance = "agent"
 
 [[quirk]]
+name = "guild_identify_potion_adds_one"
+at = "ACD.EXE+1C539"
+what = "Detect Magic on a potion merges it into an identified stack of its kind (+18EF8) by adding one to that stack's count (+1C539) and removing the identified one's slot: a stack of several unidentified potions gives one, the others are lost"
+fix = "the stack's whole count added (its +1 word, plus one)"
+provenance = "agent"
+
+[[quirk]]
 name = "guild_potion_holiday_twice"
 at = "ACD.EXE+1CE65"
 what = "on the mages' guild's holiday a potion's price takes the holiday's factor twice: once as the count's price is worked out (+1C9D6) and again in the haggle (+1CE65), so the keeper asks the factor squared over 16"
