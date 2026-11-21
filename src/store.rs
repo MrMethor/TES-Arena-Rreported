@@ -189,9 +189,13 @@ impl Arena {
     /// keeper) runs the building's service (DS:869B, its handler from DS:869F; DS:CB5E FFFFh meanwhile, then 0).
     /// True when its screen waits (the pass stops there).
     pub(crate) fn npc_clicked(&mut self, tick: &Tick) -> bool {
-        // +1F546: a record among the actors (an NPC), or outdoors: +1F70E (not ported).
-        if self.view.pick != crate::clicks::PICKED || self.flags.world & 4 != 0 {
-            unported("a click on an NPC or a flat outdoors (ACD.EXE+1F70E)");
+        // +1F546: a record among the actors (an NPC), or outdoors: `npc_click` (+1F70E).
+        let pick = self.view.pick;
+        if (crate::clicks::ACTORS_START..crate::clicks::ENEMIES).contains(&pick) || self.flags.world & 4 != 0 {
+            return self.npc_click(tick);
+        }
+        if pick != crate::clicks::PICKED {
+            unported("a click on a record not an actor's nor a flat's (ACD.EXE+1F558)");
             return false;
         }
         if self.level.location_kind != 4 {

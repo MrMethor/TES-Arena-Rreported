@@ -94,6 +94,7 @@ ACD.EXE+1D27C	tavern_menu	agent	0.7	+1F701 calls it through DS:869F's table for 
 ACD.EXE+1DB98	temple_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 5 (a temple)
 ACD.EXE+1DFEC	store_repair	agent	0.7	DS:8ACD's third handler (Repair) of equipment_menu
 ACD.EXE+1F4C6	creature_picked	agent:claude-opus-5-5	0.85	the view's pick an enemy: within a cell the waiting spell is thrown; else You see a %s..., +2998C; t-8 compared
+ACD.EXE+1F70E	npc_click	agent		+1F531 calls it for a click on an NPC or outdoors: a citizen's ASK ABOUT ? (DS:8523), a building's keeper
 ACD.EXE+20DCE	equipment_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 6 (DS:869B): choice_box MENU OPTIONS (DS:8A74; Buy, Sell, Repair, sTeal, Exit), each by DS:8ACD's near table
 ACD.EXE+20F1B	store_sell	agent	0.7	DS:8ACD's second handler (Sell) of equipment_menu
 ACD.EXE+210E1	store_buy	agent	0.7	DS:8ACD's first handler (Buy) of equipment_menu

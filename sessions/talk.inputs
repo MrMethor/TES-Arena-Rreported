@@ -1,0 +1,12 @@
+# From exit's end (tick 31: the village Neugrad Watch by day), scenario edits turn the player (6.5, 2.5) to face +x
+# down the street and put a citizen (actors[0]) two cells ahead walking away on the view's axis: a click on it
+# (npc_click +1F70E: ASK ABOUT ?, DS:8523, "WHR": Who are you?, Where is..., Rumors, Exit), W, the answer clicked
+# away (ASK ABOUT again), W again (the second answer), clicked away, then Esc. Roadmap phase 4.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:w
+645000:{click 320 90}
+647000:w
+650000:{click 320 90}
+652000:{keydown esc}
+652300:{keyup esc}

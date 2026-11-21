@@ -76,6 +76,7 @@ mod store;
 mod tavern;
 mod temple;
 mod guild;
+mod talk;
 mod template;
 mod texts;
 mod textures;
@@ -177,6 +178,9 @@ struct Arena {
     /// The mages' guild's screens while they run (`guild.rs`).
     #[serde(default)]
     guild: Option<guild::Guild>,
+    /// A citizen's talk while it runs (`talk.rs`).
+    #[serde(default)]
+    talk: Option<talk::Talk>,
     /// The world map while it shows (`worldmap.rs`).
     #[serde(default)]
     world_map: Option<worldmap::WorldMap>,
@@ -492,6 +496,8 @@ enum Modal {
     Temple,
     /// The mages' guild's screens (`guild_menu`, ACD.EXE+1C07E).
     Guild,
+    /// A citizen's talk (`npc_click`, ACD.EXE+1F70E): ASK ABOUT ? (`choice_wait`).
+    Talk,
     /// The world map (`world_map`, ACD.EXE+26F70) and a province's map in it: their loops' wait (`region_wait`).
     WorldMap,
 }
@@ -1091,7 +1097,7 @@ impl Arena {
             .shown
             .iter()
             .map(|s| {
-                let picture = match listed_picture(s, level.flat_base) {
+                let picture = match listed_picture(s, level.flat_base, (self.town.climate_row, self.town.weather)) {
                     Some(name) => Some(textures::picture(&name)),
                     None if s.record.state & 0xC0 != 0xC0
                         && u16::from(s.record.state) >= level.flat_base =>
@@ -2060,6 +2066,7 @@ impl Arena {
             Modal::Tavern => self.tavern_tick(tick),
             Modal::Temple => self.temple_tick(tick),
             Modal::Guild => self.guild_tick(tick),
+            Modal::Talk => self.talk_tick(tick),
             Modal::WorldMap => self.world_map_tick(tick),
             Modal::LevelUp => self.level_up_tick(tick),
             Modal::World => {
@@ -2231,6 +2238,7 @@ impl Arena {
             (Stage::Game, Modal::Tavern) => self.tavern_waits_at(),
             (Stage::Game, Modal::Temple) => self.temple_waits_at(),
             (Stage::Game, Modal::Guild) => self.guild_waits_at(),
+            (Stage::Game, Modal::Talk) => self.talk_waits_at(),
             (Stage::Game, Modal::WorldMap) => "region_wait",
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
@@ -2491,6 +2499,8 @@ impl Arena {
                     Modal::Temple
                 } else if self.guild.is_some() {
                     Modal::Guild
+                } else if self.talk.is_some() {
+                    Modal::Talk
                 } else {
                     Modal::Store
                 };
@@ -2719,6 +2729,8 @@ struct Scene<'a> {
     map: std::borrow::Cow<'a, [u16]>,
     floor: std::borrow::Cow<'a, [u16]>,
     level: &'a Level,
+    /// The town's climate's row and its weather: the people's pictures (`+017F9`).
+    people: (u16, u8),
     sight: &'a Sight,
     flags: &'a Flags,
     camera: view::Camera,
@@ -2790,9 +2802,11 @@ const CREATURE_NAMES: u32 = 0x3E7FE;
 /// The picture a listed record is drawn from, by name. A flat's number under `flat_base`: a start-up flat's
 /// (the hit effects', `bloodexp.cfa`...). A creature's on the side it shows: its kind's name (`+1A452`: by
 /// its race, 2Ah taking 18h's) with `@` its file's number (`+01A5C` reads the five sides' 1 to 5 into pages
-/// from (+11h >> 1), and the sixth, the side 5 (`+0C1BB`), at 8000h in the page before). None for a level's
-/// flat (the INF's) or a person (not ported).
-fn listed_picture(shown: &Shown, flat_base: u16) -> Option<String> {
+/// from (+11h >> 1), and the sixth, the side 5 (`+0C1BB`), at 8000h in the page before). A person's (flags
+/// without 8000h, `+0C1D0`): its picture (+11h) and its side, the pages `+017F9` read: from 34h a man's by the
+/// climate's row (DS:620A's names by it over 4), from 39h a woman's (DS:623D in the climate's row 4, DS:624A in the
+/// weather 2, else DS:6231), `@` the side's file (1 to 5). None for a level's flat (the INF's).
+fn listed_picture(shown: &Shown, flat_base: u16, (climate_row, weather): (u16, u8)) -> Option<String> {
     let r = &shown.record;
     if r.state & 0xC0 != 0xC0 {
         if u16::from(r.state) >= flat_base {
@@ -2800,7 +2814,25 @@ fn listed_picture(shown: &Shown, flat_base: u16) -> Option<String> {
         }
         return textures::start_flat(r.state);
     }
-    if r.flags & 0x8000 == 0 || shown.race == 0 {
+    if r.flags & 0x8000 == 0 {
+        let side = r.state & 0x0F;
+        let name = match r.picture {
+            0x34 => texts::nth_text(0x3BA00 + 0x620A, usize::from(climate_row >> 2)),
+            0x39 if climate_row == 4 => texts::nth_text(0x3BA00 + 0x623D, 0),
+            0x39 if weather & 0x7F == 2 => texts::nth_text(0x3BA00 + 0x624A, 0),
+            0x39 => texts::nth_text(0x3BA00 + 0x6231, 0),
+            _ => {
+                unported("a person's picture other than the citizens' (+0C1D0: not 34h or 39h)");
+                return None;
+            }
+        };
+        if side > 4 {
+            unported("a person's side past 4 (+0C1D0)");
+            return None;
+        }
+        return Some(name.replace('@', &char::from(b'1' + side).to_string()));
+    }
+    if shown.race == 0 {
         return None;
     }
     let side = r.state & 0x0F;
@@ -2951,6 +2983,7 @@ impl rrc_runtime::present::Shows for Arena {
             angle: self.player.angle,
         };
         Scene {
+            people: (self.town.climate_row, self.town.weather),
             // While the sheet or a level-up shows, the level is written away (+0A611): the view its opening pass drew had it.
             map: as_seen(
                 match (&self.sheet, &self.level_up, &self.world_map) {
@@ -3458,7 +3491,7 @@ impl Screen {
         let names: Vec<Option<String>> = scene
             .shown
             .iter()
-            .map(|s| listed_picture(s, level.flat_base))
+            .map(|s| listed_picture(s, level.flat_base, scene.people))
             .collect();
         for name in names.iter().flatten() {
             if !self.pictures.contains_key(name) {

@@ -17,6 +17,8 @@ use crate::{Actor, Flags, Level, Player, texts, view};
 pub const PICKED: u16 = 0x3D96;
 /// The actors' records in the data segment (`actors`, DS:0AB3), the enemies' from 0C57.
 const ACTORS: u16 = 0x0AB3;
+/// The first actor's record (DS:0AB3), for what tells an actor's pick from others.
+pub(crate) const ACTORS_START: u16 = ACTORS;
 /// The program's second data segment (3276h), which holds a locked door's texts.
 const TEXTS: u32 = 0x32760;
 pub(crate) const ENEMIES: u16 = 0x0C57;

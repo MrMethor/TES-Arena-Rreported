@@ -2119,11 +2119,7 @@ impl<'a, 'b> Walk<'a, 'b> {
                 return;
             }
             look.awake = true;
-            if l.flags & 0x8000 == 0 {
-                // +0C1D0: a person's pictures, two a page (not drawn yet); its frame goes on as anyone's (+0C241).
-                crate::unported("a person's pictures, two a page (+0C1D0)");
-                l.picture = None;
-            }
+            // +0C1D0: a person's picture (flags without 8000h) is its listing's, by its picture and side.
         }
         if l.look & 0x80 == 0 {
             crate::unported("a listed animation through +0C2CE (a DFA)");
