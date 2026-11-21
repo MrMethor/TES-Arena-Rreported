@@ -67,9 +67,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   CITYDATA +27B7A; sessions `queststep`, `questno`; quirk `quest_step_run_twice_at_keeper` shown); the quest's
   bytes mapped (`main_quest`, every scope session recorded again); a choice box's font its caller's; `%pcn`;
   a journey to a dungeon's location (+1544C) and a kind 2 place entered (+00EA9), not yet run by a session.
-- Next (2026-11-21): the journey to the favour's dungeon (from `queststep`'s end: out of the guild, the world
-  map, Fortress of Ice at (230, 40) on Skyrim's map), the dungeon, the item and the piece (+248E6); then the
-  template codes' texts (`+2DA2A`: the
+- Done (2026-11-21, later): the journey to the favour's dungeon (`questtravel`, from `queststep`'s end: it
+  matches to its end inside the Fortress of Ice); DS:0F7C and 0F7E as a building is left; the region loop's close.
+- Next (2026-11-21): in the Fortress of Ice, the item (a flat of `flat_kinds[13]`, `+248E6`: find it in
+  42110737.mif and put the player beside it by an edit), back to Winterhold's guild (the step's +4, the piece's
+  dungeon marked), the piece's dungeon (Labyrinthian) and the piece (`+1ECA3`); then the template codes' texts (`+2DA2A`: the
   offer's and room's box layouts), a store by name in Where is..., a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in the services: the tavern's
   drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the temple's cure (+1DCAE), the store's Repair (+1DFEC),
   Steal (the store's +21606, the guild's +1C56A), a counter offer (+19A29), the weight's check (+166D9), a worn item

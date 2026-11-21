@@ -1,0 +1,16 @@
+# From queststep's end (the favour taken: the Fortress of Ice marked on Skyrim's map in CITYDATA), set by edits
+# inside the guild's door facing it: a click on the door (11, 24) goes out; Shift M, the world map; Skyrim's
+# region; the Fortress of Ice (230, 40) clicked, its days' box answered; Travel (+2773D: a dungeon's location,
+# +1544C); the world map closed (location_kind 2: the favour's dungeon, 21h); the loop over places enters it
+# (+00EA9: +00993 with its file name). Roadmap phase 10.
+683000:{mouse 320 70 0}
+684000:{click 320 70}
+690000:{keydown lshift}
+690100:{keydown m}
+690400:{keyup m}
+690500:{keyup lshift}
+693000:{click 314 55}
+697000:{mouse 460 40 0}
+698000:{click 460 40}
+701000:{click 206 120}
+704000:{click 124 181}

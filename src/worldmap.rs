@@ -128,7 +128,17 @@ impl Arena {
         let mut from = 0;
         loop {
             if arrived {
-                if self.arrives("region_wait", tick, polled, passed) {
+                // +315C9: the poll's `button_flags` & 1 ends the loop there; with it set, the hit is a tick only
+                // where the next tick is this wait and the gate counts it (a journey's click), else the loop ends
+                // (the pass goes on past a hit Clockwork's gate passed over).
+                let closing = self.buttons.flags & CLOSE != 0;
+                let waits = if closing && tick.next.is_some_and(|next| next != "region_wait") {
+                    tick.inputs.go_round("region_wait");
+                    false
+                } else {
+                    self.arrives("region_wait", tick, polled, passed)
+                };
+                if waits {
                     return false;
                 }
                 passed += 1;

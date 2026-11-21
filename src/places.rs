@@ -491,11 +491,12 @@ impl Arena {
         self.automap_file.kept = 0;
     }
 
-    /// `+044BD`, the start dungeon's leaving: `world_flags` | 80h (world_loop ends its loop); `+1EE9F`: with DS:0F76 the
-    /// vision's flags (not ported), and the stores' and guilds' lists deleted (`+166D1`); `+244C9`: the EMS list
-    /// (DS:0FF2, not ported).
+    /// `+044BD`, the start dungeon's or a building's leaving: `world_flags` | 80h (world_loop ends its loop);
+    /// `+1EE9F`: while the main quest's vision is due, DS:0F7E 1 and with the favour taken DS:0F7C 1 (set out), and
+    /// the stores' and guilds' lists deleted (`+166D1`); `+244C9`: the EMS list (DS:0FF2, not ported).
     fn start_left(&mut self) {
         self.flags.world |= 0x80;
+        self.quest_left();
         for pattern in LEFT_DELETED {
             for name in rrc_runtime::original::saved_names(pattern) {
                 if let Err(e) = rrc_runtime::original::delete(&name) {

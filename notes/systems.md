@@ -885,6 +885,17 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the piece's dungeon marked, +4 told, the logbook's 20Dh + the pieces.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
+- A building left (`+044BD`'s `+1EE9F`): while the vision is due DS:0F7E 1, and with the favour taken DS:0F7C 1 (set
+  out). The journey to a dungeon (`+2773D` with the destination's type 3): its location by `+1544C` (its file name
+  the 8 first digits of `global`'s second dword, the place's x and y with the province added, rotated left 5 and
+  inverted, and ".mif": the Fortress of Ice's `42110737.mif`); closing the map, `location_kind` 2 for the main
+  quest's two (ids 20h, 21h: the piece's text, `+29612`, not ported), and the loop over places enters it as any
+  other kind (`+00EA9`: `+00993` with the file name). The region loop's poll (`+315C9`) ends the loop when
+  `button_flags` & 1, its hit a tick only where Clockwork's gate counted it (a journey's click), else gone round.
+  Session `questtravel` (from `queststep`'s end: the guild's door clicked from inside, the world map, the Fortress
+  of Ice at (230, 40) on Skyrim's map, Travel, and into it) matches to its end (145 ticks).
 - Not ported: the palace's step (a click on a flat in a palace, `+1F5D8`), a temple's told by its name (`+1EF5C`:
-  the `%tem` code's text), the quest's rumor (`+1FDE3`), the journey to a quest dungeon (`+1544C`), the dungeons
-  (`+23814`), the item and the piece found (`+248E6`).
+  the `%tem` code's text), the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), a dungeon's texts kept between
+  visits (`+29C5C`), the item and the piece found (`+248E6`: the keys none, `+24F24`: the item, 553h + the pieces,
+  DS:0F7D and 0F7F 1, 0F7B 0; the piece, `+1ECA3` with 0F7C: the quest's bytes cleared, the pieces + 1,
+  `player_state` | 8000h, experience 1000 × (level + 1), 55Bh + the pieces; the eighth, `+1F2C6`).

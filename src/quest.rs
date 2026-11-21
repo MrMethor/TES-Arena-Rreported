@@ -1,7 +1,8 @@
 //! The main quest (roadmap phase 10; notes/systems.md, "The main quest"). Its state is the player's block's bytes
 //! DS:0F76 to 0F7F (`main_quest`): 0F76 the vision due, 0F77 the staff's pieces found, 0F78 the
-//! piece's place no longer asked for, 0F79 the favour taken, 0F7A the vision shown, 0F7B the favour asked, 0F7C the
-//! favour failed, 0F7D its item brought, 0F7F cleared as it is. Each piece has a province (DS:80EC), a city (DS:80F4's
+//! piece's place no longer asked for, 0F79 the favour taken, 0F7A the vision shown, 0F7B the favour asked, 0F7C set
+//! out (a building left with the favour taken, `+1EE9F`), 0F7D its item found, 0F7E a building left since the
+//! vision, 0F7F set with the item. Each piece has a province (DS:80EC), a city (DS:80F4's
 //! names) and a building there (DS:8223: 0 the palace, 7 the mages' guild, 5 a temple, DS:822B's name) whose
 //! person asks a favour, an item from a dungeon of the province's (its second, `+27B7A`'s 3), before telling where
 //! the piece is (its first, 2).
@@ -29,7 +30,8 @@ const PIECES: usize = 0x0F77;
 const PLACE_KNOWN: usize = 0x0F78;
 const FAVOUR_TAKEN: usize = 0x0F79;
 const FAVOUR_ASKED: usize = 0x0F7B;
-const FAVOUR_FAILED: usize = 0x0F7C;
+const SET_OUT: usize = 0x0F7C;
+const LEFT: usize = 0x0F7E;
 const ITEM_BROUGHT: usize = 0x0F7D;
 const ITEM_CLEARED: usize = 0x0F7F;
 const QUEST_BYTES: usize = 10;
@@ -120,6 +122,18 @@ impl Arena {
             && self.quest_byte(ITEM_BROUGHT) == 0
             && self.quest_byte(PIECES) < 8
             && self.quest_byte(PLACE_KNOWN) == 0
+    }
+
+    /// `+1EE9F` as a building (or the start dungeon) is left: while the vision is due, DS:0F7E 1, and with the favour
+    /// taken DS:0F7C 1.
+    pub(crate) fn quest_left(&mut self) {
+        if self.quest_byte(VISION_DUE) == 0 {
+            return;
+        }
+        self.set_quest_byte(LEFT, 1);
+        if self.quest_byte(FAVOUR_TAKEN) != 0 {
+            self.set_quest_byte(SET_OUT, 1);
+        }
     }
 
     /// The piece's step's building (DS:8223 by the pieces).
@@ -272,7 +286,8 @@ impl Arena {
         }
         if self.quest_byte(FAVOUR_ASKED) != 0 {
             if self.quest_byte(FAVOUR_TAKEN) != 0 {
-                if self.quest_byte(FAVOUR_FAILED) != 0 {
+                // Set out and back without the item: +5 (the favour not done).
+                if self.quest_byte(SET_OUT) != 0 {
                     self.quest_told(tick, base + 5);
                 } else if !keeper {
                     self.nothing_further(tick);

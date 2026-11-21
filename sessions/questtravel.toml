@@ -1,0 +1,42 @@
+description = "Out of the guild after the favour taken, to the Fortress of Ice by the world map (roadmap phase 10)"
+inputs = "questtravel.inputs"
+seconds = 730.0
+
+[from]
+session = "queststep"
+tick = 53
+cycle = 5454616174
+
+[trace]
+hash = "621ca7b887d2925d44565da624874ce0a2fbd3206944745b556abfd573992fc0"
+run = "e77dfe2254f47f806afcbbec4f27db0ca9acddc8e78307b341953a88fb8f8279"
+ticks = 145
+clockwork = "0.1.0"
+memory = "e161cb78cf152d2c62e9f4e7aa2525155e3b54b0a39573b92d610555158b6b10"
+identity = "4a52cd61af63b677d370f817e7ea7c13a0c6aec3a8f2157e0e23e4ca5693da5f"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the guild's door, at (11, 22) facing it"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the guild's door, at (11, 22) facing it"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door (11, 24), +y"
+value = 0
