@@ -1448,6 +1448,7 @@ impl Simulation for Arena {
         let mut arena: Arena = rrc_runtime::serde_json::from_value(mapped)
             .map_err(|e| format!("the transplant doesn't fit the port's state: {e}"))?;
         arena.inf_again();
+        arena.town_lists_again();
         Ok(arena)
     }
 
@@ -2964,7 +2965,7 @@ fn listed<'a>(shown: &Shown, picture: Option<&'a [u8]>) -> view::Listed<'a> {
 }
 
 /// A word of `level_header`.
-fn header_word(level: &Level, at: usize) -> u16 {
+pub(crate) fn header_word(level: &Level, at: usize) -> u16 {
     u16::from_le_bytes([
         level.header.get(at).copied().unwrap_or(0),
         level.header.get(at + 1).copied().unwrap_or(0),

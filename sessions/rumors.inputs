@@ -1,0 +1,13 @@
+# As talk (a citizen two cells ahead in the village by day, clicked): ASK ABOUT ?, R (Rumors, +1FBAB: the seed the
+# timer's count, Rumor Type: General, Work), G, its answer clicked away; R, W, its answer clicked away; then Esc.
+# Roadmap phase 4.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:r
+645000:g
+648000:{click 320 90}
+651000:r
+654000:w
+657000:{click 320 90}
+660000:{keydown esc}
+660300:{keyup esc}

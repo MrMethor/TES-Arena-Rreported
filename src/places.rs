@@ -831,6 +831,24 @@ impl Arena {
     /// the temples' (`[3]`, 3 and 5, 9 or 0Ah by the first) each from the town's seed, each scan's own draws undone
     /// after it, each count at most the doors found; the guild's door (`[2]`) and the palace's (`[11]`), the first
     /// of each; the temples' first entry's draws 0802h or 0701h in the towns 2 and E0h.
+    /// After a transplant outdoors in a town, the lists' doors (the port's own, not mapped) made again from the town's
+    /// map and seed as `+157FF` made them, the mapped counts and doors kept. Inside a building or in the wilderness
+    /// (the map not the town's) they stay as they came.
+    pub(crate) fn town_lists_again(&mut self) {
+        let lists = &self.town.lists;
+        let outdoors = self.flags.world & 4 != 0 && self.flags.world2 & 0x200 == 0 && self.level.location_kind == 0;
+        if !outdoors || !(lists.taverns.is_empty() && lists.stores.is_empty() && lists.temples.is_empty()) {
+            return;
+        }
+        let kept = self.town.lists.clone();
+        let grid = self.town.grid.clone();
+        self.town_lists();
+        let l = &mut self.town.lists;
+        (l.tavern_count, l.store_count, l.temple_count) = (kept.tavern_count, kept.store_count, kept.temple_count);
+        (l.guild_door, l.palace_door) = (kept.guild_door, kept.palace_door);
+        self.town.grid = grid;
+    }
+
     pub(crate) fn town_lists(&mut self) {
         let kept = self.random.seed;
         let seed = u32::from(self.location.x) << 16 | u32::from(self.location.y);

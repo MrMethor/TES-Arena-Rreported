@@ -1,0 +1,13 @@
+# As talk (a citizen two cells ahead in the village by day, clicked): ASK ABOUT ?, H (Where is..., +1F8BF: the nine
+# places in +17074 kind 9), Enter (Inn: the town's inns, +1FE50's list), Enter (the first), its directions (+1FFC0:
+# 104h far, 105h near) clicked away, then Esc. Roadmap phase 4.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:h
+645000:{keydown enter}
+645300:{keyup enter}
+648000:{keydown enter}
+648300:{keyup enter}
+651000:{click 320 90}
+654000:{keydown esc}
+654300:{keyup esc}

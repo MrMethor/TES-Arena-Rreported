@@ -1,0 +1,46 @@
+description = "A citizen of the village asked where an inn is (roadmap phase 4)"
+inputs = "whereis.inputs"
+seconds = 660.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "5f655cf97291dadba8d73dec512fb4ba3a833b56ea3970d2089e5875931eeafd"
+run = "ee43fa550ddd2b67200cc6b62405edbb56f2922261ffe409a4468f6953edcb69"
+ticks = 89
+clockwork = "0.1.0"
+memory = "fac6b34ace6d1e986155c063483d1b79b093d6d5f525b5d358347db9ffdd2415"
+identity = "b3b28146e1ec89a9c33275610c6c4cc854db639033d5941c9a6b792b631264a2"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128

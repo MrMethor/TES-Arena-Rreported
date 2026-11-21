@@ -1,0 +1,46 @@
+description = "A citizen of the village asked for rumors, general and of work (roadmap phase 4)"
+inputs = "rumors.inputs"
+seconds = 666.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "af914dbe0d4920e9dd9651f0347c73bd690874ecba242b0fa740afd2393d556e"
+run = "522220f589d1a034a6c043821436f97243ca71d7acc1243202dc16c72245296e"
+ticks = 91
+clockwork = "0.1.0"
+memory = "ce39a8bdb7cf4e767d0e9c461d00a1b2981ee2694ff926152c662be21adabe46"
+identity = "c9a4a0e6625c25c828b0702bfe6fdabb03bb94fbb3970ca917b8f1253eb190d7"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128
