@@ -7,6 +7,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## Start
 
+0. The last session's summary for the person, with the roadmap's phases, the known differences and the next items:
+   `notes/status-2026-11-21.md` (a snapshot; `rrc status` is the state now).
 1. `rrc rules` (the session hook runs it), then `rrc status`. Work by the playbook (Rrecreate `docs/porting.md`): its
    rules first, then the stage `rrc status` names; stages 4 to 6 are its work loop (`rrc work take` to `rrc work
    done`).
