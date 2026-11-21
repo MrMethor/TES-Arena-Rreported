@@ -2327,10 +2327,18 @@ impl Arena {
         if self.level.location_kind == 4 {
             unported("a town entered (ACD.EXE+0476F: +05160, +0513A)");
         }
-        unported("a dungeon entered: ACD.EXE+29C5C");
+        // +29C5C: a quest dungeon's level's texts and locks, kept in STATES.NN.
+        self.quest_states_read();
         self.lights_from_map();
         self.movement.accel = 0;
         self.creature_flats_marked();
+        self.dungeon_level_rest(tick);
+    }
+
+    /// A dungeon's level entered (`+0468B`) or changed to (`+044D7`), from `+237D0`: a main quest dungeon's last
+    /// level, `+1B8EC`, the treasure (`+24330`), the quest's flat (`+23ADC`), the floor's creatures' flats
+    /// (`+047D7`), `+0368E`.
+    pub(crate) fn dungeon_level_rest(&mut self, tick: &Tick) {
         // +237D0: a main quest dungeon's last level, its piece of the staff (+23851).
         if self.level.location_kind == 3
             && u16::from(self.level.number) == crate::header_word(&self.level, 19).wrapping_sub(1)

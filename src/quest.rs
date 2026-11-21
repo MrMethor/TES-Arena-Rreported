@@ -35,6 +35,8 @@ const LEFT: usize = 0x0F7E;
 const ITEM_BROUGHT: usize = 0x0F7D;
 const ITEM_CLEARED: usize = 0x0F7F;
 const QUEST_BYTES: usize = 10;
+/// A quest dungeon's level's record in STATES.NN (`+29CBE`).
+const STATE: usize = 0x1C2;
 /// The step's templates: 523h + 6 × the pieces, then its answers (+1 taken, +2 refused, +3 asked again, +4 the
 /// item brought, +5 the favour failed); the logbook's: 20Dh + the pieces (the piece's place), 217h + the pieces (the
 /// favour's dungeon).
@@ -414,6 +416,114 @@ impl Arena {
         *flags |= 2;
         if let Err(e) = rrc_runtime::original::save(&name, &file) {
             unported(&format!("the main quest's dungeon marked: {e}"));
+        }
+    }
+
+    /// `+248E6`, the main quest's item or piece (`flat_kinds[13]`) picked at `cell` (DS:12C0, the cell's byte place
+    /// in a 128-word row): the keys none (DS:0652, 12 bytes C5h), fanfare2.voc (`+23CCB`); the eighth piece the
+    /// quest's end (not ported); else `+24F24`, and the flat taken off the level (`+24903`: the floor's low byte at the
+    /// cell if set, else the map's word).
+    pub(crate) fn quest_item_picked(&mut self, tick: &Tick, cell: u16) {
+        self.player.keys = vec![0xC5; 12];
+        // +23CCB: a sample playing stopped, the VOC (DS:4C63, fanfare2.voc) started.
+        let name = String::from_utf8_lossy(&crate::choice::text(DS + 0x4C63)).into_owned();
+        self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell });
+        if self.quest_byte(PIECES) == 8 {
+            unported("the staff's last piece found, the quest's end (ACD.EXE+24927: +1F2C6)");
+            return;
+        }
+        self.quest_found(tick);
+        let i = usize::from(cell >> 1);
+        if let Some(floor) = self.floor.as_mut()
+            && floor.get(i).is_some_and(|w| w & 0xFF != 0)
+        {
+            floor[i] &= 0xFF00;
+        } else if let Some(cell) = self.map.as_mut().and_then(|m| m.get_mut(i)) {
+            *cell = 0;
+        }
+    }
+
+    /// `+24F24`: with DS:0F7D (the favour's item brought: this is the piece) DS:0F7E 1 and `+1ECA3`: with DS:0F7C
+    /// (set out) the quest's bytes cleared (DS:0F76 to 0F80), the pieces one more, `player_state` | 8000h, the
+    /// experience 1000 × (the level + 1) more (at most FDE8h), `player_flags` | 100h, its text 55Bh + the pieces
+    /// found before; else nothing. Without, the favour's item: DS:0F7B 0, DS:0F7D and 0F7F 1, its text 553h + the
+    /// pieces. The text in a message box (`+1BCAC` with AX 0: DS:102C's font, DS:9288 60h).
+    fn quest_found(&mut self, tick: &Tick) {
+        let pieces = self.quest_byte(PIECES);
+        let key = if self.quest_byte(ITEM_BROUGHT) != 0 {
+            self.set_quest_byte(LEFT, 1);
+            if self.quest_byte(SET_OUT) == 0 {
+                return;
+            }
+            self.main_quest = vec![0; QUEST_BYTES];
+            self.saved.set_engine_byte(0x0F80, 0);
+            self.set_quest_byte(PIECES, pieces.wrapping_add(1));
+            self.player.state |= 0x8000;
+            let more = (1000 * (u32::from(self.player.record.level) + 1)).min(0xFDE8);
+            self.player.record.experience = self.player.record.experience.wrapping_add(more);
+            self.player.flags |= 0x100;
+            0x55B + u16::from(pieces)
+        } else {
+            self.set_quest_byte(FAVOUR_ASKED, 0);
+            self.set_quest_byte(ITEM_BROUGHT, 1);
+            self.set_quest_byte(ITEM_CLEARED, 1);
+            0x553 + u16::from(pieces)
+        };
+        let text = self.quest_text(tick, key);
+        self.boxed_message(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60));
+    }
+    /// `+29CDB`: a dungeon of the main quest's (location type 3, its id & 1Fh below 2), and `+29CBE`: its level's
+    /// record in STATES.NN (1C2h bytes each: ((the province × 2 + the id) × 4 + the level), each sum a byte).
+    fn quest_states_at(&self) -> Option<usize> {
+        let l = &self.location;
+        if l.kind != 3 || l.id & 0x1F >= 2 {
+            return None;
+        }
+        let n = (l.province.wrapping_mul(2).wrapping_add(l.id & 0x1F) << 2).wrapping_add(self.level.number);
+        Some(usize::from(n) * STATE)
+    }
+
+    /// `+29C5C`, a level entered: a quest dungeon's level's record (STATES.NN, DS:7D06's name with the game's
+    /// digits): with texts (its first byte), the level's texts' count and texts (DS:C866, C766), its locks' count
+    /// and locks (DS:C6E4, C624) read; without, the level's written there (`+29C0E`).
+    pub(crate) fn quest_states_read(&mut self) {
+        let Some(at) = self.quest_states_at() else { return };
+        let name = format!("STATES.{:02}", self.games.slot);
+        let file = rrc_runtime::original::saved(&name).unwrap_or_default();
+        let Some(&count) = file.get(at) else {
+            unported("a quest dungeon's states past STATES' end (ACD.EXE+29C83: the byte read none)");
+            return;
+        };
+        if count == 0 {
+            self.quest_states_written();
+            return;
+        }
+        let record = &file[at..(at + STATE).min(file.len())];
+        let byte = |i: usize| record.get(i).copied().unwrap_or(0);
+        self.level.text_count = count;
+        self.level.texts = (0..128).map(|i| u16::from_le_bytes([byte(1 + 2 * i), byte(2 + 2 * i)])).collect();
+        self.level.lock_count = byte(0x101);
+        self.level.locks = (0..0xC0).map(|i| byte(0x102 + i)).collect();
+    }
+
+    /// `+29C0E` (a quest dungeon's level entered without a record, or a game saved): the level's texts' count and
+    /// texts, its locks' count and locks written into its record in STATES.NN.
+    pub(crate) fn quest_states_written(&mut self) {
+        let Some(at) = self.quest_states_at() else { return };
+        let name = format!("STATES.{:02}", self.games.slot);
+        let mut file = rrc_runtime::original::saved(&name).unwrap_or_default();
+        let mut record = vec![self.level.text_count];
+        record.extend(self.level.texts.iter().take(128).flat_map(|w| w.to_le_bytes()));
+        record.resize(0x101, 0);
+        record.push(self.level.lock_count);
+        record.extend(self.level.locks.iter().take(0xC0));
+        record.resize(STATE, 0);
+        if file.len() < at + STATE {
+            file.resize(at + STATE, 0);
+        }
+        file[at..at + STATE].copy_from_slice(&record);
+        if let Err(e) = rrc_runtime::original::save(&name, &file) {
+            unported(&format!("a quest dungeon's states: {e}"));
         }
     }
 }

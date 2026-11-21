@@ -235,14 +235,14 @@ impl Arena {
         self.boxed_message(tick, crate::choice::text(text), look);
     }
 
-    /// `+29B1C`: another kind of flat picked, `kind` (a pile's): `+19456` with AH 0Fh and its cell. The staff's piece
-    /// (`flat_kinds[13]`, DS:C941) not ported; else the cell's piles: with none of the level there (`+24B1A`),
+    /// `+29B1C`: another kind of flat picked, `kind` (a pile's): `+19456` with AH 0Fh and its cell. The main quest's
+    /// item or piece (`flat_kinds[13]`, DS:C941), `+248E6`; else the cell's piles: with none of the level there (`+24B1A`),
     /// `+24330` makes them as it is clicked (not ported); then listed (`pile_items`). True when the list waits.
     pub(crate) fn pile_clicked(&mut self, kind: u8, cell: u16, tick: &Tick) -> bool {
         // +24658: DS:12BC the kind, DS:12BD 0Fh, DS:12C0 the cell; DS:4BF6 cleared, DS:4BF4 0.
         self.piles.building.fill(0);
         if self.level.flat_kinds.get(13) == Some(&kind) {
-            unported("the staff's piece found (ACD.EXE+248E6: +24F24, the vision)");
+            self.quest_item_picked(tick, cell);
             return false;
         }
         let number = self.level.number;

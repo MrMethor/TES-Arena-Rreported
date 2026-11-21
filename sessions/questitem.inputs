@@ -1,0 +1,9 @@
+# From questtravel's end (the Fortress of Ice's first level, 42110737.mif), set by edits before its way down at
+# (7, 24): Up held walks into it (wall_hit: the next level, forti2.inf's); then on the second level the tablet
+# (flat 65h, `*ITEM 13 TABLET.IMG`, flat_kinds[13]) at (43, 3), clicked from two cells (+29B1C: +248E6, +24F24:
+# the favour's item, 553h + the pieces, DS:0F7D 1). Roadmap phase 10.
+732000:{keydown up}
+733000:{keyup up}
+736000:{mouse 320 112 0}
+736500:{click 320 112}
+740000:{click 320 95}

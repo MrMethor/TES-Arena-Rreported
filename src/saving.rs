@@ -225,7 +225,7 @@ impl Arena {
         }
         // +29C0E: the main quest's dungeons keep their state in STATES.<n> (DS:0A47 3, DS:0A4C & 1Fh below 2).
         if self.quest_dungeon() {
-            unported("STATES.00 written for the main quest's dungeon (ACD.EXE+29C0E)");
+            self.quest_states_written();
         }
         self.slot_list()
     }

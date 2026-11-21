@@ -66,7 +66,7 @@ impl Arena {
     /// `+02631`: standing (the view's height not below 0) where the map's cell is a door or wall (its two bytes
     /// the same, not 0), the player and the view moved to the middle of the first empty cell around it
     /// (`+02675`), if there is one.
-    fn into_cell_middle(&mut self) {
+    pub(crate) fn into_cell_middle(&mut self) {
         if self.moved.z < 0 {
             return;
         }

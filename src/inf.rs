@@ -144,8 +144,9 @@ impl Text<'_> {
 }
 
 impl Arena {
-    /// The INF the level was read with: a town's by its weather and climate (as `+00896` names it), else its MIF's
-    /// INFO; none where the level has no MIF yet.
+    /// The INF the level was read with: a town's by its weather and climate (as `+00896` names it), else the INFO of
+    /// its MIF's level (`level_number`'s: a level changed to reads its own, `+0EA7B`); none where the level has no
+    /// MIF yet.
     pub(crate) fn inf_again(&mut self) {
         // No level entered yet (DS:C37F none): no INF.
         if crate::to_nul(&self.level.mif).is_empty() {
@@ -156,7 +157,7 @@ impl Arena {
             let at = 0x3BA00 + u32::from(self.town_inf());
             crate::texts::name(rrc_runtime::original::program().bytes(at, 13)).into_bytes()
         } else {
-            crate::texts::info_name(mif).into_bytes()
+            crate::texts::level_info_name(mif, self.level.number).into_bytes()
         };
     }
 

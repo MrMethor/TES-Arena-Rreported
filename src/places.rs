@@ -204,31 +204,73 @@ impl Arena {
         } else {
             self.level.number = self.level.number.wrapping_sub(1);
         }
-        self.level_read();
+        let info = self.level_read();
         self.level.changed = 1;
         self.player.angle = self.player.angle.wrapping_add(0x100) & 0x1FF;
         self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
+        // +0F87F: the INF DS:CB84 names: a town's, or the level's INFO (DS:E2BE, which `read_level_chunks` names when
+        // DS:CB84 named none).
         if self.town.inf_at != 0 {
             self.read_inf();
+        } else if let Some(name) = info {
+            self.read_inf_named(name);
         }
         let _ = self.release_buttons(tick, 0xFF);
+        self.level_changed_task(tick);
     }
 
-    /// `+051B8`, DS:CD6E's task (world_setup's) as a level is changed: the fog cleared (`+234CA`), the level's texts
-    /// kept (`+29C0E`: not ported), DS:3C82 0.
+    /// `+044D7`, DS:C3B8's task (world_setup's) after a level's change: the missiles none (`+2A9DF`: each record's
+    /// passes 0, `missile_count` 0, DS:0D5A 0, each active spell's +0Ah bit 0 cleared), DS:7A46 0, each enemy not
+    /// gone let go (`+0269E`: its record's flags' low byte cleared) and gone (4000h); its states (`+29C5C`), and as
+    /// a dungeon's level entered from `+237D0`; the automap's entry (`+0368E`); then the player out of a door or wall
+    /// (`+02631`).
+    fn level_changed_task(&mut self, tick: &Tick) {
+        for m in &mut self.missiles.records {
+            m.life = 0;
+        }
+        self.missiles.count = 0;
+        for i in 0..8 {
+            if let Some(flags) = self.spells.active.get_mut(i * 0x16 + 0x0A) {
+                *flags &= 0xFE;
+            }
+        }
+        let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
+        for actor in self.actors.iter_mut().skip(15).take(8) {
+            if actor.flags & 0x4000 == 0 {
+                if actor.data % 1054 != 0 {
+                    unported("a record not at a record's start");
+                } else if let Some(c) = creatures.get_mut(usize::from(actor.data / 1054)) {
+                    c.flags &= 0xFF00;
+                }
+                actor.flags |= 0x4000;
+            }
+        }
+        self.quest_states_read();
+        self.dungeon_level_rest(tick);
+        // +0368E: the automap's entry written and let go (`+2404C`), the new level's (`+03503`).
+        self.write_automap_entry();
+        self.automap_file.kept = 0;
+        self.automap_files();
+        self.into_cell_middle();
+    }
+
+    /// `+051B8`, DS:CD6E's task (world_setup's) as a level is changed: the fog cleared (`+234CA`), a quest dungeon's
+    /// level's texts and locks kept (`+29C0E`), DS:3C82 0.
     fn level_change_task(&mut self) {
         self.fog_cleared();
-        unported("a level's texts kept as it is changed (ACD.EXE+29C0E)");
+        self.quest_states_written();
     }
 
     /// `+0EBB5`: `level_text_count` 0; a made dungeon's level made (DS:CD32's task, `+02957`); else the MIF's level
     /// `level_number` read (`read_level_chunks`) and DS:CD32's task (`+00B0B`: the lights from the map, `walk_accel`
     /// 0).
-    fn level_read(&mut self) {
+    /// The level's INFO chunk's name, read into DS:E2BE where DS:CB84 named no INF (`+0EA7B`), is returned.
+    fn level_read(&mut self) -> Option<Vec<u8>> {
         self.level.text_count = 0;
+        let mut info = None;
         if self.level.mif_name().first() == Some(&b'#') {
             self.made_level();
-            return;
+            return info;
         }
         let name = crate::texts::name(self.level.mif_name());
         match crate::texts::game_file(&name) {
@@ -245,6 +287,9 @@ impl Arena {
                 match levels.get(usize::from(self.level.number)) {
                     Some(levl) => {
                         for (tag, body) in crate::new_game::chunks(levl) {
+                            if &tag == b"INFO" && self.town.inf_at == 0 {
+                                info = Some(crate::to_nul(&body).to_vec());
+                            }
                             self.level_chunk(&tag, &body, width, depth);
                         }
                     }
@@ -255,6 +300,7 @@ impl Arena {
         }
         self.lights_from_map();
         self.movement.accel = 0;
+        info
     }
 
     /// `+0445E`, after any special wall's handler: `active_npcs` 0, so the command keys make the town's citizens
@@ -316,11 +362,11 @@ impl Arena {
         self.creatures_seen(view, &mut listed, &mut played).place_citizens(count, 0x0A);
     }
 
-    /// `+04537`, a building's or a dungeon's leaving: the level's texts kept (`+29C0E`, its file: not ported); a
+    /// `+04537`, a building's or a dungeon's leaving: a quest dungeon's level's texts and locks kept (`+29C0E`); a
     /// building's (`location_kind` 4), or with `player_state` & 80h, `world_flags` | 80h; with 4000h, that cleared and
     /// the same; else the world map from where the dungeon is (not ported).
     fn dungeon_left(&mut self) {
-        unported("a level's texts kept as it is left (ACD.EXE+29C0E)");
+        self.quest_states_written();
         if self.level.location_kind == 4 || self.player.state & 0x80 != 0 {
             self.flags.world |= 0x80;
         } else if self.player.state & 0x4000 != 0 {

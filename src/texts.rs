@@ -325,8 +325,24 @@ pub fn name(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// The INF a MIF names: its `LEVL` chunk's `INFO` (chunks of a 4-byte tag and a u16 length).
+/// The INF a MIF names: its first `LEVL` chunk's `INFO` (chunks of a 4-byte tag and a u16 length).
 fn info(mif: &[u8]) -> Option<String> {
+    info_of_level(mif, 0)
+}
+
+/// The INF the MIF's `level`th `LEVL` names (its `INFO`), else the first's.
+pub fn level_info_name(mif_name: &[u8], level: u8) -> String {
+    match game_file(&name(mif_name)) {
+        Ok(mif) => info_of_level(&mif, usize::from(level)).or_else(|| info(&mif)).unwrap_or_default(),
+        Err(e) => {
+            crate::unported(&format!("the level's MIF: {e}"));
+            String::new()
+        }
+    }
+}
+
+/// The `level`th `LEVL`'s `INFO`.
+fn info_of_level(mif: &[u8], level: usize) -> Option<String> {
     let chunks = |bytes: &[u8]| {
         let mut out = Vec::new();
         let mut at = 0;
@@ -341,7 +357,7 @@ fn info(mif: &[u8]) -> Option<String> {
         }
         out
     };
-    let levl = chunks(mif).into_iter().find(|(tag, _)| tag == b"LEVL")?.1;
+    let levl = chunks(mif).into_iter().filter(|(tag, _)| tag == b"LEVL").nth(level)?.1;
     chunks(&levl)
         .into_iter()
         .find(|(tag, _)| tag == b"INFO")

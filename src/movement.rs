@@ -762,6 +762,8 @@ impl Walker<'_> {
             old.0.wrapping_add(along(sine(angle))),
             old.1.wrapping_add(along(sine(angle + 128))),
         );
+        // +0F478: `level_changed` 0 (a wall walked into may change the level again, setting it).
+        self.level.changed = 0;
         let collider = Collider {
             map: &*self.map,
             level: self.level,

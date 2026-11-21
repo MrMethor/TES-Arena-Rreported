@@ -301,7 +301,7 @@ impl Creatures<'_> {
     /// and with both blocked the creature lands at (6000h, 6000h).
     fn step_toward(&mut self, i: usize) -> (u16, u16) {
         let heading = self.actors[i].angle;
-        let (at, blocked) = self.step(i, heading);
+        let (at, blocked) = self.step_cleared(i, heading);
         if blocked {
             return at;
         }
@@ -312,7 +312,7 @@ impl Creatures<'_> {
         }
         let mut sides = [(0x6000, 0x6000); 2];
         for (side, turn) in sides.iter_mut().zip([100u16, 100u16.wrapping_neg()]) {
-            let (at, blocked) = self.step(i, heading.wrapping_add(turn));
+            let (at, blocked) = self.step_cleared(i, heading.wrapping_add(turn));
             if !blocked {
                 *side = at;
             }
@@ -363,6 +363,12 @@ impl Creatures<'_> {
         };
         let at = collider.collide(new, (a.x, a.y));
         (at, self.blocked(i, at))
+    }
+
+    /// `step` and `collide`'s first write (`+0F478`): `level_changed` 0.
+    fn step_cleared(&mut self, i: usize, heading: u16) -> ((u16, u16), bool) {
+        self.level.changed = 0;
+        self.step(i, heading)
     }
 
     /// ACD.EXE+02542: the step covered less than a quarter of the speed.
