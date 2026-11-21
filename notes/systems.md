@@ -894,8 +894,21 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `button_flags` & 1, its hit a tick only where Clockwork's gate counted it (a journey's click), else gone round.
   Session `questtravel` (from `queststep`'s end: the guild's door clicked from inside, the world map, the Fortress
   of Ice at (230, 40) on Skyrim's map, Travel, and into it) matches to its end (145 ticks).
+- The item and the piece (`+248E6`, a flat of `flat_kinds[13]` picked: the INF's `*ITEM 13`, the Fortress of
+  Ice's TABLET.IMG on its second level at (43, 3)): the keys none, fanfare2.voc, then `+24F24`: the favour's item
+  (DS:0F7D clear): DS:0F7B 0, 0F7D and 0F7F 1, 553h + the pieces told; the piece (DS:0F7D set): DS:0F7E 1 and with
+  0F7C `+1ECA3` (the quest's bytes cleared, the pieces + 1, `player_state` | 8000h, the experience 1000 × (level
+  + 1), `player_flags` | 100h), 55Bh + the pieces told; then the flat off the level (the floor's low byte, else
+  the map's word). The eighth piece, the quest's end (`+24927`, `+1F2C6`), not ported.
+- A quest dungeon's levels (location type 3, id & 1Fh below 2) keep their texts and locks in STATES.NN (1C2h bytes
+  a level, by (province × 2 + id) × 4 + the level): read as a level is entered (`+29C5C`, with none written),
+  written as it is changed or left and as a game is saved (`+29C0E`).
+- A level changed by the stairs (`wall_hit`): the level's INFO names its INF where DS:CB84 named none (`+0EA7B`),
+  read then; then world_setup's DS:C3B8 task (`+044D7`): the missiles none, the enemies let go, the states, the
+  level's treasure and the quest's flat as a level entered, the automap's entry switched (`+0368E`), the player out
+  of a door (`+02631`). `collide` clears `level_changed` first, for the player's steps and the creatures'.
+- Session `questitem` (from `questtravel`'s end: the way down at (7, 24) walked into, then the player put beside
+  the tablet by edits and it clicked) matches in fields, frames and sound to its end (42 ticks).
 - Not ported: the palace's step (a click on a flat in a palace, `+1F5D8`), a temple's told by its name (`+1EF5C`:
-  the `%tem` code's text), the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), a dungeon's texts kept between
-  visits (`+29C5C`), the item and the piece found (`+248E6`: the keys none, `+24F24`: the item, 553h + the pieces,
-  DS:0F7D and 0F7F 1, 0F7B 0; the piece, `+1ECA3` with 0F7C: the quest's bytes cleared, the pieces + 1,
-  `player_state` | 8000h, experience 1000 × (level + 1), 55Bh + the pieces; the eighth, `+1F2C6`).
+  the `%tem` code's text), the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), the main quest dungeon's text as
+  the map closes (`+29612`), the staff's dungeons (`+23851`).
