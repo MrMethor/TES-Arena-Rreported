@@ -1,0 +1,9 @@
+# From room's end (tick 55: the village's tavern, a room rented for a day): R (rest_key: +1D324 reads the room's
+# file), C (camping a while: the hours' editor), 2 and Enter: +16097, two hours of 60 minutes and an hour's recovery,
+# the player put on a bed (+23A2C), then three passes and "You wake up..." answered by a click. Roadmap phase 5.
+692000:r
+694000:c
+696000:2
+697000:{keydown enter}
+697300:{keyup enter}
+701000:{click 320 90}

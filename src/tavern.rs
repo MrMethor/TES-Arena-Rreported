@@ -273,7 +273,7 @@ impl Arena {
     fn tavern_set_up(&mut self, tick: &Tick) -> bool {
         let level = crate::store::stock_level(&mut self.random, self.location.kind);
         let margins = crate::store::stock_margins(&mut self.random, TAVERN, level);
-        unported("a tavern's room's file read (ACD.EXE+1D98C)");
+        self.room_file_read();
         if let Some(t) = &mut self.tavern {
             t.level = level;
             t.margins = margins;
@@ -547,11 +547,30 @@ impl Arena {
         }
     }
 
-    /// `+214E2` with the taverns' list: the door's entry's place (y << 8 | x).
+    /// `+1D98C`: the room's file (`+1D384`'s name) read: there, DS:12BC 1, its hours and end, which past its end or
+    /// within an hour of it are none (DS:1019 0, DS:12BC 0); not there, DS:12BC 0.
+    pub(crate) fn room_file_read(&mut self) {
+        let (_, re) = crate::store::stock_names(self.room_seed(), self.games.number);
+        let name = format!("in{}", &re[2..]);
+        match rrc_runtime::original::saved(&name).ok().filter(|f| f.len() >= 6) {
+            Some(f) => {
+                self.room.file = true;
+                self.room.hours = u16::from_le_bytes([f[0], f[1]]);
+                self.room.end = u32::from_le_bytes([f[2], f[3], f[4], f[5]]);
+                let left = self.room.end.wrapping_sub(self.clock.minutes) as i32;
+                if left < 0 || left <= 0x3C {
+                    self.room.hours = 0;
+                    self.room.file = false;
+                }
+            }
+            None => self.room.file = false,
+        }
+    }
+
+    /// `+214E2` with the taverns' list (`+157F1`): the door's entry's place (y << 8 | x), which is the door's own (a
+    /// tavern's door is in the list; the list itself isn't kept across a transplant).
     fn room_seed(&self) -> u32 {
-        let door = (self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1);
-        let found = self.town.lists.taverns.iter().take(usize::from(self.town.lists.tavern_count));
-        found.map(|e| u16::from_le_bytes([e[0], e[1]])).find(|&c| c == door).map_or(0, u32::from)
+        u32::from((self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1))
     }
 
     /// `+1D312`: the room's file written or deleted (`+1D3D1`, not ported), DS:137F FFh, the screen as it was

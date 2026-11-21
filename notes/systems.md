@@ -747,3 +747,32 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   level + 1). `exit` makes the village's four and they match in every byte, as through `tavern`.
 - The offer (`+1A85E`: `+1A890` for a tavern, `+1A8D9`, `+1A9F9`: `+1B680`'s text by DS:0AB0, `+1B691`, the template
   `+1BCB4` and its codes `+2DA2A`, a Yes/No) is next; then the tavern's menu.
+
+## The tavern (2026-11-21; roadmap phase 5, `src/tavern.rs`)
+
+- `tavern_menu` (+1D27C): DS:137F 4; the room's state cleared (+1DA55); the jobs offered at this door (+1A890:
+  state 2, +10h the door) offered by `+1A9F9`, which runs twice (`+1A85E`'s, `+1D952`'s): the keeper's word
+  (template 56h, `+1B5D6`: a variant drawn, a message box), the offer (57h + its kind, `+1BCB4` with AX 1: a Yes or
+  No choice box titled by the text, DS:6E8F "YN"), DS:137A each template's key, `moved_position` the place's (its
+  record's +26h, +28h << 7) while the offer waits (`+1B691`); refused (`+1AC63`), state 0 and 5Bh's word; taken,
+  56Fh's word, the logbook's entry (27h + kind + 4D6h, `+27E3A` not ported) and state 1. Then the keeper's level and
+  margins (`+163E7`, `+16438`: the global random state), the room's file (`+1D98C`), MENU OPTIONS (DS:723C, "BGSRE";
+  with a room "BRE").
+- Get a room (+1D5CB, +1D691): the rooms' list (`+17074` kind 0Ah, DS:505B's spec, DS:2892's five names), the days in
+  the text editor (`+167C8` with DS:13D3 2: `text_editor` at 22h, two characters), all digits or asked again, 0 the
+  menu; the price the room's word's low byte (DS:28C3) times the days (an 8-bit `mul`), the haggle with DH 3 (the
+  offer and the deal, a draw of 3 each); paid, DS:1019 (mapped `room_hours`) 24 a day, DS:12CA the end (the days
+  times 1440 from now), the room's file (`+1D3D1`: `in` and the door's place in decimal past its first two figures
+  and the game's extension: its hours and end) written twice. Session `room` (the job refused, G, the first room, 1
+  day, YES, YES: 10 gold) matches but for the job's Yes or No box's layout (its text's codes, `+2DA2A`, not filled:
+  the box's height sets the mouse's bounds).
+- The rest there (`rest.rs`): `+1D324` reads the room's file (none, or past its end or within an hour of it: no
+  hours); until healed (`+15CBF`) all the hours left, for hours (`+16097`) the asked ones within the room's time
+  (`+1DAE8`; more, its question: not ported); each 60 minutes (`+0142D`), an hour's recovery, the room's hour less and
+  the hours passed more (DS:1016), an enemy ending it; until healed, healed ends it and the file is written. Then
+  the vision if due, else the fade and the buffer cleared, the player put on a bed (`+23A2C`: a TARG cell drawn,
+  the global random state), the place's palette; `peaceful` 1; three passes (`+15D7E`, `+15EBD`), then the hours
+  passed in the status line (`+15E6F`) and its message. Session `roomrest` (2 hours) matches in every field, frame
+  and sound.
+- Not ported yet: drinks (+1D4C3), sneaking into a room (+1D5D9), rumors (+1D68C), the rooms' files' clean-up
+  (+1D9F1), the jobs taken checked as a tavern is visited (+1A8D9), the escort's person (+15169).

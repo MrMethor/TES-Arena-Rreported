@@ -146,9 +146,10 @@ impl Arena {
         } else {
             match self.town.building {
                 0x0B | 8 => false,
+                // +1D324: the room's file read (+1D98C); none, or no hours left in it, "You'll need a room..." (DS:74DF).
                 TAVERN => {
-                    unported("resting in a tavern: its own check (ACD.EXE+1D324)");
-                    return false;
+                    self.room_file_read();
+                    !(self.room.file && self.room.hours != 0)
                 }
                 _ => self.games.loaded_80 == 0,
             }
@@ -244,7 +245,7 @@ impl Arena {
                 }
                 self.quiet();
                 if self.level.location_kind == TOWN && self.town.building == TAVERN {
-                    unported("resting in a tavern's room until healed (ACD.EXE+15CBF)");
+                    self.room_rest(tick, None);
                     return Polled::Ended;
                 }
                 self.level.peaceful = 1;
@@ -408,7 +409,7 @@ impl Arena {
             return Polled::Ended;
         }
         if self.level.location_kind == TOWN && self.town.building == TAVERN {
-            unported("resting in a tavern's room for hours (ACD.EXE+16097)");
+            self.room_rest(tick, Some(hours));
             return Polled::Ended;
         }
         self.resting.hours = hours;
@@ -447,7 +448,16 @@ impl Arena {
     /// recovery and the hours one less; at none, the vision if it is due, "You wake up..." and the end.
     fn rest_awhile_pass(&mut self, tick: &Tick) {
         if self.level.location_kind == TOWN && self.town.building == TAVERN {
-            unported("a pass of resting in a tavern's room (ACD.EXE+15EBD)");
+            // +15EBD: three passes, then the hours passed in the status line (+15E6F) and "You wake up..." (DS:49C3).
+            self.resting.passes = self.resting.passes.wrapping_add(1);
+            if self.resting.passes != 3 {
+                self.level.peaceful = 1;
+                return;
+            }
+            self.room_hours_shown();
+            message_box(&mut self.mouse, &mut self.movement, tick);
+            self.level.peaceful = 0;
+            self.resting.passes = 0;
             return;
         }
         self.resting.passes = self.resting.passes.wrapping_add(1);
@@ -479,7 +489,20 @@ impl Arena {
     /// needs rest: then the end, the vision if it is due, and "You are healed..." (a message box).
     fn rest_healed_pass(&mut self, tick: &Tick) {
         if self.level.location_kind == TOWN && self.town.building == TAVERN {
-            unported("a pass of resting in a tavern's room until healed (ACD.EXE+15D7E)");
+            // +15D7E: three passes, then healed ("You are healed...", DS:49B1) or the room's time up (DS:747A, its
+            // hours 0), and the end.
+            self.resting.passes = self.resting.passes.wrapping_add(1);
+            if self.resting.passes != 3 {
+                self.level.peaceful = 1;
+                return;
+            }
+            self.room_hours_shown();
+            if self.rest_needed() {
+                self.room.hours = 0;
+            }
+            message_box(&mut self.mouse, &mut self.movement, tick);
+            self.level.peaceful = 0;
+            self.resting.passes = 0;
             return;
         }
         self.resting.passes = self.resting.passes.wrapping_add(1);
@@ -612,6 +635,97 @@ impl Arena {
             };
         }
         crate::items::derive(r);
+    }
+
+    /// Resting in a tavern's room (`+15CBF` until healed, `+16097` for `asked` hours): the hours, until healed all
+    /// left (DS:1019), else the asked ones within the room's time (`+1DAE8`: past its end, or none left by it, the
+    /// room's time up: DS:747A, its hours 0; more than it has, its question: not ported); each 60 minutes (`+0142D`),
+    /// an hour's recovery (`+2917C`), the hours passed one more (DS:1016) and the room's one less, an enemy active
+    /// ending it; until healed, healed ends it and the room's file is written (`+1D3D1`). Then the vision if due, and
+    /// the player put on a bed (`+23A2C`: a TARG cell drawn); `peaceful` 1, `rest_mode` 0 or 1; the passes end it.
+    fn room_rest(&mut self, tick: &Tick, asked: Option<u16>) {
+        let count = match asked {
+            None => self.room.hours,
+            Some(hours) => {
+                let left = self.room.end.wrapping_sub(self.clock.minutes) as i32;
+                let by_time = if left < 0 { 0 } else { (left as u32).div_ceil(0x3C) as u16 };
+                if by_time == 0 {
+                    self.room.file = false;
+                    self.room.rented = false;
+                    message_box(&mut self.mouse, &mut self.movement, tick);
+                    self.room.hours = 0;
+                    return;
+                }
+                if hours > by_time {
+                    unported("a rest longer than the room's time left: its question (ACD.EXE+1DB23)");
+                    return;
+                }
+                hours
+            }
+        };
+        self.resting.hours = 0;
+        let mut enemies = false;
+        for _ in 0..count {
+            let _ = self.advance_minutes(tick, 0x3C);
+            if asked.is_none() {
+                self.resting.hours = self.resting.hours.wrapping_add(1);
+            }
+            self.recover(1);
+            if asked.is_some() {
+                self.room.hours = self.room.hours.wrapping_sub(1);
+            }
+            if self.counts.enemies != 0 {
+                enemies = true;
+                break;
+            }
+            if asked.is_some() {
+                self.resting.hours = self.resting.hours.wrapping_add(1);
+            } else {
+                self.room.hours = self.room.hours.wrapping_sub(1);
+                if !self.rest_needed() {
+                    break;
+                }
+            }
+        }
+        if asked.is_none() {
+            self.room_file_written();
+        }
+        if enemies {
+            unported("an enemy waking the player in a tavern's room (ACD.EXE+15D64, +1612B)");
+        } else if self.vision_due() {
+            self.bed_drawn();
+            self.vision();
+        } else {
+            // +16101 (+15D3B): the palette faded to black and the screen cleared (+16EF2), the view's rectangle cleared
+            // (+04EFD), the bed, the buffer cleared (+09426, the hours' rest's), the palette as the place's (+25866:
+            // DS:1304's file) and the buffer copied.
+            let palette = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
+            self.drawn.extend([Drawn::Darkened, Drawn::Cleared]);
+            self.bed_drawn();
+            self.drawn.extend([Drawn::Cleared, Drawn::Palette(palette), Drawn::Copied]);
+        }
+        self.level.peaceful = 1;
+        self.resting.mode = u8::from(asked.is_some());
+        self.interface.stale = true;
+    }
+
+    /// `+15E6F`: the hours passed (DS:1016) in the status line (DS:48E3 or 48F6, at A0h, 14h).
+    fn room_hours_shown(&mut self) {
+        let format = if self.resting.hours == 1 { HEALED_HOUR } else { HEALED_HOURS };
+        self.rest_shown = Some(hours_text(format, self.resting.hours));
+    }
+
+    /// `+23A2C`: with targets (the level's TARG cells), one drawn: the player's place and `moved_position` its middle.
+    fn bed_drawn(&mut self) {
+        let count = u16::from(self.level.target_count);
+        if count == 0 {
+            return;
+        }
+        let r = usize::from(self.random.range(0, count));
+        let cell = self.level.targets.get(r).copied().unwrap_or(0);
+        let (x, y) = ((cell & 0xFF) << 7 | 0x40, (cell >> 8) << 7 | 0x40);
+        (self.moved.x, self.moved.y) = (x, y);
+        (self.player.position.x, self.player.position.y) = (x, y);
     }
 
     /// `+1EC80`: the main quest's vision is due once (DS:0F76 clear), at level 1 or more: DS:0F76 1 and DS:0F7A 0
