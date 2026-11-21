@@ -1,0 +1,606 @@
+//! The mages' guild (roadmap phase 5; notes/systems.md, "The mages' guild"): its keeper clicked runs `guild_menu`
+//! (+1C07E). Its set-up (`+1C679`): the guild's picture and name (the presentation's), the main quest's piece check
+//! (`+1F2A1`), the jobs (`+1A85E`), DS:13C9 by the holiday, the stock's memory cleared (`+1C926`) and its file read
+//! when made less than a day before (`+1C6E4`), else drawn (`+1C7CF`, from DS:0A4C + 1000 as the seed). Its menu
+//! (MENU OPTIONS, DS:6EAE): a caster's "BDSLE" (Buy, Detect Magic, Spellmaker, SteaL, Exit: DS:713B's handlers),
+//! the others' "BDSE" (Buy, Detect Magic, Steal, Exit: DS:7143's).
+
+use rrc_runtime::Tick;
+use serde::{Deserialize, Serialize};
+
+use crate::choice::ChoiceBox;
+use crate::{Arena, unported};
+
+/// MENU OPTIONS (DS:6EAE); a caster's letters (DS:6EBF, "BDSLE") and options (DS:6EC5), the others' (DS:6F27,
+/// "BDSE"; DS:6F1D).
+const MENU_TITLE: u16 = 0x6EAE;
+const CASTER_LETTERS: u16 = 0x6EBF;
+const CASTER_OPTIONS: u16 = 0x6EC5;
+const LETTERS: u16 = 0x6F27;
+const OPTIONS: u16 = 0x6F1D;
+const CLIP: [u16; 4] = [0, 0, 319, 0x92];
+/// The building's kind (DS:869B) a mages' guild is.
+pub const GUILD: u8 = 7;
+/// PICK ITEM (DS:6FCD): with magic items, a caster's "PMS" (DS:6FDB, DS:6FDF) and the others' "PM" (DS:7113,
+/// DS:7116); without, a caster's "PS" (DS:7011, DS:7014). Its choice indexes DS:7149's handlers: the potions
+/// (+1C939), the magic items (+1CC67), the spells (+1CB2A).
+const PICK_TITLE: u16 = 0x6FCD;
+const PICK: [(u16, u16); 3] = [(0x6FDB, 0x6FDF), (0x7113, 0x7116), (0x7011, 0x7014)];
+/// The potions: their prices (DS:2A20, a word each) and their list's spec (`+17074` kind 0Bh, DS:5006).
+const POTION_PRICES: u32 = 0x3BA00 + 0x2A20;
+const POTION_AMOUNTS: u32 = 0x3BA00 + 0x2A11;
+const POTIONS: u16 = 0x0F;
+const LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x5006 };
+
+/// Where the guild's screens wait.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Wait {
+    /// MENU OPTIONS (`choice_wait`).
+    #[default]
+    Menu,
+    /// PICK ITEM (`choice_wait`).
+    Pick,
+    /// The potions' list (`list_wait`).
+    Potions,
+    /// How many (the editor's waits).
+    Count,
+    /// The keeper's offer, its row (`row_wait`).
+    Offer,
+    /// The deal, its row (`row_wait`).
+    Deal,
+}
+
+/// The guild while its screens run: the port's own, unmapped.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Guild {
+    pub wait: Wait,
+    /// The player's class has 20h (a caster): the menu's longer list.
+    pub caster: bool,
+    /// DS:13C9: on the guild's holiday (`+1638A`).
+    pub holiday: bool,
+    /// The stock's file (DS:6FBE), its level (DS:13CC) and the haggle's margins (DS:13CA, DS:13CB), and its magic
+    /// items (DS:9030's segment, 11 bytes a record; DS:12BE their count).
+    pub file: String,
+    pub level: u8,
+    pub margins: [u8; 2],
+    pub items: Vec<[u8; 11]>,
+    /// PICK ITEM's options (DS:7011's, DS:7113's or DS:6FDB's).
+    #[serde(default)]
+    pub pick: usize,
+    /// The list box's own rows and thumb, and `button_flags` as `+17074` found it (as the store's).
+    #[serde(default)]
+    pub list: crate::listbox::ListBox,
+    #[serde(default)]
+    pub button_flags: u8,
+    /// The count typed (DS:7138) and the price asked (DS:1391).
+    #[serde(default)]
+    pub count: u16,
+    #[serde(default)]
+    pub price: u32,
+    #[serde(default)]
+    pub editor: Option<crate::editor::Running>,
+}
+
+/// The potions' and the items' lists' rows' height: the interface's font's (DS:102E).
+fn list_row() -> u8 {
+    crate::interface::Font::named(crate::interface::TEENY_FONT).byte(0)
+}
+
+/// The stock's file's name (`+1C779`, `+1C6E4`): `number`'s digits with ".NN" (the game's), the first two made "gl"
+/// (as the equipment store's are "eq").
+fn stock_file(number: u32, game: u8) -> String {
+    let digits = number.to_string();
+    let rest = &format!("{digits}.{game:02}")[2.min(digits.len() + 3)..];
+    format!("gl{rest}")
+}
+
+impl Guild {
+    fn menu_box(&self) -> ChoiceBox {
+        let (letters, options) = if self.caster { (CASTER_LETTERS, CASTER_OPTIONS) } else { (LETTERS, OPTIONS) };
+        ChoiceBox::in_program(MENU_TITLE, letters, options, CLIP, crate::interface::MARBLE)
+    }
+}
+
+/// `+1C7FC`: up to `level` magic items, each of a kind drawn of three (`+06EEA`) by its maker (`+1CEA6`, `+1CF57`:
+/// none under level 7, `+1CFF0`; `making::magic_record`), refused when its key is already drawn (`+1C87B`, quirk
+/// guild_stock_keys_summed: the key a sum of its codes); a refused one tried again, at most 200 refusals (DS:717F);
+/// then sorted by price, the cheapest first (`+1D1D3`).
+fn magic_stock(random: &mut crate::random::Random, level: u8) -> Vec<[u8; 11]> {
+    let summed = rrc_runtime::keeps("guild_stock_keys_summed");
+    let (mut items, mut keys): (Vec<[u8; 11]>, Vec<u16>) = (Vec::new(), Vec::new());
+    let (mut left, mut refused) = (u16::from(level), 0u8);
+    while left > 0 {
+        let made = crate::making::magic_record(random, level, 0xFF).filter(|m| {
+            let b = m.bytes();
+            if summed {
+                // DS:12C9 starts each item at 0 (+1C845; the first after the last stock's, 0 too).
+                let key = m.key();
+                let known = keys.contains(&key);
+                if !known && keys.len() < 100 {
+                    keys.push(key);
+                }
+                !known
+            } else {
+                !items.iter().any(|i| i[..5] == b[..5])
+            }
+        });
+        match made {
+            Some(m) => {
+                items.push(m.bytes());
+                left -= 1;
+            }
+            None => {
+                refused += 1;
+                if refused >= 200 {
+                    break;
+                }
+            }
+        }
+    }
+    // +1D1D3: each place taking the cheapest after it in turn (its +5 dword).
+    let n = items.len();
+    let price = |r: &[u8; 11]| u32::from_le_bytes([r[5], r[6], r[7], r[8]]);
+    for i in 0..n.saturating_sub(1) {
+        for j in i + 1..n {
+            if price(&items[j]) < price(&items[i]) {
+                items.swap(i, j);
+            }
+        }
+    }
+    items
+}
+
+impl Wait {
+    fn sync(self, editor: Option<&crate::editor::Running>) -> &'static str {
+        match self {
+            Wait::Menu | Wait::Pick => "choice_wait",
+            Wait::Potions => "list_wait",
+            Wait::Count => editor.map_or("key", |r| r.wait.sync()),
+            Wait::Offer | Wait::Deal => "row_wait",
+        }
+    }
+}
+
+impl Guild {
+    fn pick_box(&self) -> ChoiceBox {
+        let (letters, options) = PICK[self.pick];
+        ChoiceBox::in_program(PICK_TITLE, letters, options, CLIP, crate::interface::MARBLE)
+    }
+}
+
+impl Arena {
+    /// `guild_menu` (+1C07E): with enemies active (DS:0FFB) or DS:680F, nothing; else DS:137F 7, the screen kept
+    /// (`+16DD6`), the set-up (`+1C679`), then MENU OPTIONS. True when it waits.
+    pub(crate) fn guild_menu(&mut self, tick: &Tick) -> bool {
+        if self.counts.enemies != 0 {
+            return false;
+        }
+        self.guild = Some(Guild { caster: self.player.record.class & 0x20 != 0, ..Guild::default() });
+        self.guild_set_up();
+        self.guild_menu_again(tick)
+    }
+
+    /// `+1C679`: the guild's picture and name (`+164A0`, `+1653F`: the presentation's); the main quest's piece
+    /// (`+1F2A1`) and the jobs (`+1A85E`) as at a temple; DS:13C9 the holiday's (`+1638A`); the stock (`+1C926`,
+    /// `+1C6E4`, `+1C7CF`), its draws from a seed of its own, the game's kept.
+    fn guild_set_up(&mut self) {
+        let quest = self.saved.engine_byte(0x0F76);
+        if quest != 0 {
+            unported("the main quest's piece checked at a mages' guild (ACD.EXE+1F2A1: +1EED3)");
+        }
+        if self.player.state & 0x4000 == 0
+            && (0..4).any(|i| matches!(crate::jobs::state(&self.jobs.tavern[i * crate::jobs::TAVERN_JOB..]), 1 | 3))
+        {
+            unported("the jobs taken checked as a mages' guild is visited (ACD.EXE+1A8D9)");
+        }
+        let holiday = crate::places::holiday(self.clock.minutes).is_some_and(|h| {
+            rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h), 1)[0] == GUILD
+        });
+        // +1C6E4: the file named by +1C779 (quirk guild_stock_file_x_plus_z: moved_position's x plus its z, not
+        // the door's place) read back if made less than a day (5A0h minutes) before: its count and records
+        // (`+1C742`); else drawn.
+        let number = if rrc_runtime::keeps("guild_stock_file_x_plus_z") {
+            u32::from(self.moved.x.wrapping_add(self.moved.z as u16))
+        } else {
+            u32::from(self.town.door)
+        };
+        let file = stock_file(number, self.games.number);
+        let saved = rrc_runtime::original::saved(&file).ok().filter(|f| f.len() >= 4);
+        let fresh = saved.filter(|f| {
+            let stamp = u32::from_le_bytes([f[0], f[1], f[2], f[3]]);
+            self.clock.minutes.wrapping_sub(stamp) < 0x5A0
+        });
+        let mut guild = self.guild.take().unwrap_or_default();
+        guild.holiday = holiday;
+        guild.file = file;
+        match fresh {
+            Some(f) => {
+                let count = usize::from(f.get(4).copied().unwrap_or(0));
+                guild.items = f[5.min(f.len())..]
+                    .chunks_exact(11)
+                    .take(count)
+                    .map(|r| r.try_into().expect("an 11-byte record"))
+                    .collect();
+            }
+            None => {
+                // +1C6AE: the seed DS:0A4C's dword (the location's id, visibility and latitude) + 1000, 0 as 1; the
+                // game's kept (+1C6C3).
+                let l = &self.location;
+                let seed = (u32::from(l.id) | u32::from(l.visibility) << 8 | u32::from(l.latitude) << 16)
+                    .wrapping_add(1000);
+                let kept = self.random.seed;
+                self.random.seed = if seed == 0 { 1 } else { seed };
+                guild.level = crate::store::stock_level(&mut self.random, self.location.kind);
+                guild.margins = crate::store::stock_margins(&mut self.random, GUILD, guild.level);
+                // +1C7CF: DS:13C8 FFh; from a level of 3 the magic items (up to the level, by DS:704A's makers).
+                self.resting.room = 0xFF;
+                if guild.level >= 3 {
+                    guild.items = magic_stock(&mut self.random, guild.level);
+                }
+                self.random.seed = kept;
+            }
+        }
+        self.guild = Some(guild);
+    }
+
+    /// `+1C0AD`: the buttons let go (`+08FC4`), the pointer, MENU OPTIONS (`+11B4E`). True when it waits.
+    fn guild_menu_again(&mut self, tick: &Tick) -> bool {
+        self.mouse.update(&mut self.movement.buttons, tick);
+        let Some(b) = self.guild.as_ref().map(Guild::menu_box) else { return false };
+        if !self.open_choice(tick, &b) {
+            self.guild_closed();
+            return false;
+        }
+        if let Some(g) = &mut self.guild {
+            g.wait = Wait::Menu;
+        }
+        !self.guild_poll(tick, true)
+    }
+
+    /// The sync point of the guild's wait.
+    pub(crate) fn guild_waits_at(&self) -> &'static str {
+        self.guild.as_ref().map_or("choice_wait", |g| g.wait.sync(g.editor.as_ref()))
+    }
+
+    /// A tick at the guild's wait. True when it closed.
+    pub(crate) fn guild_tick(&mut self, tick: &Tick) -> bool {
+        if self.guild.is_none() {
+            unported("a wait in a mages' guild's screen the port didn't open (a transplant into it)");
+            return false;
+        }
+        self.guild_poll(tick, false)
+    }
+
+    /// The guild's waits from their wait on (as the temple's). True when the guild closed.
+    fn guild_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+        let (mut polled, mut passed) = (0u64, 0u64);
+        let mut sync = self.guild_waits_at();
+        loop {
+            let Some(g) = self.guild.as_ref() else { return true };
+            let wait = g.wait;
+            if arrived {
+                if self.arrives(sync, tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            arrived = true;
+            match wait {
+                Wait::Menu => {
+                    let b = g.menu_box();
+                    if let Some(choice) = self.choice_poll(tick, &b) {
+                        return !self.guild_chosen(tick, choice);
+                    }
+                }
+                Wait::Pick => {
+                    let b = g.pick_box();
+                    if let Some(choice) = self.choice_poll(tick, &b) {
+                        return !self.guild_picked(tick, choice);
+                    }
+                }
+                Wait::Potions => {
+                    if let Some(row) = self.guild_list_poll(tick) {
+                        return !self.potion_chosen(tick, row);
+                    }
+                }
+                Wait::Count => {
+                    let Some(mut running) = self.guild.as_mut().and_then(|g| g.editor.take()) else { return true };
+                    let edited = self.edit_poll(tick, &mut running);
+                    let new_sync = running.wait.sync();
+                    let text = running.editor.text().to_vec();
+                    if let Some(g) = &mut self.guild {
+                        g.editor = Some(running);
+                    }
+                    if let crate::editor::Polled::Ended(_) = edited {
+                        if let Some(g) = &mut self.guild {
+                            g.editor = None;
+                        }
+                        return !self.potions_counted(tick, &text);
+                    }
+                    if new_sync != sync {
+                        sync = new_sync;
+                        polled = 0;
+                        passed = 0;
+                    }
+                }
+                Wait::Offer => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.potion_offer_answered(tick, button);
+                    }
+                }
+                Wait::Deal => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.potion_deal_answered(tick, button);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The guild's wait set and polled from there in this pass. True while it runs.
+    fn guild_waits(&mut self, tick: &Tick, wait: Wait) -> bool {
+        if let Some(g) = &mut self.guild {
+            g.wait = wait;
+        }
+        !self.guild_poll(tick, true)
+    }
+
+    /// Buy (`+1C3CC`): the bar kept (`+178CC`) and the gold shown in it (`+16D9C`: the presentation's); PICK ITEM
+    /// (`+11B4E`) by the stock and the class, but for one not a caster in a guild with no magic items, the potions
+    /// at once (`+1C400`: DS:7149's first). True while it runs.
+    fn guild_buy(&mut self, tick: &Tick) -> bool {
+        let Some(g) = &mut self.guild else { return false };
+        g.pick = match (g.items.is_empty(), g.caster) {
+            (false, true) => 0,
+            (false, false) => 1,
+            (true, true) => 2,
+            (true, false) => return self.guild_potions(tick),
+        };
+        let b = g.pick_box();
+        if !self.open_choice(tick, &b) {
+            return self.guild_menu_again(tick);
+        }
+        self.guild_waits(tick, Wait::Pick)
+    }
+
+    /// PICK ITEM answered (`+1C40F`): none, the bar back (`+17900`); else DS:7149's handler by the index: the potions,
+    /// the magic items (quirk guild_spells_open_magic_items: a caster's Spells where there are none), the spells.
+    /// Then the menu again (`+1C420`). True while it runs.
+    fn guild_picked(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
+        let Some(i) = choice else {
+            self.buttons_let_go(tick);
+            return self.guild_menu_again(tick);
+        };
+        let pick = self.guild.as_ref().map_or(0, |g| g.pick);
+        let handler = if pick == 2 && i == 1 && !rrc_runtime::keeps("guild_spells_open_magic_items") { 2 } else { i };
+        match handler {
+            0 => self.guild_potions(tick),
+            1 => {
+                unported("the mages' guild's magic items bought (ACD.EXE+1CC67)");
+                self.guild_menu_again(tick)
+            }
+            _ => {
+                unported("the mages' guild's spells bought (ACD.EXE+1CB2A)");
+                self.guild_menu_again(tick)
+            }
+        }
+    }
+
+    /// The holiday's price (`+163AB` with DS:13C9 1): the factor of the holiday's entry at `which` (4 the magic
+    /// items, 5 the potions), over 4, at least 1 where the factor isn't 0.
+    fn guild_price(&self, price: u32, which: u32) -> u32 {
+        if !self.guild.as_ref().is_some_and(|g| g.holiday) {
+            return price;
+        }
+        let Some(h) = crate::places::holiday(self.clock.minutes) else { return price };
+        let factor = u32::from(rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h) + which, 1)[0]);
+        let v = price.wrapping_mul(factor) >> 2;
+        if v == 0 && factor != 0 { 1 } else { v }
+    }
+
+    /// The potions (`+1C939`): their 15 names and prices (on the holiday its factor) in `+17074`'s list (kind 0Bh;
+    /// the texts the presentation's); the row chosen into DS:13C8 (FFh none). True while it runs.
+    fn guild_potions(&mut self, tick: &Tick) -> bool {
+        let Some(g) = &mut self.guild else { return false };
+        g.button_flags = self.buttons.flags;
+        self.buttons.flags = 0;
+        std::mem::swap(&mut self.list, &mut g.list);
+        self.list.texts = Vec::new();
+        self.list.font = crate::interface::TEENY_FONT;
+        self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
+        unported("the potions' names and prices in the mages' guild's list (ACD.EXE+1C945: +16EC5, DS:706E), the presentation's");
+        self.open_list(tick, LIST, POTIONS, list_row());
+        self.guild_list_swapped();
+        self.guild_waits(tick, Wait::Potions)
+    }
+
+    /// The guild's list's own state and the class list's (mapped) swapped.
+    fn guild_list_swapped(&mut self) {
+        if let Some(g) = &mut self.guild {
+            std::mem::swap(&mut self.list, &mut g.list);
+        }
+    }
+
+    /// One round of the guild's list (its own state swapped in for it).
+    fn guild_list_poll(&mut self, tick: &Tick) -> Option<u16> {
+        self.guild_list_swapped();
+        let row = self.list_poll(tick, LIST, list_row());
+        self.guild_list_swapped();
+        row
+    }
+
+    /// The potions' row chosen (`+1C9AE`): DS:13C8 its low byte (FFh none), `button_flags` back and the bar back
+    /// (`+17900`); none, the menu; else how many (`+1CA38`). True while it runs.
+    fn potion_chosen(&mut self, tick: &Tick, row: u16) -> bool {
+        if let Some(g) = &self.guild {
+            self.buttons.flags = g.button_flags;
+        }
+        self.buttons_let_go(tick);
+        if row == crate::listbox::NONE {
+            self.resting.room = 0xFF;
+            return self.guild_menu_again(tick);
+        }
+        self.resting.room = row.min(POTIONS - 1) as u8;
+        self.potions_asked(tick)
+    }
+
+    /// `+1CA38`: "How many of that %s would you like?" (DS:71BF) in the bar and the editor (`+167C8`: two
+    /// characters into DS:1044). True while it runs.
+    fn potions_asked(&mut self, tick: &Tick) -> bool {
+        unported("the potions' question in the bar (ACD.EXE+1CA43: DS:71BF, +16794, +167C8), the presentation's");
+        crate::editor::empty_key_queue(tick);
+        let editor = crate::editor::Editor::new(vec![0; 4], (0x22, 0x9B), (30, 10), 2, false);
+        if let Some(g) = &mut self.guild {
+            g.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
+        }
+        self.guild_waits(tick, Wait::Count)
+    }
+
+    /// The count typed: not all digits or none, asked again (`+1619C`); 0, none (`+052B6`); else DS:7138 its low
+    /// byte, the price the potion's (on the holiday its factor) times it (the product's low word), and the haggle
+    /// (`+1CE5A`: on the holiday the factor again, quirk guild_potion_holiday_twice; the margins 44h, quirk
+    /// guild_potion_margins_fixed; `+19960` with DH 2: the offer's text, a draw of 3, the row). True while it runs.
+    fn potions_counted(&mut self, tick: &Tick, text: &[u8]) -> bool {
+        if text.is_empty() || !text.iter().all(u8::is_ascii_digit) {
+            return self.potions_asked(tick);
+        }
+        let count = text.iter().fold(0u16, |n, &d| n.wrapping_mul(10).wrapping_add(u16::from(d - b'0')));
+        if count == 0 {
+            return self.guild_menu_again(tick);
+        }
+        let count = count & 0xFF;
+        let row = u32::from(self.resting.room);
+        let p = rrc_runtime::original::program();
+        let each = u32::from(u16::from_le_bytes(p.bytes(POTION_PRICES + 2 * row, 2).try_into().expect("a word")));
+        let each = self.guild_price(each, 5) & 0xFFFF;
+        let mut price = (each as u16).wrapping_mul(count) as u32;
+        if rrc_runtime::keeps("guild_potion_holiday_twice") {
+            price = self.guild_price(price, 5);
+        }
+        let _margins = if rrc_runtime::keeps("guild_potion_margins_fixed") {
+            [0x44, 0x44]
+        } else {
+            self.guild.as_ref().map_or([0x44, 0x44], |g| g.margins)
+        };
+        if price > 0xFDE8 {
+            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
+        }
+        if let Some(g) = &mut self.guild {
+            g.count = count;
+            g.price = price;
+        }
+        unported("the keeper's name and the potion's in the haggle (ACD.EXE+1CE7C: +1214B, +16EC5), the presentation's");
+        self.random.range(0, 3);
+        self.row_opened(tick);
+        self.guild_waits(tick, Wait::Offer)
+    }
+
+    /// The keeper's offer answered: YES, the deal (its text's draw, the row); NO at a price not 1, a counter offer
+    /// (not ported: none); else none. True while it runs.
+    fn potion_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        match button {
+            0 => {
+                self.random.range(0, 3);
+                self.row_opened(tick);
+                self.guild_waits(tick, Wait::Deal)
+            }
+            1 if self.guild.as_ref().is_some_and(|g| g.price != 1) => {
+                unported("a counter offer typed in the haggle (ACD.EXE+19A29: +167C8 with DS:13D3 2)");
+                self.guild_menu_again(tick)
+            }
+            _ => self.guild_menu_again(tick),
+        }
+    }
+
+    /// The deal answered (`+1C9FE`): NO, none; YES, too little gold (DS:198C in the bar) none; else the gold less
+    /// the price, DS:7109 0, the potions given (`+1CA98`: no room, DS:19DE in the bar and the gold back) and the
+    /// inventory sorted. Then the menu. True while it runs.
+    fn potion_deal_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        if button != 0 {
+            return self.guild_menu_again(tick);
+        }
+        let price = self.guild.as_ref().map_or(0, |g| g.price);
+        if self.player.gold < price {
+            self.bar_message(tick);
+            return self.guild_menu_again(tick);
+        }
+        self.player.gold -= price;
+        if self.potions_given() {
+            self.items_sort();
+        } else {
+            self.bar_message(tick);
+            self.player.gold = self.player.gold.wrapping_add(price);
+        }
+        self.guild_menu_again(tick)
+    }
+
+    /// `+1CA98`: the potions (DS:13C8's kind, DS:7138 of them) added to one carried of the kind (present, category
+    /// 3, without flags 2: `+18EF8`), or put in the first free slot (`+177F5`): the count less one, flags 4Dh, a
+    /// price of 0 (DS:7109 0: three quarters of it the value), its amount (DS:2A11), no attribute, its condition
+    /// (`+20C52` with 80h). False with no room.
+    fn potions_given(&mut self) -> bool {
+        let kind = self.resting.room;
+        let count = self.guild.as_ref().map_or(0, |g| g.count);
+        let carried = self.player.record.items.iter_mut().take(40).find(|i| {
+            i.flags & 0x40 != 0
+                && crate::items::class_word(i.kind) == u16::from(kind)
+                && crate::items::category(i) == 3
+                && i.flags & 2 == 0
+        });
+        if let Some(item) = carried {
+            item.count = item.count.wrapping_add(count);
+            return true;
+        }
+        let Some(slot) = self.player.record.items.iter_mut().take(40).find(|i| i.flags & 0x40 == 0) else {
+            return false;
+        };
+        let mut b = [0u8; crate::making::ITEM];
+        b[0] = kind;
+        b[1..3].copy_from_slice(&count.wrapping_sub(1).to_le_bytes());
+        b[0x0E] = 0x40 | 1 | 0x0C;
+        b[0x11] = rrc_runtime::original::program().bytes(POTION_AMOUNTS + u32::from(kind), 1)[0];
+        b[0x12] = 0xFF;
+        crate::making::condition(&mut b, 0x80, true, 0);
+        *slot = crate::Item::from_record(&b);
+        true
+    }
+
+    /// MENU OPTIONS answered (`+1C104`): Esc or Exit closes; else the option's handler (a caster's DS:713B: Buy
+    /// +1C3CC, Detect Magic +1C479, Spellmaker +1C14D, Steal +1C56A; the others' DS:7143: Buy, Detect Magic, Steal),
+    /// and the menu again unless it closed the guild. True while it runs.
+    fn guild_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
+        let caster = self.guild.as_ref().is_some_and(|g| g.caster);
+        let exit = if caster { 4 } else { 3 };
+        let Some(i) = choice.filter(|&i| i != exit) else {
+            self.guild_closed();
+            return false;
+        };
+        let handlers: &[&str] = if caster {
+            &["guild_buy +1C3CC", "guild_detect +1C479", "guild_spellmaker +1C14D", "guild_steal +1C56A"]
+        } else {
+            &["guild_buy +1C3CC", "guild_detect +1C479", "guild_steal +1C56A"]
+        };
+        if i == 0 {
+            return self.guild_buy(tick);
+        }
+        let what = handlers.get(usize::from(i)).copied().unwrap_or("an option past the list");
+        unported(&format!("the mages' guild's {what} (ACD.EXE)"));
+        self.guild_menu_again(tick)
+    }
+
+    /// `+1C131`: DS:137F FFh, the stock written back (`+1C16D`), DS:13C9 FFh, the screen as it was
+    /// (`+16DF3`, the presentation's) and the interface drawn again.
+    fn guild_closed(&mut self) {
+        // +1C16D: the stock's file: the minute (DS:05CC), the count, the records.
+        if let Some(g) = self.guild.take() {
+            let mut file = self.clock.minutes.to_le_bytes().to_vec();
+            file.push(g.items.len() as u8);
+            file.extend(g.items.iter().flatten());
+            if let Err(e) = rrc_runtime::original::save(&g.file, &file) {
+                unported(&format!("the mages' guild's stock written back: {e}"));
+            }
+        }
+        self.interface.stale = true;
+    }
+}

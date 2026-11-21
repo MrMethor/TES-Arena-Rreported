@@ -1,0 +1,7 @@
+# From exit's end (tick 31: the village Neugrad Watch), set by a scenario's edits at (13, 49) facing +y (angle 0),
+# the mages' guild's door (texture 11h, special wall 2) at (13, 51) beyond its sign (13, 50): a click on it by day
+# enters the guild (+04341's handler 2, kind 7: +04054 by its hours; the loop over places enters magesgd%d.mif or its
+# like); the greeting's box answered. Roadmap phases 3 and 5.
+633000:{mouse 320 70 0}
+634000:{click 320 70}
+638000:{click 320 70}

@@ -1,0 +1,42 @@
+description = "The village's mages' guild: a potion bought (roadmap phase 5)"
+inputs = "potion.inputs"
+seconds = 685.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "663eb479ce22961d842a0427cf8e5fbe561b0f85b3ecdf8bb99395357ea47acd"
+run = "818f91b16b577d396468905d7e7f855bc1f3842f4b863e0e2402bf8f911f2683"
+ticks = 67
+clockwork = "0.1.0"
+memory = "b0571fee39f3c142bba1d88866ecafa2258261fa2298dea53b54edb946704db9"
+identity = "d6ddf099c3d7c88339fffe9143a9a0943240d3fd2aa37867fc7c78f8ec4d23af"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

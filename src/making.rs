@@ -38,7 +38,7 @@ fn threshold(value: u16, table: u32) -> u16 {
 
 /// `+20C52`: the condition by the size word (80h: 50, 40h: 25, else its high byte times 100), into +6 and +8; a
 /// magic item's its price (at most 50000) where that is more.
-fn condition(item: &mut Item, size: u16, magic: bool, price: u32) {
+pub(crate) fn condition(item: &mut Item, size: u16, magic: bool, price: u32) {
     let mut c = match size {
         0x80 => 0x32,
         0x40 => 0x19,
@@ -453,7 +453,7 @@ pub fn potion(random: &mut Random, minutes: u32) -> Item {
 
 /// The magic item's record (DS:7033..703D) `+1CD76` builds the item from.
 #[derive(Default)]
-struct Magic {
+pub(crate) struct Magic {
     /// +0: the kind (0, 1, 2), +1 its type, +2 the enchantment's group, +3 the enchantment, +4 the charges or the
     /// attribute, +5 the price, +9 and +0A the spell and the attribute.
     kind: u8,
@@ -469,6 +469,44 @@ struct Magic {
 /// `+1D188`: a magic item at `level` (`of` its type asked for, FFh none: the third kind draws its own), one of the
 /// three kinds (a draw of 3); none where the second asks a level under 7.
 pub fn magic_item(random: &mut Random, level: u8, of: u8) -> Option<Item> {
+    let m = magic_record(random, level, of)?;
+    Some(magic_built(&m))
+}
+
+impl Magic {
+    /// The record's 11 bytes as DS:7033 holds them (a mages' guild's stock keeps them so).
+    pub(crate) fn bytes(&self) -> [u8; 11] {
+        let mut b = [0u8; 11];
+        b[0] = self.kind;
+        b[1] = self.of;
+        b[2] = self.group;
+        b[3] = self.enchantment;
+        b[4] = self.amount;
+        b[5..9].copy_from_slice(&self.price.to_le_bytes());
+        b[9] = self.spell;
+        b[10] = self.attribute;
+        b
+    }
+
+    /// DS:12C9's sum the makers add as they draw (`+1CEA6`: 0Ah, `+1CF57`: 64h, `+1CFF0`: 3E8h; the type; a ring's
+    /// group 5, 0Ah or 0Fh and, but for the third group's, its enchantment; a crystal's enchantment; a trinket's
+    /// material): `+1C87B` takes it as the item's key.
+    pub(crate) fn key(&self) -> u16 {
+        let of = u16::from(self.of);
+        match self.kind {
+            0 => {
+                let group = 5 * (u16::from(self.group) + 1);
+                let e = if self.group < 2 { u16::from(self.enchantment) } else { 0 };
+                0x0A + of + group + e
+            }
+            1 => 0x64 + of + u16::from(self.enchantment),
+            _ => 0x3E8 + of + u16::from(self.amount),
+        }
+    }
+}
+
+/// The makers of `+1D188` (and of a mages' guild's stock, `+1C7FC`): a magic item's record at `level`.
+pub(crate) fn magic_record(random: &mut Random, level: u8, of: u8) -> Option<Magic> {
     let mut m = Magic::default();
     // DS:7109 1 as +1D188 runs: the first two kinds take `of` when given, the third always draws.
     let of_or = |random: &mut Random, table: u32| {
@@ -542,7 +580,7 @@ pub fn magic_item(random: &mut Random, level: u8, of: u8) -> Option<Item> {
             m.price = u32::from(word(0x20D8 + 2 * u32::from(m.amount)).wrapping_mul(50));
         }
     }
-    Some(magic_built(&m))
+    Some(m)
 }
 
 /// `+1CD76`: a magic item built from its record.

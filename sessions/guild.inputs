@@ -1,0 +1,6 @@
+# From guildin's end (tick 81: inside the village's mages' guild), a scenario's edits put the player at (11, 13)
+# facing -y (angle 256), two cells from the keeper (the flat 802Ch at (11, 11)): a click on him runs guild_menu
+# (+1C07E: MENU OPTIONS, DS:6EAE, BDSLE for a caster, BDSE otherwise), then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+663000:e

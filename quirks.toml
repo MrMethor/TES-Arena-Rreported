@@ -129,6 +129,41 @@ fix = "a cell past the level's 128 rows is never free"
 provenance = "agent"
 
 [[quirk]]
+name = "guild_potion_holiday_twice"
+at = "ACD.EXE+1CE65"
+what = "on the mages' guild's holiday a potion's price takes the holiday's factor twice: once as the count's price is worked out (+1C9D6) and again in the haggle (+1CE65), so the keeper asks the factor squared over 16"
+fix = "the holiday's factor once, as the potions' list shows it (+1C9D6 alone)"
+provenance = "agent"
+
+[[quirk]]
+name = "guild_potion_margins_fixed"
+at = "ACD.EXE+1CE84"
+what = "the potions' haggle loads the guild's margins (DS:13CA, DS:13CB) and overwrites both with 44h before +17447 (+1CE84, +1CE8C): every guild haggles a potion by the same margins, not the ones its level drew"
+fix = "the guild's own margins, as the magic items' haggle takes them (+1CCCA)"
+provenance = "agent"
+
+[[quirk]]
+name = "guild_spells_open_magic_items"
+at = "ACD.EXE+1C417"
+what = "in a mages' guild without magic items (DS:12BE 0) a caster's PICK ITEM is Potions and Spells (DS:7011), but its choice indexes DS:7149's handlers as PICK ITEM with magic items does: Spells (1) runs the magic items' handler (+1CC67, an empty list), so no spell can be bought there"
+fix = "Spells runs the spells' handler (+1CB2A), as in PMS"
+provenance = "agent"
+
+[[quirk]]
+name = "guild_stock_file_x_plus_z"
+at = "ACD.EXE+1C779"
+what = "the mages' guild's stock file is named by moved_position's x plus its z (DS:C3D0 + DS:C3D2, not y nor the door's place): its keeper clicked from another place in the guild reads another file, or none, and a stock already bought from is drawn again whole"
+fix = "the file named by the guild's door's place, as the equipment store's (+214E2)"
+provenance = "agent"
+
+[[quirk]]
+name = "guild_stock_keys_summed"
+at = "ACD.EXE+1C87B"
+what = "a mages' guild's stock refuses a magic item whose key is already drawn, the key DS:12C9 a sum of codes (the kind's 0Ah, 64h or 3E8h, the type, a ring's group 5, 0Ah or 0Fh, its enchantment but the third group's, a crystal's enchantment, a trinket's material): different items share a sum and are dropped as duplicates, and rings of the third group differing in their enchantment alone count as one"
+fix = "an item is a duplicate only when its kind, type, group, enchantment and material are all another's"
+provenance = "agent"
+
+[[quirk]]
 name = "item_level_table_overrun"
 at = "ACD.EXE+2A4F2"
 what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 reads on"

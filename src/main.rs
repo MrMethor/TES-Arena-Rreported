@@ -75,6 +75,7 @@ mod status_effects;
 mod store;
 mod tavern;
 mod temple;
+mod guild;
 mod template;
 mod texts;
 mod textures;
@@ -173,6 +174,9 @@ struct Arena {
     /// The temple's screens while they run, and the day's blessing (`temple.rs`).
     #[serde(default)]
     temple: Option<temple::Temple>,
+    /// The mages' guild's screens while they run (`guild.rs`).
+    #[serde(default)]
+    guild: Option<guild::Guild>,
     /// The world map while it shows (`worldmap.rs`).
     #[serde(default)]
     world_map: Option<worldmap::WorldMap>,
@@ -486,6 +490,8 @@ enum Modal {
     Tavern,
     /// The temple's screens (`temple_menu`, ACD.EXE+1DB98).
     Temple,
+    /// The mages' guild's screens (`guild_menu`, ACD.EXE+1C07E).
+    Guild,
     /// The world map (`world_map`, ACD.EXE+26F70) and a province's map in it: their loops' wait (`region_wait`).
     WorldMap,
 }
@@ -2053,6 +2059,7 @@ impl Arena {
             Modal::Loot => self.loot_tick(tick),
             Modal::Tavern => self.tavern_tick(tick),
             Modal::Temple => self.temple_tick(tick),
+            Modal::Guild => self.guild_tick(tick),
             Modal::WorldMap => self.world_map_tick(tick),
             Modal::LevelUp => self.level_up_tick(tick),
             Modal::World => {
@@ -2223,6 +2230,7 @@ impl Arena {
             (Stage::Game, Modal::Loot) => "list_wait",
             (Stage::Game, Modal::Tavern) => self.tavern_waits_at(),
             (Stage::Game, Modal::Temple) => self.temple_waits_at(),
+            (Stage::Game, Modal::Guild) => self.guild_waits_at(),
             (Stage::Game, Modal::WorldMap) => "region_wait",
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
@@ -2481,6 +2489,8 @@ impl Arena {
                     Modal::Tavern
                 } else if self.temple.is_some() {
                     Modal::Temple
+                } else if self.guild.is_some() {
+                    Modal::Guild
                 } else {
                     Modal::Store
                 };

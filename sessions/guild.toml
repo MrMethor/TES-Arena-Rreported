@@ -1,0 +1,42 @@
+description = "The village's mages' guild: its keeper clicked, MENU OPTIONS, Exit (roadmap phase 5)"
+inputs = "guild.inputs"
+seconds = 670.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "6dc29409b79c8b00ffb3b92e682987260b06ae2a9ff2f55c95528a27fdd61aae"
+run = "f4af574feca9a5389721e44317f5fe91879424b2e09fedf4c56514c01d4078ce"
+ticks = 56
+clockwork = "0.1.0"
+memory = "c97d92ee95c696e26bf380cca8fde7222fb5fdd2745a9de897fbf5d7fa4b26a8"
+identity = "26bb1200e1ed8e3cb4c5209398387d82ca14f6950db6daa2e6510c5affb91803"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

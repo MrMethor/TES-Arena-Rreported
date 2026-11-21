@@ -212,10 +212,7 @@ impl Arena {
             EQUIPMENT => self.equipment_menu(tick),
             TAVERN => self.tavern_menu(tick),
             TEMPLE => self.temple_menu(tick),
-            GUILD => {
-                unported("a mages' guild's keeper clicked (guild_menu, ACD.EXE+1C07E)");
-                false
-            }
+            GUILD => self.guild_menu(tick),
             _ => false,
         }
     }
