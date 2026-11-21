@@ -49,14 +49,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `journey2` match to their end; `notes/systems.md`, "The world map and the journey"), and the days' events
   (`src/days.rs`), the holiday told and the arrival's text (`journey` extended into Falcrenth: it matches to tick
   16; at 17, the new town's first pass, `actors[0].frame` differs, the next item there).
-- Gate (2026-11-21): `rrc status` puts the port at stage 3, as `map2_segment` (the town's second map, ported as
-  `map2`) is neither mapped nor ignored: map it (`via`, as `map`; every session recorded again, `rrc record`
-  without `--run`), which puts the port back at stage 4.
-- Next (2026-11-21): the mages' guild (`guild_menu` +1C07E: casters BDSLE, the
-  others BDSE), the citizens' talk (phase 4, `+1F70E`), the main quest's visions (`+1ECEF`), the template codes
-  (`+2DA2A`). Still in the services: the tavern's drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the
-  temple's cure (+1DCAE), the store's Repair (+1DFEC) and sTeal (+21606), a counter offer (+19A29), the weight's
-  check (+166D9), a worn item sold (+20FFC), the jobs taken done (+1A8D9), the palaces' jobs (+1ADA2).
+- Done (2026-11-21, later): `map2` mapped (every scope session recorded again), the world loop left past its sync
+  point (+0A453: `journey` matches to its end), the mages' guild (`src/guild.rs`; notes/systems.md, "The mages'
+  guild": its menu, stock, potions, magic items, Detect Magic; sessions `guildin`, `guild`, `potion`, `magic`,
+  `identify`).
+- Next (2026-11-21): the citizens' talk (phase 4, `+1F70E`), the main quest's visions (`+1ECEF`), the template codes
+  (`+2DA2A`), a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in the services: the tavern's
+  drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the temple's cure (+1DCAE), the store's Repair (+1DFEC),
+  Steal (the store's +21606, the guild's +1C56A), a counter offer (+19A29), the weight's check (+166D9), a worn item
+  sold (+20FFC), the jobs taken done (+1A8D9), the palaces' jobs (+1ADA2).
 - Scenario traps: a turn is 512 (angle 0 faces +y, 128 +x, 256 -y, 384 -x); a wall's click measures from the faced
   cell's corner (within 220: approach a door from -x or -y, as `shop` and `tavern` do); a click low in the view is
   the walk-back zone; PowerShell strips the quotes of a JSON argument to a native program (edit sessions from bash).

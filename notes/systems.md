@@ -834,3 +834,29 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   pictures, the template codes in the holiday's and arrival's texts (`+2DA2A`) and the arrival text's first lines.
 - To check: `world_map`'s end sets `location_kind` 0 for any place but a dungeon, also when the map is closed
   without a journey (from the wilderness, kind 1, that would make it a town's); no session has done it yet.
+
+## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)
+
+- A guild's keeper (the INF's keeper flat) clicked runs `guild_menu` (+1C07E, through DS:869F's table, kind 7). Its
+  set-up (`+1C679`): the holiday (DS:13C9), the main quest's piece and the jobs as at a temple, the stock: its file
+  (`+1C779`: named by `moved_position`'s x plus its z, quirk `guild_stock_file_x_plus_z`; "gl" for its first two
+  digits, ".NN" the game's) read back if made less than a day before (the minute, the count, 11-byte records),
+  else drawn from the seed DS:0A4C's dword + 1000 (the game's seed kept): the level (`+163E7`), the margins
+  (`+16438`), DS:13C8 FFh, and from level 3 up to the level magic items (`+1C7FC`: a kind of three, the treasure's
+  makers `making::magic_record`, refused by a key that sums their codes, quirk `guild_stock_keys_summed`, at most
+  200 refusals; then sorted by price, `+1D1D3`). Written back as it closes (`+1C16D`).
+- MENU OPTIONS (DS:6EAE) by the class's 20h: a caster's "BDSLE" (DS:713B: Buy +1C3CC, Detect Magic +1C479,
+  Spellmaker +1C14D, Steal +1C56A), the others' "BDSE" (DS:7143).
+- Buy: PICK ITEM (DS:6FCD) by the stock and the class ("PMS", "PM", "PS"; none for a warrior where there are no
+  magic items: the potions at once); its index runs DS:7149's handlers, so a caster's Spells in "PS" runs the magic
+  items' (quirk `guild_spells_open_magic_items`). The potions (`+1C939`: 15 by DS:2A20's prices, the list kind 0Bh),
+  how many (`+1CA38`: two digits), the haggle (`+1CE5A`: the holiday's factor again, quirk
+  `guild_potion_holiday_twice`; margins 44h, quirk `guild_potion_margins_fixed`), the potions given (`+1CA98`:
+  added to a carried stack, else a slot, priced 0). A magic item (`+1CC67`: the list kind 7, the haggle by the
+  guild's margins, `+1CD76` builds it, the record leaves the stock).
+- Detect Magic (`+1C479`): the inventory's list; an item with flags 2 for a tenth of its value (1 at most 10) asked
+  in the bar's row, identified, a potion merged into an identified stack (quirk `guild_identify_potion_adds_one`).
+- Sessions (from `exit`'s village, Neugrad Watch: its guild's door (13, 51), its keeper (11, 11)): `guildin`,
+  `guild`, `potion`, `magic` (5000 gold by an edit), `identify` (the item made unknown by an edit) match.
+- Not ported: the spells bought (`+1CB2A`), the Spellmaker (`+1C14D`), Steal (`+1C56A`): a caster's session, and the
+  crime (phase 4).
