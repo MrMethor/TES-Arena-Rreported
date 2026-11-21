@@ -1,0 +1,60 @@
+description = "A citizen asked where the main quest's next place is, the vision seen (roadmap phase 10)"
+inputs = "questwhere.inputs"
+seconds = 660.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "e23d8c188192852d581cef3e8ffaed0739d0d0dc3a8bac5beb0f38e66decb6c9"
+run = "7ed691ff7ab3cdb4e46a1dab8bafa25009253b05a787912805f68ecf75138598"
+ticks = 89
+clockwork = "0.1.0"
+memory = "e2636827e919fba60dba46e6800575984f47242239921f4f40068ae96ffe42d5"
+identity = "afd98b4c2d3dbcbeee0843e471598aed398d43e2c7a9e5bad82618fa1297f62e"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 1
+at = "ACD.EXE+3C976"
+type = "u8"
+note = "a scenario: the first vision due and seen, so the quest is open"
+value = 1
+
+[[edit]]
+tick = 1
+at = "ACD.EXE+3C97A"
+type = "u8"
+note = "a scenario: the first vision due and seen, so the quest is open"
+value = 1
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128

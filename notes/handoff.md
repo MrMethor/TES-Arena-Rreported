@@ -59,12 +59,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   again after a transplant outdoors.
 - Done (2026-11-21, last): saving and loading in a town and the wilderness (`savetown`, `savewild` match); the main
   quest's vision at a rest's end (`rest.rs` `vision`, the cinematic player given its FLC: `cinematic_of`; session
-  `vision`, from `wild` at level 1 by an edit, not in the scope yet): it differs at tick 22 in `clock.minute_start`
-  only (original 162, port 930: what the vision's pass sets it from after the cinematics is the next thing to read);
-  then `rrc suspects vision`, add it to the scope, commit.
-- Next (2026-11-21): the vision's `minute_start` above,
-  the template codes' texts (`+2DA2A`: the offer's and room's box layouts), a store by name in Where is..., a
-  caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in the services: the tavern's
+  `vision`, from `wild` at level 1 by an edit); the main quest's row in a citizen's Where is... (`talk.rs`
+  `quest_place`, +1EED3; session `questwhere`, the vision marked seen by edits of DS:0F76 and 0F7A at tick 1: the
+  player's block is carried, `saved.engine`, so an edit after the transplant's tick doesn't reach the port).
+- Next (2026-11-21): the main quest: its step in its city's building (+1EFBF), the journey to its dungeon
+  (+1544C), the dungeon (+23814) and the piece found (+248E6); then the template codes' texts (`+2DA2A`: the
+  offer's and room's box layouts), a store by name in Where is..., a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in the services: the tavern's
   drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the temple's cure (+1DCAE), the store's Repair (+1DFEC),
   Steal (the store's +21606, the guild's +1C56A), a counter offer (+19A29), the weight's check (+166D9), a worn item
   sold (+20FFC), the jobs taken done (+1A8D9), the palaces' jobs (+1ADA2).

@@ -59,7 +59,16 @@ pub struct Talk {
     /// DS:1044: each named row's place in the town's list, as the names' sort left them (`+00C36`, `+00BC6`).
     #[serde(default)]
     pub named: Vec<u8>,
+    /// DS:A862: the main quest's place's row in Where is...'s list (none: 9 rows).
+    #[serde(default)]
+    pub quest_row: Option<u16>,
 }
+
+/// The main quest's places by the staff's pieces found (DS:0F77): their province (DS:80EC), city (DS:80F4's names)
+/// and dungeon (DS:1C7E's names), and the building there that holds its step (DS:8223: 0 a palace, 7 a mages' guild,
+/// else a temple).
+const QUEST_PROVINCES: u32 = 0x3BA00 + 0x80EC;
+const QUEST_CITIES: u32 = 0x3BA00 + 0x80F4;
 
 /// The list's rows' height: the interface's font's.
 fn list_row() -> u8 {
@@ -313,15 +322,62 @@ impl Arena {
         }
     }
 
-    /// Where is... (`+1F8BF`): with the main quest's place among them not ported; the nine places (DS:85D3, outdoors
-    /// DS:8635) in `+17074` kind 9. True while it runs.
+    /// Where is... (`+1F8BF`): the nine places (DS:85D3, outdoors DS:8635), and the main quest's while it is open,
+    /// in `+17074` kind 9. True while it runs.
     fn talk_where(&mut self, tick: &Tick) -> bool {
-        let quest = |at: usize| self.saved.engine_byte(at);
-        if quest(0x0F76) != 0 && quest(0x0F7D) == 0 && quest(0x0F77) < 8 && quest(0x0F78) == 0 {
-            unported("the main quest's place among Where is...'s (ACD.EXE+1F8F9)");
-            return self.talk_ask(tick);
+        // +1F8F9: while the main quest's vision is seen and its place not reached, a tenth row, its dungeon's name
+        // (DS:1C7E's by the pieces found), DS:A862 9.
+        let row = self.quest_open().then_some(9);
+        if let Some(t) = &mut self.talk {
+            t.quest_row = row;
         }
-        self.talk_list(tick, 9, Wait::Places)
+        self.talk_list(tick, if row.is_some() { 10 } else { 9 }, Wait::Places)
+    }
+
+    /// The main quest's place open: its vision seen (DS:0F76), DS:0F7D clear, fewer than 8 pieces (DS:0F77), DS:0F78
+    /// clear.
+    fn quest_open(&self) -> bool {
+        let q = |at: usize| self.saved.engine_byte(at);
+        q(0x0F76) != 0 && q(0x0F7D) == 0 && q(0x0F77) < 8 && q(0x0F78) == 0
+    }
+
+    /// `+1EED3`, the main quest's place asked for: in another province, 519h's template (none inside a building);
+    /// in its province but another city, inside nothing, else by `+1F1F7` (a draw of 1 to 100 against ten times the
+    /// level + 1, at most 90) 51Ah, past it 519h; in its city outdoors the same with 51Bh + the pieces; inside its
+    /// building the quest's step (`+1EFBF`, not ported). The text (`+1F14B`, its key in `minute_timers`) in the
+    /// talk's message box (`+1FCF8`), then ASK ABOUT again.
+    fn quest_place(&mut self, tick: &Tick) -> bool {
+        let pieces = self.saved.engine_byte(0x0F77);
+        let p = rrc_runtime::original::program();
+        let province = p.bytes(QUEST_PROVINCES + u32::from(pieces), 1)[0];
+        let inside = self.level.location_kind == 4;
+        let key = if self.location.province != province {
+            (!inside).then_some(0x519)
+        } else {
+            let city = crate::texts::nth_text(QUEST_CITIES, usize::from(pieces)).into_bytes();
+            let here: Vec<u8> = (0x0A22..0x0A22 + 20).map(|at| self.saved.engine_byte(at)).take_while(|&b| b != 0).collect();
+            if inside {
+                if city == here {
+                    unported("the main quest's step in its city's building (ACD.EXE+1EF23: +1EFBF)");
+                }
+                None
+            } else {
+                let most = ((u16::from(self.player.record.level) + 1) * 10).min(0x5A);
+                let told = self.random.range(1, 0x65) <= most;
+                Some(match (told, city == here) {
+                    (false, _) => 0x519,
+                    (true, false) => 0x51A,
+                    (true, true) => 0x51B + u16::from(pieces),
+                })
+            }
+        };
+        match key {
+            Some(key) => self.talk_told(tick, key),
+            None => {
+                crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+                self.talk_ask(tick)
+            }
+        }
     }
 
     /// `+17074` kind 9 with `rows` rows (their texts the presentation's), its own state swapped in. True while it
@@ -386,6 +442,9 @@ impl Arena {
     /// directions. True while it runs.
     fn place_chosen(&mut self, tick: &Tick, row: u16) -> bool {
         let Some(row) = self.talk_row(row) else { return false };
+        if self.talk.as_ref().and_then(|t| t.quest_row) == Some(row) {
+            return self.quest_place(tick);
+        }
         match row {
             0..=2 | 6..=8 if self.place_unknown(tick) => self.talk_ask(tick),
             0 | 1 => {

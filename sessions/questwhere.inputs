@@ -1,0 +1,13 @@
+# As whereis, the first vision seen (+1F8BF's tenth row while DS:0F76 is set, 0F7D and 0F78 clear and fewer than
+# eight pieces): ASK ABOUT ?, H, End (the tenth row: the quest's place), Enter (+1F8BF's quest row: 519h, 51Ah or
+# 51Bh + the pieces by province, city and a draw on the level), its answer clicked away, then Esc. Roadmap phase 10.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:h
+645000:{keydown end}
+645300:{keyup end}
+648000:{keydown enter}
+648300:{keyup enter}
+651000:{click 320 90}
+654000:{keydown esc}
+654300:{keyup esc}
