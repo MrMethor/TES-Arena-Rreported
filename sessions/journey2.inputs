@@ -1,0 +1,15 @@
+# From exit's end (tick 31: the village Neugrad Watch, Skyrim), Shift M (world_map_key, travel allowed outdoors): the
+# world map (world_map +26F70, a screen of regions: tamriel.mnu, DS:6C56), Black Marsh's region clicked (its handler
+# +270E6: the province's map, DS:6C7C's mapbtns.mnu, its round +27595 picking the nearest location), Archon
+# (248, 130) clicked (+27334, +273F3: its days and arrival in a message box, answered by a click), then Travel
+# (+2773D): the journey's days (+147A9), each 1440 minutes (+14A31), the arrival's hours, Archon set and entered
+# by the loop over places. Roadmap phase 8.
+633000:{keydown lshift}
+633100:{keydown m}
+633400:{keyup m}
+633500:{keyup lshift}
+636000:{click 480 160}
+640000:{mouse 496 130 0}
+641000:{click 496 130}
+644000:{click 206 120}
+647000:{click 124 181}

@@ -9,8 +9,11 @@
 //! region under the mouse found (`+3172A`: its rectangle, then its mask's bit) as `button_index`, and the buttons
 //! (`+31683`: the right button alone is Esc's key, then let go; the left, over a region, is let go following the
 //! mouse, `+319C2`, unless `button_flags` & 4, and the region then under it runs its handler, `+318B1`), twice
-//! over; update_mouse, the joystick, the pointer, the screen; again. Its second table of buttons (+0Ch) and its
-//! calls (+16h on) aren't ported but the provinces' (a picture drawn: the presentation's).
+//! over, the screen's call each round (its spec's +1Ah, `+31627`) between them; update_mouse, the joystick, the
+//! pointer, the screen; again. A region's handler (its +5Eh) is called by its address; one may run a screen of
+//! its own (the world map's provinces, `+270E6`), whose loop runs inside it: the round stops there and goes on as
+//! that screen ends (`Round::Nested`). Its second table of buttons (+0Ch) and its end's call (+22h) aren't ported;
+//! its set-up's call (+16h) draws (the presentation's).
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
@@ -29,6 +32,28 @@ const CLOSE: u8 = 1;
 const NO_RELEASE: u8 = 4;
 /// The race's provinces' map (`+14102`).
 pub const PROVINCES: Screen = Screen { at: 0x3FC7 };
+/// The world map (`world_map`, +26F70: tamriel.mnu) and a province's map (+270E6: mapbtns.mnu, its round's call
+/// `+27595`).
+pub const WORLD: Screen = Screen { at: 0x6C56 };
+pub const PROVINCE_MAP: Screen = Screen { at: 0x6C7C };
+/// The handlers ported, by address.
+const RACE_CHOSEN: u32 = 0x14236;
+const PROVINCE_OPENED: u32 = 0x270E6;
+const CLOSED: u32 = 0x31596;
+const TRAVEL: u32 = 0x2773D;
+const SEARCH: u32 = 0x27314;
+
+/// Where a round of the loop got to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Round {
+    /// The loop ended (`button_flags` & 1 at its top).
+    Ended,
+    /// Round to its wait again.
+    Waits,
+    /// A handler ran a screen of its own: the round goes on after the step given (1 the key, 2 the first buttons,
+    /// 3 the second) once that screen ends (`regions_round` from there).
+    Nested(u8),
+}
 
 /// A screen of regions: its spec's place in the data segment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,11 +61,12 @@ pub struct Screen {
     pub at: u16,
 }
 
-/// A region: its rectangle (x, y, width, height), its key and its mask.
+/// A region: its rectangle (x, y, width, height), its key, its mask and its handler's address.
 struct Region {
     rect: [u16; 4],
     key: u8,
     mask: Vec<u8>,
+    handler: u32,
 }
 
 impl Screen {
@@ -74,10 +100,12 @@ impl Screen {
                 let size = usize::from(r[2].wrapping_add(7) >> 3) * usize::from(r[3]);
                 let mask = file.get(at..at + size).unwrap_or(&[]).to_vec();
                 at += size;
+                let h = program.u16s(e + 0x5E, 2);
                 Region {
                     rect,
                     key: program.bytes(e + 0x59, 1)[0],
                     mask,
+                    handler: u32::from(h[1]) * 16 + u32::from(h[0]),
                 }
             })
             .collect()
@@ -120,8 +148,10 @@ impl Arena {
     /// `+31A24`, then `+3159C` to its loop: the key queue emptied, `button_index` FFFFh, `button_flags` & FEh (its
     /// set-up's call: the presentation's), the key queue emptied again.
     pub(crate) fn open_regions(&mut self, tick: &Tick, screen: Screen) {
-        let calls = rrc_runtime::original::program().bytes(DS + u32::from(screen.at) + 0x1A, 12);
-        if calls.iter().any(|&b| b != 0) {
+        let program = rrc_runtime::original::program();
+        let round = program.bytes(DS + u32::from(screen.at) + 0x1A, 4).iter().any(|&b| b != 0);
+        let others = program.bytes(DS + u32::from(screen.at) + 0x1E, 8).iter().any(|&b| b != 0);
+        if (round && screen != PROVINCE_MAP) || others {
             unported("a screen of regions' own calls each round or at its end (+31627, +3166F)");
         }
         crate::editor::empty_key_queue(tick);
@@ -133,42 +163,63 @@ impl Arena {
     /// One round of the loop from its poll (`region_wait`). True when it ended (`+319FE`: `button_flags` & FEh;
     /// the key queue emptied).
     pub(crate) fn regions_poll(&mut self, tick: &Tick, screen: Screen) -> bool {
-        if self.buttons.flags & CLOSE != 0 {
-            self.buttons.flags &= !CLOSE;
-            crate::editor::empty_key_queue(tick);
-            return true;
+        match self.regions_round(tick, screen, 0) {
+            Round::Ended => true,
+            Round::Waits => false,
+            Round::Nested(_) => {
+                unported("a screen of regions run from a handler of a screen that has none");
+                false
+            }
         }
+    }
+
+    /// A round of the loop from its top (`from` 0) or, a handler's own screen ended, after the step `from`.
+    pub(crate) fn regions_round(&mut self, tick: &Tick, screen: Screen, from: u8) -> Round {
         let regions = screen.regions();
-        if let Some(key) = crate::editor::take_key(tick).filter(|&k| k != 0) {
-            let key = if (0x61..0x80).contains(&key) {
-                key - 0x20
-            } else {
-                key
-            };
-            self.region_key(screen, &regions, key);
+        if from == 0 {
+            if self.buttons.flags & CLOSE != 0 {
+                self.buttons.flags &= !CLOSE;
+                crate::editor::empty_key_queue(tick);
+                return Round::Ended;
+            }
+            if let Some(key) = crate::editor::take_key(tick).filter(|&k| k != 0) {
+                let key = if (0x61..0x80).contains(&key) { key - 0x20 } else { key };
+                if self.region_key(tick, &regions, key) == Some(true) {
+                    return Round::Nested(1);
+                }
+            }
         }
-        self.under_mouse(&regions);
-        self.region_buttons(tick, screen, &regions);
-        self.under_mouse(&regions);
-        self.region_buttons(tick, screen, &regions);
+        if from <= 1 {
+            self.under_mouse(&regions);
+            if self.region_buttons(tick, &regions) {
+                return Round::Nested(2);
+            }
+        }
+        if from <= 2 {
+            self.under_mouse(&regions);
+            // +31618: the screen's call each round.
+            if screen == PROVINCE_MAP {
+                self.province_round(tick);
+            }
+            if self.region_buttons(tick, &regions) {
+                return Round::Nested(3);
+            }
+        }
         self.mouse.update(&mut self.movement.buttons, tick);
         if self.keys.joystick != 0 {
             unported("the joystick in a screen of regions (ACD.EXE+2F501)");
         }
         // +3164E: the pointer, the buffer copied, the pointer off (as after the key and the buttons before).
         self.pointer_polled();
-        false
+        Round::Waits
     }
 
     /// `+31701`: the first region whose key is `key` (not 20h, none) runs its handler, `button_index` its place.
-    /// True when one did.
-    fn region_key(&mut self, screen: Screen, regions: &[Region], key: u8) -> bool {
-        let Some(i) = regions.iter().position(|r| r.key == key && key != NO_KEY) else {
-            return false;
-        };
+    /// None when none did, else whether the handler ran a screen of its own.
+    fn region_key(&mut self, tick: &Tick, regions: &[Region], key: u8) -> Option<bool> {
+        let i = regions.iter().position(|r| r.key == key && key != NO_KEY)?;
         self.buttons.index = i as u16;
-        self.region_handler(screen);
-        true
+        Some(self.region_handler(tick, regions[i].handler))
     }
 
     /// `+3172A`: `button_index` the last region holding the mouse, else FFFFh.
@@ -181,16 +232,19 @@ impl Arena {
     }
 
     /// `+31683`: the right button alone, Esc's key (a region's, else the buttons let go); the left, over a region,
-    /// let go following the mouse (`+319C2`, unless & 4) and the region then under it runs its handler.
-    fn region_buttons(&mut self, tick: &Tick, screen: Screen, regions: &[Region]) {
+    /// let go following the mouse (`+319C2`, unless & 4) and the region then under it runs its handler. True when
+    /// that handler ran a screen of its own.
+    fn region_buttons(&mut self, tick: &Tick, regions: &[Region]) -> bool {
         match self.movement.buttons {
-            0 => {}
-            2 => {
-                if !self.region_key(screen, regions, ESC) {
+            0 => false,
+            2 => match self.region_key(tick, regions, ESC) {
+                Some(nested) => nested,
+                None => {
                     let _ = self.release_buttons(tick, 0xFF);
+                    false
                 }
-            }
-            _ if self.buttons.index == NONE => {}
+            },
+            _ if self.buttons.index == NONE => false,
             _ => {
                 if self.buttons.flags & NO_RELEASE == 0 {
                     // +319C2: while a button is down, update_mouse and the region under the mouse.
@@ -211,21 +265,33 @@ impl Arena {
                         }
                     }
                 }
-                if self.buttons.index != NONE {
-                    self.region_handler(screen);
+                match regions.get(usize::from(self.buttons.index)) {
+                    Some(r) => self.region_handler(tick, r.handler),
+                    None => false,
                 }
             }
         }
     }
 
-    /// A region's handler (its +5Eh), by the screen: the provinces' (`+14236`): the race the region's place (the
-    /// record's +4), and the screen closed (`+31596`).
-    fn region_handler(&mut self, screen: Screen) {
-        if screen == PROVINCES {
-            self.player.record.race = self.buttons.index as u8;
-            self.buttons.flags |= CLOSE;
-        } else {
-            unported("a screen of regions' handler");
+    /// A region's handler (`+318B1`: its +5Eh, none none), by its address: the provinces' (`+14236`): the race the
+    /// region's place (the record's +4), and the screen closed (`+31596`); the world map's (`worldmap.rs`). True
+    /// when it ran a screen of its own.
+    fn region_handler(&mut self, tick: &Tick, handler: u32) -> bool {
+        match handler {
+            0 => {}
+            RACE_CHOSEN => {
+                self.player.record.race = self.buttons.index as u8;
+                self.buttons.flags |= CLOSE;
+            }
+            CLOSED => self.buttons.flags |= CLOSE,
+            PROVINCE_OPENED => {
+                self.province_opened(tick);
+                return true;
+            }
+            TRAVEL => self.travel(tick),
+            SEARCH => unported("the province's map's search (ACD.EXE+27314)"),
+            _ => unported(&format!("a screen of regions' handler (ACD.EXE+{handler:05X})")),
         }
+        false
     }
 }

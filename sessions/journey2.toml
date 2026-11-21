@@ -1,0 +1,28 @@
+description = "A long journey, from Neugrad Watch to Archon in Black Marsh, by the world map (roadmap phase 8)"
+inputs = "journey2.inputs"
+seconds = 720.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "f693ed1f0cf91e576195a208ef7b5cd2dae3e14ae5b1571c118053daff3ad504"
+run = "a3701af3f65a5892147aff172736ae3018ad29548fcb3d45e2a1001c755f35cb"
+ticks = 15
+clockwork = "0.1.0"
+memory = "9d155d2a383a673bdd1ffa42a225d514982f624d236e263465744df9e10a60da"
+identity = "4c662780aa4bb3add93c074dd9d29271f5f557f701df47ea64884bfc088747a6"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 14
+at = "random_seed"
+note = "a scenario: the generator's seed 1, so the journey's draw of days (+277C8) is 9, four days more (quirk journey_days_variation_lost)"
+value = 1

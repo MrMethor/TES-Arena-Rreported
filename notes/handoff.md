@@ -43,8 +43,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `room`; rested in, `roomrest`), the temple (`src/temple.rs`: `temple`, `heal2`; the blessing), loot (`pile`, the
   bodies). The job offer's Yes or No box's layout needs the template codes filled (`+2DA2A`, a trie of about 60 codes
   at 3276:7686, each a handler on its own seed): `offer` and `room` differ only by the mouse's bounds there.
-- Next (2026-11-21): the world map and the journey (`world_map` +26F70: `region_screen`, the provinces' maps,
-  `+27719`, `+29612`; `travel.rs` refuses only), then the mages' guild (`guild_menu` +1C07E: casters BDSLE, the
+- Done too (2026-11-21): the world map and the journey (`src/worldmap.rs`, `src/journey.rs`: `journey` and
+  `journey2` match to their end; `notes/systems.md`, "The world map and the journey"), and the days' events
+  (`src/days.rs`). The town entered after a journey (its arrival text) is the next piece there: extend `journey`.
+- Next (2026-11-21): the mages' guild (`guild_menu` +1C07E: casters BDSLE, the
   others BDSE), the citizens' talk (phase 4, `+1F70E`), the main quest's visions (`+1ECEF`), the template codes
   (`+2DA2A`). Still in the services: the tavern's drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the
   temple's cure (+1DCAE), the store's Repair (+1DFEC) and sTeal (+21606), a counter offer (+19A29), the weight's

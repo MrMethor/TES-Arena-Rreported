@@ -792,3 +792,35 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   over the least made 0-255 (`+1746C`); within a day the donation is kept (DS:13D1) before it is compared with the
   day's earlier, so none blesses (quirk `temple_blessing_same_day_lost`). No session reaches it yet.
 - Not ported: the cure (`+1DCAE`: the status effects listed, priced and ended), the temple's screens' drawing.
+
+## The world map and the journey (2026-11-21; roadmap phase 8, `src/worldmap.rs`, `src/journey.rs`)
+
+- `world_map_key` (+257DF, Shift M) refuses as before (`travel.rs`), else lets the view's memory go (`+0A611`: the
+  level's map and floor null while the map shows, as mapped) and runs `world_map` (+26F70): a screen of regions
+  (tamriel.mnu, DS:6C56; `regions.rs` now calls a region's handler by its address, +5Eh). A province's region runs
+  `+270E6`: its record read, `+3241A` (the flags kept), and a screen of regions of its own (mapbtns.mnu, DS:6C7C)
+  inside the handler, the world map's round stopped there (`Round::Nested`) and ended after it closes; its round's
+  call (`+27595`, spec +1Ah) takes the place nearest the mouse (`+27AEA`: the larger difference and a quarter of the
+  smaller, the 32 cities to villages always, the 16 dungeons when found, the later of equal ones; none in the
+  Imperial Province) and, a button down, picks it (`+27334`: the town the player is in refused but from outside it,
+  `world_flags2` & 200h; the destination at DS:1929) and says its days in a message box (`+273F3`).
+- The days (`+147A9`, `journey.rs`): the places on the world's map (`+14AC3`), a line between them from the higher
+  one (`+14B0A`, the last pixel left out), each pixel's terrain read from TERRAIN.IMG loaded whole by `+0742C`, so
+  12 pixels before (quirk `journey_terrain_header_read`), its weather's place by the province rectangle holding it
+  (the record read last tried first: the provinces overlap), then the speeds by terrain and month (DS:349A) changed
+  by the weather (DS:34EE); 2000 / speed a pixel, the days the sum / 100.
+- Travel (`+2773D`): over 20 days a draw of five either way that only a ranger keeps (`+27CC0`; quirk
+  `journey_days_variation_lost`), each day 1440 minutes, then 1 to 23 hours, the place set (`+15428`), the arrival's
+  template key in DS:137A (`+27867`: a city's 258h + province × 8 + place, a town's 58Eh, a village's 58Fh) and a
+  variant drawn; `jobs_day` FFFFh, DS:12A2 1, both screens closed; `world_map`'s end sets `location_kind` by the
+  place and `world_map_key` ends the world loop (`world_flags` | 80h).
+- The days' events (`days.rs`): the day's (+01607: the taverns' jobs past their time ended, `+1B338`; `input_flags`
+  & FEFFh; `roll_weather` +148F3; a knight's things mended, `+0172E`) and the hour's (`+1B228`: the palaces' jobs
+  taken, not ported: none is).
+- Sessions `journey` (Neugrad Watch to Falcrenth, a day and 17 hours) and `journey2` (to Archon in Black Marsh, 44
+  days through three provinces; the seed edited before Travel so the draw is 9) match in every field to their end,
+  in the province's map after Travel; `journey_terrain_header_read` and `journey_days_variation_lost` shown. Not ported: the search (`+27314`), a journey to a dungeon
+  (`+1544C`), the main quest's question (`+1621B`) and dungeons' texts (`+29612`), the maps' drawing past their
+  pictures, and the town entered after a journey (its arrival text, `player_state` & 100h): the sessions end first.
+- To check: `world_map`'s end sets `location_kind` 0 for any place but a dungeon, also when the map is closed
+  without a journey (from the wilderness, kind 1, that would make it a town's); no session has done it yet.

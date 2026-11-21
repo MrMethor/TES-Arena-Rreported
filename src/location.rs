@@ -41,11 +41,11 @@ const NAME: usize = 13;
 const MAIN_QUEST: u8 = 3;
 /// CITYDATA's record of a province (`+14758`: 4CCh bytes): its map's place at +14h (x, y, width, height), its 32
 /// locations from +1Ch, 19h bytes each (a name of 20, x, y, the visibility).
-const PROVINCE: usize = 0x4CC;
-const LOCATIONS: usize = 0x1C;
-const LOCATION: usize = 0x19;
+pub(crate) const PROVINCE: usize = 0x4CC;
+pub(crate) const LOCATIONS: usize = 0x1C;
+pub(crate) const LOCATION: usize = 0x19;
 /// `+14BFB`'s climates: TERRAIN.IMG's colours (DS:1920, 7), the water's the last.
-const CLIMATES: u32 = DS + 0x1920;
+pub(crate) const CLIMATES: u32 = DS + 0x1920;
 const WATER: usize = 6;
 /// TERRAIN.IMG's width, and its header (an IMG's 12 bytes).
 const TERRAIN_WIDTH: usize = 0x140;
@@ -210,7 +210,7 @@ fn weather_place(x: u16, y: u16, province: u8) -> u8 {
 }
 
 /// `+14758`: CITYDATA's record of `province` (`CITYDATA.<slot>`, 4CCh bytes from province × 4CCh).
-fn province_record(slot: u8, province: u8) -> Option<Vec<u8>> {
+pub(crate) fn province_record(slot: u8, province: u8) -> Option<Vec<u8>> {
     let name = format!("CITYDATA.{slot:02}");
     let bytes = match rrc_runtime::original::saved(&name) {
         Ok(bytes) => bytes,
@@ -229,7 +229,7 @@ fn province_record(slot: u8, province: u8) -> Option<Vec<u8>> {
 
 /// `+14AC3`: a location's place on the world's map: the province's map's place (its record's +14h on) and its x and y
 /// scaled by the province's width over 320 and height over 200, in hundredths, each a 16-bit unsigned division.
-fn world_place(slot: u8, x: u16, y: u16, province: u8) -> (u16, u16) {
+pub(crate) fn world_place(slot: u8, x: u16, y: u16, province: u8) -> (u16, u16) {
     let Some(record) = province_record(slot, province) else {
         return (0, 0);
     };

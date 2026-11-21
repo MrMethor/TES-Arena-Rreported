@@ -37,8 +37,6 @@ const LOGGED: u16 = 0x27;
 /// its low byte times the days), and the days' question (DS:739E).
 const ROOM_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x505B };
 const ROOM_PRICES: u32 = 0x3BA00 + 0x28C3;
-/// The room's free message on the holiday (DS:74FB) and the gold too little (DS:198C, in the bar).
-const ROOM_FREE: u32 = 0x3BA00 + 0x74FB;
 
 /// Where the tavern's screens wait.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -284,7 +282,7 @@ impl Arena {
     /// `+1D2A1`: the buttons let go (`+08FC4`), the pointer (the presentation's), MENU OPTIONS. True when it waits.
     fn tavern_menu_again(&mut self, tick: &Tick) -> bool {
         self.mouse.update(&mut self.movement.buttons, tick);
-        let room = (self.room.rented || self.room.file);
+        let room = self.room.rented || self.room.file;
         if !self.open_choice(tick, &menu_box(room)) {
             self.tavern_closed();
             return false;
@@ -371,7 +369,7 @@ impl Arena {
                     }
                 }
                 Wait::Menu => {
-                    let room = (self.room.rented || self.room.file);
+                    let room = self.room.rented || self.room.file;
                     if let Some(choice) = self.choice_poll(tick, &menu_box(room)) {
                         return !self.tavern_menu_chosen(tick, choice, room);
                     }

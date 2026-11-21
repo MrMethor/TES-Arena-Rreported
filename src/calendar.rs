@@ -5,8 +5,8 @@
 //! counts the minute timers down; the hour's and the day's do more.
 //!
 //! Ported: the minute, the hour's and day's dispatch, the time of day and the week; the random encounters'
-//! rolls are the world's (`encounters.rs`, which `Arena::advance_minutes` runs where the events call them). Not
-//! yet: the hour's and the day's own events, spell effects' durations, the auras, collapsing from fatigue.
+//! rolls are the world's (`encounters.rs`, which `Arena::advance_minutes` runs where the events call them), and
+//! the day's and the hour's own events too (`days.rs`).
 
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
@@ -153,15 +153,9 @@ impl Calendar<'_> {
         changed
     }
 
-    /// The day's event (ACD.EXE+01607).
-    pub fn day(&mut self) {
-        unported("the day's event (ACD.EXE+01607)");
-    }
-
-    /// The hour's event (ACD.EXE+01622): `+1B228`, then, unless the player tires not (`player_state` & 20h), in the
-    /// wilderness or while peaceful (resting), a random encounter's roll (`+1A1BA`): true when it is due.
+    /// The hour's event (ACD.EXE+01622) after `+1B228` (`days.rs`): unless on a journey (`player_state` & 20h), in
+    /// the wilderness or while peaceful (resting), a random encounter's roll (`+1A1BA`): true when it is due.
     pub fn hour(&mut self) -> bool {
-        unported("the hour's event (ACD.EXE+1B228)");
         self.player.state & 0x20 == 0
             && (self.flags.world2 & 0x200 != 0 || self.level.peaceful != 0)
     }

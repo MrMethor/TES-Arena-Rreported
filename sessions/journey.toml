@@ -1,0 +1,22 @@
+description = "A journey from Neugrad Watch to Falcrenth by the world map (roadmap phase 8)"
+inputs = "journey.inputs"
+seconds = 680.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "c77c809539a2c158f3e11492f644b76eddc906f623a86be0a4de710e49301728"
+run = "de3a6f5f7d5a99cb726853bcf0fa5802b0ba94726fb73c2d4fc25c88a4d064e5"
+ticks = 15
+clockwork = "0.1.0"
+memory = "3ea23209b05d51e8d2453a215f598ba5b53b46a71c7a30facecb3ca43c251a72"
+identity = "d01b5540a899a9248dbd3c50cb260441c1b99f4605e2ad9cf09274e458f2df52"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0

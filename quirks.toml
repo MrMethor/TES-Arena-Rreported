@@ -137,6 +137,22 @@ provenance = "agent:claude-opus-5-5"
 evidence = "DS:7F81 = 08 0B 0E 11 00 ..."
 
 [[quirk]]
+name = "journey_days_variation_lost"
+at = "ACD.EXE+27CC0"
+what = "A journey of more than 20 days draws five days either way (+277C8) and adds them, but +27CC0 keeps the sum only for a ranger (class 0Eh); anyone else's days are the path's (DS:1927), the draw lost"
+fix = "The draw's days kept for every class: DS:1927 the sum before a ranger's fewer"
+shown = "journey2 tick 15: random.seed"
+provenance = "agent"
+
+[[quirk]]
+name = "journey_terrain_header_read"
+at = "ACD.EXE+14BD4"
+what = "A journey's days (+147A9) read TERRAIN.IMG as +0742C loads it, the whole file at 9030:0000, by the line's offsets row * 320 + column, its 12-byte IMG header not skipped: each pixel's terrain the colour 12 pixels before, and the journey's speed by that"
+fix = "each pixel's own colour, the header skipped"
+shown = "journey tick 15: clock.minutes"
+provenance = "agent"
+
+[[quirk]]
 name = "key_f0_prefix"
 at = "ACD.EXE+071C8"
 what = "keyboard_interrupt takes F0h, scan code set 2's release prefix, as a prefix in the PC's set 1 stream: the release of key 70h makes the next byte a release"

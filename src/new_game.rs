@@ -205,7 +205,7 @@ impl Arena {
     /// `+148F3`: each of the 36 places' weather, by its climate and the season (`+14C16`: the month, DS:3526's):
     /// a roll of 100 (`+161D2`), above 89 the fifth, above 69 the fourth, below 10 the first, below 30 the second,
     /// else the third.
-    fn weather(&mut self) {
+    pub(crate) fn weather(&mut self) {
         let p = program();
         let year = self.clock.minutes % 518_400;
         let month = (year / 43_200).min(12);

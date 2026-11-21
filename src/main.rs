@@ -83,6 +83,9 @@ mod using;
 mod view;
 mod wake;
 mod wild;
+mod days;
+mod journey;
+mod worldmap;
 
 use rrc_runtime::{Simulation, Tick};
 use serde::{Deserialize, Serialize};
@@ -170,6 +173,9 @@ struct Arena {
     /// The temple's screens while they run, and the day's blessing (`temple.rs`).
     #[serde(default)]
     temple: Option<temple::Temple>,
+    /// The world map while it shows (`worldmap.rs`).
+    #[serde(default)]
+    world_map: Option<worldmap::WorldMap>,
     #[serde(default)]
     blessing: temple::Blessing,
     #[serde(default)]
@@ -476,6 +482,8 @@ enum Modal {
     Tavern,
     /// The temple's screens (`temple_menu`, ACD.EXE+1DB98).
     Temple,
+    /// The world map (`world_map`, ACD.EXE+26F70) and a province's map in it: their loops' wait (`region_wait`).
+    WorldMap,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -1901,10 +1909,7 @@ impl Arena {
             commands::Hotkey::Sheet => (!self.open_sheet(tick)).then_some(Modal::Sheet),
             commands::Hotkey::Automap => (!self.open_automap(tick)).then_some(Modal::Automap),
             commands::Hotkey::Logbook => (!self.open_logbook(tick)).then_some(Modal::Logbook),
-            commands::Hotkey::WorldMap => {
-                self.world_map_key(tick);
-                None
-            }
+            commands::Hotkey::WorldMap => self.world_map_key(tick).then_some(Modal::WorldMap),
             commands::Hotkey::Status => {
                 self.status(tick);
                 None
@@ -1967,8 +1972,9 @@ impl Arena {
             }
             for part in self.calendar().next_minute() {
                 match part {
-                    2 => self.calendar().day(),
+                    2 => self.day_event(),
                     3 => {
+                        self.hour_jobs();
                         if self.calendar().hour() {
                             self.encounter_roll();
                         }
@@ -2036,6 +2042,7 @@ impl Arena {
             Modal::Loot => self.loot_tick(tick),
             Modal::Tavern => self.tavern_tick(tick),
             Modal::Temple => self.temple_tick(tick),
+            Modal::WorldMap => self.world_map_tick(tick),
             Modal::LevelUp => self.level_up_tick(tick),
             Modal::World => {
                 unported(
@@ -2205,6 +2212,7 @@ impl Arena {
             (Stage::Game, Modal::Loot) => "list_wait",
             (Stage::Game, Modal::Tavern) => self.tavern_waits_at(),
             (Stage::Game, Modal::Temple) => self.temple_waits_at(),
+            (Stage::Game, Modal::WorldMap) => "region_wait",
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
             (Stage::Game, Modal::Dropping) => "choice_wait",
@@ -2922,17 +2930,19 @@ impl rrc_runtime::present::Shows for Arena {
         Scene {
             // While the sheet or a level-up shows, the level is written away (+0A611): the view its opening pass drew had it.
             map: as_seen(
-                match (&self.sheet, &self.level_up) {
-                    (Some(s), _) if self.map.is_none() => &s.map,
-                    (_, Some(l)) if self.map.is_none() => &l.map,
+                match (&self.sheet, &self.level_up, &self.world_map) {
+                    (Some(s), _, _) if self.map.is_none() => &s.map,
+                    (_, Some(l), _) if self.map.is_none() => &l.map,
+                    (_, _, Some(w)) if self.map.is_none() => &w.map,
                     _ => &self.map,
                 },
                 &self.seen.map,
             ),
             floor: as_seen(
-                match (&self.sheet, &self.level_up) {
-                    (Some(s), _) if self.floor.is_none() => &s.floor,
-                    (_, Some(l)) if self.floor.is_none() => &l.floor,
+                match (&self.sheet, &self.level_up, &self.world_map) {
+                    (Some(s), _, _) if self.floor.is_none() => &s.floor,
+                    (_, Some(l), _) if self.floor.is_none() => &l.floor,
+                    (_, _, Some(w)) if self.floor.is_none() => &w.floor,
                     _ => &self.floor,
                 },
                 &self.seen.floor,
