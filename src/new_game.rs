@@ -91,6 +91,18 @@ impl Arena {
     /// Whether it ended in the pass: a comparison plays it whole, as the run went; played live, it goes on frame by
     /// frame (`cinematic_tick`).
     fn cinematic(&mut self, key: u16, song: u16, tick: &Tick) -> bool {
+        self.cinematic_of(CINEMATIC_FLC_NAME, key, song, tick, crate::cinematic::After::Story)
+    }
+
+    /// `cinematic` of the FLC `flc` (`+1ED9D`'s DI), what follows it played live `after`.
+    pub(crate) fn cinematic_of(
+        &mut self,
+        flc: &str,
+        key: u16,
+        song: u16,
+        tick: &Tick,
+        after: crate::cinematic::After,
+    ) -> bool {
         let playing = self.music.playing;
         let t = &mut self.clock.minute_timers;
         if t.len() >= 4 {
@@ -108,10 +120,10 @@ impl Arena {
             .take(0x14)
             .collect();
         let text = crate::cinematic::text(&text, &first_name);
-        let mut cinematic = crate::cinematic::Cinematic::start(CINEMATIC_FLC_NAME, &text, key, &mut self.narrated);
+        let mut cinematic = crate::cinematic::Cinematic::start(flc, &text, key, &mut self.narrated);
         let recorded = tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call");
         if !recorded {
-            self.live_cinematic = Some(crate::cinematic::Live { cinematic, playing });
+            self.live_cinematic = Some(crate::cinematic::Live { cinematic, playing, after });
             return false;
         }
         for ended in polls(tick, self.music_driver.position(tick.inputs.runs())) {
@@ -131,6 +143,9 @@ impl Arena {
                 break;
             }
         }
+        // +0654A sets `timer_count` 0 as the FLC starts and after each frame's wait: the program's own write (Rrecreate
+        // D97), which the reads after the cinematic see with what the timer counted since.
+        tick.inputs.write("timer_count", 0, &[0, 0]);
         self.cinematic = Some(cinematic);
         self.cinematic_ended(playing);
         true
@@ -160,7 +175,18 @@ impl Arena {
             }
             self.cinematic = Some(live.cinematic);
             self.cinematic_ended(live.playing);
-            self.after_story(tick);
+            match live.after {
+                crate::cinematic::After::Story => self.after_story(tick),
+                crate::cinematic::After::Vision { first: true, site } => {
+                    if self.vision_second(tick, site) {
+                        self.vision_done(tick, site);
+                    }
+                }
+                crate::cinematic::After::Vision { first: false, site } => {
+                    self.vision_ended();
+                    self.vision_done(tick, site);
+                }
+            }
             return;
         }
         self.cinematic = Some(live.cinematic.clone());

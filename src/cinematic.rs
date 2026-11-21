@@ -39,6 +39,18 @@ pub struct Shown {
 pub struct Live {
     pub cinematic: Cinematic,
     pub playing: u16,
+    /// What follows it as it ends.
+    #[serde(default)]
+    pub after: After,
+}
+
+/// What follows a cinematic played live: the new game's story's, the game; the main quest's vision's (`+1ECEF`),
+/// its second cinematic (after the first vision's) or the rest's end at the site it was due (`rest.rs`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum After {
+    #[default]
+    Story,
+    Vision { first: bool, site: u8 },
 }
 
 /// A cinematic playing: its FLC and text, the loop's and the callback's state, its narration, and the frames the

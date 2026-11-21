@@ -63,6 +63,8 @@ const ROOM_BONUS: u32 = DS + 0x21FD;
 const VISION_DUE: usize = 0x0F76;
 const STAFF_PIECES: usize = 0x0F77;
 const VISION_SHOWN: usize = 0x0F7A;
+/// The vision's song (DS:809A, `vision.xmi`).
+const VISION_SONG: u16 = 0x809A;
 const KEY_RIGHT: usize = 0x4D;
 const KEY_LEFT: usize = 0x4B;
 const KEY_ENTER: usize = 0x1C;
@@ -478,8 +480,8 @@ impl Arena {
         }
         // +06BDE: 10 retraces waited (the screen's time, not the state's).
         self.retraces(10);
-        if self.vision_due() {
-            self.vision();
+        if self.vision_due() && !self.vision(tick, 0) {
+            return;
         }
         message_box(&mut self.mouse, &mut self.movement, tick);
         self.rest_end();
@@ -517,8 +519,8 @@ impl Arena {
             self.resting.hours = self.resting.hours.wrapping_add(1);
             if !self.needs_rest() {
                 self.rest_end();
-                if self.vision_due() {
-                    self.vision();
+                if self.vision_due() && !self.vision(tick, 1) {
+                    return;
                 }
                 message_box(&mut self.mouse, &mut self.movement, tick);
                 self.level.peaceful = 0;
@@ -694,7 +696,9 @@ impl Arena {
             unported("an enemy waking the player in a tavern's room (ACD.EXE+15D64, +1612B)");
         } else if self.vision_due() {
             self.bed_drawn();
-            self.vision();
+            if !self.vision(tick, 2) {
+                return;
+            }
         } else {
             // +16101 (+15D3B): the palette faded to black and the screen cleared (+16EF2), the view's rectangle cleared
             // (+04EFD), the bed, the buffer cleared (+09426, the hours' rest's), the palette as the place's (+25866:
@@ -739,9 +743,61 @@ impl Arena {
         self.saved.engine_byte(STAFF_PIECES) < 8
     }
 
-    /// `+1ECEF`, then `+22C81` (the palette by the time of day, the presentation's): the vision shown.
-    fn vision(&mut self) {
-        unported("the main quest's vision as the player wakes (ACD.EXE+1ECEF)");
+    /// `+1ECEF` (DS:0F76 set, DS:0F7A clear): the level written away (`+0A611`, back by `+0A6B5` after it: within the
+    /// pass, the presentation's); at level 1 the first vision, `chaosvsn.flc` (DS:4E16) with template 5DCh (`+1ED99`)
+    /// and the palette black; then `vision.flc` (DS:8085) with 50Eh + the staff's pieces found (DS:0F77), both to
+    /// `vision.xmi` (DS:809A). True when it ended in the pass; played live it goes on as each cinematic ends, and the
+    /// rest's end at its `site` after it (`vision_done`).
+    fn vision(&mut self, tick: &Tick, site: u8) -> bool {
+        if self.saved.engine_byte(VISION_DUE) == 0 || self.saved.engine_byte(VISION_SHOWN) != 0 {
+            return true;
+        }
+        if self.player.record.level == 1 {
+            let after = crate::cinematic::After::Vision { first: true, site };
+            if !self.cinematic_of("CHAOSVSN.FLC", 0x5DC, VISION_SONG, tick, after) {
+                return false;
+            }
+        }
+        self.vision_second(tick, site)
+    }
+
+    /// The vision's `vision.flc` (`+1ED3E`). True when it ended in the pass.
+    pub(crate) fn vision_second(&mut self, tick: &Tick, site: u8) -> bool {
+        let key = 0x50E + u16::from(self.saved.engine_byte(STAFF_PIECES));
+        let after = crate::cinematic::After::Vision { first: false, site };
+        if !self.cinematic_of("VISION.FLC", key, VISION_SONG, tick, after) {
+            return false;
+        }
+        self.vision_ended();
+        true
+    }
+
+    /// `+1ED5F` on: DS:C994 1, the level back (`+0A6B5`), the place's palette (`+25866`), the clip and the screen
+    /// (the presentation's), the interface drawn again, DS:0F7A and DS:0F76 1.
+    pub(crate) fn vision_ended(&mut self) {
+        self.interface.stale = true;
+        self.saved.set_engine_byte(VISION_SHOWN, 1);
+        self.saved.set_engine_byte(VISION_DUE, 1);
+    }
+
+    /// Played live, the rest's end after the vision, at the site it was due: camping's (the message box, the rest's
+    /// end), the healed rest's (the message box, peaceful 0), a room's (peaceful 1, the mode, the interface).
+    pub(crate) fn vision_done(&mut self, tick: &Tick, site: u8) {
+        match site {
+            0 => {
+                message_box(&mut self.mouse, &mut self.movement, tick);
+                self.rest_end();
+            }
+            1 => {
+                message_box(&mut self.mouse, &mut self.movement, tick);
+                self.level.peaceful = 0;
+            }
+            _ => {
+                self.level.peaceful = 1;
+                self.interface.stale = true;
+                unported("a room's rest's mode after a vision played live (ACD.EXE+16118)");
+            }
+        }
     }
 }
 

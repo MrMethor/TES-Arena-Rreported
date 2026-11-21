@@ -1,0 +1,14 @@
+# From wild's end (the wilderness outside the village), the character made level 1 by an edit: R (held: CAMP OPTIONS),
+# C (Camp for a while), 1 and Enter: an hour's rest; at its end the main quest's vision is due (+1EC80): +1ECEF plays
+# chaosvsn.flc with template 5DCh (the first vision, at level 1), then vision.flc with 50Eh + the staff's pieces, each
+# ended by a key held; then "You wake up..." clicked away. Roadmap phase 10.
+682000:{keydown r}
+682300:{keyup r}
+684000:{keydown c}
+684300:{keyup c}
+686000:1{enter}
+696000:{keydown esc}
+696300:{keyup esc}
+704000:{keydown esc}
+704300:{keyup esc}
+712000:{click 320 80}

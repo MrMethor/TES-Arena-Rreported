@@ -1,0 +1,22 @@
+description = "The main quest's first vision as the player wakes from a rest in the wilderness at level 1 (roadmap phase 10)"
+inputs = "vision.inputs"
+seconds = 720.0
+
+[from]
+session = "wild"
+tick = 162
+cycle = 5438176851
+
+[trace]
+hash = "48345eccbac4bc8d0b0da7af71d0463c3cd77f5a29397b7d490d722dc655cede"
+run = "1483233347d5c9041a7a016828c376e9f5b6387f9c9cb128c32da7c157dc1a07"
+ticks = 59
+clockwork = "0.1.0"
+memory = "6a16363415a5021a4391fec7515ee2a4c006714c02b027373ffe537a7226c951"
+identity = "e6a37c69294f5cf82d335f46a56fee83be15603b28ef3fd828383de66320da9c"
+
+[[edit]]
+tick = 1
+at = "player_record.level"
+note = "a scenario: level 1, at which the main quest's vision is due as a rest ends"
+value = 1

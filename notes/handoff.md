@@ -57,7 +57,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   Where is... and Rumors; sessions `talk`, `whereis`, `rumors`), the people drawn and picked in the view (+0C1D0),
   the template codes' state effects (`template.rs`: the trie, the four nesting handlers), the town's lists made
   again after a transplant outdoors.
-- Next (2026-11-21): saving and loading in towns and the wilderness (phase 12), the main quest's visions (`+1ECEF`),
+- Done (2026-11-21, last): saving and loading in a town and the wilderness (`savetown`, `savewild` match); the main
+  quest's vision at a rest's end (`rest.rs` `vision`, the cinematic player given its FLC: `cinematic_of`; session
+  `vision`, from `wild` at level 1 by an edit, not in the scope yet): it differs at tick 22 in `clock.minute_start`
+  only (original 162, port 930: what the vision's pass sets it from after the cinematics is the next thing to read);
+  then `rrc suspects vision`, add it to the scope, commit.
+- Next (2026-11-21): the vision's `minute_start` above,
   the template codes' texts (`+2DA2A`: the offer's and room's box layouts), a store by name in Where is..., a
   caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in the services: the tavern's
   drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the temple's cure (+1DCAE), the store's Repair (+1DFEC),
