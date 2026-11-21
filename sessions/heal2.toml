@@ -1,0 +1,48 @@
+description = "Healed at the village's temple (roadmap phase 5)"
+inputs = "heal2.inputs"
+seconds = 678.0
+
+[from]
+session = "temple"
+tick = 77
+cycle = 5237079452
+
+[trace]
+hash = "d4f4201eb98a0708cf79443c62559a7ceb0ae886af6ac0d7a819fc0856260c27"
+run = "606e11b7798ebac370e250b309cb5916f1a860181648bf45073d91538c072228"
+ticks = 60
+clockwork = "0.1.0"
+memory = "137c2825634d8d1dec3b4a756437e2cb188cf13909b986c0600fe79767e80f9e"
+identity = "0c2bdbd44bf60a72092b5be798b58d8107c3326735117d5c3dd1b4b04fa84d04"
+
+[[edit]]
+tick = 1
+at = "player_record.hp"
+note = "a scenario: hurt, to be healed"
+value = 20
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the temple's keeper at (11, 8)"
+
+[edit.value]
+x = 1472
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the temple's keeper at (11, 8)"
+
+[edit.value]
+x = 1472
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

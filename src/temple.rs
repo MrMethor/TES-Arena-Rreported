@@ -1,0 +1,314 @@
+//! The temple (roadmap phase 5; notes/systems.md, "The temple"): its keeper clicked runs `temple_menu` (+1DB98).
+//! Its set-up (`+1DF9F`): DS:137F 5, the keeper's picture and name (the presentation's), the main quest's piece
+//! check (`+1F2A1`), the jobs (`+1A85E`: none offered at a temple), DS:13C9 by the holiday. Its menu (MENU OPTIONS,
+//! DS:7554, "BCHE"): a Blessing (`+1DECB`: a donation typed, a bonus to `week_bonus`), Cure (`+1DCAE`: not ported),
+//! Heal (`+1DC07`: the health its most for 15 times the level + 1), Exit.
+
+use rrc_runtime::Tick;
+use serde::{Deserialize, Serialize};
+
+use crate::choice::ChoiceBox;
+use crate::{Arena, unported};
+
+/// MENU OPTIONS (DS:7554), its letters (DS:7565, "BCHE") and its options (DS:756A).
+const MENU_TITLE: u16 = 0x7554;
+const MENU_LETTERS: u16 = 0x7565;
+const MENU_OPTIONS: u16 = 0x756A;
+const CLIP: [u16; 4] = [0, 0, 319, 0x92];
+/// The building's kind (DS:869B) a temple is.
+pub const TEMPLE: u8 = 5;
+
+/// Where the temple's screens wait.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Wait {
+    /// MENU OPTIONS (`choice_wait`).
+    #[default]
+    Menu,
+    /// Heal's price asked, its row (`row_wait`).
+    HealRow,
+    /// The blessing's donation typed (the editor's waits).
+    Donation,
+}
+
+/// The temple while its screens run: the port's own, unmapped.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Temple {
+    pub wait: Wait,
+    /// DS:1391: Heal's price; DS:12C3: the least donation.
+    pub price: u32,
+    pub least: u16,
+    #[serde(default)]
+    pub editor: Option<crate::editor::Running>,
+}
+
+/// The day's blessing (DS:13CD, the minute of its first; DS:13D1, the last donation): the port's own.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Blessing {
+    pub since: u32,
+    pub amount: u16,
+}
+
+fn menu_box() -> ChoiceBox {
+    ChoiceBox::in_program(MENU_TITLE, MENU_LETTERS, MENU_OPTIONS, CLIP, crate::interface::MARBLE)
+}
+
+impl Wait {
+    fn sync(self, editor: Option<&crate::editor::Running>) -> &'static str {
+        match self {
+            Wait::Menu => "choice_wait",
+            Wait::HealRow => "row_wait",
+            Wait::Donation => editor.map_or("key", |r| r.wait.sync()),
+        }
+    }
+}
+
+impl Arena {
+    /// `temple_menu` (+1DB98): the screen kept (`+16DD6`), the set-up (`+1DF9F`), then MENU OPTIONS. True when it
+    /// waits.
+    pub(crate) fn temple_menu(&mut self, tick: &Tick) -> bool {
+        self.temple = Some(Temple::default());
+        let quest = self.saved.engine_byte(0x0F76);
+        if quest != 0 {
+            unported("the main quest's piece checked at a temple (ACD.EXE+1F2A1: +1EED3)");
+        }
+        if self.player.state & 0x4000 == 0
+            && (0..4).any(|i| matches!(crate::jobs::state(&self.jobs.tavern[i * crate::jobs::TAVERN_JOB..]), 1 | 3))
+        {
+            unported("the jobs taken checked as a temple is visited (ACD.EXE+1A8D9)");
+        }
+        self.temple_menu_again(tick)
+    }
+
+    /// `+1DBA9`: the buttons let go (`+08FC4`), the pointer, MENU OPTIONS. True when it waits.
+    fn temple_menu_again(&mut self, tick: &Tick) -> bool {
+        self.mouse.update(&mut self.movement.buttons, tick);
+        if !self.open_choice(tick, &menu_box()) {
+            self.temple_closed();
+            return false;
+        }
+        if let Some(t) = &mut self.temple {
+            t.wait = Wait::Menu;
+        }
+        !self.temple_poll(tick, Wait::Menu, true)
+    }
+
+    /// The sync point of the temple's wait.
+    pub(crate) fn temple_waits_at(&self) -> &'static str {
+        self.temple.as_ref().map_or("choice_wait", |t| t.wait.sync(t.editor.as_ref()))
+    }
+
+    /// A tick at the temple's wait. True when it closed.
+    pub(crate) fn temple_tick(&mut self, tick: &Tick) -> bool {
+        let Some(t) = &self.temple else {
+            unported("a wait in a temple's screen the port didn't open (a transplant into it)");
+            return false;
+        };
+        self.temple_poll(tick, t.wait, false)
+    }
+
+    /// The temple's waits from their wait on (as the tavern's). True when the temple closed.
+    fn temple_poll(&mut self, tick: &Tick, wait: Wait, mut arrived: bool) -> bool {
+        let (mut polled, mut passed) = (0u64, 0u64);
+        let mut sync = self.temple_waits_at();
+        loop {
+            if arrived {
+                if self.arrives(sync, tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            arrived = true;
+            match wait {
+                Wait::Menu => {
+                    if let Some(choice) = self.choice_poll(tick, &menu_box()) {
+                        return !self.temple_chosen(tick, choice);
+                    }
+                }
+                Wait::HealRow => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.heal_answered(tick, button);
+                    }
+                }
+                Wait::Donation => {
+                    let Some(mut running) = self.temple.as_mut().and_then(|t| t.editor.take()) else { return true };
+                    let edited = self.edit_poll(tick, &mut running);
+                    let new_sync = running.wait.sync();
+                    let text = running.editor.text().to_vec();
+                    if let Some(t) = &mut self.temple {
+                        t.editor = Some(running);
+                    }
+                    if let crate::editor::Polled::Ended(_) = edited {
+                        if let Some(t) = &mut self.temple {
+                            t.editor = None;
+                        }
+                        return !self.donation_typed(tick, &text);
+                    }
+                    if new_sync != sync {
+                        sync = new_sync;
+                        polled = 0;
+                        passed = 0;
+                    }
+                }
+            }
+        }
+    }
+
+    /// MENU OPTIONS answered: B the blessing, C the cure (not ported), H heal, E or Esc closes. True while it runs.
+    fn temple_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
+        match choice {
+            Some(0) => self.blessing(tick),
+            Some(1) => {
+                unported("the temple's cure (ACD.EXE+1DCAE)");
+                self.temple_menu_again(tick)
+            }
+            Some(2) => self.heal(tick),
+            _ => {
+                self.temple_closed();
+                false
+            }
+        }
+    }
+
+    /// The holiday's price for the temple (`+163AB` with DS:13C9 1): the factor of the holiday's entry by `which`
+    /// (2 heal, 5 the blessing), over 4, at least 1 where the factor isn't 0.
+    fn temple_price(&self, price: u32, which: u32) -> u32 {
+        let Some(h) = crate::places::holiday(self.clock.minutes) else { return price };
+        let p = rrc_runtime::original::program();
+        let entry = 0x3BA00 + 0x3353 + 6 * u32::from(h);
+        if p.bytes(entry, 1)[0] != TEMPLE {
+            return price;
+        }
+        let factor = u32::from(p.bytes(entry + which, 1)[0]);
+        let v = price.wrapping_mul(factor) >> 2;
+        if v == 0 && factor != 0 { 1 } else { v }
+    }
+
+    /// Heal (`+1DC07`): at the health's most, "...you are healthy" (DS:75D3 in the bar); else the price, 15 times the
+    /// level + 1 (the holiday's factor), nothing healing at once, else asked in the bar (DS:76A7, `+167C8` with
+    /// DS:13D3 1: its row). True while it runs.
+    fn heal(&mut self, tick: &Tick) -> bool {
+        let r = &self.player.record;
+        if r.hp == r.max_hp {
+            self.bar_message(tick);
+            return self.temple_menu_again(tick);
+        }
+        let mut price = 0x0F * (u32::from(self.player.record.level) + 1) & 0xFFFF;
+        price = self.temple_price(price, 2);
+        if price == 0 {
+            return self.healed(tick);
+        }
+        unported("the heal's price asked in the bar (ACD.EXE+1DC4A: DS:76A7, +16794, +167C8), the presentation's");
+        if let Some(t) = &mut self.temple {
+            t.price = price;
+            t.wait = Wait::HealRow;
+        }
+        self.row_opened(tick);
+        !self.temple_poll(tick, Wait::HealRow, true)
+    }
+
+    /// Heal's row answered: YES, paid (`+1DEB2`: too little, DS:198C in the bar) and healed; else the menu.
+    fn heal_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        // +167C8's end: the bar back, the buttons let go (`+17900`).
+        self.buttons_let_go(tick);
+        if button != 0 {
+            return self.temple_menu_again(tick);
+        }
+        let price = self.temple.as_ref().map_or(0, |t| t.price);
+        if !self.temple_paid(tick, price) {
+            return self.temple_menu_again(tick);
+        }
+        self.healed(tick)
+    }
+
+    /// `+1DC70`: "...healed" (DS:75BC in the bar) and the health its most.
+    fn healed(&mut self, tick: &Tick) -> bool {
+        self.bar_message(tick);
+        self.player.record.hp = self.player.record.max_hp;
+        self.temple_menu_again(tick)
+    }
+
+    /// `+1DEB2`: the gold less the price, or too little (DS:198C in the bar). True when paid.
+    fn temple_paid(&mut self, tick: &Tick, price: u32) -> bool {
+        if self.player.gold < price {
+            self.bar_message(tick);
+            return false;
+        }
+        self.player.gold -= price;
+        true
+    }
+
+    /// The blessing (`+1DECB`): the least donation 5 times the level + 1 (a byte; the holiday's factor, DS:12C3),
+    /// DS:75F1 empty, the question in the bar (DS:75F7) and the editor (`+167C8` with DS:13D3 2: 4 characters). True
+    /// while it runs.
+    fn blessing(&mut self, tick: &Tick) -> bool {
+        let least = u16::from(self.player.record.level.wrapping_add(1)) * 5;
+        let least = self.temple_price(u32::from(least), 5) as u16;
+        unported("the blessing's question in the bar (ACD.EXE+1DEF4: DS:75F7, +16794, +167C8), the presentation's");
+        crate::editor::empty_key_queue(tick);
+        let editor = crate::editor::Editor::new(vec![0; 5], (0x22, 0x9B), (30, 10), 4, false);
+        if let Some(t) = &mut self.temple {
+            t.least = least;
+            t.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
+            t.wait = Wait::Donation;
+        }
+        !self.temple_poll(tick, Wait::Donation, true)
+    }
+
+    /// The donation typed (`+1DF0D`): the bar back; none, the menu; not all digits, asked again; 0, the menu; less
+    /// than the least, "thank you" (DS:75A3) only; paid (too little: none), DS:13D1 it; the day's first (DS:13CD 0:
+    /// its minute) or a day past it (DS:13CD 0 again) blesses: `week_bonus` more by the donation over the least made
+    /// 0-255 (`+1746C`); within a day, against the day's last (quirk `temple_blessing_same_day_lost`). Then "thank
+    /// you" in the bar and the menu.
+    fn donation_typed(&mut self, tick: &Tick, text: &[u8]) -> bool {
+        self.buttons_let_go(tick);
+        if text.is_empty() {
+            return self.temple_menu_again(tick);
+        }
+        if !text.iter().all(u8::is_ascii_digit) {
+            return self.blessing(tick);
+        }
+        let amount = text.iter().fold(0u16, |n, &d| n.wrapping_mul(10).wrapping_add(u16::from(d - b'0')));
+        if amount == 0 {
+            return self.temple_menu_again(tick);
+        }
+        let least = self.temple.as_ref().map_or(1, |t| t.least.max(1));
+        if amount < least {
+            self.bar_message(tick);
+            return self.temple_menu_again(tick);
+        }
+        if !self.temple_paid(tick, u32::from(amount)) {
+            return self.temple_menu_again(tick);
+        }
+        let earlier = self.blessing.amount;
+        self.blessing.amount = amount;
+        let blessed = if self.blessing.since == 0 {
+            self.blessing.since = self.clock.minutes;
+            Some(amount)
+        } else if self.clock.minutes.wrapping_sub(self.blessing.since) > 0x5A0 {
+            self.blessing.since = 0;
+            Some(amount)
+        } else {
+            let before = if rrc_runtime::keeps("temple_blessing_same_day_lost") { amount } else { earlier };
+            if amount <= before {
+                None
+            } else {
+                let excess = amount - before;
+                (excess >= least).then_some(excess)
+            }
+        };
+        if let Some(gift) = blessed {
+            let bonus = crate::attributes::scale_up((gift / least) as i16) as u16;
+            self.player.week_bonus = self.player.week_bonus.wrapping_add(bonus);
+        }
+        self.bar_message(tick);
+        self.temple_menu_again(tick)
+    }
+
+    /// `+1DBEE`: DS:137F FFh, the screen as it was (`+16DF3`, the presentation's), the interface drawn again, DS:13C9
+    /// FFh.
+    fn temple_closed(&mut self) {
+        self.temple = None;
+        self.interface.stale = true;
+    }
+}

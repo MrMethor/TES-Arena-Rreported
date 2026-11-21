@@ -211,10 +211,7 @@ impl Arena {
         match self.town.building {
             EQUIPMENT => self.equipment_menu(tick),
             TAVERN => self.tavern_menu(tick),
-            TEMPLE => {
-                unported("a temple's keeper clicked (temple_menu, ACD.EXE+1DB98)");
-                false
-            }
+            TEMPLE => self.temple_menu(tick),
             GUILD => {
                 unported("a mages' guild's keeper clicked (guild_menu, ACD.EXE+1C07E)");
                 false

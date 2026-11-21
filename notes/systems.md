@@ -776,3 +776,19 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   and sound.
 - Not ported yet: drinks (+1D4C3), sneaking into a room (+1D5D9), rumors (+1D68C), the rooms' files' clean-up
   (+1D9F1), the jobs taken checked as a tavern is visited (+1A8D9), the escort's person (+15169).
+
+## The temple (2026-11-21; roadmap phase 5, `src/temple.rs`)
+
+- `temple_menu` (+1DB98): DS:137F 5; `+1DF9F`: the keeper's picture and `%tem` (the presentation's), the main quest's
+  piece (`+1F2A1`, not ported), the jobs (`+1A85E`: none offered at a temple; the taken ones done here, `+1A8D9`, not
+  ported), DS:13C9 by the holiday; MENU OPTIONS (DS:7554, "BCHE"), its handlers DS:759D.
+- Heal (`+1DC07`): at the health's most, DS:75D3 in the bar (`+16671`: its click); else 15 times the level + 1 (the
+  holiday's factor, the entry's +2), nothing healing at once, else DS:76A7 asked in the bar with its row (`+167C8`
+  with DS:13D3 1, `row_wait`), then `+17900` (the buttons let go); YES, paid (`+1DEB2`: too little, DS:198C) and
+  DS:75BC, the health its most. Session `heal2` (from `temple`'s end, the keeper at (11, 8), the health 20 by an
+  edit: H, YES: 15 gold) matches in every field.
+- The blessing (`+1DECB`): the least donation 5 times the level + 1 (a byte; the entry's +5), typed in the bar's
+  editor (4 characters), paid, and on the day's first (DS:13CD) or a day past it, `week_bonus` more by the donation
+  over the least made 0-255 (`+1746C`); within a day the donation is kept (DS:13D1) before it is compared with the
+  day's earlier, so none blesses (quirk `temple_blessing_same_day_lost`). No session reaches it yet.
+- Not ported: the cure (`+1DCAE`: the status effects listed, priced and ended), the temple's screens' drawing.

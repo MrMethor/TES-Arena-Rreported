@@ -1,0 +1,48 @@
+description = "A temple of the village entered by a click on its door (roadmap phases 3 and 5)"
+inputs = "temple.inputs"
+seconds = 655.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "14ec3a0f84c7f4c249eb319072f947c4283e451a18a7422f10f2c264fd579848"
+run = "917e486d82b9739ae52aed224e9db2c4ef8bf0b5de32fbd97ff926542026a66f"
+ticks = 77
+clockwork = "0.1.0"
+memory = "2b508e5755a1d687d5ad723eaeeb98461b753f451d5ab2d23e9bf2f24ede6e08"
+identity = "da4cab05979f4250755847562387f2fad9230e693c94879e95ad96ab24ab6e21"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the temple's door at (38, 46)"
+
+[edit.value]
+x = 4928
+y = 5696
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the temple's door at (38, 46)"
+
+[edit.value]
+x = 4928
+y = 5696
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the temple's door, +y"
+value = 0

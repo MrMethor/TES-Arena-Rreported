@@ -1,0 +1,11 @@
+# From temple's end (tick 77: inside the village's temple), a scenario's edits put the player at (11, 10) facing -y
+# (angle 256), two cells from the keeper (the flat 8029h at (11, 8)), the health lowered to 20: a click on him runs
+# temple_menu (+1DB98: MENU OPTIONS, DS:7554, "BCHE"); H (Heal, +1DC07: 15 times the level + 1 asked in the bar, its
+# row), YES, the healing's message answered by a click, then E. Roadmap phase 5.
+660000:{mouse 320 90 0}
+661000:{click 320 90}
+664000:h
+667000:{mouse 224 133 0}
+667500:{click 224 133}
+670000:{click 320 90}
+673000:e

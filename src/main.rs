@@ -74,6 +74,7 @@ mod status;
 mod status_effects;
 mod store;
 mod tavern;
+mod temple;
 mod template;
 mod texts;
 mod textures;
@@ -166,6 +167,11 @@ struct Arena {
     tavern: Option<tavern::Tavern>,
     #[serde(default)]
     room: tavern::Room,
+    /// The temple's screens while they run, and the day's blessing (`temple.rs`).
+    #[serde(default)]
+    temple: Option<temple::Temple>,
+    #[serde(default)]
+    blessing: temple::Blessing,
     #[serde(default)]
     levels_gained: u8,
     random: Random,
@@ -468,6 +474,8 @@ enum Modal {
     Loot,
     /// The tavern's screens (`tavern_menu`, ACD.EXE+1D27C): a job's offer and MENU OPTIONS (`choice_wait`).
     Tavern,
+    /// The temple's screens (`temple_menu`, ACD.EXE+1DB98).
+    Temple,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -2027,6 +2035,7 @@ impl Arena {
             Modal::Store => self.store_tick(tick),
             Modal::Loot => self.loot_tick(tick),
             Modal::Tavern => self.tavern_tick(tick),
+            Modal::Temple => self.temple_tick(tick),
             Modal::LevelUp => self.level_up_tick(tick),
             Modal::World => {
                 unported(
@@ -2195,6 +2204,7 @@ impl Arena {
             (Stage::Game, Modal::Store) => self.store_waits_at(),
             (Stage::Game, Modal::Loot) => "list_wait",
             (Stage::Game, Modal::Tavern) => self.tavern_waits_at(),
+            (Stage::Game, Modal::Temple) => self.temple_waits_at(),
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
             (Stage::Game, Modal::Dropping) => "choice_wait",
@@ -2448,7 +2458,13 @@ impl Arena {
             }
             // +1F531: a flat or an NPC the pick didn't take; a service's screen stops the pass there.
             if npc && self.npc_clicked(tick) {
-                self.modal = if self.tavern.is_some() { Modal::Tavern } else { Modal::Store };
+                self.modal = if self.tavern.is_some() {
+                    Modal::Tavern
+                } else if self.temple.is_some() {
+                    Modal::Temple
+                } else {
+                    Modal::Store
+                };
                 self.rest = Some(Rest {
                     map: drawn_map,
                     floor: drawn_floor,

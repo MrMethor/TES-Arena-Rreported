@@ -309,6 +309,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "cell --fields compares the roll"
 
 [[quirk]]
+name = "temple_blessing_same_day_lost"
+at = "ACD.EXE+1DECB"
+what = "a blessing's donation is kept (DS:13D1) before it is compared with the day's earlier one (+1DF69): within a day of the first, the donation less itself is 0, so a second one never blesses"
+fix = "the excess over the day's earlier donation blesses when it is at least the least one"
+provenance = "agent"
+
+[[quirk]]
 name = "terrain_header_read"
 at = "ACD.EXE+15707"
 what = "A location's climate (+156D1) reads TERRAIN.IMG's byte at row * 320 + column of the file, its 12-byte IMG header not skipped: the colour 12 pixels before the location's place on the world map, another climate for about a fifth of the map's places"
