@@ -817,10 +817,20 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The days' events (`days.rs`): the day's (+01607: the taverns' jobs past their time ended, `+1B338`; `input_flags`
   & FEFFh; `roll_weather` +148F3; a knight's things mended, `+0172E`) and the hour's (`+1B228`: the palaces' jobs
   taken, not ported: none is).
-- Sessions `journey` (Neugrad Watch to Falcrenth, a day and 17 hours) and `journey2` (to Archon in Black Marsh, 44
-  days through three provinces; the seed edited before Travel so the draw is 9) match in every field to their end,
-  in the province's map after Travel; `journey_terrain_header_read` and `journey_days_variation_lost` shown. Not ported: the search (`+27314`), a journey to a dungeon
+- After Travel the province's map closes and `+32446` puts back the world map's button state but not its table of
+  regions (DS:B7D4, set only by `+31A24`): the rest of the world map's round has the province map's regions (quirk
+  `world_round_province_regions`; `button_index` 1, Travel's, at the round's end).
+- The same pass goes on in the place left: the holiday told (command_keys `+049D9`: past the level's third pass,
+  on a holiday, `+2EB3C`, not told today, `input_flags` & 100h, which the day's event clears; its template 2Fh +
+  its place in a message box) and the arrival's text (`+04AD5`: `player_state` & 100h past the third pass; the
+  text, kept in a file by `+27867`, in a box `message_wait` answers), then the world loop ends and the town is made.
+- Sessions `journey` (Neugrad Watch to Falcrenth, a day and 17 hours; then the holiday's box, the arrival's, and the
+  town's first passes, 21 ticks) and `journey2` (to Archon in Black Marsh, 44 days through three provinces; the seed
+  edited before Travel so the draw is 9) match in every field to tick 16 and to their end;
+  `journey_terrain_header_read` and `journey_days_variation_lost` shown. `journey` differs at tick 17, the new
+  town's first pass: `actors[0].frame` (original 5, kept from the village; the port 0: something in the town's
+  making or first pass sets it, not found yet). Not ported: the search (`+27314`), a journey to a dungeon
   (`+1544C`), the main quest's question (`+1621B`) and dungeons' texts (`+29612`), the maps' drawing past their
-  pictures, and the town entered after a journey (its arrival text, `player_state` & 100h): the sessions end first.
+  pictures, the template codes in the holiday's and arrival's texts (`+2DA2A`) and the arrival text's first lines.
 - To check: `world_map`'s end sets `location_kind` 0 for any place but a dungeon, also when the map is closed
   without a journey (from the wilderness, kind 1, that would make it a town's); no session has done it yet.

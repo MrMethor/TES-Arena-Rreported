@@ -133,7 +133,15 @@ impl Arena {
             arrived = true;
             let inner = self.world_map.as_ref().map_or(0, |w| w.inner);
             let screen = if inner != 0 { PROVINCE_MAP } else { WORLD };
-            match self.regions_round(tick, screen, std::mem::take(&mut from)) {
+            // After a journey the world map's table isn't set up again: the rest of its round has the province
+            // map's regions (quirk `world_round_province_regions`).
+            let travelled = self.world_map.as_ref().is_some_and(|w| w.travelled);
+            let table = if from != 0 && travelled && rrc_runtime::keeps("world_round_province_regions") {
+                PROVINCE_MAP
+            } else {
+                screen
+            };
+            match self.regions_round_in(tick, screen, table, std::mem::take(&mut from)) {
                 Round::Waits => {}
                 Round::Nested(step) => {
                     if let Some(w) = &mut self.world_map {
@@ -421,7 +429,8 @@ impl Arena {
             self.clock.minute_timers.resize(4, 0);
         }
         self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
-        let _text = self.template_variant(key);
+        // The name, province and date before it (`+08D14`, `+01508`): the presentation's, not yet.
+        self.arrival = self.template_variant(key);
         self.player.state |= 0x100;
     }
 

@@ -13,3 +13,7 @@
 641000:{click 206 178}
 644000:{click 206 120}
 647000:{click 124 181}
+# The next pass, a holiday (the day's event let it be told again): its template in a message box (command_keys
+# +049D9), answered; then the town Falcrenth made and entered (the loop over places) and its arrival's text (+04AD5).
+655000:{click 320 100}
+668000:{click 320 100}

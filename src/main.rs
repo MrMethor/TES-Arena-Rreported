@@ -176,6 +176,10 @@ struct Arena {
     /// The world map while it shows (`worldmap.rs`).
     #[serde(default)]
     world_map: Option<worldmap::WorldMap>,
+    /// DS:10A8: the text a journey's arrival made (`+27867`; the original keeps it in a file, DS:130C's name, until
+    /// `+04AD5` shows it).
+    #[serde(default)]
+    arrival: Vec<u8>,
     #[serde(default)]
     blessing: temple::Blessing,
     #[serde(default)]
@@ -2490,6 +2494,7 @@ impl Arena {
     fn after_pick(&mut self, tick: &Tick, drawn_map: Option<Vec<u16>>, drawn_floor: Option<Vec<u16>>) {
         // +049D6: the cells around the view marked seen.
         self.mark_seen();
+        self.holiday_told(tick);
         Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
@@ -2500,6 +2505,7 @@ impl Arena {
         }
         .held_keys(tick);
         self.citizens_again();
+        self.arrival_told(tick);
         // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day.
         self.light_by_hour();
         // The game's minute (ACD.EXE+04BB9), later in the command keys.

@@ -45,7 +45,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   at 3276:7686, each a handler on its own seed): `offer` and `room` differ only by the mouse's bounds there.
 - Done too (2026-11-21): the world map and the journey (`src/worldmap.rs`, `src/journey.rs`: `journey` and
   `journey2` match to their end; `notes/systems.md`, "The world map and the journey"), and the days' events
-  (`src/days.rs`). The town entered after a journey (its arrival text) is the next piece there: extend `journey`.
+  (`src/days.rs`), the holiday told and the arrival's text (`journey` extended into Falcrenth: it matches to tick
+  16; at 17, the new town's first pass, `actors[0].frame` differs, the next item there).
+- Gate (2026-11-21): `rrc status` puts the port at stage 3, as `map2_segment` (the town's second map, ported as
+  `map2`) is neither mapped nor ignored: map it (`via`, as `map`; every session recorded again, `rrc record`
+  without `--run`), which puts the port back at stage 4.
 - Next (2026-11-21): the mages' guild (`guild_menu` +1C07E: casters BDSLE, the
   others BDSE), the citizens' talk (phase 4, `+1F70E`), the main quest's visions (`+1ECEF`), the template codes
   (`+2DA2A`). Still in the services: the tavern's drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the

@@ -175,7 +175,13 @@ impl Arena {
 
     /// A round of the loop from its top (`from` 0) or, a handler's own screen ended, after the step `from`.
     pub(crate) fn regions_round(&mut self, tick: &Tick, screen: Screen, from: u8) -> Round {
-        let regions = screen.regions();
+        self.regions_round_in(tick, screen, screen, from)
+    }
+
+    /// `regions_round` with the regions of `table` (DS:B7D4, the table `+31A24` set last: another screen's after a
+    /// screen run from a handler that didn't set it up again).
+    pub(crate) fn regions_round_in(&mut self, tick: &Tick, screen: Screen, table: Screen, from: u8) -> Round {
+        let regions = table.regions();
         if from == 0 {
             if self.buttons.flags & CLOSE != 0 {
                 self.buttons.flags &= !CLOSE;

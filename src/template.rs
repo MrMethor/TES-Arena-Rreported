@@ -104,6 +104,30 @@ impl Arena {
         self.boxed_message(tick, text, look);
     }
 
+    /// `+049D9` (command_keys, after the view's pick): past the level's third pass, on a holiday (`+2EB3C`) not told
+    /// yet today (`input_flags` & 100h, which the day's event clears), outdoors in a town: told (`input_flags` |
+    /// 100h), DS:137A the holiday's template (2Fh + its place), DS:101C and DS:137E 0, `+1BCAC` (a variant, its
+    /// codes by their own seed) in a message box.
+    pub(crate) fn holiday_told(&mut self, tick: &rrc_runtime::Tick) {
+        if self.clock.frames <= 3 {
+            return;
+        }
+        let Some(place) = crate::places::holiday(self.clock.minutes) else { return };
+        if self.movement.input_flags & 0x100 != 0 || self.flags.world2 & 0x200 != 0 || self.flags.world & 4 == 0 {
+            return;
+        }
+        self.movement.input_flags |= 0x100;
+        let key = 0x2F + place;
+        if self.clock.minute_timers.len() < 4 {
+            self.clock.minute_timers.resize(4, 0);
+        }
+        self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
+        let text = self.template_variant(key);
+        unported("a holiday's template's codes filled (ACD.EXE+2DA2A)");
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message(tick, text, look);
+    }
+
     /// `+1BF3E`'s pick: a roll of `+06EEE` from 0 below the count of the text's `&`s (so its last part is never
     /// picked, quirk `template_last_part_unpicked`; none, a division by zero: not ported), and that part.
     pub(crate) fn template_variant(&mut self, key: u16) -> Vec<u8> {

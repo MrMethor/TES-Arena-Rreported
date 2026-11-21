@@ -266,6 +266,32 @@ impl Arena {
         }
     }
 
+    /// `+04ACD` (command_keys, after `+04A7A`): outside the wilderness, with `player_state` & 100h (a journey's
+    /// arrival, `+27867`) past the level's third pass, that cleared and the arrival's text (read from its file,
+    /// `+07428`) in a message box (`+0965E`) that waits for a key or a button (`message_wait`, +16E76);
+    /// `interface_state` | 80h, DS:1404 5 (unmapped).
+    pub(crate) fn arrival_told(&mut self, tick: &Tick) {
+        if self.flags.world2 & 0x200 != 0 || self.player.state & 0x100 == 0 || self.clock.frames <= 3 {
+            return;
+        }
+        self.player.state &= 0xFEFF;
+        let text = std::mem::take(&mut self.arrival);
+        self.drawn.extend([
+            crate::drawn::Drawn::TextBox {
+                text,
+                flags: 0x4007,
+                clip: crate::interface::SCREEN_CLIP,
+                padding: 5,
+                font: crate::sheet_page::FONT,
+                tiles: crate::interface::MARBLE,
+                colour: 0x60,
+            },
+            crate::drawn::Drawn::Copied,
+        ]);
+        crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick);
+        self.interface.stale = true;
+    }
+
     /// `+04A7A` (command_keys): in a town by day (`time_of_day` 110h to 2F0h), not peaceful, with no NPC and no enemy
     /// actor in use, the citizens made again (15 of speed 10, `+01793`; their pictures `+017F9`, the presentation's;
     /// the wilderness's not ported).

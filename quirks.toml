@@ -382,3 +382,10 @@ fix = "the record's attribute"
 shown = "cell tick 477: actors[15].speed"
 provenance = "agent:claude-opus-5-5"
 evidence = "cell --fields compares"
+
+[[quirk]]
+name = "world_round_province_regions"
+at = "ACD.EXE+32446"
+what = "After a journey the province's map closes and +32446 puts back the world map's button state (DS:B7DC on) but not its table of regions (DS:B7D4, which only +31A24 sets): the rest of the world map's round finds the button under the mouse among the province map's regions and runs their handlers (Travel or Back again, a button pressed meanwhile); button_index the province region's"
+fix = "the world map's table put back with the rest (its own regions for the rest of its round)"
+provenance = "agent"
