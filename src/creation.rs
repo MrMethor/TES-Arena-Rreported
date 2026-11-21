@@ -184,6 +184,8 @@ impl Arena {
                 self.saved.set_engine_byte(at, 0);
             }
         }
+        // DS:0F76..0F7F among them: the main quest's (`main_quest`).
+        self.main_quest = vec![0; 10];
         // +13E21: the palaces' jobs (DS:0E6E, A4h bytes), then with SI set where DI was meant (DS:0DCA) DS:0F12 on
         // for D0h: the palaces' whole, the jobs' day (DS:0FC8), the way back and the door clicked (DS:0FCE..0FD3);
         // the taverns' jobs an earlier game of the run made stay (quirk `new_game_tavern_jobs_kept`).

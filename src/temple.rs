@@ -67,10 +67,15 @@ impl Arena {
     /// waits.
     pub(crate) fn temple_menu(&mut self, tick: &Tick) -> bool {
         self.temple = Some(Temple::default());
-        let quest = self.saved.engine_byte(0x0F76);
-        if quest != 0 {
-            unported("the main quest's piece checked at a temple (ACD.EXE+1F2A1: +1EED3)");
+        // +1DFC8: the main quest's piece (`+1F2A1`), whose favour's box may wait.
+        if self.quest_at_set_up(tick, crate::quest::After::TempleSetUp) {
+            return true;
         }
+        self.temple_set_up_rest(tick)
+    }
+
+    /// The temple's set-up from `+1DFCB` on, then MENU OPTIONS. True when it waits.
+    pub(crate) fn temple_set_up_rest(&mut self, tick: &Tick) -> bool {
         if self.player.state & 0x4000 == 0
             && (0..4).any(|i| matches!(crate::jobs::state(&self.jobs.tavern[i * crate::jobs::TAVERN_JOB..]), 1 | 3))
         {

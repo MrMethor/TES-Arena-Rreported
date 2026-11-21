@@ -186,18 +186,23 @@ impl Arena {
             return false;
         }
         self.guild = Some(Guild { caster: self.player.record.class & 0x20 != 0, ..Guild::default() });
+        // +1C689: the main quest's piece (`+1F2A1`), whose favour's box may wait.
+        if self.quest_at_set_up(tick, crate::quest::After::GuildSetUp) {
+            return true;
+        }
+        self.guild_set_up_rest(tick)
+    }
+
+    /// The guild's set-up from `+1C68C` on, then MENU OPTIONS. True when it waits.
+    pub(crate) fn guild_set_up_rest(&mut self, tick: &Tick) -> bool {
         self.guild_set_up();
         self.guild_menu_again(tick)
     }
 
-    /// `+1C679`: the guild's picture and name (`+164A0`, `+1653F`: the presentation's); the main quest's piece
-    /// (`+1F2A1`) and the jobs (`+1A85E`) as at a temple; DS:13C9 the holiday's (`+1638A`); the stock (`+1C926`,
+    /// `+1C68C`, after the guild's picture and name (`+164A0`, `+1653F`: the presentation's) and the main quest's
+    /// piece (`+1F2A1`): the jobs (`+1A85E`) as at a temple; DS:13C9 the holiday's (`+1638A`); the stock (`+1C926`,
     /// `+1C6E4`, `+1C7CF`), its draws from a seed of its own, the game's kept.
     fn guild_set_up(&mut self) {
-        let quest = self.saved.engine_byte(0x0F76);
-        if quest != 0 {
-            unported("the main quest's piece checked at a mages' guild (ACD.EXE+1F2A1: +1EED3)");
-        }
         if self.player.state & 0x4000 == 0
             && (0..4).any(|i| matches!(crate::jobs::state(&self.jobs.tavern[i * crate::jobs::TAVERN_JOB..]), 1 | 3))
         {

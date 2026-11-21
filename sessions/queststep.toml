@@ -1,0 +1,86 @@
+description = "The main quest's step at its guild: the keeper asks a favour, accepted (roadmap phase 10)"
+inputs = "queststep.inputs"
+seconds = 682.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "a3649204aa755e495e06f478cbb253922dd5d00ce876883f5ba69a50bd1b6676"
+run = "d9fe6e4b82c160ece3e115f29c7f4f915fc2a57ff9cf79798ff1ad5716313c95"
+ticks = 52
+clockwork = "0.1.0"
+memory = "eb8fc8c4e853118af863d1bdb86eb44a30981125254cb2b88626a47cdbce26cc"
+identity = "5e78e5a81d62b74c41e0a4a7f65b2b3c889f5a44f6a103c9853be20028665cbf"
+
+[[edit]]
+tick = 1
+at = "ACD.EXE+3C976"
+type = "u8[2]"
+note = "a scenario: the first vision seen and one piece found, so the quest is open and its step is Winterhold's guild"
+value = [
+    1,
+    1,
+]
+
+[[edit]]
+tick = 1
+at = "ACD.EXE+3C97A"
+type = "u8"
+note = "a scenario: the first vision seen and one piece found, so the quest is open and its step is Winterhold's guild"
+value = 1
+
+[[edit]]
+tick = 1
+at = "location_name"
+note = "a scenario: the village named Winterhold, the city of the second piece's step (DS:80F4), a mages' guild's"
+value = [
+    87,
+    105,
+    110,
+    116,
+    101,
+    114,
+    104,
+    111,
+    108,
+    100,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

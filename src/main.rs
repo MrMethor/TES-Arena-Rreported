@@ -76,6 +76,7 @@ mod store;
 mod tavern;
 mod temple;
 mod guild;
+mod quest;
 mod talk;
 mod template;
 mod texts;
@@ -143,6 +144,12 @@ struct Arena {
     /// The level's second map (MAP2, DS:D748's segment): a town's upper floor.
     #[serde(default)]
     map2: Option<Vec<u16>>,
+    /// The main quest's bytes, DS:0F76 to 0F7F (`quest.rs`).
+    #[serde(default)]
+    main_quest: Vec<u8>,
+    /// The building's keeper's click ran the main quest's step (`+1F6F0`): the port's own, for its set-up's.
+    #[serde(default)]
+    quest_at_click: bool,
     /// The game's loop over places: the town's grid, the place's weather, the leaving's task (`places.rs`).
     #[serde(default)]
     town: places::Town,
@@ -181,6 +188,9 @@ struct Arena {
     /// A citizen's talk while it runs (`talk.rs`).
     #[serde(default)]
     talk: Option<talk::Talk>,
+    /// The main quest's favour's box while it waits (`quest.rs`).
+    #[serde(default)]
+    quest: Option<quest::Asked>,
     /// The world map while it shows (`worldmap.rs`).
     #[serde(default)]
     world_map: Option<worldmap::WorldMap>,
@@ -498,6 +508,8 @@ enum Modal {
     Guild,
     /// A citizen's talk (`npc_click`, ACD.EXE+1F70E): ASK ABOUT ? (`choice_wait`).
     Talk,
+    /// The main quest's favour asked (`+1F1A3`): its Y or N (`choice_wait`).
+    Quest,
     /// The world map (`world_map`, ACD.EXE+26F70) and a province's map in it: their loops' wait (`region_wait`).
     WorldMap,
 }
@@ -2044,6 +2056,23 @@ impl Arena {
         self.calendar().after_minute();
     }
 
+    /// The screen a click on a person or a building's keeper left waiting: the main quest's favour's box first.
+    fn screen_modal(&self) -> Modal {
+        if self.quest.is_some() {
+            Modal::Quest
+        } else if self.tavern.is_some() {
+            Modal::Tavern
+        } else if self.temple.is_some() {
+            Modal::Temple
+        } else if self.guild.is_some() {
+            Modal::Guild
+        } else if self.talk.is_some() {
+            Modal::Talk
+        } else {
+            Modal::Store
+        }
+    }
+
     /// A screen's wait for a click (`click` tick): one poll of `wait_for_click` (ACD.EXE+16F91), and what the
     /// screen does with a click; when it closes, the world's pass goes on after the hotkeys.
     fn click(&mut self, tick: &Tick) {
@@ -2068,6 +2097,7 @@ impl Arena {
             Modal::Temple => self.temple_tick(tick),
             Modal::Guild => self.guild_tick(tick),
             Modal::Talk => self.talk_tick(tick),
+            Modal::Quest => self.quest_tick(tick),
             Modal::WorldMap => self.world_map_tick(tick),
             Modal::LevelUp => self.level_up_tick(tick),
             Modal::World => {
@@ -2077,6 +2107,12 @@ impl Arena {
                 false
             }
         };
+        // The main quest's favour's box opened in a screen's answer; answered, the screen that follows it.
+        if !closed && self.quest.is_some() {
+            self.modal = Modal::Quest;
+        } else if !closed && self.modal == Modal::Quest {
+            self.modal = self.screen_modal();
+        }
         // A button opened the save screen, which waits; DROP TO DOS's box waits, and back to the menu after.
         if !closed && self.saving.is_some() {
             self.modal = Modal::Save;
@@ -2240,6 +2276,7 @@ impl Arena {
             (Stage::Game, Modal::Temple) => self.temple_waits_at(),
             (Stage::Game, Modal::Guild) => self.guild_waits_at(),
             (Stage::Game, Modal::Talk) => self.talk_waits_at(),
+            (Stage::Game, Modal::Quest) => "choice_wait",
             (Stage::Game, Modal::WorldMap) => "region_wait",
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
@@ -2339,10 +2376,10 @@ impl Arena {
         let found = (0..depth.min(128))
             .find_map(|row| (0..width.min(128)).map(|x| row * 128 + x).find(|&i| map[i] == target));
         let Some(at) = found else { return };
-        let pieces = usize::from(self.saved.engine_byte(0x0F77));
+        let pieces = usize::from(self.quest_byte(0x0F77));
         let staff_province = rrc_runtime::original::program().bytes(0x3BA00 + 0x80EC + pieces as u32, 1)[0];
         if self.location.province == staff_province
-            && (self.location.id & 0x1F == 0 || self.saved.engine_byte(0x0F7D) == 0)
+            && (self.location.id & 0x1F == 0 || self.quest_byte(0x0F7D) == 0)
         {
             return;
         }
@@ -2494,17 +2531,7 @@ impl Arena {
             }
             // +1F531: a flat or an NPC the pick didn't take; a service's screen stops the pass there.
             if npc && self.npc_clicked(tick) {
-                self.modal = if self.tavern.is_some() {
-                    Modal::Tavern
-                } else if self.temple.is_some() {
-                    Modal::Temple
-                } else if self.guild.is_some() {
-                    Modal::Guild
-                } else if self.talk.is_some() {
-                    Modal::Talk
-                } else {
-                    Modal::Store
-                };
+                self.modal = self.screen_modal();
                 self.rest = Some(Rest {
                     map: drawn_map,
                     floor: drawn_floor,

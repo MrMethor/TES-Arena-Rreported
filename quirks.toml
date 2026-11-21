@@ -267,6 +267,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "h-20 compares"
 
 [[quirk]]
+name = "quest_step_run_twice_at_keeper"
+at = "ACD.EXE+1F2A1"
+what = "A guild's or a temple's keeper clicked runs the main quest's step twice: the click (+1F6F0) and the menu's set-up (+1F2A1) each call +1EED3, so a favour refused is asked again at once (523h + 6p + 3, a second Y or N), and a failed one's answer (+5) told twice (two variants drawn)"
+fix = "The set-up's call skipped when the click's ran the step: asked once per click"
+shown = "questno tick 27: random.seed"
+provenance = "agent"
+
+[[quirk]]
 name = "renderer_moves_by_record"
 at = "ACD.EXE+0C29E"
 what = "the renderer moves an actor by the sines at +0Ah indexed by BX, the record, not SI"

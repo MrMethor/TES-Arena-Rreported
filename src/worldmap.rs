@@ -367,7 +367,10 @@ impl Arena {
             let _ = self.advance_minutes(tick, u32::from(hours.wrapping_mul(0x3C)));
             self.location.kind = destination.kind;
             if destination.kind == 3 {
-                unported("a journey to a dungeon (ACD.EXE+1544C)");
+                // +27816: the province's record read (+14754), the dungeon's location (+1544C).
+                let province = self.world_map.as_ref().map_or(0, |w| w.province);
+                let place = (destination.x, destination.y);
+                self.dungeon_location(destination.id, province, place, &destination.name);
             } else {
                 self.location.province = destination.province;
                 self.set_location(u16::from(destination.id));

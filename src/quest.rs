@@ -1,0 +1,419 @@
+//! The main quest (roadmap phase 10; notes/systems.md, "The main quest"). Its state is the player's block's bytes
+//! DS:0F76 to 0F7F (`main_quest`): 0F76 the vision due, 0F77 the staff's pieces found, 0F78 the
+//! piece's place no longer asked for, 0F79 the favour taken, 0F7A the vision shown, 0F7B the favour asked, 0F7C the
+//! favour failed, 0F7D its item brought, 0F7F cleared as it is. Each piece has a province (DS:80EC), a city (DS:80F4's
+//! names) and a building there (DS:8223: 0 the palace, 7 the mages' guild, 5 a temple, DS:822B's name) whose
+//! person asks a favour, an item from a dungeon of the province's (its second, `+27B7A`'s 3), before telling where
+//! the piece is (its first, 2).
+//!
+//! `+1EED3`, the piece's place asked for (a citizen's Where is..., or the building's keeper clicked): another
+//! province, 519h's template (nothing inside a building); its province but another city, inside nothing, else a
+//! draw (`+1F1F7`) between 519h and 51Ah; its city, in the building of its step the step (`+1EFBF`), else outdoors
+//! the draw between 519h and 51Bh + the pieces. A text told is `+1F14B`'s: DS:137E 0, its key in `minute_timers`'
+//! word at +2, DS:101C 0, `+1BCB4` with AX 0 (a variant drawn, its codes, in a message box).
+
+use rrc_runtime::Tick;
+use serde::{Deserialize, Serialize};
+
+use crate::choice::ChoiceBox;
+use crate::{Arena, unported};
+
+const DS: u32 = 0x3BA00;
+/// The places by the pieces found: their province, their city's name, their step's building and its temple's name.
+const PROVINCES: u32 = DS + 0x80EC;
+const CITIES: u32 = DS + 0x80F4;
+const STEP_BUILDINGS: u32 = DS + 0x8223;
+/// The quest's bytes in the player's block.
+const VISION_DUE: usize = 0x0F76;
+const PIECES: usize = 0x0F77;
+const PLACE_KNOWN: usize = 0x0F78;
+const FAVOUR_TAKEN: usize = 0x0F79;
+const FAVOUR_ASKED: usize = 0x0F7B;
+const FAVOUR_FAILED: usize = 0x0F7C;
+const ITEM_BROUGHT: usize = 0x0F7D;
+const ITEM_CLEARED: usize = 0x0F7F;
+const QUEST_BYTES: usize = 10;
+/// The step's templates: 523h + 6 × the pieces, then its answers (+1 taken, +2 refused, +3 asked again, +4 the
+/// item brought, +5 the favour failed); the logbook's: 20Dh + the pieces (the piece's place), 217h + the pieces (the
+/// favour's dungeon).
+const STEP: u16 = 0x523;
+const LOG_PIECE: u16 = 0x20D;
+const LOG_FAVOUR: u16 = 0x217;
+/// "I have nothing further..." (DS:80C9).
+const NOTHING_FURTHER: u32 = DS + 0x80C9;
+/// The favour's Y or N (`+1F1E9`: DS:8256's letters, DS:8259's options' pointers).
+const YES_NO_LETTERS: u16 = 0x8256;
+const YES_NO_OPTIONS: u16 = 0x8259;
+const CLIP: [u16; 4] = [0, 0, 319, 0x92];
+/// The step's pages (`+1F21E`: DS:137E 0Ah lines each).
+const PAGE_LINES: usize = 10;
+/// The buildings' kinds (DS:0D48).
+const PALACE: u8 = 1;
+const TEMPLE: u8 = 5;
+const STORE: u8 = 6;
+const GUILD: u8 = 7;
+const TAVERN: u8 = 4;
+/// The texts' look in the step (`+1EFBF`: DS:1036's tiles, DS:102E's font, `teenyfnt.dat`, DS:9288 60h).
+const LOOK: (u32, crate::interface::Tiles, u8) = (crate::interface::TEENY_FONT, crate::interface::MARBLE, 0x60);
+
+/// What follows the quest's answer once its box is answered.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum After {
+    /// The citizen's ASK ABOUT again.
+    #[default]
+    Talk,
+    /// The building's menu (`+1F6F4`: the keeper's click's table).
+    Keeper,
+    /// The rest of the mages' guild's set-up (`+1C68C` on), then its menu.
+    GuildSetUp,
+    /// The rest of the temple's set-up (`+1DFCB` on), then its menu.
+    TempleSetUp,
+}
+
+/// The favour's Y or N box while it waits (`choice_wait`): the port's own, unmapped.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Asked {
+    pub after: After,
+    /// The step's first template (523h + 6 × the pieces).
+    pub base: u16,
+    pub choice: ChoiceBox,
+}
+
+/// `+1F21E`: the text's pages, each `PAGE_LINES` lines (the last line's end its end).
+fn pages(text: &[u8]) -> Vec<Vec<u8>> {
+    let mut pages = Vec::new();
+    let mut page = Vec::new();
+    let mut lines = 0;
+    for &c in text.iter().take_while(|&&c| c != 0) {
+        if c == b'\r' || c == b'\n' {
+            lines += 1;
+            if lines == PAGE_LINES {
+                pages.push(std::mem::take(&mut page));
+                lines = 0;
+                continue;
+            }
+        }
+        page.push(c);
+    }
+    pages.push(page);
+    pages
+}
+
+impl Arena {
+    /// A byte of the quest's (DS:0F76 to 0F7F, `main_quest`).
+    pub(crate) fn quest_byte(&self, at: usize) -> u8 {
+        at.checked_sub(VISION_DUE).and_then(|i| self.main_quest.get(i)).copied().unwrap_or(0)
+    }
+
+    pub(crate) fn set_quest_byte(&mut self, at: usize, value: u8) {
+        let Some(i) = at.checked_sub(VISION_DUE).filter(|&i| i < QUEST_BYTES) else { return };
+        if self.main_quest.len() < QUEST_BYTES {
+            self.main_quest.resize(QUEST_BYTES, 0);
+        }
+        self.main_quest[i] = value;
+    }
+
+    /// The piece's place is open to be asked for (Where is...'s tenth row, `+1F8F9`): the vision seen (DS:0F76),
+    /// DS:0F7D clear, fewer than 8 pieces, DS:0F78 clear.
+    pub(crate) fn quest_open(&self) -> bool {
+        self.quest_byte(VISION_DUE) != 0
+            && self.quest_byte(ITEM_BROUGHT) == 0
+            && self.quest_byte(PIECES) < 8
+            && self.quest_byte(PLACE_KNOWN) == 0
+    }
+
+    /// The piece's step's building (DS:8223 by the pieces).
+    fn step_building(&self) -> u8 {
+        let pieces = self.quest_byte(PIECES);
+        rrc_runtime::original::program().bytes(STEP_BUILDINGS + u32::from(pieces), 1)[0]
+    }
+
+    /// The keeper of a building clicked (`+1F692`): but in a tavern or a store, while the vision is due and the step
+    /// is this building's (a guild's for a guild, a temple's for a temple), unless the favour is taken and the place
+    /// known, `+1EED3`. True while its box waits.
+    pub(crate) fn quest_at_keeper(&mut self, tick: &Tick) -> bool {
+        self.quest_at_click = false;
+        let building = self.town.building;
+        let step = self.step_building();
+        if building == TAVERN || self.quest_byte(VISION_DUE) == 0 || step == 0 || building == STORE {
+            return false;
+        }
+        let ours = (building == GUILD && step == GUILD) || (building == TEMPLE && step == TEMPLE);
+        if !ours {
+            return false;
+        }
+        if self.quest_byte(PLACE_KNOWN) != 0
+            && self.quest_byte(FAVOUR_ASKED) != 0
+            && self.quest_byte(FAVOUR_TAKEN) != 0
+        {
+            return false;
+        }
+        self.quest_at_click = true;
+        self.quest_asked(tick, After::Keeper)
+    }
+
+    /// `+1F2A1`, a guild's or a temple's set-up: while the vision is due, with a step that isn't a palace's, in the
+    /// piece's province, `+1EED3`. True while its box waits.
+    /// The click's step and the set-up's are both run (quirk quest_step_run_twice_at_keeper: a favour refused asked
+    /// again at once, a failed one's answer told twice); fixed, the set-up's skipped after the click's.
+    pub(crate) fn quest_at_set_up(&mut self, tick: &Tick, after: After) -> bool {
+        let at_click = std::mem::take(&mut self.quest_at_click);
+        if at_click && !rrc_runtime::keeps("quest_step_run_twice_at_keeper") {
+            return false;
+        }
+        if self.quest_byte(VISION_DUE) == 0 || self.step_building() == 0 {
+            return false;
+        }
+        let pieces = self.quest_byte(PIECES);
+        let province = rrc_runtime::original::program().bytes(PROVINCES + u32::from(pieces), 1)[0];
+        if province != self.location.province {
+            return false;
+        }
+        self.quest_asked(tick, after)
+    }
+
+    /// `+1EED3`, the piece's place asked for. True while the favour's box waits.
+    pub(crate) fn quest_asked(&mut self, tick: &Tick, after: After) -> bool {
+        let pieces = self.quest_byte(PIECES);
+        let p = rrc_runtime::original::program();
+        let province = p.bytes(PROVINCES + u32::from(pieces), 1)[0];
+        let inside = self.level.location_kind == 4;
+        if self.location.province != province {
+            if !inside {
+                self.quest_told(tick, 0x519);
+            }
+            return false;
+        }
+        let city = crate::texts::nth_text(CITIES, usize::from(pieces)).into_bytes();
+        let here: Vec<u8> = self.location.name.iter().copied().take_while(|&b| b != 0).collect();
+        if city != here {
+            if !inside {
+                let key = if self.place_told() { 0x51A } else { 0x519 };
+                self.quest_told(tick, key);
+            }
+            return false;
+        }
+        // +1EF23: in the piece's city; the building of its step (DS:0D48 by DS:8223: 0 a palace, 7 a guild, else a
+        // temple by its name), unless `world_flags` & 4 (outdoors).
+        if self.flags.world & 4 == 0 {
+            let building = self.town.building;
+            let step = self.step_building();
+            let ours = match step {
+                0 => building == PALACE,
+                GUILD => building == GUILD,
+                _ if building == TEMPLE => {
+                    unported("the main quest's temple told by its name (ACD.EXE+1EF5C: its %tem code's text)");
+                    false
+                }
+                _ => false,
+            };
+            if ours {
+                return self.quest_step(tick, after);
+            }
+        }
+        if !inside {
+            let key = if self.place_told() { 0x51B + u16::from(pieces) } else { 0x519 };
+            self.quest_told(tick, key);
+        }
+        false
+    }
+
+    /// `+1F1F7`: whether the place is told, a draw of 1 to 100 at most ten times the level + 1 (90 at most).
+    fn place_told(&mut self) -> bool {
+        let most = ((u16::from(self.player.record.level) + 1) * 10).min(0x5A);
+        self.random.range(1, 0x65) <= most
+    }
+
+    /// `+1F14B`: DS:137E 0, the key in `minute_timers`' word at +2, DS:101C 0, its text (`+1BCB4` with AX 0: a
+    /// variant drawn, its codes) in a message box.
+    fn quest_told(&mut self, tick: &Tick, key: u16) {
+        let text = self.quest_text(tick, key);
+        self.boxed_message(tick, text, LOOK);
+    }
+
+    /// `+1BCB4`'s text of a template: its key in `minute_timers`' word at +2, a variant drawn, its codes run (their
+    /// state; the text's: the player's name), its lines of 60 (DS:137E 0).
+    fn quest_text(&mut self, tick: &Tick, key: u16) -> Vec<u8> {
+        if self.clock.minute_timers.len() < 4 {
+            self.clock.minute_timers.resize(4, 0);
+        }
+        self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
+        let variant = self.template_variant(key);
+        self.template_codes(tick, &variant, 0);
+        crate::cinematic::template_text(&variant, &self.player_name(), 0x3C)
+    }
+
+    /// The player's name (DS:01AD, to its NUL).
+    pub(crate) fn player_name(&self) -> Vec<u8> {
+        (0x01AD..0x01AD + 0x20).map(|at| self.saved.engine_byte(at)).take_while(|&b| b != 0).collect()
+    }
+
+    /// `+1EFBF`, the piece's step in its building (DS:1036's tiles, DS:102E's font, DS:9288 60h). True while the
+    /// favour's box waits.
+    fn quest_step(&mut self, tick: &Tick, after: After) -> bool {
+        let pieces = self.quest_byte(PIECES);
+        let base = STEP + 6 * u16::from(pieces);
+        let keeper = matches!(self.town.building, GUILD | TEMPLE);
+        if self.quest_byte(ITEM_BROUGHT) != 0 {
+            if self.quest_byte(FAVOUR_ASKED) != 0 {
+                if !keeper {
+                    self.nothing_further(tick);
+                }
+                return false;
+            }
+            // +1EFF9: the piece's dungeon marked, the favour done, its text, the logbook's.
+            let province = rrc_runtime::original::program().bytes(PROVINCES + u32::from(pieces), 1)[0];
+            self.mark_quest_dungeon(province, 2);
+            self.set_quest_byte(FAVOUR_ASKED, 1);
+            self.set_quest_byte(ITEM_CLEARED, 0);
+            self.quest_told(tick, base + 4);
+            self.quest_logbook(tick, LOG_PIECE + u16::from(pieces));
+            return false;
+        }
+        if self.quest_byte(FAVOUR_ASKED) != 0 {
+            if self.quest_byte(FAVOUR_TAKEN) != 0 {
+                if self.quest_byte(FAVOUR_FAILED) != 0 {
+                    self.quest_told(tick, base + 5);
+                } else if !keeper {
+                    self.nothing_further(tick);
+                }
+                return false;
+            }
+            return self.favour_asked(tick, base, base + 3, after);
+        }
+        self.favour_asked(tick, base, base, after)
+    }
+
+    /// "I have nothing further..." (DS:80C9) in a message box (`+1730C`).
+    fn nothing_further(&mut self, tick: &Tick) {
+        self.boxed_message(tick, crate::choice::text(NOTHING_FURTHER), LOOK);
+    }
+
+    /// `+1F0C5` (or `+1F08D`'s asked again): the template `key`'s text (`+1BCB4` with AX 2), `+1F1A3`: its pages
+    /// (DS:137E 0Ah), each but the last in a message box (`+1730C`), the last the title of Y or N (`+11B4E`). True
+    /// while it waits.
+    fn favour_asked(&mut self, tick: &Tick, base: u16, key: u16, after: After) -> bool {
+        let text = self.quest_text(tick, key);
+        let mut pages = pages(&text);
+        let last = pages.pop().unwrap_or_default();
+        for page in pages {
+            self.boxed_message(tick, page, LOOK);
+        }
+        let mut choice =
+            ChoiceBox::in_program(0, YES_NO_LETTERS, YES_NO_OPTIONS, CLIP, crate::interface::MARBLE);
+        // +1F1AE: DS:102E's font (`teenyfnt.dat`), DS:1036's tiles, DS:9288 60h.
+        choice.title = last;
+        choice.colour = 0x60;
+        choice.font = crate::interface::TEENY_FONT;
+        if !self.open_choice(tick, &choice) {
+            self.set_quest_byte(FAVOUR_ASKED, 1);
+            return false;
+        }
+        self.quest = Some(Asked { after, base, choice });
+        !self.quest_poll(tick, true)
+    }
+
+    /// A tick at the favour's box. True when it ended (and what follows it doesn't wait).
+    pub(crate) fn quest_tick(&mut self, tick: &Tick) -> bool {
+        if self.quest.is_none() {
+            unported("a wait in the main quest's favour the port didn't open (a transplant into it)");
+            return false;
+        }
+        self.quest_poll(tick, false)
+    }
+
+    /// The favour's box from its wait on. True when it and what follows it ended.
+    fn quest_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+        let (mut polled, mut passed) = (0u64, 0u64);
+        loop {
+            let Some(choice) = self.quest.as_ref().map(|q| q.choice.clone()) else { return true };
+            if arrived {
+                if self.arrives("choice_wait", tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            arrived = true;
+            if let Some(answer) = self.choice_poll(tick, &choice) {
+                return !self.favour_answered(tick, answer == Some(0));
+            }
+        }
+    }
+
+    /// The favour answered (`+1F0E6`): DS:0F7B 1; taken (Y), the logbook's entry of its dungeon (217h + the pieces),
+    /// DS:0F79 and 0F78 1, its answer (+1), and the dungeon marked on the province's map (`+27B7A` with 3);
+    /// refused, DS:0F79 0 and its answer (+2). Then what follows. True while that waits.
+    fn favour_answered(&mut self, tick: &Tick, taken: bool) -> bool {
+        let Some(asked) = self.quest.take() else { return false };
+        self.set_quest_byte(FAVOUR_ASKED, 1);
+        let pieces = self.quest_byte(PIECES);
+        if taken {
+            self.quest_logbook(tick, LOG_FAVOUR + u16::from(pieces));
+            self.set_quest_byte(FAVOUR_TAKEN, 1);
+            self.set_quest_byte(PLACE_KNOWN, 1);
+            self.quest_told(tick, asked.base + 1);
+            let province = rrc_runtime::original::program().bytes(PROVINCES + u32::from(pieces), 1)[0];
+            self.mark_quest_dungeon(province, 3);
+        } else {
+            self.set_quest_byte(FAVOUR_TAKEN, 0);
+            self.quest_told(tick, asked.base + 2);
+        }
+        self.quest_after(tick, asked.after)
+    }
+
+    /// What follows the quest's answer. True while it waits.
+    fn quest_after(&mut self, tick: &Tick, after: After) -> bool {
+        match after {
+            After::Talk => self.talk_again(tick),
+            After::Keeper => self.keeper_menu(tick),
+            After::GuildSetUp => self.guild_set_up_rest(tick),
+            After::TempleSetUp => self.temple_set_up_rest(tick),
+        }
+    }
+
+    /// The logbook's entry of the template `key` (`+1BCB4` with AX 2, DS:137E 0, into DS:1044; `+27E3A`).
+    fn quest_logbook(&mut self, tick: &Tick, key: u16) {
+        let text = self.quest_text(tick, key);
+        self.logbook_add(&text);
+    }
+
+    /// `+27B7A` with 2 (the province's first dungeon, the piece's) or 3 (its second, the favour's): the province's
+    /// record read (`+14754`), the dungeon's flags | 2 (shown on its map), its 19h bytes written back into the saved
+    /// game's CITYDATA (at the province × 4CCh), the current province's record read again.
+    pub(crate) fn mark_quest_dungeon(&mut self, province: u8, which: u8) {
+        use crate::location::{LOCATION, LOCATIONS, PROVINCE};
+        let name = format!("CITYDATA.{:02}", self.games.slot);
+        let mut file = match rrc_runtime::original::saved(&name) {
+            Ok(file) => file,
+            Err(e) => {
+                unported(&format!("the main quest's dungeon marked: {e}"));
+                return;
+            }
+        };
+        let at = PROVINCE * usize::from(province) + LOCATIONS + LOCATION * (32 + usize::from(which - 2)) + 0x18;
+        let Some(flags) = file.get_mut(at) else {
+            unported("CITYDATA shorter than the main quest's dungeon");
+            return;
+        };
+        *flags |= 2;
+        if let Err(e) = rrc_runtime::original::save(&name, &file) {
+            unported(&format!("the main quest's dungeon marked: {e}"));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_s_pages_are_ten_lines() {
+        let text: Vec<u8> = (0..19).flat_map(|i| format!("line {i}\n").into_bytes()).collect();
+        let p = pages(&text[..text.len() - 1]);
+        assert_eq!(p.len(), 2);
+        assert_eq!(p[0].iter().filter(|&&c| c == b'\n').count(), 9, "the tenth line's end ends the page");
+        assert!(p[1].starts_with(b"line 10"));
+        assert_eq!(pages(b"one line").len(), 1);
+    }
+}

@@ -123,7 +123,7 @@ impl Arena {
     /// the record's province is the Imperial City's (8), 100h; and `+154C4`.
     pub(crate) fn set_location(&mut self, id: u16) {
         if self.location.kind == MAIN_QUEST {
-            unported("a main quest dungeon's location (ACD.EXE+1544C)");
+            unported("a dungeon's location set again from its own record (ACD.EXE+1544C from +15428)");
             return;
         }
         let id = if self.location.province == IMPERIAL_PROVINCE {
@@ -132,6 +132,37 @@ impl Arena {
             id
         };
         self.make_location(id);
+    }
+
+    /// `+1544C`, a dungeon's location (a journey's to one, `+2773D`): the record cleared (38h bytes), its id, kind 3,
+    /// its place on the province's map and the province (the map's, DS:47E1), its latitude (`+157DE`) and climate
+    /// (`+156D1`), its name; `global`'s second dword its place's x and y (x the low word, the province added to its low
+    /// byte) rotated left 5 and inverted; the level's file name that dword's decimal digits (`+075B0`), the first 8,
+    /// and ".mif" (DS:4866).
+    pub(crate) fn dungeon_location(&mut self, id: u8, province: u8, (x, y): (u16, u16), name: &[u8]) {
+        let slot = self.games.slot;
+        let climate = climate(slot, x, y, province);
+        let (_, gy) = world_place(slot, x, y, province);
+        let l = &mut self.location;
+        *l = Location::default();
+        (l.id, l.kind, l.x, l.y, l.province) = (id, 3, x, y, province);
+        l.latitude = gy.wrapping_sub(0x64).wrapping_neg().wrapping_add(0x200) & 0x1FF;
+        l.climate = climate;
+        let end = name.iter().position(|&b| b == 0).unwrap_or(name.len()).min(0x13);
+        l.name[..end].copy_from_slice(&name[..end]);
+        let place = (u32::from(y) << 16) | u32::from((x & 0xFF00) | (x as u8).wrapping_add(province) as u16);
+        let hash = !place.rotate_left(5);
+        l.global[2] = hash as u16;
+        l.global[3] = (hash >> 16) as u16;
+        let mut file: Vec<u8> = hash.to_string().into_bytes();
+        file.truncate(8);
+        file.extend_from_slice(b".mif");
+        file.push(0);
+        let f = &mut self.level.file_name;
+        f.resize(f.len().max(NAME), 0);
+        f.fill(0);
+        let n = file.len().min(NAME);
+        f[..n].copy_from_slice(&file[..n]);
     }
 
     /// `+154C4`: the record made for location `id` (100h the Imperial City).

@@ -1,0 +1,18 @@
+# As queststep, the favour refused: N (DS:0F7B 1, 0F79 0, 525h + 6 told), and the guild's set-up (+1F2A1) runs the
+# step again (quirk quest_step_run_twice_at_keeper): asked again (52Ch, one page), N again, told again; then MENU
+# OPTIONS and E. Roadmap phase 10.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown space}
+662300:{keyup space}
+665000:{keydown n}
+665300:{keyup n}
+668000:{keydown space}
+668300:{keyup space}
+671000:{keydown n}
+671300:{keyup n}
+674000:{keydown space}
+674300:{keyup space}
+677000:{keydown space}
+677300:{keyup space}
+680000:e

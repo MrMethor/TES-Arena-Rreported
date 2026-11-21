@@ -1746,6 +1746,12 @@ at = "made_seed"
 field = "made.quest_places"
 at = "quest_dungeons"
 
+# The main quest's bytes (DS:0F76 to 0F7F, src/quest.rs): the vision due, the pieces, the favour's state.
+[[map]]
+field = "main_quest"
+at = "ACD.EXE+3C976"
+type = "u8[10]"
+
 [[map]]
 field = "level.targets"
 at = "level_targets"

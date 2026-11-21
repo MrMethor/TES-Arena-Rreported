@@ -114,12 +114,7 @@ impl Arena {
         // The FLC plays after what the pass drew so far (the creation's end: the palette black).
         self.drawn.push(crate::drawn::Drawn::Show);
         // +23040: the FLC with its callback, frame by frame as the run went (the driver's polls, the chunks after).
-        let first_name: Vec<u8> = (0x01AD..)
-            .map(|at| self.saved.engine_byte(at))
-            .take_while(|&b| b != 0 && b != b' ')
-            .take(0x14)
-            .collect();
-        let text = crate::cinematic::text(&text, &first_name);
+        let text = crate::cinematic::text(&text, &self.player_name());
         let mut cinematic = crate::cinematic::Cinematic::start(flc, &text, key, &mut self.narrated);
         let recorded = tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call");
         if !recorded {
@@ -287,7 +282,7 @@ impl Arena {
     /// `+00997`: the light's tables (`+00B89`: NORMAL.LGT, the presentation's), DS:0F81 0, DS:C8FC 0Dh, DS:C8FD 2,
     /// `player_state` | 800h, `world_flags` & 7FFBh, `world_flags2` & FDFFh, `dark_colours` 70h, DS:CB84 0 (the
     /// INF none yet), `music_level` FFh, DS:430E 0; then `+00AA9`.
-    fn level_defaults(&mut self, tick: &Tick) {
+    pub(crate) fn level_defaults(&mut self, tick: &Tick) {
         self.player.state |= 0x800;
         self.flags.world &= 0x7FFB;
         self.flags.world2 &= 0xFDFF;

@@ -735,11 +735,11 @@ impl Arena {
     /// `+1EC80`: the main quest's vision is due once (DS:0F76 clear), at level 1 or more: DS:0F76 1 and DS:0F7A 0
     /// then, and due while fewer than 8 of the staff's pieces are found (DS:0F77).
     fn vision_due(&mut self) -> bool {
-        if self.saved.engine_byte(VISION_DUE) != 0 || self.player.record.level < 1 {
+        if self.quest_byte(VISION_DUE) != 0 || self.player.record.level < 1 {
             return false;
         }
-        self.saved.set_engine_byte(VISION_DUE, 1);
-        self.saved.set_engine_byte(VISION_SHOWN, 0);
+        self.set_quest_byte(VISION_DUE, 1);
+        self.set_quest_byte(VISION_SHOWN, 0);
         self.saved.engine_byte(STAFF_PIECES) < 8
     }
 
@@ -749,7 +749,7 @@ impl Arena {
     /// `vision.xmi` (DS:809A). True when it ended in the pass; played live it goes on as each cinematic ends, and the
     /// rest's end at its `site` after it (`vision_done`).
     fn vision(&mut self, tick: &Tick, site: u8) -> bool {
-        if self.saved.engine_byte(VISION_DUE) == 0 || self.saved.engine_byte(VISION_SHOWN) != 0 {
+        if self.quest_byte(VISION_DUE) == 0 || self.quest_byte(VISION_SHOWN) != 0 {
             return true;
         }
         if self.player.record.level == 1 {
@@ -776,8 +776,8 @@ impl Arena {
     /// (the presentation's), the interface drawn again, DS:0F7A and DS:0F76 1.
     pub(crate) fn vision_ended(&mut self) {
         self.interface.stale = true;
-        self.saved.set_engine_byte(VISION_SHOWN, 1);
-        self.saved.set_engine_byte(VISION_DUE, 1);
+        self.set_quest_byte(VISION_SHOWN, 1);
+        self.set_quest_byte(VISION_DUE, 1);
     }
 
     /// Played live, the rest's end after the vision, at the site it was due: camping's (the message box, the rest's

@@ -77,6 +77,26 @@ impl Arena {
         self.run_logbook(tick, true)
     }
 
+    /// `+27E3A`: an entry added to the log (`LOG.<save_slot>`): at 2000 bytes or more (`+27FDB`), its first entry
+    /// dropped (`+27F99`: up to the first `*` and it); then `&`, the date (`+01508`, from the game's minutes), a line
+    /// feed, the text and ` *` appended (`+06D32` from its end).
+    pub(crate) fn logbook_add(&mut self, text: &[u8]) {
+        let name = format!("LOG.{:02}", self.games.slot);
+        let mut log = rrc_runtime::original::saved(&name).unwrap_or_default();
+        if log.len() >= 0x7D0 {
+            let cut = log.iter().position(|&b| b == b'*').map_or(log.len(), |i| i + 1);
+            log.drain(..cut);
+        }
+        log.push(b'&');
+        log.extend(crate::status::date_text(self.clock.minutes));
+        log.push(b'\n');
+        log.extend_from_slice(text);
+        log.extend_from_slice(b" *");
+        if let Err(e) = rrc_runtime::original::save(&name, &log) {
+            unported(&format!("the logbook's entry: {e}"));
+        }
+    }
+
     /// A tick at the logbook's wait: its poll, and on. True when it closed.
     pub(crate) fn logbook_tick(&mut self, tick: &Tick) -> bool {
         if self.logbook.is_none() {

@@ -860,3 +860,31 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `guild`, `potion`, `magic` (5000 gold by an edit), `identify` (the item made unknown by an edit) match.
 - Not ported: the spells bought (`+1CB2A`), the Spellmaker (`+1C14D`), Steal (`+1C56A`): a caster's session, and the
   crime (phase 4).
+
+## The main quest (2026-11-21; roadmap phase 10, `src/quest.rs`, `src/rest.rs`, `src/talk.rs`)
+
+- Its state is DS:0F76 to 0F7F (`main_quest`, mapped): 0F76 the vision due, 0F77 the staff's pieces found, 0F78 the
+  piece's place no longer asked for, 0F79 the favour taken, 0F7A the vision shown, 0F7B the favour asked, 0F7C the
+  favour failed, 0F7D its item brought, 0F7F cleared as it is. Per piece (DS:0F77): a province (DS:80EC), a city
+  (DS:80F4: Rihad, Winterhold, Eldenroot, Corinth, Lillandril, Camlorn, Stormhold, Ebonheart), the building of its
+  step there (DS:8223: 0 the palace, 7 the mages' guild, 5 a temple named by DS:822B), its dungeon (DS:1C7E: Fang
+  Lair, Labyrinthian...). Each province's record has the piece's dungeon first among its dungeons (location 32)
+  and the favour's second (33); `+27B7A` with 2 or 3 sets one's flags 2 (shown on the map) in the saved game's
+  CITYDATA.
+- The vision (`rest.rs`): at a rest's end from level 1, CHAOSVSN.FLC then VISION.FLC (session `vision`).
+- The place asked (`+1EED3`): from a citizen's Where is... (its tenth row while the vision is seen and the place
+  not known, session `questwhere`), or a building's keeper clicked (`+1F692`: a guild's or a temple's when the
+  step is there) and again by that guild's or temple's set-up (`+1F2A1`), quirk `quest_step_run_twice_at_keeper`.
+  Another province: 519h (nothing inside); its province, another city: a draw on the level (`+1F1F7`) 519h or 51Ah;
+  its city outdoors the same with 51Bh + the pieces; in the step's building, the step (`+1EFBF`).
+- The step: first, the favour asked (523h + 6 × the pieces, `+1BCB4` with AX 2: lines of 60, `%pcn` the name),
+  its pages of ten lines (`+1F21E`) in message boxes, the last the title of a Y or N box (DS:102E's font,
+  `teenyfnt.dat`); Y: the logbook's entry (217h + the pieces, `+27E3A`: `&`, the date, a line feed, the text, ` *`
+  appended to LOG.NN), 0F79 and 0F78 1, +1 told, the favour's dungeon marked; N: +2 told, asked again later with +3.
+  Taken and not failed, nothing (a keeper) or "I have nothing further..." (DS:80C9); failed, +5; the item brought,
+  the piece's dungeon marked, +4 told, the logbook's 20Dh + the pieces.
+- Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
+  Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
+- Not ported: the palace's step (a click on a flat in a palace, `+1F5D8`), a temple's told by its name (`+1EF5C`:
+  the `%tem` code's text), the quest's rumor (`+1FDE3`), the journey to a quest dungeon (`+1544C`), the dungeons
+  (`+23814`), the item and the piece found (`+248E6`).

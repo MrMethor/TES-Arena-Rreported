@@ -34,7 +34,8 @@ pub type Choice = Option<usize>;
 pub const WORLD_COLOUR: u8 = 0xD4;
 
 /// A choice box: its title, its options' letters and texts, the clip it is laid out in (`clip_rect`), the tiles
-/// its boxes are made of (the tile set its caller made current, `+09AF8`) and its texts' colour (DS:9288).
+/// its boxes are made of (the tile set its caller made current, `+09AF8`), its texts' colour (DS:9288) and their
+/// font (the current one, `+09AE6`: DS:1026's unless its caller made another current).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ChoiceBox {
     pub title: Vec<u8>,
@@ -43,6 +44,12 @@ pub struct ChoiceBox {
     pub clip: [u16; 4],
     pub tiles: Tiles,
     pub colour: u8,
+    #[serde(default = "font_a")]
+    pub font: u32,
+}
+
+fn font_a() -> u32 {
+    FONT
 }
 
 /// A box drawn into the buffer, and the buffer that was under it (`+08F2A`'s block).
@@ -109,6 +116,7 @@ impl ChoiceBox {
             clip,
             tiles,
             colour: WORLD_COLOUR,
+            font: FONT,
         }
     }
 
@@ -116,7 +124,7 @@ impl ChoiceBox {
     /// and each box (`text_box`, in whole tiles, centred across, as wide as the widest measured: flags & 8) below
     /// the one before: the options' boxes (x, y, width, height).
     pub fn boxes(&self) -> Vec<[u16; 4]> {
-        let font = Font::named(FONT);
+        let font = Font::named(self.font);
         let measured: Vec<(u16, u16)> = std::iter::once(&self.title)
             .chain(&self.options)
             .map(|t| TextBox::measure(&font, t, PADDING))
@@ -160,7 +168,7 @@ impl ChoiceBox {
     /// over the buffer kept under it (flags & 1): the boxes kept, the title's first; and what the last left in
     /// DS:A84C (`text_blink`).
     pub fn draw(&self, buffer: &mut [u8], boxes: &TextBox) -> (Vec<Kept>, u16) {
-        let font = Font::named(FONT);
+        let font = Font::named(self.font);
         let texts: Vec<&Vec<u8>> = std::iter::once(&self.title).chain(&self.options).collect();
         let measured: Vec<(u16, u16)> = texts
             .iter()

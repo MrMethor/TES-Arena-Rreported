@@ -1,0 +1,17 @@
+# As guild (the keeper clicked from two cells), the main quest open by edits with one piece found and the village
+# named Winterhold: guild_menu's set-up (+1C679) runs +1F2A1, the keeper the quest's step (+1EED3: +1EFBF, a mages'
+# guild's, DS:8223's 7): his favour asked (529h, its pages of ten lines in message boxes, +1F1A3, the last with Y
+# or N), Y (the logbook's 20Eh, 52Ah told, Stonekeep's dungeon marked), then MENU OPTIONS and E. Roadmap phase 10.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown space}
+662300:{keyup space}
+665000:{keydown space}
+665300:{keyup space}
+668000:{keydown y}
+668300:{keyup y}
+671000:{keydown space}
+671300:{keyup space}
+674000:{keydown space}
+674300:{keyup space}
+677000:e

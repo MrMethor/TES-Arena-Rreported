@@ -212,6 +212,15 @@ impl Arena {
             unported("a click on a building's other flat (ACD.EXE+1F635: +1BCAC, +1FD15)");
             return false;
         }
+        // +1F692: the main quest's step at its building's keeper (`+1EED3`), then the building's menu.
+        if self.quest_at_keeper(tick) {
+            return true;
+        }
+        self.keeper_menu(tick)
+    }
+
+    /// `+1F6F4`: the building's menu by its kind (DS:869F's table; DS:CB5E FFFFh meanwhile). True when it waits.
+    pub(crate) fn keeper_menu(&mut self, tick: &Tick) -> bool {
         match self.town.building {
             EQUIPMENT => self.equipment_menu(tick),
             TAVERN => self.tavern_menu(tick),

@@ -602,12 +602,25 @@ impl Arena {
             }
             1 => self.enter_wild(tick),
             3 => self.enter_made(tick),
-            4 if self.town.interior_at != 0 => {
+            _ if self.town.interior_at != 0 => {
                 self.town.interior_at = 0;
                 self.enter_interior(tick);
             }
-            kind => unported(&format!("a place of kind {kind} entered (ACD.EXE+00D8F on)")),
+            _ => self.enter_dungeon(tick),
         }
+    }
+
+    /// `+00EA9`, any other place (a dungeon of the main quest's, kind 2): `world_flags` & 7FFBh, then `+00993` with
+    /// the location's file name (DS:0A36): the tasks (`+00B15`: DS:CD4E a dungeon's leaving), the fog none, DS:CB84
+    /// none, and `+00997`'s.
+    fn enter_dungeon(&mut self, tick: &Tick) {
+        self.flags.world &= 0x7FFB;
+        self.town.leave_task = DUNGEON_LEAVE;
+        self.town.fog = 0;
+        self.town.inf_at = 0;
+        let file = self.level.file_name.clone();
+        self.level.set_mif(&file);
+        self.level_defaults(tick);
     }
 
     /// `+00936`, a building entered: the light's table (`+00B89`, the presentation's), the fog none, DS:C8FC 0Dh and

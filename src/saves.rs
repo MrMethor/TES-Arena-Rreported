@@ -104,6 +104,7 @@ const FIELDS: &[Field] = &[
     engine("made.stairs", 0x0444, "u8[20]"),
     engine("made.seed", 0x0458, "u32"),
     engine("made.quest_places", 0x0E3E, "u8[4]"),
+    engine("main_quest", 0x0DD2, "u8[10]"),
     engine("jobs.tavern", 0x0C26, "u8[164]"),
     engine("jobs.palace", 0x0CCA, "u8[208]"),
     engine("jobs.day", 0x0E24, "u16"),
