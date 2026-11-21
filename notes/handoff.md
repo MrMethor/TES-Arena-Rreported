@@ -53,8 +53,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   point (+0A453: `journey` matches to its end), the mages' guild (`src/guild.rs`; notes/systems.md, "The mages'
   guild": its menu, stock, potions, magic items, Detect Magic; sessions `guildin`, `guild`, `potion`, `magic`,
   `identify`).
-- Next (2026-11-21): the citizens' talk (phase 4, `+1F70E`), the main quest's visions (`+1ECEF`), the template codes
-  (`+2DA2A`), a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in the services: the tavern's
+- Done (2026-11-21, later still): the citizens' talk (`src/talk.rs`: `npc_click` +1F70E, ASK ABOUT's Who are you?,
+  Where is... and Rumors; sessions `talk`, `whereis`, `rumors`), the people drawn and picked in the view (+0C1D0),
+  the template codes' state effects (`template.rs`: the trie, the four nesting handlers), the town's lists made
+  again after a transplant outdoors.
+- Next (2026-11-21): saving and loading in towns and the wilderness (phase 12), the main quest's visions (`+1ECEF`),
+  the template codes' texts (`+2DA2A`: the offer's and room's box layouts), a store by name in Where is..., a
+  caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in the services: the tavern's
   drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the temple's cure (+1DCAE), the store's Repair (+1DFEC),
   Steal (the store's +21606, the guild's +1C56A), a counter offer (+19A29), the weight's check (+166D9), a worn item
   sold (+20FFC), the jobs taken done (+1A8D9), the palaces' jobs (+1ADA2).

@@ -1,0 +1,12 @@
+# From exit's end (tick 31: the village Neugrad Watch by day), as saveload does in the dungeon: the game menu (Esc
+# held), SAVE GAME, the third slot, "town" and Enter; then the game menu again, LOAD GAME, the third slot: the
+# village's save read back (+2631B's place parts: the city data, the town made again). Roadmap phase 12.
+634000:{keydown esc}
+634300:{keyup esc}
+637000:{click 320 132}
+639000:{click 320 34}
+641000:town{enter}
+647000:{keydown esc}
+647300:{keyup esc}
+650000:{click 192 132}
+652000:{click 320 34}

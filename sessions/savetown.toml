@@ -1,0 +1,22 @@
+description = "A save in the village into the third slot as town, then that save loaded (roadmap phase 12)"
+inputs = "savetown.inputs"
+seconds = 664.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "35bd3266e2ac34d5bde1a45c358917a43529646ec616f66e0e013bf01cd8303f"
+run = "5cce3c0828ab17b34520104cd39269d97442625bfc6cd4769fff0373d4aa9e86"
+ticks = 124
+clockwork = "0.1.0"
+memory = "464a85a36192b31bd5a54003b4cefdb8346fd8f53be66eece57b3749d9e752e4"
+identity = "11641e9c305512ba5c2f32aba48968ba930fec0ffe899c202a6e7c7886875d28"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0

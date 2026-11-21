@@ -1,0 +1,16 @@
+description = "A save in the wilderness into the third slot as wild, then that save loaded (roadmap phase 12)"
+inputs = "savewild.inputs"
+seconds = 712.0
+
+[from]
+session = "wild"
+tick = 162
+cycle = 5438176851
+
+[trace]
+hash = "75c42e3a59b8c59e0383a114620a2b08e44fd1db37aab3e9fdf071129e455cdb"
+run = "d06bab27a659a66b53a5f46955140a7562847a2908c8a0a363975fec2d81e66c"
+ticks = 115
+clockwork = "0.1.0"
+memory = "d1b64bbb54db9340b6d929ccbdc0c068a858da091499948ecedd2ad0cbb7c3be"
+identity = "e0b1f861556ef8861975cb120a437f6d257e0f2191f96a444d6a560178ef6bff"

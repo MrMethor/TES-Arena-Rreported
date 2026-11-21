@@ -196,6 +196,8 @@ const FIELDS: &[Field] = &[
     game("sight.light_block", 0x10AE5, "u16"),
     game("map", 0x10AE7, "u16[16384]"),
     game("floor", 0x18AE7, "u16[16384]"),
+    // +0A665, +0A72E: outdoors (`world_flags` & 4) the second map; else a null far pointer's 32 KB, not read back.
+    game("map2", 0x20AE7, "u16[16384]"),
 ];
 
 /// The knowledge's types, which the blocks' records are laid out as.
@@ -336,6 +338,11 @@ pub fn read_files(state: &mut Value, engine: &[u8], game: &[u8]) -> Result<(), S
             value
         };
         set_path(state, f.path, value);
+    }
+    // +0A76C: the second map only outdoors (the read state's `world_flags` & 4).
+    let outdoors = at_path(state, "flags.world").and_then(Value::as_u64).is_some_and(|w| w & 4 != 0);
+    if !outdoors {
+        set_path(state, "map2", Value::Null);
     }
     let block = |file: &[u8], (at, len): (usize, usize)| file[at..at + len].to_vec();
     let carried = Carried {

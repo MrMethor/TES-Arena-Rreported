@@ -631,12 +631,17 @@ impl Arena {
         self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
         // +0AA40: the view's lights are taken again, by world_loop's next pass (+0A303).
         self.sight.light_block = 0xFFFF;
-        self.read_inf();
+        // +0AA4E: read_inf with DS:C2B5, the INF's name as the save kept it (SAVEGAME's block at +FD00 from DS:BB08).
+        let at = 0xFD00 + (0xC2B5 - 0xBB08);
+        let name = crate::texts::name(game.get(at..at + 13).unwrap_or(&[])).into_bytes();
+        self.read_inf_named(name);
         self.player.state |= kept;
         // saveengn_read (+263B7): no status text.
         self.status.timer = 0;
         self.player.flags |= 0x4000;
         self.player.state &= 0xF9FF;
+        // +263A7: the place's fog without its 80h.
+        self.town.fog &= 0x7F;
         // +263AC: no song started by name (`song_playing` FFFFh), the music's level none: the world's next pass
         // starts the level's again.
         self.music.playing = 0xFFFF;

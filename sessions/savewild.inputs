@@ -1,0 +1,12 @@
+# From wild's end (the wilderness outside the village), as savetown does: the game menu (Esc held), SAVE GAME, the
+# third slot, "wild" and Enter; then the game menu again, LOAD GAME, the third slot: the wilderness's save read back
+# (+2641C: the place the wilderness, its grid made again, the slot's chunks copied). Roadmap phase 12.
+682000:{keydown esc}
+682300:{keyup esc}
+685000:{click 320 132}
+687000:{click 320 34}
+689000:wild{enter}
+695000:{keydown esc}
+695300:{keyup esc}
+698000:{click 192 132}
+700000:{click 320 34}

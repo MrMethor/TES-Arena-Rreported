@@ -182,6 +182,11 @@ impl Arena {
         } else {
             crate::texts::info_name(self.level.mif_name()).into_bytes()
         };
+        self.read_inf_named(name);
+    }
+
+    /// `read_inf` (+0EC03) with SI the INF's name: a load's (`+0AA4E`: DS:C2B5, the name the save kept).
+    pub(crate) fn read_inf_named(&mut self, name: Vec<u8>) {
         self.level.inf = name;
         let inf = level_inf(self.level.inf_key());
         self.inf_read(&inf);
