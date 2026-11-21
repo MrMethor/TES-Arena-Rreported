@@ -33,6 +33,13 @@ const REFUSED: u16 = 0x5B;
 const ACCEPTED: u16 = 0x56F;
 const LOGGED: u16 = 0x27;
 
+/// The rooms' list (`+17074` kind 0Ah: DS:505B's spec, DS:2892's five names), their prices (DS:28C3, a word each:
+/// its low byte times the days), and the days' question (DS:739E).
+const ROOM_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x505B };
+const ROOM_PRICES: u32 = 0x3BA00 + 0x28C3;
+/// The room's free message on the holiday (DS:74FB) and the gold too little (DS:198C, in the bar).
+const ROOM_FREE: u32 = 0x3BA00 + 0x74FB;
+
 /// Where the tavern's screens wait.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Wait {
@@ -41,6 +48,24 @@ pub enum Wait {
     Offer,
     /// MENU OPTIONS (`choice_wait`).
     Menu,
+    /// The rooms' list (`list_wait`).
+    RoomList,
+    /// The days typed (the editor's waits).
+    RoomDays,
+    /// The keeper's offer and the deal (`row_wait`).
+    RoomOffer,
+    RoomDeal,
+}
+
+impl Wait {
+    fn sync(self, editor: Option<&crate::editor::Running>) -> &'static str {
+        match self {
+            Wait::Offer | Wait::Menu => "choice_wait",
+            Wait::RoomList => "list_wait",
+            Wait::RoomDays => editor.map_or("key", |r| r.wait.sync()),
+            Wait::RoomOffer | Wait::RoomDeal => "row_wait",
+        }
+    }
 }
 
 /// The tavern while its screens run: the port's own, unmapped.
@@ -55,17 +80,42 @@ pub struct Tavern {
     /// DS:13CC, DS:13CA and DS:13CB: the keeper's level and margins.
     pub level: u8,
     pub margins: [u8; 2],
-    /// DS:12BC, DS:12BE: a room had (its file read, or rented now); DS:1019 its hours left; DS:12CA its end.
-    pub room_file: bool,
-    pub room_rented: bool,
-    pub room_hours: u16,
-    pub room_end: u32,
     /// The offer's box (its title the offer's text, which lays out its options).
     #[serde(default)]
     pub offer_box: Option<ChoiceBox>,
     /// `moved_position` as `+1B691` found it (the place's own while the offer's text runs).
     #[serde(default)]
     pub kept_moved: (u16, u16),
+    /// Renting: the room chosen (DS:13C8), the days (DS:12BD), the price (DS:1391), the days' editor running, the
+    /// list's own state and `button_flags` as `+17074` found it.
+    #[serde(default)]
+    pub room: u8,
+    #[serde(default)]
+    pub days: u8,
+    #[serde(default)]
+    pub price: u32,
+    #[serde(default)]
+    pub editor: Option<crate::editor::Running>,
+    #[serde(default)]
+    pub list: crate::listbox::ListBox,
+    #[serde(default)]
+    pub button_flags: u8,
+}
+
+/// A tavern's room as the player has it: DS:12BC (its file read), DS:12BE (rented now), DS:12BD the days, DS:1019 its
+/// hours left (mapped), DS:12CA its end; `+1DA55` clears them as a tavern's menu opens.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Room {
+    pub file: bool,
+    pub rented: bool,
+    pub days: u8,
+    pub hours: u16,
+    pub end: u32,
+}
+
+/// The rooms' list's rows' height: DS:1026's font's (`+17135` makes it current in a tavern).
+fn room_row() -> u8 {
+    crate::interface::Font::named(crate::choice::FONT).byte(0)
 }
 
 /// MENU OPTIONS' box: with a room had, its own letters and options.
@@ -93,6 +143,9 @@ impl Arena {
         // +1DA55: the room's state none; wait_buttons_up; the keeper's picture and name (+164A0, +1DA6A: the
         // presentation's, `%nt`'s own seed).
         self.tavern = Some(crate::tavern::Tavern::default());
+        self.room.end = 0;
+        self.room.hours = 0;
+        self.room.rented = false;
         self.buttons_let_go(tick);
         let quest = self.saved.engine_byte(0x0FE6);
         if self.player.state & 0x4000 == 0 && quest & 4 == 0 && quest & 2 != 0 {
@@ -231,7 +284,7 @@ impl Arena {
     /// `+1D2A1`: the buttons let go (`+08FC4`), the pointer (the presentation's), MENU OPTIONS. True when it waits.
     fn tavern_menu_again(&mut self, tick: &Tick) -> bool {
         self.mouse.update(&mut self.movement.buttons, tick);
-        let room = self.tavern.as_ref().is_some_and(|t| t.room_rented || t.room_file);
+        let room = (self.room.rented || self.room.file);
         if !self.open_choice(tick, &menu_box(room)) {
             self.tavern_closed();
             return false;
@@ -244,7 +297,7 @@ impl Arena {
 
     /// The sync point of the tavern's wait.
     pub(crate) fn tavern_waits_at(&self) -> &'static str {
-        "choice_wait"
+        self.tavern.as_ref().map_or("choice_wait", |t| t.wait.sync(t.editor.as_ref()))
     }
 
     /// A tick at the tavern's wait. True when it closed.
@@ -260,9 +313,10 @@ impl Arena {
     /// counts; else polled, and on. True when the tavern closed.
     fn tavern_poll(&mut self, tick: &Tick, wait: Wait, mut arrived: bool) -> bool {
         let (mut polled, mut passed) = (0u64, 0u64);
+        let mut sync = self.tavern_waits_at();
         loop {
             if arrived {
-                if self.arrives("choice_wait", tick, polled, passed) {
+                if self.arrives(sync, tick, polled, passed) {
                     return false;
                 }
                 passed += 1;
@@ -270,6 +324,46 @@ impl Arena {
             polled += 1;
             arrived = true;
             match wait {
+                Wait::RoomList => {
+                    let Some(t) = &mut self.tavern else { return true };
+                    std::mem::swap(&mut self.list, &mut t.list);
+                    let row = self.list_poll(tick, ROOM_LIST, room_row());
+                    let Some(t) = &mut self.tavern else { return true };
+                    std::mem::swap(&mut self.list, &mut t.list);
+                    if let Some(row) = row {
+                        return !self.room_chosen(tick, row);
+                    }
+                }
+                Wait::RoomDays => {
+                    let Some(mut running) = self.tavern.as_mut().and_then(|t| t.editor.take()) else { return true };
+                    let polled_editor = self.edit_poll(tick, &mut running);
+                    let new_sync = running.wait.sync();
+                    let text = running.editor.text().to_vec();
+                    if let Some(t) = &mut self.tavern {
+                        t.editor = Some(running);
+                    }
+                    if let crate::editor::Polled::Ended(_) = polled_editor {
+                        if let Some(t) = &mut self.tavern {
+                            t.editor = None;
+                        }
+                        return !self.days_typed(tick, &text);
+                    }
+                    if new_sync != sync {
+                        sync = new_sync;
+                        polled = 0;
+                        passed = 0;
+                    }
+                }
+                Wait::RoomOffer => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.room_offer_answered(tick, button);
+                    }
+                }
+                Wait::RoomDeal => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.room_deal_answered(tick, button);
+                    }
+                }
                 Wait::Offer => {
                     let Some(b) = self.tavern.as_ref().and_then(|t| t.offer_box.clone()) else { return true };
                     if let Some(choice) = self.choice_poll(tick, &b) {
@@ -277,7 +371,7 @@ impl Arena {
                     }
                 }
                 Wait::Menu => {
-                    let room = self.tavern.as_ref().is_some_and(|t| t.room_rented || t.room_file);
+                    let room = (self.room.rented || self.room.file);
                     if let Some(choice) = self.choice_poll(tick, &menu_box(room)) {
                         return !self.tavern_menu_chosen(tick, choice, room);
                     }
@@ -292,6 +386,7 @@ impl Arena {
         match choice {
             None => !self.tavern_closed(),
             Some(i) if i == exit => !self.tavern_closed(),
+            Some(1) if !room => self.room_get(tick),
             Some(i) => {
                 let names = if room {
                     ["Buy drinks +1D4C3", "Rumors +1D68C", ""]
@@ -304,6 +399,159 @@ impl Arena {
                 !self.tavern_closed()
             }
         }
+    }
+
+    /// Get a room (`+1D5CB`): the bar kept and the gold shown in it (`+178CC`, `+16D9C`: the presentation's), then
+    /// `+1D691`: DS:12C6 0, the rooms' list (`+17074` kind 0Ah, DS:2892's five, DS:505B's spec). True while it runs.
+    fn room_get(&mut self, tick: &Tick) -> bool {
+        let Some(t) = &mut self.tavern else { return false };
+        t.button_flags = self.buttons.flags;
+        self.buttons.flags = 0;
+        std::mem::swap(&mut self.list, &mut t.list);
+        self.list.texts = Vec::new();
+        self.list.font = crate::choice::FONT;
+        self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
+        unported("the rooms' names and the list's title (ACD.EXE+1D6A6: DS:2892, DS:7351), the presentation's");
+        self.open_list(tick, ROOM_LIST, 5, room_row());
+        let Some(t) = &mut self.tavern else { return false };
+        std::mem::swap(&mut self.list, &mut t.list);
+        t.wait = Wait::RoomList;
+        !self.tavern_poll(tick, Wait::RoomList, true)
+    }
+
+    /// The room chosen (DS:13C8), the bar back (`+17900`); none, the menu again. On the holiday with a free price
+    /// (`+163AB`), 24 hours for nothing (DS:74FB's box); else the days' question (DS:739E in the bar, `+167C8` with
+    /// DS:13D3 2: the text editor at 22h, 2 characters at most, DS:12C6 empty). True while it runs.
+    fn room_chosen(&mut self, tick: &Tick, row: u16) -> bool {
+        let Some(t) = &mut self.tavern else { return false };
+        self.buttons.flags = t.button_flags;
+        self.buttons_let_go(tick);
+        if row == crate::listbox::NONE {
+            return self.tavern_menu_again(tick);
+        }
+        let row = row.min(4) as u8;
+        self.resting.room = row;
+        if let Some(t) = &mut self.tavern {
+            t.room = row;
+        }
+        if self.tavern_holiday() {
+            unported("a tavern's room on its holiday (ACD.EXE+1D6BE: +163AB)");
+        }
+        self.days_asked(tick)
+    }
+
+    /// Whether today is the taverns' holiday (`+1638A` with DS:3353's entries).
+    fn tavern_holiday(&self) -> bool {
+        crate::places::holiday(self.clock.minutes).is_some_and(|h| {
+            rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h), 1)[0] == TAVERN
+        })
+    }
+
+    /// `+1D6DC`: DS:12C6 empty, the question in the bar and the editor (`+09EE5`: at 22h, its box 30 by 10, two
+    /// characters). True while it runs.
+    fn days_asked(&mut self, tick: &Tick) -> bool {
+        unported("the days' question in the bar (ACD.EXE+1D6E5: DS:739E, +16794, +167C8), the presentation's");
+        crate::editor::empty_key_queue(tick);
+        let editor = crate::editor::Editor::new(vec![0; 4], (0x22, 0x9B), (30, 10), 2, false);
+        if let Some(t) = &mut self.tavern {
+            t.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
+            t.wait = Wait::RoomDays;
+        }
+        !self.tavern_poll(tick, Wait::RoomDays, true)
+    }
+
+    /// The days typed (`+1D707`): the bar back (`+17900`); not all digits or none, asked again (`+1619C`); 0, the
+    /// menu again (`+052B6`); else DS:12BD the days, DS:1019 24 hours a day, the price the room's (its low byte)
+    /// times the days, and the haggle (`+1DA8E`: `+19960` with DH 3: the offer's text, a draw of 3, the row).
+    fn days_typed(&mut self, tick: &Tick, text: &[u8]) -> bool {
+        self.buttons_let_go(tick);
+        if text.is_empty() || !text.iter().all(u8::is_ascii_digit) {
+            return self.days_asked(tick);
+        }
+        let days = text.iter().fold(0u16, |n, &d| n.wrapping_mul(10).wrapping_add(u16::from(d - b'0')));
+        if days == 0 {
+            return self.tavern_menu_again(tick);
+        }
+        let days = days as u8;
+        let row = self.tavern.as_ref().map_or(0, |t| t.room);
+        let low = rrc_runtime::original::program().bytes(ROOM_PRICES + 2 * u32::from(row), 1)[0];
+        let price = u32::from(u16::from(low) * u16::from(days));
+        if price > 0xFDE8 {
+            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
+        }
+        if let Some(t) = &mut self.tavern {
+            t.wait = Wait::RoomOffer;
+            t.price = price;
+        }
+        self.room.days = days;
+        self.room.hours = u16::from(days) * 0x18;
+        unported("the keeper's name and the room's in the haggle (ACD.EXE+1DA8E: +1214B, +16EC5), the presentation's");
+        self.random.range(0, 3);
+        self.row_opened(tick);
+        !self.tavern_poll(tick, Wait::RoomOffer, true)
+    }
+
+    /// The keeper's offer answered: YES, the deal (its text's draw, the row); NO at a price not 1, a counter offer
+    /// (not ported: none); else none. True while it runs.
+    fn room_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        match button {
+            0 => {
+                self.random.range(0, 3);
+                self.row_opened(tick);
+                if let Some(t) = &mut self.tavern {
+                    t.wait = Wait::RoomDeal;
+                }
+                !self.tavern_poll(tick, Wait::RoomDeal, true)
+            }
+            1 if self.tavern.as_ref().is_some_and(|t| t.price != 1) => {
+                unported("a counter offer typed in the haggle (ACD.EXE+19A29: +167C8 with DS:13D3 2)");
+                self.tavern_menu_again(tick)
+            }
+            _ => self.tavern_menu_again(tick),
+        }
+    }
+
+    /// The deal answered: YES, the gold (too little, DS:198C in the bar, none); paid, DS:12BE 1, the room's end (the
+    /// days times 1440 from now, DS:12CA) and its file written (`+1D3D1`, twice: `+1D5D4` again); else none. The menu
+    /// again. True while it runs.
+    fn room_deal_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        if button != 0 {
+            return self.tavern_menu_again(tick);
+        }
+        let Some(t) = self.tavern.clone() else { return false };
+        if self.player.gold < t.price {
+            self.bar_message(tick);
+            return self.tavern_menu_again(tick);
+        }
+        self.player.gold -= t.price;
+        self.room.end = u32::from(self.room.days) * 0x5A0 + self.clock.minutes;
+        self.room.rented = true;
+        self.room_file_written();
+        self.room_file_written();
+        self.tavern_menu_again(tick)
+    }
+
+    /// `+1D3D1`: with hours left (DS:1019), the room's file (`+1D384`: `in` and the door's place in decimal past its
+    /// first two figures, the running game's extension) written: the hours (2 bytes) and the end (4); else deleted.
+    pub(crate) fn room_file_written(&mut self) {
+        let (_, re) = crate::store::stock_names(self.room_seed(), self.games.number);
+        let name = format!("in{}", &re[2..]);
+        if self.room.hours != 0 {
+            let mut file = self.room.hours.to_le_bytes().to_vec();
+            file.extend(self.room.end.to_le_bytes());
+            if let Err(e) = rrc_runtime::original::save(&name, &file) {
+                unported(&format!("a tavern's room's file written: {e}"));
+            }
+        } else {
+            let _ = rrc_runtime::original::delete(&name);
+        }
+    }
+
+    /// `+214E2` with the taverns' list: the door's entry's place (y << 8 | x).
+    fn room_seed(&self) -> u32 {
+        let door = (self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1);
+        let found = self.town.lists.taverns.iter().take(usize::from(self.town.lists.tavern_count));
+        found.map(|e| u16::from_le_bytes([e[0], e[1]])).find(|&c| c == door).map_or(0, u32::from)
     }
 
     /// `+1D312`: the room's file written or deleted (`+1D3D1`, not ported), DS:137F FFh, the screen as it was

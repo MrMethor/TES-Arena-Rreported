@@ -1,0 +1,42 @@
+description = "A room rented in the village's tavern for a day (roadmap phase 5)"
+inputs = "room.inputs"
+seconds = 690.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "d08c9b61032d9f4ee138cd87c33ca5b92e007b92401b6128d5963e27a223eea4"
+run = "39768f20f96a4fc8727c26227357ebe8e3552866f4f2ba83cb5d49ed6a8c432e"
+ticks = 55
+clockwork = "0.1.0"
+memory = "1ad5a826ad76085b552af05428ac8cb5d98ce8f9cc7fd44932abaf2596cf69cb"
+identity = "0ff102d63146813c4c4f2c19bffc129f18375fa062ed47ffe3fa3cf3dfe83f43"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

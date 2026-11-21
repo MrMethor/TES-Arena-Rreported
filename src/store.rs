@@ -116,7 +116,7 @@ pub struct Store {
 
 /// The stock's file names (`+214E2`, DS:8B09 and DS:8B18): the seed in decimal, its first two characters `eq` (the
 /// stock) or `re` (the repairs), and the running game's extension (DS:8B05, `.<game_number>`).
-fn stock_names(seed: u32, game: u8) -> (String, String) {
+pub(crate) fn stock_names(seed: u32, game: u8) -> (String, String) {
     let digits = seed.to_string();
     let rest = &format!("{digits}.{game:02}")[2.min(digits.len() + 3)..];
     (format!("eq{rest}"), format!("re{rest}"))
@@ -398,7 +398,7 @@ impl Arena {
 
     /// `+16671`: a message in the store's bar (DS:102E's font, at 23h, 91h in C0h), its polls until a button is down
     /// (the pointer drawn, the presentation's), then `+17900`: the bar back, the buttons let go.
-    fn bar_message(&mut self, tick: &Tick) {
+    pub(crate) fn bar_message(&mut self, tick: &Tick) {
         unported("a message in the store's bar (ACD.EXE+16671), the presentation's");
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
@@ -702,12 +702,12 @@ impl Arena {
     }
 
     /// `+17941`'s set-up: the buttons let go twice (`wait_buttons_up`), the screen.
-    fn row_opened(&mut self, tick: &Tick) {
+    pub(crate) fn row_opened(&mut self, tick: &Tick) {
         let _ = self.release_buttons(tick, 0xFF);
     }
 
     /// One round of `+17941` (`row_wait`): update_mouse; a button down on the row picks its third by x.
-    fn row_poll(&mut self, tick: &Tick) -> Option<u16> {
+    pub(crate) fn row_poll(&mut self, tick: &Tick) -> Option<u16> {
         self.mouse.update(&mut self.movement.buttons, tick);
         if self.movement.buttons == 0 {
             return None;

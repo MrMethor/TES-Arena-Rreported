@@ -161,9 +161,11 @@ struct Arena {
     /// The day's jobs (`jobs.rs`).
     #[serde(default)]
     jobs: jobs::Jobs,
-    /// The tavern's screens while they run (`tavern.rs`).
+    /// The tavern's screens while they run, and the room the player has (`tavern.rs`).
     #[serde(default)]
     tavern: Option<tavern::Tavern>,
+    #[serde(default)]
+    room: tavern::Room,
     #[serde(default)]
     levels_gained: u8,
     random: Random,

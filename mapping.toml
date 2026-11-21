@@ -1799,3 +1799,7 @@ at = "tavern_jobs"
 [[map]]
 field = "jobs.palace"
 at = "palace_jobs"
+
+[[map]]
+field = "room.hours"
+at = "room_hours"
