@@ -1570,6 +1570,13 @@ impl Arena {
     /// to a screen the hotkeys open.
     fn world_pass(&mut self, tick: &Tick) {
         self.clock.frames = self.clock.frames.wrapping_add(1);
+        // +0A453: past clear_pass_tables, the loop ends here when `world_flags` has 80h (set late in the pass before,
+        // as a journey's arrival text closes): the place left with the renderer's lists empty, nothing updated.
+        if self.flags.world & 0x80 != 0 {
+            self.shown.clear();
+            self.level_left(tick);
+            return;
+        }
         self.from_top(tick);
     }
 

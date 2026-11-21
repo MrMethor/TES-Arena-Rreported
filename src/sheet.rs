@@ -35,6 +35,9 @@ pub struct Sheet {
     /// The level's map and floor, written away while the sheet shows.
     pub map: Option<Vec<u16>>,
     pub floor: Option<Vec<u16>>,
+    /// The level's second map (MAP2), let go with them.
+    #[serde(default)]
+    pub map2: Option<Vec<u16>>,
     pub list: List,
 }
 
@@ -95,6 +98,7 @@ impl Arena {
         let mut sheet = Sheet {
             map: self.map.take(),
             floor: self.floor.take(),
+            map2: self.map2.take(),
             page: 1,
             kept_flags: self.buttons.flags,
             ..Sheet::default()
@@ -382,6 +386,7 @@ impl Arena {
         self.buttons.flags = s.kept_flags;
         self.map = s.map;
         self.floor = s.floor;
+        self.map2 = s.map2;
         self.level
             .tables
             .build(self.flags.world, self.player.position.z, self.player.angle);

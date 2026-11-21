@@ -500,6 +500,12 @@ via = "floor_map_segment"
 type = "u16[16384]"
 
 [[map]]
+field = "map2"
+via = "map2_segment"
+type = "u16[16384]"
+note = "the level's second map (MAP2): a town's upper parts, as map"
+
+[[map]]
 field = "level.floor_limit"
 at = "floor_limit"
 

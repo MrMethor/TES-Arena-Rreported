@@ -82,6 +82,9 @@ pub struct WorldMap {
     /// them back).
     pub map: Option<Vec<u16>>,
     pub floor: Option<Vec<u16>>,
+    /// The level's second map (MAP2), let go with them.
+    #[serde(default)]
+    pub map2: Option<Vec<u16>>,
 }
 
 impl Arena {
@@ -93,6 +96,7 @@ impl Arena {
             before: [self.location.id, self.location.kind, self.location.province],
             map: self.map.take(),
             floor: self.floor.take(),
+            map2: self.map2.take(),
             ..WorldMap::default()
         });
         // +26FFC: DS:B7E4 0, DS:9288 EEh (the presentation's).
@@ -444,6 +448,7 @@ impl Arena {
         // +2585B, +25837: +0A6B5, the level's map and floor back.
         self.map = w.map.take();
         self.floor = w.floor.take();
+        self.map2 = w.map2.take();
         self.drawn.push(crate::drawn::Drawn::PointerOff);
         let [id, kind, province] = w.before;
         let journey = if self.level.location_kind == 2 && !w.travelled {

@@ -39,6 +39,9 @@ pub struct LevelUp {
     /// The level's map and floor while the screen runs (`+0A611` lets their memory go, `+0A6B5` has them back).
     pub map: Option<Vec<u16>>,
     pub floor: Option<Vec<u16>>,
+    /// The level's second map (MAP2), let go with them.
+    #[serde(default)]
+    pub map2: Option<Vec<u16>>,
     /// DS:1244: the places of the worn items whose attributes `+19913` took off, for `+1994E` to put back.
     #[serde(default)]
     pub worn_off: Vec<usize>,
@@ -90,6 +93,7 @@ impl Arena {
         self.drawn.extend([Drawn::PointerOff, Drawn::KeepScreen]);
         state.map = self.map.take();
         state.floor = self.floor.take();
+        state.map2 = self.map2.take();
         state.worn_off = self.worn_attributes_off();
         state.kept = self.player.record.attributes;
         // +12947: the base shown as 0-100 (+17447), and the attributes the base.
@@ -256,5 +260,6 @@ impl Arena {
         ]);
         self.map = state.map;
         self.floor = state.floor;
+        self.map2 = state.map2;
     }
 }
