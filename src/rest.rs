@@ -740,7 +740,7 @@ impl Arena {
         }
         self.set_quest_byte(VISION_DUE, 1);
         self.set_quest_byte(VISION_SHOWN, 0);
-        self.saved.engine_byte(STAFF_PIECES) < 8
+        self.quest_byte(STAFF_PIECES) < 8
     }
 
     /// `+1ECEF` (DS:0F76 set, DS:0F7A clear): the level written away (`+0A611`, back by `+0A6B5` after it: within the
@@ -763,7 +763,7 @@ impl Arena {
 
     /// The vision's `vision.flc` (`+1ED3E`). True when it ended in the pass.
     pub(crate) fn vision_second(&mut self, tick: &Tick, site: u8) -> bool {
-        let key = 0x50E + u16::from(self.saved.engine_byte(STAFF_PIECES));
+        let key = 0x50E + u16::from(self.quest_byte(STAFF_PIECES));
         let after = crate::cinematic::After::Vision { first: false, site };
         if !self.cinematic_of("VISION.FLC", key, VISION_SONG, tick, after) {
             return false;

@@ -1,0 +1,86 @@
+description = "Into Winterhold again and its mages' guild, the favour's tablet given (roadmap phase 10)"
+inputs = "questgive.inputs"
+seconds = 832.0
+
+[from]
+session = "questback"
+tick = 97
+cycle = 6319335426
+
+[trace]
+hash = "4602b26ce6db2d35252ee5200638317f1e690d20b3f447ad5c58ed4134515de3"
+run = "a742fbfb73728702f978bf48662a52715451b44abfcbe7c997835392f81dc9e6"
+ticks = 79
+clockwork = "0.1.0"
+memory = "900d1eb27a1cf52fc3f913b3ea996fcd9002550bc034aea734faeb680a675219"
+identity = "65fb7a5080be280ce3276c25c8a685a3d45919978f7b3c6051fcaa47b083becc"
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing Winterhold's gate (77, 64), +y"
+value = 0
+
+[[edit]]
+tick = 21
+at = "player_position"
+note = "a scenario: before the mages' guild's door (53, 11), from (53, 9) beyond its sign"
+
+[edit.value]
+x = 6848
+y = 1216
+z = 60
+
+[[edit]]
+tick = 21
+at = "moved_position"
+note = "a scenario: before the mages' guild's door (53, 11), from (53, 9) beyond its sign"
+
+[edit.value]
+x = 6848
+y = 1216
+z = 60
+
+[[edit]]
+tick = 21
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0
+
+[[edit]]
+tick = 21
+at = "game_minutes"
+note = "a scenario: the same day's 8:00 (the guild opens by day, time_of_day 100h to 2FFh)"
+value = 372000
+
+[[edit]]
+tick = 21
+at = "time_of_day"
+note = "a scenario: the same day's 8:00 (the guild opens by day, time_of_day 100h to 2FFh)"
+value = 341
+
+[[edit]]
+tick = 50
+at = "player_position"
+note = "a scenario: inside the guild at (12, 9), before its keeper (12, 8)"
+
+[edit.value]
+x = 1600
+y = 1216
+z = 60
+
+[[edit]]
+tick = 50
+at = "moved_position"
+note = "a scenario: inside the guild at (12, 9), before its keeper (12, 8)"
+
+[edit.value]
+x = 1600
+y = 1216
+z = 60
+
+[[edit]]
+tick = 50
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

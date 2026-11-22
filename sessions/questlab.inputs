@@ -1,0 +1,18 @@
+# From questgive's end (the tablet given, Labyrinthian marked), set by edits inside the guild's door: a click on it
+# goes out (DS:0F7C 1, set out); Shift M, the world map; Skyrim's region; Labyrinthian (147, 73) clicked, its days'
+# box answered; Travel: the staff dungeon (location 20h, location_kind 2): +29612's screen (colossus.img and
+# dungeon.txt's text) until a click in its button (x 110h to 13Ah, y B7h to C3h); then Labyrinthian entered.
+# Roadmap phase 10.
+833000:{mouse 320 70 0}
+834000:{click 320 70}
+840000:{keydown lshift}
+840100:{keydown m}
+840400:{keyup m}
+840500:{keyup lshift}
+843000:{click 314 55}
+847000:{mouse 294 73 0}
+848000:{click 294 73}
+851000:{click 206 120}
+854000:{click 124 181}
+858000:{mouse 580 189 0}
+859000:{click 580 189}

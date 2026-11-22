@@ -77,6 +77,7 @@ mod tavern;
 mod temple;
 mod guild;
 mod quest;
+mod snow;
 mod talk;
 mod template;
 mod texts;
@@ -144,6 +145,9 @@ struct Arena {
     /// The level's second map (MAP2, DS:D748's segment): a town's upper floor.
     #[serde(default)]
     map2: Option<Vec<u16>>,
+    /// The snow's flakes or the rain's drops (DS:E05E, `snow.rs`).
+    #[serde(default)]
+    drops: Vec<u16>,
     /// The main quest's bytes, DS:0F76 to 0F7F (`quest.rs`).
     #[serde(default)]
     main_quest: Vec<u8>,
@@ -526,6 +530,12 @@ struct Rest {
     /// The screen was a new level's, in the game's minute: the minute and the pass go on after it.
     #[serde(default)]
     after_level_up: bool,
+    /// The screen was the world map an exit wall opened (`+04563`): the pass goes on after the exit.
+    #[serde(default)]
+    after_exit: bool,
+    /// Where `input_frame` stopped for it.
+    #[serde(default)]
+    paused: Option<movement::Paused>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1752,10 +1762,52 @@ impl Arena {
         }
         let mut played = Vec::new();
         let mut exit = None;
+        let mut paused = None;
         // move_player's top (+0F57C).
         self.fall_held = self.fall_held.saturating_sub(1);
+        let mut walker = self.walker(&mut played, &mut exit, &mut paused);
+        walker.mouse.bar = 0;
+        walker.input_frame(tick);
+        let stepped = walker.stepped;
+        // +0F778's leaving task opened a screen in move_player (a dungeon's way out, the world map): the task now,
+        // `moved_position` the step's tested place (the copy move_player works on), and the pass waits in the
+        // screen; `input_frame`'s rest as it closes.
+        if let Some(paused) = paused {
+            self.moved = self.player.position.clone();
+            if let Some((x, y)) = stepped {
+                (self.moved.x, self.moved.y) = (x, y);
+            }
+            if let Some(exit) = exit.take() {
+                self.exit_wall(exit, tick);
+            }
+            if self.world_map.is_some() {
+                for (id, cell) in std::mem::take(&mut played) {
+                    self.play_sound(id, cell, tick);
+                }
+                self.modal = Modal::WorldMap;
+                self.rest = Some(Rest {
+                    map: drawn_map,
+                    floor: drawn_floor,
+                    after_exit: true,
+                    paused: Some(paused),
+                    ..Rest::default()
+                });
+                return;
+            }
+            self.walk_resumed(paused, tick, &mut played);
+        }
+        self.after_input_frame(tick, exit, played, drawn_map, drawn_floor);
+    }
+
+    /// The walker on the game's state (`input_frame`'s).
+    fn walker<'a>(
+        &'a mut self,
+        played: &'a mut Vec<(u8, u16)>,
+        exit: &'a mut Option<places::Exit>,
+        paused: &'a mut Option<movement::Paused>,
+    ) -> Walker<'a> {
         let horizon = projection(&self.level).horizon as u16;
-        let mut walker = Walker {
+        Walker {
             movement: &mut self.movement,
             weapon: &mut self.weapon,
             mouse: &mut self.mouse,
@@ -1765,7 +1817,7 @@ impl Arena {
             map: self.map.as_deref_mut().unwrap_or(&mut []),
             level: &mut self.level,
             actor_cells: &self.actor_cells,
-            played: &mut played,
+            played,
             spells: &mut self.spells,
             missiles: &mut self.missiles,
             random: &mut self.random,
@@ -1778,13 +1830,34 @@ impl Arena {
             pending_cast: &mut self.pending_cast,
             status_own: &mut self.status_own,
             leave_task: self.town.leave_task,
-            exit: &mut exit,
-        };
-        walker.mouse.bar = 0;
-        walker.input_frame(tick);
+            exit,
+            paused,
+            stepped: None,
+        }
+    }
+
+    /// `input_frame`'s rest after the screen its step's exit opened.
+    fn walk_resumed(&mut self, paused: movement::Paused, tick: &Tick, played: &mut Vec<(u8, u16)>) {
+        let (mut exit, mut again) = (None, None);
+        self.walker(played, &mut exit, &mut again).resume(paused, tick);
+        if exit.is_some() || again.is_some() {
+            unported("an exit wall walked into again as input_frame goes on after a screen");
+        }
+    }
+
+    /// The world's pass after `input_frame` (its end, from `+283EA`): the tables, the wilderness's window, a missile
+    /// or a spell cast, the click modes, the floor under the player, an exit wall's work.
+    fn after_input_frame(
+        &mut self,
+        tick: &Tick,
+        exit: Option<places::Exit>,
+        mut played: Vec<(u8, u16)>,
+        drawn_map: Option<Vec<u16>>,
+        drawn_floor: Option<Vec<u16>>,
+    ) {
         // +283EA: DS:127C set, the tables built.
-        if std::mem::take(&mut walker.level.tables.due) {
-            walker.level.tables.build(walker.flags.world, walker.player.position.z, walker.player.angle);
+        if std::mem::take(&mut self.level.tables.due) {
+            self.level.tables.build(self.flags.world, self.player.position.z, self.player.angle);
         }
         // +283FD: in the wilderness, the window moved with the view and its chunks read (+21A15).
         if self.flags.world2 & 0x200 != 0 && self.flags.world & 4 != 0 {
@@ -1808,7 +1881,30 @@ impl Arena {
         self.floor_step();
         if let Some(exit) = exit {
             self.exit_wall(exit, tick);
+            // +04563: a quest dungeon's way out opened the world map (in wall_hit): the pass waits in it and goes on
+            // after it closes (`after_exit`).
+            if self.world_map.is_some() {
+                for (id, cell) in std::mem::take(&mut played) {
+                    self.play_sound(id, cell, tick);
+                }
+                self.modal = Modal::WorldMap;
+                self.rest = Some(Rest { map: drawn_map, floor: drawn_floor, after_exit: true, ..Rest::default() });
+                return;
+            }
         }
+        self.after_exit(tick, played, drawn_map, drawn_floor);
+    }
+
+    /// The world's pass after an exit wall's work (and a world map it opened), from `+0A3C5`.
+    fn after_exit(
+        &mut self,
+        tick: &Tick,
+        mut played: Vec<(u8, u16)>,
+        drawn_map: Option<Vec<u16>>,
+        drawn_floor: Option<Vec<u16>>,
+    ) {
+        // +0A3A2: the snow's or the rain's fall.
+        self.weather_step();
         // +0A3C5: world_loop's loop ends as `world_flags` has 80h, moved_position the player's (+0A3BE).
         if self.flags.world & 0x80 != 0 {
             self.moved = self.player.position.clone();
@@ -1971,6 +2067,8 @@ impl Arena {
                 floor: drawn_floor,
                 after_pick: false,
                 after_level_up: false,
+                after_exit: false,
+                paused: None,
             });
             return;
         }
@@ -2138,6 +2236,14 @@ impl Arena {
             if rest.after_level_up {
                 self.minute_resumed();
                 self.after_minute_pass(tick, rest.map, rest.floor);
+            } else if rest.after_exit {
+                let mut played = Vec::new();
+                if let Some(paused) = rest.paused {
+                    self.walk_resumed(paused, tick, &mut played);
+                    self.after_input_frame(tick, None, played, rest.map, rest.floor);
+                } else {
+                    self.after_exit(tick, played, rest.map, rest.floor);
+                }
             } else if rest.after_pick {
                 self.after_pick(tick, rest.map, rest.floor);
             } else {
@@ -2150,6 +2256,9 @@ impl Arena {
     /// 4000h, `world_setup` (DS:BA76's), the level's INF (all in `read_slot`), the level entered (`[CD42]`), and
     /// world_loop from its top (`+0A2A3`). None read (cancelled), the main menu again (`+010E2`).
     pub(crate) fn load_closed(&mut self, tick: &Tick) {
+        if self.town.weather == 0x82 {
+            unported("the snow's flakes as a game read in the snow enters the world (ACD.EXE+0A49C's +0E322)");
+        }
         self.modal = Modal::World;
         if !std::mem::take(&mut self.loaded) {
             unported("the load screen cancelled, the main menu again (ACD.EXE+010E2)");
@@ -2277,6 +2386,7 @@ impl Arena {
             (Stage::Game, Modal::Guild) => self.guild_waits_at(),
             (Stage::Game, Modal::Talk) => self.talk_waits_at(),
             (Stage::Game, Modal::Quest) => "choice_wait",
+            (Stage::Game, Modal::WorldMap) if self.world_map.as_ref().is_some_and(|w| w.dungeon_text) => "click",
             (Stage::Game, Modal::WorldMap) => "region_wait",
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
@@ -2415,6 +2525,8 @@ impl Arena {
         self.mouse.x = layout[0].wrapping_add(layout[2]) >> 1;
         self.mouse.y = layout[4];
         self.flags.world |= 0x2000;
+        // +04E34: the snow's flakes again.
+        self.snow_set();
         self.player.flags &= !8;
         self.no_spells_icon();
         let _ = drawn_before;
@@ -2506,6 +2618,8 @@ impl Arena {
                     floor: drawn_floor,
                     after_pick: true,
                     after_level_up: false,
+                    after_exit: false,
+                    paused: None,
                 });
                 return;
             }
@@ -2534,6 +2648,8 @@ impl Arena {
                     floor: drawn_floor,
                     after_pick: true,
                     after_level_up: false,
+                    after_exit: false,
+                    paused: None,
                 });
                 return;
             }
@@ -2545,6 +2661,8 @@ impl Arena {
                     floor: drawn_floor,
                     after_pick: true,
                     after_level_up: false,
+                    after_exit: false,
+                    paused: None,
                 });
                 return;
             }
@@ -2579,6 +2697,8 @@ impl Arena {
                 floor: drawn_floor,
                 after_pick: false,
                 after_level_up: true,
+                after_exit: false,
+                paused: None,
             });
             return;
         }

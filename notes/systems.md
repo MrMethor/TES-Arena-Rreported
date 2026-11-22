@@ -909,6 +909,31 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   of a door (`+02631`). `collide` clears `level_changed` first, for the player's steps and the creatures'.
 - Session `questitem` (from `questtravel`'s end: the way down at (7, 24) walked into, then the player put beside
   the tablet by edits and it clicked) matches in fields, frames and sound to its end (42 ticks).
+- A quest dungeon left by its way out (`+04537`'s `+04563`): the world map opens inside `wall_hit`, so
+  `input_frame` stops at the step (`movement::Paused`: after the key's step, a strafe, or its end) and goes on as the
+  map closes; `level_number` is one less meanwhile (FFh), `moved_position` the step's tested place; the map's own
+  start waits for the buttons' release (`+08FC4`), which reads the mouse again. With a journey the level is left.
+  Session `questback` (from `questitem`'s end: up both levels, out, Winterhold on Skyrim's map, its arrival's box,
+  then the box's click let go on the gate in view: out into the wilderness by the city) matches to its end (96 ticks).
+- Session `questgive` (from `questback`'s end: the gate clicked from outside, into Winterhold; by edits before its
+  guild's door (53, 11) at 8:00 (by night the guild is closed); its greeting answered; by edits before its keeper,
+  at (12, 8) in this guild, clicked: the step with the item brought, `+1EFF9`) matches to its end (79 ticks).
+- The staff's dungeon reached by the world map (location 20h): `world_map`'s end shows its screen (`+29612`: the
+  palette black, by the province DS:7C6C's picture of DS:7C74's, dungeon.txt's text) and waits in
+  `wait_for_click` (`click` ticks) for a click in its button (x 110h to 13Ah, y B7h to C3h), the level's maps still
+  let go (they come back in `world_map`'s caller). Session `questlab` (from `questgive`'s end: out of the guild,
+  DS:0F7C set out; the world map, Labyrinthian (147, 73) on Skyrim's; the screen's button; into 41418704.mif)
+  matches to its end (48 ticks).
+- Labyrinthian's piece: `*ITEM 13` of labrnth1.inf, chaos2.dfa (flat 2Fh) at (50, 9) on its first level, in a
+  room of its own. Session `questpiece` (by edits in the room facing it; the click high in the view, the piece
+  floats) matches in fields, frames and sound: the quest's bytes cleared, two pieces, `player_state` | 8000h,
+  `player_flags` | 100h, the experience 1000 × (level + 1) more, 55Ch told.
+- The snow (`src/snow.rs`, DS:BB09 82h; DS:E05E mapped as `drops`): its 100 flakes set as a level loads and as the
+  interface is drawn (`+0E322`, three words each, in the whole screen's clip), and each pass outdoors (world_loop's
+  `+0A3A2`) their fall (`+0E26B`: a word each, and one more for each set again at the top; quirk
+  `snow_respawn_falls_fastest`). Their drawing is the presentation's; the rain's fall (`+0E1A2`) isn't ported.
+- A coastal place's wilderness (`+21CDC`): its water quarters are written below the grid (quirk
+  `wild_coast_written_below_grid`), so the grid keeps its drawn chunks.
 - Not ported: the palace's step (a click on a flat in a palace, `+1F5D8`), a temple's told by its name (`+1EF5C`:
   the `%tem` code's text), the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), the main quest dungeon's text as
   the map closes (`+29612`), the staff's dungeons (`+23851`).

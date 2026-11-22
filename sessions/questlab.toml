@@ -1,0 +1,42 @@
+description = "From Winterhold's guild to Labyrinthian, the staff piece's dungeon, by the world map (roadmap phase 10)"
+inputs = "questlab.inputs"
+seconds = 870.0
+
+[from]
+session = "questgive"
+tick = 80
+cycle = 6654385601
+
+[trace]
+hash = "cd7e6ef2b2173adccc009211be24e0ffa1e0c612f24044d44af312788387be8e"
+run = "3447a210bc148bcbeaa7a6f5d9d147c190e73a278c8505a67b875665e4326211"
+ticks = 48
+clockwork = "0.1.0"
+memory = "1e4c8c8670bbf3a8079c12ef16088aa947e32f20502b4166ab66ae65620889ed"
+identity = "5d9be6e80061982ff5d3db9b64552360a763c800f3da0d37f23f00bd8ad03a95"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22) facing it"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22) facing it"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0

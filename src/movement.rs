@@ -223,6 +223,19 @@ pub fn sines() -> &'static [i16] {
     TABLE.get_or_init(|| program().i16s(SINE_TABLE, 640))
 }
 
+/// Where `input_frame` stopped as a step's exit wall opened a screen (`wall_hit`'s leaving task: a dungeon's way out
+/// opens the world map, `+04563`): the rest of it runs as the screen closes (`Walker::resume`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Paused {
+    /// In `key_movement`, after the forward or back key's step: the mouse's y to put back, the key's mover, the
+    /// buttons held.
+    Walked { y: u16, mover: u16, held: u8 },
+    /// In `key_movement`, after a strafe: the mouse's x to put back, the buttons held.
+    Strafed { x: u16, held: u8 },
+    /// At `input_frame`'s end (a mover's or a click's step, the last thing it did).
+    Done,
+}
+
 /// What `input_frame` (ACD.EXE+28262) and the walking it runs see and change.
 pub struct Walker<'a> {
     pub movement: &'a mut Movement,
@@ -256,6 +269,10 @@ pub struct Walker<'a> {
     /// DS:CD4E's task, and the exit wall walked into in the pass.
     pub leave_task: u32,
     pub exit: &'a mut Option<crate::places::Exit>,
+    /// Where input_frame stopped for a screen its step's exit opened.
+    pub paused: &'a mut Option<Paused>,
+    /// The last step's position tested (`moved_position` as `collide` tests it).
+    pub stepped: Option<(u16, u16)>,
 }
 
 /// DS:7F35: "Pick spell target."
@@ -287,6 +304,52 @@ impl Walker<'_> {
 
     /// `input_frame` (ACD.EXE+28262), its movement.
     pub fn input_frame(&mut self, tick: &Tick) {
+        self.input_frame_inner(tick);
+        if self.paused.is_none() && self.exit_pauses() {
+            *self.paused = Some(Paused::Done);
+        }
+    }
+
+    /// Whether the step's exit wall opens a screen in `wall_hit` (`+04537`'s `+04563`): the way out of a dungeon
+    /// the world map leads from (the leaving task a dungeon's, not a building's, nor the start's or the
+    /// wilderness's), up from the first level or down past the last.
+    fn exit_pauses(&self) -> bool {
+        let leaving = match *self.exit {
+            Some(crate::places::Exit::Leave) => true,
+            Some(crate::places::Exit::Down) => {
+                u16::from(self.level.number.wrapping_add(1)) >= crate::header_word(self.level, 19)
+            }
+            _ => false,
+        };
+        leaving
+            && self.leave_task == crate::places::DUNGEON_LEAVE
+            && self.level.location_kind != 4
+            && self.player.state & 0x80 == 0
+            && self.player.state & 0x4000 == 0
+    }
+
+    /// The rest of `input_frame` from where it stopped (`Paused`), the screen closed.
+    pub fn resume(&mut self, paused: Paused, tick: &Tick) {
+        match paused {
+            Paused::Walked { y, mover, held } => {
+                self.mouse.y = y;
+                self.movement.key_mover = mover;
+                if self.key_turns(tick, held) {
+                    return;
+                }
+                self.movement.buttons = held;
+                self.after_keys(tick);
+            }
+            Paused::Strafed { x, held } => {
+                self.mouse.x = x;
+                self.movement.buttons = held;
+                self.after_keys(tick);
+            }
+            Paused::Done => {}
+        }
+    }
+
+    fn input_frame_inner(&mut self, tick: &Tick) {
         if let Some(x) = self.mouse.pointer.first_mut() {
             *x = 0xFFFF;
         }
@@ -327,6 +390,14 @@ impl Walker<'_> {
         }
         self.update_mouse(tick);
         self.key_movement(tick);
+        if self.paused.is_some() {
+            return;
+        }
+        self.after_keys(tick);
+    }
+
+    /// `input_frame` after `key_movement`: the mouse zones and their movers, a click in the view.
+    fn after_keys(&mut self, tick: &Tick) {
         // The mouse zones (ACD.EXE+28542) answer in the carry: the mouse on the bar below the view.
         if self.mouse_zones() {
             if self.movement.accel != 0 && self.movement.mouse_mover != NO_MOVER {
@@ -366,20 +437,41 @@ impl Walker<'_> {
             self.movement.input_flags |= 0x2000;
             let y = std::mem::replace(&mut self.mouse.y, 0);
             self.move_forward();
+            if self.exit_pauses() {
+                *self.paused = Some(Paused::Walked { y, mover: MOVE_FORWARD, held });
+                return;
+            }
             self.mouse.y = y;
             self.movement.key_mover = MOVE_FORWARD;
         } else if down(actions::BACK, "ACD.EXE+28713") {
             self.movement.input_flags |= 0x2000;
             let y = std::mem::replace(&mut self.mouse.y, 0x90);
             self.move_back();
+            if self.exit_pauses() {
+                *self.paused = Some(Paused::Walked { y, mover: MOVE_BACK, held });
+                return;
+            }
             self.mouse.y = y;
             self.movement.key_mover = MOVE_BACK;
         }
+        if self.key_turns(tick, held) {
+            return;
+        }
+        self.movement.buttons = held;
+    }
+
+    /// `key_movement`'s turning keys (with Ctrl, strafing). True when a strafe's exit stopped `input_frame`.
+    fn key_turns(&mut self, tick: &Tick, held: u8) -> bool {
+        let down = |action: &Action, site: &str| action.held(tick.inputs.at_site(site).bytes("key_down"), 0);
         if down(actions::TURN_LEFT, "ACD.EXE+28737") {
             self.movement.input_flags |= 0x2000;
             let x = std::mem::replace(&mut self.mouse.x, 0);
             if down(actions::SIDESTEP, "ACD.EXE+2873E") {
                 self.strafe_left();
+                if self.exit_pauses() {
+                    *self.paused = Some(Paused::Strafed { x, held });
+                    return true;
+                }
             } else {
                 self.turn_left();
             }
@@ -389,12 +481,16 @@ impl Walker<'_> {
             let x = std::mem::replace(&mut self.mouse.x, 0x13C);
             if down(actions::SIDESTEP, "ACD.EXE+2877E") {
                 self.strafe_right();
+                if self.exit_pauses() {
+                    *self.paused = Some(Paused::Strafed { x, held });
+                    return true;
+                }
             } else {
                 self.turn_right();
             }
             self.mouse.x = x;
         }
-        self.movement.buttons = held;
+        false
     }
 
     fn update_mouse(&mut self, tick: &Tick) {
@@ -764,6 +860,7 @@ impl Walker<'_> {
         );
         // +0F478: `level_changed` 0 (a wall walked into may change the level again, setting it).
         self.level.changed = 0;
+        self.stepped = Some(new);
         let collider = Collider {
             map: &*self.map,
             level: self.level,

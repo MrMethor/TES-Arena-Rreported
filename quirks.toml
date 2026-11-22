@@ -315,6 +315,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +00B9F; not ported, noted"
 
 [[quirk]]
+name = "snow_respawn_falls_fastest"
+at = "ACD.EXE+0E309"
+what = "A snow flake set again at the top in its pass (+0E2F8) falls 8, the fastest, whatever its place: the column's division leaves CX the clip's width (x1 - x0, 319), and the fall's speed is chosen by CX, meant as the count of flakes left; when it next leaves the view, and so the draws on the game's seed, follow"
+fix = "The fall by the flake's place in the table (8 for the first 20, 6 for the next 30, 4 for the rest), as for the others"
+shown = "questback tick 47: drops[94]"
+provenance = "agent"
+
+[[quirk]]
 name = "speeds_by_count"
 at = "ACD.EXE+23A65"
 what = "the enemies' speeds are set for as many slots from the first as there are active enemies, whichever slots they're in"
@@ -408,6 +416,14 @@ name = "treasure_magic_kind_leaked"
 at = "ACD.EXE+247FF"
 what = "a level's magic weapon or armour (+247F8) takes as the kind it asks for the BX its level's handler left (a dungeon's 5, a house's 5, a noble's 9, a crypt's 3, a palace's 2), and a magic weapon so asked is made at level 20 (+20262)"
 fix = "BX FFFFh: a kind drawn, at the level asked"
+provenance = "agent"
+
+[[quirk]]
+name = "wild_coast_written_below_grid"
+at = "ACD.EXE+21D21"
+what = "A coastal place's water quarters (+21CDC: DS:3882's mask by its MIF's name) are filled at DS:38F8's offsets (0, 20h, 800h, 820h) from the frame's segment without the grid's F000h, so the 38h chunks land in the scratch below the grid and the wilderness around a coastal city, town or village keeps its drawn chunks, no sea"
+fix = "The water written into the grid's quarters (from F000h), the wilderness by the coast part sea"
+shown = "questback tick 53: wild.grid[2048]"
 provenance = "agent"
 
 [[quirk]]

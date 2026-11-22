@@ -357,7 +357,8 @@ impl Arena {
         self.view.moving_walls[..32].fill(0xFFFF);
         self.missiles.lights_off();
         self.sight.liquid = 1;
-        unported("the level's view tables and the rain (ACD.EXE+0E322, +0E122, +0DFDB, +0A561)");
+        self.snow_set();
+        unported("the level's view tables and the rain (ACD.EXE+0E122, +0DFDB, +0A561)");
         // +0A523: the planes' tables built.
         self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
         // +0A529: DS:C3B0's task (`+04632`), then DS:C37F's MIF, unless it begins with `#` (a town's, made before),

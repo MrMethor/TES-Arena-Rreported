@@ -66,6 +66,17 @@ pub struct WorldMap {
     pub home: bool,
     /// DS:12A2: travelled.
     pub travelled: bool,
+    /// Opened by a dungeon's way out (`+04563`), not the key (`+25804`): its close is that one's.
+    #[serde(default)]
+    pub from_dungeon: bool,
+    /// What `level_number` gets back as it closes (wall_hit's after its leaving task), wrapping.
+    #[serde(default)]
+    pub level_back: u8,
+    /// The staff dungeon's screen waits for its click (`+29612`), and whether its end is a journey's.
+    #[serde(default)]
+    pub dungeon_text: bool,
+    #[serde(default)]
+    pub journey: bool,
     /// DS:A8BC: the place nearest the mouse (0 to 47, `+27AEA`); DS:A8AE: the one picked; DS:A8C4: the province map's
     /// rounds (its blinking).
     pub nearest: u16,
@@ -92,6 +103,8 @@ impl Arena {
     /// as it was kept, DS:A8AE and DS:A8BC 0, the colours and the blinking pictures (the presentation's), then
     /// `button_flags` | 2, the pointer off and its screen of regions (DS:6C56).
     pub(crate) fn world_map(&mut self, tick: &Tick) {
+        // +26F7A: the clip the screen (the presentation's); +08FC4: the buttons let go.
+        let _ = self.release_buttons(tick, 0xFF);
         self.world_map = Some(WorldMap {
             before: [self.location.id, self.location.kind, self.location.province],
             map: self.map.take(),
@@ -122,6 +135,9 @@ impl Arena {
         if self.world_map.is_none() {
             unported("a wait in a world map the port didn't open (a transplant into it)");
             return false;
+        }
+        if self.world_map.as_ref().is_some_and(|w| w.dungeon_text) {
+            return self.dungeon_text_poll(tick, false);
         }
         let (mut polled, mut passed) = (0u64, 0u64);
         let mut arrived = false;
@@ -168,10 +184,7 @@ impl Arena {
                     from = inner;
                     arrived = false;
                 }
-                Round::Ended => {
-                    self.world_map_closed(tick);
-                    return true;
-                }
+                Round::Ended => return self.world_map_closed(tick),
             }
         }
     }
@@ -451,20 +464,17 @@ impl Arena {
         self.player.state |= 0x100;
     }
 
-    /// `world_map`'s end: its pictures let go (the presentation's); unless in a dungeon of the main quest
-    /// (`location_kind` 2) without a journey, `location_kind` by the place (0; a dungeon's 3, the main quest's to
-    /// 21h 2, its own text for those but the last: not ported), and `automap_entry_kept` 0 for the same place
-    /// travelled to; DS:CD00 FFFFh, `walk_accel` 0. A journey (the place another, or travelled) ends the world loop
-    /// (`world_map_key`'s +25831): `town_back` 0, the palette the place's (`+25866`), `world_flags` | 80h.
-    fn world_map_closed(&mut self, _tick: &Tick) {
-        let Some(mut w) = self.world_map.take() else { return };
-        // +2585B, +25837: +0A6B5, the level's map and floor back.
-        self.map = w.map.take();
-        self.floor = w.floor.take();
-        self.map2 = w.map2.take();
-        self.drawn.push(crate::drawn::Drawn::PointerOff);
-        let [id, kind, province] = w.before;
-        let journey = if self.level.location_kind == 2 && !w.travelled {
+    /// `world_map`'s end (`+27045`): unless in a dungeon of the main quest (`location_kind` 2) without a journey,
+    /// `location_kind` by the place (0; a dungeon's 3, the main quest's to 21h 2), and for the staff's (20h) the
+    /// palette black (`+16EF2`) and its screen (`+29612`: by the province the picture DS:7C6C picks of DS:7C74's,
+    /// its text of dungeon.txt's, the presentation's) until a click in its button (x 110h to 13Ah, y B7h to C3h);
+    /// `automap_entry_kept` 0 for the same place travelled to; DS:CD00 FFFFh, `walk_accel` 0. Then its caller's
+    /// (`world_map_end`). True when it closed; false while the screen waits (`click`).
+    fn world_map_closed(&mut self, tick: &Tick) -> bool {
+        let Some(w) = &self.world_map else { return true };
+        let ([id, kind, province], travelled) = (w.before, w.travelled);
+        let mut text = false;
+        let journey = if self.level.location_kind == 2 && !travelled {
             false
         } else {
             self.level.location_kind = 0;
@@ -472,9 +482,7 @@ impl Arena {
                 self.level.location_kind = 3;
                 if self.location.id <= 0x21 {
                     self.level.location_kind = 2;
-                    if self.location.id != 0x21 {
-                        unported("a main quest dungeon's text as the world map closes (ACD.EXE+29612)");
-                    }
+                    text = self.location.id != 0x21;
                 }
                 kind == 3 && province == self.location.province
             } else {
@@ -482,14 +490,88 @@ impl Arena {
             };
             if !same || id != self.location.id {
                 true
-            } else if w.travelled {
+            } else if travelled {
                 self.automap_file.kept = 0;
                 true
             } else {
                 false
             }
         };
+        if let Some(w) = &mut self.world_map {
+            w.journey = journey;
+        }
+        if text {
+            // +27077: the palette black; +29612's screen, the pointer drawn (DS:A902 & FFFEh), then its waits.
+            self.drawn.push(crate::drawn::Drawn::Darkened);
+            if let Some(w) = &mut self.world_map {
+                w.dungeon_text = true;
+            }
+            return self.dungeon_text_poll(tick, true);
+        }
+        self.world_map_end();
+        true
+    }
+
+    /// `+296DB`: `wait_for_click` (`+16F8D`, its `click` ticks) until a click in the screen's button; then the palette
+    /// black (`+16EF2`) and the world map's end. True when it closed.
+    fn dungeon_text_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+        let (mut polled, mut passed) = (0u64, 0u64);
+        loop {
+            if arrived {
+                if self.arrives("click", tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            arrived = true;
+            let clicked = crate::commands::Commands {
+                keys: &mut self.keys,
+                movement: &mut self.movement,
+                mouse: &mut self.mouse,
+                weapon: &mut self.weapon,
+                player: &mut self.player,
+                flags: &mut self.flags,
+            }
+            .poll_click(tick);
+            if let Some((x, y)) = clicked
+                && (0x110..=0x13A).contains(&x)
+                && (0xB7..=0xC3).contains(&y)
+            {
+                self.drawn.push(crate::drawn::Drawn::Darkened);
+                if let Some(w) = &mut self.world_map {
+                    w.dungeon_text = false;
+                }
+                self.world_map_end();
+                return true;
+            }
+        }
+    }
+
+    /// After `world_map` returns: its pictures let go (the presentation's); the level's map and floor back
+    /// (`+0A6B5`); DS:CD00 FFFFh, `walk_accel` 0. From a dungeon's way out (`+04575`) or the key (`+25831`): a
+    /// journey (the place another, or travelled) ends the world loop.
+    fn world_map_end(&mut self) {
+        let Some(mut w) = self.world_map.take() else { return };
+        // +2585B, +25837: +0A6B5, the level's map and floor back.
+        self.map = w.map.take();
+        self.floor = w.floor.take();
+        self.map2 = w.map2.take();
+        self.drawn.push(crate::drawn::Drawn::PointerOff);
+        let journey = w.journey;
         self.movement.accel = 0;
+        // +04575 (from a dungeon's way out): with a journey the screen and the palette (`+09426`, `+09466`,
+        // `+25866`), the EMS list (`+244C9`, not ported) and `world_flags` | 80h; else the palette alone.
+        if w.from_dungeon {
+            let name = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
+            self.drawn.push(crate::drawn::Drawn::Palette(name));
+            if journey {
+                unported("the EMS list let go as a dungeon is left by a journey (ACD.EXE+244C9)");
+                self.flags.world |= 0x80;
+            }
+            self.level.number = self.level.number.wrapping_add(w.level_back);
+            return;
+        }
         if journey {
             if let Some(first) = self.town.back.first_mut() {
                 *first = 0;

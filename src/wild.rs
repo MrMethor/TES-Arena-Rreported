@@ -360,7 +360,7 @@ impl Arena {
 
     /// `+21CDC`: a coastal town's water: by its MIF's name (`level_file_name`: a city's `c` with `w` at +4, a town's
     /// `t` at +4, else a village's at +7), the number after the `w` picks DS:3882's mask, whose low four bits are the
-    /// grid's quarters made water (chunk 38h).
+    /// grid's quarters made water (chunk 38h), written below the grid (quirk `wild_coast_written_below_grid`).
     fn coast(&mut self) {
         let name = self.level.file_name.clone();
         let byte = |i: usize| name.get(i).copied().unwrap_or(0);
@@ -373,6 +373,12 @@ impl Arena {
             return;
         }
         let index = byte(at + 1).wrapping_sub(b'1');
+        // +21D21: DS:38F8's quarters from the frame's segment, not from the grid's F000h (quirk
+        // wild_coast_written_below_grid): the water lands in the scratch below the grid (nothing mapped there), the
+        // grid keeps its chunks.
+        if rrc_runtime::keeps("wild_coast_written_below_grid") {
+            return;
+        }
         let mut mask = program().bytes(table + u32::from(index), 1)[0];
         for &quarter in &GRID_QUARTERS {
             if mask & 1 != 0 {

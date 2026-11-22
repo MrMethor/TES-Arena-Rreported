@@ -1,0 +1,17 @@
+# From questback's end (the wilderness outside Winterhold's gate, the tablet carried), facing the gate by an edit:
+# a click on it enters the city (+04341's gate handler); then, by edits, before its mages' guild's door (53, 11) from
+# (53, 9), a click enters it; then before its keeper, a click: the main quest's step with the item brought (+1EFF9:
+# the piece's dungeon, Labyrinthian, marked; 527h told; the logbook's 20Eh), MENU OPTIONS, E. Roadmap phase 10.
+792000:{mouse 320 70 0}
+793000:{click 320 70}
+802000:{mouse 320 70 0}
+803000:{click 320 70}
+814000:{keydown space}
+814300:{keyup space}
+819000:{mouse 320 90 0}
+820000:{click 320 90}
+823000:{keydown space}
+823300:{keyup space}
+826000:{keydown space}
+826300:{keyup space}
+829000:e

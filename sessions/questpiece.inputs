@@ -1,0 +1,8 @@
+# From questlab's end (Labyrinthian's first level, labrnth1.inf), set by edits in the room of the staff's piece
+# (chaos2.dfa, flat 2Fh, `*ITEM 13`, at (50, 9)) facing it: a click on it (+29B1C: +248E6: the keys none, the
+# fanfare, +24F24 with DS:0F7D: +1ECA3 with 0F7C, the quest's bytes cleared, the pieces 2, the experience, 55Ch
+# told), its box answered. Roadmap phase 10.
+872000:{mouse 320 62 0}
+872500:{click 320 62}
+875000:{keydown space}
+875300:{keyup space}

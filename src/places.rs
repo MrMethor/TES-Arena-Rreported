@@ -166,12 +166,17 @@ impl Arena {
     /// it; a level's change isn't ported.
     pub(crate) fn exit_wall(&mut self, exit: Exit, tick: &Tick) {
         match exit {
-            Exit::Leave => match self.town.leave_task {
-                START_LEAVE => self.start_left(),
-                DUNGEON_LEAVE => self.dungeon_left(),
-                0 => {}
-                _ => unported("a level's leaving task the port doesn't know (DS:CD4E)"),
-            },
+            Exit::Leave => {
+                // +0F791: the level one less (FFh) for DS:CD4E's task, one more again after it.
+                self.level.number = self.level.number.wrapping_sub(1);
+                match self.town.leave_task {
+                    START_LEAVE => self.start_left(),
+                    DUNGEON_LEAVE => self.dungeon_left(tick),
+                    0 => {}
+                    _ => unported("a level's leaving task the port doesn't know (DS:CD4E)"),
+                }
+                self.level_back(1);
+            }
             Exit::Up | Exit::Down => self.level_stairs(exit == Exit::Down, tick),
             Exit::Special(index, cell) => {
                 self.special_wall(index, cell);
@@ -193,11 +198,14 @@ impl Arena {
         if down {
             let next = self.level.number.wrapping_add(1);
             if u16::from(next) >= crate::header_word(&self.level, 19) {
+                // +0F842: the level one more for DS:CD4E's task, one less again after it.
+                self.level.number = next;
                 match self.town.leave_task {
                     START_LEAVE => self.start_left(),
-                    DUNGEON_LEAVE => self.dungeon_left(),
+                    DUNGEON_LEAVE => self.dungeon_left(tick),
                     _ => unported("a level's leaving task the port doesn't know (DS:CD4E)"),
                 }
+                self.level_back(0xFF);
                 return;
             }
             self.level.number = next;
@@ -362,18 +370,34 @@ impl Arena {
         self.creatures_seen(view, &mut listed, &mut played).place_citizens(count, 0x0A);
     }
 
-    /// `+04537`, a building's or a dungeon's leaving: a quest dungeon's level's texts and locks kept (`+29C0E`); a
-    /// building's (`location_kind` 4), or with `player_state` & 80h, `world_flags` | 80h; with 4000h, that cleared and
-    /// the same; else the world map from where the dungeon is (not ported).
-    fn dungeon_left(&mut self) {
+    /// `level_number` put back by `by` (wrapping) after the leaving task: at once, or as the world map it opened
+    /// closes.
+    fn level_back(&mut self, by: u8) {
+        match &mut self.world_map {
+            Some(w) if w.from_dungeon => w.level_back = by,
+            _ => self.level.number = self.level.number.wrapping_add(by),
+        }
+    }
+
+    /// `+04537`, a building's or a dungeon's leaving: a quest dungeon's level's texts and locks kept (`+29C0E`, with
+    /// `level_number` one more for it: the leaving left it one less); a building's (`location_kind` 4), or with
+    /// `player_state` & 80h, `world_flags` | 80h; with 4000h, that cleared and the same; else (`+04563`) the world
+    /// map from where the dungeon is (the level's map kept, `+0A611`; DS:1A81 1 meanwhile, unmapped): the pass waits
+    /// in it, and as it closes with a journey `world_flags` | 80h (DS:C994 1, unmapped), else the level goes on.
+    fn dungeon_left(&mut self, tick: &Tick) {
+        self.level.number = self.level.number.wrapping_add(1);
         self.quest_states_written();
+        self.level.number = self.level.number.wrapping_sub(1);
         if self.level.location_kind == 4 || self.player.state & 0x80 != 0 {
             self.flags.world |= 0x80;
         } else if self.player.state & 0x4000 != 0 {
             self.player.state &= 0xBFFF;
             self.flags.world |= 0x80;
         } else {
-            unported("a dungeon left to the world map (ACD.EXE+04563)");
+            self.world_map(tick);
+            if let Some(w) = &mut self.world_map {
+                w.from_dungeon = true;
+            }
         }
     }
 

@@ -71,9 +71,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   matches to its end inside the Fortress of Ice); DS:0F7C and 0F7E as a building is left; the region loop's close.
 - Done (2026-11-21, later still): the favour's tablet taken in the Fortress of Ice (`questitem`: the stairs'
   level change now ported whole, +044D7; the quest dungeons' STATES.NN; the item, +248E6).
-- Next (2026-11-21): back to Winterhold's guild with the tablet (the step's +4: the piece's dungeon, Labyrinthian,
-  marked), the journey there, the piece (`+1ECA3`), the next vision; the template codes' texts (`+2DA2A`: the
-  offer's and room's box layouts), a store by name in Where is..., a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in the services: the tavern's
+- Done (2026-11-22): out of the Fortress of Ice to Winterhold (`questback`: the world map from a quest dungeon's
+  way out, input_frame paused and resumed around it; the snow's flakes and their draws; a coastal wilderness's
+  water, quirk `wild_coast_written_below_grid`). The session ends in the wilderness outside Winterhold's gate.
+- Done (2026-11-22): the tablet given at Winterhold's guild (`questgive`; the guild's door from the town lists'
+  `guild_door`, (53, 11); the keeper at (12, 8); by day only).
+- Done (2026-11-22): to Labyrinthian (`questlab`, its screen `+29612`) and its piece (`questpiece`): the main
+  quest's second piece, its whole cycle from the vision to the piece now sessions that match.
+- Next (2026-11-22): what `player_state` 8000h and `player_flags` 100h bring after the piece (the next vision at a
+  rest, a new level), the third piece's place (Eldenroot's palace: the palace's step, `+1F5D8`, a click on a flat in
+  a palace); the rain's fall (`+0E1A2`); the template codes' texts (`+2DA2A`: the offer's and room's box
+  layouts), a store by name in Where is..., a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in
+  the services: the tavern's
   drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the temple's cure (+1DCAE), the store's Repair (+1DFEC),
   Steal (the store's +21606, the guild's +1C56A), a counter offer (+19A29), the weight's check (+166D9), a worn item
   sold (+20FFC), the jobs taken done (+1A8D9), the palaces' jobs (+1ADA2).

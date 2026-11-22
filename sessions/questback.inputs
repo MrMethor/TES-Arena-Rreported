@@ -1,0 +1,14 @@
+# From questitem's end (the tablet taken on the Fortress of Ice's second level), set by edits before its way up at
+# (7, 24): Up held walks into it (the first level); then (edits) before the first level's way up at (3, 1), Up
+# held: the dungeon left (+04537's +04563: the world map from a quest dungeon); Skyrim's region; Winterhold
+# (244, 17) clicked, its days' box answered; Travel; Winterhold entered, its arrival's box answered. Roadmap phase 10.
+748000:{keydown up}
+749000:{keyup up}
+753000:{keydown up}
+754000:{keyup up}
+758000:{click 314 55}
+762000:{mouse 488 17 0}
+763000:{click 488 17}
+766000:{click 206 120}
+769000:{click 124 181}
+780000:{click 320 100}
