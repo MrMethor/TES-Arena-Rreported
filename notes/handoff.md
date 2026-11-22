@@ -92,6 +92,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (`+1A85E`). The towns' frames still differ by the walls' light in fog (one level in the port; the original lights
   shop's faces at level 13 yet draws them textured: the stepper `+0AE59` and its tables to read) and the upper
   walls' texels.
+- `view.flat_look` in crypt and pile differs in lockstep only (`rrc compare crypt --lockstep`: 13 passes from tick
+  16, original 4, port 8); from a transplant crypt matches every field to its end. Some state the view's walk
+  carries is not given by the lockstep (D808, the last side's diagonal, is unmapped; or the walk's flats after the
+  level's change at tick 15): to look at with `rrc watch crypt view_flat_look --tick 16 --reads`.
 - The palaces' jobs (read, not ported): `+1ACF2` makes one in the first free palace record by a draw below 20 under
   the player's level (DS:01AA), its kind drawn below 7 but 2, its handler DS:6CC4's (code segment 2194h, base
   11940h: kind 0 `+1ADF7`, 1 `+1B20D`, 3 `+1B03E`, 4 `+1B131`, 5 `+1B0C6`, 6 `+1B189`), each a few helpers
