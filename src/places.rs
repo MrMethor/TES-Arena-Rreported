@@ -48,6 +48,12 @@ pub struct Town {
     /// DS:486B: the town's blocks, side Ã— side: 0 free, 1 reserved, else the block's kind + 2.
     #[serde(default)]
     pub grid: Vec<u8>,
+    /// DS:3C8B: the sky's colours' step (`+22C81`: by `time_of_day`, 3 bytes each); DS:3C85: the colours' file
+    /// (DS:42AD daytime.col, DS:42A2 dreary.col in bad weather; 0 none read). The presentation's colours by them.
+    #[serde(default)]
+    pub sky_step: u16,
+    #[serde(default)]
+    pub sky_file: u16,
     /// DS:4BD0: `location_kind` as `+00CAD` took it last.
     #[serde(default)]
     pub entered: u8,
@@ -124,6 +130,8 @@ impl Default for Town {
     fn default() -> Self {
         Town {
             grid: vec![0; crate::location::GRID],
+            sky_step: 0,
+            sky_file: 0,
             entered: 0,
             climate_row: 0,
             weather: 0,

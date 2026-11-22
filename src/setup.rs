@@ -29,11 +29,15 @@ impl Arena {
         // +017F9 outdoors with every enemy gone: the citizens' pictures read (DS:6270's offsets), the presentation's.
         let _ = self.flags.world & 4 != 0 && self.enemies_gone() == 8;
         if self.player.state & 0x800 == 0 {
-            // +0068A: the music's level none, the texts shown none, and +22D68 (the music).
+            // +0068A: the music's level none, the texts shown none, the sky's colours' file and step and the
+            // dither's file none (DS:3C85, 3C8B, 3C89), the light's step none, then `+22D68` (the sky's colours,
+            // outdoors: read again, from the step none, which the light by the hour sets again).
             self.music.level = 0xFF;
             self.music.playing = 0xFFFF;
             self.town.light_step = 0xFFFF;
-            unported("the music let go as the world is set up (ACD.EXE+0068A's +22D68)");
+            self.town.sky_file = 0xFFFF;
+            self.town.sky_step = 0xFFFF;
+            self.sky_colours();
         }
         self.flags.world2 |= 0x42;
         self.weapon.kind = 0xFF;

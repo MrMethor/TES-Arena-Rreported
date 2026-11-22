@@ -19,6 +19,9 @@ const LIGHT_STEPS: u32 = DS + 0x3D46;
 const DARK_LEVELS: [u16; 3] = [0x0E, 0x0D, 0x0E];
 /// DS:4310: the towns' songs, by the location's kind (+3 in the desert's climate).
 const TOWN_SONGS: u32 = DS + 0x4310;
+/// The sky's colours' files (DS:42AD daytime.col, DS:42A2 dreary.col).
+const DAYTIME: u16 = 0x42AD;
+const DREARY: u16 = 0x42A2;
 /// A window's textures (a wall of kind 80h): lit, unlit.
 const LIT: u8 = 0x1D;
 const UNLIT: u8 = 0x1E;
@@ -31,6 +34,13 @@ impl Arena {
             return;
         }
         let t = self.clock.time_of_day;
+        // +22C81: the sky's colours' step by the time (by day the time past 100h halved, 3 bytes a step; else 0),
+        // the colours set again as it changes (the dither's file, by noon, the presentation's).
+        let step = if t > 0x100 && t < 0x300 { ((t - 0x100) >> 1) * 3 } else { 0 };
+        if self.town.sky_step != step {
+            self.town.sky_step = step;
+            self.sky_colours_drawn();
+        }
         if !(0x100..=0x300).contains(&t) {
             self.flags.world &= 0x7FFF;
             self.sight.light_levels = DARK_LEVELS.to_vec();
@@ -135,6 +145,31 @@ impl Arena {
         self.sight.dark = vec![0x70, 0x70];
         self.town.fog = 0;
         self.town.fog2 = 0;
+        self.town.sky_step = 0xFFFF;
+    }
+
+    /// `+22D68`, each pass of the command keys outdoors: the sky's colours' file by the place's weather (dreary.col
+    /// with any, else daytime.col); as it changes, read and the colours set from the step.
+    pub(crate) fn sky_colours(&mut self) {
+        if self.flags.world & 4 == 0 {
+            return;
+        }
+        let file = if self.town.weather != 0 { DREARY } else { DAYTIME };
+        if self.town.sky_file == file {
+            return;
+        }
+        self.town.sky_file = file;
+        self.sky_colours_drawn();
+    }
+
+    /// The sky's colours given to the presentation: the file read last, from the step.
+    fn sky_colours_drawn(&mut self) {
+        if matches!(self.town.sky_file, 0 | 0xFFFF) {
+            unported("the sky's colours set before their file is read (DS:43C0's block as it was)");
+            return;
+        }
+        let file = crate::texts::name(program().bytes(DS + u32::from(self.town.sky_file), 13));
+        self.drawn.push(crate::drawn::Drawn::SkyColours { file, at: self.town.sky_step });
     }
 
     /// DS:CD1A's task (`+2339D`), in the view's floor half outdoors (`+0D513`): `+23441`, the fog: with the INF's
@@ -188,6 +223,8 @@ impl Arena {
             self.town.fog |= 0x80;
         }
         self.sight.light_levels = DARK_LEVELS.to_vec();
+        // +235E0: the fog's colour, the palette's 71h (22h, 22h, 25h).
+        self.drawn.push(crate::drawn::Drawn::Colour { index: 0x71, rgb: [0x22, 0x22, 0x25] });
     }
 
     /// `+2352F`: the light levels 14, 13, 14, the fog its second flag's, the dark colours 64h, and `+23576` with the

@@ -1177,6 +1177,24 @@ pub fn palette_file(frame: &mut rrc_runtime::present::Frame, name: &str) {
     }
 }
 
+/// `+22D68`'s table (the colour file read by `+07530`, as `palette_file` takes it, its first 24 bytes again at 300h)
+/// and `+09B52` from it: the palette's colours 1 to 8 its 24 bytes from `at`.
+pub fn sky_colours(frame: &mut rrc_runtime::present::Frame, name: &str, at: u16) {
+    let bytes = crate::textures::picture(name);
+    let mut table: Vec<u8> = if bytes.len() == 0x300 {
+        bytes.to_vec()
+    } else {
+        bytes.get(8..776).unwrap_or(&[]).iter().map(|b| b >> 2).collect()
+    };
+    table.resize(0x300, 0);
+    let first: Vec<u8> = table[..0x18].to_vec();
+    table.extend(first);
+    let at = usize::from(at);
+    if let (Some(from), Some(to)) = (table.get(at..at + 24), frame.palette.get_mut(3..27)) {
+        to.copy_from_slice(from);
+    }
+}
+
 /// The interface's pictures and its font (DS:12E4 `p1.img`, DS:7CFA `nospell.img`, DS:8856 `status.cif`; DS:102E's
 /// `teenyfnt.dat`, DS:3A9F).
 const BAR: u32 = 0x3BA00 + 0x12E4;

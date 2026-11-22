@@ -137,6 +137,11 @@ pub enum Drawn {
     Figure(crate::sheet_page::Figure),
     /// A palette file (`+12FD5`: `+07530` reads it, `+09B4E` gives it to the DAC).
     Palette(String),
+    /// The sky's eight colours outdoors (`+22C81`, `+22D68`: `+09B52` from 1): the colour file's (`+07530` read)
+    /// 24 bytes from `at` (its first 24 again past its end).
+    SkyColours { file: String, at: u16 },
+    /// One of the palette's colours set (`+09B52` with CX 1).
+    Colour { index: u8, rgb: [u8; 3] },
     /// The arrows (`+12C35`: `updown.img` read whole into DS:902E's segment at 67B9h; `+12C94` puts its first 8 by
     /// 10h bytes over the buffer at (26h, y), colour 0 left out).
     Arrows(u16),

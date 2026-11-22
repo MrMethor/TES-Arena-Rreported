@@ -2715,8 +2715,10 @@ impl Arena {
         .held_keys(tick);
         self.citizens_again();
         self.arrival_told(tick);
-        // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day.
+        // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day; +04C7E
+        // (+22D68): the sky's colours' file.
         self.light_by_hour();
+        self.sky_colours();
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
         if self.calendar().minute_due(tick) && self.advance_minutes(tick, 1) {
             self.modal = Modal::LevelUp;
@@ -3888,8 +3890,14 @@ impl Screen {
             menu.font().centred(&mut self.buffer, text, 0xA1, y, 0xFC);
         }
         // +04C83: the interface drawn again in the pass's command keys, to the buffer and the screen (a screen closed
-        // over it, a spell's effect: `interface_state` & 80h).
-        for d in scene.drawn.iter().filter(|d| matches!(d, drawn::Drawn::Interface { .. })) {
+        // over it, a spell's effect: `interface_state` & 80h); before it the sky's colours (`+22C81`, `+22D68`).
+        let mine = |d: &&drawn::Drawn| {
+            matches!(
+                d,
+                drawn::Drawn::Interface { .. } | drawn::Drawn::SkyColours { .. } | drawn::Drawn::Colour { .. }
+            )
+        };
+        for d in scene.drawn.iter().filter(mine) {
             self.records(std::slice::from_ref(d), frame);
         }
         self.after_hotkeys(scene, frame, false);
@@ -4339,6 +4347,13 @@ impl Screen {
             }
             Drawn::Figure(f) => interface::figure(&mut self.buffer, frame, f),
             Drawn::Palette(name) => interface::palette_file(frame, name),
+            Drawn::SkyColours { file, at } => interface::sky_colours(frame, file, *at),
+            Drawn::Colour { index, rgb } => {
+                let at = usize::from(*index) * 3;
+                if let Some(to) = frame.palette.get_mut(at..at + 3) {
+                    to.copy_from_slice(rgb);
+                }
+            }
             &Drawn::Arrows(y) => interface::arrows(&mut self.buffer, y),
             Drawn::KeepPage => self.page_kept = Some(choice::Kept::of(&self.buffer, PAGE_BLOCK)),
             Drawn::KeepHead => self.head_kept = Some(choice::Kept::of(&self.buffer, HEAD_BLOCK)),

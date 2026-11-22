@@ -514,5 +514,10 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   under it and its top 99 a storey of it higher, the texture repeated once a storey (DS:BB04), so `+0AB37` draws
   its columns with `+0B96E` (the texture's row & (height - 1), the light tables relative to the column's offset).
   The logic's walk walks it too (its faces can be the faced cell).
-- Not yet: the sun and moons, the horizon, the sky's palette by the hour; the walls' light outdoors in fog is one
-  level darker in the port than the original's.
+- The sky's colours (the palette's 1 to 8): `+22D68`, each pass of the command keys outdoors and at the world's
+  set-up (`+0068A`, which first makes DS:3C85, 3C89, 3C8B FFFFh), reads dreary.col (any weather) or daytime.col
+  as its file changes and sets them from DS:3C8B; `light_by_hour`'s `+22C81` sets DS:3C8B by `time_of_day` (past
+  100h, halved, 3 bytes a step; 0 by night) and the colours again as it changes. The fog put on (`+23576`) sets
+  colour 71h to (22h, 22h, 25h). Exit's first village frame now has the original's palette.
+- Not yet: the sun and moons, the horizon; the view's pixels outdoors still differ (the walls' light in fog one
+  level darker in the port, and the upper walls' texels).
