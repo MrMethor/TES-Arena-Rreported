@@ -15,6 +15,11 @@ use crate::{Arena, unported};
 const DS: u32 = 0x3BA00;
 /// DS:3D46: dawn's and dusk's light steps (16 words: the light levels' first by the high byte).
 const LIGHT_STEPS: u32 = DS + 0x3D46;
+/// DS:3D66: the windows' colour (the palette's 71h) by the same steps, 3 bytes each.
+const WINDOW_STEPS: u32 = DS + 0x3D66;
+/// The windows' colour (the palette's 71h) by night, and by day without fog.
+const WINDOW_LIT: [u8; 3] = [0x3F, 0x29, 0];
+const WINDOW_DARK: [u8; 3] = [0, 0, 0];
 /// The light levels by night, in fog and indoors.
 const DARK_LEVELS: [u16; 3] = [0x0E, 0x0D, 0x0E];
 /// DS:4310: the towns' songs, by the location's kind (+3 in the desert's climate).
@@ -45,8 +50,12 @@ impl Arena {
             self.flags.world &= 0x7FFF;
             self.sight.light_levels = DARK_LEVELS.to_vec();
             self.town_night();
-            // DS:3C87 A00h: the windows' and the sky's colours (+0027A, +002F2, the palette's 71h), the presentation's.
-            self.town.light_step = 0xA00;
+            // +00457: DS:3C87 A00h as it changes: the pictures' colours by the step (+0027A, +002F2: the
+            // presentation's) and the windows' colour, the palette's 71h, lit.
+            if self.town.light_step != 0xA00 {
+                self.town.light_step = 0xA00;
+                self.window_colour(WINDOW_LIT);
+            }
             return;
         }
         if t < 0x110 || t > 0x2F0 {
@@ -56,6 +65,9 @@ impl Arena {
             let v = program().u16s(LIGHT_STEPS + 2 * u32::from(step), 1)[0];
             if v != self.town.light_step {
                 self.town.light_step = v;
+                // +004D2: the windows' colour by the step (DS:3D66).
+                let rgb = program().bytes(WINDOW_STEPS + 3 * u32::from(step), 3);
+                self.window_colour([rgb[0], rgb[1], rgb[2]]);
                 let first = ((v >> 9) as i16 - 1).max(0) as u16 + (v >> 8);
                 let second = (first as i16 - 1).max(0) as u16;
                 self.sight.light_levels = vec![first, second, second + 2];
@@ -68,10 +80,18 @@ impl Arena {
         }
         self.player.state |= 0x200;
         self.town_day();
+        // +003F7: the windows' colour the fog's (22h, 22h, 25h), else unlit, `world_flags` | 8000h.
         if self.town.fog != 0 {
+            self.window_colour([0x22, 0x22, 0x25]);
             return;
         }
         self.flags.world |= 0x8000;
+        self.window_colour(WINDOW_DARK);
+    }
+
+    /// `+09B5B` with AH 71h and CX 1: the palette's 71h, the windows' colour (DS:1044's 3 bytes; the presentation's).
+    fn window_colour(&mut self, rgb: [u8; 3]) {
+        self.drawn.push(crate::drawn::Drawn::Colour { index: 0x71, rgb });
     }
 
     /// `+0033D`: by day, `player_state` & FBFFh, the level's lights none, a town's windows unlit; the horizon
@@ -176,8 +196,8 @@ impl Arena {
     /// noon light, or by day with fog (or by night the fog's second flag, `+2352F`), fogged: the light levels 14, 13,
     /// 14, `+23576`, the camera's light 280h and the near lights one, `world_flags` & 7FFFh, `world_flags2` | 20h;
     /// else `world_flags2` & FFDFh and with fog `+234CA`. Not fogged, the sky (`+294B1`, `+233DD`, `+22EE6`) is the
-    /// presentation's.
-    pub(crate) fn sky_task(&mut self) {
+    /// presentation's. True when fogged here (the rows above the horizon filled, `+2347C`).
+    pub(crate) fn sky_task(&mut self) -> bool {
         let t = self.clock.time_of_day;
         let fogged = if self.level.noon_light != 0 {
             true
@@ -186,7 +206,7 @@ impl Arena {
         } else if self.town.fog == 0 {
             if self.town.fog2 != 0 {
                 self.fog_again();
-                return;
+                return false;
             }
             false
         } else {
@@ -197,7 +217,7 @@ impl Arena {
             if self.town.fog != 0 {
                 self.fog_cleared();
             }
-            return;
+            return false;
         }
         self.sight.light_levels = DARK_LEVELS.to_vec();
         self.fog_on();
@@ -205,6 +225,7 @@ impl Arena {
         self.sight.near_light_count = 1;
         self.flags.world &= 0x7FFF;
         self.flags.world2 |= 0x20;
+        true
     }
 
     /// `+23576`: the fog put on once (the INF's noon light | 80h, else the fog | 80h): the light levels 14, 13, 14

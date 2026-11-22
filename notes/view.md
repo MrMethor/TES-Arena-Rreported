@@ -501,6 +501,20 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   (`+0A8EF`: `outdoors::sky_task`); fogged (`+2347C`) the rows above the horizon filled with the fog's colour
   (DS:C3C7); not fogged its horizon (`+294B1`, `+233DD`, `+22EE6`, not ported). Then as indoors from `+0D531`,
   without `+0DFA2`: the cells' walk and the floor's rows (the ground).
+- The sky's rows go by `world_flags2` & 20h as the floor's half begins, the fog's fill by what the sky's task then
+  finds (`+23441`: fogged, the fill and 20h set; else 20h cleared, no fill): after a fog clears (a journey's arrival
+  by day: questback's tick 47), the first pass draws neither. The model keeps both for the presentation
+  (`view_fog`).
+- The floor's rows (`+0D5BB`): indoors (`world_flags` & 8004h none, DS:C290 0) the dark band of 16 rows about the
+  horizon and the rows from the 8th; outdoors no band and the rows from the first (`+0D5CF`, DS:D83C 0).
+- By day without fog (`world_flags` & 8000h) the floor's rows are unlit (`+0D7AD`: two pixels a texel, the texel as
+  it is, none at or past `floor_limit`). `light_by_hour` sets 8000h in command_keys, after the view: the first pass
+  by day still draws them lit, so the presentation takes `world_flags` as the view drew (`view_world`).
+- The windows' colour, the palette's 71h (`light_by_hour`, `+09B5B`): by night (3Fh, 29h, 0) as DS:3C87 becomes
+  A00h; at dawn and dusk DS:3D66's by the step as it changes; by day once (with `player_state` & 200h) the fog's
+  (22h, 22h, 25h), else (0, 0, 0).
+- The snow's flakes (`+0E26B`, world_loop's `+0A3A2` after move_player, before command_keys): each in the clip drawn
+  where it is in colour 10h, 2 by 2 for a count left of 32h or more (the first 50), else one pixel; then it falls.
 - The dither: `light_by_hour`'s `+22C81` reads dither.img before noon (`time_of_day` below 200h), dither2.img after
   (the files raw, 800 bytes), and sets eight of the palette's colours from 1 by the hour (DS:43C0's table, not
   ported).
@@ -520,4 +534,7 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   100h, halved, 3 bytes a step; 0 by night) and the colours again as it changes. The fog put on (`+23576`) sets
   colour 71h to (22h, 22h, 25h). Exit's first village frame now has the original's palette.
 - Not yet: the sun and moons, the horizon; the view's pixels outdoors still differ (the walls' light in fog one
-  level darker in the port, and the upper walls' texels).
+  level darker in the port, and the upper walls' texels: questheartgive's tick 63, scattered wall texels one off).
+  In questback's three pixels at (319, 74..76), the floor's rows' last texel near the horizon, the original shows the
+  background (a cell at or past `floor_limit`) where the port draws a texel: the floor maps match at the sync
+  point, so perhaps a cell far off the town changes after the view in that pass.

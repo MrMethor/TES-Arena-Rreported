@@ -57,6 +57,9 @@ pub struct Planes<'a> {
     pub ceiling: u16,
     /// Outdoors, the sky's dither (`+22C81`: 100 rows of 8 bytes).
     pub sky: Option<&'a [u8]>,
+    /// Outdoors, `world_flags2` & 20h as the floor's half began (the sky's rows skipped), and whether DS:CD1A's task
+    /// then found it fogged (`+23441`: the rows above the horizon filled, `+2347C`).
+    pub fog: (bool, bool),
 }
 
 impl Planes<'_> {
@@ -183,13 +186,13 @@ impl Planes<'_> {
         if outdoors {
             // +0D502: unless `world_flags2` & 20h (fogged), the sky's rows (`+0DF2F`) and its sun and moons
             // (`+0E41A`); then DS:CD1A's task (`+0A8EF`: the sky's horizon and the fog, `outdoors::sky_task`).
-            if self.flags2 & 0x20 == 0 {
+            if !self.fog.0 {
                 if let Some(sky) = self.sky {
                     self.sky_rows(buffer, sky);
                 }
                 crate::unported("the sun and the moons in the sky (ACD.EXE+0E41A)");
             }
-            if self.flags2 & 0x20 != 0 {
+            if self.fog.1 {
                 // +2347C, fogged: the rows above the horizon (0, 0 and 140h wide, within the clip), the fog's colour
                 // (DS:C3C7, `+09A6E`).
                 fill(buffer, clip.left, clip.top, clip.right, horizon - 1, self.ceiling_fill);
@@ -292,26 +295,38 @@ impl Planes<'_> {
         self.rows(buffer, &table, rows, -1);
     }
 
-    /// +0D5BB: the dark band of 16 rows about the horizon, then each row from the 8th out (down for the
-    /// floor, up for the ceiling) cast onto the plane (`+0D78C`), its light from `+0DC67`'s.
+    /// +0D5BB: indoors (unless `world_flags` & 8000h; DS:C290 and C292, which move and widen it, are 0) the dark
+    /// band of 16 rows about the horizon and each row from the 8th out, else each row from the first (down for the
+    /// floor, up for the ceiling), cast onto the plane (`+0D78C`), its light from `+0DC67`'s.
     fn rows(&self, buffer: &mut [u8], table: &[Row], rows: i16, way: i16) {
         let horizon = self.projection.horizon;
+        let mut first = 0;
         if self.flags & 0x8004 == 0 {
             let at = (horizon - 8).max(0) as usize * WIDTH;
             if let Some(band) = buffer.get_mut(at..at + 16 * WIDTH) {
                 band.fill(self.dark);
             }
+            first = 8;
         }
-        if self.flags & 0xC000 != 0 {
-            crate::unported(
-                "the floor and the ceiling unlit (world_flags & 8000h, +0D7AD, +0D953)",
-            );
+        if self.flags & 0x4000 != 0 {
+            crate::unported("the floor and the ceiling's rows with world_flags & 4000h (+0D531)");
+            return;
+        }
+        // +0D7A3: the floor with `world_flags` & 8000h (a town by day) unlit.
+        if self.flags & 0x8000 != 0 && way > 0 {
+            let width = self.clip.right.wrapping_sub(self.clip.left).wrapping_add(1);
+            let mut y = horizon + first as i16;
+            for i in first..rows.max(first as i16) as usize {
+                let Some(&row) = table.get(i) else { break };
+                self.row_unlit(buffer, (y as usize) * WIDTH + self.clip.left as usize, row, width);
+                y += 1;
+            }
             return;
         }
         let lights = self.lights(table, rows.max(0) as usize);
         let width = self.clip.right.wrapping_sub(self.clip.left).wrapping_add(1);
-        let mut y = horizon + 8 * way;
-        for i in 8..rows.max(8) as usize {
+        let mut y = horizon + first as i16 * way;
+        for i in first..rows.max(first as i16) as usize {
             let Some(&row) = table.get(i) else { break };
             let start = (y as usize) * WIDTH + self.clip.left as usize;
             self.row(
@@ -323,6 +338,40 @@ impl Planes<'_> {
                 way < 0,
             );
             y += way;
+        }
+    }
+
+    /// `+0D7AD` (unlit): a row from its left end to its right, two pixels a texel, each its texture's texel as it is,
+    /// from the texture of the cell under it (its high byte E0h + its place in the page frame), none at or past
+    /// `floor_limit` (the background shows).
+    fn row_unlit(&self, buffer: &mut [u8], start: usize, row: Row, width: i16) {
+        let [x0, y0, x1, y1] = row;
+        let mut u =
+            (i32::from(x0) << 16).wrapping_add(i32::from((self.eye.x as u16 >> 1) as i16) << 16);
+        let mut v =
+            (i32::from(y0) << 16).wrapping_add(i32::from((self.eye.y as u16 >> 1) as i16) << 16);
+        let du = (i32::from(x1.wrapping_sub(x0)) << 16) / i32::from(width);
+        let dv = (i32::from(y1.wrapping_sub(y0)) << 16) / i32::from(width);
+        let (du2, dv2) = (du.wrapping_mul(2), dv.wrapping_mul(2));
+        let mut at = start;
+        for _ in 0..(width as u16 >> 1) {
+            u = u.wrapping_add(du2);
+            v = v.wrapping_add(dv2);
+            let (ui, vi) = ((u >> 16) as i16, (v >> 16) as i16);
+            let cell = (((vi >> 6) as u16) << 8).wrapping_add(((ui >> 6) as u16) << 1) & 0x7FFF;
+            let high = self.floor.get(usize::from(cell / 2)).copied().unwrap_or(0) & 0xFF00;
+            if high < self.floor_limit {
+                if high < 0xE000 {
+                    crate::unported("a floor texture outside the page frame");
+                } else {
+                    let texel_at = (((vi & 63) as usize) << 6) + (ui & 63) as usize;
+                    let texel = self.page.get((usize::from(high - 0xE000) << 4) + texel_at).copied().unwrap_or(0);
+                    if let Some(p) = buffer.get_mut(at..at + 2) {
+                        p.fill(texel);
+                    }
+                }
+            }
+            at += 2;
         }
     }
 
@@ -455,6 +504,7 @@ mod tests {
             page: &[],
             ceiling: 0,
             sky: None,
+            fog: (false, false),
         }
     }
 

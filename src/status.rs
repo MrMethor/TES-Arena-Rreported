@@ -119,14 +119,14 @@ const RECORD: usize = 0x3C;
 const PLAYER_RECORD: u16 = 0x01A4;
 
 /// An argument of `+08D14` (sprintf): `%s`, `%d` (a signed word), `%u`.
-enum Arg {
+pub(crate) enum Arg {
     S(Vec<u8>),
     D(i16),
     U(u16),
 }
 
 /// `+08D14` with `%s`, `%d` and `%u`.
-fn sprintf(format: &[u8], args: &[Arg]) -> Vec<u8> {
+pub(crate) fn sprintf(format: &[u8], args: &[Arg]) -> Vec<u8> {
     let mut out = Vec::new();
     let mut args = args.iter();
     let mut i = 0;

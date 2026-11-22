@@ -822,9 +822,25 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   black in 6 steps before the picture and to the MNU's own (read after its picture, its header's flags 100h) in 6
   after the buffer's copy; the world map's call (`+270AE`) draws outprov.cif's IMG of the player's province
   (`+17608`) at its place. `world_map` and a province's handler (`+27102`) first fade to black and clear
-  (`+16EF2`); a province's screen (DS:B7E4 1) fades nothing. The world map's screen matches (`questback`, tick 37);
-  a province's doesn't yet: its places' icons (`+271D8`, `+27295`) and its round's pictures (`+27595`: the player's
-  place blinking, the nearest's name) aren't drawn.
+  (`+16EF2`); a province's screen (DS:B7E4 1) fades nothing.
+- A province's map: its picture (palette, then drawn), its places (`+271D8`: each group's raw picture read whole,
+  `+27295`, centred on each place, colour 0 left out: the cities (city.img 16 by 11; the Imperial Province's one), the
+  dungeons found but the first (dungeon.img 14 by 8), the staff's dungeon found (stafdung.cif's IMG of the province at
+  its place), the towns (town.img 9 by 10) and villages (village.img 8 by 8) but in the Imperial Province); the
+  buffer kept in page 4 (`+2713D`); then its screen's set-up draws mapbtns.mnu (DS:6C29) at its place and copies.
+  Each round (`+27595`) puts the kept map back, marks the player's place where this is the player's province
+  (`+2768F`: mapout.cif's IMG by the location's type, centred; the staff's dungeon instead its rectangle remapped,
+  DCh to C2h here or DFh, `+09D84`), writes the nearest's name (its record's, in DS:102C's font at its y less 14
+  or 12 by type, x less half its width kept on screen, in CEh a column right then DFh), and after a pick, three
+  rounds in four, marks the destination (mapblink.cif's); the poll copies. `questback` and `questheartgive` match
+  their province maps' screens; the port keeps only the last of the rounds that drew nothing else.
+- The arrival's text (`+27867`): "You have arrived in " and "The %s of %s\rin %s Province.\r" (the place's kind,
+  name and province; in the Imperial Province DS:6C42's text), "The date is\r" and the date, " It took %d days to
+  reach your goal. ", then the template's variant (`+1BCAC`, width 50); its line feeds and carriage returns made
+  spaces, broken at 50, the breaks carriage returns, one more at its end. `+04ACD` shows it (`+0965E` with flags 7,
+  padding 5, in the view's clip) and waits for a key or a button; nothing takes it off, so the tick's screen has it.
+- The tick of a journey's Travel ends in the new place's first pass: the presentation draws it as a level entered
+  (the pass's records, then the view from the level's start).
 - After Travel the province's map closes and `+32446` puts back the world map's button state but not its table of
   regions (DS:B7D4, set only by `+31A24`): the rest of the world map's round has the province map's regions (quirk
   `world_round_province_regions`; `button_index` 1, Travel's, at the round's end).

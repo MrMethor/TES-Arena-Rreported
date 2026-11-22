@@ -29,6 +29,8 @@ const DUNGEONS: u16 = 0x10;
 const FOUND: u8 = 2;
 /// The Imperial Province: its map has no places to pick (`+27AEA`).
 const IMPERIAL: u8 = 8;
+/// The program's second data segment (3276h), in the image.
+const SEGMENT_3276: u32 = 0x32760;
 /// `+27AEA`'s nearest to begin with.
 const FAR: u16 = 0x3E8;
 /// A ranger's class (`+27CC0`).
@@ -218,9 +220,74 @@ impl Arena {
             crate::drawn::Drawn::Picture(crate::texts::name(&name), 0x84),
             crate::drawn::Drawn::Picture(crate::texts::name(&name), 4),
         ]);
+        // +2713A: its places; +2713D: the buffer kept in page 4, which each round puts back.
+        self.province_places_drawn(province);
+        self.drawn.push(crate::drawn::Drawn::RegionsKept);
         self.buttons.flags |= SHOWN;
         self.drawn.push(crate::drawn::Drawn::PointerOff);
         self.open_regions(tick, PROVINCE_MAP);
+        // +31A24 with DS:B7E4 1: its file's picture (mapbtns.mnu, DS:6C29) at its place, no palette, nothing faded;
+        // the buffer copied.
+        let buttons = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x6C29, 13));
+        self.drawn.extend([crate::drawn::Drawn::Picture(buttons, 0x10), crate::drawn::Drawn::Copied]);
+    }
+
+    /// `+271D8`: the province's places drawn, each group's raw picture (`+27295`, read whole) centred on each place
+    /// (its record's +14h and +16h), colour 0 left out: its cities (city.img, 16 by 11; the Imperial Province's
+    /// one), its dungeons but the first, those found (flags & 2: dungeon.img, 14 by 8), the first, the staff's,
+    /// found (stafdung.cif's IMG of the province at its place, `+17608`), then but in the Imperial Province its
+    /// towns (town.img, 9 by 10) and villages (village.img, 8 by 8).
+    fn province_places_drawn(&mut self, province: u8) {
+        use crate::drawn::Drawn;
+        let Some(record) = province_record(self.games.slot, province) else { return };
+        let program = rrc_runtime::original::program();
+        let file = |at: u32| crate::texts::name(program.bytes(DS + at, 13));
+        let place = |i: u16| {
+            let at = LOCATIONS + LOCATION * usize::from(i);
+            let word = |o: usize| u16::from_le_bytes([record[at + o], record[at + o + 1]]);
+            (word(0x14), word(0x16), record[at + 0x18])
+        };
+        let icons = |at: u32, size: (u16, u16), places: std::ops::Range<u16>, found_only: bool| Drawn::Icons {
+            file: file(at),
+            size,
+            at: places
+                .map(place)
+                .filter(|&(_, _, flags)| !found_only || flags & FOUND != 0)
+                .map(|(x, y, _)| (x, y))
+                .collect(),
+        };
+        let cities = if province == IMPERIAL { 1 } else { 8 };
+        self.drawn.push(icons(0x6B80, (0x10, 0x0B), 0..cities, false));
+        self.drawn.push(icons(0x6B9E, (0x0E, 8), PLACES + 1..PLACES + DUNGEONS, true));
+        if place(PLACES).2 & FOUND != 0 {
+            self.drawn.push(Drawn::Face(file(0x6ABC), province));
+        }
+        if province != IMPERIAL {
+            self.drawn.push(icons(0x6B89, (9, 0x0A), 8..0x10, false));
+            self.drawn.push(icons(0x6B92, (8, 8), 0x10..PLACES, false));
+        }
+    }
+
+    /// `+2768F`: a place marked: the staff's dungeon (a dungeon, `chosen` modulo 40h 20h) by its rectangle (x less 8,
+    /// y less 10, 16h by 11h) through a table that makes colour DCh DFh, or C2h where `chosen` is the location's id
+    /// in its province; else the `kind`-th IMG of the CIF at DS:`file` (`+07428` read it as the world map opened)
+    /// centred on the place.
+    fn place_marked(&mut self, (x, y): (u16, u16), kind: u8, file: u32, chosen: u16) {
+        use crate::drawn::Drawn;
+        let province = self.world_map.as_ref().map_or(0, |w| w.province);
+        if kind == 3 && chosen % 0x40 == 0x20 {
+            let here = chosen == u16::from(self.location.id) && province == self.location.province;
+            self.drawn.push(Drawn::Remapped {
+                x: x.wrapping_sub(8),
+                y: y.wrapping_sub(0x0A),
+                size: (0x16, 0x11),
+                from: 0xDC,
+                to: if here { 0xC2 } else { 0xDF },
+            });
+            return;
+        }
+        let file = crate::texts::name(rrc_runtime::original::program().bytes(DS + file, 13));
+        self.drawn.push(Drawn::Marked { file, index: kind, x, y });
     }
 
     /// The rest of `+270E6` as the province's map ends: `button_flags` as kept (`+32446`), | 2, the pointer off, the
@@ -243,7 +310,50 @@ impl Arena {
     /// player is at blinking, the nearest's name: the presentation's); a button down, DS:6C28 1, it picked
     /// (`+27334`) and, picked, its message (`+273F3`); DS:A8C4 one more.
     pub(crate) fn province_round(&mut self, tick: &Tick) {
+        use crate::drawn::Drawn;
         self.nearest_place();
+        // +2759E: the province's map put back (only the last of rounds that drew nothing else is kept: each puts it
+        // back whole); the player's place marked (mapout.cif's IMG by the location's type) where this is the player's
+        // province; the nearest's name (its record's, at its y less DS:6AA0's by its type: 2 where that is
+        // negative).
+        let round = |d: &Drawn| {
+            matches!(
+                d,
+                Drawn::Marked { .. }
+                    | Drawn::Remapped { .. }
+                    | Drawn::PlaceName { .. }
+                    | Drawn::Copied
+                    | Drawn::PointerPoll(..)
+            )
+        };
+        if let Some(i) = self.drawn.iter().rposition(|d| matches!(d, Drawn::RegionsBack))
+            && self.drawn[i + 1..].iter().all(round)
+        {
+            self.drawn.truncate(i);
+        }
+        self.drawn.push(Drawn::RegionsBack);
+        let Some(w) = &self.world_map else { return };
+        let (province, nearest) = (w.province, if w.province == IMPERIAL { 0 } else { w.nearest });
+        if province == self.location.province {
+            let l = &self.location;
+            let (at, kind, id) = ((l.x, l.y), l.kind, u16::from(l.id));
+            self.place_marked(at, kind, 0x6AB1, id);
+        }
+        if let Some(record) = province_record(self.games.slot, province) {
+            let at = LOCATIONS + LOCATION * usize::from(nearest);
+            let word = |o: usize| u16::from_le_bytes([record[at + o], record[at + o + 1]]);
+            let text: Vec<u8> = record[at..at + 0x14].iter().copied().take_while(|&b| b != 0).collect();
+            let kind = match nearest {
+                0..8 => 1,
+                8..0x10 => 0,
+                0x10..PLACES => 2,
+                _ => 3,
+            };
+            let lift = u16::from(rrc_runtime::original::program().bytes(DS + 0x6AA0 + kind, 1)[0]);
+            let y = word(0x16).wrapping_sub(lift);
+            let y = if (y as i16) < 0 { 2 } else { y };
+            self.drawn.push(Drawn::PlaceName { text, x: word(0x14), y });
+        }
         if self.movement.buttons != 0 {
             if let Some(w) = &mut self.world_map {
                 w.picked = true;
@@ -256,6 +366,18 @@ impl Arena {
         if let Some(w) = &mut self.world_map {
             w.rounds = w.rounds.wrapping_add(1);
         }
+        // +27664: a place picked, three rounds in four it blinks (mapblink.cif's IMG by its type) where it is in this
+        // province; then the region loop's poll copies the buffer.
+        if let Some(w) = &self.world_map
+            && w.picked
+            && w.rounds & 3 != 0
+            && w.destination.province == w.province
+        {
+            let d = &w.destination;
+            let (at, kind, chosen) = ((d.x, d.y), d.kind, w.chosen);
+            self.place_marked(at, kind, 0x6AA4, chosen);
+        }
+        self.drawn.push(Drawn::Copied);
     }
 
     /// `+27AEA`: but in the Imperial Province, the place nearest the mouse (`+27B39`: the larger distance and a
@@ -409,7 +531,7 @@ impl Arena {
                 self.location.province = destination.province;
                 self.set_location(u16::from(destination.id));
             }
-            self.arrival_text(destination.kind);
+            self.arrival_text(tick, &destination);
             if let Some(w) = &mut self.world_map {
                 w.destination = Destination::default();
                 w.picked = false;
@@ -453,14 +575,39 @@ impl Arena {
         }
     }
 
-    /// `+27867`: but for a dungeon, DS:10A8 the text the town shows as it is entered (`player_state` | 100h): its
-    /// name, province and date, and a template's (`+1BCAC`): DS:137A a village's 58Fh, a town's 58Eh, a city's its
-    /// own (`+27A17`: 258h + its province × 8 + its place); a variant drawn (the codes filled by their own seed).
-    fn arrival_text(&mut self, kind: u8) {
-        if kind == 3 {
+    /// `+27867`: but for a dungeon, DS:10A8 the text the town shows as it is entered (`player_state` | 100h): "You
+    /// have arrived in " (3276:4F05); in the Imperial Province DS:6C42's text, else "The %s of %s\rin %s
+    /// Province.\r" (3276:4F74) with its kind's name (DS:18F5's, by its place over 8), its name and the province's
+    /// (DS:1429); "The date is\r" (3276:4F1A) and the date (`+01508`); " It took %d days to reach your goal. "
+    /// (3276:4F27, the days at least 1); then a template's (`+1BCAC` with AX 2, DS:101C 1, DS:137E 32h): DS:137A a
+    /// village's 58Fh, a town's 58Eh, a city's its own (`+27A17`: 258h + its province × 8 + its place), a variant drawn
+    /// (the codes filled by their own seed). Its line feeds and carriage returns made spaces, broken into lines of 50
+    /// (`+1633B`), the breaks carriage returns, and one more at its end.
+    fn arrival_text(&mut self, tick: &Tick, destination: &Destination) {
+        use crate::status::{Arg, sprintf};
+        if destination.kind == 3 {
             return;
         }
+        let program = rrc_runtime::original::program();
+        let text = |at: u32| crate::to_nul(program.bytes(at, 0x80)).to_vec();
+        let mut arrival = text(SEGMENT_3276 + 0x4F05);
         let index = u16::from(self.location.id) % PLACES;
+        if self.world_map.as_ref().map_or(0, |w| w.province) == IMPERIAL {
+            arrival.extend(text(DS + 0x6C42));
+        } else {
+            let kind = crate::creation::nth_text(DS + 0x18F5, usize::from(index >> 3));
+            let province = province_record(self.games.slot, self.location.province)
+                .map(|r| crate::to_nul(&r[..0x14.min(r.len())]).to_vec())
+                .unwrap_or_default();
+            arrival.extend(sprintf(
+                &text(SEGMENT_3276 + 0x4F74),
+                &[Arg::S(kind), Arg::S(crate::to_nul(&destination.name).to_vec()), Arg::S(province)],
+            ));
+        }
+        arrival.extend(text(SEGMENT_3276 + 0x4F1A));
+        arrival.extend(crate::status::date_text(self.clock.minutes));
+        let days = self.world_map.as_ref().map_or(1, |w| (w.days as i16).max(1));
+        arrival.extend(sprintf(&text(SEGMENT_3276 + 0x4F27), &[Arg::D(days)]));
         let key = match index {
             16.. => 0x58F,
             8.. => 0x58E,
@@ -470,8 +617,18 @@ impl Arena {
             self.clock.minute_timers.resize(4, 0);
         }
         self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
-        // The name, province and date before it (`+08D14`, `+01508`): the presentation's, not yet.
-        self.arrival = self.template_variant(key);
+        let variant = self.template_variant(key);
+        let codes = crate::codes::Codes { job: None, record: 0 };
+        arrival.extend(self.template_filled(tick, &variant, &codes, 0x32));
+        for b in arrival.iter_mut().filter(|b| matches!(**b, b'\n' | b'\r')) {
+            *b = b' ';
+        }
+        crate::cinematic::break_lines(&mut arrival, 0x32);
+        for b in arrival.iter_mut().filter(|b| **b == b'\n') {
+            *b = b'\r';
+        }
+        arrival.push(b'\r');
+        self.arrival = arrival;
         self.player.state |= 0x100;
     }
 

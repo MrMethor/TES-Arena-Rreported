@@ -52,7 +52,7 @@ impl Arena {
 
     /// `+0E26B`: each flake out of the clip (its column at or past either side, its row 4 above the bottom or below)
     /// set again, a word: its drift by its 20h, its column in the clip, its row the top (and looked at again);
-    /// then drawn (the presentation's), down by its fall (4, 6 or 8 by its place; one set again 8, quirk
+    /// then drawn in colour 10h (a pixel, or 2 by 2 for a count left of 32h or more: the presentation's), down by its fall (4, 6 or 8 by its place; one set again 8, quirk
     /// `snow_respawn_falls_fastest`), across by its drift, the other way for a word below 3A98h.
     fn snow_fall(&mut self) {
         self.drops.resize(3 * FLAKES, 0);
@@ -75,6 +75,8 @@ impl Arena {
                     left = x1.wrapping_sub(x0);
                 }
             }
+            // Drawn where it is, 2 by 2 but for the last 50 by the count (the presentation's).
+            self.flakes.push((self.drops[3 * i], self.drops[3 * i + 1], left >= 0x32));
             let fall = match left {
                 0x50.. => falls[2],
                 0x32.. => falls[1],

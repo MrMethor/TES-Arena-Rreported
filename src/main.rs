@@ -337,6 +337,14 @@ struct Arena {
     /// after it (+048FB, +04B84), so a frame is lit as the pass before left them.
     #[serde(default)]
     view_light: Option<(u16, Vec<u16>)>,
+    /// `world_flags2` & 20h as the view's floor half began and whether the sky's task then filled the fog (the
+    /// presentation's, unmapped: `planes::Planes::fog`).
+    #[serde(default)]
+    view_fog: Option<(bool, bool)>,
+    /// `world_flags` as the view's floor half draws (after the sky's task; command_keys' `light_by_hour` sets 8000h
+    /// later in the pass): the presentation's, unmapped.
+    #[serde(default)]
+    view_world: Option<u16>,
     /// `moving_walls` as the view walked them (the presentation's, unmapped): `moving_walls_step` (+0A3DA) frees a
     /// wall's place after the view is drawn, so its last frame still shows it at its last light.
     #[serde(default)]
@@ -417,6 +425,9 @@ struct Arena {
     /// The place spell's clicks left as `input_frame` showed them at its end (+28E12): the scene's, unmapped.
     #[serde(default)]
     place_clicks: [u16; 2],
+    /// The snow's flakes as the pass drew them (`+0E26B`): each place and whether it is a 2 by 2 block.
+    #[serde(default)]
+    flakes: Vec<(u16, u16, bool)>,
     /// The map's and floor's cells the pass changed from its view's start on (the view's door steps, the
     /// pick taking an item, a click on a door...), with the values the view started with: the scene's,
     /// unmapped.
@@ -1022,9 +1033,10 @@ impl Arena {
     /// found; then the camera cell's text (`+0D39B`).
     fn view_walks(&mut self, view: (u16, u16), tick: &Tick) {
         // +0D4FA, outdoors and not under a ceiling of flats (40h): DS:CD1A's task, the sky's and the fog's.
-        if self.flags.world & 0x40 == 0 && self.flags.world & 4 != 0 {
-            self.sky_task();
-        }
+        let before = self.flags.world2 & 0x20 != 0;
+        let filled = self.flags.world & 0x40 == 0 && self.flags.world & 4 != 0 && self.sky_task();
+        self.view_fog = Some((before, filled));
+        self.view_world = Some(self.flags.world);
         // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
         let camera = view::Camera {
@@ -1577,6 +1589,7 @@ impl Arena {
             self.gates.ticked(tick.sync, &sources, tick.inputs);
         }
         self.drawn.clear();
+        self.flakes.clear();
         self.waited = 0;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
@@ -2898,6 +2911,10 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 struct Scene<'a> {
     /// The light the view was drawn with.
     view_light: Option<(u16, Vec<u16>)>,
+    /// The fog as the view's floor half began and whether the sky's task filled it.
+    view_fog: Option<(bool, bool)>,
+    /// `world_flags` as the view was drawn.
+    view_world: Option<u16>,
     /// The liquid seen as the pass began.
     view_liquid: Option<u8>,
     /// The view's place as the world's pass began.
@@ -2941,6 +2958,8 @@ struct Scene<'a> {
     gauges: [u16; 6],
     /// The place spell's clicks left as the pass showed them.
     place_clicks: [u16; 2],
+    /// The snow's flakes as the pass drew them.
+    flakes: &'a [(u16, u16, bool)],
     /// The keys carried as the pass drew them.
     keys: &'a [u8],
     /// The records the renderer's lists held.
@@ -3205,6 +3224,8 @@ impl rrc_runtime::present::Shows for Arena {
             view_camera: self.view_camera,
             view_frames: self.clock.frames as u8,
             view_light: self.view_light.clone(),
+            view_fog: self.view_fog,
+            view_world: self.view_world,
             view_liquid: self.view_liquid,
             tables: self.level.tables.drawn,
             angle: self.player.angle,
@@ -3218,6 +3239,7 @@ impl rrc_runtime::present::Shows for Arena {
             drawn: &self.drawn,
             gauges: self.gauges,
             place_clicks: self.place_clicks,
+            flakes: &self.flakes,
             keys: &self.keys_drawn,
             shown: &self.shown,
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
@@ -3391,6 +3413,8 @@ struct Screen {
     pictures: std::collections::BTreeMap<String, Vec<u8>>,
     /// What the automap's pointer was drawn over.
     automap_pointer: Option<choice::Kept>,
+    /// A province's map as kept in page 4 (`Drawn::RegionsKept`).
+    regions_kept: Option<Vec<u8>>,
 }
 
 impl rrc_runtime::present::Presentation<Arena> for Screen {
@@ -3531,6 +3555,14 @@ impl Screen {
         // before world_loop (the palette, the interface), then its first pass from the loop's top, the view drawn
         // from where the level puts the player.
         // (A screen's poll before it, the main menu's load screen, is drawn as a screen below.)
+        // A screen's wait whose tick ends in a level entered (the world map's journey: the loop over places made the
+        // place): the same.
+        if pass != "play"
+            && scene.modal == Modal::World
+            && scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::ViewStart { .. }))
+        {
+            self.in_world = false;
+        }
         if (pass == "play" || scene.modal == Modal::World) && !std::mem::replace(&mut self.in_world, true) {
             self.camera = Some(scene.camera);
             self.records(scene.drawn, frame);
@@ -3628,7 +3660,7 @@ impl Screen {
         // The floor's half, then the ceiling's (unless `world_flags` & 44h or DS:CB5C), as world_loop runs
         // them (+0A325, +0A356).
         let dark = scene.sight.dark.first().copied().unwrap_or(0);
-        let world = scene.flags.world;
+        let world = scene.view_world.unwrap_or(scene.flags.world);
         let background = if liquid == 0 {
             planes::Background::Dark
         } else if (program.bytes(WATER_PAGE, 1)[0] as i8) < 0 {
@@ -3679,6 +3711,10 @@ impl Screen {
             wall_height: level.wall_height as i16,
             flags: world,
             flags2: scene.flags.world2,
+            fog: scene.view_fog.unwrap_or({
+                let fogged = scene.flags.world2 & 0x20 != 0;
+                (fogged, fogged)
+            }),
             dark,
             ceiling_fill: scene.sight.dark.get(1).copied().unwrap_or(0),
             lights: &lights_at,
@@ -3779,6 +3815,16 @@ impl Screen {
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
             menu.font().draw(&mut self.buffer, &text, 0xBE, 2, 0x70);
             menu.font().draw(&mut self.buffer, &text, 0xBD, 2, 0x9F);
+        }
+        // world_loop's +0A3A2: the snow's flakes into the buffer in colour 10h (+0E26B).
+        for &(x, y, block) in scene.flakes {
+            let at = usize::from(y) * view::WIDTH + usize::from(x);
+            let spots: &[usize] = if block { &[0, 1, view::WIDTH, view::WIDTH + 1] } else { &[0] };
+            for &d in spots {
+                if let Some(p) = self.buffer.get_mut(at + d) {
+                    *p = 0x10;
+                }
+            }
         }
         // command_keys: the rest's text (+15F75's +15F99: in DS:1026's font, centred on x A0h at row 14h in 3Eh);
         // the weapon (+038CE's +03B8E, or a spell's hands, +2A718), then the keys carried (+04D2F), the cell's
@@ -3883,6 +3929,21 @@ impl Screen {
         // redraw (+04C83), which copies it to the screen with the rest.
         let compass = self.compass.get_or_insert_with(interface::Compass::load);
         compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
+        // A box the pass's command keys left over the view, answered in the pass (the arrival's text, +04ACD: drawn
+        // into the buffer and copied, then a key or a button; nothing takes it off).
+        if !scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::TextBoxEnd)) {
+            let mut boxed = false;
+            for d in scene.drawn {
+                match d {
+                    drawn::Drawn::TextBox { .. } => {
+                        self.drawn(d, frame);
+                        boxed = true;
+                    }
+                    drawn::Drawn::Copied if boxed => self.drawn(d, frame),
+                    _ => boxed = false,
+                }
+            }
+        }
         // +05011: the effect's text at the view's bottom less 0Bh, in DS:102C's font centred on x A0h in FDh, then a
         // column right in FCh.
         if let Some(text) = &scene.effect {
@@ -4227,6 +4288,39 @@ impl Screen {
                 frame.pixels.fill(0);
             }
             Drawn::FadedOut(steps) => transitions::fade(frame, &[0; 768], *steps, &mut self.pending),
+            Drawn::Icons { file, size, at } => {
+                let pixels = self.pictures.entry(file.clone()).or_insert_with(|| {
+                    texts::game_file(file).unwrap_or_else(|e| panic!("a province's places' picture: {e}"))
+                });
+                for &(x, y) in at {
+                    let place = (x.wrapping_sub(size.0 >> 1) as i16, y.wrapping_sub(size.1 >> 1) as i16);
+                    interface::raw_picture(&mut self.buffer, pixels, place, *size);
+                }
+            }
+            Drawn::RegionsKept => self.regions_kept = Some(self.buffer.clone()),
+            Drawn::RegionsBack => match &self.regions_kept {
+                Some(kept) => self.buffer.clone_from(kept),
+                None => unported("a province's map's round with no map kept (a transplant into it)"),
+            },
+            Drawn::Marked { file, index, x, y } => interface::centred(&mut self.buffer, file, *index, (*x, *y)),
+            Drawn::Remapped { x, y, size, from, to } => {
+                interface::remapped(&mut self.buffer, (*x, *y), *size, *from, *to)
+            }
+            Drawn::PlaceName { text, x, y } => {
+                let font = self
+                    .fonts
+                    .entry(interface::MENU_FONT)
+                    .or_insert_with(|| interface::Font::named(interface::MENU_FONT));
+                let half = font.width(text) >> 1;
+                let mut at = x.wrapping_sub(half);
+                if (at as i16) < 0 {
+                    at = 2;
+                } else if at.wrapping_add(2 * half) >= 0x140 {
+                    at = 0x13E_u16.wrapping_sub(2 * half);
+                }
+                font.draw(&mut self.buffer, text, at.wrapping_add(1), *y, 0xCE);
+                font.draw(&mut self.buffer, text, at, *y, 0xDF);
+            }
             Drawn::FadedIn(name, steps) => {
                 if let Some(target) = interface::img_palette(textures::picture(name)) {
                     transitions::fade(frame, target, *steps, &mut self.pending);

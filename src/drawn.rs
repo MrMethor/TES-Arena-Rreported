@@ -140,6 +140,22 @@ pub enum Drawn {
     Figure(crate::sheet_page::Figure),
     /// A palette file (`+12FD5`: `+07530` reads it, `+09B4E` gives it to the DAC).
     Palette(String),
+    /// A raw picture's file (`+27295`: read whole, `size` its width and height) drawn centred on each place (half
+    /// its size back, each half rounded down), colour 0 left out (`+05A66`, in the screen's clip).
+    Icons { file: String, size: (u16, u16), at: Vec<(u16, u16)> },
+    /// The buffer kept in page 4 as a province's map is drawn (`+270E6`), and put back at each of its rounds
+    /// (`+27595`).
+    RegionsKept,
+    RegionsBack,
+    /// A CIF's `index`-th IMG with its place set to (x, y) less half its size (each half rounded down), drawn
+    /// (`+2768F`'s `+05828`).
+    Marked { file: String, index: u8, x: u16, y: u16 },
+    /// A rectangle of the buffer through a table (`+09D84`) that makes colour `from` colour `to`, the rest kept.
+    Remapped { x: u16, y: u16, size: (u16, u16), from: u8, to: u8 },
+    /// A place's name over it (`+27595`): in DS:102C's font, at x less half its width (`+066F2`; 2 where that is
+    /// negative, 13Eh less the width rounded down to even where it would reach 140h), in CEh a column right, then in
+    /// DFh.
+    PlaceName { text: Vec<u8>, x: u16, y: u16 },
     /// The sky's eight colours outdoors (`+22C81`, `+22D68`: `+09B52` from 1): the colour file's (`+07530` read)
     /// 24 bytes from `at` (its first 24 again past its end).
     SkyColours { file: String, at: u16 },

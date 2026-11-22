@@ -1156,6 +1156,40 @@ fn nth_face(faces: &str, n: u8) -> Option<&'static [u8]> {
     bytes.get(at..)
 }
 
+/// `+05A66` in the screen's clip: a raw picture's `size` pixels at `place`, colour 0 left out.
+pub fn raw_picture(buffer: &mut [u8], pixels: &[u8], place: (i16, i16), size: (u16, u16)) {
+    let clip = Clip { left: 0, top: 0, right: 319, bottom: 199 };
+    blit_clipped(buffer, pixels, 0, place, (size.0 as i16, size.1 as i16), &clip);
+}
+
+/// `+2768F`'s: a CIF's `n`-th IMG with its place set to (x, y) less half its size, drawn by its flags (`+05828`).
+pub fn centred(buffer: &mut [u8], file: &str, n: u8, (x, y): (u16, u16)) {
+    let Some(img) = nth_face(file, n) else {
+        return;
+    };
+    let mut img = img.to_vec();
+    let (width, height) = (word_at(&img, 4), word_at(&img, 6));
+    let place = [x.wrapping_sub(width >> 1), y.wrapping_sub(height >> 1)];
+    for (i, w) in place.iter().enumerate() {
+        if let Some(to) = img.get_mut(2 * i..2 * i + 2) {
+            to.copy_from_slice(&w.to_le_bytes());
+        }
+    }
+    blit_opaque(buffer, &img);
+}
+
+/// `+09D84`: the rectangle at `place` of `size` through a table that makes colour `from` colour `to`.
+pub fn remapped(buffer: &mut [u8], place: (u16, u16), size: (u16, u16), from: u8, to: u8) {
+    for row in 0..usize::from(size.1) {
+        let at = (usize::from(place.1) + row) * WIDTH + usize::from(place.0);
+        if let Some(r) = buffer.get_mut(at..at + usize::from(size.0)) {
+            for p in r.iter_mut().filter(|p| **p == from) {
+                *p = to;
+            }
+        }
+    }
+}
+
 /// `+05828` with the `n`-th face: drawn at its place by its flags, no palette.
 pub fn face(buffer: &mut [u8], faces: &str, n: u8) {
     if let Some(img) = nth_face(faces, n) {

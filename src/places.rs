@@ -338,11 +338,14 @@ impl Arena {
         }
         self.player.state &= 0xFEFF;
         let text = std::mem::take(&mut self.arrival);
+        // +0965E with CX 7 (kept, centred both ways) and DX 5 in the clip as the pass left it (the view's).
+        let r = &self.level.view_rect;
+        let clip = [0, 1, 2, 3].map(|i| r.get(i).copied().unwrap_or(0));
         self.drawn.extend([
             crate::drawn::Drawn::TextBox {
                 text,
-                flags: 0x4007,
-                clip: crate::interface::SCREEN_CLIP,
+                flags: 7,
+                clip,
                 padding: 5,
                 font: crate::sheet_page::FONT,
                 tiles: crate::interface::MARBLE,

@@ -104,8 +104,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   11940h: kind 0 `+1ADF7`, 1 `+1B20D`, 3 `+1B03E`, 4 `+1B131`, 5 `+1B0C6`, 6 `+1B189`), each a few helpers
   (`+1AE51` picks a place in the province, `+123FB`, makes its town's lists, `+15803`, and a building there;
   `+1B570` its time by the path, `+1B534`). Porting needs `+15803` for any location of the province.
-- Next (2026-11-22, later): a province's map drawn (`+271D8`, `+27295`, `+27595`: every session through the world
-  map differs there in its screen); Elden Grove (location 32 of Valenwood, (77, 100) on its map) and the third
+- Done (2026-11-22, last): a province's map drawn (`+271D8`, `+27595`), the journey's arrival pass drawn as a level
+  entered, the outdoors' floor rows from the first, the fog's fill by the sky task's result, the snow's flakes:
+  the windows' colour (71h), the arrival's text and box, the daytime floor unlit: `questback` matches its screens to
+  tick 47 but 3 pixels, `questheartgive` to tick 63 but wall texels (notes/view.md, "Outdoors").
+- Next (2026-11-22, later): Elden Grove (location 32 of Valenwood, (77, 100) on its map) and the third
   piece. Then: the palace's jobs (`+1A8BB`, `+1ADA2`); a kind 1 job (an item fetched: its first visit, then back);
   another town's job done (DS:0F3E, DS:8A56); the fogged walls' light (one level off) and the upper walls' texels;
   the sun, the moons and the horizon outdoors; the rain's fall (`+0E1A2`); a citizen's `%n`; the tavern's frames
