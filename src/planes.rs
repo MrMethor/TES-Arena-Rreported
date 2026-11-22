@@ -57,9 +57,22 @@ pub struct Planes<'a> {
     pub ceiling: u16,
     /// Outdoors, the sky's dither (`+22C81`: 100 rows of 8 bytes).
     pub sky: Option<&'a [u8]>,
-    /// Outdoors, `world_flags2` & 20h as the floor's half began (the sky's rows skipped), and whether DS:CD1A's task
-    /// then found it fogged (`+23441`: the rows above the horizon filled, `+2347C`).
-    pub fog: (bool, bool),
+    /// Outdoors, `world_flags2` & 20h as the floor's half began (the sky's rows skipped), and what DS:CD1A's task
+    /// then drew (`outdoors::sky_task`: 1 fogged, the rows above the horizon filled, `+2347C`; 2 nothing; 0 the
+    /// horizon).
+    pub fog: (bool, u8),
+    /// The horizon's pictures, the clouds' first.
+    pub horizon: &'a [OnHorizon],
+}
+
+/// A picture on the horizon as the presentation has it: its pixels (recoloured at a light step), its size, its place
+/// (`outdoors::OnHorizon`) and a cloud's own row.
+pub struct OnHorizon {
+    pub pixels: Vec<u8>,
+    pub size: (u16, u16),
+    pub x: i16,
+    pub z: i16,
+    pub row: Option<u16>,
 }
 
 impl Planes<'_> {
@@ -192,12 +205,12 @@ impl Planes<'_> {
                 }
                 crate::unported("the sun and the moons in the sky (ACD.EXE+0E41A)");
             }
-            if self.fog.1 {
+            if self.fog.1 == 1 {
                 // +2347C, fogged: the rows above the horizon (0, 0 and 140h wide, within the clip), the fog's colour
                 // (DS:C3C7, `+09A6E`).
                 fill(buffer, clip.left, clip.top, clip.right, horizon - 1, self.ceiling_fill);
-            } else {
-                crate::unported("the sky's horizon (ACD.EXE+0A8EF: +2339D's +294B1, +233DD, +22EE6)");
+            } else if self.fog.1 == 0 {
+                self.horizon_drawn(buffer);
             }
         }
         if flags & 0x4000 != 0 {
@@ -224,6 +237,29 @@ impl Planes<'_> {
             fill(buffer, clip.left, clip.top, clip.right, horizon, self.dark);
         }
         true
+    }
+
+    /// `+2339D`'s rest (`+233DD`), the clouds then the terrain: each turned by the view's angle (`+2982F`: none 100
+    /// or less ahead), its x the projection's on the horizon (`+0E032`), drawn from x less half its width and the
+    /// horizon less its height and 1 more (a cloud from its own row), in the clip with its bottom at the horizon less
+    /// 1, colour 0 left out (its flags | 800h). The lightning (`+22EE6`) isn't ported.
+    fn horizon_drawn(&self, buffer: &mut [u8]) {
+        let p = &self.projection;
+        let clip = Clip { bottom: p.horizon - 1, ..self.clip };
+        for picture in self.horizon {
+            let (x, depth) = rotate(self.sines, self.eye.angle, picture.x, picture.z);
+            if depth <= 100 {
+                continue;
+            }
+            let x = ((i32::from(x) * i32::from(p.focal_x)) / i32::from(depth)) as i16;
+            let x = x.wrapping_add(p.centre);
+            let (width, height) = (picture.size.0 as i16, picture.size.1 as i16);
+            let y = match picture.row {
+                Some(row) => row as i16,
+                None => p.horizon - height + 1,
+            };
+            crate::interface::raw_clipped(buffer, &picture.pixels, (x - (width >> 1), y), picture.size, &clip);
+        }
     }
 
     /// `+0DF2F`: the sky's rows, from the clip's top to the horizon, each its row of the dither (the last the
@@ -504,7 +540,8 @@ mod tests {
             page: &[],
             ceiling: 0,
             sky: None,
-            fog: (false, false),
+            fog: (false, 0),
+            horizon: &[],
         }
     }
 

@@ -1,0 +1,42 @@
+description = "From Eldenroot's palace by the world map to Elden Grove, the third piece's dungeon (roadmap phase 10)"
+inputs = "questgrove.inputs"
+seconds = 1060.0
+
+[from]
+session = "questheartgive"
+tick = 90
+cycle = 8148896745
+
+[trace]
+hash = "54883b2ece89555eabb1da243c14177c7605c8432bb953c8fb93284fd0c2ed1c"
+run = "b019c78fa27866b60a6d96e3cf1e4da352b915bc10feb34217e5c9049d3431f7"
+ticks = 67
+clockwork = "0.1.0"
+memory = "79e4181f8c1824a39ec9e2a73c84b6184fd4d629f1017504bf76aa658233c644"
+identity = "143a4e8776996d4e96ab8ff534a3e04252819ae2de55c6fcddfe474f734c26a9"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at the palace's door out (23, 40), as entered"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at the palace's door out (23, 40), as entered"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door out, +y"
+value = 0

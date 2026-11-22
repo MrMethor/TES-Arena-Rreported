@@ -108,7 +108,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   entered, the outdoors' floor rows from the first, the fog's fill by the sky task's result, the snow's flakes:
   the windows' colour (71h), the arrival's text and box, the daytime floor unlit: `questback` matches its screens to
   tick 47 but 3 pixels, `questheartgive` to tick 63 but wall texels (notes/view.md, "Outdoors").
-- Next (2026-11-22, later): Elden Grove (location 32 of Valenwood, (77, 100) on its map) and the third
+- Done (2026-11-22, latest): the horizon's pictures, the staff dungeon's screen drawn, a noon light's sky task
+  indoors; to Elden Grove (`questgrove`, every field; its screens but the fog's light in the dungeon).
+- Next (2026-11-22, later): Elden Grove's third piece (location 32 of Valenwood, (77, 100) on its map) and the third
   piece. Then: the palace's jobs (`+1A8BB`, `+1ADA2`); a kind 1 job (an item fetched: its first visit, then back);
   another town's job done (DS:0F3E, DS:8A56); the fogged walls' light (one level off) and the upper walls' texels;
   the sun, the moons and the horizon outdoors; the rain's fall (`+0E1A2`); a citizen's `%n`; the tavern's frames

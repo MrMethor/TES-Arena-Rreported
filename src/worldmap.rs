@@ -671,6 +671,7 @@ impl Arena {
         if text {
             // +27077: the palette black; +29612's screen, the pointer drawn (DS:A902 & FFFEh), then its waits.
             self.drawn.push(crate::drawn::Drawn::Darkened);
+            self.dungeon_screen_drawn();
             if let Some(w) = &mut self.world_map {
                 w.dungeon_text = true;
             }
@@ -678,6 +679,46 @@ impl Arena {
         }
         self.world_map_end();
         true
+    }
+
+    /// `+29612`'s drawing with the location's province: DS:9288 FFh; the palette black and the screen cleared
+    /// (`+16EF2`); its picture (DS:7C74's texts, the one DS:7C6C has for the province) drawn at its place; its text,
+    /// dungeon.txt's (DS:7CEE) part after as many `#` as the picture's number (each `#` and its line's end skipped),
+    /// to the next `#` less its line's end: each line (to a carriage return, its line feed skipped) centred on x A0h
+    /// from y 85h, 9 apart, in DS:102E's font (`+05364`); the buffer copied; the palette faded to the picture's in
+    /// 12 steps (`+05E3E`).
+    fn dungeon_screen_drawn(&mut self) {
+        use crate::drawn::Drawn;
+        let program = rrc_runtime::original::program();
+        let n = program.bytes(DS + 0x7C6C + u32::from(self.location.province), 1)[0];
+        let picture = crate::texts::name(&crate::creation::nth_text(DS + 0x7C74, usize::from(n)));
+        let file = crate::texts::name(program.bytes(DS + 0x7CEE, 13));
+        let all = crate::texts::game_file(&file).unwrap_or_default();
+        let mut at = 0;
+        for _ in 0..n {
+            at += all[at..].iter().position(|&b| b == b'#').map_or(all.len() - at, |i| i + 1);
+            at += 2;
+        }
+        let start = at.min(all.len());
+        let end = all[start..].iter().position(|&b| b == b'#').map_or(all.len(), |i| (start + i).saturating_sub(2));
+        let text = &all[start..end.max(start)];
+        let font = crate::interface::Font::named(crate::interface::TEENY_FONT);
+        let texts = text
+            .split(|&b| b == b'\r')
+            .enumerate()
+            .map(|(i, line)| {
+                let line = if i > 0 { line.get(1..).unwrap_or(&[]) } else { line };
+                let x = 0xA0u16.wrapping_sub(font.width(line) >> 1);
+                (x, 0x85 + 9 * i as u16, line.to_vec())
+            })
+            .collect();
+        self.drawn.extend([
+            Drawn::Darkened,
+            Drawn::Picture(picture.clone(), 0x10),
+            Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xFF, texts },
+            Drawn::Copied,
+            Drawn::FadedIn(picture, 12),
+        ]);
     }
 
     /// `+296DB`: `wait_for_click` (`+16F8D`, its `click` ticks) until a click in the screen's button; then the palette
@@ -702,6 +743,8 @@ impl Arena {
                 flags: &mut self.flags,
             }
             .poll_click(tick);
+            // +16FA2: the pointer drawn at the mouse into the buffer (+077EC), the buffer copied.
+            self.pointer_kept();
             if let Some((x, y)) = clicked
                 && (0x110..=0x13A).contains(&x)
                 && (0xB7..=0xC3).contains(&y)

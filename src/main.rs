@@ -340,7 +340,7 @@ struct Arena {
     /// `world_flags2` & 20h as the view's floor half began and whether the sky's task then filled the fog (the
     /// presentation's, unmapped: `planes::Planes::fog`).
     #[serde(default)]
-    view_fog: Option<(bool, bool)>,
+    view_fog: Option<(bool, u8)>,
     /// `world_flags` as the view's floor half draws (after the sky's task; command_keys' `light_by_hour` sets 8000h
     /// later in the pass): the presentation's, unmapped.
     #[serde(default)]
@@ -1034,9 +1034,14 @@ impl Arena {
     fn view_walks(&mut self, view: (u16, u16), tick: &Tick) {
         // +0D4FA, outdoors and not under a ceiling of flats (40h): DS:CD1A's task, the sky's and the fog's.
         let before = self.flags.world2 & 0x20 != 0;
-        let filled = self.flags.world & 0x40 == 0 && self.flags.world & 4 != 0 && self.sky_task();
-        self.view_fog = Some((before, filled));
+        let task = if self.flags.world & 0x40 == 0 && self.flags.world & 4 != 0 { self.sky_task() } else { 2 };
+        self.view_fog = Some((before, task));
         self.view_world = Some(self.flags.world);
+        // +0A337: with a noon light (the INF's *CEILING), DS:CD1A's task again after the floor's half, indoors too
+        // (`+23441`: fogged), and no ceiling's half.
+        if self.level.noon_light != 0 {
+            self.sky_task();
+        }
         // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
         let camera = view::Camera {
@@ -2912,7 +2917,9 @@ struct Scene<'a> {
     /// The light the view was drawn with.
     view_light: Option<(u16, Vec<u16>)>,
     /// The fog as the view's floor half began and whether the sky's task filled it.
-    view_fog: Option<(bool, bool)>,
+    view_fog: Option<(bool, u8)>,
+    /// The horizon's pictures.
+    horizon: &'a outdoors::Horizon,
     /// `world_flags` as the view was drawn.
     view_world: Option<u16>,
     /// The liquid seen as the pass began.
@@ -3225,6 +3232,7 @@ impl rrc_runtime::present::Shows for Arena {
             view_frames: self.clock.frames as u8,
             view_light: self.view_light.clone(),
             view_fog: self.view_fog,
+            horizon: &self.town.horizon,
             view_world: self.view_world,
             view_liquid: self.view_liquid,
             tables: self.level.tables.drawn,
@@ -3555,12 +3563,9 @@ impl Screen {
         // before world_loop (the palette, the interface), then its first pass from the loop's top, the view drawn
         // from where the level puts the player.
         // (A screen's poll before it, the main menu's load screen, is drawn as a screen below.)
-        // A screen's wait whose tick ends in a level entered (the world map's journey: the loop over places made the
-        // place): the same.
-        if pass != "play"
-            && scene.modal == Modal::World
-            && scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::ViewStart { .. }))
-        {
+        // A tick that ends in a level entered (a screen's wait whose journey made the place, the world map's staff
+        // dungeon's screen clicked): the same.
+        if scene.modal == Modal::World && scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::ViewStart { .. })) {
             self.in_world = false;
         }
         if (pass == "play" || scene.modal == Modal::World) && !std::mem::replace(&mut self.in_world, true) {
@@ -3686,6 +3691,30 @@ impl Screen {
         } else {
             None
         };
+        // The horizon's pictures, the clouds' first (`+2339D`): read whole, made again and recoloured at a light step
+        // through DS:CCC2's tables (`+0027A`'s `+22C6E`).
+        let horizon: Vec<planes::OnHorizon> = scene
+            .horizon
+            .clouds
+            .iter()
+            .chain(&scene.horizon.terrain)
+            .filter_map(|p| {
+                let img = self.pictures.entry(p.file.clone()).or_insert_with(|| {
+                    texts::game_file(&p.file).unwrap_or_else(|e| panic!("a horizon's picture: {e}"))
+                });
+                let word = |at: usize| -> Option<usize> {
+                    Some(usize::from(u16::from_le_bytes([*img.get(at)?, *img.get(at + 1)?])))
+                };
+                let (width, height) = (word(4)?, word(6)?);
+                let mut pixels = img.get(12..12 + width * height)?.to_vec();
+                if let Some(step) = scene.horizon.step {
+                    for b in &mut pixels {
+                        *b = textures.sprite_lights.get(usize::from(step) + usize::from(*b)).copied().unwrap_or(*b);
+                    }
+                }
+                Some(planes::OnHorizon { pixels, size: (width as u16, height as u16), x: p.x, z: p.z, row: p.row })
+            })
+            .collect();
         // +0DD85: the lights at DS:C3DE, then the moving ones (DS:BBCC).
         let lights_at: Vec<_> = eye
             .lights
@@ -3713,8 +3742,9 @@ impl Screen {
             flags2: scene.flags.world2,
             fog: scene.view_fog.unwrap_or({
                 let fogged = scene.flags.world2 & 0x20 != 0;
-                (fogged, fogged)
+                (fogged, u8::from(fogged))
             }),
+            horizon: &horizon,
             dark,
             ceiling_fill: scene.sight.dark.get(1).copied().unwrap_or(0),
             lights: &lights_at,

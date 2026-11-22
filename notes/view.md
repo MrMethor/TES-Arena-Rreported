@@ -513,6 +513,19 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
 - The windows' colour, the palette's 71h (`light_by_hour`, `+09B5B`): by night (3Fh, 29h, 0) as DS:3C87 becomes
   A00h; at dawn and dusk DS:3D66's by the step as it changes; by day once (with `player_state` & 200h) the fog's
   (22h, 22h, 25h), else (0, 0, 0).
+- The horizon (`+231F9`, made with the place's own seed: the location's `global` +4 as a dword, then the seed put
+  back): by the climate 2 to 5 of the terrain's pictures (1 or 4 mount0NN.img of 11, 3 or 5 desertN.img of 4, else
+  tempNN.img of 10), and without weather, from that seed plus `day_cycle`, 7 clouds (cloudNN.img of 17, each its own
+  row a draw & 3Fh); each at a drawn angle (10000 times its sine and cosine). Made at a level's load outdoors, by day
+  (`+0033D`) and at each light step while it has pictures (`+0027A`, recoloured through DS:CCC2's tables at the
+  step). Drawn by the sky's task when clear (`+2339D`: the clouds then the terrain, `+233DD`): turned by the view's
+  angle, none 100 or less ahead, at the projection's x on the horizon less half its width, its bottom on the horizon
+  (a cloud at its row), clipped above the horizon, colour 0 left out. Not yet: the Imperial City's palace from the
+  third province (`+2954A`, `+294B1`), the lightning (`+22EE6`), the sun, the moons and the stars (`+0E41A`: the sun
+  sun.img at its projection by day, the moons moon01.dfa and moon02.dfa by `day_cycle`, 40 stars from DS:D8C6).
+- With a noon light (the INF's `*CEILING`), world_loop runs the sky's task again after the floor's half (`+0A337`),
+  indoors too, and skips the ceiling's half: Elden Grove is fogged so from its first pass. Its walls still differ by
+  the fog's light (as the towns' in fog).
 - The snow's flakes (`+0E26B`, world_loop's `+0A3A2` after move_player, before command_keys): each in the clip drawn
   where it is in colour 10h, 2 by 2 for a count left of 32h or more (the first 50), else one pixel; then it falls.
 - The dither: `light_by_hour`'s `+22C81` reads dither.img before noon (`time_of_day` below 200h), dither2.img after

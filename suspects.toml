@@ -295,6 +295,10 @@ session = "questgive"
 run = "a742fbfb73728702f978bf48662a52715451b44abfcbe7c997835392f81dc9e6"
 
 [[ran]]
+session = "questgrove"
+run = "b019c78fa27866b60a6d96e3cf1e4da352b915bc10feb34217e5c9049d3431f7"
+
+[[ran]]
 session = "questheart"
 run = "6a9d08ce6436938d081e9a3a3b4100e55b45e3ae678df67fbd07df124c099596"
 
@@ -497,6 +501,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -622,6 +627,7 @@ sessions = [
     "questheart",
     "questheartgive",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -689,6 +695,7 @@ sessions = [
     "questheart",
     "questheartgive",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -731,6 +738,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -858,6 +866,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -1082,6 +1091,7 @@ sessions = [
     "questheart",
     "questheartgive",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -1192,6 +1202,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -1235,6 +1246,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -1286,6 +1298,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -1349,6 +1362,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3409,6 +3423,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3473,6 +3488,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3573,6 +3589,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3673,6 +3690,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3773,6 +3791,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3873,6 +3892,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3973,6 +3993,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4073,6 +4094,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4172,6 +4194,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4228,6 +4251,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4291,6 +4315,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4354,6 +4379,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4472,6 +4498,7 @@ sessions = [
     "questtravel",
     "questlab",
     "questweb",
+    "questgrove",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -4514,6 +4541,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -4561,6 +4589,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4608,6 +4637,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4655,6 +4685,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4696,6 +4727,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: strcat (+09BD0) scanning for the end of the destination text at DS:1044, the 500-byte buffer text_buffer_first names by its first byte: the destination's message (+273F3) built there, inside the buffer"
 provenance = "agent"
@@ -4738,6 +4770,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4848,6 +4881,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -4873,6 +4907,7 @@ sessions = [
     "questlab",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -4958,6 +4993,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -5042,6 +5078,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"
@@ -5102,6 +5139,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -5162,6 +5200,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -5222,6 +5261,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -5342,6 +5382,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5401,6 +5442,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5460,6 +5502,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5519,6 +5562,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5709,6 +5753,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5752,6 +5797,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5795,6 +5841,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5837,6 +5884,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5879,6 +5927,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5922,6 +5971,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5965,6 +6015,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6089,6 +6140,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -6157,6 +6209,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -6217,6 +6270,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -6364,6 +6418,8 @@ sessions = [
     "questheart",
     "questheartgive",
     "questheartgive",
+    "questgrove",
+    "questgrove",
 ]
 verdict = "not a bug: read_inf clears the INF's flat tables from DS:C932 together: one clear of neighbouring tables, not a reach past them"
 provenance = "agent"
@@ -6386,6 +6442,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: read_inf clears the INF's flat tables from DS:C932 together: one clear of neighbouring tables, not a reach past them"
 provenance = "agent"
@@ -6418,6 +6475,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6461,6 +6519,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6504,6 +6563,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6518,6 +6578,7 @@ sessions = [
     "questlab",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer (a level's INF lines copied, +0F2EA), not a read past the grid"
 provenance = "agent"
@@ -6554,6 +6615,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6747,6 +6809,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -6992,6 +7055,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -7035,6 +7099,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -7071,6 +7136,7 @@ sessions = [
     "questweb",
     "questheart",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7221,6 +7287,8 @@ sessions = [
     "questheart",
     "questheartgive",
     "questheartgive",
+    "questgrove",
+    "questgrove",
 ]
 verdict = "not a bug: +26814 builds a file name in place (the AUTOMAP name around the digits): the name's other characters, not past the digits"
 provenance = "agent"
@@ -7250,7 +7318,10 @@ provenance = "agent"
 at = "ACD.EXE+29671"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
-sessions = ["questlab"]
+sessions = [
+    "questlab",
+    "questgrove",
+]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and here +29612 scans dungeon.txt read into it for its texts' '#' marks"
 provenance = "agent"
 
@@ -7282,6 +7353,7 @@ sessions = [
     "questpalace",
     "questweb",
     "questheartgive",
+    "questgrove",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent:claude-opus-5-5"

@@ -839,6 +839,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   reach your goal. ", then the template's variant (`+1BCAC`, width 50); its line feeds and carriage returns made
   spaces, broken at 50, the breaks carriage returns, one more at its end. `+04ACD` shows it (`+0965E` with flags 7,
   padding 5, in the view's clip) and waits for a key or a button; nothing takes it off, so the tick's screen has it.
+- The staff dungeon's screen (`+29612`, with the location's province): the palette black, its picture (DS:7C74's,
+  the one DS:7C6C has for the province), dungeon.txt's part after as many `#` as the picture's number, its lines
+  centred on x A0h from y 85h, 9 apart, in the teeny font in FFh; the buffer copied and the picture's palette faded
+  in over 12 steps; each poll of its wait draws the pointer kept in the buffer (`+077EC`).
+- Elden Grove (location 20h of Valenwood, (77, 100) on its map): session `questgrove` (from `questheartgive`'s end,
+  by edits at the palace's door out; Shift M, Valenwood, Elden Grove, Travel, the screen's button, in) matches in
+  every field to its end (67 ticks), its screens to the dungeon's first pass (the fog's light).
 - The tick of a journey's Travel ends in the new place's first pass: the presentation draws it as a level entered
   (the pass's records, then the view from the level's start).
 - After Travel the province's map closes and `+32446` puts back the world map's button state but not its table of

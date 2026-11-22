@@ -57,6 +57,9 @@ pub struct Town {
     /// DS:4BD0: `location_kind` as `+00CAD` took it last.
     #[serde(default)]
     pub entered: u8,
+    /// The horizon's pictures (`+231F9`).
+    #[serde(default)]
+    pub horizon: crate::outdoors::Horizon,
     /// DS:0DA8: the climate's row of INFs (0, 4 or 8).
     #[serde(default)]
     pub climate_row: u16,
@@ -133,6 +136,7 @@ impl Default for Town {
             sky_step: 0,
             sky_file: 0,
             entered: 0,
+            horizon: crate::outdoors::Horizon::default(),
             climate_row: 0,
             weather: 0,
             fog: 0,

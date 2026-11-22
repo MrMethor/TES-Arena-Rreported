@@ -416,7 +416,7 @@ impl Arena {
     }
 
     /// DS:C3B0's task, which world_setup set (`+04632`): `world_flags` | 1 for a race 6 or a class C9h (the player's
-    /// record's +4, +5), DS:42B9 0, the music (`+231F9` outdoors, unless `player_state` & 800h; else the palette:
+    /// record's +4, +5), DS:42B9 0, the horizon (`+231F9` outdoors, unless `player_state` & 800h; else the palette:
     /// the presentation's), `minute_start` the clock's count.
     fn dungeon_loaded(&mut self, tick: &Tick) {
         let r = &self.player.record;
@@ -425,7 +425,7 @@ impl Arena {
         }
         let outdoors = self.flags.world2 & 0x200 != 0 || self.flags.world & 4 != 0;
         if self.player.state & 0x800 == 0 && outdoors {
-            unported("the music as a level outdoors is loaded (ACD.EXE+231F9)");
+            self.horizon_made(None);
         } else {
             // +0466E: `pal.col` (DS:1304) to the DAC.
             let name =

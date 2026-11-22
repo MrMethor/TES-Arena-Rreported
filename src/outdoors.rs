@@ -9,8 +9,29 @@
 //! horizon (`+231F9`, its own seed kept and given back) are the presentation's.
 
 use rrc_runtime::original::program;
+use serde::{Deserialize, Serialize};
 
 use crate::{Arena, unported};
+
+/// A picture on the horizon (`+232FA`, DS:42BA's and DS:4396's entries, 6 bytes each): its file, its place (10000
+/// times the sine and the cosine of a drawn angle, each the product's high word doubled) and a cloud's own row (its
+/// header's y, a draw & 3Fh).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct OnHorizon {
+    pub file: String,
+    pub x: i16,
+    pub z: i16,
+    pub row: Option<u16>,
+}
+
+/// The horizon (`+231F9`): the terrain's pictures (DS:42B9 of them), the clouds' (DS:438C), and the light step they
+/// were made again and recoloured by (`+0027A`, through DS:CCC2's tables), none as made by day or at a level's load.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Horizon {
+    pub terrain: Vec<OnHorizon>,
+    pub clouds: Vec<OnHorizon>,
+    pub step: Option<u16>,
+}
 
 const DS: u32 = 0x3BA00;
 /// DS:3D46: dawn's and dusk's light steps (16 words: the light levels' first by the high byte).
@@ -54,6 +75,7 @@ impl Arena {
             // presentation's) and the windows' colour, the palette's 71h, lit.
             if self.town.light_step != 0xA00 {
                 self.town.light_step = 0xA00;
+                self.horizon_lit(0xA00);
                 self.window_colour(WINDOW_LIT);
             }
             return;
@@ -68,6 +90,7 @@ impl Arena {
                 // +004D2: the windows' colour by the step (DS:3D66).
                 let rgb = program().bytes(WINDOW_STEPS + 3 * u32::from(step), 3);
                 self.window_colour([rgb[0], rgb[1], rgb[2]]);
+                self.horizon_lit(v);
                 let first = ((v >> 9) as i16 - 1).max(0) as u16 + (v >> 8);
                 let second = (first as i16 - 1).max(0) as u16;
                 self.sight.light_levels = vec![first, second, second + 2];
@@ -94,23 +117,60 @@ impl Arena {
         self.drawn.push(crate::drawn::Drawn::Colour { index: 0x71, rgb });
     }
 
-    /// `+0033D`: by day, `player_state` & FBFFh, the level's lights none, a town's windows unlit; the horizon
-    /// (`+231F9`) the presentation's.
+    /// `+0033D`: by day, `player_state` & FBFFh, the level's lights none, a town's windows unlit; the horizon made
+    /// again (`+231F9`).
     fn town_day(&mut self) {
         self.player.state &= 0xFBFF;
         self.level.light_count = 0;
-        if self.flags.world2 & 0x200 != 0 {
-            return;
-        }
-        let (width, depth) = self.town_size();
-        let Some(map) = self.map.as_deref_mut() else { return };
-        for row in 0..depth {
-            for cell in map.iter_mut().skip(row * 128).take(width) {
-                if *cell == 0x8000 | u16::from(LIT) {
-                    *cell = 0x8000 | u16::from(UNLIT);
+        if self.flags.world2 & 0x200 == 0 {
+            let (width, depth) = self.town_size();
+            if let Some(map) = self.map.as_deref_mut() {
+                for row in 0..depth {
+                    for cell in map.iter_mut().skip(row * 128).take(width) {
+                        if *cell == 0x8000 | u16::from(LIT) {
+                            *cell = 0x8000 | u16::from(UNLIT);
+                        }
+                    }
                 }
             }
         }
+        self.horizon_made(None);
+    }
+
+    /// `+231F9`: the horizon's pictures made with the place's own seed (DS:91F6 the location's `global` +4 as a
+    /// dword, then put back): the terrain's by the climate (1 or 4 the mountains, mount0NN.img of 11; 3 or 5 the
+    /// desert, desertN.img of 4; else temperate, tempNN.img of 10), 2 to 5 of them; then without weather the seed
+    /// plus `day_cycle` and 7 clouds (cloudNN.img of 17). `step`: as `+0027A` makes them again at a light step.
+    pub(crate) fn horizon_made(&mut self, step: Option<u16>) {
+        let (prefix, count, name) = match self.location.climate {
+            1 | 4 => (6, 0x0B, DS + 0x42DE),
+            3 | 5 => (6, 4, DS + 0x42EB),
+            _ => (4, 0x0A, DS + 0x42F7),
+        };
+        let g = |i: usize| u32::from(self.location.global.get(i).copied().unwrap_or(0));
+        let mut random = crate::random::Random { seed: g(2) | g(3) << 16, ..Default::default() };
+        // +2954A: the Imperial City's palace over the horizon from the third province's places.
+        if self.location.province == 3 && self.flags.world & 4 != 0 {
+            unported("the Imperial City's palace on the horizon (ACD.EXE+2954A, +294B1)");
+        }
+        let terrain_count = (random.word() & 3) + 2;
+        let terrain = horizon_pictures(&mut random, (name, prefix, count), terrain_count, false);
+        let clouds = if self.town.weather == 0 {
+            random.seed = random.seed.wrapping_add(u32::from(self.clock.day_cycle));
+            horizon_pictures(&mut random, (DS + 0x4302, 5, 0x11), 7, true)
+        } else {
+            Vec::new()
+        };
+        self.town.horizon = Horizon { terrain, clouds, step };
+    }
+
+    /// `+0027A`: at a light step, while the horizon has pictures, made again and recoloured by the step.
+    fn horizon_lit(&mut self, step: u16) {
+        let h = &self.town.horizon;
+        if h.terrain.is_empty() && h.clouds.is_empty() {
+            return;
+        }
+        self.horizon_made(Some(step));
     }
 
     /// `+22BCC`: by night, once (`player_state` & 400h): the fog cleared (`+234CA`), `player_state` | 400h and & FDFFh,
@@ -196,8 +256,9 @@ impl Arena {
     /// noon light, or by day with fog (or by night the fog's second flag, `+2352F`), fogged: the light levels 14, 13,
     /// 14, `+23576`, the camera's light 280h and the near lights one, `world_flags` & 7FFFh, `world_flags2` | 20h;
     /// else `world_flags2` & FFDFh and with fog `+234CA`. Not fogged, the sky (`+294B1`, `+233DD`, `+22EE6`) is the
-    /// presentation's. True when fogged here (the rows above the horizon filled, `+2347C`).
-    pub(crate) fn sky_task(&mut self) -> bool {
+    /// presentation's. What it draws: 1 fogged (the rows above the horizon filled, `+2347C`), 2 nothing (the fog's
+    /// second flag, `+2352F`), 0 the horizon (`+2339D`'s rest).
+    pub(crate) fn sky_task(&mut self) -> u8 {
         let t = self.clock.time_of_day;
         let fogged = if self.level.noon_light != 0 {
             true
@@ -206,7 +267,7 @@ impl Arena {
         } else if self.town.fog == 0 {
             if self.town.fog2 != 0 {
                 self.fog_again();
-                return false;
+                return 2;
             }
             false
         } else {
@@ -217,7 +278,7 @@ impl Arena {
             if self.town.fog != 0 {
                 self.fog_cleared();
             }
-            return false;
+            return 0;
         }
         self.sight.light_levels = DARK_LEVELS.to_vec();
         self.fog_on();
@@ -225,7 +286,7 @@ impl Arena {
         self.sight.near_light_count = 1;
         self.flags.world &= 0x7FFF;
         self.flags.world2 |= 0x20;
-        true
+        1
     }
 
     /// `+23576`: the fog put on once (the INF's noon light | 80h, else the fog | 80h): the light levels 14, 13, 14
@@ -303,4 +364,41 @@ impl Arena {
         let name = crate::texts::nth_text(TOWN_SONGS, kind as usize);
         self.music_driver.start_song(name.as_bytes(), self.settings.music_volume);
     }
+}
+
+/// `+232FA`: `n` pictures, each a draw modulo the count (0 the count) written as its number into the name (one digit
+/// at `prefix` below 10, else two), the file read (none: no picture, the draw spent); a cloud's row a draw & 3Fh;
+/// its angle a draw & 1FFh.
+fn horizon_pictures(
+    random: &mut crate::random::Random,
+    (name, prefix, count): (u32, usize, u16),
+    n: u16,
+    cloud: bool,
+) -> Vec<OnHorizon> {
+    let sines = crate::movement::sines();
+    let mut name = crate::to_nul(program().bytes(name, 13)).to_vec();
+    let mut out = Vec::new();
+    for _ in 0..n {
+        let mut k = random.word() % count;
+        if k == 0 {
+            k = count;
+        }
+        let digits = [b'0' + (k / 10) as u8, b'0' + (k % 10) as u8];
+        if count < 10 {
+            if let Some(d) = name.get_mut(prefix) {
+                *d = digits[1];
+            }
+        } else if let Some(d) = name.get_mut(prefix..prefix + 2) {
+            d.copy_from_slice(&digits);
+        }
+        let file = String::from_utf8_lossy(&name).into_owned();
+        if crate::texts::game_file(&file).is_err() {
+            continue;
+        }
+        let row = cloud.then(|| random.word() & 0x3F);
+        let angle = usize::from(random.word() & 0x1FF);
+        let scaled = |s: i16| (((i32::from(s) * 0x2710) >> 16) as i16).wrapping_mul(2);
+        out.push(OnHorizon { file, x: scaled(sines[angle]), z: scaled(sines[angle + 128]), row });
+    }
+    out
 }

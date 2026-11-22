@@ -1162,6 +1162,11 @@ pub fn raw_picture(buffer: &mut [u8], pixels: &[u8], place: (i16, i16), size: (u
     blit_clipped(buffer, pixels, 0, place, (size.0 as i16, size.1 as i16), &clip);
 }
 
+/// `+05A6A` in a clip: a raw picture's `size` pixels at `place`, colour 0 left out.
+pub fn raw_clipped(buffer: &mut [u8], pixels: &[u8], place: (i16, i16), size: (u16, u16), clip: &Clip) {
+    blit_clipped(buffer, pixels, 0, place, (size.0 as i16, size.1 as i16), clip);
+}
+
 /// `+2768F`'s: a CIF's `n`-th IMG with its place set to (x, y) less half its size, drawn by its flags (`+05828`).
 pub fn centred(buffer: &mut [u8], file: &str, n: u8, (x, y): (u16, u16)) {
     let Some(img) = nth_face(file, n) else {
