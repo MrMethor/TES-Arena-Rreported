@@ -1,0 +1,68 @@
+description = "Selene's Web's second level, by its way down, and the heart's island (roadmap phase 10)"
+inputs = "questheart.inputs"
+seconds = 944.0
+
+[from]
+session = "questweb"
+tick = 65
+cycle = 7469084894
+
+[trace]
+hash = "6082cfdaad1b24a8b990713045a9cb891ff74e0af5bce538c23c16ed1eac1ecf"
+run = "f1834781d892860ea88f2fc4355332b111cd7158a5c35b1aadee0caba531137f"
+ticks = 32
+clockwork = "0.1.0"
+memory = "5e7b3ef449dd8da147001f5a1353a191926f2713e8e6c060e0e9d535829e449e"
+identity = "a11ebb78c8b2a5279655e3b844fdbd83aa833d37a1895e74280010bf8703c2a2"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the way down (texture 1Bh) at (51, 35), from (51, 34) facing it"
+
+[edit.value]
+x = 6592
+y = 4416
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the way down (texture 1Bh) at (51, 35), from (51, 34) facing it"
+
+[edit.value]
+x = 6592
+y = 4416
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, +y"
+value = 0
+
+[[edit]]
+tick = 25
+at = "player_position"
+note = "a scenario: on the heart's island inside the lava (its room's door at (31, 40)), at (29, 38), two cells north of the heart (29, 40)"
+
+[edit.value]
+x = 3776
+y = 4928
+z = 60
+
+[[edit]]
+tick = 25
+at = "moved_position"
+note = "a scenario: on the heart's island inside the lava (its room's door at (31, 40)), at (29, 38), two cells north of the heart (29, 40)"
+
+[edit.value]
+x = 3776
+y = 4928
+z = 60
+
+[[edit]]
+tick = 25
+at = "player_angle"
+note = "a scenario: facing the heart, +y"
+value = 0

@@ -1,0 +1,17 @@
+# From questpalace's end (tick 60: Queen Ulandra's favour taken, Selene's Web marked), by edits at the palace's door
+# out (23, 40), facing it: a click on it goes out into Eldenroot; Shift M, the world map; Valenwood's region
+# (130, 145); Selene's Web (206, 110) clicked, its days' box answered; Travel: the favour's dungeon's screen
+# (+29612) until a click in its button; then the dungeon entered. Roadmap phase 10.
+898000:{mouse 320 70 0}
+898500:{click 320 70}
+908000:{keydown lshift}
+908100:{keydown m}
+908400:{keyup m}
+908500:{keyup lshift}
+911000:{click 260 145}
+915000:{mouse 412 110 0}
+916000:{click 412 110}
+919000:{click 206 120}
+922000:{click 124 181}
+927000:{mouse 580 189 0}
+928000:{click 580 189}

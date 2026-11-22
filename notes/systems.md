@@ -1026,3 +1026,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   region (130, 145), Eldenroot (196, 98), Travel; by night, so by edits the same day's 10:00 before the palace's
   door; inside, by edits two cells before the ruler's flat (23, 20), clicked; the pages answered by Space, Y)
   matches in every field to its end (60 ticks): Queen Ulandra's step, Selene's Web.
+- Selene's Web (location 33 of Valenwood, (206, 110) on its map; 40642738.mif, two levels): session `questweb` (from
+  `questpalace`'s end, by edits at the palace's door out (23, 40), out; Shift M, Valenwood, Selene's Web, Travel, its
+  screen's button) and `questheart` (by edits before its way down, texture 1Bh at (51, 35) from (51, 34); down to its
+  second level; then on the heart's island) match in every field to their ends. The heart (flat 51h, `flat_kinds[13]`)
+  is at (29, 40) on an island of floor below EC00h inside a ring of lava (28..31, 37..43); from (29, 38) a click at
+  y 104 or 62 picked nothing: where it shows is to find (the view buffer at the tick has the hands over it).
