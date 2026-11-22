@@ -14,6 +14,7 @@ const PAGE: usize = 0x10000;
 pub const TABLES: u16 = 0xF000;
 /// The light tables' file (DS:1A6D, `normal.lgt`), which +00B89 reads before the first pass: 13 tables.
 const LIGHT_TABLES: u32 = 0x3D46D;
+const FOG_TABLES: u32 = 0x3D478;
 const LIGHT_TABLE_COUNT: usize = 13;
 
 /// What `+0EC03` reads in an INF's lines that the view draws with, in order (`+0F1DE`: blanks before a line
@@ -85,9 +86,10 @@ fn columns(rows: &[u8]) -> Vec<u8> {
 /// before left it), turned (`+0B15B`), 15 a page; and in each page the light tables (`+0B174`): NORMAL.LGT's
 /// 13, then 3 all of `dark` (DS:C3C6). With `world_flags2` & 400h the loader reloads only the textures a
 /// table marks; those it doesn't keep what EMS held, which no map cell shows.
-pub fn pages(inf: &[u8], dark: u8) -> Textures {
-    let lgt = program().bytes(LIGHT_TABLES, 13);
-    let lgt = name(lgt);
+pub fn pages(inf: &[u8], dark: u8, fog: bool) -> Textures {
+    // A level's load reads NORMAL.LGT (`+00997`'s `+00B89`) before its pages copy their tables; the fog's
+    // FOG.LGT (`+23576`) comes after and remakes the flats' block alone (`+0AAA2`).
+    let lgt = light_file(false);
     let tables = game_file(&lgt).unwrap_or_else(|e| panic!("the light tables: {e}"));
     let mut textures = Vec::new();
     let mut buffer = vec![0u8; TEXTURE];
@@ -140,7 +142,7 @@ pub fn pages(inf: &[u8], dark: u8) -> Textures {
         ceiling,
         ceiling_drawn,
         flats: flats(inf),
-        sprite_lights: sprite_lights(dark),
+        sprite_lights: sprite_lights(dark, fog),
     }
 }
 
@@ -196,10 +198,16 @@ pub fn flats(inf: &[u8]) -> Vec<Flat> {
     flats
 }
 
+/// The light tables' file the buffer at 3AAC:0240 holds: NORMAL.LGT (DS:1A6D, `+00B89` as a level is loaded,
+/// `+234CA` as the fog clears), or FOG.LGT (DS:1A78) once the fog put on read it (`+23576`).
+fn light_file(fog: bool) -> String {
+    name(program().bytes(if fog { FOG_TABLES } else { LIGHT_TABLES }, 13))
+}
+
 /// The light tables the flats are drawn through (DS:CCC2's block, `+0AAA2`): NORMAL.LGT's 13, then a 14th
 /// of 16 zeros and `dark` (DS:C3C6).
-pub fn sprite_lights(dark: u8) -> Vec<u8> {
-    let lgt = name(program().bytes(LIGHT_TABLES, 13));
+pub fn sprite_lights(dark: u8, fog: bool) -> Vec<u8> {
+    let lgt = light_file(fog);
     let mut block = game_file(&lgt).unwrap_or_else(|e| panic!("the light tables: {e}"));
     block.resize(LIGHT_TABLE_COUNT * 256, 0);
     block.extend(std::iter::repeat_n(0, 16).chain(std::iter::repeat_n(dark, 240)));

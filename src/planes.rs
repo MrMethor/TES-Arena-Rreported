@@ -55,6 +55,8 @@ pub struct Planes<'a> {
     pub floor_limit: u16,
     pub page: &'a [u8],
     pub ceiling: u16,
+    /// Outdoors, the sky's dither (`+22C81`: 100 rows of 8 bytes).
+    pub sky: Option<&'a [u8]>,
 }
 
 impl Planes<'_> {
@@ -177,9 +179,23 @@ impl Planes<'_> {
             ),
             Background::Nothing => {}
         }
-        if flags & 4 != 0 {
-            crate::unported("the floor half outdoors (world_flags & 4, +0D502)");
-            return false;
+        let outdoors = flags & 4 != 0;
+        if outdoors {
+            // +0D502: unless `world_flags2` & 20h (fogged), the sky's rows (`+0DF2F`) and its sun and moons
+            // (`+0E41A`); then DS:CD1A's task (`+0A8EF`: the sky's horizon and the fog, `outdoors::sky_task`).
+            if self.flags2 & 0x20 == 0 {
+                if let Some(sky) = self.sky {
+                    self.sky_rows(buffer, sky);
+                }
+                crate::unported("the sun and the moons in the sky (ACD.EXE+0E41A)");
+            }
+            if self.flags2 & 0x20 != 0 {
+                // +2347C, fogged: the rows above the horizon (0, 0 and 140h wide, within the clip), the fog's colour
+                // (DS:C3C7, `+09A6E`).
+                fill(buffer, clip.left, clip.top, clip.right, horizon - 1, self.ceiling_fill);
+            } else {
+                crate::unported("the sky's horizon (ACD.EXE+0A8EF: +2339D's +294B1, +233DD, +22EE6)");
+            }
         }
         if flags & 0x4000 != 0 {
             fill(
@@ -200,10 +216,34 @@ impl Planes<'_> {
             );
             return false;
         }
-        if self.eye.z < 0 {
+        // +0D52E: indoors, the half above dark with the camera under the floor (`+0DFA2`).
+        if !outdoors && self.eye.z < 0 {
             fill(buffer, clip.left, clip.top, clip.right, horizon, self.dark);
         }
         true
+    }
+
+    /// `+0DF2F`: the sky's rows, from the clip's top to the horizon, each its row of the dither (the last the
+    /// dither's 100th; 8 bytes, two dwords) repeated over the clip's width in whole 8s (the routine DS:CD8A made,
+    /// ended after (right - left + 7) >> 3 of them).
+    fn sky_rows(&self, buffer: &mut [u8], sky: &[u8]) {
+        let (clip, horizon) = (self.clip, self.projection.horizon);
+        let rows = horizon.wrapping_sub(clip.top);
+        if rows <= 0 {
+            // With none, the original's `loop` would run 65536 times.
+            return;
+        }
+        let chunks = (clip.right.wrapping_sub(clip.left) as u16).wrapping_add(7) >> 3;
+        for r in 0..rows {
+            let at = usize::from(100u16.wrapping_sub(rows as u16).wrapping_add(r as u16).wrapping_mul(8));
+            let Some(pattern) = sky.get(at..at + 8) else { continue };
+            let row = (clip.top + r) as usize * WIDTH + clip.left.max(0) as usize;
+            for k in 0..usize::from(chunks) {
+                if let Some(to) = buffer.get_mut(row + 8 * k..row + 8 * k + 8) {
+                    to.copy_from_slice(pattern);
+                }
+            }
+        }
     }
 
     /// The floor's rows (+0D5BB) with the camera over it, after the cells' walk: they cover what it drew but

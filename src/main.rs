@@ -1025,6 +1025,8 @@ impl Arena {
         if self.flags.world & 0x40 == 0 && self.flags.world & 4 != 0 {
             self.sky_task();
         }
+        // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
+        self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
         let camera = view::Camera {
             x: view.0 as i16,
             z: self.player.position.z,
@@ -1736,7 +1738,6 @@ impl Arena {
         // due at input_frame's end, every pass a turn doesn't build them first.
         self.level.tables.drawn = self.level.tables.built;
         self.level.tables.due = true;
-        self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
         self.view_walks((x, y), tick);
         self.view_walls = Some(self.view.moving_walls.clone());
         // move_player (ACD.EXE+0F57C), on a copy of the position that world_loop copies back.
@@ -2953,6 +2954,10 @@ struct Scene<'a> {
     moving_walls: &'a [u16],
     /// The view's shift as it is copied to the screen (`view_shift`).
     view_shift: i16,
+    /// `time_of_day`: the sky's dither outdoors.
+    time_of_day: u16,
+    /// The fog put on read FOG.LGT (DS:0F81 or the INF's noon light | 80h, `+23576`).
+    fog_tables: bool,
     /// What the view's walks began with (the last pass's last side).
     side_start: view::Side,
     /// The cell's message, when the pass showed it.
@@ -3217,6 +3222,8 @@ impl rrc_runtime::present::Shows for Arena {
             moving_lights: &self.seen.moving_lights,
             moving_walls: self.view_walls.as_deref().unwrap_or(&self.view.moving_walls),
             view_shift: self.shake.shift,
+            time_of_day: self.clock.time_of_day,
+            fog_tables: self.town.fog & 0x80 != 0 || self.level.noon_light & 0x80 != 0,
             side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
             status: self.status_shown,
@@ -3335,6 +3342,9 @@ struct Screen {
     /// (`water_frame`, 0 to 4).
     animations: [Option<Vec<u8>>; 2],
     water_frame: u8,
+    /// The sky's rows outdoors (`+22C81`: dither.img before noon, dither2.img after; 100 rows of 8 bytes), read when
+    /// first shown.
+    dithers: [Option<Vec<u8>>; 2],
     /// The near face's first placed column's depth (DS:BAAA), which a face with none placed reuses.
     near_depth: i16,
     compass: Option<interface::Compass>,
@@ -3580,14 +3590,13 @@ impl Screen {
         // The animation is the one `liquid_seen` picks as the pass begins (+0A483).
         let liquid = scene.view_liquid.unwrap_or(liquid);
         let level = scene.level;
-        if self
-            .textures
-            .as_ref()
-            .is_none_or(|(mif, _)| mif != level.inf_key())
-        {
+        // The light tables are the file `+23576` read with the fog put on, until a level's load reads NORMAL.LGT.
+        let mut key = level.inf_key().to_vec();
+        key.push(u8::from(scene.fog_tables));
+        if self.textures.as_ref().is_none_or(|(k, _)| *k != key) {
             let inf = texts::level_inf(level.inf_key());
             let dark = scene.sight.dark.first().copied().unwrap_or(0);
-            self.textures = Some((level.inf_key().to_vec(), textures::pages(&inf, dark)));
+            self.textures = Some((key, textures::pages(&inf, dark, scene.fog_tables)));
         }
         let Some((_, textures)) = &self.textures else {
             return;
@@ -3625,6 +3634,18 @@ impl Screen {
             let at = usize::from(self.water_frame) * textures::FRAME;
             planes::Background::Picture(animation.get(at..).unwrap_or(&[]))
         };
+        // +22C81 (light_by_hour's, outdoors): the sky's dither by the time, before noon dither.img, else dither2.img.
+        let sky = if world & 4 != 0 {
+            let later = usize::from(scene.time_of_day >= 0x200);
+            let name = if later == 1 { "DITHER2.IMG" } else { "DITHER.IMG" };
+            Some(
+                self.dithers[later]
+                    .get_or_insert_with(|| texts::game_file(name).unwrap_or_else(|e| panic!("the sky's dither: {e}")))
+                    .clone(),
+            )
+        } else {
+            None
+        };
         // +0DD85: the lights at DS:C3DE, then the moving ones (DS:BBCC).
         let lights_at: Vec<_> = eye
             .lights
@@ -3658,6 +3679,7 @@ impl Screen {
             floor_limit: level.floor_limit,
             page: pages.first().map_or(&[][..], Vec::as_slice),
             ceiling: textures.ceiling,
+            sky: sky.as_deref(),
         };
         let painter = view::Painter {
             buffer: &mut self.buffer,

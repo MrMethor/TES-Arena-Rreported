@@ -491,3 +491,24 @@ pass goes on to `floor_step`, which puts the height back to `floor_target` and b
 ### Left to draw
 
 What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' src/view.rs src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.
+
+## Outdoors (2026-11-22; `src/planes.rs`, `src/main.rs`)
+
+- The floor's half outdoors (`+0D4B4` with `world_flags` & 4): its background (`+0DEA8`: the water picture with a
+  liquid seen, else the dark fill), then unless `world_flags2` & 20h the sky's rows (`+0DF2F`: from the clip's top
+  to the horizon, each row the dither's (100 rows of 8 bytes, the last row the 100th) repeated over the clip's
+  width in whole 8s by a routine DS:CD8A made) and the sun and moons (`+0E41A`, not ported); then DS:CD1A's task
+  (`+0A8EF`: `outdoors::sky_task`); fogged (`+2347C`) the rows above the horizon filled with the fog's colour
+  (DS:C3C7); not fogged its horizon (`+294B1`, `+233DD`, `+22EE6`, not ported). Then as indoors from `+0D531`,
+  without `+0DFA2`: the cells' walk and the floor's rows (the ground).
+- The dither: `light_by_hour`'s `+22C81` reads dither.img before noon (`time_of_day` below 200h), dither2.img after
+  (the files raw, 800 bytes), and sets eight of the palette's colours from 1 by the hour (DS:43C0's table, not
+  ported).
+- The fog's light (camera light 280h, levels 14, 13, 14) is set in the floor's half, before the walls are drawn:
+  the view's light is taken after the sky task. With the fog put on `+23576` reads fog.lgt into the light tables'
+  buffer and remakes the flats' block (`+0AAA2`); the pages keep the tables they copied at the level's load
+  (normal.lgt, `+00997`).
+- Not yet: the second layer of walls outdoors (`+0C9FF`'s second `+0CB20` with BP 0D22Bh, MAP2, its faces by
+  `+0D22B` from DS:D73F and D740; drawn in the walls' walk, which sets `world_flags` | 20h), the sun and moons, the
+  horizon, the sky's palette by the hour; the walls' light outdoors in fog is one level darker than the
+  original's in the port.
