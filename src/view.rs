@@ -130,6 +130,8 @@ pub struct Column {
     pub column: u16,
     pub light: u16,
     pub height: u16,
+    /// DS:BB04: the texture repeated so many times over the column's rows (`+0B96E`), 0 none (`+0B835`).
+    pub repeat: u16,
 }
 
 /// How a column is drawn: colour 0 left out (DS:BA7F), unlit (`world_flags` & 8000h).
@@ -154,6 +156,9 @@ pub fn column(
     let rows = c.bottom.wrapping_sub(c.top) as u16;
     if rows == 0 {
         return true;
+    }
+    if c.repeat != 0 {
+        return tiled_column(buffer, texture, c, clip, how, dither, rows);
     }
     let step = ((u32::from(c.height) << 16) / u32::from(rows)) as u32;
     let mut v = u32::from(c.start) << 16;
@@ -194,6 +199,55 @@ pub fn column(
             std::mem::swap(&mut light, &mut dither.other);
         }
         v = v.wrapping_add(step);
+        at = at.wrapping_add(WIDTH as u16);
+    }
+    false
+}
+
+/// `+0B96E` (`+0AB37`'s with DS:BB04 set): as `column`, the texture's height times the repeats (a 16-bit product)
+/// over the column's rows, from the texture's first row at the face's top, each row's texel the row & (height - 1)
+/// from the column's offset (SI, without CS:AAA0), the light tables taken relative to it (BX, DS:BAE6 and BAE8 less
+/// SI: the same tables while SI is a multiple of 16, as a texture's columns are).
+fn tiled_column(
+    buffer: &mut [u8],
+    texture: &Segment,
+    c: &Column,
+    clip: &Clip,
+    how: Drawing,
+    dither: &mut Dither,
+    rows: u16,
+) -> bool {
+    let product = c.height.wrapping_mul(c.repeat);
+    let step = (u32::from(product) << 16) / u32::from(rows);
+    let mut frac = 0u32;
+    let mut top = c.top;
+    if top < clip.top {
+        frac = step.wrapping_mul(u32::from(clip.top.wrapping_sub(top) as u16));
+        top = clip.top;
+    }
+    let bottom = c.bottom.min(clip.bottom);
+    let count = bottom.wrapping_sub(top);
+    if count <= 0 {
+        return false;
+    }
+    let mut light = c.light;
+    if (c.x ^ top) & 1 != 0 {
+        std::mem::swap(&mut light, &mut dither.other);
+    }
+    let mask = c.height.wrapping_sub(1);
+    let mut at = (c.x as u16).wrapping_add((top as u16).wrapping_mul(WIDTH as u16));
+    for _ in 0..count {
+        let texel = texture.at(c.start.wrapping_add(((frac >> 16) as u16) & mask));
+        if !(how.transparent && texel == 0) {
+            let colour = if how.unlit { texel } else { texture.at(light.wrapping_add(u16::from(texel))) };
+            if let Some(p) = buffer.get_mut(usize::from(at)) {
+                *p = colour;
+            }
+        }
+        if !how.unlit {
+            std::mem::swap(&mut light, &mut dither.other);
+        }
+        frac = frac.wrapping_add(step);
         at = at.wrapping_add(WIDTH as u16);
     }
     false
@@ -544,6 +598,8 @@ impl Projection {
 pub struct Placing {
     pub height: u16,
     pub row: u16,
+    /// DS:BB04: the texture repeated so many times up the face (a second layer's wall, `+0B96E`), 0 none.
+    pub repeat: u16,
 }
 
 /// The light along a face: its level (8.8, A85E) and how far it goes over the face (BA98), the dither's
@@ -720,6 +776,7 @@ pub fn near_face(
             column: placing.row,
             light: table_light,
             height: placing.height,
+            repeat: placing.repeat,
         };
         column(buffer, texture, &c, clip, how, dither);
         if !how.unlit {
@@ -980,6 +1037,7 @@ impl Painter<'_> {
                         column: placing.row,
                         light,
                         height: placing.height,
+                        repeat: placing.repeat,
                     };
                     let mut dither = Dither { other: light };
                     if column(self.buffer, &texture, &c, &self.clip, how, &mut dither) {
@@ -1268,6 +1326,7 @@ const SIDES: u32 = 0x4914A;
 const PLACED: Placing = Placing {
     height: 0x40,
     row: 0,
+    repeat: 0,
 };
 /// The page frame's segment's high byte (DS:9031: the frame is at E000h).
 const PAGE_FRAME_HIGH: u8 = 0xE0;
@@ -1285,6 +1344,8 @@ const CAP_NEAR: u32 = 0x4A2EC;
 /// (`view_distance`), `world_flags` and `world_flags2`.
 pub struct Cells<'a> {
     pub map: &'a [u16],
+    /// MAP2: a town's second layer (its upper storeys), none elsewhere.
+    pub map2: &'a [u16],
     pub floor: &'a [u16],
     pub width: u16,
     pub height: u16,
@@ -1303,6 +1364,11 @@ pub struct Cells<'a> {
 }
 
 impl Cells<'_> {
+    /// MAP2's word at a byte offset.
+    pub fn word2(&self, at: u16) -> u16 {
+        self.map2.get(usize::from(at / 2)).copied().unwrap_or(0)
+    }
+
     /// The map's word at a byte offset in its segment ((y << 8) + 2x).
     fn word(&self, at: u16) -> u16 {
         self.map.get(usize::from(at / 2)).copied().unwrap_or(0)
@@ -1585,8 +1651,15 @@ impl<'a, 'b> Walk<'a, 'b> {
         let at = (y << 8).wrapping_add(x << 1);
         (self.top, self.bottom) = self.heights();
         self.walls_of(at);
+        // +0CA7B, outdoors: the second layer (MAP2, `world_flags2` | 4), its sides (`+0CB20` with BP 0D22Bh: only
+        // in the walls' walk, `world_flags` & 20h); the heights the face routine sets (`+0D22B`).
         if self.cells.flags & 4 != 0 {
-            crate::unported("the second layer's walls (world_flags & 4, +0CA7B)");
+            self.cells.flags2 |= 4;
+            (self.top, self.bottom) = (-199, -99);
+            if self.cells.flags & 0x20 != 0 {
+                self.upper_walls_of(at);
+            }
+            self.cells.flags2 &= !4;
         }
         let floor = self
             .cells
@@ -1666,6 +1739,56 @@ impl<'a, 'b> Walk<'a, 'b> {
         }
     }
 
+    /// `+0CB20` for the second layer: with a MAP2 word, its sides towards the camera as the first layer's, the
+    /// second unless the first was its only (no caps: its top is never under the camera).
+    fn upper_walls_of(&mut self, at: u16) {
+        self.cap = 10000;
+        if self.cells.word2(at) == 0 {
+            return;
+        }
+        let (side, step) = if self.cell.1 < self.camera_cell.1 { (2, 0x100) } else { (0, 0xFF00) };
+        self.handled = 0;
+        self.side(at, step, side);
+        if self.handled != 1 {
+            let (side, step) = if self.cell.0 < self.camera_cell.0 { (1, 2) } else { (3, 0xFFFE) };
+            self.side(at, step, side);
+        }
+    }
+
+    /// `+0CC76`, a side in the second layer: none without a MAP2 word; its storeys (bits 7 and 15: 0 to 3) and the
+    /// neighbour's (towards the camera): one as tall or taller hides it, else it shows above the neighbour's; its
+    /// texture the low byte's & 3Fh (with bits 6 or 7, `fading_cell`); `+0D22B`: its bottom 99 per storey under it
+    /// up, its top 99 per storey of it more, the texture repeated once a storey (DS:BB04), then `+0D27A`.
+    fn upper_side(&mut self, at: u16, step: u16, side: u16) {
+        let word = self.cells.word2(at);
+        if word == 0 {
+            return;
+        }
+        let storeys = |w: u16| (((w >> 7) & 1) | (((w >> 15) & 1) << 1)) as u8;
+        let mine = storeys(word);
+        let (mut under, mut count) = (0u8, mine);
+        let next = self.cells.word2(at.wrapping_add(step));
+        if next != 0 {
+            let theirs = storeys(next);
+            under = theirs.wrapping_add(1);
+            if theirs >= mine {
+                return;
+            }
+            count = mine - theirs - 1;
+        }
+        let lo = word as u8;
+        if lo & 0xC0 != 0 {
+            self.fading_cell();
+        }
+        let repeat = u16::from(count) + 1;
+        let bottom = (-99i16).wrapping_mul(i16::from(under)).wrapping_sub(99);
+        self.top = bottom.wrapping_sub(99i16.wrapping_mul(repeat as i16));
+        self.bottom = bottom;
+        self.placing = Placing { repeat, ..PLACED };
+        self.quad(lo & 0x3F, side);
+        self.placing = PLACED;
+    }
+
     /// `+0CB20` (the first layer's): a cell's sides towards the camera, north or south (2, +100h when the
     /// cell is north of the camera's), then, unless the first was its only, east or west (1, +2 when it is
     /// east of it); a cell's top seen from above.
@@ -1713,8 +1836,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         (self.direction, self.kind) = (0, 0);
         self.side_at = at;
         if self.cells.flags2 & 4 != 0 {
-            crate::unported("a side in the second layer (world_flags2 & 4, +0CC76)");
-            return;
+            return self.upper_side(at, step, side);
         }
         let word = self.word(at);
         let next = self.word(at.wrapping_add(step));
@@ -1989,6 +2111,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         self.placing = Placing {
             height,
             row: 0x40u16.wrapping_sub(height.wrapping_add(offset)),
+            repeat: 0,
         };
         (self.box_bottom, self.box_top) = (bottom, top);
         (self.top, self.bottom) = (top.wrapping_neg(), bottom.wrapping_neg());
@@ -2544,6 +2667,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_repeated_column_tiles_its_texture() {
+        // A texture column of 4 texels 1, 2, 3, 4 at offset 0 drawn twice over 8 rows, unlit.
+        let mut bytes = vec![0u8; 0x1000];
+        bytes[..4].copy_from_slice(&[1, 2, 3, 4]);
+        let texture = Segment { bytes: &bytes };
+        let mut buffer = vec![0u8; WIDTH * 10];
+        let clip = Clip { left: 0, top: 0, right: 319, bottom: 9 };
+        let c = Column { x: 0, top: 0, bottom: 8, start: 0, column: 0, light: 0, height: 4, repeat: 2 };
+        let how = Drawing { transparent: false, unlit: true };
+        column(&mut buffer, &texture, &c, &clip, how, &mut Dither::default());
+        let drawn: Vec<u8> = (0..8).map(|r| buffer[r * WIDTH]).collect();
+        assert_eq!(drawn, [1, 2, 3, 4, 1, 2, 3, 4]);
+    }
+
+    #[test]
     fn a_quad_behind_the_near_plane_is_cut_there() {
         // Its first corner 10 behind the plane, its second 10 in front, 20 to the right: cut at lateral 10,
         // pushed out to 35, leaving 15 of the 20: 48/64 of the texture, its end.
@@ -2803,6 +2941,7 @@ mod tests {
             column: 0,
             light: 0x100,
             height: 4,
+            repeat: 0,
         };
         let mut dither = Dither { other: 0x200 };
         assert!(!column(

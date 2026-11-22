@@ -508,7 +508,11 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   the view's light is taken after the sky task. With the fog put on `+23576` reads fog.lgt into the light tables'
   buffer and remakes the flats' block (`+0AAA2`); the pages keep the tables they copied at the level's load
   (normal.lgt, `+00997`).
-- Not yet: the second layer of walls outdoors (`+0C9FF`'s second `+0CB20` with BP 0D22Bh, MAP2, its faces by
-  `+0D22B` from DS:D73F and D740; drawn in the walls' walk, which sets `world_flags` | 20h), the sun and moons, the
-  horizon, the sky's palette by the hour; the walls' light outdoors in fog is one level darker than the
-  original's in the port.
+- The second layer outdoors (`+0C9FF`'s second `+0CB20`, BP 0D22Bh, MAP2, `world_flags2` | 4): only in the walls'
+  walk (which sets `world_flags` | 20h); a side (`+0CC76`) only with a MAP2 word, its storeys its bits 7 and 15 (0
+  to 3), hidden by a neighbour as tall, else shown above the neighbour's; `+0D22B` sets its bottom -99 a storey
+  under it and its top 99 a storey of it higher, the texture repeated once a storey (DS:BB04), so `+0AB37` draws
+  its columns with `+0B96E` (the texture's row & (height - 1), the light tables relative to the column's offset).
+  The logic's walk walks it too (its faces can be the faced cell).
+- Not yet: the sun and moons, the horizon, the sky's palette by the hour; the walls' light outdoors in fog is one
+  level darker in the port than the original's.

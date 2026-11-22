@@ -1151,7 +1151,7 @@ impl Arena {
             near_depth: &mut near_depth,
             paint: false,
         };
-        let cells = view_cells(map, floor, level, &self.sight, &self.flags);
+        let cells = view_cells(map, self.map2.as_deref().unwrap_or(&[]), floor, level, &self.sight, &self.flags);
         let mut walk = view::Walk::new(
             cells,
             eye(
@@ -1704,6 +1704,7 @@ impl Arena {
         // The view's walks: the liquid they pass over (+0CAB6), which the logic reads too.
         let cells = view::Cells {
             map: self.map.as_deref().unwrap_or(&[]),
+            map2: self.map2.as_deref().unwrap_or(&[]),
             floor: self.floor.as_deref().unwrap_or(&[]),
             width: header_word(&self.level, 21),
             height: header_word(&self.level, 23),
@@ -2910,6 +2911,8 @@ struct Scene<'a> {
     /// The planes' tables' height and angle the view is drawn from.
     tables: Option<(i16, u16)>,
     map: std::borrow::Cow<'a, [u16]>,
+    /// MAP2, a town's second layer.
+    map2: &'a [u16],
     floor: std::borrow::Cow<'a, [u16]>,
     level: &'a Level,
     /// The town's climate's row and its weather: the people's pictures (`+017F9`).
@@ -3109,6 +3112,7 @@ fn eye(
 /// and the world's flags.
 fn view_cells<'a>(
     map: &'a [u16],
+    map2: &'a [u16],
     floor: &'a [u16],
     level: &'a Level,
     sight: &Sight,
@@ -3116,6 +3120,7 @@ fn view_cells<'a>(
 ) -> view::Cells<'a> {
     view::Cells {
         map,
+        map2,
         floor,
         width: header_word(level, 21),
         height: header_word(level, 23),
@@ -3170,6 +3175,7 @@ impl rrc_runtime::present::Shows for Arena {
             angle: self.player.angle,
         };
         Scene {
+            map2: self.map2.as_deref().unwrap_or(&[]),
             people: (self.town.climate_row, self.town.weather),
             // While the sheet or a level-up shows, the level is written away (+0A611): the view its opening pass drew had it.
             map: as_seen(
@@ -3613,7 +3619,7 @@ impl Screen {
         let eye = eye(level, &lit, scene.flags, scene.moving_lights, camera);
         let unlit = eye.unlit;
         let levels = |i: usize| lit.light_levels.get(i).copied().unwrap_or(0);
-        let cells = view_cells(&scene.map, &scene.floor, level, scene.sight, scene.flags);
+        let cells = view_cells(&scene.map, scene.map2, &scene.floor, level, scene.sight, scene.flags);
         if self.buffer.len() < view::WIDTH * 200 {
             self.buffer.resize(view::WIDTH * 200, 0);
         }
