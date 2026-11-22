@@ -87,6 +87,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   inside a building while no service runs. `offer`, `room` and `jobdone` joined the scope.
 - Done (2026-11-22): the third piece's palace step (`questpalace`: to Eldenroot by the world map, its palace door on
   the north wall, the queen, the step's pages and Y; notes/systems.md, "The palace").
+- Done (2026-11-22, later): the towns' view outdoors (`notes/view.md`, "Outdoors": the ground, the sky's rows and
+  colours, the fog's fill and colour, the second layer of walls); the equipment store's set-up runs the jobs done
+  (`+1A85E`). The towns' frames still differ by the walls' light in fog (one level in the port; the original lights
+  shop's faces at level 13 yet draws them textured: the stepper `+0AE59` and its tables to read) and the upper
+  walls' texels.
+- The palaces' jobs (read, not ported): `+1ACF2` makes one in the first free palace record by a draw below 20 under
+  the player's level (DS:01AA), its kind drawn below 7 but 2, its handler DS:6CC4's (code segment 2194h, base
+  11940h: kind 0 `+1ADF7`, 1 `+1B20D`, 3 `+1B03E`, 4 `+1B131`, 5 `+1B0C6`, 6 `+1B189`), each a few helpers
+  (`+1AE51` picks a place in the province, `+123FB`, makes its town's lists, `+15803`, and a building there;
+  `+1B570` its time by the path, `+1B534`). Porting needs `+15803` for any location of the province.
 - Next (2026-11-22): Selene's Web (the favour's dungeon) and its jewel; the palace's jobs (`+1A8BB`, `+1ADA2`); a kind 1 job (an item fetched: its
   first visit, then back); another town's job done (DS:0F3E, DS:8A56); the town's frames (the sky's rows
   `+0DF2F` from a light table `light_by_hour` reads, the second layer `+0C9FF`); what `player_state` 8000h and `player_flags` 100h bring after the piece (the next vision at a

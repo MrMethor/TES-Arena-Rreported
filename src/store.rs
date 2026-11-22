@@ -248,7 +248,7 @@ impl Arena {
             self.store_closed();
             return false;
         }
-        self.store_opened();
+        self.store_opened(tick);
         self.mouse.update(&mut self.movement.buttons, tick);
         if !self.open_choice(tick, &menu_box()) {
             self.store_closed();
@@ -257,13 +257,14 @@ impl Arena {
         !self.store_menu_poll(tick, true)
     }
 
-    /// `+21343`: the stock's lists emptied (`+2171D`), the keeper's picture and greeting (`+164A0`, `+1653F`: the
-    /// presentation's), the jobs' check (`+1A85E`: DS:0AB0 0, then counted down past its first, quests not ported),
+    /// `+21343`: the stock's lists emptied (`+2171D`), the keeper's picture and the store's name ("%en " filled,
+    /// `+2DA2A`, which sets the name's seeds; `+164A0`, `+1653F`: the presentation's), the jobs done here (`+1A85E`),
     /// DS:13C9 1 on the service's holiday (`+1638A`) else FFh, and the stock: read back from its file (`eq` and the
     /// door's place, in the running files' folder) when made less than a day before, else drawn with the door's place
     /// as the seed (the game's seed kept): not ported yet.
-    fn store_opened(&mut self) {
-        unported("the store's greeting and jobs (ACD.EXE+1A85E: +1A8D9, +1A9F9)");
+    fn store_opened(&mut self, tick: &Tick) {
+        let _ = self.codes_filled(tick, b"%en ", &crate::codes::Codes::default());
+        self.jobs_at_set_up(tick);
         let holiday = crate::places::holiday(self.clock.minutes).is_some_and(|h| {
             let entry = rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h), 1);
             entry[0] == EQUIPMENT

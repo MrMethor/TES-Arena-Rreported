@@ -227,7 +227,7 @@ impl Arena {
         self.boxed_message(tick, text, look);
     }
 
-    /// `+1A85E` at a temple's or a mages' guild's set-up: DS:0AB0 0; unless `player_state` & 4000h, the jobs done
+    /// `+1A85E` at a temple's, a mages' guild's or an equipment store's set-up: DS:0AB0 0; unless `player_state` & 4000h, the jobs done
     /// here (`+1A8D9`), then `+1A9F9` once: the last queued, a job done's text (its key negated back, `+1B5D6`).
     pub(crate) fn jobs_at_set_up(&mut self, tick: &Tick) {
         if self.player.state & 0x4000 != 0 {
