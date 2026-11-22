@@ -175,12 +175,38 @@ pub fn text(variant: &[u8], name: &[u8]) -> Vec<u8> {
     template_text(variant, name, 0x3C)
 }
 
-/// `+1BCB4`'s text with AX 2: the variant through `+1BF83` (carriage returns dropped, a line feed a space, a space
-/// dropped before any character or before another, letters, digits, `%` and `!.?',_-:` kept, the rest dropped), its
-/// codes filled (`+2DA2A`): `%pcn` the character's `name` (DS:01AD, `+2E5B9`), `%pcf` its first name (to a space,
-/// `+2E59D`); runs of spaces squeezed (`+1BE99`: two or three one), then broken into lines of DS:137E's `width` at
-/// most (`+1633F`: `break_lines`).
+/// `+1BCB4`'s text with AX 2: the variant through `+1BF83` (`filtered`), its codes filled (`+2DA2A`): `%pcn` the
+/// character's `name` (DS:01AD, `+2E5B9`), `%pcf` its first name (to a space, `+2E59D`); runs of spaces squeezed
+/// (`squeezed`), then broken into lines of DS:137E's `width` at most (`+1633F`: `break_lines`). The game's own texts
+/// have their codes filled by `Arena::template_filled`'s engine.
 pub fn template_text(variant: &[u8], name: &[u8], width: usize) -> Vec<u8> {
+    let kept = filtered(variant);
+    // +2DA2A: the codes filled.
+    let mut filled = Vec::new();
+    let mut at = 0;
+    while at < kept.len() {
+        if kept[at..].starts_with(b"%pcf") {
+            filled.extend(name.iter().take_while(|&&b| b != b' '));
+            at += 4;
+        } else if kept[at..].starts_with(b"%pcn") {
+            filled.extend_from_slice(name);
+            at += 4;
+        } else {
+            if kept[at] == b'%' {
+                crate::unported("a template's code other than %pcf and %pcn in a text (ACD.EXE+2DA2A)");
+            }
+            filled.push(kept[at]);
+            at += 1;
+        }
+    }
+    let mut squeezed = squeezed(&filled);
+    break_lines(&mut squeezed, width);
+    squeezed
+}
+
+/// `+1BF83`: carriage returns dropped, a line feed a space (none first), a space dropped first or before another,
+/// letters, digits, `%` and `!.?',_-:` kept, the rest dropped.
+pub fn filtered(variant: &[u8]) -> Vec<u8> {
     let mut kept: Vec<u8> = Vec::new();
     for (i, &b) in variant.iter().enumerate() {
         if b == 0 {
@@ -202,25 +228,11 @@ pub fn template_text(variant: &[u8], name: &[u8], width: usize) -> Vec<u8> {
             _ => {}
         }
     }
-    // +2DA2A: the codes filled.
-    let mut filled = Vec::new();
-    let mut at = 0;
-    while at < kept.len() {
-        if kept[at..].starts_with(b"%pcf") {
-            filled.extend(name.iter().take_while(|&&b| b != b' '));
-            at += 4;
-        } else if kept[at..].starts_with(b"%pcn") {
-            filled.extend_from_slice(name);
-            at += 4;
-        } else {
-            if kept[at] == b'%' {
-                crate::unported("a template's code other than %pcf and %pcn in a text (ACD.EXE+2DA2A)");
-            }
-            filled.push(kept[at]);
-            at += 1;
-        }
-    }
-    // +1BE99: a space with one or two more after it, one.
+    kept
+}
+
+/// `+1BE99`: a space with one or two more after it, one.
+pub fn squeezed(filled: &[u8]) -> Vec<u8> {
     let mut squeezed = Vec::new();
     let mut at = 0;
     while at < filled.len() {
@@ -233,7 +245,6 @@ pub fn template_text(variant: &[u8], name: &[u8], width: usize) -> Vec<u8> {
         squeezed.push(filled[at]);
         at += 1;
     }
-    break_lines(&mut squeezed, width);
     squeezed
 }
 

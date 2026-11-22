@@ -122,10 +122,12 @@ fn menu_box(room: bool) -> ChoiceBox {
     ChoiceBox::in_program(MENU_TITLE, letters, options, CLIP, crate::interface::MARBLE)
 }
 
-/// A template's text as the title of a Yes or No box (`+1BE3A`).
+/// A template's text as the title of a Yes or No box (`+1BE3A`), in the font `+1BCB4` made current (DS:102C's,
+/// `+1BDDE`: `choice_box` keeps the current one).
 fn yes_no(title: Vec<u8>) -> ChoiceBox {
     let mut b = ChoiceBox::in_program(MENU_TITLE, YES_NO_LETTERS, YES_NO_OPTIONS, CLIP, crate::interface::MARBLE);
     b.title = title;
+    b.font = crate::sheet_page::FONT;
     b
 }
 
@@ -193,14 +195,15 @@ impl Arena {
             let kind = (u16::from_le_bytes([r[4], r[5]]) & 0xE00) >> 9;
             // +1AB56: DS:137A the offer's key; +1B691: moved_position the place's (its record's +26h and +28h << 7)
             // while the text runs, then back.
-            self.template_key(OFFER + kind);
+            self.set_template_key(OFFER + kind);
             let kept = (self.moved.x, self.moved.y);
             (self.moved.x, self.moved.y) = (self.location.x << 7, self.location.y << 7);
             if let Some(t) = &mut self.tavern {
                 t.kept_moved = kept;
             }
-            unported("a job's texts' codes filled (ACD.EXE+2DA2A): its box's layout");
-            let text = self.template_variant(OFFER + kind);
+            let variant = self.template_variant(OFFER + kind);
+            let codes = self.offered_codes();
+            let text = self.template_filled(tick, &variant, &codes, 0x3C);
             let b = yes_no(text);
             if !self.open_choice(tick, &b) {
                 continue;
@@ -214,18 +217,21 @@ impl Arena {
         self.tavern_set_up(tick)
     }
 
-    /// DS:137A (`minute_timers`' third and fourth bytes): the template's key.
-    fn template_key(&mut self, key: u16) {
-        if self.clock.minute_timers.len() < 4 {
-            self.clock.minute_timers.resize(5, 0);
-        }
-        self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
+    /// The codes' context of the job offered (DS:0F72's record; DS:8A56 0, as `+1A9F9` sets it).
+    fn offered_codes(&self) -> crate::codes::Codes {
+        let job = self.tavern.as_ref().map_or(0, |t| t.offered);
+        // The record and the memory after it (the next records, then the palaces', DS:0E6E), which `%nc` reads.
+        let record = self.jobs.tavern.get(job * TAVERN_JOB..).map(|r| [r, &self.jobs.palace[..]].concat());
+        crate::codes::Codes { job: record, record: 0 }
     }
 
-    /// `+1B5D6`: DS:137A the key, its template's text (a variant drawn, its codes) in a message box.
+    /// `+1B5D6`: DS:137E 0, DS:137A the key, its template's text (`+1BCB4` with AX 2, DS:101C 0: a variant drawn,
+    /// its codes filled, lines of 60) in a message box.
     fn job_text_boxed(&mut self, tick: &Tick, key: u16) {
-        self.template_key(key);
-        let text = self.template_variant(key);
+        self.set_template_key(key);
+        let variant = self.template_variant(key);
+        let codes = self.offered_codes();
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message(tick, text, look);
     }
@@ -252,7 +258,7 @@ impl Arena {
             }
             self.job_text_boxed(tick, accepted);
             let logged = LOGGED + kind + if flags & 0x100 != 0 { 0x4D6 } else { 0 };
-            self.template_key(logged);
+            self.set_template_key(logged);
             let _ = self.template_variant(logged);
             unported("the job's logbook entry (ACD.EXE+27E3A)");
             let v = (flags & 0xFF3F) | 0x40;

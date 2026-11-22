@@ -542,16 +542,13 @@ impl Arena {
     }
 
     /// `+1FCBD` (`LAB_e37d`): DS:137E and DS:101C 0, the key in `minute_timers`' word at +2, its text (`+1BCB4`: a
-    /// variant, its codes by their own seed), the message box (`+59CC`, its wait), then ASK ABOUT again.
+    /// variant, its codes filled, lines of 60), the message box (`+59CC`, its wait), then ASK ABOUT again.
     fn talk_told(&mut self, tick: &Tick, key: u16) -> bool {
-        if self.clock.minute_timers.len() < 4 {
-            self.clock.minute_timers.resize(4, 0);
-        }
-        self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
-        let text = self.template_variant(key);
+        self.set_template_key(key);
+        let variant = self.template_variant(key);
         let record = self.talk.as_ref().map_or(0, |t| ACTORS + RECORD * t.actor as u16);
-        self.template_codes(tick, &text, record);
-        unported("a citizen's answer's codes' texts (ACD.EXE+2DA2A), the presentation's");
+        let codes = crate::codes::Codes { job: None, record };
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message(tick, text, look);
         self.talk_ask(tick)

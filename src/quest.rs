@@ -247,16 +247,15 @@ impl Arena {
         self.boxed_message(tick, text, LOOK);
     }
 
-    /// `+1BCB4`'s text of a template: its key in `minute_timers`' word at +2, a variant drawn, its codes run (their
-    /// state; the text's: the player's name), its lines of 60 (DS:137E 0).
+    /// `+1BCB4`'s text of a template: its key in `minute_timers`' word at +2, a variant drawn, its codes filled, its
+    /// lines of 60 (DS:137E 0).
     fn quest_text(&mut self, tick: &Tick, key: u16) -> Vec<u8> {
         if self.clock.minute_timers.len() < 4 {
             self.clock.minute_timers.resize(4, 0);
         }
         self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
         let variant = self.template_variant(key);
-        self.template_codes(tick, &variant, 0);
-        crate::cinematic::template_text(&variant, &self.player_name(), 0x3C)
+        self.template_filled(tick, &variant, &crate::codes::Codes::default(), 0x3C)
     }
 
     /// The player's name (DS:01AD, to its NUL).

@@ -764,8 +764,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   offer and the deal, a draw of 3 each); paid, DS:1019 (mapped `room_hours`) 24 a day, DS:12CA the end (the days
   times 1440 from now), the room's file (`+1D3D1`: `in` and the door's place in decimal past its first two figures
   and the game's extension: its hours and end) written twice. Session `room` (the job refused, G, the first room, 1
-  day, YES, YES: 10 gold) matches but for the job's Yes or No box's layout (its text's codes, `+2DA2A`, not filled:
-  the box's height sets the mouse's bounds).
+  day, YES, YES: 10 gold) matches in every field (since 2026-11-22: the job's Yes or No box's text is filled by the
+  codes engine, "The text engine's codes", and drawn in DS:102C's font, arenafnt.dat, which `+1BCB4` makes current
+  and `choice_box` keeps: the box's size sets the mouse's bounds).
 - The rest there (`rest.rs`): `+1D324` reads the room's file (none, or past its end or within an hour of it: no
   hours); until healed (`+15CBF`) all the hours left, for hours (`+16097`) the asked ones within the room's time
   (`+1DAE8`; more, its question: not ported); each 60 minutes (`+0142D`), an hour's recovery, the room's hour less and
@@ -937,3 +938,33 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Not ported: the palace's step (a click on a flat in a palace, `+1F5D8`), a temple's told by its name (`+1EF5C`:
   the `%tem` code's text), the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), the main quest dungeon's text as
   the map closes (`+29612`), the staff's dungeons (`+23851`).
+
+## The text engine's codes (2026-11-22; roadmap phase 10, `src/codes.rs`, `src/template.rs`)
+
+- `+1BCB4` makes a template's text: the key's entry (DS:137A), a variant (`+1BF3E`), filtered (`+1BF83`: carriage
+  returns dropped, a line feed a space, a space before another dropped, letters, digits, `%` and `!.?',_-:` kept),
+  its codes filled by `+2DA2A` unless DS:101C is FFh, spaces squeezed (`+1BE99`) and broken into lines of DS:137E
+  (0 made 3Ch, `+1633F`); AX 0 shows it in a message box, AX 1 is a Yes or No box's title (DS:6E8F "YN"), AX 2
+  copies it to the caller's buffer. `+1BE99` leaves AX 0, so the lines are always broken.
+- `+2DA2E` (the engine, its depth 3276:7307 at most 1, the game's seed kept and put back): each `%` and its code
+  (the trie at 3276:7686, `+2DB0C`) is replaced by its handler's text, and the text is looked at again from where
+  the code was. A handler's text that has codes of its own has them filled by the same run: a nested template
+  (`+2EA61` and `%oth` set DS:101C FFh, so their own `+1BCB4` leaves the codes) and a list's texts (`of %cn2`).
+  The codes the trie doesn't know (`+2EA5C`) are taken out; `%non` blanks a part this way.
+- The handlers read a job's record through `+2EAA3` (DS:0F3E's while its state and DS:8A56 say so, else DS:0F72's,
+  the job offered: `+1A9F9` sets DS:8A56 0). In the tavern's offers: `%a` the reward (+18h), `%da` the day it is
+  due (+0Ch, `+01508` to before " in the year"), `%omq` the item (3276:4A58: ten a destination's kind, +6 among
+  them), `%tl` where it goes (by the flags >> 12: a tavern's colour and noun, on the water by DS:47E2; a store's
+  two parts; the mages' guild; a temple's order and name; DS:8A52 and 8A54 +14h and +15h), `%ds` who speaks
+  ("%adv %adj %des called %pre %fq %suf", parts blanked by draws on the job's seed +1Eh), `%ne` the escorted
+  person's name and `%r` their relation (+25h, +27h, +28h), `%g`, `%g2`, `%g3` he, him, his by the gender the last
+  handler set (3276:7387), `%o` the faction (+22h), `%ra` the player's race, `%pcn` and `%pcf` the name, `%cn` the
+  place's name (in a town or inside) or its province's people, `%ct` the place's kind, `%oth` the province's
+  nested template (DS:8A60). `+2EAC5`'s lists (`%adv` ...) have a count for both genders and one for each: a draw
+  below their sum on the job's seed, the gender its low bit, a woman's the second gender's.
+- `+1214B` makes a name from NAMECHNK.DAT (58 lists, each its size, a count and its chunks) on a seed of its own:
+  a race below 8 its first name's lists by gender, a space, its last name's (a Nord's with "sen", a Redguard's one
+  word); 8 and on, monsters' and lords' lists. `%fq` cuts a name at its space, and one without a space loses its
+  last letter (changes nothing: only the text drawn).
+- Not ported yet: `%cn2` (a city of the province drawn, `+12384`), `%n` (a name from DS:8A52, 8A54), a palace's and
+  a dungeon's `%tl`, and the codes of the greetings, holidays and quest steps (`%t`, `%rf`, `%tem`, `%en` ...).

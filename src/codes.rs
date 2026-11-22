@@ -1,0 +1,647 @@
+//! The codes of a template's text (`+2DA2A`, `+2DA2E`): each `%` and the code after it (the trie, `+2DB0C`:
+//! `template::code_handler`) is replaced by its handler's text, and the text is looked at again from where the code
+//! was, so a handler's text with codes of its own (a nested template's, a list's `of %cn2`) has them filled too. The
+//! engine keeps the random generator's seed and puts it back (its handlers' draws leave the game's as it was); it
+//! runs while its depth (3276:7307) is at most 1. A handler reads its job's record (`+2EAA3`: DS:0F3E's while its
+//! state and DS:8A56 say so, else DS:0F72's, the job offered), the player's, the place's, or a list of the image's
+//! texts; `+1214B` makes a name from NAMECHNK.DAT's chunks.
+
+use rrc_runtime::Tick;
+use rrc_runtime::original::program;
+use serde::{Deserialize, Serialize};
+
+use crate::template::code_handler;
+use crate::{Arena, unported};
+
+/// The data segment, and the codes' segment (3276h).
+const DS: u32 = 0x3BA00;
+const SEG: u32 = 0x32760;
+
+/// The lists the handlers read (`+16EC5`'s n-th of NUL-ended texts).
+/// DS:2F06 the provinces' people, DS:2B94 the races, DS:8A1B the location's kinds ("city-state", ...).
+const PEOPLES: u32 = DS + 0x2F06;
+const RACES: u32 = DS + 0x2B94;
+const PLACE_KINDS: u32 = DS + 0x8A1B;
+/// 3276:4A58: the jobs' items, ten a destination's kind.
+const ITEMS: u32 = SEG + 0x4A58;
+/// 3276:4931: a person's relation ("eldest son", ...).
+const RELATIONS: u32 = SEG + 0x4931;
+/// 3276:7545, 754F, 755A: he, him, his (each "he", "she", "it").
+const PRONOUNS: [u32; 3] = [SEG + 0x7545, SEG + 0x754F, SEG + 0x755A];
+/// 3276:7615: the factions ("The UnderKing", ..., "The Mages Guild", "The Blades").
+const FACTIONS: u32 = SEG + 0x7615;
+/// 3276:72FB "%qf".
+const QF: u32 = SEG + 0x72FB;
+/// `%tl`'s parts: a tavern's (3276:3CB6 colours, 3D5D on the water's nouns, 3DF7 inland's), a store's (3F71, 403E),
+/// a temple's (3E81 its order, then 3EAC, 3EE9, 3F28 by it).
+const TAVERN_FIRST: u32 = SEG + 0x3CB6;
+const TAVERN_WATER: u32 = SEG + 0x3D5D;
+const TAVERN_INLAND: u32 = SEG + 0x3DF7;
+const STORE_FIRST: u32 = SEG + 0x3F71;
+const STORE_SECOND: u32 = SEG + 0x403E;
+const TEMPLE_ORDER: u32 = SEG + 0x3E81;
+const TEMPLE_NAMES: [u32; 3] = [SEG + 0x3EAC, SEG + 0x3EE9, SEG + 0x3F28];
+/// The locations on the water (DS:47E2, 3Ah ids).
+const ON_WATER: u32 = DS + 0x47E2;
+/// `%ds`'s text (3276:7388), and the code it blanks a part with (3276:7308 "%non").
+const DESCRIBED: u32 = SEG + 0x7388;
+const NONE: &[u8] = b"%non";
+/// `+2EAC5`'s lists: a count of texts for both, a count for each gender, then the texts (3276:73B6 `%adv`, 73FF
+/// `%adj`, 7453 `%des`, 7499 `%pre`, 74E9 `%suf`).
+const ADV: u32 = SEG + 0x73B6;
+const ADJ: u32 = SEG + 0x73FF;
+const DES: u32 = SEG + 0x7453;
+const PRE: u32 = SEG + 0x7499;
+const SUF: u32 = SEG + 0x74E9;
+/// `%oth`'s templates by the province (DS:8A60, words).
+const OTHERS: u32 = DS + 0x8A60;
+/// The player's record: its race (DS:01A8) and gender (DS:01AB); its name DS:01AD (`player_name`).
+const RACE: usize = 0x01A8;
+const GENDER: usize = 0x01AB;
+/// The engine's runs and their rounds at most (a handler's text that brought its own code back would not end).
+const ROUNDS: usize = 2000;
+
+/// What a text's codes read beyond the game's state.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Codes {
+    /// `+2EAA3`'s record: DS:0F72's, the job offered (DS:8A56 0, as `+1A9F9` sets it).
+    pub job: Option<Vec<u8>>,
+    /// DS:CB5E: the citizen's record (`%oc`, `%do`).
+    pub record: u16,
+}
+
+/// The engine's own globals, which its handlers set and read across texts: 3276:7387 the gender the pronouns are
+/// of (`%g`), DS:8A52 and 8A54 a name's seeds (`%tl` sets them, `%n` reads them).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Kept {
+    pub gender: u8,
+    pub seeds: (u16, u16),
+}
+
+/// `+16EC5`'s n-th text from `at`, to its NUL.
+fn nth(at: u32, n: usize) -> Vec<u8> {
+    let at = crate::texts::nth_place(at, n);
+    text_at(at)
+}
+
+/// The text at an image place, to its NUL.
+fn text_at(mut at: u32) -> Vec<u8> {
+    let mut out = Vec::new();
+    loop {
+        let b = program().bytes(at, 1)[0];
+        if b == 0 {
+            return out;
+        }
+        out.push(b);
+        at += 1;
+    }
+}
+
+fn byte(r: &[u8], at: usize) -> u8 {
+    r.get(at).copied().unwrap_or(0)
+}
+
+fn word(r: &[u8], at: usize) -> u16 {
+    u16::from_le_bytes([byte(r, at), byte(r, at + 1)])
+}
+
+fn dword(r: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes([byte(r, at), byte(r, at + 1), byte(r, at + 2), byte(r, at + 3)])
+}
+
+/// `+1214B`: a name made from NAMECHNK.DAT's lists of chunks (each its size, a word with itself, then a count and
+/// its NUL-ended chunks), on its own seed (the game's kept): a race below 8 skips the races before (DS:3985's
+/// counts) and takes its first name's chunks (a man's two lists, a woman's the next two), a space and its last
+/// name's (`+12280`; a Nord's with "sen" after, DS:398D; a Redguard's `+122AD`: three, then a fourth by a draw of 75
+/// in 100 and a woman's one more); races 8 to 10h, 11h to 15h and above (monsters' and lords') their own lists.
+pub fn generated_name(race: u8, female: bool, seed: u32) -> Vec<u8> {
+    let Ok(file) = crate::texts::game_file("NAMECHNK.DAT") else {
+        unported("a name made without NAMECHNK.DAT (ACD.EXE+1214B)");
+        return Vec::new();
+    };
+    let mut random = crate::random::Random { seed, ..Default::default() };
+    let mut name = Names { file: &file, at: 0, out: Vec::new() };
+    let counts = program().bytes(DS + 0x3985, 8);
+    let r = u16::from(race);
+    if r <= 7 {
+        let skipped: u16 = counts[..usize::from(r)].iter().map(|&c| u16::from(c)).sum();
+        name.skip(skipped);
+        match race {
+            1 => {
+                for _ in 0..3 {
+                    name.pick(&mut random);
+                }
+                let mut more = 0;
+                if random.range(0, 100) <= 0x4B {
+                    more += 1;
+                } else {
+                    name.skip(1);
+                }
+                if female {
+                    more += 1;
+                }
+                for _ in 0..more {
+                    name.pick(&mut random);
+                }
+            }
+            _ => {
+                if female {
+                    name.skip(2);
+                    name.pick(&mut random);
+                    name.pick(&mut random);
+                } else {
+                    name.pick(&mut random);
+                    name.pick(&mut random);
+                    name.skip(2);
+                }
+                name.out.push(b' ');
+                name.pick(&mut random);
+                name.pick(&mut random);
+                if race == 2 {
+                    name.out.extend(text_at(DS + 0x398D));
+                }
+            }
+        }
+    } else if r <= 0x10 {
+        name.skip(0x2F);
+        name.pick(&mut random);
+        let mut more = 1;
+        if random.range(0, 100) <= 0x4B {
+            more += 1;
+        } else {
+            name.skip(1);
+        }
+        for _ in 0..more {
+            name.pick(&mut random);
+        }
+    } else if r <= 0x15 {
+        name.skip(0x32);
+        name.pick(&mut random);
+        let mut more = 1;
+        if r == 0x15 {
+            more += 1;
+            name.skip(1);
+        } else if random.range(0, 100) <= 0x4B {
+            more += 1;
+        } else {
+            name.skip(1);
+        }
+        for _ in 0..more {
+            name.pick(&mut random);
+        }
+    } else {
+        name.skip(0x36);
+        if r == 0x16 && random.range(0, 100) <= 0x19 {
+            name.pick(&mut random);
+            name.out.push(b' ');
+        } else {
+            name.skip(1);
+        }
+        for _ in 0..3 {
+            name.pick(&mut random);
+        }
+    }
+    name.out
+}
+
+/// NAMECHNK.DAT read from its start, list by list.
+struct Names<'a> {
+    file: &'a [u8],
+    at: usize,
+    out: Vec<u8>,
+}
+
+impl Names<'_> {
+    /// `+1221E`: a list passed over (its size read, the rest skipped).
+    fn skip(&mut self, n: u16) {
+        for _ in 0..n {
+            self.at += usize::from(word(self.file, self.at));
+        }
+    }
+
+    /// `+12241`: a list read, a draw below its count, and that chunk added (its chunks counted past as the original
+    /// does: the first one's first byte is passed over before its NUL is looked for, which only an empty first chunk
+    /// would notice).
+    fn pick(&mut self, random: &mut crate::random::Random) {
+        let size = usize::from(word(self.file, self.at));
+        let list = self.file.get(self.at + 2..self.at + size).unwrap_or(&[]);
+        self.at += size;
+        let count = byte(list, 0);
+        let mut si = 1;
+        let draw = random.range(0, u16::from(count));
+        if draw != 0 {
+            for _ in 0..draw {
+                si += 1;
+                while byte(list, si) != 0 {
+                    si += 1;
+                }
+            }
+            si += 1;
+        }
+        self.out.extend(list.get(si..).unwrap_or(&[]).iter().take_while(|&&b| b != 0));
+    }
+}
+
+impl Arena {
+    /// `+2DA2E`: `text`'s codes filled, the game's seed kept around them.
+    pub(crate) fn codes_filled(&mut self, tick: &Tick, text: &[u8], codes: &Codes) -> Vec<u8> {
+        let kept = self.random.seed;
+        let mut text = text.to_vec();
+        let mut at = 0;
+        let mut rounds = 0;
+        while let Some(i) = text[at..].iter().position(|&b| b == b'%') {
+            rounds += 1;
+            if rounds > ROUNDS {
+                unported("a text whose codes don't end (ACD.EXE+2DA2E)");
+                break;
+            }
+            let start = at + i;
+            let Some((handler, used)) = code_handler(&text[start + 1..]) else {
+                unported("a code that isn't a letter (ACD.EXE+2DB0C: past the trie)");
+                at = start + 1;
+                continue;
+            };
+            let end = start + 1 + used;
+            match self.code(tick, handler, &text, end, codes) {
+                Some((filled, end)) => {
+                    let end = end.min(text.len());
+                    text.splice(start..end, filled);
+                    at = start;
+                }
+                None => {
+                    unported(&format!("a template's code's text (ACD.EXE+{handler:05X})"));
+                    at = start + 1;
+                }
+            }
+        }
+        self.random.seed = kept;
+        text
+    }
+
+    /// The handler at `handler` for the code ending at `end` in `text`: its text and where the text goes on.
+    fn code(&mut self, tick: &Tick, handler: u32, text: &[u8], end: usize, codes: &Codes) -> Option<(Vec<u8>, usize)> {
+        let next = text.get(end).copied().unwrap_or(0);
+        let job = codes.job.as_deref();
+        let filled = match handler {
+            // %a: the job's reward (+18h) in decimal (+075B0).
+            0x2DB99 => dword(job?, 0x18).to_string().into_bytes(),
+            // %cn: (`%cn2`, a city of the province drawn: not ported) the province's people's name outdoors in the
+            // wilderness (world_flags2 & 200h), else the place's name inside (location_kind 4) or in a town
+            // (world_flags & 4), else the province's people's.
+            0x2DD11 => {
+                if next == b'2' {
+                    return self.city_near().map(|name| (name, end + 1));
+                }
+                let province = usize::from(self.location.province);
+                if self.flags.world2 & 0x200 == 0 && (self.level.location_kind == 4 || self.flags.world & 4 != 0) {
+                    self.location.name.iter().copied().take_while(|&b| b != 0).collect()
+                } else {
+                    nth(PEOPLES, province)
+                }
+            }
+            // %ct: the place's kind.
+            0x2DDE3 => nth(PLACE_KINDS, usize::from(self.location.kind)),
+            // %da: the job's day (+0Ch, `+01508`) to before its " in the year" (`+2DE41`).
+            0x2DE20 => {
+                let mut date = crate::status::date_text(dword(job?, 0x0C));
+                let mut i = 1;
+                while i < date.len() && !(date[i] == b'i' && date[i + 1..].starts_with(b"n th")) {
+                    i += 1;
+                }
+                date.truncate(i.saturating_sub(1));
+                date
+            }
+            // %ds: who speaks, by the job's seed (+1Eh, the game's seed meanwhile).
+            0x2DF33 => self.described(job?),
+            0x2DC07 => self.listed(job?, ADV),
+            0x2DC10 => self.listed(job?, ADJ),
+            0x2DE86 => self.listed(job?, DES),
+            0x2E5C6 => self.listed(job?, PRE),
+            0x2E741 => self.listed(job?, SUF),
+            // %nc: a name of the job's race (+25h >> 5), a man's, its seed the job's +1Eh and +8, +6 on its low word
+            // and +2Fh on its low byte (past a tavern's record: the next one's +6). %dnl: its first word, one
+            // without a space its last letter lost too (changes nothing: only the text drawn).
+            0x2E286 | 0x2DEE5 => {
+                let job = job?;
+                self.codes_kept.gender = 0;
+                let seed = dword(job, 0x1E).wrapping_add(dword(job, 0x08));
+                let mut low = (seed as u16).wrapping_add(word(job, 0x06));
+                low = (low & 0xFF00) | u16::from((low as u8).wrapping_add(byte(job, 0x2F)));
+                let mut name = generated_name(byte(job, 0x25) >> 5, false, (seed & 0xFFFF_0000) | u32::from(low));
+                if handler == 0x2DEE5 {
+                    let cut = name.iter().position(|&b| b == b' ').unwrap_or(name.len().saturating_sub(1));
+                    name.truncate(cut);
+                }
+                name
+            }
+            // %ef: a first name (to its space; none, the whole name), a man's of the province's names, the seed
+            // DS:8A54 << 16 | 8A52 (as `%tl` set them).
+            0x2DFC7 => {
+                self.codes_kept.gender = 0;
+                let (x, y) = self.codes_kept.seeds;
+                let name = generated_name(self.location.province, false, u32::from(y) << 16 | u32::from(x));
+                name.into_iter().take_while(|&b| b != b' ').collect()
+            }
+            // %n: a name of the province's names: with no citizen (DS:CB5E FFFFh) a man's, the seed DS:8A52 << 16 |
+            // 8A54; a citizen's (its +0Fh & 1000h a woman, its seed +12h & 7FFFh) not ported.
+            0x2E211 => {
+                if codes.record != 0xFFFF {
+                    return None;
+                }
+                self.codes_kept.gender = 0;
+                let (x, y) = self.codes_kept.seeds;
+                generated_name(self.location.province, false, u32::from(x) << 16 | u32::from(y))
+            }
+            // %fq: a first name (to its space) by the job's seed: a woman's when its low two bits are 0, the race
+            // the job's +25h >> 5 (`+2EB76`, `+1214B`).
+            0x2E0C1 => {
+                let job = job?;
+                let seed = dword(job, 0x1E);
+                let female = seed & 3 == 0;
+                self.codes_kept.gender = u8::from(female);
+                let mut name = generated_name(byte(job, 0x25) >> 5, female, seed);
+                // Cut at its space; a name without one (a Redguard's) loses its last letter, where the scan ends
+                // (`dec di`): changes nothing: only the text drawn.
+                let cut = name.iter().position(|&b| b == b' ').unwrap_or(name.len().saturating_sub(1));
+                name.truncate(cut);
+                name
+            }
+            // %g, %g2, %g3: he, him, his by the gender (2 at most).
+            0x2E0FA => {
+                let (list, end) = match next {
+                    b'3' => (PRONOUNS[2], end + 1),
+                    b'2' => (PRONOUNS[1], end + 1),
+                    _ => (PRONOUNS[0], end),
+                };
+                let g = usize::from(self.codes_kept.gender.min(2));
+                return Some((nth(list, g), end));
+            }
+            // %ne: the job's person's name: its race (+25h >> 5) and gender (+28h), a seed of the job's (+1Eh and
+            // +8, then +6 and +26h on its low word).
+            0x2E2C4 => {
+                let job = job?;
+                let gender = byte(job, 0x28);
+                self.codes_kept.gender = gender;
+                let seed = dword(job, 0x1E).wrapping_add(dword(job, 0x08));
+                let low = (seed as u16).wrapping_add(word(job, 0x06)).wrapping_add(word(job, 0x26));
+                let seed = (seed & 0xFFFF_0000) | u32::from(low);
+                generated_name(byte(job, 0x25) >> 5, gender != 0, seed)
+            }
+            // %o: the job's faction (+22h; 7 "%qf").
+            0x2E492 => {
+                let n = word(job?, 0x22);
+                if n == 7 { text_at(QF) } else { nth(FACTIONS, usize::from(n)) }
+            }
+            // %omq: the job's item: ten a destination's kind (its flags >> 12), +6 among them.
+            0x2E4E8 => {
+                let job = job?;
+                let kind = (word(job, 4) >> 12) as u8;
+                let n = u16::from(kind.wrapping_mul(10)) + u16::from(byte(job, 6));
+                nth(ITEMS, usize::from(n))
+            }
+            // %oth: a nested template's text, the province's (DS:8A60; the Imperial province's drawn of the eight),
+            // its codes left to this engine (DS:101C FFh meanwhile).
+            0x2E54B => {
+                let mut province = u16::from(self.location.province);
+                if province == 8 {
+                    province = self.random.range(0, 8);
+                }
+                let key = program().u16s(OTHERS + 2 * u32::from(province), 1)[0];
+                self.nested_template(key)
+            }
+            // %pcf, %pcn: the player's first name (to a space) and name; the gender the player's.
+            0x2E59D | 0x2E5B9 => {
+                self.codes_kept.gender = self.saved.engine_byte(GENDER);
+                let name = self.player_name();
+                if handler == 0x2E59D { name.into_iter().take_while(|&b| b != b' ').collect() } else { name }
+            }
+            // %r: the job's person's relation (+27h); the gender its (+28h).
+            0x2E670 => {
+                let job = job?;
+                self.codes_kept.gender = byte(job, 0x28);
+                nth(RELATIONS, usize::from(byte(job, 0x27)))
+            }
+            // %ra: the player's race.
+            0x2E692 => nth(RACES, usize::from(self.saved.engine_byte(RACE))),
+            // %tl: where the job goes (another kind: nothing, the code's last letter left, `+2EA5C`).
+            0x2E8D4 => match self.job_place(job?) {
+                Some(place) => place,
+                None => return Some((Vec::new(), end - 1)),
+            },
+            // The handlers that run a template of their own (`+2EA61`: its key into DS:137A, DS:137E 0, DS:101C
+            // FFh, `+1BCAC` with AX 2: a variant drawn from the seed the handler set; its codes this engine's):
+            // %oc (the seed DS:CB5E & 7FFFh, 106h), %do and %doc (the seed DS:CB5E, a draw below 100, the seed the
+            // timer's count, 107h + the draw), %ho and %hod (A9h + the holiday's place + 1, 0 past 0Eh, or the next
+            // holiday's place), %jo and %jok (the seed the timer's count, 16Bh).
+            0x2E4D2 => {
+                self.random.seed = u32::from(codes.record & 0x7FFF);
+                self.nested_template(0x106)
+            }
+            0x2DF04 => {
+                self.random.seed = u32::from(codes.record);
+                let d = self.random.range(0, 100);
+                self.random.seed = u32::from(tick.inputs.at_site("ACD.EXE+2DF19").u16("timer_count"));
+                self.nested_template(0x107 + d)
+            }
+            0x2E13E => {
+                let (on, place) = crate::template::holiday_place(self.clock.minutes);
+                let place = if on {
+                    let p = place + 1;
+                    if p > 0x0E { 0 } else { p }
+                } else {
+                    place
+                };
+                self.nested_template(0xA9 + place)
+            }
+            0x2E17F => {
+                self.random.seed = u32::from(tick.inputs.at_site("ACD.EXE+2E182").u16("timer_count"));
+                self.nested_template(0x16B)
+            }
+            // The codes the trie doesn't know (`+2EA5C`): nothing, and the code's letters taken.
+            0x2EA5C => return Some((Vec::new(), end - 1)),
+            _ => return None,
+        };
+        Some((filled, end))
+    }
+
+    /// `+2DD43`, `%cn2`: the place's nearest of its kind in its province (`+12388`: the province's record, its
+    /// cities, towns or villages, the distance the larger difference plus a quarter of the smaller, the place itself
+    /// left out), its name; DS:8A52 and 8A54 its x and y (the seed `+2DD4C` makes is not used).
+    fn city_near(&mut self) -> Option<Vec<u8>> {
+        let l = &self.location;
+        let record = crate::location::province_record(self.games.slot, l.province)?;
+        let (first, count) = match l.kind {
+            0 => (0, 8),
+            1 => (8, 8),
+            _ => (16, 16),
+        };
+        let at = |i: usize| crate::location::LOCATIONS + crate::location::LOCATION * i;
+        let mut best = 0x2710u16;
+        let mut chosen = 0;
+        for i in first..first + count {
+            let dx = l.x.wrapping_sub(word(&record, at(i) + 0x14)) as i16;
+            let dy = l.y.wrapping_sub(word(&record, at(i) + 0x16)) as i16;
+            let (a, b) = (dx.unsigned_abs(), dy.unsigned_abs());
+            let (small, large) = if a <= b { (a, b) } else { (b, a) };
+            let d = (small >> 2).wrapping_add(large);
+            if d != 0 && best > d {
+                best = d;
+                chosen = i;
+            }
+        }
+        let r = record.get(at(chosen)..at(chosen) + crate::location::LOCATION)?;
+        self.codes_kept.seeds = (word(r, 0x14), word(r, 0x16));
+        Some(r.iter().copied().take(0x14).take_while(|&b| b != 0).collect())
+    }
+
+    /// `+2DF33`, `%ds`: the game's seed the job's (+1Eh; DS:8A57 too), "%adv %adj %des called %pre %fq %suf", and
+    /// by draws of 100 (`+2EB29`): under 30 its first or first two parts blanked (`%non`, a draw's low bit), 40 and
+    /// over its title's, 20 and over its suffix's.
+    fn described(&mut self, job: &[u8]) -> Vec<u8> {
+        self.random.seed = dword(job, 0x1E);
+        let mut text = text_at(DESCRIBED);
+        let blank = |text: &mut Vec<u8>, at: usize| {
+            if let Some(part) = text.get_mut(at..at + 4) {
+                part.copy_from_slice(NONE);
+            }
+        };
+        let mut at = if self.random.percent() >= 0x1E {
+            0x16
+        } else {
+            let adj_kept = self.random.percent() & 1 != 0 && self.random.percent() & 1 != 0;
+            blank(&mut text, 0);
+            if adj_kept {
+                0
+            } else {
+                blank(&mut text, 5);
+                5
+            }
+        };
+        let found = |text: &[u8], from: usize, b: u8| text[from..].iter().position(|&c| c == b).map_or(text.len(), |i| from + i);
+        at = found(&text, at, b'p').saturating_sub(1);
+        if self.random.percent() >= 0x28 {
+            blank(&mut text, at);
+        }
+        at = found(&text, at, b's').saturating_sub(1);
+        if self.random.percent() >= 0x14 {
+            blank(&mut text, at);
+        }
+        text
+    }
+
+    /// `+2EAC5`: one of a list's texts, by the job's seed (+1Eh, the game's meanwhile): a draw below the count of
+    /// both and of a gender; the gender the seed's low bit, and for a gender's text the seed's after the draw, a
+    /// woman's the second gender's.
+    fn listed(&mut self, job: &[u8], list: u32) -> Vec<u8> {
+        let seed = dword(job, 0x1E);
+        self.random.seed = seed;
+        self.codes_kept.gender = (seed & 1) as u8;
+        let counts = program().bytes(list, 2);
+        let (both, each) = (counts[0], counts[1]);
+        let mut n = self.random.range(0, u16::from(both.wrapping_add(each)));
+        if (n as u8 as i8) >= both as i8 {
+            let female = (self.random.seed & 1) as u8;
+            self.codes_kept.gender = female;
+            if female != 0 {
+                n = n.wrapping_add(u16::from(each)) & 0xFF;
+            }
+        }
+        nth(list + 2, usize::from(n))
+    }
+
+    /// `+2E8D4`, `%tl`: where the job goes, by its flags >> 12 (DS:8A52 and 8A54 its +14h and +15h, the seeds of
+    /// the name a store's `%n` makes): a tavern's colour and noun (on the water's by its +24h, DS:47E2's), a
+    /// store's two parts, the mages' guild, a temple's order and name (+16h and +17h); a palace's and a dungeon's
+    /// not ported; none for another kind.
+    fn job_place(&mut self, job: &[u8]) -> Option<Vec<u8>> {
+        let kind = word(job, 4) >> 12;
+        self.codes_kept.seeds = (u16::from(byte(job, 0x14)), u16::from(byte(job, 0x15)));
+        let (dl, dh) = (usize::from(byte(job, 0x16)), usize::from(byte(job, 0x17)));
+        let mut out;
+        match kind {
+            0 => {
+                out = nth(TAVERN_FIRST, dl);
+                out.push(b' ');
+                let id = byte(job, 0x24);
+                let water = program().bytes(ON_WATER, 0x3A).contains(&id);
+                out.extend(nth(if water { TAVERN_WATER } else { TAVERN_INLAND }, dh));
+            }
+            1 => {
+                out = nth(STORE_FIRST, dl);
+                out.push(b' ');
+                out.extend(nth(STORE_SECOND, dh));
+            }
+            2 => out = nth(FACTIONS, 2),
+            3 => {
+                out = nth(TEMPLE_ORDER, dl);
+                let list = match TEMPLE_NAMES.get(dl) {
+                    Some(&l) => l,
+                    None => crate::texts::nth_place(TEMPLE_ORDER, dl + 1),
+                };
+                out.extend(nth(list, dh));
+            }
+            6 | 7 => {
+                unported("a job's place that is a palace or a dungeon (ACD.EXE+2E9EE, +2EA11)");
+                out = Vec::new();
+            }
+            _ => return None,
+        }
+        Some(out)
+    }
+
+    /// `+2EA61` and `%oth`'s call: DS:137A the key, `+1BCB4` with AX 2 and DS:101C FFh (its codes not filled: the
+    /// engine looks at them in the text it puts this in).
+    pub(crate) fn nested_template(&mut self, key: u16) -> Vec<u8> {
+        self.set_template_key(key);
+        let variant = self.template_variant(key);
+        crate::template::processed(&variant, 0x3C)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_name_is_made_of_its_race_s_chunks() {
+        // A Nord's: two chunks, a space, two more and "sen" (NAMECHNK.DAT's lists 11 to 16).
+        let nord = generated_name(2, false, 0x1234_5678);
+        assert!(nord.ends_with(b"sen"), "{}", String::from_utf8_lossy(&nord));
+        assert_eq!(nord.iter().filter(|&&b| b == b' ').count(), 1);
+        // A Redguard's: one word of three to five chunks (lists 6 to 10).
+        let redguard = generated_name(1, true, 0x1234_5678);
+        assert!(!redguard.is_empty() && !redguard.contains(&b' '));
+        // The same seed, the same name.
+        assert_eq!(generated_name(2, false, 0x1234_5678), nord);
+    }
+
+    #[test]
+    fn an_escort_s_offer_reads_as_the_original_s() {
+        // Session `offer`'s job at tick 16 (DS:0E1C: `rrc peek offer --tick 16 ACD.EXE+3C81C --len 41`), and the
+        // texts the original showed (its frames match to tick 15, its Yes or No box's title DS:9A9E).
+        let job = vec![
+            0xE2, 0x2C, 0x08, 0x00, 0x80, 0x37, 0x02, 0x00, 0xD0, 0x48, 0x05, 0x00, 0x70, 0x4E, 0x05, 0x00, 0x32, 0x33,
+            0x0A, 0x0C, 0x26, 0x2E, 0x01, 0x06, 0x13, 0x00, 0x00, 0x00, 0xFF, 0x00, 0x69, 0xD7, 0x87, 0xAD, 0x00, 0x00,
+            0x55, 0x55, 0x00, 0x02, 0x00,
+        ];
+        let mut arena = Arena::default();
+        let inputs = rrc_runtime::Inputs::default();
+        let tick = Tick { number: 0, sync: "test", inputs: &inputs, spun: None, next: None };
+        let codes = Codes { job: Some(job), record: 0 };
+        let text = arena.codes_filled(&tick, b"my %r %ne to %tl by %da, %a gold, get %g2 there", &codes);
+        let expected = b"my eldest son Torben Ulreldsen to Brotherhood of the One by Middas, 2nd of Hearthfire, 19 gold, get him there";
+        assert_eq!(String::from_utf8_lossy(&text), String::from_utf8_lossy(expected));
+        let text = crate::cinematic::squeezed(&arena.codes_filled(&tick, b"A %ds nervously", &codes));
+        assert_eq!(String::from_utf8_lossy(&text), "A remarkably enigmatic individual called Fenrens the Warrior nervously");
+    }
+
+    #[test]
+    fn the_lists_are_the_image_s() {
+        assert_eq!(program().bytes(ADV, 2), &[8, 0]);
+        assert_eq!(program().bytes(DES, 2), &[5, 2]);
+        assert_eq!(nth(DES + 2, 7), b"woman");
+        assert_eq!(text_at(DESCRIBED), b"%adv %adj %des called %pre %fq %suf");
+        assert_eq!(nth(TEMPLE_NAMES[1], 6), b"the One");
+        assert_eq!(nth(PRONOUNS[1], 1), b"her");
+    }
+}

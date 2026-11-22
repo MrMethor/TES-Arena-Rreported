@@ -27,6 +27,7 @@ mod buttons;
 mod calendar;
 mod choice;
 mod clicks;
+mod codes;
 mod collision;
 mod combat;
 mod commands;
@@ -154,6 +155,9 @@ struct Arena {
     /// The building's keeper's click ran the main quest's step (`+1F6F0`): the port's own, for its set-up's.
     #[serde(default)]
     quest_at_click: bool,
+    /// The text engine's globals (`codes.rs`): the gender of its pronouns, a name's seeds.
+    #[serde(default)]
+    codes_kept: codes::Kept,
     /// The game's loop over places: the town's grid, the place's weather, the leaving's task (`places.rs`).
     #[serde(default)]
     town: places::Town,

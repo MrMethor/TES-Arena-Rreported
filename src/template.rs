@@ -160,6 +160,40 @@ impl Arena {
     }
 }
 
+/// `+1BCB4`'s text with its codes left (DS:101C FFh): the variant filtered (`+1BF83`), squeezed (`+1BE99`) and
+/// broken into lines of `width` (`+1633F`).
+pub fn processed(variant: &[u8], width: usize) -> Vec<u8> {
+    let mut text = crate::cinematic::squeezed(&crate::cinematic::filtered(variant));
+    crate::cinematic::break_lines(&mut text, width);
+    text
+}
+
+impl Arena {
+    /// DS:137A (`minute_timers`' third and fourth bytes): the template's key.
+    pub(crate) fn set_template_key(&mut self, key: u16) {
+        if self.clock.minute_timers.len() < 4 {
+            self.clock.minute_timers.resize(5, 0);
+        }
+        self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
+    }
+
+    /// `+1BCB4`'s text of a variant: filtered (`+1BF83`), its codes filled (`+2DA2A`, DS:101C not FFh), squeezed
+    /// (`+1BE99`) and broken into lines of `width` (`+1633F`: DS:137E, 0 made 3Ch).
+    pub(crate) fn template_filled(
+        &mut self,
+        tick: &rrc_runtime::Tick,
+        variant: &[u8],
+        codes: &crate::codes::Codes,
+        width: usize,
+    ) -> Vec<u8> {
+        let filtered = crate::cinematic::filtered(variant);
+        let filled = self.codes_filled(tick, &filtered, codes);
+        let mut text = crate::cinematic::squeezed(&filled);
+        crate::cinematic::break_lines(&mut text, width);
+        text
+    }
+}
+
 /// The codes' trie (`+2DB0C`): in the program's second data segment (3276h), by a code's first letter (a to y)
 /// DS:7686's list of nodes; a node's handler is a word in the codes' segment (2DA2h).
 const CODES: u32 = 0x32760;
@@ -249,72 +283,6 @@ pub fn holiday_place(minutes: u32) -> (bool, u16) {
         }
     }
     (false, 64)
-}
-
-impl Arena {
-    /// `+2DA2A`'s codes, for what they do to the game's state: each `%` and its code (`code_handler`); those whose
-    /// handler runs a template of its own (`+2EA61`: its key into `minute_timers`' word at +2, then `+1BCAC` with
-    /// AX 2: a variant drawn from the seed the handler set, and its own codes) are run, the rest only write text.
-    /// `%oc` (+2E4D2: the seed DS:CB5E & 7FFFh, 106h), `%do`/`%doc` (+2DF04: the seed DS:CB5E, a draw below 100, the
-    /// seed the timer's count, 107h + the draw), `%ho`/`%hod` (+2E13E: A9h + the holiday's place + 1, 0 past 0Eh, or
-    /// the next holiday's place), `%jo`/`%jok` (+2E17F: the seed the timer's count, 16Bh). A template's codes run to
-    /// a depth of two (DS:7307); the engine keeps the game's seed and puts it back (`+2DA2E`). `record` is DS:CB5E.
-    pub(crate) fn template_codes(&mut self, tick: &rrc_runtime::Tick, text: &[u8], record: u16) {
-        let kept = self.random.seed;
-        self.codes_at_depth(tick, text, record, 1);
-        self.random.seed = kept;
-    }
-
-    fn codes_at_depth(&mut self, tick: &rrc_runtime::Tick, text: &[u8], record: u16, depth: u8) {
-        let mut at = 0;
-        while let Some(i) = text[at..].iter().position(|&b| b == b'%') {
-            let code = &text[at + i + 1..];
-            let Some((handler, used)) = code_handler(code) else {
-                at += i + 1;
-                continue;
-            };
-            at += i + 1 + used;
-            let key = match handler {
-                0x2E4D2 => {
-                    self.random.seed = u32::from(record & 0x7FFF);
-                    0x106
-                }
-                0x2DF04 => {
-                    self.random.seed = u32::from(record);
-                    let d = self.random.range(0, 100);
-                    self.random.seed = u32::from(tick.inputs.at_site("ACD.EXE+2DF19").u16("timer_count"));
-                    0x107 + d
-                }
-                0x2E13E => {
-                    let (on, place) = holiday_place(self.clock.minutes);
-                    let place = if on {
-                        let p = place + 1;
-                        if p > 0x0E { 0 } else { p }
-                    } else {
-                        place
-                    };
-                    0xA9 + place
-                }
-                0x2E17F => {
-                    self.random.seed = u32::from(tick.inputs.at_site("ACD.EXE+2E182").u16("timer_count"));
-                    0x16B
-                }
-                _ => continue,
-            };
-            // +2EA61: the key, DS:137E 0, DS:101C FFh, +1BCAC with AX 2 (a nested engine: its codes while the depth
-            // allows, the seed kept around them).
-            if self.clock.minute_timers.len() < 4 {
-                self.clock.minute_timers.resize(4, 0);
-            }
-            self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
-            let nested = self.template_variant(key);
-            if depth < 2 {
-                let kept = self.random.seed;
-                self.codes_at_depth(tick, &nested, record, depth + 1);
-                self.random.seed = kept;
-            }
-        }
-    }
 }
 
 #[cfg(test)]

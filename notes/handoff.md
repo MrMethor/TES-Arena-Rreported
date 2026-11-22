@@ -43,8 +43,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - Done since (2026-11-21): the town's lists (`+157FF`), the day's jobs (`+1AC98`, saved and cleared as the original
   does), the tavern (`src/tavern.rs`: the keeper's job offered, refused or taken; MENU OPTIONS; a room rented,
   `room`; rested in, `roomrest`), the temple (`src/temple.rs`: `temple`, `heal2`; the blessing), loot (`pile`, the
-  bodies). The job offer's Yes or No box's layout needs the template codes filled (`+2DA2A`, a trie of about 60 codes
-  at 3276:7686, each a handler on its own seed): `offer` and `room` differ only by the mouse's bounds there.
+  bodies). The job offer's Yes or No box's text is filled by the codes engine since 2026-11-22 (`src/codes.rs`):
+  `offer` and `room` match in every field.
 - Done too (2026-11-21): the world map and the journey (`src/worldmap.rs`, `src/journey.rs`: `journey` and
   `journey2` match to their end; `notes/systems.md`, "The world map and the journey"), and the days' events
   (`src/days.rs`), the holiday told and the arrival's text (`journey` extended into Falcrenth: it matches to tick
@@ -78,10 +78,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `guild_door`, (53, 11); the keeper at (12, 8); by day only).
 - Done (2026-11-22): to Labyrinthian (`questlab`, its screen `+29612`) and its piece (`questpiece`): the main
   quest's second piece, its whole cycle from the vision to the piece now sessions that match.
+- Done (2026-11-22): the text engine's codes (`src/codes.rs`; notes/systems.md, "The text engine's codes": the
+  engine `+2DA2E`, the job offers' handlers, `%oth`, the name generator `+1214B` from NAMECHNK.DAT); the job offer's
+  box in DS:102C's font (`offer`, `room` match in every field); talks' and the quest's texts filled the same way.
 - Next (2026-11-22): what `player_state` 8000h and `player_flags` 100h bring after the piece (the next vision at a
   rest, a new level), the third piece's place (Eldenroot's palace: the palace's step, `+1F5D8`, a click on a flat in
-  a palace); the rain's fall (`+0E1A2`); the template codes' texts (`+2DA2A`: the offer's and room's box
-  layouts), a store by name in Where is..., a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in
+  a palace); the rain's fall (`+0E1A2`); the codes still unported (`%t`, `%rf`, `%tem`, `%en`, a citizen's `%n`:
+  the greetings', holidays' and quest steps' texts), the tavern's frames (its banner, its boxes), a store by name in
+  Where is..., a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in
   the services: the tavern's
   drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the temple's cure (+1DCAE), the store's Repair (+1DFEC),
   Steal (the store's +21606, the guild's +1C56A), a counter offer (+19A29), the weight's check (+166D9), a worn item
