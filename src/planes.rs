@@ -454,7 +454,22 @@ mod tests {
             floor_limit: 0xEC00,
             page: &[],
             ceiling: 0,
+            sky: None,
         }
+    }
+
+    #[test]
+    fn the_sky_s_rows_are_the_dither_s_last_rows_repeated_in_eights() {
+        let sines = vec![0i16; 640];
+        let p = planes(&[], &sines);
+        // 73 rows above the horizon: the dither's rows 27 to 99.
+        let dither: Vec<u8> = (0..800).map(|i| (i / 8) as u8).collect();
+        let mut buffer = vec![0u8; WIDTH * 200];
+        p.sky_rows(&mut buffer, &dither);
+        assert_eq!(buffer[0], 27);
+        assert_eq!(buffer[319], 27);
+        assert_eq!(buffer[72 * WIDTH + 100], 99);
+        assert_eq!(buffer[73 * WIDTH], 0, "the horizon's row is the floor's");
     }
 
     #[test]
