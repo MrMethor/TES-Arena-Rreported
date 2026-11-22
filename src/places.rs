@@ -351,6 +351,11 @@ impl Arena {
             crate::drawn::Drawn::Copied,
         ]);
         crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick);
+        // The button that answered it is still down: the pass's clicks take it on the view (quirk
+        // arrival_box_click_acts); fixed, its release waited for (+08FC4) as a message box does.
+        if !rrc_runtime::keeps("arrival_box_click_acts") {
+            let _ = self.release_buttons(tick, 0xFF);
+        }
         self.interface.stale = true;
     }
 

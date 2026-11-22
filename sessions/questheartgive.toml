@@ -1,0 +1,132 @@
+description = "Out of Selene's Web and back to Eldenroot with the heart (roadmap phase 10)"
+inputs = "questheartgive.inputs"
+seconds = 1019.0
+
+[from]
+session = "questheart"
+tick = 42
+cycle = 7597297993
+
+[trace]
+hash = "ff280a862fffbb3d2e1ace2d4b673c5d72897a8878ca762d4c7ca72994caa980"
+run = "b04d147f08591b4745f4db82b3d28a73b50951f77d565d8a951ecb224dfd9e66"
+ticks = 90
+clockwork = "0.1.0"
+memory = "34ab48ebf9c2098594644028ee85d6be011ea8f6ff5eb3f2d07f890b91a80199"
+identity = "efa7c2bcf6a12cdbc57afc079416ed293745ddd03771d5ae14af6de457b60d10"
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, +y"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the way up (texture 1Ch) at (51, 35), from (51, 33) facing it"
+
+[edit.value]
+x = 6592
+y = 4288
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the way up (texture 1Ch) at (51, 35), from (51, 33) facing it"
+
+[edit.value]
+x = 6592
+y = 4288
+z = 60
+
+[[edit]]
+tick = 40
+at = "player_position"
+note = "a scenario: before the first level's way out (texture 1Ch) at (12, 3), from (12, 4) facing it"
+
+[edit.value]
+x = 1600
+y = 576
+z = 60
+
+[[edit]]
+tick = 40
+at = "moved_position"
+note = "a scenario: before the first level's way out (texture 1Ch) at (12, 3), from (12, 4) facing it"
+
+[edit.value]
+x = 1600
+y = 576
+z = 60
+
+[[edit]]
+tick = 40
+at = "player_angle"
+note = "a scenario: facing the way out, -y"
+value = 256
+
+[[edit]]
+tick = 62
+at = "game_minutes"
+note = "a scenario: the same day's 10:00 (the palace opens by day)"
+value = 448440
+
+[[edit]]
+tick = 62
+at = "time_of_day"
+note = "a scenario: the same day's 10:00 (the palace opens by day)"
+value = 426
+
+[[edit]]
+tick = 62
+at = "player_position"
+note = "a scenario: before the palace's door on the north wall (18, 0)"
+
+[edit.value]
+x = 2368
+y = 192
+z = 60
+
+[[edit]]
+tick = 62
+at = "moved_position"
+note = "a scenario: before the palace's door on the north wall (18, 0)"
+
+[edit.value]
+x = 2368
+y = 192
+z = 60
+
+[[edit]]
+tick = 62
+at = "player_angle"
+note = "a scenario: facing the palace's door, -y"
+value = 256
+
+[[edit]]
+tick = 70
+at = "player_position"
+note = "a scenario: two cells from the ruler's flat (8001h) at (23, 20)"
+
+[edit.value]
+x = 3008
+y = 2880
+z = 60
+
+[[edit]]
+tick = 70
+at = "moved_position"
+note = "a scenario: two cells from the ruler's flat (8001h) at (23, 20)"
+
+[edit.value]
+x = 3008
+y = 2880
+z = 60
+
+[[edit]]
+tick = 70
+at = "player_angle"
+note = "a scenario: facing the ruler, -y"
+value = 256

@@ -7,6 +7,15 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +2AE69, +18F13; hit-43 compares"
 
 [[quirk]]
+name = "arrival_box_click_acts"
+at = "ACD.EXE+04ACD"
+what = "A journey's arrival text (+04ACD) waits with message_wait alone (+16E76): for a key or a button, not for the button's release as a message box (+17308) does; the button that answers it is still down for the pass's clicks (+038CE), so it also clicks what is under the pointer in the view: a city's gate takes the player out to the wilderness, a door in"
+fix = "the buttons' release waited for after the box (+08FC4), as a message box does"
+shown = "questback tick 51: movement.buttons"
+provenance = "agent"
+evidence = "questback: the arrival box's click lets go on Winterhold's gate in view, out to the wilderness; questheartgive: on Eldenroot's palace door, in"
+
+[[quirk]]
 name = "aura_own_coordinates"
 at = "ACD.EXE+2A971"
 what = "an aura's distance is of the monster's own coordinates, the routine reading only AX and BX: never in range but at the map's corner"

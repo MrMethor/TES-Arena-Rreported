@@ -818,6 +818,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The days' events (`days.rs`): the day's (+01607: the taverns' jobs past their time ended, `+1B338`; `input_flags`
   & FEFFh; `roll_weather` +148F3; a knight's things mended, `+0172E`) and the hour's (`+1B228`: the palaces' jobs
   taken, not ported: none is).
+- The screens of regions' set-up (`+31A24`): while DS:B7E4 is 0 (the world map's, `+26FFC`) the palette faded to
+  black in 6 steps before the picture and to the MNU's own (read after its picture, its header's flags 100h) in 6
+  after the buffer's copy; the world map's call (`+270AE`) draws outprov.cif's IMG of the player's province
+  (`+17608`) at its place. `world_map` and a province's handler (`+27102`) first fade to black and clear
+  (`+16EF2`); a province's screen (DS:B7E4 1) fades nothing. The world map's screen matches (`questback`, tick 37);
+  a province's doesn't yet: its places' icons (`+271D8`, `+27295`) and its round's pictures (`+27595`: the player's
+  place blinking, the nearest's name) aren't drawn.
 - After Travel the province's map closes and `+32446` puts back the world map's button state but not its table of
   regions (DS:B7D4, set only by `+31A24`): the rest of the world map's round has the province map's regions (quirk
   `world_round_province_regions`; `button_index` 1, Travel's, at the round's end).
@@ -935,9 +942,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `snow_respawn_falls_fastest`). Their drawing is the presentation's; the rain's fall (`+0E1A2`) isn't ported.
 - A coastal place's wilderness (`+21CDC`): its water quarters are written below the grid (quirk
   `wild_coast_written_below_grid`), so the grid keeps its drawn chunks.
-- Not ported: the palace's step (a click on a flat in a palace, `+1F5D8`), a temple's told by its name (`+1EF5C`:
-  the `%tem` code's text), the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), the main quest dungeon's text as
-  the map closes (`+29612`), the staff's dungeons (`+23851`).
+- Not ported: the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), the staff's dungeons (`+23851`).
 
 ## The text engine's codes (2026-11-22; roadmap phase 10, `src/codes.rs`, `src/template.rs`)
 
@@ -1033,3 +1038,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   51h, `flat_kinds[13]`) is at (29, 40) on an island of floor below EC00h inside a ring of lava (28..31, 37..43):
   from (30, 39) facing it diagonally (angle 448) a click at y 112 takes it; from two cells the click's pick (DS:CB5E,
   `+0C4BB`, only while a click is under way) finds it but it isn't taken.
+- Session `questheartgive` (from `questheart`'s end: by edits before the second level's way up (51, 35) and the
+  first level's way out (12, 3), Up held; Valenwood's map, Eldenroot, Travel; by edits by day before the palace's
+  door, the arrival's box answered by a click that lets go on the door; the palace's box answered; by edits two cells
+  from the queen, she clicked, the button held: the palace's passes, about 270 ms, outlast a 250 ms click; her page
+  answered by Space) matches in every field to its end (90 ticks): the item brought, DS:0F7B 1 and 0F7F 0. Its
+  screens differ from its first province map on (`+271D8`, "The world map and the journey").

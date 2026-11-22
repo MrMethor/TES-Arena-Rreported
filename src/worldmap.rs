@@ -112,21 +112,29 @@ impl Arena {
             map2: self.map2.take(),
             ..WorldMap::default()
         });
-        // +26FFC: DS:B7E4 0, DS:9288 EEh (the presentation's).
+        // +26F99: the palette faded to black, the buffer and the screen cleared (+16EF2); +26FFC: DS:B7E4 0, DS:9288
+        // EEh (the presentation's).
         self.buttons.flags |= SHOWN;
-        self.drawn.push(crate::drawn::Drawn::PointerOff);
+        self.drawn.extend([crate::drawn::Drawn::Darkened, crate::drawn::Drawn::PointerOff]);
         self.open_regions(tick, WORLD);
         self.world_map_drawn();
     }
 
-    /// The world map's picture (`+31A24`: its file; its set-up's call, `+270AE`: outprov.cif at the province the
-    /// player is in): the presentation's, the file alone drawn.
+    /// The world map's picture (`+31A24`, DS:B7E4 0: the palette faded to black in 6 steps; its file, the picture and
+    /// then its palette read; its set-up's call, `+270AE`: of DS:6BAA's file (outprov.cif), the IMG of the province
+    /// the player is in (`+17608`) at its place; the buffer copied, the palette faded to the file's in 6 steps): the
+    /// presentation's.
     fn world_map_drawn(&mut self) {
-        let name = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x6C35, 13));
+        let program = rrc_runtime::original::program();
+        let name = crate::texts::name(program.bytes(DS + 0x6C35, 13));
+        let marks = crate::texts::name(program.bytes(DS + 0x6BAA, 13));
         self.drawn.extend([
+            crate::drawn::Drawn::FadedOut(6),
             crate::drawn::Drawn::Cleared,
-            crate::drawn::Drawn::Picture(name, 0x10),
+            crate::drawn::Drawn::Picture(name.clone(), 0x10),
+            crate::drawn::Drawn::Face(marks, self.location.province),
             crate::drawn::Drawn::Copied,
+            crate::drawn::Drawn::FadedIn(name, 6),
         ]);
     }
 
@@ -203,7 +211,10 @@ impl Arena {
             w.kept_flags = kept;
         }
         let name = crate::creation::nth_text(DS + 0x6BB6, usize::from(province));
+        // +27102: the palette faded to black, the buffer and the screen cleared (+16EF2); the province's picture's
+        // palette (84h), then the picture (4); DS:B7E4 1: its screen of regions fades nothing.
         self.drawn.extend([
+            crate::drawn::Drawn::Darkened,
             crate::drawn::Drawn::Picture(crate::texts::name(&name), 0x84),
             crate::drawn::Drawn::Picture(crate::texts::name(&name), 4),
         ]);

@@ -92,6 +92,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (`+1A85E`). The towns' frames still differ by the walls' light in fog (one level in the port; the original lights
   shop's faces at level 13 yet draws them textured: the stepper `+0AE59` and its tables to read) and the upper
   walls' texels.
+- Done (2026-11-22, later still): the heart given at Eldenroot's palace (`questheartgive` matches in every field:
+  the item brought); the world map's screen (its fades, the player's province marked; `questback` matches its
+  screen to the first province map, tick 40).
 - `view.flat_look` in crypt and pile differs in lockstep only (`rrc compare crypt --lockstep`: 13 passes from tick
   16, original 4, port 8); from a transplant crypt matches every field to its end. Some state the view's walk
   carries is not given by the lockstep (D808, the last side's diagonal, is unmapped; or the walk's flats after the
@@ -101,17 +104,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   11940h: kind 0 `+1ADF7`, 1 `+1B20D`, 3 `+1B03E`, 4 `+1B131`, 5 `+1B0C6`, 6 `+1B189`), each a few helpers
   (`+1AE51` picks a place in the province, `+123FB`, makes its town's lists, `+15803`, and a building there;
   `+1B570` its time by the path, `+1B534`). Porting needs `+15803` for any location of the province.
-- Next (2026-11-22): Selene's Web (the favour's dungeon) and its jewel; the palace's jobs (`+1A8BB`, `+1ADA2`); a kind 1 job (an item fetched: its
-  first visit, then back); another town's job done (DS:0F3E, DS:8A56); the town's frames (the sky's rows
-  `+0DF2F` from a light table `light_by_hour` reads, the second layer `+0C9FF`); what `player_state` 8000h and `player_flags` 100h bring after the piece (the next vision at a
-  rest, a new level), the third piece's place (Eldenroot's palace: the palace's step, `+1F5D8`, a click on a flat in
-  a palace); the rain's fall (`+0E1A2`); the codes still unported (`%t`, `%rf`, `%tem`, `%en`, a citizen's `%n`:
-  the greetings', holidays' and quest steps' texts), the tavern's frames (its banner, its boxes), a store by name in
-  Where is..., a caster's guild (spells `+1CB2A`, the Spellmaker `+1C14D`). Still in
-  the services: the tavern's
-  drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the temple's cure (+1DCAE), the store's Repair (+1DFEC),
-  Steal (the store's +21606, the guild's +1C56A), a counter offer (+19A29), the weight's check (+166D9), a worn item
-  sold (+20FFC), the jobs taken done (+1A8D9), the palaces' jobs (+1ADA2).
+- Next (2026-11-22, later): a province's map drawn (`+271D8`, `+27295`, `+27595`: every session through the world
+  map differs there in its screen); Elden Grove (location 32 of Valenwood, (77, 100) on its map) and the third
+  piece. Then: the palace's jobs (`+1A8BB`, `+1ADA2`); a kind 1 job (an item fetched: its first visit, then back);
+  another town's job done (DS:0F3E, DS:8A56); the fogged walls' light (one level off) and the upper walls' texels;
+  the sun, the moons and the horizon outdoors; the rain's fall (`+0E1A2`); a citizen's `%n`; the tavern's frames
+  (its banner, its boxes); a store by name in Where is...; a caster's guild (spells `+1CB2A`, the Spellmaker
+  `+1C14D`). Still in the services: the tavern's drinks (+1D4C3), rumors (+1D68C) and sneaking (+1D5D9), the
+  temple's cure (+1DCAE), the store's Repair (+1DFEC), Steal (the store's +21606, the guild's +1C56A), a counter
+  offer (+19A29), the weight's check (+166D9), a worn item sold (+20FFC).
 - Scenario traps: a turn is 512 (angle 0 faces +y, 128 +x, 256 -y, 384 -x); a wall's click measures from the faced
   cell's corner (within 220: approach a door from -x or -y, as `shop` and `tavern` do); a click low in the view is
   the walk-back zone; PowerShell strips the quotes of a JSON argument to a native program (edit sessions from bash).

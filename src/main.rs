@@ -3862,11 +3862,13 @@ impl Screen {
             menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
             return;
         }
-        // A screen the hotkeys opened that draws what its code drew (the spell list): the pass stops there, before
-        // the compass, the pointer and the view's copy.
+        // A screen the hotkeys opened that draws what its code drew (the spell list), or the world map (the key's, or a
+        // quest dungeon's way out's in move_player, `+04563`, after the view was drawn into the buffer): the pass stops
+        // there, before the compass, the pointer and the view's copy.
         if matches!(
             scene.modal,
-            Modal::Spells
+            Modal::WorldMap
+                | Modal::Spells
                 | Modal::Logbook
                 | Modal::Camp
                 | Modal::Sheet
@@ -4225,6 +4227,11 @@ impl Screen {
                 frame.pixels.fill(0);
             }
             Drawn::FadedOut(steps) => transitions::fade(frame, &[0; 768], *steps, &mut self.pending),
+            Drawn::FadedIn(name, steps) => {
+                if let Some(target) = interface::img_palette(textures::picture(name)) {
+                    transitions::fade(frame, target, *steps, &mut self.pending);
+                }
+            }
             Drawn::Dissolve => {
                 let mut seed = self.seed();
                 transitions::dissolve(frame, &self.buffer, &mut seed, &mut self.pending);

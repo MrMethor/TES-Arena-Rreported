@@ -65,6 +65,9 @@ pub enum Drawn {
     Darkened,
     /// The palette faded to black (DS:929E's bytes 0, `+05E3E`) in so many steps, the screen kept.
     FadedOut(i16),
+    /// The palette faded to the IMG's own (read after its picture, `+05E3E`) in so many steps: a screen of regions'
+    /// set-up (`+31A24`) while DS:B7E4 is 0.
+    FadedIn(String, i16),
     /// The buffer dissolved to the screen (`+16937`, the whole screen: `transitions::dissolve`), which F4's pixelation
     /// leaves out (`player_flags` & 2): recorded only where it runs. The buffer copied after it (`+09466`) is its own.
     Dissolve,

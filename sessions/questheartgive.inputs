@@ -1,0 +1,24 @@
+# From questheart's end (the heart taken on Selene's Web's second level), set by edits before its way up (texture
+# 1Ch) at (51, 35) from (51, 33): Up held walks into it (the first level); then by edits before the first level's way
+# out at (12, 3) from (12, 4), Up held: the dungeon left, the world map; Valenwood's region; Eldenroot (196, 98), its
+# days' box answered; Travel; Eldenroot entered; by edits by day before the palace's door (18, 0), the arrival's box
+# answered by a click that lets go on the door (at the gate in view it goes out to the wilderness: questback); the
+# palace's box answered; by edits two cells from the queen (23, 20), she clicked (held: the palace's passes are
+# slower than a click), the item brought: her page answered by Space. Roadmap phase 10.
+952000:{keydown up}
+959000:{keyup up}
+963000:{keydown up}
+967000:{keyup up}
+970000:{click 260 145}
+974000:{mouse 392 98 0}
+975000:{click 392 98}
+978000:{click 206 120}
+981000:{click 124 181}
+998500:{mouse 320 70 0}
+999000:{click 320 70}
+1008000:{click 320 100}
+1012500:{mouse 312 72 0}
+1013000:{mouse 312 72 1}
+1013600:{mouse 312 72 0}
+1016000:{keydown space}
+1016300:{keyup space}
