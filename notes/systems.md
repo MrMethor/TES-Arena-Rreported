@@ -356,6 +356,27 @@ Records: 85 bytes (prior art: OpenTESArena `ArenaTypes::SpellData`): params 6 x 
   no-spells flag): `strike`, `hit-N` (the far spells at the session's level), `h-N` (at level 30), `t-N` (touch: the click
   at the rat, x 181, y 111), `a-N` (area), `w-3` (Wanderlight), `pass`, `pit`, `lock` (below). The list is sorted by name.
 
+## The creatures' spells (2026-11-22; `src/creatures.rs`, `src/missiles.rs`, `src/wake.rs`; session
+`questgrovepiece`)
+
+- A creature made (`+1A62E`) has its spells' count (+366h) and its first spell (+367h, the type's `spell_list`): the
+  race's own (5: 0Ch, 0Bh: 10h, 0Ch: 3Fh) or from DS:2DC4's table from race 0Fh on; casters' further spells
+  (`+1A7E9`) not ported.
+- update_actor, a creature wandering or not near (`+01ED7`): unless silenced (+41Ah bit 9), an NPC of a casting
+  class (+5 & 20h, `+01EFD`, not ported) or a monster with spells (`+01F43`): its sight (`+0234B`: the cells on the
+  line from the player's cell to its own, `+02373`'s steps, each letting it through by `+02443`) sets its actor's
+  flags 800h; seen (and not race 15h while the player's record's flags have 40h), flags | 1, and one pass in 22 a
+  spell of its list drawn and cast (`+29E35`).
+- `+29E35`: a free active spell with the caster's level + 1, its record in the creature data, the spell; one with a
+  target (+24h above 0) +0Ah | 20h, +14h FFFEh, thrown at the player from the creature turned at the view's place
+  (`missile_launch` with its actor: flags 800h, a state by the element and a roll, one frame, half its height up);
+  one without, on the player at once (not ported).
+- A creature's missile (flags 800h) tests no actor's cell (`+2A279`): the place not free stops it, else
+  `missile_hit` becomes the player (1A4h) and the player's cell stops it; `missile_struck` puts the spell on the player
+  for 1A4h. Stopped at a wall it keeps the last step's `missile_hit`: quirk `creature_missile_wall_strikes_player`.
+- The renderer writes the records it draws: a missile listed as it is thrown and again as it flies steps its frame
+  twice in that pass (each listing now sees the one before's writes, `view::Listed::same_as`).
+
 ## Spell effects (`spell_effects.rs`, `status_effects.rs`; session `spellbook`)
 
 `spellbook` casts each of the 35 general spells with no target in turn (a scenario: spell points, hurt, `known_spells`;
@@ -845,7 +866,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   in over 12 steps; each poll of its wait draws the pointer kept in the buffer (`+077EC`).
 - Elden Grove (location 20h of Valenwood, (77, 100) on its map): session `questgrove` (from `questheartgive`'s end,
   by edits at the palace's door out; Shift M, Valenwood, Elden Grove, Travel, the screen's button, in) matches in
-  every field to its end (67 ticks), its screens to the dungeon's first pass (the fog's light).
+  every field to its end (67 ticks), its screens to the dungeon's first pass (the fog's light). Its way down is
+  elden1.inf's `*LEVELDOWN` (texture 0Bh) at (9, 87); the third piece (`*ITEM 13` of elden2.inf, flat 2Dh) is on
+  the second level at (80, 19), a caster near it. Session `questgrovepiece` (from `questgrove`'s end: by edits before
+  the way down, Up held; by edits one cell from the piece, clicked at once: a creature's spell killed the player
+  within seconds when the click came later) matches in every field to its end (45 ticks): the piece taken, three.
 - The tick of a journey's Travel ends in the new place's first pass: the presentation draws it as a level entered
   (the pass's records, then the view from the level's start).
 - After Travel the province's map closes and `+32446` puts back the world map's button state but not its table of
@@ -1026,16 +1051,6 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Session `jobdone` (from `tavern`'s end, as `offer` but Y: the escort Torben Ulreldsen to the Brotherhood of the
   One; by edits out of the tavern's door, before the temple's (38, 46), inside before its keeper; the keeper
   clicked: template 61h, 19 gold) matches in every field to its end (55 ticks).
-
-## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
-
-- A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);
-  else as a service's (`+04270`): DS:191F 1 (its greeting due), DS:137A 0 (the greeting's template 0, its letter
-  by day by the season and weather), DS:0FF0 DS:87B3's song, DS:0D48 1, `+04054` with DL the place's word at its
-  record's +31h (DS:0A53) modulo 3.
-- Inside, a click on a flat (`+1F5D8`): the ruler's (its kind less `flat_base` at most 1) runs the main quest's
-  step while the vision is due, the step is a palace's (DS:8223 0) and this is the piece's province and city
-  (`+1EED3`); else the palace's jobs (`+1A85E`, not ported).
 
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 

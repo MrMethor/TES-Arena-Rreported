@@ -1,0 +1,68 @@
+description = "Elden Grove's second level and the third piece (roadmap phase 10)"
+inputs = "questgrovepiece.inputs"
+seconds = 1076.0
+
+[from]
+session = "questgrove"
+tick = 67
+cycle = 8477445522
+
+[trace]
+hash = "8338298e984a5ad6f84ed4438ce3940b419653781857f2c7bd93f7796b9a6694"
+run = "705ef033e562a835c58bd8fe0300df7db37079cc4fb2de25f5d4d4dd8fecef23"
+ticks = 45
+clockwork = "0.1.0"
+memory = "9eb944dda5a99223e90e77c47c491f5c077dcbcd8d7d13b6897b5b5cbf3ad63e"
+identity = "8e97edb9511b7db39e337873024cf43a01fe1b33a91fdd85aab34958033140dc"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (texture 0Bh) at (9, 87), from (10, 87)"
+
+[edit.value]
+x = 1344
+y = 11200
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (texture 0Bh) at (9, 87), from (10, 87)"
+
+[edit.value]
+x = 1344
+y = 11200
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -x"
+value = 384
+
+[[edit]]
+tick = 22
+at = "player_position"
+note = "a scenario: one cell from the third piece (flat 2Dh) at (80, 19), at (80, 20)"
+
+[edit.value]
+x = 10304
+y = 2624
+z = 60
+
+[[edit]]
+tick = 22
+at = "moved_position"
+note = "a scenario: one cell from the third piece (flat 2Dh) at (80, 19), at (80, 20)"
+
+[edit.value]
+x = 10304
+y = 2624
+z = 60
+
+[[edit]]
+tick = 22
+at = "player_angle"
+note = "a scenario: facing the piece, -y"
+value = 256

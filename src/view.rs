@@ -1264,6 +1264,9 @@ pub struct Listed<'a> {
     pub lateral: i16,
     pub scale: u16,
     pub picture: Option<&'a [u8]>,
+    /// An earlier listing of the same record (a missile listed as it is thrown and again as it flies): the renderer
+    /// writes the record itself, so this one finds what that one wrote.
+    pub same_as: Option<usize>,
 }
 
 /// What the view's walk does to the game, found by the step's own walk (unpainted), for the step to apply
@@ -1468,6 +1471,8 @@ pub struct Walk<'a, 'b> {
     pub fading: Vec<u16>,
     pub steps: bool,
     stepped: bool,
+    /// The renderer's writes to the listed records this walk: their listing, frame, flags and look.
+    rewritten: Vec<(usize, u8, u16, u8)>,
     side_at: u16,
     pub cells: Cells<'a>,
     pub eye: Eye<'a>,
@@ -1559,6 +1564,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             placing: PLACED,
             sprites: None,
             found: None,
+            rewritten: Vec::new(),
             box_bottom: 0,
             box_top: 0,
             cap_texture: 0,
@@ -2204,6 +2210,11 @@ impl<'a, 'b> Walk<'a, 'b> {
     /// (not ported).
     fn listed(&mut self, k: usize, l: &Listed) {
         let mut l = *l;
+        if let Some(j) = l.same_as
+            && let Some(&(_, frame, flags, look)) = self.rewritten.iter().rev().find(|r| r.0 == j)
+        {
+            (l.frame, l.flags, l.look) = (frame, flags, look);
+        }
         let mut wrote = false;
         let mut look = Look {
             mirrored: l.flags & 2 != 0,
@@ -2274,8 +2285,11 @@ impl<'a, 'b> Walk<'a, 'b> {
                 );
             }
         }
-        if wrote && let Some(f) = &mut self.found {
-            f.records.push((k, l.frame, l.flags, l.look));
+        if wrote {
+            self.rewritten.push((k, l.frame, l.flags, l.look));
+            if let Some(f) = &mut self.found {
+                f.records.push((k, l.frame, l.flags, l.look));
+            }
         }
     }
 

@@ -750,8 +750,10 @@ pub struct Creature {
     /// +407h: the gold a body gives (`+24A78`).
     #[serde(default)]
     gold: u16,
-    /// Its spells, for a monster that casts.
+    /// Its spells, for a monster that casts: how many, and their numbers (+367h).
     spells: u8,
+    #[serde(default)]
+    spell_list: SpellList,
     experience: u32,
     /// 0x40: no walking or turning (the player); 0x1000: a monster.
     flags: u16,
@@ -760,6 +762,17 @@ pub struct Creature {
     flags2: u16,
     /// A shield spell's points, which take blows first.
     shield: u16,
+}
+
+/// A creature's spells' list (+367h, 160 bytes: a record made is all zeros).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct SpellList(pub Vec<u8>);
+
+impl Default for SpellList {
+    fn default() -> Self {
+        SpellList(vec![0; 160])
+    }
 }
 
 /// An inventory slot: flags 0x40 in use, 0x80 equipped.
@@ -986,7 +999,8 @@ impl Arena {
             listed,
             shake: &mut self.shake,
             played,
-            status: &mut self.spells.status,
+            spells: &mut self.spells,
+            missiles: &mut self.missiles,
             saved: &mut self.saved,
             effect: &mut self.effect,
             interface_stale: &mut self.interface.stale,
@@ -1138,7 +1152,7 @@ impl Arena {
             self.floor.as_deref().unwrap_or(&[]),
         );
         let flats = textures::level_flats(level.inf_key());
-        let listed: Vec<view::Listed> = self
+        let mut listed: Vec<view::Listed> = self
             .shown
             .iter()
             .map(|s| {
@@ -1156,6 +1170,7 @@ impl Arena {
                 listed(s, picture)
             })
             .collect();
+        link_same(&self.shown, &mut listed);
         let (mut buffer, mut near_depth) = (Vec::new(), 0);
         let painter = view::Painter {
             buffer: &mut buffer,
@@ -3180,6 +3195,18 @@ fn listed<'a>(shown: &Shown, picture: Option<&'a [u8]>) -> view::Listed<'a> {
         lateral: r.lateral,
         scale: r.scale,
         picture,
+        same_as: None,
+    }
+}
+
+/// Each listing's earlier one of the same record (a missile's, an actor's, a hit effect's), the last before it.
+fn link_same(shown: &[Shown], listed: &mut [view::Listed]) {
+    for k in 0..listed.len().min(shown.len()) {
+        let s = &shown[k];
+        listed[k].same_as = (0..k).rev().find(|&j| {
+            let t = &shown[j];
+            (t.missile, t.effect, t.index) == (s.missile, s.effect, s.index)
+        });
     }
 }
 
@@ -3778,7 +3805,7 @@ impl Screen {
                 self.pictures.insert(name.clone(), bytes);
             }
         }
-        let listed: Vec<view::Listed> = scene
+        let mut listed: Vec<view::Listed> = scene
             .shown
             .iter()
             .zip(&names)
@@ -3800,6 +3827,7 @@ impl Screen {
                 )
             })
             .collect();
+        link_same(&scene.shown, &mut listed);
         let mut walk = view::Walk::new(cells, eye, painter);
         walk.fading = scene.moving_walls.to_vec();
         walk.begin(scene.side_start);

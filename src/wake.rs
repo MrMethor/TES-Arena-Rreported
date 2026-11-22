@@ -269,16 +269,32 @@ impl Waking<'_> {
             if matches!(c.race, 0x16 | 0x0E | 0x17) {
                 unported("a spellcaster's spells (ACD.EXE+1A7E9)");
             }
+            // +1A766: its spells' count (+366h) and first (+367h), and its class (+5): the race's own, or from DS:2DBA's,
+            // DS:2DC4's and DS:2DD3's tables from race 0Fh on (+8, DS:2DDD's, unmapped).
             c.spells = 0;
-            match b {
-                4 | 0xA => (c.spells, c.class) = (1, 6),
-                0xB => (c.spells, c.class) = (1, 5),
+            let first = match b {
+                4 => {
+                    (c.spells, c.class) = (1, 6);
+                    Some(0x0C)
+                }
+                0xA => {
+                    (c.spells, c.class) = (1, 6);
+                    Some(0x10)
+                }
+                0xB => {
+                    (c.spells, c.class) = (1, 5);
+                    Some(0x3F)
+                }
                 0xE.. => {
                     let k = b - 0xE;
                     c.spells = byte(DS, 0x2DBA + k);
                     c.class = byte(DS, 0x2DD3 + k);
+                    Some(byte(DS, 0x2DC4 + k))
                 }
-                _ => {}
+                _ => None,
+            };
+            if let Some(spell) = first {
+                c.spell_list.0[0] = spell;
             }
         }
         self.creatures[record] = c;

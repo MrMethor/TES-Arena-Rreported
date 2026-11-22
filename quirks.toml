@@ -81,6 +81,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "hit-42: creatures[2].resistance E0h, picture data"
 
 [[quirk]]
+name = "creature_missile_wall_strikes_player"
+at = "ACD.EXE+2A279"
+what = "A creature's missile (flags 800h) that stops at a wall or anything not free leaves missile_hit (DS:7A44) as its last step set it, the player's record (1A4h): missile_struck (+2A6A8) then puts its spell on the player, wherever it burst"
+fix = "missile_hit none when a creature's missile stops at a position not free"
+provenance = "agent"
+
+[[quirk]]
 name = "disease_table_overrun"
 at = "ACD.EXE+2CEAE"
 what = "a spell's disease rolls below 14 on a table of 13 numbers: the 14th is the byte after it (4Fh)"

@@ -159,6 +159,44 @@ impl Spells {
         u16::from_le_bytes([self.active[at + 8], self.active[at + 9]])
     }
 
+    /// `+29E35`'s slot: `spell_slot` (+29EB4: the first free record, its +0Ah 1), the caster's `level` + 1 (+8, and
+    /// DS:1292: `+2AA05`), its record in the creature data (+4 its offset `caster`, +6 the data's `segment`), the
+    /// spell's (+0, +2: `spell_record` +2A369). Its DS offset and the spell's record.
+    pub(crate) fn creature_slot(&mut self, number: u8, caster: u16, level: u16, segment: u16) -> Option<(u16, Vec<u8>)> {
+        self.active.resize(ACTIVE * ACTIVE_SPELLS, 0);
+        let Some(slot) = (0..ACTIVE_SPELLS).find(|i| self.active[i * ACTIVE + 0x0A] & 1 == 0) else {
+            unported("no free active spell (ACD.EXE+29EB4 goes on past the records)");
+            return None;
+        };
+        let at = if number & 0x80 != 0 {
+            OWN_AT + u16::from(number & 0x7F) * RECORD as u16
+        } else {
+            u16::from(number) * RECORD as u16
+        };
+        let a = &mut self.active[slot * ACTIVE..(slot + 1) * ACTIVE];
+        a[0x0A..0x0C].copy_from_slice(&1u16.to_le_bytes());
+        a[8..10].copy_from_slice(&level.to_le_bytes());
+        a[4..6].copy_from_slice(&caster.to_le_bytes());
+        a[6..8].copy_from_slice(&segment.to_le_bytes());
+        a[0..2].copy_from_slice(&at.to_le_bytes());
+        a[2..4].copy_from_slice(&RECORDS_SEGMENT.to_le_bytes());
+        self.level = level;
+        let record = self.record(number).to_vec();
+        Some((ACTIVE_AT + (slot * ACTIVE) as u16, record))
+    }
+
+    /// An active spell's word at `place` ORed with `bits`, and set.
+    pub(crate) fn active_or(&mut self, active: u16, place: usize, bits: u16) {
+        let word = self.active_word(active, place) | bits;
+        self.active_set(active, place, word);
+    }
+
+    pub(crate) fn active_set(&mut self, active: u16, place: usize, word: u16) {
+        if let Some(at) = self.active_at(active) {
+            self.active[at + place..at + place + 2].copy_from_slice(&word.to_le_bytes());
+        }
+    }
+
     /// Its flags (+0Ah).
     pub(crate) fn active_flags(&self, active: u16) -> u16 {
         self.active_at(active).map_or(0, |at| {

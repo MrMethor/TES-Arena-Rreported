@@ -46,8 +46,11 @@ const LIGHT_WORDS: usize = 96;
 const LIGHTS_AT: u16 = 0xBB0C;
 const FREE: u16 = 0x8000;
 const RADIUS: u16 = 0x1F4;
-/// None hit (`missile_hit`, DS:7A44), and the first of the enemies' actors.
+/// None hit (`missile_hit`, DS:7A44), the player (its record's offset), and the first of the enemies' actors.
 const NONE: u16 = 0xFFFF;
+const PLAYER_HIT: u16 = 0x01A4;
+/// A creature's missile (flags 800h): it flies 3Ch higher.
+const FLAG_CREATURE: u16 = 0x800;
 /// The program's second data segment (3276h).
 const TEXT_SEGMENT: u32 = 0x32760;
 /// A touch spell's blood (`+29D73`).
@@ -120,7 +123,7 @@ impl Missiles {
     }
 
     /// `+0E0CA`: a free moving light: its DS offset (the count's value when all 32 are taken, as the original's SI).
-    fn light_on(&mut self, x: u16, y: u16, radius: u16) -> u16 {
+    pub(crate) fn light_on(&mut self, x: u16, y: u16, radius: u16) -> u16 {
         if self.light_count == 0x20 {
             return self.light_count;
         }
@@ -159,7 +162,7 @@ pub(crate) struct PendingCast {
 }
 
 /// `+0FDEA`'s +0Eh: a flat's last frame with bit 7, from its picture's count (a CFA's +0Bh).
-fn flat_look(state: u8, flat_base: u16, level: &[u8]) -> u8 {
+pub(crate) fn flat_look(state: u8, flat_base: u16, level: &[u8]) -> u8 {
     let count = crate::textures::flat_picture(state, flat_base, level)
         .and_then(|p| p.get(0x0B).copied())
         .unwrap_or(1);
@@ -268,6 +271,51 @@ impl Walker<'_> {
         missiles.count = missiles.count.wrapping_add(1);
         self.played.push((SOUND_THROWN, cell_of(x, y)));
     }
+}
+
+/// `missile_launch` (+29FD2) from a creature's actor at `from` (x, z, y) turned `angle`: the first free record, flags
+/// 200h | 800h | 1000h (it bursts: its active spell's +0Ah has 20h), half the actor's height up (+0FDEA's, over
+/// +2A001's 3Ch and +2A043's sum); `missile_picture` (+2A5CA) with AX 1: a state by the spell's element and a roll, one frame
+/// (no delay; element 5 not ported); its angle the actor's doubled, its light (radius 1F4h) and its look (`+0FDEA`),
+/// 1Eh passes; one more flies. The record and the cell, for the view's lists and the sound thrown (7).
+pub(crate) fn creature_launch(
+    missiles: &mut Missiles,
+    random: &mut Random,
+    (flat_base, inf): (u16, &[u8]),
+    (x, z, y): (u16, i16, u16),
+    angle: u16,
+    spell: u16,
+    record: &[u8],
+) -> Option<(usize, u16)> {
+    missiles.records.resize_with(MISSILES, Default::default);
+    let Some(slot) = missiles.records.iter().position(|m| m.life == 0) else {
+        unported("no free missile (ACD.EXE+29FD7 goes on past the records)");
+        return None;
+    };
+    let element = usize::from(record.get(ELEMENT).copied().unwrap_or(0));
+    if element == 5 {
+        unported("a creature's thrown spell of element 5 (ACD.EXE+2A5D3)");
+        return None;
+    }
+    let roll = u32::from(random.word() & 1) * 2 + 1;
+    let state = rrc_runtime::original::program().bytes(STATES + (element as u32 * 4) + roll, 1)[0];
+    let light = missiles.light_on(x, y, RADIUS);
+    let m = &mut missiles.records[slot];
+    m.flags = FLAG_MISSILE | FLAG_CREATURE | FLAG_BURSTS;
+    m.state = state.wrapping_add(FLYING);
+    m.spell = spell;
+    m.delay = 0;
+    m.angle = angle << 1;
+    m.x = x;
+    // +2A001 sets 3Ch and +2A043 adds half the actor's height, up; +0FDEA writes the half over it.
+    m.z = z.wrapping_neg() >> 1;
+    m.y = y;
+    m.frame = 0;
+    m.look = flat_look(m.state, flat_base, inf);
+    m.light = light;
+    m.life = LIFE;
+    missiles.count = missiles.count.wrapping_add(1);
+    Some((slot, cell_of(x, y)))
 }
 
 /// `+0FCB9`: a platform's bottom (`box_heights` by the cell's high byte's low 3 bits, the outdoors' further on) and top
@@ -382,11 +430,22 @@ impl Arena {
     }
 
     /// `missile_blocked` (+2A279): an actor in its cell (+28CE7: `missile_hit` the actor), an enemy's stopping it,
-    /// or the position not free (+0F4EB).
+    /// or the position not free (+0F4EB). A creature's (flags 800h): the position not free (`missile_hit` left as
+    /// it was: quirk `creature_missile_wall_strikes_player`), else `missile_hit` the player, stopped in its cell.
     fn missile_blocked(&mut self, i: usize) -> bool {
         let m = &self.missiles.records[i];
         let (x, z, y) = (m.x, m.z, m.y);
         let cell = cell_of(x, y);
+        if m.flags & FLAG_CREATURE != 0 {
+            if self.position_taken(x, z, y) {
+                if !rrc_runtime::keeps("creature_missile_wall_strikes_player") {
+                    self.missile_hit = NONE;
+                }
+                return true;
+            }
+            self.missile_hit = PLAYER_HIT;
+            return cell == self.player.cell;
+        }
         let hit = self.actor_cells.iter().take(23).position(|&c| c == cell);
         self.missile_hit = hit.map_or(NONE, |h| h as u16);
         if self.missile_hit != NONE && self.missile_hit >= FIRST_ENEMY {
@@ -475,6 +534,11 @@ impl Arena {
         if matches!(record.get(TARGET), Some(3 | 4)) {
             let targets = self.spell_area(at.0, at.1);
             self.spell_apply(spell, &record, &targets, played);
+            return;
+        }
+        if self.missile_hit == PLAYER_HIT {
+            // +2A6F2: on the player (DS:0D5C its record).
+            self.spell_apply(spell, &record, &[Target::Player], played);
             return;
         }
         if self.missile_hit == NONE || self.missile_hit < FIRST_ENEMY {

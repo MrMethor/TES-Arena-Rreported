@@ -62,8 +62,10 @@ pub struct Creatures<'a> {
     pub shake: &'a mut Shake,
     /// The sounds the actors ask play_sound for (ACD.EXE+23BCA): their numbers and cells.
     pub played: &'a mut Vec<(u8, u16)>,
-    /// What a bite's paralysis or disease changes (`status_effects.rs`).
-    pub status: &'a mut Vec<u8>,
+    /// The spells (what a bite's paralysis or disease changes, `status_effects.rs`; a creature's cast) and the
+    /// missiles.
+    pub spells: &'a mut crate::spells::Spells,
+    pub missiles: &'a mut crate::missiles::Missiles,
     pub saved: &'a mut Carried,
     /// A status effect's text (`+2EDD2`), which a bite's poison or disease writes.
     pub effect: &'a mut crate::Effect,
@@ -249,10 +251,39 @@ impl Creatures<'_> {
             if self.cant_see(c) {
                 return;
             }
+            // +01EE2: not silenced (the record's +41Ah bit 9); an NPC of a casting class (+5 & 20h, +01EFD) not
+            // ported; a monster with spells (+01F43): seen from the player's cell (`sees_player`: `+0234B`, the
+            // actor's flags 800h), unless of race 15h while the player's record's flags have 40h; then the
+            // actor's flags | 1, and one pass in 22 (a draw) one of its spells drawn and cast (`+29E35`).
             let r = &self.creatures[c];
-            if r.flags2 & 0x200 == 0 && (!monster || r.spells != 0) {
-                unported("a creature's spell or an NPC's attack (ACD.EXE+01EFD, +01F43)");
+            if r.flags2 & 0x200 != 0 {
+                return;
             }
+            if !monster {
+                if r.class & 0x20 != 0 {
+                    unported("an NPC's spell from afar (ACD.EXE+01EFD, +01FA2)");
+                }
+                return;
+            }
+            if r.spells == 0 {
+                return;
+            }
+            self.actors[i].flags &= !0x800;
+            if !self.sees_player(i) {
+                return;
+            }
+            self.actors[i].flags |= 0x800;
+            if self.creatures[c].race == 0x15 && self.player.record.flags & 0x40 != 0 {
+                return;
+            }
+            self.actors[i].flags |= 1;
+            if self.random.word() % 0x16 != 0 {
+                return;
+            }
+            let count = u16::from(self.creatures[c].spells);
+            let k = usize::from(self.random.range(0, count));
+            let spell = self.creatures[c].spell_list.0.get(k).copied().unwrap_or(0);
+            self.creature_casts(i, c, spell);
             return;
         }
         *self.creature_near = 1;
@@ -766,7 +797,7 @@ impl Creatures<'_> {
                 mode: 0xFFFD,
             };
             let p = &mut self.player.record;
-            if status_new(self.status, self.saved, p, (0x01A4, 0x3BA0 + 0x118), new, self.effect).is_some() {
+            if status_new(&mut self.spells.status, self.saved, p, (0x01A4, 0x3BA0 + 0x118), new, self.effect).is_some() {
                 *self.interface_stale = true;
             }
             return;
@@ -804,9 +835,107 @@ impl Creatures<'_> {
             let pick = u32::from(self.random.below(count));
             let number = program.bytes(list + pick, 1)[0];
             let p = &mut self.player.record;
-            if disease_on(self.status, self.saved, p, self.random, number, self.effect).is_some() {
+            if disease_on(&mut self.spells.status, self.saved, p, self.random, number, self.effect).is_some() {
                 *self.interface_stale = true;
             }
+        }
+    }
+
+    /// `+29E35`: actor `i`'s creature (record `c`) casts spell `number`, unless silenced (its +41Ah bit 9): a free
+    /// active spell (`Spells::creature_slot`); one that reaches (the spell's +24h above 0) is thrown at the player
+    /// (+0Ah | 20h, +14h FFFEh; the actor turned at the view's place, `+01226`, for `missile_launch` +29FD2, then
+    /// back: `missiles::creature_launch`); one that doesn't, on the player at once (`spell_apply`, blood 19h).
+    fn creature_casts(&mut self, i: usize, c: usize, number: u8) {
+        let r = &self.creatures[c];
+        if r.flags2 & 0x200 != 0 {
+            return;
+        }
+        let level = u16::from(r.level) + 1;
+        let caster = self.actors[i].data;
+        let segment = self.spells.creature_segment;
+        let Some((slot, record)) = self.spells.creature_slot(number, caster, level, segment) else {
+            return;
+        };
+        if (record.get(crate::spells::TARGET).copied().unwrap_or(0) as i8) <= 0 {
+            unported("a creature's spell on the player at once (ACD.EXE+29E93)");
+            return;
+        }
+        self.spells.active_or(slot, 0x0A, 0x20);
+        self.spells.active_set(slot, 0x14, 0xFFFE);
+        let a = &self.actors[i];
+        let towards = crate::combat::angle(a.x, a.y, self.view.0, self.view.1);
+        let from = (a.x, a.z, a.y);
+        let flats = (self.level.flat_base, self.level.inf_key().to_vec());
+        let launched =
+            crate::missiles::creature_launch(self.missiles, self.random, (flats.0, &flats.1), from, towards, slot, &record);
+        if let Some((index, cell)) = launched {
+            self.listed.push(Listing { effect: false, missile: true, index, cell: (from.0 >> 7, from.2 >> 7) });
+            self.played.push((7, cell));
+        }
+    }
+
+    /// `+0234B`'s `+02373`: whether actor `i` sees the player: the map's cells on the line between the player's
+    /// cell (the view's place) and the actor's, its larger axis stepped a cell at a time and the other as its share
+    /// adds up (a cell more each time it does), from the end with the lesser y (the player's for equal ones), each
+    /// letting it through (`+02443`): empty; a door's (9) open (bit 8); a flat's (8) not solid (its record's +3 bit 0
+    /// clear); a hollow wall's (B) with bits 9 to 11; any other of the high bit's but D. None tested twice.
+    fn sees_player(&self, i: usize) -> bool {
+        let a = &self.actors[i];
+        let (mut x1, mut y1, mut x2, mut y2) = (self.view.0 >> 7, self.view.1 >> 7, a.x >> 7, a.y >> 7);
+        if y1 >= y2 {
+            std::mem::swap(&mut x1, &mut x2);
+            std::mem::swap(&mut y1, &mut y2);
+        }
+        let dy = y2.wrapping_sub(y1) as i16;
+        let dx = x2.wrapping_sub(x1) as i16;
+        if dx == 0 && dy == 0 {
+            return true;
+        }
+        let mut at = i32::from(x1) + (i32::from(y1) << 7);
+        let open = |at: i32| self.cell_lets_through(at);
+        let (major, minor, step_major, step_minor) = if dx.unsigned_abs() >= dy as u16 {
+            (dx.unsigned_abs(), dy as u16, if dx < 0 { -1 } else { 1 }, 128)
+        } else {
+            (dy as u16, dx.unsigned_abs(), 128, if dx < 0 { -1 } else { 1 })
+        };
+        // +0248C: a count one more than the larger axis; the share starts at less it.
+        let mut share = -(major as i32);
+        for _ in 0..=major {
+            if !open(at) {
+                return false;
+            }
+            share += i32::from(minor);
+            if share >= 0 {
+                share -= i32::from(major);
+                at += step_minor;
+                if !open(at) {
+                    return false;
+                }
+            }
+            at += step_major;
+        }
+        true
+    }
+
+    /// `+02443`: whether the map's word at `at` (in words) lets a sight through.
+    fn cell_lets_through(&self, at: i32) -> bool {
+        let word = self.map.get((at as usize) & 0x7FFF).copied().unwrap_or(0);
+        if word == 0 {
+            return true;
+        }
+        if (word as i16) > 0 {
+            return false;
+        }
+        let high = (word >> 8) as u8;
+        match high >> 4 {
+            0x0D => false,
+            9 => high & 1 != 0,
+            8 => {
+                let flat = u16::from(word as u8).wrapping_add(self.level.flat_base);
+                self.level.flats.get(usize::from(flat) * 5 + 3).is_none_or(|f| f & 1 == 0)
+            }
+            0x0B => high & 0x0E != 0,
+            _ => true,
         }
     }
 
