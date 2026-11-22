@@ -1,0 +1,21 @@
+# From tavern's end (tick 70: inside the village's tavern), as offer: two cells from the keeper by edits, a click on
+# him, his word answered, the escort's job taken (Y: Torben Ulreldsen to the Brotherhood of the One, by tomorrow),
+# its word answered, MENU OPTIONS left (E). By edits at the tavern's door out, a click on it; outside, by edits before
+# the temple's door (38, 46), a click; inside, by edits two cells from its keeper (11, 8), a click: the temple's
+# set-up finds the job done (+1A8D9: its reward and experience, template 61h in a message box), answered; then E.
+# Roadmap phases 5 and 10.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:y
+666000:{click 320 90}
+669000:e
+670500:{mouse 320 70 0}
+671000:{click 320 70}
+677500:{mouse 320 70 0}
+678000:{click 320 70}
+682000:{click 320 70}
+684000:{mouse 320 90 0}
+684500:{click 320 90}
+687000:{click 320 90}
+690000:e

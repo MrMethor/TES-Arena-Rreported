@@ -56,6 +56,8 @@ pub struct Calendar<'a> {
     pub status_due: &'a mut bool,
     /// The levels the minute's level check gained (the level-up's, `Arena::level_gained`).
     pub levels_gained: &'a mut u8,
+    /// DS:137F not FFh: a service's screen runs (a tavern's, a store's, a temple's, a mages' guild's).
+    pub service_open: bool,
 }
 
 /// `+26B93` with `+26BFE`: the level an experience makes: the class's number (3276:47AE) x 30/16 a level for the first 9,
@@ -228,7 +230,8 @@ impl Calendar<'_> {
                 }
             }
         }
-        if self.level.location_kind != 4
+        // +0165D: inside, only while no service's screen runs (DS:137F FFh).
+        if (self.level.location_kind != 4 || !self.service_open)
             && self.counts.enemies == 0
             && self.level.peaceful == 0
             && self.player.flags & 0x100 != 0

@@ -45,6 +45,22 @@ impl Default for Jobs {
     }
 }
 
+/// DS:6D99: the template of a job done, by its kind (another town's seven, then the town's own seven).
+const DONE_TEXTS: u32 = 0x3BA00 + 0x6D99;
+/// The party's portraits (DS:0FD4, nine: the player's first, then companions', FFh none).
+const PORTRAITS: usize = 0x0FD4;
+/// A palace's door, as `+1A8D9` takes it.
+const PALACE_DOOR: u16 = 0xAAAA;
+
+/// An entry of DS:6CA2's queue (`+1B66C`: 4 bytes each, DS:0AB0 its count): a template's key byte (an offer's, or a
+/// job done's negated) and its record (a tavern's or a palace's, by its place among the four).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Queued {
+    pub key: u8,
+    pub palace: bool,
+    pub job: usize,
+}
+
 /// `+1B492`: a record's state (its flags' bits 6 and 7).
 pub fn state(record: &[u8]) -> u16 {
     (u16::from_le_bytes([record[4], record[5]]) & 0xC0) >> 6
@@ -117,6 +133,154 @@ impl Arena {
             self.tavern_job(i);
         }
         self.random.seed = kept;
+    }
+
+    /// `+1A8D9`: the jobs taken (state 1), the taverns' then the palaces', whose place is here (their +24h the
+    /// location's id) and whose door this is (DS:0FD2, its low byte halved; a palace's AAAAh; the record's +10h with
+    /// its flags & 20h, else +14h): the first visit of a kind 1 (an item fetched) its flags | 20h and its place the
+    /// next (+25h), told by 2Eh (5Dh in the town); a kind 0 or 3, or one visited before, done (`+1A981`). Each
+    /// queued with its key negated.
+    pub(crate) fn jobs_done_here(&mut self, queue: &mut Vec<Queued>) {
+        let door = if self.town.building == 1 {
+            PALACE_DOOR
+        } else {
+            (self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1)
+        };
+        for palace in [false, true] {
+            let size = if palace { PALACE_JOB } else { TAVERN_JOB };
+            for job in 0..4 {
+                let at = job * size;
+                let list = if palace { &mut self.jobs.palace } else { &mut self.jobs.tavern };
+                let Some(r) = list.get_mut(at..at + size) else { continue };
+                let f = flags(r);
+                if state(r) != 1 || r[0x24] != self.location.id {
+                    continue;
+                }
+                let target = if f & 0x20 != 0 { u16::from_le_bytes([r[0x10], r[0x11]]) } else { u16::from_le_bytes([r[0x14], r[0x15]]) };
+                if door != target {
+                    continue;
+                }
+                let kind = (f & 0xE00) >> 9;
+                let key = if kind == 1 && f & 0x20 == 0 {
+                    set_flags(r, f | 0x20);
+                    r[0x24] = r[0x25];
+                    if f & 0x100 != 0 { 0x5D } else { 0x2E }
+                } else if kind == 1 || kind == 0 || kind == 3 || f & 0x20 != 0 {
+                    self.job_done(palace, job, kind)
+                } else {
+                    continue;
+                };
+                queue.push(Queued { key: key.wrapping_neg(), palace, job });
+            }
+        }
+    }
+
+    /// `+1A981`, a job done: its flags | 20h, its reward (+18h) to the gold; another town's (flags without 100h) kept
+    /// as DS:0F3E (not ported); its template by its kind (DS:6D99, the town's seven after); a kind 3 to 5's logbook
+    /// entry taken out (`+1B5B4`, not ported); its state 0; the experience (the level + 1) times 500 (the town's:
+    /// 50; a 16-bit product, 200 at least) more, `player_flags` | 100h.
+    fn job_done(&mut self, palace: bool, job: usize, kind: u16) -> u8 {
+        let size = if palace { PALACE_JOB } else { TAVERN_JOB };
+        let list = if palace { &mut self.jobs.palace } else { &mut self.jobs.tavern };
+        let r = &mut list[job * size..(job + 1) * size];
+        let f = flags(r) | 0x20;
+        set_flags(r, f);
+        let reward = dword(r, 0x18);
+        self.player.gold = self.player.gold.wrapping_add(reward);
+        let town = f & 0x100 != 0;
+        if !town {
+            unported("another town's job done, its record kept as DS:0F3E (ACD.EXE+1A996)");
+        }
+        let (index, times) = if town { (kind + 7, 50u16) } else { (kind, 500) };
+        let key = rrc_runtime::original::program().bytes(DONE_TEXTS + u32::from(index), 1)[0];
+        if (3..=5).contains(&kind) {
+            self.companion_leaves(palace, job);
+        }
+        let list = if palace { &mut self.jobs.palace } else { &mut self.jobs.tavern };
+        let r = &mut list[job * size..(job + 1) * size];
+        set_flags(r, flags(r) & 0xFF3F);
+        let more = (u16::from(self.player.record.level) + 1).wrapping_mul(times).max(0xC8);
+        self.player.record.experience = self.player.record.experience.wrapping_add(u32::from(more));
+        self.player.flags |= 0x100;
+        key
+    }
+
+    /// The codes' context of a job (DS:0F72's record and the memory after it, which `%nc` reads: the next records,
+    /// then the palaces', DS:0E6E; DS:8A56 0, as `+1A9F9` sets it).
+    pub(crate) fn job_codes(&self, palace: bool, job: usize) -> crate::codes::Codes {
+        let record = if palace {
+            self.jobs.palace.get(job * PALACE_JOB..).map(<[u8]>::to_vec)
+        } else {
+            self.jobs.tavern.get(job * TAVERN_JOB..).map(|r| [r, &self.jobs.palace[..]].concat())
+        };
+        crate::codes::Codes { job: record, record: 0 }
+    }
+
+    /// `+1B5D6` of a job: DS:137E 0, DS:137A the key, its template's text (`+1BCB4` with AX 2, DS:101C 0: a variant
+    /// drawn, its codes filled by the job's record, lines of 60) in a message box.
+    pub(crate) fn job_message(&mut self, tick: &Tick, key: u16, palace: bool, job: usize) {
+        self.set_template_key(key);
+        let variant = self.template_variant(key);
+        let codes = self.job_codes(palace, job);
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message(tick, text, look);
+    }
+
+    /// `+1A85E` at a temple's or a mages' guild's set-up: DS:0AB0 0; unless `player_state` & 4000h, the jobs done
+    /// here (`+1A8D9`), then `+1A9F9` once: the last queued, a job done's text (its key negated back, `+1B5D6`).
+    pub(crate) fn jobs_at_set_up(&mut self, tick: &Tick) {
+        if self.player.state & 0x4000 != 0 {
+            return;
+        }
+        let mut queue = Vec::new();
+        self.jobs_done_here(&mut queue);
+        if let Some(q) = queue.pop() {
+            if q.key & 0x80 != 0 {
+                self.job_message(tick, u16::from(q.key.wrapping_neg()), q.palace, q.job);
+            }
+        }
+    }
+
+    /// `+1AB9E`, an escort's job taken: `+15169` with the province: a portrait for the escorted, the province × 10
+    /// plus a draw below 10 (`+16EE7`), drawn again while one of the nine slots (DS:0FD4 on) has it; | 80h for a
+    /// woman (+28h); into the first free slot (FFh; with none DS:0FDD) and the record's +1Ch; DS:0D39 | 80h (the
+    /// interface drawn again).
+    pub(crate) fn escort_joins(&mut self, job: usize) {
+        let at = job * TAVERN_JOB;
+        let base = u16::from(self.location.province).wrapping_mul(10);
+        let taken = |a: &Self, v: u8| (0..9).any(|i| {
+            let b = a.saved.engine_byte(PORTRAITS + i);
+            b != 0xFF && b == v
+        });
+        let value = loop {
+            let v = self.random.below(10).wrapping_add(base) as u8;
+            if !taken(self, v) {
+                break v;
+            }
+        };
+        let slot = (0..9).find(|&i| self.saved.engine_byte(PORTRAITS + i) == 0xFF).unwrap_or(9);
+        let woman = self.jobs.tavern.get(at + 0x28).copied().unwrap_or(0) != 0;
+        let v = if woman { value | 0x80 } else { value };
+        self.saved.set_engine_byte(PORTRAITS + slot, v);
+        if let Some(b) = self.jobs.tavern.get_mut(at + 0x1C) {
+            *b = v;
+        }
+        self.interface.stale = true;
+    }
+
+    /// `+1B5B4`, a companion's job done: its portrait (the record's +1Ch, none FFh) out of its slot (DS:0FD4 on; with
+    /// none matching, DS:0FDD), DS:0D39 | 80h.
+    fn companion_leaves(&mut self, palace: bool, job: usize) {
+        let size = if palace { PALACE_JOB } else { TAVERN_JOB };
+        let list = if palace { &self.jobs.palace } else { &self.jobs.tavern };
+        let v = list.get(job * size + 0x1C).copied().unwrap_or(0xFF);
+        if v == 0xFF {
+            return;
+        }
+        let slot = (0..9).find(|&i| self.saved.engine_byte(PORTRAITS + i) == v).unwrap_or(9);
+        self.saved.set_engine_byte(PORTRAITS + slot, 0xFF);
+        self.interface.stale = true;
     }
 
     /// `+1AD5F`: the records of both lists that aren't taken (state 1 or 3) cleared; `+1B42E`: the palaces' whose

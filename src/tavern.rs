@@ -70,8 +70,9 @@ impl Wait {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Tavern {
     pub wait: Wait,
-    /// DS:6CA2's list (`+1B66C`): the jobs offered here, by their place among the taverns' four; DS:0AB0 its count.
-    pub offers: Vec<usize>,
+    /// DS:6CA2's queue (`+1B66C`, DS:0AB0 its count): the jobs offered here and the jobs done here.
+    #[serde(default)]
+    pub queue: Vec<crate::jobs::Queued>,
     /// The job offered (DS:0F72), and the `+1A9F9`s still to run after it (2 in all).
     pub offered: usize,
     pub runs_left: u8,
@@ -154,22 +155,21 @@ impl Arena {
         // +1A85E: DS:0AB0 0; unless player_state & 4000h, the jobs offered at this door (+1A890), the taken ones done
         // here (+1A8D9), then +1A9F9; +1D952 runs +1A9F9 once more.
         let door = (self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1);
-        let mut offers = Vec::new();
+        let mut queue = Vec::new();
         let mut runs = 1;
         if self.player.state & 0x4000 == 0 {
             for i in 0..4 {
                 let r = &self.jobs.tavern[i * TAVERN_JOB..(i + 1) * TAVERN_JOB];
                 if state(r) == 2 && u16::from_le_bytes([r[0x10], r[0x11]]) == door {
-                    offers.push(i);
+                    let kind = (u16::from_le_bytes([r[4], r[5]]) & 0xE00) >> 9;
+                    queue.push(crate::jobs::Queued { key: (OFFER + kind) as u8, palace: false, job: i });
                 }
             }
-            if (0..4).any(|i| matches!(state(&self.jobs.tavern[i * TAVERN_JOB..]), 1 | 3)) {
-                unported("the jobs taken checked as a tavern is visited (ACD.EXE+1A8D9)");
-            }
+            self.jobs_done_here(&mut queue);
             runs = 2;
         }
         if let Some(t) = &mut self.tavern {
-            t.offers = offers;
+            t.queue = queue;
             t.runs_left = runs;
         }
         self.tavern_offers(tick)
@@ -185,8 +185,14 @@ impl Arena {
                 break;
             }
             t.runs_left -= 1;
-            let Some(job) = t.offers.pop() else { continue };
+            let Some(q) = t.queue.pop() else { continue };
+            let job = q.job;
             t.offered = job;
+            if q.key & 0x80 != 0 {
+                // +1AC82: a job done's text (its key negated back, `+1B5D6`), this run's end.
+                self.job_message(tick, u16::from(q.key.wrapping_neg()), q.palace, job);
+                continue;
+            }
             self.job_text_boxed(tick, BEFORE_OFFER);
             let r = &self.jobs.tavern[job * TAVERN_JOB..(job + 1) * TAVERN_JOB];
             if (u16::from_le_bytes([r[4], r[5]]) >> 12) == 7 {
@@ -217,12 +223,9 @@ impl Arena {
         self.tavern_set_up(tick)
     }
 
-    /// The codes' context of the job offered (DS:0F72's record; DS:8A56 0, as `+1A9F9` sets it).
+    /// The codes' context of the job offered (DS:0F72's record).
     fn offered_codes(&self) -> crate::codes::Codes {
-        let job = self.tavern.as_ref().map_or(0, |t| t.offered);
-        // The record and the memory after it (the next records, then the palaces', DS:0E6E), which `%nc` reads.
-        let record = self.jobs.tavern.get(job * TAVERN_JOB..).map(|r| [r, &self.jobs.palace[..]].concat());
-        crate::codes::Codes { job: record, record: 0 }
+        self.job_codes(false, self.tavern.as_ref().map_or(0, |t| t.offered))
     }
 
     /// `+1B5D6`: DS:137E 0, DS:137A the key, its template's text (`+1BCB4` with AX 2, DS:101C 0: a variant drawn,
@@ -250,7 +253,7 @@ impl Arena {
         if choice == Some(0) {
             let kind = (flags & 0xE00) >> 9;
             if kind == 3 {
-                unported("an escort's job taken: its person's place (ACD.EXE+1AB9E: +15169)");
+                self.escort_joins(job);
             }
             let accepted = if flags & 0x100 != 0 { ACCEPTED } else { 0 };
             if accepted == 0 {

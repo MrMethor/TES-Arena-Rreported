@@ -975,3 +975,36 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `%tem`'s text with DS:822B's (`+1EF5C`).
 - Not ported yet: a citizen's `%n`, `%nt` (a tavern's name), `%di`, `%tem` in the wilderness or inside with
   `player_state` & 4000h, a palace's and a dungeon's `%tl`.
+
+## Jobs done (2026-11-22; roadmap phase 10, `src/jobs.rs`, `src/tavern.rs`)
+
+- `+1A85E` (a tavern's, a temple's, a mages' guild's set-up; a palace's ruler clicked): DS:0AB0 0; unless
+  `player_state` & 4000h, the jobs offered at this door queued (a tavern's `+1A890`, a palace's `+1A8BB`), then the
+  jobs done here (`+1A8D9`), then `+1A9F9` (a tavern's set-up runs it once more). DS:6CA2 is the queue (`+1B66C`: a
+  template's key byte and the record, 4 bytes each); `+1A9F9` takes its last (DS:0AB0 one less): an offer's key
+  (57h + kind, a palace's 5 + kind) runs the offer, a negated key is a job done's text (`+1B5D6`, a message box).
+  So of two jobs done at one place only the last's text shows (changes nothing: a text).
+- `+1A8D9`: the jobs taken (state 1), the taverns' four then the palaces', whose +24h is the location's id and
+  whose door is this one (DS:0FD2, its low byte halved; a palace's AAAAh; the record's +10h with its flags & 20h,
+  else +14h). A kind 1 (an item fetched) the first time: flags | 20h, +24h the next place (+25h), 2Eh told (5Dh in
+  the town: flags & 100h); a kind 0 or 3, or any visited before: done (`+1A981`): flags | 20h, the reward (+18h) to
+  the gold, another town's record kept as DS:0F3E with DS:8A56 1 (not ported), its text by its kind (DS:6D99, the
+  town's seven after another town's), a kind 3 to 5's logbook entry out (`+1B5B4`, not ported), its state 0, the
+  experience (the level + 1) × 500 (the town's × 50; a 16-bit product, 200 at least) more, `player_flags` | 100h.
+- An escort's job taken (`+1AB9E`, `+15169`): the escorted's portrait, the province × 10 plus a draw below 10
+  (again while one of the nine slots at DS:0FD4 has it), | 80h for a woman, into the first free slot and the
+  record's +1Ch, DS:0D39 | 80h; done, `+1B5B4` takes it out of its slot.
+- The minute's level check (`+0165D`) runs inside a building only while no service's screen runs (DS:137F FFh).
+- Session `jobdone` (from `tavern`'s end, as `offer` but Y: the escort Torben Ulreldsen to the Brotherhood of the
+  One; by edits out of the tavern's door, before the temple's (38, 46), inside before its keeper; the keeper
+  clicked: template 61h, 19 gold) matches in every field to its end (55 ticks).
+
+## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
+
+- A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);
+  else as a service's (`+04270`): DS:191F 1 (its greeting due), DS:137A 0 (the greeting's template 0, its letter
+  by day by the season and weather), DS:0FF0 DS:87B3's song, DS:0D48 1, `+04054` with DL the place's word at its
+  record's +31h (DS:0A53) modulo 3.
+- Inside, a click on a flat (`+1F5D8`): the ruler's (its kind less `flat_base` at most 1) runs the main quest's
+  step while the vision is due, the step is a palace's (DS:8223 0) and this is the piece's province and city
+  (`+1EED3`); else the palace's jobs (`+1A85E`, not ported).

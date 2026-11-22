@@ -556,6 +556,22 @@ impl Arena {
                 };
                 temple_name(dl, dh)
             }
+            // The main quest's: %cp the piece's province's people (DS:80EC by DS:0F77), %cll DS:81B9's by the pieces,
+            // %ccs the piece's city (DS:80F4), %rcn one of the province's eight cities drawn (a word & 7; its record
+            // as `+14754` last read it, the place's province's).
+            0x2DDFF => {
+                let pieces = self.quest_byte(0x0F77);
+                let province = program().bytes(DS + 0x80EC + u32::from(pieces), 1)[0];
+                nth(PEOPLES, usize::from(province))
+            }
+            0x2DDF1 => nth(DS + 0x81B9, usize::from(self.quest_byte(0x0F77))),
+            0x2DE12 => nth(DS + 0x80F4, usize::from(self.quest_byte(0x0F77))),
+            0x2E6E7 => {
+                let n = usize::from(self.random.word() & 7);
+                let record = crate::location::province_record(self.games.slot, self.location.province)?;
+                let at = crate::location::LOCATIONS + crate::location::LOCATION * n;
+                record.get(at..at + 0x14)?.iter().copied().take_while(|&b| b != 0).collect()
+            }
             // %ra: the player's race.
             0x2E692 => nth(RACES, usize::from(self.saved.engine_byte(RACE))),
             // %tl: where the job goes (another kind: nothing, the code's last letter left, `+2EA5C`).

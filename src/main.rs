@@ -2083,6 +2083,7 @@ impl Arena {
 impl Arena {
     /// The clock and what its events see.
     fn calendar(&mut self) -> Calendar<'_> {
+        let service_open = self.tavern.is_some() || self.store.is_some() || self.temple.is_some() || self.guild.is_some();
         Calendar {
             clock: &mut self.clock,
             player: &mut self.player,
@@ -2095,6 +2096,7 @@ impl Arena {
             interface_stale: &mut self.interface.stale,
             status_due: &mut self.status_due,
             levels_gained: &mut self.levels_gained,
+            service_open,
         }
     }
 

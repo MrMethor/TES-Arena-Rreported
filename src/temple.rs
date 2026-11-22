@@ -76,11 +76,7 @@ impl Arena {
 
     /// The temple's set-up from `+1DFCB` on, then MENU OPTIONS. True when it waits.
     pub(crate) fn temple_set_up_rest(&mut self, tick: &Tick) -> bool {
-        if self.player.state & 0x4000 == 0
-            && (0..4).any(|i| matches!(crate::jobs::state(&self.jobs.tavern[i * crate::jobs::TAVERN_JOB..]), 1 | 3))
-        {
-            unported("the jobs taken checked as a temple is visited (ACD.EXE+1A8D9)");
-        }
+        self.jobs_at_set_up(tick);
         self.temple_menu_again(tick)
     }
 

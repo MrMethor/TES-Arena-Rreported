@@ -195,19 +195,15 @@ impl Arena {
 
     /// The guild's set-up from `+1C68C` on, then MENU OPTIONS. True when it waits.
     pub(crate) fn guild_set_up_rest(&mut self, tick: &Tick) -> bool {
-        self.guild_set_up();
+        self.guild_set_up(tick);
         self.guild_menu_again(tick)
     }
 
     /// `+1C68C`, after the guild's picture and name (`+164A0`, `+1653F`: the presentation's) and the main quest's
     /// piece (`+1F2A1`): the jobs (`+1A85E`) as at a temple; DS:13C9 the holiday's (`+1638A`); the stock (`+1C926`,
     /// `+1C6E4`, `+1C7CF`), its draws from a seed of its own, the game's kept.
-    fn guild_set_up(&mut self) {
-        if self.player.state & 0x4000 == 0
-            && (0..4).any(|i| matches!(crate::jobs::state(&self.jobs.tavern[i * crate::jobs::TAVERN_JOB..]), 1 | 3))
-        {
-            unported("the jobs taken checked as a mages' guild is visited (ACD.EXE+1A8D9)");
-        }
+    fn guild_set_up(&mut self, tick: &Tick) {
+        self.jobs_at_set_up(tick);
         let holiday = crate::places::holiday(self.clock.minutes).is_some_and(|h| {
             rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h), 1)[0] == GUILD
         });
