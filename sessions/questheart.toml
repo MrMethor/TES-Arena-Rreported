@@ -1,6 +1,6 @@
-description = "Selene's Web's second level, by its way down, and the heart's island (roadmap phase 10)"
+description = "Selene's Web's second level, by its way down, and its heart taken, the third favour's item (roadmap phase 10)"
 inputs = "questheart.inputs"
-seconds = 944.0
+seconds = 950.0
 
 [from]
 session = "questweb"
@@ -8,12 +8,12 @@ tick = 65
 cycle = 7469084894
 
 [trace]
-hash = "6082cfdaad1b24a8b990713045a9cb891ff74e0af5bce538c23c16ed1eac1ecf"
-run = "f1834781d892860ea88f2fc4355332b111cd7158a5c35b1aadee0caba531137f"
-ticks = 32
+hash = "3157c53456fd60a3364cac9dc37188b7287d512f03af507af6ef679d7fdf268f"
+run = "6a9d08ce6436938d081e9a3a3b4100e55b45e3ae678df67fbd07df124c099596"
+ticks = 42
 clockwork = "0.1.0"
-memory = "5e7b3ef449dd8da147001f5a1353a191926f2713e8e6c060e0e9d535829e449e"
-identity = "a11ebb78c8b2a5279655e3b844fdbd83aa833d37a1895e74280010bf8703c2a2"
+memory = "618cf00a8d550dd858e760868736274545dfe130455ed7d22d73db2d87f64287"
+identity = "8972218fe60f8cc55ae5db5ff8e7eb8d06f9bada32bf228cf028c16e0e606e9f"
 
 [[edit]]
 tick = 2
@@ -44,25 +44,25 @@ value = 0
 [[edit]]
 tick = 25
 at = "player_position"
-note = "a scenario: on the heart's island inside the lava (its room's door at (31, 40)), at (29, 38), two cells north of the heart (29, 40)"
+note = "a scenario: on the heart's island inside the lava (its room's door at (31, 40)), at (30, 39), beside the heart (29, 40)"
 
 [edit.value]
-x = 3776
-y = 4928
+x = 3904
+y = 5056
 z = 60
 
 [[edit]]
 tick = 25
 at = "moved_position"
-note = "a scenario: on the heart's island inside the lava (its room's door at (31, 40)), at (29, 38), two cells north of the heart (29, 40)"
+note = "a scenario: on the heart's island inside the lava (its room's door at (31, 40)), at (30, 39), beside the heart (29, 40)"
 
 [edit.value]
-x = 3776
-y = 4928
+x = 3904
+y = 5056
 z = 60
 
 [[edit]]
 tick = 25
 at = "player_angle"
-note = "a scenario: facing the heart, +y"
-value = 0
+note = "a scenario: facing the heart, -x and +y"
+value = 448

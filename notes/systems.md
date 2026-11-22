@@ -1029,6 +1029,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Selene's Web (location 33 of Valenwood, (206, 110) on its map; 40642738.mif, two levels): session `questweb` (from
   `questpalace`'s end, by edits at the palace's door out (23, 40), out; Shift M, Valenwood, Selene's Web, Travel, its
   screen's button) and `questheart` (by edits before its way down, texture 1Bh at (51, 35) from (51, 34); down to its
-  second level; then on the heart's island) match in every field to their ends. The heart (flat 51h, `flat_kinds[13]`)
-  is at (29, 40) on an island of floor below EC00h inside a ring of lava (28..31, 37..43); from (29, 38) a click at
-  y 104 or 62 picked nothing: where it shows is to find (the view buffer at the tick has the hands over it).
+  second level; then on the heart's island, the heart taken) match in every field to their ends. The heart (flat
+  51h, `flat_kinds[13]`) is at (29, 40) on an island of floor below EC00h inside a ring of lava (28..31, 37..43):
+  from (30, 39) facing it diagonally (angle 448) a click at y 112 takes it; from two cells the click's pick (DS:CB5E,
+  `+0C4BB`, only while a click is under way) finds it but it isn't taken.

@@ -1,6 +1,10 @@
 # From questweb's end (Selene's Web's first level, 40642738.mif), set by edits before its way down (texture 1Bh) at
 # (51, 35), from (51, 34) facing it: Up held walks into it (the next level, the last of two); then by edits on the
-# heart's island (the room at (28..30, 38..42) in a ring of lava, floor EC00h and over), at (29, 38) facing it.
-# Roadmap phase 10.
+# heart's island (the room at (28..30, 38..42) in a ring of lava, floor EC00h and over), at (30, 39) facing the heart
+# (flat 51h, `flat_kinds[13]`) at (29, 40) diagonally: clicked (picked from one cell; from two the pick reaches it but
+# the item isn't taken), the favour's item (553h + the pieces), its box answered. Roadmap phase 10.
 936000:{keydown up}
 937000:{keyup up}
+943000:{mouse 320 112 0}
+943500:{click 320 112}
+947000:{click 320 95}
