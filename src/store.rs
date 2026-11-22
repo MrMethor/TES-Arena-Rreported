@@ -203,7 +203,16 @@ impl Arena {
             return false;
         }
         if self.town.building == 1 {
-            unported("a click on a flat in a palace (ACD.EXE+1F5D8)");
+            // +1F5D8: the ruler's flats (the flat's kind, less `flat_base`, at most 1): the main quest's step there
+            // (`+1EED3`), else the palace's jobs (`+1A85E`).
+            let kind = u16::from(self.picked.state).wrapping_sub(self.level.flat_base);
+            if kind > 1 {
+                return false;
+            }
+            if self.quest_at_palace() {
+                return self.quest_asked(tick, crate::quest::After::Nothing);
+            }
+            unported("the palace's ruler's jobs (ACD.EXE+1A85E)");
             return false;
         }
         let kind = (u16::from(self.picked.state).wrapping_sub(self.level.flat_base)) as u8;

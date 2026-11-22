@@ -98,8 +98,9 @@ impl Arena {
         } else {
             0
         };
-        let text = self.template_variant_nth(full, set);
-        unported("a greeting's codes filled (ACD.EXE+2DA2A: %en and the others)");
+        let variant = self.template_variant_nth(full, set);
+        let codes = crate::codes::Codes { job: None, record: 0xFFFF };
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message(tick, text, look);
     }
@@ -122,8 +123,9 @@ impl Arena {
             self.clock.minute_timers.resize(4, 0);
         }
         self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
-        let text = self.template_variant(key);
-        unported("a holiday's template's codes filled (ACD.EXE+2DA2A)");
+        let variant = self.template_variant(key);
+        let codes = crate::codes::Codes { job: None, record: 0 };
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message(tick, text, look);
     }

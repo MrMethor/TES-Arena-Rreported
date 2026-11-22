@@ -966,5 +966,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   a race below 8 its first name's lists by gender, a space, its last name's (a Nord's with "sen", a Redguard's one
   word); 8 and on, monsters' and lords' lists. `%fq` cuts a name at its space, and one without a space loses its
   last letter (changes nothing: only the text drawn).
-- Not ported yet: `%cn2` (a city of the province drawn, `+12384`), `%n` (a name from DS:8A52, 8A54), a palace's and
-  a dungeon's `%tl`, and the codes of the greetings, holidays and quest steps (`%t`, `%rf`, `%tem`, `%en` ...).
+- The place's: `%t` the ruler's title (by the place's seed DS:0A52, the record's +30h: a woman's when its low two bits
+  are 0; the Emperor in the Imperial province, a city-state's King, a village's Lord, a town's drawn), `%rf` the
+  ruler's first name (the Emperor's DS:8A0E, or a name of the province's on the same seed), `%st` war or peace (a
+  draw on DS:0A56 with the place's weather), `%lp`, `%en` (a store's name by its door's entry in the town's list),
+  `%tem` (a temple's by its door's entry, or one drawn on the citizen's seed, the minutes >> 4, or what `%ds` left
+  in DS:8A57). The greetings and holidays' texts go through the engine; the main quest's temple step compares
+  `%tem`'s text with DS:822B's (`+1EF5C`).
+- Not ported yet: a citizen's `%n`, `%nt` (a tavern's name), `%di`, `%tem` in the wilderness or inside with
+  `player_state` & 4000h, a palace's and a dungeon's `%tl`.

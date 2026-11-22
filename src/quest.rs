@@ -24,6 +24,8 @@ const DS: u32 = 0x3BA00;
 const PROVINCES: u32 = DS + 0x80EC;
 const CITIES: u32 = DS + 0x80F4;
 const STEP_BUILDINGS: u32 = DS + 0x8223;
+/// The temples of the steps, by the pieces (DS:822B, NUL-ended one after another).
+const STEP_TEMPLES: u32 = DS + 0x822B;
 /// The quest's bytes in the player's block.
 const VISION_DUE: usize = 0x0F76;
 const PIECES: usize = 0x0F77;
@@ -72,6 +74,8 @@ pub enum After {
     GuildSetUp,
     /// The rest of the temple's set-up (`+1DFCB` on), then its menu.
     TempleSetUp,
+    /// Nothing (a palace's ruler clicked, `+1F61E`).
+    Nothing,
 }
 
 /// The favour's Y or N box while it waits (`choice_wait`): the port's own, unmapped.
@@ -136,6 +140,18 @@ impl Arena {
         if self.quest_byte(FAVOUR_TAKEN) != 0 {
             self.set_quest_byte(SET_OUT, 1);
         }
+    }
+
+    /// `+1F5E7`: a palace's ruler clicked runs the step while the vision is due, the step is a palace's (DS:8223 0)
+    /// and this is the piece's province and city (DS:80EC, DS:80F4 by the pieces).
+    pub(crate) fn quest_at_palace(&self) -> bool {
+        let pieces = self.quest_byte(PIECES);
+        let p = rrc_runtime::original::program();
+        let here: Vec<u8> = self.location.name.iter().copied().take_while(|&b| b != 0).collect();
+        self.quest_byte(VISION_DUE) != 0
+            && self.step_building() == 0
+            && p.bytes(PROVINCES + u32::from(pieces), 1)[0] == self.location.province
+            && crate::texts::nth_text(CITIES, usize::from(pieces)).into_bytes() == here
     }
 
     /// The piece's step's building (DS:8223 by the pieces).
@@ -217,9 +233,10 @@ impl Arena {
             let ours = match step {
                 0 => building == PALACE,
                 GUILD => building == GUILD,
+                // +1EF5C: "%tem" filled (`+2DA2A`), the temple's name, compared with the step's (DS:822B's).
                 _ if building == TEMPLE => {
-                    unported("the main quest's temple told by its name (ACD.EXE+1EF5C: its %tem code's text)");
-                    false
+                    let name = self.codes_filled(tick, b"%tem", &crate::codes::Codes::default());
+                    name == crate::texts::nth_text(STEP_TEMPLES, usize::from(pieces)).into_bytes()
                 }
                 _ => false,
             };
@@ -385,6 +402,7 @@ impl Arena {
             After::Keeper => self.keeper_menu(tick),
             After::GuildSetUp => self.guild_set_up_rest(tick),
             After::TempleSetUp => self.temple_set_up_rest(tick),
+            After::Nothing => false,
         }
     }
 

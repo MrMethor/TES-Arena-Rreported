@@ -30,6 +30,14 @@ const RELATIONS: u32 = SEG + 0x4931;
 const PRONOUNS: [u32; 3] = [SEG + 0x7545, SEG + 0x754F, SEG + 0x755A];
 /// 3276:7615: the factions ("The UnderKing", ..., "The Mages Guild", "The Blades").
 const FACTIONS: u32 = SEG + 0x7615;
+/// The titles of a place's ruler (DS:33CB a man's: Lord, Duke, ..., Emperor; DS:33F5 a woman's), the emperor's
+/// name (DS:8A0E "Uriel Septim"), war or peace (3276:73AC), a job's kind's word (3276:75A4).
+const TITLES: [u32; 2] = [DS + 0x33CB, DS + 0x33F5];
+const EMPEROR: u32 = DS + 0x8A0E;
+const STATES: u32 = SEG + 0x73AC;
+const JOB_KINDS: u32 = SEG + 0x75A4;
+/// The Imperial province.
+const IMPERIAL: u8 = 8;
 /// 3276:72FB "%qf".
 const QF: u32 = SEG + 0x72FB;
 /// `%tl`'s parts: a tavern's (3276:3CB6 colours, 3D5D on the water's nouns, 3DF7 inland's), a store's (3F71, 403E),
@@ -76,6 +84,9 @@ pub(crate) struct Codes {
 pub struct Kept {
     pub gender: u8,
     pub seeds: (u16, u16),
+    /// DS:8A57: the seed `%ds` left, which the next `%tem` without its temple takes (FFFFFFFFh none).
+    #[serde(default)]
+    pub described: Option<u32>,
 }
 
 /// `+16EC5`'s n-th text from `at`, to its NUL.
@@ -107,6 +118,38 @@ fn word(r: &[u8], at: usize) -> u16 {
 
 fn dword(r: &[u8], at: usize) -> u32 {
     u32::from_le_bytes([byte(r, at), byte(r, at + 1), byte(r, at + 2), byte(r, at + 3)])
+}
+
+/// A temple's name (`%tl`'s and `%tem`'s): its order (3276:3E81's `dl`-th) and its name of the order's list
+/// (3EAC, 3EE9, 3F28; past them, the texts after the order's own) by `dh`.
+fn temple_name(dl: u8, dh: u8) -> Vec<u8> {
+    let dl = usize::from(dl);
+    let mut out = nth(TEMPLE_ORDER, dl);
+    let list = match TEMPLE_NAMES.get(dl) {
+        Some(&l) => l,
+        None => crate::texts::nth_place(TEMPLE_ORDER, dl + 1),
+    };
+    out.extend(nth(list, usize::from(dh)));
+    out
+}
+
+/// `+157F1`: the entry of a town's list whose cell is the door's (DS:0FD2, its low byte halved), among the
+/// first `count`.
+fn find_door(list: &[[u8; 4]], count: u16, door: u16) -> Option<[u8; 4]> {
+    let cell = (door & 0xFF00) | ((door & 0xFF) >> 1);
+    list.iter().take(usize::from(count)).find(|e| u16::from_le_bytes([e[0], e[1]]) == cell).copied()
+}
+
+/// `find_door`'s entry as the original reads it: with no entries the list's first (`jcxz`), not found DS:0000's
+/// four bytes.
+fn door_entry(list: &[[u8; 4]], count: u16, door: u16) -> [u8; 4] {
+    if count == 0 {
+        return list.first().copied().unwrap_or_default();
+    }
+    find_door(list, count, door).unwrap_or_else(|| {
+        let b = program().bytes(DS, 4);
+        [b[0], b[1], b[2], b[3]]
+    })
 }
 
 /// `+1214B`: a name made from NAMECHNK.DAT's lists of chunks (each its size, a word with itself, then a count and
@@ -421,6 +464,98 @@ impl Arena {
                 self.codes_kept.gender = byte(job, 0x28);
                 nth(RELATIONS, usize::from(byte(job, 0x27)))
             }
+            // %t: the place's ruler's title, by the place's seed (DS:0A52, its record's +30h): a woman's when its low
+            // two bits are 0 (`+2EB76`); the Emperor in the Imperial province, a city-state's King, a village's Lord,
+            // a town's drawn of Duke to Prince (`+2EB87`, the seed kept).
+            0x2E767 => {
+                let kept = self.random.seed;
+                let seed = self.place_seed(0);
+                self.random.seed = seed;
+                let female = seed & 3 == 0;
+                self.codes_kept.gender = u8::from(female);
+                let n = if self.location.province == IMPERIAL {
+                    6
+                } else {
+                    match self.location.kind {
+                        0 => 5,
+                        2 => 0,
+                        _ => self.random.range(1, 5),
+                    }
+                };
+                self.random.seed = kept;
+                nth(TITLES[usize::from(female)], usize::from(n))
+            }
+            // %rf: the ruler's first name: the Emperor's in the Imperial province, else a name of the province's
+            // made from the place's seed (a woman's as `%t` says), to its space.
+            0x2E6A0 => {
+                if self.location.province == IMPERIAL {
+                    text_at(EMPEROR)
+                } else {
+                    let seed = self.place_seed(0);
+                    let female = seed & 3 == 0;
+                    self.codes_kept.gender = u8::from(female);
+                    let name = generated_name(self.location.province, female, seed);
+                    name.into_iter().take_while(|&b| b != b' ').collect()
+                }
+            }
+            // %st: war or peace, by a draw on the place's second seed (DS:0A56, its low byte plus the place's weather,
+            // to 8; the seed kept).
+            0x2E70D => {
+                let kept = self.random.seed;
+                self.random.seed = self.weather_seed();
+                let n = self.random.word() & 1;
+                self.random.seed = kept;
+                nth(STATES, usize::from(n))
+            }
+            // %lp: the province's people.
+            0x2E198 => nth(PEOPLES, usize::from(self.location.province)),
+            // %qt: the job's kind's word.
+            0x2E1E7 => nth(JOB_KINDS, usize::from((word(job?, 4) & 0xE00) >> 9)),
+            // %en: a store's name: in an equipment store (DS:0D48 6) its door's entry in the town's list (DS:8A52
+            // and 8A54 the entry's cell's bytes), else the job's (+12h); its two parts (3276:3F71, 403E).
+            0x2DFFC => {
+                let (dl, dh) = if self.town.building == 6 {
+                    let lists = &self.town.lists;
+                    let e = door_entry(&lists.stores, lists.store_count, self.town.door);
+                    self.codes_kept.seeds = (u16::from(e[0]), u16::from(e[1]));
+                    (e[2], e[3])
+                } else {
+                    let job = job?;
+                    (byte(job, 0x12), byte(job, 0x13))
+                };
+                let mut out = nth(STORE_FIRST, usize::from(dl));
+                out.push(b' ');
+                out.extend(nth(STORE_SECOND, usize::from(dh)));
+                out
+            }
+            // %tem: a temple's name: in the wilderness or inside with `player_state` & 4000h by the place (not
+            // ported); else the door's entry in the town's temples, or without it one drawn (`+06EEA` below their
+            // count) on a seed: the citizen's (DS:CB5E & 7FFFh), none the minutes >> 4, or what `%ds` left
+            // (DS:8A57, once).
+            0x2E7AC => {
+                let inside = self.level.location_kind == 4;
+                if self.flags.world2 & 0x200 != 0 || (inside && self.player.state & 0x4000 != 0) {
+                    return None;
+                }
+                let lists = self.town.lists.clone();
+                let (dl, dh) = match find_door(&lists.temples, lists.temple_count, self.town.door) {
+                    Some(e) => (e[2], e[3]),
+                    None => {
+                        let mut seed = u32::from(codes.record & 0x7FFF);
+                        if seed == 0 {
+                            seed = self.clock.minutes >> 4;
+                        }
+                        if let Some(d) = self.codes_kept.described.take() {
+                            seed = d;
+                        }
+                        self.random.seed = seed;
+                        let n = usize::from(self.random.range(0, lists.temple_count));
+                        let e = lists.temples.get(n).copied().unwrap_or_default();
+                        (e[2], e[3])
+                    }
+                };
+                temple_name(dl, dh)
+            }
             // %ra: the player's race.
             0x2E692 => nth(RACES, usize::from(self.saved.engine_byte(RACE))),
             // %tl: where the job goes (another kind: nothing, the code's last letter left, `+2EA5C`).
@@ -464,6 +599,20 @@ impl Arena {
         Some((filled, end))
     }
 
+    /// The place's seeds: its record's +30h (DS:0A52, `half` 0) or +34h (DS:0A56, `half` 1), a dword each.
+    fn place_seed(&self, half: usize) -> u32 {
+        let g = |i: usize| u32::from(self.location.global.get(i).copied().unwrap_or(0));
+        g(2 * half) | g(2 * half + 1) << 16
+    }
+
+    /// `+2DD4C`'s and `%st`'s seed: the place's second, its low byte plus its weather (DS:0A5A's at the record's
+    /// +2Fh), to 8.
+    fn weather_seed(&self) -> u32 {
+        let seed = self.place_seed(1);
+        let w = self.weather.get(usize::from(self.location.weather_at)).copied().unwrap_or(0);
+        (seed & 0xFFFF_FF00) | u32::from((seed as u8).wrapping_add(w) & 7)
+    }
+
     /// `+2DD43`, `%cn2`: the place's nearest of its kind in its province (`+12388`: the province's record, its
     /// cities, towns or villages, the distance the larger difference plus a quarter of the smaller, the place itself
     /// left out), its name; DS:8A52 and 8A54 its x and y (the seed `+2DD4C` makes is not used).
@@ -499,6 +648,7 @@ impl Arena {
     /// over its title's, 20 and over its suffix's.
     fn described(&mut self, job: &[u8]) -> Vec<u8> {
         self.random.seed = dword(job, 0x1E);
+        self.codes_kept.described = Some(self.random.seed);
         let mut text = text_at(DESCRIBED);
         let blank = |text: &mut Vec<u8>, at: usize| {
             if let Some(part) = text.get_mut(at..at + 4) {
@@ -572,14 +722,7 @@ impl Arena {
                 out.extend(nth(STORE_SECOND, dh));
             }
             2 => out = nth(FACTIONS, 2),
-            3 => {
-                out = nth(TEMPLE_ORDER, dl);
-                let list = match TEMPLE_NAMES.get(dl) {
-                    Some(&l) => l,
-                    None => crate::texts::nth_place(TEMPLE_ORDER, dl + 1),
-                };
-                out.extend(nth(list, dh));
-            }
+            3 => out = temple_name(dl as u8, dh as u8),
             6 | 7 => {
                 unported("a job's place that is a palace or a dungeon (ACD.EXE+2E9EE, +2EA11)");
                 out = Vec::new();
