@@ -1,0 +1,31 @@
+# From questgive's end (the tablet given at Winterhold's guild), the quest set by edits at its third piece (two found,
+# the vision due and seen), inside the guild's door: a click on it goes out; Shift M, the world map; Valenwood's
+# region (130, 145); Eldenroot (196, 98) clicked, its days' box answered; Travel; the arrival's box answered.
+# Roadmap phase 10.
+833000:{mouse 320 70 0}
+834000:{click 320 70}
+840000:{keydown lshift}
+840100:{keydown m}
+840400:{keyup m}
+840500:{keyup lshift}
+843000:{click 260 145}
+847000:{mouse 392 98 0}
+848000:{click 392 98}
+851000:{click 206 120}
+854000:{click 124 181}
+860000:{click 320 100}
+871000:{mouse 320 70 0}
+871500:{click 320 70}
+876000:{click 320 100}
+879000:{mouse 312 72 0}
+879500:{click 312 72}
+882000:{keydown space}
+882300:{keyup space}
+885000:{keydown space}
+885300:{keyup space}
+888000:{keydown y}
+888300:{keyup y}
+891000:{keydown space}
+891300:{keyup space}
+894000:{keydown space}
+894300:{keyup space}

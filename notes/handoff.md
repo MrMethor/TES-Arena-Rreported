@@ -85,9 +85,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   door entered (`+04270`) and its ruler clicked (`+1F5D8`: the quest's step there); the jobs done (`+1A8D9`, the
   queue `+1A9F9` runs; `jobdone` matches: an escort taken and delivered at the village's temple); the level check
   inside a building while no service runs. `offer`, `room` and `jobdone` joined the scope.
-- Next (2026-11-22): the third piece's palace step as a session (`questpalace`: from `questgive`'s end by the
-  world map to Eldenroot, Valenwood's region (130, 145), Eldenroot (196, 98); its palace's door from the town lists'
-  `palace_door`; the ruler's flats); the palace's jobs (`+1A8BB`, `+1ADA2`); a kind 1 job (an item fetched: its
+- Done (2026-11-22): the third piece's palace step (`questpalace`: to Eldenroot by the world map, its palace door on
+  the north wall, the queen, the step's pages and Y; notes/systems.md, "The palace").
+- Next (2026-11-22): Selene's Web (the favour's dungeon) and its jewel; the palace's jobs (`+1A8BB`, `+1ADA2`); a kind 1 job (an item fetched: its
   first visit, then back); another town's job done (DS:0F3E, DS:8A56); the town's frames (the sky's rows
   `+0DF2F` from a light table `light_by_hour` reads, the second layer `+0C9FF`); what `player_state` 8000h and `player_flags` 100h bring after the piece (the next vision at a
   rest, a new level), the third piece's place (Eldenroot's palace: the palace's step, `+1F5D8`, a click on a flat in

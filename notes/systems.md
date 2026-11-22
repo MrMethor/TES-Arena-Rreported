@@ -1008,3 +1008,21 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Inside, a click on a flat (`+1F5D8`): the ruler's (its kind less `flat_base` at most 1) runs the main quest's
   step while the vision is due, the step is a palace's (DS:8223 0) and this is the piece's province and city
   (`+1EED3`); else the palace's jobs (`+1A85E`, not ported).
+
+## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
+
+- A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);
+  else as a service's (`+04270`): DS:191F 1 (its greeting due), DS:137A 0 (the greeting's template 0, its letter
+  by day by the season and weather), DS:0FF0 DS:87B3's song, DS:0D48 1, `+04054` with DL the place's word at its
+  record's +31h (DS:0A53) modulo 3.
+- Inside, a click on a flat (`+1F5D8`): the ruler's (its kind less `flat_base` at most 1) runs the main quest's
+  step while the vision is due, the step is a palace's (DS:8223 0) and this is the piece's province and city
+  (`+1EED3`); else the palace's jobs (`+1A85E`, not ported).
+- Entering a palace (`+0476F`'s `+0513A`): with the place's seed's low two bits 0 (DS:0A52, a woman ruler, as `%t`
+  says) every map flat of index 0 (the king, words 8000h) made index 1 (the queen).
+- A city-state's palace door may be on its wall: Eldenroot's at (18, 0) and (19, 0), words A5B4h and A5B5h (the
+  palace's textures 34h and 35h with bit 7), which `+157FF`'s search for a door's word misses (DS:138F 7F7Fh).
+- Session `questpalace` (from `questgive`'s end, the quest set at its third step by an edit: Shift M, Valenwood's
+  region (130, 145), Eldenroot (196, 98), Travel; by night, so by edits the same day's 10:00 before the palace's
+  door; inside, by edits two cells before the ruler's flat (23, 20), clicked; the pages answered by Space, Y)
+  matches in every field to its end (60 ticks): Queen Ulandra's step, Selene's Web.

@@ -2440,8 +2440,13 @@ impl Arena {
         if self.player.flags & 0x4000 != 0 {
             return;
         }
+        // +0476F: inside, a crypt's (kind 8: `+05160`, not ported) and a palace's (`+0513A`: its ruler a queen).
         if self.level.location_kind == 4 {
-            unported("a town entered (ACD.EXE+0476F: +05160, +0513A)");
+            match self.town.building {
+                8 => unported("a crypt's flats placed as it is entered (ACD.EXE+05160)"),
+                1 => self.palace_ruler(),
+                _ => {}
+            }
         }
         // +29C5C: a quest dungeon's level's texts and locks, kept in STATES.NN.
         self.quest_states_read();
@@ -2449,6 +2454,21 @@ impl Arena {
         self.movement.accel = 0;
         self.creature_flats_marked();
         self.dungeon_level_rest(tick);
+    }
+
+    /// `+0513A`, a palace entered: with the place's seed's low two bits 0 (DS:0A52, as `%t` takes a woman's title)
+    /// every flat of the map's (its high nibble 8) with index 0, the king, made index 1, the queen.
+    fn palace_ruler(&mut self) {
+        if self.location.global.first().copied().unwrap_or(0) & 3 != 0 {
+            return;
+        }
+        if let Some(map) = self.map.as_mut() {
+            for w in map.iter_mut().take(0x4000) {
+                if *w >> 12 == 8 && *w & 0xFF == 0 {
+                    *w = (*w & 0xFF00) | 1;
+                }
+            }
+        }
     }
 
     /// A dungeon's level entered (`+0468B`) or changed to (`+044D7`), from `+237D0`: a main quest dungeon's last
