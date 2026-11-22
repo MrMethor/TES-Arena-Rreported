@@ -206,6 +206,15 @@ impl Arena {
     /// and the number as it was), the level read (`+0EBB5`), `level_changed` 1, DS:A850 FFFEh, the view turned round
     /// (`player_angle` + 100h), the planes' tables (`+0DA8E`), the INF if DS:CB84 names one, the buttons let go.
     fn level_stairs(&mut self, down: bool, tick: &Tick) {
+        // The view this pass drew (before move_player) had the level as it is now.
+        if self.level_drawn.is_none() {
+            self.level_drawn = Some(Box::new(crate::LevelDrawn {
+                level: self.level.clone(),
+                map: self.map.clone(),
+                floor: self.floor.clone(),
+                map2: self.map2.clone(),
+            }));
+        }
         self.level_change_task();
         if down {
             let next = self.level.number.wrapping_add(1);

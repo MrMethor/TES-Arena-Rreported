@@ -1070,6 +1070,46 @@ pub fn sprite(
     light: Option<&[u8]>,
     bits: u8,
 ) {
+    let put = |texel: u8, _under: u8| light.map_or(texel, |t| t.get(usize::from(texel)).copied().unwrap_or(0));
+    sprite_put(buffer, pixels, size, at, on, clip, transparent, mirrored, bits, &put);
+}
+
+/// `sprite` through `+0953E`'s rows (`+09546` assembles them at DS:929E): each pixel drawn over what is under it
+/// through `blend`, the light tables' block (DS:CCC2's, FS): the table of the pixel's value, at what is under it.
+#[allow(clippy::too_many_arguments)]
+pub fn sprite_blended(
+    buffer: &mut [u8],
+    pixels: &[u8],
+    size: (u16, u16),
+    at: (i16, i16),
+    on: (i16, i16),
+    clip: &Clip,
+    mirrored: bool,
+    blend: &[u8],
+    bits: u8,
+) {
+    let put = |texel: u8, under: u8| {
+        blend.get(usize::from(texel) << 8 | usize::from(under)).copied().unwrap_or_else(|| {
+            crate::unported("a blended sprite's pixel past the light tables' block (+09546's FS)");
+            under
+        })
+    };
+    sprite_put(buffer, pixels, size, at, on, clip, true, mirrored, bits, &put);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn sprite_put(
+    buffer: &mut [u8],
+    pixels: &[u8],
+    size: (u16, u16),
+    at: (i16, i16),
+    on: (i16, i16),
+    clip: &Clip,
+    transparent: bool,
+    mirrored: bool,
+    bits: u8,
+    put: &dyn Fn(u8, u8) -> u8,
+) {
     let (stride, rows_in) = (size.0 & 0xFF, size.1 & 0xFF);
     let row_bytes = ((u16::from(bits) * stride + 7) >> 3) & 0xFF;
     let ((mut left, mut top), (mut width, mut height)) = (at, on);
@@ -1146,12 +1186,10 @@ pub fn sprite(
                 let byte = |i: usize| pixels.get(i).copied().unwrap_or(0);
                 let window = u16::from_be_bytes([byte(at), byte(at + 1)]);
                 let texel = (window >> ((16 - u16::from(bits) - (bit & 7)) & 0x0F)) as u8 & mask;
-                if !(transparent && texel == 0) {
-                    let colour =
-                        light.map_or(texel, |t| t.get(usize::from(texel)).copied().unwrap_or(0));
-                    if let Some(p) = buffer.get_mut(to + j) {
-                        *p = colour;
-                    }
+                if !(transparent && texel == 0)
+                    && let Some(p) = buffer.get_mut(to + j)
+                {
+                    *p = put(texel, *p);
                 }
                 x_acc = x_acc.wrapping_add(x_step);
             }
@@ -1165,12 +1203,10 @@ pub fn sprite(
                 .get((row + column).max(0) as usize)
                 .copied()
                 .unwrap_or(0);
-            if !(transparent && texel == 0) {
-                let colour =
-                    light.map_or(texel, |t| t.get(usize::from(texel)).copied().unwrap_or(0));
-                if let Some(p) = buffer.get_mut(to + j) {
-                    *p = colour;
-                }
+            if !(transparent && texel == 0)
+                && let Some(p) = buffer.get_mut(to + j)
+            {
+                *p = put(texel, *p);
             }
             let before = (x_acc >> 8) as u8;
             x_acc = x_acc.wrapping_add(x_step);
@@ -1315,6 +1351,8 @@ const AWAKE_HEIGHT: u32 = 0xC8;
 /// the right (bit 2), unlit (bit 1), its size at a quarter of its depth (bit 4), and its scale.
 #[derive(Default)]
 struct Look {
+    /// Drawn through `+0953E`'s rows: blended with what is under it (`sprite_blended`).
+    blended: bool,
     awake: bool,
     mirrored: bool,
     unlit: bool,
@@ -2235,10 +2273,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             if flags & 0x40 != 0 {
                 look.scale = 0x200;
             }
-            if l.flags & 0x20 != 0 || flags & 0x10 != 0 {
-                crate::unported("a listed flat's +0953E rows");
-                return;
-            }
+            look.blended = l.flags & 0x20 != 0 || flags & 0x10 != 0;
             if (l.frame as i8) < 0 {
                 crate::unported("a still flat in the renderer's lists (+0C26E)");
                 return;
@@ -2248,10 +2283,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             if l.flags & 4 == 0 {
                 (l.look, wrote) = (0xFF, true);
             }
-            if l.flags & 0x20 != 0 {
-                crate::unported("an actor's colours remapped (+0953E)");
-                return;
-            }
+            look.blended = l.flags & 0x20 != 0;
             look.awake = true;
             // +0C1D0: a person's picture (flags without 8000h) is its listing's, by its picture and side.
         }
@@ -2379,6 +2411,10 @@ impl<'a, 'b> Walk<'a, 'b> {
             )
         };
         let size = (word(0), word(2));
+        if look.blended {
+            sprite_blended(self.painter.buffer, &pixels, size, (left, top), (sw, sh), &clip, look.mirrored, lights, bits);
+            return;
+        }
         sprite(
             self.painter.buffer,
             &pixels,

@@ -89,7 +89,7 @@ fn columns(rows: &[u8]) -> Vec<u8> {
 pub fn pages(inf: &[u8], dark: u8, fog: bool) -> Textures {
     // A level's load reads NORMAL.LGT (`+00997`'s `+00B89`) before its pages copy their tables; the fog's
     // FOG.LGT (`+23576`) comes after and remakes the flats' block alone (`+0AAA2`).
-    let lgt = light_file(false);
+    let lgt = light_file(fog);
     let tables = game_file(&lgt).unwrap_or_else(|e| panic!("the light tables: {e}"));
     let mut textures = Vec::new();
     let mut buffer = vec![0u8; TEXTURE];
@@ -205,12 +205,14 @@ fn light_file(fog: bool) -> String {
 }
 
 /// The light tables the flats are drawn through (DS:CCC2's block, `+0AAA2`): NORMAL.LGT's 13, then a 14th
-/// of 16 zeros and `dark` (DS:C3C6).
+/// and a 15th each of 16 zeros and `dark` (DS:C3C6).
 pub fn sprite_lights(dark: u8, fog: bool) -> Vec<u8> {
     let lgt = light_file(fog);
     let mut block = game_file(&lgt).unwrap_or_else(|e| panic!("the light tables: {e}"));
     block.resize(LIGHT_TABLE_COUNT * 256, 0);
-    block.extend(std::iter::repeat_n(0, 16).chain(std::iter::repeat_n(dark, 240)));
+    for _ in 0..2 {
+        block.extend(std::iter::repeat_n(0, 16).chain(std::iter::repeat_n(dark, 240)));
+    }
     block.resize(TEXTURE, 0);
     block
 }

@@ -113,8 +113,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - Done (2026-11-22, last of the day): Elden Grove's third piece (`questgrovepiece`, every field), the creatures'
   spells thrown at the player (their sight, the cast, the missile's hit; quirk `creature_missile_wall_strikes_player`
   registered, its switch not shown yet).
-- Next (2026-11-22, later): the next vision and the fourth piece; the fog's light (the walls one level off in fog,
-  Elden Grove's every frame); the sun, the moons and the stars (location 32 of Valenwood, (77, 100) on its map) and the third
+- Done (2026-11-22, night): the fogged walls through fog.lgt's tables (the old "one level off": `journey`, `door`
+  and Elden Grove's frames now match), the stairs' pass drawn on the old level, the blended creatures (`+0953E`):
+  `questgrovepiece` matches in frames and sound from tick 25 to its end.
+- Next (2026-11-22, later): the next vision and the fourth piece; `exit`'s first village frame (an upper wall the
+  original doesn't draw), `journey`'s tick 16 (the world map key's fades); the sun, the moons and the stars (location 32 of Valenwood, (77, 100) on its map) and the third
   piece. Then: the palace's jobs (`+1A8BB`, `+1ADA2`); a kind 1 job (an item fetched: its first visit, then back);
   another town's job done (DS:0F3E, DS:8A56); the fogged walls' light (one level off) and the upper walls' texels;
   the sun, the moons and the horizon outdoors; the rain's fall (`+0E1A2`); a citizen's `%n`; the tavern's frames

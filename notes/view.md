@@ -526,6 +526,13 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
 - With a noon light (the INF's `*CEILING`), world_loop runs the sky's task again after the floor's half (`+0A337`),
   indoors too, and skips the ceiling's half: Elden Grove is fogged so from its first pass. Its walls still differ by
   the fog's light (as the towns' in fog).
+- The stairs change the level in move_player, after the view: that pass's frame is the old level's (the port keeps
+  its record, map and floor for the scene, `LevelDrawn`).
+- A creature or flat with flags 20h (or its record's 10h) is drawn through `+0953E`'s rows (`+09546` assembles them at
+  DS:929E): each pixel over what is under it through the light tables' block (DS:CCC2's): the table of the pixel's
+  value at what is under it. `+0AAA2` fills that block's 14th and 15th tables (16 zeros, then the dark colour);
+  past them the block's memory is as it was (a pixel of value 15 there shows it: 3 pixels of questgrovepiece's
+  tick 24 differ so).
 - The snow's flakes (`+0E26B`, world_loop's `+0A3A2` after move_player, before command_keys): each in the clip drawn
   where it is in colour 10h, 2 by 2 for a count left of 32h or more (the first 50), else one pixel; then it falls.
 - The dither: `light_by_hour`'s `+22C81` reads dither.img before noon (`time_of_day` below 200h), dither2.img after
@@ -533,8 +540,10 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   ported).
 - The fog's light (camera light 280h, levels 14, 13, 14) is set in the floor's half, before the walls are drawn:
   the view's light is taken after the sky task. With the fog put on `+23576` reads fog.lgt into the light tables'
-  buffer and remakes the flats' block (`+0AAA2`); the pages keep the tables they copied at the level's load
-  (normal.lgt, `+00997`).
+  buffer and remakes the flats' block (`+0AAA2`); the walls are drawn through fog.lgt's tables then too (the port's
+  pages by `fog_tables`; an earlier note here had them keep normal.lgt's, which put every fogged wall one level off),
+  until the fog clears (`+234CA` reads normal.lgt again). A level's first pass fogged by its own sky task draws with
+  the fog's light and dark colours.
 - The second layer outdoors (`+0C9FF`'s second `+0CB20`, BP 0D22Bh, MAP2, `world_flags2` | 4): only in the walls'
   walk (which sets `world_flags` | 20h); a side (`+0CC76`) only with a MAP2 word, its storeys its bits 7 and 15 (0
   to 3), hidden by a neighbour as tall, else shown above the neighbour's; `+0D22B` sets its bottom -99 a storey

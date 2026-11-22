@@ -445,6 +445,10 @@ struct Arena {
     /// next place's first pass draws them too (before its own, by the records as they are then).
     #[serde(default)]
     stale_shown: Vec<Shown>,
+    /// The level as this pass's view drew it, when the stairs changed it after (in move_player): its record and
+    /// its map, floor and second map (the presentation's).
+    #[serde(skip)]
+    level_drawn: Option<Box<LevelDrawn>>,
     /// The hit's shake.
     shake: Shake,
     /// What the view's walks began with this pass (`view::Side`): the scene's, unmapped.
@@ -862,6 +866,15 @@ pub struct Counts {
     pub enemies_in_use: u16,
     /// Enemy actors in use, alive and not gone.
     pub enemies: u16,
+}
+
+/// A level as a view drew it: its record, its map, floor and second map.
+#[derive(Debug, Clone, PartialEq)]
+struct LevelDrawn {
+    level: Level,
+    map: Option<Vec<u16>>,
+    floor: Option<Vec<u16>>,
+    map2: Option<Vec<u16>>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1663,6 +1676,7 @@ impl Arena {
         self.sounds.clear();
         self.rest_shown = None;
         self.status_boxed = None;
+        self.level_drawn = None;
         // The view is drawn from where the last pass left it, with what an edit wrote at the sync point since.
         self.view_camera = Some(view::Camera {
             x: self.moved.x as i16,
@@ -3230,11 +3244,15 @@ impl rrc_runtime::present::Shows for Arena {
             angle: self.player.angle,
         };
         Scene {
-            map2: self.map2.as_deref().unwrap_or(&[]),
+            map2: match &self.level_drawn {
+                Some(d) => d.map2.as_deref().unwrap_or(&[]),
+                None => self.map2.as_deref().unwrap_or(&[]),
+            },
             people: (self.town.climate_row, self.town.weather),
             // While the sheet or a level-up shows, the level is written away (+0A611): the view its opening pass drew had it.
             map: as_seen(
                 match (&self.sheet, &self.level_up, &self.world_map) {
+                    _ if self.level_drawn.is_some() => &self.level_drawn.as_ref().unwrap().map,
                     (Some(s), _, _) if self.map.is_none() => &s.map,
                     (_, Some(l), _) if self.map.is_none() => &l.map,
                     (_, _, Some(w)) if self.map.is_none() => &w.map,
@@ -3244,6 +3262,7 @@ impl rrc_runtime::present::Shows for Arena {
             ),
             floor: as_seen(
                 match (&self.sheet, &self.level_up, &self.world_map) {
+                    _ if self.level_drawn.is_some() => &self.level_drawn.as_ref().unwrap().floor,
                     (Some(s), _, _) if self.floor.is_none() => &s.floor,
                     (_, Some(l), _) if self.floor.is_none() => &l.floor,
                     (_, _, Some(w)) if self.floor.is_none() => &w.floor,
@@ -3251,7 +3270,7 @@ impl rrc_runtime::present::Shows for Arena {
                 },
                 &self.seen.floor,
             ),
-            level: &self.level,
+            level: self.level_drawn.as_ref().map_or(&self.level, |d| &d.level),
             sight: &self.sight,
             flags: &self.flags,
             camera,
@@ -3262,7 +3281,7 @@ impl rrc_runtime::present::Shows for Arena {
             horizon: &self.town.horizon,
             view_world: self.view_world,
             view_liquid: self.view_liquid,
-            tables: self.level.tables.drawn,
+            tables: self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).tables.drawn,
             angle: self.player.angle,
             state: self.player.state,
             pointer: &self.mouse.pointer,
@@ -3288,7 +3307,8 @@ impl rrc_runtime::present::Shows for Arena {
             moving_walls: self.view_walls.as_deref().unwrap_or(&self.view.moving_walls),
             view_shift: self.shake.shift,
             time_of_day: self.clock.time_of_day,
-            fog_tables: self.town.fog & 0x80 != 0 || self.level.noon_light & 0x80 != 0,
+            fog_tables: self.town.fog & 0x80 != 0
+                || self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).noon_light & 0x80 != 0,
             side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
             status: self.status_shown,
@@ -3606,8 +3626,13 @@ impl Screen {
             // A level entered: its view is from where the level put the player, lit as the view's start recorded it.
             // A game loaded from the main menu: as its first pass began (the load screen runs world_loop).
             if let Some((sight, flags)) = start {
-                (first.sight, first.flags) = (sight, flags);
-                (first.view_camera, first.view_light, first.view_liquid) = (None, None, None);
+                (first.view_camera, first.view_liquid) = (None, None);
+                first.flags = flags;
+                // Fogged by its own first pass's sky task (before the walls): lit as the fog left it, its dark colours.
+                if !scene.view_fog.is_some_and(|(_, task)| task == 1) {
+                    first.sight = sight;
+                    first.view_light = None;
+                }
             }
             first.drawn = &[];
             self.liquid = first.sight.liquid;
@@ -3663,11 +3688,11 @@ impl Screen {
         let liquid = scene.view_liquid.unwrap_or(liquid);
         let level = scene.level;
         // The light tables are the file `+23576` read with the fog put on, until a level's load reads NORMAL.LGT.
+        let dark = scene.sight.dark.first().copied().unwrap_or(0);
         let mut key = level.inf_key().to_vec();
-        key.push(u8::from(scene.fog_tables));
+        key.extend([u8::from(scene.fog_tables), dark]);
         if self.textures.as_ref().is_none_or(|(k, _)| *k != key) {
             let inf = texts::level_inf(level.inf_key());
-            let dark = scene.sight.dark.first().copied().unwrap_or(0);
             self.textures = Some((key, textures::pages(&inf, dark, scene.fog_tables)));
         }
         let Some((_, textures)) = &self.textures else {
