@@ -243,7 +243,8 @@ impl Arena {
             let map = self.map.get_or_insert_with(Vec::new);
             map[down] = u16::from_le_bytes([DOWN, DOWN]);
         }
-        unported("random1.mif's file let go (ACD.EXE+06766)");
+        // +06766: random1.mif's file let go (its handle, or a GLOBAL.BSA member's flag ACD.EXE+06839): the port holds
+        // no handle (`new_game::load_level`).
         self.made_edge();
     }
 

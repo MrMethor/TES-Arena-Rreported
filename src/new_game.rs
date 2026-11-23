@@ -485,7 +485,9 @@ impl Arena {
         for (tag, body) in self::chunks(levl) {
             self.level_chunk(&tag, &body, width, depth);
         }
-        unported("the MIF's file let go (ACD.EXE+06766)");
+        // +06766: the MIF's file let go: its DOS handle closed, or for a GLOBAL.BSA member the flag ACD.EXE+06839 its
+        // open set cleared (back to 0 after every file, cell's tick 95). The port reads a file whole and holds no
+        // handle: nothing to let go.
         if self.flags.world2 & 0x200 == 0 {
             self.moved.x = crate::header_word(&self.level, 2);
             self.moved.y = crate::header_word(&self.level, 10);
