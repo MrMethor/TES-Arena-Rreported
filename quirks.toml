@@ -293,10 +293,11 @@ provenance = "agent"
 [[quirk]]
 name = "renderer_moves_by_record"
 at = "ACD.EXE+0C29E"
-what = "the renderer moves an actor by the sines at +0Ah indexed by BX, the record, not SI"
-fix = "its own angle"
+what = "after drawing an animated record with speed and without flag 8 (+0C290), +0C29F prepares SI as its angle times 2 but +0C2AA and +0C2B1 multiply its speed times 2 by the words at BX-4FC4h and BX-4EC4h, BX being the record's own address: the record moves by memory at a place fixed by where it is kept, not by the sine and cosine of its angle (for actors[0], DS:BAEF: the last face's step count, bytes swapped; shop's actors[0].x 1664 to 1658 at tick 11)"
+fix = "move by the sine and cosine tables at DS:B03C and DS:B13C indexed by the angle times 2 (SI), as the prepared index means"
+shown = "shop tick 11: actors[0].x"
 provenance = "agent:claude-opus-5-5"
-evidence = "the asm: +0C29E; not ported, noted"
+evidence = "the asm: +0C29E to +0C2B5; rrc watch shop actors --tick 11: +0C2AE writes 1658"
 
 [[quirk]]
 name = "resist_last_spell_level"

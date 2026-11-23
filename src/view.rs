@@ -964,6 +964,9 @@ pub struct Painter<'a> {
     pub near_depth: &'a mut i16,
     /// False for the step's walk, which only finds what the view does to the game.
     pub paint: bool,
+    /// DS:BAEE and DS:BAF0: the last face's steps, the longer of its top edge's width and rise (`+0B01D`, `+0B020`),
+    /// which `+0AFD6` writes for every face `+0AB37` draws, painted or not.
+    pub last_steps: u16,
 }
 
 impl Painter<'_> {
@@ -976,6 +979,9 @@ impl Painter<'_> {
         if most <= self.clip.left || least >= self.clip.right {
             return;
         }
+        // +0AB6F: `+0AFD6`'s steps, kept whatever follows.
+        let [(x0, top0), (x1, top1), ..] = wall.face.corners;
+        self.last_steps = x1.wrapping_sub(x0).unsigned_abs().max(top1.wrapping_sub(top0).unsigned_abs());
         if !self.paint {
             return;
         }
@@ -1283,6 +1289,9 @@ pub struct Sprites<'a> {
     pub frames: u8,
     /// `flat_frames` (DS:CA97): each flat's frames by its number, as its load wrote them.
     pub counts: &'a [u8],
+    /// The data segment from DS:BB08 as the game keeps it (`Arena::game_block`), made when a word of it is asked
+    /// for (`+0C2AA`'s moves: quirk `renderer_moves_by_record`).
+    pub memory: Option<&'a dyn Fn() -> Vec<u8>>,
 }
 
 /// A record in the renderer's lists (DS:D330's by map column, `+0FE58`): the cell it was put in, and what
@@ -1302,6 +1311,10 @@ pub struct Listed<'a> {
     pub lateral: i16,
     pub scale: u16,
     pub picture: Option<&'a [u8]>,
+    /// The record's place in the data segment (its table's, 28 bytes a record) and its angle (+0Ah): `+0C2AA` moves
+    /// it by words found by the one, quirk `renderer_moves_by_record`, where the other was meant.
+    pub address: u16,
+    pub angle: u16,
     /// An earlier listing of the same record (a missile listed as it is thrown and again as it flies): the renderer
     /// writes the record itself, so this one finds what that one wrote.
     pub same_as: Option<usize>,
@@ -1325,6 +1338,8 @@ pub struct Found {
     pub picks: Vec<Pick>,
     /// `+0C0F1`'s writes to a listed record: its index in the lists, its frame, flags and look then.
     pub records: Vec<(usize, u8, u16, u8)>,
+    /// `+0C2AE` and `+0C2B5`: a listed record moved after it is drawn, by its index, x and y.
+    pub moved: Vec<(usize, i16, i16)>,
     /// DS:D7DE's +0Eh (`view_flat_look`): the last animated flat's frames (`+0D1EC`), which a still flat's
     /// record keeps (nothing clears it). The walk starts from the view's and leaves it here.
     pub flat_look: u8,
@@ -1513,6 +1528,8 @@ pub struct Walk<'a, 'b> {
     stepped: bool,
     /// The renderer's writes to the listed records this walk: their listing, frame, flags and look.
     rewritten: Vec<(usize, u8, u16, u8)>,
+    /// `Sprites::memory`'s block once asked for.
+    memory: std::cell::OnceCell<Vec<u8>>,
     side_at: u16,
     pub cells: Cells<'a>,
     pub eye: Eye<'a>,
@@ -1605,6 +1622,7 @@ impl<'a, 'b> Walk<'a, 'b> {
             sprites: None,
             found: None,
             rewritten: Vec::new(),
+            memory: std::cell::OnceCell::new(),
             box_bottom: 0,
             box_top: 0,
             cap_texture: 0,
@@ -2309,14 +2327,39 @@ impl<'a, 'b> Walk<'a, 'b> {
                 l.frame = 0;
             }
         }
-        if l.speed != 0 && l.flags & 8 == 0 {
-            // By the sines at +0Ah, indexed by BX, the record, not SI (quirk `renderer_moves_by_record`): not ported.
-            if rrc_runtime::keeps("renderer_moves_by_record") {
-                crate::unported("the renderer moving an actor (+0C29E)");
+        // The step's walk alone: what it finds the step applies; the picture's moves nothing.
+        if l.speed != 0 && l.flags & 8 == 0 && self.found.is_some() {
+            // +0C29E: the speed times 2 times a word, its high word added to x (+0C2AE) and y (+0C2B5). The words
+            // are found by BX, the record's own place, less 4FC4h and 4EC4h, where SI, its angle times 2, was meant
+            // (the sine table at DS:B03C and its cosines a quarter turn on): quirk `renderer_moves_by_record`.
+            let by = |w: i16| ((i32::from(l.speed.wrapping_mul(2) as i16) * i32::from(w)) >> 16) as i16;
+            let words = if rrc_runtime::keeps("renderer_moves_by_record") {
+                let (sx, sy) = (l.address.wrapping_sub(0x4FC4), l.address.wrapping_sub(0x4EC4));
+                match (self.renderer_word(sx), self.renderer_word(sy)) {
+                    (Some(x), Some(y)) => Some((x, y)),
+                    _ => {
+                        crate::unported(&format!(
+                            "the renderer moving a record by the words at DS:{sx:04X} and DS:{sy:04X} (+0C2AA): memory \
+                             the port doesn't keep there; the record left where it is"
+                        ));
+                        None
+                    }
+                }
             } else {
-                crate::unported(
-                    "the renderer moving an actor by its own angle (+0C29E), the fix not written",
-                );
+                let sines = crate::movement::sines();
+                let at = |i: u16| sines.get(usize::from(i)).copied().unwrap_or(0);
+                Some((at(l.angle), at(l.angle.wrapping_add(0x80))))
+            };
+            if let Some((sx, sy)) = words {
+                let (dx, dy) = (by(sx), by(sy));
+                if dx != 0 || dy != 0 {
+                    if let Some(f) = &mut self.found {
+                        f.moved.push((k, dx, dy));
+                    }
+                    if l.pointer != 0 {
+                        crate::unported("the renderer moving a record's light with it (+0C2BF: its +6)");
+                    }
+                }
             }
         }
         if wrote {
@@ -2325,6 +2368,23 @@ impl<'a, 'b> Walk<'a, 'b> {
                 f.records.push((k, l.frame, l.flags, l.look));
             }
         }
+    }
+
+    /// A word of the data segment at DS:`at` where the port keeps it: the last face's steps (DS:BAEE, DS:BAF0, so
+    /// DS:BAEF their bytes swapped), and the game's block from DS:BB08 (the level's lights, the moving lights, ...).
+    /// None for any other place.
+    fn renderer_word(&self, at: u16) -> Option<i16> {
+        let s = self.painter.last_steps.to_le_bytes();
+        let kept = [s[0], s[1], s[0], s[1]];
+        if (0xBAEE..=0xBAF0).contains(&at) {
+            let i = usize::from(at - 0xBAEE);
+            return Some(i16::from_le_bytes([kept[i], kept[i + 1]]));
+        }
+        let from = crate::saves::GAME_BLOCK_AT;
+        let memory = self.sprites.as_ref().and_then(|s| s.memory)?;
+        let block = self.memory.get_or_init(memory);
+        let i = usize::from(at.checked_sub(from)?);
+        Some(i16::from_le_bytes([*block.get(i)?, *block.get(i + 1)?]))
     }
 
     /// `+0C539`: a CFA's frame standing at a place. Its height (+2) × the scale (× /256, none at 0) and,

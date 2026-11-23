@@ -1667,6 +1667,10 @@ field = "view.flat_look"
 at = "view_flat_look"
 
 [[map]]
+field = "view.face_steps"
+at = "face_steps"
+
+[[map]]
 field = "spells.cost_paid"
 at = "spell_cost_paid"
 

@@ -1148,6 +1148,24 @@ impl Arena {
                 (r.frame, r.flags, r.look) = (frame, flags, look);
             }
         }
+        // +0C2AE, +0C2B5: the records the renderer moved after drawing them.
+        for &(k, dx, dy) in &found.moved {
+            let Some(s) = self.shown.get(k) else { continue };
+            let (x, y) = if s.missile {
+                match self.missiles.records.get_mut(s.index) {
+                    Some(m) => (&mut m.x, &mut m.y),
+                    None => continue,
+                }
+            } else {
+                let records = if s.effect { &mut self.hit_effects } else { &mut self.actors };
+                match records.get_mut(s.index) {
+                    Some(r) => (&mut r.x, &mut r.y),
+                    None => continue,
+                }
+            };
+            *x = x.wrapping_add(dx as u16);
+            *y = y.wrapping_add(dy as u16);
+        }
         self.view.faced = found.faced;
         self.view.door = found.door.to_vec();
         self.view.flat_look = found.flat_look;
@@ -1186,6 +1204,8 @@ impl Arena {
             })
             .collect();
         link_same(&self.shown, &mut listed);
+        // The game's block, made only if the renderer's moves ask for a word of it.
+        let memory = || self.game_block();
         let (mut buffer, mut near_depth) = (Vec::new(), 0);
         let painter = view::Painter {
             buffer: &mut buffer,
@@ -1197,6 +1217,7 @@ impl Arena {
             unlit: true,
             near_depth: &mut near_depth,
             paint: false,
+            last_steps: self.view.face_steps,
         };
         let cells = view_cells(map, self.map2.as_deref().unwrap_or(&[]), floor, level, &self.sight, &self.flags);
         let mut walk = view::Walk::new(
@@ -1218,6 +1239,7 @@ impl Arena {
             listed: &listed,
             frames: self.clock.frames as u8,
             counts: &level.flat_frames.0,
+            memory: Some(&memory),
         });
         let door = |i: usize| self.view.door.get(i).copied().unwrap_or(0);
         let click = |i: usize| self.view.click.get(i).copied().unwrap_or(0);
@@ -1244,7 +1266,9 @@ impl Arena {
             walk.side_left(),
         );
         let sounds = std::mem::take(&mut walk.door_sounds);
+        let face_steps = walk.painter.last_steps;
         drop(walk);
+        self.view.face_steps = face_steps;
         self.view.moving_walls = fading;
         self.view.set_side(side);
         (found, doors, sounds)
@@ -3212,8 +3236,23 @@ fn listed<'a>(shown: &Shown, picture: Option<&'a [u8]>) -> view::Listed<'a> {
         lateral: r.lateral,
         scale: r.scale,
         picture,
+        address: record_address(shown),
+        angle: r.angle,
         same_as: None,
     }
+}
+
+/// A listed record's place in the data segment: a missile's (DS:7DBC), a hit effect's (DS:5F6A) or an actor's
+/// (DS:0AB3), 28 bytes a record.
+fn record_address(shown: &Shown) -> u16 {
+    let base: u16 = if shown.missile {
+        0x7DBC
+    } else if shown.effect {
+        0x5F6A
+    } else {
+        0x0AB3
+    };
+    base.wrapping_add(28u16.wrapping_mul(shown.index as u16))
 }
 
 /// Each listing's earlier one of the same record (a missile's, an actor's, a hit effect's), the last before it.
@@ -3856,6 +3895,7 @@ impl Screen {
             unlit,
             near_depth: &mut self.near_depth,
             paint: true,
+            last_steps: 0,
         };
         let names: Vec<Option<String>> = scene
             .shown
@@ -3903,6 +3943,7 @@ impl Screen {
             listed: &listed,
             frames: scene.view_frames,
             counts: &level.flat_frames.0,
+            memory: None,
         });
         if planes.floor_half(walk.painter.buffer, background) {
             walk.floor();

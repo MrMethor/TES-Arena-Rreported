@@ -56,10 +56,12 @@ what it changes isn't mapped. Each wants a scenario.
   sheet's stats (+12721), the automap's file read (+032FE), light_by_hour outdoors, `+26C83`'s item text, and the spell
   list's rows (+00C36). Reproducing it means the port keeps that byte through all of them (found with `rrc watch
   SESSION text_buffer_first`, 2026-11-12); most of their texts aren't made by the port yet.
-- `renderer_moves_by_record`: the kept path is a note, and so is the fix. `+0C29E` moves a record by the words at the
-  sine table's place plus the record's address (DS:B03C + BX, DS:B13C + BX: for people, DS:BAEF on), not its angle's;
-  those are the renderer's and the level's state, which change as it runs (`rrc peek cell` at ticks 1 and 400). It
-  runs for records with a speed and flags & 8 clear (people walking in towns), which the port doesn't have.
+- `renderer_moves_by_record` (ported 2026-11-23, shop's tick 11): `+0C29E` moves a record by the words at the sine
+  table's place plus the record's address (DS:B03C + BX, DS:B13C + BX), not its angle's. For actors (DS:0AB3, 28
+  bytes each) x reads DS:BAEF + 28i and y DS:BBEF + 28i: DS:BAEE..BAF1 is the last face's steps (`face_steps`,
+  mapped, kept by the walk), the rest the game's block from DS:BB08 (the level's lights, the moving lights...), which
+  the port makes from its state as a save does (`Arena::game_block`) when a record asks. Missiles' (DS:7DBC) and hit
+  effects' (DS:5F6A) read places the port doesn't keep: a note. The fix moves by the sine of the record's angle.
 - `key_overflow_marks_last`: the live keyboard's, in `live.rs`; comparisons don't run it.
 - `resist_last_spell_level`, `spell_drain_no_clamp`: no session has Spell Shield, Mirror or a spell point transfer that
   overflows; read from the code only.

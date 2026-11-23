@@ -54,6 +54,10 @@ pub struct View {
     /// picked keeps (`view::Found::flat_look`).
     #[serde(default)]
     pub flat_look: u8,
+    /// `face_steps` (DS:BAEE, and DS:BAF0 the same): the last face's steps the view drew (`+0AFD6`), kept between
+    /// passes; `+0C2AA` moves a record by its bytes (quirk `renderer_moves_by_record`).
+    #[serde(default)]
+    pub face_steps: u16,
 }
 
 impl View {

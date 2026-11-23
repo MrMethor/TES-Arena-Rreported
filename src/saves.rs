@@ -298,6 +298,23 @@ impl Arena {
     }
 }
 
+impl Arena {
+    /// The level's and the world's state as the original keeps it from DS:BB08 (`SAVEGAME`'s block, 3559 bytes): the
+    /// carried bytes, each modeled field over them, as `saved_files` writes them; empty if it can't be made.
+    pub fn game_block(&self) -> Vec<u8> {
+        match self.saved_files() {
+            Ok((_, game)) => game[GAME.0..GAME.0 + GAME.1].to_vec(),
+            Err(e) => {
+                crate::unported(&format!("the game's block made from the state: {e}"));
+                Vec::new()
+            }
+        }
+    }
+}
+
+/// Where `game_block` starts in the data segment.
+pub const GAME_BLOCK_AT: u16 = 0xBB08;
+
 /// `+26802`: a block encrypted in place, or decrypted (the same XOR): byte i of n with the low byte of n - i
 /// rotated right by its own low 4 bits. `save_screen` encrypts `SAVEENGN`'s first block, writes it, and
 /// decrypts it again.
