@@ -7,11 +7,15 @@ The person's PC has 8 GB and is in use while the work runs; a cloud session (cla
 
 - **The repositories attached to the session:** `MrMethor/arena-port` (this one, private) and `MrMethor/arena-files`
   (private: the person's own copy of the game, CD 1.07 from Steam, as a release asset, never committed anywhere:
-  Rrecreate D33, D82). The GitHub proxy serves only the repositories attached to the session. Rrecreate is public and
+  Rrecreate D33, D82). The GitHub proxy serves only the repositories attached to the session: the person attaches
+  arena-files when starting it (an agent's own request to attach it was refused, 2026-11-23). Rrecreate is public and
   is cloned beside the port.
+- **GitHub's API:** the proxy refuses GraphQL from every cloud session, attached repositories included (403 "GitHub
+  GraphQL is not available from Claude Code sessions"), so `gh release download` and other `gh` commands that use it
+  fail; the REST API (`gh api repos/...`) works, and the setup script fetches the game through it.
 - **Network:** the environment's default (Limited, package managers allowed) has GitHub, crates.io, the Rust
-  toolchain's hosts and Ubuntu's archives. Ghidra comes from GitHub's releases; if that is refused, the analysis can't
-  run in the cloud (the rest can).
+  toolchain's hosts and Ubuntu's archives. Ghidra comes from GitHub's releases, and those are allowed (2026-11-23:
+  github.com sends it to release-assets.githubusercontent.com, which serves it).
 - **At the start of every session:** `bash tools/cloud-setup.sh`. It installs the libraries the platform links,
   clones and builds Rrecreate's `rrc` and `clockwork` (release), downloads and checks the game, fetches Ghidra, writes
   `rrc.local.toml` and says which version of the game it found (it must be "CD 1.07 (Steam)"). Then
@@ -19,6 +23,8 @@ The person's PC has 8 GB and is in use while the work runs; a cloud session (cla
 
 ## What it costs
 
+- The setup's first steps on a fresh VM (4 vCPUs, 16 GB, Rust 1.97 in the image), 2026-11-23: the libraries, the
+  clone of Rrecreate and the release build of `rrc` and `clockwork` took 130 s together.
 - Each new session is a fresh VM: the cache (`~/.cache/rrecreate`) starts empty. Clockwork is deterministic (the same
   bits on every host: Rrecreate's CI on Linux), so the cloud's recordings are the PC's, but they are made again:
   `rrc analyze` once (Ghidra), then `rrc work --run` records every session of the scope (bases first) and counts them,

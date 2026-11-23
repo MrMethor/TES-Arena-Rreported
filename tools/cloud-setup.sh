@@ -42,8 +42,15 @@ fi
 say "rrc" "$parent/Rrecreate/target/release/rrc ($(git -C "$parent/Rrecreate" log -1 --format=%h))"
 
 # 4. The game: the person's own copy (CD 1.07, Steam) from the private release. Never committed anywhere (D33, D82).
+# Through the REST API: the cloud's GitHub proxy refuses GraphQL, which `gh release download` uses first.
 if [ ! -f "$games/ARENA/ACD.EXE" ]; then
-  gh release download cd107-steam --repo MrMethor/arena-files --pattern arena-cd107-steam.zip --dir "$games" --clobber
+  release=repos/MrMethor/arena-files/releases
+  if ! asset="$(gh api "$release/tags/cd107-steam" --jq '.assets[] | select(.name == "arena-cd107-steam.zip") | .id')" ||
+    [ -z "$asset" ]; then
+    say "game" "MrMethor/arena-files isn't reachable: attach it to the session (notes/cloud.md)"
+    exit 1
+  fi
+  gh api -H "Accept: application/octet-stream" "$release/assets/$asset" > "$games/arena-cd107-steam.zip"
   echo "925d956c0734b7f94de17057c13a3169b5f5dc13698c036e6a5e7b5cf538276c  $games/arena-cd107-steam.zip" | sha256sum -c --quiet -
   (cd "$games" && unzip -q -o arena-cd107-steam.zip && rm arena-cd107-steam.zip)
 fi
