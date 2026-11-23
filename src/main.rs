@@ -887,8 +887,7 @@ struct Level {
     /// DS:E39E: a level changed by an exit wall (no exit wall works again while it is set).
     #[serde(default)]
     changed: u8,
-    /// The INF read_inf read last (its name, to its NUL): the port's own, unmapped (`Arena::inf_again` after a
-    /// transplant).
+    /// `inf_name` (DS:C2B5, 13 bytes): the INF read_inf read last, its name through its NUL over an older one's.
     #[serde(default)]
     inf: Vec<u8>,
     /// `door_sounds`: the sound a door plays as it opens, by its kind (its cell's low byte >> 6); as it shuts
@@ -1514,17 +1513,17 @@ impl Simulation for Arena {
     /// world is in the game), and from power-on the program's initial data (`power_on` makes it the main menu's).
     fn start() -> Arena {
         let mut arena = Arena::default();
-        // DS:C37F (the MIF's name): 13 bytes, none at power-on.
+        // DS:C37F (the MIF's name) and DS:C2B5 (the INF's): 13 bytes, none at power-on.
         arena.level.mif = vec![0; 13];
+        arena.level.inf = vec![0; 13];
         arena.level.targets = vec![0; 64];
         arena
     }
 
-    /// A transplant, the INF the level was read with worked out again (`inf_again`).
+    /// A transplant, the town's lists made again where they can be (`town_lists_again`).
     fn transplant(mapped: rrc_runtime::serde_json::Value) -> Result<Self, String> {
         let mut arena: Arena = rrc_runtime::serde_json::from_value(mapped)
             .map_err(|e| format!("the transplant doesn't fit the port's state: {e}"))?;
-        arena.inf_again();
         arena.town_lists_again();
         Ok(arena)
     }

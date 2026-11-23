@@ -144,23 +144,6 @@ impl Text<'_> {
 }
 
 impl Arena {
-    /// The INF the level was read with: a town's by its weather and climate (as `+00896` names it), else the INFO of
-    /// its MIF's level (`level_number`'s: a level changed to reads its own, `+0EA7B`); none where the level has no
-    /// MIF yet.
-    pub(crate) fn inf_again(&mut self) {
-        // No level entered yet (DS:C37F none): no INF.
-        if crate::to_nul(&self.level.mif).is_empty() {
-            return;
-        }
-        let mif = self.level.mif_name();
-        self.level.inf = if mif.first() == Some(&b'#') || self.flags.world2 & 0x200 != 0 {
-            let at = 0x3BA00 + u32::from(self.town_inf());
-            crate::texts::name(rrc_runtime::original::program().bytes(at, 13)).into_bytes()
-        } else {
-            crate::texts::level_info_name(mif, self.level.number).into_bytes()
-        };
-    }
-
     /// `+00896`'s INF for the place: the wilderness's (DS:3CF8) or a town's (DS:3C98) by the climate's row and the
     /// weather (81h's 1 as 3).
     pub(crate) fn town_inf(&self) -> u16 {
@@ -188,7 +171,11 @@ impl Arena {
 
     /// `read_inf` (+0EC03) with SI the INF's name: a load's (`+0AA4E`: DS:C2B5, the name the save kept).
     pub(crate) fn read_inf_named(&mut self, name: Vec<u8>) {
-        self.level.inf = name;
+        // +0EC0B: the name through its NUL into DS:C2B5, the rest as an older name left it.
+        let name = crate::to_nul(&name).to_vec();
+        self.level.inf.resize(self.level.inf.len().max(13).max(name.len() + 1), 0);
+        self.level.inf[..name.len()].copy_from_slice(&name);
+        self.level.inf[name.len()] = 0;
         let inf = level_inf(self.level.inf_key());
         self.inf_read(&inf);
         // +0EF68: DS:CB84 cleared.

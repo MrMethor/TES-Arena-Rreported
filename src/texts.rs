@@ -330,17 +330,6 @@ fn info(mif: &[u8]) -> Option<String> {
     info_of_level(mif, 0)
 }
 
-/// The INF the MIF's `level`th `LEVL` names (its `INFO`), else the first's.
-pub fn level_info_name(mif_name: &[u8], level: u8) -> String {
-    match game_file(&name(mif_name)) {
-        Ok(mif) => info_of_level(&mif, usize::from(level)).or_else(|| info(&mif)).unwrap_or_default(),
-        Err(e) => {
-            crate::unported(&format!("the level's MIF: {e}"));
-            String::new()
-        }
-    }
-}
-
 /// The `level`th `LEVL`'s `INFO`.
 fn info_of_level(mif: &[u8], level: usize) -> Option<String> {
     let chunks = |bytes: &[u8]| {

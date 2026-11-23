@@ -3,7 +3,7 @@ inputs = "cell.inputs"
 seconds = 465.0
 
 [trace]
-hash = "48088e573a5068f5dca18ee9e7f6004ac9a4d3f39ddcddcea6456ba15d880e1d"
+hash = "b64fc5739ba5100b9fd36ebf3028e05b243a94a48f209a30cfa70167bdce86c7"
 run = "cf8870b20f1fa12a52ce4df6158c6462132fbe5e276d740caa843c03283b8a4a"
 ticks = 750
 clockwork = "0.1.0"

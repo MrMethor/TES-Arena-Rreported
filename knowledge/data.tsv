@@ -204,6 +204,7 @@ ACD.EXE+4750C	moving_lights	192	u16[96]	agent:claude-opus-5-5	0.8	+0E122 fills i
 ACD.EXE+4768C	moving_light_count	2	u16	agent:claude-opus-5-5	0.8	+0E0CA + 1 (at most 20h), +0E0F5 - 1 (not below 0)
 ACD.EXE+4768E	level_light_count		u16	agent:claude-opus-5-5	0.8	how many of the level's lights (x, y, radius, 6 bytes each) follow at DS:BC90: the MIF's LITE chunk (read_level_chunks +0E9D8), or +0081A from the map; +0E12E copies those near the camera after the camera's own light (DS:C3DE)
 ACD.EXE+47690	level_lights	1536	u16[768]	agent:claude-opus-5-5		x, y and radius of the level's lights: LITE (+0E9CB) or +0081A; read by +0E160
+ACD.EXE+47CB5	inf_name	13	u8[13]	agent	0.9	read_inf copies its INF's name here through its NUL (+0EC0B..+0EC12), the rest of the 13 as an older name left it; +0AA4E reads a load's INF by it; +21C8C copies it to DS:3895 as the wilderness is left
 ACD.EXE+47CC2	moving_walls	128	u16[64]	agent:claude-opus-5-5	0.85	32 cell offsets (FFFFh free, +0A4ED) then a word each, mode and progress: +0D456, +0D476, +0D3F9
 ACD.EXE+47D42	level_header	61		agent:claude-opus-5-5	0.7	load_level reads START.MIF's 61-byte MHDR into it (rrc files cell --file START.MIF); prior-art:OpenTESArena save formats (LevelHeader, MIFHEADER, 61 bytes)
 ACD.EXE+47D7F	level_mif	13	u8[13]	agent	0.8	DS:C37F: the MIF enter_level was given (+00ABF copies SI to its NUL: start_game's DS:0A36, a town's DS:1385 '#', a building's DS:1351); level_load loads it unless it begins with '#' (+0A540), +0EBB5 reads its levels again

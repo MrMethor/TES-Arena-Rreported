@@ -1786,6 +1786,11 @@ at = "keeper_flat"
 field = "player.gold"
 at = "player_gold"
 
+[[map]]
+field = "level.inf"
+at = "inf_name"
+note = "the INF read_inf read last, its name through its NUL over an older one's (+0EC0B)"
+
 [[carry]]
 field = "level.flat_frames"
 at = "flat_frames"
