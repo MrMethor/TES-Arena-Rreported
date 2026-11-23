@@ -364,7 +364,11 @@ impl Arena {
         self.missiles.lights_off();
         self.sight.liquid = 1;
         self.snow_set();
-        unported("the level's view tables and the rain (ACD.EXE+0E122, +0DFDB, +0A561)");
+        // +0E122: DS:BB0C's 60h words 8000h, no moving light (`missiles.lights_off` above). +0DFDB: the liquid's
+        // animation read into the pages from DS:C8F2's (5 frames), unless DS:CD00 names the one read last: the
+        // presentation's (`textures::animation`). +0A561: the renderer's own (its unrolled code `+0DE1F` makes,
+        // DS:CD8A..CD90; its buffers, DS:CD76..CD86, which only the walls' walk, the floor's half and the planes'
+        // tables read) and the flats' light block (`+0AAA2`): the port's renderer and `textures::pages` have their own.
         // +0A523: the planes' tables built.
         self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
         // +0A529: DS:C3B0's task (`+04632`), then DS:C37F's MIF, unless it begins with `#` (a town's, made before),
