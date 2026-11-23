@@ -1175,6 +1175,21 @@ pub fn raw_picture(buffer: &mut [u8], pixels: &[u8], place: (i16, i16), size: (u
     blit_clipped(buffer, pixels, 0, place, (size.0 as i16, size.1 as i16), &clip);
 }
 
+/// The sky's colours' file as DS:43C0's block holds it: 300h bytes (a COL's from +8, each >> 2), then its first 24
+/// again.
+pub fn sky_table(name: &str) -> Vec<u8> {
+    let bytes = crate::textures::picture(name);
+    let mut table: Vec<u8> = if bytes.len() == 0x300 {
+        bytes.to_vec()
+    } else {
+        bytes.get(8..776).unwrap_or(&[]).iter().map(|b| b >> 2).collect()
+    };
+    table.resize(0x300, 0);
+    let first: Vec<u8> = table[..0x18].to_vec();
+    table.extend(first);
+    table
+}
+
 /// `+05A6A` in a clip: a raw picture's `size` pixels at `place`, colour 0 left out.
 pub fn raw_clipped(buffer: &mut [u8], pixels: &[u8], place: (i16, i16), size: (u16, u16), clip: &Clip) {
     blit_clipped(buffer, pixels, 0, place, (size.0 as i16, size.1 as i16), clip);
@@ -1232,15 +1247,7 @@ pub fn palette_file(frame: &mut rrc_runtime::present::Frame, name: &str) {
 /// `+22D68`'s table (the colour file read by `+07530`, as `palette_file` takes it, its first 24 bytes again at 300h)
 /// and `+09B52` from it: the palette's colours 1 to 8 its 24 bytes from `at`.
 pub fn sky_colours(frame: &mut rrc_runtime::present::Frame, name: &str, at: u16) {
-    let bytes = crate::textures::picture(name);
-    let mut table: Vec<u8> = if bytes.len() == 0x300 {
-        bytes.to_vec()
-    } else {
-        bytes.get(8..776).unwrap_or(&[]).iter().map(|b| b >> 2).collect()
-    };
-    table.resize(0x300, 0);
-    let first: Vec<u8> = table[..0x18].to_vec();
-    table.extend(first);
+    let table = sky_table(name);
     let at = usize::from(at);
     if let (Some(from), Some(to)) = (table.get(at..at + 24), frame.palette.get_mut(3..27)) {
         to.copy_from_slice(from);

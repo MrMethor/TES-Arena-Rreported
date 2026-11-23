@@ -562,7 +562,21 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   as its file changes and sets them from DS:3C8B; `light_by_hour`'s `+22C81` sets DS:3C8B by `time_of_day` (past
   100h, halved, 3 bytes a step; 0 by night) and the colours again as it changes. The fog put on (`+23576`) sets
   colour 71h to (22h, 22h, 25h). Exit's first village frame now has the original's palette.
-- Not yet: the sun and moons, the horizon; the view's pixels outdoors still differ (the walls' light in fog one
+- The sky's objects (2026-11-23, being ported; `+0E5C9` at an outdoor level's load, `+0E41A` from `+0D4B4` each
+  pass, on a clear day, `place_weather` 0): the load (outdoors, the EMS page DS:C8F3 not negative) makes DS:CB36 FFh,
+  reads sun.img (DS:D869) at 9030:8000 (DS:CD92 its pointer), moon01.dfa and moon02.dfa (DS:D871, D87C: `+0E6AF`,
+  their sizes to DS:E04A/E04C and E04E/E050, their frames' buffers DS:CCAA and CCAE), lglit01..06.cfa (DS:D8A2, digit
+  at D8A8; pointers from DS:D8AE, 4 bytes each, +2 FFFFh) and star1..8.img (DS:D890, digit at +4; offsets from
+  DS:E032), then `+0E77A` the 40 stars (DS:D8C6, 10 bytes each) from the seed DS:CB6E, the game's own seed kept
+  around it: each three words by `+0E83D` (DL 2), then a draw: one in four a lone star (+6 0, +8 a draw of 8, the
+  ones from 5 at most once each, DS:D89F..A1), else 2 to 5 points (+6) at DS:DA56 on (6 bytes each, two words of a
+  draw >> 9 and a word of 40h to 49h). Each pass: the stars (`+0E6E9`, the clip's bottom `bob_height`), the sun from
+  `time_of_day` 100h to below 300h (`+0E51B`: turned by the time of day / 2 (`+093F0`), by -(latitude + DS:E052)
+  (`+09388`), by the player's angle (`+093BC`), nearer than 1000 not shown; projected `+0E032`; placed + DS:C3D6 and
+  `bob_height`, drawn `+0E4D2` with sun.img's size +4/+6), then the moons (`+0E46D`: `+0E557` places them by
+  `day_cycle` & 1Fh × 16 (E052 1Eh and 2Dh); a new day (DS:CB36) picks their frames, `+0E6CB` (the second 0Eh days
+  on); each drawn where placed (DS:E042, E046 not negative)).
+- Not yet: the horizon; the view's pixels outdoors still differ (the walls' light in fog one
   level darker in the port, and the upper walls' texels: questheartgive's tick 63, scattered wall texels one off).
   In questback's three pixels at (319, 74..76), the floor's rows' last texel near the horizon, the original shows the
   background (a cell at or past `floor_limit`) where the port draws a texel: the floor maps match at the sync

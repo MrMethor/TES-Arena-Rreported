@@ -67,6 +67,7 @@ mod saving;
 mod setup;
 mod sheet;
 mod sheet_page;
+mod sky;
 mod sound;
 mod spell_effects;
 mod spells;
@@ -3043,6 +3044,11 @@ struct Scene<'a> {
     view_shift: i16,
     /// `time_of_day`: the sky's dither outdoors.
     time_of_day: u16,
+    /// `place_weather`, `place_latitude` and `day_cycle`: the sky's objects (`sky::Now`).
+    sky_state: (u8, u16, u16),
+    /// The sky's colours' file read last (its name's DS offset: 0 or FFFFh none) and its step (DS:3C8B): DS:43C0's
+    /// block, which a star's test reads.
+    sky_file: (u16, u16),
     /// The fog put on read FOG.LGT (DS:0F81 or the INF's noon light | 80h, `+23576`).
     fog_tables: bool,
     /// What the view's walks began with (the last pass's last side).
@@ -3383,6 +3389,8 @@ impl rrc_runtime::present::Shows for Arena {
             moving_walls: self.view_walls.as_deref().unwrap_or(&self.view.moving_walls),
             view_shift: self.shake.shift,
             time_of_day: self.clock.time_of_day,
+            sky_state: (self.town.weather, self.town.latitude, self.clock.day_cycle),
+            sky_file: (self.town.sky_file, self.town.sky_step),
             fog_tables: self.town.fog & 0x80 != 0
                 || self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).noon_light & 0x80 != 0,
             side_start: self.side_start,
@@ -3532,6 +3540,8 @@ struct Screen {
     list_kept: Option<(choice::Kept, choice::Kept)>,
     /// The services' bar kept (`Drawn::BarKept`).
     bar_kept: Option<choice::Kept>,
+    /// The sky's objects (`sky::Sky`), read at the first outdoor pass.
+    sky: Option<sky::Sky>,
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
@@ -3853,6 +3863,34 @@ impl Screen {
             .chain(&eye.lights.more)
             .copied()
             .collect();
+        // +0E41A's objects outdoors, unless fogged: read once, the moons' frames for the day.
+        let outdoors_sky = world & 4 != 0 && !scene.view_fog.is_some_and(|(fogged, _)| fogged);
+        if outdoors_sky {
+            let day = scene.sky_state.2;
+            self.sky.get_or_insert_with(sky::Sky::load).frames_for(day);
+        }
+        let sky_table = match scene.sky_file {
+            (0 | 0xFFFF, _) => None,
+            (file, at) => {
+                let name = texts::name(rrc_runtime::original::program().bytes(0x3BA00 + u32::from(file), 13));
+                Some((interface::sky_table(&name), usize::from(at)))
+            }
+        };
+        let sky_objects = match (&self.sky, &sky_table) {
+            (Some(s), Some((table, at))) if outdoors_sky => Some((
+                s,
+                sky::Now {
+                    weather: scene.sky_state.0,
+                    time_of_day: scene.time_of_day,
+                    latitude: scene.sky_state.1,
+                    day: scene.sky_state.2,
+                    angle: camera.angle,
+                },
+                table.as_slice(),
+                *at,
+            )),
+            _ => None,
+        };
         let planes = planes::Planes {
             eye: planes::Eye {
                 x: camera.x,
@@ -3884,6 +3922,7 @@ impl Screen {
             page: pages.first().map_or(&[][..], Vec::as_slice),
             ceiling: textures.ceiling,
             sky: sky.as_deref(),
+            sky_objects,
         };
         let painter = view::Painter {
             buffer: &mut self.buffer,

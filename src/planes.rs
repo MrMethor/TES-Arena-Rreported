@@ -63,6 +63,8 @@ pub struct Planes<'a> {
     pub fog: (bool, u8),
     /// The horizon's pictures, the clouds' first.
     pub horizon: &'a [OnHorizon],
+    /// The sky's objects (`+0E41A`), the game's state they're drawn by, and the sky's colours' table and offset.
+    pub sky_objects: Option<(&'a crate::sky::Sky, crate::sky::Now, &'a [u8], usize)>,
 }
 
 /// A picture on the horizon as the presentation has it: its pixels (recoloured at a light step), its size, its place
@@ -203,7 +205,12 @@ impl Planes<'_> {
                 if let Some(sky) = self.sky {
                     self.sky_rows(buffer, sky);
                 }
-                crate::unported("the sun and the moons in the sky (ACD.EXE+0E41A)");
+                match self.sky_objects {
+                    Some((sky, now, table, at)) => {
+                        sky.draw(buffer, &self.clip, &self.projection, self.sines, now, (table, at));
+                    }
+                    None => crate::unported("the sky's objects without the sky's colours set (+0E41A)"),
+                }
             }
             if self.fog.1 == 1 {
                 // +2347C, fogged: the rows above the horizon (0, 0 and 140h wide, within the clip), the fog's colour
@@ -542,6 +549,7 @@ mod tests {
             sky: None,
             fog: (false, 0),
             horizon: &[],
+            sky_objects: None,
         }
     }
 
