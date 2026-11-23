@@ -219,8 +219,14 @@ impl Arena {
         self.weather();
         self.read_spells(self.games.slot);
         self.player.state |= 0x2000;
-        // +22014: the start-up's flats read (their pictures the presentation's), the level's after them.
-        self.level.flat_base = crate::textures::start_flats() as u16;
+        // +22014: the start-up's flats read (their pictures the presentation's; their frames into `flat_frames` from
+        // its first, `+0BED8`), the level's after them.
+        let start = crate::textures::start_flats();
+        self.level.flat_base = start as u16;
+        for n in 0..start.min(crate::FLAT_FRAMES) {
+            let name = crate::textures::start_flat(n as u8).unwrap_or_default();
+            self.level.flat_frames.0[n] = crate::flat_file_frames(&name);
+        }
     }
 
     /// `+148F3`: each of the 36 places' weather, by its climate and the season (`+14C16`: the month, DS:3526's):

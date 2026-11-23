@@ -1281,6 +1281,8 @@ pub struct Sprites<'a> {
     pub listed: &'a [Listed<'a>],
     /// `world_frame_count`'s low byte (DS:CCBC), which picks an animated flat's frame (`+0D1F5`).
     pub frames: u8,
+    /// `flat_frames` (DS:CA97): each flat's frames by its number, as its load wrote them.
+    pub counts: &'a [u8],
 }
 
 /// A record in the renderer's lists (DS:D330's by map column, `+0FE58`): the cell it was put in, and what
@@ -2458,8 +2460,8 @@ impl<'a, 'b> Walk<'a, 'b> {
         // +0CFBA: the side's kind is a flat's (DS:CB37, which the next walks see).
         self.kind = 8;
         let Some(s) = &self.sprites else { return };
-        let (records, base, pictures, lights, frames) =
-            (s.records, s.base, s.pictures, s.lights, s.frames);
+        let (records, base, pictures, lights, frames, counts) =
+            (s.records, s.base, s.pictures, s.lights, s.frames, s.counts);
         let record = |n: u16, i: usize| records.get(5 * usize::from(n) + i).copied().unwrap_or(0);
         // +0CFBF: the floor's walk (`world_flags` without 20h) takes the flats whose record's first byte is positive
         // (+0CFEB), the walls' walk the others (+0D014).
@@ -2499,11 +2501,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         // +0D1E1: an animated flat's frames (DS:CA97 by its number, as +0BED8 read them: a DFA's first byte, a
         // CFA's +0Bh | 80h; a still flat's 0) go to DS:D7DE's +0Eh, and its frame is the world's frame count's
         // low byte modulo them (+0D1F5); a still flat's frame is FFh (+0D1A0), its +0Eh the last animated one's.
-        let count = match (picture.kind, &picture.bytes) {
-            (b'D', Some(b)) => b.first().copied().unwrap_or(0),
-            (b'C', Some(b)) => b.get(0x0B).copied().unwrap_or(0) | 0x80,
-            _ => 0,
-        };
+        let count = counts.get(usize::from(n as u8)).copied().unwrap_or(0);
         let (frame, look) = if count == 0 {
             (0xFF, self.found.as_ref().map_or(0, |f| f.flat_look))
         } else {

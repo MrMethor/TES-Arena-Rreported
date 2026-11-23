@@ -140,6 +140,17 @@ pub enum Drawn {
     Figure(crate::sheet_page::Figure),
     /// A palette file (`+12FD5`: `+07530` reads it, `+09B4E` gives it to the DAC).
     Palette(String),
+    /// The services' bar kept (`+178CC`: (0Bh, 91h), 12Ah by 1Fh of the buffer, into DS:9030's page at 7530h), and
+    /// put back (`+17900`: the pointer taken off, `+0541E`; the bar put back, `+0599C`; the buffer copied).
+    BarKept,
+    BarBack,
+    /// An IMG drawn at (x, y) (`+164CE`: its place set, `+05828`), the buffer copied (`+09466`).
+    PictureAt(String, u16, u16),
+    /// A service's name over its banner (`+1653F`): in font_c.dat (DS:4B03; past 118h wide DS:102C's font), its
+    /// width's sixteens of menu_ctr.img (DS:4AD8) from x A0h less half of them, menu_lft.img (DS:4AF1) 5 left of
+    /// them and menu_rt.img (DS:4AE5) after, at the top; the name centred on x A0h at y 3 (4 in DS:102C's font) in
+    /// colour 70h; the buffer copied.
+    Banner(Vec<u8>),
     /// A raw picture's file (`+27295`: read whole, `size` its width and height) drawn centred on each place (half
     /// its size back, each half rounded down), colour 0 left out (`+05A66`, in the screen's clip).
     Icons { file: String, size: (u16, u16), at: Vec<(u16, u16)> },

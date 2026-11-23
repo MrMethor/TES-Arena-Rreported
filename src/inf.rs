@@ -217,6 +217,9 @@ impl Arena {
         // The texture the next line is (DS:A86A, from 1), and the flat (DS:A86C).
         let mut texture: u8 = 1;
         let reload = self.flags.world2 & 0x400 != 0;
+        // +0F366: reading again, the flats the map uses marked (DS:A2DE on); only those are loaded (`+0F25E`).
+        let marks = reload.then(|| flats_marked(self.flags.world, self.flags.world2, level, self.map.as_deref(), self.floor.as_deref()));
+        let level = &mut self.level;
         let mut text = Text { bytes: inf, at: 0 };
         let mut more = text.skip_blanks();
         while more {
@@ -225,7 +228,7 @@ impl Arena {
                     let section = text.bytes.get(text.at + 3).map_or(0, |b| b & 0xDF);
                     more = text.next_line();
                     match section {
-                        b'A' if more => more = flats(&mut text, level, &mut kinds),
+                        b'A' if more => more = flats(&mut text, level, &mut kinds, marks.as_deref()),
                         b'U' | b'X' if more => more = to_section(&mut text),
                         _ => {}
                     }
@@ -358,7 +361,7 @@ fn textures(text: &Text, reload: bool) -> u8 {
 /// The `@FLATS` section (`+0ED0D`), to the next `@`: a `*` line's number (`*ITEM n`) the next flat's kind; any other
 /// a flat (`+0F22D`): its record (`flat_base` on, 5 bytes: the first four 0) from its options (a letter, `:`, a
 /// number: `Y` +0, `H` +1, `N` +2, `F` +3, any other +4). False at the text's end.
-fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8]) -> bool {
+fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8], marks: Option<&[u8]>) -> bool {
     let mut flat: u8 = 0;
     loop {
         match text.byte() {
@@ -379,7 +382,25 @@ fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8]) -> bool {
                 if let Some(r) = level.flats.get_mut(record..record + 4) {
                     r.fill(0);
                 }
-                // A `-` before the name (not reading again): the name after it (the presentation's).
+                // A `-` before the name (not reading again): the name after it (the presentation's). Reading again,
+                // a flat not marked gets one (`+0F25E`), and a `-` stays: `+0BED8` loads neither (`+0BEE7`), its
+                // `flat_frames` left as it was. A loaded one's frames go there, by `DS:CCC0` (every flat counted).
+                let word = text.word();
+                let dashed = word.first() == Some(&b'-');
+                let loaded = match marks {
+                    Some(m) => m.get(usize::from(flat)).is_some_and(|&b| b != 0) && !dashed,
+                    None => true,
+                };
+                if loaded {
+                    let name = crate::texts::name(if dashed { &word[1..] } else { word });
+                    let at = usize::from(flat).wrapping_add(usize::from(level.flat_base)) & 0xFF;
+                    level.flat_frames.0.resize(crate::FLAT_FRAMES, 0);
+                    if let Some(f) = level.flat_frames.0.get_mut(at) {
+                        *f = crate::flat_file_frames(&name);
+                    } else {
+                        crate::unported("a flat past flat_frames' 158 (+0BF7D writes on into DS:CB35)");
+                    }
+                }
                 text.skip_word();
                 flat = flat.wrapping_add(1);
                 loop {
@@ -410,6 +431,41 @@ fn flats(text: &mut Text, level: &mut crate::Level, kinds: &mut [u8]) -> bool {
             }
         }
     }
+}
+
+/// `+0F366`'s flats (DS:A2DE on, 1C0h of them): in the wilderness (`world_flags2` & 200h) all; else the first two, in a
+/// town (`world_flags` & 4) 1Dh and 1Eh too, then the map's (`+0F3CF` over the level's width and depth): a floor
+/// cell's low byte less 1 where it isn't 0 (`+0F3F2`), a wall cell of kind 8 (its high bit, its top nibble 8) its low
+/// byte (`+0F41F`).
+fn flats_marked(world: u16, world2: u16, level: &crate::Level, map: Option<&[u16]>, floor: Option<&[u16]>) -> Vec<u8> {
+    const MARKS: usize = 0x1C0;
+    if world2 & 0x200 != 0 {
+        return vec![1; MARKS];
+    }
+    let mut marks = vec![0u8; MARKS];
+    marks[0] = 1;
+    marks[1] = 1;
+    if world & 4 != 0 {
+        marks[0x1D] = 1;
+        marks[0x1E] = 1;
+    }
+    let (width, depth) = (usize::from(crate::header_word(level, 21)), usize::from(crate::header_word(level, 23)));
+    for row in 0..depth {
+        for column in 0..width {
+            let at = row * 0x80 + column;
+            if let Some(&cell) = floor.and_then(|f| f.get(at))
+                && cell as u8 != 0
+            {
+                marks[usize::from((cell as u8).wrapping_sub(1))] = 1;
+            }
+            if let Some(&cell) = map.and_then(|m| m.get(at))
+                && cell >> 12 == 8
+            {
+                marks[usize::from(cell as u8)] = 1;
+            }
+        }
+    }
+    marks
 }
 
 /// The `@SOUND` and `@TEXT` sections, to the next `@` (the presentation's and `texts.rs`'s). False at the text's

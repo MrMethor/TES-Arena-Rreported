@@ -647,6 +647,34 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   +21606; leaving it (`+20E66`) writes the stock back (the minute, the two lists' counts DS:12CF/12C6 and 13-byte
   items).
 
+### The services' screens (2026-11-22; Stage 6, sessions `offer`, `guild`, `heal2` match whole)
+
+- Each menu (`tavern_menu`, `temple_menu`, `guild_menu`, `equipment_menu`) keeps the screen first (`+16DD6`: the
+  buffer to a file, DS:BA3D, as the automap and the logbook do) and puts it back when it closes (`+16DF3`: read
+  back, copied, the interface drawn again). The set-up draws `menuscrn.img` (DS:12EB, `+164A0`: at its place, no
+  palette) and the service's name on a banner (`+1653F`: font_c.dat, past 118h wide DS:102C's font; `menu_ctr.img`
+  tiles, `menu_lft.img`, `menu_rt.img`; the name centred on A0h in 70h; DS:9288 left 70h). The names: `%nt ` (the
+  tavern, `+2E36F`: the door's entry in the town's taverns' list), `%en ` (the store), `%tem` (the temple), DS:6F11
+  (the guild).
+- Before each menu box (and each time back to it) the mouse is updated, the pointer drawn into the buffer, the
+  buffer copied and the pointer taken off (`+08FC4`, `+077EC`, `+09466`, `+0541E`): the box itself reaches the
+  screen only at `choice_wait`'s first poll. A frame that differs only by the pointer at the mouse is this.
+- The bar (`+178CC` keeps (0Bh, 91h), 12Ah by 1Fh; `+17900` takes the pointer off, puts it back, copies, lets the
+  buttons go): "Gold left : N" (`+16D9C`: DS:4B0E, DS:1026's font, centred at (A0h, 9Ch) in 41h); a message
+  (`+16671`: DS:102E's font at (23h, 91h) in C0h, polled to a click); a question (`+164CE` draws the row's picture
+  at (59h, 7Fh): DS:132F `yesno.img`, DS:1339 `accprejt.img`, DS:1346 `newold.img`; `+16794` splits the text at 0Ah;
+  `+167C8` writes up to three lines at (20h, 91h + 9 a line) in C0h, more in pages with DS:4B1B "...More" at (11Dh,
+  A9h) in 4Bh, then by DS:13D3: 0 a click, 1 the row (`+17941`), 2 the editor at (22h, 93h + 8 a line)).
+- A Yes or No box from a template (`+1BCB4` with AX 1) sets DS:9288 60h first (`+1BE40`).
+- `+09E0A` skips a byte below a space and from A0h (`sub al,20h`, `jl`): the codes `\t`, `\xfc`, `\r` in a text draw
+  nothing.
+- The town's door lists (taverns 64 entries at the block's start, temples 32 at +100h, stores at +180h: `+31EE:016C`
+  sets DS:1AB5, DS:1004, DS:1008) are carried at a transplant (`mapping.toml`): inside a building the port can't make
+  them again from the map.
+- Not ported yet: the store's lists (`+17074` kind 1, 2: `popup3.img`/`popup4.img`, rows `+20A82` formatted by
+  DS:86BD "\t031%s\n\t201%u\n\t228%s\n\t235%lu gp"; a row's `\t` and three digits set its x, 0Ah ends a part,
+  `+32072`), the rooms' list, the blessing's editor in the bar, a text of more than three lines in the bar.
+
 ## Treasure (2026-11-20; roadmap phases 6 and 9, `src/making.rs`)
 
 - A level's treasure (`+24330`, from `level_entered`'s dungeon path with DS:4C91 FFh): the piles (DS:0FF2 of them,

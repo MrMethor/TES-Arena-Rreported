@@ -186,6 +186,10 @@ impl Arena {
             return false;
         }
         self.guild = Some(Guild { caster: self.player.record.class & 0x20 != 0, ..Guild::default() });
+        self.screen_kept();
+        // +1C679: the screen (menuscrn.img) and the guild's name (DS:6F11, "Mages Guild") over it.
+        let name = crate::to_nul(rrc_runtime::original::program().bytes(0x3BA00 + 0x6F11, 0x20)).to_vec();
+        self.service_screen(name);
         // +1C689: the main quest's piece (`+1F2A1`), whose favour's box may wait.
         if self.quest_at_set_up(tick, crate::quest::After::GuildSetUp) {
             return true;
@@ -254,9 +258,11 @@ impl Arena {
         self.guild = Some(guild);
     }
 
-    /// `+1C0AD`: the buttons let go (`+08FC4`), the pointer, MENU OPTIONS (`+11B4E`). True when it waits.
+    /// `+1C0AD`: the mouse updated (`+08FC4`), the pointer and the screen (`+077EC`, `+09466`, `+0541E`), MENU
+    /// OPTIONS (`+11B4E`). True when it waits.
     fn guild_menu_again(&mut self, tick: &Tick) -> bool {
         self.mouse.update(&mut self.movement.buttons, tick);
+        self.pointer_polled();
         let Some(b) = self.guild.as_ref().map(Guild::menu_box) else { return false };
         if !self.open_choice(tick, &b) {
             self.guild_closed();
@@ -530,7 +536,7 @@ impl Arena {
     fn guild_detect(&mut self, tick: &Tick) -> bool {
         let count = self.player.record.items.iter().take(0x28).take_while(|i| i.flags & 0x40 != 0).count() as u16;
         if count == 0 {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x19C5)));
             return self.guild_menu_again(tick);
         }
         let Some(g) = &mut self.guild else { return false };
@@ -563,7 +569,7 @@ impl Arena {
         self.resting.room = row as u8;
         let item = &self.player.record.items[row];
         if item.flags & 2 == 0 {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x6F5C)));
             return self.guild_menu_again(tick);
         }
         let price = if item.price > 0x0A { item.price / 0x0A } else { 1 };
@@ -590,7 +596,7 @@ impl Arena {
         }
         let price = self.guild.as_ref().map_or(0, |g| g.price);
         if self.player.gold < price {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
             return self.guild_menu_again(tick);
         }
         self.player.gold -= price;
@@ -687,7 +693,7 @@ impl Arena {
         let price = self.guild.as_ref().map_or(0, |g| g.price);
         if self.player.gold < price {
             self.buttons_let_go(tick);
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
             return self.guild_menu_again(tick);
         }
         let row = usize::from(self.resting.room);
@@ -732,14 +738,14 @@ impl Arena {
         }
         let price = self.guild.as_ref().map_or(0, |g| g.price);
         if self.player.gold < price {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
             return self.guild_menu_again(tick);
         }
         self.player.gold -= price;
         if self.potions_given() {
             self.items_sort();
         } else {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x19DE)));
             self.player.gold = self.player.gold.wrapping_add(price);
         }
         self.guild_menu_again(tick)
@@ -814,6 +820,6 @@ impl Arena {
                 unported(&format!("the mages' guild's stock written back: {e}"));
             }
         }
-        self.interface.stale = true;
+        self.screen_back();
     }
 }

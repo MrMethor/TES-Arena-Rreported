@@ -8,6 +8,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::choice::ChoiceBox;
+use crate::status::{Arg, sprintf};
 use crate::{Arena, unported};
 
 /// MENU OPTIONS (DS:7554), its letters (DS:7565, "BCHE") and its options (DS:756A).
@@ -67,6 +68,10 @@ impl Arena {
     /// waits.
     pub(crate) fn temple_menu(&mut self, tick: &Tick) -> bool {
         self.temple = Some(Temple::default());
+        self.screen_kept();
+        // +1DFA4: the screen (menuscrn.img) and the temple's name ("%tem", `+2DA2A`) over it.
+        let name = self.codes_filled(tick, b"%tem", &crate::codes::Codes::default());
+        self.service_screen(name);
         // +1DFC8: the main quest's piece (`+1F2A1`), whose favour's box may wait.
         if self.quest_at_set_up(tick, crate::quest::After::TempleSetUp) {
             return true;
@@ -80,9 +85,11 @@ impl Arena {
         self.temple_menu_again(tick)
     }
 
-    /// `+1DBA9`: the buttons let go (`+08FC4`), the pointer, MENU OPTIONS. True when it waits.
+    /// `+1DBA9`: the mouse updated (`+08FC4`), the pointer and the screen (`+077EC`, `+09466`, `+0541E`), MENU
+    /// OPTIONS. True when it waits.
     fn temple_menu_again(&mut self, tick: &Tick) -> bool {
         self.mouse.update(&mut self.movement.buttons, tick);
+        self.pointer_polled();
         if !self.open_choice(tick, &menu_box()) {
             self.temple_closed();
             return false;
@@ -191,7 +198,9 @@ impl Arena {
     fn heal(&mut self, tick: &Tick) -> bool {
         let r = &self.player.record;
         if r.hp == r.max_hp {
-            self.bar_message(tick);
+            // +1DC92: DS:75D3 with the player's name (+08D14 into DS:10A8).
+            let text = sprintf(&Arena::ds_text(0x75D3), &[Arg::S(self.player_name())]);
+            self.bar_message(tick, Some(text));
             return self.temple_menu_again(tick);
         }
         let mut price = 0x0F * (u32::from(self.player.record.level) + 1) & 0xFFFF;
@@ -199,7 +208,10 @@ impl Arena {
         if price == 0 {
             return self.healed(tick);
         }
-        unported("the heal's price asked in the bar (ACD.EXE+1DC4A: DS:76A7, +16794, +167C8), the presentation's");
+        // +1DC39: DS:76A7 with the price (a word, %d) into DS:93CA; yesno.img (+1DC4A) and the text in the bar.
+        let text = sprintf(&Arena::ds_text(0x76A7), &[Arg::D(price as u16 as i16)]);
+        self.row_picture(0x132F);
+        self.bar_lines(&text);
         if let Some(t) = &mut self.temple {
             t.price = price;
             t.wait = Wait::HealRow;
@@ -211,6 +223,7 @@ impl Arena {
     /// Heal's row answered: YES, paid (`+1DEB2`: too little, DS:198C in the bar) and healed; else the menu.
     fn heal_answered(&mut self, tick: &Tick, button: u16) -> bool {
         // +167C8's end: the bar back, the buttons let go (`+17900`).
+        self.bar_back();
         self.buttons_let_go(tick);
         if button != 0 {
             return self.temple_menu_again(tick);
@@ -224,7 +237,8 @@ impl Arena {
 
     /// `+1DC70`: "...healed" (DS:75BC in the bar) and the health its most.
     fn healed(&mut self, tick: &Tick) -> bool {
-        self.bar_message(tick);
+        let text = sprintf(&Arena::ds_text(0x75BC), &[Arg::S(self.player_name())]);
+        self.bar_message(tick, Some(text));
         self.player.record.hp = self.player.record.max_hp;
         self.temple_menu_again(tick)
     }
@@ -232,7 +246,7 @@ impl Arena {
     /// `+1DEB2`: the gold less the price, or too little (DS:198C in the bar). True when paid.
     fn temple_paid(&mut self, tick: &Tick, price: u32) -> bool {
         if self.player.gold < price {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
             return false;
         }
         self.player.gold -= price;
@@ -245,7 +259,10 @@ impl Arena {
     fn blessing(&mut self, tick: &Tick) -> bool {
         let least = u16::from(self.player.record.level.wrapping_add(1)) * 5;
         let least = self.temple_price(u32::from(least), 5) as u16;
-        unported("the blessing's question in the bar (ACD.EXE+1DEF4: DS:75F7, +16794, +167C8), the presentation's");
+        // +1DEF1: the bar kept, then DS:75F7 in it (`+167C8` keeps it again); the editor's drawing not ported.
+        self.drawn.push(crate::drawn::Drawn::BarKept);
+        self.bar_lines(&Arena::ds_text(0x75F7));
+        unported("the blessing's editor in the bar (ACD.EXE+167C8 with DS:13D3 2: +09EE5), the presentation's");
         crate::editor::empty_key_queue(tick);
         let editor = crate::editor::Editor::new(vec![0; 5], (0x22, 0x9B), (30, 10), 4, false);
         if let Some(t) = &mut self.temple {
@@ -262,6 +279,9 @@ impl Arena {
     /// 0-255 (`+1746C`); within a day, against the day's last (quirk `temple_blessing_same_day_lost`). Then "thank
     /// you" in the bar and the menu.
     fn donation_typed(&mut self, tick: &Tick, text: &[u8]) -> bool {
+        // +168C4 and +1DF0D: the bar back twice.
+        self.bar_back();
+        self.bar_back();
         self.buttons_let_go(tick);
         if text.is_empty() {
             return self.temple_menu_again(tick);
@@ -275,7 +295,7 @@ impl Arena {
         }
         let least = self.temple.as_ref().map_or(1, |t| t.least.max(1));
         if amount < least {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x75A3)));
             return self.temple_menu_again(tick);
         }
         if !self.temple_paid(tick, u32::from(amount)) {
@@ -302,7 +322,7 @@ impl Arena {
             let bonus = crate::attributes::scale_up((gift / least) as i16) as u16;
             self.player.week_bonus = self.player.week_bonus.wrapping_add(bonus);
         }
-        self.bar_message(tick);
+        self.bar_message(tick, Some(Arena::ds_text(0x75A3)));
         self.temple_menu_again(tick)
     }
 
@@ -310,6 +330,6 @@ impl Arena {
     /// FFh.
     fn temple_closed(&mut self) {
         self.temple = None;
-        self.interface.stale = true;
+        self.screen_back();
     }
 }

@@ -124,15 +124,35 @@ fn menu_box(room: bool) -> ChoiceBox {
 }
 
 /// A template's text as the title of a Yes or No box (`+1BE3A`), in the font `+1BCB4` made current (DS:102C's,
-/// `+1BDDE`: `choice_box` keeps the current one).
+/// `+1BDDE`: `choice_box` keeps the current one) and DS:9288 60h (`+1BE40`).
 fn yes_no(title: Vec<u8>) -> ChoiceBox {
     let mut b = ChoiceBox::in_program(MENU_TITLE, YES_NO_LETTERS, YES_NO_OPTIONS, CLIP, crate::interface::MARBLE);
     b.title = title;
     b.font = crate::sheet_page::FONT;
+    b.colour = 0x60;
     b
 }
 
 impl Arena {
+    /// A service's screen (`+164A0` with DS:12EB's menuscrn.img: drawn at its place, no palette) and its name's banner
+    /// (`+1653F`): the presentation's.
+    pub(crate) fn service_screen(&mut self, name: Vec<u8>) {
+        let file = crate::texts::name(rrc_runtime::original::program().bytes(0x3BA00 + 0x12EB, 13));
+        self.drawn.extend([crate::drawn::Drawn::Picture(file, 0x10), crate::drawn::Drawn::Banner(name)]);
+    }
+
+    /// `+16DD6`: the buffer kept (`+0A69E`), the clip the screen's (`+09A98`): the presentation's.
+    pub(crate) fn screen_kept(&mut self) {
+        self.drawn.push(crate::drawn::Drawn::KeepScreen);
+    }
+
+    /// `+16DF3`: the buffer kept put back (`+0A7A0`) and copied to the screen (`+09466`), the clip the screen's, the
+    /// interface drawn again (DS:0D39 | 80h).
+    pub(crate) fn screen_back(&mut self) {
+        self.drawn.extend([crate::drawn::Drawn::ScreenBack, crate::drawn::Drawn::Copied]);
+        self.interface.stale = true;
+    }
+
     /// `tavern_menu` (+1D27C): DS:137F 4; with enemies active, closed at once; else the rooms' files of the town
     /// (`+1D9F1`), the screen kept (`+16DD6`), the set-up (`+1D952`) with its jobs, to the offer's or the menu's wait.
     /// True when it waits.
@@ -141,6 +161,7 @@ impl Arena {
             return false;
         }
         unported("the rooms' files of the town cleared past their time (ACD.EXE+1D9F1)");
+        self.screen_kept();
         // +1DA55: the room's state none; wait_buttons_up; the keeper's picture and name (+164A0, +1DA6A: the
         // presentation's, `%nt`'s own seed).
         self.tavern = Some(crate::tavern::Tavern::default());
@@ -148,6 +169,9 @@ impl Arena {
         self.room.hours = 0;
         self.room.rented = false;
         self.buttons_let_go(tick);
+        // +1D958: the screen (menuscrn.img, DS:12EB, `+164A0`) and the tavern's name ("%nt ", `+1DA6A`) over it.
+        let name = self.codes_filled(tick, b"%nt ", &crate::codes::Codes::default());
+        self.service_screen(name);
         let quest = self.saved.engine_byte(0x0FE6);
         if self.player.state & 0x4000 == 0 && quest & 4 == 0 && quest & 2 != 0 {
             unported("the main quest's delivery at a tavern (ACD.EXE+1E817)");
@@ -288,9 +312,11 @@ impl Arena {
         self.tavern_menu_again(tick)
     }
 
-    /// `+1D2A1`: the buttons let go (`+08FC4`), the pointer (the presentation's), MENU OPTIONS. True when it waits.
+    /// `+1D2A1`: the mouse updated (`+08FC4`), the pointer drawn into the buffer, the buffer copied and the pointer
+    /// taken off (`+077EC`, `+09466`, `+0541E`), MENU OPTIONS. True when it waits.
     fn tavern_menu_again(&mut self, tick: &Tick) -> bool {
         self.mouse.update(&mut self.movement.buttons, tick);
+        self.pointer_polled();
         let room = self.room.rented || self.room.file;
         if !self.open_choice(tick, &menu_box(room)) {
             self.tavern_closed();
@@ -527,7 +553,7 @@ impl Arena {
         }
         let Some(t) = self.tavern.clone() else { return false };
         if self.player.gold < t.price {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
             return self.tavern_menu_again(tick);
         }
         self.player.gold -= t.price;
@@ -584,7 +610,7 @@ impl Arena {
     /// (`+16DF3`, the presentation's) and the interface drawn again. True (closed).
     fn tavern_closed(&mut self) -> bool {
         self.tavern = None;
-        self.interface.stale = true;
+        self.screen_back();
         true
     }
 }

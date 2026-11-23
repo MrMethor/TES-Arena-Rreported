@@ -415,6 +415,7 @@ fn named(at: u32) -> Vec<u8> {
 /// A font (`+066F6`, `+09E0A`): its height, then each character's width from 21h ('!', its index 1; a
 /// space is '!''s and 1 more), then from 5Fh each character's rows, a 16-bit word each, its leftmost pixel
 /// the top bit.
+#[derive(Clone)]
 pub struct Font {
     bytes: Vec<u8>,
 }
@@ -447,14 +448,15 @@ impl Font {
             .sum()
     }
 
-    /// `+09E0A`: a text at (x, y) in the buffer in `colour`, each character's set bits.
+    /// `+09E0A`: a text at (x, y) in the buffer in `colour`, each character's set bits; a byte below a space or
+    /// from A0h (below 0 less 20h, signed) skipped.
     pub fn draw(&self, buffer: &mut [u8], text: &[u8], x: u16, y: u16, colour: u8) {
         let height = usize::from(self.byte(0));
         let mut x = usize::from(x);
         for &c in text {
             match c {
                 b' ' => x += usize::from(self.byte(1)) + 1,
-                0x21..=0xFF => {
+                0x21..=0x9F => {
                     let index = usize::from(c - 0x21);
                     let width = usize::from(self.byte(index + 1));
                     let rows = 0x5F + index * 2 * height;
@@ -1154,6 +1156,17 @@ fn nth_face(faces: &str, n: u8) -> Option<&'static [u8]> {
         at += 12 + usize::from(word_at(bytes, at + 10));
     }
     bytes.get(at..)
+}
+
+/// `+05828` with an IMG's place set to `place` (its header's x and y written first).
+pub fn picture_at(buffer: &mut [u8], name: &str, (x, y): (u16, u16)) {
+    let mut img = crate::textures::picture(name).to_vec();
+    if img.len() < 4 {
+        return;
+    }
+    img[0..2].copy_from_slice(&x.to_le_bytes());
+    img[2..4].copy_from_slice(&y.to_le_bytes());
+    blit_opaque(buffer, &img);
 }
 
 /// `+05A66` in the screen's clip: a raw picture's `size` pixels at `place`, colour 0 left out.

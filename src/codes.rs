@@ -528,6 +528,40 @@ impl Arena {
                 out.extend(nth(STORE_SECOND, usize::from(dh)));
                 out
             }
+            // %nt: a tavern's name (+2E36F): with DS:0AB2 0 DS:0FE0's (not ported); in the wilderness or inside with
+            // `player_state` & 4000h drawn on a seed of the place (not ported); inside (location_kind 4) the door's
+            // entry in the town's taverns (`+157F1`); outside (DS:8A56 0, as `+1A9F9` sets it; 1 draws one of them)
+            // with DS:0AB2 FFh the job's (+12h, +13h; +24h the location), else DS:0FE0's (not ported). Its colour and
+            // its noun, on the water's by the location (DS:47E2's 3Bh ids; the Imperial province's inland).
+            0x2E36F => {
+                let state = self.saved.engine_byte(0x0AB2);
+                let inside = self.level.location_kind == 4;
+                let ((dl, dh), id) = if state == 0 {
+                    unported("a tavern's name with DS:0AB2 0 (ACD.EXE+2E429)");
+                    return None;
+                } else if self.flags.world2 & 0x200 != 0 || (inside && self.player.state & 0x4000 != 0) {
+                    unported("a tavern's name drawn on the place's seed (ACD.EXE+2E3A1)");
+                    return None;
+                } else if inside {
+                    let lists = &self.town.lists;
+                    let e = door_entry(&lists.taverns, lists.tavern_count, self.town.door);
+                    ((e[2], e[3]), self.location.id)
+                } else if state != 0xFF {
+                    unported("a tavern's name outside a tavern but a job's (ACD.EXE+2E402, +2E429)");
+                    return None;
+                } else {
+                    let job = job?;
+                    ((byte(job, 0x12), byte(job, 0x13)), byte(job, 0x24))
+                };
+                // 3Bh ids where the list has 3Ah (`%tl`'s +2E958 scans 3Ah): the 3Bh-th byte is the next text's 74h, so
+                // location 74h's taverns take the water's nouns here and the inland's in a job's text. Changes nothing:
+                // only the names drawn differ, nothing the game does reads them.
+                let water = self.location.province != IMPERIAL && program().bytes(ON_WATER, 0x3B).contains(&id);
+                let mut out = nth(TAVERN_FIRST, usize::from(dl));
+                out.push(b' ');
+                out.extend(nth(if water { TAVERN_WATER } else { TAVERN_INLAND }, usize::from(dh)));
+                out
+            }
             // %tem: a temple's name: in the wilderness or inside with `player_state` & 4000h by the place (not
             // ported); else the door's entry in the town's temples, or without it one drawn (`+06EEA` below their
             // count) on a seed: the citizen's (DS:CB5E & 7FFFh), none the minutes >> 4, or what `%ds` left

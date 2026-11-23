@@ -1786,6 +1786,28 @@ at = "keeper_flat"
 field = "player.gold"
 at = "player_gold"
 
+[[carry]]
+field = "level.flat_frames"
+at = "flat_frames"
+type = "u8[158]"
+note = "each flat's frames by its number (the view's walk, +0D1E8): carried, not compared, since a creature's flat whose file isn't there gets its empty allocation's first byte (rat.dfa: A7h), heap the port doesn't model; view.flat_look compares what it gives"
+
+[[carry]]
+field = "town.lists.taverns"
+via = "tavern_list"
+type = "u8[4][64]"
+note = "the town's taverns' doors (+157FF): the port makes them in a town, a transplant inside a building brings them"
+
+[[carry]]
+field = "town.lists.temples"
+via = "temple_list"
+type = "u8[4][32]"
+
+[[carry]]
+field = "town.lists.stores"
+via = "store_list"
+type = "u8[4][32]"
+
 [[map]]
 field = "town.lists.tavern_count"
 at = "tavern_count"

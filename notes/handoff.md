@@ -29,6 +29,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - The scope is the short sessions (`rrc scope`, 2026-11-20, rule 17), the 58 of the two dungeons and `exit`: `rrc
   work --run` counts each in lockstep (about half an hour for them all). The plays stay out until their census is the
   work list.
+- What is checked after a change (Rrecreate D219, the person's, 2026-11-23): `rrc work --run` records what the
+  knowledge left stale, then counts only the sessions the change reaches (by what their runs executed: keep `rrc
+  suspects` current for each session) and the core ones (`rrc scope --core`: cell, mainload, streets, store, crypt,
+  journey, saveload, hit-6); `rrc work --run --all` before a stage's gate is taken as held and at the end of a day's
+  work. Never record by hand-written loops.
 - The whole game is ported by `notes/roadmap.md`'s phases, broad first. Phases 1 to 3 began 2026-11-20: the start
   dungeon left, the village Neugrad Watch made and entered, its citizens and its light, a house locked, a store
   entered and left, the streets walked (`exit`, `door`, `shop`, `shopout`, `streets` match; `notes/systems.md`, "The

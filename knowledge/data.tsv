@@ -5,6 +5,7 @@ ACD.EXE+3AAC0	spell_timers	576	u8[576]	agent:claude-opus-5-5	0.8	DS:1020's far p
 ACD.EXE+3BB51	timer_count	2	u16	agent:claude-opus-5-5	0.9	the INT 08h handler at +0018B increments it (18.2 Hz, chained to the BIOS)
 ACD.EXE+3BBA4	player_record	1054	creature	agent		the player's record, as the creatures' (NPCDATA): the attack (+2AA10) takes DS:01A4 as the attacker; hp at +0x59 (DS:1FD), level +6 (DS:1AA), race +4 (7 Argonian: +287BA), items from +0x6E (DS:212)
 ACD.EXE+3BF0B	known_spells	162	u8[162]	agent:claude-opus-5-5	0.8	the player's record's +871 on: cast_spell's spells, the count at +870; bit 7 of a number, the player's own
+ACD.EXE+3BFC2	player_gold	4	u32	agent:claude-opus-5-5	0.8	DS:05C2, just past player_record: the gold carried; the stores take a price from it (+210E1, +19C51), the sheet shows it (+16D9C: Gold left)
 ACD.EXE+3BFC6	week_bonus		u16	agent		added to the chance to hit an NPC (+2AFC1); cleared each week (+016F0)
 ACD.EXE+3BFC8	player_state		u16	agent		0x20: no fatigue (+01687) and no hourly checks (+01627); random encounters clear 0x1000 (+1A204)
 ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
@@ -16,6 +17,13 @@ ACD.EXE+3BFE2	woken_flat	1	u8	agent		+25D73: the map byte under the flat the las
 ACD.EXE+3BFE3	jump_state		u8	agent		nonzero while jumping: +284CA adds the jump table at DS:7A58 to the height and counts it up; movement keys skip
 ACD.EXE+3BFE4	options	1	u8	agent	0.7	bit 0 set at a new game (+00C90); bits 1-2 F3's mode for a hit (command_keys +0499B: 0 the shake's offsets as they are, 1 its ±1 doubled, 2 dots over the view instead)
 ACD.EXE+3BFE6	location_kind		u8	agent		2 in the start dungeon; the minute (+0165D, +016C7) and the encounters (+1A05C) compare it with 0, 2, 3 and 4
+ACD.EXE+3BFE8	made_stairs	20	u8[20]	agent:claude-opus-5-5	0.8	DS:05E8: a made dungeon's stairs by level (+028BC: +02939's draws, the way down never the way up's place): level n's way up at 2n, its way down at 2n+1, each an offset into DS:6564's table of cells
+ACD.EXE+3BFFC	made_seed	4	u32	agent:claude-opus-5-5	0.8	DS:05FC: the seed a made dungeon was made by (+028BC: random_seed then); +0299F draws a level's blocks with it plus the level's number
+ACD.EXE+3C000	wild_last	4	u16[2]	agent:claude-opus-5-5	0.8	DS:0600/0602: moved_position's x and y when +21BE4 last looked: a part (>> 12) not as it was, 0 or 3, moves the view 2000h back and the window a chunk
+ACD.EXE+3C004	wild_chunks	4	u8[4]	agent:claude-opus-5-5	0.8	DS:0604..0607: the chunk in each quarter of the map (+21B70: the grid's window cell, the next, the one below, the next); +21834 sets the first two FFh; +21808 tests the view's against DS:392D's list (citizens)
+ACD.EXE+3C008	wild_window	4	u16[2]	agent:claude-opus-5-5	0.8	DS:0608/060A: the map's first chunk in the wilderness's grid (x, y): 31, 31 less one where the view was moved in (+21834), moved by +21BE4
+ACD.EXE+3C00C	wild_kept	10	u16[5]	agent:claude-opus-5-5	0.8	DS:060C..0615, kept by +21C8C as the wilderness is left (into a building or a dungeon): the window (x, y), moved_position's x and y, player_angle; +21834 takes them back with world_flags2 & 2000h
+ACD.EXE+3C016	wild_seed	4	u32	agent:claude-opus-5-5	0.8	DS:0616: the wilderness's grid's seed, the location's name's first dword (+21834); taken back with world_flags2 & 2000h
 ACD.EXE+3C01A	status_text	2	u16	agent:claude-opus-5-5		the status line's text, a near pointer (DS:061C its segment): +00511 draws it at (A0h, 14h) while status_timer runs; key_p's DS:5B5C, the speed keys' DS:8925 and DS:8938, F4's DS:8911, input_frame's DS:7F35 with a click mode, +2998C's DS:7C4B and DS:7CD3, +24DD1's and +1F4AC's DS:7979
 ACD.EXE+3C01C	status_text_segment	2	u16	agent:claude-opus-5-5		status_text's segment: every writer puts the data segment there
 ACD.EXE+3C01E	status_timer	2	u16	agent:claude-opus-5-5		+00511 (command_keys, after the cell's message) counts it down each pass, drawing status_text while it runs; FFFEh (input_frame's, with a click mode) and FFFDh (key_p's) until cleared: input_frame clears FFFEh, +256AF clears it with player_flags' bit 0; load_screen and saveengn_read clear it
@@ -52,16 +60,23 @@ ACD.EXE+3C758	interior_at	2	u16	agent	0.8	DS:0D58: the DS offset of the MIF of t
 ACD.EXE+3C7A8	climate_row	2	u16	agent	0.8	DS:0DA8: +00F05 sets 0 for climates 1 and 4, 4 for 3 and 5, else 8; +00896 adds it to the weather for the town's INF (DS:3C98 + 8n), +017F9 picks the citizens' pictures by it
 ACD.EXE+3C7BC	message_cell		u16	agent:claude-opus-5-5	0.8	the player_cell the message was found in (+00685): its timer runs down only away from it (+0055B)
 ACD.EXE+3C7C0	view_click_modes	10	u16[5]	agent		ACD.EXE+289DE tests DC0, DC2 (with moved_position.z > 0), DC4 (DC6 its level) and DC8 before a plain click: each a mode that takes the next click's cell
+ACD.EXE+3C7CA	tavern_jobs	164	u8[164]	agent:claude-opus-5-5	0.8	DS:0DCA: the taverns' 4 jobs of 29h bytes (+1B6A4 makes each: +4 its flags, its state in bits 6-7 (+1B492), +10h the tavern of DS:1AB5's list it is offered at, +14h where it goes (+1B728), +18h the reward); +1AD5F clears those not taken; tavern's end: 4 of them
+ACD.EXE+3C86E	palace_jobs	208	u8[208]	agent:claude-opus-5-5	0.8	DS:0E6E: the palaces' 4 jobs of 34h bytes (+1ADA2 makes one when a draw below 20 is under the player's level; +1AD5F clears those not taken)
 ACD.EXE+3C981	place_fog	1	u8	agent	0.8	DS:0F81: +00F05 sets it by the weather (1, the moons' phase or a random word), | 2 by night (day_cycle & 8)
 ACD.EXE+3C982	place_fog_again	1	u8	agent	0.8	DS:0F82: +00F05 sets it as DS:0F81
 ACD.EXE+3C983	corpses_vanish		u8	agent		+021B1: nonzero, a dead monster's actor is taken out (flags 0x4000) once its death frames end
 ACD.EXE+3C984	spell_cost_paid	2	u16	agent	0.8	cast (+2A473) keeps the spell points it took; the right click (+285A4) gives them back to the player's (+66h) unless 8000h, and clears it first when view_click_modes' DC0 or DC2 is set (+28586)
+ACD.EXE+3C9C8	jobs_day	2	u16	agent:claude-opus-5-5	0.8	DS:0FC8: +1AC98 makes the day's jobs when day_cycle isn't it, then sets it (read and written there only)
 ACD.EXE+3C9CE	town_back	4	u16[2]	agent	0.8	DS:0FCE, DS:0FD0: where in the town a building was entered from (+04130: moved_position's x and y in move_player); +045B2 puts the view there again as the town is entered and clears it
 ACD.EXE+3C9D2	door_clicked	2	u16	agent	0.8	DS:0FD2: the special wall a click acted on (+04456: view_faced)
+ACD.EXE+3C9E2	quest_dungeons	4	u8[4]	agent:claude-opus-5-5	0.6	DS:0FE2..0FE5: two places (a location's id & 1Fh, then its province) whose made dungeons have 4 levels (+23814): the main quest's
 ACD.EXE+3C9F0	building_song	2	u16	agent	0.8	DS:0FF0: the DS offset of the entered building's song (+042B4: 87EDh), command_keys' music in a building (+22EB0) plays it
+ACD.EXE+3C9F2	pile_count	1	u8	agent:claude-opus-5-5	0.8	DS:0FF2: how many records pile_table holds (200 at most: +24330 makes none at C8h)
 ACD.EXE+3C9F7	active_npcs		u16	agent		update_actors' count of NPC actors in use this pass (+0192C): encounters wait while it is nonzero
 ACD.EXE+3C9F9	enemies_in_use		u16	agent		update_actors' count of enemy actors in use this pass (+0192C)
 ACD.EXE+3C9FB	active_enemies		u16	agent		update_actors' first loop: enemy actors in use, alive and not gone; encounters (+1A04B) and the minute's +26B38 wait while it is nonzero
+ACD.EXE+3CA04	temple_list	4	far	agent	0.9	+1595E lgs si,[1004h] for the temples; the block's +100h
+ACD.EXE+3CA08	store_list	4	far	agent	0.9	+15938 lgs si,[1008h] for the equipment stores; the block's +180h
 ACD.EXE+3CA0D	ambient_sound		i8	agent		+02837: 0 and up, a pass with enemies about draws a word and below 2001 plays this level's ambient sound
 ACD.EXE+3CA10	fixed_music		u8	agent		nonzero: a new level keeps the track (+22EC7)
 ACD.EXE+3CA12	weapon_kind		u8	agent		6: a bow (+03906 shoots); 7 to 9 swing by the second table (DS:67CA, +03CE5); 9 in cell with the fists readied
@@ -69,6 +84,7 @@ ACD.EXE+3CA13	peaceful		u8	agent		nonzero: no fatigue (+29012), the creatures do
 ACD.EXE+3CA14	rest_fatigue_most	2	u16	agent:claude-opus-5-5		rest +15C78: (player_record+29h + +2Eh, the attributes at DS:1CD and DS:1D2) << 6 (+15FC7); +15C85 and +15D70 rest on until stamina+60 reaches it
 ACD.EXE+3CA16	rest_hours	2	u16	agent:claude-opus-5-5		rest: +15FFF sets the hours typed (camping a while), +15EAF counts them down an hour each third pass; until healed +15D70 counts up the hours rested; +15C41 clears it
 ACD.EXE+3CA18	rest_mode	1	u8	agent:claude-opus-5-5		rest +15BAB: 1 camping a while (+15EAF each pass), +15BB9: 0 until healed (+15D70 each pass); +15F75 dispatches on it
+ACD.EXE+3CA19	room_hours	2	u16	agent:claude-opus-5-5	0.8	DS:1019: a tavern's room's hours left: +1D691 sets the days times 24 (+1DA89), +1D98C reads it from the room's file (0 when past its end), +1DA55 clears it as the menu opens, the rest in the room counts it down (+15CBF, +16097); +1D3D1 writes the file while it isn't 0
 ACD.EXE+3CA1B	creature_near		u8	agent		update_actors clears it; update_actor sets it when a creature is within 170 of the view
 ACD.EXE+3CA42	creature_data_segment	2	segment	agent:claude-opus-5-5	0.8	update_actors loads FS from it to read actor.data's record (+0199F, +019C8); a run: segment 6B4E, the rats' records at offsets 0 and 041E (1054) with hp 4/4 and 6/6; prior-art:OpenTESArena save formats (NPCDATA, 1054 bytes)
 ACD.EXE+3CA44	text_buffer_first	1	u8	agent	0.7	the first byte of a 500-byte buffer (+14051 clears 7Dh dwords) many routines use for their own: +17574's box formats its text there, +1431E the story, light_by_hour outdoors a palette colour (+003FE, +0041F, +00470), +26C83 an item's text, +00C36 the spell list's rows; +00BC3 leaves it as the row of a list of one
@@ -77,6 +93,11 @@ ACD.EXE+3CC92	spell_level	2	u16	agent:claude-opus-5-5	0.85	spell_effects +2CDDC 
 ACD.EXE+3CCD0	scratch_12d0	2	u16	agent:claude-opus-5-5		a word used for their own by +2917C (the stamina's most it recovers to: (DS:1CD + DS:1D2) << 6) and sheet_backdrop
 ACD.EXE+3CD51	interior_name	13	u8[13]	agent	0.8	DS:1351: the entered building's MIF's name, +0506D's %s%d.mif from DS:876E's kinds and the door's hash + 1
 ACD.EXE+3CD78	minute_timers	5	u8[5]	agent		+1D5AA, each minute: for the first 4, if nonzero, one less, and at 0 the next one less
+ACD.EXE+3CD87	tavern_count	2	u16	agent:claude-opus-5-5	0.8	DS:1387: +15803 counts the taverns (the blocks' MIF headers' +1Bh, +15AC9), at most the doors of special_walls[1] found (+15A0F, DS:1AB5's list); +1B6A4 draws a job's tavern below it
+ACD.EXE+3CD89	temple_count	2	u16	agent:claude-opus-5-5	0.8	DS:1389: +15803 counts the temples (the headers' +1Fh), at most the doors of special_walls[3] found (DS:1004's list)
+ACD.EXE+3CD8B	store_count	2	u16	agent:claude-opus-5-5	0.8	DS:138B: +15803 counts the equipment stores (the headers' +1Dh), at most the doors of special_walls[0] found (DS:1008's list)
+ACD.EXE+3CD8D	guild_door	2	u16	agent:claude-opus-5-5	0.8	DS:138D: +15803, the first map word of special_walls[2] twice (the mages' guild's door), y << 8 | x; +0473D gives it to a quest's record
+ACD.EXE+3CD8F	palace_door	2	u16	agent:claude-opus-5-5	0.8	DS:138F: +15803, the first map word of special_walls[11] twice (the palace's door), y << 8 | x
 ACD.EXE+3CDC8	rest_room	1	u8	agent:claude-opus-5-5		+2917C indexes DS:21FD's signed recovery bonus by it; rest's paths set it 0 (camping); a tavern's room otherwise
 ACD.EXE+3CE05	effect_text	35	u8[35]	agent	0.8	+2EDD2 (status_add's) formats a status effect's text into it ('You are %s.' 3276:481A for the player, '%s is %s.' 3276:4826 for a creature, the kind's name from 3276:4830); +05011 (command_keys, +04C7B) draws it at the view's bottom in FDh and FCh while no cell message shows, and clears its 35 bytes when effect_text_timer runs out (+05065)
 ACD.EXE+3CE28	effect_text_timer	1	u8	agent	0.8	+2EDD2 sets it 0Fh with the text; +05011 counts it down each pass it draws effect_text, and at 0 clears the text
@@ -88,6 +109,7 @@ ACD.EXE+3D34B	shake	2	u16	agent	0.8	the hit's shake: its table of 16 offsets (DS
 ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), -1 for none; +04009 looks a position's cell up in the enemies' 8 (from 196F)
 ACD.EXE+3D46C	save_slot		u8	agent		the slot a save or load works on (save_screen +2602B: the slot clicked); the files' names take its number (+14758, +03503); back to game_number after (+261CD, +261E5)
 ACD.EXE+3D480	game_number		u8	agent		the running game's files' number, 40h (*.64) unless taken (+15391 at start-up); save_screen copies *.<it> to the slot's (+265E2) and sets save_slot back to it (+261CA)
+ACD.EXE+3D4B5	tavern_list	4	far	agent	0.9	+15912 lgs si,[1AB5h] for +15A0F's taverns; +31EE:016C sets it to the block's start (64 entries before the temples' at +100h)
 ACD.EXE+3E4EE	class_ids	18	u8[18]	agent:claude-opus-5-5		+13FB8 lists the classes by these (& 1Fh: their names by +16EC5) and the list's row picks the class (the record's +5)
 ACD.EXE+3F1E9	game_speed	1	u8	agent		the command keys: '=' (scan 0Dh) takes 1 down to 0 (Game speed FASTER), '-' (0Ch) adds 1 up to 9 (SLOWER); the command keys' end (ACD.EXE+04CE7) waits that many timer counts
 ACD.EXE+3F1EB	music_driver	60	u8[60]	agent:claude-opus-5-5		+11FAA copies -mFILENAME's name there (+120F1); nonzero, +2FBAF loads that music driver (from +120D1)
@@ -112,6 +134,7 @@ ACD.EXE+4026B	town_blocks	36	u8[36]	agent	0.8	DS:486B: the town's grid of blocks
 ACD.EXE+403E6	rest_passes	1	u8	agent:claude-opus-5-5		+15EAF and +15D70: incremented each resting pass; at 3 an hour passes (+2917C) and it is 0 again; +15C41 clears it
 ACD.EXE+4058E	dissolve_seed	2	u16	agent	0.95	+169A5: the dissolve's generator (x * 5E5h + 29h), read and written there only; +16937 calls it 64000 times a dissolve
 ACD.EXE+405D0	place_entered	1	u8	agent	0.8	DS:4BD0: location_kind as +00CAD took it at its round's top; +00ED5 jumps by it after the place is left
+ACD.EXE+405F6	pile_building	28	u8[28]	agent:claude-opus-5-5	0.7	DS:4BF6..4C11: the pile +24330 is making, a pile_table record, kept between tries (a gold pile carries the item bytes the last one left)
 ACD.EXE+40B91	class_list_rows	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec (DS:515A, kind 6 of +17074) at +37h: its rows shown (+31CA8: the list's height by the font's), selected (FFFFh none), top, total (the count and +29h)
 ACD.EXE+40BA7	class_list_thumb	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec at +4Dh: the scroll bar's thumb, x, y, width, height (+32205: the bar's, as high as the rows shown of all, at least 3; +323A1 moves it with the top row)
 ACD.EXE+4152B	panel_list_rows	8	u16[4]	agent:claude-opus-5-5	0.8	the panel's list spec DS:5AF4's rows at +37h: shown, selected, top, total, as class_list_rows' (+31CA8)
@@ -204,6 +227,8 @@ ACD.EXE+47DE2	light_radius		u16	agent:claude-opus-5-5	0.8	the radius of the came
 ACD.EXE+47DE4	near_lights	576	u16[288]	agent:claude-opus-5-5		+0E12E writes the level's lights near the camera after the camera's own at DS:C3DE; level_locks follows at DS:C624
 ACD.EXE+48024	level_locks	192	u8[192]	agent		ACD.EXE+28D0B looks a door's cell up in these 3-byte entries (x, y, key) for level_lock_count of them; a lock opened is FFFFh; START.MIF's LOCK 04 17 0A is the first
 ACD.EXE+480E4	level_lock_count	1	u8	agent		ACD.EXE+28D0B: how many level_locks entries there are; +28BBF adds one
+ACD.EXE+480E5	level_targets	128	u16[64]	agent:claude-opus-5-5	0.7	DS:C6E5: a level's TARG cells (x, y bytes), target_count of them: read_level_chunks' TARG, a made dungeon's blocks' moved by the block's place (+02A73)
+ACD.EXE+48165	target_count	1	u8	agent:claude-opus-5-5	0.7	DS:C765: how many level_targets: load_level and +02957 clear it, TARG chunks add (64 at most in a made dungeon)
 ACD.EXE+48166	level_texts	256	u16[128]	agent		ACD.EXE+006BE: level_text_count entries of a cell (x, y) and a text index (FFFFh none, low byte FFh a lock); a text taken has its cell set FFFFh (+29AE2, +25F03)
 ACD.EXE+48266	level_text_count	1	u8	agent		ACD.EXE+006BE: how many level_texts entries
 ACD.EXE+482E7	light_levels		u16[3]	agent:claude-opus-5-5	0.8	the view's light levels (+0B720, +0B777): the darkest drawn (14: a level at or past it is out of range), the one a light behind a face falls to (13), out of range (14); +00390 sets them
@@ -214,7 +239,9 @@ ACD.EXE+48332	exit_walls	2		agent		two wall values that change the level when wa
 ACD.EXE+48334	level_flat_kinds	14	u8[14]	agent		ACD.EXE+29ABB scans these 14 flat numbers (repne scasb) for a picked flat; +2998C compares C93B, C93C, C93F, C940; gone_state is C936
 ACD.EXE+48336	gone_state		u8	agent		an actor whose state is this plus flat_base is gone: the weapon's reach (+039FC), update_actors and update_actor skip it
 ACD.EXE+48342	water_flat	1	u8	agent	0.6	+03FD6, +03FC5: the flat number whose cells (kind 8) become the next in the water and back out of it (+03FE7); FFh none (the start dungeon's)
+ACD.EXE+48343	keeper_flat	1	u8	agent:claude-opus-5-5	0.7	DS:C943: the INF's flat kind 15 (read_inf's kinds from DS:C934): a building's keeper, whose click runs the building's service (+1F62F); in the wilderness the tents and haystacks that are dungeons (+1F73C)
 ACD.EXE+48354	level_creature_flats	64	u8[64]	agent		ACD.EXE+25F78 looks a creature flat's number up here (repne scasb): its index + 1 is the creature made (+1A2E7); FFh past the level's
+ACD.EXE+48497	flat_frames	158	u8[158]	agent	0.9	each flat's frames by its number (+0D1E8 reads it for view_flat_look): +0BED8 writes a loaded flat's (a DFA's first byte, a CFA's +0Bh | 80h, else 0) at DS:CCC0, which counts every flat; +0A469 clears it from flat_base to 9Eh as world_loop ends; with world_flags2 400h read_inf loads only the flats +0F366 marked (watch crypt tick 15: entries 28, 29, 33...)
 ACD.EXE+48537	side_kind	1	u8	agent	0.8	the kind of the side +0CC63 last took (0 at its entry; 9, 0Ah, 0Bh, 0Dh by the map word); kept across walks and passes: +0B1AD takes a pit's face for a door's while it is 0Bh
 ACD.EXE+48539	box_caps		u8[16]	agent:claude-opus-5-5	0.8	a raised platform's top or bottom texture by the cell's low byte's bits 4-7 (+0CF01, into DS:D804): the INF's *BOXCAP n keeps the next texture's number (+0F055)
 ACD.EXE+48549	box_sides		u8[16]	agent:claude-opus-5-5	0.8	a raised platform's side texture by the cell's low byte's bits 0-3 (+0CF14): the INF's *BOXSIDE n keeps the next texture's number (+0F03F)
@@ -267,7 +294,9 @@ ACD.EXE+4A58D	song_file	4	far	agent	0.9	+2FA0F: the song's XMIDI file (+07412 lo
 ACD.EXE+4A5A3	timbre_cache	4	far	agent	0.9	+2FBAF: the timbre cache the game allocates (99h's size), given to the driver (9Ah)
 ACD.EXE+4A7B0	pointer_under	256	u8[256]	agent	0.8	the screen under the screen pointer (+08F2A saves it, +059B5 puts it back): rows of its width
 ACD.EXE+50340	view_buffer		u8[64000]	agent:claude-opus-5-5	0.8	the 3D view's off-screen buffer, the whole screen (its segment at DS:A900): the view, the compass and the pointer are drawn into it, +0A7B4 copies the view's rectangle to A000; the game menu draws there too
+EMS#1+6A000	pile_table	5600	u8[5600]	agent:claude-opus-5-5	0.8	the piles of gold and items on the levels, 200 of 1Ch bytes (+0 in use, +1 the treasure kind, +2 the cell as a map offset, +4 the level, +5 the gold or FFFFh, +7 FFh, +9 the item): EMS handle 1 page 1Ah, mapped by context 6 at 9030:A000; +24330 appends a level's treasure (+24588), pile_count of them
 EMS#1+110000	automap_seen	16384	u8[16384]	agent	0.9	the automap's record of the cells seen, one byte a cell of the 128x128 grid at y*128+x (0 never, 7, 0Eh, 15h): EMS handle 1's page 44h, mapped by context 11h; mark_seen (+03491) raises it every world pass from a 9x9 table (DS:6674), +03503 clears and reads it at a level's entry, +02F10 draws it; rrc watch cell MEM+E0000 --program
+EMS#1+11F000	wild_grid	4096	u8[4096]	agent:claude-opus-5-5	0.8	the wilderness's grid of chunk numbers, 64 rows of 64 (EMS handle 1's page 47h, mapped by context 11h at E000:C000; the code's F000h): +21834 draws it (+21CB6, +21CDC), the town's 1..4 in the middle (F7DFh, F7E0h, F81Fh, F820h); +21B70 reads the window's 2 x 2 at y*64+x
 MEM+64C87	note_event	4	u32	agent	0.9	AIL 2.14's YAMAHA.INC note_event: SBP2FM.ADV's +0647, the driver at 6464:0000 (+2FBAF loads it there)
 MEM+64C8B	timb_hist_l	384	u16[192]	agent	0.9	AIL 2.14's YAMAHA.INC timb_hist_l: SBP2FM.ADV's +064B, the driver at 6464:0000 (+2FBAF loads it there)
 MEM+64E0B	timb_hist_h	384	u16[192]	agent	0.9	AIL 2.14's YAMAHA.INC timb_hist_h: SBP2FM.ADV's +07CB, the driver at 6464:0000 (+2FBAF loads it there)
@@ -391,28 +420,3 @@ MEM+69598	seq_note_chan	32	u8[32]	agent	0.9	AIL 2.14's XMIDI.ASM state_table not
 MEM+695B8	seq_note_num	32	u8[32]	agent	0.9	AIL 2.14's XMIDI.ASM state_table note_num (+168) in the game's state table (song_state: 6945:0000, +2FBAF allocates it)
 MEM+695D8	seq_note_time_l	64	u16[32]	agent	0.9	AIL 2.14's XMIDI.ASM state_table note_time_l (+188) in the game's state table (song_state: 6945:0000, +2FBAF allocates it)
 MEM+69618	seq_note_time_h	64	u16[32]	agent	0.9	AIL 2.14's XMIDI.ASM state_table note_time_h (+1C8) in the game's state table (song_state: 6945:0000, +2FBAF allocates it)
-EMS#1+11F000	wild_grid	4096	u8[4096]	agent:claude-opus-5-5	0.8	the wilderness's grid of chunk numbers, 64 rows of 64 (EMS handle 1's page 47h, mapped by context 11h at E000:C000; the code's F000h): +21834 draws it (+21CB6, +21CDC), the town's 1..4 in the middle (F7DFh, F7E0h, F81Fh, F820h); +21B70 reads the window's 2 x 2 at y*64+x
-ACD.EXE+3C000	wild_last	4	u16[2]	agent:claude-opus-5-5	0.8	DS:0600/0602: moved_position's x and y when +21BE4 last looked: a part (>> 12) not as it was, 0 or 3, moves the view 2000h back and the window a chunk
-ACD.EXE+3C004	wild_chunks	4	u8[4]	agent:claude-opus-5-5	0.8	DS:0604..0607: the chunk in each quarter of the map (+21B70: the grid's window cell, the next, the one below, the next); +21834 sets the first two FFh; +21808 tests the view's against DS:392D's list (citizens)
-ACD.EXE+3C008	wild_window	4	u16[2]	agent:claude-opus-5-5	0.8	DS:0608/060A: the map's first chunk in the wilderness's grid (x, y): 31, 31 less one where the view was moved in (+21834), moved by +21BE4
-ACD.EXE+3C00C	wild_kept	10	u16[5]	agent:claude-opus-5-5	0.8	DS:060C..0615, kept by +21C8C as the wilderness is left (into a building or a dungeon): the window (x, y), moved_position's x and y, player_angle; +21834 takes them back with world_flags2 & 2000h
-ACD.EXE+3C016	wild_seed	4	u32	agent:claude-opus-5-5	0.8	DS:0616: the wilderness's grid's seed, the location's name's first dword (+21834); taken back with world_flags2 & 2000h
-ACD.EXE+3BFE8	made_stairs	20	u8[20]	agent:claude-opus-5-5	0.8	DS:05E8: a made dungeon's stairs by level (+028BC: +02939's draws, the way down never the way up's place): level n's way up at 2n, its way down at 2n+1, each an offset into DS:6564's table of cells
-ACD.EXE+3BFFC	made_seed	4	u32	agent:claude-opus-5-5	0.8	DS:05FC: the seed a made dungeon was made by (+028BC: random_seed then); +0299F draws a level's blocks with it plus the level's number
-ACD.EXE+3C9E2	quest_dungeons	4	u8[4]	agent:claude-opus-5-5	0.6	DS:0FE2..0FE5: two places (a location's id & 1Fh, then its province) whose made dungeons have 4 levels (+23814): the main quest's
-ACD.EXE+480E5	level_targets	128	u16[64]	agent:claude-opus-5-5	0.7	DS:C6E5: a level's TARG cells (x, y bytes), target_count of them: read_level_chunks' TARG, a made dungeon's blocks' moved by the block's place (+02A73)
-ACD.EXE+48165	target_count	1	u8	agent:claude-opus-5-5	0.7	DS:C765: how many level_targets: load_level and +02957 clear it, TARG chunks add (64 at most in a made dungeon)
-EMS#1+6A000	pile_table	5600	u8[5600]	agent:claude-opus-5-5	0.8	the piles of gold and items on the levels, 200 of 1Ch bytes (+0 in use, +1 the treasure kind, +2 the cell as a map offset, +4 the level, +5 the gold or FFFFh, +7 FFh, +9 the item): EMS handle 1 page 1Ah, mapped by context 6 at 9030:A000; +24330 appends a level's treasure (+24588), pile_count of them
-ACD.EXE+3C9F2	pile_count	1	u8	agent:claude-opus-5-5	0.8	DS:0FF2: how many records pile_table holds (200 at most: +24330 makes none at C8h)
-ACD.EXE+405F6	pile_building	28	u8[28]	agent:claude-opus-5-5	0.7	DS:4BF6..4C11: the pile +24330 is making, a pile_table record, kept between tries (a gold pile carries the item bytes the last one left)
-ACD.EXE+48343	keeper_flat	1	u8	agent:claude-opus-5-5	0.7	DS:C943: the INF's flat kind 15 (read_inf's kinds from DS:C934): a building's keeper, whose click runs the building's service (+1F62F); in the wilderness the tents and haystacks that are dungeons (+1F73C)
-ACD.EXE+3BFC2	player_gold	4	u32	agent:claude-opus-5-5	0.8	DS:05C2, just past player_record: the gold carried; the stores take a price from it (+210E1, +19C51), the sheet shows it (+16D9C: Gold left)
-ACD.EXE+3CD87	tavern_count	2	u16	agent:claude-opus-5-5	0.8	DS:1387: +15803 counts the taverns (the blocks' MIF headers' +1Bh, +15AC9), at most the doors of special_walls[1] found (+15A0F, DS:1AB5's list); +1B6A4 draws a job's tavern below it
-ACD.EXE+3CD8B	store_count	2	u16	agent:claude-opus-5-5	0.8	DS:138B: +15803 counts the equipment stores (the headers' +1Dh), at most the doors of special_walls[0] found (DS:1008's list)
-ACD.EXE+3CD89	temple_count	2	u16	agent:claude-opus-5-5	0.8	DS:1389: +15803 counts the temples (the headers' +1Fh), at most the doors of special_walls[3] found (DS:1004's list)
-ACD.EXE+3CD8D	guild_door	2	u16	agent:claude-opus-5-5	0.8	DS:138D: +15803, the first map word of special_walls[2] twice (the mages' guild's door), y << 8 | x; +0473D gives it to a quest's record
-ACD.EXE+3CD8F	palace_door	2	u16	agent:claude-opus-5-5	0.8	DS:138F: +15803, the first map word of special_walls[11] twice (the palace's door), y << 8 | x
-ACD.EXE+3C9C8	jobs_day	2	u16	agent:claude-opus-5-5	0.8	DS:0FC8: +1AC98 makes the day's jobs when day_cycle isn't it, then sets it (read and written there only)
-ACD.EXE+3C7CA	tavern_jobs	164	u8[164]	agent:claude-opus-5-5	0.8	DS:0DCA: the taverns' 4 jobs of 29h bytes (+1B6A4 makes each: +4 its flags, its state in bits 6-7 (+1B492), +10h the tavern of DS:1AB5's list it is offered at, +14h where it goes (+1B728), +18h the reward); +1AD5F clears those not taken; tavern's end: 4 of them
-ACD.EXE+3C86E	palace_jobs	208	u8[208]	agent:claude-opus-5-5	0.8	DS:0E6E: the palaces' 4 jobs of 34h bytes (+1ADA2 makes one when a draw below 20 is under the player's level; +1AD5F clears those not taken)
-ACD.EXE+3CA19	room_hours	2	u16	agent:claude-opus-5-5	0.8	DS:1019: a tavern's room's hours left: +1D691 sets the days times 24 (+1DA89), +1D98C reads it from the room's file (0 when past its end), +1DA55 clears it as the menu opens, the rest in the room counts it down (+15CBF, +16097); +1D3D1 writes the file while it isn't 0

@@ -6,6 +6,7 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::choice::ChoiceBox;
+use crate::drawn::Drawn;
 use crate::{Arena, unported};
 
 /// MENU OPTIONS (DS:8A74), its letters (DS:8A85, "BSRTE") and its options (DS:8A8B).
@@ -240,16 +241,21 @@ impl Arena {
     }
 
     /// `equipment_menu` (+20DCE): DS:137F 6; with enemies active (DS:0FFB) or DS:680F, closed at once; else the screen
-    /// kept (`+16DD6`), the stock and the keeper's greeting (`+21343`), the buttons let go (`+08FC4`), and MENU
-    /// OPTIONS in `choice_box`, to its poll. True when it waits.
+    /// kept (`+16DD6`), the stock and the keeper's greeting (`+21343`), the mouse updated (`+08FC4`), the pointer
+    /// drawn into the buffer at the mouse, the buffer copied and the pointer taken off (`+077EC`, `+09466`, `+0541E`),
+    /// and MENU OPTIONS in `choice_box`, to its poll. True when it waits.
     fn equipment_menu(&mut self, tick: &Tick) -> bool {
         self.store = Some(Store { kind: EQUIPMENT, ..Default::default() });
         if self.counts.enemies != 0 {
+            // +20DDD to +20E46: no screen kept, yet `+16DF3` puts back the one an earlier screen kept (the file DS:BA3D).
+            // Changes nothing: only the screen drawn, and the world's pass draws over it.
             self.store_closed();
             return false;
         }
+        self.screen_kept();
         self.store_opened(tick);
         self.mouse.update(&mut self.movement.buttons, tick);
+        self.pointer_polled();
         if !self.open_choice(tick, &menu_box()) {
             self.store_closed();
             return false;
@@ -263,7 +269,8 @@ impl Arena {
     /// door's place, in the running files' folder) when made less than a day before, else drawn with the door's place
     /// as the seed (the game's seed kept): not ported yet.
     fn store_opened(&mut self, tick: &Tick) {
-        let _ = self.codes_filled(tick, b"%en ", &crate::codes::Codes::default());
+        let name = self.codes_filled(tick, b"%en ", &crate::codes::Codes::default());
+        self.service_screen(name);
         self.jobs_at_set_up(tick);
         let holiday = crate::places::holiday(self.clock.minutes).is_some_and(|h| {
             let entry = rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h), 1);
@@ -395,8 +402,11 @@ impl Arena {
     fn store_sell(&mut self, tick: &Tick) -> Polled {
         let count =
             self.player.record.items.iter().take(0x28).take_while(|i| i.flags & 0x40 != 0).count() as u16;
+        self.gold_shown();
         if count == 0 {
-            self.bar_message(tick);
+            // +217AE's message, then +20FF7: the bar back.
+            self.bar_message(tick, Some(Arena::ds_text(0x19C5)));
+            self.bar_back();
             return self.menu_again(tick);
         }
         let Some(s) = &mut self.store else { return Polled::Closed };
@@ -413,12 +423,24 @@ impl Arena {
         Polled::To(Wait::List)
     }
 
-    /// `+16671`: a message in the store's bar (DS:102E's font, at 23h, 91h in C0h), its polls until a button is down
-    /// (the pointer drawn, the presentation's), then `+17900`: the bar back, the buttons let go.
-    pub(crate) fn bar_message(&mut self, tick: &Tick) {
-        unported("a message in the store's bar (ACD.EXE+16671), the presentation's");
+    /// `+16671`: a message in the services' bar (the bar kept, `+178CC`; the text in DS:102E's font at 23h, 91h in
+    /// C0h, `+09E06`; the buffer copied), its polls until a button is down (update_mouse, the pointer drawn into the
+    /// buffer, the buffer copied, the pointer taken off), then `+17900`: the bar back, the buttons let go. None: a
+    /// text the port doesn't make yet (nothing drawn).
+    pub(crate) fn bar_message(&mut self, tick: &Tick, text: Option<Vec<u8>>) {
+        match text {
+            Some(text) => {
+                self.drawn.extend([
+                    Drawn::BarKept,
+                    Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts: vec![(0x23, 0x91, text)] },
+                    Drawn::Copied,
+                ]);
+            }
+            None => unported("a message in the services' bar (ACD.EXE+16671), its text"),
+        }
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
+            self.pointer_polled();
             if self.movement.buttons != 0 {
                 break;
             }
@@ -427,7 +449,53 @@ impl Arena {
                 break;
             }
         }
+        self.bar_back();
         self.buttons_let_go(tick);
+    }
+
+    /// A text of the data segment's, to its NUL.
+    pub(crate) fn ds_text(offset: u16) -> Vec<u8> {
+        crate::choice::text(0x3BA00 + u32::from(offset))
+    }
+
+    /// `+17900`'s drawing: the pointer taken off, the bar put back, the buffer copied.
+    pub(crate) fn bar_back(&mut self) {
+        self.drawn.push(Drawn::BarBack);
+    }
+
+    /// `+178CC` and `+16D9C`: the bar kept and "Gold left : " (DS:4B0E, its NUL a space) and the gold in decimal
+    /// (`+075B0`) centred on x A0h at 9Ch in DS:1026's font in 41h (DS:9288), the buffer copied.
+    pub(crate) fn gold_shown(&mut self) {
+        let mut text = crate::choice::text(0x3BA00 + 0x4B0E);
+        text.push(b' ');
+        text.extend(self.player.gold.to_string().bytes());
+        self.drawn.extend([
+            Drawn::BarKept,
+            Drawn::Centred { font: crate::choice::FONT, text, x: 0xA0, y: 0x9C, colour: 0x41 },
+            Drawn::Copied,
+        ]);
+    }
+
+    /// `+164CE` with a row's picture (DS:132F `yesno.img`, DS:1339 `accprejt.img`, DS:1346 `newold.img`): drawn at
+    /// (59h, 7Fh), the buffer copied.
+    pub(crate) fn row_picture(&mut self, at: u16) {
+        let name = crate::texts::name(rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), 13));
+        self.drawn.push(Drawn::PictureAt(name, 0x59, 0x7F));
+    }
+
+    /// `+16794` and `+167C8`'s drawing: the text's lines (split at 0Ah) in the bar kept (`+178CC`), each in DS:102E's
+    /// font at 20h, 91h + 9 a line in C0h, the buffer copied; more than three (its "...More" pages) not ported.
+    pub(crate) fn bar_lines(&mut self, text: &[u8]) {
+        let lines: Vec<&[u8]> = text.split(|&b| b == 0x0A).collect();
+        if lines.len() > 3 {
+            unported("a text of more than three lines in the services' bar (ACD.EXE+16818: its pages)");
+        }
+        let texts = lines.iter().take(3).enumerate().map(|(i, l)| (0x20, 0x91 + 9 * i as u16, l.to_vec())).collect();
+        self.drawn.extend([
+            Drawn::BarKept,
+            Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts },
+            Drawn::Copied,
+        ]);
     }
 
     /// The inventory's row chosen (`+2174E`'s end, DS:13C8): none, `+17900` and back. An item of a kind from 80h, or
@@ -436,6 +504,8 @@ impl Arena {
     /// else its price times its condition over the condition's most; at least 1 (DS:1391). Then the haggle, the
     /// keeper buying (`+1233C`: `+19960` with DH 4): the offer, its text (a draw of 3) and the row.
     fn sell_chosen(&mut self, tick: &Tick, row: u16) -> Polled {
+        // +20F29 (a row) or +20FF7 (none): the bar back.
+        self.bar_back();
         let Some(s) = &mut self.store else { return Polled::Closed };
         self.buttons.flags = s.button_flags;
         s.selling = false;
@@ -450,7 +520,7 @@ impl Arena {
         let item = self.player.record.items[usize::from(row)].clone();
         let category = crate::items::category(&item);
         if item.kind >= 0x80 || (category != 3 && item.condition == 0) {
-            self.bar_message(tick);
+            self.bar_message(tick, Some(Arena::ds_text(0x1A0D)));
             return self.menu_again(tick);
         }
         if category != 3 && item.flags & 0x80 != 0 {
@@ -549,12 +619,13 @@ impl Arena {
         }
     }
 
-    /// Back to MENU OPTIONS (`+20DF9`: its box again).
+    /// Back to MENU OPTIONS (`+20DF9`: the mouse, the pointer and the screen as at the start, and its box again).
     fn menu_again(&mut self, tick: &Tick) -> Polled {
         if let Some(s) = &mut self.store {
             s.selling = false;
         }
         self.mouse.update(&mut self.movement.buttons, tick);
+        self.pointer_polled();
         if !self.open_choice(tick, &menu_box()) {
             self.store_closed();
             return Polled::Closed;
@@ -569,6 +640,8 @@ impl Arena {
             crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
             return self.menu_again(tick);
         }
+        // +210EB: the bar kept and the gold shown.
+        self.gold_shown();
         let Some(s) = &self.store else { return Polled::Closed };
         match (s.armour.is_empty(), s.weapons.is_empty()) {
             (true, _) => self.buy_list(tick, true),
@@ -585,7 +658,10 @@ impl Arena {
     /// BUY OPTIONS answered: cancelled, back (`+17900`, `+21294`); Weapon or Armor, its list.
     fn buy_option(&mut self, tick: &Tick, choice: crate::choice::Choice) -> Polled {
         match choice {
-            None => self.menu_again(tick),
+            None => {
+                self.bar_back();
+                self.menu_again(tick)
+            }
             Some(i) => self.buy_list(tick, i == 0),
         }
     }
@@ -627,6 +703,8 @@ impl Arena {
     /// record and its price (on the service's holiday its factor, `+163AB`), and the haggle (+19960): the keeper's
     /// offer (`+19ECC`: its text, `+19D3D`'s draw of 3, and the row).
     fn buy_chosen(&mut self, tick: &Tick, row: u16) -> Polled {
+        // +21294 (none) or +21203 (a row, after its record): the bar back.
+        self.bar_back();
         let Some(s) = &mut self.store else { return Polled::Closed };
         // +17074's end: button_flags as it was.
         self.buttons.flags = s.button_flags;
@@ -720,12 +798,16 @@ impl Arena {
 
     /// `+17941`'s set-up: the buttons let go twice (`wait_buttons_up`), the screen.
     pub(crate) fn row_opened(&mut self, tick: &Tick) {
+        // +17941: the pointer taken off (`+0541E`), the buttons let go, the buffer copied.
+        self.drawn.extend([Drawn::PointerOff, Drawn::Copied]);
         let _ = self.release_buttons(tick, 0xFF);
     }
 
     /// One round of `+17941` (`row_wait`): update_mouse; a button down on the row picks its third by x.
     pub(crate) fn row_poll(&mut self, tick: &Tick) -> Option<u16> {
         self.mouse.update(&mut self.movement.buttons, tick);
+        // +17962: the pointer drawn into the buffer at the mouse (`+077EC`), the buffer copied.
+        self.pointer_kept();
         if self.movement.buttons == 0 {
             return None;
         }
@@ -764,7 +846,7 @@ impl Arena {
             }
         }
         self.store = None;
-        self.interface.stale = true;
+        self.screen_back();
     }
 }
 

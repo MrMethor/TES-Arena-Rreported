@@ -901,6 +901,9 @@ struct Level {
     door_moving_sounds: Vec<u8>,
     /// `flat_base`: the level's flats start at this record of `flats`.
     flat_base: u16,
+    /// `flat_frames` (DS:CA97, 158): each flat's frames by its number, as `+0BED8` read them for the flats it loaded.
+    #[serde(default)]
+    flat_frames: FlatFrames,
     /// `flat_records`: 5 bytes a flat; +3 bit 0, solid.
     flats: Vec<u8>,
     /// `gone_state`: an actor whose state is this plus `flat_base` is gone.
@@ -1215,6 +1218,7 @@ impl Arena {
             lights: &[],
             listed: &listed,
             frames: self.clock.frames as u8,
+            counts: &level.flat_frames.0,
         });
         let door = |i: usize| self.view.door.get(i).copied().unwrap_or(0);
         let click = |i: usize| self.view.click.get(i).copied().unwrap_or(0);
@@ -3224,6 +3228,40 @@ fn link_same(shown: &[Shown], listed: &mut [view::Listed]) {
     }
 }
 
+/// `flat_frames`: 158 bytes, 0 until a flat's load writes one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub(crate) struct FlatFrames(pub Vec<u8>);
+
+impl Default for FlatFrames {
+    fn default() -> Self {
+        FlatFrames(vec![0; FLAT_FRAMES])
+    }
+}
+
+/// `flat_frames`' size (`+0A46E`: 9Eh).
+pub(crate) const FLAT_FRAMES: usize = 0x9E;
+
+/// `+0BED8`'s frames of a flat's file: a DFA's first byte, a CFA's +0Bh | 80h, anything else 0 (by the extension's
+/// first letter after the `.`).
+pub(crate) fn flat_file_frames(name: &str) -> u8 {
+    let kind = name.rsplit_once('.').and_then(|(_, ext)| ext.as_bytes().first()).map(|b| b & 0xDF);
+    if !matches!(kind, Some(b'D' | b'C')) {
+        return 0;
+    }
+    match crate::texts::game_file(name) {
+        Ok(bytes) if kind == Some(b'D') => bytes.first().copied().unwrap_or(0),
+        Ok(bytes) => bytes.get(0x0B).copied().unwrap_or(0) | 0x80,
+        // A creature's flat (`rat.dfa`) names no file there is: the original takes its allocation's first byte, the
+        // heap as an earlier load left it (crypt: A7h). Changes nothing: those flats' cells take the wake hook and
+        // aren't drawn as flats, so nothing reads it (`flat_frames` is carried, not compared).
+        Err(e) => {
+            unported(&format!("a flat's file (+0BF33 allocates for it, +06BF0 reads it): {e}"));
+            0
+        }
+    }
+}
+
 /// A word of `level_header`.
 pub(crate) fn header_word(level: &Level, at: usize) -> u16 {
     u16::from_le_bytes([
@@ -3454,6 +3492,8 @@ struct Screen {
     /// The screen and the palette a screen kept (`Drawn::KeepScreen`).
     screen_kept: Option<(Vec<u8>, Vec<u8>)>,
     list_kept: Option<(choice::Kept, choice::Kept)>,
+    /// The services' bar kept (`Drawn::BarKept`).
+    bar_kept: Option<choice::Kept>,
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
@@ -3863,6 +3903,7 @@ impl Screen {
             lights: &textures.sprite_lights,
             listed: &listed,
             frames: scene.view_frames,
+            counts: &level.flat_frames.0,
         });
         if planes.floor_half(walk.painter.buffer, background) {
             walk.floor();
@@ -3997,6 +4038,10 @@ impl Screen {
         if matches!(
             scene.modal,
             Modal::WorldMap
+                | Modal::Store
+                | Modal::Tavern
+                | Modal::Temple
+                | Modal::Guild
                 | Modal::Spells
                 | Modal::Logbook
                 | Modal::Camp
@@ -4371,6 +4416,31 @@ impl Screen {
                 frame.pixels.fill(0);
             }
             Drawn::FadedOut(steps) => transitions::fade(frame, &[0; 768], *steps, &mut self.pending),
+            Drawn::Banner(text) => {
+                const DS: u32 = 0x3BA00;
+                let program = rrc_runtime::original::program();
+                let file = |at: u32| texts::name(program.bytes(DS + at, 13));
+                let small = self.fonts.entry(DS + 0x4B03).or_insert_with(|| interface::Font::named(DS + 0x4B03)).clone();
+                let mut width = small.width(text);
+                let (font, y) = if width > 0x118 {
+                    let menu =
+                        self.fonts.entry(interface::MENU_FONT).or_insert_with(|| interface::Font::named(interface::MENU_FONT)).clone();
+                    width = menu.width(text);
+                    (menu, 4)
+                } else {
+                    (small, 3)
+                };
+                let tiles = (width + 15) >> 4;
+                let span = tiles * 16;
+                let left = 0xA0u16.wrapping_sub(span >> 1);
+                for i in 0..tiles {
+                    interface::picture_at(&mut self.buffer, &file(0x4AD8), (left + 16 * i, 0));
+                }
+                interface::picture_at(&mut self.buffer, &file(0x4AF1), (left.wrapping_sub(5), 0));
+                interface::picture_at(&mut self.buffer, &file(0x4AE5), (0xA0 + (span >> 1), 0));
+                font.centred(&mut self.buffer, text, 0xA0, y, 0x70);
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+            }
             Drawn::Icons { file, size, at } => {
                 let pixels = self.pictures.entry(file.clone()).or_insert_with(|| {
                     texts::game_file(file).unwrap_or_else(|e| panic!("a province's places' picture: {e}"))
@@ -4501,6 +4571,19 @@ impl Screen {
                     .entry(*font)
                     .or_insert_with(|| interface::Font::named(*font));
                 font.centred(&mut self.buffer, text, *x, *y, *colour);
+            }
+            Drawn::BarKept => self.bar_kept = Some(choice::Kept::of(&self.buffer, [0x0B, 0x91, 0x12A, 0x1F])),
+            Drawn::BarBack => {
+                self.screen_pointer
+                    .take_off_from(&mut self.buffer, &mut frame.pixels);
+                if let Some(kept) = &self.bar_kept {
+                    kept.put_back(&mut self.buffer);
+                }
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+            }
+            Drawn::PictureAt(name, x, y) => {
+                interface::picture_at(&mut self.buffer, name, (*x, *y));
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
             }
             Drawn::ListOpen(spec) => {
                 self.list_kept = Some((

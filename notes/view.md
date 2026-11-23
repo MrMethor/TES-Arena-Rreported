@@ -227,6 +227,12 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   `peaceful`, 32 × 7 of SLIDER.IMG (headerless, rows of 289; read whole, `+22B31`) from ((`player_angle` +
   E0h) & 1FFh) >> 1, at (144, 7) in the buffer; then COMPASS.IMG over it (`+05B08`: an IMG's stored pixels at
   its header's x, y; colour 0 left out). The port's `src/interface.rs`.
+- `flat_frames` (2026-11-22, crypt's lockstep): the start-up's flats write theirs (`+22014`), world_loop's end
+  clears it from `flat_base` (`+0A460`), and `read_inf` writes each flat it loads (`+0BED8`; `DS:CCC0` counts every
+  flat). Reading a level again (`world_flags2` & 400h) it loads only the flats `+0F366` marked (DS:A2DE on: the
+  first two, a town's 1Dh and 1Eh, a floor cell's low byte less 1, a kind 8 wall cell's low byte; all in the
+  wilderness) and not named with a `-`: the others keep what they held (0 after world_loop's end), so an animated flat no map cell uses draws still and
+  leaves `view_flat_look` as the last one set it. Mapped: a transplant brings it.
 - The flats (`src/view.rs`, `Walk::flat`): a map cell of kind 8 (`+0CC63` → `+0CF96`: with its high byte's bit
   1 a creature's place, the wake hook, nothing drawn) or a floor cell with a low byte (`+0C9FF` → `+0CFBA`, ES
   the floor: the record tested by the map's low byte, the flat the floor's, one less with a wall above and
@@ -234,8 +240,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   byte is positive is skipped (the floor's walk draws those); the cell's middle turned (`+093BC`), none 20
   or nearer, or 3000 aside and nearer than 500. `+0D18E`: flat number = index + `flat_base`, under DS:D432
   (the flats loaded); its height the record's first byte (signed), less the walls' height with flag 20h;
-  an animated one (DS:CA97 + number: a DFA's first byte, a CFA's +0Bh | 80h) takes `world_frame_count` mod
-  its count; the clip's bottom a row up; `+0C0F1`: DS:CD97 from the record's flags (2: `+0E37F` after; 8:
+  an animated one (`flat_frames`, DS:CA97 + number, 158 bytes: a DFA's first byte, a CFA's +0Bh | 80h, as the
+  flat's load wrote it) takes `world_frame_count` mod its count; the clip's bottom a row up; `+0C0F1`: DS:CD97 from the record's flags (2: `+0E37F` after; 8:
   unlit; 4: depth >> 2, 4 times bigger; 40h: × 200h >> 8; 10h: `+0953E`'s other row code), then a still one
   (`+0C746`): its picture at DS:D0B8 + 4 × number (offset, EMS page), turned and projected (`+0E032`: its
   foot), the picture's width and height projected at the depth, centred and standing on its foot; culled at

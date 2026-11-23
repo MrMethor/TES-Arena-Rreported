@@ -619,6 +619,10 @@ impl Arena {
     /// DS:CD52 and DS:CD4E none, `player_state` & F7FFh), a new game's start (`+00C98`: `options` & FEh, the place a
     /// town); then the loop over places.
     pub(crate) fn level_left(&mut self, tick: &Tick) {
+        // +0A460: `flat_frames` from `flat_base` to its end (9Eh) cleared.
+        let base = usize::from(self.level.flat_base).min(crate::FLAT_FRAMES);
+        self.level.flat_frames.0.resize(crate::FLAT_FRAMES, 0);
+        self.level.flat_frames.0[base..].fill(0);
         // The loop ended before `clear_pass_tables`: the renderer's lists stay for the next place's first pass.
         self.stale_shown = std::mem::take(&mut self.shown);
         self.map = None;

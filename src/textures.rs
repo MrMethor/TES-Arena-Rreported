@@ -158,10 +158,11 @@ pub struct Textures {
 }
 
 /// A flat's picture as `+0BED8` reads it into EMS, whole: an IMG (its header, then its pixels), or an animation
-/// (by its extension's first letter: `D`, a DFA; `C`, a CFA). Some flats name no file there is (the
-/// creatures', `rat.dfa`, whose pictures their code reads by other names): none.
+/// (a DFA, a CFA: its frames are `flat_frames`', the simulation's). Some flats name no file there is (the
+/// creatures', `rat.dfa`, whose pictures their code reads by other names): none. Reading a level again
+/// (`world_flags2` & 400h), a flat `+0BED8` doesn't load keeps what EMS held before; the port reads each anew (no
+/// map cell shows one: only an actor listed with it would).
 pub struct Flat {
-    pub kind: u8,
     pub bytes: Option<Vec<u8>>,
 }
 
@@ -182,13 +183,7 @@ pub fn flats(inf: &[u8]) -> Vec<Flat> {
                 let line = line.strip_prefix(b"-").unwrap_or(line);
                 let end = line.iter().position(|&b| b <= b' ').unwrap_or(line.len());
                 let file = name(&line[..end]);
-                let kind = file
-                    .split('.')
-                    .nth(1)
-                    .and_then(|e| e.bytes().next())
-                    .map_or(0, |b| b & 0xDF);
                 flats.push(Flat {
-                    kind,
                     bytes: game_file(&file).ok(),
                 });
             }
