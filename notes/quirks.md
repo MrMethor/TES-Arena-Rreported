@@ -62,6 +62,12 @@ what it changes isn't mapped. Each wants a scenario.
   mapped, kept by the walk), the rest the game's block from DS:BB08 (the level's lights, the moving lights...), which
   the port makes from its state as a save does (`Arena::game_block`) when a record asks. Missiles' (DS:7DBC) and hit
   effects' (DS:5F6A) read places the port doesn't keep: a note. The fix moves by the sine of the record's angle.
+- `citizen_release_clears_memory` (2026-11-23, the town sessions): an actor out of range is released (`+0269E`,
+  `status_release` +2EC54) whatever it is; a citizen's data is a seed, so the low byte cleared at the creature
+  segment (4E6Bh, ACD.EXE+4D530) + data + 40Dh lands elsewhere: below 20F0h in another creature record's bytes, to
+  2E10h in what follows the records, then in the draw buffer (514C:0000). update_actors runs before the view is
+  drawn, so a byte of the view's rows changes nothing; the interface's rows (data from E083h) and the records' other
+  bytes are notes. No session showed a field it changed.
 - `key_overflow_marks_last`: the live keyboard's, in `live.rs`; comparisons don't run it.
 - `resist_last_spell_level`, `spell_drain_no_clamp`: no session has Spell Shield, Mirror or a spell point transfer that
   overflows; read from the code only.

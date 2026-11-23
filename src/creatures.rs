@@ -88,6 +88,39 @@ pub struct Listing {
     pub cell: (u16, u16),
 }
 
+/// `status_release` (+2EC54) on an actor's data (+0269E): the status records it owns freed (none in the port; a
+/// citizen's owns none), then the low byte of the word at the creature segment + data + 40Dh cleared (+2EC7D): a
+/// record's flags. A citizen's data is a seed, not a record's place (quirk `citizen_release_clears_memory`): the byte
+/// is then one of the records' others, of the 3360 bytes after them (2E10h on is the draw buffer, DS:A8FE's), or of
+/// the buffer. Fixed, only a record is released.
+pub(crate) fn released(creatures: &mut [crate::Creature], data: u16) {
+    let at = usize::from(data.wrapping_add(0x40D));
+    if data % RECORD == 0 {
+        if let Some(c) = creatures.get_mut(usize::from(data / RECORD)) {
+            c.flags &= 0xFF00;
+        }
+        return;
+    }
+    if !rrc_runtime::keeps("citizen_release_clears_memory") {
+        return;
+    }
+    const RECORDS: usize = 8 * RECORD as usize;
+    const BUFFER: usize = 0x2E10;
+    /// The buffer's view rows (0 to 145): update_actors runs before the pass draws them again.
+    const VIEW: usize = 146 * 320;
+    match at {
+        _ if at < RECORDS => crate::unported(&format!(
+            "a citizen's release clearing byte {:X}h of creature record {} (+2EC7D): its fields not written by place",
+            at % RECORD as usize,
+            at / RECORD as usize
+        )),
+        _ if at < BUFFER => crate::unported("a citizen's release clearing a byte after the creature records (+2EC7D)"),
+        // Changes nothing: the view's rows are cleared and drawn again later in the pass.
+        _ if at - BUFFER < VIEW => {}
+        _ => crate::unported("a citizen's release clearing a byte of the interface's rows in the buffer (+2EC7D)"),
+    }
+}
+
 impl Creatures<'_> {
     /// `update_actors` (ACD.EXE+01854).
     pub fn update_actors(&mut self) {
@@ -1008,11 +1041,10 @@ impl Creatures<'_> {
     }
 
     /// ACD.EXE+0269E: an actor out of range: its record's spell effects end (ACD.EXE+2EC54's DS:0660,
-    /// none in the port) and its flags' low byte is cleared.
+    /// none in the port) and its flags' low byte is cleared. A citizen's data isn't a record's place: `released`.
     fn retire(&mut self, i: usize) {
-        if let Some(c) = self.record(i) {
-            self.creatures[c].flags &= 0xFF00;
-        }
+        let data = self.actors[i].data;
+        released(self.creatures, data);
     }
 
     /// `+01793`: in a town (`world_flags` & 4) `count` citizens, the first actors: their cells none first, each put
@@ -1134,11 +1166,10 @@ impl Creatures<'_> {
         a.y = a.y.wrapping_add(step[1] as u16);
     }
 
-    /// The actor's record in the creatures' segment.
+    /// The actor's record in the creatures' segment (a citizen's data, not a record's place: none).
     fn record(&self, i: usize) -> Option<usize> {
         let data = self.actors[i].data;
         if data % RECORD != 0 {
-            unported("a record not at a record's start");
             return None;
         }
         Some(usize::from(data / RECORD)).filter(|&c| c < self.creatures.len())

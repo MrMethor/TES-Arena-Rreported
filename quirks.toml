@@ -64,6 +64,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "bitten, dungeon compare"
 
 [[quirk]]
+name = "citizen_release_clears_memory"
+at = "ACD.EXE+2EC7D"
+what = "an actor out of range is released (+0269E, status_release) whatever it is: for a citizen its data (a seed, not a creature record's offset) is taken as one, and the low byte of the word at the creature segment + data + 40Dh is cleared: a byte of the draw buffer (data from 2A03h), of the creature records or of the 3360 bytes after them (below)"
+fix = "release only an actor whose data is a creature record's start"
+provenance = "agent"
+
+[[quirk]]
 name = "collision_stale_registers"
 at = "ACD.EXE+0F478"
 what = "test_position checks the creatures with AX and BX as the test before left them: only the first candidate is really checked"

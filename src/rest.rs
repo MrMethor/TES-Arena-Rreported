@@ -566,11 +566,7 @@ impl Arena {
         let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
         for (i, actor) in self.actors.iter_mut().enumerate().take(23) {
             if i >= 15 && actor.flags & 0x4000 == 0 {
-                if actor.data % 1054 != 0 {
-                    unported("a record not at a record's start");
-                } else if let Some(c) = creatures.get_mut(usize::from(actor.data / 1054)) {
-                    c.flags &= 0xFF00;
-                }
+                crate::creatures::released(creatures, actor.data);
             }
             actor.flags |= 0x4000;
         }
