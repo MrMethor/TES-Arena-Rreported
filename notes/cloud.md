@@ -1,0 +1,42 @@
+# Working on the port in a Claude Code cloud session
+
+The person's PC has 8 GB and is in use while the work runs; a cloud session (claude.ai/code: an Ubuntu 24.04 VM, about
+4 vCPUs, 16 GB, 30 GB of disk) runs the censuses without taking it (the person, 2026-11-23).
+
+## What the session needs
+
+- **The repositories attached to the session:** `MrMethor/arena-port` (this one, private) and `MrMethor/arena-files`
+  (private: the person's own copy of the game, CD 1.07 from Steam, as a release asset, never committed anywhere:
+  Rrecreate D33, D82). The GitHub proxy serves only the repositories attached to the session. Rrecreate is public and
+  is cloned beside the port.
+- **Network:** the environment's default (Limited, package managers allowed) has GitHub, crates.io, the Rust
+  toolchain's hosts and Ubuntu's archives. Ghidra comes from GitHub's releases; if that is refused, the analysis can't
+  run in the cloud (the rest can).
+- **At the start of every session:** `bash tools/cloud-setup.sh`. It installs the libraries the platform links,
+  clones and builds Rrecreate's `rrc` and `clockwork` (release), downloads and checks the game, fetches Ghidra, writes
+  `rrc.local.toml` and says which version of the game it found (it must be "CD 1.07 (Steam)"). Then
+  `export PATH=../Rrecreate/target/release:$PATH`.
+
+## What it costs
+
+- Each new session is a fresh VM: the cache (`~/.cache/rrecreate`) starts empty. Clockwork is deterministic (the same
+  bits on every host: Rrecreate's CI on Linux), so the cloud's recordings are the PC's, but they are made again:
+  `rrc analyze` once (Ghidra), then `rrc work --run` records every session of the scope (bases first) and counts them,
+  an hour or two the first time. Within one session the VM keeps its files between pauses: keep one session for a
+  stretch of work rather than starting new ones.
+- The person's plays (`rrc play` in Clockwork's window) stay on the PC: the VM has no window. A play recorded there
+  can be followed in the cloud from its recording once pushed with its session.
+
+## The rules that come from the person's PC
+
+`RULES.md` has the person's rules; these are the ones an agent otherwise learns only on the PC:
+
+- Commit as the person (`RULES.md`), push the port to its private `origin`; Rrecreate's changes go to its `main` as
+  Rrecreate's `CLAUDE.md` says. A cloud session can't push to Rrecreate unless the person attached it: if a toolkit
+  gap needs fixing, say so in the port's notes and leave it to a session that can.
+- Never run `cargo fmt` over the port (about 20 files were never formatted): check a touched file alone
+  (`rustfmt --edition 2024 --config-path ../Rrecreate/rustfmt.toml --emit stdout < FILE | diff - FILE`), and judge
+  clippy only on changed lines.
+- One heavy job at a time (a recording, a census, a build, a test run). `rrc work --run` records what the knowledge
+  left stale itself: never record sessions in a hand-made loop.
+- The game's files and anything made from them (the cache, extracted tables) are never committed.
