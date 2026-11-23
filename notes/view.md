@@ -504,9 +504,9 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
 - The floor's half outdoors (`+0D4B4` with `world_flags` & 4): its background (`+0DEA8`: the water picture with a
   liquid seen, else the dark fill), then unless `world_flags2` & 20h the sky's rows (`+0DF2F`: from the clip's top
   to the horizon, each row the dither's (100 rows of 8 bytes, the last row the 100th) repeated over the clip's
-  width in whole 8s by a routine DS:CD8A made) and the sun and moons (`+0E41A`, not ported); then DS:CD1A's task
+  width in whole 8s by a routine DS:CD8A made) and the sun, the moons and the stars (`+0E41A`, below); then DS:CD1A's task
   (`+0A8EF`: `outdoors::sky_task`); fogged (`+2347C`) the rows above the horizon filled with the fog's colour
-  (DS:C3C7); not fogged its horizon (`+294B1`, `+233DD`, `+22EE6`, not ported). Then as indoors from `+0D531`,
+  (DS:C3C7); not fogged its horizon (`+233DD`; the palace `+294B1` and the lightning `+22EE6` not ported). Then as indoors from `+0D531`,
   without `+0DFA2`: the cells' walk and the floor's rows (the ground).
 - The sky's rows go by `world_flags2` & 20h as the floor's half begins, the fog's fill by what the sky's task then
   finds (`+23441`: fogged, the fill and 20h set; else 20h cleared, no fill): after a fog clears (a journey's arrival
@@ -528,11 +528,12 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   step). Drawn by the sky's task when clear (`+2339D`: the clouds then the terrain, `+233DD`): turned by the view's
   angle, none 100 or less ahead, at the projection's x on the horizon less half its width, its bottom on the horizon
   (a cloud at its row), clipped above the horizon, colour 0 left out. Not yet: the Imperial City's palace from the
-  third province (`+2954A`, `+294B1`), the lightning (`+22EE6`), the sun, the moons and the stars (`+0E41A`: the sun
-  sun.img at its projection by day, the moons moon01.dfa and moon02.dfa by `day_cycle`, 40 stars from DS:D8C6).
-- With a noon light (the INF's `*CEILING`), world_loop runs the sky's task again after the floor's half (`+0A337`),
-  indoors too, and skips the ceiling's half: Elden Grove is fogged so from its first pass. Its walls still differ by
-  the fog's light (as the towns' in fog).
+  third province (`+2954A`, `+294B1`), the lightning (`+22EE6`).
+- With a noon light (the INF's `*CEILING`, DS:CB5C), world_loop runs the sky's task again after the floor's half
+  (`+0A337`), indoors too, and skips the ceiling's half: always fogged (`+23441`), the rows above the horizon filled
+  with the fog's colour (`+2347C`, 64h). Elden Grove is fogged so from its first pass, whose floor's half is drawn
+  before the fog is put on (NORMAL.LGT's tables, the dark colour 70h) and its walls and flats after (FOG.LGT's, 64h,
+  the fog's light): the port's `Scene::walls_lit` (questgrove's tick 49 showed it, past a wall's edge).
 - The stairs change the level in move_player, after the view: that pass's frame is the old level's (the port keeps
   its record, map and floor for the scene, `LevelDrawn`).
 - A creature or flat with flags 20h (or its record's 10h) is drawn through `+0953E`'s rows (`+09546` assembles them at
@@ -562,7 +563,7 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   as its file changes and sets them from DS:3C8B; `light_by_hour`'s `+22C81` sets DS:3C8B by `time_of_day` (past
   100h, halved, 3 bytes a step; 0 by night) and the colours again as it changes. The fog put on (`+23576`) sets
   colour 71h to (22h, 22h, 25h). Exit's first village frame now has the original's palette.
-- The sky's objects (2026-11-23, being ported; `+0E5C9` at an outdoor level's load, `+0E41A` from `+0D4B4` each
+- The sky's objects (2026-11-23, ported: `sky.rs`; `+0E5C9` at an outdoor level's load, `+0E41A` from `+0D4B4` each
   pass, on a clear day, `place_weather` 0): the load (outdoors, the EMS page DS:C8F3 not negative) makes DS:CB36 FFh,
   reads sun.img (DS:D869) at 9030:8000 (DS:CD92 its pointer), moon01.dfa and moon02.dfa (DS:D871, D87C: `+0E6AF`,
   their sizes to DS:E04A/E04C and E04E/E050, their frames' buffers DS:CCAA and CCAE), lglit01..06.cfa (DS:D8A2, digit
@@ -576,7 +577,7 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   `bob_height`, drawn `+0E4D2` with sun.img's size +4/+6), then the moons (`+0E46D`: `+0E557` places them by
   `day_cycle` & 1Fh × 16 (E052 1Eh and 2Dh); a new day (DS:CB36) picks their frames, `+0E6CB` (the second 0Eh days
   on); each drawn where placed (DS:E042, E046 not negative)).
-- Not yet: the horizon; the view's pixels outdoors still differ (the walls' light in fog one
+- Not yet: the view's pixels outdoors still differ (the walls' light in fog one
   level darker in the port, and the upper walls' texels: questheartgive's tick 63, scattered wall texels one off).
   In questback's three pixels at (319, 74..76), the floor's rows' last texel near the horizon, the original shows the
   background (a cell at or past `floor_limit`) where the port draws a texel: the floor maps match at the sync

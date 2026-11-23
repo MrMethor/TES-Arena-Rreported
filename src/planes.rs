@@ -213,9 +213,7 @@ impl Planes<'_> {
                 }
             }
             if self.fog.1 == 1 {
-                // +2347C, fogged: the rows above the horizon (0, 0 and 140h wide, within the clip), the fog's colour
-                // (DS:C3C7, `+09A6E`).
-                fill(buffer, clip.left, clip.top, clip.right, horizon - 1, self.ceiling_fill);
+                self.fogged_rows(buffer, self.ceiling_fill);
             } else if self.fog.1 == 0 {
                 self.horizon_drawn(buffer);
             }
@@ -306,6 +304,13 @@ impl Planes<'_> {
     }
 
     /// The ceiling's half (`+0D4B4` with FEC0h): its rows (+0D5BB), or with `world_flags2` & 8 its fill.
+    /// `+2347C`, DS:CD1A's task fogged (`outdoors::sky_task`): the rows above the horizon (0, 0 and 140h wide, within
+    /// the clip) filled with the fog's colour (DS:C3C7, `+09A6E`).
+    pub fn fogged_rows(&self, buffer: &mut [u8], colour: u8) {
+        let clip = self.clip;
+        fill(buffer, clip.left, clip.top, clip.right, self.projection.horizon - 1, colour);
+    }
+
     pub fn ceiling_half(&self, buffer: &mut [u8]) {
         let horizon = self.projection.horizon;
         if self.flags2 & 8 != 0 {

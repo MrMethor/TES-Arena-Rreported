@@ -342,6 +342,10 @@ struct Arena {
     /// presentation's, unmapped: `planes::Planes::fog`).
     #[serde(default)]
     view_fog: Option<(bool, u8)>,
+    /// With a noon light, DS:C3C7 as `+0A33E`'s sky task left it (its fog put on the level's first pass): the colour
+    /// it fills the rows above the horizon with (`planes::Planes::fogged_rows`; the presentation's, unmapped).
+    #[serde(default)]
+    view_noon: Option<u8>,
     /// `world_flags` as the view's floor half draws (after the sky's task; command_keys' `light_by_hour` sets 8000h
     /// later in the pass): the presentation's, unmapped.
     #[serde(default)]
@@ -1069,8 +1073,10 @@ impl Arena {
         self.view_world = Some(self.flags.world);
         // +0A337: with a noon light (the INF's *CEILING), DS:CD1A's task again after the floor's half, indoors too
         // (`+23441`: fogged), and no ceiling's half.
+        self.view_noon = None;
         if self.level.noon_light != 0 {
             self.sky_task();
+            self.view_noon = self.sight.dark.get(1).copied();
         }
         // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
@@ -2975,6 +2981,11 @@ struct Scene<'a> {
     view_light: Option<(u16, Vec<u16>)>,
     /// The fog as the view's floor half began and whether the sky's task filled it.
     view_fog: Option<(bool, u8)>,
+    /// With a noon light, the colour `+0A33E`'s sky task fills the rows above the horizon with.
+    view_noon: Option<u8>,
+    /// On a noon-light level's first pass, what its walls and flats are drawn with: the fog `+0A33E`'s task put on
+    /// after the floor's half (`+23576`: FOG.LGT's tables, its dark colours, the light the view's walks left).
+    walls_lit: Option<(&'a Sight, Option<(u16, Vec<u16>)>)>,
     /// The horizon's pictures.
     horizon: &'a outdoors::Horizon,
     /// `world_flags` as the view was drawn.
@@ -3360,6 +3371,8 @@ impl rrc_runtime::present::Shows for Arena {
             view_frames: self.clock.frames as u8,
             view_light: self.view_light.clone(),
             view_fog: self.view_fog,
+            view_noon: self.view_noon,
+            walls_lit: None,
             horizon: &self.town.horizon,
             view_world: self.view_world,
             view_liquid: self.view_liquid,
@@ -3504,6 +3517,8 @@ struct Screen {
     dissolve_seed: Option<u16>,
     /// The level's textures, and the MIF they are for.
     textures: Option<(Vec<u8>, textures::Textures)>,
+    /// A noon-light level's textures as its first pass's walls are drawn (`Scene::walls_lit`): FOG.LGT's.
+    walls_textures: Option<(Vec<u8>, textures::Textures)>,
     /// The camera the next pass draws from: the scene's as it begins; and the liquid seen then.
     camera: Option<view::Camera>,
     liquid: u8,
@@ -3718,6 +3733,12 @@ impl Screen {
                 first.flags = flags;
                 // Fogged by its own first pass's sky task (before the walls): lit as the fog left it, its dark colours.
                 if !scene.view_fog.is_some_and(|(_, task)| task == 1) {
+                    // A noon light's fog is put on after the floor's half (+0A33E): the floor's half as the level's
+                    // load left the tables (NORMAL.LGT), the walls and flats as the fog did.
+                    if scene.view_noon.is_some() {
+                        first.walls_lit = Some((scene.sight, scene.view_light.clone()));
+                        first.fog_tables = false;
+                    }
                     first.sight = sight;
                     first.view_light = None;
                 }
@@ -3783,6 +3804,16 @@ impl Screen {
             let inf = texts::level_inf(level.inf_key());
             self.textures = Some((key, textures::pages(&inf, dark, scene.fog_tables)));
         }
+        if let Some((sight, _)) = scene.walls_lit {
+            let dark = sight.dark.first().copied().unwrap_or(0);
+            let mut key = level.inf_key().to_vec();
+            key.extend([1, dark]);
+            if self.walls_textures.as_ref().is_none_or(|(k, _)| *k != key) {
+                let inf = texts::level_inf(level.inf_key());
+                self.walls_textures = Some((key, textures::pages(&inf, dark, true)));
+            }
+        }
+        let walls_textures = scene.walls_lit.as_ref().and(self.walls_textures.as_ref()).map(|(_, t)| t);
         let Some((_, textures)) = &self.textures else {
             return;
         };
@@ -3988,11 +4019,29 @@ impl Screen {
             walk.floor();
             planes.floor_rows(walk.painter.buffer);
         }
-        if world & 0x44 == 0 {
-            if textures.ceiling_drawn {
-                planes.ceiling_half(walk.painter.buffer);
-            } else {
-                unported("the ceiling half not drawn (DS:CB5C, +0A33E)");
+        if !textures.ceiling_drawn {
+            // +0A33E: with a noon light (DS:CB5C, the INF's *CEILING), DS:CD1A's task again in place of the ceiling's
+            // half, indoors too: always fogged (`+23441`), the rows above the horizon filled (`+2347C`) with the colour
+            // its fog left (on the level's first pass `+2352F` sets it after the floor's half was drawn).
+            planes.fogged_rows(walk.painter.buffer, scene.view_noon.unwrap_or(planes.ceiling_fill));
+        } else if world & 0x44 == 0 {
+            planes.ceiling_half(walk.painter.buffer);
+        }
+        // A noon-light level's first pass: its walls and flats as `+0A33E`'s fog left the tables and the light
+        // (`world_flags` & 7FFFh, `+2349E`).
+        if let (Some((sight, light)), Some(t)) = (&scene.walls_lit, walls_textures) {
+            let mut lit = (*sight).clone();
+            if let Some((radius, levels)) = light {
+                (lit.light_radius, lit.light_levels) = (*radius, levels.clone());
+            }
+            let mut flags = scene.flags.clone();
+            flags.world &= 0x7FFF;
+            let after = crate::eye(level, &lit, &flags, scene.moving_lights, camera);
+            (walk.eye.lights, walk.eye.unlit, walk.painter.unlit) = (after.lights, after.unlit, after.unlit);
+            walk.painter.pages = &t.pages;
+            walk.painter.dark = sight.dark.first().copied().unwrap_or(0);
+            if let Some(sprites) = walk.sprites.as_mut() {
+                (sprites.pictures, sprites.lights) = (&t.flats, &t.sprite_lights);
             }
         }
         walk.walls();
