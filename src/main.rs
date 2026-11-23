@@ -1475,6 +1475,7 @@ impl Arena {
         let left = 0x100 - u32::from(self.player.record.encumbrance);
         // MUL, then SHRD AX, DX, 8: the 32-bit product's bits 8 to 23.
         self.movement.max_speed = (((share * left) >> 8) as u16).wrapping_add(20);
+        self.movement.base_speed = self.movement.max_speed;
         self.movement.turn_speed = (share >> 1) as u16 + 13;
         let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
         let creatures = self.creatures.as_deref().unwrap_or(&[]);

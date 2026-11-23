@@ -579,6 +579,8 @@ impl Arena {
         self.message_box(tick, KINDLY_WAITETH);
         // From the main menu, +0A232's +0A49C as it enters the world: the floor's limit, which no save holds.
         if self.player.state & 4 != 0 {
+            // +0A244: `max_walk_speed` the speeds' last (`walk_base_speed`), before the game is read.
+            self.movement.max_speed = self.movement.base_speed;
             self.level.floor_limit = crate::new_game::PAGE_FRAME + 0xC00;
             self.missiles.lights_off();
             self.view.moving_walls.resize(64, 0);

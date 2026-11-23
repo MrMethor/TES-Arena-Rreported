@@ -404,6 +404,10 @@ field = "movement.turn_speed"
 at = "turn_speed"
 
 [[map]]
+field = "movement.base_speed"
+at = "walk_base_speed"
+
+[[map]]
 field = "mouse.x"
 at = "mouse_x"
 

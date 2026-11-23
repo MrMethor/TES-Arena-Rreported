@@ -329,7 +329,8 @@ impl Arena {
     fn world_entry(&mut self, tick: &Tick) {
         tick.inputs.write("timer_count", 0, &[0, 0]);
         self.level.wall_height = 100;
-        unported("world_loop's walk speed from DS:C390 (ACD.EXE+0A281)");
+        // +0A281: `max_walk_speed` the speeds' last (`walk_base_speed`).
+        self.movement.max_speed = self.movement.base_speed;
         self.moved.z = 60;
         self.level_load(tick);
         self.read_inf();

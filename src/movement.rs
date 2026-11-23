@@ -59,6 +59,10 @@ pub struct Movement {
     pub speed: u16,
     pub max_speed: u16,
     pub turn_speed: u16,
+    /// `walk_base_speed` (DS:C390): `max_speed` as the speeds last made it (`+23A65`), which world_loop's entry copies
+    /// back into it.
+    #[serde(default)]
+    pub base_speed: u16,
 }
 
 /// The game's mouse (`mouse_x`, `mouse_y`: 320 x 200).

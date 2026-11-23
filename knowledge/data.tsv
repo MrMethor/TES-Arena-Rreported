@@ -210,6 +210,7 @@ ACD.EXE+47CC2	moving_walls	128	u16[64]	agent:claude-opus-5-5	0.85	32 cell offset
 ACD.EXE+47D42	level_header	61		agent:claude-opus-5-5	0.7	load_level reads START.MIF's 61-byte MHDR into it (rrc files cell --file START.MIF); prior-art:OpenTESArena save formats (LevelHeader, MIFHEADER, 61 bytes)
 ACD.EXE+47D7F	level_mif	13	u8[13]	agent	0.8	DS:C37F: the MIF enter_level was given (+00ABF copies SI to its NUL: start_game's DS:0A36, a town's DS:1385 '#', a building's DS:1351); level_load loads it unless it begins with '#' (+0A540), +0EBB5 reads its levels again
 ACD.EXE+47D8E	flat_base		u16	agent		the level's flats start at this record of flat_records (+0FB81 adds it to a flat's index; written by +22014)
+ACD.EXE+47D90	walk_base_speed	2	u16	agent		+23A65 writes it beside max_walk_speed (30 in the cell session); world_loop's entry (+0A281) and the load screen's (+0A244) copy it into max_walk_speed
 ACD.EXE+47D92	turn_speed		u16	agent		the turners' full speed (+28900, +2895A; 18 in the cell session)
 ACD.EXE+47D94	view_distance		u16	agent:claude-opus-5-5	0.9	how many cells out the 3D view reaches (10 in the cell session): the cells' walk (+0C980) counts it down and restores it, world_loop doubles it around the walls' walk (+0A36B) and halves it back; command_keys (+04CC3) and +22A48 change it
 ACD.EXE+47D96	light_reach	2	u16	agent:claude-opus-5-5		+0E182 compares a light's distance with it
