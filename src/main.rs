@@ -4096,7 +4096,7 @@ impl Screen {
             interface::spell_hand(&mut self.buffer, picture, *frame);
         }
         if let Some((kind, frame)) = scene.weapon
-            && let Some(name) = interface::weapon_file(kind)
+            && let Some(name) = interface::weapon_file(kind, frame)
         {
             let cif = self.pictures.entry(name.clone()).or_insert_with(|| {
                 texts::game_file(&name).unwrap_or_else(|e| panic!("the weapon's picture: {e}"))

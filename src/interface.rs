@@ -265,10 +265,20 @@ impl ScreenPointer {
 /// DS:C8F4).
 const WEAPON_FILES: u32 = 0x4214E;
 
-/// The file of weapon kind `kind`'s pictures (none for a bow, a spell or none: not ported).
-pub fn weapon_file(kind: u8) -> Option<String> {
-    if kind == 6 || kind > 9 {
-        crate::unported("a bow's, a spell's or no weapon's picture (+03B96, +03BA6)");
+/// The file of weapon kind `kind`'s pictures at frame `frame`. None for a bow (`+03BA6`: arrowhlf.cfa unless
+/// `bow_cooldown`, not ported: no session readies one) and past the hands (`+03C11` for kind 10, spell.img, and
+/// above: picture `weapon_frame` of what the weapon's page holds, no frame taken off). With kind FFh at frame 1Eh, as
+/// every session reaches it (one pass each), that writes nothing (a-26's tick 30: the view's buffer watched whole,
+/// `+0582C` in none of its writes): nothing drawn.
+pub fn weapon_file(kind: u8, frame: u16) -> Option<String> {
+    if kind == 6 {
+        crate::unported("a bow's picture (+03BA6: arrowhlf.cfa, unless bow_cooldown)");
+        return None;
+    }
+    if kind > 9 {
+        if (kind, frame) != (0xFF, 0x1E) {
+            crate::unported("a weapon's picture past the hands (+03C11: spell.img, or the page's picture at the frame)");
+        }
         return None;
     }
     let list = rrc_runtime::original::program().bytes(WEAPON_FILES, 160);
