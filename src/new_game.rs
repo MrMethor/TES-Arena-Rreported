@@ -379,9 +379,10 @@ impl Arena {
             self.load_level();
         }
         self.level_settled();
-        if self.flags.world & 4 != 0 {
-            unported("+0E5C9 as a level outdoors is loaded (its animations' pictures)");
-        }
+        // +0E5C9, outdoors: the sky's pictures read into their pages again (the sun, the moons, the stars'), its 40
+        // stars made again (+0E77A, from the program's own seed, DS:CB6E: the game's seed put back after) and DS:CB36
+        // FFh, so that the moons' frames are decoded again for the day. All of it is the presentation's (`sky::Sky`,
+        // made at the first outdoor pass): the same files, seed and day give the same sky.
     }
 
     /// DS:CD2A's task, which world_setup set (`+045B2`): coming back to a town from inside, the view where the building

@@ -76,3 +76,17 @@
 {"t":1795561538,"cmd":"show","args":["ACD.EXE+0C539","--listing"],"ok":true}
 {"t":1795562170,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795562191,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the sky's colours set before their file is read (DS:43C0's block as it was)","end":"the sky's colours set before their file is read (DS:43C0's block as it was): 44 commands over 18 min (compare 1, code 39, sources 0, files 0, runs 2); bugs of the original met: none"}
+{"t":1795562203,"cmd":"check","ok":true}
+{"t":1795562255,"cmd":"compare","args":["exit","--transplant","1","--notes"],"ok":false,"session":"exit","end":"tick 14: the screen"}
+{"t":1795562265,"cmd":"compare","args":["exit","--transplant","1","--notes"],"ok":false,"session":"exit","end":"tick 14: the screen"}
+{"t":1795562271,"cmd":"compare","args":["exit","--transplant","1","--fields","--notes"],"ok":true,"session":"exit","end":"match"}
+{"t":1795562298,"cmd":"show","args":["ACD.EXE+0CBFF","--listing"],"ok":true}
+{"t":1795562301,"cmd":"show","args":["ACD.EXE+0B2E5","--listing"],"ok":true}
+{"t":1795562311,"cmd":"show","args":["ACD.EXE+05C8A","--listing"],"ok":true}
+{"t":1795562339,"cmd":"show","args":["ACD.EXE+04CE7","--listing"],"ok":true}
+{"t":1795562382,"cmd":"show","args":["ACD.EXE+050B9","--listing"],"ok":true}
+{"t":1795562389,"cmd":"show","args":["DS:C987"],"ok":true}
+{"t":1795562413,"cmd":"show","args":["DS:C987"],"ok":true}
+{"t":1795562414,"cmd":"show","args":["DS:C954"],"ok":true,"sourced":3}
+{"t":1795563199,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795563227,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"+0E5C9 as a level outdoors is loaded (its animations' pictures)","end":"+0E5C9 as a level outdoors is loaded (its animations' pictures): 11 commands over 16 min (compare 2, code 8, sources 0, files 0, runs 0); bugs of the original met: none"}

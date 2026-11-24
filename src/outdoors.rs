@@ -243,7 +243,9 @@ impl Arena {
     }
 
     /// The sky's colours given to the presentation, from the step: from DS:43C0's block as it is (`+22C81`, also
-    /// before the place's file is read, DS:3C85 0 or FFFFh), or with the file `+22D68` reads into it first.
+    /// before the place's file is read, DS:3C85 0 or FFFFh), or with the file `+22D68` reads into it first. Before
+    /// the place's file, a pass has the last place's colours (changes nothing the game does: a pass's palette, the
+    /// next pass's `+22D68` reads the place's).
     fn sky_colours_drawn(&mut self, read: bool) {
         let file = read.then(|| crate::texts::name(program().bytes(DS + u32::from(self.town.sky_file), 13)));
         self.drawn.push(crate::drawn::Drawn::SkyColours { file, at: self.town.sky_step });
