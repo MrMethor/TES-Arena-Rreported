@@ -52,7 +52,8 @@ if [ ! -f "$games/ARENA/ACD.EXE" ]; then
   fi
   gh api -H "Accept: application/octet-stream" "$release/assets/$asset" > "$games/arena-cd107-steam.zip"
   echo "925d956c0734b7f94de17057c13a3169b5f5dc13698c036e6a5e7b5cf538276c  $games/arena-cd107-steam.zip" | sha256sum -c --quiet -
-  (cd "$games" && unzip -q -o arena-cd107-steam.zip && rm arena-cd107-steam.zip)
+  # The archive's paths use backslashes: unzip warns (status 1) and extracts them as folders all the same.
+  (cd "$games" && { unzip -q -o arena-cd107-steam.zip || [ $? -eq 1 ]; } && rm arena-cd107-steam.zip)
 fi
 say "game" "$games/ARENA"
 
