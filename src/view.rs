@@ -1370,6 +1370,8 @@ const AWAKE_HEIGHT: u32 = 0xC8;
 struct Look {
     /// Drawn through `+0953E`'s rows: blended with what is under it (`sprite_blended`).
     blended: bool,
+    /// Its record's flag 2 (DS:CD97's 8): `reflection` after it is drawn.
+    reflected: bool,
     awake: bool,
     mirrored: bool,
     unlit: bool,
@@ -2285,9 +2287,8 @@ impl<'a, 'b> Walk<'a, 'b> {
                 .get(5 * usize::from(l.state) + 3)
                 .copied()
                 .unwrap_or(0);
-            if flags & 2 != 0 {
-                crate::unported("+0E37F after a listed flat (its record's flag 2)");
-            }
+            // +0C128: DS:CD97's 8, `+0E37F` after it is drawn (+0C725).
+            look.reflected = flags & 2 != 0;
             look.unlit = flags & 8 != 0 || l.flags & 0x200 != 0;
             look.quarter = flags & 4 != 0;
             if flags & 0x40 != 0 {
@@ -2475,20 +2476,23 @@ impl<'a, 'b> Walk<'a, 'b> {
         let size = (word(0), word(2));
         if look.blended {
             sprite_blended(self.painter.buffer, &pixels, size, (left, top), (sw, sh), &clip, look.mirrored, lights, bits);
-            return;
+        } else {
+            sprite(
+                self.painter.buffer,
+                &pixels,
+                size,
+                (left, top),
+                (sw, sh),
+                &clip,
+                true,
+                look.mirrored,
+                table.as_deref(),
+                bits,
+            );
         }
-        sprite(
-            self.painter.buffer,
-            &pixels,
-            size,
-            (left, top),
-            (sw, sh),
-            &clip,
-            true,
-            look.mirrored,
-            table.as_deref(),
-            bits,
-        );
+        if look.reflected {
+            reflection(self.painter.buffer, (left, top), (sw, sh), &self.painter.clip, self.painter.projection.horizon);
+        }
     }
 
     /// `+0CFBA` from `+0C9FF` (ES the floor): a flat on the floor, its record tested by the map's low byte (as
@@ -2643,6 +2647,8 @@ impl<'a, 'b> Walk<'a, 'b> {
         {
             return;
         }
+        // +0C3B5, +0C827: its width and height kept (DS:A844, DS:A84C: `text_blink`), as a listed record's.
+        self.sprite_height = Some(sh as u16);
         // +0C4BB: a flat (DS:D7DE's record) only if its record's flags bit 0 or its +1 byte.
         if self.cells.flags2 & 0x400 != 0 || flags & 1 != 0 || record(n, 1) != 0 {
             let number = n as u8;
@@ -2692,9 +2698,82 @@ impl<'a, 'b> Walk<'a, 'b> {
             light,
             8,
         );
+        // +0C49A, +0C8DD: DS:CD97's 8, its record's flag 2.
         if flags & 2 != 0 {
-            crate::unported("a flat's +0E37F (its record's flag 2)");
+            reflection(self.painter.buffer, (left, top), (sw, sh), &self.painter.clip, p.horizon);
         }
+    }
+}
+
+/// The row table's word `k` (DS:A6A0, 140h a row for the 200 rows) as `+0E37F` reads it: before the table, DS:A69E
+/// (DS:9030's copy, the page frame's segment, since the game's start: `+23076`), then the program's zeros, which
+/// nothing addresses, for 127 words more; none past those.
+fn table_row(k: i16) -> Option<u16> {
+    match k {
+        0..200 => Some((k as u16).wrapping_mul(0x140)),
+        -1 => Some(crate::new_game::PAGE_FRAME),
+        -128..-1 => Some(0),
+        _ => None,
+    }
+}
+
+/// `+0E37F`, after a flat whose record's flag 2 is set: over its placed rectangle (`left`, `top`, `width`, `height`:
+/// DS:A836, A838, A844, A84C) clipped on the left, the right and the bottom (not the top: `clip_rect` +0, +4, +6), a
+/// row at a time from the top, each pixel of colour 1Eh takes the one `mirror` on, then each of 67h the one a row
+/// above that. `mirror` is the row table's word at `top - horizon` twice, negated (the row mirrored about the
+/// horizon, 2h - y), and 280h less each row on; above the horizon the table's words before it make it E000h's or
+/// none (the row itself), so a flat whose top is above the horizon is mirrored about its own top (changes nothing
+/// the game does: a drawing slip, the frames have it).
+pub(crate) fn reflection(buffer: &mut [u8], (left, top): (i16, i16), (width, height): (i16, i16), clip: &Clip, horizon: i16) {
+    let (mut x, mut w, mut h) = (left, width, height);
+    if x < clip.left {
+        w = w.wrapping_add(x.wrapping_sub(clip.left));
+        if w <= 0 {
+            return;
+        }
+        x = clip.left;
+    }
+    let over = x.wrapping_add(w).wrapping_sub(clip.right);
+    if over > 0 {
+        w = w.wrapping_sub(over);
+        if w <= 0 {
+            return;
+        }
+    }
+    let over = top.wrapping_add(h).wrapping_sub(clip.bottom);
+    if over > 0 {
+        h = h.wrapping_sub(over);
+        if h <= 0 {
+            return;
+        }
+    }
+    let (Some(start), Some(mirrored)) = (table_row(top), table_row(top.wrapping_sub(horizon))) else {
+        crate::unported("a reflection's rows before the row table's known words (+0E3B2, +0E3C6: DS:A6A0 less 100h)");
+        return;
+    };
+    let (mut row, mut mirror) = (start.wrapping_add(x as u16), mirrored.wrapping_mul(2).wrapping_neg());
+    for _ in 0..h {
+        // +0E3DF: the colour 1Eh's, from the mirrored row; +0E3F3: 67h's, from the row above it.
+        for (colour, above) in [(0x1Eu8, 0u16), (0x67, 0x140)] {
+            for i in 0..w as u16 {
+                let at = usize::from(row.wrapping_add(i));
+                let Some(&here) = buffer.get(at) else {
+                    crate::unported("a reflection's row past the buffer (+0E3DF: its segment on)");
+                    return;
+                };
+                if here != colour {
+                    continue;
+                }
+                let from = usize::from((at as u16).wrapping_add(mirror).wrapping_sub(above));
+                let Some(&pixel) = buffer.get(from) else {
+                    crate::unported("a reflection's pixel past the buffer (+0E3E3: its segment on)");
+                    return;
+                };
+                buffer[at] = pixel;
+            }
+        }
+        row = row.wrapping_add(0x140);
+        mirror = mirror.wrapping_sub(0x280);
     }
 }
 
@@ -2773,6 +2852,40 @@ fn copy_shaken(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `+0E37F` below the horizon (row 100): colour 1Eh takes the pixel of the row mirrored about it, 67h the one a
+    /// row above that; other colours stay; the clip's right cuts the rectangle.
+    #[test]
+    fn a_reflection_takes_the_mirrored_rows() {
+        let mut buffer = vec![0u8; 320 * 200];
+        let at = |x: usize, y: usize| y * 320 + x;
+        buffer[at(10, 80)] = 7;
+        buffer[at(11, 78)] = 9;
+        buffer[at(12, 79)] = 5;
+        buffer[at(10, 120)] = 0x1E;
+        buffer[at(11, 121)] = 0x67;
+        buffer[at(12, 121)] = 0x1E;
+        buffer[at(13, 121)] = 0x1E;
+        let clip = Clip { left: 0, top: 0, right: 13, bottom: 200 };
+        reflection(&mut buffer, (10, 120), (4, 2), &clip, 100);
+        assert_eq!(buffer[at(10, 120)], 7, "row 120 from row 80");
+        assert_eq!(buffer[at(11, 121)], 9, "67h: a row above row 79");
+        assert_eq!(buffer[at(12, 121)], 5, "row 121 from row 79");
+        assert_eq!(buffer[at(13, 121)], 0x1E, "past the clip's right");
+    }
+
+    /// Above the horizon the row table's words before it (none) mirror the flat about its own top.
+    #[test]
+    fn a_reflection_above_the_horizon_mirrors_about_the_top() {
+        let mut buffer = vec![0u8; 320 * 200];
+        let at = |x: usize, y: usize| y * 320 + x;
+        buffer[at(20, 50)] = 0x1E;
+        buffer[at(20, 51)] = 0x1E;
+        buffer[at(20, 49)] = 3;
+        reflection(&mut buffer, (20, 50), (1, 2), &Clip { left: 0, top: 0, right: 320, bottom: 200 }, 100);
+        assert_eq!(buffer[at(20, 50)], 0x1E, "the top row from itself");
+        assert_eq!(buffer[at(20, 51)], 3, "the next from the row above the top");
+    }
 
     #[test]
     fn a_repeated_column_tiles_its_texture() {

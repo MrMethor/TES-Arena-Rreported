@@ -90,3 +90,36 @@
 {"t":1795562414,"cmd":"show","args":["DS:C954"],"ok":true,"sourced":3}
 {"t":1795563199,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795563227,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"+0E5C9 as a level outdoors is loaded (its animations' pictures)","end":"+0E5C9 as a level outdoors is loaded (its animations' pictures): 11 commands over 16 min (compare 2, code 8, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795563227,"cmd":"check","ok":true}
+{"t":1795563270,"cmd":"compare","args":["jobdone","--transplant","1","--notes"],"ok":false,"session":"jobdone","end":"tick 20: the screen"}
+{"t":1795563283,"cmd":"compare","args":["jobdone","--transplant","25","--notes"],"ok":false,"session":"jobdone","end":"tick 26: the screen"}
+{"t":1795563296,"cmd":"frame","args":["jobdone","--tick","26","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/jd26-orig.png"],"ok":true}
+{"t":1795563317,"cmd":"compare","args":["tavern","--transplant","2","--notes"],"ok":false,"session":"tavern","end":"tick 11: the screen"}
+{"t":1795563379,"cmd":"peek","args":["keys","--tick","38","game_speed","pass_start_count","timer_count"],"ok":true}
+{"t":1795563382,"cmd":"peek","args":["keys","--tick","39","game_speed","pass_start_count","timer_count"],"ok":true}
+{"t":1795563385,"cmd":"peek","args":["keys","--tick","40","game_speed","pass_start_count","timer_count"],"ok":true}
+{"t":1795563387,"cmd":"peek","args":["keys","--tick","41","game_speed","pass_start_count","timer_count"],"ok":true}
+{"t":1795563393,"cmd":"show","args":["ACD.EXE+0A2B7","--listing"],"ok":true}
+{"t":1795563394,"cmd":"show","args":["ACD.EXE+0A428","--listing"],"ok":true}
+{"t":1795563411,"cmd":"show","args":["ACD.EXE+04CD0","--listing"],"ok":true}
+{"t":1795563427,"cmd":"quirk","args":["speed_wait_one_short","--at","ACD.EXE+04CEE","--what","the game speed's wait jumps into its first spin before counting: game_speed n puts pass_start_count n - 1 on, so speed 1 slows nothing (world_loop's own wait takes that spin's place)","--fix","pass_start_count put on game_speed times, a count a step","--evidence","code: +04CE7 movzx cx,game_speed; jcxz; jmp +04CF4 (the spin) past +04CF0's inc; run: keys ticks 39 to 41 at speed 1, pass_start_count the last tick's timer_count, as at speed 0"],"ok":true}
+{"t":1795563447,"cmd":"peek","args":["keys","--tick","36","game_speed"],"ok":true}
+{"t":1795563449,"cmd":"peek","args":["keys","--tick","37","game_speed"],"ok":true}
+{"t":1795563452,"cmd":"peek","args":["keys","--tick","38","game_speed"],"ok":true}
+{"t":1795563455,"cmd":"peek","args":["keys","--tick","39","game_speed"],"ok":true}
+{"t":1795563457,"cmd":"peek","args":["keys","--tick","40","game_speed"],"ok":true}
+{"t":1795563460,"cmd":"peek","args":["keys","--tick","42","game_speed"],"ok":true}
+{"t":1795563461,"cmd":"peek","args":["keys","--tick","50","game_speed"],"ok":true}
+{"t":1795563462,"cmd":"peek","args":["keys","--tick","60","game_speed"],"ok":true}
+{"t":1795563464,"cmd":"peek","args":["keys","--tick","80","game_speed"],"ok":true}
+{"t":1795563467,"cmd":"peek","args":["keys","--tick","90","game_speed"],"ok":true}
+{"t":1795563472,"cmd":"show","args":["ACD.EXE+09370","--listing"],"ok":true}
+{"t":1795563475,"cmd":"show","args":["ACD.EXE+09374","--listing"],"ok":true}
+{"t":1795563475,"cmd":"show","args":["ACD.EXE+05368","--listing"],"ok":true}
+{"t":1795563481,"cmd":"show","args":["ACD.EXE+32040","--listing"],"ok":true}
+{"t":1795563485,"cmd":"show","args":["ACD.EXE+3213E","--listing"],"ok":true}
+{"t":1795563485,"cmd":"show","args":["ACD.EXE+32072","--listing"],"ok":true}
+{"t":1795563491,"cmd":"show","args":["ACD.EXE+31FF0","--listing"],"ok":true}
+{"t":1795563507,"cmd":"work","args":["--lines","62"],"ok":true}
+{"t":1795564387,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795564404,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a flat's +0E37F (its record's flag 2)","end":"a flat's +0E37F (its record's flag 2): 30 commands over 19 min (compare 2, code 10, sources 0, files 0, runs 15); bugs of the original met: none"}
