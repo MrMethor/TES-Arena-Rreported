@@ -15,29 +15,25 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 2. The first rule (D160) is the register's (`rrc quirk`, `quirks.toml`): each error of the original goes in it as it
    is found, with its switch, and the port branches on it; `rrc check` and the commit hook refuse what doesn't.
 
-## Where the work runs, and what the PC session left (2026-11-24)
+## Where the work runs, and what the last session left (2026-11-24, the cloud)
 
 - Since Rrecreate D221 (the person's call) the port's work runs in a Claude Code cloud session: `notes/cloud.md` (its
-  setup, what it costs); the person's PC keeps their plays. No session talks to another: this file, `rrc status` and
-  the card are the handover. One writer at a time; pull before starting, push before stopping.
-- The card left open: **"a bow's, a spell's or no weapon's picture (+03B96, +03BA6)"**. Done in the code
-  (`interface::weapon_file`): the bow stays a note (no session readies one); with `weapon_kind` FFh at frame 1Eh,
-  which each of the 26 sessions reaches once, the original's `+03C11` writes nothing (a-26's tick 30: the view's
-  buffer watched whole), so the port draws nothing; a-26's lockstep matches with no note. Its census was stopped by
-  the PC's memory: `rrc work --run`, then close the card (`rrc work done`; the item met no error of the original) if
-  the note is gone and every field still matches.
-- The next item, already read: **"a corpse in a door's cell (ACD.EXE+02858)"**. `+02858` moves an actor whose cell
-  (the map word's high nibble) is a door, 0Bh, half a cell out of it: along x if the word of the row before
-  (`bx - 100h`) is nonzero, else along y; from the cell's far half (`& 7Fh` from 40h) to its start + C0h, else to its
-  start - 40h. Port it in `attack.rs` (the kill, where the note is) with the map given to `Attack` (its three
-  builders: `combat.rs`, `spell_effects.rs`, the test), and a unit test on a made-up map with a door, since no
-  session's kill happens in a door's cell (rule 8: made faithful).
-- **First, in Rrecreate** (attached): the branch `d221-cloud` holds two commits the PC couldn't check for memory:
-  D221's docs (the cloud workflow: decisions, playbook, design, hub) and `rrc progress` leaving out the mapping's
-  items in expanded memory (it stopped at "EMS#1+... has no linear address"). Check them as Rrecreate's
-  `CLAUDE.md` says (`cargo fmt --all --check`; `cargo clippy -p rrc --all-targets -- -D warnings`; `cargo test -p rrc
-  --lib`; `cargo test -p rrc --test hub`; then `rrc progress` on this port), fix what fails, fast-forward `main` to
-  it and push, check CI (`gh run list`), and build `rrc` from that `main` before the census.
+  setup, what it costs); the person's PC keeps their plays. No session talks to another: this file, `rrc status`, the
+  card and the journal (`work/`, committed with the port since Rrecreate D222) are the handover. One writer at a
+  time; pull before starting, push before stopping.
+- The first cloud session (2026-11-24): `tools/cloud-setup.sh` (it stopped at unzip's warning on the archive's
+  backslashes: fixed), `rrc analyze` (42 s), `rrc work --run` from an empty machine (the 107 recorded in 21 minutes,
+  counted in 16: every mapped field of every session matches), `rrc progress` (38 minutes, all 107, past the items in
+  expanded memory). Rrecreate's `d221-cloud` checked and put on its `main`; D222 (the card and the journal
+  committed: the PC's open card had stayed in that machine's `.rrc/`) and D223 (a `[[present]]` item through a
+  pointer) added. The PC's card (a weapon's picture past the hands) was taken again from this file and closed: its
+  note gone, every field matching. Done since: the corpse in a door's cell (`attack::door_side`, `+02858`
+  `corpse_out_of_door`, two unit tests on a made-up map: no session's kill is in a door's cell).
+- The recordings' `identity` lines differ from the PC's, the traces don't: Clockwork's source hash takes the
+  compiler's version (the cloud's rustc 1.97.0), so on the PC the next `rrc record`, or a play from a session's tick,
+  runs the sessions again.
+- `rrc suspects` has looked through no session's run on a new machine (its coverage is kept by the run's identity):
+  every `rrc work --run` counts all 107 (16 minutes) until `rrc suspects --unlooked` has run (a minute a session).
 
 ## The person's direction
 

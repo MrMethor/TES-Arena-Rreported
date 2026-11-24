@@ -49,6 +49,8 @@ pub struct Attack<'a> {
     pub interface_stale: &'a mut bool,
     /// `spell_timers`: a blow may end Sanctuary.
     pub timers: &'a mut [u8],
+    /// The level's map (`level_map_segment`'s): a corpse in a door's cell is moved out of it (+02858).
+    pub map: &'a [u16],
 }
 
 impl Attack<'_> {
@@ -241,8 +243,7 @@ impl Attack<'_> {
             let a = &mut self.actors[actor];
             a.state = 0xC5;
             a.frame = 0;
-            // ACD.EXE+02858: a corpse in a door's cell moves to its side.
-            unported("a corpse in a door's cell (ACD.EXE+02858), if it is in one");
+            door_side(a, self.map);
         }
         if target.flags & 0x80 != 0 && target.race != 0x17 && (target.max_hp as i16) > 0 {
             return;
@@ -379,6 +380,39 @@ fn share(x: i16) -> i16 {
     q as i16
 }
 
+/// ACD.EXE+02858: a corpse in a door's cell (its map word's high nibble 0Bh) is moved out of it, into the middle of
+/// the cell beside: along x if the cell of the row before (y - 1) isn't empty, else along y; from the cell's far half
+/// (`& 7Fh` 40h or more) to its start + C0h, the next cell's middle, else to its start - 40h, the one before's.
+pub(crate) fn door_side(actor: &mut Actor, map: &[u16]) {
+    // The cell's byte in the map's segment as +02858 makes it: y >> 7 the high byte, (x >> 7) × 2 the low.
+    let at = (actor.y >> 7 & 0xFF) << 8 | (actor.x >> 7).wrapping_mul(2) & 0xFF;
+    let Some(&word) = map.get(usize::from(at >> 1)) else {
+        unported(
+            "a corpse's cell past the map: the original reads on in its segment (ACD.EXE+0286E)",
+        );
+        return;
+    };
+    if word >> 12 != 0x0B {
+        return;
+    }
+    // The map's first row has no row before: the original reads the word at FFxxh in the map's segment.
+    let Some(&before) = map.get(usize::from(at.wrapping_sub(0x100) >> 1)) else {
+        unported(
+            "a door in the map's first row: the original reads past the map in its segment (ACD.EXE+02878)",
+        );
+        return;
+    };
+    let along = if before != 0 {
+        &mut actor.x
+    } else {
+        &mut actor.y
+    };
+    *along = match *along & 0x7F >= 0x40 {
+        true => (*along & 0xFF80).wrapping_add(0xC0),
+        false => (*along & 0xFF80).wrapping_sub(0x40),
+    };
+}
+
 /// A path the port doesn't have yet: the comparison shows where it matters.
 fn unported(what: &str) {
     rrc_runtime::note(what);
@@ -469,6 +503,7 @@ mod tests {
             status: &mut [],
             interface_stale: &mut false,
             timers: &mut [],
+            map: &[],
         }
         .attack(16);
         assert_eq!(played, [(9, 0x0D16)], "the hit's sound");
@@ -490,6 +525,79 @@ mod tests {
             effects[16].look, 0x85,
             "bloodexp.cfa's 5 frames, as the original's at tick 605"
         );
+    }
+
+    /// +02858 on a made-up map (no session's kill is in a door's cell): a door at column 4 of row 23, as the start
+    /// level's (B010h), the corpse in its far half along x and its near half along y.
+    #[test]
+    fn a_corpse_in_a_doors_cell_moves_into_the_cell_beside() {
+        let mut map = vec![0u16; 128 * 128];
+        map[23 * 128 + 4] = 0xB010;
+        let corpse = Actor {
+            x: 4 * 128 + 100,
+            y: 23 * 128 + 10,
+            ..Actor::default()
+        };
+        // The row before's cell empty: along y, from the near half to the middle of the cell before.
+        let mut a = corpse.clone();
+        door_side(&mut a, &map);
+        assert_eq!((a.x, a.y), (4 * 128 + 100, 22 * 128 + 64));
+        // A wall in the row before: along x, from the far half to the middle of the next cell.
+        map[22 * 128 + 4] = 0x0001;
+        let mut a = corpse.clone();
+        door_side(&mut a, &map);
+        assert_eq!((a.x, a.y), (5 * 128 + 64, 23 * 128 + 10));
+        // Not a door (a wall's high nibble 0): stays.
+        map[23 * 128 + 4] = 0x0010;
+        let mut a = corpse.clone();
+        door_side(&mut a, &map);
+        assert_eq!((a.x, a.y), (corpse.x, corpse.y));
+    }
+
+    /// The kill of a creature with an actor (flags 1000h) runs +02858 after marking it dead.
+    #[test]
+    fn a_kill_in_a_doors_cell_moves_the_corpse() {
+        let mut map = vec![0u16; 128 * 128];
+        map[23 * 128 + 4] = 0xB010;
+        let mut creatures = vec![
+            Creature::default(),
+            Creature {
+                flags: 0x1000,
+                items: vec![Item::default(); 40],
+                ..Creature::default()
+            },
+        ];
+        let mut actors = vec![Actor::default(); 23];
+        actors[16] = Actor {
+            x: 4 * 128 + 20,
+            y: 23 * 128 + 70,
+            data: 1054,
+            state: 0xC0,
+            ..Actor::default()
+        };
+        let (mut player, mut flags, mut cooldown) = (Creature::default(), 0, 0);
+        let (mut effects, mut random, mut played) = (Vec::new(), Random::default(), Vec::new());
+        Attack {
+            player: &mut player,
+            player_flags: &mut flags,
+            creatures: &mut creatures,
+            actors: &mut actors,
+            hit_effects: &mut effects,
+            random: &mut random,
+            attack_cooldown: &mut cooldown,
+            weapon_type: 9,
+            week_bonus: 0,
+            flats: (28, b""),
+            played: &mut played,
+            cell: 0,
+            status: &mut [],
+            interface_stale: &mut false,
+            timers: &mut [],
+            map: &map,
+        }
+        .kill(1, 16);
+        let a = &actors[16];
+        assert_eq!((a.state, a.x, a.y), (0xC5, 4 * 128 + 20, 23 * 128 + 192));
     }
 
     #[test]

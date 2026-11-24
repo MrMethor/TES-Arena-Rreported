@@ -274,6 +274,7 @@ impl Fighter<'_> {
             status: &mut *self.status,
             interface_stale: &mut *self.interface_stale,
             timers: &mut *self.timers,
+            map: &*self.map,
         }
     }
 

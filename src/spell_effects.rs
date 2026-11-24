@@ -686,6 +686,7 @@ impl Arena {
             status: &mut self.spells.status,
             interface_stale: &mut self.interface.stale,
             timers: &mut self.spells.timers,
+            map: self.map.as_deref().unwrap_or(&[]),
         }
         .kill(defender, actor);
         self.harm_played = played;

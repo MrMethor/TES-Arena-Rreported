@@ -1,0 +1,31 @@
+{"t":1795554870,"cmd":"game","ok":true}
+{"t":1795555023,"cmd":"analyze","ok":true}
+{"t":1795555034,"cmd":"hooks","ok":true}
+{"t":1795555041,"cmd":"check","ok":true}
+{"t":1795555057,"cmd":"show","args":["--help"],"ok":false}
+{"t":1795555065,"cmd":"show","args":["ACD.EXE+02858","--c"],"ok":true}
+{"t":1795555070,"cmd":"show","args":["ACD.EXE+02858","--asm"],"ok":true}
+{"t":1795555106,"cmd":"show","args":["ACD.EXE+2B0B0","--asm"],"ok":true}
+{"t":1795555109,"cmd":"show","args":["ACD.EXE+02858"],"ok":true}
+{"t":1795555112,"cmd":"show","args":["ACD.EXE+2B106","--asm"],"ok":true}
+{"t":1795557252,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795557262,"cmd":"work","args":["--lines","64"],"ok":true}
+{"t":1795557266,"cmd":"work","ok":true}
+{"t":1795557266,"cmd":"work","args":["done","--help"],"ok":false}
+{"t":1795557629,"cmd":"work","args":["--lines","64"],"ok":true}
+{"t":1795557637,"cmd":"work","args":["take","a bow's, a spell's or no weapon's picture (+03B96, +03BA6)","--question","what +03C11 draws for weapon_kind FFh at frame 1Eh, a bow, a spell (the card the PC session left open, taken again from notes/handoff.md: its card stayed in that machine's .rrc)","--route","the code read and a-26's view buffer watched whole at tick 30, on the PC","--other","a session that readies a bow"],"ok":true,"sourced":4}
+{"t":1795557637,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a bow's, a spell's or no weapon's picture (+03B96, +03BA6)","end":"a bow's, a spell's or no weapon's picture (+03B96, +03BA6): 0 commands over 0 min (compare 0, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795558264,"cmd":"peek","args":["a-26","--tick","29","level_map_segment"],"ok":true}
+{"t":1795558275,"cmd":"peek","args":["a-26","--tick","29","actors"],"ok":true}
+{"t":1795558277,"cmd":"peek","args":["a-26","--tick","30","actors"],"ok":true}
+{"t":1795558282,"cmd":"peek","args":["a-26","--tick","30","actors"],"ok":true}
+{"t":1795559909,"cmd":"progress","ok":true}
+{"t":1795560064,"cmd":"show","args":["ACD.EXE+22C81","--c"],"ok":true}
+{"t":1795560067,"cmd":"show","args":["ACD.EXE+22C81","--asm"],"ok":true}
+{"t":1795560079,"cmd":"show","args":["DS:43C0"],"ok":true}
+{"t":1795560082,"cmd":"show","args":["ACD.EXE+22B31","--asm"],"ok":true}
+{"t":1795560082,"cmd":"show","args":["ACD.EXE+22D68","--asm"],"ok":true}
+{"t":1795560213,"cmd":"show","args":["ACD.EXE+220CD","--asm"],"ok":true}
+{"t":1795561023,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795561039,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a corpse in a door's cell (ACD.EXE+02858), if it is in one","end":"a corpse in a door's cell (ACD.EXE+02858), if it is in one: 11 commands over 56 min (compare 0, code 6, sources 0, files 0, runs 3); bugs of the original met: none"}
+{"t":1795561039,"cmd":"name","args":["ACD.EXE+02858","corpse_out_of_door","--evidence","code: the cell of [si] and [si+4] in level_map_segment's map, high nibble 0Bh: x or y (by the row before's word) to the next cell's middle (+C0h from the far half) or the one before's (-40h); called by the kill +2B190 with SI the actor after its state C5h; port attack::door_side, unit tests (no session's kill is in a door's cell)","--confidence","0.8"],"ok":true}
