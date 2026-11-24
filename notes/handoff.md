@@ -32,8 +32,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   start - 40h. Port it in `attack.rs` (the kill, where the note is) with the map given to `Attack` (its three
   builders: `combat.rs`, `spell_effects.rs`, the test), and a unit test on a made-up map with a door, since no
   session's kill happens in a door's cell (rule 8: made faithful).
-- A toolkit gap: `rrc progress` stops at the mapping's items in expanded memory ("EMS#1+... has no linear
-  address"); the fix (skip them: they are in none of the data it measures) is being pushed to Rrecreate.
+- **First, in Rrecreate** (attached): the branch `d221-cloud` holds two commits the PC couldn't check for memory:
+  D221's docs (the cloud workflow: decisions, playbook, design, hub) and `rrc progress` leaving out the mapping's
+  items in expanded memory (it stopped at "EMS#1+... has no linear address"). Check them as Rrecreate's
+  `CLAUDE.md` says (`cargo fmt --all --check`; `cargo clippy -p rrc --all-targets -- -D warnings`; `cargo test -p rrc
+  --lib`; `cargo test -p rrc --test hub`; then `rrc progress` on this port), fix what fails, fast-forward `main` to
+  it and push, check CI (`gh run list`), and build `rrc` from that `main` before the census.
 
 ## The person's direction
 
