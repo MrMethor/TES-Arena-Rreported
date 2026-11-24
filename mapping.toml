@@ -813,6 +813,11 @@ at = "bar_pointer_shown"
 field = "dissolve_seed"
 at = "dissolve_seed"
 
+[[present]]
+field = "sky_block"
+via = "sky_colour_segment"
+type = "u8[792]"
+
 [[map]]
 field = "message.timer"
 at = "message_timer"

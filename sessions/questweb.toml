@@ -8,7 +8,7 @@ tick = 60
 cycle = 7172024816
 
 [trace]
-hash = "ed7e61a70dc82b6a4c5c5df30775ad48ee3163ff4fe9c558d57d886de7229437"
+hash = "efb328f93a418374abc488481365b88f4ab7f3dfef1193d5ddfe5c0525ad3a9d"
 run = "74c793df0879bae7be0d3cac87f1cb27d32f411e2b9c949930d21ec00b9cbcfd"
 ticks = 65
 clockwork = "0.1.0"

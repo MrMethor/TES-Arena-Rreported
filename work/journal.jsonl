@@ -29,3 +29,50 @@
 {"t":1795561023,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795561039,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a corpse in a door's cell (ACD.EXE+02858), if it is in one","end":"a corpse in a door's cell (ACD.EXE+02858), if it is in one: 11 commands over 56 min (compare 0, code 6, sources 0, files 0, runs 3); bugs of the original met: none"}
 {"t":1795561039,"cmd":"name","args":["ACD.EXE+02858","corpse_out_of_door","--evidence","code: the cell of [si] and [si+4] in level_map_segment's map, high nibble 0Bh: x or y (by the row before's word) to the next cell's middle (+C0h from the far half) or the one before's (-40h); called by the kill +2B190 with SI the actor after its state C5h; port attack::door_side, unit tests (no session's kill is in a door's cell)","--confidence","0.8"],"ok":true}
+{"t":1795561068,"cmd":"check","ok":true}
+{"t":1795561174,"cmd":"data","args":["DS:43C0","sky_colour_segment","--type","segment","--size","2","--evidence","+22B6D allocates 318h bytes (+051E2) at the game's start and keeps the segment here; +22D68 reads the sky's colour file into it (+07530) and copies its first 18h bytes to +300h; +22C81 and +22DA7 set the palette's colours 1 to 8 from it at DS:3C8B","--confidence","0.8"],"ok":true}
+{"t":1795561181,"cmd":"check","ok":true}
+{"t":1795561215,"cmd":"compare","args":["crypt","--transplant","1","--notes"],"ok":true,"session":"crypt","end":"match"}
+{"t":1795561238,"cmd":"show","args":["ACD.EXE+0E5C9"],"ok":true}
+{"t":1795561238,"cmd":"show","args":["ACD.EXE+0E5C9","--c"],"ok":true}
+{"t":1795561248,"cmd":"show","args":["DS:D8A0","--texts","4"],"ok":true}
+{"t":1795561248,"cmd":"show","args":["DS:D88C","--texts","4"],"ok":true}
+{"t":1795561248,"cmd":"show","args":["DS:C8F3"],"ok":true}
+{"t":1795561248,"cmd":"show","args":["ACD.EXE+0E77A","--c"],"ok":true}
+{"t":1795561269,"cmd":"show","args":["ACD.EXE+0E77A","--c"],"ok":true}
+{"t":1795561306,"cmd":"show","args":["ACD.EXE+0E37F"],"ok":true}
+{"t":1795561306,"cmd":"show","args":["ACD.EXE+0E37F","--c"],"ok":true}
+{"t":1795561312,"cmd":"show","args":["ACD.EXE+0E37F","--asm"],"ok":true}
+{"t":1795561335,"cmd":"show","args":["ACD.EXE+0C1E0","--asm"],"ok":true}
+{"t":1795561340,"cmd":"show","args":["ACD.EXE+0C2CE","--asm"],"ok":true}
+{"t":1795561340,"cmd":"show","args":["ACD.EXE+0C2CE","--listing"],"ok":true}
+{"t":1795561349,"cmd":"show","args":["DS:CD97"],"ok":true}
+{"t":1795561354,"cmd":"show","args":["ACD.EXE+0C0F1","--asm"],"ok":true}
+{"t":1795561374,"cmd":"show","args":["DS:A6A0"],"ok":true}
+{"t":1795561374,"cmd":"show","args":["DS:A600"],"ok":true}
+{"t":1795561388,"cmd":"peek","args":["jobdone","--tick","26","DS:A680","--len","64"],"ok":true}
+{"t":1795561421,"cmd":"peek","args":["jobdone","--tick","26","DS:A5A0","--len","256"],"ok":true}
+{"t":1795561421,"cmd":"show","args":["ACD.EXE+4609E"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A400"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A480"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A500"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A560"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A5A0"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A5E0"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A620"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A660"],"ok":true}
+{"t":1795561432,"cmd":"show","args":["DS:A680"],"ok":true}
+{"t":1795561433,"cmd":"show","args":["DS:A690"],"ok":true}
+{"t":1795561433,"cmd":"show","args":["DS:A69A"],"ok":true}
+{"t":1795561433,"cmd":"show","args":["DS:A69C"],"ok":true}
+{"t":1795561442,"cmd":"show","args":["ACD.EXE+01246","--asm"],"ok":true}
+{"t":1795561442,"cmd":"show","args":["ACD.EXE+23040","--asm"],"ok":true}
+{"t":1795561442,"cmd":"show","args":["DS:A5A0","--bytes","256"],"ok":true}
+{"t":1795561496,"cmd":"show","args":["ACD.EXE+0C2CE","--listing"],"ok":true}
+{"t":1795561496,"cmd":"show","args":["ACD.EXE+0C2CE","--listing"],"ok":true}
+{"t":1795561504,"cmd":"show","args":["ACD.EXE+0C2CE","--listing"],"ok":true}
+{"t":1795561504,"cmd":"show","args":["ACD.EXE+0C2CE","--listing"],"ok":true}
+{"t":1795561538,"cmd":"show","args":["ACD.EXE+0C539","--listing"],"ok":true}
+{"t":1795561538,"cmd":"show","args":["ACD.EXE+0C539","--listing"],"ok":true}
+{"t":1795562170,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795562191,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the sky's colours set before their file is read (DS:43C0's block as it was)","end":"the sky's colours set before their file is read (DS:43C0's block as it was): 44 commands over 18 min (compare 1, code 39, sources 0, files 0, runs 2); bugs of the original met: none"}

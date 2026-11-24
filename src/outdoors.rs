@@ -65,7 +65,7 @@ impl Arena {
         let step = if t > 0x100 && t < 0x300 { ((t - 0x100) >> 1) * 3 } else { 0 };
         if self.town.sky_step != step {
             self.town.sky_step = step;
-            self.sky_colours_drawn();
+            self.sky_colours_drawn(false);
         }
         if !(0x100..=0x300).contains(&t) {
             self.flags.world &= 0x7FFF;
@@ -239,16 +239,13 @@ impl Arena {
             return;
         }
         self.town.sky_file = file;
-        self.sky_colours_drawn();
+        self.sky_colours_drawn(true);
     }
 
-    /// The sky's colours given to the presentation: the file read last, from the step.
-    fn sky_colours_drawn(&mut self) {
-        if matches!(self.town.sky_file, 0 | 0xFFFF) {
-            unported("the sky's colours set before their file is read (DS:43C0's block as it was)");
-            return;
-        }
-        let file = crate::texts::name(program().bytes(DS + u32::from(self.town.sky_file), 13));
+    /// The sky's colours given to the presentation, from the step: from DS:43C0's block as it is (`+22C81`, also
+    /// before the place's file is read, DS:3C85 0 or FFFFh), or with the file `+22D68` reads into it first.
+    fn sky_colours_drawn(&mut self, read: bool) {
+        let file = read.then(|| crate::texts::name(program().bytes(DS + u32::from(self.town.sky_file), 13)));
         self.drawn.push(crate::drawn::Drawn::SkyColours { file, at: self.town.sky_step });
     }
 

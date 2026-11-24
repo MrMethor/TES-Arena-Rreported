@@ -167,9 +167,10 @@ pub enum Drawn {
     /// negative, 13Eh less the width rounded down to even where it would reach 140h), in CEh a column right, then in
     /// DFh.
     PlaceName { text: Vec<u8>, x: u16, y: u16 },
-    /// The sky's eight colours outdoors (`+22C81`, `+22D68`: `+09B52` from 1): the colour file's (`+07530` read)
-    /// 24 bytes from `at` (its first 24 again past its end).
-    SkyColours { file: String, at: u16 },
+    /// The sky's eight colours outdoors (`+22C81`, `+22D68`: `+09B52` from 1): DS:43C0's block's 24 bytes from `at`;
+    /// with `file`, the colour file read into the block first (`+22D68`: `+07530`, then its first 24 again past its
+    /// end). Without, the block as it is: the file read last, whatever DS:3C85 says since.
+    SkyColours { file: Option<String>, at: u16 },
     /// One of the palette's colours set (`+09B52` with CX 1).
     Colour { index: u8, rgb: [u8; 3] },
     /// The arrows (`+12C35`: `updown.img` read whole into DS:902E's segment at 67B9h; `+12C94` puts its first 8 by

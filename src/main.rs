@@ -3558,6 +3558,9 @@ struct Screen {
     bar_kept: Option<choice::Kept>,
     /// The sky's objects (`sky::Sky`), read at the first outdoor pass.
     sky: Option<sky::Sky>,
+    /// DS:43C0's block (318h bytes, allocated at the game's start, `+22B6D`): the sky's colour file read last, as
+    /// `interface::sky_table` makes it; given (`sky_block`), else none until a file is read into it.
+    sky_block: Option<Vec<u8>>,
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
@@ -3633,6 +3636,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             .ok_or("text_blink: not a number")? as u16;
         // Not given (a start folder from before it was): the program's initial value.
         self.dissolve_seed = own["dissolve_seed"].as_u64().map(|s| s as u16);
+        // Null before the game's start allocates it.
+        self.sky_block = bytes(&own["sky_block"]);
         self.near_depth = own["near_face_depth"]
             .as_i64()
             .ok_or("near_face_depth: not a number")? as i16;
@@ -3901,8 +3906,9 @@ impl Screen {
             let day = scene.sky_state.2;
             self.sky.get_or_insert_with(sky::Sky::load).frames_for(day);
         }
+        // DS:43C0's block: the file DS:3C85 names, read into it as it changed; before one is, the block as it is.
         let sky_table = match scene.sky_file {
-            (0 | 0xFFFF, _) => None,
+            (0 | 0xFFFF, at) => self.sky_block.clone().map(|block| (block, usize::from(at))),
             (file, at) => {
                 let name = texts::name(rrc_runtime::original::program().bytes(0x3BA00 + u32::from(file), 13));
                 Some((interface::sky_table(&name), usize::from(at)))
@@ -4743,7 +4749,17 @@ impl Screen {
             }
             Drawn::Figure(f) => interface::figure(&mut self.buffer, frame, f),
             Drawn::Palette(name) => interface::palette_file(frame, name),
-            Drawn::SkyColours { file, at } => interface::sky_colours(frame, file, *at),
+            Drawn::SkyColours { file, at } => {
+                if let Some(file) = file {
+                    self.sky_block = Some(interface::sky_table(file));
+                }
+                match &self.sky_block {
+                    Some(block) => interface::sky_colours(frame, block, *at),
+                    None => crate::unported(
+                        "the sky's colours from DS:43C0's block before a file is read into it: what the heap held",
+                    ),
+                }
+            }
             Drawn::Colour { index, rgb } => {
                 let at = usize::from(*index) * 3;
                 if let Some(to) = frame.palette.get_mut(at..at + 3) {

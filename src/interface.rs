@@ -1256,10 +1256,9 @@ pub fn palette_file(frame: &mut rrc_runtime::present::Frame, name: &str) {
 
 /// `+22D68`'s table (the colour file read by `+07530`, as `palette_file` takes it, its first 24 bytes again at 300h)
 /// and `+09B52` from it: the palette's colours 1 to 8 its 24 bytes from `at`.
-pub fn sky_colours(frame: &mut rrc_runtime::present::Frame, name: &str, at: u16) {
-    let table = sky_table(name);
+pub fn sky_colours(frame: &mut rrc_runtime::present::Frame, block: &[u8], at: u16) {
     let at = usize::from(at);
-    if let (Some(from), Some(to)) = (table.get(at..at + 24), frame.palette.get_mut(3..27)) {
+    if let (Some(from), Some(to)) = (block.get(at..at + 24), frame.palette.get_mut(3..27)) {
         to.copy_from_slice(from);
     }
 }
