@@ -1253,6 +1253,7 @@ impl Arena {
             frames: self.clock.frames as u8,
             counts: &level.flat_frames.0,
             memory: Some(&memory),
+            province: self.location.province,
         });
         let door = |i: usize| self.view.door.get(i).copied().unwrap_or(0);
         let click = |i: usize| self.view.click.get(i).copied().unwrap_or(0);
@@ -3032,6 +3033,8 @@ struct Scene<'a> {
     level: &'a Level,
     /// The town's climate's row and its weather: the people's pictures (`+017F9`).
     people: (u16, u8),
+    /// `location_province` (DS:0A46): the citizens' skin (`+29439`).
+    province: u8,
     sight: &'a Sight,
     flags: &'a Flags,
     camera: view::Camera,
@@ -3276,6 +3279,7 @@ fn listed<'a>(shown: &Shown, picture: Option<&'a [u8]>) -> view::Listed<'a> {
         picture,
         address: record_address(shown),
         angle: r.angle,
+        data: r.data,
         same_as: None,
     }
 }
@@ -3363,6 +3367,7 @@ impl rrc_runtime::present::Shows for Arena {
                 None => self.map2.as_deref().unwrap_or(&[]),
             },
             people: (self.town.climate_row, self.town.weather),
+            province: self.location.province,
             // While the sheet or a level-up shows, the level is written away (+0A611): the view its opening pass drew had it.
             map: as_seen(
                 match (&self.sheet, &self.level_up, &self.world_map) {
@@ -4128,6 +4133,7 @@ impl Screen {
             frames: scene.view_frames,
             counts: &level.flat_frames.0,
             memory: None,
+            province: scene.province,
         });
         if planes.floor_half(walk.painter.buffer, background) {
             walk.floor();

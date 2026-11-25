@@ -1,9 +1,9 @@
 {
-  "item": "the wilderness left: DS:C2B5 copied to DS:3895 (ACD.EXE+21C8C)",
-  "question": "What does +21C8C copy as the wilderness is left, and who reads DS:3895?",
-  "route": "Read +21C8C and DS:3895's readers; port the copy into the state that keeps it (map or carry it if read)",
-  "other": "Leave it noted (rejected: it runs in 2 sessions)",
+  "item": "rumors' frame at tick 3: a citizen's hood's colour",
+  "question": "Why is a citizen's hood grey in the original and red in the port?",
+  "route": "rrc compare rumors --transplant 1: the differing pixel's writer (the picture's colour remap by the citizen), read that code and the port's",
+  "other": "Feed the colours from the original (rejected: a played port has none)",
   "budget": 6,
-  "taken": 487,
-  "t": 1795629524
+  "taken": 496,
+  "t": 1795630416
 }

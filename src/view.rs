@@ -1252,6 +1252,56 @@ fn sprite_put(
     }
 }
 
+/// The first of the enemies' actors' records (DS:0C57): the citizens' are before it.
+const ENEMY_RECORDS: u16 = 0x0C57;
+
+/// `+29324` and `+29439`, a citizen's light (DS:4A30's 512 bytes): the light table copied twice (unlit, two of 0 to
+/// FFh); for each of the seed's 16 bits, rotated in from the top, that is set, the 10 colours from DS:7D10's entry of
+/// the bit (by its place) taken from the second copy at DS:7D10's entry of the seed's low four bits (but colour 80h
+/// when those are 0Bh); then the 10 skin colours DS:7D20 lists taken from the second copy at 134h (province 3), 174h
+/// (7), 1C0h (4) or 194h (the others but 0, 2, 5 and 6, which keep theirs). The first 256 are the light it is drawn
+/// through.
+pub fn citizen_light(light: Option<&[u8]>, seed: u16, province: u8) -> Vec<u8> {
+    let program = rrc_runtime::original::program();
+    let mut t = vec![0u8; 0x200];
+    for i in 0..0x100 {
+        let v = light.map_or(i as u8, |l| l.get(i).copied().unwrap_or(0));
+        (t[i], t[0x100 + i]) = (v, v);
+    }
+    let starts = program.bytes(CITIZEN_RAMPS, 16);
+    let mut dx = seed;
+    for &start in starts {
+        dx = dx.rotate_left(1);
+        if dx & 1 == 0 || (start == 0x80 && dx & 0x0F == 0x0B) {
+            continue;
+        }
+        let from = 0x100 + usize::from(starts[usize::from(dx & 0x0F)]);
+        for k in 0..10 {
+            t[usize::from(start) + k] = t[from + k];
+        }
+    }
+    let skin: Option<u16> = match province {
+        0 | 2 | 5 | 6 => None,
+        7 => Some(0x174),
+        3 => Some(0x134),
+        4 => Some(0x1C0),
+        _ => Some(0x194),
+    };
+    if let Some(from) = skin {
+        for (k, &to) in program.bytes(CITIZEN_SKIN, 10).iter().enumerate() {
+            // `inc bl`: the place's low byte steps.
+            let at = (from & 0xFF00) | u16::from((from as u8).wrapping_add(k as u8));
+            t[usize::from(to)] = t[usize::from(at) & 0x1FF];
+        }
+    }
+    t.truncate(0x100);
+    t
+}
+
+/// DS:7D10: the 16 colours a citizen's ramps of 10 start at; DS:7D20: its 10 skin colours.
+const CITIZEN_RAMPS: u32 = 0x3BA00 + 0x7D10;
+const CITIZEN_SKIN: u32 = 0x3BA00 + 0x7D20;
+
 /// `+05B65`: a CFA's frame unpacked into DS:BA54's buffer, `total` bytes (its rows' bytes × its height, a
 /// 16-bit product): counted runs (`rrc_runtime::codecs::rle`; a byte under 80h, that many + 1 bytes copied,
 /// `+07706`; else (& 7Fh) + 1 of the next, `+077CC`). A run past `total` would go on through 64K (+05B8F); no
@@ -1316,6 +1366,8 @@ pub struct Sprites<'a> {
     /// The data segment from DS:BB08 as the game keeps it (`Arena::game_block`), made when a word of it is asked
     /// for (`+0C2AA`'s moves: quirk `renderer_moves_by_record`).
     pub memory: Option<&'a dyn Fn() -> Vec<u8>>,
+    /// `location_province` (DS:0A46): the citizens' skin (`+29439`).
+    pub province: u8,
 }
 
 /// A record in the renderer's lists (DS:D330's by map column, `+0FE58`): the cell it was put in, and what
@@ -1339,6 +1391,8 @@ pub struct Listed<'a> {
     /// it by words found by the one, quirk `renderer_moves_by_record`, where the other was meant.
     pub address: u16,
     pub angle: u16,
+    /// +12h: an actor's `data`, a citizen's seed (its colours, `+29324`).
+    pub data: u16,
     /// An earlier listing of the same record (a missile listed as it is thrown and again as it flies): the renderer
     /// writes the record itself, so this one finds what that one wrote.
     pub same_as: Option<usize>,
@@ -2490,6 +2544,13 @@ impl<'a, 'b> Walk<'a, 'b> {
             let level = usize::from(self.eye.lights.plain(x, y));
             lights.get(level * 256..level * 256 + 256)
         };
+        // +0C6AF: `+0A8EF` runs the hook world_setup puts at DS:CD5A (`+292D8`): a citizen's record (an actor's before
+        // the enemies' at DS:0C57, in a state from C0h) is drawn through the light remade by its seed (+12h & 7FFFh).
+        let citizen = (l.state & 0xC0 == 0xC0 && l.address < ENEMY_RECORDS).then(|| {
+            let province = self.sprites.as_ref().map_or(0, |s| s.province);
+            citizen_light(light, l.data & 0x7FFF, province)
+        });
+        let light = citizen.as_deref().or(light);
         // +078A8: with fewer than 8 bits, its colours through the light (CS:781E), or its colours unlit.
         let table: Option<Vec<u8>> = if bits == 8 {
             light.map(<[u8]>::to_vec)
