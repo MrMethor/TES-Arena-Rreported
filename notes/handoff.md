@@ -44,11 +44,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   guild's potions; left: the guild's magic items (their names by hand through `+27D20`'s handlers, DS:7056) and the
   tavern's room (`+1DA8E` makes the keeper's name twice, the second with what the first left in AL and EBX: read a
   run before porting it).
-- Next by the frames: the editor's cursor at a question's first tick (potion's 32, room's 23: 7 pixels at (34, 155)):
-  `text_blink` (DS:A84C) goes 40CBh to 4402h in that pass, 823 polls of the editor's wait, each a step of the blink;
-  the port's count of polls there sets its phase. Then the cap's texture past the level's (dungeon's tick 209:
-  `+0B2E5` maps no context past DS:9032's count, so the frame keeps the context the view mapped last, flats' pictures
-  among them), and the town's light (jobdone's tick 26: the walls darker in the port).
+- Then, by the work list (each counted over all 107, every field matching, frames differing in 34): the cap's
+  texture past the level's (the page frame's EMS context kept, `view::Painter::mapped`; `notes/view.md`, "The page
+  frame's context"); the creatures' DFAs no file has (their `flat_frames` byte read by nothing: changes nothing); a
+  town's snow (`+11EE9` reads the weather and its flats' kinds past the map: quirk `snow_flats_read_past_the_map`,
+  `town_flat_kinds` named and mapped); a level's setup marking the enemies as monsters' (`+1A452`, `+25CA0`); a
+  tavern's visit clearing the rooms' files past their time (`+1D9F1`); a door's entry in the town's lists (the block's
+  first when not found, not DS:0000; quirk `door_past_its_list_count`). 65 bugs registered; 28 items left.
+- Next: the work list's top (`rrc work`): a load's rest (`+2631B`), `+04EFD` after a cinematic, the template codes'
+  texts (`+2DE8F`, `+2E211`), the EMS list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`). By the
+  frames: the editor's cursor at a question's first tick (potion's 32, room's 23: `text_blink`'s 823 polls), and the
+  town's light (jobdone's tick 26: the walls darker in the port).
 - The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is
   `arena.exe` alone (Rrecreate D226, the person's): it finds the game, unpacks ACD.EXE itself and starts from
   power-on by `standalone.json`, which `rrc standalone` writes again whenever the mapping changes (`rrc check`
