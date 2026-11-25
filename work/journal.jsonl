@@ -453,3 +453,4 @@
 {"t":1795626752,"cmd":"show","args":["ACD.EXE+2EB3C","--asm"],"ok":true}
 {"t":1795626765,"cmd":"show","args":["ACD.EXE+2DE41","--asm"],"ok":true}
 {"t":1795626783,"cmd":"show","args":["4BA0:3261","--texts","16"],"ok":true}
+{"t":1795627485,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
