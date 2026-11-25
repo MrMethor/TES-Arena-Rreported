@@ -143,8 +143,13 @@ fn find_door(list: &[[u8; 4]], count: u16, door: u16) -> Option<[u8; 4]> {
 /// `find_door`'s entry as the original reads it, its list reached through its far pointer (`lds si,[1AB5h]`, 1008h,
 /// 1004h: one block, the taverns' list at its start, the temples' at +100h, the stores' at +180h): with no entries
 /// the list's first (`jcxz`); not found SI 0, so the block's first four bytes, the taverns' first entry (buy's block:
-/// 6B25h:0000, the stores' at 6B25h:0180).
+/// 6B25h:0000, the stores' at 6B25h:0180). Only the first `count` entries are searched, though the list holds every
+/// door found (quirk `door_past_its_list_count`; fixed, all of them).
 pub(crate) fn door_entry(lists: &crate::places::TownLists, list: &[[u8; 4]], count: u16, door: u16) -> [u8; 4] {
+    let count = match rrc_runtime::keeps("door_past_its_list_count") {
+        true => count,
+        false => list.len() as u16,
+    };
     if count == 0 {
         return list.first().copied().unwrap_or_default();
     }

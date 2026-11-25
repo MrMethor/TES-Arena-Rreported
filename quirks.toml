@@ -111,6 +111,13 @@ shown = "door tick 13: actors[0].angle"
 provenance = "agent"
 
 [[quirk]]
+name = "door_past_its_list_count"
+at = "ACD.EXE+157F1"
+what = "+157F1 looks a door up among only the first count entries of its town's list (taverns, stores, temples: the count the blocks' MIF headers give, capped by the doors found, +15803), though the list holds every door found: a door past the count isn't found, SI is 0, and the caller reads the entry at the lists' block's start, the first tavern's: that tavern's place seeds a store's stock (+214E2), and its draws make the store's, its keeper's or the tavern's name"
+fix = "The door looked up among every door the list holds, so its own entry's place and draws are used"
+provenance = "agent"
+
+[[quirk]]
 name = "editor_insert_keeps_zero"
 at = "ACD.EXE+0A08A"
 what = "the text editor's insert moves the text back to front (std, rep movsb) but not the zero after it: the byte after the text ends it then"
