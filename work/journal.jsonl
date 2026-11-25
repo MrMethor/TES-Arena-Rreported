@@ -326,3 +326,6 @@
 {"t":1795616345,"cmd":"compare","args":["dungeon","--frames-only"],"ok":false}
 {"t":1795616347,"cmd":"compare","args":["dungeon"],"ok":false}
 {"t":1795616363,"cmd":"compare","args":["dungeon","--transplant","1"],"ok":true,"session":"dungeon","end":"match"}
+{"t":1795617123,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795617130,"cmd":"work","args":["done"],"ok":false}
+{"t":1795617132,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a cap's texture past the level's","end":"a cap's texture past the level's: 17 commands over 17 min (compare 3, code 8, sources 0, files 0, runs 4); bugs of the original met: none"}

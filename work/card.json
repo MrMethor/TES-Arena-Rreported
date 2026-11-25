@@ -1,9 +1,0 @@
-{
-  "item": "a cap's texture past the level's",
-  "question": "What does the original draw for a box cap whose texture is past the level's pages, and where does it come from?",
-  "route": "Find in dungeon's run at tick 209 the cap's texture number, DS:9032's count and the EMS context mapped then (DS:8FA8): +05C8A maps nothing past the count, so the cap is drawn from the context the view mapped last; port that context tracking and its memory",
-  "other": "Feed the page frame's bytes from the original's run (rejected: a played port has no original)",
-  "budget": 6,
-  "taken": 313,
-  "t": 1795616081
-}
