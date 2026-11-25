@@ -1,0 +1,114 @@
+# The releases
+
+How the port is given to the person: two Windows x64 packages, built by one script (`tools/package-windows.sh`) and
+published by one workflow (`.github/workflows/windows-release.yml`). Rrecreate's playbook says the same in general
+("Giving the person the port"); this note is Arena's.
+
+## The two packages
+
+| Package | What it is for | What it holds |
+|---|---|---|
+| `arena-port-REV-windows-x64.zip` | Playing the port | `arena.exe`, `README.txt`, `licences\` |
+| `arena-live-REV-windows-x64.zip` | The live comparison (Rrecreate M6.5): the person plays the original, the port is followed beside it | `bin\` (arena.exe, rrc.exe, clockwork.exe), `port\` (the port's books), `Live test (M6.5).bat`, `Resume a live test.bat`, `README.txt`, `licences\` |
+
+`REV` is this port's short commit and Rrecreate's: `arena-port-80a9311-rrecreate-ffbd1da`.
+
+### The port to play: `arena.exe` alone (Rrecreate D226, the person's)
+
+"A port means a standalone program that runs the Rust code and reads the assets from the original" (the person,
+2026-11-25). Nothing goes beside it: no rrc, no Clockwork, no scripts, no start folder. Started with no arguments it:
+
+1. finds the game's folder: `--game DIR`; else the one kept in `arena.toml` beside it; else its own folder or the
+   current one; else Steam's libraries (the registry's SteamPath and InstallPath, the default Program Files folders,
+   each library in `steamapps/libraryfolders.vdf`, two levels under `steamapps/common`); else it asks once on its
+   console. The folder found is written to `arena.toml` (delete it to choose again);
+2. checks the folder's ACD.EXE by its SHA-256 against the versions in `standalone.json` (CD 1.07, Steam's): another
+   version is refused, never guessed;
+3. unpacks ACD.EXE itself (the runtime's PKLITE 1.12 decompressor; its image is Clockwork's byte for byte);
+4. starts from power-on: `Arena::start()` with the program's initial data read from the image by `standalone.json`
+   (260 fields), the start-up's inputs in the image (the timer's count, the keyboard's arrays), and from the host the
+   rest (`Live::power_on`: the mouse driver as a reset leaves it, the command line from the book's arguments, Steam's
+   sound options `-Ssbpdig.adv ... -DMAM1`, the BIOS clock from the time of day);
+5. plays in a window with sound; the games saved go to `saves\` beside it, never the game's folder.
+
+What goes wrong stays on its console until Enter (a panic too). Options: `arena.exe play [--game DIR] [--no-sound |
+--sound-buffer FRAMES] [--fix NAME]... (a switch of quirks.toml) [--controls FILE]`, `arena.exe play --actions`.
+
+### The live comparison
+
+`Live test (M6.5).bat` finds the game (Steam's registry record of app 1812290, Steam's folder, its default; else
+asks), checks it with `rrc game` (kept in `port\rrc.local.toml`), then runs `rrc play live-YYYYMMDD-HHMM --ips
+16000000`: the original in Clockwork's window, the port followed beside it, what differs said on the console. rrc
+gives the port the program unpacked by Clockwork, cached once (Rrecreate D224); neither Rust nor Ghidra is needed.
+`port\rrc.toml`'s port command is rewritten from `cargo run ...` to `arena.exe` (the script refuses if that line
+changed). `Resume a live test.bat NAME` goes on with a play cut short (`rrc play NAME --resume`).
+
+**A play comes back as evidence:** the person copies `port\sessions\live-....session` and `.toml` into this
+repository's `sessions\`, commits and pushes them; the cloud session follows the play again and works from it.
+
+## Before a release
+
+- **The code is committed:** the script refuses changes in `src`, `Cargo.toml`, `Cargo.lock`, `standalone.json` or
+  `quirks.toml` (a release is of a commit).
+- **The book is current:** after a change to the mapping or the knowledge, `rrc standalone` writes `standalone.json`
+  again; `rrc check` (and so the commit hook) refuses it behind. A stale book starts the port with the wrong initial
+  data without saying so.
+- **The census holds:** `rrc work --run` at the commit, every session matching in every mapped field. Never commit
+  or edit the port while a census runs: it stops ("the port's code changed while it ran").
+- **Rrecreate's `main` is pushed:** the live package's rrc and Clockwork, and the runtime both are built on, come from
+  Rrecreate beside the port (the workflow clones its `main`).
+- **Nothing of the game:** no game file and nothing extracted from it (Rrecreate D33, D82): no `.rrc\`, no start
+  folder, no unpacked program, no cache. `standalone.json` holds names, offsets, types, the program's hash and the
+  arguments only; `port\` is `git archive` of committed books.
+- **Licences:** Rrecreate's MIT (the runtime and the platform in arena.exe, rrc), Nuked OPL3's LGPL 2.1 or later
+  (the OPL3 in arena.exe; its licence copied from the crate), and in the live package Clockwork's GPL 2.0.
+
+## Building one
+
+In a cloud session (`notes/cloud.md`), once: `rustup target add x86_64-pc-windows-gnu` and `apt-get install
+gcc-mingw-w64-x86-64 zip` (downloads: asked for first). Then `bash tools/package-windows.sh`: both zips in `dist/`
+(git-ignored), about 40 seconds with the builds warm.
+
+Checks before giving one:
+
+- `unzip -l` it: the play package is the five files above, nothing more.
+- `x86_64-w64-mingw32-objdump -p arena.exe | grep 'DLL Name'`: Windows' own DLLs only (DSOUND, GDI32, KERNEL32,
+  USER32, ...).
+- The standalone start on Linux, as on 2026-11-25: copy `target/release/arena` into an empty folder, run it under
+  `xvfb-run` with the game's folder on its standard input (it asks, then writes `arena.toml`), take screenshots with
+  `import -window root` after 6, 14 and 30 seconds: the intro's quote and the story's scroll.
+
+The session gives the zip to the person directly (the file sent in the chat).
+
+## Publishing one
+
+A GitHub release of this (private) repository: a pushed tag `windows-*` starts the workflow, which builds both
+packages from source on Ubuntu (Rrecreate's `main` cloned beside) and makes the release with both zips and notes.
+The cloud session's git proxy refuses pushing a tag (HTTP 403), and making the release from the session another way
+is not allowed: **the person pushes the tag** from their machine:
+
+```bash
+git fetch origin
+git tag windows-YYYY-MM-DD origin/master
+git push origin windows-YYYY-MM-DD
+```
+
+Run by hand (Actions, "Windows release", with a Rrecreate commit or branch), the workflow keeps the zips with the
+run instead of making a release. The repository and its releases stay private (RULES.md).
+
+## Known limits
+
+- Finding Steam on Windows (the registry, `libraryfolders.vdf`) was checked by reading only; on Linux the search and
+  the question were run.
+- `arena.exe` is a console program: its console opens beside the game's window (it asks there, and keeps errors).
+- `arena.toml` and `saves\` are written beside `arena.exe`: unzip it where the person can write (not Program Files).
+- The play package plays as far as the port goes (Rrecreate's hub, section 5; `rrc status`); where the port has
+  nothing yet, it says so on its console (`unported`).
+
+## How it came to this (2026-11-25)
+
+The first play package ran the port through `rrc start` from a script ("Play Arena.bat") and recorded the session
+`cell` first, minutes, only for its start-up's inputs. The person asked why a port records anything: D225 made the
+start from power-on need no recording. The person then said what a port is, a standalone program reading the
+original's files: D226 made the port unpack the program and start from its book itself, and the play package became
+`arena.exe` alone.

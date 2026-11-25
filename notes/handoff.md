@@ -49,13 +49,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   the port's count of polls there sets its phase. Then the cap's texture past the level's (dungeon's tick 209:
   `+0B2E5` maps no context past DS:9032's count, so the frame keeps the context the view mapped last, flats' pictures
   among them), and the town's light (jobdone's tick 26: the walls darker in the port).
-- The Windows packages (`tools/package-windows.sh`, `notes/cloud.md`): the port to play and the live comparison, built
-  here and sent to the person; a GitHub release waits on a pushed `windows-*` tag, which this session's git proxy
-  refuses (the person pushes it, and `.github/workflows/windows-release.yml` builds and publishes). At the person's
-  word the play package is `arena.exe` alone (Rrecreate D226): it finds the game, unpacks ACD.EXE itself (PKLITE)
-  and starts from power-on by `standalone.json`, which `rrc standalone` writes again whenever the mapping changes
-  (`rrc check` refuses it behind). `Live::power_on` gives, when no recording does, the mouse driver as a reset leaves
-  it and the book's command line (Steam's sound options).
+- The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is
+  `arena.exe` alone (Rrecreate D226, the person's): it finds the game, unpacks ACD.EXE itself and starts from
+  power-on by `standalone.json`, which `rrc standalone` writes again whenever the mapping changes (`rrc check`
+  refuses it behind). A GitHub release waits on a `windows-*` tag the person pushes.
 - The recordings' `identity` lines differ from the PC's, the traces don't: Clockwork's source hash takes the
   compiler's version (the cloud's rustc 1.97.0), so on the PC the next `rrc record`, or a play from a session's tick,
   runs the sessions again.

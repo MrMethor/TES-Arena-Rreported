@@ -49,18 +49,6 @@ The person's PC has 8 GB and is in use while the work runs; a cloud session (cla
 
 ## The Windows releases
 
-`bash tools/package-windows.sh` (after `rustup target add x86_64-pc-windows-gnu` and `apt-get install
-gcc-mingw-w64-x86-64 zip`: downloads, asked for first) builds into `dist/` (git-ignored) the port's two Windows
-packages of the commits as they are. `arena-port-...zip` is the port to play: `arena.exe` alone, with a README and
-the licences (Rrecreate D226, the person's: a port is the program alone, reading the game's files). Started, it finds
-the game where Steam put it (or asks once, kept in `arena.toml` beside it), checks ACD.EXE is CD 1.07's, unpacks it
-itself and plays from power-on by its book, `standalone.json` (`rrc standalone` writes it again when the mapping
-changes; `rrc check` refuses it behind). `arena-live-...zip` is the live comparison ("Live test (M6.5).bat", as
-`play-live.cmd`): `bin\` (arena.exe, rrc.exe, clockwork.exe) and `port\` (the port's books, its `rrc.toml` running
-`bin\arena.exe`), with neither Rust nor Ghidra needed (Rrecreate D224). Nothing of the game is in either. A play
-recorded with the live package is in its `port\sessions\`: copy it into this repository's `sessions\` and push it.
-
-A release on GitHub: push a tag `windows-*` (`git tag windows-YYYY-MM-DD && git push origin windows-YYYY-MM-DD`);
-`.github/workflows/windows-release.yml` builds both packages from source with this script (Rrecreate's `main`
-cloned beside) and publishes them as that tag's release. Run by hand (workflow_dispatch, a Rrecreate commit to
-choose), it keeps them with the run instead.
+`notes/releases.md`: the two packages (`arena.exe` alone to play, and the live comparison), what must hold before
+one, how it is built here (`bash tools/package-windows.sh`) and checked, and how it is published (a `windows-*` tag,
+which the person pushes: this session's git proxy refuses tags).
