@@ -32,7 +32,8 @@ published by one workflow (`.github/workflows/windows-release.yml`). Rrecreate's
 5. plays in a window with sound; the games saved go to `saves\` beside it, never the game's folder.
 
 What goes wrong stays on its console until Enter (a panic too). Options: `arena.exe play [--game DIR] [--no-sound |
---sound-buffer FRAMES] [--fix NAME]... (a switch of quirks.toml) [--controls FILE]`, `arena.exe play --actions`.
+--sound-buffer FRAMES] [--fix NAME]... [--controls FILE]` (`NAME`: a switch in `quirks.toml`), `arena.exe play
+--actions`.
 
 ### The live comparison
 
