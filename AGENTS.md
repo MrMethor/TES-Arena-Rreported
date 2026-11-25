@@ -1,8 +1,8 @@
 # arena: a port made with Rrecreate
 
 In a Claude Code cloud session (`CLAUDE_CODE_REMOTE` is `true`), first run `bash tools/cloud-setup.sh` and put
-`../Rrecreate/target/release` on `PATH` (`notes/cloud.md`: what the session needs, what it costs, the person's rules
-from their PC).
+`../Rrecreate/target/release` on `PATH` (`notes/cloud.md`: how a session works there step by step, what it can't do
+and the ways around it, what it costs, the person's rules from their PC).
 
 Before anything else, and again whenever your context is summarised, run in this folder:
 

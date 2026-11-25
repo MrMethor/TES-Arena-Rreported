@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Prepares a Claude Code cloud session (Ubuntu 24.04, run as root or with sudo) for this port: the Linux libraries
 # the platform links, Rrecreate beside the port and its release build, the person's own copy of the game from the
-# private arena-files release, Ghidra 12.1.4, and rrc.local.toml. Run it at the start of every cloud session
-# (notes/cloud.md); it skips what is already there. Not for the person's PC.
+# private arena-files release, Ghidra 12.1.4, rrc.local.toml and rrc's hooks. Run it at the start of every cloud
+# session (notes/cloud.md); it skips what is already there. Not for the person's PC.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -83,4 +83,8 @@ say "local" "$here/rrc.local.toml"
 # 7. The game's files are the version the port records (rrc.toml [[version]]).
 export PATH="$parent/Rrecreate/target/release:$PATH"
 (cd "$here" && rrc game | tail -3)
+
+# 8. The hooks, which a fresh machine hasn't (.git/hooks and a git-ignored file): the commit refused while rrc check
+# fails (D148), and rrc rules and rrc status at each start and after each summary (D155).
+(cd "$here" && rrc hooks)
 say "next" "export PATH=\"$parent/Rrecreate/target/release:\$PATH\"; rrc status; rrc work --run (records every session first)"
