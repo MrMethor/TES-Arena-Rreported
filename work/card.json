@@ -1,9 +1,0 @@
-{
-  "item": "rumors' frame at tick 48: a citizen's place",
-  "question": "Why is the talking citizen drawn further away and to the left in the original at tick 48?",
-  "route": "Trace the differing pixel's writer and the citizen's drawn place (+0C539's projection of the record's x, y, z) against the port's; find which value differs",
-  "other": "Feed the record's place (rejected: the fields match; the difference is in the drawing)",
-  "budget": 6,
-  "taken": 527,
-  "t": 1795631446
-}

@@ -55,11 +55,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `places::next_holiday`) and `%n` for a citizen (`+2E211`); the INF the wilderness was left with (`wild_inf`, DS:3895,
   named and mapped). Rrecreate D228 on the way: `rrc peek` and `watch` read a datum named `u32` without a size as 2
   bytes (`game_minutes` showed 490Ch for 5490Ch). 22 items left.
+- Then by the frames: the citizens' colours (`view::citizen_light`: the hook world_setup puts at DS:CD5A, `+292D8`,
+  `+29324`, `+29439`) and a talk's first tick keeping the screen (the pass stops after the compass): frames differ in
+  30 sessions (34 before; door, streets, rumors and talk now match in every frame).
 - Next: the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS list let go by a journey (`+244C9`), the
   digital driver's load (`+2FD54`), the pile's names (`+24482`), `%ds` in rumors (`+2DF33`: its job record from
-  `+2EAA3`'s other source). By the frames: the editor's cursor at a question's first tick (potion's 32, room's 23:
-  `text_blink`'s 823 polls), the town's light (jobdone's tick 26), and the citizens' hoods (rumors, talk: grey in the
-  original, red in the port).
+  `+2EAA3`'s other source). By the frames: shop's, tavern's and temple's tick 11, the view's last column (x 319, the
+  top 50 to 75 rows): the original's near face (`+0BBB6`) leaves the ceiling there after the building's view is drawn
+  again, the port's wall covers it; the loop and the count read the same as the port's, so trace that face's start,
+  length and edges (`rrc watch shop 4BA0:BAA8`, `BAB0`) against the port's. Also the editor's cursor at a question's
+  first tick (potion's 32, room's 23: `text_blink`'s 823 polls) and the town's light (jobdone's tick 26).
 - The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is
   `arena.exe` alone (Rrecreate D226, the person's): it finds the game, unpacks ACD.EXE itself and starts from
   power-on by `standalone.json`, which `rrc standalone` writes again whenever the mapping changes (`rrc check`

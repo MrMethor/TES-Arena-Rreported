@@ -538,3 +538,22 @@
 {"t":1795631808,"cmd":"compare","args":["talk","--transplant","1"],"ok":false,"session":"talk","end":"tick 50: the screen"}
 {"t":1795631813,"cmd":"compare","args":["whereis","--transplant","1"],"ok":false,"session":"whereis","end":"tick 51: the screen"}
 {"t":1795632536,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795632561,"cmd":"compare","args":["exit","--transplant","1"],"ok":false,"session":"exit","end":"tick 14: the screen"}
+{"t":1795632566,"cmd":"compare","args":["shop","--transplant","1"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795632573,"cmd":"compare","args":["shopout","--transplant","1"],"ok":false,"session":"shopout","end":"tick 19: the screen"}
+{"t":1795632578,"cmd":"compare","args":["tavern","--transplant","1"],"ok":false,"session":"tavern","end":"tick 11: the screen"}
+{"t":1795632583,"cmd":"compare","args":["temple","--transplant","1"],"ok":false,"session":"temple","end":"tick 11: the screen"}
+{"t":1795632587,"cmd":"compare","args":["savetown","--transplant","1"],"ok":false,"session":"savetown","end":"tick 33: the screen"}
+{"t":1795632591,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":false,"session":"questwhere","end":"tick 51: the screen"}
+{"t":1795632598,"cmd":"show","args":["ACD.EXE+16F19"],"ok":true}
+{"t":1795632598,"cmd":"show","args":["ACD.EXE+16F19","--asm"],"ok":true}
+{"t":1795632601,"cmd":"show","args":["ACD.EXE+09426","--asm"],"ok":true}
+{"t":1795632616,"cmd":"compare","args":["shop","--transplant","1"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795632626,"cmd":"watch","args":["shop","view_buffer","--len","1","--tick","11","--ticks","1","--chain","3","--lines","10"],"ok":true}
+{"t":1795632630,"cmd":"watch","args":["shop","ACD.EXE+5047F","--len","1","--tick","11","--ticks","1","--chain","3","--lines","12"],"ok":true}
+{"t":1795632645,"cmd":"watch","args":["shop","clip_rect","--len","8","--tick","11","--ticks","1","--chain","3","--lines","20"],"ok":true}
+{"t":1795632685,"cmd":"show","args":["ACD.EXE+0BBB6","--asm"],"ok":true}
+{"t":1795632699,"cmd":"show","args":["ACD.EXE+0BBB6","--asm"],"ok":true}
+{"t":1795632699,"cmd":"show","args":["ACD.EXE+0BBB6","--asm"],"ok":true}
+{"t":1795632706,"cmd":"show","args":["ACD.EXE+0BBB6","--asm"],"ok":true}
+{"t":1795632727,"cmd":"work","args":["drop"],"ok":true}
