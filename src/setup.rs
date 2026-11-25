@@ -100,8 +100,12 @@ impl Arena {
 impl Arena {
     /// `+19FBE`: the level's creatures' class, from the first record's race (2Ah, a class of its own: `+1A814`, not
     /// ported, then as 18h) and flags: the level's ambient sound (a monster's, by race, DS:2BF2; none else) and
-    /// DS:0FF3 (by race, DS:2C0A); no enemies in use; the encounters' bookkeeping (`+1A452`, `+25CA0`: not ported);
-    /// `active_enemies` 1 if one of the 8 enemies' actors isn't gone, else 0.
+    /// DS:0FF3 (by race, DS:2C0A); no enemies in use; then `+1A452` and `+25CA0`: by the record of the first enemy
+    /// actor not gone (`+25E10`; the first record with none), a monsters' level (its flags 1000h) marks the eight
+    /// enemies' actors as monsters' (flags 8000h; its kind's name copied into the text buffer, DS:0FFF 1, its
+    /// pictures read from page 34h and its sound loaded: the presentation's, which picks them by the kind's name); a
+    /// people's (`+26C83`, `+1A4AF`, `+01AF9`: not ported) clears it; `active_enemies` 1 if one of the 8 enemies'
+    /// actors isn't gone, else 0.
     pub(crate) fn creature_class(&mut self) {
         let Some(first) = self.creatures.as_ref().and_then(|c| c.first()) else {
             return;
@@ -119,10 +123,32 @@ impl Arena {
             -1
         };
         self.counts.enemies_in_use = 0;
-        unported(
-            "the encounters' bookkeeping as a level's creatures are set up (ACD.EXE+1A452, +25CA0)",
-        );
-        let enemies = self.actors.get(crate::creatures::ENEMIES..).unwrap_or(&[]);
+        let enemies = crate::creatures::ENEMIES;
+        let named = (0..8)
+            .find(|&i| {
+                self.actors
+                    .get(enemies + i)
+                    .is_some_and(|a| a.flags & 0x4000 == 0)
+            })
+            .unwrap_or(0);
+        let monsters = self
+            .creatures
+            .as_ref()
+            .and_then(|c| c.get(named))
+            .is_some_and(|r| r.flags & 0x1000 != 0);
+        if !monsters {
+            unported(
+                "a people's level: their names, the records' flags and the actors (ACD.EXE+26C83, +1A4AF, +25CBB)",
+            );
+        }
+        for actor in self.actors.iter_mut().skip(enemies).take(8) {
+            if monsters {
+                actor.flags |= 0x8000;
+            } else {
+                actor.flags &= 0x7FFF;
+            }
+        }
+        let enemies = self.actors.get(enemies..).unwrap_or(&[]);
         self.counts.enemies = u16::from(enemies.iter().take(8).any(|a| a.flags & 0x4000 == 0));
     }
 }

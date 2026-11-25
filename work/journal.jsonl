@@ -376,3 +376,23 @@
 {"t":1795622347,"cmd":"compare","args":["questback","--fix","snow_flats_read_past_the_map","--fields"],"ok":false}
 {"t":1795622354,"cmd":"compare","args":["questback","--transplant","1","--fix","snow_flats_read_past_the_map","--fields"],"ok":true}
 {"t":1795622369,"cmd":"work","args":["done","--bugs","snow_flats_read_past_the_map"],"ok":true,"session":"a town's walls in the snow (ACD.EXE+11F14: DS:C945's five)","end":"a town's walls in the snow (ACD.EXE+11F14: DS:C945's five): 12 commands over 16 min (compare 4, code 2, sources 0, files 0, runs 2); bugs of the original met: snow_flats_read_past_the_map"}
+{"t":1795622391,"cmd":"show","args":["ACD.EXE+1A452","--c"],"ok":true}
+{"t":1795622393,"cmd":"show","args":["ACD.EXE+25E10"],"ok":true}
+{"t":1795622393,"cmd":"show","args":["ACD.EXE+26C83"],"ok":true}
+{"t":1795622393,"cmd":"show","args":["ACD.EXE+1A4AF"],"ok":true}
+{"t":1795622393,"cmd":"show","args":["ACD.EXE+16EC5"],"ok":true}
+{"t":1795622393,"cmd":"show","args":["ACD.EXE+09CA0"],"ok":true}
+{"t":1795622399,"cmd":"pass","args":["mainload","--tick","10","--in","ACD.EXE+1A452","--depth","4"],"ok":true}
+{"t":1795622401,"cmd":"show","args":["ACD.EXE+25E10","--asm"],"ok":true}
+{"t":1795622401,"cmd":"show","args":["ACD.EXE+16EC5","--asm"],"ok":true}
+{"t":1795622401,"cmd":"show","args":["ACD.EXE+09CA4","--asm"],"ok":true}
+{"t":1795622403,"cmd":"show","args":["ACD.EXE+1A452","--asm"],"ok":true}
+{"t":1795622412,"cmd":"show","args":["creature_class_setup","--asm"],"ok":true,"sourced":3}
+{"t":1795622414,"cmd":"show","args":["ACD.EXE+25CA0","--asm"],"ok":true}
+{"t":1795622430,"cmd":"show","args":["4BA0:0FFF"],"ok":true}
+{"t":1795622431,"cmd":"show","args":["ACD.EXE+23D67"],"ok":true}
+{"t":1795622455,"cmd":"show","args":["ACD.EXE+1A4AF","--asm"],"ok":true}
+{"t":1795622455,"cmd":"show","args":["ACD.EXE+26C83","--asm"],"ok":true}
+{"t":1795622460,"cmd":"show","args":["ACD.EXE+1A4AF","--asm"],"ok":true}
+{"t":1795622528,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
+{"t":1795622528,"cmd":"compare","args":["crypt"],"ok":false}
