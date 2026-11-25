@@ -492,3 +492,4 @@
 {"t":1795629592,"cmd":"data","args":["ACD.EXE+3F295","wild_inf","--size","13","--type","u8[13]","--evidence","DS:3895: inf_name (DS:C2B5) copied through its NUL as the wilderness is left (+21C8C, +09CA0); +21834 makes DS:CB84 point at it as the wilderness is made again, so read_inf reads that INF"],"ok":true}
 {"t":1795629631,"cmd":"standalone","ok":true}
 {"t":1795630393,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795630416,"cmd":"quirk","ok":true}
