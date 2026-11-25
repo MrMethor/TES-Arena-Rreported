@@ -9,8 +9,8 @@
 # Both hold bin\ (arena.exe, the port; rrc.exe; clockwork.exe) and port\ (the port's books, its rrc.toml running
 # bin\arena.exe), so neither Rust nor Ghidra is needed: rrc gives the port the game's program as Clockwork unpacks it
 # (Rrecreate D224), and the port's start from power-on (the program's initial data, D141) is made once on the
-# machine by rrc start, after rrc record cell (minutes). REV is this port's commit and Rrecreate's. Nothing of the game
-# is in either (D33, D82): all of it is read from the person's own copy on their machine.
+# machine by rrc start in a second, nothing recorded (D225). REV is this port's commit and Rrecreate's. Nothing of
+# the game is in either (D33, D82): all of it is read from the person's own copy on their machine.
 #
 # Needs the x86_64-pc-windows-gnu target (rustup target add x86_64-pc-windows-gnu), MinGW (apt-get install
 # gcc-mingw-w64-x86-64) and zip; Rrecreate beside the port.
@@ -124,8 +124,8 @@ kit "$one"
   cat <<'EOF'
 @echo off
 rem Plays the Arena port in a window with sound, from power-on (bin\arena.exe play). The first time: your copy of the
-rem game, checked by rrc game; then the game's start-up recorded once (rrc record cell, a few minutes) and the port's
-rem start from power-on made from it (rrc start cell --tick 0, into start\: the program's own initial data). The games
+rem game, checked by rrc game; then the port's start from power-on made from it (rrc start cell --tick 0, into start\:
+rem the program's own initial data and the start-up's inputs, in a second, nothing recorded). The games
 rem you save are kept in start\saves, never in the game's folder. Options after the .bat's name: --no-sound,
 rem --sound-buffer FRAMES, --fix QUIRK, --controls FILE.
 setlocal
@@ -133,15 +133,8 @@ title Arena: the port
 EOF
   cat "$work/game.bat"
   cat <<'EOF'
-if exist "%~dp0start\state.json" goto play
-echo Recording the game's start-up once, for the port's start from power-on (a few minutes)...
-rrc record cell
-if not errorlevel 1 goto recorded
-echo Your game's folder differs from the one the session was recorded on (its saves): recording on it as it is.
-rrc record cell --folder
-if errorlevel 1 goto failed
-:recorded
-rrc start cell --tick 0 --out "%~dp0start"
+if exist "%~dp0start\power-on.json" goto play
+rrc start cell --tick 0 --out "%~dp0start" >nul
 if errorlevel 1 goto failed
 :play
 arena play --start "%~dp0start" %*
@@ -161,17 +154,16 @@ Run "Play Arena.bat". The port plays from power-on in a window with sound.
 
 The first time it finds your copy of the game where Steam put it, else asks (the folder with ACD.EXE; Steam's is
 C:\\Program Files (x86)\\Steam\\steamapps\\common\\The Elder Scrolls Arena\\ARENA) and checks it is the CD 1.07
-version (rrc game). Then it records the game's start-up once in Clockwork (rrc record cell: a few minutes) and makes
-the port's start from power-on from it (rrc start cell --tick 0, into start\\): the program's own initial data, which
-come from your copy and can't be shipped. Later runs start at once. The games you save are kept in start\\saves,
-never in the game's folder.
+version (rrc game), and makes the port's start from power-on from it (rrc start cell --tick 0, into start\\, in a
+second, nothing recorded): the program's own initial data, which come from your copy and can't be shipped. The games
+you save are kept in start\\saves, never in the game's folder.
 
 Options after the .bat's name: --no-sound, --sound-buffer FRAMES (if the sound breaks up), --fix QUIRK (a bug of
 the original fixed, by its name in port\\quirks.toml), --controls FILE (keys bound to the game's actions; the list:
 bin\\arena.exe play --actions).
 
-bin\\ has arena.exe (the port), rrc.exe and clockwork.exe (which run the original for that first recording, and
-unpack its ACD.EXE for the port); port\\ has the port's books. Neither Rust nor Ghidra is needed. How far the port goes
+bin\\ has arena.exe (the port), rrc.exe and clockwork.exe (which unpack your ACD.EXE for the port and read the
+start-up's inputs where the original's run begins); port\\ has the port's books. Neither Rust nor Ghidra is needed. How far the port goes
 and what still differs from the original: the port's repository (rrc status, notes/handoff.md). Nothing of the game
 is in this package.
 EOF

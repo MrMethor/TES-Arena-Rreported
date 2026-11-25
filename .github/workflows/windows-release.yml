@@ -50,9 +50,9 @@ jobs:
             *Resume a live test.bat NAME* goes on with one cut short.
 
           Each holds the port, rrc and Clockwork (bin\\) and the port's books (port\\): neither Rust nor Ghidra is needed.
-          The first run asks for your copy of the game (the folder with ACD.EXE, CD 1.07 as Steam's) and prepares from it
-          what the port reads (the play package records the game's start-up once, a few minutes). Nothing of the game is
-          in either package. Their README.txt says more; licences\\ has Clockwork's (GPL-2.0) and Rrecreate's (MIT).
+          The first run finds your copy of the game where Steam put it, else asks (the folder with ACD.EXE, CD 1.07 as
+          Steam's), and makes from it in a second what the port reads; nothing is recorded. Nothing of the game is in
+          either package. Their README.txt says more; licences\\ has Clockwork's (GPL-2.0) and Rrecreate's (MIT).
           EOF
           gh release create "$GITHUB_REF_NAME" dist/*.zip --title "Windows x64 ($GITHUB_REF_NAME)" --notes-file notes.md
       - name: The packages, kept with the run

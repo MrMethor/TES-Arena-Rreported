@@ -301,3 +301,4 @@
 {"t":1795604825,"cmd":"work","args":["--lines","2"],"ok":true}
 {"t":1795604826,"cmd":"check","ok":true}
 {"t":1795604868,"cmd":"check","ok":true}
+{"t":1795609462,"cmd":"start","args":["cell","--tick","0","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/po-load"],"ok":false}

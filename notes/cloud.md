@@ -55,8 +55,8 @@ packages of the commits as they are: `arena-port-...zip` ("Play Arena.bat": the 
 `arena-live-...zip` ("Live test (M6.5).bat": the live comparison, as `play-live.cmd`). Each holds `bin\` (arena.exe,
 rrc.exe, clockwork.exe) and `port\` (the port's books, its `rrc.toml` running `bin\arena.exe`), so neither Rust nor
 Ghidra is needed on the machine: rrc gives the port the game's program unpacked by Clockwork (Rrecreate D224), and
-the port's start from power-on is made there once (`rrc record cell`, `rrc start cell --tick 0`). Nothing of the
-game is in them. A play recorded with the live package is in its `port\sessions\`: copy it into this repository's
+the port's start from power-on is made there once by `rrc start cell --tick 0`, in a second, nothing recorded
+(Rrecreate D225). Nothing of the game is in them. A play recorded with the live package is in its `port\sessions\`: copy it into this repository's
 `sessions\` and push it.
 
 A release on GitHub: push a tag `windows-*` (`git tag windows-YYYY-MM-DD && git push origin windows-YYYY-MM-DD`);
