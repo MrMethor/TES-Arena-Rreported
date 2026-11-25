@@ -347,6 +347,15 @@ shown = "questback tick 47: drops[94]"
 provenance = "agent"
 
 [[quirk]]
+name = "speed_wait_one_short"
+at = "ACD.EXE+04CEE"
+what = "the game speed's wait jumps into its first spin before counting: game_speed n puts pass_start_count n - 1 on, so speed 1 slows nothing (world_loop's own wait takes that spin's place)"
+fix = "pass_start_count put on game_speed times, a count a step"
+shown = "keys tick 39: clock.pass_start"
+provenance = "agent"
+evidence = "code: +04CE7 movzx cx,game_speed; jcxz; jmp +04CF4 (the spin) past +04CF0's inc; run: keys ticks 39 to 41 at speed 1, pass_start_count the last tick's timer_count, as at speed 0"
+
+[[quirk]]
 name = "speeds_by_count"
 at = "ACD.EXE+23A65"
 what = "the enemies' speeds are set for as many slots from the first as there are active enemies, whichever slots they're in"

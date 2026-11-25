@@ -447,6 +447,11 @@ impl Font {
         self.draw(buffer, text, x, y, colour);
     }
 
+    /// `+09370` (`+09374`): a text ending at x (its width before it).
+    pub fn right(&self, buffer: &mut [u8], text: &[u8], x: u16, y: u16, colour: u8) {
+        self.draw(buffer, text, x.wrapping_sub(self.width(text)), y, colour);
+    }
+
     /// `+066F6`: a text's width (characters below a space or from 80h count nothing).
     pub fn width(&self, text: &[u8]) -> u16 {
         text.iter()

@@ -475,6 +475,28 @@ fn to_section(text: &mut Text) -> bool {
 mod tests {
     use super::*;
 
+    /// `+050B9` on a made-up map (no session opens a house's door to go in): the keeper's flat and the people's
+    /// (`*ITEM 83` to `90`) taken out of the map, other flats and walls kept.
+    #[test]
+    fn a_house_opened_to_enter_it_has_no_people() {
+        let mut arena = Arena::default();
+        arena.level.keeper_flat = 0x21;
+        arena.level.creature_flats = vec![0xFF; 64];
+        arena.level.creature_flats[51] = 0x30;
+        arena.level.creature_flats[58] = 0x31;
+        arena.level.creature_flats[59] = 0x32;
+        let mut map = vec![0u16; 0x4000];
+        map[100] = 0x8021;
+        map[101] = 0x8030;
+        map[102] = 0x8031;
+        map[103] = 0x8032;
+        map[104] = 0x0021;
+        arena.map = Some(map);
+        arena.house_emptied();
+        let map = arena.map.as_ref().unwrap();
+        assert_eq!(map[100..105], [0, 0, 0, 0x8032, 0x0021], "the keeper, *ITEM 83 and 90 out; 91 and a wall kept");
+    }
+
     /// A level as the INF finds it: the lists' sizes as the original's.
     fn arena() -> Arena {
         let mut arena = Arena::default();

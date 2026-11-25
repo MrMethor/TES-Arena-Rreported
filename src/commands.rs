@@ -158,11 +158,14 @@ impl Commands<'_> {
         }
     }
 
-    /// `command_keys`' end (ACD.EXE+04CE7): `game_speed` timer counts waited.
-    pub fn speed_wait(&mut self) {
-        if self.keys.speed != 0 {
-            unported("the game speed's wait (ACD.EXE+04CF0)");
-        }
+    /// `command_keys`' end (ACD.EXE+04CE7): `game_speed` times a spin while `timer_count` is at `pass_start_count`
+    /// (+04CF4: time alone, no state), each after the first with the count one up (+04CF0): it jumps into its first
+    /// spin (+04CEE), so speed n puts the count n - 1 on (quirk `speed_wait_one_short`; fixed, n). world_loop's wait
+    /// by `pass_start_count` (+0A428) waits out the rest.
+    pub fn speed_wait(&mut self, pass_start: &mut u16) {
+        let speed = u16::from(self.keys.speed);
+        let counted = if rrc_runtime::keeps("speed_wait_one_short") { speed.saturating_sub(1) } else { speed };
+        *pass_start = pass_start.wrapping_add(counted);
     }
 
     /// `key_pressed` (ACD.EXE+259D8): the key is down and wasn't reported since it went down.

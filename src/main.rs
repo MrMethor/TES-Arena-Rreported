@@ -2493,8 +2493,22 @@ impl Arena {
         self.gates.arrives(sync, &sources, tick, polled, passed)
     }
 
+    /// `+050B9`: in a town's level (location kind 4) with `loaded_flag_80` set (a house whose door was opened to enter
+    /// it, `+040FD`), the keeper and the people taken out: each cell of the map whose high nibble is 8 (a flat's) and whose low byte is
+    /// `keeper_flat` or one of the INF's `*ITEM 83` to `90` (DS:C987's 8, `level_creature_flats` from 51) emptied.
+    fn house_emptied(&mut self) {
+        let keeper = self.level.keeper_flat;
+        let people: Vec<u8> = self.level.creature_flats.iter().skip(51).take(8).copied().collect();
+        for cell in self.map.iter_mut().flatten().take(0x4000) {
+            let low = *cell as u8;
+            if *cell >> 12 == 8 && (low == keeper || people.contains(&low)) {
+                *cell = 0;
+            }
+        }
+    }
+
     /// A level entered, after its load or a game's (`[CD42]`'s `+0468B`): the start-up's flats but the last 16 (the
-    /// hit effects') not solid to pass (their records' +3 | 4), a town's (`+050B9`), then `interface_redraw` (the
+    /// hit effects') not solid to pass (their records' +3 | 4), a house's people taken out (`+050B9`), then `interface_redraw` (the
     /// world's setup set DS:0D39's bit 80h); then the location's own (outdoors, `+00390`; not ported); indoors,
     /// unless `player_flags` & 4000h, `walk_accel` 0 and the creatures' flats marked again (`+25EA0`).
     fn level_entered(&mut self, tick: &Tick) {
@@ -2502,8 +2516,8 @@ impl Arena {
         for record in self.level.flats.chunks_exact_mut(5).take(start_flats) {
             record[3] |= 4;
         }
-        if self.level.location_kind == 4 {
-            unported("a town's flats as a level is entered (ACD.EXE+050B9)");
+        if self.level.location_kind == 4 && self.games.loaded_80 != 0 {
+            self.house_emptied();
         }
         self.interface_redraw(tick);
         if self.flags.world & 4 != 0 {
@@ -2850,7 +2864,7 @@ impl Arena {
             player: &mut self.player,
             flags: &mut self.flags,
         }
-        .speed_wait();
+        .speed_wait(&mut self.clock.pass_start);
         // +0A3F9 (+0A5D1): the clip the view's rectangle again, the horizon its middle row (`bob_height`, which the
         // walk's steps moved).
         let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
@@ -4901,7 +4915,7 @@ impl Screen {
             }
             match flags & 0x3000 {
                 0x1000 => font.centred(&mut self.buffer, text, x, y, colour),
-                0x2000 => unported("a list's texts from the right (+09370)"),
+                0x2000 => font.right(&mut self.buffer, text, x, y, colour),
                 _ => font.draw(&mut self.buffer, text, x, y, colour),
             }
             next(&mut colour);

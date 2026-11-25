@@ -123,3 +123,28 @@
 {"t":1795563507,"cmd":"work","args":["--lines","62"],"ok":true}
 {"t":1795564387,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795564404,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a flat's +0E37F (its record's flag 2)","end":"a flat's +0E37F (its record's flag 2): 30 commands over 19 min (compare 2, code 10, sources 0, files 0, runs 15); bugs of the original met: none"}
+{"t":1795564404,"cmd":"check","ok":true}
+{"t":1795564458,"cmd":"compare","args":["keys","--transplant","1","--fields","--notes"],"ok":true,"session":"keys","end":"match"}
+{"t":1795564463,"cmd":"compare","args":["keys","--transplant","1","--fields","--fix","speed_wait_one_short"],"ok":false,"sourced":1}
+{"t":1795564497,"cmd":"compare","args":["guildin","--transplant","1","--fields","--notes"],"ok":true,"session":"guildin","end":"match"}
+{"t":1795564500,"cmd":"compare","args":["tavern","--transplant","1","--fields","--notes"],"ok":true,"session":"tavern","end":"match"}
+{"t":1795564547,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a town's flats as a level is entered (ACD.EXE+050B9)","end":"a town's flats as a level is entered (ACD.EXE+050B9): 1 commands over 0 min (compare 1, code 0, sources 0, files 0, runs 0), its item still standing; bugs of the original met: none"}
+{"t":1795564577,"cmd":"compare","args":["buy","--transplant","1","--notes"],"ok":false,"session":"buy","end":"tick 8: the screen"}
+{"t":1795564609,"cmd":"show","args":["ACD.EXE+20A82"],"ok":true}
+{"t":1795564609,"cmd":"show","args":["ACD.EXE+20A82","--c"],"ok":true}
+{"t":1795564611,"cmd":"show","args":["ACD.EXE+20A82","--listing"],"ok":true}
+{"t":1795564615,"cmd":"show","args":["ACD.EXE+17074","--listing"],"ok":true}
+{"t":1795564622,"cmd":"show","args":["ACD.EXE+17074","--listing"],"ok":true}
+{"t":1795564638,"cmd":"show","args":["DS:4F4C","--texts","8"],"ok":true}
+{"t":1795564639,"cmd":"show","args":["ACD.EXE+202B0","--listing"],"ok":true}
+{"t":1795564639,"cmd":"show","args":["ACD.EXE+204FE","--listing"],"ok":true}
+{"t":1795564639,"cmd":"show","args":["ACD.EXE+20AF2","--listing"],"ok":true}
+{"t":1795564639,"cmd":"show","args":["ACD.EXE+20A66","--listing"],"ok":true}
+{"t":1795564644,"cmd":"show","args":["DS:86BD","--texts","2"],"ok":true}
+{"t":1795565260,"cmd":"show","args":["ACD.EXE+177E5","--listing"],"ok":true}
+{"t":1795565260,"cmd":"show","args":["ACD.EXE+32072","--listing"],"ok":true}
+{"t":1795565270,"cmd":"peek","args":["buy","--tick","8","@E000:0FA0","--len","96"],"ok":true}
+{"t":1795565279,"cmd":"show","args":["ACD.EXE+32072","--listing"],"ok":true}
+{"t":1795565279,"cmd":"show","args":["ACD.EXE+32072","--listing"],"ok":true}
+{"t":1795565279,"cmd":"show","args":["ACD.EXE+052B6","--listing"],"ok":true}
+{"t":1795565514,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
