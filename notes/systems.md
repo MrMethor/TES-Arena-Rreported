@@ -552,6 +552,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   801h in every town session: 6D5Eh and 755Fh, 73DFh and 7BE0h). questback's snowy town (tick 47, weather 82h) reads
   E2h there (written by `+0EAE4`'s floor), so no flat is cleared: quirk `snow_flats_read_past_the_map` (registered;
   the fix reads the weather and `town_flat_kinds`). Found by `rrc watch questback @6D5E:BB09 --reads --tick 47`.
+  Not shown yet: questback with the fix matches too, its town's MIF (before the blocks) having no flat of those
+  kinds (1, 2, 3, 4 and 0Eh there); the Imperial City's map, loaded whole, would show it.
 - The start dungeon's exit is the LEVELUP wall (texture 0Fh) at cell (46, 48), from (46, 47) facing south (angle 0):
   session `exit` (from `dungeon`'s end, the player set there by a scenario's edit). Ported (`places.rs`,
   `location.rs`, `outdoors.rs`, citizens in `creatures.rs`): `exit` matches in every mapped field from tick 12 to its

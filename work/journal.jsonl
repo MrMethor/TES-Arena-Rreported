@@ -372,3 +372,7 @@
 {"t":1795621526,"cmd":"compare","args":["questback","--transplant","1"],"ok":false}
 {"t":1795621526,"cmd":"compare","args":["questback","--transplant","1","--fix","snow_flats_read_past_the_map"],"ok":false}
 {"t":1795621563,"cmd":"standalone","ok":true}
+{"t":1795622340,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795622347,"cmd":"compare","args":["questback","--fix","snow_flats_read_past_the_map","--fields"],"ok":false}
+{"t":1795622354,"cmd":"compare","args":["questback","--transplant","1","--fix","snow_flats_read_past_the_map","--fields"],"ok":true}
+{"t":1795622369,"cmd":"work","args":["done","--bugs","snow_flats_read_past_the_map"],"ok":true,"session":"a town's walls in the snow (ACD.EXE+11F14: DS:C945's five)","end":"a town's walls in the snow (ACD.EXE+11F14: DS:C945's five): 12 commands over 16 min (compare 4, code 2, sources 0, files 0, runs 2); bugs of the original met: snow_flats_read_past_the_map"}
