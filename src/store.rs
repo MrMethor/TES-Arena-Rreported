@@ -409,10 +409,11 @@ impl Arena {
             let entry = rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h), 1);
             entry[0] == EQUIPMENT
         });
-        // +214E2: the seed the door's place (its low byte halved), as the town's list of stores (+157F1) has it.
-        let door = self.town.door;
-        let seed = u32::from(u16::from_le_bytes([(door as u8) >> 1, (door >> 8) as u8]));
-        unported("the town's list of its stores (ACD.EXE+157FF): the door's place taken as found");
+        // +214E2: the seed the place (the first word) of the door's entry in the town's stores (+157F1, the list
+        // reached by `lds si,[1008h]`).
+        let lists = &self.town.lists;
+        let entry = crate::codes::door_entry(lists, &lists.stores, lists.store_count, self.town.door);
+        let seed = u32::from(u16::from_le_bytes([entry[0], entry[1]]));
         let (eq, re) = stock_names(seed, self.games.number);
         let repairs = rrc_runtime::original::saved(&re).unwrap_or_default();
         let kept = self.random.seed;
@@ -965,7 +966,7 @@ impl Arena {
     /// `+210A8`); selling, the inventory's item chosen (`item_name`, +20F34 keeps it at DS:1376).
     fn haggle_names(&self) -> (Vec<u8>, Vec<u8>) {
         let lists = &self.town.lists;
-        let entry = crate::codes::door_entry(&lists.stores, lists.store_count, self.town.door);
+        let entry = crate::codes::door_entry(lists, &lists.stores, lists.store_count, self.town.door);
         let keeper = crate::codes::generated_name(self.location.province, false, u32::from_le_bytes(entry));
         let item = self.store.as_ref().and_then(|s| match s.selling {
             true => self.player.record.items.get(usize::from(s.chosen)).map(crate::using::item_name),

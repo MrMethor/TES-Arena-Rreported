@@ -413,3 +413,13 @@
 {"t":1795623358,"cmd":"pass","args":["jobdone","--tick","16","--in","ACD.EXE+1D9F1","--depth","3"],"ok":true}
 {"t":1795623365,"cmd":"calls","args":["jobdone","ACD.EXE+1D9F1"],"ok":true}
 {"t":1795624157,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795624178,"cmd":"show","args":["ACD.EXE+214E2","--asm"],"ok":true}
+{"t":1795624178,"cmd":"show","args":["ACD.EXE+157F1","--asm"],"ok":true}
+{"t":1795624181,"cmd":"show","args":["ACD.EXE+157F1","--asm"],"ok":true}
+{"t":1795624181,"cmd":"show","args":["ACD.EXE+214E2","--asm"],"ok":true}
+{"t":1795624196,"cmd":"show","args":["ACD.EXE+21343","--asm"],"ok":true}
+{"t":1795624196,"cmd":"show","args":["ACD.EXE+21343"],"ok":true}
+{"t":1795624196,"cmd":"show","args":["ACD.EXE+21400","--asm"],"ok":true}
+{"t":1795624203,"cmd":"peek","args":["buy","--tick","3","4BA0:1008","4BA0:1004","4BA0:1AB5","--len","4"],"ok":true}
+{"t":1795624217,"cmd":"show","args":["ACD.EXE+2DA2A","--asm"],"ok":true}
+{"t":1795624217,"cmd":"show","args":["ACD.EXE+2E36F","--asm"],"ok":true}

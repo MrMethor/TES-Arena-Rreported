@@ -140,15 +140,20 @@ fn find_door(list: &[[u8; 4]], count: u16, door: u16) -> Option<[u8; 4]> {
     list.iter().take(usize::from(count)).find(|e| u16::from_le_bytes([e[0], e[1]]) == cell).copied()
 }
 
-/// `find_door`'s entry as the original reads it: with no entries the list's first (`jcxz`), not found DS:0000's
-/// four bytes.
-pub(crate) fn door_entry(list: &[[u8; 4]], count: u16, door: u16) -> [u8; 4] {
+/// `find_door`'s entry as the original reads it, its list reached through its far pointer (`lds si,[1AB5h]`, 1008h,
+/// 1004h: one block, the taverns' list at its start, the temples' at +100h, the stores' at +180h): with no entries
+/// the list's first (`jcxz`); not found SI 0, so the block's first four bytes, the taverns' first entry (buy's block:
+/// 6B25h:0000, the stores' at 6B25h:0180).
+pub(crate) fn door_entry(lists: &crate::places::TownLists, list: &[[u8; 4]], count: u16, door: u16) -> [u8; 4] {
     if count == 0 {
         return list.first().copied().unwrap_or_default();
     }
-    find_door(list, count, door).unwrap_or_else(|| {
-        let b = program().bytes(DS, 4);
-        [b[0], b[1], b[2], b[3]]
+    find_door(list, count, door).unwrap_or_else(|| match lists.taverns.first() {
+        Some(&first) => first,
+        None => {
+            unported("a door not in its town's list, the block's start without a tavern (ACD.EXE+157FC)");
+            [0; 4]
+        }
     })
 }
 
@@ -516,7 +521,7 @@ impl Arena {
             0x2DFFC => {
                 let (dl, dh) = if self.town.building == 6 {
                     let lists = &self.town.lists;
-                    let e = door_entry(&lists.stores, lists.store_count, self.town.door);
+                    let e = door_entry(lists, &lists.stores, lists.store_count, self.town.door);
                     self.codes_kept.seeds = (u16::from(e[0]), u16::from(e[1]));
                     (e[2], e[3])
                 } else {
@@ -544,7 +549,7 @@ impl Arena {
                     return None;
                 } else if inside {
                     let lists = &self.town.lists;
-                    let e = door_entry(&lists.taverns, lists.tavern_count, self.town.door);
+                    let e = door_entry(lists, &lists.taverns, lists.tavern_count, self.town.door);
                     ((e[2], e[3]), self.location.id)
                 } else if state != 0xFF {
                     unported("a tavern's name outside a tavern but a job's (ACD.EXE+2E402, +2E429)");
