@@ -192,7 +192,12 @@ impl Arena {
     fn cinematic_ended(&mut self, playing: u16) {
         self.music.playing = playing;
         self.music_driver.stop_song();
-        unported("+04EFD after a cinematic: DS:9288 0, +09A72");
+        // +04EFD: the view's rectangle (`view_rect`, its ends inclusive) filled with colour 0 in the buffer (DS:9288
+        // 0, the fill's colour, which each drawing sets again before reading it).
+        let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        let (x, y) = (r(0), r(1));
+        let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
+        self.drawn.push(crate::drawn::Drawn::Clear(x, y, w, h));
         if self.level.location_kind == 4 {
             unported("a town's song after a cinematic (ACD.EXE+264EF: the name at DS:0FF0's word)");
         } else if self.music.playing != 0 {

@@ -432,3 +432,7 @@
 {"t":1795625779,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795625787,"cmd":"work","args":["done","--bugs","door_past_its_list_count"],"ok":true,"session":"the town's list of its stores (ACD.EXE+157FF): the door's place taken as found","end":"the town's list of its stores (ACD.EXE+157FF): the door's place taken as found: 16 commands over 27 min (compare 4, code 8, sources 0, files 0, runs 1); bugs of the original met: door_past_its_list_count"}
 {"t":1795625805,"cmd":"quirk","ok":true}
+{"t":1795625812,"cmd":"show","args":["ACD.EXE+04EFD","--asm"],"ok":true}
+{"t":1795625814,"cmd":"show","args":["ACD.EXE+09A72","--asm"],"ok":true}
+{"t":1795625825,"cmd":"show","args":["4BA0:9288"],"ok":true}
+{"t":1795625912,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
