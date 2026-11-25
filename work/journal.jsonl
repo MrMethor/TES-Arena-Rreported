@@ -329,3 +329,36 @@
 {"t":1795617123,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795617130,"cmd":"work","args":["done"],"ok":false}
 {"t":1795617132,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a cap's texture past the level's","end":"a cap's texture past the level's: 17 commands over 17 min (compare 3, code 8, sources 0, files 0, runs 4); bugs of the original met: none"}
+{"t":1795617146,"cmd":"work","args":["--lines","20"],"ok":true}
+{"t":1795617168,"cmd":"show","args":["flat_frames"],"ok":true,"sourced":3}
+{"t":1795617175,"cmd":"work","args":["take","a flat's file (+0BF33 allocates for it, +06BF0 reads it): wolf.dfa: neither in the game's folder nor in GLOBAL.BSA","--question","Does anything read the flat_frames entry of a creature's flat whose DFA doesn't exist (the heap's byte the original takes), or does it change nothing?","--route","Watch the reads of flat_frames in sessions with such flats (crypt, mainload, a save) and list which entries are read; if those entries are never read, the path changes nothing and the note is replaced by its reason","--other","Model the heap's leftovers at the allocation to give the same byte (rejected unless a read is found: it needs the heap's whole history)"],"ok":true,"sourced":4}
+{"t":1795617194,"cmd":"watch","args":["mainload","flat_frames","--reads","--limit","4000","--lines","4000"],"ok":true}
+{"t":1795617214,"cmd":"watch","args":["mainload","flat_frames","--reads","--limit","4000","--lines","4000"],"ok":true}
+{"t":1795617232,"cmd":"peek","args":["mainload","--tick","12","4BA0:CCC0","flat_base"],"ok":true}
+{"t":1795617236,"cmd":"peek","args":["mainload","--tick","12","inf_name"],"ok":true}
+{"t":1795617267,"cmd":"watch","args":["crypt","flat_frames","--reads","--limit","6000","--lines","6000"],"ok":true}
+{"t":1795617279,"cmd":"watch","args":["saveload","flat_frames","--reads","--limit","6000","--lines","6000"],"ok":true}
+{"t":1795617325,"cmd":"show","args":["ACD.EXE+11EE9","--asm"],"ok":true}
+{"t":1795617352,"cmd":"peek","args":["questback","--tick","47","level_map_segment","4BA0:BB09"],"ok":true}
+{"t":1795617356,"cmd":"watch","args":["questback","@5E6D:BB09","--len","1","--reads","--tick","47","--ticks","1","--chain","2"],"ok":true}
+{"t":1795617358,"cmd":"watch","args":["questback","@5E6D:C945","--len","13","--reads","--tick","47","--ticks","1","--chain","2","--lines","12"],"ok":true}
+{"t":1795617374,"cmd":"calls","args":["questback","ACD.EXE+11EE9"],"ok":true}
+{"t":1795617381,"cmd":"watch","args":["questback","level_map_segment","--reads","--tick","47","--ticks","1","--lines","60"],"ok":true}
+{"t":1795617386,"cmd":"watch","args":["questback","@6D5E:BB09","--len","1","--reads","--tick","47","--ticks","1","--chain","1"],"ok":true}
+{"t":1795617388,"cmd":"watch","args":["questback","@6D5E:C945","--len","13","--reads","--tick","47","--ticks","1","--chain","1","--lines","12"],"ok":true}
+{"t":1795617403,"cmd":"peek","args":["questback","--tick","47","floor_map_segment","map2_segment","level_map_segment"],"ok":true}
+{"t":1795617415,"cmd":"show","args":["ACD.EXE+0A6B5","--asm"],"ok":true}
+{"t":1795617415,"cmd":"show","args":["ACD.EXE+0A72E","--asm"],"ok":true}
+{"t":1795617428,"cmd":"peek","args":["streets","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617428,"cmd":"peek","args":["jobdone","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617429,"cmd":"peek","args":["questback","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617429,"cmd":"peek","args":["savetown","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617429,"cmd":"peek","args":["store","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617429,"cmd":"peek","args":["tavern","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617430,"cmd":"peek","args":["temple","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617430,"cmd":"peek","args":["guild","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617430,"cmd":"peek","args":["talk","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617430,"cmd":"peek","args":["gate","--tick","3","level_map_segment","floor_map_segment"],"ok":true}
+{"t":1795617437,"cmd":"quirk","ok":true}
+{"t":1795618143,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795621356,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a flat's file (+0BF33 allocates for it, +06BF0 reads it): wolf.dfa: neither in the game's folder nor in GLOBAL.BSA","end":"a flat's file (+0BF33 allocates for it, +06BF0 reads it): wolf.dfa: neither in the game's folder nor in GLOBAL.BSA: 29 commands over 16 min (compare 0, code 4, sources 0, files 0, runs 23); bugs of the original met: none"}

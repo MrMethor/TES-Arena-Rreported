@@ -3326,11 +3326,11 @@ pub(crate) fn flat_file_frames(name: &str) -> u8 {
         Ok(bytes) => bytes.get(0x0B).copied().unwrap_or(0) | 0x80,
         // A creature's flat (`rat.dfa`) names no file there is: the original takes its allocation's first byte, the
         // heap as an earlier load left it (crypt: A7h). Changes nothing: those flats' cells take the wake hook and
-        // aren't drawn as flats, so nothing reads it (`flat_frames` is carried, not compared).
-        Err(e) => {
-            unported(&format!("a flat's file (+0BF33 allocates for it, +06BF0 reads it): {e}"));
-            0
-        }
+        // aren't drawn as flats, so nothing reads it (`flat_frames` is carried, not compared). Its only readers are
+        // view_flat_look's (`+0D1E1`, `+0D1E8`) for a flat drawn, never a creature's entry, the save included
+        // (`rrc watch` of flat_frames with --reads in mainload, crypt and saveload: mainload's creatures are entries 80
+        // to 87, its reads 28 to 76).
+        Err(_) => 0,
     }
 }
 
