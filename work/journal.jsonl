@@ -429,3 +429,5 @@
 {"t":1795625041,"cmd":"compare","args":["buy","--fix","door_past_its_list_count","--fields"],"ok":false}
 {"t":1795625046,"cmd":"compare","args":["buy","--transplant","1"],"ok":true,"session":"buy","end":"match"}
 {"t":1795625048,"cmd":"compare","args":["buy","--transplant","1","--fix","door_past_its_list_count","--fields"],"ok":true}
+{"t":1795625779,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795625787,"cmd":"work","args":["done","--bugs","door_past_its_list_count"],"ok":true,"session":"the town's list of its stores (ACD.EXE+157FF): the door's place taken as found","end":"the town's list of its stores (ACD.EXE+157FF): the door's place taken as found: 16 commands over 27 min (compare 4, code 8, sources 0, files 0, runs 1); bugs of the original met: door_past_its_list_count"}

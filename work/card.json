@@ -1,9 +1,0 @@
-{
-  "item": "the town's list of its stores (ACD.EXE+157FF): the door's place taken as found",
-  "question": "How does +157FF's list of the town's stores take a door's place, and what does the port leave out?",
-  "route": "Read the port's note and +157FF's code, watch the list's writes in buy's tick 3, port the place as the original takes it",
-  "other": "Leave it noted (rejected: it runs in 3 sessions)",
-  "budget": 6,
-  "taken": 416,
-  "t": 1795624157
-}
