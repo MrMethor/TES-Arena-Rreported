@@ -67,13 +67,37 @@ kit() {
   crlf "$work/notice.txt" "$into/licences/README.txt"
 }
 
-# The game's folder, asked once and checked by rrc game (kept in port\rrc.local.toml): each shortcut's start.
+# The game's folder, found where Steam put it or asked, and checked by rrc game (kept in port\rrc.local.toml): each
+# shortcut's start.
 cat > "$work/game.bat" <<'EOF'
 cd /d "%~dp0port"
 set "PATH=%~dp0bin;%PATH%"
 set "RRC_CLOCKWORK=%~dp0bin\clockwork.exe"
 rem rrc game keeps the game's folder in port\rrc.local.toml: delete it to choose again.
 if exist "rrc.local.toml" goto ready
+goto search
+rem The first of the folders given (quoted) that holds ACD.EXE.
+:try
+if defined GAME exit /b 0
+if "%~1"=="" exit /b 0
+if exist "%~1\ACD.EXE" set "GAME=%~1"
+exit /b 0
+:search
+rem Your copy where Steam put it: Steam's record of Arena's install (app 1812290), Steam's own folder, its default.
+set "GAME="
+set "ARENA=steamapps\common\The Elder Scrolls Arena\ARENA"
+set "FOUND="
+for /f "tokens=2,*" %%a in ('reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 1812290" /v InstallLocation 2^>nul ^| find "InstallLocation"') do set "FOUND=%%b"
+if defined FOUND call :try "%FOUND%\ARENA"
+set "FOUND="
+for /f "tokens=2,*" %%a in ('reg query "HKCU\Software\Valve\Steam" /v SteamPath 2^>nul ^| find "SteamPath"') do set "FOUND=%%b"
+if defined FOUND set "FOUND=%FOUND:/=\%"
+if defined FOUND call :try "%FOUND%\%ARENA%"
+call :try "%ProgramFiles(x86)%\Steam\%ARENA%"
+call :try "%ProgramFiles%\Steam\%ARENA%"
+if not defined GAME goto ask
+echo Your copy of Arena: %GAME%
+goto found
 :ask
 echo Where is your copy of Arena: the folder with ACD.EXE? For Steam's:
 echo   C:\Program Files (x86)\Steam\steamapps\common\The Elder Scrolls Arena\ARENA
@@ -87,7 +111,9 @@ echo There is no ACD.EXE in "%GAME%".
 goto ask
 :found
 rrc game "%GAME%"
-if errorlevel 1 goto failed
+if not errorlevel 1 goto ready
+echo That copy isn't one rrc knows (the port is of CD 1.07, Steam's): choose another.
+goto ask
 :ready
 EOF
 
@@ -133,7 +159,7 @@ The Elder Scrolls: Arena, ported (arena-port $port_rev, Rrecreate $rrecreate_rev
 
 Run "Play Arena.bat". The port plays from power-on in a window with sound.
 
-The first time it asks for your copy of the game (the folder with ACD.EXE; Steam's is
+The first time it finds your copy of the game where Steam put it, else asks (the folder with ACD.EXE; Steam's is
 C:\\Program Files (x86)\\Steam\\steamapps\\common\\The Elder Scrolls Arena\\ARENA) and checks it is the CD 1.07
 version (rrc game). Then it records the game's start-up once in Clockwork (rrc record cell: a few minutes) and makes
 the port's start from power-on from it (rrc start cell --tick 0, into start\\): the program's own initial data, which
@@ -213,7 +239,7 @@ Run "Live test (M6.5).bat". You play the original from power-on in Clockwork's w
 goes, runs the port beside it and says in the console what differs, within a second or two. Close the game's window
 to stop: the play's census and the port's input handling are judged at the end.
 
-The first time it asks for your copy of the game (the folder with ACD.EXE; Steam's is
+The first time it finds your copy of the game where Steam put it, else asks (the folder with ACD.EXE; Steam's is
 C:\\Program Files (x86)\\Steam\\steamapps\\common\\The Elder Scrolls Arena\\ARENA) and checks it is the CD 1.07
 version (rrc game, kept in port\\rrc.local.toml: delete it to choose again). rrc unpacks its ACD.EXE once with
 Clockwork for the port, which reads the original program's tables (in rrc's cache, %USERPROFILE%\\.cache\\rrecreate).
