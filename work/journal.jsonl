@@ -307,3 +307,5 @@
 {"t":1795611769,"cmd":"work","args":["--run"],"ok":false}
 {"t":1795612483,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795613777,"cmd":"hooks","ok":true}
+{"t":1795615381,"cmd":"show","args":["ACD.EXE+0B2E5","--c"],"ok":true}
+{"t":1795615383,"cmd":"show","args":["ACD.EXE+05C8A","--c"],"ok":true}
