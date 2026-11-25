@@ -49,6 +49,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   the port's count of polls there sets its phase. Then the cap's texture past the level's (dungeon's tick 209:
   `+0B2E5` maps no context past DS:9032's count, so the frame keeps the context the view mapped last, flats' pictures
   among them), and the town's light (jobdone's tick 26: the walls darker in the port).
+- The Windows packages (`tools/package-windows.sh`, `notes/cloud.md`): the port to play and the live comparison, built
+  here and sent to the person; a GitHub release waits on a pushed `windows-*` tag, which this session's git proxy
+  refuses (the person pushes it, and `.github/workflows/windows-release.yml` builds and publishes). At the person's
+  word the play package records nothing: its start from power-on is `rrc start cell --tick 0` alone (Rrecreate D225).
 - The recordings' `identity` lines differ from the PC's, the traces don't: Clockwork's source hash takes the
   compiler's version (the cloud's rustc 1.97.0), so on the PC the next `rrc record`, or a play from a session's tick,
   runs the sessions again.
