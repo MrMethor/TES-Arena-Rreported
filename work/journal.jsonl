@@ -524,3 +524,16 @@
 {"t":1795630578,"cmd":"show","args":["4BA0:CD5A"],"ok":true}
 {"t":1795630687,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 48: the screen"}
 {"t":1795631446,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795631472,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 48: the screen"}
+{"t":1795631482,"cmd":"frame","args":["rumors","--tick","45","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/r45.png"],"ok":true}
+{"t":1795631482,"cmd":"frame","args":["rumors","--tick","46","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/r46.png"],"ok":true}
+{"t":1795631482,"cmd":"frame","args":["rumors","--tick","47","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/r47.png"],"ok":true}
+{"t":1795631482,"cmd":"frame","args":["rumors","--tick","48","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/r48.png"],"ok":true}
+{"t":1795631618,"cmd":"compare","args":["rumors","--transplant","1","--to","49"],"ok":false,"session":"rumors","end":"tick 48: the screen","stuck":true}
+{"t":1795631652,"cmd":"compare","args":["rumors","--transplant","1","--to","49"],"ok":false,"session":"rumors","end":"tick 48: the screen"}
+{"t":1795631725,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 49: the screen"}
+{"t":1795631734,"cmd":"compare","args":["talk","--transplant","1"],"ok":false,"session":"talk","end":"tick 49: the screen"}
+{"t":1795631745,"cmd":"compare","args":["whereis","--transplant","1"],"ok":false,"session":"whereis","end":"tick 49: the screen"}
+{"t":1795631799,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 52: the screen"}
+{"t":1795631808,"cmd":"compare","args":["talk","--transplant","1"],"ok":false,"session":"talk","end":"tick 50: the screen"}
+{"t":1795631813,"cmd":"compare","args":["whereis","--transplant","1"],"ok":false,"session":"whereis","end":"tick 51: the screen"}

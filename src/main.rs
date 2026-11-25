@@ -4305,6 +4305,13 @@ impl Screen {
         // redraw (+04C83), which copies it to the screen with the rest.
         let compass = self.compass.get_or_insert_with(interface::Compass::load);
         compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
+        // A citizen's talk (`npc_click`, from a click the command keys take after the compass): its box drawn into the
+        // buffer, and the pass stops before the pointer and the view's copy, so the screen keeps the pass before's
+        // picture until the box's poll copies the buffer.
+        if scene.modal == Modal::Talk {
+            self.records(scene.drawn, frame);
+            return;
+        }
         // A box the pass's command keys left over the view, answered in the pass (the arrival's text, +04ACD: drawn
         // into the buffer and copied, then a key or a button; nothing takes it off).
         if !scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::TextBoxEnd)) {
