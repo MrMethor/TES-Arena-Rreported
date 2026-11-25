@@ -3387,9 +3387,13 @@ impl rrc_runtime::present::Shows for Arena {
             angle: self.player.angle,
         };
         Scene {
-            map2: match &self.level_drawn {
-                Some(d) => d.map2.as_deref().unwrap_or(&[]),
-                None => self.map2.as_deref().unwrap_or(&[]),
+            map2: match (&self.level_drawn, &self.sheet, &self.level_up, &self.world_map) {
+                (Some(d), ..) => d.map2.as_deref().unwrap_or(&[]),
+                // Written away with the level while the screen shows (+0A611), as the map and the floor.
+                (None, Some(s), _, _) if self.map2.is_none() => s.map2.as_deref().unwrap_or(&[]),
+                (None, _, Some(l), _) if self.map2.is_none() => l.map2.as_deref().unwrap_or(&[]),
+                (None, _, _, Some(w)) if self.map2.is_none() => w.map2.as_deref().unwrap_or(&[]),
+                _ => self.map2.as_deref().unwrap_or(&[]),
             },
             people: (self.town.climate_row, self.town.weather),
             province: self.location.province,
@@ -4338,25 +4342,28 @@ impl Screen {
         // A screen the hotkeys opened that draws what its code drew (the spell list), or the world map (the key's, or a
         // quest dungeon's way out's in move_player, `+04563`, after the view was drawn into the buffer): the pass stops
         // there, before the compass, the pointer and the view's copy.
-        if matches!(
-            scene.modal,
-            Modal::WorldMap
-                | Modal::Store
-                | Modal::Tavern
-                | Modal::Temple
-                | Modal::Guild
-                | Modal::Spells
-                | Modal::Logbook
-                | Modal::Camp
-                | Modal::Sheet
-                | Modal::Automap
-                | Modal::LevelUp
-                | Modal::Loot
-        ) {
-            self.records(scene.drawn, frame);
+        let compass_at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
+        if stops_in_screen(scene.modal) {
+            // A screen opened after the compass (the minute's level check, +04BB9): the compass first, what the
+            // screen drew after it (a greeting's box before it was drawn above).
+            match compass_at {
+                Some(at) => {
+                    let (before, after) = scene.drawn.split_at(at);
+                    match message_box(before) {
+                        Some(r) => {
+                            self.records(&before[..r.start], frame);
+                            self.records(&before[r.end..], frame);
+                        }
+                        None => self.records(before, frame),
+                    }
+                    let compass = self.compass.get_or_insert_with(interface::Compass::load);
+                    compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
+                    self.records(after, frame);
+                }
+                None => self.records(scene.drawn, frame),
+            }
             return;
         }
-        let compass_at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
         let after = &scene.drawn[compass_at.unwrap_or(0)..];
         // The compass (+04D7C at +04957), after the hotkeys (a screen they open comes first) and before the interface's
         // redraw (+04C83), which copies it to the screen with the rest.
@@ -5140,6 +5147,26 @@ impl Screen {
         interface::pointer(&mut self.buffer, movement::arrows(), scene.pointer, &clip);
         view::copy(&self.buffer, &mut frame.pixels, &clip, scene.view_shift);
     }
+}
+
+/// A screen the world's pass opens after its view (the hotkeys', a click's, the level's check's) and stops in: what
+/// it draws comes after the view.
+fn stops_in_screen(modal: Modal) -> bool {
+    matches!(
+        modal,
+        Modal::WorldMap
+            | Modal::Store
+            | Modal::Tavern
+            | Modal::Temple
+            | Modal::Guild
+            | Modal::Spells
+            | Modal::Logbook
+            | Modal::Camp
+            | Modal::Sheet
+            | Modal::Automap
+            | Modal::LevelUp
+            | Modal::Loot
+    )
 }
 
 /// A message box drawn and taken off in a pass (`+1730C`'s records, `Arena::boxed_message`): from its box to the

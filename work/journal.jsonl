@@ -715,3 +715,32 @@
 {"t":1795648222,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795648226,"cmd":"work","ok":true}
 {"t":1795648233,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"jobdone's tick 20: (6,5)-(42,33)","end":"jobdone's tick 20: (6,5)-(42,33): 29 commands over 21 min (compare 3, code 19, sources 0, files 0, runs 5); bugs of the original met: none"}
+{"t":1795648235,"cmd":"work","ok":true}
+{"t":1795648238,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795648241,"cmd":"work","args":["take","levelup's tick 21: (129,0)-(319,41)","--question","What differs at the top right of levelup's tick 21 frame, and what draws it in the original?","--route","rrc compare levelup --to 21 for the first pixel's writers, then the port's level-up screen code for that drawing","--other","Take potion's frames first (rejected: levelup's is first in the list)"],"ok":true,"sourced":4}
+{"t":1795648256,"cmd":"compare","args":["levelup","--transplant","1","--to","21"],"ok":false,"session":"levelup","end":"tick 2: the screen"}
+{"t":1795648303,"cmd":"compare","args":["levelup","--transplant","1","--to","21"],"ok":false,"session":"levelup","end":"tick 2: the screen"}
+{"t":1795648349,"cmd":"watch","args":["levelup","MEM+A0093","--len","1","--tick","2","--ticks","1","--cycles","--chain","7","--lines","20"],"ok":true}
+{"t":1795648354,"cmd":"watch","args":["levelup","ACD.EXE+503D3","--len","1","--tick","2","--ticks","1","--cycles","--chain","7","--lines","20"],"ok":true}
+{"t":1795648446,"cmd":"compare","args":["levelup","--transplant","1"],"ok":false,"session":"levelup","end":"tick 2: the screen","stuck":true}
+{"t":1795648492,"cmd":"compare","args":["levelup","--transplant","1","--to","2"],"ok":false,"session":"levelup","end":"tick 2: the screen"}
+{"t":1795648543,"cmd":"compare","args":["levelup","--transplant","1","--to","2"],"ok":false,"session":"levelup","end":"tick 2: the screen"}
+{"t":1795648543,"cmd":"peek","args":["levelup","--tick","1","moved_position","player_angle"],"ok":true}
+{"t":1795648559,"cmd":"frame","args":["levelup","--tick","1","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/lv1.png"],"ok":true}
+{"t":1795648560,"cmd":"peek","args":["levelup","--tick","2","view_buffer","--len","47040"],"ok":true}
+{"t":1795648591,"cmd":"compare","args":["levelup","--transplant","1","--to","2"],"ok":false}
+{"t":1795648637,"cmd":"compare","args":["levelup","--transplant","1","--to","2"],"ok":false,"session":"levelup","end":"tick 2: the screen"}
+{"t":1795648650,"cmd":"peek","args":["levelup","--tick","1","view_buffer","--len","47040"],"ok":true}
+{"t":1795648700,"cmd":"compare","args":["levelup","--transplant","1","--to","2"],"ok":false,"session":"levelup","end":"tick 2: the screen"}
+{"t":1795648701,"cmd":"peek","args":["levelup","--tick","1","map2_segment","world_flags2"],"ok":true}
+{"t":1795648764,"cmd":"compare","args":["levelup","--transplant","1"],"ok":false,"session":"levelup","end":"tick 2: the screen"}
+{"t":1795648822,"cmd":"compare","args":["levelup","--transplant","1"],"ok":false,"session":"levelup","end":"tick 2: the screen"}
+{"t":1795648878,"cmd":"compare","args":["levelup","--transplant","1"],"ok":false,"session":"levelup","end":"tick 15: the screen"}
+{"t":1795648888,"cmd":"watch","args":["levelup","ACD.EXE+57A0A","--len","1","--tick","15","--ticks","1","--cycles","--chain","7","--lines","12"],"ok":true}
+{"t":1795648893,"cmd":"watch","args":["levelup","ACD.EXE+5746A","--len","1","--tick","15","--ticks","1","--cycles","--chain","7","--lines","12"],"ok":true}
+{"t":1795648937,"cmd":"compare","args":["levelup","--transplant","1"],"ok":false,"session":"levelup","end":"tick 15: the screen"}
+{"t":1795648978,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1795649054,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1795649975,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795649979,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795649984,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"levelup's tick 21: (129,0)-(319,41)","end":"levelup's tick 21: (129,0)-(319,41): 25 commands over 29 min (compare 14, code 0, sources 0, files 0, runs 9); bugs of the original met: none"}

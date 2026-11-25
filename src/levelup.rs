@@ -72,14 +72,15 @@ impl Arena {
         state.fifty = self.saved.engine_byte(QUEST_STAGE) == 0x8E;
         if !state.fifty {
             // +17773: the fanfare (+23CCB: a sample playing stopped, the VOC started; the digital sound on here),
-            // and the message box in DS:102C's font, DS:1036's tiles, colour 60h (+15C2E).
+            // and the message box in DS:102C's font, DS:1036's tiles, colour 60h (+15C2E), centred on the clip the
+            // minute's check finds (the view's rectangle, in the command keys and the rest alike).
             self.sounds.push(crate::sound::Started {
                 sound: 0xFF,
                 name: picture(FANFARE),
                 cell: self.player.cell,
             });
             let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
-            self.boxed_message(tick, crate::choice::text(GAINED_TEXT), look);
+            self.boxed_message_over_view(tick, crate::choice::text(GAINED_TEXT), look);
         }
         if self.player.record.base_attributes.iter().all(|&a| a == 0xFF) {
             let r = &mut self.player.record;
@@ -197,10 +198,11 @@ impl Arena {
         self.buttons.flags &= 0xFB;
         self.buttons_let_go(tick);
         if self.creating.bonus != 0 {
-            // +12A7A: `+1730C` in the look the screen left (the sheet's).
+            // +12A7A: `+1730C` in the font and colour the screen left (the sheet's), in DS:1036's tiles (marble), centred
+            // on the screen.
             let look = (
                 crate::sheet_page::FONT,
-                crate::interface::MARBLE2,
+                crate::interface::MARBLE,
                 crate::sheet_page::COLOUR,
             );
             self.boxed_message(tick, crate::choice::text(POINTS_LEFT_TEXT), look);

@@ -757,6 +757,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   Done with one left (the box), spends it and ends: every field, sound and the screen's frames match; the world's
   frames after it differ by the town's view (the floor half and the second layer's walls, `world_flags` & 4, not
   ported: roadmap phase 11).
+- Its frames match since 2026-11-25 (every picture between ticks too): the minute's check comes after the compass in
+  the command keys (`+04BB9` after `+04957`), so the box is dissolved over the pass's view with the compass; it is
+  centred on `clip_rect`, still the view's rectangle there (0, 0, 319, 146); the scene's MAP2 is the one the screen
+  keeps while the level is written away (`level_up.map2`, as its map and floor: a town's upper walls); the points-left
+  box (`+12A7A`) is centred on the screen, in DS:1036's tiles (marble, not marble2).
 
 ## Loot (2026-11-20; roadmap phase 6, `src/loot.rs`)
 
