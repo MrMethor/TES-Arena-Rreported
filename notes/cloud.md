@@ -46,3 +46,15 @@ The person's PC has 8 GB and is in use while the work runs; a cloud session (cla
 - One heavy job at a time (a recording, a census, a build, a test run). `rrc work --run` records what the knowledge
   left stale itself: never record sessions in a hand-made loop.
 - The game's files and anything made from them (the cache, extracted tables) are never committed.
+
+## The Windows releases
+
+`bash tools/package-windows.sh` (after `rustup target add x86_64-pc-windows-gnu` and `apt-get install
+gcc-mingw-w64-x86-64 zip`: downloads, asked for first) builds into `dist/` (git-ignored) the port's two Windows
+packages of the commits as they are: `arena-port-...zip` ("Play Arena.bat": the port from power-on) and
+`arena-live-...zip` ("Live test (M6.5).bat": the live comparison, as `play-live.cmd`). Each holds `bin\` (arena.exe,
+rrc.exe, clockwork.exe) and `port\` (the port's books, its `rrc.toml` running `bin\arena.exe`), so neither Rust nor
+Ghidra is needed on the machine: rrc gives the port the game's program unpacked by Clockwork (Rrecreate D224), and
+the port's start from power-on is made there once (`rrc record cell`, `rrc start cell --tick 0`). Nothing of the
+game is in them. A play recorded with the live package is in its `port\sessions\`: copy it into this repository's
+`sessions\` and push it.
