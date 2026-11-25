@@ -300,3 +300,4 @@
 {"t":1795604825,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the keeper's name and texts (ACD.EXE+1214B, +19D3D: equip.dat), the presentation's","end":"the keeper's name and texts (ACD.EXE+1214B, +19D3D: equip.dat), the presentation's: 17 commands over 9 h 59 min (compare 3, code 9, sources 0, files 0, runs 3); bugs of the original met: none"}
 {"t":1795604825,"cmd":"work","args":["--lines","2"],"ok":true}
 {"t":1795604826,"cmd":"check","ok":true}
+{"t":1795604868,"cmd":"check","ok":true}
