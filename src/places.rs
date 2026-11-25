@@ -21,6 +21,9 @@ use crate::{Arena, unported};
 
 const DS: u32 = 0x3BA00;
 /// `+11CE2`'s blocks: each kind's two letters (DS:3723) and how many there are (DS:36FE, words).
+/// Where the floor's block starts in the map's segment (quirk `snow_flats_read_past_the_map`): past the map's
+/// 8000h bytes and the heap's paragraph before the next block.
+const SNOW_FLOOR: u16 = 0x8010;
 const BLOCK_CODES: u32 = DS + 0x3723;
 const BLOCK_COUNTS: u32 = DS + 0x36FE;
 /// `+11BD2`'s draw of the rest's kinds (DS:3731: the word the roll is at most, then the kind).
@@ -1076,12 +1079,26 @@ impl Arena {
     }
 
     /// `+11EE9`: the map's raised walls of kind 9 with 34h or 35h (`+0A5xx`, A5h above): by the map's edges, the
-    /// first row's turned (80h), the last's as they are, the first column's 40h, else turned and C0h; with the
-    /// weather's snow (DS:BB09 82h or 2) the walls of kind 8 whose texture is one of DS:C945's five, none.
+    /// first row's turned (80h), the last's as they are, the first column's 40h, else turned and C0h; in the snow
+    /// (82h or 2) the flats (kind 8) of the INF's kinds 17 to 20 and 29, none. The snow and those flats are read with
+    /// DS still the map's segment (quirk `snow_flats_read_past_the_map`): [BB09h] and [C945h].. past the map's 8000h,
+    /// in the floor's block, which `+0A72E` and load_level allocate right after it (its segment the map's + 801h,
+    /// past the heap's paragraph between them); fixed, the weather (DS:BB09) and `town_flat_kinds`.
     fn raised_walls(&mut self) {
         let width = crate::header_word(&self.level, 21);
         let depth = crate::header_word(&self.level, 23);
-        let snow = self.town.weather == 0x82 || self.town.weather == 2;
+        let (snow, cleared) = if rrc_runtime::keeps("snow_flats_read_past_the_map") {
+            let floor = self.floor.as_deref().unwrap_or(&[]);
+            let past = |at: u16| {
+                let i = usize::from(at - SNOW_FLOOR);
+                floor.get(i / 2).map_or(0, |w| w.to_le_bytes()[i % 2])
+            };
+            (past(0xBB09), [0xC945, 0xC946, 0xC947, 0xC948, 0xC951].map(past))
+        } else {
+            let kind = |k: usize| self.level.town_flat_kinds.get(k - 16).copied().unwrap_or(0xFF);
+            (self.town.weather, [17, 18, 19, 20, 29].map(kind))
+        };
+        let snow = snow == 0x82 || snow == 2;
         let Some(map) = self.map.as_deref_mut() else { return };
         for (i, cell) in map.iter_mut().enumerate().take(0x4000) {
             let w = *cell;
@@ -1090,7 +1107,11 @@ impl Arena {
             }
             let si = (2 * i as u16).wrapping_add(2);
             match w >> 12 {
-                8 if snow => unported("a town's walls in the snow (ACD.EXE+11F14: DS:C945's five)"),
+                8 if snow => {
+                    if cleared.contains(&(w as u8)) {
+                        *cell = 0;
+                    }
+                }
                 9 => {
                     let low = w as u8;
                     if !(0x34..=0x35).contains(&low) {

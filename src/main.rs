@@ -943,6 +943,10 @@ struct Level {
     /// `keeper_flat` (DS:C943, the INF's flat kind 15): a building's keeper (`+1F62F`), the wilderness's tents.
     #[serde(default)]
     keeper_flat: u8,
+    /// `town_flat_kinds` (DS:C944): the INF's flat kinds 16 to 31; a town means to clear its flats of kinds 17 to 20
+    /// and 29 in the snow (`+11EE9`, quirk `snow_flats_read_past_the_map`).
+    #[serde(default)]
+    town_flat_kinds: Vec<u8>,
     /// `level_targets` (DS:C6E5): 64 cells (x, y) a MIF's TARG gives, `target_count` (DS:C765) of them.
     #[serde(default)]
     targets: Vec<u16>,

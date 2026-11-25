@@ -624,6 +624,10 @@ field = "level.flat_kinds"
 at = "level_flat_kinds"
 
 [[map]]
+field = "level.town_flat_kinds"
+at = "town_flat_kinds"
+
+[[map]]
 field = "player.keys"
 at = "player_keys"
 

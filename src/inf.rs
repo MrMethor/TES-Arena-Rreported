@@ -251,6 +251,8 @@ impl Arena {
         self.water_flat = kinds[FLAT_KINDS];
         // The sixteenth (DS:C943, kind 15): a building's keeper, the wilderness's tents and haystacks.
         self.level.keeper_flat = kinds[FLAT_KINDS + 1];
+        // Kinds 16 to 31 (DS:C944..): a town's snow clears 17 to 20 and 29 (`+11EE9`).
+        self.level.town_flat_kinds = kinds[FLAT_KINDS + 2..CREATURE_KINDS].to_vec();
         // DS:CD2E's task (+04531), then DS:CB84 0 (the INF read).
         self.creature_flats_marked();
     }

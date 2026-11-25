@@ -1,0 +1,9 @@
+{
+  "item": "a town's walls in the snow (ACD.EXE+11F14: DS:C945's five)",
+  "question": "What does +11EE9 do with a town's walls of kind 8 in the snow, and from which memory does it read the weather and the five textures?",
+  "route": "The asm: DS is the map's segment through the loop, so [BB09h] and [C945h].. are read past the map, in the floor's block that follows it (questback tick 47: E2h, not the weather's 82h); register it as a quirk and port both readings, the floor's bytes kept and the data segment's as the fix",
+  "other": "Read the weather and the data segment's textures as the code means (rejected: that fixes the original's bug silently)",
+  "budget": 6,
+  "taken": 365,
+  "t": 1795621356
+}

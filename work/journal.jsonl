@@ -362,3 +362,13 @@
 {"t":1795617437,"cmd":"quirk","ok":true}
 {"t":1795618143,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795621356,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"a flat's file (+0BF33 allocates for it, +06BF0 reads it): wolf.dfa: neither in the game's folder nor in GLOBAL.BSA","end":"a flat's file (+0BF33 allocates for it, +06BF0 reads it): wolf.dfa: neither in the game's folder nor in GLOBAL.BSA: 29 commands over 16 min (compare 0, code 4, sources 0, files 0, runs 23); bugs of the original met: none"}
+{"t":1795621379,"cmd":"show","args":["4BA0:C945"],"ok":true}
+{"t":1795621379,"cmd":"show","args":["4BA0:C951"],"ok":true}
+{"t":1795621388,"cmd":"watch","args":["questback","4BA0:C945","--len","13","--tick","47","--ticks","1","--chain","2","--lines","20"],"ok":true}
+{"t":1795621389,"cmd":"peek","args":["questback","--tick","47","4BA0:C945","--len","13"],"ok":true}
+{"t":1795621402,"cmd":"show","args":["read_inf","--asm"],"ok":true,"sourced":3}
+{"t":1795621425,"cmd":"quirk","args":["snow_flats_read_past_the_map","--at","ACD.EXE+11F04","--what","+11EE9 tests the weather and the flats a town clears in the snow with DS still the map's segment: it reads [BB09h] and [C945h], [C946h], [C947h], [C948h], [C951h] past the map's 8000h, in the floor's block that +0A72E and load_level allocate right after it, instead of the weather (DS:BB09) and the flats of the INF's kinds 17 to 20 and 29 (DS:C945..). In questback's snowy town the byte read is E2h, so no flat is cleared: the town's flats stand in the snow unless the floor's bytes there happen to say otherwise","--fix","The weather and the five kinds' flat numbers read from the data segment: in the snow (82h or 2) a town's flats of those kinds are cleared from the map"],"ok":true}
+{"t":1795621433,"cmd":"data","args":["ACD.EXE+48344","town_flat_kinds","--size","16","--type","u8[16]","--evidence","DS:C944: the INF's flat kinds 16 to 31 (read_inf's *ITEM n at DS:C934 + n, +0ED2A), after keeper_flat; +11EE9 means to clear a town's flats of kinds 17 to 20 and 29 (DS:C945.., C951) in the snow, but reads past the map instead (quirk snow_flats_read_past_the_map); questback tick 47: 01 02 03 04 05 06 07 08 09 0A 0B 0D 0E from C945"],"ok":true}
+{"t":1795621526,"cmd":"compare","args":["questback","--transplant","1"],"ok":false}
+{"t":1795621526,"cmd":"compare","args":["questback","--transplant","1","--fix","snow_flats_read_past_the_map"],"ok":false}
+{"t":1795621563,"cmd":"standalone","ok":true}

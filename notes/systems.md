@@ -544,6 +544,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - `+11BD2` makes a town: a grid of blocks (DS:486B, DS:0A43 a side; 20 x 20 cells each, `+0x28` a block and `+0x1400` a row
   in the map), the seed DS:0A48 into DS:91F6, six placed blocks (`+11EE9`), the rest drawn by weight (DS:3731, 3 bytes an
   entry), each block's map copied in (`+11CE2`). Prior art: OpenTESArena ArenaCityUtils.
+- `+11EE9` (after the town's MIF, before the blocks): the raised walls of kind 9 (34h, 35h) turned by the map's edges,
+  and in the snow the flats (kind 8) of the INF's kinds 17 to 20 and 29 (`town_flat_kinds`, DS:C944: kinds 16 to 31,
+  read_inf's `+0ED2A`) cleared. But the loop sets DS to the map's segment (+11EEA) and tests `[0BB09h]` and
+  `[0C945h]`..`[0C951h]` without an override (the width it reads through ES): those are read past the map's 8000h,
+  in the floor's block, which `+0A72E` and load_level allocate right after the map (the floor's segment the map's +
+  801h in every town session: 6D5Eh and 755Fh, 73DFh and 7BE0h). questback's snowy town (tick 47, weather 82h) reads
+  E2h there (written by `+0EAE4`'s floor), so no flat is cleared: quirk `snow_flats_read_past_the_map` (registered;
+  the fix reads the weather and `town_flat_kinds`). Found by `rrc watch questback @6D5E:BB09 --reads --tick 47`.
 - The start dungeon's exit is the LEVELUP wall (texture 0Fh) at cell (46, 48), from (46, 47) facing south (angle 0):
   session `exit` (from `dungeon`'s end, the player set there by a scenario's edit). Ported (`places.rs`,
   `location.rs`, `outdoors.rs`, citizens in `creatures.rs`): `exit` matches in every mapped field from tick 12 to its

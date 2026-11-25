@@ -348,6 +348,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +00B9F; not ported, noted"
 
 [[quirk]]
+name = "snow_flats_read_past_the_map"
+at = "ACD.EXE+11F04"
+what = "+11EE9 tests the weather and the flats a town clears in the snow with DS still the map's segment: it reads [BB09h] and [C945h], [C946h], [C947h], [C948h], [C951h] past the map's 8000h, in the floor's block that +0A72E and load_level allocate right after it, instead of the weather (DS:BB09) and the flats of the INF's kinds 17 to 20 and 29 (DS:C945..). In questback's snowy town the byte read is E2h, so no flat is cleared: the town's flats stand in the snow unless the floor's bytes there happen to say otherwise"
+fix = "The weather and the five kinds' flat numbers read from the data segment: in the snow (82h or 2) a town's flats of those kinds are cleared from the map"
+provenance = "agent"
+
+[[quirk]]
 name = "snow_respawn_falls_fastest"
 at = "ACD.EXE+0E309"
 what = "A snow flake set again at the top in its pass (+0E2F8) falls 8, the fastest, whatever its place: the column's division leaves CX the clip's width (x1 - x0, 319), and the fall's speed is chosen by CX, meant as the count of flakes left; when it next leaves the view, and so the draws on the game's seed, follow"
