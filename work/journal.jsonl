@@ -523,3 +523,4 @@
 {"t":1795630568,"cmd":"show","args":["ACD.EXE+29324","--asm"],"ok":true}
 {"t":1795630578,"cmd":"show","args":["4BA0:CD5A"],"ok":true}
 {"t":1795630687,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 48: the screen"}
+{"t":1795631446,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
