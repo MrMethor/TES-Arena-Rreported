@@ -967,13 +967,37 @@ pub struct Painter<'a> {
     /// DS:BAEE and DS:BAF0: the last face's steps, the longer of its top edge's width and rise (`+0B01D`, `+0B020`),
     /// which `+0AFD6` writes for every face `+0AB37` draws, painted or not.
     pub last_steps: u16,
+    /// DS:C8F0: the EMS context `pages`' first is.
+    pub first_page: u16,
+    /// DS:8FA8 / 4: the context the page frame holds, as the view mapped it last (`+05C8A`); none while it holds
+    /// what the port doesn't keep (a flat's picture) or before the frame's view maps one.
+    pub mapped: Option<u16>,
 }
 
-impl Painter<'_> {
+/// DS:9032: the EMS contexts there are, which `+05C8A` maps (`+21F15` asks 20h, and `+05CCE` keeps that with 128
+/// pages free, as Clockwork's EMS has them).
+pub const EMS_CONTEXTS: u16 = 0x20;
+
+impl<'a> Painter<'a> {
+    /// `+05C8A`: context `bx` mapped into the page frame (DS:8FA8), unless it is past the contexts there are
+    /// (DS:9032), when the frame keeps the one it held. What the frame then holds, if it is one of the level's
+    /// texture pages (none for another context: a flat's picture, or one not known).
+    fn map(&mut self, bx: u16) -> Option<&'a [u8]> {
+        if bx < EMS_CONTEXTS {
+            self.mapped = Some(bx);
+        }
+        let pages = self.pages;
+        let page = self.mapped?.checked_sub(self.first_page)?;
+        pages.get(usize::from(page)).map(Vec::as_slice)
+    }
+
     /// `+0B210` and `+0AB37` (DS:BA82 clear; no door opening, `+0BAF3`): a wall's face, unless it is out of
     /// the clip's columns; within 500 deep perspective-correct (`+0BBB6`), else a column at a time, a column
     /// with no rows ending it.
     pub fn wall(&mut self, wall: &Wall, transparent: bool, placing: Placing) {
+        // +0AD99: its page mapped once the face is made, before the clip's columns are tested; past the contexts
+        // there are, the frame keeps the page it held (a texture past the level's).
+        let page = self.map(wall.page);
         let (a, b) = (wall.face.corners[0].0, wall.face.corners[1].0);
         let (least, most) = if a <= b { (a, b) } else { (b, a) };
         if most <= self.clip.left || least >= self.clip.right {
@@ -989,8 +1013,8 @@ impl Painter<'_> {
         let Some((mut s, _)) = Stepper::new(&wall.face, span) else {
             return;
         };
-        let Some(page) = self.pages.get(usize::from(wall.page)) else {
-            crate::unported("a texture past the level's (its EMS page)");
+        let Some(page) = page else {
+            crate::unported("a texture past the level's: the page frame holding what the port doesn't keep");
             return;
         };
         let texture = Segment { bytes: page };
@@ -2211,11 +2235,14 @@ impl<'a, 'b> Walk<'a, 'b> {
             (x0.wrapping_add(128), yb),
             (x0, yb),
         ];
+        // +0B2E5: the page by the texture's fifteens, DS:C8F0 added to their low byte alone (`add bl`): the texture 0
+        // of a level without `*TOP` asks for context 1111h, which there isn't, so the cap takes the page the frame held.
         let index = self.cap_texture.wrapping_sub(1);
-        let page = usize::from(index / 15 + self.eye.pages);
+        let fifteens = index / 15;
+        let page = (fifteens & 0xFF00) | u16::from((fifteens as u8).wrapping_add(self.eye.pages as u8));
         let offset = usize::from(index % 15) * 0x1000;
-        let Some(texture) = self.painter.pages.get(page).and_then(|p| p.get(offset..)) else {
-            crate::unported("a cap's texture past the level's");
+        let Some(texture) = self.painter.map(page).and_then(|p| p.get(offset..)) else {
+            crate::unported("a cap's texture past the level's: the page frame holding what the port doesn't keep");
             return;
         };
         let c = self.eye.camera;
@@ -2450,6 +2477,8 @@ impl<'a, 'b> Walk<'a, 'b> {
         if !self.painter.paint {
             return;
         }
+        // Its picture's EMS context mapped (`+0C2CE`, `+0C539`): the page frame holds a flat's, not a texture page.
+        self.painter.mapped = None;
         let data = usize::from(word(0x0C + 2 * usize::from(l.frame)));
         let total = word(4).wrapping_mul(word(2));
         let pixels = unpack(picture.get(data..).unwrap_or(&[]), total);
@@ -2668,6 +2697,8 @@ impl<'a, 'b> Walk<'a, 'b> {
         if !self.painter.paint {
             return;
         }
+        // Its picture's EMS context mapped (`+0C2CE`, `+0C539`): the page frame holds a flat's, not a texture page.
+        self.painter.mapped = None;
         let light = if self.eye.unlit || flags & 8 != 0 {
             None
         } else {

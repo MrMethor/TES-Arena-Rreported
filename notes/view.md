@@ -261,7 +261,8 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   texture `box_sides`[low & 0Fh] (DS:CB49, the INF's `*BOXSIDE n`), its caps' `box_caps`[low >> 4] (DS:CB39,
   `*BOXCAP n`); colour 0 left out; DS:D742 = 2. Then `+0CB20`: with the camera over its top, the top
   (`+0CBFF`: 4 corners at z = -height, wound for above), under its bottom, the bottom (at bottom + 2, wound
-  for below). `+0B2E5` (DS:BA80): the texture's page and place as a wall's; the clip's bottom a row down;
+  for below). `+0B2E5` (DS:BA80): the texture's page and place as a wall's, but DS:C8F0 is added to
+  the page's low byte alone (`add bl`), and the page is mapped through `+05C8A` (below); the clip's bottom a row down;
   `+0FF26`: the frustum's numbers (half the clip's width and height less 1, the centre, the horizon, the focal
   lengths); `+0FF74`: each corner turned, its depth less 30, its texture's place from DS:E8EE (u 0 to 3FFFh,
   v 0 to FFFh); nothing with all corners within DS:E8EC (10) of that; `+07C51`: the quad whole when its
@@ -582,3 +583,20 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   In questback's three pixels at (319, 74..76), the floor's rows' last texel near the horizon, the original shows the
   background (a cell at or past `floor_limit`) where the port draws a texel: the floor maps match at the sync
   point, so perhaps a cell far off the town changes after the view in that pass.
+
+## The page frame's context (`+05C8A`)
+
+`+05C8A` maps EMS context BX into the page frame (E000h, DS:9030) with INT 67h 4E02h (the old map saved at
+DS:9036 + DS:8FA8, the new set from DS:9036 + BX × 4; DS:8FA8 = BX × 4), unless EMS is off (DS:8FA6), BX is past
+the contexts there are (DS:9032), or BX is mapped already. DS:9032 is set at the start: `+21F15` asks 20h, and
+`+05CCE` keeps the least of that, the free pages / 4 and 40h (32 with Clockwork's EMS). Past the count nothing is
+mapped, so a texture there is read from the context the frame held. The view maps a wall's page (`+0AC13` at
++0AD99, once the face is made, before the clip's columns are tested: the page by `movzx` of DS:C8F0, a word add),
+a cap's (`+0B2E5`, the byte add), a flat's picture (`+0C2CE`, `+0C539`), the liquid's frame (`+0DEA8`). In
+dungeon's tick 209 (`rrc watch dungeon 4BA0:8FA8 --tick 209 --cycles`) the liquid's frame maps context 5, the walls
+1, the box caps (texture 1) 0, the flats 8 and 25; then the pits' sides map 3, and the chasms' caps seen from under the
+floor (`+0D17F`, texture DS:CD06 = 0: the level's INF has no `*TOP`) ask for context 1111h ((0 - 1) / 15, with C8F0
+0 added to the low byte), so they take the first 4 KB of context 3, the last pits' side's page. The port keeps the
+context the frame holds (`view::Painter::mapped`, `map`), unknown after a flat's picture. Drawing from whatever page
+is mapped is a drawing slip of the original that changes nothing the game does: the game goes on the same, and
+the frames show it as the original's.

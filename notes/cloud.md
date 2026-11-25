@@ -83,9 +83,10 @@ to `main` (RULES.md, Rrecreate's hub rule 12). Without that confirmation, ask be
 - **In the background:** start a census (`rrc work --run > LOG 2>&1`) as a background command and wait for its
   notification (or a monitor that ends when the process does) instead of sleeping or polling. Its last lines say what
   it counted: `counted NAME: N passes, 0 fields` for each session, and `spared` for those the change didn't reach.
-- **Nothing changes the port while a census runs:** no edit of `src/`, `Cargo.*` or `standalone.json`, and no commit
-  (a commit stopped one on 2026-11-25: "the port's code changed while it ran"). Notes can be written meanwhile and
-  committed after it ends. `rrc work --run` records what the knowledge left stale itself: never record sessions in a
+- **Nothing changes the port's code while a census runs:** no edit of `src/` or `Cargo.toml` ("the port's code changed
+  while it ran" stops it). Notes, the journal, scripts and CI's files aren't its code (Rrecreate D227), and a commit
+  changes no file, so both can be done meanwhile (on 2026-11-25 an edit of the release workflow, then counted as
+  code, stopped one). `rrc work --run` records what the knowledge left stale itself: never record sessions in a
   hand-made loop.
 
 ## What a cloud session can't do, and the ways around it

@@ -1225,6 +1225,8 @@ impl Arena {
             near_depth: &mut near_depth,
             paint: false,
             last_steps: self.view.face_steps,
+            first_page: first_page(),
+            mapped: None,
         };
         let cells = view_cells(map, self.map2.as_deref().unwrap_or(&[]), floor, level, &self.sight, &self.flags);
         let mut walk = view::Walk::new(
@@ -3219,7 +3221,7 @@ fn eye(
         direction: 0,
         no_sides: false,
         unlit: flags.world & 0x8000 != 0,
-        pages: u16::from(rrc_runtime::original::program().bytes(FIRST_PAGE, 1)[0]),
+        pages: first_page(),
         given_light: None,
     }
 }
@@ -3592,6 +3594,11 @@ const FOCAL: u32 = 0x486F4;
 const CENTRE_SHIFT: u32 = 0x48586;
 /// The textures' first EMS page (DS:C8F0), from which `+0AC13` counts a texture's page.
 const FIRST_PAGE: u32 = 0x482F0;
+
+/// DS:C8F0's value, the textures' first EMS context: nothing writes it.
+fn first_page() -> u16 {
+    u16::from(rrc_runtime::original::program().bytes(FIRST_PAGE, 1)[0])
+}
 /// How far past a near face's light its dither's second table is (DS:BA86, 1.25 levels): nothing writes it.
 const DITHER: u16 = 0x140;
 
@@ -4067,6 +4074,8 @@ impl Screen {
             near_depth: &mut self.near_depth,
             paint: true,
             last_steps: 0,
+            first_page: first_page(),
+            mapped: None,
         };
         let names: Vec<Option<String>> = scene
             .shown

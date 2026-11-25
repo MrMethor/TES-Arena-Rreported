@@ -309,3 +309,20 @@
 {"t":1795613777,"cmd":"hooks","ok":true}
 {"t":1795615381,"cmd":"show","args":["ACD.EXE+0B2E5","--c"],"ok":true}
 {"t":1795615383,"cmd":"show","args":["ACD.EXE+05C8A","--c"],"ok":true}
+{"t":1795616081,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795616090,"cmd":"work","args":["take","a cap's texture past the level's","--question","What does the original draw for a box cap whose texture is past the level's pages, and where does it come from?","--route","Find in dungeon's run at tick 209 the cap's texture number, DS:9032's count and the EMS context mapped then (DS:8FA8): +05C8A maps nothing past the count, so the cap is drawn from the context the view mapped last; port that context tracking and its memory","--other","Feed the page frame's bytes from the original's run (rejected: a played port has no original)"],"ok":true,"sourced":4}
+{"t":1795616098,"cmd":"peek","args":["dungeon","--tick","208","4BA0:9032","4BA0:8FA8","4BA0:8FA6","4BA0:D804","4BA0:BA80"],"ok":true}
+{"t":1795616106,"cmd":"watch","args":["dungeon","4BA0:D804","--tick","209","--ticks","1","--chain","2","--lines","20"],"ok":true}
+{"t":1795616119,"cmd":"show","args":["ACD.EXE+0B2E5","--asm"],"ok":true}
+{"t":1795616119,"cmd":"show","args":["ACD.EXE+05C8A","--asm"],"ok":true}
+{"t":1795616135,"cmd":"watch","args":["dungeon","4BA0:8FA8","--tick","209","--ticks","1","--chain","3","--cycles","--lines","40"],"ok":true}
+{"t":1795616147,"cmd":"watch","args":["dungeon","4BA0:D804","--tick","209","--ticks","1","--reads","--cycles","--chain","2","--limit","400","--lines","400"],"ok":true}
+{"t":1795616204,"cmd":"show","args":["ACD.EXE+0AC13","--asm"],"ok":true}
+{"t":1795616206,"cmd":"show","args":["ACD.EXE+0AC13","--asm"],"ok":true}
+{"t":1795616224,"cmd":"show","args":["4BA0:9032"],"ok":true}
+{"t":1795616227,"cmd":"show","args":["ACD.EXE+05CCE","--asm"],"ok":true}
+{"t":1795616235,"cmd":"show","args":["ACD.EXE+21EE0","--asm"],"ok":true}
+{"t":1795616270,"cmd":"show","args":["ACD.EXE+0CBFF","--asm"],"ok":true}
+{"t":1795616345,"cmd":"compare","args":["dungeon","--frames-only"],"ok":false}
+{"t":1795616347,"cmd":"compare","args":["dungeon"],"ok":false}
+{"t":1795616363,"cmd":"compare","args":["dungeon","--transplant","1"],"ok":true,"session":"dungeon","end":"match"}
