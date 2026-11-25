@@ -437,3 +437,16 @@
 {"t":1795625825,"cmd":"show","args":["4BA0:9288"],"ok":true}
 {"t":1795625912,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
 {"t":1795626632,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795626649,"cmd":"show","args":["ACD.EXE+2DE8F","--asm"],"ok":true}
+{"t":1795626661,"cmd":"show","args":["ACD.EXE+01226","--asm"],"ok":true}
+{"t":1795626661,"cmd":"show","args":["4BA0:7566","--texts","9"],"ok":true}
+{"t":1795626667,"cmd":"show","args":["ACD.EXE+01226","--asm"],"ok":true}
+{"t":1795626671,"cmd":"show","args":["ACD.EXE+0E06A","--asm"],"ok":true}
+{"t":1795626674,"cmd":"show","args":["ACD.EXE+0E06A","--asm"],"ok":true}
+{"t":1795626674,"cmd":"show","args":["ACD.EXE+0E084","--asm"],"ok":true}
+{"t":1795626674,"cmd":"show","args":["ACD.EXE+16EDF","--asm"],"ok":true}
+{"t":1795626723,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 3: the screen"}
+{"t":1795626732,"cmd":"compare","args":["rumors","--transplant","1","--fields","--notes"],"ok":true,"session":"rumors","end":"match"}
+{"t":1795626738,"cmd":"show","args":["ACD.EXE+2E2F1","--asm"],"ok":true}
+{"t":1795626738,"cmd":"show","args":["ACD.EXE+2E30E","--asm"],"ok":true}
+{"t":1795626738,"cmd":"show","args":["ACD.EXE+2DF33","--asm"],"ok":true}

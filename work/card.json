@@ -1,9 +1,9 @@
 {
-  "item": "+04EFD after a cinematic: DS:9288 0, +09A72",
-  "question": "What does +04EFD do after a cinematic, with DS:9288 0, and what does +09A72 change?",
-  "route": "Read the port's note and +04EFD's code; watch what +09A72 writes in cell's tick 95; port it",
+  "item": "a template's code's text (ACD.EXE+2DE8F)",
+  "question": "Which code's handler is +2DE8F, and what text does it make?",
+  "route": "Find the code in the port's handler table (codes.rs), read +2DE8F's code, port its text as the other handlers'; compare rumors",
   "other": "Leave it noted (rejected: it runs in 2 sessions)",
   "budget": 6,
-  "taken": 435,
-  "t": 1795625805
+  "taken": 440,
+  "t": 1795626632
 }

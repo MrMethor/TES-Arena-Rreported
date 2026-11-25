@@ -395,6 +395,14 @@ impl Arena {
                 let name = generated_name(self.location.province, false, u32::from(y) << 16 | u32::from(x));
                 name.into_iter().take_while(|&b| b != b' ').collect()
             }
+            // %di: a direction, the angle (`+01226`: `+0E06A`) from the cell DS:8A52, 8A54 (the place's, as `%en` or
+            // `%nt` set them) to the player's (`moved_position` >> 7), 20h on, by 40h, the remainder of 8 its index
+            // in 3276:7566's names (north, northeast, ... northwest: `+16EDF`).
+            0x2DE8F => {
+                let (x, y) = self.codes_kept.seeds;
+                let angle = crate::combat::angle(x, y, self.moved.x >> 7, self.moved.y >> 7);
+                nth(SEG + 0x7566, usize::from((angle.wrapping_add(0x20) >> 6) % 8))
+            }
             // %n: a name of the province's names: with no citizen (DS:CB5E FFFFh) a man's, the seed DS:8A52 << 16 |
             // 8A54; a citizen's (its +0Fh & 1000h a woman, its seed +12h & 7FFFh) not ported.
             0x2E211 => {
