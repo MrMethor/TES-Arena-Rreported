@@ -234,3 +234,68 @@
 {"t":1795568424,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795568444,"cmd":"work","args":["done","--bugs","list_row_colour_stack"],"ok":true,"session":"the store's list: its box and its rows (buy's tick 8, the census's first frame difference)","end":"the store's list: its box and its rows (buy's tick 8, the census's first frame difference): 59 commands over 46 min (compare 17, code 35, sources 0, files 0, runs 0); bugs of the original met: list_row_colour_stack"}
 {"t":1795568444,"cmd":"work","args":["--lines","3"],"ok":true}
+{"t":1795568445,"cmd":"check","ok":true}
+{"t":1795568473,"cmd":"show","args":["ACD.EXE+19ECC","--asm"],"ok":true}
+{"t":1795568477,"cmd":"show","args":["ACD.EXE+1633F","--asm"],"ok":true}
+{"t":1795568493,"cmd":"show","args":["ACD.EXE+19960","--asm"],"ok":true}
+{"t":1795568498,"cmd":"show","args":["DS:65BC","--bytes","16"],"ok":true}
+{"t":1795568498,"cmd":"show","args":["ACD.EXE+19E31","--asm"],"ok":true}
+{"t":1795568504,"cmd":"show","args":["DS:8645","--texts","8"],"ok":true}
+{"t":1795568504,"cmd":"show","args":["ACD.EXE+19E31","--asm"],"ok":true}
+{"t":1795568504,"cmd":"show","args":["DS:1376"],"ok":true}
+{"t":1795568509,"cmd":"show","args":["ACD.EXE+19F8D","--asm"],"ok":true}
+{"t":1795568509,"cmd":"show","args":["ACD.EXE+19FA5","--asm"],"ok":true}
+{"t":1795568511,"cmd":"show","args":["ACD.EXE+19F8D","--listing"],"ok":true}
+{"t":1795568511,"cmd":"show","args":["ACD.EXE+19F91","--listing"],"ok":true}
+{"t":1795568511,"cmd":"show","args":["ACD.EXE+19F95","--listing"],"ok":true}
+{"t":1795568511,"cmd":"show","args":["ACD.EXE+19F99","--listing"],"ok":true}
+{"t":1795568511,"cmd":"show","args":["ACD.EXE+19F9D","--listing"],"ok":true}
+{"t":1795568511,"cmd":"show","args":["ACD.EXE+19FA1","--listing"],"ok":true}
+{"t":1795568512,"cmd":"show","args":["ACD.EXE+19FA5","--listing"],"ok":true}
+{"t":1795568512,"cmd":"show","args":["DS:860C","--texts","12"],"ok":true}
+{"t":1795568514,"cmd":"show","args":["DS:65EF","--texts","1"],"ok":true}
+{"t":1795568514,"cmd":"show","args":["DS:65F9","--texts","1"],"ok":true}
+{"t":1795568514,"cmd":"show","args":["DS:6605","--texts","1"],"ok":true}
+{"t":1795568514,"cmd":"show","args":["DS:6610","--texts","1"],"ok":true}
+{"t":1795568514,"cmd":"show","args":["DS:661C","--texts","1"],"ok":true}
+{"t":1795568515,"cmd":"show","args":["DS:6629","--texts","1"],"ok":true}
+{"t":1795568521,"cmd":"show","args":["ACD.EXE+19A0E","--listing"],"ok":true}
+{"t":1795568523,"cmd":"show","args":["ACD.EXE+19EC1","--listing"],"ok":true}
+{"t":1795568532,"cmd":"show","args":["ACD.EXE+19960"],"ok":true}
+{"t":1795568532,"cmd":"show","args":["ACD.EXE+21180","--listing"],"ok":true}
+{"t":1795568535,"cmd":"show","args":["ACD.EXE+21180","--listing"],"ok":true}
+{"t":1795568572,"cmd":"show","args":["ACD.EXE+210A8","--listing"],"ok":true}
+{"t":1795568599,"cmd":"show","args":["DS:1322","--texts","2"],"ok":true}
+{"t":1795568599,"cmd":"show","args":["ACD.EXE+164CE","--asm"],"ok":true}
+{"t":1795568672,"cmd":"compare","args":["buy","--transplant","1","--notes"],"ok":false,"session":"buy","end":"tick 12: the screen"}
+{"t":1795568686,"cmd":"show","args":["ACD.EXE+19C89","--listing"],"ok":true}
+{"t":1795568686,"cmd":"show","args":["ACD.EXE+19F1E","--listing"],"ok":true}
+{"t":1795568740,"cmd":"compare","args":["buy","--transplant","1","--notes"],"ok":false,"session":"buy","end":"tick 14: the screen"}
+{"t":1795568747,"cmd":"show","args":["ACD.EXE+2124F","--listing"],"ok":true}
+{"t":1795568750,"cmd":"show","args":["ACD.EXE+19CDC","--listing"],"ok":true}
+{"t":1795568757,"cmd":"show","args":["ACD.EXE+167C8","--listing"],"ok":true}
+{"t":1795568760,"cmd":"show","args":["ACD.EXE+167C8","--listing"],"ok":true}
+{"t":1795568762,"cmd":"show","args":["ACD.EXE+167C8","--listing"],"ok":true}
+{"t":1795568802,"cmd":"compare","args":["buy","--transplant","1","--notes"],"ok":true,"session":"buy","end":"match"}
+{"t":1795568805,"cmd":"compare","args":["sell","--transplant","1","--notes"],"ok":false,"session":"sell","end":"tick 7: the screen"}
+{"t":1795568807,"cmd":"compare","args":["store","--transplant","1","--notes"],"ok":false,"session":"store","end":"tick 3: the screen"}
+{"t":1795603809,"cmd":"show","args":["ACD.EXE+1233C","--listing"],"ok":true}
+{"t":1795603813,"cmd":"show","args":["ACD.EXE+20F10","--listing"],"ok":true}
+{"t":1795603815,"cmd":"show","args":["DS:1376"],"ok":true}
+{"t":1795603815,"cmd":"show","args":["ACD.EXE+20F29","--listing"],"ok":true}
+{"t":1795603881,"cmd":"compare","args":["sell","--transplant","1","--notes"],"ok":true,"session":"sell","end":"match"}
+{"t":1795603885,"cmd":"compare","args":["buy","--transplant","1","--notes"],"ok":true,"session":"buy","end":"match"}
+{"t":1795603924,"cmd":"show","args":["ACD.EXE+1CE7C","--listing"],"ok":true}
+{"t":1795603924,"cmd":"show","args":["ACD.EXE+1DA8E","--listing"],"ok":true}
+{"t":1795603933,"cmd":"show","args":["ACD.EXE+1CE40","--listing"],"ok":true}
+{"t":1795603933,"cmd":"show","args":["ACD.EXE+1CE7C"],"ok":true}
+{"t":1795603935,"cmd":"show","args":["ACD.EXE+1CE5A","--listing"],"ok":true}
+{"t":1795603941,"cmd":"show","args":["ACD.EXE+1C9DC","--listing"],"ok":true}
+{"t":1795604003,"cmd":"work","args":["--run"],"ok":false}
+{"t":1795604023,"cmd":"compare","args":["potion","--transplant","1","--notes"],"ok":false,"session":"potion","end":"tick 32: the screen"}
+{"t":1795604044,"cmd":"peek","args":["potion","--tick","30","text_blink"],"ok":true}
+{"t":1795604045,"cmd":"peek","args":["potion","--tick","31","text_blink"],"ok":true}
+{"t":1795604046,"cmd":"peek","args":["potion","--tick","32","text_blink"],"ok":true}
+{"t":1795604791,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795604825,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the keeper's name and texts (ACD.EXE+1214B, +19D3D: equip.dat), the presentation's","end":"the keeper's name and texts (ACD.EXE+1214B, +19D3D: equip.dat), the presentation's: 17 commands over 9 h 59 min (compare 3, code 9, sources 0, files 0, runs 3); bugs of the original met: none"}
+{"t":1795604825,"cmd":"work","args":["--lines","2"],"ok":true}

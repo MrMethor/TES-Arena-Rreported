@@ -471,6 +471,14 @@ impl Arena {
         self.drawn.extend([crate::drawn::Drawn::KeepBuffer, crate::drawn::Drawn::Picture(picture, 0x14)]);
     }
 
+    /// The potions' haggle's names (+1CE6B, +1C9F7): the keeper's (`+1214B`) by the province on DS:0A56's seed + 0Ch,
+    /// and the potion's (DS:28CD's, by DS:13C8).
+    fn potion_haggle_names(&self) -> (Vec<u8>, Vec<u8>) {
+        let keeper = crate::codes::generated_name(self.location.province, false, self.place_seed(1).wrapping_add(0x0C));
+        let potion = crate::texts::nth_text(POTION_NAMES, usize::from(self.resting.room)).into_bytes();
+        (keeper, potion)
+    }
+
     /// The guild's list's own state and the class list's (mapped) swapped.
     fn guild_list_swapped(&mut self) {
         if let Some(g) = &mut self.guild {
@@ -551,9 +559,10 @@ impl Arena {
             g.price = price;
             g.item = false;
         }
-        unported("the keeper's name and the potion's in the haggle (ACD.EXE+1CE7C: +1214B, +16EC5), the presentation's");
-        self.random.range(0, 3);
-        self.row_opened(tick);
+        // +1CE6B: the keeper's name (DS:1A4C, `+1214B`) by the province on DS:0A56's seed + 0Ch; the potion's (DS:28CD's,
+        // +1C9F7 keeps it at DS:1376); the haggle with DH 2 (MUGUILD.DAT).
+        let (keeper, potion) = self.potion_haggle_names();
+        self.offer_opened(tick, "MUGUILD.DAT", _margins[0], (&keeper, &potion), price);
         self.guild_waits(tick, Wait::Offer)
     }
 
@@ -745,9 +754,27 @@ impl Arena {
     /// The keeper's offer answered: YES, the deal (its text's draw, the row); NO at a price not 1, a counter offer
     /// (not ported: none); else none. True while it runs.
     fn guild_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        // +16874: +167C8's end, the bar back (+17900).
+        self.bar_back();
         match button {
             0 => {
-                self.random.range(0, 3);
+                // +19F1E: the bar back (+17900), `yesno.img` (DS:132F), the deal's text (situation 1) in the bar.
+                self.bar_back();
+                self.row_picture(0x132F);
+                let draw = self.random.range(0, 3);
+                let (item, price) = self.guild.as_ref().map_or((false, 0), |g| (g.item, g.price));
+                if item {
+                    unported("the keeper's deal's text for a magic item (ACD.EXE+19F42 with MUGUILD.DAT), the presentation's");
+                } else {
+                    let margin = if rrc_runtime::keeps("guild_potion_margins_fixed") {
+                        0x44
+                    } else {
+                        self.guild.as_ref().map_or(0x44, |g| g.margins[0])
+                    };
+                    let (keeper, potion) = self.potion_haggle_names();
+                    let text = crate::store::offer_text("MUGUILD.DAT", 1, margin, draw, (&keeper, &potion), price);
+                    self.bar_lines(&text);
+                }
                 self.row_opened(tick);
                 self.guild_waits(tick, Wait::Deal)
             }
@@ -763,6 +790,9 @@ impl Arena {
     /// the price, DS:7109 0, the potions given (`+1CA98`: no room, DS:19DE in the bar and the gold back) and the
     /// inventory sorted. Then the menu. True while it runs.
     fn potion_deal_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        // +16874: +167C8's end, the bar back (+17900); +19F51: `negotbut.img` (DS:1322) again.
+        self.bar_back();
+        self.row_picture(0x1322);
         if button != 0 {
             return self.guild_menu_again(tick);
         }

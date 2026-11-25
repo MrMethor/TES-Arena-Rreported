@@ -142,7 +142,7 @@ fn find_door(list: &[[u8; 4]], count: u16, door: u16) -> Option<[u8; 4]> {
 
 /// `find_door`'s entry as the original reads it: with no entries the list's first (`jcxz`), not found DS:0000's
 /// four bytes.
-fn door_entry(list: &[[u8; 4]], count: u16, door: u16) -> [u8; 4] {
+pub(crate) fn door_entry(list: &[[u8; 4]], count: u16, door: u16) -> [u8; 4] {
     if count == 0 {
         return list.first().copied().unwrap_or_default();
     }
@@ -650,7 +650,7 @@ impl Arena {
     }
 
     /// The place's seeds: its record's +30h (DS:0A52, `half` 0) or +34h (DS:0A56, `half` 1), a dword each.
-    fn place_seed(&self, half: usize) -> u32 {
+    pub(crate) fn place_seed(&self, half: usize) -> u32 {
         let g = |i: usize| u32::from(self.location.global.get(i).copied().unwrap_or(0));
         g(2 * half) | g(2 * half + 1) << 16
     }

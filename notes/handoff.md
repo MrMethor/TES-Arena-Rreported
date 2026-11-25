@@ -36,12 +36,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   selling lists (`popup3`/`popup4`/`newpop.img`, their rows by DS:86BD and DS:86DD), the guild's potions and
   inventory lists, the tavern's rooms (its title), the gold shown in the bar at the guild's buy and a room's, the bar
   put back at `+17900` after each list, the days' and the potions' questions in the bar.
-- Frames: 495 ticks of 36 sessions differ (508 before); the first is buy's tick 9, the keeper's offer in the bar
-  (`+1214B`, `+19D3D`: the keeper's name and texts, still a note), as in sell, magic and potion. Next by the list:
-  those keeper's texts, the magic items' list (`+1C894`: the names by hand through `+27D20`'s handlers, DS:705C), the
-  editor's cursor at a question's first tick (room's 23, potion's 32: 7 pixels at (34, 155)), the cap's texture past
-  the level's (dungeon's tick 209: `+0B2E5` maps no context past DS:9032's count, so the frame keeps the context the
-  view mapped last, flats' pictures among them), the town's light (jobdone's tick 26: the walls darker in the port).
+- Then the haggle's texts (`+19960`, `+19D3D`, `store::offer_text`): `negotbut.img` and, at a price of 1, `yesno.img`;
+  the text of the kind's file (DH 1 `EQUIP.DAT`, 2 `MUGUILD.DAT`, 3 `TAVERN.DAT`, 4 `SELLING.DAT`, 5 and 6
+  `ARTFACT1/2.DAT` through the text engine) at situation × 15 + 3 × (the margin over 20, rounded up, less 1) + a draw
+  of 3, its `%n`, `%i`, `%mm` filled (`+19E31`), broken at 60; the deal's (situation 1, `+19F1E`); the bar put back at
+  `+167C8`'s end. Done for the store's buying and selling (buy and sell match every frame to their ends) and the
+  guild's potions; left: the guild's magic items (their names by hand through `+27D20`'s handlers, DS:7056) and the
+  tavern's room (`+1DA8E` makes the keeper's name twice, the second with what the first left in AL and EBX: read a
+  run before porting it).
+- Next by the frames: the editor's cursor at a question's first tick (potion's 32, room's 23: 7 pixels at (34, 155)):
+  `text_blink` (DS:A84C) goes 40CBh to 4402h in that pass, 823 polls of the editor's wait, each a step of the blink;
+  the port's count of polls there sets its phase. Then the cap's texture past the level's (dungeon's tick 209:
+  `+0B2E5` maps no context past DS:9032's count, so the frame keeps the context the view mapped last, flats' pictures
+  among them), and the town's light (jobdone's tick 26: the walls darker in the port).
 - The recordings' `identity` lines differ from the PC's, the traces don't: Clockwork's source hash takes the
   compiler's version (the cloud's rustc 1.97.0), so on the PC the next `rrc record`, or a play from a session's tick,
   runs the sessions again.

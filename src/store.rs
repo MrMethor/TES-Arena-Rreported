@@ -195,14 +195,8 @@ fn stock_texts(s: &Store, weapons: bool, holiday: Option<u16>) -> Vec<Vec<u8>> {
     records
         .iter()
         .map(|r| {
-            let (magic, kind) = (r[1] != 0, r[5]);
-            let name = if magic {
-                crate::using::magic_name(r[4], kind, r[6], r[2] != 0)
-            } else if weapons {
-                nth(0x3BA00 + 0x2204, kind)
-            } else {
-                nth(0x3BA00 + u32::from(word(ARMOUR_NAMES, r[3])), kind)
-            };
+            let kind = r[5];
+            let name = record_name(r);
             let price = u32::from_le_bytes([r[7], r[8], r[9], r[10]]);
             let price = holiday.map_or(price, |h| holiday_price(price, h, weapons));
             if weapons {
@@ -232,6 +226,65 @@ fn stock_texts(s: &Store, weapons: bool, holiday: Option<u16>) -> Vec<Vec<u8>> {
             }
         })
         .collect()
+}
+
+/// `+210A8` (as the rows' `+20A82`, `+20B44`): a stock record's name in DS:1395: magic (`+20A66`: `+27CEC` with its
+/// material, kind, what it does and whether a weapon); else a weapon's DS:2204's by its kind, an armour's by its
+/// material's list (DS:2688's).
+fn record_name(r: &crate::making::Record) -> Vec<u8> {
+    let program = rrc_runtime::original::program();
+    let nth = |list: u32, n: u8| crate::texts::nth_text(list, usize::from(n)).into_bytes();
+    if r[1] != 0 {
+        crate::using::magic_name(r[4], r[5], r[6], r[2] != 0)
+    } else if r[2] != 0 {
+        nth(0x3BA00 + 0x2204, r[5])
+    } else {
+        nth(0x3BA00 + u32::from(program.u16s(ARMOUR_NAMES + 2 * u32::from(r[3]), 1)[0]), r[5])
+    }
+}
+
+/// `+19D3D` for the haggle's kinds 1 to 4 (`+19960`'s DH; its texts' file read into DS:9030's page, `+19FA5`): the
+/// file's text `situation` × 15 + 3 × (the margin DS:13CA over 20, rounded up, less 1) + `draw` (`+06EEA` below 3),
+/// each product a byte; its codes (`+19E31`: `%n` the name at DS:65AB, `%i` the item's at DS:1376, `%mm` the price,
+/// as `+08D14`'s `%s`, `%s` and `%lu`), its line feeds and returns spaces, broken into lines of 60 (`+1633F`).
+pub(crate) fn offer_text(file: &str, situation: u8, margin: u8, draw: u16, (name, item): (&[u8], &[u8]), price: u32) -> Vec<u8> {
+    let rounded = margin / 20 + u8::from(margin % 20 != 0);
+    let mood = (u16::from(rounded).wrapping_sub(1)) as u8;
+    let n = (u16::from(situation) * 15 & 0xFF) + (u16::from(mood) * 3 & 0xFF) + draw;
+    let bytes = match crate::texts::game_file(file) {
+        Ok(bytes) => bytes,
+        Err(e) => {
+            unported(&format!("the haggle's texts: {e}"));
+            return Vec::new();
+        }
+    };
+    let Some(text) = bytes.split(|&b| b == 0).nth(usize::from(n)) else {
+        unported("the haggle's text past its file's (+16EC5 reads on in DS:9030's page)");
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < text.len() {
+        let code = |s: &[u8]| text[i..].starts_with(s);
+        if code(b"%mm") {
+            out.extend(price.to_string().bytes());
+            i += 3;
+        } else if code(b"%n") {
+            out.extend_from_slice(name);
+            i += 2;
+        } else if code(b"%i") {
+            out.extend_from_slice(item);
+            i += 2;
+        } else {
+            if text[i] == b'%' {
+                unported("a haggle's text's code other than %n, %i and %mm (+19E31: %c, a class's; else +08D14's own)");
+            }
+            out.push(if matches!(text[i], 0x0A | 0x0D) { b' ' } else { text[i] });
+            i += 1;
+        }
+    }
+    crate::cinematic::break_lines(&mut out, 60);
+    out
 }
 
 /// `+163AB` on the service's holiday `holiday`: the price times its factor (DS:3353's entry, +2 the weapons', +3 the
@@ -643,9 +696,10 @@ impl Arena {
         s.selling = true;
         s.chosen = row;
         s.price = value;
-        unported("the keeper's name and texts selling (ACD.EXE+1233C: +157F1, +1214B, +19D3D), the presentation's");
-        self.random.range(0, 3);
-        self.row_opened(tick);
+        let margin = s.margins[0];
+        // +1233C: the haggle with DH 4 (SELLING.DAT), the keeper's name as buying's (DS:1A4C), the item's (+20F34).
+        let (keeper, item) = self.haggle_names();
+        self.offer_opened(tick, "SELLING.DAT", margin, (&keeper, &item), value);
         Polled::To(Wait::Offer)
     }
 
@@ -827,18 +881,30 @@ impl Arena {
         let Some(s) = &mut self.store else { return Polled::Closed };
         s.chosen = row;
         s.price = price;
-        unported("the keeper's name and texts (ACD.EXE+1214B, +19D3D: equip.dat), the presentation's");
-        self.random.range(0, 3);
-        self.row_opened(tick);
+        let margin = s.margins[0];
+        // +21206: the haggle with DH 1 (EQUIP.DAT).
+        let (keeper, item) = self.haggle_names();
+        self.offer_opened(tick, "EQUIP.DAT", margin, (&keeper, &item), price);
         Polled::To(Wait::Offer)
     }
 
     /// The keeper's offer answered (`+19ECC`): YES takes it (`+19C89`), then the deal (`+19F1E`: its text, a draw,
     /// the row); NO at a price of 1 or CANCEL, none (`+19BFB`); NO otherwise a counter offer (not ported: none).
     fn offer_answered(&mut self, tick: &Tick, button: u16) -> Polled {
+        // +16874: +167C8's end, the bar back (+17900).
+        self.bar_back();
         match button {
             0 => {
-                self.random.range(0, 3);
+                // +19F1E: the bar back (+17900), `yesno.img` (DS:132F), the deal's text (situation 1) in the bar.
+                self.bar_back();
+                self.row_picture(0x132F);
+                let draw = self.random.range(0, 3);
+                let Some(s) = &self.store else { return Polled::Closed };
+                let (margin, price, selling) = (s.margins[0], s.price, s.selling);
+                let (keeper, item) = self.haggle_names();
+                let file = if selling { "SELLING.DAT" } else { "EQUIP.DAT" };
+                let text = offer_text(file, 1, margin, draw, (&keeper, &item), price);
+                self.bar_lines(&text);
                 self.row_opened(tick);
                 Polled::To(Wait::Deal)
             }
@@ -855,6 +921,9 @@ impl Arena {
     /// magic (`+212E2`, `+21312`), the item built into the inventory's first free slot (`+20CAC`, `+20C9A`) and the
     /// inventory sorted; else none. Back to the menu.
     fn deal_answered(&mut self, tick: &Tick, button: u16) -> Polled {
+        // +16874: +167C8's end, the bar back (+17900); +19F51: `negotbut.img` (DS:1322) again.
+        self.bar_back();
+        self.row_picture(0x1322);
         if button != 0 {
             return self.menu_again(tick);
         }
@@ -889,6 +958,37 @@ impl Arena {
         }
         self.items_sort();
         self.menu_again(tick)
+    }
+
+    /// The haggle's names: the keeper's (buying DS:11D4 at +21206, selling DS:1A4C at +1233C; `+1214B`) by the
+    /// province, seeded by the door's entry in the town's stores (`+157F1`); buying, the chosen record's (DS:1395,
+    /// `+210A8`); selling, the inventory's item chosen (`item_name`, +20F34 keeps it at DS:1376).
+    fn haggle_names(&self) -> (Vec<u8>, Vec<u8>) {
+        let lists = &self.town.lists;
+        let entry = crate::codes::door_entry(&lists.stores, lists.store_count, self.town.door);
+        let keeper = crate::codes::generated_name(self.location.province, false, u32::from_le_bytes(entry));
+        let item = self.store.as_ref().and_then(|s| match s.selling {
+            true => self.player.record.items.get(usize::from(s.chosen)).map(crate::using::item_name),
+            false => {
+                let list = if s.weapons_list { &s.weapons } else { &s.armour };
+                list.get(usize::from(s.chosen)).map(record_name)
+            }
+        });
+        (keeper, item.unwrap_or_default())
+    }
+
+    /// `+19960`'s first offer (`+19EC1`, situation 0): `negotbut.img` (DS:1322) at (59h, 7Fh) (+199B5); with a price of
+    /// 1 `yesno.img` (DS:132F) over it (+19ED4); the text (`offer_text`, its draw of 3) in the bar (+16794, +167C8) and
+    /// the row's set-up (`row_opened`).
+    pub(crate) fn offer_opened(&mut self, tick: &Tick, file: &str, margin: u8, names: (&[u8], &[u8]), price: u32) {
+        self.row_picture(0x1322);
+        if price == 1 {
+            self.row_picture(0x132F);
+        }
+        let draw = self.random.range(0, 3);
+        let text = offer_text(file, 0, margin, draw, names, price);
+        self.bar_lines(&text);
+        self.row_opened(tick);
     }
 
     /// `+17941`'s set-up: the buttons let go twice (`wait_buttons_up`), the screen.
