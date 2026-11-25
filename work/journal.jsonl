@@ -398,3 +398,17 @@
 {"t":1795622528,"cmd":"compare","args":["crypt"],"ok":false}
 {"t":1795623266,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795623275,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the encounters' bookkeeping as a level's creatures are set up (ACD.EXE+1A452, +25CA0)","end":"the encounters' bookkeeping as a level's creatures are set up (ACD.EXE+1A452, +25CA0): 0 commands over 12 min (compare 0, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795623277,"cmd":"work","args":["--lines","8"],"ok":true}
+{"t":1795623283,"cmd":"show","args":["ACD.EXE+1D9F1","--asm"],"ok":true}
+{"t":1795623291,"cmd":"show","args":["4BA0:754C","--texts","2"],"ok":true}
+{"t":1795623291,"cmd":"show","args":["ACD.EXE+07428"],"ok":true}
+{"t":1795623291,"cmd":"show","args":["ACD.EXE+09DC2"],"ok":true}
+{"t":1795623297,"cmd":"show","args":["ACD.EXE+0742C","--asm"],"ok":true}
+{"t":1795623327,"cmd":"watch","args":["jobdone","4BA0:733A","--len","10","--tick","16","--ticks","1","--chain","1","--lines","6"],"ok":true}
+{"t":1795623335,"cmd":"calls","args":["jobdone","ACD.EXE+09DC6"],"ok":true}
+{"t":1795623345,"cmd":"pass","args":["jobdone","--tick","17","--in","ACD.EXE+1D9F1","--depth","3"],"ok":false}
+{"t":1795623349,"cmd":"pass","args":["jobdone","--tick","18","--in","ACD.EXE+1D9F1","--depth","3"],"ok":false}
+{"t":1795623351,"cmd":"pass","args":["jobdone","--tick","19","--in","ACD.EXE+1D9F1","--depth","3"],"ok":false}
+{"t":1795623352,"cmd":"pass","args":["jobdone","--tick","20","--in","ACD.EXE+1D9F1","--depth","3"],"ok":false}
+{"t":1795623358,"cmd":"pass","args":["jobdone","--tick","16","--in","ACD.EXE+1D9F1","--depth","3"],"ok":true}
+{"t":1795623365,"cmd":"calls","args":["jobdone","ACD.EXE+1D9F1"],"ok":true}

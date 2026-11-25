@@ -164,7 +164,7 @@ impl Arena {
         if self.counts.enemies != 0 {
             return false;
         }
-        unported("the rooms' files of the town cleared past their time (ACD.EXE+1D9F1)");
+        self.rooms_cleared();
         self.screen_kept();
         // +1DA55: the room's state none; wait_buttons_up; the keeper's picture and name (+164A0, +1DA6A: the
         // presentation's, `%nt`'s own seed).
@@ -584,6 +584,22 @@ impl Arena {
         self.room_file_written();
         self.room_file_written();
         self.tavern_menu_again(tick)
+    }
+
+    /// `+1D9F1`: the rooms' files (`in*.N`, N the files' number DS:1A6C in decimal: `+08D14` with DS:754C), each
+    /// read whole (`+07428`, into DS:929E) and deleted (`+09DC2`) where its end, the dword at 2, isn't past the game's
+    /// minutes (a signed compare, `jg`).
+    fn rooms_cleared(&mut self) {
+        for name in rrc_runtime::original::saved_names(&format!("in*.{}", self.games.slot)) {
+            let Ok(file) = rrc_runtime::original::saved(&name) else { continue };
+            let Some(&[a, b, c, d]) = file.get(2..6) else {
+                unported("a room's file shorter than its end (+1DA35 reads DS:92A0 as the last read left it)");
+                continue;
+            };
+            if i32::from_le_bytes([a, b, c, d]) <= self.clock.minutes as i32 {
+                let _ = rrc_runtime::original::delete(&name);
+            }
+        }
     }
 
     /// `+1D3D1`: with hours left (DS:1019), the room's file (`+1D384`: `in` and the door's place in decimal past its

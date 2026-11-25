@@ -1,0 +1,9 @@
+{
+  "item": "the rooms' files of the town cleared past their time (ACD.EXE+1D9F1)",
+  "question": "What does +1D9F1 clear when a town's rooms are past their time, and what reads it?",
+  "route": "Read +1D9F1's code and the port's caller; watch its writes in jobdone's tick 16; port what it changes in the game's state or files",
+  "other": "Leave it noted (rejected: it runs in 3 sessions)",
+  "budget": 6,
+  "taken": 402,
+  "t": 1795623277
+}
