@@ -659,3 +659,26 @@
 {"t":1795645837,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795645841,"cmd":"work","ok":true}
 {"t":1795645848,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"exit's tick 14: the town's first frame","end":"exit's tick 14: the town's first frame: 6 commands over 19 min (compare 3, code 0, sources 0, files 0, runs 1); bugs of the original met: none"}
+{"t":1795645850,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795645858,"cmd":"work","args":["take","Detect Magic's price asked in the bar (ACD.EXE+1C4D4: DS:6F7B, +164CE, +16794, +167C8), the presentation's","--question","What does the bar show when Detect Magic's price is asked (+1C4D4), and which of the port's existing bar drawings make it?","--route","Read +1C4D4's asm for its text (DS:6F7B with the price), its picture (+164CE) and its lines (+16794, +167C8), then draw it with the store's row_picture and bar_lines as the potions' question does; compare identify to tick 29","--other","Leave it (rejected: it's the first frame difference in the census)"],"ok":true,"sourced":3}
+{"t":1795645858,"cmd":"show","args":["ACD.EXE+1C4D4","--asm"],"ok":true}
+{"t":1795645871,"cmd":"show","args":["4BA0:6F7B","--texts","2"],"ok":true}
+{"t":1795645871,"cmd":"show","args":["ACD.EXE+1C49A","--asm"],"ok":true}
+{"t":1795645875,"cmd":"show","args":["4BA0:76A7","--texts","1"],"ok":true}
+{"t":1795645875,"cmd":"show","args":["ACD.EXE+16794","--asm"],"ok":true}
+{"t":1795645920,"cmd":"compare","args":["identify","--transplant","1"],"ok":false,"session":"identify","end":"tick 34: the screen"}
+{"t":1795645941,"cmd":"show","args":["4BA0:714F","--texts","1"],"ok":true}
+{"t":1795645941,"cmd":"show","args":["4BA0:7210","--texts","1"],"ok":true}
+{"t":1795645941,"cmd":"show","args":["ACD.EXE+1CC67","--asm"],"ok":true}
+{"t":1795645945,"cmd":"show","args":["ACD.EXE+15C2E","--asm"],"ok":true}
+{"t":1795645988,"cmd":"compare","args":["identify","--transplant","1"],"ok":true,"session":"identify","end":"match"}
+{"t":1795646005,"cmd":"show","args":["ACD.EXE+1CC67","--asm"],"ok":true}
+{"t":1795646005,"cmd":"show","args":["ACD.EXE+210E1","--asm"],"ok":true,"sourced":3}
+{"t":1795646007,"cmd":"show","args":["ACD.EXE+210E1","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795646007,"cmd":"show","args":["4BA0:19DE","--texts","1"],"ok":true}
+{"t":1795646015,"cmd":"show","args":["ACD.EXE+20126","--asm"],"ok":true}
+{"t":1795646015,"cmd":"show","args":["ACD.EXE+1FFC0","--asm"],"ok":true}
+{"t":1795646015,"cmd":"show","args":["4BA0:85A9","--texts","1"],"ok":true}
+{"t":1795646917,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795646922,"cmd":"work","ok":true}
+{"t":1795646929,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"Detect Magic's price asked in the bar (ACD.EXE+1C4D4: DS:6F7B, +164CE, +16794, +167C8), the presentation's","end":"Detect Magic's price asked in the bar (ACD.EXE+1C4D4: DS:6F7B, +164CE, +16794, +167C8), the presentation's: 20 commands over 17 min (compare 2, code 16, sources 0, files 0, runs 0); bugs of the original met: none"}

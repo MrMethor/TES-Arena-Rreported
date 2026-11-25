@@ -9,6 +9,9 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::choice::ChoiceBox;
+
+/// `+15C2E`'s look for a message box: DS:102C's font, DS:1036's tiles (marble), colour 60h.
+const IDENTIFY_BOX: (u32, crate::interface::Tiles, u8) = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
 use crate::{Arena, unported};
 
 /// MENU OPTIONS (DS:6EAE); a caster's letters (DS:6EBF, "BDSLE") and options (DS:6EC5), the others' (DS:6F27,
@@ -615,13 +618,18 @@ impl Arena {
         let holiday = self.guild.as_ref().is_some_and(|g| g.holiday);
         let price = if holiday { self.guild_price(price, 3) } else { price };
         if holiday && price == 0 {
-            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            // +1C4BC: "That object can be identified for free." (DS:7210) in a message box (+15C2E's look, +1730C).
+            self.boxed_message(tick, Arena::ds_text(0x7210), IDENTIFY_BOX);
             return self.identified(tick, row);
         }
         if let Some(g) = &mut self.guild {
             g.price = price;
         }
-        unported("Detect Magic's price asked in the bar (ACD.EXE+1C4D4: DS:6F7B, +164CE, +16794, +167C8), the presentation's");
+        // +1C4D4: DS:6F7B with the price (a dword, %lu) into DS:1044 (+08D14); yesno.img (+164CE with DS:132F) and the
+        // text in the bar (+16794, three lines a page), then its row (+167C8 with DS:13D3 1).
+        let text = crate::status::sprintf(&Arena::ds_text(0x6F7B), &[crate::status::Arg::Lu(price.into())]);
+        self.row_picture(0x132F);
+        self.bar_lines(&text);
         self.row_opened(tick);
         self.guild_waits(tick, Wait::IdentifyRow)
     }
@@ -646,7 +654,7 @@ impl Arena {
     /// merges into an identified one of its kind if one is carried (`+18EF8`, itself skipped by its flags 2 set for
     /// the search): one more there (quirk guild_identify_potion_adds_one) and its own slot removed. Then the menu.
     fn identified(&mut self, tick: &Tick, row: usize) -> bool {
-        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        self.boxed_message(tick, Arena::ds_text(0x714F), IDENTIFY_BOX);
         let items = &mut self.player.record.items;
         items[row].flags &= !2;
         if crate::items::category(&items[row]) == 3 {
