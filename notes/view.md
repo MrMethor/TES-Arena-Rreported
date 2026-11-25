@@ -552,7 +552,9 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   buffer and remakes the flats' block (`+0AAA2`); the walls are drawn through fog.lgt's tables then too (the port's
   pages by `fog_tables`; an earlier note here had them keep normal.lgt's, which put every fogged wall one level off),
   until the fog clears (`+234CA` reads normal.lgt again). A level's first pass fogged by its own sky task draws with
-  the fog's light and dark colours.
+  the fog's light and dark colours, and with the flags the task left (`world_flags` & 7FFFh, `world_flags2` | 20h):
+  the town by day's 8000h is cleared before the floor's cells and the walls, so they are lit and a far column is the
+  dark colour 64h (exit's tick 14, the town after the start dungeon: the port had drawn its walls unlit).
 - The second layer outdoors (`+0C9FF`'s second `+0CB20`, BP 0D22Bh, MAP2, `world_flags2` | 4): only in the walls'
   walk (which sets `world_flags` | 20h); a side (`+0CC76`) only with a MAP2 word, its storeys its bits 7 and 15 (0
   to 3), hidden by a neighbour as tall, else shown above the neighbour's; `+0D22B` sets its bottom -99 a storey

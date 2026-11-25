@@ -3874,15 +3874,22 @@ impl Screen {
                 drawn::Drawn::ViewStart { sight, flags, .. } => Some((sight, flags)),
                 _ => None,
             });
-            let started;
+            let (started, fogged);
             let mut first = scene.clone();
             // A level entered: its view is from where the level put the player, lit as the view's start recorded it.
             // A game loaded from the main menu: as its first pass began (the load screen runs world_loop).
             if let Some((sight, flags)) = start {
                 (first.view_camera, first.view_liquid) = (None, None);
                 first.flags = flags;
-                // Fogged by its own first pass's sky task (before the walls): lit as the fog left it, its dark colours.
-                if !scene.view_fog.is_some_and(|(_, task)| task == 1) {
+                // Fogged by its own first pass's sky task (before the floor's cells and the walls): lit as the fog left
+                // it, its dark colours, and its flags (`+23441`: `world_flags` & 7FFFh, `world_flags2` | 20h).
+                if scene.view_fog.is_some_and(|(_, task)| task == 1) {
+                    let mut f = flags.clone();
+                    f.world &= 0x7FFF;
+                    f.world2 |= 0x20;
+                    fogged = f;
+                    first.flags = &fogged;
+                } else {
                     // A noon light's fog is put on after the floor's half (+0A33E): the floor's half as the level's
                     // load left the tables (NORMAL.LGT), the walls and flats as the fog did.
                     if scene.view_noon.is_some() {
