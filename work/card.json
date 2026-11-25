@@ -1,9 +1,9 @@
 {
-  "item": "a template's code's text (ACD.EXE+2DE8F)",
-  "question": "Which code's handler is +2DE8F, and what text does it make?",
-  "route": "Find the code in the port's handler table (codes.rs), read +2DE8F's code, port its text as the other handlers'; compare rumors",
-  "other": "Leave it noted (rejected: it runs in 2 sessions)",
+  "item": "a template's code's text (ACD.EXE+2E2F1)",
+  "question": "Which codes are +2E2F1 and +2E30E, and what texts do they make?",
+  "route": "Read both and +2EB3C: the next holiday's name, and its date from tomorrow on; port +2EB3C whole (the next holiday when today isn't one) and both handlers; compare rumors",
+  "other": "Leave them noted (rejected: rumors' texts read them)",
   "budget": 6,
-  "taken": 440,
-  "t": 1795626632
+  "taken": 459,
+  "t": 1795627498
 }

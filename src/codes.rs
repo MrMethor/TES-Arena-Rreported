@@ -95,6 +95,17 @@ fn nth(at: u32, n: usize) -> Vec<u8> {
     text_at(at)
 }
 
+/// `+2DE41`: a date (`+01508`'s) to before its " in the year": from its second byte, the first `i` followed by
+/// "n th", cut at the byte before it.
+fn without_year(mut date: Vec<u8>) -> Vec<u8> {
+    let mut i = 1;
+    while i < date.len() && !(date[i] == b'i' && date[i + 1..].starts_with(b"n th")) {
+        i += 1;
+    }
+    date.truncate(i.saturating_sub(1));
+    date
+}
+
 /// The text at an image place, to its NUL.
 fn text_at(mut at: u32) -> Vec<u8> {
     let mut out = Vec::new();
@@ -355,14 +366,26 @@ impl Arena {
             // %ct: the place's kind.
             0x2DDE3 => nth(PLACE_KINDS, usize::from(self.location.kind)),
             // %da: the job's day (+0Ch, `+01508`) to before its " in the year" (`+2DE41`).
-            0x2DE20 => {
-                let mut date = crate::status::date_text(dword(job?, 0x0C));
-                let mut i = 1;
-                while i < date.len() && !(date[i] == b'i' && date[i + 1..].starts_with(b"n th")) {
-                    i += 1;
-                }
-                date.truncate(i.saturating_sub(1));
-                date
+            0x2DE20 => without_year(crate::status::date_text(dword(job?, 0x0C))),
+            // The next holiday's name (DS:3261's), today's skipped (`+2EB3C`: on one, the one after, past the
+            // fifteenth the first).
+            0x2E2F1 => {
+                let i = match crate::places::next_holiday(self.clock.minutes) {
+                    Ok(today) if today + 1 > 0x0E => 0,
+                    Ok(today) => today + 1,
+                    Err((next, _)) => next,
+                };
+                nth(DS + 0x3261, usize::from(i))
+            }
+            // The next holiday's date from tomorrow on (`+2EB3C` a day on: the day it is, else the next holiday's),
+            // as the day's minutes in the first year (`+01508`) to before its " in the year" (`+2DE41`).
+            0x2E30E => {
+                let tomorrow = self.clock.minutes.wrapping_add(0x5A0);
+                let day = match crate::places::next_holiday(tomorrow) {
+                    Ok(_) => (tomorrow % 0x7E900 / 0x5A0) as u16,
+                    Err((_, day)) => day,
+                };
+                without_year(crate::status::date_text(u32::from(day) * 0x5A0))
             }
             // %ds: who speaks, by the job's seed (+1Eh, the game's seed meanwhile).
             0x2DF33 => self.described(job?),

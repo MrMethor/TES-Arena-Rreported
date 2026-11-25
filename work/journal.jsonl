@@ -454,3 +454,23 @@
 {"t":1795626765,"cmd":"show","args":["ACD.EXE+2DE41","--asm"],"ok":true}
 {"t":1795626783,"cmd":"show","args":["4BA0:3261","--texts","16"],"ok":true}
 {"t":1795627485,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795627496,"cmd":"work","ok":true}
+{"t":1795627498,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795627533,"cmd":"compare","args":["rumors","--transplant","1","--fields","--notes"],"ok":true,"session":"rumors","end":"match"}
+{"t":1795627537,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 3: the screen"}
+{"t":1795627544,"cmd":"compare","args":["rumors","--transplant","50","--to","55"],"ok":false,"session":"rumors","end":"tick 51: the screen"}
+{"t":1795627564,"cmd":"compare","args":["rumors","--transplant","51","--to","56"],"ok":false,"session":"rumors","end":"tick 52: random.seed","sourced":3}
+{"t":1795627572,"cmd":"compare","args":["rumors","--transplant","1","--fields"],"ok":true,"session":"rumors","end":"match"}
+{"t":1795627581,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 3: the screen"}
+{"t":1795627581,"cmd":"frame","args":["rumors","--tick","52","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/orig52.png"],"ok":true}
+{"t":1795627610,"cmd":"frame","args":["rumors","--tick","52","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/orig52end.png"],"ok":true}
+{"t":1795627620,"cmd":"peek","args":["rumors","--tick","52","4BA0:9A9E","--len","48"],"ok":true}
+{"t":1795627621,"cmd":"peek","args":["rumors","--tick","52","game_minutes"],"ok":true}
+{"t":1795627666,"cmd":"peek","args":["rumors","--tick","52","@3276:05CC","--len","4"],"ok":true}
+{"t":1795627672,"cmd":"watch","args":["rumors","game_minutes","--reads","--tick","52","--ticks","1","--lines","30"],"ok":true}
+{"t":1795627676,"cmd":"pass","args":["rumors","--tick","52","--in","ACD.EXE+2E2F1","--depth","2"],"ok":true}
+{"t":1795627720,"cmd":"peek","args":["rumors","--tick","52","4BA0:33AD","--len","32"],"ok":true}
+{"t":1795627753,"cmd":"watch","args":["rumors","4BA0:33AD","--len","32","--reads","--tick","52","--ticks","1","--lines","40"],"ok":true}
+{"t":1795627763,"cmd":"peek","args":["rumors","--tick","52","game_minutes","--len","4"],"ok":true}
+{"t":1795627764,"cmd":"peek","args":["rumors","--tick","52","4BA0:05CC","--len","4"],"ok":true}
+{"t":1795627913,"cmd":"peek","args":["rumors","--tick","52","game_minutes"],"ok":true}

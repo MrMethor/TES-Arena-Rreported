@@ -1159,20 +1159,27 @@ impl Arena {
 
 /// `+2EB3C`: today's holiday's place in DS:33AD's days of the year (sorted words, to day 158h), if today is one.
 pub(crate) fn holiday(minutes: u32) -> Option<u16> {
+    next_holiday(minutes).ok()
+}
+
+/// `+2EB3C` whole: the day of the year (the minutes' day, 360 a year) a holiday, its index (CF set); else the next
+/// holiday's index and day (CX, DX), and past day 158h (none after it this year) the first's (CX 0, DX its day: SI
+/// left at DS:33AD).
+pub(crate) fn next_holiday(minutes: u32) -> Result<u16, (u16, u16)> {
     let day = (minutes % 0x7E900 / 0x5A0) as i16;
-    if day > 0x158 {
-        return None;
-    }
     let days = program().i16s(DS + 0x33AD, 64);
+    if day > 0x158 {
+        return Err((0, days[0] as u16));
+    }
     for (i, &d) in days.iter().enumerate() {
         if d == day {
-            return Some(i as u16);
+            return Ok(i as u16);
         }
         if d > day {
-            return None;
+            return Err((i as u16, d as u16));
         }
     }
-    None
+    Err((0, days[0] as u16))
 }
 
 /// A block's chunk decoded: its size and LZHUF (`+11DC8`, `+3137D`), 400 words.
