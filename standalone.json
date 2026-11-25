@@ -1,0 +1,2259 @@
+{
+  "format": "rrc-standalone",
+  "version": 1,
+  "program": "ACD.EXE",
+  "versions": [
+    "40dfed48a66154feeda2dc33b9549570b4392874750101f264e7de25ece98a7d"
+  ],
+  "args": "-Ssbpdig.adv -IOS220 -IRQS7 -DMAS1 -Msbp2fm.adv -IOM220 -IRQM7 -DMAM1",
+  "types": {
+    "struct": [
+      {
+        "name": "missile",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 2,
+            "name": "x",
+            "type": "u16"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "name": "z",
+            "type": "i16"
+          },
+          {
+            "offset": 4,
+            "size": 2,
+            "name": "y",
+            "type": "u16"
+          },
+          {
+            "offset": 6,
+            "size": 2,
+            "name": "light",
+            "type": "u16"
+          },
+          {
+            "offset": 10,
+            "size": 2,
+            "name": "angle",
+            "type": "u16"
+          },
+          {
+            "offset": 12,
+            "size": 1,
+            "name": "state",
+            "type": "u8"
+          },
+          {
+            "offset": 13,
+            "size": 1,
+            "name": "frame",
+            "type": "u8"
+          },
+          {
+            "offset": 14,
+            "size": 1,
+            "name": "look",
+            "type": "u8"
+          },
+          {
+            "offset": 15,
+            "size": 2,
+            "name": "flags",
+            "type": "u16"
+          },
+          {
+            "offset": 17,
+            "size": 1,
+            "name": "life",
+            "type": "u8"
+          },
+          {
+            "offset": 18,
+            "size": 2,
+            "name": "spell",
+            "type": "u16"
+          },
+          {
+            "offset": 26,
+            "size": 2,
+            "name": "delay",
+            "type": "u16"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      },
+      {
+        "name": "position",
+        "size": 6,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 2,
+            "name": "x",
+            "type": "u16"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "name": "z",
+            "type": "i16"
+          },
+          {
+            "offset": 4,
+            "size": 2,
+            "name": "y",
+            "type": "u16"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      },
+      {
+        "name": "actor",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 2,
+            "name": "x",
+            "type": "u16"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "name": "z",
+            "type": "i16"
+          },
+          {
+            "offset": 4,
+            "size": 2,
+            "name": "y",
+            "type": "u16"
+          },
+          {
+            "offset": 6,
+            "size": 2,
+            "name": "linked",
+            "type": "u16"
+          },
+          {
+            "offset": 8,
+            "size": 2,
+            "name": "speed",
+            "type": "u16"
+          },
+          {
+            "offset": 10,
+            "size": 2,
+            "name": "angle",
+            "type": "u16"
+          },
+          {
+            "offset": 12,
+            "size": 1,
+            "name": "state",
+            "type": "u8"
+          },
+          {
+            "offset": 13,
+            "size": 1,
+            "name": "frame",
+            "type": "u8"
+          },
+          {
+            "offset": 14,
+            "size": 1,
+            "name": "look",
+            "type": "u8"
+          },
+          {
+            "offset": 15,
+            "size": 2,
+            "name": "flags",
+            "type": "u16"
+          },
+          {
+            "offset": 17,
+            "size": 1,
+            "name": "picture",
+            "type": "u8"
+          },
+          {
+            "offset": 18,
+            "size": 2,
+            "name": "data",
+            "type": "u16"
+          },
+          {
+            "offset": 20,
+            "size": 2,
+            "name": "lateral",
+            "type": "i16"
+          },
+          {
+            "offset": 22,
+            "size": 2,
+            "name": "scale",
+            "type": "u16"
+          },
+          {
+            "offset": 24,
+            "size": 2,
+            "name": "death_sound",
+            "type": "u16"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      },
+      {
+        "name": "creature",
+        "size": 1054,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 4,
+            "name": "seed",
+            "type": "u32"
+          },
+          {
+            "offset": 4,
+            "size": 1,
+            "name": "race",
+            "type": "u8"
+          },
+          {
+            "offset": 5,
+            "size": 1,
+            "name": "class",
+            "type": "u8"
+          },
+          {
+            "offset": 6,
+            "size": 1,
+            "name": "level",
+            "type": "u8"
+          },
+          {
+            "offset": 9,
+            "size": 1,
+            "name": "damage_low",
+            "type": "u8"
+          },
+          {
+            "offset": 10,
+            "size": 1,
+            "name": "damage_high",
+            "type": "u8"
+          },
+          {
+            "offset": 41,
+            "size": 8,
+            "name": "attributes",
+            "type": "u8[8]"
+          },
+          {
+            "offset": 49,
+            "size": 8,
+            "name": "base_attributes",
+            "type": "u8[8]"
+          },
+          {
+            "offset": 57,
+            "size": 2,
+            "name": "damage_bonus",
+            "type": "i16"
+          },
+          {
+            "offset": 59,
+            "size": 2,
+            "name": "carry_most",
+            "type": "u16"
+          },
+          {
+            "offset": 67,
+            "size": 2,
+            "name": "magic_defence",
+            "type": "i16"
+          },
+          {
+            "offset": 71,
+            "size": 2,
+            "name": "defence",
+            "type": "i16"
+          },
+          {
+            "offset": 73,
+            "size": 2,
+            "name": "to_hit",
+            "type": "i16"
+          },
+          {
+            "offset": 75,
+            "size": 2,
+            "name": "armour_agility",
+            "type": "i16"
+          },
+          {
+            "offset": 79,
+            "size": 2,
+            "name": "health_shown",
+            "type": "i16"
+          },
+          {
+            "offset": 83,
+            "size": 2,
+            "name": "health_bonus",
+            "type": "i16"
+          },
+          {
+            "offset": 85,
+            "size": 2,
+            "name": "charisma",
+            "type": "i16"
+          },
+          {
+            "offset": 87,
+            "size": 2,
+            "name": "fight_bonus",
+            "type": "i16"
+          },
+          {
+            "offset": 89,
+            "size": 2,
+            "name": "hp",
+            "type": "u16"
+          },
+          {
+            "offset": 91,
+            "size": 2,
+            "name": "max_hp",
+            "type": "u16"
+          },
+          {
+            "offset": 93,
+            "size": 2,
+            "name": "stamina",
+            "type": "u16"
+          },
+          {
+            "offset": 98,
+            "size": 1,
+            "name": "resistance",
+            "type": "u8"
+          },
+          {
+            "offset": 102,
+            "size": 2,
+            "name": "magic",
+            "type": "u16"
+          },
+          {
+            "offset": 104,
+            "size": 2,
+            "name": "max_magic",
+            "type": "u16"
+          },
+          {
+            "offset": 110,
+            "size": 760,
+            "name": "items",
+            "type": "item[40]"
+          },
+          {
+            "offset": 870,
+            "size": 1,
+            "name": "spells",
+            "type": "u8"
+          },
+          {
+            "offset": 871,
+            "size": 160,
+            "name": "spell_list",
+            "type": "u8[160]"
+          },
+          {
+            "offset": 1031,
+            "size": 2,
+            "name": "gold",
+            "type": "u16"
+          },
+          {
+            "offset": 1033,
+            "size": 4,
+            "name": "experience",
+            "type": "u32"
+          },
+          {
+            "offset": 1037,
+            "size": 2,
+            "name": "flags",
+            "type": "u16"
+          },
+          {
+            "offset": 1049,
+            "size": 1,
+            "name": "encumbrance",
+            "type": "u8"
+          },
+          {
+            "offset": 1050,
+            "size": 2,
+            "name": "flags2",
+            "type": "u16"
+          },
+          {
+            "offset": 1052,
+            "size": 2,
+            "name": "shield",
+            "type": "u16"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      },
+      {
+        "name": "item",
+        "size": 19,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 1,
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "offset": 1,
+            "size": 2,
+            "name": "count",
+            "type": "u16"
+          },
+          {
+            "offset": 3,
+            "size": 1,
+            "name": "hands",
+            "type": "u8"
+          },
+          {
+            "offset": 4,
+            "size": 1,
+            "name": "low",
+            "type": "u8"
+          },
+          {
+            "offset": 5,
+            "size": 1,
+            "name": "high",
+            "type": "u8"
+          },
+          {
+            "offset": 6,
+            "size": 2,
+            "name": "condition",
+            "type": "u16"
+          },
+          {
+            "offset": 8,
+            "size": 2,
+            "name": "max_condition",
+            "type": "u16"
+          },
+          {
+            "offset": 10,
+            "size": 4,
+            "name": "price",
+            "type": "u32"
+          },
+          {
+            "offset": 14,
+            "size": 1,
+            "name": "flags",
+            "type": "u8"
+          },
+          {
+            "offset": 15,
+            "size": 1,
+            "name": "magic",
+            "type": "u8"
+          },
+          {
+            "offset": 16,
+            "size": 1,
+            "name": "material",
+            "type": "u8"
+          },
+          {
+            "offset": 17,
+            "size": 1,
+            "name": "magic_amount",
+            "type": "u8"
+          },
+          {
+            "offset": 18,
+            "size": 1,
+            "name": "magic_attribute",
+            "type": "u8"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      },
+      {
+        "name": "img_header",
+        "size": 12,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 2,
+            "name": "x",
+            "type": "i16"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "name": "y",
+            "type": "i16"
+          },
+          {
+            "offset": 4,
+            "size": 2,
+            "name": "width",
+            "type": "u16"
+          },
+          {
+            "offset": 6,
+            "size": 2,
+            "name": "height",
+            "type": "u16"
+          },
+          {
+            "offset": 8,
+            "size": 2,
+            "name": "flags",
+            "type": "u16"
+          },
+          {
+            "offset": 10,
+            "size": 2,
+            "name": "length",
+            "type": "u16"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      },
+      {
+        "name": "cfa_header",
+        "size": 76,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 2,
+            "name": "width",
+            "type": "u16"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "name": "height",
+            "type": "u16"
+          },
+          {
+            "offset": 4,
+            "size": 2,
+            "name": "row",
+            "type": "u16"
+          },
+          {
+            "offset": 10,
+            "size": 1,
+            "name": "bits",
+            "type": "u8"
+          },
+          {
+            "offset": 11,
+            "size": 1,
+            "name": "frames",
+            "type": "u8"
+          },
+          {
+            "offset": 12,
+            "size": 62,
+            "name": "offsets",
+            "type": "u16[31]"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      },
+      {
+        "name": "dfa_header",
+        "size": 12,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 2,
+            "name": "frames",
+            "type": "u16"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "name": "x",
+            "type": "i16"
+          },
+          {
+            "offset": 4,
+            "size": 2,
+            "name": "y",
+            "type": "i16"
+          },
+          {
+            "offset": 6,
+            "size": 2,
+            "name": "width",
+            "type": "u16"
+          },
+          {
+            "offset": 8,
+            "size": 2,
+            "name": "height",
+            "type": "u16"
+          },
+          {
+            "offset": 10,
+            "size": 2,
+            "name": "length",
+            "type": "u16"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      },
+      {
+        "name": "bsa_entry",
+        "size": 18,
+        "fields": [
+          {
+            "offset": 0,
+            "size": 12,
+            "name": "name",
+            "type": "u8[12]"
+          },
+          {
+            "offset": 12,
+            "size": 2,
+            "name": "unknown",
+            "type": "u16"
+          },
+          {
+            "offset": 14,
+            "size": 4,
+            "name": "size",
+            "type": "u32"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      }
+    ],
+    "bits": [
+      {
+        "name": "interface_flags",
+        "size": 1,
+        "fields": [
+          {
+            "bit": 7,
+            "width": 1,
+            "name": "stale",
+            "type": "bool"
+          }
+        ],
+        "provenance": "agent:claude-opus-5-5"
+      }
+    ]
+  },
+  "arrays": [],
+  "items": [
+    {
+      "field": "floor_state.levitate",
+      "offset": 275564,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "floor_state.target",
+      "offset": 303804,
+      "size": 2,
+      "type": "i16"
+    },
+    {
+      "field": "floor_state.speed",
+      "offset": 303806,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "floor_state.swim",
+      "offset": 303798,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "fall_held",
+      "offset": 302495,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "spells.status",
+      "offset": 245856,
+      "size": 960,
+      "type": "u8[960]"
+    },
+    {
+      "field": "spells.known",
+      "offset": 245515,
+      "size": 162,
+      "type": "u8[162]"
+    },
+    {
+      "field": "spells.timers",
+      "offset": 240320,
+      "size": 576,
+      "type": "u8[576]"
+    },
+    {
+      "field": "spells.level",
+      "offset": 248978,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "missiles.records",
+      "offset": 276412,
+      "size": 336,
+      "type": "missile[12]"
+    },
+    {
+      "field": "missiles.count",
+      "offset": 276408,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "missiles.lights",
+      "offset": 292108,
+      "size": 192,
+      "type": "u16[96]"
+    },
+    {
+      "field": "missiles.light_count",
+      "offset": 292492,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "missiles.input_flags",
+      "offset": 276410,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "spells.aim",
+      "offset": 246817,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "spells.active",
+      "offset": 276870,
+      "size": 176,
+      "type": "u8[176]"
+    },
+    {
+      "field": "panel_list.rows",
+      "offset": 267563,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
+      "field": "panel_list.thumb",
+      "offset": 267585,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
+      "field": "spells.own",
+      "offset": 217568,
+      "size": 2720,
+      "type": "u8[2720]"
+    },
+    {
+      "field": "spells.general",
+      "offset": 206688,
+      "size": 10880,
+      "type": "u8[10880]"
+    },
+    {
+      "field": "spells.last",
+      "offset": 267950,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "player.position",
+      "offset": 291938,
+      "size": 6,
+      "type": "position"
+    },
+    {
+      "field": "player.angle",
+      "offset": 294362,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "actors",
+      "offset": 246963,
+      "size": 644,
+      "type": "actor[23]"
+    },
+    {
+      "field": "random.seed",
+      "offset": 281590,
+      "size": 4,
+      "type": "u32"
+    },
+    {
+      "field": "random.pool_left",
+      "offset": 281586,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "random.pool_size",
+      "offset": 281588,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "clock.pass_start",
+      "offset": 291936,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "clock.frames",
+      "offset": 296636,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "clock.minutes",
+      "offset": 245708,
+      "size": 4,
+      "type": "u32"
+    },
+    {
+      "field": "clock.date",
+      "offset": 245712,
+      "size": 10,
+      "type": "u16[5]"
+    },
+    {
+      "field": "clock.week",
+      "offset": 246816,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "clock.minute_start",
+      "offset": 279114,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "clock.day_cycle",
+      "offset": 296616,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "clock.time_of_day",
+      "offset": 296702,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "clock.minute_timers",
+      "offset": 249208,
+      "size": 5,
+      "type": "u8[5]"
+    },
+    {
+      "field": "player.week_bonus",
+      "offset": 245702,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "player.state",
+      "offset": 245704,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.peaceful",
+      "offset": 248339,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "level.location_kind",
+      "offset": 245734,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "counts.npcs",
+      "offset": 248311,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "counts.enemies_in_use",
+      "offset": 248313,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "counts.enemies",
+      "offset": 248315,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "flags.world",
+      "offset": 294296,
+      "size": 2,
+      "type": "u16",
+      "mask": 65533
+    },
+    {
+      "field": "flags.world2",
+      "offset": 294298,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "player.record",
+      "offset": 244644,
+      "size": 1054,
+      "type": "creature"
+    },
+    {
+      "field": "movement.accel",
+      "offset": 275526,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "movement.mouse_mover",
+      "offset": 275540,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "movement.key_mover",
+      "offset": 275542,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "movement.buttons",
+      "offset": 289273,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "movement.input_flags",
+      "offset": 245728,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "games.number",
+      "offset": 251008,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "games.slot",
+      "offset": 250988,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "games.loaded_80",
+      "offset": 250653,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "location.province",
+      "offset": 246854,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "location.kind",
+      "offset": 246855,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "location.id",
+      "offset": 246860,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "location.name",
+      "offset": 246818,
+      "size": 20,
+      "type": "u8[20]"
+    },
+    {
+      "field": "location.side",
+      "offset": 246851,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "location.start",
+      "offset": 246852,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "location.x",
+      "offset": 246856,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "location.y",
+      "offset": 246858,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "location.visibility",
+      "offset": 246861,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "location.latitude",
+      "offset": 246862,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "location.climate",
+      "offset": 246864,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "location.weather_at",
+      "offset": 246865,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "location.global",
+      "offset": 246866,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
+      "field": "town.grid",
+      "offset": 262763,
+      "size": 36,
+      "type": "u8[36]"
+    },
+    {
+      "field": "town.entered",
+      "offset": 263632,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.climate_row",
+      "offset": 247720,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.weather",
+      "offset": 292105,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.fog",
+      "offset": 248193,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.fog2",
+      "offset": 248194,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.latitude",
+      "offset": 296294,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.inf_at",
+      "offset": 296324,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.leave_task",
+      "offset": 296782,
+      "size": 4,
+      "type": "u32"
+    },
+    {
+      "field": "level.changed",
+      "offset": 302494,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.light_step",
+      "offset": 259719,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "list.rows",
+      "offset": 265105,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
+      "field": "list.thumb",
+      "offset": 265127,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
+      "field": "buttons.flags",
+      "offset": 291268,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "buttons.index",
+      "offset": 291270,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "games.number_text",
+      "offset": 276237,
+      "size": 2,
+      "type": "u8[2]"
+    },
+    {
+      "field": "sound_options.music_driver",
+      "offset": 258539,
+      "size": 60,
+      "type": "u8[60]"
+    },
+    {
+      "field": "sound_options.digital_driver",
+      "offset": 258599,
+      "size": 60,
+      "type": "u8[60]"
+    },
+    {
+      "field": "sound_options.music_port",
+      "offset": 258660,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sound_options.music_irq",
+      "offset": 258662,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sound_options.music_dma",
+      "offset": 258664,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sound_options.digital_port",
+      "offset": 258666,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sound_options.digital_irq",
+      "offset": 258668,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sound_options.digital_dma",
+      "offset": 258670,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "movement.jump",
+      "offset": 245731,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "movement.speed",
+      "offset": 296634,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "movement.max_speed",
+      "offset": 296638,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "movement.turn_speed",
+      "offset": 294290,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "movement.base_speed",
+      "offset": 294288,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "mouse.x",
+      "offset": 280978,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "mouse.y",
+      "offset": 280980,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "weapon.frame",
+      "offset": 250695,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "weapon.kind",
+      "offset": 248338,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "weapon.type",
+      "offset": 247625,
+      "size": 1,
+      "type": "i8"
+    },
+    {
+      "field": "weapon.blocked",
+      "offset": 245792,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "weapon.spell_shown",
+      "offset": 276864,
+      "size": 1,
+      "type": "i8"
+    },
+    {
+      "field": "weapon.bow_cooldown",
+      "offset": 270862,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "weapon.attack_cooldown",
+      "offset": 270142,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "player.flags",
+      "offset": 245706,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "player.cell",
+      "offset": 296336,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.gone_state",
+      "offset": 295734,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "hit_effects",
+      "offset": 268650,
+      "size": 644,
+      "type": "actor[23]"
+    },
+    {
+      "field": "mouse.bounds",
+      "offset": 280948,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
+      "field": "mouse.released",
+      "offset": 275236,
+      "size": 2,
+      "type": "u8[2]"
+    },
+    {
+      "field": "mouse.before",
+      "offset": 275238,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "level.view_rect",
+      "offset": 294300,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
+      "field": "actor_cells",
+      "offset": 250705,
+      "size": 46,
+      "type": "u16[23]"
+    },
+    {
+      "field": "level.flat_base",
+      "offset": 294286,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.flats",
+      "offset": 296862,
+      "size": 790,
+      "type": "u8[790]"
+    },
+    {
+      "field": "level.exit_walls",
+      "offset": 295730,
+      "size": 2,
+      "type": "u8[2]"
+    },
+    {
+      "field": "level.special_walls",
+      "offset": 295703,
+      "size": 16,
+      "type": "u8[16]"
+    },
+    {
+      "field": "level.floor_limit",
+      "offset": 296654,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.ambient_sound",
+      "offset": 248333,
+      "size": 1,
+      "type": "i8"
+    },
+    {
+      "field": "level.corpses_vanish",
+      "offset": 248195,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "music.level",
+      "offset": 261245,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "music.track",
+      "offset": 261253,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "music.fixed",
+      "offset": 248336,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "level.number",
+      "offset": 292106,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "creature_near",
+      "offset": 248347,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "level.header",
+      "offset": 294210,
+      "size": 61,
+      "type": "u8[61]"
+    },
+    {
+      "field": "level.file_name",
+      "offset": 246838,
+      "size": 13,
+      "type": "u8[13]"
+    },
+    {
+      "field": "keys.seen",
+      "offset": 281608,
+      "size": 128,
+      "type": "u8[128]"
+    },
+    {
+      "field": "keys.joystick",
+      "offset": 280044,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "keys.speed",
+      "offset": 258537,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "moved",
+      "offset": 294352,
+      "size": 6,
+      "type": "position"
+    },
+    {
+      "field": "view.click",
+      "offset": 296288,
+      "size": 4,
+      "type": "u16[2]"
+    },
+    {
+      "field": "view.moving_walls",
+      "offset": 294082,
+      "size": 128,
+      "type": "u16[64]"
+    },
+    {
+      "field": "view.click_modes",
+      "offset": 247744,
+      "size": 10,
+      "type": "u16[5]"
+    },
+    {
+      "field": "picked",
+      "offset": 259990,
+      "size": 28,
+      "type": "actor"
+    },
+    {
+      "field": "level.flat_kinds",
+      "offset": 295732,
+      "size": 14,
+      "type": "u8[14]"
+    },
+    {
+      "field": "player.keys",
+      "offset": 245842,
+      "size": 12,
+      "type": "u8[12]"
+    },
+    {
+      "field": "level.locks",
+      "offset": 294948,
+      "size": 192,
+      "type": "u8[192]"
+    },
+    {
+      "field": "level.lock_count",
+      "offset": 295140,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "level.locks_held",
+      "offset": 302497,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "level.creature_flats",
+      "offset": 295764,
+      "size": 64,
+      "type": "u8[64]"
+    },
+    {
+      "field": "level.texts",
+      "offset": 295270,
+      "size": 256,
+      "type": "u16[128]"
+    },
+    {
+      "field": "level.text_count",
+      "offset": 295526,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "held_items",
+      "offset": 245794,
+      "size": 48,
+      "type": "u8[48]"
+    },
+    {
+      "field": "weather",
+      "offset": 246874,
+      "size": 36,
+      "type": "u8[36]"
+    },
+    {
+      "field": "woken_flat",
+      "offset": 245730,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "drawn_flat_byte",
+      "offset": 268344,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "sight.distance",
+      "offset": 294292,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sight.light_levels",
+      "offset": 295655,
+      "size": 6,
+      "type": "u16[3]"
+    },
+    {
+      "field": "sight.light_radius",
+      "offset": 294370,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sight.dark",
+      "offset": 294342,
+      "size": 2,
+      "type": "u8[2]"
+    },
+    {
+      "field": "level.light_count",
+      "offset": 292494,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "mouse.pointer",
+      "offset": 275528,
+      "size": 10,
+      "type": "u16[5]"
+    },
+    {
+      "field": "level.wall_height",
+      "offset": 299532,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sight.liquid",
+      "offset": 296283,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "settings.detail",
+      "offset": 247607,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "settings.music_volume",
+      "offset": 247610,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "settings.sound_volume",
+      "offset": 247611,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "level.box_heights",
+      "offset": 296340,
+      "size": 112,
+      "type": "u16[56]"
+    },
+    {
+      "field": "level.box_caps",
+      "offset": 296249,
+      "size": 16,
+      "type": "u8[16]"
+    },
+    {
+      "field": "level.box_sides",
+      "offset": 296265,
+      "size": 16,
+      "type": "u8[16]"
+    },
+    {
+      "field": "level.chasm_walls",
+      "offset": 295727,
+      "size": 3,
+      "type": "u8[3]"
+    },
+    {
+      "field": "level.noon_light",
+      "offset": 296284,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "view.faced",
+      "offset": 296338,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "view.door",
+      "offset": 296626,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
+      "field": "view.text_shown",
+      "offset": 299325,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "view.sound_played",
+      "offset": 299326,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "view.side_kind",
+      "offset": 296247,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "view.side_direction",
+      "offset": 296696,
+      "size": 2,
+      "type": "i16"
+    },
+    {
+      "field": "view.diagonal_direction",
+      "offset": 299528,
+      "size": 2,
+      "type": "i16"
+    },
+    {
+      "field": "shake.table",
+      "offset": 250699,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "shake.step",
+      "offset": 250697,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "shake.shift",
+      "offset": 296296,
+      "size": 2,
+      "type": "i16"
+    },
+    {
+      "field": "shake.options",
+      "offset": 245732,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "message.timer",
+      "offset": 259714,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "message.text",
+      "offset": 259906,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "message.height",
+      "offset": 259904,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "message.cell",
+      "offset": 247740,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.texts_offset",
+      "offset": 296328,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.top_texture",
+      "offset": 296710,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.text_place",
+      "offset": 276064,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.text_entry",
+      "offset": 259908,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "steps.from",
+      "offset": 303522,
+      "size": 4,
+      "type": "u16[2]"
+    },
+    {
+      "field": "steps.phase",
+      "offset": 303526,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "steps.foot",
+      "offset": 302493,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "steps.sound",
+      "offset": 294340,
+      "size": 1,
+      "type": "i8"
+    },
+    {
+      "field": "steps.bob",
+      "offset": 294360,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.door_sounds",
+      "offset": 294336,
+      "size": 4,
+      "type": "u8[4]"
+    },
+    {
+      "field": "level.door_shut_sounds",
+      "offset": 294332,
+      "size": 4,
+      "type": "u8[4]"
+    },
+    {
+      "field": "level.door_moving_sounds",
+      "offset": 294344,
+      "size": 4,
+      "type": "u8[4]"
+    },
+    {
+      "field": "resting.fatigue_most",
+      "offset": 248340,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "resting.hours",
+      "offset": 248342,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "resting.mode",
+      "offset": 248344,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "resting.passes",
+      "offset": 263142,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "resting.room",
+      "offset": 249288,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "status.text",
+      "offset": 245786,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "status.timer",
+      "offset": 245790,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.lights",
+      "offset": 292496,
+      "size": 1536,
+      "type": "u16[768]"
+    },
+    {
+      "field": "sight.near_light_count",
+      "offset": 294364,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sight.near_lights",
+      "offset": 294372,
+      "size": 576,
+      "type": "u16[288]"
+    },
+    {
+      "field": "sight.light_block",
+      "offset": 295661,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "sight.light_reach",
+      "offset": 294294,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "interface",
+      "offset": 247609,
+      "size": 1,
+      "type": "interface_flags"
+    },
+    {
+      "field": "water_flags",
+      "offset": 279112,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "water_flat",
+      "offset": 295746,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "effect.text",
+      "offset": 249349,
+      "size": 35,
+      "type": "u8[35]"
+    },
+    {
+      "field": "effect.timer",
+      "offset": 249384,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "automap_file.next",
+      "offset": 245722,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "automap_file.kept",
+      "offset": 270390,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "automap_file.key",
+      "offset": 270391,
+      "size": 4,
+      "type": "u32"
+    },
+    {
+      "field": "automap_file.digits",
+      "offset": 270403,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "automap_file.at",
+      "offset": 270534,
+      "size": 4,
+      "type": "u32"
+    },
+    {
+      "field": "music_driver.song",
+      "offset": 304384,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "music.playing",
+      "offset": 247638,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "music.hold",
+      "offset": 261390,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "view.flat_look",
+      "offset": 299500,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "view.face_steps",
+      "offset": 292078,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "spells.cost_paid",
+      "offset": 248196,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.song_on",
+      "offset": 261391,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.building",
+      "offset": 247624,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.building_song",
+      "offset": 248304,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.back",
+      "offset": 248270,
+      "size": 4,
+      "type": "u16[2]"
+    },
+    {
+      "field": "town.interior_at",
+      "offset": 247640,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.interior",
+      "offset": 249169,
+      "size": 13,
+      "type": "u8[13]"
+    },
+    {
+      "field": "town.door",
+      "offset": 248274,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.mif",
+      "offset": 294271,
+      "size": 13,
+      "type": "u8[13]"
+    },
+    {
+      "field": "town.greeting",
+      "offset": 250655,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "wild.last",
+      "offset": 245760,
+      "size": 4,
+      "type": "u16[2]"
+    },
+    {
+      "field": "wild.chunks",
+      "offset": 245764,
+      "size": 4,
+      "type": "u8[4]"
+    },
+    {
+      "field": "wild.window",
+      "offset": 245768,
+      "size": 4,
+      "type": "u16[2]"
+    },
+    {
+      "field": "wild.kept",
+      "offset": 245772,
+      "size": 10,
+      "type": "u16[5]"
+    },
+    {
+      "field": "wild.seed",
+      "offset": 245782,
+      "size": 4,
+      "type": "u32"
+    },
+    {
+      "field": "made.stairs",
+      "offset": 245736,
+      "size": 20,
+      "type": "u8[20]"
+    },
+    {
+      "field": "made.seed",
+      "offset": 245756,
+      "size": 4,
+      "type": "u32"
+    },
+    {
+      "field": "made.quest_places",
+      "offset": 248290,
+      "size": 4,
+      "type": "u8[4]"
+    },
+    {
+      "field": "drops",
+      "offset": 301662,
+      "size": 600,
+      "type": "u16[300]"
+    },
+    {
+      "field": "main_quest",
+      "offset": 248182,
+      "size": 10,
+      "type": "u8[10]"
+    },
+    {
+      "field": "level.targets",
+      "offset": 295141,
+      "size": 128,
+      "type": "u16[64]"
+    },
+    {
+      "field": "level.target_count",
+      "offset": 295269,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "piles.count",
+      "offset": 248306,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "piles.building",
+      "offset": 263670,
+      "size": 28,
+      "type": "u8[28]"
+    },
+    {
+      "field": "level.keeper_flat",
+      "offset": 295747,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "player.gold",
+      "offset": 245698,
+      "size": 4,
+      "type": "u32"
+    },
+    {
+      "field": "level.inf",
+      "offset": 294069,
+      "size": 13,
+      "type": "u8[13]"
+    },
+    {
+      "field": "town.lists.tavern_count",
+      "offset": 249223,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.lists.store_count",
+      "offset": 249227,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.lists.temple_count",
+      "offset": 249225,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.lists.guild_door",
+      "offset": 249229,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "town.lists.palace_door",
+      "offset": 249231,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "jobs.day",
+      "offset": 248264,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "jobs.tavern",
+      "offset": 247754,
+      "size": 164,
+      "type": "u8[164]"
+    },
+    {
+      "field": "jobs.palace",
+      "offset": 247918,
+      "size": 208,
+      "type": "u8[208]"
+    },
+    {
+      "field": "room.hours",
+      "offset": 248345,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "saved.engine",
+      "offset": 244644,
+      "size": 3663,
+      "type": "u8[3663]"
+    },
+    {
+      "field": "saved.enemies",
+      "offset": 435040,
+      "size": 8432,
+      "type": "u8[8432]"
+    },
+    {
+      "field": "saved.below",
+      "offset": 240320,
+      "size": 288,
+      "type": "u8[288]"
+    },
+    {
+      "field": "saved.game",
+      "offset": 292104,
+      "size": 3559,
+      "type": "u8[3559]"
+    },
+    {
+      "field": "spells.creature_segment",
+      "offset": 248386,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.flat_frames",
+      "offset": 296087,
+      "size": 158,
+      "type": "u8[158]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "timer_count",
+      "offset": 244561,
+      "size": 2
+    },
+    {
+      "name": "key_down",
+      "offset": 288437,
+      "size": 128
+    },
+    {
+      "name": "key_queue",
+      "offset": 288326,
+      "size": 111
+    },
+    {
+      "name": "creature_levels_memory",
+      "offset": 453426,
+      "size": 72
+    }
+  ]
+}

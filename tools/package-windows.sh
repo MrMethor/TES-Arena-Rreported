@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Builds the port's two Windows releases on a Linux machine (a cloud session: notes/cloud.md), into dist/:
 #
-#   arena-port-REV-windows-x64.zip  the port to play: "Play Arena.bat" plays it in a window with sound, from
-#                                   power-on.
+#   arena-port-REV-windows-x64.zip  the port to play: arena.exe alone (Rrecreate D226), which finds the game, unpacks
+#                                   its program and plays from power-on in a window with sound.
 #   arena-live-REV-windows-x64.zip  the live comparison (Rrecreate M6.5): "Live test (M6.5).bat" plays the original
 #                                   in Clockwork's window and follows the port alongside, as play-live.cmd does.
 #
-# Both hold bin\ (arena.exe, the port; rrc.exe; clockwork.exe) and port\ (the port's books, its rrc.toml running
-# bin\arena.exe), so neither Rust nor Ghidra is needed: rrc gives the port the game's program as Clockwork unpacks it
-# (Rrecreate D224), and the port's start from power-on (the program's initial data, D141) is made once on the
-# machine by rrc start in a second, nothing recorded (D225). REV is this port's commit and Rrecreate's. Nothing of
-# the game is in either (D33, D82): all of it is read from the person's own copy on their machine.
+# The live one holds bin\ (arena.exe, the port; rrc.exe; clockwork.exe) and port\ (the port's books, its rrc.toml
+# running bin\arena.exe), so neither Rust nor Ghidra is needed: rrc gives the port the game's program as Clockwork
+# unpacks it (Rrecreate D224). REV is this port's commit and Rrecreate's. Nothing of the game is in either (D33, D82):
+# all of it is read from the person's own copy on their machine.
 #
 # Needs the x86_64-pc-windows-gnu target (rustup target add x86_64-pc-windows-gnu), MinGW (apt-get install
 # gcc-mingw-w64-x86-64) and zip; Rrecreate beside the port.
@@ -22,7 +21,7 @@ target=x86_64-pc-windows-gnu
 dist="$here/dist"
 say() { printf '%-10s%s\n' "$1" "$2"; }
 
-if [ -n "$(git -C "$here" status --porcelain -- src Cargo.toml Cargo.lock)" ]; then
+if [ -n "$(git -C "$here" status --porcelain -- src Cargo.toml Cargo.lock standalone.json quirks.toml)" ]; then
   say "refused" "the port's code has changes not committed: a release is of a commit"
   exit 1
 fi
@@ -35,6 +34,11 @@ rev="$port_rev-rrecreate-$rrecreate_rev"
 bin_rr="$rrecreate/target/$target/release"
 bin_port="$here/target/$target/release"
 say "built" "rrc.exe, clockwork.exe ($rrecreate_rev), arena.exe ($port_rev)"
+# The OPL3 emulator arena.exe links (Nuked OPL3 in Rust, LGPL): its licence goes with it.
+opl="$(cd "$here" && cargo metadata --format-version 1 --quiet | python3 -c '
+import json, os, sys
+m = json.load(sys.stdin)
+print(next(os.path.dirname(p["manifest_path"]) for p in m["packages"] if p["name"] == "nuked-opl3"))')"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -43,7 +47,7 @@ mkdir -p "$dist"
 # Windows text: CRLF line ends for what cmd.exe and Notepad read.
 crlf() { sed 's/$/\r/' "$1" > "$2"; }
 
-# What both hold: bin\, port\ and the licences.
+# What the live comparison holds: bin\, port\ and the licences.
 kit() {
   local into="$1"
   mkdir -p "$into/bin" "$into/port" "$into/licences"
@@ -59,16 +63,18 @@ kit() {
   sed -i "s/$cargo/command = [\"arena.exe\"]/" "$into/port/rrc.toml"
   cp "$rrecreate/clockwork/LICENSE" "$into/licences/clockwork-GPL-2.0.txt"
   cp "$rrecreate/LICENSE" "$into/licences/rrecreate-MIT.txt"
+  cp "$opl/LICENSE" "$into/licences/nuked-opl3-LGPL-2.1.txt"
   printf '%s\n' \
     "bin\\clockwork.exe is Clockwork, Rrecreate's emulator, under the GNU GPL version 2 (clockwork-GPL-2.0.txt)." \
     "Its source: https://github.com/MrMethor/Rrecreate (clockwork/), commit $rrecreate_rev; what came from other" \
     "emulators is listed in that repository's THIRD_PARTY.md. rrc.exe, and the runtime arena.exe is built on, are" \
-    "MIT (rrecreate-MIT.txt)." > "$work/notice.txt"
+    "MIT (rrecreate-MIT.txt); its OPL3 sound is Nuked OPL3 in Rust, LGPL 2.1 or later (nuked-opl3-LGPL-2.1.txt)." \
+    > "$work/notice.txt"
   crlf "$work/notice.txt" "$into/licences/README.txt"
 }
 
-# The game's folder, found where Steam put it or asked, and checked by rrc game (kept in port\rrc.local.toml): each
-# shortcut's start.
+# The game's folder, found where Steam put it or asked, and checked by rrc game (kept in port\rrc.local.toml): the
+# live comparison's shortcuts' start.
 cat > "$work/game.bat" <<'EOF'
 cd /d "%~dp0port"
 set "PATH=%~dp0bin;%PATH%"
@@ -117,56 +123,35 @@ goto ask
 :ready
 EOF
 
-# 1. The port to play.
+# 1. The port to play (Rrecreate D226): arena.exe alone. Started, it finds the game where Steam put it or asks once,
+# unpacks its program and plays from power-on; nothing beside it is needed, and it makes only arena.toml (the game's
+# folder) and saves\ beside itself.
 one="$work/arena-port-$rev"
-kit "$one"
-{
-  cat <<'EOF'
-@echo off
-rem Plays the Arena port in a window with sound, from power-on (bin\arena.exe play). The first time: your copy of the
-rem game, checked by rrc game; then the port's start from power-on made from it (rrc start cell --tick 0, into start\:
-rem the program's own initial data and the start-up's inputs, in a second, nothing recorded). The games
-rem you save are kept in start\saves, never in the game's folder. Options after the .bat's name: --no-sound,
-rem --sound-buffer FRAMES, --fix QUIRK, --controls FILE.
-setlocal
-title Arena: the port
-EOF
-  cat "$work/game.bat"
-  cat <<'EOF'
-if exist "%~dp0start\power-on.json" goto play
-rrc start cell --tick 0 --out "%~dp0start" >nul
-if errorlevel 1 goto failed
-:play
-arena play --start "%~dp0start" %*
-if errorlevel 1 goto failed
-exit /b 0
-:failed
-echo.
-pause
-exit /b 1
-EOF
-} > "$work/play.bat"
-crlf "$work/play.bat" "$one/Play Arena.bat"
-cat > "$work/readme1.txt" <<EOF
-The Elder Scrolls: Arena, ported (arena-port $port_rev, Rrecreate $rrecreate_rev), for Windows x64.
-
-Run "Play Arena.bat". The port plays from power-on in a window with sound.
-
-The first time it finds your copy of the game where Steam put it, else asks (the folder with ACD.EXE; Steam's is
-C:\\Program Files (x86)\\Steam\\steamapps\\common\\The Elder Scrolls Arena\\ARENA) and checks it is the CD 1.07
-version (rrc game), and makes the port's start from power-on from it (rrc start cell --tick 0, into start\\, in a
-second, nothing recorded): the program's own initial data, which come from your copy and can't be shipped. The games
-you save are kept in start\\saves, never in the game's folder.
-
-Options after the .bat's name: --no-sound, --sound-buffer FRAMES (if the sound breaks up), --fix QUIRK (a bug of
-the original fixed, by its name in port\\quirks.toml), --controls FILE (keys bound to the game's actions; the list:
-bin\\arena.exe play --actions).
-
-bin\\ has arena.exe (the port), rrc.exe and clockwork.exe (which unpack your ACD.EXE for the port and read the
-start-up's inputs where the original's run begins); port\\ has the port's books. Neither Rust nor Ghidra is needed. How far the port goes
-and what still differs from the original: the port's repository (rrc status, notes/handoff.md). Nothing of the game
-is in this package.
-EOF
+mkdir -p "$one/licences"
+cp "$bin_port/arena.exe" "$one/"
+cp "$rrecreate/LICENSE" "$one/licences/rrecreate-MIT.txt"
+cp "$opl/LICENSE" "$one/licences/nuked-opl3-LGPL-2.1.txt"
+printf '%s\n' \
+  "arena.exe is built on Rrecreate's runtime and platform, MIT (rrecreate-MIT.txt):" \
+  "https://github.com/MrMethor/Rrecreate, commit $rrecreate_rev. Its OPL3 sound is Nuked OPL3 in Rust," \
+  "nuked-opl3 0.1, LGPL 2.1 or later (nuked-opl3-LGPL-2.1.txt): https://github.com/tgies/nuked-opl3-rs." \
+  > "$work/notice1.txt"
+crlf "$work/notice1.txt" "$one/licences/README.txt"
+printf '%s\n' \
+  "The Elder Scrolls: Arena, ported (arena-port $port_rev, Rrecreate $rrecreate_rev), for Windows x64." \
+  "" \
+  "Run arena.exe. It plays the game from its start in a window with sound, reading your copy of Arena (CD 1.07, as" \
+  "Steam has it). Nothing of the game is in this package." \
+  "" \
+  "It finds your copy where Steam put it. If it can't, it asks once for the folder that holds ACD.EXE (Steam's is" \
+  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\The Elder Scrolls Arena\\ARENA) and keeps it in arena.toml" \
+  "beside it: delete that file to choose again. The games you save are kept in saves\\ beside it, never in the" \
+  "game's folder." \
+  "" \
+  "Options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--controls FILE];" \
+  "arena.exe play --actions lists the game's actions for a controls file. How far the port goes and what still" \
+  "differs from the original: the port's repository (rrc status, notes/handoff.md). licences\\ has the licences." \
+  > "$work/readme1.txt"
 crlf "$work/readme1.txt" "$one/README.txt"
 rm -f "$dist/arena-port-$rev-windows-x64.zip"
 (cd "$work" && zip -q -r -X "$dist/arena-port-$rev-windows-x64.zip" "arena-port-$rev")

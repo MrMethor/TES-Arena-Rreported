@@ -52,7 +52,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - The Windows packages (`tools/package-windows.sh`, `notes/cloud.md`): the port to play and the live comparison, built
   here and sent to the person; a GitHub release waits on a pushed `windows-*` tag, which this session's git proxy
   refuses (the person pushes it, and `.github/workflows/windows-release.yml` builds and publishes). At the person's
-  word the play package records nothing: its start from power-on is `rrc start cell --tick 0` alone (Rrecreate D225).
+  word the play package is `arena.exe` alone (Rrecreate D226): it finds the game, unpacks ACD.EXE itself (PKLITE)
+  and starts from power-on by `standalone.json`, which `rrc standalone` writes again whenever the mapping changes
+  (`rrc check` refuses it behind). `Live::power_on` gives, when no recording does, the mouse driver as a reset leaves
+  it and the book's command line (Steam's sound options).
 - The recordings' `identity` lines differ from the PC's, the traces don't: Clockwork's source hash takes the
   compiler's version (the cloud's rustc 1.97.0), so on the PC the next `rrc record`, or a play from a session's tick,
   runs the sessions again.

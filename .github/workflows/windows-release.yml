@@ -43,16 +43,16 @@ jobs:
           cat > notes.md <<EOF
           The Arena port for Windows x64: arena-port $(git rev-parse --short HEAD), Rrecreate $rrecreate.
 
-          - **arena-port-…-windows-x64.zip**: the port to play. Unzip it anywhere and run *Play Arena.bat*: the port
-            plays from power-on in a window with sound.
+          - **arena-port-…-windows-x64.zip**: the port to play, arena.exe alone. Run it: it finds your copy of Arena
+            (CD 1.07, as Steam has it; asked once if it isn't where Steam put it) and plays from the start in a window
+            with sound.
           - **arena-live-…-windows-x64.zip**: the live comparison (Rrecreate M6.5). Run *Live test (M6.5).bat*: you play
             the original in Clockwork's window and rrc follows the port alongside, saying what differs as it goes;
-            *Resume a live test.bat NAME* goes on with one cut short.
+            *Resume a live test.bat NAME* goes on with one cut short. It holds the port, rrc and Clockwork (bin\\) and
+            the port's books (port\\).
 
-          Each holds the port, rrc and Clockwork (bin\\) and the port's books (port\\): neither Rust nor Ghidra is needed.
-          The first run finds your copy of the game where Steam put it, else asks (the folder with ACD.EXE, CD 1.07 as
-          Steam's), and makes from it in a second what the port reads; nothing is recorded. Nothing of the game is in
-          either package. Their README.txt says more; licences\\ has Clockwork's (GPL-2.0) and Rrecreate's (MIT).
+          Nothing of the game is in either package: each reads your copy. Their README.txt says more; licences\\ has
+          the licences.
           EOF
           gh release create "$GITHUB_REF_NAME" dist/*.zip --title "Windows x64 ($GITHUB_REF_NAME)" --notes-file notes.md
       - name: The packages, kept with the run

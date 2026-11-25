@@ -51,13 +51,14 @@ The person's PC has 8 GB and is in use while the work runs; a cloud session (cla
 
 `bash tools/package-windows.sh` (after `rustup target add x86_64-pc-windows-gnu` and `apt-get install
 gcc-mingw-w64-x86-64 zip`: downloads, asked for first) builds into `dist/` (git-ignored) the port's two Windows
-packages of the commits as they are: `arena-port-...zip` ("Play Arena.bat": the port from power-on) and
-`arena-live-...zip` ("Live test (M6.5).bat": the live comparison, as `play-live.cmd`). Each holds `bin\` (arena.exe,
-rrc.exe, clockwork.exe) and `port\` (the port's books, its `rrc.toml` running `bin\arena.exe`), so neither Rust nor
-Ghidra is needed on the machine: rrc gives the port the game's program unpacked by Clockwork (Rrecreate D224), and
-the port's start from power-on is made there once by `rrc start cell --tick 0`, in a second, nothing recorded
-(Rrecreate D225). Nothing of the game is in them. A play recorded with the live package is in its `port\sessions\`: copy it into this repository's
-`sessions\` and push it.
+packages of the commits as they are. `arena-port-...zip` is the port to play: `arena.exe` alone, with a README and
+the licences (Rrecreate D226, the person's: a port is the program alone, reading the game's files). Started, it finds
+the game where Steam put it (or asks once, kept in `arena.toml` beside it), checks ACD.EXE is CD 1.07's, unpacks it
+itself and plays from power-on by its book, `standalone.json` (`rrc standalone` writes it again when the mapping
+changes; `rrc check` refuses it behind). `arena-live-...zip` is the live comparison ("Live test (M6.5).bat", as
+`play-live.cmd`): `bin\` (arena.exe, rrc.exe, clockwork.exe) and `port\` (the port's books, its `rrc.toml` running
+`bin\arena.exe`), with neither Rust nor Ghidra needed (Rrecreate D224). Nothing of the game is in either. A play
+recorded with the live package is in its `port\sessions\`: copy it into this repository's `sessions\` and push it.
 
 A release on GitHub: push a tag `windows-*` (`git tag windows-YYYY-MM-DD && git push origin windows-YYYY-MM-DD`);
 `.github/workflows/windows-release.yml` builds both packages from source with this script (Rrecreate's `main`

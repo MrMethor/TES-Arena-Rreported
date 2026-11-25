@@ -86,6 +86,8 @@ impl Live for Arena {
     /// The program draws its pointer into its screen (`+05458`, `+077EC`): the host's is hidden (Rrecreate D142).
     const OWN_POINTER: bool = true;
     const QUIRKS: &'static str = include_str!("../quirks.toml");
+    // Played on its own (Rrecreate D226): started with nothing, from power-on by its book.
+    const STANDALONE: Option<&'static str> = Some(include_str!("../standalone.json"));
     /// The game's actions in the world (`actions.rs`, Rrecreate D162): `arena play --controls FILE` binds them.
     const ACTIONS: &'static [rrc_runtime::actions::Action] = crate::actions::ACTIONS;
 
@@ -269,8 +271,10 @@ impl Live for Arena {
 
     /// From power-on (Rrecreate D134, D141): the session's start-up's inputs (its command line, the mouse driver's
     /// state), with the BIOS's count of the day (0:046C, at its 18.2 Hz) from the host's time of day, which
-    /// `+21EE0` seeds the generator from.
-    fn power_on(&self, _: &mut Devices, host: &Host, recorded: &Inputs) -> Inputs {
+    /// `+21EE0` seeds the generator from. Played on its own (D226) the start-up has those in the program's image
+    /// (the timer's count, the keyboard's), and the rest from the host: the mouse driver as a reset leaves it, the
+    /// command line the port's runs give the program (its book's arguments: Steam's sound options).
+    fn power_on(&self, devices: &mut Devices, host: &Host, recorded: &Inputs) -> Inputs {
         let count = (host.day_ms * PIT_HZ / BIOS_DIVISOR / 1000) as u32;
         let names = [
             "timer_count",
@@ -279,8 +283,20 @@ impl Live for Arena {
             "mouse",
             "command_line",
         ];
-        let mut inputs: Vec<(&str, &[u8])> =
-            names.iter().map(|&n| (n, recorded.bytes(n))).collect();
+        let mouse = devices.mouse.state();
+        let tail = Self::STANDALONE
+            .and_then(|text| rrc_runtime::standalone::Book::read(text).ok())
+            .map(|book| book.command_tail())
+            .unwrap_or_default();
+        let given = |name: &str| -> &[u8] {
+            match (recorded.bytes(name), name) {
+                (b, _) if !b.is_empty() => b,
+                (_, "mouse") => &mouse,
+                (_, "command_line") => &tail,
+                (b, _) => b,
+            }
+        };
+        let mut inputs: Vec<(&str, &[u8])> = names.iter().map(|&n| (n, given(n))).collect();
         let count = count.to_le_bytes();
         inputs.push(("bios_clock", &count));
         rrc_platform::inputs(&inputs)
