@@ -450,3 +450,6 @@
 {"t":1795626738,"cmd":"show","args":["ACD.EXE+2E2F1","--asm"],"ok":true}
 {"t":1795626738,"cmd":"show","args":["ACD.EXE+2E30E","--asm"],"ok":true}
 {"t":1795626738,"cmd":"show","args":["ACD.EXE+2DF33","--asm"],"ok":true}
+{"t":1795626752,"cmd":"show","args":["ACD.EXE+2EB3C","--asm"],"ok":true}
+{"t":1795626765,"cmd":"show","args":["ACD.EXE+2DE41","--asm"],"ok":true}
+{"t":1795626783,"cmd":"show","args":["4BA0:3261","--texts","16"],"ok":true}
