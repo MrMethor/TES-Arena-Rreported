@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::choice::ChoiceBox;
 
 /// `+15C2E`'s look for a message box: DS:102C's font, DS:1036's tiles (marble), colour 60h.
-const IDENTIFY_BOX: (u32, crate::interface::Tiles, u8) = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+const MESSAGE_LOOK: (u32, crate::interface::Tiles, u8) = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
 use crate::{Arena, unported};
 
 /// MENU OPTIONS (DS:6EAE); a caster's letters (DS:6EBF, "BDSLE") and options (DS:6EC5), the others' (DS:6F27,
@@ -619,7 +619,7 @@ impl Arena {
         let price = if holiday { self.guild_price(price, 3) } else { price };
         if holiday && price == 0 {
             // +1C4BC: "That object can be identified for free." (DS:7210) in a message box (+15C2E's look, +1730C).
-            self.boxed_message(tick, Arena::ds_text(0x7210), IDENTIFY_BOX);
+            self.boxed_message(tick, Arena::ds_text(0x7210), MESSAGE_LOOK);
             return self.identified(tick, row);
         }
         if let Some(g) = &mut self.guild {
@@ -654,7 +654,7 @@ impl Arena {
     /// merges into an identified one of its kind if one is carried (`+18EF8`, itself skipped by its flags 2 set for
     /// the search): one more there (quirk guild_identify_potion_adds_one) and its own slot removed. Then the menu.
     fn identified(&mut self, tick: &Tick, row: usize) -> bool {
-        self.boxed_message(tick, Arena::ds_text(0x714F), IDENTIFY_BOX);
+        self.boxed_message(tick, Arena::ds_text(0x714F), MESSAGE_LOOK);
         let items = &mut self.player.record.items;
         items[row].flags &= !2;
         if crate::items::category(&items[row]) == 3 {
@@ -682,7 +682,8 @@ impl Arena {
     /// else the stock's list (`+17074` kind 7, its texts the presentation's). True while it runs.
     fn guild_magic_items(&mut self, tick: &Tick) -> bool {
         if self.player.record.items.iter().take(40).all(|i| i.flags & 0x40 != 0) {
-            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            // +1CD5A: "Your inventory is full." (DS:19DE) in +15C2E's look.
+            self.boxed_message(tick, Arena::ds_text(0x19DE), MESSAGE_LOOK);
             return self.guild_menu_again(tick);
         }
         let Some(g) = &mut self.guild else { return false };

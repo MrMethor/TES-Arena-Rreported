@@ -682,3 +682,36 @@
 {"t":1795646917,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795646922,"cmd":"work","ok":true}
 {"t":1795646929,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"Detect Magic's price asked in the bar (ACD.EXE+1C4D4: DS:6F7B, +164CE, +16794, +167C8), the presentation's","end":"Detect Magic's price asked in the bar (ACD.EXE+1C4D4: DS:6F7B, +164CE, +16794, +167C8), the presentation's: 20 commands over 17 min (compare 2, code 16, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795646931,"cmd":"work","ok":true}
+{"t":1795646938,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795646944,"cmd":"work","args":["take","jobdone's tick 20: (6,5)-(42,33)","--question","What does the original draw at the view's top left in jobdone's tick 20 that the port doesn't (or draws otherwise)?","--route","rrc compare jobdone --to 20 for the first pixel and its writers, then the port's code for that drawing","--other","Look at levelup's or potion's frames first (rejected: jobdone's is the first in the list)"],"ok":true,"sourced":2}
+{"t":1795646955,"cmd":"compare","args":["jobdone","--transplant","1","--to","20"],"ok":false,"session":"jobdone","end":"tick 20: the screen"}
+{"t":1795646960,"cmd":"show","args":["ACD.EXE+297E0","--c"],"ok":true}
+{"t":1795646962,"cmd":"show","args":["ACD.EXE+297E0","--asm"],"ok":true}
+{"t":1795646971,"cmd":"show","args":["4BA0:0FD5"],"ok":true}
+{"t":1795646973,"cmd":"peek","args":["jobdone","--tick","19","4BA0:0FD5","--len","8"],"ok":true}
+{"t":1795646976,"cmd":"peek","args":["jobdone","--tick","20","4BA0:0FD5","--len","8"],"ok":true}
+{"t":1795646986,"cmd":"watch","args":["jobdone","4BA0:0FD5","--len","8","--tick","1","--ticks","20","--chain","6","--lines","20"],"ok":true}
+{"t":1795646986,"cmd":"peek","args":["jobdone","--tick","1","4BA0:0FD5","--len","8"],"ok":true}
+{"t":1795646991,"cmd":"show","args":["ACD.EXE+1A9F9","--asm","--all"],"ok":true}
+{"t":1795647001,"cmd":"show","args":["4BA0:0FD4","--all"],"ok":true}
+{"t":1795647001,"cmd":"show","args":["ACD.EXE+297DC","--asm"],"ok":true}
+{"t":1795647003,"cmd":"show","args":["ACD.EXE+29740","--asm"],"ok":true}
+{"t":1795647005,"cmd":"show","args":["ACD.EXE+29742","--asm"],"ok":true}
+{"t":1795647014,"cmd":"show","args":["ACD.EXE+2973E","--asm"],"ok":true}
+{"t":1795647014,"cmd":"show","args":["4BA0:3EFD","--texts","2"],"ok":true}
+{"t":1795647014,"cmd":"show","args":["4BA0:7BAA","--bytes","32"],"ok":true}
+{"t":1795647014,"cmd":"show","args":["4BA0:05CA"],"ok":true,"sourced":3}
+{"t":1795647026,"cmd":"watch","args":["jobdone","player_flags","--tick","18","--ticks","3","--chain","5","--lines","30"],"ok":true}
+{"t":1795647034,"cmd":"show","args":["interface_redraw","--asm","--all"],"ok":true,"sourced":2}
+{"t":1795647034,"cmd":"show","args":["command_keys","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795647034,"cmd":"show","args":["ACD.EXE+0A7B4","--asm","--all"],"ok":true}
+{"t":1795647034,"cmd":"show","args":["world_loop","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795647034,"cmd":"show","args":["level_entered","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795647048,"cmd":"show","args":["command_keys","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795647049,"cmd":"show","args":["interface_redraw","--asm","--all"],"ok":true,"sourced":2}
+{"t":1795647143,"cmd":"compare","args":["jobdone","--transplant","1"],"ok":false,"session":"jobdone","end":"tick 20: the screen"}
+{"t":1795647193,"cmd":"compare","args":["jobdone","--transplant","1"],"ok":true,"session":"jobdone","end":"match"}
+{"t":1795648222,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795648226,"cmd":"work","ok":true}
+{"t":1795648233,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"jobdone's tick 20: (6,5)-(42,33)","end":"jobdone's tick 20: (6,5)-(42,33): 29 commands over 21 min (compare 3, code 19, sources 0, files 0, runs 5); bugs of the original met: none"}

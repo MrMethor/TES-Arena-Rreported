@@ -3084,6 +3084,8 @@ struct Scene<'a> {
     flakes: &'a [(u16, u16, bool)],
     /// The keys carried as the pass drew them.
     keys: &'a [u8],
+    /// The companions' faces (DS:0FD5's eight slots, FFh none), which `+297E0` draws each pass.
+    faces: [u8; 8],
     /// The records the renderer's lists held.
     shown: &'a [Shown],
     /// What the mouse zones did with the pointer on the screen (`Mouse::bar`), and the mouse then.
@@ -3439,6 +3441,7 @@ impl rrc_runtime::present::Shows for Arena {
             place_clicks: self.place_clicks,
             flakes: &self.flakes,
             keys: &self.keys_drawn,
+            faces: std::array::from_fn(|i| self.saved.engine_byte(0x0FD5 + i)),
             shown: &self.shown,
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
             menu_pointer: self.menu_pointer,
@@ -5132,6 +5135,8 @@ impl Screen {
             let compass = self.compass.get_or_insert_with(interface::Compass::load);
             compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
         }
+        // +04C86: the companions' faces, every pass.
+        interface::party_faces(&mut self.buffer, &scene.faces);
         interface::pointer(&mut self.buffer, movement::arrows(), scene.pointer, &clip);
         view::copy(&self.buffer, &mut frame.pixels, &clip, scene.view_shift);
     }

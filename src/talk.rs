@@ -385,6 +385,10 @@ impl Arena {
         if self.flags.world2 & 0x200 == 0 {
             return false;
         }
+        // +2012E: DS:84B0 in `message_box`, colour 60h, the font current then.
+        unported(
+            "a message box drawn in the font and colour current then (ACD.EXE+1730C), the presentation's",
+        );
         crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
         true
     }
@@ -528,6 +532,10 @@ impl Arena {
     /// marked on the automap (`+23FB3`: its notes' file, not ported), in a message box. Then ASK ABOUT again.
     fn directions(&mut self, tick: &Tick, (tx, ty): (u16, u16)) -> bool {
         if self.level.location_kind == 4 {
+            // +1FFC7: DS:85A9 in `message_box`, colour 60h, the font current then.
+            unported(
+                "a message box drawn in the font and colour current then (ACD.EXE+1730C), the presentation's",
+            );
             crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
             return self.talk_ask(tick);
         }

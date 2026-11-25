@@ -1084,7 +1084,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   experience (the level + 1) × 500 (the town's × 50; a 16-bit product, 200 at least) more, `player_flags` | 100h.
 - An escort's job taken (`+1AB9E`, `+15169`): the escorted's portrait, the province × 10 plus a draw below 10
   (again while one of the nine slots at DS:0FD4 has it), | 80h for a woman, into the first free slot and the
-  record's +1Ch, DS:0D39 | 80h; done, `+1B5B4` takes it out of its slot.
+  record's +1Ch, DS:0D39 | 80h; done, `+1B5B4` takes it out of its slot. The faces are shown at the view's
+  corners: `interface_redraw` clears `player_flags`' 2000h and loads them (`+2973F`: for each of the eight slots from
+  DS:0FD5 not FFh, `faces0N.cif`, or `facesf0N.cif` with 80h, N the value / 10, its picture the value mod 10,
+  decompressed into the page frame's context 19h one after another, 2000h set again); the command keys draw them
+  every pass right after their `interface_redraw` (`+297E0` at `+04C86`), each at DS:7BAA's next place ((5, 5),
+  (118h, 5), (5, 6Eh), (118h, 6Eh), (2Dh, 5), ...) with `+05B08` (colour 0 left out). The port draws them from the
+  slots as they are (`interface::party_faces`, at the pass's end before the pointer).
 - The minute's level check (`+0165D`) runs inside a building only while no service's screen runs (DS:137F FFh).
 - Session `jobdone` (from `tavern`'s end, as `offer` but Y: the escort Torben Ulreldsen to the Brotherhood of the
   One; by edits out of the tavern's door, before the temple's (38, 46), inside before its keeper; the keeper

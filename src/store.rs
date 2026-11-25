@@ -784,6 +784,10 @@ impl Arena {
     /// (DS:19DE, `+1730C`) and back; else with both lists BUY OPTIONS (`+214C9`), with one its list.
     fn store_buy(&mut self, tick: &Tick) -> Polled {
         if self.player.record.items.iter().all(|i| i.flags & 0x40 != 0) {
+            // +21299: "Your inventory is full." (DS:19DE) in +1730C, in the store's font and colour then.
+            unported(
+                "a message box drawn in the font and colour current then (ACD.EXE+1730C), the presentation's",
+            );
             crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
             return self.menu_again(tick);
         }
@@ -940,6 +944,9 @@ impl Arena {
         let Some(record) = list.get(usize::from(s.chosen)).copied() else { return self.menu_again(tick) };
         let mut choice = crate::making::Choice::from_record(&record);
         if self.player.gold < s.price {
+            unported(
+                "a message box drawn in the font and colour current then (ACD.EXE+1730C), the presentation's",
+            );
             crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
             return self.menu_again(tick);
         }

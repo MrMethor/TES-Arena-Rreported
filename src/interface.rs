@@ -1179,6 +1179,35 @@ fn nth_face(faces: &str, n: u8) -> Option<&'static [u8]> {
     bytes.get(at..)
 }
 
+/// `+297E0` (command_keys, `+04C86`), each pass: the companions' faces (DS:0FD5's eight slots, FFh none) into the
+/// buffer, the first at DS:7BAA's first place, the next at its next (8 of them, x and y words), each by `+05B08`
+/// (colour 0 left out). Each face is the slot's value mod 10's picture of `faces0N.cif` (`facesf0N.cif` with 80h, a
+/// woman's), N the value (less 80h) / 10, as `interface_redraw` loads them (`+2973F`, into the page frame's context
+/// 19h, decompressed): drawn from the slots as they are, which a change of sets the interface to be drawn again.
+pub fn party_faces(buffer: &mut [u8], faces: &[u8; 8]) {
+    let places = rrc_runtime::original::program().bytes(0x3BA00 + 0x7BAA, 32);
+    let mut drawn = 0;
+    for &v in faces {
+        if v == 0xFF {
+            continue;
+        }
+        let (file, value) = if v & 0x80 != 0 {
+            ("facesf0", v & 0x7F)
+        } else {
+            ("faces0", v)
+        };
+        let name = format!("{file}{}.cif", char::from(b'0'.wrapping_add(value / 10)));
+        if let Some(img) = nth_face(&name, value % 10)
+            && let Some(pixels) = img_pixels(img)
+        {
+            let at = |i: usize| usize::from(word_at(places, 4 * drawn + i));
+            let size = (usize::from(word_at(img, 4)), usize::from(word_at(img, 6)));
+            put(buffer, &pixels, (at(0), at(2)), size);
+        }
+        drawn += 1;
+    }
+}
+
 /// `+05828` with an IMG's place set to `place` (its header's x and y written first).
 pub fn picture_at(buffer: &mut [u8], name: &str, (x, y): (u16, u16)) {
     let mut img = crate::textures::picture(name).to_vec();
