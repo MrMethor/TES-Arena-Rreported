@@ -436,3 +436,4 @@
 {"t":1795625814,"cmd":"show","args":["ACD.EXE+09A72","--asm"],"ok":true}
 {"t":1795625825,"cmd":"show","args":["4BA0:9288"],"ok":true}
 {"t":1795625912,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
+{"t":1795626632,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
