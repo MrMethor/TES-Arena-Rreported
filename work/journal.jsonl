@@ -412,3 +412,4 @@
 {"t":1795623352,"cmd":"pass","args":["jobdone","--tick","20","--in","ACD.EXE+1D9F1","--depth","3"],"ok":false}
 {"t":1795623358,"cmd":"pass","args":["jobdone","--tick","16","--in","ACD.EXE+1D9F1","--depth","3"],"ok":true}
 {"t":1795623365,"cmd":"calls","args":["jobdone","ACD.EXE+1D9F1"],"ok":true}
+{"t":1795624157,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
