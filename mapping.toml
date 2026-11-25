@@ -1806,6 +1806,10 @@ at = "player_gold"
 [[map]]
 field = "level.inf"
 at = "inf_name"
+
+[[map]]
+field = "wild.inf"
+at = "wild_inf"
 note = "the INF read_inf read last, its name through its NUL over an older one's (+0EC0B)"
 
 [[carry]]

@@ -17,6 +17,8 @@ const ROW: usize = 128;
 const SIDE: usize = 64;
 /// A chunk's cells.
 const CELLS: usize = SIDE * SIDE;
+/// `wild_inf`'s bytes, an INF's name's as `inf_name` keeps it.
+const INF: usize = 13;
 /// DS:3963: the map's four quarters (in words): (0, 0), (64, 0), (0, 64), (64, 64).
 const QUARTERS: [usize; 4] = [0, SIDE, SIDE * ROW, SIDE * ROW + SIDE];
 /// DS:3900: the chunk lists, a threshold the first draw is counted down by and the list (its count, then its
@@ -49,6 +51,10 @@ pub struct Wild {
     pub kept: Vec<u16>,
     /// DS:0616: the grid's seed (the location's name's first four bytes).
     pub seed: u32,
+    /// `wild_inf` (DS:3895, 13 bytes): `inf_name` as the wilderness was left (`+21C8C`), the INF it is made with
+    /// again (DS:CB84 3895h).
+    #[serde(default)]
+    pub inf: Vec<u8>,
 }
 
 impl Default for Wild {
@@ -60,6 +66,7 @@ impl Default for Wild {
             window: vec![0; 2],
             kept: vec![0; 5],
             seed: 0,
+            inf: vec![0; INF],
         }
     }
 }
@@ -415,8 +422,8 @@ impl Arena {
         }
     }
 
-    /// `+21C8C`, the wilderness left: the view, its angle and the window kept (DS:0610..0614, DS:060C/060E); DS:C2B5
-    /// copied to DS:3895 (not ported).
+    /// `+21C8C`, the wilderness left: the view, its angle and the window kept (DS:0610..0614, DS:060C/060E), and
+    /// `inf_name` (DS:C2B5) copied through its NUL to `wild_inf` (DS:3895, `+09CA0`), the rest as it was.
     pub(crate) fn wild_left(&mut self) {
         self.wild.sized();
         self.wild.kept = vec![
@@ -426,7 +433,12 @@ impl Arena {
             self.moved.y,
             self.player.angle,
         ];
-        unported("the wilderness left: DS:C2B5 copied to DS:3895 (ACD.EXE+21C8C)");
+        self.wild.inf.resize(INF, 0);
+        let name = self.level.inf.clone();
+        let end = name.iter().position(|&b| b == 0).map_or(name.len(), |n| n + 1);
+        for (i, &b) in name.iter().take(end.min(INF)).enumerate() {
+            self.wild.inf[i] = b;
+        }
     }
 
     /// `+21934` (`+21A15`): unless DS:ACC2, the window moved with moved_position (`+21BE4`) and its chunks read

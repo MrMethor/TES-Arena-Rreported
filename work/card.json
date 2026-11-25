@@ -1,9 +1,9 @@
 {
-  "item": "a template's code's text (ACD.EXE+2E211)",
-  "question": "What name does %n make for a citizen (DS:CB5E a record)?",
-  "route": "Read +2E211's citizen branch: the record's flags +0Fh & 1000h a woman, its seed +12h & 7FFFh; port it with generated_name; compare talk",
-  "other": "Leave it noted (rejected: talk's text reads it)",
+  "item": "the wilderness left: DS:C2B5 copied to DS:3895 (ACD.EXE+21C8C)",
+  "question": "What does +21C8C copy as the wilderness is left, and who reads DS:3895?",
+  "route": "Read +21C8C and DS:3895's readers; port the copy into the state that keeps it (map or carry it if read)",
+  "other": "Leave it noted (rejected: it runs in 2 sessions)",
   "budget": 6,
-  "taken": 479,
-  "t": 1795628669
+  "taken": 487,
+  "t": 1795629524
 }

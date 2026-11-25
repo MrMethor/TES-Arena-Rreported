@@ -20,6 +20,8 @@ const DS: u32 = 0x3BA00;
 const BOX_HEIGHTS: u32 = DS + 0xCC04;
 /// A texture: 64 by 64.
 const TEXTURE: usize = 4096;
+/// `wild_inf`'s place (DS:3895), which DS:CB84 names as the wilderness is made again.
+const WILD_INF: u16 = 0x3895;
 /// The kinds of flat `*ITEM n` names (DS:C934..C994: `level_flat_kinds` the first 14, `level_creature_flats` from
 /// 32), all FFh first.
 const KINDS: usize = 96;
@@ -160,7 +162,10 @@ impl Arena {
     /// `+0EC03`: the level's INF (its MIF's `INFO`) read.
     pub(crate) fn read_inf(&mut self) {
         // DS:CB84's name (a town's by its weather, `+00896`), else the MIF's INFO.
-        let name = if self.town.inf_at != 0 {
+        let name = if self.town.inf_at == WILD_INF {
+            // The wilderness made again (+21834): the INF kept as it was left (`wild_inf`, +21C8C).
+            crate::to_nul(&self.wild.inf).to_vec()
+        } else if self.town.inf_at != 0 {
             let at = 0x3BA00 + u32::from(self.town.inf_at);
             crate::texts::name(rrc_runtime::original::program().bytes(at, 13)).into_bytes()
         } else {

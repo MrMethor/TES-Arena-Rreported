@@ -2150,6 +2150,12 @@
       "type": "u8[13]"
     },
     {
+      "field": "wild.inf",
+      "offset": 258709,
+      "size": 13,
+      "type": "u8[13]"
+    },
+    {
       "field": "town.lists.tavern_count",
       "offset": 249223,
       "size": 2,

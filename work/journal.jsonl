@@ -484,3 +484,10 @@
 {"t":1795628784,"cmd":"peek","args":["talk","--tick","50","4BA0:9A9E","--len","120"],"ok":true}
 {"t":1795628784,"cmd":"peek","args":["talk","--tick","50","4BA0:9C9E","--len","120"],"ok":true}
 {"t":1795629524,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795629541,"cmd":"show","args":["4BA0:3895"],"ok":true}
+{"t":1795629541,"cmd":"show","args":["ACD.EXE+21C8C","--asm"],"ok":true}
+{"t":1795629543,"cmd":"show","args":["4BA0:3895","--all"],"ok":true}
+{"t":1795629546,"cmd":"show","args":["4BA0:3895"],"ok":true}
+{"t":1795629546,"cmd":"show","args":["4BA0:3890"],"ok":true}
+{"t":1795629592,"cmd":"data","args":["ACD.EXE+3F295","wild_inf","--size","13","--type","u8[13]","--evidence","DS:3895: inf_name (DS:C2B5) copied through its NUL as the wilderness is left (+21C8C, +09CA0); +21834 makes DS:CB84 point at it as the wilderness is made again, so read_inf reads that INF"],"ok":true}
+{"t":1795629631,"cmd":"standalone","ok":true}

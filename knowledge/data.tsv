@@ -120,6 +120,7 @@ ACD.EXE+3F268	music_dma	2	u16	agent:claude-opus-5-5		+11FAA: the DMA channel of 
 ACD.EXE+3F26A	digital_port	2	u16	agent:claude-opus-5-5		+11FAA: the I/O port of -iosXXX (hex, +120B1) (FFFFh when not given)
 ACD.EXE+3F26C	digital_irq	2	u16	agent:claude-opus-5-5		+11FAA: the IRQ of -irqsXX (decimal, +052B6) (FFFFh when not given)
 ACD.EXE+3F26E	digital_dma	2	u16	agent:claude-opus-5-5		+11FAA: the DMA channel of -dmasX (FFFFh when not given)
+ACD.EXE+3F295	wild_inf	13	u8[13]	agent		DS:3895: inf_name (DS:C2B5) copied through its NUL as the wilderness is left (+21C8C, +09CA0); +21834 makes DS:CB84 point at it as the wilderness is made again, so read_inf reads that INF
 ACD.EXE+3F682	message_timer		u8	agent:claude-opus-5-5	0.8	the cell's message's passes left: +00628 sets 40 when the player's cell has a message (kinds 4 to 6), command_keys' +00550 draws it while nonzero and counts down only once the player has left its cell
 ACD.EXE+3F687	light_step	2	u16	agent	0.8	DS:3C87: light_by_hour's last light step outdoors (+00390): DS:3D46's word at dawn and dusk (the light levels change only when it does), A00h by night, FFFFh by day; +0068A sets FFFFh
 ACD.EXE+3F740	message_height		u16	agent:claude-opus-5-5	0.8	the message's height, 10 a line and 10 (+00628's count of CRs, to a line starting with a colon): it is drawn from the view's bottom less this (+00581)
