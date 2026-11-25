@@ -396,3 +396,5 @@
 {"t":1795622460,"cmd":"show","args":["ACD.EXE+1A4AF","--asm"],"ok":true}
 {"t":1795622528,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
 {"t":1795622528,"cmd":"compare","args":["crypt"],"ok":false}
+{"t":1795623266,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795623275,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the encounters' bookkeeping as a level's creatures are set up (ACD.EXE+1A452, +25CA0)","end":"the encounters' bookkeeping as a level's creatures are set up (ACD.EXE+1A452, +25CA0): 0 commands over 12 min (compare 0, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}

@@ -1,9 +1,0 @@
-{
-  "item": "the encounters' bookkeeping as a level's creatures are set up (ACD.EXE+1A452, +25CA0)",
-  "question": "What do +1A452 and +25CA0 change as a level's creatures are set up?",
-  "route": "Read both: the first enemy not gone's record decides; a monsters' level marks the eight enemies' actors 8000h and the rest (the name in the text buffer, DS:0FFF, the pictures and the sound) is the presentation's; port the flags, note the people's path",
-  "other": "Feed the actors' flags from the original (rejected: a played port has no original)",
-  "budget": 6,
-  "taken": 399,
-  "t": 1795622528
-}
