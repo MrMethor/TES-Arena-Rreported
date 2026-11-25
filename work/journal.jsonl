@@ -483,3 +483,4 @@
 {"t":1795628783,"cmd":"peek","args":["talk","--tick","50","4BA0:1044","--len","120"],"ok":true}
 {"t":1795628784,"cmd":"peek","args":["talk","--tick","50","4BA0:9A9E","--len","120"],"ok":true}
 {"t":1795628784,"cmd":"peek","args":["talk","--tick","50","4BA0:9C9E","--len","120"],"ok":true}
+{"t":1795629524,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
