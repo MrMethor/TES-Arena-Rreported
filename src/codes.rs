@@ -89,6 +89,10 @@ pub struct Kept {
     pub described: Option<u32>,
 }
 
+/// The actors' records in the data segment (`actors`, DS:0AB3), 28 bytes each, as a citizen's record names them.
+const ACTOR_RECORDS: u16 = 0x0AB3;
+const ACTOR_RECORD: u16 = 28;
+
 /// `+16EC5`'s n-th text from `at`, to its NUL.
 fn nth(at: u32, n: usize) -> Vec<u8> {
     let at = crate::texts::nth_place(at, n);
@@ -426,15 +430,23 @@ impl Arena {
                 let angle = crate::combat::angle(x, y, self.moved.x >> 7, self.moved.y >> 7);
                 nth(SEG + 0x7566, usize::from((angle.wrapping_add(0x20) >> 6) % 8))
             }
-            // %n: a name of the province's names: with no citizen (DS:CB5E FFFFh) a man's, the seed DS:8A52 << 16 |
-            // 8A54; a citizen's (its +0Fh & 1000h a woman, its seed +12h & 7FFFh) not ported.
+            // %n: a name of the province's names (DS:0A46): with no citizen (DS:CB5E FFFFh) a man's, the seed DS:8A52
+            // << 16 | 8A54; a citizen's (DS:CB5E its record, an actor's: `actors` DS:0AB3, 28 bytes each) a woman's
+            // with its flags (+0Fh) & 1000h, the seed its +12h (`data`) & 7FFFh.
             0x2E211 => {
-                if codes.record != 0xFFFF {
-                    return None;
-                }
-                self.codes_kept.gender = 0;
-                let (x, y) = self.codes_kept.seeds;
-                generated_name(self.location.province, false, u32::from(x) << 16 | u32::from(y))
+                let (female, seed) = if codes.record == 0xFFFF {
+                    let (x, y) = self.codes_kept.seeds;
+                    (false, u32::from(x) << 16 | u32::from(y))
+                } else {
+                    let index = usize::from(codes.record.wrapping_sub(ACTOR_RECORDS) / ACTOR_RECORD);
+                    let Some(actor) = self.actors.get(index).filter(|_| codes.record >= ACTOR_RECORDS) else {
+                        unported("%n with a record that isn't an actor's (ACD.EXE+2E235)");
+                        return None;
+                    };
+                    (actor.flags & 0x1000 != 0, u32::from(actor.data & 0x7FFF))
+                };
+                self.codes_kept.gender = u8::from(female);
+                generated_name(self.location.province, female, seed)
             }
             // %fq: a first name (to its space) by the job's seed: a woman's when its low two bits are 0, the race
             // the job's +25h >> 5 (`+2EB76`, `+1214B`).

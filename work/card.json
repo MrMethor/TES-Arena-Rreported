@@ -1,9 +1,9 @@
 {
-  "item": "a template's code's text (ACD.EXE+2E2F1)",
-  "question": "Which codes are +2E2F1 and +2E30E, and what texts do they make?",
-  "route": "Read both and +2EB3C: the next holiday's name, and its date from tomorrow on; port +2EB3C whole (the next holiday when today isn't one) and both handlers; compare rumors",
-  "other": "Leave them noted (rejected: rumors' texts read them)",
+  "item": "a template's code's text (ACD.EXE+2E211)",
+  "question": "What name does %n make for a citizen (DS:CB5E a record)?",
+  "route": "Read +2E211's citizen branch: the record's flags +0Fh & 1000h a woman, its seed +12h & 7FFFh; port it with generated_name; compare talk",
+  "other": "Leave it noted (rejected: talk's text reads it)",
   "budget": 6,
-  "taken": 459,
-  "t": 1795627498
+  "taken": 479,
+  "t": 1795628669
 }

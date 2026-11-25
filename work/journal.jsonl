@@ -475,3 +475,11 @@
 {"t":1795627764,"cmd":"peek","args":["rumors","--tick","52","4BA0:05CC","--len","4"],"ok":true}
 {"t":1795627913,"cmd":"peek","args":["rumors","--tick","52","game_minutes"],"ok":true}
 {"t":1795628659,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795628669,"cmd":"work","args":["--lines","10"],"ok":true}
+{"t":1795628674,"cmd":"show","args":["ACD.EXE+2E211","--asm"],"ok":true}
+{"t":1795628749,"cmd":"compare","args":["talk","--transplant","1","--fields","--notes"],"ok":true,"session":"talk","end":"match"}
+{"t":1795628764,"cmd":"compare","args":["talk","--transplant","1"],"ok":false,"session":"talk","end":"tick 3: the screen"}
+{"t":1795628764,"cmd":"frame","args":["talk","--tick","51","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/talk51.png"],"ok":true}
+{"t":1795628783,"cmd":"peek","args":["talk","--tick","50","4BA0:1044","--len","120"],"ok":true}
+{"t":1795628784,"cmd":"peek","args":["talk","--tick","50","4BA0:9A9E","--len","120"],"ok":true}
+{"t":1795628784,"cmd":"peek","args":["talk","--tick","50","4BA0:9C9E","--len","120"],"ok":true}
