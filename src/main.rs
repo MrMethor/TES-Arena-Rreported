@@ -585,30 +585,32 @@ struct Sight {
 }
 
 /// The planes' tables as `+0DA8E` builds them (the floor's at DS:CD82, the ceiling's at DS:CD7E, `+0DB78`): from the
-/// height and the angle then. A pass draws the view (+0A325, +0A356) before it moves the player (+0A3B3), so a frame's
-/// floor and ceiling are cast from the tables as the passes before it left them; a climb out of a chasm builds them at
-/// the raised height and leaves them so as it puts the eye back at 60 (+0F9A5). Built by a turn (+28954),
+/// height, the angle and the walls' height then (`+0DB78`'s: a level's load builds them with the 100 world_loop's
+/// entry set, before its INF gives the level's own, so a building's first frame has a ceiling cast for walls of 100).
+/// A pass draws the view (+0A325, +0A356) before it moves the player (+0A3B3), so a frame's floor and ceiling are cast
+/// from the tables as the passes before it left them; a climb out of a chasm builds them at the raised height and
+/// leaves them so as it puts the eye back at 60 (+0F9A5). Built by a turn (+28954),
 /// `input_frame`'s end while due (DS:127C: levitating, +282C4), a climb, a fall (+0FAD6), a level's load (+0A523) and a
 /// save's (+0AA54). The presentation's, unmapped: a transplant gives none, and the camera's are taken.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct Tables {
-    /// The height and the angle they were last built at.
-    pub built: Option<(i16, u16)>,
+    /// The height, the angle and the walls' height they were last built at.
+    pub built: Option<(i16, u16, u16)>,
     /// As the pass began, which its view is drawn from.
-    pub drawn: Option<(i16, u16)>,
+    pub drawn: Option<(i16, u16, u16)>,
     /// DS:127C set: `input_frame`'s end builds them.
     pub due: bool,
 }
 
 impl Tables {
     /// `+0DA8E`: not with `world_flags` & 4000h, nor at a height (100 more with `world_flags` & 40h) at or below 0.
-    pub fn build(&mut self, world: u16, z: i16, angle: u16) {
+    pub fn build(&mut self, world: u16, z: i16, angle: u16, walls: u16) {
         if world & 0x4000 != 0 {
             return;
         }
         let height = if world & 0x40 != 0 { z.wrapping_add(100) } else { z };
         if height > 0 {
-            self.built = Some((z, angle));
+            self.built = Some((z, angle, walls));
         }
     }
 }
@@ -1952,7 +1954,12 @@ impl Arena {
     ) {
         // +283EA: DS:127C set, the tables built.
         if std::mem::take(&mut self.level.tables.due) {
-            self.level.tables.build(self.flags.world, self.player.position.z, self.player.angle);
+            self.level.tables.build(
+                self.flags.world,
+                self.player.position.z,
+                self.player.angle,
+                self.level.wall_height,
+            );
         }
         // +283FD: in the wilderness, the window moved with the view and its chunks read (+21A15).
         if self.flags.world2 & 0x200 != 0 && self.flags.world & 4 != 0 {
@@ -2388,16 +2395,30 @@ impl Arena {
 
     /// `+1730C`: a message box: drawn into the buffer (`text_box`, flags 4007h, padding 5) over what it keeps, the
     /// dissolve and the copy; its waits (`message_wait`); taken off, the dissolve, the copy.
-    pub(crate) fn boxed_message(
+    pub(crate) fn boxed_message(&mut self, tick: &Tick, text: Vec<u8>, look: (u32, interface::Tiles, u8)) {
+        self.boxed_message_in(tick, text, look, interface::SCREEN_CLIP);
+    }
+
+    /// `boxed_message` from the command keys, after the view: centred on the clip the view left (`clip_rect`, its
+    /// rectangle).
+    pub(crate) fn boxed_message_over_view(&mut self, tick: &Tick, text: Vec<u8>, look: (u32, interface::Tiles, u8)) {
+        let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        let clip = [rect(0), rect(1), rect(2), rect(3)];
+        self.boxed_message_in(tick, text, look, clip);
+    }
+
+    /// `boxed_message` centred on `clip`.
+    fn boxed_message_in(
         &mut self,
         tick: &Tick,
         text: Vec<u8>,
         (font, tiles, colour): (u32, interface::Tiles, u8),
+        clip: [u16; 4],
     ) {
         self.drawn.push(drawn::Drawn::TextBox {
             text,
             flags: 0x4007,
-            clip: interface::SCREEN_CLIP,
+            clip,
             padding: 5,
             font,
             tiles,
@@ -2737,6 +2758,8 @@ impl Arena {
             player: &mut self.player,
             flags: &mut self.flags,
         };
+        // +04957: the compass, the presentation's.
+        self.drawn.push(drawn::Drawn::Compass);
         commands.function_keys(tick);
         // What the view's pick is acted on (ACD.EXE+1F4AC).
         let pick = self.view.pick;
@@ -3024,8 +3047,8 @@ struct Scene<'a> {
     rest: Option<Vec<u8>>,
     /// The status's text this pass showed in its box (`key_s_action`).
     status_box: Option<Vec<u8>>,
-    /// The planes' tables' height and angle the view is drawn from.
-    tables: Option<(i16, u16)>,
+    /// The planes' tables' height, angle and walls' height the view is drawn from.
+    tables: Option<(i16, u16, u16)>,
     map: std::borrow::Cow<'a, [u16]>,
     /// MAP2, a town's second layer.
     map2: &'a [u16],
@@ -3836,11 +3859,22 @@ impl Screen {
         }
         if (pass == "play" || scene.modal == Modal::World) && !std::mem::replace(&mut self.in_world, true) {
             self.camera = Some(scene.camera);
-            self.records(scene.drawn, frame);
+            // A message box its first pass shows and takes off (`+1730C`, from the command keys) is drawn over its
+            // view, after it, in its place about the compass.
+            let boxed = message_box(scene.drawn);
+            let in_view = |i: usize, d: &drawn::Drawn| {
+                boxed.as_ref().is_some_and(|r| r.contains(&i)) || matches!(d, drawn::Drawn::Compass)
+            };
+            let (view_records, records): (Vec<_>, Vec<_>) =
+                scene.drawn.iter().enumerate().partition(|&(i, d)| in_view(i, d));
+            let records: Vec<drawn::Drawn> = records.into_iter().map(|(_, d)| d.clone()).collect();
+            let view_records: Vec<drawn::Drawn> = view_records.into_iter().map(|(_, d)| d.clone()).collect();
+            self.records(&records, frame);
             let start = scene.drawn.iter().rev().find_map(|d| match d {
                 drawn::Drawn::ViewStart { sight, flags, .. } => Some((sight, flags)),
                 _ => None,
             });
+            let started;
             let mut first = scene.clone();
             // A level entered: its view is from where the level put the player, lit as the view's start recorded it.
             // A game loaded from the main menu: as its first pass began (the load screen runs world_loop).
@@ -3855,11 +3889,17 @@ impl Screen {
                         first.walls_lit = Some((scene.sight, scene.view_light.clone()));
                         first.fog_tables = false;
                     }
-                    first.sight = sight;
+                    // With the near lights its pass lists before the view (+0A303's +0E12E), which the scene's
+                    // sight holds: the view's start is before them.
+                    let mut lit = sight.clone();
+                    lit.near_light_count = scene.sight.near_light_count;
+                    lit.near_lights.clone_from(&scene.sight.near_lights);
+                    started = lit;
+                    first.sight = &started;
                     first.view_light = None;
                 }
             }
-            first.drawn = &[];
+            first.drawn = &view_records;
             self.liquid = first.sight.liquid;
             self.draw_pass("play", &first, frame);
             return;
@@ -4047,13 +4087,13 @@ impl Screen {
                 angle: camera.angle,
             },
             built: {
-                let (z, angle) = scene.tables.unwrap_or((camera.z, camera.angle));
+                let (z, angle, _) = scene.tables.unwrap_or((camera.z, camera.angle, level.wall_height));
                 planes::Eye { x: camera.x, z, y: camera.y, angle }
             },
             sines: movement::sines(),
             projection,
             clip,
-            wall_height: level.wall_height as i16,
+            wall_height: scene.tables.map_or(level.wall_height, |(_, _, walls)| walls) as i16,
             flags: world,
             flags2: scene.flags.world2,
             fog: scene.view_fog.unwrap_or({
@@ -4198,15 +4238,20 @@ impl Screen {
                 }
             }
         }
-        // command_keys: the rest's text (+15F75's +15F99: in DS:1026's font, centred on x A0h at row 14h in 3Eh);
-        // the weapon (+038CE's +03B8E, or a spell's hands, +2A718), then the keys carried (+04D2F), the cell's
-        // message (+00550).
+        // command_keys: the rest's text (+15F75's +15F99: in DS:1026's font, centred on x A0h at row 14h in 3Eh); a
+        // building's greeting (+04903: a message box shown and taken off, before the compass's place); the weapon
+        // (+038CE's +03B8E, or a spell's hands, +2A718), then the keys carried (+04D2F), the cell's message (+00550).
         if let Some(text) = &scene.rest {
             let font = self
                 .fonts
                 .entry(choice::FONT)
                 .or_insert_with(|| interface::Font::named(choice::FONT));
             font.centred(&mut self.buffer, text, 0xA0, 0x14, 0x3E);
+        }
+        if let Some(at) = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass))
+            && let Some(r) = message_box(&scene.drawn[..at])
+        {
+            self.records(&scene.drawn[r], frame);
         }
         if let Some((name, frame)) = &scene.hand {
             let picture = self.pictures.entry(name.clone()).or_insert_with(|| {
@@ -4301,6 +4346,8 @@ impl Screen {
             self.records(scene.drawn, frame);
             return;
         }
+        let compass_at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
+        let after = &scene.drawn[compass_at.unwrap_or(0)..];
         // The compass (+04D7C at +04957), after the hotkeys (a screen they open comes first) and before the interface's
         // redraw (+04C83), which copies it to the screen with the rest.
         let compass = self.compass.get_or_insert_with(interface::Compass::load);
@@ -4313,8 +4360,11 @@ impl Screen {
             return;
         }
         // A box the pass's command keys left over the view, answered in the pass (the arrival's text, +04ACD: drawn
-        // into the buffer and copied, then a key or a button; nothing takes it off).
-        if !scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::TextBoxEnd)) {
+        // into the buffer and copied, then a key or a button; nothing takes it off). A message box (`+1730C`) taken off
+        // in the pass: drawn, dissolved in and copied, taken off, dissolved out and copied.
+        if let Some(r) = message_box(after) {
+            self.records(&after[r], frame);
+        } else if !scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::TextBoxEnd)) {
             let mut boxed = false;
             for d in scene.drawn {
                 match d {
@@ -4896,6 +4946,7 @@ impl Screen {
             }
             Drawn::Face(faces, n) => interface::face(&mut self.buffer, faces, *n),
             Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
+            Drawn::Compass => {}
             Drawn::Wait => {}
             Drawn::Interface {
                 no_spells,
@@ -5077,6 +5128,16 @@ impl Screen {
         interface::pointer(&mut self.buffer, movement::arrows(), scene.pointer, &clip);
         view::copy(&self.buffer, &mut frame.pixels, &clip, scene.view_shift);
     }
+}
+
+/// A message box drawn and taken off in a pass (`+1730C`'s records, `Arena::boxed_message`): from its box to the
+/// dissolves and copies after its end.
+fn message_box(drawn: &[drawn::Drawn]) -> Option<std::ops::Range<usize>> {
+    let start = drawn.iter().position(|d| matches!(d, drawn::Drawn::TextBox { .. }))?;
+    let end = start + drawn[start..].iter().position(|d| matches!(d, drawn::Drawn::TextBoxEnd))?;
+    let after =
+        drawn[end + 1..].iter().take_while(|d| matches!(d, drawn::Drawn::Dissolve | drawn::Drawn::Copied)).count();
+    Some(start..end + 1 + after)
 }
 
 /// A comparison's run, or played (`arena play --start DIR`, from where `rrc start` left the original: the port

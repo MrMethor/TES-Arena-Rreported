@@ -557,3 +557,90 @@
 {"t":1795632699,"cmd":"show","args":["ACD.EXE+0BBB6","--asm"],"ok":true}
 {"t":1795632706,"cmd":"show","args":["ACD.EXE+0BBB6","--asm"],"ok":true}
 {"t":1795632727,"cmd":"work","args":["drop"],"ok":true}
+{"t":1795639962,"cmd":"watch","args":["shop","4BA0:BAA8","--len","2","--tick","11","--ticks","1","--cycles","--limit","3000","--lines","3000"],"ok":true}
+{"t":1795639963,"cmd":"watch","args":["shop","4BA0:BAB0","--len","2","--tick","11","--ticks","1","--cycles","--limit","3000","--lines","3000"],"ok":true}
+{"t":1795639992,"cmd":"watch","args":["shop","4BA0:BA88","--len","16","--tick","11","--ticks","1","--cycles","--limit","20000","--lines","20000"],"ok":true}
+{"t":1795640058,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen","stuck":true}
+{"t":1795640237,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795640398,"cmd":"watch","args":["--help"],"ok":false}
+{"t":1795640401,"cmd":"watch","args":["--help"],"ok":false}
+{"t":1795640416,"cmd":"watch","args":["shop","MEM+A013F","--tick","11","--ticks","1","--chain","10","--lines","20"],"ok":true}
+{"t":1795640422,"cmd":"watch","args":["shop","MEM+A013F","--tick","11","--ticks","1","--chain","12","--lines","20"],"ok":true}
+{"t":1795640438,"cmd":"show","args":["ACD.EXE+16EF2","--c"],"ok":true}
+{"t":1795640441,"cmd":"show","args":["ACD.EXE+16EF6","--c"],"ok":true}
+{"t":1795640506,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795640577,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795640594,"cmd":"show","args":["ACD.EXE+0D5BB","--c"],"ok":true}
+{"t":1795640599,"cmd":"show","args":["ACD.EXE+0D5BB","--c"],"ok":true}
+{"t":1795640608,"cmd":"show","args":["ACD.EXE+0DB78","--c"],"ok":true}
+{"t":1795640625,"cmd":"peek","args":["shop","--tick","11","4BA0:CD82","4BA0:CD7E","--len","4"],"ok":true}
+{"t":1795640635,"cmd":"watch","args":["shop","@7278:0248","--len","8","--tick","1","--ticks","11","--chain","5","--lines","40"],"ok":true}
+{"t":1795640636,"cmd":"peek","args":["shop","--tick","1","@7278:0248","--len","8"],"ok":true}
+{"t":1795640638,"cmd":"peek","args":["shop","--tick","11","@7278:0248","@72AB:0248","--len","8"],"ok":true}
+{"t":1795640849,"cmd":"watch","args":["cell","ACD.EXE+71848","--len","8","--chain","6","--lines","30"],"ok":true}
+{"t":1795641056,"cmd":"watch","args":["cell","ACD.EXE+71848","--len","8","--chain","8","--lines","400"],"ok":true}
+{"t":1795641087,"cmd":"watch","args":["exit","ACD.EXE+71848","--len","8","--chain","8","--lines","400","--tick","1","--ticks","31"],"ok":true}
+{"t":1795641095,"cmd":"peek","args":["shop","--tick","1","4BA0:CD82","4BA0:CD7E","--len","4"],"ok":true}
+{"t":1795641096,"cmd":"peek","args":["shop","--tick","10","4BA0:CD82","4BA0:CD7E","--len","4"],"ok":true}
+{"t":1795641118,"cmd":"peek","args":["shop","--tick","1","floor_map_segment","map2_segment"],"ok":true}
+{"t":1795641120,"cmd":"peek","args":["shop","--tick","11","floor_map_segment","map2_segment"],"ok":true}
+{"t":1795641161,"cmd":"show","args":["ACD.EXE+0D78C","--c"],"ok":true}
+{"t":1795641184,"cmd":"show","args":["ACD.EXE+0D4B4","--asm"],"ok":true}
+{"t":1795641188,"cmd":"show","args":["ACD.EXE+0D4B4","--asm"],"ok":true}
+{"t":1795641189,"cmd":"show","args":["ACD.EXE+0D78C","--asm"],"ok":true}
+{"t":1795641210,"cmd":"peek","args":["shop","--tick","11","@72AB:0000","--len","600"],"ok":true}
+{"t":1795641210,"cmd":"show","args":["ACD.EXE+0D776","--bytes","12"],"ok":true}
+{"t":1795641223,"cmd":"peek","args":["shop","--tick","11","@72AB:0000","--len","800"],"ok":true}
+{"t":1795641254,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795641290,"cmd":"watch","args":["shop","ACD.EXE+505BF","--tick","11","--ticks","1","--chain","4","--lines","20"],"ok":true}
+{"t":1795641292,"cmd":"watch","args":["shop","ACD.EXE+5097F","--tick","11","--ticks","1","--chain","4","--lines","20"],"ok":true}
+{"t":1795641313,"cmd":"peek","args":["shop","--tick","11","4BA0:A6A0","--len","16"],"ok":true}
+{"t":1795641315,"cmd":"peek","args":["shop","--tick","11","4BA0:A6A0","--len","160"],"ok":true}
+{"t":1795641326,"cmd":"show","args":["ACD.EXE+0D78C","--asm"],"ok":true}
+{"t":1795641354,"cmd":"peek","args":["shop","--tick","11","view_buffer","--len","21440"],"ok":true}
+{"t":1795641386,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795641403,"cmd":"show","args":["ACD.EXE+0D4B4","--asm"],"ok":true}
+{"t":1795641410,"cmd":"show","args":["ACD.EXE+0DC67","--asm"],"ok":true}
+{"t":1795641431,"cmd":"peek","args":["shop","--tick","11","bob_height","clip_rect","moved_position","wall_height","4BA0:CCF6","4BA0:CCF4","4BA0:C3D6"],"ok":true}
+{"t":1795641447,"cmd":"watch","args":["shop","ACD.EXE+0D778","--len","6","--tick","11","--ticks","1","--chain","3","--lines","20"],"ok":true}
+{"t":1795641466,"cmd":"watch","args":["shop","near_lights","--len","6","--tick","11","--ticks","1","--chain","3","--lines","30"],"ok":true}
+{"t":1795641468,"cmd":"peek","args":["shop","--tick","11","near_light_count","light_radius"],"ok":true}
+{"t":1795641479,"cmd":"peek","args":["shop","--tick","11","ACD.EXE+47DDE","--len","60"],"ok":true}
+{"t":1795641512,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795641526,"cmd":"watch","args":["shop","light_radius","--tick","11","--ticks","1","--cycles","--chain","3","--lines","20"],"ok":true}
+{"t":1795641528,"cmd":"watch","args":["shop","near_light_count","--tick","11","--ticks","1","--cycles","--chain","3","--lines","20"],"ok":true}
+{"t":1795641530,"cmd":"watch","args":["shop","ACD.EXE+5097F","--len","1","--tick","11","--ticks","1","--cycles","--chain","2","--lines","20"],"ok":true}
+{"t":1795641657,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795641756,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false}
+{"t":1795641810,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795641864,"cmd":"watch","args":["shop","MEM+A625F","--len","1","--tick","11","--ticks","1","--cycles","--chain","6","--lines","30"],"ok":true}
+{"t":1795641922,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795641967,"cmd":"frame","args":["shop","--tick","11","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/f11.png"],"ok":true}
+{"t":1795642071,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795642104,"cmd":"show","args":["ACD.EXE+1730C","--c"],"ok":true}
+{"t":1795642115,"cmd":"show","args":["ACD.EXE+1730C","--asm"],"ok":true}
+{"t":1795642123,"cmd":"show","args":["text_box","--asm"],"ok":true,"sourced":3}
+{"t":1795642200,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795642226,"cmd":"watch","args":["shop","ACD.EXE+5051A","--len","1","--tick","11","--ticks","1","--cycles","--chain","3","--lines","30"],"ok":true}
+{"t":1795642228,"cmd":"watch","args":["shop","MEM+A01DA","--len","1","--tick","11","--ticks","1","--cycles","--chain","3","--lines","30"],"ok":true}
+{"t":1795642272,"cmd":"show","args":["command_keys","--asm"],"ok":true,"sourced":3}
+{"t":1795642351,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":false,"session":"shop","end":"tick 11: the screen"}
+{"t":1795642357,"cmd":"watch","args":["shop","ACD.EXE+58216","--len","1","--tick","11","--ticks","1","--cycles","--chain","4","--lines","30"],"ok":true}
+{"t":1795642407,"cmd":"compare","args":["shop","--transplant","1","--to","11"],"ok":true,"session":"shop","end":"match"}
+{"t":1795642541,"cmd":"show","args":["ACD.EXE+05C86","--asm"],"ok":true}
+{"t":1795642582,"cmd":"show","args":["4BA0:902E"],"ok":true}
+{"t":1795642591,"cmd":"work","ok":true}
+{"t":1795642595,"cmd":"show","args":["ACD.EXE+1D988","--c"],"ok":true}
+{"t":1795642597,"cmd":"show","args":["ACD.EXE+1D988","--asm"],"ok":true}
+{"t":1795642599,"cmd":"show","args":["ACD.EXE+1D98C","--asm"],"ok":true}
+{"t":1795642604,"cmd":"show","args":["ACD.EXE+1D384","--asm"],"ok":true}
+{"t":1795642604,"cmd":"show","args":["ACD.EXE+0600C"],"ok":true}
+{"t":1795642626,"cmd":"show","args":["ACD.EXE+2E34B","--c"],"ok":true}
+{"t":1795642628,"cmd":"show","args":["ACD.EXE+2E34B","--asm"],"ok":true}
+{"t":1795642631,"cmd":"show","args":["ACD.EXE+2E34B","--asm","--bytes","8"],"ok":true}
+{"t":1795642631,"cmd":"show","args":["ACD.EXE+075B0"],"ok":true}
+{"t":1795643582,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795643596,"cmd":"compare","args":["shop","--transplant","1"],"ok":true,"session":"shop","end":"match"}
+{"t":1795643600,"cmd":"compare","args":["tavern","--transplant","1"],"ok":true,"session":"tavern","end":"match"}
+{"t":1795643604,"cmd":"compare","args":["temple","--transplant","1"],"ok":true,"session":"temple","end":"match"}
+{"t":1795643611,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"shop's, tavern's, temple's frame at tick 11: the view's last column","end":"shop's, tavern's, temple's frame at tick 11: the view's last column: 85 commands over 3 h 1 min (compare 18, code 28, sources 0, files 0, runs 37); bugs of the original met: none"}

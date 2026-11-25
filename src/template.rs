@@ -102,7 +102,7 @@ impl Arena {
         let codes = crate::codes::Codes { job: None, record: 0xFFFF };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
-        self.boxed_message(tick, text, look);
+        self.boxed_message_over_view(tick, text, look);
     }
 
     /// `+049D9` (command_keys, after the view's pick): past the level's third pass, on a holiday (`+2EB3C`) not told
@@ -127,7 +127,7 @@ impl Arena {
         let codes = crate::codes::Codes { job: None, record: 0 };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
-        self.boxed_message(tick, text, look);
+        self.boxed_message_over_view(tick, text, look);
     }
 
     /// `+1BF3E`'s pick: a roll of `+06EEE` from 0 below the count of the text's `&`s (so its last part is never

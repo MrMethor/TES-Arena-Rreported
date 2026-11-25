@@ -584,6 +584,39 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   background (a cell at or past `floor_limit`) where the port draws a texel: the floor maps match at the sync
   point, so perhaps a cell far off the town changes after the view in that pass.
 
+## A building's first frame (shop, tavern, temple tick 11; 2026-11-25)
+
+The three sessions entered a building at tick 11 and differed in the view's last column. What the original does there,
+found with `rrc watch` of the screen and the buffer at (319, 0..62), (223, 78), (154, 1) and (150, 101) by cycle:
+
+- **The door's fade** (`+04054`'s `+16EF2` = `+16EF6`): the palette faded to black in 8 steps, then the buffer and the
+  screen cleared (`+16F19`, `+09426`): `Drawn::Darkened`. The port had pushed `Drawn::Black`, so the town's last
+  view stayed in the buffer.
+- **The first frame's ceiling:** world_loop's entry sets `wall_height` 100 before the level's load (`+0A523`) builds
+  the planes' tables, and the INF gives 120 after. So the first frame's ceiling is `+0DB78`'s own rows cast for 100 -
+  60 = 40 (clip bottom - horizon + 1 rows: 74 at horizon 73), not the floor's copied. `Tables` keeps the walls'
+  height of its build.
+- **From the next build on** (camera 60, walls 120: half), `+0DB78` copies 100 entries (200 dwords) from the floor's
+  table (DS:CD82), which `+0DA8E` built for clip bottom - horizon rows (73 at horizon 73). The ceiling's loop runs 74
+  rows (from horizon - 8 to the clip's top, `+0D5BB`), so its top row reads entry 73, past what was built: what the
+  buffer held before. In shop's run the building's load put the tables at 7278:0000, where the town's floor map had
+  been (E000h four times, written by `+0F321` in exit's tick 14). A drawing slip that changes nothing the game does
+  (only that row's pixels, where no wall covers them). The port's rows stop at the built ones (`planes::rows`),
+  leaving that row as drawn before: to draw it as the original does, the port would need what the heap held there.
+- **The first view's lights:** the view's start (`Drawn::ViewStart`) is recorded before the first pass, whose
+  `+0A303` lists the level's lights near the camera (`+0E12E`) before its view; the first view takes those from the
+  scene's sight, the rest of the light as the start recorded it (the radius 640 the town left: command_keys sets 320
+  after the view).
+- **The greeting** (`+04903`: `+1BCAC` → `+1730C`, flags 4007h): centred on `clip_rect`, which in the command keys
+  is the view's rectangle (0, 0, 319, 146), not the screen; drawn into the buffer after the view and the rest's text
+  and before the weapon (`+0493A`), the hotkeys and the compass (`+04957`): its dissolves show the view under the
+  box, without the weapon and the compass. The port marks the compass's place in the pass's records
+  (`Drawn::Compass`, where the pass's rest begins), and a message box taken off in the pass is drawn by it: before
+  the weapon when it comes before the mark, after the compass otherwise (the holiday's, `+04A23`). The holiday's
+  box is centred on the view too.
+- Not looked at yet: `+1730C` in a building (`location_kind` 4) ends by mapping a context (`+05C86`) and filling
+  DS:902E's 16 KB with 15h; what reads it after.
+
 ## The page frame's context (`+05C8A`)
 
 `+05C8A` maps EMS context BX into the page frame (E000h, DS:9030) with INT 67h 4E02h (the old map saved at

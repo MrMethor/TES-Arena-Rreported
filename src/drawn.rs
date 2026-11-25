@@ -195,6 +195,9 @@ pub enum Drawn {
     /// A message box waits here for a key or a click (played live: unanswered in the pass, `Arena::message_wait`):
     /// what was drawn after it shows once it is answered, a `message` tick.
     Wait,
+    /// Where the command keys draw the compass (`+04D7C` at `+04957`, after the hotkeys): the presentation draws it
+    /// from the scene, a message box shown before it (a building's greeting, `+04903`) first.
+    Compass,
     /// The view as world_loop's top finds it (its place, the light, the flags): a level's first pass draws from it.
     ViewStart {
         camera: crate::view::Camera,

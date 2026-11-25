@@ -387,9 +387,12 @@ impl Arena {
         self.map = s.map;
         self.floor = s.floor;
         self.map2 = s.map2;
-        self.level
-            .tables
-            .build(self.flags.world, self.player.position.z, self.player.angle);
+        self.level.tables.build(
+            self.flags.world,
+            self.player.position.z,
+            self.player.angle,
+            self.level.wall_height,
+        );
         unported("+24D69 as the sheet closes: the entries of DS:0FF2's list marked 1 put in the map (ACD.EXE+24D69)");
         true
     }

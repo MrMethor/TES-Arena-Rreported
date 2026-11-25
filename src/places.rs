@@ -239,7 +239,7 @@ impl Arena {
         let info = self.level_read();
         self.level.changed = 1;
         self.player.angle = self.player.angle.wrapping_add(0x100) & 0x1FF;
-        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
+        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height);
         // +0F87F: the INF DS:CB84 names: a town's, or the level's INFO (DS:E2BE, which `read_level_chunks` names when
         // DS:CB84 named none).
         if self.town.inf_at != 0 {
@@ -587,7 +587,7 @@ impl Arena {
     fn building_entered(&mut self) {
         self.player.flags &= 0xF7FF;
         self.music_driver.stop_song();
-        self.drawn.push(crate::drawn::Drawn::Black);
+        self.drawn.push(crate::drawn::Drawn::Darkened);
         self.write_automap_entry();
         self.level.location_kind = 4;
         self.town.back = vec![self.player.position.x, self.player.position.y];

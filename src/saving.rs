@@ -630,7 +630,12 @@ impl Arena {
         self.player.position = self.moved.clone();
         self.sight.liquid = 0xFF;
         // +0AA54: the planes' tables built.
-        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
+        self.level.tables.build(
+            self.flags.world,
+            self.moved.z,
+            self.player.angle,
+            self.level.wall_height,
+        );
         // +0AA40: the view's lights are taken again, by world_loop's next pass (+0A303).
         self.sight.light_block = 0xFFFF;
         // +0AA4E: read_inf with DS:C2B5, the INF's name as the save kept it (SAVEGAME's block at +FD00 from DS:BB08).

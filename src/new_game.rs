@@ -376,7 +376,7 @@ impl Arena {
         // DS:CD8A..CD90; its buffers, DS:CD76..CD86, which only the walls' walk, the floor's half and the planes'
         // tables read) and the flats' light block (`+0AAA2`): the port's renderer and `textures::pages` have their own.
         // +0A523: the planes' tables built.
-        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle);
+        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height);
         // +0A529: DS:C3B0's task (`+04632`), then DS:C37F's MIF, unless it begins with `#` (a town's, made before),
         // then DS:CD2A's task (`+045B2`).
         self.dungeon_loaded(tick);
