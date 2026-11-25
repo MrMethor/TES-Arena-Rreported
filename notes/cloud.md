@@ -58,3 +58,8 @@ Ghidra is needed on the machine: rrc gives the port the game's program unpacked 
 the port's start from power-on is made there once (`rrc record cell`, `rrc start cell --tick 0`). Nothing of the
 game is in them. A play recorded with the live package is in its `port\sessions\`: copy it into this repository's
 `sessions\` and push it.
+
+A release on GitHub: push a tag `windows-*` (`git tag windows-YYYY-MM-DD && git push origin windows-YYYY-MM-DD`);
+`.github/workflows/windows-release.yml` builds both packages from source with this script (Rrecreate's `main`
+cloned beside) and publishes them as that tag's release. Run by hand (workflow_dispatch, a Rrecreate commit to
+choose), it keeps them with the run instead.
