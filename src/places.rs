@@ -451,8 +451,9 @@ impl Arena {
         }
         match index {
             0 => self.service_door(0x87D5, 6, 4, hash),
+            // +1D988: the room's file read (`+1D98C`), then as a service's.
             1 => {
-                unported("a tavern's door: +1D988");
+                self.room_file_read();
                 let song = if (self.random.word() as i16) < 0 { 0x87FA } else { 0x87E2 };
                 self.service_door(song, 4, 2, hash);
             }
@@ -490,7 +491,9 @@ impl Arena {
                 self.building_entered();
             }
             3 => {
-                unported("a tavern's door: +1D988");
+                unported(
+                    "a wilderness tavern's door: +1D988's room file, named from the town's list without the door in it",
+                );
                 let song = if (self.random.word() as i16) < 0 { 0x87FA } else { 0x87E2 };
                 self.service_door(song, 4, 2, hash);
             }
