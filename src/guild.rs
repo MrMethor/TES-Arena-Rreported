@@ -30,6 +30,11 @@ const PICK: [(u16, u16); 3] = [(0x6FDB, 0x6FDF), (0x7113, 0x7116), (0x7011, 0x70
 const POTION_PRICES: u32 = 0x3BA00 + 0x2A20;
 const POTION_AMOUNTS: u32 = 0x3BA00 + 0x2A11;
 const POTIONS: u16 = 0x0F;
+/// The potions' names (DS:28CD's texts) and prices (DS:2A20, a word each), their rows' format (DS:706E: the price at
+/// x 200, then the name), and the list's picture (`+17074` kind 0Bh: DS:4FB1, `newpop.img`).
+const POTION_NAMES: u32 = 0x3BA00 + 0x28CD;
+const POTION_ROW: u32 = 0x3BA00 + 0x706E;
+const NEWPOP: u32 = 0x3BA00 + 0x4FB1;
 const LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x5006 };
 /// The magic items' list's spec (`+17074` kind 7, DS:50B0).
 const ITEM_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x50B0 };
@@ -383,10 +388,11 @@ impl Arena {
         !self.guild_poll(tick, true)
     }
 
-    /// Buy (`+1C3CC`): the bar kept (`+178CC`) and the gold shown in it (`+16D9C`: the presentation's); PICK ITEM
+    /// Buy (`+1C3CC`): the bar kept (`+178CC`) and the gold shown in it (`+16D9C`, `gold_shown`); PICK ITEM
     /// (`+11B4E`) by the stock and the class, but for one not a caster in a guild with no magic items, the potions
     /// at once (`+1C400`: DS:7149's first). True while it runs.
     fn guild_buy(&mut self, tick: &Tick) -> bool {
+        self.gold_shown();
         let Some(g) = &mut self.guild else { return false };
         g.pick = match (g.items.is_empty(), g.caster) {
             (false, true) => 0,
@@ -406,7 +412,7 @@ impl Arena {
     /// Then the menu again (`+1C420`). True while it runs.
     fn guild_picked(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
         let Some(i) = choice else {
-            self.buttons_let_go(tick);
+            self.bar_back_let_go(tick);
             return self.guild_menu_again(tick);
         };
         let pick = self.guild.as_ref().map_or(0, |g| g.pick);
@@ -440,13 +446,29 @@ impl Arena {
         g.button_flags = self.buttons.flags;
         self.buttons.flags = 0;
         std::mem::swap(&mut self.list, &mut g.list);
-        self.list.texts = Vec::new();
+        // +1C945: each potion's row, DS:706E with its price (on the holiday its factor, `+163AB` with 5) and its name.
+        let format = crate::choice::text(POTION_ROW);
+        let program = rrc_runtime::original::program();
+        self.list.texts = (0..POTIONS)
+            .map(|n| {
+                let price = self.guild_price(u32::from(program.u16s(POTION_PRICES + 2 * u32::from(n), 1)[0]), 5);
+                let name = crate::texts::nth_text(POTION_NAMES, usize::from(n)).into_bytes();
+                crate::status::sprintf(&format, &[crate::status::Arg::U(price as u16), crate::status::Arg::S(name)])
+            })
+            .collect();
         self.list.font = crate::interface::TEENY_FONT;
         self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
-        unported("the potions' names and prices in the mages' guild's list (ACD.EXE+1C945: +16EC5, DS:706E), the presentation's");
+        self.list_popup(NEWPOP);
         self.open_list(tick, LIST, POTIONS, list_row());
         self.guild_list_swapped();
         self.guild_waits(tick, Wait::Potions)
+    }
+
+    /// `+17074`'s picture for the list: the buffer kept whole, then the picture at `name` (a DS offset's name) into it,
+    /// no palette (+056C8 with 14h); and, as the list closes, the buffer put back (+172E0).
+    fn list_popup(&mut self, name: u32) {
+        let picture = crate::texts::name(rrc_runtime::original::program().bytes(name, 13));
+        self.drawn.extend([crate::drawn::Drawn::KeepBuffer, crate::drawn::Drawn::Picture(picture, 0x14)]);
     }
 
     /// The guild's list's own state and the class list's (mapped) swapped.
@@ -467,10 +489,11 @@ impl Arena {
     /// The potions' row chosen (`+1C9AE`): DS:13C8 its low byte (FFh none), `button_flags` back and the bar back
     /// (`+17900`); none, the menu; else how many (`+1CA38`). True while it runs.
     fn potion_chosen(&mut self, tick: &Tick, row: u16) -> bool {
+        self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
         if let Some(g) = &self.guild {
             self.buttons.flags = g.button_flags;
         }
-        self.buttons_let_go(tick);
+        self.bar_back_let_go(tick);
         if row == crate::listbox::NONE {
             self.resting.room = 0xFF;
             return self.guild_menu_again(tick);
@@ -482,7 +505,10 @@ impl Arena {
     /// `+1CA38`: "How many of that %s would you like?" (DS:71BF) in the bar and the editor (`+167C8`: two
     /// characters into DS:1044). True while it runs.
     fn potions_asked(&mut self, tick: &Tick) -> bool {
-        unported("the potions' question in the bar (ACD.EXE+1CA43: DS:71BF, +16794, +167C8), the presentation's");
+        // +1CA43: DS:71BF with the potion's name (DS:28CD's, by DS:13C8) in the bar (+16794, +167C8's drawing).
+        let name = crate::texts::nth_text(POTION_NAMES, usize::from(self.resting.room)).into_bytes();
+        let text = crate::status::sprintf(&Arena::ds_text(0x71BF), &[crate::status::Arg::S(name)]);
+        self.bar_lines(&text);
         crate::editor::empty_key_queue(tick);
         let editor = crate::editor::Editor::new(vec![0; 4], (0x22, 0x9B), (30, 10), 2, false);
         if let Some(g) = &mut self.guild {
@@ -539,14 +565,17 @@ impl Arena {
             self.bar_message(tick, Some(Arena::ds_text(0x19C5)));
             return self.guild_menu_again(tick);
         }
+        // +2175D: the present items' names (`item_name`), each a row.
+        let texts: Vec<Vec<u8>> =
+            self.player.record.items.iter().take(usize::from(count)).map(crate::using::item_name).collect();
         let Some(g) = &mut self.guild else { return false };
         g.button_flags = self.buttons.flags;
         self.buttons.flags = 0;
         std::mem::swap(&mut self.list, &mut g.list);
-        self.list.texts = Vec::new();
+        self.list.texts = texts;
         self.list.font = crate::interface::TEENY_FONT;
         self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
-        unported("the inventory's names in the mages' guild's list (ACD.EXE+2174E: item_name, +21529), the presentation's");
+        self.list_popup(NEWPOP);
         self.open_list(tick, LIST, count, list_row());
         self.guild_list_swapped();
         self.guild_waits(tick, Wait::Identify)
@@ -557,10 +586,11 @@ impl Arena {
     /// with 3): 0, free (DS:7210's message box) and identified; else asked in the bar (DS:6F7B, `+167C8` with DS:13D3
     /// 1: its row). True while it runs.
     fn identify_chosen(&mut self, tick: &Tick, row: u16) -> bool {
+        self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
         if let Some(g) = &self.guild {
             self.buttons.flags = g.button_flags;
         }
-        self.buttons_let_go(tick);
+        self.bar_back_let_go(tick);
         if row == crate::listbox::NONE {
             self.resting.room = 0xFF;
             return self.guild_menu_again(tick);
@@ -590,7 +620,7 @@ impl Arena {
     /// Detect Magic's row answered (`+1C4FC`, `+167C8`'s end: the bar back, the buttons let go): NO, back; too little
     /// gold, DS:198C in the bar; else paid and identified. True while it runs.
     fn identify_answered(&mut self, tick: &Tick, button: u16) -> bool {
-        self.buttons_let_go(tick);
+        self.bar_back_let_go(tick);
         if button != 0 {
             return self.guild_menu_again(tick);
         }
@@ -659,7 +689,7 @@ impl Arena {
         if let Some(g) = &self.guild {
             self.buttons.flags = g.button_flags;
         }
-        self.buttons_let_go(tick);
+        self.bar_back_let_go(tick);
         let count = self.guild.as_ref().map_or(0, |g| g.items.len());
         if row == crate::listbox::NONE || count == 0 {
             self.resting.room = 0xFF;
@@ -692,7 +722,7 @@ impl Arena {
         }
         let price = self.guild.as_ref().map_or(0, |g| g.price);
         if self.player.gold < price {
-            self.buttons_let_go(tick);
+            self.bar_back_let_go(tick);
             self.bar_message(tick, Some(Arena::ds_text(0x198C)));
             return self.guild_menu_again(tick);
         }

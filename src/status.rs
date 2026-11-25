@@ -118,27 +118,30 @@ const ATTRIBUTES: u32 = DS + 0x2B00;
 const RECORD: usize = 0x3C;
 const PLAYER_RECORD: u16 = 0x01A4;
 
-/// An argument of `+08D14` (sprintf): `%s`, `%d` (a signed word), `%u`.
+/// An argument of `+08D14` (sprintf): `%s`, `%d` (a signed word), `%u`, `%lu` (a dword).
 pub(crate) enum Arg {
     S(Vec<u8>),
     D(i16),
     U(u16),
+    Lu(u32),
 }
 
-/// `+08D14` with `%s`, `%d` and `%u`.
+/// `+08D14` with `%s`, `%d`, `%u` and `%lu`.
 pub(crate) fn sprintf(format: &[u8], args: &[Arg]) -> Vec<u8> {
     let mut out = Vec::new();
     let mut args = args.iter();
     let mut i = 0;
     while i < format.len() {
-        if format[i] == b'%' && matches!(format.get(i + 1), Some(b's' | b'd' | b'u')) {
+        let long = format.get(i + 1..i + 3) == Some(b"lu");
+        if format[i] == b'%' && (long || matches!(format.get(i + 1), Some(b's' | b'd' | b'u'))) {
             match args.next() {
                 Some(Arg::S(s)) => out.extend_from_slice(s),
                 Some(Arg::D(d)) => out.extend(d.to_string().bytes()),
                 Some(Arg::U(u)) => out.extend(u.to_string().bytes()),
+                Some(Arg::Lu(u)) => out.extend(u.to_string().bytes()),
                 None => {}
             }
-            i += 2;
+            i += if long { 3 } else { 2 };
         } else {
             out.push(format[i]);
             i += 1;

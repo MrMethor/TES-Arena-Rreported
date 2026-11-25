@@ -3492,6 +3492,86 @@ const HEAD_BLOCK: [u16; 4] = [0xDA, 0, 0x4A, 0x37];
 /// The pairs of colours a list's tables swap (DS:3992: 4 of them, a byte each way).
 const LIST_PAIRS: u32 = 0x3BA00 + 0x3992;
 
+/// `+32072`: a list row's segments drawn by their codes, a segment at a time: one that starts with 9 has its x in the
+/// three characters after it (`+052B6`: a number, a sign first), else the list's (its region's x); the scan for its
+/// code starts a character in (+320B4), then 0Ah draws it at x + 1 (`+09E06`), 0Dh centred on x + half the list's width
+/// (`+05364`; 0Dh 0Ah at x + 1), 8 ending at x + the width - 1 (`+09370`); 1 and a byte sets the colour, its stack
+/// left a word up (quirk `list_row_colour_stack`; fixed, the segment before it dropped and the scan going on after
+/// it). The last segment, to the NUL, is returned for the list's own draw at its x.
+fn list_row_segments<'t>(
+    font: &interface::Font,
+    buffer: &mut [u8],
+    text: &'t [u8],
+    (list_x, width): (u16, u16),
+    y: u16,
+    colour: &mut u8,
+) -> &'t [u8] {
+    let colour_now = |c: &u8| *c;
+    let mut at = 0;
+    loop {
+        let mut x = list_x;
+        if text.get(at) == Some(&9) {
+            x = row_number(text.get(at + 1..(at + 4).min(text.len())).unwrap_or(&[]));
+            at += 4;
+        }
+        let start = at.min(text.len());
+        let mut i = start;
+        loop {
+            i += 1;
+            let Some(&code) = text.get(i) else {
+                if start >= text.len() {
+                    unported("a list row's codes read past its NUL (+320B4: the next row's)");
+                }
+                return &text[start..];
+            };
+            let segment = &text[start..i];
+            match code {
+                0 => return &text[start..i],
+                1 if rrc_runtime::keeps("list_row_colour_stack") => {
+                    unported("a list row's colour code (+320D1): the original's registers and return go astray");
+                    return &[];
+                }
+                1 => {
+                    *colour = text.get(i + 1).copied().unwrap_or(0);
+                    at = i + 2;
+                }
+                0x0A => {
+                    font.draw(buffer, segment, x.wrapping_add(1), y, colour_now(colour));
+                    at = i + 1;
+                }
+                0x0D if text.get(i + 1) == Some(&0x0A) => {
+                    font.draw(buffer, segment, x.wrapping_add(1), y, colour_now(colour));
+                    at = i + 2;
+                }
+                0x0D => {
+                    font.centred(buffer, segment, x.wrapping_add(width >> 1), y, colour_now(colour));
+                    at = i + 1;
+                }
+                8 => {
+                    font.right(buffer, segment, x.wrapping_add(width).wrapping_sub(1), y, colour_now(colour));
+                    at = i + 1;
+                }
+                _ => continue,
+            }
+            break;
+        }
+    }
+}
+
+/// `+052BA`: a number from its characters: a `-` (negated) or `+` first, then decimal digits to the first that isn't one.
+fn row_number(digits: &[u8]) -> u16 {
+    let (negative, digits) = match digits.first() {
+        Some(b'-') => (true, &digits[1..]),
+        Some(b'+') => (false, &digits[1..]),
+        _ => (false, digits),
+    };
+    let n = digits
+        .iter()
+        .take_while(|b| b.is_ascii_digit())
+        .fold(0u16, |n, &b| n.wrapping_mul(10).wrapping_add(u16::from(b - b'0')));
+    if negative { n.wrapping_neg() } else { n }
+}
+
 /// A list's tables of colours (`+32472`, from the start-up with DS:3992's 4 pairs): each the colours as they
 /// are, then for each pair (a, b) the selected row's (DS:B80E) a to b, and the arrows' (DS:B90E) b to a.
 fn list_tables() -> ([u8; 256], [u8; 256]) {
@@ -4907,16 +4987,18 @@ impl Screen {
         }
         let n = total.wrapping_sub(top).min(shown);
         for i in 0..usize::from(n) {
-            let text = texts
-                .get(usize::from(top) + i)
-                .map_or(&[][..], Vec::as_slice);
-            if text.first() == Some(&9) {
-                unported("a list's text setting a colour of the palette (+32080)");
-            }
+            // A row the port has no text for (its texts not made: noted where they are) draws nothing.
+            let Some(text) = texts.get(usize::from(top) + i) else {
+                next(&mut colour);
+                y = y.wrapping_add(row);
+                continue;
+            };
+            // +32072: the row's segments to their codes; the last, to its NUL, the list's own draw (DS:+41h).
+            let last = list_row_segments(font, &mut self.buffer, text, (list[0], list[2]), y, &mut colour);
             match flags & 0x3000 {
-                0x1000 => font.centred(&mut self.buffer, text, x, y, colour),
-                0x2000 => font.right(&mut self.buffer, text, x, y, colour),
-                _ => font.draw(&mut self.buffer, text, x, y, colour),
+                0x1000 => font.centred(&mut self.buffer, last, x, y, colour),
+                0x2000 => font.right(&mut self.buffer, last, x, y, colour),
+                _ => font.draw(&mut self.buffer, last, x, y, colour),
             }
             next(&mut colour);
             y = y.wrapping_add(row);
@@ -4981,4 +5063,48 @@ fn main() -> std::process::ExitCode {
 /// A path the port doesn't have yet: the comparison shows where it matters.
 fn unported(what: &str) {
     rrc_runtime::note(what);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A made-up font: one row high, each character one pixel, its leftmost.
+    fn dot_font() -> interface::Font {
+        let mut bytes = vec![1u8; 0x5F + 0x7F * 2];
+        bytes[0] = 1;
+        for c in 0..0x7F {
+            bytes[0x5F + 2 * c] = 0;
+            bytes[0x5F + 2 * c + 1] = 0x80;
+        }
+        interface::Font::from_bytes(bytes)
+    }
+
+    /// `+32072`: 9 and three digits a segment's x, 0Ah drawing it a pixel on; the last segment left for the list's own
+    /// draw.
+    #[test]
+    fn a_list_row_s_columns_are_its_codes() {
+        let font = dot_font();
+        let mut buffer = vec![0u8; 320 * 200];
+        let mut colour = 7;
+        let last = list_row_segments(&font, &mut buffer, b"\t031Dagger\n\t2011\n1 gp", (20, 280), 10, &mut colour);
+        assert_eq!(last, b"1 gp");
+        assert_eq!(&buffer[10 * 320 + 32..10 * 320 + 38], [7; 6], "Dagger from 32");
+        assert_eq!((buffer[10 * 320 + 31], buffer[10 * 320 + 202]), (0, 7), "1 at 202");
+    }
+
+    /// Quirk `list_row_colour_stack`: kept, the row goes astray (nothing drawn of it); fixed, the colour set and the
+    /// scan going on after the code.
+    #[test]
+    fn a_list_row_s_colour_code_both_ways() {
+        let font = dot_font();
+        let mut buffer = vec![0u8; 320 * 200];
+        let mut colour = 7;
+        let text = b"AB\x01\xC0CD";
+        assert_eq!(list_row_segments(&font, &mut buffer, text, (20, 280), 10, &mut colour), b"");
+        assert_eq!(colour, 7);
+        rrc_runtime::fix("list_row_colour_stack");
+        assert_eq!(list_row_segments(&font, &mut buffer, text, (20, 280), 10, &mut colour), b"CD");
+        assert_eq!(colour, 0xC0);
+    }
 }

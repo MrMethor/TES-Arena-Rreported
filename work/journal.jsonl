@@ -148,3 +148,89 @@
 {"t":1795565279,"cmd":"show","args":["ACD.EXE+32072","--listing"],"ok":true}
 {"t":1795565279,"cmd":"show","args":["ACD.EXE+052B6","--listing"],"ok":true}
 {"t":1795565514,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795565525,"cmd":"check","ok":true}
+{"t":1795565537,"cmd":"show","args":["ACD.EXE+20C3C","--listing"],"ok":true}
+{"t":1795565537,"cmd":"show","args":["ACD.EXE+20C3C","--listing"],"ok":true}
+{"t":1795565537,"cmd":"show","args":["ACD.EXE+07024","--listing"],"ok":true}
+{"t":1795565537,"cmd":"show","args":["ACD.EXE+07024","--listing"],"ok":true}
+{"t":1795565537,"cmd":"show","args":["ACD.EXE+20A66","--listing"],"ok":true}
+{"t":1795565537,"cmd":"show","args":["ACD.EXE+20A66","--listing"],"ok":true}
+{"t":1795565540,"cmd":"show","args":["ACD.EXE+20C3C","--asm"],"ok":true}
+{"t":1795565540,"cmd":"show","args":["ACD.EXE+07028","--asm"],"ok":true}
+{"t":1795565550,"cmd":"show","args":["DS:22B0","--bytes","64"],"ok":true}
+{"t":1795565550,"cmd":"show","args":["DS:229E","--bytes","18"],"ok":true}
+{"t":1795565550,"cmd":"show","args":["DS:2413","--bytes","6"],"ok":true}
+{"t":1795565550,"cmd":"show","args":["DS:2419","--texts","4"],"ok":true}
+{"t":1795565550,"cmd":"show","args":["DS:2204","--texts","20"],"ok":true}
+{"t":1795565569,"cmd":"show","args":["ACD.EXE+27CEC","--asm"],"ok":true,"sourced":3}
+{"t":1795565587,"cmd":"show","args":["ACD.EXE+20B44","--asm"],"ok":true}
+{"t":1795565592,"cmd":"show","args":["ACD.EXE+204B1","--asm"],"ok":true}
+{"t":1795565593,"cmd":"show","args":["ACD.EXE+20BBD","--asm"],"ok":true}
+{"t":1795565603,"cmd":"show","args":["ACD.EXE+204D5","--asm"],"ok":true}
+{"t":1795565603,"cmd":"show","args":["ACD.EXE+204B1","--asm"],"ok":true}
+{"t":1795565613,"cmd":"show","args":["ACD.EXE+204D5","--asm"],"ok":true}
+{"t":1795565613,"cmd":"show","args":["DS:2491","--texts","12"],"ok":true}
+{"t":1795565614,"cmd":"show","args":["DS:24FF","--bytes","64"],"ok":true}
+{"t":1795565614,"cmd":"show","args":["DS:2688","--bytes","8"],"ok":true}
+{"t":1795565736,"cmd":"show","args":["ACD.EXE+052BA","--asm"],"ok":true}
+{"t":1795565794,"cmd":"compare","args":["buy","--transplant","1","--notes"],"ok":false,"session":"buy","end":"tick 9: the screen","sourced":3}
+{"t":1795565799,"cmd":"show","args":["ACD.EXE+17074","--listing"],"ok":true}
+{"t":1795565840,"cmd":"compare","args":["buy","--transplant","1","--notes"],"ok":false,"session":"buy","end":"tick 9: the screen"}
+{"t":1795565851,"cmd":"show","args":["ACD.EXE+2174E","--asm"],"ok":true}
+{"t":1795565851,"cmd":"show","args":["DS:4FB1","--texts","1"],"ok":true}
+{"t":1795565853,"cmd":"show","args":["ACD.EXE+21529","--asm"],"ok":true}
+{"t":1795565855,"cmd":"show","args":["ACD.EXE+21529","--asm"],"ok":true}
+{"t":1795565855,"cmd":"show","args":["ACD.EXE+21520","--asm"],"ok":true}
+{"t":1795565855,"cmd":"show","args":["ACD.EXE+2174E","--asm"],"ok":true}
+{"t":1795565900,"cmd":"compare","args":["sell","--transplant","1","--notes"],"ok":false,"session":"sell","end":"tick 7: the screen"}
+{"t":1795565953,"cmd":"show","args":["ACD.EXE+1C945","--asm"],"ok":true}
+{"t":1795565957,"cmd":"show","args":["DS:706E","--texts","1"],"ok":true}
+{"t":1795565957,"cmd":"show","args":["ACD.EXE+1C930","--asm"],"ok":true}
+{"t":1795565964,"cmd":"show","args":["ACD.EXE+1C894","--asm"],"ok":true}
+{"t":1795565967,"cmd":"show","args":["ACD.EXE+1C919","--asm"],"ok":true}
+{"t":1795565967,"cmd":"show","args":["ACD.EXE+1C8EA","--asm"],"ok":true}
+{"t":1795566031,"cmd":"compare","args":["potion","--transplant","1","--notes"],"ok":false,"session":"potion","end":"tick 27: the screen"}
+{"t":1795566037,"cmd":"compare","args":["identify","--transplant","1","--notes"],"ok":false,"session":"identify","end":"tick 29: the screen"}
+{"t":1795566045,"cmd":"compare","args":["potion","--transplant","28","--notes"],"ok":false,"session":"potion","end":"tick 29: buttons.flags","sourced":3}
+{"t":1795566049,"cmd":"show","args":["ACD.EXE+1D6A6","--asm"],"ok":true}
+{"t":1795566055,"cmd":"show","args":["ACD.EXE+1D691","--asm"],"ok":true}
+{"t":1795566055,"cmd":"show","args":["DS:2892","--texts","6"],"ok":true}
+{"t":1795566055,"cmd":"show","args":["DS:7351","--texts","1"],"ok":true}
+{"t":1795566119,"cmd":"compare","args":["room","--transplant","1","--notes"],"ok":false,"session":"room","end":"tick 20: the screen"}
+{"t":1795566133,"cmd":"show","args":["ACD.EXE+1D5CB","--asm"],"ok":true}
+{"t":1795566133,"cmd":"show","args":["ACD.EXE+16D9C"],"ok":true}
+{"t":1795566180,"cmd":"compare","args":["room","--transplant","1","--notes"],"ok":false,"session":"room","end":"tick 22: the screen"}
+{"t":1795566189,"cmd":"compare","args":["potion","--transplant","1","--notes"],"ok":false,"session":"potion","end":"tick 31: the screen"}
+{"t":1795566194,"cmd":"compare","args":["magic","--transplant","1","--notes"],"ok":false,"session":"magic","end":"tick 30: the screen"}
+{"t":1795566209,"cmd":"show","args":["DS:739E","--texts","1"],"ok":true}
+{"t":1795566209,"cmd":"show","args":["DS:71BF","--texts","1"],"ok":true}
+{"t":1795566209,"cmd":"show","args":["ACD.EXE+16794","--asm"],"ok":true}
+{"t":1795566214,"cmd":"show","args":["ACD.EXE+1CA38","--asm"],"ok":true}
+{"t":1795566234,"cmd":"check","ok":true}
+{"t":1795566275,"cmd":"compare","args":["room","--transplant","1","--notes"],"ok":false,"session":"room","end":"tick 22: the screen"}
+{"t":1795566284,"cmd":"compare","args":["potion","--transplant","1","--notes"],"ok":false,"session":"potion","end":"tick 31: the screen"}
+{"t":1795566300,"cmd":"show","args":["ACD.EXE+17900","--asm"],"ok":true}
+{"t":1795566357,"cmd":"compare","args":["room","--transplant","1","--notes"],"ok":false,"session":"room","end":"tick 23: the screen"}
+{"t":1795566368,"cmd":"compare","args":["potion","--transplant","1","--notes"],"ok":false,"session":"potion","end":"tick 32: the screen"}
+{"t":1795566373,"cmd":"compare","args":["identify","--transplant","1","--notes"],"ok":false,"session":"identify","end":"tick 29: the screen"}
+{"t":1795566379,"cmd":"compare","args":["magic","--transplant","1","--notes"],"ok":false,"session":"magic","end":"tick 30: the screen"}
+{"t":1795566382,"cmd":"compare","args":["guild","--transplant","1","--notes"],"ok":true,"session":"guild","end":"match"}
+{"t":1795566400,"cmd":"show","args":["ACD.EXE+1C919","--asm"],"ok":true}
+{"t":1795566400,"cmd":"show","args":["DS:7056","--bytes","6"],"ok":true}
+{"t":1795566400,"cmd":"show","args":["DS:705C","--texts","1"],"ok":true}
+{"t":1795566400,"cmd":"show","args":["ACD.EXE+1C8EA","--asm"],"ok":true}
+{"t":1795566403,"cmd":"show","args":["ACD.EXE+1C8EA","--asm"],"ok":true}
+{"t":1795566403,"cmd":"show","args":["ACD.EXE+1C919","--asm"],"ok":true}
+{"t":1795566403,"cmd":"show","args":["2194:B7AD","--asm"],"ok":true}
+{"t":1795566403,"cmd":"show","args":["2194:B7C4","--asm"],"ok":true}
+{"t":1795566403,"cmd":"show","args":["2194:B7D8","--asm"],"ok":true}
+{"t":1795567294,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795567323,"cmd":"work","args":["--lines","3"],"ok":true}
+{"t":1795567351,"cmd":"work","args":["--lines","60"],"ok":true}
+{"t":1795567373,"cmd":"quirk","args":["list_row_colour_stack","--at","ACD.EXE+320D1","--what","a list row's colour code (1 and a byte, met in a segment's scan) sets the colour and jumps to +32123, whose five pops find the segment's start still pushed: the registers come back one place off and a word is left, so the row's next segments and the list's return go astray","--fix","the colour set, the segment before the code dropped as the jump does, the scan going on after it with the registers as they were","--evidence","code: +32072 pushes six (si last); +320D1..+320DA has no pop si before +32123's pop di, dx, cx, bx, ax (the 0Ah, 0Dh and 8 paths pop si first)"],"ok":true}
+{"t":1795567480,"cmd":"quirk","args":["list_row_colour_stack","--shown","test tests::a_list_row_s_colour_code_both_ways: kept, nothing of the row is drawn; fixed, the colour C0h and CD left for the list's draw"],"ok":true}
+{"t":1795567519,"cmd":"show","args":["ACD.EXE+19D3D","--asm"],"ok":true}
+{"t":1795568128,"cmd":"show","args":["ACD.EXE+19D3D","--asm"],"ok":true}
+{"t":1795568424,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795568444,"cmd":"work","args":["done","--bugs","list_row_colour_stack"],"ok":true,"session":"the store's list: its box and its rows (buy's tick 8, the census's first frame difference)","end":"the store's list: its box and its rows (buy's tick 8, the census's first frame difference): 59 commands over 46 min (compare 17, code 35, sources 0, files 0, runs 0); bugs of the original met: list_row_colour_stack"}
+{"t":1795568444,"cmd":"work","args":["--lines","3"],"ok":true}

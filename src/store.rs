@@ -162,6 +162,86 @@ fn buy_box() -> ChoiceBox {
     ChoiceBox::in_program(BUY_TITLE, BUY_LETTERS, BUY_OPTIONS, STORE_CLIP, crate::interface::MARBLE)
 }
 
+/// The weapons' and the armour's lists' pictures (DS:4F61 `popup3.img`, DS:4F6C `popup4.img`), and their rows'
+/// formats (DS:86BD: the name, the hands, the weight, the price; DS:86DD: the name, the piece, the weight, the price).
+const WEAPONS_POPUP: u32 = 0x3BA00 + 0x4F61;
+/// The selling list's picture (DS:4FB1, `newpop.img`, `+17074`'s kind 0Bh).
+const SELL_POPUP: u32 = 0x3BA00 + 0x4FB1;
+const ARMOUR_POPUP: u32 = 0x3BA00 + 0x4F6C;
+const WEAPONS_ROW: u32 = 0x3BA00 + 0x86BD;
+const ARMOUR_ROW: u32 = 0x3BA00 + 0x86DD;
+/// A weapon's hands (DS:229E, a byte by its kind) and weight (DS:22B0, a word: whole units in its high byte, else a
+/// fraction DS:2413's three words name by DS:2419's texts); an armour's piece (DS:2491's texts) and weights by its
+/// material (DS:252B leather, DS:2515 chain, DS:24FF plate: words, whole units in the high byte); its plain names'
+/// lists by its material (DS:2688's three).
+const HANDS: u32 = 0x3BA00 + 0x229E;
+const WEAPON_WEIGHTS: u32 = 0x3BA00 + 0x22B0;
+const FRACTIONS: u32 = 0x3BA00 + 0x2413;
+const FRACTION_TEXTS: u32 = 0x3BA00 + 0x2419;
+const PIECES: u32 = 0x3BA00 + 0x2491;
+const ARMOUR_NAMES: u32 = 0x3BA00 + 0x2688;
+
+/// `+20A82` (the weapons, DS:12C6 of them) or `+20B44` (the armour, DS:12CF): each record's row for the list, by
+/// `+08D14` (sprintf) with DS:86BD or DS:86DD: its name (magic, `+27CEC`; else the weapons' DS:2204 by its kind, the
+/// armour's by its material's list), then the hands and the weight's text (`+204FE`), or the piece and the weight
+/// (`+204B1`), then its price (on the service's holiday its factor, `+163AB`).
+fn stock_texts(s: &Store, weapons: bool, holiday: Option<u16>) -> Vec<Vec<u8>> {
+    use crate::status::{Arg, sprintf};
+    let program = rrc_runtime::original::program();
+    let records = if weapons { &s.weapons } else { &s.armour };
+    let format = crate::choice::text(if weapons { WEAPONS_ROW } else { ARMOUR_ROW });
+    let nth = |list: u32, n: u8| crate::texts::nth_text(list, usize::from(n)).into_bytes();
+    let word = |table: u32, n: u8| program.u16s(table + 2 * u32::from(n), 1)[0];
+    records
+        .iter()
+        .map(|r| {
+            let (magic, kind) = (r[1] != 0, r[5]);
+            let name = if magic {
+                crate::using::magic_name(r[4], kind, r[6], r[2] != 0)
+            } else if weapons {
+                nth(0x3BA00 + 0x2204, kind)
+            } else {
+                nth(0x3BA00 + u32::from(word(ARMOUR_NAMES, r[3])), kind)
+            };
+            let price = u32::from_le_bytes([r[7], r[8], r[9], r[10]]);
+            let price = holiday.map_or(price, |h| holiday_price(price, h, weapons));
+            if weapons {
+                let hands = program.bytes(HANDS + u32::from(kind), 1)[0];
+                let weight = word(WEAPON_WEIGHTS, kind);
+                // +204FE: from 100h, its high byte's digits (+07024); else its fraction's text (+20C3C).
+                let weight = if weight >= 0x100 {
+                    weight.swap_bytes().to_string().into_bytes()
+                } else {
+                    match program.u16s(FRACTIONS, 3).iter().position(|&f| f == weight) {
+                        Some(i) => nth(FRACTION_TEXTS, i as u8),
+                        None => {
+                            unported("a weapon's weight past DS:2413's fractions (+20C41 reads on)");
+                            Vec::new()
+                        }
+                    }
+                };
+                sprintf(&format, &[Arg::S(name), Arg::U(u16::from(hands)), Arg::S(weight), Arg::Lu(price)])
+            } else {
+                let table = match r[3] {
+                    0 => 0x252B,
+                    1 => 0x2515,
+                    _ => 0x24FF,
+                };
+                let weight = word(0x3BA00 + table, kind) >> 8;
+                sprintf(&format, &[Arg::S(name), Arg::S(nth(PIECES, kind)), Arg::U(weight), Arg::Lu(price)])
+            }
+        })
+        .collect()
+}
+
+/// `+163AB` on the service's holiday `holiday`: the price times its factor (DS:3353's entry, +2 the weapons', +3 the
+/// armour's), / 4, at least 1 if the factor isn't 0.
+fn holiday_price(price: u32, holiday: u16, weapons: bool) -> u32 {
+    let factor = rrc_runtime::original::program().bytes(HOLIDAYS + 6 * u32::from(holiday) + if weapons { 2 } else { 3 }, 1)[0];
+    let price = price.wrapping_mul(u32::from(factor)) >> 2;
+    if price == 0 && factor != 0 { 1 } else { price }
+}
+
 /// The list's rows' height: DS:102E's font's (the interface's, which `store_buy` makes current).
 fn list_row() -> u8 {
     crate::interface::Font::named(crate::interface::TEENY_FONT).byte(0)
@@ -409,15 +489,20 @@ impl Arena {
             self.bar_back();
             return self.menu_again(tick);
         }
+        // +2175D: the present items' names (`item_name`), each a row (+21529 copies it to DS:9A6E's next).
+        let texts: Vec<Vec<u8>> =
+            self.player.record.items.iter().take(usize::from(count)).map(crate::using::item_name).collect();
         let Some(s) = &mut self.store else { return Polled::Closed };
         s.selling = true;
         s.button_flags = self.buttons.flags;
         self.buttons.flags = 0;
         std::mem::swap(&mut self.list, &mut s.list);
-        self.list.texts = Vec::new();
+        self.list.texts = texts;
         self.list.font = crate::interface::TEENY_FONT;
         self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
-        unported("the inventory's names in the store's list (ACD.EXE+2174E: item_name, +21529), the presentation's");
+        // +17074, kind 0Bh (+17129): the buffer kept whole, and `newpop.img` (DS:4FB1) into it, no palette.
+        let picture = crate::texts::name(rrc_runtime::original::program().bytes(SELL_POPUP, 13));
+        self.drawn.extend([Drawn::KeepBuffer, Drawn::Picture(picture, 0x14)]);
         self.open_list(tick, SELL_LIST, count, list_row());
         self.store_list_swapped();
         Polled::To(Wait::List)
@@ -463,6 +548,12 @@ impl Arena {
         self.drawn.push(Drawn::BarBack);
     }
 
+    /// `+17900`: the bar put back (`bar_back`), then the wait for the buttons to be let go (`wait_buttons_up`).
+    pub(crate) fn bar_back_let_go(&mut self, tick: &Tick) {
+        self.bar_back();
+        self.buttons_let_go(tick);
+    }
+
     /// `+178CC` and `+16D9C`: the bar kept and "Gold left : " (DS:4B0E, its NUL a space) and the gold in decimal
     /// (`+075B0`) centred on x A0h at 9Ch in DS:1026's font in 41h (DS:9288), the buffer copied.
     pub(crate) fn gold_shown(&mut self) {
@@ -504,7 +595,8 @@ impl Arena {
     /// else its price times its condition over the condition's most; at least 1 (DS:1391). Then the haggle, the
     /// keeper buying (`+1233C`: `+19960` with DH 4): the offer, its text (a draw of 3) and the row.
     fn sell_chosen(&mut self, tick: &Tick, row: u16) -> Polled {
-        // +20F29 (a row) or +20FF7 (none): the bar back.
+        // +172E0: the buffer put back as +17074 kept it; then +20F29 (a row) or +20FF7 (none): the bar back.
+        self.drawn.push(Drawn::PutBackBuffer);
         self.bar_back();
         let Some(s) = &mut self.store else { return Polled::Closed };
         self.buttons.flags = s.button_flags;
@@ -674,10 +766,16 @@ impl Arena {
         // +17074: button_flags kept and 0; the store's list its own (swapped in while it runs).
         s.button_flags = self.buttons.flags;
         self.buttons.flags = 0;
+        let holiday = s.holiday.then(|| crate::places::holiday(self.clock.minutes).unwrap_or(0));
+        let texts = stock_texts(s, weapons, holiday);
         std::mem::swap(&mut self.list, &mut s.list);
-        self.list.texts = Vec::new();
+        self.list.texts = texts;
         self.list.font = crate::interface::TEENY_FONT;
         self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
+        // +17074, kind 1 or 2 (+1711D, +171AC): the buffer kept whole, and `popup3.img` or `popup4.img` (DS:4F61,
+        // DS:4F6C) into it, no palette (+056C8 with 14h).
+        let picture = crate::texts::name(rrc_runtime::original::program().bytes(if weapons { WEAPONS_POPUP } else { ARMOUR_POPUP }, 13));
+        self.drawn.extend([Drawn::KeepBuffer, Drawn::Picture(picture, 0x14)]);
         self.open_list(tick, STORE_LIST, count, list_row());
         self.store_list_swapped();
         Polled::To(Wait::List)
@@ -703,7 +801,9 @@ impl Arena {
     /// record and its price (on the service's holiday its factor, `+163AB`), and the haggle (+19960): the keeper's
     /// offer (`+19ECC`: its text, `+19D3D`'s draw of 3, and the row).
     fn buy_chosen(&mut self, tick: &Tick, row: u16) -> Polled {
-        // +21294 (none) or +21203 (a row, after its record): the bar back.
+        // +172E0: the buffer put back as +17074 kept it; then +21294 (none) or +21203 (a row, after its record): the
+        // bar back.
+        self.drawn.push(Drawn::PutBackBuffer);
         self.bar_back();
         let Some(s) = &mut self.store else { return Polled::Closed };
         // +17074's end: button_flags as it was.
@@ -719,12 +819,7 @@ impl Arena {
         self.resting.room = row as u8;
         if s.holiday {
             let h = crate::places::holiday(self.clock.minutes).unwrap_or(0);
-            let factor = rrc_runtime::original::program()
-                .bytes(HOLIDAYS + 6 * u32::from(h) + if s.weapons_list { 2 } else { 3 }, 1)[0];
-            price = price.wrapping_mul(u32::from(factor)) >> 2;
-            if price == 0 && factor != 0 {
-                price = 1;
-            }
+            price = holiday_price(price, h, s.weapons_list);
         }
         if price > 0xFDE8 {
             unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");

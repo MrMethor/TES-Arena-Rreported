@@ -181,15 +181,6 @@ pub(crate) fn item_name(item: &Item) -> Vec<u8> {
         }
         name
     };
-    let material = |mut name: Vec<u8>| {
-        if item.material != 0xFF {
-            let mut made = listed(0x263F, usize::from(item.material));
-            made.push(b' ');
-            made.append(&mut name);
-            name = made;
-        }
-        name
-    };
     let broken = item.flags & 2 != 0;
     match category {
         3 if broken => listed(0x5E30, 0),
@@ -227,7 +218,25 @@ pub(crate) fn item_name(item: &Item) -> Vec<u8> {
         }
         _ if broken => plain(category),
         // +27DDB, +27E0A: its material, the kind, what it does.
-        0 => material(with(listed(0x2424, kind), 0x254D, item.magic)),
-        _ => material(with(listed(0x2204, kind), 0x231F, item.magic)),
+        _ => magic_name(item.material, item.kind, item.magic, category != 0),
     }
+}
+
+/// `+27CEC` (`item_name_magic`) but by hand (DL 2): its material (DS:263F's, unless FFh), then the kind and what it
+/// does (FFh nothing): an armour's (DL 0, `+27DDB`: DS:2424's and DS:254D's) or a weapon's (DL 1, `+27E0A`: DS:2204's
+/// and DS:231F's).
+pub(crate) fn magic_name(material: u8, kind: u8, effect: u8, weapon: bool) -> Vec<u8> {
+    let (kinds, effects) = if weapon { (0x2204, 0x231F) } else { (0x2424, 0x254D) };
+    let mut name = listed(kinds, usize::from(kind));
+    if effect != 0xFF {
+        name.push(b' ');
+        name.extend(listed(effects, usize::from(effect)));
+    }
+    if material == 0xFF {
+        return name;
+    }
+    let mut made = listed(0x263F, usize::from(material));
+    made.push(b' ');
+    made.append(&mut name);
+    made
 }

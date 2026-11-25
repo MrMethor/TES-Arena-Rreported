@@ -244,6 +244,15 @@ provenance = "agent:claude-opus-5-5"
 evidence = "hit-11: creature 51, player 141 unchanged"
 
 [[quirk]]
+name = "list_row_colour_stack"
+at = "ACD.EXE+320D1"
+what = "a list row's colour code (1 and a byte, met in a segment's scan) sets the colour and jumps to +32123, whose five pops find the segment's start still pushed: the registers come back one place off and a word is left, so the row's next segments and the list's return go astray"
+fix = "the colour set, the segment before the code dropped as the jump does, the scan going on after it with the registers as they were"
+shown = "test tests::a_list_row_s_colour_code_both_ways: kept, nothing of the row is drawn; fixed, the colour C0h and CD left for the list's draw"
+provenance = "agent"
+evidence = "code: +32072 pushes six (si last); +320D1..+320DA has no pop si before +32123's pop di, dx, cx, bx, ax (the 0Ah, 0Dh and 8 paths pop si first)"
+
+[[quirk]]
 name = "logbook_click_stays"
 at = "ACD.EXE+2802C"
 what = "the logbook's loop ORs the buttons it had into update_mouse's: a click stays down"

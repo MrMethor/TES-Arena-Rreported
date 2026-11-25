@@ -15,25 +15,39 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 2. The first rule (D160) is the register's (`rrc quirk`, `quirks.toml`): each error of the original goes in it as it
    is found, with its switch, and the port branches on it; `rrc check` and the commit hook refuse what doesn't.
 
-## Where the work runs, and what the last session left (2026-11-24, the cloud)
+## Where the work runs, and what the last session left (2026-11-25, the cloud)
 
 - Since Rrecreate D221 (the person's call) the port's work runs in a Claude Code cloud session: `notes/cloud.md` (its
   setup, what it costs); the person's PC keeps their plays. No session talks to another: this file, `rrc status`, the
   card and the journal (`work/`, committed with the port since Rrecreate D222) are the handover. One writer at a
   time; pull before starting, push before stopping.
-- The first cloud session (2026-11-24): `tools/cloud-setup.sh` (it stopped at unzip's warning on the archive's
+- The first cloud session (2026-11-24 and 25): `tools/cloud-setup.sh` (it stopped at unzip's warning on the archive's
   backslashes: fixed), `rrc analyze` (42 s), `rrc work --run` from an empty machine (the 107 recorded in 21 minutes,
-  counted in 16: every mapped field of every session matches), `rrc progress` (38 minutes, all 107, past the items in
-  expanded memory). Rrecreate's `d221-cloud` checked and put on its `main`; D222 (the card and the journal
-  committed: the PC's open card had stayed in that machine's `.rrc/`) and D223 (a `[[present]]` item through a
-  pointer) added. The PC's card (a weapon's picture past the hands) was taken again from this file and closed: its
-  note gone, every field matching. Done since: the corpse in a door's cell (`attack::door_side`, `+02858`
-  `corpse_out_of_door`, two unit tests on a made-up map: no session's kill is in a door's cell).
+  counted in 16: every mapped field of every session matches), `rrc progress` (38 minutes, all 107). Rrecreate's
+  `d221-cloud` checked and put on its `main`; D222 (the card and the journal committed: the PC's open card had stayed
+  in that machine's `.rrc/`) and D223 (a `[[present]]` item through a pointer). The PC's card (a weapon's picture)
+  was taken again from this file and closed.
+- Done in it, each with its census (every field of the 107 matching after each): the corpse in a door's cell
+  (`+02858`), the sky's colours from DS:43C0's block (`sky_block`, the presentation's through `sky_colour_segment`),
+  `+0E5C9` said to be the presentation's sky, a flat's reflection (`+0E37F`) and the flats' height as `text_blink`,
+  the game speed's wait (quirk `speed_wait_one_short`, shown on keys), a house's people taken out (`+050B9`), a
+  list's texts from the right (`+09370`); then the services' lists: `+32072`'s row codes (9 and three digits a
+  column's x, 0Ah, 0Dh, 8; quirk `list_row_colour_stack`, shown by a test), the store's weapons', armour's and
+  selling lists (`popup3`/`popup4`/`newpop.img`, their rows by DS:86BD and DS:86DD), the guild's potions and
+  inventory lists, the tavern's rooms (its title), the gold shown in the bar at the guild's buy and a room's, the bar
+  put back at `+17900` after each list, the days' and the potions' questions in the bar.
+- Frames: 495 ticks of 36 sessions differ (508 before); the first is buy's tick 9, the keeper's offer in the bar
+  (`+1214B`, `+19D3D`: the keeper's name and texts, still a note), as in sell, magic and potion. Next by the list:
+  those keeper's texts, the magic items' list (`+1C894`: the names by hand through `+27D20`'s handlers, DS:705C), the
+  editor's cursor at a question's first tick (room's 23, potion's 32: 7 pixels at (34, 155)), the cap's texture past
+  the level's (dungeon's tick 209: `+0B2E5` maps no context past DS:9032's count, so the frame keeps the context the
+  view mapped last, flats' pictures among them), the town's light (jobdone's tick 26: the walls darker in the port).
 - The recordings' `identity` lines differ from the PC's, the traces don't: Clockwork's source hash takes the
   compiler's version (the cloud's rustc 1.97.0), so on the PC the next `rrc record`, or a play from a session's tick,
   runs the sessions again.
-- `rrc suspects` has looked through no session's run on a new machine (its coverage is kept by the run's identity):
-  every `rrc work --run` counts all 107 (16 minutes) until `rrc suspects --unlooked` has run (a minute a session).
+- `rrc suspects` has looked through 8 sessions' runs on this machine: every `rrc work --run` counts all 107 (16
+  minutes). `rrc suspects --unlooked` took about a minute a session here (buy 114 s), so it was stopped; run it when a
+  stretch of small changes would use the time back.
 
 ## The person's direction
 
@@ -165,8 +179,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - M6's open points (2026-11-12): the music and the actions seam stay M6's; the order is the frames past the first
   session, then the actions seam, then the music. Tell the person before starting the music.
 - Saved games load both ways with the original (`notes/saves.md`).
-- Each finished piece: commit here (locally: no remote, never add one); a toolkit change in Rrecreate: a decision,
-  tests, clippy, then commit and push to `main`.
+- Each finished piece: commit here and push to `origin` (private, `RULES.md`); a toolkit change in Rrecreate: a
+  decision, tests, clippy, then commit and push to `main`.
 
 ## Setup on this machine
 

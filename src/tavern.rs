@@ -36,6 +36,10 @@ const LOGGED: u16 = 0x27;
 /// The rooms' list (`+17074` kind 0Ah: DS:505B's spec, DS:2892's five names), their prices (DS:28C3, a word each:
 /// its low byte times the days), and the days' question (DS:739E).
 const ROOM_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x505B };
+/// The rooms' names (DS:2892's five), the list's title (DS:7351) and picture (DS:4FB1, `newpop.img`).
+const ROOM_NAMES: u32 = 0x3BA00 + 0x2892;
+const ROOMS_TITLE: u32 = 0x3BA00 + 0x7351;
+const NEWPOP: u32 = 0x3BA00 + 0x4FB1;
 const ROOM_PRICES: u32 = 0x3BA00 + 0x28C3;
 
 /// Where the tavern's screens wait.
@@ -434,17 +438,32 @@ impl Arena {
         }
     }
 
-    /// Get a room (`+1D5CB`): the bar kept and the gold shown in it (`+178CC`, `+16D9C`: the presentation's), then
+    /// Get a room (`+1D5CB`): the bar kept and the gold shown in it (`+178CC`, `+16D9C`, `gold_shown`), then
     /// `+1D691`: DS:12C6 0, the rooms' list (`+17074` kind 0Ah, DS:2892's five, DS:505B's spec). True while it runs.
     fn room_get(&mut self, tick: &Tick) -> bool {
+        self.gold_shown();
         let Some(t) = &mut self.tavern else { return false };
         t.button_flags = self.buttons.flags;
         self.buttons.flags = 0;
         std::mem::swap(&mut self.list, &mut t.list);
-        self.list.texts = Vec::new();
+        self.list.texts = (0..5).map(|n| crate::texts::nth_text(ROOM_NAMES, n).into_bytes()).collect();
         self.list.font = crate::choice::FONT;
         self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
-        unported("the rooms' names and the list's title (ACD.EXE+1D6A6: DS:2892, DS:7351), the presentation's");
+        // +17135, kind 0Ah (DS:137F 4: DS:1026's font throughout): the buffer kept whole, `newpop.img` (DS:4FB1) into
+        // it with no palette, the title (DS:7351) centred on (A0h, 1Fh) in colour 60h, the buffer copied.
+        let program = rrc_runtime::original::program();
+        self.drawn.extend([
+            crate::drawn::Drawn::KeepBuffer,
+            crate::drawn::Drawn::Picture(crate::texts::name(program.bytes(NEWPOP, 13)), 0x14),
+            crate::drawn::Drawn::Centred {
+                font: crate::choice::FONT,
+                text: crate::choice::text(ROOMS_TITLE),
+                x: 0xA0,
+                y: 0x1F,
+                colour: 0x60,
+            },
+            crate::drawn::Drawn::Copied,
+        ]);
         self.open_list(tick, ROOM_LIST, 5, room_row());
         let Some(t) = &mut self.tavern else { return false };
         std::mem::swap(&mut self.list, &mut t.list);
@@ -456,9 +475,11 @@ impl Arena {
     /// (`+163AB`), 24 hours for nothing (DS:74FB's box); else the days' question (DS:739E in the bar, `+167C8` with
     /// DS:13D3 2: the text editor at 22h, 2 characters at most, DS:12C6 empty). True while it runs.
     fn room_chosen(&mut self, tick: &Tick, row: u16) -> bool {
+        // +172E0: the buffer put back as +17074 kept it.
+        self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
         let Some(t) = &mut self.tavern else { return false };
         self.buttons.flags = t.button_flags;
-        self.buttons_let_go(tick);
+        self.bar_back_let_go(tick);
         if row == crate::listbox::NONE {
             return self.tavern_menu_again(tick);
         }
@@ -483,7 +504,8 @@ impl Arena {
     /// `+1D6DC`: DS:12C6 empty, the question in the bar and the editor (`+09EE5`: at 22h, its box 30 by 10, two
     /// characters). True while it runs.
     fn days_asked(&mut self, tick: &Tick) -> bool {
-        unported("the days' question in the bar (ACD.EXE+1D6E5: DS:739E, +16794, +167C8), the presentation's");
+        // +1D6E5: DS:739E's question in the bar (+16794, +167C8's drawing).
+        self.bar_lines(&Arena::ds_text(0x739E));
         crate::editor::empty_key_queue(tick);
         let editor = crate::editor::Editor::new(vec![0; 4], (0x22, 0x9B), (30, 10), 2, false);
         if let Some(t) = &mut self.tavern {
@@ -497,7 +519,7 @@ impl Arena {
     /// menu again (`+052B6`); else DS:12BD the days, DS:1019 24 hours a day, the price the room's (its low byte)
     /// times the days, and the haggle (`+1DA8E`: `+19960` with DH 3: the offer's text, a draw of 3, the row).
     fn days_typed(&mut self, tick: &Tick, text: &[u8]) -> bool {
-        self.buttons_let_go(tick);
+        self.bar_back_let_go(tick);
         if text.is_empty() || !text.iter().all(u8::is_ascii_digit) {
             return self.days_asked(tick);
         }

@@ -431,6 +431,12 @@ pub struct Font {
 }
 
 impl Font {
+    /// A font made of its bytes, for tests.
+    #[cfg(test)]
+    pub(crate) fn from_bytes(bytes: Vec<u8>) -> Font {
+        Font { bytes }
+    }
+
     /// The font the program names at `at` (NUL-ended, in its image), read whole: as the start-up loads each
     /// (+21F46 on: DS:3A7C into DS:1026, DS:3A87 into DS:1028, DS:3A92 into DS:102C...).
     pub fn named(at: u32) -> Font {
