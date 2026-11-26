@@ -541,6 +541,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - `wall_hit` (+0F76F): exit_walls[0] (LEVELUP) on level 0, or exit_walls[1] (LEVELDOWN) past the last level, runs the
   task at DS:CD4E (the start dungeon's: +044BD, set by +00B4F); another level: the task at DS:CD6E (`world_setup`'s), then
   `+0EBB5` (the level's chunks read again), angle + 180, `+0DA8E`, the INF again if DS:CB84, the buttons' release, DS:C3B8's task.
+  It runs inside input_frame's movement (`collide`'s `test_position`), so input_frame's end comes after it: the
+  tables built again (`+283EA`, DS:127C still set) with the new INF's walls' height, then `move_player`'s floor step
+  (`+0F5A4`). The port does the exit's work first in `after_input_frame` (since 2026-11-26: it came last, so a
+  level's first frame after stairs was cast for the walls of the level left: questgrovepiece's tick 16).
 - `+11BD2` makes a town: a grid of blocks (DS:486B, DS:0A43 a side; 20 x 20 cells each, `+0x28` a block and `+0x1400` a row
   in the map), the seed DS:0A48 into DS:91F6, six placed blocks (`+11EE9`), the rest drawn by weight (DS:3731, 3 bytes an
   entry), each block's map copied in (`+11CE2`). Prior art: OpenTESArena ArenaCityUtils.

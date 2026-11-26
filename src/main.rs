@@ -2006,8 +2006,9 @@ impl Arena {
         }
     }
 
-    /// The world's pass after `input_frame` (its end, from `+283EA`): the tables, the wilderness's window, a missile
-    /// or a spell cast, the click modes, the floor under the player, an exit wall's work.
+    /// The world's pass after `input_frame`'s movement: an exit wall's work (`wall_hit`, in the movement), then its end
+    /// (`+283EA`): the tables, the wilderness's window, a missile or a spell cast, the click modes; the floor under the
+    /// player (`move_player`'s `+0F5A4`).
     fn after_input_frame(
         &mut self,
         tick: &Tick,
@@ -2016,6 +2017,20 @@ impl Arena {
         drawn_map: Option<Vec<u16>>,
         drawn_floor: Option<Vec<u16>>,
     ) {
+        // An exit wall walked into (`wall_hit`, in input_frame's movement): its work before input_frame's end.
+        if let Some(exit) = exit {
+            self.exit_wall(exit, tick);
+            // +04563: a quest dungeon's way out opened the world map (in wall_hit): the pass waits in it and goes on
+            // after it closes (`after_exit`: input_frame's end, then the rest).
+            if self.world_map.is_some() {
+                for (id, cell) in std::mem::take(&mut played) {
+                    self.play_sound(id, cell, tick);
+                }
+                self.modal = Modal::WorldMap;
+                self.rest = Some(Rest { map: drawn_map, floor: drawn_floor, after_exit: true, ..Rest::default() });
+                return;
+            }
+        }
         // +283EA: DS:127C set, the tables built.
         if std::mem::take(&mut self.level.tables.due) {
             self.level.tables.build(
@@ -2045,19 +2060,6 @@ impl Arena {
         }
         // +0F5A4: the floor under the player.
         self.floor_step();
-        if let Some(exit) = exit {
-            self.exit_wall(exit, tick);
-            // +04563: a quest dungeon's way out opened the world map (in wall_hit): the pass waits in it and goes on
-            // after it closes (`after_exit`).
-            if self.world_map.is_some() {
-                for (id, cell) in std::mem::take(&mut played) {
-                    self.play_sound(id, cell, tick);
-                }
-                self.modal = Modal::WorldMap;
-                self.rest = Some(Rest { map: drawn_map, floor: drawn_floor, after_exit: true, ..Rest::default() });
-                return;
-            }
-        }
         self.after_exit(tick, played, drawn_map, drawn_floor);
     }
 
@@ -2408,10 +2410,8 @@ impl Arena {
                 let mut played = Vec::new();
                 if let Some(paused) = rest.paused {
                     self.walk_resumed(paused, tick, &mut played);
-                    self.after_input_frame(tick, None, played, rest.map, rest.floor);
-                } else {
-                    self.after_exit(tick, played, rest.map, rest.floor);
                 }
+                self.after_input_frame(tick, None, played, rest.map, rest.floor);
             } else if rest.after_pick {
                 self.after_pick(tick, rest.map, rest.floor);
             } else {

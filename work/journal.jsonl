@@ -953,3 +953,29 @@
 {"t":1795699088,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795699092,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795699097,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questgive's tick 22: the view one light level off","end":"questgive's tick 22: the view one light level off: 25 commands over 24 min (compare 16, code 0, sources 0, files 0, runs 7); bugs of the original met: none"}
+{"t":1795699105,"cmd":"work","args":["take","questgrovepiece's tick 15: the whole view","--question","Why does questgrovepiece's whole view differ at tick 15?","--route","rrc compare questgrovepiece --to 15, look at both pictures, then the writers of one pixel","--other","Take questno first (rejected: questgrovepiece's is first)"],"ok":true,"sourced":4}
+{"t":1795699107,"cmd":"compare","args":["questgrovepiece","--transplant","1","--to","15"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1795699121,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":false,"session":"questgrovepiece","end":"tick 16: the screen"}
+{"t":1795699145,"cmd":"watch","args":["questgrovepiece","ACD.EXE+50399","--len","1","--tick","16","--ticks","1","--cycles","--chain","6","--lines","10"],"ok":true}
+{"t":1795699146,"cmd":"peek","args":["questgrovepiece","--tick","15","moved_position","wall_height","bob_height","world_flags","noon_light","--len","6"],"ok":true}
+{"t":1795699196,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":false,"session":"questgrovepiece","end":"tick 16: the screen"}
+{"t":1795699210,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 67: the screen"}
+{"t":1795699213,"cmd":"compare","args":["shop","--transplant","1"],"ok":true,"session":"shop","end":"match"}
+{"t":1795699216,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1795699221,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1795699262,"cmd":"compare","args":["questgrovepiece","--transplant","1","--to","16"],"ok":false,"session":"questgrovepiece","end":"tick 16: the screen","stuck":true}
+{"t":1795699264,"cmd":"peek","args":["questgrovepiece","--tick","16","wall_height","moved_position","player_angle","--len","6"],"ok":true}
+{"t":1795699313,"cmd":"compare","args":["questgrovepiece","--transplant","1","--to","16"],"ok":false,"session":"questgrovepiece","end":"tick 16: the screen"}
+{"t":1795699325,"cmd":"watch","args":["questgrovepiece","wall_height","--tick","14","--ticks","3","--cycles","--chain","6","--lines","20"],"ok":true}
+{"t":1795699351,"cmd":"watch","args":["questgrovepiece","4BA0:CD82","--len","4","--tick","15","--ticks","1","--cycles","--chain","6","--lines","10"],"ok":true}
+{"t":1795699352,"cmd":"watch","args":["questgrovepiece","4BA0:127C","--len","2","--tick","15","--ticks","1","--cycles","--chain","6","--lines","10"],"ok":true}
+{"t":1795699415,"cmd":"compare","args":["questgrovepiece","--transplant","1","--to","16"],"ok":false,"session":"questgrovepiece","end":"tick 16: the screen"}
+{"t":1795699458,"cmd":"show","args":["ACD.EXE+0F5A4"],"ok":true}
+{"t":1795699458,"cmd":"show","args":["move_player","--asm","--all"],"ok":true,"sourced":1}
+{"t":1795699458,"cmd":"show","args":["wall_hit"],"ok":true,"sourced":3}
+{"t":1795699461,"cmd":"show","args":["ACD.EXE+0F5A4"],"ok":true}
+{"t":1795699461,"cmd":"show","args":["input_frame","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795699518,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen"}
+{"t":1795700486,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795700495,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795700505,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questgrovepiece's tick 15: the whole view","end":"questgrovepiece's tick 15: the whole view: 24 commands over 23 min (compare 11, code 5, sources 0, files 0, runs 6); bugs of the original met: none"}
