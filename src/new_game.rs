@@ -443,6 +443,9 @@ impl Arena {
         if r.class == 0xC9 || r.race == 6 {
             self.flags.world |= 1;
         }
+        // +0464A: DS:42B9 0, the terrain's pictures none.
+        self.town.horizon.terrain_count = 0;
+        self.town.horizon.terrain.clear();
         let outdoors = self.flags.world2 & 0x200 != 0 || self.flags.world & 4 != 0;
         if self.player.state & 0x800 == 0 && outdoors {
             self.horizon_made(None);

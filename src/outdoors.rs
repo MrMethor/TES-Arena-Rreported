@@ -31,6 +31,14 @@ pub struct Horizon {
     pub terrain: Vec<OnHorizon>,
     pub clouds: Vec<OnHorizon>,
     pub step: Option<u16>,
+    /// DS:42B9, how many terrain pictures there are (mapped: a transplant gives it where the pictures, the
+    /// presentation's, are none until made again).
+    #[serde(default)]
+    pub terrain_count: u8,
+    /// DS:438C, the clouds' (unmapped: `+232FA` skips a cloud whose file finds no room in the EMS contexts' free
+    /// space, `+05C26` with DS:8FAA's table, which the port doesn't keep, so it makes all 7).
+    #[serde(default)]
+    pub cloud_count: u8,
 }
 
 const DS: u32 = 0x3BA00;
@@ -53,6 +61,26 @@ const LIT: u8 = 0x1D;
 const UNLIT: u8 = 0x1E;
 
 impl Arena {
+    /// At a transplant, the horizon's pictures the original keeps in EMS, which a transplant can't give (it gives the
+    /// terrain's count): made again as `+231F9` makes them for the place, recoloured at the light step held unless it
+    /// is a day's (FFFFh), when that gives the terrain's count given; else none drawn and said so (made for another
+    /// place).
+    pub(crate) fn horizon_given(&mut self) {
+        let given = self.town.horizon.terrain_count;
+        if given == 0 {
+            return;
+        }
+        let step = (self.town.light_step != 0xFFFF).then_some(self.town.light_step);
+        self.horizon_made(step);
+        let h = &mut self.town.horizon;
+        if h.terrain_count != given {
+            unported("the horizon's pictures at a transplant, made for another place or time (ACD.EXE+231F9)");
+            h.terrain.clear();
+            h.clouds.clear();
+            (h.terrain_count, h.cloud_count) = (given, 0);
+        }
+    }
+
     /// `light_by_hour` (+00390): indoors the light levels 14, 13, 14; outdoors by the hour (see the module's top).
     pub(crate) fn light_by_hour(&mut self) {
         if self.flags.world & 4 == 0 {
@@ -166,13 +194,14 @@ impl Arena {
         } else {
             Vec::new()
         };
-        self.town.horizon = Horizon { terrain, clouds, step };
+        let (terrain_count, cloud_count) = (terrain.len() as u8, clouds.len() as u8);
+        self.town.horizon = Horizon { terrain, clouds, step, terrain_count, cloud_count };
     }
 
     /// `+0027A`: at a light step, while the horizon has pictures, made again and recoloured by the step.
     fn horizon_lit(&mut self, step: u16) {
         let h = &self.town.horizon;
-        if h.terrain.is_empty() && h.clouds.is_empty() {
+        if h.terrain_count == 0 && h.cloud_count == 0 {
             return;
         }
         self.horizon_made(Some(step));

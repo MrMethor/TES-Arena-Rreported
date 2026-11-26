@@ -331,6 +331,10 @@ field = "town.light_step"
 at = "light_step"
 
 [[map]]
+field = "town.horizon.terrain_count"
+at = "horizon_terrain_count"
+
+[[map]]
 field = "list.rows"
 at = "class_list_rows"
 type = "u16[4]"

@@ -1618,6 +1618,7 @@ impl Simulation for Arena {
         let mut arena: Arena = rrc_runtime::serde_json::from_value(mapped)
             .map_err(|e| format!("the transplant doesn't fit the port's state: {e}"))?;
         arena.town_lists_again();
+        arena.horizon_given();
         Ok(arena)
     }
 

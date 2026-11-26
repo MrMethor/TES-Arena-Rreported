@@ -890,3 +890,39 @@
 {"t":1795694300,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795694304,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795694309,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questback's tick 53: (8,0)-(317,137)","end":"questback's tick 53: (8,0)-(317,137): 6 commands over 16 min (compare 2, code 0, sources 0, files 0, runs 2); bugs of the original met: none"}
+{"t":1795694317,"cmd":"work","args":["take","questgive's tick 2: (49,64)-(213,72)","--question","What text line differs at questgive's tick 2, and why?","--route","rrc compare questgive --to 2 and look at the line in both pictures; then the port's text for it","--other","Take questgrovepiece first (rejected: questgive's is first)"],"ok":true,"sourced":4}
+{"t":1795694319,"cmd":"compare","args":["questgive","--transplant","1","--to","2"],"ok":false,"session":"questgive","end":"tick 2: the screen"}
+{"t":1795694326,"cmd":"watch","args":["questgive","ACD.EXE+553FD","--len","1","--tick","2","--ticks","1","--cycles","--chain","10","--lines","10"],"ok":true}
+{"t":1795694336,"cmd":"show","args":["ACD.EXE+0027A","--asm"],"ok":true}
+{"t":1795694384,"cmd":"compare","args":["questgive","--transplant","1","--to","2"],"ok":false,"session":"questgive","end":"tick 2: the screen"}
+{"t":1795694384,"cmd":"peek","args":["questgive","--tick","1","light_step","4BA0:42B9","4BA0:438C","--len","1"],"ok":true}
+{"t":1795694390,"cmd":"show","args":["ACD.EXE+231F9"],"ok":true}
+{"t":1795694444,"cmd":"show","args":["4BA0:42B9","--all"],"ok":true}
+{"t":1795694444,"cmd":"show","args":["4BA0:438C","--all"],"ok":true}
+{"t":1795694498,"cmd":"standalone","ok":true}
+{"t":1795694498,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false}
+{"t":1795694500,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false}
+{"t":1795694504,"cmd":"record","args":["questgive"],"ok":true}
+{"t":1795694538,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 2: the screen","stuck":true}
+{"t":1795694595,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795695479,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match","sourced":18}
+{"t":1795695485,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795695489,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795695493,"cmd":"compare","args":["questheart","--transplant","1"],"ok":false,"session":"questheart","end":"tick 2: town.horizon.terrain_count","sourced":3}
+{"t":1795695499,"cmd":"compare","args":["questheart","--transplant","1"],"ok":false,"session":"questheart","end":"tick 2: town.horizon.terrain_count","sourced":3}
+{"t":1795695566,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795695580,"cmd":"compare","args":["questheart","--transplant","1"],"ok":false,"session":"questheart","end":"tick 34: the screen"}
+{"t":1795696573,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match","sourced":9}
+{"t":1795696578,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795696587,"cmd":"compare","args":["questgrove","--transplant","1"],"ok":false,"session":"questgrove","end":"tick 48: town.horizon.cloud_count","sourced":3}
+{"t":1795696591,"cmd":"show","args":["ACD.EXE+231F9","--asm","--all"],"ok":true}
+{"t":1795696595,"cmd":"show","args":["ACD.EXE+232FA","--asm"],"ok":true}
+{"t":1795696603,"cmd":"show","args":["ACD.EXE+07428","--asm"],"ok":true}
+{"t":1795696603,"cmd":"show","args":["ACD.EXE+0742C","--asm"],"ok":true}
+{"t":1795696606,"cmd":"show","args":["ACD.EXE+05C26","--asm"],"ok":true}
+{"t":1795696664,"cmd":"standalone","ok":true}
+{"t":1795696704,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 22: the screen","stuck":true}
+{"t":1795696709,"cmd":"compare","args":["questgrove","--transplant","1"],"ok":true,"session":"questgrove","end":"match"}
+{"t":1795697625,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795697629,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795697637,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questgive's tick 2: (49,64)-(213,72)","end":"questgive's tick 2: (49,64)-(213,72): 34 commands over 55 min (compare 13, code 9, sources 0, files 0, runs 2); bugs of the original met: none"}

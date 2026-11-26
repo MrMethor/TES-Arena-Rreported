@@ -129,8 +129,10 @@ ACD.EXE+3F744	cell_text_entry	2	u16	agent	0.7	+00628 stores SI as +006BE left it
 ACD.EXE+3F796	picked	28	actor	agent		ACD.EXE+22DBB copies the record of the flat under a click there (rep movsb at +22DED) and points view_pick's DS:CB5E at it; ACD.EXE+2998C acts on it
 ACD.EXE+3FC7D	music_level		u8	agent		the level the music was chosen for (+22EC4)
 ACD.EXE+3FC85	music_track		u8	agent		the dungeon's track, '1' + a word % 5 (+22ED9), chosen on a new level unless fixed_music
+ACD.EXE+3FCB9	horizon_terrain_count	1	u8	agent	0.8	DS:42B9: the horizon's terrain pictures (+231F9 makes 2 to 5, their places at DS:42BA, 6 bytes each); dungeon_loaded clears it (+0464A), +0027A makes them again at a light step while it or horizon_cloud_count isn't 0
 ACD.EXE+3FD0E	song_hold	1	u8	agent	0.6	+239F6: nonzero, no other song starts; the song at DS:4272 sets it 1Eh; level_defaults (+00A59) writes it
 ACD.EXE+3FD0F	town_song_on	1	u8	agent	0.8	DS:430F: +22E00 sets 1 as it starts a town's song; command_keys' music outdoors (+22E42) waits while +2F9FD (AIL's sequence status AEh) answers 1, then clears it and plays the place's song
+ACD.EXE+3FD8C	horizon_cloud_count	1	u8	agent	0.8	DS:438C: the horizon's clouds (+231F9 makes 7 without weather, their places at DS:4396); +0027A clears both counts and makes them again
 ACD.EXE+3FDC0	sky_colour_segment	2	segment	agent	0.8	+22B6D allocates 318h bytes (+051E2) at the game's start and keeps the segment here; +22D68 reads the sky's colour file into it (+07530) and copies its first 18h bytes to +300h; +22C81 and +22DA7 set the palette's colours 1 to 8 from it at DS:3C8B
 ACD.EXE+4026B	town_blocks	36	u8[36]	agent	0.8	DS:486B: the town's grid of blocks, side x side (+11BD2): +15613 clears it and counts the reserved up; 0 free, 1 reserved, else the block's kind + 2 (+11DFE); +11CE2 reads each from 2 (exit tick 14: 02 04 05 06 08 ...)
 ACD.EXE+403E6	rest_passes	1	u8	agent:claude-opus-5-5		+15EAF and +15D70: incremented each resting pass; at 3 an hour passes (+2917C) and it is 0 again; +15C41 clears it

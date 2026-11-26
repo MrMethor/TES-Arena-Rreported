@@ -530,6 +530,14 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   angle, none 100 or less ahead, at the projection's x on the horizon less half its width, its bottom on the horizon
   (a cloud at its row), clipped above the horizon, colour 0 left out. Not yet: the Imperial City's palace from the
   third province (`+2954A`, `+294B1`), the lightning (`+22EE6`).
+- The horizon's counts: DS:42B9 the terrain's (mapped), DS:438C the clouds' (`dungeon_loaded` clears the first,
+  `+0464A`); `+0027A` makes the pictures again at a light step only while one isn't 0. Each picture is placed by
+  `+232FA` only when its file finds room in the EMS contexts' free space (`+07428` with DI FFFDh, `+05C26`, DS:8FAA's
+  table): after large terrain pictures some clouds don't fit and are skipped (questgrove's tick 48: 4 of 7). The port
+  doesn't keep the EMS allocator, so it makes all 7 and the clouds' count stays unmapped. The pictures themselves are
+  in EMS, which a transplant can't give: at the transplant the port makes them again for the place, recoloured at the
+  light step held (`horizon_given`), and keeps them when that gives the terrain's count the original holds
+  (questgive's tick 2, 2026-11-26); else none drawn and said so.
 - With a noon light (the INF's `*CEILING`, DS:CB5C), world_loop runs the sky's task again after the floor's half
   (`+0A337`), indoors too, and skips the ceiling's half: always fogged (`+23441`), the rows above the horizon filled
   with the fog's colour (`+2347C`, 64h). Elden Grove is fogged so from its first pass, whose floor's half is drawn

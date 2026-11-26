@@ -1142,6 +1142,12 @@
       "type": "u16"
     },
     {
+      "field": "town.horizon.terrain_count",
+      "offset": 261305,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "list.rows",
       "offset": 265105,
       "size": 8,
