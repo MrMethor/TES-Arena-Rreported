@@ -1168,3 +1168,16 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   from the queen, she clicked, the button held: the palace's passes, about 270 ms, outlast a 250 ms click; her page
   answered by Space) matches in every field to its end (90 ticks): the item brought, DS:0F7B 1 and 0F7F 0. Its
   screens differ from its first province map on (`+271D8`, "The world map and the journey").
+
+## A citizen's talk's lists and boxes (2026-11-26; `src/talk.rs`, sessions `questwhere`, `whereis` match whole)
+
+- After its ASK box the talk makes DS:102C's font current (`+1F7EE`, `+1F814`): its lists and every box after are in
+  the menu font (rows 9 high, DS:B7F4), and `+1BCB4`'s boxes keep it even with DS:137F FFh.
+- Where is...'s list is `+17074` kind 9: the buffer kept whole (`+170A2`), `popup11.img` (DS:4FA5) drawn at its
+  place (`+05828`), the rows' colour 65h (the 65h pushed at `+171CC` lands in the spec's +28h and +2Bh), the buffer
+  put back at its end (`+172E0`). Its rows: DS:85D3's nine names (outdoors DS:8635's), with the quest's row the
+  dungeon's name after them (DS:1C7E's by the pieces), copied to DS:1044.
+- The talk is in the world's pass, so its message boxes (`+1730C`) are centred in the view's clip, the directions'
+  and the quest's told texts alike.
+- The directions (`+1FFC0`): their callers leave the place's cell in DS:8A52, 8A54, which `%di` measures from (the
+  port's `codes_kept.seeds`, not mapped: DS:8A52/8A54 and 3276:7387 are written by many texts' codes and paths).
