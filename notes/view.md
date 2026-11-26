@@ -533,16 +533,25 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   angle, none 100 or less ahead, at the projection's x on the horizon less half its width, its bottom on the horizon
   (a cloud at its row), clipped above the horizon, colour 0 left out. Not yet: the Imperial City's palace from the
   third province (`+2954A`, `+294B1`), the lightning (`+22EE6`).
-- The horizon's counts: DS:42B9 the terrain's (mapped), DS:438C the clouds' (`dungeon_loaded` clears the first,
-  `+0464A`); `+0027A` makes the pictures again at a light step only while one isn't 0. Each picture is placed by
-  `+232FA` only when its file finds room in the EMS contexts' free space (`+07428` with DI FFFDh, `+05C26`, DS:8FAA's
-  table): after large terrain pictures some clouds don't fit and are skipped (questgrove's tick 48: 4 of 7). A
-  skipped one spends its name's draw only (`+2333E` jumps past the row's and the angle's), so the clouds after it
-  shift: questweb's tick 10 has 6 of 7 and a cloud the port lacks beside the compass. The port doesn't keep the EMS
-  allocator, so it makes all 7 and the clouds' count stays unmapped: modelling DS:8FAA's free space is the way. The pictures themselves are
-  in EMS, which a transplant can't give: at the transplant the port makes them again for the place, recoloured at the
-  light step held (`horizon_given`), and keeps them when that gives the terrain's count the original holds
-  (questgive's tick 2, 2026-11-26); else none drawn and said so.
+- The horizon's counts: DS:42B9 the terrain's, DS:438C the clouds' (both mapped; `dungeon_loaded` clears the first,
+  `+0464A`); `+0027A` makes the pictures again at a light step only while one isn't 0. Each picture's file is read
+  into EMS (`+07428` with DI FFFDh): `+05C26` takes the file's size (`+06D56`, its end) from the first entry of
+  DS:8FAA's table (a word of free bytes for each of DS:9032's 64 KB contexts, the place at FFFFh less the free) with
+  that many free; none, and the picture is skipped, its name's draw spent (`+2333E` jumps past the row's and the
+  angle's). `+231F9` sets the horizon's own entry (DS:C8F8's) all free (`+2326A`: FFFFh) and keeps the others full
+  while it makes them (`+0FEF4`, put back by `+0FECE`), so the terrain's and then the clouds' files share 65535
+  bytes: after large terrain pictures some clouds don't fit (questgrove's tick 48: 4 of 7; questweb's tick 10 and
+  questpalace: 6 of 7, the clouds after the skipped one shifted). The port counts the room the same way
+  (`horizon_pictures`). The pictures themselves are in EMS, which a transplant can't give: at the transplant the
+  port makes them again for the place, recoloured at the light step held (`horizon_given`), and keeps them when that
+  gives the terrain's count the original holds (questgive's tick 2, 2026-11-26); else none drawn and said so.
+- The sky's dither (the rows `+0DF2F` draws above the horizon) is the file `+22C81` read last into DS:CD04's segment:
+  in light_by_hour, outdoors, dither.img before noon (`time_of_day` below 200h), dither2.img after, read as DS:3C89
+  (`sky_dither_file`, mapped) changes; `+0068A` sets it FFFFh, the segment keeping the file. So after a journey the
+  view is drawn with the dither of the hour before it until light_by_hour runs again, in that pass's command keys
+  (questpalace's tick 27: dither2 at a morning). The port keeps DS:3C89 (`Town::sky_dither`), takes it as the
+  view's floor half begins (`view_dither`), and the screen holds the last file named (`dither_held`; by the time
+  when none was named since a transplant).
 - With a noon light (the INF's `*CEILING`, DS:CB5C), world_loop runs the sky's task again after the floor's half
   (`+0A337`), indoors too, and skips the ceiling's half: always fogged (`+23441`), the rows above the horizon filled
   with the fog's colour (`+2347C`, 64h). Elden Grove is fogged so from its first pass, whose floor's half is drawn
