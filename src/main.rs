@@ -3972,21 +3972,28 @@ impl Screen {
         // (A screen's poll before it, the main menu's load screen, is drawn as a screen below.)
         // A tick that ends in a level entered (a screen's wait whose journey made the place, the world map's staff
         // dungeon's screen clicked): the same.
-        if scene.modal == Modal::World && scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::ViewStart { .. })) {
+        // A level's first pass that stops in a screen its hotkeys open (the world map from a building's door): its
+        // view is drawn into the buffer, never copied, and the screen's records come after it.
+        let view_start = scene.drawn.iter().rposition(|d| matches!(d, drawn::Drawn::ViewStart { .. }));
+        let screen_after = view_start.is_some() && stops_in_screen(scene.modal);
+        if (scene.modal == Modal::World || screen_after) && view_start.is_some() {
             self.in_world = false;
         }
         if (pass == "play" || scene.modal == Modal::World) && !std::mem::replace(&mut self.in_world, true) {
             self.camera = Some(scene.camera);
+            let split = if screen_after { view_start.map_or(0, |at| at + 1) } else { scene.drawn.len() };
+            let (level_drawn, screen_drawn) = scene.drawn.split_at(split);
             // A message box its first pass shows and takes off (`+1730C`, from the command keys) is drawn over its
             // view, after it, in its place about the compass.
-            let boxed = message_box(scene.drawn);
+            let boxed = message_box(level_drawn);
             let in_view = |i: usize, d: &drawn::Drawn| {
                 boxed.as_ref().is_some_and(|r| r.contains(&i)) || matches!(d, drawn::Drawn::Compass)
             };
             let (view_records, records): (Vec<_>, Vec<_>) =
-                scene.drawn.iter().enumerate().partition(|&(i, d)| in_view(i, d));
+                level_drawn.iter().enumerate().partition(|&(i, d)| in_view(i, d));
             let records: Vec<drawn::Drawn> = records.into_iter().map(|(_, d)| d.clone()).collect();
-            let view_records: Vec<drawn::Drawn> = view_records.into_iter().map(|(_, d)| d.clone()).collect();
+            let mut view_records: Vec<drawn::Drawn> = view_records.into_iter().map(|(_, d)| d.clone()).collect();
+            view_records.extend(screen_drawn.iter().cloned());
             self.records(&records, frame);
             let start = scene.drawn.iter().rev().find_map(|d| match d {
                 drawn::Drawn::ViewStart { sight, flags, .. } => Some((sight, flags)),

@@ -1204,3 +1204,19 @@
 {"t":1795714847,"cmd":"peek","args":["questweb","--tick","10","horizon_cloud_count","horizon_terrain_count"],"ok":true}
 {"t":1795714855,"cmd":"show","args":["ACD.EXE+232FA","--asm"],"ok":true}
 {"t":1795714877,"cmd":"work","args":["drop"],"ok":true}
+{"t":1795714882,"cmd":"work","args":["take","the port's frame differs at 40 ticks of 4 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","--question","what questpalace's 28 pixels at 59,8-185,46 from tick 23 are","--route","compare questpalace from a transplant; watch the screen pixel's writer","--other","store's row 0"],"ok":true,"sourced":1}
+{"t":1795714896,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false,"session":"questpalace","end":"tick 12: the screen"}
+{"t":1795714917,"cmd":"trace","args":["questpalace","--path"],"ok":true}
+{"t":1795714942,"cmd":"frame","args":["questpalace","--tick","11","--screen"],"ok":true}
+{"t":1795714942,"cmd":"frame","args":["questpalace","--tick","10","--screen"],"ok":true}
+{"t":1795715000,"cmd":"compare","args":["questpalace","--transplant","1","--to","12"],"ok":false,"session":"questpalace","end":"tick 12: the screen"}
+{"t":1795715077,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false,"session":"questpalace","end":"tick 12: the screen","stuck":true,"sourced":3}
+{"t":1795715093,"cmd":"show","args":["ACD.EXE+0A5A0","--asm"],"ok":true}
+{"t":1795715097,"cmd":"show","args":["ACD.EXE+00AD7","--asm"],"ok":true}
+{"t":1795715152,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false,"session":"questpalace","end":"tick 23: the screen"}
+{"t":1795715154,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1795715157,"cmd":"compare","args":["streets","--transplant","1"],"ok":true,"session":"streets","end":"match"}
+{"t":1795715158,"cmd":"compare","args":["shopout","--transplant","1"],"ok":true,"session":"shopout","end":"match"}
+{"t":1795715162,"cmd":"compare","args":["guildin","--transplant","1"],"ok":true,"session":"guildin","end":"match"}
+{"t":1795715845,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795715853,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's frame differs at 40 ticks of 4 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 40 ticks of 4 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 14 commands over 16 min (compare 8, code 2, sources 0, files 0, runs 3); bugs of the original met: none"}

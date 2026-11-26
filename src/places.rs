@@ -649,7 +649,16 @@ impl Arena {
         self.write_automap_entry();
         self.automap_file.kept = 0;
         self.interface.stale = true;
-        self.drawn.push(crate::drawn::Drawn::Black);
+        // +00AEA: the palette faded to black in 12 steps (DS:929E's bytes 0, +05E3E), the view's rectangle cleared in
+        // the buffer (+04EFD) and the buffer copied (+0946A).
+        let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        let (x, y) = (r(0), r(1));
+        let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
+        self.drawn.extend([
+            crate::drawn::Drawn::FadedOut(12),
+            crate::drawn::Drawn::Clear(x, y, w, h),
+            crate::drawn::Drawn::Copied,
+        ]);
         if self.shake.options & 1 != 0 {
             // The new game's start dungeon (start_game's): +00997's end, +00C98: the place a town.
             self.town.leave_task = 0;
