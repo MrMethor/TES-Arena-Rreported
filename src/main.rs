@@ -361,6 +361,10 @@ struct Arena {
     /// later in the pass): the presentation's, unmapped.
     #[serde(default)]
     view_world: Option<u16>,
+    /// DS:3C89 as the view's floor half draws (the dither its segment holds: command_keys' `light_by_hour` may read
+    /// another later in the pass): the presentation's.
+    #[serde(default)]
+    view_dither: Option<u16>,
     /// `moving_walls` as the view walked them (the presentation's, unmapped): `moving_walls_step` (+0A3DA) frees a
     /// wall's place after the view is drawn, so its last frame still shows it at its last light.
     #[serde(default)]
@@ -1113,6 +1117,7 @@ impl Arena {
         let task = if self.flags.world & 0x40 == 0 && self.flags.world & 4 != 0 { self.sky_task() } else { 2 };
         self.view_fog = Some((before, task));
         self.view_world = Some(self.flags.world);
+        self.view_dither = Some(self.town.sky_dither);
         // +0A337: with a noon light (the INF's *CEILING), DS:CD1A's task again after the floor's half, indoors too
         // (`+23441`: fogged), and no ceiling's half.
         self.view_noon = None;
@@ -2481,11 +2486,11 @@ impl Arena {
         self.boxed_message_in(tick, text, look, interface::SCREEN_CLIP);
     }
 
-    /// `boxed_message` from the command keys, after the view: centred on the clip the view left (`clip_rect`, its
-    /// rectangle).
+    /// `boxed_message` from the world's pass: centred on the clip then (`clip_rect`): in the command keys the one
+    /// view_clip kept (DS:BA58, `clip_kept`), the view's after a place left from inside move_player, the screen's after
+    /// the interface was drawn again (notes/systems.md, "The drawing clip").
     pub(crate) fn boxed_message_over_view(&mut self, tick: &Tick, text: Vec<u8>, look: (u32, interface::Tiles, u8)) {
-        let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
-        let clip = [rect(0), rect(1), rect(2), rect(3)];
+        let clip = self.clip_now();
         self.boxed_message_in(tick, text, look, clip);
     }
 
@@ -3204,8 +3209,10 @@ struct Scene<'a> {
     moving_walls: &'a [u16],
     /// The view's shift as it is copied to the screen (`view_shift`).
     view_shift: i16,
-    /// `time_of_day`: the sky's dither outdoors.
+    /// `time_of_day`: the sky's objects; the sky's dither when none was read since a transplant.
     time_of_day: u16,
+    /// DS:3C89 as the view was drawn: the sky's dither's file read last.
+    sky_dither: u16,
     /// `place_weather`, `place_latitude` and `day_cycle`: the sky's objects (`sky::Now`).
     sky_state: (u8, u16, u16),
     /// The sky's colours' file read last (its name's DS offset: 0 or FFFFh none) and its step (DS:3C8B): DS:43C0's
@@ -3562,6 +3569,7 @@ impl rrc_runtime::present::Shows for Arena {
             moving_walls: self.view_walls.as_deref().unwrap_or(&self.view.moving_walls),
             view_shift: self.shake.shift,
             time_of_day: self.clock.time_of_day,
+            sky_dither: self.view_dither.unwrap_or(self.town.sky_dither),
             sky_state: (self.town.weather, self.town.latitude, self.clock.day_cycle),
             sky_file: (self.town.sky_file, self.town.sky_step),
             fog_tables: self.town.fog & 0x80 != 0
@@ -3772,8 +3780,9 @@ struct Screen {
     animations: [Option<Vec<u8>>; 2],
     water_frame: u8,
     /// The sky's rows outdoors (`+22C81`: dither.img before noon, dither2.img after; 100 rows of 8 bytes), read when
-    /// first shown.
+    /// first shown; and the one DS:CD04's segment holds (the last DS:3C89 named).
     dithers: [Option<Vec<u8>>; 2],
+    dither_held: Option<usize>,
     /// The near face's first placed column's depth (DS:BAAA), which a face with none placed reuses.
     near_depth: i16,
     compass: Option<interface::Compass>,
@@ -4061,7 +4070,15 @@ impl Screen {
                     false,
                 );
             }
-            self.records(scene.drawn, frame);
+            // The world's pass going on after the poll: its compass (+04957) drawn into the buffer where it comes.
+            for d in scene.drawn {
+                if matches!(d, drawn::Drawn::Compass) && scene.modal == Modal::World {
+                    let compass = self.compass.get_or_insert_with(interface::Compass::load);
+                    compass.draw(&mut self.buffer, scene.angle, scene.state, scene.level.peaceful);
+                } else {
+                    self.drawn(d, frame);
+                }
+            }
             if scene.modal == Modal::World {
                 // The rest's first pass, from its choice (+15BED's +15D70): its text into the buffer.
                 if let Some(text) = &scene.rest {
@@ -4168,9 +4185,16 @@ impl Screen {
                 None => planes::Background::Picture(frame),
             }
         };
-        // +22C81 (light_by_hour's, outdoors): the sky's dither by the time, before noon dither.img, else dither2.img.
+        // +22C81 (light_by_hour's, outdoors): the sky's dither by the time, before noon dither.img, else dither2.img,
+        // read into DS:CD04's segment as DS:3C89 changes; the segment keeps it (by the time when none was read since a
+        // transplant).
+        match scene.sky_dither {
+            outdoors::DITHER => self.dither_held = Some(0),
+            outdoors::DITHER2 => self.dither_held = Some(1),
+            _ => {}
+        }
         let sky = if world & 4 != 0 {
-            let later = usize::from(scene.time_of_day >= 0x200);
+            let later = self.dither_held.unwrap_or(usize::from(scene.time_of_day >= 0x200));
             let name = if later == 1 { "DITHER2.IMG" } else { "DITHER.IMG" };
             Some(
                 self.dithers[later]

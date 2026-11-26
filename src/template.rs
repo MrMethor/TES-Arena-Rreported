@@ -162,14 +162,6 @@ impl Arena {
     }
 }
 
-/// `+1BCB4`'s text with its codes left (DS:101C FFh): the variant filtered (`+1BF83`), squeezed (`+1BE99`) and
-/// broken into lines of `width` (`+1633F`).
-pub fn processed(variant: &[u8], width: usize) -> Vec<u8> {
-    let mut text = crate::cinematic::squeezed(&crate::cinematic::filtered(variant));
-    crate::cinematic::break_lines(&mut text, width);
-    text
-}
-
 impl Arena {
     /// DS:137A (`minute_timers`' third and fourth bytes): the template's key.
     pub(crate) fn set_template_key(&mut self, key: u16) {

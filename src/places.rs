@@ -57,6 +57,11 @@ pub struct Town {
     pub sky_step: u16,
     #[serde(default)]
     pub sky_file: u16,
+    /// DS:3C89: the sky's dither's file as `+22C81` read it last into DS:CD04's segment (its name's DS offset:
+    /// 428Bh dither.img before noon, 4296h dither2.img after; FFFFh none since `+0068A`): the segment keeps the last
+    /// one read, so after a journey the view is drawn with it until the next light by the hour.
+    #[serde(default)]
+    pub sky_dither: u16,
     /// DS:4BD0: `location_kind` as `+00CAD` took it last.
     #[serde(default)]
     pub entered: u8,
@@ -150,6 +155,7 @@ impl Default for Town {
             grid: vec![0; crate::location::GRID],
             sky_step: 0,
             sky_file: 0,
+            sky_dither: 0,
             entered: 0,
             horizon: crate::outdoors::Horizon::default(),
             climate_row: 0,
@@ -488,7 +494,7 @@ impl Arena {
     /// The wilderness's handlers (DS:894B) for the special wall at `index`: 1 a crypt (`+04360`: kind 8) and 5 a
     /// tower (`+04374`: kind 0Bh), DS:191F 0 and the song DS:8805, through `+04054`; 2 a house (`clicks.rs`); 3 a
     /// tavern and 4 a temple as a town's; 6 and 7 the town's gates (`+0429B`): `world_flags` | 80h, `world_flags2` &
-    /// FDFFh, `location_kind` 0 (the view cleared and shown: the presentation's); 8 and 9 a dungeon (`+008EC`): the
+    /// FDFFh, `location_kind` 0, the view's rectangle cleared and the buffer copied; 8 and 9 a dungeon (`+008EC`): the
     /// window kept (`+21C8C`), `player_state` | 80h, `world_flags` | 80h, `world_flags2` & FDFFh, `location_kind` 3;
     /// the rest nothing.
     fn wild_wall(&mut self, index: u8, hash: u16) {
@@ -515,6 +521,11 @@ impl Arena {
                 self.flags.world |= 0x80;
                 self.flags.world2 &= 0xFDFF;
                 self.level.location_kind = 0;
+                // +042AD: the view's rectangle cleared in the buffer (+04EFD) and the buffer copied (+0946A).
+                let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+                let (x, y) = (r(0), r(1));
+                let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
+                self.drawn.extend([crate::drawn::Drawn::Clear(x, y, w, h), crate::drawn::Drawn::Copied]);
             }
             8 | 9 => {
                 self.wild_left();

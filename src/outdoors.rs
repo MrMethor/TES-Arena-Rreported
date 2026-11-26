@@ -35,8 +35,7 @@ pub struct Horizon {
     /// presentation's, are none until made again).
     #[serde(default)]
     pub terrain_count: u8,
-    /// DS:438C, the clouds' (unmapped: `+232FA` skips a cloud whose file finds no room in the EMS contexts' free
-    /// space, `+05C26` with DS:8FAA's table, which the port doesn't keep, so it makes all 7).
+    /// DS:438C, the clouds' (`+232FA` skips one whose file finds no room left in the horizon's EMS entry).
     #[serde(default)]
     pub cloud_count: u8,
 }
@@ -53,6 +52,9 @@ const WINDOW_DARK: [u8; 3] = [0, 0, 0];
 const DARK_LEVELS: [u16; 3] = [0x0E, 0x0D, 0x0E];
 /// DS:4310: the towns' songs, by the location's kind (+3 in the desert's climate).
 const TOWN_SONGS: u32 = DS + 0x4310;
+/// The sky's dithers' files (DS:428B dither.img, DS:4296 dither2.img).
+pub(crate) const DITHER: u16 = 0x428B;
+pub(crate) const DITHER2: u16 = 0x4296;
 /// The sky's colours' files (DS:42AD daytime.col, DS:42A2 dreary.col).
 const DAYTIME: u16 = 0x42AD;
 const DREARY: u16 = 0x42A2;
@@ -61,23 +63,23 @@ const LIT: u8 = 0x1D;
 const UNLIT: u8 = 0x1E;
 
 impl Arena {
-    /// At a transplant, the horizon's pictures the original keeps in EMS, which a transplant can't give (it gives the
-    /// terrain's count): made again as `+231F9` makes them for the place, recoloured at the light step held unless it
-    /// is a day's (FFFFh), when that gives the terrain's count given; else none drawn and said so (made for another
-    /// place).
+    /// At a transplant, the horizon's pictures the original keeps in EMS, which a transplant can't give (it gives
+    /// their counts): made again as `+231F9` makes them for the place, recoloured at the light step held unless it is
+    /// a day's (FFFFh), when that gives the counts given; else none drawn, the counts the original's, and said so
+    /// (made for another place, or another day: the clouds' seed adds `day_cycle`).
     pub(crate) fn horizon_given(&mut self) {
-        let given = self.town.horizon.terrain_count;
-        if given == 0 {
+        let given = (self.town.horizon.terrain_count, self.town.horizon.cloud_count);
+        if given == (0, 0) {
             return;
         }
         let step = (self.town.light_step != 0xFFFF).then_some(self.town.light_step);
         self.horizon_made(step);
         let h = &mut self.town.horizon;
-        if h.terrain_count != given {
+        if (h.terrain_count, h.cloud_count) != given {
             unported("the horizon's pictures at a transplant, made for another place or time (ACD.EXE+231F9)");
             h.terrain.clear();
             h.clouds.clear();
-            (h.terrain_count, h.cloud_count) = (given, 0);
+            (h.terrain_count, h.cloud_count) = given;
         }
     }
 
@@ -95,6 +97,8 @@ impl Arena {
             self.town.sky_step = step;
             self.sky_colours_drawn(false);
         }
+        // +22CBB: the dither's file by noon, read into DS:CD04's segment as it changes (the presentation's).
+        self.town.sky_dither = if t < 0x200 { DITHER } else { DITHER2 };
         if !(0x100..=0x300).contains(&t) {
             self.flags.world &= 0x7FFF;
             self.sight.light_levels = DARK_LEVELS.to_vec();
@@ -187,10 +191,13 @@ impl Arena {
             unported("the Imperial City's palace on the horizon (ACD.EXE+2954A, +294B1)");
         }
         let terrain_count = (random.word() & 3) + 2;
-        let terrain = horizon_pictures(&mut random, (name, prefix, count), terrain_count, false);
+        // +2326A: the horizon's EMS entry (DS:C8F8's in DS:8FAA's table) all free, the others kept full while it
+        // is made (+0FEF4, put back by +0FECE): its pictures' files take their room from its FFFFh bytes.
+        let mut room = 0xFFFF;
+        let terrain = horizon_pictures(&mut random, (name, prefix, count), terrain_count, (false, &mut room));
         let clouds = if self.town.weather == 0 {
             random.seed = random.seed.wrapping_add(u32::from(self.clock.day_cycle));
-            horizon_pictures(&mut random, (DS + 0x4302, 5, 0x11), 7, true)
+            horizon_pictures(&mut random, (DS + 0x4302, 5, 0x11), 7, (true, &mut room))
         } else {
             Vec::new()
         };
@@ -400,13 +407,14 @@ impl Arena {
 }
 
 /// `+232FA`: `n` pictures, each a draw modulo the count (0 the count) written as its number into the name (one digit
-/// at `prefix` below 10, else two), the file read (none: no picture, the draw spent); a cloud's row a draw & 3Fh;
-/// its angle a draw & 1FFh.
+/// at `prefix` below 10, else two), the file read into EMS (`+07428` with DI FFFDh: `+05C26` takes its size from the
+/// first entry of DS:8FAA's with that many bytes free; none, or no file: no picture, the draw spent); a cloud's row a
+/// draw & 3Fh; its angle a draw & 1FFh.
 fn horizon_pictures(
     random: &mut crate::random::Random,
     (name, prefix, count): (u32, usize, u16),
     n: u16,
-    cloud: bool,
+    (cloud, room): (bool, &mut usize),
 ) -> Vec<OnHorizon> {
     let sines = crate::movement::sines();
     let mut name = crate::to_nul(program().bytes(name, 13)).to_vec();
@@ -425,9 +433,11 @@ fn horizon_pictures(
             d.copy_from_slice(&digits);
         }
         let file = String::from_utf8_lossy(&name).into_owned();
-        if crate::texts::game_file(&file).is_err() {
+        let Ok(bytes) = crate::texts::game_file(&file) else { continue };
+        if bytes.len() > *room {
             continue;
         }
+        *room -= bytes.len();
         let row = cloud.then(|| random.word() & 0x3F);
         let angle = usize::from(random.word() & 0x1FF);
         let scaled = |s: i16| (((i32::from(s) * 0x2710) >> 16) as i16).wrapping_mul(2);

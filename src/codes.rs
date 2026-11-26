@@ -836,11 +836,12 @@ impl Arena {
     }
 
     /// `+2EA61` and `%oth`'s call: DS:137A the key, `+1BCB4` with AX 2 and DS:101C FFh (its codes not filled: the
-    /// engine looks at them in the text it puts this in).
+    /// engine looks at them in the text it puts this in). Its variant is filtered and squeezed, not broken into
+    /// lines: `+1BCB4` breaks them (`+1633F`) only at its first depth (`+1BE0B`: DS:6E54 1), so the outer text does.
     pub(crate) fn nested_template(&mut self, key: u16) -> Vec<u8> {
         self.set_template_key(key);
         let variant = self.template_variant(key);
-        crate::template::processed(&variant, 0x3C)
+        crate::cinematic::squeezed(&crate::cinematic::filtered(&variant))
     }
 }
 

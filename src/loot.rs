@@ -118,7 +118,7 @@ impl Arena {
             self.player.gold = self.player.gold.wrapping_add(u32::from(gold));
             let text = with_number(crate::choice::text(GOLD_FOUND), u32::from(gold));
             let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
-            self.boxed_message(tick, text, look);
+            self.boxed_message_over_view(tick, text, look);
         }
         // +24AC1, +24AC7: DS:4BF4 1, then 0 at once, so the gold found is forgotten: with no items the body's
         // "nothing usable" follows it too (changes nothing the game does: a message more to answer).
@@ -140,7 +140,7 @@ impl Arena {
             let format = crate::choice::text(NOTHING_USABLE);
             let text = crate::creation::format_texts(&format, &[name.into_bytes()]);
             let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
-            self.boxed_message(tick, text, look);
+            self.boxed_message_over_view(tick, text, look);
             return false;
         }
         unported("the body's items' names in its list (ACD.EXE+24E5E: +18CC4, +24F14), the presentation's");
@@ -257,7 +257,7 @@ impl Arena {
     /// `+24A68`: a message box in DS:1026's font (`+15C2A`).
     fn loot_message(&mut self, tick: &Tick, text: u32) {
         let look = (crate::choice::FONT, crate::interface::MARBLE, 0x60);
-        self.boxed_message(tick, crate::choice::text(text), look);
+        self.boxed_message_over_view(tick, crate::choice::text(text), look);
     }
 
     /// `+29B1C`: another kind of flat picked, `kind` (a pile's): `+19456` with AH 0Fh and its cell. The main quest's

@@ -480,15 +480,49 @@ impl Arena {
         message_box(&mut self.mouse, &mut self.movement, tick);
     }
 
-    /// `+273F3`, but for the town the player is outside of: the destination's message (its name and province,
-    /// today's date, the days and the arrival's: the presentation's), the days by the path (`+147A9`), in a message
-    /// box that waits for a click.
+    /// `+273F3`, but for the town the player is outside of: the destination's message, the days by the path
+    /// (`+147A9`), in a message box that waits for a click: a dungeon's "%s in %s Province." (3276:4F4D), in the
+    /// Imperial Province (DS:12A8 8) "The %s in the %s." (3276:4F61), else "The %s of %s\rin %s Province." (3276:4F74)
+    /// with its kind's name (DS:18F5's by its type); "The date is" (3276:4F1A) and the date (`+01508`); "Based on the
+    /// current weather, it will take %d days to travel here." (3276:4F92, 4FB2: DS:1927); "The total distance is %d
+    /// km." (3276:4FD8: DS:3FF9); "You should arrive by" (3276:4FF6) and the date the journey's minutes on (DS:3FF2).
     fn destination_message(&mut self, tick: &Tick) {
+        use crate::status::{Arg, sprintf};
         if self.world_map.as_ref().is_some_and(|w| w.home) {
             return;
         }
         self.journey_days();
-        message_box(&mut self.mouse, &mut self.movement, tick);
+        let Some(w) = &self.world_map else { return };
+        let program = rrc_runtime::original::program();
+        let text = |at: u32| crate::to_nul(program.bytes(at, 0x80)).to_vec();
+        let d = &w.destination;
+        let name = crate::to_nul(&d.name).to_vec();
+        let province = province_record(self.games.slot, w.province)
+            .map(|r| crate::to_nul(&r[..0x14.min(r.len())]).to_vec())
+            .unwrap_or_default();
+        let mut message = if d.kind == 3 {
+            sprintf(&text(SEGMENT_3276 + 0x4F4D), &[Arg::S(name), Arg::S(province)])
+        } else if d.province == IMPERIAL {
+            sprintf(&text(SEGMENT_3276 + 0x4F61), &[Arg::S(name), Arg::S(province)])
+        } else {
+            let kind = crate::creation::nth_text(DS + 0x18F5, usize::from(d.kind));
+            sprintf(&text(SEGMENT_3276 + 0x4F74), &[Arg::S(kind), Arg::S(name), Arg::S(province)])
+        };
+        message.extend(text(SEGMENT_3276 + 0x4F1A));
+        message.extend(crate::status::date_text(self.clock.minutes));
+        message.extend(text(SEGMENT_3276 + 0x4F92));
+        message.extend(sprintf(&text(SEGMENT_3276 + 0x4FB2), &[Arg::D(w.days as i16)]));
+        message.extend(sprintf(&text(SEGMENT_3276 + 0x4FD8), &[Arg::D(w.distance as i16)]));
+        message.extend(text(SEGMENT_3276 + 0x4FF6));
+        message.extend(crate::status::date_text(self.clock.minutes.wrapping_add(w.minutes)));
+        self.world_map_box(tick, message);
+    }
+
+    /// A message box over the world map's screens (`message_box`, `+1730C`): in DS:102C's font, the tiles current
+    /// there (DS:1038's, `parch.cif`), the colour the province's round leaves (EEh, `+2763E`), centred on the screen.
+    fn world_map_box(&mut self, tick: &Tick, text: Vec<u8>) {
+        let look = (crate::interface::MENU_FONT, crate::interface::PARCHMENT, 0xEE);
+        self.boxed_message_in(tick, text, look, crate::interface::SCREEN_CLIP);
     }
 
     /// `+2773D`, the province map's Travel: nothing picked, "Select a destination..." (DS:5024); the town the player
@@ -776,6 +810,9 @@ impl Arena {
         // `+25866`), the EMS list (`+244C9`, not ported) and `world_flags` | 80h; else the palette alone.
         if w.from_dungeon {
             let name = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
+            if journey {
+                self.drawn.extend([crate::drawn::Drawn::Cleared, crate::drawn::Drawn::Copied]);
+            }
             self.drawn.push(crate::drawn::Drawn::Palette(name));
             if journey {
                 unported("the EMS list let go as a dungeon is left by a journey (ACD.EXE+244C9)");

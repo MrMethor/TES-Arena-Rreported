@@ -37,6 +37,7 @@ impl Arena {
             self.town.light_step = 0xFFFF;
             self.town.sky_file = 0xFFFF;
             self.town.sky_step = 0xFFFF;
+            self.town.sky_dither = 0xFFFF;
             self.sky_colours();
         }
         self.flags.world2 |= 0x42;

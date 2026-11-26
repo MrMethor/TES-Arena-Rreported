@@ -314,6 +314,8 @@ impl Arena {
                 let Some((d, j)) = best else { return self.talk_told(tick, 0xA0) };
                 let r = &self.jobs.tavern[j * crate::jobs::TAVERN_JOB..(j + 1) * crate::jobs::TAVERN_JOB];
                 let kind = (u16::from_le_bytes([r[4], r[5]]) & 0xE00) >> 9;
+                // +2009E: DS:8A52 and 8A54 its cell (`%di` measures from them); +200B2: DS:0F72 its record (`%ds`).
+                self.codes_kept.seeds = (u16::from(r[0x10]), u16::from(r[0x11]));
                 let key = if d <= 0x28 {
                     0xBF + kind
                 } else if d <= 0x50 {
@@ -321,7 +323,8 @@ impl Arena {
                 } else {
                     0xBA
                 };
-                self.talk_told(tick, key)
+                let job = self.job_codes(false, j).job;
+                self.talk_told_of(tick, key, job)
             }
         }
     }
@@ -575,10 +578,15 @@ impl Arena {
     /// `+1FCBD` (`LAB_e37d`): DS:137E and DS:101C 0, the key in `minute_timers`' word at +2, its text (`+1BCB4`: a
     /// variant, its codes filled, lines of 60), the message box (`+59CC`, its wait), then ASK ABOUT again.
     fn talk_told(&mut self, tick: &Tick, key: u16) -> bool {
+        self.talk_told_of(tick, key, None)
+    }
+
+    /// `talk_told` with DS:0F72's record (`+2EAA3`'s: the job a rumor found, `+200B2`).
+    fn talk_told_of(&mut self, tick: &Tick, key: u16, job: Option<Vec<u8>>) -> bool {
         self.set_template_key(key);
         let variant = self.template_variant(key);
         let record = self.talk.as_ref().map_or(0, |t| ACTORS + RECORD * t.actor as u16);
-        let codes = crate::codes::Codes { job: None, record };
+        let codes = crate::codes::Codes { job, record };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         // +1730C centres it in the clip: the view's, the talk being in the world's pass (`npc_click`).
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);

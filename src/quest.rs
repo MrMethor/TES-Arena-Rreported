@@ -272,13 +272,13 @@ impl Arena {
         self.quest_box(tick, text, after, look);
     }
 
-    /// A message box of the step (`+1730C`), centred in the clip: at a keeper clicked in the world's pass
-    /// (`+1F692`) or in a citizen's talk there (`npc_click`), the view's; else the screen's.
+    /// A message box of the step (`+1730C`), centred in the clip then: from the world's pass (a keeper or a ruler
+    /// clicked, a citizen's talk) the one the command keys have (`clip_now`); in a service's set-up, the screen's.
     fn quest_box(&mut self, tick: &Tick, text: Vec<u8>, after: After, look: (u32, crate::interface::Tiles, u8)) {
-        if matches!(after, After::Keeper | After::Talk) {
-            self.boxed_message_over_view(tick, text, look);
-        } else {
+        if matches!(after, After::GuildSetUp | After::TempleSetUp) {
             self.boxed_message(tick, text, look);
+        } else {
+            self.boxed_message_over_view(tick, text, look);
         }
     }
 
@@ -505,7 +505,7 @@ impl Arena {
             0x553 + u16::from(pieces)
         };
         let text = self.quest_text(tick, key);
-        self.boxed_message(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60));
+        self.boxed_message_over_view(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60));
     }
     /// `+29CDB`: a dungeon of the main quest's (location type 3, its id & 1Fh below 2), and `+29CBE`: its level's
     /// record in STATES.NN (1C2h bytes each: ((the province × 2 + the id) × 4 + the level), each sum a byte).

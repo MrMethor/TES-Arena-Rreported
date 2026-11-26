@@ -1220,3 +1220,161 @@
 {"t":1795715162,"cmd":"compare","args":["guildin","--transplant","1"],"ok":true,"session":"guildin","end":"match"}
 {"t":1795715845,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795715853,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's frame differs at 40 ticks of 4 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 40 ticks of 4 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 14 commands over 16 min (compare 8, code 2, sources 0, files 0, runs 3); bugs of the original met: none"}
+{"t":1795716042,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795716054,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795716581,"cmd":"work","args":["--run","--all"],"ok":true}
+{"t":1795717798,"cmd":"work","args":["--run"],"ok":true}
+{"t":1795717801,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795717812,"cmd":"work","args":["take","the port's pictures between ticks differ at 16 ticks of 11 sessions, first at journey's tick 16 (its 1st of 124 isn't among the original's from its 1st of 135 on)","--question","what journey's pictures at tick 16 are and why the port's first isn't the original's","--route","decode both sides' pictures at the tick and set them side by side","--other","the frames' item first"],"ok":true,"sourced":2}
+{"t":1795717812,"cmd":"trace","args":["journey","--path"],"ok":true}
+{"t":1795717817,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795717830,"cmd":"trace","args":["journey","--path"],"ok":true}
+{"t":1795717832,"cmd":"peek","args":["journey","--tick","15","dissolve_seed"],"ok":true}
+{"t":1795717896,"cmd":"trace","args":["journey","--path"],"ok":true}
+{"t":1795717918,"cmd":"peek","args":["journey","--tick","14","dissolve_seed"],"ok":true}
+{"t":1795717920,"cmd":"peek","args":["journey","--tick","15","dissolve_seed"],"ok":true}
+{"t":1795717921,"cmd":"peek","args":["journey","--tick","16","dissolve_seed"],"ok":true}
+{"t":1795717932,"cmd":"peek","args":["journey","--tick","1","dissolve_seed"],"ok":true}
+{"t":1795717939,"cmd":"watch","args":["journey","dissolve_seed","--tick","1","--ticks","15","--chain","6","--lines","10"],"ok":true}
+{"t":1795717946,"cmd":"show","args":["ACD.EXE+273C0","--asm"],"ok":true}
+{"t":1795717953,"cmd":"show","args":["ACD.EXE+273F3","--asm"],"ok":true}
+{"t":1795717955,"cmd":"show","args":["ACD.EXE+274D6","--asm"],"ok":true}
+{"t":1795717955,"cmd":"show","args":["3276:4F1A","--texts"],"ok":false}
+{"t":1795717961,"cmd":"show","args":["3276:4F4D","--texts","1"],"ok":true}
+{"t":1795717961,"cmd":"show","args":["3276:4F74","--texts","1"],"ok":true}
+{"t":1795717961,"cmd":"show","args":["3276:4F61","--texts","1"],"ok":true}
+{"t":1795717961,"cmd":"show","args":["3276:4F1A","--texts","1"],"ok":true}
+{"t":1795717961,"cmd":"show","args":["3276:4F92","--texts","1"],"ok":true}
+{"t":1795717961,"cmd":"show","args":["3276:4FB2","--texts","1"],"ok":true}
+{"t":1795717961,"cmd":"show","args":["3276:4FD8","--texts","1"],"ok":true}
+{"t":1795717961,"cmd":"show","args":["3276:4FF6","--texts","1"],"ok":true}
+{"t":1795717989,"cmd":"show","args":["ACD.EXE+1775D","--asm"],"ok":true}
+{"t":1795717989,"cmd":"show","args":["message_box","--asm"],"ok":true,"sourced":3}
+{"t":1795717996,"cmd":"watch","args":["journey","ACD.EXE+44C88","--tick","12","--ticks","1","--chain","4","--lines","5"],"ok":true}
+{"t":1795717996,"cmd":"peek","args":["journey","--tick","11","ACD.EXE+44C88","ACD.EXE+46A36","ACD.EXE+3CA36","ACD.EXE+3CA2C","ACD.EXE+3CA26","clip_rect","--len","2"],"ok":true}
+{"t":1795718002,"cmd":"show","args":["ACD.EXE+09AF8","--asm"],"ok":true}
+{"t":1795718003,"cmd":"peek","args":["journey","--tick","11","clip_rect"],"ok":true}
+{"t":1795718005,"cmd":"show","args":["ACD.EXE+09AFC","--asm"],"ok":true}
+{"t":1795718008,"cmd":"peek","args":["journey","--tick","11","ACD.EXE+46A38","ACD.EXE+3CA36","ACD.EXE+3CA32","ACD.EXE+3CA34","--len","2"],"ok":true}
+{"t":1795718013,"cmd":"peek","args":["journey","--tick","11","ACD.EXE+3CA38","--len","2"],"ok":true}
+{"t":1795718102,"cmd":"compare","args":["journey","--transplant","1"],"ok":false,"session":"journey","end":"tick 16: the screen","stuck":true,"sourced":3}
+{"t":1795718183,"cmd":"compare","args":["journey","--transplant","1","--to","16"],"ok":false,"session":"journey","end":"tick 16: the screen","sourced":3}
+{"t":1795718236,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
+{"t":1795718247,"cmd":"compare","args":["questback","--transplant","1"],"ok":false,"session":"questback","end":"tick 47: the screen"}
+{"t":1795718254,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 19: the screen"}
+{"t":1795718268,"cmd":"compare","args":["questheart","--transplant","1"],"ok":false,"session":"questheart","end":"tick 34: the screen"}
+{"t":1795718279,"cmd":"compare","args":["questheartgive","--transplant","1"],"ok":false,"session":"questheartgive","end":"tick 59: the screen"}
+{"t":1795718296,"cmd":"compare","args":["questitem","--transplant","1"],"ok":false,"session":"questitem","end":"tick 27: the screen"}
+{"t":1795718302,"cmd":"compare","args":["questpiece","--transplant","1"],"ok":false,"session":"questpiece","end":"tick 10: the screen"}
+{"t":1795718310,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 52: the screen"}
+{"t":1795718324,"cmd":"trace","args":["questgive","--path"],"ok":true}
+{"t":1795718340,"cmd":"trace","args":["questgive","--path"],"ok":true}
+{"t":1795718346,"cmd":"trace","args":["questgive","--path"],"ok":true}
+{"t":1795718356,"cmd":"trace","args":["questgive","--path"],"ok":true}
+{"t":1795718411,"cmd":"compare","args":["questgive","--transplant","1"],"ok":true,"session":"questgive","end":"match"}
+{"t":1795718417,"cmd":"compare","args":["questback","--transplant","1"],"ok":false,"session":"questback","end":"tick 53: the screen"}
+{"t":1795718438,"cmd":"compare","args":["questheartgive","--transplant","1"],"ok":false,"session":"questheartgive","end":"tick 83: the screen"}
+{"t":1795718440,"cmd":"compare","args":["exit","--transplant","1"],"ok":false,"session":"exit","end":"tick 14: the screen"}
+{"t":1795718441,"cmd":"compare","args":["shopout","--transplant","1"],"ok":false,"session":"shopout","end":"tick 19: the screen"}
+{"t":1795718445,"cmd":"compare","args":["guildin","--transplant","1"],"ok":true,"session":"guildin","end":"match"}
+{"t":1795718453,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false,"session":"questpalace","end":"tick 12: the screen"}
+{"t":1795718459,"cmd":"show","args":["ACD.EXE+05E3E","--asm"],"ok":true}
+{"t":1795718462,"cmd":"show","args":["ACD.EXE+05E50","--asm"],"ok":true}
+{"t":1795718464,"cmd":"show","args":["ACD.EXE+05EDD","--asm"],"ok":true}
+{"t":1795718466,"cmd":"show","args":["ACD.EXE+05F29","--asm"],"ok":true}
+{"t":1795718479,"cmd":"watch","args":["questgive","MEM+A1000","--len","1","--tick","19","--ticks","1","--chain","7","--lines","12"],"ok":true}
+{"t":1795718483,"cmd":"show","args":["ACD.EXE+0429B","--asm"],"ok":true}
+{"t":1795718536,"cmd":"compare","args":["questgive","--transplant","1"],"ok":true,"session":"questgive","end":"match"}
+{"t":1795718542,"cmd":"compare","args":["questback","--transplant","1"],"ok":false,"session":"questback","end":"tick 47: the screen"}
+{"t":1795718554,"cmd":"compare","args":["questheartgive","--transplant","1"],"ok":false,"session":"questheartgive","end":"tick 59: the screen"}
+{"t":1795718556,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1795718558,"cmd":"compare","args":["shopout","--transplant","1"],"ok":true,"session":"shopout","end":"match"}
+{"t":1795718562,"cmd":"compare","args":["guildin","--transplant","1"],"ok":true,"session":"guildin","end":"match"}
+{"t":1795718575,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false,"session":"questpalace","end":"tick 23: the screen"}
+{"t":1795718583,"cmd":"trace","args":["questback","--path"],"ok":true}
+{"t":1795733506,"cmd":"compare","args":["questback","--transplant","1"],"ok":true,"session":"questback","end":"match"}
+{"t":1795733533,"cmd":"compare","args":["questheartgive","--transplant","1"],"ok":false,"session":"questheartgive","end":"tick 83: the screen"}
+{"t":1795733543,"cmd":"compare","args":["questgive","--transplant","1"],"ok":true,"session":"questgive","end":"match"}
+{"t":1795733561,"cmd":"compare","args":["questpiece","--transplant","1"],"ok":false,"session":"questpiece","end":"tick 10: the screen"}
+{"t":1795733561,"cmd":"trace","args":["questpiece","--path"],"ok":true}
+{"t":1795733562,"cmd":"peek","args":["questpiece","--tick","9","dissolve_seed"],"ok":true}
+{"t":1795733579,"cmd":"trace","args":["questpiece","--path"],"ok":true}
+{"t":1795733642,"cmd":"compare","args":["questpiece","--transplant","1"],"ok":true,"session":"questpiece","end":"match"}
+{"t":1795733647,"cmd":"compare","args":["questitem","--transplant","1"],"ok":true,"session":"questitem","end":"match"}
+{"t":1795733653,"cmd":"compare","args":["questheart","--transplant","1"],"ok":true,"session":"questheart","end":"match"}
+{"t":1795733675,"cmd":"compare","args":["questheartgive","--transplant","1"],"ok":false,"session":"questheartgive","end":"tick 83: the screen"}
+{"t":1795733683,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":true,"session":"questwhere","end":"match"}
+{"t":1795733688,"cmd":"compare","args":["pile","--transplant","1"],"ok":true,"session":"pile","end":"match"}
+{"t":1795733695,"cmd":"trace","args":["questheartgive","--path"],"ok":true}
+{"t":1795733746,"cmd":"compare","args":["questheartgive","--transplant","1"],"ok":true,"session":"questheartgive","end":"match"}
+{"t":1795733761,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false,"session":"questpalace","end":"tick 23: the screen"}
+{"t":1795733768,"cmd":"compare","args":["questno","--transplant","1"],"ok":true,"session":"questno","end":"match"}
+{"t":1795733774,"cmd":"compare","args":["queststep","--transplant","1"],"ok":true,"session":"queststep","end":"match"}
+{"t":1795733783,"cmd":"compare","args":["questgive","--transplant","1"],"ok":true,"session":"questgive","end":"match"}
+{"t":1795733796,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 52: the screen","stuck":true}
+{"t":1795733806,"cmd":"trace","args":["rumors","--path"],"ok":true}
+{"t":1795733856,"cmd":"compare","args":["rumors","--transplant","1","--to","52"],"ok":false,"session":"rumors","end":"tick 52: the screen"}
+{"t":1795733873,"cmd":"show","args":["ACD.EXE+1633F","--asm"],"ok":true}
+{"t":1795733928,"cmd":"compare","args":["rumors","--transplant","1"],"ok":false,"session":"rumors","end":"tick 56: the screen"}
+{"t":1795733976,"cmd":"compare","args":["rumors","--transplant","1","--to","56"],"ok":false,"session":"rumors","end":"tick 56: the screen"}
+{"t":1795733980,"cmd":"show","args":["ACD.EXE+2DF33","--asm"],"ok":true}
+{"t":1795733983,"cmd":"show","args":["ACD.EXE+2EAA3","--asm"],"ok":true}
+{"t":1795734066,"cmd":"show","args":["ACD.EXE+20069","--asm","--lines","80"],"ok":false}
+{"t":1795734068,"cmd":"show","args":["--help"],"ok":false}
+{"t":1795734069,"cmd":"show","args":["ACD.EXE+20069","--asm"],"ok":true}
+{"t":1795734123,"cmd":"compare","args":["rumors","--transplant","1"],"ok":true,"session":"rumors","end":"match"}
+{"t":1795734333,"cmd":"standalone","ok":true}
+{"t":1795734367,"cmd":"compare","args":["questweb","--transplant","1"],"ok":false,"session":"questweb","end":"tick 10: town.horizon.cloud_count","sourced":1}
+{"t":1795734378,"cmd":"compare","args":["questweb","--transplant","1"],"ok":false,"session":"questweb","end":"tick 10: town.horizon.cloud_count","sourced":1}
+{"t":1795734390,"cmd":"show","args":["ACD.EXE+05C26","--asm"],"ok":true}
+{"t":1795734401,"cmd":"peek","args":["questweb","ACD.EXE+44A32","--tick","9","--len","2"],"ok":true}
+{"t":1795734402,"cmd":"peek","args":["questweb","ACD.EXE+449AA","--tick","9","--len","64"],"ok":true}
+{"t":1795734411,"cmd":"watch","args":["questweb","ACD.EXE+449AA","--len","64","--tick","10","--ticks","1","--limit","80"],"ok":true}
+{"t":1795734419,"cmd":"watch","args":["questweb","ACD.EXE+449AA","--len","64","--tick","10","--ticks","1","--limit","2000"],"ok":true}
+{"t":1795734428,"cmd":"watch","args":["questweb","ACD.EXE+449AA","--len","64","--tick","10","--ticks","1","--limit","2000"],"ok":true}
+{"t":1795734439,"cmd":"show","args":["ACD.EXE+07428","--asm"],"ok":true}
+{"t":1795734442,"cmd":"show","args":["ACD.EXE+0742C","--asm"],"ok":true}
+{"t":1795734456,"cmd":"show","args":["ACD.EXE+232FA","--asm"],"ok":true}
+{"t":1795734470,"cmd":"show","args":["ACD.EXE+231F9","--asm"],"ok":true}
+{"t":1795734525,"cmd":"compare","args":["questweb","--transplant","1"],"ok":true,"session":"questweb","end":"match"}
+{"t":1795734545,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false,"session":"questpalace","end":"tick 27: the screen"}
+{"t":1795734551,"cmd":"compare","args":["questgrove","--transplant","1"],"ok":true,"session":"questgrove","end":"match"}
+{"t":1795734570,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false,"session":"questpalace","end":"tick 27: the screen"}
+{"t":1795734570,"cmd":"peek","args":["questpalace","horizon_cloud_count","--tick","27"],"ok":true}
+{"t":1795734570,"cmd":"peek","args":["questpalace","horizon_terrain_count","--tick","27"],"ok":true}
+{"t":1795734600,"cmd":"show","args":["ACD.EXE+22C81","--asm"],"ok":true}
+{"t":1795734607,"cmd":"peek","args":["questpalace","ACD.EXE+3F689","--len","2","--tick","26"],"ok":true}
+{"t":1795734609,"cmd":"peek","args":["questpalace","ACD.EXE+486FE","--len","2","--tick","26"],"ok":true}
+{"t":1795734610,"cmd":"peek","args":["questpalace","ACD.EXE+3F689","--len","2","--tick","27"],"ok":true}
+{"t":1795734610,"cmd":"peek","args":["questpalace","ACD.EXE+486FE","--len","2","--tick","27"],"ok":true}
+{"t":1795734637,"cmd":"watch","args":["questpalace","ACD.EXE+3F689","--len","2","--tick","2","--ticks","26"],"ok":true}
+{"t":1795734735,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false}
+{"t":1795734738,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":false}
+{"t":1795734740,"cmd":"record","args":["questpalace"],"ok":true}
+{"t":1795734751,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":true,"session":"questpalace","end":"match"}
+{"t":1795734804,"cmd":"standalone","ok":true}
+{"t":1795735764,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795735777,"cmd":"work","args":["--lines","20"],"ok":true}
+{"t":1795735787,"cmd":"compare","args":["questgrove","--lockstep"],"ok":false,"session":"questgrove","end":"census: 1 things differ"}
+{"t":1795735789,"cmd":"peek","args":["questgrove","horizon_terrain_count","--tick","45"],"ok":true}
+{"t":1795735792,"cmd":"peek","args":["questgrove","horizon_cloud_count","--tick","45"],"ok":true}
+{"t":1795735795,"cmd":"watch","args":["questgrove","horizon_cloud_count","--tick","46","--ticks","1"],"ok":true}
+{"t":1795735811,"cmd":"watch","args":["questgrove","horizon_cloud_count","--tick","40","--ticks","12"],"ok":true}
+{"t":1795735833,"cmd":"watch","args":["questgrove","light_step","--tick","44","--ticks","6"],"ok":true}
+{"t":1795735836,"cmd":"peek","args":["questgrove","time_of_day","--tick","45"],"ok":true}
+{"t":1795735836,"cmd":"peek","args":["questgrove","time_of_day","--tick","46"],"ok":true}
+{"t":1795735837,"cmd":"peek","args":["questgrove","time_of_day","--tick","47"],"ok":true}
+{"t":1795735837,"cmd":"peek","args":["questgrove","time_of_day","--tick","48"],"ok":true}
+{"t":1795735852,"cmd":"peek","args":["questgrove","world_flags","--tick","44"],"ok":true}
+{"t":1795735855,"cmd":"peek","args":["questgrove","world_flags","--tick","45"],"ok":true}
+{"t":1795735855,"cmd":"peek","args":["questgrove","world_flags","--tick","46"],"ok":true}
+{"t":1795735856,"cmd":"peek","args":["questgrove","world_flags","--tick","47"],"ok":true}
+{"t":1795735856,"cmd":"peek","args":["questgrove","world_flags","--tick","48"],"ok":true}
+{"t":1795735877,"cmd":"watch","args":["questgrove","ACD.EXE+3FCB9","--len","1","--tick","2","--ticks","46"],"ok":true}
+{"t":1795735890,"cmd":"watch","args":["questgrove","horizon_cloud_count","--tick","2","--ticks","46"],"ok":true}
+{"t":1795735897,"cmd":"show","args":["ACD.EXE+0027A","--asm"],"ok":true}
+{"t":1795735947,"cmd":"compare","args":["questgrove","--lockstep"],"ok":true,"session":"questgrove","end":"census: 0 things differ"}
+{"t":1795735953,"cmd":"compare","args":["questweb","--lockstep"],"ok":true,"session":"questweb","end":"census: 0 things differ"}
+{"t":1795736891,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795736895,"cmd":"work","args":["--lines","20"],"ok":true}
+{"t":1795736902,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's pictures between ticks differ at 16 ticks of 11 sessions, first at journey's tick 16 (its 1st of 124 isn't among the original's from its 1st of 135 on)","end":"the port's pictures between ticks differ at 16 ticks of 11 sessions, first at journey's tick 16 (its 1st of 124 isn't among the original's from its 1st of 135 on): 151 commands over 5 h 18 min (compare 56, code 34, sources 0, files 0, runs 53); bugs of the original met: none"}

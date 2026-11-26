@@ -1154,6 +1154,18 @@
       "type": "u8"
     },
     {
+      "field": "town.horizon.cloud_count",
+      "offset": 261516,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.sky_dither",
+      "offset": 259721,
+      "size": 2,
+      "type": "u16"
+    },
+    {
       "field": "list.rows",
       "offset": 265105,
       "size": 8,
