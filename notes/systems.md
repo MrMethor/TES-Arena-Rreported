@@ -1198,10 +1198,33 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - world_loop's entry keeps it around the level's tasks (`+0A28D`, `+0A2A0`); a game loaded in the game calls
   view_clip itself (`savegame_read`'s `+0AA4B`), its level's interface leaves the screen's clip, and world_loop is
   entered again in the same tick, keeping that.
-- The port's boxes still choose their clip by their call (`boxed_message`, `boxed_message_over_view`), which
-  matches the sessions; the save's and the load's "Kindly waiteth" (`Drawn::Message`) is centred in `clip`.
-  `clip_rect` itself is carried at a transplant, not compared: the services' and screens' own clips aren't modelled.
+- The port's boxes from the world's pass (`boxed_message_over_view`: a keeper's, a ruler's, a talk's, a pile's and a
+  body's, the main quest's item found) are centred in `clip` as the command keys have it (`clip_now`); a service's
+  set-up's and the screens' (`boxed_message`) on the screen's; the world map's (`world_map_box`) on the screen's in
+  DS:102C's font, `parch.cif`'s tiles and colour EEh. The save's and the load's "Kindly waiteth" (`Drawn::Message`)
+  is centred in `clip`. `clip_rect` itself is carried at a transplant, not compared: the services' and screens' own
+  clips aren't modelled.
 - interface_redraw also leaves DS:102C's font current (`+04E72`).
 - The view's clip left kept after an exit changes nothing the game does: the clip's other readers are drawing (the
   pointer taken off below it, `+2F338`) or run under the view's clip (move_player's zones `+285DC`, a place spell's
   floor pick `+28DC5`). Only where a box is centred differs: a drawing slip, not registered (the first rule).
+
+## The pictures between ticks (2026-11-26; Rrecreate D229: the census counts them)
+
+What made the port's pictures between ticks differ from the original's, and what each now does:
+
+- A wilderness's town gate (`+0429B`, walls 6 and 7) clears the view's rectangle in the buffer (`+04EFD`) and
+  copies the buffer (`+0946A`) before the town is made: `Drawn::Clear` and `Copied`.
+- The world map closed by a journey from a dungeon clears the buffer and copies it before the palette (`Cleared`,
+  `Copied`, then `Palette`).
+- A place left (`level_left`) fades out first, then clears the view and copies: the reverse order broke `exit`,
+  `shopout` and `questpalace`.
+- The destination's message on the province map (`+273F3` for a town the player is outside of) is the whole text:
+  its kind, name and province (3276:4F4D, 4F61 or 4F74 by the place), the date, the days by the weather, the
+  distance and the arrival's date (3276:4F1A to 4FF6), in DS:102C's font on the screen (`journey`).
+- When the world's pass goes on after the poll, its compass (`+04957`) is drawn into the buffer where its record
+  comes among the pass's, not before them.
+- A template run by a code's handler (`+2EA61`, `%oth`) is filtered and squeezed, not broken into lines: `+1BCB4`
+  breaks only at its first depth (`+1BE0B`), so the outer text breaks the whole (a job's text in a rumor).
+- A rumor of work (`+20069`) leaves the nearest job offered's cell in DS:8A52 and 8A54 (`%di`) and its record in
+  DS:0F72 (`+200B2`), which `%ds` reads through `+2EAA3` (`rumors`).
