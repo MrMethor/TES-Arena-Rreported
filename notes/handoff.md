@@ -93,12 +93,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   rolls, monsters, services (the blessing, drinks), the wilderness, jobs, artefacts and the main quest; the leads it
   gives for the code to confirm are marked in its digest (the spellmaker's cost, the blessing, drinks, the quest's
   items). `rrc` prints its lines where they match.
-- Next: the other frame items (`rrc status --all`: questpalace, questweb, savetown, store, questwhere, ...), then
-  the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS
-  list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the pile's names (`+24482`), `%ds` in
-  rumors (`+2DF33`: its job record from `+2EAA3`'s other source). By the frames: the editor's cursor at a question's
-  first tick (potion's 32, room's 23: `text_blink`'s 823 polls) and the town's light (jobdone's tick 26). Not looked
-  at: `+1730C` in a building fills DS:902E's 16 KB with 15h after the box (what reads it).
+- Then (2026-11-26, later): Rrecreate D229, the census counts the pictures between ticks (`pictures` in `rrc work`);
+  the drawing clip modelled (`clip`, `clip_kept`: `notes/systems.md`, "The drawing clip"; `savetown`, `savewild`,
+  `questwhere`, `whereis` match whole); the pictures between ticks of 11 sessions made the original's (`notes/systems.md`,
+  "The pictures between ticks": a gate's clear, the world map's end from a dungeon, the destination's message, the
+  compass among the pass's records, nested templates unbroken, a work rumor's `%ds` and `%di`); the horizon's EMS
+  room (`horizon_cloud_count` mapped: the clouds that don't fit are skipped) and the sky's dither the original holds
+  (`sky_dither_file`, DS:3C89, mapped): `questweb` and `questpalace` match whole (`notes/view.md`).
+- Next: the frame items left (`rrc status --all`: questgrovepiece in lockstep, the store's), then the work list's
+  top (`rrc work`): a load's rest (`+2631B`), the EMS list let go by a journey (`+244C9`), the digital driver's load
+  (`+2FD54`). By the frames: the editor's cursor at a question's first tick (potion's 32, room's 23:
+  `text_blink`'s 823 polls) and the town's light (jobdone's tick 26). Not looked at: `+1730C` in a building fills
+  DS:902E's 16 KB with 15h after the box (what reads it).
 - The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is
   `arena.exe` alone (Rrecreate D226, the person's): it finds the game, unpacks ACD.EXE itself and starts from
   power-on by `standalone.json`, which `rrc standalone` writes again whenever the mapping changes (`rrc check`
