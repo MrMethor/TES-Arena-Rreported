@@ -84,7 +84,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   lockstep gives the original's mapped state before each pass; at tick 15 (the stairs' pass) the scene's
   `view_camera` already has the place after the stairs. Read how the lockstep gives the state and what of the
   presentation's own it keeps (D124), before changing the port for it.
-- Next: the other frame items (`rrc status --all`: questno, questpalace, questweb, questgive's tick 67, ...), then
+- Then (2026-11-26): the vision's screen after it (the screen its last cinematic kept, read back: `shown_in_pass`;
+  quirk `first_vision_part_level_one`), the keeper's quest boxes over the view, and DS:137F mapped
+  (`town.service`): `vision`, `questno`, `queststep` match whole; frames differ in 8 sessions (questgrovepiece,
+  questwhere, store, questpalace, questweb, savetown, savewild, whereis).
+- A new outside source (the person's, 2026-11-26): Jwlar's video essay "TES I: Arena - A Complete Retrospective"
+  (`sources.toml` `jwlar-retrospective`, its digest `notes/sources/jwlar-retrospective.md`): versions and patches, the
+  rolls, monsters, services (the blessing, drinks), the wilderness, jobs, artefacts and the main quest; the leads it
+  gives for the code to confirm are marked in its digest (the spellmaker's cost, the blessing, drinks, the quest's
+  items). `rrc` prints its lines where they match.
+- Next: the other frame items (`rrc status --all`: questpalace, questweb, savetown, store, questwhere, ...), then
   the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS
   list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the pile's names (`+24482`), `%ds` in
   rumors (`+2DF33`: its job record from `+2EAA3`'s other source). By the frames: the editor's cursor at a question's

@@ -102,6 +102,38 @@ trust = "ArenaToolBox, ArenaSuite, bsa_f-ex and the save editors: downloads, not
 provenance = "agent"
 
 [[source]]
+name = "jwlar-retrospective"
+kind = "other"
+at = "https://www.youtube.com/watch?v=Ese1L24QlDk"
+covers = [
+    "history",
+    "versions",
+    "patches",
+    "copy-protection",
+    "combat",
+    "rolls",
+    "monsters",
+    "magic",
+    "spellmaker",
+    "thievery",
+    "lockpicking",
+    "services",
+    "blessing",
+    "drinks",
+    "holidays",
+    "wilderness",
+    "quests",
+    "jobs",
+    "artefacts",
+    "main-quest",
+    "sound",
+    "frames",
+    "mods",
+]
+trust = "a player's video essay and its script (the person's, 2026-11-26), citing the manual, the Codex Scientia, UESP and interviews: rules and numbers as players saw them, each bug a candidate quirk, all confirmed by the code and a run"
+provenance = "agent"
+
+[[source]]
 name = "okumura-lzss"
 kind = "compression"
 at = "https://okumuralab.org/~okumura/compression/"
