@@ -2247,7 +2247,7 @@ impl Arena {
 impl Arena {
     /// The clock and what its events see.
     fn calendar(&mut self) -> Calendar<'_> {
-        let service_open = self.tavern.is_some() || self.store.is_some() || self.temple.is_some() || self.guild.is_some();
+        let service_open = self.town.service != places::NO_SERVICE;
         Calendar {
             clock: &mut self.clock,
             player: &mut self.player,
@@ -4505,7 +4505,14 @@ impl Screen {
         // into the buffer and copied, then a key or a button; nothing takes it off). A message box (`+1730C`) taken off
         // in the pass: drawn, dissolved in and copied, taken off, dissolved out and copied.
         if let Some(r) = message_box(after) {
-            self.records(&after[r], frame);
+            self.records(&after[r.clone()], frame);
+            // The main quest's favour asked at a keeper clicked (`+1F692`, after the compass): its pages' message
+            // boxes, then its choice drawn into the buffer, where the pass stops before the interface, the pointer and
+            // the view's copy; the screen keeps the last box's copy until the choice's poll.
+            if scene.modal == Modal::Quest {
+                self.records(&after[r.end..], frame);
+                return;
+            }
         } else if !scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::TextBoxEnd)) {
             let mut boxed = false;
             for d in scene.drawn {

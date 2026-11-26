@@ -295,6 +295,10 @@ field = "town.entered"
 at = "place_entered"
 
 [[map]]
+field = "town.service"
+at = "service_kind"
+
+[[map]]
 field = "town.climate_row"
 at = "climate_row"
 

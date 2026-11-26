@@ -378,6 +378,7 @@ impl Arena {
     /// drawn into the buffer at the mouse, the buffer copied and the pointer taken off (`+077EC`, `+09466`, `+0541E`),
     /// and MENU OPTIONS in `choice_box`, to its poll. True when it waits.
     fn equipment_menu(&mut self, tick: &Tick) -> bool {
+        self.town.service = EQUIPMENT;
         self.store = Some(Store { kind: EQUIPMENT, ..Default::default() });
         if self.counts.enemies != 0 {
             // +20DDD to +20E46: no screen kept, yet `+16DF3` puts back the one an earlier screen kept (the file DS:BA3D).
@@ -1043,6 +1044,7 @@ impl Arena {
     /// `+20E46`: the stock written back (`+20E66`: not ported yet), DS:137F and DS:13C9 FFh, the clip and the screen
     /// as they were (`+16DF3`: the presentation's) and the interface drawn again (DS:0D39 | 80h).
     fn store_closed(&mut self) {
+        self.town.service = crate::places::NO_SERVICE;
         // +20E66: the stock's file: the minute, the armour's count and records, the weapons' count and records.
         if let Some(s) = &self.store {
             let (eq, re) = stock_names(s.seed, self.games.number);

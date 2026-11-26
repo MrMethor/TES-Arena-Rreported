@@ -212,7 +212,7 @@ impl Arena {
         let inside = self.level.location_kind == 4;
         if self.location.province != province {
             if !inside {
-                self.quest_told(tick, 0x519);
+                self.quest_told(tick, 0x519, after);
             }
             return false;
         }
@@ -221,7 +221,7 @@ impl Arena {
         if city != here {
             if !inside {
                 let key = if self.place_told() { 0x51A } else { 0x519 };
-                self.quest_told(tick, key);
+                self.quest_told(tick, key, after);
             }
             return false;
         }
@@ -246,7 +246,7 @@ impl Arena {
         }
         if !inside {
             let key = if self.place_told() { 0x51B + u16::from(pieces) } else { 0x519 };
-            self.quest_told(tick, key);
+            self.quest_told(tick, key, after);
         }
         false
     }
@@ -259,9 +259,26 @@ impl Arena {
 
     /// `+1F14B`: DS:137E 0, the key in `minute_timers`' word at +2, DS:101C 0, its text (`+1BCB4` with AX 0: a
     /// variant drawn, its codes) in a message box.
-    fn quest_told(&mut self, tick: &Tick, key: u16) {
+    /// `+1BCB4`'s box takes DS:1036's tiles and, while a service's screen runs (DS:137F not FFh), DS:102C's font
+    /// (`+1BDDE`); else it keeps the current one.
+    fn quest_told(&mut self, tick: &Tick, key: u16, after: After) {
         let text = self.quest_text(tick, key);
-        self.boxed_message(tick, text, LOOK);
+        let look = if self.town.service != crate::places::NO_SERVICE {
+            (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60)
+        } else {
+            LOOK
+        };
+        self.quest_box(tick, text, after, look);
+    }
+
+    /// A message box of the step (`+1730C`), centred in the clip: at a keeper clicked in the world's pass
+    /// (`+1F692`), the view's; else the screen's.
+    fn quest_box(&mut self, tick: &Tick, text: Vec<u8>, after: After, look: (u32, crate::interface::Tiles, u8)) {
+        if after == After::Keeper {
+            self.boxed_message_over_view(tick, text, look);
+        } else {
+            self.boxed_message(tick, text, look);
+        }
     }
 
     /// `+1BCB4`'s text of a template: its key in `minute_timers`' word at +2, a variant drawn, its codes filled, its
@@ -289,7 +306,7 @@ impl Arena {
         if self.quest_byte(ITEM_BROUGHT) != 0 {
             if self.quest_byte(FAVOUR_ASKED) != 0 {
                 if !keeper {
-                    self.nothing_further(tick);
+                    self.nothing_further(tick, after);
                 }
                 return false;
             }
@@ -298,7 +315,7 @@ impl Arena {
             self.mark_quest_dungeon(province, 2);
             self.set_quest_byte(FAVOUR_ASKED, 1);
             self.set_quest_byte(ITEM_CLEARED, 0);
-            self.quest_told(tick, base + 4);
+            self.quest_told(tick, base + 4, after);
             self.quest_logbook(tick, LOG_PIECE + u16::from(pieces));
             return false;
         }
@@ -306,9 +323,9 @@ impl Arena {
             if self.quest_byte(FAVOUR_TAKEN) != 0 {
                 // Set out and back without the item: +5 (the favour not done).
                 if self.quest_byte(SET_OUT) != 0 {
-                    self.quest_told(tick, base + 5);
+                    self.quest_told(tick, base + 5, after);
                 } else if !keeper {
-                    self.nothing_further(tick);
+                    self.nothing_further(tick, after);
                 }
                 return false;
             }
@@ -318,8 +335,8 @@ impl Arena {
     }
 
     /// "I have nothing further..." (DS:80C9) in a message box (`+1730C`).
-    fn nothing_further(&mut self, tick: &Tick) {
-        self.boxed_message(tick, crate::choice::text(NOTHING_FURTHER), LOOK);
+    fn nothing_further(&mut self, tick: &Tick, after: After) {
+        self.quest_box(tick, crate::choice::text(NOTHING_FURTHER), after, LOOK);
     }
 
     /// `+1F0C5` (or `+1F08D`'s asked again): the template `key`'s text (`+1BCB4` with AX 2), `+1F1A3`: its pages
@@ -330,7 +347,7 @@ impl Arena {
         let mut pages = pages(&text);
         let last = pages.pop().unwrap_or_default();
         for page in pages {
-            self.boxed_message(tick, page, LOOK);
+            self.quest_box(tick, page, after, LOOK);
         }
         let mut choice =
             ChoiceBox::in_program(0, YES_NO_LETTERS, YES_NO_OPTIONS, CLIP, crate::interface::MARBLE);
@@ -385,12 +402,12 @@ impl Arena {
             self.quest_logbook(tick, LOG_FAVOUR + u16::from(pieces));
             self.set_quest_byte(FAVOUR_TAKEN, 1);
             self.set_quest_byte(PLACE_KNOWN, 1);
-            self.quest_told(tick, asked.base + 1);
+            self.quest_told(tick, asked.base + 1, asked.after);
             let province = rrc_runtime::original::program().bytes(PROVINCES + u32::from(pieces), 1)[0];
             self.mark_quest_dungeon(province, 3);
         } else {
             self.set_quest_byte(FAVOUR_TAKEN, 0);
-            self.quest_told(tick, asked.base + 2);
+            self.quest_told(tick, asked.base + 2, asked.after);
         }
         self.quest_after(tick, asked.after)
     }

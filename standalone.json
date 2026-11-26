@@ -1088,6 +1088,12 @@
       "type": "u8"
     },
     {
+      "field": "town.service",
+      "offset": 249215,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "town.climate_row",
       "offset": 247720,
       "size": 2,

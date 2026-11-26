@@ -11,6 +11,8 @@ use crate::choice::ChoiceBox;
 use crate::status::{Arg, sprintf};
 use crate::{Arena, unported};
 
+/// DS:137F while the temple's screen runs.
+const TEMPLE_SERVICE: u8 = 5;
 /// MENU OPTIONS (DS:7554), its letters (DS:7565, "BCHE") and its options (DS:756A).
 const MENU_TITLE: u16 = 0x7554;
 const MENU_LETTERS: u16 = 0x7565;
@@ -67,6 +69,8 @@ impl Arena {
     /// `temple_menu` (+1DB98): the screen kept (`+16DD6`), the set-up (`+1DF9F`), then MENU OPTIONS. True when it
     /// waits.
     pub(crate) fn temple_menu(&mut self, tick: &Tick) -> bool {
+        // +1DB9C, and its set-up's +1DF9F: DS:137F 5.
+        self.town.service = TEMPLE_SERVICE;
         self.temple = Some(Temple::default());
         self.screen_kept();
         // +1DFA4: the screen (menuscrn.img) and the temple's name ("%tem", `+2DA2A`) over it.
@@ -328,6 +332,7 @@ impl Arena {
     /// `+1DBEE`: DS:137F FFh, the screen as it was (`+16DF3`, the presentation's), the interface drawn again, DS:13C9
     /// FFh.
     fn temple_closed(&mut self) {
+        self.town.service = crate::places::NO_SERVICE;
         self.temple = None;
         self.screen_back();
     }

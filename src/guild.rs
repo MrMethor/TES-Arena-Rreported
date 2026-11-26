@@ -193,8 +193,11 @@ impl Arena {
     /// (`+16DD6`), the set-up (`+1C679`), then MENU OPTIONS. True when it waits.
     pub(crate) fn guild_menu(&mut self, tick: &Tick) -> bool {
         if self.counts.enemies != 0 {
+            // +1C129: +1C131's DS:137F FFh (its stock's file and the screen not ported on this way).
+            self.town.service = crate::places::NO_SERVICE;
             return false;
         }
+        self.town.service = GUILD;
         self.guild = Some(Guild { caster: self.player.record.class & 0x20 != 0, ..Guild::default() });
         self.screen_kept();
         // +1C679: the screen (menuscrn.img) and the guild's name (DS:6F11, "Mages Guild") over it.
@@ -926,6 +929,7 @@ impl Arena {
     /// `+1C131`: DS:137F FFh, the stock written back (`+1C16D`), DS:13C9 FFh, the screen as it was
     /// (`+16DF3`, the presentation's) and the interface drawn again.
     fn guild_closed(&mut self) {
+        self.town.service = crate::places::NO_SERVICE;
         // +1C16D: the stock's file: the minute (DS:05CC), the count, the records.
         if let Some(g) = self.guild.take() {
             let mut file = self.clock.minutes.to_le_bytes().to_vec();

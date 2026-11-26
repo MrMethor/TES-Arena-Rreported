@@ -56,7 +56,7 @@ pub struct Calendar<'a> {
     pub status_due: &'a mut bool,
     /// The levels the minute's level check gained (the level-up's, `Arena::level_gained`).
     pub levels_gained: &'a mut u8,
-    /// DS:137F not FFh: a service's screen runs (a tavern's, a store's, a temple's, a mages' guild's).
+    /// DS:137F not FFh: a service's door entered by day or its screen running (`places::Town::service`).
     pub service_open: bool,
 }
 

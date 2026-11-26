@@ -105,6 +105,11 @@ pub struct Town {
     /// DS:191F: a building's greeting due (the command keys show it, `+04903`).
     #[serde(default)]
     pub greeting: u8,
+    /// DS:137F: the service whose door was entered by day or whose screen runs (4 a tavern, 5 a temple, 6 an
+    /// equipment store, 7 a mages' guild, 1 a palace), FFh none: `+168F8` sets it at the door, each service's menu
+    /// again, its close FFh.
+    #[serde(default = "no_service")]
+    pub service: u8,
     /// DS:430F: the town's song plays (`+22E00` sets it; the music outdoors waits for its end).
     #[serde(default)]
     pub song_on: u8,
@@ -132,6 +137,13 @@ pub struct TownLists {
     pub palace_door: u16,
 }
 
+/// DS:137F with no service.
+pub const NO_SERVICE: u8 = 0xFF;
+
+fn no_service() -> u8 {
+    NO_SERVICE
+}
+
 impl Default for Town {
     fn default() -> Self {
         Town {
@@ -154,6 +166,7 @@ impl Default for Town {
             interior: vec![0; 13],
             door: 0,
             greeting: 0,
+            service: NO_SERVICE,
             song_on: 0,
             light_step: 0,
             lists: TownLists::default(),
@@ -554,19 +567,22 @@ impl Arena {
         self.building_entered();
     }
 
-    /// `+168F8` (`+050A9` for kinds but 2 and 3): closed on the kind's holiday (`+1638A`: today one of DS:33AD's days,
-    /// its entry at DS:3353 the kind, with its next byte 0); kinds 1, 5, 6 and 7 open by day (`time_of_day` 100h to
-    /// 2FFh); the others always.
-    fn open_now(&self, kind: u8) -> bool {
+    /// `+168F8` (`+050A9` for kinds but 2 and 3): DS:137F the kind; closed on the kind's holiday (`+1638A`: today one
+    /// of DS:33AD's days, its entry at DS:3353 the kind, with its next byte 0), DS:137F FFh; kinds 1, 5, 6 and 7 open
+    /// by day (`time_of_day` 100h to 2FFh), DS:137F kept (closed by night too); the others always, DS:137F FFh.
+    fn open_now(&mut self, kind: u8) -> bool {
+        self.town.service = kind;
         if let Some(holiday) = holiday(self.clock.minutes) {
             let entry = program().bytes(DS + 0x3353 + 6 * u32::from(holiday), 2);
             if entry[0] == kind && entry[1] == 0 {
+                self.town.service = NO_SERVICE;
                 return false;
             }
         }
         if matches!(kind, 1 | 5 | 6 | 7) {
             return (0x100..0x300).contains(&self.clock.time_of_day);
         }
+        self.town.service = NO_SERVICE;
         true
     }
 

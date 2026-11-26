@@ -11,6 +11,8 @@ use crate::choice::ChoiceBox;
 use crate::jobs::{TAVERN_JOB, state};
 use crate::{Arena, unported};
 
+/// DS:137F while the tavern's screen runs (`+1D280`, and its set-up's `+1D95E`).
+const TAVERN_SERVICE: u8 = 4;
 /// MENU OPTIONS (DS:723C), its letters (DS:724D, "BGSRE") and its options (DS:7253); with a room had (DS:72B8,
 /// "BRE"; DS:72BC).
 const MENU_TITLE: u16 = 0x723C;
@@ -164,7 +166,10 @@ impl Arena {
     /// (`+1D9F1`), the screen kept (`+16DD6`), the set-up (`+1D952`) with its jobs, to the offer's or the menu's wait.
     /// True when it waits.
     pub(crate) fn tavern_menu(&mut self, tick: &Tick) -> bool {
+        self.town.service = TAVERN_SERVICE;
         if self.counts.enemies != 0 {
+            // +1D312: DS:137F FFh (the room's file and the screen not ported on this way).
+            self.town.service = crate::places::NO_SERVICE;
             return false;
         }
         self.rooms_cleared();
@@ -679,6 +684,7 @@ impl Arena {
     /// `+1D312`: the room's file written or deleted (`+1D3D1`, not ported), DS:137F FFh, the screen as it was
     /// (`+16DF3`, the presentation's) and the interface drawn again. True (closed).
     fn tavern_closed(&mut self) -> bool {
+        self.town.service = crate::places::NO_SERVICE;
         self.tavern = None;
         self.screen_back();
         true

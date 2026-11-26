@@ -1016,3 +1016,69 @@
 {"t":1795702407,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795702434,"cmd":"work","args":["--lines","30"],"ok":true}
 {"t":1795702440,"cmd":"work","args":["done","--bugs","first_vision_part_level_one"],"ok":true,"session":"the port's frame differs at 102 ticks of 11 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 102 ticks of 11 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 4 commands over 18 min (compare 1, code 0, sources 0, files 0, runs 0); bugs of the original met: first_vision_part_level_one"}
+{"t":1795702462,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 25: the screen"}
+{"t":1795702518,"cmd":"work","args":["take","the port's frame differs at 64 ticks of 10 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","--question","why questno's tick 25 shows the view's pointer where the original's doesn't","--route","the keeper's favour choice (+1F692 from command keys) stops the pass before the pointer and the view's copy, as a citizen's talk","--other","take the pointer off with the message box's records"],"ok":true,"sourced":2}
+{"t":1795702558,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 25: the screen"}
+{"t":1795702572,"cmd":"compare","args":["queststep","--transplant","1"],"ok":false,"session":"queststep","end":"tick 25: the screen"}
+{"t":1795702590,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 25: the screen","stuck":true}
+{"t":1795702599,"cmd":"frame","args":["questno","--tick","25","--screen"],"ok":true}
+{"t":1795702599,"cmd":"frame","args":["questno","--tick","24","--screen"],"ok":true}
+{"t":1795702659,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 25: the screen"}
+{"t":1795702674,"cmd":"compare","args":["queststep","--transplant","1"],"ok":false,"session":"queststep","end":"tick 25: the screen"}
+{"t":1795702724,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 25: the screen"}
+{"t":1795702797,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 25: the screen"}
+{"t":1795702842,"cmd":"peek","args":["questno","ACD.EXE+40B8E","--tick","1"],"ok":true}
+{"t":1795702844,"cmd":"peek","args":["questno","ACD.EXE+40B8E","--tick","24"],"ok":true}
+{"t":1795702844,"cmd":"peek","args":["questno","ACD.EXE+40B8E","--tick","25"],"ok":true}
+{"t":1795702847,"cmd":"peek","args":["questno","--tick","1","ACD.EXE+4058E"],"ok":true}
+{"t":1795702849,"cmd":"peek","args":["questno","--tick","23","ACD.EXE+4058E"],"ok":true}
+{"t":1795702850,"cmd":"peek","args":["questno","--tick","24","ACD.EXE+4058E"],"ok":true}
+{"t":1795702850,"cmd":"peek","args":["questno","--tick","25","ACD.EXE+4058E"],"ok":true}
+{"t":1795702889,"cmd":"trace","args":["questno","--path"],"ok":true}
+{"t":1795702941,"cmd":"trace","args":["guildin","--path"],"ok":true}
+{"t":1795702949,"cmd":"trace","args":["guildin","--path"],"ok":true}
+{"t":1795702965,"cmd":"trace","args":["questno","--path"],"ok":true}
+{"t":1795702975,"cmd":"trace","args":["questno","--path"],"ok":true}
+{"t":1795702987,"cmd":"trace","args":["questno","--path"],"ok":true}
+{"t":1795703059,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 26: the screen"}
+{"t":1795703065,"cmd":"compare","args":["queststep","--transplant","1"],"ok":false,"session":"queststep","end":"tick 26: the screen"}
+{"t":1795703118,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 27: the screen"}
+{"t":1795703132,"cmd":"compare","args":["queststep","--transplant","1"],"ok":false,"session":"queststep","end":"tick 29: the screen"}
+{"t":1795703141,"cmd":"trace","args":["questno","--path"],"ok":true}
+{"t":1795703151,"cmd":"show","args":["ACD.EXE+1F0C5","--asm"],"ok":true}
+{"t":1795703151,"cmd":"show","args":["ACD.EXE+1F14B","--asm"],"ok":true}
+{"t":1795703154,"cmd":"show","args":["ACD.EXE+1BCB4","--asm"],"ok":true}
+{"t":1795703156,"cmd":"show","args":["ACD.EXE+1BCB4","--asm"],"ok":true}
+{"t":1795703182,"cmd":"peek","args":["questno","--tick","24","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795703183,"cmd":"peek","args":["questno","--tick","25","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795703183,"cmd":"peek","args":["questno","--tick","26","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795703185,"cmd":"peek","args":["questno","--tick","27","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795708591,"cmd":"compare","args":["questno","--transplant","1"],"ok":false,"session":"questno","end":"tick 27: the screen"}
+{"t":1795708605,"cmd":"compare","args":["queststep","--transplant","1"],"ok":false,"session":"queststep","end":"tick 29: the screen"}
+{"t":1795708611,"cmd":"trace","args":["questno","--path"],"ok":true}
+{"t":1795708619,"cmd":"trace","args":["questno","--path"],"ok":true}
+{"t":1795708627,"cmd":"peek","args":["questno","--tick","1","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795708627,"cmd":"peek","args":["questno","--tick","10","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795708629,"cmd":"peek","args":["questno","--tick","20","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795708630,"cmd":"peek","args":["questno","--tick","23","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795708632,"cmd":"peek","args":["guildin","--tick","81","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795708646,"cmd":"watch","args":["guildin","ACD.EXE+3CD7F","--len","1","--chain","6"],"ok":true}
+{"t":1795708648,"cmd":"show","args":["ACD.EXE+168F8","--asm"],"ok":true}
+{"t":1795708683,"cmd":"peek","args":["cell","--tick","1","ACD.EXE+3CD7F","--len","1"],"ok":true}
+{"t":1795708705,"cmd":"watch","args":["tavern","ACD.EXE+3CD7F","--len","1","--chain","4"],"ok":true}
+{"t":1795708712,"cmd":"watch","args":["temple","ACD.EXE+3CD7F","--len","1","--chain","4"],"ok":true}
+{"t":1795708720,"cmd":"watch","args":["store","ACD.EXE+3CD7F","--len","1","--chain","4"],"ok":true}
+{"t":1795708727,"cmd":"watch","args":["guild","ACD.EXE+3CD7F","--len","1","--chain","4"],"ok":true}
+{"t":1795708743,"cmd":"watch","args":["room","ACD.EXE+3CD7F","--len","1","--chain","4"],"ok":true}
+{"t":1795708776,"cmd":"show","args":["ACD.EXE+1D27C","--asm"],"ok":true,"sourced":3}
+{"t":1795708776,"cmd":"show","args":["ACD.EXE+1DB98","--asm"],"ok":true,"sourced":3}
+{"t":1795708777,"cmd":"show","args":["ACD.EXE+1C07E","--asm"],"ok":true,"sourced":3}
+{"t":1795708781,"cmd":"show","args":["ACD.EXE+1C129","--asm"],"ok":true}
+{"t":1795708781,"cmd":"show","args":["ACD.EXE+20DCE","--asm"],"ok":true,"sourced":3}
+{"t":1795708903,"cmd":"standalone","ok":true}
+{"t":1795708903,"cmd":"record","args":["questno"],"ok":true}
+{"t":1795708932,"cmd":"compare","args":["questno","--transplant","1"],"ok":true,"session":"questno","end":"match"}
+{"t":1795709906,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795709913,"cmd":"work","args":["--lines","3"],"ok":true}
+{"t":1795709919,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795709919,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's frame differs at 64 ticks of 10 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 64 ticks of 10 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 63 commands over 2 h 4 min (compare 14, code 10, sources 0, files 0, runs 34); bugs of the original met: none"}
