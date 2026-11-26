@@ -69,10 +69,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   own sky task (the task's flags, `notes/view.md`); Detect Magic's price in the bar (`+1C4D4`) and its message boxes;
   the companions' faces each pass (`+297E0`, `interface::party_faces`); the level-up's (the compass before a screen
   opened after it, its box on the view's clip, MAP2 kept with the level written away); the guild's magic items (their
-  names by hand, `using::magic_item_name`, list and haggle). Frames or sound differ in 17 sessions (30 before);
-  `rrc status --all` lists them, `rrc work --lines 40` gives the first (`screen`). The census counts the frames: no
-  `rrc progress` is needed for them.
-- Next: the frames' first item (pile's tick 18: the pile's names, `+24482`), then the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS
+  names by hand, `using::magic_item_name`, list and haggle); the loot lists' rows and picture (a pile's names,
+  `+24482`; a body's, `+24E5E`; `newpop.img`); the services' bar editors (`Arena::bar_editor`: the cursor and the
+  digits); the tavern room's haggle (`+1DA8E` names its keeper with `+1214B`'s leftovers: an error that changes
+  nothing the game does, reproduced); the liquid's animation as the EMS pages hold it (`LiquidPages`: recoloured
+  at a light step, `+002F2`); the snow's flakes per pass; the horizon's terrain count mapped (DS:42B9) and its
+  pictures made again after a transplant. Frames or sound differ in 13 sessions (30 before); `rrc status --all`
+  lists them, `rrc work --lines 40` gives the first (`screen`). The census counts the frames: no `rrc progress` is
+  needed for them.
+- Next: the frames' first item (questgive's tick 22: the whole view one light level off, as the fog's walls in
+  questheartgive), then the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS
   list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the pile's names (`+24482`), `%ds` in
   rumors (`+2DF33`: its job record from `+2EAA3`'s other source). By the frames: the editor's cursor at a question's
   first tick (potion's 32, room's 23: `text_blink`'s 823 polls) and the town's light (jobdone's tick 26). Not looked
