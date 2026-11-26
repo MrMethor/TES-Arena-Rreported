@@ -926,3 +926,30 @@
 {"t":1795697625,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795697629,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795697637,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questgive's tick 2: (49,64)-(213,72)","end":"questgive's tick 2: (49,64)-(213,72): 34 commands over 55 min (compare 13, code 9, sources 0, files 0, runs 2); bugs of the original met: none"}
+{"t":1795697655,"cmd":"work","args":["take","questgive's tick 22: the view one light level off","--question","Why is questgive's view at tick 22 one light level off (D7h against D6h) over its whole area?","--route","rrc compare questgive --to 22; the original's writer of a wall pixel and its light table (DS:A85E, the light levels, light_step) against the port's at that pass","--other","Take questheartgive's fogged walls first (rejected: questgive's is first)"],"ok":true,"sourced":2}
+{"t":1795697664,"cmd":"compare","args":["questgive","--transplant","1","--to","22"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795697671,"cmd":"watch","args":["questgive","ACD.EXE+50425","--len","1","--tick","22","--ticks","1","--cycles","--chain","6","--lines","20"],"ok":true}
+{"t":1795697728,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795697732,"cmd":"compare","args":["shop","--transplant","1"],"ok":true,"session":"shop","end":"match"}
+{"t":1795697734,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1795697744,"cmd":"watch","args":["questgive","light_levels","--len","6","--tick","22","--ticks","1","--cycles","--chain","4","--lines","20"],"ok":true}
+{"t":1795697746,"cmd":"watch","args":["questgive","light_radius","--tick","22","--ticks","1","--cycles","--chain","4","--lines","20"],"ok":true}
+{"t":1795697794,"cmd":"compare","args":["questgive","--transplant","1","--to","22"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795697802,"cmd":"watch","args":["questgive","near_light_count","--tick","22","--ticks","1","--cycles","--chain","4","--lines","20"],"ok":true}
+{"t":1795697805,"cmd":"watch","args":["questgive","near_lights","--len","12","--tick","22","--ticks","1","--cycles","--chain","3","--lines","20"],"ok":true}
+{"t":1795697869,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795697873,"cmd":"compare","args":["shop","--transplant","1"],"ok":true,"session":"shop","end":"match"}
+{"t":1795697918,"cmd":"compare","args":["questgive","--transplant","1","--to","22"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795697921,"cmd":"peek","args":["questgive","--tick","21","near_light_count","near_lights","moved_position","player_angle","--len","12"],"ok":true}
+{"t":1795697982,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795697985,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1795697988,"cmd":"compare","args":["shop","--transplant","1"],"ok":true,"session":"shop","end":"match"}
+{"t":1795697994,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1795698002,"cmd":"watch","args":["questgive","world_flags","--tick","22","--ticks","1","--cycles","--chain","5","--lines","30"],"ok":true}
+{"t":1795698053,"cmd":"compare","args":["questgive","--transplant","1","--to","22"],"ok":false,"session":"questgive","end":"tick 22: the screen"}
+{"t":1795698108,"cmd":"compare","args":["questgive","--transplant","1"],"ok":false,"session":"questgive","end":"tick 67: the screen"}
+{"t":1795698110,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1795698114,"cmd":"compare","args":["shop","--transplant","1"],"ok":true,"session":"shop","end":"match"}
+{"t":1795699088,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795699092,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795699097,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questgive's tick 22: the view one light level off","end":"questgive's tick 22: the view one light level off: 25 commands over 24 min (compare 16, code 0, sources 0, files 0, runs 7); bugs of the original met: none"}

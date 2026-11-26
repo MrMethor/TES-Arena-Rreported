@@ -517,7 +517,10 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   horizon and the rows from the 8th; outdoors no band and the rows from the first (`+0D5CF`, DS:D83C 0).
 - By day without fog (`world_flags` & 8000h) the floor's rows are unlit (`+0D7AD`: two pixels a texel, the texel as
   it is, none at or past `floor_limit`). `light_by_hour` sets 8000h in command_keys, after the view: the first pass
-  by day still draws them lit, so the presentation takes `world_flags` as the view drew (`view_world`).
+  by day still draws them lit, so the presentation takes `world_flags` as the view drew (`view_world`): for the
+  floor's half and, since 2026-11-26, the eye's unlit test too (questgive's tick 22: the walls drawn unlit by the
+  tick's end flags were one light level off). The near lights are taken as the view drew them as well
+  (`view_near_lights`, after the pass's `+0E12E`): a later pass in the tick lists them again.
 - The windows' colour, the palette's 71h (`light_by_hour`, `+09B5B`): by night (3Fh, 29h, 0) as DS:3C87 becomes
   A00h; at dawn and dusk DS:3D66's by the step as it changes; by day once (with `player_state` & 200h) the fog's
   (22h, 22h, 25h), else (0, 0, 0).

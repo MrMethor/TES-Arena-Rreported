@@ -338,6 +338,10 @@ struct Arena {
     /// after it (+048FB, +04B84), so a frame is lit as the pass before left them.
     #[serde(default)]
     view_light: Option<(u16, Vec<u16>)>,
+    /// `near_light_count` and `near_lights` as the view is drawn (the presentation's, unmapped): the pass's `+0E12E`
+    /// lists them before the view; a later pass of the tick lists them again.
+    #[serde(default)]
+    view_near_lights: Option<(u16, Vec<u16>)>,
     /// `world_flags2` & 20h as the view's floor half began and whether the sky's task then filled the fog (the
     /// presentation's, unmapped: `planes::Planes::fog`).
     #[serde(default)]
@@ -1111,6 +1115,7 @@ impl Arena {
         }
         // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
+        self.view_near_lights = Some((self.sight.near_light_count, self.sight.near_lights.clone()));
         self.view_liquid_pages = Some(self.liquid_pages);
         let camera = view::Camera {
             x: view.0 as i16,
@@ -3083,6 +3088,8 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 struct Scene<'a> {
     /// The light the view was drawn with.
     view_light: Option<(u16, Vec<u16>)>,
+    /// The near lights as the view drew.
+    view_near_lights: Option<(u16, Vec<u16>)>,
     /// The fog as the view's floor half began and whether the sky's task filled it.
     view_fog: Option<(bool, u8)>,
     /// With a noon light, the colour `+0A33E`'s sky task fills the rows above the horizon with.
@@ -3486,6 +3493,7 @@ impl rrc_runtime::present::Shows for Arena {
             view_camera: self.view_camera,
             view_frames: self.clock.frames as u8,
             view_light: self.view_light.clone(),
+            view_near_lights: self.view_near_lights.clone(),
             view_fog: self.view_fog,
             view_noon: self.view_noon,
             walls_lit: None,
@@ -3949,27 +3957,33 @@ impl Screen {
             // A game loaded from the main menu: as its first pass began (the load screen runs world_loop).
             if let Some((sight, flags)) = start {
                 (first.view_camera, first.view_liquid) = (None, None);
-                first.flags = flags;
-                // Fogged by its own first pass's sky task (before the floor's cells and the walls): lit as the fog left
-                // it, its dark colours, and its flags (`+23441`: `world_flags` & 7FFFh, `world_flags2` | 20h).
-                if scene.view_fog.is_some_and(|(_, task)| task == 1) {
-                    let mut f = flags.clone();
+                // `world_flags` as the view saw them (`light_by_hour` sets 8000h by day in the command keys, after
+                // it). Fogged by its own first pass's sky task (before the floor's cells and the walls): lit as the
+                // fog left it, its dark colours, and its flags (`+23441`: `world_flags` & 7FFFh, `world_flags2` | 20h).
+                let mut f = flags.clone();
+                f.world = scene.view_world.unwrap_or(f.world);
+                let fogged_by_task = scene.view_fog.is_some_and(|(_, task)| task == 1);
+                if fogged_by_task {
                     f.world &= 0x7FFF;
                     f.world2 |= 0x20;
-                    fogged = f;
-                    first.flags = &fogged;
-                } else {
+                }
+                fogged = f;
+                first.flags = &fogged;
+                if !fogged_by_task {
                     // A noon light's fog is put on after the floor's half (+0A33E): the floor's half as the level's
                     // load left the tables (NORMAL.LGT), the walls and flats as the fog did.
                     if scene.view_noon.is_some() {
                         first.walls_lit = Some((scene.sight, scene.view_light.clone()));
                         first.fog_tables = false;
                     }
-                    // With the near lights its pass lists before the view (+0A303's +0E12E), which the scene's
-                    // sight holds: the view's start is before them.
+                    // With the near lights its pass lists before the view (+0A303's +0E12E), as the view drew: the
+                    // view's start is before them.
                     let mut lit = sight.clone();
-                    lit.near_light_count = scene.sight.near_light_count;
-                    lit.near_lights.clone_from(&scene.sight.near_lights);
+                    let (count, near) = scene
+                        .view_near_lights
+                        .clone()
+                        .unwrap_or((scene.sight.near_light_count, scene.sight.near_lights.clone()));
+                    (lit.near_light_count, lit.near_lights) = (count, near);
                     started = lit;
                     first.sight = &started;
                     first.view_light = None;
@@ -4058,7 +4072,13 @@ impl Screen {
         if let Some((radius, levels)) = &scene.view_light {
             (lit.light_radius, lit.light_levels) = (*radius, levels.clone());
         }
-        let eye = eye(level, &lit, scene.flags, scene.moving_lights, camera);
+        if let Some((count, near)) = &scene.view_near_lights {
+            (lit.near_light_count, lit.near_lights) = (*count, near.clone());
+        }
+        // Unlit (`world_flags` & 8000h) as the view saw them: by day `light_by_hour` sets it after the view.
+        let mut view_flags = scene.flags.clone();
+        view_flags.world = scene.view_world.unwrap_or(view_flags.world);
+        let eye = eye(level, &lit, &view_flags, scene.moving_lights, camera);
         let unlit = eye.unlit;
         let levels = |i: usize| lit.light_levels.get(i).copied().unwrap_or(0);
         let cells = view_cells(&scene.map, scene.map2, &scene.floor, level, scene.sight, scene.flags);
