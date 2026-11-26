@@ -38,6 +38,8 @@ const POTIONS: u16 = 0x0F;
 const POTION_NAMES: u32 = 0x3BA00 + 0x28CD;
 const POTION_ROW: u32 = 0x3BA00 + 0x706E;
 const NEWPOP: u32 = 0x3BA00 + 0x4FB1;
+/// `+17074` kind 7's picture (the magic items'): `popup7.img`.
+const POPUP7: u32 = 0x3BA00 + 0x4F8F;
 const LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x5006 };
 /// The magic items' list's spec (`+17074` kind 7, DS:50B0).
 const ITEM_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x50B0 };
@@ -99,7 +101,7 @@ pub struct Guild {
     pub item: bool,
 }
 
-/// The potions' and the items' lists' rows' height: the interface's font's (DS:102E).
+/// The potions' list's rows' height: the interface's font's (DS:102E).
 fn list_row() -> u8 {
     crate::interface::Font::named(crate::interface::TEENY_FONT).byte(0)
 }
@@ -477,9 +479,14 @@ impl Arena {
     /// The potions' haggle's names (+1CE6B, +1C9F7): the keeper's (`+1214B`) by the province on DS:0A56's seed + 0Ch,
     /// and the potion's (DS:28CD's, by DS:13C8).
     fn potion_haggle_names(&self) -> (Vec<u8>, Vec<u8>) {
-        let keeper = crate::codes::generated_name(self.location.province, false, self.place_seed(1).wrapping_add(0x0C));
+        let keeper = self.guild_keeper();
         let potion = crate::texts::nth_text(POTION_NAMES, usize::from(self.resting.room)).into_bytes();
         (keeper, potion)
+    }
+
+    /// The keeper's name in the haggle (DS:1A4C, `+1214B`): by the province on DS:0A56's seed + 0Ch.
+    fn guild_keeper(&self) -> Vec<u8> {
+        crate::codes::generated_name(self.location.province, false, self.place_seed(1).wrapping_add(0x0C))
     }
 
     /// The guild's list's own state and the class list's (mapped) swapped.
@@ -691,19 +698,43 @@ impl Arena {
         g.button_flags = self.buttons.flags;
         self.buttons.flags = 0;
         std::mem::swap(&mut self.list, &mut g.list);
-        self.list.texts = Vec::new();
-        self.list.font = crate::interface::TEENY_FONT;
+        // +1CC7A: DS:102C's font made current (`+09AE6`), the list's and its rows' height.
+        self.list.texts = self.magic_item_rows();
+        self.list.font = crate::sheet_page::FONT;
         self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
-        unported("the magic items' names and prices in the mages' guild's list (ACD.EXE+1C894), the presentation's");
-        self.open_list(tick, ITEM_LIST, count, list_row());
+        self.list_popup(POPUP7);
+        let row = crate::interface::Font::named(crate::sheet_page::FONT).byte(0);
+        self.open_list(tick, ITEM_LIST, count, row);
         self.guild_list_swapped();
         self.guild_waits(tick, Wait::Items)
+    }
+
+    /// `+1C894`, the magic items' rows: each record copied to DS:7033, its price (+5, a dword; on the holiday its
+    /// factor, `+163AB` with 4) into DS:1391, its name by hand (`+1C919`) and DS:705C's row with both (`+1C8EA`: the
+    /// name at x 31, the price at x 235). DS:1391 is left the last's.
+    fn magic_item_rows(&mut self) -> Vec<Vec<u8>> {
+        let items = self.guild.as_ref().map(|g| g.items.clone()).unwrap_or_default();
+        let format = Arena::ds_text(0x705C);
+        let mut last = None;
+        let mut rows = Vec::new();
+        for r in &items {
+            let price = self.guild_price(u32::from_le_bytes([r[5], r[6], r[7], r[8]]), 4);
+            last = Some(price);
+            let name = crate::using::magic_item_name(r);
+            rows.push(crate::status::sprintf(&format, &[crate::status::Arg::S(name), crate::status::Arg::Lu(price)]));
+        }
+        if let (Some(price), Some(g)) = (last, &mut self.guild) {
+            g.price = price;
+        }
+        rows
     }
 
     /// The magic items' row chosen (`+1CC94`): DS:13C8 its low byte, `button_flags` back and the bar back
     /// (`+17900`); none, the menu; else its record (`+1CE1B`: DS:1391 its price), on the holiday its factor, and the
     /// haggle by the guild's margins (`+19960` with DH 2: the offer's text, a draw of 3, the row). True while it runs.
     fn magic_item_chosen(&mut self, tick: &Tick, row: u16) -> bool {
+        // +17074's return: the buffer put back (+172E0).
+        self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
         if let Some(g) = &self.guild {
             self.buttons.flags = g.button_flags;
         }
@@ -720,13 +751,16 @@ impl Arena {
         if price > 0xFDE8 {
             unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
         }
+        let margin = self.guild.as_ref().map_or(0x44, |g| g.margins[0]);
         if let Some(g) = &mut self.guild {
             g.price = price;
             g.item = true;
         }
-        unported("the keeper's name and the item's in the haggle (ACD.EXE+1CCB6: +1214B), the presentation's");
-        self.random.range(0, 3);
-        self.row_opened(tick);
+        // +1CCA5: the keeper's name (DS:1A4C, `+1214B`) by the province on DS:0A56's seed + 0Ch, the item's (DS:1395,
+        // `+1CE1B`'s `+1C919`); the haggle with DH 2 (MUGUILD.DAT) by the guild's margins (+1CCCA).
+        let keeper = self.guild_keeper();
+        let name = crate::using::magic_item_name(&record);
+        self.offer_opened(tick, "MUGUILD.DAT", margin, (&keeper, &name), price);
         self.guild_waits(tick, Wait::Offer)
     }
 
@@ -735,6 +769,9 @@ impl Arena {
     /// the inventory sorted, the gold less the price, the record taken from the stock (`+17811`, DS:12BE one less).
     /// True while it runs.
     fn magic_item_deal_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        // +16874: +167C8's end, the bar back (+17900); +19F51: `negotbut.img` (DS:1322) again.
+        self.bar_back();
+        self.row_picture(0x1322);
         if button != 0 {
             return self.guild_menu_again(tick);
         }
@@ -773,7 +810,14 @@ impl Arena {
                 let draw = self.random.range(0, 3);
                 let (item, price) = self.guild.as_ref().map_or((false, 0), |g| (g.item, g.price));
                 if item {
-                    unported("the keeper's deal's text for a magic item (ACD.EXE+19F42 with MUGUILD.DAT), the presentation's");
+                    // The magic item's: the guild's own margin, the keeper's name and the item's as its first offer.
+                    let margin = self.guild.as_ref().map_or(0x44, |g| g.margins[0]);
+                    let keeper = self.guild_keeper();
+                    let row = usize::from(self.resting.room);
+                    let record = self.guild.as_ref().and_then(|g| g.items.get(row).copied()).unwrap_or([0; 11]);
+                    let name = crate::using::magic_item_name(&record);
+                    let text = crate::store::offer_text("MUGUILD.DAT", 1, margin, draw, (&keeper, &name), price);
+                    self.bar_lines(&text);
                 } else {
                     let margin = if rrc_runtime::keeps("guild_potion_margins_fixed") {
                         0x44

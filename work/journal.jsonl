@@ -744,3 +744,55 @@
 {"t":1795649975,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795649979,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795649984,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"levelup's tick 21: (129,0)-(319,41)","end":"levelup's tick 21: (129,0)-(319,41): 25 commands over 29 min (compare 14, code 0, sources 0, files 0, runs 9); bugs of the original met: none"}
+{"t":1795649991,"cmd":"work","args":["take","magic's tick 30: (2,0)-(319,121)","--question","What does the original show over the view at magic's tick 30 that the port doesn't?","--route","rrc compare magic --to 30 for the first pixel's writers; the session's notes (its 3 unported paths) say which screen","--other","Take pile's first (rejected: magic's is first in the list)"],"ok":true,"sourced":4}
+{"t":1795649997,"cmd":"compare","args":["magic","--transplant","1","--to","30"],"ok":false,"session":"magic","end":"tick 30: the screen","stuck":true}
+{"t":1795650005,"cmd":"compare","args":["magic","--transplant","1","--to","30","--notes"],"ok":false,"session":"magic","end":"tick 30: the screen"}
+{"t":1795650006,"cmd":"watch","args":["magic","ACD.EXE+50342","--len","1","--tick","30","--ticks","1","--chain","8","--lines","6"],"ok":true}
+{"t":1795650011,"cmd":"show","args":["ACD.EXE+1C894","--asm"],"ok":true}
+{"t":1795650015,"cmd":"show","args":["ACD.EXE+1C7A8","--asm"],"ok":true}
+{"t":1795650015,"cmd":"show","args":["ACD.EXE+1C8EA","--asm"],"ok":true}
+{"t":1795650016,"cmd":"show","args":["ACD.EXE+1C919","--asm"],"ok":true}
+{"t":1795650026,"cmd":"show","args":["4BA0:705C","--texts","1"],"ok":true}
+{"t":1795650026,"cmd":"show","args":["4BA0:7056","--bytes","8"],"ok":true}
+{"t":1795650026,"cmd":"show","args":["ACD.EXE+1C8EA","--asm"],"ok":true}
+{"t":1795650033,"cmd":"show","args":["ACD.EXE+1C919"],"ok":true}
+{"t":1795650033,"cmd":"show","args":["ACD.EXE+1D0ED","--asm"],"ok":true}
+{"t":1795650033,"cmd":"show","args":["ACD.EXE+1D104","--asm"],"ok":true}
+{"t":1795650033,"cmd":"show","args":["ACD.EXE+1D118","--asm"],"ok":true}
+{"t":1795650035,"cmd":"show","args":["item_name_magic"],"ok":true,"sourced":3}
+{"t":1795650042,"cmd":"show","args":["item_name_magic","--asm"],"ok":true,"sourced":3}
+{"t":1795650042,"cmd":"show","args":["4BA0:786A","--bytes","8"],"ok":true}
+{"t":1795650046,"cmd":"show","args":["ACD.EXE+27D38","--asm"],"ok":true}
+{"t":1795650049,"cmd":"show","args":["ACD.EXE+27D67","--asm"],"ok":true}
+{"t":1795650049,"cmd":"show","args":["ACD.EXE+27D98","--asm"],"ok":true}
+{"t":1795650075,"cmd":"show","args":["4BA0:1DD1","--texts","12"],"ok":true}
+{"t":1795650075,"cmd":"show","args":["4BA0:1E03","--texts","12"],"ok":true}
+{"t":1795650075,"cmd":"show","args":["4BA0:1F0A","--texts","12"],"ok":true}
+{"t":1795650075,"cmd":"show","args":["4BA0:1F9F","--texts","12"],"ok":true}
+{"t":1795650075,"cmd":"show","args":["4BA0:2028","--texts","12"],"ok":true}
+{"t":1795650075,"cmd":"show","args":["4BA0:2052","--texts","12"],"ok":true}
+{"t":1795650075,"cmd":"show","args":["4BA0:263F","--texts","12"],"ok":true}
+{"t":1795650160,"cmd":"compare","args":["magic","--transplant","1"],"ok":false,"session":"magic","end":"tick 30: the screen"}
+{"t":1795650167,"cmd":"show","args":["ACD.EXE+17074","--asm"],"ok":true}
+{"t":1795650167,"cmd":"show","args":["4BA0:4F61","--texts","6"],"ok":true}
+{"t":1795650170,"cmd":"show","args":["ACD.EXE+17074","--asm"],"ok":true}
+{"t":1795650172,"cmd":"show","args":["ACD.EXE+17074","--asm"],"ok":true}
+{"t":1795650211,"cmd":"compare","args":["magic","--transplant","1"],"ok":false,"session":"magic","end":"tick 30: the screen"}
+{"t":1795650262,"cmd":"compare","args":["magic","--transplant","1"],"ok":false,"session":"magic","end":"tick 31: the screen"}
+{"t":1795650269,"cmd":"show","args":["ACD.EXE+1CC67","--asm"],"ok":true}
+{"t":1795650279,"cmd":"show","args":["ACD.EXE+163AB","--asm"],"ok":true}
+{"t":1795650279,"cmd":"show","args":["ACD.EXE+1CE1B","--asm"],"ok":true}
+{"t":1795650285,"cmd":"show","args":["ACD.EXE+1638A","--asm"],"ok":true}
+{"t":1795650288,"cmd":"show","args":["4BA0:13C9","--all"],"ok":true}
+{"t":1795650292,"cmd":"show","args":["ACD.EXE+1C68C","--asm","--all"],"ok":true}
+{"t":1795650292,"cmd":"show","args":["equipment_menu","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795650331,"cmd":"compare","args":["magic","--transplant","1"],"ok":false,"session":"magic","end":"tick 31: the screen"}
+{"t":1795650352,"cmd":"show","args":["ACD.EXE+19960","--asm"],"ok":true}
+{"t":1795650395,"cmd":"compare","args":["magic","--transplant","1"],"ok":false,"session":"magic","end":"tick 34: the screen"}
+{"t":1795650433,"cmd":"compare","args":["magic","--transplant","1"],"ok":false,"session":"magic","end":"tick 36: the screen"}
+{"t":1795650455,"cmd":"show","args":["ACD.EXE+1CC67","--asm","--all"],"ok":true}
+{"t":1795650490,"cmd":"compare","args":["magic","--transplant","1"],"ok":true,"session":"magic","end":"match"}
+{"t":1795650539,"cmd":"compare","args":["magic","--transplant","1"],"ok":true,"session":"magic","end":"match"}
+{"t":1795651473,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795651477,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795651483,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"magic's tick 30: (2,0)-(319,121)","end":"magic's tick 30: (2,0)-(319,121): 50 commands over 24 min (compare 10, code 37, sources 0, files 0, runs 1); bugs of the original met: none"}

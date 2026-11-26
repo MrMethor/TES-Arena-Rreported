@@ -222,6 +222,45 @@ pub(crate) fn item_name(item: &Item) -> Vec<u8> {
     }
 }
 
+/// A mages' guild's magic item's name (`+1C919`: DS:7056's handler by the record's first byte, then `item_name_magic`
+/// by hand, DL 2, DS:786A's handler by AL): 0 (`+1D0ED`, `+27D98`) DS:1DD1's (the record's second byte: Mark, Crystal,
+/// Bracers, Ring), then, unless its fourth is FFh, the fourth's of the spells' list its third picks (0 DS:1E03, 1
+/// DS:1F0A, else DS:1F9F); 1 (`+1D104`, `+27D67`) DS:2028's (its second: Bracelet, Belt, Torc, Amulet), then, unless
+/// its fourth is FFh, DS:2052's (an attribute); 2 (`+1D118`, `+27D38`) the material, DS:263F's (its fifth + 3), then
+/// DS:2028's (its second; from 4 on, an `int3` and 3 in the copy, `+1D129`). Each part after the first after a space.
+pub(crate) fn magic_item_name(record: &[u8; 11]) -> Vec<u8> {
+    let then = |mut name: Vec<u8>, list: u32, n: u8| {
+        if n != 0xFF {
+            name.push(b' ');
+            name.extend(listed(list, usize::from(n)));
+        }
+        name
+    };
+    match record[0] {
+        0 => {
+            let spells = match record[2] {
+                0 => 0x1E03,
+                1 => 0x1F0A,
+                _ => 0x1F9F,
+            };
+            then(listed(0x1DD1, usize::from(record[1])), spells, record[3])
+        }
+        1 => then(listed(0x2028, usize::from(record[1])), 0x2052, record[3]),
+        2 => {
+            let mut name = listed(0x263F, usize::from(record[4]) + 3);
+            name.push(b' ');
+            name.extend(listed(0x2028, usize::from(record[1].min(3))));
+            name
+        }
+        kind => {
+            crate::unported(&format!(
+                "a magic item of kind {kind}: past DS:7056's handlers (ACD.EXE+1C921)"
+            ));
+            Vec::new()
+        }
+    }
+}
+
 /// `+27CEC` (`item_name_magic`) but by hand (DL 2): its material (DS:263F's, unless FFh), then the kind and what it
 /// does (FFh nothing): an armour's (DL 0, `+27DDB`: DS:2424's and DS:254D's) or a weapon's (DL 1, `+27E0A`: DS:2204's
 /// and DS:231F's).

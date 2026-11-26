@@ -952,7 +952,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   how many (`+1CA38`: two digits), the haggle (`+1CE5A`: the holiday's factor again, quirk
   `guild_potion_holiday_twice`; margins 44h, quirk `guild_potion_margins_fixed`), the potions given (`+1CA98`:
   added to a carried stack, else a slot, priced 0). A magic item (`+1CC67`: the list kind 7, the haggle by the
-  guild's margins, `+1CD76` builds it, the record leaves the stock).
+  guild's margins, `+1CD76` builds it, the record leaves the stock). Its list (`+1C894`) is in DS:102C's font (made
+  current at `+1CC7A`) over `popup7.img`, each row DS:705C's ("\t031%s\n\t235%lu gp") from the record's name and its
+  price (+5, on the holiday its factor): the name by hand by the record's first byte (DS:7056's handlers, then
+  `item_name_magic` with DL 2, DS:786A's): 0 Mark, Crystal, Bracers or Ring (DS:1DD1, its second byte) of a spell
+  from the list its third byte picks (DS:1E03, DS:1F0A, DS:1F9F; its fourth, none with FFh); 1 Bracelet, Belt, Torc
+  or Amulet (DS:2028) of an attribute (DS:2052, its fourth); 2 a material (DS:263F's, its fifth + 3) and one of
+  DS:2028's (from 4 on, `+1D129` runs an `int3` and takes 3, in the copy only: a guard, not a bug; no session reaches it). The haggle's keeper
+  is the potions' (`+1214B` on DS:0A56's seed + 0Ch), the item that name (`using::magic_item_name`).
 - Detect Magic (`+1C479`): the inventory's list; an item with flags 2 for a tenth of its value (1 at most 10) asked
   in the bar's row, identified, a potion merged into an identified stack (quirk `guild_identify_potion_adds_one`).
 - Sessions (from `exit`'s village, Neugrad Watch: its guild's door (13, 51), its keeper (11, 11)): `guildin`,
