@@ -544,7 +544,10 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   questpalace: 6 of 7, the clouds after the skipped one shifted). The port counts the room the same way
   (`horizon_pictures`). The pictures themselves are in EMS, which a transplant can't give: at the transplant the
   port makes them again for the place, recoloured at the light step held (`horizon_given`), and keeps them when that
-  gives the terrain's count the original holds (questgive's tick 2, 2026-11-26); else none drawn and said so.
+  gives both counts the original holds (questgive's tick 2, 2026-11-26); else none drawn, the original's counts kept,
+  and said so. The clouds' seed adds `day_cycle`, so pictures made on another day differ: questgrove's 7 clouds were
+  made at tick 19 by day, and made again for the same place at the night's light step (tick 48) only 4 fit; a
+  transplant between the two (lockstep's, at tick 46) would make the 4.
 - The sky's dither (the rows `+0DF2F` draws above the horizon) is the file `+22C81` read last into DS:CD04's segment:
   in light_by_hour, outdoors, dither.img before noon (`time_of_day` below 200h), dither2.img after, read as DS:3C89
   (`sky_dither_file`, mapped) changes; `+0068A` sets it FFFFh, the segment keeping the file. So after a journey the
