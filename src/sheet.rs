@@ -384,6 +384,8 @@ impl Arena {
         ]);
         let s = self.sheet.take().unwrap_or_default();
         self.buttons.flags = s.kept_flags;
+        // +126A0: DS:CD00 FFFFh.
+        self.liquid_forgotten();
         self.map = s.map;
         self.floor = s.floor;
         self.map2 = s.map2;

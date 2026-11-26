@@ -76,6 +76,7 @@ impl Arena {
             if self.town.light_step != 0xA00 {
                 self.town.light_step = 0xA00;
                 self.horizon_lit(0xA00);
+                self.liquid_lit(0xA00);
                 self.window_colour(WINDOW_LIT);
             }
             return;
@@ -91,6 +92,7 @@ impl Arena {
                 let rgb = program().bytes(WINDOW_STEPS + 3 * u32::from(step), 3);
                 self.window_colour([rgb[0], rgb[1], rgb[2]]);
                 self.horizon_lit(v);
+                self.liquid_lit(v);
                 let first = ((v >> 9) as i16 - 1).max(0) as u16 + (v >> 8);
                 let second = (first as i16 - 1).max(0) as u16;
                 self.sight.light_levels = vec![first, second, second + 2];
@@ -103,6 +105,9 @@ impl Arena {
         }
         self.player.state |= 0x200;
         self.town_day();
+        // +003E5: DS:CD00 FFFFh and the water's animation read anew, as it is (`+0DFDB`).
+        self.liquid_forgotten();
+        self.liquid_read(crate::WATER_FILE);
         // +003F7: the windows' colour the fog's (22h, 22h, 25h), else unlit, `world_flags` | 8000h.
         if self.town.fog != 0 {
             self.window_colour([0x22, 0x22, 0x25]);

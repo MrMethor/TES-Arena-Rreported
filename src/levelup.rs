@@ -233,6 +233,7 @@ impl Arena {
     /// `player_state` & FFEFh, DS:12BA 0, DS:CD00 FFFFh; the stamina and magic as they were.
     fn level_up_ended(&mut self) {
         let Some(state) = self.level_up.take() else { return };
+        self.liquid_forgotten();
         // +12952: 0-100 made 0-255 (100 is FFh).
         let up = |a: u8| if a == 100 { 0xFF } else { crate::attributes::scale_up(i16::from(a as i8)) as u8 };
         let r = &mut self.player.record;

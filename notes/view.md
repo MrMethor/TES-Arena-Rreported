@@ -582,9 +582,15 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   on); each drawn where placed (DS:E042, E046 not negative)).
 - Not yet: the view's pixels outdoors still differ (the walls' light in fog one
   level darker in the port, and the upper walls' texels: questheartgive's tick 63, scattered wall texels one off).
-  In questback's three pixels at (319, 74..76), the floor's rows' last texel near the horizon, the original shows the
-  background (a cell at or past `floor_limit`) where the port draws a texel: the floor maps match at the sync
-  point, so perhaps a cell far off the town changes after the view in that pass.
+- The floor half's background is the liquid's animation as the EMS pages hold it (2026-11-26; questback's tick 47,
+  three pixels where far rows show it): `+0DFDB` reads `waterani.rci` or `lavaani.rci` into DS:C8F2's contexts
+  only when DS:CD00 doesn't name it already (each pass `+0A483`: the water outdoors or with `liquid_seen` 1, else
+  the lava; a level's load, `+0A513`, the water); `light_by_hour` reads the water anew as it is once a day
+  (`+003E5`) and at each night or dawn/dusk light step `+002F2` reads it anew and recolours all its bytes through
+  DS:CCC2's tables at the step (`+22C6E`, as the horizon's pictures, `+0027A`); DS:CD00 is set FFFFh by
+  `first_game`, the sheet's end (`+126A0`), the level-up's end and the world map's. The port keeps that state
+  (`LiquidPages`, the logic's, as the view drew: `view_liquid_pages`) and the presentation draws the frame from it
+  (`sprite_lights` at the step). A transplant starts with none named, so its first pass reads the file plain.
 
 ## A building's first frame (shop, tavern, temple tick 11; 2026-11-25)
 

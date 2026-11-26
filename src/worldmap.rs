@@ -771,6 +771,7 @@ impl Arena {
         self.drawn.push(crate::drawn::Drawn::PointerOff);
         let journey = w.journey;
         self.movement.accel = 0;
+        self.liquid_forgotten();
         // +04575 (from a dungeon's way out): with a journey the screen and the palette (`+09426`, `+09466`,
         // `+25866`), the EMS list (`+244C9`, not ported) and `world_flags` | 80h; else the palette alone.
         if w.from_dungeon {

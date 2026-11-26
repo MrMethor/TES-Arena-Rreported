@@ -354,6 +354,11 @@ struct Arena {
     /// wall's place after the view is drawn, so its last frame still shows it at its last light.
     #[serde(default)]
     view_walls: Option<Vec<u16>>,
+    /// The liquid's animation in the pages, and as the view drew (the presentation's, unmapped).
+    #[serde(default)]
+    liquid_pages: LiquidPages,
+    #[serde(default)]
+    view_liquid_pages: Option<LiquidPages>,
     /// `liquid_seen` as the pass begins (the presentation's, unmapped): `+0A483` picks the liquid's animation by it
     /// before the view's walk sets it again (+0CAB6); a load sets it.
     #[serde(default)]
@@ -583,6 +588,26 @@ struct Sight {
     /// `liquid_seen`: the liquid the view's walks last passed over (0 the first, 1 the second, 2 another).
     liquid: u8,
 }
+
+/// The liquid's animation in the EMS pages (DS:C8F2's contexts), which the floor's half draws as its background
+/// (`+0DEA8`): the file `+0DFDB` read last (DS:CD00: DS:BA17's `waterani.rci`, DS:BA24's `lavaani.rci`; FFFFh, none
+/// named, so the next read reads) and the light step `+002F2` recoloured it at (through DS:CCC2's tables; none, as
+/// read). The presentation's, unmapped.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct LiquidPages {
+    pub read: u16,
+    pub step: Option<u16>,
+}
+
+impl Default for LiquidPages {
+    fn default() -> Self {
+        LiquidPages { read: 0xFFFF, step: None }
+    }
+}
+
+/// DS:BA17, the water's animation's name (`waterani.rci`); DS:BA24, the lava's (`lavaani.rci`).
+pub const WATER_FILE: u16 = 0xBA17;
+pub const LAVA_FILE: u16 = 0xBA24;
 
 /// The planes' tables as `+0DA8E` builds them (the floor's at DS:CD82, the ceiling's at DS:CD7E, `+0DB78`): from the
 /// height, the angle and the walls' height then (`+0DB78`'s: a level's load builds them with the 100 world_loop's
@@ -1086,6 +1111,7 @@ impl Arena {
         }
         // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
+        self.view_liquid_pages = Some(self.liquid_pages);
         let camera = view::Camera {
             x: view.0 as i16,
             z: self.player.position.z,
@@ -1288,6 +1314,32 @@ impl Arena {
         self.view.moving_walls = fading;
         self.view.set_side(side);
         (found, doors, sounds)
+    }
+
+    /// `+0DFDB`: the liquid's animation `file` read into the pages (as it is) unless DS:CD00 names it, or without the
+    /// animation's pages (DS:C8F2 negative).
+    pub(crate) fn liquid_read(&mut self, file: u16) {
+        if (rrc_runtime::original::program().bytes(WATER_PAGE, 1)[0] as i8) < 0 {
+            return;
+        }
+        if self.liquid_pages.read != file {
+            self.liquid_pages = LiquidPages { read: file, step: None };
+        }
+    }
+
+    /// `+002F2`, at a light step outdoors: DS:CD00 FFFFh, the water's animation read anew (`+0DFDB`), and its bytes
+    /// recoloured through DS:CCC2's tables at the step (`+22C6E` over its three contexts).
+    pub(crate) fn liquid_lit(&mut self, step: u16) {
+        self.liquid_forgotten();
+        self.liquid_read(WATER_FILE);
+        if self.liquid_pages.read == WATER_FILE {
+            self.liquid_pages.step = Some(step);
+        }
+    }
+
+    /// DS:CD00 FFFFh: no file named, so the next `+0DFDB` reads.
+    pub(crate) fn liquid_forgotten(&mut self) {
+        self.liquid_pages.read = 0xFFFF;
     }
 
     /// `+0D476`, each pass: a dissolving wall that's got to 0Dh is gone, one coming back at 0 is whole.
@@ -1792,6 +1844,9 @@ impl Arena {
         if let Some(id) = self.steps.walk((x, y), self.flags.world, self.flags.world2) {
             self.play_sound(id, self.player.cell, tick);
         }
+        // +0A483: the water's animation outdoors or with `liquid_seen` 1, else the lava's (`+0DFDB`).
+        let water = self.flags.world & 4 != 0 || self.sight.liquid == 1;
+        self.liquid_read(if water { WATER_FILE } else { LAVA_FILE });
         // The view's walks: the liquid they pass over (+0CAB6), which the logic reads too.
         let cells = view::Cells {
             map: self.map.as_deref().unwrap_or(&[]),
@@ -3037,6 +3092,8 @@ struct Scene<'a> {
     view_world: Option<u16>,
     /// The liquid seen as the pass began.
     view_liquid: Option<u8>,
+    /// The liquid's animation in the pages as the view drew.
+    liquid_pages: LiquidPages,
     /// The view's place as the world's pass began.
     view_camera: Option<view::Camera>,
     /// `world_frame_count`'s low byte as the view was drawn (an animated flat's frame).
@@ -3431,6 +3488,7 @@ impl rrc_runtime::present::Shows for Arena {
             horizon: &self.town.horizon,
             view_world: self.view_world,
             view_liquid: self.view_liquid,
+            liquid_pages: self.view_liquid_pages.unwrap_or(self.liquid_pages),
             tables: self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).tables.drawn,
             angle: self.player.angle,
             state: self.player.state,
@@ -4007,18 +4065,36 @@ impl Screen {
         // them (+0A325, +0A356).
         let dark = scene.sight.dark.first().copied().unwrap_or(0);
         let world = scene.view_world.unwrap_or(scene.flags.world);
+        let recoloured: Vec<u8>;
         let background = if liquid == 0 {
             planes::Background::Dark
         } else if (program.bytes(WATER_PAGE, 1)[0] as i8) < 0 {
             planes::Background::Nothing
         } else {
-            // +0DEA8: the next of the animation's 5 frames.
+            // +0DEA8: the next of the animation's 5 frames, as the pages hold it: the file `+0DFDB` read last, the
+            // water's recoloured by `+002F2` at a light step.
             self.water_frame = (self.water_frame + 1) % 5;
-            let water = liquid == 1 || world & 4 != 0;
+            let water = match scene.liquid_pages.read {
+                WATER_FILE => true,
+                LAVA_FILE => false,
+                _ => liquid == 1 || world & 4 != 0,
+            };
             let animation = self.animations[usize::from(!water)]
                 .get_or_insert_with(|| textures::animation(water));
             let at = usize::from(self.water_frame) * textures::FRAME;
-            planes::Background::Picture(animation.get(at..).unwrap_or(&[]))
+            let frame = animation.get(at..).unwrap_or(&[]);
+            match scene.liquid_pages.step {
+                Some(step) => {
+                    let lights = &textures.sprite_lights;
+                    recoloured = frame
+                        .iter()
+                        .take(textures::FRAME)
+                        .map(|&b| lights.get(usize::from(step) + usize::from(b)).copied().unwrap_or(b))
+                        .collect();
+                    planes::Background::Picture(&recoloured)
+                }
+                None => planes::Background::Picture(frame),
+            }
         };
         // +22C81 (light_by_hour's, outdoors): the sky's dither by the time, before noon dither.img, else dither2.img.
         let sky = if world & 4 != 0 {

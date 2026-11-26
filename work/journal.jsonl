@@ -845,3 +845,40 @@
 {"t":1795691820,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795691825,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795691832,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the keeper's name and the room's in the haggle (ACD.EXE+1DA8E: +1214B, +16EC5), the presentation's","end":"the keeper's name and the room's in the haggle (ACD.EXE+1DA8E: +1214B, +16EC5), the presentation's: 11 commands over 16 min (compare 1, code 6, sources 0, files 0, runs 2); bugs of the original met: none"}
+{"t":1795691842,"cmd":"work","args":["take","questback's tick 47: (319,74)-(319,76)","--question","Why does the floor's last pixel in rows 74 to 76 show a texel in the port where the original shows the background?","--route","Watch the original's buffer at (319,74) in tick 47 for its writer; compute the row's last texel's cell in the port (u, v, the floor map's word) against the original's (the floor table's entry and the cell read)","--other","Leave it (rejected: it's the first frame difference)"],"ok":true,"sourced":4}
+{"t":1795691853,"cmd":"compare","args":["questback","--transplant","1","--to","47"],"ok":false,"session":"questback","end":"tick 47: the screen"}
+{"t":1795691858,"cmd":"watch","args":["questback","ACD.EXE+560FF","--len","1","--tick","47","--ticks","1","--cycles","--chain","6","--lines","40"],"ok":true}
+{"t":1795691913,"cmd":"compare","args":["questback","--transplant","1","--to","47"],"ok":false,"session":"questback","end":"tick 47: the screen"}
+{"t":1795691961,"cmd":"compare","args":["questback","--transplant","1","--to","47"],"ok":false,"session":"questback","end":"tick 47: the screen","stuck":true}
+{"t":1795692013,"cmd":"compare","args":["questback","--transplant","1","--to","47"],"ok":false,"session":"questback","end":"tick 47: the screen"}
+{"t":1795692024,"cmd":"show","args":["ACD.EXE+0DEA8","--asm"],"ok":true}
+{"t":1795692057,"cmd":"watch","args":["questback","MEM+E027F","--len","1","--tick","47","--ticks","1","--cycles","--chain","6","--lines","30"],"ok":true}
+{"t":1795692059,"cmd":"watch","args":["questback","4BA0:8FA8","--len","2","--tick","47","--ticks","1","--cycles","--chain","4","--lines","60"],"ok":true}
+{"t":1795692072,"cmd":"watch","args":["questback","MEM+E027F","--len","1","--tick","47","--ticks","1","--cycles","--chain","8","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795692075,"cmd":"watch","args":["questback","4BA0:8FA8","--len","2","--tick","47","--ticks","1","--cycles","--chain","6","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795692083,"cmd":"peek","args":["questback","--tick","46","4BA0:C8F2","water_frame","liquid_seen","4BA0:CD00","--len","1"],"ok":true}
+{"t":1795692085,"cmd":"peek","args":["questback","--tick","47","4BA0:C8F2","water_frame","liquid_seen","4BA0:CD00","--len","1"],"ok":true}
+{"t":1795692118,"cmd":"watch","args":["questback","MEM+E027F","--len","1","--tick","46","--ticks","1","--cycles","--chain","6","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795692120,"cmd":"watch","args":["questback","MEM+E027F","--len","1","--tick","47","--ticks","1","--cycles","--chain","6","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795692123,"cmd":"watch","args":["questback","4BA0:8FA8","--len","2","--tick","46","--ticks","1","--cycles","--chain","6","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795692125,"cmd":"watch","args":["questback","4BA0:8FA8","--len","2","--tick","47","--ticks","1","--cycles","--chain","6","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795692131,"cmd":"show","args":["ACD.EXE+22C6E","--asm"],"ok":true}
+{"t":1795692134,"cmd":"show","args":["ACD.EXE+002F2","--asm"],"ok":true}
+{"t":1795692134,"cmd":"show","args":["light_by_hour","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795692154,"cmd":"show","args":["light_by_hour","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795692196,"cmd":"show","args":["light_by_hour","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795692196,"cmd":"show","args":["ACD.EXE+0DFDB","--asm"],"ok":true}
+{"t":1795692255,"cmd":"show","args":["4BA0:CD00","--all"],"ok":true}
+{"t":1795692255,"cmd":"show","args":["level_load","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795692255,"cmd":"show","args":["ACD.EXE+0A303","--asm","--all"],"ok":true}
+{"t":1795692256,"cmd":"show","args":["ACD.EXE+0A303","--asm","--all"],"ok":true}
+{"t":1795692261,"cmd":"show","args":["world_loop","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795692264,"cmd":"show","args":["ACD.EXE+0A483"],"ok":true}
+{"t":1795692265,"cmd":"show","args":["ACD.EXE+0A470","--asm"],"ok":true}
+{"t":1795692267,"cmd":"show","args":["ACD.EXE+0A483","--asm"],"ok":true}
+{"t":1795692267,"cmd":"show","args":["ACD.EXE+0A483"],"ok":true}
+{"t":1795692278,"cmd":"show","args":["sheet_pages","--asm","--all"],"ok":true,"sourced":1}
+{"t":1795692423,"cmd":"compare","args":["questback","--transplant","1"],"ok":false,"session":"questback","end":"tick 53: the screen"}
+{"t":1795693315,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795693319,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795693327,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questback's tick 47: (319,74)-(319,76)","end":"questback's tick 47: (319,74)-(319,76): 35 commands over 24 min (compare 5, code 17, sources 0, files 0, runs 11); bugs of the original met: none"}

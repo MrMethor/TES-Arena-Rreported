@@ -211,6 +211,7 @@ impl Arena {
     /// spells' files (`+2A381`: not ported), `player_state` | 2000h, the start-up's flats (`+22014`: not ported),
     /// DS:CD00 FFFFh.
     pub(crate) fn first_game(&mut self) {
+        self.liquid_forgotten();
         let record = crate::Creature {
             items: vec![Default::default(); CREATURE_ITEMS],
             ..Default::default()
@@ -370,6 +371,8 @@ impl Arena {
         self.missiles.lights_off();
         self.sight.liquid = 1;
         self.snow_set();
+        // +0A513: the water's animation (`+0DFDB`), read unless DS:CD00 names it.
+        self.liquid_read(crate::WATER_FILE);
         // +0E122: DS:BB0C's 60h words 8000h, no moving light (`missiles.lights_off` above). +0DFDB: the liquid's
         // animation read into the pages from DS:C8F2's (5 frames), unless DS:CD00 names the one read last: the
         // presentation's (`textures::animation`). +0A561: the renderer's own (its unrolled code `+0DE1F` makes,
