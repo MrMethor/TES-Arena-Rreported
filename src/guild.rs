@@ -471,7 +471,7 @@ impl Arena {
 
     /// `+17074`'s picture for the list: the buffer kept whole, then the picture at `name` (a DS offset's name) into it,
     /// no palette (+056C8 with 14h); and, as the list closes, the buffer put back (+172E0).
-    fn list_popup(&mut self, name: u32) {
+    pub(crate) fn list_popup(&mut self, name: u32) {
         let picture = crate::texts::name(rrc_runtime::original::program().bytes(name, 13));
         self.drawn.extend([crate::drawn::Drawn::KeepBuffer, crate::drawn::Drawn::Picture(picture, 0x14)]);
     }

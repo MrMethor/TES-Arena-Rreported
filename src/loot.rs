@@ -65,6 +65,21 @@ fn made_right(r: &mut [u8]) {
     }
 }
 
+/// `+24482`, a pile record's name (its copy made right first, `+245AD`): its gold, unless FFFFh ("%u gold piece",
+/// DS:4D36, for 1; else "Bag of %u gold pieces", DS:4D44); else with +7 not FFh, DS:2052's; else its item's
+/// (`+18CC4`, the item at +9).
+fn pile_name(r: &[u8]) -> Vec<u8> {
+    let gold = u16::from_le_bytes([r[5], r[6]]);
+    if gold != 0xFFFF {
+        let format = crate::choice::text(0x3BA00 + if gold == 1 { 0x4D36 } else { 0x4D44 });
+        return crate::status::sprintf(&format, &[crate::status::Arg::U(gold)]);
+    }
+    if r[7] != 0xFF {
+        return crate::texts::nth_text(0x3BA00 + 0x2052, usize::from(r[7])).into_bytes();
+    }
+    crate::using::item_name(&crate::Item::from_record(&r[9..9 + 19]))
+}
+
 /// A pile record's cell.
 fn pile_cell(r: &[u8]) -> u16 {
     u16::from_le_bytes([r[2], r[3]])
@@ -129,18 +144,27 @@ impl Arena {
             return false;
         }
         unported("the body's items' names in its list (ACD.EXE+24E5E: +18CC4, +24F14), the presentation's");
-        self.loot_list(Loot { creature: index, listed: count as u8, ..Loot::default() }, tick)
+        // +24E5E, +24F14: each present item's name (`+18CC4`) one after another from DS:1044, the list's rows.
+        let texts = self
+            .creatures
+            .as_ref()
+            .and_then(|c| c.get(index))
+            .map(|c| c.items.iter().take(count).map(crate::using::item_name).collect())
+            .unwrap_or_default();
+        self.loot_list(Loot { creature: index, listed: count as u8, ..Loot::default() }, texts, tick)
     }
 
     /// `+17070` (kind 0Bh) for a body or a pile: `button_flags` kept and 0, the list's own state in, its rows the
     /// listed; to its wait. True when it waits.
-    fn loot_list(&mut self, mut loot: Loot, tick: &Tick) -> bool {
+    fn loot_list(&mut self, mut loot: Loot, texts: Vec<Vec<u8>>, tick: &Tick) -> bool {
         loot.button_flags = self.buttons.flags;
         self.buttons.flags = 0;
         std::mem::swap(&mut self.list, &mut loot.list);
-        self.list.texts = Vec::new();
+        self.list.texts = texts;
         self.list.font = crate::interface::TEENY_FONT;
         self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
+        // +17278: the buffer kept and kind 0Bh's picture, `newpop.img` (DS:4FB1).
+        self.list_popup(0x3BA00 + 0x4FB1);
         self.open_list(tick, LOOT_LIST, u16::from(loot.listed), list_row());
         std::mem::swap(&mut self.list, &mut loot.list);
         self.loot = Some(loot);
@@ -176,7 +200,8 @@ impl Arena {
             let Some(loot) = &mut self.loot else { return true };
             std::mem::swap(&mut self.list, &mut loot.list);
             let Some(row) = row else { continue };
-            // +17074's end: button_flags as it was.
+            // +17074's end: the buffer put back (+172E0), button_flags as it was.
+            self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
             let Some(loot) = self.loot.take() else { return true };
             self.buttons.flags = loot.button_flags;
             if row == crate::listbox::NONE || loot.listed == 0 {
@@ -277,8 +302,20 @@ impl Arena {
             self.loot_message(tick, NOTHING_LEFT);
             return false;
         }
-        unported("the pile's names in its list (ACD.EXE+24482), the presentation's");
-        self.loot_list(Loot { pile: Some(cell), listed: count, ..Loot::default() }, tick)
+        // +249BC: each listed record's name (`+24482`) one after another from DS:9302, the list's rows.
+        let texts = self
+            .piles
+            .records
+            .chunks_exact(PILE)
+            .take(PILES)
+            .filter(|r| r[4] == number && r[1] == kind && pile_cell(r) == cell)
+            .map(|r| {
+                let mut copy = r.to_vec();
+                made_right(&mut copy);
+                pile_name(&copy)
+            })
+            .collect();
+        self.loot_list(Loot { pile: Some(cell), listed: count, ..Loot::default() }, texts, tick)
     }
 
     /// `+24BB3`: the `row`-th of the records at the cell of the level (among the first DS:0FF2), DS:13C8 its place;

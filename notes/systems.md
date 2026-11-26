@@ -789,6 +789,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   frame and sound; the pile's by `pile` (from crypt's end, the player at (38, 24) facing +y, angle 0: 512 is a turn;
   the pile's 37 gold and its weapon taken, gold 152 to 189, DS:0FF2 25 to 23): every field but the crypt's
   `view.flat_look` and `picked.frame` that follows it.
+- The lists' rows (2026-11-26): a pile's are its records' names (`+24482`: its gold, unless FFFFh, as "%u gold piece"
+  for 1, else "Bag of %u gold pieces" (DS:4D36, DS:4D44); else with +7 not FFh DS:2052's; else its item's,
+  `+18CC4`), a body's its items' (`+24E5E`), one after another, in DS:102E's font; `+17074` keeps the buffer and draws
+  kind 0Bh's `newpop.img` over it, and puts the buffer back as it returns (`+172E0`). `pile` matches in every frame.
 
 ## The town's lists and the day's jobs (2026-11-20; roadmap phases 2 and 10)
 

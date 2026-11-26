@@ -796,3 +796,18 @@
 {"t":1795651473,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795651477,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795651483,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"magic's tick 30: (2,0)-(319,121)","end":"magic's tick 30: (2,0)-(319,121): 50 commands over 24 min (compare 10, code 37, sources 0, files 0, runs 1); bugs of the original met: none"}
+{"t":1795651499,"cmd":"work","args":["take","the pile's names in its list (ACD.EXE+24482), the presentation's","--question","What does +24482 write as the pile's list's rows, and from what?","--route","Read +24482's asm (the rows' texts and their format), reuse item_name and the list's drawing as the magic items' list; compare pile to tick 18","--other","Leave the pile's list blank (rejected: pile's frames differ from tick 18)"],"ok":true,"sourced":4}
+{"t":1795651501,"cmd":"show","args":["ACD.EXE+24482","--asm"],"ok":true}
+{"t":1795651508,"cmd":"show","args":["ACD.EXE+24967","--asm"],"ok":true}
+{"t":1795651508,"cmd":"show","args":["4BA0:4D36","--texts","1"],"ok":true}
+{"t":1795651508,"cmd":"show","args":["4BA0:4D44","--texts","1"],"ok":true}
+{"t":1795651573,"cmd":"compare","args":["pile","--transplant","1"],"ok":false,"session":"pile","end":"tick 18: the screen"}
+{"t":1795651583,"cmd":"show","args":["ACD.EXE+17070","--asm"],"ok":true}
+{"t":1795651583,"cmd":"show","args":["ACD.EXE+17074","--asm","--all"],"ok":true}
+{"t":1795651583,"cmd":"show","args":["ACD.EXE+17074","--asm","--all"],"ok":true}
+{"t":1795651624,"cmd":"compare","args":["pile","--transplant","1"],"ok":true,"session":"pile","end":"match"}
+{"t":1795651630,"cmd":"show","args":["ACD.EXE+24E2F","--asm"],"ok":true}
+{"t":1795651633,"cmd":"show","args":["ACD.EXE+24F14","--asm"],"ok":true}
+{"t":1795652549,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795652554,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795652559,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the pile's names in its list (ACD.EXE+24482), the presentation's","end":"the pile's names in its list (ACD.EXE+24482), the presentation's: 13 commands over 17 min (compare 2, code 9, sources 0, files 0, runs 0); bugs of the original met: none"}
