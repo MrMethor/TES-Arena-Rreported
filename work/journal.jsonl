@@ -1193,3 +1193,14 @@
 {"t":1795714718,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795714720,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795714751,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's frame differs at 44 ticks of 6 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 44 ticks of 6 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 70 commands over 52 min (compare 18, code 12, sources 0, files 0, runs 29); bugs of the original met: none"}
+{"t":1795714768,"cmd":"show","args":["ACD.EXE+28DB0","--asm"],"ok":true}
+{"t":1795714768,"cmd":"show","args":["ACD.EXE+2F320","--asm"],"ok":true}
+{"t":1795714768,"cmd":"show","args":["ACD.EXE+28DC5"],"ok":true}
+{"t":1795714768,"cmd":"show","args":["ACD.EXE+2F338"],"ok":true}
+{"t":1795714774,"cmd":"show","args":["ACD.EXE+2F32C","--asm"],"ok":true}
+{"t":1795714788,"cmd":"work","args":["take","the port's frame differs at 40 ticks of 4 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","--question","what questweb's 17 pixels at 179,8-185,11 from tick 10 are","--route","compare questweb from a transplant; watch the screen pixel's writer","--other","store's row 0"],"ok":true,"sourced":1}
+{"t":1795714823,"cmd":"compare","args":["questweb","--transplant","1"],"ok":false,"session":"questweb","end":"tick 10: the screen"}
+{"t":1795714831,"cmd":"watch","args":["questweb","ACD.EXE+50DF3","--len","1","--tick","10","--ticks","1","--chain","9","--lines","10"],"ok":true}
+{"t":1795714847,"cmd":"peek","args":["questweb","--tick","10","horizon_cloud_count","horizon_terrain_count"],"ok":true}
+{"t":1795714855,"cmd":"show","args":["ACD.EXE+232FA","--asm"],"ok":true}
+{"t":1795714877,"cmd":"work","args":["drop"],"ok":true}
