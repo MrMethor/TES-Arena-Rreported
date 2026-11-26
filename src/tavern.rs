@@ -116,6 +116,9 @@ pub struct Room {
     pub end: u32,
 }
 
+/// The DOS handle `namechnk.dat` opens as (`+06B22`), which `+1214B` leaves in BX: the runs' (2).
+const NAMES_HANDLE: u32 = 2;
+
 /// The rooms' list's rows' height: DS:1026's font's (`+17135` makes it current in a tavern).
 fn room_row() -> u8 {
     crate::interface::Font::named(crate::choice::FONT).byte(0)
@@ -540,18 +543,28 @@ impl Arena {
         }
         self.room.days = days;
         self.room.hours = u16::from(days) * 0x18;
-        unported("the keeper's name and the room's in the haggle (ACD.EXE+1DA8E: +1214B, +16EC5), the presentation's");
-        self.random.range(0, 3);
-        self.row_opened(tick);
+        // +1DA8E: the haggle with DH 3 (TAVERN.DAT) by the tavern's margins (DS:13CA), its names.
+        let margin = self.tavern.as_ref().map_or(0x44, |t| t.margins[0]);
+        let (keeper, room) = self.room_haggle_names();
+        self.offer_opened(tick, "TAVERN.DAT", margin, (&keeper, &room), price);
         !self.tavern_poll(tick, Wait::RoomOffer, true)
     }
 
     /// The keeper's offer answered: YES, the deal (its text's draw, the row); NO at a price not 1, a counter offer
     /// (not ported: none); else none. True while it runs.
     fn room_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        // +16874: +167C8's end, the bar back (+17900).
+        self.bar_back();
         match button {
             0 => {
-                self.random.range(0, 3);
+                // +19F1E: the bar back (+17900), `yesno.img` (DS:132F), the deal's text (situation 1) in the bar.
+                self.bar_back();
+                self.row_picture(0x132F);
+                let draw = self.random.range(0, 3);
+                let (margin, price) = self.tavern.as_ref().map_or((0x44, 0), |t| (t.margins[0], t.price));
+                let (keeper, room) = self.room_haggle_names();
+                let text = crate::store::offer_text("TAVERN.DAT", 1, margin, draw, (&keeper, &room), price);
+                self.bar_lines(&text);
                 self.row_opened(tick);
                 if let Some(t) = &mut self.tavern {
                     t.wait = Wait::RoomDeal;
@@ -570,6 +583,9 @@ impl Arena {
     /// days times 1440 from now, DS:12CA) and its file written (`+1D3D1`, twice: `+1D5D4` again); else none. The menu
     /// again. True while it runs.
     fn room_deal_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        // +16874: +167C8's end, the bar back (+17900); +19F51: `negotbut.img` (DS:1322) again.
+        self.bar_back();
+        self.row_picture(0x1322);
         if button != 0 {
             return self.tavern_menu_again(tick);
         }
@@ -636,6 +652,22 @@ impl Arena {
             }
             None => self.room.file = false,
         }
+    }
+
+    /// `+1DA8E`'s names, `+1214B` twice: first DS:7311's, the keeper's by the province on the door's entry in the
+    /// town's taverns (`+157F1`); then the room's (DS:2892's by DS:13C8, `+16EC5`, kept at DS:1376); then DS:1A4C's,
+    /// the one the haggle's texts take, made with AH cleared and AL and EBX as the first call left them: AL the
+    /// file's close's (`+06766`, INT 21h 3Eh: 0, the province's place), EBX the seed's high word over the DOS handle
+    /// of `namechnk.dat` (`+12213`'s BX: 2 in the runs). An error of the original that changes nothing the game does
+    /// (the haggle names another keeper than the tavern's).
+    fn room_haggle_names(&self) -> (Vec<u8>, Vec<u8>) {
+        let lists = &self.town.lists;
+        let entry = crate::codes::door_entry(lists, &lists.taverns, lists.tavern_count, self.town.door);
+        let seed = (u32::from_le_bytes(entry) & 0xFFFF_0000) | NAMES_HANDLE;
+        let keeper = crate::codes::generated_name(0, false, seed);
+        let row = self.tavern.as_ref().map_or(0, |t| t.room);
+        let room = crate::texts::nth_text(0x3BA00 + 0x2892, usize::from(row)).into_bytes();
+        (keeper, room)
     }
 
     /// `+214E2` with the taverns' list (`+157F1`): the door's entry's place (y << 8 | x), which is the door's own (a

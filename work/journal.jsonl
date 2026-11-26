@@ -832,3 +832,16 @@
 {"t":1795690797,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795690802,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795690808,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"potion's tick 32: the editor's cursor (34,155)-(35,160)","end":"potion's tick 32: the editor's cursor (34,155)-(35,160): 19 commands over 10 h 37 min (compare 5, code 11, sources 0, files 0, runs 1); bugs of the original met: none"}
+{"t":1795690819,"cmd":"work","args":["take","the keeper's name and the room's in the haggle (ACD.EXE+1DA8E: +1214B, +16EC5), the presentation's","--question","Which province and seed does +1DA8E's second +1214B take (AL and EBX as the first left them), and what does the haggle show?","--route","Watch DS:98DE (the province word) and DS:91F6 (the seed) as each +1214B writes them in room's haggle tick; then draw the offer with offer_opened from those names","--other","Draw the first name in both places (rejected: the run shows another name)"],"ok":true,"sourced":4}
+{"t":1795690825,"cmd":"watch","args":["room","4BA0:98DE","--len","4","--tick","20","--ticks","8","--chain","3","--lines","20"],"ok":true}
+{"t":1795690830,"cmd":"watch","args":["room","4BA0:91F6","--len","4","--tick","20","--ticks","8","--chain","3","--lines","20"],"ok":true}
+{"t":1795690841,"cmd":"show","args":["ACD.EXE+06B22","--asm"],"ok":true}
+{"t":1795690841,"cmd":"show","args":["4BA0:3978","--texts","1"],"ok":true}
+{"t":1795690843,"cmd":"show","args":["ACD.EXE+06B26","--asm"],"ok":true}
+{"t":1795690847,"cmd":"show","args":["ACD.EXE+06B26","--asm","--all"],"ok":true}
+{"t":1795690884,"cmd":"show","args":["ACD.EXE+21206","--asm"],"ok":true}
+{"t":1795690894,"cmd":"show","args":["4BA0:2892","--texts","4"],"ok":true}
+{"t":1795690942,"cmd":"compare","args":["room","--transplant","1"],"ok":true,"session":"room","end":"match"}
+{"t":1795691820,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795691825,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795691832,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the keeper's name and the room's in the haggle (ACD.EXE+1DA8E: +1214B, +16EC5), the presentation's","end":"the keeper's name and the room's in the haggle (ACD.EXE+1DA8E: +1214B, +16EC5), the presentation's: 11 commands over 16 min (compare 1, code 6, sources 0, files 0, runs 2); bugs of the original met: none"}

@@ -834,7 +834,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   and the game's extension: its hours and end) written twice. Session `room` (the job refused, G, the first room, 1
   day, YES, YES: 10 gold) matches in every field (since 2026-11-22: the job's Yes or No box's text is filled by the
   codes engine, "The text engine's codes", and drawn in DS:102C's font, arenafnt.dat, which `+1BCB4` makes current
-  and `choice_box` keeps: the box's size sets the mouse's bounds).
+  and `choice_box` keeps: the box's size sets the mouse's bounds). Every frame matches since 2026-11-26: the bar's
+  editor (`+1689A`, as the guild's count and the temple's blessing) is drawn in the bar lines' font and colour
+  (DS:102E's, C0h: `Arena::bar_editor`); the haggle (`+1DA8E`) names the room (DS:2892's) and a keeper made by
+  `+1214B` a second time with AH cleared and AL and EBX as the first call left them: province 0 (the file's close
+  left AL 0) on the first seed's high word over namechnk.dat's DOS handle (2), so the haggle's keeper isn't the
+  tavern's (DS:7311's, the first call's). An error that changes nothing the game does, only that name in the texts.
 - The rest there (`rest.rs`): `+1D324` reads the room's file (none, or past its end or within an hour of it: no
   hours); until healed (`+15CBF`) all the hours left, for hours (`+16097`) the asked ones within the room's time
   (`+1DAE8`; more, its question: not ported); each 60 minutes (`+0142D`), an hour's recovery, the room's hour less and
