@@ -445,7 +445,8 @@ impl Arena {
             unported("a message box's wait for the buttons to be let go (ACD.EXE+17325)");
         }
         editor::empty_key_queue(tick);
-        self.drawn.push(Drawn::Message(text, MESSAGE_COLOUR));
+        let clip = self.clip_now();
+        self.drawn.push(Drawn::Message(text, MESSAGE_COLOUR, clip));
     }
 
     /// The slot's files (`+260B9` on), each as the original writes it into the game's folder (the saves folder,
@@ -629,6 +630,8 @@ impl Arena {
         // the level's INF read again (+0DA8E's tables and +0E5C9 are the presentation's).
         self.player.position = self.moved.clone();
         self.sight.liquid = 0xFF;
+        // +0AA4B: view_clip (nothing puts the clip back: the level entered after it leaves the screen's).
+        self.view_clip();
         // +0AA54: the planes' tables built.
         self.level.tables.build(
             self.flags.world,

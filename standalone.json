@@ -1478,6 +1478,12 @@
       "type": "position"
     },
     {
+      "field": "clip_kept",
+      "offset": 291928,
+      "size": 8,
+      "type": "u16[4]"
+    },
+    {
       "field": "view.click",
       "offset": 296288,
       "size": 4,
@@ -2220,6 +2226,12 @@
       "offset": 248345,
       "size": 2,
       "type": "u16"
+    },
+    {
+      "field": "clip",
+      "offset": 287508,
+      "size": 8,
+      "type": "u16[4]"
     },
     {
       "field": "saved.engine",

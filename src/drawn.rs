@@ -52,9 +52,9 @@ pub enum Drawn {
     Polls(u64),
     /// An arrow moved the cursor: `text_blink` 0 (`+0A005`, `+0A026`).
     Arrow,
-    /// A message box (`+17308`) that doesn't wait (input_flags & 800h): its text, from the program's image, and
-    /// its colour (DS:9288).
-    Message(u32, u8),
+    /// A message box (`+17308`) that doesn't wait (input_flags & 800h): its text, from the program's image, its
+    /// colour (DS:9288) and the clip it is centred in (`clip_rect` then).
+    Message(u32, u8, [u16; 4]),
     /// A show or a cinematic plays here (the scene's `story`, `cinematic`): what the pass drew before it is drawn
     /// first, what it drew after it after.
     Show,

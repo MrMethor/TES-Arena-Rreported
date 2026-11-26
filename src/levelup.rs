@@ -101,6 +101,8 @@ impl Arena {
         let r = &mut self.player.record;
         r.base_attributes = r.base_attributes.map(|a| crate::items::percent(i16::from(a)) as u8);
         r.attributes = r.base_attributes;
+        // +129F5: the screen's clip (+09A98), left so: the pass's end keeps it (DS:BA58).
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
         self.player.state |= 0x10;
         // +12A18: the buffer cleared (+09426); +12A1F: the palette faded to black, the buffer and the screen cleared.
         self.drawn.extend([Drawn::Cleared, Drawn::Darkened]);

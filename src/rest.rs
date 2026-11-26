@@ -791,6 +791,8 @@ impl Arena {
     pub(crate) fn vision_ended(&mut self) {
         let palette = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
         self.drawn.extend([Drawn::Black, Drawn::ScreenBack, Drawn::Copied, Drawn::Palette(palette)]);
+        // +1ED7C: the screen's clip (+09A98), left so.
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
         self.interface.stale = true;
         self.set_quest_byte(VISION_SHOWN, 1);
         self.set_quest_byte(VISION_DUE, 1);

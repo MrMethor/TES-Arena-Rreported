@@ -338,10 +338,13 @@ impl Arena {
         // +0A281: `max_walk_speed` the speeds' last (`walk_base_speed`).
         self.movement.max_speed = self.movement.base_speed;
         self.moved.z = 60;
+        // +0A28D: view_clip, its clip put back after the doors' task (+0A2A0): interface_redraw's doesn't outlast it.
+        self.view_clip();
         self.level_load(tick);
         self.read_inf();
         // DS:CD42's task, which world_setup set.
         self.level_entered(tick);
+        self.clip = self.clip_kept.clone();
         self.player.position.x = self.moved.x;
         self.player.position.z = self.moved.z;
         self.player.position.y = self.moved.y;

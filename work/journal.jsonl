@@ -1121,3 +1121,75 @@
 {"t":1795711565,"cmd":"work","args":["--lines","30"],"ok":true}
 {"t":1795711571,"cmd":"work","args":["--lines","30"],"ok":true}
 {"t":1795711572,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's frame differs at 53 ticks of 8 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 53 ticks of 8 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 35 commands over 25 min (compare 9, code 15, sources 0, files 0, runs 8); bugs of the original met: none"}
+{"t":1795711578,"cmd":"work","args":["take","the port's frame differs at 44 ticks of 6 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","--question","why savetown's and savewild's Kindly waiteth box is lower than the original's","--route","peek the clip the original has at the save in savetown and saveload; draw the box in that clip","--other","store's row 0 first"],"ok":true,"sourced":1}
+{"t":1795711581,"cmd":"watch","args":["savetown","clip_rect","--tick","32","--ticks","2","--chain","5","--lines","20"],"ok":true}
+{"t":1795711599,"cmd":"watch","args":["saveload","clip_rect","--chain","4","--lines","40"],"ok":true}
+{"t":1795711607,"cmd":"watch","args":["savetown","clip_rect","--tick","33","--ticks","1","--reads","--chain","6","--lines","400"],"ok":true}
+{"t":1795711634,"cmd":"watch","args":["saveload","clip_rect","--reads","--chain","6","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795711660,"cmd":"watch","args":["savetown","clip_rect","--reads","--chain","6","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795711665,"cmd":"trace","args":["saveload","--path"],"ok":true}
+{"t":1795711665,"cmd":"trace","args":["savetown","--path"],"ok":true}
+{"t":1795711668,"cmd":"trace","args":["saveload","--path"],"ok":true}
+{"t":1795711668,"cmd":"trace","args":["savetown","--path"],"ok":true}
+{"t":1795711672,"cmd":"watch","args":["saveload","clip_rect","--tick","33","--ticks","1","--reads","--chain","6","--lines","400"],"ok":true}
+{"t":1795711672,"cmd":"frame","args":["saveload","--tick","33","--screen"],"ok":true}
+{"t":1795711682,"cmd":"peek","args":["saveload","--tick","10","clip_rect"],"ok":true}
+{"t":1795711683,"cmd":"peek","args":["saveload","--tick","11","clip_rect"],"ok":true}
+{"t":1795711683,"cmd":"peek","args":["savetown","--tick","10","clip_rect"],"ok":true}
+{"t":1795711684,"cmd":"peek","args":["savetown","--tick","11","clip_rect"],"ok":true}
+{"t":1795711688,"cmd":"show","args":["ACD.EXE+04C80","--asm"],"ok":true}
+{"t":1795711700,"cmd":"peek","args":["saveload","--tick","10","ACD.EXE+47458","--len","8"],"ok":true}
+{"t":1795711700,"cmd":"peek","args":["savetown","--tick","10","ACD.EXE+47458","--len","8"],"ok":true}
+{"t":1795711709,"cmd":"show","args":["ACD.EXE+285DC","--asm"],"ok":true}
+{"t":1795711752,"cmd":"watch","args":["exit","ACD.EXE+47458","--len","8","--chain","7","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795711783,"cmd":"watch","args":["exit","ACD.EXE+4745E","--len","2","--chain","7","--limit","100000","--lines","100000"],"ok":true}
+{"t":1795711821,"cmd":"show","args":["ACD.EXE+0A5D1","--asm"],"ok":true,"sourced":1}
+{"t":1795711821,"cmd":"show","args":["ACD.EXE+0A606","--asm"],"ok":true}
+{"t":1795711856,"cmd":"watch","args":["exit","clip_rect","--tick","14","--ticks","1","--chain","6","--lines","60"],"ok":true}
+{"t":1795711882,"cmd":"show","args":["world_loop","--asm"],"ok":true,"sourced":1}
+{"t":1795711889,"cmd":"show","args":["interface_redraw","--asm"],"ok":true,"sourced":2}
+{"t":1795711890,"cmd":"show","args":["ACD.EXE+09A9C","--asm"],"ok":true}
+{"t":1795711891,"cmd":"show","args":["interface_redraw","--asm"],"ok":true,"sourced":2}
+{"t":1795712038,"cmd":"standalone","ok":true}
+{"t":1795712038,"cmd":"record","args":["savetown"],"ok":true}
+{"t":1795712072,"cmd":"compare","args":["savetown","--transplant","1"],"ok":false,"session":"savetown","end":"tick 71: clip_kept[3]","sourced":3}
+{"t":1795712072,"cmd":"record","args":["savewild"],"ok":true}
+{"t":1795712080,"cmd":"compare","args":["savewild","--transplant","1"],"ok":false,"session":"savewild","end":"tick 68: clip_kept[3]","sourced":3}
+{"t":1795712080,"cmd":"record","args":["saveload"],"ok":true}
+{"t":1795712083,"cmd":"compare","args":["saveload","--transplant","1"],"ok":true,"session":"saveload","end":"match"}
+{"t":1795712093,"cmd":"watch","args":["savetown","clip_rect","--tick","70","--ticks","2","--chain","7","--lines","60"],"ok":true}
+{"t":1795712108,"cmd":"show","args":["savegame_read","--asm"],"ok":true,"sourced":3}
+{"t":1795712152,"cmd":"compare","args":["savetown","--transplant","1"],"ok":false,"session":"savetown","end":"tick 71: clip_kept[3]","sourced":3}
+{"t":1795712159,"cmd":"compare","args":["savewild","--transplant","1"],"ok":false,"session":"savewild","end":"tick 68: clip_kept[3]","sourced":3}
+{"t":1795712218,"cmd":"compare","args":["savetown","--transplant","1","--to","71"],"ok":false,"session":"savetown","end":"tick 71: clip_kept[3]","stuck":true,"sourced":6}
+{"t":1795712305,"cmd":"compare","args":["savetown","--transplant","1","--to","71"],"ok":false,"session":"savetown","end":"tick 71: clip_kept[3]","sourced":6}
+{"t":1795712326,"cmd":"peek","args":["savetown","--tick","70","clip_kept","clip_rect"],"ok":true}
+{"t":1795712327,"cmd":"peek","args":["savetown","--tick","71","clip_kept","clip_rect"],"ok":true}
+{"t":1795712387,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
+{"t":1795712391,"cmd":"compare","args":["savewild","--transplant","1"],"ok":true,"session":"savewild","end":"match"}
+{"t":1795712395,"cmd":"compare","args":["saveload","--transplant","1"],"ok":true,"session":"saveload","end":"match"}
+{"t":1795713470,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match","sourced":60}
+{"t":1795713472,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795713474,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795713478,"cmd":"work","args":["--lines","3"],"ok":true}
+{"t":1795713489,"cmd":"watch","args":["guild","clip_kept","--tick","27","--ticks","1","--chain","6","--lines","10"],"ok":true}
+{"t":1795713498,"cmd":"watch","args":["vision","clip_kept","--tick","22","--ticks","1","--chain","6","--lines","10"],"ok":true}
+{"t":1795713510,"cmd":"show","args":["world_loop","--asm"],"ok":true,"sourced":1}
+{"t":1795713553,"cmd":"compare","args":["guild","--transplant","1"],"ok":true,"session":"guild","end":"match"}
+{"t":1795713558,"cmd":"compare","args":["vision","--transplant","1"],"ok":true,"session":"vision","end":"match"}
+{"t":1795713572,"cmd":"compare","args":["levelup","--transplant","1"],"ok":false,"session":"levelup","end":"tick 21: clip_kept[3]","sourced":3}
+{"t":1795713624,"cmd":"compare","args":["journey","--transplant","1"],"ok":false,"session":"journey","end":"tick 16: the screen"}
+{"t":1795713628,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
+{"t":1795713633,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":true,"session":"questwhere","end":"match"}
+{"t":1795713725,"cmd":"compare","args":["journey","--transplant","1"],"ok":false,"session":"journey","end":"tick 16: the screen"}
+{"t":1795713766,"cmd":"watch","args":["levelup","clip_kept","--tick","21","--ticks","1","--chain","7","--lines","10"],"ok":true}
+{"t":1795713769,"cmd":"watch","args":["levelup","clip_rect","--tick","21","--ticks","1","--chain","6","--lines","40"],"ok":true}
+{"t":1795713781,"cmd":"watch","args":["levelup","clip_rect","--tick","18","--ticks","3","--chain","6","--lines","80"],"ok":true}
+{"t":1795713795,"cmd":"watch","args":["levelup","clip_rect","--tick","1","--ticks","21","--chain","6","--lines","400"],"ok":true}
+{"t":1795713801,"cmd":"show","args":["ACD.EXE+12974","--asm"],"ok":true}
+{"t":1795713806,"cmd":"show","args":["ACD.EXE+12974","--asm"],"ok":true}
+{"t":1795713844,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1795714716,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795714718,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795714720,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795714751,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's frame differs at 44 ticks of 6 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 44 ticks of 6 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 70 commands over 52 min (compare 18, code 12, sources 0, files 0, runs 29); bugs of the original met: none"}

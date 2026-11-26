@@ -607,9 +607,15 @@ note = "static: the port reads it from the program"
 at = "collision_grid"
 note = "collide's scratch: rebuilt for every position tested"
 
-[[ignore]]
+[[carry]]
+field = "clip"
 at = "clip_rect"
-note = "the drawing clip: the view's rectangle (view_rect) while the view and move_player run, the screen at the sync point"
+type = "u16[4]"
+note = "the drawing clip: the view's rectangle (view_rect) while the view and move_player run, then the one view_clip kept (clip_kept): carried, since the services' and the screens' own clips aren't modelled"
+
+[[map]]
+field = "clip_kept"
+at = "clip_kept"
 
 [[map]]
 field = "view.click"

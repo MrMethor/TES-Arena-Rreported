@@ -159,6 +159,13 @@ struct Arena {
     /// The text engine's globals (`codes.rs`): the gender of its pronouns, a name's seeds.
     #[serde(default)]
     codes_kept: codes::Kept,
+    /// DS:A914 (`clip_rect`): the drawing clip (x0, y0, x1, y1), carried at a transplant. world_loop's view_clip
+    /// (+0A5D1) keeps it in DS:BA58 (`clip_kept`) and makes the view's its own for the view and move_player; +0A606
+    /// puts the kept one back for the command keys, whose boxes are centred in it.
+    #[serde(default = "screen_clip")]
+    clip: Vec<u16>,
+    #[serde(default = "screen_clip")]
+    clip_kept: Vec<u16>,
     /// The game's loop over places: the town's grid, the place's weather, the leaving's task (`places.rs`).
     #[serde(default)]
     town: places::Town,
@@ -1611,6 +1618,8 @@ impl Simulation for Arena {
     /// world is in the game), and from power-on the program's initial data (`power_on` makes it the main menu's).
     fn start() -> Arena {
         let mut arena = Arena::default();
+        // The start-up's screens leave the clip the screen's (+09A98).
+        arena.clip = screen_clip();
         // DS:C37F (the MIF's name) and DS:C2B5 (the INF's): 13 bytes, none at power-on.
         arena.level.mif = vec![0; 13];
         arena.level.inf = vec![0; 13];
@@ -1775,6 +1784,8 @@ impl Arena {
         // The loop's top keeps the timer count (ACD.EXE+0A2B7, read after the sync point: the clock may
         // have ticked); the wait at the pass's end waits for the count to pass it.
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
+        // +0A2CE: view_clip (+0A5D1): the clip kept (DS:BA58), the view's made the clip.
+        self.view_clip();
         self.sounds.clear();
         self.rest_shown = None;
         self.status_boxed = None;
@@ -2073,7 +2084,8 @@ impl Arena {
     ) {
         // +0A3A2: the snow's or the rain's fall.
         self.weather_step();
-        // +0A3C5: world_loop's loop ends as `world_flags` has 80h, moved_position the player's (+0A3BE).
+        // +0A3C5: world_loop's loop ends as `world_flags` has 80h, moved_position the player's (+0A3BE): before +0A606,
+        // so the view's clip is left as the clip, which the next view_clip keeps.
         if self.flags.world & 0x80 != 0 {
             self.moved = self.player.position.clone();
             for (id, cell) in std::mem::take(&mut played) {
@@ -2082,6 +2094,8 @@ impl Arena {
             self.level_left(tick);
             return;
         }
+        // +0A3D7: +0A606, the kept clip back for the command keys.
+        self.clip = self.clip_kept.clone();
         // +0A3AA..+0A3BE: move_player moved the player (on moved_position, copied back); +0A919: the view's
         // place 14 units behind.
         let (x, y) = view_position(&self.player);
@@ -2402,6 +2416,10 @@ impl Arena {
             // A game loaded: its level set up as one entered (`[CD42]`), then the pass goes on after the hotkeys.
             if std::mem::take(&mut self.loaded) {
                 self.level_entered(tick);
+                // world_loop entered again in the tick: its entry's view_clip (+0A28D) keeps the screen's clip the
+                // level's interface left, and +0A2A0 puts it back.
+                self.view_clip();
+                self.clip = self.clip_kept.clone();
             }
             if rest.after_level_up {
                 self.minute_resumed();
@@ -2469,6 +2487,18 @@ impl Arena {
         let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
         let clip = [rect(0), rect(1), rect(2), rect(3)];
         self.boxed_message_in(tick, text, look, clip);
+    }
+
+    /// view_clip (+0A5D1): the clip kept (DS:BA58), the view's rectangle made the clip.
+    fn view_clip(&mut self) {
+        self.clip_kept = self.clip.clone();
+        self.clip = self.level.view_rect.clone();
+    }
+
+    /// The clip as a box's: x0, y0, x1, y1.
+    pub(crate) fn clip_now(&self) -> [u16; 4] {
+        let at = |i: usize| self.clip.get(i).copied().unwrap_or(interface::SCREEN_CLIP[i]);
+        [at(0), at(1), at(2), at(3)]
     }
 
     /// `boxed_message` centred on `clip`.
@@ -2735,6 +2765,8 @@ impl Arena {
             unported("a weapon of kind 6 put away as the interface is drawn (ACD.EXE+04E07)");
             self.weapon.kind = 0xFF;
         }
+        // +04E1D: the screen's clip (+09A9C with 0, 0, 140h, C8h), left so.
+        self.clip = screen_clip();
         let layout = rrc_runtime::original::program().u16s(INTERFACE_LAYOUT, 5);
         self.level.view_rect = layout[..4].to_vec();
         self.mouse.set_bounds(tick, (0, 0), (0x135, 0xC8));
@@ -2959,10 +2991,12 @@ impl Arena {
             flags: &mut self.flags,
         }
         .speed_wait(&mut self.clock.pass_start);
-        // +0A3F9 (+0A5D1): the clip the view's rectangle again, the horizon its middle row (`bob_height`, which the
-        // walk's steps moved).
+        // +0A3F9 (+0A5D1): the clip the command keys left kept (DS:BA58), the view's rectangle the clip again, the
+        // horizon its middle row (`bob_height`, which the walk's steps moved); +0A420 (+0A606): the kept clip back.
+        self.view_clip();
         let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
         self.steps.bob = rect(1).wrapping_add(rect(3)) >> 1;
+        self.clip = self.clip_kept.clone();
         // World_loop clears the view's pick before the sync point (ACD.EXE+0A414).
         self.view.pick = 0;
         self.seen = Seen {
@@ -5138,7 +5172,7 @@ impl Screen {
             }
             // +1730C: the box drawn into the buffer (+0965A: flags 4007h, padding 5, in DS:9288's colour), shown
             // through the dissolve (+16937, which ends as the buffer: left out) and copied (+09466).
-            Drawn::Message(at, colour) => {
+            Drawn::Message(at, colour, clip) => {
                 let text = rrc_runtime::original::program().bytes(*at, 256);
                 let text = &text[..text.iter().position(|&b| b == 0).unwrap_or(text.len())];
                 let boxes = self.text_box.get_or_insert_with(interface::TextBox::load);
@@ -5150,7 +5184,7 @@ impl Screen {
                     MESSAGE_BOX,
                     5,
                     *colour,
-                    interface::SCREEN_CLIP,
+                    *clip,
                     0,
                 );
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
@@ -5316,6 +5350,11 @@ fn message_box(drawn: &[drawn::Drawn]) -> Option<std::ops::Range<usize>> {
 fn main() -> std::process::ExitCode {
     rrc_platform::main::<Arena, Screen>("Arena", None)
         .unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
+}
+
+/// The screen's clip (+09A98 with 0, 0, 140h, C8h).
+fn screen_clip() -> Vec<u16> {
+    interface::SCREEN_CLIP.to_vec()
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.
