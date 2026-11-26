@@ -1378,3 +1378,11 @@
 {"t":1795736891,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795736895,"cmd":"work","args":["--lines","20"],"ok":true}
 {"t":1795736902,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's pictures between ticks differ at 16 ticks of 11 sessions, first at journey's tick 16 (its 1st of 124 isn't among the original's from its 1st of 135 on)","end":"the port's pictures between ticks differ at 16 ticks of 11 sessions, first at journey's tick 16 (its 1st of 124 isn't among the original's from its 1st of 135 on): 151 commands over 5 h 18 min (compare 56, code 34, sources 0, files 0, runs 53); bugs of the original met: none"}
+{"t":1795736984,"cmd":"compare","args":["journey2","--lockstep"],"ok":true,"session":"journey2","end":"census: 0 things differ"}
+{"t":1795736993,"cmd":"compare","args":["questgrove","--lockstep"],"ok":true,"session":"questgrove","end":"census: 0 things differ"}
+{"t":1795736998,"cmd":"compare","args":["questheart","--lockstep"],"ok":true,"session":"questheart","end":"census: 0 things differ"}
+{"t":1795737002,"cmd":"compare","args":["questlab","--lockstep"],"ok":true,"session":"questlab","end":"census: 0 things differ"}
+{"t":1795737056,"cmd":"compare","args":["questgrove","--lockstep"],"ok":true,"session":"questgrove","end":"census: 0 things differ"}
+{"t":1795737060,"cmd":"compare","args":["questheart","--lockstep"],"ok":true,"session":"questheart","end":"census: 0 things differ"}
+{"t":1795737067,"cmd":"work","args":["take"],"ok":false}
+{"t":1795737069,"cmd":"work","args":["take","1","--question","why does the port make the horizon's pictures again at each lockstep pass, and note it, where the original keeps its own","--route","keep the port's own pictures over a transplant onto its own state when their counts and step are the given; note a failed remake once","--other","give the pictures from the original's EMS at a transplant ([[present]])"],"ok":true,"sourced":4}
