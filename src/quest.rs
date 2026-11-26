@@ -260,10 +260,11 @@ impl Arena {
     /// `+1F14B`: DS:137E 0, the key in `minute_timers`' word at +2, DS:101C 0, its text (`+1BCB4` with AX 0: a
     /// variant drawn, its codes) in a message box.
     /// `+1BCB4`'s box takes DS:1036's tiles and, while a service's screen runs (DS:137F not FFh), DS:102C's font
-    /// (`+1BDDE`); else it keeps the current one.
+    /// (`+1BDDE`); else it keeps the current one: in a citizen's talk DS:102C's too (made current after its ASK box,
+    /// `+1F7EE`), else the step's pages' (teeny).
     fn quest_told(&mut self, tick: &Tick, key: u16, after: After) {
         let text = self.quest_text(tick, key);
-        let look = if self.town.service != crate::places::NO_SERVICE {
+        let look = if self.town.service != crate::places::NO_SERVICE || after == After::Talk {
             (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60)
         } else {
             LOOK
@@ -272,9 +273,9 @@ impl Arena {
     }
 
     /// A message box of the step (`+1730C`), centred in the clip: at a keeper clicked in the world's pass
-    /// (`+1F692`), the view's; else the screen's.
+    /// (`+1F692`) or in a citizen's talk there (`npc_click`), the view's; else the screen's.
     fn quest_box(&mut self, tick: &Tick, text: Vec<u8>, after: After, look: (u32, crate::interface::Tiles, u8)) {
-        if after == After::Keeper {
+        if matches!(after, After::Keeper | After::Talk) {
             self.boxed_message_over_view(tick, text, look);
         } else {
             self.boxed_message(tick, text, look);

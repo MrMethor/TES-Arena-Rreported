@@ -26,6 +26,8 @@ const RECORD: u16 = 28;
 /// Where is...'s lists (`+17074` kind 9, DS:5105's spec): the nine places (DS:85D3's names), then the town's inns or
 /// temples by name.
 const PLACES: crate::listbox::Spec = crate::listbox::Spec { at: 0x5105 };
+/// The program's data segment (3BA0h).
+const DS: u32 = 0x3BA00;
 /// The program's second data segment (3276h): the inns' and temples' names' words.
 const DS2: u32 = 0x32760;
 
@@ -64,9 +66,12 @@ pub struct Talk {
     pub quest_row: Option<u16>,
 }
 
-/// The list's rows' height: the interface's font's.
+/// The lists' font: the current one, DS:102C's, which the talk makes current after its ASK box (`+1F7EE`).
+const LIST_FONT: u32 = crate::interface::MENU_FONT;
+
+/// The list's rows' height: its font's (DS:B7F4).
 fn list_row() -> u8 {
-    crate::interface::Font::named(crate::interface::TEENY_FONT).byte(0)
+    crate::interface::Font::named(LIST_FONT).byte(0)
 }
 
 /// `+00BC6`: the names sorted, each place taking any after it that `+09C0A` puts before it (the first byte that
@@ -330,21 +335,33 @@ impl Arena {
         if let Some(t) = &mut self.talk {
             t.quest_row = row;
         }
-        self.talk_list(tick, if row.is_some() { 10 } else { 9 }, Wait::Places)
+        // The rows' texts (DS:9A9E's): DS:85D3's nine names (outdoors, `world_flags2` & 200h, DS:8635's); with the
+        // quest's row, copied to DS:1044 (`+16EDF`) and the dungeon's name after them (DS:1C7E's by the pieces found,
+        // `+16EC5`).
+        let names = DS + if self.flags.world2 & 0x200 != 0 { 0x8635 } else { 0x85D3 };
+        let mut texts: Vec<Vec<u8>> = (0..9).map(|i| crate::texts::nth_text(names, i).into_bytes()).collect();
+        if row.is_some() {
+            let pieces = usize::from(self.quest_byte(0x0F77));
+            texts.push(crate::texts::nth_text(DS + 0x1C7E, pieces).into_bytes());
+        }
+        self.talk_list(tick, texts, Wait::Places)
     }
 
-    /// `+17074` kind 9 with `rows` rows (their texts the presentation's), its own state swapped in. True while it
-    /// runs.
-    fn talk_list(&mut self, tick: &Tick, rows: u16, wait: Wait) -> bool {
+    /// `+17074` kind 9 with its rows' texts, its own state swapped in. True while it runs.
+    fn talk_list(&mut self, tick: &Tick, texts: Vec<Vec<u8>>, wait: Wait) -> bool {
         let Some(t) = &mut self.talk else { return false };
         t.button_flags = self.buttons.flags;
         self.buttons.flags = 0;
         std::mem::swap(&mut self.list, &mut t.list);
-        self.list.texts = Vec::new();
-        self.list.font = crate::interface::TEENY_FONT;
-        self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
-        // +171C4, kind 9's: its picture (DS:4FA5's file, the presentation's), `player_flags` & DFFFh, the interface
-        // drawn again (DS:0D39 | 80h).
+        let rows = texts.len() as u16;
+        self.list.texts = texts;
+        self.list.font = LIST_FONT;
+        // +171CA: kind 9's 65h pushed for the texts' colour (the spec's +28h) and in DX for +2Bh's (`+172A5`).
+        self.list.colours = [0x65, 0x65, 0xF9, 0xF2, 0xF5];
+        // +170A2: the buffer kept whole (in DS:9030's segment); +171C4, kind 9's: its picture (DS:4FA5's file,
+        // `popup11.img`, read and drawn at its place, `+05828`), `player_flags` & DFFFh, the interface drawn again
+        // (DS:0D39 | 80h).
+        self.list_popup(DS + 0x4FA5);
         self.player.flags &= !0x2000;
         self.interface.stale = true;
         self.open_list(tick, PLACES, rows, list_row());
@@ -363,6 +380,10 @@ impl Arena {
         let row = self.list_poll(tick, PLACES, list_row());
         if let Some(t) = &mut self.talk {
             std::mem::swap(&mut self.list, &mut t.list);
+        }
+        if row.is_some() {
+            // +17074's end: the buffer put back (+172E0).
+            self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
         }
         row
     }
@@ -425,7 +446,7 @@ impl Arena {
                 if let Some(t) = &mut self.talk {
                     t.named = index;
                 }
-                self.talk_list(tick, list.len() as u16, Wait::Named(row as u8))
+                self.talk_list(tick, names, Wait::Named(row as u8))
             }
             2 => {
                 unported("a store asked for in Where is... (ACD.EXE+1FA3D: its names' codes, +1FF66, decide their order)");
@@ -531,6 +552,8 @@ impl Arena {
     /// distance in cells (`+20042`): 16 or more, 104h's template (`+1FE23`: `%di of here`), else 105h's and the place
     /// marked on the automap (`+23FB3`: its notes' file, not ported), in a message box. Then ASK ABOUT again.
     fn directions(&mut self, tick: &Tick, (tx, ty): (u16, u16)) -> bool {
+        // Its callers leave the place's cell in DS:8A52 and 8A54 (`%di` measures from them).
+        self.codes_kept.seeds = (tx, ty);
         if self.level.location_kind == 4 {
             // +1FFC7: DS:85A9 in `message_box`, colour 60h, the font current then.
             unported(
@@ -557,8 +580,9 @@ impl Arena {
         let record = self.talk.as_ref().map_or(0, |t| ACTORS + RECORD * t.actor as u16);
         let codes = crate::codes::Codes { job: None, record };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        // +1730C centres it in the clip: the view's, the talk being in the world's pass (`npc_click`).
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
-        self.boxed_message(tick, text, look);
+        self.boxed_message_over_view(tick, text, look);
         self.talk_ask(tick)
     }
 

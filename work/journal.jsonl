@@ -1084,3 +1084,40 @@
 {"t":1795709919,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's frame differs at 64 ticks of 10 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 64 ticks of 10 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 63 commands over 2 h 4 min (compare 14, code 10, sources 0, files 0, runs 34); bugs of the original met: none"}
 {"t":1795710046,"cmd":"sources","args":["add","jwlar-retrospective","--kind","other","--at","https://www.youtube.com/watch?v=Ese1L24QlDk","--covers","history,versions,patches,copy-protection,combat,rolls,monsters,magic,spellmaker,thievery,lockpicking,services,blessing,drinks,holidays,wilderness,quests,jobs,artefacts,main-quest,sound,frames,mods","--trust","a player's video essay and its script (the person's, 2026-11-26), citing the manual, the Codex Scientia, UESP and interviews: rules and numbers as players saw them, each bug a candidate quirk, all confirmed by the code and a run"],"ok":true}
 {"t":1795710048,"cmd":"sources","args":["spellmaker"],"ok":true}
+{"t":1795710178,"cmd":"work","args":["take","the port's frame differs at 53 ticks of 8 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","--question","why questwhere's and whereis's tick 51 show the view where the original shows the talk's list","--route","compare questwhere from a transplant; watch who draws the list and set the port's records against it","--other","the lockstep's questgrovepiece first"],"ok":true,"sourced":4}
+{"t":1795710184,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":false,"session":"questwhere","end":"tick 51: the screen"}
+{"t":1795710206,"cmd":"show","args":["ACD.EXE+17070","--asm"],"ok":true}
+{"t":1795710208,"cmd":"show","args":["ACD.EXE+17074","--asm"],"ok":true}
+{"t":1795710225,"cmd":"show","args":["ACD.EXE+1F8BF","--asm"],"ok":true}
+{"t":1795710228,"cmd":"show","args":["ACD.EXE+1F8BF","--asm"],"ok":true}
+{"t":1795710312,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":false,"session":"questwhere","end":"tick 51: the screen","stuck":true}
+{"t":1795710320,"cmd":"compare","args":["whereis","--transplant","1"],"ok":false,"session":"whereis","end":"tick 51: the screen"}
+{"t":1795710339,"cmd":"show","args":["ACD.EXE+05C86","--asm"],"ok":true}
+{"t":1795710353,"cmd":"show","args":["ACD.EXE+17278","--asm"],"ok":true}
+{"t":1795710366,"cmd":"show","args":["ACD.EXE+09AE6","--asm"],"ok":true}
+{"t":1795710368,"cmd":"show","args":["ACD.EXE+09AEA","--asm"],"ok":true}
+{"t":1795710368,"cmd":"show","args":["ACD.EXE+31FE8","--asm"],"ok":true}
+{"t":1795710373,"cmd":"peek","args":["questwhere","--tick","51","ACD.EXE+46A36","ACD.EXE+471F4","--len","2"],"ok":true}
+{"t":1795710373,"cmd":"peek","args":["questwhere","--tick","50","ACD.EXE+46A36","--len","2"],"ok":true}
+{"t":1795710377,"cmd":"peek","args":["questwhere","--tick","51","ACD.EXE+3CA26","ACD.EXE+3CA2C","ACD.EXE+3CA2E","--len","2"],"ok":true}
+{"t":1795710401,"cmd":"watch","args":["questwhere","ACD.EXE+46A36","--len","2","--chain","5","--lines","12"],"ok":true}
+{"t":1795710408,"cmd":"show","args":["ACD.EXE+1F8A8","--asm"],"ok":true}
+{"t":1795710410,"cmd":"show","args":["ACD.EXE+1F7E0","--asm"],"ok":true}
+{"t":1795710461,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":false,"session":"questwhere","end":"tick 54: the screen"}
+{"t":1795710478,"cmd":"compare","args":["whereis","--transplant","1"],"ok":false,"session":"whereis","end":"tick 54: the screen"}
+{"t":1795710488,"cmd":"trace","args":["questwhere","--path"],"ok":true}
+{"t":1795710500,"cmd":"trace","args":["questwhere","--path"],"ok":true}
+{"t":1795710561,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":true,"session":"questwhere","end":"match"}
+{"t":1795710578,"cmd":"compare","args":["whereis","--transplant","1"],"ok":false,"session":"whereis","end":"tick 54: the screen"}
+{"t":1795710586,"cmd":"trace","args":["whereis","--path"],"ok":true}
+{"t":1795710603,"cmd":"show","args":["ACD.EXE+1FF66","--asm"],"ok":true}
+{"t":1795710605,"cmd":"show","args":["ACD.EXE+1FDE0","--asm"],"ok":true}
+{"t":1795710608,"cmd":"show","args":["ACD.EXE+1FFC0","--asm"],"ok":true}
+{"t":1795710608,"cmd":"show","args":["ACD.EXE+1FE23","--asm"],"ok":true}
+{"t":1795710664,"cmd":"compare","args":["whereis","--transplant","1"],"ok":true,"session":"whereis","end":"match"}
+{"t":1795710670,"cmd":"compare","args":["questwhere","--transplant","1"],"ok":true,"session":"questwhere","end":"match"}
+{"t":1795710699,"cmd":"trace","args":["savetown","--path"],"ok":true}
+{"t":1795711561,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795711565,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795711571,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795711572,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the port's frame differs at 53 ticks of 8 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 53 ticks of 8 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 35 commands over 25 min (compare 9, code 15, sources 0, files 0, runs 8); bugs of the original met: none"}
