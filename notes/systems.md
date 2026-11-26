@@ -1181,3 +1181,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   and the quest's told texts alike.
 - The directions (`+1FFC0`): their callers leave the place's cell in DS:8A52, 8A54, which `%di` measures from (the
   port's `codes_kept.seeds`, not mapped: DS:8A52/8A54 and 3276:7387 are written by many texts' codes and paths).
+
+## The drawing clip (2026-11-26; `clip`, `clip_kept`; sessions `savetown`, `savewild` match whole)
+
+- `clip_rect` (DS:A914, x0 y0 x1 y1) is where `+1730C`'s and `+17308`'s boxes are centred. world_loop's view_clip
+  (`+0A5D1`, at the pass's top `+0A2CE`) keeps it in DS:BA58 (`clip_kept`, mapped) and makes the view's
+  rectangle the clip for the view and move_player; `+0A606` (`+0A3D7`, after move_player) puts the kept one back for
+  the command keys. So a box in the command keys is centred in DS:BA58's clip, which is state:
+  - the screen's (y1 199) from a new game or a load from the main menu, and after a pass whose command keys redrew
+    the interface (`interface_redraw`'s `+04E1D` leaves the screen's clip) or ended a vision (`+1ED7C`);
+  - the view's (y1 146) after the loop ended inside move_player (`+0A3C5`: an exit's place change, before the
+    restore), until something leaves the screen's again: so a town entered from the start dungeon (`exit`) has its
+    boxes centred in the view, a dungeon begun from the main menu (`cell`, `saveload`) on the screen.
+- world_loop's entry keeps it around the level's tasks (`+0A28D`, `+0A2A0`); a game loaded in the game calls
+  view_clip itself (`savegame_read`'s `+0AA4B`), its level's interface leaves the screen's clip, and world_loop is
+  entered again in the same tick, keeping that.
+- The port's boxes still choose their clip by their call (`boxed_message`, `boxed_message_over_view`), which
+  matches the sessions; the save's and the load's "Kindly waiteth" (`Drawn::Message`) is centred in `clip`.
+  `clip_rect` itself is carried at a transplant, not compared: the services' and screens' own clips aren't modelled.
+- interface_redraw also leaves DS:102C's font current (`+04E72`).
