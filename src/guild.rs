@@ -528,7 +528,7 @@ impl Arena {
         let text = crate::status::sprintf(&Arena::ds_text(0x71BF), &[crate::status::Arg::S(name)]);
         self.bar_lines(&text);
         crate::editor::empty_key_queue(tick);
-        let editor = crate::editor::Editor::new(vec![0; 4], (0x22, 0x9B), (30, 10), 2, false);
+        let editor = self.bar_editor(vec![0; 4], 2);
         if let Some(g) = &mut self.guild {
             g.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
         }
@@ -540,6 +540,8 @@ impl Arena {
     /// (`+1CE5A`: on the holiday the factor again, quirk guild_potion_holiday_twice; the margins 44h, quirk
     /// guild_potion_margins_fixed; `+19960` with DH 2: the offer's text, a draw of 3, the row). True while it runs.
     fn potions_counted(&mut self, tick: &Tick, text: &[u8]) -> bool {
+        // +168C4: the editor's end, the bar back (+17900).
+        self.bar_back_let_go(tick);
         if text.is_empty() || !text.iter().all(u8::is_ascii_digit) {
             return self.potions_asked(tick);
         }

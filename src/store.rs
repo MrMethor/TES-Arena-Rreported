@@ -628,6 +628,19 @@ impl Arena {
         self.drawn.push(Drawn::PictureAt(name, 0x59, 0x7F));
     }
 
+    /// `+167C8` with DS:13D3 2 (`+1689A`): the text editor (`+09EE5`) at (22h, 9Bh: DS:A872 × 8 + 93h), 30 by 10,
+    /// in the font and colour the bar's lines left (DS:102E's, C0h): its box kept, its text drawn and the buffer
+    /// copied (`+09EE9`).
+    pub(crate) fn bar_editor(&mut self, buffer: Vec<u8>, most: u16) -> crate::editor::Editor {
+        let (at, size) = ((0x22, 0x9B), (30, 10));
+        let editor = crate::editor::Editor::new(buffer, at, size, most, false);
+        self.drawn.extend([
+            Drawn::EditorBox { at, size, font: crate::interface::TEENY_FONT, colour: 0xC0 },
+            Drawn::Text { text: editor.text().to_vec(), cursor: editor.cursor, copied: true },
+        ]);
+        editor
+    }
+
     /// `+16794` and `+167C8`'s drawing: the text's lines (split at 0Ah) in the bar kept (`+178CC`), each in DS:102E's
     /// font at 20h, 91h + 9 a line in C0h, the buffer copied; more than three (its "...More" pages) not ported.
     pub(crate) fn bar_lines(&mut self, text: &[u8]) {

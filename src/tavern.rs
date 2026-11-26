@@ -507,7 +507,7 @@ impl Arena {
         // +1D6E5: DS:739E's question in the bar (+16794, +167C8's drawing).
         self.bar_lines(&Arena::ds_text(0x739E));
         crate::editor::empty_key_queue(tick);
-        let editor = crate::editor::Editor::new(vec![0; 4], (0x22, 0x9B), (30, 10), 2, false);
+        let editor = self.bar_editor(vec![0; 4], 2);
         if let Some(t) = &mut self.tavern {
             t.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
             t.wait = Wait::RoomDays;

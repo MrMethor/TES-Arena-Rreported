@@ -259,12 +259,11 @@ impl Arena {
     fn blessing(&mut self, tick: &Tick) -> bool {
         let least = u16::from(self.player.record.level.wrapping_add(1)) * 5;
         let least = self.temple_price(u32::from(least), 5) as u16;
-        // +1DEF1: the bar kept, then DS:75F7 in it (`+167C8` keeps it again); the editor's drawing not ported.
+        // +1DEF1: the bar kept, then DS:75F7 in it (`+167C8` keeps it again), and its editor.
         self.drawn.push(crate::drawn::Drawn::BarKept);
         self.bar_lines(&Arena::ds_text(0x75F7));
-        unported("the blessing's editor in the bar (ACD.EXE+167C8 with DS:13D3 2: +09EE5), the presentation's");
         crate::editor::empty_key_queue(tick);
-        let editor = crate::editor::Editor::new(vec![0; 5], (0x22, 0x9B), (30, 10), 4, false);
+        let editor = self.bar_editor(vec![0; 5], 4);
         if let Some(t) = &mut self.temple {
             t.least = least;
             t.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });

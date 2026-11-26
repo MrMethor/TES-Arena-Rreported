@@ -811,3 +811,24 @@
 {"t":1795652549,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795652554,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795652559,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the pile's names in its list (ACD.EXE+24482), the presentation's","end":"the pile's names in its list (ACD.EXE+24482), the presentation's: 13 commands over 17 min (compare 2, code 9, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795652567,"cmd":"work","args":["take","potion's tick 32: the editor's cursor (34,155)-(35,160)","--question","Why does the editor's cursor at the question's first tick differ (shown in one, not the other)?","--route","rrc compare potion --to 32 for the pixel's writers; text_blink's count at the editor's start and the polls before the tick (+0A0D9 blinks every 8th) against the port's Drawn::Polls","--other","Leave the cursor (rejected: two sessions differ by it)"],"ok":true,"sourced":1}
+{"t":1795652575,"cmd":"compare","args":["potion","--transplant","1","--to","32"],"ok":false,"session":"potion","end":"tick 32: the screen","stuck":true}
+{"t":1795652631,"cmd":"compare","args":["potion","--transplant","1","--to","33"],"ok":false,"session":"potion","end":"tick 32: the screen"}
+{"t":1795652647,"cmd":"show","args":["ACD.EXE+1CA43","--asm"],"ok":true}
+{"t":1795652650,"cmd":"show","args":["ACD.EXE+167C8","--asm"],"ok":true}
+{"t":1795652652,"cmd":"show","args":["ACD.EXE+167C8","--asm","--all"],"ok":true}
+{"t":1795652730,"cmd":"compare","args":["potion","--transplant","1"],"ok":false,"session":"potion","end":"tick 36: the screen"}
+{"t":1795652794,"cmd":"compare","args":["potion","--transplant","1"],"ok":true,"session":"potion","end":"match"}
+{"t":1795652806,"cmd":"compare","args":["room","--transplant","1"],"ok":false,"session":"room","end":"tick 27: the screen"}
+{"t":1795689884,"cmd":"show","args":["ACD.EXE+1DA8E","--asm"],"ok":true}
+{"t":1795689895,"cmd":"show","args":["4BA0:1A4C","--session","room","--tick","27","--texts","1"],"ok":false}
+{"t":1795689895,"cmd":"show","args":["4BA0:7311","--session","room","--tick","27","--texts","1"],"ok":false}
+{"t":1795689901,"cmd":"peek","args":["room","--tick","27","4BA0:1A4C","4BA0:7311","--len","32"],"ok":true}
+{"t":1795689907,"cmd":"show","args":["ACD.EXE+16EC5","--asm"],"ok":true}
+{"t":1795689908,"cmd":"show","args":["ACD.EXE+1214B","--asm"],"ok":true}
+{"t":1795689912,"cmd":"show","args":["ACD.EXE+1214B","--asm","--all"],"ok":true}
+{"t":1795689924,"cmd":"show","args":["ACD.EXE+06762","--asm"],"ok":true}
+{"t":1795689925,"cmd":"show","args":["ACD.EXE+06766","--asm"],"ok":true}
+{"t":1795690797,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795690802,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795690808,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"potion's tick 32: the editor's cursor (34,155)-(35,160)","end":"potion's tick 32: the editor's cursor (34,155)-(35,160): 19 commands over 10 h 37 min (compare 5, code 11, sources 0, files 0, runs 1); bugs of the original met: none"}
