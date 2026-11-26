@@ -544,6 +544,8 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   tick 24 differ so).
 - The snow's flakes (`+0E26B`, world_loop's `+0A3A2` after move_player, before command_keys): each in the clip drawn
   where it is in colour 10h, 2 by 2 for a count left of 32h or more (the first 50), else one pixel; then it falls.
+  They are drawn over their own pass's view: a tick whose pass enters a level shows that level's first view without
+  the last pass's flakes (questback's tick 53), so the port keeps them per pass (cleared at the loop's top).
 - The dither: `light_by_hour`'s `+22C81` reads dither.img before noon (`time_of_day` below 200h), dither2.img after
   (the files raw, 800 bytes), and sets eight of the palette's colours from 1 by the hour (DS:43C0's table, not
   ported).

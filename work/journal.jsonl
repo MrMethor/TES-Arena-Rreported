@@ -882,3 +882,11 @@
 {"t":1795693315,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795693319,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795693327,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questback's tick 47: (319,74)-(319,76)","end":"questback's tick 47: (319,74)-(319,76): 35 commands over 24 min (compare 5, code 17, sources 0, files 0, runs 11); bugs of the original met: none"}
+{"t":1795693335,"cmd":"work","args":["take","questback's tick 53: (8,0)-(317,137)","--question","Why does the port draw snowflakes at tick 53 where the original draws none (or others)?","--route","rrc compare questback --to 53; the original's writes at a flake pixel (103,0); the port's flakes' state (scene.flakes) and its snow step against +0E322's and the original's flakes' table","--other","Look at questgive first (rejected: questback's is first in the list)"],"ok":true,"sourced":2}
+{"t":1795693342,"cmd":"compare","args":["questback","--transplant","1","--to","53"],"ok":false,"session":"questback","end":"tick 53: the screen"}
+{"t":1795693351,"cmd":"watch","args":["questback","ACD.EXE+503A7","--len","1","--tick","53","--ticks","1","--cycles","--chain","5","--lines","30"],"ok":true}
+{"t":1795693352,"cmd":"watch","args":["questback","MEM+A0067","--len","1","--tick","53","--ticks","1","--cycles","--chain","4","--lines","30"],"ok":true}
+{"t":1795693415,"cmd":"compare","args":["questback","--transplant","1"],"ok":true,"session":"questback","end":"match"}
+{"t":1795694300,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795694304,"cmd":"work","args":["--lines","40"],"ok":true}
+{"t":1795694309,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questback's tick 53: (8,0)-(317,137)","end":"questback's tick 53: (8,0)-(317,137): 6 commands over 16 min (compare 2, code 0, sources 0, files 0, runs 2); bugs of the original met: none"}

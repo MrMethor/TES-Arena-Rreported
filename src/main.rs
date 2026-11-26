@@ -1773,6 +1773,9 @@ impl Arena {
         self.rest_shown = None;
         self.status_boxed = None;
         self.level_drawn = None;
+        // The flakes drawn are this pass's (`+0A8FB`), over its own view: a level entered in the tick leaves the last
+        // view's behind.
+        self.flakes.clear();
         // The view is drawn from where the last pass left it, with what an edit wrote at the sync point since.
         self.view_camera = Some(view::Camera {
             x: self.moved.x as i16,
