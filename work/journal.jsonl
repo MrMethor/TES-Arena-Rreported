@@ -984,3 +984,35 @@
 {"t":1795700616,"cmd":"compare","args":["questgrovepiece","--lockstep"],"ok":false,"session":"questgrovepiece","end":"census: 1 things differ"}
 {"t":1795700627,"cmd":"work","args":["take","questgrovepiece's tick 15 in lockstep: the view not drawn","--question","Why does the lockstep's port draw no view at questgrovepiece's tick 15 (the stairs' pass), where the free run matches?","--route","Compare the presentation's inputs in lockstep and run free at tick 15 (the scene's view state, level_drawn, the tables)","--other","Leave it (rejected: it is the census's first frame item)"],"ok":true,"sourced":4}
 {"t":1795700627,"cmd":"work","args":["drop"],"ok":true}
+{"t":1795700707,"cmd":"work","args":["--lines","20"],"ok":true}
+{"t":1795700720,"cmd":"work","args":["--help"],"ok":false}
+{"t":1795700821,"cmd":"compare","args":["vision","--transplant","1"],"ok":false,"session":"vision","end":"tick 22: the screen"}
+{"t":1795700877,"cmd":"show","args":["ACD.EXE+1ECEF","--c"],"ok":true}
+{"t":1795700879,"cmd":"show","args":["ACD.EXE+1ECEF","--asm"],"ok":true}
+{"t":1795700888,"cmd":"frame","args":["vision","--tick","21","--screen"],"ok":true}
+{"t":1795700888,"cmd":"frame","args":["vision","--tick","22","--screen"],"ok":true}
+{"t":1795700888,"cmd":"frame","args":["vision","--tick","23","--screen"],"ok":true}
+{"t":1795700888,"cmd":"frame","args":["vision","--tick","24","--screen"],"ok":true}
+{"t":1795700912,"cmd":"watch","args":["vision","view_buffer","--tick","22","--chain","--lines","20"],"ok":false}
+{"t":1795700927,"cmd":"watch","args":["vision","view_buffer","--tick","22","--chain","8","--lines","20"],"ok":true}
+{"t":1795700930,"cmd":"watch","args":["vision","ACD.EXE+50340","--size","1","--tick","22","--to","22","--chain","8","--lines","30"],"ok":false}
+{"t":1795700944,"cmd":"watch","args":["vision","ACD.EXE+50340","--len","1","--tick","22","--ticks","1","--chain","7","--lines","30"],"ok":true}
+{"t":1795700974,"cmd":"watch","args":["vision","MEM+AC8A0","--len","1","--tick","22","--ticks","1","--chain","6","--lines","30"],"ok":true}
+{"t":1795700988,"cmd":"watch","args":["vision","MEM+AC8A0","--len","1","--tick","22","--ticks","1","--chain","8","--lines","400"],"ok":true}
+{"t":1795700988,"cmd":"show","args":["ACD.EXE+0A6B5","--asm"],"ok":true}
+{"t":1795701073,"cmd":"show","args":["ACD.EXE+0A7A0","--asm"],"ok":true}
+{"t":1795701073,"cmd":"show","args":["ACD.EXE+0A611","--asm"],"ok":true}
+{"t":1795701075,"cmd":"show","args":["ACD.EXE+0A69E","--asm"],"ok":true}
+{"t":1795701079,"cmd":"show","args":["ACD.EXE+1ED99","--asm"],"ok":true}
+{"t":1795701081,"cmd":"show","args":["ACD.EXE+1ED9D","--asm"],"ok":true}
+{"t":1795701099,"cmd":"show","args":["ACD.EXE+16EF2","--asm"],"ok":true}
+{"t":1795701099,"cmd":"show","args":["ACD.EXE+09426","--asm"],"ok":true}
+{"t":1795701101,"cmd":"show","args":["ACD.EXE+16EF6","--asm"],"ok":true}
+{"t":1795701262,"cmd":"show","args":["ACD.EXE+25866","--asm"],"ok":true}
+{"t":1795701345,"cmd":"compare","args":["vision","--transplant","1"],"ok":true,"session":"vision","end":"match"}
+{"t":1795701349,"cmd":"work","args":["take","the port's frame differs at 102 ticks of 11 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","--question","why vision's view is drawn at tick 22 where the original's is black","--route","the vision's +0A6B5 reads back the screen kept as its last cinematic began (black after the first at level 1): its records drawn after the pass's view and rest text","--other","skip the view's drawing in a pass with a cinematic"],"ok":true,"sourced":4}
+{"t":1795701372,"cmd":"quirk","args":["first_vision_part_level_one","--at","ACD.EXE+1ED0A","--what","The main quest's first vision shows its first part (chaosvsn.flc) only while the player's level byte is 1 (+1ED0A: cmp byte [1AAh],1): a player who reached a higher level before the first rest sees only vision.flc (uesp-bugs: First Part Second Vision Omitted)","--fix","the first part at the first vision, no staff pieces found yet (DS:0F77 0), whatever the level"],"ok":true}
+{"t":1795701471,"cmd":"compare","args":["vision","--transplant","1"],"ok":true,"session":"vision","end":"match"}
+{"t":1795702407,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795702434,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795702440,"cmd":"work","args":["done","--bugs","first_vision_part_level_one"],"ok":true,"session":"the port's frame differs at 102 ticks of 11 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145)","end":"the port's frame differs at 102 ticks of 11 sessions, first at questgrovepiece's tick 15 (42127 pixels in 0,0-319,145): 4 commands over 18 min (compare 1, code 0, sources 0, files 0, runs 0); bugs of the original met: first_vision_part_level_one"}

@@ -990,7 +990,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   Lair, Labyrinthian...). Each province's record has the piece's dungeon first among its dungeons (location 32)
   and the favour's second (33); `+27B7A` with 2 or 3 sets one's flags 2 (shown on the map) in the saved game's
   CITYDATA.
-- The vision (`rest.rs`): at a rest's end from level 1, CHAOSVSN.FLC then VISION.FLC (session `vision`).
+- The vision (`rest.rs`): at a rest's end from level 1, CHAOSVSN.FLC then VISION.FLC (session `vision`). Its first
+  part only at level byte 1 (`+1ED0A`), quirk `first_vision_part_level_one` (uesp-bugs: First Part Second Vision
+  Omitted; fixed: at the first vision, no pieces found). The screen after it: `+0A6B5` reads back the screen the
+  last cinematic's `+1ED9D` kept as it began (`+0A69E`) and copies it whole: black after the first part (its end's
+  `+16EF2` cleared the buffer), else the pass's view with the rest's text; then the interface drawn again, the
+  compass and the weapon. The port draws a world pass's cinematic records after its view (`shown_in_pass`).
 - The place asked (`+1EED3`): from a citizen's Where is... (its tenth row while the vision is seen and the place
   not known, session `questwhere`), or a building's keeper clicked (`+1F692`: a guild's or a temple's when the
   step is there) and again by that guild's or temple's set-up (`+1F2A1`), quirk `quest_step_run_twice_at_keeper`.

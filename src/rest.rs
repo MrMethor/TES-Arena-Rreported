@@ -740,15 +740,15 @@ impl Arena {
     }
 
     /// `+1ECEF` (DS:0F76 set, DS:0F7A clear): the level written away (`+0A611`, back by `+0A6B5` after it: within the
-    /// pass, the presentation's); at level 1 the first vision, `chaosvsn.flc` (DS:4E16) with template 5DCh (`+1ED99`)
-    /// and the palette black; then `vision.flc` (DS:8085) with 50Eh + the staff's pieces found (DS:0F77), both to
-    /// `vision.xmi` (DS:809A). True when it ended in the pass; played live it goes on as each cinematic ends, and the
-    /// rest's end at its `site` after it (`vision_done`).
+    /// pass, the presentation's); at level 1 (`vision_first_part`) the first vision, `chaosvsn.flc` (DS:4E16) with
+    /// template 5DCh (`+1ED99`) and the palette black; then `vision.flc` (DS:8085) with 50Eh + the staff's pieces
+    /// found (DS:0F77), both to `vision.xmi` (DS:809A). True when it ended in the pass; played live it goes on as each
+    /// cinematic ends, and the rest's end at its `site` after it (`vision_done`).
     fn vision(&mut self, tick: &Tick, site: u8) -> bool {
         if self.quest_byte(VISION_DUE) == 0 || self.quest_byte(VISION_SHOWN) != 0 {
             return true;
         }
-        if self.player.record.level == 1 {
+        if self.vision_first_part() {
             let after = crate::cinematic::After::Vision { first: true, site };
             if !self.cinematic_of("CHAOSVSN.FLC", 0x5DC, VISION_SONG, tick, after) {
                 return false;
@@ -757,8 +757,25 @@ impl Arena {
         self.vision_second(tick, site)
     }
 
-    /// The vision's `vision.flc` (`+1ED3E`). True when it ended in the pass.
+    /// Whether the vision shows its first part, `chaosvsn.flc` (`+1ED0A`): at level 1 (the player's level byte);
+    /// quirk `first_vision_part_level_one` fixed, at the first vision (no staff pieces found, DS:0F77).
+    fn vision_first_part(&self) -> bool {
+        if rrc_runtime::keeps("first_vision_part_level_one") {
+            self.player.record.level == 1
+        } else {
+            self.quest_byte(STAFF_PIECES) == 0
+        }
+    }
+
+    /// The vision's `vision.flc` (`+1ED3E`). True when it ended in the pass. At level 1, after the first's: the palette
+    /// faded to black and the buffer cleared (`+1ED36`'s `+16EF2`: the fade is over the first's last frame, which the
+    /// scene doesn't keep; the buffer alone). `+1ED9D` keeps the screen as it begins (`+0A69E`), which the level's
+    /// return reads back: black after the first, else the pass's view and the rest's text.
     pub(crate) fn vision_second(&mut self, tick: &Tick, site: u8) -> bool {
+        if self.vision_first_part() {
+            self.drawn.push(Drawn::Cleared);
+        }
+        self.drawn.push(Drawn::KeepScreen);
         let key = 0x50E + u16::from(self.quest_byte(STAFF_PIECES));
         let after = crate::cinematic::After::Vision { first: false, site };
         if !self.cinematic_of("VISION.FLC", key, VISION_SONG, tick, after) {
@@ -768,9 +785,12 @@ impl Arena {
         true
     }
 
-    /// `+1ED5F` on: DS:C994 1, the level back (`+0A6B5`), the place's palette (`+25866`), the clip and the screen
-    /// (the presentation's), the interface drawn again, DS:0F7A and DS:0F76 1.
+    /// `+1ED5F` on: DS:C994 1, the level back (`+0A6B5`: the palette black, the screen kept read back, `+0A7A0`, and
+    /// copied, `+0946A`; with C994 the palette not faded back), the place's palette (`+25866`: DS:1304's file), the
+    /// clip (the presentation's), the interface drawn again, DS:0F7A and DS:0F76 1.
     pub(crate) fn vision_ended(&mut self) {
+        let palette = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
+        self.drawn.extend([Drawn::Black, Drawn::ScreenBack, Drawn::Copied, Drawn::Palette(palette)]);
         self.interface.stale = true;
         self.set_quest_byte(VISION_SHOWN, 1);
         self.set_quest_byte(VISION_DUE, 1);

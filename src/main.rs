@@ -3775,6 +3775,8 @@ struct Screen {
     text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
     in_world: bool,
+    /// A cinematic in the world's pass (the vision, `+1ECEF`, from the rest's): what it drew is drawn after the view.
+    shown_in_pass: bool,
     /// What a pass drew after a message box's wait, until it is answered.
     after_wait: Vec<drawn::Drawn>,
     /// The sheet's page and its arrows' column as kept.
@@ -3884,7 +3886,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
         self.pending.clear();
         let mut rest = scene.clone();
-        if let Some(at) = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Show)) {
+        // A cinematic played in a world pass's command keys (the vision, from the rest's pass): after the view the pass
+        // drew, what it drew around it with the pass's own (`draw_pass`).
+        self.shown_in_pass = pass == "play" && scene.stage == Stage::Game && self.in_world && scene.cinematic.is_some();
+        if !self.shown_in_pass
+            && let Some(at) = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Show))
+        {
             self.records(&scene.drawn[..at], frame);
             rest.drawn = &scene.drawn[at + 1..];
         }
@@ -4361,6 +4368,24 @@ impl Screen {
                 .entry(choice::FONT)
                 .or_insert_with(|| interface::Font::named(choice::FONT));
             font.centred(&mut self.buffer, text, 0xA0, 0x14, 0x3E);
+        }
+        // The vision (`+1ECEF`) after the rest's text: the screen kept as its last cinematic began, read back and
+        // copied as the level is had back (`+0A6B5`), and the place's palette; its cinematics' pictures are `shows`'.
+        if std::mem::take(&mut self.shown_in_pass) {
+            let at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
+            for d in &scene.drawn[..at.unwrap_or(scene.drawn.len())] {
+                if matches!(
+                    d,
+                    drawn::Drawn::Cleared
+                        | drawn::Drawn::KeepScreen
+                        | drawn::Drawn::ScreenBack
+                        | drawn::Drawn::Copied
+                        | drawn::Drawn::Black
+                        | drawn::Drawn::Palette(_)
+                ) {
+                    self.drawn(d, frame);
+                }
+            }
         }
         if let Some(at) = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass))
             && let Some(r) = message_box(&scene.drawn[..at])

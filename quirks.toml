@@ -144,6 +144,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "add bx,bx at +1500E; cell --fields compares"
 
 [[quirk]]
+name = "first_vision_part_level_one"
+at = "ACD.EXE+1ED0A"
+what = "The main quest's first vision shows its first part (chaosvsn.flc) only while the player's level byte is 1 (+1ED0A: cmp byte [1AAh],1): a player who reached a higher level before the first rest sees only vision.flc (uesp-bugs: First Part Second Vision Omitted)"
+fix = "the first part at the first vision, no staff pieces found yet (DS:0F77 0), whatever the level"
+provenance = "agent"
+
+[[quirk]]
 name = "flat_back_last_woken"
 at = "ACD.EXE+02675"
 what = "a creature put back into a flat gets the last woken flat's, whatever it woke from"
