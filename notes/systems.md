@@ -1202,3 +1202,6 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   matches the sessions; the save's and the load's "Kindly waiteth" (`Drawn::Message`) is centred in `clip`.
   `clip_rect` itself is carried at a transplant, not compared: the services' and screens' own clips aren't modelled.
 - interface_redraw also leaves DS:102C's font current (`+04E72`).
+- The view's clip left kept after an exit changes nothing the game does: the clip's other readers are drawing (the
+  pointer taken off below it, `+2F338`) or run under the view's clip (move_player's zones `+285DC`, a place spell's
+  floor pick `+28DC5`). Only where a box is centred differs: a drawing slip, not registered (the first rule).
