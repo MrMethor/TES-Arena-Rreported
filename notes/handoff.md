@@ -65,8 +65,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   compass's place marked among the records (`Drawn::Compass`). The three match in every field, frame, picture
   between ticks and sound to their ends. Then the room's file read at a town tavern's door (`+1D988`); a wilderness
   tavern's door names it from the town's list, which doesn't hold the door: left noted.
-- Next: check every session's frames after the presentation's changes (`rrc progress`, 38 minutes: the last count
-  was 30 sessions with frames differing). Then the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS
+- Then by the frames (each with its census, every field of the 107 matching): exit's first town view fogged by its
+  own sky task (the task's flags, `notes/view.md`); Detect Magic's price in the bar (`+1C4D4`) and its message boxes;
+  the companions' faces each pass (`+297E0`, `interface::party_faces`); the level-up's (the compass before a screen
+  opened after it, its box on the view's clip, MAP2 kept with the level written away); the guild's magic items (their
+  names by hand, `using::magic_item_name`, list and haggle). Frames or sound differ in 17 sessions (30 before);
+  `rrc status --all` lists them, `rrc work --lines 40` gives the first (`screen`). The census counts the frames: no
+  `rrc progress` is needed for them.
+- Next: the frames' first item (pile's tick 18: the pile's names, `+24482`), then the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS
   list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the pile's names (`+24482`), `%ds` in
   rumors (`+2DF33`: its job record from `+2EAA3`'s other source). By the frames: the editor's cursor at a question's
   first tick (potion's 32, room's 23: `text_blink`'s 823 polls) and the town's light (jobdone's tick 26). Not looked
