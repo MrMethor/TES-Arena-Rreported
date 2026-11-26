@@ -653,6 +653,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   7 mages' guild, 6 equipment), its handler from DS:869F's far table: `tavern_menu` +1D27C, `temple_menu` +1DB98,
   `guild_menu` +1C07E, `equipment_menu` +20DCE. In the wilderness a flat of kind 15 (DS:C943, the INF's `*ITEM 15`:
   tents, haystacks) is a dungeon too (`+008EC`), and the water flats `+23710`.
+- DS:137F (`town.service`, mapped 2026-11-26): set to the building's kind at its door by `+168F8` (the hours'
+  check: FFh on the kind's holiday, or for kinds but 1, 5, 6 and 7; a guild's or a store's entered by night keeps
+  its kind, closed), again by each service's menu (`tavern_menu` 4 before its enemies' check, `temple_menu` 5,
+  `equipment_menu` 6, `guild_menu` 7 after it), FFh as each closes. So it is 7 inside a guild entered by day before
+  its keeper is clicked: the minute's level check (`+0165D`) doesn't run inside while it isn't FFh, and `+1BCB4`'s
+  boxes take DS:102C's font.
 - `equipment_menu`: DS:137F 6; the store's stock (`+21343`: its file DS:8B09, `EQ...` in the running files' folder,
   read back when made less than a day (5A0h minutes) before, else drawn (`+20166`) with DS:12E0 as the seed, and its
   greeting `+1A85E`); `choice_box` MENU OPTIONS (DS:8A74: Buy, Sell, Repair, sTeal, Exit) to Exit, each by DS:8ACD:
@@ -1009,6 +1015,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the piece's dungeon marked, +4 told, the logbook's 20Dh + the pieces.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
+- Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,
+  which at a keeper clicked in the world's pass (`+1F692`, after the compass) is the view's (top row 22, not the
+  screen's 49); its choice (Y or N) stops the pass before the interface, the pointer and the view's copy, so the
+  screen at the wait's first tick is the last box's copy, no pointer. A told text (`+1BCB4` with AX 0) takes
+  DS:1036's tiles and, while DS:137F isn't FFh, DS:102C's font (`+1BDCF`: the menu's font, as the item's box);
+  else the current one (the pages' teeny font).
 - A building left (`+044BD`'s `+1EE9F`): while the vision is due DS:0F7E 1, and with the favour taken DS:0F7C 1 (set
   out). The journey to a dungeon (`+2773D` with the destination's type 3): its location by `+1544C` (its file name
   the 8 first digits of `global`'s second dword, the place's x and y with the province added, rotated left 5 and
