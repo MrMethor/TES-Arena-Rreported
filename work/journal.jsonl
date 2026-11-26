@@ -979,3 +979,8 @@
 {"t":1795700486,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795700495,"cmd":"work","args":["--lines","40"],"ok":true}
 {"t":1795700505,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"questgrovepiece's tick 15: the whole view","end":"questgrovepiece's tick 15: the whole view: 24 commands over 23 min (compare 11, code 5, sources 0, files 0, runs 6); bugs of the original met: none"}
+{"t":1795700520,"cmd":"compare","args":["questgrovepiece","--lockstep"],"ok":false,"session":"questgrovepiece","end":"census: 1 things differ"}
+{"t":1795700553,"cmd":"frame","args":["questgrovepiece","--tick","15","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qgp15o.png"],"ok":true}
+{"t":1795700616,"cmd":"compare","args":["questgrovepiece","--lockstep"],"ok":false,"session":"questgrovepiece","end":"census: 1 things differ"}
+{"t":1795700627,"cmd":"work","args":["take","questgrovepiece's tick 15 in lockstep: the view not drawn","--question","Why does the lockstep's port draw no view at questgrovepiece's tick 15 (the stairs' pass), where the free run matches?","--route","Compare the presentation's inputs in lockstep and run free at tick 15 (the scene's view state, level_drawn, the tables)","--other","Leave it (rejected: it is the census's first frame item)"],"ok":true,"sourced":4}
+{"t":1795700627,"cmd":"work","args":["drop"],"ok":true}

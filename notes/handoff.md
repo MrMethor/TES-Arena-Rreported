@@ -77,8 +77,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   pictures made again after a transplant. Frames or sound differ in 13 sessions (30 before); `rrc status --all`
   lists them, `rrc work --lines 40` gives the first (`screen`). The census counts the frames: no `rrc progress` is
   needed for them.
-- Next: the frames' first item (questgive's tick 22: the whole view one light level off, as the fog's walls in
-  questheartgive), then the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS
+- Then: the view lit by the flags and near lights it saw (`view_world`, `view_near_lights`), and an exit wall's
+  work before input_frame's end (`after_input_frame`). Frames differ in 11 sessions.
+- Open: the census's first frame item is questgrovepiece's tick 15 in lockstep (`rrc compare questgrovepiece
+  --lockstep`): the port draws no view there (black), while run free (`--transplant 1`) it matches to tick 23. The
+  lockstep gives the original's mapped state before each pass; at tick 15 (the stairs' pass) the scene's
+  `view_camera` already has the place after the stairs. Read how the lockstep gives the state and what of the
+  presentation's own it keeps (D124), before changing the port for it.
+- Next: the other frame items (`rrc status --all`: questno, questpalace, questweb, questgive's tick 67, ...), then
+  the work list's top (`rrc work`): a load's rest (`+2631B`), the EMS
   list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the pile's names (`+24482`), `%ds` in
   rumors (`+2DF33`: its job record from `+2EAA3`'s other source). By the frames: the editor's cursor at a question's
   first tick (potion's 32, room's 23: `text_blink`'s 823 polls) and the town's light (jobdone's tick 26). Not looked
