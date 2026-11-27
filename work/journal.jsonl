@@ -1710,3 +1710,26 @@
 {"t":1795794796,"cmd":"show","args":["ACD.EXE+1BB46","--asm"],"ok":true}
 {"t":1795795925,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795795935,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"+24D69 as the sheet closes: the entries of DS:0FF2's list marked 1 put in the map (ACD.EXE+24D69)","end":"+24D69 as the sheet closes: the entries of DS:0FF2's list marked 1 put in the map (ACD.EXE+24D69): 4 commands over 19 min (compare 2, code 1, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795796768,"cmd":"show","args":["ACD.EXE+2FD54","--asm"],"ok":true}
+{"t":1795796794,"cmd":"show","args":["ACD.EXE+13020","--asm"],"ok":true}
+{"t":1795796800,"cmd":"show","args":["ACD.EXE+1BB46","--asm"],"ok":true}
+{"t":1795796809,"cmd":"show","args":["ACD.EXE+24B6D","--asm"],"ok":true}
+{"t":1795796815,"cmd":"show","args":["ACD.EXE+24B6D","--asm"],"ok":true}
+{"t":1795796815,"cmd":"show","args":["DS:12CE"],"ok":true}
+{"t":1795796815,"cmd":"show","args":["DS:4C12"],"ok":true}
+{"t":1795796815,"cmd":"show","args":["DS:4C92"],"ok":true}
+{"t":1795796815,"cmd":"show","args":["DS:4C12","--texts","2"],"ok":true}
+{"t":1795796815,"cmd":"show","args":["DS:4C92","--texts","1"],"ok":true}
+{"t":1795796958,"cmd":"compare","args":["sheet","--transplant","1"],"ok":true,"session":"sheet","end":"match"}
+{"t":1795796972,"cmd":"show","args":["ACD.EXE+17498","--asm"],"ok":true}
+{"t":1795796984,"cmd":"show","args":["ACD.EXE+17498","--asm"],"ok":true}
+{"t":1795797006,"cmd":"show","args":["ACD.EXE+05526"],"ok":true}
+{"t":1795797006,"cmd":"show","args":["ACD.EXE+07702"],"ok":true}
+{"t":1795797006,"cmd":"show","args":["ACD.EXE+094EE"],"ok":true}
+{"t":1795797006,"cmd":"show","args":["ACD.EXE+05998"],"ok":true}
+{"t":1795797006,"cmd":"show","args":["ACD.EXE+094EE","--asm"],"ok":true}
+{"t":1795797010,"cmd":"show","args":["ACD.EXE+094F2","--asm"],"ok":true}
+{"t":1795797010,"cmd":"show","args":["ACD.EXE+07706","--asm"],"ok":true}
+{"t":1795797092,"cmd":"show","args":["ACD.EXE+0552E","--asm"],"ok":true}
+{"t":1795797092,"cmd":"show","args":["ACD.EXE+094B1","--asm"],"ok":true}
+{"t":1795798101,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}

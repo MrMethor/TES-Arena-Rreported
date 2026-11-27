@@ -92,7 +92,10 @@ impl Arena {
             return true;
         }
         self.sheet_backdrop();
-        unported("the files the sheet writes (CHARSHET.$$$, SCREENSV.$$2: +12ECF, +0A611)");
+        // The files these write hold no state the port keeps (mapping.toml's `[[file]]`, Rrecreate D233), as at the
+        // creation and a level-up: +0A611's TEMPSAVE.$$$ (the level's map and floor, kept in memory here) and
+        // SCREENSV.$$2 (the screen and the palette), +12ECF's CHARSHET.$$$ and SAVEFACE.$$$ (the pictures the
+        // presentation draws itself).
         // +0A611: the palette kept (+06E3C, DS:A39E) and the screen (+0A69E).
         self.drawn.push(Drawn::KeepScreen);
         let mut sheet = Sheet {
@@ -352,7 +355,12 @@ impl Arena {
             mode: 1,
             ..List::default()
         };
-        unported("the equipment list's entries after the items (ACD.EXE+1BB46, +24B6D)");
+        // +13048: DS:126C 0, then `+1BB46` and `+24B6D` count into it the entries after the items and write their
+        // texts at DS:1044 (both scratch the mapping ignores): a taken job's (a tavern's or a palace's), the main
+        // quest's item (DS:0F7F: Parchment, Tablet piece) and its staff pieces (DS:0F77). With none, nothing more.
+        if self.entries_after_items() {
+            unported("the equipment list's entries after the items (ACD.EXE+1BB46, +24B6D)");
+        }
         self.equipment_page();
         self.buttons.flags |= NO_RELEASE;
         self.enter(Screen::Equipment);
@@ -397,6 +405,15 @@ impl Arena {
         );
         self.piles_placed();
         true
+    }
+
+    /// Whether the equipment list has entries after the items (`+1BB46`, `+24B6D`): a job taken (`jobs::state` 1) of the
+    /// taverns' four (29h bytes each) or the palaces' (34h), the main quest's item held (DS:0F7F) or a staff piece
+    /// found (DS:0F77). A taken job of a kind the list leaves out (`+1B49C`) counts too: the note says where.
+    fn entries_after_items(&self) -> bool {
+        let taken = |jobs: &[u8], size: usize| jobs.chunks_exact(size).any(|r| crate::jobs::state(r) == 1);
+        let quest = |at: usize| self.main_quest.get(at).is_some_and(|&b| b != 0);
+        taken(&self.jobs.tavern, 0x29) || taken(&self.jobs.palace, 0x34) || quest(1) || quest(9)
     }
 
     /// `+24D69`, as the sheet closes, but in the wilderness: each of the first `pile_count` piles marked 1 (its +8)
