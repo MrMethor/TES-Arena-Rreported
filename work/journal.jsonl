@@ -1800,3 +1800,13 @@
 {"t":1795800111,"cmd":"suspects","args":["drink"],"ok":true}
 {"t":1795800124,"cmd":"suspects","args":["--judge","ACD.EXE+1D845","--not-a-bug","the drinks' list (+1D82D) clears 64h words of the 500-byte buffer at DS:1044 (text_buffer_first names its first byte) for its rows: a sweep inside the buffer"],"ok":true}
 {"t":1795800124,"cmd":"suspects","args":["--judge","ACD.EXE+1D935","--not-a-bug","+1D935 steps over a drink's row to its NUL inside the 500-byte buffer at DS:1044 (text_buffer_first names its first byte): inside the buffer"],"ok":true}
+{"t":1795800196,"cmd":"record","args":["tavernrumor"],"ok":true}
+{"t":1795800202,"cmd":"compare","args":["tavernrumor","--transplant","1"],"ok":true,"session":"tavernrumor","end":"match"}
+{"t":1795800208,"cmd":"peek","args":["tavernrumor","--tick","20","minute_timers"],"ok":true}
+{"t":1795800210,"cmd":"peek","args":["tavernrumor","--tick","30","minute_timers"],"ok":true}
+{"t":1795800212,"cmd":"peek","args":["tavernrumor","--tick","38","minute_timers"],"ok":true}
+{"t":1795800240,"cmd":"suspects","args":["tavernrumor"],"ok":true}
+{"t":1795800251,"cmd":"scope","ok":true}
+{"t":1795800254,"cmd":"show","args":["ACD.EXE+1DCAE","--asm"],"ok":true}
+{"t":1795800261,"cmd":"show","args":["ACD.EXE+1DFEC","--asm"],"ok":true,"sourced":3}
+{"t":1795801316,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}

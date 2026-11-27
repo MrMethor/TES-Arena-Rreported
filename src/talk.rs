@@ -104,7 +104,7 @@ fn ask_box() -> ChoiceBox {
     ChoiceBox::in_program(ASK_TITLE, ASK_LETTERS, ASK_OPTIONS, CLIP, crate::interface::MARBLE)
 }
 
-fn rumor_box() -> ChoiceBox {
+pub(crate) fn rumor_box() -> ChoiceBox {
     ChoiceBox::in_program(RUMOR_TITLE, RUMOR_LETTERS, RUMOR_OPTIONS, CLIP, crate::interface::MARBLE)
 }
 

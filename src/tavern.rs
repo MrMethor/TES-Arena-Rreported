@@ -68,6 +68,8 @@ pub enum Wait {
     RoomList,
     /// The drinks' list (`list_wait`).
     DrinkList,
+    /// Rumors' Rumor Type (`choice_wait`).
+    Rumor,
     /// The days typed (the editor's waits).
     RoomDays,
     /// The keeper's offer and the deal (`row_wait`).
@@ -78,7 +80,7 @@ pub enum Wait {
 impl Wait {
     fn sync(self, editor: Option<&crate::editor::Running>) -> &'static str {
         match self {
-            Wait::Offer | Wait::Menu => "choice_wait",
+            Wait::Offer | Wait::Menu | Wait::Rumor => "choice_wait",
             Wait::RoomList | Wait::DrinkList => "list_wait",
             Wait::RoomDays => editor.map_or("key", |r| r.wait.sync()),
             Wait::RoomOffer | Wait::RoomDeal => "row_wait",
@@ -409,6 +411,11 @@ impl Arena {
                         return !self.room_chosen(tick, row);
                     }
                 }
+                Wait::Rumor => {
+                    if let Some(choice) = self.choice_poll(tick, &crate::talk::rumor_box()) {
+                        return !self.tavern_rumor_chosen(tick, choice);
+                    }
+                }
                 Wait::DrinkList => {
                     let Some(t) = &mut self.tavern else { return true };
                     std::mem::swap(&mut self.list, &mut t.list);
@@ -473,6 +480,8 @@ impl Arena {
             Some(i) if i == exit => !self.tavern_closed(),
             Some(1) if !room => self.room_get(tick),
             Some(0) => self.drinks_offered(tick),
+            Some(3) if !room => self.tavern_rumors(tick),
+            Some(1) if room => self.tavern_rumors(tick),
             Some(i) => {
                 let names = if room {
                     ["Buy drinks +1D4C3", "Rumors +1D68C", ""]
@@ -694,6 +703,52 @@ impl Arena {
                 self.status_byte_set(at + part + i, byte);
             }
         }
+    }
+
+    /// Rumors (`+1D68C`: `+1FD37`): the game's seed the timer's count (not put back), Rumor Type (`+11B4E`, as a
+    /// citizen's). True while it runs.
+    fn tavern_rumors(&mut self, tick: &Tick) -> bool {
+        self.random.seed = u32::from(tick.inputs.at_site("ACD.EXE+1FD37").u16("timer_count"));
+        if !self.open_choice(tick, &crate::talk::rumor_box()) {
+            return self.tavern_menu_again(tick);
+        }
+        if let Some(t) = &mut self.tavern {
+            t.wait = Wait::Rumor;
+        }
+        !self.tavern_poll(tick, Wait::Rumor, true)
+    }
+
+    /// Rumor Type answered (`+1FD50`): Esc, nothing; Work, the first of the palaces' jobs offered (state 2) C5h + its
+    /// kind, none C4h; General, by `game_minutes` with `moved_position`'s x added to its low word, over 8: its low
+    /// byte's parity odd 9Fh, even DS:0F3E's job by its state (another town's job done: the port never keeps one, its
+    /// path noted in `jobs.rs`, so state 0): B9h. Each told (`+1FE23`), then the menu. True while it runs.
+    fn tavern_rumor_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
+        let Some(choice) = choice else { return self.tavern_menu_again(tick) };
+        let key = if choice != 0 {
+            let offered = self.jobs.palace.chunks_exact(0x34).find(|r| state(r) == 2);
+            match offered {
+                Some(r) => 0xC5 + ((u16::from_le_bytes([r[4], r[5]]) & 0xE00) >> 9),
+                None => 0xC4,
+            }
+        } else {
+            let minutes = self.clock.minutes;
+            let low = (minutes as u16).wrapping_add(self.moved.x);
+            let sum = (minutes & 0xFFFF_0000) | u32::from(low);
+            // `and bx,bx` then `jp`: the parity of the low byte's bits.
+            if ((sum >> 3) as u8).count_ones() % 2 == 1 { 0x9F } else { 0xB9 }
+        };
+        self.tavern_told(tick, key);
+        self.tavern_menu_again(tick)
+    }
+
+    /// `+1FE23`: the template's key (DS:137A), DS:137E and DS:101C 0, its text (`+1BCB4`, lines of 60) in a message box
+    /// in DS:1036's tiles and colour 60h (`+1730C`; the C0h `+1FD6C` sets before it for 9Fh is set over).
+    fn tavern_told(&mut self, tick: &Tick, key: u16) {
+        self.set_template_key(key);
+        let variant = self.template_variant(key);
+        let codes = crate::codes::Codes { job: None, record: self.view.pick };
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        self.boxed_message(tick, text, MESSAGE_LOOK);
     }
 
     /// Whether today is the taverns' holiday (`+1638A` with DS:3353's entries).
