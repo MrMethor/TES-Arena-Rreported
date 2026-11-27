@@ -1,0 +1,43 @@
+description = "A weapon bought with a load far into the band past the strength: the share wraps (quirk encumbrance_byte_wraps; +166D9)"
+inputs = "buy.inputs"
+seconds = 676.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "7c18b8855bbd7a4f68a8250f7e8df2904a04c8d0dc36713ccc40fb1640281bd2"
+run = "c42eb4d9d45d4e5b6b269dc8210cf01d5c0af4ce35f5cb76901524814e2b625d"
+ticks = 14
+clockwork = "0.1.0"
+memory = "b97de694b8a01f3131ff8f485d33950c2504318fbcfa90f3c39839dff1bef81c"
+identity = "9e57e8a092703f90f35d141259fde998a10457dd08b83f59a02b47233b991fe9"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: strength 15 (6 of 100: a limit of 9, refused past 12)"
+
+[edit.value]
+attributes = [
+    15,
+    115,
+    110,
+    105,
+    128,
+    143,
+    120,
+    146,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC13"
+type = "u8[2]"
+note = "a scenario: the first item carried (the shortsword) weighs 11"
+value = [
+    0,
+    11,
+]

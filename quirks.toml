@@ -126,6 +126,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +0A08A; no session inserts in the middle"
 
 [[quirk]]
+name = "encumbrance_byte_wraps"
+at = "ACD.EXE+16733"
+what = "+166D9 scales the load's share of the band past the limit, (the part past it x 256) / (the limit / 2), up to about 170, by 256 / 100 (+17474) and keeps the low byte in encumbrance (DS:05BD): past a share of 99 the value passes 255 and wraps, so a load heavier by more than about a fifth of the limit walks as if lighter"
+fix = "the encumbrance held at 255 once the scaled share passes it"
+shown = "heavier tick 14: player.record.encumbrance"
+provenance = "agent"
+
+[[quirk]]
 name = "enemy_timers_one_low"
 at = "ACD.EXE+2D740"
 what = "+2D769 moves DI past the record's timers only if it has flags2: with the player's 0, enemies' timers are read a record below where +2D7B0 sets them, so a creature's Silence ends at the next minute"

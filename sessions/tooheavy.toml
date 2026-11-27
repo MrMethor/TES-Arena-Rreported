@@ -1,0 +1,33 @@
+description = "A weapon too heavy for the player: past twice the strength, not bought (+166D9; roadmap phase 5)"
+inputs = "buy.inputs"
+seconds = 676.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "cd3d39908120d1f634f06799f693a27f30b5aeff412a91410d0c929055075973"
+run = "8bf75df5423a3706d6296b12591873d3c6f1224ae99737ad636f076aa5ece5d1"
+ticks = 13
+clockwork = "0.1.0"
+memory = "cd751a77ce4bd0cf9a78a594f0a9f49dc19571fb6c2fe8d8b8cb0a583558854a"
+identity = "697e9e792b455191825838fe75da6096a7252bfd47d4a3e746347b9be32154ef"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: strength 3 (1 of 100), the dagger past the band"
+
+[edit.value]
+attributes = [
+    3,
+    115,
+    110,
+    105,
+    128,
+    143,
+    120,
+    146,
+]

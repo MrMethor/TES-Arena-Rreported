@@ -1,0 +1,43 @@
+description = "A weapon bought by a weak player: past one and a half times the strength, the load's share of the walk (+166D9; roadmap phase 5)"
+inputs = "buy.inputs"
+seconds = 676.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "5730a50140e2398534c4b37cd56c2f784671ffbbc93999f35a63611974c4298d"
+run = "029315ca6a62c056b220573fd9ea1dc11ffdd03e5142762f4742d26add901014"
+ticks = 14
+clockwork = "0.1.0"
+memory = "d2adf4c22d9447802f90b0157d1cdf0a566381a71c965febeefce8ca56daeb4f"
+identity = "af288dd52b62fd2f50f8b4a6fd0877bf5f09041122b59e39aba66b399feaea0d"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: strength 15 (6 of 100: a limit of 9, refused past 12)"
+
+[edit.value]
+attributes = [
+    15,
+    115,
+    110,
+    105,
+    128,
+    143,
+    120,
+    146,
+]
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC13"
+type = "u8[2]"
+note = "a scenario: the first item carried (the shortsword) weighs 10"
+value = [
+    0,
+    10,
+]

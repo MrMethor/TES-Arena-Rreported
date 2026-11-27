@@ -722,6 +722,16 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   then +19F1E's deal (the text again, YES); NO a counter-offer typed (DS:13D3 2, the editor, `+052F2`), weighed
   against the offer with draws (+16EE7); then gold (DS:05C2) less the price, the item given (+212E2, +21312) and
   sorted. In `buy` the dagger (1 gp) is bought: gold 152 to 151.
+- The weight (`+166D9`; `+166D5` from a body's or a pile's taking, a pile's potions not weighed): the item's +1 word
+  (a bought one's from its tables, `+212A1`: weapons DS:22B0, armour DS:252B, 2515, 24FF by material; 80h or 40h
+  weigh nothing), its bytes swapped, added to what is carried (`+1675B`: the items to the first not present, but
+  categories 2 and 3, each its +1 word swapped, none with +2 zero) against the strength (DS:01CD, 0-100 by `+17447`):
+  within one and a half times it, `encumbrance` (DS:05BD) 0; up to half of it more, (the part past it × 256) / (the
+  limit / 2), × 256 / 100 (`+17474`), its low byte (quirk `encumbrance_byte_wraps`: the share reaches about 170, so
+  past 99 the value wraps and a heavier load walks as if lighter); past that the message DS:4B33 (DS:1026's font,
+  DS:1036's tiles, colour 60h) and the item not taken. The dagger weighs nothing (its word 80h). Sessions on `buy`'s
+  inputs: `heavy` (strength 15, the shortsword made 10: encumbrance A4h), `heavier` (made 11: 48h, the wrap; the fix
+  FFh) and `tooheavy` (strength 3: refused, gold kept).
 - `store_sell` (+20F1B, session `sell`, ported): the inventory's list (+2174E: the items present up to the first that
   isn't, in `+17074` kind 0Bh, DS:5006's list; none, DS:19C5 in the bar, +16671), an item of 80h on or of condition 0
   refused (DS:1A0D), a worn one asked first (+20FFC, not ported), its value (category 3: 100 if priced; 2: the price /
