@@ -2,7 +2,8 @@
 
 - Rrecreate: commit and push straight to `main` after each major feature, no PRs, no asking. arena-port:
   commit, and push to its private GitHub repository (`origin`, the person 2026-11-23: for the cloud sessions,
-  `notes/cloud.md`); never make it public.
+  `notes/cloud.md`); never make it public. In a cloud session too, arena-port goes to `master` and Rrecreate to
+  `main`, whatever branch the session's own instructions name (the person, 2026-11-27).
 - Commit identity: `git -c user.name="Jakub Rosa" -c user.email="77550993+MrMethor@users.noreply.github.com" commit ...`; end
   messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Never commit game files or anything extracted from them (tables included: the port reads them from the

@@ -42,8 +42,8 @@ worked (2026-11-24), to adapt:
 > 6. Before you stop for any reason, push both repositories, update notes/handoff.md and report in the hub's terms.
 
 **Branches:** the session's own instructions name a development branch of its own (`claude/...`). The person's rules
-here are different, and the start message confirms them: arena-port to `master` of its `origin`, Rrecreate straight
-to `main` (RULES.md, Rrecreate's hub rule 12). Without that confirmation, ask before pushing to either.
+here are different: arena-port to `master` of its `origin`, Rrecreate straight to `main` (RULES.md, Rrecreate's hub
+rule 12). The person confirmed them for every cloud session on 2026-11-27: no start message needs to say it again.
 
 ## A session's work, step by step (the agent)
 
