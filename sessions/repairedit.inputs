@@ -1,0 +1,35 @@
+# From store's tick 16 (the village's equipment store), the shortsword's condition lowered by the scenario: the keeper
+# clicked, R, Enter, NO, the first row clicked twice ("Can't you afford it?", the editor), abcd and Enter (refused:
+# asked again with "abcd" kept), Esc (emptied: its first byte zero, "bcd" left after it), 1 (at the end: "1", its zero,
+# "cd"), Home and 2 (an insert within: the text moved without its zero, quirk editor_insert_keeps_zero: "21cd"),
+# Enter (refused again), Esc, 3 and Enter (3 gold, 592h's terms), CANCEL, E. Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown r}
+660300:{keyup r}
+663000:{keydown enter}
+663300:{keyup enter}
+666000:{mouse 318 133 0}
+666500:{click 318 133}
+669000:{mouse 300 37 0}
+669500:{click 300 37}
+670500:{click 300 37}
+673000:abcd
+675000:{keydown enter}
+675300:{keyup enter}
+678000:{keydown esc}
+678200:{keyup esc}
+679000:1
+680000:{keydown home}
+680200:{keyup home}
+681000:2
+682000:{keydown enter}
+682300:{keyup enter}
+685000:{keydown esc}
+685200:{keyup esc}
+686000:3
+687000:{keydown enter}
+687300:{keyup enter}
+690000:{mouse 400 133 0}
+690500:{click 400 133}
+693000:{keydown e}
+693300:{keyup e}

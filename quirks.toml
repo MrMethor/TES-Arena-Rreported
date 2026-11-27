@@ -160,6 +160,7 @@ name = "editor_insert_keeps_zero"
 at = "ACD.EXE+0A08A"
 what = "the text editor's insert moves the text back to front (std, rep movsb) but not the zero after it: the byte after the text ends it then"
 fix = "the zero moves too"
+shown = "repairedit tick 33: the screen"
 provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +0A08A; no session inserts in the middle"
 

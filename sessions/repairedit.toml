@@ -1,0 +1,22 @@
+description = "A repair's gold typed, refused, emptied and typed within: the editor's insert keeping its zero (roadmap phase 5)"
+inputs = "repairedit.inputs"
+seconds = 696.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "50bb319334f95f6dbcd4db29bfcf87b7aa7a1c0333b22a8301c505e6bc0b222a"
+run = "d89df706e05dfe96733d7442f7a187403b6952164172a9fd37aecd2bdf794945"
+ticks = 58
+clockwork = "0.1.0"
+memory = "af259ca21cc0e686bbf98dba75f10001a19237c5582b838e27074b2996a6425d"
+identity = "36c7b534d73607efee8160645acae3bf2d12ce0e009935806b7d0c725b7e6469"
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].condition"
+note = "a scenario: the shortsword worn down to 200 of its 300"
+value = 200

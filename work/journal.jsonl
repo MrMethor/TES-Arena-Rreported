@@ -2238,3 +2238,11 @@
 {"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+213F2","--not-a-bug","not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}
 {"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+1E655","--changes-nothing","changes nothing: +1E63D scans its template's text in DS:1044 back from its end to a zero and goes on before the buffer (DS:1043 and DS:1042, creature_data_segment's word, to DS:1040's zero); a byte there would count only as a percent sign before the text's first letter being a, t or i, and the repair's templates begin with a capital"],"ok":true}
 {"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+1E65A","--changes-nothing","changes nothing: +1E63D scans its template's text in DS:1044 back from its end to a zero and goes on before the buffer (DS:1043 and DS:1042, creature_data_segment's word, to DS:1040's zero); a byte there would count only as a percent sign before the text's first letter being a, t or i, and the repair's templates begin with a capital"],"ok":true}
+{"t":1795821102,"cmd":"session","args":["add","repairedit","--seconds","696","--from","store","--tick","16","--inputs","sessions/repairedit.inputs"],"ok":true}
+{"t":1795821102,"cmd":"session","args":["edit","repairedit","1","player_record.items[0].condition","200","--note","a scenario: the shortsword worn down to 200 of its 300"],"ok":true}
+{"t":1795821102,"cmd":"session","args":["set","repairedit","--description","A repair's gold typed, refused, emptied and typed within: the editor's insert keeping its zero (roadmap phase 5)"],"ok":true}
+{"t":1795821117,"cmd":"record","args":["repairedit"],"ok":true}
+{"t":1795821127,"cmd":"compare","args":["repairedit","--transplant","1"],"ok":true,"session":"repairedit","end":"match"}
+{"t":1795821135,"cmd":"compare","args":["repairedit","--transplant","1","--fix","editor_insert_keeps_zero"],"ok":false}
+{"t":1795821175,"cmd":"work","args":["--run"],"ok":true}
+{"t":1795821229,"cmd":"suspects","args":["repairedit"],"ok":true}
