@@ -1,0 +1,19 @@
+# From potion's end (tick 67: inside the village's mages' guild, before its keeper, a potion of kind 0 bought into
+# slot 1), slot 2 two more of it not identified by an edit: a click runs guild_menu; D (Detect Magic, +1C479: the
+# inventory's list), down twice to the third row and Enter, the price asked in the bar's row, YES, "The item is now
+# identified" answered by a click (+1C510: merged into slot 1, quirk guild_identify_potion_adds_one), then E.
+# Roadmap phase 5.
+687000:{mouse 320 90 0}
+688000:{click 320 90}
+691000:{keydown d}
+691300:{keyup d}
+694000:{keydown down}
+694300:{keyup down}
+695000:{keydown down}
+695300:{keyup down}
+696000:{keydown enter}
+696300:{keyup enter}
+699000:{mouse 224 133 0}
+699500:{click 224 133}
+702000:{click 224 133}
+704000:e

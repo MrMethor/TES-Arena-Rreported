@@ -1,0 +1,36 @@
+description = "The village's mages' guild: Detect Magic on a potion of a kind carried identified (roadmap phase 5)"
+inputs = "potionmerge.inputs"
+seconds = 706.0
+
+[from]
+session = "potion"
+tick = 67
+cycle = 5477013874
+
+[trace]
+hash = "ca564be7707ba3b90d655fc80a54ca34195c59ec110961c92964822a136fc173"
+run = "8d52f6955284715035552b84ae5a387be98b6683badb22625b50f2077b4d8aa4"
+ticks = 38
+clockwork = "0.1.0"
+memory = "a472f4b57b7c06f7a41c1b3e3d487897f12c573b70c83c7b70cac991b56f6908"
+identity = "a89b8bfdd3caeb5b3b8a3d508280cdbcfe8370d3392d5ed1e706efb62a430118"
+
+[[edit]]
+tick = 1
+at = "player_record.items[2]"
+note = "a scenario: two more of the potion bought (slot 1, kind 0, identified), not identified (flags 4Fh, count 1: two)"
+
+[edit.value]
+condition = 50
+count = 1
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0

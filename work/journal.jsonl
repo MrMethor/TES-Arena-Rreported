@@ -1988,3 +1988,16 @@
 {"t":1795806766,"cmd":"compare","args":["potionday","--transplant","1","--fix","guild_potion_margins_fixed"],"ok":true}
 {"t":1795806796,"cmd":"suspects","args":["potionday"],"ok":true}
 {"t":1795806995,"cmd":"work","args":["--run"],"ok":true,"session":"tooheavy","end":"match"}
+{"t":1795807024,"cmd":"peek","args":["potion","--tick","67","DS:0212","--len","57"],"ok":true}
+{"t":1795807045,"cmd":"record","args":["potionmerge"],"ok":false}
+{"t":1795807045,"cmd":"compare","args":["potionmerge","--transplant","1"],"ok":false}
+{"t":1795807055,"cmd":"record","args":["potionmerge"],"ok":true}
+{"t":1795807058,"cmd":"compare","args":["potionmerge","--transplant","1"],"ok":true,"session":"potionmerge","end":"match"}
+{"t":1795807067,"cmd":"compare","args":["potionmerge","--transplant","1","--fix","guild_identify_potion_adds_one"],"ok":false,"sourced":3}
+{"t":1795807068,"cmd":"peek","args":["potionmerge","--tick","38","DS:0225","--len","38"],"ok":true}
+{"t":1795807068,"cmd":"peek","args":["potionmerge","--tick","38","player_gold"],"ok":true}
+{"t":1795807102,"cmd":"suspects","args":["potionmerge"],"ok":true}
+{"t":1795807129,"cmd":"work","args":["--run"],"ok":true}
+{"t":1795807134,"cmd":"show","args":["ACD.EXE+1C718","--asm"],"ok":true}
+{"t":1795807134,"cmd":"show","args":["ACD.EXE+1C700","--asm"],"ok":true}
+{"t":1795807142,"cmd":"suspects","args":["--judge","ACD.EXE+1C718","--not-a-bug","+1C713 reads the stock file's first 4 bytes into DS:1044's 500-byte buffer (text_buffer_first names its first byte) and +1C718 loads them as a dword: inside the buffer"],"ok":true}
