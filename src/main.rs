@@ -2230,7 +2230,11 @@ impl Arena {
         self.menu_shown = hotkey == commands::Hotkey::Menu;
         // A screen opened: the pass waits in it, and goes on when it closes.
         let waits = match hotkey {
-            commands::Hotkey::Menu => Some(Modal::GameMenu),
+            commands::Hotkey::Menu => {
+                // `game_menu` (+25432): the automap's entry written first (`+24055`).
+                self.write_automap_entry();
+                Some(Modal::GameMenu)
+            }
             commands::Hotkey::Sheet => (!self.open_sheet(tick)).then_some(Modal::Sheet),
             commands::Hotkey::Automap => (!self.open_automap(tick)).then_some(Modal::Automap),
             commands::Hotkey::Logbook => (!self.open_logbook(tick)).then_some(Modal::Logbook),

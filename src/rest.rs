@@ -639,7 +639,7 @@ impl Arena {
     /// left (DS:1019), else the asked ones within the room's time (`+1DAE8`: past its end, or none left by it, the
     /// room's time up: DS:747A, its hours 0; more than it has, its question: not ported); each 60 minutes (`+0142D`),
     /// an hour's recovery (`+2917C`), the hours passed one more (DS:1016) and the room's one less, an enemy active
-    /// ending it; until healed, healed ends it and the room's file is written (`+1D3D1`). Then the vision if due, and
+    /// ending it; until healed, healed ends it; the room's file is written (`+1D3D1`). Then the vision if due, and
     /// the player put on a bed (`+23A2C`: a TARG cell drawn); `peaceful` 1, `rest_mode` 0 or 1; the passes end it.
     fn room_rest(&mut self, tick: &Tick, asked: Option<u16>) {
         let count = match asked {
@@ -685,9 +685,8 @@ impl Arena {
                 }
             }
         }
-        if asked.is_none() {
-            self.room_file_written();
-        }
+        // +15D05, +16131: the room's file written with the hours left (`+1D3D1`), whichever rest.
+        self.room_file_written();
         if enemies {
             unported("an enemy waking the player in a tavern's room (ACD.EXE+15D64, +1612B)");
         } else if self.vision_due() {

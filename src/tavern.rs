@@ -689,9 +689,10 @@ impl Arena {
         u32::from((self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1))
     }
 
-    /// `+1D312`: the room's file written or deleted (`+1D3D1`, not ported), DS:137F FFh, the screen as it was
-    /// (`+16DF3`, the presentation's) and the interface drawn again. True (closed).
+    /// `+1D312`: the room's file written or deleted (`+1D3D1`: the hours left as they are now), DS:137F FFh, the
+    /// screen as it was (`+16DF3`, the presentation's) and the interface drawn again. True (closed).
     fn tavern_closed(&mut self) -> bool {
+        self.room_file_written();
         self.town.service = crate::places::NO_SERVICE;
         self.tavern = None;
         self.screen_back();

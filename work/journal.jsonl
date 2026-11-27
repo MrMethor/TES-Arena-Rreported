@@ -1592,3 +1592,9 @@
 {"t":1795759728,"cmd":"show","args":["ACD.EXE+12EF0","--asm"],"ok":true}
 {"t":1795759728,"cmd":"show","args":["ACD.EXE+12F87","--asm"],"ok":true}
 {"t":1795759728,"cmd":"show","args":["ACD.EXE+12F87","--asm"],"ok":true}
+{"t":1795760904,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795760979,"cmd":"compare","args":["jobdone","--transplant","1"],"ok":true,"session":"jobdone","end":"match"}
+{"t":1795760984,"cmd":"compare","args":["offer","--transplant","1"],"ok":true,"session":"offer","end":"match"}
+{"t":1795760996,"cmd":"work","args":["--run","--all"],"ok":true}
+{"t":1795762669,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795762695,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"1","end":"1: 4 commands over 49 min (compare 2, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}
