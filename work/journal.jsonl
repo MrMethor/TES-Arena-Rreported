@@ -1598,3 +1598,13 @@
 {"t":1795760996,"cmd":"work","args":["--run","--all"],"ok":true}
 {"t":1795762669,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795762695,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"1","end":"1: 4 commands over 49 min (compare 2, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795779175,"cmd":"game","ok":true}
+{"t":1795779175,"cmd":"hooks","ok":true}
+{"t":1795779231,"cmd":"analyze","ok":true}
+{"t":1795779298,"cmd":"quirk","ok":true}
+{"t":1795779299,"cmd":"quirk","ok":true}
+{"t":1795779312,"cmd":"scope","ok":true}
+{"t":1795781235,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795781243,"cmd":"work","args":["--lines","20"],"ok":true}
+{"t":1795781283,"cmd":"progress","args":["--help"],"ok":false}
+{"t":1795781284,"cmd":"compare","args":["--help"],"ok":false}

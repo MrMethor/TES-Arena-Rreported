@@ -130,7 +130,8 @@ code block. Ask only for what is theirs; otherwise keep working.
 - Each new session is a fresh VM: the cache (`~/.cache/rrecreate`) starts empty. Clockwork is deterministic (the same
   bits on every host: Rrecreate's CI on Linux), so the cloud's recordings are the PC's, but they are made again:
   `rrc analyze` once (Ghidra), then `rrc work --run` records every session of the scope (bases first) and counts them,
-  under an hour the first time (2026-11-24: 21 minutes to record, 16 to count). Within one session the VM keeps its
+  under an hour the first time (2026-11-24: 21 minutes to record, 16 to count; 2026-11-27, the 110: the whole setup
+  1 min 45 s, `rrc analyze` 36 s, `rrc work --run` 33 minutes, 15 of them recording). Within one session the VM keeps its
   files between pauses: keep one session for a stretch of work rather than starting new ones.
 - The person's plays (`rrc play` in Clockwork's window) stay on the PC: the VM has no window. A play recorded there
   can be followed in the cloud from its recording once pushed with its session.

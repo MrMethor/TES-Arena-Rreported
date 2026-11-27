@@ -36,7 +36,10 @@ say "rust" "$(rustc --version)"
 if [ ! -d "$parent/Rrecreate/.git" ]; then
   git clone -q https://github.com/MrMethor/Rrecreate.git "$parent/Rrecreate"
 else
-  git -C "$parent/Rrecreate" pull -q --ff-only
+  # Fast-forwarded to origin's main, by name: a cloud session checks out a branch of its own (claude/...) with no
+  # upstream, where `git pull` stops the script (2026-11-27). Not fast-forwarded: built as it is, and said.
+  { git -C "$parent/Rrecreate" fetch -q origin main && git -C "$parent/Rrecreate" merge -q --ff-only FETCH_HEAD; } ||
+    say "rrecreate" "not fast-forwarded to origin's main: built as it is"
 fi
 (cd "$parent/Rrecreate" && cargo build --release -p rrc -p clockwork -j "$(nproc)" --quiet)
 say "rrc" "$parent/Rrecreate/target/release/rrc ($(git -C "$parent/Rrecreate" log -1 --format=%h))"
