@@ -2001,3 +2001,8 @@
 {"t":1795807134,"cmd":"show","args":["ACD.EXE+1C718","--asm"],"ok":true}
 {"t":1795807134,"cmd":"show","args":["ACD.EXE+1C700","--asm"],"ok":true}
 {"t":1795807142,"cmd":"suspects","args":["--judge","ACD.EXE+1C718","--not-a-bug","+1C713 reads the stock file's first 4 bytes into DS:1044's 500-byte buffer (text_buffer_first names its first byte) and +1C718 loads them as a dword: inside the buffer"],"ok":true}
+{"t":1795807172,"cmd":"record","args":["vision2"],"ok":true}
+{"t":1795807179,"cmd":"compare","args":["vision2","--transplant","1"],"ok":true,"session":"vision2","end":"match"}
+{"t":1795807216,"cmd":"compare","args":["vision2","--transplant","1","--fix","first_vision_part_level_one"],"ok":false,"sourced":3}
+{"t":1795807281,"cmd":"suspects","args":["vision2"],"ok":true}
+{"t":1795807315,"cmd":"work","args":["--run"],"ok":true}

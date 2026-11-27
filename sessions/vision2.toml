@@ -1,0 +1,22 @@
+description = "The main quest's first vision as the player wakes from a rest in the wilderness at level 2 (roadmap phase 10)"
+inputs = "vision2.inputs"
+seconds = 720.0
+
+[from]
+session = "wild"
+tick = 162
+cycle = 5438176851
+
+[trace]
+hash = "637b9d2efe60d803684fa614b0b586f3d445dfb225f3ba76fa36e3fbbf596b18"
+run = "5ee6f5f9a53cbb1d1a8f0fa313c919136ba73301b025e4d72badee5892f483fd"
+ticks = 102
+clockwork = "0.1.0"
+memory = "16e79c7101f0fd8dd177420744047ddfff7ccd7cb78ae3eefa20c9e542581be4"
+identity = "63ed3baef7b45f2abfeb3e471311269ea5b0a7db03a542fb1ecaefd84f2d2e2c"
+
+[[edit]]
+tick = 1
+at = "player_record.level"
+note = "a scenario: level 2: the first vision shows only its second part (+1ED0A: quirk first_vision_part_level_one)"
+value = 2

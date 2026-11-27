@@ -1,0 +1,12 @@
+# As vision, the character made level 2 by an edit: the first vision plays only vision.flc, its first part
+# (chaosvsn.flc) shown at level 1 alone (+1ED0A: quirk first_vision_part_level_one). Roadmap phase 10.
+682000:{keydown r}
+682300:{keyup r}
+684000:{keydown c}
+684300:{keyup c}
+686000:1{enter}
+696000:{keydown esc}
+696300:{keyup esc}
+704000:{keydown esc}
+704300:{keyup esc}
+712000:{click 320 80}

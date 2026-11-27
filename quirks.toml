@@ -194,6 +194,7 @@ name = "first_vision_part_level_one"
 at = "ACD.EXE+1ED0A"
 what = "The main quest's first vision shows its first part (chaosvsn.flc) only while the player's level byte is 1 (+1ED0A: cmp byte [1AAh],1): a player who reached a higher level before the first rest sees only vision.flc (uesp-bugs: First Part Second Vision Omitted)"
 fix = "the first part at the first vision, no staff pieces found yet (DS:0F77 0), whatever the level"
+shown = "vision2 tick 22: random.seed"
 provenance = "agent"
 
 [[quirk]]
