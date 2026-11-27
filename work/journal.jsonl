@@ -1687,3 +1687,20 @@
 {"t":1795792461,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795792475,"cmd":"work","args":["done"],"ok":false}
 {"t":1795792485,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the horizon's pictures at a transplant, made for another place or time (ACD.EXE+231F9)","end":"the horizon's pictures at a transplant, made for another place or time (ACD.EXE+231F9): 28 commands over 30 min (compare 5, code 4, sources 0, files 0, runs 11); bugs of the original met: none"}
+{"t":1795792497,"cmd":"work","args":["take","the EMS list let go as a dungeon is left by a journey (ACD.EXE+244C9)","--question","What does +244C9 let go, and where else does the original call it?","--route","the asm: with pile_count set, context 6 mapped and the piles' table (E000:A000, 15E0h bytes: pile_table) cleared, pile_count 0; ported once and called from the journey's way out and +044BD (start_left), which called it silently not","--other","a run's watch of pile_table across questback's tick 47 first: the asm is short and both items are mapped, so the census checks it"],"ok":true,"sourced":4}
+{"t":1795792568,"cmd":"compare","args":["questback","--transplant","1"],"ok":true,"session":"questback","end":"match"}
+{"t":1795792699,"cmd":"hook","args":["ACD.EXE+026E0","past_map_wall","--part","the memory past the level's map (its segment's second 32 KB), which the port doesn't hold","--registers","bx","--memory","fs:bx:2","--evidence","+026DC: test word fs:[bx] with FS level_map_segment; a free cell's key (+01B19) can be 8000h or more (questitem tick 18)","--note","what +026DC reads at a map's offset (quirk free_cell_past_the_map)"],"ok":true}
+{"t":1795792699,"cmd":"hook","args":["ACD.EXE+026EE","past_map_floor","--part","the memory past the level's floor (its segment's second 32 KB), which the port doesn't hold","--registers","bx","--memory","fs:bx:2","--evidence","+026DC: cmp fs:[bx],[floor_limit] with FS floor_map_segment (DS:CCD0), where the map's word was 0","--note","what +026DC reads at a floor's offset (quirk free_cell_past_the_map)"],"ok":true}
+{"t":1795792711,"cmd":"record","args":["questitem"],"ok":true}
+{"t":1795792738,"cmd":"compare","args":["questitem","--transplant","1"],"ok":true,"session":"questitem","end":"match"}
+{"t":1795792743,"cmd":"compare","args":["questitem","--transplant","1","--notes"],"ok":true,"session":"questitem","end":"match"}
+{"t":1795792755,"cmd":"trace","args":["questitem","--tick","18"],"ok":true}
+{"t":1795792759,"cmd":"compare","args":["questitem","--transplant","1","--notes"],"ok":true,"session":"questitem","end":"match"}
+{"t":1795792771,"cmd":"compare","args":["questitem","--transplant","1","--fix","free_cell_past_the_map"],"ok":true}
+{"t":1795792809,"cmd":"show","args":["ACD.EXE+24D69","--asm"],"ok":true}
+{"t":1795792816,"cmd":"show","args":["ACD.EXE+24D69","--asm"],"ok":true}
+{"t":1795792816,"cmd":"show","args":["ACD.EXE+24D60","--asm"],"ok":true}
+{"t":1795792816,"cmd":"show","args":["ACD.EXE+07732"],"ok":true}
+{"t":1795794010,"cmd":"scope","ok":true}
+{"t":1795794719,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795794731,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the EMS list let go as a dungeon is left by a journey (ACD.EXE+244C9)","end":"the EMS list let go as a dungeon is left by a journey (ACD.EXE+244C9): 15 commands over 37 min (compare 5, code 4, sources 0, files 0, runs 1); bugs of the original met: none"}

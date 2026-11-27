@@ -155,8 +155,12 @@ at +264CC, a town's save at +261D7): the name's digits from `save_slot`, the rec
 +24059's kind: 0 (kind 4, the wilderness) all 15h; else the level's entry (+03546: the file made from the map
 segment if missing or not 20040h long, found by key, or else the next entry (`automap_next_entry`, round) made
 with zeros), and a town's all 15h. `+24088` (the automap opening, a save, a load) writes the packed cells to the
-entry at +1004h. The unpacking (+2428A) takes a byte's low bits first: the quirk `automap_cells_reversed`. The
-new file's filler past the map the port keeps is noted unported (the segment runs into the page frame).
+entry at +1004h. The unpacking (+2428A) takes a byte's low bits first: the quirk `automap_cells_reversed`. A new
+file (`+0356C`) is `level_map_segment`'s 64 KB from 0 written twice (FFFFh bytes each) and its first 42h; at a new
+game's first level (cell's tick 95) the segment is still 0, so the file is the machine's first 64 KB: the interrupt
+table, the BIOS's and DOS's data, the PSP, then the program's loaded code from MEM+01180 (quirk
+`automap_new_file_low_memory`). The port takes those bytes from hook `automap_low_memory` (+03570, `ds:0:FFFF`,
+Rrecreate D235); on its own it writes its map and zeros.
 
 **Drawn** (+02F10): `automap.img`, the location's name (DS:0A22) in `font_a.dat` centred on x 7Bh at y 19h in
 74h then 79h, 17h in 18h (not at location kind 3); the 60 x 42 cells at (25, 40), 3 x 3 each, the columns from

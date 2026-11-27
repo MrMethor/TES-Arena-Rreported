@@ -629,7 +629,7 @@ impl Arena {
 
     /// `+044BD`, the start dungeon's or a building's leaving: `world_flags` | 80h (world_loop ends its loop);
     /// `+1EE9F`: while the main quest's vision is due, DS:0F7E 1 and with the favour taken DS:0F7C 1 (set out), and
-    /// the stores' and guilds' lists deleted (`+166D1`); `+244C9`: the EMS list (DS:0FF2, not ported).
+    /// the stores' and guilds' lists deleted (`+166D1`); the piles let go (`+244C9`).
     fn start_left(&mut self) {
         self.flags.world |= 0x80;
         self.quest_left();
@@ -640,6 +640,18 @@ impl Arena {
                 }
             }
         }
+        self.piles_let_go();
+    }
+
+    /// `+244C9`: with piles on the levels (`pile_count`, DS:0FF2), their table (`pile_table`, EMS context 6 at
+    /// E000:A000) cleared, its 15E0h bytes, and the count 0; the context mapped before is put back (DS:4D77 keeps it,
+    /// a scratch each of the piles' routines writes before it reads: `+24970`, `+24B2A`, `+24BBC`).
+    pub(crate) fn piles_let_go(&mut self) {
+        if self.piles.count == 0 {
+            return;
+        }
+        self.piles.records = vec![0; crate::making::PILES * crate::making::PILE];
+        self.piles.count = 0;
     }
 
     /// world_loop's end as its loop ends (`+0A45D`): the level's segments let go (`+0C8FE`, `+0A5A0`); enter_level's

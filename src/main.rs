@@ -1141,7 +1141,7 @@ impl Arena {
         // As +0D4B4 runs it for the floor's half (`planes::floor_half`), with the camera on or over the floor.
         if world & 0x4044 == 0 {
             let (found, _, _) = self.walk(camera, false);
-            self.wake(&found.wakes, view);
+            self.wake(&found.wakes, view, tick);
             // Its faces found under the mouse too: the walls' walk clears the faced cell and the door's
             // columns, not the door's cell.
             (self.view.faced, self.view.door) = (found.faced, found.door.to_vec());
@@ -1171,7 +1171,7 @@ impl Arena {
                 self.play_sound(sound, at, tick);
             }
         }
-        self.wake(&found.wakes, view);
+        self.wake(&found.wakes, view, tick);
         // A missile's a record outside the actors: nothing picked (`clicks::pick` tests the range).
         let sources: Vec<(bool, usize)> = self
             .shown
@@ -1489,7 +1489,7 @@ impl Arena {
     }
 
     /// The wake hook (ACD.EXE+25F11, at DS:CD56) for each creature's place a walk met.
-    fn wake(&mut self, wakes: &[(u16, u16, u8, u16)], view: (u16, u16)) {
+    fn wake(&mut self, wakes: &[(u16, u16, u8, u16)], view: (u16, u16), tick: &Tick) {
         for &(x, y, number, cell) in wakes {
             let mut blend = None;
             wake::Waking {
@@ -1510,6 +1510,7 @@ impl Arena {
                 carried: &mut self.saved.enemies,
                 creature_table: &self.spells.creature_table,
                 blend: &mut blend,
+                inputs: tick.inputs,
             }
             .flat_drawn(x, y, number, cell);
             if let Some((a, b)) = blend {
@@ -2309,7 +2310,7 @@ impl Arena {
                     3 => {
                         self.hour_jobs();
                         if self.calendar().hour() {
-                            self.encounter_roll();
+                            self.encounter_roll(tick);
                         }
                     }
                     _ => {
@@ -2327,7 +2328,7 @@ impl Arena {
                                 self.calendar().minute_rest()
                             }
                         };
-                        self.minute_encounters(quest, roll);
+                        self.minute_encounters(tick, quest, roll);
                     }
                 }
             }
@@ -2337,19 +2338,19 @@ impl Arena {
     }
 
     /// The minute's encounters: the quests' (`+1A032`), and the random roll (`+1A1BA`).
-    fn minute_encounters(&mut self, quest: bool, roll: bool) {
+    fn minute_encounters(&mut self, tick: &Tick, quest: bool, roll: bool) {
         if quest {
             self.encounter_quest();
         }
         if roll {
-            self.encounter_roll();
+            self.encounter_roll(tick);
         }
     }
 
     /// After a new level's screen: the rest of its minute (`minute_rest`, its encounters, `after_minute`).
-    fn minute_resumed(&mut self) {
+    fn minute_resumed(&mut self, tick: &Tick) {
         let (quest, roll) = self.calendar().minute_rest();
-        self.minute_encounters(quest, roll);
+        self.minute_encounters(tick, quest, roll);
         self.calendar().after_minute();
     }
 
@@ -2437,7 +2438,7 @@ impl Arena {
                 self.clip = self.clip_kept.clone();
             }
             if rest.after_level_up {
-                self.minute_resumed();
+                self.minute_resumed(tick);
                 self.after_minute_pass(tick, rest.map, rest.floor);
             } else if rest.after_exit {
                 let mut played = Vec::new();

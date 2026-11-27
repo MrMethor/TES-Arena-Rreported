@@ -244,3 +244,23 @@ provenance = "agent"
 evidence = "+0356C loads DS from level_map_segment (0 at a new game's first level, cell tick 95) and +03575, +0357D, +03585 write DS:0 FFFFh, FFFFh and 42h bytes; the original's AUTOMAP.64 matches MEM+00000 there (peek cell --tick 95: 0000:2004 and 0000:3000 as the file's bytes)"
 note = "the memory a new AUTOMAP file is written from (+03546; quirk automap_new_file_low_memory)"
 memory = "ds:0:FFFF"
+
+[[hook]]
+name = "past_map_wall"
+at = "ACD.EXE+026E0"
+part = "the memory past the level's map (its segment's second 32 KB), which the port doesn't hold"
+registers = ["bx"]
+provenance = "agent"
+evidence = "+026DC: test word fs:[bx] with FS level_map_segment; a free cell's key (+01B19) can be 8000h or more (questitem tick 18)"
+note = "what +026DC reads at a map's offset (quirk free_cell_past_the_map)"
+memory = "fs:bx:2"
+
+[[hook]]
+name = "past_map_floor"
+at = "ACD.EXE+026EE"
+part = "the memory past the level's floor (its segment's second 32 KB), which the port doesn't hold"
+registers = ["bx"]
+provenance = "agent"
+evidence = "+026DC: cmp fs:[bx],[floor_limit] with FS floor_map_segment (DS:CCD0), where the map's word was 0"
+note = "what +026DC reads at a floor's offset (quirk free_cell_past_the_map)"
+memory = "fs:bx:2"

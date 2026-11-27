@@ -23,7 +23,7 @@ const TOWN: u8 = 4;
 
 impl Arena {
     /// `+1A1BA`: a random encounter's roll.
-    pub(crate) fn encounter_roll(&mut self) {
+    pub(crate) fn encounter_roll(&mut self, tick: &rrc_runtime::Tick) {
         if !self.encounters_may() {
             return;
         }
@@ -63,6 +63,7 @@ impl Arena {
             carried: &mut self.saved.enemies,
             creature_table: &self.spells.creature_table,
             blend: &mut blend,
+            inputs: tick.inputs,
         }
         .encounter(kind, &quests);
         if let Some((a, b)) = blend {

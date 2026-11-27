@@ -542,10 +542,14 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   while it makes them (`+0FEF4`, put back by `+0FECE`), so the terrain's and then the clouds' files share 65535
   bytes: after large terrain pictures some clouds don't fit (questgrove's tick 48: 4 of 7; questweb's tick 10 and
   questpalace: 6 of 7, the clouds after the skipped one shifted). The port counts the room the same way
-  (`horizon_pictures`). The pictures themselves are in EMS, which a transplant can't give: at the transplant the
-  port makes them again for the place, recoloured at the light step held (`horizon_given`), and keeps them when that
-  gives both counts the original holds (questgive's tick 2, 2026-11-26); else none drawn, the original's counts kept,
-  and said so. The clouds' seed adds `day_cycle`, so pictures made on another day differ: questgrove's 7 clouds were
+  (`horizon_pictures`). The pictures themselves are in EMS: at the transplant the port makes them again for the
+  place, recoloured at the light step held (`horizon_given`), and keeps them when that gives both counts the original
+  holds (questgive's tick 2, 2026-11-26); else the original's counts are kept and the presentation draws the pictures
+  the transplant gives (2026-11-27): `[[present]]` `horizon_pictures` (EMS#1+E0000, context 0Eh, `horizon_context`:
+  its map at @60EE:00E0 is handle 1's pages 38h to 3Bh) and the records `horizon_cloud_places` (DS:4396) and
+  `horizon_terrain_places` (DS:42BA), 6 bytes each, the picture's offset in the page frame then its angle's x and z;
+  a picture is its file as read (a 12-byte header, then the pixels, recoloured in place), a cloud's row its header's
+  y. The presentation drops them once the port makes its own (`outdoors::HorizonGiven`). The clouds' seed adds `day_cycle`, so pictures made on another day differ: questgrove's 7 clouds were
   made at tick 19 by day, and made again for the same place at the night's light step (tick 48) only 4 fit; a
   transplant between the two (lockstep's, at tick 46) would make the 4.
 - The sky's dither (the rows `+0DF2F` draws above the horizon) is the file `+22C81` read last into DS:CD04's segment:

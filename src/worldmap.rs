@@ -807,7 +807,7 @@ impl Arena {
         self.movement.accel = 0;
         self.liquid_forgotten();
         // +04575 (from a dungeon's way out): with a journey the screen and the palette (`+09426`, `+09466`,
-        // `+25866`), the EMS list (`+244C9`, not ported) and `world_flags` | 80h; else the palette alone.
+        // `+25866`), the piles let go (`+244C9`) and `world_flags` | 80h; else the palette alone.
         if w.from_dungeon {
             let name = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
             if journey {
@@ -815,7 +815,7 @@ impl Arena {
             }
             self.drawn.push(crate::drawn::Drawn::Palette(name));
             if journey {
-                unported("the EMS list let go as a dungeon is left by a journey (ACD.EXE+244C9)");
+                self.piles_let_go();
                 self.flags.world |= 0x80;
             }
             self.level.number = self.level.number.wrapping_add(w.level_back);

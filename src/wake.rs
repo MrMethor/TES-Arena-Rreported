@@ -48,6 +48,16 @@ pub struct Waking<'a> {
     pub creature_table: &'a [u8],
     /// The light tables' colours a blended creature's placing filled (`+25DCE`: DS:0F74, 0F75), for the view.
     pub blend: &'a mut Option<(u8, u8)>,
+    /// The pass's inputs: what `+026DC` read past the level's map (hooks `past_map_wall`, `past_map_floor`).
+    pub inputs: &'a rrc_runtime::Inputs,
+}
+
+/// The word `+026DC` read at `key`, the map's byte offset, past the level's 128 rows, as the original's run held it
+/// (hook `hook` keeps it: `fs:bx:2`, Rrecreate D235); none where no call there is given (a port playing on its own).
+fn past_map_word(inputs: &rrc_runtime::Inputs, hook: &str, key: u16) -> Option<u16> {
+    let call = inputs.calls(hook).iter().find(|c| c.get("bx") == u32::from(key))?;
+    let m = call.memory();
+    Some(u16::from_le_bytes([*m.first()?, *m.get(1)?]))
 }
 
 /// A table's byte, word or double word at `offset` of the data segment (or segment 3276h).
@@ -506,11 +516,26 @@ impl Waking<'_> {
                 let at = usize::from(key >> 1);
                 let (Some(&wall), Some(&floor)) = (self.map.get(at), self.floor.get(at)) else {
                     // Past the level's 128 rows, +026DC reads whatever memory follows the map's and the floor's 32 KB
-                    // (quirk `free_cell_past_the_map`), which the port doesn't hold: the fix's way either way.
-                    if rrc_runtime::keeps("free_cell_past_the_map") {
-                        unported("a free cell past the level's 128 rows: what +026DC reads past the map and the floor");
+                    // (quirk `free_cell_past_the_map`): the words its run read there, the floor's only where the wall's
+                    // is 0; fixed, never free.
+                    if !rrc_runtime::keeps("free_cell_past_the_map") {
+                        continue;
                     }
-                    continue;
+                    let Some(wall) = past_map_word(self.inputs, "past_map_wall", key) else {
+                        unported("a free cell past the level's 128 rows: what +026DC reads past the map and the floor");
+                        continue;
+                    };
+                    if wall != 0 {
+                        continue;
+                    }
+                    let Some(floor) = past_map_word(self.inputs, "past_map_floor", key) else {
+                        unported("a free cell past the level's 128 rows: what +026DC reads past the map and the floor");
+                        continue;
+                    };
+                    if floor >= self.level.floor_limit {
+                        continue;
+                    }
+                    return (x, y, key);
                 };
                 if wall != 0 || floor >= self.level.floor_limit {
                     continue;
