@@ -844,6 +844,12 @@ field = "sky_block"
 via = "sky_colour_segment"
 type = "u8[792]"
 
+[[present]]
+field = "light_block_last"
+via = "light_tables_segment"
+offset = 0xF00
+type = "u8[256]"
+
 [[map]]
 field = "message.timer"
 at = "message_timer"

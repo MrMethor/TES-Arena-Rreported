@@ -89,7 +89,7 @@ pub struct Missiles {
     #[serde(default)]
     pub records: Vec<Missile>,
     /// The record thrown in the walker's pass, for the view's lists after it.
-    #[serde(skip)]
+    #[serde(skip)] // not fed: set and taken in one pass
     pub launched: Option<usize>,
     /// `missile_count`.
     #[serde(default)]

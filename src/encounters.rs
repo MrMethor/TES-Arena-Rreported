@@ -44,6 +44,7 @@ impl Arena {
         }
         let quests = self.quests();
         let view = (self.moved.x, self.moved.y);
+        let mut blend = None;
         Waking {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
@@ -61,8 +62,12 @@ impl Arena {
             view,
             carried: &mut self.saved.enemies,
             creature_table: &self.spells.creature_table,
+            blend: &mut blend,
         }
         .encounter(kind, &quests);
+        if let Some((a, b)) = blend {
+            self.drawn.push(crate::drawn::Drawn::BlendColours(a, b));
+        }
     }
 
     /// `+1A032`: a quest's encounter: none with NPCs or enemies about, `player_flags` & 200h, on a raised

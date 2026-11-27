@@ -212,6 +212,18 @@ pub fn sprite_lights(dark: u8, fog: bool) -> Vec<u8> {
     block
 }
 
+/// The block's 15th table (+E00h) as a blended creature's placing filled it, and its 16th (+F00h), which the level's
+/// load doesn't write: what a placing filled it with or DS:CCC2's memory held before (given at a transplant).
+pub fn tables_past(block: &mut [u8], blend: Option<u8>, last: Option<&[u8]>) {
+    if let (Some(c), Some(to)) = (blend, block.get_mut(0xE00..0xF00)) {
+        to.fill(c);
+    }
+    if let (Some(table), Some(to)) = (last, block.get_mut(0xF00..0x1000)) {
+        let n = table.len().min(to.len());
+        to[..n].copy_from_slice(&table[..n]);
+    }
+}
+
 /// The liquids' animations (DS:BA17 `waterani.rci`, DS:BA24 `lavaani.rci`), which `+0DFDB` reads into the
 /// pages from DS:C8F2's: 5 frames of 320 x 100, one after another.
 pub fn animation(water: bool) -> Vec<u8> {

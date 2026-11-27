@@ -319,14 +319,14 @@ struct Arena {
     missile_hit: u16,
     /// A spell at a place or on the caster the walker's click threw (`spell_thrown`), the moved position it found, and
     /// a status line's text not in the data segment (DS:7979's, as the pass formatted it; 3276:5074's): its offset, its bytes.
-    #[serde(skip)]
+    #[serde(skip)] // not fed: set and taken in the walker's pass
     pending_cast: Option<missiles::PendingCast>,
-    #[serde(skip)]
+    #[serde(skip)] // not fed: set and read in one spell's effects
     cast_place: (u16, i16, u16),
     #[serde(default)]
     status_own: (u16, Vec<u8>),
     /// An item a blow on the player broke, for `item_breaks` after the actors.
-    #[serde(skip)]
+    #[serde(skip)] // not fed: set and taken in one pass's actors
     broken_item: Option<usize>,
     /// Which flat each enemy woke from: the port's own, for the fix of `flat_back_last_woken`.
     #[serde(default)]
@@ -471,8 +471,9 @@ struct Arena {
     #[serde(default)]
     stale_shown: Vec<Shown>,
     /// The level as this pass's view drew it, when the stairs changed it after (in move_player): its record and
-    /// its map, floor and second map (the presentation's).
-    #[serde(skip)]
+    /// its map, floor and second map (the presentation's). Serialized, so that a feed between the pass and its
+    /// drawing (lockstep's, a correction's: the state given through its serialization) keeps it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     level_drawn: Option<Box<LevelDrawn>>,
     /// The hit's shake.
     shake: Shake,
@@ -916,7 +917,7 @@ pub struct Counts {
 }
 
 /// A level as a view drew it: its record, its map, floor and second map.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct LevelDrawn {
     level: Level,
     map: Option<Vec<u16>>,
@@ -1490,6 +1491,7 @@ impl Arena {
     /// The wake hook (ACD.EXE+25F11, at DS:CD56) for each creature's place a walk met.
     fn wake(&mut self, wakes: &[(u16, u16, u8, u16)], view: (u16, u16)) {
         for &(x, y, number, cell) in wakes {
+            let mut blend = None;
             wake::Waking {
                 actors: &mut self.actors,
                 actor_cells: &mut self.actor_cells,
@@ -1507,8 +1509,12 @@ impl Arena {
                 view,
                 carried: &mut self.saved.enemies,
                 creature_table: &self.spells.creature_table,
+                blend: &mut blend,
             }
             .flat_drawn(x, y, number, cell);
+            if let Some((a, b)) = blend {
+                self.drawn.push(drawn::Drawn::BlendColours(a, b));
+            }
         }
     }
 
@@ -3814,6 +3820,12 @@ struct Screen {
     /// DS:43C0's block (318h bytes, allocated at the game's start, `+22B6D`): the sky's colour file read last, as
     /// `interface::sky_table` makes it; given (`sky_block`), else none until a file is read into it.
     sky_block: Option<Vec<u8>>,
+    /// DS:CCC2's block's 16th light table (+F00h): `+0AAA2` fills the 14th and 15th, the 16th keeps what the memory
+    /// held before; a blended pixel of value 15 reads it (`+09546`). Given (`light_block_last`), else zeros.
+    light_block_last: Option<Vec<u8>>,
+    /// The block's 15th table (+E00h) as a blended creature's placing filled it, for the level it was filled in
+    /// (its INF's key: the level's load fills it again, `+0AAA2`).
+    light_block_blend: Option<(Vec<u8>, u8)>,
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
@@ -3893,6 +3905,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.dissolve_seed = own["dissolve_seed"].as_u64().map(|s| s as u16);
         // Null before the game's start allocates it.
         self.sky_block = bytes(&own["sky_block"]);
+        // Null while DS:CCC2 is (before a level's load allocates the block).
+        self.light_block_last = bytes(&own["light_block_last"]);
+        self.light_block_blend = None;
         self.near_depth = own["near_face_depth"]
             .as_i64()
             .ok_or("near_face_depth: not a number")? as i16;
@@ -4123,6 +4138,18 @@ impl Screen {
                 let inf = texts::level_inf(level.inf_key());
                 self.walls_textures = Some((key, textures::pages(&inf, dark, true)));
             }
+        }
+        // The light tables' block's tables past the LGT's: a blended creature's placing fills the 15th and 16th
+        // (`+25DCE`, this pass's records); the 16th keeps it, or what the memory held (given).
+        for d in scene.drawn {
+            if let &drawn::Drawn::BlendColours(a, b) = d {
+                self.light_block_blend = Some((level.inf_key().to_vec(), a));
+                self.light_block_last = Some(vec![b; 256]);
+            }
+        }
+        let blend = self.light_block_blend.as_ref().filter(|(k, _)| k == level.inf_key()).map(|&(_, c)| c);
+        for (_, t) in self.textures.iter_mut().chain(self.walls_textures.iter_mut()) {
+            textures::tables_past(&mut t.sprite_lights, blend, self.light_block_last.as_deref());
         }
         let walls_textures = scene.walls_lit.as_ref().and(self.walls_textures.as_ref()).map(|(_, t)| t);
         let Some((_, textures)) = &self.textures else {
@@ -5144,6 +5171,8 @@ impl Screen {
                     ),
                 }
             }
+            // Taken before the view is drawn (`light_block_blend`).
+            Drawn::BlendColours(..) => {}
             Drawn::Colour { index, rgb } => {
                 let at = usize::from(*index) * 3;
                 if let Some(to) = frame.palette.get_mut(at..at + 3) {

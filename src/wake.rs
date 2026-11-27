@@ -46,6 +46,8 @@ pub struct Waking<'a> {
     /// What's carried of the creatures' records, and what memory holds after them (`status_effects.rs`).
     pub carried: &'a mut Vec<u8>,
     pub creature_table: &'a [u8],
+    /// The light tables' colours a blended creature's placing filled (`+25DCE`: DS:0F74, 0F75), for the view.
+    pub blend: &'a mut Option<(u8, u8)>,
 }
 
 /// A table's byte, word or double word at `offset` of the data segment (or segment 3276h).
@@ -475,8 +477,9 @@ impl Waking<'_> {
                 flags |= 0x8000;
             }
             if kind.palette.0 != 0 {
-                // And the view's colours for it (DS:CCC2's E00h, not state).
+                // And the view's colours for it (DS:CCC2's E00h and F00h, the presentation's).
                 flags |= 0x20;
+                *self.blend = Some(kind.palette);
             }
             a.flags = flags;
             a.picture = 0x34;

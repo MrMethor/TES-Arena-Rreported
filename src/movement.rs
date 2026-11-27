@@ -93,7 +93,7 @@ pub struct Mouse {
     #[serde(default)]
     pub release_pending: u8,
     /// A button of the bar clicked this pass that does what a hotkey does (`click_bar`), for the command keys.
-    #[serde(skip)]
+    #[serde(skip)] // not fed: set by a click, taken by that pass's command keys
     pub bar_key: Option<crate::commands::Hotkey>,
 }
 

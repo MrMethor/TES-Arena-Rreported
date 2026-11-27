@@ -71,9 +71,9 @@ pub struct Driver {
     #[serde(default)]
     pub opl: Vec<(u16, u8)>,
     /// The pass's services and calls not yet made, in the order the run made them, and how many it made so far.
-    #[serde(skip)]
+    #[serde(skip)] // not fed: set at each pass's start (`begin`)
     runs: VecDeque<Run>,
-    #[serde(skip)]
+    #[serde(skip)] // not fed: set at each pass's start (`begin`)
     made: usize,
 }
 

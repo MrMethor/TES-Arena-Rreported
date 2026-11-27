@@ -67,7 +67,7 @@ pub struct Spells {
     pub creature_segment: u16,
     /// `creature_levels_memory`: what memory holds after the creatures' records, where `+26C29` looks, this tick
     /// (`status_effects.rs`).
-    #[serde(skip)]
+    #[serde(skip)] // not fed: an input, set at each pass's start
     pub creature_table: Vec<u8>,
     /// `known_spells`: the player's spells (the record's +871 on, `spells` their count).
     #[serde(default)]

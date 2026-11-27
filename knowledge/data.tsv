@@ -271,6 +271,7 @@ ACD.EXE+486B2	view_door	8	u16[4]	agent	0.8	the last door face the view drew (+0B
 ACD.EXE+486BA	walk_speed		u16	agent		a mover's speed before walk_accel (+287BA: (zone offset << 8 / zone height) * max_walk_speed >> 8)
 ACD.EXE+486BC	world_frame_count	2	u16	agent:claude-opus-5-5	0.7	world_loop increments it once a pass, after the wait (+0A446)
 ACD.EXE+486BE	max_walk_speed		u16	agent		the movers' full speed (30 in the cell session)
+ACD.EXE+486C2	light_tables_segment	2	segment	agent	0.8	DS:CCC2: the light tables' block (4 KB): +0AAA2 copies the LGT file's 13 tables into it and fills the 14th and 15th (16 zeros, then DS:C3C6); the 16th keeps what the memory held; blended rows (+09546) read it at the pixel's value x 256 + what is under
 ACD.EXE+486CE	floor_limit		u16	agent		floor cells from this on are water or lava: +020DC keeps creatures off them, +0F9C4 sets world_flags2 0x10 for the player
 ACD.EXE+486D0	floor_map_segment		segment	agent		the floor layer's segment (FLOR): +020DC stops a creature at z 0 where the floor's cell is floor_limit or more; position_sub_cell uses it below the floor
 ACD.EXE+486F8	side_direction	2	i16	agent	0.8	the side's facing (+0CC63 sets 0, +0D27A the side, -1 after a moving door's +0D344, -2 a diagonal, 0..3 a raised piece's): +0D27A picks the side's corners by it; kept across walks and passes

@@ -173,6 +173,9 @@ pub enum Drawn {
     SkyColours { file: Option<String>, at: u16 },
     /// One of the palette's colours set (`+09B52` with CX 1).
     Colour { index: u8, rgb: [u8; 3] },
+    /// A blended creature placed (`+25DCE`): the light tables' block's 15th and 16th tables (DS:CCC2's E00h and
+    /// F00h) filled with DS:0F74 and DS:0F75, which its pixels of value 14 and 15 draw whatever is under them.
+    BlendColours(u8, u8),
     /// The arrows (`+12C35`: `updown.img` read whole into DS:902E's segment at 67B9h; `+12C94` puts its first 8 by
     /// 10h bytes over the buffer at (26h, y), colour 0 left out).
     Arrows(u16),

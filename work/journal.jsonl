@@ -1389,3 +1389,43 @@
 {"t":1795737977,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795737981,"cmd":"work","args":["--lines","30"],"ok":true}
 {"t":1795737988,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"1","end":"1: 2 commands over 15 min (compare 0, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795737994,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795737998,"cmd":"compare","args":["questgrovepiece","--lockstep"],"ok":false,"session":"questgrovepiece","end":"census: 1 things differ"}
+{"t":1795738009,"cmd":"compare","args":["questgrovepiece","--transplant","14","--to","17"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1795738099,"cmd":"compare","args":["questgrovepiece","--lockstep"],"ok":false,"session":"questgrovepiece","end":"census: 1 things differ"}
+{"t":1795738113,"cmd":"compare","args":["questgrovepiece","--transplant","23","--to","25"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen"}
+{"t":1795738129,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen"}
+{"t":1795738138,"cmd":"watch","args":["questgrovepiece","ACD.EXE+550B7","--tick","24","--ticks","1","--chain","8"],"ok":true}
+{"t":1795738138,"cmd":"show","args":["ACD.EXE+0C539","--asm"],"ok":true}
+{"t":1795738156,"cmd":"frame","args":["questgrovepiece","--tick","24","--screen"],"ok":true}
+{"t":1795738169,"cmd":"trace","args":["questgrovepiece","--path"],"ok":true}
+{"t":1795738186,"cmd":"show","args":["ACD.EXE+0C539","--asm"],"ok":true}
+{"t":1795738195,"cmd":"show","args":["ACD.EXE+0C0F1","--asm"],"ok":true}
+{"t":1795738197,"cmd":"show","args":["ACD.EXE+0C0F1","--asm"],"ok":true}
+{"t":1795738221,"cmd":"show","args":["ACD.EXE+078A8","--asm"],"ok":true}
+{"t":1795738223,"cmd":"show","args":["ACD.EXE+078A8","--asm"],"ok":true}
+{"t":1795738233,"cmd":"show","args":["ACD.EXE+0953E","--asm"],"ok":true}
+{"t":1795738235,"cmd":"show","args":["ACD.EXE+0953E","--asm"],"ok":true}
+{"t":1795738236,"cmd":"show","args":["ACD.EXE+09546","--asm"],"ok":true}
+{"t":1795738238,"cmd":"show","args":["ACD.EXE+09546","--asm"],"ok":true}
+{"t":1795738281,"cmd":"peek","args":["questgrovepiece","ACD.EXE+00000","--len","4096","--tick","24"],"ok":true}
+{"t":1795738283,"cmd":"peek","args":["questgrovepiece","ACD.EXE+00000","--len","4096","--tick","24"],"ok":true}
+{"t":1795738299,"cmd":"watch","args":["questgrovepiece","ACD.EXE+48797","--tick","24","--ticks","1","--cycles","--limit","400"],"ok":true}
+{"t":1795738301,"cmd":"watch","args":["questgrovepiece","ACD.EXE+550B7","--tick","24","--ticks","1","--cycles"],"ok":true}
+{"t":1795738325,"cmd":"peek","args":["questgrovepiece","ACD.EXE+486C2","--len","2","--tick","24"],"ok":true}
+{"t":1795738402,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen","stuck":true,"sourced":3}
+{"t":1795738409,"cmd":"peek","args":["questgrovepiece","ACD.EXE+486C2","--len","2","--tick","1"],"ok":true}
+{"t":1795738410,"cmd":"peek","args":["questgrovepiece","MEM+73D4D","--len","1","--tick","1"],"ok":true}
+{"t":1795738410,"cmd":"peek","args":["questgrovepiece","MEM+73D1C","--len","1","--tick","1"],"ok":true}
+{"t":1795738412,"cmd":"peek","args":["questgrovepiece","MEM+73D4D","--len","1","--tick","23"],"ok":true}
+{"t":1795738414,"cmd":"peek","args":["questgrovepiece","MEM+73D1C","--len","1","--tick","23"],"ok":true}
+{"t":1795738416,"cmd":"peek","args":["questgrovepiece","MEM+73D4D","--len","1","--tick","24"],"ok":true}
+{"t":1795738418,"cmd":"peek","args":["questgrovepiece","MEM+73D1C","--len","1","--tick","24"],"ok":true}
+{"t":1795738425,"cmd":"watch","args":["questgrovepiece","MEM+73D4D","--tick","2","--ticks","22","--chain","6"],"ok":true}
+{"t":1795738432,"cmd":"show","args":["ACD.EXE+25D0A","--asm"],"ok":true}
+{"t":1795738541,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1795738548,"cmd":"compare","args":["questgrovepiece","--lockstep"],"ok":true,"session":"questgrovepiece","end":"census: 0 things differ"}
+{"t":1795738809,"cmd":"standalone","ok":true}
+{"t":1795739813,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795739816,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795739823,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"16","end":"16: 36 commands over 30 min (compare 6, code 11, sources 0, files 0, runs 16); bugs of the original met: none"}
