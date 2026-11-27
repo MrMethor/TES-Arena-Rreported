@@ -276,7 +276,7 @@ impl Arena {
     }
 
     /// An offer answered: Yes (`+1AB8D`): the third kind's escort's place (`+15169`, not ported), the keeper's
-    /// word (56Fh, `+1BCAC`), the logbook's entry (27h + the kind + 4D6h, `+27E3A`: not ported), the job taken
+    /// word (56Fh, `+1BCAC`), the logbook's entry (27h + the kind + 4D6h, `+27E3A`), the job taken
     /// (its state 1); else (`+1AC63`) its state 0 and the keeper's word (5Bh). Then the `+1A9F9`s left.
     fn job_offer_answered(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
         let Some(job) = self.tavern.as_ref().map(|t| t.offered) else { return false };
@@ -298,8 +298,16 @@ impl Arena {
             self.job_text_boxed(tick, accepted);
             let logged = LOGGED + kind + if flags & 0x100 != 0 { 0x4D6 } else { 0 };
             self.set_template_key(logged);
-            let _ = self.template_variant(logged);
-            unported("the job's logbook entry (ACD.EXE+27E3A)");
+            // +1AC2B: `moved_position` the location's place on its province's map (+1B691: x and y << 7) while the
+            // entry's text is made (`+1BCB4` with AX 2, DS:101C 0: `%di` measures from it), then put back.
+            let kept = (self.moved.x, self.moved.y);
+            (self.moved.x, self.moved.y) = (self.location.x << 7, self.location.y << 7);
+            let variant = self.template_variant(logged);
+            let codes = self.offered_codes();
+            let text = self.template_filled(tick, &variant, &codes, 0x3C);
+            (self.moved.x, self.moved.y) = kept;
+            // +1AC47: the entry added to the log (`+27E3A`).
+            self.logbook_add(&text);
             let v = (flags & 0xFF3F) | 0x40;
             self.jobs.tavern[at + 4..at + 6].copy_from_slice(&v.to_le_bytes());
         } else {
