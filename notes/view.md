@@ -561,12 +561,17 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   before the fog is put on (NORMAL.LGT's tables, the dark colour 70h) and its walls and flats after (FOG.LGT's, 64h,
   the fog's light): the port's `Scene::walls_lit` (questgrove's tick 49 showed it, past a wall's edge).
 - The stairs change the level in move_player, after the view: that pass's frame is the old level's (the port keeps
-  its record, map and floor for the scene, `LevelDrawn`).
+  its record, map and floor for the scene, `LevelDrawn`). It is serialized: lockstep's feed between the pass and its
+  drawing goes through the state's serialization, and lost it (a black view at questgrovepiece's tick 15; Rrecreate
+  D230 has `rrc check` name such fields).
 - A creature or flat with flags 20h (or its record's 10h) is drawn through `+0953E`'s rows (`+09546` assembles them at
   DS:929E): each pixel over what is under it through the light tables' block (DS:CCC2's): the table of the pixel's
   value at what is under it. `+0AAA2` fills that block's 14th and 15th tables (16 zeros, then the dark colour);
-  past them the block's memory is as it was (a pixel of value 15 there shows it: 3 pixels of questgrovepiece's
-  tick 24 differ so).
+  the 16th it leaves. A creature placed (`+25D0A`) of a kind with colours (DS:0F74 and 0F75: 9Eh, 9Eh for kind 0Ch,
+  9Eh, 9Fh for 0Fh) is given flags 20h and fills the 15th and 16th tables with them (`+25DCE`), so its pixels of
+  value 14 and 15 draw those colours whatever is under them (questgrovepiece's tick 24, at the view's right edge).
+  The port: `Drawn::BlendColours`, the screen's `light_block_blend` (for the level it was filled in; its load fills
+  the 15th again) and `light_block_last`, given at a transplant (`[[present]]` through `light_tables_segment`).
 - The snow's flakes (`+0E26B`, world_loop's `+0A3A2` after move_player, before command_keys): each in the clip drawn
   where it is in colour 10h, 2 by 2 for a count left of 32h or more (the first 50), else one pixel; then it falls.
   They are drawn over their own pass's view: a tick whose pass enters a level shows that level's first view without
