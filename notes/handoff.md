@@ -146,11 +146,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   all, 46 shown).
   On the way: the bar's editor sits on the line after its question (`bar_editor` takes the lines), and the store's
   buying checks the gold before the weight as the original does (+21251).
-- Next: the work list's two (`rrc work`): the digital driver's load (`+2FD54`: AIL's digital driver itself, as the
-  music driver was ported) and the provinces' map scrolled in (`+17498`: which of its 214 steps the display showed
-  depends on the original's timing). Then the services left (sneaking `+1D5D9` into the crime system, the store's and
-  the guild's Steal `+21606`, the guild's Spellmaker `+1C14D`; a job's artifact at the smith, `+26F41`), the unshown
-  switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
+- Then theft (`src/theft.rs`, `notes/systems.md` "Theft and the crime"): the store's sTeal and the tavern's Sneak into
+  a Room, their success, their failure and the crime begun (the people gone, the house emptied, `crime_timer` and
+  `crime_call` mapped; the guards' call itself, `+03F0C` with `+14D00`'s human creatures, noted, as `steal` ends before
+  it); five sessions (`steal`, `stealok`, `stealaway`, `sneak`, `sneakin`: 130 in the scope, all matching whole, the
+  seeds set by scenario edits to choose the rolls); three bugs registered (`theft_escape_by_box_register`, shown by
+  two; `steal_magic_stays_in_stock`, which wants a store of level 7 or more; `sneak_room_hours_from_end`, shown);
+  `repairedit` shows `editor_insert_keeps_zero`. 78 registered, 49 shown.
+- Next: the haggle's counter offers (`+19A29`, drafted from the asm in this session: the patience, the least, the
+  share of the way, the keeper's mean and its rows; the store, the guild and the tavern each reach it on NO); the guards
+  of the crime (`+14D00`, `+14F05`); then the work list's two (`rrc work`: the digital driver `+2FD54`, the provinces'
+  map scrolled in `+17498`), the guild's Spellmaker `+1C14D` and its spells bought `+1CB2A`, a job's artifact at the
+  smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).
 - `rrc peek` reads a plain SEG:OFF in the analysis's frame (the image at 1000h): a run's own segment address is
   `@SEG:OFF` (D220); the image itself sits at MEM+01180 in Clockwork's runs.

@@ -1020,6 +1020,14 @@ at = "status_text"
 field = "status.timer"
 at = "status_timer"
 
+[[map]]
+field = "crime.timer"
+at = "crime_timer"
+
+[[map]]
+field = "crime.call"
+at = "crime_call"
+
 [[ignore]]
 at = "status_text_segment"
 note = "status_text's segment: every writer puts the data segment there"

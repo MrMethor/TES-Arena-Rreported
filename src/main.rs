@@ -78,6 +78,7 @@ mod status_effects;
 mod store;
 mod tavern;
 mod temple;
+mod theft;
 mod guild;
 mod quest;
 mod snow;
@@ -413,6 +414,9 @@ struct Arena {
     /// for (`status_timer`; FFFEh and FFFDh until cleared).
     #[serde(default)]
     status: Status,
+    /// The crime's call to come (`crime_timer`, `crime_call`).
+    #[serde(default)]
+    crime: theft::Crime,
     /// The status line's text this pass drew (command_keys' +00511), if any: the scene's, unmapped.
     #[serde(default)]
     status_shown: Option<u16>,
@@ -2236,6 +2240,8 @@ impl Arena {
             self.status.timer -= 1;
         }
         self.speeds();
+        // ACD.EXE+0494E: the crime's passes counted down (+03EFA).
+        self.crime_countdown();
         // The hotkeys (ACD.EXE+25520) and the keys after them, later in the command keys.
         let mut commands = Commands {
             keys: &mut self.keys,

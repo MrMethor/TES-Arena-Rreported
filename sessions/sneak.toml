@@ -1,0 +1,42 @@
+description = "Sneaking into a room at the village's tavern missed, the thief away (roadmap phase 5)"
+inputs = "sneak.inputs"
+seconds = 677.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "ac13087e26f1f510b4f8653917ae53090172163e715d04df3c625b7416a640a8"
+run = "6a1b7dd838888398c066fc034c554379a2fec48ad8b28ba9fa789b6859cfa5c9"
+ticks = 24
+clockwork = "0.1.0"
+memory = "0e93d808402f33b485e5718a14310c19b5ae7f8d5ffd33f38cf9542a678f95ab"
+identity = "79f75fbec27635e0895eadc0f56b39b0b34f8590c01d322dbfe26eb8dc1a974b"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

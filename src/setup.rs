@@ -22,6 +22,7 @@ impl Arena {
     /// 400h; the player's cell from the view's place; `+02631`.
     pub(crate) fn world_setup(&mut self) {
         self.message.timer = 0;
+        self.crime.timer = 0;
         self.clock.frames = 0;
         // +2295E: with player_state & 4, a load from the main menu, saveengn_read here (the port's `read_slot`)
         // and the bit cleared.

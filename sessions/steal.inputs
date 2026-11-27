@@ -1,0 +1,8 @@
+# From store's tick 16 (the village's equipment store, the player before its keeper): the keeper clicked, T
+# (store_steal +21606: the chance against the store's level, +16D39, missed), "You are unsuccessful..." clicked away,
+# the roll to get away (+03F6E) lost: the crime (+03EBE: the people gone, the guards called 15 passes on), the keeper
+# taken out, the store closed. Ends before the call. Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown t}
+660300:{keyup t}
+663000:{click 320 100}

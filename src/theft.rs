@@ -1,0 +1,158 @@
+//! Theft (roadmap phase 5; notes/systems.md, "Theft and the crime"): the equipment store's sTeal (`store_steal`,
+//! +21606) and the tavern's Sneak into a Room (+1D5D9) roll the player's chance against the place's level (`+16D39`,
+//! `clicks::skill_chance`); a thief who fails is told so, then rolls to get away (`+03F6E`); one caught starts the
+//! crime (`+03EBE`): the town's people and enemies gone (`+15BF9`), the keeper and the house's people taken out
+//! (`+050B9`), and 15 passes later a call (DS:680F counted down by `+03EFA` in the command keys, DS:67EA the call):
+//! the guards'.
+
+use rrc_runtime::Tick;
+use serde::{Deserialize, Serialize};
+
+use crate::status::{Arg, sprintf};
+use crate::store::Polled;
+use crate::{Arena, Item, unported};
+
+/// The data segment's texts: "Your inventory is full.", "You are unsuccessful...", "You successfully stole a %s.".
+const FULL: u16 = 0x19DE;
+const UNSUCCESSFUL: u16 = 0x20FA;
+const STOLEN: u16 = 0x8B29;
+/// The crime's call (DS:67EA: `+03F0C`, its segment the code's): "Stop, thief!", the people gone again, the guards
+/// (`+14D00`).
+const GUARDS_CALLED: u32 = 0x0118_3F0C;
+/// The passes before it (DS:680F).
+const CRIME_PASSES: u8 = 0x0F;
+/// The town's place (DS:0D48, the player's block's byte): 8 and 0Bh aren't a crime's.
+const TOWN_PLACE: usize = 0x0D48;
+
+/// The crime's call to come (`crime_timer`, DS:680F: the passes left, none at 0; `crime_call`, DS:67EA: the far
+/// pointer it calls).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Crime {
+    pub timer: u8,
+    pub call: u32,
+}
+
+impl Arena {
+    /// `store_steal` (+21606): no free slot (`+177F5`), "Your inventory is full." in a message box (DS:102C's font,
+    /// `+1730C`); else the chance against the store's level (DS:13CC, `+16D39`): a roll of 100 at most it steals
+    /// (`+2164C`); else the thief failed (`theft_failed`), caught: the store closed.
+    pub(crate) fn store_steal(&mut self, tick: &Tick) -> Polled {
+        let look = (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60);
+        if self.player.record.items.iter().take(0x28).all(|i| i.flags & 0x40 != 0) {
+            self.boxed_message(tick, Arena::ds_text(FULL), look);
+            return self.menu_again(tick);
+        }
+        let level = self.store.as_ref().map_or(0, |s| s.level);
+        let chance = crate::clicks::skill_chance(&self.player.record, level);
+        let roll = self.random.percent();
+        if roll <= chance as u16 {
+            self.stolen(tick);
+            return self.menu_again(tick);
+        }
+        if self.theft_failed(tick, chance) {
+            return Polled::Closed;
+        }
+        self.menu_again(tick)
+    }
+
+    /// `+2164C`: a draw of 2, the weapons (1) or the armour (0); a draw among the list's records (`+06EEA`); the item
+    /// it makes (`+20971` or `+20822`) named in "You successfully stole a %s." (`+216F6`: DS:102C's font, `+1730C`);
+    /// the item made again with the record's price (DS:13FA into DS:1391) into the first free slot (`+20CAC`,
+    /// `+20C9A`) and the inventory sorted. The record stays in the stock, a magic one too (quirk
+    /// `steal_magic_stays_in_stock`; fixed, taken out as buying takes it).
+    fn stolen(&mut self, tick: &Tick) {
+        let weapons = self.random.range(0, 2) != 0;
+        let Some(s) = &self.store else { return };
+        let count = if weapons { s.weapons.len() } else { s.armour.len() } as u16;
+        let index = usize::from(self.random.range(0, count));
+        let Some(s) = &self.store else { return };
+        let list = if weapons { &s.weapons } else { &s.armour };
+        let Some(record) = list.get(index).copied() else { return };
+        let item = Item::from_record(&crate::making::Choice::from_record(&record).item());
+        let name = crate::using::item_name(&item);
+        let text = sprintf(&Arena::ds_text(STOLEN), &[Arg::S(name)]);
+        self.boxed_message(tick, text, (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60));
+        if record[1] == 1
+            && !rrc_runtime::keeps("steal_magic_stays_in_stock")
+            && let Some(s) = &mut self.store
+        {
+            let list = if weapons { &mut s.weapons } else { &mut s.armour };
+            list.remove(index);
+        }
+        if let Some(slot) = self.player.record.items.iter_mut().take(0x28).find(|i| i.flags & 0x40 == 0) {
+            *slot = item;
+        }
+        self.items_sort();
+    }
+
+    /// A thief who failed (`+21617`, `+1D601`): "You are unsuccessful..." in a message box (DS:1026's font,
+    /// `+1730C`), then the roll to get away (`+03F6E`): a roll of 100 below 100 less BX is caught. BX should be the
+    /// chance `+16D39` left; the message box leaves its own there, 11h in a town's building (quirk
+    /// `theft_escape_by_box_register`: caught 83 times in 100 whatever the chance; fixed, the chance). Caught: the
+    /// crime (`+03EBE`), `loaded_flag_80` 1 and the house's people taken out (`+050B9`). True when caught.
+    pub(crate) fn theft_failed(&mut self, tick: &Tick, chance: i16) -> bool {
+        self.boxed_message(tick, Arena::ds_text(UNSUCCESSFUL), (crate::choice::FONT, crate::interface::MARBLE, 0x60));
+        let bx = if rrc_runtime::keeps("theft_escape_by_box_register") {
+            if self.level.location_kind != 4 {
+                unported("a theft failed outside a town's building: the message box's BX (ACD.EXE+1738D)");
+            }
+            0x11
+        } else {
+            chance as u16
+        };
+        let odds = 100u16.wrapping_sub(bx);
+        if self.random.percent() >= odds {
+            return false;
+        }
+        self.crime();
+        self.games.loaded_80 = 1;
+        self.house_emptied();
+        true
+    }
+
+    /// `+03EBE`: with no enemy active (DS:0FFB), in a town (`world_flags` 4) or a town's building (location kind 4)
+    /// but its places 8 and 0Bh (DS:0D48), the people gone (`+15BF9`) and the guards called 15 passes on (DS:680F
+    /// 0Fh, DS:67EA `+03F0C`).
+    pub(crate) fn crime(&mut self) {
+        if self.counts.enemies != 0 {
+            return;
+        }
+        let place = self.saved.engine_byte(TOWN_PLACE);
+        if self.flags.world & 4 == 0 && (self.level.location_kind != 4 || place == 8 || place == 0x0B) {
+            return;
+        }
+        self.people_gone();
+        self.crime = Crime { timer: CRIME_PASSES, call: GUARDS_CALLED };
+    }
+
+    /// `+15BF9`: DS:0FF9 and `active_enemies` 0; the 23 actors gone (4000h), the 8 enemies' (from 15) not gone
+    /// before let go first (`+0269E`).
+    fn people_gone(&mut self) {
+        self.counts.enemies_in_use = 0;
+        self.counts.enemies = 0;
+        let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
+        for (i, actor) in self.actors.iter_mut().enumerate().take(0x17) {
+            if i >= 15 && actor.flags & 0x4000 == 0 {
+                crate::creatures::released(creatures, actor.data);
+            }
+            actor.flags |= 0x4000;
+        }
+    }
+
+    /// `+03EFA`, in the command keys before the hotkeys: the crime's passes counted down; at 0 its call.
+    pub(crate) fn crime_countdown(&mut self) {
+        if self.crime.timer == 0 {
+            return;
+        }
+        self.crime.timer -= 1;
+        if self.crime.timer != 0 {
+            return;
+        }
+        match self.crime.call {
+            GUARDS_CALLED => {
+                unported("the guards called (ACD.EXE+03F0C: stpthief.voc, the people gone again, +14D00's creatures)")
+            }
+            _ => unported("the crime's second call (ACD.EXE+03F3B: its voice, the people gone again, +14D00)"),
+        }
+    }
+}

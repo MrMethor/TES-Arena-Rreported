@@ -1,0 +1,16 @@
+description = "A theft in the village's equipment store caught: the crime begun (roadmap phase 5)"
+inputs = "steal.inputs"
+seconds = 665.5
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "2a972ccba5606b2ec6d3818d542d329129ba2c4df45cc7e34f81f083e2cff107"
+run = "00c98535fe36459f63b6e4f37dfae3264a75b89231ff77e1cc4545ed208e78d8"
+ticks = 11
+clockwork = "0.1.0"
+memory = "385ac47d579727a363f989b6d722dbc12ce447c9ef19913e836d3302aa56fe3d"
+identity = "fee275016559bec23e9b5d9d5cfad4a472d0346f0b011d47525344dce0b3a623"

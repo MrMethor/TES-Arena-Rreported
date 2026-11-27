@@ -1898,6 +1898,18 @@
       "type": "u16"
     },
     {
+      "field": "crime.timer",
+      "offset": 270863,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "crime.call",
+      "offset": 270826,
+      "size": 4,
+      "type": "u32"
+    },
+    {
       "field": "level.lights",
       "offset": 292496,
       "size": 1536,

@@ -406,7 +406,7 @@ impl Arena {
     fn equipment_menu(&mut self, tick: &Tick) -> bool {
         self.town.service = EQUIPMENT;
         self.store = Some(Store { kind: EQUIPMENT, ..Default::default() });
-        if self.counts.enemies != 0 {
+        if self.counts.enemies != 0 || self.crime.timer != 0 {
             // +20DDD to +20E46: no screen kept, yet `+16DF3` puts back the one an earlier screen kept (the file DS:BA3D).
             // Changes nothing: only the screen drawn, and the world's pass draws over it.
             self.store_closed();
@@ -567,7 +567,7 @@ impl Arena {
     }
 
     /// MENU OPTIONS answered: Esc or Exit closes the store; Buy (`store_buy`), Sell (`store_sell`), Repair
-    /// (`store_repair`); sTeal not ported (closing).
+    /// (`store_repair`), sTeal (`store_steal`: a thief caught closes it).
     fn menu_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> Polled {
         match choice {
             None | Some(4) => {
@@ -577,11 +577,13 @@ impl Arena {
             Some(0) => self.store_buy(tick),
             Some(1) => self.store_sell(tick),
             Some(2) => self.store_repair(tick),
-            Some(_) => {
-                unported("the store's store_steal (ACD.EXE+21606)");
-                self.store_closed();
-                Polled::Closed
-            }
+            Some(_) => match self.store_steal(tick) {
+                Polled::Closed => {
+                    self.store_closed();
+                    Polled::Closed
+                }
+                polled => polled,
+            },
         }
     }
 
@@ -1100,7 +1102,7 @@ impl Arena {
 
     /// `+20E46`: the stock written back (`+20E66`: not ported yet), DS:137F and DS:13C9 FFh, the clip and the screen
     /// as they were (`+16DF3`: the presentation's) and the interface drawn again (DS:0D39 | 80h).
-    fn store_closed(&mut self) {
+    pub(crate) fn store_closed(&mut self) {
         self.town.service = crate::places::NO_SERVICE;
         // +20E66: the stock's file: the minute, the armour's count and records, the weapons' count and records.
         if let Some(s) = &self.store {

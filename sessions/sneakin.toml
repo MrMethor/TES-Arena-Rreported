@@ -1,0 +1,48 @@
+description = "Sneaking into a room at the village's tavern: a room got for a day (roadmap phase 5)"
+inputs = "sneakin.inputs"
+seconds = 677.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "64ddd2d4a7ffb2db4574d8b96cd659d22b2ce556d5c2b06997715c41f548b12a"
+run = "8f5d908a911645c37e1be1c1d566ffffc2b1974fdd04a31566289e38560ab6ec"
+ticks = 24
+clockwork = "0.1.0"
+memory = "c4873fad0639801376c2d53de705c09703c3027ea0ae5dbbb100a1c2a7e69650"
+identity = "edc53a36cfdb4527dd3ea986f097d5962e061d135b729f88a906cb05d4540ceb"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 23
+at = "random_seed"
+note = "a scenario: the seed before YES (its next words' rolls 1, then 24: in, the fifth room)"
+value = 89

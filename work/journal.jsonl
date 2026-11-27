@@ -2246,3 +2246,110 @@
 {"t":1795821135,"cmd":"compare","args":["repairedit","--transplant","1","--fix","editor_insert_keeps_zero"],"ok":false}
 {"t":1795821175,"cmd":"work","args":["--run"],"ok":true}
 {"t":1795821229,"cmd":"suspects","args":["repairedit"],"ok":true}
+{"t":1795821246,"cmd":"session","args":["add","steal","--seconds","669","--from","store","--tick","16","--inputs","sessions/steal.inputs"],"ok":true}
+{"t":1795821249,"cmd":"record","args":["steal"],"ok":true}
+{"t":1795821249,"cmd":"trace","args":["steal"],"ok":true}
+{"t":1795821249,"cmd":"frame","args":["steal","--tick","4","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-4.png"],"ok":true}
+{"t":1795821249,"cmd":"frame","args":["steal","--tick","5","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-5.png"],"ok":true}
+{"t":1795821249,"cmd":"frame","args":["steal","--tick","6","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-6.png"],"ok":true}
+{"t":1795821249,"cmd":"frame","args":["steal","--tick","7","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-7.png"],"ok":true}
+{"t":1795821249,"cmd":"frame","args":["steal","--tick","8","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-8.png"],"ok":true}
+{"t":1795821249,"cmd":"frame","args":["steal","--tick","10","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-10.png"],"ok":true}
+{"t":1795821266,"cmd":"frame","args":["steal","--tick","18","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-18.png"],"ok":true}
+{"t":1795821266,"cmd":"frame","args":["steal","--tick","20","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-20.png"],"ok":true}
+{"t":1795821266,"cmd":"frame","args":["steal","--tick","22","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-22.png"],"ok":true}
+{"t":1795821266,"cmd":"frame","args":["steal","--tick","24","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-24.png"],"ok":true}
+{"t":1795821266,"cmd":"frame","args":["steal","--tick","26","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-26.png"],"ok":true}
+{"t":1795821266,"cmd":"frame","args":["steal","--tick","28","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/st-28.png"],"ok":true}
+{"t":1795821268,"cmd":"peek","args":["steal","--tick","28","ACD.EXE+4220F","--len","1"],"ok":true}
+{"t":1795821271,"cmd":"peek","args":["steal","--tick","28","ACD.EXE+3C9FB","--len","2"],"ok":true}
+{"t":1795821288,"cmd":"show","args":["ACD.EXE+03F3B","--asm"],"ok":true}
+{"t":1795821318,"cmd":"show","args":["items_sort","--listing"],"ok":true,"sourced":3}
+{"t":1795821432,"cmd":"show","args":["ACD.EXE+1D27C","--asm"],"ok":true,"sourced":3}
+{"t":1795821432,"cmd":"show","args":["ACD.EXE+1C07E","--asm"],"ok":true,"sourced":1}
+{"t":1795821464,"cmd":"data","args":["ACD.EXE+4220F","crime_timer","--size","1","--type","u8"],"ok":true}
+{"t":1795821464,"cmd":"data","args":["ACD.EXE+421EA","crime_call","--size","4","--type","u32"],"ok":true}
+{"t":1795821482,"cmd":"quirk","args":["theft_escape_by_box_register","--at","ACD.EXE+03F6E","--what","a thief who failed (the store's sTeal +21617, the tavern's Sneak +1D601) rolls to get away against 100 less BX (+03F6E), meant to be the chance +16D39 left in it; the message box shown between (+1730C) leaves its own BX there, 11h in a town's building: caught 83 times in 100 whatever the thief's chance","--fix","BX the chance","--evidence","the asm: +16D39 leaves the chance in BX, +1730C's mov bx,11h (+17394) before +05C86, which keeps it"],"ok":true}
+{"t":1795821482,"cmd":"quirk","args":["steal_magic_stays_in_stock","--at","ACD.EXE+2164C","--what","a stolen item's record stays in the store's stock (+2164C copies it and makes the item): a magic one, which buying takes out of the stock (+212E2, +21312), can be stolen again and again","--fix","a magic record taken out of the stock as buying takes it"],"ok":true}
+{"t":1795821482,"cmd":"standalone","ok":true}
+{"t":1795821490,"cmd":"session","args":["set","steal","--seconds","665.5","--description","A theft in the village's equipment store caught: the crime begun (roadmap phase 5)"],"ok":true}
+{"t":1795821493,"cmd":"record","args":["steal"],"ok":true}
+{"t":1795821520,"cmd":"compare","args":["steal","--transplant","1"],"ok":false,"session":"steal","end":"tick 5: crime.call","sourced":1}
+{"t":1795821536,"cmd":"peek","args":["steal","--tick","5","crime_call","crime_timer"],"ok":true}
+{"t":1795821550,"cmd":"show","args":["ACD.EXE+00B4F","--asm"],"ok":true}
+{"t":1795821564,"cmd":"watch","args":["steal","crime_call","--tick","5"],"ok":true}
+{"t":1795821564,"cmd":"show","args":["ACD.EXE+0400C","--asm"],"ok":true}
+{"t":1795821598,"cmd":"compare","args":["steal","--transplant","1"],"ok":true,"session":"steal","end":"match"}
+{"t":1795821606,"cmd":"compare","args":["steal","--transplant","1","--fix","theft_escape_by_box_register"],"ok":true}
+{"t":1795821619,"cmd":"peek","args":["steal","--tick","4","ACD.EXE+3BBA4","--len","8"],"ok":true}
+{"t":1795821619,"cmd":"peek","args":["steal","--tick","4","random_seed"],"ok":true}
+{"t":1795821622,"cmd":"show","args":["DS:2A3E","--bytes","24"],"ok":true}
+{"t":1795821626,"cmd":"show","args":["ACD.EXE+3E43E","--bytes","24"],"ok":true}
+{"t":1795821647,"cmd":"session","args":["add","stealok","--seconds","669","--from","store","--tick","16","--inputs","sessions/stealok.inputs"],"ok":true}
+{"t":1795821647,"cmd":"session","args":["edit","stealok","4","random_seed","45","--note","a scenario: the seed before T (its next words' rolls 5, 35, 93: stolen, the weapons, the second)"],"ok":true}
+{"t":1795821647,"cmd":"session","args":["set","stealok","--description","A theft in the village's equipment store: a weapon stolen (roadmap phase 5)"],"ok":true}
+{"t":1795821647,"cmd":"session","args":["add","stealaway","--seconds","669","--from","store","--tick","16","--inputs","sessions/stealaway.inputs"],"ok":true}
+{"t":1795821647,"cmd":"session","args":["edit","stealaway","4","random_seed","12","--note","a scenario: the seed before T (its next words' rolls 8, 84: missed, away)"],"ok":true}
+{"t":1795821647,"cmd":"session","args":["set","stealaway","--description","A theft in the village's equipment store missed, the thief away (roadmap phase 5)"],"ok":true}
+{"t":1795821650,"cmd":"record","args":["stealok"],"ok":true}
+{"t":1795821655,"cmd":"compare","args":["stealok","--transplant","1"],"ok":true,"session":"stealok","end":"match"}
+{"t":1795821658,"cmd":"record","args":["stealaway"],"ok":true}
+{"t":1795821663,"cmd":"compare","args":["stealaway","--transplant","1"],"ok":true,"session":"stealaway","end":"match"}
+{"t":1795821669,"cmd":"peek","args":["stealok","--tick","16","ACD.EXE+3BC12","--len","38"],"ok":true}
+{"t":1795821671,"cmd":"peek","args":["stealaway","--tick","16","crime_timer"],"ok":true}
+{"t":1795821674,"cmd":"compare","args":["stealaway","--transplant","1","--fix","theft_escape_by_box_register"],"ok":false,"sourced":3}
+{"t":1795821680,"cmd":"show","args":["ACD.EXE+1D62A","--asm"],"ok":true}
+{"t":1795821680,"cmd":"show","args":["DS:7379","--texts","1"],"ok":true}
+{"t":1795821680,"cmd":"show","args":["DS:7361","--texts","1"],"ok":true}
+{"t":1795821683,"cmd":"show","args":["DS:73C6","--texts","1"],"ok":true}
+{"t":1795821683,"cmd":"show","args":["ACD.EXE+3E292","--texts","5"],"ok":true}
+{"t":1795821798,"cmd":"quirk","args":["sneak_room_hours_from_end","--at","ACD.EXE+1D65C","--what","a room sneaked into (+1D62A) is rented for a day, its end a day's minutes past now (DS:12CA), but its hours left (DS:1019) are given the end's low word (mov [1019h],ax after the add) instead of 24: thousands of hours, which the hours' countdown and the room's file keep","--fix","24 hours"],"ok":true}
+{"t":1795821815,"cmd":"session","args":["add","sneak","--seconds","677","--from","tavern","--tick","70","--inputs","sessions/sneak.inputs"],"ok":true}
+{"t":1795821823,"cmd":"record","args":["sneak"],"ok":true}
+{"t":1795821823,"cmd":"trace","args":["sneak"],"ok":true}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","7"],"ok":true}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","11"],"ok":true}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","14"],"ok":true}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","25"],"ok":false}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","26"],"ok":false}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","27"],"ok":false}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","28"],"ok":false}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","29"],"ok":false}
+{"t":1795821823,"cmd":"trace","args":["sneak","--tick","30"],"ok":false}
+{"t":1795821856,"cmd":"compare","args":["sneak","--transplant","1"],"ok":true,"session":"sneak","end":"match"}
+{"t":1795821857,"cmd":"peek","args":["sneak","--tick","24","ACD.EXE+3CCBE","--len","1"],"ok":true}
+{"t":1795821857,"cmd":"peek","args":["sneak","--tick","20","ACD.EXE+3CDCC","--len","1"],"ok":true}
+{"t":1795821871,"cmd":"session","args":["set","sneak","--description","Sneaking into a room at the village's tavern missed, the thief away (roadmap phase 5)"],"ok":true}
+{"t":1795821871,"cmd":"session","args":["set","sneakin","--description","Sneaking into a room at the village's tavern: a room got for a day (roadmap phase 5)"],"ok":true}
+{"t":1795821878,"cmd":"record","args":["sneak"],"ok":true}
+{"t":1795821885,"cmd":"record","args":["sneakin"],"ok":true}
+{"t":1795821890,"cmd":"compare","args":["sneakin","--transplant","1"],"ok":true,"session":"sneakin","end":"match"}
+{"t":1795821903,"cmd":"compare","args":["sneakin","--transplant","1","--fix","sneak_room_hours_from_end"],"ok":false,"sourced":1}
+{"t":1795821932,"cmd":"compare","args":["sneak","--transplant","1","--fix","theft_escape_by_box_register"],"ok":false,"sourced":3}
+{"t":1795822022,"cmd":"show","args":["ACD.EXE+19960","--listing"],"ok":true}
+{"t":1795822038,"cmd":"show","args":["ACD.EXE+19E80","--asm"],"ok":true}
+{"t":1795822039,"cmd":"show","args":["ACD.EXE+19EC1","--asm"],"ok":true}
+{"t":1795822060,"cmd":"show","args":["ACD.EXE+19EB5","--asm"],"ok":true}
+{"t":1795822060,"cmd":"show","args":["ACD.EXE+19ECC","--asm"],"ok":true}
+{"t":1795822060,"cmd":"show","args":["ACD.EXE+19F0F","--asm"],"ok":true}
+{"t":1795822060,"cmd":"show","args":["ACD.EXE+19F16","--asm"],"ok":true}
+{"t":1795822060,"cmd":"show","args":["ACD.EXE+19D24","--asm"],"ok":true}
+{"t":1795822060,"cmd":"show","args":["ACD.EXE+19FA5","--asm"],"ok":true}
+{"t":1795822060,"cmd":"show","args":["DS:65CA","--texts","1"],"ok":true}
+{"t":1795822061,"cmd":"show","args":["ACD.EXE+3FFBC","--bytes","16"],"ok":true}
+{"t":1795822066,"cmd":"show","args":["ACD.EXE+19F6E","--asm"],"ok":true}
+{"t":1795822696,"cmd":"show","args":["ACD.EXE+21203","--listing"],"ok":true}
+{"t":1795822696,"cmd":"show","args":["ACD.EXE+17447","--asm"],"ok":true}
+{"t":1795822821,"cmd":"show","args":["ACD.EXE+19D3D","--asm"],"ok":true}
+{"t":1795822821,"cmd":"show","args":["ACD.EXE+19E88","--asm"],"ok":true}
+{"t":1795822824,"cmd":"show","args":["ACD.EXE+19D3D","--listing"],"ok":true}
+{"t":1795822829,"cmd":"show","args":["ACD.EXE+19E8A","--asm"],"ok":true}
+{"t":1795822832,"cmd":"show","args":["ACD.EXE+19D3D","--asm","--all"],"ok":true}
+{"t":1795822834,"cmd":"show","args":["ACD.EXE+19E7D","--asm"],"ok":true}
+{"t":1795822926,"cmd":"show","args":["ACD.EXE+19ECC","--listing"],"ok":true}
+{"t":1795823502,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795823520,"cmd":"suspects","args":["steal"],"ok":true}
+{"t":1795823530,"cmd":"suspects","args":["stealok"],"ok":true}
+{"t":1795823540,"cmd":"suspects","args":["stealaway"],"ok":true}
+{"t":1795823561,"cmd":"suspects","args":["sneak"],"ok":true}
+{"t":1795823581,"cmd":"suspects","args":["sneakin"],"ok":true}

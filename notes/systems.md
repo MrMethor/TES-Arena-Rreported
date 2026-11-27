@@ -745,10 +745,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:24F4 by the material's factor, plus the enchantment's from DS:23F7 or DS:2623; +20D66's record; +2102C appended
   and sorted), the item removed (`item_remove`). In `sell` the shortsword (300 of 300, price 3) goes for 3: gold 152
   to 155.
-- `store_repair` (+1DFEC): ported, its own section below ("Repair"). `store_steal` (+21606), read, not ported: steal
-  rolls the chance (+16D39: the store's level, agility and luck, the class's
-  DS:2A3E) and gives a random stock record built (+2164C, DS:13EF 1), or the guards (+03F6E, +03EBE) and the keepers
-  gone from the map (+050B9, DS:191D 1).
+- `store_repair` (+1DFEC) and `store_steal` (+21606): ported, their own sections below ("Repair", "Theft and the
+  crime").
 - `tavern_menu` (+1D27C): DS:137F 4; MENU OPTIONS (DS:723C, letters BGSRE): Buy Drinks (+1D4C3), Get a Room
   (+1D5CB), Sneak into a Room (+1D5D9), Rumors (+1D68C), Exit; with a room had (DS:12BE or DS:12BC) only BRE (DS:72B8).
   Its close +1D3D1.
@@ -1026,6 +1024,33 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The store's buying checked the weight before the gold in the port; the original checks the gold first (+21251,
   DS:198C in the bar, +16671), then the weight (+212A1, +166D9): fixed with the repair (no session reaches either).
 
+
+## Theft and the crime (2026-11-27; roadmap phase 5, `src/theft.rs`, `src/tavern.rs`; sessions `steal`, `stealok`, `stealaway`, `sneak`, `sneakin` match whole)
+
+- The store's sTeal (+21606) and the tavern's Sneak into a Room (+1D5D9, after its question, DS:7379, and
+  `yesno.img`'s row) roll `+16D39` against the place's level (DS:13CC, `stock_level`'s): the second and fourth
+  attributes' percent over the class's number (DS:2A3E), times the player's level and one, over the level (each × 100);
+  a roll of 100 (`+16E97`) at most that succeeds. The village's store (level 4) gives a level-0 class-9 character 5,
+  its tavern (level 12) 1; the sessions set the seed to choose the roll (`stealok`, `stealaway`, `sneakin`).
+- Stolen (+2164C): a draw of 2 (1 the weapons), a draw among the list's records, the item made at its record's price
+  (3/4 of it) named in "You successfully stole a %s." (DS:8B29, a message box in DS:102C's font) and put in the first
+  free slot, sorted. The record stays in the stock, a magic one too (quirk `steal_magic_stays_in_stock`: buying takes
+  a magic record out). No free slot: "Your inventory is full." (DS:19DE), no roll.
+- Got in (+1D62A): a draw of the five rooms (DS:13C8), rented for a day (DS:12BE 1, DS:12BD 1, DS:12CA the end), its
+  hours (DS:1019) the end's low word (quirk `sneak_room_hours_from_end`), its file written, "You successfully got into
+  a room...\rThe %s is yours for the next 24 hours." (DS:73C6).
+- Missed (+21617, +1D601): "You are unsuccessful..." (DS:20FA and DS:7361, DS:1026's font), then the roll to get away
+  (+03F6E): caught when a roll of 100 is below 100 less BX, which is the message box's 11h in a town's building rather
+  than the chance (quirk `theft_escape_by_box_register`: caught 83 times in 100). Caught: `+03EBE` (with no enemy
+  active, in a town or a town's building but its places 8 and 0Bh: `+15BF9`, DS:0FF9 and `active_enemies` 0, the 23
+  actors gone, the 8 enemies' records let go first; `crime_timer` 0Fh, `crime_call` `+03F0C`), `loaded_flag_80` 1, the
+  house's people taken out (`+050B9`); the service closes (the carry).
+- `+03EFA` in the command keys (+0494E, before the hotkeys) counts `crime_timer` down and at 0 calls `crime_call`:
+  `+03F0C` plays "stpthief.voc" (DS:1A97, `+23CCB`), empties the people again and makes 1 to 3 creatures (`+14D00`:
+  human records from `+14F05` by the province's race, DS:3AE3's attributes, their items, `+26C83`, `+25CA0`,
+  `+25D0A`), not ported: `steal` ends before it. `+03F21` sets the other call (`+03F3B`, DS:1A8E's voice). The
+  services don't open while `crime_timer` runs (+20DDF, +1C08C, +1D28F); `world_setup` clears it (+22946). A blow at a
+  door or a flat (`combat.rs`, `crime_check`) runs the same `+03EBE`, still noted there.
 ## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)
 
 - A guild's keeper (the INF's keeper flat) clicked runs `guild_menu` (+1C07E, through DS:869F's table, kind 7). Its

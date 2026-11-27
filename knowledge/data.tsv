@@ -158,7 +158,9 @@ ACD.EXE+42043	automap_file_digits	2	u16	agent	0.9	the AUTOMAP file name's two di
 ACD.EXE+420C6	automap_entry_at	4	u32	agent	0.9	where the level's entry is in the AUTOMAP file (+035FD, +03654); +24088 writes the packed cells at it + 1004h; +03546 sets it as a level is entered (+03503), +24088 reads it as the automap opens or a game is saved
 ACD.EXE+420CA	automap_buttons	40	u16[20]	agent:claude-opus-5-5	0.9	automap's loop (+02E57) tests mouse_x/y against these five rectangles (x0,y0,x1,y1) in order and calls DS:66F2's handler of the first hit: up, down, right, left, centre
 ACD.EXE+420F2	automap_handlers	10	u16[5]	agent:claude-opus-5-5	0.9	automap's loop calls [di] for the button DS:66CA hit: +037ED, +037F7, +03801, +0380B, +03815
+ACD.EXE+421EA	crime_call	4	u32	agent	0.8	DS:67EA: the far pointer +03EFA calls when crime_timer runs out: 0000:3F0C (+03EBE: stpthief.voc, the people gone, +14D00's guards) or 0000:3F3B (+03F29)
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
+ACD.EXE+4220F	crime_timer	1	u8	agent	0.8	DS:680F: the passes before the crime's call (+03EBE sets 0Fh after a theft caught or a blow in a town); +03EFA in the command keys counts it down and at 0 calls crime_call; the services don't open while it runs (+20DDF, +1C08C, +1D28F); +22946 clears it
 ACD.EXE+432EF	logbook_empty_text	23	u8[23]	agent:claude-opus-5-5	0.9	'Your logbook is empty.', logbook_show's text with no log (+27F4F)
 ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them

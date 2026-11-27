@@ -1,0 +1,14 @@
+# From tavern's end (tick 70: inside the village's tavern), the player before the keeper (13, 10), as room: a click
+# on him, his word answered, the job refused (N) and its word answered; then S (Sneak into a Room, +1D5D9: its
+# question and yesno.img's row), YES (the chance, 1 against the keeper's level 12, +16D39: a roll of 1, got in:
+# +1D62A, the fifth room, its hours the end's low word, quirk sneak_room_hours_from_end), the message clicked away.
+# Roadmap phase 5.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:n
+666000:{click 320 90}
+669000:s
+672000:{mouse 224 133 0}
+672500:{click 224 133}
+675000:{click 320 100}

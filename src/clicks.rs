@@ -456,23 +456,11 @@ impl Walker<'_> {
         };
     }
 
-    /// `+16D39`: the chance of a lock (the second and fourth attributes' percent over the class's number, DS:2A3E, by the
-    /// level; over the lock), after a roll, kept within 0 to 100. A lock of 0 would divide by 0.
+    /// `+16D39`'s chance of a lock (`skill_chance`), after its roll.
     fn lock_chance(&mut self, lock: u8) -> i16 {
-        let r = &self.player.record;
-        let sum = u16::from(r.attributes[1]) + u16::from(r.attributes[3]);
-        let per = rrc_runtime::original::program()
-            .bytes(0x3BA00 + 0x2A3E + u32::from(r.class & 0x1F), 1)[0];
-        if per == 0 || lock == 0 {
-            unported(
-                "a lock's chance: the original divides by zero and stops (ACD.EXE+16D6E, +16D7F)",
-            );
-        }
-        let quotient = (crate::items::percent(sum as i16) as u16) / u16::from(per.max(1)) & 0xFF;
-        let scaled = u32::from(quotient) * (u32::from(r.level) + 1) * 100;
-        let chance = (scaled / (u32::from(lock).max(1) * 100)) as i16;
+        let chance = skill_chance(&self.player.record, lock);
         self.random.word();
-        chance.clamp(0, 100)
+        chance
     }
 
     /// ACD.EXE+28D0B: the level's lock on the door at (`x`, `y`). Err: it stays shut, the lock's number; Ok(true): a key
@@ -764,4 +752,19 @@ impl Picking<'_> {
 /// A path the port doesn't have yet: the comparison shows where it matters.
 fn unported(what: &str) {
     rrc_runtime::note(what);
+}
+
+/// `+16D39`'s chance against DS:13CC's `level` (a lock's, a store's or a tavern's): the second and fourth attributes'
+/// percent over the class's number (DS:2A3E), times the player's level and one, over the level (each × 100), kept
+/// within 0 to 100. A level of 0 would divide by 0.
+pub(crate) fn skill_chance(r: &crate::Creature, level: u8) -> i16 {
+    let sum = u16::from(r.attributes[1]) + u16::from(r.attributes[3]);
+    let per = rrc_runtime::original::program().bytes(0x3BA00 + 0x2A3E + u32::from(r.class & 0x1F), 1)[0];
+    if per == 0 || level == 0 {
+        unported("a lock's chance: the original divides by zero and stops (ACD.EXE+16D6E, +16D7F)");
+    }
+    let quotient = (crate::items::percent(sum as i16) as u16) / u16::from(per.max(1)) & 0xFF;
+    let scaled = u32::from(quotient) * (u32::from(r.level) + 1) * 100;
+    let chance = (scaled / (u32::from(level).max(1) * 100)) as i16;
+    chance.clamp(0, 100)
 }

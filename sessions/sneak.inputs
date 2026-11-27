@@ -1,0 +1,14 @@
+# From tavern's end (tick 70: inside the village's tavern), the player before the keeper (13, 10), as room: a click
+# on him, his word answered, the job refused (N) and its word answered; then S (Sneak into a Room, +1D5D9: its
+# question and yesno.img's row), YES (the chance, 1 against the keeper's level 12, +16D39: missed), "You are
+# unsuccessful..." clicked away, the roll to get away won (+03F6E: 100 less the message box's 11h, quirk
+# theft_escape_by_box_register; fixed, caught). Roadmap phase 5.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:n
+666000:{click 320 90}
+669000:s
+672000:{mouse 224 133 0}
+672500:{click 224 133}
+675000:{click 320 100}

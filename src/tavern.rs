@@ -42,6 +42,9 @@ const ROOM_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x505B };
 const ROOM_NAMES: u32 = 0x3BA00 + 0x2892;
 const ROOMS_TITLE: u32 = 0x3BA00 + 0x7351;
 const NEWPOP: u32 = 0x3BA00 + 0x4FB1;
+/// Sneak into a Room: its question (DS:7379) and its success's message (DS:73C6).
+const SNEAK_QUESTION: u16 = 0x7379;
+const SNEAKED: u16 = 0x73C6;
 const ROOM_PRICES: u32 = 0x3BA00 + 0x28C3;
 /// Buy drinks' list (`+17074` kind 0Bh, DS:5006's spec, `newpop.img`), the drinks' names (DS:2112's 16) and prices in
 /// gold (DS:21E8), a row's format (DS:7411), the text of the drink finished (DS:74AF), the drunk effect's factors on
@@ -75,6 +78,8 @@ pub enum Wait {
     /// The keeper's offer and the deal (`row_wait`).
     RoomOffer,
     RoomDeal,
+    /// Sneak into a Room's question (`row_wait`).
+    Sneak,
 }
 
 impl Wait {
@@ -83,7 +88,7 @@ impl Wait {
             Wait::Offer | Wait::Menu | Wait::Rumor => "choice_wait",
             Wait::RoomList | Wait::DrinkList => "list_wait",
             Wait::RoomDays => editor.map_or("key", |r| r.wait.sync()),
-            Wait::RoomOffer | Wait::RoomDeal => "row_wait",
+            Wait::RoomOffer | Wait::RoomDeal | Wait::Sneak => "row_wait",
         }
     }
 }
@@ -186,12 +191,12 @@ impl Arena {
         self.interface.stale = true;
     }
 
-    /// `tavern_menu` (+1D27C): DS:137F 4; with enemies active, closed at once; else the rooms' files of the town
+    /// `tavern_menu` (+1D27C): DS:137F 4; with enemies active (DS:0FFB) or DS:680F, closed at once; else the rooms' files of the town
     /// (`+1D9F1`), the screen kept (`+16DD6`), the set-up (`+1D952`) with its jobs, to the offer's or the menu's wait.
     /// True when it waits.
     pub(crate) fn tavern_menu(&mut self, tick: &Tick) -> bool {
         self.town.service = TAVERN_SERVICE;
-        if self.counts.enemies != 0 {
+        if self.counts.enemies != 0 || self.crime.timer != 0 {
             // +1D312: DS:137F FFh (the room's file and the screen not ported on this way).
             self.town.service = crate::places::NO_SERVICE;
             return false;
@@ -456,6 +461,11 @@ impl Arena {
                         return !self.room_deal_answered(tick, button);
                     }
                 }
+                Wait::Sneak => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.sneak_answered(tick, button);
+                    }
+                }
                 Wait::Offer => {
                     let Some(b) = self.tavern.as_ref().and_then(|t| t.offer_box.clone()) else { return true };
                     if let Some(choice) = self.choice_poll(tick, &b) {
@@ -472,7 +482,8 @@ impl Arena {
         }
     }
 
-    /// MENU OPTIONS answered: Esc or Exit closes the tavern; the rest not ported yet (closing). True while it runs.
+    /// MENU OPTIONS answered: Esc or Exit closes the tavern; Buy drinks, Get a room, Sneak into a Room, Rumors. True
+    /// while it runs.
     fn tavern_menu_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice, room: bool) -> bool {
         let exit = if room { 2 } else { 4 };
         match choice {
@@ -482,18 +493,63 @@ impl Arena {
             Some(0) => self.drinks_offered(tick),
             Some(3) if !room => self.tavern_rumors(tick),
             Some(1) if room => self.tavern_rumors(tick),
-            Some(i) => {
-                let names = if room {
-                    ["Buy drinks +1D4C3", "Rumors +1D68C", ""]
-                } else {
-                    ["Buy drinks +1D4C3", "Get a room +1D5CB", "Sneak +1D5D9"]
-                };
-                let what = if !room && i == 3 { "Rumors +1D68C" } else { names[i.min(2)] };
-                unported(&format!("the tavern's {what} (ACD.EXE)"));
-                let _ = tick;
+            Some(2) if !room => self.sneak(tick),
+            Some(_) => {
+                unported("a tavern's menu choice past its options (ACD.EXE+1D2D8)");
                 !self.tavern_closed()
             }
         }
+    }
+
+    /// Sneak into a Room (`+1D5D9`): `yesno.img` (`+164CE`), "Are you trying to sneak into a room?" (DS:7379) in the
+    /// bar and its row (`+167C8` with DS:13D3 1). True while it runs.
+    fn sneak(&mut self, tick: &Tick) -> bool {
+        self.row_picture(0x132F);
+        self.bar_lines(&Arena::ds_text(SNEAK_QUESTION));
+        self.row_opened(tick);
+        if let Some(t) = &mut self.tavern {
+            t.wait = Wait::Sneak;
+        }
+        !self.tavern_poll(tick, Wait::Sneak, true)
+    }
+
+    /// The question answered (`+167C8`'s end, the bar back): but YES, the menu; YES, the chance against the keeper's
+    /// level (DS:13CC, `+16D39`): a roll of 100 at most gets in (`+1D62A`); else the thief failed
+    /// (`theft::theft_failed`), caught: the tavern closed (`+1D623`'s carry). True while it runs.
+    fn sneak_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        self.bar_back_let_go(tick);
+        if button != 0 {
+            return self.tavern_menu_again(tick);
+        }
+        let level = self.tavern.as_ref().map_or(0, |t| t.level);
+        let chance = crate::clicks::skill_chance(&self.player.record, level);
+        if self.random.percent() <= chance as u16 {
+            self.sneaked(tick);
+            return self.tavern_menu_again(tick);
+        }
+        if self.theft_failed(tick, chance) {
+            return !self.tavern_closed();
+        }
+        self.tavern_menu_again(tick)
+    }
+
+    /// `+1D62A`: a room drawn among the five (DS:13C8), rented (DS:12BE 1) for a day (DS:12BD 1), its end a day's
+    /// minutes (in a word) past now (DS:12CA); its hours (DS:1019) the end's low word, not 24 (quirk
+    /// `sneak_room_hours_from_end`; fixed, 24); its file written (`+1D3D1`); "You successfully got into a room...
+    /// The %s is yours for the next 24 hours." (DS:73C6, the room's name from DS:2892) in a message box (DS:102C's
+    /// font, `+1730C`).
+    fn sneaked(&mut self, tick: &Tick) {
+        let room = self.random.range(0, 5) as u8;
+        self.resting.room = room;
+        self.room.rented = true;
+        self.room.days = 1;
+        let end = (u32::from(self.room.days) * 0x5A0 & 0xFFFF).wrapping_add(self.clock.minutes);
+        self.room.end = end;
+        self.room.hours = if rrc_runtime::keeps("sneak_room_hours_from_end") { end as u16 } else { 24 };
+        self.room_file_written();
+        let name = crate::texts::nth_text(ROOM_NAMES, usize::from(room)).into_bytes();
+        let text = crate::status::sprintf(&Arena::ds_text(SNEAKED), &[crate::status::Arg::S(name)]);
+        self.boxed_message(tick, text, (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60));
     }
 
     /// Get a room (`+1D5CB`): the bar kept and the gold shown in it (`+178CC`, `+16D9C`, `gold_shown`), then

@@ -1,0 +1,22 @@
+description = "A theft in the village's equipment store missed, the thief away (roadmap phase 5)"
+inputs = "stealaway.inputs"
+seconds = 669.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "6a3f9c536c22f709ba777a1b83f8187dcb25196fcd265da761fb28f88bc59022"
+run = "d1a457805cabc7350008f01764880034cc0a9e9b70c119a9e4c4194173a2fddc"
+ticks = 16
+clockwork = "0.1.0"
+memory = "36434ec68a39dac30b509b7408bab3b1344c5e10c8127bba95d79a6fc41ad002"
+identity = "b72858c37195b5a144c27b9d53e76862421b5076872c30beb25f3ced630f2daa"
+
+[[edit]]
+tick = 4
+at = "random_seed"
+note = "a scenario: the seed before T (its next words' rolls 8, 84: missed, away)"
+value = 12

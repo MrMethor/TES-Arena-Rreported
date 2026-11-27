@@ -192,7 +192,7 @@ impl Arena {
     /// `guild_menu` (+1C07E): with enemies active (DS:0FFB) or DS:680F, nothing; else DS:137F 7, the screen kept
     /// (`+16DD6`), the set-up (`+1C679`), then MENU OPTIONS. True when it waits.
     pub(crate) fn guild_menu(&mut self, tick: &Tick) -> bool {
-        if self.counts.enemies != 0 {
+        if self.counts.enemies != 0 || self.crime.timer != 0 {
             // +1C129: +1C131's DS:137F FFh (its stock's file and the screen not ported on this way).
             self.town.service = crate::places::NO_SERVICE;
             return false;

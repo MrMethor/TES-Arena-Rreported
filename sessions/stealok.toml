@@ -1,0 +1,22 @@
+description = "A theft in the village's equipment store: a weapon stolen (roadmap phase 5)"
+inputs = "stealok.inputs"
+seconds = 669.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "fb69a27ce4bd96b1587742f2ffc1ca83bad9ff0b927c1fdf7538341930c7cc95"
+run = "197e6f036f1332d70876aa1c9619e4fe9a015fe15d97c8e12da26a08665c0fda"
+ticks = 16
+clockwork = "0.1.0"
+memory = "0bd87e7133ba37780b9e8eb1e70a3f34ed8ea04ab4b2766a94217aa7616f7fc8"
+identity = "4f08f507ed6e9bcaff6b719ea44703f091963c9a39f6972f060193db6c6a4bbd"
+
+[[edit]]
+tick = 4
+at = "random_seed"
+note = "a scenario: the seed before T (its next words' rolls 5, 35, 93: stolen, the weapons, the second)"
+value = 45

@@ -439,6 +439,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +00B9F; not ported, noted"
 
 [[quirk]]
+name = "sneak_room_hours_from_end"
+at = "ACD.EXE+1D65C"
+what = "a room sneaked into (+1D62A) is rented for a day, its end a day's minutes past now (DS:12CA), but its hours left (DS:1019) are given the end's low word (mov [1019h],ax after the add) instead of 24: thousands of hours, which the hours' countdown and the room's file keep"
+fix = "24 hours"
+shown = "sneakin tick 24: room.hours"
+provenance = "agent"
+
+[[quirk]]
 name = "snow_flats_read_past_the_map"
 at = "ACD.EXE+11F04"
 what = "+11EE9 tests the weather and the flats a town clears in the snow with DS still the map's segment: it reads [BB09h] and [C945h], [C946h], [C947h], [C948h], [C951h] past the map's 8000h, in the floor's block that +0A72E and load_level allocate right after it, instead of the weather (DS:BB09) and the flats of the INF's kinds 17 to 20 and 29 (DS:C945..). In questback's snowy town the byte read is E2h, so no flat is cleared: the town's flats stand in the snow unless the floor's bytes there happen to say otherwise"
@@ -515,6 +523,13 @@ provenance = "agent:claude-opus-5-5"
 evidence = "h-20, h-59 compare"
 
 [[quirk]]
+name = "steal_magic_stays_in_stock"
+at = "ACD.EXE+2164C"
+what = "a stolen item's record stays in the store's stock (+2164C copies it and makes the item): a magic one, which buying takes out of the stock (+212E2, +21312), can be stolen again and again"
+fix = "a magic record taken out of the stock as buying takes it"
+provenance = "agent"
+
+[[quirk]]
 name = "template_last_part_unpicked"
 at = "ACD.EXE+1BF3E"
 what = "a roll from 0 below the count of & marks: a template's last part is never picked"
@@ -538,6 +553,15 @@ what = "A location's climate (+156D1) reads TERRAIN.IMG's byte at row * 320 + co
 fix = "the location's own pixel, the header skipped (as +15732 reads the picture when the place is on the water)"
 shown = "journey tick 15: location.climate"
 provenance = "agent"
+
+[[quirk]]
+name = "theft_escape_by_box_register"
+at = "ACD.EXE+03F6E"
+what = "a thief who failed (the store's sTeal +21617, the tavern's Sneak +1D601) rolls to get away against 100 less BX (+03F6E), meant to be the chance +16D39 left in it; the message box shown between (+1730C) leaves its own BX there, 11h in a town's building: caught 83 times in 100 whatever the thief's chance"
+fix = "BX the chance"
+shown = "sneak tick 24: map[1293]"
+provenance = "agent"
+evidence = "the asm: +16D39 leaves the chance in BX, +1730C's mov bx,11h (+17394) before +05C86, which keeps it"
 
 [[quirk]]
 name = "town_block_numbers"
