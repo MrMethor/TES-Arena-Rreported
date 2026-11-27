@@ -1907,3 +1907,20 @@ at = "palace_jobs"
 [[map]]
 field = "room.hours"
 at = "room_hours"
+
+[[file]]
+name = "SCREENSV.$$2"
+why = "the screen and palette +0A611 writes away while a screen is over the view, and +0A6B5 reads back: the presentation's"
+
+[[file]]
+name = "TEMPSAVE.$$$"
+why = "the level's map and floor +0A611 writes away while a screen is over the view, and +0A6B5 reads back: the port keeps them in memory"
+
+[[file]]
+name = "BACKMSG.$$$"
+why = "the screen's rectangle at (0, 8Fh), ABh by 2Ch, behind the equipment page's list (+130F2, +13108), to be put back: the presentation's"
+
+[[file]]
+name = "SAVEGAME.*"
+bytes = [[0, 0xFD00], [0x20AE7, 0x28AE7]]
+why = "the screen's buffer and 768 bytes before the game's block, and the interrupt table after the floor: the original never reads them back (+0A9A6 reads FD00h to 20AE7h)"
