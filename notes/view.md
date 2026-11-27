@@ -641,8 +641,10 @@ found with `rrc watch` of the screen and the buffer at (319, 0..62), (223, 78), 
   rows (from horizon - 8 to the clip's top, `+0D5BB`), so its top row reads entry 73, past what was built: what the
   buffer held before. In shop's run the building's load put the tables at 7278:0000, where the town's floor map had
   been (E000h four times, written by `+0F321` in exit's tick 14). A drawing slip that changes nothing the game does
-  (only that row's pixels, where no wall covers them). The port's rows stop at the built ones (`planes::rows`),
-  leaving that row as drawn before: to draw it as the original does, the port would need what the heap held there.
+  (only that row's pixels, where no wall covers them). The port keeps the two tables' memory (`planes::Tables`, the
+  screen's `plane_tables`): each build writes its rows, the rest keep an earlier build's, and a transplant gives both
+  blocks (`[[present]]` `floor_table_rows`, `ceiling_table_rows` through DS:CD82 and DS:CD7E): `store` matches whole
+  (its row 0 from tick 3, 2026-11-27).
 - **The first view's lights:** the view's start (`Drawn::ViewStart`) is recorded before the first pass, whose
   `+0A303` lists the level's lights near the camera (`+0E12E`) before its view; the first view takes those from the
   scene's sight, the rest of the light as the start recorded it (the radius 640 the town left: command_keys sets 320
