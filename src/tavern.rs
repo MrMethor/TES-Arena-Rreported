@@ -43,6 +43,18 @@ const ROOM_NAMES: u32 = 0x3BA00 + 0x2892;
 const ROOMS_TITLE: u32 = 0x3BA00 + 0x7351;
 const NEWPOP: u32 = 0x3BA00 + 0x4FB1;
 const ROOM_PRICES: u32 = 0x3BA00 + 0x28C3;
+/// Buy drinks' list (`+17074` kind 0Bh, DS:5006's spec, `newpop.img`), the drinks' names (DS:2112's 16) and prices in
+/// gold (DS:21E8), a row's format (DS:7411), the text of the drink finished (DS:74AF), the drunk effect's factors on
+/// the eight attributes (DS:7349), and the tavern's ten drinks as `+1D82D` lists them (DS:732F) and what follows.
+const DRINK_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x5006 };
+const DRINK_NAMES: u32 = 0x3BA00 + 0x2112;
+const DRINK_PRICES: u32 = 0x3BA00 + 0x21E8;
+const DRINK_ROW: u32 = 0x3BA00 + 0x7411;
+const DRINK_TEXT: u32 = 0x3BA00 + 0x74AF;
+const DRINK_FACTORS: u32 = 0x3BA00 + 0x7349;
+const DRINKS: u32 = 0x3BA00 + 0x732F;
+/// `+15C2E`'s look for a message box: DS:102C's font, DS:1036's tiles (marble), colour 60h.
+const MESSAGE_LOOK: (u32, crate::interface::Tiles, u8) = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
 
 /// Where the tavern's screens wait.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -54,6 +66,8 @@ pub enum Wait {
     Menu,
     /// The rooms' list (`list_wait`).
     RoomList,
+    /// The drinks' list (`list_wait`).
+    DrinkList,
     /// The days typed (the editor's waits).
     RoomDays,
     /// The keeper's offer and the deal (`row_wait`).
@@ -65,7 +79,7 @@ impl Wait {
     fn sync(self, editor: Option<&crate::editor::Running>) -> &'static str {
         match self {
             Wait::Offer | Wait::Menu => "choice_wait",
-            Wait::RoomList => "list_wait",
+            Wait::RoomList | Wait::DrinkList => "list_wait",
             Wait::RoomDays => editor.map_or("key", |r| r.wait.sync()),
             Wait::RoomOffer | Wait::RoomDeal => "row_wait",
         }
@@ -105,6 +119,9 @@ pub struct Tavern {
     pub list: crate::listbox::ListBox,
     #[serde(default)]
     pub button_flags: u8,
+    /// Buy drinks: the tavern's ten drinks (DS:732F, `+1D82D`), by their numbers.
+    #[serde(default)]
+    pub drinks: Vec<u8>,
 }
 
 /// A tavern's room as the player has it: DS:12BC (its file read), DS:12BE (rented now), DS:12BD the days, DS:1019 its
@@ -122,6 +139,11 @@ pub struct Room {
 const NAMES_HANDLE: u32 = 2;
 
 /// The rooms' list's rows' height: DS:1026's font's (`+17135` makes it current in a tavern).
+/// The drinks' list's rows' height: DS:102C's font's (`+1D4C9` makes it current).
+fn drink_row() -> u8 {
+    crate::interface::Font::named(crate::sheet_page::FONT).byte(0)
+}
+
 fn room_row() -> u8 {
     crate::interface::Font::named(crate::choice::FONT).byte(0)
 }
@@ -387,6 +409,16 @@ impl Arena {
                         return !self.room_chosen(tick, row);
                     }
                 }
+                Wait::DrinkList => {
+                    let Some(t) = &mut self.tavern else { return true };
+                    std::mem::swap(&mut self.list, &mut t.list);
+                    let row = self.list_poll(tick, DRINK_LIST, drink_row());
+                    let Some(t) = &mut self.tavern else { return true };
+                    std::mem::swap(&mut self.list, &mut t.list);
+                    if let Some(row) = row {
+                        return !self.drink_chosen(tick, row);
+                    }
+                }
                 Wait::RoomDays => {
                     let Some(mut running) = self.tavern.as_mut().and_then(|t| t.editor.take()) else { return true };
                     let polled_editor = self.edit_poll(tick, &mut running);
@@ -440,6 +472,7 @@ impl Arena {
             None => !self.tavern_closed(),
             Some(i) if i == exit => !self.tavern_closed(),
             Some(1) if !room => self.room_get(tick),
+            Some(0) => self.drinks_offered(tick),
             Some(i) => {
                 let names = if room {
                     ["Buy drinks +1D4C3", "Rumors +1D68C", ""]
@@ -508,6 +541,159 @@ impl Arena {
             unported("a tavern's room on its holiday (ACD.EXE+1D6BE: +163AB)");
         }
         self.days_asked(tick)
+    }
+
+    /// Buy drinks (`+1D4C3`): the bar kept and the gold shown (`+178CC`, `+16D9C`), DS:102C's font made current (the
+    /// presentation's), the tavern's drinks (`+1D82D`) in `+17074`'s list (kind 0Bh: the buffer kept, `newpop.img`
+    /// into it, no palette), ten rows. True while it runs.
+    fn drinks_offered(&mut self, tick: &Tick) -> bool {
+        self.gold_shown();
+        let (drinks, rows) = self.drinks_made();
+        let Some(t) = &mut self.tavern else { return false };
+        t.drinks = drinks;
+        t.button_flags = self.buttons.flags;
+        self.buttons.flags = 0;
+        std::mem::swap(&mut self.list, &mut t.list);
+        self.list.texts = rows;
+        self.list.font = crate::sheet_page::FONT;
+        self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
+        let picture = crate::texts::name(rrc_runtime::original::program().bytes(NEWPOP, 13));
+        self.drawn.extend([crate::drawn::Drawn::KeepBuffer, crate::drawn::Drawn::Picture(picture, 0x14)]);
+        self.open_list(tick, DRINK_LIST, 10, drink_row());
+        let Some(t) = &mut self.tavern else { return false };
+        std::mem::swap(&mut self.list, &mut t.list);
+        t.wait = Wait::DrinkList;
+        !self.tavern_poll(tick, Wait::DrinkList, true)
+    }
+
+    /// `+1D82D`: the tavern's ten drinks, the same at each visit: `random_seed` the place on the door's entry in the
+    /// town's taverns (`+157F1`), put back after; each drawn below 16 (`+06EEA`) and again while `+1D93F` finds it
+    /// drawn already among DS:9302's ten (scanned to the first zero byte, so never Beer, drink 0: quirk
+    /// `drinks_beer_listed_again`). A row each from DS:1045 on (DS:7411's "\t200%u gp\n%s": its price, on the holiday
+    /// its factor, `+163AB` with 2; its name, DS:2112's); DS:1391 is left the last's price.
+    fn drinks_made(&mut self) -> (Vec<u8>, Vec<Vec<u8>>) {
+        use crate::status::{Arg, sprintf};
+        let lists = &self.town.lists;
+        let entry = crate::codes::door_entry(lists, &lists.taverns, lists.tavern_count, self.town.door);
+        let kept = self.random.seed;
+        self.random.seed = u32::from_le_bytes(entry);
+        let beer_again = rrc_runtime::keeps("drinks_beer_listed_again");
+        let format = crate::choice::text(DRINK_ROW);
+        let (mut drinks, mut drawn, mut rows) = (Vec::new(), Vec::new(), Vec::new());
+        for _ in 0..10 {
+            let drink = loop {
+                let d = self.random.range(0, 16) as u8;
+                if drawn.contains(&d) {
+                    continue;
+                }
+                if d != 0 || !beer_again {
+                    drawn.push(d);
+                }
+                break d;
+            };
+            drinks.push(drink);
+            let price = self.drink_price(drink);
+            let name = crate::texts::nth_text(DRINK_NAMES, usize::from(drink)).into_bytes();
+            rows.push(sprintf(&format, &[Arg::U(price as u16), Arg::S(name)]));
+            if let Some(t) = &mut self.tavern {
+                t.price = price;
+            }
+        }
+        self.random.seed = kept;
+        (drinks, rows)
+    }
+
+    /// A drink's price (DS:21E8), on the taverns' holiday its factor (`+163AB` with 2: the holiday's entry's +2 over
+    /// 4, at least 1 where the factor isn't 0).
+    fn drink_price(&self, drink: u8) -> u32 {
+        let price = u32::from(rrc_runtime::original::program().bytes(DRINK_PRICES + u32::from(drink), 1)[0]);
+        if !self.tavern_holiday() {
+            return price;
+        }
+        let Some(h) = crate::places::holiday(self.clock.minutes) else { return price };
+        let factor = u32::from(rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h) + 2, 1)[0]);
+        let v = price.wrapping_mul(factor) >> 2;
+        if v == 0 && factor != 0 { 1 } else { v }
+    }
+
+    /// The drink chosen (`+1D4E1`, DS:13C8 its row, FFh none), the buffer put back as `+17074` kept it and the bar back
+    /// (`+17900`); none, the menu again. Its price (DS:1391) more than the gold, DS:198C in the bar (`+16671`). Else
+    /// paid, "You finish the %s..." (DS:74AF) in a message box (`+1730C`); `minute_timers` 3Ch and one more drink; past
+    /// the drinker's tolerance (endurance / 12 for race 0, else / 25), drunk (`+1D8F1`) and the record's numbers again
+    /// (`record_derive`). Then the menu. True while it runs.
+    fn drink_chosen(&mut self, tick: &Tick, row: u16) -> bool {
+        self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
+        let Some(t) = &mut self.tavern else { return false };
+        self.buttons.flags = t.button_flags;
+        let drinks = t.drinks.clone();
+        self.resting.room = row as u8;
+        self.bar_back_let_go(tick);
+        if row == crate::listbox::NONE {
+            return self.tavern_menu_again(tick);
+        }
+        let Some(&drink) = drinks.get(usize::from(row)) else {
+            unported("a drink's row past the tavern's ten (ACD.EXE+1D4EF)");
+            return self.tavern_menu_again(tick);
+        };
+        let price = self.drink_price(drink);
+        if let Some(t) = &mut self.tavern {
+            t.price = price;
+        }
+        if self.player.gold < price {
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            return self.tavern_menu_again(tick);
+        }
+        self.player.gold -= price;
+        let name = crate::texts::nth_text(DRINK_NAMES, usize::from(drink)).into_bytes();
+        let text = crate::status::sprintf(&crate::choice::text(DRINK_TEXT), &[crate::status::Arg::S(name)]);
+        self.boxed_message(tick, text, MESSAGE_LOOK);
+        let t = &mut self.clock.minute_timers;
+        t[0] = 0x3C;
+        t[1] = t[1].wrapping_add(1);
+        let divisor = if self.player.record.race != 0 { 0x19 } else { 0x0C };
+        let tolerance = u16::from(self.player.record.attributes[5]) / divisor;
+        if tolerance as u8 >= self.clock.minute_timers[1] {
+            return self.tavern_menu_again(tick);
+        }
+        // +1D590: the effect's drink at the tolerance's place in the list (AX after the div), not the one bought
+        // (quirk `drink_effect_by_tolerance`); past the ten, what follows DS:732F.
+        let at =
+            if rrc_runtime::keeps("drink_effect_by_tolerance") { usize::from(tolerance) } else { usize::from(row) };
+        let strong = match drinks.get(at) {
+            Some(&d) => d,
+            None => {
+                unported("a tolerance past the tavern's ten drinks: what follows DS:732F (ACD.EXE+1D590)");
+                rrc_runtime::original::program().bytes(DRINKS + at as u32, 1)[0]
+            }
+        };
+        let price = rrc_runtime::original::program().bytes(DRINK_PRICES + u32::from(strong), 1)[0];
+        self.drunk(price);
+        crate::items::derive(&mut self.player.record);
+        self.tavern_menu_again(tick)
+    }
+
+    /// `+1D8F1`: drunk, flag 20h for 60 minutes in both parts (120 for race 0), `status_add`'s record's two parts of the
+    /// eight attributes' changes: the price times DS:7349's factor, then its negation, a byte each.
+    fn drunk(&mut self, price: u8) {
+        let minutes = if self.player.record.race == 0 { 0x78 } else { 0x3C };
+        let new = crate::status_effects::NewStatus {
+            mask: 0x20,
+            period: minutes,
+            lasting: minutes,
+            second: minutes,
+            mode: 0xFFFF,
+        };
+        let Some(at) = self.status_add(crate::spell_effects::Target::Player, new) else {
+            unported("a drunk effect with no record (ACD.EXE+1D907)");
+            return;
+        };
+        let factors = rrc_runtime::original::program().bytes(DRINK_FACTORS, 8).to_vec();
+        for (part, value) in [(0x06, u16::from(price)), (0x1A, u16::from(price).wrapping_neg())] {
+            for (i, &f) in factors.iter().enumerate() {
+                let byte = value.wrapping_mul(u16::from(f)) as u8;
+                self.status_byte_set(at + part + i, byte);
+            }
+        }
     }
 
     /// Whether today is the taverns' holiday (`+1638A` with DS:3353's entries).

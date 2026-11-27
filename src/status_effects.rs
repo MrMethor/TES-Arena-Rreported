@@ -122,6 +122,13 @@ impl Arena {
         self.status_set(at, value);
     }
 
+    /// A byte a status record's part holds, set (an attribute's change).
+    pub(crate) fn status_byte_set(&mut self, at: usize, value: u8) {
+        if let Some(b) = self.spells.status.get_mut(at) {
+            *b = value;
+        }
+    }
+
     /// The record a status record is on, by its far pointer's offset.
     fn status_record(&mut self, at: usize) -> Option<&mut Creature> {
         let on = self.status_word(at + ON);

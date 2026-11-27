@@ -1,0 +1,22 @@
+# From tavern's end (tick 70: inside the village's tavern), the player at (13, 12) facing -y (angle 256) before the
+# keeper (13, 10), as room: a click on him, his word answered, the job refused (N) and its word answered; then three
+# times B (Buy drinks, +1D4C3: +1D82D's ten drinks in +17074's list, kind 0Bh), Enter held on the first, its message
+# box answered; the endurance 50 by an edit, so the third passes the tolerance of 2 (+1D581: drunk, +1D8F1); then E.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:n
+666000:{click 320 90}
+669000:b
+672000:{keydown enter}
+672300:{keyup enter}
+675000:{click 320 90}
+678000:b
+681000:{keydown enter}
+681300:{keyup enter}
+684000:{click 320 90}
+687000:b
+690000:{keydown enter}
+690300:{keyup enter}
+693000:{click 320 90}
+696000:e

@@ -4135,6 +4135,8 @@ impl Screen {
                 self.screen_pointer
                     .take_off_from(&mut self.buffer, &mut frame.pixels);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                // The world's pass after the command keys (+04C7B): the effect's text into the view.
+                self.effect_drawn(scene);
                 self.after_hotkeys(scene, frame, true);
             }
             // The view's place as the pass left it (a save moves it, +0A961): the next pass draws from it.
@@ -4663,14 +4665,7 @@ impl Screen {
                 }
             }
         }
-        // +05011: the effect's text at the view's bottom less 0Bh, in DS:102C's font centred on x A0h in FDh, then a
-        // column right in FCh.
-        if let Some(text) = &scene.effect {
-            let y = level.view_rect.get(3).copied().unwrap_or(0).wrapping_sub(0x0B);
-            let menu = self.menu.get_or_insert_with(interface::Menu::load);
-            menu.font().centred(&mut self.buffer, text, 0xA0, y, 0xFD);
-            menu.font().centred(&mut self.buffer, text, 0xA1, y, 0xFC);
-        }
+        self.effect_drawn(scene);
         // +04C83: the interface drawn again in the pass's command keys, to the buffer and the screen (a screen closed
         // over it, a spell's effect: `interface_state` & 80h); before it the sky's colours (`+22C81`, `+22D68`).
         let mine = |d: &&drawn::Drawn| {
@@ -5403,6 +5398,17 @@ impl Screen {
             (tx.wrapping_sub(1), ty),
             shade,
         );
+    }
+
+    /// `+05011`, the world's pass after the command keys (+04C7B): the effect's text at the view's bottom less 0Bh, in
+    /// DS:102C's font centred on x A0h in FDh, then a column right in FCh.
+    fn effect_drawn(&mut self, scene: &Scene) {
+        if let Some(text) = &scene.effect {
+            let y = scene.level.view_rect.get(3).copied().unwrap_or(0).wrapping_sub(0x0B);
+            let menu = self.menu.get_or_insert_with(interface::Menu::load);
+            menu.font().centred(&mut self.buffer, text, 0xA0, y, 0xFD);
+            menu.font().centred(&mut self.buffer, text, 0xA1, y, 0xFC);
+        }
     }
 
     /// What the world's pass draws after the hotkeys: the pointer in the view, the view's rectangle copied to the

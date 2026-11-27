@@ -1,0 +1,49 @@
+description = "Three drinks bought in the village's tavern, the third past the tolerance (roadmap phase 5)"
+inputs = "drink.inputs"
+seconds = 700.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "33cc4c64adc3a9a11d8628f2bf64e18aaacd5c5a0b4eb7679316cd8b624b0dae"
+run = "ba4ced62bdad86fe2c31ca7a69b8a477c41cddbb598b27d50ddf5430577b2720"
+ticks = 46
+clockwork = "0.1.0"
+memory = "9261afb8745a6670d04e4b0804087cbe29553721c0544820988cdee13be36305"
+identity = "6b5ce19178202eef318fdd4b2801629c1e1e107cc295364cd377e9339dbe8a0c"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BBD2"
+type = "u8"
+note = "a scenario: the endurance 50 (a tolerance of 2 drinks: the third makes the drinker drunk, +1D581)"
+value = 50

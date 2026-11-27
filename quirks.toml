@@ -126,6 +126,21 @@ fix = "The door looked up among every door the list holds, so its own entry's pl
 provenance = "agent"
 
 [[quirk]]
+name = "drink_effect_by_tolerance"
+at = "ACD.EXE+1D590"
+what = "Buy drinks (+1D4C3): past the drinker's tolerance (the record's endurance, DS:01D2, / 12 for race 0, else / 25: +1D581), the drunk effect (+1D8F1) takes its strength from the price (DS:21E8) of the drink at the tolerance's place in the tavern's list (DS:732F + the quotient, AX after the div), not of the drink bought (DS:13C8, which +1D51F names); a tolerance of 10 or more reads past the list's 10 drinks (jwlar-retrospective: 'the tolerance too high makes a drink do nothing, the opposite, or kill at once')"
+fix = "the price of the drink bought (DS:732F + DS:13C8)"
+shown = "drink tick 30: spells.status[6]"
+provenance = "agent"
+
+[[quirk]]
+name = "drinks_beer_listed_again"
+at = "ACD.EXE+1D942"
+what = "+1D93F checks a drink drawn for the tavern's list against DS:9302's ten drawn (cleared to zeros), scanning to the first zero byte and storing the drink there: Beer is drink 0, so storing it leaves the slot as it was and it is never found drawn already: Beer can be listed several times among a tavern's ten drinks, the other drinks fewer"
+fix = "Beer found drawn already as the others are: ten different drinks"
+provenance = "agent"
+
+[[quirk]]
 name = "editor_insert_keeps_zero"
 at = "ACD.EXE+0A08A"
 what = "the text editor's insert moves the text back to front (std, rep movsb) but not the zero after it: the byte after the text ends it then"
