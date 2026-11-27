@@ -850,6 +850,16 @@ via = "light_tables_segment"
 offset = 0xF00
 type = "u8[256]"
 
+[[present]]
+field = "floor_table_rows"
+via = "floor_table_pointer"
+type = "u8[800]"
+
+[[present]]
+field = "ceiling_table_rows"
+via = "ceiling_table_pointer"
+type = "u8[800]"
+
 [[map]]
 field = "message.timer"
 at = "message_timer"

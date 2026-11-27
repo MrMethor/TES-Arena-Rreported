@@ -3826,6 +3826,9 @@ struct Screen {
     /// The block's 15th table (+E00h) as a blended creature's placing filled it, for the level it was filled in
     /// (its INF's key: the level's load fills it again, `+0AAA2`).
     light_block_blend: Option<(Vec<u8>, u8)>,
+    /// The floor's and the ceiling's tables as their memory holds them (`planes::Tables`): given
+    /// (`floor_table_rows`, `ceiling_table_rows`), else zeros until built.
+    plane_tables: std::cell::RefCell<planes::Tables>,
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
@@ -3908,6 +3911,12 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // Null while DS:CCC2 is (before a level's load allocates the block).
         self.light_block_last = bytes(&own["light_block_last"]);
         self.light_block_blend = None;
+        // Null while the pointers are (before the start-up allocates the blocks).
+        let tables = match (bytes(&own["floor_table_rows"]), bytes(&own["ceiling_table_rows"])) {
+            (Some(floor), Some(ceiling)) => planes::Tables::from_bytes(&floor, &ceiling),
+            _ => planes::Tables::default(),
+        };
+        self.plane_tables = std::cell::RefCell::new(tables);
         self.near_depth = own["near_face_depth"]
             .as_i64()
             .ok_or("near_face_depth: not a number")? as i16;
@@ -4324,6 +4333,7 @@ impl Screen {
             ceiling: textures.ceiling,
             sky: sky.as_deref(),
             sky_objects,
+            tables: &self.plane_tables,
         };
         let painter = view::Painter {
             buffer: &mut self.buffer,

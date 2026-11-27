@@ -14,6 +14,33 @@ const DARKEST: u16 = 13;
 /// A table row: its left end's x and y, its right end's (world units halved, from the camera).
 type Row = [i16; 4];
 
+/// The rows the tables' memory holds (DS:CD82's and DS:CD7E's blocks: `+0DB78` copies C8h dwords).
+pub const TABLE_ROWS: usize = 100;
+
+/// The floor's and the ceiling's tables as the original's memory holds them (DS:CD82's and DS:CD7E's 100 rows): a
+/// build writes the rows it makes, the rest keep an earlier build's, or what the memory held (given at a
+/// transplant). The ceiling cast at half the walls' height reads one row past the floor's build (row 0).
+#[derive(Debug, Clone, Default)]
+pub struct Tables {
+    pub floor: Vec<Row>,
+    pub ceiling: Vec<Row>,
+}
+
+impl Tables {
+    /// The two blocks' bytes: 100 rows of four little-endian words each.
+    pub fn from_bytes(floor: &[u8], ceiling: &[u8]) -> Tables {
+        let row = |r: &[u8]| std::array::from_fn(|i| i16::from_le_bytes([r[2 * i], r[2 * i + 1]]));
+        let rows = |b: &[u8]| b.chunks_exact(8).map(row).collect();
+        Tables { floor: rows(floor), ceiling: rows(ceiling) }
+    }
+}
+
+/// `rows` written over the first of `memory`'s (at least `TABLE_ROWS` of them).
+fn write(memory: &mut Vec<Row>, rows: &[Row]) {
+    memory.resize(memory.len().max(TABLE_ROWS).max(rows.len()), [0; 4]);
+    memory[..rows.len()].copy_from_slice(rows);
+}
+
 /// What `+0DEA8` puts under the floor's rows: with a liquid seen (DS:CB5B), the water's or the lava's
 /// picture (its frame, 320 wide), or nothing without the animation's page (DS:C8F2 negative); else the dark.
 pub enum Background<'a> {
@@ -65,6 +92,8 @@ pub struct Planes<'a> {
     pub horizon: &'a [OnHorizon],
     /// The sky's objects (`+0E41A`), the game's state they're drawn by, and the sky's colours' table and offset.
     pub sky_objects: Option<(&'a crate::sky::Sky, crate::sky::Now, &'a [u8], usize)>,
+    /// The tables' memory (the presentation's, kept across frames).
+    pub tables: &'a std::cell::RefCell<Tables>,
 }
 
 /// A picture on the horizon as the presentation has it: its pixels (recoloured at a light step), its size, its place
@@ -299,8 +328,10 @@ impl Planes<'_> {
         let horizon = self.projection.horizon;
         let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
         let table = self.table(self.built.z as u16, last, false);
+        let mut tables = self.tables.borrow_mut();
+        write(&mut tables.floor, &table);
         let rows = self.clip.bottom.wrapping_sub(horizon);
-        self.rows(buffer, &table, rows, 1);
+        self.rows(buffer, &tables.floor, rows, 1);
     }
 
     /// The ceiling's half (`+0D4B4` with FEC0h): its rows (+0D5BB), or with `world_flags2` & 8 its fill.
@@ -329,18 +360,23 @@ impl Planes<'_> {
         }
         let half = (self.wall_height as u16 >> 1) as i16;
         // +0DB78, as it built them: at half the walls' height the floor's table copied.
-        let table = if self.built.z == half {
+        let mut tables = self.tables.borrow_mut();
+        if self.built.z == half {
+            // The floor's 100 rows, its build's and past them the memory's.
             let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
-            self.table(self.built.z as u16, last, false)
+            let table = self.table(self.built.z as u16, last, false);
+            write(&mut tables.floor, &table);
+            tables.ceiling = tables.floor[..TABLE_ROWS].to_vec();
         } else {
             let mut last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(3);
             if last as u16 > 100 {
                 last = 102;
             }
-            self.table(self.wall_height.wrapping_sub(self.built.z) as u16, last, true)
-        };
+            let table = self.table(self.wall_height.wrapping_sub(self.built.z) as u16, last, true);
+            write(&mut tables.ceiling, &table);
+        }
         let rows = horizon.wrapping_sub(self.clip.top).wrapping_add(1);
-        self.rows(buffer, &table, rows, -1);
+        self.rows(buffer, &tables.ceiling, rows, -1);
     }
 
     /// +0D5BB: indoors (unless `world_flags` & 8000h; DS:C290 and C292, which move and widen it, are 0) the dark
@@ -555,6 +591,7 @@ mod tests {
             fog: (false, 0),
             horizon: &[],
             sky_objects: None,
+            tables: Box::leak(Box::new(std::cell::RefCell::new(Tables::default()))),
         }
     }
 

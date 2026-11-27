@@ -1429,3 +1429,12 @@
 {"t":1795739813,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795739816,"cmd":"work","args":["--lines","30"],"ok":true}
 {"t":1795739823,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"16","end":"16: 36 commands over 30 min (compare 6, code 11, sources 0, files 0, runs 16); bugs of the original met: none"}
+{"t":1795739838,"cmd":"compare","args":["store","--transplant","1"],"ok":false,"session":"store","end":"tick 3: the screen"}
+{"t":1795739899,"cmd":"compare","args":["store","--transplant","2","--to","3"],"ok":false,"session":"store","end":"tick 3: the screen","stuck":true}
+{"t":1795739918,"cmd":"show","args":["ACD.EXE+0DB78","--asm"],"ok":true}
+{"t":1795739932,"cmd":"show","args":["ACD.EXE+0DB78","--asm"],"ok":true}
+{"t":1795739932,"cmd":"show","args":["ACD.EXE+0DA8E","--asm"],"ok":true}
+{"t":1795740035,"cmd":"compare","args":["store","--transplant","1"],"ok":true,"session":"store","end":"match"}
+{"t":1795740122,"cmd":"standalone","ok":true}
+{"t":1795741135,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795741145,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"1","end":"1: 7 commands over 21 min (compare 2, code 3, sources 0, files 0, runs 0); bugs of the original met: none"}
