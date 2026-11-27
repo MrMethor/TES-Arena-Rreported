@@ -1,0 +1,22 @@
+description = "A repair job left at the village's equipment store: the shortsword's terms taken (roadmap phase 5)"
+inputs = "repair.inputs"
+seconds = 675.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "5275d9c80a8fbc95ea7fcaf0933e10e8948d0d718282146f22d68b3f26f72e9c"
+run = "66dc2dd1710e3ead15c659dced5de866953d8ebb3766bff3e4d4ce06516cbda1"
+ticks = 21
+clockwork = "0.1.0"
+memory = "38032850c860646eba04f57ac070ba0a82a0567c9c396acdb1c869041c5c6d5a"
+identity = "bf2af819bcf4e8f81d32326ee3dce2fa2f01895a15e77c42e59206859f376578"
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].condition"
+note = "a scenario: the shortsword worn down to 200 of its 300"
+value = 200

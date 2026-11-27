@@ -1,0 +1,627 @@
+description = "A repair taken back with the inventory full: weighed, not taken (roadmap phase 5)"
+inputs = "repairfull.inputs"
+seconds = 695.0
+
+[from]
+session = "repair"
+tick = 21
+cycle = 5397502804
+
+[trace]
+hash = "d6fdf8ef050df785e4d13757b2bc6725303d550ce61c18ff2d3025cf2333f263"
+run = "303d443b811da14734bc4982bdb8d552754bb9949153c839efaf07843026da9f"
+ticks = 27
+clockwork = "0.1.0"
+memory = "d65c89efc3fd94ec5726b4f7064898f90917598e0873887b97a6b804d17a97d2"
+identity = "a8581d63f0523d68429d8d69a0f3bca529f2573eb7ebaf03f5ab6eda5dcb907f"
+
+[[edit]]
+tick = 1
+at = "game_minutes"
+note = "a scenario: three days and a little later, the shortsword's job ready"
+value = 350800
+
+[[edit]]
+tick = 1
+at = "player_record.items"
+note = "a scenario: the inventory full, a sword weighing 80 (the strength's limit 82) and 39 potions"
+
+[[edit.value]]
+condition = 300
+count = 20480
+flags = 68
+hands = 1
+high = 8
+kind = 2
+low = 1
+magic = 255
+magic_amount = 0
+magic_attribute = 0
+material = 0
+max_condition = 300
+price = 3
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0
+
+[[edit.value]]
+condition = 50
+count = 0
+flags = 79
+hands = 0
+high = 0
+kind = 0
+low = 0
+magic = 0
+magic_amount = 0
+magic_attribute = 0
+material = 255
+max_condition = 50
+price = 0

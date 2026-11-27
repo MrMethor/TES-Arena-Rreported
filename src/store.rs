@@ -27,7 +27,7 @@ const BUY_OPTIONS: u16 = 0x8AE8;
 /// The store's lists' spec (`+17074` kinds 1 and 2: popup3.img or popup4.img, DS:50B0); the inventory's to sell
 /// (kind 0Bh, DS:5006).
 const STORE_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x50B0 };
-const SELL_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x5006 };
+pub(crate) const SELL_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x5006 };
 /// The prices `+215B8` reads for a magic item sold into the stock: the weapons' (DS:22D4) and their enchantments'
 /// (DS:23F7), the armour's (DS:24F4) and theirs (DS:2623), by the kind and the enchantment; the materials' factors
 /// (DS:2882, a word each, over 4).
@@ -55,20 +55,43 @@ pub enum Wait {
     Offer,
     /// The deal's confirmation, its row (`row_wait`).
     Deal,
+    /// Repair (`crate::repair`): which job, new or old (`newold.img`'s row, `row_wait`).
+    RepairWhich,
+    /// The jobs' list (`list_wait`).
+    RepairJobs,
+    /// The inventory's list, the item to repair (`list_wait`).
+    RepairItems,
+    /// The terms, their row (`yesno.img`, `row_wait`).
+    RepairTerms,
+    /// The questions that counter them (`list_wait`).
+    RepairCounter,
+    /// The gold or the days typed (the editor's waits).
+    RepairTyped,
 }
 
 impl Wait {
     fn sync(self) -> &'static str {
         match self {
             Wait::Menu | Wait::BuyOptions => "choice_wait",
-            Wait::List => "list_wait",
-            Wait::Offer | Wait::Deal => "row_wait",
+            Wait::List | Wait::RepairJobs | Wait::RepairItems | Wait::RepairCounter => "list_wait",
+            Wait::Offer | Wait::Deal | Wait::RepairWhich | Wait::RepairTerms => "row_wait",
+            Wait::RepairTyped => "key",
+        }
+    }
+}
+
+impl Store {
+    /// The sync point of its wait: the editor's own while one runs.
+    fn sync(&self) -> &'static str {
+        match (self.wait, &self.repair.editor) {
+            (Wait::RepairTyped, Some(r)) => r.wait.sync(),
+            (wait, _) => wait.sync(),
         }
     }
 }
 
 /// What a poll of a wait did.
-enum Polled {
+pub(crate) enum Polled {
     Again,
     To(Wait),
     Closed,
@@ -113,6 +136,9 @@ pub struct Store {
     pub selling: bool,
     #[serde(default)]
     pub sold_value: u32,
+    /// Repair's terms and its editor (`crate::repair`).
+    #[serde(default)]
+    pub repair: crate::repair::Repair,
 }
 
 /// The stock's file names (`+214E2`, DS:8B09 and DS:8B18): the seed in decimal, its first two characters `eq` (the
@@ -166,7 +192,7 @@ fn buy_box() -> ChoiceBox {
 /// formats (DS:86BD: the name, the hands, the weight, the price; DS:86DD: the name, the piece, the weight, the price).
 const WEAPONS_POPUP: u32 = 0x3BA00 + 0x4F61;
 /// The selling list's picture (DS:4FB1, `newpop.img`, `+17074`'s kind 0Bh).
-const SELL_POPUP: u32 = 0x3BA00 + 0x4FB1;
+pub(crate) const SELL_POPUP: u32 = 0x3BA00 + 0x4FB1;
 const ARMOUR_POPUP: u32 = 0x3BA00 + 0x4F6C;
 const WEAPONS_ROW: u32 = 0x3BA00 + 0x86BD;
 const ARMOUR_ROW: u32 = 0x3BA00 + 0x86DD;
@@ -296,7 +322,7 @@ fn holiday_price(price: u32, holiday: u16, weapons: bool) -> u32 {
 }
 
 /// The list's rows' height: DS:102E's font's (the interface's, which `store_buy` makes current).
-fn list_row() -> u8 {
+pub(crate) fn list_row() -> u8 {
     crate::interface::Font::named(crate::interface::TEENY_FONT).byte(0)
 }
 
@@ -416,7 +442,10 @@ impl Arena {
         let entry = crate::codes::door_entry(lists, &lists.stores, lists.store_count, self.town.door);
         let seed = u32::from(u16::from_le_bytes([entry[0], entry[1]]));
         let (eq, re) = stock_names(seed, self.games.number);
-        let repairs = rrc_runtime::original::saved(&re).unwrap_or_default();
+        // +1E200: the jobs read into DS:76E3 if the file is there (else as the last store's close left them: cleared,
+        // +1E1E0).
+        let mut repairs = rrc_runtime::original::saved(&re).unwrap_or_default();
+        repairs.resize(crate::repair::JOBS_SIZE, 0);
         let kept = self.random.seed;
         // +2151A: the stock's file, if made less than a day (5A0h minutes) before; else drawn (+21419).
         let file = rrc_runtime::original::saved(&eq).ok().filter(|f| f.len() >= 4);
@@ -451,7 +480,7 @@ impl Arena {
 
     /// The sync point of a service's screen's wait.
     pub(crate) fn store_waits_at(&self) -> &'static str {
-        self.store.as_ref().map_or("choice_wait", |s| s.wait.sync())
+        self.store.as_ref().map_or("choice_wait", Store::sync)
     }
 
     /// A tick at the store's wait. True when it closed.
@@ -466,12 +495,13 @@ impl Arena {
     /// The store's screens from their wait on (as the rest's camp box): reached in the pass (`arrived`), a wait is
     /// the next tick if the hit counts; else polled, and on. True when the store closed.
     fn store_menu_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
-        let (mut polled, mut passed) = ([0u64; 5], [0u64; 5]);
+        let (mut polled, mut passed) = ([0u64; 11], [0u64; 11]);
+        let mut sync = self.store_waits_at();
         loop {
             let Some(wait) = self.store.as_ref().map(|s| s.wait) else { return true };
             let w = wait as usize;
             if arrived {
-                if self.arrives(wait.sync(), tick, polled[w], passed[w]) {
+                if self.arrives(self.store_waits_at(), tick, polled[w], passed[w]) {
                     return false;
                 }
                 passed[w] += 1;
@@ -499,7 +529,30 @@ impl Arena {
                     None => Polled::Again,
                     Some(button) => self.deal_answered(tick, button),
                 },
+                Wait::RepairWhich => match self.row_poll(tick) {
+                    None => Polled::Again,
+                    Some(button) => self.repair_which(tick, button),
+                },
+                Wait::RepairTerms => match self.row_poll(tick) {
+                    None => Polled::Again,
+                    Some(button) => self.repair_terms_answered(tick, button),
+                },
+                Wait::RepairJobs | Wait::RepairItems | Wait::RepairCounter => match self.repair_list_poll(tick, wait) {
+                    None => Polled::Again,
+                    Some(row) if wait == Wait::RepairJobs => self.repair_job_chosen(tick, row),
+                    Some(row) if wait == Wait::RepairItems => self.repair_item_chosen(tick, row),
+                    Some(row) => self.repair_countered(tick, row),
+                },
+                Wait::RepairTyped => self.repair_typed_poll(tick),
             };
+            // An editor's wait changes its sync point as it goes (the key's, the release's): its polls counted anew.
+            let now = self.store_waits_at();
+            let still = self.store.as_ref().is_some_and(|s| s.wait == wait);
+            if wait == Wait::RepairTyped && still && now != sync {
+                polled[w] = 0;
+                passed[w] = 0;
+            }
+            sync = now;
             match next {
                 Polled::Again => {}
                 Polled::To(to) => {
@@ -513,7 +566,8 @@ impl Arena {
         }
     }
 
-    /// MENU OPTIONS answered: Esc or Exit closes the store; Buy (`store_buy`); the others not ported (closing).
+    /// MENU OPTIONS answered: Esc or Exit closes the store; Buy (`store_buy`), Sell (`store_sell`), Repair
+    /// (`store_repair`); sTeal not ported (closing).
     fn menu_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> Polled {
         match choice {
             None | Some(4) => {
@@ -522,9 +576,9 @@ impl Arena {
             }
             Some(0) => self.store_buy(tick),
             Some(1) => self.store_sell(tick),
-            Some(i) => {
-                let what = ["store_repair +1DFEC", "store_steal +21606"];
-                unported(&format!("the store's {} (ACD.EXE)", what[(i - 2).min(1)]));
+            Some(2) => self.store_repair(tick),
+            Some(_) => {
+                unported("the store's store_steal (ACD.EXE+21606)");
                 self.store_closed();
                 Polled::Closed
             }
@@ -629,11 +683,11 @@ impl Arena {
         self.drawn.push(Drawn::PictureAt(name, 0x59, 0x7F));
     }
 
-    /// `+167C8` with DS:13D3 2 (`+1689A`): the text editor (`+09EE5`) at (22h, 9Bh: DS:A872 × 8 + 93h), 30 by 10,
-    /// in the font and colour the bar's lines left (DS:102E's, C0h): its box kept, its text drawn and the buffer
-    /// copied (`+09EE9`).
-    pub(crate) fn bar_editor(&mut self, buffer: Vec<u8>, most: u16) -> crate::editor::Editor {
-        let (at, size) = ((0x22, 0x9B), (30, 10));
+    /// `+167C8` with DS:13D3 2 (`+1689A`): the text editor (`+09EE5`) at (22h, DS:A872 × 8 + 93h: the line after the
+    /// question's `lines`), 30 by 10, in the font and colour the bar's lines left (DS:102E's, C0h): its box kept, its
+    /// text drawn and the buffer copied (`+09EE9`).
+    pub(crate) fn bar_editor(&mut self, buffer: Vec<u8>, most: u16, lines: u16) -> crate::editor::Editor {
+        let (at, size) = ((0x22, lines.wrapping_mul(8).wrapping_add(0x93)), (30, 10));
         let editor = crate::editor::Editor::new(buffer, at, size, most, false);
         self.drawn.extend([
             Drawn::EditorBox { at, size, font: crate::interface::TEENY_FONT, colour: 0xC0 },
@@ -781,7 +835,7 @@ impl Arena {
     }
 
     /// Back to MENU OPTIONS (`+20DF9`: the mouse, the pointer and the screen as at the start, and its box again).
-    fn menu_again(&mut self, tick: &Tick) -> Polled {
+    pub(crate) fn menu_again(&mut self, tick: &Tick) -> Polled {
         if let Some(s) = &mut self.store {
             s.selling = false;
         }
@@ -855,7 +909,7 @@ impl Arena {
     }
 
     /// The store's list's own state and the class list's (mapped) swapped.
-    fn store_list_swapped(&mut self) {
+    pub(crate) fn store_list_swapped(&mut self) {
         if let Some(s) = &mut self.store {
             std::mem::swap(&mut self.list, &mut s.list);
         }
@@ -935,8 +989,8 @@ impl Arena {
         }
     }
 
-    /// The deal answered: YES, the item weighed (`+212A1`, `+166D9`: past the strength's limit, none), the gold
-    /// (DS:05C2) checked (too little: its message DS:198C, none) and taken, the record taken from the stock if it is
+    /// The deal answered: YES, the gold (DS:05C2) checked (`+21251`: too little, DS:198C in the bar, none), the item
+    /// weighed (`+212A1`, `+166D9`: past the strength's limit, its message, none), the gold taken, the record taken from the stock if it is
     /// magic (`+212E2`, `+21312`), the item built into the inventory's first free slot (`+20CAC`, `+20C9A`) and the
     /// inventory sorted; else none. Back to the menu.
     fn deal_answered(&mut self, tick: &Tick, button: u16) -> Polled {
@@ -957,17 +1011,15 @@ impl Arena {
         let list = if s.weapons_list { &s.weapons } else { &s.armour };
         let Some(record) = list.get(usize::from(s.chosen)).copied() else { return self.menu_again(tick) };
         let mut choice = crate::making::Choice::from_record(&record);
+        // +21251: too little gold, DS:198C in the bar (+16671).
+        if self.player.gold < s.price {
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            return self.menu_again(tick);
+        }
         // +212A1: the item's weight, its +1 word as `+20971` or `+20822` would build it; then `+166D9`.
         let built = choice.item();
         if !self.weight_taken(u16::from_le_bytes([built[1], built[2]])) {
             self.too_heavy(tick, false);
-            return self.menu_again(tick);
-        }
-        if self.player.gold < s.price {
-            unported(
-                "a message box drawn in the font and colour current then (ACD.EXE+1730C), the presentation's",
-            );
-            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
             return self.menu_again(tick);
         }
         self.player.gold -= s.price;

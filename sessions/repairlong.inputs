@@ -1,0 +1,23 @@
+# From store's tick 16 (the village's equipment store), the shortsword's condition lowered by the scenario: the keeper
+# clicked, R, Enter (the shortsword's terms, 590h), NO (the three questions, DS:7761, +17074 kind 0Bh), its second
+# row clicked twice ("Can't you wait that long?", +1E513: 589h and the editor), 100 and Enter (1 gold, 591h's terms), YES (the
+# deal: 100 days' minutes in a word, quirk repair_ready_minutes_wrap: ready in a little over nine days), a click, E
+# (the re file written with that minute). Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown r}
+660300:{keyup r}
+663000:{keydown enter}
+663300:{keyup enter}
+666000:{mouse 318 133 0}
+666500:{click 318 133}
+669000:{mouse 300 46 0}
+669500:{click 300 46}
+670500:{click 300 46}
+673000:100
+674000:{keydown enter}
+674300:{keyup enter}
+677000:{mouse 224 133 0}
+677500:{click 224 133}
+680000:{click 224 133}
+683000:{keydown e}
+683300:{keyup e}

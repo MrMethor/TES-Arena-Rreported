@@ -1,0 +1,14 @@
+# From repair's end, the clock three days and a little later by the scenario (the shortsword's job ready): the keeper
+# clicked, R ("Which job do you wish to inspect?"), OLD (the jobs' list), Enter on its line (+1E045: mended, "Your
+# Shortsword is ready.", weighed and back in the inventory, the job taken out), a click, E (no job left: the re file
+# deleted). Roadmap phase 5.
+676000:{click 320 70}
+678000:{keydown r}
+678300:{keyup r}
+681000:{mouse 318 133 0}
+681500:{click 318 133}
+684000:{keydown enter}
+684300:{keyup enter}
+687000:{click 318 133}
+690000:{keydown e}
+690300:{keyup e}

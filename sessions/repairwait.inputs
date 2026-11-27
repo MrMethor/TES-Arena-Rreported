@@ -1,0 +1,13 @@
+# From repair's end (the village's equipment store closed, its re file holding the shortsword's job, ready in three
+# days): the keeper clicked, R (a job: "Which job do you wish to inspect?" and newold.img's row), OLD (the jobs' list,
+# +1E342), Enter on its line (not ready: +1E23B, template 58Ch, the days left), a click, E. Roadmap phase 5.
+676000:{click 320 70}
+678000:{keydown r}
+678300:{keyup r}
+681000:{mouse 318 133 0}
+681500:{click 318 133}
+684000:{keydown enter}
+684300:{keyup enter}
+687000:{click 318 133}
+690000:{keydown e}
+690300:{keyup e}

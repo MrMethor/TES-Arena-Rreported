@@ -745,9 +745,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:24F4 by the material's factor, plus the enchantment's from DS:23F7 or DS:2623; +20D66's record; +2102C appended
   and sorted), the item removed (`item_remove`). In `sell` the shortsword (300 of 300, price 3) goes for 3: gold 152
   to 155.
-- `store_repair` (+1DFEC) and `store_steal` (+21606), read, not ported: repair keeps up to 5 items (the `re` file's
-  entries DS:76E3, 18h bytes: in use, the minute it is ready, the item) with its own offer screen (+1E17B: +1E5E9,
-  +1E5D4's options at DS:775B); steal rolls the chance (+16D39: the store's level, agility and luck, the class's
+- `store_repair` (+1DFEC): ported, its own section below ("Repair"). `store_steal` (+21606), read, not ported: steal
+  rolls the chance (+16D39: the store's level, agility and luck, the class's
   DS:2A3E) and gives a random stock record built (+2164C, DS:13EF 1), or the guards (+03F6E, +03EBE) and the keepers
   gone from the map (+050B9, DS:191D 1).
 - `tavern_menu` (+1D27C): DS:137F 4; MENU OPTIONS (DS:723C, letters BGSRE): Buy Drinks (+1D4C3), Get a Room
@@ -991,6 +990,41 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   pictures, the template codes in the holiday's and arrival's texts (`+2DA2A`) and the arrival text's first lines.
 - To check: `world_map`'s end sets `location_kind` 0 for any place but a dungeon, also when the map is closed
   without a journey (from the wilderness, kind 1, that would make it a town's); no session has done it yet.
+
+## Repair (2026-11-27; roadmap phase 5, `src/repair.rs`; sessions `repair`, `repairwait`, `repairback`, `repairlong`, `repairgold`, `repairfull`, `repairdear` match whole)
+
+- The jobs are DS:76E3's five entries of 18h bytes: +0 in use, +1 the minute the job is ready (a dword against
+  `game_minutes`), +5 the item's 19 bytes as it was (worn flag and all). The store's set-up reads its `re` file into
+  them if it is there (+1E200; nothing else clears them, but the close, +1E1E0, writes them back and clears them, so a
+  store without a file finds them empty); the close deletes the file when no entry is in use (+20F0F). The jobs are
+  kept in order: one taken back moves the later ones up (+1E30C).
+- With a job, "Which job do you wish to inspect?" (DS:780A) over `newold.img`'s row: NEW, OLD (the jobs' names in a
+  kind 0Bh list, +1E342, in the bar's font), CANCEL. A job not ready says how long (+1E23B: a day or more in days,
+  58Ch; more than six hours in hours, 58Dh; else 58Bh "any minute"), and a click (+167C8 with DS:13D3 0: the buttons
+  let go, polls with the pointer left in the buffer, the bar back). A ready one: mended in its entry (condition to its
+  most; category 2 in hand 0, its charges +3 from the condition's low byte), "Your %s is ready.", weighed (+166D9: too
+  heavy, its message and the job kept), a free slot (none, DS:19DE and the job kept, the weight counted all the same:
+  quirk `repair_pickup_weighed_when_full`), the item into it not worn, the job out, sorted, `yesno.img` drawn.
+- A new job: no free entry, "Sorry, I already have my hands full..." (DS:77D2); the inventory's list as selling's
+  (+2174E); an item whose condition is its most (category 2 in hand 0: its charges +3 against the most's low byte) is
+  refused (DS:77AD). The terms (+1E3F8): a price from 10, a tenth of it in gold and 10 days; below, 1 gold and the
+  price in days (quirk `repair_terms_low_words` for the quotients kept in words). The template 590h (+1E63D turns `%a`,
+  `%t`, `%i` into `+08D14`'s `%u`, `%u`, `%s`; the templates come from `+1BCB4` with DS:101C FFh: codes not filled,
+  filtered, squeezed, lines of 60), `yesno.img`'s row: YES the deal; NO three questions (DS:7761, kind 0Bh, DS:102C's
+  font): the gold typed (58Ah, then the days the price over it, 592h), the days typed (589h, the gold the price over
+  them, 591h), or not interested (594h, a click, no job); each typed text not all digits asks again with the editor
+  keeping it (quirk `repair_typed_kept_on_asking`); CANCEL none. The deal (+1E436): 593h in the bar first, then the
+  gold checked (DS:198C) and taken, the ready minute the days × 1440 in a word past now (quirk
+  `repair_ready_minutes_wrap`: from 46 days early, 8192 at once; the uesp's "cheap repairing"), the job stored and the
+  item removed (`item_remove`, a worn one's weapon type again).
+- The bar's editor sits on the line after the question (+168A9: DS:A872, the question's lines, × 8 + 93h): the
+  repair's questions have two lines, the other services' one.
+- Not ported: a job's item of a kind from 80h (+26F41, +26F59: its record made at DS:13DA; an artifact at the smith).
+  An equipped item given to repair: the job keeps the worn flag, `item_remove` and `weapon_type_set` run as the code
+  says; no session gives a worn one yet, so the uesp's report of a game left in a broken state that way (its digest
+  in `notes/sources/`) is neither confirmed nor registered.
+- The store's buying checked the weight before the gold in the port; the original checks the gold first (+21251,
+  DS:198C in the bar, +16671), then the weight (+212A1, +166D9): fixed with the repair (no session reaches either).
 
 ## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)
 

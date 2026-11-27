@@ -375,6 +375,34 @@ session = "questwhere"
 run = "7ed691ff7ab3cdb4e46a1dab8bafa25009253b05a787912805f68ecf75138598"
 
 [[ran]]
+session = "repair"
+run = "66dc2dd1710e3ead15c659dced5de866953d8ebb3766bff3e4d4ce06516cbda1"
+
+[[ran]]
+session = "repairback"
+run = "379fd7ffaac7bde1d451b4a67637ccc8e93853b50d427b657acf08eb3137693a"
+
+[[ran]]
+session = "repairdear"
+run = "d0a430a68a27b6e7093e4f169ae43b625ca1a16a1eaf5d7a6aaa0460c84fc423"
+
+[[ran]]
+session = "repairfull"
+run = "303d443b811da14734bc4982bdb8d552754bb9949153c839efaf07843026da9f"
+
+[[ran]]
+session = "repairgold"
+run = "855239c683045e4c632b3bec75a3093392fc66ff4f8e16c48c3c7bd59bc84808"
+
+[[ran]]
+session = "repairlong"
+run = "975ae42cb0e44933ae63d53b0964597e845248349ec63360afb8ef2da1b8e1fd"
+
+[[ran]]
+session = "repairwait"
+run = "c58c8d0db1edc2166e2f5a147f71e27d87465b86c172e1c16c921ced39ce856c"
+
+[[ran]]
 session = "rest"
 run = "36796ee7cca7c89adf308d40bc10aadd3209915db2f3bd806dfe961bc5ea3889"
 
@@ -1047,6 +1075,10 @@ sessions = [
     "cureall",
     "potionday",
     "vision2",
+    "repair",
+    "repairdear",
+    "repairgold",
+    "repairlong",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -1075,6 +1107,10 @@ sessions = [
     "cureall",
     "potionday",
     "vision2",
+    "repair",
+    "repairdear",
+    "repairgold",
+    "repairlong",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -1103,6 +1139,10 @@ sessions = [
     "cureall",
     "potionday",
     "vision2",
+    "repair",
+    "repairdear",
+    "repairgold",
+    "repairlong",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -1387,6 +1427,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -1456,6 +1503,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3571,6 +3625,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3647,6 +3708,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3759,6 +3827,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3871,6 +3946,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3983,6 +4065,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4095,6 +4184,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4207,6 +4303,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4319,6 +4422,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4430,6 +4540,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4498,6 +4615,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4573,6 +4697,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4648,6 +4779,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4710,8 +4848,29 @@ sessions = [
     "whereis",
     "wild",
     "wildedge",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+08D6E"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "repair",
+    "repairdear",
+    "repairgold",
+    "repairlong",
+    "repairwait",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
 
 [[suspect]]
@@ -5190,6 +5349,10 @@ sessions = [
     "questheartgive",
     "questpalace",
     "queststep",
+    "repair",
+    "repairdear",
+    "repairgold",
+    "repairlong",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (DS:1044, +14051 clears 7Dh dwords of it); this copies or scans a text in it past its first byte (the logbook's entry, +27E3A)"
 provenance = "agent"
@@ -5290,6 +5453,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -5316,6 +5486,7 @@ sessions = [
     "savetown",
     "savewild",
     "status",
+    "repairwait",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -5412,6 +5583,16 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
+    "repairwait",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -5570,6 +5751,13 @@ sessions = [
     "bless2",
     "potionday",
     "potionmerge",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -5641,6 +5829,13 @@ sessions = [
     "bless2",
     "potionday",
     "potionmerge",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -5712,6 +5907,13 @@ sessions = [
     "bless2",
     "potionday",
     "potionmerge",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -5843,6 +6045,13 @@ sessions = [
     "bless2",
     "potionday",
     "potionmerge",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6638,6 +6847,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -6720,6 +6936,13 @@ sessions = [
     "bless2",
     "potionday",
     "potionmerge",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -6791,6 +7014,13 @@ sessions = [
     "bless2",
     "potionday",
     "potionmerge",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -7281,6 +7511,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -7292,6 +7529,9 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
 sessions = [
     "identify",
     "potionmerge",
+    "repairdear",
+    "repairgold",
+    "repairlong",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte: Detect Magic's price text formatted there (+1C4D8) and read by the bar's text (+16794)"
 provenance = "agent"
@@ -7303,6 +7543,9 @@ what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
 sessions = [
     "identify",
     "potionmerge",
+    "repairdear",
+    "repairgold",
+    "repairlong",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte: Detect Magic's price text formatted there (+1C4D8) and read by the bar's text (+16794)"
 provenance = "agent"
@@ -7329,6 +7572,18 @@ sessions = [
     "live-20261119-0020",
     "live-20261119-1236",
     "cell",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+177EC"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "repairback",
+    "repairfull",
+    "repairwait",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -7491,6 +7746,65 @@ verdict = "not a bug: +1D935 steps over a drink's row to its NUL inside the 500-
 provenance = "agent"
 
 [[suspect]]
+at = "ACD.EXE+1E64C"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "repair",
+    "repairdear",
+    "repairgold",
+    "repairlong",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+1E655"
+kind = "past"
+what = "creature_data_segment (ACD.EXE+3CA42, 2 bytes): offsets -2 -1"
+sessions = [
+    "repair",
+    "repair",
+    "repairdear",
+    "repairdear",
+    "repairgold",
+    "repairgold",
+    "repairlong",
+    "repairlong",
+]
+verdict = "changes nothing: +1E63D scans its template's text in DS:1044 back from its end to a zero and goes on before the buffer (DS:1043 and DS:1042, creature_data_segment's word, to DS:1040's zero); a byte there would count only as a percent sign before the text's first letter being a, t or i, and the repair's templates begin with a capital"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+1E65A"
+kind = "past"
+what = "creature_data_segment (ACD.EXE+3CA42, 2 bytes): offsets -2 -1"
+sessions = [
+    "repair",
+    "repair",
+    "repairdear",
+    "repairdear",
+    "repairgold",
+    "repairgold",
+    "repairlong",
+    "repairlong",
+]
+verdict = "changes nothing: +1E63D scans its template's text in DS:1044 back from its end to a zero and goes on before the buffer (DS:1043 and DS:1042, creature_data_segment's word, to DS:1040's zero); a byte there would count only as a percent sign before the text's first letter being a, t or i, and the repair's templates begin with a capital"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+213F2"
+kind = "past"
+what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
+sessions = [
+    "repairback",
+    "repairfull",
+    "repairwait",
+]
+verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
+provenance = "agent"
+
+[[suspect]]
 at = "ACD.EXE+22DED"
 kind = "past"
 what = "view_flat_look (ACD.EXE+491EC, 1 byte): offsets -2 -1 1 2"
@@ -7531,6 +7845,13 @@ sessions = [
     "potionday",
     "potionmerge",
     "vision2",
+    "repair",
+    "repairback",
+    "repairdear",
+    "repairfull",
+    "repairgold",
+    "repairlong",
+    "repairwait",
 ]
 verdict = "not a bug: +22DBB copies DS:D7DE's 1Ch-byte record whole to picked (DS:3D96); view_flat_look names only its +0Eh: the record's other bytes"
 provenance = "agent"

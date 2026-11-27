@@ -373,6 +373,39 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +0C29E to +0C2B5; rrc watch shop actors --tick 11: +0C2AE writes 1658"
 
 [[quirk]]
+name = "repair_pickup_weighed_when_full"
+at = "ACD.EXE+1E0BB"
+what = "a repair taken back weighs the item on (+166D9 sets encumbrance by the load with it) before looking for a free slot (+177F5): with the inventory full the item stays at the smith, yet the walk is slowed as if it were carried, until the next item weighed"
+fix = "encumbrance as it was when the item isn't taken"
+shown = "repairfull tick 16: player.record.encumbrance"
+provenance = "agent"
+
+[[quirk]]
+name = "repair_ready_minutes_wrap"
+at = "ACD.EXE+1E45F"
+what = "the repair's deal (+1E436) makes the job's ready minute as the days times 1440 by mul bx and keeps its low word (and eax,FFFFh): from 46 days the job is ready early (8192 days at once), so a long wait typed comes back cheap and soon"
+fix = "the days' minutes whole"
+shown = "repairlong tick 38: the files (RE61.64)"
+provenance = "agent"
+evidence = "uesp-glitches: 8192 days at a blacksmith's makes the repair immediate"
+
+[[quirk]]
+name = "repair_terms_low_words"
+at = "ACD.EXE+1E3F8"
+what = "the repair's terms keep a quotient's low word in a word: a tenth of the price as the gold (+1E410), the price over the gold typed as the days (+1E4DA), the price over the days typed as the gold (+1E56D; 0 made 1): an item worth 65536 times what was typed or more gets the low word's terms"
+fix = "each quotient held at FFFFh"
+shown = "repairdear tick 20: the screen"
+provenance = "agent"
+
+[[quirk]]
+name = "repair_typed_kept_on_asking"
+at = "ACD.EXE+1E4B7"
+what = "the repair's gold or days typed not all digits (+1619C) asks again from +1E48A or +1E51D, past the emptying of DS:76DE: the editor starts with the text that was refused, so what is typed next goes in front of it"
+fix = "the editor empty when asked again"
+shown = "repairgold tick 20: the screen"
+provenance = "agent"
+
+[[quirk]]
 name = "resist_last_spell_level"
 at = "ACD.EXE+2D8A9"
 what = "Spell Shield, 400h and Mirror use DS:1292, the last spell's effects' or begun spell's level, not this one's"

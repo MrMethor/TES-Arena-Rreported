@@ -531,7 +531,7 @@ impl Arena {
         let text = crate::status::sprintf(&Arena::ds_text(0x71BF), &[crate::status::Arg::S(name)]);
         self.bar_lines(&text);
         crate::editor::empty_key_queue(tick);
-        let editor = self.bar_editor(vec![0; 4], 2);
+        let editor = self.bar_editor(vec![0; 4], 2, 1);
         if let Some(g) = &mut self.guild {
             g.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
         }

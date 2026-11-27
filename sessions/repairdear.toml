@@ -1,0 +1,28 @@
+description = "A repair's terms for an item worth 70000 countered by 1 gold: the days in a word (roadmap phase 5)"
+inputs = "repairdear.inputs"
+seconds = 683.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "959a00a5ea494156efdee76cf5d9e93ae0fa466bcc0e7757509c4028f7556b2c"
+run = "d0a430a68a27b6e7093e4f169ae43b625ca1a16a1eaf5d7a6aaa0460c84fc423"
+ticks = 34
+clockwork = "0.1.0"
+memory = "d3182f5ef093e099994b612b001dabc07f9dad10331a3e8871506a2f7ead6d3c"
+identity = "34d436f187d5462b83e2d77207e02ddc32923541208771e95e08f5671e854d27"
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].condition"
+note = "a scenario: the shortsword worn down to 200 of its 300"
+value = 200
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].price"
+note = "a scenario: the shortsword worth 70000"
+value = 70000

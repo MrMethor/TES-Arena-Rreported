@@ -1,0 +1,21 @@
+# From store's tick 16 (the village's equipment store), the shortsword worn and worth 70000 by the scenario: the keeper
+# clicked, R, Enter (7000 gold and 10 days), NO, the first row clicked twice ("Can't you afford it?"), 1 and Enter
+# (the days the price over 1 gold: 70000 in a word, 4464, quirk repair_terms_low_words; 592h's terms), CANCEL, E.
+# Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown r}
+660300:{keyup r}
+663000:{keydown enter}
+663300:{keyup enter}
+666000:{mouse 318 133 0}
+666500:{click 318 133}
+669000:{mouse 300 37 0}
+669500:{click 300 37}
+670500:{click 300 37}
+673000:1
+674000:{keydown enter}
+674300:{keyup enter}
+677000:{mouse 400 133 0}
+677500:{click 400 133}
+680000:{keydown e}
+680300:{keyup e}

@@ -1,0 +1,22 @@
+description = "A repair's terms countered by the gold typed, after a text refused, then cancelled (roadmap phase 5)"
+inputs = "repairgold.inputs"
+seconds = 688.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "1e31c590e3e2e9540dd3fdf0ced2c755c318d074e6485e6a837f34f071198b85"
+run = "855239c683045e4c632b3bec75a3093392fc66ff4f8e16c48c3c7bd59bc84808"
+ticks = 41
+clockwork = "0.1.0"
+memory = "99232e6aafa00b9c8d6b7a1a453cc9460947eef513d6715563a7f8a44b1a886d"
+identity = "2b6c80005d9211cc033bd54c5b8e931e27cb2638db1575e8aca0e2f96b7c997c"
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].condition"
+note = "a scenario: the shortsword worn down to 200 of its 300"
+value = 200

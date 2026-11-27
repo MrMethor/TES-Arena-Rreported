@@ -1,0 +1,16 @@
+description = "A repair job looked at before it is ready: the days left (roadmap phase 5)"
+inputs = "repairwait.inputs"
+seconds = 693.0
+
+[from]
+session = "repair"
+tick = 21
+cycle = 5397502804
+
+[trace]
+hash = "1e5142bb6d3437bd36ff1646825a131aa54bf118887c8a35930365803ea54868"
+run = "c58c8d0db1edc2166e2f5a147f71e27d87465b86c172e1c16c921ced39ce856c"
+ticks = 27
+clockwork = "0.1.0"
+memory = "fb601aa077f9cafe17439dd447061e3d6628bf68237c484414421cd16f30f0dd"
+identity = "4dc670d6942a4d607db63c19562332322d373cd76eb424eefc81a6799eb0615b"

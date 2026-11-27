@@ -137,12 +137,21 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `drinks_beer_listed_again`, `cure_all_priced_by_row`, `cure_all_counter_clobbered` (72 in all). `rrc suspects` looked
   through every session (no new findings); `--fix` tried on the sessions that reach each unshown switch: ten shown, 32
   left (each wants its bug's condition: `drinks_beer_listed_again` a tavern whose seed draws Beer, in another town).
+- Then (2026-11-27, a third cloud session): the store's Repair (`+1DFEC`, `src/repair.rs`, `notes/systems.md`
+  "Repair"): new jobs, their terms and the three counter questions with the gold or the days typed, a job not ready,
+  one taken back, the inventory full; seven sessions (`repair`, `repairwait`, `repairback`, `repairlong`,
+  `repairgold`, `repairfull`, `repairdear`; 124 in the scope), all matching whole, files included. Four bugs
+  registered and each shown by a session: `repair_ready_minutes_wrap` (the days' minutes in a word: the uesp's cheap
+  repairing), `repair_terms_low_words`, `repair_typed_kept_on_asking`, `repair_pickup_weighed_when_full` (75 in
+  all, 46 shown).
+  On the way: the bar's editor sits on the line after its question (`bar_editor` takes the lines), and the store's
+  buying checks the gold before the weight as the original does (+21251).
 - Next: the work list's two (`rrc work`): the digital driver's load (`+2FD54`: AIL's digital driver itself, as the
   music driver was ported) and the provinces' map scrolled in (`+17498`: which of its 214 steps the display showed
-  depends on the original's timing). Then the services left (sneaking `+1D5D9` into the crime system, the store's
-  Repair `+1DFEC` with its items left at DS:76E3, the guild's Spellmaker `+1C14D` and Steal), the 32 switches, and the
-  roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's 16 KB with 15h
-  after the box (what reads it).
+  depends on the original's timing). Then the services left (sneaking `+1D5D9` into the crime system, the store's and
+  the guild's Steal `+21606`, the guild's Spellmaker `+1C14D`; a job's artifact at the smith, `+26F41`), the unshown
+  switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
+  16 KB with 15h after the box (what reads it).
 - `rrc peek` reads a plain SEG:OFF in the analysis's frame (the image at 1000h): a run's own segment address is
   `@SEG:OFF` (D220); the image itself sits at MEM+01180 in Clockwork's runs.
 - The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is

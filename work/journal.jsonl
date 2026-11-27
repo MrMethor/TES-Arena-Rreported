@@ -2006,3 +2006,235 @@
 {"t":1795807216,"cmd":"compare","args":["vision2","--transplant","1","--fix","first_vision_part_level_one"],"ok":false,"sourced":3}
 {"t":1795807281,"cmd":"suspects","args":["vision2"],"ok":true}
 {"t":1795807315,"cmd":"work","args":["--run"],"ok":true}
+{"t":1795807352,"cmd":"show","args":["DS:780A","--texts","1"],"ok":true}
+{"t":1795807352,"cmd":"show","args":["DS:782C","--texts","1"],"ok":true}
+{"t":1795807352,"cmd":"show","args":["DS:1346","--texts","1"],"ok":true}
+{"t":1795807352,"cmd":"show","args":["ACD.EXE+1E225","--asm"],"ok":true}
+{"t":1795807352,"cmd":"show","args":["ACD.EXE+1E23B","--asm"],"ok":true}
+{"t":1795807352,"cmd":"show","args":["ACD.EXE+1E342","--asm"],"ok":true}
+{"t":1795807362,"cmd":"show","args":["ACD.EXE+1DFEC","--asm"],"ok":true,"sourced":3}
+{"t":1795807374,"cmd":"show","args":["ACD.EXE+1E17B","--asm"],"ok":true}
+{"t":1795807374,"cmd":"show","args":["ACD.EXE+1E393","--asm"],"ok":true}
+{"t":1795807374,"cmd":"show","args":["ACD.EXE+1E3A8","--asm"],"ok":true}
+{"t":1795807374,"cmd":"show","args":["ACD.EXE+1E3BF","--asm"],"ok":true}
+{"t":1795807375,"cmd":"show","args":["ACD.EXE+1E30C","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["ACD.EXE+1E3F8","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["ACD.EXE+1E3E7","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["ACD.EXE+1E63D","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["ACD.EXE+1E5E9","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["ACD.EXE+1E5D4","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["ACD.EXE+1E436","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["ACD.EXE+1E5A1","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["ACD.EXE+1E2B1","--asm"],"ok":true}
+{"t":1795807386,"cmd":"show","args":["DS:775B","--bytes","8"],"ok":true}
+{"t":1795807409,"cmd":"show","args":["DS:7761","--texts","3"],"ok":true}
+{"t":1795807409,"cmd":"show","args":["ACD.EXE+1E480","--asm"],"ok":true}
+{"t":1795807409,"cmd":"show","args":["ACD.EXE+1E513","--asm"],"ok":true}
+{"t":1795807409,"cmd":"show","args":["ACD.EXE+1E5B7","--asm"],"ok":true}
+{"t":1795807446,"cmd":"show","args":["DS:132F","--texts","1"],"ok":true}
+{"t":1795807446,"cmd":"show","args":["DS:1346","--texts","1"],"ok":true}
+{"t":1795807540,"cmd":"show","args":["--help"],"ok":false}
+{"t":1795807546,"cmd":"show","args":["ACD.EXE+1DFEC","--listing"],"ok":true,"sourced":3}
+{"t":1795807553,"cmd":"show","args":["ACD.EXE+1DFEC","--listing"],"ok":true,"sourced":3}
+{"t":1795807553,"cmd":"show","args":["ACD.EXE+1E17B","--listing"],"ok":true}
+{"t":1795807554,"cmd":"show","args":["ACD.EXE+1E225","--listing"],"ok":true}
+{"t":1795807554,"cmd":"show","args":["ACD.EXE+1E23B","--listing"],"ok":true}
+{"t":1795807554,"cmd":"show","args":["ACD.EXE+1E30C","--listing"],"ok":true}
+{"t":1795807554,"cmd":"show","args":["ACD.EXE+1E342","--listing"],"ok":true}
+{"t":1795807554,"cmd":"show","args":["ACD.EXE+1E393","--listing"],"ok":true}
+{"t":1795807554,"cmd":"show","args":["ACD.EXE+1E3A8","--listing"],"ok":true}
+{"t":1795807554,"cmd":"show","args":["ACD.EXE+1E3BF","--listing"],"ok":true}
+{"t":1795807559,"cmd":"show","args":["ACD.EXE+1E17B","--listing"],"ok":true}
+{"t":1795807559,"cmd":"show","args":["ACD.EXE+1E225","--listing"],"ok":true}
+{"t":1795807559,"cmd":"show","args":["ACD.EXE+1E342","--listing"],"ok":true}
+{"t":1795807559,"cmd":"show","args":["ACD.EXE+1E2D2","--listing"],"ok":true}
+{"t":1795807584,"cmd":"show","args":["ACD.EXE+177F5","--listing"],"ok":true}
+{"t":1795807585,"cmd":"show","args":["ACD.EXE+26F41","--listing"],"ok":true}
+{"t":1795807585,"cmd":"show","args":["ACD.EXE+26F59","--listing"],"ok":true}
+{"t":1795807585,"cmd":"show","args":["ACD.EXE+177E5","--listing"],"ok":true}
+{"t":1795807610,"cmd":"peek","args":["store","--tick","16","3BA0:0212","--len","190"],"ok":true}
+{"t":1795807625,"cmd":"peek","args":["store","--tick","16","ACD.EXE+3BC12","--len","190"],"ok":true}
+{"t":1795807712,"cmd":"show","args":["ACD.EXE+2174E","--listing"],"ok":true}
+{"t":1795807712,"cmd":"show","args":["ACD.EXE+20F1B","--listing"],"ok":true,"sourced":3}
+{"t":1795807735,"cmd":"show","args":["ACD.EXE+1E480","--listing"],"ok":true}
+{"t":1795807735,"cmd":"show","args":["ACD.EXE+1E513","--listing"],"ok":true}
+{"t":1795807735,"cmd":"show","args":["ACD.EXE+1E5B7","--listing"],"ok":true}
+{"t":1795807735,"cmd":"show","args":["DS:7761","--texts","3"],"ok":true}
+{"t":1795807735,"cmd":"show","args":["DS:775B","--bytes","6"],"ok":true}
+{"t":1795807748,"cmd":"show","args":["DS:780A","--texts","1"],"ok":true}
+{"t":1795807748,"cmd":"show","args":["DS:782C","--texts","1"],"ok":true}
+{"t":1795807748,"cmd":"show","args":["DS:77AD","--texts","1"],"ok":true}
+{"t":1795807748,"cmd":"show","args":["DS:77D2","--texts","1"],"ok":true}
+{"t":1795807748,"cmd":"show","args":["DS:198C","--texts","1"],"ok":true}
+{"t":1795807748,"cmd":"show","args":["DS:19DE","--texts","1"],"ok":true}
+{"t":1795807780,"cmd":"show","args":["ACD.EXE+167C8","--listing"],"ok":true}
+{"t":1795807783,"cmd":"show","args":["ACD.EXE+167C8","--listing"],"ok":true}
+{"t":1795807802,"cmd":"show","args":["ACD.EXE+16671","--listing"],"ok":true}
+{"t":1795807846,"cmd":"show","args":["ACD.EXE+212A1","--listing"],"ok":true}
+{"t":1795807851,"cmd":"show","args":["ACD.EXE+21203","--listing"],"ok":true}
+{"t":1795807851,"cmd":"show","args":["ACD.EXE+21203","--listing"],"ok":true}
+{"t":1795807854,"cmd":"show","args":["ACD.EXE+21203","--listing"],"ok":true}
+{"t":1795807862,"cmd":"show","args":["ACD.EXE+166D9","--listing"],"ok":true}
+{"t":1795807899,"cmd":"show","args":["ACD.EXE+17900","--listing"],"ok":true}
+{"t":1795807899,"cmd":"show","args":["ACD.EXE+17941","--listing"],"ok":true}
+{"t":1795807899,"cmd":"show","args":["ACD.EXE+178CC","--listing"],"ok":true}
+{"t":1795807927,"cmd":"show","args":["ACD.EXE+21343","--listing"],"ok":true}
+{"t":1795807927,"cmd":"show","args":["ACD.EXE+21343","--listing"],"ok":true}
+{"t":1795807931,"cmd":"show","args":["ACD.EXE+1E200","--listing"],"ok":true}
+{"t":1795807931,"cmd":"show","args":["ACD.EXE+20E66","--listing"],"ok":true}
+{"t":1795807956,"cmd":"show","args":["DS:76E3"],"ok":true}
+{"t":1795808007,"cmd":"show","args":["ACD.EXE+1E1E0","--asm"],"ok":true}
+{"t":1795808014,"cmd":"show","args":["ACD.EXE+20E66","--listing"],"ok":true}
+{"t":1795808051,"cmd":"show","args":["ACD.EXE+17070","--asm"],"ok":true}
+{"t":1795808051,"cmd":"show","args":["ACD.EXE+1E5D4","--asm"],"ok":true}
+{"t":1795808418,"cmd":"show","args":["ACD.EXE+19C40","--asm"],"ok":true}
+{"t":1795808425,"cmd":"show","args":["ACD.EXE+19C89","--asm"],"ok":true}
+{"t":1795808425,"cmd":"show","args":["ACD.EXE+19F1E","--asm"],"ok":true}
+{"t":1795808480,"cmd":"quirk","args":["repair_ready_minutes_wrap","--at","ACD.EXE+1E45F","--what","the repair's deal (+1E436) makes the job's ready minute as the days times 1440 by mul bx and keeps its low word (and eax,FFFFh): from 46 days the job is ready early (8192 days at once), so a long wait typed comes back cheap and soon","--fix","the days' minutes whole","--evidence","uesp-glitches: 8192 days at a blacksmith's makes the repair immediate"],"ok":true}
+{"t":1795808480,"cmd":"quirk","args":["repair_terms_low_words","--at","ACD.EXE+1E3F8","--what","the repair's terms keep a quotient's low word in a word: a tenth of the price as the gold (+1E410), the price over the gold typed as the days (+1E4DA), the price over the days typed as the gold (+1E56D; 0 made 1): an item worth 65536 times what was typed or more gets the low word's terms","--fix","each quotient held at FFFFh"],"ok":true}
+{"t":1795808480,"cmd":"quirk","args":["repair_typed_kept_on_asking","--at","ACD.EXE+1E4B7","--what","the repair's gold or days typed not all digits (+1619C) asks again from +1E48A or +1E51D, past the emptying of DS:76DE: the editor starts with the text that was refused, so what is typed next goes in front of it","--fix","the editor empty when asked again"],"ok":true}
+{"t":1795808480,"cmd":"quirk","args":["repair_pickup_weighed_when_full","--at","ACD.EXE+1E0BB","--what","a repair taken back weighs the item on (+166D9 sets encumbrance by the load with it) before looking for a free slot (+177F5): with the inventory full the item stays at the smith, yet the walk is slowed as if it were carried, until the next item weighed","--fix","encumbrance as it was when the item isn't taken"],"ok":true}
+{"t":1795808487,"cmd":"session","args":["add","repair","--seconds","675","--from","store","--tick","16","--inputs","sessions/repair.inputs"],"ok":true}
+{"t":1795808487,"cmd":"session","args":["edit","repair","1","player_record.items[0].condition","200","--note","a scenario: the dagger worn down to 200 of its 300"],"ok":true}
+{"t":1795808487,"cmd":"session","args":["set","repair","--description","A repair job left at the village's equipment store: the dagger's terms taken (roadmap phase 5)"],"ok":true}
+{"t":1795808494,"cmd":"record","args":["repair"],"ok":true}
+{"t":1795808499,"cmd":"frame","args":["repair","--tick","8","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repair-8.png"],"ok":true}
+{"t":1795808499,"cmd":"frame","args":["repair","--tick","12","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repair-12.png"],"ok":true}
+{"t":1795808499,"cmd":"frame","args":["repair","--tick","15","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repair-15.png"],"ok":true}
+{"t":1795808499,"cmd":"frame","args":["repair","--tick","18","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repair-18.png"],"ok":true}
+{"t":1795808499,"cmd":"frame","args":["repair","--tick","21","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repair-21.png"],"ok":true}
+{"t":1795808499,"cmd":"trace","args":["repair"],"ok":true}
+{"t":1795808511,"cmd":"frame","args":["repair","--tick","2","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/r-2.png"],"ok":true}
+{"t":1795808511,"cmd":"frame","args":["repair","--tick","3","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/r-3.png"],"ok":true}
+{"t":1795808511,"cmd":"frame","args":["repair","--tick","4","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/r-4.png"],"ok":true}
+{"t":1795808511,"cmd":"frame","args":["repair","--tick","5","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/r-5.png"],"ok":true}
+{"t":1795808511,"cmd":"frame","args":["repair","--tick","6","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/r-6.png"],"ok":true}
+{"t":1795808511,"cmd":"frame","args":["repair","--tick","7","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/r-7.png"],"ok":true}
+{"t":1795808511,"cmd":"frame","args":["repair","--tick","8","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/r-8.png"],"ok":true}
+{"t":1795808511,"cmd":"frame","args":["repair","--tick","9","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/r-9.png"],"ok":true}
+{"t":1795808515,"cmd":"compare","args":["repair"],"ok":false}
+{"t":1795808543,"cmd":"compare","args":["repair","--transplant","1"],"ok":true,"session":"repair","end":"match"}
+{"t":1795808552,"cmd":"peek","args":["repair","--tick","21","game_minutes"],"ok":true}
+{"t":1795808564,"cmd":"session","args":["add","repairwait","--seconds","693","--from","repair","--tick","21","--inputs","sessions/repairwait.inputs"],"ok":true}
+{"t":1795808564,"cmd":"session","args":["set","repairwait","--description","A repair job looked at before it is ready: the days left (roadmap phase 5)"],"ok":true}
+{"t":1795808564,"cmd":"session","args":["add","repairback","--seconds","693","--from","repair","--tick","21","--inputs","sessions/repairback.inputs"],"ok":true}
+{"t":1795808564,"cmd":"session","args":["edit","repairback","1","game_minutes","350800","--note","a scenario: three days and a little later, the shortsword's job ready"],"ok":true}
+{"t":1795808564,"cmd":"session","args":["set","repairback","--description","A repaired item taken back from the village's equipment store (roadmap phase 5)"],"ok":true}
+{"t":1795808570,"cmd":"record","args":["repairwait"],"ok":true}
+{"t":1795808574,"cmd":"record","args":["repairback"],"ok":true}
+{"t":1795808579,"cmd":"compare","args":["repairwait","--transplant","1"],"ok":true,"session":"repairwait","end":"match"}
+{"t":1795808582,"cmd":"compare","args":["repairback","--transplant","1"],"ok":true,"session":"repairback","end":"match"}
+{"t":1795808586,"cmd":"trace","args":["repairwait"],"ok":true}
+{"t":1795808586,"cmd":"frame","args":["repairwait","--tick","12","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repairwait-12.png"],"ok":true}
+{"t":1795808586,"cmd":"frame","args":["repairwait","--tick","13","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repairwait-13.png"],"ok":true}
+{"t":1795808586,"cmd":"frame","args":["repairwait","--tick","14","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repairwait-14.png"],"ok":true}
+{"t":1795808587,"cmd":"frame","args":["repairwait","--tick","15","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repairwait-15.png"],"ok":true}
+{"t":1795808587,"cmd":"frame","args":["repairback","--tick","12","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repairback-12.png"],"ok":true}
+{"t":1795808587,"cmd":"frame","args":["repairback","--tick","13","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repairback-13.png"],"ok":true}
+{"t":1795808587,"cmd":"frame","args":["repairback","--tick","14","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repairback-14.png"],"ok":true}
+{"t":1795808587,"cmd":"frame","args":["repairback","--tick","15","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/repairback-15.png"],"ok":true}
+{"t":1795818665,"cmd":"files","args":["repairback"],"ok":true}
+{"t":1795818670,"cmd":"files","args":["repairwait"],"ok":true}
+{"t":1795818670,"cmd":"peek","args":["repairback","--tick","27","player_record.items[0]"],"ok":false}
+{"t":1795818684,"cmd":"session","args":["add","repairlong","--seconds","686","--from","store","--tick","16","--inputs","sessions/repairlong.inputs"],"ok":true}
+{"t":1795818684,"cmd":"session","args":["edit","repairlong","1","player_record.items[0].condition","200","--note","a scenario: the dagger worn down to 200 of its 300"],"ok":true}
+{"t":1795818684,"cmd":"session","args":["set","repairlong","--description","A repair's terms countered: a wait of 100 days typed, its minutes kept in a word (roadmap phase 5)"],"ok":true}
+{"t":1795818696,"cmd":"record","args":["repairlong"],"ok":true}
+{"t":1795818708,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":false,"session":"repairlong","end":"tick 16: actors[15].angle","sourced":1}
+{"t":1795818715,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":false,"session":"repairlong","end":"tick 16: actors[15].angle","sourced":1}
+{"t":1795818715,"cmd":"trace","args":["repairlong"],"ok":true}
+{"t":1795818721,"cmd":"frame","args":["repairlong","--tick","9","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/rl-9.png"],"ok":true}
+{"t":1795818721,"cmd":"frame","args":["repairlong","--tick","10","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/rl-10.png"],"ok":true}
+{"t":1795818721,"cmd":"frame","args":["repairlong","--tick","11","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/rl-11.png"],"ok":true}
+{"t":1795818721,"cmd":"frame","args":["repairlong","--tick","12","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/rl-12.png"],"ok":true}
+{"t":1795818721,"cmd":"frame","args":["repairlong","--tick","13","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/rl-13.png"],"ok":true}
+{"t":1795818721,"cmd":"frame","args":["repairlong","--tick","14","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/rl-14.png"],"ok":true}
+{"t":1795818721,"cmd":"frame","args":["repairlong","--tick","15","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/rl-15.png"],"ok":true}
+{"t":1795818721,"cmd":"frame","args":["repairlong","--tick","16","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/rl-16.png"],"ok":true}
+{"t":1795818757,"cmd":"record","args":["repairlong"],"ok":true}
+{"t":1795818757,"cmd":"trace","args":["repairlong"],"ok":true}
+{"t":1795818764,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":false,"session":"repairlong","end":"tick 16: the screen","sourced":1}
+{"t":1795818778,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":false,"session":"repairlong","end":"tick 16: the screen","sourced":1}
+{"t":1795818834,"cmd":"trace","args":["potion"],"ok":true}
+{"t":1795818878,"cmd":"compare","args":["repairlong","--transplant","1","--to","17"],"ok":false,"session":"repairlong","end":"tick 16: the screen","stuck":true,"sourced":4}
+{"t":1795818915,"cmd":"compare","args":["repairlong","--transplant","1","--to","17"],"ok":false,"session":"repairlong","end":"tick 16: the screen","sourced":4}
+{"t":1795818985,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":true,"session":"repairlong","end":"match"}
+{"t":1795818996,"cmd":"compare","args":["repairlong","--transplant","1","--fix","repair_ready_minutes_wrap"],"ok":false,"session":"repairlong","end":"tick 38: the files"}
+{"t":1795819017,"cmd":"session","args":["add","repairgold","--seconds","688","--from","store","--tick","16","--inputs","sessions/repairgold.inputs"],"ok":true}
+{"t":1795819017,"cmd":"session","args":["edit","repairgold","1","player_record.items[0].condition","200","--note","a scenario: the dagger worn down to 200 of its 300"],"ok":true}
+{"t":1795819017,"cmd":"session","args":["set","repairgold","--description","A repair's terms countered by the gold typed, after a text refused, then cancelled (roadmap phase 5)"],"ok":true}
+{"t":1795819029,"cmd":"record","args":["repairgold"],"ok":true}
+{"t":1795819029,"cmd":"trace","args":["repairgold"],"ok":true}
+{"t":1795819065,"cmd":"compare","args":["repairgold","--transplant","1"],"ok":true,"session":"repairgold","end":"match"}
+{"t":1795819077,"cmd":"compare","args":["repairgold","--transplant","1","--fix","repair_typed_kept_on_asking"],"ok":false}
+{"t":1795819096,"cmd":"peek","args":["repair","--tick","21","player_record.attributes","player_record.encumbrance"],"ok":false}
+{"t":1795819100,"cmd":"peek","args":["repair","--tick","21","player_record"],"ok":true}
+{"t":1795819104,"cmd":"peek","args":["repair","--tick","21","ACD.EXE+3BBCD","--len","8"],"ok":true}
+{"t":1795819105,"cmd":"peek","args":["repair","--tick","21","ACD.EXE+3BFBD","--len","1"],"ok":true}
+{"t":1795819125,"cmd":"session","args":["add","repairfull","--seconds","695","--from","repair","--tick","21","--inputs","sessions/repairfull.inputs"],"ok":true}
+{"t":1795819125,"cmd":"session","args":["edit","repairfull","1","game_minutes","350800","--note","a scenario: three days and a little later, the shortsword's job ready"],"ok":true}
+{"t":1795819125,"cmd":"session","args":["set","repairfull","--description","A repair taken back with the inventory full: weighed, not taken (roadmap phase 5)"],"ok":true}
+{"t":1795819131,"cmd":"record","args":["repairfull"],"ok":true}
+{"t":1795819160,"cmd":"compare","args":["repairfull","--transplant","1"],"ok":true,"session":"repairfull","end":"match"}
+{"t":1795819163,"cmd":"peek","args":["repairfull","--tick","27","ACD.EXE+3BFBD","--len","1"],"ok":true}
+{"t":1795819169,"cmd":"compare","args":["repairfull","--transplant","1","--fix","repair_pickup_weighed_when_full"],"ok":false,"sourced":3}
+{"t":1795819179,"cmd":"session","args":["add","repairdear","--seconds","683","--from","store","--tick","16","--inputs","sessions/repairdear.inputs"],"ok":true}
+{"t":1795819179,"cmd":"session","args":["edit","repairdear","1","player_record.items[0].condition","200","--note","a scenario: the dagger worn down to 200 of its 300"],"ok":true}
+{"t":1795819179,"cmd":"session","args":["edit","repairdear","1","player_record.items[0].price","70000","--note","a scenario: the dagger worth 70000"],"ok":true}
+{"t":1795819179,"cmd":"session","args":["set","repairdear","--description","A repair's terms for an item worth 70000 countered by 1 gold: the days in a word (roadmap phase 5)"],"ok":true}
+{"t":1795819187,"cmd":"record","args":["repairdear"],"ok":true}
+{"t":1795819218,"cmd":"compare","args":["repairdear","--transplant","1"],"ok":true,"session":"repairdear","end":"match"}
+{"t":1795819228,"cmd":"compare","args":["repairdear","--transplant","1","--fix","repair_terms_low_words"],"ok":false}
+{"t":1795819232,"cmd":"scope","args":["repair","repairwait","repairback","repairlong","repairgold","repairfull","repairdear"],"ok":true}
+{"t":1795819370,"cmd":"show","args":["ACD.EXE+21606","--listing"],"ok":true,"sourced":3}
+{"t":1795819373,"cmd":"show","args":["ACD.EXE+16D39","--listing"],"ok":true}
+{"t":1795819373,"cmd":"show","args":["ACD.EXE+2164C","--listing"],"ok":true}
+{"t":1795819373,"cmd":"show","args":["ACD.EXE+03F6E","--listing"],"ok":true}
+{"t":1795819373,"cmd":"show","args":["ACD.EXE+03EBE","--listing"],"ok":true}
+{"t":1795819395,"cmd":"show","args":["ACD.EXE+15BF5","--listing"],"ok":true}
+{"t":1795819398,"cmd":"show","args":["ACD.EXE+15BF9","--asm"],"ok":true}
+{"t":1795819405,"cmd":"show","args":["ACD.EXE+216F6","--asm"],"ok":true}
+{"t":1795819405,"cmd":"show","args":["ACD.EXE+20971","--asm"],"ok":true}
+{"t":1795819405,"cmd":"show","args":["DS:20FA","--texts","1"],"ok":true}
+{"t":1795819431,"cmd":"show","args":["ACD.EXE+16E97","--asm"],"ok":true}
+{"t":1795819431,"cmd":"show","args":["ACD.EXE+16EAE","--asm"],"ok":true}
+{"t":1795819440,"cmd":"show","args":["ACD.EXE+20DCE","--listing"],"ok":true,"sourced":3}
+{"t":1795819450,"cmd":"show","args":["ACD.EXE+15C2E","--asm"],"ok":true}
+{"t":1795819450,"cmd":"show","args":["ACD.EXE+1730C","--asm"],"ok":true}
+{"t":1795819456,"cmd":"show","args":["ACD.EXE+05C86","--asm"],"ok":true}
+{"t":1795819459,"cmd":"show","args":["ACD.EXE+05C8A","--asm"],"ok":true}
+{"t":1795819465,"cmd":"show","args":["ACD.EXE+16EB2","--asm"],"ok":true}
+{"t":1795819465,"cmd":"peek","args":["repair","--tick","1","location_kind"],"ok":true}
+{"t":1795819497,"cmd":"show","args":["ACD.EXE+20971","--asm"],"ok":true}
+{"t":1795819578,"cmd":"show","args":["ACD.EXE+20C9A","--asm"],"ok":true}
+{"t":1795819579,"cmd":"show","args":["ACD.EXE+20CAC","--asm"],"ok":true}
+{"t":1795819579,"cmd":"show","args":["ACD.EXE+20C52","--asm"],"ok":true}
+{"t":1795819579,"cmd":"show","args":["ACD.EXE+20A1A","--asm"],"ok":true}
+{"t":1795819603,"cmd":"show","args":["ACD.EXE+03EFA","--asm"],"ok":true}
+{"t":1795819603,"cmd":"show","args":["ACD.EXE+03F0C","--asm"],"ok":true}
+{"t":1795819609,"cmd":"show","args":["ACD.EXE+14D00","--listing"],"ok":true}
+{"t":1795819609,"cmd":"show","args":["DS:1A97","--texts","1"],"ok":true}
+{"t":1795819609,"cmd":"show","args":["DS:8B29","--texts","1"],"ok":true}
+{"t":1795819637,"cmd":"show","args":["ACD.EXE+03F20","--asm"],"ok":true}
+{"t":1795819637,"cmd":"show","args":["ACD.EXE+0494E","--asm"],"ok":true}
+{"t":1795819637,"cmd":"show","args":["ACD.EXE+04930","--asm"],"ok":true}
+{"t":1795819640,"cmd":"show","args":["ACD.EXE+03F21","--asm"],"ok":true}
+{"t":1795819644,"cmd":"show","args":["ACD.EXE+1D5D9","--listing"],"ok":true}
+{"t":1795819956,"cmd":"show","args":["ACD.EXE+0269E","--listing"],"ok":true}
+{"t":1795819968,"cmd":"show","args":["ACD.EXE+14DFC","--asm"],"ok":true}
+{"t":1795819968,"cmd":"show","args":["ACD.EXE+14DE1","--asm"],"ok":true}
+{"t":1795819968,"cmd":"show","args":["ACD.EXE+14D62","--asm"],"ok":true}
+{"t":1795820823,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795820861,"cmd":"suspects","args":["repair"],"ok":true}
+{"t":1795820888,"cmd":"suspects","args":["repairback"],"ok":true}
+{"t":1795820919,"cmd":"suspects","args":["repairdear"],"ok":true}
+{"t":1795820943,"cmd":"suspects","args":["repairfull"],"ok":true}
+{"t":1795820982,"cmd":"suspects","args":["repairgold"],"ok":true}
+{"t":1795821015,"cmd":"suspects","args":["repairlong"],"ok":true}
+{"t":1795821035,"cmd":"suspects","args":["repairwait"],"ok":true}
+{"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+08D6E","--not-a-bug","not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}
+{"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+177EC","--not-a-bug","not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}
+{"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+1E64C","--not-a-bug","not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}
+{"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+213F2","--not-a-bug","not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}
+{"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+1E655","--changes-nothing","changes nothing: +1E63D scans its template's text in DS:1044 back from its end to a zero and goes on before the buffer (DS:1043 and DS:1042, creature_data_segment's word, to DS:1040's zero); a byte there would count only as a percent sign before the text's first letter being a, t or i, and the repair's templates begin with a capital"],"ok":true}
+{"t":1795821063,"cmd":"suspects","args":["--judge","ACD.EXE+1E65A","--changes-nothing","changes nothing: +1E63D scans its template's text in DS:1044 back from its end to a zero and goes on before the buffer (DS:1043 and DS:1042, creature_data_segment's word, to DS:1040's zero); a byte there would count only as a percent sign before the text's first letter being a, t or i, and the repair's templates begin with a capital"],"ok":true}

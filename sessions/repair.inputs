@@ -1,0 +1,14 @@
+# From store's tick 16 (the village's equipment store, the player before its keeper), the shortsword's condition lowered
+# by the scenario: the keeper clicked (MENU OPTIONS), R (store_repair +1DFEC: no job, the inventory's list), Enter
+# on its first line (the shortsword: 1 gold and 3 days, the template 590h and yesno.img's row), YES (the deal, 593h in
+# the bar), a click, E (the store closed: its re file written with the job). Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown r}
+660300:{keyup r}
+663000:{keydown enter}
+663300:{keyup enter}
+666000:{mouse 224 133 0}
+666500:{click 224 133}
+669000:{click 224 133}
+672000:{keydown e}
+672300:{keyup e}

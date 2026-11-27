@@ -420,7 +420,7 @@ impl Arena {
         self.drawn.push(crate::drawn::Drawn::BarKept);
         self.bar_lines(&Arena::ds_text(0x75F7));
         crate::editor::empty_key_queue(tick);
-        let editor = self.bar_editor(vec![0; 5], 4);
+        let editor = self.bar_editor(vec![0; 5], 4, 1);
         if let Some(t) = &mut self.temple {
             t.least = least;
             t.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });

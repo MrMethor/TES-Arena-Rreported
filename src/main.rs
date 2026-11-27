@@ -61,6 +61,7 @@ mod planes;
 mod polygons;
 mod random;
 mod regions;
+mod repair;
 mod rest;
 mod saves;
 mod saving;
@@ -875,6 +876,25 @@ impl Item {
             magic_amount: b[17],
             magic_attribute: b[18],
         }
+    }
+
+    /// Its 19 bytes as the original has them (`from_record`'s).
+    pub(crate) fn to_record(&self) -> [u8; 19] {
+        let mut b = [0u8; 19];
+        b[0] = self.kind;
+        b[1..3].copy_from_slice(&self.count.to_le_bytes());
+        b[3] = self.hands;
+        b[4] = self.low;
+        b[5] = self.high;
+        b[6..8].copy_from_slice(&self.condition.to_le_bytes());
+        b[8..10].copy_from_slice(&self.max_condition.to_le_bytes());
+        b[10..14].copy_from_slice(&self.price.to_le_bytes());
+        b[14] = self.flags;
+        b[15] = self.magic;
+        b[16] = self.material;
+        b[17] = self.magic_amount;
+        b[18] = self.magic_attribute;
+        b
     }
 }
 

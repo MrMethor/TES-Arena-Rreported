@@ -1,0 +1,22 @@
+description = "A repaired item taken back from the village's equipment store (roadmap phase 5)"
+inputs = "repairback.inputs"
+seconds = 693.0
+
+[from]
+session = "repair"
+tick = 21
+cycle = 5397502804
+
+[trace]
+hash = "b3ce00252746c723a7d2499dfaaa233422cce733c7f7b0809e752da28f13ad65"
+run = "379fd7ffaac7bde1d451b4a67637ccc8e93853b50d427b657acf08eb3137693a"
+ticks = 27
+clockwork = "0.1.0"
+memory = "91881551aae5ec2a4bd2e41e9fb3aab4d0dfaca7f9dd3a14c5b668febd2597ac"
+identity = "b3fef29cb4512b278c0de836cc4eba6db62bc27f2fef8c58c42a10380eea4869"
+
+[[edit]]
+tick = 1
+at = "game_minutes"
+note = "a scenario: three days and a little later, the shortsword's job ready"
+value = 350800

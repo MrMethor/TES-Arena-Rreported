@@ -1,0 +1,15 @@
+# From repair's end, the clock three days later and the inventory full by the scenario (a heavy sword, 39 potions):
+# the keeper clicked, R, OLD (the jobs' list), Enter on its line (+1E045: mended, "Your Shortsword is ready.", a
+# click; weighed on, past the strength's limit, encumbrance set: quirk repair_pickup_weighed_when_full; no free slot,
+# "Your inventory is full.", a click; the job kept), E. Roadmap phase 5.
+676000:{click 320 70}
+678000:{keydown r}
+678300:{keyup r}
+681000:{mouse 318 133 0}
+681500:{click 318 133}
+684000:{keydown enter}
+684300:{keyup enter}
+687000:{click 318 133}
+689000:{click 318 133}
+692000:{keydown e}
+692300:{keyup e}
