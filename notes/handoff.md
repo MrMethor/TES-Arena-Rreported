@@ -108,10 +108,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   of the 107 sessions matches, in lockstep and run free.
 - Then a load's rest (`+2631B`): the status records' segments (`+2F11C`), the location in a town (`+15428`), STATES
   (`+29C5C`), a building's song (`+264EF`); the rest said in `read_slot` to change nothing the port keeps.
+- Then the weight against the strength's limit (`+166D9`, `+166D5`: buying, a body's and a pile's taking), its
+  quirk `encumbrance_byte_wraps` registered and shown, and three scenario sessions on `buy`'s inputs (`heavy`,
+  `heavier`, `tooheavy`, in the scope: 110 sessions, all matching whole).
 - Next: the work list (`rrc work`), now paths noted as not ported: the horizon's pictures at a transplant (EMS
   context 14, pages 38h to 3Bh: a `[[present]]` item could give them), the EMS list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the sheet's `+24D69`, a flat clicked outdoors
-  (`+1F734`), a free cell past the level's rows (`+026DC`), the AUTOMAP file's filler (`+0356C`), the bought item's
-  weight (`+166D9`). Then stage 4's gate (`rrc status`: 17 sessions taking unported paths, 40 registered switches no session shows yet)
+  (`+1F734`), a free cell past the level's rows (`+026DC`), the AUTOMAP file's filler (`+0356C`). Then stage 4's gate (`rrc status`: 17 sessions taking unported paths, 40 registered switches no session shows yet)
   and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's 16 KB
   with 15h after the box (what reads it).
 - The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is
