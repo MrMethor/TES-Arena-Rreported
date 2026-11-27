@@ -1,0 +1,42 @@
+description = "Blessed twice in a day at the village's temple (roadmap phase 5)"
+inputs = "bless2.inputs"
+seconds = 690.0
+
+[from]
+session = "temple"
+tick = 77
+cycle = 5237079452
+
+[trace]
+hash = "bbcdcf71ec6383579f7520bb0d70cbfaae94371772fe8b8c19642e36664e5c2b"
+run = "2de00a301c9d99262fa44464f8cf49b3c79a8a4cae28f8bccf82110e3b281be2"
+ticks = 78
+clockwork = "0.1.0"
+memory = "20d6421ef47f2e8bf6908880b889d0956d20e9dded54d02b7112f4a6f378158a"
+identity = "0ee51cd49c83d2e1e22c56868aeadd89d0e5cdb0dec4606aba3b5b3efac8225a"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the temple's keeper at (11, 8)"
+
+[edit.value]
+x = 1472
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the temple's keeper at (11, 8)"
+
+[edit.value]
+x = 1472
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

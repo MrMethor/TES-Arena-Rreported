@@ -244,6 +244,7 @@ name = "guild_stock_file_x_plus_z"
 at = "ACD.EXE+1C779"
 what = "the mages' guild's stock file is named by moved_position's x plus its z (DS:C3D0 + DS:C3D2, not y nor the door's place): its keeper clicked from another place in the guild reads another file, or none, and a stock already bought from is drawn again whole"
 fix = "the file named by the guild's door's place, as the equipment store's (+214E2)"
+shown = "guild tick 56: the files (GL32.64)"
 provenance = "agent"
 
 [[quirk]]
@@ -251,6 +252,7 @@ name = "guild_stock_keys_summed"
 at = "ACD.EXE+1C87B"
 what = "a mages' guild's stock refuses a magic item whose key is already drawn, the key DS:12C9 a sum of codes (the kind's 0Ah, 64h or 3E8h, the type, a ring's group 5, 0Ah or 0Fh, its enchantment but the third group's, a crystal's enchantment, a trinket's material): different items share a sum and are dropped as duplicates, and rings of the third group differing in their enchantment alone count as one"
 fix = "an item is a duplicate only when its kind, type, group, enchantment and material are all another's"
+shown = "guild tick 56: the files (GL32.64)"
 provenance = "agent"
 
 [[quirk]]
@@ -488,6 +490,7 @@ name = "template_last_part_unpicked"
 at = "ACD.EXE+1BF3E"
 what = "a roll from 0 below the count of & marks: a template's last part is never picked"
 fix = "one more"
+shown = "talk tick 50: the screen"
 provenance = "agent:claude-opus-5-5"
 evidence = "cell --fields compares the roll"
 
@@ -496,6 +499,7 @@ name = "temple_blessing_same_day_lost"
 at = "ACD.EXE+1DECB"
 what = "a blessing's donation is kept (DS:13D1) before it is compared with the day's earlier one (+1DF69): within a day of the first, the donation less itself is 0, so a second one never blesses"
 fix = "the excess over the day's earlier donation blesses when it is at least the least one"
+shown = "bless2 tick 52: player.week_bonus"
 provenance = "agent"
 
 [[quirk]]
@@ -503,6 +507,7 @@ name = "terrain_header_read"
 at = "ACD.EXE+15707"
 what = "A location's climate (+156D1) reads TERRAIN.IMG's byte at row * 320 + column of the file, its 12-byte IMG header not skipped: the colour 12 pixels before the location's place on the world map, another climate for about a fifth of the map's places"
 fix = "the location's own pixel, the header skipped (as +15732 reads the picture when the place is on the water)"
+shown = "journey tick 15: location.climate"
 provenance = "agent"
 
 [[quirk]]
@@ -518,6 +523,7 @@ name = "treasure_cap_from_page_frame"
 at = "ACD.EXE+2444C"
 what = "a level's treasure (+24431) stops its tries when the level's piles reach [4D76h] read with DS the page frame's segment: the byte the page frame holds at E000:4D76 (texture data, 48h in a made dungeon), not DS:4D76's half of the TARG cells"
 fix = "the cap DS:4D76: half the level's TARG cells, at least 1"
+shown = "crypt tick 15: map[912]"
 provenance = "agent"
 
 [[quirk]]
@@ -525,6 +531,7 @@ name = "treasure_magic_kind_leaked"
 at = "ACD.EXE+247FF"
 what = "a level's magic weapon or armour (+247F8) takes as the kind it asks for the BX its level's handler left (a dungeon's 5, a house's 5, a noble's 9, a crypt's 3, a palace's 2), and a magic weapon so asked is made at level 20 (+20262)"
 fix = "BX FFFFh: a kind drawn, at the level asked"
+shown = "crypt tick 15: map[912]"
 provenance = "agent"
 
 [[quirk]]
@@ -540,6 +547,7 @@ name = "wild_town_raised_walls_lost"
 at = "ACD.EXE+21AC5"
 what = "a town's raised walls (Axh, textures 33h..35h) are looked for among words of two equal bytes only (+21ABD), which none is, so they never reach the wilderness's chunks (3030h, MAP2 B0B0h)"
 fix = "a raised wall tested before the bytes' equality"
+shown = "gate tick 85: the files (WILD004.RMD)"
 provenance = "agent"
 
 [[quirk]]
@@ -547,6 +555,7 @@ name = "wild_town_walls_next_map2"
 at = "ACD.EXE+21B06"
 what = "a town's walls kept as the wilderness's chunks (+21A2A) take their MAP2's 8080h bits from the next cell's MAP2 (GS:[SI] after the LODSW), not their own"
 fix = "each wall's own MAP2 word (GS:[SI-2])"
+shown = "gate tick 14: map2[8384]"
 provenance = "agent"
 
 [[quirk]]
@@ -563,4 +572,5 @@ name = "world_round_province_regions"
 at = "ACD.EXE+32446"
 what = "After a journey the province's map closes and +32446 puts back the world map's button state (DS:B7DC on) but not its table of regions (DS:B7D4, which only +31A24 sets): the rest of the world map's round finds the button under the mouse among the province map's regions and runs their handlers (Travel or Back again, a button pressed meanwhile); button_index the province region's"
 fix = "the world map's table put back with the rest (its own regions for the rest of its round)"
+shown = "journey tick 16: buttons.index"
 provenance = "agent"
