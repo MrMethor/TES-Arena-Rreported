@@ -1525,3 +1525,22 @@
 {"t":1795757374,"cmd":"work","ok":true}
 {"t":1795757377,"cmd":"work","ok":true}
 {"t":1795757383,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"10","end":"10: 2 commands over 16 min (compare 0, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795758280,"cmd":"work","args":["--run"],"ok":true}
+{"t":1795758284,"cmd":"work","args":["--lines","20"],"ok":true}
+{"t":1795758302,"cmd":"compare","args":["savetown","--transplant","1"],"ok":false,"session":"savetown","end":"tick 124: the files"}
+{"t":1795758486,"cmd":"show","args":["ACD.EXE+13078","--asm"],"ok":true}
+{"t":1795758489,"cmd":"show","args":["ACD.EXE+3D4A5","--len","16"],"ok":false}
+{"t":1795758489,"cmd":"show","args":["ACD.EXE+09DD2","--asm"],"ok":true}
+{"t":1795758497,"cmd":"compare","args":["sheet","--transplant","1"],"ok":false,"session":"sheet","end":"tick 103: the files"}
+{"t":1795758497,"cmd":"show","args":["ACD.EXE+12FD5","--asm"],"ok":true}
+{"t":1795758502,"cmd":"show","args":["ACD.EXE+3F7B2"],"ok":true}
+{"t":1795758502,"cmd":"show","args":["ACD.EXE+3D4A5"],"ok":true}
+{"t":1795758502,"cmd":"show","args":["ACD.EXE+130FD","--asm"],"ok":true}
+{"t":1795758505,"cmd":"show","args":["ACD.EXE+3F7B2"],"ok":true}
+{"t":1795758505,"cmd":"show","args":["ACD.EXE+3D4A5"],"ok":true}
+{"t":1795758509,"cmd":"peek","args":["sheet","ACD.EXE+3F7B2","--len","13","--tick","2"],"ok":true}
+{"t":1795758509,"cmd":"peek","args":["sheet","ACD.EXE+3D4A5","--len","13","--tick","2"],"ok":true}
+{"t":1795758514,"cmd":"show","args":["ACD.EXE+13078","--asm"],"ok":true}
+{"t":1795758531,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
+{"t":1795758535,"cmd":"compare","args":["sheet","--transplant","1"],"ok":true,"session":"sheet","end":"match"}
+{"t":1795758542,"cmd":"compare","args":["jobdone","--transplant","1"],"ok":true,"session":"jobdone","end":"match"}
