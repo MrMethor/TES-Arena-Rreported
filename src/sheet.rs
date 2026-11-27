@@ -395,8 +395,32 @@ impl Arena {
             self.player.angle,
             self.level.wall_height,
         );
-        unported("+24D69 as the sheet closes: the entries of DS:0FF2's list marked 1 put in the map (ACD.EXE+24D69)");
+        self.piles_placed();
         true
+    }
+
+    /// `+24D69`, as the sheet closes, but in the wilderness: each of the first `pile_count` piles marked 1 (its +8)
+    /// unmarked, copied into `pile_building` (`+07732`) and its cell (+2, the map's byte offset) made a flat of the
+    /// level's kind DS:C937 (`level_flat_kinds[3]`), the word 80xxh, in EMS context 6 (put back after).
+    fn piles_placed(&mut self) {
+        use crate::making::PILE;
+        if self.flags.world2 & 0x200 != 0 {
+            return;
+        }
+        let kind = self.level.flat_kinds.get(3).copied().unwrap_or(0);
+        for i in 0..usize::from(self.piles.count) {
+            let at = i * PILE;
+            if self.piles.records.get(at + 8) != Some(&1) {
+                continue;
+            }
+            self.piles.records[at + 8] = 0;
+            self.piles.building = self.piles.records[at..at + PILE].to_vec();
+            let cell = usize::from(u16::from_le_bytes([self.piles.building[2], self.piles.building[3]]));
+            match self.map.as_deref_mut() {
+                Some(map) if cell % 2 == 0 && cell / 2 < map.len() => map[cell / 2] = 0x8000 | u16::from(kind),
+                _ => unported("a pile placed off the map's words (ACD.EXE+24DBC)"),
+            }
+        }
     }
 
     /// `+13406`: a click in the equipment's list: the row under the mouse selected (`+1359E`); a click on the one

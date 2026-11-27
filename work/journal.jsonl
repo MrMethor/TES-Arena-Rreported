@@ -1704,3 +1704,9 @@
 {"t":1795794010,"cmd":"scope","ok":true}
 {"t":1795794719,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795794731,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the EMS list let go as a dungeon is left by a journey (ACD.EXE+244C9)","end":"the EMS list let go as a dungeon is left by a journey (ACD.EXE+244C9): 15 commands over 37 min (compare 5, code 4, sources 0, files 0, runs 1); bugs of the original met: none"}
+{"t":1795794741,"cmd":"work","args":["take","+24D69 as the sheet closes: the entries of DS:0FF2's list marked 1 put in the map (ACD.EXE+24D69)","--question","What does +24D69 do with the piles marked 1 as the sheet closes?","--route","the asm: outside the wilderness, each of pile_count's records with +8 = 1 unmarked, copied to pile_building (+07732), its cell (+2) in the map set to 80h:flat_kinds[3]; ported on the mapped piles and map","--other","a watch of the map's cell across sheet's tick 74 first: the code is short, and the census compares the map"],"ok":true,"sourced":4}
+{"t":1795794785,"cmd":"compare","args":["sheet","--transplant","1"],"ok":true,"session":"sheet","end":"match"}
+{"t":1795794788,"cmd":"compare","args":["sheet","--transplant","1","--notes"],"ok":true,"session":"sheet","end":"match"}
+{"t":1795794796,"cmd":"show","args":["ACD.EXE+1BB46","--asm"],"ok":true}
+{"t":1795795925,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795795935,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"+24D69 as the sheet closes: the entries of DS:0FF2's list marked 1 put in the map (ACD.EXE+24D69)","end":"+24D69 as the sheet closes: the entries of DS:0FF2's list marked 1 put in the map (ACD.EXE+24D69): 4 commands over 19 min (compare 2, code 1, sources 0, files 0, runs 0); bugs of the original met: none"}

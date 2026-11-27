@@ -118,11 +118,26 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   rest in the room) and the automap's entry as the game menu opens written as the original does; the runtime saves
   and deletes as DOS does (any case; a missing file's deletion fails); the runtime is part of the port's
   fingerprint. Every session's files are the original's but cell's AUTOMAP file (the new file's filler, `+0356C`).
-- Next: the work list (`rrc work`), now paths noted as not ported: the horizon's pictures at a transplant (EMS
-  context 14, pages 38h to 3Bh: a `[[present]]` item could give them), the EMS list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the sheet's `+24D69`, a flat clicked outdoors
-  (`+1F734`), a free cell past the level's rows (`+026DC`), the AUTOMAP file's filler (`+0356C`). Then stage 4's gate (`rrc status`: 17 sessions taking unported paths, 40 registered switches no session shows yet)
-  and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's 16 KB
-  with 15h after the box (what reads it).
+- Then (2026-11-27, a second cloud session, `notes/cloud.md`'s setup fixed for a session branch without upstream; the
+  person confirmed pushing to `master` and Rrecreate's `main` for every cloud session, `RULES.md`): the work list's
+  items, each counted over all 110, every field still matching in lockstep and run free:
+  - a new AUTOMAP file (`+0356C`) is the machine's first 64 KB (quirk `automap_new_file_low_memory`, shown on cell's
+    files): hook `automap_low_memory` keeps it (Rrecreate D235, a hook keeps memory; and two toolkit fixes: a hook
+    added makes recordings stale, a fix that changes only a file is shown by it). Every session's files now match.
+  - the horizon's pictures at a transplant: given to the presentation (`[[present]]` over EMS context 0Eh and the
+    records, `notes/view.md`).
+  - a flat clicked (`+1F73C`): the keeper's, the water's and a town's item flats as the original takes them.
+  - the piles let go (`+244C9`), from a journey's way out and from `+044BD`, which the port had left out silently.
+  - a free cell past the map (`+026DC`): hooks `past_map_wall` and `past_map_floor` give the words the original read.
+  - the piles marked 1 placed as the sheet closes (`+24D69`).
+- Next: the work list (`rrc work`): the digital driver's load (`+2FD54`: its memory and the driver's state), the
+  equipment list's entries after the items (`+1BB46`, `+24B6D`: four 29h-byte records at DS:0DCA and DS:0E6E, rows
+  after the items, DS:126C their count), the files the sheet writes (CHARSHET.$$$, SCREENSV.$$2: `+12ECF`,
+  `+0A611`), the provinces' map scrolled in (`+17498`). Then stage 4's gate (`rrc status`: 40 registered switches no
+  session shows yet) and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills
+  DS:902E's 16 KB with 15h after the box (what reads it).
+- `rrc peek` reads a plain SEG:OFF in the analysis's frame (the image at 1000h): a run's own segment address is
+  `@SEG:OFF` (D220); the image itself sits at MEM+01180 in Clockwork's runs.
 - The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is
   `arena.exe` alone (Rrecreate D226, the person's): it finds the game, unpacks ACD.EXE itself and starts from
   power-on by `standalone.json`, which `rrc standalone` writes again whenever the mapping changes (`rrc check`
