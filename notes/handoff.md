@@ -106,8 +106,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `Drawn::BlendColours`, and the block's 16th table given); the store's row 0 (the planes' tables kept as their
   memory holds them, both blocks given at a transplant). Every mapped field, frame, picture between ticks and sound
   of the 107 sessions matches, in lockstep and run free.
-- Next: the work list (`rrc work`), now paths noted as not ported: a load's rest (`+2631B`), the EMS list let go by
-  a journey (`+244C9`), the digital driver's load (`+2FD54`), the sheet's `+24D69`, a flat clicked outdoors
+- Then a load's rest (`+2631B`): the status records' segments (`+2F11C`), the location in a town (`+15428`), STATES
+  (`+29C5C`), a building's song (`+264EF`); the rest said in `read_slot` to change nothing the port keeps.
+- Next: the work list (`rrc work`), now paths noted as not ported: the horizon's pictures at a transplant (EMS
+  context 14, pages 38h to 3Bh: a `[[present]]` item could give them), the EMS list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the sheet's `+24D69`, a flat clicked outdoors
   (`+1F734`), a free cell past the level's rows (`+026DC`), the AUTOMAP file's filler (`+0356C`), the bought item's
   weight (`+166D9`). Then stage 4's gate (`rrc status`: 17 sessions taking unported paths, 40 registered switches no session shows yet)
   and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's 16 KB
