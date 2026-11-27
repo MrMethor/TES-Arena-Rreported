@@ -111,8 +111,8 @@ fn rumor_box() -> ChoiceBox {
 impl Arena {
     /// `npc_click` (+1F70E), the view's pick an actor's record or a flat outdoors: beyond two cells (`+20042`: the
     /// larger of the distances in cells plus a quarter of the smaller, from `moved_position`), nothing; a flat
-    /// (state below C0h: a keeper in the wilderness, water, a building's sign...) not ported; a citizen, its talk.
-    /// True when its screen waits.
+    /// (state below C0h) as [`Arena::flat_clicked`]; a citizen, its talk. `random_seed` and DS:1030 are put back as it
+    /// ends (`+1FD03`), and DS:102C's font made current (the presentation's). True when its screen waits.
     pub(crate) fn npc_click(&mut self, tick: &Tick) -> bool {
         let pick = self.view.pick;
         let actor = (crate::clicks::ACTORS_START..crate::clicks::ENEMIES)
@@ -128,12 +128,44 @@ impl Arena {
         if (near >> 2) + far > 2 {
             return false;
         }
-        let Some(actor) = actor.filter(|_| record.state >= 0xC0) else {
-            unported("a flat clicked outdoors (ACD.EXE+1F734: a keeper in the wilderness, water, +1FD15)");
+        if record.state < 0xC0 {
+            self.flat_clicked(&record);
+            return false;
+        }
+        let Some(actor) = actor else {
+            unported("a talk with a flat of state C0h or more (ACD.EXE+1F7C3 with a flat's record)");
             return false;
         };
         self.talk = Some(Talk { actor, seed: self.random.seed, ..Talk::default() });
         self.talk_ask(tick)
+    }
+
+    /// `+1F73C`: a flat clicked, its kind its state less `flat_base` (the low byte). The level's keeper's flat
+    /// (`keeper_flat`): in the wilderness its building entered (`+04EFD`, `+008EC`), else nothing. In the wilderness,
+    /// but with the record's `flags2` & 80h, the water's two kinds (`water_flat` and the next): `+23710`. Else nothing
+    /// in the wilderness; in a town nothing but for a kind among the INF's items 16 to 31 (`+1FD15`:
+    /// `town_flat_kinds`, its place put in DS:126C, the `automap_view` scratch), whose click (`+1F790`: a message in
+    /// a wilderness's dungeon, stealing, `+0541E` and a talk) isn't ported.
+    fn flat_clicked(&mut self, record: &crate::Actor) {
+        let kind = u16::from(record.state).wrapping_sub(self.level.flat_base) as u8;
+        let wild = self.flags.world2 & 0x200 != 0;
+        if kind == self.level.keeper_flat {
+            if wild {
+                unported("a keeper's flat clicked in the wilderness (ACD.EXE+1F74C: +04EFD, +008EC)");
+            }
+            return;
+        }
+        let water = self.water_flat;
+        if wild && self.player.record.flags2 & 0x80 == 0 && (kind == water || kind == water.wrapping_add(1)) {
+            unported("the wilderness's water clicked (ACD.EXE+23710)");
+            return;
+        }
+        if wild || !self.level.town_flat_kinds.contains(&kind) {
+            return;
+        }
+        unported(
+            "a town's flat of the INF's items 16 to 31 clicked (ACD.EXE+1F790: its message, stealing, +0541E, a talk)",
+        );
     }
 
     /// `+1F7C3` (`LAB_de83`): stealing (`player_flags` & 1, `+200B7`) not ported; else the pointer off and ASK ABOUT

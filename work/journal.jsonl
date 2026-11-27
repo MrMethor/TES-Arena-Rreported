@@ -1657,3 +1657,33 @@
 {"t":1795790498,"cmd":"compare","args":["cell","--fix","automap_new_file_low_memory"],"ok":false,"session":"cell","end":"tick 750: the files"}
 {"t":1795790503,"cmd":"quirk","ok":true}
 {"t":1795790628,"cmd":"compare","args":["cell","--fix","automap_new_file_low_memory"],"ok":false,"session":"cell","end":"tick 750: the files","stuck":true,"sourced":3}
+{"t":1795790955,"cmd":"work","args":["take","the horizon's pictures at a transplant, made for another place or time (ACD.EXE+231F9)","--question","What pictures does the original hold on the horizon at a transplant the port can't make again, and how does the port draw them?","--route","a [[present]] item over the horizon's EMS context (DS:C8F8, the page frame's 64 KB) and the records DS:42BA and DS:4396 (offset, x, z); the presentation draws the given pictures while the simulation holds them missing","--other","remaking with day_cycle tried backwards until the counts match: a guess, and wrong for a picture made at another place"],"ok":true,"sourced":4}
+{"t":1795790955,"cmd":"peek","args":["questgrove","--tick","1","DS:C8F8","DS:42B9","DS:438C","DS:42BA","DS:4396","--len","1"],"ok":true}
+{"t":1795790965,"cmd":"peek","args":["questgrove","--tick","1","DS:9036","--len","8"],"ok":true}
+{"t":1795790965,"cmd":"peek","args":["questgrove","--tick","1","DS:906E","--len","8"],"ok":true}
+{"t":1795790965,"cmd":"peek","args":["questgrove","--tick","1","DS:4396","--len","42"],"ok":true}
+{"t":1795790965,"cmd":"peek","args":["questgrove","--tick","1","DS:8FA8","--len","2"],"ok":true}
+{"t":1795790979,"cmd":"peek","args":["questgrove","--tick","1","60EE:00E0","--len","16"],"ok":true}
+{"t":1795790979,"cmd":"peek","args":["questgrove","--tick","1","60EE:0060","--len","16"],"ok":true}
+{"t":1795790979,"cmd":"peek","args":["questgrove","--tick","1","60EE:0110","--len","16"],"ok":true}
+{"t":1795791009,"cmd":"peek","args":["questgrove","--tick","1","@60EE:00E0","--len","16"],"ok":true}
+{"t":1795791009,"cmd":"peek","args":["questgrove","--tick","1","@60EE:0060","--len","16"],"ok":true}
+{"t":1795791009,"cmd":"peek","args":["questgrove","--tick","1","@60EE:0110","--len","16"],"ok":true}
+{"t":1795791036,"cmd":"data","ok":false}
+{"t":1795791052,"cmd":"data","args":["DS:42BA","horizon_terrain_places","--evidence","+2339D draws DS:42B9's count of 6-byte records from DS:42BA through +233DD: the picture's offset in the page frame (E000h under context DS:C8F8), then its angle's x and z (10000 times its sine and cosine, +2982F); +231F9 makes them"],"ok":true}
+{"t":1795791052,"cmd":"data","args":["DS:4396","horizon_cloud_places","--evidence","+2339D draws DS:438C's count of 6-byte records from DS:4396 (as DS:42BA's, a cloud's row its picture's own y); questgrove tick 1: 28 79 9C 24 9C 0D (7928h, 9372, 3484) ..."],"ok":true}
+{"t":1795791052,"cmd":"data","args":["DS:C8F8","horizon_context","--size","1","--type","u8","--evidence","+2339D maps EMS context [C8F8h] (+05C86) before drawing the horizon's pictures from the page frame; questgrove tick 1: 0Eh, whose map (@60EE:00E0) is handle 1's pages 38h to 3Bh"],"ok":true}
+{"t":1795791052,"cmd":"data","args":["EMS#1+E0000","horizon_pictures","--evidence","EMS handle 1's pages 38h-3Bh, context 0Eh (horizon_context) at E000:0000: the horizon's pictures' files read whole by +231F9 (+07428 with DI FFFDh: a 12-byte header, x, y, width, height, flags, length, then the pixels), recoloured there at a light step (+0027A)"],"ok":true}
+{"t":1795791193,"cmd":"compare","args":["questgrove"],"ok":false}
+{"t":1795791204,"cmd":"compare","args":["questgrove","--transplant","1"],"ok":true,"session":"questgrove","end":"match"}
+{"t":1795791210,"cmd":"compare","args":["questgrove","--transplant","1","--notes"],"ok":true,"session":"questgrove","end":"match"}
+{"t":1795791308,"cmd":"compare","args":["gate","--transplant","1"],"ok":true,"session":"gate","end":"match"}
+{"t":1795791314,"cmd":"compare","args":["gate","--transplant","1","--notes"],"ok":true,"session":"gate","end":"match"}
+{"t":1795791323,"cmd":"standalone","ok":true}
+{"t":1795791336,"cmd":"show","args":["ACD.EXE+244C9","--asm"],"ok":true}
+{"t":1795791352,"cmd":"show","args":["DS:4D77"],"ok":true}
+{"t":1795791368,"cmd":"show","args":["ACD.EXE+044BD","--asm"],"ok":true}
+{"t":1795791403,"cmd":"show","args":["ACD.EXE+026DC","--asm"],"ok":true}
+{"t":1795792461,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795792475,"cmd":"work","args":["done"],"ok":false}
+{"t":1795792485,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the horizon's pictures at a transplant, made for another place or time (ACD.EXE+231F9)","end":"the horizon's pictures at a transplant, made for another place or time (ACD.EXE+231F9): 28 commands over 30 min (compare 5, code 4, sources 0, files 0, runs 11); bugs of the original met: none"}

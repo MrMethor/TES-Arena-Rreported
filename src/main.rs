@@ -3830,6 +3830,9 @@ struct Screen {
     /// The block's 15th table (+E00h) as a blended creature's placing filled it, for the level it was filled in
     /// (its INF's key: the level's load fills it again, `+0AAA2`).
     light_block_blend: Option<(Vec<u8>, u8)>,
+    /// The horizon's pictures as the original held them at a transplant (`outdoors::HorizonGiven`): drawn while the
+    /// simulation holds the original's as ones it can't make again, dropped once it makes its own.
+    horizon_given: Option<outdoors::HorizonGiven>,
     /// The floor's and the ceiling's tables as their memory holds them (`planes::Tables`): given
     /// (`floor_table_rows`, `ceiling_table_rows`), else zeros until built.
     plane_tables: std::cell::RefCell<planes::Tables>,
@@ -3915,6 +3918,18 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // Null while DS:CCC2 is (before a level's load allocates the block).
         self.light_block_last = bytes(&own["light_block_last"]);
         self.light_block_blend = None;
+        // Null where the original's EMS isn't the horizon's (a start folder from before it was given, or another
+        // context than the one the item names).
+        self.horizon_given = match (
+            bytes(&own["horizon_pictures"]),
+            bytes(&own["horizon_cloud_places"]),
+            bytes(&own["horizon_terrain_places"]),
+        ) {
+            (Some(pictures), Some(clouds), Some(terrain)) if own["horizon_context"].as_u64() == Some(0x0E) => {
+                Some(outdoors::HorizonGiven { pictures, clouds, terrain })
+            }
+            _ => None,
+        };
         // Null while the pointers are (before the start-up allocates the blocks).
         let tables = match (bytes(&own["floor_table_rows"]), bytes(&own["ceiling_table_rows"])) {
             (Some(floor), Some(ceiling)) => planes::Tables::from_bytes(&floor, &ceiling),
@@ -4245,29 +4260,44 @@ impl Screen {
             None
         };
         // The horizon's pictures, the clouds' first (`+2339D`): read whole, made again and recoloured at a light step
-        // through DS:CCC2's tables (`+0027A`'s `+22C6E`).
-        let horizon: Vec<planes::OnHorizon> = scene
-            .horizon
-            .clouds
-            .iter()
-            .chain(&scene.horizon.terrain)
-            .filter_map(|p| {
-                let img = self.pictures.entry(p.file.clone()).or_insert_with(|| {
-                    texts::game_file(&p.file).unwrap_or_else(|e| panic!("a horizon's picture: {e}"))
-                });
-                let word = |at: usize| -> Option<usize> {
-                    Some(usize::from(u16::from_le_bytes([*img.get(at)?, *img.get(at + 1)?])))
-                };
-                let (width, height) = (word(4)?, word(6)?);
-                let mut pixels = img.get(12..12 + width * height)?.to_vec();
-                if let Some(step) = scene.horizon.step {
-                    for b in &mut pixels {
-                        *b = textures.sprite_lights.get(usize::from(step) + usize::from(*b)).copied().unwrap_or(*b);
+        // through DS:CCC2's tables (`+0027A`'s `+22C6E`). Those the simulation couldn't make again at a transplant, as
+        // the original held them there; once it makes its own, its own.
+        if !scene.horizon.missing {
+            self.horizon_given = None;
+        }
+        let given = scene.horizon.missing.then(|| match &self.horizon_given {
+            Some(given) => given.pictures(scene.horizon.cloud_count, scene.horizon.terrain_count),
+            None => {
+                unported(
+                    "the horizon's pictures at a transplant, made for another place or time, not given (ACD.EXE+231F9)",
+                );
+                Vec::new()
+            }
+        });
+        let horizon: Vec<planes::OnHorizon> = given.unwrap_or_else(|| {
+            scene
+                .horizon
+                .clouds
+                .iter()
+                .chain(&scene.horizon.terrain)
+                .filter_map(|p| {
+                    let img = self.pictures.entry(p.file.clone()).or_insert_with(|| {
+                        texts::game_file(&p.file).unwrap_or_else(|e| panic!("a horizon's picture: {e}"))
+                    });
+                    let word = |at: usize| -> Option<usize> {
+                        Some(usize::from(u16::from_le_bytes([*img.get(at)?, *img.get(at + 1)?])))
+                    };
+                    let (width, height) = (word(4)?, word(6)?);
+                    let mut pixels = img.get(12..12 + width * height)?.to_vec();
+                    if let Some(step) = scene.horizon.step {
+                        for b in &mut pixels {
+                            *b = textures.sprite_lights.get(usize::from(step) + usize::from(*b)).copied().unwrap_or(*b);
+                        }
                     }
-                }
-                Some(planes::OnHorizon { pixels, size: (width as u16, height as u16), x: p.x, z: p.z, row: p.row })
-            })
-            .collect();
+                    Some(planes::OnHorizon { pixels, size: (width as u16, height as u16), x: p.x, z: p.z, row: p.row })
+                })
+                .collect()
+        });
         // +0DD85: the lights at DS:C3DE, then the moving ones (DS:BBCC).
         let lights_at: Vec<_> = eye
             .lights

@@ -845,6 +845,26 @@ via = "sky_colour_segment"
 type = "u8[792]"
 
 [[present]]
+field = "horizon_pictures"
+at = "horizon_pictures"
+type = "u8[65536]"
+note = "the horizon's pictures as the original holds them in EMS (context horizon_context), which the port can't make again at a transplant made for another place or day"
+
+[[present]]
+field = "horizon_cloud_places"
+at = "horizon_cloud_places"
+type = "u8[42]"
+
+[[present]]
+field = "horizon_terrain_places"
+at = "horizon_terrain_places"
+type = "u8[30]"
+
+[[present]]
+field = "horizon_context"
+at = "horizon_context"
+
+[[present]]
 field = "light_block_last"
 via = "light_tables_segment"
 offset = 0xF00

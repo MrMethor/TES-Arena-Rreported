@@ -43,6 +43,48 @@ pub struct Horizon {
     pub missing: bool,
 }
 
+/// The horizon's pictures as the original holds them at a transplant (D110): its EMS context's 64 KB
+/// (`horizon_pictures`, context `horizon_context` 0Eh at E000h) and the records `+2339D` draws them by
+/// (`horizon_cloud_places`, `horizon_terrain_places`: 6 bytes each, the picture's offset there and its angle's x and z).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct HorizonGiven {
+    pub pictures: Vec<u8>,
+    pub clouds: Vec<u8>,
+    pub terrain: Vec<u8>,
+}
+
+impl HorizonGiven {
+    /// The clouds' then the terrain's, as `+233DD` draws them: each picture's header (x, y, width, height, flags,
+    /// length) and pixels, recoloured as the original holds them; a cloud's row its header's y.
+    pub fn pictures(&self, clouds: u8, terrain: u8) -> Vec<crate::planes::OnHorizon> {
+        let word = |b: &[u8], at: usize| u16::from_le_bytes([b[at], b[at + 1]]);
+        let placed = |places: &[u8], count: u8, cloud: bool| -> Vec<crate::planes::OnHorizon> {
+            places
+                .chunks_exact(6)
+                .take(usize::from(count))
+                .filter_map(|r| {
+                    let at = usize::from(word(r, 0));
+                    let header = self.pictures.get(at..at + 12)?;
+                    let (width, height) = (word(header, 4), word(header, 6));
+                    let pixels =
+                        self.pictures.get(at + 12..at + 12 + usize::from(width) * usize::from(height))?.to_vec();
+                    let (x, z) = (word(r, 2) as i16, word(r, 4) as i16);
+                    Some(crate::planes::OnHorizon {
+                        pixels,
+                        size: (width, height),
+                        x,
+                        z,
+                        row: cloud.then(|| word(header, 2)),
+                    })
+                })
+                .collect()
+        };
+        let mut all = placed(&self.clouds, clouds, true);
+        all.extend(placed(&self.terrain, terrain, false));
+        all
+    }
+}
+
 const DS: u32 = 0x3BA00;
 /// DS:3D46: dawn's and dusk's light steps (16 words: the light levels' first by the high byte).
 const LIGHT_STEPS: u32 = DS + 0x3D46;
@@ -87,8 +129,8 @@ impl Arena {
         }
         self.horizon_made(step);
         let h = &mut self.town.horizon;
+        // Made for another place or day: the presentation draws the original's as a transplant gives them.
         if (h.terrain_count, h.cloud_count) != given {
-            unported("the horizon's pictures at a transplant, made for another place or time (ACD.EXE+231F9)");
             h.terrain.clear();
             h.clouds.clear();
             (h.terrain_count, h.cloud_count) = given;
