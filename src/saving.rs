@@ -656,10 +656,6 @@ impl Arena {
         // starts the level's again.
         self.music.playing = 0xFFFF;
         self.music.level = 0xFF;
-        unported(
-            "a load's rest (+2631B: +2F11C, the city data +14754, +0E5C9, +0AAA2, the \
-             wilderness, STATES +29C5C, +00B4F or +00B15, +264EF)",
-        );
         self.read_spells(n);
         // A save holds the first 120h of `spell_timers` (`saved.below`).
         self.spells.timers.resize(0x240, 0);
@@ -667,12 +663,14 @@ impl Arena {
         self.spells.timers[..kept].copy_from_slice(&self.saved.below[..kept]);
         // +263C9: the level's creatures' class.
         self.creature_class();
+        // +263CE: the status records' segments set again.
+        self.status_records_loaded();
+        // +263DD: the province's record read (`+14754`: DS:1429, DS:191E), which the port reads from CITYDATA where
+        // it is needed; +263E2: the sky's (`+0E5C9`, the presentation's).
         // +263EF, or from the main menu DS:BA76's task (+262E5): the world set up for play.
         self.world_setup();
-        if self.flags.world & 4 == 0 {
-            self.player.state |= 0x800;
-        }
-        // +263F4: the INF's noon light & 7Fh, DS:4BD0 the place's kind (the wilderness's, +26414, not ported).
+        // +263F4: the INF's noon light & 7Fh, DS:4BD0 the place's kind; +263FF: without the light tables' block, the
+        // block made (`+0AAA2`, the presentation's).
         self.level.noon_light &= 0x7F;
         self.town.entered = self.level.location_kind;
         if self.flags.world2 & 0x200 != 0 {
@@ -689,6 +687,17 @@ impl Arena {
                 }
             }
         }
+        // +2645B: outdoors but not the wilderness, the location made again from its id (`+15428`).
+        if self.flags.world & 4 != 0 && self.flags.world2 & 0x200 == 0 {
+            self.set_location(u16::from(self.location.id));
+        }
+        // +26475: `player_state` | 800h; +2647B: a quest dungeon's level's texts and locks from STATES (`+29C5C`).
+        self.player.state |= 0x800;
+        self.quest_states_read();
+        // +26480: from the main menu (`player_state` & 4 as the read found it), `+26509` makes DS:BA7A, where world_loop
+        // returns when it ends (`+0A264`), the loop over places' part for the place's kind (0D89h a town, 0DBFh the
+        // wilderness, 0E32h a quest's dungeon, 0EBBh a dungeon, else 0E7Dh): the port's loop over places goes on by
+        // `location_kind` however world_loop was entered.
         // +2648B: outdoors `player_state` & F7FFh; else the task lists, the start dungeon's (`+00B4F`, with
         // `options` & 1 or `player_state` & 80h) or a dungeon's (`+00B15`).
         if self.flags.world & 4 != 0 {
@@ -699,10 +708,16 @@ impl Arena {
             self.town.leave_task = crate::places::DUNGEON_LEAVE;
         }
         self.games.slot = self.games.number;
+        // +264C4 (`+264EF`): in a building its song started (`+2FA0F` with DS:0FF0's name, not through `+239F6`).
+        if self.level.location_kind == 4 {
+            let name = self.song_name(self.town.building_song);
+            self.music_driver.start_song(&name, self.settings.music_volume);
+        }
         // +264C7: the level's entry not kept, then the automap's files (+03503).
         self.automap_file.kept = 0;
         self.automap_files();
         self.movement.input_flags &= 0xFDFF;
+        // +264D7: DS:1404 0Ah, which nothing in the program reads (left out).
         self.games.loaded_80 = u8::from(self.movement.input_flags & 0x80 != 0);
         Ok(())
     }

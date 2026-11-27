@@ -1,9 +1,0 @@
-{
-  "item": "2",
-  "question": "what the rest of a load (+2631B) does that the port leaves out",
-  "route": "read each call of saveengn_read after the read and port what changes the port's state",
-  "other": "compare a load session field by field from a transplant before it",
-  "budget": 6,
-  "taken": 1464,
-  "t": 1795741506
-}

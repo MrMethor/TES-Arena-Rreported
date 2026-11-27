@@ -1461,3 +1461,5 @@
 {"t":1795741440,"cmd":"watch","args":["mainload","ACD.EXE+4747A","--len","4","--tick","10","--ticks","19","--reads","--limit","40"],"ok":true}
 {"t":1795741442,"cmd":"show","args":["ACD.EXE+0A232","--asm"],"ok":true}
 {"t":1795741506,"cmd":"watch","args":["savetown","ACD.EXE+3CE04","--len","1","--tick","2","--ticks","120","--reads","--limit","30"],"ok":true}
+{"t":1795742460,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795742470,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"2","end":"2: 0 commands over 15 min (compare 0, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}

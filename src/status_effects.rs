@@ -93,6 +93,22 @@ pub(crate) struct NewStatus {
 }
 
 impl Arena {
+    /// `+2F11C`, after a game is read (`saveengn_read`): each record in use (+3Bh not FFh) gets +38h | CCh, and the
+    /// segment of the record it is on (+2Ah) is set again: the data segment's for the player's (+28h 1A4h), else the
+    /// creatures' (DS:1042) as this run has it.
+    pub(crate) fn status_records_loaded(&mut self) {
+        let creatures = self.spells.creature_segment;
+        for r in self.spells.status.chunks_exact_mut(0x3C) {
+            if r[COUNT] == 0xFF {
+                continue;
+            }
+            r[0x38] |= 0xCC;
+            let on = u16::from_le_bytes([r[ON], r[ON + 1]]);
+            let segment = if on == PLAYER_RECORD { DATA_SEGMENT } else { creatures };
+            r[ON + 2..ON + 4].copy_from_slice(&segment.to_le_bytes());
+        }
+    }
+
     fn status_word(&self, at: usize) -> u16 {
         u16::from_le_bytes([self.spells.status[at], self.spells.status[at + 1]])
     }
