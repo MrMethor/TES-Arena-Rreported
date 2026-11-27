@@ -1608,3 +1608,8 @@
 {"t":1795781243,"cmd":"work","args":["--lines","20"],"ok":true}
 {"t":1795781283,"cmd":"progress","args":["--help"],"ok":false}
 {"t":1795781284,"cmd":"compare","args":["--help"],"ok":false}
+{"t":1795783084,"cmd":"progress","args":["--lines","15"],"ok":true}
+{"t":1795783110,"cmd":"show","args":["DS:939E"],"ok":true}
+{"t":1795783110,"cmd":"show","args":["DS:FB2B"],"ok":true}
+{"t":1795783110,"cmd":"show","args":["DS:1045"],"ok":true}
+{"t":1795783111,"cmd":"show","args":["DS:9A73"],"ok":true}
