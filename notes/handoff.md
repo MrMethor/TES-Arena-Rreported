@@ -130,12 +130,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   - the piles let go (`+244C9`), from a journey's way out and from `+044BD`, which the port had left out silently.
   - a free cell past the map (`+026DC`): hooks `past_map_wall` and `past_map_floor` give the words the original read.
   - the piles marked 1 placed as the sheet closes (`+24D69`).
-- Next: the work list (`rrc work`): the digital driver's load (`+2FD54`: its memory and the driver's state), the
-  equipment list's entries after the items (`+1BB46`, `+24B6D`: four 29h-byte records at DS:0DCA and DS:0E6E, rows
-  after the items, DS:126C their count), the files the sheet writes (CHARSHET.$$$, SCREENSV.$$2: `+12ECF`,
-  `+0A611`), the provinces' map scrolled in (`+17498`). Then stage 4's gate (`rrc status`: 40 registered switches no
-  session shows yet) and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills
-  DS:902E's 16 KB with 15h after the box (what reads it).
+- Then (2026-11-27, the same cloud session, later): the sheet's entries after the items (none: no note; a taken job,
+  the quest's item or a staff piece still noted) and its files (the mapping's `[[file]]` reasons, as at the creation);
+  the tavern's drinks (`drink`) and rumors (`tavernrumor`), the temple's cure (`cureall`, hook `cure_all_price`); the
+  effect's text on a pass a screen closes into; `bless2`. Bugs registered: `drink_effect_by_tolerance`,
+  `drinks_beer_listed_again`, `cure_all_priced_by_row`, `cure_all_counter_clobbered` (72 in all). `rrc suspects` looked
+  through every session (no new findings); `--fix` tried on the sessions that reach each unshown switch: ten shown, 32
+  left (each wants its bug's condition: `drinks_beer_listed_again` a tavern whose seed draws Beer, in another town).
+- Next: the work list's two (`rrc work`): the digital driver's load (`+2FD54`: AIL's digital driver itself, as the
+  music driver was ported) and the provinces' map scrolled in (`+17498`: which of its 214 steps the display showed
+  depends on the original's timing). Then the services left (sneaking `+1D5D9` into the crime system, the store's
+  Repair `+1DFEC` with its items left at DS:76E3, the guild's Spellmaker `+1C14D` and Steal), the 32 switches, and the
+  roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's 16 KB with 15h
+  after the box (what reads it).
 - `rrc peek` reads a plain SEG:OFF in the analysis's frame (the image at 1000h): a run's own segment address is
   `@SEG:OFF` (D220); the image itself sits at MEM+01180 in Clockwork's runs.
 - The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is
