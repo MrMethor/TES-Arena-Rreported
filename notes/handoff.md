@@ -111,6 +111,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - Then the weight against the strength's limit (`+166D9`, `+166D5`: buying, a body's and a pile's taking), its
   quirk `encumbrance_byte_wraps` registered and shown, and three scenario sessions on `buy`'s inputs (`heavy`,
   `heavier`, `tooheavy`, in the scope: 110 sessions, all matching whole).
+- Then the files (Rrecreate D231 to D234): a comparison and a census compare the files the port saves with the
+  original's; `mapping.toml`'s `[[file]]` leaves out, with why, what holds no state the port keeps (the screens and
+  the level written away while a screen is over the view, the sheet's pictures, a save's parts never read back, the
+  arrival's text, the vision's EMS); the job's logbook entry, the room's file (at the tavern's close and after a
+  rest in the room) and the automap's entry as the game menu opens written as the original does; the runtime saves
+  and deletes as DOS does (any case; a missing file's deletion fails); the runtime is part of the port's
+  fingerprint. Every session's files are the original's but cell's AUTOMAP file (the new file's filler, `+0356C`).
 - Next: the work list (`rrc work`), now paths noted as not ported: the horizon's pictures at a transplant (EMS
   context 14, pages 38h to 3Bh: a `[[present]]` item could give them), the EMS list let go by a journey (`+244C9`), the digital driver's load (`+2FD54`), the sheet's `+24D69`, a flat clicked outdoors
   (`+1F734`), a free cell past the level's rows (`+026DC`), the AUTOMAP file's filler (`+0356C`). Then stage 4's gate (`rrc status`: 17 sessions taking unported paths, 40 registered switches no session shows yet)
