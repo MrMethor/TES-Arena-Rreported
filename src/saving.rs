@@ -430,7 +430,7 @@ impl Arena {
         self.write_slot();
         self.games.slot = self.games.number;
         if self.level.location_kind == TOWN {
-            self.automap_files();
+            self.automap_files(tick);
         }
         // +242AE reads each province's record of CITYDATA.<game_number> back (DS:1429) and checks its names: the
         // port doesn't keep the record.
@@ -603,7 +603,7 @@ impl Arena {
         for e in failed {
             unported(&format!("the running game's files: {e}"));
         }
-        if let Err(e) = self.read_slot(n) {
+        if let Err(e) = self.read_slot(n, tick) {
             unported(&format!("the slot's files: {e}"));
         }
         if let Some(s) = &mut self.saving {
@@ -615,7 +615,7 @@ impl Arena {
     /// `+0A9A6` and `+2631B`: SAVEGAME.0N and SAVEENGN.0N read into the state (`saves::read_files`), player_state's
     /// bit 4 kept; then player_state & F9FFh | 800h, player_flags | 4000h, the music's level none (FFh),
     /// save_slot game_number's, input_flags & FDFFh, loaded_flag_80 from input_flags & 80h.
-    fn read_slot(&mut self, n: u8) -> Result<(), String> {
+    fn read_slot(&mut self, n: u8, tick: &Tick) -> Result<(), String> {
         let engine = rrc_runtime::original::saved(&format!("SAVEENGN.{n:02}"))?;
         let game = rrc_runtime::original::saved(&format!("SAVEGAME.{n:02}"))?;
         let kept = self.player.state & 4;
@@ -715,7 +715,7 @@ impl Arena {
         }
         // +264C7: the level's entry not kept, then the automap's files (+03503).
         self.automap_file.kept = 0;
-        self.automap_files();
+        self.automap_files(tick);
         self.movement.input_flags &= 0xFDFF;
         // +264D7: DS:1404 0Ah, which nothing in the program reads (left out).
         self.games.loaded_80 = u8::from(self.movement.input_flags & 0x80 != 0);

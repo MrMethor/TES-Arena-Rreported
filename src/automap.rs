@@ -352,23 +352,23 @@ impl Arena {
     /// `+03503`, as a level is entered, a game loaded or a town's game saved: the file's name from the save slot, the
     /// seen record cleared (+034F1), then by the place's kind (+24059): none, all of it seen (+03536, 15h); else the
     /// level's entry read (+03546), and a town's all seen too.
-    pub(crate) fn automap_files(&mut self) {
+    pub(crate) fn automap_files(&mut self, tick: &Tick) {
         let slot = self.games.slot;
         self.automap_file.digits = u16::from_le_bytes([b'0' + slot / 10, b'0' + slot % 10]);
         self.automap_seen = vec![0; SEEN];
         let kind = self.automap_kind();
         if kind != 0 {
-            self.read_automap_entry();
+            self.read_automap_entry(tick);
         }
         if kind != 2 {
             self.automap_seen.fill(0x15);
         }
     }
 
-    /// `+03546`: the level's entry in the AUTOMAP file, made if the file isn't there or isn't 20040h bytes long (the
-    /// original fills a new one from the level's map segment, which runs into the page frame: the port writes the
-    /// map it keeps and zeros), found by its key, or else made in the next entry (zeros, the seen record cleared).
-    fn read_automap_entry(&mut self) {
+    /// `+03546`: the level's entry in the AUTOMAP file, made if the file isn't there or isn't 20040h bytes long
+    /// (`+0356C`, [`Arena::new_automap_file`]), found by its key, or else made in the next entry (zeros, the seen record
+    /// cleared).
+    fn read_automap_entry(&mut self, tick: &Tick) {
         use rrc_runtime::original::{saved, save};
         let file = &mut self.automap_file;
         if file.next >= ENTRIES as u8 {
@@ -377,14 +377,7 @@ impl Arena {
         let name = file.name();
         let mut bytes = match saved(&name) {
             Ok(bytes) if bytes.len() == ENTRY * ENTRIES => bytes,
-            _ => {
-                unported("a new AUTOMAP file's filler past the level's map (ACD.EXE+0356C: the map segment)");
-                let map: Vec<u8> = self.map.iter().flatten().flat_map(|w| w.to_le_bytes()).collect();
-                let mut bytes = vec![0; ENTRY * ENTRIES];
-                let n = map.len().min(bytes.len());
-                bytes[..n].copy_from_slice(&map[..n]);
-                bytes
-            }
+            _ => self.new_automap_file(tick),
         };
         let key = self.automap_key();
         let file = &mut self.automap_file;
@@ -409,6 +402,30 @@ impl Arena {
         if let Err(e) = save(&name, &bytes) {
             unported(&format!("the AUTOMAP file written: {e}"));
         }
+    }
+
+    /// `+0356C`: a new AUTOMAP file, the 64 KB at `level_map_segment` from 0 written twice (FFFFh bytes each, `+03575`,
+    /// `+0357D`), then its first 42h (`+03585`). At a new game's first level the segment is still 0, so the file is the
+    /// machine's first 64 KB: the interrupt table, the BIOS's and DOS's data and the program's loaded code, which a
+    /// later level's key can match in entries 1 to 15 (quirk `automap_new_file_low_memory`). The port doesn't model
+    /// that memory: hook `automap_low_memory` gives it as the original's run held it. Without it (a port playing on its
+    /// own) the port writes the map it keeps and zeros past it, noted. Fixed, the new file is zeros.
+    fn new_automap_file(&self, tick: &Tick) -> Vec<u8> {
+        let call = tick.inputs.next_call("automap_low_memory");
+        if !rrc_runtime::keeps("automap_new_file_low_memory") {
+            return vec![0; ENTRY * ENTRIES];
+        }
+        let mut memory = match call {
+            Some(call) => call.memory().to_vec(),
+            None => {
+                unported(
+                    "a new AUTOMAP file without the memory it is written from (ACD.EXE+0356C): the map the port keeps, zeros past it",
+                );
+                self.map.iter().flatten().flat_map(|w| w.to_le_bytes()).collect()
+            }
+        };
+        memory.resize(0xFFFF, 0);
+        [&memory[..], &memory[..], &memory[..0x42]].concat()
     }
 
     /// `+24088`, as the automap opens and before a game is saved or loaded: where the place keeps a map and its

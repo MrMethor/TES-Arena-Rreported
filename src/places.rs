@@ -297,7 +297,7 @@ impl Arena {
         // +0368E: the automap's entry written and let go (`+2404C`), the new level's (`+03503`).
         self.write_automap_entry();
         self.automap_file.kept = 0;
-        self.automap_files();
+        self.automap_files(tick);
         self.into_cell_middle();
     }
 

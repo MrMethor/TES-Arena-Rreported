@@ -32,6 +32,14 @@ shown = "mainload tick 10: automap_seen[425]"
 provenance = "agent"
 
 [[quirk]]
+name = "automap_new_file_low_memory"
+at = "ACD.EXE+0356C"
+what = "+03546 makes a missing AUTOMAP file (or one not 20040h long) by writing level_map_segment's 64 KB from 0 twice (FFFFh bytes each) and 42h more, then its next entry's key and 2000h zeros; at a new game's first level the segment is still 0, so the file is the machine's first 64 KB (the interrupt table, the BIOS's data, DOS's and the program's loaded image): entries 1 to 15 keep that memory, their keys included, and a later level whose key matches one takes that memory as its automap's notes and seen cells"
+fix = "the new file's other entries zeros (key 0, nothing seen)"
+shown = "cell tick 750: the files (AUTOMAP.64)"
+provenance = "agent"
+
+[[quirk]]
 name = "burn_numbers_left_over"
 at = "ACD.EXE+2CF37"
 what = "BX popped and CX left by +2A93F: a burn's period is the element and it lasts FFFFh minutes"

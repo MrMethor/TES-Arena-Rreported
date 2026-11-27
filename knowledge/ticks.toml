@@ -196,6 +196,15 @@ size = 72
 provenance = "agent:claude-opus-5-5"
 evidence = "+26C29 reads the tables at offsets 47D2h, 47EAh and 4802h in DS as it finds it: with a creature's record, its segment 4E6Bh, 72 bytes that a session shows changing tick by tick (RLE picture data: E8 83 EA 81...): a creature's elements come from what the program's cache holds there (hit-42, ticks 1, 30, 52)"
 
+[[input]]
+name = "treasure_cap"
+at = "MEM+E4D76"
+size = 1
+part = "what the page frame holds at E000:4D76 under EMS context 6 (page 19h: the level's textures, loaded by the presentation's code)"
+read_at = ["ACD.EXE+2444C"]
+provenance = "agent:claude-opus-5-5"
+evidence = "+24431 compares the level's piles with [4D76h] while DS is the page frame's segment (DS:9030), so it reads E000:4D76 (crypt tick 15: 48h, among 47h/48h texels), not DS:4D76; quirk treasure_cap_from_page_frame"
+
 [[hook]]
 name = "sample_status"
 at = "ACD.EXE+23C2C"
@@ -226,11 +235,12 @@ provenance = "agent"
 confidence = 0.9
 evidence = "AIL's API dispatcher: each stub (+10C13 on) loads its function number into AX and jumps here; BX the driver's handle; numbers as AIL 2.14's AIL.INC (97h register a sequence, AAh start, ABh stop, B1h volume...)"
 
-[[input]]
-name = "treasure_cap"
-at = "MEM+E4D76"
-size = 1
-part = "what the page frame holds at E000:4D76 under EMS context 6 (page 19h: the level's textures, loaded by the presentation's code)"
-read_at = ["ACD.EXE+2444C"]
-provenance = "agent:claude-opus-5-5"
-evidence = "+24431 compares the level's piles with [4D76h] while DS is the page frame's segment (DS:9030), so it reads E000:4D76 (crypt tick 15: 48h, among 47h/48h texels), not DS:4D76; quirk treasure_cap_from_page_frame"
+[[hook]]
+name = "automap_low_memory"
+at = "ACD.EXE+03570"
+part = "the machine's memory below the program (the interrupt table, BIOS and DOS data), which the port doesn't model"
+registers = ["ds"]
+provenance = "agent"
+evidence = "+0356C loads DS from level_map_segment (0 at a new game's first level, cell tick 95) and +03575, +0357D, +03585 write DS:0 FFFFh, FFFFh and 42h bytes; the original's AUTOMAP.64 matches MEM+00000 there (peek cell --tick 95: 0000:2004 and 0000:3000 as the file's bytes)"
+note = "the memory a new AUTOMAP file is written from (+03546; quirk automap_new_file_low_memory)"
+memory = "ds:0:FFFF"

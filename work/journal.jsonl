@@ -1613,3 +1613,47 @@
 {"t":1795783110,"cmd":"show","args":["DS:FB2B"],"ok":true}
 {"t":1795783110,"cmd":"show","args":["DS:1045"],"ok":true}
 {"t":1795783111,"cmd":"show","args":["DS:9A73"],"ok":true}
+{"t":1795785941,"cmd":"show","args":["ACD.EXE+03546","--c"],"ok":true}
+{"t":1795785947,"cmd":"show","args":["ACD.EXE+03546","--asm"],"ok":true}
+{"t":1795785981,"cmd":"peek","args":["cell","--tick","95","level_map_segment","floor_map_segment","map2_segment","creature_data_segment"],"ok":true}
+{"t":1795785992,"cmd":"show","args":["ACD.EXE+03546","--asm"],"ok":true}
+{"t":1795785992,"cmd":"show","args":["ACD.EXE+06DE0"],"ok":true}
+{"t":1795786034,"cmd":"peek","ok":false}
+{"t":1795786039,"cmd":"peek","args":["cell","--tick","95","DF73:2000","--len","32"],"ok":true}
+{"t":1795786039,"cmd":"peek","args":["cell","--tick","95","DF73:0000","--len","32"],"ok":true}
+{"t":1795786039,"cmd":"peek","args":["cell","--tick","95","DF73:8000","--len","32"],"ok":true}
+{"t":1795786164,"cmd":"peek","args":["cell","--tick","1","level_map_segment"],"ok":true}
+{"t":1795786164,"cmd":"peek","args":["cell","--tick","60","level_map_segment"],"ok":true}
+{"t":1795786165,"cmd":"peek","args":["cell","--tick","90","level_map_segment"],"ok":true}
+{"t":1795786165,"cmd":"peek","args":["cell","--tick","93","level_map_segment"],"ok":true}
+{"t":1795786165,"cmd":"peek","args":["cell","--tick","94","level_map_segment"],"ok":true}
+{"t":1795786176,"cmd":"peek","args":["cell","--tick","95","0000:3000","--len","16"],"ok":true}
+{"t":1795786176,"cmd":"peek","args":["cell","--tick","95","0000:2004","--len","16"],"ok":true}
+{"t":1795786176,"cmd":"peek","args":["cell","--tick","95","0000:0000","--len","16"],"ok":true}
+{"t":1795786176,"cmd":"peek","args":["cell","--tick","95","0000:0400","--len","16"],"ok":true}
+{"t":1795786219,"cmd":"input","ok":true}
+{"t":1795786265,"cmd":"peek","args":["cell","--tick","95","0000:46EC","--len","8"],"ok":true}
+{"t":1795786265,"cmd":"peek","args":["cell","--tick","95","ACD.EXE+0356C","--len","8"],"ok":true}
+{"t":1795786265,"cmd":"peek","args":["cell","--tick","95","0000:1100","--len","16"],"ok":true}
+{"t":1795786336,"cmd":"quirk","args":["automap_new_file_low_memory","--at","ACD.EXE+0356C","--what","+03546 makes a missing AUTOMAP file (or one not 20040h long) by writing level_map_segment's 64 KB from 0 twice (FFFFh bytes each) and 42h more, then its next entry's key and 2000h zeros; at a new game's first level the segment is still 0, so the file is the machine's first 64 KB (the interrupt table, the BIOS's data, DOS's and the program's loaded image): entries 1 to 15 keep that memory, their keys included, and a later level whose key matches one takes that memory as its automap's notes and seen cells","--fix","the new file's other entries zeros (key 0, nothing seen)"],"ok":true}
+{"t":1795786345,"cmd":"show","args":["ACD.EXE+06DE0","--asm"],"ok":true}
+{"t":1795787350,"cmd":"hook","args":["ACD.EXE+03570","automap_low_memory","--part","the machine's memory below the program (the interrupt table, BIOS and DOS data), which the port doesn't model","--registers","ds","--memory","ds:0:FFFF","--evidence","+0356C loads DS from level_map_segment (0 at a new game's first level, cell tick 95) and +03575, +0357D, +03585 write DS:0 FFFFh, FFFFh and 42h bytes; the original's AUTOMAP.64 matches MEM+00000 there (peek cell --tick 95: 0000:2004 and 0000:3000 as the file's bytes)","--note","the memory a new AUTOMAP file is written from (+03546; quirk automap_new_file_low_memory)"],"ok":true}
+{"t":1795787479,"cmd":"standalone","ok":true}
+{"t":1795787554,"cmd":"show","args":["ACD.EXE+233DD","--c"],"ok":true}
+{"t":1795787558,"cmd":"show","args":["ACD.EXE+233DD","--asm"],"ok":true}
+{"t":1795787573,"cmd":"show","args":["ACD.EXE+2339D","--asm"],"ok":true}
+{"t":1795788479,"cmd":"show","args":["ACD.EXE+1F734","--asm"],"ok":true}
+{"t":1795788493,"cmd":"show","args":["ACD.EXE+1F70E","--asm"],"ok":true,"sourced":3}
+{"t":1795788493,"cmd":"show","args":["ACD.EXE+1FD15"],"ok":true}
+{"t":1795788493,"cmd":"show","args":["ACD.EXE+23710"],"ok":true}
+{"t":1795788493,"cmd":"show","args":["ACD.EXE+0541E"],"ok":true}
+{"t":1795788493,"cmd":"show","args":["ACD.EXE+04EFD"],"ok":true}
+{"t":1795788493,"cmd":"show","args":["ACD.EXE+008EC"],"ok":true}
+{"t":1795788501,"cmd":"show","args":["ACD.EXE+1FD15","--asm"],"ok":true}
+{"t":1795788525,"cmd":"show","args":["ACD.EXE+1F70E","--asm"],"ok":true,"sourced":3}
+{"t":1795788530,"cmd":"show","args":["DS:05BE"],"ok":true}
+{"t":1795788530,"cmd":"show","args":["ACD.EXE+23710","--asm"],"ok":true}
+{"t":1795790451,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795790498,"cmd":"compare","args":["cell","--fix","automap_new_file_low_memory"],"ok":false,"session":"cell","end":"tick 750: the files"}
+{"t":1795790503,"cmd":"quirk","ok":true}
+{"t":1795790628,"cmd":"compare","args":["cell","--fix","automap_new_file_low_memory"],"ok":false,"session":"cell","end":"tick 750: the files","stuck":true,"sourced":3}

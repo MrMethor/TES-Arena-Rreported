@@ -183,6 +183,7 @@ impl Live for Arena {
         // platform still plays the last sound.
         let status = rrc_runtime::Call {
             registers: [("ax".to_owned(), if host.pcm_playing { 2 } else { 0 })].into(),
+            ..rrc_runtime::Call::default()
         };
         let inputs = rrc_platform::inputs(&[
             ("timer_count", &count.to_le_bytes()),

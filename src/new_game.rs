@@ -324,7 +324,7 @@ impl Arena {
                 0xC000
             };
         }
-        self.automap_files();
+        self.automap_files(tick);
         self.world_entry(tick);
     }
 
