@@ -1438,3 +1438,26 @@
 {"t":1795740122,"cmd":"standalone","ok":true}
 {"t":1795741135,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795741145,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"1","end":"1: 7 commands over 21 min (compare 2, code 3, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1795741178,"cmd":"work","args":["--lines","16"],"ok":true}
+{"t":1795741213,"cmd":"show","args":["ACD.EXE+2631B","--asm"],"ok":true,"sourced":3}
+{"t":1795741220,"cmd":"show","args":["ACD.EXE+2F11C","--asm"],"ok":true}
+{"t":1795741220,"cmd":"show","args":["ACD.EXE+2A381","--asm"],"ok":true}
+{"t":1795741220,"cmd":"show","args":["ACD.EXE+14754","--asm"],"ok":true}
+{"t":1795741222,"cmd":"show","args":["ACD.EXE+2F11C","--asm"],"ok":true}
+{"t":1795741255,"cmd":"data","args":["ACD.EXE+3CC94"],"ok":false}
+{"t":1795741266,"cmd":"watch","args":["mainload","ACD.EXE+3CC94","--len","40","--tick","2","--ticks","20"],"ok":true}
+{"t":1795741276,"cmd":"show","args":["ACD.EXE+14758","--asm"],"ok":true}
+{"t":1795741292,"cmd":"show","args":["ACD.EXE+2631B","--asm"],"ok":true,"sourced":3}
+{"t":1795741296,"cmd":"show","args":["ACD.EXE+2631B","--asm"],"ok":true,"sourced":3}
+{"t":1795741299,"cmd":"show","args":["ACD.EXE+26509","--asm"],"ok":true}
+{"t":1795741299,"cmd":"show","args":["ACD.EXE+264EF","--asm"],"ok":true}
+{"t":1795741309,"cmd":"show","args":["ACD.EXE+22EB0","--asm"],"ok":true}
+{"t":1795741326,"cmd":"show","args":["ACD.EXE+262E5","--asm"],"ok":true}
+{"t":1795741379,"cmd":"compare","args":["mainload","--lockstep"],"ok":true,"session":"mainload","end":"census: 0 things differ"}
+{"t":1795741382,"cmd":"compare","args":["saveload","--lockstep"],"ok":true,"session":"saveload","end":"census: 0 things differ"}
+{"t":1795741386,"cmd":"compare","args":["savetown","--lockstep"],"ok":true,"session":"savetown","end":"census: 0 things differ"}
+{"t":1795741390,"cmd":"compare","args":["savewild","--lockstep"],"ok":true,"session":"savewild","end":"census: 0 things differ"}
+{"t":1795741430,"cmd":"compare","args":["mainload","--lockstep"],"ok":true,"session":"mainload","end":"census: 0 things differ"}
+{"t":1795741440,"cmd":"watch","args":["mainload","ACD.EXE+4747A","--len","4","--tick","10","--ticks","19","--reads","--limit","40"],"ok":true}
+{"t":1795741442,"cmd":"show","args":["ACD.EXE+0A232","--asm"],"ok":true}
+{"t":1795741506,"cmd":"watch","args":["savetown","ACD.EXE+3CE04","--len","1","--tick","2","--ticks","120","--reads","--limit","30"],"ok":true}
