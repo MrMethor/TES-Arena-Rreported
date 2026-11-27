@@ -1,0 +1,9 @@
+{
+  "item": "10",
+  "question": "what the job's logbook entry is and how it is made",
+  "route": "read +1AB8D's Yes path; the template's text with the job's codes and the location's place, then logbook_add",
+  "other": "read the logbook session's log",
+  "budget": 6,
+  "taken": 1524,
+  "t": 1795756393
+}

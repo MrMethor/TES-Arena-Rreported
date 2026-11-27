@@ -1513,3 +1513,11 @@
 {"t":1795754363,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795755190,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795755200,"cmd":"work","args":["done","--bugs","encumbrance_byte_wraps"],"ok":true,"session":"8","end":"8: 11 commands over 32 min (compare 2, code 0, sources 0, files 0, runs 1); bugs of the original met: encumbrance_byte_wraps"}
+{"t":1795755230,"cmd":"show","args":["ACD.EXE+27E3A","--asm"],"ok":true}
+{"t":1795755237,"cmd":"show","args":["ACD.EXE+1AB8D","--asm"],"ok":true}
+{"t":1795755240,"cmd":"show","args":["ACD.EXE+1AB8D","--asm"],"ok":true}
+{"t":1795755240,"cmd":"show","args":["ACD.EXE+1B691","--asm"],"ok":true}
+{"t":1795755292,"cmd":"compare","args":["jobdone","--transplant","1"],"ok":true,"session":"jobdone","end":"match"}
+{"t":1795755298,"cmd":"compare","args":["jobdone","--transplant","1","--notes"],"ok":true,"session":"jobdone","end":"match"}
+{"t":1795755450,"cmd":"compare","args":["jobdone","--transplant","1"],"ok":false,"session":"jobdone","end":"tick 55: the files"}
+{"t":1795756393,"cmd":"work","ok":true}
