@@ -1936,3 +1936,11 @@ why = "the EMS contexts' memory +2F75A writes away while the vision's cinematic 
 [[file]]
 name = "ENTERCTY.$$$"
 why = "the arrival's text +27867 writes (+279EE, +279FF) for the command keys to show (+04B05): the port keeps the text it shows in its state, and its frames are compared"
+
+[[file]]
+name = "CHARSHET.$$$"
+why = "the character sheet's drawn page, the screen's 64000 bytes (+12EF9), which the sheet reads back to draw again (+12F92): the presentation's"
+
+[[file]]
+name = "SAVEFACE.$$$"
+why = "the face's picture, an IMG with its header (+12F29), which the sheet reads back to draw (+12FC7): the presentation's"

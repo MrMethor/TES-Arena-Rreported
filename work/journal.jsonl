@@ -1544,3 +1544,51 @@
 {"t":1795758531,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
 {"t":1795758535,"cmd":"compare","args":["sheet","--transplant","1"],"ok":true,"session":"sheet","end":"match"}
 {"t":1795758542,"cmd":"compare","args":["jobdone","--transplant","1"],"ok":true,"session":"jobdone","end":"match"}
+{"t":1795759277,"cmd":"work","args":["--run"],"ok":true}
+{"t":1795759326,"cmd":"show","args":["ACD.EXE+15744","--asm"],"ok":true}
+{"t":1795759326,"cmd":"show","args":["ACD.EXE+15744","--asm"],"ok":true}
+{"t":1795759326,"cmd":"show","args":["ACD.EXE+2F775","--asm"],"ok":true}
+{"t":1795759326,"cmd":"show","args":["ACD.EXE+2F775","--asm"],"ok":true}
+{"t":1795759326,"cmd":"show","args":["ACD.EXE+04B05","--asm"],"ok":true}
+{"t":1795759326,"cmd":"show","args":["ACD.EXE+04B05","--asm"],"ok":true}
+{"t":1795759359,"cmd":"show","args":["ACD.EXE+1D312","--asm"],"ok":true}
+{"t":1795759393,"cmd":"compare","args":["roomrest","--transplant","1"],"ok":false,"session":"roomrest","end":"tick 34: the files"}
+{"t":1795759402,"cmd":"compare","args":["room","--transplant","1"],"ok":true,"session":"room","end":"match"}
+{"t":1795759406,"cmd":"compare","args":["tavern","--transplant","1"],"ok":true,"session":"tavern","end":"match"}
+{"t":1795759412,"cmd":"show","args":["ACD.EXE+1D3D1","--asm"],"ok":true}
+{"t":1795759415,"cmd":"show","args":["ACD.EXE+15D05","--asm"],"ok":true}
+{"t":1795759415,"cmd":"show","args":["ACD.EXE+15D05","--asm"],"ok":true}
+{"t":1795759416,"cmd":"show","args":["ACD.EXE+16131","--asm"],"ok":true}
+{"t":1795759416,"cmd":"show","args":["ACD.EXE+16131","--asm"],"ok":true}
+{"t":1795759418,"cmd":"show","args":["ACD.EXE+15CE0","--asm"],"ok":true}
+{"t":1795759418,"cmd":"show","args":["ACD.EXE+15CF0","--asm"],"ok":true}
+{"t":1795759429,"cmd":"show","args":["ACD.EXE+16097","--asm"],"ok":true}
+{"t":1795759469,"cmd":"compare","args":["roomrest","--transplant","1"],"ok":false,"session":"roomrest","end":"tick 34: the files"}
+{"t":1795759481,"cmd":"watch","args":["roomrest","room_hours","--tick","2","--ticks","33","--chain","4"],"ok":true}
+{"t":1795759585,"cmd":"compare","args":["roomrest","--transplant","1"],"ok":true,"session":"roomrest","end":"match"}
+{"t":1795759593,"cmd":"compare","args":["healed","--transplant","1"],"ok":false,"session":"healed","end":"tick 42: the files"}
+{"t":1795759609,"cmd":"show","args":["ACD.EXE+24040","--asm"],"ok":true}
+{"t":1795759612,"cmd":"show","args":["ACD.EXE+24048","--asm"],"ok":true}
+{"t":1795759612,"cmd":"show","args":["ACD.EXE+24051","--asm"],"ok":true}
+{"t":1795759613,"cmd":"show","args":["ACD.EXE+24048","--asm"],"ok":true}
+{"t":1795759616,"cmd":"show","args":["ACD.EXE+2404C","--asm"],"ok":true}
+{"t":1795759616,"cmd":"show","args":["ACD.EXE+24051","--asm"],"ok":true}
+{"t":1795759616,"cmd":"show","args":["ACD.EXE+24051","--asm"],"ok":true}
+{"t":1795759619,"cmd":"show","args":["ACD.EXE+2404C","--asm"],"ok":true}
+{"t":1795759619,"cmd":"show","args":["ACD.EXE+24055","--asm"],"ok":true}
+{"t":1795759619,"cmd":"show","args":["ACD.EXE+24055","--asm"],"ok":true}
+{"t":1795759627,"cmd":"show","args":["ACD.EXE+00AD7","--asm"],"ok":true}
+{"t":1795759627,"cmd":"show","args":["ACD.EXE+0368E","--asm"],"ok":true}
+{"t":1795759627,"cmd":"show","args":["ACD.EXE+04126","--asm"],"ok":true}
+{"t":1795759627,"cmd":"show","args":["ACD.EXE+04148","--asm"],"ok":true}
+{"t":1795759628,"cmd":"show","args":["ACD.EXE+25432","--asm"],"ok":true}
+{"t":1795759628,"cmd":"show","args":["ACD.EXE+260DB","--asm"],"ok":true}
+{"t":1795759628,"cmd":"show","args":["ACD.EXE+262A2","--asm"],"ok":true}
+{"t":1795759631,"cmd":"show","args":["ACD.EXE+04100","--asm"],"ok":true}
+{"t":1795759639,"cmd":"show","args":["ACD.EXE+2542A","--asm"],"ok":true,"sourced":3}
+{"t":1795759671,"cmd":"compare","args":["healed","--transplant","1"],"ok":true,"session":"healed","end":"match"}
+{"t":1795759674,"cmd":"compare","args":["cell","--transplant","1"],"ok":false}
+{"t":1795759714,"cmd":"compare","args":["cell"],"ok":false,"session":"cell","end":"tick 750: the files"}
+{"t":1795759728,"cmd":"show","args":["ACD.EXE+12EF0","--asm"],"ok":true}
+{"t":1795759728,"cmd":"show","args":["ACD.EXE+12F87","--asm"],"ok":true}
+{"t":1795759728,"cmd":"show","args":["ACD.EXE+12F87","--asm"],"ok":true}
