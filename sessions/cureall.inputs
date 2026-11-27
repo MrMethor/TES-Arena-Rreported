@@ -1,0 +1,15 @@
+# From temple's end (tick 77: inside the village's temple), a scenario's edits put the player at (11, 10) facing -y
+# (angle 256), two cells from the keeper (11, 8), diseased and poisoned (the record's flags 4003h): a click on him
+# runs temple_menu; C (Cure, +1DCAE: the afflictions' list and a row to cure all, +1DE0A), down twice to that row,
+# Enter, a click on what it shows, then E. Roadmap phase 5.
+660000:{mouse 320 90 0}
+661000:{click 320 90}
+664000:c
+667000:{keydown down}
+667300:{keyup down}
+668000:{keydown down}
+668300:{keyup down}
+669000:{keydown enter}
+669300:{keyup enter}
+672000:{click 320 90}
+675000:e

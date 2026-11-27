@@ -1,7 +1,8 @@
 //! The temple (roadmap phase 5; notes/systems.md, "The temple"): its keeper clicked runs `temple_menu` (+1DB98).
 //! Its set-up (`+1DF9F`): DS:137F 5, the keeper's picture and name (the presentation's), the main quest's piece
 //! check (`+1F2A1`), the jobs (`+1A85E`: none offered at a temple), DS:13C9 by the holiday. Its menu (MENU OPTIONS,
-//! DS:7554, "BCHE"): a Blessing (`+1DECB`: a donation typed, a bonus to `week_bonus`), Cure (`+1DCAE`: not ported),
+//! DS:7554, "BCHE"): a Blessing (`+1DECB`: a donation typed, a bonus to `week_bonus`), Cure (`+1DCAE`: the afflictions'
+//! list, one cured or all),
 //! Heal (`+1DC07`: the health its most for 15 times the level + 1), Exit.
 
 use rrc_runtime::Tick;
@@ -20,6 +21,17 @@ const MENU_OPTIONS: u16 = 0x756A;
 const CLIP: [u16; 4] = [0, 0, 319, 0x92];
 /// The building's kind (DS:869B) a temple is.
 pub const TEMPLE: u8 = 5;
+/// Cure's list (`+17074` kind 0Ah, DS:505B's spec, `newpop.img` DS:4FB1), its title (DS:7626, "Curing %s..."), a row
+/// (DS:7633), the row to cure all (DS:7640), the afflictions' names (DS:7653: Diseased, Poisoned, Cursed) and prices
+/// (DS:76A3), and the text with none (DS:766C).
+const CURE_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x505B };
+const NEWPOP: u32 = 0x3BA00 + 0x4FB1;
+const CURE_TITLE: u32 = 0x3BA00 + 0x7626;
+const CURE_ROW: u32 = 0x3BA00 + 0x7633;
+const CURE_ALL_ROW: u32 = 0x3BA00 + 0x7640;
+const AFFLICTIONS: u32 = 0x3BA00 + 0x7653;
+const CURE_PRICES: u32 = 0x3BA00 + 0x76A3;
+const NOT_CURED: u32 = 0x3BA00 + 0x766C;
 
 /// Where the temple's screens wait.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,6 +43,8 @@ pub enum Wait {
     HealRow,
     /// The blessing's donation typed (the editor's waits).
     Donation,
+    /// Cure's list of afflictions (`list_wait`).
+    CureList,
 }
 
 /// The temple while its screens run: the port's own, unmapped.
@@ -42,6 +56,16 @@ pub struct Temple {
     pub least: u16,
     #[serde(default)]
     pub editor: Option<crate::editor::Running>,
+    /// Cure: the afflictions listed (their flags' places, DS:76DA), the total of their prices (DS:12BF), the list's own
+    /// state and `button_flags` as `+17074` found it.
+    #[serde(default)]
+    pub afflictions: Vec<u8>,
+    #[serde(default)]
+    pub total: u16,
+    #[serde(default)]
+    pub list: crate::listbox::ListBox,
+    #[serde(default)]
+    pub button_flags: u8,
 }
 
 /// The day's blessing (DS:13CD, the minute of its first; DS:13D1, the last donation): the port's own.
@@ -49,6 +73,11 @@ pub struct Temple {
 pub struct Blessing {
     pub since: u32,
     pub amount: u16,
+}
+
+/// Cure's list's rows' height: DS:102C's font's.
+fn cure_row() -> u8 {
+    crate::interface::Font::named(crate::sheet_page::FONT).byte(0)
 }
 
 fn menu_box() -> ChoiceBox {
@@ -60,6 +89,7 @@ impl Wait {
         match self {
             Wait::Menu => "choice_wait",
             Wait::HealRow => "row_wait",
+            Wait::CureList => "list_wait",
             Wait::Donation => editor.map_or("key", |r| r.wait.sync()),
         }
     }
@@ -137,6 +167,16 @@ impl Arena {
                         return !self.temple_chosen(tick, choice);
                     }
                 }
+                Wait::CureList => {
+                    let Some(t) = &mut self.temple else { return true };
+                    std::mem::swap(&mut self.list, &mut t.list);
+                    let row = self.list_poll(tick, CURE_LIST, cure_row());
+                    let Some(t) = &mut self.temple else { return true };
+                    std::mem::swap(&mut self.list, &mut t.list);
+                    if let Some(row) = row {
+                        return !self.cure_chosen(tick, row);
+                    }
+                }
                 Wait::HealRow => {
                     if let Some(button) = self.row_poll(tick) {
                         return !self.heal_answered(tick, button);
@@ -166,14 +206,11 @@ impl Arena {
         }
     }
 
-    /// MENU OPTIONS answered: B the blessing, C the cure (not ported), H heal, E or Esc closes. True while it runs.
+    /// MENU OPTIONS answered: B the blessing, C the cure, H heal, E or Esc closes. True while it runs.
     fn temple_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
         match choice {
             Some(0) => self.blessing(tick),
-            Some(1) => {
-                unported("the temple's cure (ACD.EXE+1DCAE)");
-                self.temple_menu_again(tick)
-            }
+            Some(1) => self.cure(tick),
             Some(2) => self.heal(tick),
             _ => {
                 self.temple_closed();
@@ -194,6 +231,122 @@ impl Arena {
         let factor = u32::from(p.bytes(entry + which, 1)[0]);
         let v = price.wrapping_mul(factor) >> 2;
         if v == 0 && factor != 0 { 1 } else { v }
+    }
+
+    /// Cure (`+1DCAE`): the afflictions the record's flags hold (`+1DE8D`: 1 Diseased, 2 Poisoned, 4 Cursed); none, DS:766C
+    /// with the player's name in the bar (`+16671`); else a row each, "\t190%u gp\n%s" (DS:7633: its price, `+1DE3F`; its
+    /// name), with two or more one to cure all (DS:7640, their total), in `+17074`'s list (kind 0Ah: `newpop.img`, the
+    /// title "Curing %s..." with the player's name centred on (A0h, 1Fh) in 60h, DS:102C's font). True while it runs.
+    fn cure(&mut self, tick: &Tick) -> bool {
+        let name = self.player_name();
+        let flags = self.player.record.flags;
+        let afflictions: Vec<u8> = (0..3u8).filter(|&i| flags & (1 << i) != 0).collect();
+        if afflictions.is_empty() {
+            let text = sprintf(&crate::choice::text(NOT_CURED), &[Arg::S(name)]);
+            self.bar_message(tick, Some(text));
+            return self.temple_menu_again(tick);
+        }
+        let mut total = 0u16;
+        let mut rows = Vec::new();
+        for &i in &afflictions {
+            let (price, base) = self.cure_price(i);
+            total = total.wrapping_add(base);
+            let what = crate::texts::nth_text(AFFLICTIONS, usize::from(i)).into_bytes();
+            rows.push(sprintf(&crate::choice::text(CURE_ROW), &[Arg::U(price as u16), Arg::S(what)]));
+        }
+        if afflictions.len() >= 2 {
+            rows.push(sprintf(&crate::choice::text(CURE_ALL_ROW), &[Arg::U(total)]));
+        }
+        let count = rows.len() as u16;
+        let title = sprintf(&crate::choice::text(CURE_TITLE), &[Arg::S(name)]);
+        let Some(t) = &mut self.temple else { return false };
+        (t.afflictions, t.total) = (afflictions, total);
+        t.button_flags = self.buttons.flags;
+        self.buttons.flags = 0;
+        std::mem::swap(&mut self.list, &mut t.list);
+        self.list.texts = rows;
+        self.list.font = crate::sheet_page::FONT;
+        self.list.colours = [0xFD, 0, 0xF9, 0xF2, 0xF5];
+        let program = rrc_runtime::original::program();
+        self.drawn.extend([
+            crate::drawn::Drawn::KeepBuffer,
+            crate::drawn::Drawn::Picture(crate::texts::name(program.bytes(NEWPOP, 13)), 0x14),
+            crate::drawn::Drawn::Centred { font: crate::sheet_page::FONT, text: title, x: 0xA0, y: 0x1F, colour: 0x60 },
+            crate::drawn::Drawn::Copied,
+        ]);
+        self.open_list(tick, CURE_LIST, count, cure_row());
+        let Some(t) = &mut self.temple else { return false };
+        std::mem::swap(&mut self.list, &mut t.list);
+        t.wait = Wait::CureList;
+        !self.temple_poll(tick, Wait::CureList, true)
+    }
+
+    /// `+1DE3F`: an affliction's price, DS:76A3's by its place times the level + 1 (at most 20), plus the most health
+    /// (the record's +5Bh), on the holiday its factor (`+163AB` with 3); and that before the factor, which DS:12BF adds up.
+    fn cure_price(&self, affliction: u8) -> (u32, u16) {
+        let base = u16::from(rrc_runtime::original::program().bytes(CURE_PRICES + u32::from(affliction), 1)[0]);
+        let level = (u16::from(self.player.record.level) + 1).min(0x14);
+        let price = (base * level).wrapping_add(self.player.record.max_hp);
+        (self.temple_price(u32::from(price), 3), price)
+    }
+
+    /// The affliction chosen (DS:13C8 its row, FFh none), the buffer put back as `+17074` kept it; none, the menu.
+    /// One (`+1DDCD`): its price paid (`+1DEB2`: too little gold, DS:198C in the bar) and cured (its handler's flag,
+    /// `+2EBD4`). All: paid the EAX the list left (quirk `cure_all_priced_by_row`: hook `cure_all_price`; fixed, the
+    /// total), then its handlers with AX their counter (quirk `cure_all_counter_clobbered`: the first's cure, then a
+    /// call through a word past DS:7620's three; fixed, the three). Then the menu. True while it runs.
+    fn cure_chosen(&mut self, tick: &Tick, row: u16) -> bool {
+        self.drawn.push(crate::drawn::Drawn::PutBackBuffer);
+        let Some(t) = &mut self.temple else { return false };
+        self.buttons.flags = t.button_flags;
+        let (afflictions, total) = (t.afflictions.clone(), t.total);
+        self.resting.room = row as u8;
+        if row == crate::listbox::NONE {
+            return self.temple_menu_again(tick);
+        }
+        let all = afflictions.len() >= 2 && usize::from(row) == afflictions.len();
+        let call = tick.inputs.next_call("cure_all_price");
+        if !all {
+            let Some(&i) = afflictions.get(usize::from(row)) else { return self.temple_menu_again(tick) };
+            let (price, _) = self.cure_price(i);
+            if self.cure_paid(tick, price) {
+                self.status_cure(crate::spell_effects::Target::Player, 1 << i);
+            }
+            return self.temple_menu_again(tick);
+        }
+        let price = if rrc_runtime::keeps("cure_all_priced_by_row") {
+            match call {
+                Some(c) => c.get("eax"),
+                None => {
+                    unported("cure all's price, the EAX the list left (ACD.EXE+1DD99): its row taken");
+                    u32::from(row)
+                }
+            }
+        } else {
+            u32::from(total)
+        };
+        if !self.cure_paid(tick, price) {
+            return self.temple_menu_again(tick);
+        }
+        if rrc_runtime::keeps("cure_all_counter_clobbered") {
+            self.status_cure(crate::spell_effects::Target::Player, 1);
+            unported("cure all's next handler, through a word past DS:7620's three (ACD.EXE+1DDA4)");
+        } else {
+            for mask in [1, 2, 4] {
+                self.status_cure(crate::spell_effects::Target::Player, mask);
+            }
+        }
+        self.temple_menu_again(tick)
+    }
+
+    /// `+1DEB2`: the gold paid, or with too little DS:198C in the bar (`+16671`). Whether it was paid.
+    fn cure_paid(&mut self, tick: &Tick, price: u32) -> bool {
+        if self.player.gold < price {
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            return false;
+        }
+        self.player.gold -= price;
+        true
     }
 
     /// Heal (`+1DC07`): at the health's most, "...you are healthy" (DS:75D3 in the bar); else the price, 15 times the

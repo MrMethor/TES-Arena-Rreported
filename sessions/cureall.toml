@@ -1,0 +1,48 @@
+description = "Cured of all at the village's temple, diseased and poisoned (roadmap phase 5)"
+inputs = "cureall.inputs"
+seconds = 680.0
+
+[from]
+session = "temple"
+tick = 77
+cycle = 5237079452
+
+[trace]
+hash = "596b6f818f82a03bec6e5eda6ee3698981dc151060b767b8cc734ca136f6aa66"
+run = "ad91f86007bb1de6dc1b19b6bb2f4382b178137272d369ea24a7784ee8ce92dc"
+ticks = 63
+clockwork = "0.1.0"
+memory = "f5921c218cf2026ef92f51069f6568c5eeb058d7cd6c1c6734221fc95325cb00"
+identity = "e3abdcc1be0813f4ff73c0d0433f670e5241473da5f4214c1038a17f897c65dd"
+
+[[edit]]
+tick = 1
+at = "player_record.flags"
+note = "a scenario: diseased and poisoned (the record's +40Dh 4000h | 1 | 2), to be cured"
+value = 16387
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the temple's keeper at (11, 8)"
+
+[edit.value]
+x = 1472
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the temple's keeper at (11, 8)"
+
+[edit.value]
+x = 1472
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

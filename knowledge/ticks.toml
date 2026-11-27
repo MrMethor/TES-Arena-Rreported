@@ -264,3 +264,12 @@ provenance = "agent"
 evidence = "+026DC: cmp fs:[bx],[floor_limit] with FS floor_map_segment (DS:CCD0), where the map's word was 0"
 note = "what +026DC reads at a floor's offset (quirk free_cell_past_the_map)"
 memory = "fs:bx:2"
+
+[[hook]]
+name = "cure_all_price"
+at = "ACD.EXE+1DD99"
+part = "EAX's high word as the list (+17074) left it, which the port doesn't model"
+registers = ["eax"]
+provenance = "agent"
+evidence = "+1DD99 calls +1DEB2 (cmp [5C2h],eax) with the EAX +1DE28 left, its low word the row; cureall: the row 2 refused with 152 gold"
+note = "cure all's price (quirk cure_all_priced_by_row)"

@@ -872,8 +872,24 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the global random state), the place's palette; `peaceful` 1; three passes (`+15D7E`, `+15EBD`), then the hours
   passed in the status line (`+15E6F`) and its message. Session `roomrest` (2 hours) matches in every field, frame
   and sound.
-- Not ported yet: drinks (+1D4C3), sneaking into a room (+1D5D9), rumors (+1D68C), the rooms' files' clean-up
-  (+1D9F1), the jobs taken checked as a tavern is visited (+1A8D9), the escort's person (+15169).
+- Buy drinks (+1D4C3, 2026-11-27): the bar and the gold, the tavern's ten drinks (`+1D82D`: `random_seed` the place on
+  the door's entry in the taverns' list, put back after; each drawn below 16, again while `+1D93F` finds it among
+  DS:9302's ten, scanned to the first zero, so Beer, drink 0, never: quirk `drinks_beer_listed_again`) as rows
+  "\t200%u gp\n%s" (DS:7411; DS:21E8's prices 1 to 3, the holiday's factor +2; DS:2112's 16 names) in `+17074`'s kind
+  0Bh; the drink paid (or DS:198C), "You finish the %s..." (DS:74AF) in a message box, `minute_timers` 3Ch and the
+  drinks counted (its +1, which counts down each minute too); past the tolerance (the endurance / 12 for race 0,
+  else / 25) drunk (`+1D8F1`: flag 20h for 60 minutes, 120 for race 0; its two parts the eight attributes by DS:7349's
+  +5 and -5 times a price, then negated) and `record_derive`. The price is the drink's at the tolerance's place in
+  the list, not the one bought (quirk `drink_effect_by_tolerance`, shown). Session `drink` (three drinks, the
+  endurance 50 by an edit) matches in every field, frame and sound; its "You are Drunk." is drawn by the world's pass
+  the menu closed into (`+05011` after the command keys).
+- Rumors (+1D68C: `+1FD37`, 2026-11-27): the seed the timer's count (not put back), Rumor Type as a citizen's; Work the
+  first palace job offered (C5h + its kind) or C4h; General by `game_minutes` with `moved_position`'s x added to its
+  low word, over 8, the low byte's parity: odd 9Fh, even DS:0F3E's job (another town's done: none in the port, B9h);
+  each told by `+1FE23` (DS:137A the key, the template, a message box in 60h: the C0h set before 9Fh is set over).
+  Session `tavernrumor` matches.
+- Not ported yet: sneaking into a room (+1D5D9: `+16D39`'s check, then the guards' `+03F6E`), the rooms' files'
+  clean-up (+1D9F1), the jobs taken checked as a tavern is visited (+1A8D9), the escort's person (+15169).
 
 ## The temple (2026-11-21; roadmap phase 5, `src/temple.rs`)
 
@@ -889,7 +905,16 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   editor (4 characters), paid, and on the day's first (DS:13CD) or a day past it, `week_bonus` more by the donation
   over the least made 0-255 (`+1746C`); within a day the donation is kept (DS:13D1) before it is compared with the
   day's earlier, so none blesses (quirk `temple_blessing_same_day_lost`). No session reaches it yet.
-- Not ported: the cure (`+1DCAE`: the status effects listed, priced and ended), the temple's screens' drawing.
+- Cure (`+1DCAE`, 2026-11-27): the record's flags 1 Diseased, 2 Poisoned, 4 Cursed (`+1DE8D`; none, DS:766C with the
+  name in the bar); a row each "\t190%u gp\n%s" (DS:7633), its price DS:76A3's 25, 50 or 75 times the level + 1 (at
+  most 20) plus the most health (the record's +5Bh), the holiday's factor +3; two or more, a row to cure all
+  (DS:7640, the total before the factor); `+17074` kind 0Ah, the title "Curing %s..." in DS:102C's font (the tavern's
+  in DS:1026's). One chosen: paid (`+1DEB2`) and cured (its handler's flag, `+2EBD4`). All chosen: paid the EAX the
+  list left, its low word the row (quirk `cure_all_priced_by_row`: in `cureall` its high word makes it more than the
+  152 gold, refused); paid, its handlers counted in AX, which the first sets to 1 and `+2EBD4` to the record's offset
+  or segment (quirk `cure_all_counter_clobbered`: the next call through a word past DS:7620's three). Session
+  `cureall` (diseased and poisoned by an edit, the row to cure all) needs EAX from a hook (`cure_all_price`).
+- Not ported: the temple's screens' drawing.
 
 ## The world map and the journey (2026-11-21; roadmap phase 8, `src/worldmap.rs`, `src/journey.rs`)
 

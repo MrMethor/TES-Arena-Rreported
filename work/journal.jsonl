@@ -1810,3 +1810,72 @@
 {"t":1795800254,"cmd":"show","args":["ACD.EXE+1DCAE","--asm"],"ok":true}
 {"t":1795800261,"cmd":"show","args":["ACD.EXE+1DFEC","--asm"],"ok":true,"sourced":3}
 {"t":1795801316,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795801348,"cmd":"show","args":["ACD.EXE+1DCAE","--asm"],"ok":true}
+{"t":1795801348,"cmd":"show","args":["ACD.EXE+1DDF5","--asm"],"ok":true}
+{"t":1795801348,"cmd":"show","args":["ACD.EXE+1DE8D","--asm"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["DS:7620","--bytes","8"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["DS:7653","--texts","4"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["DS:7633","--texts","1"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["DS:7626","--texts","1"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["DS:766C","--texts","1"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["ACD.EXE+1DE3F","--asm"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["ACD.EXE+1DEB2","--asm"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["ACD.EXE+1DDCD","--asm"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["ACD.EXE+1DE0A","--asm"],"ok":true}
+{"t":1795801365,"cmd":"show","args":["ACD.EXE+1DE28","--asm"],"ok":true}
+{"t":1795801394,"cmd":"quirk","args":["cure_all_priced_by_row","--at","ACD.EXE+1DD99","--what","The temple's Cure with two or three afflictions lists a row to cure all (+1DE0A: its price the total, DS:12BF); chosen, +1DD99 pays (+1DEB2) the EAX the list left (+1DE28: its low word the row's number), not the total: curing all costs the row's number in gold","--fix","the total (DS:12BF) paid"],"ok":true}
+{"t":1795801394,"cmd":"quirk","args":["cure_all_fourth_handler","--at","ACD.EXE+1DDA4","--what","Curing all calls DS:7620's handlers for 0 to 3 (+1DD9E to +1DDB4), and the table has three (C69Fh, C6A3h, C6A7h): the fourth word is the first two bytes of DS:7626's text 'Curing %s...' (7543h), so it calls the code segment's 7543h (ACD.EXE+18E83), then +2EBD4 again","--fix","the three handlers only"],"ok":true}
+{"t":1795801394,"cmd":"show","args":["ACD.EXE+18E83","--asm"],"ok":true}
+{"t":1795801421,"cmd":"peek","args":["temple","--tick","77","player_record.flags","player_gold"],"ok":false}
+{"t":1795801425,"cmd":"peek","args":["temple","--tick","77","player_record.flags","player_gold"],"ok":false}
+{"t":1795801430,"cmd":"peek","args":["temple","--tick","77","DS:05B1","--len","2","player_gold"],"ok":true}
+{"t":1795801448,"cmd":"record","args":["cureall"],"ok":true}
+{"t":1795801455,"cmd":"peek","args":["cureall","--tick","63","DS:05B1","--len","2","player_gold"],"ok":true}
+{"t":1795801456,"cmd":"peek","args":["cureall","--tick","20","DS:05B1","--len","2","player_gold","DS:12BE","--len","1"],"ok":true}
+{"t":1795801457,"cmd":"peek","args":["cureall","--tick","24","DS:05B1","--len","2","player_gold","DS:12BE","--len","1"],"ok":true}
+{"t":1795801457,"cmd":"peek","args":["cureall","--tick","26","DS:05B1","--len","2","player_gold","DS:12BE","--len","1"],"ok":true}
+{"t":1795801457,"cmd":"peek","args":["cureall","--tick","28","DS:05B1","--len","2","player_gold","DS:12BE","--len","1"],"ok":true}
+{"t":1795801458,"cmd":"peek","args":["cureall","--tick","30","DS:05B1","--len","2","player_gold","DS:12BE","--len","1"],"ok":true}
+{"t":1795801495,"cmd":"compare","args":["cureall","--transplant","1"],"ok":false,"session":"cureall","end":"tick 36: buttons.flags","sourced":3}
+{"t":1795801497,"cmd":"compare","args":["cureall","--transplant","1","--notes"],"ok":false,"session":"cureall","end":"tick 36: buttons.flags","sourced":3}
+{"t":1795801510,"cmd":"frame","args":["cureall","--tick","36","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cure-36.png"],"ok":true}
+{"t":1795801510,"cmd":"frame","args":["cureall","--tick","40","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cure-40.png"],"ok":true}
+{"t":1795801510,"cmd":"frame","args":["cureall","--tick","45","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cure-45.png"],"ok":true}
+{"t":1795801510,"cmd":"frame","args":["cureall","--tick","55","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cure-55.png"],"ok":true}
+{"t":1795801522,"cmd":"frame","args":["cureall","--tick","41","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cure-41.png"],"ok":true}
+{"t":1795801522,"cmd":"frame","args":["cureall","--tick","42","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cure-42.png"],"ok":true}
+{"t":1795801522,"cmd":"frame","args":["cureall","--tick","43","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cure-43.png"],"ok":true}
+{"t":1795801522,"cmd":"frame","args":["cureall","--tick","44","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cure-44.png"],"ok":true}
+{"t":1795801522,"cmd":"trace","args":["cureall","--tick","41"],"ok":true}
+{"t":1795801533,"cmd":"peek","args":["cureall","--tick","36","rest_room","DS:12BE","--len","1","DS:12BF","--len","2"],"ok":true}
+{"t":1795801534,"cmd":"peek","args":["cureall","--tick","41","rest_room","DS:12BE","--len","1","DS:12BF","--len","2"],"ok":true}
+{"t":1795801535,"cmd":"peek","args":["cureall","--tick","42","rest_room","DS:12BE","--len","1","DS:12BF","--len","2"],"ok":true}
+{"t":1795801535,"cmd":"trace","args":["cureall","--tick","42"],"ok":true}
+{"t":1795801559,"cmd":"show","args":["ACD.EXE+1DFDF","--asm"],"ok":true}
+{"t":1795801559,"cmd":"show","args":["DS:7640","--texts","1"],"ok":true}
+{"t":1795801559,"cmd":"show","args":["DS:76A3","--bytes","3"],"ok":true}
+{"t":1795801560,"cmd":"show","args":["ACD.EXE+2EBD4"],"ok":true}
+{"t":1795801563,"cmd":"show","args":["ACD.EXE+1DFDF","--asm"],"ok":true}
+{"t":1795801575,"cmd":"show","args":["ACD.EXE+1DFE3","--asm"],"ok":true}
+{"t":1795801575,"cmd":"show","args":["ACD.EXE+1DFE7","--asm"],"ok":true}
+{"t":1795801575,"cmd":"show","args":["ACD.EXE+2EBD4","--asm"],"ok":true}
+{"t":1795801596,"cmd":"show","args":["ACD.EXE+2EBD4","--asm"],"ok":true}
+{"t":1795801608,"cmd":"quirk","args":["cure_all_fourth_handler","--remove"],"ok":true}
+{"t":1795801608,"cmd":"quirk","args":["cure_all_counter_clobbered","--at","ACD.EXE+1DDB0","--what","Curing all (+1DD9E) counts DS:7620's three handlers in AX, which each handler returns its flag in (1, 2, 4) and +2EBD4 then leaves as the record's offset (01A4h, none of its status records freed) or its segment (some freed): after the first (Diseased cured), the next index is that plus one, and the call goes through the word at DS:7620 + 2 x it, wherever that points","--fix","the three handlers in turn, each cure kept to its flag"],"ok":true}
+{"t":1795801620,"cmd":"show","args":["ACD.EXE+17074","--asm"],"ok":true}
+{"t":1795801625,"cmd":"show","args":["ACD.EXE+17074","--asm"],"ok":true}
+{"t":1795801645,"cmd":"show","args":["ACD.EXE+1DE77","--asm"],"ok":true}
+{"t":1795801730,"cmd":"compare","args":["cureall","--transplant","1"],"ok":false,"session":"cureall","end":"tick 42: player.record.flags","sourced":3}
+{"t":1795801745,"cmd":"show","args":["ACD.EXE+1D5D9","--asm"],"ok":true}
+{"t":1795803392,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1795803411,"cmd":"unrun","ok":true}
+{"t":1795803412,"cmd":"unrun","ok":true}
+{"t":1795803419,"cmd":"unrun","args":["--lines","500"],"ok":true}
+{"t":1795803446,"cmd":"hook","args":["ACD.EXE+1DD99","cure_all_price","--part","EAX's high word as the list (+17074) left it, which the port doesn't model","--registers","eax","--evidence","+1DD99 calls +1DEB2 (cmp [5C2h],eax) with the EAX +1DE28 left, its low word the row; cureall: the row 2 refused with 152 gold","--note","cure all's price (quirk cure_all_priced_by_row)"],"ok":true}
+{"t":1795803446,"cmd":"scope","ok":true}
+{"t":1795803452,"cmd":"record","args":["cureall"],"ok":true}
+{"t":1795803478,"cmd":"compare","args":["cureall","--transplant","1"],"ok":true,"session":"cureall","end":"match"}
+{"t":1795803482,"cmd":"trace","args":["cureall","--tick","42"],"ok":true}
+{"t":1795803488,"cmd":"compare","args":["cureall","--transplant","1","--fix","cure_all_priced_by_row"],"ok":false,"sourced":3}
+{"t":1795803507,"cmd":"suspects","args":["cureall"],"ok":true}
+{"t":1795805489,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
