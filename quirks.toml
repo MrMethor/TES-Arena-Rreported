@@ -219,13 +219,6 @@ fix = "the stack's whole count added (its +1 word, plus one)"
 provenance = "agent"
 
 [[quirk]]
-name = "guild_potion_holiday_twice"
-at = "ACD.EXE+1CE65"
-what = "on the mages' guild's holiday a potion's price takes the holiday's factor twice: once as the count's price is worked out (+1C9D6) and again in the haggle (+1CE65), so the keeper asks the factor squared over 16"
-fix = "the holiday's factor once, as the potions' list shows it (+1C9D6 alone)"
-provenance = "agent"
-
-[[quirk]]
 name = "guild_potion_margins_fixed"
 at = "ACD.EXE+1CE84"
 what = "the potions' haggle loads the guild's margins (DS:13CA, DS:13CB) and overwrites both with 44h before +17447 (+1CE84, +1CE8C): every guild haggles a potion by the same margins, not the ones its level drew"

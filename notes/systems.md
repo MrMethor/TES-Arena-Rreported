@@ -1007,8 +1007,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Buy: PICK ITEM (DS:6FCD) by the stock and the class ("PMS", "PM", "PS"; none for a warrior where there are no
   magic items: the potions at once); its index runs DS:7149's handlers, so a caster's Spells in "PS" runs the magic
   items' (quirk `guild_spells_open_magic_items`). The potions (`+1C939`: 15 by DS:2A20's prices, the list kind 0Bh),
-  how many (`+1CA38`: two digits), the haggle (`+1CE5A`: the holiday's factor again, quirk
-  `guild_potion_holiday_twice`; margins 44h, quirk `guild_potion_margins_fixed`), the potions given (`+1CA98`:
+  how many (`+1CA38`: two digits), the haggle (`+1CE5A`: the holiday's factor again into EAX, which `+1CE9E` loads
+  over from DS:1391, an error that changes nothing: `potionday`, day 242, shows "a mere 12", halved once; margins
+  44h, quirk `guild_potion_margins_fixed`), the potions given (`+1CA98`:
   added to a carried stack, else a slot, priced 0). A magic item (`+1CC67`: the list kind 7, the haggle by the
   guild's margins, `+1CD76` builds it, the record leaves the stock). Its list (`+1C894`) is in DS:102C's font (made
   current at `+1CC7A`) over `popup7.img`, each row DS:705C's ("\t031%s\n\t235%lu gp") from the record's name and its

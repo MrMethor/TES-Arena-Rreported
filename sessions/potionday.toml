@@ -1,0 +1,48 @@
+description = "The village's mages' guild: a potion bought on its holiday (roadmap phase 5)"
+inputs = "potionday.inputs"
+seconds = 685.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "e7efc5aa5cdea45406b98ffd2af553b411dda0a5ac258965b28c00f49365c197"
+run = "fe35d78b24aaf8760a80d91ddf7de0e84d2973f24209c58e0d4be02f0fca9818"
+ticks = 67
+clockwork = "0.1.0"
+memory = "2e789946cd00812ddf2d5f4b17c367021086a1742cabed0caf6f3c9762ec1641"
+identity = "37ced9b646e03887cdce4f86ebcf201954772c9c9ad4649208e4c8fe31e42076"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: two days later, day 242, the mages' guilds' holiday (DS:33AD's 10th, its entry 07 01 04 04 02 02: the potions at half)"
+value = 349262

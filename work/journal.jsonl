@@ -1978,3 +1978,13 @@
 {"t":1795806517,"cmd":"compare","args":["status","--transplant","1","--fix","status_check_bits"],"ok":true}
 {"t":1795806528,"cmd":"compare","args":["drink","--transplant","1","--fix","drinks_beer_listed_again"],"ok":true}
 {"t":1795806548,"cmd":"work","args":["--run"],"ok":true}
+{"t":1795806643,"cmd":"peek","args":["potion","--tick","1","game_minutes"],"ok":true}
+{"t":1795806662,"cmd":"record","args":["potionday"],"ok":true}
+{"t":1795806673,"cmd":"compare","args":["potionday","--transplant","1"],"ok":false,"session":"potionday","end":"tick 36: the screen"}
+{"t":1795806680,"cmd":"compare","args":["potionday","--transplant","1","--fix","guild_potion_holiday_twice"],"ok":true}
+{"t":1795806705,"cmd":"show","args":["ACD.EXE+1CE5A","--asm"],"ok":true}
+{"t":1795806723,"cmd":"quirk","args":["guild_potion_holiday_twice","--remove"],"ok":true}
+{"t":1795806751,"cmd":"compare","args":["potionday","--transplant","1"],"ok":true,"session":"potionday","end":"match"}
+{"t":1795806766,"cmd":"compare","args":["potionday","--transplant","1","--fix","guild_potion_margins_fixed"],"ok":true}
+{"t":1795806796,"cmd":"suspects","args":["potionday"],"ok":true}
+{"t":1795806995,"cmd":"work","args":["--run"],"ok":true,"session":"tooheavy","end":"match"}

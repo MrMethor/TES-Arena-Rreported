@@ -540,8 +540,9 @@ impl Arena {
 
     /// The count typed: not all digits or none, asked again (`+1619C`); 0, none (`+052B6`); else DS:7138 its low
     /// byte, the price the potion's (on the holiday its factor) times it (the product's low word), and the haggle
-    /// (`+1CE5A`: on the holiday the factor again, quirk guild_potion_holiday_twice; the margins 44h, quirk
-    /// guild_potion_margins_fixed; `+19960` with DH 2: the offer's text, a draw of 3, the row). True while it runs.
+    /// (`+1CE5A`: on the holiday the factor again into EAX, which `+1CE9E` loads from DS:1391 over before `+19960`: the
+    /// price stays halved once, an error that changes nothing; the margins 44h, quirk guild_potion_margins_fixed;
+    /// `+19960` with DH 2: the offer's text, a draw of 3, the row). True while it runs.
     fn potions_counted(&mut self, tick: &Tick, text: &[u8]) -> bool {
         // +168C4: the editor's end, the bar back (+17900).
         self.bar_back_let_go(tick);
@@ -557,10 +558,7 @@ impl Arena {
         let p = rrc_runtime::original::program();
         let each = u32::from(u16::from_le_bytes(p.bytes(POTION_PRICES + 2 * row, 2).try_into().expect("a word")));
         let each = self.guild_price(each, 5) & 0xFFFF;
-        let mut price = (each as u16).wrapping_mul(count) as u32;
-        if rrc_runtime::keeps("guild_potion_holiday_twice") {
-            price = self.guild_price(price, 5);
-        }
+        let price = (each as u16).wrapping_mul(count) as u32;
         let _margins = if rrc_runtime::keeps("guild_potion_margins_fixed") {
             [0x44, 0x44]
         } else {
