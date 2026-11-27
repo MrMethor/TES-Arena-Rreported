@@ -100,11 +100,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   compass among the pass's records, nested templates unbroken, a work rumor's `%ds` and `%di`); the horizon's EMS
   room (`horizon_cloud_count` mapped: the clouds that don't fit are skipped) and the sky's dither the original holds
   (`sky_dither_file`, DS:3C89, mapped): `questweb` and `questpalace` match whole (`notes/view.md`).
-- Next: the frame items left (`rrc status --all`: questgrovepiece in lockstep, the store's), then the work list's
-  top (`rrc work`): a load's rest (`+2631B`), the EMS list let go by a journey (`+244C9`), the digital driver's load
-  (`+2FD54`). By the frames: the editor's cursor at a question's first tick (potion's 32, room's 23:
-  `text_blink`'s 823 polls) and the town's light (jobdone's tick 26). Not looked at: `+1730C` in a building fills
-  DS:902E's 16 KB with 15h after the box (what reads it).
+- Then (2026-11-27): the horizon's own pictures kept over lockstep's per-pass transplants (a failed remake noted
+  once); questgrovepiece's frames (the level drawn before the stairs serialized, so lockstep's feed keeps it:
+  Rrecreate D230 has `rrc check` refuse fields left out of the serialization; a blended creature's light tables,
+  `Drawn::BlendColours`, and the block's 16th table given); the store's row 0 (the planes' tables kept as their
+  memory holds them, both blocks given at a transplant). Every mapped field, frame, picture between ticks and sound
+  of the 107 sessions matches, in lockstep and run free.
+- Next: the work list (`rrc work`), now paths noted as not ported: a load's rest (`+2631B`), the EMS list let go by
+  a journey (`+244C9`), the digital driver's load (`+2FD54`), the sheet's `+24D69`, a flat clicked outdoors
+  (`+1F734`), a free cell past the level's rows (`+026DC`), the AUTOMAP file's filler (`+0356C`), the bought item's
+  weight (`+166D9`). Then stage 4's gate (`rrc status`: 17 sessions taking unported paths, 40 registered switches no session shows yet)
+  and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's 16 KB
+  with 15h after the box (what reads it).
 - The Windows packages: `notes/releases.md` says how both are made, checked and published. The port to play is
   `arena.exe` alone (Rrecreate D226, the person's): it finds the game, unpacks ACD.EXE itself and starts from
   power-on by `standalone.json`, which `rrc standalone` writes again whenever the mapping changes (`rrc check`
