@@ -957,6 +957,12 @@ impl Arena {
         let list = if s.weapons_list { &s.weapons } else { &s.armour };
         let Some(record) = list.get(usize::from(s.chosen)).copied() else { return self.menu_again(tick) };
         let mut choice = crate::making::Choice::from_record(&record);
+        // +212A1: the item's weight, its +1 word as `+20971` or `+20822` would build it; then `+166D9`.
+        let built = choice.item();
+        if !self.weight_taken(u16::from_le_bytes([built[1], built[2]])) {
+            self.too_heavy(tick, false);
+            return self.menu_again(tick);
+        }
         if self.player.gold < s.price {
             unported(
                 "a message box drawn in the font and colour current then (ACD.EXE+1730C), the presentation's",
@@ -964,7 +970,6 @@ impl Arena {
             crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
             return self.menu_again(tick);
         }
-        unported("the bought item's weight against the strength's limit (ACD.EXE+166D9)");
         self.player.gold -= s.price;
         if record[1] == 1
             && let Some(st) = &mut self.store

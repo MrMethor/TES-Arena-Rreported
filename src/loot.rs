@@ -223,8 +223,8 @@ impl Arena {
         }
     }
 
-    /// `+24CB1`: the player's first free place (`+177F5`; none, DS:19DE in a message box), the weight (`+166D5`, not
-    /// ported), the item copied there and the items sorted (`+1924D`); the body's item removed (`item_remove` on its
+    /// `+24CB1`: the player's first free place (`+177F5`; none, DS:19DE in a message box), the weight (`+166D5`:
+    /// too heavy, not taken), the item copied there and the items sorted (`+1924D`); the body's item removed (`item_remove` on its
     /// record: no effects to take off; a potion one fewer, quirk `loot_potion_stack_kept`). False when it wasn't taken.
     fn loot_taken(&mut self, index: usize, row: usize, tick: &Tick) -> bool {
         let free = self.player.record.items.iter().take(0x28).position(|i| i.flags & 0x40 == 0);
@@ -232,9 +232,13 @@ impl Arena {
             self.loot_message(tick, NO_ROOM);
             return false;
         };
-        unported("the item taken's weight against the strength's limit (ACD.EXE+166D5)");
         let Some(c) = self.creatures.as_mut().and_then(|c| c.get_mut(index)) else { return false };
         let Some(item) = c.items.get(row).cloned() else { return false };
+        // +24CCC: its +1 word weighed (`+166D5`); too heavy, not taken.
+        if !self.weight_taken(item.count) {
+            self.too_heavy(tick, true);
+            return false;
+        }
         self.player.record.items[slot] = item;
         self.items_sort();
         let Some(c) = self.creatures.as_mut().and_then(|c| c.get_mut(index)) else { return false };
@@ -321,7 +325,7 @@ impl Arena {
     /// `+24BB3`: the `row`-th of the records at the cell of the level (among the first DS:0FF2), DS:13C8 its place;
     /// `+24C12`: its gold to the player's (in the wilderness the item's place, not ported); else its item: a potion
     /// with one of its kind not flagged 2 carried (`+18EF4`) one more of that (past 7FFFh, 7Fh), else the first free
-    /// place (none, DS:19DE), the weight (`+166D5`, not ported), the item there and sorted. Taken, the cell's flat
+    /// place (none, DS:19DE), but a potion the weight (`+166D5`: too heavy, not taken), the item there and sorted. Taken, the cell's flat
     /// goes with its last row (`+24AE9`), the record from the table (`+1780D`) and DS:0FF2 one less. False when it
     /// wasn't taken.
     fn pile_taken(&mut self, cell: u16, row: u16, listed: u8, tick: &Tick) -> bool {
@@ -378,8 +382,10 @@ impl Arena {
                     self.loot_message(tick, NO_ROOM);
                     return false;
                 };
-                if !potion {
-                    unported("the item taken's weight against the strength's limit (ACD.EXE+166D5)");
+                // +24C79: but a potion, its +1 word weighed (`+166D5`); too heavy, not taken.
+                if !potion && !self.weight_taken(item.count) {
+                    self.too_heavy(tick, true);
+                    return false;
                 }
                 self.player.record.items[slot] = item;
                 self.items_sort();

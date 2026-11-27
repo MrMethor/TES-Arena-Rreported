@@ -232,7 +232,7 @@ pub fn date_text(minutes: u32) -> Vec<u8> {
 impl Arena {
     /// `+1675B`: the weight carried: the items from the first, to one not present, of categories 0 and 1, each
     /// its +1 word with its bytes swapped (none below 100h).
-    fn carried(&self) -> u16 {
+    pub(crate) fn carried(&self) -> u16 {
         let mut sum = 0u16;
         for item in &self.player.record.items {
             if item.flags & 0x40 == 0 {
@@ -245,6 +245,44 @@ impl Arena {
             sum = sum.wrapping_add(weight);
         }
         sum
+    }
+
+    /// `+166D9` (`+166D5` from the loot): an item of `weight` (its +1 word; 80h or 40h weigh nothing) taken on, with
+    /// what is carried (`+1675B`, both their bytes swapped), against the strength (0-100, `+17447`): within one and a
+    /// half times it the load takes nothing of the walk (`encumbrance` 0); up to half of it more, the part past it × 256
+    /// over half the limit, × 256 / 100 (`+17474`; its low byte: quirk `encumbrance_byte_wraps`); past that, not taken
+    /// (its message box is the caller's: DS:4B33).
+    pub(crate) fn weight_taken(&mut self, weight: u16) -> bool {
+        let weight = if weight == 0x80 || weight == 0x40 { 0 } else { weight.swap_bytes() };
+        let total = self.carried().wrapping_add(weight);
+        let most = crate::items::percent(i16::from(self.player.record.attributes[0])) as u16;
+        let limit = most.wrapping_add(most >> 1);
+        if total <= limit {
+            self.player.record.encumbrance = 0;
+            return true;
+        }
+        if total > limit.wrapping_add(most >> 1) {
+            return false;
+        }
+        // Never a division by 0: a total past the limit and within half the strength more needs a strength of 2.
+        let share = (total.wrapping_sub(limit) << 8) / (limit >> 1);
+        let scaled = crate::attributes::scale_up(share as i16);
+        // +16733 keeps the low byte: past a share of 99 it wraps (the fix holds it at 255).
+        self.player.record.encumbrance =
+            if rrc_runtime::keeps("encumbrance_byte_wraps") { scaled as u8 } else { scaled.clamp(0, 0xFF) as u8 };
+        true
+    }
+
+    /// `+16739`: the message that an item is too heavy (DS:4B33), in DS:1026's font, DS:1036's tiles and colour 60h
+    /// (`+1730C`, centred in the clip then: the screen's in a service, the view's in the world's pass).
+    pub(crate) fn too_heavy(&mut self, tick: &Tick, over_view: bool) {
+        let text = crate::choice::text(0x3BA00 + 0x4B33);
+        let look = (crate::choice::FONT, crate::interface::MARBLE, 0x60);
+        if over_view {
+            self.boxed_message_over_view(tick, text, look);
+        } else {
+            self.boxed_message(tick, text, look);
+        }
     }
 
     /// The player's status records (`+26AD0`'s and `+269B8`'s: the player's, not free), their bytes.
