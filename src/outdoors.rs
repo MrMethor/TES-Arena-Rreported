@@ -38,6 +38,9 @@ pub struct Horizon {
     /// DS:438C, the clouds' (`+232FA` skips one whose file finds no room left in the horizon's EMS entry).
     #[serde(default)]
     pub cloud_count: u8,
+    /// The pictures the original holds, which a transplant couldn't make again (none drawn until made anew).
+    #[serde(default)]
+    pub missing: bool,
 }
 
 const DS: u32 = 0x3BA00;
@@ -64,15 +67,24 @@ const UNLIT: u8 = 0x1E;
 
 impl Arena {
     /// At a transplant, the horizon's pictures the original keeps in EMS, which a transplant can't give (it gives
-    /// their counts): made again as `+231F9` makes them for the place, recoloured at the light step held unless it is
-    /// a day's (FFFFh), when that gives the counts given; else none drawn, the counts the original's, and said so
-    /// (made for another place, or another day: the clouds' seed adds `day_cycle`).
+    /// their counts): the port's own when they agree with it, else made again as `+231F9` makes them for the place,
+    /// recoloured at the light step held unless it is a day's (FFFFh), when that gives the counts given; else none
+    /// drawn, the counts the original's, and said so (made for another place, or another day: the clouds' seed adds
+    /// `day_cycle`).
     pub(crate) fn horizon_given(&mut self) {
         let given = (self.town.horizon.terrain_count, self.town.horizon.cloud_count);
         if given == (0, 0) {
             return;
         }
         let step = (self.town.light_step != 0xFFFF).then_some(self.town.light_step);
+        // The port's own pictures, kept over a transplant onto its own state (lockstep's at each pass, a
+        // correction's): made when the original made them, they stand while their counts and step are the given.
+        // Or the ones it couldn't make, still missing (said once).
+        let h = &self.town.horizon;
+        let held = if h.missing { (0, 0) } else { (usize::from(given.0), usize::from(given.1)) };
+        if (h.terrain.len(), h.clouds.len()) == held && h.step == step {
+            return;
+        }
         self.horizon_made(step);
         let h = &mut self.town.horizon;
         if (h.terrain_count, h.cloud_count) != given {
@@ -80,6 +92,7 @@ impl Arena {
             h.terrain.clear();
             h.clouds.clear();
             (h.terrain_count, h.cloud_count) = given;
+            h.missing = true;
         }
     }
 
@@ -202,7 +215,7 @@ impl Arena {
             Vec::new()
         };
         let (terrain_count, cloud_count) = (terrain.len() as u8, clouds.len() as u8);
-        self.town.horizon = Horizon { terrain, clouds, step, terrain_count, cloud_count };
+        self.town.horizon = Horizon { terrain, clouds, step, terrain_count, cloud_count, missing: false };
     }
 
     /// `+0027A`: at a light step, while the horizon has pictures, made again and recoloured by the step.

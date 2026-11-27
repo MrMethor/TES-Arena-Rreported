@@ -1386,3 +1386,6 @@
 {"t":1795737060,"cmd":"compare","args":["questheart","--lockstep"],"ok":true,"session":"questheart","end":"census: 0 things differ"}
 {"t":1795737067,"cmd":"work","args":["take"],"ok":false}
 {"t":1795737069,"cmd":"work","args":["take","1","--question","why does the port make the horizon's pictures again at each lockstep pass, and note it, where the original keeps its own","--route","keep the port's own pictures over a transplant onto its own state when their counts and step are the given; note a failed remake once","--other","give the pictures from the original's EMS at a transplant ([[present]])"],"ok":true,"sourced":4}
+{"t":1795737977,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795737981,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1795737988,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"1","end":"1: 2 commands over 15 min (compare 0, code 0, sources 0, files 0, runs 0); bugs of the original met: none"}
