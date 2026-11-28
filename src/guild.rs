@@ -52,6 +52,8 @@ pub enum Wait {
     Menu,
     /// PICK ITEM (`choice_wait`).
     Pick,
+    /// Steal's PICK ITEM (`choice_wait`).
+    StealPick,
     /// The potions' list (`list_wait`).
     Potions,
     /// The magic items' list (`list_wait`).
@@ -180,7 +182,7 @@ fn magic_stock(random: &mut crate::random::Random, level: u8) -> Vec<[u8; 11]> {
 impl Wait {
     fn sync(self, editor: Option<&crate::editor::Running>) -> &'static str {
         match self {
-            Wait::Menu | Wait::Pick => "choice_wait",
+            Wait::Menu | Wait::Pick | Wait::StealPick => "choice_wait",
             Wait::Potions | Wait::Items | Wait::Identify => "list_wait",
             Wait::Count | Wait::Counter => editor.map_or("key", |r| r.wait.sync()),
             Wait::Offer | Wait::Deal | Wait::IdentifyRow | Wait::CounterRow => "row_wait",
@@ -337,6 +339,12 @@ impl Arena {
                     let b = g.pick_box();
                     if let Some(choice) = self.choice_poll(tick, &b) {
                         return !self.guild_picked(tick, choice);
+                    }
+                }
+                Wait::StealPick => {
+                    let b = g.pick_box();
+                    if let Some(choice) = self.choice_poll(tick, &b) {
+                        return !self.guild_steal_picked(tick, choice);
                     }
                 }
                 Wait::Potions => {
@@ -924,7 +932,7 @@ impl Arena {
             return self.guild_menu_again(tick);
         }
         self.player.gold -= price;
-        if self.potions_given() {
+        if self.potions_given(false).is_some() {
             self.items_sort();
         } else {
             self.bar_message(tick, Some(Arena::ds_text(0x19DE)));
@@ -935,9 +943,9 @@ impl Arena {
 
     /// `+1CA98`: the potions (DS:13C8's kind, DS:7138 of them) added to one carried of the kind (present, category
     /// 3, without flags 2: `+18EF8`), or put in the first free slot (`+177F5`): the count less one, flags 4Dh, a
-    /// price of 0 (DS:7109 0: three quarters of it the value), its amount (DS:2A11), no attribute, its condition
-    /// (`+20C52` with 80h). False with no room.
-    fn potions_given(&mut self) -> bool {
+    /// price of 0, or stolen (DS:7109 1) the kind's (DS:2A20), three quarters of it the value, its amount (DS:2A11),
+    /// no attribute, its condition (`+20C52` with 80h). The slot, none with no room.
+    fn potions_given(&mut self, stolen: bool) -> Option<usize> {
         let kind = self.resting.room;
         let count = self.guild.as_ref().map_or(0, |g| g.count);
         let carried = self.player.record.items.iter_mut().take(40).find(|i| {
@@ -948,20 +956,96 @@ impl Arena {
         });
         if let Some(item) = carried {
             item.count = item.count.wrapping_add(count);
-            return true;
+            return self.player.record.items.iter().take(40).position(|i| {
+                i.flags & 0x40 != 0
+                    && crate::items::class_word(i.kind) == u16::from(kind)
+                    && crate::items::category(i) == 3
+                    && i.flags & 2 == 0
+            });
         }
-        let Some(slot) = self.player.record.items.iter_mut().take(40).find(|i| i.flags & 0x40 == 0) else {
-            return false;
-        };
+        let at = self.player.record.items.iter().take(40).position(|i| i.flags & 0x40 == 0)?;
+        let slot = &mut self.player.record.items[at];
         let mut b = [0u8; crate::making::ITEM];
         b[0] = kind;
         b[1..3].copy_from_slice(&count.wrapping_sub(1).to_le_bytes());
         b[0x0E] = 0x40 | 1 | 0x0C;
+        if stolen {
+            let price = u32::from(rrc_runtime::original::program().u16s(POTION_PRICES + 2 * u32::from(kind), 1)[0]);
+            b[0x0A..0x0E].copy_from_slice(&((price * 3) >> 2).to_le_bytes());
+        }
         b[0x11] = rrc_runtime::original::program().bytes(POTION_AMOUNTS + u32::from(kind), 1)[0];
         b[0x12] = 0xFF;
         crate::making::condition(&mut b, 0x80, true, 0);
         *slot = crate::Item::from_record(&b);
-        true
+        Some(at)
+    }
+
+    /// Steal (`+1C56A`): with magic items (DS:12BE), PICK ITEM (`+11B4E`: DS:6FCD with DS:7113's "PM"), its answer
+    /// DS:13C8 (none: the menu again); without, the potions. True while it runs.
+    fn guild_steal(&mut self, tick: &Tick) -> bool {
+        let Some(g) = &mut self.guild else { return false };
+        if g.items.is_empty() {
+            return self.guild_steal_picked(tick, Some(0));
+        }
+        g.pick = 1;
+        let b = g.pick_box();
+        if !self.open_choice(tick, &b) {
+            return self.guild_menu_again(tick);
+        }
+        self.guild_waits(tick, Wait::StealPick)
+    }
+
+    /// The chance against the guild's level (DS:13CC, `+16D39`): a roll of 100 at most it steals (`+1C5B9`); else the
+    /// thief failed (`theft_failed`), caught: the guild closed. Then the menu. True while it runs.
+    fn guild_steal_picked(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
+        let Some(magic) = choice else { return self.guild_menu_again(tick) };
+        let level = self.guild.as_ref().map_or(0, |g| g.level);
+        let chance = crate::clicks::skill_chance(&self.player.record, level);
+        if self.random.percent() <= chance as u16 {
+            self.guild_stolen(tick, magic != 0);
+            return self.guild_menu_again(tick);
+        }
+        if self.theft_failed(tick, chance) {
+            self.guild_closed();
+            return false;
+        }
+        self.guild_menu_again(tick)
+    }
+
+    /// `+1C5B9`: a potion (`+1C63E`: one, DS:7138, of a draw of 15 kinds, given stolen, `+1CA98`; no room, "Your
+    /// inventory is full.", `+1C66C`), named in "You successfully stole a %s." (`+216F6`) and the inventory sorted; or
+    /// a magic item (a draw among the stock's), built (`+1CD76`) and named so, then given into the first free slot
+    /// (`+1CD67`: no room, the inventory full) and its record taken from the stock (`+17811`, DS:12BE one less).
+    fn guild_stolen(&mut self, tick: &Tick, magic: bool) {
+        if !magic {
+            if let Some(g) = &mut self.guild {
+                g.count = 1;
+            }
+            self.resting.room = self.random.below(POTIONS) as u8;
+            let Some(at) = self.potions_given(true) else {
+                self.inventory_full_told(tick);
+                return;
+            };
+            let item = self.player.record.items[at].clone();
+            self.stolen_told(tick, &item);
+            self.items_sort();
+            return;
+        }
+        let count = self.guild.as_ref().map_or(0, |g| g.items.len()) as u16;
+        let index = self.random.range(0, count);
+        self.resting.room = index as u8;
+        let Some(record) = self.guild.as_ref().and_then(|g| g.items.get(usize::from(index)).copied()) else { return };
+        let item = crate::Item::from_record(&crate::making::Magic::from_bytes(&record).built());
+        self.stolen_told(tick, &item);
+        let Some(slot) = self.player.record.items.iter_mut().take(40).find(|i| i.flags & 0x40 == 0) else {
+            self.inventory_full_told(tick);
+            return;
+        };
+        *slot = item;
+        self.items_sort();
+        if let Some(g) = &mut self.guild {
+            g.items.remove(usize::from(index));
+        }
     }
 
     /// MENU OPTIONS answered (`+1C104`): Esc or Exit closes; else the option's handler (a caster's DS:713B: Buy
@@ -985,7 +1069,10 @@ impl Arena {
         if i == 1 {
             return self.guild_detect(tick);
         }
-        let what = handlers.get(usize::from(i)).copied().unwrap_or("an option past the list");
+        if i == exit - 1 {
+            return self.guild_steal(tick);
+        }
+        let what = handlers.get(i).copied().unwrap_or("an option past the list");
         unported(&format!("the mages' guild's {what} (ACD.EXE)"));
         self.guild_menu_again(tick)
     }

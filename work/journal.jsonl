@@ -2842,3 +2842,99 @@
 {"t":1795870186,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends","end":"the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends: 27 commands over 1 h 39 min (compare 3, code 14, sources 0, files 0, runs 9); bugs of the original met: none"}
 {"t":1795870383,"cmd":"standalone","ok":true}
 {"t":1795870702,"cmd":"work","args":["--run"],"ok":true,"session":"streets","end":"match"}
+{"t":1795870769,"cmd":"compare","args":["potionhaggle","--transplant","1","--fix","guild_potion_margins_fixed"],"ok":true}
+{"t":1795870812,"cmd":"compare","args":["drink","--transplant","1","--fix","drinks_beer_listed_again"],"ok":true}
+{"t":1795870833,"cmd":"compare","args":["cureall","--transplant","1","--fix","cure_all_counter_clobbered"],"ok":true}
+{"t":1795870844,"cmd":"compare","args":["stealok","--transplant","1","--fix","steal_magic_stays_in_stock"],"ok":true}
+{"t":1795870849,"cmd":"compare","args":["steal","--transplant","1","--fix","steal_magic_stays_in_stock"],"ok":true}
+{"t":1795870862,"cmd":"compare","args":["dart","--transplant","1","--fix","right_click_refunds_last_cast"],"ok":true}
+{"t":1795870866,"cmd":"compare","args":["cast","--transplant","1","--fix","right_click_refunds_last_cast"],"ok":true}
+{"t":1795870945,"cmd":"compare","args":["bitten","--transplant","1","--fix","armour_never_stops_disease"],"ok":true}
+{"t":1795871022,"cmd":"compare","args":["bitten","--transplant","1","--fix","disease_table_overrun"],"ok":true}
+{"t":1795871028,"cmd":"compare","args":["streets","--transplant","1","--fix","citizen_release_clears_memory"],"ok":true}
+{"t":1795871242,"cmd":"compare","args":["spellbook","--transplant","1","--fix","single_spell_stale_row"],"ok":true}
+{"t":1795871274,"cmd":"compare","args":["hit-11","--transplant","1","--fix","checks_read_record_0"],"ok":true}
+{"t":1795871295,"cmd":"compare","args":["pile","--transplant","1","--fix","loot_potion_stack_kept"],"ok":true}
+{"t":1795871304,"cmd":"compare","args":["keys","--transplant","1","--fix","key_overflow_marks_last"],"ok":true}
+{"t":1795871313,"cmd":"compare","args":["wild","--transplant","1","--fix","made_blocks_locks_and_texts_unplaced"],"ok":true}
+{"t":1795871353,"cmd":"compare","args":["questback","--transplant","1","--fix","snow_flats_read_past_the_map"],"ok":true}
+{"t":1795871373,"cmd":"compare","args":["questweb","--transplant","1","--fix","snow_flats_read_past_the_map"],"ok":true}
+{"t":1795871382,"cmd":"compare","args":["rest","--transplant","1","--fix","status_check_bits"],"ok":true}
+{"t":1795871401,"cmd":"compare","args":["magic","--transplant","1","--fix","resist_last_spell_level"],"ok":true}
+{"t":1795871405,"cmd":"compare","args":["cast","--transplant","1","--fix","spell_drain_no_clamp"],"ok":true}
+{"t":1795871426,"cmd":"compare","args":["guild","--transplant","1","--fix","guild_spells_open_magic_items"],"ok":true}
+{"t":1795871431,"cmd":"compare","args":["streets","--transplant","1","--fix","door_past_its_list_count"],"ok":true}
+{"t":1795871447,"cmd":"compare","args":["dungeon","--transplant","1","--fix","flat_back_last_woken"],"ok":true}
+{"t":1795871464,"cmd":"compare","args":["dungeon","--transplant","1","--fix","free_cell_past_the_map"],"ok":true}
+{"t":1795871479,"cmd":"compare","args":["dungeon","--transplant","1","--fix","collision_stale_registers"],"ok":true}
+{"t":1795871496,"cmd":"compare","args":["dungeon","--transplant","1","--fix","aura_own_coordinates"],"ok":true}
+{"t":1795871514,"cmd":"compare","args":["dungeon","--transplant","1","--fix","creature_missile_wall_strikes_player"],"ok":true}
+{"t":1795871530,"cmd":"compare","args":["dungeon","--transplant","1","--fix","item_level_table_overrun"],"ok":true}
+{"t":1795871545,"cmd":"compare","args":["dungeon","--transplant","1","--fix","carried_armour_plate"],"ok":true}
+{"t":1795871570,"cmd":"compare","args":["crypt","--transplant","1","--fix","cell_text_kind_from_cell"],"ok":true}
+{"t":1795871576,"cmd":"compare","args":["use","--transplant","1","--fix","pilfer_cancel_tests_other_flags"],"ok":true}
+{"t":1795871659,"cmd":"compare","args":["stealok","--transplant","1"],"ok":true,"session":"stealok","end":"match"}
+{"t":1795871702,"cmd":"show","args":["ACD.EXE+1C56A","--asm"],"ok":true}
+{"t":1795871708,"cmd":"show","args":["ACD.EXE+1C5B9","--asm"],"ok":true}
+{"t":1795871708,"cmd":"show","args":["ACD.EXE+16D39","--asm"],"ok":true}
+{"t":1795871745,"cmd":"show","args":["ACD.EXE+4214D","--texts","3"],"ok":true}
+{"t":1795871745,"cmd":"show","args":["ACD.EXE+42B13","--texts","2"],"ok":true}
+{"t":1795871760,"cmd":"session","args":["add","guildsteal","--seconds","674","--from","guildin","--tick","81","--inputs","sessions/guildsteal.inputs","--description","A theft in the village's mages' guild: a potion stolen (roadmap phase 5)"],"ok":true}
+{"t":1795871767,"cmd":"record","args":["guildsteal"],"ok":true}
+{"t":1795871770,"cmd":"peek","args":["guildsteal","--tick","2","random_seed"],"ok":true}
+{"t":1795871770,"cmd":"peek","args":["guildsteal","--tick","3","random_seed"],"ok":true}
+{"t":1795871771,"cmd":"peek","args":["guildsteal","--tick","4","random_seed"],"ok":true}
+{"t":1795871771,"cmd":"peek","args":["guildsteal","--tick","5","random_seed"],"ok":true}
+{"t":1795871771,"cmd":"peek","args":["guildsteal","--tick","6","random_seed"],"ok":true}
+{"t":1795871772,"cmd":"peek","args":["guildsteal","--tick","7","random_seed"],"ok":true}
+{"t":1795871772,"cmd":"peek","args":["guildsteal","--tick","8","random_seed"],"ok":true}
+{"t":1795871789,"cmd":"compare","args":["guildsteal","--transplant","1"],"ok":false,"session":"guildsteal","end":"tick 27: mouse.x","sourced":1}
+{"t":1795871795,"cmd":"peek","args":["guildsteal","--tick","25","random_seed"],"ok":true}
+{"t":1795871795,"cmd":"peek","args":["guildsteal","--tick","26","random_seed"],"ok":true}
+{"t":1795871795,"cmd":"peek","args":["guildsteal","--tick","27","random_seed"],"ok":true}
+{"t":1795871796,"cmd":"peek","args":["guildsteal","--tick","28","random_seed"],"ok":true}
+{"t":1795871797,"cmd":"peek","args":["guildsteal","--tick","29","random_seed"],"ok":true}
+{"t":1795871799,"cmd":"peek","args":["guildsteal","--tick","30","random_seed"],"ok":true}
+{"t":1795871801,"cmd":"peek","args":["guildsteal","--tick","31","random_seed"],"ok":true}
+{"t":1795871801,"cmd":"frame","args":["guildsteal","--tick","27","--screen"],"ok":true}
+{"t":1795871805,"cmd":"frame","args":["guildsteal","--tick","28","--screen"],"ok":true}
+{"t":1795871805,"cmd":"frame","args":["guildsteal","--tick","29","--screen"],"ok":true}
+{"t":1795871813,"cmd":"session","args":["edit","guildsteal","28","random_seed","1340983172","--note","a scenario: the seed before P (its next word's roll 0: stolen)"],"ok":true}
+{"t":1795871819,"cmd":"record","args":["guildsteal"],"ok":true}
+{"t":1795871819,"cmd":"frame","args":["guildsteal","--tick","29","--screen"],"ok":true}
+{"t":1795871819,"cmd":"frame","args":["guildsteal","--tick","30","--screen"],"ok":true}
+{"t":1795871819,"cmd":"frame","args":["guildsteal","--tick","31","--screen"],"ok":true}
+{"t":1795871819,"cmd":"frame","args":["guildsteal","--tick","32","--screen"],"ok":true}
+{"t":1795871844,"cmd":"show","args":["ACD.EXE+1CA98","--asm"],"ok":true}
+{"t":1795871844,"cmd":"show","args":["ACD.EXE+1CD76","--asm"],"ok":true}
+{"t":1795871847,"cmd":"show","args":["ACD.EXE+1CA98","--asm"],"ok":true}
+{"t":1795871847,"cmd":"show","args":["ACD.EXE+1CD76","--asm"],"ok":true}
+{"t":1795871874,"cmd":"show","args":["ACD.EXE+1CD67","--asm"],"ok":true}
+{"t":1795871874,"cmd":"show","args":["ACD.EXE+1C66C","--asm"],"ok":true}
+{"t":1795871965,"cmd":"compare","args":["guildsteal","--transplant","1"],"ok":true,"session":"guildsteal","end":"match"}
+{"t":1795871975,"cmd":"session","args":["add","guildstealm","--seconds","674","--from","guildin","--tick","81","--inputs","sessions/guildstealm.inputs","--description","A theft in the village's mages' guild: a magic item stolen (roadmap phase 5)"],"ok":true}
+{"t":1795871975,"cmd":"session","args":["edit","guildstealm","28","random_seed","1340983172","--note","a scenario: the seed before M (its next words' rolls 0: stolen, and the record drawn)"],"ok":true}
+{"t":1795871975,"cmd":"session","args":["add","guildcaught","--seconds","674","--from","guildin","--tick","81","--inputs","sessions/guildcaught.inputs","--description","A theft in the village's mages' guild: caught (roadmap phase 5)"],"ok":true}
+{"t":1795871975,"cmd":"session","args":["edit","guildcaught","28","random_seed","279606085","--note","a scenario: the seed before P (its next words' rolls 99: missed, and 23: caught)"],"ok":true}
+{"t":1795871984,"cmd":"record","args":["guildstealm"],"ok":true}
+{"t":1795872007,"cmd":"compare","args":["guildstealm","--transplant","1"],"ok":true,"session":"guildstealm","end":"match"}
+{"t":1795872013,"cmd":"record","args":["guildcaught"],"ok":true}
+{"t":1795872036,"cmd":"compare","args":["guildcaught","--transplant","1"],"ok":false,"session":"guildcaught","end":"tick 29: actors[15].angle","sourced":1}
+{"t":1795872047,"cmd":"peek","args":["guildcaught","--tick","28","crime_timer","crime_call","enemies_in_use"],"ok":true}
+{"t":1795872048,"cmd":"peek","args":["guildcaught","--tick","29","crime_timer","crime_call","enemies_in_use"],"ok":true}
+{"t":1795872050,"cmd":"peek","args":["guildcaught","--tick","30","crime_timer","crime_call","enemies_in_use"],"ok":true}
+{"t":1795872073,"cmd":"compare","args":["guildcaught","--transplant","1","--notes"],"ok":false,"session":"guildcaught","end":"tick 29: actors[15].angle","sourced":1}
+{"t":1795872084,"cmd":"show","args":["ACD.EXE+1A4CD","--asm"],"ok":true}
+{"t":1795872085,"cmd":"show","args":["ACD.EXE+1A5E5","--asm"],"ok":true}
+{"t":1795872085,"cmd":"show","args":["ACD.EXE+1A61F","--asm"],"ok":true}
+{"t":1795872085,"cmd":"show","args":["ACD.EXE+24FED","--asm"],"ok":true}
+{"t":1795872085,"cmd":"show","args":["ACD.EXE+252B3","--asm"],"ok":true}
+{"t":1795872169,"cmd":"suspects","args":["guildsteal"],"ok":true}
+{"t":1795872185,"cmd":"suspects","args":["guildstealm"],"ok":true}
+{"t":1795872199,"cmd":"suspects","args":["guildcaught"],"ok":true}
+{"t":1795873415,"cmd":"show","args":["ACD.EXE+1746C","--asm"],"ok":true}
+{"t":1795873415,"cmd":"show","args":["ACD.EXE+14F5D","--asm"],"ok":true}
+{"t":1795873415,"cmd":"show","args":["ACD.EXE+252A0","--asm"],"ok":true}
+{"t":1795873415,"cmd":"show","args":["ACD.EXE+2534A","--asm"],"ok":true}
+{"t":1795873415,"cmd":"show","args":["ACD.EXE+253F3","--asm"],"ok":true}
+{"t":1795878065,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match","sourced":1}

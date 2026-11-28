@@ -1,0 +1,11 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the player put two cells from the keeper (11, 11)
+# facing him: a click runs guild_menu (+1C07E, BDSE: a warrior); S (+1C56A: the guild has magic items, so PM, DS:6FCD),
+# M, the seed set by the scenario: a magic item stolen (+1C5C8: a draw among the stock's records, built +1CD76, given +1CD67, the record taken from the stock); the message clicked away, then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keyup s}
+664000:{keydown m}
+664300:{keyup m}
+667000:{click 320 100}
+670000:e

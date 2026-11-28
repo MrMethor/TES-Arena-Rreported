@@ -1056,6 +1056,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 
 ## Theft and the crime (2026-11-27; roadmap phase 5, `src/theft.rs`, `src/tavern.rs`; sessions `steal`, `stealok`, `stealaway`, `sneak`, `sneakin` match whole)
 
+- The mages' guild's Steal (+1C56A, 2026-11-28; sessions `guildsteal`, `guildstealm` match whole, `guildcaught` to
+  the guild's people woken): with magic items PICK ITEM ("PM", as a warrior's buy), else the potions; the same roll
+  against the guild's level; a potion (one of a draw of 15, `+1CA98` with DS:7109 1: the kind's price, DS:2A20, three
+  quarters of it its value) or a magic item (a draw among the stock's records, built and named before the room's
+  test, the record taken from the stock); failed, the store's failure and crime, the guild closed. Caught, the
+  guild's people wake as enemies: the encounters' people (`+1A553`, not ported).
 - The store's sTeal (+21606) and the tavern's Sneak into a Room (+1D5D9, after its question, DS:7379, and
   `yesno.img`'s row) roll `+16D39` against the place's level (DS:13CC, `stock_level`'s): the second and fourth
   attributes' percent over the class's number (DS:2A3E), times the player's level and one, over the level (each × 100);

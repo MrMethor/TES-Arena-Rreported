@@ -1,0 +1,48 @@
+description = "A theft in the village's mages' guild: a magic item stolen (roadmap phase 5)"
+inputs = "guildstealm.inputs"
+seconds = 674.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "76ff17d97e99d58b56c2b314b10d7e70eacb9d802979b9077040b97682e4f686"
+run = "235e6c2f445b2d1387b25b19d595011d4e80958c7aee2a0b5ab7498cbd5ce39a"
+ticks = 46
+clockwork = "0.1.0"
+memory = "ebf8411a2742ae843811a44bace748f22a002215033c53c8ed6771b58ffa06d4"
+identity = "0737e1b8829dfde39dd6a2c75a38735905a711c2bf8b333b0ec4278934b09357"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 28
+at = "random_seed"
+note = "a scenario: the seed before M (its next words' rolls 0: stolen, and the record drawn)"
+value = 1340983172

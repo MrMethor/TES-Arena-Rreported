@@ -1,0 +1,48 @@
+description = "A theft in the village's mages' guild: caught (roadmap phase 5)"
+inputs = "guildcaught.inputs"
+seconds = 674.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "52fb00a368f7ef882be5c99466f5b4748e64e456a0a725f3643e2a801cebf65c"
+run = "ee82e1f47cee3875ecbdf3f6c18202d92c0c626c039c34ac1866af360a636c42"
+ticks = 57
+clockwork = "0.1.0"
+memory = "26f0f3b47389ba018bc375ca60ebdd68353dd6fb166b20be8670ab275860ef96"
+identity = "ce65490acff8392d6222463c1ce66c4f5820d2000535c0e80a8e985a8c875540"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 28
+at = "random_seed"
+note = "a scenario: the seed before P (its next words' rolls 99: missed, and 23: caught)"
+value = 279606085

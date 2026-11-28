@@ -1,0 +1,11 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the player put two cells from the keeper (11, 11)
+# facing him: a click runs guild_menu (+1C07E, BDSE: a warrior); S (+1C56A: the guild has magic items, so PM, DS:6FCD),
+# P, the seed set by the scenario: the roll missed (+16D39), "You are unsuccessful..." (+1C591) and the escape's roll (+03F6E) caught: the crime (+03EBE), the house's people taken out, the guild closed; the message clicked away, then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keyup s}
+664000:{keydown p}
+664300:{keyup p}
+667000:{click 320 100}
+670000:e

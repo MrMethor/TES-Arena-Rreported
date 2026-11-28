@@ -41,9 +41,8 @@ impl Arena {
     /// `+1730C`); else the chance against the store's level (DS:13CC, `+16D39`): a roll of 100 at most it steals
     /// (`+2164C`); else the thief failed (`theft_failed`), caught: the store closed.
     pub(crate) fn store_steal(&mut self, tick: &Tick) -> Polled {
-        let look = (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60);
         if self.player.record.items.iter().take(0x28).all(|i| i.flags & 0x40 != 0) {
-            self.boxed_message(tick, Arena::ds_text(FULL), look);
+            self.inventory_full_told(tick);
             return self.menu_again(tick);
         }
         let level = self.store.as_ref().map_or(0, |s| s.level);
@@ -73,9 +72,7 @@ impl Arena {
         let list = if weapons { &s.weapons } else { &s.armour };
         let Some(record) = list.get(index).copied() else { return };
         let item = Item::from_record(&crate::making::Choice::from_record(&record).item());
-        let name = crate::using::item_name(&item);
-        let text = sprintf(&Arena::ds_text(STOLEN), &[Arg::S(name)]);
-        self.boxed_message(tick, text, (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60));
+        self.stolen_told(tick, &item);
         if record[1] == 1
             && !rrc_runtime::keeps("steal_magic_stays_in_stock")
             && let Some(s) = &mut self.store
@@ -89,7 +86,20 @@ impl Arena {
         self.items_sort();
     }
 
-    /// A thief who failed (`+21617`, `+1D601`): "You are unsuccessful..." in a message box (DS:1026's font,
+    /// `+216F6`: "You successfully stole a %s." with the item's name (`item_name`) in a message box (DS:102C's font,
+    /// `+1730C`).
+    pub(crate) fn stolen_told(&mut self, tick: &Tick, item: &Item) {
+        let text = sprintf(&Arena::ds_text(STOLEN), &[Arg::S(crate::using::item_name(item))]);
+        self.boxed_message(tick, text, (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60));
+    }
+
+    /// "Your inventory is full." in a message box (DS:102C's font, `+1730C`): the store's (`+21606`) and the guild's
+    /// (`+1C66C`).
+    pub(crate) fn inventory_full_told(&mut self, tick: &Tick) {
+        self.boxed_message(tick, Arena::ds_text(FULL), (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60));
+    }
+
+    /// A thief who failed (`+21617`, `+1D601`, `+1C591`): "You are unsuccessful..." in a message box (DS:1026's font,
     /// `+1730C`), then the roll to get away (`+03F6E`): a roll of 100 below 100 less BX is caught. BX should be the
     /// chance `+16D39` left; the message box leaves its own there, 11h in a town's building (quirk
     /// `theft_escape_by_box_register`: caught 83 times in 100 whatever the chance; fixed, the chance). Caught: the
