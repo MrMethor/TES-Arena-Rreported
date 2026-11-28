@@ -508,7 +508,7 @@ impl Creatures<'_> {
             return;
         }
         if r.flags & 0x1000 == 0 {
-            unported("a non-monster creature's animation (ACD.EXE+022A6)");
+            self.person_animated(i, c);
             return;
         }
         let (hp, race) = (r.hp as i16, r.race);
@@ -582,6 +582,44 @@ impl Creatures<'_> {
         if a.frame >= 12 {
             a.frame = 0;
         }
+    }
+
+    /// `+022A6`, a person's animation: dead (its record's flags 100h), gone (frame FFh, the gone state, flags 20h
+    /// off); not attacking (flags 10h), a frame on while it walks and the player can be seen (`+01CEE`), back to 0 at
+    /// 6 or when it stands (flags 1) or can't see; attacking, a frame on to 9, then its blow (`+2AAE8` with the player
+    /// the defender) and frame 8, the attack over.
+    fn person_animated(&mut self, i: usize, c: usize) {
+        if self.creatures[c].flags & 0x100 != 0 {
+            let gone = self.gone();
+            let a = &mut self.actors[i];
+            a.frame = 0xFF;
+            a.state = gone;
+            a.flags &= !0x20;
+            return;
+        }
+        if self.actors[i].flags & 0x10 == 0 {
+            if self.actors[i].frame == 8 {
+                return;
+            }
+            if self.actors[i].flags & 1 == 0 && !self.cant_see(c) {
+                let a = &mut self.actors[i];
+                a.frame += 1;
+                if a.frame < 6 {
+                    return;
+                }
+            }
+            self.actors[i].frame = 0;
+            return;
+        }
+        let a = &mut self.actors[i];
+        a.frame += 1;
+        if a.frame < 9 {
+            return;
+        }
+        self.bite(c);
+        let a = &mut self.actors[i];
+        a.frame = 8;
+        a.flags &= !0x10;
     }
 
     /// After the animation (ACD.EXE+0195C): the state takes the side of the actor the viewer sees
@@ -675,8 +713,7 @@ impl Creatures<'_> {
                     u16::from(attacker.damage_high),
                 )
             } else {
-                unported("an NPC's blow (ACD.EXE+2AB39)");
-                0
+                self.person_blow(c)
             };
             self.armour_worn(blow, damage, &attacker);
             self.shake.begin(damage);
@@ -701,6 +738,61 @@ impl Creatures<'_> {
         if p.hp <= p.max_hp / 10 {
             *self.interface_stale = true;
         }
+    }
+
+    /// `+2AB39`, a person's blow: the multiplier (`+2B262`: 1 for a class without 40h), the damage (`+2AEB5`): its
+    /// worn weapon's range (`+18E50`: the first worn of category 1 among the items present; none, the fists'), and
+    /// with a weapon its race's bonus (`+1532D`: race 3 a quarter of its level; race 1 a third with a weapon of
+    /// 3276:6CC0's three kinds, race 5 a third without one), its damage bonus (+39h), times the multiplier; class 0Eh's
+    /// more (`+2AF35`, not ported); its weapon worn by the blow (`+2AB8C`).
+    fn person_blow(&mut self, c: usize) -> u16 {
+        let r = &self.creatures[c];
+        if r.class & 0x40 != 0 {
+            unported("a person's critical blow (ACD.EXE+2B276)");
+        }
+        let present = r.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
+        let weapon = r.items.iter().take(present).position(|i| i.flags & 0x80 != 0 && crate::items::category(i) == 1);
+        let (low, high) = match weapon {
+            Some(w) => (u16::from(r.items[w].low), u16::from(r.items[w].high)),
+            None => {
+                unported("a person's blow without a weapon (ACD.EXE+2AF66: the fists or gauntlets)");
+                (1, 2)
+            }
+        };
+        let roll = self.random.range(low, high);
+        let (flags, race, level, damage_bonus, class) = {
+            let r = &self.creatures[c];
+            (r.flags, r.race, u16::from(r.level), r.damage_bonus, r.class)
+        };
+        let mut damage = roll;
+        if let Some(w) = weapon {
+            let kinds = rrc_runtime::original::program().bytes(0x32760 + 0x6CC0, 3);
+            let special = kinds.contains(&self.creatures[c].items[w].kind);
+            // +15342: the flag "not of the three" kept in DS:12B8 with DS the creatures' segment: record 4's 25th
+            // item's price's low word (quirk `person_race_flag_in_record`; fixed, the data segment's word).
+            if flags & 0x1000 == 0 && race != 3 && rrc_runtime::keeps("person_race_flag_in_record") {
+                let flag = u32::from(!special);
+                if let Some(item) = self.creatures.get_mut(4).and_then(|r4| r4.items.get_mut(24)) {
+                    item.price = item.price & 0xFFFF_0000 | flag;
+                }
+            }
+            let bonus = match race {
+                _ if flags & 0x1000 != 0 => 0,
+                3 => level / 4,
+                1 if special => level / 3,
+                5 if !special => level / 3,
+                _ => 0,
+            };
+            damage = damage.wrapping_add(bonus);
+        }
+        damage = damage.wrapping_add(damage_bonus as u16);
+        if self.player.flags & 0x20 == 0 && class == 0x0E {
+            unported("class 0Eh's blow (ACD.EXE+2AF35)");
+        }
+        if let Some(w) = weapon {
+            self.creature_item_worn(c, w, damage);
+        }
+        damage
     }
 
     /// `+2AE7E`: a blow at a place wears the worn shield (classes 7 to 10, its table DS:5DC5 by the place at bit 7), or else
@@ -738,6 +830,31 @@ impl Creatures<'_> {
     /// (DS:8298) on material 2, by the material's table (DS:8276, without `player_flags` 20h); half for a kind from 80h. At
     /// 0, or past C350h, it's broken. The first record's race, not the attacker's: quirk `checks_read_record_0`.
     fn item_worn(&mut self, at: usize, damage: u16, attacker: &Creature) {
+        let wear = self.wear(&self.player.record.items[at], damage, attacker);
+        let item = &mut self.player.record.items[at];
+        item.condition = item.condition.wrapping_sub(wear);
+        if item.condition == 0 {
+            *self.broken = Some(at);
+        } else if (item.condition as i16) < 0 && item.condition > 0xC350 {
+            item.condition = 0;
+            *self.broken = Some(at);
+        }
+    }
+
+    /// `+2AB8C` on a creature's own item (its weapon's blow): the wear as the player's items take it, the item at 0
+    /// past C350h; its breaking (`item_breaks`) only for the player's (DS the data segment).
+    fn creature_item_worn(&mut self, c: usize, at: usize, damage: u16) {
+        let attacker = self.creatures[c].clone();
+        let wear = self.wear(&self.creatures[c].items[at], damage, &attacker);
+        let item = &mut self.creatures[c].items[at];
+        item.condition = item.condition.wrapping_sub(wear);
+        if item.condition != 0 && (item.condition as i16) < 0 && item.condition > 0xC350 {
+            item.condition = 0;
+        }
+    }
+
+    /// `+2AB8C`'s wear of `item` by a blow of `damage` from `attacker`.
+    fn wear(&self, item: &crate::Item, damage: u16, attacker: &Creature) -> u16 {
         let first = if rrc_runtime::keeps("checks_read_record_0") {
             self.creatures.first()
         } else {
@@ -745,7 +862,6 @@ impl Creatures<'_> {
         };
         let first = first.filter(|c| c.flags & 0x1000 != 0).map(|c| c.race);
         let program = rrc_runtime::original::program();
-        let item = &self.player.record.items[at];
         let (magic, material) = (item.flags & 1 != 0, item.material);
         let mut wear = damage;
         let mut scaled = true;
@@ -783,17 +899,10 @@ impl Creatures<'_> {
                 wear = wear.wrapping_mul(by).wrapping_add(0x32) / 100;
             }
         }
-        let item = &mut self.player.record.items[at];
         if item.kind & 0x80 != 0 {
             wear >>= 1;
         }
-        item.condition = item.condition.wrapping_sub(wear);
-        if item.condition == 0 {
-            *self.broken = Some(at);
-        } else if (item.condition as i16) < 0 && item.condition > 0xC350 {
-            item.condition = 0;
-            *self.broken = Some(at);
-        }
+        wear
     }
 
     /// ACD.EXE+2AD6D: a monster's bite may poison or sicken: its race's chance (DS:2DE6), then the

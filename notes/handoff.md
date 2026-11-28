@@ -157,7 +157,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   selling, the guild's potions and magic items, the tavern's room; seven sessions (`haggle` to `haggle4`,
   `potionhaggle`, `roomhaggle`, `sellhaggle`; 137 in the scope), all matching whole; `haggle_offer_low_word`
   registered and shown (79 registered, 50 shown).
-- Next: the guards of the crime (`+14D00`, `+14F05`: human creatures); then the work list's two (`rrc work`: the digital driver `+2FD54`, the provinces'
+- Then people (`src/people.rs`, `notes/systems.md` "People"): a person's record (`+14F05`), the crime's guards
+  (`+14D00`), a person's animation and blow; `stealcall` (138 in the scope) matches whole through the guards' first
+  blow. Four bugs registered on the way, three shown: `person_portrait_roll_in_map` (a draw with DS on the creatures'
+  segment reads and writes the level's map), `people_shield_flag_past_record`, `person_race_flag_in_record`,
+  `person_level_zero_class_rolled` (83 in all, 53 shown).
+- Next: the encounters' people (`+1A553`) and a person's pictures in the renderer's lists (`+01B93`); then the work list's two (`rrc work`: the digital driver `+2FD54`, the provinces'
   map scrolled in `+17498`), the guild's Spellmaker `+1C14D` and its spells bought `+1CB2A`, a job's artifact at the
   smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

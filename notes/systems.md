@@ -1075,11 +1075,45 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   actors gone, the 8 enemies' records let go first; `crime_timer` 0Fh, `crime_call` `+03F0C`), `loaded_flag_80` 1, the
   house's people taken out (`+050B9`); the service closes (the carry).
 - `+03EFA` in the command keys (+0494E, before the hotkeys) counts `crime_timer` down and at 0 calls `crime_call`:
-  `+03F0C` plays "stpthief.voc" (DS:1A97, `+23CCB`), empties the people again and makes 1 to 3 creatures (`+14D00`:
-  human records from `+14F05` by the province's race, DS:3AE3's attributes, their items, `+26C83`, `+25CA0`,
-  `+25D0A`), not ported: `steal` ends before it. `+03F21` sets the other call (`+03F3B`, DS:1A8E's voice). The
+  `+03F0C` plays "stpthief.voc" (DS:1A97, `+23CCB`), empties the people again and makes the guards (`+14D00`,
+  "People" below; session `stealcall`). `+03F21` sets the other call (`+03F3B`, DS:1A8E's voice; not ported). The
   services don't open while `crime_timer` runs (+20DDF, +1C08C, +1D28F); `world_setup` clears it (+22946). A blow at a
   door or a flat (`combat.rs`, `crime_check`) runs the same `+03EBE`, still noted there.
+
+## People (2026-11-28; `src/people.rs`, `src/creatures.rs`; session `stealcall` matches whole)
+
+- A person's record (`+14F05`): a 16-byte seed in a buffer of its own (`+151F9`, on the game's generator): the level
+  (given, else a roll of 100 against DS:419A's three shares, and then the class drawn too, the class given or not:
+  quirk `person_level_zero_class_rolled`), the class (given, else against 3276:6157's 18, DS:2A50's class), the seed
+  (the generator's), the gender (a roll of 100 below 25), the race (a draw of 8), +8 a second attribute's roll (dice
+  of 20 made 0-255 and the race's base), +0Bh a word's low byte not FFh. Then `+14E5D` on the seed's own generator
+  (the game's put back after): the record zeroed, the seed's 8 bytes; the portrait's draws (`+14F3F`, a draw of 20h:
+  with DS the creatures' segment, so it reads and writes the level's map, quirk `person_portrait_roll_in_map`;
+  `+15169`, a draw of 10 not among the party's portraits); the name (`+1214B`, the seed again: its first bytes are
+  the record's +9 and +0Ah, which the mapping calls `damage_low` and `damage_high`); the attributes (`+1504C`: dice of
+  20 and 1 made 0-255 and the race's bases; the base attributes a copy), the second the seed's +8; `+150DF` (the
+  creature levels, the spell points, `record_derive`, a health die, the stamina); the hit points a die for each level
+  and one, and 25; the experience the level squared times DS:419D's factor by the class's band, a word.
+- The creatures' segment is 6B4Eh in every run, and the level's map is 73DFh (a building, a dungeon, the wilderness)
+  or 6D5Eh (a town's streets): DS:91EE in the creatures' segment is map[1135] in a building.
+- The guards (`+14D00`): `player_state` & EFFFh, the citizens gone (`+23B7A`), no blend, scale or height, the ambient
+  sound none; the kind (a roll of 100 against DS:41AD's shares), the level (DS:41AA by the location's type and the kind,
+  and a draw of 3), one to three (a draw of 3 and 1); each from the first record: a person of class 10h, its race the
+  province, its attributes 3276:3AE3's by the type and the kind, flags C00h, its arms worn (`+14E0D`: four pieces of
+  3276:6169's at the kind's material, each `+201C9` drawing its roll of 3 anyway; a weapon of kind 5; 3276:616D's
+  piece by the kind of the first material). Then `+26C83` on the first record: its texts (the presentation's), the
+  shield flag (`+26D73` through a SI `+18DE4` left on the shield: written into the next record, quirk
+  `people_shield_flag_past_record`), flags 400h by its weapon type (`+26DA1`); `+25CA0` with AL 1 (the enemies'
+  actors not monsters'); `+25D0A` places them (and `+050B9` empties the house again).
+- A person's animation (`+022A6`): dead, gone; not attacking, a frame on while it walks and sees the player, else 0;
+  attacking, to frame 9, then its blow and frame 8. Its blow (`+2AB39`): the multiplier (1 for a class without 40h),
+  its worn weapon's range, with a weapon its race's bonus (`+1532D`, whose flag lands in record 4's 25th item's price:
+  quirk `person_race_flag_in_record`), its damage bonus; its weapon worn by the blow (`+2AB8C` on its own item, no
+  breaking).
+- Not ported: the encounters' people (`+1A553`: the first made by `+14F05` with DS:2A50's class by the kind, then
+  copies), a person's pictures in the renderer's lists (`+01B93`), a person's critical blow and fists, the crime's
+  second call (`+03F3B`), `+26D19`'s armour class for a class not the guards'.
+
 ## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)
 
 - A guild's keeper (the INF's keeper flat) clicked runs `guild_menu` (+1C07E, through DS:869F's table, kind 7). Its

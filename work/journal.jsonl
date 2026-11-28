@@ -2450,3 +2450,129 @@
 {"t":1795826496,"cmd":"suspects","args":["sellhaggle"],"ok":true}
 {"t":1795826502,"cmd":"suspects","args":["--judge","ACD.EXE+19A6A","--not-a-bug","its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}
 {"t":1795826502,"cmd":"suspects","args":["--judge","ACD.EXE+19A71","--not-a-bug","its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}
+{"t":1795826535,"cmd":"session","args":["add","stealcall","--seconds","670","--from","store","--tick","16","--inputs","sessions/stealcall.inputs"],"ok":true}
+{"t":1795826535,"cmd":"session","args":["set","stealcall","--description","A theft caught in the village's equipment store, and the guards called (roadmap phase 5)"],"ok":true}
+{"t":1795826539,"cmd":"record","args":["stealcall"],"ok":true}
+{"t":1795826542,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 20: actors[15].angle","sourced":1}
+{"t":1795826548,"cmd":"show","args":["ACD.EXE+23CCB","--listing"],"ok":true}
+{"t":1795826567,"cmd":"show","args":["ACD.EXE+26C83","--listing"],"ok":true}
+{"t":1795826567,"cmd":"show","args":["ACD.EXE+25CA0","--listing"],"ok":true}
+{"t":1795826579,"cmd":"frame","args":["stealcall","--tick","20","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sc-20.png"],"ok":true}
+{"t":1795826579,"cmd":"frame","args":["stealcall","--tick","24","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sc-24.png"],"ok":true}
+{"t":1795826579,"cmd":"frame","args":["stealcall","--tick","28","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sc-28.png"],"ok":true}
+{"t":1795826579,"cmd":"frame","args":["stealcall","--tick","32","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sc-32.png"],"ok":true}
+{"t":1795826589,"cmd":"show","args":["ACD.EXE+23B7A","--listing"],"ok":true}
+{"t":1795826616,"cmd":"show","args":["ACD.EXE+1525F","--listing"],"ok":true}
+{"t":1795826616,"cmd":"show","args":["ACD.EXE+1525F","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+15277","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+15277","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+152A5","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+152A5","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+152B3","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+152B3","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+00250","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+00250","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+1504C","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+1504C","--listing"],"ok":true}
+{"t":1795826617,"cmd":"show","args":["ACD.EXE+150DF","--listing"],"ok":true}
+{"t":1795826618,"cmd":"show","args":["ACD.EXE+150DF","--listing"],"ok":true}
+{"t":1795826618,"cmd":"show","args":["ACD.EXE+150BB","--listing"],"ok":true}
+{"t":1795826618,"cmd":"show","args":["ACD.EXE+150BB","--listing"],"ok":true}
+{"t":1795826618,"cmd":"show","args":["ACD.EXE+15169","--listing"],"ok":true}
+{"t":1795826618,"cmd":"show","args":["ACD.EXE+15169","--listing"],"ok":true}
+{"t":1795826618,"cmd":"show","args":["ACD.EXE+1530D","--listing"],"ok":true}
+{"t":1795826618,"cmd":"show","args":["ACD.EXE+1530D","--listing"],"ok":true}
+{"t":1795826673,"cmd":"show","args":["ACD.EXE+17470","--asm"],"ok":true}
+{"t":1795826673,"cmd":"show","args":["ACD.EXE+15113","--asm"],"ok":true}
+{"t":1795826673,"cmd":"show","args":["ACD.EXE+1508E","--asm"],"ok":true}
+{"t":1795826698,"cmd":"show","args":["ACD.EXE+1214B","--asm"],"ok":true}
+{"t":1795826730,"cmd":"show","args":["ACD.EXE+25D0A","--listing"],"ok":true}
+{"t":1795826781,"cmd":"show","args":["ACD.EXE+201C9","--asm"],"ok":true}
+{"t":1795826792,"cmd":"show","args":["ACD.EXE+202BB","--asm"],"ok":true}
+{"t":1795826792,"cmd":"show","args":["ACD.EXE+202B0","--asm"],"ok":true}
+{"t":1795826792,"cmd":"show","args":["ACD.EXE+202C6","--asm"],"ok":true}
+{"t":1795826792,"cmd":"show","args":["ACD.EXE+201F2","--asm"],"ok":true}
+{"t":1795826792,"cmd":"show","args":["ACD.EXE+202DA","--asm"],"ok":true}
+{"t":1795826797,"cmd":"show","args":["ACD.EXE+203C3","--asm"],"ok":true}
+{"t":1795826797,"cmd":"show","args":["ACD.EXE+20366","--asm"],"ok":true}
+{"t":1795826797,"cmd":"show","args":["ACD.EXE+20304","--asm"],"ok":true}
+{"t":1795826819,"cmd":"show","args":["ACD.EXE+01849","--asm"],"ok":true}
+{"t":1795826915,"cmd":"show","args":["ACD.EXE+25D0A","--listing"],"ok":true}
+{"t":1795827064,"cmd":"quirk","args":["person_level_zero_class_rolled","--at","ACD.EXE+1520C","--what","a person's seed (+151F9) with no level given draws one (+1525F) and then falls through into the class's draw (+15213) though a class was given in AX: the crime's guards of level 0, which their least and draw of 3 can give, come of any class instead of 10h","--fix","the class given kept when the level is drawn"],"ok":true}
+{"t":1795827094,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 20: creatures[1].items[4].hands","sourced":1}
+{"t":1795827111,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 20: creatures[1].items[4].hands","sourced":1}
+{"t":1795827116,"cmd":"show","args":["ACD.EXE+26D19","--asm"],"ok":true}
+{"t":1795827116,"cmd":"show","args":["ACD.EXE+26D73","--asm"],"ok":true}
+{"t":1795827116,"cmd":"show","args":["ACD.EXE+26DA1","--asm"],"ok":true}
+{"t":1795827139,"cmd":"peek","args":["stealcall","--tick","20","creatures[1].stamina","creatures[1].items[4]","creatures[0].flags"],"ok":false}
+{"t":1795827141,"cmd":"peek","args":["stealcall","--tick","20","creature_data_segment"],"ok":true}
+{"t":1795827148,"cmd":"peek","args":["stealcall","--tick","20","@4E6B:0478","--len","8"],"ok":true}
+{"t":1795827150,"cmd":"peek","args":["stealcall","--tick","19","@4E6B:0478","--len","8"],"ok":true}
+{"t":1795827150,"cmd":"show","args":["@4E6B:047C"],"ok":false}
+{"t":1795827167,"cmd":"watch","args":["stealcall","ACD.EXE+6A7F0","--len","0x60","--tick","20"],"ok":false}
+{"t":1795827173,"cmd":"watch","args":["stealcall","ACD.EXE+6A7F0","--len","96","--tick","20"],"ok":true}
+{"t":1795827209,"cmd":"pass","args":["stealcall","--tick","20","--in","ACD.EXE+14D00","--functions","--lines","40"],"ok":true}
+{"t":1795838441,"cmd":"peek","args":["stealcall","--tick","19","ACD.EXE+3CA40","--len","4"],"ok":true}
+{"t":1795838451,"cmd":"show","args":["ACD.EXE+26D19","--asm"],"ok":true}
+{"t":1795838452,"cmd":"show","args":["ACD.EXE+26ED6","--asm"],"ok":true}
+{"t":1795838479,"cmd":"show","args":["ACD.EXE+18DE4","--listing"],"ok":true}
+{"t":1795838493,"cmd":"show","args":["ACD.EXE+18D9A","--asm"],"ok":true}
+{"t":1795838493,"cmd":"show","args":["ACD.EXE+18DB2","--asm"],"ok":true}
+{"t":1795838531,"cmd":"show","args":["ACD.EXE+26DF0","--asm"],"ok":true}
+{"t":1795838532,"cmd":"show","args":["ACD.EXE+26DCD","--asm"],"ok":true}
+{"t":1795838532,"cmd":"show","args":["ACD.EXE+26D19","--asm"],"ok":true}
+{"t":1795838611,"cmd":"quirk","args":["people_shield_flag_past_record","--at","ACD.EXE+26D77","--what","+26D73 meant to set a person's flags 800h (a shield worn) works on SI advanced to the items (+6Eh), and +18DE4's search leaves SI at the shield it found: the flag is cleared at the record +6Eh +40Dh and set at the shield + 40Dh, both past the record, in the next one: its stamina's bit 11 cleared, and the hands of the item before the shield's place | 8 (the crime's second guard's weapon)","--fix","the record's own flags (+40Dh): 800h cleared, then set with a shield worn"],"ok":true}
+{"t":1795838647,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 20: map[1135]","sourced":3}
+{"t":1795838652,"cmd":"show","args":["ACD.EXE+25ED3","--listing"],"ok":true}
+{"t":1795838659,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 20: map[1135]","sourced":3}
+{"t":1795838665,"cmd":"show","args":["random_word","--listing"],"ok":true,"sourced":3}
+{"t":1795838666,"cmd":"peek","args":["stealcall","--tick","19","random_pool_left","random_pool_size"],"ok":true}
+{"t":1795838693,"cmd":"show","args":["ACD.EXE+16EE7","--asm"],"ok":true}
+{"t":1795838720,"cmd":"peek","args":["cell","--tick","100","ACD.EXE+3CA40","--len","4"],"ok":true}
+{"t":1795838721,"cmd":"peek","args":["cell","--tick","100","level_map_segment"],"ok":true}
+{"t":1795838722,"cmd":"peek","args":["dungeon","--tick","10","ACD.EXE+3CA40","--len","4"],"ok":true}
+{"t":1795838723,"cmd":"peek","args":["dungeon","--tick","10","level_map_segment"],"ok":true}
+{"t":1795838723,"cmd":"peek","args":["streets","--tick","10","ACD.EXE+3CA40","--len","4"],"ok":true}
+{"t":1795838724,"cmd":"peek","args":["streets","--tick","10","level_map_segment"],"ok":true}
+{"t":1795838725,"cmd":"peek","args":["wild","--tick","10","ACD.EXE+3CA40","--len","4"],"ok":true}
+{"t":1795838726,"cmd":"peek","args":["wild","--tick","10","level_map_segment"],"ok":true}
+{"t":1795838728,"cmd":"peek","args":["stealcall","--tick","19","ACD.EXE+3CA40","--len","4"],"ok":true}
+{"t":1795838730,"cmd":"peek","args":["stealcall","--tick","19","level_map_segment"],"ok":true}
+{"t":1795838766,"cmd":"peek","args":["shop","--tick","50","level_map_segment","location_kind"],"ok":true}
+{"t":1795838768,"cmd":"peek","args":["savetown","--tick","50","level_map_segment","location_kind"],"ok":true}
+{"t":1795838769,"cmd":"peek","args":["gate","--tick","50","level_map_segment","location_kind"],"ok":true}
+{"t":1795838770,"cmd":"peek","args":["crypt","--tick","10","level_map_segment","location_kind"],"ok":true}
+{"t":1795838772,"cmd":"peek","args":["tavern","--tick","30","level_map_segment","location_kind"],"ok":true}
+{"t":1795838772,"cmd":"peek","args":["journey","--tick","10","level_map_segment","location_kind"],"ok":true}
+{"t":1795838773,"cmd":"peek","args":["questpalace","--tick","20","level_map_segment","location_kind"],"ok":true}
+{"t":1795838820,"cmd":"quirk","args":["person_portrait_roll_in_map","--at","ACD.EXE+14F49","--what","a person's portrait's draw (+14F3F) runs with DS the creatures' segment, so random_word works on DS:91EE to 91F9 there, which is the level's map (8910h past the segment's start): with the word at 91F0 not 0 it reads a word through the pointer at 91EE, adds 2 to that offset and takes one from the count at 91F2, else it advances the seed at 91F6: two to four of the map's words change (map[1135] and map[1137] in a building) and the draw is none of the game's generator","--fix","the draw on the game's generator, the map untouched"],"ok":true}
+{"t":1795838853,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 21: actors[15].frame","sourced":3}
+{"t":1795838866,"cmd":"show","args":["ACD.EXE+022A6","--listing"],"ok":true}
+{"t":1795838919,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 32: creatures[0].items[4].condition","sourced":1}
+{"t":1795838924,"cmd":"show","args":["ACD.EXE+2AAE8","--listing"],"ok":true}
+{"t":1795838928,"cmd":"show","args":["ACD.EXE+2B262","--listing"],"ok":true}
+{"t":1795838928,"cmd":"show","args":["ACD.EXE+2AEB5","--listing"],"ok":true}
+{"t":1795838945,"cmd":"show","args":["ACD.EXE+1532D","--listing"],"ok":true}
+{"t":1795838945,"cmd":"show","args":["ACD.EXE+2AF35","--listing"],"ok":true}
+{"t":1795838945,"cmd":"show","args":["ACD.EXE+2AB8C","--listing"],"ok":true}
+{"t":1795838945,"cmd":"show","args":["ACD.EXE+2AE7E","--listing"],"ok":true}
+{"t":1795838954,"cmd":"show","args":["ACD.EXE+2AB8C","--listing"],"ok":true}
+{"t":1795838967,"cmd":"show","args":["ACD.EXE+1921E","--listing"],"ok":true}
+{"t":1795838967,"cmd":"show","args":["ACD.EXE+18E50","--listing"],"ok":true}
+{"t":1795838968,"cmd":"show","args":["ACD.EXE+2AF66","--listing"],"ok":true}
+{"t":1795839038,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 32: creatures[4].items[24].price","sourced":2}
+{"t":1795839080,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false,"session":"stealcall","end":"tick 32: creatures[4].items[24].price","sourced":2}
+{"t":1795839100,"cmd":"quirk","args":["person_race_flag_in_record","--at","ACD.EXE+15342","--what","a person's race bonus to its blow (+1532D) keeps its flag (the weapon not of 3276:6CC0's three kinds) in DS:12B8 while DS is the creatures' segment: it writes 0, then 1, into record 4's 25th item's price's low word","--fix","the flag in the data segment's DS:12B8, the record untouched"],"ok":true}
+{"t":1795839107,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":false}
+{"t":1795839151,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":true,"session":"stealcall","end":"match"}
+{"t":1795839162,"cmd":"compare","args":["stealcall","--transplant","1","--fix","person_portrait_roll_in_map"],"ok":false,"sourced":3}
+{"t":1795839193,"cmd":"compare","args":["stealcall","--transplant","1","--fix","people_shield_flag_past_record"],"ok":false,"sourced":1}
+{"t":1795839224,"cmd":"compare","args":["stealcall","--transplant","1","--fix","person_race_flag_in_record"],"ok":false,"sourced":2}
+{"t":1795839257,"cmd":"compare","args":["stealcall","--transplant","1","--fix","person_level_zero_class_rolled"],"ok":true}
+{"t":1795839330,"cmd":"show","args":["ACD.EXE+1A5E5","--listing"],"ok":true}
+{"t":1795839330,"cmd":"show","args":["ACD.EXE+1A61F","--listing"],"ok":true}
+{"t":1795839330,"cmd":"show","args":["ACD.EXE+24FED","--listing"],"ok":true}
+{"t":1795839330,"cmd":"show","args":["ACD.EXE+252B3","--listing"],"ok":true}
+{"t":1795839944,"cmd":"show","args":["ACD.EXE+01B7F","--asm"],"ok":true}
+{"t":1795841417,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795841428,"cmd":"suspects","args":["stealcall"],"ok":true}

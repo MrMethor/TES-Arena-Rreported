@@ -1,0 +1,16 @@
+description = "A theft caught in the village's equipment store, and the guards called (roadmap phase 5)"
+inputs = "stealcall.inputs"
+seconds = 670.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "7fb7c1dcd233e90616f390a44e4cc0d848e94f5e642fae7628fea205fd3cea7f"
+run = "01d2d5e8432df79461b0eb5040599daedefc45bb167335448106ecb437ec9a35"
+ticks = 32
+clockwork = "0.1.0"
+memory = "62f794e41c07de1c3f65b110cbf10521106c78b52cc59a3ee8baafe32225e970"
+identity = "90d9cf7c54826029153225f91090a329e5c3beb6423d41c3663ce0a8a5335ce9"

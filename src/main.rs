@@ -56,6 +56,7 @@ mod missiles;
 mod movement;
 mod new_game;
 mod outdoors;
+mod people;
 mod places;
 mod planes;
 mod polygons;
@@ -2242,7 +2243,7 @@ impl Arena {
         }
         self.speeds();
         // ACD.EXE+0494E: the crime's passes counted down (+03EFA).
-        self.crime_countdown();
+        self.crime_countdown(tick);
         // The hotkeys (ACD.EXE+25520) and the keys after them, later in the command keys.
         let mut commands = Commands {
             keys: &mut self.keys,

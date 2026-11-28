@@ -21,6 +21,10 @@ const STOLEN: u16 = 0x8B29;
 const GUARDS_CALLED: u32 = 0x0118_3F0C;
 /// The passes before it (DS:680F).
 const CRIME_PASSES: u8 = 0x0F;
+/// The guards' call's voice (DS:1A97, `stpthief.voc`).
+const STOP_THIEF: u16 = 0x1A97;
+/// The party's portraits (DS:0FD4, nine; FFh none), which a person's portrait isn't drawn among (`+15169`).
+const PARTY: usize = 0x0FD4;
 /// The town's place (DS:0D48, the player's block's byte): 8 and 0Bh aren't a crime's.
 const TOWN_PLACE: usize = 0x0D48;
 
@@ -140,7 +144,7 @@ impl Arena {
     }
 
     /// `+03EFA`, in the command keys before the hotkeys: the crime's passes counted down; at 0 its call.
-    pub(crate) fn crime_countdown(&mut self) {
+    pub(crate) fn crime_countdown(&mut self, tick: &Tick) {
         if self.crime.timer == 0 {
             return;
         }
@@ -149,10 +153,44 @@ impl Arena {
             return;
         }
         match self.crime.call {
-            GUARDS_CALLED => {
-                unported("the guards called (ACD.EXE+03F0C: stpthief.voc, the people gone again, +14D00's creatures)")
-            }
+            GUARDS_CALLED => self.guards_called(tick, STOP_THIEF),
             _ => unported("the crime's second call (ACD.EXE+03F3B: its voice, the people gone again, +14D00)"),
         }
+    }
+
+    /// `+03F0C`: "Stop, thief!" (`stpthief.voc`, DS:1A97: `+23CCB`, a sample playing stopped and the VOC started),
+    /// the people gone again (`+15BF5`) and the guards (`+14D00`, `people::guards`), placed (`+25D0A`, which ends
+    /// with the house's people taken out, `+050B9`).
+    fn guards_called(&mut self, tick: &Tick, voice: u16) {
+        let name = String::from_utf8_lossy(&Arena::ds_text(voice)).into_owned();
+        self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell });
+        self.people_gone();
+        let party: Vec<u8> = (0..9).map(|i| self.saved.engine_byte(PARTY + i)).collect();
+        let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
+        let (province, location_type) = (self.location.province, self.location.kind);
+        let view = (self.moved.x, self.moved.y);
+        let mut blend = None;
+        crate::wake::Waking {
+            actors: &mut self.actors,
+            actor_cells: &mut self.actor_cells,
+            creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
+            player: &mut self.player,
+            counts: &mut self.counts,
+            level: &mut self.level,
+            map: self.map.as_deref_mut().unwrap_or(&mut []),
+            floor: self.floor.as_deref().unwrap_or(&[]),
+            random: &mut self.random,
+            held_items: &mut self.held_items,
+            woken_flat: &mut self.woken_flat,
+            flats_woken: &mut self.flats_woken,
+            drawn_flat_byte: &mut self.drawn_flat_byte,
+            view,
+            carried: &mut self.saved.enemies,
+            creature_table: &self.spells.creature_table,
+            blend: &mut blend,
+            inputs: tick.inputs,
+        }
+        .guards(province, location_type, &party, gone);
+        self.house_emptied();
     }
 }

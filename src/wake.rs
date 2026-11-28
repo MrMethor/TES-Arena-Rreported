@@ -439,6 +439,22 @@ impl Waking<'_> {
         *slot = Item::from_record(&item);
     }
 
+    /// `+25CA0` with AL 1 (people): with none in use, the enemies' actors not monsters' (flags & 7FFFh; DS:0FFF
+    /// 8000h, their pictures from page 34h: the presentation's).
+    pub(crate) fn people_woken(&mut self) {
+        if self.counts.enemies_in_use != 0 {
+            return;
+        }
+        for actor in &mut self.actors[ENEMIES..ENEMIES + 8] {
+            actor.flags &= 0x7FFF;
+        }
+    }
+
+    /// `+25D0A` for people (DS:0DBE's scale and DS:0FF3's height 0, no blend): `made` placed near the player.
+    pub(crate) fn people_placed(&mut self, made: u16) {
+        self.place(made, &Kind::default(), 0, 0, 0);
+    }
+
     /// ACD.EXE+25D0A: `made` creatures (one) put in their actors: where the flat was, turned to the player,
     /// the flat gone from the map; its cell in `actor_cells` from a random free cell near the player.
     fn place(&mut self, made: u16, kind: &Kind, x: u16, y: u16, cell: u16) {
@@ -581,30 +597,40 @@ impl Waking<'_> {
 /// bits 4 and 5 and at +10h, its size (+1) and condition (`+20C52`), its rating (+4: 45, 30, 15); a
 /// shield (pieces 7 to 10, `+18E42`) its own rating (DS:86FD) and no material in its flags.
 pub fn armour(random: &mut Random, level: u8) -> [u8; ITEM] {
-    // The materials' tables (+203C3, +203E0, +203FD; +20822): the pieces' prices, least levels, sizes and
-    // rating.
-    const MATERIALS: [(u32, u32, u32, u8); 3] = [
-        (0x24F4, 0x2725, 0x252B, 0x2D),
-        (0x24E9, 0x27C7, 0x2515, 0x1E),
-        (0x24DE, 0x2877, 0x24FF, 0x0F),
-    ];
     let rolled = random.range(0, 3);
     let material = if rrc_runtime::keeps("carried_armour_plate") {
         0
     } else {
         rolled
     };
-    let (prices, levels, sizes, rating) = MATERIALS[usize::from(material)];
+    let levels = MATERIALS[usize::from(material)].1;
     // +20304: the piece rolled, then the next until one the level reaches (no end: none past the list).
-    let mut piece = u32::from(random.range(0, 0x0B));
-    while level < byte(DS, levels + piece) {
+    let mut piece = random.range(0, 0x0B);
+    while level < byte(DS, levels + u32::from(piece)) {
         piece += 1;
     }
+    armour_piece(material as u8, piece as u8)
+}
+
+/// The materials' tables (+203C3, +203E0, +203FD; +20822): the pieces' prices, least levels, sizes and rating.
+const MATERIALS: [(u32, u32, u32, u8); 3] = [
+    (0x24F4, 0x2725, 0x252B, 0x2D),
+    (0x24E9, 0x27C7, 0x2515, 0x1E),
+    (0x24DE, 0x2877, 0x24FF, 0x0F),
+];
+
+/// `+20822` for a piece of `material` (the kind asked for, `+20304`, at level 20): the piece, its price's 3/4 (at
+/// least 1), class 0 (armour), the material in flags' bits 4 and 5 and at +10h, its size (+1) and condition
+/// (`+20C52`), its rating (+4: 45, 30, 15); a shield (pieces 7 to 10, `+18E42`) its own rating (DS:86FD) and no
+/// material in its flags.
+pub fn armour_piece(material: u8, piece: u8) -> [u8; ITEM] {
+    let (prices, _, sizes, rating) = MATERIALS[usize::from(material.min(2))];
+    let piece = u32::from(piece);
     let price = u32::from(byte(DS, prices + piece));
     let mut item = [0u8; ITEM];
     item[0] = piece as u8;
     item[0x0A..0x0E].copy_from_slice(&((price * 3) >> 2).max(1).to_le_bytes());
-    item[0x0E] = 0x40 | ((material as u8) << 4);
+    item[0x0E] = 0x40 | (material << 4);
     let size = word(sizes + 2 * piece);
     item[1..3].copy_from_slice(&size.to_le_bytes());
     // ACD.EXE+20C52: its condition.
@@ -615,7 +641,7 @@ pub fn armour(random: &mut Random, level: u8) -> [u8; ITEM] {
     };
     item[6..8].copy_from_slice(&condition.to_le_bytes());
     item[8..10].copy_from_slice(&condition.to_le_bytes());
-    item[0x10] = material as u8;
+    item[0x10] = material;
     item[4] = rating;
     if (7..=10).contains(&piece) {
         item[4] = byte(DS, 0x86FD + piece - 7);
@@ -633,6 +659,12 @@ pub fn weapon(random: &mut Random, level: u8) -> [u8; ITEM] {
             break kind;
         }
     };
+    weapon_of_kind(kind as u8)
+}
+
+/// `+20971` for a weapon of `kind`: its hands, damage, price's 3/4 (at least 1), size and condition (`+20C52`),
+/// flags 44h, no material.
+pub fn weapon_of_kind(kind: u8) -> [u8; ITEM] {
     let k = u32::from(kind);
     let mut item = [0u8; ITEM];
     item[0x0E] = 0x40 | 0x04;
@@ -642,7 +674,7 @@ pub fn weapon(random: &mut Random, level: u8) -> [u8; ITEM] {
     item[0x10] = 0xFF;
     let price = (u32::from(byte(DS, 0x22D4 + k)) * 3 >> 2).max(1);
     item[0x0A..0x0E].copy_from_slice(&price.to_le_bytes());
-    item[0] = kind as u8;
+    item[0] = kind;
     let size = word(0x22B0 + 2 * k);
     item[1..3].copy_from_slice(&size.to_le_bytes());
     // ACD.EXE+20C52: its condition.

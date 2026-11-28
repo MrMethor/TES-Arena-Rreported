@@ -22,6 +22,36 @@ const ITEM_CLASSES: u32 = 0x3F0DD;
 /// A class's magic (3276:6150, by class & 1Fh: 0 none, 2 twice the intelligence's).
 const CLASS_MAGIC: u32 = 0x388B0;
 
+/// `+18C5A`'s weapon type of a record's `items`: the first worn of category 1 among those present (`+18E50`,
+/// `+18E67`) by its item class (0 none, 1 below 0Bh, 2 to 5 for 0Bh to 0Eh, 5 for 0Fh, 6 above); none worn, 7 and
+/// the hand of a worn item of class 3 and category 1 (2 without one). None for a worn weapon of condition FFFFh.
+pub(crate) fn weapon_type_of(items: &[Item]) -> Option<i8> {
+    let present = items.iter().take(40).filter(|i| i.flags & PRESENT != 0).count();
+    let first = |test: &dyn Fn(&Item) -> bool| items.iter().take(present).position(test);
+    let worn = first(&|i| i.flags & WORN != 0 && category(i) == 1);
+    Some(match worn {
+        None => {
+            let hand = first(&|i| {
+                i.flags & PRESENT != 0 && class_word(i.kind) == 3 && category(i) == 1 && i.flags & WORN != 0
+            })
+            .and_then(|i| items.get(i))
+            .map_or(2, |i| u16::from(hand(i)));
+            (hand + 7) as i8
+        }
+        Some(i) if items[i].condition == 0xFFFF => {
+            unported("a worn weapon of condition FFFFh (ACD.EXE+18C7B)");
+            return None;
+        }
+        Some(i) => match item_class(items[i].kind) {
+            None | Some(0) => 0,
+            Some(c) if c < 0x0B => 1,
+            Some(c) if c < 0x0F => (c - 0x0B + 2) as i8,
+            Some(0x0F) => 5,
+            Some(_) => 6,
+        },
+    })
+}
+
 /// `+18DCE`: an item's category.
 pub fn category(item: &Item) -> u8 {
     (item.flags & 0x0C) >> 2
@@ -324,28 +354,9 @@ impl Arena {
     /// 0Bh, 2 to 5 for 0Bh to 0Eh, 5 for 0Fh, 6 above); none worn, 7 and the hand of a worn item of class 3 and
     /// category 1 (2 without one).
     pub(crate) fn weapon_type(&mut self) {
-        let items = &self.player.record.items;
-        let r#type = match self.worn_weapon() {
-            None => {
-                let hand = self
-                    .worn_like(3, 1)
-                    .and_then(|i| items.get(i))
-                    .map_or(2, |i| u16::from(hand(i)));
-                (hand + 7) as i8
-            }
-            Some(i) if items[i].condition == 0xFFFF => {
-                unported("a worn weapon of condition FFFFh (ACD.EXE+18C7B)");
-                return;
-            }
-            Some(i) => match item_class(items[i].kind) {
-                None | Some(0) => 0,
-                Some(c) if c < 0x0B => 1,
-                Some(c) if c < 0x0F => (c - 0x0B + 2) as i8,
-                Some(0x0F) => 5,
-                Some(_) => 6,
-            },
-        };
-        self.weapon.r#type = r#type;
+        if let Some(r#type) = weapon_type_of(&self.player.record.items) {
+            self.weapon.r#type = r#type;
+        }
     }
 }
 
