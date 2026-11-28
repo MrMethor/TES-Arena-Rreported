@@ -1222,7 +1222,29 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the target (+1835C), the element (+18385), New (+183AC), Buy (+18517), Exit (FFFFh: the block freed, `+16EF6`,
   then `+0A6B5`). The guild's closing pass draws no compass: the guild ran from the view's pick, past +04957 (the
   presentation drew one after any screen closed, which `guildspell` hid by the screen kept with the compass on it).
-  Not ported yet: the effects, the target, the element, New and Buy.
+- The Spellmaker's effects (2026-11-28; sessions `spellmkdmg`, `spellmkbuy`, `spellmkedit` match whole): with none,
+  the effect's list at once (`effect_chosen` +17E9E: the effects offered, `+18B39`: DS:528F less each effect's row
+  of 3276:6430, by name in `+17074`'s kind 3, `popup.img` over DS:5006's list, D5h; a held key moves it every poll,
+  so sessions click rows: twice ends it); then its kinds (DS:5426's, DS:56F5 of them) and for Heal's third and
+  Transfer the attributes (DS:55CD's 8 or DS:5561's 3; a cancel there is unchecked: quirk
+  `spellmaker_attribute_cancel`, noted as not ported). With effects, Edit Effects (DS:59A1, "AMD", in
+  `spparts.rci`'s tiles and the colour the Spellmaker last set: Add's text cut to a tab when full; Modify and Delete
+  by their list or the only one; Delete sets the target back only with one effect: quirk
+  `spellmaker_delete_keeps_target`, shown by `spellmkedit`). The panel's set-up (+180DE): the factors (DS:58AF from
+  DS:58B7 and DS:54D5's), the least target (DS:54A3's; Destroy's by a table at an index read from the effects' first
+  figures: quirk `spellmaker_least_target_index`), the title, `form%d.img` (or `form%da.img`) and the cost's kind
+  (DS:57C4's 17 functions, DS:57A2's descriptors in segment 3276: 12h bytes a figure). The panel (`effect_panel`
+  +17A45): centred, the buffer kept whole, its figures kept in range, each number right-aligned (`+09370`) over its
+  place put back from the panel kept (`+17E53`), the cost doubled (by the class's table); `wait_for_click` with 8
+  retraces a round, so a held button steps on each round; the arrows' upper 6 rows up, the rest down, within the
+  range, a linked figure kept at or past (or at or before) it. Switches (a negative least) not ported yet. The
+  costs (words throughout: quirks `spellmaker_cost_byte_division`, the sixth figure over 5 by `DIV CL` with its
+  remainder in AH, and `spellmaker_flags_by_slot`, the flags read at the slot's offset). The target (`+1835C`: from
+  the least, none where the last effect has no least), the element (`+18385`: where an effect is marked, DS:566F's
+  five), New (`+183AC`: "Are you sure ?"). Buy (`spellmaker_buy` +18517): the name, an effect and the gold checked in
+  message boxes (`spparts.rci`'s tiles, D6h, centred on the screen: the guild's `+16DD6` set the clip), the record
+  into the first own record without a name, its number with 80h into the book (quirk `spellmaker_spells_past_book`),
+  the gold less the price, SPELLS.<slot> written (`spells_written` +2A3BB), the spell cleared.
 
 ## The main quest (2026-11-21; roadmap phase 10, `src/quest.rs`, `src/rest.rs`, `src/talk.rs`)
 

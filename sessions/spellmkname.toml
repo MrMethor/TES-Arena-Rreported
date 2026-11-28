@@ -8,9 +8,49 @@ tick = 81
 cycle = 5236531795
 
 [trace]
-hash = "7d041bbda690c0d28694b1c2b4d586f2e2cf4537e5857330ae7276b1be51ee62"
-run = "b9e597ec67e363af051305830a98926510e0636be1e56ee596c2207a3a509afd"
+hash = "8ca896587aaa702060949d63f4140da5b17f1d18752d00ae89cc4c8b687d2933"
+run = "4a51cf60a680fd9058e72e86dcd3176e66f309dd5f1383869105a9aedb20a5b9"
 ticks = 61
 clockwork = "0.1.0"
-memory = "1410d3f95339ce3a21618cc40ec7d670ec87ce2f9603ca56cb44d1ca95e4fc87"
-identity = "129dedc6d838f310ffb9bbb977ec1ffbc81a448e25003d928a6e29ce7b7ccd64"
+memory = "424f016b6df4c385ebe9bc4fddc6c900ef90a6dc73b6425132e1da420a80d348"
+identity = "fc5b8cd922c24f8360cf7edf91237f81c4f1f48b78f3e469f4657bbb3c89969f"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

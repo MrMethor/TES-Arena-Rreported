@@ -1,0 +1,27 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the player made a mage (class 20h) with 5000 gold
+# and put two cells from the keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSLE: a caster); S, the
+# Spellmaker (+1C14D, +179A4); the effects (x 20h, y 4Bh: +17F7D, none yet: the effect's list at once, +17E9E,
+# +18B91: the effects offered, kind 3: DS:5006's rows from (54h, 21h), 10 high); Damage (row 4) clicked twice, then
+# Health (its kinds' list, DS:5561, row 0) twice; its panel (+17A45: form1.img, 175 by 120 at (49h, 28h)), its first
+# figure's upper arrow ((40h, 1Ch) in it, at (8Dh, 46h)) twice, Done ((95h, 63h) to (A5h, 6Ch) in it, at (E6h, 8Fh));
+# its Exit (x 128h, y C0h); then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keyup s}
+665000:{mouse 64 75 0}
+665500:{click 64 75}
+668000:{mouse 300 77 0}
+668500:{click 300 77}
+669500:{click 300 77}
+671000:{mouse 300 37 0}
+671500:{click 300 37}
+672500:{click 300 37}
+674000:{mouse 282 70 0}
+674500:{click 282 70}
+676000:{click 282 70}
+678000:{mouse 460 143 0}
+678500:{click 460 143}
+681000:{mouse 592 192 0}
+681500:{click 592 192}
+684000:e

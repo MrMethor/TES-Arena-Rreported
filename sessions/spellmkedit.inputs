@@ -1,0 +1,54 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the player made a mage (class 20h) with 5000 gold
+# and put two cells from the keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSLE: a caster); S, the
+# Spellmaker (+1C14D, +179A4); the effects (x 20h, y 4Bh): Damage (row 4) and Health (row 0), each clicked twice, its
+# panel's Done (at (E6h, 8Fh)); the target (x 20h, y 40h: +1835C, from its least, 1): "1 Target at Range" (row 1);
+# the element (x DEh, y 34h: +18385, Damage marked): Fire (row 0); the effects again: Edit Effects (+17FBF), A: the
+# effects offered beside Damage, Cause (row 0) and its first kind, its panel (form4.img, 210 by 150 at (37h, 19h)):
+# Done (at (F4h, A4h)); the effects again, D: their list, Cause (row 1): deleted, the target kept (quirk
+# spellmaker_delete_keeps_target); New (x 20h, y C0h: +183AC): "Are you sure ?", Y; its Exit; then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keyup s}
+665000:{mouse 64 75 0}
+665500:{click 64 75}
+668000:{mouse 300 77 0}
+668500:{click 300 77}
+669500:{click 300 77}
+671000:{mouse 300 37 0}
+671500:{click 300 37}
+672500:{click 300 37}
+673500:{mouse 460 143 0}
+674000:{click 460 143}
+676000:{mouse 64 64 0}
+676500:{click 64 64}
+678000:{mouse 300 47 0}
+678500:{click 300 47}
+679500:{click 300 47}
+681000:{mouse 444 52 0}
+681500:{click 444 52}
+683000:{mouse 300 37 0}
+683500:{click 300 37}
+684500:{click 300 37}
+686000:{mouse 64 75 0}
+686500:{click 64 75}
+688000:a
+689500:{mouse 300 37 0}
+690000:{click 300 37}
+691000:{click 300 37}
+692500:{click 300 37}
+693500:{click 300 37}
+695500:{mouse 488 164 0}
+696000:{click 488 164}
+698000:{mouse 64 75 0}
+698500:{click 64 75}
+700000:d
+701500:{mouse 300 47 0}
+702000:{click 300 47}
+703000:{click 300 47}
+705000:{mouse 64 192 0}
+705500:{click 64 192}
+707000:y
+709000:{mouse 592 192 0}
+709500:{click 592 192}
+712000:e

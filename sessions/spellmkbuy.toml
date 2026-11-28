@@ -1,0 +1,56 @@
+description = "The village's mages' guild's Spellmaker: a spell named, Damage Health added and bought (inscribed into the book), then left by Exit (roadmap phase 5)"
+inputs = "spellmkbuy.inputs"
+seconds = 696.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "d4ab8723b31fb23ea36fdbc05612d0829eafb1c94ab0225db0b65142cf1d979d"
+run = "dcf106885f665436dd7f2c0323e64c332c6a62c1119d428f5ea29183eea9ee7c"
+ticks = 78
+clockwork = "0.1.0"
+memory = "a63cde07b2078156dde85429271eab94e66a9613df3f9ae2f36db6f9e01925b0"
+identity = "5b6074c4cb346e7bd77c27576b33eb5c2fbac9bbe6c0ac2fdcc658fab3d72927"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

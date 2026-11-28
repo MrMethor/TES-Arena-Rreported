@@ -112,6 +112,14 @@ pub enum Drawn {
     },
     /// `pointer_drawn` & FFFEh: the pointer forgotten where it was drawn, what is under it left.
     PointerForgotten,
+    /// An IMG drawn at (x, y) (`+05828` with its place set), the buffer not copied.
+    PicturePlaced(String, u16, u16),
+    /// An effect's panel kept (`+08F26` into a block: `+17A45`), and a figure's number's place put back from it
+    /// (`+17E53`: 1Ah by 0Ch at the place given).
+    PanelKept { at: (u16, u16), size: (u16, u16) },
+    PanelCell(u16, u16),
+    /// A text ending at x (`+09370`) in a font (its name's place) and a colour.
+    RightText { font: u32, colour: u8, text: Vec<u8>, x: u16, y: u16 },
     /// A spell's page's name kept (`+18267`: (45h, 30h), 83h by 9, into the page's block) and put back (`+17F55`).
     NameKept,
     NameBack,

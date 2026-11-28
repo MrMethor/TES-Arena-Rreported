@@ -64,6 +64,19 @@ pub enum Wait {
     /// The Spellmaker's screen (`click`: `wait_for_click`), and its name's editor (the editor's waits).
     Spellmaker,
     SpellmakerName,
+    /// The Spellmaker's effects' lists (`list_wait`): the effects, their kinds, the attributes; and an effect's panel
+    /// (`click`).
+    EffectList,
+    EffectKind,
+    EffectAttribute,
+    EffectPanel,
+    /// Its other lists (`list_wait`): the target, the element, the effects to modify or delete; its boxes
+    /// (`choice_wait`): Edit Effects, New's question.
+    TargetList,
+    ElementList,
+    EffectsChosen,
+    EditEffects,
+    SpellmakerNew,
     /// Detect Magic: the inventory's list (`list_wait`) and its price's row (`row_wait`).
     Identify,
     IdentifyRow,
@@ -211,7 +224,14 @@ impl Wait {
             Wait::Menu | Wait::Pick | Wait::StealPick => "choice_wait",
             Wait::Potions | Wait::Items | Wait::Identify | Wait::Spells => "list_wait",
             Wait::SpellPage => "spell_page_wait",
-            Wait::Spellmaker => "click",
+            Wait::Spellmaker | Wait::EffectPanel => "click",
+            Wait::EffectList
+            | Wait::EffectKind
+            | Wait::EffectAttribute
+            | Wait::TargetList
+            | Wait::ElementList
+            | Wait::EffectsChosen => "list_wait",
+            Wait::EditEffects | Wait::SpellmakerNew => "choice_wait",
             Wait::Count | Wait::Counter | Wait::SpellmakerName => editor.map_or("key", |r| r.wait.sync()),
             Wait::Offer | Wait::Deal | Wait::IdentifyRow | Wait::CounterRow => "row_wait",
         }
@@ -450,6 +470,33 @@ impl Arena {
                         sync = new_sync;
                         polled = 0;
                         passed = 0;
+                    }
+                }
+                Wait::EditEffects | Wait::SpellmakerNew => {
+                    let Some(b) = self.spellmaker_choice() else { return true };
+                    if let Some(choice) = self.choice_poll(tick, &b) {
+                        return !if wait == Wait::EditEffects {
+                            self.edit_effects_answered(tick, choice)
+                        } else {
+                            self.spellmaker_new_answered(tick, choice)
+                        };
+                    }
+                }
+                Wait::EffectList
+                | Wait::EffectKind
+                | Wait::EffectAttribute
+                | Wait::TargetList
+                | Wait::ElementList
+                | Wait::EffectsChosen => {
+                    if let Some(row) = self.spellmaker_list_poll(tick) {
+                        return !self.effect_listed(tick, wait, row);
+                    }
+                }
+                Wait::EffectPanel => {
+                    if let Some(at) = self.panel_round(tick)
+                        && let Some(running) = self.panel_clicked(tick, at)
+                    {
+                        return !running;
                     }
                 }
                 Wait::SpellmakerName => {
@@ -874,7 +921,7 @@ impl Arena {
     }
 
     /// The guild's list's own state and the class list's (mapped) swapped.
-    fn guild_list_swapped(&mut self) {
+    pub(crate) fn guild_list_swapped(&mut self) {
         if let Some(g) = &mut self.guild {
             std::mem::swap(&mut self.list, &mut g.list);
         }
@@ -1539,7 +1586,7 @@ fn spell_effects(page: &[u8]) -> Vec<(u16, u16, Vec<u8>)> {
 /// `+1865F`: an effect's name (DS:52C1's by its number); with a list of kinds (DS:5426's word by the number), a
 /// space and its kind's (+2Ch); then for DS:563A's list, where the effect's +2Fh has a low nibble of 2, a space and
 /// DS:55CD's by it; for DS:5652's, a space and DS:55CD's (kind 0) or DS:5561's by that nibble.
-fn effect_name(page: &[u8], i: usize) -> Vec<u8> {
+pub(crate) fn effect_name(page: &[u8], i: usize) -> Vec<u8> {
     let program = rrc_runtime::original::program();
     let byte = |at: usize| page.get(at).copied().unwrap_or(0);
     let (e, kind, nibble) = (byte(0x29 + i), byte(0x2C + i), byte(0x2F + i) & 0x0F);

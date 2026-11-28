@@ -597,10 +597,53 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +2D44B to +2D453; no session has it"
 
 [[quirk]]
+name = "spellmaker_attribute_cancel"
+at = "ACD.EXE+17F03"
+what = "the third list of an effect's kinds (+17F03: Heal's and Transfer's attributes) is cancelled unchecked: its FFFFh taken as the choice, the effect's +2Fh FFh and AH FFh carried into the panel's set-up (+18192), whose cost's kind and panel are read far past DS:57C4 and DS:57A2, and whose title and picture are written there in segment 3276"
+fix = "the cancel clears the effect, as the first two lists' do"
+provenance = "agent"
+
+[[quirk]]
+name = "spellmaker_cost_byte_division"
+at = "ACD.EXE+18A15"
+what = "the Spellmaker's cost for an effect of kinds 5 and 16 (+18A07: Fortify Attribute) divides its sixth figure by 5 with DIV CL, a byte division: the remainder left in AH, the multiplication by DS:58B1 that follows takes it as the high byte (the figure mod 5 times 256 more), and a quotient past 255 is a divide error"
+fix = "the quotient alone, a word"
+provenance = "agent"
+
+[[quirk]]
 name = "spellmaker_cost_word"
 at = "ACD.EXE+18409"
 what = "the made spell's cost (+183E9) multiplies the effects' total by the target's steps and 2 into DX:AX and halves AX alone: past 65535 the product's high word is dropped and the cost wraps to near nothing; the page's price, the cost doubled in a word (+1830C), wraps past 32767 too (jwlar-retrospective, Magic System)"
 fix = "the whole product halved and the price doubled from it, each at most FFFFh"
+provenance = "agent"
+
+[[quirk]]
+name = "spellmaker_delete_keeps_target"
+at = "ACD.EXE+1803E"
+what = "Edit Effects' Delete sets the target back to the caster (DS:580A 0) only where the spell has one effect (+1802F); with more, chosen from their list (+1803E), it deletes the effect and keeps the target the deleted one raised, which the cost (+183E9) only raises"
+fix = "the target set back to the caster for either"
+shown = "spellmkedit tick 87: the screen"
+provenance = "agent"
+
+[[quirk]]
+name = "spellmaker_flags_by_slot"
+at = "ACD.EXE+18979"
+what = "the cost of an effect of kinds 7 (Light) and 9 (Designate as Non-Target) tests the spell's flags at DI+27h with DI the slot's figure (DS:57E6 plus twice the slot): for the second and third slots it reads the effects' bytes (DS:580F on), not the flags (DS:580D)"
+fix = "the spell's flags (DS:580D)"
+provenance = "agent"
+
+[[quirk]]
+name = "spellmaker_least_target_index"
+at = "ACD.EXE+1812C"
+what = "an effect whose least target is a table's (DS:54A3: Destroy's, DS:55C7) is read at DS:57E9 plus the slot, a byte of the effects' first figures, not the effect's kind (DS:5812 plus the slot): its least target, so the target and the cost, follow that figure"
+fix = "the table read at the effect's kind"
+provenance = "agent"
+
+[[quirk]]
+name = "spellmaker_spells_past_book"
+at = "ACD.EXE+185A7"
+what = "the Spellmaker's Buy adds the spell made (its own record's number with 80h) at the player's record's +367h plus its count (+366h, a byte) without a bound: from the 161st the record's next fields are written (+407h on), and past 255 the count wraps to 0 (its own spells are 32 at most, but the guild's sell more)"
+fix = "a spell inscribed into a full book (A0h) refused: the gold and the spell kept"
 provenance = "agent"
 
 [[quirk]]

@@ -1625,3 +1625,23 @@ pub fn automap_pointer(buffer: &mut [u8], kept: &mut Option<crate::choice::Kept>
     *kept = Some(crate::choice::Kept::of(buffer, [kept_x as u16, kept_y as u16, width as u16, height as u16]));
     blit_clipped(buffer, &pixels, 0, (x, y), (width, height), clip);
 }
+
+/// `+17E53`: 0Ch rows of 1Ah bytes from an effect's panel kept (`at`, `size`: its block) into the buffer at (x, y),
+/// the block read from (y less its top) times its width and (x less its left), a word, a width a row on.
+pub fn panel_cell(
+    buffer: &mut [u8],
+    kept: &crate::choice::Kept,
+    (at, size): ((u16, u16), (u16, u16)),
+    (x, y): (u16, u16),
+) {
+    let start = y.wrapping_sub(at.1).wrapping_mul(size.0).wrapping_add(x.wrapping_sub(at.0));
+    for row in 0..0x0C {
+        let src = usize::from(start.wrapping_add((row as u16).wrapping_mul(size.0)));
+        let dst = (usize::from(y) + row) * WIDTH + usize::from(x);
+        for i in 0..0x1A {
+            if let (Some(&b), Some(d)) = (kept.under.get(src + i), buffer.get_mut(dst + i)) {
+                *d = b;
+            }
+        }
+    }
+}

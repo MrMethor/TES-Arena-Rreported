@@ -2620,7 +2620,7 @@ impl Arena {
     }
 
     /// `boxed_message` centred on `clip`.
-    fn boxed_message_in(
+    pub(crate) fn boxed_message_in(
         &mut self,
         tick: &Tick,
         text: Vec<u8>,
@@ -3961,6 +3961,8 @@ struct Screen {
     menu_kept: Vec<u8>,
     /// A spell's page's name's place (`Drawn::NameKept`).
     name_kept: Option<choice::Kept>,
+    /// An effect's panel's place, size and pixels (`Drawn::PanelKept`).
+    panel_kept: Option<((u16, u16), (u16, u16), choice::Kept)>,
     list_kept: Option<(choice::Kept, choice::Kept)>,
     /// The services' bar kept (`Drawn::BarKept`).
     bar_kept: Option<choice::Kept>,
@@ -5304,6 +5306,19 @@ impl Screen {
                 }
             }
             Drawn::PointerForgotten => self.screen_pointer.forget(),
+            Drawn::PicturePlaced(name, x, y) => interface::picture_at(&mut self.buffer, name, (*x, *y)),
+            Drawn::PanelKept { at, size } => {
+                self.panel_kept = Some((*at, *size, choice::Kept::of(&self.buffer, [at.0, at.1, size.0, size.1])));
+            }
+            &Drawn::PanelCell(x, y) => {
+                if let Some((at, size, kept)) = &self.panel_kept {
+                    interface::panel_cell(&mut self.buffer, kept, (*at, *size), (x, y));
+                }
+            }
+            Drawn::RightText { font, colour, text, x, y } => {
+                let font = self.fonts.entry(*font).or_insert_with(|| interface::Font::named(*font));
+                font.right(&mut self.buffer, text, *x, *y, *colour);
+            }
             Drawn::NameKept => self.name_kept = Some(choice::Kept::of(&self.buffer, [0x45, 0x30, 0x83, 9])),
             Drawn::NameBack => {
                 if let Some(kept) = &self.name_kept {
