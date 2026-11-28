@@ -3,7 +3,10 @@
 ## What it is
 
 Arena's music is Miles' AIL 2 XMIDI driver, `SBP2FM.ADV` (the Sound Blaster Pro 2's: the OPL3, `YMF262`), which
-the game loads at start-up (+2FBAF) at 6464:0000 (`ACD.EXE+65E00` on). It is byte-identical to AIL V2.14's release,
+the game loads at start-up (+2FBAF) at 6464:0000 (`ACD.EXE+65E00` on) after the digital driver (632D:0000), or at
+632D:0000 without one (session `nodigital`: no `-S`). The mapping finds its variables through the game's pointer to it
+(`music_driver_memory`, DS:8F5E) and the game's state table through `song_state` (Rrecreate D236); the names in
+`knowledge/data.tsv` are their places with the digital driver loaded. It is byte-identical to AIL V2.14's release,
 whose source John Miles released on 2000-05-26 as "usable by anyone for any purpose, commercial or otherwise,
 without restriction" (outside source `AIL2`; cloned in Rrecreate's `reference/AIL2`, git-ignored): `XMIDI.ASM`
 (the sequencer, assembled with `/dSBPRO2`) and `YAMAHA.INC` (the OPL3 synthesis: 18 voices, 6 of them 4-operator,
@@ -12,7 +15,8 @@ without restriction" (outside source `AIL2`; cloned in Rrecreate's `reference/AI
 - **Timing.** AIL's timer runs off the RTC's periodic interrupt (IRQ 8, INT 70h, 256 Hz: 3906 us each; AIL's ISR at
   +1055C, its timers' table in its segment from +0FFD0). Only timer 0 runs: the driver's service (`serve_driver`,
   `ACD.EXE+6682C` = 6464:336C), every 8333 us (120 Hz) by its accumulator (+10060). Nothing in memory counts the
-  services, so the hook `music_service` keeps each run from the interrupt (Rrecreate D174).
+  services, so the hook `music_service` keeps each run from the interrupt (Rrecreate D174): at AIL's call of a due
+  timer (+105E6), the same wherever the driver loaded.
 - **The game's calls.** Through AIL's API stubs (+10C13 on: AX the function number, AIL.INC's) into the dispatcher
   +10544 (hook `music_call`, AX): 65h detect, 96h state table size, 99h/9Ah the timbre cache, 97h register a
   sequence, 9Bh/9Ch request and install timbres (from `SAMPLE.OPL`), B7h set a controller, AAh start, AEh status,

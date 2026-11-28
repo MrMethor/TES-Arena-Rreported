@@ -13,6 +13,9 @@ fn level_table(level: u16) -> u16 {
 const DARKEST: u16 = 13;
 /// A table row: its left end's x and y, its right end's (world units halved, from the camera).
 type Row = [i16; 4];
+/// A build of the tables (`+0DA8E`, and its `+0DB78`): the height, the angle and the walls' height it was made at, and
+/// the view's bottom less the bob then (its rows' count).
+pub type Build = (i16, u16, u16, i16);
 
 /// The rows the tables' memory holds (DS:CD82's and DS:CD7E's blocks: `+0DB78` copies C8h dwords).
 pub const TABLE_ROWS: usize = 100;
@@ -68,6 +71,9 @@ pub struct Planes<'a> {
     /// The height and angle the tables were built at (`Tables`): the rows are cast from them, the light and the
     /// texels from the eye.
     pub built: Eye,
+    /// The view's bottom less the bob they were built at (DS:C3A2 less DS:C3D8 then): their rows' count. None (a
+    /// transplant), the drawing's.
+    pub built_rows: Option<i16>,
     pub sines: &'a [i16],
     pub projection: Projection,
     pub clip: Clip,
@@ -107,15 +113,48 @@ pub struct OnHorizon {
 }
 
 impl Planes<'_> {
+    /// What the tables' builds count their rows from (`+0DAB4`, `+0DBAC`): the view's bottom less the bob as they
+    /// were built, else as drawn.
+    fn rows_base(&self, horizon: i16) -> i16 {
+        self.built_rows.unwrap_or(self.clip.bottom.wrapping_sub(horizon))
+    }
+
     /// `+0DA8E` (the floor's, with the camera's height over it) and `+0DB78` (the ceiling's, with the walls'
     /// height less the camera's: the product's high word dropped before the division): for each row r from
     /// 2 to `last` (exclusive), its depth (height × DS:CCF6 / r) and the clip's edges' laterals there (depth
     /// × (left - centre) / DS:CCF4, and its negative), each turned by 1FFh - the angle, halved.
     fn table(&self, height: u16, last: i16, low_word: bool) -> Vec<Row> {
+        self.table_at(height, self.built.angle, last, low_word)
+    }
+
+    /// `+0DA8E` and its `+0DB78` as a build made them, into the tables' memory: the floor's rows 2 to its rows' count
+    /// and 2 more; the ceiling's, at half the walls' height the floor's 100 copied, else its rows 2 to the count and 3
+    /// more (102 past 100), unless filled (`world_flags2` & 8).
+    pub fn apply(&self, (z, angle, walls, count): Build) {
+        let mut tables = self.tables.borrow_mut();
+        let floor = self.table_at(z as u16, angle, count.wrapping_add(2), false);
+        write(&mut tables.floor, &floor);
+        if self.flags2 & 8 != 0 {
+            return;
+        }
+        if z == (walls >> 1) as i16 {
+            tables.ceiling = tables.floor[..TABLE_ROWS].to_vec();
+            return;
+        }
+        let mut last = count.wrapping_add(3);
+        if last as u16 > 100 {
+            last = 102;
+        }
+        let ceiling = self.table_at(walls.wrapping_sub(z as u16), angle, last, true);
+        write(&mut tables.ceiling, &ceiling);
+    }
+
+    /// The rows of a table built at `angle` (`table`).
+    fn table_at(&self, height: u16, angle: u16, last: i16, low_word: bool) -> Vec<Row> {
         let p = &self.projection;
         let product = u32::from(height) * u32::from(p.focal_y as u16);
         let product = if low_word { product & 0xFFFF } else { product };
-        let angle = 0x1FFu16.wrapping_sub(self.built.angle);
+        let angle = 0x1FFu16.wrapping_sub(angle);
         (2..last.max(2))
             .map(|r| {
                 let depth = (product / r as u32) as u16 as i16;
@@ -326,7 +365,7 @@ impl Planes<'_> {
             return;
         }
         let horizon = self.projection.horizon;
-        let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
+        let last = self.rows_base(horizon).wrapping_add(2);
         let table = self.table(self.built.z as u16, last, false);
         let mut tables = self.tables.borrow_mut();
         write(&mut tables.floor, &table);
@@ -363,12 +402,12 @@ impl Planes<'_> {
         let mut tables = self.tables.borrow_mut();
         if self.built.z == half {
             // The floor's 100 rows, its build's and past them the memory's.
-            let last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(2);
+            let last = self.rows_base(horizon).wrapping_add(2);
             let table = self.table(self.built.z as u16, last, false);
             write(&mut tables.floor, &table);
             tables.ceiling = tables.floor[..TABLE_ROWS].to_vec();
         } else {
-            let mut last = self.clip.bottom.wrapping_sub(horizon).wrapping_add(3);
+            let mut last = self.rows_base(horizon).wrapping_add(3);
             if last as u16 > 100 {
                 last = 102;
             }

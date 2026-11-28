@@ -363,6 +363,23 @@ impl Arena {
         self.from_top(tick);
     }
 
+    /// `+0A561`'s planes' tables' blocks, allocated on what the heap held there, which their rows past a build keep:
+    /// hooks `planes_floor_memory` and `planes_ceiling_memory` give it, for the presentation.
+    pub(crate) fn planes_allocated(&mut self, tick: &Tick) {
+        let floor = tick.inputs.next_call("planes_floor_memory");
+        let ceiling = tick.inputs.next_call("planes_ceiling_memory");
+        match (floor, ceiling) {
+            (Some(f), Some(c)) => {
+                let at = self.level.tables.builds.len();
+                self.level.tables.allocated = Some((at, f.memory().to_vec(), c.memory().to_vec()));
+            }
+            _ => unported(
+                "the planes' tables' blocks without the memory they were allocated on (ACD.EXE+0A561): the rows the \
+                 presentation kept",
+            ),
+        }
+    }
+
     /// `+0A4ED`: `floor_limit` the page frame's C00h on (its water and lava), DS:C2C2's 32 words FFFFh, the rain
     /// (`+0E322`: none but in DS:BB09's 82h), DS:? 60h words 8000h (`+0E122`), `liquid_seen` 1, the water's
     /// animation, the view's tables (`+0A561`, `+0DA8E`); then, without a loader of the level's own (DS:CD5E),
@@ -381,8 +398,10 @@ impl Arena {
         // presentation's (`textures::animation`). +0A561: the renderer's own (its unrolled code `+0DE1F` makes,
         // DS:CD8A..CD90; its buffers, DS:CD76..CD86, which only the walls' walk, the floor's half and the planes'
         // tables read) and the flats' light block (`+0AAA2`): the port's renderer and `textures::pages` have their own.
+        self.planes_allocated(tick);
         // +0A523: the planes' tables built.
-        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height);
+        let rows = self.level.table_rows(self.steps.bob);
+        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height, rows);
         // +0A529: DS:C3B0's task (`+04632`), then DS:C37F's MIF, unless it begins with `#` (a town's, made before),
         // then DS:CD2A's task (`+045B2`).
         self.dungeon_loaded(tick);

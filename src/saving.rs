@@ -586,6 +586,18 @@ impl Arena {
             self.missiles.lights_off();
             self.view.moving_walls.resize(64, 0);
             self.view.moving_walls[..32].fill(0xFFFF);
+            // +0A23E, +0A24A: the walls' height 100 and the view's height 60, and view_clip (+0A250), before +0A49C:
+            // the game's read sets them again.
+            self.level.wall_height = 100;
+            self.moved.z = 60;
+            self.view_clip();
+            // +0A561: the planes' tables' blocks; +0A4D2 builds them (`+0DA8E`) with the world before the game is read:
+            // the main menu's view (to row 199, no bob) makes 199 rows of the floor's 100, the 100 past its block into
+            // the next, the ceiling's: its header (rows 100 and 101, which the heap's free walks: it changes nothing a
+            // session shows, and the port has no heap) and rows the ceiling's build writes again.
+            self.planes_allocated(tick);
+            let rows = self.level.table_rows(self.steps.bob);
+            self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height, rows);
         }
         let running = self.games.number;
         let mut failed = Vec::new();
@@ -632,19 +644,15 @@ impl Arena {
         self.sight.liquid = 0xFF;
         // +0AA4B: view_clip (nothing puts the clip back: the level entered after it leaves the screen's).
         self.view_clip();
-        // +0AA54: the planes' tables built.
-        self.level.tables.build(
-            self.flags.world,
-            self.moved.z,
-            self.player.angle,
-            self.level.wall_height,
-        );
         // +0AA40: the view's lights are taken again, by world_loop's next pass (+0A303).
         self.sight.light_block = 0xFFFF;
         // +0AA4E: read_inf with DS:C2B5, the INF's name as the save kept it (SAVEGAME's block at +FD00 from DS:BB08).
         let at = 0xFD00 + (0xC2B5 - 0xBB08);
         let name = crate::texts::name(game.get(at..at + 13).unwrap_or(&[])).into_bytes();
         self.read_inf_named(name);
+        // +0AA54: the planes' tables built, at the walls' height the INF gave.
+        let rows = self.level.table_rows(self.steps.bob);
+        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height, rows);
         self.player.state |= kept;
         // saveengn_read (+263B7): no status text.
         self.status.timer = 0;

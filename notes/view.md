@@ -663,6 +663,23 @@ found with `rrc watch` of the screen and the buffer at (319, 0..62), (223, 78), 
 - Not looked at yet: `+1730C` in a building (`location_kind` 4) ends by mapping a context (`+05C86`) and filling
   DS:902E's 16 KB with 15h; what reads it after.
 
+## The planes' tables' memory (2026-11-28; session `nodigital`)
+
+- Each build (`+0DA8E` and its `+0DB78`) writes rows 2 to the view's bottom (`view_rect`'s) less `bob_height` at the
+  build, 2 more for the floor's, 3 for the ceiling's (102 past 100), at the camera's height, angle and walls then; a
+  later build at another bob leaves the rows past its own. Walking down a slope (`nodigital`'s ticks 26 to 31) moves
+  the camera each pass. The simulation records each build (`Tables::builds`, their rows' count) and the presentation
+  applies them in order before the view (`planes::Planes::apply`), the blocks' allocation among them (`+0A561`: hooks
+  `planes_floor_memory`, `planes_ceiling_memory` keep the heap's memory there, which rows past every build read).
+- The main menu's load (`+0A232`): `wall_height` 100, the camera at 60, view_clip (the main menu's view, to row 199,
+  no bob), then `+0A49C`: the blocks allocated and built (angle 0 before the game's read): the floor's 199 rows of its
+  100, the 99 past its block written into the next one, the ceiling's: its header (rows 100 and 101: the heap's links,
+  size and flags, which the free, `+06C36`, walks) and its rows 0 to 96, which the ceiling's build writes again. The
+  header overwritten changes nothing the game does that any session shows (the port has no heap: one that did would
+  differ). The ceiling
+  cast at half the walls' height reads the floor's row 73, past the walk's builds: this build's.
+- The port's `+0AA54` build came before its INF read: the build's walls are the INF's (the level's before).
+
 ## The page frame's context (`+05C8A`)
 
 `+05C8A` maps EMS context BX into the page frame (E000h, DS:9030) with INT 67h 4E02h (the old map saved at

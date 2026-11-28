@@ -165,7 +165,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - Then the people's pictures (`+26C83`'s names, `+01AF9`) and a person in the renderer's lists (`+01B93`: walking as
   any actor, attacking by layers in DS:627C's list); `stealseen` (139 in the scope) matches whole through the guards'
   walk and attack. `person_cuirass_word_overlaps` registered (84, 53 shown).
-- Next: the encounters' people (`+1A553`); then the work list's two (`rrc work`: the digital driver `+2FD54`, the provinces'
+- Then the digital driver (`+2FD54`, the work list's first): a session from power-on without it (`nodigital`, its own
+  `--args`: Rrecreate's `--clockwork` now keeps a quoted value whole) showed what depends on it: no sample plays (the
+  presentation's sound now asks for a driver named), the music driver loads where it would have been (its variables
+  now mapped through the game's pointer to it, `music_driver_memory`, and `song_state`: Rrecreate D236; the service's
+  hook moved to AIL's call of its timers, +105E6), and the planes' tables' rows past a build (each build recorded
+  with its rows' count and applied in order, the blocks' allocation among them through two hooks keeping the heap's
+  memory; the main menu's load's own build, `+0A49C`, which overruns the floor's block into the ceiling's heap header:
+  `notes/view.md`, "The planes' tables' memory").
+- Next: the encounters' people (`+1A553`); then the work list's other (`rrc work`: the digital driver `+2FD54`, the provinces'
   map scrolled in `+17498`), the guild's Spellmaker `+1C14D` and its spells bought `+1CB2A`, a job's artifact at the
   smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

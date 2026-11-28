@@ -126,12 +126,8 @@ impl Arena {
             self.player.position.y = nudged(y);
         }
         // +0FAD6: the tables built at the height fallen to.
-        self.level.tables.build(
-            self.flags.world,
-            fallen,
-            self.player.angle,
-            self.level.wall_height,
-        );
+        let rows = self.level.table_rows(self.steps.bob);
+        self.level.tables.build(self.flags.world, fallen, self.player.angle, self.level.wall_height, rows);
     }
 
     /// `+0F73B`: a platform's top under the player as the height it wants: unless it's over the player, or (but in the
@@ -156,12 +152,8 @@ impl Arena {
     fn floor_reached(&mut self, target: i16, z: i16, water: bool) {
         if z != target {
             self.player.position.z = target;
-            self.level.tables.build(
-                self.flags.world,
-                target,
-                self.player.angle,
-                self.level.wall_height,
-            );
+            let rows = self.level.table_rows(self.steps.bob);
+            self.level.tables.build(self.flags.world, target, self.player.angle, self.level.wall_height, rows);
             self.floor_state.speed = FIRST_SPEED;
         }
         if !water {

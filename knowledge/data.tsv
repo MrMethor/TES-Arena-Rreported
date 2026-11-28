@@ -181,6 +181,8 @@ ACD.EXE+43986	active_spells	176	u8[176]	agent:claude-opus-5-5	0.7	spell_slot's 8
 ACD.EXE+44248	water_flags	2	u16	agent	0.8	+03F7E (command_keys): world_flags2 as the last pass that went into or out of the water (its 10h) left it, copied at +03F97 and +03FAD; against it the splash (sound 17h, +03FBF) and the flats' swap (+03FD6, +03FC5)
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
 ACD.EXE+445EC	joystick	1	u8	agent		ACD.EXE+2F64D and ACD.EXE+2F501 read the joystick (ACD.EXE+11B29, +11A82) only when it is nonzero; 0 in the cell session
+ACD.EXE+4495E	music_driver_memory	4	far	agent	0.9	+2FBAF: SBP2FM.ADV loaded (+07412) here, 6464:0000 with the digital driver loaded first (at 632D:0000), 632D:0000 without it (session nodigital); the driver's variables are at their places in it
+ACD.EXE+44962	digital_driver_memory	4	far	agent	0.9	+2FD54: SBPDIG.ADV loaded (+07412) here (632D:0000); null without a digital driver named (no -S: session nodigital), which +23CEA tests (its segment) before it plays a sample
 ACD.EXE+44974	mouse_bounds	8	u16[4]	agent		x min, x max, y min, y max: +08FC8 clamps mouse_x and mouse_y into them after each read (written by +053AE)
 ACD.EXE+4497C	screen_pointer	22	u8[22]	agent	0.8	the pointer drawn on the screen itself (+05458, +054AB): x, y, the screen under it (far, DS:EDB0), its picture (far, DS:ECB0: arenarw.img, +09AC4), the picture clipped (far, DS:EBB0), its screen offset, width, height
 ACD.EXE+44992	mouse_x		u16	agent		the game's mouse x (320 wide): the movers read it; +286D3 sets it to a zone edge around a key's mover

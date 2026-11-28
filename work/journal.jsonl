@@ -2711,3 +2711,103 @@
 {"t":1795844894,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795844908,"cmd":"work","args":["done"],"ok":false}
 {"t":1795844910,"cmd":"work","args":["done","--bugs","person_cuirass_word_overlaps"],"ok":true,"session":"a person's pictures in the renderer's lists (ACD.EXE+01B93)","end":"a person's pictures in the renderer's lists (ACD.EXE+01B93): 133 commands over 58 min (compare 7, code 92, sources 0, files 0, runs 22); bugs of the original met: person_cuirass_word_overlaps"}
+{"t":1795844933,"cmd":"work","ok":true}
+{"t":1795844951,"cmd":"show","args":["ACD.EXE+4A591"],"ok":true}
+{"t":1795844951,"cmd":"show","args":["ACD.EXE+4A595"],"ok":true}
+{"t":1795844951,"cmd":"show","args":["ACD.EXE+44962"],"ok":true}
+{"t":1795844951,"cmd":"show","args":["ACD.EXE+44964"],"ok":true}
+{"t":1795844954,"cmd":"show","args":["ACD.EXE+23BAC","--asm"],"ok":true}
+{"t":1795844954,"cmd":"show","args":["ACD.EXE+23BAC","--asm"],"ok":true}
+{"t":1795844954,"cmd":"show","args":["ACD.EXE+23CEA","--asm"],"ok":true}
+{"t":1795844954,"cmd":"show","args":["ACD.EXE+23CEA","--asm"],"ok":true}
+{"t":1795844954,"cmd":"show","args":["ACD.EXE+23D23","--asm"],"ok":true}
+{"t":1795844954,"cmd":"show","args":["ACD.EXE+23D23","--asm"],"ok":true}
+{"t":1795844954,"cmd":"show","args":["ACD.EXE+23D44","--asm"],"ok":true}
+{"t":1795844954,"cmd":"show","args":["ACD.EXE+23D44","--asm"],"ok":true}
+{"t":1795844970,"cmd":"show","args":["ACD.EXE+2FE18","--asm"],"ok":true}
+{"t":1795845022,"cmd":"work","args":["take","the digital driver loaded (ACD.EXE+2FD54): its memory and the driver's own state","--question","what of the digital driver's load (+2FD54: DS:8F62's memory, DS:EB91's handle, AIL's state) does the game read, and what does a run without one play","--route","read +2FD54 and its readers (+23CEA tests DS:8F64, the others take DS:EB91); the port's sound by the driver named; a session from power-on without -S","--other","map DS:8F62's far pointer and model DOS's allocation of the driver's memory"],"ok":true,"sourced":4}
+{"t":1795845134,"cmd":"session","args":["add","nodigital","--seconds","80","--inputs","sessions/nodigital.inputs","--description","from power-on without the digital driver (no -S), the main menu's Load game, slot 0, a walk forward","--clockwork","--args \"-Msbp2fm.adv -IOM220 -IRQM7 -DMAM1\""],"ok":true}
+{"t":1795845156,"cmd":"record","args":["nodigital"],"ok":true}
+{"t":1795845157,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 1: music_driver.synth.note_event"}
+{"t":1795845162,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 1: music_driver.synth.note_event"}
+{"t":1795845165,"cmd":"show","args":["ACD.EXE+2FBAF","--asm"],"ok":true}
+{"t":1795845183,"cmd":"show","args":["ACD.EXE+2FBAF","--asm"],"ok":true}
+{"t":1795845188,"cmd":"peek","args":["mainload","--tick","5","ACD.EXE+4495E","--len","8"],"ok":true}
+{"t":1795845188,"cmd":"peek","args":["nodigital","--tick","5","ACD.EXE+4495E","--len","8"],"ok":true}
+{"t":1795845195,"cmd":"data","ok":false}
+{"t":1795845249,"cmd":"data","args":["ACD.EXE+4495E","music_driver_memory","--size","4","--type","far","--evidence","+2FBAF: SBP2FM.ADV loaded (+07412) here, 6464:0000 with the digital driver loaded first (at 632D:0000), 632D:0000 without it (session nodigital); the driver's variables are at their places in it","--confidence","0.9"],"ok":true}
+{"t":1795845249,"cmd":"data","args":["ACD.EXE+44962","digital_driver_memory","--size","4","--type","far","--evidence","+2FD54: SBPDIG.ADV loaded (+07412) here (632D:0000); null without a digital driver named (no -S: session nodigital), which +23CEA tests (its segment) before it plays a sample","--confidence","0.9"],"ok":true}
+{"t":1795845399,"cmd":"record","args":["nodigital"],"ok":true}
+{"t":1795845401,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 1: music_driver.synth.note_event","stuck":true,"sourced":3}
+{"t":1795845417,"cmd":"show","args":["ACD.EXE+1055C","--asm"],"ok":true}
+{"t":1795845449,"cmd":"record","args":["nodigital"],"ok":true}
+{"t":1795845472,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 10: the sound","sourced":3}
+{"t":1795845566,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen"}
+{"t":1795845576,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen"}
+{"t":1795845606,"cmd":"peek","args":["nodigital","--tick","1","floor_table_pointer","ceiling_table_pointer"],"ok":true}
+{"t":1795845607,"cmd":"peek","args":["nodigital","--tick","30","floor_table_pointer","ceiling_table_pointer"],"ok":true}
+{"t":1795845608,"cmd":"peek","args":["mainload","--tick","1","floor_table_pointer","ceiling_table_pointer"],"ok":true}
+{"t":1795845610,"cmd":"peek","args":["mainload","--tick","30","floor_table_pointer","ceiling_table_pointer"],"ok":true}
+{"t":1795845619,"cmd":"show","args":["floor_table_pointer"],"ok":true,"sourced":3}
+{"t":1795845619,"cmd":"show","args":["ceiling_table_pointer"],"ok":true,"sourced":3}
+{"t":1795845621,"cmd":"show","args":["ACD.EXE+0A561","--asm"],"ok":true}
+{"t":1795845621,"cmd":"show","args":["ACD.EXE+0A5A0","--asm"],"ok":true}
+{"t":1795845629,"cmd":"show","args":["ACD.EXE+051EC","--asm"],"ok":true}
+{"t":1795845632,"cmd":"show","args":["ACD.EXE+0526C","--asm"],"ok":true}
+{"t":1795845761,"cmd":"record","args":["nodigital"],"ok":true}
+{"t":1795845766,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","stuck":true,"sourced":3}
+{"t":1795845775,"cmd":"compare","args":["nodigital","--notes"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795845776,"cmd":"show","args":["ACD.EXE+0A561"],"ok":true}
+{"t":1795845780,"cmd":"show","args":["ACD.EXE+0A480","--asm"],"ok":true}
+{"t":1795845826,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795845832,"cmd":"record","args":["nodigital"],"ok":true}
+{"t":1795845832,"cmd":"inputs","ok":false}
+{"t":1795845843,"cmd":"inputs","args":["nodigital","--tick","28"],"ok":true}
+{"t":1795845854,"cmd":"inputs","args":["nodigital","--tick","20"],"ok":true}
+{"t":1795845862,"cmd":"inputs","args":["nodigital","--tick","24"],"ok":true}
+{"t":1795845870,"cmd":"inputs","args":["nodigital","--tick","26"],"ok":true}
+{"t":1795845877,"cmd":"inputs","args":["nodigital","--tick","27"],"ok":true}
+{"t":1795845877,"cmd":"inputs","args":["nodigital","--tick","28"],"ok":true}
+{"t":1795845883,"cmd":"inputs","args":["nodigital","--tick","29"],"ok":true}
+{"t":1795845890,"cmd":"inputs","args":["nodigital","--tick","30"],"ok":true}
+{"t":1795845890,"cmd":"inputs","args":["nodigital","--tick","27"],"ok":true}
+{"t":1795845932,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795845982,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795846026,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795846036,"cmd":"peek","args":["nodigital","--tick","31","MEM+72420","--len","800"],"ok":true}
+{"t":1795846037,"cmd":"peek","args":["nodigital","--tick","28","MEM+72420","--len","800"],"ok":true}
+{"t":1795846039,"cmd":"peek","args":["nodigital","--tick","31","MEM+72420","--len","800"],"ok":true}
+{"t":1795846040,"cmd":"peek","args":["nodigital","--tick","28","MEM+72750","--len","800"],"ok":true}
+{"t":1795846042,"cmd":"peek","args":["nodigital","--tick","31","MEM+72750","--len","800"],"ok":true}
+{"t":1795846057,"cmd":"watch","ok":false}
+{"t":1795846057,"cmd":"watch","args":["nodigital","MEM+72668","--len","2","--ticks","1-28"],"ok":false}
+{"t":1795846088,"cmd":"watch","args":["nodigital","MEM+72668","--len","2","--tick","1","--ticks","28"],"ok":true}
+{"t":1795846123,"cmd":"show","args":["ACD.EXE+0DA8E","--asm"],"ok":true}
+{"t":1795846167,"cmd":"show","args":["ACD.EXE+0DB78","--asm"],"ok":true}
+{"t":1795846282,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795846287,"cmd":"show","args":["ACD.EXE+0A49C","--asm"],"ok":true}
+{"t":1795846300,"cmd":"show","args":["ACD.EXE+0DB78"],"ok":true}
+{"t":1795846300,"cmd":"show","args":["ACD.EXE+0DA8E"],"ok":true}
+{"t":1795856830,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795856865,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795856881,"cmd":"peek","args":["nodigital","--tick","26","moved_position","bob_height","view_rect","player_angle"],"ok":true}
+{"t":1795856882,"cmd":"peek","args":["nodigital","--tick","27","moved_position","bob_height","view_rect","player_angle"],"ok":true}
+{"t":1795856883,"cmd":"peek","args":["nodigital","--tick","28","moved_position","bob_height","view_rect","player_angle"],"ok":true}
+{"t":1795856885,"cmd":"peek","args":["nodigital","--tick","29","moved_position","bob_height","view_rect","player_angle"],"ok":true}
+{"t":1795856886,"cmd":"peek","args":["nodigital","--tick","30","moved_position","bob_height","view_rect","player_angle"],"ok":true}
+{"t":1795856887,"cmd":"peek","args":["nodigital","--tick","31","moved_position","bob_height","view_rect","player_angle"],"ok":true}
+{"t":1795856950,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen","sourced":3}
+{"t":1795856951,"cmd":"peek","args":["nodigital","--tick","9","moved_position","bob_height","view_rect","player_angle","world_flags"],"ok":true}
+{"t":1795856955,"cmd":"show","args":["ACD.EXE+0A232","--asm"],"ok":true}
+{"t":1795856987,"cmd":"show","args":["ACD.EXE+06C36","--asm"],"ok":true}
+{"t":1795857043,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 10: the screen"}
+{"t":1795857105,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen"}
+{"t":1795857140,"cmd":"compare","args":["nodigital"],"ok":false,"session":"nodigital","end":"tick 31: the screen"}
+{"t":1795857199,"cmd":"compare","args":["nodigital"],"ok":true,"session":"nodigital","end":"match"}
+{"t":1795857535,"cmd":"suspects","args":["nodigital"],"ok":true}
+{"t":1795857544,"cmd":"show","args":["ACD.EXE+07663","--asm"],"ok":true}
+{"t":1795857549,"cmd":"suspects","args":["--judge","ACD.EXE+07663","--not-a-bug","the song state's names are its places with the digital driver loaded first (6945:0000); without one (session nodigital) the heap is 1370h lower and +07608 unpacks a file into the memory those places name then"],"ok":true}
+{"t":1795857549,"cmd":"suspects","args":["--judge","ACD.EXE+07672","--not-a-bug","the song state's names are its places with the digital driver loaded first (6945:0000); without one (session nodigital) the heap is 1370h lower and +07608 unpacks a file into the memory those places name then"],"ok":true}
+{"t":1795857549,"cmd":"suspects","args":["--judge","ACD.EXE+07676","--not-a-bug","the song state's names are its places with the digital driver loaded first (6945:0000); without one (session nodigital) the heap is 1370h lower and +07608 unpacks a file into the memory those places name then"],"ok":true}
+{"t":1795864150,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795864212,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the digital driver loaded (ACD.EXE+2FD54): its memory and the driver's own state","end":"the digital driver loaded (ACD.EXE+2FD54): its memory and the driver's own state: 84 commands over 5 h 19 min (compare 20, code 19, sources 0, files 0, runs 31); bugs of the original met: none"}

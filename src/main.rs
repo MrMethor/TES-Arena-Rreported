@@ -122,6 +122,7 @@ struct Arena {
     /// The chunks of a cinematic's narration the pass started, before the world's own sounds (`narration.rs`).
     #[serde(default)]
     narrated: Vec<sound::Started>,
+
     /// A cinematic the pass played, and the frames it showed (`cinematic.rs`): the presentation's to draw.
     #[serde(default)]
     cinematic: Option<cinematic::Cinematic>,
@@ -640,25 +641,47 @@ pub const LAVA_FILE: u16 = 0xBA24;
 /// leaves them so as it puts the eye back at 60 (+0F9A5). Built by a turn (+28954),
 /// `input_frame`'s end while due (DS:127C: levitating, +282C4), a climb, a fall (+0FAD6), a level's load (+0A523) and a
 /// save's (+0AA54). The presentation's, unmapped: a transplant gives none, and the camera's are taken.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Tables {
     /// The height, the angle and the walls' height they were last built at.
     pub built: Option<(i16, u16, u16)>,
     /// As the pass began, which its view is drawn from.
     pub drawn: Option<(i16, u16, u16)>,
+    /// The view's bottom (`view_rect`'s) less `bob_height` as they were built, and as the pass began: the floor's
+    /// build writes rows 2 to it and 2 more, the ceiling's to it and 3 more (at most 102); a later build at another
+    /// bob leaves the rows past its own.
+    #[serde(default)]
+    pub built_rows: Option<i16>,
+    #[serde(default)]
+    pub drawn_rows: Option<i16>,
+    /// Each build since the view was last drawn (`planes::Build`), and those before this pass's view: their rows stay
+    /// in the tables' memory past a later build's (the presentation's).
+    #[serde(default)]
+    pub builds: Vec<planes::Build>,
+    #[serde(default)]
+    pub drawn_builds: Vec<planes::Build>,
+    /// The blocks a level's load allocated among them (`+0A561`: hooks `planes_floor_memory` and
+    /// `planes_ceiling_memory`, the heap's memory there, which their rows past a build keep): the builds before it, and
+    /// the floor's and the ceiling's bytes.
+    #[serde(default)]
+    pub allocated: Option<(usize, Vec<u8>, Vec<u8>)>,
+    #[serde(default)]
+    pub drawn_allocated: Option<(usize, Vec<u8>, Vec<u8>)>,
     /// DS:127C set: `input_frame`'s end builds them.
     pub due: bool,
 }
 
 impl Tables {
     /// `+0DA8E`: not with `world_flags` & 4000h, nor at a height (100 more with `world_flags` & 40h) at or below 0.
-    pub fn build(&mut self, world: u16, z: i16, angle: u16, walls: u16) {
+    pub fn build(&mut self, world: u16, z: i16, angle: u16, walls: u16, rows: i16) {
         if world & 0x4000 != 0 {
             return;
         }
         let height = if world & 0x40 != 0 { z.wrapping_add(100) } else { z };
         if height > 0 {
             self.built = Some((z, angle, walls));
+            self.built_rows = Some(rows);
+            self.builds.push((z, angle, walls, rows));
         }
     }
 }
@@ -1110,6 +1133,12 @@ impl Arena {
 }
 
 impl Level {
+    /// What the planes' tables' builds count their rows from: the view's bottom (`view_rect`'s) less `bob`
+    /// (`bob_height`).
+    pub(crate) fn table_rows(&self, bob: u16) -> i16 {
+        self.view_rect.get(3).copied().unwrap_or(0).wrapping_sub(bob) as i16
+    }
+
     /// What the level's INF is found by: its name as read_inf copied it (DS:C2B5), else its MIF's.
     pub(crate) fn inf_key(&self) -> &[u8] {
         let inf = to_nul(&self.inf);
@@ -1786,6 +1815,8 @@ impl Arena {
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
         self.narrated.clear();
+        self.level.tables.drawn_builds.clear();
+        self.level.tables.drawn_allocated = None;
         self.cinematic = None;
         self.story = None;
         if tick.sync == "cinematic" {
@@ -1962,6 +1993,9 @@ impl Arena {
         // (+047FD) put its caller's return address at DS:127A, its segment (0118h, never 0) at DS:127C: the tables are
         // due at input_frame's end, every pass a turn doesn't build them first.
         self.level.tables.drawn = self.level.tables.built;
+        self.level.tables.drawn_rows = self.level.tables.built_rows;
+        self.level.tables.drawn_builds = std::mem::take(&mut self.level.tables.builds);
+        self.level.tables.drawn_allocated = self.level.tables.allocated.take();
         self.level.tables.due = true;
         self.view_walks((x, y), tick);
         self.view_walls = Some(self.view.moving_walls.clone());
@@ -2102,11 +2136,13 @@ impl Arena {
         }
         // +283EA: DS:127C set, the tables built.
         if std::mem::take(&mut self.level.tables.due) {
+            let rows = self.level.table_rows(self.steps.bob);
             self.level.tables.build(
                 self.flags.world,
                 self.player.position.z,
                 self.player.angle,
                 self.level.wall_height,
+                rows,
             );
         }
         // +283FD: in the wilderness, the window moved with the view and its chunks read (+21A15).
@@ -3219,6 +3255,12 @@ struct Scene<'a> {
     status_box: Option<Vec<u8>>,
     /// The planes' tables' height, angle and walls' height the view is drawn from.
     tables: Option<(i16, u16, u16)>,
+    /// And the view's bottom less the bob they were built at (`Tables::built_rows`).
+    tables_rows: Option<i16>,
+    /// The builds since the view was drawn before (`Tables::drawn_builds`).
+    table_builds: &'a [planes::Build],
+    /// And the blocks allocated among them (`Tables::drawn_allocated`).
+    table_allocated: Option<&'a (usize, Vec<u8>, Vec<u8>)>,
     map: std::borrow::Cow<'a, [u16]>,
     /// MAP2, a town's second layer.
     map2: &'a [u16],
@@ -3301,6 +3343,9 @@ struct Scene<'a> {
     live_show: bool,
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
+    /// A digital driver named on the command line, so loaded (`+2FD54`: DS:8F62's memory, which `+23CEA` tests).
+    digital: bool,
+
     /// The music driver's OPL writes in the pass.
     opl: &'a [(u16, u8)],
 }
@@ -3618,6 +3663,15 @@ impl rrc_runtime::present::Shows for Arena {
             view_liquid: self.view_liquid,
             liquid_pages: self.view_liquid_pages.unwrap_or(self.liquid_pages),
             tables: self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).tables.drawn,
+            tables_rows: self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).tables.drawn_rows,
+            table_builds: &self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).tables.drawn_builds,
+            table_allocated: self
+                .level_drawn
+                .as_ref()
+                .map_or(&self.level, |d| &d.level)
+                .tables
+                .drawn_allocated
+                .as_ref(),
             angle: self.player.angle,
             state: self.player.state,
             pointer: &self.mouse.pointer,
@@ -3662,6 +3716,7 @@ impl rrc_runtime::present::Shows for Arena {
             story: self.story.as_ref(),
             live_show: self.live_story.is_some(),
             digital_checked: self.digital_checked,
+            digital: self.sound_options.digital_driver.first().is_some_and(|&b| b != 0),
             opl: &self.music_driver.opl,
         }
     }
@@ -3901,6 +3956,7 @@ struct Screen {
     /// The floor's and the ceiling's tables as their memory holds them (`planes::Tables`): given
     /// (`floor_table_rows`, `ceiling_table_rows`), else zeros until built.
     plane_tables: std::cell::RefCell<planes::Tables>,
+
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
     /// Whether the world's passes are drawn (not the menus' or the creation's screens).
@@ -3950,6 +4006,11 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                     sounds.samples.push(samples);
                 }
             }
+            return;
+        }
+        // Without a digital driver no sample plays: `+23CEA` tests its memory (DS:8F64), and AIL's calls on the
+        // handle none was given (DS:EB91 0) do nothing.
+        if !scene.digital {
             return;
         }
         for started in scene.narrated.iter().chain(scene.sounds) {
@@ -4417,6 +4478,7 @@ impl Screen {
             projection,
             clip,
             wall_height: scene.tables.map_or(level.wall_height, |(_, _, walls)| walls) as i16,
+            built_rows: scene.tables_rows,
             flags: world,
             flags2: scene.flags.world2,
             fog: scene.view_fog.unwrap_or({
@@ -4499,6 +4561,17 @@ impl Screen {
             memory: None,
             province: scene.province,
         });
+        // The builds since the last view, as they wrote the tables' memory, and the blocks allocated among them on what
+        // the heap held (`+0A561`).
+        for (i, &build) in scene.table_builds.iter().enumerate() {
+            if let Some((_, floor, ceiling)) = scene.table_allocated.filter(|a| a.0 == i) {
+                *planes.tables.borrow_mut() = planes::Tables::from_bytes(floor, ceiling);
+            }
+            planes.apply(build);
+        }
+        if let Some((_, floor, ceiling)) = scene.table_allocated.filter(|a| a.0 >= scene.table_builds.len()) {
+            *planes.tables.borrow_mut() = planes::Tables::from_bytes(floor, ceiling);
+        }
         if planes.floor_half(walk.painter.buffer, background) {
             walk.floor();
             planes.floor_rows(walk.painter.buffer);

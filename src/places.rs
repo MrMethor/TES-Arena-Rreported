@@ -258,7 +258,8 @@ impl Arena {
         let info = self.level_read();
         self.level.changed = 1;
         self.player.angle = self.player.angle.wrapping_add(0x100) & 0x1FF;
-        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height);
+        let rows = self.level.table_rows(self.steps.bob);
+        self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height, rows);
         // +0F87F: the INF DS:CB84 names: a town's, or the level's INFO (DS:E2BE, which `read_level_chunks` names when
         // DS:CB84 named none).
         if self.town.inf_at != 0 {

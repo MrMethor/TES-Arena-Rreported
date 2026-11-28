@@ -215,12 +215,12 @@ evidence = "play_sound (+23BCA) asks the driver's status of the sound's sample (
 
 [[hook]]
 name = "music_service"
-at = "ACD.EXE+6682C"
+at = "ACD.EXE+105E6"
 part = "the music driver's timer: AIL 2's RTC interrupt (+1055C) calls it every 8333 us"
 registers = []
 provenance = "agent"
 confidence = 0.9
-evidence = "AIL's timer 0 callback (its table at ACD.EXE+0FFD8: 6464:336C), the only timer running: SBP2FM.ADV's XMIDI service, loaded at 6464:0000"
+evidence = "AIL's RTC interrupt (+1055C) calls each timer due through its table (+105E6: call far cs:[si+8]); the only timer running is timer 0, SBP2FM.ADV's XMIDI service (its table at ACD.EXE+0FFD8: 6464:336C with the digital driver loaded first, 632D:336C without it, session nodigital), so the call is the service's, wherever the driver loaded"
 interrupts = true
 
 [[hook]]
@@ -234,6 +234,26 @@ registers = [
 provenance = "agent"
 confidence = 0.9
 evidence = "AIL's API dispatcher: each stub (+10C13 on) loads its function number into AX and jumps here; BX the driver's handle; numbers as AIL 2.14's AIL.INC (97h register a sequence, AAh start, ABh stop, B1h volume...)"
+
+[[hook]]
+name = "planes_floor_memory"
+at = "ACD.EXE+0A578"
+part = "the heap's memory the floor's table block is allocated on, which the port doesn't model"
+registers = []
+provenance = "agent"
+evidence = "+0A561 allocates the floor's table (+051EC: 320h bytes, DX:AX the block) at each level's load; +0DA8E builds rows 2 on and the ceiling cast at half the walls' height reads one row past them: what the heap held there (session nodigital: the block at 7242:0000 over other data; with the digital driver loaded at 7379:0000, zeros)"
+note = "the floor's table block as allocated (+0A561), its rows a build doesn't write"
+memory = "dx:ax:320"
+
+[[hook]]
+name = "planes_ceiling_memory"
+at = "ACD.EXE+0A582"
+part = "the heap's memory the ceiling's table block is allocated on, which the port doesn't model"
+registers = []
+provenance = "agent"
+evidence = "+0A561 allocates the ceiling's table (+051EC: 320h bytes, DX:AX the block) after the floor's; +0DB78 builds its rows, the rest keep what the heap held"
+note = "the ceiling's table block as allocated (+0A561), its rows a build doesn't write"
+memory = "dx:ax:320"
 
 [[hook]]
 name = "automap_low_memory"

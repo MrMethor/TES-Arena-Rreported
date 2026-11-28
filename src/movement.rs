@@ -796,11 +796,13 @@ impl Walker<'_> {
         self.player.angle &= 0x1FF;
         // DS:127C 0 and the tables built at the angle turned to (+28954).
         self.level.tables.due = false;
+        let rows = self.level.table_rows(self.horizon);
         self.level.tables.build(
             self.flags.world,
             self.player.position.z,
             self.player.angle,
             self.level.wall_height,
+            rows,
         );
     }
 
@@ -825,11 +827,13 @@ impl Walker<'_> {
         self.player.angle &= 0x1FF;
         // DS:127C 0 and the tables built at the angle turned to (+28954).
         self.level.tables.due = false;
+        let rows = self.level.table_rows(self.horizon);
         self.level.tables.build(
             self.flags.world,
             self.player.position.z,
             self.player.angle,
             self.level.wall_height,
+            rows,
         );
     }
 
@@ -907,7 +911,8 @@ impl Walker<'_> {
             *self.exit = Some(exit);
         }
         if let Some(z) = tables {
-            self.level.tables.build(self.flags.world, z, self.player.angle, self.level.wall_height);
+            let rows = self.level.table_rows(self.horizon);
+            self.level.tables.build(self.flags.world, z, self.player.angle, self.level.wall_height, rows);
         }
         (self.player.position.x, self.player.position.y) = at;
         self.player.position.z = z;

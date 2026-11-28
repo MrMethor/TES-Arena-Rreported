@@ -1,0 +1,8 @@
+# From power-on with no digital driver on the command line (no -S: +2FD54 doesn't run, DS:8F64 stays 0): past the
+# intro, the main menu's Load game, the slot list's first row (the game folder's own save in slot 0), then a walk
+# forward (Up held), whose steps and anything else played would be the digital driver's.
+25000:{enter} {enter} {enter}
+62000:{click 320 30}
+65000:{click 320 8}
+70000:{keydown up}
+76000:{keyup up}

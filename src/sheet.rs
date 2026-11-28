@@ -397,11 +397,13 @@ impl Arena {
         self.map = s.map;
         self.floor = s.floor;
         self.map2 = s.map2;
+        let rows = self.level.table_rows(self.steps.bob);
         self.level.tables.build(
             self.flags.world,
             self.player.position.z,
             self.player.angle,
             self.level.wall_height,
+            rows,
         );
         self.piles_placed();
         true
