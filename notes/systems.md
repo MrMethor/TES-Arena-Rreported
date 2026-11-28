@@ -1207,7 +1207,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   242, the spells' factor 4, takes 50 for Levitate's 100), the potions' haggle (`+1CE5A`, the margins 44h), the
   gold taken and the spell put at the book's end without a bound (quirk `guild_spells_past_book`: from the 161st on
   the record's +407h, a body's gold, which `guildspellfull` shows; past +409h noted as not ported).
-- Not ported: the Spellmaker (`+1C14D`), and the crime (phase 4).
+- The Spellmaker (`guild_spellmaker` +1C14D, 2026-11-28; sessions `spellmaker`, `spellmkname` match whole): the
+  level written away (`+0A611`: its screen file is the one the service's `+16DD6` wrote, so the guild's close reads
+  back the Spellmaker's; the palette into DS:A39E, the service's DS:9A6E), `pointer_drawn` & FFFEh, the screen
+  (`spellmaker` +179A4): the spell cleared (`+183BA`: its effects FFh, the effects offered DS:528F all but 7, 8 and
+  14), a page block (DS:A890, freed at the exit), `spparts.rci`, the page with `spellmkr.img` and its cost
+  (`spellmaker_cost` +183E9: the effects' costs, by the class's table for 24h, E5h and 22h, else summed, times the
+  target's steps past each effect's least and 2, halved in a word: quirk `spellmaker_cost_word`, jwlar's overflow;
+  the price the cost doubled, a word too); DS:5711's seven buttons by `wait_for_click` (sync point `click`): the name
+  (`spellmaker_name` +17F3D: the text editor on the record's name, its cursor by the click's place, `+0A1B9`, which
+  measures in the first character's width each time and past the text: quirk `editor_cursor_first_width`, shown by a
+  port test, since an insert then moves 64 KB less the difference back over the data segment, noted as not ported),
+  the effects (`spellmaker_effects` +17F7D: with none, the category at once, `+17E9E`; else Edit Effects, "AMD"),
+  the target (+1835C), the element (+18385), New (+183AC), Buy (+18517), Exit (FFFFh: the block freed, `+16EF6`,
+  then `+0A6B5`). The guild's closing pass draws no compass: the guild ran from the view's pick, past +04957 (the
+  presentation drew one after any screen closed, which `guildspell` hid by the screen kept with the compass on it).
+  Not ported yet: the effects, the target, the element, New and Buy.
 
 ## The main quest (2026-11-21; roadmap phase 10, `src/quest.rs`, `src/rest.rs`, `src/talk.rs`)
 

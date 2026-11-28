@@ -1,0 +1,56 @@
+description = "The village's mages' guild's Spellmaker opened by a mage and left by Exit (roadmap phase 5)"
+inputs = "spellmaker.inputs"
+seconds = 672.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "cb5e3de6acbb16cc611fe009f8f557f9b45105fe1359054e134126c223045bff"
+run = "71656a842811b27613c013c64162c875657a348e787b009afe423e160749cc4e"
+ticks = 47
+clockwork = "0.1.0"
+memory = "7f6223b3974c481a40a694e5d833a66f83e11a759a86b924eb23fd72870faf67"
+identity = "f83e63400c9895c2c31ba466d490d4f7bfd7df21598eff7ffb973d4410e39171"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

@@ -1,0 +1,14 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the player made a mage (class 20h) with 5000 gold
+# and put two cells from the keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSLE: a caster); S, the
+# Spellmaker (+1C14D, +179A4); a click on the name (x 80h, y 34h: DS:5711's first button, +17F3D: the editor on the
+# record's name), "bolt" and Enter; its Exit (x 128h, y C0h); then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keyup s}
+665000:{mouse 256 52 0}
+665500:{click 256 52}
+668000:bolt{enter}
+672000:{mouse 592 192 0}
+672500:{click 592 192}
+676000:e

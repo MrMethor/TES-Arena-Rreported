@@ -110,6 +110,11 @@ pub enum Drawn {
         colour: u8,
         lines: Vec<((u16, u16), (u16, u16))>,
     },
+    /// `pointer_drawn` & FFFEh: the pointer forgotten where it was drawn, what is under it left.
+    PointerForgotten,
+    /// A spell's page's name kept (`+18267`: (45h, 30h), 83h by 9, into the page's block) and put back (`+17F55`).
+    NameKept,
+    NameBack,
     /// The buffer written to MENU.$$$ (`+177A3`: DS:710A's name in the running files' folder, `+26814`, its 64000
     /// bytes, `+09DD2`), and read back (`+177B7`: PAL.COL's palette to the DAC, `+07530`, `+09B4E`; the pointer
     /// taken off, `+0541E`; the buffer copied, `+09466`).

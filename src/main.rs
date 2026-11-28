@@ -72,6 +72,7 @@ mod sheet_page;
 mod sky;
 mod sound;
 mod spell_effects;
+mod spellmaker;
 mod spells;
 mod startup;
 mod status;
@@ -245,6 +246,10 @@ struct Arena {
     /// Where the game menu's poll drew the pointer this pass (a button may move the mouse after): the scene's.
     #[serde(default)]
     menu_pointer: Option<(u16, u16)>,
+    /// Whether this pass went on after a screen the view's pick opened closed (a service's: from +049D6, past the
+    /// compass's +04957): the scene's.
+    #[serde(default)]
+    picked_closed: bool,
     /// The screen open over the world, whose wait for a click the original is in at a `click` tick; the
     /// port's own, unmapped (the original keeps it on its stack).
     #[serde(default)]
@@ -2323,6 +2328,7 @@ impl Arena {
         // A bar button clicked in move_player (`click_bar`): its hotkey, which came first.
         let hotkey = self.mouse.bar_key.take().unwrap_or(hotkey);
         self.menu_shown = hotkey == commands::Hotkey::Menu;
+        self.picked_closed = false;
         // A screen opened: the pass waits in it, and goes on when it closes.
         let waits = match hotkey {
             commands::Hotkey::Menu => {
@@ -2472,6 +2478,7 @@ impl Arena {
         let from_menu = self.player.state & 4 != 0;
         self.menu_shown = false;
         self.menu_pointer = None;
+        self.picked_closed = false;
         self.began = self.modal;
         let closed = match self.modal {
             Modal::GameMenu => self.game_menu_click(tick),
@@ -2541,6 +2548,7 @@ impl Arena {
                 }
                 self.after_input_frame(tick, None, played, rest.map, rest.floor);
             } else if rest.after_pick {
+                self.picked_closed = true;
                 self.after_pick(tick, rest.map, rest.floor);
             } else {
                 self.rest_of_pass(tick, rest.map, rest.floor);
@@ -3290,6 +3298,8 @@ struct Scene<'a> {
     pointer: &'a [u16],
     /// The game menu, when the pass showed it, and the settings it shows.
     menu_shown: bool,
+    /// The pass went on after a screen the view's pick opened closed: no compass after it.
+    after_pick: bool,
     settings: &'a Settings,
     /// The screen open after the pass (a click tick's pass polls it), and the one it began in.
     modal: Modal,
@@ -3686,6 +3696,7 @@ impl rrc_runtime::present::Shows for Arena {
             state: self.player.state,
             pointer: &self.mouse.pointer,
             menu_shown: self.menu_shown,
+            after_pick: self.picked_closed,
             settings: &self.settings,
             modal: self.modal,
             began: self.began,
@@ -3948,6 +3959,8 @@ struct Screen {
     screen_kept: Option<(Vec<u8>, Vec<u8>)>,
     /// The buffer written to MENU.$$$ (`Drawn::MenuKept`).
     menu_kept: Vec<u8>,
+    /// A spell's page's name's place (`Drawn::NameKept`).
+    name_kept: Option<choice::Kept>,
     list_kept: Option<(choice::Kept, choice::Kept)>,
     /// The services' bar kept (`Drawn::BarKept`).
     bar_kept: Option<choice::Kept>,
@@ -4274,7 +4287,7 @@ impl Screen {
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                 // The world's pass after the command keys (+04C7B): the effect's text into the view.
                 self.effect_drawn(scene);
-                self.after_hotkeys(scene, frame, true);
+                self.after_hotkeys(scene, frame, !scene.after_pick);
             }
             // The view's place as the pass left it (a save moves it, +0A961): the next pass draws from it.
             self.camera = Some(scene.camera);
@@ -5278,14 +5291,23 @@ impl Screen {
                     self.buffer[..n].copy_from_slice(&kept[..n]);
                 }
             }
+            // The screen's file stays (+0A69E's, which +0A7A0 reads again): only the palette fades back.
             Drawn::PaletteBack => {
-                if let Some((_, palette)) = self.screen_kept.take() {
+                if let Some((_, palette)) = &self.screen_kept {
+                    let palette = palette.clone();
                     transitions::fade(frame, &palette, 12, &mut self.pending);
                 }
             }
             Drawn::Lines { colour, lines } => {
                 for &(from, to) in lines {
                     interface::line(&mut self.buffer, from, to, *colour);
+                }
+            }
+            Drawn::PointerForgotten => self.screen_pointer.forget(),
+            Drawn::NameKept => self.name_kept = Some(choice::Kept::of(&self.buffer, [0x45, 0x30, 0x83, 9])),
+            Drawn::NameBack => {
+                if let Some(kept) = &self.name_kept {
+                    kept.put_back(&mut self.buffer);
                 }
             }
             Drawn::MenuKept => self.menu_kept = self.buffer.clone(),

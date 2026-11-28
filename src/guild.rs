@@ -61,6 +61,9 @@ pub enum Wait {
     /// The spells' list (`list_wait`) and a spell's page (`spell_page_wait`).
     Spells,
     SpellPage,
+    /// The Spellmaker's screen (`click`: `wait_for_click`), and its name's editor (the editor's waits).
+    Spellmaker,
+    SpellmakerName,
     /// Detect Magic: the inventory's list (`list_wait`) and its price's row (`row_wait`).
     Identify,
     IdentifyRow,
@@ -128,6 +131,9 @@ pub struct Guild {
     pub page: Vec<u8>,
     #[serde(default)]
     pub spell_bought: bool,
+    /// The Spellmaker while it runs.
+    #[serde(default)]
+    pub spellmaker: Option<crate::spellmaker::Spellmaker>,
 }
 
 /// The potions' list's rows' height: the interface's font's (DS:102E).
@@ -205,7 +211,8 @@ impl Wait {
             Wait::Menu | Wait::Pick | Wait::StealPick => "choice_wait",
             Wait::Potions | Wait::Items | Wait::Identify | Wait::Spells => "list_wait",
             Wait::SpellPage => "spell_page_wait",
-            Wait::Count | Wait::Counter => editor.map_or("key", |r| r.wait.sync()),
+            Wait::Spellmaker => "click",
+            Wait::Count | Wait::Counter | Wait::SpellmakerName => editor.map_or("key", |r| r.wait.sync()),
             Wait::Offer | Wait::Deal | Wait::IdentifyRow | Wait::CounterRow => "row_wait",
         }
     }
@@ -316,7 +323,7 @@ impl Arena {
 
     /// `+1C0AD`: the mouse updated (`+08FC4`), the pointer and the screen (`+077EC`, `+09466`, `+0541E`), MENU
     /// OPTIONS (`+11B4E`). True when it waits.
-    fn guild_menu_again(&mut self, tick: &Tick) -> bool {
+    pub(crate) fn guild_menu_again(&mut self, tick: &Tick) -> bool {
         self.mouse.update(&mut self.movement.buttons, tick);
         self.pointer_polled();
         let Some(b) = self.guild.as_ref().map(Guild::menu_box) else { return false };
@@ -348,7 +355,7 @@ impl Arena {
     }
 
     /// The guild's waits from their wait on (as the temple's). True when the guild closed.
-    fn guild_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+    pub(crate) fn guild_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
         let (mut polled, mut passed) = (0u64, 0u64);
         let mut sync = self.guild_waits_at();
         loop {
@@ -401,6 +408,20 @@ impl Arena {
                         return !self.spell_page_answered(tick, button);
                     }
                 }
+                Wait::Spellmaker => {
+                    // wait_for_click's poll: the pointer drawn at the mouse (+077EC), the buffer copied.
+                    let clicked = self.poll_click(tick);
+                    let (x, y) = (self.mouse.x, self.mouse.y);
+                    match self.drawn.last_mut() {
+                        Some(crate::drawn::Drawn::Poll(px, py)) => (*px, *py) = (x, y),
+                        _ => self.drawn.push(crate::drawn::Drawn::Poll(x, y)),
+                    }
+                    if let Some(at) = clicked
+                        && let Some(running) = self.spellmaker_clicked(tick, at)
+                    {
+                        return !running;
+                    }
+                }
                 Wait::Identify => {
                     if let Some(row) = self.guild_list_poll(tick, LIST) {
                         return !self.identify_chosen(tick, row);
@@ -424,6 +445,22 @@ impl Arena {
                             g.editor = None;
                         }
                         return !self.potions_counted(tick, &text);
+                    }
+                    if new_sync != sync {
+                        sync = new_sync;
+                        polled = 0;
+                        passed = 0;
+                    }
+                }
+                Wait::SpellmakerName => {
+                    let Some(mut running) = self.guild.as_mut().and_then(|g| g.editor.take()) else { return true };
+                    let edited = self.edit_poll(tick, &mut running);
+                    let new_sync = running.wait.sync();
+                    if let crate::editor::Polled::Ended(_) = edited {
+                        return !self.spellmaker_named(tick, &running.editor.buffer);
+                    }
+                    if let Some(g) = &mut self.guild {
+                        g.editor = Some(running);
                     }
                     if new_sync != sync {
                         sync = new_sync;
@@ -479,7 +516,7 @@ impl Arena {
     }
 
     /// The guild's wait set and polled from there in this pass. True while it runs.
-    fn guild_waits(&mut self, tick: &Tick, wait: Wait) -> bool {
+    pub(crate) fn guild_waits(&mut self, tick: &Tick, wait: Wait) -> bool {
         if let Some(g) = &mut self.guild {
             g.wait = wait;
         }
@@ -742,30 +779,38 @@ impl Arena {
     /// (32h, 3Bh); the buffer copied. The name's place kept in the page's block (`+08F26`) is the Spellmaker's.
     fn spell_page_drawn(&mut self) {
         let Some(page) = self.guild.as_ref().map(|g| g.page.clone()) else { return };
-        let byte = |at: usize| page.get(at).copied().unwrap_or(0);
         let word = |at: usize| page.get(at..at + 2).map_or(0, |b| u16::from_le_bytes([b[0], b[1]]));
-        let program = rrc_runtime::original::program();
-        let picture = crate::texts::name(program.bytes(DS + 0x5785, 13));
         let level = u16::from(self.player.record.level) + 1;
         let cost = word(SPELL_COST);
+        self.spell_page_draw(&page, 0x5785, (cost.wrapping_shl(1), cost / level));
+    }
+
+    /// `+18217`'s drawing of `page` (DS:57E6) with its picture (`buyspell.img`, DS:5785, the guild's; `spellmkr.img`,
+    /// DS:5778, the Spellmaker's), the price (the cost doubled, `+1830C`) and the spell points shown.
+    pub(crate) fn spell_page_draw(&mut self, page: &[u8], picture: u32, (price, points): (u16, u16)) {
+        let byte = |at: usize| page.get(at).copied().unwrap_or(0);
+        let program = rrc_runtime::original::program();
+        let picture = crate::texts::name(program.bytes(DS + picture, 13));
+        let level = u16::from(self.player.record.level) + 1;
         let name: Vec<u8> = page.get(SPELL_NAME..).unwrap_or(&[]).iter().copied().take_while(|&b| b != 0).collect();
         let player: Vec<u8> =
             (0x01AD..).map(|at| self.saved.engine_byte(at)).take_while(|&b| b != 0).take(0x40).collect();
-        let mut texts = spell_effects(&page);
+        let mut texts = spell_effects(page);
         texts.extend([
             (0x45, 0x2F, name),
             (0xF4, 0x30, crate::texts::nth_text(DS + 0x566F, usize::from(byte(0x26))).into_bytes()),
             (0xF0, 0x17, self.player.gold.to_string().into_bytes()),
             (0x2D, 0x17, player),
             (0x2E, 0x21, level.to_string().into_bytes()),
-            (0xFA, 0x21, cost.wrapping_shl(1).to_string().into_bytes()),
-            (0x104, 0x3B, (cost / level).to_string().into_bytes()),
+            (0xFA, 0x21, price.to_string().into_bytes()),
+            (0x104, 0x3B, points.to_string().into_bytes()),
             (0x32, 0x3B, crate::texts::nth_text(DS + 0x5691, usize::from(byte(0x24))).into_bytes()),
         ]);
         self.drawn.extend([
             crate::drawn::Drawn::PointerOff,
             crate::drawn::Drawn::Picture(picture, 4),
             crate::drawn::Drawn::Copied,
+            crate::drawn::Drawn::NameKept,
             crate::drawn::Drawn::Texts { font: crate::sheet_page::FONT, colour: 0xA0, texts },
             crate::drawn::Drawn::Copied,
         ]);
@@ -1386,6 +1431,9 @@ impl Arena {
         if i == exit - 1 {
             return self.guild_steal(tick);
         }
+        if caster && i == 2 {
+            return self.spellmaker_open(tick);
+        }
         let what = handlers.get(i).copied().unwrap_or("an option past the list");
         unported(&format!("the mages' guild's {what} (ACD.EXE)"));
         self.guild_menu_again(tick)
@@ -1445,7 +1493,7 @@ fn spells_sorted(spells: &mut [u8], key: impl Fn(u8) -> u16) {
 
 /// `+184DD`: the page's element (+26h) 5, none, unless one of its effects (+29h, three, FFh none) is one DS:5458
 /// marks, where a 5 is made 4.
-fn elemental(page: &mut [u8]) {
+pub(crate) fn elemental(page: &mut [u8]) {
     if page.len() < 0x2C {
         return;
     }

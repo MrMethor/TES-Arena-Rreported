@@ -75,6 +75,12 @@ impl Editor {
 
     /// A key from the key wait (`+09F56` on).
     pub fn key(&mut self, key: u8) -> Edited {
+        if self.cursor > self.length && matches!(key, 0x08 | 0x7F) | (key >= 0x20 && key != 0xFF) {
+            crate::unported(
+                "the text editor with its cursor past the text (quirk editor_cursor_first_width): an insert's rep movsb \
+                 moves the length less the cursor, a word, bytes back over the data segment",
+            );
+        }
         match key {
             0x0D => return Edited::Done,
             0x1B if self.cancellable => return Edited::Cancelled,

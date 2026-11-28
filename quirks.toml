@@ -156,6 +156,14 @@ fix = "Beer found drawn already as the others are: ten different drinks"
 provenance = "agent"
 
 [[quirk]]
+name = "editor_cursor_first_width"
+at = "ACD.EXE+0A1C6"
+what = "the text editor's start (+0A1B9) places the cursor by the click's pixel offset (CX) measured in the text's first character's width at every step (SI never advanced; a space's the font's +1 and 1), counting past the text's end: a click right of a short name puts the cursor beyond its zero, and what is typed lands there"
+fix = "each character's own width in turn, the cursor at most the text's length"
+shown = "test spellmaker::tests::the_name_s_cursor_both_ways: kept, the first character's width each step, past the text; fixed, each one's own, at most the text"
+provenance = "agent"
+
+[[quirk]]
 name = "editor_insert_keeps_zero"
 at = "ACD.EXE+0A08A"
 what = "the text editor's insert moves the text back to front (std, rep movsb) but not the zero after it: the byte after the text ends it then"
@@ -587,6 +595,13 @@ what = "a spell point transfer writes the most onto the most, so nothing keeps t
 fix = "the points kept to the most"
 provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +2D44B to +2D453; no session has it"
+
+[[quirk]]
+name = "spellmaker_cost_word"
+at = "ACD.EXE+18409"
+what = "the made spell's cost (+183E9) multiplies the effects' total by the target's steps and 2 into DX:AX and halves AX alone: past 65535 the product's high word is dropped and the cost wraps to near nothing; the page's price, the cost doubled in a word (+1830C), wraps past 32767 too (jwlar-retrospective, Magic System)"
+fix = "the whole product halved and the price doubled from it, each at most FFFFh"
+provenance = "agent"
 
 [[quirk]]
 name = "status_check_bits"

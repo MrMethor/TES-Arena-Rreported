@@ -739,7 +739,7 @@ impl Arena {
     }
 
     /// One poll of `wait_for_click` (`commands::poll_click`).
-    fn poll_click(&mut self, tick: &Tick) -> Option<(u16, u16)> {
+    pub(crate) fn poll_click(&mut self, tick: &Tick) -> Option<(u16, u16)> {
         Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,
