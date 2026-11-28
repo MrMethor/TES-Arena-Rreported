@@ -3193,3 +3193,129 @@
 {"t":1795888911,"cmd":"show","args":["ACD.EXE+17F7D","--asm","--all"],"ok":true}
 {"t":1795894024,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795899797,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795900597,"cmd":"game","ok":true}
+{"t":1795900598,"cmd":"hooks","ok":true}
+{"t":1795900658,"cmd":"show","args":["wait_for_click","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795900695,"cmd":"record","args":["spellmaker"],"ok":true}
+{"t":1795900699,"cmd":"trace","args":["spellmaker"],"ok":true}
+{"t":1795900714,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 27: map"}
+{"t":1795900724,"cmd":"show","args":["ACD.EXE+18B51","--asm","--all"],"ok":true}
+{"t":1795900725,"cmd":"show","args":["ACD.EXE+09AF8","--asm","--all"],"ok":true}
+{"t":1795900725,"cmd":"show","args":["ACD.EXE+16EF6","--asm","--all"],"ok":true}
+{"t":1795900725,"cmd":"show","args":["ACD.EXE+09326","--asm","--all"],"ok":true}
+{"t":1795900725,"cmd":"show","args":["DS:5AE8","--texts","2"],"ok":true}
+{"t":1795900735,"cmd":"show","args":["ACD.EXE+183E9","--asm","--all"],"ok":true}
+{"t":1795900735,"cmd":"show","args":["ACD.EXE+18454","--asm","--all"],"ok":true}
+{"t":1795900743,"cmd":"show","args":["ACD.EXE+18484","--asm","--all"],"ok":true}
+{"t":1795900743,"cmd":"show","args":["ACD.EXE+18418","--asm","--all"],"ok":true}
+{"t":1795900748,"cmd":"show","args":["ACD.EXE+18418","--asm","--all"],"ok":true}
+{"t":1795900748,"cmd":"show","args":["ACD.EXE+17CFB","--asm","--all"],"ok":true}
+{"t":1795900780,"cmd":"show","args":["ACD.EXE+0A611","--asm","--all"],"ok":true}
+{"t":1795900780,"cmd":"show","args":["ACD.EXE+0A6B5","--asm","--all"],"ok":true}
+{"t":1795900780,"cmd":"show","args":["ACD.EXE+1C14D"],"ok":true}
+{"t":1795900939,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 28: the screen"}
+{"t":1795901000,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 32: the screen"}
+{"t":1795901007,"cmd":"frame","args":["spellmaker","--tick","32","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/f32"],"ok":true}
+{"t":1795901012,"cmd":"compare","args":["spellmaker","--transplant","1","--help"],"ok":false}
+{"t":1795901012,"cmd":"compare","ok":false}
+{"t":1795901027,"cmd":"frame","ok":false}
+{"t":1795901047,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 32: the screen"}
+{"t":1795901095,"cmd":"show","args":["ACD.EXE+16DD6","--asm","--all"],"ok":true}
+{"t":1795901095,"cmd":"show","args":["ACD.EXE+16DF3","--asm","--all"],"ok":true}
+{"t":1795901095,"cmd":"show","args":["ACD.EXE+0A611","--asm","--all"],"ok":true}
+{"t":1795901151,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 32: the screen","stuck":true,"sourced":3}
+{"t":1795901288,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 32: the screen","sourced":3}
+{"t":1795901345,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 32: the screen","sourced":3}
+{"t":1795901372,"cmd":"frame","args":["guildspell","--tick","60","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/gs60.png"],"ok":true}
+{"t":1795901401,"cmd":"show","args":["ACD.EXE+04940","--asm","--all"],"ok":true}
+{"t":1795901401,"cmd":"show","args":["ACD.EXE+04D7C","--asm","--all"],"ok":true}
+{"t":1795901409,"cmd":"peek","args":["spellmaker","--tick","31","player_state"],"ok":true}
+{"t":1795901411,"cmd":"peek","args":["spellmaker","--tick","31","DS:1013","--len","1"],"ok":true}
+{"t":1795901412,"cmd":"peek","args":["spellmaker","--tick","32","player_state"],"ok":true}
+{"t":1795901413,"cmd":"peek","args":["spellmaker","--tick","32","DS:1013","--len","1"],"ok":true}
+{"t":1795901415,"cmd":"peek","args":["spellmaker","--tick","33","player_state"],"ok":true}
+{"t":1795901416,"cmd":"peek","args":["spellmaker","--tick","33","DS:1013","--len","1"],"ok":true}
+{"t":1795901478,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 32: the screen","sourced":3}
+{"t":1795901527,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":false,"session":"spellmaker","end":"tick 32: the screen","sourced":3}
+{"t":1795901536,"cmd":"peek","args":["spellmaker","--tick","20","player_state"],"ok":true}
+{"t":1795901536,"cmd":"peek","args":["spellmaker","--tick","26","player_state"],"ok":true}
+{"t":1795901536,"cmd":"peek","args":["spellmaker","--tick","27","player_state"],"ok":true}
+{"t":1795901537,"cmd":"peek","args":["guildspell","--tick","50","player_state"],"ok":true}
+{"t":1795901538,"cmd":"peek","args":["guildspell","--tick","58","player_state"],"ok":true}
+{"t":1795901539,"cmd":"peek","args":["guildspell","--tick","60","player_state"],"ok":true}
+{"t":1795901562,"cmd":"compare","args":["guildspell","--transplant","1"],"ok":true,"session":"guildspell","end":"match"}
+{"t":1795901576,"cmd":"frame","args":["guildspell","--tick","55","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/gs55.png"],"ok":true}
+{"t":1795901576,"cmd":"frame","args":["guildspell","--tick","56","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/gs56.png"],"ok":true}
+{"t":1795901576,"cmd":"frame","args":["guildspell","--tick","57","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/gs57.png"],"ok":true}
+{"t":1795901667,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":true,"session":"spellmaker","end":"match"}
+{"t":1795901702,"cmd":"show","args":["ACD.EXE+17F3D","--asm","--all"],"ok":true}
+{"t":1795901713,"cmd":"show","args":["ACD.EXE+09EE5","--asm","--all"],"ok":true}
+{"t":1795901715,"cmd":"show","args":["text_editor","--asm","--all"],"ok":true,"sourced":1}
+{"t":1795901719,"cmd":"show","args":["ACD.EXE+0A1B9","--asm","--all"],"ok":true}
+{"t":1795901736,"cmd":"quirk","args":["editor_cursor_first_width","--at","ACD.EXE+0A1C6","--what","the text editor's start (+0A1B9) places the cursor by the click's pixel offset (CX) measured in the text's first character's width at every step (SI never advanced; a space's the font's +1 and 1), counting past the text's end: a click right of a short name puts the cursor beyond its zero, and what is typed lands there","--fix","each character's own width in turn, the cursor at most the text's length"],"ok":true}
+{"t":1795901780,"cmd":"show","args":["text_editor","--asm","--all"],"ok":true,"sourced":1}
+{"t":1795901796,"cmd":"show","args":["ACD.EXE+0A0AE","--asm","--all"],"ok":true}
+{"t":1795901800,"cmd":"show","args":["ACD.EXE+0A0D9","--asm","--all"],"ok":true}
+{"t":1795901892,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":true,"session":"spellmaker","end":"match"}
+{"t":1795901910,"cmd":"record","args":["spellmkname"],"ok":true}
+{"t":1795901915,"cmd":"compare","args":["spellmkname","--transplant","1"],"ok":true,"session":"spellmkname","end":"match"}
+{"t":1795901932,"cmd":"show","args":["ACD.EXE+17F7D","--asm","--all"],"ok":true}
+{"t":1795901932,"cmd":"show","args":["DS:59A1","--texts","3"],"ok":true}
+{"t":1795901932,"cmd":"show","args":["DS:59B1","--bytes","4"],"ok":true}
+{"t":1795901937,"cmd":"show","args":["DS:59BD","--bytes","40"],"ok":true}
+{"t":1795901937,"cmd":"show","args":["DS:59BD","--texts","4"],"ok":true}
+{"t":1795901943,"cmd":"show","args":["ACD.EXE+17E9E","--asm","--all"],"ok":true}
+{"t":1795901943,"cmd":"show","args":["ACD.EXE+18B39","--asm","--all"],"ok":true}
+{"t":1795901943,"cmd":"show","args":["ACD.EXE+17A45","--asm","--all"],"ok":true}
+{"t":1795901991,"cmd":"quirk","args":["editor_cursor_first_width","--shown","test spellmaker::tests::the_name_s_cursor_both_ways: kept, the first character's width each step, past the text; fixed, each one's own, at most the text"],"ok":true}
+{"t":1795901991,"cmd":"name","args":["ACD.EXE+1C14D","guild_spellmaker","--evidence","the guild menu's Spellmaker (a caster's S): +0A611 the level written away, pointer_drawn & FFFEh, +179A4, +0A6B5 the level back; sessions spellmaker, spellmkname","--confidence","0.85"],"ok":true}
+{"t":1795901991,"cmd":"name","args":["ACD.EXE+179A4","spellmaker","--evidence","the Spellmaker's screen: the record (SI) and the level and 1 (DS:A898), the spell cleared (+183BA), a page block (DS:A890), spparts.rci, the page (+18217); DS:5711's buttons by wait_for_click; FFFFh's exits (frees, +16EF6)","--confidence","0.85"],"ok":true}
+{"t":1795901991,"cmd":"name","args":["ACD.EXE+183E9","spellmaker_cost","--evidence","the made spell's cost: +184DD, the target raised to its effects' least (+18454), the effects' costs (+18418) times the target's steps (+18484) and 2, halved (a word); BX the cost over DS:A898","--confidence","0.85"],"ok":true}
+{"t":1795901991,"cmd":"name","args":["ACD.EXE+17F3D","spellmaker_name","--evidence","the name's button: its place put back from DS:A890 (+0599C), text_editor on DS:581A at (45h, 30h), 83h by 9, 20h at most, the cursor by mouse_x less 45h; spellmkname types bolt","--confidence","0.85"],"ok":true}
+{"t":1795901991,"cmd":"name","args":["ACD.EXE+17F7D","spellmaker_effects","--evidence","the effects' button: with none, the effect chosen at once (+17E9E); else Edit Effects (DS:59A1, AMD: Add greyed when full, Modify, Delete), the effect by its list (+17074 kind 3), then its editor (+17A45)","--confidence","0.85"],"ok":true}
+{"t":1795901991,"cmd":"name","args":["ACD.EXE+0A1B9","editor_cursor_at","--evidence","text_editor's start: the cursor for CX pixels into DS:SI's text, by the current font's widths (DS:B034); SI never advances (quirk editor_cursor_first_width)","--confidence","0.85"],"ok":true}
+{"t":1795902011,"cmd":"quirk","args":["spellmaker_cost_word","--at","ACD.EXE+18409","--what","the made spell's cost (+183E9) multiplies the effects' total by the target's steps and 2 into DX:AX and halves AX alone: past 65535 the product's high word is dropped and the cost wraps to near nothing; the page's price, the cost doubled in a word (+1830C), wraps past 32767 too (jwlar-retrospective, Magic System)","--fix","the whole product halved and the price doubled from it, each at most FFFFh"],"ok":true}
+{"t":1795902050,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":true,"session":"spellmaker","end":"match"}
+{"t":1795902054,"cmd":"compare","args":["spellmkname","--transplant","1"],"ok":true,"session":"spellmkname","end":"match"}
+{"t":1795902073,"cmd":"compare","args":["guildspell","--transplant","1"],"ok":true,"session":"guildspell","end":"match"}
+{"t":1795902128,"cmd":"show","args":["ACD.EXE+18B6B","--asm","--all"],"ok":true}
+{"t":1795902128,"cmd":"show","args":["ACD.EXE+18B91","--asm","--all"],"ok":true}
+{"t":1795902133,"cmd":"show","args":["ACD.EXE+17074","--asm","--all"],"ok":true}
+{"t":1795902139,"cmd":"show","args":["DS:4F4C","--texts","1"],"ok":true}
+{"t":1795902139,"cmd":"show","args":["ACD.EXE+17074","--asm","--all"],"ok":true}
+{"t":1795902139,"cmd":"show","args":["ACD.EXE+17074","--asm","--all"],"ok":true}
+{"t":1795902157,"cmd":"show","args":["DS:5026","--bytes","2"],"ok":true}
+{"t":1795902157,"cmd":"show","args":["DS:50D0","--bytes","2"],"ok":true}
+{"t":1795902162,"cmd":"show","args":["ACD.EXE+17074","--asm","--all"],"ok":true}
+{"t":1795902190,"cmd":"show","args":["ACD.EXE+17D50","--asm","--all"],"ok":true}
+{"t":1795902190,"cmd":"show","args":["ACD.EXE+17CAB","--asm","--all"],"ok":true}
+{"t":1795902190,"cmd":"show","args":["ACD.EXE+184AA","--asm","--all"],"ok":true}
+{"t":1795902191,"cmd":"show","args":["ACD.EXE+184C8","--asm","--all"],"ok":true}
+{"t":1795902199,"cmd":"show","args":["ACD.EXE+17D1C","--asm","--all"],"ok":true}
+{"t":1795902199,"cmd":"show","args":["ACD.EXE+17E53","--asm","--all"],"ok":true}
+{"t":1795902225,"cmd":"show","args":["ACD.EXE+1898D","--asm","--all"],"ok":true}
+{"t":1795902231,"cmd":"show","args":["ACD.EXE+18A61","--asm","--all"],"ok":true}
+{"t":1795902231,"cmd":"show","args":["ACD.EXE+18A1C","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+17D29","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+188DC","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+188E3","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+188F4","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+188FE","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+1891F","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+1892F","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+18939","--asm","--all"],"ok":true}
+{"t":1795902235,"cmd":"show","args":["ACD.EXE+18946","--asm","--all"],"ok":true}
+{"t":1795902236,"cmd":"show","args":["ACD.EXE+18969","--asm","--all"],"ok":true}
+{"t":1795902236,"cmd":"show","args":["ACD.EXE+18973","--asm","--all"],"ok":true}
+{"t":1795902236,"cmd":"show","args":["ACD.EXE+1898D","--asm","--all"],"ok":true}
+{"t":1795902236,"cmd":"show","args":["ACD.EXE+18994","--asm","--all"],"ok":true}
+{"t":1795902236,"cmd":"show","args":["ACD.EXE+189A5","--asm","--all"],"ok":true}
+{"t":1795902236,"cmd":"show","args":["ACD.EXE+189B2","--asm","--all"],"ok":true}
+{"t":1795902236,"cmd":"show","args":["ACD.EXE+189C8","--asm","--all"],"ok":true}
+{"t":1795904023,"cmd":"show","args":["ACD.EXE+09370","--asm","--all"],"ok":true}
+{"t":1795904023,"cmd":"show","args":["ACD.EXE+09370","--asm","--all"],"ok":true}
+{"t":1795904047,"cmd":"asset","ok":false}
+{"t":1795904047,"cmd":"asset","args":["FORM11.IMG"],"ok":false}
+{"t":1795904050,"cmd":"asset","args":["GLOBAL.BSA/FORM11.IMG"],"ok":true}
+{"t":1795904098,"cmd":"show","args":["ACD.EXE+09CA0","--asm","--all"],"ok":true}
+{"t":1795904101,"cmd":"show","args":["ACD.EXE+09CA4","--asm","--all"],"ok":true}
