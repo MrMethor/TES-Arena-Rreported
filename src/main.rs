@@ -272,6 +272,10 @@ struct Arena {
     /// `digital_driver_memory` (DS:8F62) set: a digital driver loaded (`+2FD54`), which `+23CEA` tests before a sample.
     #[serde(default)]
     digital_loaded: bool,
+    /// The paragraphs of the original's heap the guild's spell pages left allocated (quirk guild_spell_page_leaks):
+    /// the port has no heap, so it counts them, the port's own.
+    #[serde(default)]
+    heap_leaked: u32,
     /// The save screen, while it is open: the port's own, unmapped.
     #[serde(default)]
     saving: Option<saving::Saving>,
@@ -3942,6 +3946,8 @@ struct Screen {
     whole: Vec<u8>,
     /// The screen and the palette a screen kept (`Drawn::KeepScreen`).
     screen_kept: Option<(Vec<u8>, Vec<u8>)>,
+    /// The buffer written to MENU.$$$ (`Drawn::MenuKept`).
+    menu_kept: Vec<u8>,
     list_kept: Option<(choice::Kept, choice::Kept)>,
     /// The services' bar kept (`Drawn::BarKept`).
     bar_kept: Option<choice::Kept>,
@@ -5281,6 +5287,14 @@ impl Screen {
                 for &(from, to) in lines {
                     interface::line(&mut self.buffer, from, to, *colour);
                 }
+            }
+            Drawn::MenuKept => self.menu_kept = self.buffer.clone(),
+            Drawn::MenuBack => {
+                let n = self.menu_kept.len().min(self.buffer.len());
+                self.buffer[..n].copy_from_slice(&self.menu_kept[..n]);
+                interface::palette_file(frame, "PAL.COL");
+                self.screen_pointer.take_off_from(&mut self.buffer, &mut frame.pixels);
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
             }
             Drawn::KeepBuffer => self.whole = self.buffer.clone(),
             Drawn::PutBackBuffer => {

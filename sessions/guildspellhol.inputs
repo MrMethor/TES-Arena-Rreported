@@ -1,0 +1,21 @@
+# From guildin's end (tick 81: inside the village's mages' guild), on day 242 (the guild's holiday, its spells' factor
+# 4), the player made a mage (class 20h) who knows Levitate, with 5000 gold
+# and put two cells from the keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSLE: a caster); B
+# (+1C3CC: PICK ITEM, "PMS"), S (the spells, +1CB2A: their list, +1C1BE), Enter on its first row (Levitate, 100
+# gold): its page (+181E3, polled at +1CB9F), Buy (x 150, y 190: +1C224), the haggle (+19960: the keeper's offer,
+# ACCEPT; the deal, ACCEPT), the spell bought, then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown b}
+662300:{keyup b}
+664000:{keydown s}
+664300:{keyup s}
+666000:{keydown enter}
+666300:{keyup enter}
+669000:{mouse 300 190 0}
+669500:{click 300 190}
+672000:{mouse 224 133 0}
+672500:{click 224 133}
+675000:{mouse 224 133 0}
+675500:{click 224 133}
+679000:e

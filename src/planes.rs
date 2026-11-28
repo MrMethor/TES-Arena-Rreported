@@ -602,6 +602,7 @@ mod tests {
                 y: 0,
                 angle: 0,
             },
+            built_rows: None,
             sines,
             projection: Projection {
                 focal_x: 160,

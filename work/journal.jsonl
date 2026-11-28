@@ -2972,3 +2972,223 @@
 {"t":1795878713,"cmd":"compare","args":["guildcaught","--transplant","1"],"ok":true,"session":"guildcaught","end":"match"}
 {"t":1795884108,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795884117,"cmd":"work","args":["done","--bugs","person_material_level_from_list"],"ok":true,"session":"actors","end":"actors: 32 commands over 1 h 40 min (compare 5, code 21, sources 0, files 0, runs 3); bugs of the original met: person_material_level_from_list"}
+{"t":1795884539,"cmd":"show","args":["ACD.EXE+1CB2A","--asm"],"ok":true}
+{"t":1795884549,"cmd":"work","args":["--run","--all"],"ok":true}
+{"t":1795884572,"cmd":"session","args":["add","guildspell","--seconds","680","--from","guildin","--tick","81","--inputs","sessions/guildspell.inputs","--description","The village's mages' guild's spells bought by a mage (roadmap phase 5)"],"ok":true}
+{"t":1795884580,"cmd":"record","args":["guildspell"],"ok":true}
+{"t":1795884600,"cmd":"compare","args":["guildspell","--transplant","1"],"ok":false,"session":"guildspell","end":"tick 29: buttons.flags","sourced":3}
+{"t":1795884600,"cmd":"frame","args":["guildspell","--tick","28","--screen"],"ok":true}
+{"t":1795884600,"cmd":"frame","args":["guildspell","--tick","29","--screen"],"ok":true}
+{"t":1795884601,"cmd":"frame","args":["guildspell","--tick","30","--screen"],"ok":true}
+{"t":1795884601,"cmd":"frame","args":["guildspell","--tick","31","--screen"],"ok":true}
+{"t":1795884601,"cmd":"frame","args":["guildspell","--tick","32","--screen"],"ok":true}
+{"t":1795884601,"cmd":"frame","args":["guildspell","--tick","33","--screen"],"ok":true}
+{"t":1795884626,"cmd":"record","args":["guildspell"],"ok":true}
+{"t":1795884626,"cmd":"frame","args":["guildspell","--tick","32","--screen"],"ok":false}
+{"t":1795884626,"cmd":"frame","args":["guildspell","--tick","33","--screen"],"ok":false}
+{"t":1795884626,"cmd":"frame","args":["guildspell","--tick","34","--screen"],"ok":false}
+{"t":1795884626,"cmd":"frame","args":["guildspell","--tick","35","--screen"],"ok":false}
+{"t":1795884626,"cmd":"frame","args":["guildspell","--tick","36","--screen"],"ok":false}
+{"t":1795884631,"cmd":"frame","args":["guildspell","--tick","30","--screen"],"ok":true}
+{"t":1795884632,"cmd":"pass","args":["guildspell","--tick","30","--functions","--lines","12"],"ok":true}
+{"t":1795884662,"cmd":"compare","args":["guildspell","--transplant","1"],"ok":false,"session":"guildspell","end":"tick 29: buttons.flags","sourced":3}
+{"t":1795884663,"cmd":"pass","args":["guildspell","--tick","30"],"ok":true}
+{"t":1795884674,"cmd":"hotspots","ok":false}
+{"t":1795884681,"cmd":"record","args":["guildspell"],"ok":true}
+{"t":1795884686,"cmd":"record","args":["guildspell"],"ok":true}
+{"t":1795884691,"cmd":"record","args":["guildspell"],"ok":true}
+{"t":1795884706,"cmd":"sync","ok":true}
+{"t":1795884706,"cmd":"sync","args":["ACD.EXE+1CB9F","spell_page_wait","--by","agent","--evidence","+1CB2A's spell page (its description drawn by +181E3) polls its buttons in its own loop (+1CB9F: the pointer, update_mouse, drawn, the buffer copied, taken off; a click at y B8h on: x 5-69h back to the list, 78h-BEh Buy, 11Dh-136h Exit), which no other wait covers: the recording counted no tick while it ran"],"ok":true}
+{"t":1795884816,"cmd":"record","args":["guildspell"],"ok":true}
+{"t":1795884820,"cmd":"frame","args":["guildspell","--tick","31","--screen"],"ok":true}
+{"t":1795884820,"cmd":"frame","args":["guildspell","--tick","35","--screen"],"ok":true}
+{"t":1795884820,"cmd":"frame","args":["guildspell","--tick","45","--screen"],"ok":true}
+{"t":1795884820,"cmd":"frame","args":["guildspell","--tick","50","--screen"],"ok":true}
+{"t":1795884820,"cmd":"frame","args":["guildspell","--tick","55","--screen"],"ok":true}
+{"t":1795884820,"cmd":"frame","args":["guildspell","--tick","60","--screen"],"ok":true}
+{"t":1795884842,"cmd":"show","args":["ACD.EXE+1C1BE","--asm"],"ok":true}
+{"t":1795884842,"cmd":"show","args":["ACD.EXE+1C273","--asm"],"ok":true}
+{"t":1795884842,"cmd":"show","args":["ACD.EXE+1C224","--asm"],"ok":true}
+{"t":1795884853,"cmd":"show","args":["ACD.EXE+181E3"],"ok":true}
+{"t":1795884853,"cmd":"show","args":["ACD.EXE+1CE5A"],"ok":true}
+{"t":1795884853,"cmd":"show","args":["ACD.EXE+1C347"],"ok":true}
+{"t":1795884853,"cmd":"show","args":["ACD.EXE+1C292"],"ok":true}
+{"t":1795884856,"cmd":"show","args":["ACD.EXE+181E3","--asm"],"ok":true}
+{"t":1795884856,"cmd":"show","args":["ACD.EXE+181E3","--asm"],"ok":true}
+{"t":1795884859,"cmd":"show","args":["ACD.EXE+181E3","--asm"],"ok":true}
+{"t":1795884859,"cmd":"show","args":["ACD.EXE+18217","--asm"],"ok":true}
+{"t":1795884859,"cmd":"show","args":["ACD.EXE+18217","--asm"],"ok":true}
+{"t":1795884865,"cmd":"show","args":["ACD.EXE+1C347","--asm"],"ok":true}
+{"t":1795884865,"cmd":"show","args":["ACD.EXE+1C292","--asm"],"ok":true}
+{"t":1795884865,"cmd":"show","args":["ACD.EXE+1CE5A","--asm"],"ok":true}
+{"t":1795884874,"cmd":"show","args":["ACD.EXE+1CC31","--asm"],"ok":true}
+{"t":1795884874,"cmd":"show","args":["ACD.EXE+1C3B3","--asm"],"ok":true}
+{"t":1795884874,"cmd":"show","args":["ACD.EXE+1C2FA","--asm"],"ok":true}
+{"t":1795884887,"cmd":"show","args":["ACD.EXE+1C318","--asm"],"ok":true}
+{"t":1795884887,"cmd":"show","args":["ACD.EXE+1CC39","--asm"],"ok":true}
+{"t":1795884891,"cmd":"show","args":["ACD.EXE+1C292","--asm"],"ok":true}
+{"t":1795884891,"cmd":"show","args":["ACD.EXE+1CB2A","--asm"],"ok":true}
+{"t":1795884998,"cmd":"show","args":["ACD.EXE+1CB2A","--asm","80"],"ok":false}
+{"t":1795885001,"cmd":"show","args":["ACD.EXE+1CB2A","--asm","--all"],"ok":true}
+{"t":1795885009,"cmd":"show","args":["ACD.EXE+1C1BE","--asm","--all"],"ok":true}
+{"t":1795885009,"cmd":"show","args":["ACD.EXE+1C273","--asm","--all"],"ok":true}
+{"t":1795885009,"cmd":"show","args":["ACD.EXE+1C224","--asm","--all"],"ok":true}
+{"t":1795885009,"cmd":"show","args":["ACD.EXE+1C292","--asm","--all"],"ok":true}
+{"t":1795885009,"cmd":"show","args":["ACD.EXE+1C347","--asm","--all"],"ok":true}
+{"t":1795885038,"cmd":"show","args":["ACD.EXE+1C3B3","--asm","--all"],"ok":true}
+{"t":1795885038,"cmd":"show","args":["ACD.EXE+2A340","--asm","--all"],"ok":true}
+{"t":1795885038,"cmd":"show","args":["ACD.EXE+16EC5","--asm","--all"],"ok":true}
+{"t":1795885038,"cmd":"show","args":["ACD.EXE+177E5","--asm","--all"],"ok":true}
+{"t":1795885038,"cmd":"show","args":["ACD.EXE+1C221","--asm","--all"],"ok":true}
+{"t":1795885038,"cmd":"show","args":["ACD.EXE+1C345","--asm","--all"],"ok":true}
+{"t":1795885068,"cmd":"show","args":["spell_name","--asm","--all"],"ok":true,"sourced":1}
+{"t":1795885078,"cmd":"show","args":["ACD.EXE+177A3","--asm","--all"],"ok":true}
+{"t":1795885078,"cmd":"show","args":["ACD.EXE+177B7","--asm","--all"],"ok":true}
+{"t":1795885079,"cmd":"show","args":["ACD.EXE+181E3","--asm","--all"],"ok":true}
+{"t":1795885089,"cmd":"show","args":["ACD.EXE+18217","--asm","--all"],"ok":true}
+{"t":1795885089,"cmd":"show","args":["ACD.EXE+18217","--asm","--all"],"ok":true}
+{"t":1795885094,"cmd":"show","args":["ACD.EXE+18217","--asm","--all"],"ok":true}
+{"t":1795885100,"cmd":"show","args":["DS:5778","--texts","3"],"ok":true}
+{"t":1795885100,"cmd":"show","args":["DS:566F","--texts","4"],"ok":true}
+{"t":1795885100,"cmd":"show","args":["DS:5691","--texts","4"],"ok":true}
+{"t":1795885100,"cmd":"show","args":["DS:57E6"],"ok":true}
+{"t":1795885111,"cmd":"show","args":["ACD.EXE+051E2"],"ok":true}
+{"t":1795885123,"cmd":"show","args":["ACD.EXE+181E3"],"ok":true}
+{"t":1795885123,"cmd":"show","args":["ACD.EXE+051F2","--asm","--all"],"ok":true}
+{"t":1795885129,"cmd":"show","args":["DS:A890"],"ok":true}
+{"t":1795885176,"cmd":"show","args":["ACD.EXE+179B0","--asm","--all"],"ok":true}
+{"t":1795885176,"cmd":"show","args":["ACD.EXE+17A20","--asm","--all"],"ok":true}
+{"t":1795885176,"cmd":"show","args":["ACD.EXE+02EB0","--asm","--all"],"ok":true}
+{"t":1795885198,"cmd":"peek","args":["guildspell","--tick","29","DS:0157","--len","4"],"ok":true}
+{"t":1795885198,"cmd":"peek","args":["--help"],"ok":false}
+{"t":1795885205,"cmd":"peek","args":["guildspell","--tick","29","MEM+4C680","--len","16"],"ok":true}
+{"t":1795885205,"cmd":"peek","args":["guildspell","--tick","29","MEM+514B0","--len","16"],"ok":true}
+{"t":1795885206,"cmd":"peek","args":["guildspell","--tick","29","MEM+60ED0","--len","16"],"ok":true}
+{"t":1795885206,"cmd":"peek","args":["guildspell","--tick","29","MEM+610E0","--len","16"],"ok":true}
+{"t":1795885207,"cmd":"peek","args":["guildspell","--tick","29","MEM+619F0","--len","16"],"ok":true}
+{"t":1795885208,"cmd":"peek","args":["guildspell","--tick","29","MEM+61F10","--len","16"],"ok":true}
+{"t":1795885208,"cmd":"peek","args":["guildspell","--tick","29","MEM+62690","--len","16"],"ok":true}
+{"t":1795885209,"cmd":"peek","args":["guildspell","--tick","29","MEM+62D40","--len","16"],"ok":true}
+{"t":1795885209,"cmd":"peek","args":["guildspell","--tick","29","MEM+62F90","--len","16"],"ok":true}
+{"t":1795885210,"cmd":"peek","args":["guildspell","--tick","29","MEM+631E0","--len","16"],"ok":true}
+{"t":1795885210,"cmd":"peek","args":["guildspell","--tick","29","MEM+63250","--len","16"],"ok":true}
+{"t":1795885211,"cmd":"peek","args":["guildspell","--tick","29","MEM+632C0","--len","16"],"ok":true}
+{"t":1795885221,"cmd":"peek","args":["guildspell","--tick","29","MEM+4C680","--len","342400"],"ok":true}
+{"t":1795885223,"cmd":"peek","args":["guildspell","--tick","40","MEM+4C680","--len","342400"],"ok":true}
+{"t":1795885244,"cmd":"peek","args":["guildspell","--tick","31","MEM+4C680","--len","342400"],"ok":true}
+{"t":1795885245,"cmd":"peek","args":["guildspell","--tick","33","MEM+4C680","--len","342400"],"ok":true}
+{"t":1795885245,"cmd":"peek","args":["guildspell","--tick","36","MEM+4C680","--len","342400"],"ok":true}
+{"t":1795885246,"cmd":"peek","args":["guildspell","--tick","44","MEM+4C680","--len","342400"],"ok":true}
+{"t":1795885246,"cmd":"peek","args":["guildspell","--tick","50","MEM+4C680","--len","342400"],"ok":true}
+{"t":1795885247,"cmd":"peek","args":["guildspell","--tick","59","MEM+4C680","--len","342400"],"ok":true}
+{"t":1795885268,"cmd":"watch","args":["guildspell","DS:A890","--len","2","--tick","26","--ticks","34"],"ok":true}
+{"t":1795885289,"cmd":"show","args":["ACD.EXE+02CFE","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795885294,"cmd":"show","args":["ACD.EXE+02CFE","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795885294,"cmd":"show","args":["ACD.EXE+051EC","--asm","--all"],"ok":true}
+{"t":1795885294,"cmd":"show","args":["ACD.EXE+051E2","--asm","--all"],"ok":true}
+{"t":1795885294,"cmd":"show","args":["ACD.EXE+06C32","--asm","--all"],"ok":true}
+{"t":1795885300,"cmd":"show","args":["ACD.EXE+06C36","--asm","--all"],"ok":true}
+{"t":1795885357,"cmd":"show","args":["ACD.EXE+184DD","--asm","--all"],"ok":true}
+{"t":1795885364,"cmd":"show","args":["ACD.EXE+184DD","--asm","--all"],"ok":true}
+{"t":1795885364,"cmd":"show","args":["ACD.EXE+185D7","--asm","--all"],"ok":true}
+{"t":1795885379,"cmd":"show","args":["ACD.EXE+1865F","--asm","--all"],"ok":true}
+{"t":1795885379,"cmd":"show","args":["ACD.EXE+186C7","--asm","--all"],"ok":true}
+{"t":1795885385,"cmd":"show","args":["DS:5866","--texts","1"],"ok":true}
+{"t":1795885385,"cmd":"show","args":["ACD.EXE+1878D","--asm","--all"],"ok":true}
+{"t":1795885391,"cmd":"show","args":["ACD.EXE+186C7","--asm","--all"],"ok":true}
+{"t":1795885414,"cmd":"show","args":["ACD.EXE+02CFE","--asm","--all"],"ok":true,"sourced":3}
+{"t":1795885414,"cmd":"show","args":["ACD.EXE+0742C","--asm","--all"],"ok":true}
+{"t":1795885515,"cmd":"show","args":["ACD.EXE+183BA","--asm","--all"],"ok":true}
+{"t":1795885515,"cmd":"show","args":["ACD.EXE+179B0","--asm","--all"],"ok":true}
+{"t":1795885515,"cmd":"show","args":["ACD.EXE+1C14D","--asm","--all"],"ok":true}
+{"t":1795885597,"cmd":"show","args":["DS:710A","--texts","1"],"ok":true}
+{"t":1795885597,"cmd":"show","args":["DS:1304","--texts","1"],"ok":true}
+{"t":1795885597,"cmd":"show","args":["ACD.EXE+26814","--asm","--all"],"ok":true}
+{"t":1795885642,"cmd":"show","args":["DS:52C1","--texts","30"],"ok":true}
+{"t":1795885642,"cmd":"show","args":["DS:5426","--bytes","50"],"ok":true}
+{"t":1795885642,"cmd":"show","args":["DS:5458","--bytes","25"],"ok":true}
+{"t":1795885642,"cmd":"show","args":["DS:5471","--bytes","50"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:5873","--bytes","2"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:5875","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:5888","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:5898","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:589F","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:58A5","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:563A","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:5652","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:5561","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:55CD","--texts","3"],"ok":true}
+{"t":1795885698,"cmd":"show","args":["DS:5471","--bytes","50"],"ok":true}
+{"t":1795885718,"cmd":"show","args":["ACD.EXE+07052","--asm","--all"],"ok":true}
+{"t":1795885744,"cmd":"show","args":["ACD.EXE+1CE5A","--asm","--all"],"ok":true}
+{"t":1795885744,"cmd":"show","args":["ACD.EXE+1C26C","--asm","--all"],"ok":true}
+{"t":1795885744,"cmd":"show","args":["ACD.EXE+1C9FE","--asm","--all"],"ok":true}
+{"t":1795885778,"cmd":"show","args":["ACD.EXE+17951","--asm","--all"],"ok":true}
+{"t":1795885778,"cmd":"show","args":["ACD.EXE+05454","--asm","--all"],"ok":true}
+{"t":1795885804,"cmd":"show","args":["ACD.EXE+077EC","--asm","--all"],"ok":true}
+{"t":1795885808,"cmd":"show","args":["ACD.EXE+077F0","--asm","--all"],"ok":true}
+{"t":1795885841,"cmd":"quirk","args":["guild_spell_page_leaks","--at","ACD.EXE+1CB92","--what","the guild's spell page (+181E3) allocates its block (DS:A890, 528h bytes: 54h paragraphs with its header, +051E2) each time a spell is looked at, and +1CB2A never frees it (the Spellmaker frees its own, +17A31; the automap allocates DS:A890 anew, +02D93): the heap, set up once at the start (+0004F), loses it for good, later blocks placed past it, and after enough pages (1992h paragraphs were free at the village's guild) its allocations fail","--fix","the page's block freed as the page closes (+06C32), as the Spellmaker's is"],"ok":true}
+{"t":1795885841,"cmd":"quirk","args":["guild_spell_holiday_price_base","--at","ACD.EXE+1C230","--what","on the guild's holiday (DS:13C9 not FFh) Buy's price is the spell's own cost (DS:717D, kept before the holiday's factor), neither doubled nor by the factor, where the list and the page show the holiday's price (+163AB with 2 of the cost, doubled): the haggle starts from it and the gold taken is it","--fix","the price the page shows: the holiday's cost doubled (DS:5818 x 2)"],"ok":true}
+{"t":1795885841,"cmd":"quirk","args":["guild_spell_bought_again","--at","ACD.EXE+1C1BE","--what","the guild's spells' list (+1C1BE) takes every spell with a name and a price within the guild's level, the player's own ones too, and Buy (+1C224) adds the spell to the book without looking: one known is sold again and written twice","--fix","the spells the player knows (DS:050B's, DS:050A of them) left out of the list"],"ok":true}
+{"t":1795885841,"cmd":"quirk","args":["guild_spells_past_book","--at","ACD.EXE+1C258","--what","Buy adds the spell at DS:050B plus the count (DS:050A, a byte) without a bound: from the 163rd the book's A2h bytes are past and the player's record's next fields written (DS:05AD on, the gold at DS:05C2), and past 255 the count wraps to 0","--fix","a spell bought into a full book (A2h) is refused: the gold kept"],"ok":true}
+{"t":1795885947,"cmd":"show","args":["ACD.EXE+186C5","--asm","--all"],"ok":true}
+{"t":1795885948,"cmd":"peek","args":["guildspell","--tick","31","DS:1001","--len","1"],"ok":true}
+{"t":1795885948,"cmd":"peek","args":["guildspell","--tick","29","DS:101D","--len","1"],"ok":true}
+{"t":1795885962,"cmd":"show","args":["ACD.EXE+16B40","--asm","--all"],"ok":true}
+{"t":1795885971,"cmd":"show","args":["DS:102C","--bytes","2"],"ok":true}
+{"t":1795886179,"cmd":"compare","args":["guildspell","--transplant","1"],"ok":false,"session":"guildspell","end":"tick 39: player.record.spell_list[0]","sourced":1}
+{"t":1795886273,"cmd":"compare","args":["guildspell","--transplant","1"],"ok":true,"session":"guildspell","end":"match"}
+{"t":1795886302,"cmd":"compare","args":["guildspell","--transplant","1","--fix","guild_potion_margins_fixed"],"ok":true}
+{"t":1795886324,"cmd":"compare","args":["guildspell","--transplant","1","--fix","guild_spell_bought_again"],"ok":true}
+{"t":1795886346,"cmd":"compare","args":["guildspell","--transplant","1","--fix","guild_spell_page_leaks"],"ok":true}
+{"t":1795886365,"cmd":"peek","args":["guildspell","--tick","1","game_minutes"],"ok":true}
+{"t":1795886411,"cmd":"record","args":["guildspellhol"],"ok":true}
+{"t":1795886433,"cmd":"compare","args":["guildspellhol","--transplant","1"],"ok":true,"session":"guildspellhol","end":"match"}
+{"t":1795886434,"cmd":"peek","args":["guildspellhol","--tick","60","player_gold"],"ok":true}
+{"t":1795886435,"cmd":"peek","args":["guildspellhol","--tick","60","known_spells","--len","3"],"ok":true}
+{"t":1795886460,"cmd":"compare","args":["guildspellhol","--transplant","1","--fix","guild_spell_holiday_price_base"],"ok":false}
+{"t":1795886503,"cmd":"compare","args":["guildspellhol","--transplant","1","--fix","guild_spell_bought_again"],"ok":false}
+{"t":1795886547,"cmd":"compare","args":["guildspellhol","--transplant","1","--fix","guild_potion_margins_fixed"],"ok":true}
+{"t":1795886692,"cmd":"quirk","args":["guild_spell_page_leaks","--shown","test guild::tests::a_spell_page_s_block_both_ways: kept, 54h paragraphs a page stay the heap's, past its free after 78 pages; fixed, none"],"ok":true}
+{"t":1795886701,"cmd":"record","args":["guildspellfull"],"ok":true}
+{"t":1795886742,"cmd":"compare","args":["guildspellfull","--transplant","1"],"ok":true,"session":"guildspellfull","end":"match"}
+{"t":1795886761,"cmd":"compare","args":["guildspellfull","--transplant","1","--fix","guild_spells_past_book"],"ok":false,"sourced":3}
+{"t":1795886795,"cmd":"suspects","args":["guildspell"],"ok":true}
+{"t":1795886826,"cmd":"suspects","args":["guildspellhol"],"ok":true}
+{"t":1795886857,"cmd":"suspects","args":["guildspellfull"],"ok":true}
+{"t":1795886867,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1795886891,"cmd":"suspects","args":["--judge","ACD.EXE+1864A","--not-a-bug","the page's effect lines at DS:1044 (+186C7's sprintf into the 500-byte buffer text_buffer_first names by its first byte), each scanned to its end by +18631's drawing loop: inside the buffer"],"ok":true}
+{"t":1795886891,"cmd":"suspects","args":["--judge","ACD.EXE+18778","--not-a-bug","+186C7 cuts its text at DS:1044 (the 500-byte buffer text_buffer_first names by its first byte) at each line's end: inside the buffer, within the text's length"],"ok":true}
+{"t":1795886891,"cmd":"suspects","args":["--judge","ACD.EXE+16ED4","--not-a-bug","+16EC5 skips to the n-th of the spells' names +1C292 wrote one after another at DS:929E, the buffer whose first 256 bytes collision_grid names: inside the names written, read as text"],"ok":true}
+{"t":1795886899,"cmd":"name","ok":false}
+{"t":1795886899,"cmd":"data","ok":false}
+{"t":1795886915,"cmd":"name","args":["ACD.EXE+1CB2A","guild_spells","--evidence","PICK ITEM's Spells (DS:7149's third): the bar back, then from +1CB2D (Choose Another's return) the bar kept, the gold, the list (+1C1BE), the page (+181E3) and its loop at +1CB9F; guildspell runs it","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"name","args":["ACD.EXE+1C1BE","guild_spell_list","--evidence","the general spells 0..2Eh with a name and twice their cost within DS:13CC x FAh into DS:7088 (DS:713A of them), sorted (+1C347), shown in +17074's list (+1C292); CF set for none; guildspell","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"name","args":["ACD.EXE+1C347","guild_spell_sort","--evidence","the exchange sort of DS:7088 by twice the record's cost (+1C3B3): each place swapped with each later lower one; guildspell's list","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"name","args":["ACD.EXE+1C224","guild_spell_buy","--evidence","Buy on the spell's page: the price (DS:5818 x 2; on the holiday DS:717D) into DS:1391, the potions' haggle (+1CE5A), the gold taken and DS:7108 put at DS:050B + DS:050A; guildspell","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"name","args":["ACD.EXE+181E3","spell_page","--evidence","a spell's page: the record (DS:SI) copied to DS:57E6, a block of 528h bytes (DS:A890), DS:A898 the level and 1, the drawing (+18217); the guild's (+1CB92) and the Spellmaker's","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"name","args":["ACD.EXE+18217","spell_page_draw","--evidence","the page's picture by DS:101D and DS:1001 (spellmkr, buyspell, charspel), the effects (+185D7), the name, element, gold, player's name, level, price, cost per level, target; guildspell's frames match","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"name","args":["ACD.EXE+185D7","spell_effects_draw","--evidence","each of the record's three effects at x 12h from y 52h: its name (+1865F) and its text's lines (+186C7) by DS:5471; guildspell's frames match","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"name","args":["ACD.EXE+186C7","spell_effect_text","--evidence","the n-th text of spellmkr.txt (DS:5866), its % codes the record's words and names, sprintf'd into DS:1044 and cut at its line ends; CX the lines; guildspell's frames match","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"data","args":["DS:7088","guild_spell_list","--size","128","--type","u8[128]","--evidence","+1C1BE writes the spells' numbers the guild sells, sorted by price (+1C347); +1C273 takes the one at DS:13C8","--confidence","0.85"],"ok":false}
+{"t":1795886915,"cmd":"data","args":["DS:7108","guild_spell","--size","1","--type","u8","--evidence","+1C273: the spell chosen from DS:7088; +1C262 puts it in the player's book","--confidence","0.85"],"ok":true}
+{"t":1795886915,"cmd":"data","args":["DS:717D","guild_spell_cost","--size","2","--type","u16","--evidence","+1CB55: on the holiday the record's own cost, kept while it holds the holiday's and put back as the page closes (+1CC06); Buy's price on the holiday (+1C230)","--confidence","0.85"],"ok":true}
+{"t":1795886916,"cmd":"data","args":["DS:57E6","spell_page_record","--size","85","--type","u8[85]","--evidence","+181E3 copies the shown spell's 85-byte record here; the Spellmaker clears it as its own (+183BA); the haggle names DS:581A (+1C240)","--confidence","0.85"],"ok":true}
+{"t":1795886916,"cmd":"data","args":["DS:A890","spell_page_block","--size","2","--type","u16","--evidence","+181E3's block's segment (+051E2, 528h bytes), freed by the Spellmaker (+17A31) and never by the guild (quirk guild_spell_page_leaks); the automap's own block's segment too (+02D93, +02EBC)","--confidence","0.85"],"ok":true}
+{"t":1795886919,"cmd":"data","args":["DS:7088","guild_spells_listed","--size","128","--type","u8[128]","--evidence","+1C1BE writes the spells' numbers the guild sells, sorted by price (+1C347); +1C273 takes the one at DS:13C8","--confidence","0.85"],"ok":true}
+{"t":1795886965,"cmd":"show","args":["DS:13CC"],"ok":true}
+{"t":1795886978,"cmd":"show","args":["ACD.EXE+1C679","--asm","--all"],"ok":true}
+{"t":1795886981,"cmd":"show","args":["ACD.EXE+1C679","--asm","--all"],"ok":true}
+{"t":1795886982,"cmd":"show","args":["ACD.EXE+1C6E4","--asm","--all"],"ok":true}
+{"t":1795887036,"cmd":"quirk","args":["guild_stock_terms_left","--at","ACD.EXE+1C6AC","--what","the guild's set-up (+1C679) reads its stock back when made less than a day before (+1C6E4) and then skips the level and the margins (+163E7, +16438): DS:13CC, scratch dozens of routines write, and DS:13CA, DS:13CB, which each haggle writes (+19999), hold what their last writer left: the spells offered (+1C1BE), Steal's chance (+16D39) and the magic items' haggle (+1CCCB) go by them","--fix","the level and the margins drawn from the stock's seed (DS:0A4C + 1000) as a stock made anew draws them, its items read back"],"ok":true}
+{"t":1795887081,"cmd":"show","args":["ACD.EXE+179A4","--asm","--all"],"ok":true}
+{"t":1795887081,"cmd":"show","args":["DS:5711","--bytes","70"],"ok":true}
+{"t":1795887125,"cmd":"show","args":["ACD.EXE+17F3D","--asm","--all"],"ok":true}
+{"t":1795887125,"cmd":"show","args":["ACD.EXE+17F7D","--asm","--all"],"ok":true}
+{"t":1795887125,"cmd":"show","args":["ACD.EXE+1835C","--asm","--all"],"ok":true}
+{"t":1795887125,"cmd":"show","args":["ACD.EXE+18385","--asm","--all"],"ok":true}
+{"t":1795887125,"cmd":"show","args":["ACD.EXE+183AC","--asm","--all"],"ok":true}
+{"t":1795887125,"cmd":"show","args":["ACD.EXE+18517","--asm","--all"],"ok":true}
+{"t":1795887131,"cmd":"show","args":["ACD.EXE+17F7D","--asm","--all"],"ok":true}
+{"t":1795888911,"cmd":"show","args":["ACD.EXE+17F7D","--asm","--all"],"ok":true}
+{"t":1795894024,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}

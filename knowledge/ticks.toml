@@ -141,6 +141,13 @@ when_changed = [
 provenance = "agent:claude-opus-5-5"
 evidence = "+3159C's loop (the race's provinces' map, from +14102 with DS:3FC7): +315C9 its poll: button_flags & 1 ends it; a key from the queue (+07138, capitals) to a region (+31701, +3187C); the regions under the mouse (+31683, +3172A: a click runs one's handler, +318B1); update_mouse, the joystick, the pointer, the screen; again"
 
+[[sync]]
+name = "spell_page_wait"
+at = "ACD.EXE+1CB9F"
+when_changed = ["mouse"]
+provenance = "agent"
+evidence = "+1CB2A's spell page (its description drawn by +181E3) polls its buttons in its own loop (+1CB9F: the pointer, update_mouse, drawn, the buffer copied, taken off; a click at y B8h on: x 5-69h back to the list, 78h-BEh Buy, 11Dh-136h Exit), which no other wait covers: the recording counted no tick while it ran"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"

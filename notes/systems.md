@@ -1181,8 +1181,33 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   in the bar's row, identified, a potion merged into an identified stack (quirk `guild_identify_potion_adds_one`).
 - Sessions (from `exit`'s village, Neugrad Watch: its guild's door (13, 51), its keeper (11, 11)): `guildin`,
   `guild`, `potion`, `magic` (5000 gold by an edit), `identify` (the item made unknown by an edit) match.
-- Not ported: the spells bought (`+1CB2A`), the Spellmaker (`+1C14D`), Steal (`+1C56A`): a caster's session, and the
-  crime (phase 4).
+- The spells (`guild_spells` +1CB2A, 2026-11-28; sessions `guildspell`, `guildspellhol`, `guildspellfull` match
+  whole, the quirks `guild_spell_holiday_price_base`, `guild_spell_bought_again` and `guild_spells_past_book` each
+  shown): the bar back, then (from +1CB2D, where Choose Another comes back)
+  the bar kept with the gold, the list (`guild_spell_list` +1C1BE): of the general spells 0 to 2Eh (the number's low
+  byte compared), those with a name whose cost doubled is at most the level (DS:13CC, read only where the stock is
+  drawn) x 250, the player's own too (quirk `guild_spell_bought_again`); ordered by that price (`guild_spell_sort`
+  +1C347, an exchange sort, not stable); each row DS:706E's with the price (on the holiday `+163AB` with 2) and the
+  name, in `+17074`'s kind 0Bh as the potions'. None: no list and the menu. A row: the bar back, DS:7108 the spell;
+  on the holiday its record's cost made the holiday's while the page shows (DS:717D the own, put back as it closes);
+  the screen written to MENU.$$$ (`+177A3`, the running files' folder; mapped as the presentation's), the page
+  (`spell_page` +181E3: the record copied to DS:57E6, a block of 528h bytes at DS:A890 that the guild never frees,
+  quirk `guild_spell_page_leaks`, shown by a port test: the heap is set up once at the start, +0004F, and had 1992h
+  paragraphs free at the village's guild; the Spellmaker frees its own, +17A31, and the automap allocates DS:A890 as
+  its own, +02D93, frees it at its end). Its drawing (`spell_page_draw` +18217): `buyspell.img` (DS:101D FFh while
+  it draws; `spellmkr.img` the Spellmaker's, `charspel.img` with DS:1001 FFh the sheet's spellbook's), the element
+  made 5 or 4 by the effects (`+184DD`, in the copy only), each effect at x 12h from y 52h: its name (`+1865F`:
+  DS:52C1's, its kind's from DS:5426's list, an attribute's for two of them) and its text (`spell_effect_text`
+  +186C7: the n-th of `spellmkr.txt`, its `%` codes the record's words, DS:5873's 5, names by the flags, `%%`
+  a per cent, which the port's sprintf now writes as one), then the name, the element, the gold, the player's name,
+  the level and 1, the price, the cost over the level and 1, the target. Its loop (+1CB9F, sync point
+  `spell_page_wait`): a button down at y B8h on, x 5 to 69h the list again, 78h to BEh Buy, 11Dh to 136h Exit, the
+  screen read back from MENU.$$$ first (with PAL.COL's palette). Buy (`guild_spell_buy` +1C224): the price the
+  copy's cost doubled, but on the holiday the own cost (quirk `guild_spell_holiday_price_base`: `guildspellhol`, day
+  242, the spells' factor 4, takes 50 for Levitate's 100), the potions' haggle (`+1CE5A`, the margins 44h), the
+  gold taken and the spell put at the book's end without a bound (quirk `guild_spells_past_book`: from the 161st on
+  the record's +407h, a body's gold, which `guildspellfull` shows; past +409h noted as not ported).
+- Not ported: the Spellmaker (`+1C14D`), and the crime (phase 4).
 
 ## The main quest (2026-11-21; roadmap phase 10, `src/quest.rs`, `src/rest.rs`, `src/talk.rs`)
 

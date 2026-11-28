@@ -82,6 +82,10 @@ ACD.EXE+17634	button_screen	agent		a screen of buttons (ES:SI a table of CX 62h-
 ACD.EXE+17722	button_poll	agent		button_screen's round: the key queue emptied (+0710E), the release unless DS:B7C4 & 4 (+17761), then its poll from +17731: update_mouse, the joystick, the pointer, the screen copied; a button down, or a key from the queue (+07138), returns; else again
 ACD.EXE+17761	wait_buttons_up	agent		update_mouse and the joystick until move_buttons is 0 (no sync point: the session sheet's late reads at +09017 see the release)
 ACD.EXE+17853	sheet_backdrop	agent		character_sheet: a map cell with a low byte at player_cell, or one of 23 at DS:1951, input_flags | 20h; else & DFh and DS:12D0 by the floor (session sheet tick 62: 20h set)
+ACD.EXE+181E3	spell_page	agent	0.85	a spell's page: the record (DS:SI) copied to DS:57E6, a block of 528h bytes (DS:A890), DS:A898 the level and 1, the drawing (+18217); the guild's (+1CB92) and the Spellmaker's
+ACD.EXE+18217	spell_page_draw	agent	0.85	the page's picture by DS:101D and DS:1001 (spellmkr, buyspell, charspel), the effects (+185D7), the name, element, gold, player's name, level, price, cost per level, target; guildspell's frames match
+ACD.EXE+185D7	spell_effects_draw	agent	0.85	each of the record's three effects at x 12h from y 52h: its name (+1865F) and its text's lines (+186C7) by DS:5471; guildspell's frames match
+ACD.EXE+186C7	spell_effect_text	agent	0.85	the n-th text of spellmkr.txt (DS:5866), its % codes the record's words and names, sprintf'd into DS:1044 and cut at its line ends; CX the lines; guildspell's frames match
 ACD.EXE+18C5A	weapon_type_set	agent		weapon_type from the worn weapon (+18E50: category 1 and worn) by its item class (0 none, 1 below 0Bh, 2-5 for 0Bh-0Fh, 6 above); none worn, 7 plus the hand of a worn class-3 item (2 without) (session sheet tick 68: 1)
 ACD.EXE+18CC8	item_name	agent:claude-opus-5-5	0.85	by kind, category, flags 1 and 2: DS:35F0, 2204, 5D7C's lists, 28CD, 5E30, +27CEC
 ACD.EXE+18F45	item_wear	agent		an item worn or taken off: kind 80h-88h loses its hand; worn, its effect off (+16A5A); else what is in its way taken off (+18F84), its effect on (+169B4), the record's numbers again (+14F61); its flags' 80h flipped (session sheet tick 68)
@@ -91,6 +95,10 @@ ACD.EXE+191CD	item_remove	agent:claude-opus-5-5	0.85	its effects off; a potion's
 ACD.EXE+19251	items_sort	agent:claude-opus-5-5	0.85	the items reordered: by class within armour, shields, weapons, category 2, potions (+1934D, +19375)
 ACD.EXE+19FBE	creature_class_setup	agent		the level's creatures' class from the first record's race and flags: ambient_sound (DS:2BF2 by race, monsters only), DS:0FF3, enemies_in_use 0, the encounters' setup (+1A452, +25CA0), active_enemies (session saveload tick 67)
 ACD.EXE+1C07E	guild_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 7 (a mages' guild)
+ACD.EXE+1C1BE	guild_spell_list	agent	0.85	the general spells 0..2Eh with a name and twice their cost within DS:13CC x FAh into DS:7088 (DS:713A of them), sorted (+1C347), shown in +17074's list (+1C292); CF set for none; guildspell
+ACD.EXE+1C224	guild_spell_buy	agent	0.85	Buy on the spell's page: the price (DS:5818 x 2; on the holiday DS:717D) into DS:1391, the potions' haggle (+1CE5A), the gold taken and DS:7108 put at DS:050B + DS:050A; guildspell
+ACD.EXE+1C347	guild_spell_sort	agent	0.85	the exchange sort of DS:7088 by twice the record's cost (+1C3B3): each place swapped with each later lower one; guildspell's list
+ACD.EXE+1CB2A	guild_spells	agent	0.85	PICK ITEM's Spells (DS:7149's third): the bar back, then from +1CB2D (Choose Another's return) the bar kept, the gold, the list (+1C1BE), the page (+181E3) and its loop at +1CB9F; guildspell runs it
 ACD.EXE+1D27C	tavern_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 4 (a tavern)
 ACD.EXE+1DB98	temple_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 5 (a temple)
 ACD.EXE+1DFEC	store_repair	agent	0.7	DS:8ACD's third handler (Repair) of equipment_menu

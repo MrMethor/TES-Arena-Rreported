@@ -178,8 +178,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - Then the mages' guild's Steal (`+1C56A`) and the people a level's flats or an encounter make (`+1A553`, its gold and
   arms), the casters among them casting from afar (`+01EFD`): `guildsteal`, `guildstealm`, `guildcaught` (143 in the
   scope) match whole; `person_material_level_from_list` registered (85).
-- Next: the guild's Spellmaker `+1C14D` and its spells bought `+1CB2A`, a job's artifact at the
-  smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
+- Then the mages' guild's spells bought (`guild_spells` +1CB2A; notes/systems.md, "The mages' guild"): the list, a
+  spell's page drawn from `spellmkr.txt` (sync point `spell_page_wait`, MENU.$$$ the presentation's), Buy through
+  the potions' haggle: `guildspell`, `guildspellhol` (the holiday, a spell known), `guildspellfull` (a full book)
+  match whole (146 in the scope); five quirks registered (90): `guild_spell_page_leaks` (shown by a port test: the
+  port has no heap), `guild_spell_holiday_price_base`, `guild_spell_bought_again`, `guild_spells_past_book`, and
+  `guild_stock_terms_left` (a stock read back within a day keeps the last writer's DS:13CC and margins: noted where
+  they are used).
+- Next: the guild's Spellmaker `+1C14D` (`+179A4`: its buttons at DS:5711, the page `+181E3` with DS:101D 0), a
+  job's artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).
 - `rrc peek` reads a plain SEG:OFF in the analysis's frame (the image at 1000h): a run's own segment address is
   `@SEG:OFF` (D220); the image itself sits at MEM+01180 in Clockwork's runs.

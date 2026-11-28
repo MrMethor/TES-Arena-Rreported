@@ -1,0 +1,69 @@
+description = "The village's mages' guild's spells bought on its holiday by a mage who knows Levitate (quirks guild_spell_holiday_price_base, guild_spell_bought_again)"
+inputs = "guildspellhol.inputs"
+seconds = 684.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "808279d2cdad25bc3c8730f4a629f2ea474e2b7d27be3cc5d484bad05a704ed5"
+run = "25a66433a260701b9a6a6e7b4f6a2fa9c28fcf7418ac01b9af92e5ad366900ee"
+ticks = 60
+clockwork = "0.1.0"
+memory = "1b5001802920395641cbb5cc4d2f4f5cb8b64773c0a19819297087699a3b9127"
+identity = "db55cacf7ae7f47d69666d36bd131ff715f4c8285171302a5b981b7f690eea9d"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster, with one spell"
+
+[edit.value]
+class = 32
+spells = 1
+
+[[edit]]
+tick = 1
+at = "known_spells[0]"
+note = "a scenario: the mage knows Levitate (18), the guild's cheapest"
+value = 18
+
+[[edit]]
+tick = 1
+at = "game_minutes"
+note = "a scenario: day 242, the mages' guild's holiday (DS:33AD's 10th: the spells' factor 4)"
+value = 349262

@@ -229,10 +229,42 @@ fix = "the guild's own margins, as the magic items' haggle takes them (+1CCCA)"
 provenance = "agent"
 
 [[quirk]]
+name = "guild_spell_bought_again"
+at = "ACD.EXE+1C1BE"
+what = "the guild's spells' list (+1C1BE) takes every spell with a name and a price within the guild's level, the player's own ones too, and Buy (+1C224) adds the spell to the book without looking: one known is sold again and written twice"
+fix = "the spells the player knows (DS:050B's, DS:050A of them) left out of the list"
+shown = "guildspellhol tick 30: the screen"
+provenance = "agent"
+
+[[quirk]]
+name = "guild_spell_holiday_price_base"
+at = "ACD.EXE+1C230"
+what = "on the guild's holiday (DS:13C9 not FFh) Buy's price is the spell's own cost (DS:717D, kept before the holiday's factor), neither doubled nor by the factor, where the list and the page show the holiday's price (+163AB with 2 of the cost, doubled): the haggle starts from it and the gold taken is it"
+fix = "the price the page shows: the holiday's cost doubled (DS:5818 x 2)"
+shown = "guildspellhol tick 34: the screen"
+provenance = "agent"
+
+[[quirk]]
+name = "guild_spell_page_leaks"
+at = "ACD.EXE+1CB92"
+what = "the guild's spell page (+181E3) allocates its block (DS:A890, 528h bytes: 54h paragraphs with its header, +051E2) each time a spell is looked at, and +1CB2A never frees it (the Spellmaker frees its own, +17A31; the automap allocates DS:A890 anew, +02D93): the heap, set up once at the start (+0004F), loses it for good, later blocks placed past it, and after enough pages (1992h paragraphs were free at the village's guild) its allocations fail"
+fix = "the page's block freed as the page closes (+06C32), as the Spellmaker's is"
+shown = "test guild::tests::a_spell_page_s_block_both_ways: kept, 54h paragraphs a page stay the heap's, past its free after 78 pages; fixed, none"
+provenance = "agent"
+
+[[quirk]]
 name = "guild_spells_open_magic_items"
 at = "ACD.EXE+1C417"
 what = "in a mages' guild without magic items (DS:12BE 0) a caster's PICK ITEM is Potions and Spells (DS:7011), but its choice indexes DS:7149's handlers as PICK ITEM with magic items does: Spells (1) runs the magic items' handler (+1CC67, an empty list), so no spell can be bought there"
 fix = "Spells runs the spells' handler (+1CB2A), as in PMS"
+provenance = "agent"
+
+[[quirk]]
+name = "guild_spells_past_book"
+at = "ACD.EXE+1C258"
+what = "Buy adds the spell at DS:050B plus the count (DS:050A, a byte) without a bound: from the 161st the book's A0h bytes (the record's +367h on) are past and the record's next fields written (+407h on, DS:05AB: a body's gold, then the rest to the gold at DS:05C2 and on), and past 255 the count wraps to 0"
+fix = "a spell bought into a full book (A0h) is refused: the gold kept"
+shown = "guildspellfull tick 39: spells.known[160]"
 provenance = "agent"
 
 [[quirk]]
@@ -249,6 +281,13 @@ at = "ACD.EXE+1C87B"
 what = "a mages' guild's stock refuses a magic item whose key is already drawn, the key DS:12C9 a sum of codes (the kind's 0Ah, 64h or 3E8h, the type, a ring's group 5, 0Ah or 0Fh, its enchantment but the third group's, a crystal's enchantment, a trinket's material): different items share a sum and are dropped as duplicates, and rings of the third group differing in their enchantment alone count as one"
 fix = "an item is a duplicate only when its kind, type, group, enchantment and material are all another's"
 shown = "guild tick 56: the files (GL32.64)"
+provenance = "agent"
+
+[[quirk]]
+name = "guild_stock_terms_left"
+at = "ACD.EXE+1C6AC"
+what = "the guild's set-up (+1C679) reads its stock back when made less than a day before (+1C6E4) and then skips the level and the margins (+163E7, +16438): DS:13CC, scratch dozens of routines write, and DS:13CA, DS:13CB, which each haggle writes (+19999), hold what their last writer left: the spells offered (+1C1BE), Steal's chance (+16D39) and the magic items' haggle (+1CCCB) go by them"
+fix = "the level and the margins drawn from the stock's seed (DS:0A4C + 1000) as a stock made anew draws them, its items read back"
 provenance = "agent"
 
 [[quirk]]

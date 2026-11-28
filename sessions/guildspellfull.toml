@@ -1,0 +1,57 @@
+description = "The village's mages' guild's spell bought by a mage whose book is full (quirk guild_spells_past_book)"
+inputs = "guildspellfull.inputs"
+seconds = 684.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "f7ed8293e731ce557694431e6329e78b6a91e89098d4daf2227c297cb9971e40"
+run = "e5be52bcf188edc68d605b94ed015e0010f9f19c16302ffae6babc243ca3c109"
+ticks = 60
+clockwork = "0.1.0"
+memory = "78a149de44c1e8e94765ddf5baddb8633ab11c1f6b57901edd7d7eeb25849663"
+identity = "6e6d3032e0eafb91892d09b24ff3ae0f350c42fe11b36e91a9543668b637f8af"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster, with a full book (A0h spells)"
+
+[edit.value]
+class = 32
+spells = 160

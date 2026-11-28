@@ -113,7 +113,7 @@ impl Spells {
     }
 
     /// A spell's record by its number (`spell_record` +2A369).
-    fn record(&self, number: u8) -> &[u8] {
+    pub(crate) fn record(&self, number: u8) -> &[u8] {
         let (records, at) = if number & 0x80 != 0 {
             (&self.own, usize::from(number & 0x7F) * RECORD)
         } else {
@@ -216,8 +216,16 @@ impl Spells {
             .map_or(0, |b| u16::from_le_bytes([b[0], b[1]]))
     }
 
+    /// A general spell's cost (+32h) set (the guild's holiday's while its page shows, `+1CB68`).
+    pub(crate) fn set_cost(&mut self, number: u8, cost: u16) {
+        let at = usize::from(number) * RECORD + COST;
+        if let Some(b) = self.general.get_mut(at..at + 2) {
+            b.copy_from_slice(&cost.to_le_bytes());
+        }
+    }
+
     /// Its name (`spell_name` +2A344).
-    fn name(&self, number: u8) -> Vec<u8> {
+    pub(crate) fn name(&self, number: u8) -> Vec<u8> {
         self.record(number)
             .get(NAME..)
             .unwrap_or(&[])

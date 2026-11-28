@@ -145,6 +145,7 @@ ACD.EXE+405D0	place_entered	1	u8	agent	0.8	DS:4BD0: location_kind as +00CAD took
 ACD.EXE+405F6	pile_building	28	u8[28]	agent:claude-opus-5-5	0.7	DS:4BF6..4C11: the pile +24330 is making, a pile_table record, kept between tries (a gold pile carries the item bytes the last one left)
 ACD.EXE+40B91	class_list_rows	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec (DS:515A, kind 6 of +17074) at +37h: its rows shown (+31CA8: the list's height by the font's), selected (FFFFh none), top, total (the count and +29h)
 ACD.EXE+40BA7	class_list_thumb	8	u16[4]	agent:claude-opus-5-5		the classes' list box's spec at +4Dh: the scroll bar's thumb, x, y, width, height (+32205: the bar's, as high as the rows shown of all, at least 3; +323A1 moves it with the top row)
+ACD.EXE+411E6	spell_page_record	85	u8[85]	agent	0.85	+181E3 copies the shown spell's 85-byte record here; the Spellmaker clears it as its own (+183BA); the haggle names DS:581A (+1C240)
 ACD.EXE+4152B	panel_list_rows	8	u16[4]	agent:claude-opus-5-5	0.8	the panel's list spec DS:5AF4's rows at +37h: shown, selected, top, total, as class_list_rows' (+31CA8)
 ACD.EXE+41541	panel_list_thumb	8	u16[4]	agent:claude-opus-5-5	0.7	the panel's list spec DS:5AF4's bar thumb at +4Dh: x, y, width, height, as class_list_thumb's
 ACD.EXE+416AE	last_spell	1	u8	agent:claude-opus-5-5	0.85	cast_spell: the row of the last spell chosen, FFh none; Shift C or a released right button casts it again
@@ -161,6 +162,9 @@ ACD.EXE+420F2	automap_handlers	10	u16[5]	agent:claude-opus-5-5	0.9	automap's loo
 ACD.EXE+421EA	crime_call	4	u32	agent	0.8	DS:67EA: the far pointer +03EFA calls when crime_timer runs out: 0000:3F0C (+03EBE: stpthief.voc, the people gone, +14D00's guards) or 0000:3F3B (+03F29)
 ACD.EXE+4220E	bow_cooldown		u8	agent		+038CE counts it down a pass; a bow shot sets (0x100 - DS:1D1) >> 4 + 4
 ACD.EXE+4220F	crime_timer	1	u8	agent	0.8	DS:680F: the passes before the crime's call (+03EBE sets 0Fh after a theft caught or a blow in a town); +03EFA in the command keys counts it down and at 0 calls crime_call; the services don't open while it runs (+20DDF, +1C08C, +1D28F); +22946 clears it
+ACD.EXE+42A88	guild_spells_listed	128	u8[128]	agent	0.85	+1C1BE writes the spells' numbers the guild sells, sorted by price (+1C347); +1C273 takes the one at DS:13C8
+ACD.EXE+42B08	guild_spell	1	u8	agent	0.85	+1C273: the spell chosen from DS:7088; +1C262 puts it in the player's book
+ACD.EXE+42B7D	guild_spell_cost	2	u16	agent	0.85	+1CB55: on the holiday the record's own cost, kept while it holds the holiday's and put back as the page closes (+1CC06); Buy's price on the holiday (+1C230)
 ACD.EXE+432EF	logbook_empty_text	23	u8[23]	agent:claude-opus-5-5	0.9	'Your logbook is empty.', logbook_show's text with no log (+27F4F)
 ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them
@@ -198,6 +202,7 @@ ACD.EXE+4624C	text_blink		u16	agent		shared scratch word: the text editor's poll
 ACD.EXE+46286	scratch_a886	2	u16	agent:claude-opus-5-5		a word many routines use for their own: +2917C's hours recovered, the view's caps (+0CBFF) each pass, +01B19's cell tries, +11BD2
 ACD.EXE+46288	scratch_a888	1	u8	agent:claude-opus-5-5		a byte many routines use for their own: the automap's (& FDh), +2917C's class bonus (a word: 0 or 14h, so it clears automap_level, DS:A889, which the automap sets again as it opens), the view's caps (+0CBFF) each pass, automap_note, +11BD2, +148F3
 ACD.EXE+46289	automap_level	1	u8	agent:claude-opus-5-5	0.85	automap notes level_number here (+02D17) and puts it back as it closes (+02EAA)
+ACD.EXE+46290	spell_page_block	2	u16	agent	0.85	+181E3's block's segment (+051E2, 528h bytes), freed by the Spellmaker (+17A31) and never by the guild (quirk guild_spell_page_leaks); the automap's own block's segment too (+02D93, +02EBC)
 ACD.EXE+46302	pointer_drawn	2	u16	agent	0.8	bit 0: the screen pointer is drawn (+05458 sets it, +05422 clears it after putting the screen under it back)
 ACD.EXE+46314	clip_rect	8	u16[4]	agent		the drawing clip, x0 y0 x1 y1: +0A5D1 saves it (DS:BA58) and sets the 3D view's (view_rect) around the view's drawing and move_player, +0A606 restores it; the mouse zones (+285DC) compare mouse_y with its y1
 ACD.EXE+46646	key_queue	111		agent:claude-opus-5-5	0.6	keyboard_interrupt: overflow flag +AC46, write pointer +AC48, end +AC4A, ring +AC4C..+ACAF, count +ACB0, E0 flag +ACB2, last scan code +ACB4 (+071C8..+07273)

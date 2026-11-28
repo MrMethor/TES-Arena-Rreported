@@ -2355,3 +2355,27 @@ why = "the character sheet's drawn page, the screen's 64000 bytes (+12EF9), whic
 [[file]]
 name = "SAVEFACE.$$$"
 why = "the face's picture, an IMG with its header (+12F29), which the sheet reads back to draw (+12FC7): the presentation's"
+
+[[file]]
+name = "MENU.$$$"
+why = "the screen's 64000 bytes +177A3 writes away (+09DD2) under the guild's spell page, and +177B7 reads back: the presentation's"
+
+[[ignore]]
+at = "spell_page_record"
+note = "the spell page's copy of the shown record: +181E3 copies it before the page reads it, the Spellmaker clears it as it opens (+183BA); the guild keeps it as its own (guild.page)"
+
+[[ignore]]
+at = "guild_spells_listed"
+note = "the guild's spells' list: +1C1BE writes it before each read (+1C273); the guild keeps it as its own (guild.spells)"
+
+[[ignore]]
+at = "guild_spell"
+note = "the spell chosen: +1C273 writes it before Buy reads it (+1C262); the guild keeps it as its own (guild.spell)"
+
+[[ignore]]
+at = "guild_spell_cost"
+note = "the holiday's own cost: +1CB55 writes it on the holiday before each read, which is on the holiday only; the guild keeps it as its own (guild.spell_cost)"
+
+[[ignore]]
+at = "spell_page_block"
+note = "a heap block's segment (+051E2, the automap's own too): the port has no heap (quirk guild_spell_page_leaks counts the guild's)"

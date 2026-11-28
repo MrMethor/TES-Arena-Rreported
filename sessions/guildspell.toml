@@ -1,0 +1,56 @@
+description = "The village's mages' guild's spells bought by a mage (roadmap phase 5)"
+inputs = "guildspell.inputs"
+seconds = 684.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "947ddf93269d9b87391488d5087f212aea9fdd53e280b2be01c382f4627fe345"
+run = "4a89376a5dbf244f0ae7825172fae15c13a2084816eb758e5bd13666f61c2858"
+ticks = 60
+clockwork = "0.1.0"
+memory = "5ed8734ca41ca0eea68dcb358d762386168204a4bf49daf1406e2df6ffcea492"
+identity = "a4cb6ed960782bbc50d22ddbb8af57c025b72096da9c56903dbe73272fdf49cb"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

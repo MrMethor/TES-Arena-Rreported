@@ -99,7 +99,7 @@ const ARGONIAN: u8 = 7;
 /// The most rounds of the creation's waits in a pass (the original's longest waits go round some thousands).
 const STEP_ROUNDS: u64 = 10_000_000;
 /// The record's spells (+366h on), face (+6Bh); the portrait (DS:0FD4).
-const RECORD_SPELLS: usize = 0x01A4 + 0x366;
+pub(crate) const RECORD_SPELLS: usize = 0x01A4 + 0x366;
 const RECORD_FACE: usize = 0x01A4 + 0x6B;
 const PORTRAIT: usize = 0x0FD4;
 /// The attributes kept? (`+14610`).

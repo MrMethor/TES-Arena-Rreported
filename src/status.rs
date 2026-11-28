@@ -126,14 +126,17 @@ pub(crate) enum Arg {
     Lu(u32),
 }
 
-/// `+08D14` with `%s`, `%d`, `%u` and `%lu`.
+/// `+08D14` with `%s`, `%d`, `%u`, `%lu` and `%%`.
 pub(crate) fn sprintf(format: &[u8], args: &[Arg]) -> Vec<u8> {
     let mut out = Vec::new();
     let mut args = args.iter();
     let mut i = 0;
     while i < format.len() {
         let long = format.get(i + 1..i + 3) == Some(b"lu");
-        if format[i] == b'%' && (long || matches!(format.get(i + 1), Some(b's' | b'd' | b'u'))) {
+        if format[i] == b'%' && format.get(i + 1) == Some(&b'%') {
+            out.push(b'%');
+            i += 2;
+        } else if format[i] == b'%' && (long || matches!(format.get(i + 1), Some(b's' | b'd' | b'u'))) {
             match args.next() {
                 Some(Arg::S(s)) => out.extend_from_slice(s),
                 Some(Arg::D(d)) => out.extend(d.to_string().bytes()),

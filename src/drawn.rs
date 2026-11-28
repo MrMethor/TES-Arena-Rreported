@@ -110,6 +110,11 @@ pub enum Drawn {
         colour: u8,
         lines: Vec<((u16, u16), (u16, u16))>,
     },
+    /// The buffer written to MENU.$$$ (`+177A3`: DS:710A's name in the running files' folder, `+26814`, its 64000
+    /// bytes, `+09DD2`), and read back (`+177B7`: PAL.COL's palette to the DAC, `+07530`, `+09B4E`; the pointer
+    /// taken off, `+0541E`; the buffer copied, `+09466`).
+    MenuKept,
+    MenuBack,
     /// The buffer kept whole (`+17074`: into DS:902E's segment), and put back.
     KeepBuffer,
     PutBackBuffer,
