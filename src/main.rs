@@ -1560,6 +1560,7 @@ impl Arena {
     fn wake(&mut self, wakes: &[(u16, u16, u8, u16)], view: (u16, u16), tick: &Tick) {
         for &(x, y, number, cell) in wakes {
             let mut blend = None;
+            let party = crate::people::party(&self.saved);
             wake::Waking {
                 actors: &mut self.actors,
                 actor_cells: &mut self.actor_cells,
@@ -1576,6 +1577,7 @@ impl Arena {
                 drawn_flat_byte: &mut self.drawn_flat_byte,
                 view,
                 carried: &mut self.saved.enemies,
+                party,
                 creature_table: &self.spells.creature_table,
                 blend: &mut blend,
                 inputs: tick.inputs,

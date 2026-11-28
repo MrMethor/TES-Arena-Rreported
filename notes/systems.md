@@ -1061,7 +1061,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   against the guild's level; a potion (one of a draw of 15, `+1CA98` with DS:7109 1: the kind's price, DS:2A20, three
   quarters of it its value) or a magic item (a draw among the stock's records, built and named before the room's
   test, the record taken from the stock); failed, the store's failure and crime, the guild closed. Caught, the
-  guild's people wake as enemies: the encounters' people (`+1A553`, not ported).
+  guild's people wake as enemies (`+1A553`, "People").
 - The store's sTeal (+21606) and the tavern's Sneak into a Room (+1D5D9, after its question, DS:7379, and
   `yesno.img`'s row) roll `+16D39` against the place's level (DS:13CC, `stock_level`'s): the second and fourth
   attributes' percent over the class's number (DS:2A3E), times the player's level and one, over the level (each × 100);
@@ -1134,9 +1134,21 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   state a flat's number past the level's (DS:651C from DS:D432, `flat_base` and the INF's flats), its look FFh, flags
   | 4 (no frame step), its frame less 6; the weapon's z the two files' +8 and +2 apart plus 0Eh, its +14h their +6
   apart plus 4 (negated mirrored). The shield layer's test (flags 800h, +01C38) is let go (`jmp` to the end).
-- Not ported: the encounters' people (`+1A553`: the first made by `+14F05` with DS:2A50's class by the kind, then
-  copies), a person's critical blow and fists, the crime's second call (`+03F3B`), a cuirasses' test that depends on
-  DS:12AD's count from before (the port doesn't keep it).
+- The people a level's flats or an encounter make (`+1A553`, 2026-11-28; session `guildcaught`: the guild's people
+  woken by a theft caught): the first in a free record, a person of DS:2A50's class by the kind at the record's level
+  (the player's for a flat), its attributes raised by scale_up(level + 11) to 255 at most (`+1A5E5`) and derived, a
+  man with `player_flags` 40h, a class 23h's spell points half their most (`+1A61F`); its gold (`+24FED`: a roll of 1
+  to 100 against DS:4F0D's share by the class's 80h, neither, 20h; 1 to 50) and arms worn (`+252B3`: but for a class
+  of 3276:3CA4's 3, armour of a material, `+1955D`, DS:4F10's four pieces and DS:4F14's by the level from 5, 10, 15;
+  a weapon from the class's list, 3276:3C25, magic on a roll of 100 to 2, a kind 0 drawn again; a piece of the class's
+  list, 3276:3C71, unless the weapon takes both hands); the others copies, each its own gold. Then named and its
+  pictures (`+26C83`), the first's 400h and 800h on all eight (`+1A4AF`). `+1955D` reads a level through SI left on
+  DS:5D78's list for its four classes (quirk `person_material_level_from_list`, not reached yet).
+- A person of a casting class (+5 & 20h, `+01EFD`) seen from the player's cell casts from afar: a spell of DS:6259's
+  sixteen it can pay for (`+01FA2`: spell points at least 200 over the level and one; the cost over that), one pass in
+  22.
+- Not ported: a person's critical blow and fists, the crime's second call (`+03F3B`), a cuirasses' test that depends
+  on DS:12AD's count from before (the port doesn't keep it).
 
 ## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)
 

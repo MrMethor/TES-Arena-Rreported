@@ -300,18 +300,35 @@ impl Creatures<'_> {
             if self.cant_see(c) {
                 return;
             }
-            // +01EE2: not silenced (the record's +41Ah bit 9); an NPC of a casting class (+5 & 20h, +01EFD) not
-            // ported; a monster with spells (+01F43): seen from the player's cell (`sees_player`: `+0234B`, the
-            // actor's flags 800h), unless of race 15h while the player's record's flags have 40h; then the
-            // actor's flags | 1, and one pass in 22 (a draw) one of its spells drawn and cast (`+29E35`).
+            // +01EE2: not silenced (the record's +41Ah bit 9); a person of a casting class (+5 & 20h, +01EFD): seen
+            // from the player's cell (`sees_player`: `+0234B`, the actor's flags 800h) and a spell it can pay for
+            // (`+01FA2`), else the actor's flags without 1; then | 1, and one pass in 22 (a draw) its spell points
+            // less the cost and the spell cast (`+29E35`). A monster with spells (+01F43): seen so, unless of race
+            // 15h while the player's record's flags have 40h; then the actor's flags | 1, and one pass in 22 one of
+            // its spells drawn and cast.
             let r = &self.creatures[c];
             if r.flags2 & 0x200 != 0 {
                 return;
             }
             if !monster {
-                if r.class & 0x20 != 0 {
-                    unported("an NPC's spell from afar (ACD.EXE+01EFD, +01FA2)");
+                if r.class & 0x20 == 0 {
+                    return;
                 }
+                self.actors[i].flags &= !0x800;
+                let seen = self.sees_player(i);
+                if seen {
+                    self.actors[i].flags |= 0x800;
+                }
+                let Some((spell, cost)) = seen.then(|| self.person_spell(c)).flatten() else {
+                    self.actors[i].flags &= !1;
+                    return;
+                };
+                self.actors[i].flags |= 1;
+                if self.random.word() % 0x16 != 0 {
+                    return;
+                }
+                self.creatures[c].magic = self.creatures[c].magic.wrapping_sub(cost);
+                self.creature_casts(i, c, spell);
                 return;
             }
             if r.spells == 0 {
@@ -996,6 +1013,24 @@ impl Creatures<'_> {
             let p = &mut self.player.record;
             if disease_on(&mut self.spells.status, self.saved, p, self.random, number, self.effect).is_some() {
                 *self.interface_stale = true;
+            }
+        }
+    }
+
+    /// `+01FA2`: a casting class's spell: none with spell points under 200 over its level and one; else one of
+    /// DS:6259's sixteen drawn (`+06EEA`) until one it can pay for (its cost, +32h, over the level and one): the
+    /// spell and that.
+    fn person_spell(&mut self, c: usize) -> Option<(u8, u16)> {
+        let per = u16::from(self.creatures[c].level) + 1;
+        if self.creatures[c].magic < 200 / per {
+            return None;
+        }
+        loop {
+            let k = self.random.range(0, 0x10);
+            let spell = rrc_runtime::original::program().bytes(0x3BA00 + 0x6259 + u32::from(k), 1)[0];
+            let cost = self.spells.cost(spell) / per;
+            if self.creatures[c].magic >= cost {
+                return Some((spell, cost));
             }
         }
     }

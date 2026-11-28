@@ -45,6 +45,7 @@ impl Arena {
         let quests = self.quests();
         let view = (self.moved.x, self.moved.y);
         let mut blend = None;
+        let party = crate::people::party(&self.saved);
         Waking {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
@@ -61,6 +62,7 @@ impl Arena {
             drawn_flat_byte: &mut self.drawn_flat_byte,
             view,
             carried: &mut self.saved.enemies,
+            party,
             creature_table: &self.spells.creature_table,
             blend: &mut blend,
             inputs: tick.inputs,

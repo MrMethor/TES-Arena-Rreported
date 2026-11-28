@@ -23,8 +23,6 @@ const GUARDS_CALLED: u32 = 0x0118_3F0C;
 const CRIME_PASSES: u8 = 0x0F;
 /// The guards' call's voice (DS:1A97, `stpthief.voc`).
 const STOP_THIEF: u16 = 0x1A97;
-/// The party's portraits (DS:0FD4, nine; FFh none), which a person's portrait isn't drawn among (`+15169`).
-const PARTY: usize = 0x0FD4;
 /// The town's place (DS:0D48, the player's block's byte): 8 and 0Bh aren't a crime's.
 const TOWN_PLACE: usize = 0x0D48;
 
@@ -175,11 +173,11 @@ impl Arena {
         let name = String::from_utf8_lossy(&Arena::ds_text(voice)).into_owned();
         self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell });
         self.people_gone();
-        let party: Vec<u8> = (0..9).map(|i| self.saved.engine_byte(PARTY + i)).collect();
         let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
         let (province, location_type) = (self.location.province, self.location.kind);
         let view = (self.moved.x, self.moved.y);
         let mut blend = None;
+        let party = crate::people::party(&self.saved);
         crate::wake::Waking {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
@@ -196,6 +194,7 @@ impl Arena {
             drawn_flat_byte: &mut self.drawn_flat_byte,
             view,
             carried: &mut self.saved.enemies,
+            party,
             creature_table: &self.spells.creature_table,
             blend: &mut blend,
             inputs: tick.inputs,

@@ -371,6 +371,13 @@ fix = "the class given kept when the level is drawn"
 provenance = "agent"
 
 [[quirk]]
+name = "person_material_level_from_list"
+at = "ACD.EXE+1958D"
+what = "+1955D looks a person's class up among DS:5D78's four with SI and then reads the level at [SI+6] (DS the creature segment): for one of the four, the byte at 5D7Eh on, in the draw buffer the segment holds from 2E10h, not the record's level: its armour's chance of a better material (a roll of 100 at most ten times it) is the buffer's pixel's"
+fix = "the record's level"
+provenance = "agent"
+
+[[quirk]]
 name = "person_portrait_roll_in_map"
 at = "ACD.EXE+14F49"
 what = "a person's portrait's draw (+14F3F) runs with DS the creatures' segment, so random_word works on DS:91EE to 91F9 there, which is the level's map (8910h past the segment's start): with the word at 91F0 not 0 it reads a word through the pointer at 91EE, adds 2 to that offset and takes one from the count at 91F2, else it advances the seed at 91F6: two to four of the map's words change (map[1135] and map[1137] in a building) and the draw is none of the game's generator"

@@ -2938,3 +2938,37 @@
 {"t":1795873415,"cmd":"show","args":["ACD.EXE+2534A","--asm"],"ok":true}
 {"t":1795873415,"cmd":"show","args":["ACD.EXE+253F3","--asm"],"ok":true}
 {"t":1795878065,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match","sourced":1}
+{"t":1795878100,"cmd":"work","args":["take","actors","--question","how are a level's people made when its flats wake as people (+1A553: +14F05's record, +1A5E5's attributes, +1A61F, +24FED's gold, +252B3's arms; the copies), and named and drawn (+1A473, +25CBB)","--route","read +1A553 and its helpers against people.rs's guards; port them in wake.rs's make for a creature of 18h on; compare guildcaught at tick 29","--other","end guildcaught before the people wake and leave them noted"],"ok":true,"sourced":4}
+{"t":1795878105,"cmd":"show","args":["ACD.EXE+25337","--asm"],"ok":true}
+{"t":1795878105,"cmd":"show","args":["ACD.EXE+19097","--asm"],"ok":true}
+{"t":1795878105,"cmd":"show","args":["ACD.EXE+1955D","--asm"],"ok":true}
+{"t":1795878105,"cmd":"show","args":["ACD.EXE+25413","--asm"],"ok":true}
+{"t":1795878105,"cmd":"show","args":["ACD.EXE+253D4","--asm"],"ok":true}
+{"t":1795878105,"cmd":"show","args":["ACD.EXE+16EAE","--asm"],"ok":true}
+{"t":1795878105,"cmd":"show","args":["ACD.EXE+16EE3","--asm"],"ok":true}
+{"t":1795878123,"cmd":"show","args":["ACD.EXE+253A5","--asm"],"ok":true}
+{"t":1795878123,"cmd":"show","args":["ACD.EXE+20262","--asm"],"ok":true}
+{"t":1795878123,"cmd":"show","args":["ACD.EXE+201C9","--asm"],"ok":true}
+{"t":1795878162,"cmd":"show","args":["ACD.EXE+1A518","--asm"],"ok":true}
+{"t":1795878162,"cmd":"show","args":["ACD.EXE+1A452","--asm"],"ok":true}
+{"t":1795878168,"cmd":"show","args":["ACD.EXE+1A4AF","--asm"],"ok":true}
+{"t":1795878181,"cmd":"show","args":["ACD.EXE+1A2E3","--asm"],"ok":true}
+{"t":1795878184,"cmd":"show","args":["ACD.EXE+1A2E7","--asm"],"ok":true}
+{"t":1795878288,"cmd":"show","args":["ACD.EXE+41778","--bytes","4"],"ok":true}
+{"t":1795878288,"cmd":"show","args":["ACD.EXE+3E450","--bytes","24"],"ok":true}
+{"t":1795878288,"cmd":"peek","args":["guildcaught","--tick","29","creatures","--len","1"],"ok":false}
+{"t":1795878289,"cmd":"peek","args":["guildcaught","--tick","29","ACD.EXE+3CA96","--len","2"],"ok":true}
+{"t":1795878323,"cmd":"compare","args":["guildcaught","--transplant","1"],"ok":false}
+{"t":1795878324,"cmd":"peek","args":["guildcaught","--tick","29","ACD.EXE+6B4E5","--len","3"],"ok":true}
+{"t":1795878333,"cmd":"start","args":["guildcaught","--tick","30","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/gc30"],"ok":true}
+{"t":1795878364,"cmd":"quirk","args":["person_material_level_from_list","--at","ACD.EXE+1958D","--what","+1955D looks a person's class up among DS:5D78's four with SI and then reads the level at [SI+6] (DS the creature segment): for one of the four, the byte at 5D7Eh on, in the draw buffer the segment holds from 2E10h, not the record's level: its armour's chance of a better material (a roll of 100 at most ten times it) is the buffer's pixel's","--fix","the record's level"],"ok":true}
+{"t":1795878450,"cmd":"compare","args":["guildcaught","--transplant","1"],"ok":false,"session":"guildcaught","end":"tick 29: resting.room","sourced":2}
+{"t":1795878500,"cmd":"compare","args":["guildcaught","--transplant","1"],"ok":false,"session":"guildcaught","end":"tick 30: actors[15].flags","sourced":3}
+{"t":1795878504,"cmd":"show","args":["ACD.EXE+01EFD","--asm"],"ok":true}
+{"t":1795878507,"cmd":"show","args":["ACD.EXE+01FA2","--asm"],"ok":true}
+{"t":1795878522,"cmd":"show","args":["ACD.EXE+2A365","--asm"],"ok":true}
+{"t":1795878526,"cmd":"show","args":["ACD.EXE+41C59","--bytes","16"],"ok":true}
+{"t":1795878590,"cmd":"compare","args":["guildcaught","--transplant","1"],"ok":true,"session":"guildcaught","end":"match"}
+{"t":1795878713,"cmd":"compare","args":["guildcaught","--transplant","1"],"ok":true,"session":"guildcaught","end":"match"}
+{"t":1795884108,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795884117,"cmd":"work","args":["done","--bugs","person_material_level_from_list"],"ok":true,"session":"actors","end":"actors: 32 commands over 1 h 40 min (compare 5, code 21, sources 0, files 0, runs 3); bugs of the original met: person_material_level_from_list"}

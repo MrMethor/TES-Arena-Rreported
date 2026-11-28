@@ -4,7 +4,7 @@
 //! attributes, spell points, hit points and experience), the game's generator put back after. The crime's guards
 //! (`+03F0C`, `+14D00`) are one to three of them, their attributes, race and arms the town's.
 
-use crate::creatures::Listing;
+use crate::creatures::{ENEMIES, Listing};
 use crate::wake::Waking;
 use crate::{Arena, Creature, Item, Shown, unported};
 
@@ -258,7 +258,7 @@ impl Waking<'_> {
     /// below 7 (`+18C56`; 3 counted as 2 and 4 as 5) among DS:6997's three, else cleared. Then the names of the
     /// people's pictures, as DS:1044 holds them for `+01AF9` (the presentation's): the walk, the attack, the weapon
     /// (not for 0Ch) and the shield (with one), each `0@` and its file (`@` the side's, `+01A5C`).
-    fn people_described(&mut self, gender: u8) -> Vec<String> {
+    pub(crate) fn people_described(&mut self, gender: u8) -> Vec<String> {
         let Some(first) = self.creatures.first() else { return Vec::new() };
         let Some(class) = armour_class(first) else { return Vec::new() };
         let present = first.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
@@ -359,6 +359,171 @@ impl Waking<'_> {
             names.push(woman(crate::texts::nth_text(DS + 0x6A7A, shield - 1)));
         }
         names
+    }
+
+    /// `+1A553` (a kind from 18h but 2Ah, `+1A4CD` with `player_state` | 8): DS:0F74 and the pictures' scale (DS:0DBE)
+    /// 0 (`Kind`'s), no ambient sound; the first in the first free enemy record (`+25E2F`): a person of DS:2A50's
+    /// class by the kind at `level` (`+14F05`, 0 drawn), its attributes each raised by the level and 11 made 0-255
+    /// (`+1A5E5`: at most 255, then `record_derive`), a man with `player_flags` 40h (+1A57E), a class 23h's spell
+    /// points half their most (`+1A61F`), its gold (`+24FED`) and arms (`+252B3`); the others, to `count`, copies of
+    /// it (+1A5B7: its 41Eh bytes), each its own gold. How many, and the first's gender.
+    pub(crate) fn people_made(&mut self, creature: u8, level: u8, count: u16) -> (u16, u8) {
+        self.level.ambient_sound = -1;
+        let free = |w: &Self| {
+            (ENEMIES..ENEMIES + 8).find(|&i| w.actors[i].flags & 0x4000 != 0 && w.actors[i].flags & 0x100 == 0)
+        };
+        let Some(i) = free(self) else { return (0, 0) };
+        self.actors[i].flags |= 0x100;
+        let first = i - ENEMIES;
+        let class = byte(CLASSES + u32::from(creature.wrapping_sub(0x18)));
+        let seed = self.person_seed(Some(class), level);
+        let party = self.party;
+        let mut c = self.person_record(first, &seed, &party);
+        // +1A5E5.
+        let raise = crate::attributes::scale_up(i16::from(c.level) + 1 + 10) as u16;
+        for a in c.attributes.iter_mut() {
+            *a = (u16::from(*a) + raise).min(0xFF) as u8;
+        }
+        crate::items::derive(&mut c);
+        let gender = if self.player.flags & 0x40 != 0 { 0 } else { seed[7] };
+        if c.class == 0x23 {
+            c.magic = c.max_magic >> 1;
+        }
+        self.person_gold(&mut c);
+        self.person_armed(&mut c);
+        let mut made = 1;
+        for _ in 1..count {
+            let Some(j) = free(self) else { break };
+            self.actors[j].flags |= 0x100;
+            let mut copy = c.clone();
+            self.person_gold(&mut copy);
+            let (from, to) = (first * RECORD, (j - ENEMIES) * RECORD);
+            if let (Some(_), Some(_)) = (self.carried.get(from..from + RECORD), self.carried.get(to..to + RECORD)) {
+                self.carried.copy_within(from..from + RECORD, to);
+            }
+            if let Some(r) = self.creatures.get_mut(j - ENEMIES) {
+                *r = copy;
+            }
+            made += 1;
+        }
+        if let Some(r) = self.creatures.get_mut(first) {
+            *r = c;
+        }
+        (made, gender)
+    }
+
+    /// `+24FED`: a class with 80h (DS:4F0D's first share), 20h (its third) or neither (its second): a roll of 1 to
+    /// 100 (`+252A0`) above the share none; else 1 to 50 gold (+407h).
+    fn person_gold(&mut self, c: &mut Creature) {
+        let at = if c.class & 0x80 != 0 {
+            0
+        } else if c.class & 0x20 != 0 {
+            2
+        } else {
+            1
+        };
+        let share = u16::from(byte(DS + 0x4F0D + at));
+        c.gold = if self.random.range(1, 0x65) > share { 0 } else { self.random.range(1, 0x33) };
+    }
+
+    /// `+252B3`: its arms worn (flags | 80h, `+25413`) in its items from the first: unless its class wears none
+    /// (3276:3CA4's 3, `+19097`), armour of a material (`+1955D`: leather; a class 10h or 11h chain, and one of DS:5D78's
+    /// four the same, each one better on a roll of 100 at most the level × 10), DS:4F10's four pieces and DS:4F14's by
+    /// the level from 5, 10 and 15 (`+253F3`: a roll of 100 let go, the piece of that material, `+201C9`); a weapon
+    /// (`+2534A`: a class 0Dh's kind 11h, else one of its list's, 3276:3C25, or with none 2 to 16; magic on a roll of
+    /// 100 to 2, `+20262`, else plain, `+201F2`; a kind 0 drawn again over it); then, unless the weapon takes both hands
+    /// (DS:229E), a piece of its class's list (3276:3C71, `+253A5`).
+    fn person_armed(&mut self, c: &mut Creature) {
+        let mut at = 0usize;
+        let wear = |c: &mut Creature, at: &mut usize, mut item: [u8; 19]| {
+            item[0x0E] |= 0x80;
+            if let Some(slot) = c.items.get_mut(*at) {
+                *slot = Item::from_record(&item);
+            }
+            *at += 1;
+        };
+        let class = u32::from(c.class & 0x1F);
+        if byte(SEG_3276 + 0x3CA4 + class) != 3 {
+            let material = self.person_material(c);
+            let level = c.level;
+            let pieces = (0..4)
+                .map(|i| byte(DS + 0x4F10 + i))
+                .chain((0..3u32).take_while(|&i| u32::from(level) >= 5 * (i + 1)).map(|i| byte(DS + 0x4F14 + i)));
+            for piece in pieces.collect::<Vec<_>>() {
+                let _ = self.random.percent();
+                let _ = self.random.range(0, 3);
+                wear(c, &mut at, crate::wake::armour_piece(material, piece));
+            }
+        }
+        let weapon = loop {
+            let kind = if class == 0x0D {
+                0x11
+            } else {
+                let list = u32::from(rrc_runtime::original::program().u16s(SEG_3276 + 0x3C25 + 2 * class, 1)[0]);
+                if list == 0 {
+                    self.random.below(0x0F) + 2
+                } else {
+                    u16::from(self.listed(SEG_3276 + list).unwrap_or(0))
+                }
+            } as u8;
+            let item = if self.random.percent() <= 2 {
+                crate::making::magic_weapon(self.random, 0x14, Some(kind))
+            } else {
+                crate::wake::weapon_of_kind(kind)
+            };
+            wear(c, &mut at, item);
+            if kind != 0 || class == 0 {
+                break kind;
+            }
+            at -= 1;
+        };
+        if byte(DS + 0x229E + u32::from(weapon)) == 2 {
+            return;
+        }
+        let list = u32::from(rrc_runtime::original::program().u16s(SEG_3276 + 0x3C71 + 2 * class, 1)[0]);
+        if let Some(piece) = self.listed(SEG_3276 + list) {
+            let _ = self.random.percent();
+            let _ = self.random.range(0, 3);
+            wear(c, &mut at, crate::wake::armour_piece(0, piece));
+        }
+    }
+
+    /// `+1955D`: leather (2); a class 10h or 11h chain (1), and one of DS:5D78's four leather, either one better on a
+    /// roll of 100 at most the level × 10. For one of the four the level is read at SI + 6 with SI left on the list's
+    /// class (+1958D): the creature segment's byte at 5D7Eh on, the draw buffer's (quirk
+    /// `person_material_level_from_list`; fixed, the record's level).
+    fn person_material(&mut self, c: &Creature) -> u8 {
+        let mut material = 2u8;
+        let listed = rrc_runtime::original::program().bytes(DS + 0x5D78, 4).iter().position(|&k| k == c.class);
+        let rolls = match c.class {
+            0x10 | 0x11 => {
+                material = 1;
+                true
+            }
+            _ => listed.is_some(),
+        };
+        let mut level = c.level;
+        if !matches!(c.class, 0x10 | 0x11) && listed.is_some() && rrc_runtime::keeps("person_material_level_from_list")
+        {
+            unported(
+                "a person's armour's material by the draw buffer's byte (ACD.EXE+1958D): the record's level taken",
+            );
+            level = c.level;
+        }
+        if rolls && self.random.percent() <= u16::from(level).wrapping_mul(10) {
+            material -= 1;
+        }
+        material
+    }
+
+    /// `+253D4`: one of a list's bytes to its FFh, by a draw of how many; none for an empty one.
+    fn listed(&mut self, at: u32) -> Option<u8> {
+        let n = (0..).take_while(|&i| byte(at + i) != 0xFF).count() as u16;
+        if n == 0 {
+            return None;
+        }
+        let i = self.random.below(n);
+        Some(byte(at + u32::from(i)))
     }
 
     /// `+14E0D`: a guard's arms worn (flags | 80h, `+1530D`) in its first items: four pieces of armour (3276:6169's,
@@ -495,4 +660,9 @@ impl Arena {
             layer: Some((l.layer, side, place)),
         }
     }
+}
+
+/// The party's portraits (DS:0FD4, nine; FFh none) as the player's block carries them.
+pub(crate) fn party(saved: &crate::saves::Carried) -> [u8; 9] {
+    std::array::from_fn(|i| saved.engine_byte(0x0FD4 + i))
 }

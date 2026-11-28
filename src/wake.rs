@@ -45,6 +45,8 @@ pub struct Waking<'a> {
     pub view: (u16, u16),
     /// What's carried of the creatures' records, and what memory holds after them (`status_effects.rs`).
     pub carried: &'a mut Vec<u8>,
+    /// The party's portraits (DS:0FD4, nine; FFh none), which a person's portrait isn't drawn among (`+15169`).
+    pub party: [u8; 9],
     pub creature_table: &'a [u8],
     /// The light tables' colours a blended creature's placing filled (`+25DCE`: DS:0F74, 0F75), for the view.
     pub blend: &'a mut Option<(u8, u8)>,
@@ -111,7 +113,9 @@ impl Waking<'_> {
         if self.counts.npcs != 0 {
             return;
         }
-        self.made(creature, 1, x, y, cell);
+        // The record at DS:1296: one, the kind, the player's level (a person's).
+        let level = self.player.record.level;
+        self.made(creature, 1, level, x, y, cell);
     }
 
     /// `+1A314` with an encounter's kind (`+1A1BA`): its creatures by the player's level (`+1A387`), none that a quest
@@ -121,7 +125,7 @@ impl Waking<'_> {
         if self.player.state & 0x8000 != 0 {
             unported("the staff's piece's vision before an encounter (ACD.EXE+1F25C, DS:12AC)");
         }
-        let Some([count, creature, _class]) = self.encounter_record(kind) else {
+        let Some([count, creature, level]) = self.encounter_record(kind) else {
             return;
         };
         if crate::encounters::quest_after(quests, creature, 6, 0x30)
@@ -129,7 +133,7 @@ impl Waking<'_> {
         {
             return;
         }
-        self.made(creature, u16::from(count), 0, 0, 0);
+        self.made(creature, u16::from(count), level, 0, 0, 0);
     }
 
     /// `+1A387`: an encounter's record (segment 3276's, 3 bytes from +455E: how many, the creature, a person's
@@ -175,8 +179,9 @@ impl Waking<'_> {
     }
 
     /// `+1A314`'s end: with creatures about, only another of the first's kind (`+1A430`); `count` of `creature`
-    /// made (`+1A4CD`); the first named and its pictures loaded (`+1A452`, `+25CA0`); placed (`+25D0A`).
-    fn made(&mut self, creature: u8, count: u16, x: u16, y: u16, cell: u16) {
+    /// made (`+1A4CD`; people at `level`); the first named and its pictures loaded (`+1A452`, `+25CA0`); placed
+    /// (`+25D0A`).
+    fn made(&mut self, creature: u8, count: u16, level: u8, x: u16, y: u16, cell: u16) {
         // ACD.EXE+1A430: with creatures about, only another of the first's kind.
         if self.counts.enemies_in_use != 0 {
             let first = &self.creatures[0];
@@ -189,14 +194,25 @@ impl Waking<'_> {
                 return;
             }
         }
+        if creature >= 0x18 && creature != 0x2A {
+            let (made, gender) = self.people_made(creature, level, count);
+            if self.counts.enemies_in_use == 0 {
+                // +1A473: the people's names and flags (`+26C83`), the first's 400h and 800h on all eight records
+                // (`+1A4AF`); `+25CA0` with AL 1, their pictures.
+                let names = self.people_described(gender);
+                let flags = self.creatures.first().map_or(0, |c| c.flags & 0x0C00);
+                for c in self.creatures.iter_mut().take(8) {
+                    c.flags |= flags;
+                }
+                self.people_woken(names);
+            }
+            self.place(made, &Kind::default(), x, y, cell);
+            return;
+        }
         let (made, kind) = self.make(creature, count);
         if self.counts.enemies_in_use == 0 {
             // ACD.EXE+1A452 names it (text); ACD.EXE+25CA0 loads its images and sound, and marks the enemy
-            // actors as monsters'.
-            if creature >= 0x18 && creature != 0x2A {
-                unported("a person woken (ACD.EXE+1A473, ACD.EXE+25CBB)");
-            }
-            // Its pictures over the people's from page 34h.
+            // actors as monsters'. Its pictures over the people's from page 34h.
             self.level.people_pictures.clear();
             for actor in &mut self.actors[ENEMIES..] {
                 actor.flags |= 0x8000;
@@ -218,10 +234,6 @@ impl Waking<'_> {
         }
         let count = count.min(free);
         self.player.state &= !8;
-        if creature >= 0x18 && creature != 0x2A {
-            unported("people made (ACD.EXE+1A553)");
-            return (0, kind);
-        }
         for _ in 0..count {
             // ACD.EXE+25E2F: the first free enemy actor not taken yet.
             let Some(i) = (ENEMIES..ENEMIES + 8)

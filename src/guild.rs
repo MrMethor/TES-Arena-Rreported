@@ -998,6 +998,8 @@ impl Arena {
     /// The chance against the guild's level (DS:13CC, `+16D39`): a roll of 100 at most it steals (`+1C5B9`); else the
     /// thief failed (`theft_failed`), caught: the guild closed. Then the menu. True while it runs.
     fn guild_steal_picked(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
+        // +1C581: the answer in DS:13C8 (FFh none).
+        self.resting.room = choice.map_or(0xFF, |c| c as u8);
         let Some(magic) = choice else { return self.guild_menu_again(tick) };
         let level = self.guild.as_ref().map_or(0, |g| g.level);
         let chance = crate::clicks::skill_chance(&self.player.record, level);
