@@ -65,6 +65,10 @@ pub enum Wait {
     Offer,
     /// The deal, its row (`row_wait`).
     Deal,
+    /// The haggle's counter offer typed (the editor's waits).
+    Counter,
+    /// The keeper's counter, its row (`row_wait`).
+    CounterRow,
 }
 
 /// The guild while its screens run: the port's own, unmapped.
@@ -99,6 +103,9 @@ pub struct Guild {
     /// The haggle is a magic item's (else the potions').
     #[serde(default)]
     pub item: bool,
+    /// The haggle under way (`crate::haggle`).
+    #[serde(default)]
+    pub haggle: Option<crate::haggle::Haggle>,
 }
 
 /// The potions' list's rows' height: the interface's font's (DS:102E).
@@ -175,8 +182,8 @@ impl Wait {
         match self {
             Wait::Menu | Wait::Pick => "choice_wait",
             Wait::Potions | Wait::Items | Wait::Identify => "list_wait",
-            Wait::Count => editor.map_or("key", |r| r.wait.sync()),
-            Wait::Offer | Wait::Deal | Wait::IdentifyRow => "row_wait",
+            Wait::Count | Wait::Counter => editor.map_or("key", |r| r.wait.sync()),
+            Wait::Offer | Wait::Deal | Wait::IdentifyRow | Wait::CounterRow => "row_wait",
         }
     }
 }
@@ -289,7 +296,10 @@ impl Arena {
 
     /// The sync point of the guild's wait.
     pub(crate) fn guild_waits_at(&self) -> &'static str {
-        self.guild.as_ref().map_or("choice_wait", |g| g.wait.sync(g.editor.as_ref()))
+        self.guild.as_ref().map_or("choice_wait", |g| {
+            let haggle = g.haggle.as_ref().and_then(|h| h.editor.as_ref());
+            g.wait.sync(if g.wait == Wait::Counter { haggle } else { g.editor.as_ref() })
+        })
     }
 
     /// A tick at the guild's wait. True when it closed.
@@ -372,6 +382,32 @@ impl Arena {
                 Wait::Offer => {
                     if let Some(button) = self.row_poll(tick) {
                         return !self.guild_offer_answered(tick, button);
+                    }
+                }
+                Wait::Counter => {
+                    let Some(mut h) = self.guild.as_mut().and_then(|g| g.haggle.take()) else { return true };
+                    let (keeper, item) = self.guild_haggle_names();
+                    let step = self.counter_poll(tick, &mut h, "MUGUILD.DAT", (&keeper, &item));
+                    let new_sync = h.editor.as_ref().map_or(sync, |r| r.wait.sync());
+                    match step {
+                        None => {
+                            if let Some(g) = &mut self.guild {
+                                g.haggle = Some(h);
+                            }
+                            if new_sync != sync {
+                                sync = new_sync;
+                                polled = 0;
+                                passed = 0;
+                            }
+                        }
+                        Some(step) => return !self.guild_haggled(tick, h, step),
+                    }
+                }
+                Wait::CounterRow => {
+                    if let Some(button) = self.row_poll(tick) {
+                        let Some(mut h) = self.guild.as_mut().and_then(|g| g.haggle.take()) else { return true };
+                        let step = self.counter_answered(tick, &mut h, button);
+                        return !self.guild_haggled(tick, h, step);
                     }
                 }
                 Wait::Deal => {
@@ -575,6 +611,7 @@ impl Arena {
         // +1CE6B: the keeper's name (DS:1A4C, `+1214B`) by the province on DS:0A56's seed + 0Ch; the potion's (DS:28CD's,
         // +1C9F7 keeps it at DS:1376); the haggle with DH 2 (MUGUILD.DAT).
         let (keeper, potion) = self.potion_haggle_names();
+        self.guild_haggle_begun(false, price);
         self.offer_opened(tick, "MUGUILD.DAT", _margins[0], (&keeper, &potion), price);
         self.guild_waits(tick, Wait::Offer)
     }
@@ -763,6 +800,7 @@ impl Arena {
         // `+1CE1B`'s `+1C919`); the haggle with DH 2 (MUGUILD.DAT) by the guild's margins (+1CCCA).
         let keeper = self.guild_keeper();
         let name = crate::using::magic_item_name(&record);
+        self.guild_haggle_begun(true, price);
         self.offer_opened(tick, "MUGUILD.DAT", margin, (&keeper, &name), price);
         self.guild_waits(tick, Wait::Offer)
     }
@@ -801,44 +839,72 @@ impl Arena {
     }
 
     /// The keeper's offer answered: YES, the deal (its text's draw, the row); NO at a price not 1, a counter offer
-    /// (not ported: none); else none. True while it runs.
+    /// (`crate::haggle`); else none. True while it runs.
     fn guild_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
         // +16874: +167C8's end, the bar back (+17900).
         self.bar_back();
         match button {
-            0 => {
-                // +19F1E: the bar back (+17900), `yesno.img` (DS:132F), the deal's text (situation 1) in the bar.
-                self.bar_back();
-                self.row_picture(0x132F);
-                let draw = self.random.range(0, 3);
-                let (item, price) = self.guild.as_ref().map_or((false, 0), |g| (g.item, g.price));
-                if item {
-                    // The magic item's: the guild's own margin, the keeper's name and the item's as its first offer.
-                    let margin = self.guild.as_ref().map_or(0x44, |g| g.margins[0]);
-                    let keeper = self.guild_keeper();
-                    let row = usize::from(self.resting.room);
-                    let record = self.guild.as_ref().and_then(|g| g.items.get(row).copied()).unwrap_or([0; 11]);
-                    let name = crate::using::magic_item_name(&record);
-                    let text = crate::store::offer_text("MUGUILD.DAT", 1, margin, draw, (&keeper, &name), price);
-                    self.bar_lines(&text);
-                } else {
-                    let margin = if rrc_runtime::keeps("guild_potion_margins_fixed") {
-                        0x44
-                    } else {
-                        self.guild.as_ref().map_or(0x44, |g| g.margins[0])
-                    };
-                    let (keeper, potion) = self.potion_haggle_names();
-                    let text = crate::store::offer_text("MUGUILD.DAT", 1, margin, draw, (&keeper, &potion), price);
-                    self.bar_lines(&text);
-                }
-                self.row_opened(tick);
-                self.guild_waits(tick, Wait::Deal)
-            }
+            0 => self.guild_deal_offered(tick),
             1 if self.guild.as_ref().is_some_and(|g| g.price != 1) => {
-                unported("a counter offer typed in the haggle (ACD.EXE+19A29: +167C8 with DS:13D3 2)");
-                self.guild_menu_again(tick)
+                // +17900's wait for the buttons to be let go, before the counter offer's editor.
+                self.buttons_let_go(tick);
+                let Some(mut h) = self.guild.as_mut().and_then(|g| g.haggle.take()) else { return false };
+                let step = self.counter_asked(tick, &mut h, false);
+                self.guild_haggled(tick, h, step)
             }
             _ => self.guild_menu_again(tick),
+        }
+    }
+
+    /// The haggle's margins: a magic item's the guild's; the potions' 44h each (quirk `guild_potion_margins_fixed`;
+    /// fixed, the guild's).
+    fn guild_haggle_margins(&self, item: bool) -> [u8; 2] {
+        let own = self.guild.as_ref().map_or([0x44, 0x44], |g| g.margins);
+        if item || !rrc_runtime::keeps("guild_potion_margins_fixed") { own } else { [0x44, 0x44] }
+    }
+
+    /// The haggle's names: the keeper's and the magic item's or the potion's.
+    fn guild_haggle_names(&self) -> (Vec<u8>, Vec<u8>) {
+        if self.guild.as_ref().is_some_and(|g| g.item) {
+            let row = usize::from(self.resting.room);
+            let record = self.guild.as_ref().and_then(|g| g.items.get(row).copied()).unwrap_or([0; 11]);
+            (self.guild_keeper(), crate::using::magic_item_name(&record))
+        } else {
+            self.potion_haggle_names()
+        }
+    }
+
+    /// The deal at the guild's price (`+19F1E`, `deal_offered`). True while it runs.
+    fn guild_deal_offered(&mut self, tick: &Tick) -> bool {
+        let (item, price) = self.guild.as_ref().map_or((false, 0), |g| (g.item, g.price));
+        let margin = self.guild_haggle_margins(item)[0];
+        let (keeper, name) = self.guild_haggle_names();
+        self.deal_offered(tick, "MUGUILD.DAT", margin, (&keeper, &name), price);
+        self.guild_waits(tick, Wait::Deal)
+    }
+
+    /// `+19960`'s terms for the guild's haggle (DH 2) at its price.
+    fn guild_haggle_begun(&mut self, item: bool, price: u32) {
+        let (margins, mood) = (self.guild_haggle_margins(item), self.mood());
+        if let Some(g) = &mut self.guild {
+            g.haggle = Some(crate::haggle::Haggle::new(2, price, margins, mood));
+        }
+    }
+
+    /// Where the guild's haggle went: the editor's or the counter's wait, the deal at the price taken, or the menu.
+    /// True while it runs.
+    fn guild_haggled(&mut self, tick: &Tick, h: crate::haggle::Haggle, step: crate::haggle::Step) -> bool {
+        use crate::haggle::Step;
+        let Some(g) = &mut self.guild else { return false };
+        g.haggle = Some(h);
+        match step {
+            Step::Typing => self.guild_waits(tick, Wait::Counter),
+            Step::Row => self.guild_waits(tick, Wait::CounterRow),
+            Step::Taken(price) => {
+                g.price = u32::from(price);
+                self.guild_deal_offered(tick)
+            }
+            Step::Left => self.guild_menu_again(tick),
         }
     }
 

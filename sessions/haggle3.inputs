@@ -1,0 +1,43 @@
+# From store's tick 16 (the village's equipment store): the keeper clicked, B, W, the second row clicked twice (the
+# shortsword, 5 gold), NO, then seven offers of 1, each below the least he takes (4): insulted six times (situation 2,
+# a click each), his patience gone at the seventh (situation 3, a click: none, +19F16), E. Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown b}
+660300:{keyup b}
+662000:{keydown w}
+662300:{keyup w}
+665000:{mouse 300 37 0}
+665500:{click 300 37}
+666500:{click 300 37}
+669000:{mouse 318 133 0}
+669500:{click 318 133}
+672000:1
+673000:{keydown enter}
+673300:{keyup enter}
+675500:{click 318 133}
+678000:1
+679000:{keydown enter}
+679300:{keyup enter}
+681500:{click 318 133}
+684000:1
+685000:{keydown enter}
+685300:{keyup enter}
+687500:{click 318 133}
+690000:1
+691000:{keydown enter}
+691300:{keyup enter}
+693500:{click 318 133}
+696000:1
+697000:{keydown enter}
+697300:{keyup enter}
+699500:{click 318 133}
+702000:1
+703000:{keydown enter}
+703300:{keyup enter}
+705500:{click 318 133}
+708000:1
+709000:{keydown enter}
+709300:{keyup enter}
+711500:{click 318 133}
+714000:{keydown e}
+714300:{keyup e}

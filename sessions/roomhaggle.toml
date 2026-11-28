@@ -1,0 +1,42 @@
+description = "A room rented at the village's tavern after a counter offer (roadmap phase 5)"
+inputs = "roomhaggle.inputs"
+seconds = 695.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "cbc2a45a760ff9452475fdb35fc6c031b3fba342664fe124be6b2cbde3155c17"
+run = "19dc3b72826b63767c008f2cc4e6feef1a2bd6b951ca3ef0ff843d2620a2084d"
+ticks = 53
+clockwork = "0.1.0"
+memory = "b012ced2a0bfd403cb34844fe286d071e72d5c73d0f869768819b38a831ffba9"
+identity = "a10cc8c7603bedbc936e9ae61bdb8d413b8bb2918e82dbd0fdd4329d2e44d6cd"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

@@ -80,6 +80,10 @@ pub enum Wait {
     RoomDeal,
     /// Sneak into a Room's question (`row_wait`).
     Sneak,
+    /// The haggle's counter offer typed (the editor's waits).
+    Counter,
+    /// The keeper's counter, its row (`row_wait`).
+    CounterRow,
 }
 
 impl Wait {
@@ -87,8 +91,8 @@ impl Wait {
         match self {
             Wait::Offer | Wait::Menu | Wait::Rumor => "choice_wait",
             Wait::RoomList | Wait::DrinkList => "list_wait",
-            Wait::RoomDays => editor.map_or("key", |r| r.wait.sync()),
-            Wait::RoomOffer | Wait::RoomDeal | Wait::Sneak => "row_wait",
+            Wait::RoomDays | Wait::Counter => editor.map_or("key", |r| r.wait.sync()),
+            Wait::RoomOffer | Wait::RoomDeal | Wait::Sneak | Wait::CounterRow => "row_wait",
         }
     }
 }
@@ -129,6 +133,9 @@ pub struct Tavern {
     /// Buy drinks: the tavern's ten drinks (DS:732F, `+1D82D`), by their numbers.
     #[serde(default)]
     pub drinks: Vec<u8>,
+    /// The haggle under way (`crate::haggle`).
+    #[serde(default)]
+    pub haggle: Option<crate::haggle::Haggle>,
 }
 
 /// A tavern's room as the player has it: DS:12BC (its file read), DS:12BE (rented now), DS:12BD the days, DS:1019 its
@@ -379,7 +386,10 @@ impl Arena {
 
     /// The sync point of the tavern's wait.
     pub(crate) fn tavern_waits_at(&self) -> &'static str {
-        self.tavern.as_ref().map_or("choice_wait", |t| t.wait.sync(t.editor.as_ref()))
+        self.tavern.as_ref().map_or("choice_wait", |t| {
+            let haggle = t.haggle.as_ref().and_then(|h| h.editor.as_ref());
+            t.wait.sync(if t.wait == Wait::Counter { haggle } else { t.editor.as_ref() })
+        })
     }
 
     /// A tick at the tavern's wait. True when it closed.
@@ -464,6 +474,32 @@ impl Arena {
                 Wait::Sneak => {
                     if let Some(button) = self.row_poll(tick) {
                         return !self.sneak_answered(tick, button);
+                    }
+                }
+                Wait::Counter => {
+                    let Some(mut h) = self.tavern.as_mut().and_then(|t| t.haggle.take()) else { return true };
+                    let (keeper, room) = self.room_haggle_names();
+                    let step = self.counter_poll(tick, &mut h, "TAVERN.DAT", (&keeper, &room));
+                    let new_sync = h.editor.as_ref().map_or(sync, |r| r.wait.sync());
+                    match step {
+                        None => {
+                            if let Some(t) = &mut self.tavern {
+                                t.haggle = Some(h);
+                            }
+                            if new_sync != sync {
+                                sync = new_sync;
+                                polled = 0;
+                                passed = 0;
+                            }
+                        }
+                        Some(step) => return !self.tavern_haggled(tick, h, step),
+                    }
+                }
+                Wait::CounterRow => {
+                    if let Some(button) = self.row_poll(tick) {
+                        let Some(mut h) = self.tavern.as_mut().and_then(|t| t.haggle.take()) else { return true };
+                        let step = self.counter_answered(tick, &mut h, button);
+                        return !self.tavern_haggled(tick, h, step);
                     }
                 }
                 Wait::Offer => {
@@ -856,37 +892,60 @@ impl Arena {
         // +1DA8E: the haggle with DH 3 (TAVERN.DAT) by the tavern's margins (DS:13CA), its names.
         let margin = self.tavern.as_ref().map_or(0x44, |t| t.margins[0]);
         let (keeper, room) = self.room_haggle_names();
+        let mood = self.mood();
+        if let Some(t) = &mut self.tavern {
+            t.haggle = Some(crate::haggle::Haggle::new(3, price, t.margins, mood));
+        }
         self.offer_opened(tick, "TAVERN.DAT", margin, (&keeper, &room), price);
         !self.tavern_poll(tick, Wait::RoomOffer, true)
     }
 
     /// The keeper's offer answered: YES, the deal (its text's draw, the row); NO at a price not 1, a counter offer
-    /// (not ported: none); else none. True while it runs.
+    /// (`crate::haggle`); else none. True while it runs.
     fn room_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
         // +16874: +167C8's end, the bar back (+17900).
         self.bar_back();
         match button {
-            0 => {
-                // +19F1E: the bar back (+17900), `yesno.img` (DS:132F), the deal's text (situation 1) in the bar.
-                self.bar_back();
-                self.row_picture(0x132F);
-                let draw = self.random.range(0, 3);
-                let (margin, price) = self.tavern.as_ref().map_or((0x44, 0), |t| (t.margins[0], t.price));
-                let (keeper, room) = self.room_haggle_names();
-                let text = crate::store::offer_text("TAVERN.DAT", 1, margin, draw, (&keeper, &room), price);
-                self.bar_lines(&text);
-                self.row_opened(tick);
-                if let Some(t) = &mut self.tavern {
-                    t.wait = Wait::RoomDeal;
-                }
-                !self.tavern_poll(tick, Wait::RoomDeal, true)
-            }
+            0 => self.room_deal_offered(tick),
             1 if self.tavern.as_ref().is_some_and(|t| t.price != 1) => {
-                unported("a counter offer typed in the haggle (ACD.EXE+19A29: +167C8 with DS:13D3 2)");
-                self.tavern_menu_again(tick)
+                // +17900's wait for the buttons to be let go, before the counter offer's editor.
+                self.buttons_let_go(tick);
+                let Some(mut h) = self.tavern.as_mut().and_then(|t| t.haggle.take()) else { return false };
+                let step = self.counter_asked(tick, &mut h, false);
+                self.tavern_haggled(tick, h, step)
             }
             _ => self.tavern_menu_again(tick),
         }
+    }
+
+    /// The room's deal at the tavern's price (`+19F1E`, `deal_offered`). True while it runs.
+    fn room_deal_offered(&mut self, tick: &Tick) -> bool {
+        let (margin, price) = self.tavern.as_ref().map_or((0x44, 0), |t| (t.margins[0], t.price));
+        let (keeper, room) = self.room_haggle_names();
+        self.deal_offered(tick, "TAVERN.DAT", margin, (&keeper, &room), price);
+        if let Some(t) = &mut self.tavern {
+            t.wait = Wait::RoomDeal;
+        }
+        !self.tavern_poll(tick, Wait::RoomDeal, true)
+    }
+
+    /// Where the room's haggle went: the editor's or the counter's wait, the deal at the price taken, or the menu.
+    /// True while it runs.
+    fn tavern_haggled(&mut self, tick: &Tick, h: crate::haggle::Haggle, step: crate::haggle::Step) -> bool {
+        use crate::haggle::Step;
+        let Some(t) = &mut self.tavern else { return false };
+        t.haggle = Some(h);
+        let wait = match step {
+            Step::Typing => Wait::Counter,
+            Step::Row => Wait::CounterRow,
+            Step::Taken(price) => {
+                t.price = u32::from(price);
+                return self.room_deal_offered(tick);
+            }
+            Step::Left => return self.tavern_menu_again(tick),
+        };
+        t.wait = wait;
+        !self.tavern_poll(tick, wait, true)
     }
 
     /// The deal answered: YES, the gold (too little, DS:198C in the bar, none); paid, DS:12BE 1, the room's end (the

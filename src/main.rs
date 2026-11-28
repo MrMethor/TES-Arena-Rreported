@@ -80,6 +80,7 @@ mod tavern;
 mod temple;
 mod theft;
 mod guild;
+mod haggle;
 mod quest;
 mod snow;
 mod talk;

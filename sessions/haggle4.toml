@@ -1,0 +1,16 @@
+description = "A counter offer past 65535 weighed as its low word in the village's equipment store (roadmap phase 5)"
+inputs = "haggle4.inputs"
+seconds = 683.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "8eea98d53386c28445862195456f279ebf2ced041cf0163013763b4c91afbcee"
+run = "a20c76dbbceeca8a89cae7519a366f9f4a906f1b82fcf88a9c798174f3d047ba"
+ticks = 44
+clockwork = "0.1.0"
+memory = "05eb09995731ad677781270ff8bd0a30847d2ce9cd35134f0ecbd9d73d567200"
+identity = "151d1e0fe095fe655a1533c894f1e37427f7044bdd1220a4b05743c6c1da504e"

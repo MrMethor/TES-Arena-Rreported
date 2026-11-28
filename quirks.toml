@@ -252,6 +252,14 @@ shown = "guild tick 56: the files (GL32.64)"
 provenance = "agent"
 
 [[quirk]]
+name = "haggle_offer_low_word"
+at = "ACD.EXE+19A85"
+what = "a counter offer typed (six digits, +052F2's dword) is kept as its low word (mov [65AFh],ax): an offer past 65535 is weighed as what is left of it, so 70000 is 4464"
+fix = "the offer held at FFFFh"
+shown = "haggle4 tick 33: player.record.items[1].condition"
+provenance = "agent"
+
+[[quirk]]
 name = "item_level_table_overrun"
 at = "ACD.EXE+2A4F2"
 what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 reads on"

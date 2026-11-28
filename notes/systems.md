@@ -1025,6 +1025,35 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:198C in the bar, +16671), then the weight (+212A1, +166D9): fixed with the repair (no session reaches either).
 
 
+## The haggle (2026-11-28; roadmap phase 5, `src/haggle.rs`; sessions `haggle`, `haggle2`, `haggle3`, `haggle4`, `potionhaggle`, `roomhaggle`, `sellhaggle` match whole)
+
+- `+19960` (DH the kind: 1 the store buying, 2 the guild, 3 the tavern's room, 4 the store selling; 5 and 6 others,
+  not ported) sets its terms as it begins: the price (past 65000 halved, not ported), the margins (DS:13CA, DS:13CB:
+  the caller's; the guild's potions 44h each, quirk `guild_potion_margins_fixed`), the player's mood (DS:65AA: the
+  personality's percent, `+17447` of DS:01D3, at every caller), the patience (DS:65B1: 8 less the margin over 52), the
+  least the keeper takes (DS:65AD: the price less a 256th of it times ((100h less the margin) / 2 + 19h + the mood / 2)
+  / 2, a word; selling, or a share past 7FFFh, the price more by it: the most he gives), how he meets an offer (DS:65B2:
+  (the second margin less 80h) / 2, signed).
+- NO to an offer (at a price not 1) asks the player's (+19A29: DS:65A2 the round, one more; "Enter counter offer :"
+  in the bar, DS:65CA; the editor, 6 characters at DS:6599, on the line after it). Nothing typed leaves; a text not
+  all digits asks again (DS:6599 emptied again, the round kept); the number (`+052F2`, a dword) is kept as its low
+  word (DS:65AF; quirk `haggle_offer_low_word`), the first round's in DS:65B4 and DS:65B6 too.
+- Buying (+19AED): an offer at or past his price is taken at it; below his least an insult; else (the offer less the
+  least) × 256 over (the price less the least), less the margin's lead over 80h, more the mood's: none or less, his
+  counter; from 100h taken; else a roll of 256 (`+16EE7`) at most it takes it. Selling (+19A95): an ask at or below
+  his price is taken; past the first ask or his most an insult; else his counter (the chance it weighs is never above
+  0: `and ax,ax; jae` jumps over it anyway, which changes nothing).
+- His counter (+19B6F): the mean of his price and the offer (17 bits), and half of it times his way over 128. Buying:
+  the mean past his least, else the mean and that product, at or below the offer, takes the mean; else his price the
+  mean, at least the first offer. Selling: the mean (the mean less one when that is the ask), at most the first ask.
+  Each counter costs a patience; gone, he gives up. Then DS:0FE6 | 1 (the player's block) and his text (situation 4)
+  over his row: YES takes his price, NO asks again (another round), CANCEL leaves; at a price of 1 the row is
+  `yesno.img` and NO leaves.
+- An insult (+19BEC): a patience less; gone, he gives up (situation 3); else situation 2; each a click (`+167C8` with
+  DS:13D3 0), `negotbut.img` again. The texts: the kind's file, situation × 15 + 3 × the margin's band + a draw of 3
+  (`store::offer_text`), `%mm` his price now (DS:65A3, kept in DS:65B8).
+- A price taken opens the deal (+19F1E: the bar back, `yesno.img`, situation 1) at it; the caller's deal pays it.
+
 ## Theft and the crime (2026-11-27; roadmap phase 5, `src/theft.rs`, `src/tavern.rs`; sessions `steal`, `stealok`, `stealaway`, `sneak`, `sneakin` match whole)
 
 - The store's sTeal (+21606) and the tavern's Sneak into a Room (+1D5D9, after its question, DS:7379, and

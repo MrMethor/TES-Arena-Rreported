@@ -1,0 +1,24 @@
+# From guildin's end (tick 81: inside the village's mages' guild): the keeper clicked, B, P, Enter on the first potion,
+# 1 and Enter (25 gold), NO to the offer (+19A29: the potions' haggle at the margins 44h), 20 and Enter (weighed against
+# the least, 19), YES to what the keeper answers, YES to the deal, E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown b}
+662300:{keyup b}
+664000:{keydown p}
+664300:{keyup p}
+666000:{keydown enter}
+666300:{keyup enter}
+668000:1
+669000:{keydown enter}
+669300:{keyup enter}
+672000:{mouse 318 133 0}
+672500:{click 318 133}
+675000:20
+676000:{keydown enter}
+676300:{keyup enter}
+679000:{mouse 224 133 0}
+679500:{click 224 133}
+682000:{mouse 224 133 0}
+682500:{click 224 133}
+685000:e

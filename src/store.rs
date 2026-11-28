@@ -67,6 +67,10 @@ pub enum Wait {
     RepairCounter,
     /// The gold or the days typed (the editor's waits).
     RepairTyped,
+    /// The haggle's counter offer typed (the editor's waits).
+    Counter,
+    /// The keeper's counter, its row (`row_wait`).
+    CounterRow,
 }
 
 impl Wait {
@@ -74,8 +78,8 @@ impl Wait {
         match self {
             Wait::Menu | Wait::BuyOptions => "choice_wait",
             Wait::List | Wait::RepairJobs | Wait::RepairItems | Wait::RepairCounter => "list_wait",
-            Wait::Offer | Wait::Deal | Wait::RepairWhich | Wait::RepairTerms => "row_wait",
-            Wait::RepairTyped => "key",
+            Wait::Offer | Wait::Deal | Wait::RepairWhich | Wait::RepairTerms | Wait::CounterRow => "row_wait",
+            Wait::RepairTyped | Wait::Counter => "key",
         }
     }
 }
@@ -83,9 +87,10 @@ impl Wait {
 impl Store {
     /// The sync point of its wait: the editor's own while one runs.
     fn sync(&self) -> &'static str {
-        match (self.wait, &self.repair.editor) {
-            (Wait::RepairTyped, Some(r)) => r.wait.sync(),
-            (wait, _) => wait.sync(),
+        let haggle = self.haggle.as_ref().and_then(|h| h.editor.as_ref());
+        match (self.wait, &self.repair.editor, haggle) {
+            (Wait::RepairTyped, Some(r), _) | (Wait::Counter, _, Some(r)) => r.wait.sync(),
+            (wait, _, _) => wait.sync(),
         }
     }
 }
@@ -139,6 +144,9 @@ pub struct Store {
     /// Repair's terms and its editor (`crate::repair`).
     #[serde(default)]
     pub repair: crate::repair::Repair,
+    /// The haggle under way (`crate::haggle`).
+    #[serde(default)]
+    pub haggle: Option<crate::haggle::Haggle>,
 }
 
 /// The stock's file names (`+214E2`, DS:8B09 and DS:8B18): the seed in decimal, its first two characters `eq` (the
@@ -495,7 +503,7 @@ impl Arena {
     /// The store's screens from their wait on (as the rest's camp box): reached in the pass (`arrived`), a wait is
     /// the next tick if the hit counts; else polled, and on. True when the store closed.
     fn store_menu_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
-        let (mut polled, mut passed) = ([0u64; 11], [0u64; 11]);
+        let (mut polled, mut passed) = ([0u64; 13], [0u64; 13]);
         let mut sync = self.store_waits_at();
         loop {
             let Some(wait) = self.store.as_ref().map(|s| s.wait) else { return true };
@@ -544,11 +552,16 @@ impl Arena {
                     Some(row) => self.repair_countered(tick, row),
                 },
                 Wait::RepairTyped => self.repair_typed_poll(tick),
+                Wait::Counter => self.store_counter_poll(tick),
+                Wait::CounterRow => match self.row_poll(tick) {
+                    None => Polled::Again,
+                    Some(button) => self.store_counter_answered(tick, button),
+                },
             };
             // An editor's wait changes its sync point as it goes (the key's, the release's): its polls counted anew.
             let now = self.store_waits_at();
             let still = self.store.as_ref().is_some_and(|s| s.wait == wait);
-            if wait == Wait::RepairTyped && still && now != sync {
+            if matches!(wait, Wait::RepairTyped | Wait::Counter) && still && now != sync {
                 polled[w] = 0;
                 passed[w] = 0;
             }
@@ -770,6 +783,7 @@ impl Arena {
         let margin = s.margins[0];
         // +1233C: the haggle with DH 4 (SELLING.DAT), the keeper's name as buying's (DS:1A4C), the item's (+20F34).
         let (keeper, item) = self.haggle_names();
+        self.haggle_begun(4, value);
         self.offer_opened(tick, "SELLING.DAT", margin, (&keeper, &item), value);
         Polled::To(Wait::Offer)
     }
@@ -959,36 +973,106 @@ impl Arena {
         let margin = s.margins[0];
         // +21206: the haggle with DH 1 (EQUIP.DAT).
         let (keeper, item) = self.haggle_names();
+        self.haggle_begun(1, price);
         self.offer_opened(tick, "EQUIP.DAT", margin, (&keeper, &item), price);
         Polled::To(Wait::Offer)
     }
 
     /// The keeper's offer answered (`+19ECC`): YES takes it (`+19C89`), then the deal (`+19F1E`: its text, a draw,
-    /// the row); NO at a price of 1 or CANCEL, none (`+19BFB`); NO otherwise a counter offer (not ported: none).
+    /// the row); NO at a price of 1 or CANCEL, none (`+19BFB`); NO otherwise a counter offer (`crate::haggle`).
     fn offer_answered(&mut self, tick: &Tick, button: u16) -> Polled {
         // +16874: +167C8's end, the bar back (+17900).
         self.bar_back();
         match button {
-            0 => {
-                // +19F1E: the bar back (+17900), `yesno.img` (DS:132F), the deal's text (situation 1) in the bar.
-                self.bar_back();
-                self.row_picture(0x132F);
-                let draw = self.random.range(0, 3);
-                let Some(s) = &self.store else { return Polled::Closed };
-                let (margin, price, selling) = (s.margins[0], s.price, s.selling);
-                let (keeper, item) = self.haggle_names();
-                let file = if selling { "SELLING.DAT" } else { "EQUIP.DAT" };
-                let text = offer_text(file, 1, margin, draw, (&keeper, &item), price);
-                self.bar_lines(&text);
-                self.row_opened(tick);
-                Polled::To(Wait::Deal)
-            }
+            0 => self.store_deal_offered(tick),
             1 if self.store.as_ref().is_some_and(|s| s.price != 1) => {
-                unported("a counter offer typed in the haggle (ACD.EXE+19A29: +167C8 with DS:13D3 2)");
-                self.menu_again(tick)
+                // +17900's wait for the buttons to be let go, before the counter offer's editor.
+                self.buttons_let_go(tick);
+                let Some(mut h) = self.store.as_mut().and_then(|s| s.haggle.take()) else { return Polled::Closed };
+                let step = self.counter_asked(tick, &mut h, false);
+                self.store_haggled(tick, h, step)
             }
             _ => self.menu_again(tick),
         }
+    }
+
+    /// `+19F1E`: the bar back (+17900), `yesno.img` (DS:132F), the deal's text (situation 1, a draw of 3) at the price
+    /// in the bar and its row.
+    pub(crate) fn deal_offered(&mut self, tick: &Tick, file: &str, margin: u8, names: (&[u8], &[u8]), price: u32) {
+        self.bar_back();
+        self.row_picture(0x132F);
+        let draw = self.random.range(0, 3);
+        let text = offer_text(file, 1, margin, draw, names, price);
+        self.bar_lines(&text);
+        self.row_opened(tick);
+    }
+
+    /// `+19960`'s terms for the store's haggle of `kind` (1 buying, 4 selling) at `price`, by its margins and the
+    /// player's mood (the personality's percent, `+17447`).
+    fn haggle_begun(&mut self, kind: u8, price: u32) {
+        let mood = self.mood();
+        if let Some(s) = &mut self.store {
+            s.haggle = Some(crate::haggle::Haggle::new(kind, price, s.margins, mood));
+        }
+    }
+
+    /// The player's mood in a haggle (`+17447` of the personality, DS:01D3: its low byte).
+    pub(crate) fn mood(&self) -> u8 {
+        crate::items::percent(i16::from(self.player.record.attributes[6])) as u8
+    }
+
+    /// The store's haggle's file: buying `EQUIP.DAT`, selling `SELLING.DAT`.
+    fn store_haggle_file(&self) -> &'static str {
+        if self.store.as_ref().is_some_and(|s| s.selling) { "SELLING.DAT" } else { "EQUIP.DAT" }
+    }
+
+    /// The store's deal at its price (`deal_offered`).
+    fn store_deal_offered(&mut self, tick: &Tick) -> Polled {
+        let Some(s) = &self.store else { return Polled::Closed };
+        let (margin, price) = (s.margins[0], s.price);
+        let (keeper, item) = self.haggle_names();
+        let file = self.store_haggle_file();
+        self.deal_offered(tick, file, margin, (&keeper, &item), price);
+        Polled::To(Wait::Deal)
+    }
+
+    /// Where the store's haggle went: the editor's or the counter's wait, the deal at the price taken, or the menu.
+    fn store_haggled(&mut self, tick: &Tick, h: crate::haggle::Haggle, step: crate::haggle::Step) -> Polled {
+        use crate::haggle::Step;
+        let Some(s) = &mut self.store else { return Polled::Closed };
+        s.haggle = Some(h);
+        match step {
+            Step::Typing => Polled::To(Wait::Counter),
+            Step::Row => Polled::To(Wait::CounterRow),
+            Step::Taken(price) => {
+                s.price = u32::from(price);
+                self.store_deal_offered(tick)
+            }
+            Step::Left => self.menu_again(tick),
+        }
+    }
+
+    /// One poll of the counter offer's editor.
+    fn store_counter_poll(&mut self, tick: &Tick) -> Polled {
+        let Some(mut h) = self.store.as_mut().and_then(|s| s.haggle.take()) else { return Polled::Closed };
+        let (keeper, item) = self.haggle_names();
+        let file = self.store_haggle_file();
+        match self.counter_poll(tick, &mut h, file, (&keeper, &item)) {
+            None => {
+                if let Some(s) = &mut self.store {
+                    s.haggle = Some(h);
+                }
+                Polled::Again
+            }
+            Some(step) => self.store_haggled(tick, h, step),
+        }
+    }
+
+    /// The keeper's counter answered.
+    fn store_counter_answered(&mut self, tick: &Tick, button: u16) -> Polled {
+        let Some(mut h) = self.store.as_mut().and_then(|s| s.haggle.take()) else { return Polled::Closed };
+        let step = self.counter_answered(tick, &mut h, button);
+        self.store_haggled(tick, h, step)
     }
 
     /// The deal answered: YES, the gold (DS:05C2) checked (`+21251`: too little, DS:198C in the bar, none), the item

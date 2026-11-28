@@ -1,0 +1,25 @@
+# From tavern's end (tick 70: inside the village's tavern), the player before the keeper: a click on him, his word
+# answered, the job refused (N) and its word answered; G (Get a room), Enter on the first, 1 day (10 gold), NO to the
+# keeper's offer (+19A29: the haggle with DH 3), 8 and Enter, YES to what the keeper answers, YES to the deal, E.
+# Roadmap phase 5.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:n
+666000:{click 320 90}
+669000:g
+672000:{keydown enter}
+672300:{keyup enter}
+675000:1
+676000:{keydown enter}
+676300:{keyup enter}
+679000:{mouse 318 133 0}
+679500:{click 318 133}
+682000:8
+683000:{keydown enter}
+683300:{keyup enter}
+686000:{mouse 224 133 0}
+686500:{click 224 133}
+689000:{mouse 224 133 0}
+689500:{click 224 133}
+692000:e

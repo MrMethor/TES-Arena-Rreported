@@ -153,9 +153,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   seeds set by scenario edits to choose the rolls); three bugs registered (`theft_escape_by_box_register`, shown by
   two; `steal_magic_stays_in_stock`, which wants a store of level 7 or more; `sneak_room_hours_from_end`, shown);
   `repairedit` shows `editor_insert_keeps_zero`. 78 registered, 49 shown.
-- Next: the haggle's counter offers (`+19A29`, drafted from the asm in this session: the patience, the least, the
-  share of the way, the keeper's mean and its rows; the store, the guild and the tavern each reach it on NO); the guards
-  of the crime (`+14D00`, `+14F05`); then the work list's two (`rrc work`: the digital driver `+2FD54`, the provinces'
+- Then the haggle's counter offers (`src/haggle.rs`, `notes/systems.md` "The haggle"): the store's buying and
+  selling, the guild's potions and magic items, the tavern's room; seven sessions (`haggle` to `haggle4`,
+  `potionhaggle`, `roomhaggle`, `sellhaggle`; 137 in the scope), all matching whole; `haggle_offer_low_word`
+  registered and shown (79 registered, 50 shown).
+- Next: the guards of the crime (`+14D00`, `+14F05`: human creatures); then the work list's two (`rrc work`: the digital driver `+2FD54`, the provinces'
   map scrolled in `+17498`), the guild's Spellmaker `+1C14D` and its spells bought `+1CB2A`, a job's artifact at the
   smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

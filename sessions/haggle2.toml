@@ -1,0 +1,16 @@
+description = "A weapon bought in the village's equipment store after the keeper's counter refused once (roadmap phase 5)"
+inputs = "haggle2.inputs"
+seconds = 689.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "6f5e5c76e267b1a007c389a3d33684d2eb3c39ca73e0e8e1c901a44175f6b29a"
+run = "84b1b8e065164b0cdf81ca149177050fd85efb6c96c6d695917dc56079c08ea0"
+ticks = 42
+clockwork = "0.1.0"
+memory = "8b4a7fdb476af768c3faedff29f8178a4313f8ff7b05b40c95cb9bc49dbc61ba"
+identity = "84508babbd51aa3a9226365cc2d5963c79ec5a03b099e2eede835286e88bf900"

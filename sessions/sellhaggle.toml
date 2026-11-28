@@ -1,0 +1,22 @@
+description = "A shortsword sold in the village's equipment store after a counter ask (roadmap phase 5)"
+inputs = "sellhaggle.inputs"
+seconds = 682.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "e5dc62ff0ad6098d46ec88f2dd0c35860edd04c32bc921b3c439f7e3ef35581e"
+run = "fe32f3a7232cdbc95d3820c5f0001e8180d0f81197139d033d8c09f21622aae6"
+ticks = 35
+clockwork = "0.1.0"
+memory = "9007d0104a6d66fcb9e7a93106da9972f348970b5ef9cdf6582660a664b808de"
+identity = "d5adbd5f2c85ecb898a6f9eb3aff05a881dc7f9392a0da091ecea50a37d31e6c"
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].price"
+note = "a scenario: the shortsword worth 200"
+value = 200

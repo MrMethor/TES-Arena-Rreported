@@ -2353,3 +2353,100 @@
 {"t":1795823540,"cmd":"suspects","args":["stealaway"],"ok":true}
 {"t":1795823561,"cmd":"suspects","args":["sneak"],"ok":true}
 {"t":1795823581,"cmd":"suspects","args":["sneakin"],"ok":true}
+{"t":1795823687,"cmd":"quirk","args":["haggle_offer_low_word","--at","ACD.EXE+19A85","--what","a counter offer typed (six digits, +052F2's dword) is kept as its low word (mov [65AFh],ax): an offer past 65535 is weighed as what is left of it, so 70000 is 4464","--fix","the offer held at FFFFh"],"ok":true}
+{"t":1795823687,"cmd":"quirk","args":["haggle_sell_chance_skipped","--at","ACD.EXE+19B30","--what","selling, the keeper weighs an ask between his offer and his most as buying weighs an offer (+19AB7), then tests it with and ax,ax; jae, which always jumps (and clears the carry): the chance to take the ask is never rolled, he always counters with the mean","--fix","the chance taken as buying's: none or less counters, from 100h takes the ask, else a roll of 256 at most it takes it"],"ok":true}
+{"t":1795823697,"cmd":"frame","args":["buy","--tick","6","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/buy6.png"],"ok":true}
+{"t":1795823702,"cmd":"frame","args":["buy","--tick","9","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/buy9.png"],"ok":true}
+{"t":1795823710,"cmd":"peek","args":["buy","--tick","14","player_gold"],"ok":true}
+{"t":1795823711,"cmd":"peek","args":["buy","--tick","1","player_gold"],"ok":true}
+{"t":1795823723,"cmd":"session","args":["add","haggle","--seconds","676","--from","store","--tick","16","--inputs","sessions/haggle.inputs"],"ok":true}
+{"t":1795823729,"cmd":"record","args":["haggle"],"ok":true}
+{"t":1795823729,"cmd":"trace","args":["haggle"],"ok":true}
+{"t":1795823729,"cmd":"trace","args":["haggle"],"ok":true}
+{"t":1795823729,"cmd":"frame","args":["haggle","--tick","10","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-10.png"],"ok":true}
+{"t":1795823729,"cmd":"frame","args":["haggle","--tick","12","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-12.png"],"ok":true}
+{"t":1795823729,"cmd":"frame","args":["haggle","--tick","14","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-14.png"],"ok":true}
+{"t":1795823729,"cmd":"frame","args":["haggle","--tick","16","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-16.png"],"ok":true}
+{"t":1795823729,"cmd":"frame","args":["haggle","--tick","18","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-18.png"],"ok":true}
+{"t":1795823729,"cmd":"frame","args":["haggle","--tick","20","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-20.png"],"ok":true}
+{"t":1795823739,"cmd":"session","args":["set","haggle","--seconds","680"],"ok":true}
+{"t":1795823746,"cmd":"record","args":["haggle"],"ok":true}
+{"t":1795823746,"cmd":"trace","args":["haggle"],"ok":true}
+{"t":1795823781,"cmd":"compare","args":["haggle","--transplant","1"],"ok":false,"session":"haggle","end":"tick 16: movement.buttons","sourced":1}
+{"t":1795823781,"cmd":"frame","args":["haggle","--tick","21","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-21.png"],"ok":false}
+{"t":1795823781,"cmd":"frame","args":["haggle","--tick","22","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-22.png"],"ok":false}
+{"t":1795823781,"cmd":"frame","args":["haggle","--tick","23","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-23.png"],"ok":false}
+{"t":1795823781,"cmd":"frame","args":["haggle","--tick","24","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-24.png"],"ok":false}
+{"t":1795823818,"cmd":"session","args":["set","haggle","--seconds","682"],"ok":true}
+{"t":1795823827,"cmd":"record","args":["haggle"],"ok":true}
+{"t":1795823827,"cmd":"trace","args":["haggle"],"ok":true}
+{"t":1795823836,"cmd":"compare","args":["haggle","--transplant","1"],"ok":true,"session":"haggle","end":"match"}
+{"t":1795823840,"cmd":"frame","args":["haggle","--tick","21","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hg-21.png"],"ok":true}
+{"t":1795823849,"cmd":"compare","args":["haggle","--transplant","1"],"ok":true,"session":"haggle","end":"match"}
+{"t":1795823863,"cmd":"session","args":["set","haggle","--seconds","689","--description","A weapon bought in the village's equipment store after a counter offer refused and one taken (roadmap phase 5)"],"ok":true}
+{"t":1795823874,"cmd":"record","args":["haggle"],"ok":true}
+{"t":1795823889,"cmd":"compare","args":["haggle","--transplant","1"],"ok":true,"session":"haggle","end":"match"}
+{"t":1795823889,"cmd":"trace","args":["haggle"],"ok":true}
+{"t":1795823892,"cmd":"peek","args":["haggle","--tick","40","player_gold"],"ok":true}
+{"t":1795823914,"cmd":"session","args":["add","haggle2","--seconds","689","--from","store","--tick","16","--inputs","sessions/haggle2.inputs"],"ok":true}
+{"t":1795823914,"cmd":"session","args":["set","haggle2","--description","A weapon bought in the village's equipment store after the keeper's counter refused once (roadmap phase 5)"],"ok":true}
+{"t":1795823914,"cmd":"session","args":["add","haggle3","--seconds","717","--from","store","--tick","16","--inputs","sessions/haggle3.inputs"],"ok":true}
+{"t":1795823914,"cmd":"session","args":["set","haggle3","--description","The equipment store's keeper insulted till he gives up the haggle (roadmap phase 5)"],"ok":true}
+{"t":1795823925,"cmd":"record","args":["haggle2"],"ok":true}
+{"t":1795823941,"cmd":"compare","args":["haggle2","--transplant","1"],"ok":true,"session":"haggle2","end":"match"}
+{"t":1795823964,"cmd":"record","args":["haggle3"],"ok":true}
+{"t":1795824006,"cmd":"compare","args":["haggle3","--transplant","1"],"ok":true,"session":"haggle3","end":"match"}
+{"t":1795824012,"cmd":"peek","args":["haggle2","--tick","42","player_gold"],"ok":true}
+{"t":1795824013,"cmd":"peek","args":["haggle3","--tick","62","player_gold"],"ok":true}
+{"t":1795824033,"cmd":"compare","args":["haggle","--transplant","1","--fix","haggle_offer_low_word"],"ok":true}
+{"t":1795824041,"cmd":"session","args":["add","haggle4","--seconds","683","--from","store","--tick","16","--inputs","sessions/haggle4.inputs"],"ok":true}
+{"t":1795824041,"cmd":"session","args":["set","haggle4","--description","A counter offer past 65535 weighed as its low word in the village's equipment store (roadmap phase 5)"],"ok":true}
+{"t":1795824050,"cmd":"record","args":["haggle4"],"ok":true}
+{"t":1795824058,"cmd":"compare","args":["haggle4","--transplant","1"],"ok":true,"session":"haggle4","end":"match"}
+{"t":1795824068,"cmd":"compare","args":["haggle4","--transplant","1","--fix","haggle_offer_low_word"],"ok":false,"sourced":3}
+{"t":1795824068,"cmd":"trace","args":["haggle4"],"ok":true}
+{"t":1795824068,"cmd":"peek","args":["haggle4","--tick","44","player_gold"],"ok":true}
+{"t":1795824220,"cmd":"peek","args":["potion","--tick","1","player_gold"],"ok":true}
+{"t":1795824221,"cmd":"peek","args":["potion","--tick","67","player_gold"],"ok":true}
+{"t":1795824249,"cmd":"record","args":["potionhaggle"],"ok":true}
+{"t":1795824261,"cmd":"compare","args":["potionhaggle","--transplant","1"],"ok":true,"session":"potionhaggle","end":"match"}
+{"t":1795824261,"cmd":"trace","args":["potionhaggle"],"ok":true}
+{"t":1795824263,"cmd":"peek","args":["potionhaggle","--tick","64","player_gold"],"ok":true}
+{"t":1795824282,"cmd":"compare","args":["potionhaggle","--transplant","1","--fix","guild_potion_margins_fixed"],"ok":true}
+{"t":1795824282,"cmd":"peek","args":["room","--tick","1","player_gold"],"ok":true}
+{"t":1795824282,"cmd":"trace","args":["room"],"ok":true}
+{"t":1795824284,"cmd":"peek","args":["room","--tick","55","player_gold"],"ok":true}
+{"t":1795824308,"cmd":"record","args":["roomhaggle"],"ok":true}
+{"t":1795824321,"cmd":"compare","args":["roomhaggle","--transplant","1"],"ok":true,"session":"roomhaggle","end":"match"}
+{"t":1795824321,"cmd":"trace","args":["roomhaggle"],"ok":true}
+{"t":1795824322,"cmd":"peek","args":["roomhaggle","--tick","53","player_gold"],"ok":true}
+{"t":1795824345,"cmd":"quirk","args":["haggle_sell_chance_skipped","--remove"],"ok":true}
+{"t":1795824415,"cmd":"session","args":["add","sellhaggle","--seconds","682","--from","store","--tick","16","--inputs","sessions/sellhaggle.inputs"],"ok":true}
+{"t":1795824415,"cmd":"session","args":["edit","sellhaggle","1","player_record.items[0].price","200","--note","a scenario: the shortsword worth 200"],"ok":true}
+{"t":1795824415,"cmd":"session","args":["set","sellhaggle","--description","A shortsword sold in the village's equipment store after a counter ask (roadmap phase 5)"],"ok":true}
+{"t":1795824424,"cmd":"record","args":["sellhaggle"],"ok":true}
+{"t":1795824433,"cmd":"compare","args":["sellhaggle","--transplant","1"],"ok":true,"session":"sellhaggle","end":"match"}
+{"t":1795824433,"cmd":"trace","args":["sellhaggle"],"ok":true}
+{"t":1795824433,"cmd":"peek","args":["sellhaggle","--tick","35","player_gold"],"ok":true}
+{"t":1795824527,"cmd":"show","args":["ACD.EXE+14F05","--listing"],"ok":true}
+{"t":1795824533,"cmd":"show","args":["ACD.EXE+151F9","--listing"],"ok":true}
+{"t":1795824533,"cmd":"show","args":["ACD.EXE+151F9","--listing"],"ok":true}
+{"t":1795824537,"cmd":"show","args":["ACD.EXE+14E5D","--listing"],"ok":true}
+{"t":1795824537,"cmd":"show","args":["ACD.EXE+14E5D","--listing"],"ok":true}
+{"t":1795824548,"cmd":"show","args":["ACD.EXE+14E5D","--listing"],"ok":true}
+{"t":1795825158,"cmd":"show","args":["ACD.EXE+14F3F","--listing"],"ok":true}
+{"t":1795825158,"cmd":"show","args":["ACD.EXE+151A9","--listing"],"ok":true}
+{"t":1795825158,"cmd":"show","args":["ACD.EXE+152DA","--listing"],"ok":true}
+{"t":1795825166,"cmd":"show","args":["ACD.EXE+14E0D","--listing"],"ok":true}
+{"t":1795825779,"cmd":"show","args":["ACD.EXE+1A4CD","--listing"],"ok":true}
+{"t":1795825781,"cmd":"show","args":["ACD.EXE+1A553","--asm"],"ok":true}
+{"t":1795826172,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795826213,"cmd":"suspects","args":["haggle"],"ok":true}
+{"t":1795826256,"cmd":"suspects","args":["haggle2"],"ok":true}
+{"t":1795826344,"cmd":"suspects","args":["haggle3"],"ok":true}
+{"t":1795826373,"cmd":"suspects","args":["haggle4"],"ok":true}
+{"t":1795826416,"cmd":"suspects","args":["potionhaggle"],"ok":true}
+{"t":1795826465,"cmd":"suspects","args":["roomhaggle"],"ok":true}
+{"t":1795826496,"cmd":"suspects","args":["sellhaggle"],"ok":true}
+{"t":1795826502,"cmd":"suspects","args":["--judge","ACD.EXE+19A6A","--not-a-bug","its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}
+{"t":1795826502,"cmd":"suspects","args":["--judge","ACD.EXE+19A71","--not-a-bug","its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"],"ok":true}

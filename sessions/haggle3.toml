@@ -1,0 +1,16 @@
+description = "The equipment store's keeper insulted till he gives up the haggle (roadmap phase 5)"
+inputs = "haggle3.inputs"
+seconds = 717.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "3354134c268b82e3b75cda2cd1c26fcaeb0097899bc4d4be694465f36c80a884"
+run = "09a8f723129159e19d6d90b8d963fafcb5d475c9e21aa7c1b2d8770ca42cb7cb"
+ticks = 62
+clockwork = "0.1.0"
+memory = "27c4e489eba2c7813db4eaa49893e8c2b4d391f9de7918ea662156191d90b0d5"
+identity = "bb0b9a68c1538a662d42f55cc9642069b76c7dee27155376edd543f69fd5d20b"

@@ -1,0 +1,42 @@
+description = "A potion bought in the village's mages' guild after a counter offer (roadmap phase 5)"
+inputs = "potionhaggle.inputs"
+seconds = 688.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "3a7a971d141a8bd9f4a3d6bb64d4f306619059d2239416c45055cc603b43e139"
+run = "861841856d9e024055190ec3a32dbd512aa89aa6e711bfcac6ac5c98b3f957a2"
+ticks = 64
+clockwork = "0.1.0"
+memory = "3fa2cfe8e618632a60356b71671144736f73da416c3d66ff781643b5ceb176f7"
+identity = "fcb938fc76ed6f85e2983ffbed9783e6c926c8d5402eedb1e753c1feea95e736"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

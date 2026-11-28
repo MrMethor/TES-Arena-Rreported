@@ -1,0 +1,20 @@
+# From store's tick 16 (the village's equipment store), the shortsword worth 200 by the scenario: the keeper clicked,
+# S, Enter on the shortsword (the keeper offers 200, the most he gives 254), NO (+19A29: the haggle with DH 4), 230
+# and Enter (between his offer and his most: his counter, the mean 215, situation 4), YES (the deal at 215), YES (sold),
+# E. Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown s}
+660300:{keyup s}
+663000:{keydown enter}
+663300:{keyup enter}
+666000:{mouse 318 133 0}
+666500:{click 318 133}
+669000:230
+670000:{keydown enter}
+670300:{keyup enter}
+673000:{mouse 224 133 0}
+673500:{click 224 133}
+676000:{mouse 224 133 0}
+676500:{click 224 133}
+679000:{keydown e}
+679300:{keyup e}
