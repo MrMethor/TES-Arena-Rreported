@@ -1,0 +1,11 @@
+# From store's tick 16 (the village's equipment store): the keeper clicked, T (store_steal +21606: missed), "You are
+# unsuccessful..." clicked away, caught: the crime (+03EBE), then 15 passes on its call (+03F0C: stpthief.voc, the
+# people gone again, +14D00's guards made and placed), the player turned to face them (Left held): their walk drawn
+# from the people's pictures (+26C83's names, +01AF9), then their attack in layers (+01B93: the attack's and the
+# weapon's pictures, DS:627C's list). Roadmap phase 5.
+658000:{click 320 70}
+660000:{keydown t}
+660300:{keyup t}
+663000:{click 320 100}
+667000:{keydown left}
+668200:{keyup left}

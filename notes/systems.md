@@ -1080,7 +1080,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   services don't open while `crime_timer` runs (+20DDF, +1C08C, +1D28F); `world_setup` clears it (+22946). A blow at a
   door or a flat (`combat.rs`, `crime_check`) runs the same `+03EBE`, still noted there.
 
-## People (2026-11-28; `src/people.rs`, `src/creatures.rs`; session `stealcall` matches whole)
+## People (2026-11-28; `src/people.rs`, `src/creatures.rs`; sessions `stealcall`, `stealseen` match whole)
 
 - A person's record (`+14F05`): a 16-byte seed in a buffer of its own (`+151F9`, on the game's generator): the level
   (given, else a roll of 100 against DS:419A's three shares, and then the class drawn too, the class given or not:
@@ -1110,9 +1110,27 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   its worn weapon's range, with a weapon its race's bonus (`+1532D`, whose flag lands in record 4's 25th item's price:
   quirk `person_race_flag_in_record`), its damage bonus; its weapon worn by the blow (`+2AB8C` on its own item, no
   breaking).
+- The people's pictures (`+26C83`'s names in DS:1044, read by `+01AF9` into the pages from 34h with DS:0FFF 8000h:
+  each side's files in a half page of their own, at DS:6270's offsets, the walk first): the armour's class
+  (`+26D19`: `+26ED6` counts the items present of category 0 by material, all but the shields, and the cuirasses, each
+  a word; the first material with three pieces and a cuirass, else 3; 4 for a class with 20h, 5 for 4Ch, 6 for 0Fh
+  always; the cuirasses' test reads a word at DS:12AB + the material, the next material's count its high byte and
+  leather's DS:12AD, 12AE never cleared: quirk `person_cuirass_word_overlaps`); the walk `0@XXXwlk.cfa` (DS:699A's
+  letters by the class: plt chn ltr una mag mnk bar), the attack (`+26DFD`: a monk's kick, a mage's sword or staff by
+  the weapon type 1 or 0, else `att`, `bow` for the type 6), the weapon (DS:6A11's by `+26DA1`'s index: DS:6997's three
+  types, 3 more for plate, 6 for a barbarian; the type itself, ≥ 7 without one) and the shield (DS:6A7A's: plate's
+  `pshld`, else `shield`, only with the class below 4); the first `0` made `1` for a woman of a class but plate's. The
+  guards (four pieces of their material, its cuirass among them) are plt, chn or ltr. The port keeps the names in the
+  level (`people_pictures`, the presentation's, unmapped: cleared where the citizens' or a monster's pictures are read).
+- In the renderer's lists (`+01B7F`): a person below frame 6 as any actor (its picture 34h + side: the walk); from 6
+  (its attack) copies instead in DS:627C's list (`+01CB0`), listed after all the actors unless peaceful: the attack's
+  picture (the next file in the side's half page), then with flags 400h the weapon's (the one after), each with its
+  state a flat's number past the level's (DS:651C from DS:D432, `flat_base` and the INF's flats), its look FFh, flags
+  | 4 (no frame step), its frame less 6; the weapon's z the two files' +8 and +2 apart plus 0Eh, its +14h their +6
+  apart plus 4 (negated mirrored). The shield layer's test (flags 800h, +01C38) is let go (`jmp` to the end).
 - Not ported: the encounters' people (`+1A553`: the first made by `+14F05` with DS:2A50's class by the kind, then
-  copies), a person's pictures in the renderer's lists (`+01B93`), a person's critical blow and fists, the crime's
-  second call (`+03F3B`), `+26D19`'s armour class for a class not the guards'.
+  copies), a person's critical blow and fists, the crime's second call (`+03F3B`), a cuirasses' test that depends on
+  DS:12AD's count from before (the port doesn't keep it).
 
 ## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)
 

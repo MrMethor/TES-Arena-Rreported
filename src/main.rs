@@ -1055,6 +1055,11 @@ struct Level {
     chasm_walls: Vec<u8>,
     /// `noon_light`: nonzero, the light noon's whatever the hour and no ceiling drawn (the INF's `*CEILING`).
     noon_light: u8,
+    /// The people's pictures' names (`+26C83`, DS:1044's) `+01AF9` read into the pages from 34h, over the citizens'
+    /// men's: the presentation's, unmapped (a transplant after them has the citizens'). None, the citizens'
+    /// (`+017F9`) or a monster's (`+01A5C`).
+    #[serde(default)]
+    people_pictures: Vec<String>,
 }
 
 impl Arena {
@@ -1199,13 +1204,14 @@ impl Arena {
         }
         self.wake(&found.wakes, view, tick);
         // A missile's a record outside the actors: nothing picked (`clicks::pick` tests the range).
+        // A layer's, a copy at DS:627C: none either.
         let sources: Vec<(bool, usize)> = self
             .shown
             .iter()
             .map(|s| {
                 (
-                    s.effect || s.missile,
-                    if s.missile { 0xFFFF } else { s.index },
+                    s.effect || s.missile || s.layer.is_some(),
+                    if s.missile || s.layer.is_some() { 0xFFFF } else { s.index },
                 )
             })
             .collect();
@@ -1216,6 +1222,10 @@ impl Arena {
             let Some(&(effect, index)) = sources.get(k) else {
                 continue;
             };
+            // A layer's writes go to its copy, which the next pass makes again.
+            if self.shown.get(k).is_some_and(|s| s.layer.is_some()) {
+                continue;
+            }
             if let Some(s) = self.shown.get(k).filter(|s| s.missile) {
                 if let Some(m) = self.missiles.records.get_mut(s.index) {
                     (m.frame, m.flags, m.look) = (frame, flags, look);
@@ -1233,7 +1243,7 @@ impl Arena {
         }
         // +0C2AE, +0C2B5: the records the renderer moved after drawing them.
         for &(k, dx, dy) in &found.moved {
-            let Some(s) = self.shown.get(k) else { continue };
+            let Some(s) = self.shown.get(k).filter(|s| s.layer.is_none()) else { continue };
             let (x, y) = if s.missile {
                 match self.missiles.records.get_mut(s.index) {
                     Some(m) => (&mut m.x, &mut m.y),
@@ -1272,7 +1282,7 @@ impl Arena {
             .shown
             .iter()
             .map(|s| {
-                let picture = match listed_picture(s, level.flat_base, (self.town.climate_row, self.town.weather)) {
+                let picture = match listed_picture(s, level, (self.town.climate_row, self.town.weather)) {
                     Some(name) => Some(textures::picture(&name)),
                     None if s.record.state & 0xC0 != 0xC0
                         && u16::from(s.record.state) >= level.flat_base =>
@@ -1863,11 +1873,20 @@ impl Arena {
                 s.record = r.clone();
             }
         }
+        // DS:651C: the layers' flat numbers, from the flats' pictures' count (DS:D432: `flat_base` and the level's).
+        let mut layer_flat =
+            self.level.flat_base.wrapping_add(textures::level_flats(self.level.inf_key()).len() as u16);
+        let mut layers = 0u8;
         let fresh: Vec<Shown> = listed
             .iter()
             .map(|l| {
                 if l.missile {
                     return self.missile_shown(l.index);
+                }
+                if l.layer != 0 {
+                    let shown = self.layer_shown(l, layer_flat, layers);
+                    (layer_flat, layers) = (layer_flat.wrapping_add(1), layers.wrapping_add(1));
+                    return shown;
                 }
                 let record = if l.effect {
                     &self.hit_effects[l.index]
@@ -1888,6 +1907,7 @@ impl Arena {
                     effect: l.effect,
                     missile: false,
                     index: l.index,
+                    layer: None,
                 }
             })
             .collect();
@@ -3120,6 +3140,10 @@ struct Shown {
     #[serde(default)]
     missile: bool,
     index: usize,
+    /// A person's attack's layer (`+01CB0`): which (1 its attack's, 2 its weapon's), its side and its place in
+    /// DS:627C's list.
+    #[serde(default)]
+    layer: Option<(u8, u8, u8)>,
 }
 
 /// Cells a pass changed after its view drew them: (index, the value the view saw).
@@ -3292,9 +3316,17 @@ const CREATURE_NAMES: u32 = 0x3E7FE;
 /// its race, 2Ah taking 18h's) with `@` its file's number (`+01A5C` reads the five sides' 1 to 5 into pages
 /// from (+11h >> 1), and the sixth, the side 5 (`+0C1BB`), at 8000h in the page before). A person's (flags
 /// without 8000h, `+0C1D0`): its picture (+11h) and its side, the pages `+017F9` read: from 34h a man's by the
-/// climate's row (DS:620A's names by it over 4), from 39h a woman's (DS:623D in the climate's row 4, DS:624A in the
+/// climate's row (DS:620A's names by it over 4), or the people's walk once `+01AF9` read theirs; from 39h a woman's (DS:623D in the climate's row 4, DS:624A in the
 /// weather 2, else DS:6231), `@` the side's file (1 to 5). None for a level's flat (the INF's).
-fn listed_picture(shown: &Shown, flat_base: u16, (climate_row, weather): (u16, u8)) -> Option<String> {
+fn listed_picture(shown: &Shown, level: &Level, (climate_row, weather): (u16, u8)) -> Option<String> {
+    if let Some((which, side, _)) = shown.layer {
+        let name = level.people_pictures.get(usize::from(which));
+        if name.is_none() {
+            unported("a person's attack's layer without the people's pictures' names (a transplant after +01AF9)");
+        }
+        return name.map(|n| people::sided(n, side));
+    }
+    let flat_base = level.flat_base;
     let r = &shown.record;
     if r.state & 0xC0 != 0xC0 {
         if u16::from(r.state) >= flat_base {
@@ -3305,6 +3337,7 @@ fn listed_picture(shown: &Shown, flat_base: u16, (climate_row, weather): (u16, u
     if r.flags & 0x8000 == 0 {
         let side = r.state & 0x0F;
         let name = match r.picture {
+            0x34 if !level.people_pictures.is_empty() => level.people_pictures[0].clone(),
             0x34 => texts::nth_text(0x3BA00 + 0x620A, usize::from(climate_row >> 2)),
             0x39 if climate_row == 4 => texts::nth_text(0x3BA00 + 0x623D, 0),
             0x39 if weather & 0x7F == 2 => texts::nth_text(0x3BA00 + 0x624A, 0),
@@ -3457,9 +3490,12 @@ fn listed<'a>(shown: &Shown, picture: Option<&'a [u8]>) -> view::Listed<'a> {
     }
 }
 
-/// A listed record's place in the data segment: a missile's (DS:7DBC), a hit effect's (DS:5F6A) or an actor's
-/// (DS:0AB3), 28 bytes a record.
+/// A listed record's place in the data segment: a missile's (DS:7DBC), a hit effect's (DS:5F6A), a person's
+/// attack's layer's (DS:627C) or an actor's (DS:0AB3), 28 bytes a record.
 fn record_address(shown: &Shown) -> u16 {
+    if let Some((_, _, place)) = shown.layer {
+        return 0x627C + 28 * u16::from(place);
+    }
     let base: u16 = if shown.missile {
         0x7DBC
     } else if shown.effect {
@@ -3476,7 +3512,7 @@ fn link_same(shown: &[Shown], listed: &mut [view::Listed]) {
         let s = &shown[k];
         listed[k].same_as = (0..k).rev().find(|&j| {
             let t = &shown[j];
-            (t.missile, t.effect, t.index) == (s.missile, s.effect, s.index)
+            (t.missile, t.effect, t.index, t.layer) == (s.missile, s.effect, s.index, s.layer)
         });
     }
 }
@@ -4417,7 +4453,7 @@ impl Screen {
         let names: Vec<Option<String>> = scene
             .shown
             .iter()
-            .map(|s| listed_picture(s, level.flat_base, scene.people))
+            .map(|s| listed_picture(s, level, scene.people))
             .collect();
         for name in names.iter().flatten() {
             if !self.pictures.contains_key(name) {

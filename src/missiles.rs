@@ -382,6 +382,7 @@ impl Arena {
                     missile: true,
                     index: i,
                     cell: (x >> 7, y >> 7),
+                    layer: 0,
                 });
                 if let Some(word) = self.missiles.light_word(light) {
                     self.missiles.lights[word] = x;
@@ -411,6 +412,7 @@ impl Arena {
             effect: false,
             missile: true,
             index: i,
+            layer: None,
         }
     }
 

@@ -4,8 +4,9 @@
 //! attributes, spell points, hit points and experience), the game's generator put back after. The crime's guards
 //! (`+03F0C`, `+14D00`) are one to three of them, their attributes, race and arms the town's.
 
+use crate::creatures::Listing;
 use crate::wake::Waking;
-use crate::{Creature, Item, unported};
+use crate::{Arena, Creature, Item, Shown, unported};
 
 const DS: u32 = 0x3BA00;
 const SEG_3276: u32 = 0x32760;
@@ -190,8 +191,12 @@ impl Waking<'_> {
         let least = u16::from(byte(GUARD_LEVELS + u32::from(location_type))).wrapping_add(kind as u16);
         let level = self.random.range(least, least.wrapping_add(3)) as u8;
         let count = self.random.below(3) + 1;
+        let mut gender = 0;
         for slot in 0..usize::from(count) {
             let seed = self.person_seed(Some(GUARD_CLASS), level);
+            if slot == 0 {
+                gender = seed[7];
+            }
             let mut c = self.person_record(slot, &seed, party);
             c.race = province;
             let at = GUARD_ATTRIBUTES + 0x18 * u32::from(location_type) + 8 * kind;
@@ -204,8 +209,8 @@ impl Waking<'_> {
                 unported("a guard past the creatures' records (ACD.EXE+14D3A)");
             }
         }
-        self.people_described();
-        self.people_woken();
+        let names = self.people_described(gender);
+        self.people_woken(names);
         self.people_placed(count);
     }
 
@@ -244,63 +249,116 @@ impl Waking<'_> {
         }
     }
 
-    /// `+26C83` on the first record (its texts the presentation's): `+26D73`, flags 800h for a worn shield, which
-    /// `+18DE4`'s search (a worn piece of class 7 to 10, category 0, among the items present) leaves SI past the items'
-    /// start: the flag is cleared at +6Eh + 40Dh (the next record's +5Dh, its stamina) and, with a shield found and
-    /// `+26D19`'s armour class below 4 (always so for the guards' class 10h), set at its item + 40Dh (the next record's
-    /// stamina for the first item, else the item before's +2 word: its hands | 8) (quirk
-    /// `people_shield_flag_past_record`; fixed, the record's own flags); `+26DA1`: flags 400h with a weapon type below 7
-    /// (`+18C56`; 3 counted as 2 and 4 as 5) among DS:6997's three, else cleared.
-    fn people_described(&mut self) {
-        let Some(first) = self.creatures.first() else { return };
-        if first.class != GUARD_CLASS {
-            unported("a person's armour class (ACD.EXE+26D19: +26ED6's counts) for a class not the guards'");
-        }
+    /// `+26C83` on the first record (`gender` its +7, which the port's records don't keep): its armour's class
+    /// (`armour_class`); `+26D73`, flags 800h for a worn shield, which `+18DE4`'s search (a worn piece of class 7 to
+    /// 10, category 0, among the items present) leaves SI past the items' start: the flag is cleared at +6Eh + 40Dh
+    /// (the next record's +5Dh, its stamina) and, with a shield found and the class below 4, set at its item + 40Dh
+    /// (the next record's stamina for the first item, else the item before's +2 word: its hands | 8) (quirk
+    /// `people_shield_flag_past_record`; fixed, the record's own flags); `+26DA1`: flags 400h with a weapon type
+    /// below 7 (`+18C56`; 3 counted as 2 and 4 as 5) among DS:6997's three, else cleared. Then the names of the
+    /// people's pictures, as DS:1044 holds them for `+01AF9` (the presentation's): the walk, the attack, the weapon
+    /// (not for 0Ch) and the shield (with one), each `0@` and its file (`@` the side's, `+01A5C`).
+    fn people_described(&mut self, gender: u8) -> Vec<String> {
+        let Some(first) = self.creatures.first() else { return Vec::new() };
+        let Some(class) = armour_class(first) else { return Vec::new() };
         let present = first.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
         let shield = (7u16..=10).find_map(|class| {
             first.items.iter().take(present).position(|i| {
                 crate::items::class_word(i.kind) == class && crate::items::category(i) == 0 && i.flags & 0x80 != 0
             })
         });
+        let shield = shield.filter(|_| class < 4);
         let wt = crate::items::weapon_type_of(&first.items);
         let keeps = rrc_runtime::keeps("people_shield_flag_past_record");
-        if keeps {
-            if let Some(next) = self.creatures.get_mut(1) {
-                next.stamina &= !0x0800;
-                match shield {
-                    Some(0) => next.stamina |= 0x0800,
-                    Some(i) => {
-                        if let Some(item) = next.items.get_mut(i - 1) {
-                            item.hands |= 0x08;
-                        }
+        if keeps && let Some(next) = self.creatures.get_mut(1) {
+            next.stamina &= !0x0800;
+            match shield {
+                Some(0) => next.stamina |= 0x0800,
+                Some(i) => {
+                    if let Some(item) = next.items.get_mut(i - 1) {
+                        item.hands |= 0x08;
                     }
-                    None => {}
                 }
+                None => {}
             }
         }
-        let Some(first) = self.creatures.first_mut() else { return };
+        let Some(first) = self.creatures.first_mut() else { return Vec::new() };
         if !keeps {
             first.flags &= !0x0800;
             if shield.is_some() {
                 first.flags |= 0x0800;
             }
         }
-        let kept = match wt {
-            Some(t) if t < 7 => {
-                let t = match t {
-                    3 => 2,
-                    4 => 5,
-                    t => t,
-                };
-                rrc_runtime::original::program().bytes(DS + 0x6997, 3).contains(&(t as u8))
-            }
-            _ => false,
+        let shield = match shield {
+            None => 0,
+            Some(_) if class == 0 => 2,
+            Some(_) => 1,
         };
-        if kept {
+        // +26DA1: a weapon type below 7 (3 counted as 2, 4 as 5) among DS:6997's three: its place there, 3 more for
+        // plate and 6 for a barbarian's, flags 400h (but for a class past 3 but 6); else the type (+26DF0's) and
+        // the flag cleared.
+        let Some(wt) = wt else { return Vec::new() };
+        let mut weapon = wt as u16;
+        let mut drawn = false;
+        if wt < 7 {
+            let t = match wt {
+                3 => 2,
+                4 => 5,
+                t => t,
+            } as u8;
+            weapon = u16::from(t);
+            let kept = rrc_runtime::original::program().bytes(DS + 0x6997, 3).iter().position(|&k| k == t);
+            if let Some(at) = kept {
+                weapon = at as u16;
+                match class {
+                    0 => (weapon, drawn) = (weapon + 3, true),
+                    6 => (weapon, drawn) = (weapon + 6, true),
+                    c => drawn = c <= 3,
+                }
+            }
+        }
+        if drawn {
             first.flags |= 0x0400;
         } else {
             first.flags &= !0x0400;
         }
+        // The names: `+26E43` copies a template and the class's letters (DS:699A's) at +2, `+26E7E` a name of a list;
+        // both make the first `1` for a woman (+7) of a class but plate's.
+        let woman = |mut name: String| {
+            if class != 0 && gender != 0 {
+                name.replace_range(0..1, "1");
+            }
+            name
+        };
+        let lettered = |template: String| {
+            let letters = crate::texts::nth_text(DS + 0x699A, usize::from(class));
+            let mut name = template.into_bytes();
+            for (at, b) in letters.bytes().take(3).enumerate() {
+                if let Some(slot) = name.get_mut(2 + at) {
+                    *slot = b;
+                }
+            }
+            woman(String::from_utf8_lossy(&name).into_owned())
+        };
+        let text = |at: u16| crate::texts::nth_text(DS + u32::from(at), 0);
+        let mut names = vec![lettered(text(0x69B6))];
+        // +26DFD, +26E13: a monk's kick (DS:6A04); a mage's sword or staff by the weapon type 1 or 0 (DS:69DD's);
+        // else the attack (DS:69C3), a bow's for the weapon type 6 (DS:69D0).
+        let attack = match (class, wt) {
+            (5, _) => text(0x6A04),
+            (4, 1) => crate::texts::nth_text(DS + 0x69DD, 0),
+            (4, 0) => crate::texts::nth_text(DS + 0x69DD, 1),
+            (_, 6) => text(0x69D0),
+            _ => text(0x69C3),
+        };
+        names.push(lettered(attack));
+        if weapon != 0x0C {
+            names.push(woman(crate::texts::nth_text(DS + 0x6A11, usize::from(weapon))));
+        }
+        if shield != 0 {
+            names.push(woman(crate::texts::nth_text(DS + 0x6A7A, shield - 1)));
+        }
+        names
     }
 
     /// `+14E0D`: a guard's arms worn (flags | 80h, `+1530D`) in its first items: four pieces of armour (3276:6169's,
@@ -320,6 +378,121 @@ impl Waking<'_> {
         for (slot, mut item) in c.items.iter_mut().zip(items) {
             item[0x0E] |= 0x80;
             *slot = Item::from_record(&item);
+        }
+    }
+}
+
+/// `+26D19`: a person's armour's class (DS:A836, DS:699A's letters): `+26ED6` counts its first items, as many as are
+/// present (`+18DB2`), of category 0 by their material (+0Eh's bits 4-5): every piece but the shields (class 7 to 10)
+/// at DS:12A8 on, the cuirasses (class 0) at DS:12AB on, each a word; the first material of three with three pieces
+/// or more and a cuirass (a word's test at DS:12AB on), else 3: then 4 for a class (+5) with 20h, 5 for 4Ch; 6 for
+/// 0Fh whatever it wears. The test reads each material's cuirasses with the next's as its high byte, and leather's
+/// with DS:12AD and 12AE, which `+26ED6` doesn't clear: plate's taken with a chain cuirass, chain's with a leather
+/// one or any counted before (quirk `person_cuirass_word_overlaps`; fixed, the material's own). The guards wear
+/// their material's cuirass, which the test finds either way.
+fn armour_class(c: &Creature) -> Option<u16> {
+    let present = c.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
+    let (mut pieces, mut cuirasses) = ([0u8; 3], [0u8; 3]);
+    for item in c.items.iter().take(present) {
+        if crate::items::category(item) != 0 {
+            continue;
+        }
+        let class = crate::items::class_word(item.kind);
+        let Some(material) = [0usize, 1, 2].get(usize::from(crate::items::hand(item))).copied() else {
+            unported("a piece of armour of material 3 (ACD.EXE+26F12: plate's cuirasses' count, DS:12AE)");
+            return None;
+        };
+        if class == 0 {
+            cuirasses[material] += 1;
+        }
+        if (7..=10).contains(&class) {
+            continue;
+        }
+        pieces[material] += 1;
+    }
+    let overlaps = rrc_runtime::keeps("person_cuirass_word_overlaps");
+    let mut class = 3;
+    for material in 0..3 {
+        if pieces[material] < 3 {
+            continue;
+        }
+        let worn = cuirasses[material] != 0
+            || (overlaps
+                && match material {
+                    0 => cuirasses[1] != 0,
+                    1 if cuirasses[2] != 0 => true,
+                    _ => {
+                        unported("a person's cuirasses' test on DS:12AD's count kept from before (ACD.EXE+26D37)");
+                        return None;
+                    }
+                });
+        if worn {
+            class = material as u16;
+            break;
+        }
+    }
+    let kind = c.class;
+    if class >= 3 {
+        if kind & 0x20 != 0 {
+            return Some(4);
+        }
+        if kind == 0x4C {
+            return Some(5);
+        }
+    }
+    Some(if kind == 0x0F { 6 } else { class })
+}
+
+/// A person's picture's name for a side: `@` its file's number (`+01A5C`: 1 to 5).
+pub(crate) fn sided(name: &str, side: u8) -> String {
+    if side > 4 {
+        unported("a person's side past 4 (+01A5C reads five)");
+    }
+    name.replace('@', &char::from(b'1'.wrapping_add(side)).to_string())
+}
+
+impl Arena {
+    /// `+01BA4`, `+01CB0`: a person's attack's layer, a copy of its actor (at DS:627C's list, `place`) with its z and
+    /// +14h (`lateral`) the layer's, its state `flat` (DS:651C's: a flat's number past the level's, whose picture
+    /// DS:D0B8 holds), its look FFh, flags | 4 and its frame less 6. Its attack's picture is the file after its
+    /// walk's in its side's half page (`+01AF9`: the people's second name); its weapon's the one after, set off from
+    /// it by the two files' heads: its z the weapon's +8 and +2 less the attack's, plus 0Eh; its +14h the weapon's
+    /// +6 less the attack's, plus 4 (the other way mirrored, flags 2).
+    pub(crate) fn layer_shown(&self, l: &Listing, flat: u16, place: u8) -> Shown {
+        let mut record = self.actors[l.index].clone();
+        let side = record.state & 0x0F;
+        let (mut z, mut lateral) = (0i16, 0i16);
+        if l.layer == 2 {
+            let file = |n: usize| {
+                let name = self.level.people_pictures.get(n)?;
+                Some(crate::textures::picture(&sided(name, side)))
+            };
+            let word = |p: &[u8], at: usize| {
+                i16::from_le_bytes([p.get(at).copied().unwrap_or(0), p.get(at + 1).copied().unwrap_or(0)])
+            };
+            if let (Some(a), Some(w)) = (file(1), file(2)) {
+                let at = |p: &[u8]| word(p, 8).wrapping_add(word(p, 2));
+                z = at(w).wrapping_sub(at(a)).wrapping_add(0x0E);
+                lateral = word(w, 6).wrapping_sub(word(a, 6)).wrapping_add(4);
+            }
+            if record.flags & 2 != 0 {
+                lateral = lateral.wrapping_neg();
+            }
+        }
+        record.z = z;
+        record.lateral = lateral;
+        record.state = flat as u8;
+        record.look = 0xFF;
+        record.flags |= 4;
+        record.frame = record.frame.wrapping_sub(6);
+        Shown {
+            cell: l.cell,
+            record,
+            race: 0,
+            effect: false,
+            missile: false,
+            index: l.index,
+            layer: Some((l.layer, side, place)),
         }
     }
 }

@@ -196,6 +196,8 @@ impl Waking<'_> {
             if creature >= 0x18 && creature != 0x2A {
                 unported("a person woken (ACD.EXE+1A473, ACD.EXE+25CBB)");
             }
+            // Its pictures over the people's from page 34h.
+            self.level.people_pictures.clear();
             for actor in &mut self.actors[ENEMIES..] {
                 actor.flags |= 0x8000;
             }
@@ -440,11 +442,13 @@ impl Waking<'_> {
     }
 
     /// `+25CA0` with AL 1 (people): with none in use, the enemies' actors not monsters' (flags & 7FFFh; DS:0FFF
-    /// 8000h, their pictures from page 34h: the presentation's).
-    pub(crate) fn people_woken(&mut self) {
+    /// 8000h, their pictures `names` read from page 34h by `+01AF9`: the presentation's, each side's files in a half
+    /// page of their own, the walk first).
+    pub(crate) fn people_woken(&mut self, names: Vec<String>) {
         if self.counts.enemies_in_use != 0 {
             return;
         }
+        self.level.people_pictures = names;
         for actor in &mut self.actors[ENEMIES..ENEMIES + 8] {
             actor.flags &= 0x7FFF;
         }

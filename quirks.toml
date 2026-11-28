@@ -357,6 +357,13 @@ shown = "stealcall tick 20: creatures[1].items[4].hands"
 provenance = "agent"
 
 [[quirk]]
+name = "person_cuirass_word_overlaps"
+at = "ACD.EXE+26D37"
+what = "+26D19 tests a material's cuirasses as the word at DS:12AB + the material while +26ED6 counts them a byte apart: plate's test takes chain's count as its high byte, chain's leather's, and leather's DS:12AD and 12AE, which +26ED6 doesn't clear (every leather cuirass counted before): a person with three pieces of a material but no cuirass of it gets that material's pictures, weapon and shield when it wears a cuirass of the next, or ever met a leather one"
+fix = "each material's own cuirasses"
+provenance = "agent"
+
+[[quirk]]
 name = "person_level_zero_class_rolled"
 at = "ACD.EXE+1520C"
 what = "a person's seed (+151F9) with no level given draws one (+1525F) and then falls through into the class's draw (+15213) though a class was given in AX: the crime's guards of level 0, which their least and draw of 3 can give, come of any class instead of 10h"

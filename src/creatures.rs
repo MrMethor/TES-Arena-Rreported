@@ -86,6 +86,9 @@ pub struct Listing {
     pub missile: bool,
     pub index: usize,
     pub cell: (u16, u16),
+    /// A person's attack's layer (`+01CB0`, DS:627C's list): 1 its attack's picture, 2 its weapon's; 0 the record
+    /// itself.
+    pub layer: u8,
 }
 
 /// `status_release` (+2EC54) on an actor's data (+0269E): the status records it owns freed (none in the port; a
@@ -124,6 +127,7 @@ pub(crate) fn released(creatures: &mut [crate::Creature], data: u16) {
 impl Creatures<'_> {
     /// `update_actors` (ACD.EXE+01854).
     pub fn update_actors(&mut self) {
+        let listed_from = self.listed.len();
         *self.attack_cooldown = self.attack_cooldown.saturating_sub(1);
         *self.creature_near = 0;
         *self.counts = Counts::default();
@@ -191,12 +195,19 @@ impl Creatures<'_> {
                 self.played.push((0x20, self.player.cell));
             }
         }
-        // The list at DS:627C goes to the renderer (ACD.EXE+0FE58).
+        // +01A31: the list at DS:627C goes to the renderer after the actors (+0FE58), unless the level is peaceful.
+        let (mut kept, layers): (Vec<Listing>, Vec<Listing>) =
+            self.listed.drain(listed_from..).partition(|l| l.layer == 0);
+        if self.level.peaceful == 0 {
+            kept.extend(layers);
+        }
+        self.listed.extend(kept);
     }
 
     /// ACD.EXE+019C2 and +01B7F: an actor in range goes in the renderer's lists, a dead or gone one too, an
     /// enemy only if its record's flags2 bit 0 is clear and the level isn't peaceful; a person among the
-    /// enemies by its pictures (+01B93, not ported). DS:627C's list goes in after the actors (not ported).
+    /// enemies attacking by its pictures' layers (+01B93, not ported). DS:627C's list goes in after the actors (not
+    /// ported).
     fn list(&mut self, i: usize) {
         let gone = self.gone();
         let a = &self.actors[i];
@@ -208,20 +219,25 @@ impl Creatures<'_> {
                 return;
             }
         }
-        if i >= ENEMIES
-            && !self
-                .record(i)
-                .is_some_and(|c| self.creatures[c].flags & 0x1000 != 0)
-        {
-            unported("a person's pictures in the renderer's lists (ACD.EXE+01B93)");
+        let cell = (a.x >> 7, a.y >> 7);
+        // +01B93: a person among the enemies in its frames from 6 (its attack's) goes in DS:627C's list instead, as
+        // copies (`+01CB0`): its attack's picture, then with its record's flags 400h its weapon's (`+01BD4`); the
+        // presentation makes them (the pictures' places). Its shield's (flags 800h, `+01C38`) isn't: the test's
+        // result is let go (+01C3F), which changes nothing.
+        let person = i >= ENEMIES && !self.record(i).is_some_and(|c| self.creatures[c].flags & 0x1000 != 0);
+        if person && a.frame as i8 >= 6 {
+            let weapon = self.record(i).is_some_and(|c| self.creatures[c].flags & 0x400 != 0);
+            for layer in 1..=1 + u8::from(weapon) {
+                self.listed.push(Listing { effect: false, missile: false, index: i, cell, layer });
+            }
             return;
         }
-        let cell = (a.x >> 7, a.y >> 7);
         self.listed.push(Listing {
             effect: false,
             missile: false,
             index: i,
             cell,
+            layer: 0,
         });
     }
 
@@ -686,6 +702,7 @@ impl Creatures<'_> {
                     missile: false,
                     index: i,
                     cell,
+                    layer: 0,
                 });
             }
         }
@@ -1011,7 +1028,7 @@ impl Creatures<'_> {
         let launched =
             crate::missiles::creature_launch(self.missiles, self.random, (flats.0, &flats.1), from, towards, slot, &record);
         if let Some((index, cell)) = launched {
-            self.listed.push(Listing { effect: false, missile: true, index, cell: (from.0 >> 7, from.2 >> 7) });
+            self.listed.push(Listing { effect: false, missile: true, index, cell: (from.0 >> 7, from.2 >> 7), layer: 0 });
             self.played.push((7, cell));
         }
     }
@@ -1163,6 +1180,8 @@ impl Creatures<'_> {
         if self.flags.world & 4 == 0 || count == 0 {
             return;
         }
+        // +017F9: their pictures read from page 34h, over the people's.
+        self.level.people_pictures.clear();
         self.actor_cells.iter_mut().take(23).for_each(|c| *c = 0xFFFF);
         for i in 0..usize::from(count) {
             self.place_citizen(i);

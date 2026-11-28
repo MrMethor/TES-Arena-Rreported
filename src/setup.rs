@@ -14,7 +14,7 @@ const DOOR_SOUNDS: [u8; 4] = [6, 0x0E, 0x0F, 0xFF];
 
 impl Arena {
     /// `+22946`: the cell's message gone, DS:680F 0, the frame count 0; with `player_state` & 4, a load inside
-    /// it (`+2295E`, not ported); outdoors with all 8 enemies' records gone (`+25E86`), `+017F9` (not ported);
+    /// it (`+2295E`, not ported); outdoors with all 8 enemies' records gone (`+25E86`), `+017F9` (the citizens' pictures);
     /// DS:0D39 | 80h; without `player_state` & 800h, the music and the texts let go (`+0068A`); `world_flags2` |
     /// 42h; an awake creature's height factor C8h (DS:D434, the port's constant); no weapon drawn; world_loop's
     /// task lists (DS:C3A4.., DS:CD1A..: the port's passes run them); `world_flags` & FF7Fh; the doors' and the
@@ -28,7 +28,9 @@ impl Arena {
         // and the bit cleared.
         self.player.state &= !4;
         // +017F9 outdoors with every enemy gone: the citizens' pictures read (DS:6270's offsets), the presentation's.
-        let _ = self.flags.world & 4 != 0 && self.enemies_gone() == 8;
+        if self.flags.world & 4 != 0 && self.enemies_gone() == 8 {
+            self.level.people_pictures.clear();
+        }
         if self.player.state & 0x800 == 0 {
             // +0068A: the music's level none, the texts shown none, the sky's colours' file and step and the
             // dither's file none (DS:3C85, 3C8B, 3C89), the light's step none, then `+22D68` (the sky's colours,

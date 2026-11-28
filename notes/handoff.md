@@ -162,7 +162,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   blow. Four bugs registered on the way, three shown: `person_portrait_roll_in_map` (a draw with DS on the creatures'
   segment reads and writes the level's map), `people_shield_flag_past_record`, `person_race_flag_in_record`,
   `person_level_zero_class_rolled` (83 in all, 53 shown).
-- Next: the encounters' people (`+1A553`) and a person's pictures in the renderer's lists (`+01B93`); then the work list's two (`rrc work`: the digital driver `+2FD54`, the provinces'
+- Then the people's pictures (`+26C83`'s names, `+01AF9`) and a person in the renderer's lists (`+01B93`: walking as
+  any actor, attacking by layers in DS:627C's list); `stealseen` (139 in the scope) matches whole through the guards'
+  walk and attack. `person_cuirass_word_overlaps` registered (84, 53 shown).
+- Next: the encounters' people (`+1A553`); then the work list's two (`rrc work`: the digital driver `+2FD54`, the provinces'
   map scrolled in `+17498`), the guild's Spellmaker `+1C14D` and its spells bought `+1CB2A`, a job's artifact at the
   smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

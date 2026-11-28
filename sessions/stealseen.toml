@@ -1,0 +1,16 @@
+description = "The crime's guards in the village's equipment store, faced: their walk and their attack in layers (roadmap phase 5)"
+inputs = "stealseen.inputs"
+seconds = 680.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "bab2a3355f17c240fc8228efa56c0b4c60d082284b4fe0f179edd6f613322c4d"
+run = "5d9b26dfbc028aa97b8ad791c90b5ce911b1902bf87c29c36d95fbeda1dfeaa9"
+ticks = 80
+clockwork = "0.1.0"
+memory = "bd54b7275676a4839e3d9350bc7de800b057d66da291e32bbbc59d92392d04aa"
+identity = "9586e1f24bc0db8448e2e0d9c3cce2e20f41a862b69bf82605f0fd011b4550bc"
