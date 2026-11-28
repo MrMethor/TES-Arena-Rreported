@@ -2840,3 +2840,5 @@
 {"t":1795864714,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
 {"t":1795870167,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795870186,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends","end":"the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends: 27 commands over 1 h 39 min (compare 3, code 14, sources 0, files 0, runs 9); bugs of the original met: none"}
+{"t":1795870383,"cmd":"standalone","ok":true}
+{"t":1795870702,"cmd":"work","args":["--run"],"ok":true,"session":"streets","end":"match"}

@@ -375,6 +375,12 @@ at = "music_driver"
 type = "u8[60]"
 
 [[map]]
+field = "digital_loaded"
+at = "digital_driver_memory"
+type = "far"
+set = true
+
+[[map]]
 field = "sound_options.digital_driver"
 at = "digital_driver"
 type = "u8[60]"
@@ -1137,516 +1143,602 @@ field = "music_driver.synth.note_event"
 via = "music_driver_memory"
 offset = 0x0647
 type = "u32"
+names = "note_event"
 
 [[map]]
 field = "music_driver.synth.timb_hist_l"
 via = "music_driver_memory"
 offset = 0x064B
 type = "u16[192]"
+names = "timb_hist_l"
 
 [[map]]
 field = "music_driver.synth.timb_hist_h"
 via = "music_driver_memory"
 offset = 0x07CB
 type = "u16[192]"
+names = "timb_hist_h"
 
 [[map]]
 field = "music_driver.synth.timb_offsets"
 via = "music_driver_memory"
 offset = 0x094B
 type = "u16[192]"
+names = "timb_offsets"
 
 [[map]]
 field = "music_driver.synth.timb_bank"
 via = "music_driver_memory"
 offset = 0x0ACB
 type = "u8[192]"
+names = "timb_bank"
 
 [[map]]
 field = "music_driver.synth.timb_num"
 via = "music_driver_memory"
 offset = 0x0B8B
 type = "u8[192]"
+names = "timb_num"
 
 [[map]]
 field = "music_driver.synth.timb_attribs"
 via = "music_driver_memory"
 offset = 0x0C4B
 type = "u8[192]"
+names = "timb_attribs"
 
 [[map]]
 field = "music_driver.synth.cache_size"
 via = "music_driver_memory"
 offset = 0x0D0F
 type = "u16"
+names = "cache_size"
 
 [[map]]
 field = "music_driver.synth.cache_end"
 via = "music_driver_memory"
 offset = 0x0D11
 type = "u16"
+names = "cache_end"
 
 [[map]]
 field = "music_driver.synth.tv_accum"
 via = "music_driver_memory"
 offset = 0x0D13
 type = "u16"
+names = "TV_accum"
 
 [[map]]
 field = "music_driver.synth.pri_accum"
 via = "music_driver_memory"
 offset = 0x0D15
 type = "u16"
+names = "pri_accum"
 
 [[map]]
 field = "music_driver.synth.vol_update"
 via = "music_driver_memory"
 offset = 0x0D17
 type = "u8"
+names = "vol_update"
 
 [[map]]
 field = "music_driver.synth.rover_2op"
 via = "music_driver_memory"
 offset = 0x0D18
 type = "u16"
+names = "rover_2op"
 
 [[map]]
 field = "music_driver.synth.rover_4op"
 via = "music_driver_memory"
 offset = 0x0D1A
 type = "u16"
+names = "rover_4op"
 
 [[map]]
 field = "music_driver.synth.conn_shadow"
 via = "music_driver_memory"
 offset = 0x0D1C
 type = "u8"
+names = "conn_shadow"
 
 [[map]]
 field = "music_driver.synth.s_timbre_off"
 via = "music_driver_memory"
 offset = 0x0D1D
 type = "u16[20]"
+names = "S_timbre_off"
 
 [[map]]
 field = "music_driver.synth.s_duration"
 via = "music_driver_memory"
 offset = 0x0D6D
 type = "u16[20]"
+names = "S_duration"
 
 [[map]]
 field = "music_driver.synth.s_status"
 via = "music_driver_memory"
 offset = 0x0D95
 type = "u8[20]"
+names = "S_status"
 
 [[map]]
 field = "music_driver.synth.s_type"
 via = "music_driver_memory"
 offset = 0x0DA9
 type = "u8[20]"
+names = "S_type"
 
 [[map]]
 field = "music_driver.synth.s_voice"
 via = "music_driver_memory"
 offset = 0x0DBD
 type = "u8[20]"
+names = "S_voice"
 
 [[map]]
 field = "music_driver.synth.s_channel"
 via = "music_driver_memory"
 offset = 0x0DD1
 type = "u8[20]"
+names = "S_channel"
 
 [[map]]
 field = "music_driver.synth.s_note"
 via = "music_driver_memory"
 offset = 0x0DE5
 type = "u8[20]"
+names = "S_note"
 
 [[map]]
 field = "music_driver.synth.s_keynum"
 via = "music_driver_memory"
 offset = 0x0DF9
 type = "u8[20]"
+names = "S_keynum"
 
 [[map]]
 field = "music_driver.synth.s_transpose"
 via = "music_driver_memory"
 offset = 0x0E0D
 type = "u8[20]"
+names = "S_transpose"
 
 [[map]]
 field = "music_driver.synth.s_velocity"
 via = "music_driver_memory"
 offset = 0x0E21
 type = "u8[20]"
+names = "S_velocity"
 
 [[map]]
 field = "music_driver.synth.s_sustain"
 via = "music_driver_memory"
 offset = 0x0E35
 type = "u8[20]"
+names = "S_sustain"
 
 [[map]]
 field = "music_driver.synth.s_update"
 via = "music_driver_memory"
 offset = 0x0E49
 type = "u8[20]"
+names = "S_update"
 
 [[map]]
 field = "music_driver.synth.s_kbf_shadow"
 via = "music_driver_memory"
 offset = 0x0E5D
 type = "u8[20]"
+names = "S_KBF_shadow"
 
 [[map]]
 field = "music_driver.synth.s_block"
 via = "music_driver_memory"
 offset = 0x0E71
 type = "u8[20]"
+names = "S_BLOCK"
 
 [[map]]
 field = "music_driver.synth.s_fbc"
 via = "music_driver_memory"
 offset = 0x0E85
 type = "u8[20]"
+names = "S_FBC"
 
 [[map]]
 field = "music_driver.synth.s_ksltl_0"
 via = "music_driver_memory"
 offset = 0x0E99
 type = "u8[20]"
+names = "S_KSLTL_0"
 
 [[map]]
 field = "music_driver.synth.s_ksltl_1"
 via = "music_driver_memory"
 offset = 0x0EAD
 type = "u8[20]"
+names = "S_KSLTL_1"
 
 [[map]]
 field = "music_driver.synth.s_avekm_0"
 via = "music_driver_memory"
 offset = 0x0EC1
 type = "u8[20]"
+names = "S_AVEKM_0"
 
 [[map]]
 field = "music_driver.synth.s_avekm_1"
 via = "music_driver_memory"
 offset = 0x0ED5
 type = "u8[20]"
+names = "S_AVEKM_1"
 
 [[map]]
 field = "music_driver.synth.s_ad_0"
 via = "music_driver_memory"
 offset = 0x0EE9
 type = "u8[20]"
+names = "S_AD_0"
 
 [[map]]
 field = "music_driver.synth.s_ad_1"
 via = "music_driver_memory"
 offset = 0x0EFD
 type = "u8[20]"
+names = "S_AD_1"
 
 [[map]]
 field = "music_driver.synth.s_sr_0"
 via = "music_driver_memory"
 offset = 0x0F11
 type = "u8[20]"
+names = "S_SR_0"
 
 [[map]]
 field = "music_driver.synth.s_sr_1"
 via = "music_driver_memory"
 offset = 0x0F25
 type = "u8[20]"
+names = "S_SR_1"
 
 [[map]]
 field = "music_driver.synth.s_scale_01"
 via = "music_driver_memory"
 offset = 0x0F39
 type = "u8[20]"
+names = "S_scale_01"
 
 [[map]]
 field = "music_driver.synth.s_ws_val"
 via = "music_driver_memory"
 offset = 0x0F4D
 type = "u16[20]"
+names = "S_ws_val"
 
 [[map]]
 field = "music_driver.synth.s_m1_val"
 via = "music_driver_memory"
 offset = 0x0F75
 type = "u16[20]"
+names = "S_m1_val"
 
 [[map]]
 field = "music_driver.synth.s_m0_val"
 via = "music_driver_memory"
 offset = 0x0F9D
 type = "u16[20]"
+names = "S_m0_val"
 
 [[map]]
 field = "music_driver.synth.s_fb_val"
 via = "music_driver_memory"
 offset = 0x0FC5
 type = "u16[20]"
+names = "S_fb_val"
 
 [[map]]
 field = "music_driver.synth.s_p_val"
 via = "music_driver_memory"
 offset = 0x0FED
 type = "u16[20]"
+names = "S_p_val"
 
 [[map]]
 field = "music_driver.synth.s_v1_val"
 via = "music_driver_memory"
 offset = 0x1015
 type = "u16[20]"
+names = "S_v1_val"
 
 [[map]]
 field = "music_driver.synth.s_v0_val"
 via = "music_driver_memory"
 offset = 0x103D
 type = "u16[20]"
+names = "S_v0_val"
 
 [[map]]
 field = "music_driver.synth.s_f_val"
 via = "music_driver_memory"
 offset = 0x1065
 type = "u16[20]"
+names = "S_f_val"
 
 [[map]]
 field = "music_driver.synth.s_ksltl_2"
 via = "music_driver_memory"
 offset = 0x108D
 type = "u8[20]"
+names = "S_KSLTL_2"
 
 [[map]]
 field = "music_driver.synth.s_ksltl_3"
 via = "music_driver_memory"
 offset = 0x10A1
 type = "u8[20]"
+names = "S_KSLTL_3"
 
 [[map]]
 field = "music_driver.synth.s_avekm_2"
 via = "music_driver_memory"
 offset = 0x10B5
 type = "u8[20]"
+names = "S_AVEKM_2"
 
 [[map]]
 field = "music_driver.synth.s_avekm_3"
 via = "music_driver_memory"
 offset = 0x10C9
 type = "u8[20]"
+names = "S_AVEKM_3"
 
 [[map]]
 field = "music_driver.synth.s_ad_2"
 via = "music_driver_memory"
 offset = 0x10DD
 type = "u8[20]"
+names = "S_AD_2"
 
 [[map]]
 field = "music_driver.synth.s_ad_3"
 via = "music_driver_memory"
 offset = 0x10F1
 type = "u8[20]"
+names = "S_AD_3"
 
 [[map]]
 field = "music_driver.synth.s_sr_2"
 via = "music_driver_memory"
 offset = 0x1105
 type = "u8[20]"
+names = "S_SR_2"
 
 [[map]]
 field = "music_driver.synth.s_sr_3"
 via = "music_driver_memory"
 offset = 0x1119
 type = "u8[20]"
+names = "S_SR_3"
 
 [[map]]
 field = "music_driver.synth.s_ws_val_2"
 via = "music_driver_memory"
 offset = 0x112D
 type = "u16[20]"
+names = "S_ws_val_2"
 
 [[map]]
 field = "music_driver.synth.s_m3_val"
 via = "music_driver_memory"
 offset = 0x1155
 type = "u16[20]"
+names = "S_m3_val"
 
 [[map]]
 field = "music_driver.synth.s_m2_val"
 via = "music_driver_memory"
 offset = 0x117D
 type = "u16[20]"
+names = "S_m2_val"
 
 [[map]]
 field = "music_driver.synth.s_v3_val"
 via = "music_driver_memory"
 offset = 0x11A5
 type = "u16[20]"
+names = "S_v3_val"
 
 [[map]]
 field = "music_driver.synth.s_v2_val"
 via = "music_driver_memory"
 offset = 0x11CD
 type = "u16[20]"
+names = "S_v2_val"
 
 [[map]]
 field = "music_driver.synth.s_scale_23"
 via = "music_driver_memory"
 offset = 0x11F5
 type = "u8[20]"
+names = "S_scale_23"
 
 [[map]]
 field = "music_driver.synth.midi_vol"
 via = "music_driver_memory"
 offset = 0x1209
 type = "u8[16]"
+names = "MIDI_vol"
 
 [[map]]
 field = "music_driver.synth.midi_pan"
 via = "music_driver_memory"
 offset = 0x1219
 type = "u8[16]"
+names = "MIDI_pan"
 
 [[map]]
 field = "music_driver.synth.midi_pitch_l"
 via = "music_driver_memory"
 offset = 0x1229
 type = "u8[16]"
+names = "MIDI_pitch_l"
 
 [[map]]
 field = "music_driver.synth.midi_pitch_h"
 via = "music_driver_memory"
 offset = 0x1239
 type = "u8[16]"
+names = "MIDI_pitch_h"
 
 [[map]]
 field = "music_driver.synth.midi_express"
 via = "music_driver_memory"
 offset = 0x1249
 type = "u8[16]"
+names = "MIDI_express"
 
 [[map]]
 field = "music_driver.synth.midi_mod"
 via = "music_driver_memory"
 offset = 0x1259
 type = "u8[16]"
+names = "MIDI_mod"
 
 [[map]]
 field = "music_driver.synth.midi_sus"
 via = "music_driver_memory"
 offset = 0x1269
 type = "u8[16]"
+names = "MIDI_sus"
 
 [[map]]
 field = "music_driver.synth.midi_vprot"
 via = "music_driver_memory"
 offset = 0x1279
 type = "u8[16]"
+names = "MIDI_vprot"
 
 [[map]]
 field = "music_driver.synth.midi_timbre"
 via = "music_driver_memory"
 offset = 0x1289
 type = "u8[16]"
+names = "MIDI_timbre"
 
 [[map]]
 field = "music_driver.synth.midi_bank"
 via = "music_driver_memory"
 offset = 0x1299
 type = "u8[16]"
+names = "MIDI_bank"
 
 [[map]]
 field = "music_driver.synth.midi_program"
 via = "music_driver_memory"
 offset = 0x12A9
 type = "u8[16]"
+names = "MIDI_program"
 
 [[map]]
 field = "music_driver.synth.rbs_timbres"
 via = "music_driver_memory"
 offset = 0x12B9
 type = "u8[128]"
+names = "RBS_timbres"
 
 [[map]]
 field = "music_driver.synth.midi_voices"
 via = "music_driver_memory"
 offset = 0x1339
 type = "u8[16]"
+names = "MIDI_voices"
 
 [[map]]
 field = "music_driver.synth.v_channel"
 via = "music_driver_memory"
 offset = 0x1349
 type = "u8[18]"
+names = "V_channel"
 
 [[map]]
 field = "music_driver.synth.s_v_priority"
 via = "music_driver_memory"
 offset = 0x135B
 type = "u16[20]"
+names = "S_V_priority"
 
 [[map]]
 field = "music_driver.xmidi.sequence_count"
 via = "music_driver_memory"
 offset = 0x295B
 type = "u16"
+names = "sequence_count"
 
 [[map]]
 field = "music_driver.xmidi.current_handle"
 via = "music_driver_memory"
 offset = 0x295D
 type = "u16"
+names = "current_handle"
 
 [[map]]
 field = "music_driver.xmidi.service_active"
 via = "music_driver_memory"
 offset = 0x295F
 type = "u16"
+names = "service_active"
 
 [[map]]
 field = "music_driver.xmidi.global_controls"
 via = "music_driver_memory"
 offset = 0x2967
 type = "u8[144]"
+names = "global_controls"
 
 [[map]]
 field = "music_driver.xmidi.global_program"
 via = "music_driver_memory"
 offset = 0x29F7
 type = "u8[16]"
+names = "global_program"
 
 [[map]]
 field = "music_driver.xmidi.global_pitch_l"
 via = "music_driver_memory"
 offset = 0x2A07
 type = "u8[16]"
+names = "global_pitch_l"
 
 [[map]]
 field = "music_driver.xmidi.global_pitch_h"
 via = "music_driver_memory"
 offset = 0x2A17
 type = "u8[16]"
+names = "global_pitch_h"
 
 [[map]]
 field = "music_driver.xmidi.active_notes"
 via = "music_driver_memory"
 offset = 0x2A27
 type = "u8[16]"
+names = "active_notes"
 
 [[map]]
 field = "music_driver.xmidi.lock_status"
 via = "music_driver_memory"
 offset = 0x2A37
 type = "u8[16]"
+names = "lock_status"
 
 [[map]]
 field = "music_driver.xmidi.init_ok"
 via = "music_driver_memory"
 offset = 0x2A47
 type = "u16"
+names = "init_OK"
 
 [[map]]
 field = "music_driver.xmidi.sequence_state[0]"
@@ -1709,204 +1801,238 @@ field = "music_driver.xmidi.table.cur_callback"
 via = "song_state"
 offset = 0x0010
 type = "u16"
+names = "seq_cur_callback"
 
 [[map]]
 field = "music_driver.xmidi.table.seq_handle"
 via = "song_state"
 offset = 0x0016
 type = "u16"
+names = "seq_seq_handle"
 
 [[map]]
 field = "music_driver.xmidi.table.seq_started"
 via = "song_state"
 offset = 0x0018
 type = "u16"
+names = "seq_seq_started"
 
 [[map]]
 field = "music_driver.xmidi.table.status"
 via = "song_state"
 offset = 0x001A
 type = "u16"
+names = "seq_status"
 
 [[map]]
 field = "music_driver.xmidi.table.post_release"
 via = "song_state"
 offset = 0x001C
 type = "u16"
+names = "seq_post_release"
 
 [[map]]
 field = "music_driver.xmidi.table.interval_cnt"
 via = "song_state"
 offset = 0x001E
 type = "i16"
+names = "seq_interval_cnt"
 
 [[map]]
 field = "music_driver.xmidi.table.note_count"
 via = "song_state"
 offset = 0x0020
 type = "u16"
+names = "seq_note_count"
 
 [[map]]
 field = "music_driver.xmidi.table.vol_percent"
 via = "song_state"
 offset = 0x0024
 type = "u16"
+names = "seq_vol_percent"
 
 [[map]]
 field = "music_driver.xmidi.table.vol_target"
 via = "song_state"
 offset = 0x0026
 type = "u16"
+names = "seq_vol_target"
 
 [[map]]
 field = "music_driver.xmidi.table.vol_accum"
 via = "song_state"
 offset = 0x0028
 type = "u32"
+names = "seq_vol_accum"
 
 [[map]]
 field = "music_driver.xmidi.table.vol_period"
 via = "song_state"
 offset = 0x002C
 type = "u32"
+names = "seq_vol_period"
 
 [[map]]
 field = "music_driver.xmidi.table.tempo_error"
 via = "song_state"
 offset = 0x0030
 type = "i16"
+names = "seq_tempo_error"
 
 [[map]]
 field = "music_driver.xmidi.table.tempo_percent"
 via = "song_state"
 offset = 0x0032
 type = "u16"
+names = "seq_tempo_percent"
 
 [[map]]
 field = "music_driver.xmidi.table.tempo_target"
 via = "song_state"
 offset = 0x0034
 type = "u16"
+names = "seq_tempo_target"
 
 [[map]]
 field = "music_driver.xmidi.table.tempo_accum"
 via = "song_state"
 offset = 0x0036
 type = "u32"
+names = "seq_tempo_accum"
 
 [[map]]
 field = "music_driver.xmidi.table.tempo_period"
 via = "song_state"
 offset = 0x003A
 type = "u32"
+names = "seq_tempo_period"
 
 [[map]]
 field = "music_driver.xmidi.table.beat_count"
 via = "song_state"
 offset = 0x003E
 type = "u16"
+names = "seq_beat_count"
 
 [[map]]
 field = "music_driver.xmidi.table.measure_count"
 via = "song_state"
 offset = 0x0040
 type = "u16"
+names = "seq_measure_count"
 
 [[map]]
 field = "music_driver.xmidi.table.time_numerator"
 via = "song_state"
 offset = 0x0042
 type = "u16"
+names = "seq_time_numerator"
 
 [[map]]
 field = "music_driver.xmidi.table.time_fraction"
 via = "song_state"
 offset = 0x0044
 type = "u32"
+names = "seq_time_fraction"
 
 [[map]]
 field = "music_driver.xmidi.table.beat_fraction"
 via = "song_state"
 offset = 0x0048
 type = "u32"
+names = "seq_beat_fraction"
 
 [[map]]
 field = "music_driver.xmidi.table.time_per_beat"
 via = "song_state"
 offset = 0x004C
 type = "u32"
+names = "seq_time_per_beat"
 
 [[map]]
 field = "music_driver.xmidi.table.for_loop_cnt"
 via = "song_state"
 offset = 0x0060
 type = "u16[4]"
+names = "seq_for_loop_cnt"
 
 [[map]]
 field = "music_driver.xmidi.table.chan_map"
 via = "song_state"
 offset = 0x0068
 type = "u8[16]"
+names = "seq_chan_map"
 
 [[map]]
 field = "music_driver.xmidi.table.chan_program"
 via = "song_state"
 offset = 0x0078
 type = "u8[16]"
+names = "seq_chan_program"
 
 [[map]]
 field = "music_driver.xmidi.table.chan_pitch_l"
 via = "song_state"
 offset = 0x0088
 type = "u8[16]"
+names = "seq_chan_pitch_l"
 
 [[map]]
 field = "music_driver.xmidi.table.chan_pitch_h"
 via = "song_state"
 offset = 0x0098
 type = "u8[16]"
+names = "seq_chan_pitch_h"
 
 [[map]]
 field = "music_driver.xmidi.table.chan_indirect"
 via = "song_state"
 offset = 0x00A8
 type = "u8[16]"
+names = "seq_chan_indirect"
 
 [[map]]
 field = "music_driver.xmidi.table.chan_controls"
 via = "song_state"
 offset = 0x00B8
 type = "u8[144]"
+names = "seq_chan_controls"
 
 [[map]]
 field = "music_driver.xmidi.table.note_chan"
 via = "song_state"
 offset = 0x0148
 type = "u8[32]"
+names = "seq_note_chan"
 
 [[map]]
 field = "music_driver.xmidi.table.note_num"
 via = "song_state"
 offset = 0x0168
 type = "u8[32]"
+names = "seq_note_num"
 
 [[map]]
 field = "music_driver.xmidi.table.note_time_l"
 via = "song_state"
 offset = 0x0188
 type = "u16[32]"
+names = "seq_note_time_l"
 
 [[map]]
 field = "music_driver.xmidi.table.note_time_h"
 via = "song_state"
 offset = 0x01C8
 type = "u16[32]"
+names = "seq_note_time_h"
 
 [[map]]
 field = "music_driver.xmidi.table.timb"
 via = "song_state"
 offset = 0x0000
 type = "far"
+names = "seq_timb"
 into = "music_driver.xmidi.table.data"
 
 [[map]]
@@ -1914,6 +2040,7 @@ field = "music_driver.xmidi.table.rbrn"
 via = "song_state"
 offset = 0x0004
 type = "far"
+names = "seq_rbrn"
 into = "music_driver.xmidi.table.data"
 
 [[map]]
@@ -1921,6 +2048,7 @@ field = "music_driver.xmidi.table.evnt"
 via = "song_state"
 offset = 0x0008
 type = "far"
+names = "seq_evnt"
 into = "music_driver.xmidi.table.data"
 
 [[map]]
@@ -1928,6 +2056,7 @@ field = "music_driver.xmidi.table.evnt_ptr"
 via = "song_state"
 offset = 0x000C
 type = "far"
+names = "seq_evnt_ptr"
 into = "music_driver.xmidi.table.data"
 
 [[carry]]

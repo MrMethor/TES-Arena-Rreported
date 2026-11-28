@@ -1202,6 +1202,13 @@
       "type": "u8[60]"
     },
     {
+      "field": "digital_loaded",
+      "offset": 280930,
+      "size": 4,
+      "type": "far",
+      "set": true
+    },
+    {
       "field": "sound_options.digital_driver",
       "offset": 258599,
       "size": 60,

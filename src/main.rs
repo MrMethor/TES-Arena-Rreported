@@ -269,6 +269,9 @@ struct Arena {
     /// presentation's, the port's own.
     #[serde(default)]
     digital_checked: bool,
+    /// `digital_driver_memory` (DS:8F62) set: a digital driver loaded (`+2FD54`), which `+23CEA` tests before a sample.
+    #[serde(default)]
+    digital_loaded: bool,
     /// The save screen, while it is open: the port's own, unmapped.
     #[serde(default)]
     saving: Option<saving::Saving>,
@@ -1740,6 +1743,7 @@ impl Simulation for Arena {
         let arguments = startup::arguments(&tail);
         if !arguments.is_empty() {
             self.digital_checked = self.command_line(&arguments);
+            self.digital_loaded = self.digital_checked;
         }
         // The song playing and the hold as the image has them (not mapped yet: the driver's state isn't either).
         let image = |at: u16, len| rrc_runtime::original::program().bytes(music::DS + u32::from(at), len).to_vec();
@@ -3343,7 +3347,7 @@ struct Scene<'a> {
     live_show: bool,
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
-    /// A digital driver named on the command line, so loaded (`+2FD54`: DS:8F62's memory, which `+23CEA` tests).
+    /// A digital driver loaded (`+2FD54`: DS:8F62's memory, which `+23CEA` tests).
     digital: bool,
 
     /// The music driver's OPL writes in the pass.
@@ -3716,7 +3720,7 @@ impl rrc_runtime::present::Shows for Arena {
             story: self.story.as_ref(),
             live_show: self.live_story.is_some(),
             digital_checked: self.digital_checked,
-            digital: self.sound_options.digital_driver.first().is_some_and(|&b| b != 0),
+            digital: self.digital_loaded,
             opl: &self.music_driver.opl,
         }
     }
