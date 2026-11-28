@@ -5208,6 +5208,14 @@ impl Screen {
                 self.dissolve_seed = Some(seed);
             }
             Drawn::Cleared => self.buffer.fill(0),
+            Drawn::MapScroll { scroll, map, over } => {
+                // DS:902E's page as +14102 drew it: cleared, the map and what is over it.
+                let mut page = vec![0u8; self.buffer.len()];
+                let mut unshown = frame.clone();
+                interface::picture(&mut page, &mut unshown, map, 0x10);
+                interface::picture(&mut page, &mut unshown, over, 0x14);
+                creation::map_scrolled(&mut self.buffer, frame, &page, textures::picture(scroll), &mut self.pending);
+            }
             Drawn::Copied => frame.pixels[..n].copy_from_slice(&self.buffer[..n]),
             Drawn::PointerOff => self
                 .screen_pointer

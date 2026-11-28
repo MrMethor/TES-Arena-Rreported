@@ -63,6 +63,13 @@ pub enum Drawn {
     /// `+16EF6`: the palette faded to black in 8 steps (DS:929E's 300h bytes 0, `+05E3E`), the buffer and the screen
     /// cleared (`+16F19`).
     Darkened,
+    /// `+17498`: the provinces' map scrolled in under a scroll's top (`scroll`, a DFA), from DS:902E's page with the map
+    /// and what is over it drawn in (`map`, `over`): `creation::map_scrolled`.
+    MapScroll {
+        scroll: String,
+        map: String,
+        over: String,
+    },
     /// The palette faded to black (DS:929E's bytes 0, `+05E3E`) in so many steps, the screen kept.
     FadedOut(i16),
     /// The palette faded to the IMG's own (read after its picture, `+05E3E`) in so many steps: a screen of regions'

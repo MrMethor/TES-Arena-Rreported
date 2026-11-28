@@ -593,12 +593,9 @@ impl Arena {
             Drawn::Copied,
             Drawn::Picture(map.clone(), 0x84),
         ]);
-        unported("the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends");
-        self.drawn.extend([
-            Drawn::Picture(map, 0x10),
-            Drawn::Picture(noexit, 0x14),
-            Drawn::Copied,
-        ]);
+        let scroll = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x3F16, 13));
+        // +17541: the page drawn whole into the buffer (`+05998`, in `map_scrolled`) and the buffer copied.
+        self.drawn.extend([Drawn::MapScroll { scroll, map, over: noexit }, Drawn::Copied]);
         self.race_prompt(tick);
     }
 
@@ -795,6 +792,68 @@ pub(crate) fn keep_box() -> ChoiceBox {
     // DS:9288 as the attributes' screen left it (`+14407`: FEh).
     b.colour = crate::sheet_page::COLOUR;
     b
+}
+
+/// `+17498`: the provinces' map scrolled in, 214 steps from -15 (`y`, DX) on, none waiting for anything: `scroll`'s
+/// frame (the steps' count & 15) drawn at its x and `y` (`+05526`: its header's +4 set, colour 0 left out, in the
+/// screen's clip) into the buffer; with `y` above 0 the page's next row copied under it (`+07702` from DS:902E's page,
+/// SI and DI going on: rows 0 to `y` - 1 shown); then the buffer's rows copied to the screen (`+094EE`) from row `y` - 1
+/// through the rows' table (DS:A6A0): above the screen its words before (zeros, and at `y` 0 DS:A69E's E000h, the page
+/// frame's segment: rows far below), as many as the scroll shows (`y` + 17) and at `y` 0 -200 (its bytes' low word:
+/// 1536); from 1 to B7h as many as DS:1030 holds (the map's page, 1Fh, where 11h was meant: rows under the scroll the
+/// buffer and the screen hold alike, which changes nothing); from B8h `y` - 200 (a count past the screen, its offsets
+/// going round 64K). Each step's screen is a picture between ticks for less than a refresh: the loop doesn't wait, and
+/// which of them the display showed is its pace's (`rrc compare` finds those among the original's; played, they pass).
+/// Then the page whole into the buffer (`+05998`: 320 × 200, its rows under the map cleared).
+pub(crate) fn map_scrolled(
+    buffer: &mut [u8],
+    frame: &mut rrc_runtime::present::Frame,
+    page: &[u8],
+    scroll: &[u8],
+    pictures: &mut Vec<rrc_runtime::present::Shown>,
+) {
+    const WIDTH: usize = 320;
+    /// DS:1030 (the map's EMS page) as the character's creation has it.
+    const MAP_PAGE: i16 = 0x1F;
+    let word = |at: usize| {
+        i16::from_le_bytes([scroll.get(at).copied().unwrap_or(0), scroll.get(at + 1).copied().unwrap_or(0)])
+    };
+    let (x, width, height) = (word(2), word(6) as u16, word(8) as u16);
+    let mut row = 0usize;
+    for step in 0..0xD6u16 {
+        let y = (step as i16).wrapping_sub(15);
+        if let Some(pixels) = crate::view::dfa_frame(scroll, step & 15) {
+            crate::interface::raw_picture(buffer, &pixels, (x, y), (width, height));
+        }
+        if y > 0 {
+            let at = row * WIDTH;
+            if let (Some(to), Some(from)) = (buffer.get_mut(at..at + WIDTH), page.get(at..at + WIDTH)) {
+                to.copy_from_slice(from);
+            }
+            row += 1;
+        }
+        let (start, rows) = match y {
+            0 => (-1, -200),
+            y if y < 0 => (y - 1, y + 17),
+            y if y < 0xB8 => (y - 1, MAP_PAGE),
+            y => (y - 1, y - 200),
+        };
+        let offset: u16 = match start {
+            -1 => crate::new_game::PAGE_FRAME,
+            s if s < 0 => 0,
+            s => (s as u16).wrapping_mul(WIDTH as u16),
+        };
+        let bytes = (rows as u16).wrapping_mul(WIDTH as u16) & !3;
+        for i in 0..bytes {
+            let at = usize::from(offset.wrapping_add(i));
+            if let (Some(to), Some(&from)) = (frame.pixels.get_mut(at), buffer.get(at)) {
+                *to = from;
+            }
+        }
+        pictures.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 0 });
+    }
+    let n = buffer.len().min(page.len());
+    buffer[..n].copy_from_slice(&page[..n]);
 }
 
 /// The provinces' map and what is drawn over it (DS:3EE6, DS:3EC4).

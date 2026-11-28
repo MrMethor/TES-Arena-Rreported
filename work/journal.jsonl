@@ -2811,3 +2811,32 @@
 {"t":1795857549,"cmd":"suspects","args":["--judge","ACD.EXE+07676","--not-a-bug","the song state's names are its places with the digital driver loaded first (6945:0000); without one (session nodigital) the heap is 1370h lower and +07608 unpacks a file into the memory those places name then"],"ok":true}
 {"t":1795864150,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1795864212,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the digital driver loaded (ACD.EXE+2FD54): its memory and the driver's own state","end":"the digital driver loaded (ACD.EXE+2FD54): its memory and the driver's own state: 84 commands over 5 h 19 min (compare 20, code 19, sources 0, files 0, runs 31); bugs of the original met: none"}
+{"t":1795864242,"cmd":"work","args":["take","the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends","--question","what does +17498 draw each of its 214 steps (top.dfa's frame and place, the map's rows revealed, the rows copied to the screen), and what do the pictures between ticks show","--route","read +17498, +05526's DFA drawing and +094F2's copy; a Drawn step producing each copy as a picture; compare cell's pictures at tick 28","--other","leave the map shown as it ends and note it (the pictures between ticks stay a subset of the original's)"],"ok":true,"sourced":4}
+{"t":1795864245,"cmd":"show","args":["ACD.EXE+05C86","--asm"],"ok":true}
+{"t":1795864245,"cmd":"show","args":["ACD.EXE+07428","--asm"],"ok":true}
+{"t":1795864245,"cmd":"show","args":["ACD.EXE+07702","--asm"],"ok":true}
+{"t":1795864248,"cmd":"show","args":["ACD.EXE+07706","--asm"],"ok":true}
+{"t":1795864248,"cmd":"show","args":["ACD.EXE+05C8A","--asm"],"ok":true}
+{"t":1795864252,"cmd":"show","args":["ACD.EXE+17498","--asm"],"ok":true}
+{"t":1795864252,"cmd":"show","args":["ACD.EXE+17498","--bytes","0xAC"],"ok":false}
+{"t":1795864256,"cmd":"show","args":["ACD.EXE+17514","--bytes","34"],"ok":true}
+{"t":1795864258,"cmd":"show","args":["ACD.EXE+17514","--bytes","34"],"ok":true}
+{"t":1795864264,"cmd":"peek","args":["cell","--tick","28","ACD.EXE+3CA30","--len","2"],"ok":true}
+{"t":1795864264,"cmd":"peek","args":["cell","--tick","28","ACD.EXE+3C9FE","--len","4"],"ok":true}
+{"t":1795864382,"cmd":"peek","args":["cell","--tick","28","ACD.EXE+4607E","--len","36"],"ok":true}
+{"t":1795864382,"cmd":"show","args":["ACD.EXE+4607E","--bytes","36"],"ok":true}
+{"t":1795864382,"cmd":"show","args":["ACD.EXE+4607E"],"ok":true}
+{"t":1795864413,"cmd":"watch","args":["cell","ACD.EXE+4609E","--len","2","--tick","1","--ticks","28"],"ok":true}
+{"t":1795864430,"cmd":"peek","args":["cell","--tick","28","ACD.EXE+44C07","--len","1"],"ok":true}
+{"t":1795864431,"cmd":"peek","args":["cell","--tick","28","clip_rect","--len","8"],"ok":true}
+{"t":1795864433,"cmd":"show","args":["ACD.EXE+14102","--asm"],"ok":true}
+{"t":1795864467,"cmd":"show","args":["ACD.EXE+3CA30"],"ok":true}
+{"t":1795864468,"cmd":"show","args":["ACD.EXE+3F916","--texts","1"],"ok":true}
+{"t":1795864468,"cmd":"peek","args":["cell","--tick","2","ACD.EXE+3CA30","--len","4"],"ok":true}
+{"t":1795864491,"cmd":"peek","args":["cell","--tick","28","pointer_drawn","--len","2"],"ok":true}
+{"t":1795864493,"cmd":"peek","args":["cell","--tick","27","pointer_drawn","--len","2"],"ok":true}
+{"t":1795864583,"cmd":"compare","args":["cell"],"ok":false,"session":"cell","end":"tick 28: the screen"}
+{"t":1795864639,"cmd":"compare","args":["cell"],"ok":false,"session":"cell","end":"tick 28: the screen"}
+{"t":1795864714,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
+{"t":1795870167,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795870186,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends","end":"the provinces' map scrolled in (top.dfa, ACD.EXE+17498): shown as it ends: 27 commands over 1 h 39 min (compare 3, code 14, sources 0, files 0, runs 9); bugs of the original met: none"}

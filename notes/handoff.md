@@ -173,8 +173,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   with its rows' count and applied in order, the blocks' allocation among them through two hooks keeping the heap's
   memory; the main menu's load's own build, `+0A49C`, which overruns the floor's block into the ceiling's heap header:
   `notes/view.md`, "The planes' tables' memory").
-- Next: the encounters' people (`+1A553`); then the work list's other (`rrc work`: the digital driver `+2FD54`, the provinces'
-  map scrolled in `+17498`), the guild's Spellmaker `+1C14D` and its spells bought `+1CB2A`, a job's artifact at the
+- Then the provinces' map scrolled in (`+17498`, `notes/startup.md`): the work list is empty, cell matches whole with its
+  steps among the pictures between ticks.
+- Next: the encounters' people (`+1A553`), the guild's Spellmaker `+1C14D` and its spells bought `+1CB2A`, a job's artifact at the
   smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).
 - `rrc peek` reads a plain SEG:OFF in the analysis's frame (the image at 1000h): a run's own segment address is

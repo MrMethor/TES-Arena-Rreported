@@ -51,6 +51,14 @@ the face (`button_wait`); 95 on, the world (`play`). A sync point added to a loo
   weapon (+1401C: `+201F2`/`+20971`, the weapons' tables by the class's group; Ghidra calls it +101F2, wrongly), the
   name (+14051: the editor on the record from +9, whose first two bytes are the type's `damage_low`,
   `damage_high`), the gender (+140D1: the record's +7, carried).
+- The provinces' map scrolled in (+14102, +17498; 2026-11-28): DS:902E's page (the map's EMS page DS:1030) cleared,
+  `tamriel.mnu` and `noexit.img` drawn into it, the palette set (+056C8 with 84h); then 214 steps from y -15 with no
+  wait: `top.dfa`'s frame (the step & 15) drawn at y into the buffer, the page's next row under it from y 1, the
+  buffer's rows from y - 1 copied to the screen through the rows' table (DS:A6A0; above the screen its words before:
+  zeros, at y 0 the page frame's E000h), as many rows as the scroll shows above the screen, DS:1030's 1Fh (11h meant:
+  rows the buffer and the screen hold alike) down to B7h, and past it a count past the screen; then the page whole
+  into the buffer and copied (`creation::map_scrolled`). Each step a picture for less than a refresh: cell's from
+  power-on, 78 of the 214 are among the original's (the display showed those), 136 weren't shown.
 - The race (`regions.rs`: `region_screen` +3159C, regions of any shape, each a mask from the screen's file after its
   picture; the provinces' handler +14236 sets the race), the home's roll (+14F3F: the record's +8, race x 32 and a
   roll below 32), the yes/no box until Yes, then +15428 with the home (the current location's province, kind and id,
