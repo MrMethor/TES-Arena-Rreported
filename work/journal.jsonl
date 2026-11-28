@@ -3319,3 +3319,4 @@
 {"t":1795904050,"cmd":"asset","args":["GLOBAL.BSA/FORM11.IMG"],"ok":true}
 {"t":1795904098,"cmd":"show","args":["ACD.EXE+09CA0","--asm","--all"],"ok":true}
 {"t":1795904101,"cmd":"show","args":["ACD.EXE+09CA4","--asm","--all"],"ok":true}
+{"t":1795907447,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
