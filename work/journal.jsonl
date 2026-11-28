@@ -3320,3 +3320,119 @@
 {"t":1795904098,"cmd":"show","args":["ACD.EXE+09CA0","--asm","--all"],"ok":true}
 {"t":1795904101,"cmd":"show","args":["ACD.EXE+09CA4","--asm","--all"],"ok":true}
 {"t":1795907447,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795907471,"cmd":"record","args":["spellmklev"],"ok":false}
+{"t":1795907471,"cmd":"trace","args":["spellmklev"],"ok":false}
+{"t":1795907498,"cmd":"record","args":["spellmkname"],"ok":true}
+{"t":1795907514,"cmd":"compare","args":["spellmkname","--transplant","1"],"ok":true,"session":"spellmkname","end":"match"}
+{"t":1795907514,"cmd":"record","args":["spellmklev"],"ok":false}
+{"t":1795907529,"cmd":"record","args":["spellmklev"],"ok":true}
+{"t":1795907529,"cmd":"trace","args":["spellmklev"],"ok":true}
+{"t":1795907549,"cmd":"compare","args":["spellmklev","--transplant","1"],"ok":false,"session":"spellmklev","end":"tick 30: buttons.flags","sourced":3}
+{"t":1795907549,"cmd":"frame","args":["spellmklev","--tick","40","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/lev40.png"],"ok":true}
+{"t":1795907549,"cmd":"frame","args":["spellmklev","--tick","58","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/lev58.png"],"ok":true}
+{"t":1795907549,"cmd":"frame","args":["spellmklev","--tick","62","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/lev62.png"],"ok":true}
+{"t":1795907549,"cmd":"frame","args":["spellmklev","--tick","66","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/lev66.png"],"ok":true}
+{"t":1795907574,"cmd":"asset","args":["GLOBAL.BSA/ARENAFNT.DAT"],"ok":false}
+{"t":1795907581,"cmd":"asset","args":["GLOBAL.BSA/FORM1.IMG"],"ok":true}
+{"t":1795907602,"cmd":"record","args":["spellmkdmg"],"ok":true}
+{"t":1795907602,"cmd":"trace","args":["spellmkdmg"],"ok":true}
+{"t":1795907607,"cmd":"trace","args":["spellmkdmg"],"ok":true}
+{"t":1795907607,"cmd":"frame","args":["spellmkdmg","--tick","30","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/d30.png"],"ok":true}
+{"t":1795907607,"cmd":"frame","args":["spellmkdmg","--tick","34","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/d34.png"],"ok":true}
+{"t":1795907607,"cmd":"frame","args":["spellmkdmg","--tick","38","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/d38.png"],"ok":true}
+{"t":1795907607,"cmd":"frame","args":["spellmkdmg","--tick","44","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/d44.png"],"ok":true}
+{"t":1795907607,"cmd":"frame","args":["spellmkdmg","--tick","50","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/d50.png"],"ok":true}
+{"t":1795907607,"cmd":"frame","args":["spellmkdmg","--tick","54","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/d54.png"],"ok":true}
+{"t":1795907631,"cmd":"show","args":["ACD.EXE+18A36","--asm","--all"],"ok":true}
+{"t":1795907631,"cmd":"show","args":["ACD.EXE+17D36","--asm","--all"],"ok":true}
+{"t":1795907631,"cmd":"show","args":["ACD.EXE+17D43","--asm","--all"],"ok":true}
+{"t":1795907631,"cmd":"show","args":["ACD.EXE+189FA","--asm","--all"],"ok":true}
+{"t":1795907673,"cmd":"show","args":["ACD.EXE+18A07","--asm","--all"],"ok":true}
+{"t":1795907673,"cmd":"show","args":["ACD.EXE+18973","--asm","--all"],"ok":true}
+{"t":1795907694,"cmd":"show","args":["ACD.EXE+18946","--asm","--all"],"ok":true}
+{"t":1795907694,"cmd":"quirk","args":["spellmaker_cost_byte_division","--at","ACD.EXE+18A15","--what","the Spellmaker's cost for an effect of kinds 5 and 16 (+18A07: Fortify Attribute) divides its sixth figure by 5 with DIV CL, a byte division: the remainder left in AH, the multiplication by DS:58B1 that follows takes it as the high byte (the figure mod 5 times 256 more), and a quotient past 255 is a divide error","--fix","the quotient alone, a word"],"ok":true}
+{"t":1795907694,"cmd":"quirk","args":["spellmaker_least_target_index","--at","ACD.EXE+1812C","--what","an effect whose least target is a table's (DS:54A3: Destroy's, DS:55C7) is read at DS:57E9 plus the slot, a byte of the effects' first figures, not the effect's kind (DS:5812 plus the slot): its least target, so the target and the cost, follow that figure","--fix","the table read at the effect's kind"],"ok":true}
+{"t":1795907694,"cmd":"quirk","args":["spellmaker_flags_by_slot","--at","ACD.EXE+18979","--what","the cost of an effect of kinds 7 (Light) and 9 (Designate as Non-Target) tests the spell's flags at DI+27h with DI the slot's figure (DS:57E6 plus twice the slot): for the second and third slots it reads the effects' bytes (DS:580F on), not the flags (DS:580D)","--fix","the spell's flags (DS:580D)"],"ok":true}
+{"t":1795907702,"cmd":"quirk","args":["spellmaker_attribute_cancel","--at","ACD.EXE+17F03","--what","the third list of an effect's kinds (+17F03: Heal's and Transfer's attributes) is cancelled unchecked: its FFFFh taken as the choice, the effect's +2Fh FFh and AH FFh carried into the panel's set-up (+18192), whose cost's kind and panel are read far past DS:57C4 and DS:57A2, and whose title and picture are written there in segment 3276","--fix","the cancel clears the effect, as the first two lists' do"],"ok":true}
+{"t":1795907925,"cmd":"compare","args":["spellmkdmg","--transplant","1"],"ok":true,"session":"spellmkdmg","end":"match"}
+{"t":1795907930,"cmd":"show","args":["ACD.EXE+18517","--asm","--all"],"ok":true}
+{"t":1795907940,"cmd":"show","args":["ACD.EXE+185CB","--asm","--all"],"ok":true}
+{"t":1795907940,"cmd":"show","args":["ACD.EXE+2A3BB","--asm","--all"],"ok":true}
+{"t":1795907940,"cmd":"show","args":["ACD.EXE+2A3BB","--asm","--all"],"ok":true}
+{"t":1795907940,"cmd":"show","args":["DS:5AAB","--texts","1"],"ok":true}
+{"t":1795907940,"cmd":"show","args":["DS:5AC6","--texts","1"],"ok":true}
+{"t":1795907940,"cmd":"show","args":["DS:5A8A","--texts","1"],"ok":true}
+{"t":1795907941,"cmd":"show","args":["DS:5A1E","--texts","1"],"ok":true}
+{"t":1795907946,"cmd":"show","args":["DS:7F17","--texts","1"],"ok":true}
+{"t":1795907946,"cmd":"show","args":["DS:5A4F","--texts","1"],"ok":true}
+{"t":1795907954,"cmd":"show","args":["ACD.EXE+09AFC","--asm","--all"],"ok":true}
+{"t":1795907959,"cmd":"asset","args":["GLOBAL.BSA/SPPARTS.RCI"],"ok":false}
+{"t":1795907959,"cmd":"asset","args":["GLOBAL.BSA/MARBLE.CIF"],"ok":false}
+{"t":1795907982,"cmd":"quirk","args":["spellmaker_spells_past_book","--at","ACD.EXE+185A7","--what","the Spellmaker's Buy adds the spell made (its own record's number with 80h) at the player's record's +367h plus its count (+366h, a byte) without a bound: from the 161st the record's next fields are written (+407h on), and past 255 the count wraps to 0 (its own spells are 32 at most, but the guild's sell more)","--fix","a spell inscribed into a full book (A0h) refused: the gold and the spell kept"],"ok":true}
+{"t":1795908046,"cmd":"record","args":["spellmkbuy"],"ok":true}
+{"t":1795908068,"cmd":"compare","args":["spellmkbuy","--transplant","1"],"ok":false,"session":"spellmkbuy","end":"tick 63: the screen"}
+{"t":1795908081,"cmd":"frame","args":["spellmkbuy","--tick","30","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b30.png"],"ok":true}
+{"t":1795908081,"cmd":"frame","args":["spellmkbuy","--tick","34","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b34.png"],"ok":true}
+{"t":1795908081,"cmd":"frame","args":["spellmkbuy","--tick","38","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b38.png"],"ok":true}
+{"t":1795908081,"cmd":"frame","args":["spellmkbuy","--tick","60","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b60.png"],"ok":true}
+{"t":1795908081,"cmd":"frame","args":["spellmkbuy","--tick","64","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b64.png"],"ok":true}
+{"t":1795908081,"cmd":"frame","args":["spellmkbuy","--tick","66","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b66.png"],"ok":true}
+{"t":1795908120,"cmd":"watch","args":["spellmkbuy","MEM+A400A","--len","1","--tick","63","--ticks","1"],"ok":true}
+{"t":1795908122,"cmd":"watch","args":["spellmkbuy","MEM+A400C","--len","1","--tick","63","--ticks","1"],"ok":true}
+{"t":1795908124,"cmd":"watch","args":["spellmkbuy","MEM+A400E","--len","1","--tick","63","--ticks","1"],"ok":true}
+{"t":1795908126,"cmd":"watch","args":["spellmkbuy","MEM+A4010","--len","1","--tick","63","--ticks","1"],"ok":true}
+{"t":1795908142,"cmd":"frame","args":["spellmkbuy","--tick","63","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b63.png"],"ok":true}
+{"t":1795908142,"cmd":"frame","args":["spellmkbuy","--tick","62","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b62.png"],"ok":true}
+{"t":1795908164,"cmd":"peek","args":["spellmkbuy","--tick","62","player_gold"],"ok":true}
+{"t":1795908165,"cmd":"peek","args":["spellmkbuy","--tick","62","DS:050A","--len","2"],"ok":true}
+{"t":1795908167,"cmd":"peek","args":["spellmkbuy","--tick","63","player_gold"],"ok":true}
+{"t":1795908169,"cmd":"peek","args":["spellmkbuy","--tick","63","DS:050A","--len","2"],"ok":true}
+{"t":1795908171,"cmd":"peek","args":["spellmkbuy","--tick","64","player_gold"],"ok":true}
+{"t":1795908173,"cmd":"peek","args":["spellmkbuy","--tick","64","DS:050A","--len","2"],"ok":true}
+{"t":1795908191,"cmd":"compare","args":["spellmkbuy","--transplant","1","--to","70","--fields"],"ok":true,"session":"spellmkbuy","end":"match"}
+{"t":1795908214,"cmd":"frame","args":["spellmkbuy","--tick","63","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/b63s.png"],"ok":true}
+{"t":1795908275,"cmd":"compare","args":["spellmkbuy","--transplant","1"],"ok":true,"session":"spellmkbuy","end":"match"}
+{"t":1795908286,"cmd":"watch","args":["spellmkbuy","clip_rect","--len","8","--tick","26","--ticks","4"],"ok":true}
+{"t":1795908300,"cmd":"watch","args":["spellmkbuy","clip_rect","--len","8","--tick","15","--ticks","50"],"ok":true}
+{"t":1795908301,"cmd":"peek","args":["spellmkbuy","--tick","30","clip_rect","--len","8"],"ok":true}
+{"t":1795908309,"cmd":"watch","args":["spellmkbuy","clip_rect","--len","8","--tick","16","--ticks","20"],"ok":true}
+{"t":1795908312,"cmd":"peek","args":["spellmkbuy","--tick","24","clip_rect","--len","8"],"ok":true}
+{"t":1795908312,"cmd":"peek","args":["spellmkbuy","--tick","26","clip_rect","--len","8"],"ok":true}
+{"t":1795908313,"cmd":"peek","args":["spellmkbuy","--tick","27","clip_rect","--len","8"],"ok":true}
+{"t":1795908313,"cmd":"peek","args":["spellmkbuy","--tick","28","clip_rect","--len","8"],"ok":true}
+{"t":1795908316,"cmd":"watch","args":["spellmkbuy","clip_rect","--len","8","--tick","24","--ticks","5"],"ok":true}
+{"t":1795908336,"cmd":"show","args":["ACD.EXE+1835C","--asm","--all"],"ok":true}
+{"t":1795908336,"cmd":"show","args":["ACD.EXE+18385","--asm","--all"],"ok":true}
+{"t":1795908336,"cmd":"show","args":["ACD.EXE+183AC","--asm","--all"],"ok":true}
+{"t":1795908350,"cmd":"show","args":["ACD.EXE+16226","--asm","--all"],"ok":true}
+{"t":1795908350,"cmd":"show","args":["ACD.EXE+16226","--asm","--all"],"ok":true}
+{"t":1795908358,"cmd":"show","args":["DS:4B50","--texts","1"],"ok":true}
+{"t":1795908358,"cmd":"show","args":["DS:4B60","--bytes","3"],"ok":true}
+{"t":1795908358,"cmd":"show","args":["DS:4B63","--bytes","6"],"ok":true}
+{"t":1795908390,"cmd":"quirk","args":["spellmaker_delete_keeps_target","--at","ACD.EXE+1803E","--what","Edit Effects' Delete sets the target back to the caster (DS:580A 0) only where the spell has one effect (+1802F); with more, chosen from their list (+1803E), it deletes the effect and keeps the target the deleted one raised, which the cost (+183E9) only raises","--fix","the target set back to the caster for either"],"ok":true}
+{"t":1795908571,"cmd":"compare","args":["spellmaker","--transplant","1"],"ok":true,"session":"spellmaker","end":"match"}
+{"t":1795908587,"cmd":"compare","args":["spellmkname","--transplant","1"],"ok":true,"session":"spellmkname","end":"match"}
+{"t":1795908602,"cmd":"compare","args":["spellmkdmg","--transplant","1"],"ok":true,"session":"spellmkdmg","end":"match"}
+{"t":1795908618,"cmd":"compare","args":["spellmkbuy","--transplant","1"],"ok":true,"session":"spellmkbuy","end":"match"}
+{"t":1795908637,"cmd":"asset","args":["GLOBAL.BSA/FORM4.IMG"],"ok":true}
+{"t":1795908668,"cmd":"record","args":["spellmkedit"],"ok":true}
+{"t":1795908684,"cmd":"compare","args":["spellmkedit","--transplant","1"],"ok":true,"session":"spellmkedit","end":"match"}
+{"t":1795908689,"cmd":"trace","args":["spellmkedit"],"ok":true}
+{"t":1795908689,"cmd":"frame","args":["spellmkedit","--tick","45","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/e45.png"],"ok":true}
+{"t":1795908689,"cmd":"frame","args":["spellmkedit","--tick","55","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/e55.png"],"ok":true}
+{"t":1795908689,"cmd":"frame","args":["spellmkedit","--tick","65","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/e65.png"],"ok":true}
+{"t":1795908689,"cmd":"frame","args":["spellmkedit","--tick","75","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/e75.png"],"ok":true}
+{"t":1795908689,"cmd":"frame","args":["spellmkedit","--tick","90","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/e90.png"],"ok":true}
+{"t":1795908689,"cmd":"frame","args":["spellmkedit","--tick","100","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/e100.png"],"ok":true}
+{"t":1795908715,"cmd":"compare","args":["spellmkedit","--transplant","1","--fix","spellmaker_delete_keeps_target"],"ok":false}
+{"t":1795908752,"cmd":"compare","args":["spellmkedit","--transplant","1","--fix","spellmaker_cost_word"],"ok":true}
+{"t":1795908769,"cmd":"compare","args":["spellmkedit","--transplant","1","--fix","spellmaker_flags_by_slot"],"ok":true}
+{"t":1795908787,"cmd":"compare","args":["spellmkdmg","--transplant","1","--fix","spellmaker_cost_word"],"ok":true}
+{"t":1795908937,"cmd":"suspects","args":["--judge","ACD.EXE+1800F","--not-a-bug","+17FF0 builds the effects' names one after another at DS:1044 (the 500-byte buffer text_buffer_first names by its first byte), each scanned to its end: inside the buffer"],"ok":true}
+{"t":1795908945,"cmd":"name","args":["ACD.EXE+17E9E","effect_chosen","--evidence","the slot's (DS:585B) effect by its list of those offered (+18B39, +18B91, kind 3), its kind (DS:5426's) and for Heal's third and Transfer its attribute; a cancel clears it (the attribute's unchecked); spellmkdmg","--confidence","0.85"],"ok":true}
+{"t":1795908945,"cmd":"name","args":["ACD.EXE+17A45","effect_panel","--evidence","an effect's panel: its picture (form%d.img) centred, the title, its figures kept in range and drawn (+17D50), the cost (DS:58B5) drawn (+17CAB); wait_for_click: Done or the arrows; spellmkdmg, spellmkedit","--confidence","0.85"],"ok":true}
+{"t":1795908945,"cmd":"name","args":["ACD.EXE+18517","spellmaker_buy","--evidence","Buy: no name, no effect, too little gold refused in message boxes; the record into the first own record free (3276:2A80), its number | 80h into the book, SPELLS written (+2A3BB); spellmkbuy","--confidence","0.85"],"ok":true}
+{"t":1795908945,"cmd":"name","args":["ACD.EXE+1835C","spellmaker_target","--evidence","the target's list from the effects' least (+18454), DS:5691's; DS:580A the least and the row; spellmkedit","--confidence","0.85"],"ok":true}
+{"t":1795908945,"cmd":"name","args":["ACD.EXE+18385","spellmaker_element","--evidence","the element's list (DS:566F's five) where an effect is marked (+184DD); DS:580C the row; spellmkedit","--confidence","0.85"],"ok":true}
+{"t":1795908945,"cmd":"name","args":["ACD.EXE+183AC","spellmaker_new","--evidence","New: Are you sure ? (+16226), Yes clears the spell (+183BA); spellmkedit","--confidence","0.85"],"ok":true}
+{"t":1795908945,"cmd":"name","args":["ACD.EXE+2A3BB","spells_written","--evidence","the own spells (3276:2A80, AA0h bytes) written to SPELLS.<save_slot> (DS:7F17, DS:1A6C's digits) in the running files; spellmkbuy","--confidence","0.85"],"ok":true}
