@@ -1,14 +1,14 @@
 //! The palace's ruler's jobs (roadmap phase 10; notes/systems.md, "A palace's job"): the ruler's flat clicked
 //! (`+1F5D8`) without the main quest's step there runs `+1A85E`: DS:0AB0 0; unless `player_state` & 4000h, the first
-//! palace's job offered (its state 2, `+1A8BB`) queued with its key (5 + its kind; any palace's record, wherever it
-//! was made), the jobs done here (`+1A8D9`), then `+1A9F9` once: a palace's job of this place ended (`+1B466`: not
-//! ported); none queued, its "no work" (0Dh, `+1B5D6`); a job done, its text; else the question (0Eh, `+1B618`: a
-//! Yes or No), whose No is its refusal (0Fh) with the job still offered and whose Yes the offer: DS:8A52, 8A54 the
-//! place its +24h names (`+1AAA2`), for a job to a dungeon (where it goes 7, `+1AAEC`) its name made (DS:6D27's by
-//! +32h, its codes filled), a dungeon of the province's drawn and named (`+27B7A` with 1), DS:8A52 and 8A54 its
-//! place and the job's last minute by the journey there (DS:193D's province, `+147A9`); the offer's text a Yes or No
-//! (`+1BCB4` with AX 1, `moved_position` the place's while it runs). Refused, its state 0 and 0Fh; taken
-//! (`+1AB8D`), a job to a dungeon's dungeon marked on the map (`+27B7A` with 4) and its number at +14h, the
+//! palace's job offered (its state 2, `+1A8BB`) queued with its key (5 + its kind; any palace's record, wherever it was
+//! made), the jobs done here (`+1A8D9`), then `+1A9F9` once: a palace's job of this place ended (`+1B466`), its text
+//! (10h + its kind, by its own seed); none queued, its "no work" (0Dh, `+1B5D6`); a job done, its text; else the
+//! question (0Eh, `+1B618`: a Yes or No), whose No is its refusal (0Fh) with the job still offered and whose Yes the
+//! offer: DS:8A52, 8A54 the place its +24h names (`+1AAA2`), for a job to a dungeon (where it goes 7, `+1AAEC`) its
+//! name made (DS:6D27's by +32h, its codes filled), a dungeon of the province's drawn and named (`+27B7A` with 1),
+//! DS:8A52 and 8A54 its place and the job's last minute by the journey there (DS:193D's province, `+147A9`); the
+//! offer's text a Yes or No (`+1BCB4` with AX 1, `moved_position` the place's while it runs). Refused, its state 0 and
+//! 0Fh; taken (`+1AB8D`), a job to a dungeon's dungeon marked on the map (`+27B7A` with 4) and its number at +14h, the
 //! acceptance's text (56Dh, a dungeon's 56Ch, with the flags' 100h 56Fh; `+1BCAC`), the logbook's entry (27h + the
 //! kind, + 4D6h with 100h; `+27E3A`), its state 1.
 
@@ -26,6 +26,8 @@ const NONE: u16 = 0x0D;
 const QUESTION: u16 = 0x0E;
 const REFUSED: u16 = 0x0F;
 const OFFER: u16 = 5;
+/// A job of the place ended: 10h + its kind.
+const ENDED: u16 = 0x10;
 /// The acceptance's texts: 56Dh, a dungeon's 56Ch, with the flags' 100h 56Fh; the logbook's entry 27h + the kind.
 const ACCEPTED: u16 = 0x56D;
 const ACCEPTED_DUNGEON: u16 = 0x56C;
@@ -90,13 +92,15 @@ impl Arena {
             queue.push(Queued { key: (OFFER + kind) as u8, palace: true, job: i });
         }
         self.jobs_done_here(&mut queue);
-        // +1A9F9 (DS:0D48 1): a palace's job of this place ended first.
-        let id = self.location.id;
-        if (0..4).any(|i| {
+        // +1A9F9 (DS:0D48 1): a palace's job of this place ended (`+1B466`, any kind) first: DS:0F72 it, the
+        // random seed its +1Eh while its text (10h + its kind, `+1B5D6`) is drawn and filled, then put back.
+        if let Some(i) = self.ended_job(0xFFFF, self.location.id) {
             let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
-            r[0x25] == id && state(r) == 3
-        }) {
-            unported("a palace's job ended told at its palace (ACD.EXE+1AA18: 10h + its kind)");
+            let seed = u32::from_le_bytes([r[0x1E], r[0x1F], r[0x20], r[0x21]]);
+            let kind = (word(r, 4) & 0xE00) >> 9;
+            let kept = std::mem::replace(&mut self.random.seed, seed);
+            self.ruler_text(tick, ENDED + kind, Some(i));
+            self.random.seed = kept;
             return false;
         }
         let Some(q) = queue.pop() else {
@@ -194,6 +198,8 @@ impl Arena {
             // +1AAAD: DS:8A52 and 8A54 the place +24h names (its province's record, the place & 1Fh).
             let place = self.jobs.palace[at + 0x24];
             self.codes_kept.seeds = crate::location::place_of(self.games.slot, place >> 5, place & 0x1F);
+            // +1AADD: the location's province's record read again.
+            self.province_loaded = self.location.province;
         }
         let to = flags >> 12;
         let mut dungeon = 0;

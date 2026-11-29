@@ -1536,6 +1536,55 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   counted; the box answered) matches whole (21 ticks): "Even before you arrived, I heard from the peasants outside
   the city-state that Balthelor the great Lich was dead...", 4000 gold.
 
+## A palace's job ended (2026-11-29; roadmap phase 10, `src/days.rs`, `src/jobs.rs`)
+
+- Each hour (`+01622`), `+1B228` (DS:8A56 0 while it runs) takes the palaces' jobs taken (state 1) by their kind
+  (DS:1244): a 3 (an escort) within the day before its last minute (+0Ch) gets 1Ah and is ended, and past it 19h,
+  once (flags | 1), and is kept: the wrong way round, 19h being TEMPLATE's #0025 ("I am supposed to be in %tc with
+  %tg tomorrow...") and 1Ah #0026 (the companion leaves you; quirk `palace_escort_warning_inverted`, `+1B26E`'s
+  `jae`; the template keys are decimal); a 4 from a day after it, a 5 and a 1 from it: done (flags & 20h) 1Bh, 1Dh, 1Eh, and ended
+  either way; a 6 slain is kept, unslain from its minute ended without a message, as are the rest (0, 2, 7). The
+  messages (`+1B5DB`: DS:137A the key, DS:137E 32h, `+1BCB4` with AX 2, a message box in DS:102C's font; with
+  `player_state` & 20h DS:1038's tiles and colour EEh) are noted not ported. 1B2D7h to 1B2E1h is code nothing
+  reaches.
+- `+1B3A5` ends one: kinds 3 to 5 their companion out of the party (`+1B5B4`); the state 3; an ending in DS:0A7E
+  (`palace_job_endings`, now mapped and saved: SAVEENGN's 08DAh), the first entry whose kind byte is FFh: the kind,
+  the place's id (+25h), the minute 100 days on (+23280h). With none free the last seven are moved down and the new
+  one written 6 bytes below where the move ended, over the seventh (quirk `job_endings_full_seventh`). Nothing frees
+  an entry: the program has no other reference to DS:0A7E or 0A84h; `+1B42E` (the day's, from `+1AD5F`'s clearing)
+  clears the job of each entry whose minute has come (`+1B466`: its place, state 3, its kind; FFFFh any) and leaves
+  the entry (quirk `job_endings_never_freed`). Then DS:1244 the place's province (+25h >> 5), its record read
+  (`+14758`), the place's (& 1Fh) +18h one less (the byte `+154C4` takes as the location's visibility), and the
+  record written back (`+27C61`) into CITYDATA.<save_slot>. The record is left read (quirk
+  `job_ended_province_record_left`, below).
+- The ruler then (`+1A9F9`, before the queue): a job of the place ended (`+1B466` with FFFFh, DS:0A4C) gets its text,
+  10h + its kind (`+1B5D6`), DS:0F72 it and `random_seed` its +1Eh while it is drawn, put back after; nothing more.
+- Session `palaceend` (from `palaceoffer`'s end, the clock by an edit a minute before the slay job's last minute,
+  484559: the hour ends it, flags 7CC0h, an ending at DS:0A7E, Eldenroot's +18h one less in CITYDATA.64; the ruler
+  clicked at 920 s, its text 16h, TEMPLATE's #0022, in a box between ticks 54 and 55, answered) matches whole: fields,
+  frames, 124 pictures between ticks, sound and the files written. `palacefull`, the same with the eight endings used
+  by an edit, matches whole too and shows `job_endings_full_seventh` (tick 8: the eighth entry kept, the new one at the
+  seventh). `job_endings_never_freed` and `job_ended_province_record_left` wait for a session: a town entered on a
+  new day past an ending's minute, and a job ended while the player is in another province.
+
+## The province's record read last (DS:191E; 2026-11-29)
+
+- `+14758` (and its far entry `+14754`) reads CITYDATA.<save_slot>'s record of a province (4CCh bytes) into DS:1429
+  and keeps the province in DS:191E (`province_loaded`, mapped). The program calls it 21 times (near calls 12136h,
+  12424h, 124B3h, 149F9h, 14AC8h, 1554Dh, 1582Fh, 1AABBh, 1AADDh, 1B40Eh, 1B539h; far 242B5h, 242C7h, 263DDh,
+  270FDh, 2754Bh, 2781Bh, 27B92h, 27C4Ch, 2DD6Bh): the location's province mostly, but `%qc` (`+12130`) the job's
+  place's, a journey (`+147A9`: the destination's, the location's, then `+14970` each pixel's: the record read last
+  looked at first, else the nine in turn), the world map the province shown (DS:47E1: `+270E6` as it opens, after
+  the destination's message at 27546h), and a palace's job ended its town's; `+1AAAD` (the ruler's offer) and
+  `+27B7A` (a dungeon named or marked) read the location's back, `+242AE` (after a save) and `+263DD` (a load) read
+  it last.
+- Read without being read first: `%rcn`'s city (`+2E6E7`: a word & 7, its name) and `%cn2`'s nearest place
+  (`+12388`: the location's x and y against DS:1429's places of its kind), and the world map's rounds of a province
+  (DS:1429 as `+270E6` left it). The port reads `province_loaded`'s record there, and sets it where the original reads one.
+- `%cn2` (`+2DD43`): `+12388` returns the location's province × 32 + the nearest's place, and `+2DD64` clears its
+  high byte before dividing by 32: in the Imperial Province (8) the name and place (DS:8A52, 8A54) are province 0's
+  (quirk `nearest_place_imperial_as_province_0`).
+
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 
 - A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);

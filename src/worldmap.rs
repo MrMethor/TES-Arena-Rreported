@@ -205,6 +205,7 @@ impl Arena {
     /// the key queue emptied, the flags kept), `button_flags` | 2, the pointer off, and its screen of regions.
     pub(crate) fn province_opened(&mut self, tick: &Tick) {
         let province = self.buttons.index as u8;
+        self.province_loaded = province;
         crate::editor::empty_key_queue(tick);
         self.buttons.flags &= !CLOSE;
         let kept = self.buttons.flags;
@@ -518,6 +519,10 @@ impl Arena {
         message.extend(text(SEGMENT_3276 + 0x4FF6));
         message.extend(crate::status::date_text(self.clock.minutes.wrapping_add(w.minutes)));
         self.world_map_box(tick, message);
+        // +27546: the shown province's record read again (DS:47E1's).
+        if let Some(w) = &self.world_map {
+            self.province_loaded = w.province;
+        }
     }
 
     /// A message box over the world map's screens (`message_box`, `+1730C`): in DS:102C's font, the tiles current

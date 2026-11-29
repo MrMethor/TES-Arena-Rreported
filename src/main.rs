@@ -222,6 +222,10 @@ struct Arena {
     /// journey (`+1B55F`); the world map's destination has it too while the map shows.
     #[serde(default)]
     destination_province: u8,
+    /// DS:191E: the province whose record (DS:1429, CITYDATA's 4CCh bytes) `+14758` read last. What reads DS:1429
+    /// without reading it first (`%rcn`'s city, `+2E6E7`; `%cn2`'s nearest place, `+12388`) reads that province's.
+    #[serde(default)]
+    province_loaded: u8,
     /// The palace's ruler's boxes while they wait (`ruler.rs`).
     #[serde(default)]
     ruler: Option<ruler::Ruler>,

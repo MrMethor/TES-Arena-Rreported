@@ -433,7 +433,8 @@ impl Arena {
             self.automap_files(tick);
         }
         // +242AE reads each province's record of CITYDATA.<game_number> back (DS:1429) and checks its names: the
-        // port doesn't keep the record.
+        // port doesn't keep the record; the location's province's is read last (+242C7).
+        self.province_loaded = self.location.province;
     }
 
     /// `+17308` with input_flags & 800h (`+267E3`): the buttons let go (update_mouse until then, +17325), the key
@@ -675,6 +676,7 @@ impl Arena {
         self.status_records_loaded();
         // +263DD: the province's record read (`+14754`: DS:1429, DS:191E), which the port reads from CITYDATA where
         // it is needed; +263E2: the sky's (`+0E5C9`, the presentation's).
+        self.province_loaded = self.location.province;
         // +263EF, or from the main menu DS:BA76's task (+262E5): the world set up for play.
         self.world_setup();
         // +263F4: the INF's noon light & 7Fh, DS:4BD0 the place's kind; +263FF: without the light tables' block, the

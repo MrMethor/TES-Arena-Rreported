@@ -143,6 +143,8 @@ impl Arena {
         let slot = self.games.slot;
         let climate = climate(slot, x, y, province);
         let (_, gy) = world_place(slot, x, y, province);
+        // +14AC3 read the province's record last (DS:191E).
+        self.province_loaded = province;
         let l = &mut self.location;
         *l = Location::default();
         (l.id, l.kind, l.x, l.y, l.province) = (id, 3, x, y, province);
@@ -214,6 +216,8 @@ impl Arena {
         let slot = self.games.slot;
         let climate = climate(slot, x, y, province_number);
         let (gx, gy) = world_place(slot, x, y, province_number);
+        // +14AC3 read the province's record last (DS:191E).
+        self.province_loaded = province_number;
         let l = &mut self.location;
         l.climate = climate;
         l.latitude = gy.wrapping_sub(0x64).wrapping_neg().wrapping_add(0x200) & 0x1FF;

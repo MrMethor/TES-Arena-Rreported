@@ -1,7 +1,7 @@
 //! The clock's day and hour events that need the whole game (`calendar.rs` runs the minute's): the day's
 //! (ACD.EXE+01607): the taverns' jobs past their time ended (`+1B338`), `input_flags` & FEFFh, each place's weather
 //! rolled again (`roll_weather`, +148F3), and for a knight the worn things mended (`+0172E`); the hour's
-//! (`+01622`'s `+1B228`): the palaces' jobs taken, by their kind, past their time (not ported: none is taken yet).
+//! (`+01622`'s `+1B228`): the palaces' jobs taken, by their kind, past their time.
 
 use crate::jobs::{PALACE_JOB, TAVERN_JOB, state};
 use crate::{Arena, unported};
@@ -41,29 +41,59 @@ impl Arena {
         }
     }
 
-    /// `+1B228`, each hour: the palaces' jobs taken (state 1), by their kind (DS:1244) against the minutes: a kind 3
-    /// (an escort) from a day before its last minute (`+1B255`: its warning, 19h, once, flags | 1; past it 1Ah); a 4
-    /// from a day after it (done, flags & 20h: 1Bh); a 5 and a 1 from it (done: 1Dh, 1Eh); a 6 not slain (flags &
-    /// 20h) and the rest from it; then the job ended (`+1B3A5`). Before those, nothing: what follows is not ported.
+    /// `+1B228`, each hour, DS:8A56 0 while it runs: the palaces' jobs taken (state 1), by their kind (DS:1244)
+    /// against the minutes: a kind 3 (an escort) within the day before its last minute, 1Ah (its companion leaves)
+    /// and the job ended, past it 19h ("...tomorrow") once (flags | 1) and the job kept (quirk
+    /// `palace_escort_warning_inverted`); a 4 from a day after it, a 5 and a 1 from it, done (flags & 20h) 1Bh,
+    /// 1Dh or 1Eh and else nothing, the job ended; a 6 slain (flags & 20h) kept, and it unslain and the rest from
+    /// it ended (`+1B3A5`). The messages (`+1B5DB`: DS:137E 32h, the template's text in a message box) are not
+    /// ported: no session takes a job of those kinds.
     pub(crate) fn hour_jobs(&mut self) {
+        let kept = self.jobs.done_kept;
+        self.jobs.done_kept = 0;
         let minutes = self.clock.minutes;
         for i in 0..4 {
-            let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
+            let at = i * PALACE_JOB;
+            let r = &self.jobs.palace[at..at + PALACE_JOB];
             if state(r) != 1 {
                 continue;
             }
             let flags = u16::from_le_bytes([r[4], r[5]]);
             let end = u32::from_le_bytes([r[0x0C], r[0x0D], r[0x0E], r[0x0F]]);
-            let due = match (flags & 0xE00) >> 9 {
-                3 => minutes >= end.wrapping_sub(0x5A0),
-                4 => minutes >= end.wrapping_add(0x5A0),
-                6 if flags & 0x20 != 0 => false,
-                _ => minutes >= end,
+            let kind = (flags & 0xE00) >> 9;
+            let done = flags & 0x20 != 0;
+            let (message, ended) = match kind {
+                3 if minutes < end.wrapping_sub(0x5A0) => (None, false),
+                3 => {
+                    // +1B26E: `jae` where the time past the last minute is meant (quirk
+                    // `palace_escort_warning_inverted`).
+                    let late = minutes > end;
+                    let leaves = if rrc_runtime::keeps("palace_escort_warning_inverted") { !late } else { late };
+                    match (leaves, flags & 1 != 0) {
+                        (true, _) => (Some(0x1A), true),
+                        (false, true) => (None, false),
+                        (false, false) => (Some(0x19), false),
+                    }
+                }
+                4 if minutes < end.wrapping_add(0x5A0) => (None, false),
+                4 => (done.then_some(0x1B), true),
+                1 | 5 if minutes < end => (None, false),
+                5 => (done.then_some(0x1D), true),
+                1 => (done.then_some(0x1E), true),
+                6 if done => (None, false),
+                _ => (None, minutes >= end),
             };
-            if due {
-                unported("a palace's job taken past its time, or its escort's warning (ACD.EXE+1B255 to +1B3A5)");
+            if let Some(key) = message {
+                unported(&format!("a palace's job's message at the hour, template {key:X}h (ACD.EXE+1B5DB)"));
+                if key == 0x19 {
+                    self.jobs.palace[at + 4] |= 1;
+                }
+            }
+            if ended {
+                self.palace_job_ended(i, kind);
             }
         }
+        self.jobs.done_kept = kept;
     }
 
     /// `+0172E`: as many of the first item slots as items are held (`+18DB2`: flags & 40h), each but those of kind

@@ -1,0 +1,8 @@
+# From palaceoffer's end (Eldenroot's palace, before the ruler, the slay job just taken, its last minute 484560), the
+# clock by an edit a minute before it: the hour's check ends the job (+1B228: +1B3A5, its state 3, an ending at
+# DS:0A7E, the job's town's +18h one less in CITYDATA); the ruler clicked (held 300 ms): the job ended told (+1AA18:
+# 16h, by the job's seed); the box answered. Roadmap phase 10.
+906000:{mouse 312 72 0}
+920000:{mouse 312 72 1}
+920300:{mouse 312 72 0}
+924000:{click 320 100}

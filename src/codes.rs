@@ -574,10 +574,11 @@ impl Arena {
                     }
                 }
             }
-            // %qc: the name of the place the job's +25h names (`+12130`: its province's record, the place & 1Fh).
+            // %qc: the name of the place the job's +25h names (`+12130`: its province's record read, the place & 1Fh).
             0x2E62C => {
                 let id = byte(job?, 0x25);
                 let at = crate::location::LOCATIONS + crate::location::LOCATION * usize::from(id & 0x1F);
+                self.province_loaded = id >> 5;
                 crate::location::province_record(self.games.slot, id >> 5)
                     .and_then(|r| r.get(at..at + 0x14).map(|n| n.iter().copied().take_while(|&b| b != 0).collect()))
                     .unwrap_or_default()
@@ -694,8 +695,8 @@ impl Arena {
                 temple_name(dl, dh)
             }
             // The main quest's: %cp the piece's province's people (DS:80EC by DS:0F77), %cll DS:81B9's by the pieces,
-            // %ccs the piece's city (DS:80F4), %rcn one of the province's eight cities drawn (a word & 7; its record
-            // as `+14754` last read it, the place's province's).
+            // %ccs the piece's city (DS:80F4), %rcn one of the province's eight cities drawn (a word & 7) from the
+            // record `+14758` read last (DS:191E's province).
             0x2DDFF => {
                 let pieces = self.quest_byte(0x0F77);
                 let province = program().bytes(DS + 0x80EC + u32::from(pieces), 1)[0];
@@ -705,7 +706,7 @@ impl Arena {
             0x2DE12 => nth(DS + 0x80F4, usize::from(self.quest_byte(0x0F77))),
             0x2E6E7 => {
                 let n = usize::from(self.random.word() & 7);
-                let record = crate::location::province_record(self.games.slot, self.location.province)?;
+                let record = crate::location::province_record(self.games.slot, self.province_loaded)?;
                 let at = crate::location::LOCATIONS + crate::location::LOCATION * n;
                 record.get(at..at + 0x14)?.iter().copied().take_while(|&b| b != 0).collect()
             }
@@ -781,12 +782,14 @@ impl Arena {
         (seed & 0xFFFF_FF00) | u32::from((seed as u8).wrapping_add(w) & 7)
     }
 
-    /// `+2DD43`, `%cn2`: the place's nearest of its kind in its province (`+12388`: the province's record, its
-    /// cities, towns or villages, the distance the larger difference plus a quarter of the smaller, the place itself
-    /// left out), its name; DS:8A52 and 8A54 its x and y (the seed `+2DD4C` makes is not used).
+    /// `+2DD43`, `%cn2`: the place's nearest of its kind in its province (`+12388`: among the record `+14758` read
+    /// last, DS:191E's province's, its cities, towns or villages, the distance the larger difference plus a quarter
+    /// of the smaller, the place itself left out; the id the location's province × 32 and that place), its name from
+    /// the id's province's record, read (`+14754`); DS:8A52 and 8A54 its x and y (the seed `+2DD4C` makes is not
+    /// used).
     fn city_near(&mut self) -> Option<Vec<u8>> {
         let l = &self.location;
-        let record = crate::location::province_record(self.games.slot, l.province)?;
+        let near = crate::location::province_record(self.games.slot, self.province_loaded)?;
         let (first, count) = match l.kind {
             0 => (0, 8),
             1 => (8, 8),
@@ -796,8 +799,8 @@ impl Arena {
         let mut best = 0x2710u16;
         let mut chosen = 0;
         for i in first..first + count {
-            let dx = l.x.wrapping_sub(word(&record, at(i) + 0x14)) as i16;
-            let dy = l.y.wrapping_sub(word(&record, at(i) + 0x16)) as i16;
+            let dx = l.x.wrapping_sub(word(&near, at(i) + 0x14)) as i16;
+            let dy = l.y.wrapping_sub(word(&near, at(i) + 0x16)) as i16;
             let (a, b) = (dx.unsigned_abs(), dy.unsigned_abs());
             let (small, large) = if a <= b { (a, b) } else { (b, a) };
             let d = (small >> 2).wrapping_add(large);
@@ -806,6 +809,15 @@ impl Arena {
                 chosen = i;
             }
         }
+        // +2DD64: the id's high byte cleared, its province the low byte over 32 (quirk
+        // `nearest_place_imperial_as_province_0`: the Imperial Province's id is 100h and over, read as province 0's).
+        let province = if rrc_runtime::keeps("nearest_place_imperial_as_province_0") {
+            ((u16::from(l.province) << 5).wrapping_add(chosen as u16) as u8) >> 5
+        } else {
+            l.province
+        };
+        self.province_loaded = province;
+        let record = crate::location::province_record(self.games.slot, province)?;
         let r = record.get(at(chosen)..at(chosen) + crate::location::LOCATION)?;
         self.codes_kept.seeds = (word(r, 0x14), word(r, 0x16));
         Some(r.iter().copied().take(0x14).take_while(|&b| b != 0).collect())

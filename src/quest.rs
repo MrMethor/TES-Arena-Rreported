@@ -446,6 +446,8 @@ impl Arena {
         if let Err(e) = rrc_runtime::original::save(&name, &file) {
             unported(&format!("a dungeon marked on the province's map: {e}"));
         }
+        // +27C4C: the location's province's record read again.
+        self.province_loaded = self.location.province;
         place
     }
 
@@ -486,6 +488,7 @@ impl Arena {
         if let Err(e) = rrc_runtime::original::save(&file_name, &file) {
             unported(&format!("a job's dungeon named: {e}"));
         }
+        self.province_loaded = self.location.province;
         (n as u16 + 2, place.0, place.1, buffer)
     }
 

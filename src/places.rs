@@ -1026,6 +1026,8 @@ impl Arena {
     }
 
     pub(crate) fn town_lists(&mut self) {
+        // +1582F: the location's province's record read (DS:191E).
+        self.province_loaded = self.location.province;
         let kept = self.random.seed;
         let seed = u32::from(self.location.x) << 16 | u32::from(self.location.y);
         self.random.seed = seed;

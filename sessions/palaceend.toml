@@ -1,0 +1,22 @@
+description = "From palaceoffer's end, the clock a minute before the slay job's last minute by an edit: the hour ends the job (+1B228, +1B3A5), the ruler tells it (+1AA18); roadmap phase 10"
+inputs = "palaceend.inputs"
+seconds = 928.0
+
+[from]
+session = "palaceoffer"
+tick = 74
+cycle = 7236074821
+
+[trace]
+hash = "236f0ad93a0b4cc53176cf133eace7a42d63edfedfc4c7b5038928af7eb4d0be"
+run = "854e95b304a4e47b423f249d3ac1b04276af9bd7390587cd78b3b481c40f42fa"
+ticks = 66
+clockwork = "0.1.0"
+memory = "d2323ee4b6b16e830967f9437f4d049ebf1b3f24aa4840be28ba9524d184b695"
+identity = "1f238f4813789826b6d2e34f8f4e89100d662e479a445074ea2cef00de885382"
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: the clock a minute before the slay job's last minute (484560), 28 days on"
+value = 484559

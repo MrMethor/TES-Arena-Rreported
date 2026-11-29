@@ -1,0 +1,7 @@
+# As palaceend (from palaceoffer's end, the clock a minute before the slay job's last minute), with DS:0A7E's eight
+# endings all used by an edit (kind 0, place 0, a minute none reaches): the job's ending moves the last seven down and
+# is written over the seventh (+1B3E1, quirk job_endings_full_seventh); the ruler tells it. Roadmap phase 10.
+906000:{mouse 312 72 0}
+920000:{mouse 312 72 1}
+920300:{mouse 312 72 0}
+924000:{click 320 100}

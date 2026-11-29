@@ -132,8 +132,8 @@ impl Arena {
     }
 
     /// `+147A9` to the place `x`, `y` on `province`'s map: its days (DS:1927), minutes (DS:3FF2) and distance
-    /// (DS:3FF9).
-    pub(crate) fn journey_to(&self, x: u16, y: u16, province: u8) -> (u16, u32, u16) {
+    /// (DS:3FF9); DS:191E the province whose record the line's last pixel read (`+14970`).
+    pub(crate) fn journey_to(&mut self, x: u16, y: u16, province: u8) -> (u16, u32, u16) {
         let slot = self.games.slot;
         let to = world_place(slot, x, y, province);
         let from = world_place(slot, self.location.x, self.location.y, self.location.province);
@@ -164,6 +164,7 @@ impl Arena {
             kinds.push(kind);
             places.push(weather_place(&rects, &mut loaded, di % WIDTH, di / WIDTH));
         }
+        self.province_loaded = loaded;
         if kinds.is_empty() {
             unported("a journey of no pixels: the original goes round 65536 times (ACD.EXE+14CCA)");
         }

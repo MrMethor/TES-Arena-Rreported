@@ -314,8 +314,75 @@ impl Arena {
         self.interface.stale = true;
     }
 
-    /// `+1AD5F`: the records of both lists that aren't taken (state 1 or 3) cleared; `+1B42E`: the palaces' whose
-    /// ending (DS:0A7E's entries) has come cleared (not ported); DS:0F42 0.
+    /// `+1B466`: the first palace's job of `place` (its +25h) ended (state 3) of `kind` (DS:1244's, FFFFh any).
+    pub(crate) fn ended_job(&self, kind: u16, place: u8) -> Option<usize> {
+        (0..4).find(|&i| {
+            let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
+            r[0x25] == place && state(r) == 3 && (kind == 0xFFFF || (flags(r) & 0xE00) >> 9 == kind)
+        })
+    }
+
+    /// `+1B3A5`: palace job `i` (of `kind`, DS:1244) ended: a kind 3, 4 or 5's companion out of the party
+    /// (`+1B5B4`); its state 3; an ending in DS:0A7E's first free entry (FFh), with none the last seven moved one
+    /// down and the new one written over the seventh (quirk `job_endings_full_seventh`): the kind, the place's id
+    /// (+25h) and the minute 100 days on (+23280h); DS:1244 the place's province (+25h >> 5), its record read
+    /// (`+14758`), the place's (+25h & 1Fh) +18h one less, the record written back into CITYDATA.<save_slot>
+    /// (`+27C61`), and left read (quirk `job_ended_province_record_left`).
+    pub(crate) fn palace_job_ended(&mut self, i: usize, kind: u16) {
+        if matches!(kind, 3..=5) {
+            self.companion_leaves(true, i);
+        }
+        let at = i * PALACE_JOB;
+        let r = &mut self.jobs.palace[at..at + PALACE_JOB];
+        set_flags(r, flags(r) & 0xFF3F | 0xC0);
+        let place = r[0x25];
+        let e = &mut self.jobs.endings;
+        let n = match (0..ENDINGS).find(|&n| e[n * 6] == 0xFF) {
+            Some(n) => n,
+            None => {
+                e.copy_within(6..ENDINGS * 6, 0);
+                if rrc_runtime::keeps("job_endings_full_seventh") { ENDINGS - 2 } else { ENDINGS - 1 }
+            }
+        };
+        let minute = self.clock.minutes.wrapping_add(0x23280);
+        let entry = &mut e[n * 6..n * 6 + 6];
+        entry[0] = kind as u8;
+        entry[1] = place;
+        set_dword(entry, 2, minute);
+        let province = place >> 5;
+        self.town_record_less(province, place & 0x1F);
+        self.province_loaded = if rrc_runtime::keeps("job_ended_province_record_left") {
+            province
+        } else {
+            self.location.province
+        };
+    }
+
+    /// `+1B411` to `+1B428`: `province`'s location `index`'s +18h one less in CITYDATA.<save_slot>.
+    fn town_record_less(&mut self, province: u8, index: u8) {
+        use crate::location::{LOCATION, LOCATIONS, PROVINCE};
+        let name = format!("CITYDATA.{:02}", self.games.slot);
+        let mut file = match rrc_runtime::original::saved(&name) {
+            Ok(file) => file,
+            Err(e) => {
+                unported(&format!("a palace's job ended, its town's record: {e}"));
+                return;
+            }
+        };
+        let at = PROVINCE * usize::from(province) + LOCATIONS + LOCATION * usize::from(index) + 0x18;
+        let Some(b) = file.get_mut(at) else {
+            unported("CITYDATA shorter than a palace's job's town");
+            return;
+        };
+        *b = b.wrapping_sub(1);
+        if let Err(e) = rrc_runtime::original::save(&name, &file) {
+            unported(&format!("a palace's job ended, its town's record written: {e}"));
+        }
+    }
+
+    /// `+1AD5F`: the records of both lists that aren't taken (state 1 or 3) cleared; `+1B42E`: for each ending of
+    /// DS:0A7E's whose minute has come, the palace's job it names ended (`+1B466`: its place and kind, state 3)
+    /// cleared, flags and all, the entry left as it is (quirk `job_endings_never_freed`); DS:0F42 0.
     fn jobs_cleared(&mut self) {
         for r in self.jobs.tavern.chunks_exact_mut(TAVERN_JOB) {
             if !matches!(state(r), 1 | 3) {
@@ -328,8 +395,17 @@ impl Arena {
             }
         }
         let minutes = self.clock.minutes;
-        if self.jobs.endings.chunks_exact(6).any(|e| dword(e, 2) <= minutes) {
-            unported("a palace's job ended (ACD.EXE+1B42E: +1B466)");
+        for n in 0..ENDINGS {
+            let e = &self.jobs.endings[n * 6..n * 6 + 6];
+            if minutes < dword(e, 2) {
+                continue;
+            }
+            if let Some(i) = self.ended_job(u16::from(e[0]), e[1]) {
+                self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB].fill(0);
+            }
+            if !rrc_runtime::keeps("job_endings_never_freed") {
+                self.jobs.endings[n * 6..n * 6 + 6].fill(0xFF);
+            }
         }
     }
 

@@ -2320,8 +2320,16 @@ field = "destination_province"
 at = "destination_province"
 
 [[map]]
+field = "province_loaded"
+at = "province_loaded"
+
+[[map]]
 field = "jobs.done"
 at = "job_done_record"
+
+[[map]]
+field = "jobs.endings"
+at = "palace_job_endings"
 
 [[map]]
 field = "jobs.done_kept"

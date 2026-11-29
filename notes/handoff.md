@@ -209,10 +209,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   and `palacelast` (its last level: the Lich put, "You sense...") match. `palaceslay` (the Lich slain
   by bare hands) matches in fields and files, its screen not at tick 55 (the Lich's missile's
   picture). `palacedone` (the job done at
-  the palace: its reward, its text, DS:0F3E and DS:8A56 kept; 161 in the scope) matches whole. Next for the palaces:
-  that picture, a job ended past its time (`+1B228`'s `+1B3A5`, `+1B42E`), the other kinds (the callers of DS:0E6E at +1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2), the job done at
-  the palace, a job ended (`+1B42E`, `+1B466`), the other kinds' making (0 +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5
-  +1B0C6: their places in another city, `+1AE51`).
+  the palace: its reward, its text, DS:0F3E and DS:8A56 kept, the copy loaded with a game) matches whole. A job
+  ended past its time (notes/systems.md, "A palace's job ended": the hour's `+1B228`, `+1B3A5`, the day's `+1B42E`,
+  the ruler's text `+1AA18`; DS:0A7E mapped and saved) matches whole in `palaceend` and `palacefull` (163 in the
+  scope), which shows `job_endings_full_seventh`; DS:191E, the province whose record was read last, is mapped as
+  `province_loaded` (notes/systems.md, "The province's record read last"), with the quirks
+  `job_ended_province_record_left`, `nearest_place_imperial_as_province_0`, `job_endings_never_freed` and
+  `palace_escort_warning_inverted` (no session yet). Next for the palaces: that picture, the other kinds' making (0
+  +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5 +1B0C6: their places in another city, `+1AE51`), their messages at the hour
+  (`+1B5DB`), and the other callers of DS:0E6E (+1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).
