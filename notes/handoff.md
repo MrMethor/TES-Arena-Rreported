@@ -217,7 +217,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `palace_escort_warning_inverted` (no session yet). Kind 0 (delivered to another town, `+1ADF7`) is made and offered
   in `palacedeliver` (164 in the scope; quirks `job_other_town_grid_left`, `faction_codes_write_segment_3276`). Next for
   the palaces: kind 0 delivered (the other town's building), the other kinds' making (1 +1B20D, 3 +1B03E, 4 +1B131,
-  5 +1B0C6; `kind.py` in the person's notes: the seed a count apart gives another kind), their messages at the hour
+  5 +1B0C6; the jobs' seed is the BIOS count at the town's entry: from it the random generator's draw below 20 under the level,
+  then kinds below 7 drawn until one isn't 2; a Travel a count, 55 ms, apart gives another kind), their messages at the hour
   (`+1B5DB`), and the other callers of DS:0E6E (+1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
