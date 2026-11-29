@@ -41,10 +41,28 @@ impl Arena {
         }
     }
 
-    /// `+1B228`: the palaces' jobs taken (state 1), by their kind past their time: not ported.
+    /// `+1B228`, each hour: the palaces' jobs taken (state 1), by their kind (DS:1244) against the minutes: a kind 3
+    /// (an escort) from a day before its last minute (`+1B255`: its warning, 19h, once, flags | 1; past it 1Ah); a 4
+    /// from a day after it (done, flags & 20h: 1Bh); a 5 and a 1 from it (done: 1Dh, 1Eh); a 6 not slain (flags &
+    /// 20h) and the rest from it; then the job ended (`+1B3A5`). Before those, nothing: what follows is not ported.
     pub(crate) fn hour_jobs(&mut self) {
-        if (0..4).any(|i| state(&self.jobs.palace[i * PALACE_JOB..]) == 1) {
-            unported("a palace's job taken, its hour's check (ACD.EXE+1B24A)");
+        let minutes = self.clock.minutes;
+        for i in 0..4 {
+            let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
+            if state(r) != 1 {
+                continue;
+            }
+            let flags = u16::from_le_bytes([r[4], r[5]]);
+            let end = u32::from_le_bytes([r[0x0C], r[0x0D], r[0x0E], r[0x0F]]);
+            let due = match (flags & 0xE00) >> 9 {
+                3 => minutes >= end.wrapping_sub(0x5A0),
+                4 => minutes >= end.wrapping_add(0x5A0),
+                6 if flags & 0x20 != 0 => false,
+                _ => minutes >= end,
+            };
+            if due {
+                unported("a palace's job taken past its time, or its escort's warning (ACD.EXE+1B255 to +1B3A5)");
+            }
         }
     }
 

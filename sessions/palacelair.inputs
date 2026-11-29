@@ -1,0 +1,16 @@
+# From palaceoffer's end (Eldenroot's palace, the slay job taken: Balthelor's Lair at (158, 102) of Valenwood, marked
+# on its map), by edits inside the palace's door facing it: a click on it goes out; Shift M, the world map;
+# Valenwood's region (130, 145); the lair (158, 102) clicked, its days' box answered; Travel; the dungeon's arrival
+# answered and the lair entered: the job's monster placed (+1B91C). Roadmap phase 10.
+906000:{mouse 320 70 0}
+907000:{click 320 70}
+918000:{keydown lshift}
+918100:{keydown m}
+918400:{keyup m}
+918500:{keyup lshift}
+921000:{click 260 145}
+925000:{mouse 316 102 0}
+926000:{click 316 102}
+929000:{click 206 120}
+932000:{click 124 181}
+938000:{click 320 100}

@@ -1,0 +1,42 @@
+description = "From the palace after the ruler's job taken, by the world map to the monster's lair and into it (roadmap phase 10)"
+inputs = "palacelair.inputs"
+seconds = 950.0
+
+[from]
+session = "palaceoffer"
+tick = 74
+cycle = 7236074821
+
+[trace]
+hash = "9972cedc4609dcc9413955b643e81e8f1cc723b79ceae2d0f881da991c3ac359"
+run = "c40d69a23a899209658475513ef943e4bc59db5a47b89bce858fb33d72fd7ca0"
+ticks = 110
+clockwork = "0.1.0"
+memory = "12b2da8a0aa6f3616acdba6e02aa3805e609e3302906553f5750737a96bd6a76"
+identity = "a50fde1830ac5fc9964f834308c47f505492e3be1ab85ca4f131a07221c10a55"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the palace's door, where it is entered (23, 39), facing it"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the palace's door, where it is entered (23, 39), facing it"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door, +y"
+value = 0

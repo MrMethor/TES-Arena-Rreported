@@ -1460,6 +1460,17 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   it shows `job_offer_days_kind_from_name` (28 days, fixed 24). With the first timing (seed 83DFFh) the kind drawn
   was 4.
 
+- Session `palacelair` (from `palaceoffer`'s end; by edits inside the palace's entrance (23, 39) facing +y, a
+  click there goes out (the city ready 9.5 s later, at 914 s); Shift M, Valenwood, the lair (158, 102), Travel, the
+  arrival's box) enters the lair's first level and matches whole (110 ticks). The hour's check of a palace's job
+  taken (`+1B228`) runs on the journey: by its kind, a 3 from a day before its last minute (its warning 19h, once,
+  flags | 1; past it 1Ah), a 4 from a day after (done: 1Bh), a 5 and a 1 from it (done: 1Dh, 1Eh), a 6 not slain
+  (flags & 20h) and the rest from it, then `+1B3A5`; the port does nothing before those (what follows is noted not
+  ported). The job's monster is put on the dungeon's last level (`+1B8EC` from `level_entered` and `+044D7`:
+  `location_type` 3, DS:BB0A + 1 the levels' count; a slay or capture job taken, not done, its +25h's province the
+  location's and its +14h the location's id & 1Fh: a free cell drawn on the job's seed (`+1BA3C`), the monster's flat
+  word (DS:C953 by +30h, 82h) into the map, `world_flags2` | 400h): not ported yet.
+
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 
 - A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);

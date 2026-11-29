@@ -203,10 +203,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   reward); the other kinds noted not ported. `palacejob` (a level 20 player into the village) matches whole (156 in
   the scope) and shows `job_journey_place_low_bits`; `job_place_kind_off_by_one` shown by a test (`jobs::tests`). The ruler's offer (`src/ruler.rs`:
   the question 0Eh, the offer, the lair named and its dungeon marked on the province's map, `+27B7A`; codes `%mn`,
-  `%mt`, `%tq`, `%qc`; DS:193D kept as `destination_province`) matches in `palaceoffer` (157 in the scope), which
+  `%mt`, `%tq`, `%qc`; DS:193D kept as `destination_province`) matches in `palaceoffer`, which
   shows `job_offer_days_kind_from_name`; a job's kind is the BIOS clock's at the town's entry (one count another
-  kind: `palaceoffer`'s Travel was moved 137 counts for a kind 6). Next for the palaces: the lair's dungeon entered
-  and its monster slain (the callers of DS:0E6E at +1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2), the job done at
+  kind: `palaceoffer`'s Travel was moved 137 counts for a kind 6). `palacelair` (to the lair by the world map, its first level; 158 in the scope)
+  matches. Next for the palaces: the lair's last level (the monster placed, `+1B919`) and its monster slain (the callers of DS:0E6E at +1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2), the job done at
   the palace, a job ended (`+1B42E`, `+1B466`), the other kinds' making (0 +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5
   +1B0C6: their places in another city, `+1AE51`).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
