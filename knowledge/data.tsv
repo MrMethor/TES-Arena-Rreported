@@ -62,6 +62,7 @@ ACD.EXE+3C7BC	message_cell		u16	agent:claude-opus-5-5	0.8	the player_cell the me
 ACD.EXE+3C7C0	view_click_modes	10	u16[5]	agent		ACD.EXE+289DE tests DC0, DC2 (with moved_position.z > 0), DC4 (DC6 its level) and DC8 before a plain click: each a mode that takes the next click's cell
 ACD.EXE+3C7CA	tavern_jobs	164	u8[164]	agent:claude-opus-5-5	0.8	DS:0DCA: the taverns' 4 jobs of 29h bytes (+1B6A4 makes each: +4 its flags, its state in bits 6-7 (+1B492), +10h the tavern of DS:1AB5's list it is offered at, +14h where it goes (+1B728), +18h the reward); +1AD5F clears those not taken; tavern's end: 4 of them
 ACD.EXE+3C86E	palace_jobs	208	u8[208]	agent:claude-opus-5-5	0.8	DS:0E6E: the palaces' 4 jobs of 34h bytes (+1ADA2 makes one when a draw below 20 is under the player's level; +1AD5F clears those not taken)
+ACD.EXE+3C93E	job_done_record	52	u8[52]	agent		DS:0F3E: +1A996 copies a palace's job done outside the town (flags without 100h) here, 34h bytes, as +1A981 pays it; +2EAA3 takes it for the codes while DS:8A56 is 1 and its state's bit 0 is set
 ACD.EXE+3C981	place_fog	1	u8	agent	0.8	DS:0F81: +00F05 sets it by the weather (1, the moons' phase or a random word), | 2 by night (day_cycle & 8)
 ACD.EXE+3C982	place_fog_again	1	u8	agent	0.8	DS:0F82: +00F05 sets it as DS:0F81
 ACD.EXE+3C983	corpses_vanish		u8	agent		+021B1: nonzero, a dead monster's actor is taken out (flags 0x4000) once its death frames end
@@ -185,6 +186,7 @@ ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) ru
 ACD.EXE+43986	active_spells	176	u8[176]	agent:claude-opus-5-5	0.7	spell_slot's 8 records, 16h each: +0 the spell (far), +4 the caster (far), +8 the level + 1, +0Ah flags (1 used, 20h waits for a target), +14h FFFFh
 ACD.EXE+44248	water_flags	2	u16	agent	0.8	+03F7E (command_keys): world_flags2 as the last pass that went into or out of the water (its 10h) left it, copied at +03F97 and +03FAD; against it the splash (sound 17h, +03FBF) and the flats' swap (+03FD6, +03FC5)
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
+ACD.EXE+44456	job_done_kept	1	u8	agent		DS:8A56: +1A9A3 sets it 1 as a job done elsewhere is kept at DS:0F3E; +1A9F9, +1B228 and +1B339 zero it while they run and put it back; +2EAA3, %en (+2E030) and %nt (+2E3FB) read it
 ACD.EXE+445EC	joystick	1	u8	agent		ACD.EXE+2F64D and ACD.EXE+2F501 read the joystick (ACD.EXE+11B29, +11A82) only when it is nonzero; 0 in the cell session
 ACD.EXE+4495E	music_driver_memory	4	far	agent	0.9	+2FBAF: SBP2FM.ADV loaded (+07412) here, 6464:0000 with the digital driver loaded first (at 632D:0000), 632D:0000 without it (session nodigital); the driver's variables are at their places in it
 ACD.EXE+44962	digital_driver_memory	4	far	agent	0.9	+2FD54: SBPDIG.ADV loaded (+07412) here (632D:0000); null without a digital driver named (no -S: session nodigital), which +23CEA tests (its segment) before it plays a sample

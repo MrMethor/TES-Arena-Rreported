@@ -3947,3 +3947,33 @@
 {"t":1795946784,"cmd":"show","args":["ACD.EXE+1A981","--asm"],"ok":true}
 {"t":1795946798,"cmd":"show","args":["ACD.EXE+2EAA3","--asm"],"ok":true}
 {"t":1795952938,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795952965,"cmd":"session","args":["add","palacedone","--seconds","915","--from","palaceoffer","--tick","74","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sessions/palacedone.inputs","--description","The slay job done at Eldenroot's palace: its reward, its text (roadmap phase 10)"],"ok":true}
+{"t":1795952969,"cmd":"record","args":["palacedone"],"ok":true}
+{"t":1795952969,"cmd":"trace","args":["palacedone"],"ok":true}
+{"t":1795952970,"cmd":"peek","args":["palacedone","--tick","999","palace_jobs"],"ok":false}
+{"t":1795952976,"cmd":"peek","args":["palacedone","--tick","36","palace_jobs","player_gold"],"ok":true}
+{"t":1795952999,"cmd":"watch","args":["palacedone","ACD.EXE+3C4B0","--len","2","--lines","10"],"ok":true}
+{"t":1795953003,"cmd":"watch","args":["palacedone","player_gold","--lines","5"],"ok":true}
+{"t":1795953015,"cmd":"watch","args":["palacedone","ACD.EXE+3C976","--len","1","--reads","--lines","10"],"ok":true}
+{"t":1795953040,"cmd":"watch","args":["palacedone","picked","--len","28","--tick","9","--ticks","3","--lines","10"],"ok":true}
+{"t":1795953057,"cmd":"compare","args":["palacedone","--transplant","1","--notes"],"ok":true,"session":"palacedone","end":"match"}
+{"t":1795953075,"cmd":"watch","args":["palacedone","ACD.EXE+4855E","--len","2","--tick","9","--ticks","3","--lines","10"],"ok":true}
+{"t":1795953077,"cmd":"watch","args":["palaceoffer","ACD.EXE+4855E","--len","2","--tick","40","--ticks","3","--lines","10"],"ok":true}
+{"t":1795953125,"cmd":"peek","args":["palaceoffer","--tick","40","player_state","player_flags","input_flags","world_flags","world_flags2"],"ok":true}
+{"t":1795953126,"cmd":"peek","args":["palacedone","--tick","9","player_state","player_flags","input_flags","world_flags","world_flags2"],"ok":true}
+{"t":1795953132,"cmd":"watch","args":["palacedone","world_flags2","--tick","8","--ticks","5","--lines","20"],"ok":true}
+{"t":1795953262,"cmd":"record","args":["palacedone"],"ok":true}
+{"t":1795953263,"cmd":"peek","args":["palacedone","--tick","999","player_gold"],"ok":false}
+{"t":1795953263,"cmd":"trace","args":["palacedone"],"ok":true}
+{"t":1795953263,"cmd":"peek","args":["palacedone","--tick","21","player_gold","palace_jobs"],"ok":true}
+{"t":1795953283,"cmd":"compare","args":["palacedone","--transplant","1","--notes"],"ok":false,"session":"palacedone","end":"tick 11: the screen"}
+{"t":1795953463,"cmd":"compare","args":["palacedone","--transplant","1","--notes"],"ok":true,"session":"palacedone","end":"match"}
+{"t":1795953480,"cmd":"show","args":["ACD.EXE+2E3F0","--asm"],"ok":true}
+{"t":1795953480,"cmd":"show","args":["ACD.EXE+2E028","--asm"],"ok":true}
+{"t":1795953493,"cmd":"show","args":["ACD.EXE+2DFFC","--asm"],"ok":true}
+{"t":1795953507,"cmd":"data","args":["ACD.EXE+3C93E","job_done_record","--size","52","--type","u8[52]","--evidence","DS:0F3E: +1A996 copies a palace's job done outside the town (flags without 100h) here, 34h bytes, as +1A981 pays it; +2EAA3 takes it for the codes while DS:8A56 is 1 and its state's bit 0 is set"],"ok":true}
+{"t":1795953507,"cmd":"data","args":["ACD.EXE+44456","job_done_kept","--size","1","--type","u8","--evidence","DS:8A56: +1A9A3 sets it 1 as a job done elsewhere is kept at DS:0F3E; +1A9F9, +1B228 and +1B339 zero it while they run and put it back; +2EAA3, %en (+2E030) and %nt (+2E3FB) read it"],"ok":true}
+{"t":1795953579,"cmd":"record","args":["palacedone"],"ok":true}
+{"t":1795953586,"cmd":"compare","args":["palacedone","--transplant","1","--notes"],"ok":true,"session":"palacedone","end":"match"}
+{"t":1795953598,"cmd":"suspects","args":["palacedone","--lines","100"],"ok":true}
+{"t":1795953598,"cmd":"standalone","ok":true}

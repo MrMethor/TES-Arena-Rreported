@@ -35,6 +35,16 @@ pub struct Jobs {
     pub palace: Vec<u8>,
     /// DS:0A7E: the palaces' jobs' endings.
     pub endings: Vec<u8>,
+    /// DS:0F3E: a job done outside its town, kept (`+1A996`: 34h bytes from its record, a tavern's past it into the
+    /// next), which the codes take while DS:8A56 is 1 (`+2EAA3`); DS:8A56: 1 once one was (`+1A9A3`).
+    #[serde(default = "done_record")]
+    pub done: Vec<u8>,
+    #[serde(default)]
+    pub done_kept: u8,
+}
+
+fn done_record() -> Vec<u8> {
+    vec![0; PALACE_JOB]
 }
 
 impl Default for Jobs {
@@ -45,6 +55,8 @@ impl Default for Jobs {
             tavern: vec![0; 4 * TAVERN_JOB],
             palace: vec![0; 4 * PALACE_JOB],
             endings: vec![0xFF; ENDINGS * 6],
+            done: done_record(),
+            done_kept: 0,
         }
     }
 }
@@ -185,7 +197,7 @@ impl Arena {
     }
 
     /// `+1A981`, a job done: its flags | 20h, its reward (+18h) to the gold; another town's (flags without 100h) kept
-    /// as DS:0F3E (not ported); its template by its kind (DS:6D99, the town's seven after); a kind 3 to 5's logbook
+    /// as DS:0F3E with DS:8A56 1; its template by its kind (DS:6D99, the town's seven after); a kind 3 to 5's logbook
     /// entry taken out (`+1B5B4`, not ported); its state 0; the experience (the level + 1) times 500 (the town's:
     /// 50; a 16-bit product, 200 at least) more, `player_flags` | 100h.
     fn job_done(&mut self, palace: bool, job: usize, kind: u16) -> u8 {
@@ -198,7 +210,12 @@ impl Arena {
         self.player.gold = self.player.gold.wrapping_add(reward);
         let town = f & 0x100 != 0;
         if !town {
-            unported("another town's job done, its record kept as DS:0F3E (ACD.EXE+1A996)");
+            // +1A996: its 34h bytes kept at DS:0F3E (the taverns' records run on into the palaces'), DS:8A56 1.
+            let start = job * size;
+            let memory: Vec<u8> = self.jobs.tavern.iter().chain(&self.jobs.palace).copied().collect();
+            let from = if palace { self.jobs.tavern.len() + start } else { start };
+            self.jobs.done = memory.get(from..from + PALACE_JOB).map_or_else(done_record, <[u8]>::to_vec);
+            self.jobs.done_kept = 1;
         }
         let (index, times) = if town { (kind + 7, 50u16) } else { (kind, 500) };
         let key = rrc_runtime::original::program().bytes(DONE_TEXTS + u32::from(index), 1)[0];
@@ -222,18 +239,23 @@ impl Arena {
         } else {
             self.jobs.tavern.get(job * TAVERN_JOB..).map(|r| [r, &self.jobs.palace[..]].concat())
         };
-        crate::codes::Codes { job: record, record: 0 }
+        crate::codes::Codes { job: record, record: 0, offers: true }
     }
 
     /// `+1B5D6` of a job: DS:137E 0, DS:137A the key, its template's text (`+1BCB4` with AX 2, DS:101C 0: a variant
     /// drawn, its codes filled by the job's record, lines of 60) in a message box.
     pub(crate) fn job_message(&mut self, tick: &Tick, key: u16, palace: bool, job: usize) {
+        self.job_message_in(tick, key, palace, job, crate::interface::SCREEN_CLIP);
+    }
+
+    /// `job_message` centred on `clip` (`+1730C` centres on the clip then: a palace's, the view's).
+    pub(crate) fn job_message_in(&mut self, tick: &Tick, key: u16, palace: bool, job: usize, clip: [u16; 4]) {
         self.set_template_key(key);
         let variant = self.template_variant(key);
         let codes = self.job_codes(palace, job);
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
-        self.boxed_message(tick, text, look);
+        self.boxed_message_in(tick, text, look, clip);
     }
 
     /// `+1A85E` at a temple's, a mages' guild's or an equipment store's set-up: DS:0AB0 0; unless `player_state` & 4000h, the jobs done

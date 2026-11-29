@@ -207,8 +207,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   shows `job_offer_days_kind_from_name`; a job's kind is the BIOS clock's at the town's entry (one count another
   kind: `palaceoffer`'s Travel was moved 137 counts for a kind 6). `palacelair` (to the lair by the world map, its first level)
   and `palacelast` (its last level: the Lich put, "You sense...") match. `palaceslay` (the Lich slain
-  by bare hands; 160 in the scope) matches in fields and files, its screen not at tick 55 (the Lich's missile's
-  picture). Next for the palaces: that picture, the way back to the palace and the job done there (the callers of DS:0E6E at +1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2), the job done at
+  by bare hands) matches in fields and files, its screen not at tick 55 (the Lich's missile's
+  picture). `palacedone` (the job done at
+  the palace: its reward, its text, DS:0F3E and DS:8A56 kept; 161 in the scope) matches whole. Next for the palaces:
+  that picture, a job ended past its time (`+1B228`'s `+1B3A5`, `+1B42E`), the other kinds (the callers of DS:0E6E at +1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2), the job done at
   the palace, a job ended (`+1B42E`, `+1B466`), the other kinds' making (0 +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5
   +1B0C6: their places in another city, `+1AE51`).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's

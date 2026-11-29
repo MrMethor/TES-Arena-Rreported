@@ -1520,6 +1520,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   drawing by the original's generated scaler (+44F44 70h, then +44F90 D6h, from `+0C539` through `+078A8`), and the
   port's ends at 70h: the scaler's texels that fall on one pixel, still to find.
 
+## A palace's job done (2026-11-29; roadmap phase 10)
+
+- The ruler clicked again with the slay job taken and slain (flags 7C60h): `+1A8D9` finds it (state 1, +24h the
+  location's id, the palace's door AAAAh against +10h, its flags & 20h) and `+1A981` does it: flags | 20h, the reward
+  (+18h, 4000) to the gold; a job without the flags' 100h (another town's: a palace's) copied, 34h bytes from its
+  record (a tavern's runs on into the next and into the palaces'), to DS:0F3E (`job_done_record`) and DS:8A56
+  (`job_done_kept`) 1, both mapped; its text by its kind (DS:6D99); its state 0; the experience (the level + 1) ×
+  500. `+1A9F9` shows the text (`+1B5D6`, a message box) centred on the view's clip in a palace (the port's
+  `job_message_in`). From then on `+2EAA3` gives the codes DS:0F3E's record while DS:8A56 is 1 and its state has bit 0
+  (the copy keeps 1), but within `+1A9F9`, `+1B228` and `+1B339`, which zero DS:8A56 while they run; `%en` and `%nt`
+  outside their buildings draw one of the town's with DS:8A56 1 (noted not ported).
+- Session `palacedone` (from `palaceoffer`'s end, before the ruler; the job's flags by an edit those `palaceslay`
+  left, 7C60h; the ruler clicked, held 300 ms: a click shorter than a poll's span is missed by both, its release never
+  counted; the box answered) matches whole (21 ticks): "Even before you arrived, I heard from the peasants outside
+  the city-state that Balthelor the great Lich was dead...", 4000 gold.
+
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 
 - A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);

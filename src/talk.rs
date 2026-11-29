@@ -618,7 +618,7 @@ impl Arena {
         self.set_template_key(key);
         let variant = self.template_variant(key);
         let record = self.talk.as_ref().map_or(0, |t| ACTORS + RECORD * t.actor as u16);
-        let codes = crate::codes::Codes { job, record };
+        let codes = crate::codes::Codes { job, record, offers: false };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         // +1730C centres it in the clip: the view's, the talk being in the world's pass (`npc_click`).
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);

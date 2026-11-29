@@ -2320,6 +2320,14 @@ field = "destination_province"
 at = "destination_province"
 
 [[map]]
+field = "jobs.done"
+at = "job_done_record"
+
+[[map]]
+field = "jobs.done_kept"
+at = "job_done_kept"
+
+[[map]]
 field = "room.hours"
 at = "room_hours"
 

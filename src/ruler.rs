@@ -104,8 +104,9 @@ impl Arena {
             return false;
         };
         if q.key & 0x80 != 0 {
-            // +1AC82: a job done's text (its key negated back).
-            self.job_message(tick, u16::from(q.key.wrapping_neg()), q.palace, q.job);
+            // +1AC82: a job done's text (its key negated back), over the view.
+            let clip = self.clip_now();
+            self.job_message_in(tick, u16::from(q.key.wrapping_neg()), q.palace, q.job, clip);
             return false;
         }
         if self.player.state & 0x20 != 0 {

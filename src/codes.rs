@@ -72,10 +72,13 @@ const ROUNDS: usize = 2000;
 /// What a text's codes read beyond the game's state.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Codes {
-    /// `+2EAA3`'s record: DS:0F72's, the job offered (DS:8A56 0, as `+1A9F9` sets it).
+    /// `+2EAA3`'s record: DS:0F72's, the job offered or the one a rumor found; with DS:8A56 1 and the kept job's state
+    /// with its bit 0, DS:0F3E's (`Jobs::done`) instead.
     pub job: Option<Vec<u8>>,
     /// DS:CB5E: the citizen's record (`%oc`, `%do`).
     pub record: u16,
+    /// Within `+1A9F9` (a job's offer, its answer, a job done's text): DS:8A56 0 while it runs.
+    pub offers: bool,
 }
 
 /// The engine's own globals, which its handlers set and read across texts: 3276:7387 the gender the pronouns are
@@ -349,7 +352,15 @@ impl Arena {
     /// The handler at `handler` for the code ending at `end` in `text`: its text and where the text goes on.
     fn code(&mut self, tick: &Tick, handler: u32, text: &[u8], end: usize, codes: &Codes) -> Option<(Vec<u8>, usize)> {
         let next = text.get(end).copied().unwrap_or(0);
-        let job = codes.job.as_deref();
+        // +2EAA3: DS:0F3E's kept job while DS:8A56 is 1 (but 0 within `+1A9F9`) and its state has bit 0, else the job.
+        let done_kept = if codes.offers { 0 } else { self.jobs.done_kept };
+        let kept_state = (u16::from_le_bytes([self.jobs.done[4], self.jobs.done[5]]) & 0xC0) >> 6;
+        let done = self.jobs.done.clone();
+        let job = if done_kept <= 1 && kept_state & u16::from(done_kept) != 0 {
+            Some(done.as_slice())
+        } else {
+            codes.job.as_deref()
+        };
         let filled = match handler {
             // %a: the job's reward (+18h) in decimal (+075B0).
             0x2DB99 => dword(job?, 0x18).to_string().into_bytes(),
@@ -605,6 +616,9 @@ impl Arena {
                     let e = door_entry(lists, &lists.stores, lists.store_count, self.town.door);
                     self.codes_kept.seeds = (u16::from(e[0]), u16::from(e[1]));
                     (e[2], e[3])
+                } else if done_kept == 1 {
+                    unported("%en outside a store with DS:8A56 1: a store of the town's drawn (ACD.EXE+2E037)");
+                    return None;
                 } else {
                     let job = job?;
                     (byte(job, 0x12), byte(job, 0x13))
@@ -632,6 +646,9 @@ impl Arena {
                     let lists = &self.town.lists;
                     let e = door_entry(lists, &lists.taverns, lists.tavern_count, self.town.door);
                     ((e[2], e[3]), self.location.id)
+                } else if done_kept == 1 {
+                    unported("%nt outside a tavern with DS:8A56 1: a tavern of the town's drawn (ACD.EXE+2E3FB)");
+                    return None;
                 } else if state != 0xFF {
                     unported("a tavern's name outside a tavern but a job's (ACD.EXE+2E402, +2E429)");
                     return None;
@@ -922,7 +939,7 @@ mod tests {
         let mut arena = Arena::default();
         let inputs = rrc_runtime::Inputs::default();
         let tick = Tick { number: 0, sync: "test", inputs: &inputs, spun: None, next: None };
-        let codes = Codes { job: Some(job), record: 0 };
+        let codes = Codes { job: Some(job), record: 0, offers: true };
         let text = arena.codes_filled(&tick, b"my %r %ne to %tl by %da, %a gold, get %g2 there", &codes);
         let expected = b"my eldest son Torben Ulreldsen to Brotherhood of the One by Middas, 2nd of Hearthfire, 19 gold, get him there";
         assert_eq!(String::from_utf8_lossy(&text), String::from_utf8_lossy(expected));

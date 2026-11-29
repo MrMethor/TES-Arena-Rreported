@@ -1,0 +1,23 @@
+description = "The slay job done at Eldenroot's palace: its reward, its text (roadmap phase 10)"
+inputs = "palacedone.inputs"
+seconds = 915.0
+
+[from]
+session = "palaceoffer"
+tick = 74
+cycle = 7236074821
+
+[trace]
+hash = "b5f977470bbebbb421c7b6a57abc8e37e9eef6233f028a5238c9cfc5164d6194"
+run = "79667e6ea001be5b7677a36b5a3a8ae4ebe6e4899ce9e5c1b2ee04b76dad26da"
+ticks = 21
+clockwork = "0.1.0"
+memory = "32fde425d6773cf368972e559cb440b7920c90321780a3638ef222af9bc171d4"
+identity = "c1a15fdf79338bf9097ff2f38f7edeef8109c4be0220301d4b6ba4d740bc9bc1"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C872"
+type = "u16"
+note = "a scenario: the slay job's flags as palaceslay left them, 7C60h (taken, its Lich slain)"
+value = 31840

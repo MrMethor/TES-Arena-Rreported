@@ -2259,6 +2259,18 @@
       "type": "u8"
     },
     {
+      "field": "jobs.done",
+      "offset": 248126,
+      "size": 52,
+      "type": "u8[52]"
+    },
+    {
+      "field": "jobs.done_kept",
+      "offset": 279638,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "room.hours",
       "offset": 248345,
       "size": 2,

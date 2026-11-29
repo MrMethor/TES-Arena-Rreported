@@ -655,7 +655,7 @@ impl Arena {
         }
         self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
         let variant = self.template_variant(key);
-        let codes = crate::codes::Codes { job: None, record: 0 };
+        let codes = crate::codes::Codes { job: None, record: 0, offers: false };
         arrival.extend(self.template_filled(tick, &variant, &codes, 0x32));
         for b in arrival.iter_mut().filter(|b| matches!(**b, b'\n' | b'\r')) {
             *b = b' ';

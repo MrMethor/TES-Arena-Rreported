@@ -838,7 +838,7 @@ impl Arena {
     fn tavern_told(&mut self, tick: &Tick, key: u16) {
         self.set_template_key(key);
         let variant = self.template_variant(key);
-        let codes = crate::codes::Codes { job: None, record: self.view.pick };
+        let codes = crate::codes::Codes { job: None, record: self.view.pick, offers: false };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         self.boxed_message(tick, text, MESSAGE_LOOK);
     }

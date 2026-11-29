@@ -1,0 +1,7 @@
+# From palaceoffer's end (Eldenroot's palace, before the ruler, the slay job just taken), its flags by an edit those
+# palaceslay left (7C60h: the Lich slain): the ruler clicked, the jobs done here (+1A8D9: the job done, +1A981: its
+# reward, the record kept as DS:0F3E, DS:8A56 1), its text; the box answered. Roadmap phase 10.
+906000:{mouse 312 72 0}
+907000:{mouse 312 72 1}
+907300:{mouse 312 72 0}
+911000:{click 320 100}

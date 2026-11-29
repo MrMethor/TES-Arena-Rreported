@@ -80,7 +80,7 @@ impl Arena {
             .map_or(0, |t| u16::from_le_bytes([t[0], t[1]]));
         let (full, set) = self.lettered_key(key);
         let variant = self.template_variant_nth(full, set);
-        let codes = crate::codes::Codes { job: None, record: 0xFFFF };
+        let codes = crate::codes::Codes { job: None, record: 0xFFFF, offers: false };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_over_view(tick, text, look);
@@ -131,7 +131,7 @@ impl Arena {
         }
         self.clock.minute_timers[2..4].copy_from_slice(&key.to_le_bytes());
         let variant = self.template_variant(key);
-        let codes = crate::codes::Codes { job: None, record: 0 };
+        let codes = crate::codes::Codes { job: None, record: 0, offers: false };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_over_view(tick, text, look);
