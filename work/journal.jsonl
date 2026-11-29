@@ -4225,3 +4225,4 @@
 {"t":1795961144,"cmd":"compare","args":["palacefull","--transplant","1","--fields","--fix","job_endings_full_seventh"],"ok":false,"sourced":3}
 {"t":1795961182,"cmd":"compare","args":["palacefull","--transplant","1","--fields","--fix","job_endings_full_seventh"],"ok":false,"sourced":3}
 {"t":1795961202,"cmd":"suspects","args":["palacefull"],"ok":true}
+{"t":1795961299,"cmd":"show","args":["ACD.EXE+07A2B","--asm"],"ok":true}
