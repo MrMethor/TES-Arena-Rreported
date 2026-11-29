@@ -3436,3 +3436,4 @@
 {"t":1795908945,"cmd":"name","args":["ACD.EXE+18385","spellmaker_element","--evidence","the element's list (DS:566F's five) where an effect is marked (+184DD); DS:580C the row; spellmkedit","--confidence","0.85"],"ok":true}
 {"t":1795908945,"cmd":"name","args":["ACD.EXE+183AC","spellmaker_new","--evidence","New: Are you sure ? (+16226), Yes clears the spell (+183BA); spellmkedit","--confidence","0.85"],"ok":true}
 {"t":1795908945,"cmd":"name","args":["ACD.EXE+2A3BB","spells_written","--evidence","the own spells (3276:2A80, AA0h bytes) written to SPELLS.<save_slot> (DS:7F17, DS:1A6C's digits) in the running files; spellmkbuy","--confidence","0.85"],"ok":true}
+{"t":1795914684,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
