@@ -122,8 +122,20 @@ impl Arena {
     pub(crate) fn journey_days(&mut self) -> u16 {
         let Some(w) = &self.world_map else { return 0 };
         let d = &w.destination;
+        let (days, minutes, distance) = self.journey_to(d.x, d.y, d.province);
+        if let Some(w) = &mut self.world_map {
+            w.days = days;
+            w.minutes = minutes;
+            w.distance = distance;
+        }
+        days
+    }
+
+    /// `+147A9` to the place `x`, `y` on `province`'s map: its days (DS:1927), minutes (DS:3FF2) and distance
+    /// (DS:3FF9).
+    pub(crate) fn journey_to(&self, x: u16, y: u16, province: u8) -> (u16, u32, u16) {
         let slot = self.games.slot;
-        let to = world_place(slot, d.x, d.y, d.province);
+        let to = world_place(slot, x, y, province);
         let from = world_place(slot, self.location.x, self.location.y, self.location.province);
         // +148D4.
         let ax = (from.0.wrapping_sub(to.0) as i16).unsigned_abs();
@@ -185,12 +197,7 @@ impl Arena {
         let days = (total / 100) as u16;
         let minutes = u32::from((sum / 100) as u16) * 0x5A0;
         let days = (days as i16).clamp(1, 0x7D0) as u16;
-        if let Some(w) = &mut self.world_map {
-            w.days = days;
-            w.minutes = minutes;
-            w.distance = distance;
-        }
-        days
+        (days, minutes, distance)
     }
 }
 

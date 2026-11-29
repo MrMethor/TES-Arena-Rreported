@@ -315,6 +315,21 @@ provenance = "agent:claude-opus-5-5"
 evidence = "DS:7F81 = 08 0B 0E 11 00 ..."
 
 [[quirk]]
+name = "job_journey_place_low_bits"
+at = "ACD.EXE+1B534"
+what = "a job's journey days (+1B534) read the place its +24h names with and al,0Fh, dropping the place's fifth bit: a village's (places 16 to 31) days are measured to the city or town 16 places before it, so a palace's job made in a village gets that place's time limit"
+fix = "the place taken with its five bits (and al,1Fh)"
+shown = "palacejob tick 14: jobs.palace[12]"
+provenance = "agent"
+
+[[quirk]]
+name = "job_place_kind_off_by_one"
+at = "ACD.EXE+1B516"
+what = "a job's place kind (+1B516) is a city's with the place at most 8 and a town's at most 16 (jbe): the first town (place 8) is paid as a city and the first village (place 16) as a town, so a palace's job made there pays 25 more times twice the level + 1"
+fix = "the place below 8 a city's and below 16 a town's (jb)"
+provenance = "agent"
+
+[[quirk]]
 name = "journey_days_variation_lost"
 at = "ACD.EXE+27CC0"
 what = "A journey of more than 20 days draws five days either way (+277C8) and adds them, but +27CC0 keeps the sum only for a ranger (class 0Eh); anyone else's days are the path's (DS:1927), the draw lost"

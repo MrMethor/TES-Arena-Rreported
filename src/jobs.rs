@@ -12,6 +12,8 @@ use crate::{Arena, unported};
 /// A tavern's job's record, and a palace's.
 pub const TAVERN_JOB: usize = 0x29;
 pub const PALACE_JOB: usize = 0x34;
+/// DS:6D0B: the palaces' jobs' pairs of a level and a value (`+1B1A7`).
+const LEVELS: u32 = 0x3BA00 + 0x6D0B;
 /// DS:0A7E: 8 entries of 6 bytes (a place's id, a byte, the minute it ends) whose palace's jobs `+1B42E` clears.
 const ENDINGS: usize = 8;
 
@@ -106,11 +108,16 @@ impl Arena {
             return;
         }
         if self.random.below(0x14) < u16::from(self.player.record.level)
-            && (0..4).any(|i| state(&self.jobs.palace[i * PALACE_JOB..]) == 0)
+            && let Some(i) = (0..4).find(|&i| state(&self.jobs.palace[i * PALACE_JOB..]) == 0)
         {
-            // +1ACF2: the first free palace's record, its time and seed, +1ADA2's job (not ported); with none free
-            // the taverns' are made instead.
-            unported("a palace's job made (ACD.EXE+1ADA2)");
+            // +1ACF2: the first free palace's record (`+1B4BC`; with none free the taverns' are made instead), DS:0F72
+            // it (the job offered, which the palace's offer and the talk set again before they read it), its time
+            // and seed, +1ADA2's job; no tavern's that day.
+            let time = self.job_time();
+            let r = &mut self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
+            set_dword(r, 8, time);
+            set_dword(r, 0, seed);
+            self.palace_job(i);
             self.random.seed = kept;
             return;
         }
@@ -370,6 +377,98 @@ impl Arena {
         set_dword(&mut self.jobs.tavern[at..at + TAVERN_JOB], 0x18, reward);
     }
 
+    /// `+1ADA2`: palace job `i`: its flags 80h (offered), +1Ch FFh, +25h the location's id, +24h the next place's
+    /// (its id + 1 in 5 bits, the province above), +1Eh the place's first seed (DS:0A52), +10h AAAAAAAAh, then a
+    /// kind drawn below 7 but 2 and its handler (DS:6CC4's); DS:1404 0Ah after it, which nothing in the program
+    /// reads (left out). Kind 6 is ported (`+1B189`), the others not yet.
+    fn palace_job(&mut self, i: usize) {
+        let at = i * PALACE_JOB;
+        let id = self.location.id;
+        let next = (id.wrapping_add(1) & 0x1F) | self.location.province << 5;
+        let place = self.place_seed(0);
+        {
+            let r = &mut self.jobs.palace[at..at + PALACE_JOB];
+            set_flags(r, 0x80);
+            r[0x1C] = 0xFF;
+            r[0x25] = id;
+            r[0x24] = next;
+            set_dword(r, 0x1E, place);
+            set_dword(r, 0x10, 0xAAAA_AAAA);
+        }
+        let kind = loop {
+            let k = self.random.below(7);
+            if k != 2 {
+                break k;
+            }
+        };
+        match kind {
+            6 => self.palace_job_6(at),
+            _ => {
+                let handler = [0x1ADF7, 0x1B20D, 0, 0x1B03E, 0x1B131, 0x1B0C6][usize::from(kind)];
+                unported(&format!("a palace's job of kind {kind} made (ACD.EXE+{handler:05X})"));
+            }
+        }
+    }
+
+    /// `+1B189`, a palace's job of kind 6: its kind (`+1B4B0`); +30h by the player's level (`+1B1A7`); where it
+    /// goes 7 and +32h 2 (`+1B1D5`); its last minute (`+1B570`); its reward (`+1B1E9`); then +24h the location's
+    /// id.
+    fn palace_job_6(&mut self, at: usize) {
+        let level = self.player.record.level;
+        let third = self.job_level_value(level);
+        let end = self.job_last_minute(at, false);
+        let reward = (u32::from(job_place_kind(self.jobs.palace[at + 0x25])) * 0x19 + 0x32)
+            * (u32::from(level) + 1)
+            << 1;
+        let id = self.location.id;
+        let r = &mut self.jobs.palace[at..at + PALACE_JOB];
+        set_flags(r, flags(r) & 0xF1FF | 6 << 9);
+        r[0x30] = third;
+        set_flags(r, flags(r) & 0x0FFF | 7 << 12);
+        r[0x32..0x34].copy_from_slice(&2u16.to_le_bytes());
+        set_dword(r, 0x0C, end);
+        set_dword(r, 0x18, reward);
+        r[0x24] = id;
+    }
+
+    /// `+1B1A7`: DS:6D0B's pairs of a level and a value, the first whose level is at least the player's + 1 (at
+    /// most 19, signed); on an equal level the next pair's when the random seed's low byte has an odd count of
+    /// bits (its parity, `jp`).
+    fn job_level_value(&self, level: u8) -> u8 {
+        let mut wanted = level.wrapping_add(1) as i8;
+        if wanted >= 0x14 {
+            wanted = 0x13;
+        }
+        let table = rrc_runtime::original::program().bytes(LEVELS, 0x40);
+        let mut di = 0;
+        while di + 2 < table.len() && wanted > table[di] as i8 {
+            di += 2;
+        }
+        if wanted == table[di] as i8 && (self.random.seed as u8).count_ones() % 2 == 1 {
+            di += 2;
+        }
+        table.get(di + 1).copied().unwrap_or(0)
+    }
+
+    /// `+1B570`: a job's last minute, its time (+8) and (the journey's days to the place its +24h names (`+1B534`),
+    /// doubled with `twice`, and the player's level + 1) × 1440. `+1B534` reads that place's record from the
+    /// province's (+24h >> 5) and the place from +24h & 0Fh, which takes a village's (16 to 31) for the city or
+    /// town 16 before it (quirk `job_journey_place_low_bits`); the destination's province is the location's
+    /// (DS:0A46). Its journey leaves the destination's fields (DS:1929 on) and its days, minutes and distance, which
+    /// the world map clears (`+27719`) or works out again before it reads them.
+    fn job_last_minute(&self, at: usize, twice: bool) -> u32 {
+        let r = &self.jobs.palace[at..at + PALACE_JOB];
+        let place = r[0x24];
+        let index = if rrc_runtime::keeps("job_journey_place_low_bits") { place & 0x0F } else { place & 0x1F };
+        let record = crate::location::province_record(self.games.slot, place >> 5);
+        let location = crate::location::LOCATIONS + crate::location::LOCATION * usize::from(index);
+        let word = |o: usize| record.as_ref().map_or(0, |r| u16::from_le_bytes([r[location + o], r[location + o + 1]]));
+        let (days, _, _) = self.journey_to(word(0x14), word(0x16), self.location.province);
+        let days = if twice { days.wrapping_add(days) } else { days };
+        let days = days.wrapping_add(u16::from(self.player.record.level) + 1);
+        (u32::from(days) * 0x5A0).wrapping_add(dword(r, 8))
+    }
+
     /// `+1B7A1`: +1Eh the seed after a percent draw, shifted left 2, its low bit 1 with the draw at most 40.
     fn job_seed_bit(&mut self, at: usize) {
         let p = self.random.percent();
@@ -405,5 +504,20 @@ impl Arena {
             set_dword(&mut self.jobs.tavern[at..at + TAVERN_JOB], 0x14, entry);
             return;
         }
+    }
+}
+
+/// `+1B516`: a place's kind by its id's place (modulo 32): at most 8 a city's 2, at most 16 a town's 1, else a
+/// village's 0. Cities are the places 0 to 7 and towns 8 to 15: `jbe` takes the first town for a city and the first
+/// village for a town (quirk `job_place_kind_off_by_one`).
+fn job_place_kind(id: u8) -> u8 {
+    let place = id % 0x20;
+    let (city, town) = if rrc_runtime::keeps("job_place_kind_off_by_one") { (8, 0x10) } else { (7, 0x0F) };
+    if place <= city {
+        2
+    } else if place <= town {
+        1
+    } else {
+        0
     }
 }
