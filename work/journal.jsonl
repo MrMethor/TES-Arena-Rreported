@@ -3669,3 +3669,12 @@
 {"t":1795929329,"cmd":"quirk","args":["job_place_kind_off_by_one","--shown","test jobs::tests::a_place_s_kind_both_ways: kept, place 8 a city's and 16 a town's; fixed, a town's and a village's"],"ok":true}
 {"t":1795929432,"cmd":"suspects","args":["palaceoffer","--lines","100"],"ok":true}
 {"t":1795929437,"cmd":"standalone","ok":true}
+{"t":1795929481,"cmd":"show","args":["ACD.EXE+1B840","--asm"],"ok":true}
+{"t":1795929481,"cmd":"show","args":["ACD.EXE+1B915","--asm"],"ok":true}
+{"t":1795929488,"cmd":"show","args":["ACD.EXE+1B8E0","--asm"],"ok":true}
+{"t":1795929488,"cmd":"show","args":["ACD.EXE+1BA3C","--asm"],"ok":true}
+{"t":1795929488,"cmd":"show","args":["ACD.EXE+1BAA0","--asm"],"ok":true}
+{"t":1795929501,"cmd":"show","args":["ACD.EXE+25804","--asm"],"ok":true}
+{"t":1795929509,"cmd":"show","args":["ACD.EXE+41756","--texts","1"],"ok":true}
+{"t":1795929509,"cmd":"show","args":["ACD.EXE+4172A","--texts","1"],"ok":true}
+{"t":1795935516,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
