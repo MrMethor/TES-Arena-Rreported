@@ -1,0 +1,61 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the player made a mage (class 20h) with 5000 gold
+# and put two cells from the keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSLE: a caster); S, the
+# Spellmaker (+1C14D, +179A4); the effects: Damage (row 4), Health (row 0); its panel (at (49h, 28h)): the first
+# figure's upper arrow held (each round of 8 retraces a step: to 100, the second with it) and the third's (to 100, the
+# fourth with it), Done: a cost of 2500. Edit Effects' A: Continuous Damage (row 1), Health (row 0); its panel (at
+# (49h, 1Eh)): the first, third and sixth figures' upper arrows held, Done: 4985. A again: Cause (row 0), its first
+# kind, Done. The target (from 1): "Area - at Range, Explosion" (row 3: 4). The cost (+183E9): their total by the three effects'
+# steps and 2, 11, past a word: its low word halved (quirk spellmaker_cost_word). Its Exit; then E. Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keyup s}
+665000:{mouse 64 75 0}
+665500:{click 64 75}
+668000:{mouse 300 77 0}
+668500:{click 300 77}
+669500:{click 300 77}
+671000:{mouse 300 37 0}
+671500:{click 300 37}
+672500:{click 300 37}
+674000:{mouse 282 70 1}
+688000:{mouse 282 70 0}
+689000:{mouse 282 93 1}
+703000:{mouse 282 93 0}
+705000:{mouse 460 143 0}
+705500:{click 460 143}
+708000:{mouse 64 75 0}
+708500:{click 64 75}
+710000:a
+712000:{mouse 300 47 0}
+712500:{click 300 47}
+713500:{click 300 47}
+715000:{mouse 300 37 0}
+715500:{click 300 37}
+716500:{click 300 37}
+718000:{mouse 282 59 1}
+732000:{mouse 282 59 0}
+733000:{mouse 282 82 1}
+747000:{mouse 282 82 0}
+748000:{mouse 282 128 1}
+762000:{mouse 282 128 0}
+763500:{mouse 460 153 0}
+764000:{click 460 153}
+766500:{mouse 64 75 0}
+767000:{click 64 75}
+768500:a
+770500:{mouse 300 37 0}
+771000:{click 300 37}
+772000:{click 300 37}
+773500:{click 300 37}
+774500:{click 300 37}
+776500:{mouse 488 164 0}
+777000:{click 488 164}
+779500:{mouse 64 64 0}
+780000:{click 64 64}
+782000:{mouse 300 68 0}
+782500:{click 300 68}
+783500:{click 300 68}
+786000:{mouse 592 192 0}
+786500:{click 592 192}
+789000:e

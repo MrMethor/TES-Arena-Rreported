@@ -185,8 +185,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   port has no heap), `guild_spell_holiday_price_base`, `guild_spell_bought_again`, `guild_spells_past_book`, and
   `guild_stock_terms_left` (a stock read back within a day keeps the last writer's DS:13CC and margins: noted where
   they are used).
-- Next: the guild's Spellmaker `+1C14D` (`+179A4`: its buttons at DS:5711, the page `+181E3` with DS:101D 0), a
-  job's artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
+- Then the Spellmaker (`guild_spellmaker` +1C14D, `src/spellmaker.rs`; notes/systems.md, "The mages' guild"): its
+  screen, the name, the effects (their lists, the panels with their figures, links and switches, the 17 cost kinds),
+  Edit Effects, the target, the element, New and Buy (the own record, the book, SPELLS written): `spellmaker`,
+  `spellmkname`, `spellmkdmg`, `spellmkbuy`, `spellmkedit`, `spellmklight` match whole (154 in the scope). The
+  presentation draws no compass after a picked screen (a service) closes, and its PaletteBack keeps the screen kept.
+  Lists move by held keys every poll: sessions click rows (twice), and scroll by the bar (a place, not a hold).
+  Quirks left to show: `spellmaker_cost_word` (a cost past a word: the figures held high, several effects),
+  `spellmaker_least_target_index` (Destroy added into a freed second slot with the third's first figure 4 or more),
+  `spellmaker_flags_by_slot` (Light's switch in a later slot writes an effect's byte: the page then shows a garbage
+  effect), `spellmaker_attribute_cancel` (noted as not ported where kept), `spellmaker_spells_past_book`.
+- Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
+  artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).
 - `rrc peek` reads a plain SEG:OFF in the analysis's frame (the image at 1000h): a run's own segment address is
   `@SEG:OFF` (D220); the image itself sits at MEM+01180 in Clockwork's runs.

@@ -1,0 +1,48 @@
+description = "The village's mages' guild's Spellmaker: Damage Health and Continuous Damage Health at their figures' most, Cause added and the widest target: a cost past a word (quirk spellmaker_cost_word), then left by Exit (roadmap phase 5)"
+inputs = "spellmkcost.inputs"
+seconds = 790.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

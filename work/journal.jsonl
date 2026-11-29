@@ -3437,3 +3437,16 @@
 {"t":1795908945,"cmd":"name","args":["ACD.EXE+183AC","spellmaker_new","--evidence","New: Are you sure ? (+16226), Yes clears the spell (+183BA); spellmkedit","--confidence","0.85"],"ok":true}
 {"t":1795908945,"cmd":"name","args":["ACD.EXE+2A3BB","spells_written","--evidence","the own spells (3276:2A80, AA0h bytes) written to SPELLS.<save_slot> (DS:7F17, DS:1A6C's digits) in the running files; spellmkbuy","--confidence","0.85"],"ok":true}
 {"t":1795914684,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795914698,"cmd":"quirk","args":["spellmaker_flags_by_slot","--at","ACD.EXE+18979","--what","the spell's flags (DS:580D, the record's +27h) are taken at the slot's offset (DS:57E6 plus twice the slot plus 27h): the cost of an effect of kinds 7 (Light) and 9 (Designate as Non-Target) tests them there (+1895C, +18979) and their panels' switches (+17C15, +17C21: the bits 80h and 100h) set and clear them there, so for the second and third slots the effects' bytes (DS:580F on) are read and written, while the page's texts read the flags (+187C2)","--fix","the spell's flags (DS:580D) for each"],"ok":true}
+{"t":1795914779,"cmd":"asset","args":["GLOBAL.BSA/FORM6.IMG"],"ok":true}
+{"t":1795914779,"cmd":"asset","args":["GLOBAL.BSA/FORM3.IMG"],"ok":true}
+{"t":1795914813,"cmd":"quirk","args":["spellmaker_cost_byte_division","--remove"],"ok":true}
+{"t":1795914870,"cmd":"asset","args":["GLOBAL.BSA/FORM8.IMG"],"ok":true}
+{"t":1795914906,"cmd":"record","args":["spellmklight"],"ok":true}
+{"t":1795914925,"cmd":"compare","args":["spellmklight","--transplant","1"],"ok":true,"session":"spellmklight","end":"match"}
+{"t":1795914929,"cmd":"frame","args":["spellmklight","--tick","30","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/l30.png"],"ok":true}
+{"t":1795914929,"cmd":"frame","args":["spellmklight","--tick","36","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/l36.png"],"ok":true}
+{"t":1795914930,"cmd":"frame","args":["spellmklight","--tick","44","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/l44.png"],"ok":true}
+{"t":1795914930,"cmd":"frame","args":["spellmklight","--tick","52","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/l52.png"],"ok":true}
+{"t":1795915040,"cmd":"asset","args":["GLOBAL.BSA/FORM2.IMG"],"ok":true}
+{"t":1795915070,"cmd":"show","args":["DS:5691","--texts","5"],"ok":true}
