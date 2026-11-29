@@ -3459,3 +3459,27 @@
 {"t":1795920891,"cmd":"frame","args":["spellmkcost","--tick","95","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/c95.png"],"ok":true}
 {"t":1795920910,"cmd":"compare","args":["spellmkcost","--transplant","1","--fix","spellmaker_cost_word"],"ok":false}
 {"t":1795921035,"cmd":"work","args":["--run"],"ok":true}
+{"t":1795921078,"cmd":"quirk","args":["spellmaker_least_target_none","--at","ACD.EXE+18470","--what","+18454 takes the most of the effects' least targets (DS:5A84) with FFFFh (none) among them, and reads none only where the last effect present has it: an effect with none before one with a least (Cure, then Transfer) gives FFFFh, so the cost (+183EF) raises the target to FFh (its text past DS:5691's five) and the target's steps (+18484) to near 500 an effect","--fix","an effect with none left out of the most"],"ok":true}
+{"t":1795921113,"cmd":"asset","args":["GLOBAL.BSA/FORM3.IMG"],"ok":true}
+{"t":1795921113,"cmd":"asset","args":["GLOBAL.BSA/FORM7.IMG"],"ok":true}
+{"t":1795921142,"cmd":"record","args":["spellmkfx"],"ok":true}
+{"t":1795921160,"cmd":"compare","args":["spellmkfx","--transplant","1"],"ok":true,"session":"spellmkfx","end":"match"}
+{"t":1795921167,"cmd":"frame","args":["spellmkfx","--tick","20","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/f20.png"],"ok":true}
+{"t":1795921167,"cmd":"frame","args":["spellmkfx","--tick","30","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/f30.png"],"ok":true}
+{"t":1795921167,"cmd":"frame","args":["spellmkfx","--tick","45","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/f45.png"],"ok":true}
+{"t":1795921167,"cmd":"frame","args":["spellmkfx","--tick","60","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/f60.png"],"ok":true}
+{"t":1795921179,"cmd":"frame","args":["spellmkfx","--tick","48","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/g48.png"],"ok":true}
+{"t":1795921179,"cmd":"frame","args":["spellmkfx","--tick","50","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/g50.png"],"ok":true}
+{"t":1795921179,"cmd":"frame","args":["spellmkfx","--tick","52","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/g52.png"],"ok":true}
+{"t":1795921179,"cmd":"frame","args":["spellmkfx","--tick","54","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/g54.png"],"ok":true}
+{"t":1795921200,"cmd":"record","args":["spellmkfx"],"ok":true}
+{"t":1795921219,"cmd":"compare","args":["spellmkfx","--transplant","1"],"ok":true,"session":"spellmkfx","end":"match"}
+{"t":1795921223,"cmd":"frame","args":["spellmkfx","--tick","52","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/h52.png"],"ok":true}
+{"t":1795921223,"cmd":"frame","args":["spellmkfx","--tick","56","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/h56.png"],"ok":true}
+{"t":1795921223,"cmd":"frame","args":["spellmkfx","--tick","60","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/h60.png"],"ok":true}
+{"t":1795921223,"cmd":"frame","args":["spellmkfx","--tick","64","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/h64.png"],"ok":true}
+{"t":1795921244,"cmd":"compare","args":["spellmkfx","--transplant","1","--fix","spellmaker_least_target_none"],"ok":false}
+{"t":1795921263,"cmd":"record","args":["spellmkfull"],"ok":true}
+{"t":1795921311,"cmd":"compare","args":["spellmkfull","--transplant","1"],"ok":true,"session":"spellmkfull","end":"match"}
+{"t":1795921332,"cmd":"compare","args":["spellmkfull","--transplant","1","--fix","spellmaker_spells_past_book"],"ok":false,"sourced":3}
+{"t":1795922010,"cmd":"work","args":["--run"],"ok":true,"session":"streets","end":"match"}
