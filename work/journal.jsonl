@@ -4452,3 +4452,4 @@
 {"t":1795993824,"cmd":"compare","args":["escortleaves","--transplant","1"],"ok":true,"session":"escortleaves","end":"match"}
 {"t":1795993838,"cmd":"compare","args":["escortleaves","--transplant","1","--fields","--fix","palace_escort_warning_inverted"],"ok":false,"sourced":3}
 {"t":1795993867,"cmd":"suspects","args":["escortleaves"],"ok":true}
+{"t":1795996705,"cmd":"work","args":["--run"],"ok":true,"session":"whereis","end":"match"}
