@@ -4242,3 +4242,12 @@
 {"t":1795967567,"cmd":"watch","args":["palaceslay","ACD.EXE+48E3C","--len","768","--tick","55","--ticks","1","--chain","3","--lines","200"],"ok":true}
 {"t":1795967597,"cmd":"watch","args":["palaceslay","ACD.EXE+48E3C","--len","24","--tick","54","--ticks","2","--chain","3","--lines","200","--cycles"],"ok":true}
 {"t":1795967732,"cmd":"compare","args":["palaceslay","--transplant","1"],"ok":true,"session":"palaceslay","end":"match"}
+{"t":1795967779,"cmd":"show","args":["ACD.EXE+1ADF7","--asm"],"ok":true}
+{"t":1795967781,"cmd":"show","args":["ACD.EXE+1AE12","--asm"],"ok":true}
+{"t":1795967781,"cmd":"show","args":["ACD.EXE+1AFC3","--asm"],"ok":true}
+{"t":1795967781,"cmd":"show","args":["ACD.EXE+1AFD2","--asm"],"ok":true}
+{"t":1795967781,"cmd":"show","args":["ACD.EXE+1AFF2","--asm"],"ok":true}
+{"t":1795967796,"cmd":"show","args":["ACD.EXE+1AE19","--asm"],"ok":true}
+{"t":1795967796,"cmd":"show","args":["ACD.EXE+1AE51","--asm"],"ok":true}
+{"t":1795967796,"cmd":"show","args":["ACD.EXE+1AE28","--asm"],"ok":true}
+{"t":1795967796,"cmd":"show","args":["ACD.EXE+1B597","--asm"],"ok":true}
