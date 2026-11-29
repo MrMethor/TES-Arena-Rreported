@@ -1,0 +1,56 @@
+description = "The village's mages' guild's Spellmaker: Light added (the list scrolled by its bar), its switches clicked, then left by Exit (roadmap phase 5)"
+inputs = "spellmklight.inputs"
+seconds = 690.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "d9aac24ddb28eb4da80fa00d4eb0fc3b62891d3048bb522a0ea7fa24a001fdd6"
+run = "2cfc4c376848c205beb6b8b48d68d3d3f5d0a07524d4e24c0641a8e3c7d77b47"
+ticks = 66
+clockwork = "0.1.0"
+memory = "86bf3915d7ea5c26bdfdca31912c9a0908e7a1c8bf21702bd75897e626cf0a35"
+identity = "509cfd2e1e2b7636f3e01ddc6cbe16c5197c4717abbf53df24938ffebc34eaa7"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

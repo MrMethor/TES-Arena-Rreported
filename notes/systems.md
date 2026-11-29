@@ -1237,9 +1237,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   +17A45): centred, the buffer kept whole, its figures kept in range, each number right-aligned (`+09370`) over its
   place put back from the panel kept (`+17E53`), the cost doubled (by the class's table); `wait_for_click` with 8
   retraces a round, so a held button steps on each round; the arrows' upper 6 rows up, the rest down, within the
-  range, a linked figure kept at or past (or at or before) it. Switches (a negative least) not ported yet. The
-  costs (words throughout: quirks `spellmaker_cost_byte_division`, the sixth figure over 5 by `DIV CL` with its
-  remainder in AH, and `spellmaker_flags_by_slot`, the flags read at the slot's offset). The target (`+1835C`: from
+  range, a linked figure kept at or past (or at or before) it. Switches (a negative least: Light's bit 80h,
+  Designate as Non-Target's 100h; `spellmklight`, its list scrolled by its bar, a place-made top that holding
+  doesn't move): a pair, the one with a negative link setting the bit and the other clearing it, the one shown by
+  the bit drawn over both places put back, a 3 by 3 mark (DS:585D) or its rectangle's FFh made D5h. The costs (words
+  throughout; the sixth figure over 5 by `DIV CL` leaves the remainder in AH, which changes nothing: the panels that
+  reach it step that figure by 5 from a multiple of 5) read the flags at the slot's offset and the switches write
+  them there (quirk `spellmaker_flags_by_slot`: for Light in a later slot, an effect's byte). The target (`+1835C`: from
   the least, none where the last effect has no least), the element (`+18385`: where an effect is marked, DS:566F's
   five), New (`+183AC`: "Are you sure ?"). Buy (`spellmaker_buy` +18517): the name, an effect and the gold checked in
   message boxes (`spparts.rci`'s tiles, D6h, centred on the screen: the guild's `+16DD6` set the clip), the record

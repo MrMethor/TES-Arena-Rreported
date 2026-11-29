@@ -112,6 +112,13 @@ fn set_word(record: &mut [u8], at: usize, v: u16) {
     }
 }
 
+/// A figure's word in the record: at its place (+0Ch) and twice the slot. The spell's flags (+27h) so too (quirk
+/// spellmaker_flags_by_slot; fixed, at +27h itself).
+fn figure_place(sm: &Spellmaker, f: u16) -> usize {
+    let at = usize::from(seg_word(f + 0x0C));
+    if at == 0x27 && !rrc_runtime::keeps("spellmaker_flags_by_slot") { at } else { 2 * sm.slot + at }
+}
+
 /// A word of segment 3276 (the effects' panels' descriptors).
 fn seg_word(at: u16) -> u16 {
     rrc_runtime::original::program().u16s(SEG_3276 + u32::from(at), 1)[0]
@@ -151,8 +158,7 @@ fn slot_cleared(sm: &mut Spellmaker) {
 
 /// The cost's kinds (DS:57C4's functions, called through DS:58B5): the slot's cost (DS:58A9) from its figures (the
 /// record's words at twice the slot and 6 a figure) and the factors (DS:58AF), in words; a division by 0 or past a
-/// word is the original's divide error, noted. Quirks spellmaker_cost_byte_division (+18A07) and
-/// spellmaker_flags_by_slot (kinds 7 and 9).
+/// word is the original's divide error, noted. Quirk spellmaker_flags_by_slot (kinds 7 and 9).
 fn effect_cost(sm: &mut Spellmaker) {
     let s = sm.slot;
     let r = &sm.record;
@@ -205,14 +211,16 @@ fn effect_cost(sm: &mut Spellmaker) {
                 cost = div(hi, lo, p(2))?;
             }
             5 | 16 => {
-                // +18A07: the first figure by the first factor, set; the sixth over 5 (DIV CL: the remainder in AH)
-                // by the second; +189FA: and the cost, by the fifth figure, over the second.
+                // +18A07: the first figure by the first factor, set; the sixth over 5 by the second (DIV CL: the
+                // remainder left in AH, which the multiplication takes as the high byte; changes nothing: the panels
+                // of kinds 5 and 16, Fortify's and Drain's, step that figure by 5 from 5 and 15, so the remainder is
+                // always 0); +189FA: and the cost, by the fifth figure, over the second.
                 cost = mul(p(0), f[0]).0;
                 let q = p(5) / 5;
                 if q > 0xFF {
                     return None;
                 }
-                let ax = if rrc_runtime::keeps("spellmaker_cost_byte_division") { (p(5) % 5) << 8 | q } else { q };
+                let ax = (p(5) % 5) << 8 | q;
                 let ax = mul(ax, f[1]).0.wrapping_add(cost);
                 let (lo, hi) = mul(ax, p(4));
                 cost = div(hi, lo, p(1))?;
@@ -825,12 +833,29 @@ impl Arena {
         let Some(sm) = self.guild.as_ref().and_then(|g| g.spellmaker.as_ref()) else { return };
         let Some(panel) = sm.panel else { return };
         let (x, y) = (seg_word(f + 4), seg_word(f + 6));
-        let place = 2 * sm.slot + usize::from(seg_word(f + 0x0C));
+        let place = figure_place(sm, f);
         let v = word(&sm.record, place);
         let (least, most) = (seg_word(f + 8) as i16, seg_word(f + 0x0A) as i16);
-        self.drawn.push(Drawn::PanelCell(panel.at.0.wrapping_add(x).wrapping_sub(2), panel.at.1.wrapping_add(y)));
+        let cell = |x: u16, y: u16| Drawn::PanelCell(panel.at.0.wrapping_add(x).wrapping_sub(2), panel.at.1.wrapping_add(y));
+        self.drawn.push(cell(x, y));
         if least < 0 {
-            unported("an effect's panel's switch (a figure with a negative least: ACD.EXE+17D9D)");
+            // +17D9D: a switch, shown where its bit is set and its link is negative, or clear and not: its place and its
+            // linked one's put back, then a mark (-1: DS:585D's 3 by 3, a pixel in) or its rectangle's FFh made D5h
+            // (-2, `+09D84`).
+            let link = seg_word(f + 0x0E) as i16;
+            if (v & most as u16 != 0) != (link < 0) {
+                return;
+            }
+            let (px, py) = (seg_word(f), seg_word(f + 2));
+            let l = (f as i16).wrapping_add(link.wrapping_mul(FIGURE as i16)) as u16;
+            self.drawn.extend([cell(px, py), cell(seg_word(l), seg_word(l + 2))]);
+            let (ax, ay) = (panel.at.0.wrapping_add(px), panel.at.1.wrapping_add(py));
+            self.drawn.push(if least == -1 {
+                let pixels = rrc_runtime::original::program().bytes(DS + 0x585D, 9).to_vec();
+                Drawn::Block { x: ax.wrapping_add(1), y: ay.wrapping_add(1), size: (3, 3), pixels }
+            } else {
+                Drawn::Remapped { x: ax, y: ay, size: (x.wrapping_sub(px), y.wrapping_sub(py)), from: 0xFF, to: 0xD5 }
+            });
             return;
         }
         let right = x.wrapping_add(if most > 100 { 0x1D } else { 0x0C });
@@ -899,19 +924,22 @@ impl Arena {
         let up = ry.wrapping_sub(seg_word(f + 2)) <= 5;
         let step = if up { seg_word(f + 0x10) } else { seg_word(f + 0x10).wrapping_neg() };
         let (least, most, link) = (seg_word(f + 8) as i16, seg_word(f + 0x0A) as i16, seg_word(f + 0x0E) as i16);
-        if least < 0 {
-            unported("an effect's panel's switch clicked (a figure with a negative least: ACD.EXE+17C0D)");
-            return None;
-        }
         let sm = self.guild.as_mut().and_then(|g| g.spellmaker.as_mut())?;
-        let place = 2 * sm.slot + usize::from(seg_word(f + 0x0C));
-        let v = word(&sm.record, place).wrapping_add(step) as i16;
-        if v < least || v > most {
-            return None;
-        }
+        let place = figure_place(sm, f);
+        let v = if least < 0 {
+            // +17C0D: a switch: its bit set where its link is negative, else cleared.
+            let w = word(&sm.record, place);
+            (if link < 0 { w | most as u16 } else { w & !(most as u16) }) as i16
+        } else {
+            let v = word(&sm.record, place).wrapping_add(step) as i16;
+            if v < least || v > most {
+                return None;
+            }
+            v
+        };
         let linked = (link != 0).then(|| (f as i16).wrapping_add(link.wrapping_mul(FIGURE as i16)) as u16);
-        if let Some(l) = linked {
-            let lp = 2 * sm.slot + usize::from(seg_word(l + 0x0C));
+        if let Some(l) = linked.filter(|_| least >= 0) {
+            let lp = figure_place(sm, l);
             let lv = word(&sm.record, lp) as i16;
             if (link > 0 && v >= lv) || (link < 0 && v < lv) {
                 set_word(&mut sm.record, lp, v as u16);

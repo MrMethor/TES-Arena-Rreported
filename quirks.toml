@@ -604,13 +604,6 @@ fix = "the cancel clears the effect, as the first two lists' do"
 provenance = "agent"
 
 [[quirk]]
-name = "spellmaker_cost_byte_division"
-at = "ACD.EXE+18A15"
-what = "the Spellmaker's cost for an effect of kinds 5 and 16 (+18A07: Fortify Attribute) divides its sixth figure by 5 with DIV CL, a byte division: the remainder left in AH, the multiplication by DS:58B1 that follows takes it as the high byte (the figure mod 5 times 256 more), and a quotient past 255 is a divide error"
-fix = "the quotient alone, a word"
-provenance = "agent"
-
-[[quirk]]
 name = "spellmaker_cost_word"
 at = "ACD.EXE+18409"
 what = "the made spell's cost (+183E9) multiplies the effects' total by the target's steps and 2 into DX:AX and halves AX alone: past 65535 the product's high word is dropped and the cost wraps to near nothing; the page's price, the cost doubled in a word (+1830C), wraps past 32767 too (jwlar-retrospective, Magic System)"
@@ -628,8 +621,8 @@ provenance = "agent"
 [[quirk]]
 name = "spellmaker_flags_by_slot"
 at = "ACD.EXE+18979"
-what = "the cost of an effect of kinds 7 (Light) and 9 (Designate as Non-Target) tests the spell's flags at DI+27h with DI the slot's figure (DS:57E6 plus twice the slot): for the second and third slots it reads the effects' bytes (DS:580F on), not the flags (DS:580D)"
-fix = "the spell's flags (DS:580D)"
+what = "the spell's flags (DS:580D, the record's +27h) are taken at the slot's offset (DS:57E6 plus twice the slot plus 27h): the cost of an effect of kinds 7 (Light) and 9 (Designate as Non-Target) tests them there (+1895C, +18979) and their panels' switches (+17C15, +17C21: the bits 80h and 100h) set and clear them there, so for the second and third slots the effects' bytes (DS:580F on) are read and written, while the page's texts read the flags (+187C2)"
+fix = "the spell's flags (DS:580D) for each"
 provenance = "agent"
 
 [[quirk]]

@@ -5307,6 +5307,14 @@ impl Screen {
             }
             Drawn::PointerForgotten => self.screen_pointer.forget(),
             Drawn::PicturePlaced(name, x, y) => interface::picture_at(&mut self.buffer, name, (*x, *y)),
+            Drawn::Block { x, y, size, pixels } => {
+                for (row, src) in pixels.chunks(usize::from(size.0).max(1)).take(usize::from(size.1)).enumerate() {
+                    let at = (usize::from(*y) + row) * view::WIDTH + usize::from(*x);
+                    if let Some(dst) = self.buffer.get_mut(at..at + src.len()) {
+                        dst.copy_from_slice(src);
+                    }
+                }
+            }
             Drawn::PanelKept { at, size } => {
                 self.panel_kept = Some((*at, *size, choice::Kept::of(&self.buffer, [at.0, at.1, size.0, size.1])));
             }

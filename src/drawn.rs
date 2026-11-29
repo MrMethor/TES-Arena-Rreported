@@ -112,6 +112,8 @@ pub enum Drawn {
     },
     /// `pointer_drawn` & FFFEh: the pointer forgotten where it was drawn, what is under it left.
     PointerForgotten,
+    /// A raw block's pixels drawn at (x, y) over the buffer, its colour 0 too (`+05998`).
+    Block { x: u16, y: u16, size: (u16, u16), pixels: Vec<u8> },
     /// An IMG drawn at (x, y) (`+05828` with its place set), the buffer not copied.
     PicturePlaced(String, u16, u16),
     /// An effect's panel kept (`+08F26` into a block: `+17A45`), and a figure's number's place put back from it
