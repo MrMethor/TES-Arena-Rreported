@@ -4310,3 +4310,4 @@
 {"t":1795972973,"cmd":"show","args":["ACD.EXE+2EA95","--asm","--all"],"ok":true}
 {"t":1795973048,"cmd":"compare","args":["palacedeliver","--transplant","1"],"ok":true,"session":"palacedeliver","end":"match"}
 {"t":1795973107,"cmd":"suspects","args":["palacedeliver"],"ok":true}
+{"t":1795979161,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
