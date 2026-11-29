@@ -128,6 +128,27 @@ impl Waking<'_> {
         self.made(creature, 1, level, x, y, cell);
     }
 
+    /// `+1A2E7` with a record (`count` of `creature`, people at `level`; DS:1296): none with NPCs about (DS:0FF7);
+    /// `+1A314` from it, no level drawn (BX FFFFh): with creatures about only another of the first's kind (`+1A430`),
+    /// made and put on free cells near the view.
+    pub fn record_made(&mut self, count: u8, creature: u8, level: u8) {
+        if self.counts.npcs != 0 {
+            return;
+        }
+        self.made(creature, u16::from(count), level, 0, 0, 0);
+    }
+
+    /// `+1A430`: with creatures about, whether `creature` is the first's kind (a monster's race, a person's class
+    /// and 18h); with none, true.
+    pub fn joins(&self, creature: u8) -> bool {
+        if self.counts.enemies_in_use == 0 {
+            return true;
+        }
+        let first = &self.creatures[0];
+        let kind = if first.flags & 0x1000 != 0 { first.race } else { first.class.wrapping_add(0x18) };
+        kind == creature
+    }
+
     /// `+1A314` with an encounter's kind (`+1A1BA`): its creatures by the player's level (`+1A387`), none that a quest
     /// under way is after (`+1BADC`, `+1BB11`), made and put on free cells near the view (the player's state's 1000h
     /// is clear).
@@ -193,16 +214,8 @@ impl Waking<'_> {
     /// (`+25D0A`).
     fn made(&mut self, creature: u8, count: u16, level: u8, x: u16, y: u16, cell: u16) {
         // ACD.EXE+1A430: with creatures about, only another of the first's kind.
-        if self.counts.enemies_in_use != 0 {
-            let first = &self.creatures[0];
-            let kind = if first.flags & 0x1000 != 0 {
-                first.race
-            } else {
-                first.class.wrapping_add(0x18)
-            };
-            if kind != creature {
-                return;
-            }
+        if !self.joins(creature) {
+            return;
         }
         if creature >= 0x18 && creature != 0x2A {
             let (made, gender) = self.people_made(creature, level, count);

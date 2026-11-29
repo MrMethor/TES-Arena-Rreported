@@ -493,8 +493,7 @@ impl Arena {
 
     /// `+1ADA2`: palace job `i`: its flags 80h (offered), +1Ch FFh, +25h the location's id, +24h the next place's
     /// (its id + 1 in 5 bits, the province above), +1Eh the place's first seed (DS:0A52), +10h AAAAAAAAh, then a
-    /// kind drawn below 7 but 2 and its handler (DS:6CC4's); DS:1404 0Ah after it, which nothing in the program
-    /// reads (left out). Kind 6 is ported (`+1B189`), the others not yet.
+    /// kind drawn below 7 but 2 and its handler (DS:6CC4's); DS:1404 0Ah after it (`quest_countdown`, `+1A083`).
     fn palace_job(&mut self, i: usize) {
         let at = i * PALACE_JOB;
         let id = self.location.id;
@@ -524,6 +523,7 @@ impl Arena {
                 unported(&format!("a palace's job of kind {kind} made (ACD.EXE+{handler:05X})"));
             }
         }
+        self.quest_countdown = 0x0A;
     }
 
     /// `+1ADF7`, a palace's job of kind 0 (an item delivered to another town): its kind (`+1B4B0`); the faction it

@@ -727,7 +727,8 @@ impl Arena {
         self.automap_file.kept = 0;
         self.automap_files(tick);
         self.movement.input_flags &= 0xFDFF;
-        // +264D7: DS:1404 0Ah, which nothing in the program reads (left out).
+        // +264D7: DS:1404 0Ah, the next quest's encounter's passes (`+1A083`).
+        self.quest_countdown = 0x0A;
         self.games.loaded_80 = u8::from(self.movement.input_flags & 0x80 != 0);
         Ok(())
     }

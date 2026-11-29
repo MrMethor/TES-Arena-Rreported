@@ -226,6 +226,10 @@ struct Arena {
     /// without reading it first (`%rcn`'s city, `+2E6E7`; `%cn2`'s nearest place, `+12388`) reads that province's.
     #[serde(default)]
     province_loaded: u8,
+    /// DS:1404: the passes of quests' encounters (`+1A083`) to the next one tried: 5 at a journey's arrival (`+04B33`),
+    /// 0Ah as a palace's job is made (`+1ADF3`) and as a game is loaded (`+264D7`), 10 to 29 after each tried.
+    #[serde(default)]
+    quest_countdown: u8,
     /// The palace's ruler's boxes while they wait (`ruler.rs`).
     #[serde(default)]
     ruler: Option<ruler::Ruler>,
@@ -375,6 +379,11 @@ struct Arena {
     /// after it (+048FB, +04B84), so a frame is lit as the pass before left them.
     #[serde(default)]
     view_light: Option<(u16, Vec<u16>)>,
+    /// `time_of_day` as the view is drawn (the presentation's, unmapped): command_keys' minute (+04BB9, from +0A8EF
+    /// at +0A3EB) moves it after the view's drawing (+0D4B4 at +0A356), so the sky's stars and dither are the pass's
+    /// before it.
+    #[serde(default)]
+    view_time: Option<u16>,
     /// `near_light_count` and `near_lights` as the view is drawn (the presentation's, unmapped): the pass's `+0E12E`
     /// lists them before the view; a later pass of the tick lists them again.
     #[serde(default)]
@@ -1201,6 +1210,7 @@ impl Arena {
     /// door steps, wakes, picks, the renderer's writes to the records it draws, the faced cell and the door
     /// found; then the camera cell's text (`+0D39B`).
     fn view_walks(&mut self, view: (u16, u16), tick: &Tick) {
+        self.view_time = Some(self.clock.time_of_day);
         // +0D4FA, outdoors and not under a ceiling of flats (40h): DS:CD1A's task, the sky's and the fog's.
         let before = self.flags.world2 & 0x20 != 0;
         let task = if self.flags.world & 0x40 == 0 && self.flags.world & 4 != 0 { self.sky_task() } else { 2 };
@@ -2467,7 +2477,7 @@ impl Arena {
     /// The minute's encounters: the quests' (`+1A032`), and the random roll (`+1A1BA`).
     fn minute_encounters(&mut self, tick: &Tick, quest: bool, roll: bool) {
         if quest {
-            self.encounter_quest();
+            self.encounter_quest(tick);
         }
         if roll {
             self.encounter_roll(tick);
@@ -3371,7 +3381,8 @@ struct Scene<'a> {
     moving_walls: &'a [u16],
     /// The view's shift as it is copied to the screen (`view_shift`).
     view_shift: i16,
-    /// `time_of_day`: the sky's objects; the sky's dither when none was read since a transplant.
+    /// `time_of_day` as the view was drawn (`view_time`): the sky's objects; the sky's dither when none was read since
+    /// a transplant.
     time_of_day: u16,
     /// DS:3C89 as the view was drawn: the sky's dither's file read last.
     sky_dither: u16,
@@ -3755,7 +3766,7 @@ impl rrc_runtime::present::Shows for Arena {
             moving_lights: &self.seen.moving_lights,
             moving_walls: self.view_walls.as_deref().unwrap_or(&self.view.moving_walls),
             view_shift: self.shake.shift,
-            time_of_day: self.clock.time_of_day,
+            time_of_day: self.view_time.unwrap_or(self.clock.time_of_day),
             sky_dither: self.view_dither.unwrap_or(self.town.sky_dither),
             sky_state: (self.town.weather, self.town.latitude, self.clock.day_cycle),
             sky_file: (self.town.sky_file, self.town.sky_step),

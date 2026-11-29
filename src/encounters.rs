@@ -19,6 +19,12 @@ const TOWN_PLACE: usize = 0x0D48;
 const QUEST: usize = 0x34;
 /// The town's location kind.
 const TOWN: u8 = 4;
+/// A quest's encounter (`+1A083`): DS:681A's chances (by day, while `peaceful`, unless a game was loaded outside the
+/// inn or in a dungeon); DS:681D, the creatures that come only by night (NUL-ended); 3276:4C65, each faction's 23
+/// records of three bytes (the creature, how many, a person's level) by the player's level.
+const QUEST_CHANCES: u32 = DS + 0x681A;
+const NIGHT_CREATURES: u32 = DS + 0x681D;
+const QUEST_RECORDS: u32 = 0x32760 + 0x4C65;
 
 impl Arena {
     /// `+1A1BA`: a random encounter's roll.
@@ -42,10 +48,15 @@ impl Arena {
             return;
         }
         let quests = self.quests();
+        self.waking(tick, |w| w.encounter(kind, &quests));
+    }
+
+    /// `f` on the creatures' waking (`wake.rs`), and the blend of colours it asked for drawn after.
+    fn waking<R>(&mut self, tick: &rrc_runtime::Tick, f: impl FnOnce(&mut Waking) -> R) -> R {
         let view = (self.moved.x, self.moved.y);
         let mut blend = None;
         let party = crate::people::party(&self.saved);
-        Waking {
+        let r = f(&mut Waking {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
@@ -70,17 +81,17 @@ impl Arena {
             effect: &mut self.effect,
             creature_segment: self.spells.creature_segment,
             interface_stale: &mut self.interface.stale,
-        }
-        .encounter(kind, &quests);
+        });
         if let Some((a, b)) = blend {
             self.drawn.push(crate::drawn::Drawn::BlendColours(a, b));
         }
+        r
     }
 
     /// `+1A032`: a quest's encounter: none with NPCs or enemies about, `player_flags` & 200h, on a raised
     /// platform, or in a town's places but its inn (DS:0D48 4) and those from 8 (unless a game was loaded); else
-    /// only while a quest wants a monster (`+1B8CA`).
-    pub(crate) fn encounter_quest(&mut self) {
+    /// only while a quest wants a monster (`+1B8CA`), `+1A083`.
+    pub(crate) fn encounter_quest(&mut self, tick: &rrc_runtime::Tick) {
         if !self.encounters_may() {
             return;
         }
@@ -89,10 +100,69 @@ impl Arena {
         {
             return;
         }
-        if !self.quest_wants_monster() {
+        let Some(job) = self.quest_wanting_monster() else {
+            return;
+        };
+        self.quest_encounter(tick, job);
+    }
+
+    /// `+1A083` for the palace's job `job`: DS:1404 one less, and at 0 an encounter tried, then 10 to 29 again
+    /// (`+06EEA`). Tried: DS:0F72 the job, DS:123A its faction against it (+22h), DS:1238 night (`+16F5C`); a percent
+    /// draw at most DS:681A's chance (10; 15 while `peaceful`; 7, and night, unless a game was loaded, outside the inn
+    /// or in a dungeon); a record of 3276:4C65's (three bytes: the creature, how many, a person's level), the faction's
+    /// 23 (45h bytes) at the player's level (20 at most) and a draw below 4; by day none of DS:681D's creatures; with
+    /// creatures about only another of the first's kind (`+1A430`). Then `player_state` & EFFFh, `peaceful` 0,
+    /// DS:1294 1, the record's creatures made (`+1A2E7`), DS:0FFB 1 (enemies active), and the faction's template (506h
+    /// + it: `+1BCAC` with AX 0, DS:137E 3Ch, 3276:7387 2) in a message box.
+    fn quest_encounter(&mut self, tick: &rrc_runtime::Tick, job: usize) {
+        self.quest_countdown = self.quest_countdown.wrapping_sub(1);
+        if self.quest_countdown != 0 {
             return;
         }
-        unported("a quest's monster encounter (ACD.EXE+1A083)");
+        self.quest_encounter_tried(tick, job);
+        self.quest_countdown = self.random.range(0x0A, 0x1E) as u8;
+    }
+
+    fn quest_encounter_tried(&mut self, tick: &rrc_runtime::Tick, job: usize) {
+        let at = job * QUEST;
+        let faction = u16::from_le_bytes([self.jobs.palace[at + 0x22], self.jobs.palace[at + 0x23]]);
+        let mut night = self.is_night();
+        let p = self.random.percent();
+        let place = self.saved.engine_byte(TOWN_PLACE);
+        let mut row = u16::from(self.level.peaceful != 0);
+        if self.games.loaded_80 == 0 && (place != 4 || matches!(self.level.location_kind, 2 | 3)) {
+            row = 2;
+            night = true;
+        }
+        let program = rrc_runtime::original::program();
+        if p > u16::from(program.bytes(QUEST_CHANCES + u32::from(row), 1)[0]) {
+            return;
+        }
+        let level = u16::from(self.player.record.level).min(0x14).wrapping_add(self.random.below(4));
+        let record = QUEST_RECORDS + u32::from(level) * 3 + u32::from(faction) * 0x45;
+        let r = program.bytes(record, 3);
+        let (creature, count, person) = (r[0], r[1], r[2]);
+        if !night {
+            let by_night = crate::to_nul(program.bytes(NIGHT_CREATURES, 0x20)).to_vec();
+            if by_night.contains(&creature) {
+                return;
+            }
+        }
+        if !self.waking(tick, |w| w.joins(creature)) {
+            return;
+        }
+        self.player.state &= 0xEFFF;
+        self.level.peaceful = 0;
+        self.waking(tick, |w| w.record_made(count, creature, person));
+        self.counts.enemies = 1;
+        let key = faction.wrapping_add(0x506);
+        self.set_template_key(key);
+        self.codes_kept.gender = 2;
+        let variant = self.template_variant(key);
+        let codes = self.job_codes(true, job);
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, crate::choice::WORLD_COLOUR);
+        self.boxed_message_over_view(tick, text, look);
     }
 
     /// Both rolls' first checks: no NPCs or enemies active, `player_flags` & 200h clear, and the player not on a
@@ -173,16 +243,16 @@ impl Arena {
     }
 
     /// `+1B8CA`: the first quest under way (its word at +4: bits 6-7 1) wants a monster unless its kind (bits 9-11)
-    /// is 6.
-    fn quest_wants_monster(&self) -> bool {
+    /// is 6: its index.
+    fn quest_wanting_monster(&self) -> Option<usize> {
         let quests = self.quests();
         quests
             .as_chunks::<QUEST>()
             .0
             .iter()
             .map(|q| u16::from_le_bytes([q[4], q[5]]))
-            .find(|w| (w & 0xC0) >> 6 == 1)
-            .is_some_and(|w| (w & 0xE00) >> 9 != 6)
+            .position(|w| (w & 0xC0) >> 6 == 1)
+            .filter(|&i| (u16::from_le_bytes([quests[i * QUEST + 4], quests[i * QUEST + 5]]) & 0xE00) >> 9 != 6)
     }
 }
 

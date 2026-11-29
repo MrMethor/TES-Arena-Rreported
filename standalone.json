@@ -2265,6 +2265,12 @@
       "type": "u8"
     },
     {
+      "field": "quest_countdown",
+      "offset": 249348,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "jobs.done",
       "offset": 248126,
       "size": 52,

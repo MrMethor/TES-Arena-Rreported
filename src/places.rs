@@ -363,7 +363,7 @@ impl Arena {
     /// `+04ACD` (command_keys, after `+04A7A`): outside the wilderness, with `player_state` & 100h (a journey's
     /// arrival, `+27867`) past the level's third pass, that cleared and the arrival's text (read from its file,
     /// `+07428`) in a message box (`+0965E`) that waits for a key or a button (`message_wait`, +16E76);
-    /// `interface_state` | 80h, DS:1404 5 (unmapped).
+    /// `interface_state` | 80h, DS:1404 5 (`quest_countdown`).
     pub(crate) fn arrival_told(&mut self, tick: &Tick) {
         if self.flags.world2 & 0x200 != 0 || self.player.state & 0x100 == 0 || self.clock.frames <= 3 {
             return;
@@ -392,6 +392,7 @@ impl Arena {
             let _ = self.release_buttons(tick, 0xFF);
         }
         self.interface.stale = true;
+        self.quest_countdown = 5;
     }
 
     /// `+04A7A` (command_keys): in a town by day (`time_of_day` 110h to 2F0h), not peaceful, with no NPC and no enemy

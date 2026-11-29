@@ -2324,6 +2324,10 @@ field = "province_loaded"
 at = "province_loaded"
 
 [[map]]
+field = "quest_countdown"
+at = "quest_countdown"
+
+[[map]]
 field = "jobs.done"
 at = "job_done_record"
 

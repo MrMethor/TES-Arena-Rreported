@@ -1409,7 +1409,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   of 34h, `+1B4BC`): DS:0F72 it, its time (`+1B4CF`: the day's noon), the seed, `+1ADA2`; then no taverns' jobs that
   day (`+1AD03` returns). `+1ADA2`: DS:6CC2 the stack; +4 80h (offered), +1Ch FFh, +25h the location's id, +24h the
   next id's low 5 bits with the province above, +1Eh DS:0A52's dword, +10h AAAAAAAAh; a draw below 7 not 2, its handler
-  (DS:6CC4: 0 +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5 +1B0C6, 6 +1B189); DS:1404 0Ah (read by nothing). The kinds'
+  (DS:6CC4: 0 +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5 +1B0C6, 6 +1B189); DS:1404 0Ah (the quests' encounters' countdown, `+1A083`). The kinds'
   offers are templates 5 + the kind: 0 an item delivered to another town, 1 one fetched, 3 an escort, 4 someone
   captured, 5 someone rescued from a crypt, 6 a monster slain in its lair (2, the militia's, is never drawn).
 - Kind 6 (`+1B189`, ported): its kind (`+1B4B0`), +30h the monster (`+1B1A7`: DS:6D0B's pairs of a level and a
