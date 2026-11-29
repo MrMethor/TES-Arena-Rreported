@@ -198,6 +198,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `spellmaker_least_target_index` (Destroy added into a freed second slot with the third's first figure 4 or more),
   `spellmaker_flags_by_slot` (Light's switch in a later slot writes an effect's byte: the page then shows a garbage
   effect), `spellmaker_attribute_cancel` (noted as not ported where kept).
+- Then the palaces' jobs (`src/jobs.rs`; notes/systems.md, "A palace's job made"): the day's jobs make one by a
+  draw under the level, its record (`+1ADA2`) and kind 6 (a monster slain in its lair: its monster, last minute and
+  reward); the other kinds noted not ported. `palacejob` (a level 20 player into the village) matches whole (156 in
+  the scope) and shows `job_journey_place_low_bits`; `job_place_kind_off_by_one` registered. Under way: the ruler's
+  offer (`+1A85E` at a palace: the question 0Eh, the offer, the lair named and its dungeon drawn on the province's
+  map, `+27B7A`; codes `%mn`, `%mt`, `%tq`, `%qc`), its session `palaceoffer` (as `questpalace` without the quest's
+  edit, the level 20); its kind is the BIOS clock's at the city's entry (82CE2h gave kind 6: the seed decides it,
+  one count another kind), so the session's timing or the clock is set for kind 6. DS:193D (the journey's
+  destination's province) has to be kept outside the world map for the offer's journey.
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

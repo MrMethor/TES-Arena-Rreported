@@ -1403,23 +1403,31 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   One; by edits out of the tavern's door, before the temple's (38, 46), inside before its keeper; the keeper
   clicked: template 61h, 19 gold) matches in every field to its end (55 ticks).
 
-## A palace's job made (2026-11-29, under way; roadmap phase 10)
+## A palace's job made (2026-11-29; roadmap phase 10, `src/jobs.rs`)
 
 - The day's jobs (`+1AC98`): a draw below 20 under the player's level (DS:01AA) and a free palace record (DS:0E6E, 4
-  of 34h, `+1B4BC`): its time (`+1B4CF`: the day's noon), the seed, `+1ADA2`; then no taverns' jobs that day
-  (`+1AD03` returns). `+1ADA2`: DS:6CC2 the stack; +4 80h (offered), +1Ch FFh, +25h the location's id, +24h the next
-  id's low 5 bits with the province above, +1Eh DS:0A52's dword, +10h AAAAAAAAh; a draw below 7 not 2, its handler
-  (DS:6CC4: 0 +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5 +1B0C6, 6 +1B189); DS:1404 0Ah. The handlers set the kind
-  (`+1B4B0`, bits 9 to 11) and run small helpers: the destination (`+1AE12`: `+1AE19`, DS:6CE8's draw into +2Eh;
-  `+1AE51`: another city of the province, `+123FB`, its lists built in a heap block of 280h, `+15803`, a place drawn
-  by DS:6CF1's ranges and an entry of its list, +14h, DS:6D67's kinds left out), DS:6CE2's draw (+6, `+1B597`), the
-  last minute (`+1B570`: by the distance, `+1B534`, doubled for some kinds, the level and 1, `+1B4F6`), +22h
-  (`+1AFD2`, DS:6DB0's by +2Eh and `+1AE28`), the reward (`+1AFF2`: by +6, a draw, the level and 1, by the location's
-  kind 140h, E6h or C0h, over 256), and kinds 3 to 6's own (`+1B059`, `+1B0A0`, `+1B100`, `+1B155`, `+1B165`,
-  `+1B0ED`, `+1B1A7`, `+1B1D5`, `+1B1E9`).
-- Session `palacejob` (as `exit`, from `dungeon`'s tick 774, the player at level 20 by an edit) reaches it as the
-  village is entered (tick 14: `jobs.palace` differs, the port noting `+1ADA2` not ported); kept out of the scope
-  until it is ported.
+  of 34h, `+1B4BC`): DS:0F72 it, its time (`+1B4CF`: the day's noon), the seed, `+1ADA2`; then no taverns' jobs that
+  day (`+1AD03` returns). `+1ADA2`: DS:6CC2 the stack; +4 80h (offered), +1Ch FFh, +25h the location's id, +24h the
+  next id's low 5 bits with the province above, +1Eh DS:0A52's dword, +10h AAAAAAAAh; a draw below 7 not 2, its handler
+  (DS:6CC4: 0 +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5 +1B0C6, 6 +1B189); DS:1404 0Ah (read by nothing). The kinds'
+  offers are templates 5 + the kind: 0 an item delivered to another town, 1 one fetched, 3 an escort, 4 someone
+  captured, 5 someone rescued from a crypt, 6 a monster slain in its lair (2, the militia's, is never drawn).
+- Kind 6 (`+1B189`, ported): its kind (`+1B4B0`), +30h the monster (`+1B1A7`: DS:6D0B's pairs of a level and a
+  monster, the first whose level is at least the player's + 1, at most 19, signed; on an equal level the next pair's
+  when the random seed's low byte has an odd count of bits), where it goes 7 (a dungeon) and +32h 2 (`+1B1D5`: its
+  name "%mn's Lair"), its last minute (`+1B570`: the journey's days to the place +24h names, `+1B534`, the level and
+  1 more, × 1440, after its time), its reward (`+1B1E9`: (the place's kind by +25h, `+1B516`, × 25 + 50) × (the
+  level + 1) × 2), then +24h the location's id. `+1B534` takes the place with `and al,0Fh` (a village's for the city
+  or town 16 before it: quirk `job_journey_place_low_bits`), writes the destination's fields (DS:193D the location's
+  province, DS:193E, 1940, 1944) and `+147A9` its days (DS:1927), minutes and distance; `+1B516` counts place 8 a
+  city's and 16 a town's (`jbe`: quirk `job_place_kind_off_by_one`). The other kinds are noted not ported.
+- DS:193D is written by `+1B55F` (the job's journey), `+27342` (a place picked on the world map) and `+27726` (the
+  selection cleared, `+27719`, as the world map opens and after a journey), and read by `+147A9` (the journey's
+  destination's province), `+273DE` and `+27672`: the port has it only while the world map shows (its destination's province; the job's journey is given
+  the location's).
+- Session `palacejob` (as `exit`, from `dungeon`'s tick 774, the player at level 20 by an edit) makes a kind 6 job
+  in the village it enters (its seed 82CE2h; place 21's next, 22 & 0Fh = 6, a city) and matches whole; its switch
+  `job_journey_place_low_bits` shown by it (the last minute 28 days after its time, 8 of them the journey's).
 
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 

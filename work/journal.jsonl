@@ -3644,3 +3644,4 @@
 {"t":1795923887,"cmd":"show","args":["ACD.EXE+1BB19","--asm"],"ok":true}
 {"t":1795923888,"cmd":"show","args":["ACD.EXE+1BB9E","--asm"],"ok":true}
 {"t":1795923888,"cmd":"show","args":["ACD.EXE+1FDB2","--asm"],"ok":true}
+{"t":1795928615,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
