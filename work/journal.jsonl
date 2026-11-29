@@ -3800,3 +3800,4 @@
 {"t":1795936776,"cmd":"show","args":["ACD.EXE+2B14F","--asm"],"ok":true}
 {"t":1795936776,"cmd":"show","args":["ACD.EXE+2B130","--asm"],"ok":true}
 {"t":1795936808,"cmd":"show","args":["ACD.EXE+2B1A0","--asm"],"ok":true}
+{"t":1795942929,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
