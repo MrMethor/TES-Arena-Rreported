@@ -3977,3 +3977,7 @@
 {"t":1795953586,"cmd":"compare","args":["palacedone","--transplant","1","--notes"],"ok":true,"session":"palacedone","end":"match"}
 {"t":1795953598,"cmd":"suspects","args":["palacedone","--lines","100"],"ok":true}
 {"t":1795953598,"cmd":"standalone","ok":true}
+{"t":1795953623,"cmd":"show","args":["ACD.EXE+1B3A5","--asm"],"ok":true}
+{"t":1795953643,"cmd":"show","args":["ACD.EXE+1B42E","--asm"],"ok":true}
+{"t":1795953643,"cmd":"show","args":["ACD.EXE+27C61","--asm"],"ok":true}
+{"t":1795954001,"cmd":"compare","args":["cell","--fields"],"ok":true,"session":"cell","end":"match"}

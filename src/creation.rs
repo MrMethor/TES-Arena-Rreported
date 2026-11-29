@@ -190,6 +190,8 @@ impl Arena {
         // for D0h: the palaces' whole, the jobs' day (DS:0FC8), the way back and the door clicked (DS:0FCE..0FD3);
         // the taverns' jobs an earlier game of the run made stay (quirk `new_game_tavern_jobs_kept`).
         self.jobs.palace.fill(0);
+        // DS:0F3E, a job done elsewhere's copy, within DS:0F12..0FE1 (both fills clear it).
+        self.jobs.done.fill(0);
         self.jobs.day = 0;
         self.town.back = vec![0; 2];
         self.town.door = 0;
