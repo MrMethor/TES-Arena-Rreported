@@ -1,0 +1,54 @@
+description = "From palacegoes's end: by day, into Southpoint's mages' guild, the kind 0 job's place; roadmap phase 10"
+inputs = "palaceguild.inputs"
+seconds = 978.0
+
+[from]
+session = "palacegoes"
+tick = 108
+cycle = 7694707634
+
+[trace]
+hash = "ba14b6d308a4578e5148c7e558ac520cb511844b599da65ec1bad9b6d8f6fe88"
+run = "f1790864451fffb41425c736b7036d8c61cee48a5808b6e4fc1c54e3f73d58df"
+ticks = 46
+clockwork = "0.1.0"
+memory = "89d1f4578c35f315ae8c0fae25f043a4d46ef9dd6b66368205116663c23a1c34"
+identity = "96703bc0993a3b873f3c4e5f8dcf597bf03310d2741c3fbe059e3b85ad84f153"
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: the next day's 10:00 (the guild opens by day)"
+value = 461400
+
+[[edit]]
+tick = 2
+at = "time_of_day"
+note = "a scenario: the next day's 10:00 (the guild opens by day)"
+value = 426
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell west of the mages' guild's door (73, 54), at (72, 54)"
+
+[edit.value]
+x = 9280
+y = 7040
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell west of the mages' guild's door (73, 54), at (72, 54)"
+
+[edit.value]
+x = 9280
+y = 7040
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, +x"
+value = 128

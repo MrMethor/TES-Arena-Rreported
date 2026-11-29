@@ -2804,6 +2804,7 @@ impl Arena {
                 self.jobs_of_the_day(tick);
                 self.town_song();
             }
+            self.jobs_arrived();
             return;
         }
         if self.player.flags & 0x4000 != 0 {

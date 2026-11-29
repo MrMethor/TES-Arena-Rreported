@@ -16,16 +16,20 @@ pub const PALACE_JOB: usize = 0x34;
 const SENSED: u16 = 0x5A6;
 /// DS:6D0B: the palaces' jobs' pairs of a level and a value (`+1B1A7`).
 const LEVELS: u32 = 0x3BA00 + 0x6D0B;
-/// The tables a palace's job of kind 0 is drawn from: DS:6CE2 (its +6) and DS:6CE8 (its item, +2Eh), NUL-ended
-/// thresholds (`+1B597`); DS:6CF1, pairs of a draw's most and where it goes; DS:6D67, seven kinds of store it isn't
-/// sent to; DS:6DA4 (3) and DS:6DA7 (5, for item 7), thresholds of a draw below 20; DS:6DB0, three bytes an item.
+/// The tables a palace's job of kind 0 is drawn from: DS:6CE2 (what is delivered, +6) and DS:6CE8 (the faction it
+/// goes to, +2Eh), NUL-ended thresholds (`+1B597`); DS:6CF1, pairs of a draw's most and where it goes; DS:6D67,
+/// seven kinds of store it isn't sent to; DS:6DA4 (3) and DS:6DA7 (5, for faction 7), thresholds of a draw below 20;
+/// DS:6DB0, three factions against each (+22h).
 const VALUE_DRAW: u32 = 0x3BA00 + 0x6CE2;
-const ITEM_DRAW: u32 = 0x3BA00 + 0x6CE8;
+const FACTION_DRAW: u32 = 0x3BA00 + 0x6CE8;
 const WHERE_DRAW: u32 = 0x3BA00 + 0x6CF1;
 const STORES_LEFT_OUT: u32 = 0x3BA00 + 0x6D67;
-const ITEM_PART_DRAW: u32 = 0x3BA00 + 0x6DA4;
-const ITEM_PART_DRAW_7: u32 = 0x3BA00 + 0x6DA7;
-const ITEM_PARTS: u32 = 0x3BA00 + 0x6DB0;
+const AGAINST_DRAW: u32 = 0x3BA00 + 0x6DA4;
+const AGAINST_DRAW_7: u32 = 0x3BA00 + 0x6DA7;
+const AGAINST: u32 = 0x3BA00 + 0x6DB0;
+/// An escort's (kind 3): DS:6CFB, the level's thresholds (15 9 4 0); DS:6CFF, three values for each.
+const ESCORT_LEVELS: u32 = 0x3BA00 + 0x6CFB;
+const ESCORT_VALUES: u32 = 0x3BA00 + 0x6CFF;
 /// DS:0A7E: 8 entries of 6 bytes (a place's id, a byte, the minute it ends) whose palace's jobs `+1B42E` clears.
 const ENDINGS: usize = 8;
 
@@ -513,6 +517,7 @@ impl Arena {
         };
         match kind {
             0 => self.palace_job_0(at),
+            3 => self.palace_job_3(at),
             6 => self.palace_job_6(at),
             _ => {
                 let handler = [0x1ADF7, 0x1B20D, 0, 0x1B03E, 0x1B131, 0x1B0C6][usize::from(kind)];
@@ -521,26 +526,22 @@ impl Arena {
         }
     }
 
-    /// `+1ADF7`, a palace's job of kind 0 (an item delivered to another town): its kind (`+1B4B0`); its item
-    /// (+2Eh, `+1AE19`: DS:6CE8's draw); the place and building it goes to (`+1AE51`); +6 (`+1AFC3`: DS:6CE2's draw);
-    /// its last minute (`+1B570`); +22h (`+1AFD2`); its reward (`+1AFF2`).
+    /// `+1ADF7`, a palace's job of kind 0 (an item delivered to another town): its kind (`+1B4B0`); the faction it
+    /// goes to (+2Eh, `+1AE19`: DS:6CE8's draw); the place and building (`+1AE51`); what is delivered (+6, `+1AFC3`:
+    /// DS:6CE2's draw); its last minute (`+1B570`); the faction against it (+22h, `+1AFD2`); its reward (`+1AFF2`).
     fn palace_job_0(&mut self, at: usize) {
         {
             let r = &mut self.jobs.palace[at..at + PALACE_JOB];
             set_flags(r, flags(r) & 0xF1FF);
         }
-        let item = self.table_draw(ITEM_DRAW) as u8;
-        self.jobs.palace[at + 0x2E] = item;
+        let faction = self.table_draw(FACTION_DRAW) as u8;
+        self.jobs.palace[at + 0x2E] = faction;
         self.job_other_place(at);
         let value = self.table_draw(VALUE_DRAW);
         self.jobs.palace[at + 6..at + 8].copy_from_slice(&value.to_le_bytes());
         let end = self.job_last_minute(at, false);
         set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x0C, end);
-        // +1AFD2: +22h DS:6DB0's byte of the item's three, the one a draw below 20 picks (`+1AE28`).
-        let part = self.item_part(item);
-        let parts = rrc_runtime::original::program().bytes(ITEM_PARTS, 0x40);
-        let v = u16::from(parts.get(usize::from(item) * 3 + usize::from(part)).copied().unwrap_or(0));
-        self.jobs.palace[at + 0x22..at + 0x24].copy_from_slice(&v.to_le_bytes());
+        self.job_faction_against(at, faction);
         // +1AFF2: a draw from (+6 + 1) × 100 to that and (+6 + 2) × 25, × (the level + 1), × 140h in a city, E6h in a
         // town, C0h in a village, / 256, in 16 bits each.
         let low = value.wrapping_add(1).wrapping_mul(100);
@@ -556,6 +557,95 @@ impl Arena {
         set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x18, u32::from(reward));
     }
 
+    /// `+1B03E`, a palace's job of kind 3 (someone escorted to another town): its kind (`+1B4B0`); `+1B059`; its
+    /// faction, place and building as kind 0's (`+1AE12`); its last minute (`+1B570`); +22h (`+1AFD2`); the reward
+    /// (`+1B0A0`: its days, the last minute less its time over 1440, × +26h × (the level + 1)).
+    fn palace_job_3(&mut self, at: usize) {
+        {
+            let r = &mut self.jobs.palace[at..at + PALACE_JOB];
+            set_flags(r, flags(r) & 0xF1FF | 3 << 9);
+        }
+        // +1B059: +28h 1 when a percent draw is 30 or more; the level's row of DS:6CFB (the first threshold it is at
+        // least), a draw below 3 in it: +26h DS:6CFF's value there, +6 (a word) and +27h the place twice and +28h.
+        let p = self.random.percent();
+        let far = u8::from(p >= 0x1E);
+        self.jobs.palace[at + 0x28] = far;
+        let level = self.player.record.level;
+        let program = rrc_runtime::original::program();
+        let thresholds = program.bytes(ESCORT_LEVELS, 4);
+        let row = thresholds.iter().position(|&t| level >= t).unwrap_or(3) as u16;
+        let d = self.random.range(0, 3);
+        let k = row * 3 + d;
+        self.jobs.palace[at + 0x26] = program.bytes(ESCORT_VALUES + u32::from(k), 1)[0];
+        let v = u16::from(((k as u8).wrapping_mul(2)).wrapping_add(far));
+        self.jobs.palace[at + 6..at + 8].copy_from_slice(&v.to_le_bytes());
+        self.jobs.palace[at + 0x27] = v as u8;
+        let faction = self.table_draw(FACTION_DRAW) as u8;
+        self.jobs.palace[at + 0x2E] = faction;
+        self.job_other_place(at);
+        let end = self.job_last_minute(at, false);
+        set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x0C, end);
+        self.job_faction_against(at, faction);
+        let days = (end.wrapping_sub(dword(&self.jobs.palace[at..], 8)) / 0x5A0) as u16;
+        let reward = u32::from(days)
+            .wrapping_mul(u32::from(self.jobs.palace[at + 0x26]))
+            .wrapping_mul(u32::from(level) + 1);
+        set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x18, reward);
+    }
+
+    /// `+1AFD2`: +22h, the faction against the job: DS:6DB0's byte of `faction`'s three, the one a draw below 20 picks
+    /// (`+1AE28`).
+    fn job_faction_against(&mut self, at: usize, faction: u8) {
+        let part = self.against_part(faction);
+        let parts = rrc_runtime::original::program().bytes(AGAINST, 0x40);
+        let v = u16::from(parts.get(usize::from(faction) * 3 + usize::from(part)).copied().unwrap_or(0));
+        self.jobs.palace[at + 0x22..at + 0x24].copy_from_slice(&v.to_le_bytes());
+    }
+
+    /// `+046D8`, a town entered: each palace's job taken (state 1) whose place (+24h) is the location's, by where it
+    /// goes (`+1B4A6`): a tavern, a temple or a store found in the town's list by its pair (+16h, an entry's +2), +14h's
+    /// word its cell, or with none found +14h the list's first entry whole; the guild, +14h's word the guild's door
+    /// (DS:138D); 6, +14h's word AAAAh.
+    pub(crate) fn jobs_arrived(&mut self) {
+        let id = self.location.id;
+        for i in 0..4 {
+            let at = i * PALACE_JOB;
+            let r = &self.jobs.palace[at..at + PALACE_JOB];
+            if flags(r) & 0xC0 != 0x40 || r[0x24] != id {
+                continue;
+            }
+            let pair = u16::from_le_bytes([r[0x16], r[0x17]]);
+            let lists = &self.town.lists;
+            let (list, count) = match flags(r) >> 12 {
+                0 => (&lists.taverns, lists.tavern_count),
+                3 => (&lists.temples, lists.temple_count),
+                1 => (&lists.stores, lists.store_count),
+                2 => {
+                    let door = lists.guild_door.to_le_bytes();
+                    self.jobs.palace[at + 0x14..at + 0x16].copy_from_slice(&door);
+                    continue;
+                }
+                6 => {
+                    self.jobs.palace[at + 0x14..at + 0x16].copy_from_slice(&0xAAAAu16.to_le_bytes());
+                    continue;
+                }
+                _ => continue,
+            };
+            if count == 0 {
+                unported("a palace's job's place with none of its kind: the original looks 65536 times (ACD.EXE+04756)");
+                continue;
+            }
+            let found = list.iter().take(usize::from(count)).find(|e| u16::from_le_bytes([e[2], e[3]]) == pair).copied();
+            match found {
+                Some(e) => self.jobs.palace[at + 0x14..at + 0x16].copy_from_slice(&e[0..2]),
+                None => {
+                    let first = list.first().copied().unwrap_or([0; 4]);
+                    self.jobs.palace[at + 0x14..at + 0x18].copy_from_slice(&first);
+                }
+            }
+        }
+    }
+
     /// `+1B597`: a draw below a NUL-ended table's last byte (`+16EE3`), the index of the first at least it.
     fn table_draw(&mut self, table: u32) -> u16 {
         let t = rrc_runtime::original::program().bytes(table, 0x20);
@@ -564,11 +654,11 @@ impl Arena {
         t.iter().position(|&b| d <= b).unwrap_or(end) as u16
     }
 
-    /// `+1AE28`: a draw below 20 against DS:6DA4's three thresholds (DS:6DA7's five for item 7): the index of the
-    /// first over it, 0 past them all.
-    fn item_part(&mut self, item: u8) -> u8 {
+    /// `+1AE28`: a draw below 20 against DS:6DA4's three thresholds (DS:6DA7's five for faction 7): the index of
+    /// the first over it, 0 past them all.
+    fn against_part(&mut self, faction: u8) -> u8 {
         let d = self.random.below(0x14) as u8;
-        let (table, n) = if item == 7 { (ITEM_PART_DRAW_7, 5) } else { (ITEM_PART_DRAW, 3) };
+        let (table, n) = if faction == 7 { (AGAINST_DRAW_7, 5) } else { (AGAINST_DRAW, 3) };
         let t = rrc_runtime::original::program().bytes(table, n);
         t.iter().position(|&b| d < b).unwrap_or(0) as u8
     }

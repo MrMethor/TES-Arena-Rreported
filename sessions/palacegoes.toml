@@ -1,0 +1,42 @@
+description = "From palacedeliver's end: out of Eldenroot's palace, the world map to Southpoint, the kind 0 job's town; roadmap phase 10"
+inputs = "palacegoes.inputs"
+seconds = 962.0
+
+[from]
+session = "palacedeliver"
+tick = 75
+cycle = 7237139648
+
+[trace]
+hash = "b078a526bbd4b12ab4e33c55d7838c7fc01c5ec7f0166b07f8cc2aa570f77929"
+run = "3ae54ad09fb5f39d47512948b6a6a41609d8a629f628f89ec5f9f7796776088a"
+ticks = 108
+clockwork = "0.1.0"
+memory = "6beaa59b51eef21c5cc93982066442bd7093001fc6ec563c452eae054ac87a7a"
+identity = "96634531f833d9d5e1b1bd99384af187cdf68d722712a641a98d3eb2fcb0fdf2"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the palace's door, where its entry put the player (23, 39)"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the palace's door, where its entry put the player (23, 39)"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door, +y"
+value = 0

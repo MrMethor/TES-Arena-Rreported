@@ -1562,6 +1562,20 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the faction's name), where `%qf` (`+2E5CF`, not ported) reads DS:1248, which nothing else writes.
 - Session `palacedeliver` (`palaceoffer` with its Travel 165 ms, 3 BIOS counts, earlier: the seed 83E86h, a kind 0
   job: Ulandra's writ to The Mages Guild of Southpoint) matches whole and shows both switches.
+- Kind 3 (`+1B03E`, an escort to another town): its kind; `+1B059`: +28h 1 when a percent draw is 30 or more, the
+  level's row of DS:6CFB (15 9 4 0: the first it is at least) and a draw below 3 in it, +26h DS:6CFF's value there
+  (10 9 8, 8 7 6, 6 5 4, 3 2 1), +6 (a word) and +27h the place twice and +28h; its faction, place and building as
+  kind 0's (`+1AE12`); its last minute (`+1B570`); +22h (`+1AFD2`); its reward (`+1B0A0`: the days, the last
+  minute less the time over 1440 (`+1B504`), × +26h × (the level + 1)). Southpoint's day's jobs make one in
+  `palacegoes`; its offer and the escort itself are not ported.
+- A town entered (`+046D8`, after the day's jobs and the song, whatever `player_flags`): each palace's job taken
+  whose +24h is the location's id, by where it goes: a tavern, a temple or a store found in the town's list by its
+  pair (+16h against an entry's +2), +14h's word its cell; with none found +14h the list's first entry whole (the
+  last `ebx` the loop loaded before it); the guild, +14h's word the guild's door (DS:138D); 6, AAAAh.
+- Sessions `palacegoes` (from `palacedeliver`'s end: out of the palace by its door, the world map to Southpoint at
+  (432, 171), Travel, the arrival's box answered and the city entered by night; Shift M waits for the city to load)
+  and `palaceguild` (the next day's 10:00 by an edit, a cell west of the guild's door (73, 54) facing it, the door
+  held 300 ms, the entry's box answered) match whole.
 
 ## A palace's job ended (2026-11-29; roadmap phase 10, `src/days.rs`, `src/jobs.rs`)
 

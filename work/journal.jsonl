@@ -4311,3 +4311,76 @@
 {"t":1795973048,"cmd":"compare","args":["palacedeliver","--transplant","1"],"ok":true,"session":"palacedeliver","end":"match"}
 {"t":1795973107,"cmd":"suspects","args":["palacedeliver"],"ok":true}
 {"t":1795979161,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795979197,"cmd":"peek","args":["palacedeliver","--tick","33","player_position","player_angle"],"ok":true}
+{"t":1795979197,"cmd":"peek","args":["palacedeliver","--tick","34","player_position","player_angle"],"ok":true}
+{"t":1795979210,"cmd":"peek","args":["palacedeliver","--tick","75","palace_jobs"],"ok":true}
+{"t":1795979229,"cmd":"session","args":["add","palacegoes","--seconds","940","--from","palacedeliver","--tick","75","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/palacegoes.inputs","--description","From palacedeliver's end: out of Eldenroot's palace, the world map to Southpoint, the kind 0 job's town; roadmap phase 10"],"ok":true}
+{"t":1795979243,"cmd":"record","args":["palacegoes"],"ok":true}
+{"t":1795979243,"cmd":"frame","args":["palacegoes","--tick","129","--screen"],"ok":true}
+{"t":1795979243,"cmd":"peek","args":["palacegoes","--tick","129","location"],"ok":false}
+{"t":1795979249,"cmd":"peek","args":["palacegoes","--tick","129","location_name"],"ok":true}
+{"t":1795979255,"cmd":"frame","args":["palacegoes","--tick","5","--screen"],"ok":true}
+{"t":1795979255,"cmd":"frame","args":["palacegoes","--tick","20","--screen"],"ok":true}
+{"t":1795979255,"cmd":"frame","args":["palacegoes","--tick","40","--screen"],"ok":true}
+{"t":1795979255,"cmd":"frame","args":["palacegoes","--tick","70","--screen"],"ok":true}
+{"t":1795979255,"cmd":"frame","args":["palacegoes","--tick","100","--screen"],"ok":true}
+{"t":1795979276,"cmd":"record","args":["palacegoes"],"ok":true}
+{"t":1795979277,"cmd":"peek","args":["palacegoes","--tick","54","location_name"],"ok":true}
+{"t":1795979298,"cmd":"compare","args":["palacegoes","--transplant","1"],"ok":true,"session":"palacegoes","end":"match"}
+{"t":1795979320,"cmd":"peek","args":["palacegoes","--tick","54","level_map_segment"],"ok":true}
+{"t":1795979320,"cmd":"peek","args":["palacegoes","--tick","54","@:1F38","--len","16"],"ok":false}
+{"t":1795979320,"cmd":"peek","args":["palacegoes","--tick","54","@:2038","--len","16"],"ok":false}
+{"t":1795979320,"cmd":"peek","args":["palacegoes","--tick","54","@:2138","--len","16"],"ok":false}
+{"t":1795979320,"cmd":"peek","args":["palacegoes","--tick","54","@:2238","--len","16"],"ok":false}
+{"t":1795979320,"cmd":"peek","args":["palacegoes","--tick","54","@:2338","--len","16"],"ok":false}
+{"t":1795979324,"cmd":"peek","args":["palacegoes","--tick","54","level_map_segment"],"ok":true}
+{"t":1795979330,"cmd":"peek","args":["palacegoes","--tick","54","ACD.EXE+48206","--len","2"],"ok":true}
+{"t":1795979335,"cmd":"peek","args":["palacegoes","--tick","54","ACD.EXE+49206","--len","4"],"ok":true}
+{"t":1795979336,"cmd":"peek","args":["palacegoes","--tick","54","level_map_segment"],"ok":true}
+{"t":1795979371,"cmd":"peek","args":["palacegoes","--tick","54","time_of_day","game_minutes"],"ok":true}
+{"t":1795979385,"cmd":"session","args":["add","palaceguild","--seconds","958","--from","palacegoes","--tick","54","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/palaceguild.inputs","--description","From palacegoes's end: by day, into Southpoint's mages' guild, the kind 0 job's place; roadmap phase 10"],"ok":true}
+{"t":1795979392,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1795979392,"cmd":"frame","args":["palaceguild","--tick","3","--screen"],"ok":true}
+{"t":1795979392,"cmd":"frame","args":["palaceguild","--tick","3","--screen"],"ok":true}
+{"t":1795979420,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1795979428,"cmd":"compare","args":["palaceguild","--transplant","1","--fields"],"ok":false,"session":"palaceguild","end":"tick 2: movement.buttons","sourced":1}
+{"t":1795979440,"cmd":"compare","args":["palaceguild","--transplant","1","--fields"],"ok":false,"session":"palaceguild","end":"tick 2: movement.buttons","sourced":1}
+{"t":1795979464,"cmd":"record","args":["palacegoes"],"ok":true}
+{"t":1795979464,"cmd":"frame","args":["palacegoes","--tick","54","--screen"],"ok":true}
+{"t":1795979480,"cmd":"compare","args":["palacegoes","--transplant","1"],"ok":true,"session":"palacegoes","end":"match"}
+{"t":1795979486,"cmd":"frame","args":["palacegoes","--tick","54"],"ok":true}
+{"t":1795979513,"cmd":"record","args":["palacegoes"],"ok":true}
+{"t":1795979513,"cmd":"frame","args":["palacegoes","--tick","108","--screen"],"ok":true}
+{"t":1795979513,"cmd":"peek","args":["palacegoes","--tick","108","location_name","time_of_day"],"ok":true}
+{"t":1795979539,"cmd":"compare","args":["palacegoes","--transplant","1"],"ok":false,"session":"palacegoes","end":"tick 56: town.grid[0]","sourced":3}
+{"t":1795979545,"cmd":"show","args":["ACD.EXE+1B03E","--asm","--all"],"ok":true}
+{"t":1795979547,"cmd":"show","args":["ACD.EXE+1B059","--asm","--all"],"ok":true}
+{"t":1795979547,"cmd":"show","args":["ACD.EXE+1B0A0","--asm","--all"],"ok":true}
+{"t":1795979555,"cmd":"show","args":["ACD.EXE+1B504","--asm","--all"],"ok":true}
+{"t":1795979555,"cmd":"show","args":["ACD.EXE+426FB","--bytes","24"],"ok":true}
+{"t":1795979656,"cmd":"compare","args":["palacegoes","--transplant","1","--fields"],"ok":false,"session":"palacegoes","end":"tick 56: jobs.palace[20]","sourced":3}
+{"t":1795979667,"cmd":"watch","args":["palacegoes","ACD.EXE+3C882","--tick","56","--ticks","1","--chain","4"],"ok":true}
+{"t":1795979670,"cmd":"show","args":["ACD.EXE+04700","--asm"],"ok":true}
+{"t":1795979673,"cmd":"show","args":["ACD.EXE+0468B","--asm"],"ok":true,"sourced":3}
+{"t":1795979673,"cmd":"show","args":["ACD.EXE+1B4A6","--asm"],"ok":true}
+{"t":1795979683,"cmd":"show","args":["ACD.EXE+0468B","--asm"],"ok":true,"sourced":3}
+{"t":1795979745,"cmd":"compare","args":["palacegoes","--transplant","1","--fields"],"ok":true,"session":"palacegoes","end":"match"}
+{"t":1795979775,"cmd":"session","args":["add","palaceguild","--seconds","972","--from","palacegoes","--tick","108","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/palaceguild.inputs","--description","From palacegoes's end: by day, into Southpoint's mages' guild, the kind 0 job's place; roadmap phase 10"],"ok":true}
+{"t":1795979778,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1795979778,"cmd":"frame","args":["palaceguild","--tick","2","--screen"],"ok":true}
+{"t":1795979779,"cmd":"frame","args":["palaceguild","--tick","51","--screen"],"ok":true}
+{"t":1795979795,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1795979795,"cmd":"frame","args":["palaceguild","--tick","51","--screen"],"ok":true}
+{"t":1795979805,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1795979805,"cmd":"frame","args":["palaceguild","--tick","51","--screen"],"ok":true}
+{"t":1795979815,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1795979815,"cmd":"frame","args":["palaceguild","--tick","51","--screen"],"ok":true}
+{"t":1795979819,"cmd":"frame","args":["palaceguild","--tick","51"],"ok":true}
+{"t":1795979834,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1795979834,"cmd":"frame","args":["palaceguild","--tick","51"],"ok":false}
+{"t":1795979836,"cmd":"frame","args":["palaceguild","--tick","7"],"ok":true}
+{"t":1795979851,"cmd":"record","args":["palaceguild"],"ok":true}
+{"t":1795979851,"cmd":"frame","args":["palaceguild","--tick","46"],"ok":true}
+{"t":1795979879,"cmd":"compare","args":["palaceguild","--transplant","1"],"ok":true,"session":"palaceguild","end":"match"}
+{"t":1795979941,"cmd":"suspects","args":["palacegoes"],"ok":true}
+{"t":1795979965,"cmd":"suspects","args":["palaceguild"],"ok":true}

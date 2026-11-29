@@ -1,0 +1,19 @@
+# From palacedeliver's end (Eldenroot's palace, the kind 0 job taken: Ulandra's writ to The Mages Guild of Southpoint),
+# by edits inside the palace's door facing it: the door clicked, out into the city; Shift M, the world map; Valenwood
+# (260, 145); Southpoint (432, 171), its days' box answered; Travel; the arrival's box answered. Roadmap phase 10.
+906000:{mouse 320 70 0}
+906500:{click 320 70}
+920000:{keydown lshift}
+920100:{keydown m}
+920400:{keyup m}
+920500:{keyup lshift}
+923000:{click 260 145}
+927000:{mouse 432 171 0}
+928000:{click 432 171}
+931000:{click 206 120}
+934000:{click 124 181}
+941000:{click 320 100}
+946000:{click 320 100}
+951000:{click 320 100}
+958000:{mouse 330 70 0}
+960000:{mouse 320 70 0}

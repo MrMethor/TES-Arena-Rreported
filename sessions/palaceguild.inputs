@@ -1,0 +1,9 @@
+# From palacegoes's end (in Southpoint's streets by night, the kind 0 job's writ for its mages' guild), by edits the
+# next day's 10:00 and a cell west of the guild's door (73, 54) facing it: the door clicked, into the guild.
+# Roadmap phase 10.
+963000:{mouse 410 85 0}
+964000:{mouse 410 85 1}
+964300:{mouse 410 85 0}
+968000:{mouse 320 100 1}
+968300:{mouse 320 100 0}
+975000:{mouse 330 80 0}
