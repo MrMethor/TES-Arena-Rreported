@@ -4251,3 +4251,4 @@
 {"t":1795967796,"cmd":"show","args":["ACD.EXE+1AE51","--asm"],"ok":true}
 {"t":1795967796,"cmd":"show","args":["ACD.EXE+1AE28","--asm"],"ok":true}
 {"t":1795967796,"cmd":"show","args":["ACD.EXE+1B597","--asm"],"ok":true}
+{"t":1795971589,"cmd":"work","args":["--run"],"ok":true,"session":"whereis","end":"match"}
