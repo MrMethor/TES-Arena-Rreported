@@ -1403,6 +1403,24 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   One; by edits out of the tavern's door, before the temple's (38, 46), inside before its keeper; the keeper
   clicked: template 61h, 19 gold) matches in every field to its end (55 ticks).
 
+## A palace's job made (2026-11-29, under way; roadmap phase 10)
+
+- The day's jobs (`+1AC98`): a draw below 20 under the player's level (DS:01AA) and a free palace record (DS:0E6E, 4
+  of 34h, `+1B4BC`): its time (`+1B4CF`: the day's noon), the seed, `+1ADA2`; then no taverns' jobs that day
+  (`+1AD03` returns). `+1ADA2`: DS:6CC2 the stack; +4 80h (offered), +1Ch FFh, +25h the location's id, +24h the next
+  id's low 5 bits with the province above, +1Eh DS:0A52's dword, +10h AAAAAAAAh; a draw below 7 not 2, its handler
+  (DS:6CC4: 0 +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5 +1B0C6, 6 +1B189); DS:1404 0Ah. The handlers set the kind
+  (`+1B4B0`, bits 9 to 11) and run small helpers: the destination (`+1AE12`: `+1AE19`, DS:6CE8's draw into +2Eh;
+  `+1AE51`: another city of the province, `+123FB`, its lists built in a heap block of 280h, `+15803`, a place drawn
+  by DS:6CF1's ranges and an entry of its list, +14h, DS:6D67's kinds left out), DS:6CE2's draw (+6, `+1B597`), the
+  last minute (`+1B570`: by the distance, `+1B534`, doubled for some kinds, the level and 1, `+1B4F6`), +22h
+  (`+1AFD2`, DS:6DB0's by +2Eh and `+1AE28`), the reward (`+1AFF2`: by +6, a draw, the level and 1, by the location's
+  kind 140h, E6h or C0h, over 256), and kinds 3 to 6's own (`+1B059`, `+1B0A0`, `+1B100`, `+1B155`, `+1B165`,
+  `+1B0ED`, `+1B1A7`, `+1B1D5`, `+1B1E9`).
+- Session `palacejob` (as `exit`, from `dungeon`'s tick 774, the player at level 20 by an edit) reaches it as the
+  village is entered (tick 14: `jobs.palace` differs, the port noting `+1ADA2` not ported); kept out of the scope
+  until it is ported.
+
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 
 - A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);

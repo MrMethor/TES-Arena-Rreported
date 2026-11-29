@@ -1,0 +1,50 @@
+description = "The start dungeon left into the village by a player of level 20: a palace's job made with the day's jobs (+1ADA2; roadmap phase 10)"
+inputs = "palacejob.inputs"
+seconds = 700.0
+
+[from]
+session = "dungeon"
+tick = 774
+cycle = 4973091935
+
+[trace]
+hash = "32f1d21e58dd8c176349f457d04421c237221bc2f09d7041002a7211a695d298"
+run = "d77165671562e6c0c0d93e932fbf25585fd611fbad7387acd3c9be99d9443389"
+ticks = 450
+clockwork = "0.1.0"
+memory = "7be8391e79be9564f85555e12850bda8f8849e04029b2be85c618c4afe717b63"
+identity = "d0e5f485c5fe949287abaf1d49a0ed104b4dc2fd08b8bee67e478e372ec90f93"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the start dungeon's exit"
+
+[edit.value]
+x = 5952
+y = 6080
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the start dungeon's exit"
+
+[edit.value]
+x = 5952
+y = 6080
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the exit, south"
+value = 0
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player at level 20 (the record's 19), the palace's job drawn below it (+1ACDE)"
+
+[edit.value]
+level = 19

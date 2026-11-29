@@ -1,0 +1,5 @@
+# From dungeon's tick 774 (622 s), the player at level 20, set at (46, 47) facing south (angle 0) by a scenario's edit, the start dungeon's
+# exit wall (LEVELUP, texture 0Fh) at (46, 48) ahead: walk into it, then wait as the dungeon is left and the next
+# place is made and entered (roadmap phase 1): the
+# village's day's jobs made as it is entered (+1AC98), a palace's among them (+1ADA2). Roadmap phase 10.
+623500:{hold up 1500}
