@@ -1,0 +1,8 @@
+# From palaceescort's end (Eldenroot's palace, the escort's job just taken, its last minute 477360), the clock by an
+# edit a minute before an hour within its last day (476399): the hour's check (+1B228) finds the escort's job there,
+# 1Ah (the companion leaves, quirk palace_escort_warning_inverted) in a message box (+1B5DB), the job ended (+1B3A5,
+# the portrait out of the party); the box answered. Roadmap phase 10.
+906000:{mouse 320 70 0}
+914000:{mouse 320 100 1}
+914300:{mouse 320 100 0}
+918000:{mouse 330 80 0}

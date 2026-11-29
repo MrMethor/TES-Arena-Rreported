@@ -1,0 +1,22 @@
+description = "From palaceescort's end, the clock within the escort's last day by an edit: the hour's message (+1B5DB) and the job ended; roadmap phase 10"
+inputs = "escortleaves.inputs"
+seconds = 920.0
+
+[from]
+session = "palaceescort"
+tick = 74
+cycle = 7235691381
+
+[trace]
+hash = "cc8ba254f1da24e9a59b0131107a425281ee710a4644a8a78df27d133a833955"
+run = "fa16e9f59ec0ac6f5ff87da7984d0dd12dbe0ce06303381f1f2352edb547554f"
+ticks = 24
+clockwork = "0.1.0"
+memory = "9a1bac24d1020e2ba01e42f7b78cfbfcd2079ddd8090692fadebe87fc48c9d57"
+identity = "bc8c8d8fade4cf3ddb227bfc4c8e9be7d2cd2bc23412b7e65ed81b68e79685be"
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: a minute before an hour within the escort's last day (its last minute 477360)"
+value = 476399

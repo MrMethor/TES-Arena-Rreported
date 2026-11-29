@@ -4445,3 +4445,10 @@
 {"t":1795989113,"cmd":"compare","args":["palaceescort","--transplant","1"],"ok":true,"session":"palaceescort","end":"match"}
 {"t":1795989170,"cmd":"suspects","args":["palaceescort"],"ok":true}
 {"t":1795993718,"cmd":"work","args":["--run"],"ok":true,"session":"w-3","end":"match"}
+{"t":1795993797,"cmd":"peek","args":["palaceescort","--tick","74","game_minutes","palace_jobs"],"ok":true}
+{"t":1795993809,"cmd":"session","args":["add","escortleaves","--seconds","920","--from","palaceescort","--tick","74","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/escortleaves.inputs","--description","From palaceescort's end, the clock within the escort's last day by an edit: the hour's message (+1B5DB) and the job ended; roadmap phase 10"],"ok":true}
+{"t":1795993815,"cmd":"record","args":["escortleaves"],"ok":true}
+{"t":1795993816,"cmd":"peek","args":["escortleaves","--tick","24","palace_jobs"],"ok":true}
+{"t":1795993824,"cmd":"compare","args":["escortleaves","--transplant","1"],"ok":true,"session":"escortleaves","end":"match"}
+{"t":1795993838,"cmd":"compare","args":["escortleaves","--transplant","1","--fields","--fix","palace_escort_warning_inverted"],"ok":false,"sourced":3}
+{"t":1795993867,"cmd":"suspects","args":["escortleaves"],"ok":true}

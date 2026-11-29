@@ -2445,7 +2445,7 @@ impl Arena {
                 match part {
                     2 => self.day_event(),
                     3 => {
-                        self.hour_jobs();
+                        self.hour_jobs(tick);
                         if self.calendar().hour() {
                             self.encounter_roll(tick);
                         }

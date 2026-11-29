@@ -1606,6 +1606,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+14758`), the place's (& 1Fh) +18h one less (the byte `+154C4` takes as the location's visibility), and the
   record written back (`+27C61`) into CITYDATA.<save_slot>. The record is left read (quirk
   `job_ended_province_record_left`, below).
+- The hour's messages (`+1B5DB`, DS:137E 32h): DS:137A the key, its template's text (`+1BCB4` with AX 2, lines of
+  50) in a message box in DS:102C's font, colour 60h; with `player_state` & 20h (a journey) DS:1038's tiles and
+  colour EEh. Its codes read DS:0F72's record, the job dealt with last; the port gives them the job the check is at.
+  Session `escortleaves` (from `palaceescort`'s end, the clock by an edit a minute before an hour within the
+  escort's last day: 1Ah, "...leaves you, heading...", and the job ended, its portrait out of the party) matches
+  whole and shows `palace_escort_warning_inverted`.
 - The ruler then (`+1A9F9`, before the queue): a job of the place ended (`+1B466` with FFFFh, DS:0A4C) gets its text,
   10h + its kind (`+1B5D6`), DS:0F72 it and `random_seed` its +1Eh while it is drawn, put back after; nothing more.
 - Session `palaceend` (from `palaceoffer`'s end, the clock by an edit a minute before the slay job's last minute,

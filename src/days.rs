@@ -46,9 +46,8 @@ impl Arena {
     /// and the job ended, past it 19h ("...tomorrow") once (flags | 1) and the job kept (quirk
     /// `palace_escort_warning_inverted`); a 4 from a day after it, a 5 and a 1 from it, done (flags & 20h) 1Bh,
     /// 1Dh or 1Eh and else nothing, the job ended; a 6 slain (flags & 20h) kept, and it unslain and the rest from
-    /// it ended (`+1B3A5`). The messages (`+1B5DB`: DS:137E 32h, the template's text in a message box) are not
-    /// ported: no session takes a job of those kinds.
-    pub(crate) fn hour_jobs(&mut self) {
+    /// it ended (`+1B3A5`). A message is `+1B5DB`'s (`hour_job_message`), before the job ends.
+    pub(crate) fn hour_jobs(&mut self, tick: &rrc_runtime::Tick) {
         let kept = self.jobs.done_kept;
         self.jobs.done_kept = 0;
         let minutes = self.clock.minutes;
@@ -84,7 +83,7 @@ impl Arena {
                 _ => (None, minutes >= end),
             };
             if let Some(key) = message {
-                unported(&format!("a palace's job's message at the hour, template {key:X}h (ACD.EXE+1B5DB)"));
+                self.hour_job_message(tick, key, i);
                 if key == 0x19 {
                     self.jobs.palace[at + 4] |= 1;
                 }
@@ -94,6 +93,23 @@ impl Arena {
             }
         }
         self.jobs.done_kept = kept;
+    }
+
+    /// `+1B5DB` (DS:137E 32h): DS:137A `key`, its template's text (`+1BCB4` with AX 2, DS:101C 0: a variant drawn,
+    /// its codes filled, lines of 50) in a message box (`+1730C`) in DS:102C's font, colour 60h; with `player_state`
+    /// & 20h (a journey) DS:1038's tiles and colour EEh. The codes take DS:0F72's record, the job dealt with last; the
+    /// port gives them `job`'s, the one the hour's check is at.
+    fn hour_job_message(&mut self, tick: &rrc_runtime::Tick, key: u16, job: usize) {
+        self.set_template_key(key);
+        let variant = self.template_variant(key);
+        let codes = self.job_codes(true, job);
+        let text = self.template_filled(tick, &variant, &codes, 0x32);
+        let look = if self.player.state & 0x20 != 0 {
+            (crate::sheet_page::FONT, crate::interface::PARCHMENT, 0xEE)
+        } else {
+            (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60)
+        };
+        self.boxed_message_over_view(tick, text, look);
     }
 
     /// `+0172E`: as many of the first item slots as items are held (`+18DB2`: flags & 40h), each but those of kind

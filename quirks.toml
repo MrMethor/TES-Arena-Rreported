@@ -485,6 +485,7 @@ name = "palace_escort_warning_inverted"
 at = "ACD.EXE+1B26E"
 what = """The hour's check of a palace's escort (kind 3, +1B255) takes the day before its last minute for the time past it: within that day the job is ended with 1Ah (TEMPLATE #0026, the companion leaves you), and only past the last minute is 19h (#0025, "I am supposed to be in %tc with %tg tomorrow...") said, once (flags | 1), the job kept: the escort leaves a day early and is never warned but after a jump past its last minute (a journey's days)"""
 fix = "within the day before, 19h once and the job kept; past the last minute, 1Ah and the job ended"
+shown = "escortleaves tick 7: spells.general[4680]"
 provenance = "agent"
 
 [[quirk]]
