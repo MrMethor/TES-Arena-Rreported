@@ -380,8 +380,7 @@ impl Arena {
             if self.quest_at_palace() {
                 return self.quest_asked(tick, crate::quest::After::Nothing);
             }
-            unported("the palace's ruler's jobs (ACD.EXE+1A85E)");
-            return false;
+            return self.ruler_jobs(tick);
         }
         let kind = (u16::from(self.picked.state).wrapping_sub(self.level.flat_base)) as u8;
         let keeper = self.level.keeper_flat;

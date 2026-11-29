@@ -2253,6 +2253,12 @@
       "type": "u8[208]"
     },
     {
+      "field": "destination_province",
+      "offset": 250685,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "room.hours",
       "offset": 248345,
       "size": 2,

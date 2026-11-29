@@ -417,8 +417,8 @@ impl Arena {
         let level = self.player.record.level;
         let third = self.job_level_value(level);
         let end = self.job_last_minute(at, false);
-        let reward = (u32::from(job_place_kind(self.jobs.palace[at + 0x25])) * 0x19 + 0x32)
-            * (u32::from(level) + 1)
+        let reward = ((u32::from(job_place_kind(self.jobs.palace[at + 0x25])) * 0x19 + 0x32)
+            * (u32::from(level) + 1))
             << 1;
         let id = self.location.id;
         let r = &mut self.jobs.palace[at..at + PALACE_JOB];
@@ -453,20 +453,18 @@ impl Arena {
     /// `+1B570`: a job's last minute, its time (+8) and (the journey's days to the place its +24h names (`+1B534`),
     /// doubled with `twice`, and the player's level + 1) × 1440. `+1B534` reads that place's record from the
     /// province's (+24h >> 5) and the place from +24h & 0Fh, which takes a village's (16 to 31) for the city or
-    /// town 16 before it (quirk `job_journey_place_low_bits`); the destination's province is the location's
-    /// (DS:0A46). Its journey leaves the destination's fields (DS:1929 on) and its days, minutes and distance, which
-    /// the world map clears (`+27719`) or works out again before it reads them.
-    fn job_last_minute(&self, at: usize, twice: bool) -> u32 {
-        let r = &self.jobs.palace[at..at + PALACE_JOB];
-        let place = r[0x24];
+    /// town 16 before it (quirk `job_journey_place_low_bits`), and sets the destination's province (DS:193D) the
+    /// location's (DS:0A46). Its journey leaves the destination's other fields (DS:193E on) and its days, minutes and
+    /// distance, which the world map clears (`+27719`) or a job's offer works out again before they are read.
+    fn job_last_minute(&mut self, at: usize, twice: bool) -> u32 {
+        let place = self.jobs.palace[at + 0x24];
         let index = if rrc_runtime::keeps("job_journey_place_low_bits") { place & 0x0F } else { place & 0x1F };
-        let record = crate::location::province_record(self.games.slot, place >> 5);
-        let location = crate::location::LOCATIONS + crate::location::LOCATION * usize::from(index);
-        let word = |o: usize| record.as_ref().map_or(0, |r| u16::from_le_bytes([r[location + o], r[location + o + 1]]));
-        let (days, _, _) = self.journey_to(word(0x14), word(0x16), self.location.province);
+        let (x, y) = crate::location::place_of(self.games.slot, place >> 5, index);
+        self.destination_province = self.location.province;
+        let (days, _, _) = self.journey_to(x, y, self.destination_province);
         let days = if twice { days.wrapping_add(days) } else { days };
         let days = days.wrapping_add(u16::from(self.player.record.level) + 1);
-        (u32::from(days) * 0x5A0).wrapping_add(dword(r, 8))
+        (u32::from(days) * 0x5A0).wrapping_add(dword(&self.jobs.palace[at..], 8))
     }
 
     /// `+1B7A1`: +1Eh the seed after a percent draw, shifted left 2, its low bit 1 with the draw at most 40.
@@ -519,5 +517,22 @@ fn job_place_kind(id: u8) -> u8 {
         1
     } else {
         0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// Quirk `job_place_kind_off_by_one`: kept, the first town (place 8) a city's 2 and the first village (16) a
+    /// town's 1; fixed, a town's 1 and a village's 0. A place is its id modulo 32.
+    #[test]
+    fn a_place_s_kind_both_ways() {
+        assert_eq!(super::job_place_kind(7), 2);
+        assert_eq!(super::job_place_kind(8), 2);
+        assert_eq!(super::job_place_kind(0x10), 1);
+        assert_eq!(super::job_place_kind(0x31), 0);
+        rrc_runtime::fix("job_place_kind_off_by_one");
+        assert_eq!(super::job_place_kind(0x27), 2);
+        assert_eq!(super::job_place_kind(8), 1);
+        assert_eq!(super::job_place_kind(0x10), 0);
     }
 }

@@ -323,10 +323,19 @@ shown = "palacejob tick 14: jobs.palace[12]"
 provenance = "agent"
 
 [[quirk]]
+name = "job_offer_days_kind_from_name"
+at = "ACD.EXE+1AB35"
+what = "a job to a dungeon offered (+1AAEC) doubles the journey's days unless its kind is 6, but +27B7A returns SI the dungeon's name (DS:6D49), so +1B49C reads the kind from the name's fifth and sixth bytes: a slay job's days are doubled or not by the name's letters (Balthelor's Lair: 'he', 2, doubled), another kind's by the same"
+fix = "the kind read from the job's record (DS:0F72)"
+shown = "palaceoffer tick 43: jobs.palace[12]"
+provenance = "agent"
+
+[[quirk]]
 name = "job_place_kind_off_by_one"
 at = "ACD.EXE+1B516"
 what = "a job's place kind (+1B516) is a city's with the place at most 8 and a town's at most 16 (jbe): the first town (place 8) is paid as a city and the first village (place 16) as a town, so a palace's job made there pays 25 more times twice the level + 1"
 fix = "the place below 8 a city's and below 16 a town's (jb)"
+shown = "test jobs::tests::a_place_s_kind_both_ways: kept, place 8 a city's and 16 a town's; fixed, a town's and a village's"
 provenance = "agent"
 
 [[quirk]]

@@ -3645,3 +3645,27 @@
 {"t":1795923888,"cmd":"show","args":["ACD.EXE+1BB9E","--asm"],"ok":true}
 {"t":1795923888,"cmd":"show","args":["ACD.EXE+1FDB2","--asm"],"ok":true}
 {"t":1795928615,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795928695,"cmd":"record","args":["palaceoffer"],"ok":true}
+{"t":1795928721,"cmd":"peek","args":["palaceoffer","palace_jobs","--tick","73"],"ok":true}
+{"t":1795928787,"cmd":"record","args":["palaceoffer"],"ok":true}
+{"t":1795928801,"cmd":"peek","args":["palaceoffer","palace_jobs","--tick","73"],"ok":true}
+{"t":1795928837,"cmd":"data","args":["ACD.EXE+3D33D","destination_province","--size","1","--type","u8","--evidence","DS:193D: +27342 (a place picked on the world map) and +1B55F (a job's journey) write it, +27726 clears it (+27719), +147A9 reads it as the journey's destination's province"],"ok":true}
+{"t":1795928880,"cmd":"compare","args":["palaceoffer","--transplant","1"],"ok":false}
+{"t":1795928885,"cmd":"record","args":["palaceoffer"],"ok":true}
+{"t":1795928942,"cmd":"compare","args":["palaceoffer","--transplant","1"],"ok":false,"session":"palaceoffer","end":"tick 41: the screen"}
+{"t":1795929049,"cmd":"compare","args":["palaceoffer","--transplant","1"],"ok":false,"session":"palaceoffer","end":"tick 43: jobs.palace[12]","sourced":2}
+{"t":1795929056,"cmd":"peek","args":["palaceoffer","palace_jobs","--tick","42"],"ok":true}
+{"t":1795929057,"cmd":"peek","args":["palaceoffer","destination_province","--tick","42"],"ok":true}
+{"t":1795929057,"cmd":"peek","args":["palaceoffer","palace_jobs","--tick","43"],"ok":true}
+{"t":1795929057,"cmd":"peek","args":["palaceoffer","destination_province","--tick","43"],"ok":true}
+{"t":1795929085,"cmd":"peek","args":["palaceoffer","ACD.EXE+44452","--tick","43","--type","u16[2]"],"ok":false}
+{"t":1795929085,"cmd":"peek","args":["palaceoffer","ACD.EXE+3CC6C","--tick","43","--type","u16"],"ok":false}
+{"t":1795929085,"cmd":"peek","args":["palaceoffer","ACD.EXE+3D33E","--tick","43","--type","u16[2]"],"ok":false}
+{"t":1795929085,"cmd":"peek","args":["palaceoffer","ACD.EXE+3D327","--tick","43","--type","u16"],"ok":false}
+{"t":1795929090,"cmd":"peek","args":["palaceoffer","--tick","43","ACD.EXE+44452","ACD.EXE+44454","ACD.EXE+3CC6C","ACD.EXE+3D33E","ACD.EXE+3D340","ACD.EXE+3D327"],"ok":true}
+{"t":1795929113,"cmd":"quirk","args":["job_offer_days_kind_from_name","--at","ACD.EXE+1AB35","--what","a job to a dungeon offered (+1AAEC) doubles the journey's days unless its kind is 6, but +27B7A returns SI the dungeon's name (DS:6D49), so +1B49C reads the kind from the name's fifth and sixth bytes: a slay job's days are doubled or not by the name's letters (Balthelor's Lair: 'he', 2, doubled), another kind's by the same","--fix","the kind read from the job's record (DS:0F72)"],"ok":true}
+{"t":1795929220,"cmd":"compare","args":["palaceoffer","--transplant","1"],"ok":true,"session":"palaceoffer","end":"match"}
+{"t":1795929278,"cmd":"compare","args":["palaceoffer","--transplant","1","--fix","job_offer_days_kind_from_name"],"ok":false,"sourced":2}
+{"t":1795929329,"cmd":"quirk","args":["job_place_kind_off_by_one","--shown","test jobs::tests::a_place_s_kind_both_ways: kept, place 8 a city's and 16 a town's; fixed, a town's and a village's"],"ok":true}
+{"t":1795929432,"cmd":"suspects","args":["palaceoffer","--lines","100"],"ok":true}
+{"t":1795929437,"cmd":"standalone","ok":true}

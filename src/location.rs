@@ -258,6 +258,14 @@ pub(crate) fn province_record(slot: u8, province: u8) -> Option<Vec<u8>> {
     Some(record.to_vec())
 }
 
+/// A location's place on its province's map: the province's record's location `index` (its +14h and +16h).
+pub(crate) fn place_of(slot: u8, province: u8, index: u8) -> (u16, u16) {
+    let Some(r) = province_record(slot, province) else { return (0, 0) };
+    let at = LOCATIONS + LOCATION * usize::from(index);
+    let word = |o: usize| r.get(at + o..at + o + 2).map_or(0, |b| u16::from_le_bytes([b[0], b[1]]));
+    (word(0x14), word(0x16))
+}
+
 /// `+14AC3`: a location's place on the world's map: the province's map's place (its record's +14h on) and its x and y
 /// scaled by the province's width over 320 and height over 200, in hundredths, each a 16-bit unsigned division.
 pub(crate) fn world_place(slot: u8, x: u16, y: u16, province: u8) -> (u16, u16) {

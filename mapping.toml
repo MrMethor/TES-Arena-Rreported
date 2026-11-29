@@ -2316,6 +2316,10 @@ field = "jobs.palace"
 at = "palace_jobs"
 
 [[map]]
+field = "destination_province"
+at = "destination_province"
+
+[[map]]
 field = "room.hours"
 at = "room_hours"
 

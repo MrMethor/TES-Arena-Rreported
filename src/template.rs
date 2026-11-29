@@ -73,12 +73,23 @@ impl Arena {
     /// season; for a key to 4 the climate's set), a variant of it (`+1BF3E`), its codes (`+2DA2A`, its own seed: the
     /// presentation's), in a message box that waits for a click.
     pub(crate) fn greeting(&mut self, tick: &rrc_runtime::Tick) {
-        let p = rrc_runtime::original::program();
         let key = self
             .clock
             .minute_timers
             .get(2..4)
             .map_or(0, |t| u16::from_le_bytes([t[0], t[1]]));
+        let (full, set) = self.lettered_key(key);
+        let variant = self.template_variant_nth(full, set);
+        let codes = crate::codes::Codes { job: None, record: 0xFFFF };
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message_over_view(tick, text, look);
+    }
+
+    /// `+1BCB4`'s entry of `key`: for a key to 4, or 0Eh, its letter (`+1C02A`: a palace's or by day, 6:00 to 18:00,
+    /// by the season and the weather, else the night's by the season), and for a key to 4 the climate's set.
+    pub(crate) fn lettered_key(&self, key: u16) -> (u16, u8) {
+        let p = rrc_runtime::original::program();
         let mut full = key;
         if key == 0x0E || key <= 4 {
             let season = u32::from(self.season());
@@ -98,11 +109,7 @@ impl Arena {
         } else {
             0
         };
-        let variant = self.template_variant_nth(full, set);
-        let codes = crate::codes::Codes { job: None, record: 0xFFFF };
-        let text = self.template_filled(tick, &variant, &codes, 0x3C);
-        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
-        self.boxed_message_over_view(tick, text, look);
+        (full, set)
     }
 
     /// `+049D9` (command_keys, after the view's pick): past the level's third pass, on a holiday (`+2EB3C`) not told

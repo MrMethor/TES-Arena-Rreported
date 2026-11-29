@@ -64,6 +64,7 @@ mod random;
 mod regions;
 mod repair;
 mod rest;
+mod ruler;
 mod saves;
 mod saving;
 mod setup;
@@ -216,6 +217,14 @@ struct Arena {
     /// The world map while it shows (`worldmap.rs`).
     #[serde(default)]
     world_map: Option<worldmap::WorldMap>,
+    /// DS:193D: the journey's destination's province (`+147A9` reads it): the world map's selection clears it
+    /// (`+27719`, as the map opens and after a journey), a place picked sets it (`+27342`), and so does a job's
+    /// journey (`+1B55F`); the world map's destination has it too while the map shows.
+    #[serde(default)]
+    destination_province: u8,
+    /// The palace's ruler's boxes while they wait (`ruler.rs`).
+    #[serde(default)]
+    ruler: Option<ruler::Ruler>,
     /// DS:10A8: the text a journey's arrival made (`+27867`; the original keeps it in a file, DS:130C's name, until
     /// `+04AD5` shows it).
     #[serde(default)]
@@ -579,6 +588,9 @@ enum Modal {
     Talk,
     /// The main quest's favour asked (`+1F1A3`): its Y or N (`choice_wait`).
     Quest,
+    /// The palace's ruler's jobs (`+1A85E` at a palace): its question's and the offer's choice boxes
+    /// (`choice_wait`).
+    Ruler,
     /// The world map (`world_map`, ACD.EXE+26F70) and a province's map in it: their loops' wait (`region_wait`).
     WorldMap,
 }
@@ -2458,6 +2470,8 @@ impl Arena {
     fn screen_modal(&self) -> Modal {
         if self.quest.is_some() {
             Modal::Quest
+        } else if self.ruler.is_some() {
+            Modal::Ruler
         } else if self.tavern.is_some() {
             Modal::Tavern
         } else if self.temple.is_some() {
@@ -2497,6 +2511,7 @@ impl Arena {
             Modal::Guild => self.guild_tick(tick),
             Modal::Talk => self.talk_tick(tick),
             Modal::Quest => self.quest_tick(tick),
+            Modal::Ruler => self.ruler_tick(tick),
             Modal::WorldMap => self.world_map_tick(tick),
             Modal::LevelUp => self.level_up_tick(tick),
             Modal::World => {
@@ -2716,6 +2731,7 @@ impl Arena {
             (Stage::Game, Modal::Guild) => self.guild_waits_at(),
             (Stage::Game, Modal::Talk) => self.talk_waits_at(),
             (Stage::Game, Modal::Quest) => "choice_wait",
+            (Stage::Game, Modal::Ruler) => "choice_wait",
             (Stage::Game, Modal::WorldMap) if self.world_map.as_ref().is_some_and(|w| w.dungeon_text) => "click",
             (Stage::Game, Modal::WorldMap) => "region_wait",
             (Stage::Game, Modal::LevelUp) => "button_wait",
@@ -4797,10 +4813,10 @@ impl Screen {
         // redraw (+04C83), which copies it to the screen with the rest.
         let compass = self.compass.get_or_insert_with(interface::Compass::load);
         compass.draw(&mut self.buffer, scene.angle, scene.state, level.peaceful);
-        // A citizen's talk (`npc_click`, from a click the command keys take after the compass): its box drawn into the
-        // buffer, and the pass stops before the pointer and the view's copy, so the screen keeps the pass before's
-        // picture until the box's poll copies the buffer.
-        if scene.modal == Modal::Talk {
+        // A citizen's talk (`npc_click`, from a click the command keys take after the compass), or a palace's ruler's
+        // question (`+1B618`): its box drawn into the buffer, and the pass stops before the pointer and the view's
+        // copy, so the screen keeps the pass before's picture until the box's poll copies the buffer.
+        if matches!(scene.modal, Modal::Talk | Modal::Ruler) {
             self.records(scene.drawn, frame);
             return;
         }

@@ -430,28 +430,82 @@ impl Arena {
         self.logbook_add(&text);
     }
 
-    /// `+27B7A` with 2 (the province's first dungeon, the piece's) or 3 (its second, the favour's): the province's
-    /// record read (`+14754`), the dungeon's flags | 2 (shown on its map), its 19h bytes written back into the saved
-    /// game's CITYDATA (at the province × 4CCh), the current province's record read again.
+    /// `+27B7A` with 2 (the province's first dungeon, the piece's) or 3 (its second, the favour's): `dungeon_marked`
+    /// of its number (0 or 1).
     pub(crate) fn mark_quest_dungeon(&mut self, province: u8, which: u8) {
-        use crate::location::{LOCATION, LOCATIONS, PROVINCE};
-        let name = format!("CITYDATA.{:02}", self.games.slot);
-        let mut file = match rrc_runtime::original::saved(&name) {
-            Ok(file) => file,
-            Err(e) => {
-                unported(&format!("the main quest's dungeon marked: {e}"));
-                return;
+        self.dungeon_marked(province, u16::from(which.wrapping_sub(2)));
+    }
+
+    /// `+27B7A` with 2, 3 or 4 and `number` (its place 32 + `number`): the province's record read (`+14754`), the
+    /// dungeon's flags | 2 (shown on its map), its 19h bytes written back into the saved game's CITYDATA (at the
+    /// province × 4CCh), the current province's record read again. Its place.
+    pub(crate) fn dungeon_marked(&mut self, province: u8, number: u16) -> (u16, u16) {
+        let Some((name, mut file, at)) = self.dungeon_record(province, 32 + usize::from(number)) else { return (0, 0) };
+        file[at + 0x18] |= 2;
+        let place = (u16::from_le_bytes([file[at + 0x14], file[at + 0x15]]), u16::from_le_bytes([file[at + 0x16], file[at + 0x17]]));
+        if let Err(e) = rrc_runtime::original::save(&name, &file) {
+            unported(&format!("a dungeon marked on the province's map: {e}"));
+        }
+        place
+    }
+
+    /// `+27B7A` with 1 (a job's dungeon named): among the province's fourteen dungeons (its places 34 to 47) one not
+    /// on its map (flags & 2) drawn (`+27CA2`: below 14) until one is, or with all on it the first drawn; with no
+    /// name it takes `name` (19 letters at most, `+09CA0`), else its own is copied over `name` (DS:6D49, the rest of
+    /// which stays); its 19h bytes written back into the saved game's CITYDATA. Its number (its place less 32), place,
+    /// and DS:6D49 after (`name` with its NUL, the dungeon's own copied over it).
+    pub(crate) fn dungeon_named(&mut self, province: u8, name: &[u8]) -> (u16, u16, u16, Vec<u8>) {
+        let mut buffer: Vec<u8> = name.iter().copied().take_while(|&b| b != 0).collect();
+        buffer.push(0);
+        let Some((file_name, file, _)) = self.dungeon_record(province, 34) else { return (0, 0, 0, buffer) };
+        let base = crate::location::PROVINCE * usize::from(province) + crate::location::LOCATIONS;
+        let at = |n: usize| base + crate::location::LOCATION * (34 + n);
+        let free = |n: usize| file.get(at(n) + 0x18).is_some_and(|f| f & 2 == 0);
+        let any = (0..14).any(free);
+        let n = loop {
+            let n = usize::from(self.random.below(0x0E));
+            if !any || free(n) {
+                break n;
             }
         };
-        let at = PROVINCE * usize::from(province) + LOCATIONS + LOCATION * (32 + usize::from(which - 2)) + 0x18;
-        let Some(flags) = file.get_mut(at) else {
-            unported("CITYDATA shorter than the main quest's dungeon");
-            return;
-        };
-        *flags |= 2;
-        if let Err(e) = rrc_runtime::original::save(&name, &file) {
-            unported(&format!("the main quest's dungeon marked: {e}"));
+        let mut file = file;
+        let a = at(n);
+        if file[a] == 0 {
+            let len = buffer.iter().take(0x13).take_while(|&&b| b != 0).count();
+            file[a..a + len].copy_from_slice(&buffer[..len]);
+            file[a + len] = 0;
+        } else {
+            let own: Vec<u8> = file[a..a + 0x14].iter().copied().take_while(|&b| b != 0).collect();
+            if buffer.len() < own.len() + 1 {
+                buffer.resize(own.len() + 1, 0);
+            }
+            buffer[..own.len()].copy_from_slice(&own);
+            buffer[own.len()] = 0;
         }
+        let place = (u16::from_le_bytes([file[a + 0x14], file[a + 0x15]]), u16::from_le_bytes([file[a + 0x16], file[a + 0x17]]));
+        if let Err(e) = rrc_runtime::original::save(&file_name, &file) {
+            unported(&format!("a job's dungeon named: {e}"));
+        }
+        (n as u16 + 2, place.0, place.1, buffer)
+    }
+
+    /// The saved game's CITYDATA, its name, and where `province`'s location `index` is in it.
+    fn dungeon_record(&self, province: u8, index: usize) -> Option<(String, Vec<u8>, usize)> {
+        use crate::location::{LOCATION, LOCATIONS, PROVINCE};
+        let name = format!("CITYDATA.{:02}", self.games.slot);
+        let file = match rrc_runtime::original::saved(&name) {
+            Ok(file) => file,
+            Err(e) => {
+                unported(&format!("a province's dungeon: {e}"));
+                return None;
+            }
+        };
+        let at = PROVINCE * usize::from(province) + LOCATIONS + LOCATION * index;
+        if file.len() < at + LOCATION {
+            unported("CITYDATA shorter than a province's dungeon");
+            return None;
+        }
+        Some((name, file, at))
     }
 
     /// `+248E6`, the main quest's item or piece (`flat_kinds[13]`) picked at `cell` (DS:12C0, the cell's byte place

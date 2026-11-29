@@ -526,17 +526,38 @@ impl Arena {
                 self.random.seed = seed;
                 let female = seed & 3 == 0;
                 self.codes_kept.gender = u8::from(female);
-                let n = if self.location.province == IMPERIAL {
-                    6
-                } else {
-                    match self.location.kind {
-                        0 => 5,
-                        2 => 0,
-                        _ => self.random.range(1, 5),
-                    }
-                };
+                let title = self.ruler_title(female, self.location.kind);
                 self.random.seed = kept;
-                nth(TITLES[usize::from(female)], usize::from(n))
+                title
+            }
+            // %tq: a job's ruler's title (`+2EA17`): the random seed the job's +1Eh, left so for the text's later
+            // codes; a woman's when its low two bits are 0 (`+2EB76`); the place's kind by the place of +25h (a city's
+            // below 8, a town's below 16, else a village's) for `+2EB87`.
+            0x2EA17 => {
+                let job = job?;
+                let seed = dword(job, 0x1E);
+                self.random.seed = seed;
+                let female = seed & 3 == 0;
+                self.codes_kept.gender = u8::from(female);
+                let kind = ((byte(job, 0x25) & 0x1F) >> 3).min(2);
+                self.ruler_title(female, kind)
+            }
+            // %mn: a job's monster's name (`+12147`), made from the job's seed (+0) as a race of 9 + its monster
+            // (+30h), a man's; the pronouns' gender 2 (it).
+            0x2E1BF => {
+                let job = job?;
+                self.codes_kept.gender = 2;
+                generated_name(9u8.wrapping_add(byte(job, 0x30)), false, dword(job, 0))
+            }
+            // %mt: a job's monster's kind, its +30h-th of 3276:465D's names (`+25FC3`: Rat, Goblin, ...).
+            0x2E202 => nth(SEG + 0x465D, usize::from(byte(job?, 0x30))),
+            // %qc: the name of the place the job's +25h names (`+12130`: its province's record, the place & 1Fh).
+            0x2E62C => {
+                let id = byte(job?, 0x25);
+                let at = crate::location::LOCATIONS + crate::location::LOCATION * usize::from(id & 0x1F);
+                crate::location::province_record(self.games.slot, id >> 5)
+                    .and_then(|r| r.get(at..at + 0x14).map(|n| n.iter().copied().take_while(|&b| b != 0).collect()))
+                    .unwrap_or_default()
             }
             // %rf: the ruler's first name: the Emperor's in the Imperial province, else a name of the province's
             // made from the place's seed (a woman's as `%t` says), to its space.
@@ -700,6 +721,21 @@ impl Arena {
             _ => return None,
         };
         Some((filled, end))
+    }
+
+    /// `+2EB87`: a ruler's title among `female`'s titles: the Emperor in the Imperial province (DS:0A46), a
+    /// city-state's (`kind` 0) King, a village's (2) Lord, else drawn of Duke to Prince (1 to 4).
+    fn ruler_title(&mut self, female: bool, kind: u8) -> Vec<u8> {
+        let n = if self.location.province == IMPERIAL {
+            6
+        } else {
+            match kind {
+                0 => 5,
+                2 => 0,
+                _ => self.random.range(1, 5),
+            }
+        };
+        nth(TITLES[usize::from(female)], usize::from(n))
     }
 
     /// The place's seeds: its record's +30h (DS:0A52, `half` 0) or +34h (DS:0A56, `half` 1), a dword each.

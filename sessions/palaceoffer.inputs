@@ -1,0 +1,31 @@
+# From questgive's end (the tablet given at Winterhold's guild), the player at level 20 by an edit, inside the guild's
+# door: a click on it goes out; Shift M, the world map; Valenwood's region (130, 145); Eldenroot (196, 98) clicked, its
+# days' box answered; Travel, 7.55 s later than questpalace's (the jobs' seed is the BIOS clock: 137 counts on, a kind
+# 6 job); the arrival's box answered: the city's day's jobs made as it is entered (+1AC98), a palace's among them
+# (+1ADA2). By edits before the palace's door by day, inside two cells from the ruler's flat: clicked, the palace's
+# jobs (+1A85E): its question (Y), the job's offer (Y), its answer. Roadmap phase 10.
+833000:{mouse 320 70 0}
+834000:{click 320 70}
+840000:{keydown lshift}
+840100:{keydown m}
+840400:{keyup m}
+840500:{keyup lshift}
+843000:{click 260 145}
+847000:{mouse 392 98 0}
+848000:{click 392 98}
+851000:{click 206 120}
+861552:{click 124 181}
+867552:{click 320 100}
+878552:{mouse 320 70 0}
+879052:{click 320 70}
+883552:{click 320 100}
+886552:{mouse 312 72 0}
+887052:{click 312 72}
+889552:{keydown y}
+889852:{keyup y}
+892552:{keydown y}
+892852:{keyup y}
+895552:{keydown space}
+895852:{keyup space}
+898552:{keydown space}
+898852:{keyup space}

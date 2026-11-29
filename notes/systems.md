@@ -1423,11 +1423,42 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   city's and 16 a town's (`jbe`: quirk `job_place_kind_off_by_one`). The other kinds are noted not ported.
 - DS:193D is written by `+1B55F` (the job's journey), `+27342` (a place picked on the world map) and `+27726` (the
   selection cleared, `+27719`, as the world map opens and after a journey), and read by `+147A9` (the journey's
-  destination's province), `+273DE` and `+27672`: the port has it only while the world map shows (its destination's province; the job's journey is given
-  the location's).
+  destination's province), `+273DE` and `+27672`: the port keeps it (`destination_province`, mapped) beside the world
+  map's destination, so a job's offer measures its journey from the province the last journey left there.
 - Session `palacejob` (as `exit`, from `dungeon`'s tick 774, the player at level 20 by an edit) makes a kind 6 job
   in the village it enters (its seed 82CE2h; place 21's next, 22 & 0Fh = 6, a city) and matches whole; its switch
   `job_journey_place_low_bits` shown by it (the last minute 28 days after its time, 8 of them the journey's).
+
+## The palace's ruler's jobs (2026-11-29; roadmap phase 10, `src/ruler.rs`)
+
+- The ruler's flat clicked (`+1F5D8`) without the main quest's step runs `+1A85E`: DS:0AB0 0; unless `player_state` &
+  4000h, `+1A8BB` queues the first palace's job offered (state 2: any of the four, wherever it was made) with its key
+  5 + its kind, `+1A8D9` the jobs done here, then `+1A9F9` once. At a palace (DS:0D48 1) `+1A9F9` first looks for a
+  palace's job of this place ended (`+1B466`: its +25h the location's id, its state 3; its text 10h + the kind with
+  the job's seed: not ported); none queued, "no work" (0Dh); a job done's text; else (`+1AA8D`) the question
+  (`+1B618`: 0Eh, its letter by the season and the weather as a greeting's, the title of a Y or N box of DS:6D6E's
+  letters, DS:102C's font, colour 60h). No (`+1AC7D`): 0Fh, the job still offered. Yes: `+1AAA2` (without the flags'
+  100h) DS:8A52, 8A54 the place +24h names (its province's record, the place & 1Fh here); where it goes (`+1B4A6`,
+  DS:1254) 7, a dungeon (`+1AAEC`): its name DS:6D27's by +32h ("%at of %dnl", "%dnl's %at", "%mn's Lair") into
+  DS:6D49, its codes filled; `+27B7A` with 1: among the province's fourteen dungeons (places 34 to 47) one not on
+  the map (flags & 2) drawn below 14 until one is (all on it: the first drawn), with no name it takes ours (19
+  letters at most), else ours becomes its; its record written back into the saved CITYDATA; DS:8A52, 8A54 and
+  DS:193E, 1940 its place, DS:126C its number (place - 32); `+147A9` the journey there (DS:193D as it was), doubled
+  unless the kind is 6, but the kind is read at SI, which `+27B7A` leaves on the name (quirk
+  `job_offer_days_kind_from_name`: "Balthelor's Lair"'s "he" is 2, doubled); the level and 1 more; its last minute
+  again (+0Ch). Then the offer: DS:137A the key, `moved_position` the place's << 7 while its text is made (`+1B691`),
+  `+1BCB4` with AX 1 (a Y or N of DS:6E8F). Refused (`+1AC63`): its state 0, 0Fh. Taken (`+1AB8D`): a kind 3's escort
+  (not ported for a palace); for a dungeon `+27B7A` with 4 and its number (flags | 2, written back), DS:8A52, 8A54
+  its place, +14h its number, 56Ch (else 56Dh; with 100h 56Fh) by `+1BCAC`; the logbook's entry 27h + the kind
+  (`moved_position` the place's again); its state 1. Codes ported for it: `%mn` (the monster's name, `+12147`: the
+  job's seed, a race of 9 + +30h, the pronouns' gender 2), `%mt` (3276:465D's +30h-th: Rat ... Lich), `%tq` (the
+  ruler's title by +1Eh's seed, left as the random seed, and +25h's kind of place), `%qc` (+25h's place's name).
+- The question's box is drawn as a citizen's talk's: into the buffer, the pass stopping before the view's copy.
+- Session `palaceoffer` (as `questpalace`, without the quest's edit, the player at level 20 by an edit, Travel 7.55 s
+  later for the BIOS clock's seed 83E89h, a kind 6 job: a Lich, Balthelor, in "Balthelor's Lair" at (158, 102) of
+  Valenwood; the question Y, the offer Y, its answer) matches whole (74 ticks), CITYDATA's name and mark included;
+  it shows `job_offer_days_kind_from_name` (28 days, fixed 24). With the first timing (seed 83DFFh) the kind drawn
+  was 4.
 
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 

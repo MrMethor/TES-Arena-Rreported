@@ -107,6 +107,7 @@ impl Arena {
     pub(crate) fn world_map(&mut self, tick: &Tick) {
         // +26F7A: the clip the screen (the presentation's); +08FC4: the buttons let go.
         let _ = self.release_buttons(tick, 0xFF);
+        self.destination_province = 0;
         self.world_map = Some(WorldMap {
             before: [self.location.id, self.location.kind, self.location.province],
             map: self.map.take(),
@@ -423,6 +424,7 @@ impl Arena {
         w.home = false;
         let (province, chosen) = (w.province, w.chosen);
         w.destination.province = province;
+        self.destination_province = province;
         let Some(record) = province_record(self.games.slot, province) else { return false };
         let at = LOCATIONS + LOCATION * usize::from(chosen);
         let place = |o: usize| u16::from_le_bytes([record[at + o], record[at + o + 1]]);
@@ -570,6 +572,7 @@ impl Arena {
                 w.destination = Destination::default();
                 w.picked = false;
             }
+            self.destination_province = 0;
         }
         self.buttons.flags |= CLOSE;
         self.jobs.day = 0xFFFF;
