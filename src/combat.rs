@@ -87,6 +87,10 @@ pub struct Fighter<'a> {
     pub interface_stale: &'a mut bool,
     /// `spell_timers`: a blow may end Sanctuary.
     pub timers: &'a mut [u8],
+    /// The palaces' jobs (DS:0E6E), which a kill may mark slain.
+    pub palace_jobs: &'a mut [u8],
+    /// The status line, which a critical blow sets.
+    pub status_line: &'a mut crate::Status,
 }
 
 impl Weapon {
@@ -275,6 +279,8 @@ impl Fighter<'_> {
             interface_stale: &mut *self.interface_stale,
             timers: &mut *self.timers,
             map: &*self.map,
+            palace_jobs: &mut *self.palace_jobs,
+            status_line: &mut *self.status_line,
         }
     }
 

@@ -426,7 +426,21 @@ impl Arena {
                 unported("a status effect's harm on a shield (ACD.EXE+2A93F)");
             }
             if r.flags & 0x80 != 0 && r.flags & 0x4000 == 0 {
-                unported("a status effect's health on flags 80h (ACD.EXE+2F01B)");
+                // +2F01B (a creature's record with flags 80h, its own spell's): a harm lowers its most too; its health
+                // moved, kept at its most when raised (signed), neither counted as moved nor reached (no `+2F07B`);
+                // then `+2F0E8` (+2B0B0), whose death ends the step.
+                if hp_by < 0 {
+                    r.max_hp = r.max_hp.wrapping_add(hp_by as u16);
+                }
+                r.hp = r.hp.wrapping_add(hp_by as u16);
+                if hp_by >= 0 && (r.hp as i16) > (r.max_hp as i16) {
+                    r.hp = r.max_hp;
+                }
+                if let Some(enemy) = self.actors.get(15..).and_then(|a| a.iter().position(|a| a.data == on))
+                    && self.creature_harmed(enemy)
+                {
+                    return None;
+                }
             } else {
                 let limit = if hp_by < 0 { 0 } else { r.max_hp };
                 let (value, at_limit) =

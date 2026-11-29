@@ -56,6 +56,14 @@ fix = "the rolled material: plate, chain or leather (+203C3, +203E0, +203FD)"
 provenance = "agent"
 
 [[quirk]]
+name = "carried_item_class_past_table"
+at = "ACD.EXE+190EA"
+what = "class_may_use (+190B2) looks a class up in segment 3276's tables of 18 player classes (3C25h: a word for each class's weapons' list, 3C71h shields', 3CA4h the least armour): a monster's class (a Lich's 13h) reads past them, the weapons' word 01FFh, so a weapon is usable when its kind comes before an FFh in the general spells' records at 3276:01FF as the run holds them; a creature's carried item (+25164's 20 tries) is taken or tried again by it"
+fix = "a class past the 18 may carry any item"
+shown = "palaceslay tick 3: creatures[0].items[0].condition"
+provenance = "agent"
+
+[[quirk]]
 name = "cell_text_kind_from_cell"
 at = "ACD.EXE+00634"
 what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows"
@@ -204,6 +212,14 @@ at = "ACD.EXE+1ED0A"
 what = "The main quest's first vision shows its first part (chaosvsn.flc) only while the player's level byte is 1 (+1ED0A: cmp byte [1AAh],1): a player who reached a higher level before the first rest sees only vision.flc (uesp-bugs: First Part Second Vision Omitted)"
 fix = "the first part at the first vision, no staff pieces found yet (DS:0F77 0), whatever the level"
 shown = "vision2 tick 22: random.seed"
+provenance = "agent"
+
+[[quirk]]
+name = "fists_hit_immune"
+at = "ACD.EXE+2AA37"
+what = "with no weapon in hand +18E50 leaves SI FFFFh, and the immunities (+2ACA8 for races 11h to 13h, +2ACEB from 14h) read the weapon's flags and material at SI+0Eh and SI+10h, so DS:000D and DS:000F, the run-time library's banner ('o' and 'k'): bit 0 set and material 107, more than any monster needs, so bare hands strike every monster a weapon of a material is needed for"
+fix = "with no weapon the immunities fail: bare hands don't strike such a monster"
+shown = "palaceslay tick 58: creatures[0].hp"
 provenance = "agent"
 
 [[quirk]]

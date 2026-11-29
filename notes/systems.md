@@ -1485,6 +1485,37 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   held up 5 s, then a click on the message box) goes down to the lair's last level (1): the Lich put on a target
   cell, "You sense the Lich is nearby." told; it matches whole (65 ticks).
 
+## The slay job's monster slain (2026-11-29; roadmap phase 10)
+
+- A creature killed (`+2B0B0`: `+2B106`, `+2B130`) with `player_flags` & 40h (a creature's flat drawn near, set by
+  the view's hook): `+2B13F` asks `+1BADC` for the first palace's job taken of kind 6 whose monster (+30h) is the
+  creature's race (+4); it is slain (its flags | 20h), and `player_flags` & FFBFh. Before a kill, and on a blow that
+  doesn't kill, `+2B1B4` (which the port had noted as a soul gem) is the capture job's: a person (not a monster)
+  below half its most health whose class & 1Fh + 18h the first capture job taken wants (`+1BB11`: kind 4, its +2Fh)
+  is taken into the party (not ported) instead.
+- A Lich (race 17h), as races 16h and 0Eh, casts its own spell as it is made (`+1A745`, `+1A7E9`): `status_add`
+  (flag 80h, BX 1, CX 1, 2 or 3 by race, DX 1, BP FFFBh: "Lich is Regenerating"; `+2ED57` sets `interface_state`
+  80h, so the interface is drawn again), the new status record's +0Eh 1 (2 for 17h). Its step (`+2F01B`, a creature's
+  record with flags 80h): a harm lowers its most too; the health moved, kept at its most (signed) when raised, not
+  counted by `+2F07B`; then `+2F0E8` (`+2B0B0`), whose death ends the step.
+- A creature's loot (`+2509F`): the gold, a weapon or armour (from level 4), a magic item (`+25164`: 20 tries) and,
+  from level 8, `+250F0`: up to 20 tries of a magic weapon (`+20262`) or armour (`+2028E`) of level 16 (the
+  creature's level + 1 worked out and 16 put over it), its flags | 2, until one the class can use; `class_may_use`
+  (`+190B2`) has tables of the 18 player classes in segment 3276h (3C25h, 3C71h, 3CA4h): a monster's class reads past
+  them, a Lich's 13h the word 01FFh, a "list" in the general spells' records as the run holds them (quirk
+  `carried_item_class_past_table`; the port reads segment 3276h through its own records).
+- The player's blow (`+2AA10`): the immunities on record 0 (`+2ACA8` races 11h to 13h: the weapon's flags bit 0 and
+  a material at least the race less 0Eh; `+2ACEB` from 14h: the bit and a material at least DS:829F's by the race
+  less 14h, 5 4 4 5, race 16h a material 2 too), else a miss's sound; with no weapon in hand SI is FFFFh and they
+  read DS:000D and DS:000F, the run-time library's banner, 'o' and 'k' (quirk `fists_hit_immune`: bare hands strike
+  them all). A critical blow's multiplier (`+2B262`) says "Critical strike..." (`+2972C`: DS:7C10, 15 passes). The
+  blow wears the defender's armour at the place (`+2AE7E`, `+2AB8C`; a creature's item doesn't break).
+- Session `palaceslay` (from `palacelast`'s end; by edits two cells north of the Lich at (38, 26) facing it, the
+  player's health 500, the woken Lich's health 1 at tick 5 (its record 0's +59h, as the image's address
+  ACD.EXE+6A3B9 the mapping knows); a step and eight swings) matches in every field and file to its end (129 ticks):
+  the Lich slain by bare hands (its regeneration had it at 8), the job's flags 7C60h. Its screen differs at tick 55,
+  as the Lich throws its spell: the missile's picture (its state matches).
+
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 
 - A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);

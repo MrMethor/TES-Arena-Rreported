@@ -198,6 +198,11 @@ impl Arena {
             creature_table: &self.spells.creature_table,
             blend: &mut blend,
             inputs: tick.inputs,
+            spell_records: (&self.spells.general, &self.spells.own),
+            status: &mut self.spells.status,
+            effect: &mut self.effect,
+            creature_segment: self.spells.creature_segment,
+            interface_stale: &mut self.interface.stale,
         }
         .guards(province, location_type, &party, gone);
         self.house_emptied();

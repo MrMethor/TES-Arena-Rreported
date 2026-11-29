@@ -52,6 +52,16 @@ pub struct Waking<'a> {
     pub blend: &'a mut Option<(u8, u8)>,
     /// The pass's inputs: what `+026DC` read past the level's map (hooks `past_map_wall`, `past_map_floor`).
     pub inputs: &'a rrc_runtime::Inputs,
+    /// The general spells' records and the player's own (3276:0, 3276:2A80), which `class_may_use` reads for a
+    /// monster's class (quirk `carried_item_class_past_table`).
+    pub spell_records: (&'a [u8], &'a [u8]),
+    /// The status records (DS:0660), the effect's text and the creatures' segment: a spellcaster's own spell
+    /// (`+1A7E9`).
+    pub status: &'a mut Vec<u8>,
+    pub effect: &'a mut crate::Effect,
+    pub creature_segment: u16,
+    /// `interface_state`'s 80h, which `status_add` sets (`+2ED57`): the interface drawn again.
+    pub interface_stale: &'a mut bool,
 }
 
 /// The word `+026DC` read at `key`, the map's byte offset, past the level's 128 rows, as the original's run held it
@@ -293,7 +303,34 @@ impl Waking<'_> {
         c.flags2 |= word(0x2C82 + 2 * b);
         if b != 0x17 {
             if matches!(c.race, 0x16 | 0x0E | 0x17) {
-                unported("a spellcaster's spells (ACD.EXE+1A7E9)");
+                // +1A745: its own spell (`+1A7E9`): `status_add` on the record (AX 80h, BX 1, CX 1, 2 or 3 for race
+                // 16h, 0Eh or 17h, DX 1, BP FFFBh: its effect's text too); then the new status record's +0Eh (SI as
+                // `+2ECD2` leaves it) 1, or 2 for race 17h.
+                let lasting = match c.race {
+                    0x16 => 1,
+                    0x0E => 2,
+                    _ => 3,
+                };
+                let new = crate::status_effects::NewStatus { mask: 0x80, period: 1, lasting, second: 1, mode: 0xFFFB };
+                let mut saved = crate::saves::Carried { enemies: std::mem::take(self.carried), ..Default::default() };
+                let on = (record * usize::from(RECORD)) as u16;
+                let at = crate::status_effects::status_new(
+                    self.status,
+                    &mut saved,
+                    &mut c,
+                    (on, self.creature_segment),
+                    new,
+                    self.effect,
+                );
+                *self.carried = saved.enemies;
+                if at.is_some() {
+                    *self.interface_stale = true;
+                }
+                let value: u16 = if c.race == 0x17 { 2 } else { 1 };
+                match at.and_then(|at| self.status.get_mut(at + 0x0E..at + 0x10)) {
+                    Some(w) => w.copy_from_slice(&value.to_le_bytes()),
+                    None => unported("a spellcaster's own spell on already (ACD.EXE+1A80A: SI as +2ECD2 left it)"),
+                }
             }
             // +1A766: its spells' count (+366h) and first (+367h), and its class (+5): the race's own, or from DS:2DBA's,
             // DS:2DC4's and DS:2DD3's tables from race 0Fh on (+8, DS:2DDD's, unmapped).
@@ -405,7 +442,7 @@ impl Waking<'_> {
             self.magic_item(record, level);
         }
         if came[3] && level > 7 {
-            unported("potions carried (ACD.EXE+250F0)");
+            self.magic_item_carried(record);
         }
     }
 
@@ -437,11 +474,36 @@ impl Waking<'_> {
                 .max(1);
             item[6..8].copy_from_slice(&value.to_le_bytes());
             item[8..10].copy_from_slice(&value.to_le_bytes());
-            if usable(&item, class) {
+            if usable(&item, class, self.spell_records) {
                 break;
             }
         }
-        // ACD.EXE+25264: in the record's first free slot (ACD.EXE+177F5).
+        self.carried_item_put(record, &item);
+    }
+
+    /// ACD.EXE+250F0, a creature's magic weapon or armour: up to 20 tries of a coin's toss, a magic weapon (`+20262`)
+    /// or piece of armour (`+2028E`) of level 16 (the creature's level + 1 is worked out and 16 put over it:
+    /// items are all of level 16), its flags | 2 (DS:13E8), until one the record's class can use (`class_may_use`), put
+    /// in its first free slot (`+25264`); none after 20.
+    fn magic_item_carried(&mut self, record: usize) {
+        let class = self.creatures[record].class;
+        for _ in 0..20 {
+            let item = if self.random.range(0, 2) != 0 {
+                crate::making::magic_weapon(self.random, 0x10, None)
+            } else {
+                crate::making::magic_armour(self.random, 0x10, None)
+            };
+            let mut bytes = item;
+            bytes[0x0E] |= 2;
+            if usable(&bytes, class, self.spell_records) {
+                self.carried_item_put(record, &bytes);
+                return;
+            }
+        }
+    }
+
+    /// ACD.EXE+25264: an item in the record's first free slot (ACD.EXE+177F5).
+    fn carried_item_put(&mut self, record: usize, item: &[u8; ITEM]) {
         let Some(slot) = self.creatures[record]
             .items
             .iter_mut()
@@ -450,7 +512,7 @@ impl Waking<'_> {
             unported("an item past a full inventory (ACD.EXE+25264)");
             return;
         };
-        *slot = Item::from_record(&item);
+        *slot = Item::from_record(item);
     }
 
     /// `+25CA0` with AL 1 (people): with none in use, the enemies' actors not monsters' (flags & 7FFFh; DS:0FFF
@@ -709,20 +771,27 @@ const ITEM: usize = 19;
 
 /// ACD.EXE+190B2: whether class `class` can use `item`: by its kind's category (flags bits 2-3), the
 /// class's lists (DS 3276:3C25 for weapons, 3C71 for some armor) and its minimum (3C A4).
-pub(crate) fn usable(item: &[u8; ITEM], class: u8) -> bool {
+pub(crate) fn usable(item: &[u8; ITEM], class: u8, records: (&[u8], &[u8])) -> bool {
     let kind = item[0];
     if kind >= 0x8D || u16::from_le_bytes([item[6], item[7]]) == 0 {
         return false;
     }
+    // The tables have the 18 player classes; a monster's class reads past them (quirk
+    // `carried_item_class_past_table`; fixed, it may carry anything).
+    if class >= CLASSES && !rrc_runtime::keeps("carried_item_class_past_table") {
+        return true;
+    }
     let class = u32::from(class);
-    let list = |table: u32| program().u16s(SEG_3276 + table + 2 * class, 1)[0];
-    // ACD.EXE+19132: a list of kinds in segment 3276h, up to FFh.
+    let list = |table: u32| {
+        let at = table + 2 * class;
+        u16::from_le_bytes([seg_3276_byte(records, at), seg_3276_byte(records, at + 1)])
+    };
+    // ACD.EXE+19132: a list of kinds in segment 3276h, up to FFh (FFFFh's wrap aside).
     let listed = |at: u16, a: u8| {
-        program()
-            .bytes(SEG_3276 + u32::from(at), 0x100)
-            .iter()
-            .take_while(|&&b| b != 0xFF)
-            .any(|&b| b == a)
+        (0..0x100u32)
+            .map(|i| seg_3276_byte(records, u32::from(at) + i))
+            .take_while(|&b| b != 0xFF)
+            .any(|b| b == a)
     };
     let a = adjusted(kind);
     match (item[0x0E] & 0x0C) >> 2 {
@@ -740,13 +809,32 @@ pub(crate) fn usable(item: &[u8; ITEM], class: u8) -> bool {
                 a
             } else {
                 let grade = (item[0x0E] & 0x30) >> 4;
-                if grade < byte(SEG_3276, 0x3CA4 + class) {
+                if grade < seg_3276_byte(records, 0x3CA4 + class) {
                     return false;
                 }
                 grade
             };
             !(class == 0x11 && al == 2)
         }
+    }
+}
+
+/// The player's own spells' records' place in segment 3276h.
+const OWN_SPELLS: u16 = 0x2A80;
+/// The player classes the tables of `class_may_use` hold.
+const CLASSES: u8 = 0x12;
+
+/// A byte of segment 3276h as the run holds it: the general spells' records (3276:0) and the player's own (3276:2A80)
+/// the port's (`records`), the rest the program's.
+fn seg_3276_byte((general, own): (&[u8], &[u8]), at: u32) -> u8 {
+    let at = at & 0xFFFF;
+    let own_at = OWN_SPELLS as u32;
+    if at < own_at {
+        general.get(at as usize).copied().unwrap_or(0)
+    } else if at < own_at + own.len() as u32 {
+        own[(at - own_at) as usize]
+    } else {
+        byte(SEG_3276, at)
     }
 }
 

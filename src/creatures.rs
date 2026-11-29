@@ -829,31 +829,10 @@ impl Creatures<'_> {
         damage
     }
 
-    /// `+2AE7E`: a blow at a place wears the worn shield (classes 7 to 10, its table DS:5DC5 by the place at bit 7), or else
-    /// the worn armour of the place's class.
+    /// `+2AE7E`: a blow at a place wears the worn shield covering it, or else the worn armour of the place's class
+    /// (`armour_at`).
     fn armour_worn(&mut self, place: u16, damage: u16, attacker: &Creature) {
-        use crate::items::{category, class_word};
-        let items = &self.player.record.items;
-        let present = items
-            .iter()
-            .take(40)
-            .filter(|i| i.flags & 0x40 != 0)
-            .count();
-        let worn = |class: u16| {
-            items.iter().take(present).position(|i| {
-                i.flags & 0x40 != 0
-                    && i.flags & 0x80 != 0
-                    && class_word(i.kind) == class
-                    && category(i) == 0
-            })
-        };
-        let program = rrc_runtime::original::program();
-        let shield = (7..11u16).find_map(|class| worn(class).map(|at| (class, at)));
-        let covering = shield.filter(|&(class, _)| {
-            let table = program.u16s(DS + 0x5DC5 + u32::from(class - 7) * 2, 1)[0];
-            program.bytes(DS + u32::from(table) + u32::from(place), 1)[0] & 0x80 != 0
-        });
-        let Some(at) = covering.map(|(_, at)| at).or_else(|| worn(place)) else {
+        let Some(at) = armour_at(&self.player.record.items, place) else {
             return;
         };
         self.item_worn(at, damage, attacker);
@@ -887,7 +866,7 @@ impl Creatures<'_> {
         }
     }
 
-    /// `+2AB8C`'s wear of `item` by a blow of `damage` from `attacker`.
+    /// `+2AB8C`'s wear of `item` by a blow of `damage` from `attacker` (`item_wear`).
     fn wear(&self, item: &crate::Item, damage: u16, attacker: &Creature) -> u16 {
         let first = if rrc_runtime::keeps("checks_read_record_0") {
             self.creatures.first()
@@ -895,48 +874,7 @@ impl Creatures<'_> {
             Some(attacker)
         };
         let first = first.filter(|c| c.flags & 0x1000 != 0).map(|c| c.race);
-        let program = rrc_runtime::original::program();
-        let (magic, material) = (item.flags & 1 != 0, item.material);
-        let mut wear = damage;
-        let mut scaled = true;
-        match first {
-            Some(race @ 0x11..=0x13) => {
-                let n = u16::from(race - 0x11);
-                if !(magic && (material as i8) >= (n as i8) + 3) && n != 0 {
-                    (wear, scaled) = (n, false);
-                }
-            }
-            Some(race @ 0x14..) => {
-                // +2ACEB: a material at the race's number (DS:829F): wears by that number, which only stops at 0.
-                let n = u32::from(race - 0x14);
-                if magic && !(n == 2 && material == 2) {
-                    let number = program.bytes(DS + 0x829F + n, 1)[0];
-                    if number == 0 && material as i8 >= 0 {
-                        (wear, scaled) = (0, false);
-                    }
-                }
-            }
-            _ => {}
-        }
-        if scaled {
-            let doubled = first.is_some_and(|race| program.bytes(DS + 0x8298, 7).contains(&race));
-            if doubled && material == 2 {
-                wear = wear.wrapping_shl(1);
-            }
-            if self.player.flags & 0x20 == 0 {
-                let row = if magic && material != 0xFF {
-                    u32::from(material)
-                } else {
-                    1
-                };
-                let by = u16::from(program.bytes(DS + 0x8276 + row, 1)[0]);
-                wear = wear.wrapping_mul(by).wrapping_add(0x32) / 100;
-            }
-        }
-        if item.kind & 0x80 != 0 {
-            wear >>= 1;
-        }
-        wear
+        item_wear(item, damage, first, self.player.flags)
     }
 
     /// ACD.EXE+2AD6D: a monster's bite may poison or sicken: its race's chance (DS:2DE6), then the
@@ -1352,4 +1290,72 @@ pub fn cell_key(x: u16, y: u16) -> u16 {
 /// A path the port doesn't have yet: the comparison shows where it matters.
 fn unported(what: &str) {
     rrc_runtime::note(what);
+}
+
+/// `+2AE7E`'s item among `items`: the worn shield (classes 7 to 10) whose table (DS:5DC5) marks the place (bit 7), or
+/// else the worn armour of the place's class.
+pub(crate) fn armour_at(items: &[crate::Item], place: u16) -> Option<usize> {
+    use crate::items::{category, class_word};
+    let present = items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
+    let worn = |class: u16| {
+        items.iter().take(present).position(|i| {
+            i.flags & 0x40 != 0 && i.flags & 0x80 != 0 && class_word(i.kind) == class && category(i) == 0
+        })
+    };
+    let program = rrc_runtime::original::program();
+    let shield = (7..11u16).find_map(|class| worn(class).map(|at| (class, at)));
+    let covering = shield.filter(|&(class, _)| {
+        let table = program.u16s(DS + 0x5DC5 + u32::from(class - 7) * 2, 1)[0];
+        program.bytes(DS + u32::from(table) + u32::from(place), 1)[0] & 0x80 != 0
+    });
+    covering.map(|(_, at)| at).or_else(|| worn(place))
+}
+
+/// `+2AB8C`: the wear of `item` by a blow of `damage`, `first` the race of the monster the checks read (the first
+/// record's, quirk `checks_read_record_0`), `player_flags` as they are: races 11h to 13h and from 14h, unless the
+/// item's material stands up to them, take only what they are; else the blow, doubled for 7 races (DS:8298) on material
+/// 2, by the material's table (DS:8276, without `player_flags` 20h); half for a kind from 80h.
+pub(crate) fn item_wear(item: &crate::Item, damage: u16, first: Option<u8>, player_flags: u16) -> u16 {
+    let program = rrc_runtime::original::program();
+    let (magic, material) = (item.flags & 1 != 0, item.material);
+    let mut wear = damage;
+    let mut scaled = true;
+    match first {
+        Some(race @ 0x11..=0x13) => {
+            let n = u16::from(race - 0x11);
+            if !(magic && (material as i8) >= (n as i8) + 3) && n != 0 {
+                (wear, scaled) = (n, false);
+            }
+        }
+        Some(race @ 0x14..) => {
+            // +2ACEB: a material at the race's number (DS:829F): wears by that number, which only stops at 0.
+            let n = u32::from(race - 0x14);
+            if magic && !(n == 2 && material == 2) {
+                let number = program.bytes(DS + 0x829F + n, 1)[0];
+                if number == 0 && material as i8 >= 0 {
+                    (wear, scaled) = (0, false);
+                }
+            }
+        }
+        _ => {}
+    }
+    if scaled {
+        let doubled = first.is_some_and(|race| program.bytes(DS + 0x8298, 7).contains(&race));
+        if doubled && material == 2 {
+            wear = wear.wrapping_shl(1);
+        }
+        if player_flags & 0x20 == 0 {
+            let row = if magic && material != 0xFF {
+                u32::from(material)
+            } else {
+                1
+            };
+            let by = u16::from(program.bytes(DS + 0x8276 + row, 1)[0]);
+            wear = wear.wrapping_mul(by).wrapping_add(0x32) / 100;
+        }
+    }
+    if item.kind & 0x80 != 0 {
+        wear >>= 1;
+    }
+    wear
 }

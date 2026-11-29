@@ -630,7 +630,9 @@ impl Arena {
                     unported("the player's death by a spell (ACD.EXE+26B14)");
                 }
             }
-            Target::Enemy(i) => self.creature_harmed(i),
+            Target::Enemy(i) => {
+                self.creature_harmed(i);
+            }
         }
     }
 
@@ -652,22 +654,19 @@ impl Arena {
     }
 
     /// `+2B0B0`, on a creature: its end at no health left (`Attack::kill`), else nothing (a soul gem's not ported).
-    pub(crate) fn creature_harmed(&mut self, enemy: usize) {
+    /// Whether it died (the carry).
+    pub(crate) fn creature_harmed(&mut self, enemy: usize) -> bool {
         sanctuary_end(&mut self.player.record.flags2, &mut self.spells.timers);
         let actor = 15 + enemy;
         let Some(defender) = self.actors.get(actor).map(|a| usize::from(a.data / 1054)) else {
-            return;
+            return false;
         };
-        let dead = self
-            .creatures
-            .as_deref()
-            .and_then(|c| c.get(defender))
-            .is_some_and(|c| (c.hp as i16) <= 0);
-        if !dead {
-            if self.player.flags & 0x40 != 0 {
-                unported("a soul gem (ACD.EXE+2B1B4)");
-            }
-            return;
+        let Some(c) = self.creatures.as_deref().and_then(|c| c.get(defender)) else {
+            return false;
+        };
+        let dead = (c.hp as i16) <= 0;
+        if crate::attack::captured(self.player.flags, c, &self.jobs.palace) || !dead {
+            return false;
         }
         let mut played = std::mem::take(&mut self.harm_played);
         crate::attack::Attack {
@@ -687,9 +686,12 @@ impl Arena {
             interface_stale: &mut self.interface.stale,
             timers: &mut self.spells.timers,
             map: self.map.as_deref().unwrap_or(&[]),
+            palace_jobs: &mut self.jobs.palace,
+            status_line: &mut self.status,
         }
         .kill(defender, actor);
         self.harm_played = played;
+        true
     }
 
     /// `+2D947`: whether a roll is below a chance (+0 and by the level). Its text never shows (it tests the roll's remainder

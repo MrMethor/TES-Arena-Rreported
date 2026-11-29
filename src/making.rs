@@ -141,7 +141,7 @@ pub fn stock(random: &mut Random, level: u8, class: u8) -> (Vec<Record>, Vec<Rec
                 price: u32::from(byte(prices + piece)),
                 ..Default::default()
             };
-            if crate::wake::usable(&armour_built(&c), class) {
+            if crate::wake::usable(&armour_built(&c), class, (&[], &[])) {
                 armour.push(c.record());
             }
         }
@@ -151,7 +151,7 @@ pub fn stock(random: &mut Random, level: u8, class: u8) -> (Vec<Record>, Vec<Rec
             continue;
         }
         let c = Choice { weapon: true, kind: kind as u8, price: u32::from(byte(0x22D4 + kind)), ..Default::default() };
-        if crate::wake::usable(&weapon_built(&c), class) {
+        if crate::wake::usable(&weapon_built(&c), class, (&[], &[])) {
             weapons.push(c.record());
         }
     }
@@ -198,7 +198,7 @@ fn store_magic_weapon(random: &mut Random, level: u8, class: u8, codes: &mut Vec
         if duplicate(codes, code) {
             continue;
         }
-        if crate::wake::usable(&weapon_built(&c), class) {
+        if crate::wake::usable(&weapon_built(&c), class, (&[], &[])) {
             return Some(c.record());
         }
     }
@@ -221,7 +221,7 @@ fn store_magic_armour(random: &mut Random, level: u8, class: u8, codes: &mut Vec
         if duplicate(codes, code) {
             continue;
         }
-        return crate::wake::usable(&armour_built(&c), class).then(|| c.record());
+        return crate::wake::usable(&armour_built(&c), class, (&[], &[])).then(|| c.record());
     }
     None
 }

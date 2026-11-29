@@ -1,0 +1,58 @@
+description = "The slay job's Lich woken in its lair and slain (roadmap phase 10)"
+inputs = "palaceslay.inputs"
+seconds = 992.0
+
+[from]
+session = "palacelast"
+tick = 65
+cycle = 7758512808
+
+[trace]
+hash = "f4fc242fdc8d2058b232e8c33169032c9915ae0f1fc43fd62806cab38211a009"
+run = "95e954902b52dbc9f118664b01b98376c826af7ee2a894da9116520a8a61e70f"
+ticks = 129
+clockwork = "0.1.0"
+memory = "9e047d5608e07ba7b331514c362f00078071303a1067b95b028bd5867378234d"
+identity = "86ec72f6de8c8df0504ffdd5cecff95d353d5057a8172a7a729409a8b792a6b9"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells north of the Lich's cell (38, 28), at (38, 26)"
+
+[edit.value]
+x = 4928
+y = 3392
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells north of the Lich's cell (38, 28), at (38, 26)"
+
+[edit.value]
+x = 4928
+y = 3392
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the Lich, +y"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the player's health 500 (a Lich's spells kill a 29)"
+
+[edit.value]
+hp = 500
+max_hp = 500
+
+[[edit]]
+tick = 5
+at = "ACD.EXE+6A3B9"
+type = "u16"
+note = "a scenario: the woken Lich's health (creature record 0's +59h, the creatures' segment 6B4Eh) 1, so a blow kills it"
+value = 1

@@ -1602,6 +1602,11 @@ impl Arena {
                 creature_table: &self.spells.creature_table,
                 blend: &mut blend,
                 inputs: tick.inputs,
+                spell_records: (&self.spells.general, &self.spells.own),
+                status: &mut self.spells.status,
+                effect: &mut self.effect,
+                creature_segment: self.spells.creature_segment,
+                interface_stale: &mut self.interface.stale,
             }
             .flat_drawn(x, y, number, cell);
             if let Some((a, b)) = blend {
@@ -2305,6 +2310,8 @@ impl Arena {
             status: &mut self.spells.status,
             interface_stale: &mut self.interface.stale,
             timers: &mut self.spells.timers,
+            palace_jobs: &mut self.jobs.palace,
+            status_line: &mut self.status,
         }
         .weapon(tick);
         // The weapon's sounds (play_sound), in its order.

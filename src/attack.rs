@@ -25,6 +25,26 @@ const FIST_DAMAGE: u32 = 0x43C70;
 const EFFECT_BY_RACE: u32 = 0x43CA3;
 
 /// What the attack sees and changes.
+/// `+2B1B4` (`+2B0B0`'s, before a kill or none): with `player_flags` & 40h, a person (not a monster) below half its
+/// most health whose class (& 1Fh, + 18h) the first capture job taken wants (`+1BB11`: kind 4, its +2Fh) is captured
+/// (into the party: not ported) and not killed. Whether it was.
+pub(crate) fn captured(player_flags: u16, c: &Creature, palace_jobs: &[u8]) -> bool {
+    if player_flags & 0x40 == 0 || c.flags & 0x1000 != 0 || (c.max_hp >> 1) as i16 <= c.hp as i16 {
+        return false;
+    }
+    let class = (c.class & 0x1F) + 0x18;
+    if crate::encounters::quest_after(palace_jobs, class, 4, 0x2F) {
+        unported("a capture job's person beaten, taken into the party (ACD.EXE+2B1ED)");
+        return true;
+    }
+    false
+}
+
+/// "Critical strike..." (DS:7C10).
+const CRITICAL: u16 = 0x7C10;
+/// The data segment, in the image.
+const DATA_SEGMENT: u32 = 0x3BA00;
+
 pub struct Attack<'a> {
     /// The player's record (DS:01A4), the attacker.
     pub player: &'a mut Creature,
@@ -51,6 +71,10 @@ pub struct Attack<'a> {
     pub timers: &'a mut [u8],
     /// The level's map (`level_map_segment`'s): a corpse in a door's cell is moved out of it (+02858).
     pub map: &'a [u16],
+    /// The palaces' jobs (DS:0E6E): a slay job's monster killed is marked slain (`+2B13F`).
+    pub palace_jobs: &'a mut [u8],
+    /// The status line (DS:061A, 061E): a critical blow's "Critical strike..." (`+2972C`).
+    pub status_line: &'a mut crate::Status,
 }
 
 impl Attack<'_> {
@@ -77,8 +101,9 @@ impl Attack<'_> {
             return;
         }
         // The immunities (ACD.EXE+2ACA8, +2ACEB) read creature record 0 (quirk `checks_read_record_0`), not the
-        // defender: a monster of
-        // races 11h to 13h, or 14h and up, needs a weapon of a material.
+        // defender: a monster of races 11h to 13h needs a weapon with its flags' bit 0 and a material of at least its
+        // race less 0Eh; one of 14h and up, the bit and a material of at least DS:829F's by its race less 14h (its
+        // third, race 16h, a material 2 too). Else (+2AACE) a miss's sound (4) and nothing.
         let checked = if rrc_runtime::keeps("checks_read_record_0") {
             0
         } else {
@@ -86,7 +111,29 @@ impl Attack<'_> {
         };
         let first = &self.creatures[checked];
         if first.flags & 0x1000 != 0 && first.race >= 0x11 {
-            unported("a monster immune to the weapon (ACD.EXE+2ACA8)");
+            let race = first.race;
+            // The weapon in hand (`+18E50`): with none, SI is FFFFh and its +0Eh and +10h are DS:000D and DS:000F,
+            // the run-time library's banner (quirk `fists_hit_immune`; fixed, nothing struck).
+            let (flags, material) = match self.weapon() {
+                Some(i) => (self.player.items[i].flags, self.player.items[i].material),
+                None if rrc_runtime::keeps("fists_hit_immune") => {
+                    let b = program().bytes(DATA_SEGMENT + 0x0D, 3);
+                    (b[0], b[2])
+                }
+                None => (0, 0),
+            };
+            let needed = |ax: u8| program().bytes(DATA_SEGMENT + 0x829F + u32::from(ax), 1)[0];
+            let strikes = flags & 1 != 0
+                && if race <= 0x13 {
+                    material as i8 >= (race - 0x11 + 3) as i8
+                } else {
+                    let ax = race - 0x14;
+                    (ax == 2 && material == 2) || material as i8 >= needed(ax) as i8
+                };
+            if !strikes {
+                self.played.push((4, self.cell));
+                return;
+            }
         }
         // The hit's sound (ACD.EXE+2AA52: 9), then its blood (ACD.EXE+027E5).
         self.played.push((9, self.cell));
@@ -109,12 +156,22 @@ impl Attack<'_> {
         if first.flags & 0x1000 != 0 && first.race == 7 && [1, 5, 6].contains(&self.weapon_type) {
             damage >>= 1;
         }
-        if self.creatures[defender]
-            .items
-            .iter()
-            .any(|i| i.flags & 0x40 != 0)
-        {
-            unported("the defender's armor's wear (ACD.EXE+2AE7E)");
+        // ACD.EXE+2AE7E (DS the creatures' segment): the defender's armour at the place worn by the blow (`+2AB8C`, the
+        // checks' monster the first record's or the attacker's, the player; no breaking: that's the player's alone).
+        if let Some(at) = crate::creatures::armour_at(&self.creatures[defender].items, place) {
+            let first = if rrc_runtime::keeps("checks_read_record_0") {
+                self.creatures.first()
+            } else {
+                None
+            };
+            let first = first.filter(|c| c.flags & 0x1000 != 0).map(|c| c.race);
+            let item = &self.creatures[defender].items[at];
+            let wear = crate::creatures::item_wear(item, damage, first, *self.player_flags);
+            let item = &mut self.creatures[defender].items[at];
+            item.condition = item.condition.wrapping_sub(wear);
+            if item.condition != 0 && (item.condition as i16) < 0 && item.condition > 0xC350 {
+                item.condition = 0;
+            }
         }
         // ACD.EXE+2B2EC: the rings that triple the damage or else act (kinds 85h, 88h).
         if self.equipped(0x85) || self.equipped(0x88) {
@@ -130,10 +187,10 @@ impl Attack<'_> {
         }
         // ACD.EXE+2B0B0.
         crate::spell_effects::sanctuary_end(&mut self.player.flags2, self.timers);
-        if (self.creatures[defender].hp as i16) <= 0 {
+        if !captured(*self.player_flags, &self.creatures[defender], self.palace_jobs)
+            && (self.creatures[defender].hp as i16) <= 0
+        {
             self.kill(defender, actor);
-        } else if *self.player_flags & 0x40 != 0 {
-            unported("a soul gem (ACD.EXE+2B1B4)");
         }
         *self.attack_cooldown = 20;
     }
@@ -166,7 +223,9 @@ impl Attack<'_> {
         if self.random.percent() >= chance {
             return 1;
         }
-        // ACD.EXE+2972C says so.
+        // ACD.EXE+2972C says so: "Critical strike..." (DS:7C10) for 15 passes.
+        self.status_line.text = CRITICAL;
+        self.status_line.timer = 0x0F;
         3
     }
 
@@ -234,8 +293,20 @@ impl Attack<'_> {
         for item in &mut target.items {
             item.flags = item.flags & 0x7F | 2;
         }
+        // ACD.EXE+2B13F: with `player_flags` & 40h (a creature's flat drawn near, `+25F11`), the first palace's job
+        // taken of kind 6 (`+1BADC`) whose monster (+30h) is the creature's race (+4) is slain: its flags | 20h, and
+        // `player_flags` & FFBFh.
         if *self.player_flags & 0x40 != 0 {
-            unported("a soul gem (ACD.EXE+2B13F)");
+            let race = target.race;
+            if let Some(job) = self.palace_jobs.chunks_exact_mut(crate::jobs::PALACE_JOB).find(|r| {
+                let f = u16::from_le_bytes([r[4], r[5]]);
+                (f & 0xC0) >> 6 == 1 && (f & 0xE00) >> 9 == 6
+            }) && job[0x30] == race
+            {
+                let f = u16::from_le_bytes([job[4], job[5]]) | 0x20;
+                job[4..6].copy_from_slice(&f.to_le_bytes());
+                *self.player_flags &= 0xFFBF;
+            }
         }
         target.flags |= 0x100;
         let experience = target.experience;
@@ -504,6 +575,8 @@ mod tests {
             interface_stale: &mut false,
             timers: &mut [],
             map: &[],
+            palace_jobs: &mut [],
+            status_line: &mut crate::Status::default(),
         }
         .attack(16);
         assert_eq!(played, [(9, 0x0D16)], "the hit's sound");
@@ -594,6 +667,8 @@ mod tests {
             interface_stale: &mut false,
             timers: &mut [],
             map: &map,
+            palace_jobs: &mut [],
+            status_line: &mut crate::Status::default(),
         }
         .kill(1, 16);
         let a = &actors[16];

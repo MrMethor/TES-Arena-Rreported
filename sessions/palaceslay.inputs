@@ -1,0 +1,12 @@
+# From palacelast's end (the lair's last level, the Lich put at (38, 28)), by edits two cells north of it at (38, 26)
+# facing it: the Lich wakes as the view draws it; a step toward it, then swings until it dies: the slay job's monster slain (+2B13F:
+# +1BADC, the job's flags | 20h). Roadmap phase 10.
+974000:{hold up 900}
+976500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+977800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+979100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+980400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+981700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+983000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+984300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+985600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}

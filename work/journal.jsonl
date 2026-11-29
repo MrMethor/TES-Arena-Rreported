@@ -3801,3 +3801,139 @@
 {"t":1795936776,"cmd":"show","args":["ACD.EXE+2B130","--asm"],"ok":true}
 {"t":1795936808,"cmd":"show","args":["ACD.EXE+2B1A0","--asm"],"ok":true}
 {"t":1795942929,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795942945,"cmd":"session","args":["add","palaceslay","--seconds","990","--from","palacelast","--tick","65","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sessions/palaceslay.inputs","--description","The slay job's Lich woken in its lair and slain (roadmap phase 10)"],"ok":true}
+{"t":1795942951,"cmd":"record","args":["palaceslay"],"ok":true}
+{"t":1795942951,"cmd":"trace","args":["palaceslay"],"ok":true}
+{"t":1795942951,"cmd":"trace","args":["palaceslay","--item","player_record","--lines","5"],"ok":true}
+{"t":1795942954,"cmd":"frame","args":["palaceslay","--tick","10","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/slay-10.png"],"ok":true}
+{"t":1795942954,"cmd":"frame","args":["palaceslay","--tick","30","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/slay-30.png"],"ok":true}
+{"t":1795942954,"cmd":"frame","args":["palaceslay","--tick","49","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/slay-49.png"],"ok":true}
+{"t":1795942954,"cmd":"trace","args":["palaceslay","--tick","49"],"ok":true}
+{"t":1795942964,"cmd":"peek","args":["palaceslay","--tick","49","player_record"],"ok":true}
+{"t":1795942964,"cmd":"trace","args":["palaceslay","--item","actors","--lines","3"],"ok":true}
+{"t":1795942967,"cmd":"peek","args":["palaceslay","--tick","49","player_record"],"ok":true}
+{"t":1795942976,"cmd":"peek","args":["palaceslay","--tick","1","ACD.EXE+3BBFD","ACD.EXE+3BBFF"],"ok":true}
+{"t":1795942978,"cmd":"peek","args":["palaceslay","--tick","30","ACD.EXE+3BBFD","ACD.EXE+3BBFF"],"ok":true}
+{"t":1795942980,"cmd":"peek","args":["palaceslay","--tick","49","ACD.EXE+3BBFD","ACD.EXE+3BBFF"],"ok":true}
+{"t":1795942991,"cmd":"peek","args":["palaceslay","--tick","30","ACD.EXE+3C669","ACD.EXE+3C666","ACD.EXE+3C685","ACD.EXE+3C682","ACD.EXE+3C6A1","ACD.EXE+3C69E","ACD.EXE+3C6BD","ACD.EXE+3C6BA","ACD.EXE+3C6D9","ACD.EXE+3C6D6","ACD.EXE+3C6F5","ACD.EXE+3C6F2","ACD.EXE+3C711","ACD.EXE+3C70E","ACD.EXE+3C72D","ACD.EXE+3C72A"],"ok":true}
+{"t":1795942996,"cmd":"peek","args":["palaceslay","--tick","30","creature_data_segment"],"ok":true}
+{"t":1795942997,"cmd":"peek","args":["palaceslay","--tick","8","ACD.EXE+3C5C2"],"ok":true}
+{"t":1795942997,"cmd":"peek","args":["palaceslay","--tick","10","ACD.EXE+3C5C2"],"ok":true}
+{"t":1795942998,"cmd":"peek","args":["palaceslay","--tick","20","ACD.EXE+3C5C2"],"ok":true}
+{"t":1795942999,"cmd":"peek","args":["palaceslay","--tick","30","ACD.EXE+3C5C2"],"ok":true}
+{"t":1795943004,"cmd":"peek","args":["palaceslay","--tick","2","ACD.EXE+3C666","MEM+6B539"],"ok":true}
+{"t":1795943004,"cmd":"peek","args":["palaceslay","--tick","3","ACD.EXE+3C666","MEM+6B539"],"ok":true}
+{"t":1795943004,"cmd":"peek","args":["palaceslay","--tick","4","ACD.EXE+3C666","MEM+6B539"],"ok":true}
+{"t":1795943004,"cmd":"peek","args":["palaceslay","--tick","5","ACD.EXE+3C666","MEM+6B539"],"ok":true}
+{"t":1795943005,"cmd":"peek","args":["palaceslay","--tick","6","ACD.EXE+3C666","MEM+6B539"],"ok":true}
+{"t":1795943005,"cmd":"peek","args":["palaceslay","--tick","7","ACD.EXE+3C666","MEM+6B539"],"ok":true}
+{"t":1795943020,"cmd":"record","args":["palaceslay"],"ok":true}
+{"t":1795943021,"cmd":"peek","args":["palaceslay","--tick","10","MEM+6B539","ACD.EXE+3C666","palace_jobs"],"ok":true}
+{"t":1795943021,"cmd":"peek","args":["palaceslay","--tick","20","MEM+6B539","ACD.EXE+3C666","palace_jobs"],"ok":true}
+{"t":1795943023,"cmd":"peek","args":["palaceslay","--tick","30","MEM+6B539","ACD.EXE+3C666","palace_jobs"],"ok":true}
+{"t":1795943027,"cmd":"peek","args":["palaceslay","--tick","60","MEM+6B539","ACD.EXE+3C666","ACD.EXE+3C872"],"ok":true}
+{"t":1795943028,"cmd":"peek","args":["palaceslay","--tick","90","MEM+6B539","ACD.EXE+3C666","ACD.EXE+3C872"],"ok":true}
+{"t":1795943030,"cmd":"peek","args":["palaceslay","--tick","113","MEM+6B539","ACD.EXE+3C666","ACD.EXE+3C872"],"ok":true}
+{"t":1795943030,"cmd":"frame","args":["palaceslay","--tick","113","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/slay-113.png"],"ok":true}
+{"t":1795943047,"cmd":"record","args":["palaceslay"],"ok":true}
+{"t":1795943049,"cmd":"peek","args":["palaceslay","--tick","40","MEM+6B539","ACD.EXE+3C666","ACD.EXE+3C872","player_position"],"ok":true}
+{"t":1795943050,"cmd":"peek","args":["palaceslay","--tick","80","MEM+6B539","ACD.EXE+3C666","ACD.EXE+3C872","player_position"],"ok":true}
+{"t":1795943133,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false,"session":"palaceslay","end":"tick 3: spells.status[0]","sourced":3}
+{"t":1795943170,"cmd":"compare","args":["palaceslay","--transplant","1"],"ok":false,"session":"palaceslay","end":"tick 3: spells.status[0]","sourced":3}
+{"t":1795943175,"cmd":"show","args":["ACD.EXE+1A7E9","--asm"],"ok":true}
+{"t":1795943183,"cmd":"show","args":["ACD.EXE+1A600","--asm"],"ok":true}
+{"t":1795943188,"cmd":"show","args":["ACD.EXE+1A740","--asm"],"ok":true}
+{"t":1795943317,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false,"session":"palaceslay","end":"tick 3: spells.status[14]","sourced":3}
+{"t":1795943394,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false,"session":"palaceslay","end":"tick 3: creatures[0].items[0].condition","sourced":1}
+{"t":1795943404,"cmd":"show","args":["ACD.EXE+2509F","--asm"],"ok":true}
+{"t":1795943411,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400"],"ok":true}
+{"t":1795943413,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400","--chain","6"],"ok":true}
+{"t":1795943431,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400","--chain","6"],"ok":true}
+{"t":1795943436,"cmd":"show","args":["ACD.EXE+25164","--asm"],"ok":true}
+{"t":1795943438,"cmd":"show","args":["ACD.EXE+251C6","--asm"],"ok":true}
+{"t":1795943516,"cmd":"compare","args":["palaceslay","--transplant","1"],"ok":false,"session":"palaceslay","end":"tick 3: creatures[0].items[0].condition","sourced":1}
+{"t":1795943528,"cmd":"show","args":["ACD.EXE+190AE","--asm"],"ok":true}
+{"t":1795943531,"cmd":"show","args":["class_may_use","--asm"],"ok":true,"sourced":3}
+{"t":1795943546,"cmd":"show","args":["ACD.EXE+19132","--asm"],"ok":true}
+{"t":1795943546,"cmd":"show","args":["ACD.EXE+18ED6","--asm"],"ok":true}
+{"t":1795943565,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400"],"ok":true}
+{"t":1795943568,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400"],"ok":true}
+{"t":1795943571,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400"],"ok":true}
+{"t":1795943582,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400","--chain","4"],"ok":true}
+{"t":1795943591,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400","--chain","3"],"ok":true}
+{"t":1795943604,"cmd":"show","args":["ACD.EXE+201F2","--asm"],"ok":true}
+{"t":1795943614,"cmd":"show","args":["ACD.EXE+201C9","--asm"],"ok":true}
+{"t":1795943614,"cmd":"show","args":["ACD.EXE+202BB","--asm"],"ok":true}
+{"t":1795943614,"cmd":"show","args":["ACD.EXE+202B0","--asm"],"ok":true}
+{"t":1795943614,"cmd":"show","args":["ACD.EXE+20304","--asm"],"ok":true}
+{"t":1795943617,"cmd":"show","args":["ACD.EXE+20304","--asm"],"ok":true}
+{"t":1795943617,"cmd":"show","args":["ACD.EXE+202C6","--asm"],"ok":true}
+{"t":1795943630,"cmd":"watch","args":["palaceslay","random_seed","--tick","3","--ticks","1","--lines","400","--chain","8"],"ok":true}
+{"t":1795943684,"cmd":"peek","args":["palaceslay","--tick","3","MEM+6B4E5"],"ok":true}
+{"t":1795943690,"cmd":"show","args":["ACD.EXE+18DCE","--asm"],"ok":true}
+{"t":1795943690,"cmd":"show","args":["ACD.EXE+39385","--bytes","48"],"ok":true}
+{"t":1795943693,"cmd":"show","args":["ACD.EXE+36385","--bytes","64"],"ok":true}
+{"t":1795943693,"cmd":"show","args":["ACD.EXE+363AB","--bytes","2"],"ok":true}
+{"t":1795943706,"cmd":"peek","args":["palaceslay","--tick","3","@338E:01FF","--len","48"],"ok":true}
+{"t":1795943706,"cmd":"show","args":["ACD.EXE+3295F","--bytes","48"],"ok":true}
+{"t":1795943733,"cmd":"quirk","args":["carried_item_class_past_table","--at","ACD.EXE+190EA","--what","class_may_use (+190B2) looks a class up in segment 3276's tables of 18 player classes (3C25h: a word for each class's weapons' list, 3C71h shields', 3CA4h the least armour): a monster's class (a Lich's 13h) reads past them, the weapons' word 01FFh, so a weapon is usable when its kind comes before an FFh in the general spells' records at 3276:01FF as the run holds them; a creature's carried item (+25164's 20 tries) is taken or tried again by it","--fix","a class past the 18 may carry any item"],"ok":true}
+{"t":1795943838,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false,"session":"palaceslay","end":"tick 3: creatures[0].items[1].condition","sourced":1}
+{"t":1795943843,"cmd":"show","args":["ACD.EXE+250F0","--asm"],"ok":true}
+{"t":1795943854,"cmd":"show","args":["ACD.EXE+20262","--asm"],"ok":true}
+{"t":1795943854,"cmd":"show","args":["ACD.EXE+2028E","--asm"],"ok":true}
+{"t":1795943916,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false}
+{"t":1795943984,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false,"session":"palaceslay","end":"tick 3: flags.world","sourced":3}
+{"t":1795943988,"cmd":"watch","args":["palaceslay","world_flags","--tick","3","--ticks","1","--lines","60"],"ok":true}
+{"t":1795943988,"cmd":"watch","args":["palaceslay","mouse_x","--tick","3","--ticks","1","--lines","20"],"ok":true}
+{"t":1795943991,"cmd":"show","args":["ACD.EXE+04F1B","--asm"],"ok":true}
+{"t":1795944001,"cmd":"watch","args":["palaceslay","interface_state","--tick","3","--ticks","1","--lines","20"],"ok":true}
+{"t":1795944075,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false,"session":"palaceslay","end":"tick 5: creatures[0].hp","sourced":3}
+{"t":1795944088,"cmd":"record","args":["palaceslay"],"ok":true}
+{"t":1795944115,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false,"session":"palaceslay","end":"tick 7: creatures[0].hp","sourced":3}
+{"t":1795944119,"cmd":"show","args":["ACD.EXE+2F01B","--asm"],"ok":true}
+{"t":1795944125,"cmd":"show","args":["ACD.EXE+2EFB9","--asm"],"ok":true}
+{"t":1795944134,"cmd":"show","args":["ACD.EXE+2F07B","--asm"],"ok":true}
+{"t":1795944134,"cmd":"show","args":["status_health_end","--asm"],"ok":true,"sourced":3}
+{"t":1795944142,"cmd":"show","args":["ACD.EXE+2F0E8","--asm"],"ok":true}
+{"t":1795944242,"cmd":"compare","args":["palaceslay","--transplant","1","--notes"],"ok":false,"session":"palaceslay","end":"tick 55: the screen"}
+{"t":1795944280,"cmd":"compare","args":["palaceslay","--transplant","1","--fields","--notes"],"ok":false,"session":"palaceslay","end":"tick 79: status.text","sourced":3}
+{"t":1795944289,"cmd":"show","args":["ACD.EXE+2ACA8","--asm"],"ok":true}
+{"t":1795944294,"cmd":"show","args":["ACD.EXE+2AA10","--asm"],"ok":true}
+{"t":1795944294,"cmd":"show","args":["ACD.EXE+2ACEB","--asm"],"ok":true}
+{"t":1795944301,"cmd":"show","args":["ACD.EXE+2AACE","--asm"],"ok":true}
+{"t":1795944301,"cmd":"show","args":["ACD.EXE+2972C","--asm"],"ok":true}
+{"t":1795944314,"cmd":"show","args":["ACD.EXE+43610","--texts","1"],"ok":true}
+{"t":1795944370,"cmd":"show","args":["ACD.EXE+18E50","--asm"],"ok":true}
+{"t":1795944373,"cmd":"show","args":["ACD.EXE+18E67","--asm"],"ok":true}
+{"t":1795944382,"cmd":"peek","args":["palaceslay","--tick","78","ACD.EXE+3BA0D","ACD.EXE+3BA0F","--len","1"],"ok":true}
+{"t":1795944382,"cmd":"show","args":["ACD.EXE+3BA00","--bytes","32"],"ok":true}
+{"t":1795944382,"cmd":"show","args":["ACD.EXE+4429F","--bytes","8"],"ok":true}
+{"t":1795944405,"cmd":"peek","args":["palaceslay","--tick","78","ACD.EXE+4429F","--len","8"],"ok":true}
+{"t":1795944406,"cmd":"peek","args":["palaceslay","--tick","78","ACD.EXE+3BA0D","--len","4"],"ok":true}
+{"t":1795944412,"cmd":"peek","args":["palaceslay","--tick","78","MEM+6B4E4","--len","1"],"ok":true}
+{"t":1795944423,"cmd":"watch","args":["palaceslay","ACD.EXE+3BA0D","--len","4","--tick","79","--ticks","1","--reads","--lines","10"],"ok":true}
+{"t":1795944424,"cmd":"watch","args":["palaceslay","ACD.EXE+4429F","--len","8","--tick","79","--ticks","1","--reads","--lines","10"],"ok":true}
+{"t":1795944438,"cmd":"watch","args":["palaceslay","ACD.EXE+442A2","--len","1","--tick","79","--ticks","1","--reads","--lines","10"],"ok":true}
+{"t":1795944438,"cmd":"show","args":["ACD.EXE+2AD23","--asm"],"ok":true}
+{"t":1795944446,"cmd":"watch","args":["palaceslay","MEM+6B4E4","--len","1","--tick","79","--ticks","1","--reads","--lines","10"],"ok":true}
+{"t":1795944447,"cmd":"watch","args":["palaceslay","ACD.EXE+442A1","--len","1","--tick","79","--ticks","1","--reads","--lines","5"],"ok":true}
+{"t":1795944455,"cmd":"watch","args":["palaceslay","ACD.EXE+44200","--len","256","--tick","79","--ticks","1","--reads","--lines","20"],"ok":true}
+{"t":1795944456,"cmd":"watch","args":["palaceslay","ACD.EXE+3BA00","--len","32","--tick","79","--ticks","1","--reads","--lines","20"],"ok":true}
+{"t":1795944468,"cmd":"watch","args":["palaceslay","ACD.EXE+3BA00","--len","32768","--tick","79","--ticks","1","--reads","--lines","4000"],"ok":true}
+{"t":1795944470,"cmd":"watch","args":["palaceslay","ACD.EXE+43A00","--len","32768","--tick","79","--ticks","1","--reads","--lines","4000"],"ok":true}
+{"t":1795944480,"cmd":"peek","args":["palaceslay","--tick","78","ACD.EXE+43C9F","--len","8"],"ok":true}
+{"t":1795944480,"cmd":"show","args":["ACD.EXE+43C9F","--bytes","8"],"ok":true}
+{"t":1795944497,"cmd":"quirk","args":["fists_hit_immune","--at","ACD.EXE+2AA37","--what","with no weapon in hand +18E50 leaves SI FFFFh, and the immunities (+2ACA8 for races 11h to 13h, +2ACEB from 14h) read the weapon's flags and material at SI+0Eh and SI+10h, so DS:000D and DS:000F, the run-time library's banner ('o' and 'k'): bit 0 set and material 107, more than any monster needs, so bare hands strike every monster a weapon of a material is needed for","--fix","with no weapon the immunities fail: bare hands don't strike such a monster"],"ok":true}
+{"t":1795944579,"cmd":"compare","args":["palaceslay","--transplant","1","--fields","--notes"],"ok":true,"session":"palaceslay","end":"match"}
+{"t":1795944584,"cmd":"show","args":["ACD.EXE+2B0B0","--asm"],"ok":true}
+{"t":1795944592,"cmd":"show","args":["ACD.EXE+2B1B4","--asm"],"ok":true}
+{"t":1795944607,"cmd":"show","args":["ACD.EXE+2AE7E","--asm"],"ok":true}
+{"t":1795944607,"cmd":"show","args":["ACD.EXE+1BB11","--asm"],"ok":true}
+{"t":1795944627,"cmd":"show","args":["ACD.EXE+2AA10","--asm"],"ok":true}
+{"t":1795944805,"cmd":"compare","args":["palaceslay","--transplant","1","--fields","--notes"],"ok":true,"session":"palaceslay","end":"match"}
+{"t":1795944839,"cmd":"compare","args":["palaceslay","--transplant","1"],"ok":false,"session":"palaceslay","end":"tick 55: the screen"}
+{"t":1795944864,"cmd":"watch","args":["palaceslay","ACD.EXE+56424","--len","1","--tick","55","--ticks","1","--lines","20","--chain","6"],"ok":true}
+{"t":1795944938,"cmd":"suspects","args":["palaceslay","--lines","100"],"ok":true}
+{"t":1795944957,"cmd":"suspects","args":["--judge","ACD.EXE+077E9","--not-a-bug","+077CE fills the item being made (+202BB: DS:13DA, 13h bytes, to 13ECh), which no data name covers; effect_text (DS:1405) is only the named data nearest after it"],"ok":true}
+{"t":1795945023,"cmd":"compare","args":["palaceslay","--transplant","1","--fields","--fix","carried_item_class_past_table"],"ok":false,"sourced":1}
+{"t":1795945076,"cmd":"compare","args":["palaceslay","--transplant","1","--fields","--fix","fists_hit_immune"],"ok":false,"sourced":3}
