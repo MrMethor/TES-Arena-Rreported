@@ -1512,13 +1512,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   blow wears the defender's armour at the place (`+2AE7E`, `+2AB8C`; a creature's item doesn't break).
 - Session `palaceslay` (from `palacelast`'s end; by edits two cells north of the Lich at (38, 26) facing it, the
   player's health 500, the woken Lich's health 1 at tick 5 (its record 0's +59h, as the image's address
-  ACD.EXE+6A3B9 the mapping knows); a step and eight swings) matches in every field and file to its end (129 ticks):
-  the Lich slain by bare hands (its regeneration had it at 8), the job's flags 7C60h. Its screen differs at tick 55,
-  as the Lich throws its spell: the missile is listed as it is thrown (in update_actor, `+0FDEA`, `+0BFC0`: the
-  renderer's lists, a column's list appended) and again as it flies, and both drawings match the original's (frames 0
-  and 1, the renderer stepping it, `+0C0F1`); the pixel that differs (164, 77) is written twice in one sprite's
-  drawing by the original's generated scaler (+44F44 70h, then +44F90 D6h, from `+0C539` through `+078A8`), and the
-  port's ends at 70h: the scaler's texels that fall on one pixel, still to find.
+  ACD.EXE+6A3B9 the mapping knows); a step and eight swings) matches whole (129 ticks): the Lich slain by bare
+  hands (its regeneration had it at 8), the job's flags 7C60h. At tick 55 the Lich throws its spell: the missile is
+  listed as it is thrown (`+0FDEA` from `+0A93E`, `+0BFC0`: its column's list at the Lich's cell, row 1Ch), then
+  the Lich (`+0FE58`), then the missile again as it flies (row 1Bh); a node keeps the cell it was listed at and the
+  renderer reads the record as it is when it draws (`+0C0CE`, `+0C0F1`), so the Lich covers the first drawing. The
+  port had made the first listing's cell the missile's own after its flight (the same as the second); a listing now
+  keeps its cell. (The sprites' rows are made at DS:929E, the same bytes as `collision_grid`, by `+07A2B` for each
+  picture: `rrc show ... --asm --session S --tick N` reads them from the run, Rrecreate D239.)
 
 ## A palace's job done (2026-11-29; roadmap phase 10)
 

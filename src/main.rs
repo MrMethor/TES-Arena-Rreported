@@ -1948,7 +1948,11 @@ impl Arena {
             .iter()
             .map(|l| {
                 if l.missile {
-                    return self.missile_shown(l.index);
+                    // The cell it was listed at (`+0BFC0`: its column's list, its row): a missile listed as it is
+                    // thrown is drawn there, the record read as it is when drawn.
+                    let mut shown = self.missile_shown(l.index);
+                    shown.cell = l.cell;
+                    return shown;
                 }
                 if l.layer != 0 {
                     let shown = self.layer_shown(l, layer_flat, layers);
