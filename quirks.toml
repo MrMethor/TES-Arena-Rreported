@@ -608,6 +608,7 @@ name = "spellmaker_cost_word"
 at = "ACD.EXE+18409"
 what = "the made spell's cost (+183E9) multiplies the effects' total by the target's steps and 2 into DX:AX and halves AX alone: past 65535 the product's high word is dropped and the cost wraps to near nothing; the page's price, the cost doubled in a word (+1830C), wraps past 32767 too (jwlar-retrospective, Magic System)"
 fix = "the whole product halved and the price doubled from it, each at most FFFFh"
+shown = "spellmkcost tick 98: the screen"
 provenance = "agent"
 
 [[quirk]]

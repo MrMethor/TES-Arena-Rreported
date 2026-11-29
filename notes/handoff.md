@@ -188,10 +188,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - Then the Spellmaker (`guild_spellmaker` +1C14D, `src/spellmaker.rs`; notes/systems.md, "The mages' guild"): its
   screen, the name, the effects (their lists, the panels with their figures, links and switches, the 17 cost kinds),
   Edit Effects, the target, the element, New and Buy (the own record, the book, SPELLS written): `spellmaker`,
-  `spellmkname`, `spellmkdmg`, `spellmkbuy`, `spellmkedit`, `spellmklight` match whole (154 in the scope). The
+  `spellmkname`, `spellmkdmg`, `spellmkbuy`, `spellmkedit`, `spellmklight` match whole (153 in the scope). The
   presentation draws no compass after a picked screen (a service) closes, and its PaletteBack keeps the screen kept.
   Lists move by held keys every poll: sessions click rows (twice), and scroll by the bar (a place, not a hold).
-  Quirks left to show: `spellmaker_cost_word` (a cost past a word: the figures held high, several effects),
+  `spellmkcost` shows `spellmaker_cost_word` (three effects, two at their most, the widest target). Quirks left to show:
   `spellmaker_least_target_index` (Destroy added into a freed second slot with the third's first figure 4 or more),
   `spellmaker_flags_by_slot` (Light's switch in a later slot writes an effect's byte: the page then shows a garbage
   effect), `spellmaker_attribute_cancel` (noted as not ported where kept), `spellmaker_spells_past_book`.

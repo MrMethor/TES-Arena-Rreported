@@ -7,6 +7,14 @@ session = "guildin"
 tick = 81
 cycle = 5236531795
 
+[trace]
+hash = "b827a3f47c2059561b5aa27835fd29af251c7c156c7f9e46df9422ee9f0bc4d6"
+run = "98a548ed715cd0d56beb2b95c67dca6614f0dcf4cd83869c480b4abbe49ec054"
+ticks = 103
+clockwork = "0.1.0"
+memory = "1675b7f55355f023bce4f3a55e5579ce7160219918272d22fe0a88d92ca02c18"
+identity = "c5d05a48a4595ba6ac3857dd9cbe6666e1f66b3cdaba4b27c65b7522bc526e24"
+
 [[edit]]
 tick = 1
 at = "player_gold"
