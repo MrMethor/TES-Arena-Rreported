@@ -1514,7 +1514,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   player's health 500, the woken Lich's health 1 at tick 5 (its record 0's +59h, as the image's address
   ACD.EXE+6A3B9 the mapping knows); a step and eight swings) matches in every field and file to its end (129 ticks):
   the Lich slain by bare hands (its regeneration had it at 8), the job's flags 7C60h. Its screen differs at tick 55,
-  as the Lich throws its spell: the missile's picture (its state matches).
+  as the Lich throws its spell: the missile is listed as it is thrown (in update_actor, `+0FDEA`, `+0BFC0`: the
+  renderer's lists, a column's list appended) and again as it flies, and both drawings match the original's (frames 0
+  and 1, the renderer stepping it, `+0C0F1`); the pixel that differs (164, 77) is written twice in one sprite's
+  drawing by the original's generated scaler (+44F44 70h, then +44F90 D6h, from `+0C539` through `+078A8`), and the
+  port's ends at 70h: the scaler's texels that fall on one pixel, still to find.
 
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 

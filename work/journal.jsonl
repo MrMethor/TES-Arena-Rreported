@@ -3937,3 +3937,10 @@
 {"t":1795944957,"cmd":"suspects","args":["--judge","ACD.EXE+077E9","--not-a-bug","+077CE fills the item being made (+202BB: DS:13DA, 13h bytes, to 13ECh), which no data name covers; effect_text (DS:1405) is only the named data nearest after it"],"ok":true}
 {"t":1795945023,"cmd":"compare","args":["palaceslay","--transplant","1","--fields","--fix","carried_item_class_past_table"],"ok":false,"sourced":1}
 {"t":1795945076,"cmd":"compare","args":["palaceslay","--transplant","1","--fields","--fix","fists_hit_immune"],"ok":false,"sourced":3}
+{"t":1795946536,"cmd":"show","args":["ACD.EXE+29FD2","--asm"],"ok":true}
+{"t":1795946539,"cmd":"show","args":["ACD.EXE+0A93E","--asm"],"ok":true}
+{"t":1795946539,"cmd":"show","args":["ACD.EXE+0A93E","--asm"],"ok":true}
+{"t":1795946542,"cmd":"show","args":["ACD.EXE+0FDEA","--asm"],"ok":true}
+{"t":1795946549,"cmd":"show","args":["ACD.EXE+0BFC0","--asm"],"ok":true}
+{"t":1795946686,"cmd":"watch","args":["palaceslay","ACD.EXE+437C8","--len","4","--tick","55","--ticks","1","--reads","--lines","40","--chain","3"],"ok":true}
+{"t":1795946691,"cmd":"watch","args":["palaceslay","ACD.EXE+437C8","--len","4","--tick","55","--ticks","1","--reads","--lines","80","--chain","3"],"ok":true}
