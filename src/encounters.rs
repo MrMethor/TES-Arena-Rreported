@@ -13,10 +13,9 @@ const DS: u32 = 0x3BA00;
 /// DS:6810: the chances by location kind, 5 on at night (or for a dungeon while resting).
 const CHANCES: u32 = DS + 0x6810;
 /// The player's block's bytes the port carries: DS:0A50 (the wilderness's kind of encounter), DS:0D48 (the town's
-/// place), the quests (DS:0E6E: 4 of 34h).
+/// place); a quest's record (the palaces' jobs, DS:0E6E: 4 of 34h).
 const WILD_KIND: usize = 0x0A50;
 const TOWN_PLACE: usize = 0x0D48;
-pub const QUESTS: usize = 0x0E6E;
 const QUEST: usize = 0x34;
 /// The town's location kind.
 const TOWN: u8 = 4;
@@ -163,11 +162,9 @@ impl Arena {
         }
     }
 
-    /// The quests (DS:0E6E, 4 of 34h), as the player's block carries them.
+    /// The quests (DS:0E6E, 4 of 34h): the palaces' jobs.
     fn quests(&self) -> Vec<u8> {
-        (0..4 * QUEST)
-            .map(|i| self.saved.engine_byte(QUESTS + i))
-            .collect()
+        self.jobs.palace.clone()
     }
 
     /// `+1B8CA`: the first quest under way (its word at +4: bits 6-7 1) wants a monster unless its kind (bits 9-11)

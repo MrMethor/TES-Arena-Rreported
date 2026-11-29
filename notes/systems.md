@@ -1468,8 +1468,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (flags & 20h) and the rest from it, then `+1B3A5`; the port does nothing before those (what follows is noted not
   ported). The job's monster is put on the dungeon's last level (`+1B8EC` from `level_entered` and `+044D7`:
   `location_type` 3, DS:BB0A + 1 the levels' count; a slay or capture job taken, not done, its +25h's province the
-  location's and its +14h the location's id & 1Fh: a free cell drawn on the job's seed (`+1BA3C`), the monster's flat
-  word (DS:C953 by +30h, 82h) into the map, `world_flags2` | 400h): not ported yet.
+  location's and its +14h the location's id & 1Fh: a target cell (DS:C6E5) drawn on the job's seed below their count
+  (`+1BA3C`: set, not taken, inside the level, its map cell empty; the game's seed kept), taken (FFFFh), DS:6DF2,
+  6DF3 its place, and the monster's flat (DS:C953's by +30h: the INF's flat kind 31 + it, as 82xxh) put in that
+  cell, `player_flags` | 400h (`+1BAA0`); a capture's (kind 4) its second too (+2Fh, on the seed turned left 4); a
+  rescue's (5) not ported. Then the 3D view's hook (`+25F32`) sets `player_flags` | 200h for each creature's flat it
+  draws while 400h is set; `command_keys` (`+04B87`) then, once (`input_flags` | 400h) unless the first job taken is
+  a capture's and the flat drawn last (DS:5E38) one of the first 23 creatures' (`+04D00`), tells "You sense the %qmn
+  is nearby." (5A6h, `+1BCAC`; `%qmn` the creature of DS:5E38's flat); `+04CE1` clears 200h every pass. `+04BAF` sets
+  DS:7387 2 in the data segment, where the codes' gender is 3276:7387's: nothing reads it there (changes nothing).
+- The level's map's segment is DOS's block (`load_level`'s `+0E8A1`, `+0A734` after the world map): 6D5Eh in a
+  town and a made dungeon, 73DFh in a MIF's dungeon, a building and the wilderness, as the sessions show; the
+  portrait's draw in the creatures' segment (quirk `person_portrait_roll_in_map`) writes the map at DS:91EE's place
+  there (word 1135 at 73DFh, 14455 at 6D5Eh).
+- Session `palacelast` (from `palacelair`'s end; by edits a cell south of level 0's way down (42, 10), facing it:
+  held up 5 s, then a click on the message box) goes down to the lair's last level (1): the Lich put on a target
+  cell, "You sense the Lich is nearby." told; it matches whole (65 ticks).
 
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 

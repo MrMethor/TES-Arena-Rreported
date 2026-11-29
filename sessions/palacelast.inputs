@@ -1,0 +1,5 @@
+# From palacelair's end (Balthelor's Lair, level 0), by edits a cell south of the way down (42, 10) facing it: walk
+# into it, and wait as the last level is made and entered: the slay job's monster put on it (+1B8EC: +1B919).
+# Roadmap phase 10.
+952000:{hold up 5000}
+960000:{click 320 100}

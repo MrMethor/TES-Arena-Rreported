@@ -2839,14 +2839,15 @@ impl Arena {
                 unported("a main quest dungeon's last level: its piece of the staff (ACD.EXE+23851)");
             }
         }
-        // +1B8EC: input_flags and player_flags & FBFFh; a job's dungeon's last level, its item (not ported).
+        // +1B8EC: input_flags and player_flags & FBFFh; a job's dungeon's last level, its monster or person
+        // (`+1B919`).
         self.movement.input_flags &= 0xFBFF;
         self.player.flags &= 0xFBFF;
         if self.player.state & 0x4000 == 0
             && self.level.location_kind == 3
             && u16::from(self.level.number) + 1 == crate::header_word(&self.level, 19)
         {
-            unported("a job's item on a dungeon's last level (ACD.EXE+1B919)");
+            self.job_on_last_level();
         }
         // DS:4C91 FFh, the level's treasure (+24330).
         self.treasure_placed(tick);
@@ -3074,6 +3075,8 @@ impl Arena {
         // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day; +04C7E
         // (+22D68): the sky's colours' file.
         self.light_by_hour();
+        // +04B87: a job's monster sensed.
+        self.job_monster_sensed(tick);
         self.sky_colours();
         // The game's minute (ACD.EXE+04BB9), later in the command keys.
         if self.calendar().minute_due(tick) && self.advance_minutes(tick, 1) {
@@ -3116,6 +3119,8 @@ impl Arena {
         if std::mem::take(&mut self.interface.stale) {
             self.interface_redraw(tick);
         }
+        // +04CE1: `player_flags` & FDFFh (a creature's flat drawn on a job's monster's level, `+25F32`).
+        self.player.flags &= 0xFDFF;
         Commands {
             keys: &mut self.keys,
             movement: &mut self.movement,

@@ -1,0 +1,42 @@
+description = "Down the slay job's lair to its last level, where the job's monster is put (roadmap phase 10)"
+inputs = "palacelast.inputs"
+seconds = 970.0
+
+[from]
+session = "palacelair"
+tick = 110
+cycle = 7598454386
+
+[trace]
+hash = "cb9ca99caa2ad9bc6a2c7b5473e08be5dde2d6c4fabfd51d0a24de6e246ad2bb"
+run = "4e91b76ae68c9f07122d5de52d52e42a27dc4b7fafb7703d9f7d44f378300730"
+ticks = 65
+clockwork = "0.1.0"
+memory = "e4a3a36ccaf8a3d1f0e0afe2fccf439397d80b7ae58468bebc5a32b419de77d4"
+identity = "6e5ae3a09bbe81b4556fa1b8f949049546547b3b4a9323eb75aae1a53e788761"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256

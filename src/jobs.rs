@@ -12,6 +12,8 @@ use crate::{Arena, unported};
 /// A tavern's job's record, and a palace's.
 pub const TAVERN_JOB: usize = 0x29;
 pub const PALACE_JOB: usize = 0x34;
+/// "You sense the %qmn is nearby." (`+04BA4`).
+const SENSED: u16 = 0x5A6;
 /// DS:6D0B: the palaces' jobs' pairs of a level and a value (`+1B1A7`).
 const LEVELS: u32 = 0x3BA00 + 0x6D0B;
 /// DS:0A7E: 8 entries of 6 bytes (a place's id, a byte, the minute it ends) whose palace's jobs `+1B42E` clears.
@@ -465,6 +467,102 @@ impl Arena {
         let days = if twice { days.wrapping_add(days) } else { days };
         let days = days.wrapping_add(u16::from(self.player.record.level) + 1);
         (u32::from(days) * 0x5A0).wrapping_add(dword(&self.jobs.palace[at..], 8))
+    }
+
+    /// `+1B919`, a dungeon's last level entered: the first palace's job taken (state 1, DS:0F72 each looked at), not
+    /// done (flags & 20h), to a dungeon (where it goes 7), of the location's province (+25h >> 5) and to this
+    /// dungeon (+14h's low byte the location's id & 1Fh): a kind 6 (a monster slain) its monster (+30h) put on a
+    /// target cell drawn on its seed, a kind 4 (someone captured) that and its second (+2Fh) on the seed turned left 4;
+    /// a kind 5 (someone rescued) not ported. Then no more.
+    pub(crate) fn job_on_last_level(&mut self) {
+        for i in 0..4 {
+            let at = i * PALACE_JOB;
+            let r = &self.jobs.palace[at..at + PALACE_JOB];
+            let f = flags(r);
+            if state(r) != 1 || f & 0x20 != 0 || f >> 12 != 7 {
+                continue;
+            }
+            if r[0x25] >> 5 != self.location.province || r[0x14] != self.location.id & 0x1F {
+                continue;
+            }
+            let (seed, monster, second) = (dword(r, 0), r[0x30], r[0x2F]);
+            match (f & 0xE00) >> 9 {
+                6 => self.job_flat_placed(seed, monster),
+                4 => {
+                    self.job_flat_placed(seed, monster);
+                    self.job_flat_placed(seed.rotate_left(4), second);
+                }
+                5 => unported("a rescue job's person on its dungeon's last level (ACD.EXE+1B9C1)"),
+                _ => continue,
+            }
+            return;
+        }
+    }
+
+    /// `+04B87` (command_keys): with `player_flags` & 200h (a creature's flat drawn on a level a job's monster was put
+    /// on, `+25F32`), unless `+04D00` says no (the first palace's job taken, `+1B8CA`, a capture's and the last flat
+    /// drawn, DS:5E38, one of the first 23 creatures' of DS:C954), once (`input_flags` | 400h): "You sense the %qmn is
+    /// nearby." (5A6h, `+1BCAC`: lines of 60, a message box over the view). `+04BAF` also sets DS:7387 2, in the data
+    /// segment, where the codes' gender is 3276:7387's: nothing reads it there (changes nothing).
+    pub(crate) fn job_monster_sensed(&mut self, tick: &Tick) {
+        if self.player.flags & 0x200 == 0 || self.movement.input_flags & 0x400 != 0 {
+            return;
+        }
+        let first = (0..4).map(|i| &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB]).find(|r| state(r) == 1);
+        if first.is_some_and(|r| (flags(r) & 0xE00) >> 9 == 4) {
+            let flat = self.drawn_flat_byte;
+            if self.level.creature_flats.iter().take(0x40).position(|&f| f == flat).is_some_and(|i| i + 1 < 0x18) {
+                return;
+            }
+        }
+        self.movement.input_flags |= 0x400;
+        self.set_template_key(SENSED);
+        let variant = self.template_variant(SENSED);
+        let text = self.template_filled(tick, &variant, &crate::codes::Codes::default(), 0x3C);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message_over_view(tick, text, look);
+    }
+
+    /// `+1BA3C`, `+1BAA0`: a target (DS:C6E5) drawn below their count on `seed` (the game's kept) until it is set (x
+    /// and y not 0, not FFFFh), inside the level (the header's width and depth) and its map cell empty; it taken
+    /// (FFFFh), DS:6DF2 and 6DF3 its place, and the creature `monster`'s flat (DS:C953's, the INF's flat kind 31 + it,
+    /// as 82xxh) put in that cell; `player_flags` | 400h.
+    fn job_flat_placed(&mut self, seed: u32, monster: u8) {
+        let kept = self.random.seed;
+        self.random.seed = seed;
+        let (width, depth) = (crate::header_word(&self.level, 21), crate::header_word(&self.level, 23));
+        let count = u16::from(self.level.target_count);
+        let mut found = None;
+        for _ in 0..0x10000 {
+            let k = usize::from(self.random.range(0, count));
+            let t = self.level.targets.get(k).copied().unwrap_or(0);
+            let (x, y) = (t & 0xFF, t >> 8);
+            if x == 0 || y == 0 || t == 0xFFFF || x >= width || y >= depth {
+                continue;
+            }
+            let cell = usize::from(y) * 0x80 + usize::from(x);
+            if self.map.as_ref().and_then(|m| m.get(cell)).is_none_or(|&w| w != 0) {
+                continue;
+            }
+            found = Some((k, cell));
+            break;
+        }
+        self.random.seed = kept;
+        let Some((k, cell)) = found else {
+            unported("a job's monster with no target cell free: the original draws on and on (ACD.EXE+1BA46)");
+            return;
+        };
+        self.level.targets[k] = 0xFFFF;
+        let at = 0x1F + usize::from(monster);
+        let flat = if at >= 0x20 {
+            self.level.creature_flats.get(at - 0x20).copied().unwrap_or(0)
+        } else {
+            self.level.town_flat_kinds.get(at - 0x10).copied().unwrap_or(0)
+        };
+        if let Some(w) = self.map.as_mut().and_then(|m| m.get_mut(cell)) {
+            *w = 0x8200 | u16::from(flat);
+        }
+        self.player.flags |= 0x400;
     }
 
     /// `+1B7A1`: +1Eh the seed after a percent draw, shifted left 2, its low bit 1 with the draw at most 40.

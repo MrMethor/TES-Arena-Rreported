@@ -551,6 +551,18 @@ impl Arena {
             }
             // %mt: a job's monster's kind, its +30h-th of 3276:465D's names (`+25FC3`: Rat, Goblin, ...).
             0x2E202 => nth(SEG + 0x465D, usize::from(byte(job?, 0x30))),
+            // %qmn: the name of the creature whose flat the view drew last (DS:5E38 among DS:C954's 64 creature flats,
+            // its place + 1 the creature's: 3276:465D's names).
+            0x2E640 => {
+                let flat = self.drawn_flat_byte;
+                match self.level.creature_flats.iter().take(0x40).position(|&f| f == flat) {
+                    Some(i) => nth(SEG + 0x465D, i + 1),
+                    None => {
+                        unported("%qmn of a flat no creature's: its text SI as it was (ACD.EXE+2E655)");
+                        Vec::new()
+                    }
+                }
+            }
             // %qc: the name of the place the job's +25h names (`+12130`: its province's record, the place & 1Fh).
             0x2E62C => {
                 let id = byte(job?, 0x25);

@@ -216,7 +216,7 @@ impl Waking<'_> {
 
     /// `+14F3F`'s draw, which runs with DS the creatures' segment (6B4Eh): `random_word` reads its pool's pointer,
     /// count and seed at DS:91EE on, there the level's map (it starts 8910h after the creatures' segment, at 73DFh;
-    /// in a town's streets at 6D5Eh), and writes them back (quirk `person_portrait_roll_in_map`; fixed, the game's
+    /// in a town's streets and a made dungeon at 6D5Eh), and writes them back (quirk `person_portrait_roll_in_map`; fixed, the game's
     /// generator's draw): with a pool's segment (DS:91F0) its offset (DS:91EE) 2 more and its count (DS:91F2) one
     /// less (at 0 refilled through that pointer, wherever it points: not ported), the word read from it the
     /// portrait's (unmapped); without, the seed there (DS:91F6) advanced.
@@ -225,7 +225,10 @@ impl Waking<'_> {
             let _ = self.random.below(n);
             return;
         }
-        let map_segment: u32 = if self.level.location_kind == 0 { 0x6D5E } else { 0x73DF };
+        // The map's block is DOS's (load_level's +0E8A1, +0A734 after the world map): a town's and a made dungeon's
+        // at 6D5Eh, another level's at 73DFh, as the sessions show (`level_map_segment`).
+        let made = self.level.mif_name().first() == Some(&b'#');
+        let map_segment: u32 = if self.level.location_kind == 0 || made { 0x6D5E } else { 0x73DF };
         let at = (CREATURE_SEGMENT * 16 + 0x91EE).checked_sub(map_segment * 16).map(|b| (b / 2) as usize);
         let Some(i) = at.filter(|&i| i + 5 < self.map.len()) else {
             unported(
