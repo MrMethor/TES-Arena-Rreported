@@ -198,6 +198,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "h-32, h-47 compare"
 
 [[quirk]]
+name = "faction_codes_write_segment_3276"
+at = "ACD.EXE+2E4A7"
+what = "%o (+2E492) and %tg (+2E8BE) write a dword at [1248h] after +2EBB3 has picked the faction's name, which leaves DS on segment 3276h and SI on the name: %o's sum is of the dwords at the name's +0, +8 and +2Ah, not the job's, %tg's is 0, and both land at 3276:1248 (byte 5 of general spell 55's record, SPELLSG's) instead of DS:1248, which %qf (+2E5CF) adds to the job's +1Eh for its name's draw and nothing else writes: %qf's name is always drawn from the job's +1Eh alone"
+fix = "the job's +0, +8 and +2Ah dwords summed into DS:1248 by %o, 0 by %tg; 3276:1248 left"
+shown = "palacedeliver tick 43: spells.general[4680]"
+provenance = "agent"
+
+[[quirk]]
 name = "fight_bonus_fifty"
 at = "ACD.EXE+1500E"
 what = "+14FFE divides the eighth attribute's value by 19h, then doubles the divisor, not the quotient: 50 for every record"
@@ -366,6 +374,14 @@ at = "ACD.EXE+1AB35"
 what = "a job to a dungeon offered (+1AAEC) doubles the journey's days unless its kind is 6, but +27B7A returns SI the dungeon's name (DS:6D49), so +1B49C reads the kind from the name's fifth and sixth bytes: a slay job's days are doubled or not by the name's letters (Balthelor's Lair: 'he', 2, doubled), another kind's by the same"
 fix = "the kind read from the job's record (DS:0F72)"
 shown = "palaceoffer tick 43: jobs.palace[12]"
+provenance = "agent"
+
+[[quirk]]
+name = "job_other_town_grid_left"
+at = "ACD.EXE+1AE9B"
+what = "A palace's job to another town (+1AE51) makes that place's lists with +15803, which for another place than the location's makes its record (+154C4: the town's grid, DS:486B, cleared for that place's reserved cells) and its grid in the town's, and puts back the seed and the counts but not the grid: the current town's next lists (+157FF from +046AF, as a building is left) keep the grid's reserved cells (1) and draw the rest again, so they are made with the other place's reserved cells, their blocks and counts other than the town's"
+fix = "the town's grid put back after the other place's lists"
+shown = "palacedeliver tick 23: town.grid[0]"
 provenance = "agent"
 
 [[quirk]]

@@ -214,8 +214,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   scope), which shows `job_endings_full_seventh`; DS:191E, the province whose record was read last, is mapped as
   `province_loaded` (notes/systems.md, "The province's record read last"), with the quirks
   `job_ended_province_record_left`, `nearest_place_imperial_as_province_0`, `job_endings_never_freed` and
-  `palace_escort_warning_inverted` (no session yet). Next for the palaces: the other kinds' making (0
-  +1ADF7, 1 +1B20D, 3 +1B03E, 4 +1B131, 5 +1B0C6: their places in another city, `+1AE51`), their messages at the hour
+  `palace_escort_warning_inverted` (no session yet). Kind 0 (delivered to another town, `+1ADF7`) is made and offered
+  in `palacedeliver` (164 in the scope; quirks `job_other_town_grid_left`, `faction_codes_write_segment_3276`). Next for
+  the palaces: kind 0 delivered (the other town's building), the other kinds' making (1 +1B20D, 3 +1B03E, 4 +1B131,
+  5 +1B0C6; `kind.py` in the person's notes: the seed a count apart gives another kind), their messages at the hour
   (`+1B5DB`), and the other callers of DS:0E6E (+1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's

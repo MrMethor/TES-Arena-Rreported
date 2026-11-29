@@ -90,11 +90,21 @@ pub struct Kept {
     /// DS:8A57: the seed `%ds` left, which the next `%tem` without its temple takes (FFFFFFFFh none).
     #[serde(default)]
     pub described: Option<u32>,
+    /// DS:1248 as `%o` and `%tg` are meant to write it, for `%qf`: none writes it but with quirk
+    /// `faction_codes_write_segment_3276` fixed (0, the program's).
+    #[serde(default)]
+    pub faction_seed: u32,
 }
 
 /// The actors' records in the data segment (`actors`, DS:0AB3), 28 bytes each, as a citizen's record names them.
 const ACTOR_RECORDS: u16 = 0x0AB3;
 const ACTOR_RECORD: u16 = 28;
+
+/// `+2EBB3`: faction `n`'s name (3276:7615's n-th; 7 3276:72FB's text, "%qf") and where it is, as SI is left.
+fn faction(n: u16) -> (Vec<u8>, u32) {
+    let at = if n == 7 { QF } else { crate::texts::nth_place(FACTIONS, usize::from(n)) };
+    (text_at(at), at)
+}
 
 /// `+16EC5`'s n-th text from `at`, to its NUL.
 fn nth(at: u32, n: usize) -> Vec<u8> {
@@ -364,6 +374,11 @@ impl Arena {
         let filled = match handler {
             // %a: the job's reward (+18h) in decimal (+075B0).
             0x2DB99 => dword(job?, 0x18).to_string().into_bytes(),
+            // %du and %ti: the job's days, its last minute less its time (+0Ch less +8) over 1440 (`+2DFAA`, `+2EA95`).
+            0x2DFAA => {
+                let job = job?;
+                (dword(job, 0x0C).wrapping_sub(dword(job, 8)) / 0x5A0).to_string().into_bytes()
+            }
             // %cn: (`%cn2`, a city of the province drawn: not ported) the province's people's name outdoors in the
             // wilderness (world_flags2 & 200h), else the place's name inside (location_kind 4) or in a town
             // (world_flags & 4), else the province's people's.
@@ -496,8 +511,22 @@ impl Arena {
             }
             // %o: the job's faction (+22h; 7 "%qf").
             0x2E492 => {
-                let n = word(job?, 0x22);
-                if n == 7 { text_at(QF) } else { nth(FACTIONS, usize::from(n)) }
+                let job = job?;
+                let n = word(job, 0x22);
+                let (text, at) = faction(n);
+                // +2E49C: the dwords at SI's +0, +8 and +2Ah summed into [1248h], with SI and DS as `+2EBB3` left
+                // them (quirk `faction_codes_write_segment_3276`: the name's, in segment 3276h).
+                let job = job.to_vec();
+                self.faction_write(|kept| {
+                    let p = program();
+                    let at_name = |o: u32| u32::from_le_bytes(p.bytes(at + o, 4).try_into().unwrap_or([0; 4]));
+                    if kept {
+                        at_name(0).wrapping_add(at_name(8)).wrapping_add(at_name(0x2A))
+                    } else {
+                        dword(&job, 0).wrapping_add(dword(&job, 8)).wrapping_add(dword(&job, 0x2A))
+                    }
+                });
+                text
             }
             // %omq: the job's item: ten a destination's kind (its flags >> 12), +6 among them.
             0x2E4E8 => {
@@ -574,14 +603,18 @@ impl Arena {
                     }
                 }
             }
-            // %qc: the name of the place the job's +25h names (`+12130`: its province's record read, the place & 1Fh).
-            0x2E62C => {
-                let id = byte(job?, 0x25);
-                let at = crate::location::LOCATIONS + crate::location::LOCATION * usize::from(id & 0x1F);
-                self.province_loaded = id >> 5;
-                crate::location::province_record(self.games.slot, id >> 5)
-                    .and_then(|r| r.get(at..at + 0x14).map(|n| n.iter().copied().take_while(|&b| b != 0).collect()))
-                    .unwrap_or_default()
+            // %qc: the name of the place the job's +25h names (`+12130`).
+            0x2E62C => self.location_name(byte(job?, 0x25)),
+            // %tc: the name of the place the job's +24h names (`+2E79A`, `+12130`).
+            0x2E79A => self.location_name(byte(job?, 0x24)),
+            // %mi: what is delivered, the job's +6th of 3276:4A3B's list (`+2E1A6`, the byte of its word).
+            0x2E1A6 => nth(SEG + 0x4A3B, usize::from(byte(job?, 6))),
+            // %tg: the faction it goes to, +2Eh (`+2EBB3`: 3276:7615's, 7 3276:72FB's text); then 3276:1248's dword 0.
+            0x2E8BE => {
+                let n = u16::from(byte(job?, 0x2E));
+                let (text, _) = faction(n);
+                self.faction_write(|_| 0);
+                text
             }
             // %rf: the ruler's first name: the Emperor's in the Imperial province, else a name of the province's
             // made from the place's seed (a woman's as `%t` says), to its space.
@@ -782,6 +815,29 @@ impl Arena {
         (seed & 0xFFFF_FF00) | u32::from((seed as u8).wrapping_add(w) & 7)
     }
 
+    /// `+12130`: the name of place `id` (its province's record read, `+14758`: DS:191E; its place & 1Fh).
+    fn location_name(&mut self, id: u8) -> Vec<u8> {
+        let at = crate::location::LOCATIONS + crate::location::LOCATION * usize::from(id & 0x1F);
+        self.province_loaded = id >> 5;
+        crate::location::province_record(self.games.slot, id >> 5)
+            .and_then(|r| r.get(at..at + 0x14).map(|n| n.iter().copied().take_while(|&b| b != 0).collect()))
+            .unwrap_or_default()
+    }
+
+    /// `%o`'s and `%tg`'s dword at [1248h] (`value` given whether the quirk is kept): with DS as `+2EBB3` left it,
+    /// 3276:1248, in the general spells' records (quirk `faction_codes_write_segment_3276`); fixed, DS:1248.
+    fn faction_write(&mut self, value: impl Fn(bool) -> u32) {
+        let kept = rrc_runtime::keeps("faction_codes_write_segment_3276");
+        let v = value(kept);
+        if !kept {
+            self.codes_kept.faction_seed = v;
+            return;
+        }
+        if let Some(s) = self.spells.general.get_mut(0x1248..0x124C) {
+            s.copy_from_slice(&v.to_le_bytes());
+        }
+    }
+
     /// `+2DD43`, `%cn2`: the place's nearest of its kind in its province (`+12388`: among the record `+14758` read
     /// last, DS:191E's province's, its cities, towns or villages, the distance the larger difference plus a quarter
     /// of the smaller, the place itself left out; the id the location's province × 32 and that place), its name from
@@ -969,3 +1025,6 @@ mod tests {
         assert_eq!(nth(PRONOUNS[1], 1), b"her");
     }
 }
+
+
+

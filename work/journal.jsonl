@@ -4252,3 +4252,61 @@
 {"t":1795967796,"cmd":"show","args":["ACD.EXE+1AE28","--asm"],"ok":true}
 {"t":1795967796,"cmd":"show","args":["ACD.EXE+1B597","--asm"],"ok":true}
 {"t":1795971589,"cmd":"work","args":["--run"],"ok":true,"session":"whereis","end":"match"}
+{"t":1795971644,"cmd":"session","args":["add","palacedeliver","--seconds","905","--from","questgive","--tick","80","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/palacedeliver.inputs","--description","As palaceoffer with its Travel 3 BIOS counts earlier: a palace's job of kind 0 made (+1ADF7) and offered by the ruler; roadmap phase 10"],"ok":true}
+{"t":1795971665,"cmd":"record","args":["palacedeliver"],"ok":true}
+{"t":1795971665,"cmd":"peek","args":["palacedeliver","palace_jobs","--tick","30"],"ok":true}
+{"t":1795971669,"cmd":"show","args":["ACD.EXE+1AE51","--asm","--all"],"ok":true}
+{"t":1795971696,"cmd":"show","args":["ACD.EXE+16EB2","--asm"],"ok":true}
+{"t":1795971697,"cmd":"show","args":["ACD.EXE+16EE3","--asm"],"ok":true}
+{"t":1795971697,"cmd":"show","args":["ACD.EXE+16EE7","--asm"],"ok":true}
+{"t":1795971697,"cmd":"show","args":["ACD.EXE+06EEA","--asm"],"ok":true}
+{"t":1795971699,"cmd":"show","args":["ACD.EXE+123FB","--asm","--all"],"ok":true}
+{"t":1795971723,"cmd":"show","args":["ACD.EXE+15803","--asm","--all"],"ok":true}
+{"t":1795971727,"cmd":"show","args":["ACD.EXE+15803","--asm","--all"],"ok":true}
+{"t":1795971734,"cmd":"show","args":["ACD.EXE+15803","--asm","--all"],"ok":true}
+{"t":1795971747,"cmd":"show","args":["ACD.EXE+11C2A"],"ok":true}
+{"t":1795971747,"cmd":"show","args":["ACD.EXE+11C7D"],"ok":true}
+{"t":1795971747,"cmd":"show","args":["ACD.EXE+11CAB"],"ok":true}
+{"t":1795971747,"cmd":"show","args":["ACD.EXE+11E10"],"ok":true}
+{"t":1795971748,"cmd":"show","args":["ACD.EXE+11E1A"],"ok":true}
+{"t":1795971748,"cmd":"show","args":["ACD.EXE+15623"],"ok":true}
+{"t":1795971748,"cmd":"show","args":["ACD.EXE+1563C"],"ok":true}
+{"t":1795971748,"cmd":"show","args":["ACD.EXE+02809"],"ok":true}
+{"t":1795971748,"cmd":"show","args":["ACD.EXE+12243"],"ok":true}
+{"t":1795971748,"cmd":"show","args":["ACD.EXE+2F29F"],"ok":true}
+{"t":1795971748,"cmd":"show","args":["ACD.EXE+2F2D0"],"ok":true}
+{"t":1795971770,"cmd":"show","args":["ACD.EXE+027E5","--asm"],"ok":true,"sourced":1}
+{"t":1795971925,"cmd":"show","args":["ACD.EXE+426E2","--bytes","32"],"ok":true}
+{"t":1795971925,"cmd":"show","args":["ACD.EXE+426E8","--bytes","32"],"ok":true}
+{"t":1795971925,"cmd":"show","args":["ACD.EXE+426F1","--bytes","32"],"ok":true}
+{"t":1795971925,"cmd":"show","args":["ACD.EXE+42767","--bytes","32"],"ok":true}
+{"t":1795971925,"cmd":"show","args":["ACD.EXE+427A4","--bytes","32"],"ok":true}
+{"t":1795971925,"cmd":"show","args":["ACD.EXE+427B0","--bytes","32"],"ok":true}
+{"t":1795971992,"cmd":"quirk","args":["job_other_town_grid_left","--at","ACD.EXE+1AE9B","--what","A palace's job to another town (+1AE51) makes that place's lists with +15803, which for another place than the location's makes its record (+154C4: the town's grid, DS:486B, cleared for that place's reserved cells) and its grid in the town's, and puts back the seed and the counts but not the grid: the current town's next lists (+157FF from +046AF, as a building is left) keep the grid's reserved cells (1) and draw the rest again, so they are made with the other place's reserved cells, their blocks and counts other than the town's","--fix","the town's grid put back after the other place's lists"],"ok":true}
+{"t":1795972075,"cmd":"compare","args":["palacedeliver","--transplant","1","--fields"],"ok":false,"session":"palacedeliver","end":"tick 43: spells.general[4680]","sourced":3}
+{"t":1795972134,"cmd":"compare","args":["palacedeliver","--transplant","1","--fields"],"ok":false,"session":"palacedeliver","end":"tick 43: spells.general[4680]","sourced":3}
+{"t":1795972200,"cmd":"show","args":["ACD.EXE+2E1A6","--asm","--all"],"ok":true}
+{"t":1795972200,"cmd":"show","args":["ACD.EXE+2E8BE","--asm","--all"],"ok":true}
+{"t":1795972200,"cmd":"show","args":["ACD.EXE+2E79A","--asm","--all"],"ok":true}
+{"t":1795972208,"cmd":"show","args":["ACD.EXE+2EBB3","--asm","--all"],"ok":true}
+{"t":1795972208,"cmd":"show","args":["ACD.EXE+2E492","--asm","--all"],"ok":true}
+{"t":1795972208,"cmd":"show","args":["ACD.EXE+16EDF","--asm","--all"],"ok":true}
+{"t":1795972330,"cmd":"compare","args":["palacedeliver","--transplant","1","--fields"],"ok":false,"session":"palacedeliver","end":"tick 43: spells.general[4680]","stuck":true,"sourced":6}
+{"t":1795972351,"cmd":"show","args":["ACD.EXE+16EC5","--asm","--all"],"ok":true}
+{"t":1795972371,"cmd":"show","args":["ACD.EXE+2E5D0","--asm"],"ok":true}
+{"t":1795972492,"cmd":"watch","args":["palacedeliver","ACD.EXE+3CC48","--len","4","--tick","43","--ticks","1","--reads"],"ok":true}
+{"t":1795972501,"cmd":"quirk","args":["faction_codes_write_segment_3276","--at","ACD.EXE+2E4A7","--what","%o (+2E492) and %tg (+2E8BE) write a dword at [1248h] after +2EBB3 has picked the faction's name, which leaves DS on segment 3276h and SI on the name: %o's sum is of the dwords at the name's +0, +8 and +2Ah, not the job's, %tg's is 0, and both land at 3276:1248 (byte 5 of general spell 55's record, SPELLSG's) instead of DS:1248, which %qf (+2E5CF) adds to the job's +1Eh for its name's draw and nothing else writes: %qf's name is always drawn from the job's +1Eh alone","--fix","the job's +0, +8 and +2Ah dwords summed into DS:1248 by %o, 0 by %tg; 3276:1248 left"],"ok":true}
+{"t":1795972597,"cmd":"compare","args":["palacedeliver","--transplant","1","--fields"],"ok":false,"session":"palacedeliver","end":"tick 75: the files"}
+{"t":1795972658,"cmd":"compare","args":["palacedeliver","--transplant","1"],"ok":false,"session":"palacedeliver","end":"tick 75: the files"}
+{"t":1795972711,"cmd":"compare","args":["palacedeliver","--transplant","1","--fields","--fix","faction_codes_write_segment_3276"],"ok":false,"sourced":3}
+{"t":1795972792,"cmd":"compare","args":["palacedeliver","--transplant","1","--fields","--fix","job_other_town_grid_left"],"ok":false,"sourced":3}
+{"t":1795972883,"cmd":"compare","args":["palacedeliver","--transplant","1","--fields","--notes"],"ok":false,"session":"palacedeliver","end":"tick 75: the files","stuck":true,"sourced":3}
+{"t":1795972902,"cmd":"files","args":["palacedeliver","--file","LOG.64"],"ok":true}
+{"t":1795972905,"cmd":"peek","args":["palacedeliver","ACD.EXE+4546E","--tick","45","--type","u8[259]"],"ok":false}
+{"t":1795972908,"cmd":"peek","args":["palacedeliver","ACD.EXE+4546E","--tick","45","--type","u8[259]"],"ok":false}
+{"t":1795972911,"cmd":"peek","args":["palacedeliver","--tick","44","ACD.EXE+4546E","--len","259"],"ok":true}
+{"t":1795972916,"cmd":"peek","args":["palacedeliver","--tick","45","ACD.EXE+4546E","--len","259"],"ok":true}
+{"t":1795972963,"cmd":"show","args":["ACD.EXE+2DFAA","--asm","--all"],"ok":true}
+{"t":1795972973,"cmd":"show","args":["ACD.EXE+2EA95","--asm","--all"],"ok":true}
+{"t":1795973048,"cmd":"compare","args":["palacedeliver","--transplant","1"],"ok":true,"session":"palacedeliver","end":"match"}
+{"t":1795973107,"cmd":"suspects","args":["palacedeliver"],"ok":true}

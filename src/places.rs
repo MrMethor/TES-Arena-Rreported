@@ -1028,10 +1028,18 @@ impl Arena {
     pub(crate) fn town_lists(&mut self) {
         // +1582F: the location's province's record read (DS:191E).
         self.province_loaded = self.location.province;
+        let l = self.location.clone();
+        self.town.lists = self.lists_of(&l);
+    }
+
+    /// `+15834` on, the lists of the place of record `l` (its place on the province's map the seed, its side, its id):
+    /// the grid made again in the town's (DS:486B), the blocks' counts, the doors as the map in memory has them (the
+    /// level's, whichever place `l` is), the guild's and the palace's first; the random seed kept.
+    pub(crate) fn lists_of(&mut self, l: &crate::location::Location) -> TownLists {
         let kept = self.random.seed;
-        let seed = u32::from(self.location.x) << 16 | u32::from(self.location.y);
+        let seed = u32::from(l.x) << 16 | u32::from(l.y);
         self.random.seed = seed;
-        let side = usize::from(self.location.side);
+        let side = usize::from(l.side);
         let cells = side * side;
         self.town.grid.resize(crate::location::GRID.max(cells), 0);
         for cell in self.town.grid.iter_mut().take(cells) {
@@ -1084,7 +1092,7 @@ impl Arena {
         let map = self.map.as_deref().unwrap_or(&[]);
         lists.guild_door = first(wall(2), map);
         lists.palace_door = first(wall(11), map);
-        let special = match self.location.id {
+        let special = match l.id {
             2 => Some([0x01, 0x07]),
             0xE0 => Some([0x02, 0x08]),
             _ => None,
@@ -1092,8 +1100,8 @@ impl Arena {
         if let (Some(d), Some(t)) = (special, lists.temples.first_mut()) {
             t[2..4].copy_from_slice(&d);
         }
-        self.town.lists = lists;
         self.random.seed = kept;
+        lists
     }
 
     /// `+15A0F`: each word of the map that is `texture` twice, in order: its cell (y << 8 | x) and a draw below

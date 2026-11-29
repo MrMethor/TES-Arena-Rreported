@@ -1537,6 +1537,32 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   counted; the box answered) matches whole (21 ticks): "Even before you arrived, I heard from the peasants outside
   the city-state that Balthelor the great Lich was dead...", 4000 gold.
 
+## A palace's job of kind 0: delivered to another town (2026-11-29; `src/jobs.rs`, `src/codes.rs`)
+
+- `+1ADF7`: its kind (`+1B4B0`); +2Eh the faction it goes to (`+1AE19`: DS:6CE8's thresholds 1 2 6 8 10 12 15 20, a
+  draw below the last, `+1B597`); `+1AE51`; +6 what is delivered (`+1AFC3`: DS:6CE2's 5 9 12 18 20); its last minute
+  (`+1B570`, not doubled); +22h the faction against it (`+1AFD2`: DS:6DB0's three bytes of +2Eh, the one a draw below
+  20 picks against DS:6DA4's 12 17 20, DS:6DA7's 6 12 16 18 20 for 7, `+1AE28`); the reward (`+1AFF2`: a draw from
+  (+6 + 1) × 100 to that and (+6 + 2) × 25, × (the level + 1), × 140h in a city, E6h in a town, C0h in a village,
+  / 256, 16 bits each).
+- `+1AE51`: +24h another place of the province (`+123FF`: a draw below 32 with the province above, again while it is
+  the location's id); `+15803` with it, which for another place than the location's makes its record (`+154C4`,
+  clearing the town's grid for that place's reserved cells) and its lists in buffers `+1AE51` allocated (280h bytes:
+  taverns at DS:1AB5, count DS:1387; stores DS:1008, DS:138B; temples DS:1004, DS:1389), its grid made in the town's
+  (DS:486B) and the doors scanned in the map in memory (the level's); all but the grid put back (quirk
+  `job_other_town_grid_left`: the current town's next lists, `+157FF` without `+154C4`, keep its reserved cells).
+  Then +29h 1 when a percent draw is at most (the level + 1) × 5; where it goes by a draw below 25 against DS:6CF1's
+  pairs (5: the guild, 10: a temple, 16: a store, 23: a tavern, 25: 6); the guild and 6, +14h the seed's high word
+  and 1; else an entry of the other place's list drawn (a store not of DS:6D67's kinds 0 1 2 8 15 18 19 unless all
+  are), +14h the entry with its index in the low word.
+- The codes of its offer and its log: `%mi` (+6th of 3276:4A3B), `%tg` (+2Eh's faction, `+2EBB3`: 3276:7615's, 7
+  3276:72FB's "%qf"), `%tc` (+24h's name, `+12130`, as `%qc` +25h's), `%du` and `%ti` (one handler, `+2DFAA`: the
+  last minute less the time, over 1440). `%o` and `%tg` then write a dword at [1248h] with DS and SI as `+2EBB3`
+  left them (quirk `faction_codes_write_segment_3276`: 3276:1248, general spell 55's record, and `%o`'s sum read from
+  the faction's name), where `%qf` (`+2E5CF`, not ported) reads DS:1248, which nothing else writes.
+- Session `palacedeliver` (`palaceoffer` with its Travel 165 ms, 3 BIOS counts, earlier: the seed 83E86h, a kind 0
+  job: Ulandra's writ to The Mages Guild of Southpoint) matches whole and shows both switches.
+
 ## A palace's job ended (2026-11-29; roadmap phase 10, `src/days.rs`, `src/jobs.rs`)
 
 - Each hour (`+01622`), `+1B228` (DS:8A56 0 while it runs) takes the palaces' jobs taken (state 1) by their kind

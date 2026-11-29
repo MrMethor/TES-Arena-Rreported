@@ -134,6 +134,18 @@ impl Arena {
         self.make_location(id);
     }
 
+    /// `+154C4` into a record of its own (`+15803` for another place than the location's): the location (DS:0A22)
+    /// and the level's file name left as they are; the town's grid cleared with the place's reserved cells and its
+    /// province's record read (DS:191E), as for the location's own.
+    pub(crate) fn location_of(&mut self, id: u16) -> Location {
+        let kept = std::mem::take(&mut self.location);
+        let name = self.level.file_name.clone();
+        self.make_location(id);
+        let made = std::mem::replace(&mut self.location, kept);
+        self.level.file_name = name;
+        made
+    }
+
     /// `+1544C`, a dungeon's location (a journey's to one, `+2773D`): the record cleared (38h bytes), its id, kind 3,
     /// its place on the province's map and the province (the map's, DS:47E1), its latitude (`+157DE`) and climate
     /// (`+156D1`), its name; `global`'s second dword its place's x and y (x the low word, the province added to its low
