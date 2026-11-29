@@ -3450,3 +3450,4 @@
 {"t":1795914930,"cmd":"frame","args":["spellmklight","--tick","52","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/l52.png"],"ok":true}
 {"t":1795915040,"cmd":"asset","args":["GLOBAL.BSA/FORM2.IMG"],"ok":true}
 {"t":1795915070,"cmd":"show","args":["DS:5691","--texts","5"],"ok":true}
+{"t":1795920821,"cmd":"work","args":["--run"],"ok":true,"session":"whereis","end":"match"}
