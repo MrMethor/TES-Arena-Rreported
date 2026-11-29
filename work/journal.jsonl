@@ -3944,3 +3944,6 @@
 {"t":1795946549,"cmd":"show","args":["ACD.EXE+0BFC0","--asm"],"ok":true}
 {"t":1795946686,"cmd":"watch","args":["palaceslay","ACD.EXE+437C8","--len","4","--tick","55","--ticks","1","--reads","--lines","40","--chain","3"],"ok":true}
 {"t":1795946691,"cmd":"watch","args":["palaceslay","ACD.EXE+437C8","--len","4","--tick","55","--ticks","1","--reads","--lines","80","--chain","3"],"ok":true}
+{"t":1795946784,"cmd":"show","args":["ACD.EXE+1A981","--asm"],"ok":true}
+{"t":1795946798,"cmd":"show","args":["ACD.EXE+2EAA3","--asm"],"ok":true}
+{"t":1795952938,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
