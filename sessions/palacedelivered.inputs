@@ -1,0 +1,10 @@
+# From palaceguild's end (inside Southpoint's mages' guild), by edits two cells from the keeper (802Ch at (11, 11)) at
+# (11, 13) facing him: the keeper clicked (held 300 ms): the guild's set-up runs the jobs done here (+1A8D9: the kind 0
+# job's writ delivered, +1A981), its text; the box answered; the guild's menu, left with E. Roadmap phase 10.
+980000:{mouse 320 90 0}
+981000:{mouse 320 90 1}
+981300:{mouse 320 90 0}
+986000:{mouse 320 100 1}
+986300:{mouse 320 100 0}
+990000:e
+994000:{mouse 330 90 0}

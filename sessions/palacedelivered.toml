@@ -1,0 +1,42 @@
+description = "From palaceguild's end: the guild's keeper clicked, the kind 0 job done (+1A8D9, +1A981); roadmap phase 10"
+inputs = "palacedelivered.inputs"
+seconds = 996.0
+
+[from]
+session = "palaceguild"
+tick = 46
+cycle = 7820425864
+
+[trace]
+hash = "bfa04574e3631a038e572f6dc893266264c0ae536d0857d741c5adfc77258bde"
+run = "7bb8d802ddbe28c67e858a3334ed06eacd673021d6c6401fb9240ea56800c301"
+ticks = 46
+clockwork = "0.1.0"
+memory = "33de29d1c0be03df59119a97c34f17164ece782585ecef91512a1adc1baca349"
+identity = "680e8059a9dcc6c79b1e16bf41de86634f2aec47001d92d645d84c1859efd4ed"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper (802Ch at (11, 11)), at (11, 13)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper (802Ch at (11, 11)), at (11, 13)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

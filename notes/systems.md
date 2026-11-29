@@ -1576,6 +1576,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (432, 171), Travel, the arrival's box answered and the city entered by night; Shift M waits for the city to load)
   and `palaceguild` (the next day's 10:00 by an edit, a cell west of the guild's door (73, 54) facing it, the door
   held 300 ms, the entry's box answered) match whole.
+- Session `palacedelivered` (from `palaceguild`'s end: two cells from the guild's keeper, 802Ch at (11, 11), his
+  click held 300 ms: the guild's set-up runs the jobs done here, `+1A8D9` against the door entered, DS:0FD2 its low
+  byte halved, 3649h, and `+1A981` does the kind 0 job: its reward and its text in a box, dissolved in and out;
+  the menu then left with E) matches whole. The box's first dissolve step was caught by no refresh of the
+  original's (its retrace wait, `+06BDE`, began inside a retrace): Rrecreate D240 finds such a picture between two.
 
 ## A palace's job ended (2026-11-29; roadmap phase 10, `src/days.rs`, `src/jobs.rs`)
 
