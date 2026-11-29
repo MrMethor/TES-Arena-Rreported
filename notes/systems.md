@@ -1244,7 +1244,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   throughout; the sixth figure over 5 by `DIV CL` leaves the remainder in AH, which changes nothing: the panels that
   reach it step that figure by 5 from a multiple of 5) read the flags at the slot's offset and the switches write
   them there (quirk `spellmaker_flags_by_slot`: for Light in a later slot, an effect's byte). The target (`+1835C`: from
-  the least, none where the last effect has no least), the element (`+18385`: where an effect is marked, DS:566F's
+  the least, none where the last effect has no least: `+18454` counts an earlier effect's none, FFFFh, in the most,
+  so Cure before Transfer raises the target to FFh, quirk `spellmaker_least_target_none`), the element (`+18385`: where an effect is marked, DS:566F's
   five), New (`+183AC`: "Are you sure ?"). Buy (`spellmaker_buy` +18517): the name, an effect and the gold checked in
   message boxes (`spparts.rci`'s tiles, D6h, centred on the screen: the guild's `+16DD6` set the clip), the record
   into the first own record without a name, its number with 80h into the book (quirk `spellmaker_spells_past_book`),

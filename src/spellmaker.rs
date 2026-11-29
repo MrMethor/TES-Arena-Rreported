@@ -321,12 +321,15 @@ fn cleared(sm: &mut Spellmaker) {
 }
 
 /// `+18454`: the least target the spell's effects allow (the most of theirs, DS:5A84), and whether the last effect
-/// present has none (FFFFh: CF, the least 0).
+/// present has none (FFFFh: CF, the least 0). Quirk spellmaker_least_target_none: an earlier effect's FFFFh counts in
+/// the most; fixed, those with none are left out.
 fn least_target(sm: &Spellmaker) -> (u16, bool) {
     let (mut least, mut none) = (0u16, false);
     for i in (0..3).filter(|&i| sm.record[0x29 + i] != 0xFF) {
         none = sm.targets[i] == 0xFFFF;
-        least = least.max(sm.targets[i]);
+        if !none || rrc_runtime::keeps("spellmaker_least_target_none") {
+            least = least.max(sm.targets[i]);
+        }
     }
     if none { (0, true) } else { (least, false) }
 }

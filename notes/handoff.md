@@ -188,13 +188,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - Then the Spellmaker (`guild_spellmaker` +1C14D, `src/spellmaker.rs`; notes/systems.md, "The mages' guild"): its
   screen, the name, the effects (their lists, the panels with their figures, links and switches, the 17 cost kinds),
   Edit Effects, the target, the element, New and Buy (the own record, the book, SPELLS written): `spellmaker`,
-  `spellmkname`, `spellmkdmg`, `spellmkbuy`, `spellmkedit`, `spellmklight` match whole (153 in the scope). The
+  `spellmkname`, `spellmkdmg`, `spellmkbuy`, `spellmkedit`, `spellmklight` match whole (155 in the scope). The
   presentation draws no compass after a picked screen (a service) closes, and its PaletteBack keeps the screen kept.
   Lists move by held keys every poll: sessions click rows (twice), and scroll by the bar (a place, not a hold).
-  `spellmkcost` shows `spellmaker_cost_word` (three effects, two at their most, the widest target). Quirks left to show:
+  `spellmkcost` shows `spellmaker_cost_word` (three effects, two at their most, the widest target), `spellmkfx`
+  `spellmaker_least_target_none` (Cure, then Transfer: the target FFh), `spellmkfull`
+  `spellmaker_spells_past_book` (a Buy into a full book). Lists' rows are 9 high (DS:102C's font): row n at y 33 +
+  9n + 4. Quirks left to show:
   `spellmaker_least_target_index` (Destroy added into a freed second slot with the third's first figure 4 or more),
   `spellmaker_flags_by_slot` (Light's switch in a later slot writes an effect's byte: the page then shows a garbage
-  effect), `spellmaker_attribute_cancel` (noted as not ported where kept), `spellmaker_spells_past_book`.
+  effect), `spellmaker_attribute_cancel` (noted as not ported where kept).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

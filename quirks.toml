@@ -634,10 +634,19 @@ fix = "the table read at the effect's kind"
 provenance = "agent"
 
 [[quirk]]
+name = "spellmaker_least_target_none"
+at = "ACD.EXE+18470"
+what = "+18454 takes the most of the effects' least targets (DS:5A84) with FFFFh (none) among them, and reads none only where the last effect present has it: an effect with none before one with a least (Cure, then Transfer) gives FFFFh, so the cost (+183EF) raises the target to FFh (its text past DS:5691's five) and the target's steps (+18484) to near 500 an effect"
+fix = "an effect with none left out of the most"
+shown = "spellmkfx tick 65: the screen"
+provenance = "agent"
+
+[[quirk]]
 name = "spellmaker_spells_past_book"
 at = "ACD.EXE+185A7"
 what = "the Spellmaker's Buy adds the spell made (its own record's number with 80h) at the player's record's +367h plus its count (+366h, a byte) without a bound: from the 161st the record's next fields are written (+407h on), and past 255 the count wraps to 0 (its own spells are 32 at most, but the guild's sell more)"
 fix = "a spell inscribed into a full book (A0h) refused: the gold and the spell kept"
+shown = "spellmkfull tick 63: spells.known[160]"
 provenance = "agent"
 
 [[quirk]]

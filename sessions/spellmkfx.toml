@@ -1,0 +1,56 @@
+description = "The village's mages' guild's Spellmaker: Cure added, then Transfer: an effect with no least target before one with a least, the target raised to FFh (quirk spellmaker_least_target_none), then left by Exit (roadmap phase 5)"
+inputs = "spellmkfx.inputs"
+seconds = 696.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "9311288eedb8cc9980ec2de6a5444b0b6948d1d1919033c0afbe2114ec6bdc0b"
+run = "4de4daec0a7cc6e1067727246cac01267f8f9bef946aa7fb5484b29f5b2912e9"
+ticks = 69
+clockwork = "0.1.0"
+memory = "c211283cd22604f8d008cbfa129da9424a35d6183526553589957920c0a00d95"
+identity = "638ea580a9dce89de6f020a263bf49bb559d4676c57568a904b1d69bfd1a33b3"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32
