@@ -4435,3 +4435,12 @@
 {"t":1795982684,"cmd":"compare","args":["palacegoes","--transplant","1","--fields"],"ok":true,"session":"palacegoes","end":"match"}
 {"t":1795982691,"cmd":"standalone","ok":true}
 {"t":1795988757,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1795988788,"cmd":"peek","args":["palacedelivered","--tick","46","player_position","player_angle","location_kind"],"ok":true}
+{"t":1795988823,"cmd":"session","args":["add","palaceescort","--seconds","905","--from","questgive","--tick","80","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/palaceescort.inputs","--description","As palaceoffer with its Travel 2 BIOS counts earlier: a palace's job of kind 3 (an escort) made and offered by the ruler; roadmap phase 10"],"ok":true}
+{"t":1795988840,"cmd":"record","args":["palaceescort"],"ok":true}
+{"t":1795988840,"cmd":"peek","args":["palaceescort","--tick","30","palace_jobs"],"ok":true}
+{"t":1795988897,"cmd":"compare","args":["palaceescort","--transplant","1","--fields"],"ok":false,"session":"palaceescort","end":"tick 45: random.seed","sourced":3}
+{"t":1795988957,"cmd":"compare","args":["palaceescort","--transplant","1","--fields","--notes"],"ok":false,"session":"palaceescort","end":"tick 45: random.seed","sourced":3}
+{"t":1795989052,"cmd":"compare","args":["palaceescort","--transplant","1","--fields"],"ok":true,"session":"palaceescort","end":"match"}
+{"t":1795989113,"cmd":"compare","args":["palaceescort","--transplant","1"],"ok":true,"session":"palaceescort","end":"match"}
+{"t":1795989170,"cmd":"suspects","args":["palaceescort"],"ok":true}

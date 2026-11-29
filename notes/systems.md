@@ -1568,6 +1568,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   kind 0's (`+1AE12`); its last minute (`+1B570`); +22h (`+1AFD2`); its reward (`+1B0A0`: the days, the last
   minute less the time over 1440 (`+1B504`), × +26h × (the level + 1)). Southpoint's day's jobs make one in
   `palacegoes`; its offer and the escort itself are not ported.
+- Session `palaceescort` (`palaceoffer` with its Travel 110 ms, 2 BIOS counts, earlier: a kind 3 job at Eldenroot,
+  offered by the queen and taken: `+1AB9E`, the escorted's portrait into the party as a tavern's escort, `+15169`,
+  DS:0F72's record either list's) matches whole.
 - A town entered (`+046D8`, after the day's jobs and the song, whatever `player_flags`): each palace's job taken
   whose +24h is the location's id, by where it goes: a tavern, a temple or a store found in the town's list by its
   pair (+16h against an entry's +2), +14h's word its cell; with none found +14h the list's first entry whole (the

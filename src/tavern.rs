@@ -325,7 +325,7 @@ impl Arena {
         if choice == Some(0) {
             let kind = (flags & 0xE00) >> 9;
             if kind == 3 {
-                self.escort_joins(job);
+                self.escort_joins(false, job);
             }
             let accepted = if flags & 0x100 != 0 { ACCEPTED } else { 0 };
             if accepted == 0 {

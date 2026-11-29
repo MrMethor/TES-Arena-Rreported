@@ -270,7 +270,8 @@ impl Arena {
         }
         let kind = (flags & 0xE00) >> 9;
         if kind == 3 {
-            unported("a palace's escort taken (ACD.EXE+1AB9E)");
+            // +1AB9E: the escorted joins (`+15169`), as a tavern's.
+            self.escort_joins(true, r.job);
         }
         let mut key = ACCEPTED;
         if r.to == TO_DUNGEON {

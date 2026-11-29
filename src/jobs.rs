@@ -291,8 +291,8 @@ impl Arena {
     /// plus a draw below 10 (`+16EE7`), drawn again while one of the nine slots (DS:0FD4 on) has it; | 80h for a
     /// woman (+28h); into the first free slot (FFh; with none DS:0FDD) and the record's +1Ch; DS:0D39 | 80h (the
     /// interface drawn again).
-    pub(crate) fn escort_joins(&mut self, job: usize) {
-        let at = job * TAVERN_JOB;
+    pub(crate) fn escort_joins(&mut self, palace: bool, job: usize) {
+        let at = job * if palace { PALACE_JOB } else { TAVERN_JOB };
         let base = u16::from(self.location.province).wrapping_mul(10);
         let taken = |a: &Self, v: u8| (0..9).any(|i| {
             let b = a.saved.engine_byte(PORTRAITS + i);
@@ -305,12 +305,13 @@ impl Arena {
             }
         };
         let slot = (0..9).find(|&i| self.saved.engine_byte(PORTRAITS + i) == 0xFF).unwrap_or(9);
-        let woman = self.jobs.tavern.get(at + 0x28).copied().unwrap_or(0) != 0;
+        let list = if palace { &mut self.jobs.palace } else { &mut self.jobs.tavern };
+        let woman = list.get(at + 0x28).copied().unwrap_or(0) != 0;
         let v = if woman { value | 0x80 } else { value };
-        self.saved.set_engine_byte(PORTRAITS + slot, v);
-        if let Some(b) = self.jobs.tavern.get_mut(at + 0x1C) {
+        if let Some(b) = list.get_mut(at + 0x1C) {
             *b = v;
         }
+        self.saved.set_engine_byte(PORTRAITS + slot, v);
         self.interface.stale = true;
     }
 
