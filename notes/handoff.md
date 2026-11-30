@@ -15,6 +15,45 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 2. The first rule (D160) is the register's (`rrc quirk`, `quirks.toml`): each error of the original goes in it as it
    is found, with its switch, and the port branches on it; `rrc check` and the commit hook refuse what doesn't.
 
+## The latest session (2026-11-30, the cloud): read this first
+
+- **The census is used differently now** (Rrecreate D242 to D247, the person's plan `docs/plans/census.md`, built in
+  this session). An item closes by its own comparison (`rrc compare SESSION --transplant T`), `rrc work done` and a
+  commit, with no census. The census runs per batch: when `rrc work done` or `rrc status` says `census    due` (5
+  items closed since the last), at a roadmap phase's end and before a stage's gate, as `rrc work --run --at HEAD` in
+  the background. It runs on a copy of the port at that commit (the cache's `copies/`), so the work goes on in the
+  working copy meanwhile; commit before starting it, since it counts HEAD. It counts 3 sessions at once (`--jobs N`
+  to change), keeps a clean census as the session's comparison (`kept`), names the commits that reached a session
+  newly differing (`new`), and when it ends takes back its censuses and the session files it recorded (`taken`). The
+  whole scope (196 sessions) takes about 22 minutes, plus the recording when the knowledge changed; `rrc work --run
+  --all` (comparing too) at a day's end and before a gate. Never record by hand-written loops.
+- **Running when this was written:** a census on a copy at f33bef7 ("The liquid's pages given at a transplant"),
+  started after three names were added (`liquid_file`, `liquid_context`, `liquid_pages_memory`), so it records every
+  session first. If its notification never came (the session ended), run `rrc work --run --at HEAD` again; if it
+  ended, commit the session files and the journal it changed (`taken     N sessions recorded in the copy`).
+- **Done in this session**, every one matching in every field, frame, sound and saved file:
+  - the artifact's contact: ACCEPT (`artifactaccept`), too little gold (`artifactpoor`), met again after a counter
+    (`artifactagain`, `artifactagainpaid`: quirk `contact_again_draw_astray`), COUNTER at him (`artifactcounter`,
+    `artifactgiveup`: quirk `contact_gives_up_twice`);
+  - the map's dungeon: the journey by the world map (`artifactmap`), down its 4 levels (`artifactmapdown`), its chest
+    opened (`artifactmapchest`): `+23851` puts the chest, `+23873` and `+1EA80` find the map and name and mark the
+    artifact's dungeon (in Morrowind: DS:0FE4 its number, DS:0FE5 the province);
+  - the liquid's pages given at a transplant (`[[present]] liquid_pages`, `[[carry]] liquid_pages.read`): the floor's
+    background in a dungeon entered from a town (notes/systems.md, "The artifacts").
+  - 196 sessions in scope; the register (`rrc quirk`) at 119, 45 of their switches not shown yet; `rrc check` clean.
+- **Next, the artifact's dungeon** (the errand's end): a session from `artifactmapchest`'s end out of the dungeon (its
+  way up on each level, or the world map from outside), the world map to Morrowind's dungeon (CITYDATA's province 3,
+  location 32 + DS:0FE4), down its 4 levels (each level's way down 1C1Ch: read the map from the port's trace,
+  `.rrc/compare/SESSION/port.jsonl`, the `map` field at the level's first tick), its chest at DS:0FEE (y × 256 + x
+  × 2). Then port `+238CB`: `+1EC56` with 8Eh (the artifact whose kind is 8Eh takes `+12974`, a level up); else
+  `+177F1` (40 slots, +0Eh & 40h used; full: "Your inventory is full." DS:19DE in DS:1026's font), the chest off
+  (`+239E5`), `+1EAD8` (1F5h's text in a box, the artifact's item made by `+1EB31` from DS:78C3's kind: the makers
+  in `src/making.rs`; put in the free slot, `items_sort`; DS:0FDD to 0FEF cleared but DS:0FE7), DS:0FE5 FFh.
+- **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
+  +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
+  tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts
+  at tick 1, so a session must start in play (not inside a box or a screen).
+
 ## Where the work runs, and what the last session left (2026-11-25, the cloud)
 
 - Since Rrecreate D221 (the person's call) the port's work runs in a Claude Code cloud session: `notes/cloud.md` (its
