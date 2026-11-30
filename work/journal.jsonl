@@ -4897,3 +4897,5 @@
 {"t":1796043208,"cmd":"peek","args":["artifacttavern","--tick","35","player_position"],"ok":true}
 {"t":1796043209,"cmd":"peek","args":["artifacttavern","--tick","35","player_angle"],"ok":true}
 {"t":1796049462,"cmd":"work","args":["--run"],"ok":true}
+{"t":1796051101,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at ded5659 started 1796049816"}
+{"t":1796051607,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at ded5659 started 1796051600"}
