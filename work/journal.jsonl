@@ -4892,3 +4892,8 @@
 {"t":1796043003,"cmd":"compare","args":["artifactgiveup","--transplant","1","--fix","contact_gives_up_twice"],"ok":false,"sourced":3}
 {"t":1796043066,"cmd":"suspects","args":["artifactcounter"],"ok":true}
 {"t":1796043152,"cmd":"suspects","args":["artifactgiveup"],"ok":true}
+{"t":1796043183,"cmd":"show","args":["--asm","ACD.EXE+29977"],"ok":true}
+{"t":1796043183,"cmd":"show","args":["--asm","ACD.EXE+239E5"],"ok":true}
+{"t":1796043208,"cmd":"peek","args":["artifacttavern","--tick","35","player_position"],"ok":true}
+{"t":1796043209,"cmd":"peek","args":["artifacttavern","--tick","35","player_angle"],"ok":true}
+{"t":1796049462,"cmd":"work","args":["--run"],"ok":true}
