@@ -4670,3 +4670,4 @@
 {"t":1796018002,"cmd":"compare","args":["rumorkept","--transplant","1"],"ok":true,"session":"rumorkept","end":"match"}
 {"t":1796018039,"cmd":"suspects","args":["rumorkept"],"ok":true}
 {"t":1796018039,"cmd":"standalone","ok":true}
+{"t":1796018481,"cmd":"work","args":["--run"],"ok":true,"session":"talk","end":"match"}
