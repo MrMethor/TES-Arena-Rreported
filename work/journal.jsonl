@@ -5035,3 +5035,4 @@
 {"t":1796056966,"cmd":"show","args":["--asm","ACD.EXE+177F5"],"ok":true}
 {"t":1796056966,"cmd":"show","args":["--asm","ACD.EXE+12974"],"ok":true}
 {"t":1796056966,"cmd":"show","args":["ACD.EXE+3D3DE","--texts","1"],"ok":true}
+{"t":1796060137,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at f33bef7 started 1796056947"}
