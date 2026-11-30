@@ -1,0 +1,16 @@
+description = "The artifact's contact met again after a keeper countered (roadmap phase 10)"
+inputs = "artifactagain.inputs"
+seconds = 720.0
+
+[from]
+session = "artifactpoor"
+tick = 27
+cycle = 5592011252
+
+[trace]
+hash = "e1ce99728dafa9fe5ef118b07919d14f3255ebdee7fc57c6752f660f6fcab428"
+run = "a5c1d9f7cc871c8b0802dccce7df01f713736024f1927a5874b13491e504d780"
+ticks = 20
+clockwork = "0.1.0"
+memory = "3f883cc88f8ec517fbe18d9555a9dc656b61be0a09cf01a53aefbf17476066c4"
+identity = "25f60b88430e31acd1cef4003312fa4f04981533659a08e98adeabd5957dba9e"

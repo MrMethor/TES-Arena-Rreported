@@ -95,6 +95,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "cell --fields compares"
 
 [[quirk]]
+name = "contact_again_draw_astray"
+at = "ACD.EXE+1EA6C"
+what = "The contact met again (+1E959) draws its text (+1EA45, situations 0 and 3) with DS still the file's segment (DS:9030's, the EMS frame E000h, artfact2.dat read at 0): random_word takes the pool's fields and the seed from the file's bytes at 91EEh to 91F9h, so the pool path reads the word at 480A:2E65 (in Clockwork's runs ACD.EXE+49D85, a table's 0201h), then the next two bytes on, and adds 2 to the file's bytes at 91EEh and takes 1 from those at 91F2h (artifact 15's deal text shows 'g.' and 'Hd'); the game's seed and pool are left as they were"
+fix = "The draw from the game's own seed (random_word with the data segment), the file's text unchanged"
+shown = "artifactagain tick 14: random.seed"
+provenance = "agent"
+
+[[quirk]]
 name = "creature_levels_from_memory"
 at = "ACD.EXE+26C5D"
 what = "+26C29 reads its tables at 47D2h, 47EAh, 4802h in DS as it finds it: with a creature's record, whatever pictures the program has cached after the records (an input in comparisons; played on its own the port has the tables, either way)"

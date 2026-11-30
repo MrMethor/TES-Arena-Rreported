@@ -1,0 +1,14 @@
+# From artifactpoor's end (the tavern's second job offered): N, its refusal clicked away; the keeper clicked: the
+# contact met again with DS:0FE6 & 1 (+1E959: artfact2.dat's offer, its draw astray, in two pages, the row YES NO
+# CANCEL), NO, his farewell's page clicked on; then the tavern's menu. Roadmap phase 10.
+703500:n
+706000:{mouse 320 160 1}
+706300:{mouse 320 160 0}
+708000:{mouse 320 90 0}
+709000:{click 320 90}
+711500:{mouse 320 160 1}
+711800:{mouse 320 160 0}
+713500:{mouse 320 132 0}
+714000:{click 320 132}
+717000:{mouse 320 160 1}
+717300:{mouse 320 160 0}

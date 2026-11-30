@@ -1716,8 +1716,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `artifactcontact` with 2000 gold: ACCEPT, the deal's six pages, the Mines of Griprock in Summurset Isle, then the
   job offered there refused and the next offered) matches whole, the logbook too; `artifactpoor` (152 gold to 860:
   "You don't have enough money." in the bar till a click, then the tavern's job's teller, its offer refused, the next)
-  too, leaving DS:0FE6's bit 0 set. Not ported: COUNTER (`+19A29` for kinds 5 and 6) and with DS:0FE6 & 1 the
-  contact's `+1E959`.
+  too, leaving DS:0FE6's bit 0 set. Not ported: COUNTER (`+19A29` for kinds 5 and 6).
+- The contact met again with DS:0FE6 & 1 (`+1E959`, no haggle): the days left into DS:7880 (nothing reads it: the
+  one instruction that names it is this write), the EMS page DS:1032 mapped (`+05C86`) and `artfact2.dat` (DS:7873)
+  read whole into the EMS frame (DS:9030, E000h, at 0); `yesno.img`; `+1EA45` situation 0 (as `+19D3D`'s text, from
+  that file) in the bar's pages, the last the row YES NO CANCEL. YES: with the price (DS:0FEE) paid, situation 1 in
+  pages, its last a click, then (back in `+1E817`) DS:0FE6 | 8 | 4 and `+1E8EF`'s dungeon; too little, DS:198C in the
+  bar till a click. NO: `+1EA1D`, situation 3 in pages, its last a click. CANCEL: nothing. Then `+1E875` and the
+  tavern's jobs. The draw in `+1EA45` runs with DS the file's segment (quirk `contact_again_draw_astray`):
+  random_word reads the pool's fields from the file's bytes at 91EEh ("e.\nHe "), so it takes the word at 480A:2E65
+  (DS:E385 with the program at 1118h as in Clockwork's runs: a table's 0201h, 0 below 3; the next draw the word after,
+  0000h), adds 2 to the file's 91EEh and takes 1 from its 91F2h (text 228, artifact 15's deal, shows "g." and "Hd");
+  the game's seed and pool untouched. Its path for no days left (`+1EA0B`) would pop `+1E898`'s return address and
+  map that as an EMS page, but `+1E817` asks the same days first, so it never runs: it changes nothing the game does.
+  `artifactagain` (from `artifactpoor`'s end: the keeper clicked again, NO, the farewell, the tavern's menu) and
+  `artifactagainpaid` (2000 gold by an edit: YES, the deal's five pages, the Hole of Skouhath marked) match whole;
+  with the quirk fixed `artifactagain` differs at tick 14 in the seed.
 - Every keeper's counter (`+19EB5`) sets DS:0FE6's bit 0, the contact's (quirk `store_counter_marks_contact`).
 
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)

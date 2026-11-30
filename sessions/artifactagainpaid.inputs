@@ -1,0 +1,22 @@
+# As artifactagain with 2000 gold by an edit: the contact met again, YES (+1E9BE: the price paid), the deal's text
+# (artfact2.dat's situation 1) in pages, each clicked on, the last too; then +1E8EF (1F6h's entry in the logbook, the
+# map's dungeon named and marked) and the tavern's menu. Roadmap phase 10.
+703500:n
+706000:{mouse 320 160 1}
+706300:{mouse 320 160 0}
+708000:{mouse 320 90 0}
+709000:{click 320 90}
+711500:{mouse 320 160 1}
+711800:{mouse 320 160 0}
+713500:{mouse 220 132 0}
+714000:{click 220 132}
+717000:{mouse 320 160 1}
+717300:{mouse 320 160 0}
+719500:{mouse 320 160 1}
+719800:{mouse 320 160 0}
+722000:{mouse 320 160 1}
+722300:{mouse 320 160 0}
+724500:{mouse 320 160 1}
+724800:{mouse 320 160 0}
+727000:{mouse 320 160 1}
+727300:{mouse 320 160 0}

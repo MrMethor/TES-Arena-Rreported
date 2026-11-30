@@ -92,6 +92,12 @@ pub enum Wait {
     ContactLeft,
     /// The contact's deal's last page: a click there, then the map's dungeon (`+1E8EF`) and the tavern's jobs.
     ContactDeal,
+    /// The contact met again (`+1E959`): his offer's row, `yesno.img` (`row_wait`).
+    ContactAgain,
+    /// The contact met again: his farewell's last page, a click there, then the tavern's jobs.
+    ContactAgainLeft,
+    /// The contact met again: his deal's last page, a click there, then the map's dungeon and the tavern's jobs.
+    ContactAgainDeal,
 }
 
 impl Wait {
@@ -100,9 +106,14 @@ impl Wait {
             Wait::Offer | Wait::Menu | Wait::Rumor => "choice_wait",
             Wait::RoomList | Wait::DrinkList => "list_wait",
             Wait::RoomDays | Wait::Counter => editor.map_or("key", |r| r.wait.sync()),
-            Wait::RoomOffer | Wait::RoomDeal | Wait::Sneak | Wait::CounterRow | Wait::ContactOffer => "row_wait",
+            Wait::RoomOffer
+            | Wait::RoomDeal
+            | Wait::Sneak
+            | Wait::CounterRow
+            | Wait::ContactOffer
+            | Wait::ContactAgain => "row_wait",
             Wait::Page => "page_wait",
-            Wait::ContactLeft | Wait::ContactDeal => "page_wait",
+            Wait::ContactLeft | Wait::ContactDeal | Wait::ContactAgainLeft | Wait::ContactAgainDeal => "page_wait",
         }
     }
 }
@@ -129,6 +140,10 @@ pub struct Tavern {
     /// DS:8A56 as the running `+1A9F9` found it: 0 while it runs, put back at its end (`+1AC95`).
     #[serde(default)]
     pub kept_done: u8,
+    /// The draws the artifact's contact met again made from the file's bytes (`+1E959`, quirk
+    /// `contact_again_draw_astray`): the pool's offset and count in the file moved by each.
+    #[serde(default)]
+    pub again_draws: u16,
     /// A text's pages in the bar not shown yet (`+167C8`), and the wait after its last (its row's).
     #[serde(default)]
     pub pages: Vec<Vec<Vec<u8>>>,
@@ -543,10 +558,15 @@ impl Arena {
                     }
                 }
                 // Never waited at: its last page's click is the pass's own.
-                Wait::ContactLeft | Wait::ContactDeal => return true,
+                Wait::ContactLeft | Wait::ContactDeal | Wait::ContactAgainLeft | Wait::ContactAgainDeal => return true,
                 Wait::ContactOffer => {
                     if let Some(button) = self.row_poll(tick) {
                         return !self.contact_offer_answered(tick, button);
+                    }
+                }
+                Wait::ContactAgain => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.contact_again_answered(tick, button);
                     }
                 }
                 Wait::CounterRow => {

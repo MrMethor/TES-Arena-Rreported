@@ -1,0 +1,22 @@
+description = "The artifact's contact met again and paid: the deal, the map's dungeon named and marked (roadmap phase 10)"
+inputs = "artifactagainpaid.inputs"
+seconds = 731.0
+
+[from]
+session = "artifactpoor"
+tick = 27
+cycle = 5592011252
+
+[trace]
+hash = "e6fcb48e4e3565eb6aa00a061e1819b93ce9b1d47c058dc79901ff97151d218f"
+run = "fc2c9d242375a9b6cfe7fa5d0b302b3632b42100d91579e310be9ce64c6bd077"
+ticks = 28
+clockwork = "0.1.0"
+memory = "2e83565a638fc1284f9290e60bec552b19ac05124759e975a85db4892ca3dc08"
+identity = "e23eebe31a0f72b6ed977c9f83120b3bd14fea429a35b09f3087d086611eff3e"
+
+[[edit]]
+tick = 3
+at = "player_gold"
+note = "a scenario: gold enough for the contact's price"
+value = 2000

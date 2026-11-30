@@ -159,12 +159,16 @@ impl Arena {
 
 /// "...More" (DS:4B1B), between a text's pages in the bar.
 const MORE: u32 = DS + 0x4B1B;
+/// The word the contact met again's draw takes first (quirk `contact_again_draw_astray`): 480A:2E65, the far pointer
+/// `artfact2.dat`'s bytes at 91EEh make, is DS:E385 with the program loaded as in Clockwork's runs (at 1118h; a DOS that
+/// loads it elsewhere gives other words); a table's 0201h, never written.
+const POOL_WORD: u32 = DS + 0xE385;
 
 impl Arena {
     /// `+1E817` at a tavern's set-up (`+1D958`): unless `player_state` & 4000h, DS:0FE6 & 4, DS:0FE6 without 2, or the
     /// door (DS:0FD2, its low byte halved) not the contact's tavern's (DS:0FDE): DS:0AB2 FFh, nothing. Else DS:0AB2 0;
     /// no days left (`+1E937`), the errand over (DS:0FE6 & F1h), DS:0AB2 FFh; else (`+1E898`) with DS:0FE6 & 1
-    /// `+1E959` (not ported), else the contact's haggle (`+19960` with DH 5, or 6 with DS:0FE6 & 8: its price DS:0FEE,
+    /// `contact_again` (`+1E959`), else the contact's haggle (`+19960` with DH 5, or 6 with DS:0FE6 & 8: its price DS:0FEE,
     /// margins 1Eh and 28h, the player's mood). True while it waits.
     pub(crate) fn contact_met(&mut self, tick: &Tick) -> bool {
         let flags = self.saved.engine_byte(FLAGS);
@@ -182,10 +186,7 @@ impl Arena {
             return false;
         }
         if flags & 1 != 0 {
-            crate::unported("an artifact's contact met after a keeper countered (ACD.EXE+1E959)");
-            self.saved.set_engine_byte(FLAGS, flags | 8);
-            self.saved.set_engine_byte(NAMES, 0xFF);
-            return false;
+            return self.contact_again(tick);
         }
         let kind = if flags & 8 != 0 { 6 } else { 5 };
         let price = u16::from_le_bytes([self.saved.engine_byte(PRICE), self.saved.engine_byte(PRICE + 1)]);
@@ -217,7 +218,12 @@ impl Arena {
                 Vec::new()
             }
         };
-        let mut text = self.codes_filled(tick, &raw, &crate::codes::Codes::default());
+        self.contact_filled(tick, &raw)
+    }
+
+    /// A contact's text filled (`+2DA2A`), its line feeds and returns spaces (`+1EC33`), lines of 60 (`+1633F`).
+    fn contact_filled(&mut self, tick: &Tick, raw: &[u8]) -> Vec<u8> {
+        let mut text = self.codes_filled(tick, raw, &crate::codes::Codes::default());
         for b in &mut text {
             if matches!(*b, 0x0A | 0x0D) {
                 *b = b' ';
@@ -256,7 +262,8 @@ impl Arena {
             crate::drawn::Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts },
         ]);
         if last {
-            if matches!(after, crate::tavern::Wait::ContactLeft | crate::tavern::Wait::ContactDeal) {
+            use crate::tavern::Wait;
+            if matches!(after, Wait::ContactLeft | Wait::ContactDeal | Wait::ContactAgainLeft | Wait::ContactAgainDeal) {
                 // +16879 (DS:13D3 0): the buttons let go (+17761), a click (+1687F: update_mouse, the pointer, the
                 // copy, until a button), the bar back (+17900).
                 self.drawn.push(crate::drawn::Drawn::Copied);
@@ -273,10 +280,16 @@ impl Arena {
                     }
                 }
                 self.bar_back_let_go(tick);
-                if after == crate::tavern::Wait::ContactDeal {
-                    return self.contact_dealt(tick);
-                }
-                return self.contact_left(tick);
+                return match after {
+                    Wait::ContactDeal => {
+                        // +19F51: `negotbut.img` again.
+                        self.row_picture(0x1322);
+                        self.contact_dealt(tick)
+                    }
+                    Wait::ContactAgainDeal => self.contact_dealt(tick),
+                    Wait::ContactAgainLeft => self.contact_ended(tick),
+                    _ => self.contact_left(tick),
+                };
             }
             self.row_opened(tick);
             if let Some(t) = &mut self.tavern {
@@ -347,11 +360,10 @@ impl Arena {
         self.bar_paged(tick, &text, crate::tavern::Wait::ContactDeal)
     }
 
-    /// The deal's end (`+19F51`: `negotbut.img` again), DS:0FE6 | 8 | 4 and `+1E8EF`: 1F6h's text (`+1BCB4` with AX 2)
+    /// The deal's end: DS:0FE6 | 8 | 4 and `+1E8EF`: 1F6h's text (`+1BCB4` with AX 2)
     /// into the logbook (`+27E3A`); "%amn" filled (`+2DA2A`), a dungeon of the artifact's province (DS:0FE3) named so
     /// (`+27B7A` with 1: DS:0FE2 its number), DS:0FE6 | 4, and marked on its map (`+27B7A` with 4); then `+1E875`.
     fn contact_dealt(&mut self, tick: &Tick) -> bool {
-        self.row_picture(0x1322);
         let flags = self.saved.engine_byte(FLAGS);
         self.saved.set_engine_byte(FLAGS, flags | 8 | 4);
         self.set_template_key(0x1F6);
@@ -367,6 +379,84 @@ impl Arena {
         self.saved.set_engine_byte(FLAGS, flags | 4);
         self.dungeon_marked(province, number);
         self.contact_ended(tick)
+    }
+
+    /// The contact met again after a keeper countered (`+1E959`, DS:0FE6 & 1): the days left into DS:7880 (which
+    /// nothing reads), `artfact2.dat` read (DS:7873, `+07428`), `yesno.img` (`+164CE`), situation 0's text (`+1EA45`: as
+    /// `+19D3D`'s, from that file) in the bar's pages, its last the row (DS:13D3 1). True while it waits.
+    fn contact_again(&mut self, tick: &Tick) -> bool {
+        if let Some(t) = &mut self.tavern {
+            t.again_draws = 0;
+        }
+        self.row_picture(0x132F);
+        let text = self.contact_again_text(tick, 0);
+        self.bar_paged(tick, &text, crate::tavern::Wait::ContactAgain)
+    }
+
+    /// `+1EA45`: `artfact2.dat`'s text of the artifact × 15 + 3 × `situation` + a draw below 3 (but for situation 1),
+    /// filled as `contact_text`'s. Its draw runs with DS the file's segment (quirk `contact_again_draw_astray`):
+    /// random_word's pool, by the file's bytes at 91EEh (480A:2E65 and its count "e "), gives the word at 480A:2E65 +
+    /// 2 × the draws before (in Clockwork's runs ACD.EXE+49D85 on), and moves the file's 91EEh on by 2 and its 91F2h
+    /// back by 1, the text read from the file as so changed; the game's seed untouched.
+    fn contact_again_text(&mut self, tick: &Tick, situation: u8) -> Vec<u8> {
+        let artifact = u16::from(self.saved.engine_byte(ARTIFACT));
+        let astray = rrc_runtime::keeps("contact_again_draw_astray");
+        let draws = self.tavern.as_ref().map_or(0, |t| t.again_draws);
+        let draw = if situation == 1 {
+            0
+        } else if astray {
+            if let Some(t) = &mut self.tavern {
+                t.again_draws += 1;
+            }
+            let at = POOL_WORD + 2 * u32::from(draws);
+            let word = rrc_runtime::original::program().bytes(at, 2);
+            u16::from_le_bytes([word[0], word[1]]) % 3
+        } else {
+            self.random.range(0, 3)
+        };
+        let n = artifact * 15 + 3 * u16::from(situation) + draw;
+        let mut bytes = match crate::texts::game_file("ARTFACT2.DAT") {
+            Ok(bytes) => bytes,
+            Err(e) => {
+                crate::unported(&format!("the artifact's contact's texts: {e}"));
+                Vec::new()
+            }
+        };
+        let moved = self.tavern.as_ref().map_or(0, |t| t.again_draws);
+        if astray && moved > 0 && bytes.len() >= 0x91F4 {
+            let word = |b: &[u8], at: usize| u16::from_le_bytes([b[at], b[at + 1]]);
+            let offset = word(&bytes, 0x91EE).wrapping_add(2 * moved);
+            let left = word(&bytes, 0x91F2).wrapping_sub(moved);
+            bytes[0x91EE..0x91F0].copy_from_slice(&offset.to_le_bytes());
+            bytes[0x91F2..0x91F4].copy_from_slice(&left.to_le_bytes());
+        }
+        let raw = bytes.split(|&b| b == 0).nth(usize::from(n)).map(<[u8]>::to_vec).unwrap_or_default();
+        self.contact_filled(tick, &raw)
+    }
+
+    /// The row met again answered (after `+17900`): Yes (0) with gold enough (DS:0FEE) the price paid and situation 1's
+    /// text in pages, its last a click, then the deal's end; with too little DS:198C in the bar (`+16671`); No (1) his
+    /// farewell (`+1EA1D`: situation 3's, its last a click); else nothing. Without the deal, `+1E875`. True while it
+    /// waits.
+    pub(crate) fn contact_again_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        self.bar_back_let_go(tick);
+        match button {
+            0 => {
+                let price = u16::from_le_bytes([self.saved.engine_byte(PRICE), self.saved.engine_byte(PRICE + 1)]);
+                if self.player.gold < u32::from(price) {
+                    self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+                    return self.contact_ended(tick);
+                }
+                self.player.gold -= u32::from(price);
+                let text = self.contact_again_text(tick, 1);
+                self.bar_paged(tick, &text, crate::tavern::Wait::ContactAgainDeal)
+            }
+            1 => {
+                let text = self.contact_again_text(tick, 3);
+                self.bar_paged(tick, &text, crate::tavern::Wait::ContactAgainLeft)
+            }
+            _ => self.contact_ended(tick),
+        }
     }
 
     /// `+1E875`: DS:0FE6 | 8, DS:0AB2 FFh; the haggle over, the tavern's jobs. True while it waits.
