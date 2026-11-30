@@ -1403,7 +1403,9 @@ const GAUGE_ROWS: u16 = 0x1A;
 /// `+290B8`: the player's gauges (health, fatigue, magic: each its value and its most), on the screen and in
 /// the buffer alike (`+290F4`): of 26 rows, (value << 8) / most × 26 >> 8 from the bottom in its colour, the
 /// rest black; all black with a most of 0. A value is at least 0 and at most its most.
-pub fn gauges(buffer: &mut [u8], screen: &mut [u8], values: &[u16; 6]) {
+pub fn gauges(buffer: &mut [u8], screen: &mut [u8], values: &[u16; 6]) -> Option<u8> {
+    // +29116: DS:9288 each gauge's colour, but for one whose most is 0.
+    let mut text_colour = None;
     for (i, &(x, colour)) in GAUGES.iter().enumerate() {
         let (value, most) = (values[2 * i], values[2 * i + 1]);
         let value = if (value as i16) < 0 {
@@ -1418,6 +1420,9 @@ pub fn gauges(buffer: &mut [u8], screen: &mut [u8], values: &[u16; 6]) {
             ((share * u32::from(GAUGE_ROWS)) >> 8) as u16
         };
         let colour = if most == 0 { 0 } else { colour };
+        if most != 0 {
+            text_colour = Some(colour);
+        }
         for row in 0..usize::from(GAUGE_ROWS) {
             let c = if row < usize::from(GAUGE_ROWS - filled.min(GAUGE_ROWS)) {
                 0
@@ -1432,6 +1437,7 @@ pub fn gauges(buffer: &mut [u8], screen: &mut [u8], values: &[u16; 6]) {
             }
         }
     }
+    text_colour
 }
 
 /// command_keys from +04C8B: the pointer (`pointer`, its pixels in ARROWS.CIF) through `+05A6A` (clipped
@@ -1558,7 +1564,7 @@ mod tests {
         let mut buffer = vec![0xFFu8; WIDTH * 200];
         let mut screen = vec![0xFFu8; WIDTH * 200];
         // Health half full (13 of 26 rows), fatigue over its most (all), magic with no most (black).
-        gauges(&mut buffer, &mut screen, &[50, 100, 300, 200, 5, 0]);
+        let _ = gauges(&mut buffer, &mut screen, &[50, 100, 300, 200, 5, 0]);
         let column = |x: usize| {
             (0..26)
                 .map(|r| screen[(168 + r) * WIDTH + x])

@@ -72,6 +72,8 @@ pub struct Creatures<'a> {
     pub interface_stale: &'a mut bool,
     /// An item a blow broke (`+2AC07`), for `item_breaks` after the actors.
     pub broken: &'a mut Option<usize>,
+    /// The spells creatures cast on themselves this pass (their active record, their actor), for `spell_apply` after.
+    pub self_casts: &'a mut Vec<(u16, usize)>,
     /// The player not walking, as a citizen near stops for it (`+026F5`): no mouse mover (77Eh), no speed or the
     /// left button up; `input_flags` without 10h; the record's flags2 without 1 (DS:05BE).
     pub still: bool,
@@ -989,7 +991,11 @@ impl Creatures<'_> {
             return;
         };
         if (record.get(crate::spells::TARGET).copied().unwrap_or(0) as i8) <= 0 {
-            unported("a creature's spell on the player at once (ACD.EXE+29E93)");
+            // +29E93: on its caster at once (DS:0D5A 1, DS:0D5C the record: `spell_apply` +2A631, done after the
+            // creatures' turns, `Arena::self_casts_applied`), then blood 19h on it (+027E5).
+            self.self_casts.push((slot, i));
+            let at = (self.actors[i].x, self.actors[i].y);
+            crate::attack::blood(self.hit_effects, at, i, 0x19, (self.level.flat_base, self.level.inf_key()));
             return;
         }
         self.spells.active_or(slot, 0x0A, 0x20);

@@ -362,6 +362,9 @@ struct Arena {
     /// An item a blow on the player broke, for `item_breaks` after the actors.
     #[serde(skip)] // not fed: set and taken in one pass's actors
     broken_item: Option<usize>,
+    /// The spells creatures cast on themselves in the pass (`Creatures::self_casts`).
+    #[serde(skip)] // not fed: the creatures' turns fill it and the same pass empties it
+    self_casts: Vec<(u16, usize)>,
     /// Which flat each enemy woke from: the port's own, for the fix of `flat_back_last_woken`.
     #[serde(default)]
     flats_woken: [u8; 8],
@@ -1163,6 +1166,7 @@ impl Arena {
             effect: &mut self.effect,
             interface_stale: &mut self.interface.stale,
             broken: &mut self.broken_item,
+            self_casts: &mut self.self_casts,
             still,
             wild_peopled,
         }
@@ -1936,6 +1940,7 @@ impl Arena {
         if let Some(at) = self.broken_item.take() {
             self.item_breaks(at);
         }
+        self.self_casts_applied(&mut played);
         // The sounds the actors played (play_sound), in their order, and the missiles' (+2A131, after them).
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
@@ -2340,8 +2345,9 @@ impl Arena {
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
         }
-        // +2B1ED, within the blow: a capture job's person beaten.
+        // +2B1ED, within the blow (after the weapon's picture, `Drawn::Weapon`): a capture job's person beaten.
         if let Some(defender) = capture {
+            self.drawn.push(drawn::Drawn::Weapon);
             self.person_captured(tick, defender);
         }
         // The keys carried are drawn next (ACD.EXE+04D2F).
@@ -2683,6 +2689,7 @@ impl Arena {
             font,
             tiles,
             colour,
+            current: colour == CURRENT_COLOUR,
         });
         self.dissolve();
         self.drawn.push(drawn::Drawn::Copied);
@@ -3975,6 +3982,10 @@ struct Screen {
     pending: Vec<rrc_runtime::present::Shown>,
     /// The dissolve's generator (DS:4B8E, `+169A5`): the program's initial value until it is given or first used.
     dissolve_seed: Option<u16>,
+    /// The colour texts are drawn in (DS:9288), as the last text drawn set it: world_loop's 70h (`+0DF13`) and the
+    /// gauges' (`+29116`) each pass, a text box's, the status line's second draw (9Fh); given at a transplant (none,
+    /// 9Fh). The other texts' colours aren't followed.
+    text_colour: Option<u8>,
     /// The level's textures, and the MIF they are for.
     textures: Option<(Vec<u8>, textures::Textures)>,
     /// A noon-light level's textures as its first pass's walls are drawn (`Scene::walls_lit`): FOG.LGT's.
@@ -4122,6 +4133,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             .ok_or("text_blink: not a number")? as u16;
         // Not given (a start folder from before it was): the program's initial value.
         self.dissolve_seed = own["dissolve_seed"].as_u64().map(|s| s as u16);
+        self.text_colour = own["text_colour"].as_u64().map(|c| c as u8);
         // Null before the game's start allocates it.
         self.sky_block = bytes(&own["sky_block"]);
         // Null while DS:CCC2 is (before a level's load allocates the block).
@@ -4690,7 +4702,8 @@ impl Screen {
             self.text_blink = height;
         }
         // move_player's input_frame: the gauges, on the screen and in the buffer.
-        interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges);
+        // world_loop's +0DF13 leaves DS:9288 70h, then each gauge drawn its colour.
+        self.text_colour = Some(interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges).unwrap_or(0x70));
         // Its mouse zones: the pointer on the screen moved to the mouse on the bar, or taken off it.
         match scene.bar {
             (1, x, y) => {
@@ -4746,8 +4759,12 @@ impl Screen {
                 }
             }
         }
-        if let Some(at) = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass))
-            && let Some(r) = message_box(&scene.drawn[..at])
+        // A message box before the compass: one the weapon's blow showed (after `Drawn::Weapon`) over the weapon's
+        // picture, below; any other before it.
+        let compass_at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
+        let weapon_at = scene.drawn[..compass_at.unwrap_or(0)].iter().position(|d| matches!(d, drawn::Drawn::Weapon));
+        if let Some(at) = compass_at
+            && let Some(r) = message_box(&scene.drawn[..weapon_at.unwrap_or(at)])
         {
             self.records(&scene.drawn[r], frame);
         }
@@ -4764,6 +4781,11 @@ impl Screen {
                 texts::game_file(&name).unwrap_or_else(|e| panic!("the weapon's picture: {e}"))
             });
             interface::weapon(&mut self.buffer, cif, kind, frame);
+        }
+        if let (Some(w), Some(at)) = (weapon_at, compass_at)
+            && let Some(r) = message_box(&scene.drawn[w..at])
+        {
+            self.records(&scene.drawn[w + r.start..w + r.end], frame);
         }
         self.keys
             .get_or_insert_with(interface::KeyPictures::load)
@@ -4795,6 +4817,7 @@ impl Screen {
                     .centred(&mut self.buffer, text, 0xA0, 0x14, 0x70);
                 menu.font()
                     .centred(&mut self.buffer, text, 0xA1, 0x14, 0x9F);
+                self.text_colour = Some(0x9F);
             }
         }
         // The hotkeys' status (S, `key_s_action`): its box into the buffer and the buffer copied; the pass waits in it
@@ -4809,6 +4832,7 @@ impl Screen {
                     font: interface::MENU_FONT,
                     tiles: interface::MARBLE,
                     colour: 0xFC,
+                    current: false,
                 },
                 frame,
             );
@@ -5141,7 +5165,11 @@ impl Screen {
                 font,
                 tiles,
                 colour,
+                current,
             } => {
+                // DS:9288: the colour given, which its caller set; or the one the last text drawn left.
+                let colour = &if *current { self.text_colour.unwrap_or(0x9F) } else { *colour };
+                self.text_colour = Some(*colour);
                 let font = self
                     .fonts
                     .entry(*font)
@@ -5495,7 +5523,7 @@ impl Screen {
             }
             Drawn::Face(faces, n) => interface::face(&mut self.buffer, faces, *n),
             Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
-            Drawn::Compass => {}
+            Drawn::Compass | Drawn::Weapon => {}
             Drawn::Wait => {}
             Drawn::Interface {
                 no_spells,
@@ -5728,6 +5756,10 @@ fn main() -> std::process::ExitCode {
     rrc_platform::main::<Arena, Screen>("Arena", None)
         .unwrap_or_else(rrc_runtime::main_drawn::<Arena, Screen>)
 }
+
+/// A message box's look's colour that asks for the colour texts are drawn in as it is (DS:9288: `Drawn::TextBox`'s
+/// `current`), a value no box's own colour has.
+pub(crate) const CURRENT_COLOUR: u8 = 0xFF;
 
 /// The screen's clip (+09A98 with 0, 0, 140h, C8h).
 fn screen_clip() -> Vec<u16> {

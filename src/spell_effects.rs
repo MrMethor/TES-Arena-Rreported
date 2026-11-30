@@ -499,8 +499,20 @@ impl Arena {
         }
     }
 
-    /// `spell_apply` (+2A631) on a target other than the caster: the record free again, its resistance (`spell_resisted`)
-    /// and its effects.
+    /// The spells creatures cast on themselves in the pass (`+29E93`): each `spell_apply` on its caster.
+    pub(crate) fn self_casts_applied(&mut self, played: &mut Vec<(u8, u16)>) {
+        for (slot, actor) in std::mem::take(&mut self.self_casts) {
+            let record = self.spells.active_record(slot).to_vec();
+            if record.len() <= crate::spells::TARGET || actor < 15 {
+                continue;
+            }
+            self.spell_apply(slot, &record, &[Target::Enemy(actor - 15)], played);
+        }
+    }
+
+    /// `spell_apply` (+2A631) on its targets: the record free again; each target that is its caster (+4, far) not
+    /// touched by a spell at a place (3) and not resisted by one of target 0 or below; the others' resistance
+    /// (`spell_resisted`); then its effects.
     pub(crate) fn spell_apply(
         &mut self,
         spell: u16,
@@ -509,6 +521,7 @@ impl Arena {
         played: &mut Vec<(u8, u16)>,
     ) {
         let level = self.spells.active_free(spell);
+        let caster_at = self.spells.active_caster(spell);
         let kind = record[0x24];
         self.harm_played = std::mem::take(played);
         let mut targets = targets.to_vec();
@@ -516,7 +529,7 @@ impl Arena {
         while let Some(&target) = targets.get(at) {
             at += 1;
             // +2A662: the caster: a spell at a place doesn't touch it; one of target 0 or below isn't resisted.
-            let caster = target == Target::Player;
+            let caster = Some(self.target_record(target)) == caster_at;
             if caster && kind == 3 {
                 continue;
             }
@@ -866,6 +879,14 @@ impl Arena {
     }
 
     /// The target's record.
+    /// The target's record as a far pointer (offset, segment): the player's DS:01A4, a creature's in the creature data.
+    fn target_record(&self, target: Target) -> (u16, u16) {
+        match target {
+            Target::Player => crate::spells::PLAYER_CASTER,
+            Target::Enemy(i) => (self.actors.get(15 + i).map_or(0, |a| a.data), self.spells.creature_segment),
+        }
+    }
+
     fn target(&mut self, target: Target) -> &mut Creature {
         match target {
             Target::Player => &mut self.player.record,

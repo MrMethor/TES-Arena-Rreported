@@ -277,6 +277,7 @@ impl Arena {
                 font: crate::interface::MENU_FONT,
                 tiles: crate::interface::MARBLE,
                 colour: HOURS_COLOUR,
+                current: false,
             },
             Drawn::EditorBox {
                 at: HOURS_AT,

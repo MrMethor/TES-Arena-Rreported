@@ -382,6 +382,7 @@ impl Arena {
                 font: crate::sheet_page::FONT,
                 tiles: crate::interface::MARBLE,
                 colour: 0x60,
+                current: false,
             },
             crate::drawn::Drawn::Copied,
         ]);

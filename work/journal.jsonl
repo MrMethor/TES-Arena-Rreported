@@ -4615,3 +4615,26 @@
 {"t":1796007992,"cmd":"suspects","args":["capturelast"],"ok":true}
 {"t":1796007992,"cmd":"standalone","ok":true}
 {"t":1796008004,"cmd":"suspects","args":["capture"],"ok":true}
+{"t":1796008179,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796008203,"cmd":"record","args":["capture"],"ok":true}
+{"t":1796008230,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796008236,"cmd":"frame","args":["capture","--tick","3","--screen"],"ok":true}
+{"t":1796008236,"cmd":"frame","args":["capture","--tick","15","--screen"],"ok":true}
+{"t":1796008236,"cmd":"frame","args":["capture","--tick","30","--screen"],"ok":true}
+{"t":1796008236,"cmd":"frame","args":["capture","--tick","52","--screen"],"ok":true}
+{"t":1796008237,"cmd":"peek","args":["capture","--tick","3","timer_count"],"ok":true}
+{"t":1796008237,"cmd":"peek","args":["capture","--tick","15","timer_count"],"ok":true}
+{"t":1796008238,"cmd":"peek","args":["capture","--tick","30","timer_count"],"ok":true}
+{"t":1796008240,"cmd":"peek","args":["capture","--tick","52","timer_count"],"ok":true}
+{"t":1796008256,"cmd":"record","args":["capture"],"ok":true}
+{"t":1796008290,"cmd":"compare","args":["capture","--transplant","1"],"ok":false,"session":"capture","end":"tick 9: the screen"}
+{"t":1796008387,"cmd":"compare","args":["capture","--transplant","1"],"ok":false,"session":"capture","end":"tick 9: the screen"}
+{"t":1796008632,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796008755,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796008785,"cmd":"compare","args":["capture","--transplant","1","--notes"],"ok":true,"session":"capture","end":"match"}
+{"t":1796008814,"cmd":"compare","args":["capture","--transplant","1","--notes"],"ok":true,"session":"capture","end":"match"}
+{"t":1796008970,"cmd":"compare","args":["capture","--transplant","1"],"ok":false,"session":"capture","end":"tick 9: the screen"}
+{"t":1796008981,"cmd":"watch","args":["capture","ACD.EXE+44C88","--tick","1","--ticks","9","--limit","40"],"ok":true}
+{"t":1796009066,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796009093,"cmd":"suspects","args":["capture"],"ok":true}
+{"t":1796009093,"cmd":"standalone","ok":true}

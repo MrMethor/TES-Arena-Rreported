@@ -533,6 +533,7 @@ impl Arena {
             font: LIST_FONT,
             tiles: PARCHMENT,
             colour: COLOUR,
+            current: false,
         });
         self.dissolve();
         self.drawn.extend([

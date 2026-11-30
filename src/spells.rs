@@ -41,6 +41,8 @@ const RECORDS_SEGMENT: u16 = 0x3276 + 0x118;
 const OWN_AT: u16 = 0x2A80;
 const PLAYER_RECORD: u16 = 0x01A4;
 const DATA_SEGMENT: u16 = 0x3BA0 + 0x118;
+/// The player's record as a spell's caster (+4, far).
+pub(crate) const PLAYER_CASTER: (u16, u16) = (PLAYER_RECORD, DATA_SEGMENT);
 /// `spell_target`'s status texts: to touch, aimed, at a place (DS:7F35, 7F4A, 7F62).
 const TEXT_NEAR: u16 = 0x7F35;
 const TEXT_AIMED: u16 = 0x7F4A;
@@ -151,6 +153,13 @@ impl Spells {
     }
 
     /// Its level + 1 (+8), and it's free again (+2A631: +0Ah bit 0).
+    /// Its caster (+4, far: offset, segment).
+    pub(crate) fn active_caster(&self, active: u16) -> Option<(u16, u16)> {
+        let at = self.active_at(active)?;
+        let word = |i: usize| u16::from_le_bytes([self.active[at + i], self.active[at + i + 1]]);
+        Some((word(4), word(6)))
+    }
+
     pub(crate) fn active_free(&mut self, active: u16) -> u16 {
         let Some(at) = self.active_at(active) else {
             return 1;

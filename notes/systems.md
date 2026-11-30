@@ -1696,8 +1696,18 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   woman's: no +28h is read), that job's +1Ch and flags | 20h, DS:0D39 | 80h; what refers to its record lets go
   (`+2EC54`); its actor (`+2B252`, the first from DS:0C57 whose +12h is its record, with no bound) out of use (flags |
   4000h); DS:82E6's words ("%nc gives up his fight, figuring that perhaps %tq %fq will be more merciful than you.") in
-  DS:102C's font, filled from DS:0F72's record, in a message box. The port does it after the pass's weapon
-  (`Arena::person_captured`); by a spell's harm, noted as not ported.
+  DS:102C's font, filled from DS:0F72's record, in a message box over the weapon's picture (the blow is in the
+  weapon's code, `+038CE`, after `+03B8E` drew it: `Drawn::Weapon` marks it). The port does it after the pass's weapon
+  (`Arena::person_captured`); by a spell's harm, noted as not ported. Its text takes DS:9288's colour as it is (the
+  presentation's `text_colour`, given at a transplant): world_loop sets 70h (`+0DF13`) and each gauge drawn with a
+  most its own (`+29116`: 1Ah, 9Fh, 3Eh), so 9Fh in a pass without spell points.
+- A creature's spell that reaches nothing (target 0 or below, `+29E93`) goes on its caster at once (DS:0D5A 1, DS:0D5C
+  its record): `spell_apply` (+2A631) compares each target with the slot's caster (+4, far), so a creature's area
+  spell no longer passes over the player; then blood 19h on it (`+027E5`). The port applies it after the creatures'
+  turns (`Arena::self_casts_applied`).
+- Sessions `capturelair`, `capturelast` and `capture` (from `capturelast`'s tick 13, the arrival: its creature woken
+  there kills a 29; the Nightblade's health 1 by an edit) match whole; `capture` notes a shield's or a magic item's
+  armour (`+18E1A`, `+19498`), not ported.
 
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 

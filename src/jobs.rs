@@ -407,7 +407,7 @@ impl Arena {
     /// location's province, never a woman's: the first capture job's +1Ch, DS:0D39 | 80h), that job's flags | 20h; what
     /// refers to its record lets go (`+2EC54`); its actor (`+2B252`: the first from DS:0C57 whose record it is) out of
     /// use (flags | 4000h); DS:82E6's words ("%nc gives up his fight, ...") in DS:102C's font, filled from DS:0F72's
-    /// record, in a message box (`+17308`).
+    /// record, in a message box (`+17308`) over the weapon's picture (`Drawn::Weapon`).
     pub(crate) fn person_captured(&mut self, tick: &Tick, defender: usize) {
         let Some(job) = (0..4).find(|&i| {
             let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
@@ -430,7 +430,8 @@ impl Arena {
         let text = crate::to_nul(rrc_runtime::original::program().bytes(CAPTURED, 0x100)).to_vec();
         let codes = self.recorded_job_codes(false);
         let text = self.codes_filled(tick, &text, &codes);
-        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        // Its text in DS:9288's colour as the last text drawn left it (the presentation's).
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, crate::CURRENT_COLOUR);
         self.boxed_message_over_view(tick, text, look);
     }
 

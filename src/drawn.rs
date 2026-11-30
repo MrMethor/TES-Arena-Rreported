@@ -38,6 +38,9 @@ pub enum Drawn {
         font: u32,
         tiles: crate::interface::Tiles,
         colour: u8,
+        /// In the colour texts are drawn in as the last that set it left it (DS:9288), not `colour`.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        current: bool,
     },
     TextBoxEnd,
     /// The editor's text drawn over its box's background (`+0A0AE`), the buffer copied after it or not; the
@@ -228,6 +231,9 @@ pub enum Drawn {
     /// Where the command keys draw the compass (`+04D7C` at `+04957`, after the hotkeys): the presentation draws it
     /// from the scene, a message box shown before it (a building's greeting, `+04903`) first.
     Compass,
+    /// Where the weapon's code (`+038CE`) has drawn the weapon (`+03B8E`) and goes on with the blow: a message box
+    /// shown after it (a capture's, `+2B1ED`) is drawn over the weapon's picture.
+    Weapon,
     /// The view as world_loop's top finds it (its place, the light, the flags): a level's first pass draws from it.
     ViewStart {
         camera: crate::view::Camera,

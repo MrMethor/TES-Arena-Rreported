@@ -8,31 +8,31 @@ tick = 13
 cycle = 7624016214
 
 [trace]
-hash = "8ba5dbd2fcd94de0d5e5e2f1fa45f328ea9e2a530b445c9dca5d252ea2c7476d"
-run = "914168080baae35603cd5236208c47d1e904fb2e59a953d89351d12cbe415489"
-ticks = 52
+hash = "69e8f724e653eb0088001b5d1cca5c4df7f3303fa52cb0df29f9b0ed9e3409e1"
+run = "226a0f565d7f4ce4167931fdac0f23451730f9b840ff2383d150007a4c30fc3c"
+ticks = 32
 clockwork = "0.1.0"
-memory = "f44a73e5decfdae26e7cfeef4049612117d9c7fa8a1fc262b9c23298e41f8a21"
-identity = "5c418da75ec2abdf56551cc6b42d082f871f86db972f816a3fb2a0a6443dd81a"
+memory = "0b6167a485e1c37c2c055fd77ab43b10ba158fd19aa0158577ade2871e5e3022"
+identity = "6df457d321683c5296e9951d107d602e579806185cd5990268f53db4161e592a"
 
 [[edit]]
 tick = 2
 at = "player_position"
-note = "a scenario: two cells north of the one to capture (59, 24)"
+note = "a scenario: a cell north of the one to capture (59, 25)"
 
 [edit.value]
 x = 7616
-y = 3136
+y = 3264
 z = 60
 
 [[edit]]
 tick = 2
 at = "moved_position"
-note = "a scenario: two cells north of the one to capture (59, 24)"
+note = "a scenario: a cell north of the one to capture (59, 25)"
 
 [edit.value]
 x = 7616
-y = 3136
+y = 3264
 z = 60
 
 [[edit]]
@@ -52,7 +52,7 @@ max_hp = 500
 
 [[edit]]
 tick = 5
-at = "ACD.EXE+6A7D7"
+at = "ACD.EXE+6A3B9"
 type = "u16"
-note = "a scenario: the woken one to capture's health (creature record 1's +59h, the creatures' segment 6B4Eh; record 0 the creature woken at the arrival) 1, below half its most"
+note = "a scenario: the woken one to capture's health (creature record 0's +59h, the creatures' segment 6B4Eh: a Nightblade, made over the record the arrival's creature had) 1, below half its most"
 value = 1

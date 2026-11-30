@@ -846,6 +846,10 @@ field = "dissolve_seed"
 at = "dissolve_seed"
 
 [[present]]
+field = "text_colour"
+at = "text_colour"
+
+[[present]]
 field = "sky_block"
 via = "sky_colour_segment"
 type = "u8[792]"
