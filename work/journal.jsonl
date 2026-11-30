@@ -5030,3 +5030,8 @@
 {"t":1796056799,"cmd":"compare","args":["artifactmapdown","--transplant","1"],"ok":true,"session":"artifactmapdown","end":"match"}
 {"t":1796056803,"cmd":"standalone","ok":true}
 {"t":1796056807,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"screen","end":"screen: 33 commands over 8 min (compare 4, code 0, sources 0, files 0, runs 20); bugs of the original met: none"}
+{"t":1796056947,"cmd":"show","args":["--asm","ACD.EXE+1EB31"],"ok":true}
+{"t":1796056947,"cmd":"show","args":["--asm","ACD.EXE+1EC2C"],"ok":true}
+{"t":1796056966,"cmd":"show","args":["--asm","ACD.EXE+177F5"],"ok":true}
+{"t":1796056966,"cmd":"show","args":["--asm","ACD.EXE+12974"],"ok":true}
+{"t":1796056966,"cmd":"show","args":["ACD.EXE+3D3DE","--texts","1"],"ok":true}
