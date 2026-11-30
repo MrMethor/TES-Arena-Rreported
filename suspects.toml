@@ -16,11 +16,11 @@ run = "f3821568f962cf1c3f0b1f48457f892ef5c6b963ae22e71effacfd8117b1c712"
 
 [[ran]]
 session = "artifactagain"
-run = "a5c1d9f7cc871c8b0802dccce7df01f713736024f1927a5874b13491e504d780"
+run = "1a9bf515a8a152995711379ca2dc7fc0f9ac37a7aa268d2f24e15ca70ab9a9e7"
 
 [[ran]]
 session = "artifactagainpaid"
-run = "fc2c9d242375a9b6cfe7fa5d0b302b3632b42100d91579e310be9ce64c6bd077"
+run = "e234fb511ac10544aba44b5a377307fcee8a30337e9f537742b348edf8d4b514"
 
 [[ran]]
 session = "artifactcontact"
@@ -2014,7 +2014,6 @@ sessions = [
     "tavernkept",
     "artifacttavern",
     "artifactagain",
-    "artifactagainpaid",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -6818,7 +6817,6 @@ sessions = [
     "artifactaccept",
     "artifactpoor",
     "artifactagain",
-    "artifactagainpaid",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -7588,7 +7586,6 @@ sessions = [
     "artifacttavern",
     "artifactagain",
     "artifactagain",
-    "artifactagainpaid",
     "artifactagainpaid",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
@@ -10367,7 +10364,6 @@ sessions = [
     "tavernkept",
     "artifacttavern",
     "artifactagain",
-    "artifactagainpaid",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"

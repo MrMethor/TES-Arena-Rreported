@@ -4860,3 +4860,21 @@
 {"t":1796034692,"cmd":"suspects","args":["--judge","ACD.EXE+1EC33","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces, file reads and texts; collision_grid is its first 256 bytes as +0FB3A uses them, and here it holds the artifact's contact's text (+1E992 fills it, +1EC33, +1633F and +16794 read and break it): another use of the buffer, not a read past the grid"],"ok":true}
 {"t":1796034692,"cmd":"suspects","args":["--judge","ACD.EXE+1EC38","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces, file reads and texts; collision_grid is its first 256 bytes as +0FB3A uses them, and here it holds the artifact's contact's text (+1E992 fills it, +1EC33, +1633F and +16794 read and break it): another use of the buffer, not a read past the grid"],"ok":true}
 {"t":1796034692,"cmd":"suspects","args":["--judge","ACD.EXE+1EC3D","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces, file reads and texts; collision_grid is its first 256 bytes as +0FB3A uses them, and here it holds the artifact's contact's text (+1E992 fills it, +1EC33, +1633F and +16794 read and break it): another use of the buffer, not a read past the grid"],"ok":true}
+{"t":1796034720,"cmd":"show","args":["--asm","ACD.EXE+19A29"],"ok":true}
+{"t":1796034722,"cmd":"show","args":["--asm","ACD.EXE+19BCC"],"ok":true}
+{"t":1796034730,"cmd":"show","args":["--asm","ACD.EXE+19BC3"],"ok":true}
+{"t":1796034733,"cmd":"show","args":["--asm","ACD.EXE+19A29"],"ok":true}
+{"t":1796034742,"cmd":"show","args":["--asm","ACD.EXE+19EB5"],"ok":true}
+{"t":1796034744,"cmd":"show","args":["--asm","ACD.EXE+19ECC"],"ok":true}
+{"t":1796034744,"cmd":"show","args":["--asm","ACD.EXE+19F0F"],"ok":true}
+{"t":1796034744,"cmd":"show","args":["--asm","ACD.EXE+19F16"],"ok":true}
+{"t":1796034744,"cmd":"show","args":["--asm","ACD.EXE+19F6E"],"ok":true}
+{"t":1796034744,"cmd":"show","args":["--asm","ACD.EXE+19F1E"],"ok":true}
+{"t":1796035553,"cmd":"show","args":["--asm","ACD.EXE+1EA80"],"ok":true}
+{"t":1796035559,"cmd":"show","args":["--asm","ACD.EXE+23873"],"ok":true}
+{"t":1796042516,"cmd":"record","args":["artifactagain"],"ok":true}
+{"t":1796042525,"cmd":"compare","args":["artifactagain","--transplant","1"],"ok":true,"session":"artifactagain","end":"match"}
+{"t":1796042541,"cmd":"record","args":["artifactagainpaid"],"ok":true}
+{"t":1796042548,"cmd":"compare","args":["artifactagainpaid","--transplant","1"],"ok":true,"session":"artifactagainpaid","end":"match"}
+{"t":1796042610,"cmd":"suspects","args":["artifactagain"],"ok":true}
+{"t":1796042650,"cmd":"suspects","args":["artifactagainpaid"],"ok":true}

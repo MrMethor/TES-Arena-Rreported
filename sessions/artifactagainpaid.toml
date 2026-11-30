@@ -3,20 +3,20 @@ inputs = "artifactagainpaid.inputs"
 seconds = 731.0
 
 [from]
-session = "artifactpoor"
-tick = 27
-cycle = 5592011252
+session = "artifactagain"
+tick = 20
+cycle = 5659596844
 
 [trace]
-hash = "e6fcb48e4e3565eb6aa00a061e1819b93ce9b1d47c058dc79901ff97151d218f"
-run = "fc2c9d242375a9b6cfe7fa5d0b302b3632b42100d91579e310be9ce64c6bd077"
-ticks = 28
+hash = "8e2efd759cd5cb7169ebf540dc96c59c4a28c96eca0615064a946531059c7ce1"
+run = "e234fb511ac10544aba44b5a377307fcee8a30337e9f537742b348edf8d4b514"
+ticks = 24
 clockwork = "0.1.0"
-memory = "2e83565a638fc1284f9290e60bec552b19ac05124759e975a85db4892ca3dc08"
-identity = "e23eebe31a0f72b6ed977c9f83120b3bd14fea429a35b09f3087d086611eff3e"
+memory = "edc852b44b6a71c4ce442455712d1e574765671bd1674c96b4b0be4c662c338e"
+identity = "005a7041ec4b662d011937ec319c6a08ac0b8f28a5582b15d96e03333b7c249d"
 
 [[edit]]
-tick = 3
+tick = 2
 at = "player_gold"
 note = "a scenario: gold enough for the contact's price"
 value = 2000
