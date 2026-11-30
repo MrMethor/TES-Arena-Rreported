@@ -4989,3 +4989,9 @@
 {"t":1796054776,"cmd":"suspects","args":["artifactmap"],"ok":true}
 {"t":1796054795,"cmd":"suspects","args":["artifactmapdown"],"ok":true}
 {"t":1796054805,"cmd":"suspects","args":["artifactmapchest"],"ok":true}
+{"t":1796054835,"cmd":"work","args":["--run","--at","HEAD"],"ok":false}
+{"t":1796054836,"cmd":"show","args":["--asm","ACD.EXE+1EC56"],"ok":true}
+{"t":1796054837,"cmd":"show","args":["--asm","ACD.EXE+1EAD8"],"ok":true}
+{"t":1796054918,"cmd":"show","args":["--asm","ACD.EXE+1EB31"],"ok":true}
+{"t":1796054918,"cmd":"show","args":["--asm","ACD.EXE+177F1"],"ok":true}
+{"t":1796056275,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 86d4468 started 1796054904"}
