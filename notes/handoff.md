@@ -224,11 +224,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   job's from, is kept (`jobs.record`, mapped and saved; notes/systems.md, "The codes' job"), with the hour's message's
   quirk `hour_job_message_last_record`. A rescue (kind 5): its crypt (`rescuelair`), its last level with the one to
   rescue beside the job's monster (`rescuelast`), and the one found by a click (`rescued`, the player's health 500:
-  the Vampire kills a 29) match whole (175 in the scope; quirks `rescue_beside_past_table`, `rescue_found_by_number`;
-  a woken creature's loot item `+2522F` with `loot_item_mark_astray`, `loot_item_stale`). Next for the palaces: the
-  rescued one brought to the palace (done: `+1A8D9`, its flags have 20h), a capture's person beaten into the party
-  (`+2B1ED`, not ported), a fetch's item at its place and back (`+1A8D9`'s first visit), the escort's journey and
-  delivery, and the other callers of DS:0E6E (+1B847, +1BAE4, +1BB19, +1BB9E, +1FDB2).
+  the Vampire kills a 29) match whole (quirks `rescue_beside_past_table`, `rescue_found_by_number`; a woken
+  creature's loot item `+2522F` with `loot_item_mark_astray`, `loot_item_stale`). A capture (kind 4): its fortress
+  (`capturelair`), its last level (`capturelast`) and its person beaten into the party (`capture`, from
+  `capturelast`'s tick 13: `+2B1ED`'s box over the weapon's picture in DS:9288's colour, the presentation's
+  `text_colour`; a creature's spell on itself `+29E93`; a place's armour whole, `+1945C`) match whole. Both brought
+  back and paid (`rescuedone`, `capturedone`, by edits from the offers' ends; Rrecreate D241) match whole (180 in the
+  scope). Next for the palaces: a fetch's item at its place and back (`+1A8D9`'s first visit), the escort's journey
+  and delivery, and the other callers of DS:0E6E (+1BAE4, +1BB9E, +1FDB2).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).
