@@ -63,8 +63,13 @@ rule 12). The person confirmed them for every cloud session on 2026-11-27: no st
      --what TEXT --fix TEXT`) and branched on (`rrc_runtime::keeps`). After a change to the mapping or the knowledge,
      `rrc standalone` writes the port's book again.
    - Check the touched files' formatting alone (never `cargo fmt` over the port: see below), build.
-   - Count: `rrc work --run`, in the background (below); every mapped field of every session must still match.
-   - `rrc work done`, then commit (the hook runs `rrc check`) and push to `origin master`.
+   - Close by the item's own comparison (`rrc compare SESSION --transplant T`, and the sessions it adds), `rrc work
+     done`, then commit (the hook runs `rrc check`) and push to `origin master`. No census at the close (Rrecreate
+     D245).
+   - The census per batch: when `rrc work done` or `rrc status` says `census    due: 5 items since the last`, at a
+     roadmap phase's end and before a stage's gate, `rrc work --run --at HEAD` in the background (below); the next item
+     goes on meanwhile. Its `new` lines name the commits that reached a session newly differing (D246): take that
+     item back first.
 5. **A toolkit gap** (the work needs what `rrc`, the runtime or the platform don't have): fixed in `../Rrecreate` as
    a general feature, never an Arena workaround, by Rrecreate's hub (section 8) and its `CLAUDE.md`: the decision
    (`docs/decisions.md`, the next number), the design, the formats or the playbook it changes, the hub's section 5
@@ -78,16 +83,22 @@ rule 12). The person confirmed them for every cloud session on 2026-11-27: no st
 
 ## Long jobs
 
-- **One heavy job at a time:** a recording, a census, a build, a test run. The VM has 16 GB, but the flow tests and the
-  census each take most of 4 CPUs.
-- **In the background:** start a census (`rrc work --run > LOG 2>&1`) as a background command and wait for its
-  notification (or a monitor that ends when the process does) instead of sleeping or polling. Its last lines say what
-  it counted: `counted NAME: N passes, 0 fields` for each session, and `spared` for those the change didn't reach.
-- **Nothing changes the port's code while a census runs:** no edit of `src/` or `Cargo.toml` ("the port's code changed
-  while it ran" stops it). Notes, the journal, scripts and CI's files aren't its code (Rrecreate D227), and a commit
-  changes no file, so both can be done meanwhile (on 2026-11-25 an edit of the release workflow, then counted as
-  code, stopped one). `rrc work --run` records what the knowledge left stale itself: never record sessions in a
-  hand-made loop.
+- **One census at a time;** a census runs its sessions side by side, 3 at once on this VM (Rrecreate D244: the cores
+  less one, as free memory allows; `--jobs N` to say otherwise). Measured 2026-11-30: a session counted in 6.7 s and
+  compared in 7.7 s on average, against 22 s and 23 s one at a time; a clean census stands for its comparison
+  (D243), so `rrc work --run` over the whole scope is about 22 minutes, `--all` about 45.
+- **In the background, on a copy:** a batch's census is `rrc work --run --at HEAD > LOG 2>&1` (D247): it counts the last
+  commit's code in a copy of the port in the cache (its own build folder; the first build there takes a minute or
+  two), so the code may change and commits go on in the working copy while it runs. Commit before starting it: it
+  counts HEAD, not what is uncommitted. Wait for its notification, not by sleeping or polling. Its lines: `counted
+  NAME`, `kept NAME` (a clean census standing for its comparison), `compared NAME`, `new NAME` (a difference new to it,
+  with the commits that reached it), `taken` at the end.
+- **A census of the working copy** (`rrc work --run` without `--at`, as at a day's end with `--all`): nothing changes
+  the port's code while it runs (`src/`, `Cargo.toml`: "the port's code changed while it ran" stops it). Notes, the
+  journal, scripts and CI's files aren't its code (D227). `rrc work --run` records what the knowledge left stale
+  itself: never record sessions in a hand-made loop.
+- **Other heavy jobs** (a recording, a build, a flow test) aren't run beside a census: the census takes 3 of the 4
+  CPUs.
 
 ## What a cloud session can't do, and the ways around it
 
@@ -111,7 +122,7 @@ working folder or the session's scratch folder.
   (`rrc check` names the line; write the register's name there, or say on that line that it is not a bug or changes
   nothing). An options line with `--fix` and a placeholder was taken for one on 2026-11-25.
 - **The session's stop hook** asks, when a turn ends, to commit and push what is changed: do so, except while a census
-  runs (then right after it).
+  of the working copy runs (then right after it); beside a census on a copy (`--at`), at once.
 - **After a summary of the context:** `rrc rules` and `rrc status` again (AGENTS.md; the session hook runs them).
 - **Commits:** as the person (RULES.md), each message ending with the co-author line and the session's line the
   session gives; no model's name in a commit, a file or a comment.

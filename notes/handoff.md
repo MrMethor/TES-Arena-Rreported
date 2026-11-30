@@ -280,6 +280,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   suspects` current for each session) and the core ones (`rrc scope --core`: cell, mainload, streets, store, crypt,
   journey, saveload, hit-6); `rrc work --run --all` before a stage's gate is taken as held and at the end of a day's
   work. Never record by hand-written loops.
+- How the census is used since 2026-11-30 (Rrecreate D242 to D247, the person's plan `docs/plans/census.md`): an item
+  closes by its own comparison, `rrc work done` and a commit, with no census; the census runs per batch, when `rrc
+  work done` or `rrc status` says `census    due` (5 items closed since the last), at a roadmap phase's end and before
+  a gate, as `rrc work --run --at HEAD` in the background on a copy of the port at the last commit, while the next item
+  goes on here; it counts 3 sessions at once, and a clean census stands for its comparison, so the whole scope is
+  about 22 minutes (measured: 6.7 s a session counted, 7.7 s compared). A `new` line names the commits since a
+  session's last census that reached a difference new to it: that item comes back first.
 - The whole game is ported by `notes/roadmap.md`'s phases, broad first. Phases 1 to 3 began 2026-11-20: the start
   dungeon left, the village Neugrad Watch made and entered, its citizens and its light, a house locked, a store
   entered and left, the streets walked (`exit`, `door`, `shop`, `shopout`, `streets` match; `notes/systems.md`, "The
@@ -408,11 +415,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `cargo build --release -p rrc -p clockwork` (a running `rrc record` or `clockwork serve` locks the exes).
 - The port: `cargo build --release` here; `rrc compare` runs it (`[port] command` in `rrc.toml`). `cargo test
   --release`: tests that read the program's tables find it themselves (Rrecreate D91).
-- A census of every session (`rrc work --run`) takes most of an hour and runs `cargo run` on the code as it is; rrc
-  refuses a run whose code changed under it (Rrecreate D167). To work meanwhile, edit a copy: `git worktree add` it in
-  the scratchpad, make `Cargo.toml`'s `../Rrecreate` paths absolute (never commit that), copy `rrc.local.toml`, and
-  link its `.rrc` to this one's (a junction: delete the link itself, not through it, before removing the worktree);
-  compare there only sessions the census has already passed or won't reach yet.
+- A census of the working copy (`rrc work --run` without `--at`) runs `cargo run` on the code as it is, and rrc
+  refuses a run whose code changed under it (Rrecreate D167): nothing of `src/` changes while one runs. A census at a
+  commit (`--at HEAD`, D247) runs on its own copy in the cache, so the work goes on beside it: no hand-made worktree
+  any more.
 - Its code was never run through rustfmt and has older clippy warnings: run rustfmt (`--config-path
   ../Rrecreate/rustfmt.toml`) only on lines you change.
 
