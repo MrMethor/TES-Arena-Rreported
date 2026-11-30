@@ -1670,6 +1670,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   is's, the rumors') then clears DS:0F3E (`+1FCEB`, 34h bytes), told or not. The port had read the kept job's flags
   from the carried engine bytes, which the modeled `jobs.done` leaves as they were: `rumorkept` (as `rumors`, the
   slay job kept by an edit) matches whole.
+- A tavern's Rumors (`+1FD37`), General by the parity: even, the kept job's rumor A1h + its kind (whatever its kind:
+  no A8h or A2h as a citizen's), then DS:0F3E cleared (`+1FDA3`); none kept, B9h. And `+1A9F9` keeps DS:8A56 and
+  makes it 0 while it runs (an offer's box waits with it 0), putting it back at its end (`+1AC95`): the tavern's runs
+  and the ruler's keep it (`Tavern::kept_done`, `Ruler::kept_done`). `tavernkept` (as `tavernrumor`, the slay job kept
+  by an edit) matches whole.
 
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
 

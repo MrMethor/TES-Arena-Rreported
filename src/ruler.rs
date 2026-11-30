@@ -66,6 +66,9 @@ pub struct Ruler {
     pub dungeon: u16,
     /// `moved_position` as `+1B691` found it (the place's own while the offer's text runs).
     pub kept_moved: (u16, u16),
+    /// DS:8A56 as `+1A9F9` found it: 0 while it runs, put back at its end (`+1AC95`).
+    #[serde(default)]
+    pub kept_done: u8,
 }
 
 fn word(r: &[u8], at: usize) -> u16 {
@@ -92,7 +95,9 @@ impl Arena {
             queue.push(Queued { key: (OFFER + kind) as u8, palace: true, job: i });
         }
         self.jobs_done_here(&mut queue);
-        // +1A9F9 (DS:0D48 1): a palace's job of this place ended (`+1B466`, any kind) first: DS:0F72 it, the
+        // +1A9F9: DS:8A56 kept and 0 while it runs, put back at its end (`+1AC95`).
+        let kept_done = std::mem::replace(&mut self.jobs.done_kept, 0);
+        // (DS:0D48 1): a palace's job of this place ended (`+1B466`, any kind) first: DS:0F72 it, the
         // random seed its +1Eh while its text (10h + its kind, `+1B5D6`) is drawn and filled, then put back.
         if let Some(i) = self.ended_job(0xFFFF, self.location.id) {
             self.jobs.record = crate::jobs::record_of(true, i);
@@ -102,10 +107,12 @@ impl Arena {
             let kept = std::mem::replace(&mut self.random.seed, seed);
             self.ruler_text(tick, ENDED + kind, Some(i));
             self.random.seed = kept;
+            self.jobs.done_kept = kept_done;
             return false;
         }
         let Some(q) = queue.pop() else {
             self.ruler_text(tick, NONE, None);
+            self.jobs.done_kept = kept_done;
             return false;
         };
         // +1AA66: DS:0F72 the record taken off the queue.
@@ -114,6 +121,7 @@ impl Arena {
             // +1AC82: a job done's text (its key negated back), over the view.
             let clip = self.clip_now();
             self.job_message_in(tick, u16::from(q.key.wrapping_neg()), q.palace, q.job, clip);
+            self.jobs.done_kept = kept_done;
             return false;
         }
         if self.player.state & 0x20 != 0 {
@@ -127,6 +135,7 @@ impl Arena {
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         let choice = yes_no(text, QUESTION_LETTERS, QUESTION_OPTIONS);
         if !self.open_choice(tick, &choice) {
+            self.jobs.done_kept = kept_done;
             return false;
         }
         self.ruler = Some(Ruler {
@@ -137,6 +146,7 @@ impl Arena {
             to: 0,
             dungeon: 0,
             kept_moved: (self.moved.x, self.moved.y),
+            kept_done,
         });
         !self.ruler_poll(tick, true)
     }
@@ -191,8 +201,9 @@ impl Arena {
     fn ruler_asked(&mut self, tick: &Tick, yes: bool) -> bool {
         let Some(job) = self.ruler.as_ref().map(|r| r.job) else { return false };
         if !yes {
-            self.ruler = None;
+            let kept_done = self.ruler.take().map_or(0, |r| r.kept_done);
             self.ruler_text(tick, REFUSED, Some(job));
+            self.jobs.done_kept = kept_done;
             return false;
         }
         let at = job * PALACE_JOB;
@@ -246,7 +257,7 @@ impl Arena {
         let choice = yes_no(text, YES_NO_LETTERS, YES_NO_OPTIONS);
         if !self.open_choice(tick, &choice) {
             (self.moved.x, self.moved.y) = kept;
-            self.ruler = None;
+            self.jobs.done_kept = self.ruler.take().map_or(0, |r| r.kept_done);
             return false;
         }
         if let Some(r) = &mut self.ruler {
@@ -270,6 +281,7 @@ impl Arena {
             let v = flags & 0xFF3F;
             self.jobs.palace[at + 4..at + 6].copy_from_slice(&v.to_le_bytes());
             self.ruler_text(tick, REFUSED, Some(r.job));
+            self.jobs.done_kept = r.kept_done;
             return;
         }
         let kind = (flags & 0xE00) >> 9;
@@ -304,5 +316,6 @@ impl Arena {
         self.logbook_add(&text);
         let v = (flags & 0xFF3F) | 0x40;
         self.jobs.palace[at + 4..at + 6].copy_from_slice(&v.to_le_bytes());
+        self.jobs.done_kept = r.kept_done;
     }
 }

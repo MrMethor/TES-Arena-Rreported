@@ -116,6 +116,9 @@ pub struct Tavern {
     /// `moved_position` as `+1B691` found it (the place's own while the offer's text runs).
     #[serde(default)]
     pub kept_moved: (u16, u16),
+    /// DS:8A56 as the running `+1A9F9` found it: 0 while it runs, put back at its end (`+1AC95`).
+    #[serde(default)]
+    pub kept_done: u8,
     /// Renting: the room chosen (DS:13C8), the days (DS:12BD), the price (DS:1391), the days' editor running, the
     /// list's own state and `button_flags` as `+17074` found it.
     #[serde(default)]
@@ -259,7 +262,12 @@ impl Arena {
                 break;
             }
             t.runs_left -= 1;
-            let Some(q) = t.queue.pop() else { continue };
+            // +1A9F9: DS:8A56 kept and 0 while it runs.
+            t.kept_done = std::mem::replace(&mut self.jobs.done_kept, 0);
+            let Some(q) = t.queue.pop() else {
+                self.jobs.done_kept = t.kept_done;
+                continue;
+            };
             let job = q.job;
             // +1AA66: DS:0F72 the record taken off the queue.
             self.jobs.record = crate::jobs::record_of(q.palace, job);
@@ -267,6 +275,7 @@ impl Arena {
             if q.key & 0x80 != 0 {
                 // +1AC82: a job done's text (its key negated back, `+1B5D6`), this run's end.
                 self.job_message(tick, u16::from(q.key.wrapping_neg()), q.palace, job);
+                self.run_ended();
                 continue;
             }
             self.job_text_boxed(tick, BEFORE_OFFER);
@@ -288,6 +297,7 @@ impl Arena {
             let text = self.template_filled(tick, &variant, &codes, 0x3C);
             let b = yes_no(text);
             if !self.open_choice(tick, &b) {
+                self.run_ended();
                 continue;
             }
             if let Some(t) = &mut self.tavern {
@@ -355,7 +365,15 @@ impl Arena {
             self.jobs.tavern[at + 4..at + 6].copy_from_slice(&v.to_le_bytes());
             self.job_text_boxed(tick, REFUSED);
         }
+        self.run_ended();
         self.tavern_offers(tick)
+    }
+
+    /// `+1A9F9`'s end (`+1AC95`): DS:8A56 put back as the run found it.
+    fn run_ended(&mut self) {
+        if let Some(t) = &self.tavern {
+            self.jobs.done_kept = t.kept_done;
+        }
     }
 
     /// `+1D96F` on: the keeper's level and margins (`+163E7`, `+16438`), DS:13C9 by the holiday (`+1638A`), the room's
@@ -816,8 +834,9 @@ impl Arena {
 
     /// Rumor Type answered (`+1FD50`): Esc, nothing; Work, the first of the palaces' jobs offered (state 2) C5h + its
     /// kind, none C4h; General, by `game_minutes` with `moved_position`'s x added to its low word, over 8: its low
-    /// byte's parity odd 9Fh, even DS:0F3E's job by its state (another town's job done: the port never keeps one, its
-    /// path noted in `jobs.rs`, so state 0): B9h. Each told (`+1FE23`), then the menu. True while it runs.
+    /// byte's parity odd 9Fh, even the job done elsewhere kept at DS:0F3E by its state: none B9h, else A1h + its kind,
+    /// told and then the kept job cleared (`+1FDA3`, 34h bytes). Each told (`+1FE23`), then the menu. True while it
+    /// runs.
     fn tavern_rumor_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
         let Some(choice) = choice else { return self.tavern_menu_again(tick) };
         let key = if choice != 0 {
@@ -831,7 +850,17 @@ impl Arena {
             let low = (minutes as u16).wrapping_add(self.moved.x);
             let sum = (minutes & 0xFFFF_0000) | u32::from(low);
             // `and bx,bx` then `jp`: the parity of the low byte's bits.
-            if ((sum >> 3) as u8).count_ones() % 2 == 1 { 0x9F } else { 0xB9 }
+            let kept = u16::from_le_bytes([self.jobs.done[4], self.jobs.done[5]]);
+            if ((sum >> 3) as u8).count_ones() % 2 == 1 {
+                0x9F
+            } else if kept & 0xC0 == 0 {
+                0xB9
+            } else {
+                let key = 0xA1 + ((kept & 0xE00) >> 9);
+                self.tavern_told(tick, key);
+                self.jobs.done.fill(0);
+                return self.tavern_menu_again(tick);
+            }
         };
         self.tavern_told(tick, key);
         self.tavern_menu_again(tick)

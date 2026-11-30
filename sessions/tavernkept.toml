@@ -1,0 +1,107 @@
+description = "The tavern's rumors with a job done elsewhere kept: its rumor told and the kept job cleared (roadmap phase 10)"
+inputs = "tavernkept.inputs"
+seconds = 690.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "516119a152d08877106e500ad94f6eeffef4c44b11db505c7a03563556fcd653"
+run = "1f5a880049db970bca25172bf3d6ddf53bf57a676ce10a3255e9162850eca0df"
+ticks = 38
+clockwork = "0.1.0"
+memory = "0e1641664029ff0c0871f28cd9682a4282afd74c72bafe0902594560c8a6069e"
+identity = "b5de89f7cf1b4c01860ab725d994bbd898931b828277934d1a3fc3436272385c"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "job_done_record"
+note = "a scenario: the slay job done at Eldenroot's palace kept, as palacedone left it (taken, done)"
+value = [
+    137,
+    62,
+    8,
+    0,
+    96,
+    124,
+    0,
+    0,
+    80,
+    199,
+    6,
+    0,
+    208,
+    100,
+    7,
+    0,
+    170,
+    170,
+    170,
+    170,
+    2,
+    0,
+    0,
+    0,
+    160,
+    15,
+    0,
+    0,
+    255,
+    0,
+    140,
+    0,
+    141,
+    0,
+    0,
+    0,
+    160,
+    160,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    23,
+    0,
+    2,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "job_done_kept"
+note = "a scenario: a job done elsewhere was kept (DS:8A56 1)"
+value = 1

@@ -4680,3 +4680,12 @@
 {"t":1796018600,"cmd":"suspects","args":["fetchvisit"],"ok":true}
 {"t":1796018606,"cmd":"suspects","args":["escortdone"],"ok":true}
 {"t":1796018606,"cmd":"standalone","ok":true}
+{"t":1796018704,"cmd":"session","args":["add","tavernkept","--from","tavern","--tick","70","--seconds","690","--inputs","sessions/tavernkept.inputs","--description","The tavern's rumors with a job done elsewhere kept: its rumor told and the kept job cleared (roadmap phase 10)"],"ok":true}
+{"t":1796018713,"cmd":"record","args":["tavernkept"],"ok":true}
+{"t":1796018742,"cmd":"compare","args":["tavernkept","--transplant","1"],"ok":false,"session":"tavernkept","end":"tick 16: jobs.done_kept","sourced":3}
+{"t":1796018883,"cmd":"compare","args":["tavernkept","--transplant","1"],"ok":true,"session":"tavernkept","end":"match"}
+{"t":1796018902,"cmd":"compare","args":["tavernrumor","--transplant","1"],"ok":true,"session":"tavernrumor","end":"match"}
+{"t":1796018919,"cmd":"compare","args":["offer","--transplant","1"],"ok":true,"session":"offer","end":"match"}
+{"t":1796018979,"cmd":"compare","args":["palaceoffer","--transplant","1"],"ok":true,"session":"palaceoffer","end":"match"}
+{"t":1796019015,"cmd":"suspects","args":["tavernkept"],"ok":true}
+{"t":1796019015,"cmd":"standalone","ok":true}

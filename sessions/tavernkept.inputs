@@ -1,0 +1,15 @@
+# As tavernrumor, with the slay job done at Eldenroot's palace kept by an edit (DS:0F3E as palacedone left it,
+# DS:8A56 1): R, G: the kept job's rumor (+1FD76: A1h + its kind 6), its box answered, the kept job cleared
+# (+1FDA3); R, W as tavernrumor had it; then E. Roadmap phase 10.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:n
+666000:{click 320 90}
+669000:r
+672000:g
+675000:{click 320 90}
+678000:r
+681000:w
+684000:{click 320 90}
+687000:e
