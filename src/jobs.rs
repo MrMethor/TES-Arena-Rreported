@@ -30,6 +30,10 @@ const AGAINST: u32 = 0x3BA00 + 0x6DB0;
 /// An escort's (kind 3): DS:6CFB, the level's thresholds (15 9 4 0); DS:6CFF, three values for each.
 const ESCORT_LEVELS: u32 = 0x3BA00 + 0x6CFB;
 const ESCORT_VALUES: u32 = 0x3BA00 + 0x6CFF;
+/// The enemies' actors' first (DS:0C57, 1Ch an actor from DS:0AB3).
+const ENEMY_ACTORS: usize = 15;
+/// DS:82E6: a captured one's words ("%nc gives up his fight, ...").
+const CAPTURED: u32 = 0x3BA00 + 0x82E6;
 /// DS:6E0A: a rescued one's words ("%oth, a rescuer from %tq %fq! ...").
 const RESCUED: u32 = 0x3BA00 + 0x6E0A;
 /// DS:6DF4: the offsets of the cells around one in the map (words: -258, -256, -254, -2, 2, 254, 256, 258).
@@ -62,7 +66,8 @@ pub struct Jobs {
     /// DS:0F72: the record the codes take a job's from (`+2EAA3`), the job dealt with last: the one made (`+1ACF2`,
     /// `+1AD41`), offered or done (`+1A8A8`, `+1AA66`), ended at its palace (`+1AA18`), tried by a quest's encounter
     /// (`+1A08B`), found by a rumor (`+200B2`), or each looked at on a dungeon's last level (`+1B91F`). A data
-    /// segment offset: the taverns' records from DS:0DCA, the palaces' from DS:0E6E; the program's DS:0DCA at first.
+    /// segment offset: the taverns' records from DS:0DCA, the palaces' from DS:0E6E; the program's DS:0DCA at first, 0
+    /// from a new game (`+13E21` clears it), when the codes read none.
     #[serde(default = "first_record")]
     pub record: u16,
 }
@@ -339,6 +344,15 @@ impl Arena {
     /// interface drawn again).
     pub(crate) fn escort_joins(&mut self, palace: bool, job: usize) {
         let at = job * if palace { PALACE_JOB } else { TAVERN_JOB };
+        let list = if palace { &self.jobs.palace } else { &self.jobs.tavern };
+        let woman = list.get(at + 0x28).copied().unwrap_or(0) != 0;
+        self.portrait_joins(palace, job, woman);
+    }
+
+    /// `+15169` with the location's province, its portrait | 80h for a `woman`, into its slot and job `job`'s +1Ch;
+    /// DS:0D39 | 80h.
+    fn portrait_joins(&mut self, palace: bool, job: usize, woman: bool) {
+        let at = job * if palace { PALACE_JOB } else { TAVERN_JOB };
         let base = u16::from(self.location.province).wrapping_mul(10);
         let taken = |a: &Self, v: u8| (0..9).any(|i| {
             let b = a.saved.engine_byte(PORTRAITS + i);
@@ -352,7 +366,6 @@ impl Arena {
         };
         let slot = (0..9).find(|&i| self.saved.engine_byte(PORTRAITS + i) == 0xFF).unwrap_or(9);
         let list = if palace { &mut self.jobs.palace } else { &mut self.jobs.tavern };
-        let woman = list.get(at + 0x28).copied().unwrap_or(0) != 0;
         let v = if woman { value | 0x80 } else { value };
         if let Some(b) = list.get_mut(at + 0x1C) {
             *b = v;
@@ -388,6 +401,37 @@ impl Arena {
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_over_view(tick, text, look);
         true
+    }
+
+    /// `+2B1ED`, a capture job's person (creature record `defender`) beaten: a portrait for it (`+15169` with the
+    /// location's province, never a woman's: the first capture job's +1Ch, DS:0D39 | 80h), that job's flags | 20h; what
+    /// refers to its record lets go (`+2EC54`); its actor (`+2B252`: the first from DS:0C57 whose record it is) out of
+    /// use (flags | 4000h); DS:82E6's words ("%nc gives up his fight, ...") in DS:102C's font, filled from DS:0F72's
+    /// record, in a message box (`+17308`).
+    pub(crate) fn person_captured(&mut self, tick: &Tick, defender: usize) {
+        let Some(job) = (0..4).find(|&i| {
+            let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
+            state(r) == 1 && (flags(r) & 0xE00) >> 9 == 4
+        }) else {
+            return;
+        };
+        self.portrait_joins(true, job, false);
+        let at = job * PALACE_JOB;
+        let f = flags(&self.jobs.palace[at..]);
+        set_flags(&mut self.jobs.palace[at..at + PALACE_JOB], f | 0x20);
+        let record = (defender * 1054) as u16;
+        if crate::status_effects::status_release(&mut self.spells.status, record) {
+            self.interface.stale = true;
+        }
+        match self.actors.iter_mut().skip(ENEMY_ACTORS).find(|a| a.data == record) {
+            Some(a) => a.flags |= 0x4000,
+            None => unported("a captured person with no actor: the original looks on past them (ACD.EXE+2B257)"),
+        }
+        let text = crate::to_nul(rrc_runtime::original::program().bytes(CAPTURED, 0x100)).to_vec();
+        let codes = self.recorded_job_codes(false);
+        let text = self.codes_filled(tick, &text, &codes);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message_over_view(tick, text, look);
     }
 
     /// `+1B5B4`, a companion's job done: its portrait (the record's +1Ch, none FFh) out of its slot (DS:0FD4 on; with

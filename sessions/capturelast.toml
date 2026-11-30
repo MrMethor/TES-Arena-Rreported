@@ -1,0 +1,42 @@
+description = "Down the capture job's fortress to its last level, where the job's monster and the one to capture are put (roadmap phase 10)"
+inputs = "capturelast.inputs"
+seconds = 970.0
+
+[from]
+session = "capturelair"
+tick = 109
+cycle = 7598082913
+
+[trace]
+hash = "2c81ea2e43dfd8fa3c17130664affda152425c5e51f7f20eb646733cd2155382"
+run = "787efac69ebcade192e58db9a05b18bf13ea062a8f45e1ee0e8ee9c4e9dec359"
+ticks = 38
+clockwork = "0.1.0"
+memory = "ed9daed471a5abc6365d861141d6c9f130933071721d4c59a938251e70467f45"
+identity = "2ee24f9d69e486e08fe7eb10b6deb20c5c22db9616afbe2e9782f640c35ef3b8"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256

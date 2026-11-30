@@ -192,6 +192,8 @@ impl Arena {
         self.jobs.palace.fill(0);
         // DS:0F3E, a job done elsewhere's copy, within DS:0F12..0FE1 (both fills clear it).
         self.jobs.done.fill(0);
+        // DS:0F72, the codes' job record, within it too.
+        self.jobs.record = 0;
         self.jobs.day = 0;
         self.town.back = vec![0; 2];
         self.town.door = 0;

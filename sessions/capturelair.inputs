@@ -1,0 +1,16 @@
+# From palacecapture's end (Eldenroot's palace, the capture job taken: the Fortress of Palidel at (158, 102) of
+# Valenwood, marked on its map), by edits inside the palace's door facing it: a click on it goes out; Shift M, the
+# world map; Valenwood's region (130, 145); the fortress (158, 102) clicked, its days' box answered; Travel; the
+# dungeon's arrival answered and the fortress entered. palacelair's inputs 330 ms later. Roadmap phase 10.
+906330:{mouse 320 70 0}
+907330:{click 320 70}
+918330:{keydown lshift}
+918430:{keydown m}
+918730:{keyup m}
+918830:{keyup lshift}
+921330:{click 260 145}
+925330:{mouse 316 102 0}
+926330:{click 316 102}
+929330:{click 206 120}
+932330:{click 124 181}
+938330:{click 320 100}

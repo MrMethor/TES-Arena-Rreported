@@ -27,17 +27,13 @@ const EFFECT_BY_RACE: u32 = 0x43CA3;
 /// What the attack sees and changes.
 /// `+2B1B4` (`+2B0B0`'s, before a kill or none): with `player_flags` & 40h, a person (not a monster) below half its
 /// most health whose class (& 1Fh, + 18h) the first capture job taken wants (`+1BB11`: kind 4, its +2Fh) is captured
-/// (into the party: not ported) and not killed. Whether it was.
+/// (`+2B1ED`, `Arena::person_captured`) and not killed. Whether it was.
 pub(crate) fn captured(player_flags: u16, c: &Creature, palace_jobs: &[u8]) -> bool {
     if player_flags & 0x40 == 0 || c.flags & 0x1000 != 0 || (c.max_hp >> 1) as i16 <= c.hp as i16 {
         return false;
     }
     let class = (c.class & 0x1F) + 0x18;
-    if crate::encounters::quest_after(palace_jobs, class, 4, 0x2F) {
-        unported("a capture job's person beaten, taken into the party (ACD.EXE+2B1ED)");
-        return true;
-    }
-    false
+    crate::encounters::quest_after(palace_jobs, class, 4, 0x2F)
 }
 
 /// "Critical strike..." (DS:7C10).
@@ -75,6 +71,8 @@ pub struct Attack<'a> {
     pub palace_jobs: &'a mut [u8],
     /// The status line (DS:061A, 061E): a critical blow's "Critical strike..." (`+2972C`).
     pub status_line: &'a mut crate::Status,
+    /// A capture job's person beaten (its creature record), for `Arena::person_captured` after the blow.
+    pub capture: &'a mut Option<usize>,
 }
 
 impl Attack<'_> {
@@ -187,9 +185,9 @@ impl Attack<'_> {
         }
         // ACD.EXE+2B0B0.
         crate::spell_effects::sanctuary_end(&mut self.player.flags2, self.timers);
-        if !captured(*self.player_flags, &self.creatures[defender], self.palace_jobs)
-            && (self.creatures[defender].hp as i16) <= 0
-        {
+        if captured(*self.player_flags, &self.creatures[defender], self.palace_jobs) {
+            *self.capture = Some(defender);
+        } else if (self.creatures[defender].hp as i16) <= 0 {
             self.kill(defender, actor);
         }
         *self.attack_cooldown = 20;
@@ -577,6 +575,7 @@ mod tests {
             map: &[],
             palace_jobs: &mut [],
             status_line: &mut crate::Status::default(),
+            capture: &mut None,
         }
         .attack(16);
         assert_eq!(played, [(9, 0x0D16)], "the hit's sound");
@@ -669,6 +668,7 @@ mod tests {
             map: &map,
             palace_jobs: &mut [],
             status_line: &mut crate::Status::default(),
+            capture: &mut None,
         }
         .kill(1, 16);
         let a = &actors[16];

@@ -91,6 +91,8 @@ pub struct Fighter<'a> {
     pub palace_jobs: &'a mut [u8],
     /// The status line, which a critical blow sets.
     pub status_line: &'a mut crate::Status,
+    /// A capture job's person beaten in a blow (`Attack::capture`).
+    pub capture: &'a mut Option<usize>,
 }
 
 impl Weapon {
@@ -281,6 +283,7 @@ impl Fighter<'_> {
             map: &*self.map,
             palace_jobs: &mut *self.palace_jobs,
             status_line: &mut *self.status_line,
+            capture: &mut *self.capture,
         }
     }
 

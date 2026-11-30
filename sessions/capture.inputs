@@ -1,0 +1,10 @@
+# From capturelast's tick 13 (the fortress's last level entered: the one to capture at (59, 26), the job's monster at (60, 6)), by
+# edits two cells north of it at (59, 24) facing it, the player's health 500 and, once woken, its health 1: a step
+# toward it, then swings: beaten below half its health, captured (+2B1B4: +2B1ED, a portrait, the job's flags | 20h,
+# its words in a message box), the box answered. Roadmap phase 10.
+955000:{hold up 900}
+957500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+958800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+960100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+964000:{keydown space}
+964300:{keyup space}

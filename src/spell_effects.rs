@@ -665,7 +665,11 @@ impl Arena {
             return false;
         };
         let dead = (c.hp as i16) <= 0;
-        if crate::attack::captured(self.player.flags, c, &self.jobs.palace) || !dead {
+        if crate::attack::captured(self.player.flags, c, &self.jobs.palace) {
+            unported("a capture job's person beaten by a spell, taken (ACD.EXE+2B1ED from +2B0B0)");
+            return false;
+        }
+        if !dead {
             return false;
         }
         let mut played = std::mem::take(&mut self.harm_played);
@@ -688,6 +692,7 @@ impl Arena {
             map: self.map.as_deref().unwrap_or(&[]),
             palace_jobs: &mut self.jobs.palace,
             status_line: &mut self.status,
+            capture: &mut None,
         }
         .kill(defender, actor);
         self.harm_played = played;

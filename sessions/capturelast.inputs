@@ -1,0 +1,5 @@
+# From capturelair's end (the Fortress of Palidel, level 0: the same place as Balthelor's Lair, so the same levels), by
+# edits a cell south of the way down (42, 10) facing it: walk into it, and wait as the last level is made and entered:
+# the job's monster and the one to capture put (+1B8EC: +1B919). palacelast's inputs 330 ms later. Roadmap phase 10.
+952330:{hold up 5000}
+960330:{click 320 100}

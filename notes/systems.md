@@ -1686,6 +1686,19 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   crystal under level 7) `+25264` still puts DS:13DA, the item an earlier maker left there (quirk `loot_item_stale`,
   its kept branch not ported: the port doesn't keep DS:13DA).
 
+## A capture (a palace's job of kind 4; 2026-11-30, `src/attack.rs`, `src/jobs.rs`)
+
+- Its last level (`+1B919`) puts the job's monster (+30h) on a target drawn on the job's seed and the one to capture
+  (+2Fh, a class: 18h and more) on one drawn on the seed turned left 4.
+- Each blow on a creature (`+2B0B0`, alive or not) asks `+2B1B4`: with `player_flags` & 40h, a person (record flags
+  without 1000h) below half its most health whose class (& 1Fh, + 18h) is the first capture job taken's +2Fh
+  (`+1BB11`) is captured, not killed (`+2B1ED`): a portrait for it (`+15169` with the location's province; never a
+  woman's: no +28h is read), that job's +1Ch and flags | 20h, DS:0D39 | 80h; what refers to its record lets go
+  (`+2EC54`); its actor (`+2B252`, the first from DS:0C57 whose +12h is its record, with no bound) out of use (flags |
+  4000h); DS:82E6's words ("%nc gives up his fight, figuring that perhaps %tq %fq will be more merciful than you.") in
+  DS:102C's font, filled from DS:0F72's record, in a message box. The port does it after the pass's weapon
+  (`Arena::person_captured`); by a spell's harm, noted as not ported.
+
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 
 - A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);

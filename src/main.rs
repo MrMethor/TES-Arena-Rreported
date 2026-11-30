@@ -2314,6 +2314,7 @@ impl Arena {
         self.no_spells_icon();
         self.weapon.follow_type(self.player.flags);
         // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
+        let mut capture = None;
         Fighter {
             weapon: &mut self.weapon,
             movement: &mut self.movement,
@@ -2332,11 +2333,16 @@ impl Arena {
             timers: &mut self.spells.timers,
             palace_jobs: &mut self.jobs.palace,
             status_line: &mut self.status,
+            capture: &mut capture,
         }
         .weapon(tick);
         // The weapon's sounds (play_sound), in its order.
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
+        }
+        // +2B1ED, within the blow: a capture job's person beaten.
+        if let Some(defender) = capture {
+            self.person_captured(tick, defender);
         }
         // The keys carried are drawn next (ACD.EXE+04D2F).
         self.keys_drawn.clone_from(&self.player.keys);

@@ -4588,3 +4588,30 @@
 {"t":1796000506,"cmd":"suspects","args":["--judge","ACD.EXE+2DA8D","--not-a-bug","its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte: +2DA2A fills the codes of a text copied there (a rescued one's words, +1B884): inside the buffer"],"ok":true}
 {"t":1796000506,"cmd":"standalone","ok":true}
 {"t":1796007575,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match","sourced":3}
+{"t":1796007583,"cmd":"work","args":["take","jobs.record","--question","what DS:0F72 holds from power-on","--route","watch who writes it before cell's tick 2 and start the port so","--other","the image's 0DCAh kept"],"ok":true,"sourced":4}
+{"t":1796007594,"cmd":"watch","args":["cell","ACD.EXE+3C972","--len","2","--tick","1","--ticks","2"],"ok":true}
+{"t":1796007659,"cmd":"compare","args":["cell","--transplant","1"],"ok":false}
+{"t":1796007693,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
+{"t":1796007699,"cmd":"session","args":["add","capturelair","--from","palacecapture","--tick","73","--seconds","950","--inputs","sessions/capturelair.inputs","--description","From the palace after the capture job taken, by the world map to its fortress and into it (roadmap phase 10)"],"ok":true}
+{"t":1796007711,"cmd":"record","args":["capturelair"],"ok":true}
+{"t":1796007732,"cmd":"compare","args":["capturelair","--transplant","1"],"ok":true,"session":"capturelair","end":"match"}
+{"t":1796007740,"cmd":"session","args":["add","capturelast","--from","capturelair","--tick","109","--seconds","970","--inputs","sessions/capturelast.inputs","--description","Down the capture job's fortress to its last level, where the job's monster and the one to capture are put (roadmap phase 10)"],"ok":true}
+{"t":1796007747,"cmd":"record","args":["capturelast"],"ok":true}
+{"t":1796007765,"cmd":"compare","args":["capturelast","--transplant","1"],"ok":true,"session":"capturelast","end":"match"}
+{"t":1796007790,"cmd":"session","args":["add","capture","--from","capturelast","--tick","38","--seconds","986","--inputs","sessions/capture.inputs","--description","The capture job's person beaten below half its health on the fortress's last level: captured, a portrait in the party, its words (roadmap phase 10)"],"ok":true}
+{"t":1796007795,"cmd":"record","args":["capture"],"ok":true}
+{"t":1796007796,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796007799,"cmd":"frame","args":["capturelast","--tick","38","--screen"],"ok":true}
+{"t":1796007819,"cmd":"frame","args":["capturelast","--tick","30","--screen"],"ok":true}
+{"t":1796007819,"cmd":"frame","args":["capturelast","--tick","33","--screen"],"ok":true}
+{"t":1796007819,"cmd":"frame","args":["capturelast","--tick","35","--screen"],"ok":true}
+{"t":1796007819,"cmd":"frame","args":["capturelast","--tick","37","--screen"],"ok":true}
+{"t":1796007830,"cmd":"session","args":["add","capture","--from","capturelast","--tick","13","--seconds","986","--inputs","sessions/capture.inputs","--description","The capture job's person beaten below half its health on the fortress's last level: captured, a portrait in the party, its words (roadmap phase 10)"],"ok":false}
+{"t":1796007844,"cmd":"session","args":["add","capture","--from","capturelast","--tick","13","--seconds","986","--inputs","sessions/capture.inputs","--description","The capture job's person beaten below half its health on the fortress's last level: captured, a portrait in the party, its words (roadmap phase 10)"],"ok":true}
+{"t":1796007855,"cmd":"record","args":["capture"],"ok":true}
+{"t":1796007883,"cmd":"compare","args":["capture","--transplant","1"],"ok":false,"session":"capture","end":"tick 14: spells.timers[108]","sourced":3}
+{"t":1796007915,"cmd":"compare","args":["capture","--transplant","1"],"ok":false,"session":"capture","end":"tick 14: spells.timers[108]","sourced":3}
+{"t":1796007969,"cmd":"suspects","args":["capturelair"],"ok":true}
+{"t":1796007992,"cmd":"suspects","args":["capturelast"],"ok":true}
+{"t":1796007992,"cmd":"standalone","ok":true}
+{"t":1796008004,"cmd":"suspects","args":["capture"],"ok":true}

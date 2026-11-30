@@ -1,0 +1,42 @@
+description = "From the palace after the capture job taken, by the world map to its fortress and into it (roadmap phase 10)"
+inputs = "capturelair.inputs"
+seconds = 950.0
+
+[from]
+session = "palacecapture"
+tick = 73
+cycle = 7236497471
+
+[trace]
+hash = "d36f8264c5d15c66f043e4b4e3b8c750167fec7f76ebea6cd8d38f4e236ebd77"
+run = "fbe1a4a6249f8d18646f0643b75ab5b4bce9b28df841466680bf9a616811b791"
+ticks = 109
+clockwork = "0.1.0"
+memory = "3cc7ab0bbd835cea75a968730a8e833177970ab51c4753467459befd1c2d7f0b"
+identity = "3f3ad00ecb18cde02d847b9a4d294c9dda50953e46dec760248cb5c49559ca5b"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the palace's door, where it is entered (23, 39), facing it"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the palace's door, where it is entered (23, 39), facing it"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door, +y"
+value = 0
