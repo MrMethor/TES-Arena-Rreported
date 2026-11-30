@@ -1,0 +1,11 @@
+# From palacefetch's end (Eldenroot's palace, before the ruler, the fetch job just taken), by edits its place (+24h)
+# Eldenroot (A0h) and its building (+14h) the palace's (AAAAh, as a town's arrival sets it, +046D8): the ruler clicked,
+# the job's first visit (+1A8D9: its flags | 20h, its place its next, +25h; 2Eh's text), the box answered; the ruler
+# clicked again: the job done (+1A981: its reward, the town's own), its text, the box answered. Roadmap phase 10.
+906110:{mouse 312 72 0}
+907110:{mouse 312 72 1}
+907410:{mouse 312 72 0}
+911110:{click 320 100}
+914110:{mouse 312 72 1}
+914410:{mouse 312 72 0}
+918110:{click 320 100}

@@ -1,0 +1,30 @@
+description = "An escort's job ended at a palace, by edits its place Eldenroot's palace: its reward, the escorted out of the party (roadmap phase 10)"
+inputs = "escortdone.inputs"
+seconds = 915.0
+
+[from]
+session = "palaceescort"
+tick = 74
+cycle = 7235691381
+
+[trace]
+hash = "118f3f709941a69f04ac593125f7224a70c3862fbd65ed04618d0d625dc1a150"
+run = "8d30328a27f9eb2af28ea28a54dfd51a7f4bc5b84448eefbf023704768338451"
+ticks = 21
+clockwork = "0.1.0"
+memory = "ab4142bcd55318ee7e1935ac2948a2b5db69f3e65b08fc8de67e6bf7c13fbdd0"
+identity = "df75c44482e6554e33c04752586a6036baad78a7e91ed5046e51b17a1b63889a"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C892"
+type = "u8"
+note = "a scenario: the escort's place (+24h) Eldenroot (A0h)"
+value = 160
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C882"
+type = "u16"
+note = "a scenario: the escort's building (+14h) the palace's (AAAAh), as a town's arrival sets it (+046D8)"
+value = 43690

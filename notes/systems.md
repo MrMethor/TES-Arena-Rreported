@@ -1717,6 +1717,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   its +1Ch and the party's second face, and `interface_state` 80h so the face is loaded and drawn, as a joining
   asks; Rrecreate D241 gives the port the face's carried byte): the jobs done here (`+1A8D9`), the reward and the
   ruler's words, the face out of the party (`+1B5B4`). Both match whole.
+- A fetch's first visit and its end (`fetchvisit`) and an escort's end (`escortdone`), each at Eldenroot's palace by
+  edits its place (+24h A0h) and building (+14h AAAAh, as a town's arrival sets it): the first visit's flags | 20h,
+  its place the next (+25h) and 2Eh's words ("Here's the banner..."); the end's reward, words, and the escorted out
+  of the party. Both match whole: every palace job's kind is made, offered and ended.
 - A place's armour (`+1945C`, the hit's defender): the first armour worn of the place's class; the first shield worn
   (`+18DE4`: of the first as many slots as items are present, classes 7 to 10 in turn) where its class's table
   (DS:5DC5's pointers: 7 bytes apart, a byte a place, negative where it covers; the places drawn go to 6) says so

@@ -4671,3 +4671,12 @@
 {"t":1796018039,"cmd":"suspects","args":["rumorkept"],"ok":true}
 {"t":1796018039,"cmd":"standalone","ok":true}
 {"t":1796018481,"cmd":"work","args":["--run"],"ok":true,"session":"talk","end":"match"}
+{"t":1796018510,"cmd":"session","args":["add","fetchvisit","--from","palacefetch","--tick","74","--seconds","922","--inputs","sessions/fetchvisit.inputs","--description","A fetch job's first visit and its end at a palace, by edits its place Eldenroot's palace (roadmap phase 10)"],"ok":true}
+{"t":1796018516,"cmd":"record","args":["fetchvisit"],"ok":true}
+{"t":1796018530,"cmd":"compare","args":["fetchvisit","--transplant","1"],"ok":true,"session":"fetchvisit","end":"match"}
+{"t":1796018545,"cmd":"session","args":["add","escortdone","--from","palaceescort","--tick","74","--seconds","915","--inputs","sessions/escortdone.inputs","--description","An escort's job ended at a palace, by edits its place Eldenroot's palace: its reward, the escorted out of the party (roadmap phase 10)"],"ok":true}
+{"t":1796018548,"cmd":"record","args":["escortdone"],"ok":true}
+{"t":1796018562,"cmd":"compare","args":["escortdone","--transplant","1"],"ok":true,"session":"escortdone","end":"match"}
+{"t":1796018600,"cmd":"suspects","args":["fetchvisit"],"ok":true}
+{"t":1796018606,"cmd":"suspects","args":["escortdone"],"ok":true}
+{"t":1796018606,"cmd":"standalone","ok":true}

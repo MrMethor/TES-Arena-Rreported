@@ -83,12 +83,20 @@ session = "dungeon"
 run = "80327722d8604a71cda40e8a088fa4c016be64070b497dc2ca1af732a4ed6aec"
 
 [[ran]]
+session = "escortdone"
+run = "8d30328a27f9eb2af28ea28a54dfd51a7f4bc5b84448eefbf023704768338451"
+
+[[ran]]
 session = "escortleaves"
 run = "fa16e9f59ec0ac6f5ff87da7984d0dd12dbe0ce06303381f1f2352edb547554f"
 
 [[ran]]
 session = "exit"
 run = "5598813ec07e629186ff651819ea8bc7b171d582bd444b9e0f561e3777866626"
+
+[[ran]]
+session = "fetchvisit"
+run = "5c0ea33da0b83c38e23bc4ac0084d64a49ee951e0a2b219d9f1402bf59bd479a"
 
 [[ran]]
 session = "gate"
@@ -1962,6 +1970,7 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "escortdone",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -4503,6 +4512,8 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4636,6 +4647,8 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4807,6 +4820,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4978,6 +4993,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5149,6 +5166,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5320,6 +5339,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5491,6 +5512,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5662,6 +5685,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5831,6 +5856,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5954,6 +5981,8 @@ sessions = [
     "capturelair",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6085,6 +6114,8 @@ sessions = [
     "capturelair",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6216,6 +6247,8 @@ sessions = [
     "capturelair",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6596,6 +6629,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -7131,6 +7166,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -7329,6 +7366,7 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "escortdone",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -7569,6 +7607,8 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -7702,6 +7742,8 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -7835,6 +7877,8 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -8030,6 +8074,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9074,6 +9120,8 @@ sessions = [
     "rescuedone",
     "capturedone",
     "rumorkept",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -9218,6 +9266,8 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -9351,6 +9401,8 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -9974,6 +10026,7 @@ sessions = [
     "capture",
     "rescuedone",
     "capturedone",
+    "escortdone",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -10523,6 +10576,8 @@ sessions = [
     "rescued",
     "rescuedone",
     "capturedone",
+    "fetchvisit",
+    "escortdone",
 ]
 verdict = "not a bug: +22DBB copies DS:D7DE's 1Ch-byte record whole to picked (DS:3D96); view_flat_look names only its +0Eh: the record's other bytes"
 provenance = "agent"
