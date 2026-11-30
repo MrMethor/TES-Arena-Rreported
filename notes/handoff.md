@@ -27,10 +27,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   newly differing (`new`), and when it ends takes back its censuses and the session files it recorded (`taken`). The
   whole scope (196 sessions) takes about 22 minutes, plus the recording when the knowledge changed; `rrc work --run
   --all` (comparing too) at a day's end and before a gate. Never record by hand-written loops.
-- **Running when this was written:** a census on a copy at f33bef7 ("The liquid's pages given at a transplant"),
-  started after three names were added (`liquid_file`, `liquid_context`, `liquid_pages_memory`), so it records every
-  session first. If its notification never came (the session ended), run `rrc work --run --at HEAD` again; if it
-  ended, commit the session files and the journal it changed (`taken     N sessions recorded in the copy`).
+- **The last census** (on a copy at f33bef7, after three names were added: `liquid_file`, `liquid_context`,
+  `liquid_pages_memory`): 195 sessions recorded again in the copy and given back, all 196 counted clean, 0 items in
+  the work list; 53 minutes, most of it the recording (about 8 s a session). Committed (88786dd).
 - **Done in this session**, every one matching in every field, frame, sound and saved file:
   - the artifact's contact: ACCEPT (`artifactaccept`), too little gold (`artifactpoor`), met again after a counter
     (`artifactagain`, `artifactagainpaid`: quirk `contact_again_draw_astray`), COUNTER at him (`artifactcounter`,
