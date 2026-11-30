@@ -1,0 +1,114 @@
+description = "As palaceoffer with its Travel 2 BIOS counts later: a palace's job of kind 1 (an item fetched from another town) made and offered by the ruler; roadmap phase 10"
+inputs = "palacefetch.inputs"
+seconds = 905.0
+
+[from]
+session = "questgive"
+tick = 80
+cycle = 6654385601
+
+[trace]
+hash = "415081a6b15c5486c01c41aa18c5919578bdc0b4119187cd868b6982af7b7789"
+run = "0237b03fa1e96b9258b8ca218daf138b7ccfd5b017b503df2462cd2261ddf6ef"
+ticks = 74
+clockwork = "0.1.0"
+memory = "0d0a3eaa8dc3aaae8b6ca1d5430d5866d10ac4d480136f04c8fc7224d335c6b5"
+identity = "cbf5106fa1745e593abd478344e755688a81047e65774399ae6684c85853a06a"
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player at level 20 (the record's 19), the palace's job drawn below it (+1ACDE)"
+
+[edit.value]
+level = 19
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22) facing it"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22) facing it"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0
+
+[[edit]]
+tick = 26
+at = "game_minutes"
+note = "a scenario: the same day's 10:00 (the palace opens by day, time_of_day 100h to 2FFh)"
+value = 444120
+
+[[edit]]
+tick = 26
+at = "time_of_day"
+note = "a scenario: the same day's 10:00 (the palace opens by day, time_of_day 100h to 2FFh)"
+value = 426
+
+[[edit]]
+tick = 26
+at = "player_position"
+note = "a scenario: before the palace's door on the north wall (18, 0), its words A5B4h"
+
+[edit.value]
+x = 2368
+y = 192
+z = 60
+
+[[edit]]
+tick = 26
+at = "moved_position"
+note = "a scenario: before the palace's door on the north wall (18, 0), its words A5B4h"
+
+[edit.value]
+x = 2368
+y = 192
+z = 60
+
+[[edit]]
+tick = 26
+at = "player_angle"
+note = "a scenario: facing the palace's door, -y"
+value = 256
+
+[[edit]]
+tick = 35
+at = "player_position"
+note = "a scenario: two cells from the ruler's flat (8001h) at (23, 20)"
+
+[edit.value]
+x = 3008
+y = 2880
+z = 60
+
+[[edit]]
+tick = 35
+at = "moved_position"
+note = "a scenario: two cells from the ruler's flat (8001h) at (23, 20)"
+
+[edit.value]
+x = 3008
+y = 2880
+z = 60
+
+[[edit]]
+tick = 35
+at = "player_angle"
+note = "a scenario: facing the ruler, -y"
+value = 256

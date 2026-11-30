@@ -473,6 +473,10 @@ impl Arena {
         let mut file = file;
         let a = at(n);
         if file[a] == 0 {
+            // +27BFF: the buffer's 20th byte made its NUL (SI DS:6D49 after the `xchg`), then copied over the record's.
+            if let Some(b) = buffer.get_mut(0x13) {
+                *b = 0;
+            }
             let len = buffer.iter().take(0x13).take_while(|&&b| b != 0).count();
             file[a..a + len].copy_from_slice(&buffer[..len]);
             file[a + len] = 0;

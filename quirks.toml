@@ -393,6 +393,14 @@ shown = "test jobs::tests::a_place_s_kind_both_ways: kept, place 8 a city's and 
 provenance = "agent"
 
 [[quirk]]
+name = "job_place_palace_kind_misread"
+at = "ACD.EXE+2E9EF"
+what = """%tl of a job to a palace (+2E9EE, where it goes 6) takes the job's kind from SI = 0F72h, the place of the pointer to the job and not the record it points to: bits 9 to 11 of DS:0F76's word, bits 1 to 3 of the main quest's pieces (DS:0F77); 0 gives 3276:72F0's "the Palace", else 3276:730F's sixth text ("Crypt"), whatever the job's kind"""
+fix = "the kind of the job DS:0F72 points to"
+shown = "palacefetch tick 43: mouse.y"
+provenance = "agent"
+
+[[quirk]]
 name = "journey_days_variation_lost"
 at = "ACD.EXE+27CC0"
 what = "A journey of more than 20 days draws five days either way (+277C8) and adds them, but +27CC0 keeps the sum only for a ranger (class 0Eh); anyone else's days are the path's (DS:1927), the draw lost"

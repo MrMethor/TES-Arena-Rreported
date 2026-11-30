@@ -1571,6 +1571,17 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Session `palaceescort` (`palaceoffer` with its Travel 110 ms, 2 BIOS counts, earlier: a kind 3 job at Eldenroot,
   offered by the queen and taken: `+1AB9E`, the escorted's portrait into the party as a tavern's escort, `+15169`,
   DS:0F72's record either list's) matches whole.
+- Kinds 1, 4 and 5 (2, 6 and 1 BIOS counts after `palaceoffer`'s Travel): 1 (`+1B20D`, an item fetched) is kind 0's
+  steps with its journey's days doubled; 4 (`+1B131`, someone captured): +2Fh a draw below 18 and 18h (a class),
+  `+1B100` (where it goes 7; +31h a draw below 8; +32h 1 when bit 1 of the seed after it is clear), its last minute
+  doubled to the place +24h names then (the next), its faction, its reward ((the place's kind + 3) × 10 × (the level
+  + 1), `+1B165`), +30h DS:6D0C's by a draw below 14 (`+1B0ED`), +24h the location's id; 5 (`+1B0C6`, someone rescued):
+  `+1B059`'s values as an escort's, `+1B100`, its faction, its last minute doubled, +22h, +30h, the reward as an
+  escort's, +24h the location's id. Their offers' codes: `%at` (3276:730F's text by (where it goes − 7) × 2 + +31h),
+  `%ta` and `%tan` (DS:6D49, the dungeon's name the offer made, cut at 19 letters: `+27BFF` puts the NUL in the
+  buffer itself), `%tt` (DS:2A62's class by +2Fh − 18h), `%tl` of a palace (`+2E9EE`: "the Palace" or 3276:730F's
+  sixth by a kind misread from DS:0F76, quirk `job_place_palace_kind_misread`) and of a dungeon (`+2EA11`: "%dnl ").
+  Sessions `palacerescue`, `palacefetch` (which shows the quirk) and `palacecapture` match whole.
 - A town entered (`+046D8`, after the day's jobs and the song, whatever `player_flags`): each palace's job taken
   whose +24h is the location's id, by where it goes: a tavern, a temple or a store found in the town's list by its
   pair (+16h against an entry's +2), +14h's word its cell; with none found +14h the list's first entry whole (the

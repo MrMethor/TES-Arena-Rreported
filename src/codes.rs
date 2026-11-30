@@ -90,6 +90,9 @@ pub struct Kept {
     /// DS:8A57: the seed `%ds` left, which the next `%tem` without its temple takes (FFFFFFFFh none).
     #[serde(default)]
     pub described: Option<u32>,
+    /// DS:6D49: the name a job's dungeon was given at its offer (`+27B7A` with 1), which `%ta` and `%tan` give.
+    #[serde(default)]
+    pub dungeon_name: Vec<u8>,
     /// DS:1248 as `%o` and `%tg` are meant to write it, for `%qf`: none writes it but with quirk
     /// `faction_codes_write_segment_3276` fixed (0, the program's).
     #[serde(default)]
@@ -603,6 +606,17 @@ impl Arena {
                     }
                 }
             }
+            // %at: 3276:730F's text by (where the job goes less 7) × 2 and its +31h, a byte added (`+2DCB0`).
+            0x2DCB0 => {
+                let job = job?;
+                let cx = ((word(job, 4) >> 12).wrapping_sub(7) << 1) & 0xFF00
+                    | u16::from((((word(job, 4) >> 12).wrapping_sub(7) << 1) as u8).wrapping_add(byte(job, 0x31)));
+                nth(SEG + 0x730F, usize::from(cx))
+            }
+            // %ta and %tan: the name the job's dungeon was given at its offer (DS:6D49, `+2E788`).
+            0x2E788 => crate::to_nul(&self.codes_kept.dungeon_name).to_vec(),
+            // %tt: the class of the one to capture, DS:2A62's text by the job's +2Fh less 18h (`+2EA49`).
+            0x2EA49 => nth(DS + 0x2A62, usize::from(byte(job?, 0x2F).wrapping_sub(0x18))),
             // %qc: the name of the place the job's +25h names (`+12130`).
             0x2E62C => self.location_name(byte(job?, 0x25)),
             // %tc: the name of the place the job's +24h names (`+2E79A`, `+12130`).
@@ -937,8 +951,8 @@ impl Arena {
 
     /// `+2E8D4`, `%tl`: where the job goes, by its flags >> 12 (DS:8A52 and 8A54 its +14h and +15h, the seeds of
     /// the name a store's `%n` makes): a tavern's colour and noun (on the water's by its +24h, DS:47E2's), a
-    /// store's two parts, the mages' guild, a temple's order and name (+16h and +17h); a palace's and a dungeon's
-    /// not ported; none for another kind.
+    /// store's two parts, the mages' guild, a temple's order and name (+16h and +17h), a palace, a dungeon's name's
+    /// code; none for another kind.
     fn job_place(&mut self, job: &[u8]) -> Option<Vec<u8>> {
         let kind = word(job, 4) >> 12;
         self.codes_kept.seeds = (u16::from(byte(job, 0x14)), u16::from(byte(job, 0x15)));
@@ -959,10 +973,18 @@ impl Arena {
             }
             2 => out = nth(FACTIONS, 2),
             3 => out = temple_name(dl as u8, dh as u8),
-            6 | 7 => {
-                unported("a job's place that is a palace or a dungeon (ACD.EXE+2E9EE, +2EA11)");
-                out = Vec::new();
+            // +2E9EE, a palace: its kind 0 "the Palace" (3276:72F0), else 3276:730F's sixth text; the kind read from
+            // DS:0F76's word, SI 0F72h (quirk `job_place_palace_kind_misread`: the main quest's pieces' bits 1 to 3).
+            6 => {
+                let kind = if rrc_runtime::keeps("job_place_palace_kind_misread") {
+                    u16::from(self.quest_byte(0x0F77) >> 1 & 7)
+                } else {
+                    (word(job, 4) & 0xE00) >> 9
+                };
+                out = if kind == 0 { text_at(SEG + 0x72F0) } else { nth(SEG + 0x730F, 6) };
             }
+            // +2EA11, a dungeon: "%dnl " (3276:7301), its codes filled in turn.
+            7 => out = text_at(SEG + 0x7301),
             _ => return None,
         }
         Some(out)
@@ -1025,6 +1047,7 @@ mod tests {
         assert_eq!(nth(PRONOUNS[1], 1), b"her");
     }
 }
+
 
 
 

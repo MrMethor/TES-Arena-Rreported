@@ -516,8 +516,11 @@ impl Arena {
             }
         };
         match kind {
-            0 => self.palace_job_0(at),
+            0 => self.palace_job_0(at, false),
+            1 => self.palace_job_0(at, true),
             3 => self.palace_job_3(at),
+            4 => self.palace_job_4(at),
+            5 => self.palace_job_5(at),
             6 => self.palace_job_6(at),
             _ => {
                 let handler = [0x1ADF7, 0x1B20D, 0, 0x1B03E, 0x1B131, 0x1B0C6][usize::from(kind)];
@@ -530,17 +533,18 @@ impl Arena {
     /// `+1ADF7`, a palace's job of kind 0 (an item delivered to another town): its kind (`+1B4B0`); the faction it
     /// goes to (+2Eh, `+1AE19`: DS:6CE8's draw); the place and building (`+1AE51`); what is delivered (+6, `+1AFC3`:
     /// DS:6CE2's draw); its last minute (`+1B570`); the faction against it (+22h, `+1AFD2`); its reward (`+1AFF2`).
-    fn palace_job_0(&mut self, at: usize) {
+    /// With `fetched`, `+1B20D`'s kind 1 (an item fetched from another town): the same, its journey's days doubled.
+    fn palace_job_0(&mut self, at: usize, fetched: bool) {
         {
             let r = &mut self.jobs.palace[at..at + PALACE_JOB];
-            set_flags(r, flags(r) & 0xF1FF);
+            set_flags(r, flags(r) & 0xF1FF | u16::from(fetched) << 9);
         }
         let faction = self.table_draw(FACTION_DRAW) as u8;
         self.jobs.palace[at + 0x2E] = faction;
         self.job_other_place(at);
         let value = self.table_draw(VALUE_DRAW);
         self.jobs.palace[at + 6..at + 8].copy_from_slice(&value.to_le_bytes());
-        let end = self.job_last_minute(at, false);
+        let end = self.job_last_minute(at, fetched);
         set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x0C, end);
         self.job_faction_against(at, faction);
         // +1AFF2: a draw from (+6 + 1) × 100 to that and (+6 + 2) × 25, × (the level + 1), × 140h in a city, E6h in a
@@ -566,8 +570,24 @@ impl Arena {
             let r = &mut self.jobs.palace[at..at + PALACE_JOB];
             set_flags(r, flags(r) & 0xF1FF | 3 << 9);
         }
-        // +1B059: +28h 1 when a percent draw is 30 or more; the level's row of DS:6CFB (the first threshold it is at
-        // least), a draw below 3 in it: +26h DS:6CFF's value there, +6 (a word) and +27h the place twice and +28h.
+        self.escort_values(at);
+        let level = self.player.record.level;
+        let faction = self.table_draw(FACTION_DRAW) as u8;
+        self.jobs.palace[at + 0x2E] = faction;
+        self.job_other_place(at);
+        let end = self.job_last_minute(at, false);
+        set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x0C, end);
+        self.job_faction_against(at, faction);
+        let days = (end.wrapping_sub(dword(&self.jobs.palace[at..], 8)) / 0x5A0) as u16;
+        let reward = u32::from(days)
+            .wrapping_mul(u32::from(self.jobs.palace[at + 0x26]))
+            .wrapping_mul(u32::from(level) + 1);
+        set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x18, reward);
+    }
+
+    /// `+1B059`: +28h 1 when a percent draw is 30 or more; the level's row of DS:6CFB (the first threshold it is at
+    /// least), a draw below 3 in it: +26h DS:6CFF's value there, +6 (a word) and +27h the place twice and +28h.
+    fn escort_values(&mut self, at: usize) {
         let p = self.random.percent();
         let far = u8::from(p >= 0x1E);
         self.jobs.palace[at + 0x28] = far;
@@ -581,17 +601,73 @@ impl Arena {
         let v = u16::from(((k as u8).wrapping_mul(2)).wrapping_add(far));
         self.jobs.palace[at + 6..at + 8].copy_from_slice(&v.to_le_bytes());
         self.jobs.palace[at + 0x27] = v as u8;
+    }
+
+    /// `+1B131`, a palace's job of kind 4 (someone captured in a dungeon): its kind; +2Fh the one to capture (`+1B155`:
+    /// a draw below 18 and 18h, a person's class); `+1B100`; its last minute (`+1B570`, the journey doubled, to the
+    /// place +24h names then, the next); its faction (+2Eh, `+1AE19`); its reward (`+1B165`: (the place's kind, `+1B516`,
+    /// and 3) × 10 × (the level + 1)); +30h (`+1B0ED`); +24h the location's id.
+    fn palace_job_4(&mut self, at: usize) {
+        {
+            let r = &mut self.jobs.palace[at..at + PALACE_JOB];
+            set_flags(r, flags(r) & 0xF1FF | 4 << 9);
+        }
+        let class = (self.random.range(0, 0x12) as u8).wrapping_add(0x18);
+        self.jobs.palace[at + 0x2F] = class;
+        self.job_to_dungeon(at);
+        let end = self.job_last_minute(at, true);
+        set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x0C, end);
         let faction = self.table_draw(FACTION_DRAW) as u8;
         self.jobs.palace[at + 0x2E] = faction;
-        self.job_other_place(at);
-        let end = self.job_last_minute(at, false);
+        let level = self.player.record.level;
+        let reward = (u32::from(job_place_kind(self.jobs.palace[at + 0x25])) + 3) * 10 * (u32::from(level) + 1);
+        set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x18, reward);
+        self.job_monster(at);
+        self.jobs.palace[at + 0x24] = self.location.id;
+    }
+
+    /// `+1B0C6`, a palace's job of kind 5 (someone rescued from a crypt): its kind; `+1B059`'s values; `+1B100`; its
+    /// faction (+2Eh, `+1AE19`); its last minute (`+1B570`, the journey doubled, to the next place); +22h (`+1AFD2`);
+    /// +30h (`+1B0ED`); its reward (`+1B0A0`: its days × +26h × (the level + 1)); +24h the location's id.
+    fn palace_job_5(&mut self, at: usize) {
+        {
+            let r = &mut self.jobs.palace[at..at + PALACE_JOB];
+            set_flags(r, flags(r) & 0xF1FF | 5 << 9);
+        }
+        self.escort_values(at);
+        self.job_to_dungeon(at);
+        let faction = self.table_draw(FACTION_DRAW) as u8;
+        self.jobs.palace[at + 0x2E] = faction;
+        let end = self.job_last_minute(at, true);
         set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x0C, end);
         self.job_faction_against(at, faction);
+        self.job_monster(at);
+        let level = self.player.record.level;
         let days = (end.wrapping_sub(dword(&self.jobs.palace[at..], 8)) / 0x5A0) as u16;
         let reward = u32::from(days)
             .wrapping_mul(u32::from(self.jobs.palace[at + 0x26]))
             .wrapping_mul(u32::from(level) + 1);
         set_dword(&mut self.jobs.palace[at..at + PALACE_JOB], 0x18, reward);
+        self.jobs.palace[at + 0x24] = self.location.id;
+    }
+
+    /// `+1B100`: where it goes 7 (a dungeon); +31h a draw below 8; +32h (a word) 1 when bit 1 of the random seed after
+    /// it is clear, else 0.
+    fn job_to_dungeon(&mut self, at: usize) {
+        {
+            let r = &mut self.jobs.palace[at..at + PALACE_JOB];
+            set_flags(r, flags(r) & 0x0FFF | 7 << 12);
+        }
+        let d = self.random.range(0, 8) as u8;
+        self.jobs.palace[at + 0x31] = d;
+        let v = u16::from(self.random.seed & 2 == 0);
+        self.jobs.palace[at + 0x32..at + 0x34].copy_from_slice(&v.to_le_bytes());
+    }
+
+    /// `+1B0ED`: +30h DS:6D0C's byte (the second of DS:6D0B's pairs) by a draw below 14.
+    fn job_monster(&mut self, at: usize) {
+        let d = u32::from(self.random.below(0x0E));
+        self.jobs.palace[at + 0x30] = rrc_runtime::original::program().bytes(LEVELS + 1 + 2 * d, 1)[0];
     }
 
     /// `+1AFD2`: +22h, the faction against the job: DS:6DB0's byte of `faction`'s three, the one a draw below 20 picks

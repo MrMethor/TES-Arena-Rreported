@@ -4453,3 +4453,50 @@
 {"t":1795993838,"cmd":"compare","args":["escortleaves","--transplant","1","--fields","--fix","palace_escort_warning_inverted"],"ok":false,"sourced":3}
 {"t":1795993867,"cmd":"suspects","args":["escortleaves"],"ok":true}
 {"t":1795996705,"cmd":"work","args":["--run"],"ok":true,"session":"whereis","end":"match"}
+{"t":1795996727,"cmd":"show","args":["ACD.EXE+1B20D","--asm","--all"],"ok":true}
+{"t":1795996727,"cmd":"show","args":["ACD.EXE+1B131","--asm","--all"],"ok":true}
+{"t":1795996727,"cmd":"show","args":["ACD.EXE+1B0C6","--asm","--all"],"ok":true}
+{"t":1795996732,"cmd":"show","args":["ACD.EXE+1B155","--asm","--all"],"ok":true}
+{"t":1795996732,"cmd":"show","args":["ACD.EXE+1B100","--asm","--all"],"ok":true}
+{"t":1795996732,"cmd":"show","args":["ACD.EXE+1B165","--asm","--all"],"ok":true}
+{"t":1795996732,"cmd":"show","args":["ACD.EXE+1B0ED","--asm","--all"],"ok":true}
+{"t":1795996800,"cmd":"session","args":["add","palacerescue","--seconds","905","--from","questgive","--tick","80","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/palacerescue.inputs","--description","As palaceoffer with its Travel 1 BIOS counts later: a palace's job of kind 5 (rescued from a crypt) made and offered by the ruler; roadmap phase 10"],"ok":true}
+{"t":1795996816,"cmd":"record","args":["palacerescue"],"ok":true}
+{"t":1795996816,"cmd":"session","args":["add","palacefetch","--seconds","905","--from","questgive","--tick","80","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/palacefetch.inputs","--description","As palaceoffer with its Travel 2 BIOS counts later: a palace's job of kind 1 (an item fetched from another town) made and offered by the ruler; roadmap phase 10"],"ok":true}
+{"t":1795996832,"cmd":"record","args":["palacefetch"],"ok":true}
+{"t":1795996832,"cmd":"session","args":["add","palacecapture","--seconds","905","--from","questgive","--tick","80","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/palacecapture.inputs","--description","As palaceoffer with its Travel 6 BIOS counts later: a palace's job of kind 4 (someone captured in a dungeon) made and offered by the ruler; roadmap phase 10"],"ok":true}
+{"t":1795996847,"cmd":"record","args":["palacecapture"],"ok":true}
+{"t":1795996847,"cmd":"peek","args":["palacerescue","--tick","30","palace_jobs"],"ok":true}
+{"t":1795996848,"cmd":"peek","args":["palacefetch","--tick","30","palace_jobs"],"ok":true}
+{"t":1795996848,"cmd":"peek","args":["palacecapture","--tick","30","palace_jobs"],"ok":true}
+{"t":1795996901,"cmd":"compare","args":["palacerescue","--transplant","1","--fields"],"ok":false,"session":"palacerescue","end":"tick 43: mouse.y","sourced":1}
+{"t":1795996949,"cmd":"compare","args":["palacefetch","--transplant","1","--fields"],"ok":false,"session":"palacefetch","end":"tick 43: mouse.y","sourced":1}
+{"t":1795996997,"cmd":"compare","args":["palacecapture","--transplant","1","--fields"],"ok":false,"session":"palacecapture","end":"tick 43: mouse.bounds[0]","sourced":1}
+{"t":1795997040,"cmd":"show","args":["ACD.EXE+2DCB0","--asm","--all"],"ok":true}
+{"t":1795997040,"cmd":"show","args":["ACD.EXE+2E788","--asm","--all"],"ok":true}
+{"t":1795997040,"cmd":"show","args":["ACD.EXE+2EA49","--asm","--all"],"ok":true}
+{"t":1795997067,"cmd":"show","args":["ACD.EXE+2E8D4","--asm","--all"],"ok":true}
+{"t":1795997067,"cmd":"show","args":["ACD.EXE+39A50","--texts","6"],"ok":true}
+{"t":1795997067,"cmd":"show","args":["ACD.EXE+39A61","--texts","6"],"ok":true}
+{"t":1795997067,"cmd":"show","args":["ACD.EXE+39A6F","--texts","6"],"ok":true}
+{"t":1795997069,"cmd":"show","args":["ACD.EXE+2E8D4","--asm","--all"],"ok":true}
+{"t":1795997081,"cmd":"show","args":["ACD.EXE+39A6F","--texts","9"],"ok":true}
+{"t":1795997081,"cmd":"peek","args":["palacefetch","--tick","43","ACD.EXE+3C976","--len","2"],"ok":true}
+{"t":1795997105,"cmd":"quirk","args":["job_place_palace_kind_misread","--at","ACD.EXE+2E9EF","--what","%tl of a job to a palace (+2E9EE, where it goes 6) takes the job's kind from SI = 0F72h, the place of the pointer to the job and not the record it points to: bits 9 to 11 of DS:0F76's word, bits 1 to 3 of the main quest's pieces (DS:0F77); 0 gives 3276:72F0's \"the Palace\", else 3276:730F's sixth text (\"Crypt\"), whatever the job's kind","--fix","the kind of the job DS:0F72 points to"],"ok":true}
+{"t":1795997195,"cmd":"compare","args":["palacerescue","--transplant","1","--fields"],"ok":true,"session":"palacerescue","end":"match"}
+{"t":1795997241,"cmd":"compare","args":["palacefetch","--transplant","1","--fields"],"ok":true,"session":"palacefetch","end":"match"}
+{"t":1795997289,"cmd":"compare","args":["palacecapture","--transplant","1","--fields"],"ok":false,"session":"palacecapture","end":"tick 73: the files"}
+{"t":1795997341,"cmd":"compare","args":["palacerescue","--transplant","1"],"ok":true,"session":"palacerescue","end":"match"}
+{"t":1795997393,"cmd":"compare","args":["palacefetch","--transplant","1"],"ok":true,"session":"palacefetch","end":"match"}
+{"t":1795997438,"cmd":"compare","args":["palacecapture","--transplant","1"],"ok":false,"session":"palacecapture","end":"tick 73: the files"}
+{"t":1795997486,"cmd":"compare","args":["palacefetch","--transplant","1","--fix","job_place_palace_kind_misread"],"ok":false,"sourced":1}
+{"t":1795997505,"cmd":"files","args":["palacecapture","--file","LOG.64"],"ok":true}
+{"t":1795997508,"cmd":"files","args":["palacecapture","--file","LOG.64"],"ok":true}
+{"t":1795997508,"cmd":"files","args":["palacecapture","--file","LOG.64"],"ok":true}
+{"t":1795997509,"cmd":"peek","args":["palacecapture","--tick","45","ACD.EXE+4546E","--len","241"],"ok":true}
+{"t":1795997519,"cmd":"show","args":["ACD.EXE+27B7A","--asm","--all"],"ok":true}
+{"t":1795997521,"cmd":"show","args":["ACD.EXE+27B7A","--asm","--all"],"ok":true}
+{"t":1795997602,"cmd":"compare","args":["palacecapture","--transplant","1"],"ok":true,"session":"palacecapture","end":"match"}
+{"t":1795997666,"cmd":"suspects","args":["palacerescue"],"ok":true}
+{"t":1795997717,"cmd":"suspects","args":["palacefetch"],"ok":true}
+{"t":1795997768,"cmd":"suspects","args":["palacecapture"],"ok":true}

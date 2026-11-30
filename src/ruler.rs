@@ -214,6 +214,7 @@ impl Arena {
             let name = self.codes_filled(tick, &pattern, &codes);
             let province = self.location.province;
             let (number, x, y, buffer) = self.dungeon_named(province, &name);
+            self.codes_kept.dungeon_name = buffer.clone();
             self.codes_kept.seeds = (x, y);
             dungeon = number;
             let (days, _, _) = self.journey_to(x, y, self.destination_province);

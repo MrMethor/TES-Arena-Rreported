@@ -1,0 +1,29 @@
+# As palaceoffer (from questgive's end, the player at level 20 by an edit, the world map to Eldenroot), its Travel and
+# what follows 330 ms (6 BIOS counts) later: the city's day's jobs drawn from a seed 6 more, a palace's job of
+# kind 4 (someone captured in a dungeon, +1B131); by edits before the palace's door by day, inside two cells from the ruler's flat:
+# clicked, the palace's jobs (+1A85E): its question (Y), the job's offer (Y), its answer. Roadmap phase 10.
+833000:{mouse 320 70 0}
+834000:{click 320 70}
+840000:{keydown lshift}
+840100:{keydown m}
+840400:{keyup m}
+840500:{keyup lshift}
+843000:{click 260 145}
+847000:{mouse 392 98 0}
+848000:{click 392 98}
+851000:{click 206 120}
+861882:{click 124 181}
+867882:{click 320 100}
+878882:{mouse 320 70 0}
+879382:{click 320 70}
+883882:{click 320 100}
+886882:{mouse 312 72 0}
+887382:{click 312 72}
+889882:{keydown y}
+890182:{keyup y}
+892882:{keydown y}
+893182:{keyup y}
+895882:{keydown space}
+896182:{keyup space}
+898882:{keydown space}
+899182:{keyup space}
