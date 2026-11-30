@@ -1315,7 +1315,8 @@ impl Arena {
                 g.price = u32::from(price);
                 self.guild_deal_offered(tick)
             }
-            Step::Left => self.guild_menu_again(tick),
+            // The contact's steps come from kinds 5 and 6 alone.
+            Step::Left | Step::Insulted | Step::GaveUp | Step::Countered => self.guild_menu_again(tick),
         }
     }
 

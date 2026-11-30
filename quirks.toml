@@ -103,6 +103,14 @@ shown = "artifactagain tick 14: random.seed"
 provenance = "agent"
 
 [[quirk]]
+name = "contact_gives_up_twice"
+at = "ACD.EXE+19BF8"
+what = "When the artifact's contact gives up in the haggle (his patience gone, +19BF8), his farewell (+19F16: situation 3's text in pages, a click, negotbut.img) runs, then +19BFB for kinds 5 and 6 keeps his counter (+19D24) and runs the farewell again: a second text drawn and a second click"
+fix = "His farewell once, his counter kept (as REJECT: +19D24, then +19F16)"
+shown = "artifactgiveup tick 65: random.seed"
+provenance = "agent"
+
+[[quirk]]
 name = "creature_levels_from_memory"
 at = "ACD.EXE+26C5D"
 what = "+26C29 reads its tables at 47D2h, 47EAh, 4802h in DS as it finds it: with a creature's record, whatever pictures the program has cached after the records (an input in comparisons; played on its own the port has the tables, either way)"

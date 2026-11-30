@@ -18,6 +18,8 @@ const YESNO: u16 = 0x132F;
 const HAGGLED: usize = 0x0FE6;
 /// The haggle's kinds (DS:65A1, the caller's DH): selling's.
 const SELLING: u8 = 4;
+/// The artifact's contact's price (DS:0FEE, a word of the player's block).
+const PRICE: usize = 0x0FEE;
 
 /// A haggle's terms and state: the kind (DS:65A1), the keeper's price now (DS:65A3), the rounds of counter offers
 /// (DS:65A2), the least he takes (DS:65AD; selling, the most he gives), his patience (DS:65B1) and how he meets an
@@ -49,6 +51,17 @@ pub enum Step {
     Taken(u16),
     /// None: back to the service's menu.
     Left,
+    /// The artifact's contact's (kinds 5 and 6, whose texts run in pages): insulted (`+19F0F`), then asked again.
+    Insulted,
+    /// The artifact's contact's: he gives up (`+19BF8`).
+    GaveUp,
+    /// The artifact's contact's: his counter (`+19EB5`, DS:0FEE his price, DS:0FE6 | 1), its text and row.
+    Countered,
+}
+
+/// The artifact's contact's haggle (its texts in pages, `src/artifacts.rs`).
+fn contact(h: &Haggle) -> bool {
+    matches!(h.kind, 5 | 6)
 }
 
 impl Haggle {
@@ -177,6 +190,9 @@ impl Arena {
     /// (`+19F0F`: situation 2, a click) and asked again.
     fn counter_refused(&mut self, tick: &Tick, h: &mut Haggle, file: &str, names: (&[u8], &[u8])) -> Step {
         h.patience = h.patience.wrapping_sub(1);
+        if contact(h) {
+            return if h.patience == 0 { Step::GaveUp } else { Step::Insulted };
+        }
         if h.patience == 0 {
             self.haggle_message(tick, h, 3, file, names);
             return Step::Left;
@@ -213,16 +229,24 @@ impl Arena {
         };
         h.price = price;
         h.patience = h.patience.wrapping_sub(1);
+        if contact(h) {
+            if h.patience == 0 {
+                return Step::GaveUp;
+            }
+            // +19BDA: DS:0FEE his price; +19EB5: DS:0FE6 | 1.
+            self.saved.set_engine_byte(PRICE, price as u8);
+            self.saved.set_engine_byte(PRICE + 1, (price >> 8) as u8);
+            let flags = self.saved.engine_byte(HAGGLED) | 1;
+            self.saved.set_engine_byte(HAGGLED, flags);
+            return Step::Countered;
+        }
         if h.patience == 0 {
             self.haggle_message(tick, h, 3, file, names);
             return Step::Left;
         }
-        if matches!(h.kind, 5 | 6) {
-            unported("a haggle of kind 5 or 6's counter (ACD.EXE+19BDA: DS:0FEE its price)");
-        }
         // +19EB5: DS:0FE6 | 1 at every counter, the artifact contact's bit (quirk `store_counter_marks_contact`; fixed,
         // the contact's haggle's alone).
-        if rrc_runtime::keeps("store_counter_marks_contact") || matches!(h.kind, 5 | 6) {
+        if rrc_runtime::keeps("store_counter_marks_contact") {
             let flags = self.saved.engine_byte(HAGGLED) | 1;
             self.saved.set_engine_byte(HAGGLED, flags);
         }

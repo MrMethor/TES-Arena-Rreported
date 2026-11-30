@@ -1,0 +1,42 @@
+description = "The artifact's contact's haggle given up by him (roadmap phase 10)"
+inputs = "artifactgiveup.inputs"
+seconds = 741.0
+
+[from]
+session = "artifacttavern"
+tick = 35
+cycle = 5420643645
+
+[trace]
+hash = "8f7dc9648a0b9a93182c97fd4bd0c7da643aedc216640d2a0d9c6518dd320f6c"
+run = "7dc870967c6d888852c6536b3bd85bef7610859bdcd873ca1726d586b5417ff8"
+ticks = 67
+clockwork = "0.1.0"
+memory = "2de62b43819efd876e530fdd81100e75a9dc1c29bed618a520554b27b2249df8"
+identity = "8155b3561881b6b33397687a851104cd9f324af55e2b39ee5e4d772e4f653ffd"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

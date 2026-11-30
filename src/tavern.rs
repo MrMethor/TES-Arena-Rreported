@@ -98,6 +98,17 @@ pub enum Wait {
     ContactAgainLeft,
     /// The contact met again: his deal's last page, a click there, then the map's dungeon and the tavern's jobs.
     ContactAgainDeal,
+    /// The contact's haggle: the player's counter offer typed (the editor's wait).
+    ContactTyping,
+    /// The contact's haggle: his counter's row (`row_wait`).
+    ContactCounterRow,
+    /// The contact's haggle: insulted, the last page's click, then asked again.
+    ContactInsulted,
+    /// The contact's haggle: he gives up, the last page's click, then his farewell again (quirk
+    /// `contact_gives_up_twice`).
+    ContactGaveUp,
+    /// The contact's haggle: his farewell the second time, the last page's click, then the tavern's jobs.
+    ContactGaveUpAgain,
 }
 
 impl Wait {
@@ -105,15 +116,22 @@ impl Wait {
         match self {
             Wait::Offer | Wait::Menu | Wait::Rumor => "choice_wait",
             Wait::RoomList | Wait::DrinkList => "list_wait",
-            Wait::RoomDays | Wait::Counter => editor.map_or("key", |r| r.wait.sync()),
+            Wait::RoomDays | Wait::Counter | Wait::ContactTyping => editor.map_or("key", |r| r.wait.sync()),
             Wait::RoomOffer
             | Wait::RoomDeal
             | Wait::Sneak
             | Wait::CounterRow
             | Wait::ContactOffer
-            | Wait::ContactAgain => "row_wait",
+            | Wait::ContactAgain
+            | Wait::ContactCounterRow => "row_wait",
             Wait::Page => "page_wait",
-            Wait::ContactLeft | Wait::ContactDeal | Wait::ContactAgainLeft | Wait::ContactAgainDeal => "page_wait",
+            Wait::ContactLeft
+            | Wait::ContactDeal
+            | Wait::ContactAgainLeft
+            | Wait::ContactAgainDeal
+            | Wait::ContactInsulted
+            | Wait::ContactGaveUp
+            | Wait::ContactGaveUpAgain => "page_wait",
         }
     }
 }
@@ -558,7 +576,36 @@ impl Arena {
                     }
                 }
                 // Never waited at: its last page's click is the pass's own.
-                Wait::ContactLeft | Wait::ContactDeal | Wait::ContactAgainLeft | Wait::ContactAgainDeal => return true,
+                Wait::ContactLeft
+                | Wait::ContactDeal
+                | Wait::ContactAgainLeft
+                | Wait::ContactAgainDeal
+                | Wait::ContactInsulted
+                | Wait::ContactGaveUp
+                | Wait::ContactGaveUpAgain => return true,
+                Wait::ContactTyping => {
+                    let Some(mut h) = self.tavern.as_mut().and_then(|t| t.haggle.take()) else { return true };
+                    let step = self.counter_poll(tick, &mut h, "ARTFACT1.DAT", (&[], &[]));
+                    let new_sync = h.editor.as_ref().map_or(sync, |r| r.wait.sync());
+                    match step {
+                        None => {
+                            if let Some(t) = &mut self.tavern {
+                                t.haggle = Some(h);
+                            }
+                            if new_sync != sync {
+                                sync = new_sync;
+                                polled = 0;
+                                passed = 0;
+                            }
+                        }
+                        Some(step) => return !self.contact_haggled(tick, h, step),
+                    }
+                }
+                Wait::ContactCounterRow => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.contact_counter_answered(tick, button);
+                    }
+                }
                 Wait::ContactOffer => {
                     if let Some(button) = self.row_poll(tick) {
                         return !self.contact_offer_answered(tick, button);
@@ -1027,7 +1074,8 @@ impl Arena {
                 t.price = u32::from(price);
                 return self.room_deal_offered(tick);
             }
-            Step::Left => return self.tavern_menu_again(tick),
+            // The contact's steps come from kinds 5 and 6 alone (`contact_haggled`).
+            Step::Left | Step::Insulted | Step::GaveUp | Step::Countered => return self.tavern_menu_again(tick),
         };
         t.wait = wait;
         !self.tavern_poll(tick, wait, true)

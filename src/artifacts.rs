@@ -263,7 +263,16 @@ impl Arena {
         ]);
         if last {
             use crate::tavern::Wait;
-            if matches!(after, Wait::ContactLeft | Wait::ContactDeal | Wait::ContactAgainLeft | Wait::ContactAgainDeal) {
+            if matches!(
+                after,
+                Wait::ContactLeft
+                    | Wait::ContactDeal
+                    | Wait::ContactAgainLeft
+                    | Wait::ContactAgainDeal
+                    | Wait::ContactInsulted
+                    | Wait::ContactGaveUp
+                    | Wait::ContactGaveUpAgain
+            ) {
                 // +16879 (DS:13D3 0): the buttons let go (+17761), a click (+1687F: update_mouse, the pointer, the
                 // copy, until a button), the bar back (+17900).
                 self.drawn.push(crate::drawn::Drawn::Copied);
@@ -288,6 +297,21 @@ impl Arena {
                     }
                     Wait::ContactAgainDeal => self.contact_dealt(tick),
                     Wait::ContactAgainLeft => self.contact_ended(tick),
+                    Wait::ContactInsulted => {
+                        // +19F86: `negotbut.img` again; +19A29: asked again.
+                        self.row_picture(0x1322);
+                        self.contact_counter_asked(tick)
+                    }
+                    Wait::ContactGaveUp => {
+                        self.row_picture(0x1322);
+                        self.contact_countered_kept();
+                        if rrc_runtime::keeps("contact_gives_up_twice") {
+                            let kind = self.tavern.as_ref().and_then(|t| t.haggle.as_ref()).map_or(5, |h| h.kind);
+                            let text = self.contact_text(tick, kind, 3);
+                            return self.bar_paged(tick, &text, Wait::ContactGaveUpAgain);
+                        }
+                        self.contact_ended(tick)
+                    }
                     _ => self.contact_left(tick),
                 };
             }
@@ -322,23 +346,95 @@ impl Arena {
         self.page_shown(tick)
     }
 
-    /// The contact's offer answered (`+19EC1`'s row, the bar back, `+17900`): REJECT (`+19BFB`), whether he countered
-    /// kept (`+19D24`), his farewell (`+19F16`: situation 3's text, DS:9288 3Ch, its last page a click, `negotbut.img`
-    /// again), then `+1E875`. ACCEPT and COUNTER aren't ported. True while it waits.
+    /// The contact's offer answered (`+19EC1`'s row, the bar back, `+17900`): ACCEPT (`contact_accepted`), COUNTER
+    /// (`+19A29`: `contact_counter_asked`), or REJECT (`+19BFB`): whether he countered kept (`+19D24`), his farewell
+    /// (`+19F16`: situation 3's text, DS:9288 3Ch, its last page a click, `negotbut.img` again), then `+1E875`. True
+    /// while it waits.
     pub(crate) fn contact_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
         self.bar_back_let_go(tick);
         let kind = self.tavern.as_ref().and_then(|t| t.haggle.as_ref()).map_or(5, |h| h.kind);
-        if button == 0 {
-            return self.contact_accepted(tick, kind);
+        match button {
+            0 => self.contact_accepted(tick, kind),
+            1 => self.contact_counter_asked(tick),
+            _ => self.contact_rejected(tick, kind),
         }
-        if button != 2 {
-            crate::unported(&format!("the artifact's contact's offer taken or countered ({button}: ACD.EXE+19C89, +19A29)"));
-            self.saved.set_engine_byte(NAMES, 0xFF);
-            return self.tavern_jobs(tick);
-        }
+    }
+
+    /// `+19BFB` for kinds 5 and 6: whether he countered kept (`+19D24`), his farewell (`+19F16`), then `+1E875`. True
+    /// while it waits.
+    fn contact_rejected(&mut self, tick: &Tick, kind: u8) -> bool {
         self.contact_countered_kept();
         let text = self.contact_text(tick, kind, 3);
         self.bar_paged(tick, &text, crate::tavern::Wait::ContactLeft)
+    }
+
+    /// `+19A29`: another round, the counter offer asked (the editor in the bar). True while it waits.
+    fn contact_counter_asked(&mut self, tick: &Tick) -> bool {
+        let Some(mut h) = self.tavern.as_mut().and_then(|t| t.haggle.take()) else { return false };
+        let step = self.counter_asked(tick, &mut h, false);
+        self.contact_haggled(tick, h, step)
+    }
+
+    /// Where a counter offer leaves the contact's haggle (`+19A50` on, kinds 5 and 6): typing, the editor's wait;
+    /// none typed, `+19D02` (nothing kept) and `+1E875`; a price taken (`+19C22`), DS:0FEE it and as ACCEPT's (the gold,
+    /// the deal); insulted (`+19F0F`: situation 2's text in pages, a click, `negotbut.img`) and asked again; given up
+    /// (`+19BF8`); his counter (`+19ECC`: `yesno.img` at a price of 1, situation 4's text in pages, the row). True
+    /// while it waits.
+    pub(crate) fn contact_haggled(&mut self, tick: &Tick, mut h: crate::haggle::Haggle, step: crate::haggle::Step) -> bool {
+        use crate::haggle::Step;
+        use crate::tavern::Wait;
+        let kind = h.kind;
+        let price = h.price;
+        let Some(t) = &mut self.tavern else { return false };
+        t.haggle = Some(h.clone());
+        match step {
+            Step::Typing => {
+                t.wait = Wait::ContactTyping;
+                !self.tavern_poll(tick, Wait::ContactTyping, true)
+            }
+            Step::Left => self.contact_ended(tick),
+            Step::Taken(taken) => {
+                h.price = taken;
+                if let Some(t) = &mut self.tavern {
+                    t.haggle = Some(h);
+                }
+                self.saved.set_engine_byte(PRICE, taken as u8);
+                self.saved.set_engine_byte(PRICE + 1, (taken >> 8) as u8);
+                self.contact_accepted(tick, kind)
+            }
+            Step::Insulted => {
+                let text = self.contact_text(tick, kind, 2);
+                self.bar_paged(tick, &text, Wait::ContactInsulted)
+            }
+            Step::GaveUp => {
+                let text = self.contact_text(tick, kind, 3);
+                self.bar_paged(tick, &text, Wait::ContactGaveUp)
+            }
+            Step::Countered => {
+                if price == 1 {
+                    self.row_picture(0x132F);
+                }
+                let text = self.contact_text(tick, kind, 4);
+                self.bar_paged(tick, &text, Wait::ContactCounterRow)
+            }
+            Step::Row => {
+                crate::unported("a store's counter row in the artifact's contact's haggle");
+                self.contact_ended(tick)
+            }
+        }
+    }
+
+    /// His counter's row answered (`+167C8`'s end, the bar back; at a price of 1 NO is CANCEL): YES (`+19C86`) as
+    /// ACCEPT, CANCEL as REJECT (`+19BFB`), NO asked again (`+19A29`). True while it waits.
+    pub(crate) fn contact_counter_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        self.bar_back_let_go(tick);
+        let Some(h) = self.tavern.as_ref().and_then(|t| t.haggle.clone()) else { return false };
+        let button = if h.price == 1 && button == 1 { 2 } else { button };
+        match button {
+            0 => self.contact_accepted(tick, h.kind),
+            2 => self.contact_rejected(tick, h.kind),
+            _ => self.contact_counter_asked(tick),
+        }
     }
 
     /// ACCEPT (`+19C97`): too little gold, DS:198C in the bar (`+16671`), a counter counted (DS:65A2 1) and kept

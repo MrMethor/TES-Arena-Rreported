@@ -4878,3 +4878,17 @@
 {"t":1796042548,"cmd":"compare","args":["artifactagainpaid","--transplant","1"],"ok":true,"session":"artifactagainpaid","end":"match"}
 {"t":1796042610,"cmd":"suspects","args":["artifactagain"],"ok":true}
 {"t":1796042650,"cmd":"suspects","args":["artifactagainpaid"],"ok":true}
+{"t":1796042662,"cmd":"quirk","args":["contact_gives_up_twice","--at","ACD.EXE+19BF8","--what","When the artifact's contact gives up in the haggle (his patience gone, +19BF8), his farewell (+19F16: situation 3's text in pages, a click, negotbut.img) runs, then +19BFB for kinds 5 and 6 keeps his counter (+19D24) and runs the farewell again: a second text drawn and a second click","--fix","His farewell once, his counter kept (as REJECT: +19D24, then +19F16)"],"ok":true}
+{"t":1796042708,"cmd":"record","args":["artifactcounter"],"ok":true}
+{"t":1796042741,"cmd":"compare","args":["artifactcounter","--transplant","1"],"ok":true,"session":"artifactcounter","end":"match"}
+{"t":1796042756,"cmd":"record","args":["artifactcounter"],"ok":true}
+{"t":1796042759,"cmd":"frame","args":["artifactcounter","--tick","43","--screen"],"ok":true}
+{"t":1796042786,"cmd":"compare","args":["artifactcounter","--transplant","1"],"ok":true,"session":"artifactcounter","end":"match"}
+{"t":1796042813,"cmd":"record","args":["artifactcounter"],"ok":true}
+{"t":1796042841,"cmd":"compare","args":["artifactcounter","--transplant","1"],"ok":true,"session":"artifactcounter","end":"match"}
+{"t":1796042882,"cmd":"record","args":["artifactgiveup"],"ok":true}
+{"t":1796042923,"cmd":"record","args":["artifactgiveup"],"ok":true}
+{"t":1796042955,"cmd":"compare","args":["artifactgiveup","--transplant","1"],"ok":true,"session":"artifactgiveup","end":"match"}
+{"t":1796043003,"cmd":"compare","args":["artifactgiveup","--transplant","1","--fix","contact_gives_up_twice"],"ok":false,"sourced":3}
+{"t":1796043066,"cmd":"suspects","args":["artifactcounter"],"ok":true}
+{"t":1796043152,"cmd":"suspects","args":["artifactgiveup"],"ok":true}

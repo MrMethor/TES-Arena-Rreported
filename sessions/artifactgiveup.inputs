@@ -1,0 +1,60 @@
+# As artifactcontact: the offer's pages clicked on, its row's COUNTER (+19A29), then 1 and Enter eight times:
+# below his least, insulted seven times (+19F0F: a page, a click, asked again), his patience gone the eighth
+# (+19BF8): his farewell, a click, and again (quirk contact_gives_up_twice), a click; then the tavern's job's teller
+# clicked away, its offer refused (N, its refusal clicked away) and the next offered.
+# Roadmap phase 10.
+680000:{mouse 320 90 0}
+681000:{click 320 90}
+684000:{mouse 320 160 1}
+684300:{mouse 320 160 0}
+686500:{mouse 320 160 1}
+686800:{mouse 320 160 0}
+688500:{mouse 318 133 0}
+689000:{click 318 133}
+691500:1
+692000:{keydown enter}
+692300:{keyup enter}
+694500:{mouse 320 160 1}
+694800:{mouse 320 160 0}
+696500:1
+697000:{keydown enter}
+697300:{keyup enter}
+699500:{mouse 320 160 1}
+699800:{mouse 320 160 0}
+701500:1
+702000:{keydown enter}
+702300:{keyup enter}
+704500:{mouse 320 160 1}
+704800:{mouse 320 160 0}
+706500:1
+707000:{keydown enter}
+707300:{keyup enter}
+709500:{mouse 320 160 1}
+709800:{mouse 320 160 0}
+711500:1
+712000:{keydown enter}
+712300:{keyup enter}
+714500:{mouse 320 160 1}
+714800:{mouse 320 160 0}
+716500:1
+717000:{keydown enter}
+717300:{keyup enter}
+719500:{mouse 320 160 1}
+719800:{mouse 320 160 0}
+721500:1
+722000:{keydown enter}
+722300:{keyup enter}
+724500:{mouse 320 160 1}
+724800:{mouse 320 160 0}
+726500:1
+727000:{keydown enter}
+727300:{keyup enter}
+729500:{mouse 320 160 1}
+729800:{mouse 320 160 0}
+731500:{mouse 320 160 1}
+731800:{mouse 320 160 0}
+734000:{mouse 320 160 1}
+734300:{mouse 320 160 0}
+736500:n
+739000:{mouse 320 160 1}
+739300:{mouse 320 160 0}

@@ -1716,7 +1716,17 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `artifactcontact` with 2000 gold: ACCEPT, the deal's six pages, the Mines of Griprock in Summurset Isle, then the
   job offered there refused and the next offered) matches whole, the logbook too; `artifactpoor` (152 gold to 860:
   "You don't have enough money." in the bar till a click, then the tavern's job's teller, its offer refused, the next)
-  too, leaving DS:0FE6's bit 0 set. Not ported: COUNTER (`+19A29` for kinds 5 and 6).
+  too, leaving DS:0FE6's bit 0 set.
+- COUNTER for kinds 5 and 6 (`+19A29`, as a store's: the editor, the offer weighed by the haggle's terms) differs
+  where the texts are the contact's (`+19D3D` from his file, in the bar's pages): insulted (`+19F0F`, situation 2,
+  its last page a click, `negotbut.img`) and asked again; his counter (`+19BDA`: DS:0FEE his price; `+19EB5`:
+  DS:0FE6 | 1, situation 4 in pages, the row; YES as ACCEPT, NO asked again, CANCEL as REJECT); an offer taken
+  (`+19C22`: DS:0FEE it, then as ACCEPT, the gold, the deal); none typed `+19D02` (nothing kept), then `+1E875`. His
+  patience gone (`+19BF8`): his farewell (`+19F16`), then `+19BFB`, which for kinds 5 and 6 keeps his counter
+  (`+19D24`) and runs the farewell again: a second text drawn and a second click (quirk `contact_gives_up_twice`).
+  `artifactcounter` (100 insulted, 700 countered at 780, ACCEPT, the deal) and `artifactgiveup` (1 eight times: seven
+  insults, then the farewell twice) match whole; with the quirk fixed `artifactgiveup` differs at tick 65 in the
+  seed.
 - The contact met again with DS:0FE6 & 1 (`+1E959`, no haggle): the days left into DS:7880 (nothing reads it: the
   one instruction that names it is this write), the EMS page DS:1032 mapped (`+05C86`) and `artfact2.dat` (DS:7873)
   read whole into the EMS frame (DS:9030, E000h, at 0); `yesno.img`; `+1EA45` situation 0 (as `+19D3D`'s text, from

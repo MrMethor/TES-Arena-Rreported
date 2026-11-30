@@ -1,0 +1,48 @@
+description = "The artifact's contact's haggle countered (roadmap phase 10)"
+inputs = "artifactcounter.inputs"
+seconds = 724.0
+
+[from]
+session = "artifacttavern"
+tick = 35
+cycle = 5420643645
+
+[trace]
+hash = "fa30887a31945bddc83f2485cbc9ad2789656a3cde3378684314ea107a92ad71"
+run = "20ed0e06c7ec65ee9d81ec6440fc7eeec523bb4de2d07480dd27ec61a96ebcca"
+ticks = 57
+clockwork = "0.1.0"
+memory = "da369af0aa67e123ff7db087e475006efe2aec15e01f46dcbde47fea18de70ad"
+identity = "868d8bff8a02c9a8d9c10cfbe9d89fd298eb4cccafdcc50d748acb3a6beff7ff"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "player_gold"
+note = "a scenario: gold enough for the contact's price"
+value = 2000

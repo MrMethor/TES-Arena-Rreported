@@ -1,0 +1,42 @@
+# As artifactaccept (2000 gold by an edit): the offer's pages clicked on, its row's COUNTER (+19A29), 100 typed and
+# Enter: below his least, insulted (+19F0F: situation 2's text in pages, a click), asked again; 700 and Enter: his
+# counter, 780 (DS:0FEE; situation 4's text and the row), ACCEPT: the price paid, the deal's five pages clicked on,
+# then the dungeon named and marked, the tavern's job's teller clicked away, its offer refused (N, its refusal
+# clicked away) and the next offered. Roadmap phase 10.
+680000:{mouse 320 90 0}
+681000:{click 320 90}
+684000:{mouse 320 160 1}
+684300:{mouse 320 160 0}
+686500:{mouse 320 160 1}
+686800:{mouse 320 160 0}
+688500:{mouse 318 133 0}
+689000:{click 318 133}
+691500:1
+691800:0
+692100:0
+693000:{keydown enter}
+693300:{keyup enter}
+695500:{mouse 320 160 1}
+695800:{mouse 320 160 0}
+697500:7
+697800:0
+698100:0
+699000:{keydown enter}
+699300:{keyup enter}
+701000:{mouse 220 132 0}
+701500:{click 220 132}
+704500:{mouse 320 160 1}
+704800:{mouse 320 160 0}
+707000:{mouse 320 160 1}
+707300:{mouse 320 160 0}
+709500:{mouse 320 160 1}
+709800:{mouse 320 160 0}
+712000:{mouse 320 160 1}
+712300:{mouse 320 160 0}
+714500:{mouse 320 160 1}
+714800:{mouse 320 160 0}
+717000:{mouse 320 160 1}
+717300:{mouse 320 160 0}
+719500:n
+722000:{mouse 320 160 1}
+722300:{mouse 320 160 0}
