@@ -1707,7 +1707,15 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   REJECT (`+19BFB`): with counters made DS:0FE6 | 1 and his price kept (`+19D24`), else & FEh; his farewell
   (situation 3), `negotbut.img` again, then `+1E875` and the tavern's jobs. `artifacttavern` (the tavern entered)
   and `artifactcontact` (the keeper clicked: the offer's three pages, REJECT, the farewell, then the job offered there)
-  match whole. Not ported: ACCEPT (`+19C89`: the gold, `+1E8EF`'s dungeon) and COUNTER (`+19A29` for kinds 5 and 6).
+  match whole. ACCEPT (`+19C97`): with less gold than the price, DS:198C in the bar, a counter counted (DS:65A2 1) and
+  kept (`+19D24`), then `+1E875`; else the price paid, the deal (situation 1, its first text) in pages, the last a
+  click, `negotbut.img` again, then `+1E8EF`: 1F6h's text into the logbook (lines of 60: `%art` DS:1CE4's DS:0FDD-th,
+  `%amn` the dungeon's name, `%mpr` DS:2F06's DS:0FE3-th), `%amn` (`+2DC19`: on DS:0FDE's dword plus the minutes a
+  word & 7, 3276:730F's that many-th, " of " and a name of race 9 on the same seed) named as a dungeon of DS:0FE3's
+  province (DS:0FE2 its number) and marked on its map; then `+1E875` and the tavern's jobs. `artifactaccept` (as
+  `artifactcontact` with 2000 gold: ACCEPT, the deal's six pages, the Mines of Griprock in Summurset Isle, then the
+  job offered there refused and the next offered) matches whole, the logbook too. Not ported: COUNTER (`+19A29` for
+  kinds 5 and 6) and with DS:0FE6 & 1 the contact's `+1E959`.
 - Every keeper's counter (`+19EB5`) sets DS:0FE6's bit 0, the contact's (quirk `store_counter_marks_contact`).
 
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)

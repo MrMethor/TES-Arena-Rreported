@@ -256,7 +256,7 @@ impl Arena {
             crate::drawn::Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts },
         ]);
         if last {
-            if after == crate::tavern::Wait::ContactLeft {
+            if matches!(after, crate::tavern::Wait::ContactLeft | crate::tavern::Wait::ContactDeal) {
                 // +16879 (DS:13D3 0): the buttons let go (+17761), a click (+1687F: update_mouse, the pointer, the
                 // copy, until a button), the bar back (+17900).
                 self.drawn.push(crate::drawn::Drawn::Copied);
@@ -273,6 +273,9 @@ impl Arena {
                     }
                 }
                 self.bar_back_let_go(tick);
+                if after == crate::tavern::Wait::ContactDeal {
+                    return self.contact_dealt(tick);
+                }
                 return self.contact_left(tick);
             }
             self.row_opened(tick);
@@ -312,6 +315,9 @@ impl Arena {
     pub(crate) fn contact_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
         self.bar_back_let_go(tick);
         let kind = self.tavern.as_ref().and_then(|t| t.haggle.as_ref()).map_or(5, |h| h.kind);
+        if button == 0 {
+            return self.contact_accepted(tick, kind);
+        }
         if button != 2 {
             crate::unported(&format!("the artifact's contact's offer taken or countered ({button}: ACD.EXE+19C89, +19A29)"));
             self.saved.set_engine_byte(NAMES, 0xFF);
@@ -320,6 +326,58 @@ impl Arena {
         self.contact_countered_kept();
         let text = self.contact_text(tick, kind, 3);
         self.bar_paged(tick, &text, crate::tavern::Wait::ContactLeft)
+    }
+
+    /// ACCEPT (`+19C97`): too little gold, DS:198C in the bar (`+16671`), a counter counted (DS:65A2 1) and kept
+    /// (`+19D24`), then `+1E875`; else the price paid and the deal (`+19F1E`: the bar back, situation 1's text in pages,
+    /// its last a click, `negotbut.img` again), then `contact_dealt`. True while it waits.
+    fn contact_accepted(&mut self, tick: &Tick, kind: u8) -> bool {
+        let price = self.tavern.as_ref().and_then(|t| t.haggle.as_ref()).map_or(0, |h| h.price);
+        if self.player.gold < u32::from(price) {
+            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            if let Some(h) = self.tavern.as_mut().and_then(|t| t.haggle.as_mut()) {
+                h.round = 1;
+            }
+            self.contact_countered_kept();
+            return self.contact_ended(tick);
+        }
+        self.player.gold -= u32::from(price);
+        self.bar_back_let_go(tick);
+        let text = self.contact_text(tick, kind, 1);
+        self.bar_paged(tick, &text, crate::tavern::Wait::ContactDeal)
+    }
+
+    /// The deal's end (`+19F51`: `negotbut.img` again), DS:0FE6 | 8 | 4 and `+1E8EF`: 1F6h's text (`+1BCB4` with AX 2)
+    /// into the logbook (`+27E3A`); "%amn" filled (`+2DA2A`), a dungeon of the artifact's province (DS:0FE3) named so
+    /// (`+27B7A` with 1: DS:0FE2 its number), DS:0FE6 | 4, and marked on its map (`+27B7A` with 4); then `+1E875`.
+    fn contact_dealt(&mut self, tick: &Tick) -> bool {
+        self.row_picture(0x1322);
+        let flags = self.saved.engine_byte(FLAGS);
+        self.saved.set_engine_byte(FLAGS, flags | 8 | 4);
+        self.set_template_key(0x1F6);
+        let variant = self.template_variant(0x1F6);
+        let entry = self.template_filled(tick, &variant, &crate::codes::Codes::default(), 0x3C);
+        self.logbook_add(&entry);
+        let name = self.codes_filled(tick, b"%amn", &crate::codes::Codes::default());
+        self.made.quest_places.resize(4, 0);
+        let province = self.made.quest_places[1];
+        let (number, _, _, _) = self.dungeon_named(province, &name);
+        self.made.quest_places[0] = number as u8;
+        let flags = self.saved.engine_byte(FLAGS);
+        self.saved.set_engine_byte(FLAGS, flags | 4);
+        self.dungeon_marked(province, number);
+        self.contact_ended(tick)
+    }
+
+    /// `+1E875`: DS:0FE6 | 8, DS:0AB2 FFh; the haggle over, the tavern's jobs. True while it waits.
+    fn contact_ended(&mut self, tick: &Tick) -> bool {
+        let flags = self.saved.engine_byte(FLAGS);
+        self.saved.set_engine_byte(FLAGS, flags | 8);
+        self.saved.set_engine_byte(NAMES, 0xFF);
+        if let Some(t) = &mut self.tavern {
+            t.haggle = None;
+        }
+        self.tavern_jobs(tick)
     }
 
     /// `+19D24`: with counters made (DS:65A2), DS:0FE6 | 1 and the price now (DS:65A3) his (DS:0FEE); else DS:0FE6 & FEh.
@@ -339,12 +397,6 @@ impl Arena {
     /// tavern's jobs. True while it waits.
     fn contact_left(&mut self, tick: &Tick) -> bool {
         self.row_picture(0x1322);
-        let flags = self.saved.engine_byte(FLAGS);
-        self.saved.set_engine_byte(FLAGS, flags | 8);
-        self.saved.set_engine_byte(NAMES, 0xFF);
-        if let Some(t) = &mut self.tavern {
-            t.haggle = None;
-        }
-        self.tavern_jobs(tick)
+        self.contact_ended(tick)
     }
 }

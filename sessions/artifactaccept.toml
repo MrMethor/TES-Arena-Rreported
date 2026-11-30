@@ -1,0 +1,48 @@
+description = "The artifact's contact's offer accepted: the deal, the map's dungeon named and marked (roadmap phase 10)"
+inputs = "artifactaccept.inputs"
+seconds = 714.0
+
+[from]
+session = "artifacttavern"
+tick = 35
+cycle = 5420643645
+
+[trace]
+hash = "a9ac16ba259df7ae9992e0933b687c28ff7fd96601a066dd8a9f235764eb4311"
+run = "f3821568f962cf1c3f0b1f48457f892ef5c6b963ae22e71effacfd8117b1c712"
+ticks = 35
+clockwork = "0.1.0"
+memory = "27b7cf5eae857c314cd94d19d6eb5ab8bd2e063179c211902f059835ea41c689"
+identity = "5004213dff501518400753d6a46c12403ec626f768cabfff419a250ff223f946"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "player_gold"
+note = "a scenario: gold enough for the contact's price"
+value = 2000

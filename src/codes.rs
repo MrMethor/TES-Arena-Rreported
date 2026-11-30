@@ -766,6 +766,23 @@ impl Arena {
                 let seed = u32::from_le_bytes([at(0), at(1), at(2), at(3)]).rotate_left(3);
                 generated_name(self.location.province, false, seed)
             }
+            // %art: the artifact's name (`+2DC7E`), DS:1CE4's DS:0FDD-th.
+            0x2DC7E => nth(DS + 0x1CE4, usize::from(self.saved.engine_byte(0x0FDD))),
+            // %mpr: the artifact's map's province (`+2E1D9`), DS:2F06's DS:0FE3-th.
+            0x2E1D9 => nth(PEOPLES, usize::from(self.made.quest_places.get(1).copied().unwrap_or(0))),
+            // %amn: the dungeon the artifact's map is in (`+2DC19`): on DS:0FDE's dword plus the minutes (DS:05CC) a word
+            // & 7, 3276:730F's that many-th ("Mines", "Dungeon", ...), " of " (DS:8A5B) and a name of race 9 (`+12147`) on
+            // the same seed; the game's seed kept.
+            0x2DC19 => {
+                let at = |i: usize| self.saved.engine_byte(0x0FDE + i);
+                let seed = u32::from_le_bytes([at(0), at(1), at(2), at(3)]).wrapping_add(self.clock.minutes);
+                let mut random = crate::random::Random { seed, ..Default::default() };
+                let kind = random.word() & 7;
+                let mut out = nth(SEG + 0x730F, usize::from(kind));
+                out.extend(text_at(DS + 0x8A5B));
+                out.extend(generated_name(9, false, seed));
+                out
+            }
             // %oap and %nap: the artifact's contact's price (DS:0FEE) in decimal (`+2E4AE`, `+2E260`).
             0x2E4AE | 0x2E260 => {
                 let price = u16::from_le_bytes([self.saved.engine_byte(0x0FEE), self.saved.engine_byte(0x0FEF)]);

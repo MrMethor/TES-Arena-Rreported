@@ -236,17 +236,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (the same paths as `palacegoes` and `palaceguild`), the equipment list's job entries (`+1BB46`, sheet.rs), the
   palace's job rumor (`+1FD37`: C4h, C5h + its kind) and the main quest's rumor (`+1FDE3`).
 - The artifacts (notes/systems.md, "The artifacts", `src/artifacts.rs`): the rumor sets one up and tells its contact
-  (`artifactrumor`), the contact's tavern entered (`artifacttavern`), both matching whole (187 in the scope). Next:
-  the contact at the keeper (`artifactcontact`, out of the scope: the haggle of kind 5, its text in pages, `+19960`
-  with DH 5; then the deal's `+1E8EF`, the dungeon named and marked; `+1E959` with DS:0FE6 & 1), then the artifact's
-  dungeon (`+23873`'s treasure in a quest's dungeon, `+1EA80`). What the haggle of kinds 5 and 6 needs (read so
-  far): its texts' file `artfact1.dat` (DS:661C; 6 `artfact2.dat`), the text `+19D3D`: the artifact (DS:0FDD) × 15 +
-  3 × the situation + a draw below 3 but for situation 1, its codes filled by the template engine (`+2DA2A`: `%ra`,
-  `%an`, `%oap`, `%nap`, `%pcf`, `%nt`, `%dit`, `%cn`), not `+19E31`'s; the bar's pages (`+16794` splits into lines
-  of DS:137E, 3 a page; `+167C8` draws each page's lines at y 91h + 9n in C0h, DS:102E's font, and between pages
-  "More" (DS:4B1B at 11Dh, A9h in 4Bh) and a click (`page_wait`), the bar back (`+17900`); after the last DS:13D3
-  says: 0 a click, 1 the row, 2 the editor); `bar_lines` draws only a first page. The terms: margins 1Eh and 28h
-  (BX, CX), the price DS:0FEE.
+  (`artifactrumor`), the contact's tavern entered (`artifacttavern`), the contact met at the keeper, his offer in the
+  bar's pages and REJECT (`artifactcontact`), and ACCEPT: the price paid, the deal's pages, the map's dungeon named,
+  logged and marked (`artifactaccept`), all matching whole, the logbook too (188 in the scope). Next: COUNTER for
+  kinds 5 and 6 (`+19A29`; `+19BDA`: DS:0FEE his price), a contact met again with DS:0FE6 & 1 (`+1E959`: the days
+  left in DS:7880, a picture, the text in the bar and an editor), too little gold at ACCEPT (DS:198C, the port's path
+  written, no session yet), then the artifact's dungeon (`+23873`'s treasure in a quest's dungeon, `+1EA80`).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

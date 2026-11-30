@@ -90,6 +90,8 @@ pub enum Wait {
     ContactOffer,
     /// The contact's farewell's last page: a click there (not a sync point), then the tavern's jobs.
     ContactLeft,
+    /// The contact's deal's last page: a click there, then the map's dungeon (`+1E8EF`) and the tavern's jobs.
+    ContactDeal,
 }
 
 impl Wait {
@@ -100,7 +102,7 @@ impl Wait {
             Wait::RoomDays | Wait::Counter => editor.map_or("key", |r| r.wait.sync()),
             Wait::RoomOffer | Wait::RoomDeal | Wait::Sneak | Wait::CounterRow | Wait::ContactOffer => "row_wait",
             Wait::Page => "page_wait",
-            Wait::ContactLeft => "page_wait",
+            Wait::ContactLeft | Wait::ContactDeal => "page_wait",
         }
     }
 }
@@ -541,7 +543,7 @@ impl Arena {
                     }
                 }
                 // Never waited at: its last page's click is the pass's own.
-                Wait::ContactLeft => return true,
+                Wait::ContactLeft | Wait::ContactDeal => return true,
                 Wait::ContactOffer => {
                     if let Some(button) = self.row_poll(tick) {
                         return !self.contact_offer_answered(tick, button);

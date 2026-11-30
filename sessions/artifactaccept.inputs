@@ -1,0 +1,27 @@
+# As artifactcontact with the gold 2000 by an edit: the offer's pages clicked on, its row's ACCEPT (+19C97: the price
+# paid), the deal's text in pages (situation 1) each clicked on, the last too; then +1E8EF (1F6h's entry in the
+# logbook, the dungeon of %amn named and marked in Summurset Isle) and the tavern's job offered there: N, its
+# refusal clicked away, and the next job's offer. Roadmap phase 10.
+680000:{mouse 320 90 0}
+681000:{click 320 90}
+684000:{mouse 320 160 1}
+684300:{mouse 320 160 0}
+686500:{mouse 320 160 1}
+686800:{mouse 320 160 0}
+688500:{mouse 220 132 0}
+689000:{click 220 132}
+691500:{mouse 320 160 1}
+691800:{mouse 320 160 0}
+694000:{mouse 320 160 1}
+694300:{mouse 320 160 0}
+696500:{mouse 320 160 1}
+696800:{mouse 320 160 0}
+699000:{mouse 320 160 1}
+699300:{mouse 320 160 0}
+701500:{mouse 320 160 1}
+701800:{mouse 320 160 0}
+704500:{mouse 320 100 1}
+704800:{mouse 320 100 0}
+707500:n
+710000:{mouse 320 160 1}
+710300:{mouse 320 160 0}
