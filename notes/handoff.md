@@ -229,9 +229,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (`capturelair`), its last level (`capturelast`) and its person beaten into the party (`capture`, from
   `capturelast`'s tick 13: `+2B1ED`'s box over the weapon's picture in DS:9288's colour, the presentation's
   `text_colour`; a creature's spell on itself `+29E93`; a place's armour whole, `+1945C`) match whole. Both brought
-  back and paid (`rescuedone`, `capturedone`, by edits from the offers' ends; Rrecreate D241) match whole (180 in the
-  scope). Next for the palaces: a fetch's item at its place and back (`+1A8D9`'s first visit), the escort's journey
-  and delivery, and the other callers of DS:0E6E (+1BAE4, +1BB9E, +1FDB2).
+  back and paid (`rescuedone`, `capturedone`, by edits from the offers' ends; Rrecreate D241) match whole; a fetch's
+  first visit and end (`fetchvisit`) and an escort's end (`escortdone`) by edits at Eldenroot's palace too; a kept
+  job's rumor (`rumorkept`: the talk had read DS:0F3E from the carried bytes) (183 in the scope). Every palace job's
+  kind is made, offered and ended. Left of the jobs: the journeys to another town's building for a fetch or an escort
+  (the same paths as `palacegoes` and `palaceguild`), the equipment list's job entries (`+1BB46`, sheet.rs), the
+  palace's job rumor (`+1FD37`: C4h, C5h + its kind) and the main quest's rumor (`+1FDE3`).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).
