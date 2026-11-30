@@ -285,15 +285,15 @@ impl Arena {
         !self.talk_poll(tick, true)
     }
 
-    /// Rumor Type answered (`+1FBD7`): while the main quest's state (DS:0F42 & C0h) is set, its rumor (A8h, A2h, or
-    /// A1h + DS:0F42 & E00h >> 9); Esc, the talk's end; General: a citizen without its data's 8 9Fh; else a percent
+    /// Rumor Type answered (`+1FBD7`): while the job done elsewhere kept at DS:0F3E (`Jobs::done`) has a state (its
+    /// flags & C0h), its rumor by its kind (0 A8h, 1 A2h, else A1h + it), whatever was chosen; Esc, the talk's end; General: a citizen without its data's 8 9Fh; else a percent
     /// over twice the level + 1 (at most 20) B9h, under it the quest's (`+1FDE3`, not ported); Work: a citizen
     /// without its flags' 8 A0h; in the wilderness nothing; else the nearest tavern's job offered (`+20069`), by its
     /// distance in cells BFh, BBh (to 50h) or BAh + its kind, none A0h. Then the answer. True while it runs.
     fn rumor_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
-        let quest = u16::from_le_bytes([self.saved.engine_byte(0x0F42), self.saved.engine_byte(0x0F43)]);
-        if quest & 0xC0 != 0 {
-            let part = (quest & 0xE00) >> 9;
+        let kept = u16::from_le_bytes([self.jobs.done[4], self.jobs.done[5]]);
+        if kept & 0xC0 != 0 {
+            let part = (kept & 0xE00) >> 9;
             let key = match part {
                 0 => 0xA8,
                 1 => 0xA2,
@@ -624,6 +624,8 @@ impl Arena {
         // +1730C centres it in the clip: the view's, the talk being in the world's pass (`npc_click`).
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_over_view(tick, text, look);
+        // +1FCEB: the job done elsewhere kept (DS:0F3E, 34h bytes) cleared, told or not.
+        self.jobs.done.fill(0);
         self.talk_ask(tick)
     }
 

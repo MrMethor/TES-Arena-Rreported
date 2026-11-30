@@ -4662,3 +4662,11 @@
 {"t":1796017716,"cmd":"suspects","args":["rescuedone"],"ok":true}
 {"t":1796017723,"cmd":"suspects","args":["capturedone"],"ok":true}
 {"t":1796017723,"cmd":"standalone","ok":true}
+{"t":1796017881,"cmd":"compare","args":["rumors","--transplant","1"],"ok":true,"session":"rumors","end":"match"}
+{"t":1796017905,"cmd":"compare","args":["tavernrumor","--transplant","1"],"ok":true,"session":"tavernrumor","end":"match"}
+{"t":1796017931,"cmd":"compare","args":["whereis","--transplant","1"],"ok":true,"session":"whereis","end":"match"}
+{"t":1796017958,"cmd":"session","args":["add","rumorkept","--from","exit","--tick","31","--seconds","666","--inputs","sessions/rumorkept.inputs","--description","A citizen asked for rumors with a job done elsewhere kept: its rumor told and the kept job cleared (roadmap phase 10)"],"ok":true}
+{"t":1796017967,"cmd":"record","args":["rumorkept"],"ok":true}
+{"t":1796018002,"cmd":"compare","args":["rumorkept","--transplant","1"],"ok":true,"session":"rumorkept","end":"match"}
+{"t":1796018039,"cmd":"suspects","args":["rumorkept"],"ok":true}
+{"t":1796018039,"cmd":"standalone","ok":true}

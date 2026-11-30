@@ -1665,6 +1665,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   not the one whose hour it is (quirk `hour_job_message_last_record`): with two jobs taken, or after a quest
   dungeon's last level, it names another job's places and days.
 
+- A citizen's Rumor Type answered (`+1FBD7`): while the job done elsewhere kept at DS:0F3E has a state, its rumor
+  by its kind (0 A8h, 1 A2h, else A1h + it), whatever was chosen; each talk text (`+1FCBD`: the greeting's, where
+  is's, the rumors') then clears DS:0F3E (`+1FCEB`, 34h bytes), told or not. The port had read the kept job's flags
+  from the carried engine bytes, which the modeled `jobs.done` leaves as they were: `rumorkept` (as `rumors`, the
+  slay job kept by an edit) matches whole.
+
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
 
 - On its dungeon's last level (`+1B9C1`): a target drawn on the job's seed and taken (`+1BA3C`); beside it

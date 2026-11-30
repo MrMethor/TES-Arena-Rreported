@@ -1,0 +1,13 @@
+# As rumors, with the slay job done at Eldenroot's palace kept by an edit (DS:0F3E as palacedone left it, DS:8A56 1):
+# ASK ABOUT ?, R, G: the kept job's rumor whatever was chosen (+1FBEF: A1h + its kind 6), its answer clicked away,
+# the kept job cleared (+1FCEB); R, W: the work's answer as rumors had it; then Esc. Roadmap phase 10.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:r
+645000:g
+648000:{click 320 90}
+651000:r
+654000:w
+657000:{click 320 90}
+660000:{keydown esc}
+660300:{keyup esc}

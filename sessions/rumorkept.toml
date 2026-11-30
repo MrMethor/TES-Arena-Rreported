@@ -1,0 +1,111 @@
+description = "A citizen asked for rumors with a job done elsewhere kept: its rumor told and the kept job cleared (roadmap phase 10)"
+inputs = "rumorkept.inputs"
+seconds = 666.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "f1657bdfbe07fd5654481df7d1ccdfe1c330648a437695e8bcf6671c6aa3e796"
+run = "0f1a316962de3c42176d8409272f301daaa4bbb98676375aa44d29f17fed3741"
+ticks = 91
+clockwork = "0.1.0"
+memory = "0aeab2322068d7b4a83cf9748656f669536f09aed057b285becea67c522a0507"
+identity = "76aa35f3c003dd669ea77829bbf5b13f71d64ce3c9d718b42cf45d9ae64def9f"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128
+
+[[edit]]
+tick = 2
+at = "job_done_record"
+note = "a scenario: the slay job done at Eldenroot's palace kept, as palacedone left it (taken, done)"
+value = [
+    137,
+    62,
+    8,
+    0,
+    96,
+    124,
+    0,
+    0,
+    80,
+    199,
+    6,
+    0,
+    208,
+    100,
+    7,
+    0,
+    170,
+    170,
+    170,
+    170,
+    2,
+    0,
+    0,
+    0,
+    160,
+    15,
+    0,
+    0,
+    255,
+    0,
+    140,
+    0,
+    141,
+    0,
+    0,
+    0,
+    160,
+    160,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    23,
+    0,
+    2,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "job_done_kept"
+note = "a scenario: a job done elsewhere was kept (DS:8A56 1)"
+value = 1
