@@ -4689,3 +4689,4 @@
 {"t":1796018979,"cmd":"compare","args":["palaceoffer","--transplant","1"],"ok":true,"session":"palaceoffer","end":"match"}
 {"t":1796019015,"cmd":"suspects","args":["tavernkept"],"ok":true}
 {"t":1796019015,"cmd":"standalone","ok":true}
+{"t":1796022447,"cmd":"work","args":["--run"],"ok":true,"session":"whereis","end":"match"}
