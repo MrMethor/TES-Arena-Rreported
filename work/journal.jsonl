@@ -4641,3 +4641,24 @@
 {"t":1796009295,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
 {"t":1796017018,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
 {"t":1796017033,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"jobs.record","end":"jobs.record: 51 commands over 2 h 37 min (compare 18, code 0, sources 0, files 0, runs 15); bugs of the original met: none"}
+{"t":1796017046,"cmd":"session","args":["add","rescuedone","--from","palacerescue","--tick","74","--seconds","915","--inputs","sessions/rescuedone.inputs","--description","The rescue job done at Eldenroot's palace: its reward, the rescued one's face out of the party, its text (roadmap phase 10)"],"ok":true}
+{"t":1796017046,"cmd":"session","args":["add","capturedone","--from","palacecapture","--tick","73","--seconds","915","--inputs","sessions/capturedone.inputs","--description","The capture job done at Eldenroot's palace: its reward, the captured one's face out of the party, its text (roadmap phase 10)"],"ok":true}
+{"t":1796017049,"cmd":"record","args":["rescuedone"],"ok":true}
+{"t":1796017065,"cmd":"compare","args":["rescuedone","--transplant","1"],"ok":true,"session":"rescuedone","end":"match"}
+{"t":1796017067,"cmd":"record","args":["capturedone"],"ok":true}
+{"t":1796017085,"cmd":"compare","args":["capturedone","--transplant","1"],"ok":true,"session":"capturedone","end":"match"}
+{"t":1796017089,"cmd":"frame","args":["rescuedone","--tick","2","--screen"],"ok":true}
+{"t":1796017118,"cmd":"calls","args":["rescuedone","--top","12"],"ok":true}
+{"t":1796017128,"cmd":"calls","args":["rescuedone","--top","40"],"ok":true}
+{"t":1796017151,"cmd":"record","args":["rescuedone"],"ok":true}
+{"t":1796017162,"cmd":"record","args":["rescuedone"],"ok":true}
+{"t":1796017173,"cmd":"peek","args":["palacerescue","--tick","74","ACD.EXE+3C739"],"ok":true}
+{"t":1796017174,"cmd":"peek","args":["palacerescue","--tick","74","ACD.EXE+3C9D4","--len","10"],"ok":true}
+{"t":1796017183,"cmd":"record","args":["rescuedone"],"ok":true}
+{"t":1796017210,"cmd":"compare","args":["rescuedone","--transplant","1"],"ok":false,"session":"rescuedone","end":"tick 3: the screen"}
+{"t":1796017382,"cmd":"compare","args":["rescuedone","--transplant","1"],"ok":true,"session":"rescuedone","end":"match"}
+{"t":1796017392,"cmd":"record","args":["capturedone"],"ok":true}
+{"t":1796017414,"cmd":"compare","args":["capturedone","--transplant","1"],"ok":true,"session":"capturedone","end":"match"}
+{"t":1796017716,"cmd":"suspects","args":["rescuedone"],"ok":true}
+{"t":1796017723,"cmd":"suspects","args":["capturedone"],"ok":true}
+{"t":1796017723,"cmd":"standalone","ok":true}

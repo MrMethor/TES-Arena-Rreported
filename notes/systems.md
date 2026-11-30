@@ -1707,6 +1707,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   turns (`Arena::self_casts_applied`).
 - Sessions `capturelair`, `capturelast` and `capture` (from `capturelast`'s tick 13, the arrival: its creature woken
   there kills a 29; the Nightblade's health 1 by an edit) match whole.
+- Brought back to the palace (`rescuedone`, `capturedone`: from the offers' ends, by edits the job's flags with 20h,
+  its +1Ch and the party's second face, and `interface_state` 80h so the face is loaded and drawn, as a joining
+  asks; Rrecreate D241 gives the port the face's carried byte): the jobs done here (`+1A8D9`), the reward and the
+  ruler's words, the face out of the party (`+1B5B4`). Both match whole.
 - A place's armour (`+1945C`, the hit's defender): the first armour worn of the place's class; the first shield worn
   (`+18DE4`: of the first as many slots as items are present, classes 7 to 10 in turn) where its class's table
   (DS:5DC5's pointers: 7 bytes apart, a byte a place, negative where it covers; the places drawn go to 6) says so

@@ -1,0 +1,44 @@
+description = "The capture job done at Eldenroot's palace: its reward, the captured one's face out of the party, its text (roadmap phase 10)"
+inputs = "capturedone.inputs"
+seconds = 915.0
+
+[from]
+session = "palacecapture"
+tick = 73
+cycle = 7236497471
+
+[trace]
+hash = "0dc4151dc4722e23aee580a72357bb691cdec2ae5a48f7d876c64a95e02bb8ac"
+run = "be27fce81367d99b6b8c44460c2d7d8fb24f8642930afe4e70f69e3e68bd63e5"
+ticks = 21
+clockwork = "0.1.0"
+memory = "fb5410c36d1be4de54a49d04a18c75843e24bbbeb0682c3ec5fb4b3389d3c6db"
+identity = "7ea9842852e66670d62df9d166773bfaa1b2916c1be4d8fec239fe4ba1a08ec2"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C872"
+type = "u16"
+note = "a scenario: the capture job's flags as capture left them, 7860h (taken, done there)"
+value = 30816
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C88A"
+type = "u8"
+note = "a scenario: the job's +1Ch, the face of the one captured"
+value = 57
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9D5"
+type = "u8"
+note = "a scenario: the party's second face (DS:0FD5), the one captured's"
+value = 57
+
+[[edit]]
+tick = 2
+at = "interface_state"
+type = "u8"
+note = "a scenario: the interface drawn again (80h), as a face joining the party asks"
+value = 128

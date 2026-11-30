@@ -1,0 +1,8 @@
+# From palacecapture's end (Eldenroot's palace, before the ruler, the capture job just taken), by edits as capture left it
+# (7860h: taken, the one captured in the party: the job's +1Ch and the party's second face 39h): the ruler clicked, the
+# jobs done here (+1A8D9: the job done, +1A981: its reward, the record kept as DS:0F3E, DS:8A56 1; +1B5B4: its face
+# out of the party), its text; the box answered. Roadmap phase 10.
+906330:{mouse 312 72 0}
+907330:{mouse 312 72 1}
+907630:{mouse 312 72 0}
+911330:{click 320 100}

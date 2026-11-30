@@ -1,0 +1,44 @@
+description = "The rescue job done at Eldenroot's palace: its reward, the rescued one's face out of the party, its text (roadmap phase 10)"
+inputs = "rescuedone.inputs"
+seconds = 915.0
+
+[from]
+session = "palacerescue"
+tick = 74
+cycle = 7236583110
+
+[trace]
+hash = "a779003f220676663699157444f671de7a82ea973d513903575f8b179b50ae83"
+run = "f6e59d958d5ff9b83a6397b782d3a7fd927942d4be413a318210874afdce184e"
+ticks = 20
+clockwork = "0.1.0"
+memory = "400657109f4c7815da1ca5e88f2cf228ef901ca0f951e13053165bee1102b3da"
+identity = "74857dc2fa9780bcc6edbd26b8db4378aa26dc35104e0acf617f8519440fd232"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C872"
+type = "u16"
+note = "a scenario: the rescue job's flags as rescued left them, 7A60h (taken, done there)"
+value = 31328
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C88A"
+type = "u8"
+note = "a scenario: the job's +1Ch, the face of the one rescued"
+value = 184
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9D5"
+type = "u8"
+note = "a scenario: the party's second face (DS:0FD5), the one rescued's"
+value = 184
+
+[[edit]]
+tick = 2
+at = "interface_state"
+type = "u8"
+note = "a scenario: the interface drawn again (80h), as a face joining the party asks"
+value = 128
