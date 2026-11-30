@@ -809,7 +809,7 @@ pub fn weapon_of_kind(kind: u8) -> [u8; ITEM] {
 }
 
 /// An item record's bytes (DS:13DA while it is built).
-const ITEM: usize = 19;
+pub(crate) const ITEM: usize = 19;
 
 /// ACD.EXE+190B2: whether class `class` can use `item`: by its kind's category (flags bits 2-3), the
 /// class's lists (DS 3276:3C25 for weapons, 3C71 for some armor) and its minimum (3C A4).

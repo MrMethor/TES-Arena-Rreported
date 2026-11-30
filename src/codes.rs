@@ -676,7 +676,7 @@ impl Arena {
                 out.extend(nth(STORE_SECOND, usize::from(dh)));
                 out
             }
-            // %nt: a tavern's name (+2E36F): with DS:0AB2 0 DS:0FE0's (not ported); in the wilderness or inside with
+            // %nt: a tavern's name (+2E36F): with DS:0AB2 0 DS:0FE0's (the artifact's contact's); in the wilderness or inside with
             // `player_state` & 4000h drawn on a seed of the place (not ported); inside (location_kind 4) the door's
             // entry in the town's taverns (`+157F1`); outside (DS:8A56 0, as `+1A9F9` sets it; 1 draws one of them)
             // with DS:0AB2 FFh the job's (+12h, +13h; +24h the location), else DS:0FE0's (not ported). Its colour and
@@ -685,8 +685,8 @@ impl Arena {
                 let state = self.saved.engine_byte(0x0AB2);
                 let inside = self.level.location_kind == 4;
                 let ((dl, dh), id) = if state == 0 {
-                    unported("a tavern's name with DS:0AB2 0 (ACD.EXE+2E429)");
-                    return None;
+                    // +2E429: the artifact's contact's tavern (DS:0FE0, 0FE1: its entry's draws), the location's.
+                    ((self.saved.engine_byte(0x0FE0), self.saved.engine_byte(0x0FE1)), self.location.id)
                 } else if self.flags.world2 & 0x200 != 0 || (inside && self.player.state & 0x4000 != 0) {
                     unported("a tavern's name drawn on the place's seed (ACD.EXE+2E3A1)");
                     return None;

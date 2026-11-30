@@ -4690,3 +4690,9 @@
 {"t":1796019015,"cmd":"suspects","args":["tavernkept"],"ok":true}
 {"t":1796019015,"cmd":"standalone","ok":true}
 {"t":1796022447,"cmd":"work","args":["--run"],"ok":true,"session":"whereis","end":"match"}
+{"t":1796022485,"cmd":"session","args":["add","artifactrumor","--from","exit","--tick","31","--seconds","666","--inputs","sessions/artifactrumor.inputs","--description","A citizen's General rumor under twice the level + 1 percent: the main quest's artifact rumor (roadmap phase 10)"],"ok":true}
+{"t":1796022494,"cmd":"record","args":["artifactrumor"],"ok":true}
+{"t":1796022522,"cmd":"compare","args":["artifactrumor","--transplant","1"],"ok":false,"session":"artifactrumor","end":"tick 52: random.seed","sourced":3}
+{"t":1796022740,"cmd":"compare","args":["artifactrumor","--transplant","1"],"ok":true,"session":"artifactrumor","end":"match"}
+{"t":1796022785,"cmd":"suspects","args":["artifactrumor"],"ok":true}
+{"t":1796022785,"cmd":"standalone","ok":true}

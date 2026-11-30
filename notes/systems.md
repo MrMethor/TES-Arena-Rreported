@@ -1676,6 +1676,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   and the ruler's keep it (`Tavern::kept_done`, `Ruler::kept_done`). `tavernkept` (as `tavernrumor`, the slay job kept
   by an edit) matches whole.
 
+## The artifacts (2026-11-30; roadmap phase 10, `src/artifacts.rs`)
+
+- A citizen's General rumor whose percent draw is at most twice the level and one (20 at most) goes to `+1FDE3`: an
+  artifact set up (`+1E6DA`), else 9Fh. `+1E6DA`: none while an item of a kind from 80h is held (`+1E72A`) or with
+  DS:0FE6 & 4; DS:0FE6 0; an artifact drawn (`+1E7BF`: draws below 16 against DS:0FE7's found bits, 50 at most,
+  after 50 found ones the bits cleared and one more; one of a kind from 89h, or whose item the class can use,
+  `+195C3`; DS:0FDD it, its bit set); none where its province (DS:7883) is the location's (`+1E741`, after DS:0FDD
+  and its bit are set); its contact a tavern of the town's (DS:0FDE, the taverns' entry, `+1E7A1`); DS:0FE3 its
+  province, DS:0FE5 another drawn below 8, DS:0FE4 FFh (`+1E75B`); DS:0FE6 | 2, DS:0FEE 30 × the artifact + 500
+  (`+1E780`); DS:0FE9 the minute, DS:0FED a draw of 2 to 7 (`+1E881`). Then CCh + the artifact's text with DS:0AB2
+  0 (`%nt` the contact's tavern, DS:0FE0's), DS:8A52 and 8A54 its cell; then FFh. ASK ABOUT again, the kept job
+  not cleared (`+1FCF8`).
+- The state is the player's block's DS:0FDD to 0FEF, carried bytes (DS:0FE2 to 0FE5 `made.quest_places`, mapped).
+- `artifactrumor` (as `rumors` with R a timer count earlier: the draw 2 for a level 0's 2) matches whole: Phynaster's
+  ring, its contact in the Unfortunate Pit.
+
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
 
 - On its dungeon's last level (`+1B9C1`): a target drawn on the job's seed and taken (`+1BA3C`); beside it

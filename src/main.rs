@@ -15,6 +15,7 @@
 //! when the screen closes (`Modal`, `Rest`). A transplant is from a `play` tick.
 
 mod actions;
+mod artifacts;
 mod attack;
 mod attributes;
 mod automap;

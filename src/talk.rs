@@ -287,7 +287,7 @@ impl Arena {
 
     /// Rumor Type answered (`+1FBD7`): while the job done elsewhere kept at DS:0F3E (`Jobs::done`) has a state (its
     /// flags & C0h), its rumor by its kind (0 A8h, 1 A2h, else A1h + it), whatever was chosen; Esc, the talk's end; General: a citizen without its data's 8 9Fh; else a percent
-    /// over twice the level + 1 (at most 20) B9h, under it the quest's (`+1FDE3`, not ported); Work: a citizen
+    /// over twice the level + 1 (at most 20) B9h, under it an artifact's (`+1FDE3`, none 9Fh); Work: a citizen
     /// without its flags' 8 A0h; in the wilderness nothing; else the nearest tavern's job offered (`+20069`), by its
     /// distance in cells BFh, BBh (to 50h) or BAh + its kind, none A0h. Then the answer. True while it runs.
     fn rumor_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
@@ -317,7 +317,12 @@ impl Arena {
                 if percent > most {
                     return self.talk_told(tick, 0xB9);
                 }
-                unported("a rumor of the main quest's next place (ACD.EXE+1FDE3: +1E6DA, CCh + DS:0FDD)");
+                // +1FC23: the main quest's artifact's rumor (`+1FDE3`), else 9Fh; told, ASK ABOUT again (`+1FCF8`:
+                // the kept job not cleared).
+                let record = ACTORS + RECORD * i as u16;
+                if !self.artifact_rumor(tick, record) {
+                    return self.talk_told(tick, 0x9F);
+                }
                 self.talk_ask(tick)
             }
             _ => {

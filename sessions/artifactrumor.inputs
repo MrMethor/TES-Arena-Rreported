@@ -1,0 +1,13 @@
+# As rumors with R a timer count earlier (278: the General rumor's percent draw 2, at most twice the level + 1):
+# ASK ABOUT ?, R, G: the main quest's artifact rumor (+1FC23: +1FDE3, +1E6DA), its answer clicked away; R, W, its
+# answer clicked away; then Esc. Roadmap phase 10.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+641945:r
+645000:g
+648000:{click 320 90}
+651000:r
+654000:w
+657000:{click 320 90}
+660000:{keydown esc}
+660300:{keyup esc}

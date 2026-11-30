@@ -1,0 +1,46 @@
+description = "A citizen's General rumor under twice the level + 1 percent: the main quest's artifact rumor (roadmap phase 10)"
+inputs = "artifactrumor.inputs"
+seconds = 666.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "84038231eef507d170f11680c478e1f040dbd5749f93614511bb2f31f27cba7d"
+run = "02b5094c3151a72980aca257c258a71fa74e2128edba53bc42126b5bdb035e07"
+ticks = 91
+clockwork = "0.1.0"
+memory = "4b692bd890a7a79afb4bea7f73fce290e0563a834635eff24cf3de6fae68ee31"
+identity = "da81af5a5c391ef6ba3749f1b9489f415ee58cf4755854a9d1b6a70f5424d52f"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128
