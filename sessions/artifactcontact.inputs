@@ -1,0 +1,5 @@
+# From artifacttavern's end (inside the Unfortunate Pit), set by a scenario's edits at (13, 6) facing -y (angle 256)
+# before its keeper (13, 4): a click on him, the tavern's set-up meeting the artifact's contact (+1D958: +1E817).
+# Roadmap phase 10.
+680000:{mouse 320 90 0}
+681000:{click 320 90}

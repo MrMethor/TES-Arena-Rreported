@@ -235,6 +235,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   kind is made, offered and ended. Left of the jobs: the journeys to another town's building for a fetch or an escort
   (the same paths as `palacegoes` and `palaceguild`), the equipment list's job entries (`+1BB46`, sheet.rs), the
   palace's job rumor (`+1FD37`: C4h, C5h + its kind) and the main quest's rumor (`+1FDE3`).
+- The artifacts (notes/systems.md, "The artifacts", `src/artifacts.rs`): the rumor sets one up and tells its contact
+  (`artifactrumor`), the contact's tavern entered (`artifacttavern`), both matching whole (187 in the scope). Next:
+  the contact at the keeper (`artifactcontact`, out of the scope: the haggle of kind 5, its text in pages, `+19960`
+  with DH 5; then the deal's `+1E8EF`, the dungeon named and marked; `+1E959` with DS:0FE6 & 1), then the artifact's
+  dungeon (`+23873`'s treasure in a quest's dungeon, `+1EA80`).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

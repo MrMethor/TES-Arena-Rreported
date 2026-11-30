@@ -4696,3 +4696,20 @@
 {"t":1796022740,"cmd":"compare","args":["artifactrumor","--transplant","1"],"ok":true,"session":"artifactrumor","end":"match"}
 {"t":1796022785,"cmd":"suspects","args":["artifactrumor"],"ok":true}
 {"t":1796022785,"cmd":"standalone","ok":true}
+{"t":1796022847,"cmd":"session","args":["add","artifacttavern","--from","artifactrumor","--tick","91","--seconds","680","--inputs","sessions/artifacttavern.inputs","--description","The artifact's contact's tavern entered: the contact met (roadmap phase 10)"],"ok":true}
+{"t":1796022852,"cmd":"record","args":["artifacttavern"],"ok":true}
+{"t":1796022897,"cmd":"compare","args":["artifacttavern","--transplant","1"],"ok":false,"session":"artifacttavern","end":"tick 19: the files"}
+{"t":1796022919,"cmd":"record","args":["artifacttavern"],"ok":true}
+{"t":1796022937,"cmd":"compare","args":["artifacttavern","--transplant","1"],"ok":true,"session":"artifacttavern","end":"match"}
+{"t":1796022957,"cmd":"session","args":["add","artifactcontact","--from","artifacttavern","--tick","35","--seconds","690","--inputs","sessions/artifactcontact.inputs","--description","The artifact's contact met at the tavern's keeper (roadmap phase 10)"],"ok":true}
+{"t":1796022961,"cmd":"record","args":["artifactcontact"],"ok":true}
+{"t":1796022978,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":false,"session":"artifactcontact","end":"tick 18: random.seed","sourced":3}
+{"t":1796022982,"cmd":"frame","args":["artifactcontact","--tick","18","--screen"],"ok":true}
+{"t":1796023033,"cmd":"suspects","args":["artifacttavern"],"ok":true}
+{"t":1796023051,"cmd":"suspects","args":["artifactcontact"],"ok":true}
+{"t":1796023051,"cmd":"standalone","ok":true}
+{"t":1796023062,"cmd":"suspects","args":["--judge","ACD.EXE+2DB16","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}
+{"t":1796023062,"cmd":"suspects","args":["--judge","ACD.EXE+2DB28","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}
+{"t":1796023062,"cmd":"suspects","args":["--judge","ACD.EXE+2DB30","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}
+{"t":1796023063,"cmd":"suspects","args":["--judge","ACD.EXE+2DB5A","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}
+{"t":1796023063,"cmd":"suspects","args":["--judge","ACD.EXE+2DB69","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}

@@ -1,0 +1,42 @@
+description = "The artifact's contact met at the tavern's keeper (roadmap phase 10)"
+inputs = "artifactcontact.inputs"
+seconds = 690.0
+
+[from]
+session = "artifacttavern"
+tick = 35
+cycle = 5420643645
+
+[trace]
+hash = "815961cea9a0788da27a2901bc2ba8cc22ebc48d2d5957c7d637646440c632c6"
+run = "09ccd729fd39a9f8b971202f6ed0545f8201c7bb6c64a150b0c8fd31f4ab10a2"
+ticks = 18
+clockwork = "0.1.0"
+memory = "49a6c8de22380bb12be430209e488ab34d6d2c7b37a1dbca98d601d39b98b88d"
+identity = "89dfe56438ae35e896eb85075b35c4af48656cfa77ae74dd44b695005fb95012"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

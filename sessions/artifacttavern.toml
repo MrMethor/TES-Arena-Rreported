@@ -1,0 +1,42 @@
+description = "The artifact's contact's tavern entered (roadmap phase 10)"
+inputs = "artifacttavern.inputs"
+seconds = 678.0
+
+[from]
+session = "artifactrumor"
+tick = 91
+cycle = 5326643300
+
+[trace]
+hash = "9ae24e4b0e374ab626a591d610bb878b098f5e867ed25441ed5120e6e852a055"
+run = "7bc839d63df3768bf2e52fad67246c7619b6bab11b309f0cd8701e3dfc8e2406"
+ticks = 35
+clockwork = "0.1.0"
+memory = "a2497946f6f1cff9467171ec024ce34e01477b1bfe166af2264160ab32a06837"
+identity = "46e510007bf1e917eaae7fca624dd4192f4c2f6fc5c626904331e7e5473513cf"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the Unfortunate Pit's door at (11, 65)"
+
+[edit.value]
+x = 1472
+y = 8128
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the Unfortunate Pit's door at (11, 65)"
+
+[edit.value]
+x = 1472
+y = 8128
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the tavern's door, +y"
+value = 0

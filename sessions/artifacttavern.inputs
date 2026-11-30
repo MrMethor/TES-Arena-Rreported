@@ -1,0 +1,6 @@
+# From artifactrumor's end (the village Neugrad Watch, Phynaster's ring's contact told in the Unfortunate Pit), set by
+# a scenario's edits at (11, 63) facing +y (angle 0), the Unfortunate Pit's door at (11, 65) beyond its sign (11, 64):
+# a click on it enters the tavern; its arrival's text answered. Roadmap phase 10.
+668000:{mouse 320 70 0}
+669000:{click 320 70}
+673000:{click 320 100}

@@ -1691,6 +1691,16 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The state is the player's block's DS:0FDD to 0FEF, carried bytes (DS:0FE2 to 0FE5 `made.quest_places`, mapped).
 - `artifactrumor` (as `rumors` with R a timer count earlier: the draw 2 for a level 0's 2) matches whole: Phynaster's
   ring, its contact in the Unfortunate Pit.
+- The contact (`+1E817`, at the tavern's keeper's set-up, `+1D958`): unless `player_state` & 4000h, DS:0FE6 & 4, or
+  not & 2, or the door (DS:0FD2, its low byte halved) not the contact's tavern's (DS:0FDE): DS:0AB2 FFh, nothing.
+  Else DS:0AB2 0; the days left (`+1E937`: DS:0FED less the days since DS:0FE9) none or fewer: DS:0FE6 & F1h (the
+  errand over), DS:0AB2 FFh. Else (`+1E898`) with DS:0FE6 & 1 (the haggle's bit: a keeper countered) `+1E959` (the
+  days left in DS:7880, a picture, the text in the bar and an editor: a riddle?), else the haggle (`+19960` with DH 5,
+  6 with DS:0FE6 & 8: the price DS:0FEE, BX 1Eh, CX 28h, SI the mood); a deal: DS:0FE6 | 8 | 4 and `+1E8EF` (1F6h's
+  text, "%amn" filled, the dungeon named and marked in DS:0FE3's province, `+26F7:0C0A` with 1 then 4: DS:0FE2 its
+  number); none: DS:0FE6 | 8. Not ported: `artifacttavern` (the tavern entered, its arrival's text answered) matches
+  whole; `artifactcontact` (the keeper clicked) reaches the haggle of kind 5 ("Today's your lucky day, Nord...", its
+  text in pages: `page_wait`) and is out of the scope until it matches.
 
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
 
