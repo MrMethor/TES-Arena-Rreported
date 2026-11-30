@@ -109,6 +109,7 @@ const FIELDS: &[Field] = &[
     engine("jobs.palace", 0x0CCA, "u8[208]"),
     engine("jobs.done", 0x0D9A, "u8[52]"),
     engine("jobs.endings", 0x08DA, "u8[48]"),
+    engine("jobs.record", 0x0DCE, "u16"),
     engine("jobs.day", 0x0E24, "u16"),
     engine("piles.count", 0x0E4E, "u8"),
     // The EMS page frame's EA000h block: the piles' table (context 6's 9030:A000).

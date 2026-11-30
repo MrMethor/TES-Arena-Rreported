@@ -203,6 +203,8 @@ impl Arena {
             effect: &mut self.effect,
             creature_segment: self.spells.creature_segment,
             interface_stale: &mut self.interface.stale,
+            minutes: self.clock.minutes,
+            rest_room: &mut self.resting.room,
         }
         .guards(province, location_type, &party, gone);
         self.house_emptied();

@@ -1,0 +1,16 @@
+# From palacerescue's end (Eldenroot's palace, the rescue job taken: the Cavern of Legodriel at (158, 102) of
+# Valenwood, marked on its map), by edits inside the palace's door facing it: a click on it goes out; Shift M, the
+# world map; Valenwood's region (130, 145); the crypt (158, 102) clicked, its days' box answered; Travel; the
+# dungeon's arrival answered and the crypt entered. palacelair's inputs 55 ms later. Roadmap phase 10.
+906055:{mouse 320 70 0}
+907055:{click 320 70}
+918055:{keydown lshift}
+918155:{keydown m}
+918455:{keyup m}
+918555:{keyup lshift}
+921055:{click 260 145}
+925055:{mouse 316 102 0}
+926055:{click 316 102}
+929055:{click 206 120}
+932055:{click 124 181}
+938055:{click 320 100}

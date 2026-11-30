@@ -4524,3 +4524,66 @@
 {"t":1795998156,"cmd":"show","args":["--asm","ACD.EXE+1A976"],"ok":true}
 {"t":1795998156,"cmd":"show","args":["--asm","ACD.EXE+1A9F9"],"ok":true}
 {"t":1795999411,"cmd":"work","args":["--run"],"ok":true,"session":"tavernrumor","end":"match"}
+{"t":1795999432,"cmd":"quirk","args":["hour_job_message_last_record","--at","ACD.EXE+1B5DB","--what","an hour's message of a palace's job (+1B228: an escort's last day, a job's end) fills its codes from DS:0F72's record, the job dealt with last (made, offered, done, a rumor's, or each looked at on a dungeon's last level), not the job whose hour it is: with two jobs taken, or after a quest dungeon's last level (the fourth record's), it names another job's places and days","--fix","the codes take the record of the job whose hour it is"],"ok":true}
+{"t":1795999432,"cmd":"quirk","args":["rescue_beside_past_table","--at","ACD.EXE+1BACE","--what","the one to rescue is put on the first empty cell of DS:6DF4's offsets from the target; with none of the eight cells around empty it reads on past the table, the program's text after it, as offsets: the person lands far off, inside a wall or past the level, and the job can't be done","--fix","only the eight cells around: with none empty, the one to rescue on the target and the monster not put"],"ok":true}
+{"t":1795999432,"cmd":"quirk","args":["rescue_found_by_number","--at","ACD.EXE+1B89C","--what","a flat of one to rescue clicked does the first rescue job taken whose dungeon's number (+14h) is this dungeon's, whatever its province: with two rescue jobs to dungeons of the same number in different provinces, the other job is the one done and this one stays","--fix","the job's province (+25h >> 5) must be the location's too, as +1B919 looks"],"ok":true}
+{"t":1795999482,"cmd":"session","args":["add","rescuelair","--from","palacerescue","--tick","74","--seconds","950","--inputs","sessions/rescuelair.inputs","--description","From the palace after the rescue job taken, by the world map to its crypt and into it (roadmap phase 10)"],"ok":true}
+{"t":1795999503,"cmd":"record","args":["rescuelair"],"ok":true}
+{"t":1795999523,"cmd":"compare","args":["rescuelair","--transplant","1"],"ok":true,"session":"rescuelair","end":"match"}
+{"t":1795999529,"cmd":"frame","args":["rescuelair","--tick","109","--screen"],"ok":true}
+{"t":1795999541,"cmd":"session","args":["add","rescuelast","--from","rescuelair","--tick","109","--seconds","970","--inputs","sessions/rescuelast.inputs","--description","Down the rescue job's crypt to its last level, where the one to rescue is put beside the job's monster (roadmap phase 10)"],"ok":true}
+{"t":1795999553,"cmd":"record","args":["rescuelast"],"ok":true}
+{"t":1795999571,"cmd":"compare","args":["rescuelast","--transplant","1"],"ok":true,"session":"rescuelast","end":"match"}
+{"t":1795999609,"cmd":"session","args":["add","rescued","--from","rescuelast","--tick","65","--seconds","978","--inputs","sessions/rescued.inputs","--description","The one to rescue clicked on the crypt's last level: found, a portrait in the party, the words (roadmap phase 10)"],"ok":true}
+{"t":1795999613,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1795999625,"cmd":"compare","args":["rescued","--transplant","1"],"ok":false,"session":"rescued","end":"tick 3: creatures[0].items[0].condition","sourced":1}
+{"t":1795999642,"cmd":"compare","args":["rescued","--transplant","1"],"ok":false,"session":"rescued","end":"tick 3: creatures[0].items[0].condition","sourced":1}
+{"t":1795999771,"cmd":"watch","args":["rescued","ACD.EXE+3D1E7","--len","2","--tick","3","--ticks","9","--reads"],"ok":true}
+{"t":1795999830,"cmd":"quirk","args":["loot_item_mark_astray","--at","ACD.EXE+2525B","--what","a creature's loot of a magic item or a potion (+2522F) sets bit 1 of DS:17E7's word, 400h past the item's flags (DS:13E8, where +250F0 and a treasure set it), which nothing reads: the item comes identified where every other found magic item doesn't","--fix","the item's flags | 2 (not identified)"],"ok":true}
+{"t":1795999830,"cmd":"quirk","args":["loot_item_stale","--at","ACD.EXE+2525B","--what","where +1D188 makes no magic item (a crystal under level 7), +2522F still puts DS:13DA's item, the one an earlier maker left there, in the creature's slot: a copy of another item","--fix","no item put"],"ok":true}
+{"t":1795999857,"cmd":"compare","args":["rescued","--transplant","1"],"ok":false}
+{"t":1795999918,"cmd":"compare","args":["rescued","--transplant","1"],"ok":true,"session":"rescued","end":"match"}
+{"t":1795999938,"cmd":"compare","args":["rescued","--transplant","1","--notes"],"ok":true,"session":"rescued","end":"match"}
+{"t":1795999938,"cmd":"frame","args":["rescued","--tick","6","--screen"],"ok":true}
+{"t":1795999950,"cmd":"frame","args":["rescued","--tick","11","--screen"],"ok":true}
+{"t":1795999950,"cmd":"frame","args":["rescued","--tick","3","--screen"],"ok":true}
+{"t":1795999971,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1795999971,"cmd":"frame","args":["rescued","--tick","3","--screen"],"ok":true}
+{"t":1795999994,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1795999994,"cmd":"frame","args":["rescued","--tick","6","--screen"],"ok":true}
+{"t":1796000012,"cmd":"compare","args":["rescued","--transplant","1"],"ok":true,"session":"rescued","end":"match"}
+{"t":1796000015,"cmd":"frame","args":["rescued","--tick","8","--screen"],"ok":true}
+{"t":1796000015,"cmd":"frame","args":["rescued","--tick","9","--screen"],"ok":true}
+{"t":1796000082,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1796000094,"cmd":"compare","args":["rescued","--transplant","1"],"ok":true,"session":"rescued","end":"match"}
+{"t":1796000100,"cmd":"frame","args":["rescued","--tick","4","--screen"],"ok":true}
+{"t":1796000100,"cmd":"frame","args":["rescued","--tick","7","--screen"],"ok":true}
+{"t":1796000100,"cmd":"frame","args":["rescued","--tick","11","--screen"],"ok":true}
+{"t":1796000123,"cmd":"frame","args":["rescued","--end","--screen"],"ok":false}
+{"t":1796000133,"cmd":"peek","args":["rescued","--tick","2","timer_count"],"ok":true}
+{"t":1796000133,"cmd":"peek","args":["rescued","--tick","6","timer_count"],"ok":true}
+{"t":1796000133,"cmd":"peek","args":["rescued","--tick","11","timer_count"],"ok":true}
+{"t":1796000145,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1796000160,"cmd":"compare","args":["rescued","--transplant","1"],"ok":true,"session":"rescued","end":"match"}
+{"t":1796000163,"cmd":"frame","args":["rescued","--tick","11","--screen"],"ok":true}
+{"t":1796000179,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1796000195,"cmd":"compare","args":["rescued","--transplant","1"],"ok":true,"session":"rescued","end":"match"}
+{"t":1796000204,"cmd":"calls","args":["rescued"],"ok":true}
+{"t":1796000215,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1796000229,"cmd":"compare","args":["rescued","--transplant","1"],"ok":true,"session":"rescued","end":"match"}
+{"t":1796000235,"cmd":"calls","args":["rescued","--top","20"],"ok":true}
+{"t":1796000264,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1796000277,"cmd":"compare","args":["rescued","--transplant","1"],"ok":true,"session":"rescued","end":"match"}
+{"t":1796000307,"cmd":"compare","args":["rescued","--transplant","1","--notes"],"ok":true,"session":"rescued","end":"match"}
+{"t":1796000312,"cmd":"watch","args":["rescued","timer_count","--tick","11","--ticks","1","--reads","--chain","8","--limit","400"],"ok":true}
+{"t":1796000315,"cmd":"watch","args":["rescued","timer_count","--tick","11","--ticks","1","--reads","--chain","8","--limit","400"],"ok":true}
+{"t":1796000331,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1796000380,"cmd":"record","args":["rescued"],"ok":true}
+{"t":1796000402,"cmd":"compare","args":["rescued","--transplant","1"],"ok":true,"session":"rescued","end":"match"}
+{"t":1796000408,"cmd":"frame","args":["rescued","--tick","12","--screen"],"ok":true}
+{"t":1796000460,"cmd":"suspects","args":["rescuelair"],"ok":true}
+{"t":1796000485,"cmd":"suspects","args":["rescuelast"],"ok":true}
+{"t":1796000495,"cmd":"suspects","args":["rescued"],"ok":true}
+{"t":1796000502,"cmd":"suspects","args":["rescued"],"ok":true}
+{"t":1796000506,"cmd":"suspects","args":["--judge","ACD.EXE+2DA8D","--not-a-bug","its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte: +2DA2A fills the codes of a text copied there (a rescued one's words, +1B884): inside the buffer"],"ok":true}
+{"t":1796000506,"cmd":"standalone","ok":true}

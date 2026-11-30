@@ -331,6 +331,13 @@ shown = "haggle4 tick 33: player.record.items[1].condition"
 provenance = "agent"
 
 [[quirk]]
+name = "hour_job_message_last_record"
+at = "ACD.EXE+1B5DB"
+what = "an hour's message of a palace's job (+1B228: an escort's last day, a job's end) fills its codes from DS:0F72's record, the job dealt with last (made, offered, done, a rumor's, or each looked at on a dungeon's last level), not the job whose hour it is: with two jobs taken, or after a quest dungeon's last level (the fourth record's), it names another job's places and days"
+fix = "the codes take the record of the job whose hour it is"
+provenance = "agent"
+
+[[quirk]]
 name = "item_level_table_overrun"
 at = "ACD.EXE+2A4F2"
 what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 reads on"
@@ -459,6 +466,20 @@ fix = "the buttons as they are"
 shown = "logbook tick 11: movement.buttons"
 provenance = "agent:claude-opus-5-5"
 evidence = "logbook compares"
+
+[[quirk]]
+name = "loot_item_mark_astray"
+at = "ACD.EXE+2525B"
+what = "a creature's loot of a magic item or a potion (+2522F) sets bit 1 of DS:17E7's word, 400h past the item's flags (DS:13E8, where +250F0 and a treasure set it), which nothing reads: the item comes identified where every other found magic item doesn't"
+fix = "the item's flags | 2 (not identified)"
+provenance = "agent"
+
+[[quirk]]
+name = "loot_item_stale"
+at = "ACD.EXE+2525B"
+what = "where +1D188 makes no magic item (a crystal under level 7), +2522F still puts DS:13DA's item, the one an earlier maker left there, in the creature's slot: a copy of another item"
+fix = "no item put"
+provenance = "agent"
 
 [[quirk]]
 name = "loot_potion_stack_kept"
@@ -605,6 +626,20 @@ at = "ACD.EXE+1E4B7"
 what = "the repair's gold or days typed not all digits (+1619C) asks again from +1E48A or +1E51D, past the emptying of DS:76DE: the editor starts with the text that was refused, so what is typed next goes in front of it"
 fix = "the editor empty when asked again"
 shown = "repairgold tick 20: the screen"
+provenance = "agent"
+
+[[quirk]]
+name = "rescue_beside_past_table"
+at = "ACD.EXE+1BACE"
+what = "the one to rescue is put on the first empty cell of DS:6DF4's offsets from the target; with none of the eight cells around empty it reads on past the table, the program's text after it, as offsets: the person lands far off, inside a wall or past the level, and the job can't be done"
+fix = "only the eight cells around: with none empty, the one to rescue on the target and the monster not put"
+provenance = "agent"
+
+[[quirk]]
+name = "rescue_found_by_number"
+at = "ACD.EXE+1B89C"
+what = "a flat of one to rescue clicked does the first rescue job taken whose dungeon's number (+14h) is this dungeon's, whatever its province: with two rescue jobs to dungeons of the same number in different provinces, the other job is the one done and this one stays"
+fix = "the job's province (+25h >> 5) must be the location's too, as +1B919 looks"
 provenance = "agent"
 
 [[quirk]]

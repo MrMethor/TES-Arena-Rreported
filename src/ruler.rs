@@ -95,6 +95,7 @@ impl Arena {
         // +1A9F9 (DS:0D48 1): a palace's job of this place ended (`+1B466`, any kind) first: DS:0F72 it, the
         // random seed its +1Eh while its text (10h + its kind, `+1B5D6`) is drawn and filled, then put back.
         if let Some(i) = self.ended_job(0xFFFF, self.location.id) {
+            self.jobs.record = crate::jobs::record_of(true, i);
             let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
             let seed = u32::from_le_bytes([r[0x1E], r[0x1F], r[0x20], r[0x21]]);
             let kind = (word(r, 4) & 0xE00) >> 9;
@@ -107,6 +108,8 @@ impl Arena {
             self.ruler_text(tick, NONE, None);
             return false;
         };
+        // +1AA66: DS:0F72 the record taken off the queue.
+        self.jobs.record = crate::jobs::record_of(q.palace, q.job);
         if q.key & 0x80 != 0 {
             // +1AC82: a job done's text (its key negated back), over the view.
             let clip = self.clip_now();

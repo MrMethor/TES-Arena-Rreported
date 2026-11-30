@@ -1,0 +1,8 @@
+# From rescuelast's end (the crypt's last level: the one to rescue at (27, 5), the job's monster at (28, 6)), by edits
+# at (27, 7) facing -y, its health 500 (the Vampire, woken as the view draws it, kills a 29): a click on the one to
+# rescue (+1F569: +1B844, the job's flags | 20h, a portrait, the words in a message box), the box answered by the space
+# bar. Roadmap phase 10.
+970300:{mouse 320 80 0}
+971000:{click 320 80}
+974000:{keydown space}
+974300:{keyup space}

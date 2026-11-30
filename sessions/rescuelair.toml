@@ -1,0 +1,42 @@
+description = "From the palace after the rescue job taken, by the world map to its crypt and into it (roadmap phase 10)"
+inputs = "rescuelair.inputs"
+seconds = 950.0
+
+[from]
+session = "palacerescue"
+tick = 74
+cycle = 7236583110
+
+[trace]
+hash = "2e97f13f5a5ab3daa4219ec644f80b0c5178f3aa43beb2e2ef443fc4169b6334"
+run = "801a0b06b56b1fb6a450ec06a7d6e89436279cf5038e617f9118d2e7ab35ea09"
+ticks = 109
+clockwork = "0.1.0"
+memory = "ddd8f78029e8597463fa41838a7a1023d56efe458332dc7c381650bb8187a6f3"
+identity = "e3252e1a553c23be46c5b4746e9e97630e85a3fb34de966dcff8140d160e6269"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the palace's door, where it is entered (23, 39), facing it"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the palace's door, where it is entered (23, 39), facing it"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door, +y"
+value = 0

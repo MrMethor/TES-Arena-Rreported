@@ -97,12 +97,16 @@ impl Arena {
 
     /// `+1B5DB` (DS:137E 32h): DS:137A `key`, its template's text (`+1BCB4` with AX 2, DS:101C 0: a variant drawn,
     /// its codes filled, lines of 50) in a message box (`+1730C`) in DS:102C's font, colour 60h; with `player_state`
-    /// & 20h (a journey) DS:1038's tiles and colour EEh. The codes take DS:0F72's record, the job dealt with last; the
-    /// port gives them `job`'s, the one the hour's check is at.
+    /// & 20h (a journey) DS:1038's tiles and colour EEh. The codes take DS:0F72's record, the job dealt with last,
+    /// not `job`, the one the hour's check is at (quirk `hour_job_message_last_record`; fixed, `job`'s).
     fn hour_job_message(&mut self, tick: &rrc_runtime::Tick, key: u16, job: usize) {
         self.set_template_key(key);
         let variant = self.template_variant(key);
-        let codes = self.job_codes(true, job);
+        let codes = if rrc_runtime::keeps("hour_job_message_last_record") {
+            self.recorded_job_codes(true)
+        } else {
+            self.job_codes(true, job)
+        };
         let text = self.template_filled(tick, &variant, &codes, 0x32);
         let look = if self.player.state & 0x20 != 0 {
             (crate::sheet_page::FONT, crate::interface::PARCHMENT, 0xEE)

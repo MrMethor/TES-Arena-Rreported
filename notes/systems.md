@@ -1651,6 +1651,41 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   high byte before dividing by 32: in the Imperial Province (8) the name and place (DS:8A52, 8A54) are province 0's
   (quirk `nearest_place_imperial_as_province_0`).
 
+## The codes' job (DS:0F72; 2026-11-30, `src/jobs.rs`)
+
+- `+2EAA3` gives a text's codes their job's record: DS:0F3E's (the kept one) while DS:8A56 is 1 and its state has
+  bit 0, else DS:0F72's, a word holding a data segment offset (`jobs.record`, mapped; saved in SAVEENGN at 0DCEh;
+  0DCAh, the first tavern's record, in the image). The program writes it at eight places only (searched for 0F72h):
+  a job made (`+1ACF2` a palace's, `+1AD41` each tavern's), a tavern's offer queued (`+1A8A8`), the queue's next
+  taken (`+1AA66`), a palace's job ended (`+1AA18`), a quest's encounter tried (`+1A08B`), each palace job looked at
+  as a dungeon's last level is entered (`+1B91F`: the fourth's, 0F0Ah, when none is its), and a rumor's job
+  (`+200B2`). Reading it: `+2EAA3`, `+1FC7C` (a rumor's gender), `+2E053` and `+2E434` (taverns' names), and
+  `+2E9F0` (DS:0F72's address, the kind misread from DS:0F76).
+- An hour's message of a job (`+1B5DB`, DS:8A56 0 within `+1B228`) takes DS:0F72's record, the job dealt with last,
+  not the one whose hour it is (quirk `hour_job_message_last_record`): with two jobs taken, or after a quest
+  dungeon's last level, it names another job's places and days.
+
+## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
+
+- On its dungeon's last level (`+1B9C1`): a target drawn on the job's seed and taken (`+1BA3C`); beside it
+  (`+1BAC0`: DS:6DF4's eight offsets in turn, the first map word 0; past them the words after, quirk
+  `rescue_beside_past_table`) the one to rescue, the INF's flat kind 11 (12 a woman's) as 80xxh; the job's monster on
+  the target (`+1BAA0`). A name made into DS:6DD4 after (`+12147`) changes nothing: nothing reads it.
+- A flat clicked outside a town (`+1F569`): of the INF's kind 11 or 12, `+1B844`: the first palace's job of kind 5
+  taken whose +14h is the dungeon's number (`+1B89C`, whatever its province: quirk `rescue_found_by_number`), its
+  flags | 20h, a portrait for the rescued (`+15169`, as an escort's), DS:6E0A's words ("%oth, a rescuer from %tq
+  %fq! Hurry, I must be home in %qc by %da!") filled from DS:0F72's record in a message box; the flat's map word
+  0. Else, unless the player's flags2 & 80h, the INF's kinds 14 and 15 run `+23710` (not ported).
+- Sessions `rescuelair` (to the crypt: the same place as `palacelair`'s lair, so the same levels), `rescuelast` (its
+  last level) and `rescued` (the one to rescue clicked; the player's health 500 by an edit: the job's Vampire kills a
+  29, and the death's cinematic follows) match whole.
+- A woken creature's loot (`+2509F`), its second roll (`+2522F`, the level + 1 above 3): a coin's toss, a magic item
+  (`+1D188` with BL FFh: DS:13C8 FFh) or a potion (`+1D13A`), put in its first free slot (`+25264`). Its `or word
+  [17E7h], 2` misses the item's flags (DS:13E8, where `+250F0` and a treasure set bit 1, not identified) by 400h:
+  the item comes identified (quirk `loot_item_mark_astray`; DS:17E7 nothing reads). Where `+1D188` makes none (a
+  crystal under level 7) `+25264` still puts DS:13DA, the item an earlier maker left there (quirk `loot_item_stale`,
+  its kept branch not ported: the port doesn't keep DS:13DA).
+
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 
 - A palace's door (special walls 11 to 13, `+04192`): in the Imperial province the staff's end (not ported);

@@ -30,6 +30,10 @@ const AGAINST: u32 = 0x3BA00 + 0x6DB0;
 /// An escort's (kind 3): DS:6CFB, the level's thresholds (15 9 4 0); DS:6CFF, three values for each.
 const ESCORT_LEVELS: u32 = 0x3BA00 + 0x6CFB;
 const ESCORT_VALUES: u32 = 0x3BA00 + 0x6CFF;
+/// DS:6E0A: a rescued one's words ("%oth, a rescuer from %tq %fq! ...").
+const RESCUED: u32 = 0x3BA00 + 0x6E0A;
+/// DS:6DF4: the offsets of the cells around one in the map (words: -258, -256, -254, -2, 2, 254, 256, 258).
+const BESIDE: u32 = 0x3BA00 + 0x6DF4;
 /// DS:0A7E: 8 entries of 6 bytes (a place's id, a byte, the minute it ends) whose palace's jobs `+1B42E` clears.
 const ENDINGS: usize = 8;
 
@@ -55,10 +59,33 @@ pub struct Jobs {
     pub done: Vec<u8>,
     #[serde(default)]
     pub done_kept: u8,
+    /// DS:0F72: the record the codes take a job's from (`+2EAA3`), the job dealt with last: the one made (`+1ACF2`,
+    /// `+1AD41`), offered or done (`+1A8A8`, `+1AA66`), ended at its palace (`+1AA18`), tried by a quest's encounter
+    /// (`+1A08B`), found by a rumor (`+200B2`), or each looked at on a dungeon's last level (`+1B91F`). A data
+    /// segment offset: the taverns' records from DS:0DCA, the palaces' from DS:0E6E; the program's DS:0DCA at first.
+    #[serde(default = "first_record")]
+    pub record: u16,
 }
 
 fn done_record() -> Vec<u8> {
     vec![0; PALACE_JOB]
+}
+
+fn first_record() -> u16 {
+    TAVERN_RECORDS
+}
+
+/// Where the taverns' and the palaces' records are in the data segment (DS:0F72's values).
+pub(crate) const TAVERN_RECORDS: u16 = 0x0DCA;
+pub(crate) const PALACE_RECORDS: u16 = 0x0E6E;
+
+/// Job `job`'s record's place in the data segment, a palace's or a tavern's.
+pub(crate) fn record_of(palace: bool, job: usize) -> u16 {
+    if palace {
+        PALACE_RECORDS + (job * PALACE_JOB) as u16
+    } else {
+        TAVERN_RECORDS + (job * TAVERN_JOB) as u16
+    }
 }
 
 impl Default for Jobs {
@@ -71,6 +98,7 @@ impl Default for Jobs {
             endings: vec![0xFF; ENDINGS * 6],
             done: done_record(),
             done_kept: 0,
+            record: TAVERN_RECORDS,
         }
     }
 }
@@ -141,6 +169,7 @@ impl Arena {
             // +1ACF2: the first free palace's record (`+1B4BC`; with none free the taverns' are made instead), DS:0F72
             // it (the job offered, which the palace's offer and the talk set again before they read it), its time
             // and seed, +1ADA2's job; no tavern's that day.
+            self.jobs.record = record_of(true, i);
             let time = self.job_time();
             let r = &mut self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
             set_dword(r, 8, time);
@@ -161,6 +190,8 @@ impl Arena {
         for _ in 0..makes {
             // +1B4BC: the first free record; none, done.
             let Some(i) = (0..4).find(|&i| state(&self.jobs.tavern[i * TAVERN_JOB..]) == 0) else { break };
+            // +1AD41: DS:0F72 it.
+            self.jobs.record = record_of(false, i);
             let time = self.job_time();
             let r = &mut self.jobs.tavern[i * TAVERN_JOB..(i + 1) * TAVERN_JOB];
             set_dword(r, 8, time);
@@ -256,6 +287,19 @@ impl Arena {
         crate::codes::Codes { job: record, record: 0, offers: true }
     }
 
+    /// The codes' context of DS:0F72's record (the memory from it on: the taverns' records, the palaces', the one
+    /// kept at DS:0F3E; none outside them), DS:8A56 0 with `offers` (within `+1A9F9`, or `+1B228`'s hour), else as
+    /// it is.
+    pub(crate) fn recorded_job_codes(&self, offers: bool) -> crate::codes::Codes {
+        let memory: Vec<u8> = self.jobs.tavern.iter().chain(&self.jobs.palace).chain(&self.jobs.done).copied().collect();
+        let job = usize::from(self.jobs.record)
+            .checked_sub(usize::from(TAVERN_RECORDS))
+            .and_then(|at| memory.get(at..))
+            .filter(|r| !r.is_empty())
+            .map(<[u8]>::to_vec);
+        crate::codes::Codes { job, record: 0, offers }
+    }
+
     /// `+1B5D6` of a job: DS:137E 0, DS:137A the key, its template's text (`+1BCB4` with AX 2, DS:101C 0: a variant
     /// drawn, its codes filled by the job's record, lines of 60) in a message box.
     pub(crate) fn job_message(&mut self, tick: &Tick, key: u16, palace: bool, job: usize) {
@@ -281,6 +325,8 @@ impl Arena {
         let mut queue = Vec::new();
         self.jobs_done_here(&mut queue);
         if let Some(q) = queue.pop() {
+            // +1AA66: DS:0F72 the record taken off the queue.
+            self.jobs.record = record_of(q.palace, q.job);
             if q.key & 0x80 != 0 {
                 self.job_message(tick, u16::from(q.key.wrapping_neg()), q.palace, q.job);
             }
@@ -313,6 +359,35 @@ impl Arena {
         }
         self.saved.set_engine_byte(PORTRAITS + slot, v);
         self.interface.stale = true;
+    }
+
+    /// `+1B844`, one to rescue clicked: the first palace's job of kind 5 taken (state 1) whose +14h's low byte is the
+    /// location's id & 1Fh (`+1B89C`, whatever its province and where it goes: quirk `rescue_found_by_number`; fixed,
+    /// its province too, +25h >> 5, as `+1B919` looks), its flags | 20h; a portrait for the rescued (`+15169` with the
+    /// location's province, as an escort's: its slot, +1Ch, DS:0D39 | 80h); DS:6E0A's text in DS:102C's font, its codes
+    /// filled (`+2DA2A`: DS:0F72's record, DS:8A56 as it is), in a message box (`+17308`). False with none found.
+    pub(crate) fn rescue_found(&mut self, tick: &Tick) -> bool {
+        let id = self.location.id & 0x1F;
+        let province = self.location.province;
+        let Some(job) = (0..4).find(|&i| {
+            let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
+            (flags(r) & 0xE00) >> 9 == 5
+                && state(r) == 1
+                && r[0x14] == id
+                && (rrc_runtime::keeps("rescue_found_by_number") || r[0x25] >> 5 == province)
+        }) else {
+            return false;
+        };
+        let at = job * PALACE_JOB;
+        let f = flags(&self.jobs.palace[at..]);
+        set_flags(&mut self.jobs.palace[at..at + PALACE_JOB], f | 0x20);
+        self.escort_joins(true, job);
+        let text = crate::to_nul(rrc_runtime::original::program().bytes(RESCUED, 0x100)).to_vec();
+        let codes = self.recorded_job_codes(false);
+        let text = self.codes_filled(tick, &text, &codes);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message_over_view(tick, text, look);
+        true
     }
 
     /// `+1B5B4`, a companion's job done: its portrait (the record's +1Ch, none FFh) out of its slot (DS:0FD4 on; with
@@ -867,9 +942,10 @@ impl Arena {
     /// done (flags & 20h), to a dungeon (where it goes 7), of the location's province (+25h >> 5) and to this
     /// dungeon (+14h's low byte the location's id & 1Fh): a kind 6 (a monster slain) its monster (+30h) put on a
     /// target cell drawn on its seed, a kind 4 (someone captured) that and its second (+2Fh) on the seed turned left 4;
-    /// a kind 5 (someone rescued) not ported. Then no more.
+    /// a kind 5 (someone rescued) the one to rescue beside its monster (`rescue_placed`). Then no more.
     pub(crate) fn job_on_last_level(&mut self) {
         for i in 0..4 {
+            self.jobs.record = record_of(true, i);
             let at = i * PALACE_JOB;
             let r = &self.jobs.palace[at..at + PALACE_JOB];
             let f = flags(r);
@@ -886,7 +962,7 @@ impl Arena {
                     self.job_flat_placed(seed, monster);
                     self.job_flat_placed(seed.rotate_left(4), second);
                 }
-                5 => unported("a rescue job's person on its dungeon's last level (ACD.EXE+1B9C1)"),
+                5 => self.rescue_placed(i),
                 _ => continue,
             }
             return;
@@ -922,6 +998,58 @@ impl Arena {
     /// (FFFFh), DS:6DF2 and 6DF3 its place, and the creature `monster`'s flat (DS:C953's, the INF's flat kind 31 + it,
     /// as 82xxh) put in that cell; `player_flags` | 400h.
     fn job_flat_placed(&mut self, seed: u32, monster: u8) {
+        let Some(cell) = self.job_target(seed) else { return };
+        self.job_monster_put(cell, monster);
+    }
+
+    /// `+1B9C1`, a rescue's last level: a target drawn on the job's seed and taken (`+1BA3C`), DS:1244 its place;
+    /// beside it (`+1BAC0`) the one to rescue, the INF's flat kind 11 (a woman's, +28h, 12) as 80xxh; on the target
+    /// the job's monster (+30h, `+1BAA0`). Then a name made (`+12147`: the race the province's, +25h >> 5, on the seed
+    /// +1Eh plus +8, +6 and +26h added to its low word) into DS:6DD4, which nothing reads (the program searched for
+    /// 6DD4h; `+1214B` keeps the game's seed, and DS:98DE is read only after it writes it).
+    fn rescue_placed(&mut self, job: usize) {
+        let r = &self.jobs.palace[job * PALACE_JOB..(job + 1) * PALACE_JOB];
+        let (seed, monster, woman) = (dword(r, 0), r[0x30], r[0x28]);
+        let Some(cell) = self.job_target(seed) else { return };
+        let Some(beside) = self.rescue_cell(cell) else { return };
+        let flat = self.level.flat_kinds.get(0x0B + usize::from(woman)).copied().unwrap_or(0);
+        if let Some(w) = self.map.as_mut().and_then(|m| m.get_mut(beside)) {
+            *w = 0x8000 | u16::from(flat);
+        }
+        if beside != cell || rrc_runtime::keeps("rescue_beside_past_table") {
+            self.job_monster_put(cell, monster);
+        }
+    }
+
+    /// `+1BAC0`: from `cell`, DS:6DF4's word offsets (bytes in the map, a cell 2) in turn, the first whose map word is
+    /// 0. Past its eight (the cells around) the words after them in the program's data (quirk
+    /// `rescue_beside_past_table`; fixed, none: the one to rescue on the target, the monster not put).
+    fn rescue_cell(&mut self, cell: usize) -> Option<usize> {
+        let program = rrc_runtime::original::program();
+        let at = (cell * 2) as u16;
+        for i in 0..0x400u32 {
+            if i == 8 && !rrc_runtime::keeps("rescue_beside_past_table") {
+                return Some(cell);
+            }
+            let b = program.bytes(BESIDE + 2 * i, 2);
+            let offset = at.wrapping_add(u16::from_le_bytes([b[0], b[1]]));
+            if offset & 1 != 0 || offset >= 0x8000 {
+                unported("the one to rescue past the cells around its target, at an odd place or past the map (ACD.EXE+1BACE)");
+                return None;
+            }
+            let c = usize::from(offset >> 1);
+            if self.map.as_ref().and_then(|m| m.get(c)).is_some_and(|&w| w == 0) {
+                return Some(c);
+            }
+        }
+        unported("the one to rescue with no cell free past its target's (ACD.EXE+1BACE)");
+        None
+    }
+
+    /// `+1BA3C`: a target (DS:C6E5) drawn below their count on `seed` (the game's kept) until it is set (x and y not
+    /// 0, not FFFFh), inside the level (the header's width and depth) and its map cell empty; it taken (FFFFh). Its
+    /// cell.
+    fn job_target(&mut self, seed: u32) -> Option<usize> {
         let kept = self.random.seed;
         self.random.seed = seed;
         let (width, depth) = (crate::header_word(&self.level, 21), crate::header_word(&self.level, 23));
@@ -944,9 +1072,15 @@ impl Arena {
         self.random.seed = kept;
         let Some((k, cell)) = found else {
             unported("a job's monster with no target cell free: the original draws on and on (ACD.EXE+1BA46)");
-            return;
+            return None;
         };
         self.level.targets[k] = 0xFFFF;
+        Some(cell)
+    }
+
+    /// `+1BAA0`: DS:6DF2 and 6DF3 `cell`'s place (which nothing reads), the creature `monster`'s flat (DS:C953's, the
+    /// INF's flat kind 31 + it, as 82xxh) put in that cell; `player_flags` | 400h.
+    fn job_monster_put(&mut self, cell: usize, monster: u8) {
         let at = 0x1F + usize::from(monster);
         let flat = if at >= 0x20 {
             self.level.creature_flats.get(at - 0x20).copied().unwrap_or(0)

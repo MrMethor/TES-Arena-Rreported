@@ -2340,6 +2340,10 @@ field = "jobs.done_kept"
 at = "job_done_kept"
 
 [[map]]
+field = "jobs.record"
+at = "job_record"
+
+[[map]]
 field = "room.hours"
 at = "room_hours"
 

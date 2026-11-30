@@ -62,6 +62,10 @@ pub struct Waking<'a> {
     pub creature_segment: u16,
     /// `interface_state`'s 80h, which `status_add` sets (`+2ED57`): the interface drawn again.
     pub interface_stale: &'a mut bool,
+    /// The clock's minutes (DS:05CC), a potion's stamp (`+1D13A`).
+    pub minutes: u32,
+    /// DS:13C8 (`rest_room`), which `+1D188` sets to its BL.
+    pub rest_room: &'a mut u8,
 }
 
 /// The word `+026DC` read at `key`, the map's byte offset, past the level's 128 rows, as the original's run held it
@@ -449,7 +453,7 @@ impl Waking<'_> {
             }
         }
         if came[1] && level > 3 {
-            unported("a weapon or armor carried (ACD.EXE+2522F)");
+            self.loot_item(record, level);
         }
         if came[2] {
             self.magic_item(record, level);
@@ -457,6 +461,31 @@ impl Waking<'_> {
         if came[3] && level > 7 {
             self.magic_item_carried(record);
         }
+    }
+
+    /// `+2522F`: a coin's toss: a magic item at the level + 1 (`+1D188` with BL FFh, of any type: DS:13C8 FFh, and
+    /// DS:12BE 1, which each of its readers sets first) or a potion (`+1D13A`); its flags meant | 2 (not identified, as
+    /// `+250F0` and a treasure's have it), the | 2 put on DS:17E7's word instead, which nothing reads (quirk
+    /// `loot_item_mark_astray`; fixed, the item's); put in the record's first free slot (`+25264`). Where `+1D188`
+    /// makes none, `+25264` puts DS:13DA's item as an earlier maker left it (quirk `loot_item_stale`: not ported; fixed,
+    /// none).
+    fn loot_item(&mut self, record: usize, level: u8) {
+        let item = if self.random.range(0, 2) != 0 {
+            *self.rest_room = 0xFF;
+            crate::making::magic_item(self.random, level, 0xFF)
+        } else {
+            Some(crate::making::potion(self.random, self.minutes))
+        };
+        let Some(mut item) = item else {
+            if rrc_runtime::keeps("loot_item_stale") {
+                unported("a creature's loot of an item where none was made: DS:13DA's as it was (ACD.EXE+2525B)");
+            }
+            return;
+        };
+        if !rrc_runtime::keeps("loot_item_mark_astray") {
+            item[0x0E] |= 2;
+        }
+        self.carried_item_put(record, &item);
     }
 
     /// ACD.EXE+25164: an item carried, of up to 20 tries: armour (`+201C9`) or a weapon (`+201F2`) by a coin's

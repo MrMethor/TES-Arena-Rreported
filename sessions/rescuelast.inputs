@@ -1,0 +1,6 @@
+# From rescuelair's end (the Cavern of Legodriel, level 0: the same place as Balthelor's Lair, so the same levels), by
+# edits a cell south of the way down (42, 10) facing it: walk into it, and wait as the last level is made and entered:
+# the one to rescue put beside the job's monster (+1B8EC: +1B919, +1B9C1). palacelast's inputs 55 ms later. Roadmap
+# phase 10.
+952055:{hold up 5000}
+960055:{click 320 100}

@@ -1,0 +1,42 @@
+description = "Down the rescue job's crypt to its last level, where the one to rescue is put beside the job's monster (roadmap phase 10)"
+inputs = "rescuelast.inputs"
+seconds = 970.0
+
+[from]
+session = "rescuelair"
+tick = 109
+cycle = 7597412358
+
+[trace]
+hash = "d3b6cc41f4c7cb617f952af47d66cf86bbaaf6e3a87f2df9a55c61ac954df3d8"
+run = "8ec5d808ccac840bf5df4680569adba68d7d46bcffa6835c74644ed1dfb2afaa"
+ticks = 65
+clockwork = "0.1.0"
+memory = "08d117cc518721be862de6ea65516dedb1b338b91049b1e6460e6c7c701f072f"
+identity = "592906051b388cb17bba44f715de893cbc789426eb9d393d759dd9b9e4a22a8d"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256

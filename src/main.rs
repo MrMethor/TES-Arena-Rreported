@@ -1621,6 +1621,8 @@ impl Arena {
                 effect: &mut self.effect,
                 creature_segment: self.spells.creature_segment,
                 interface_stale: &mut self.interface.stale,
+            minutes: self.clock.minutes,
+            rest_room: &mut self.resting.room,
             }
             .flat_drawn(x, y, number, cell);
             if let Some((a, b)) = blend {

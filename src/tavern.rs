@@ -234,6 +234,8 @@ impl Arena {
                 let r = &self.jobs.tavern[i * TAVERN_JOB..(i + 1) * TAVERN_JOB];
                 if state(r) == 2 && u16::from_le_bytes([r[0x10], r[0x11]]) == door {
                     let kind = (u16::from_le_bytes([r[4], r[5]]) & 0xE00) >> 9;
+                    // +1A8A8: DS:0F72 it.
+                    self.jobs.record = crate::jobs::record_of(false, i);
                     queue.push(crate::jobs::Queued { key: (OFFER + kind) as u8, palace: false, job: i });
                 }
             }
@@ -259,6 +261,8 @@ impl Arena {
             t.runs_left -= 1;
             let Some(q) = t.queue.pop() else { continue };
             let job = q.job;
+            // +1AA66: DS:0F72 the record taken off the queue.
+            self.jobs.record = crate::jobs::record_of(q.palace, job);
             t.offered = job;
             if q.key & 0x80 != 0 {
                 // +1AC82: a job done's text (its key negated back, `+1B5D6`), this run's end.

@@ -81,6 +81,8 @@ impl Arena {
             effect: &mut self.effect,
             creature_segment: self.spells.creature_segment,
             interface_stale: &mut self.interface.stale,
+            minutes: self.clock.minutes,
+            rest_room: &mut self.resting.room,
         });
         if let Some((a, b)) = blend {
             self.drawn.push(crate::drawn::Drawn::BlendColours(a, b));
@@ -124,6 +126,7 @@ impl Arena {
     }
 
     fn quest_encounter_tried(&mut self, tick: &rrc_runtime::Tick, job: usize) {
+        self.jobs.record = crate::jobs::record_of(true, job);
         let at = job * QUEST;
         let faction = u16::from_le_bytes([self.jobs.palace[at + 0x22], self.jobs.palace[at + 0x23]]);
         let mut night = self.is_night();

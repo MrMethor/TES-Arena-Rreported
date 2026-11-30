@@ -1,0 +1,51 @@
+description = "The one to rescue clicked on the crypt's last level: found, a portrait in the party, the words (roadmap phase 10)"
+inputs = "rescued.inputs"
+seconds = 978.0
+
+[from]
+session = "rescuelast"
+tick = 65
+cycle = 7757580185
+
+[trace]
+hash = "a8d3e4fe96793b04022f2655d8da3f9c1b0554be45a130c9b62738f15bb476be"
+run = "f439d4615a11676bf35462a7647ab3db1015a95f269aa397fcddf57ae43f84f6"
+ticks = 28
+clockwork = "0.1.0"
+memory = "2a5aa6d45ebd5f7a8f6f234ddae227bbb81e606e81a4b6ef8532ff5102e348d3"
+identity = "e0e2eee701a404f60a3f80cd956e086a32257ff694abc8cffc0d713b550ed6da"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells south of the one to rescue (27, 7)"
+
+[edit.value]
+x = 3520
+y = 960
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells south of the one to rescue (27, 7)"
+
+[edit.value]
+x = 3520
+y = 960
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the one to rescue, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the player's health 500 (the job's Vampire kills a 29)"
+
+[edit.value]
+hp = 500
+max_hp = 500

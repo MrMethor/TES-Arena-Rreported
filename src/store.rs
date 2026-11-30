@@ -367,8 +367,7 @@ impl Arena {
             return false;
         }
         if self.level.location_kind != 4 {
-            unported("a click on a flat in a dungeon (ACD.EXE+1F569)");
-            return false;
+            return self.dungeon_flat_clicked(tick);
         }
         if self.town.building == 1 {
             // +1F5D8: the ruler's flats (the flat's kind, less `flat_base`, at most 1): the main quest's step there
@@ -393,6 +392,34 @@ impl Arena {
             return true;
         }
         self.keeper_menu(tick)
+    }
+
+    /// `+1F569`, a flat clicked outside a town: of the INF's kind 11 or 12 (the flat's kind less `flat_base`), one to
+    /// rescue: found (`+1B844`), its cell in the map emptied (the flat's x and y >> 7). Else, unless the player's
+    /// flags2 & 80h (DS:05BE), of its kind 14 or the next (DS:C942, none FFh) `+23710`. True when a box waits.
+    fn dungeon_flat_clicked(&mut self, tick: &Tick) -> bool {
+        let kind = (u16::from(self.picked.state).wrapping_sub(self.level.flat_base)) as u8;
+        let of = |i: usize| self.level.flat_kinds.get(i).copied().unwrap_or(0xFF);
+        let (rescued, water) = ([of(11), of(12)], of(14));
+        if rescued.contains(&kind) {
+            if !self.rescue_found(tick) {
+                return false;
+            }
+            // +1F586: the cell's word at (y >> 7) << 8 | (x >> 7) × 2, a byte, 0.
+            let x = (self.picked.x >> 7) as u8;
+            let at = (self.picked.y >> 7) << 8 | u16::from(x.wrapping_add(x));
+            if let Some(w) = self.map.as_mut().and_then(|m| m.get_mut(usize::from(at >> 1))) {
+                *w = 0;
+            }
+            return false;
+        }
+        if self.player.record.flags2 & 0x80 != 0 {
+            return false;
+        }
+        if water != 0xFF && (kind == water || kind == water.wrapping_add(1)) {
+            unported("a flat of the INF's kind 14 or 15 clicked outside a town (ACD.EXE+23710)");
+        }
+        false
     }
 
     /// `+1F6F4`: the building's menu by its kind (DS:869F's table; DS:CB5E FFFFh meanwhile). True when it waits.

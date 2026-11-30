@@ -348,6 +348,7 @@ impl Arena {
                 let kind = (u16::from_le_bytes([r[4], r[5]]) & 0xE00) >> 9;
                 // +2009E: DS:8A52 and 8A54 its cell (`%di` measures from them); +200B2: DS:0F72 its record (`%ds`).
                 self.codes_kept.seeds = (u16::from(r[0x10]), u16::from(r[0x11]));
+                self.jobs.record = crate::jobs::record_of(false, j);
                 let key = if d <= 0x28 {
                     0xBF + kind
                 } else if d <= 0x50 {
