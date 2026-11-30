@@ -238,10 +238,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - The artifacts (notes/systems.md, "The artifacts", `src/artifacts.rs`): the rumor sets one up and tells its contact
   (`artifactrumor`), the contact's tavern entered (`artifacttavern`), the contact met at the keeper, his offer in the
   bar's pages and REJECT (`artifactcontact`), and ACCEPT: the price paid, the deal's pages, the map's dungeon named,
-  logged and marked (`artifactaccept`), all matching whole, the logbook too (188 in the scope). Next: COUNTER for
-  kinds 5 and 6 (`+19A29`; `+19BDA`: DS:0FEE his price), a contact met again with DS:0FE6 & 1 (`+1E959`: the days
-  left in DS:7880, a picture, the text in the bar and an editor), too little gold at ACCEPT (DS:198C, the port's path
-  written, no session yet), then the artifact's dungeon (`+23873`'s treasure in a quest's dungeon, `+1EA80`).
+  logged and marked (`artifactaccept`), too little gold for it (`artifactpoor`), all matching whole, the logbook too
+  (189 in the scope). Next: a contact met again with DS:0FE6 & 1 (`+1E959`: the days left in DS:7880, a picture, the
+  text in the bar and an editor; from `artifactpoor`'s end), COUNTER for kinds 5 and 6 (`+19A29`; `+19BDA`: DS:0FEE
+  his price), then the artifact's dungeon (`+23873`'s treasure in a quest's dungeon, `+1EA80`).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

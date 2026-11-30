@@ -1,0 +1,18 @@
+# As artifactcontact: the offer's pages clicked on, its row's ACCEPT with 152 gold to the price's 860 (+19C97: DS:198C
+# in the bar till a click, a counter counted and kept, +19D24), then +1E875 and the tavern's job: its teller's
+# message clicked away, its offer: N, its refusal clicked away, and the next job's offer. Roadmap phase 10.
+680000:{mouse 320 90 0}
+681000:{click 320 90}
+684000:{mouse 320 160 1}
+684300:{mouse 320 160 0}
+686500:{mouse 320 160 1}
+686800:{mouse 320 160 0}
+688500:{mouse 220 132 0}
+689000:{click 220 132}
+692500:{mouse 320 160 1}
+692800:{mouse 320 160 0}
+696000:{mouse 320 160 1}
+696300:{mouse 320 160 0}
+699000:n
+701500:{mouse 320 160 1}
+701800:{mouse 320 160 0}

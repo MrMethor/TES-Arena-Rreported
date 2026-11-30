@@ -1714,8 +1714,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   word & 7, 3276:730F's that many-th, " of " and a name of race 9 on the same seed) named as a dungeon of DS:0FE3's
   province (DS:0FE2 its number) and marked on its map; then `+1E875` and the tavern's jobs. `artifactaccept` (as
   `artifactcontact` with 2000 gold: ACCEPT, the deal's six pages, the Mines of Griprock in Summurset Isle, then the
-  job offered there refused and the next offered) matches whole, the logbook too. Not ported: COUNTER (`+19A29` for
-  kinds 5 and 6) and with DS:0FE6 & 1 the contact's `+1E959`.
+  job offered there refused and the next offered) matches whole, the logbook too; `artifactpoor` (152 gold to 860:
+  "You don't have enough money." in the bar till a click, then the tavern's job's teller, its offer refused, the next)
+  too, leaving DS:0FE6's bit 0 set. Not ported: COUNTER (`+19A29` for kinds 5 and 6) and with DS:0FE6 & 1 the
+  contact's `+1E959`.
 - Every keeper's counter (`+19EB5`) sets DS:0FE6's bit 0, the contact's (quirk `store_counter_marks_contact`).
 
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)

@@ -1,0 +1,42 @@
+description = "The artifact's contact's offer accepted with too little gold (roadmap phase 10)"
+inputs = "artifactpoor.inputs"
+seconds = 705.0
+
+[from]
+session = "artifacttavern"
+tick = 35
+cycle = 5420643645
+
+[trace]
+hash = "30cb8dd7289799837309aa48f4e8106a031b1b8b798874059318813ed25b8e83"
+run = "5205f07797c4bcf2b932b0cd2080250d8a88a4418c665965e15ae1dfadb2c707"
+ticks = 27
+clockwork = "0.1.0"
+memory = "5a702bdf5882e323327ac53fcec01ef6f1b4b22f21184d8234ec1d61e1afe166"
+identity = "d04d8b36cb647f639e57e6fc4fa266cb054b2badf8896cb7953a75503367689c"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells south of the keeper (13, 4)"
+
+[edit.value]
+x = 1728
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
