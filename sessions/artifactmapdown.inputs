@@ -1,0 +1,6 @@
+# From artifactmap's end (the Hole of Skouhoth, level 0), by edits a cell south of each level's way down facing it:
+# walk into it, and on, to the last level (the fourth), where +237D0 puts the map's chest (+23851: the targets' last,
+# DS:0FEE its cell). Roadmap phase 10.
+769000:{hold up 1500}
+771500:{hold up 1500}
+774100:{hold up 1500}

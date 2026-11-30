@@ -284,7 +284,7 @@ impl Arena {
 
     /// `+1BCB4`'s text of a template: its key in `minute_timers`' word at +2, a variant drawn, its codes filled, its
     /// lines of 60 (DS:137E 0).
-    fn quest_text(&mut self, tick: &Tick, key: u16) -> Vec<u8> {
+    pub(crate) fn quest_text(&mut self, tick: &Tick, key: u16) -> Vec<u8> {
         if self.clock.minute_timers.len() < 4 {
             self.clock.minute_timers.resize(4, 0);
         }

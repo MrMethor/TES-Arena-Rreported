@@ -1,0 +1,14 @@
+# From artifactagainpaid's end (in the Unfortunate Pit, the map's dungeon the Hole of Skouhath marked in Summurset
+# Isle), by edits where the tavern is entered (11, 22) facing its door: a click on it goes out.
+733500:{mouse 320 70 0}
+734500:{click 320 70}
+741000:{keydown lshift}
+741100:{keydown m}
+741400:{keyup m}
+741500:{keyup lshift}
+744000:{click 110 150}
+747000:{mouse 352 128 0}
+748000:{click 352 128}
+751000:{click 206 120}
+754000:{click 124 181}
+762000:{click 320 100}

@@ -766,6 +766,20 @@ impl Arena {
                 let seed = u32::from_le_bytes([at(0), at(1), at(2), at(3)]).rotate_left(3);
                 generated_name(self.location.province, false, seed)
             }
+            // %adn: the artifact's dungeon (`+2DBA4`): on DS:0FDE's dword turned left 4 a word & 7, 3276:730F's that
+            // many-th, " of " (DS:8A5B) and a name of race 9 (`+12147`) on the dword turned right 4; the game's seed kept.
+            0x2DBA4 => {
+                let at = |i: usize| self.saved.engine_byte(0x0FDE + i);
+                let dword = u32::from_le_bytes([at(0), at(1), at(2), at(3)]);
+                let mut random = crate::random::Random { seed: dword.rotate_left(4), ..Default::default() };
+                let kind = random.word() & 7;
+                let mut out = nth(SEG + 0x730F, usize::from(kind));
+                out.extend(text_at(DS + 0x8A5B));
+                out.extend(generated_name(9, false, dword.rotate_right(4)));
+                out
+            }
+            // %apr (`+2DCF7`): the artifact's province, DS:2F06's DS:0FE5-th.
+            0x2DCF7 => nth(PEOPLES, usize::from(self.made.quest_places.get(3).copied().unwrap_or(0))),
             // %art: the artifact's name (`+2DC7E`), DS:1CE4's DS:0FDD-th.
             0x2DC7E => nth(DS + 0x1CE4, usize::from(self.saved.engine_byte(0x0FDD))),
             // %mpr: the artifact's map's province (`+2E1D9`), DS:2F06's DS:0FE3-th.

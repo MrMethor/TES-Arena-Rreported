@@ -4899,3 +4899,93 @@
 {"t":1796049462,"cmd":"work","args":["--run"],"ok":true}
 {"t":1796051101,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at ded5659 started 1796049816"}
 {"t":1796051607,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at ded5659 started 1796051600"}
+{"t":1796053590,"cmd":"record","args":["artifactagainpaid"],"ok":true}
+{"t":1796053600,"cmd":"compare","args":["artifactagainpaid","--transplant","1"],"ok":true,"session":"artifactagainpaid","end":"match"}
+{"t":1796053610,"cmd":"record","args":["artifactmap"],"ok":true}
+{"t":1796053610,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053610,"cmd":"frame","args":["artifactmap","--tick","29","--screen"],"ok":true}
+{"t":1796053620,"cmd":"record","args":["artifactmap"],"ok":true}
+{"t":1796053620,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053620,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053620,"cmd":"frame","args":["artifactmap","--tick","18","--screen"],"ok":true}
+{"t":1796053645,"cmd":"frame","args":["artifacttavern","--tick","30","--screen"],"ok":true}
+{"t":1796053647,"cmd":"peek","args":["artifacttavern","--tick","20","player_position","player_angle"],"ok":true}
+{"t":1796053647,"cmd":"peek","args":["artifacttavern","--tick","21","player_position","player_angle"],"ok":true}
+{"t":1796053660,"cmd":"record","args":["artifactmap"],"ok":true}
+{"t":1796053660,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053660,"cmd":"frame","args":["artifactmap","--tick","15","--screen"],"ok":true}
+{"t":1796053674,"cmd":"record","args":["artifactmap"],"ok":true}
+{"t":1796053674,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053676,"cmd":"frame","args":["artifactmap","--tick","22","--screen"],"ok":true}
+{"t":1796053687,"cmd":"record","args":["artifactmap"],"ok":true}
+{"t":1796053687,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053687,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053687,"cmd":"frame","args":["artifactmap","--tick","25","--screen"],"ok":true}
+{"t":1796053709,"cmd":"peek","args":["artifactagainpaid","--tick","35","ACD.EXE+3C9E2","--len","4"],"ok":true}
+{"t":1796053729,"cmd":"record","args":["artifactmap"],"ok":true}
+{"t":1796053729,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053729,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053729,"cmd":"frame","args":["artifactmap","--tick","26","--screen"],"ok":true}
+{"t":1796053729,"cmd":"frame","args":["artifactmap","--tick","27","--screen"],"ok":true}
+{"t":1796053729,"cmd":"frame","args":["artifactmap","--tick","28","--screen"],"ok":true}
+{"t":1796053729,"cmd":"frame","args":["artifactmap","--tick","30","--screen"],"ok":true}
+{"t":1796053740,"cmd":"frame","args":["artifactmap","--tick","29","--screen"],"ok":true}
+{"t":1796053757,"cmd":"record","args":["artifactmap"],"ok":true}
+{"t":1796053757,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053757,"cmd":"trace","args":["artifactmap"],"ok":true}
+{"t":1796053757,"cmd":"frame","args":["artifactmap","--tick","48","--screen"],"ok":true}
+{"t":1796053779,"cmd":"compare","args":["artifactmap","--transplant","1"],"ok":true,"session":"artifactmap","end":"match"}
+{"t":1796053804,"cmd":"compare","args":["artifactmap","--transplant","1","--notes"],"ok":true,"session":"artifactmap","end":"match"}
+{"t":1796053808,"cmd":"watch","args":["artifactmap","ACD.EXE+3C9EE","--len","2","--tick","30","--ticks","19"],"ok":true}
+{"t":1796053816,"cmd":"show","args":["--asm","ACD.EXE+23800"],"ok":true}
+{"t":1796053820,"cmd":"show","args":["ACD.EXE+237F0"],"ok":true}
+{"t":1796053820,"cmd":"show","args":["--asm","ACD.EXE+237E0"],"ok":true}
+{"t":1796053823,"cmd":"show","args":["--asm","ACD.EXE+237C0"],"ok":true}
+{"t":1796053823,"cmd":"show","args":["--asm","ACD.EXE+23851"],"ok":true}
+{"t":1796053829,"cmd":"show","args":["--asm","ACD.EXE+237D0"],"ok":true}
+{"t":1796053864,"cmd":"peek","args":["artifactmap","--tick","48","map","player_position","player_angle"],"ok":false}
+{"t":1796053867,"cmd":"peek","args":["artifactmap","--tick","48","map"],"ok":false}
+{"t":1796053876,"cmd":"peek","args":["artifactmap","--tick","48","level_map_segment"],"ok":true}
+{"t":1796053878,"cmd":"peek","args":["artifactmap","--tick","48","level_map_segment"],"ok":true}
+{"t":1796053878,"cmd":"peek","args":["artifactmap","--tick","48","@:0000","--len","32768"],"ok":false}
+{"t":1796053883,"cmd":"peek","args":["artifactmap","--tick","48","@5E6D:0000","--len","32768"],"ok":true}
+{"t":1796053885,"cmd":"peek","args":["artifactmap","--tick","48","player_position","player_angle"],"ok":true}
+{"t":1796053896,"cmd":"peek","args":["artifactmap","--tick","48","@5E6D:0000","--len","32768"],"ok":true}
+{"t":1796053900,"cmd":"trace","ok":false}
+{"t":1796053900,"cmd":"trace","args":["artifactmap","--tick","48","--item","map"],"ok":false}
+{"t":1796053903,"cmd":"trace","args":["artifactmap","--tick","48"],"ok":true}
+{"t":1796053909,"cmd":"trace","args":["artifactmap","--tick","48","--item","*level_map_segment","--lines","1"],"ok":true}
+{"t":1796053932,"cmd":"record","args":["artifactmapdown"],"ok":true}
+{"t":1796053947,"cmd":"compare","args":["artifactmapdown","--transplant","1"],"ok":false,"session":"artifactmapdown","end":"tick 3: the screen"}
+{"t":1796053969,"cmd":"compare","args":["artifactmapdown","--transplant","1","--fields"],"ok":true,"session":"artifactmapdown","end":"match"}
+{"t":1796053985,"cmd":"compare","args":["artifactmapdown","--lockstep"],"ok":false,"session":"artifactmapdown","end":"census: 1 things differ"}
+{"t":1796054007,"cmd":"compare","args":["artifactmapdown","--transplant","1"],"ok":false,"session":"artifactmapdown","end":"tick 3: the screen"}
+{"t":1796054030,"cmd":"record","args":["artifactmapdown"],"ok":true}
+{"t":1796054031,"cmd":"peek","args":["artifactmapdown","--tick","12","player_position","player_angle"],"ok":true}
+{"t":1796054042,"cmd":"record","args":["artifactmapdown"],"ok":true}
+{"t":1796054074,"cmd":"compare","args":["artifactmapdown","--transplant","1","--fields"],"ok":true,"session":"artifactmapdown","end":"match"}
+{"t":1796054089,"cmd":"record","args":["artifactmapdown"],"ok":true}
+{"t":1796054134,"cmd":"compare","args":["artifactmapdown","--transplant","1","--fields","--notes"],"ok":false,"session":"artifactmapdown","end":"tick 23: map[259]","sourced":3}
+{"t":1796054226,"cmd":"compare","args":["artifactmapdown","--transplant","1","--fields"],"ok":true,"session":"artifactmapdown","end":"match"}
+{"t":1796054275,"cmd":"compare","args":["artifactmapdown","--lockstep"],"ok":false,"session":"artifactmapdown","end":"census: 1 things differ"}
+{"t":1796054279,"cmd":"peek","args":["artifactmapdown","--tick","53","ACD.EXE+3C9EE","--len","2","player_position","player_angle"],"ok":true}
+{"t":1796054301,"cmd":"record","args":["artifactmapchest"],"ok":true}
+{"t":1796054301,"cmd":"trace","args":["artifactmapchest"],"ok":true}
+{"t":1796054499,"cmd":"record","args":["artifactmapchest"],"ok":true}
+{"t":1796054499,"cmd":"trace","args":["artifactmapchest"],"ok":true}
+{"t":1796054500,"cmd":"show","args":["--asm","ACD.EXE+299D5"],"ok":true}
+{"t":1796054503,"cmd":"show","args":["--asm","ACD.EXE+299D5"],"ok":true}
+{"t":1796054503,"cmd":"show","args":["--asm","ACD.EXE+1E8D3"],"ok":true}
+{"t":1796054503,"cmd":"show","args":["--asm","ACD.EXE+1BCAC"],"ok":true}
+{"t":1796054513,"cmd":"show","args":["--asm","ACD.EXE+1BCB4"],"ok":true}
+{"t":1796054612,"cmd":"compare","args":["artifactmapchest","--transplant","1","--notes"],"ok":false,"session":"artifactmapchest","end":"tick 12: the screen"}
+{"t":1796054615,"cmd":"show","args":["--asm","ACD.EXE+2DBA4"],"ok":true}
+{"t":1796054615,"cmd":"show","args":["--asm","ACD.EXE+2DCF7"],"ok":true}
+{"t":1796054618,"cmd":"show","args":["--asm","ACD.EXE+2DBA4"],"ok":true}
+{"t":1796054618,"cmd":"show","args":["--asm","ACD.EXE+2DC19"],"ok":true}
+{"t":1796054674,"cmd":"compare","args":["artifactmapchest","--transplant","1","--notes"],"ok":true,"session":"artifactmapchest","end":"match"}
+{"t":1796054692,"cmd":"show","args":["--asm","ACD.EXE+0DEA8"],"ok":true}
+{"t":1796054741,"cmd":"suspects","args":["artifactagainpaid"],"ok":true}
+{"t":1796054776,"cmd":"suspects","args":["artifactmap"],"ok":true}
+{"t":1796054795,"cmd":"suspects","args":["artifactmapdown"],"ok":true}
+{"t":1796054805,"cmd":"suspects","args":["artifactmapchest"],"ok":true}

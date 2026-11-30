@@ -1,0 +1,42 @@
+description = "From the artifact's contact's tavern by the world map to the map's dungeon (roadmap phase 10)"
+inputs = "artifactmap.inputs"
+seconds = 768.0
+
+[from]
+session = "artifactagainpaid"
+tick = 35
+cycle = 5858083486
+
+[trace]
+hash = "6e5d7e8c9f92672a69a502cc1f41fae2aa11667479fe26a3a1e7378e5f0a4663"
+run = "a27f32ba140047ca06876e30f641491f18f90626ef45aa6bebcf69f535a9f0d2"
+ticks = 48
+clockwork = "0.1.0"
+memory = "5e72f4e6456573464a1b1ca63c65c3abdf7d983a6563dc9294acf9fe04c9eac7"
+identity = "afab3cae4ad302926c9142b1fcfb184c32309724c0d4c4be452673f372aeaaf2"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: where the tavern is entered (11, 22), before its door"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: where the tavern is entered (11, 22), before its door"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the tavern's door, +y"
+value = 0

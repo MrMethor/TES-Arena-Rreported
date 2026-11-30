@@ -665,6 +665,8 @@ pub struct Picking<'a> {
     pub movement: &'a mut Movement,
     /// A pile's flat picked (`+29B1C`): its kind and its cell, for `Arena::pile_clicked`.
     pub pile: &'a mut Option<(u8, u16)>,
+    /// A chest's flat picked (`+299D5`): its cell, for `Arena::chest_clicked`.
+    pub chest: &'a mut Option<u16>,
 }
 
 impl Picking<'_> {
@@ -702,7 +704,9 @@ impl Picking<'_> {
         let kinds = &self.level.flat_kinds;
         let kind = (u16::from(self.picked.state).wrapping_sub(self.level.flat_base)) as u8;
         if kind == kinds[7] {
-            unported("a chest (ACD.EXE+299D5: +23873, the lock +0414E)");
+            // +299D5: `+23873` asks the artifact's errand, then the lock (`Arena::chest_clicked`).
+            let x = (self.picked.x >> 7) as u8;
+            *self.chest = Some((self.picked.y >> 7) << 8 | u16::from(x.wrapping_add(x)));
             return true;
         }
         if kind == kinds[8] && self.level.location_kind == 3 {

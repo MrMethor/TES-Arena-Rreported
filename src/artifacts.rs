@@ -555,6 +555,71 @@ impl Arena {
         }
     }
 
+    /// `+23851`: the targets' last taken (DS:C765 less one, DS:C6E5's word: x and y bytes), the INF's eighth flat kind
+    /// (DS:C93B, a chest's) put on its cell as 80xxh (the word at y × 256 + x × 2, `shl bl,1`), and DS:0FEE that
+    /// offset: the chest `+23873` finds.
+    pub(crate) fn artifact_chest_put(&mut self) {
+        self.level.target_count = self.level.target_count.wrapping_sub(1);
+        let target = self.level.targets.get(usize::from(self.level.target_count)).copied().unwrap_or(0);
+        let offset = (target & 0xFF00) | ((target << 1) & 0xFF);
+        let kind = self.level.flat_kinds.get(7).copied().unwrap_or(0);
+        if let Some(word) = self.map.as_mut().and_then(|map| map.get_mut(usize::from(offset >> 1))) {
+            *word = 0x8000 | u16::from(kind);
+        }
+        self.saved.set_engine_byte(PRICE, offset as u8);
+        self.saved.set_engine_byte(PRICE + 1, (offset >> 8) as u8);
+    }
+
+    /// `+299D5`: a chest's flat picked at `cell` (its byte place in the map, `+29977`): `+23873` first; a chest of no
+    /// errand's, its lock (`+0414E`, not ported).
+    pub(crate) fn chest_clicked(&mut self, tick: &Tick, cell: u16) {
+        if !self.artifact_chest_opened(tick, cell) {
+            crate::unported("a chest (ACD.EXE+299E6: its lock +0414E)");
+        }
+    }
+
+    /// `+23873`: in a dungeon (`location_kind` 3), the chest at DS:0FEE: DS:102C's font made current (`+09AE6`); in
+    /// the map's dungeon (DS:0FE3's province, DS:0FE2 its number) the chest taken off (`+239E5`: its map word 0), the map
+    /// found (`+1EA80`), DS:0FE3 FFh; in the artifact's (DS:0FE5, DS:0FE4), the artifact (not ported). Whether it was
+    /// the errand's.
+    fn artifact_chest_opened(&mut self, tick: &Tick, cell: u16) -> bool {
+        let place = u16::from_le_bytes([self.saved.engine_byte(PRICE), self.saved.engine_byte(PRICE + 1)]);
+        if self.level.location_kind != 3 || cell != place {
+            return false;
+        }
+        self.made.quest_places.resize(4, 0);
+        let q = self.made.quest_places.clone();
+        let (id, province) = (self.location.id & 0x1F, self.location.province);
+        if province == q[1] && id == q[0] {
+            if let Some(word) = self.map.as_mut().and_then(|map| map.get_mut(usize::from(cell >> 1))) {
+                *word = 0;
+            }
+            self.artifact_map_found(tick);
+            self.made.quest_places[1] = 0xFF;
+            return true;
+        }
+        if province == q[3] && id == q[2] {
+            crate::unported("the artifact's chest in its dungeon (ACD.EXE+238CB: +1EC56 with 8Eh)");
+            return true;
+        }
+        false
+    }
+
+    /// `+1EA80`: 1F4h's text in a message box (`+1BCB4` with AX 0, DS:137E 0); "%adn" filled (`+2DA2A`), a dungeon
+    /// of the artifact's province (DS:0FE5) named so (`+27B7A` with 1: DS:0FE4 its number) and marked on its map (with
+    /// 4); 1F7h's text into the logbook (`+1E8D3`: `+1BCB4` with AX 2, `+27E3A`).
+    fn artifact_map_found(&mut self, tick: &Tick) {
+        let text = self.quest_text(tick, 0x1F4);
+        self.boxed_message_over_view(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60));
+        let name = self.codes_filled(tick, b"%adn", &crate::codes::Codes::default());
+        let province = self.made.quest_places[3];
+        let (number, _, _, _) = self.dungeon_named(province, &name);
+        self.made.quest_places[2] = number as u8;
+        self.dungeon_marked(province, number);
+        let entry = self.quest_text(tick, 0x1F7);
+        self.logbook_add(&entry);
+    }
+
     /// `+1E875`: DS:0FE6 | 8, DS:0AB2 FFh; the haggle over, the tavern's jobs. True while it waits.
     fn contact_ended(&mut self, tick: &Tick) -> bool {
         let flags = self.saved.engine_byte(FLAGS);

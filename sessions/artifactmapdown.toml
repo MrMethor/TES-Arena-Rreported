@@ -1,0 +1,94 @@
+description = "Down the map's dungeon to its last level, the map's chest put there (roadmap phase 10)"
+inputs = "artifactmapdown.inputs"
+seconds = 783.0
+
+[from]
+session = "artifactmap"
+tick = 48
+cycle = 6141600485
+
+[trace]
+hash = "7ceba34c4db7c1cabbccf8830d26e8f1ef211fdf8af3001e028a145fe34bcbef"
+run = "713661486631536fb3748b3ed4203c22b24a19b6b8e069dff7dc363831ad4789"
+ticks = 53
+clockwork = "0.1.0"
+memory = "2f29d7d28587d35a42312cc0a2d0f8a1730a1dd66ef2319970cdbb4ad7a2abdb"
+identity = "65fef0708b9a57327605694058263788b8aa5a2327a11d784e40198a9a2c253d"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 11
+at = "player_position"
+note = "a scenario: a cell south of level 1's way down (10, 10)"
+
+[edit.value]
+x = 1344
+y = 1472
+z = 60
+
+[[edit]]
+tick = 11
+at = "moved_position"
+note = "a scenario: a cell south of level 1's way down (10, 10)"
+
+[edit.value]
+x = 1344
+y = 1472
+z = 60
+
+[[edit]]
+tick = 11
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 18
+at = "player_position"
+note = "a scenario: a cell south of level 2's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 18
+at = "moved_position"
+note = "a scenario: a cell south of level 2's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 18
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256

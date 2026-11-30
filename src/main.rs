@@ -2871,14 +2871,15 @@ impl Arena {
     /// level, `+1B8EC`, the treasure (`+24330`), the quest's flat (`+23ADC`), the floor's creatures' flats
     /// (`+047D7`), `+0368E`.
     pub(crate) fn dungeon_level_rest(&mut self, tick: &Tick) {
-        // +237D0: a main quest dungeon's last level, its piece of the staff (+23851).
+        // +237D0: the last level of an artifact's errand's dungeon (the map's, DS:0FE2 and 0FE3; the artifact's, DS:0FE4
+        // and 0FE5): its chest (+23851).
         if self.level.location_kind == 3
             && u16::from(self.level.number) == crate::header_word(&self.level, 19).wrapping_sub(1)
         {
             let q = &self.made.quest_places;
             let (id, province) = (self.location.id & 0x1F, self.location.province);
             if (province == q[1] && id == q[0]) || (province == q[3] && id == q[2]) {
-                unported("a main quest dungeon's last level: its piece of the staff (ACD.EXE+23851)");
+                self.artifact_chest_put();
             }
         }
         // +1B8EC: input_flags and player_flags & FBFFh; a job's dungeon's last level, its monster or person
@@ -3051,9 +3052,10 @@ impl Arena {
                 return;
             }
         } else {
-            let mut pile = None;
+            let (mut pile, mut chest) = (None, None);
             let npc = Picking {
                 pile: &mut pile,
+                chest: &mut chest,
                 view: &mut self.view,
                 picked: &mut self.picked,
                 player: &mut self.player,
@@ -3065,6 +3067,9 @@ impl Arena {
                 movement: &mut self.movement,
             }
             .act_on_pick(tick);
+            if let Some(cell) = chest {
+                self.chest_clicked(tick, cell);
+            }
             // +29B1C: a pile's list stops the pass there.
             if let Some((kind, cell)) = pile
                 && self.pile_clicked(kind, cell, tick)

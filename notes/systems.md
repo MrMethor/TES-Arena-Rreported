@@ -1743,6 +1743,20 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `artifactagainpaid` (2000 gold by an edit: YES, the deal's five pages, the Hole of Skouhath marked) match whole;
   with the quirk fixed `artifactagain` differs at tick 14 in the seed.
 - Every keeper's counter (`+19EB5`) sets DS:0FE6's bit 0, the contact's (quirk `store_counter_marks_contact`).
+- The map's dungeon (DS:0FE2, DS:0FE3): reached by the world map as a lair is (`artifactmap`: from the contact's
+  tavern by edits before its door, out, Shift M, Summurset Isle's region, the Hole of Skouhoth at (176, 128),
+  Travel), its 4 levels made (`+23814`), each level's way down 1C1Ch (`artifactmapdown`: by edits a cell south of
+  each, Up held). On the last level `+237D0` (in `location_type` 3, the level the header's +19 less one, the
+  location the map's or the artifact's) runs `+23851`: the targets' last taken (DS:C765 less one, DS:C6E5's word),
+  the INF's eighth flat kind (DS:C93B, a chest's) put on its cell as 80xxh, and DS:0FEE (the price before) the cell's
+  byte place (y × 256 + x × 2). A chest clicked (`+299D5`) asks `+23873` first: in `location_type` 3 with its place
+  DS:0FEE's, DS:102C's font made current; in the map's dungeon the chest's word 0 (`+239E5`), `+1EA80` (1F4h's text
+  in a message box: "You have found the map that leads to %art, somewhere in the province of %apr..."; "%adn" (on
+  DS:0FDE turned left 4 a word & 7 of 3276:730F's, " of ", a race 9 name on it turned right 4) named in DS:0FE5's
+  province, DS:0FE4 its number, marked; 1F7h's entry in the logbook), DS:0FE3 FFh; in the artifact's dungeon the
+  artifact (`+238CB`: not ported yet). `artifactmapchest` (by edits a cell south of the chest at (47, 16)) matches
+  whole, the logbook and CITYDATA too. Open: `artifactmapdown` tick 3's frame, 5 pixels of the floor's background
+  (`+0DEA8`, the liquid's picture) at x 319 after the edit to level 0's way down.
 
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
 

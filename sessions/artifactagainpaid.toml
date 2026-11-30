@@ -1,6 +1,6 @@
 description = "The artifact's contact met again and paid: the deal, the map's dungeon named and marked (roadmap phase 10)"
 inputs = "artifactagainpaid.inputs"
-seconds = 731.0
+seconds = 732.5
 
 [from]
 session = "artifactagain"
@@ -8,12 +8,12 @@ tick = 20
 cycle = 5659596844
 
 [trace]
-hash = "8e2efd759cd5cb7169ebf540dc96c59c4a28c96eca0615064a946531059c7ce1"
-run = "e234fb511ac10544aba44b5a377307fcee8a30337e9f537742b348edf8d4b514"
-ticks = 24
+hash = "f8a859a35f0e435134717c27fdee4594a261c070f51468831c0849c4503109ab"
+run = "c44394c39d90f7e2983e0bc96915cf4e6b4c492493fb547804b9a7972d4f50c9"
+ticks = 35
 clockwork = "0.1.0"
-memory = "edc852b44b6a71c4ce442455712d1e574765671bd1674c96b4b0be4c662c338e"
-identity = "005a7041ec4b662d011937ec319c6a08ac0b8f28a5582b15d96e03333b7c249d"
+memory = "b9383af02efe11cc41d0ae9e88a2319089ba23b47fe0f8215d0882b868c39d9c"
+identity = "e5cdefe22fffe5e9ae05e114eb6dad9a9a292e67ea26943316e3e370ff227d5c"
 
 [[edit]]
 tick = 2

@@ -1,0 +1,6 @@
+# From artifactmapdown's end (the Hole of Skouhoth's last level, the map's chest at (47, 16), DS:0FEE 105Eh), by edits
+# a cell south of it facing it: the chest clicked (+299D5: +23873, its cell DS:0FEE's in the map's dungeon: the chest
+# taken off, +1EA80: the map found). Roadmap phase 10.
+784000:{mouse 320 112 0}
+784500:{click 320 112}
+787000:{click 320 100}
