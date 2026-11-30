@@ -1,9 +1,0 @@
-{
-  "item": "jobs.record",
-  "question": "what DS:0F72 holds from power-on",
-  "route": "watch who writes it before cell's tick 2 and start the port so",
-  "other": "the image's 0DCAh kept",
-  "budget": 6,
-  "taken": 4591,
-  "t": 1796007575
-}

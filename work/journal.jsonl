@@ -4639,3 +4639,5 @@
 {"t":1796009093,"cmd":"suspects","args":["capture"],"ok":true}
 {"t":1796009093,"cmd":"standalone","ok":true}
 {"t":1796009295,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796017018,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match"}
+{"t":1796017033,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"jobs.record","end":"jobs.record: 51 commands over 2 h 37 min (compare 18, code 0, sources 0, files 0, runs 15); bugs of the original met: none"}
