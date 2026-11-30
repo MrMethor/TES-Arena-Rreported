@@ -4995,3 +4995,38 @@
 {"t":1796054918,"cmd":"show","args":["--asm","ACD.EXE+1EB31"],"ok":true}
 {"t":1796054918,"cmd":"show","args":["--asm","ACD.EXE+177F1"],"ok":true}
 {"t":1796056275,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 86d4468 started 1796054904"}
+{"t":1796056341,"cmd":"work","args":["take","screen","--question","why does the floor's background (+0DEA8, the liquid's picture) differ at x 319 in artifactmapdown's tick 3, after an edit moved the player to level 0's way down?","--route","the liquid seen (liquid_seen, DS:CB5B) and the page drawn in the original's pass against the port's: rrc watch of DS:CB5B and DS:D813 over ticks 2 and 3","--other","the walk's cells near the right edge (+0DC67's last column) and which pixels the floor's rows leave unset there"],"ok":true,"sourced":4}
+{"t":1796056345,"cmd":"watch","args":["artifactmapdown","liquid_seen","--tick","2","--ticks","2"],"ok":true}
+{"t":1796056345,"cmd":"watch","args":["artifactmapdown","water_frame","--tick","2","--ticks","2"],"ok":true}
+{"t":1796056345,"cmd":"peek","args":["artifactmapdown","--tick","1","liquid_seen","water_frame"],"ok":true}
+{"t":1796056345,"cmd":"peek","args":["artifactmapdown","--tick","2","liquid_seen","water_frame"],"ok":true}
+{"t":1796056370,"cmd":"peek","args":["artifactmapdown","--tick","1","bob_height"],"ok":true}
+{"t":1796056370,"cmd":"peek","args":["artifactmapdown","--tick","2","bob_height"],"ok":true}
+{"t":1796056370,"cmd":"peek","args":["artifactmapdown","--tick","3","bob_height"],"ok":true}
+{"t":1796056370,"cmd":"peek","args":["artifactmapdown","--tick","4","bob_height"],"ok":true}
+{"t":1796056371,"cmd":"watch","args":["artifactmapdown","bob_height","--tick","3","--ticks","1"],"ok":true}
+{"t":1796056392,"cmd":"peek","args":["artifactmapdown","--tick","1","ACD.EXE+48700","--len","2"],"ok":true}
+{"t":1796056408,"cmd":"peek","args":["artifactmapdown","--tick","1","ACD.EXE+482F2","--len","1"],"ok":true}
+{"t":1796056421,"cmd":"peek","args":["artifactmapdown","--tick","3","EMS#1+488BF","--len","6"],"ok":true}
+{"t":1796056421,"cmd":"peek","args":["artifactmapdown","--tick","3","EMS#1+489FF","--len","1"],"ok":true}
+{"t":1796056425,"cmd":"peek","args":["artifactmapdown","--tick","3","EMS#1+48ABF","--len","1"],"ok":true}
+{"t":1796056426,"cmd":"peek","args":["artifactmapdown","--tick","3","EMS#1+48BFF","--len","1"],"ok":true}
+{"t":1796056426,"cmd":"peek","args":["artifactmapdown","--tick","3","EMS#1+48D3F","--len","1"],"ok":true}
+{"t":1796056426,"cmd":"peek","args":["artifactmapdown","--tick","3","EMS#1+48E7F","--len","1"],"ok":true}
+{"t":1796056427,"cmd":"peek","args":["artifactmapdown","--tick","3","EMS#1+48FBF","--len","1"],"ok":true}
+{"t":1796056461,"cmd":"data","args":["ACD.EXE+48700","liquid_file","--size","2","--type","u16"],"ok":true}
+{"t":1796056461,"cmd":"data","args":["ACD.EXE+482F2","liquid_context","--size","1","--type","u8"],"ok":true}
+{"t":1796056461,"cmd":"data","args":["EMS#1+40000","liquid_pages_memory","--size","196608","--type","u8[196608]"],"ok":true}
+{"t":1796056464,"cmd":"data","ok":false}
+{"t":1796056470,"cmd":"data","args":["ACD.EXE+48700","liquid_file","--size","2","--type","u16","--confidence","0.9","--evidence","DS:CD00: the liquid animation's file +0DFDB read last (DS:BA17 waterani.rci, DS:BA24 lavaani.rci), FFFFh none named: +0DFDB reads unless it names the one asked; +002F2 sets FFFFh before reading the water again; artifactmapdown tick 1: BA17h"],"ok":true}
+{"t":1796056470,"cmd":"data","args":["ACD.EXE+482F2","liquid_context","--size","1","--type","u8","--confidence","0.9","--evidence","DS:C8F2: the EMS context of the liquid animation's first two frames (+0DEA8 maps it plus the frame / 2, +05C8A), negative without the pages; artifactmapdown tick 1: 4"],"ok":true}
+{"t":1796056470,"cmd":"data","args":["EMS#1+40000","liquid_pages_memory","--size","196608","--type","u8[196608]","--confidence","0.9","--evidence","EMS handle 1's pages 10h-1Bh, contexts 4 to 6 (liquid_context): the liquid's 5 frames as +0DFDB read them and +002F2 recoloured the water, a frame at (k / 2) x 10000h + (k & 1) x 7D00h; artifactmapdown tick 3: +0DEA8 copied (319, 83) from EMS#1+48ABF (6Fh)"],"ok":true}
+{"t":1796056515,"cmd":"record","args":["artifactmapdown"],"ok":true}
+{"t":1796056558,"cmd":"compare","args":["artifactmapdown","--transplant","1"],"ok":false,"session":"artifactmapdown","end":"tick 18: the screen"}
+{"t":1796056566,"cmd":"watch","args":["artifactmapdown","liquid_file","--tick","2","--ticks","17"],"ok":true}
+{"t":1796056566,"cmd":"watch","args":["artifactmapdown","liquid_pages_memory","--tick","17","--ticks","2","--limit","5"],"ok":false}
+{"t":1796056653,"cmd":"compare","args":["artifactmapdown","--transplant","1"],"ok":true,"session":"artifactmapdown","end":"match"}
+{"t":1796056730,"cmd":"compare","args":["artifactmapdown","--transplant","1"],"ok":true,"session":"artifactmapdown","end":"match"}
+{"t":1796056799,"cmd":"compare","args":["artifactmapdown","--transplant","1"],"ok":true,"session":"artifactmapdown","end":"match"}
+{"t":1796056803,"cmd":"standalone","ok":true}
+{"t":1796056807,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"screen","end":"screen: 33 commands over 8 min (compare 4, code 0, sources 0, files 0, runs 20); bugs of the original met: none"}

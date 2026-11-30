@@ -4003,6 +4003,10 @@ struct Screen {
     /// (`water_frame`, 0 to 4).
     animations: [Option<Vec<u8>>; 2],
     water_frame: u8,
+    /// The liquid's pages as the original held them at a transplant (`liquid_pages`, with `liquid_context` 4), and
+    /// the scene's pages then (`liquid_file`, the step not known): the frames come from them while the scene's pages
+    /// stay as they were (their recolouring by a light step outdoors isn't to be known at a transplant).
+    liquid_given: Option<(LiquidPages, Vec<u8>)>,
     /// The sky's rows outdoors (`+22C81`: dither.img before noon, dither2.img after; 100 rows of 8 bytes), read when
     /// first shown; and the one DS:CD04's segment holds (the last DS:3C89 named).
     dithers: [Option<Vec<u8>>; 2],
@@ -4134,6 +4138,13 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.water_frame = own["water_frame"]
             .as_u64()
             .ok_or("water_frame: not a number")? as u8;
+        // Null where the original's EMS isn't the liquid's (another context than the one the item names).
+        self.liquid_given = match (bytes(&own["liquid_pages"]), own["liquid_file"].as_u64()) {
+            (Some(pages), Some(read)) if own["liquid_context"].as_u64() == Some(4) => {
+                Some((LiquidPages { read: read as u16, step: None }, pages))
+            }
+            _ => None,
+        };
         self.text_blink = own["text_blink"]
             .as_u64()
             .ok_or("text_blink: not a number")? as u16;
@@ -4439,6 +4450,11 @@ impl Screen {
         let dark = scene.sight.dark.first().copied().unwrap_or(0);
         let world = scene.view_world.unwrap_or(scene.flags.world);
         let recoloured: Vec<u8>;
+        // The pages given at a transplant, while the scene's have stayed as they were then: one read or recoloured
+        // since, even undrawn, holds the file's frames.
+        if self.liquid_given.as_ref().is_some_and(|(then, _)| *then != scene.liquid_pages) {
+            self.liquid_given = None;
+        }
         let background = if liquid == 0 {
             planes::Background::Dark
         } else if (program.bytes(WATER_PAGE, 1)[0] as i8) < 0 {
@@ -4447,6 +4463,11 @@ impl Screen {
             // +0DEA8: the next of the animation's 5 frames, as the pages hold it: the file `+0DFDB` read last, the
             // water's recoloured by `+002F2` at a light step.
             self.water_frame = (self.water_frame + 1) % 5;
+            let given = self.liquid_given.as_ref().map(|(_, pages)| {
+                let k = usize::from(self.water_frame);
+                let at = (k / 2) * 0x10000 + (k & 1) * 0x7D00;
+                pages.get(at..at + textures::FRAME).unwrap_or(&[])
+            });
             let water = match scene.liquid_pages.read {
                 WATER_FILE => true,
                 LAVA_FILE => false,
@@ -4457,6 +4478,7 @@ impl Screen {
             let at = usize::from(self.water_frame) * textures::FRAME;
             let frame = animation.get(at..).unwrap_or(&[]);
             match scene.liquid_pages.step {
+                _ if given.is_some() => planes::Background::Picture(given.unwrap_or(&[])),
                 Some(step) => {
                     let lights = &textures.sprite_lights;
                     recoloured = frame

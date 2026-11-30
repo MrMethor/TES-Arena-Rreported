@@ -2301,6 +2301,12 @@
       "type": "u16"
     },
     {
+      "field": "liquid_pages.read",
+      "offset": 296704,
+      "size": 2,
+      "type": "u16"
+    },
+    {
       "field": "clip",
       "offset": 287508,
       "size": 8,

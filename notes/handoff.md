@@ -244,7 +244,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `contact_gives_up_twice`); the map's dungeon reached, walked down and its chest opened (`artifactmap`,
   `artifactmapdown`, `artifactmapchest`: the artifact's dungeon named and marked in Morrowind) (196 in the scope).
   Next: the artifact's dungeon (DS:0FE5 and DS:0FE4: `+238CB`, the artifact given, `+1EC56` with 8Eh, 1FAh's text,
-  `+12974`; else `+177F1` and `+1EAD8`); and `artifactmapdown`'s tick 3 frame (the floor's background at x 319).
+  `+12974`; else `+177F1` and `+1EAD8`: the artifact made, `+1EB31`, and given).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).

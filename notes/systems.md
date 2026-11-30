@@ -1755,8 +1755,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:0FDE turned left 4 a word & 7 of 3276:730F's, " of ", a race 9 name on it turned right 4) named in DS:0FE5's
   province, DS:0FE4 its number, marked; 1F7h's entry in the logbook), DS:0FE3 FFh; in the artifact's dungeon the
   artifact (`+238CB`: not ported yet). `artifactmapchest` (by edits a cell south of the chest at (47, 16)) matches
-  whole, the logbook and CITYDATA too. Open: `artifactmapdown` tick 3's frame, 5 pixels of the floor's background
-  (`+0DEA8`, the liquid's picture) at x 319 after the edit to level 0's way down.
+  whole, the logbook and CITYDATA too.
+- The liquid's pages at a transplant: `+0DEA8` copies the floor's background from the liquid's frames in EMS (contexts
+  `liquid_context` (4) to its + 2: a frame at (k / 2) × 10000h + (k & 1) × 7D00h), as `+0DFDB` read them (DS:CD00
+  `liquid_file` names the file they hold: +0DFDB reads only another) and `+002F2` recoloured the water at a light step
+  outdoors, which nothing keeps. In a dungeon entered from a town they still hold the town's recoloured water, so a
+  transplant gives the port the pages as they are (`[[present]] liquid_pages`, `liquid_pages_memory` EMS#1+40000) and
+  carries the file (`liquid_pages.read`); the port draws from them until its own pages change (a read or a
+  recolouring). `artifactmapdown`'s tick 3 had shown it: 5 pixels of the background at x 319.
 
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
 

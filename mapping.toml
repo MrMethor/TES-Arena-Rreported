@@ -622,6 +622,12 @@ at = "collision_grid"
 note = "collide's scratch: rebuilt for every position tested"
 
 [[carry]]
+field = "liquid_pages.read"
+at = "liquid_file"
+type = "u16"
+note = "the liquid animation's file the pages hold (DS:CD00): +0DFDB reads only another; carried, the port's own LiquidPages follows it from there"
+
+[[carry]]
 field = "clip"
 at = "clip_rect"
 type = "u16[4]"
@@ -859,6 +865,20 @@ field = "horizon_pictures"
 at = "horizon_pictures"
 type = "u8[65536]"
 note = "the horizon's pictures as the original holds them in EMS (context horizon_context), which the port can't make again at a transplant made for another place or day"
+
+[[present]]
+field = "liquid_pages"
+at = "liquid_pages_memory"
+type = "u8[196608]"
+note = "the liquid's frames as the original's EMS holds them (contexts liquid_context to its + 2), recoloured outdoors at a light step the port can't know at a transplant"
+
+[[present]]
+field = "liquid_context"
+at = "liquid_context"
+
+[[present]]
+field = "liquid_file"
+at = "liquid_file"
 
 [[present]]
 field = "horizon_cloud_places"
