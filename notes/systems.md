@@ -1706,8 +1706,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   spell no longer passes over the player; then blood 19h on it (`+027E5`). The port applies it after the creatures'
   turns (`Arena::self_casts_applied`).
 - Sessions `capturelair`, `capturelast` and `capture` (from `capturelast`'s tick 13, the arrival: its creature woken
-  there kills a 29; the Nightblade's health 1 by an edit) match whole; `capture` notes a shield's or a magic item's
-  armour (`+18E1A`, `+19498`), not ported.
+  there kills a 29; the Nightblade's health 1 by an edit) match whole.
+- A place's armour (`+1945C`, the hit's defender): the first armour worn of the place's class; the first shield worn
+  (`+18DE4`: of the first as many slots as items are present, classes 7 to 10 in turn) where its class's table
+  (DS:5DC5's pointers: 7 bytes apart, a byte a place, negative where it covers; the places drawn go to 6) says so
+  (`+18E1A`); the magic (`+19498`): for classes 0 to 3 the first worn of category 2 with bits 4 and 5 of +0Eh 2, of a
+  kind below 80h; 15 for a ring 85h worn, and the +4 of 8Ah, 8Bh, 8Ch worn. Each its +4.
 
 ## The palace (2026-11-22; roadmap phases 3 and 10, `src/places.rs`, `src/store.rs`)
 

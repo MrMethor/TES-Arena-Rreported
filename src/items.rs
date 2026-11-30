@@ -17,6 +17,8 @@ const CLASS_SHIELDS: u32 = 0x363D1;
 const CLASS_ARMOUR: u32 = 0x36404;
 /// Segment 3276's base, for the lists' offsets.
 const SEGMENT_3276: u32 = 0x32760;
+/// The data segment, in the image.
+const DS: u32 = 0x3BA00;
 /// An item's class by its kind's low 7 bits (DS:36DD, signed: below 0 none), for kinds from 80h.
 const ITEM_CLASSES: u32 = 0x3F0DD;
 /// A class's magic (3276:6150, by class & 1Fh: 0 none, 2 twice the intelligence's).
@@ -360,24 +362,63 @@ impl Arena {
     }
 }
 
-/// `+1945C`: the armour at a place of the body (`place`, 0 to 7): the +4 of the armour worn there (present and worn,
-/// category 0, its class the place: `+18D9A`); a shield's share (`+18E1A`) and the rings' and magic items' (category
-/// 2, `+19498`) aren't ported, and noted where one is worn.
+/// `+1945C`: the armour at a place of the body (`place`, 0 to 6): the +4 of the first armour worn there (`+18D9A`:
+/// present and worn, category 0, its class the place); the +4 of the first shield worn (`+18DE4`: of the first as
+/// many slots as items are present, classes 7 to 10 in turn) where its class's table (DS:5DC5's pointers, a byte a
+/// place) has the place's byte negative (`+18E1A`); and the magic's (`+19498`).
 pub fn place_armour(r: &Creature, place: u16) -> i16 {
     let worn = |i: &&Item| i.flags & 0xC0 == 0xC0;
-    if r.items.iter().filter(worn).any(|i| {
-        (category(i) == 0 && item_class(i.kind).is_some_and(shield))
-            || category(i) == 2
-            || matches!(i.kind, 0x85 | 0x8A..=0x8C)
-    }) {
-        unported("a shield's or a magic item's armour (ACD.EXE+18E1A, +19498)");
-    }
-    r.items
+    let armour = r
+        .items
         .iter()
         .filter(worn)
         .find(|i| category(i) == 0 && item_class(i.kind) == Some(place))
-        .map_or(0, |i| i16::from(i.low as i8))
+        .map_or(0, |i| i16::from(i.low as i8));
+    let present = r.items.iter().filter(|i| i.flags & 0x40 != 0).count();
+    let held = &r.items[..present.min(r.items.len())];
+    let shield = (7..=10u16).find_map(|class| {
+        held.iter().filter(worn).find(|i| category(i) == 0 && item_class(i.kind) == Some(class))
+    });
+    let shield = shield.map_or(0, |i| {
+        let class = item_class(i.kind).unwrap_or(7);
+        let program = rrc_runtime::original::program();
+        let table = u32::from(program.u16s(DS + SHIELD_TABLES + 2 * u32::from(class - 7), 1)[0]);
+        let covers = (program.bytes(DS + table + u32::from(place), 1)[0] as i8) < 0;
+        if covers { i16::from(i.low as i8) } else { 0 }
+    });
+    armour.wrapping_add(shield).wrapping_add(magic_armour(r))
 }
+
+/// `+19498`: for the classes 0 to 3, the first worn item of category 2, that class and its bits 4 and 5 2
+/// (`+194C9`), of a kind below 80h: its +4; then (`+194F1`) 15 with a ring 85h worn, and the +4 of each of 8Ah, 8Bh
+/// and 8Ch worn (`+195AD`: the first of the kind worn).
+fn magic_armour(r: &Creature) -> i16 {
+    let worn = |i: &&Item| i.flags & 0xC0 == 0xC0;
+    let mut sum = 0i16;
+    for class in 0..4u16 {
+        let found = r
+            .items
+            .iter()
+            .filter(worn)
+            .find(|i| category(i) == 2 && item_class(i.kind) == Some(class) && (i.flags & 0x30) >> 4 == 2);
+        if let Some(i) = found
+            && i.kind < 0x80
+        {
+            sum = sum.wrapping_add(i16::from(i.low as i8));
+        }
+    }
+    let worn_kind = |kind: u8| r.items.iter().find(|i| i.flags & 0x80 != 0 && i.kind == kind);
+    let mut rings: i16 = if worn_kind(0x85).is_some() { 0x0F } else { 0 };
+    for kind in 0x8A..=0x8C {
+        if let Some(i) = worn_kind(kind) {
+            rings = rings.wrapping_add(i16::from(i.low as i8));
+        }
+    }
+    sum.wrapping_add(rings)
+}
+
+/// DS:5DC5: the shields' tables of the places they cover, a pointer a class (7 to 10).
+const SHIELD_TABLES: u32 = 0x5DC5;
 
 /// `+17447`: `v` × 100 / 256, rounded away from zero from half.
 pub(crate) fn percent(v: i16) -> i16 {

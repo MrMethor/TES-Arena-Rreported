@@ -4638,3 +4638,4 @@
 {"t":1796009066,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
 {"t":1796009093,"cmd":"suspects","args":["capture"],"ok":true}
 {"t":1796009093,"cmd":"standalone","ok":true}
+{"t":1796009295,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}

@@ -178,7 +178,7 @@ impl Arena {
             .map
             .as_deref()
             .and_then(|m| m.get(usize::from(self.player.cell >> 1))) .copied() .unwrap_or_else(|| {
- crate::unported("the player's cell past the map: the original reads on in its segment (the encounters')");
+ unported("the player's cell past the map: the original reads on in its segment (the encounters')");
  0
  });
         let [lo, hi] = word.to_le_bytes();
