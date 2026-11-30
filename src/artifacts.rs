@@ -101,6 +101,14 @@ impl Arena {
         true
     }
 
+    /// `+1E937`: the errand's days left: DS:0FED less the days (1440 minutes) since DS:0FE9, a word, signed.
+    pub(crate) fn artifact_days_left(&self) -> i16 {
+        let at = |i: usize| self.saved.engine_byte(TOLD_AT + i);
+        let told = u32::from_le_bytes([at(0), at(1), at(2), at(3)]);
+        let days = self.clock.minutes.wrapping_sub(told) / 0x5A0;
+        (u16::from(self.saved.engine_byte(DRAW))).wrapping_sub(days as u16) as i16
+    }
+
     /// `+1E7BF`: up to 50 draws below 16 for an artifact not found yet (DS:0FE7's bit clear), after 50 found ones the
     /// bits cleared and one more; each not found one's item made (`+195C3`: of a kind from 89h, or one the class can
     /// use), else drawn again within the 50. DS:0FDD it, its bit set; none after the 50.
@@ -146,5 +154,197 @@ impl Arena {
         item[6] = 1;
         let class = self.player.record.class & 0x1F;
         crate::wake::usable(&item, class, (&self.spells.general, &self.spells.own))
+    }
+}
+
+/// "...More" (DS:4B1B), between a text's pages in the bar.
+const MORE: u32 = DS + 0x4B1B;
+
+impl Arena {
+    /// `+1E817` at a tavern's set-up (`+1D958`): unless `player_state` & 4000h, DS:0FE6 & 4, DS:0FE6 without 2, or the
+    /// door (DS:0FD2, its low byte halved) not the contact's tavern's (DS:0FDE): DS:0AB2 FFh, nothing. Else DS:0AB2 0;
+    /// no days left (`+1E937`), the errand over (DS:0FE6 & F1h), DS:0AB2 FFh; else (`+1E898`) with DS:0FE6 & 1
+    /// `+1E959` (not ported), else the contact's haggle (`+19960` with DH 5, or 6 with DS:0FE6 & 8: its price DS:0FEE,
+    /// margins 1Eh and 28h, the player's mood). True while it waits.
+    pub(crate) fn contact_met(&mut self, tick: &Tick) -> bool {
+        let flags = self.saved.engine_byte(FLAGS);
+        let door = (self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1);
+        let contact = u16::from_le_bytes([self.saved.engine_byte(CONTACT), self.saved.engine_byte(CONTACT + 1)]);
+        if self.player.state & 0x4000 != 0 || flags & 4 != 0 || flags & 2 == 0 || door != contact {
+            self.saved.set_engine_byte(NAMES, 0xFF);
+            return false;
+        }
+        self.saved.set_engine_byte(NAMES, 0);
+        if self.artifact_days_left() <= 0 {
+            // +1E860: the errand over.
+            self.saved.set_engine_byte(FLAGS, flags & 0xF1);
+            self.saved.set_engine_byte(NAMES, 0xFF);
+            return false;
+        }
+        if flags & 1 != 0 {
+            crate::unported("an artifact's contact met after a keeper countered (ACD.EXE+1E959)");
+            self.saved.set_engine_byte(FLAGS, flags | 8);
+            self.saved.set_engine_byte(NAMES, 0xFF);
+            return false;
+        }
+        let kind = if flags & 8 != 0 { 6 } else { 5 };
+        let price = u16::from_le_bytes([self.saved.engine_byte(PRICE), self.saved.engine_byte(PRICE + 1)]);
+        let mood = self.mood();
+        if let Some(t) = &mut self.tavern {
+            t.haggle = Some(crate::haggle::Haggle::new(kind, u32::from(price), [0x1E, 0x28], mood));
+        }
+        // +199B5: `negotbut.img`; +19EC1: with a price of 1 `yesno.img` over it; the text of situation 0 (`+19D3D`).
+        self.row_picture(0x1322);
+        if price == 1 {
+            self.row_picture(0x132F);
+        }
+        let text = self.contact_text(tick, kind, 0);
+        self.bar_paged(tick, &text, crate::tavern::Wait::ContactOffer)
+    }
+
+    /// `+19D3D` for the haggle's kinds 5 and 6 (`artfact1.dat`, `artfact2.dat`): the artifact (DS:0FDD) × 15 + 3 ×
+    /// `situation` + a draw below 3 (but for situation 1), its codes filled (`+2DA2A`), its line feeds and returns
+    /// spaces, broken into lines of 60 (`+1633F`).
+    pub(crate) fn contact_text(&mut self, tick: &Tick, kind: u8, situation: u8) -> Vec<u8> {
+        let artifact = u16::from(self.saved.engine_byte(ARTIFACT));
+        let draw = if situation == 1 { 0 } else { self.random.range(0, 3) };
+        let n = artifact * 15 + 3 * u16::from(situation) + draw;
+        let file = if kind == 6 { "ARTFACT2.DAT" } else { "ARTFACT1.DAT" };
+        let raw = match crate::texts::game_file(file) {
+            Ok(bytes) => bytes.split(|&b| b == 0).nth(usize::from(n)).map(<[u8]>::to_vec).unwrap_or_default(),
+            Err(e) => {
+                crate::unported(&format!("the artifact's contact's texts: {e}"));
+                Vec::new()
+            }
+        };
+        let mut text = self.codes_filled(tick, &raw, &crate::codes::Codes::default());
+        for b in &mut text {
+            if matches!(*b, 0x0A | 0x0D) {
+                *b = b' ';
+            }
+        }
+        crate::cinematic::break_lines(&mut text, 60);
+        text
+    }
+
+    /// `+167C8` with DS:13D3 1: `text`'s lines (`+16794`, 3 a page) into the bar a page at a time (`+178CC` keeps it;
+    /// the lines at x 20h, y 91h + 9n in C0h, DS:102E's font): but on the last, "...More" (DS:4B1B, at 11Dh, A9h in
+    /// 4Bh), the copy and a click (`page_wait`), the bar back (`+17900`); on the last its row (`+17941`) and `after`.
+    /// True while it waits.
+    pub(crate) fn bar_paged(&mut self, tick: &Tick, text: &[u8], after: crate::tavern::Wait) -> bool {
+        let lines: Vec<Vec<u8>> = text.split(|&b| b == 0x0A).map(<[u8]>::to_vec).collect();
+        let pages: Vec<Vec<Vec<u8>>> = lines.chunks(3).map(<[Vec<u8>]>::to_vec).collect();
+        if let Some(t) = &mut self.tavern {
+            t.pages = pages;
+            t.after_pages = after;
+        }
+        self.page_shown(tick)
+    }
+
+    /// The next of the bar's pages shown, and its wait. True while it waits.
+    fn page_shown(&mut self, tick: &Tick) -> bool {
+        let Some(t) = &mut self.tavern else { return false };
+        if t.pages.is_empty() {
+            return false;
+        }
+        let page = t.pages.remove(0);
+        let last = t.pages.is_empty();
+        let after = t.after_pages;
+        let texts = page.into_iter().enumerate().map(|(i, l)| (0x20, 0x91 + 9 * i as u16, l)).collect();
+        self.drawn.extend([
+            crate::drawn::Drawn::BarKept,
+            crate::drawn::Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts },
+        ]);
+        if last {
+            if after == crate::tavern::Wait::ContactLeft {
+                // +16879 (DS:13D3 0): the buttons let go (+17761), a click (+1687F: update_mouse, the pointer, the
+                // copy, until a button), the bar back (+17900).
+                self.drawn.push(crate::drawn::Drawn::Copied);
+                self.buttons_let_go(tick);
+                loop {
+                    self.mouse.update(&mut self.movement.buttons, tick);
+                    self.pointer_kept();
+                    if self.movement.buttons != 0 {
+                        break;
+                    }
+                    if tick.inputs.read_out("ACD.EXE+09017") {
+                        crate::unported("a text's last page's click read out (ACD.EXE+1687F; live: taken as clicked)");
+                        break;
+                    }
+                }
+                self.bar_back_let_go(tick);
+                return self.contact_left(tick);
+            }
+            self.row_opened(tick);
+            if let Some(t) = &mut self.tavern {
+                t.wait = after;
+            }
+            return !self.tavern_poll(tick, after, true);
+        }
+        let more = crate::to_nul(rrc_runtime::original::program().bytes(MORE, 0x10)).to_vec();
+        self.drawn.extend([
+            crate::drawn::Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0x4B, texts: vec![(0x11D, 0xA9, more)] },
+            crate::drawn::Drawn::Copied,
+        ]);
+        if let Some(t) = &mut self.tavern {
+            t.wait = crate::tavern::Wait::Page;
+        }
+        !self.tavern_poll(tick, crate::tavern::Wait::Page, true)
+    }
+
+    /// A round of a page's wait (`+16837`): update_mouse, the pointer into the buffer and the copy; whether a button
+    /// is down (DS:AFF9).
+    pub(crate) fn page_poll(&mut self, tick: &Tick) -> bool {
+        self.mouse.update(&mut self.movement.buttons, tick);
+        self.pointer_kept();
+        self.movement.buttons != 0
+    }
+
+    /// A page clicked on: the bar back (`+17900`), the next page. True while it waits.
+    pub(crate) fn page_next(&mut self, tick: &Tick) -> bool {
+        self.bar_back_let_go(tick);
+        self.page_shown(tick)
+    }
+
+    /// The contact's offer answered (`+19EC1`'s row, the bar back, `+17900`): REJECT (`+19BFB`), whether he countered
+    /// kept (`+19D24`), his farewell (`+19F16`: situation 3's text, DS:9288 3Ch, its last page a click, `negotbut.img`
+    /// again), then `+1E875`. ACCEPT and COUNTER aren't ported. True while it waits.
+    pub(crate) fn contact_offer_answered(&mut self, tick: &Tick, button: u16) -> bool {
+        self.bar_back_let_go(tick);
+        let kind = self.tavern.as_ref().and_then(|t| t.haggle.as_ref()).map_or(5, |h| h.kind);
+        if button != 2 {
+            crate::unported(&format!("the artifact's contact's offer taken or countered ({button}: ACD.EXE+19C89, +19A29)"));
+            self.saved.set_engine_byte(NAMES, 0xFF);
+            return self.tavern_jobs(tick);
+        }
+        self.contact_countered_kept();
+        let text = self.contact_text(tick, kind, 3);
+        self.bar_paged(tick, &text, crate::tavern::Wait::ContactLeft)
+    }
+
+    /// `+19D24`: with counters made (DS:65A2), DS:0FE6 | 1 and the price now (DS:65A3) his (DS:0FEE); else DS:0FE6 & FEh.
+    fn contact_countered_kept(&mut self) {
+        let Some(h) = self.tavern.as_ref().and_then(|t| t.haggle.clone()) else { return };
+        let flags = self.saved.engine_byte(FLAGS);
+        if h.round != 0 {
+            self.saved.set_engine_byte(FLAGS, flags | 1);
+            self.saved.set_engine_byte(PRICE, h.price as u8);
+            self.saved.set_engine_byte(PRICE + 1, (h.price >> 8) as u8);
+        } else {
+            self.saved.set_engine_byte(FLAGS, flags & 0xFE);
+        }
+    }
+
+    /// The contact's haggle left (`+19F86`: `negotbut.img` again; `+1E875`: DS:0FE6 | 8, DS:0AB2 FFh), then the
+    /// tavern's jobs. True while it waits.
+    fn contact_left(&mut self, tick: &Tick) -> bool {
+        self.row_picture(0x1322);
+        let flags = self.saved.engine_byte(FLAGS);
+        self.saved.set_engine_byte(FLAGS, flags | 8);
+        self.saved.set_engine_byte(NAMES, 0xFF);
+        if let Some(t) = &mut self.tavern {
+            t.haggle = None;
+        }
+        self.tavern_jobs(tick)
     }
 }

@@ -12,7 +12,7 @@ run = "bc02a73d5ce3cfd4de31dc193b01e2f4c53f00cc4583598afb69d1fd8a077601"
 
 [[ran]]
 session = "artifactcontact"
-run = "09ccd729fd39a9f8b971202f6ed0545f8201c7bb6c64a150b0c8fd31f4ab10a2"
+run = "01d0762e03caf151c42cd4e0a7e5b54b5bacb05229312766b683a6df2f380846"
 
 [[ran]]
 session = "artifactrumor"
@@ -6748,6 +6748,7 @@ sessions = [
     "escortdone",
     "tavernkept",
     "artifactrumor",
+    "artifactcontact",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -7293,6 +7294,7 @@ sessions = [
     "tavernkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcontact",
     "artifactcontact",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
@@ -11212,6 +11214,22 @@ provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+2DB69"
+kind = "past"
+what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 312"
+sessions = ["artifactcontact"]
+verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+2DB71"
+kind = "past"
+what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 312"
+sessions = ["artifactcontact"]
+verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"
+provenance = "agent"
+
+[[suspect]]
+at = "ACD.EXE+2DB7C"
 kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 312"
 sessions = ["artifactcontact"]

@@ -220,8 +220,12 @@ impl Arena {
         if matches!(h.kind, 5 | 6) {
             unported("a haggle of kind 5 or 6's counter (ACD.EXE+19BDA: DS:0FEE its price)");
         }
-        let flags = self.saved.engine_byte(HAGGLED) | 1;
-        self.saved.set_engine_byte(HAGGLED, flags);
+        // +19EB5: DS:0FE6 | 1 at every counter, the artifact contact's bit (quirk `store_counter_marks_contact`; fixed,
+        // the contact's haggle's alone).
+        if rrc_runtime::keeps("store_counter_marks_contact") || matches!(h.kind, 5 | 6) {
+            let flags = self.saved.engine_byte(HAGGLED) | 1;
+            self.saved.set_engine_byte(HAGGLED, flags);
+        }
         // +19ECC with situation 4: `yesno.img` over the row at a price of 1, the text, the row.
         if h.price == 1 {
             self.row_picture(YESNO);

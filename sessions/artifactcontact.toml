@@ -1,6 +1,6 @@
 description = "The artifact's contact met at the tavern's keeper (roadmap phase 10)"
 inputs = "artifactcontact.inputs"
-seconds = 690.0
+seconds = 700.0
 
 [from]
 session = "artifacttavern"
@@ -8,12 +8,12 @@ tick = 35
 cycle = 5420643645
 
 [trace]
-hash = "815961cea9a0788da27a2901bc2ba8cc22ebc48d2d5957c7d637646440c632c6"
-run = "09ccd729fd39a9f8b971202f6ed0545f8201c7bb6c64a150b0c8fd31f4ab10a2"
-ticks = 18
+hash = "66a252b86fa131b2a6609d2fc02fa9f78e14e8574d2cd0586711b23fa02bf7f3"
+run = "01d0762e03caf151c42cd4e0a7e5b54b5bacb05229312766b683a6df2f380846"
+ticks = 25
 clockwork = "0.1.0"
-memory = "49a6c8de22380bb12be430209e488ab34d6d2c7b37a1dbca98d601d39b98b88d"
-identity = "89dfe56438ae35e896eb85075b35c4af48656cfa77ae74dd44b695005fb95012"
+memory = "3d7e39541cff15dddb76a2b616f98d1111b96200c70912cfc0b73dc737a0fc01"
+identity = "47ad403db38de7c1be3c0bed6e0464182ff39e3f65b4099b5cea22ff02d103b8"
 
 [[edit]]
 tick = 2

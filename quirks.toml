@@ -819,6 +819,13 @@ fix = "a magic record taken out of the stock as buying takes it"
 provenance = "agent"
 
 [[quirk]]
+name = "store_counter_marks_contact"
+at = "ACD.EXE+19EB5"
+what = "a keeper's counter in any haggle (+19EB5: a store's, a tavern's room, a guild's) sets DS:0FE6's bit 0, which only the artifact's contact's haggle means (he countered: +19D24 keeps it); with an artifact's errand under way, a store's counter before its contact is met sends the meeting down +1E959's path, as if the contact had countered"
+fix = "only the contact's haggle (kinds 5 and 6) sets the bit"
+provenance = "agent"
+
+[[quirk]]
 name = "template_last_part_unpicked"
 at = "ACD.EXE+1BF3E"
 what = "a roll from 0 below the count of & marks: a template's last part is never picked"

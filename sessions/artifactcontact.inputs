@@ -1,5 +1,16 @@
 # From artifacttavern's end (inside the Unfortunate Pit), set by a scenario's edits at (13, 6) facing -y (angle 256)
-# before its keeper (13, 4): a click on him, the tavern's set-up meeting the artifact's contact (+1D958: +1E817).
+# before its keeper (13, 4): a click on him, the tavern's set-up meeting the artifact's contact (+1D958: +1E817): its
+# offer's pages clicked on, its row's REJECT, his farewell clicked away; then the tavern's job offered here (its word answered).
 # Roadmap phase 10.
 680000:{mouse 320 90 0}
 681000:{click 320 90}
+684000:{mouse 320 160 1}
+684300:{mouse 320 160 0}
+686500:{mouse 320 160 1}
+686800:{mouse 320 160 0}
+688500:{mouse 400 132 0}
+689000:{click 400 132}
+692000:{mouse 320 160 1}
+692300:{mouse 320 160 0}
+695000:{mouse 320 100 1}
+695300:{mouse 320 100 0}

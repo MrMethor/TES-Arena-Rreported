@@ -759,6 +759,20 @@ impl Arena {
             }
             // %ra: the player's race.
             0x2E692 => nth(RACES, usize::from(self.saved.engine_byte(RACE))),
+            // %an: the artifact's contact's name (`+2DCD3`: `+12147` on DS:0FDE's dword turned left 3, a man of the
+            // location's province's race).
+            0x2DCD3 => {
+                let at = |i: usize| self.saved.engine_byte(0x0FDE + i);
+                let seed = u32::from_le_bytes([at(0), at(1), at(2), at(3)]).rotate_left(3);
+                generated_name(self.location.province, false, seed)
+            }
+            // %oap and %nap: the artifact's contact's price (DS:0FEE) in decimal (`+2E4AE`, `+2E260`).
+            0x2E4AE | 0x2E260 => {
+                let price = u16::from_le_bytes([self.saved.engine_byte(0x0FEE), self.saved.engine_byte(0x0FEF)]);
+                price.to_string().into_bytes()
+            }
+            // %dit: the artifact's errand's days left (`+2DEC9`: `+1E937`), a word in decimal (`+07052`, unsigned).
+            0x2DEC9 => (self.artifact_days_left() as u16).to_string().into_bytes(),
             // %tl: where the job goes (another kind: nothing, the code's last letter left, `+2EA5C`).
             0x2E8D4 => match self.job_place(job?) {
                 Some(place) => place,
@@ -1047,7 +1061,3 @@ mod tests {
         assert_eq!(nth(PRONOUNS[1], 1), b"her");
     }
 }
-
-
-
-

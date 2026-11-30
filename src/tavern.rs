@@ -84,6 +84,12 @@ pub enum Wait {
     Counter,
     /// The keeper's counter, its row (`row_wait`).
     CounterRow,
+    /// A text's page in the bar, "More" (`page_wait`).
+    Page,
+    /// The artifact's contact's offer, its row (`row_wait`).
+    ContactOffer,
+    /// The contact's farewell's last page: a click there (not a sync point), then the tavern's jobs.
+    ContactLeft,
 }
 
 impl Wait {
@@ -92,7 +98,9 @@ impl Wait {
             Wait::Offer | Wait::Menu | Wait::Rumor => "choice_wait",
             Wait::RoomList | Wait::DrinkList => "list_wait",
             Wait::RoomDays | Wait::Counter => editor.map_or("key", |r| r.wait.sync()),
-            Wait::RoomOffer | Wait::RoomDeal | Wait::Sneak | Wait::CounterRow => "row_wait",
+            Wait::RoomOffer | Wait::RoomDeal | Wait::Sneak | Wait::CounterRow | Wait::ContactOffer => "row_wait",
+            Wait::Page => "page_wait",
+            Wait::ContactLeft => "page_wait",
         }
     }
 }
@@ -119,6 +127,11 @@ pub struct Tavern {
     /// DS:8A56 as the running `+1A9F9` found it: 0 while it runs, put back at its end (`+1AC95`).
     #[serde(default)]
     pub kept_done: u8,
+    /// A text's pages in the bar not shown yet (`+167C8`), and the wait after its last (its row's).
+    #[serde(default)]
+    pub pages: Vec<Vec<Vec<u8>>>,
+    #[serde(default)]
+    pub after_pages: Wait,
     /// Renting: the room chosen (DS:13C8), the days (DS:12BD), the price (DS:1391), the days' editor running, the
     /// list's own state and `button_flags` as `+17074` found it.
     #[serde(default)]
@@ -223,10 +236,15 @@ impl Arena {
         // +1D958: the screen (menuscrn.img, DS:12EB, `+164A0`) and the tavern's name ("%nt ", `+1DA6A`) over it.
         let name = self.codes_filled(tick, b"%nt ", &crate::codes::Codes::default());
         self.service_screen(name);
-        let quest = self.saved.engine_byte(0x0FE6);
-        if self.player.state & 0x4000 == 0 && quest & 4 == 0 && quest & 2 != 0 {
-            unported("the main quest's delivery at a tavern (ACD.EXE+1E817)");
+        // +1E817: the artifact's contact, here.
+        if self.contact_met(tick) {
+            return true;
         }
+        self.tavern_jobs(tick)
+    }
+
+    /// `+1D958`'s `+1A85E` on: the jobs here, offered and done, then the menu. True when it waits.
+    pub(crate) fn tavern_jobs(&mut self, tick: &Tick) -> bool {
         // +1A85E: DS:0AB0 0; unless player_state & 4000h, the jobs offered at this door (+1A890), the taken ones done
         // here (+1A8D9), then +1A9F9; +1D952 runs +1A9F9 once more.
         let door = (self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1);
@@ -425,7 +443,7 @@ impl Arena {
 
     /// The tavern's waits from their wait on: reached in the pass (`arrived`), a wait is the next tick if the hit
     /// counts; else polled, and on. True when the tavern closed.
-    fn tavern_poll(&mut self, tick: &Tick, wait: Wait, mut arrived: bool) -> bool {
+    pub(crate) fn tavern_poll(&mut self, tick: &Tick, wait: Wait, mut arrived: bool) -> bool {
         let (mut polled, mut passed) = (0u64, 0u64);
         let mut sync = self.tavern_waits_at();
         loop {
@@ -515,6 +533,18 @@ impl Arena {
                             }
                         }
                         Some(step) => return !self.tavern_haggled(tick, h, step),
+                    }
+                }
+                Wait::Page => {
+                    if self.page_poll(tick) {
+                        return !self.page_next(tick);
+                    }
+                }
+                // Never waited at: its last page's click is the pass's own.
+                Wait::ContactLeft => return true,
+                Wait::ContactOffer => {
+                    if let Some(button) = self.row_poll(tick) {
+                        return !self.contact_offer_answered(tick, button);
                     }
                 }
                 Wait::CounterRow => {

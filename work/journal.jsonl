@@ -4714,3 +4714,30 @@
 {"t":1796023063,"cmd":"suspects","args":["--judge","ACD.EXE+2DB5A","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}
 {"t":1796023063,"cmd":"suspects","args":["--judge","ACD.EXE+2DB69","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}
 {"t":1796023106,"cmd":"peek","args":["artifactcontact","--tick","18","ACD.EXE+41FBC","--len","16"],"ok":true}
+{"t":1796023507,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1796023521,"cmd":"record","args":["artifactcontact"],"ok":true}
+{"t":1796023539,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1796023543,"cmd":"frame","args":["artifactcontact","--tick","22","--screen"],"ok":true}
+{"t":1796023561,"cmd":"compare","args":["artifactcontact","--transplant","1","--notes"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1796023586,"cmd":"record","args":["artifactcontact"],"ok":true}
+{"t":1796023604,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1796023630,"cmd":"inputs","args":["artifactcontact","--tick","23"],"ok":true}
+{"t":1796023639,"cmd":"record","args":["artifactcontact"],"ok":true}
+{"t":1796023658,"cmd":"record","args":["artifactcontact"],"ok":true}
+{"t":1796023676,"cmd":"peek","args":["artifactcontact","--tick","18","timer_count"],"ok":true}
+{"t":1796023677,"cmd":"peek","args":["artifactcontact","--tick","20","timer_count"],"ok":true}
+{"t":1796023679,"cmd":"peek","args":["artifactcontact","--tick","22","timer_count"],"ok":true}
+{"t":1796023682,"cmd":"peek","args":["artifactcontact","--tick","23","timer_count"],"ok":true}
+{"t":1796023697,"cmd":"record","args":["artifactcontact"],"ok":true}
+{"t":1796023716,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1796023857,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1796023869,"cmd":"record","args":["artifactcontact"],"ok":true}
+{"t":1796023888,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1796023908,"cmd":"record","args":["artifactcontact"],"ok":true}
+{"t":1796023926,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1796023937,"cmd":"quirk","args":["store_counter_marks_contact","--at","ACD.EXE+19EB5","--what","a keeper's counter in any haggle (+19EB5: a store's, a tavern's room, a guild's) sets DS:0FE6's bit 0, which only the artifact's contact's haggle means (he countered: +19D24 keeps it); with an artifact's errand under way, a store's counter before its contact is met sends the meeting down +1E959's path, as if the contact had countered","--fix","only the contact's haggle (kinds 5 and 6) sets the bit"],"ok":true}
+{"t":1796023977,"cmd":"quirk","args":["store_counter_marks_contact"],"ok":true}
+{"t":1796024016,"cmd":"suspects","args":["artifactcontact"],"ok":true}
+{"t":1796024016,"cmd":"standalone","ok":true}
+{"t":1796024026,"cmd":"suspects","args":["--judge","ACD.EXE+2DB71","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}
+{"t":1796024026,"cmd":"suspects","args":["--judge","ACD.EXE+2DB7C","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them: here the codes' trie (+2DB0C) reads a text filled in it (the artifact's contact's haggle text), another use of the buffer, not a read past the grid"],"ok":true}

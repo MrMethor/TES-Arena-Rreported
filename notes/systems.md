@@ -1698,9 +1698,17 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   days left in DS:7880, a picture, the text in the bar and an editor: a riddle?), else the haggle (`+19960` with DH 5,
   6 with DS:0FE6 & 8: the price DS:0FEE, BX 1Eh, CX 28h, SI the mood); a deal: DS:0FE6 | 8 | 4 and `+1E8EF` (1F6h's
   text, "%amn" filled, the dungeon named and marked in DS:0FE3's province, `+26F7:0C0A` with 1 then 4: DS:0FE2 its
-  number); none: DS:0FE6 | 8. Not ported: `artifacttavern` (the tavern entered, its arrival's text answered) matches
-  whole; `artifactcontact` (the keeper clicked) reaches the haggle of kind 5 ("Today's your lucky day, Nord...", its
-  text in pages: `page_wait`) and is out of the scope until it matches.
+  number); none: DS:0FE6 | 8.
+- The contact's haggle (kinds 5 and 6, `artfact1.dat` and `artfact2.dat`): its texts (`+19D3D`) the artifact × 15 + 3
+  × the situation + a draw below 3 but for situation 1, filled by the template codes (`%an` the contact's name,
+  `+12147` on DS:0FDE's dword turned left 3, a man of the province's race; `%oap` and `%nap` DS:0FEE; `%dit` the days
+  left, unsigned), broken into lines of 60; the bar's pages (`+16794`, `+167C8`: 3 lines a page, "...More" and a
+  click between, `page_wait`; the last page's row with DS:13D3 1, a click with 0, which no sync point marks).
+  REJECT (`+19BFB`): with counters made DS:0FE6 | 1 and his price kept (`+19D24`), else & FEh; his farewell
+  (situation 3), `negotbut.img` again, then `+1E875` and the tavern's jobs. `artifacttavern` (the tavern entered)
+  and `artifactcontact` (the keeper clicked: the offer's three pages, REJECT, the farewell, then the job offered there)
+  match whole. Not ported: ACCEPT (`+19C89`: the gold, `+1E8EF`'s dungeon) and COUNTER (`+19A29` for kinds 5 and 6).
+- Every keeper's counter (`+19EB5`) sets DS:0FE6's bit 0, the contact's (quirk `store_counter_marks_contact`).
 
 ## A rescue (a palace's job of kind 5; 2026-11-30, `src/jobs.rs`, `src/store.rs`)
 
