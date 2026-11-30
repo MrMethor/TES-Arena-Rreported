@@ -4587,3 +4587,4 @@
 {"t":1796000502,"cmd":"suspects","args":["rescued"],"ok":true}
 {"t":1796000506,"cmd":"suspects","args":["--judge","ACD.EXE+2DA8D","--not-a-bug","its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte: +2DA2A fills the codes of a text copied there (a rescued one's words, +1B884): inside the buffer"],"ok":true}
 {"t":1796000506,"cmd":"standalone","ok":true}
+{"t":1796007575,"cmd":"work","args":["--run"],"ok":true,"session":"wildedge","end":"match","sourced":3}

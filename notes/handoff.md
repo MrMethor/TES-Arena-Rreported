@@ -218,11 +218,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   in `palacedeliver` (164 in the scope; quirks `job_other_town_grid_left`, `faction_codes_write_segment_3276`). Delivered at
   Southpoint's mages' guild in `palacegoes`, `palaceguild` and `palacedelivered` (167 in the scope; a town entered sets
   a taken job's building, `+046D8`); kind 3's making (`+1B03E`) is ported, and its offer and the escort's joining in `palaceescort` (168 in the
-  scope); a quest's encounter (`+1A083`, DS:1404 kept as `quest_countdown`) is ported but no session reaches one. Next
-  for the palaces: the escort's journey (its hour's messages, `+1B5DB`) and delivery, the other kinds' making (1
-  +1B20D, 4 +1B131, 5 +1B0C6; the jobs' seed is the BIOS count at the town's entry: from it the random generator's draw below 20 under the level,
-  then kinds below 7 drawn until one isn't 2; a Travel a count, 55 ms, apart gives another kind), their messages at the hour
-  (`+1B5DB`), and the other callers of DS:0E6E (+1B847, +1B91C, +1BAE4, +1BB19, +1BB9E, +1FDB2).
+  scope); a quest's encounter (`+1A083`, DS:1404 kept as `quest_countdown`) is ported but no session reaches one.
+  Kinds 1, 4 and 5 are made and offered (`palacefetch`, `palacecapture`, `palacerescue`: the jobs' seed is the BIOS
+  count at the town's entry; a Travel a count, 55 ms, apart gives another kind). DS:0F72, the record the codes take a
+  job's from, is kept (`jobs.record`, mapped and saved; notes/systems.md, "The codes' job"), with the hour's message's
+  quirk `hour_job_message_last_record`. A rescue (kind 5): its crypt (`rescuelair`), its last level with the one to
+  rescue beside the job's monster (`rescuelast`), and the one found by a click (`rescued`, the player's health 500:
+  the Vampire kills a 29) match whole (175 in the scope; quirks `rescue_beside_past_table`, `rescue_found_by_number`;
+  a woken creature's loot item `+2522F` with `loot_item_mark_astray`, `loot_item_stale`). Next for the palaces: the
+  rescued one brought to the palace (done: `+1A8D9`, its flags have 20h), a capture's person beaten into the party
+  (`+2B1ED`, not ported), a fetch's item at its place and back (`+1A8D9`'s first visit), the escort's journey and
+  delivery, and the other callers of DS:0E6E (+1B847, +1BAE4, +1BB19, +1BB9E, +1FDB2).
 - Next: those sessions, Designate as Non-Target's `%b` without its bit (the original's sprintf takes "% c"), a job's
   artifact at the smith `+26F41`, the unshown switches, and the roadmap's phases left (`notes/roadmap.md`). Not looked at: `+1730C` in a building fills DS:902E's
   16 KB with 15h after the box (what reads it).
