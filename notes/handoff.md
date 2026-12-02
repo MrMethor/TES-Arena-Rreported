@@ -52,10 +52,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (`artifactcoffer`, `artifactkey`; quirk `key_artifact_used_on_day_64`, 122) (206 in scope). A worn artifact used
   (`artifactring`: the sheet's equipment page, the ring worn, U) (207 in scope). An artifact that breaks
   (`artifactbreak`, `%arc`) (208 in scope).
-- **For the person:** `artifactlabdown` passes `person_material_level_from_list` kept, whose level is a pixel of the
-  draw buffer as the last pass left it ((302 + i, 37)); the simulation doesn't see what the presentation drew (D40),
-  so the port takes the record's level and notes it. Reproducing it needs the presentation's buffer read by the
-  simulation, a change to D40's seams: asked of the person.
+- **Shelved (the person, 2026-12-02):** `artifactlabdown` passes `person_material_level_from_list` kept, whose level
+  is a pixel of the draw buffer as the last pass left it ((302 + i, 37)); the simulation doesn't see what the
+  presentation drew (D40), so the port takes the record's level and notes it. Reproducing it would need the
+  presentation's buffer read by the simulation, a change to D40's seams; the person shelved it for now. Its note
+  stays the census's work item; leave it until the person takes it up.
 - **Next:** the roadmap's phase 10 rest (`notes/roadmap.md`): the main quest's fourth piece. `questgroveout` (from
   `questgrovepiece`'s end, the player's health 500 by an edit: the second level's creatures kill a 29 at once; the
   ways up (9, 87) on level 1, (97, 54) on level 0) leaves Elden Grove for the world map, matching whole.
