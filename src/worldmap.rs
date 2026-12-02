@@ -817,6 +817,8 @@ impl Arena {
         // +04575 (from a dungeon's way out): with a journey the screen and the palette (`+09426`, `+09466`,
         // `+25866`), the piles let go (`+244C9`) and `world_flags` | 80h; else the palette alone.
         if w.from_dungeon {
+            // +0457C, +045A4: view_clip, the view's rectangle the clip again (the one kept before).
+            self.view_clip();
             let name = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
             // +045A9 (+0A6B5), no journey: the palette black, the screen kept back and copied, the palette faded back.
             // (With a journey, +04586's: the screen cleared after it, its pictures left out here.)

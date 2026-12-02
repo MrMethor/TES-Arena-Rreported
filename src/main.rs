@@ -1933,6 +1933,9 @@ impl Arena {
         self.clock.pass_start = tick.inputs.at_site("ACD.EXE+0A2B7").u16("timer_count");
         // +0A2CE: view_clip (+0A5D1): the clip kept (DS:BA58), the view's made the clip.
         self.view_clip();
+        // The weapon's picture is the pass's own (`+03B8E` in the command keys): one that stops before them (a quest
+        // dungeon's way out in move_player, `+04563`) draws none.
+        (self.weapon.drawn, self.weapon.hand_drawn) = (None, None);
         self.sounds.clear();
         self.rest_shown = None;
         self.status_boxed = None;
@@ -2741,7 +2744,7 @@ impl Arena {
     }
 
     /// view_clip (+0A5D1): the clip kept (DS:BA58), the view's rectangle made the clip.
-    fn view_clip(&mut self) {
+    pub(crate) fn view_clip(&mut self) {
         self.clip_kept = self.clip.clone();
         self.clip = self.level.view_rect.clone();
     }

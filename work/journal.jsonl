@@ -5528,3 +5528,17 @@
 {"t":1796247771,"cmd":"peek","args":["artifactlabdown","--tick","2","map2_segment","light_tables_segment","level_map_segment","floor_map_segment","sky_colour_segment","status_text_segment"],"ok":true}
 {"t":1796247875,"cmd":"compare","args":["artifactlabdown","--transplant","1"],"ok":true,"session":"artifactlabdown","end":"match"}
 {"t":1796247934,"cmd":"compare","args":["artifactlabdown","--transplant","1","--fix","person_material_level_from_list"],"ok":true}
+{"t":1796248314,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 10: the screen"}
+{"t":1796248326,"cmd":"trace","args":["questvision4","--item","dissolve_seed"],"ok":true}
+{"t":1796248406,"cmd":"compare","args":["questvision4","--transplant","1","--to","10"],"ok":false,"session":"questvision4","end":"tick 10: the screen"}
+{"t":1796248486,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 7: clip_kept[3]","sourced":3}
+{"t":1796248555,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 10: the screen"}
+{"t":1796248615,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":true,"session":"questgroveout","end":"match"}
+{"t":1796248677,"cmd":"compare","args":["artifactout","--transplant","1"],"ok":true,"session":"artifactout","end":"match"}
+{"t":1796248697,"cmd":"compare","args":["artifactjourney","--transplant","1"],"ok":true,"session":"artifactjourney","end":"match"}
+{"t":1796248736,"cmd":"compare","args":["questback","--transplant","1"],"ok":true,"session":"questback","end":"match"}
+{"t":1796248757,"cmd":"compare","args":["questlab","--transplant","1"],"ok":true,"session":"questlab","end":"match"}
+{"t":1796248787,"cmd":"compare","args":["strike","--transplant","1"],"ok":true,"session":"strike","end":"match"}
+{"t":1796248817,"cmd":"compare","args":["hit-20","--transplant","1"],"ok":true,"session":"hit-20","end":"match"}
+{"t":1796248836,"cmd":"compare","args":["dungeon","--transplant","1"],"ok":true,"session":"dungeon","end":"match"}
+{"t":1796248842,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":true,"session":"artifactring","end":"match"}
