@@ -27,9 +27,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   newly differing (`new`), and when it ends takes back its censuses and the session files it recorded (`taken`). The
   whole scope (196 sessions) takes about 22 minutes, plus the recording when the knowledge changed; `rrc work --run
   --all` (comparing too) at a day's end and before a gate. Never record by hand-written loops.
-- **The last census** (2026-12-02, on a copy at 73d4ea2): 207 sessions counted, every one clean; the work list's one
-  item is `person_material_level_from_list`'s note (`artifactlabdown`, below: the person's). `artifactbreak` (c26259b)
-  is compared on its own, not yet by a census.
+- **The last census** (2026-12-02, on a copy at f6f99df): 209 sessions counted; the work list held the armour
+  material's note (the person's, below) and `questgroveout`'s frames in lockstep: `Arena::noon_before` was left out
+  of the state's serialization, which lockstep's feed goes through (fixed: serialized; `questgroveout` and
+  `questgrove` match in lockstep). b81de02's changes (a way out walked into again, the read-back) aren't counted yet.
 - **Done in this session**, every one matching in every field, frame, sound and saved file:
   - the artifact's contact: ACCEPT (`artifactaccept`), too little gold (`artifactpoor`), met again after a counter
     (`artifactagain`, `artifactagainpaid`: quirk `contact_again_draw_astray`), COUNTER at him (`artifactcounter`,

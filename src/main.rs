@@ -406,7 +406,7 @@ struct Arena {
     /// With a noon light, the sight as the view's floor half drew it, before `+0A33E`'s sky task (its light, which
     /// `command_keys` set for the pass after, `+048FB`; on the level's first pass its dark colours too), and whether
     /// that task put the fog on in this pass (FOG.LGT's tables after the floor's half).
-    #[serde(skip)] // not fed: set by the pass's view and drawn by its scene
+    #[serde(default)]
     noon_before: Option<(Sight, bool)>,
     /// `world_flags` as the view's floor half draws (after the sky's task; command_keys' `light_by_hour` sets 8000h
     /// later in the pass): the presentation's, unmapped.
