@@ -30,7 +30,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - **The last census** (2026-12-02, on a copy at f6f99df): 209 sessions counted; the work list held the armour
   material's note (the person's, below) and `questgroveout`'s frames in lockstep: `Arena::noon_before` was left out
   of the state's serialization, which lockstep's feed goes through (fixed: serialized; `questgroveout` and
-  `questgrove` match in lockstep). b81de02's changes (a way out walked into again, the read-back) aren't counted yet.
+  `questgrove` match in lockstep). The census at 6ec39d4 stopped at `questback`: Rrecreate's runtime (a path
+  dependency, D234) changed while it ran, and a copy (D247) builds against the live Rrecreate checkout, not a copy of
+  it: don't change Rrecreate while a census on a copy runs (a gap of D247's, for the toolkit).
 - **Done in this session**, every one matching in every field, frame, sound and saved file:
   - the artifact's contact: ACCEPT (`artifactaccept`), too little gold (`artifactpoor`), met again after a counter
     (`artifactagain`, `artifactagainpaid`: quirk `contact_again_draw_astray`), COUNTER at him (`artifactcounter`,
