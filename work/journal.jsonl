@@ -5036,3 +5036,18 @@
 {"t":1796056966,"cmd":"show","args":["--asm","ACD.EXE+12974"],"ok":true}
 {"t":1796056966,"cmd":"show","args":["ACD.EXE+3D3DE","--texts","1"],"ok":true}
 {"t":1796060137,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at f33bef7 started 1796056947"}
+{"t":1796222465,"cmd":"game","ok":true}
+{"t":1796222465,"cmd":"hooks","ok":true}
+{"t":1796222502,"cmd":"show","args":["ACD.EXE+23873","--asm"],"ok":true}
+{"t":1796222505,"cmd":"show","args":["ACD.EXE+1EC56","--asm"],"ok":true}
+{"t":1796222505,"cmd":"show","args":["ACD.EXE+1EC56","--asm"],"ok":true}
+{"t":1796222505,"cmd":"show","args":["ACD.EXE+1EAD8","--asm"],"ok":true}
+{"t":1796222505,"cmd":"show","args":["ACD.EXE+1EAD8","--asm"],"ok":true}
+{"t":1796222518,"cmd":"show","args":["ACD.EXE+1EB31","--asm"],"ok":true}
+{"t":1796222523,"cmd":"show","args":["ACD.EXE+1EB31","--asm"],"ok":true}
+{"t":1796222523,"cmd":"show","args":["ACD.EXE+1EC2C","--asm"],"ok":true}
+{"t":1796222559,"cmd":"show","args":["ACD.EXE+201C9","--asm"],"ok":true}
+{"t":1796222559,"cmd":"show","args":["ACD.EXE+201F2","--asm"],"ok":true}
+{"t":1796222576,"cmd":"show","args":["ACD.EXE+202BB","--asm"],"ok":true}
+{"t":1796222576,"cmd":"show","args":["ACD.EXE+202B0","--asm"],"ok":true}
+{"t":1796222576,"cmd":"show","args":["ACD.EXE+202C6","--asm"],"ok":true}

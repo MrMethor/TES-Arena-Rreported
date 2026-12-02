@@ -25,6 +25,15 @@ const DRAW: usize = 0x0FED;
 const PRICE: usize = 0x0FEE;
 /// DS:0AB2: what the codes' `%nt` names (0: the errand's tavern, DS:0FE0's).
 const NAMES: usize = 0x0AB2;
+/// The errand's bytes `+1EAD8` clears once the artifact is found (DS:0FDD, 13h of them, but DS:0FE7's word).
+const ERRAND: usize = 0x13;
+/// `+1EB31`'s tables, by the artifact's kind & 7Fh: the type its maker is asked for (DS:36DD), a plain one's
+/// material (DS:36ED), its +11h (DS:78B3); a ring's (10 to 12) +4 (DS:7870, from 10).
+const TYPES: u32 = DS + 0x36DD;
+const ELEVENTHS: u32 = DS + 0x78B3;
+const RINGS: u32 = DS + 0x7870;
+/// "Your inventory is full." (DS:19DE).
+const FULL: u32 = DS + 0x19DE;
 
 impl Arena {
     /// `+1FDE3`: an artifact set up (`+1E6DA`; none, false); DS:8A52 and 8A54 its contact's tavern's cell
@@ -599,10 +608,57 @@ impl Arena {
             return true;
         }
         if province == q[3] && id == q[2] {
-            crate::unported("the artifact's chest in its dungeon (ACD.EXE+238CB: +1EC56 with 8Eh)");
+            self.artifact_chest_found(tick, cell);
             return true;
         }
         false
+    }
+
+    /// `+238CB`, the artifact's chest in its dungeon: the artifact whose kind is 8Eh (`+1EC56`: the Oghma Infinium) is
+    /// read (the chest taken off, 1FAh's text, a level up `+12974`: not ported); else with no free place among the 40
+    /// (`+177F1`) "Your inventory is full." (DS:19DE, `message_box` in DS:1026's font, `+15C2A`), the chest left; else
+    /// the chest taken off (`+239E5`), the artifact found (`+1EAD8`) and DS:0FE5 FFh.
+    fn artifact_chest_found(&mut self, tick: &Tick, cell: u16) {
+        if self.saved.engine_byte(ARTIFACT) == artifact_of_kind(0x8E) {
+            crate::unported("the artifact that raises a level found (ACD.EXE+238DD: 1FAh's text, +12974)");
+            return;
+        }
+        if !self.player.record.items.iter().take(0x28).any(|i| i.flags & 0x40 == 0) {
+            let look = (crate::choice::FONT, crate::interface::MARBLE, 0x60);
+            self.boxed_message_over_view(tick, crate::choice::text(FULL), look);
+            return;
+        }
+        if let Some(word) = self.map.as_mut().and_then(|map| map.get_mut(usize::from(cell >> 1))) {
+            *word = 0;
+        }
+        self.artifact_found(tick);
+        self.made.quest_places.resize(4, 0);
+        self.made.quest_places[3] = 0xFF;
+    }
+
+    /// `+1EAD8`: but for the artifact whose kind is 8Eh, 1F5h's text in a message box (`+1BCB4` with AX 0, DS:101C and
+    /// DS:137E 0), the artifact's item made (`+1EB31`) and put in the first free place (`+177F5`, `items_sort`), then
+    /// the errand's bytes cleared (DS:0FDD, 13h of them) but the artifacts found (DS:0FE7's word).
+    fn artifact_found(&mut self, tick: &Tick) {
+        let artifact = self.saved.engine_byte(ARTIFACT);
+        if artifact == artifact_of_kind(0x8E) {
+            return;
+        }
+        let text = self.quest_text(tick, 0x1F5);
+        self.boxed_message_over_view(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60));
+        let (item, index) = artifact_item(&mut self.random, artifact);
+        // DS:13C8 (`rest_room`, shared) the kind's index, as `+1EB31` leaves it (`+1D188` set it meanwhile).
+        self.resting.room = index;
+        if let Some(slot) = self.player.record.items.iter().take(0x28).position(|i| i.flags & 0x40 == 0) {
+            self.player.record.items[slot] = crate::Item::from_record(&item);
+            self.items_sort();
+        }
+        for at in ARTIFACT..ARTIFACT + ERRAND {
+            if !(FOUND..FOUND + 2).contains(&at) {
+                self.saved.set_engine_byte(at, 0);
+            }
+        }
+        self.made.quest_places = vec![0; 4];
     }
 
     /// `+1EA80`: 1F4h's text in a message box (`+1BCB4` with AX 0, DS:137E 0); "%adn" filled (`+2DA2A`), a dungeon
@@ -650,4 +706,56 @@ impl Arena {
         self.row_picture(0x1322);
         self.contact_ended(tick)
     }
+}
+
+/// `+1EC56`: the artifact whose item's kind (DS:78C3) is `kind`; 16 where none is.
+fn artifact_of_kind(kind: u8) -> u8 {
+    let kinds = rrc_runtime::original::program().bytes(KINDS, 16);
+    kinds.iter().position(|&k| k == kind).unwrap_or(16) as u8
+}
+
+/// `+1EB31`: artifact `n`'s item (DS:13DA), by its kind (DS:78C3) & 7Fh (DS:13C8): to 83h plain armour and to 88h a
+/// weapon of DS:36DD's type (`+201C9`, `+201F2`: not ported); to 8Bh a magic item at level 14h of DS:36DD's type, and
+/// 8Ch of type 3 (`+1D188`), its material none and its flags' material bits cleared, a ring (10 to 12) with 20h and +4
+/// DS:7870's; else a record of its own (flags 48h, +1 40h; the coffer, 0Dh: +1 FFFFh, +6 2710h). Then flags | 1, +12h
+/// FFh, +11h DS:78B3's, its kind | 80h, a price of 100000 and, but the coffer's, a condition and its most of 25000.
+/// With the kind's index (DS:13C8 as it leaves it).
+fn artifact_item(random: &mut crate::random::Random, n: u8) -> (crate::making::Item, u8) {
+    let program = rrc_runtime::original::program();
+    let index = program.bytes(KINDS + u32::from(n), 1)[0] & 0x7F;
+    let of = program.bytes(TYPES + u32::from(index), 1)[0];
+    let kind = index | 0x80;
+    let mut item = [0u8; crate::making::ITEM];
+    if kind <= 0x88 {
+        crate::unported("an artifact of plain armour or a weapon (ACD.EXE+1EB88: +201C9, +201F2 of its type)");
+    } else if kind <= 0x8C {
+        let of = if kind == 0x8C { 3 } else { of };
+        match crate::making::magic_item(random, 0x14, of) {
+            Some(made) => item = made,
+            None => crate::unported("an artifact's magic item none of its type made (ACD.EXE+1EBB0: +1D188)"),
+        }
+        item[0x0E] &= 0xCF;
+        item[0x10] = 0xFF;
+        if (0x0A..=0x0C).contains(&index) {
+            item[0x0E] |= 0x20;
+            item[4] = program.bytes(RINGS + u32::from(index - 0x0A), 1)[0];
+        }
+    } else {
+        item[0x0E] |= 0x48;
+        item[1..3].copy_from_slice(&0x40u16.to_le_bytes());
+        if index == 0x0D {
+            item[1..3].copy_from_slice(&0xFFFFu16.to_le_bytes());
+            item[6..8].copy_from_slice(&0x2710u16.to_le_bytes());
+        }
+    }
+    item[0x0E] |= 1;
+    item[0x12] = 0xFF;
+    item[0x11] = program.bytes(ELEVENTHS + u32::from(index), 1)[0];
+    item[0] = kind;
+    item[0x0A..0x0E].copy_from_slice(&100_000u32.to_le_bytes());
+    if index != 0x0D {
+        item[6..8].copy_from_slice(&25_000u16.to_le_bytes());
+        item[8..10].copy_from_slice(&25_000u16.to_le_bytes());
+    }
+    (item, index)
 }
