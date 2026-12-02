@@ -1780,7 +1780,15 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (10, 10), (42, 10), as the Hole's; the chest at (48, 12), DS:0FEE 0C60h) and `artifactfound` (the chest clicked:
   the Ring of Phynaster, artifact 12, made, the errand cleared, bit 12 found) match whole; so do `artifactarmour`,
   `artifactshield` and `artifactweapon` (artifacts 0, 5 and 8 by an edit of DS:0FDD: a cuirass, a shield, a weapon),
-  and `artifactlevel` (artifact 1: the Oghma Infinium read, its screen's 50 points spent, Done). `artifactlabdown` passes
+  and `artifactlevel` (artifact 1: the Oghma Infinium read, its screen's 50 points spent, Done).
+- An artifact used (U, `+2576D`; its list's names at most 13h characters each, `+25ACD`): kind 8Dh, King Orgnum's
+  Coffer (`+2393A`), and 8Fh (`+23991`) once a day, their +1 word the day of the year last used (`+239C5`; used
+  again, "You have already used that today..." DS:41E8 in a box, DS:102C's font in D4h, `+239A7`). The coffer draws
+  10 to 100 gold from its condition (below 0, it breaks: `+2AC2B`, not ported for an artifact), the gold carried, and
+  "The magic coffer yields %d gold." in the status line for 15; 8Fh makes the next lock's opening sure
+  (`view_click_modes`' third 7D0h). `+1EB31` leaves 8Fh's +1 40h (weighing nothing), so on day 64 a new one is
+  refused (quirk `key_artifact_used_on_day_64`). Artifacts of kinds from 8Dh aren't weighed (categories 2 and up),
+  so +1 is the day only. `artifactcoffer` and `artifactkey` (artifacts 13 and 11 by an edit) match whole. `artifactlabdown` passes
   a person's armour made with `person_material_level_from_list` kept (the level read from the draw buffer's pixel at
   (302 + the class's place, 37), which the port's simulation doesn't see: noted).
 - `+2EB3C` (is today a holiday; else the next one's index and day) past day 158h, when no holiday is left in the

@@ -455,6 +455,14 @@ shown = "journey tick 15: clock.minutes"
 provenance = "agent"
 
 [[quirk]]
+name = "key_artifact_used_on_day_64"
+at = "ACD.EXE+1EB6D"
+what = """+1EB31 makes a plain artifact's +1 word 40h (an item that weighs nothing) but the coffer's FFFFh; the artifact of kind 8Fh takes +1 for the day it was last used (+23991 against +239C5's day of the year), so on the year's day 64 one never used says "You have already used that today..." and does nothing"""
+fix = "its +1 FFFFh as the coffer's, never a day"
+shown = "artifactkey tick 15: player.record.items[1].count"
+provenance = "agent"
+
+[[quirk]]
 name = "key_f0_prefix"
 at = "ACD.EXE+071C8"
 what = "keyboard_interrupt takes F0h, scan code set 2's release prefix, as a prefix in the PC's set 1 stream: the release of key 70h makes the next byte a release"

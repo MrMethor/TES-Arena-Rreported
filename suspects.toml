@@ -27,6 +27,10 @@ session = "artifactarmour"
 run = "1493d1e1a990b33a20906442c838a7df2f1412524721b29b540efdd66d1a8405"
 
 [[ran]]
+session = "artifactcoffer"
+run = "ed443dc0112bc60623a44b0ddf21db9431dae90061248c9e7521fbff19a5e074"
+
+[[ran]]
 session = "artifactcontact"
 run = "01d0762e03caf151c42cd4e0a7e5b54b5bacb05229312766b683a6df2f380846"
 
@@ -45,6 +49,10 @@ run = "7dc870967c6d888852c6536b3bd85bef7610859bdcd873ca1726d586b5417ff8"
 [[ran]]
 session = "artifactjourney"
 run = "0132ab6e8fc853bcad190feff9ceb10dc19795079a23a889749690d05b819077"
+
+[[ran]]
+session = "artifactkey"
+run = "971618b2b6e7650f617f398e225f1b4ab132cfec70c7d314d60ed24889997778"
 
 [[ran]]
 session = "artifactlabdown"
@@ -1070,6 +1078,7 @@ sessions = [
     "artifactjourney",
     "artifactlabdown",
     "artifactlabdown",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -1174,6 +1183,7 @@ sessions = [
     "artifactjourney",
     "artifactlabdown",
     "artifactlabdown",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -1285,6 +1295,7 @@ sessions = [
     "capturelast",
     "capture",
     "artifactlabdown",
+    "artifactcoffer",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -1773,6 +1784,7 @@ sessions = [
     "artifactjourney",
     "artifactlabdown",
     "artifactlabdown",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2243,6 +2255,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2329,6 +2343,7 @@ sessions = [
     "rumorkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2407,6 +2422,7 @@ sessions = [
     "rumorkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2485,6 +2501,7 @@ sessions = [
     "rumorkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2563,6 +2580,7 @@ sessions = [
     "rumorkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2639,6 +2657,7 @@ sessions = [
     "rumorkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2715,6 +2734,7 @@ sessions = [
     "rumorkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2793,6 +2813,7 @@ sessions = [
     "rumorkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2871,6 +2892,7 @@ sessions = [
     "rumorkept",
     "artifactrumor",
     "artifacttavern",
+    "artifactcoffer",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2923,6 +2945,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2975,6 +2999,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3087,6 +3113,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3199,6 +3227,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3285,6 +3315,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3371,6 +3403,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3556,6 +3590,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3668,6 +3704,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3780,6 +3818,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3892,6 +3932,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4004,6 +4046,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4116,6 +4160,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4791,6 +4837,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4942,6 +4990,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5132,6 +5182,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5322,6 +5374,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5512,6 +5566,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5702,6 +5758,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5892,6 +5950,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6082,6 +6142,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6270,6 +6332,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6553,6 +6617,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6702,6 +6768,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6805,6 +6873,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7698,6 +7768,7 @@ sessions = [
     "artifactmapchest",
     "artifactjourney",
     "artifactlabdown",
+    "artifactcoffer",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -8178,6 +8249,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -8333,6 +8406,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -8488,6 +8563,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -8706,6 +8783,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9857,6 +9936,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -10023,6 +10104,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -10178,6 +10261,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -11484,6 +11569,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "not a bug: +22DBB copies DS:D7DE's 1Ch-byte record whole to picked (DS:3D96); view_flat_look names only its +0Eh: the record's other bytes"
 provenance = "agent"
@@ -12059,6 +12146,8 @@ sessions = [
     "artifactshield",
     "artifactweapon",
     "artifactlevel",
+    "artifactcoffer",
+    "artifactkey",
 ]
 verdict = "quirk holiday_date_read_astray"
 provenance = "agent"

@@ -1,0 +1,49 @@
+description = "As artifactfound with artifact 11 by an edit: the artifact of kind 8Fh found and used (roadmap phase 10)"
+inputs = "artifactkey.inputs"
+seconds = 864.0
+
+[from]
+session = "artifactlabdown"
+tick = 54
+cycle = 6756985397
+
+[trace]
+hash = "ee951623cb4404ff03fb1ebdf937ca920bd60de4e3866ecd32d307f4b4ca921b"
+run = "971618b2b6e7650f617f398e225f1b4ab132cfec70c7d314d60ed24889997778"
+ticks = 56
+clockwork = "0.1.0"
+memory = "e272d3aee2a123f34f8b7fa029d4977520a668744856a0519d389d517a03c8e3"
+identity = "e4c57ca62bc5997ff9fc0d2eaa634de7e68992a8610fc95f11ea77653d5835cc"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9DD"
+type = "u8"
+note = "a scenario: the errand's artifact (DS:0FDD) made artifact 11"
+value = 11

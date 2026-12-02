@@ -788,6 +788,9 @@ fn artifact_item(random: &mut crate::random::Random, n: u8) -> (crate::making::I
         if index == 0x0D {
             item[1..3].copy_from_slice(&0xFFFFu16.to_le_bytes());
             item[6..8].copy_from_slice(&0x2710u16.to_le_bytes());
+        } else if index == 0x0F && !rrc_runtime::keeps("key_artifact_used_on_day_64") {
+            // +23991 takes +1 for the day it was last used: 40h is day 64 (quirk `key_artifact_used_on_day_64`).
+            item[1..3].copy_from_slice(&0xFFFFu16.to_le_bytes());
         }
     }
     item[0x0E] |= 1;

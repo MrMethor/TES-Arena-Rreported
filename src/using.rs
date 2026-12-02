@@ -1,9 +1,9 @@
 //! U (`key_u`, ACD.EXE+2576D): the player's usable items listed (`+25A9E`: of the 40 slots, each `+193CA` allows,
 //! its name (`+18CC4`) into DS:9686 and their count into DS:127C); with none, nothing. Else a list to choose from
 //! (`panel_list` +25B18, `+31C30`), and the item chosen (`+19427`: that row's) used by its kind: 8Fh `+23991`, 8Dh
-//! `+2393A`, else its magic (`item_magic` +2A4B3): by its category (`+18DCE`) its spell (+11h) at a level of the kind's
-//! class (DS:7F81), its charges (+3) or its condition (+6) paying for it. An item's own effect (a potion's, category
-//! 3) and an item that breaks (`+2AC2B`) aren't ported: no session reaches them.
+//! `+2393A` (the coffer), else its magic (`item_magic` +2A4B3): by its category (`+18DCE`) its spell (+11h) at a
+//! level of the kind's class (DS:7F81), its charges (+3) or its condition (+6) paying for it. An item's own effect (a
+//! potion's, category 3) and an artifact that breaks (`+2AC30`) aren't ported: no session reaches them.
 
 use rrc_runtime::Tick;
 
@@ -18,6 +18,13 @@ const LEVELS: u32 = DS + 0x7F81;
 const LEVEL_DEFAULT: u8 = 0x0F;
 /// `+18CC8`'s names: by kind & 7Fh for kinds from 80h (DS:35F0).
 const SPECIAL_NAMES: u32 = DS + 0x35F0;
+/// "You have already used that today..." (DS:41E8).
+const USED_TODAY: u32 = DS + 0x41E8;
+
+/// `+239C5`: the day of the year of `minutes` (360 a year).
+fn day_of_year(minutes: u32) -> u16 {
+    (minutes % 0x7E900 / 0x5A0) as u16
+}
 
 impl Arena {
     /// `key_u` (+2576D). True when the list waits.
@@ -34,23 +41,77 @@ impl Arena {
         if rows.is_empty() {
             return false;
         }
+        // +25ACD: each name into DS:9686 at most 13h characters, then its NUL.
         let names = rows
             .iter()
-            .map(|&place| item_name(&self.player.record.items[usize::from(place)]))
+            .map(|&place| {
+                let mut name = item_name(&self.player.record.items[usize::from(place)]);
+                name.truncate(0x13);
+                name
+            })
             .collect();
         self.open_panel_list(tick, names, Choosing { rows, using: true })
     }
 
     /// `key_u` after the list: the item at that place used.
-    pub(crate) fn item_used(&mut self, place: u8) {
+    pub(crate) fn item_used(&mut self, tick: &Tick, place: u8) {
         let Some(item) = self.player.record.items.get(usize::from(place)) else {
             return;
         };
         match item.kind {
-            0x8F => unported("an item of kind 8Fh used (ACD.EXE+23991)"),
-            0x8D => unported("an item of kind 8Dh used (ACD.EXE+2393A)"),
+            0x8F => self.key_artifact_used(tick, usize::from(place)),
+            0x8D => self.coffer_used(tick, usize::from(place)),
             _ => self.item_magic(place),
         }
+    }
+
+    /// `+2393A`, King Orgnum's Coffer (kind 8Dh): once a day (`+239C5`: the day of the year against its +1 word,
+    /// FFFFh as made; the same, `used_today`), the day kept, a draw of 10 to 100 gold taken from its condition: below
+    /// 0 (the subtraction's sign), its condition 0 and it breaks (`+2AC2B`); else the gold carried more by it and
+    /// "The magic coffer yields %d gold." (DS:41C7, `+08D14` into DS:7979) the status line's for 15.
+    fn coffer_used(&mut self, tick: &Tick, at: usize) {
+        let today = day_of_year(self.clock.minutes);
+        if self.player.record.items[at].count == today {
+            self.used_today(tick);
+            return;
+        }
+        let gold = self.random.range(0x0A, 0x65);
+        let item = &mut self.player.record.items[at];
+        item.count = today;
+        let left = item.condition.wrapping_sub(gold);
+        if (left as i16) < 0 {
+            item.condition = 0;
+            self.item_breaks(at);
+            return;
+        }
+        item.condition = left;
+        self.player.gold = self.player.gold.wrapping_add(u32::from(gold));
+        let text = format!("The magic coffer yields {gold} gold.").into_bytes();
+        self.status_own = (crate::STATUS_FORMATTED, text);
+        self.status.text = crate::STATUS_FORMATTED;
+        self.status.timer = 0x0F;
+    }
+
+    /// `+23991`, the artifact of kind 8Fh: once a day (as the coffer's, `used_today`), the day kept and the next
+    /// lock's opening sure (`view_click_modes`' third, DS:0DC4, 7D0h).
+    fn key_artifact_used(&mut self, tick: &Tick, at: usize) {
+        let today = day_of_year(self.clock.minutes);
+        if self.player.record.items[at].count == today {
+            self.used_today(tick);
+            return;
+        }
+        self.player.record.items[at].count = today;
+        if self.view.click_modes.len() < 3 {
+            self.view.click_modes.resize(3, 0);
+        }
+        self.view.click_modes[2] = 0x7D0;
+    }
+
+    /// `+239A7`: "You have already used that today..." (DS:41E8) in a message box, DS:1036's tiles, DS:102C's font
+    /// in D4h.
+    fn used_today(&mut self, tick: &Tick) {
+        let text = crate::choice::text(USED_TODAY);
+        self.boxed_message_over_view(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0xD4));
     }
 
     /// `item_magic` (+2A4B3).

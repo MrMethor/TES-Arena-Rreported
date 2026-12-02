@@ -47,12 +47,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (200 in scope). Quirk `holiday_date_read_astray` registered (120; `%nhd` past day 344, not shown yet). The
   artifacts of armour and weapons (`+201C9`, `+201F2` with the kind asked): `artifactarmour`, `artifactshield`,
   `artifactweapon`; the Oghma Infinium (`+238CB`'s 8Eh, `+12974` with 50 points), `artifactlevel`, quirk
-  `artifact_level_draws_by_pointer` (121, shown) (204 in scope).
+  `artifact_level_draws_by_pointer` (121, shown) (204 in scope). The coffer and the 8Fh artifact used
+  (`artifactcoffer`, `artifactkey`; quirk `key_artifact_used_on_day_64`, 122) (206 in scope).
 - **For the person:** `artifactlabdown` passes `person_material_level_from_list` kept, whose level is a pixel of the
   draw buffer as the last pass left it ((302 + i, 37)); the simulation doesn't see what the presentation drew (D40),
   so the port takes the record's level and notes it. Reproducing it needs the presentation's buffer read by the
   simulation, a change to D40's seams: asked of the person.
-- **Next:** an artifact's use (its powers), then the roadmap's phase 10 rest (`notes/roadmap.md`).
+- **Next:** a worn artifact's use (its spell, `item_magic` for kinds from 80h: a session wearing one), an artifact
+  that breaks (`+2AC30`: 1F8h's text), then the roadmap's phase 10 rest (`notes/roadmap.md`).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

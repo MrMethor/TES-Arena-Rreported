@@ -381,7 +381,7 @@ impl Arena {
                         if choosing.using {
                             let place = choosing.rows.get(usize::from(chosen)).copied();
                             if let Some(place) = place {
-                                self.item_used(place);
+                                self.item_used(tick, place);
                             }
                         } else {
                             self.spell_row(tick, chosen, Some(&choosing.rows));

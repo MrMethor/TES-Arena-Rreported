@@ -1,0 +1,49 @@
+description = "As artifactfound with artifact 13 by an edit: King Orgnum's Coffer found and used (roadmap phase 10)"
+inputs = "artifactcoffer.inputs"
+seconds = 864.0
+
+[from]
+session = "artifactlabdown"
+tick = 54
+cycle = 6756985397
+
+[trace]
+hash = "a0c36829d436641f8db50ba891ead7ef47882c3fa634a7e9e9ec04374e6cad34"
+run = "ed443dc0112bc60623a44b0ddf21db9431dae90061248c9e7521fbff19a5e074"
+ticks = 56
+clockwork = "0.1.0"
+memory = "786f50c3269729e1c282473cb3430e95e21691d07e02cf5b11bed130743a7bdb"
+identity = "c48acbbcf3b7c8e25088c619e271d020cbddb3d84e227340e9d4e7b702d3ebb4"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9DD"
+type = "u8"
+note = "a scenario: the errand's artifact (DS:0FDD) made artifact 13"
+value = 13

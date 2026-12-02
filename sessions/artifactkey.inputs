@@ -1,0 +1,16 @@
+# As artifactfound, the artifact made artifact 11 by an edit (kind 8Fh): from artifactlabdown's end, by edits a cell
+# south of the chest at (48, 12) facing it, the chest clicked, the box answered; U lists the usable items, the
+# artifact alone: Enter uses it (+23991: the next lock's opening sure, DS:0DC4 7D0h); U and Enter again: "You have
+# already used that today..." in a box, answered. Roadmap phase 10.
+846500:{mouse 320 112 0}
+847000:{click 320 112}
+849500:{click 320 100}
+852000:{keydown u}
+852300:{keyup u}
+853500:{keydown enter}
+853800:{keyup enter}
+857000:{keydown u}
+857300:{keyup u}
+858500:{keydown enter}
+858800:{keyup enter}
+861000:{click 320 100}
