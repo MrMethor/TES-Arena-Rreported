@@ -459,6 +459,8 @@ impl Creatures<'_> {
             creature: true,
             cell: 0,
             exit: std::cell::Cell::new(None),
+            leave_again: false,
+            leaves: std::cell::Cell::new(0),
         };
         let at = collider.collide(new, (a.x, a.y));
         (at, self.blocked(i, at))

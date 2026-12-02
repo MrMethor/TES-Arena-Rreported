@@ -638,6 +638,10 @@ struct Rest {
     /// Where `input_frame` stopped for it.
     #[serde(default)]
     paused: Option<movement::Paused>,
+    /// The step's further walks into the way out (`Walker::leaves_after`), each the world map again, where `collide` put
+    /// the player after them, and the place they are of (a journey on a map leaves it).
+    #[serde(default)]
+    leaves: Option<(u8, (u16, u16), (u8, u8))>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -2102,6 +2106,7 @@ impl Arena {
         walker.mouse.bar = 0;
         walker.input_frame(tick);
         let stepped = walker.stepped;
+        let leaves_after = walker.leaves_after;
         // +0F778's leaving task opened a screen in move_player (a dungeon's way out, the world map): the task now,
         // `moved_position` the step's tested place (the copy move_player works on), and the pass waits in the
         // screen; `input_frame`'s rest as it closes.
@@ -2118,16 +2123,20 @@ impl Arena {
                     self.play_sound(id, cell, tick);
                 }
                 self.modal = Modal::WorldMap;
+                let place = (self.location.province, self.location.id);
                 self.rest = Some(Rest {
                     map: drawn_map,
                     floor: drawn_floor,
                     after_exit: true,
                     paused: Some(paused),
+                    leaves: leaves_after.map(|(n, at)| (n, at, place)),
                     ..Rest::default()
                 });
                 return;
             }
-            self.walk_resumed(paused, tick, &mut played);
+            if self.walk_resumed(paused, tick, &mut played, (&drawn_map, &drawn_floor)) {
+                return;
+            }
         }
         self.after_input_frame(tick, exit, played, drawn_map, drawn_floor);
     }
@@ -2166,16 +2175,55 @@ impl Arena {
             exit,
             paused,
             stepped: None,
+            leaves_after: None,
         }
     }
 
     /// `input_frame`'s rest after the screen its step's exit opened.
-    fn walk_resumed(&mut self, paused: movement::Paused, tick: &Tick, played: &mut Vec<(u8, u16)>) {
+    /// Its steps go on, and one into an exit wall again (the walk's momentum, `+0F8DD`'s loop) leaves again: its task,
+    /// `moved_position` the step's place, and a screen it opens (the world map) waited in once more. True when the pass
+    /// waits in a screen again.
+    fn walk_resumed(
+        &mut self,
+        paused: movement::Paused,
+        tick: &Tick,
+        played: &mut Vec<(u8, u16)>,
+        (drawn_map, drawn_floor): (&Option<Vec<u16>>, &Option<Vec<u16>>),
+    ) -> bool {
         let (mut exit, mut again) = (None, None);
-        self.walker(played, &mut exit, &mut again).resume(paused, tick);
-        if exit.is_some() || again.is_some() {
-            unported("an exit wall walked into again as input_frame goes on after a screen");
+        let stepped = {
+            let mut walker = self.walker(played, &mut exit, &mut again);
+            walker.resume(paused, tick);
+            walker.stepped
+        };
+        let Some(again) = again else {
+            if exit.is_some() {
+                unported("an exit wall walked into again as input_frame goes on after a screen, its step not paused");
+            }
+            return false;
+        };
+        self.moved = self.player.position.clone();
+        if let Some((x, y)) = stepped {
+            (self.moved.x, self.moved.y) = (x, y);
         }
+        if let Some(exit) = exit.take() {
+            self.exit_wall(exit, tick);
+        }
+        if self.world_map.is_some() {
+            for (id, cell) in std::mem::take(played) {
+                self.play_sound(id, cell, tick);
+            }
+            self.modal = Modal::WorldMap;
+            self.rest = Some(Rest {
+                map: drawn_map.clone(),
+                floor: drawn_floor.clone(),
+                after_exit: true,
+                paused: Some(again),
+                ..Rest::default()
+            });
+            return true;
+        }
+        self.walk_resumed(again, tick, played, (drawn_map, drawn_floor))
     }
 
     /// The world's pass after `input_frame`'s movement: an exit wall's work (`wall_hit`, in the movement), then its end
@@ -2430,6 +2478,7 @@ impl Arena {
                 after_level_up: false,
                 after_exit: false,
                 paused: None,
+                leaves: None,
             });
             return;
         }
@@ -2608,9 +2657,27 @@ impl Arena {
                 self.minute_resumed(tick);
                 self.after_minute_pass(tick, rest.map, rest.floor);
             } else if rest.after_exit {
+                // `collide`'s next candidates (+0F4AC): one into the way out again opens the world map again; after
+                // the last, the player where `collide` left it.
+                if let Some((more, at, place)) = rest.leaves {
+                    if place != (self.location.province, self.location.id) {
+                        unported("a step's further walks into a way out after a journey from it (ACD.EXE+0F4AC)");
+                    } else if more > 0 {
+                        self.exit_wall(places::Exit::Leave, tick);
+                        if self.world_map.is_some() {
+                            self.modal = Modal::WorldMap;
+                            self.rest = Some(Rest { leaves: Some((more - 1, at, place)), ..rest });
+                            return;
+                        }
+                    } else {
+                        (self.player.position.x, self.player.position.y) = at;
+                    }
+                }
                 let mut played = Vec::new();
-                if let Some(paused) = rest.paused {
-                    self.walk_resumed(paused, tick, &mut played);
+                if let Some(paused) = rest.paused
+                    && self.walk_resumed(paused, tick, &mut played, (&rest.map, &rest.floor))
+                {
+                    return;
                 }
                 self.after_input_frame(tick, None, played, rest.map, rest.floor);
             } else if rest.after_pick {
@@ -3059,6 +3126,7 @@ impl Arena {
                     after_level_up: false,
                     after_exit: false,
                     paused: None,
+                    leaves: None,
                 });
                 return;
             }
@@ -3095,6 +3163,7 @@ impl Arena {
                     after_level_up: false,
                     after_exit: false,
                     paused: None,
+                    leaves: None,
                 });
                 return;
             }
@@ -3110,6 +3179,7 @@ impl Arena {
                     after_level_up: false,
                     after_exit: false,
                     paused: None,
+                    leaves: None,
                 });
                 return;
             }
@@ -3123,6 +3193,7 @@ impl Arena {
                     after_level_up: false,
                     after_exit: false,
                     paused: None,
+                    leaves: None,
                 });
                 return;
             }
@@ -3163,6 +3234,7 @@ impl Arena {
                 after_level_up: true,
                 after_exit: false,
                 paused: None,
+                leaves: None,
             });
             return;
         }

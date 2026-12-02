@@ -444,6 +444,8 @@ impl Arena {
             self.player.state &= 0xBFFF;
             self.flags.world |= 0x80;
         } else {
+            // +04565 (+0A611): the palette and the screen kept, for `+0A6B5` as the map closes.
+            self.drawn.push(crate::drawn::Drawn::KeepScreen);
             self.world_map(tick);
             if let Some(w) = &mut self.world_map {
                 w.from_dungeon = true;

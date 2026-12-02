@@ -49,6 +49,10 @@ pub struct Collider<'a> {
     pub cell: u16,
     /// An exit wall walked into and faced (`wall_hit`, +0F778): what it does is the caller's.
     pub exit: std::cell::Cell<Option<crate::places::Exit>>,
+    /// Whether the way out's `wall_hit` returns (a dungeon's: its world map), so the candidates after it are tested
+    /// as the original's `collide` does (it stops on `world_flags` & 80h alone), and how many walked into it.
+    pub leave_again: bool,
+    pub leaves: std::cell::Cell<u8>,
 }
 
 /// What `test_position` answers: free, not, or (its carry) not and no more tests.
@@ -93,7 +97,8 @@ impl Collider<'_> {
                 Test::Stopped => return old,
                 Test::Blocked => {}
             }
-            if self.flags.world & 0x80 != 0 || self.exit.get() == Some(crate::places::Exit::Leave) {
+            let left = self.exit.get() == Some(crate::places::Exit::Leave) && !self.leave_again;
+            if self.flags.world & 0x80 != 0 || left {
                 break;
             }
         }
@@ -154,6 +159,9 @@ impl Collider<'_> {
                     } else {
                         crate::places::Exit::Up
                     };
+                    if up == crate::places::Exit::Leave {
+                        self.leaves.set(self.leaves.get().wrapping_add(1));
+                    }
                     self.exit.set(Some(up));
                 }
             } else if exits.get(1) == Some(&value) {

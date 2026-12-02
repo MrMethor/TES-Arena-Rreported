@@ -57,9 +57,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   simulation, a change to D40's seams: asked of the person.
 - **Next:** the roadmap's phase 10 rest (`notes/roadmap.md`): the main quest's fourth piece. `questgroveout` (from
   `questgrovepiece`'s end, the player's health 500 by an edit: the second level's creatures kill a 29 at once; the
-  ways up (9, 87) on level 1, (97, 54) on level 0) leaves Elden Grove for the world map, matching whole. DS:0F76 is
-  0 (the vision due at the next rest's end, `+1EC80`): from its tick 15 (in play), the world map closed and a rest
-  outside for the vision (as `vision2`'s inputs), then the step at Corinth (DS:80F4's fourth, DS:8223's building).
+  ways up (9, 87) on level 1, (97, 54) on level 0) leaves Elden Grove for the world map, matching whole.
+  `questvision4` (from its tick 13: out, Esc twice, "You have gained a level of experience!", the level's screen,
+  R C 1 Enter: the vision, DS:0F76 and 0F7A 1) is in scope and differs: its fields match to tick 7 (the first Esc
+  closes the map and the same step's next `collide` candidate walks into the way out again, the map once more:
+  ported, `Rest::leaves`), but tick 7's pictures don't: the map closed without a journey reads the level back
+  (`+0A6B5`, now drawn), and the screen `+0A611` kept was the buffer inside `move_player`, this pass's view without
+  the weapon, where the port's `KeepScreen` (`places::dungeon_left`) keeps its buffer with the last pass's hand.
+  Then the rest of that session (the level-up screen, the vision), then the step at Corinth (DS:80F4's fourth,
+  DS:8223's building).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

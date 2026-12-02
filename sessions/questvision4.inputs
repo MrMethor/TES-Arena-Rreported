@@ -1,0 +1,25 @@
+# From questgroveout's tick 13 (Elden Grove's first level, a cell west of the way out facing it, the player's health
+# 500): Up held, the dungeon left (the world map from a quest dungeon); Esc twice: the map closed, back on the first
+# level; "You have gained a level of experience!" answered, the level's screen: the strength's arrow (84, 50) three
+# times, Done (30, 178); R, camp (C), one hour (1, Enter): the vision at the rest's end (after the third piece,
+# +1EC80, +1ECEF), its screens let go (Esc twice), its box answered. Roadmap phase 10.
+1078100:{hold up 1500}
+1082000:{keydown esc}
+1082300:{keyup esc}
+1086000:{keydown esc}
+1086300:{keyup esc}
+1089000:{click 320 100}
+1092000:{click 84 50}
+1094000:{click 84 50}
+1096000:{click 84 50}
+1098000:{click 30 178}
+1101000:{keydown r}
+1101300:{keyup r}
+1103000:{keydown c}
+1103300:{keyup c}
+1105000:1{enter}
+1115000:{keydown esc}
+1115300:{keyup esc}
+1123000:{keydown esc}
+1123300:{keyup esc}
+1131000:{click 320 80}

@@ -1676,6 +1676,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   and the ruler's keep it (`Tavern::kept_done`, `Ruler::kept_done`). `tavernkept` (as `tavernrumor`, the slay job kept
   by an edit) matches whole.
 
+- A dungeon's way out walked into (`wall_hit`'s `+04563`, the world map): `collide` (+0F478) stops testing its
+  three candidates on `world_flags` & 80h alone, so after the map closes without a journey the step's next candidate
+  is tested, and one into the way out again opens the map again (`questvision4`'s tick 7: the first Esc closes it,
+  the map is there again; the second closes it for good). The port counts the candidates that walked into it
+  (`Collider::leaves`), keeps the player where it was until the last map has closed (`Rest::leaves`), and reopens
+  the map for each. Closed without a journey, `+045A9` reads the level back (`+0A6B5`); with one, `+04586` too, the
+  screen cleared after it (its pictures left out by the port).
+
 ## The artifacts (2026-11-30; roadmap phase 10, `src/artifacts.rs`)
 
 - A citizen's General rumor whose percent draw is at most twice the level and one (20 at most) goes to `+1FDE3`: an

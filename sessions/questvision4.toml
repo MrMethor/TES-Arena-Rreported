@@ -1,0 +1,16 @@
+description = "Out of Elden Grove, a rest outside: the vision after the third piece (roadmap phase 10)"
+inputs = "questvision4.inputs"
+seconds = 1136.0
+
+[from]
+session = "questgroveout"
+tick = 13
+cycle = 8623649270
+
+[trace]
+hash = "5b696187fa03cc2e1935cc6ce286f2c19ed8b83a0d3d7446afa0fbbb8fa32bf1"
+run = "1128eed31ed410bdfbb05ab1e69785e9300abcaa6e1d9c0cd4b16095cc40b732"
+ticks = 61
+clockwork = "0.1.0"
+memory = "07cdf7604ecff5e7890eb19e249481c27eca3976d7bba163b15e720c72fbdcab"
+identity = "088b3df8233fc7a8a81b03d52d6952147d2aed2f1ccebce939044c7f4ad108d2"

@@ -283,6 +283,9 @@ pub struct Walker<'a> {
     pub paused: &'a mut Option<Paused>,
     /// The last step's position tested (`moved_position` as `collide` tests it).
     pub stepped: Option<(u16, u16)>,
+    /// A step whose candidates walked into a dungeon's way out more than once: the hits after the first, each the
+    /// world map again as the last closes, and where `collide` then put the player (`Rest::leaves`).
+    pub leaves_after: Option<(u8, (u16, u16))>,
 }
 
 /// DS:7F35: "Pick spell target."
@@ -333,6 +336,15 @@ impl Walker<'_> {
         };
         leaving
             && self.leave_task == crate::places::DUNGEON_LEAVE
+            && self.level.location_kind != 4
+            && self.player.state & 0x80 == 0
+            && self.player.state & 0x4000 == 0
+    }
+
+    /// Whether the way out's leaving task returns from `wall_hit` (`+04563`: a dungeon's, its world map), as
+    /// `exit_pauses` but before the exit is known.
+    fn leave_returns(&self) -> bool {
+        self.leave_task == crate::places::DUNGEON_LEAVE
             && self.level.location_kind != 4
             && self.player.state & 0x80 == 0
             && self.player.state & 0x4000 == 0
@@ -899,8 +911,17 @@ impl Walker<'_> {
             creature: false,
             cell: self.player.cell,
             exit: std::cell::Cell::new(None),
+            leave_again: self.leave_returns(),
+            leaves: std::cell::Cell::new(0),
         };
-        let at = collider.collide(new, old);
+        let mut at = collider.collide(new, old);
+        // Walked into a dungeon's way out more than once: `collide` goes on after each world map, so the player stays
+        // where it was until the last has closed.
+        let leaves = collider.leaves.get();
+        if leaves > 1 {
+            self.leaves_after = Some((leaves - 1, at));
+            at = old;
+        }
         let (z, climbing, climbed, tables, exit) = (
             collider.z.get(),
             collider.climbing.get(),

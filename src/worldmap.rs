@@ -818,6 +818,16 @@ impl Arena {
         // `+25866`), the piles let go (`+244C9`) and `world_flags` | 80h; else the palette alone.
         if w.from_dungeon {
             let name = crate::texts::name(rrc_runtime::original::program().bytes(DS + 0x1304, 13));
+            // +045A9 (+0A6B5), no journey: the palette black, the screen kept back and copied, the palette faded back.
+            // (With a journey, +04586's: the screen cleared after it, its pictures left out here.)
+            if !journey {
+                self.drawn.extend([
+                    crate::drawn::Drawn::Black,
+                    crate::drawn::Drawn::ScreenBack,
+                    crate::drawn::Drawn::Copied,
+                    crate::drawn::Drawn::PaletteBack,
+                ]);
+            }
             if journey {
                 self.drawn.extend([crate::drawn::Drawn::Cleared, crate::drawn::Drawn::Copied]);
             }
