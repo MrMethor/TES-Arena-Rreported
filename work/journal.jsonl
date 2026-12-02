@@ -5257,3 +5257,84 @@
 {"t":1796228242,"cmd":"compare","args":["artifactkey","--transplant","1","--fix","key_artifact_used_on_day_64"],"ok":false,"sourced":3}
 {"t":1796228319,"cmd":"compare","args":["artifactkey","--transplant","1"],"ok":true,"session":"artifactkey","end":"match"}
 {"t":1796228347,"cmd":"compare","args":["artifactcoffer","--transplant","1"],"ok":true,"session":"artifactcoffer","end":"match"}
+{"t":1796228384,"cmd":"trace","args":["artifactfound"],"ok":true}
+{"t":1796228385,"cmd":"session","args":["add","artifactring","--from","artifactfound","--tick","27","--seconds","860","--inputs","artifactring.inputs","--description","From artifactfound's end: the Ring of Phynaster worn and used, its spell cast (roadmap phase 10)"],"ok":true}
+{"t":1796228389,"cmd":"record","args":["artifactring"],"ok":true}
+{"t":1796228389,"cmd":"frame","args":["artifactring","--tick","13","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/ar.png"],"ok":true}
+{"t":1796228405,"cmd":"record","args":["artifactring"],"ok":true}
+{"t":1796228405,"cmd":"trace","args":["artifactring"],"ok":true}
+{"t":1796228405,"cmd":"frame","args":["artifactring","--tick","58","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/ar2.png"],"ok":true}
+{"t":1796228412,"cmd":"peek","args":["artifactring","--tick","58","ACD.EXE+3BC12","--len","57"],"ok":true}
+{"t":1796228412,"cmd":"peek","args":["artifactring","--tick","1","ACD.EXE+3BC12","--len","57"],"ok":true}
+{"t":1796228432,"cmd":"record","args":["artifactring"],"ok":true}
+{"t":1796228432,"cmd":"trace","args":["artifactring"],"ok":true}
+{"t":1796228432,"cmd":"trace","args":["artifactring"],"ok":true}
+{"t":1796228433,"cmd":"peek","args":["artifactring","--tick","59","ACD.EXE+3BC25","--len","38"],"ok":true}
+{"t":1796228433,"cmd":"frame","args":["artifactring","--tick","59","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/ar3.png"],"ok":true}
+{"t":1796228445,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":false,"session":"artifactring","end":"tick 17: the screen"}
+{"t":1796228451,"cmd":"show","args":["ACD.EXE+1359E","--asm","--bytes","80"],"ok":true,"sourced":2}
+{"t":1796228462,"cmd":"show","args":["ACD.EXE+13B02","--asm","--bytes","70"],"ok":true}
+{"t":1796228462,"cmd":"show","args":["ACD.EXE+13708","--asm","--bytes","90"],"ok":true}
+{"t":1796228487,"cmd":"show","args":["ACD.EXE+12FFD","--asm","--bytes","200"],"ok":true,"sourced":3}
+{"t":1796228490,"cmd":"show","args":["ACD.EXE+13020","--asm","--bytes","260"],"ok":true}
+{"t":1796228492,"cmd":"show","args":["ACD.EXE+13078","--asm","--bytes","260"],"ok":true}
+{"t":1796228581,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":false,"session":"artifactring","end":"tick 24: clip_kept[3]","sourced":3}
+{"t":1796228592,"cmd":"show","args":["ACD.EXE+04C80","--asm","--bytes","70"],"ok":true}
+{"t":1796228606,"cmd":"watch","args":["artifactring","clip_rect","--len","8","--tick","17","--ticks","8","--lines","30"],"ok":true}
+{"t":1796228639,"cmd":"trace","args":["artifactring","--item","clip_rect"],"ok":true}
+{"t":1796228641,"cmd":"trace","args":["artifactring","--item","clip_kept"],"ok":true}
+{"t":1796228642,"cmd":"watch","args":["artifactring","clip_rect","--len","8","--tick","9","--ticks","2","--lines","20"],"ok":true}
+{"t":1796228647,"cmd":"watch","args":["artifactring","clip_rect","--len","8","--tick","10","--ticks","1","--lines","30"],"ok":true}
+{"t":1796228651,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at ab3678c started 1796226658"}
+{"t":1796228654,"cmd":"show","args":["character_sheet","--asm","--bytes","120"],"ok":true,"sourced":1}
+{"t":1796228700,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":false,"session":"artifactring","end":"tick 30: the screen"}
+{"t":1796228711,"cmd":"compare","args":["artifactring","--transplant","1","--to","30","--notes"],"ok":false,"session":"artifactring","end":"tick 30: the screen"}
+{"t":1796228812,"cmd":"compare","args":["artifactring","--transplant","1","--to","30"],"ok":false,"session":"artifactring","end":"tick 30: the screen","stuck":true,"sourced":3}
+{"t":1796228829,"cmd":"watch","args":["artifactring","MEM+ADE8F","--tick","30","--ticks","1","--chain","8"],"ok":true}
+{"t":1796228839,"cmd":"show","args":["ACD.EXE+0541E","--asm","--bytes","60"],"ok":true}
+{"t":1796228841,"cmd":"show","args":["ACD.EXE+05422","--asm","--bytes","60"],"ok":true}
+{"t":1796228843,"cmd":"trace","args":["artifactring","--item","pointer_drawn"],"ok":true}
+{"t":1796228871,"cmd":"show","args":["ACD.EXE+286AF","--asm","--bytes","40"],"ok":true}
+{"t":1796228873,"cmd":"show","args":["ACD.EXE+28690","--asm","--bytes","40"],"ok":true}
+{"t":1796228875,"cmd":"show","args":["ACD.EXE+286A0","--asm","--bytes","20"],"ok":true}
+{"t":1796228875,"cmd":"show","args":["ACD.EXE+2869A","--asm","--bytes","24"],"ok":true}
+{"t":1796228884,"cmd":"show","args":["ACD.EXE+077EC","--asm","--bytes","50"],"ok":true}
+{"t":1796228884,"cmd":"show","args":["ACD.EXE+05454","--asm","--bytes","60"],"ok":true}
+{"t":1796228886,"cmd":"show","args":["ACD.EXE+077F0","--asm","--bytes","60"],"ok":true}
+{"t":1796228887,"cmd":"show","args":["ACD.EXE+05458","--asm","--bytes","80"],"ok":true}
+{"t":1796228891,"cmd":"show","args":["ACD.EXE+25B18","--asm","--bytes","90"],"ok":true,"sourced":3}
+{"t":1796228898,"cmd":"watch","args":["artifactring","pointer_drawn","--tick","30","--ticks","1","--chain","6"],"ok":true}
+{"t":1796228922,"cmd":"show","args":["ACD.EXE+059B5","--asm","--bytes","40"],"ok":true}
+{"t":1796228927,"cmd":"show","args":["ACD.EXE+285E9","--asm","--bytes","40"],"ok":true}
+{"t":1796228982,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":false,"session":"artifactring","end":"tick 33: spells.timers[16]","sourced":3}
+{"t":1796228992,"cmd":"show","args":["ACD.EXE+2A4B3","--asm","--bytes","175"],"ok":true}
+{"t":1796228994,"cmd":"show","args":["ACD.EXE+2A5AE","--asm","--bytes","40"],"ok":true}
+{"t":1796229015,"cmd":"show","args":["ACD.EXE+2A574","--asm","--bytes","60"],"ok":true}
+{"t":1796229069,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":true,"session":"artifactring","end":"match"}
+{"t":1796229072,"cmd":"show","args":["ACD.EXE+17853","--asm","--bytes","140"],"ok":true,"sourced":3}
+{"t":1796229095,"cmd":"watch","args":["artifactring","scratch_12d0","--reads","--chain","4"],"ok":true}
+{"t":1796229099,"cmd":"show","args":["scratch_12d0"],"ok":true}
+{"t":1796229112,"cmd":"watch","args":["artifactring","ACD.EXE+3D351","--len","46","--reads","--tick","10","--ticks","1"],"ok":true}
+{"t":1796229113,"cmd":"show","args":["ACD.EXE+3D351","--bytes","46"],"ok":true,"sourced":3}
+{"t":1796229117,"cmd":"watch","args":["artifactring","actor_cells","--reads","--tick","10","--ticks","1","--lines","80"],"ok":true}
+{"t":1796229168,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":true,"session":"artifactring","end":"match"}
+{"t":1796229179,"cmd":"compare","args":["sheet","--transplant","1"],"ok":true,"session":"sheet","end":"match"}
+{"t":1796229184,"cmd":"compare","args":["use","--transplant","1"],"ok":true,"session":"use","end":"match"}
+{"t":1796229209,"cmd":"compare","args":["potion","--transplant","1"],"ok":true,"session":"potion","end":"match"}
+{"t":1796229441,"cmd":"compare","args":["spellbook","--transplant","1"],"ok":true,"session":"spellbook","end":"match"}
+{"t":1796229447,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1796229450,"cmd":"compare","args":["automap","--transplant","1"],"ok":true,"session":"automap","end":"match"}
+{"t":1796229454,"cmd":"compare","args":["cell","--transplant","1"],"ok":false}
+{"t":1796229483,"cmd":"compare","args":["artifactcoffer","--transplant","1"],"ok":true,"session":"artifactcoffer","end":"match"}
+{"t":1796229489,"cmd":"compare","args":["cell","--transplant","1"],"ok":false}
+{"t":1796229497,"cmd":"compare","args":["cell","--transplant","1"],"ok":false}
+{"t":1796229536,"cmd":"compare","args":["cell","--transplant","1"],"ok":false}
+{"t":1796229591,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":true,"session":"artifactring","end":"match"}
+{"t":1796229617,"cmd":"suspects","args":["artifactring"],"ok":true}
+{"t":1796229617,"cmd":"scope","args":["a-16","a-26","a-35","automap","bitten","brk","cast","cell","cure","dart","dungeon","h-11","h-20","h-32","h-47","h-59","heal","healed","hit-11","hit-12","hit-20","hit-22","hit-25","hit-28","hit-30","hit-32","hit-39","hit-40","hit-42","hit-43","hit-47","hit-57","hit-59","hit-6","hit-63","keys","lock","logbook","mainload","pass","pit","pot-a","pot-b","pot-c","rest","saveload","sheet","spellbook","status","strike","t-10","t-19","t-31","t-53","t-8","travel","use","w-3","exit","door","shop","shopout","streets","gate","wild","wildedge","crypt","store","buy","levelup","sell","pile","tavern","roomrest","temple","heal2","journey","journey2","guildin","guild","potion","magic","identify","talk","whereis","rumors","savetown","savewild","vision","questwhere","queststep","questno","questtravel","questitem","questback","questgive","questlab","questpiece","offer","room","jobdone","questpalace","questweb","questheart","questheartgive","questgrove","questgrovepiece","heavy","tooheavy","heavier","drink","tavernrumor","cureall","bless2","potionday","potionmerge","vision2","repair","repairwait","repairback","repairlong","repairgold","repairfull","repairdear","repairedit","steal","stealok","stealaway","sneak","sneakin","haggle","haggle2","haggle3","haggle4","potionhaggle","roomhaggle","sellhaggle","stealcall","stealseen","nodigital","guildsteal","guildstealm","guildcaught","guildspell","guildspellhol","guildspellfull","spellmaker","spellmkname","spellmkdmg","spellmkbuy","spellmkedit","spellmklight","spellmkcost","spellmkfx","spellmkfull","palacejob","palaceoffer","palacelair","palacelast","palaceslay","palacedone","palaceend","palacefull","palacedeliver","palacegoes","palaceguild","palacedelivered","palaceescort","escortleaves","palacerescue","palacefetch","palacecapture","rescuelair","rescuelast","rescued","capturelair","capturelast","capture","rescuedone","capturedone","rumorkept","fetchvisit","escortdone","tavernkept","artifactrumor","artifacttavern","artifactcontact","artifactaccept","artifactpoor","artifactagain","artifactagainpaid","artifactcounter","artifactgiveup","artifactmap","artifactmapdown","artifactmapchest","artifactout","artifactjourney","artifactlabdown","artifactfound","artifactarmour","artifactshield","artifactweapon","artifactlevel","artifactcoffer","artifactkey","artifactring"],"ok":true}
+{"t":1796229622,"cmd":"show","args":["ACD.EXE+13776","--asm","--bytes","60"],"ok":true}
+{"t":1796229624,"cmd":"show","args":["ACD.EXE+13797","--asm","--bytes","20"],"ok":true}
+{"t":1796229626,"cmd":"show","args":["ACD.EXE+13793","--asm","--bytes","24"],"ok":true}
+{"t":1796229642,"cmd":"watch","args":["artifactring","ACD.EXE+44C89","--len","1"],"ok":true}
+{"t":1796229646,"cmd":"suspects","args":["--judge","ACD.EXE+13793","--not-a-bug","not a bug: +13793 pushes the word at DS:9288 (text_colour and the byte after it) and +1379F pops it back around the selected row's outline (+13BEF), which writes neither: the byte after text_colour is written back as it was"],"ok":true}
+{"t":1796229646,"cmd":"suspects","args":["--judge","ACD.EXE+1379F","--not-a-bug","not a bug: +13793 pushes the word at DS:9288 (text_colour and the byte after it) and +1379F pops it back around the selected row's outline (+13BEF), which writes neither: the byte after text_colour is written back as it was"],"ok":true}

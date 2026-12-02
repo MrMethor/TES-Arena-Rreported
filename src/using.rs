@@ -129,8 +129,8 @@ impl Arena {
                 if number == 0xFF {
                     r.magic = r.magic.wrapping_add(0x19).min(r.max_magic);
                 } else {
-                    // +29DED: the spell's level is the record's and one.
-                    self.spell_begin(number, 0x10);
+                    // +2A57B: the record's level 0Fh for the cast.
+                    self.item_cast(number, 0x0F);
                 }
                 self.item_remove(at);
                 self.items_sort();
@@ -152,7 +152,7 @@ impl Arena {
                         return;
                     }
                     item.hands -= 1;
-                    self.spell_begin(number, u16::from(level));
+                    self.item_cast(number, level.wrapping_sub(1));
                     return;
                 }
                 level
@@ -166,7 +166,9 @@ impl Arena {
         if kind & 0x80 != 0 {
             item.condition = item.condition.wrapping_sub(cost >> 1);
             let broke = (item.condition as i16) < 0;
-            self.spell_begin(number, 0x14);
+            // +2A533: `spell_cost_paid` 8000h (nothing to give back).
+            self.spells.cost_paid = 0x8000;
+            self.item_cast(number, 0x13);
             if broke {
                 self.player.record.items[at].condition = 0;
                 self.item_breaks(at);
@@ -185,7 +187,16 @@ impl Arena {
             return;
         }
         item.condition = left;
-        self.spell_begin(number, u16::from(level));
+        self.item_cast(number, level.wrapping_sub(1));
+    }
+
+    /// `+2A5AE` (and the potion's `+2A574`): `spell_begin` with the record's level byte (DS:01AA) made
+    /// `record_level` meanwhile (CL less one; the potion's 0Fh), which the spell's level (it and one) and the
+    /// effects on the caster read; then put back.
+    fn item_cast(&mut self, number: u8, record_level: u8) {
+        let kept = std::mem::replace(&mut self.player.record.level, record_level);
+        self.spell_begin(number, u16::from(record_level) + 1);
+        self.player.record.level = kept;
     }
 
     /// `+2AC2B`: the item's broken: its name in the status line, no longer worn; the weapon's type again. A kind from 80h

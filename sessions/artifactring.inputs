@@ -1,0 +1,14 @@
+# From artifactfound's end (the Ring of Phynaster in the inventory): the character sheet (F1), Next Page (264, 185)
+# to the equipment; the ring's row (120, 63) clicked, and again: worn; Exit (40, 194), Done (30, 178); U lists the usable
+# items, Enter uses the first (the ring: its spell, +2A4B3 for a kind from 80h). Roadmap phase 10.
+854500:{keydown f1}
+854800:{keyup f1}
+857000:{click 264 185}
+859000:{click 120 63}
+860500:{click 120 63}
+862500:{click 40 194}
+864500:{click 30 178}
+867000:{keydown u}
+867300:{keyup u}
+868500:{keydown enter}
+868800:{keyup enter}

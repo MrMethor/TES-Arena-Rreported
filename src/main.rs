@@ -3876,6 +3876,8 @@ impl Arena {
 
 /// The sheet's page's block and its arrows' column (`+12BFE`, `+12C35`).
 const PAGE_BLOCK: [u16; 4] = [0, 0, 0xA7, 0x9F];
+/// The equipment list's region (`+130CA`, `+13B02`).
+const LIST_BLOCK: [u16; 4] = [0x0C, 0x2F, 0x92, 0x58];
 const ARROWS_BLOCK: [u16; 4] = [0x26, 0x30, 8, 0x48];
 const HEAD_BLOCK: [u16; 4] = [0xDA, 0, 0x4A, 0x37];
 
@@ -4090,6 +4092,8 @@ struct Screen {
     page_kept: Option<choice::Kept>,
     arrows_kept: Option<choice::Kept>,
     head_kept: Option<choice::Kept>,
+    /// The equipment list's region as kept (`Drawn::KeepList`).
+    list_region_kept: Option<choice::Kept>,
     /// The game's pictures by name (the creatures' CFAs, the weapons'), read when first drawn.
     pictures: std::collections::BTreeMap<String, Vec<u8>>,
     /// What the automap's pointer was drawn over.
@@ -5373,9 +5377,9 @@ impl Screen {
                 creation::map_scrolled(&mut self.buffer, frame, &page, textures::picture(scroll), &mut self.pending);
             }
             Drawn::Copied => frame.pixels[..n].copy_from_slice(&self.buffer[..n]),
-            Drawn::PointerOff => self
-                .screen_pointer
-                .take_off_from(&mut self.buffer, &mut frame.pixels),
+            // +0541E restores what was under the pointer into the buffer ([A900h]'s segment, +059B5), wherever it was
+            // drawn: only the bar's own (+285E9, +286AF) make [A900h] the screen's first.
+            Drawn::PointerOff => self.screen_pointer.take_off(&mut self.buffer),
             // With 20h (and its palette), faded to it in 12 steps (+056CC's +05E50).
             Drawn::Picture(name, flags) if flags & 0x30 == 0x20 => {
                 interface::picture(&mut self.buffer, frame, name, flags | 0x10);
@@ -5561,6 +5565,12 @@ impl Screen {
             &Drawn::Arrows(y) => interface::arrows(&mut self.buffer, y),
             Drawn::KeepPage => self.page_kept = Some(choice::Kept::of(&self.buffer, PAGE_BLOCK)),
             Drawn::KeepHead => self.head_kept = Some(choice::Kept::of(&self.buffer, HEAD_BLOCK)),
+            Drawn::KeepList => self.list_region_kept = Some(choice::Kept::of(&self.buffer, LIST_BLOCK)),
+            Drawn::ListPutBack => {
+                if let Some(k) = &self.list_region_kept {
+                    k.put_back(&mut self.buffer);
+                }
+            }
             Drawn::HeadPutBack => {
                 if let Some(k) = &self.head_kept {
                     k.put_back(&mut self.buffer);

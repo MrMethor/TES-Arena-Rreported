@@ -85,7 +85,7 @@ pub enum Drawn {
     Cleared,
     /// The buffer copied to the screen (`+09466`).
     Copied,
-    /// The pointer taken off the screen where it was drawn (`+0541E`).
+    /// The pointer taken off (`+0541E`): what was under it put back into the buffer, wherever it was drawn.
     PointerOff,
     /// A picture (`+056CC`, by `+17619` with flags | 4): the IMG named so drawn into the buffer at its place
     /// (`+0582C`) unless flags & 80h; with 40h the buffer copied to the screen (`+0946A`); its palette, if it has
@@ -215,6 +215,10 @@ pub enum Drawn {
     PagePutBack,
     KeepArrows,
     ArrowsPutBack,
+    /// The equipment list's region kept as its page opens, after `equip.img` (`+130CA`: (0Ch, 2Fh), 92h by 58h, into
+    /// DS:9030's segment at C350h), and put back as the selection moves (`+13B02`).
+    KeepList,
+    ListPutBack,
     /// The head's place kept from the body as `+143A9` drew it (`+143DD`: (DAh, 0), 4Ah by 37h, page 1) and put back
     /// (`+145D6`).
     KeepHead,

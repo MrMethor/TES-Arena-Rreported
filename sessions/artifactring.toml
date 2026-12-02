@@ -1,0 +1,16 @@
+description = "From artifactfound's end: the Ring of Phynaster worn and used, its spell cast (roadmap phase 10)"
+inputs = "artifactring.inputs"
+seconds = 874.0
+
+[from]
+session = "artifactfound"
+tick = 27
+cycle = 6821123666
+
+[trace]
+hash = "ec215be461c2080b6c03c1a6e1bbfd7d63a7dfa2cd6bbf7427f9e2aa83fd938d"
+run = "60453f3292ad74c89f44f62a423487505355c819fb50980a893139e07378aec2"
+ticks = 59
+clockwork = "0.1.0"
+memory = "e09d5da9011b2b0ec2fd7d9826fd29e3b3408b1aabd817681877c634b7682149"
+identity = "0cc0110e4e4848f2c29da7c72f1da0d7a2bd07375b93f008c42892a30c127a62"

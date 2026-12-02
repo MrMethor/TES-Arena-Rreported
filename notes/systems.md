@@ -1788,7 +1788,18 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   "The magic coffer yields %d gold." in the status line for 15; 8Fh makes the next lock's opening sure
   (`view_click_modes`' third 7D0h). `+1EB31` leaves 8Fh's +1 40h (weighing nothing), so on day 64 a new one is
   refused (quirk `key_artifact_used_on_day_64`). Artifacts of kinds from 8Dh aren't weighed (categories 2 and up),
-  so +1 is the day only. `artifactcoffer` and `artifactkey` (artifacts 13 and 11 by an edit) match whole. `artifactlabdown` passes
+  so +1 is the day only. `artifactcoffer` and `artifactkey` (artifacts 13 and 11 by an edit) match whole.
+- A worn artifact used (`item_magic` +2A4B3, kinds from 80h): its condition less half the spell's cost, `spell_cost_paid`
+  8000h, cast at level 20. Every item's cast (`+2A5AE`, the potion's `+2A574`) makes the record's level byte (DS:01AA)
+  CL less one (the potion's 0Fh) for the time of `spell_begin`, so the effects on the caster that read it (a
+  resistance's time, `+2D217`) have it. `artifactring` (from `artifactfound`'s end: the sheet's equipment page, the
+  ring's row clicked twice, worn; U, the ring's spell) matches whole. On the way: a row of the equipment list newly
+  selected puts its region back (kept as the page opened, after `equip.img`: (0Ch, 2Fh), 92h by 58h) and draws the
+  rows again (`+135E1`); the sheet makes the clip the screen's as it opens (`+25500`) and leaves it so; `+0541E`
+  puts what was under the pointer back into the buffer ([A900h]), wherever it was drawn, only the bar's own
+  (`+285E9`, `+286AF`) working on the screen, so a list opened with the pointer on the bar leaves it shown; the
+  sheet's backdrop tests the actors' cells (`+1787C`: `input_flags` | 20h on one), DS:12D0 besides changing
+  nothing. `artifactlabdown` passes
   a person's armour made with `person_material_level_from_list` kept (the level read from the draw buffer's pixel at
   (302 + the class's place, 37), which the port's simulation doesn't see: noted).
 - `+2EB3C` (is today a holiday; else the next one's index and day) past day 158h, when no holiday is left in the

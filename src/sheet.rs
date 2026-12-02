@@ -91,6 +91,8 @@ impl Arena {
         if self.player.record.damage_low == 0 {
             return true;
         }
+        // +25500 (+09A98): the screen's clip, which nothing puts back as the sheet closes.
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
         self.sheet_backdrop();
         // The files these write hold no state the port keeps (mapping.toml's `[[file]]`, Rrecreate D233), as at the
         // creation and a level-up: +0A611's TEMPSAVE.$$$ (the level's map and floor, kept in memory here) and
@@ -148,6 +150,7 @@ impl Arena {
             Drawn::Cleared,
             Drawn::Figure(self.figure()),
             Drawn::Picture(page(EQUIP), 0),
+            Drawn::KeepList,
             Drawn::Palette(page(crate::sheet_page::PALETTE)),
         ];
         drawn.extend(self.figure_page());
@@ -295,9 +298,11 @@ impl Arena {
         ]
     }
 
-    /// `+17853`: the sheet's backdrop by where the player stands: a cell whose map word's low byte isn't 0, or
-    /// one of 23 cells (DS:1951), input_flags | 20h; else, the wilderness or outdoors, & DFh; else by the floor
-    /// (DS:12D0, `+178A8`: not ported), & DFh.
+    /// `+17853`: the sheet's backdrop by where the player stands: a cell whose map word's low byte isn't 0, input_flags
+    /// | 20h; else the wilderness or outdoors, & DFh; else the cell an actor's (`+1787C`: among `actor_cells`' 23),
+    /// | 20h; else & DFh. What it leaves in DS:12D0 besides (1 outdoors, else by world_flags2 & 10h or the floor's
+    /// word at the cell less [9030h] against C00h, `+1789D`) changes nothing: nothing reads it before its other users
+    /// (`+2917C`, the stocks' codes) write it.
     fn sheet_backdrop(&mut self) {
         let word = self
             .map
@@ -308,10 +313,10 @@ impl Arena {
             self.movement.input_flags |= 0x20;
             return;
         }
-        if self.flags.world2 & 0x200 == 0 && self.flags.world & 4 == 0 {
-            unported(
-                "the sheet's backdrop from the listed cells and the floor (ACD.EXE+1787C, +1789D)",
-            );
+        let outdoors = self.flags.world2 & 0x200 != 0 || self.flags.world & 4 != 0;
+        if !outdoors && self.actor_cells.iter().take(0x17).any(|&c| c == self.player.cell) {
+            self.movement.input_flags |= 0x20;
+            return;
         }
         self.movement.input_flags &= 0xFFDF;
     }
@@ -516,14 +521,23 @@ impl Arena {
             l.selected = 0xFF;
             return;
         };
+        let before = l.selected;
         l.selected = (row as u8).wrapping_add(l.top);
         l.beyond = 0;
+        // +135E1: another row selected: the pointer off and the list's region back (`+13B02`), the pointer off again
+        // and its rows (`+13708`).
+        let moved = l.selected != before;
         if u16::from(l.selected) >= present {
             l.beyond = 1;
             unported("an entry after the items selected (ACD.EXE+13896)");
         }
         if l.mode != 0 && right {
             unported("an item's description on a right click (ACD.EXE+132C8)");
+        }
+        if moved {
+            let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack, Drawn::PointerOff];
+            drawn.extend(self.equipment_list());
+            self.drawn.extend(drawn);
         }
     }
 }
