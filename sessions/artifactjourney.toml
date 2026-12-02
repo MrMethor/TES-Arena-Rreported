@@ -1,0 +1,42 @@
+description = "From the Hole of Skouhoth's way out by the world map to the Labyrinth of Skous, the artifact's dungeon in Morrowind (roadmap phase 10)"
+inputs = "artifactjourney.inputs"
+seconds = 830.0
+
+[from]
+session = "artifactout"
+tick = 24
+cycle = 6382008422
+
+[trace]
+hash = "3fa1dd20c4745297996a2ded0ec45b4dfa4e084d8745724030c89b7d2077e380"
+run = "0132ab6e8fc853bcad190feff9ceb10dc19795079a23a889749690d05b819077"
+ticks = 22
+clockwork = "0.1.0"
+memory = "a7572a33079f6730c4faf0c9bc077d33d09def5c495f37ba96370431d0824432"
+identity = "694f79b17e7f66a46caad0d94147b64768a22a39940c10c77c4ab48db55c7f5f"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of level 0's way out (10, 10)"
+
+[edit.value]
+x = 1344
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of level 0's way out (10, 10)"
+
+[edit.value]
+x = 1344
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way out, -y"
+value = 256

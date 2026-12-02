@@ -1227,8 +1227,9 @@ pub(crate) fn holiday(minutes: u32) -> Option<u16> {
 }
 
 /// `+2EB3C` whole: the day of the year (the minutes' day, 360 a year) a holiday, its index (CF set); else the next
-/// holiday's index and day (CX, DX), and past day 158h (none after it this year) the first's (CX 0, DX its day: SI
-/// left at DS:33AD).
+/// holiday's index and day (CX, DX), and past day 158h (none after it this year) CX 0 and DX the word at the
+/// caller's DS:SI, which it never set (quirk `holiday_date_read_astray`, its one reader of DX past it, `%nhd`, has
+/// it): here the first holiday's day, as the fix has it.
 pub(crate) fn next_holiday(minutes: u32) -> Result<u16, (u16, u16)> {
     let day = (minutes % 0x7E900 / 0x5A0) as i16;
     let days = program().i16s(DS + 0x33AD, 64);

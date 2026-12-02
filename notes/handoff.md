@@ -40,14 +40,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   - the liquid's pages given at a transplant (`[[present]] liquid_pages`, `[[carry]] liquid_pages.read`): the floor's
     background in a dungeon entered from a town (notes/systems.md, "The artifacts").
   - 196 sessions in scope; the register (`rrc quirk`) at 119, 45 of their switches not shown yet; `rrc check` clean.
-- **Next, the artifact's dungeon** (the errand's end): a session from `artifactmapchest`'s end out of the dungeon (its
-  way up on each level, or the world map from outside), the world map to Morrowind's dungeon (CITYDATA's province 3,
-  location 32 + DS:0FE4), down its 4 levels (each level's way down 1C1Ch: read the map from the port's trace,
-  `.rrc/compare/SESSION/port.jsonl`, the `map` field at the level's first tick), its chest at DS:0FEE (y × 256 + x
-  × 2). Then port `+238CB`: `+1EC56` with 8Eh (the artifact whose kind is 8Eh takes `+12974`, a level up); else
-  `+177F1` (40 slots, +0Eh & 40h used; full: "Your inventory is full." DS:19DE in DS:1026's font), the chest off
-  (`+239E5`), `+1EAD8` (1F5h's text in a box, the artifact's item made by `+1EB31` from DS:78C3's kind: the makers
-  in `src/making.rs`; put in the free slot, `items_sort`; DS:0FDD to 0FEF cleared but DS:0FE7), DS:0FE5 FFh.
+- **Done since (2026-12-02):** the artifact's dungeon, the errand's end: `artifactout` (up and out of the Hole of
+  Skouhoth: a quest dungeon left opens the world map), `artifactjourney` (Morrowind, the Labyrinth of Skous at (148,
+  74), its level 0), `artifactlabdown` (its ways down (42, 10), (10, 10), (42, 10); the chest at (48, 12)) and
+  `artifactfound` (`+238CB`, `+1EAD8`, `+1EB31`: the Ring of Phynaster made, the errand cleared): each matches whole
+  (200 in scope). Quirk `holiday_date_read_astray` registered (120; `%nhd` past day 344, not shown yet).
+- **For the person:** `artifactlabdown` passes `person_material_level_from_list` kept, whose level is a pixel of the
+  draw buffer as the last pass left it ((302 + i, 37)); the simulation doesn't see what the presentation drew (D40),
+  so the port takes the record's level and notes it. Reproducing it needs the presentation's buffer read by the
+  simulation, a change to D40's seams: asked of the person.
+- **Next:** the other artifacts' kinds in `+1EB31` (weapons and armour, kinds to 88h, `+201C9`/`+201F2`; the one that
+  raises a level, 8Eh, `+12974`), an artifact's use (its powers), then the roadmap's phase 10 rest (`notes/roadmap.md`).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

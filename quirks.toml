@@ -347,6 +347,13 @@ shown = "haggle4 tick 33: player.record.items[1].condition"
 provenance = "agent"
 
 [[quirk]]
+name = "holiday_date_read_astray"
+at = "ACD.EXE+2EB70"
+what = "+2EB3C past day 158h (no holiday left in the year) jumps to +2EB70 before SI is set, so DX is the word at the caller's DS:SI; %nhd (+2E30E, the next holiday's date from tomorrow) multiplies it by 1440 for the date, so from day 344 on its text's date is read from DS:1770 plus the code's place in the text (the trie leaves SI there, +1BCB4's text being at [9030h]:1770h): the loaded province's record (DS:1429) at 347h on"
+fix = "the next year's first holiday, DS:33AD's first day (SI at DS:33AD)"
+provenance = "agent"
+
+[[quirk]]
 name = "hour_job_message_last_record"
 at = "ACD.EXE+1B5DB"
 what = "an hour's message of a palace's job (+1B228: an escort's last day, a job's end) fills its codes from DS:0F72's record, the job dealt with last (made, offered, done, a rumor's, or each looked at on a dungeon's last level), not the job whose hour it is: with two jobs taken, or after a quest dungeon's last level (the fourth record's), it names another job's places and days"

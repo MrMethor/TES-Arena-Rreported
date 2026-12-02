@@ -1,0 +1,7 @@
+# From artifactlabdown's end (the Labyrinth of Skous's last level, the artifact's chest at (48, 12), DS:0FEE 0C60h),
+# by edits a cell south of it facing it: the chest clicked (+299D5: +23873, its cell DS:0FEE's in the artifact's
+# dungeon: +238CB, the chest taken off, +1EAD8: the artifact found, its item made by +1EB31), the box answered.
+# Roadmap phase 10.
+846500:{mouse 320 112 0}
+847000:{click 320 112}
+849500:{click 320 100}

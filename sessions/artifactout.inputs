@@ -1,0 +1,7 @@
+# From artifactmapchest's end (the Hole of Skouhoth's last level, the map found), by edits a cell south of each
+# level's way up facing it (-y): walk into it, level by level ((42, 10), (10, 10), (42, 10): the ways down
+# artifactmapdown took), then out of level 0 by (10, 10), where the journey put the player. Roadmap phase 10.
+791000:{hold up 1500}
+793500:{hold up 1500}
+796100:{hold up 1500}
+798700:{hold up 1500}

@@ -1753,9 +1753,30 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:0FEE's, DS:102C's font made current; in the map's dungeon the chest's word 0 (`+239E5`), `+1EA80` (1F4h's text
   in a message box: "You have found the map that leads to %art, somewhere in the province of %apr..."; "%adn" (on
   DS:0FDE turned left 4 a word & 7 of 3276:730F's, " of ", a race 9 name on it turned right 4) named in DS:0FE5's
-  province, DS:0FE4 its number, marked; 1F7h's entry in the logbook), DS:0FE3 FFh; in the artifact's dungeon the
-  artifact (`+238CB`: not ported yet). `artifactmapchest` (by edits a cell south of the chest at (47, 16)) matches
-  whole, the logbook and CITYDATA too.
+  province, DS:0FE4 its number, marked; 1F7h's entry in the logbook), DS:0FE3 FFh; in the artifact's dungeon
+  (`+238CB`) the artifact: the one whose kind is 8Eh takes `+12974` (a level up, 1FAh's text: not ported); else with
+  no free slot of the first 40 (+0Eh & 40h) "Your inventory is full." (DS:19DE) in DS:1026's font and the chest stays;
+  else the chest's word 0 (`+239E5`), `+1EAD8` (1F5h's text in a box; the artifact's item made by `+1EB31` from
+  DS:78C3's kind & 7Fh: a ring or other magic item by `+1D188`'s maker with DS:36DD's type, flags & CFh, +10h FFh, a
+  ring's +4 DS:7870's; a weapon or armour (kinds to 88h, not ported) or a plain one (flags | 48h); then flags | 1,
+  +12h FFh, +11h DS:78B3's, the kind, the price 100000 (the coffer's 25000); DS:13C8 left the index; put in the free
+  slot and sorted; DS:0FDD to 0FEF cleared but DS:0FE7's word, which gets the artifact's bit) and DS:0FE5 FFh.
+  `artifactmapchest` (by edits a cell south of the chest at (47, 16)) matches whole, the logbook and CITYDATA too.
+- The errand's end, as sessions (each by edits before a way up or down, facing it): `artifactout` (up the Hole of
+  Skouhoth's levels by the ways down `artifactmapdown` took, out of level 0 at (10, 10): a quest dungeon left opens
+  the world map, `+04563`), `artifactjourney` (from its tick 24: out, Morrowind's region (480, 60), the Labyrinth of
+  Skous at (148, 74) on its map, Travel, the arrival into its level 0), `artifactlabdown` (its ways down: (42, 10),
+  (10, 10), (42, 10), as the Hole's; the chest at (48, 12), DS:0FEE 0C60h) and `artifactfound` (the chest clicked:
+  the Ring of Phynaster, artifact 12, made, the errand cleared, bit 12 found) match whole. `artifactlabdown` passes
+  a person's armour made with `person_material_level_from_list` kept (the level read from the draw buffer's pixel at
+  (302 + the class's place, 37), which the port's simulation doesn't see: noted).
+- `+2EB3C` (is today a holiday; else the next one's index and day) past day 158h, when no holiday is left in the
+  year, jumps to its end before SI is set: CX 0 and DX the word at the caller's DS:SI. Only `%nhd` (`+2E30E`, the
+  next holiday's date from tomorrow) reads DX there: the trie leaves SI at the code's end in the text, which
+  `+1BCB4` keeps at [9030h]:1770h, so from day 344 on the date is the word of the data segment at DS:1770 plus that
+  place: the province's record read last (DS:1429) from 347h on, a location's name or place (quirk
+  `holiday_date_read_astray`; the fix the first holiday of the next year). The per-pass caller (`+049D9`, the
+  holiday told) reads only the carry.
 - The liquid's pages at a transplant: `+0DEA8` copies the floor's background from the liquid's frames in EMS (contexts
   `liquid_context` (4) to its + 2: a frame at (k / 2) × 10000h + (k & 1) × 7D00h), as `+0DFDB` read them (DS:CD00
   `liquid_file` names the file they hold: +0DFDB reads only another) and `+002F2` recoloured the water at a light step

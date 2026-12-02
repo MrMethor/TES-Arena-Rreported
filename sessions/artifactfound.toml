@@ -1,0 +1,42 @@
+description = "The artifact's chest opened on the Labyrinth of Skous's last level: the artifact found (roadmap phase 10)"
+inputs = "artifactfound.inputs"
+seconds = 853.0
+
+[from]
+session = "artifactlabdown"
+tick = 54
+cycle = 6756985397
+
+[trace]
+hash = "166e9d69176fc8d83c17a4023924ccc5fca6180cdfb9c9b5c7e8fa47bdcc16ca"
+run = "702755dbd548719f7fb3082dae4c9ff67da029370ea639106ba41572d363e8b8"
+ticks = 27
+clockwork = "0.1.0"
+memory = "48bafeae2f2ba7ea9661a6ba5ee7542d49ac5aea7ed67e1a4a2ea48c1736be66"
+identity = "927599089f304878d73706cb3c96a7f9541a084e6956907c699bbb181ac6960b"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256

@@ -38,6 +38,10 @@ const STATES: u32 = SEG + 0x73AC;
 const JOB_KINDS: u32 = SEG + 0x75A4;
 /// The Imperial province.
 const IMPERIAL: u8 = 8;
+/// Where `+1BCB4`'s text is in its segment (DS:6E55, 1770h in every run), and where the province's record read last
+/// is in the data segment (DS:1429).
+const TEXT_AT: u16 = 0x1770;
+const PROVINCE_RECORD_AT: u16 = 0x1429;
 /// 3276:72FB "%qf".
 const QF: u32 = SEG + 0x72FB;
 /// `%tl`'s parts: a tavern's (3276:3CB6 colours, 3D5D on the water's nouns, 3DF7 inland's), a store's (3F71, 403E),
@@ -362,6 +366,19 @@ impl Arena {
         text
     }
 
+    /// `+2EB3C`'s DX past day 158h with SI the trie's (quirk `holiday_date_read_astray`): the word at DS:SI, SI
+    /// DS:6E55's 1770h (where `+1BCB4` keeps its text, in [9030h]'s segment) plus the code's end in the text, which
+    /// is the province's record read last (DS:1429, `province_loaded`) from 347h on.
+    fn holiday_day_astray(&self, end: usize) -> Option<u16> {
+        let at = usize::from(TEXT_AT - PROVINCE_RECORD_AT) + end;
+        if at + 2 > crate::location::PROVINCE {
+            unported("%nhd past day 344 in a text so long that DS:SI is past the province's record (ACD.EXE+2EB70)");
+            return None;
+        }
+        let record = crate::location::province_record(self.games.slot, self.province_loaded)?;
+        Some(u16::from_le_bytes([record[at], record[at + 1]]))
+    }
+
     /// The handler at `handler` for the code ending at `end` in `text`: its text and where the text goes on.
     fn code(&mut self, tick: &Tick, handler: u32, text: &[u8], end: usize, codes: &Codes) -> Option<(Vec<u8>, usize)> {
         let next = text.get(end).copied().unwrap_or(0);
@@ -411,11 +428,17 @@ impl Arena {
                 nth(DS + 0x3261, usize::from(i))
             }
             // The next holiday's date from tomorrow on (`+2EB3C` a day on: the day it is, else the next holiday's),
-            // as the day's minutes in the first year (`+01508`) to before its " in the year" (`+2DE41`).
+            // as the day's minutes in the first year (`+01508`) to before its " in the year" (`+2DE41`). Past day
+            // 158h `+2EB3C` reads DX at an SI it never set (quirk `holiday_date_read_astray`): the trie's, the text's
+            // place past the code.
             0x2E30E => {
                 let tomorrow = self.clock.minutes.wrapping_add(0x5A0);
+                let past_last = tomorrow % 0x7E900 / 0x5A0 > 0x158;
                 let day = match crate::places::next_holiday(tomorrow) {
                     Ok(_) => (tomorrow % 0x7E900 / 0x5A0) as u16,
+                    Err(_) if past_last && rrc_runtime::keeps("holiday_date_read_astray") => {
+                        self.holiday_day_astray(end)?
+                    }
                     Err((_, day)) => day,
                 };
                 without_year(crate::status::date_text(u32::from(day) * 0x5A0))

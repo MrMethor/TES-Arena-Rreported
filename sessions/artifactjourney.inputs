@@ -1,0 +1,11 @@
+# From artifactout's tick 24 (the Hole of Skouhoth's level 0), by edits a cell south of its way out (10, 10) facing
+# it: Up held walks into it, the dungeon left (+04537's +04563: the world map from a quest dungeon); Morrowind's
+# region; the Labyrinth of Skous (148, 74: the artifact's dungeon, DS:0FE5 3, DS:0FE4 12) clicked, its days' box
+# answered; Travel; the arrival's box answered. Roadmap phase 10.
+798700:{hold up 1500}
+803000:{click 480 60}
+806000:{mouse 296 74 0}
+807000:{click 296 74}
+810000:{click 206 120}
+813000:{click 124 181}
+821000:{click 320 100}

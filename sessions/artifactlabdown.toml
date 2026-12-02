@@ -1,0 +1,94 @@
+description = "Down the Labyrinth of Skous's four levels, the artifact's dungeon (roadmap phase 10)"
+inputs = "artifactlabdown.inputs"
+seconds = 845.0
+
+[from]
+session = "artifactjourney"
+tick = 22
+cycle = 6636978786
+
+[trace]
+hash = "2478702ac05dfb64aa6eeba123ef836858905068c5863df7869c87bff1630a4e"
+run = "91b8a9d615d98d25a7706bfb203c655ec386d35840df1dd98ee8bae2b5656c4e"
+ticks = 54
+clockwork = "0.1.0"
+memory = "f5bb01b743be14eb631eac71f66ce2c36a48d5848cb27e7726700163938c354b"
+identity = "7631a8ad59add38800e4e26e067a0eab961931578d6d86e189ce273753d8ad2d"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of level 0's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 11
+at = "player_position"
+note = "a scenario: a cell south of level 1's way down (10, 10)"
+
+[edit.value]
+x = 1344
+y = 1472
+z = 60
+
+[[edit]]
+tick = 11
+at = "moved_position"
+note = "a scenario: a cell south of level 1's way down (10, 10)"
+
+[edit.value]
+x = 1344
+y = 1472
+z = 60
+
+[[edit]]
+tick = 11
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 18
+at = "player_position"
+note = "a scenario: a cell south of level 2's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 18
+at = "moved_position"
+note = "a scenario: a cell south of level 2's way down (42, 10)"
+
+[edit.value]
+x = 5440
+y = 1472
+z = 60
+
+[[edit]]
+tick = 18
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
