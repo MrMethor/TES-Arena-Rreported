@@ -1799,7 +1799,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   puts what was under the pointer back into the buffer ([A900h]), wherever it was drawn, only the bar's own
   (`+285E9`, `+286AF`) working on the screen, so a list opened with the pointer on the bar leaves it shown; the
   sheet's backdrop tests the actors' cells (`+1787C`: `input_flags` | 20h on one), DS:12D0 besides changing
-  nothing. `artifactlabdown` passes
+  nothing.
+- An artifact that breaks (`+2AC30`): DS:1AA4 its kind & 7Fh, 1F8h's text (`%arc`, `+2DC97`: DS:35F0's names by kind
+  & 7Fh) in a message box by `+1BCAC` (60h, and the font current: `+2AC30` sets none, so used from the U list it is
+  DS:102E's, the list's), the item taken out (`+191C9`), the weapon's type again (`+18C56`). `artifactbreak` (the
+  coffer's condition made 5 by an edit, used: its draw takes it below 0) matches whole. An artifact broken by a blow
+  would take the font current in the actors' pass: noted, not reached. `artifactlabdown` passes
   a person's armour made with `person_material_level_from_list` kept (the level read from the draw buffer's pixel at
   (302 + the class's place, 37), which the port's simulation doesn't see: noted).
 - `+2EB3C` (is today a holiday; else the next one's index and day) past day 158h, when no holiday is left in the

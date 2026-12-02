@@ -363,6 +363,9 @@ struct Arena {
     /// An item a blow on the player broke, for `item_breaks` after the actors.
     #[serde(skip)] // not fed: set and taken in one pass's actors
     broken_item: Option<usize>,
+    /// DS:1AA4: the kind & 7Fh of the artifact that broke last (`+2AC30`), which `%arc` names.
+    #[serde(default)]
+    artifact_broken: u8,
     /// The spells creatures cast on themselves in the pass (`Creatures::self_casts`).
     #[serde(skip)] // not fed: the creatures' turns fill it and the same pass empties it
     self_casts: Vec<(u16, usize)>,
@@ -1939,7 +1942,7 @@ impl Arena {
         let mut played = Vec::new();
         self.creatures_seen(view, &mut listed, &mut played).update_actors();
         if let Some(at) = self.broken_item.take() {
-            self.item_breaks(at);
+            self.item_breaks(tick, at, false);
         }
         self.self_casts_applied(&mut played);
         // The sounds the actors played (play_sound), in their order, and the missiles' (+2A131, after them).

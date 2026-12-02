@@ -1,0 +1,11 @@
+# As artifactcoffer (artifact 13 by an edit, King Orgnum's Coffer found), its condition made 5 by an edit at tick 20:
+# U lists it, Enter uses it: the draw of 10 to 100 takes its condition below 0, it breaks (+2AC30: an artifact, 1F8h's
+# text in a box, the item taken out, the weapon's type again); the box answered. Roadmap phase 10.
+846500:{mouse 320 112 0}
+847000:{click 320 112}
+849500:{click 320 100}
+852000:{keydown u}
+852300:{keyup u}
+853500:{keydown enter}
+853800:{keyup enter}
+856500:{click 320 100}

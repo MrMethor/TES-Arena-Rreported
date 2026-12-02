@@ -805,6 +805,8 @@ impl Arena {
             0x2DCF7 => nth(PEOPLES, usize::from(self.made.quest_places.get(3).copied().unwrap_or(0))),
             // %art: the artifact's name (`+2DC7E`), DS:1CE4's DS:0FDD-th.
             0x2DC7E => nth(DS + 0x1CE4, usize::from(self.saved.engine_byte(0x0FDD))),
+            // %arc: the artifact that broke (`+2DC97`), DS:35F0's (the names by kind & 7Fh) DS:1AA4-th.
+            0x2DC97 => nth(DS + 0x35F0, usize::from(self.artifact_broken)),
             // %mpr: the artifact's map's province (`+2E1D9`), DS:2F06's DS:0FE3-th.
             0x2E1D9 => nth(PEOPLES, usize::from(self.made.quest_places.get(1).copied().unwrap_or(0))),
             // %amn: the dungeon the artifact's map is in (`+2DC19`): on DS:0FDE's dword plus the minutes (DS:05CC) a word

@@ -23,7 +23,7 @@ const COST: usize = 0x32;
 /// The panel's list (DS:5AF4), its colours (+25B18) and its font (DS:102E, `teenyfnt.dat`).
 const PANEL_LIST: Spec = Spec { at: 0x5AF4 };
 const PANEL_COLOURS: [u8; 5] = [0xFD, 0xFE, 0xF9, 0xF2, 0xF5];
-const PANEL_FONT: u32 = DS + 0x3A9F;
+pub(crate) const PANEL_FONT: u32 = DS + 0x3A9F;
 /// `+2A40F`'s refusals: "Silence spell prevents spell casting." and "Not enough spell points...".
 const SILENCED: u32 = DS + 0x7D77;
 const NOT_ENOUGH: u32 = DS + 0x7D9D;

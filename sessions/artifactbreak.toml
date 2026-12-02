@@ -1,0 +1,56 @@
+description = "As artifactcoffer with the coffer's condition made 5: used, it breaks (roadmap phase 10)"
+inputs = "artifactbreak.inputs"
+seconds = 860.0
+
+[from]
+session = "artifactlabdown"
+tick = 54
+cycle = 6756985397
+
+[trace]
+hash = "8b50b4ad52122f15781c58cae5163c281a12383df2169d63030df02912b7b912"
+run = "4cbac64b1e22e25ffbedd28432da775e3fefd95bea55eb2edc8a9e891c9c55fe"
+ticks = 38
+clockwork = "0.1.0"
+memory = "0e744d437ad93979f238b6bef60b03ef19612c94e07af2fcfb0487239bd22bb9"
+identity = "05d9681254ede08cfd2ca927914a03aa3b442f975d6823caab3675731337ba89"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9DD"
+type = "u8"
+note = "a scenario: the errand's artifact (DS:0FDD) made artifact 13"
+value = 13
+
+[[edit]]
+tick = 20
+at = "ACD.EXE+3BC2B"
+type = "u16"
+note = "a scenario: the coffer's condition (the second item's +6) made 5"
+value = 5

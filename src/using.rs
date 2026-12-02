@@ -61,7 +61,7 @@ impl Arena {
         match item.kind {
             0x8F => self.key_artifact_used(tick, usize::from(place)),
             0x8D => self.coffer_used(tick, usize::from(place)),
-            _ => self.item_magic(place),
+            _ => self.item_magic(tick, place),
         }
     }
 
@@ -81,7 +81,7 @@ impl Arena {
         let left = item.condition.wrapping_sub(gold);
         if (left as i16) < 0 {
             item.condition = 0;
-            self.item_breaks(at);
+            self.item_breaks(tick, at, true);
             return;
         }
         item.condition = left;
@@ -115,7 +115,7 @@ impl Arena {
     }
 
     /// `item_magic` (+2A4B3).
-    fn item_magic(&mut self, place: u8) {
+    fn item_magic(&mut self, tick: &Tick, place: u8) {
         self.clear_click_modes();
         let at = usize::from(place);
         let item = &self.player.record.items[at];
@@ -148,7 +148,7 @@ impl Arena {
                     // +2A501: its charges (+3) pay for it.
                     let item = &mut self.player.record.items[at];
                     if item.hands == 0 {
-                        self.item_breaks(at);
+                        self.item_breaks(tick, at, true);
                         return;
                     }
                     item.hands -= 1;
@@ -171,7 +171,7 @@ impl Arena {
             self.item_cast(number, 0x13);
             if broke {
                 self.player.record.items[at].condition = 0;
-                self.item_breaks(at);
+                self.item_breaks(tick, at, true);
             }
             return;
         }
@@ -183,7 +183,7 @@ impl Arena {
             .overflowing_sub(cost / u16::from(level.max(1)));
         if broke {
             item.condition = 0;
-            self.item_breaks(at);
+            self.item_breaks(tick, at, true);
             return;
         }
         item.condition = left;
@@ -200,11 +200,20 @@ impl Arena {
     }
 
     /// `+2AC2B`: the item's broken: its name in the status line, no longer worn; the weapon's type again. A kind from 80h
-    /// (an artifact) goes altogether, with its own text (+1BCAC, not ported).
-    pub(crate) fn item_breaks(&mut self, at: usize) {
+    /// (an artifact) goes altogether (`+2AC30`): DS:1AA4 its kind & 7Fh (`%arc`'s), 1F8h's text in a message box
+    /// (`+1BCAC` with AX 0: in 60h and the font current, which `+2AC30` doesn't set: `used`, the U list's, DS:102E's),
+    /// the item taken out (`+191C9`) and the weapon's type again (`+18C56`).
+    pub(crate) fn item_breaks(&mut self, tick: &Tick, at: usize, used: bool) {
         let item = &mut self.player.record.items[at];
         if item.kind & 0x80 != 0 {
-            unported("an artifact that breaks (ACD.EXE+2AC30, +1BCAC)");
+            self.artifact_broken = item.kind & 0x7F;
+            if !used {
+                unported("an artifact broken by a blow: its box in the font current then (ACD.EXE+2AC30)");
+            }
+            let text = self.quest_text(tick, 0x1F8);
+            self.boxed_message_over_view(tick, text, (crate::spells::PANEL_FONT, crate::interface::MARBLE, 0x60));
+            self.item_remove(at);
+            self.weapon_type();
             return;
         }
         let flags = item.flags;
