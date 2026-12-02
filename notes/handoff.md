@@ -55,11 +55,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   draw buffer as the last pass left it ((302 + i, 37)); the simulation doesn't see what the presentation drew (D40),
   so the port takes the record's level and notes it. Reproducing it needs the presentation's buffer read by the
   simulation, a change to D40's seams: asked of the person.
-- **Next:** the roadmap's phase 10 rest (`notes/roadmap.md`): the main quest's fourth piece. From `questgrovepiece`'s
-  end DS:0F76 is 0 (the vision due at the next rest's end, `+1EC80`), but R there is refused (enemies near on
-  Elden Grove's second level: a session tried, R, C, 1 Enter, Esc, ended in the menus): leave the dungeon first
-  (its ways up from the port's trace, `map` at the level's first tick), then rest outside for the vision (as
-  `vision2`'s inputs), then the step at Corinth (DS:80F4's fourth, DS:8223's building).
+- **Next:** the roadmap's phase 10 rest (`notes/roadmap.md`): the main quest's fourth piece. `questgroveout` (from
+  `questgrovepiece`'s end, the player's health 500 by an edit: the second level's creatures kill a 29 at once; the
+  ways up (9, 87) on level 1, (97, 54) on level 0) leaves Elden Grove for the world map, matching whole. DS:0F76 is
+  0 (the vision due at the next rest's end, `+1EC80`): from its tick 15 (in play), the world map closed and a rest
+  outside for the vision (as `vision2`'s inputs), then the step at Corinth (DS:80F4's fourth, DS:8223's building).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

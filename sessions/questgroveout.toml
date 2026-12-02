@@ -1,0 +1,77 @@
+description = "Out of Elden Grove after the third piece, to the world map (roadmap phase 10)"
+inputs = "questgroveout.inputs"
+seconds = 1084.0
+
+[from]
+session = "questgrovepiece"
+tick = 45
+cycle = 8590989220
+
+[trace]
+hash = "7c43f76e1440252d784b218876287c7574997075eed0d2c38495c25496c0fc45"
+run = "498cd49909e69e8769eb12115758a06fc0fc97a0d3fe2f718bbff78b5d2a1cdf"
+ticks = 16
+clockwork = "0.1.0"
+memory = "2e2ac078e479d283fb6c06e783ee40e72ae7a75188e59d887da722e41e8d335b"
+identity = "0cb07f8a02bdc81bcecf5b5d7e1d9053ced276175efd822fc2ee46a86c295255"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell east of level 1's way up (9, 87)"
+
+[edit.value]
+x = 1344
+y = 11200
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell east of level 1's way up (9, 87)"
+
+[edit.value]
+x = 1344
+y = 11200
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, -x"
+value = 384
+
+[[edit]]
+tick = 11
+at = "player_position"
+note = "a scenario: a cell west of level 0's way out (97, 54)"
+
+[edit.value]
+x = 12352
+y = 6976
+z = 60
+
+[[edit]]
+tick = 11
+at = "moved_position"
+note = "a scenario: a cell west of level 0's way out (97, 54)"
+
+[edit.value]
+x = 12352
+y = 6976
+z = 60
+
+[[edit]]
+tick = 11
+at = "player_angle"
+note = "a scenario: facing the way out, +x"
+value = 128
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player's health 500 (the second level's creatures kill a 29 in the next pass)"
+
+[edit.value]
+hp = 500
+max_hp = 500

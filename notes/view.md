@@ -563,7 +563,12 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   (`+0A337`), indoors too, and skips the ceiling's half: always fogged (`+23441`), the rows above the horizon filled
   with the fog's colour (`+2347C`, 64h). Elden Grove is fogged so from its first pass, whose floor's half is drawn
   before the fog is put on (NORMAL.LGT's tables, the dark colour 70h) and its walls and flats after (FOG.LGT's, 64h,
-  the fog's light): the port's `Scene::walls_lit` (questgrove's tick 49 showed it, past a wall's edge).
+  the fog's light): the port's `Scene::walls_lit` (questgrove's tick 49 showed it, past a wall's edge). Every pass
+  the floor's half is drawn before that task, with the light `command_keys` left for it (`+048FB`: radius 140h; the
+  task makes it 280h for the walls), so the port draws a noon-light pass's floor's half with the sight before the task
+  (`Arena::noon_before`) and its walls and flats with the task's; a level reached by the stairs has its fog put on in
+  its first pass that way (the dark colour 70h and NORMAL.LGT's tables for its floor's half): `questgroveout`'s ticks
+  10 to 12 showed both, through a gate.
 - The stairs change the level in move_player, after the view: that pass's frame is the old level's (the port keeps
   its record, map and floor for the scene, `LevelDrawn`). It is serialized: lockstep's feed between the pass and its
   drawing goes through the state's serialization, and lost it (a black view at questgrovepiece's tick 15; Rrecreate

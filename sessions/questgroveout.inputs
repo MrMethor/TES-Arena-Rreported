@@ -1,0 +1,6 @@
+# From questgrovepiece's end (Elden Grove's second level, the third piece found), the player's health 500 by an
+# edit (the level's creatures kill a 29 at once); by edits a cell east of the way up (9, 87) facing it (-x): Up held
+# walks into it (the first level); then (edits) a cell west of the way out (97, 54) facing it (+x), Up held: the
+# dungeon left, the world map from a quest dungeon (+04563). Roadmap phase 10.
+1075500:{hold up 1500}
+1078100:{hold up 1500}

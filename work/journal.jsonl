@@ -5372,3 +5372,44 @@
 {"t":1796230276,"cmd":"trace","args":["questvision4","--tick","2"],"ok":true}
 {"t":1796230276,"cmd":"frame","args":["questvision4","--tick","1","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv4a.png"],"ok":true}
 {"t":1796231540,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 73d4ea2 started 1796229671"}
+{"t":1796242881,"cmd":"trace","args":["questgrovepiece","--item","level.number"],"ok":true}
+{"t":1796242881,"cmd":"trace","args":["questgrove","--item","level.number"],"ok":true}
+{"t":1796242918,"cmd":"trace","args":["questgrove","--item","player.angle"],"ok":false}
+{"t":1796242933,"cmd":"session","args":["add","questgroveout","--from","questgrovepiece","--tick","45","--seconds","1084","--inputs","questgroveout.inputs","--description","Out of Elden Grove after the third piece, to the world map (roadmap phase 10)"],"ok":true}
+{"t":1796242945,"cmd":"record","args":["questgroveout"],"ok":true}
+{"t":1796242945,"cmd":"trace","args":["questgroveout"],"ok":true}
+{"t":1796242945,"cmd":"trace","args":["questgroveout","--item","level.number"],"ok":true}
+{"t":1796242955,"cmd":"trace","args":["questgroveout","--path"],"ok":true}
+{"t":1796242975,"cmd":"record","args":["questgroveout"],"ok":true}
+{"t":1796242975,"cmd":"trace","args":["questgroveout"],"ok":true}
+{"t":1796242975,"cmd":"trace","args":["questgroveout","--item","level.number"],"ok":true}
+{"t":1796243023,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":false,"session":"questgroveout","end":"tick 10: the screen","sourced":1}
+{"t":1796243043,"cmd":"compare","args":["questgroveout","--transplant","11"],"ok":false,"session":"questgroveout","end":"tick 12: the screen"}
+{"t":1796243049,"cmd":"compare","args":["questgroveout","--transplant","9","--to","10"],"ok":false,"session":"questgroveout","end":"tick 10: the screen","sourced":1}
+{"t":1796243061,"cmd":"compare","args":["questgroveout","--transplant","9","--to","10"],"ok":false,"session":"questgroveout","end":"tick 10: the screen","sourced":1}
+{"t":1796243068,"cmd":"trace","args":["questgroveout","--item","liquid_file"],"ok":true}
+{"t":1796243069,"cmd":"watch","args":["questgroveout","liquid_file","--tick","8","--ticks","4","--chain","5"],"ok":true}
+{"t":1796243077,"cmd":"watch","args":["questgroveout","liquid_file","--tick","3","--ticks","2","--chain","6"],"ok":true}
+{"t":1796243078,"cmd":"show","args":["ACD.EXE+46017","--texts","1"],"ok":true}
+{"t":1796243078,"cmd":"show","args":["ACD.EXE+46024","--texts","1"],"ok":true}
+{"t":1796243091,"cmd":"show","args":["ACD.EXE+0DEA8","--asm","--bytes","120"],"ok":true}
+{"t":1796243105,"cmd":"watch","args":["questgroveout","liquid_seen","--tick","9","--ticks","2","--chain","6","--lines","20"],"ok":true}
+{"t":1796243204,"cmd":"compare","args":["questgroveout","--transplant","1","--to","12"],"ok":false,"session":"questgroveout","end":"tick 10: the screen","stuck":true,"sourced":4}
+{"t":1796243213,"cmd":"watch","args":["questgroveout","dark_colours","--len","2","--tick","9","--ticks","2","--chain","6","--cycles"],"ok":true}
+{"t":1796243213,"cmd":"trace","args":["questgroveout","--item","dark_colours"],"ok":false}
+{"t":1796243374,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":false,"session":"questgroveout","end":"tick 11: the screen"}
+{"t":1796243458,"cmd":"compare","args":["questgroveout","--transplant","1","--to","12"],"ok":false,"session":"questgroveout","end":"tick 11: the screen"}
+{"t":1796243531,"cmd":"compare","args":["questgroveout","--transplant","10"],"ok":false,"session":"questgroveout","end":"tick 11: the screen","stuck":true,"sourced":3}
+{"t":1796243562,"cmd":"watch","args":["questgroveout","world_flags2","--tick","11","--ticks","1","--chain","4","--cycles"],"ok":true}
+{"t":1796243564,"cmd":"watch","args":["questgroveout","light_radius","--tick","11","--ticks","1","--chain","4","--cycles"],"ok":true}
+{"t":1796243565,"cmd":"watch","args":["questgroveout","near_light_count","--tick","11","--ticks","1","--chain","4","--cycles"],"ok":true}
+{"t":1796243566,"cmd":"watch","args":["questgroveout","light_levels","--tick","11","--ticks","1","--chain","4","--cycles"],"ok":true}
+{"t":1796243676,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":true,"session":"questgroveout","end":"match"}
+{"t":1796243712,"cmd":"compare","args":["questgrove","--transplant","1"],"ok":true,"session":"questgrove","end":"match"}
+{"t":1796243749,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1796243774,"cmd":"compare","args":["questweb","--transplant","1"],"ok":true,"session":"questweb","end":"match"}
+{"t":1796243801,"cmd":"compare","args":["questlab","--transplant","1"],"ok":true,"session":"questlab","end":"match"}
+{"t":1796243840,"cmd":"compare","args":["questheart","--transplant","1"],"ok":true,"session":"questheart","end":"match"}
+{"t":1796243913,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":true,"session":"questpalace","end":"match"}
+{"t":1796244090,"cmd":"suspects","args":["questgroveout"],"ok":true}
+{"t":1796244090,"cmd":"scope","args":["a-16","a-26","a-35","automap","bitten","brk","cast","cell","cure","dart","dungeon","h-11","h-20","h-32","h-47","h-59","heal","healed","hit-11","hit-12","hit-20","hit-22","hit-25","hit-28","hit-30","hit-32","hit-39","hit-40","hit-42","hit-43","hit-47","hit-57","hit-59","hit-6","hit-63","keys","lock","logbook","mainload","pass","pit","pot-a","pot-b","pot-c","rest","saveload","sheet","spellbook","status","strike","t-10","t-19","t-31","t-53","t-8","travel","use","w-3","exit","door","shop","shopout","streets","gate","wild","wildedge","crypt","store","buy","levelup","sell","pile","tavern","roomrest","temple","heal2","journey","journey2","guildin","guild","potion","magic","identify","talk","whereis","rumors","savetown","savewild","vision","questwhere","queststep","questno","questtravel","questitem","questback","questgive","questlab","questpiece","offer","room","jobdone","questpalace","questweb","questheart","questheartgive","questgrove","questgrovepiece","heavy","tooheavy","heavier","drink","tavernrumor","cureall","bless2","potionday","potionmerge","vision2","repair","repairwait","repairback","repairlong","repairgold","repairfull","repairdear","repairedit","steal","stealok","stealaway","sneak","sneakin","haggle","haggle2","haggle3","haggle4","potionhaggle","roomhaggle","sellhaggle","stealcall","stealseen","nodigital","guildsteal","guildstealm","guildcaught","guildspell","guildspellhol","guildspellfull","spellmaker","spellmkname","spellmkdmg","spellmkbuy","spellmkedit","spellmklight","spellmkcost","spellmkfx","spellmkfull","palacejob","palaceoffer","palacelair","palacelast","palaceslay","palacedone","palaceend","palacefull","palacedeliver","palacegoes","palaceguild","palacedelivered","palaceescort","escortleaves","palacerescue","palacefetch","palacecapture","rescuelair","rescuelast","rescued","capturelair","capturelast","capture","rescuedone","capturedone","rumorkept","fetchvisit","escortdone","tavernkept","artifactrumor","artifacttavern","artifactcontact","artifactaccept","artifactpoor","artifactagain","artifactagainpaid","artifactcounter","artifactgiveup","artifactmap","artifactmapdown","artifactmapchest","artifactout","artifactjourney","artifactlabdown","artifactfound","artifactarmour","artifactshield","artifactweapon","artifactlevel","artifactcoffer","artifactkey","artifactring","artifactbreak","questgroveout"],"ok":true}

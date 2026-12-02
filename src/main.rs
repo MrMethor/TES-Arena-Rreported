@@ -403,6 +403,11 @@ struct Arena {
     /// it fills the rows above the horizon with (`planes::Planes::fogged_rows`; the presentation's, unmapped).
     #[serde(default)]
     view_noon: Option<u8>,
+    /// With a noon light, the sight as the view's floor half drew it, before `+0A33E`'s sky task (its light, which
+    /// `command_keys` set for the pass after, `+048FB`; on the level's first pass its dark colours too), and whether
+    /// that task put the fog on in this pass (FOG.LGT's tables after the floor's half).
+    #[serde(skip)] // not fed: set by the pass's view and drawn by its scene
+    noon_before: Option<(Sight, bool)>,
     /// `world_flags` as the view's floor half draws (after the sky's task; command_keys' `light_by_hour` sets 8000h
     /// later in the pass): the presentation's, unmapped.
     #[serde(default)]
@@ -1228,9 +1233,12 @@ impl Arena {
         // +0A337: with a noon light (the INF's *CEILING), DS:CD1A's task again after the floor's half, indoors too
         // (`+23441`: fogged), and no ceiling's half.
         self.view_noon = None;
+        self.noon_before = None;
         if self.level.noon_light != 0 {
+            let before = (self.sight.clone(), self.level.noon_light & 0x80 == 0);
             self.sky_task();
             self.view_noon = self.sight.dark.get(1).copied();
+            self.noon_before = Some(before);
         }
         // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
@@ -3338,6 +3346,9 @@ struct Scene<'a> {
     view_fog: Option<(bool, u8)>,
     /// With a noon light, the colour `+0A33E`'s sky task fills the rows above the horizon with.
     view_noon: Option<u8>,
+    /// With a noon light, the sight its floor's half is drawn with and whether the pass put the fog on
+    /// (`Arena::noon_before`).
+    noon_before: Option<(&'a Sight, bool)>,
     /// On a noon-light level's first pass, what its walls and flats are drawn with: the fog `+0A33E`'s task put on
     /// after the floor's half (`+23576`: FOG.LGT's tables, its dark colours, the light the view's walks left).
     walls_lit: Option<(&'a Sight, Option<(u16, Vec<u16>)>)>,
@@ -3766,6 +3777,7 @@ impl rrc_runtime::present::Shows for Arena {
             view_near_lights: self.view_near_lights.clone(),
             view_fog: self.view_fog,
             view_noon: self.view_noon,
+            noon_before: self.noon_before.as_ref().map(|(s, put)| (s, *put)),
             walls_lit: None,
             horizon: &self.town.horizon,
             view_world: self.view_world,
@@ -4253,6 +4265,25 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             if let Some(last) = self.pending.pop() {
                 *frame = last.frame;
             }
+            return;
+        }
+        // A noon-light level's pass (not a level's entry, `ViewStart`'s): `+0A337`'s sky task comes after the floor's
+        // half, which is drawn with the light the pass began with (and on the level's first, the dark colours and the
+        // tables before the fog: after the stairs); the walls and flats as the task left it.
+        let entered = scene.drawn.iter().any(|d| matches!(d, drawn::Drawn::ViewStart { .. }));
+        if pass == "play"
+            && !entered
+            && let Some((before, fog_put)) = scene.noon_before
+        {
+            let mut floor = scene.clone();
+            floor.walls_lit = Some((scene.sight, scene.view_light.clone()));
+            if fog_put {
+                floor.fog_tables = false;
+            }
+            floor.sight = before;
+            (floor.view_light, floor.view_near_lights) = (None, None);
+            floor.noon_before = None;
+            self.draw_pass(pass, &floor, frame);
             return;
         }
         self.draw_pass(pass, scene, frame);
