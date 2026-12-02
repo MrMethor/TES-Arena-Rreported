@@ -3067,8 +3067,25 @@ impl Arena {
                 movement: &mut self.movement,
             }
             .act_on_pick(tick);
-            if let Some(cell) = chest {
-                self.chest_clicked(tick, cell);
+            // +299D5: the Oghma Infinium's level screen stops the pass there.
+            if let Some(cell) = chest
+                && self.chest_clicked(tick, cell)
+            {
+                // The view the pass drew had the chest its pick took off: the cells changed since, as the pass's end
+                // keeps them (`after_minute_pass`), with the level written away (+0A611).
+                let level_up = self.level_up.as_ref();
+                self.seen.map = changed(&drawn_map, level_up.map_or(&self.map, |l| &l.map));
+                self.seen.floor = changed(&drawn_floor, level_up.map_or(&self.floor, |l| &l.floor));
+                self.modal = Modal::LevelUp;
+                self.rest = Some(Rest {
+                    map: drawn_map,
+                    floor: drawn_floor,
+                    after_pick: true,
+                    after_level_up: false,
+                    after_exit: false,
+                    paused: None,
+                });
+                return;
             }
             // +29B1C: a pile's list stops the pass there.
             if let Some((kind, cell)) = pile

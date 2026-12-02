@@ -92,6 +92,11 @@ pub struct Mouse {
     /// the host's mouse): the program doesn't see them until they are (the port's own, unmapped).
     #[serde(default)]
     pub release_pending: u8,
+    /// CX as the driver's handler (`+09012`) leaves it: INT 33h 03h's x halved, before `update_mouse` keeps it in
+    /// its bounds; what reads CX after an `update_mouse` reads it (quirk `artifact_level_draws_by_pointer`). The
+    /// port's own, unmapped: a transplant leaves it 0 until the next read.
+    #[serde(default)]
+    pub driver_cx: u16,
     /// A button of the bar clicked this pass that does what a hotkey does (`click_bar`), for the command keys.
     #[serde(skip)] // not fed: set by a click, taken by that pass's command keys
     pub bar_key: Option<crate::commands::Hotkey>,
@@ -130,6 +135,7 @@ impl Mouse {
             }
         };
         let b = &self.bounds;
+        self.driver_cx = word(1) >> 1;
         self.x = within(word(1) >> 1, b[0], b[1]);
         self.y = within(word(2), b[2], b[3]);
     }

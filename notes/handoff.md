@@ -46,13 +46,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `artifactfound` (`+238CB`, `+1EAD8`, `+1EB31`: the Ring of Phynaster made, the errand cleared): each matches whole
   (200 in scope). Quirk `holiday_date_read_astray` registered (120; `%nhd` past day 344, not shown yet). The
   artifacts of armour and weapons (`+201C9`, `+201F2` with the kind asked): `artifactarmour`, `artifactshield`,
-  `artifactweapon` (203 in scope).
+  `artifactweapon`; the Oghma Infinium (`+238CB`'s 8Eh, `+12974` with 50 points), `artifactlevel`, quirk
+  `artifact_level_draws_by_pointer` (121, shown) (204 in scope).
 - **For the person:** `artifactlabdown` passes `person_material_level_from_list` kept, whose level is a pixel of the
   draw buffer as the last pass left it ((302 + i, 37)); the simulation doesn't see what the presentation drew (D40),
   so the port takes the record's level and notes it. Reproducing it needs the presentation's buffer read by the
   simulation, a change to D40's seams: asked of the person.
-- **Next:** the artifact that raises a level (8Eh, artifact 1: `+12974`, 1FAh's text), an artifact's use (its
-  powers), then the roadmap's phase 10 rest (`notes/roadmap.md`).
+- **Next:** an artifact's use (its powers), then the roadmap's phase 10 rest (`notes/roadmap.md`).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

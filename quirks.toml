@@ -16,6 +16,14 @@ provenance = "agent"
 evidence = "questback: the arrival box's click lets go on Winterhold's gate in view, out to the wilderness; questheartgive: on Eldenroot's palace door, in"
 
 [[quirk]]
+name = "artifact_level_draws_by_pointer"
+at = "ACD.EXE+238F4"
+what = "+238CB calls +12974 for the Oghma Infinium without setting CX, which the level-up's bonus loop (+12A25) counts its draws by: CX is as the message box's last update_mouse left it (the driver's handler, [B028h]: the pointer's x), so the random generator is drawn as many times as the pointer's x when 1FAh's box was answered (0: 65536 times), not once; the 50 points are set over the draws' sum"
+fix = "one level's draws (CX 1)"
+shown = "artifactlevel tick 15: random.seed"
+provenance = "agent"
+
+[[quirk]]
 name = "aura_own_coordinates"
 at = "ACD.EXE+2A971"
 what = "an aura's distance is of the monster's own coordinates, the routine reading only AX and BX: never in range but at the map's corner"

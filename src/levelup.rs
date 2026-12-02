@@ -45,6 +45,9 @@ pub struct LevelUp {
     /// DS:1244: the places of the worn items whose attributes `+19913` took off, for `+1994E` to put back.
     #[serde(default)]
     pub worn_off: Vec<usize>,
+    /// Opened by the Oghma Infinium's chest (`+238F4`): `Arena::artifact_read` at its end.
+    #[serde(default)]
+    pub artifact: bool,
 }
 
 impl Arena {
@@ -58,7 +61,7 @@ impl Arena {
             self.player.record.max_hp = self.player.record.max_hp.wrapping_add(more);
             self.player_levels();
         }
-        self.level_up_screen(tick, levels)
+        self.level_up_screen(tick, u32::from(levels), false)
     }
 
     /// `+12974`: the record's stamina and magic kept; DS:12AE 1 at the quest's stage 8Eh, else the message box
@@ -66,9 +69,9 @@ impl Arena {
     /// worn items' attributes taken off (`+19913`, not ported), the attributes kept (DS:12B2) and made the base's
     /// (`+12947`), DS:12BA 1, `player_state` | 10h, the bonus points 3 + a draw below 4 a level (50 at the quest's
     /// stage), at most the room left below 100 (`+12AE9`), and the screen (`+12B6C`). True when it waits.
-    fn level_up_screen(&mut self, tick: &Tick, levels: u8) -> bool {
+    pub(crate) fn level_up_screen(&mut self, tick: &Tick, levels: u32, artifact: bool) -> bool {
         let r = &self.player.record;
-        let mut state = LevelUp { stamina: r.stamina, magic: r.magic, ..Default::default() };
+        let mut state = LevelUp { stamina: r.stamina, magic: r.magic, artifact, ..Default::default() };
         state.fifty = self.saved.engine_byte(QUEST_STAGE) == 0x8E;
         if !state.fifty {
             // +17773: the fanfare (+23CCB: a sample playing stopped, the VOC started; the digital sound on here),
@@ -87,6 +90,9 @@ impl Arena {
             r.hp = r.max_hp;
             r.stamina = state.stamina;
             r.magic = state.magic;
+            if artifact {
+                self.artifact_read();
+            }
             return false;
         }
         // +129AE: the pointer off; +129B3 (+0A611): the palette and the screen kept, the level's map and floor let go
@@ -266,5 +272,8 @@ impl Arena {
         self.map = state.map;
         self.floor = state.floor;
         self.map2 = state.map2;
+        if state.artifact {
+            self.artifact_read();
+        }
     }
 }

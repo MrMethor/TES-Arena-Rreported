@@ -1,0 +1,61 @@
+# As artifactfound, the artifact made artifact 1 by an edit (kind 8Eh): from artifactlabdown's end, by edits a cell
+# south of the chest at (48, 12) facing it, the chest clicked (+238CB: the chest taken off, 1FAh's text in a box,
+# DS:0FDD 8Eh, +12974: a level's attributes' screen with 50 points), the box answered; the points spent: the
+# strength's up arrow (84, 50) 45 times (to 99, its most), the agility picked (30, 80) and its arrow (84, 74) 6
+# times; Done (30, 178): +238F9's DS:0FE5 FFh, DS:0FE6 & FBh, DS:0FDD 0, and the pass goes on. Roadmap phase 10.
+846500:{mouse 320 112 0}
+847000:{click 320 112}
+849500:{click 320 100}
+852000:{click 84 50}
+852700:{click 84 50}
+853400:{click 84 50}
+854100:{click 84 50}
+854800:{click 84 50}
+855500:{click 84 50}
+856200:{click 84 50}
+856900:{click 84 50}
+857600:{click 84 50}
+858300:{click 84 50}
+859000:{click 84 50}
+859700:{click 84 50}
+860400:{click 84 50}
+861100:{click 84 50}
+861800:{click 84 50}
+862500:{click 84 50}
+863200:{click 84 50}
+863900:{click 84 50}
+864600:{click 84 50}
+865300:{click 84 50}
+866000:{click 84 50}
+866700:{click 84 50}
+867400:{click 84 50}
+868100:{click 84 50}
+868800:{click 84 50}
+869500:{click 84 50}
+870200:{click 84 50}
+870900:{click 84 50}
+871600:{click 84 50}
+872300:{click 84 50}
+873000:{click 84 50}
+873700:{click 84 50}
+874400:{click 84 50}
+875100:{click 84 50}
+875800:{click 84 50}
+876500:{click 84 50}
+877200:{click 84 50}
+877900:{click 84 50}
+878600:{click 84 50}
+879300:{click 84 50}
+880000:{click 84 50}
+880700:{click 84 50}
+881400:{click 84 50}
+882100:{click 84 50}
+882800:{click 84 50}
+884000:{click 30 80}
+885000:{click 84 74}
+885700:{click 84 74}
+886400:{click 84 74}
+887100:{click 84 74}
+887800:{click 84 74}
+889500:{click 84 74}
+891000:{click 30 178}

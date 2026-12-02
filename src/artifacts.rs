@@ -582,20 +582,25 @@ impl Arena {
 
     /// `+299D5`: a chest's flat picked at `cell` (its byte place in the map, `+29977`): `+23873` first; a chest of no
     /// errand's, its lock (`+0414E`, not ported).
-    pub(crate) fn chest_clicked(&mut self, tick: &Tick, cell: u16) {
-        if !self.artifact_chest_opened(tick, cell) {
-            crate::unported("a chest (ACD.EXE+299E6: its lock +0414E)");
+    /// True when a screen it opened waits (the level-up's, `Modal::LevelUp`: the pass goes on as it closes).
+    pub(crate) fn chest_clicked(&mut self, tick: &Tick, cell: u16) -> bool {
+        match self.artifact_chest_opened(tick, cell) {
+            Some(waits) => waits,
+            None => {
+                crate::unported("a chest (ACD.EXE+299E6: its lock +0414E)");
+                false
+            }
         }
     }
 
     /// `+23873`: in a dungeon (`location_kind` 3), the chest at DS:0FEE: DS:102C's font made current (`+09AE6`); in
     /// the map's dungeon (DS:0FE3's province, DS:0FE2 its number) the chest taken off (`+239E5`: its map word 0), the map
-    /// found (`+1EA80`), DS:0FE3 FFh; in the artifact's (DS:0FE5, DS:0FE4), the artifact (not ported). Whether it was
-    /// the errand's.
-    fn artifact_chest_opened(&mut self, tick: &Tick, cell: u16) -> bool {
+    /// found (`+1EA80`), DS:0FE3 FFh; in the artifact's (DS:0FE5, DS:0FE4), the artifact (`+238CB`). None where it
+    /// wasn't the errand's; else whether a screen it opened waits.
+    fn artifact_chest_opened(&mut self, tick: &Tick, cell: u16) -> Option<bool> {
         let place = u16::from_le_bytes([self.saved.engine_byte(PRICE), self.saved.engine_byte(PRICE + 1)]);
         if self.level.location_kind != 3 || cell != place {
-            return false;
+            return None;
         }
         self.made.quest_places.resize(4, 0);
         let q = self.made.quest_places.clone();
@@ -606,28 +611,44 @@ impl Arena {
             }
             self.artifact_map_found(tick);
             self.made.quest_places[1] = 0xFF;
-            return true;
+            return Some(false);
         }
         if province == q[3] && id == q[2] {
-            self.artifact_chest_found(tick, cell);
-            return true;
+            return Some(self.artifact_chest_found(tick, cell));
         }
-        false
+        None
     }
 
     /// `+238CB`, the artifact's chest in its dungeon: the artifact whose kind is 8Eh (`+1EC56`: the Oghma Infinium) is
-    /// read (the chest taken off, 1FAh's text, a level up `+12974`: not ported); else with no free place among the 40
-    /// (`+177F1`) "Your inventory is full." (DS:19DE, `message_box` in DS:1026's font, `+15C2A`), the chest left; else
-    /// the chest taken off (`+239E5`), the artifact found (`+1EAD8`) and DS:0FE5 FFh.
-    fn artifact_chest_found(&mut self, tick: &Tick, cell: u16) {
+    /// read: the chest taken off (`+239E5`), 1FAh's text in a message box (`+1BCAC` with AX 0, DS:137E 0), DS:0FDD
+    /// 8Eh and a level's screen (`+12974`: 50 points), then (`artifact_read`) DS:0FE5 FFh, DS:0FE6 & FBh and DS:0FDD
+    /// 0; else with no free place among the 40 (`+177F1`) "Your inventory is full." (DS:19DE, `message_box` in
+    /// DS:1026's font, `+15C2A`), the chest left; else the chest taken off (`+239E5`), the artifact found (`+1EAD8`)
+    /// and DS:0FE5 FFh. True when the level's screen waits.
+    fn artifact_chest_found(&mut self, tick: &Tick, cell: u16) -> bool {
         if self.saved.engine_byte(ARTIFACT) == artifact_of_kind(0x8E) {
-            crate::unported("the artifact that raises a level found (ACD.EXE+238DD: 1FAh's text, +12974)");
-            return;
+            if let Some(word) = self.map.as_mut().and_then(|map| map.get_mut(usize::from(cell >> 1))) {
+                *word = 0;
+            }
+            let text = self.quest_text(tick, 0x1FA);
+            self.boxed_message_over_view(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60));
+            self.saved.set_engine_byte(ARTIFACT, 0x8E);
+            // +238F4: CX not set, the bonus loop's count as the box's last update_mouse left it (quirk
+            // `artifact_level_draws_by_pointer`; fixed, one level's).
+            let draws = if rrc_runtime::keeps("artifact_level_draws_by_pointer") {
+                match self.mouse.driver_cx {
+                    0 => 0x1_0000,
+                    cx => u32::from(cx),
+                }
+            } else {
+                1
+            };
+            return self.level_up_screen(tick, draws, true);
         }
         if !self.player.record.items.iter().take(0x28).any(|i| i.flags & 0x40 == 0) {
             let look = (crate::choice::FONT, crate::interface::MARBLE, 0x60);
             self.boxed_message_over_view(tick, crate::choice::text(FULL), look);
-            return;
+            return false;
         }
         if let Some(word) = self.map.as_mut().and_then(|map| map.get_mut(usize::from(cell >> 1))) {
             *word = 0;
@@ -635,6 +656,16 @@ impl Arena {
         self.artifact_found(tick);
         self.made.quest_places.resize(4, 0);
         self.made.quest_places[3] = 0xFF;
+        false
+    }
+
+    /// `+238F9`, after the level's screen the Oghma Infinium gave: DS:0FE5 FFh, DS:0FE6 & FBh, DS:0FDD 0.
+    pub(crate) fn artifact_read(&mut self) {
+        self.made.quest_places.resize(4, 0);
+        self.made.quest_places[3] = 0xFF;
+        let flags = self.saved.engine_byte(FLAGS);
+        self.saved.set_engine_byte(FLAGS, flags & 0xFB);
+        self.saved.set_engine_byte(ARTIFACT, 0);
     }
 
     /// `+1EAD8`: but for the artifact whose kind is 8Eh, 1F5h's text in a message box (`+1BCB4` with AX 0, DS:101C and

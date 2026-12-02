@@ -1,0 +1,49 @@
+description = "As artifactfound with artifact 1 by an edit: the artifact that raises a level, its attributes' screen, the points spent, Done (roadmap phase 10)"
+inputs = "artifactlevel.inputs"
+seconds = 895.0
+
+[from]
+session = "artifactlabdown"
+tick = 54
+cycle = 6756985397
+
+[trace]
+hash = "dc1b78faacb73d191c33c18fcf43d7949e477ff7f33a62d8f75fc7f95f084d69"
+run = "d23794678e3cdc4d7db73d99c24909d239fa7470ae729d93f651e8e3b9a96807"
+ticks = 137
+clockwork = "0.1.0"
+memory = "c72f476a88d7176fd82a86c802d907c05c3f4547900fd2e1337be88f78d93440"
+identity = "c1d378d9141d0b489600d51b77cd4a04a27161f5fdc39d24d16a2d9b0b3363c2"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9DD"
+type = "u8"
+note = "a scenario: the errand's artifact (DS:0FDD) made artifact 1"
+value = 1

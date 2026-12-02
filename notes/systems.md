@@ -1754,7 +1754,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   in a message box: "You have found the map that leads to %art, somewhere in the province of %apr..."; "%adn" (on
   DS:0FDE turned left 4 a word & 7 of 3276:730F's, " of ", a race 9 name on it turned right 4) named in DS:0FE5's
   province, DS:0FE4 its number, marked; 1F7h's entry in the logbook), DS:0FE3 FFh; in the artifact's dungeon
-  (`+238CB`) the artifact: the one whose kind is 8Eh takes `+12974` (a level up, 1FAh's text: not ported); else with
+  (`+238CB`) the artifact: the one whose kind is 8Eh (the Oghma Infinium, artifact 1) is read: the chest's word 0,
+  1FAh's text in a box, DS:0FDD 8Eh and `+12974` (the level's screen, 50 points to spend: DS:12AE 1, no fanfare), then
+  DS:0FE5 FFh, DS:0FE6 & FBh, DS:0FDD 0. `+12974`'s bonus loop draws CX times, and `+238F4` doesn't set CX: it is
+  what the box's last `update_mouse` left, the driver's handler's halved x (`+09012`, before the bounds), so the
+  generator is drawn as many times as the pointer's x as the box was answered, 65536 at x 0 (quirk
+  `artifact_level_draws_by_pointer`; the port keeps the handler's CX, `Mouse::driver_cx`). The pass stops for the
+  screen (`Modal::LevelUp`, the rest after the pick); the view it drew had the chest, so the scene's changed cells
+  are kept at the stop as at the pass's end. Else with
   no free slot of the first 40 (+0Eh & 40h) "Your inventory is full." (DS:19DE) in DS:1026's font and the chest stays;
   else the chest's word 0 (`+239E5`), `+1EAD8` (1F5h's text in a box; the artifact's item made by `+1EB31` from
   DS:78C3's kind & 7Fh: to 83h a plain piece of armour of DS:36DD's type (`+201C9` with the piece asked: `+202C6`
@@ -1772,7 +1779,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   Skous at (148, 74) on its map, Travel, the arrival into its level 0), `artifactlabdown` (its ways down: (42, 10),
   (10, 10), (42, 10), as the Hole's; the chest at (48, 12), DS:0FEE 0C60h) and `artifactfound` (the chest clicked:
   the Ring of Phynaster, artifact 12, made, the errand cleared, bit 12 found) match whole; so do `artifactarmour`,
-  `artifactshield` and `artifactweapon` (artifacts 0, 5 and 8 by an edit of DS:0FDD: a cuirass, a shield, a weapon). `artifactlabdown` passes
+  `artifactshield` and `artifactweapon` (artifacts 0, 5 and 8 by an edit of DS:0FDD: a cuirass, a shield, a weapon),
+  and `artifactlevel` (artifact 1: the Oghma Infinium read, its screen's 50 points spent, Done). `artifactlabdown` passes
   a person's armour made with `person_material_level_from_list` kept (the level read from the draw buffer's pixel at
   (302 + the class's place, 37), which the port's simulation doesn't see: noted).
 - `+2EB3C` (is today a holiday; else the next one's index and day) past day 158h, when no holiday is left in the
