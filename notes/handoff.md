@@ -27,9 +27,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   newly differing (`new`), and when it ends takes back its censuses and the session files it recorded (`taken`). The
   whole scope (196 sessions) takes about 22 minutes, plus the recording when the knowledge changed; `rrc work --run
   --all` (comparing too) at a day's end and before a gate. Never record by hand-written loops.
-- **The last census** (on a copy at f33bef7, after three names were added: `liquid_file`, `liquid_context`,
-  `liquid_pages_memory`): 195 sessions recorded again in the copy and given back, all 196 counted clean, 0 items in
-  the work list; 53 minutes, most of it the recording (about 8 s a session). Committed (88786dd).
+- **The last census** (2026-12-02, on a copy at 73d4ea2): 207 sessions counted, every one clean; the work list's one
+  item is `person_material_level_from_list`'s note (`artifactlabdown`, below: the person's). `artifactbreak` (c26259b)
+  is compared on its own, not yet by a census.
 - **Done in this session**, every one matching in every field, frame, sound and saved file:
   - the artifact's contact: ACCEPT (`artifactaccept`), too little gold (`artifactpoor`), met again after a counter
     (`artifactagain`, `artifactagainpaid`: quirk `contact_again_draw_astray`), COUNTER at him (`artifactcounter`,
@@ -55,7 +55,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   draw buffer as the last pass left it ((302 + i, 37)); the simulation doesn't see what the presentation drew (D40),
   so the port takes the record's level and notes it. Reproducing it needs the presentation's buffer read by the
   simulation, a change to D40's seams: asked of the person.
-- **Next:** the roadmap's phase 10 rest (`notes/roadmap.md`): the main quest's further steps.
+- **Next:** the roadmap's phase 10 rest (`notes/roadmap.md`): the main quest's fourth piece. From `questgrovepiece`'s
+  end DS:0F76 is 0 (the vision due at the next rest's end, `+1EC80`), but R there is refused (enemies near on
+  Elden Grove's second level: a session tried, R, C, 1 Enter, Esc, ended in the menus): leave the dungeon first
+  (its ways up from the port's trace, `map` at the level's first tick), then rest outside for the vision (as
+  `vision2`'s inputs), then the step at Corinth (DS:80F4's fourth, DS:8223's building).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts
