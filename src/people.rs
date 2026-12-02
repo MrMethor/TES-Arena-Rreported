@@ -493,8 +493,9 @@ impl Waking<'_> {
 
     /// `+1955D`: leather (2); a class 10h or 11h chain (1), and one of DS:5D78's four leather, either one better on a
     /// roll of 100 at most the level × 10. For one of the four the level is read at SI + 6 with SI left on the list's
-    /// class (+1958D): the creature segment's byte at 5D7Eh on, the draw buffer's (quirk
-    /// `person_material_level_from_list`; fixed, the record's level).
+    /// class (+1958D): the creatures' segment's byte at 5D7Eh on, which lies in the level's map where it is a town's or
+    /// a made dungeon's (at 6D5Eh: the map's byte 3C7Eh on, the cells (63, 60) and (64, 60)), as
+    /// `person_portrait_roll_in_map`'s (quirk `person_material_level_from_list`; fixed, the record's level).
     fn person_material(&mut self, c: &Creature) -> u8 {
         let mut material = 2u8;
         let listed = rrc_runtime::original::program().bytes(DS + 0x5D78, 4).iter().position(|&k| k == c.class);
@@ -506,12 +507,20 @@ impl Waking<'_> {
             _ => listed.is_some(),
         };
         let mut level = c.level;
-        if !matches!(c.class, 0x10 | 0x11) && listed.is_some() && rrc_runtime::keeps("person_material_level_from_list")
+        if let Some(i) = listed
+            && !matches!(c.class, 0x10 | 0x11)
+            && rrc_runtime::keeps("person_material_level_from_list")
         {
-            unported(
-                "a person's armour's material by the draw buffer's byte (ACD.EXE+1958D): the record's level taken",
-            );
-            level = c.level;
+            let made = self.level.mif_name().first() == Some(&b'#');
+            let map_segment: u32 = if self.level.location_kind == 0 || made { 0x6D5E } else { 0x73DF };
+            let at = (CREATURE_SEGMENT * 16 + 0x5D7E + i as u32).checked_sub(map_segment * 16);
+            match at.and_then(|b| self.map.get(b as usize / 2).map(|w| w.to_le_bytes()[b as usize % 2])) {
+                Some(byte) => level = byte,
+                None => unported(
+                    "a person's armour's material by a byte past the level's map (ACD.EXE+1958D: DS:5D7E in the \
+                     creatures' segment): the record's level taken",
+                ),
+            }
         }
         if rolls && self.random.percent() <= u16::from(level).wrapping_mul(10) {
             material -= 1;

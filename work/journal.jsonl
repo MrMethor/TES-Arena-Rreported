@@ -5503,3 +5503,28 @@
 {"t":1796245969,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at f6f99df started 1796244132"}
 {"t":1796246054,"cmd":"compare","args":["questgroveout","--lockstep"],"ok":true,"session":"questgroveout","end":"census: 0 things differ"}
 {"t":1796246086,"cmd":"compare","args":["questgrove","--lockstep"],"ok":true,"session":"questgrove","end":"census: 0 things differ"}
+{"t":1796247416,"cmd":"work","args":["--run","--at","HEAD"],"ok":false}
+{"t":1796247531,"cmd":"compare","args":["artifactlabdown","--transplant","1"],"ok":false}
+{"t":1796247625,"cmd":"compare","args":["artifactlabdown","--transplant","1"],"ok":false,"session":"artifactlabdown","end":"tick 46: creatures[0].items[0].condition","sourced":1}
+{"t":1796247675,"cmd":"compare","args":["artifactlabdown","--lockstep"],"ok":false,"session":"artifactlabdown","end":"census: 1 things differ"}
+{"t":1796247681,"cmd":"watch","args":["artifactlabdown","ACD.EXE+532AE","--len","4","--reads","--tick","46","--ticks","1","--chain","3","--cycles"],"ok":true}
+{"t":1796247696,"cmd":"watch","args":["artifactlabdown","ACD.EXE+532AE","--len","4","--reads","--chain","2","--lines","400"],"ok":true}
+{"t":1796247697,"cmd":"show","args":["ACD.EXE+19563","--asm","--bytes","8"],"ok":true}
+{"t":1796247708,"cmd":"watch","args":["artifactlabdown","ACD.EXE+4177E","--len","4","--reads","--chain","2","--lines","400"],"ok":true}
+{"t":1796247708,"cmd":"show","args":["ACD.EXE+4177E","--bytes","8"],"ok":true}
+{"t":1796247716,"cmd":"show","args":["ACD.EXE+252B3","--asm","--bytes","60"],"ok":true}
+{"t":1796247724,"cmd":"peek","args":["artifactlabdown","--tick","45","creature_data_segment","ACD.EXE+462FE","--len","4"],"ok":true}
+{"t":1796247737,"cmd":"watch","args":["artifactlabdown","MEM+7125E","--len","4","--reads","--chain","3","--lines","400"],"ok":true}
+{"t":1796247746,"cmd":"show","args":["ACD.EXE+0299F","--asm","--bytes","40"],"ok":true}
+{"t":1796247746,"cmd":"show","args":["ACD.EXE+02957","--asm","--bytes","80"],"ok":true}
+{"t":1796247754,"cmd":"peek","args":["artifactlabdown","--tick","45","level_map_segment","--len","2"],"ok":true}
+{"t":1796247754,"cmd":"peek","args":["artifactlabdown","--tick","2","level_map_segment","creature_data_segment"],"ok":true}
+{"t":1796247755,"cmd":"peek","args":["artifactfound","--tick","2","level_map_segment","creature_data_segment"],"ok":true}
+{"t":1796247755,"cmd":"peek","args":["questgrovepiece","--tick","2","level_map_segment","creature_data_segment"],"ok":true}
+{"t":1796247755,"cmd":"peek","args":["dungeon","--tick","2","level_map_segment","creature_data_segment"],"ok":true}
+{"t":1796247755,"cmd":"peek","args":["cell","--tick","2","level_map_segment","creature_data_segment"],"ok":true}
+{"t":1796247766,"cmd":"peek","args":["questgrovepiece","--tick","2","floor_map_segment"],"ok":true}
+{"t":1796247771,"cmd":"peek","args":["questgrovepiece","--tick","2","map2_segment","light_tables_segment","level_map_segment","floor_map_segment","sky_colour_segment","status_text_segment"],"ok":true}
+{"t":1796247771,"cmd":"peek","args":["artifactlabdown","--tick","2","map2_segment","light_tables_segment","level_map_segment","floor_map_segment","sky_colour_segment","status_text_segment"],"ok":true}
+{"t":1796247875,"cmd":"compare","args":["artifactlabdown","--transplant","1"],"ok":true,"session":"artifactlabdown","end":"match"}
+{"t":1796247934,"cmd":"compare","args":["artifactlabdown","--transplant","1","--fix","person_material_level_from_list"],"ok":true}

@@ -1143,7 +1143,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   a weapon from the class's list, 3276:3C25, magic on a roll of 100 to 2, a kind 0 drawn again; a piece of the class's
   list, 3276:3C71, unless the weapon takes both hands); the others copies, each its own gold. Then named and its
   pictures (`+26C83`), the first's 400h and 800h on all eight (`+1A4AF`). `+1955D` reads a level through SI left on
-  DS:5D78's list for its four classes (quirk `person_material_level_from_list`, not reached yet).
+  DS:5D78's list for its four classes (quirk `person_material_level_from_list`): the creatures' segment's byte at
+  5D7Eh + the class's place, which in a town or a made dungeon is the level's map's (the map at 6D5Eh: its byte
+  3C7Eh on, the cells (63, 60) and (64, 60)), as `person_portrait_roll_in_map`'s DS:91EE; below a MIF level's map
+  (73DFh) other memory (noted). `artifactlabdown` (tick 46) reads the map's 01h there.
 - A person of a casting class (+5 & 20h, `+01EFD`) seen from the player's cell casts from afar: a spell of DS:6259's
   sixteen it can pay for (`+01FA2`: spell points at least 200 over the level and one; the cost over that), one pass in
   22.
@@ -1813,8 +1816,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:102E's, the list's), the item taken out (`+191C9`), the weapon's type again (`+18C56`). `artifactbreak` (the
   coffer's condition made 5 by an edit, used: its draw takes it below 0) matches whole. An artifact broken by a blow
   would take the font current in the actors' pass: noted, not reached. `artifactlabdown` passes
-  a person's armour made with `person_material_level_from_list` kept (the level read from the draw buffer's pixel at
-  (302 + the class's place, 37), which the port's simulation doesn't see: noted).
+  a person's armour made with `person_material_level_from_list` kept (the level a byte of the level's map: below).
 - `+2EB3C` (is today a holiday; else the next one's index and day) past day 158h, when no holiday is left in the
   year, jumps to its end before SI is set: CX 0 and DX the word at the caller's DS:SI. Only `%nhd` (`+2E30E`, the
   next holiday's date from tomorrow) reads DX there: the trie leaves SI at the code's end in the text, which

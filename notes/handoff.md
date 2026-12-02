@@ -52,11 +52,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (`artifactcoffer`, `artifactkey`; quirk `key_artifact_used_on_day_64`, 122) (206 in scope). A worn artifact used
   (`artifactring`: the sheet's equipment page, the ring worn, U) (207 in scope). An artifact that breaks
   (`artifactbreak`, `%arc`) (208 in scope).
-- **Shelved (the person, 2026-12-02):** `artifactlabdown` passes `person_material_level_from_list` kept, whose level
-  is a pixel of the draw buffer as the last pass left it ((302 + i, 37)); the simulation doesn't see what the
-  presentation drew (D40), so the port takes the record's level and notes it. Reproducing it would need the
-  presentation's buffer read by the simulation, a change to D40's seams; the person shelved it for now. Its note
-  stays the census's work item; leave it until the person takes it up.
+- **Done at the person's word (2026-12-02):** `person_material_level_from_list`'s kept branch is the original's: its
+  "level" is the creatures' segment's byte at 5D7Eh + the class's place, which is the level's map in a town or a
+  made dungeon (the cells (63, 60) and (64, 60), as `person_portrait_roll_in_map`'s DS:91EE), not the draw buffer
+  as the register first said (`rrc watch artifactlabdown MEM+7125E --reads` showed `+1958D` reading the map's 01h
+  that `+0299F` filled). Below a MIF level's map it is other memory: noted, not reached.
 - **Next:** the roadmap's phase 10 rest (`notes/roadmap.md`): the main quest's fourth piece. `questgroveout` (from
   `questgrovepiece`'s end, the player's health 500 by an edit: the second level's creatures kill a 29 at once; the
   ways up (9, 87) on level 1, (97, 54) on level 0) leaves Elden Grove for the world map, matching whole.

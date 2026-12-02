@@ -581,7 +581,7 @@ provenance = "agent"
 [[quirk]]
 name = "person_material_level_from_list"
 at = "ACD.EXE+1958D"
-what = "+1955D looks a person's class up among DS:5D78's four with SI and then reads the level at [SI+6] (DS the creature segment): for one of the four, the byte at 5D7Eh on, in the draw buffer the segment holds from 2E10h, not the record's level: its armour's chance of a better material (a roll of 100 at most ten times it) is the buffer's pixel's"
+what = "+1955D looks a person's class up among DS:5D78's four with SI and then reads the level at [SI+6] (DS the creatures' segment, 6B4Eh): for one of the four, the byte at 5D7Eh on, not the record's level, which lies in the level's map where it is a town's or a made dungeon's (at 6D5Eh: its byte 3C7Eh on, the cells (63, 60) and (64, 60)), in other memory below the map of a MIF's level: its armour's chance of a better material (a roll of 100 at most ten times it) is that byte's"
 fix = "the record's level"
 provenance = "agent"
 
