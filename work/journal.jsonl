@@ -5543,3 +5543,48 @@
 {"t":1796248836,"cmd":"compare","args":["dungeon","--transplant","1"],"ok":true,"session":"dungeon","end":"match"}
 {"t":1796248842,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":true,"session":"artifactring","end":"match"}
 {"t":1796249811,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 6274af4 started 1796248057"}
+{"t":1796250132,"cmd":"compare","args":["questvision4","--transplant","1","--to","10"],"ok":false,"session":"questvision4","end":"tick 10: the screen"}
+{"t":1796250132,"cmd":"trace","args":["questvision4","--path"],"ok":true}
+{"t":1796250145,"cmd":"trace","args":["questvision4","--path"],"ok":true}
+{"t":1796250201,"cmd":"compare","args":["questvision4","--transplant","1","--to","10"],"ok":false,"session":"questvision4","end":"tick 10: the screen","stuck":true,"sourced":3}
+{"t":1796250227,"cmd":"watch","args":["questvision4","clip_rect","--len","8","--tick","10","--ticks","1","--chain","4","--lines","30"],"ok":true}
+{"t":1796250230,"cmd":"watch","args":["questvision4","clip_kept","--len","8","--tick","10","--ticks","1","--chain","4"],"ok":true}
+{"t":1796250311,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 31: the screen"}
+{"t":1796250366,"cmd":"compare","args":["questvision4","--transplant","1","--to","31"],"ok":false,"session":"questvision4","end":"tick 31: the screen"}
+{"t":1796250426,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 41: the screen"}
+{"t":1796250436,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 41: the screen"}
+{"t":1796250525,"cmd":"compare","args":["artifactout"],"ok":false}
+{"t":1796250525,"cmd":"compare","args":["questgroveout"],"ok":false}
+{"t":1796250526,"cmd":"compare","args":["artifactring"],"ok":false}
+{"t":1796250526,"cmd":"compare","args":["artifactjourney"],"ok":false}
+{"t":1796250593,"cmd":"compare","args":["artifactout","--transplant","1"],"ok":true,"session":"artifactout","end":"match"}
+{"t":1796250628,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":true,"session":"questgroveout","end":"match"}
+{"t":1796250633,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":true,"session":"artifactring","end":"match"}
+{"t":1796250653,"cmd":"compare","args":["artifactjourney","--transplant","1"],"ok":true,"session":"artifactjourney","end":"match"}
+{"t":1796250658,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 41: the screen","stuck":true,"sourced":3}
+{"t":1796250727,"cmd":"compare","args":["artifactout","--transplant","1"],"ok":true,"session":"artifactout","end":"match"}
+{"t":1796250765,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":true,"session":"questgroveout","end":"match"}
+{"t":1796250769,"cmd":"compare","args":["artifactring","--transplant","1"],"ok":true,"session":"artifactring","end":"match"}
+{"t":1796250790,"cmd":"compare","args":["artifactjourney","--transplant","1"],"ok":true,"session":"artifactjourney","end":"match"}
+{"t":1796250796,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 41: the screen","sourced":3}
+{"t":1796250813,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 41: the screen","sourced":3}
+{"t":1796250827,"cmd":"show","args":["ACD.EXE+25866","--c"],"ok":true}
+{"t":1796250842,"cmd":"show","args":["ACD.EXE+25866","--asm"],"ok":true}
+{"t":1796250860,"cmd":"pass","args":["questvision4","--tick","41"],"ok":true}
+{"t":1796250876,"cmd":"pass","args":["questvision4","--tick","41","--in","command_keys","--depth","3","--lines","400"],"ok":true}
+{"t":1796250889,"cmd":"pass","args":["questvision4","--tick","41","--in","ACD.EXE+15EAF","--depth","4","--lines","400"],"ok":true}
+{"t":1796250892,"cmd":"show","args":["ACD.EXE+15EAF","--asm"],"ok":true}
+{"t":1796250898,"cmd":"show","args":["ACD.EXE+22C81","--asm"],"ok":true}
+{"t":1796250911,"cmd":"show","args":["ACD.EXE+1EC80","--asm"],"ok":true}
+{"t":1796250911,"cmd":"show","args":["ACD.EXE+1ECEF","--asm"],"ok":true}
+{"t":1796250915,"cmd":"show","args":["ACD.EXE+15D70","--asm"],"ok":true}
+{"t":1796250915,"cmd":"show","args":["ACD.EXE+15D70","--asm"],"ok":true}
+{"t":1796250918,"cmd":"show","args":["ACD.EXE+160C0","--asm"],"ok":true}
+{"t":1796250978,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":true,"session":"questvision4","end":"match"}
+{"t":1796250987,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":true,"session":"questvision4","end":"match"}
+{"t":1796251000,"cmd":"compare","args":["vision","--transplant","1"],"ok":true,"session":"vision","end":"match"}
+{"t":1796251008,"cmd":"compare","args":["vision2","--transplant","1"],"ok":true,"session":"vision2","end":"match"}
+{"t":1796251016,"cmd":"compare","args":["rest","--transplant","1"],"ok":true,"session":"rest","end":"match"}
+{"t":1796251021,"cmd":"compare","args":["roomrest","--transplant","1"],"ok":true,"session":"roomrest","end":"match"}
+{"t":1796251028,"cmd":"compare","args":["questvision4","--transplant","1","--lockstep"],"ok":true,"session":"questvision4","end":"census: 0 things differ"}
+{"t":1796251101,"cmd":"suspects","args":["questvision4"],"ok":true}

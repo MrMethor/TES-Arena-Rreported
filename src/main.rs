@@ -3496,6 +3496,8 @@ struct Scene<'a> {
     shown: &'a [Shown],
     /// What the mouse zones did with the pointer on the screen (`Mouse::bar`), and the mouse then.
     bar: (u8, u16, u16),
+    /// The mouse as the zones put the pointer at it on the bar (`Mouse::bar_at`).
+    bar_at: (u16, u16),
     /// Where the game menu's poll drew the pointer, when it did.
     menu_pointer: Option<(u16, u16)>,
     /// The weapon's picture the pass drew: its kind and frame.
@@ -3885,6 +3887,7 @@ impl rrc_runtime::present::Shows for Arena {
             faces: std::array::from_fn(|i| self.saved.engine_byte(0x0FD5 + i)),
             shown: &self.shown,
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
+            bar_at: self.mouse.bar_at,
             menu_pointer: self.menu_pointer,
             weapon: self.weapon.drawn,
             hand: self
@@ -4366,6 +4369,24 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
 }
 
 impl Screen {
+    /// The command keys' weapon (`+03B8E`) or a spell's hands, as the pass drew them, into the buffer.
+    fn weapon_drawn(&mut self, scene: &Scene) {
+        if let Some((name, frame)) = &scene.hand {
+            let picture = self.pictures.entry(name.clone()).or_insert_with(|| {
+                texts::game_file(name).unwrap_or_else(|e| panic!("a spell's hands: {e}"))
+            });
+            interface::spell_hand(&mut self.buffer, picture, *frame);
+        }
+        if let Some((kind, frame)) = scene.weapon
+            && let Some(name) = interface::weapon_file(kind, frame)
+        {
+            let cif = self.pictures.entry(name.clone()).or_insert_with(|| {
+                texts::game_file(&name).unwrap_or_else(|e| panic!("the weapon's picture: {e}"))
+            });
+            interface::weapon(&mut self.buffer, cif, kind, frame);
+        }
+    }
+
     /// world_loop's pass: the view drawn from where the camera was as it began (`moved_position`,
     /// `player_angle`), before the player moves; its rectangle copied to the screen (`+0A7B4`).
     fn draw_pass(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
@@ -4481,9 +4502,14 @@ impl Screen {
                     false,
                 );
             }
-            // The world's pass going on after the poll: its compass (+04957) drawn into the buffer where it comes.
+            // The world's pass going on after the poll: its weapon (the command keys' `+03B8E`) and its compass (+04957)
+            // drawn into the buffer where they come, whatever screen the pass then stops in (a new level's, from the
+            // minute's check after them).
             for d in scene.drawn {
-                if matches!(d, drawn::Drawn::Compass) && scene.modal == Modal::World {
+                if matches!(d, drawn::Drawn::Compass) {
+                    if scene.modal != Modal::World {
+                        self.weapon_drawn(scene);
+                    }
                     let compass = self.compass.get_or_insert_with(interface::Compass::load);
                     compass.draw(&mut self.buffer, scene.angle, scene.state, scene.level.peaceful);
                 } else {
@@ -4863,7 +4889,9 @@ impl Screen {
         // world_loop's +0DF13 leaves DS:9288 70h, then each gauge drawn its colour.
         self.text_colour = Some(interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges).unwrap_or(0x70));
         // Its mouse zones: the pointer on the screen moved to the mouse on the bar, or taken off it.
-        match scene.bar {
+        // The zones' pointer where the mouse was as they ran.
+        let bar = (scene.bar.0, scene.bar_at.0, scene.bar_at.1);
+        match bar {
             (1, x, y) => {
                 self.screen_pointer
                     .put_on(&mut self.buffer, &mut frame.pixels, (x, y), false)
@@ -4926,20 +4954,7 @@ impl Screen {
         {
             self.records(&scene.drawn[r], frame);
         }
-        if let Some((name, frame)) = &scene.hand {
-            let picture = self.pictures.entry(name.clone()).or_insert_with(|| {
-                texts::game_file(name).unwrap_or_else(|e| panic!("a spell's hands: {e}"))
-            });
-            interface::spell_hand(&mut self.buffer, picture, *frame);
-        }
-        if let Some((kind, frame)) = scene.weapon
-            && let Some(name) = interface::weapon_file(kind, frame)
-        {
-            let cif = self.pictures.entry(name.clone()).or_insert_with(|| {
-                texts::game_file(&name).unwrap_or_else(|e| panic!("the weapon's picture: {e}"))
-            });
-            interface::weapon(&mut self.buffer, cif, kind, frame);
-        }
+        self.weapon_drawn(scene);
         if let (Some(w), Some(at)) = (weapon_at, compass_at)
             && let Some(r) = message_box(&scene.drawn[w..at])
         {

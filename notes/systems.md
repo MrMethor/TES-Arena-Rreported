@@ -223,8 +223,12 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   bonus by `rest_room` (class 0Fh adds the health bonus) x hours, at least 1; fatigue (most x hours / 1000) x
   (bonus x 5 + 70); a caster's spell points their most x hours / 8. DS:A886, A888 and 12D0 hold its numbers: words
   other code uses too (`scratch_*`, ignored).
-- Not ported: taverns' rooms (+15CBF, +16097, +15EBD, +15D7E), the main quest's vision (+1ECEF, due once at level 1
-  or more with fewer than 8 staff pieces: +1EC80 sets DS:0F76), the choice box's drawing.
+- After the vision (+1ECEF, due once at level 1 or more with fewer than 8 staff pieces: +1EC80 sets DS:0F76) at a
+  camp's or a healed rest's end (+15F50, +15E4B; not a room's, +160F5): the sky's step DS:3C8B FFFFh and +22C81, so
+  the palette's colours 1 to 8 are the sky's again over the place's palette the vision's end loaded (+25866); indoors
+  too, a drawing slip the game goes on the same through (`questvision4`'s tick 41).
+- Not ported: an enemy waking the player in a room (+15D64, +1612B), a rest longer than the room's time (+1DB23), a
+  room's rest's mode after a vision played live (+16118).
 - The choice box (+11B4E, +324BA; its poll the sync point `choice_wait`, +32658): the mouse read once before the
   poll's loop (+3264E); each poll: the left button picks (the row whose box top the mouse is at or below, once
   the buttons are let go, the mouse's place kept over that wait), the right button or Esc cancels (-1, flags

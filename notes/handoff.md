@@ -63,15 +63,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `questgrovepiece`'s end, the player's health 500 by an edit: the second level's creatures kill a 29 at once; the
   ways up (9, 87) on level 1, (97, 54) on level 0) leaves Elden Grove for the world map, matching whole.
   `questvision4` (from its tick 13: out, Esc twice, "You have gained a level of experience!", the level's screen,
-  R C 1 Enter: the vision, DS:0F76 and 0F7A 1) is in scope and matches in every field to tick 10 and in every
-  picture to tick 9 (the first Esc closes the map and the same step's next `collide` candidate walks into the way out
-  again: `Rest::leaves`; the map closed without a journey reads the level back, `+0A6B5`, with the view's clip
-  again, `+0457C`; the exit puts the kept clip back, `+04568`; a pass that stops before the command keys draws no
-  weapon). Tick 10's pass (the map closed, the level's message box, the level's screen) differs: its pictures from
-  the box's first dissolve (the original's 40th of 194, the port's 12th), and the screen at the sync point by 27
-  pixels of the box left in the port's. Next: `rrc compare questvision4 --transplant 9 --to 10`, the screen and the
-  buffer under the box's dissolve (`rrc watch` on a pixel the port leaves, e.g. MEM+A5A0D, (77, 89)); then the rest
-  of that session (the level's screen, the vision), then the step at Corinth (DS:80F4's fourth, DS:8223's building).
+  R C 1 Enter: the vision, DS:0F76 and 0F7A 1) is in scope and matches whole, lockstep too (the first Esc closes
+  the map and the same step's next `collide` candidate walks into the way out again: `Rest::leaves`; the map closed
+  without a journey reads the level back, `+0A6B5`, with the view's clip again, `+0457C`; the exit puts the kept clip
+  back, `+04568`; a pass that stops before the command keys draws no weapon, and one that draws the compass after a
+  screen draws the weapon before it; the bar's zones drawn where the mouse was at `mouse_zones`; after the vision the
+  sky's step FFFFh and `+22C81`, its colours set again). Next: the step at Corinth (DS:80F4's fourth, DS:8223's
+  building).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

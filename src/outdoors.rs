@@ -145,15 +145,7 @@ impl Arena {
             return;
         }
         let t = self.clock.time_of_day;
-        // +22C81: the sky's colours' step by the time (by day the time past 100h halved, 3 bytes a step; else 0),
-        // the colours set again as it changes (the dither's file, by noon, the presentation's).
-        let step = if t > 0x100 && t < 0x300 { ((t - 0x100) >> 1) * 3 } else { 0 };
-        if self.town.sky_step != step {
-            self.town.sky_step = step;
-            self.sky_colours_drawn(false);
-        }
-        // +22CBB: the dither's file by noon, read into DS:CD04's segment as it changes (the presentation's).
-        self.town.sky_dither = if t < 0x200 { DITHER } else { DITHER2 };
+        self.sky_step();
         if !(0x100..=0x300).contains(&t) {
             self.flags.world &= 0x7FFF;
             self.sight.light_levels = DARK_LEVELS.to_vec();
@@ -322,6 +314,21 @@ impl Arena {
         self.town.fog = 0;
         self.town.fog2 = 0;
         self.town.sky_step = 0xFFFF;
+    }
+
+    /// `+22C81`: the sky's colours' step by the time (by day the time past 100h halved, 3 bytes a step; else 0), the
+    /// colours set again as it changes; then the dither's file by noon (`+22CBB`), read into DS:CD04's segment as it
+    /// changes (the presentation's). Outdoors from `light_by_hour`, and after the vision at a camp's or a healed rest's
+    /// end wherever it is, the step FFFFh first, so the colours are set again (indoors too: the palette's colours 1 to
+    /// 8 the sky's, a drawing slip the game goes on the same through).
+    pub(crate) fn sky_step(&mut self) {
+        let t = self.clock.time_of_day;
+        let step = if t > 0x100 && t < 0x300 { ((t - 0x100) >> 1) * 3 } else { 0 };
+        if self.town.sky_step != step {
+            self.town.sky_step = step;
+            self.sky_colours_drawn(false);
+        }
+        self.town.sky_dither = if t < 0x200 { DITHER } else { DITHER2 };
     }
 
     /// `+22D68`, each pass of the command keys outdoors: the sky's colours' file by the place's weather (dreary.col

@@ -84,6 +84,10 @@ pub struct Mouse {
     /// scene's, unmapped.
     #[serde(default)]
     pub bar: u8,
+    /// The mouse as the zones moved the pointer to it on the bar (the scene's, unmapped): what the pass does after may
+    /// put the mouse elsewhere before its end (a choice box's, `+3264E`).
+    #[serde(default)]
+    pub bar_at: (u16, u16),
     /// What the mouse driver keeps that its device doesn't report, its ranges and granularity (Rrecreate D133): the
     /// port's own, unmapped (after a transplant mode 13h's, until `set_bounds` sets them).
     #[serde(default)]
@@ -601,6 +605,7 @@ impl Walker<'_> {
         if self.mouse.y >= self.level.view_rect[3] {
             // The pointer moved to the mouse on the screen itself (ACD.EXE+286AF, the presentation's).
             self.mouse.bar = 1;
+            self.mouse.bar_at = (self.mouse.x, self.mouse.y);
             self.movement.mouse_mover = NO_MOVER;
             if self.mouse.released.iter().any(|&r| r != 0) {
                 self.click_bar();

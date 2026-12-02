@@ -481,8 +481,11 @@ impl Arena {
         }
         // +06BDE: 10 retraces waited (the screen's time, not the state's).
         self.retraces(10);
-        if self.vision_due() && !self.vision(tick, 0) {
-            return;
+        if self.vision_due() {
+            if !self.vision(tick, 0) {
+                return;
+            }
+            self.vision_sky();
         }
         message_box(&mut self.mouse, &mut self.movement, tick);
         self.rest_end();
@@ -520,8 +523,11 @@ impl Arena {
             self.resting.hours = self.resting.hours.wrapping_add(1);
             if !self.needs_rest() {
                 self.rest_end();
-                if self.vision_due() && !self.vision(tick, 1) {
-                    return;
+                if self.vision_due() {
+                    if !self.vision(tick, 1) {
+                        return;
+                    }
+                    self.vision_sky();
                 }
                 message_box(&mut self.mouse, &mut self.movement, tick);
                 self.level.peaceful = 0;
@@ -798,15 +804,24 @@ impl Arena {
         self.set_quest_byte(VISION_DUE, 1);
     }
 
+    /// After the vision at a camp's or a healed rest's end (`+15F50`, `+15E4B`): the sky's step FFFFh and `+22C81`,
+    /// its colours set again (not after a room's, `+160F5`).
+    fn vision_sky(&mut self) {
+        self.town.sky_step = 0xFFFF;
+        self.sky_step();
+    }
+
     /// Played live, the rest's end after the vision, at the site it was due: camping's (the message box, the rest's
     /// end), the healed rest's (the message box, peaceful 0), a room's (peaceful 1, the mode, the interface).
     pub(crate) fn vision_done(&mut self, tick: &Tick, site: u8) {
         match site {
             0 => {
+                self.vision_sky();
                 message_box(&mut self.mouse, &mut self.movement, tick);
                 self.rest_end();
             }
             1 => {
+                self.vision_sky();
                 message_box(&mut self.mouse, &mut self.movement, tick);
                 self.level.peaceful = 0;
             }
