@@ -1,0 +1,49 @@
+description = "As artifactfound with artifact 0 by an edit: kind 80h, a plain cuirass of plate (+201C9, piece 0) (roadmap phase 10)"
+inputs = "artifactarmour.inputs"
+seconds = 853.0
+
+[from]
+session = "artifactlabdown"
+tick = 54
+cycle = 6756985397
+
+[trace]
+hash = "ed561c52030b5c84a6572e14bfe78d417047a39db855faf608e12fa14178fbaa"
+run = "1493d1e1a990b33a20906442c838a7df2f1412524721b29b540efdd66d1a8405"
+ticks = 27
+clockwork = "0.1.0"
+memory = "246b5213d763885ddb0c31abe4ad702043514b3501f05c5ea8c35cd5a206fbb9"
+identity = "14b5a85c3a978ba0424e60b3a16c2e74a5bb482908662408870a1c41ad034716"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9DD"
+type = "u8"
+note = "a scenario: the errand's artifact (DS:0FDD) made artifact 0"
+value = 0

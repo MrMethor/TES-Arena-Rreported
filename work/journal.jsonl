@@ -5140,3 +5140,45 @@
 {"t":1796225947,"cmd":"show","args":["ACD.EXE+1955D","--asm","--bytes","90"],"ok":true}
 {"t":1796225957,"cmd":"how","args":["pixel"],"ok":true}
 {"t":1796225957,"cmd":"how","args":["buffer"],"ok":true}
+{"t":1796226088,"cmd":"show","args":["ACD.EXE+432C3","--bytes","16"],"ok":true}
+{"t":1796226088,"cmd":"show","args":["ACD.EXE+3F0DD","--bytes","16"],"ok":true}
+{"t":1796226088,"cmd":"show","args":["ACD.EXE+3F0ED","--bytes","16"],"ok":true}
+{"t":1796226096,"cmd":"show","args":["ACD.EXE+1EB31","--asm","--bytes","300"],"ok":true}
+{"t":1796226102,"cmd":"show","args":["ACD.EXE+201C9","--asm","--bytes","100"],"ok":true}
+{"t":1796226118,"cmd":"show","args":["ACD.EXE+201F2","--asm","--bytes","30"],"ok":true}
+{"t":1796226118,"cmd":"show","args":["ACD.EXE+202B0","--asm","--bytes","120"],"ok":true}
+{"t":1796226128,"cmd":"show","args":["ACD.EXE+202BB","--asm","--bytes","200"],"ok":true}
+{"t":1796226131,"cmd":"show","args":["ACD.EXE+202C6","--asm","--bytes","260"],"ok":true}
+{"t":1796226135,"cmd":"show","args":["ACD.EXE+20304","--asm","--bytes","300"],"ok":true}
+{"t":1796226139,"cmd":"show","args":["ACD.EXE+20366","--asm","--bytes","200"],"ok":true}
+{"t":1796226139,"cmd":"show","args":["ACD.EXE+44..."],"ok":false}
+{"t":1796226140,"cmd":"peek","args":["artifactfound","--tick","1","ACD.EXE+420B7","--len","6"],"ok":true}
+{"t":1796226143,"cmd":"peek","args":["artifactfound","--tick","1","ACD.EXE+440B7","--len","6"],"ok":true}
+{"t":1796226143,"cmd":"show","args":["ACD.EXE+203C3","--asm","--bytes","90"],"ok":true}
+{"t":1796226180,"cmd":"watch","args":["artifactfound","ACD.EXE+3CA1E","--len","1"],"ok":true}
+{"t":1796226181,"cmd":"peek","args":["artifactfound","--tick","14","ACD.EXE+3CA1E","--len","1"],"ok":true}
+{"t":1796226378,"cmd":"watch","args":["cell","ACD.EXE+3CA1E","--len","1"],"ok":true}
+{"t":1796226387,"cmd":"watch","args":["buy","ACD.EXE+3CA1E","--len","1"],"ok":true}
+{"t":1796226395,"cmd":"watch","args":["store","ACD.EXE+3CA1E","--len","1"],"ok":true}
+{"t":1796226403,"cmd":"watch","args":["guild","ACD.EXE+3CA1E","--len","1"],"ok":true}
+{"t":1796226415,"cmd":"show","args":["ACD.EXE+3E125","--bytes","11"],"ok":true}
+{"t":1796226415,"cmd":"show","args":["ACD.EXE+3DCE6","--bytes","18"],"ok":true}
+{"t":1796226416,"cmd":"show","args":["ACD.EXE+3F0ED","--bytes","16"],"ok":true}
+{"t":1796226416,"cmd":"show","args":["ACD.EXE+432B3","--bytes","16"],"ok":true}
+{"t":1796226513,"cmd":"session","args":["add","artifactarmour","--from","artifactlabdown","--tick","54","--seconds","853","--inputs","artifactarmour.inputs","--description","As artifactfound with artifact 0 by an edit: kind 80h, a plain cuirass of plate (+201C9, piece 0) (roadmap phase 10)"],"ok":true}
+{"t":1796226513,"cmd":"session","args":["add","artifactshield","--from","artifactlabdown","--tick","54","--seconds","853","--inputs","artifactshield.inputs","--description","As artifactfound with artifact 5 by an edit: kind 83h, a plain shield (+201C9, piece 0Ah) (roadmap phase 10)"],"ok":true}
+{"t":1796226514,"cmd":"session","args":["add","artifactweapon","--from","artifactlabdown","--tick","54","--seconds","853","--inputs","artifactweapon.inputs","--description","As artifactfound with artifact 8 by an edit: kind 84h, a weapon (+201F2, kind 9) (roadmap phase 10)"],"ok":true}
+{"t":1796226519,"cmd":"record","args":["artifactarmour"],"ok":true}
+{"t":1796226520,"cmd":"peek","args":["artifactarmour","--tick","27","ACD.EXE+3C9DD","--len","12"],"ok":true}
+{"t":1796226545,"cmd":"compare","args":["artifactarmour","--transplant","1"],"ok":true,"session":"artifactarmour","end":"match"}
+{"t":1796226548,"cmd":"record","args":["artifactshield"],"ok":true}
+{"t":1796226549,"cmd":"peek","args":["artifactshield","--tick","27","ACD.EXE+3C9DD","--len","12"],"ok":true}
+{"t":1796226568,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 5f8433c started 1796222475"}
+{"t":1796226574,"cmd":"compare","args":["artifactshield","--transplant","1"],"ok":true,"session":"artifactshield","end":"match"}
+{"t":1796226577,"cmd":"record","args":["artifactweapon"],"ok":true}
+{"t":1796226578,"cmd":"peek","args":["artifactweapon","--tick","27","ACD.EXE+3C9DD","--len","12"],"ok":true}
+{"t":1796226603,"cmd":"compare","args":["artifactweapon","--transplant","1"],"ok":true,"session":"artifactweapon","end":"match"}
+{"t":1796226620,"cmd":"suspects","args":["artifactarmour"],"ok":true}
+{"t":1796226627,"cmd":"suspects","args":["artifactshield"],"ok":true}
+{"t":1796226633,"cmd":"suspects","args":["artifactweapon"],"ok":true}
+{"t":1796226634,"cmd":"scope","args":["a-16","a-26","a-35","automap","bitten","brk","cast","cell","cure","dart","dungeon","h-11","h-20","h-32","h-47","h-59","heal","healed","hit-11","hit-12","hit-20","hit-22","hit-25","hit-28","hit-30","hit-32","hit-39","hit-40","hit-42","hit-43","hit-47","hit-57","hit-59","hit-6","hit-63","keys","lock","logbook","mainload","pass","pit","pot-a","pot-b","pot-c","rest","saveload","sheet","spellbook","status","strike","t-10","t-19","t-31","t-53","t-8","travel","use","w-3","exit","door","shop","shopout","streets","gate","wild","wildedge","crypt","store","buy","levelup","sell","pile","tavern","roomrest","temple","heal2","journey","journey2","guildin","guild","potion","magic","identify","talk","whereis","rumors","savetown","savewild","vision","questwhere","queststep","questno","questtravel","questitem","questback","questgive","questlab","questpiece","offer","room","jobdone","questpalace","questweb","questheart","questheartgive","questgrove","questgrovepiece","heavy","tooheavy","heavier","drink","tavernrumor","cureall","bless2","potionday","potionmerge","vision2","repair","repairwait","repairback","repairlong","repairgold","repairfull","repairdear","repairedit","steal","stealok","stealaway","sneak","sneakin","haggle","haggle2","haggle3","haggle4","potionhaggle","roomhaggle","sellhaggle","stealcall","stealseen","nodigital","guildsteal","guildstealm","guildcaught","guildspell","guildspellhol","guildspellfull","spellmaker","spellmkname","spellmkdmg","spellmkbuy","spellmkedit","spellmklight","spellmkcost","spellmkfx","spellmkfull","palacejob","palaceoffer","palacelair","palacelast","palaceslay","palacedone","palaceend","palacefull","palacedeliver","palacegoes","palaceguild","palacedelivered","palaceescort","escortleaves","palacerescue","palacefetch","palacecapture","rescuelair","rescuelast","rescued","capturelair","capturelast","capture","rescuedone","capturedone","rumorkept","fetchvisit","escortdone","tavernkept","artifactrumor","artifacttavern","artifactcontact","artifactaccept","artifactpoor","artifactagain","artifactagainpaid","artifactcounter","artifactgiveup","artifactmap","artifactmapdown","artifactmapchest","artifactout","artifactjourney","artifactlabdown","artifactfound","artifactarmour","artifactshield","artifactweapon"],"ok":true}

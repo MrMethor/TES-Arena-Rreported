@@ -1,0 +1,6 @@
+# As artifactfound, the artifact made artifact 8 by an edit (kind 84h, a weapon (+201F2, kind 9)): from artifactlabdown's end, by edits a cell
+# south of the chest at (48, 12) facing it, the chest clicked (+238CB, +1EAD8, +1EB31), the box answered. Roadmap
+# phase 10.
+846500:{mouse 320 112 0}
+847000:{click 320 112}
+849500:{click 320 100}

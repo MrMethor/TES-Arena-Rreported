@@ -31,6 +31,7 @@ const ERRAND: usize = 0x13;
 /// material (DS:36ED), its +11h (DS:78B3); a ring's (10 to 12) +4 (DS:7870, from 10).
 const TYPES: u32 = DS + 0x36DD;
 const ELEVENTHS: u32 = DS + 0x78B3;
+const MATERIALS: u32 = DS + 0x36ED;
 const RINGS: u32 = DS + 0x7870;
 /// "Your inventory is full." (DS:19DE).
 const FULL: u32 = DS + 0x19DE;
@@ -714,8 +715,11 @@ fn artifact_of_kind(kind: u8) -> u8 {
     kinds.iter().position(|&k| k == kind).unwrap_or(16) as u8
 }
 
-/// `+1EB31`: artifact `n`'s item (DS:13DA), by its kind (DS:78C3) & 7Fh (DS:13C8): to 83h plain armour and to 88h a
-/// weapon of DS:36DD's type (`+201C9`, `+201F2`: not ported); to 8Bh a magic item at level 14h of DS:36DD's type, and
+/// `+1EB31`: artifact `n`'s item (DS:13DA), by its kind (DS:78C3) & 7Fh (DS:13C8): to 83h a plain piece of armour of
+/// DS:36DD's type (`+201C9` with the piece asked: `+202C6`'s roll of 3 for the material dropped for DS:101E's, 0 after
+/// the start-up, so plate, quirk `carried_armour_plate`; the piece at level 20, `+20304`; built, `+20822`) and to 88h a
+/// weapon of its type (`+201F2`, at level 20; `+20971`), each with DS:36ED's material at +10h; to 8Bh a magic item at
+/// level 14h of DS:36DD's type, and
 /// 8Ch of type 3 (`+1D188`), its material none and its flags' material bits cleared, a ring (10 to 12) with 20h and +4
 /// DS:7870's; else a record of its own (flags 48h, +1 40h; the coffer, 0Dh: +1 FFFFh, +6 2710h). Then flags | 1, +12h
 /// FFh, +11h DS:78B3's, its kind | 80h, a price of 100000 and, but the coffer's, a condition and its most of 25000.
@@ -727,7 +731,14 @@ fn artifact_item(random: &mut crate::random::Random, n: u8) -> (crate::making::I
     let kind = index | 0x80;
     let mut item = [0u8; crate::making::ITEM];
     if kind <= 0x88 {
-        crate::unported("an artifact of plain armour or a weapon (ACD.EXE+1EB88: +201C9, +201F2 of its type)");
+        item = if kind <= 0x83 {
+            let rolled = random.range(0, 3);
+            let material = if rrc_runtime::keeps("carried_armour_plate") { 0 } else { rolled as u8 };
+            crate::wake::armour_piece(material, of)
+        } else {
+            crate::creation::new_weapon(of)
+        };
+        item[0x10] = program.bytes(MATERIALS + u32::from(index), 1)[0];
     } else if kind <= 0x8C {
         let of = if kind == 0x8C { 3 } else { of };
         match crate::making::magic_item(random, 0x14, of) {

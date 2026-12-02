@@ -1757,8 +1757,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+238CB`) the artifact: the one whose kind is 8Eh takes `+12974` (a level up, 1FAh's text: not ported); else with
   no free slot of the first 40 (+0Eh & 40h) "Your inventory is full." (DS:19DE) in DS:1026's font and the chest stays;
   else the chest's word 0 (`+239E5`), `+1EAD8` (1F5h's text in a box; the artifact's item made by `+1EB31` from
-  DS:78C3's kind & 7Fh: a ring or other magic item by `+1D188`'s maker with DS:36DD's type, flags & CFh, +10h FFh, a
-  ring's +4 DS:7870's; a weapon or armour (kinds to 88h, not ported) or a plain one (flags | 48h); then flags | 1,
+  DS:78C3's kind & 7Fh: to 83h a plain piece of armour of DS:36DD's type (`+201C9` with the piece asked: `+202C6`
+  draws a material of 3 and drops it for DS:101E's, 0 from the start-up on, so plate, quirk `carried_armour_plate`;
+  the piece at level 20, which every type reaches) and to 88h a weapon of its type (`+201F2` at level 20; one whose
+  level is above 20 would loop for ever, none is), each with DS:36ED's material at +10h; to 8Ch a ring or other magic
+  item by `+1D188`'s maker with DS:36DD's type, flags & CFh, +10h FFh, a ring's +4 DS:7870's; else a plain one (flags
+  | 48h); then flags | 1,
   +12h FFh, +11h DS:78B3's, the kind, the price 100000 (the coffer's 25000); DS:13C8 left the index; put in the free
   slot and sorted; DS:0FDD to 0FEF cleared but DS:0FE7's word, which gets the artifact's bit) and DS:0FE5 FFh.
   `artifactmapchest` (by edits a cell south of the chest at (47, 16)) matches whole, the logbook and CITYDATA too.
@@ -1767,7 +1771,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the world map, `+04563`), `artifactjourney` (from its tick 24: out, Morrowind's region (480, 60), the Labyrinth of
   Skous at (148, 74) on its map, Travel, the arrival into its level 0), `artifactlabdown` (its ways down: (42, 10),
   (10, 10), (42, 10), as the Hole's; the chest at (48, 12), DS:0FEE 0C60h) and `artifactfound` (the chest clicked:
-  the Ring of Phynaster, artifact 12, made, the errand cleared, bit 12 found) match whole. `artifactlabdown` passes
+  the Ring of Phynaster, artifact 12, made, the errand cleared, bit 12 found) match whole; so do `artifactarmour`,
+  `artifactshield` and `artifactweapon` (artifacts 0, 5 and 8 by an edit of DS:0FDD: a cuirass, a shield, a weapon). `artifactlabdown` passes
   a person's armour made with `person_material_level_from_list` kept (the level read from the draw buffer's pixel at
   (302 + the class's place, 37), which the port's simulation doesn't see: noted).
 - `+2EB3C` (is today a holiday; else the next one's index and day) past day 158h, when no holiday is left in the

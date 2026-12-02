@@ -1,0 +1,49 @@
+description = "As artifactfound with artifact 5 by an edit: kind 83h, a plain shield (+201C9, piece 0Ah) (roadmap phase 10)"
+inputs = "artifactshield.inputs"
+seconds = 853.0
+
+[from]
+session = "artifactlabdown"
+tick = 54
+cycle = 6756985397
+
+[trace]
+hash = "8db9aa875cf775ec2a1b5c14582c8204b0c4f0a6aebaa452e69d3528f11e9a9a"
+run = "0647abe2dc269e972877675c8c411a4f597b7c71b941c73b0c8f8badec670e87"
+ticks = 27
+clockwork = "0.1.0"
+memory = "f4c2a80400b36a02c61ee4aad8e44db5a9f0a83d1ade9728f15ee9fa3f0e622d"
+identity = "306287cea0dbfb4192fa3f03396e2e5533a3b828a0a0a1973ebcbaf72131c5ee"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the artifact's chest (48, 12)"
+
+[edit.value]
+x = 6208
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9DD"
+type = "u8"
+note = "a scenario: the errand's artifact (DS:0FDD) made artifact 5"
+value = 5

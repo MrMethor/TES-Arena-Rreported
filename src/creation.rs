@@ -924,7 +924,7 @@ fn list_row() -> u8 {
 /// bytes: the kind, its weight (+1), hands (+3) and damage (+4, +5); its condition and its most (+6, +8: the
 /// weight's high byte times 100, or 50 for 80h, 25 for 40h, `+20C52`); its price (+0Ah: the table's times 3 / 4, at
 /// least 1); the flags 44h (+0Eh); not magic (DS:13F4 0): no effect (+0Fh 0) and no material (+10h FFh).
-fn new_weapon(kind: u8) -> [u8; ITEM_SIZE] {
+pub(crate) fn new_weapon(kind: u8) -> [u8; ITEM_SIZE] {
     let program = rrc_runtime::original::program();
     let k = u32::from(kind);
     let byte = |at: u32| program.bytes(at, 1)[0];
