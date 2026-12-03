@@ -1357,7 +1357,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   2Ah, `Y:-50`) is at (70, 51) on the third, in an open hall. Session `questcolossusdown` (from `questcolossus`'s end:
   by edits from (33, 52) facing -x, Up; at tick 12 from (96, 52) facing +x, Up) and `questcolossuspiece` (from its
   end: by edits at (70, 52) on its far side facing -y, the piece clicked where it is drawn, (157, 66), its box
-  answered) match whole, lockstep too.
+  answered) match whole, lockstep too. `questcolossusout` (from its end: by edits from (96, 52) facing +x on the third level, Up: the
+  pass finds a new level, its box clicked away, the attributes' screen's 4 bonus points on the strength, Done; on the
+  second, at tick 23 from (75, 37) facing -y, Up; on the first, at tick 46 from (2, 48) facing -x, Up: out to the
+  world map, `region_wait`) matches whole, lockstep too.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

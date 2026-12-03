@@ -6498,3 +6498,115 @@
 {"t":1796333634,"cmd":"suspects","args":["--unlooked"],"ok":true}
 {"t":1796333672,"cmd":"compare","args":["questcolossusdown","--lockstep"],"ok":true,"session":"questcolossusdown","end":"census: 0 things differ"}
 {"t":1796333692,"cmd":"compare","args":["questcolossuspiece","--lockstep"],"ok":true,"session":"questcolossuspiece","end":"census: 0 things differ"}
+{"t":1796333728,"cmd":"session","args":["add","questcolossusout","--seconds","1484","--from","questcolossuspiece","--tick","48","--inputs","sessions/questcolossusout.inputs","--description","Up the Halls of Colossus's levels and out to the world map, the fourth piece carried (roadmap phase 10)"],"ok":true}
+{"t":1796333728,"cmd":"session","args":["edit","questcolossusout","2","player_position","{\"x\":12352,\"y\":6720,\"z\":60}","--note","a scenario: before the third level's way up (texture 1Ch) at (97, 52), from (96, 52) facing it"],"ok":true}
+{"t":1796333728,"cmd":"session","args":["edit","questcolossusout","2","moved_position","{\"x\":12352,\"y\":6720,\"z\":60}","--note","a scenario: before the third level's way up (texture 1Ch) at (97, 52), from (96, 52) facing it"],"ok":true}
+{"t":1796333728,"cmd":"session","args":["edit","questcolossusout","2","player_angle","128","--note","a scenario: facing the way up, +x"],"ok":true}
+{"t":1796333738,"cmd":"record","args":["questcolossusout"],"ok":true}
+{"t":1796333739,"cmd":"peek","args":["questcolossusout","--tick","8","level_number"],"ok":true}
+{"t":1796333745,"cmd":"peek","args":["questcolossusout","--tick","10","level_number"],"ok":false}
+{"t":1796333752,"cmd":"peek","args":["questcolossusout","--tick","12","level_number"],"ok":false}
+{"t":1796333759,"cmd":"peek","args":["questcolossusout","--tick","14","level_number"],"ok":false}
+{"t":1796333765,"cmd":"peek","args":["questcolossusout","--tick","16","level_number"],"ok":false}
+{"t":1796333771,"cmd":"peek","args":["questcolossusout","--tick","18","level_number"],"ok":false}
+{"t":1796333778,"cmd":"peek","args":["questcolossusout","--tick","20","level_number"],"ok":false}
+{"t":1796333783,"cmd":"trace","args":["questcolossusout"],"ok":true}
+{"t":1796333783,"cmd":"frame","args":["questcolossusout","--tick","9","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/out9.png"],"ok":true}
+{"t":1796333818,"cmd":"session","args":["set","questcolossusout","--seconds","1476"],"ok":true}
+{"t":1796333822,"cmd":"record","args":["questcolossusout"],"ok":true}
+{"t":1796333822,"cmd":"trace","args":["questcolossusout"],"ok":true}
+{"t":1796333826,"cmd":"frame","args":["questcolossusout","--tick","10","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/out10.png"],"ok":true}
+{"t":1796333843,"cmd":"session","args":["set","questcolossusout","--seconds","1486"],"ok":true}
+{"t":1796333852,"cmd":"record","args":["questcolossusout"],"ok":true}
+{"t":1796333852,"cmd":"trace","args":["questcolossusout"],"ok":true}
+{"t":1796333852,"cmd":"peek","args":["questcolossusout","--tick","10","level_number"],"ok":true}
+{"t":1796333852,"cmd":"peek","args":["questcolossusout","--tick","12","level_number"],"ok":true}
+{"t":1796333853,"cmd":"peek","args":["questcolossusout","--tick","14","level_number"],"ok":true}
+{"t":1796333854,"cmd":"peek","args":["questcolossusout","--tick","16","level_number"],"ok":true}
+{"t":1796333855,"cmd":"peek","args":["questcolossusout","--tick","18","level_number"],"ok":true}
+{"t":1796333856,"cmd":"peek","args":["questcolossusout","--tick","20","level_number"],"ok":true}
+{"t":1796333856,"cmd":"peek","args":["questcolossusout","--tick","22","level_number"],"ok":true}
+{"t":1796333857,"cmd":"peek","args":["questcolossusout","--tick","24","level_number"],"ok":true}
+{"t":1796333858,"cmd":"peek","args":["questcolossusout","--tick","26","level_number"],"ok":true}
+{"t":1796333859,"cmd":"peek","args":["questcolossusout","--tick","28","level_number"],"ok":true}
+{"t":1796333860,"cmd":"peek","args":["questcolossusout","--tick","30","level_number"],"ok":true}
+{"t":1796333861,"cmd":"peek","args":["questcolossusout","--tick","32","level_number"],"ok":true}
+{"t":1796333862,"cmd":"peek","args":["questcolossusout","--tick","34","level_number"],"ok":true}
+{"t":1796333864,"cmd":"peek","args":["questcolossusout","--tick","36","level_number"],"ok":true}
+{"t":1796333865,"cmd":"peek","args":["questcolossusout","--tick","38","level_number"],"ok":true}
+{"t":1796333867,"cmd":"peek","args":["questcolossusout","--tick","40","level_number"],"ok":true}
+{"t":1796333869,"cmd":"peek","args":["questcolossusout","--tick","42","level_number"],"ok":true}
+{"t":1796333870,"cmd":"peek","args":["questcolossusout","--tick","44","level_number"],"ok":true}
+{"t":1796333873,"cmd":"peek","args":["questcolossusout","--tick","46","level_number"],"ok":true}
+{"t":1796333876,"cmd":"peek","args":["questcolossusout","--tick","10","level_number"],"ok":true}
+{"t":1796333877,"cmd":"peek","args":["questcolossusout","--tick","11","level_number"],"ok":true}
+{"t":1796333877,"cmd":"peek","args":["questcolossusout","--tick","12","level_number"],"ok":true}
+{"t":1796333878,"cmd":"peek","args":["questcolossusout","--tick","13","level_number"],"ok":true}
+{"t":1796333878,"cmd":"peek","args":["questcolossusout","--tick","14","level_number"],"ok":true}
+{"t":1796333879,"cmd":"peek","args":["questcolossusout","--tick","15","level_number"],"ok":true}
+{"t":1796333880,"cmd":"peek","args":["questcolossusout","--tick","16","level_number"],"ok":true}
+{"t":1796333882,"cmd":"peek","args":["questcolossusout","--tick","17","level_number"],"ok":true}
+{"t":1796333883,"cmd":"peek","args":["questcolossusout","--tick","18","level_number"],"ok":true}
+{"t":1796333883,"cmd":"peek","args":["questcolossusout","--tick","19","level_number"],"ok":true}
+{"t":1796333884,"cmd":"peek","args":["questcolossusout","--tick","20","level_number"],"ok":true}
+{"t":1796333884,"cmd":"peek","args":["questcolossusout","--tick","21","level_number"],"ok":true}
+{"t":1796333885,"cmd":"peek","args":["questcolossusout","--tick","22","level_number"],"ok":true}
+{"t":1796333885,"cmd":"peek","args":["questcolossusout","--tick","23","level_number"],"ok":true}
+{"t":1796333886,"cmd":"peek","args":["questcolossusout","--tick","24","level_number"],"ok":true}
+{"t":1796333886,"cmd":"peek","args":["questcolossusout","--tick","25","level_number"],"ok":true}
+{"t":1796333887,"cmd":"peek","args":["questcolossusout","--tick","26","level_number"],"ok":true}
+{"t":1796333888,"cmd":"peek","args":["questcolossusout","--tick","27","level_number"],"ok":true}
+{"t":1796333889,"cmd":"peek","args":["questcolossusout","--tick","28","level_number"],"ok":true}
+{"t":1796333890,"cmd":"peek","args":["questcolossusout","--tick","29","level_number"],"ok":true}
+{"t":1796333890,"cmd":"peek","args":["questcolossusout","--tick","30","level_number"],"ok":true}
+{"t":1796333892,"cmd":"peek","args":["questcolossusout","--tick","31","level_number"],"ok":true}
+{"t":1796333895,"cmd":"trace","args":["questcolossusout","--tick","24"],"ok":true}
+{"t":1796333902,"cmd":"session","args":["edit","questcolossusout","23","player_position","{\"x\":9664,\"y\":4800,\"z\":60}","--note","a scenario: before the second level's way up (texture 1Ch) at (75, 36), from (75, 37) facing it"],"ok":true}
+{"t":1796333902,"cmd":"session","args":["edit","questcolossusout","23","moved_position","{\"x\":9664,\"y\":4800,\"z\":60}","--note","a scenario: before the second level's way up (texture 1Ch) at (75, 36), from (75, 37) facing it"],"ok":true}
+{"t":1796333902,"cmd":"session","args":["edit","questcolossusout","23","player_angle","256","--note","a scenario: facing the way up, -y"],"ok":true}
+{"t":1796333902,"cmd":"session","args":["set","questcolossusout","--seconds","1496"],"ok":true}
+{"t":1796333918,"cmd":"record","args":["questcolossusout"],"ok":true}
+{"t":1796333918,"cmd":"trace","args":["questcolossusout"],"ok":true}
+{"t":1796333918,"cmd":"peek","args":["questcolossusout","--tick","24","level_number"],"ok":true}
+{"t":1796333919,"cmd":"peek","args":["questcolossusout","--tick","26","level_number"],"ok":true}
+{"t":1796333920,"cmd":"peek","args":["questcolossusout","--tick","28","level_number"],"ok":true}
+{"t":1796333921,"cmd":"peek","args":["questcolossusout","--tick","30","level_number"],"ok":true}
+{"t":1796333922,"cmd":"peek","args":["questcolossusout","--tick","32","level_number"],"ok":true}
+{"t":1796333923,"cmd":"peek","args":["questcolossusout","--tick","34","level_number"],"ok":true}
+{"t":1796333925,"cmd":"peek","args":["questcolossusout","--tick","36","level_number"],"ok":true}
+{"t":1796333926,"cmd":"peek","args":["questcolossusout","--tick","38","level_number"],"ok":true}
+{"t":1796333928,"cmd":"peek","args":["questcolossusout","--tick","40","level_number"],"ok":true}
+{"t":1796333930,"cmd":"peek","args":["questcolossusout","--tick","42","level_number"],"ok":true}
+{"t":1796333932,"cmd":"peek","args":["questcolossusout","--tick","44","level_number"],"ok":true}
+{"t":1796333935,"cmd":"peek","args":["questcolossusout","--tick","46","level_number"],"ok":true}
+{"t":1796333938,"cmd":"peek","args":["questcolossusout","--tick","48","level_number"],"ok":true}
+{"t":1796333940,"cmd":"peek","args":["questcolossusout","--tick","50","level_number"],"ok":true}
+{"t":1796333943,"cmd":"peek","args":["questcolossusout","--tick","52","level_number"],"ok":true}
+{"t":1796333946,"cmd":"peek","args":["questcolossusout","--tick","54","level_number"],"ok":true}
+{"t":1796333948,"cmd":"peek","args":["questcolossusout","--tick","56","level_number"],"ok":true}
+{"t":1796333951,"cmd":"peek","args":["questcolossusout","--tick","58","level_number"],"ok":true}
+{"t":1796333955,"cmd":"peek","args":["questcolossusout","--tick","60","level_number"],"ok":true}
+{"t":1796333960,"cmd":"peek","args":["questcolossusout","--tick","62","level_number"],"ok":true}
+{"t":1796333960,"cmd":"peek","args":["questcolossusout","--tick","64","level_number"],"ok":true}
+{"t":1796333961,"cmd":"peek","args":["questcolossusout","--tick","66","level_number"],"ok":true}
+{"t":1796333961,"cmd":"peek","args":["questcolossusout","--tick","68","level_number"],"ok":true}
+{"t":1796333962,"cmd":"peek","args":["questcolossusout","--tick","70","level_number"],"ok":true}
+{"t":1796333963,"cmd":"peek","args":["questcolossusout","--tick","72","level_number"],"ok":true}
+{"t":1796333964,"cmd":"peek","args":["questcolossusout","--tick","74","level_number"],"ok":true}
+{"t":1796333966,"cmd":"peek","args":["questcolossusout","--tick","76","level_number"],"ok":true}
+{"t":1796333967,"cmd":"peek","args":["questcolossusout","--tick","78","level_number"],"ok":true}
+{"t":1796333969,"cmd":"peek","args":["questcolossusout","--tick","80","level_number"],"ok":true}
+{"t":1796333971,"cmd":"peek","args":["questcolossusout","--tick","82","level_number"],"ok":true}
+{"t":1796333973,"cmd":"peek","args":["questcolossusout","--tick","84","level_number"],"ok":true}
+{"t":1796333975,"cmd":"peek","args":["questcolossusout","--tick","86","level_number"],"ok":true}
+{"t":1796333977,"cmd":"peek","args":["questcolossusout","--tick","88","level_number"],"ok":true}
+{"t":1796333979,"cmd":"peek","args":["questcolossusout","--tick","90","level_number"],"ok":true}
+{"t":1796333988,"cmd":"session","args":["edit","questcolossusout","46","player_position","{\"x\":320,\"y\":6208,\"z\":60}","--note","a scenario: before the first level's way out (texture 1Ch) at (1, 48), from (2, 48) facing it"],"ok":true}
+{"t":1796333988,"cmd":"session","args":["edit","questcolossusout","46","moved_position","{\"x\":320,\"y\":6208,\"z\":60}","--note","a scenario: before the first level's way out (texture 1Ch) at (1, 48), from (2, 48) facing it"],"ok":true}
+{"t":1796333988,"cmd":"session","args":["edit","questcolossusout","46","player_angle","384","--note","a scenario: facing the way out, -x"],"ok":true}
+{"t":1796334002,"cmd":"record","args":["questcolossusout"],"ok":true}
+{"t":1796334002,"cmd":"trace","args":["questcolossusout"],"ok":true}
+{"t":1796334002,"cmd":"frame","args":["questcolossusout","--tick","60","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/outn.png"],"ok":true}
+{"t":1796334063,"cmd":"compare","args":["questcolossusout","--transplant","1"],"ok":true,"session":"questcolossusout","end":"match"}
+{"t":1796334109,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796334163,"cmd":"compare","args":["questcolossusout","--lockstep"],"ok":true,"session":"questcolossusout","end":"census: 0 things differ"}

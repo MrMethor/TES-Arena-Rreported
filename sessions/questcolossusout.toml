@@ -1,0 +1,94 @@
+description = "Up the Halls of Colossus's levels and out to the world map, the fourth piece carried (roadmap phase 10)"
+inputs = "questcolossusout.inputs"
+seconds = 1496.0
+
+[from]
+session = "questcolossuspiece"
+tick = 48
+cycle = 11726267057
+
+[trace]
+hash = "03eb69b3953bf766bc1a62c692c7d36714423c57b5fa8992473ea7a90b8be674"
+run = "3b7516ac421c585e1066c1eab9bdde8e1248e8f847c1a09e37207cfb2659702d"
+ticks = 60
+clockwork = "0.1.0"
+memory = "2509e1e924f3eb301572cd964caba51c29eb8ab9ba878c4c1b782b169e2e9042"
+identity = "28311de5ed73ad4e99abf3e3eef31e4358c7a0718a5cd392795ee7e5144a5c46"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the third level's way up (texture 1Ch) at (97, 52), from (96, 52) facing it"
+
+[edit.value]
+x = 12352
+y = 6720
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the third level's way up (texture 1Ch) at (97, 52), from (96, 52) facing it"
+
+[edit.value]
+x = 12352
+y = 6720
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, +x"
+value = 128
+
+[[edit]]
+tick = 23
+at = "player_position"
+note = "a scenario: before the second level's way up (texture 1Ch) at (75, 36), from (75, 37) facing it"
+
+[edit.value]
+x = 9664
+y = 4800
+z = 60
+
+[[edit]]
+tick = 23
+at = "moved_position"
+note = "a scenario: before the second level's way up (texture 1Ch) at (75, 36), from (75, 37) facing it"
+
+[edit.value]
+x = 9664
+y = 4800
+z = 60
+
+[[edit]]
+tick = 23
+at = "player_angle"
+note = "a scenario: facing the way up, -y"
+value = 256
+
+[[edit]]
+tick = 46
+at = "player_position"
+note = "a scenario: before the first level's way out (texture 1Ch) at (1, 48), from (2, 48) facing it"
+
+[edit.value]
+x = 320
+y = 6208
+z = 60
+
+[[edit]]
+tick = 46
+at = "moved_position"
+note = "a scenario: before the first level's way out (texture 1Ch) at (1, 48), from (2, 48) facing it"
+
+[edit.value]
+x = 320
+y = 6208
+z = 60
+
+[[edit]]
+tick = 46
+at = "player_angle"
+note = "a scenario: facing the way out, -x"
+value = 384

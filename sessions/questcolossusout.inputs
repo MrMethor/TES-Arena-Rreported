@@ -1,0 +1,20 @@
+# From questcolossuspiece's end (the fourth piece taken on the Halls of Colossus's third level), set by edits before its
+# way up (texture 1Ch, halls3.inf's *LEVELUP) at (97, 52), from (96, 52) facing it (+x): Up held; the pass finds a
+# new level ("You have gained a level of experience!", clicked away), the attributes' screen's 4 bonus points on the
+# strength (the first click takes none), Done; the second level;
+# by edits before its way up at (75, 36), from (75, 37) facing it (-y): Up held, the first; by edits before the way
+# out at (1, 48), from (2, 48) facing it (-x): Up held, out: a quest dungeon left opens the world map. Roadmap phase 10.
+1467000:{keydown up}
+1468000:{keyup up}
+1471000:{mouse 320 100 0}
+1472000:{click 320 100}
+1474000:{click 84 50}
+1475000:{click 84 50}
+1476000:{click 84 50}
+1477000:{click 84 50}
+1478000:{click 84 50}
+1480000:{click 30 178}
+1484000:{keydown up}
+1485000:{keyup up}
+1489000:{keydown up}
+1490000:{keyup up}
