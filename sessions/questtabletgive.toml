@@ -1,0 +1,34 @@
+description = "The tablet given to Corinth's mages' guild, the main quest's fourth piece's dungeon named (roadmap phase 10)"
+inputs = "questtabletgive.inputs"
+seconds = 1373.0
+
+[from]
+session = "questagamout"
+tick = 43
+cycle = 10847452274
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: under the mages' guild's sign (73, 34), before its door (73, 33)"
+
+[edit.value]
+x = 9408
+y = 4416
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: under the mages' guild's sign (73, 34), before its door (73, 33)"
+
+[edit.value]
+x = 9408
+y = 4416
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, -y"
+value = 256

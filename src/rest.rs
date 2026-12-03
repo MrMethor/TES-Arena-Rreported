@@ -754,6 +754,8 @@ impl Arena {
         if self.quest_byte(VISION_DUE) == 0 || self.quest_byte(VISION_SHOWN) != 0 {
             return true;
         }
+        // +1ED05 (+0A611): the map's block let go (the port keeps the map itself).
+        self.map_let_go();
         if self.vision_first_part() {
             let after = crate::cinematic::After::Vision { first: true, site };
             if !self.cinematic_of("CHAOSVSN.FLC", 0x5DC, VISION_SONG, tick, after) {
@@ -802,6 +804,8 @@ impl Arena {
         self.interface.stale = true;
         self.set_quest_byte(VISION_SHOWN, 1);
         self.set_quest_byte(VISION_DUE, 1);
+        // +0A6B5's +0A72E: the map's block allocated again (the port kept the map itself).
+        self.map_block(true);
     }
 
     /// After the vision at a camp's or a healed rest's end (`+15F50`, `+15E4B`): the sky's step FFFFh and `+22C81`,

@@ -374,6 +374,7 @@ impl Arena {
     pub(crate) fn spellmaker_open(&mut self, tick: &Tick) -> bool {
         self.drawn.extend([Drawn::KeepScreen, Drawn::PointerForgotten]);
         let mut sm = Spellmaker { map: self.map.take(), floor: self.floor.take(), map2: self.map2.take(), ..Default::default() };
+        self.map_let_go();
         // +179A4: DS:A89A the record (the player's), DS:A898 the level and 1; the spell cleared (+183BA), the least
         // targets 0 (DS:5A84); the page's block (DS:A890, freed as it closes); `spparts.rci` (DS:5AE8, the effects'
         // parts: the presentation's); DS:102C's font; the page (+18217, DS:101D 0).
@@ -1059,6 +1060,7 @@ impl Arena {
     fn spellmaker_closed(&mut self) {
         let Some(sm) = self.guild.as_mut().and_then(|g| g.spellmaker.take()) else { return };
         self.map = sm.map;
+        self.map_block(true);
         self.floor = sm.floor;
         self.map2 = sm.map2;
         self.drawn.extend([

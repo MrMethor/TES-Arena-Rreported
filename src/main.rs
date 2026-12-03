@@ -303,6 +303,10 @@ struct Arena {
     /// the port has no heap, so it counts them, the port's own.
     #[serde(default)]
     heap_leaked: u32,
+    /// The segments DOS gave the level's map in the pass, in their order (hooks `map_allocated` and `map_read_back`),
+    /// for `map_block`: the pass's inputs, not state.
+    #[serde(skip)] // not fed: each pass sets it from its inputs before it is read
+    map_blocks: std::collections::VecDeque<u16>,
     /// The save screen, while it is open: the port's own, unmapped.
     #[serde(default)]
     saving: Option<saving::Saving>,
@@ -1164,6 +1168,11 @@ struct Level {
     /// `+01AF9`, unless something has written the shared buffer since.
     #[serde(default)]
     people_carried: Vec<u8>,
+    /// `level_map_segment`: the segment DOS gave the level's map (`[[carry]]`), as each allocation of it sets it
+    /// (`Arena::map_block`). Quirk `person_portrait_roll_in_map` writes where DS:91EE of the creatures' segment falls
+    /// in it.
+    #[serde(default)]
+    map_segment: u16,
 }
 
 impl Arena {
@@ -1865,12 +1874,37 @@ impl Simulation for Arena {
         self.music_driver.opl.clear();
         // The music driver follows the pass's services and calls in their order (D174), its last services at the end.
         self.music_driver.begin(tick.inputs.runs());
+        self.map_blocks = tick
+            .inputs
+            .runs()
+            .iter()
+            .filter(|(name, _)| name == "map_allocated" || name == "map_read_back")
+            .map(|(_, call)| call.get("dx") as u16)
+            .collect();
         self.pass(tick);
         self.music_driver.finish();
     }
 }
 
 impl Arena {
+    /// The level's map allocated (`+0533C` for 8000h bytes): by load_level (`+0E8A1`) or read back by `+0A72E`
+    /// (`+0A734`: after `+0A611` let it go, and a saved game's read). Its segment is DOS's answer, which the port
+    /// doesn't model: the pass's next (`map_blocks`); played on its own, as the sessions show it: load_level's in a
+    /// town's streets and a made dungeon at 6D5Eh, elsewhere 73DFh (the planes' tables allocated before it took the
+    /// heap's first 681h paragraphs), and read back at 6D5Eh (allocated first).
+    pub(crate) fn map_block(&mut self, read_back: bool) {
+        self.level.map_segment = self.map_blocks.pop_front().unwrap_or_else(|| {
+            let made = self.level.mif_name().first() == Some(&b'#');
+            if read_back || self.level.location_kind == 0 || made { 0x6D5E } else { 0x73DF }
+        });
+    }
+
+    /// `+0C8FE` (by `+0A611` as the level is written away, and world_loop's end): the level's map's block let go,
+    /// `level_map_segment` 0.
+    pub(crate) fn map_let_go(&mut self) {
+        self.level.map_segment = 0;
+    }
+
     /// A song's name at `offset` in DS, as the game has it there: the dungeon's with its track.
     pub(crate) fn song_name(&self, offset: u16) -> Vec<u8> {
         let mut name = music::name_at(offset);

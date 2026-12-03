@@ -115,6 +115,7 @@ impl Arena {
             map2: self.map2.take(),
             ..WorldMap::default()
         });
+        self.map_let_go();
         // +26F99: the palette faded to black, the buffer and the screen cleared (+16EF2); +26FFC: DS:B7E4 0, DS:9288
         // EEh (the presentation's).
         self.buttons.flags |= SHOWN;
@@ -808,6 +809,7 @@ impl Arena {
         let Some(mut w) = self.world_map.take() else { return };
         // +2585B, +25837: +0A6B5, the level's map and floor back.
         self.map = w.map.take();
+        self.map_block(true);
         self.floor = w.floor.take();
         self.map2 = w.map2.take();
         self.drawn.push(crate::drawn::Drawn::PointerOff);

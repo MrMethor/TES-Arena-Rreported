@@ -110,6 +110,12 @@ type = "u16[16384]"
 note = "the level's 128 x 128 cells; a door's state is its high byte"
 
 [[map]]
+field = "level.map_segment"
+at = "level_map_segment"
+type = "u16"
+note = "the segment DOS gave the level's map: load_level's allocation (+0E8A1) and +0A72E's as it is read back (+0A734), taken from hooks map_allocated and map_read_back (DOS's heap isn't modelled); quirk person_portrait_roll_in_map writes in the map where it falls"
+
+[[map]]
 field = "random.seed"
 at = "random_seed"
 

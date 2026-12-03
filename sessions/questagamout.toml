@@ -1,0 +1,94 @@
+description = "Out of the Temple of Agamanus with its tablet, by the world map to Corinth (roadmap phase 10)"
+inputs = "questagamout.inputs"
+seconds = 1358.0
+
+[from]
+session = "questtablet"
+tick = 69
+cycle = 10549058745
+
+[trace]
+hash = "165e0fcf0b11de80bd4b82f12d90b2ceff13e6b8d74cd6f31358fc71aed32b5a"
+run = "917b8f2a9c3cb53c4fbe6bb9920d667a854aaf2d00f33e966106a0123c45f398"
+ticks = 43
+clockwork = "0.1.0"
+memory = "dc75dcdd2118c61d210319e3741cc58d607484330e8c7dd0830ccaa149363b29"
+identity = "9f2ae0a24a6d731d79819dfb190ed59330595822b5e8687b75610feb3bcc8514"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the third level at (23, 2), west of its way up (24, 2)"
+
+[edit.value]
+x = 3008
+y = 320
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the third level at (23, 2), west of its way up (24, 2)"
+
+[edit.value]
+x = 3008
+y = 320
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, +x"
+value = 128
+
+[[edit]]
+tick = 11
+at = "player_position"
+note = "a scenario: on the second level at (47, 46), north of its way up (47, 47)"
+
+[edit.value]
+x = 6080
+y = 5952
+z = 60
+
+[[edit]]
+tick = 11
+at = "moved_position"
+note = "a scenario: on the second level at (47, 46), north of its way up (47, 47)"
+
+[edit.value]
+x = 6080
+y = 5952
+z = 60
+
+[[edit]]
+tick = 11
+at = "player_angle"
+note = "a scenario: facing the way up, +y"
+value = 0
+
+[[edit]]
+tick = 21
+at = "player_position"
+note = "a scenario: on the first level at (23, 2), south of its way out (23, 1)"
+
+[edit.value]
+x = 3008
+y = 320
+z = 60
+
+[[edit]]
+tick = 21
+at = "moved_position"
+note = "a scenario: on the first level at (23, 2), south of its way out (23, 1)"
+
+[edit.value]
+x = 3008
+y = 320
+z = 60
+
+[[edit]]
+tick = 21
+at = "player_angle"
+note = "a scenario: facing the way out, -y"
+value = 256

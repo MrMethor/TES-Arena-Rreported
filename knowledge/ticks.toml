@@ -300,3 +300,21 @@ registers = ["eax"]
 provenance = "agent"
 evidence = "+1DD99 calls +1DEB2 (cmp [5C2h],eax) with the EAX +1DE28 left, its low word the row; cureall: the row 2 refused with 152 gold"
 note = "cure all's price (quirk cure_all_priced_by_row)"
+
+[[hook]]
+name = "map_allocated"
+at = "ACD.EXE+0E8A1"
+part = "DOS's allocator (int 21h AH=48h through +0533C): the segment it gives the level's map, which the port doesn't model"
+registers = ["dx"]
+provenance = "agent"
+evidence = "load_level's +0E89E allocates 8000h bytes (+0533C), +0E8A1 keeps DX in level_map_segment; questagamdown keeps 73DFh, questagamout 6D5Eh (after questtablet's level-up read the map back first), a town's 6D5Eh"
+note = "the level's map's segment as load_level allocates it (quirk person_portrait_roll_in_map writes where it falls)"
+
+[[hook]]
+name = "map_read_back"
+at = "ACD.EXE+0A734"
+part = "DOS's allocator (int 21h AH=48h through +0533C): the segment it gives the level's map read back, which the port doesn't model"
+registers = ["dx"]
+provenance = "agent"
+evidence = "+0A6B5 (the level had back after +0A611 let it go: a new level's screen, the world map from a quest dungeon, a rest's vision) and a saved game's read call +0A72E, which allocates the map first (+0533C) and keeps DX at +0A734; questtablet: 73DFh before the level-up's screen, 6D5Eh after"
+note = "the level's map's segment as +0A72E allocates it again"

@@ -1525,10 +1525,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   a capture's and the flat drawn last (DS:5E38) one of the first 23 creatures' (`+04D00`), tells "You sense the %qmn
   is nearby." (5A6h, `+1BCAC`; `%qmn` the creature of DS:5E38's flat); `+04CE1` clears 200h every pass. `+04BAF` sets
   DS:7387 2 in the data segment, where the codes' gender is 3276:7387's: nothing reads it there (changes nothing).
-- The level's map's segment is DOS's block (`load_level`'s `+0E8A1`, `+0A734` after the world map): 6D5Eh in a
-  town and a made dungeon, 73DFh in a MIF's dungeon, a building and the wilderness, as the sessions show; the
-  portrait's draw in the creatures' segment (quirk `person_portrait_roll_in_map`) writes the map at DS:91EE's place
-  there (word 1135 at 73DFh, 14455 at 6D5Eh).
+- The level's map's segment is DOS's block (`load_level`'s `+0E8A1`, `+0A734` as `+0A72E` reads it back): 6D5Eh in a
+  town and a made dungeon, 73DFh in a MIF's dungeon, a building and the wilderness, and 6D5Eh after a read back
+  (`+0A72E` allocates the map first: questagamout's temple after the level-up screen); `+0A611` (the level written
+  away) and world_loop's end let it go through `+0C8FE`, which sets `level_map_segment` 0. The portrait's draw in the
+  creatures' segment (quirk `person_portrait_roll_in_map`) writes the map at DS:91EE's place there (word 1135 at
+  73DFh, 14455 at 6D5Eh). The port takes the segment from hooks `map_allocated` (`+0E8A1`) and `map_read_back`
+  (`+0A734`), DX at each (`Arena::map_block`; DOS's heap isn't modelled), and maps it (`level.map_segment`); played
+  on its own, the values the sessions show.
 - Session `palacelast` (from `palacelair`'s end; by edits a cell south of level 0's way down (42, 10), facing it:
   held up 5 s, then a click on the message box) goes down to the lair's last level (1): the Lich put on a target
   cell, "You sense the Lich is nearby." told; it matches whole (65 ticks).

@@ -678,6 +678,7 @@ impl Arena {
         self.map = None;
         self.floor = None;
         self.map2 = None;
+        self.map_let_go();
         self.write_automap_entry();
         self.automap_file.kept = 0;
         self.interface.stale = true;

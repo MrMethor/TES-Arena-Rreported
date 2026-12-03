@@ -215,8 +215,9 @@ impl Waking<'_> {
     }
 
     /// `+14F3F`'s draw, which runs with DS the creatures' segment (6B4Eh): `random_word` reads its pool's pointer,
-    /// count and seed at DS:91EE on, there the level's map (it starts 8910h after the creatures' segment, at 73DFh;
-    /// in a town's streets and a made dungeon at 6D5Eh), and writes them back (quirk `person_portrait_roll_in_map`; fixed, the game's
+    /// count and seed at DS:91EE on, there the level's map (at `level.map_segment`, DOS's block: 73DFh in a
+    /// dungeon, 6D5Eh in a town's streets, a made dungeon and a map read back), and writes them back (quirk
+    /// `person_portrait_roll_in_map`; fixed, the game's
     /// generator's draw): with a pool's segment (DS:91F0) its offset (DS:91EE) 2 more and its count (DS:91F2) one
     /// less (at 0 refilled through that pointer, wherever it points: not ported), the word read from it the
     /// portrait's (unmapped); without, the seed there (DS:91F6) advanced.
@@ -225,10 +226,8 @@ impl Waking<'_> {
             let _ = self.random.below(n);
             return;
         }
-        // The map's block is DOS's (load_level's +0E8A1, +0A734 after the world map): a town's and a made dungeon's
-        // at 6D5Eh, another level's at 73DFh, as the sessions show (`level_map_segment`).
-        let made = self.level.mif_name().first() == Some(&b'#');
-        let map_segment: u32 = if self.level.location_kind == 0 || made { 0x6D5E } else { 0x73DF };
+        // The map's block is DOS's (`level.map_segment`: load_level's +0E8A1, +0A734 as it is read back).
+        let map_segment = u32::from(self.level.map_segment);
         let at = (CREATURE_SEGMENT * 16 + 0x91EE).checked_sub(map_segment * 16).map(|b| (b / 2) as usize);
         let Some(i) = at.filter(|&i| i + 5 < self.map.len()) else {
             unported(
@@ -493,8 +492,8 @@ impl Waking<'_> {
 
     /// `+1955D`: leather (2); a class 10h or 11h chain (1), and one of DS:5D78's four leather, either one better on a
     /// roll of 100 at most the level × 10. For one of the four the level is read at SI + 6 with SI left on the list's
-    /// class (+1958D): the creatures' segment's byte at 5D7Eh on, which lies in the level's map where it is a town's or
-    /// a made dungeon's (at 6D5Eh: the map's byte 3C7Eh on, the cells (63, 60) and (64, 60)), as
+    /// class (+1958D): the creatures' segment's byte at 5D7Eh on, which lies in the level's map where its block is at
+    /// 6D5Eh (a town's, a made dungeon's, one read back: the map's byte 3C7Eh on, the cells (63, 60) and (64, 60)), as
     /// `person_portrait_roll_in_map`'s (quirk `person_material_level_from_list`; fixed, the record's level).
     fn person_material(&mut self, c: &Creature) -> u8 {
         let mut material = 2u8;
@@ -511,8 +510,7 @@ impl Waking<'_> {
             && !matches!(c.class, 0x10 | 0x11)
             && rrc_runtime::keeps("person_material_level_from_list")
         {
-            let made = self.level.mif_name().first() == Some(&b'#');
-            let map_segment: u32 = if self.level.location_kind == 0 || made { 0x6D5E } else { 0x73DF };
+            let map_segment = u32::from(self.level.map_segment);
             let at = (CREATURE_SEGMENT * 16 + 0x5D7E + i as u32).checked_sub(map_segment * 16);
             match at.and_then(|b| self.map.get(b as usize / 2).map(|w| w.to_le_bytes()[b as usize % 2])) {
                 Some(byte) => level = byte,

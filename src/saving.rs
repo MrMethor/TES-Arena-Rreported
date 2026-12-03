@@ -636,9 +636,13 @@ impl Arena {
         crate::saves::read_files(&mut value, &engine, &game)?;
         // The music driver's services and calls left in the pass aren't state: they go on after the read.
         let runs = self.music_driver.take_runs();
+        let blocks = std::mem::take(&mut self.map_blocks);
         *self = rrc_runtime::serde_json::from_value(value)
             .map_err(|e| format!("the state read: {e}"))?;
         self.music_driver.give_runs(runs);
+        self.map_blocks = blocks;
+        // +0AA34 (+0A72E): the map's block allocated again.
+        self.map_block(true);
         // +0AA2B: the player's position from moved_position as the save left it; +0AA46: no liquid seen; +0AA51:
         // the level's INF read again (+0DA8E's tables and +0E5C9 are the presentation's).
         self.player.position = self.moved.clone();

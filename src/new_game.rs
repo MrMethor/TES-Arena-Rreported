@@ -497,6 +497,9 @@ impl Arena {
         self.sight.light_block = 0xFFFF;
         self.level.lights.iter_mut().for_each(|w| *w = 0);
         self.level.target_count = 0;
+        // +0E89E: the map's 8000h bytes allocated, its segment `level_map_segment` (+0E8A1); the floor's (+0E8A8) the
+        // port's own vector.
+        self.map_block(false);
         let name = crate::texts::name(name);
         let mif = match crate::texts::game_file(&name) {
             Ok(mif) => mif,

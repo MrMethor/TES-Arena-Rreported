@@ -1,0 +1,14 @@
+# From questtablet's end (the Temple of Agamanus's third level, the tablet taken), by edits a cell before each
+# level's way up facing it: (23, 2) facing +x to (24, 2) on the third, (47, 46) facing +y to (47, 47) on the second,
+# Up held; then (23, 2) facing -y to the way out (23, 1) on the first, Up held: the dungeon left, the world map from a
+# quest dungeon; Elsweyr's region (165, 135); Corinth (144, 113) clicked, its days' box answered; Travel; the
+# arrival's box answered. Roadmap phase 10.
+1320000:{hold up 1500}
+1323000:{hold up 1500}
+1326000:{hold up 1500}
+1336000:{click 330 135}
+1340000:{mouse 288 113 0}
+1341000:{click 288 113}
+1344000:{click 206 120}
+1347000:{click 124 181}
+1353000:{click 320 100}

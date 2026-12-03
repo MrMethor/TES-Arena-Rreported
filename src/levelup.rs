@@ -99,6 +99,7 @@ impl Arena {
         // while the screen runs.
         self.drawn.extend([Drawn::PointerOff, Drawn::KeepScreen]);
         state.map = self.map.take();
+        self.map_let_go();
         state.floor = self.floor.take();
         state.map2 = self.map2.take();
         state.worn_off = self.worn_attributes_off();
@@ -270,6 +271,7 @@ impl Arena {
             Drawn::PaletteBack,
         ]);
         self.map = state.map;
+        self.map_block(true);
         self.floor = state.floor;
         self.map2 = state.map2;
         if state.artifact {

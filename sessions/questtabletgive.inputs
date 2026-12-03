@@ -1,0 +1,8 @@
+# From questagamout's end (Corinth, the arrival's box answered, the tablet carried): by edits under the sign of its
+# mages' guild (73, 34) facing the door (73, 33), a click enters it, the greeting answered; by edits two cells from
+# the keeper (11, 11), a click: the tablet given (the main quest's step), its pages answered; then MENU OPTIONS and E.
+# Roadmap phase 10.
+1361000:{mouse 320 70 0}
+1362000:{click 320 70}
+1369000:{keydown space}
+1369300:{keyup space}

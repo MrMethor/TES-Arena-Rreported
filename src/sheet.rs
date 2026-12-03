@@ -100,6 +100,7 @@ impl Arena {
         // presentation draws itself).
         // +0A611: the palette kept (+06E3C, DS:A39E) and the screen (+0A69E).
         self.drawn.push(Drawn::KeepScreen);
+        self.map_let_go();
         let mut sheet = Sheet {
             map: self.map.take(),
             floor: self.floor.take(),
@@ -400,6 +401,7 @@ impl Arena {
         // +126A0: DS:CD00 FFFFh.
         self.liquid_forgotten();
         self.map = s.map;
+        self.map_block(true);
         self.floor = s.floor;
         self.map2 = s.map2;
         let rows = self.level.table_rows(self.steps.bob);
