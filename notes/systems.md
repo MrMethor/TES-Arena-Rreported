@@ -1351,6 +1351,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the guild's door facing it, a click out, Shift M, Elsweyr's region, the Halls of Colossus at (154, 174): CITYDATA's
   Elsweyr location 32, its days' box, Travel, the dungeon's screen clicked) matches whole, lockstep too: Elsweyr's
   location 32, kind 2, its first level.
+- The Halls of Colossus (39300577.mif, three levels of 100 × 100, halls1.inf to halls3.inf; the start (2, 48) beside
+  the way out (1, 48)): the ways down (texture 1Bh, `*LEVELDOWN`) at (32, 52) and six more on the first, (97, 52) on
+  the second; the ways up (1Ch) at the same cells below. The fourth piece (`*ITEM 13` of halls3.inf: chaos2.dfa, flat
+  2Ah, `Y:-50`) is at (70, 51) on the third, in an open hall. Session `questcolossusdown` (from `questcolossus`'s end:
+  by edits from (33, 52) facing -x, Up; at tick 12 from (96, 52) facing +x, Up) and `questcolossuspiece` (from its
+  end: by edits at (70, 52) on its far side facing -y, the piece clicked where it is drawn, (157, 66), its box
+  answered) match whole, lockstep too.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

@@ -1,0 +1,8 @@
+# From questcolossusdown's end (the Halls of Colossus's third level, halls3.inf), set by edits at (70, 52) facing -y:
+# the fourth piece of the staff (*ITEM 13, chaos2.dfa, flat 2Ah) at (70, 51) ahead, clicked where it is drawn (157, 66),
+# its box answered. Roadmap phase 10. Clicks give x twice the game's.
+1458000:{mouse 314 66 0}
+1458200:{mouse 314 66 1}
+1458800:{mouse 314 66 0}
+1462000:{keydown space}
+1462300:{keyup space}

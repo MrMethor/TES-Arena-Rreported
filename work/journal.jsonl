@@ -6459,3 +6459,42 @@
 {"t":1796331747,"cmd":"session","args":["edit","questcolossusdown","2","player_position","{\"x\":4288,\"y\":6720,\"z\":60}","--note","a scenario: before the first level's way down (texture 1Bh) at (32, 52), from (33, 52) facing it"],"ok":true}
 {"t":1796331747,"cmd":"session","args":["edit","questcolossusdown","2","moved_position","{\"x\":4288,\"y\":6720,\"z\":60}","--note","a scenario: before the first level's way down (texture 1Bh) at (32, 52), from (33, 52) facing it"],"ok":true}
 {"t":1796331747,"cmd":"session","args":["edit","questcolossusdown","2","player_angle","384","--note","a scenario: facing the way down, -x"],"ok":true}
+{"t":1796333394,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 79dab57 started 1796331589"}
+{"t":1796333420,"cmd":"record","args":["questcolossusdown"],"ok":true}
+{"t":1796333420,"cmd":"peek","args":["questcolossusdown","--tick","3","level_number","player_position"],"ok":true}
+{"t":1796333421,"cmd":"peek","args":["questcolossusdown","--tick","6","level_number","player_position"],"ok":true}
+{"t":1796333422,"cmd":"peek","args":["questcolossusdown","--tick","8","level_number","player_position"],"ok":true}
+{"t":1796333423,"cmd":"peek","args":["questcolossusdown","--tick","10","level_number","player_position"],"ok":true}
+{"t":1796333425,"cmd":"peek","args":["questcolossusdown","--tick","12","level_number","player_position"],"ok":true}
+{"t":1796333426,"cmd":"peek","args":["questcolossusdown","--tick","14","level_number","player_position"],"ok":true}
+{"t":1796333427,"cmd":"peek","args":["questcolossusdown","--tick","16","level_number","player_position"],"ok":true}
+{"t":1796333428,"cmd":"peek","args":["questcolossusdown","--tick","18","level_number","player_position"],"ok":true}
+{"t":1796333434,"cmd":"session","args":["edit","questcolossusdown","12","player_position","{\"x\":12352,\"y\":6720,\"z\":60}","--note","a scenario: before the second level's way down (texture 1Bh) at (97, 52), from (96, 52) facing it"],"ok":true}
+{"t":1796333434,"cmd":"session","args":["edit","questcolossusdown","12","moved_position","{\"x\":12352,\"y\":6720,\"z\":60}","--note","a scenario: before the second level's way down (texture 1Bh) at (97, 52), from (96, 52) facing it"],"ok":true}
+{"t":1796333434,"cmd":"session","args":["edit","questcolossusdown","12","player_angle","128","--note","a scenario: facing the way down, +x"],"ok":true}
+{"t":1796333439,"cmd":"record","args":["questcolossusdown"],"ok":true}
+{"t":1796333439,"cmd":"trace","args":["questcolossusdown"],"ok":true}
+{"t":1796333440,"cmd":"peek","args":["questcolossusdown","--tick","14","level_number","player_position"],"ok":true}
+{"t":1796333441,"cmd":"peek","args":["questcolossusdown","--tick","20","level_number","player_position"],"ok":true}
+{"t":1796333442,"cmd":"peek","args":["questcolossusdown","--tick","26","level_number","player_position"],"ok":true}
+{"t":1796333444,"cmd":"peek","args":["questcolossusdown","--tick","41","level_number","player_position"],"ok":true}
+{"t":1796333516,"cmd":"compare","args":["questcolossusdown","--transplant","1"],"ok":true,"session":"questcolossusdown","end":"match"}
+{"t":1796333529,"cmd":"trace","args":["questcolossusdown"],"ok":true}
+{"t":1796333531,"cmd":"session","args":["add","questcolossuspiece","--seconds","1461","--from","questcolossusdown","--tick","41","--inputs","sessions/questcolossuspiece.inputs","--description","The staff's fourth piece taken in the Halls of Colossus (roadmap phase 10)"],"ok":true}
+{"t":1796333531,"cmd":"session","args":["edit","questcolossuspiece","2","player_position","{\"x\":9024,\"y\":6774,\"z\":60}","--note","a scenario: at (70, 52), on its far side from the piece at (70, 51)"],"ok":true}
+{"t":1796333531,"cmd":"session","args":["edit","questcolossuspiece","2","moved_position","{\"x\":9024,\"y\":6774,\"z\":60}","--note","a scenario: at (70, 52), on its far side from the piece at (70, 51)"],"ok":true}
+{"t":1796333531,"cmd":"session","args":["edit","questcolossuspiece","2","player_angle","256","--note","a scenario: facing the piece, -y"],"ok":true}
+{"t":1796333536,"cmd":"record","args":["questcolossuspiece"],"ok":true}
+{"t":1796333537,"cmd":"trace","args":["questcolossuspiece"],"ok":true}
+{"t":1796333537,"cmd":"frame","args":["questcolossuspiece","--tick","40","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/piece.png"],"ok":true}
+{"t":1796333551,"cmd":"session","args":["set","questcolossuspiece","--seconds","1466"],"ok":true}
+{"t":1796333558,"cmd":"record","args":["questcolossuspiece"],"ok":true}
+{"t":1796333558,"cmd":"trace","args":["questcolossuspiece"],"ok":true}
+{"t":1796333558,"cmd":"peek","args":["questcolossuspiece","--tick","48","player_state","main_quest"],"ok":false}
+{"t":1796333558,"cmd":"frame","args":["questcolossuspiece","--tick","48","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/piece2.png"],"ok":true}
+{"t":1796333562,"cmd":"peek","args":["questcolossuspiece","--tick","48","player_state"],"ok":true}
+{"t":1796333563,"cmd":"peek","args":["questcolossuspiece","--tick","1","player_state"],"ok":true}
+{"t":1796333592,"cmd":"compare","args":["questcolossuspiece","--transplant","1"],"ok":true,"session":"questcolossuspiece","end":"match"}
+{"t":1796333634,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796333672,"cmd":"compare","args":["questcolossusdown","--lockstep"],"ok":true,"session":"questcolossusdown","end":"census: 0 things differ"}
+{"t":1796333692,"cmd":"compare","args":["questcolossuspiece","--lockstep"],"ok":true,"session":"questcolossuspiece","end":"census: 0 things differ"}

@@ -1,0 +1,42 @@
+description = "The staff's fourth piece taken in the Halls of Colossus (roadmap phase 10)"
+inputs = "questcolossuspiece.inputs"
+seconds = 1466.0
+
+[from]
+session = "questcolossusdown"
+tick = 41
+cycle = 11646181848
+
+[trace]
+hash = "0920055840d6cbb2be7919fbc0eb9575efdc96c7711db98e4cbb540e9880f965"
+run = "0e692bdc59962d39320a6ca8524d2fe2f8a9b971d587d0396a16651fab44b215"
+ticks = 48
+clockwork = "0.1.0"
+memory = "b2df3e6bc87d6b51ccb5f2a6a5898b3eb88dc5dea15a9918653c238ed0172ea7"
+identity = "791b9b6015ccd9b4c4ab42d7b948475c3fc6e8d4878a3fb45a67d9f51bf223c2"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (70, 52), on its far side from the piece at (70, 51)"
+
+[edit.value]
+x = 9024
+y = 6774
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (70, 52), on its far side from the piece at (70, 51)"
+
+[edit.value]
+x = 9024
+y = 6774
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the piece, -y"
+value = 256

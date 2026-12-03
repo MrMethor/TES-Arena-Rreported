@@ -7,6 +7,14 @@ session = "questcolossus"
 tick = 103
 cycle = 11564277715
 
+[trace]
+hash = "8a638495ffac65c8c34a71c849c0790a997832da91555c853e01f27cc063a2d2"
+run = "da04c1e757a0f3e5c7bdd04dabd196ad77aca546ecd937f4a31fe9fb5f50cf36"
+ticks = 41
+clockwork = "0.1.0"
+memory = "ab9f0420cb7ad5c8918190699d24a4535249bea8f866417554c0b1b6feb244db"
+identity = "3fcc00873381e7f539149e6827a0d6f56a53651a3a46712c018cea7137420c1c"
+
 [[edit]]
 tick = 2
 at = "player_position"
@@ -32,3 +40,29 @@ tick = 2
 at = "player_angle"
 note = "a scenario: facing the way down, -x"
 value = 384
+
+[[edit]]
+tick = 12
+at = "player_position"
+note = "a scenario: before the second level's way down (texture 1Bh) at (97, 52), from (96, 52) facing it"
+
+[edit.value]
+x = 12352
+y = 6720
+z = 60
+
+[[edit]]
+tick = 12
+at = "moved_position"
+note = "a scenario: before the second level's way down (texture 1Bh) at (97, 52), from (96, 52) facing it"
+
+[edit.value]
+x = 12352
+y = 6720
+z = 60
+
+[[edit]]
+tick = 12
+at = "player_angle"
+note = "a scenario: facing the way down, +x"
+value = 128
