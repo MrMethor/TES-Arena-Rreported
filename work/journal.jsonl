@@ -6378,3 +6378,34 @@
 {"t":1796324434,"cmd":"show","args":["ACD.EXE+10D40","--asm"],"ok":true}
 {"t":1796324435,"cmd":"watch","args":["cell","224,225","--tick","1","--ticks","1"],"ok":false}
 {"t":1796324551,"cmd":"show","args":["ACD.EXE+625B0","--asm","--session","cell","--tick","2"],"ok":true}
+{"t":1796325373,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at b382de4 started 1796320800"}
+{"t":1796325559,"cmd":"compare","args":["a-35","--transplant","1"],"ok":true,"session":"a-35","end":"match"}
+{"t":1796325593,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796325647,"cmd":"compare","args":["artifactlabdown","--transplant","1"],"ok":true,"session":"artifactlabdown","end":"match"}
+{"t":1796325650,"cmd":"compare","args":["automap","--transplant","1"],"ok":true,"session":"automap","end":"match"}
+{"t":1796325685,"cmd":"compare","args":["capture","--transplant","1"],"ok":true,"session":"capture","end":"match"}
+{"t":1796325688,"cmd":"compare","args":["automap","--transplant","1"],"ok":true,"session":"automap","end":"match"}
+{"t":1796325735,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
+{"t":1796325788,"cmd":"suspects","args":["a-16"],"ok":true}
+{"t":1796326175,"cmd":"quirk","ok":true}
+{"t":1796329008,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796329030,"cmd":"show","args":["ACD.EXE+263C6","--asm"],"ok":true}
+{"t":1796329030,"cmd":"show","args":["ACD.EXE+26EE5","--asm"],"ok":true}
+{"t":1796329030,"cmd":"show","args":["ACD.EXE+26F12","--asm"],"ok":true}
+{"t":1796329039,"cmd":"show","args":["ACD.EXE+2631B","--asm"],"ok":true,"sourced":3}
+{"t":1796329045,"cmd":"show","args":["ACD.EXE+02D93","--asm"],"ok":true}
+{"t":1796329045,"cmd":"show","args":["ACD.EXE+02D93","--asm"],"ok":true}
+{"t":1796329045,"cmd":"show","args":["ACD.EXE+036C7","--asm"],"ok":true}
+{"t":1796329045,"cmd":"show","args":["ACD.EXE+036C7","--asm"],"ok":true}
+{"t":1796329045,"cmd":"show","args":["ACD.EXE+03721","--asm"],"ok":true}
+{"t":1796329045,"cmd":"show","args":["ACD.EXE+03721","--asm"],"ok":true}
+{"t":1796329053,"cmd":"show","args":["ACD.EXE+4D8CF","--asm"],"ok":false}
+{"t":1796329053,"cmd":"show","args":["ACD.EXE+4D8CF","--asm"],"ok":false}
+{"t":1796329175,"cmd":"suspects","args":["nodigital","--lines","200"],"ok":true}
+{"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+4D8CF","--not-a-bug","the PKLITE stub unpacking the program, before it runs"],"ok":true}
+{"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+263C6","--not-a-bug","a load (saveengn_read) clears DS:1294 to 12BB as 10 dwords, encounter_taunted's word among them"],"ok":true}
+{"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+26EE5","--quirk","person_cuirass_word_overlaps"],"ok":true}
+{"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+26F12","--quirk","person_cuirass_word_overlaps"],"ok":true}
+{"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+02D93","--not-a-bug","the automap's own block's far pointer at DS:A88E, its offset word before the segment spell_page_block names, written and read whole"],"ok":true}
+{"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+036C7","--not-a-bug","the automap's own block's far pointer at DS:A88E, its offset word before the segment spell_page_block names, written and read whole"],"ok":true}
+{"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+03721","--not-a-bug","the automap's own block's far pointer at DS:A88E, its offset word before the segment spell_page_block names, written and read whole"],"ok":true}

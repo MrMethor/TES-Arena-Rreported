@@ -85,6 +85,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   04h the volume `+23C88` gave, its high nibble twice, then 0Eh 0 at the start), and `questriddle --fix
   riddle_door_sound_cell_counter` shows that quirk (tick 23: 04=FF for the original's 22). The start-up's writes
   (the driver's detection and set-up) are the census's to say.
+- **Done since (2026-12-03):** the census at b382de4 (218 sessions) said the mixer's writes differed in 37 sessions'
+  sound and `encounter_taunted` in 2. Three causes: the ambient sound (+02837) plays at the last active enemy's cell
+  (DS:6206, set at +018C2), not the player's (23 sessions' volume; `creatures.rs`); the driver sets the output (0Eh)
+  again at each DMA block of a sample, a 64 KB page of physical memory each (14 sessions, 0Eh alone): Rrecreate D251
+  leaves out of the comparison a mixer write that changes nothing, each side's mixer seeded with the original's at the
+  port's start; the start-up's probes (0Ah 0, 6, 0 by the detection and by the music driver) and the driver's volume
+  (04h DDh) are made from power-on (`sound::MIXER_PROBE`, `DRIVER_VOLUME`). DS:12A8..12AE is scratch shared by a
+  person's armour count (+26ED6: pieces at 12A8+m, cuirasses as words at 12AB+m, so chain's word reaches 12AD, never
+  cleared) and the encounter's taunt (+1A314 clears the word at 12AC): quirk `person_cuirass_word_overlaps` (125 in the
+  register), its kept branch reading the taunt's byte (`people.rs`, `armour_class`). 214 sessions' runs no look had gone
+  through (the census's recordings) needed `rrc suspects`: Rrecreate D252 looks through them side by side (`rrc suspects
+  --unlooked`, 48 minutes, 3 at once); 7 new suspects judged (the PKLITE stub, a load's clear, the automap's far pointer
+  at DS:A88E, the armour count's words: `person_cuirass_word_overlaps`).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts
