@@ -360,6 +360,7 @@ impl Arena {
             },
             sight: self.sight.clone(),
             flags: self.flags.clone(),
+            before: self.view_drawn.map(|_| self.view_liquid.unwrap_or(0)),
         });
         self.from_top(tick);
     }

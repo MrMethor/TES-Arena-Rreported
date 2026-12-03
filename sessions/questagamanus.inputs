@@ -1,0 +1,17 @@
+# From questcorinth's end (the favour taken at Corinth's mages' guild: the Temple of Agamanus marked on Elsweyr's
+# map), by edits inside the guild's door facing it: a click on the door (11, 24) goes out; Shift M, the world map;
+# Elsweyr's region (165, 135); the Temple of Agamanus (143, 123) clicked, its days' box answered; Travel: the
+# favour's dungeon's screen (+29612) until a click in its button; then the dungeon entered. Roadmap phase 10.
+1207000:{mouse 320 70 0}
+1208000:{click 320 70}
+1217000:{keydown lshift}
+1217100:{keydown m}
+1217400:{keyup m}
+1217500:{keyup lshift}
+1220000:{click 330 135}
+1224000:{mouse 286 123 0}
+1225000:{click 286 123}
+1228000:{click 206 120}
+1231000:{click 124 181}
+1236000:{mouse 580 189 0}
+1237000:{click 580 189}

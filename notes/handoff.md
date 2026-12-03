@@ -70,8 +70,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   screen draws the weapon before it; the bar's zones drawn where the mouse was at `mouse_zones`; after the vision the
   sky's step FFFFh and `+22C81`, its colours set again). `questcorinth` (to Corinth by the world map, its mages'
   guild, the favour asked and taken) matches whole: the light tables follow the buffer's file (`Drawn::LightTables`),
-  and the noon light Corinth keeps from Elden Grove is quirk `noon_light_kept_past_its_level`. Next: the favour's
-  dungeon (DS:80F4's fourth piece's province, its second dungeon, marked by the step), its item, back to Corinth.
+  and the noon light Corinth keeps from Elden Grove is quirk `noon_light_kept_past_its_level`. `questagamanus`
+  (out of the guild, by the world map to the Temple of Agamanus, its first level) matches whole: a door's way out
+  draws two views in its pass, so the water's animation goes on two frames (`ViewStart`'s `before`). Next: the
+  temple's levels down to the favour's item, back to Corinth's guild, then the piece's dungeon (the Halls of
+  Colossus, Elsweyr's location 32).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

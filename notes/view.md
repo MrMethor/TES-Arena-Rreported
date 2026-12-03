@@ -202,8 +202,9 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   inside a nearer wall's sure rectangle sets a bit of its +12h; all four: gone) and `+0B358` draws them,
   walls through `+0AB37`, flats (8765h at +16h) through `+0C0CE` / `+0D18E`, caps (8766h at +1Ah) `+0FF26`.
 - The floor and the ceiling (`src/planes.rs`): `+0D4B4`'s halves. The floor's: `+0DEA8` first (with
-  `liquid_seen` nonzero and DS:C8F2 not negative, the frame `water_frame` (one on, of 5, each such pass) of
-  `+0DFDB`'s animation, waterani.rci for liquid 1 or outdoors, else lavaani.rci, into the half's rows; with
+  `liquid_seen` nonzero and DS:C8F2 not negative, the frame `water_frame` (one on, of 5, each such pass; a door's
+  way out draws the building's view at the loop's top and the level's first, so two: `ViewStart`'s `before`,
+  questagamanus's tick 17) of `+0DFDB`'s animation, waterani.rci for liquid 1 or outdoors, else lavaani.rci, into the half's rows; with
   it zero, the half dark), `+0DFA2` (the half above dark with the camera under the floor), the cells' walk
   without 20h (pits, flats: not ported), then the rows (+0D5BB) with the camera above the floor. The
   ceiling's (unless `world_flags` & 44h or DS:CB5C, the INF's `*CEILING`'s third number): with

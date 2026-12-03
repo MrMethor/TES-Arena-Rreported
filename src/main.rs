@@ -4476,6 +4476,16 @@ impl Screen {
                 drawn::Drawn::ViewStart { sight, flags, .. } => Some((sight, flags)),
                 _ => None,
             });
+            // The view the pass drew before the level was entered (a door's way out): its floor's liquid animation
+            // went on a frame (`+0DEA8`), drawn over since.
+            let before = scene.drawn.iter().rev().find_map(|d| match d {
+                drawn::Drawn::ViewStart { before, .. } => Some(*before),
+                _ => None,
+            });
+            let program = rrc_runtime::original::program();
+            if before.flatten().is_some_and(|liquid| liquid != 0) && (program.bytes(WATER_PAGE, 1)[0] as i8) >= 0 {
+                self.water_frame = (self.water_frame + 1) % 5;
+            }
             let (started, fogged);
             let mut first = scene.clone();
             // A level entered: its view is from where the level put the player, lit as the view's start recorded it.

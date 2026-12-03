@@ -1290,6 +1290,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (144, 113) on the maps, Travel; by edits under the guild's sign (73, 34) facing its door (73, 33), a click; by edits
   two cells from its keeper (11, 11), a click: the favour asked (535h), Y) matches whole. Corinth's INF (tcs.inf) has
   no `*CEILING`, so the noon light stays Elden Grove's (quirk `noon_light_kept_past_its_level`, shown by it).
+  Session `questagamanus` (from `questcorinth`'s tick 91: by edits inside the guild's door facing it, a click out;
+  Shift M after the level's load (the exit's pass lasts about 6 s), Elsweyr's region, the Temple of Agamanus
+  (143, 123), its days' box, Travel, the dungeon's screen clicked) matches whole, lockstep too: the temple's first
+  level, two of its people in view.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

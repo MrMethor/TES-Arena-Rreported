@@ -1,0 +1,42 @@
+description = "From Corinth's mages' guild to the Temple of Agamanus, the fourth favour's dungeon, by the world map (roadmap phase 10)"
+inputs = "questagamanus.inputs"
+seconds = 1252.0
+
+[from]
+session = "questcorinth"
+tick = 91
+cycle = 9638344361
+
+[trace]
+hash = "13cede705e0c400012efe0dd1f77f575acaf29f915e067782ef5b207ec8263b5"
+run = "c6c426367b6d62be291d7be030b097b1e00a9819c8159de9f71ad55736d6d480"
+ticks = 125
+clockwork = "0.1.0"
+memory = "6184f89bfa802da2eff5260c4b9e67be4ed34ee75fd070724d261377a8312c43"
+identity = "72e3d6383c92d8d3a49182cb568d618ad37540d6885c078200763d33f88c54a9"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0

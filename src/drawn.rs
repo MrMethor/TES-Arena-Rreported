@@ -249,6 +249,10 @@ pub enum Drawn {
         camera: crate::view::Camera,
         sight: crate::Sight,
         flags: crate::Flags,
+        /// `liquid_seen` as the pass began, when it drew the view before the level was entered (a door's way out:
+        /// world_loop's top, `+0DEA8` under the floor when nonzero); none when it drew none.
+        #[serde(default)]
+        before: Option<u8>,
     },
     /// The interface drawn again (`interface_redraw` +04DD6): the clip the whole screen (`+09A9C`); `p1.img` read
     /// whole into the buffer from row 147 (DS:B7C0); with `no_spells`, `nospell.img` read whole and put at (5Bh, B1h), 19h by 13h
