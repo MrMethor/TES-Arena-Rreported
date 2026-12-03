@@ -72,9 +72,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   guild, the favour asked and taken) matches whole: the light tables follow the buffer's file (`Drawn::LightTables`),
   and the noon light Corinth keeps from Elden Grove is quirk `noon_light_kept_past_its_level`. `questagamanus`
   (out of the guild, by the world map to the Temple of Agamanus, its first level) matches whole: a door's way out
-  draws two views in its pass, so the water's animation goes on two frames (`ViewStart`'s `before`). Next: the
-  temple's levels down to the favour's item, back to Corinth's guild, then the piece's dungeon (the Halls of
-  Colossus, Elsweyr's location 32).
+  draws two views in its pass, so the water's animation goes on two frames (`ViewStart`'s `before`).
+  `questagamdown` (down to the third level) matches whole. Next: the riddle before the tablet's vault (not ported:
+  `+0073A`, DS:7C5E; systems.md, "The Temple of Agamanus"), the tablet, back to Corinth's guild, then the piece's
+  dungeon (the Halls of Colossus, Elsweyr's location 32).
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

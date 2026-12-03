@@ -307,6 +307,8 @@ impl Arena {
     fn level_change_task(&mut self) {
         self.fog_cleared();
         self.quest_states_written();
+        // +051C2: the cell's message's passes (`message_timer`) none.
+        self.message.timer = 0;
     }
 
     /// `+0EBB5`: `level_text_count` 0; a made dungeon's level made (DS:CD32's task, `+02957`); else the MIF's level

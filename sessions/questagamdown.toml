@@ -1,0 +1,68 @@
+description = "The Temple of Agamanus's levels by their ways down, to the third (roadmap phase 10)"
+inputs = "questagamdown.inputs"
+seconds = 1263.0
+
+[from]
+session = "questagamanus"
+tick = 125
+cycle = 10013238418
+
+[trace]
+hash = "34d2e30dbfe45c015ef007f25d285971906c2cd5bc32df024f913100331fa037"
+run = "86c68bff9a18438931b7d4fa7f271290fd58b51074d7da4c79a839d0ba21a01b"
+ticks = 47
+clockwork = "0.1.0"
+memory = "6accdb06242fe842fe6d8afc0cd0a0adbd9eea0e11369c05d1b70ca546c9bafb"
+identity = "b0c80ad66ee8f8ded18f1be3c5caf5d2cec8e3a1d27884affecba7d75a0c4f63"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (texture 12h) at (47, 47), from (47, 46) facing it"
+
+[edit.value]
+x = 6080
+y = 5952
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (texture 12h) at (47, 47), from (47, 46) facing it"
+
+[edit.value]
+x = 6080
+y = 5952
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, +y"
+value = 0
+
+[[edit]]
+tick = 15
+at = "player_position"
+note = "a scenario: before the second level's way down (texture 12h) at (24, 2), from (23, 2) facing it"
+
+[edit.value]
+x = 3008
+y = 320
+z = 60
+
+[[edit]]
+tick = 15
+at = "moved_position"
+note = "a scenario: before the second level's way down (texture 12h) at (24, 2), from (23, 2) facing it"
+
+[edit.value]
+x = 3008
+y = 320
+z = 60
+
+[[edit]]
+tick = 15
+at = "player_angle"
+note = "a scenario: facing the way down, +x"
+value = 128

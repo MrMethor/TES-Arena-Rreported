@@ -1141,6 +1141,13 @@ struct Level {
     /// (`+017F9`) or a monster's (`+01A5C`).
     #[serde(default)]
     people_pictures: Vec<String>,
+    /// Whether `people_pictures` is the port's own: set or cleared by the port since a transplant.
+    #[serde(default)]
+    people_own: bool,
+    /// DS:1044 as a transplant found it (`[[carry]]` `level.people_carried`): the names `+26C83` left there for
+    /// `+01AF9`, unless something has written the shared buffer since.
+    #[serde(default)]
+    people_carried: Vec<u8>,
 }
 
 impl Arena {
@@ -1886,6 +1893,7 @@ impl Arena {
         }
         self.drawn.clear();
         self.view_drawn = None;
+        self.people_carried();
         self.flakes.clear();
         self.waited = 0;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.

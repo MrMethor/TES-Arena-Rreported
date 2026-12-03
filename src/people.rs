@@ -629,6 +629,30 @@ pub(crate) fn sided(name: &str, side: u8) -> String {
 }
 
 impl Arena {
+    /// After a transplant, the people's pictures' names the pages hold: what DS:1044 held then (`+26C83`'s for
+    /// `+01AF9`: `0@` names of CFAs), while an enemy is a person (flags without C000h: `+25CA0` cleared 8000h for
+    /// people). Else none, the citizens' (as `+017F9`, which sets DS:0FFF as `+25CA0` does, would have read).
+    pub(crate) fn people_carried(&mut self) {
+        if std::mem::replace(&mut self.level.people_own, true) {
+            return;
+        }
+        let carried = std::mem::take(&mut self.level.people_carried);
+        if !self.actors[ENEMIES..ENEMIES + 8].iter().any(|a| a.flags & 0xC000 == 0) {
+            return;
+        }
+        let names: Vec<String> = carried
+            .split(|&b| b == 0)
+            .map_while(|name| {
+                let name = String::from_utf8_lossy(name).to_ascii_lowercase();
+                let person = name.len() > 6 && name[1..].starts_with('@') && name.ends_with(".cfa");
+                person.then_some(name)
+            })
+            .collect();
+        if names.len() >= 2 {
+            self.level.people_pictures = names;
+        }
+    }
+
     /// `+01BA4`, `+01CB0`: a person's attack's layer, a copy of its actor (at DS:627C's list, `place`) with its z and
     /// +14h (`lateral`) the layer's, its state `flat` (DS:651C's: a flat's number past the level's, whose picture
     /// DS:D0B8 holds), its look FFh, flags | 4 and its frame less 6. Its attack's picture is the file after its

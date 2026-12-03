@@ -2313,6 +2313,12 @@
       "type": "u16[4]"
     },
     {
+      "field": "level.people_carried",
+      "offset": 248388,
+      "size": 80,
+      "type": "u8[80]"
+    },
+    {
       "field": "saved.engine",
       "offset": 244644,
       "size": 3663,

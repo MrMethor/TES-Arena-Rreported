@@ -633,6 +633,12 @@ at = "clip_rect"
 type = "u16[4]"
 note = "the drawing clip: the view's rectangle (view_rect) while the view and move_player run, then the one view_clip kept (clip_kept): carried, since the services' and the screens' own clips aren't modelled"
 
+[[carry]]
+field = "level.people_carried"
+at = "text_buffer_first"
+type = "u8[80]"
+note = "DS:1044, a buffer many texts share: the people's pictures' names +26C83 left for +01AF9 (the pages from 34h), which the port takes at its first pass while an enemy is a person (Arena::people_carried); carried, since the pages themselves are the presentation's"
+
 [[map]]
 field = "clip_kept"
 at = "clip_kept"

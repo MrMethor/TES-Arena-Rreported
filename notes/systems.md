@@ -1294,6 +1294,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   Shift M after the level's load (the exit's pass lasts about 6 s), Elsweyr's region, the Temple of Agamanus
   (143, 123), its days' box, Travel, the dungeon's screen clicked) matches whole, lockstep too: the temple's first
   level, two of its people in view.
+- The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
+  (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
+  The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)
+  behind a door at (47, 40) of lock 255 (LOCK), a riddle's text (TRIG text 8, `^255 0`, answers "sun" and "the sun")
+  at (47, 41) before it. Session `questagamdown` (from `questagamanus`'s end: by edits before each way down, Up
+  held) matches whole, lockstep too. A level changed clears `message_timer` (`+051B8`'s last step). After a
+  transplant the people's pictures' names are DS:1044's as it was (`[[carry]]` `level.people_carried`,
+  `Arena::people_carried`): the transplant at the temple's people had drawn them as citizens.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

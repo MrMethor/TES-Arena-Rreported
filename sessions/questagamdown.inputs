@@ -1,0 +1,7 @@
+# From questagamanus's end (the Temple of Agamanus's first level, 40370128.mif, agtempl.inf), set by edits before its
+# way down (texture 12h) at (47, 47), from (47, 46) facing it: Up held walks into it (the second level); then by edits
+# before the second level's way down at (24, 2), from (23, 2) facing it (+x): Up held, the third level. Roadmap phase 10.
+1253000:{keydown up}
+1254000:{keyup up}
+1257000:{keydown up}
+1258000:{keyup up}
