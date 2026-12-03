@@ -718,8 +718,10 @@ impl Arena {
             self.player.state &= 0xF7FF;
         } else if (self.level.location_kind == 2 && self.shake.options & 1 != 0) || self.player.state & 0x80 != 0 {
             self.town.leave_task = crate::places::START_LEAVE;
+            self.town.cell_text_task = crate::places::CELL_TEXT_TASK;
         } else {
             self.town.leave_task = crate::places::DUNGEON_LEAVE;
+            self.town.cell_text_task = crate::places::CELL_TEXT_TASK;
         }
         self.games.slot = self.games.number;
         // +264C4 (`+264EF`): in a building its song started (`+2FA0F` with DS:0FF0's name, not through `+239F6`).

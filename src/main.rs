@@ -1715,7 +1715,12 @@ impl Arena {
             .to_le_bytes();
         if text != 0xFF && text != self.view.text_shown {
             self.view.text_shown = text;
-            clicks::cell_text(&mut self.level, &mut self.message, self.player.cell);
+            // +0A8EF: DS:CD52's task runs while its segment is set; the places set +00628 alone.
+            match self.town.cell_text_task {
+                task if task >> 16 == 0 => {}
+                places::CELL_TEXT_TASK => clicks::cell_text(&mut self.level, &mut self.message, self.player.cell),
+                _ => unported("a cell's text task other than +00628 (DS:CD52, ACD.EXE+0D3C6)"),
+            }
         }
         if sound != 0xFF && sound != self.view.sound_played {
             self.view.sound_played = sound;

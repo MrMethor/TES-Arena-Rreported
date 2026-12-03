@@ -1142,6 +1142,12 @@
       "type": "u32"
     },
     {
+      "field": "town.cell_text_task",
+      "offset": 296786,
+      "size": 4,
+      "type": "u32"
+    },
+    {
       "field": "level.changed",
       "offset": 302494,
       "size": 1,

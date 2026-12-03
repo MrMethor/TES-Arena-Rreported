@@ -1347,7 +1347,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   guild's sign, the door clicked: shut by night; a night encounter, the taunt first, a key ends it).
   `questtabletgive` (the same, by edits the next morning at 08:00, `game_minutes`, `time_of_day`, `day_cycle`;
   the guild entered, its greeting, by edits two cells from the keeper, a click: 539h, the Halls of Colossus
-  marked).
+  marked; E leaves the guild's menu, so it ends in play). Session `questcolossus` (from its end: by edits inside
+  the guild's door facing it, a click out, Shift M, Elsweyr's region, the Halls of Colossus at (154, 174): CITYDATA's
+  Elsweyr location 32, its days' box, Travel, the dungeon's screen clicked) matches whole, lockstep too: Elsweyr's
+  location 32, kind 2, its first level.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

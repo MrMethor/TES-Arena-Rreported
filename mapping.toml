@@ -333,6 +333,10 @@ field = "town.leave_task"
 at = "leave_task"
 
 [[map]]
+field = "town.cell_text_task"
+at = "cell_text_task"
+
+[[map]]
 field = "level.changed"
 at = "level_changed"
 

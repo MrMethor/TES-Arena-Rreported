@@ -38,6 +38,9 @@ const NO_MIF: &[u8] = b"#";
 pub(crate) const START_LEAVE: u32 = 0x0118_44BD;
 /// A dungeon's and a building's leaving (`+00B15` sets it: `+04537`).
 pub(crate) const DUNGEON_LEAVE: u32 = 0x0118_4537;
+/// The player's cell's text, DS:CD52's task (`+00628`: `+00B15`, `+00B4F` and `+009FA` set it, their segment the
+/// code's); the view runs it while its segment is set (`+0A8EF`).
+pub(crate) const CELL_TEXT_TASK: u32 = 0x0118_0628;
 /// DS:876E: the buildings' MIFs' names by kind from 1 (`%s%d.mif`, DS:871C).
 const BUILDINGS: u32 = DS + 0x876E;
 /// DS:1351: where `+0506D` writes a building's MIF's name (DS:0D58 points at it).
@@ -88,6 +91,10 @@ pub struct Town {
     /// DS:CD4E: the task an exit wall up from the first level runs (a far pointer, 0 none).
     #[serde(default)]
     pub leave_task: u32,
+    /// DS:CD52 (`cell_text_task`): the task the view runs for the player's cell's text (`CELL_TEXT_TASK`, 0 none),
+    /// set and cleared with `leave_task`.
+    #[serde(default)]
+    pub cell_text_task: u32,
     /// DS:0D48: the kind of the building entered (1 a palace, 2 a house, 3 a noble's, 4 a tavern, 5 a temple, 6 an
     /// equipment store, 7 a mages' guild).
     #[serde(default)]
@@ -165,6 +172,7 @@ impl Default for Town {
             latitude: 0,
             inf_at: 0,
             leave_task: 0,
+            cell_text_task: 0,
             building: 0,
             building_song: 0,
             back: vec![0; 2],
@@ -733,6 +741,7 @@ impl Arena {
         if self.shake.options & 1 != 0 {
             // The new game's start dungeon (start_game's): +00997's end, +00C98: the place a town.
             self.town.leave_task = 0;
+            self.town.cell_text_task = 0;
             self.player.state &= 0xF7FF;
             self.shake.options &= 0xFE;
             self.level.location_kind = 0;
@@ -754,6 +763,7 @@ impl Arena {
                 // A dungeon: +00993's end, +00ED5's +00EBE.
                 2 => {
                     self.town.leave_task = 0;
+                    self.town.cell_text_task = 0;
                     self.player.state &= 0xF7FF;
                     self.player.state &= 0xFF7F;
                 }
@@ -761,6 +771,7 @@ impl Arena {
                 // `player_state` & 4000h (cleared, `world_flags2` | 2000h), else 0.
                 4 => {
                     self.town.leave_task = 0;
+                    self.town.cell_text_task = 0;
                     self.player.state &= 0xF7FF;
                     self.music_driver.stop_song();
                     if self.player.state & 0x4000 != 0 {
@@ -828,6 +839,7 @@ impl Arena {
     fn enter_dungeon(&mut self, tick: &Tick) {
         self.flags.world &= 0x7FFB;
         self.town.leave_task = DUNGEON_LEAVE;
+        self.town.cell_text_task = CELL_TEXT_TASK;
         self.town.fog = 0;
         self.town.inf_at = 0;
         let file = self.level.file_name.clone();
@@ -846,6 +858,7 @@ impl Arena {
         self.flags.world2 &= 0xFDFF;
         self.sight.dark = vec![0x70, 0x70];
         self.town.leave_task = DUNGEON_LEAVE;
+        self.town.cell_text_task = CELL_TEXT_TASK;
         self.town.inf_at = 0;
         let name = self.town.interior.clone();
         self.level.set_mif(&name);

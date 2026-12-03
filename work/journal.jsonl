@@ -6412,3 +6412,45 @@
 {"t":1796329283,"cmd":"trace","args":["questtabletgive"],"ok":true}
 {"t":1796329290,"cmd":"trace","args":["questcorinth"],"ok":true}
 {"t":1796329319,"cmd":"session","args":["set","questtabletgive","--seconds","1396"],"ok":true}
+{"t":1796330944,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 7ed9d5b started 1796329220"}
+{"t":1796331041,"cmd":"record","args":["questtabletgive"],"ok":true}
+{"t":1796331041,"cmd":"trace","args":["questtabletgive"],"ok":true}
+{"t":1796331098,"cmd":"compare","args":["questtabletgive","--transplant","1"],"ok":true,"session":"questtabletgive","end":"match"}
+{"t":1796331105,"cmd":"session","args":["add","questcolossus","--seconds","1446","--from","questtabletgive","--tick","94","--inputs","questcolossus.inputs","--description","From Corinth's mages' guild to the Halls of Colossus, the fourth piece's dungeon, by the world map (roadmap phase 10)"],"ok":false}
+{"t":1796331105,"cmd":"session","args":["edit","questcolossus","2","player_position","{\"x\":1472,\"y\":2880,\"z\":60}","--note","a scenario: inside the guild's door (11, 24), at (11, 22)"],"ok":false}
+{"t":1796331109,"cmd":"session","args":["add","questcolossus","--seconds","1446","--from","questtabletgive","--tick","94","--inputs","sessions/questcolossus.inputs","--description","From Corinth's mages' guild to the Halls of Colossus, the fourth piece's dungeon, by the world map (roadmap phase 10)"],"ok":true}
+{"t":1796331111,"cmd":"session","args":["edit","questcolossus","2","player_position","{\"x\":1472,\"y\":2880,\"z\":60}","--note","a scenario: inside the guild's door (11, 24), at (11, 22)"],"ok":true}
+{"t":1796331111,"cmd":"session","args":["edit","questcolossus","2","moved_position","{\"x\":1472,\"y\":2880,\"z\":60}","--note","a scenario: inside the guild's door (11, 24), at (11, 22)"],"ok":true}
+{"t":1796331111,"cmd":"session","args":["edit","questcolossus","2","player_angle","0","--note","a scenario: facing the guild's door, +y"],"ok":true}
+{"t":1796331129,"cmd":"record","args":["questcolossus"],"ok":true}
+{"t":1796331137,"cmd":"peek","args":["questcolossus","--tick","50","location_province","location_id","location_kind","player_position"],"ok":true}
+{"t":1796331139,"cmd":"peek","args":["questcolossus","--tick","103","location_province","location_id","location_kind","player_position"],"ok":true}
+{"t":1796331139,"cmd":"trace","args":["questcolossus"],"ok":true}
+{"t":1796331142,"cmd":"scope","args":["--add","questcolossus"],"ok":false}
+{"t":1796331163,"cmd":"compare","args":["questcolossus","--transplant","1"],"ok":true,"session":"questcolossus","end":"match"}
+{"t":1796331166,"cmd":"scope","args":["questcolossus"],"ok":true}
+{"t":1796331232,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796331293,"cmd":"compare","args":["questtabletgive","--lockstep"],"ok":true,"session":"questtabletgive","end":"census: 0 things differ"}
+{"t":1796331314,"cmd":"compare","args":["questcolossus","--lockstep"],"ok":true,"session":"questcolossus","end":"census: 0 things differ"}
+{"t":1796331353,"cmd":"show","args":["cell_text_task"],"ok":true,"sourced":3}
+{"t":1796331360,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331360,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331360,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331360,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331360,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331360,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331360,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331361,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331361,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331361,"cmd":"show","args":["ACD.EXE+00936","--asm"],"ok":true}
+{"t":1796331361,"cmd":"show","args":["ACD.EXE+009FA","--asm"],"ok":true}
+{"t":1796331361,"cmd":"show","args":["ACD.EXE+00B15","--asm"],"ok":true}
+{"t":1796331361,"cmd":"show","args":["ACD.EXE+00B4F","--asm"],"ok":true}
+{"t":1796331369,"cmd":"show","args":["level_defaults","--asm"],"ok":true,"sourced":3}
+{"t":1796331380,"cmd":"show","args":["ACD.EXE+0A8EF","--asm"],"ok":true}
+{"t":1796331380,"cmd":"show","args":["ACD.EXE+0D39B","--asm"],"ok":true}
+{"t":1796331385,"cmd":"show","args":["ACD.EXE+0D39B","--asm"],"ok":true}
+{"t":1796331488,"cmd":"compare","args":["questcolossus","--transplant","1"],"ok":true,"session":"questcolossus","end":"match"}
+{"t":1796331506,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1796331567,"cmd":"compare","args":["artifactout","--transplant","1"],"ok":true,"session":"artifactout","end":"match"}
+{"t":1796331570,"cmd":"standalone","ok":true}

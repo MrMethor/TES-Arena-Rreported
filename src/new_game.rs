@@ -296,6 +296,7 @@ impl Arena {
         self.shake.options |= 1;
         // +00B4F: the start dungeon's leaving task (DS:CD4E); enter_level's MIF the record's (SI 0A36h).
         self.town.leave_task = crate::places::START_LEAVE;
+        self.town.cell_text_task = crate::places::CELL_TEXT_TASK;
         let file = self.level.file_name.clone();
         self.level.set_mif(&file);
         self.level_defaults(tick);

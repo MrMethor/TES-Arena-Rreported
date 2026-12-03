@@ -166,6 +166,7 @@ impl Arena {
         } else {
             crate::places::DUNGEON_LEAVE
         };
+        self.town.cell_text_task = crate::places::CELL_TEXT_TASK;
         self.town.inf_at = MADE_INF;
         self.music.level = 0xFF;
         self.music.hold = 0;
@@ -358,6 +359,7 @@ impl Arena {
     /// `world_flags2` & F7FFh; first `+009FA`'s end: the tasks none, `player_state` & F7FFh.
     pub(crate) fn made_left(&mut self) {
         self.town.leave_task = 0;
+        self.town.cell_text_task = 0;
         self.player.state &= 0xF7FF;
         let kind = if self.player.state & 0x80 != 0 {
             1

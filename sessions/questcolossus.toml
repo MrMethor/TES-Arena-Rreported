@@ -1,0 +1,42 @@
+description = "From Corinth's mages' guild to the Halls of Colossus, the fourth piece's dungeon, by the world map (roadmap phase 10)"
+inputs = "questcolossus.inputs"
+seconds = 1446.0
+
+[from]
+session = "questtabletgive"
+tick = 94
+cycle = 11164911042
+
+[trace]
+hash = "e6d52732309bce3f649327454946010b00e73718293c050171175f412a4ab49d"
+run = "0796783626daa93637e17d637de97c7b40527d3348f9c6e6b9d14a0f087450fd"
+ticks = 103
+clockwork = "0.1.0"
+memory = "9fd5cf5ef262b3fa4f29f857433e82e0cffe62d3f90f19d2c04f83e2b608d782"
+identity = "847fd597da50178e94c2d4206bb8205ac4d0b05210241e6c0acdd5e2195ebddb"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0
