@@ -1,0 +1,16 @@
+description = "The vision after the fourth piece, at a rest's end in the Halls of Colossus (roadmap phase 10)"
+inputs = "questvision5.inputs"
+seconds = 1536.0
+
+[from]
+session = "questcolossusout"
+tick = 50
+cycle = 11897728003
+
+[trace]
+hash = "8d80f30647c69870f89a81b4189eba8c16d9083854268641325b27ec7eba329b"
+run = "e9fac3d7b25c3076ab07f35a37111bb1497ec54ea340107ab3dbcc3e85499ed5"
+ticks = 90
+clockwork = "0.1.0"
+memory = "e892c7cb363c4bf9b09390dfbb23a130114196ccbbe4766d84c542bc3bf0912a"
+identity = "fbad80a7b1abbbea9845a303b8b7e0ac303c4f53c843fff1404b81ddc7f3fdbf"

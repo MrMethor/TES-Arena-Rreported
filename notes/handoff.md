@@ -98,6 +98,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   through (the census's recordings) needed `rrc suspects`: Rrecreate D252 looks through them side by side (`rrc suspects
   --unlooked`, 48 minutes, 3 at once); 7 new suspects judged (the PKLITE stub, a load's clear, the automap's far pointer
   at DS:A88E, the armour count's words: `person_cuirass_word_overlaps`).
+- **Done since (2026-12-03):** the fourth piece's dungeon, the Halls of Colossus: `questcolossus` (by the world map from
+  Corinth), `questcolossusdown`, `questcolossuspiece`, `questcolossusout` (a new level's points; out to the world
+  map) and `questvision5` (the map closed by Esc, the fifth vision at a rest's end) match whole, lockstep too. The
+  pass that goes on after the way out's map closed draws the weapon after the screen's read back and the zones'
+  pointer `input_frame`'s rest put (`Arena::exit_closed`, `bar_pointer`). Next: the fifth piece's step (DS:80F4's
+  fifth city), as `questcorinth` did for the fourth.
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

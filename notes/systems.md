@@ -1360,7 +1360,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   answered) match whole, lockstep too. `questcolossusout` (from its end: by edits from (96, 52) facing +x on the third level, Up: the
   pass finds a new level, its box clicked away, the attributes' screen's 4 bonus points on the strength, Done; on the
   second, at tick 23 from (75, 37) facing -y, Up; on the first, at tick 46 from (2, 48) facing -x, Up: out to the
-  world map, `region_wait`) matches whole, lockstep too.
+  world map, `region_wait`) matches whole, lockstep too. `questvision5` (from its tick 50: the world map closed by Esc
+  without a journey, the level read back; R C 1 Enter, the vision at the rest's end) matches whole, lockstep too.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,
@@ -1397,6 +1398,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `input_frame` stops at the step (`movement::Paused`: after the key's step, a strafe, or its end) and goes on as the
   map closes; `level_number` is one less meanwhile (FFh), `moved_position` the step's tested place; the map's own
   start waits for the buttons' release (`+08FC4`), which reads the mouse again. With a journey the level is left.
+  Closed without one, the pass goes on after the read back (`+0A6B5`, the buffer copied to the screen): the rest of
+  `input_frame` (its mouse zones, `+28542`, put the pointer on the screen where the mouse is on the bar), then the
+  command keys draw the weapon (`+03B8E`) and the compass into the buffer (`questvision5`'s tick 13).
   Session `questback` (from `questitem`'s end: up both levels, out, Winterhold on Skyrim's map, its arrival's box,
   then the box's click let go on the gate in view: out into the wilderness by the city) matches to its end (96 ticks).
 - Session `questgive` (from `questback`'s end: the gate clicked from outside, into Winterhold; by edits before its

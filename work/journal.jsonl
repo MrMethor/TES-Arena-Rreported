@@ -6610,3 +6610,28 @@
 {"t":1796334063,"cmd":"compare","args":["questcolossusout","--transplant","1"],"ok":true,"session":"questcolossusout","end":"match"}
 {"t":1796334109,"cmd":"suspects","args":["--unlooked"],"ok":true}
 {"t":1796334163,"cmd":"compare","args":["questcolossusout","--lockstep"],"ok":true,"session":"questcolossusout","end":"census: 0 things differ"}
+{"t":1796334192,"cmd":"session","args":["add","questvision5","--seconds","1536","--from","questcolossusout","--tick","50","--inputs","sessions/questvision5.inputs","--description","The vision after the fourth piece, at a rest's end in the Halls of Colossus (roadmap phase 10)"],"ok":true}
+{"t":1796334213,"cmd":"record","args":["questvision5"],"ok":true}
+{"t":1796334213,"cmd":"trace","args":["questvision5"],"ok":true}
+{"t":1796334213,"cmd":"trace","args":["questvision5"],"ok":true}
+{"t":1796334213,"cmd":"frame","args":["questvision5","--tick","90","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/v5.png"],"ok":true}
+{"t":1796334219,"cmd":"peek","args":["questvision5","--tick","90","ACD.EXE+3C976","ACD.EXE+3C97A","--len","1"],"ok":true}
+{"t":1796334219,"cmd":"peek","args":["questvision5","--tick","1","ACD.EXE+3C976","ACD.EXE+3C97A","--len","1"],"ok":true}
+{"t":1796334232,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":false,"session":"questvision5","end":"tick 13: the screen"}
+{"t":1796334266,"cmd":"compare","args":["questvision5","--transplant","1","--fields"],"ok":true,"session":"questvision5","end":"match"}
+{"t":1796334277,"cmd":"show","args":["ACD.EXE+03B8E"],"ok":true}
+{"t":1796334277,"cmd":"show","args":["ACD.EXE+0582C"],"ok":true}
+{"t":1796334364,"cmd":"watch","args":["questvision5","ACD.EXE+571CC","--tick","5","--ticks","9"],"ok":true}
+{"t":1796334436,"cmd":"compare","args":["questvision5","--transplant","1","--to","13","--notes"],"ok":false,"session":"questvision5","end":"tick 13: the screen"}
+{"t":1796334581,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":false,"session":"questvision5","end":"tick 13: the screen"}
+{"t":1796334594,"cmd":"watch","args":["questvision5","MEM+ADE8F","--tick","13","--ticks","1"],"ok":true}
+{"t":1796334597,"cmd":"peek","args":["questvision5","--tick","13","mouse_x","mouse_y"],"ok":true}
+{"t":1796334609,"cmd":"watch","args":["--help"],"ok":false}
+{"t":1796334616,"cmd":"watch","args":["questvision5","MEM+ADE8F","--tick","13","--ticks","1","--chain","8"],"ok":true}
+{"t":1796334753,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":true,"session":"questvision5","end":"match"}
+{"t":1796334766,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":true,"session":"questvision4","end":"match"}
+{"t":1796334802,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":true,"session":"questgroveout","end":"match"}
+{"t":1796334858,"cmd":"compare","args":["questcolossusout","--transplant","1"],"ok":true,"session":"questcolossusout","end":"match"}
+{"t":1796334913,"cmd":"compare","args":["questagamout","--transplant","1"],"ok":true,"session":"questagamout","end":"match"}
+{"t":1796334926,"cmd":"compare","args":["questvision5","--lockstep"],"ok":true,"session":"questvision5","end":"census: 0 things differ"}
+{"t":1796334986,"cmd":"suspects","args":["--unlooked"],"ok":true}

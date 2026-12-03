@@ -268,6 +268,10 @@ struct Arena {
     /// compass's +04957): the scene's.
     #[serde(default)]
     picked_closed: bool,
+    /// Whether this pass went on after the world map a quest dungeon's way out opened closed (`+04563`, in the
+    /// movement): its command keys draw the weapon after the screen read back. The scene's.
+    #[serde(default)]
+    exit_closed: bool,
     /// The screen open over the world, whose wait for a click the original is in at a `click` tick; the
     /// port's own, unmapped (the original keeps it on its stack).
     #[serde(default)]
@@ -2009,6 +2013,7 @@ impl Arena {
         // The weapon's picture is the pass's own (`+03B8E` in the command keys): one that stops before them (a quest
         // dungeon's way out in move_player, `+04563`) draws none.
         (self.weapon.drawn, self.weapon.hand_drawn) = (None, None);
+        self.exit_closed = false;
         self.sounds.clear();
         self.rest_shown = None;
         self.status_boxed = None;
@@ -2269,6 +2274,8 @@ impl Arena {
         let (mut exit, mut again) = (None, None);
         let stepped = {
             let mut walker = self.walker(played, &mut exit, &mut again);
+            // The zones' pointer is the one they put after the screen: its read back took off the one before.
+            walker.mouse.bar = 0;
             walker.resume(paused, tick);
             walker.stepped
         };
@@ -2690,6 +2697,7 @@ impl Arena {
         self.menu_shown = false;
         self.menu_pointer = None;
         self.picked_closed = false;
+        self.exit_closed = false;
         self.began = self.modal;
         let closed = match self.modal {
             Modal::GameMenu => self.game_menu_click(tick),
@@ -2755,6 +2763,7 @@ impl Arena {
                 self.minute_resumed(tick);
                 self.after_minute_pass(tick, rest.map, rest.floor);
             } else if rest.after_exit {
+                self.exit_closed = true;
                 // `collide`'s next candidates (+0F4AC): one into the way out again opens the world map again; after
                 // the last, the player where `collide` left it. After a journey none: the way out sets `world_flags`
                 // 80h (+0459D), on which `collide` stops testing them (+0F4A4, +0F4B6, +0F4C8).
@@ -3580,6 +3589,8 @@ struct Scene<'a> {
     menu_shown: bool,
     /// The pass went on after a screen the view's pick opened closed: no compass after it.
     after_pick: bool,
+    /// The pass went on after the world map a quest dungeon's way out opened closed: its weapon after the screen.
+    after_exit: bool,
     settings: &'a Settings,
     /// The screen open after the pass (a click tick's pass polls it), and the one it began in.
     modal: Modal,
@@ -3988,6 +3999,7 @@ impl rrc_runtime::present::Shows for Arena {
             pointer: &self.mouse.pointer,
             menu_shown: self.menu_shown,
             after_pick: self.picked_closed,
+            after_exit: self.exit_closed,
             settings: &self.settings,
             modal: self.modal,
             began: self.began,
@@ -4659,10 +4671,11 @@ impl Screen {
             }
             // The world's pass going on after the poll: its weapon (the command keys' `+03B8E`) and its compass (+04957)
             // drawn into the buffer where they come, whatever screen the pass then stops in (a new level's, from the
-            // minute's check after them).
+            // minute's check after them). A screen the hotkeys opened came after the weapon, which its kept screen has;
+            // the world map a quest dungeon's way out opened came before the command keys, which draw it after.
             for d in scene.drawn {
                 if matches!(d, drawn::Drawn::Compass) {
-                    if scene.modal != Modal::World {
+                    if scene.modal != Modal::World || scene.after_exit {
                         self.weapon_drawn(scene);
                     }
                     let compass = self.compass.get_or_insert_with(interface::Compass::load);
@@ -4683,6 +4696,10 @@ impl Screen {
                 self.screen_pointer
                     .take_off_from(&mut self.buffer, &mut frame.pixels);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                // After the world map a way out opened, `input_frame` went on: its mouse zones' pointer (+28542).
+                if scene.after_exit {
+                    self.bar_pointer(scene, frame);
+                }
                 // The world's pass after the command keys (+04C7B): the effect's text into the view.
                 self.effect_drawn(scene);
                 self.after_hotkeys(scene, frame, !scene.after_pick);
@@ -5045,19 +5062,7 @@ impl Screen {
         // move_player's input_frame: the gauges, on the screen and in the buffer.
         // world_loop's +0DF13 leaves DS:9288 70h, then each gauge drawn its colour.
         self.text_colour = Some(interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges).unwrap_or(0x70));
-        // Its mouse zones: the pointer on the screen moved to the mouse on the bar, or taken off it.
-        // The zones' pointer where the mouse was as they ran.
-        let bar = (scene.bar.0, scene.bar_at.0, scene.bar_at.1);
-        match bar {
-            (1, x, y) => {
-                self.screen_pointer
-                    .put_on(&mut self.buffer, &mut frame.pixels, (x, y), false)
-            }
-            (2, _, _) => self
-                .screen_pointer
-                .leave_bar(&mut self.buffer, &mut frame.pixels),
-            _ => {}
-        }
+        self.bar_pointer(scene, frame);
         // Its end (+28E12): a place spell's clicks left.
         if let Some(text) = interface::place_clicks(scene.place_clicks) {
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
@@ -6043,6 +6048,16 @@ impl Screen {
 
     /// What the world's pass draws after the hotkeys: the pointer in the view, the view's rectangle copied to the
     /// screen; and the compass at the pass's end angle where a screen closed (`compass`: a play pass drew it already).
+    /// `input_frame`'s mouse zones (+28542): the pointer on the screen moved to the mouse on the bar, or taken off it;
+    /// where the mouse was as they ran.
+    fn bar_pointer(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
+        match (scene.bar.0, scene.bar_at.0, scene.bar_at.1) {
+            (1, x, y) => self.screen_pointer.put_on(&mut self.buffer, &mut frame.pixels, (x, y), false),
+            (2, _, _) => self.screen_pointer.leave_bar(&mut self.buffer, &mut frame.pixels),
+            _ => {}
+        }
+    }
+
     fn after_hotkeys(&mut self, scene: &Scene, frame: &mut rrc_runtime::present::Frame, compass: bool) {
         let (level, clip) = (scene.level, view_clip(scene.level));
         if compass {

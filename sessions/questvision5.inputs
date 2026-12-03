@@ -1,0 +1,19 @@
+# From questcolossusout's tick 50 (the Halls of Colossus's first level, before the way out at (1, 48) facing it, the
+# fourth piece carried): Up held, the dungeon left (the world map from a quest dungeon); Esc twice: the map closed,
+# back on the first level; R, camp (C), one hour (1, Enter): the vision at the rest's end (after the fourth piece,
+# +1EC80, +1ECEF), its screens let go (Esc twice), its box answered. Roadmap phase 10.
+1488000:{hold up 1000}
+1493000:{keydown esc}
+1493300:{keyup esc}
+1497000:{keydown esc}
+1497300:{keyup esc}
+1500000:{keydown r}
+1500300:{keyup r}
+1502000:{keydown c}
+1502300:{keyup c}
+1504000:1{enter}
+1514000:{keydown esc}
+1514300:{keyup esc}
+1522000:{keydown esc}
+1522300:{keyup esc}
+1530000:{click 320 80}
