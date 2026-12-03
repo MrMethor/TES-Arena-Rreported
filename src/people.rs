@@ -262,7 +262,7 @@ impl Waking<'_> {
     /// (not for 0Ch) and the shield (with one), each `0@` and its file (`@` the side's, `+01A5C`).
     pub(crate) fn people_described(&mut self, gender: u8) -> Vec<String> {
         let Some(first) = self.creatures.first() else { return Vec::new() };
-        let Some(class) = armour_class(first) else { return Vec::new() };
+        let Some(class) = armour_class(first, self.taunted) else { return Vec::new() };
         let present = first.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
         let shield = (7u16..=10).find_map(|class| {
             first.items.iter().take(present).position(|i| {
@@ -559,13 +559,15 @@ impl Waking<'_> {
 
 /// `+26D19`: a person's armour's class (DS:A836, DS:699A's letters): `+26ED6` counts its first items, as many as are
 /// present (`+18DB2`), of category 0 by their material (+0Eh's bits 4-5): every piece but the shields (class 7 to 10)
-/// at DS:12A8 on, the cuirasses (class 0) at DS:12AB on, each a word; the first material of three with three pieces
-/// or more and a cuirass (a word's test at DS:12AB on), else 3: then 4 for a class (+5) with 20h, 5 for 4Ch; 6 for
-/// 0Fh whatever it wears. The test reads each material's cuirasses with the next's as its high byte, and leather's
-/// with DS:12AD and 12AE, which `+26ED6` doesn't clear: plate's taken with a chain cuirass, chain's with a leather
-/// one or any counted before (quirk `person_cuirass_word_overlaps`; fixed, the material's own). The guards wear
-/// their material's cuirass, which the test finds either way.
-fn armour_class(c: &Creature) -> Option<u16> {
+/// at DS:12A8 on, the cuirasses (class 0) at DS:12AB on, each added as a word a byte apart, after DS:12A8 to 12AC
+/// cleared; the first material of three with three pieces or more and a cuirass (a word's test at DS:12AB on), else
+/// 3: then 4 for a class (+5) with 20h, 5 for 4Ch; 6 for 0Fh whatever it wears. The test reads each material's
+/// cuirasses with the next's as its high byte, and leather's with DS:12AD and 12AE, which `+26ED6` doesn't clear:
+/// plate's taken with a chain cuirass, chain's with a leather one or any counted since an encounter's start cleared
+/// DS:12AC's word (quirk `person_cuirass_word_overlaps`; fixed, the material's own). The guards wear their
+/// material's cuirass, which the test finds either way. DS:12AC and 12AD are `scratch`'s bytes (`encounter_taunted`,
+/// which `+1A314` and the taunt write as a word): chain's count, and leather's added to what it held.
+fn armour_class(c: &Creature, scratch: &mut u16) -> Option<u16> {
     let present = c.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
     let (mut pieces, mut cuirasses) = ([0u8; 3], [0u8; 3]);
     for item in c.items.iter().take(present) {
@@ -585,22 +587,33 @@ fn armour_class(c: &Creature) -> Option<u16> {
         }
         pieces[material] += 1;
     }
+    // +26EE0: DS:12AC (chain's) cleared; +26F12: DS:12AD (leather's) added to as a word, so past FFh into DS:12AE.
+    let [_, kept] = scratch.to_le_bytes();
+    let Some(leather) = kept.checked_add(cuirasses[2]) else {
+        unported("leather's cuirasses' count past FFh into DS:12AE (ACD.EXE+26F12)");
+        return None;
+    };
+    *scratch = u16::from_le_bytes([cuirasses[1], leather]);
     let overlaps = rrc_runtime::keeps("person_cuirass_word_overlaps");
     let mut class = 3;
     for material in 0..3 {
         if pieces[material] < 3 {
             continue;
         }
-        let worn = cuirasses[material] != 0
-            || (overlaps
-                && match material {
-                    0 => cuirasses[1] != 0,
-                    1 if cuirasses[2] != 0 => true,
-                    _ => {
-                        unported("a person's cuirasses' test on DS:12AD's count kept from before (ACD.EXE+26D37)");
-                        return None;
-                    }
-                });
+        let worn = if overlaps {
+            // +26D37: the word at DS:12AB + the material.
+            match material {
+                0 => cuirasses[0] != 0 || cuirasses[1] != 0,
+                1 => cuirasses[1] != 0 || leather != 0,
+                _ if leather != 0 => true,
+                _ => {
+                    unported("a person's leather cuirasses' test on DS:12AE (ACD.EXE+26D37)");
+                    return None;
+                }
+            }
+        } else {
+            cuirasses[material] != 0
+        };
         if worn {
             class = material as u16;
             break;

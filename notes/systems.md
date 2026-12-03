@@ -1125,7 +1125,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+26D19`: `+26ED6` counts the items present of category 0 by material, all but the shields, and the cuirasses, each
   a word; the first material with three pieces and a cuirass, else 3; 4 for a class with 20h, 5 for 4Ch, 6 for 0Fh
   always; the cuirasses' test reads a word at DS:12AB + the material, the next material's count its high byte and
-  leather's DS:12AD, 12AE never cleared: quirk `person_cuirass_word_overlaps`); the walk `0@XXXwlk.cfa` (DS:699A's
+  leather's DS:12AD, 12AE, which `+26ED6` never clears: quirk `person_cuirass_word_overlaps`; DS:12AC's word is
+  `encounter_taunted` too, which `+1A314` clears at each encounter's start, so leather's count holds those since); the walk `0@XXXwlk.cfa` (DS:699A's
   letters by the class: plt chn ltr una mag mnk bar), the attack (`+26DFD`: a monk's kick, a mage's sword or staff by
   the weapon type 1 or 0, else `att`, `bow` for the type 6), the weapon (DS:6A11's by `+26DA1`'s index: DS:6997's three
   types, 3 more for plate, 6 for a barbarian; the type itself, ≥ 7 without one) and the shield (DS:6A7A's: plate's
@@ -1316,8 +1317,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (the map word | 200h, the door's sound, the lock FFFFh) and the text's entry taken; wrong: the wrong reply and
   its key's locks. A level without locks takes no right answer's text (quirk `riddle_right_untaken_without_locks`),
   and the door's sound plays at the locks' loop counter for a cell (quirk `riddle_door_sound_cell_counter`): its
-  switch changes only the sound's volume, which the driver sets in the SB Pro mixer (ports 224h/225h, `+62946`)
-  and the comparison doesn't see (D108 compares a sample's start), so no session shows it yet. Session
+  switch changes only the sound's volume, which the driver sets in the SB Pro mixer (ports 224h/225h, `+625E0`):
+  compared as the mixer's writes since Rrecreate D250, `questriddle` shows it (tick 23). Session
   `questriddle` (from `questagamdown`'s tick 47: by an edit before the riddle's cell, Up held into it, "sun" typed,
   the vault's door opened) matches whole, lockstep too. Its last pass ends in a message box (`message_wait`, no
   sync point): the game's minute found a new level. Session `questtablet` (from its end: the box clicked away, the
@@ -1338,7 +1339,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Jagar Tharn's taunt (`rest::taunt`): an encounter's creatures (`+1A314`) while `player_state` & 8000h (a piece
   found since) and pieces found: `+1F25C` plays `jagar.flc` (template 570h + the pieces − 1, `vision.xmi`, its text
   in F5h: `Cinematic::colour`), then `encounter_taunted` (DS:12AC, mapped) 1, 8000h cleared and the creatures'
-  level the pieces more (8 bits). `+1A314` makes DS:12AC 0 first, from every caller. `+1A387` reads it: set, a
+  level the pieces more (8 bits). `+1A314` makes DS:12AC 0 first, from every caller; the people's armour's count
+  (`+26ED6`) writes its bytes after (chain's cuirasses, leather's added: capture tick 4). `+1A387` reads it: set, a
   level drawn below the player's (DS:01AA) is the player's less a roll below 3 (`+1A3D7`); its test for a level 0
   is the player's level byte (`+1A3C5`), not the raised one. Played live, the pass's rest after the taunt is not
   ported. Session `questcorinthnight` (from `questagamout`'s end at 18:29: the arrival's box, by edits under the

@@ -103,3 +103,15 @@ synthesizer behind `xmidi`'s MIDI messages.
   queued, so each page's dissolve began as the one before ended). From power-on its pictures fall in the start-up's
   pass (Rrecreate D182): **cell's and mainload's 137 are among the original's 456, in order** (5 shown for less than
   a refresh). Played live, the show is a wait of its own (`show`) until the main menu.
+- 2026-12-03: the digitized sound's mixer (Rrecreate D250, D251). `play_sound` gives the driver a volume
+  (`+23C88`: 7Fh at the player's cell, else 7Fh less 8 times the cells' distance, from DS:126E to `player_cell`; times
+  the menu's `sound_volume` / 100), which it sets in the SB Pro mixer (`+625B0`: register 04h from a pan's table and
+  the volume, both nibbles alike for a centred sound); each DMA block it starts sets the output (0Eh 0, `+62946`). The
+  driver splits a sample at each 64 KB page of physical memory (`+628D0`: the block to the page's end, `+623C9`, or
+  to the sample's): the creatures' sounds at 8000 Hz and the narration's VOCs are two blocks from the buffer
+  (DS:EB89), the second's 0Eh at the card's interrupt, a write of what the register holds, which the comparison leaves
+  out (D251) and the port doesn't make. The ambient sound (20h, `+0284E`) plays at the last active enemy's cell
+  (DS:6206, `+018C2`), not the player's: its volume falls with the distance. The start-up: the digital driver's
+  detection and set-up each probe the mixer (0Ah 0, 6 read back, 0: `+62EE1` on) and set 0Eh for their check, its
+  set-up's volume 04h DDh (`+625B0`), then the music driver's probe (`+64910`); without the digital driver, that
+  probe alone (`nodigital`).

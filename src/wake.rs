@@ -66,7 +66,8 @@ pub struct Waking<'a> {
     pub minutes: u32,
     /// DS:13C8 (`rest_room`), which `+1D188` sets to its BL.
     pub rest_room: &'a mut u8,
-    /// `encounter_taunted` (DS:12AC), which `+1A314` sets and `+1A387` reads.
+    /// `encounter_taunted` (DS:12AC), which `+1A314` sets and `+1A387` reads, and a person's armour counts in
+    /// (`+26ED6`).
     pub taunted: &'a mut u16,
 }
 

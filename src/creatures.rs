@@ -134,12 +134,15 @@ impl Creatures<'_> {
         *self.creature_near = 0;
         *self.counts = Counts::default();
         let gone = self.gone();
+        // DS:6206 (+018C2): the last active enemy's cell, where the ambient sound plays.
+        let mut enemy_cell = 0;
         for (i, a) in self.actors.iter().enumerate() {
             let mut cell = 0xFFFF;
             if a.flags & 0x4000 == 0 && a.state != 0xC5 && a.state != gone {
                 cell = cell_key(a.x, a.y);
                 if i >= ENEMIES {
                     self.counts.enemies += 1;
+                    enemy_cell = cell;
                 }
             }
             self.actor_cells[i] = cell;
@@ -192,9 +195,10 @@ impl Creatures<'_> {
             }
         }
         if self.counts.enemies != 0 && self.level.ambient_sound >= 0 {
-            // ACD.EXE+02837: below 2001, the ambient sound plays (20h: the level's own sample, not in its list).
+            // ACD.EXE+02837: below 2001, the ambient sound plays (20h: the level's own sample, not in its list), at
+            // the last active enemy's cell (DS:6206, +0284E): an enemy is active, so the loop above set it.
             if self.random.word() <= 2000 {
-                self.played.push((0x20, self.player.cell));
+                self.played.push((0x20, enemy_cell));
             }
         }
         // +01A31: the list at DS:627C goes to the renderer after the actors (+0FE58), unless the level is peaceful.

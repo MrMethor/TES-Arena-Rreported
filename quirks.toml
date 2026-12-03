@@ -575,7 +575,7 @@ provenance = "agent"
 [[quirk]]
 name = "person_cuirass_word_overlaps"
 at = "ACD.EXE+26D37"
-what = "+26D19 tests a material's cuirasses as the word at DS:12AB + the material while +26ED6 counts them a byte apart: plate's test takes chain's count as its high byte, chain's leather's, and leather's DS:12AD and 12AE, which +26ED6 doesn't clear (every leather cuirass counted before): a person with three pieces of a material but no cuirass of it gets that material's pictures, weapon and shield when it wears a cuirass of the next, or ever met a leather one"
+what = "+26D19 tests a material's cuirasses as the word at DS:12AB + the material while +26ED6 counts them a byte apart: plate's test takes chain's count as its high byte, chain's leather's, and leather's DS:12AD and 12AE, which +26ED6 doesn't clear (every leather cuirass counted since +1A314 cleared DS:12AC's word at an encounter's start): a person with three pieces of a material but no cuirass of it gets that material's pictures, weapon and shield when it wears a cuirass of the next, or ever met a leather one"
 fix = "each material's own cuirasses"
 provenance = "agent"
 

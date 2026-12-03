@@ -552,7 +552,8 @@ struct Arena {
     woken_flat: u8,
     drawn_flat_byte: u8,
     /// `encounter_taunted` (DS:12AC): 0 as an encounter's creatures are made (`+1A314`), 1 after Jagar Tharn's taunt
-    /// shown before them (`+1A339`), which draws their level up to the player's (`+1A3D7`).
+    /// shown before them (`+1A339`), which draws their level up to the player's (`+1A3D7`). Its bytes are also a
+    /// person's chain and leather cuirasses' counts (`+26ED6`, `people::armour_class`).
     #[serde(default)]
     encounter_taunted: u16,
     /// `weather`: each of the 36 places' weather, rolled as a game starts (`+148F3`).
@@ -3644,6 +3645,8 @@ struct Scene<'a> {
     live_show: bool,
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
+    /// The start-up's music driver was detected (`+2FBAF`), which probes the mixer.
+    music_detected: bool,
     /// A digital driver loaded (`+2FD54`: DS:8F62's memory, which `+23CEA` tests).
     digital: bool,
 
@@ -4023,6 +4026,7 @@ impl rrc_runtime::present::Shows for Arena {
             story: self.story.as_ref(),
             live_show: self.live_story.is_some(),
             digital_checked: self.digital_checked,
+            music_detected: self.music_driver.loaded(),
             digital: self.digital_loaded,
             opl: &self.music_driver.opl,
         }
@@ -4330,12 +4334,19 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         sounds.opl.extend_from_slice(scene.opl);
         if pass.is_none() {
             if scene.digital_checked {
-                // +2FD54: the driver's detection (+10C13) and its set-up (+10C19) each check it.
+                // +2FD54: the driver's detection (+10C13) and its set-up (+10C19) each probe the mixer and check it;
+                // then the set-up's volume.
                 for _ in 0..2 {
                     let (rate, samples) = sound::driver_check();
+                    sounds.mixer.extend(sound::MIXER_PROBE);
+                    sounds.mixer.extend(sound::mixer_writes(None));
                     sounds.pcm.push((rate, false));
                     sounds.samples.push(samples);
                 }
+                sounds.mixer.push(sound::DRIVER_VOLUME);
+            }
+            if scene.music_detected {
+                sounds.mixer.extend(sound::MIXER_PROBE);
             }
             return;
         }

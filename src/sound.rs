@@ -171,9 +171,18 @@ fn ambient_name(ambient: i8) -> Option<String> {
     Some(String::from_utf8_lossy(name).into_owned())
 }
 
+/// The SB Pro mixer probed (Rrecreate D250): its microphone's level (0Ah) 0, 6 (read back) and 0 again, by the digital
+/// driver's detection and set-up (`+62EE1` on) and the music driver's detection (`+64910`).
+pub const MIXER_PROBE: [(u8, u8); 3] = [(0x0A, 0), (0x0A, 6), (0x0A, 0)];
+
+/// The digital driver's volume as its set-up ends (`+625E0`): the voice's level DDh.
+pub const DRIVER_VOLUME: (u8, u8) = (0x04, 0xDD);
+
 /// The digital driver's writes to the SB Pro mixer (Rrecreate D250) as a sample starts: with a volume set
 /// (`play_sound`'s, AIL's `+10D40`), the voice's (register 04h) its high nibble on both sides; then the output's
-/// (0Eh) 0, mono, as the playback starts (AIL's `+10D28`).
+/// (0Eh) 0, mono, as the playback starts (AIL's `+10D28`). The driver sets 0Eh again at each DMA block a sample is
+/// split into, at each 64 KB page (`+628D0`, `+62946`), at the card's interrupt: writes of what the register holds,
+/// which aren't compared (Rrecreate D251) and the port doesn't make.
 pub fn mixer_writes(volume: Option<u8>) -> Vec<(u8, u8)> {
     let mut writes = Vec::new();
     if let Some(volume) = volume {
