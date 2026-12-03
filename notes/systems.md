@@ -1319,7 +1319,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   switch changes only the sound's volume, which the driver sets in the SB Pro mixer (ports 224h/225h, `+62946`)
   and the comparison doesn't see (D108 compares a sample's start), so no session shows it yet. Session
   `questriddle` (from `questagamdown`'s tick 47: by an edit before the riddle's cell, Up held into it, "sun" typed,
-  the vault's door opened) matches whole, lockstep too.
+  the vault's door opened) matches whole, lockstep too. Its last pass ends in a message box (`message_wait`, no
+  sync point): the game's minute found a new level. Session `questtablet` (from its end: the box clicked away, the
+  attributes' 14 points on the strength, the first arrow's click taking none, Done with a point left and its box,
+  the last point, Done; by edits at (46, 39) near its far side, y 5110, facing -y, the tablet clicked where it is
+  drawn, (160, 112): nearer, it is drawn below y 115, in the move zones' bottom row, where a click walks back; the
+  weapon drawn over it doesn't matter, the view finds the click) matches whole, lockstep too: the tablet taken,
+  `main_quest` on, the box naming the Halls of Colossus.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

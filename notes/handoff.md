@@ -74,8 +74,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (out of the guild, by the world map to the Temple of Agamanus, its first level) matches whole: a door's way out
   draws two views in its pass, so the water's animation goes on two frames (`ViewStart`'s `before`).
   `questagamdown` (down to the third level) matches whole, and `questriddle` (the riddle before the tablet's vault
-  answered, its door opened: `riddle.rs`) too. Next: the tablet, back to Corinth's guild, then the piece's dungeon
-  (the Halls of Colossus, Elsweyr's location 32). A gap for the toolkit: a digitized sound's volume (the SB Pro
+  answered, its door opened: `riddle.rs`) too, and `questtablet` (a new level's points spent, the tablet taken).
+  Next: out of the temple, back to Corinth's guild, then the piece's dungeon (the Halls of Colossus, Elsweyr's
+  location 32). A gap for the toolkit: a digitized sound's volume (the SB Pro
   mixer's, which the driver sets from `+23C88`'s distance to the sound's cell and the menu's sound volume) is
   neither compared nor presented (D108 compares starts), so quirk `riddle_door_sound_cell_counter` can't be shown.
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is

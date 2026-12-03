@@ -1,0 +1,42 @@
+description = "The Temple of Agamanus's tablet taken in its vault (roadmap phase 10)"
+inputs = "questtablet.inputs"
+seconds = 1319.0
+
+[from]
+session = "questriddle"
+tick = 41
+cycle = 10199536696
+
+[trace]
+hash = "e5723b774d42f6db0fbeca860f3302c5502ae4d45cc8cae4aba51758b9cd10ff"
+run = "995d6f0e97d01c4f4569540b56d06e2cea448b077b80a0f0d5ae7e883e5d4e37"
+ticks = 69
+clockwork = "0.1.0"
+memory = "11bedf4496b9e08104c687e0a6a0a2a749163807e978adeda0718d4d25396c83"
+identity = "836dfe04e1ac027dfa64c471fd83ee14fe6a621462104f325b91329a2f52300b"
+
+[[edit]]
+tick = 38
+at = "player_position"
+note = "a scenario: in the vault on the third level at (46, 39) near its far side, the tablet's cell (46, 38) ahead"
+
+[edit.value]
+x = 5952
+y = 5110
+z = 60
+
+[[edit]]
+tick = 38
+at = "moved_position"
+note = "a scenario: in the vault on the third level at (46, 39) near its far side, the tablet's cell (46, 38) ahead"
+
+[edit.value]
+x = 5952
+y = 5110
+z = 60
+
+[[edit]]
+tick = 38
+at = "player_angle"
+note = "a scenario: facing the tablet, -y"
+value = 256

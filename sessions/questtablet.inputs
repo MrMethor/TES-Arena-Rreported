@@ -1,0 +1,29 @@
+# From questriddle's end (the riddle answered, the vault's door open; the game's minute found a new level, its message
+# box waiting): the box clicked away; the attributes' screen's 14 bonus points on the strength (its up arrow, 38-46 x
+# 48-55; the first click takes none), Done (0-31 x 170-187) with a point left: its message box answered, the last
+# point, Done. Then, set by edits inside the vault at (46, 39) facing -y: the tablet (*ITEM 13,
+# flat 6Dh) at (46, 38) ahead, clicked. Roadmap phase 10. Clicks give x twice the game's.
+1276000:{mouse 320 100 0}
+1277000:{click 320 100}
+1279000:{click 84 50}
+1280500:{click 84 50}
+1282000:{click 84 50}
+1283500:{click 84 50}
+1285000:{click 84 50}
+1286500:{click 84 50}
+1288000:{click 84 50}
+1289500:{click 84 50}
+1291000:{click 84 50}
+1292500:{click 84 50}
+1294000:{click 84 50}
+1295500:{click 84 50}
+1297000:{click 84 50}
+1298500:{click 84 50}
+1301000:{click 30 178}
+1303000:{click 320 100}
+1305000:{click 84 50}
+1307000:{click 30 178}
+1310000:{mouse 320 112 0}
+1311000:{click 320 112}
+1314000:{mouse 320 100 0}
+1315000:{click 320 100}
