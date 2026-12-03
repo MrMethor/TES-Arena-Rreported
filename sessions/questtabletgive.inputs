@@ -1,7 +1,8 @@
 # From questagamout's end (Corinth entered at 18:29, the tablet carried): the arrival's box (in the pass to tick 2)
 # answered; by edits the next morning at 08:00, under the sign of its mages' guild (73, 34) facing the door (73, 33), a
 # click enters it, the greeting answered; by edits two cells from the keeper (11, 11), a click: the tablet given (the
-# main quest's step, 539h: the Halls of Colossus marked, the logbook's entry), its page answered. Roadmap phase 10.
+# main quest's step, 539h: the Halls of Colossus marked, the logbook's entry), its page answered; E leaves the guild's
+# menu, so the session ends in play. Roadmap phase 10.
 1359000:{mouse 320 100 0}
 1360000:{click 320 100}
 1364000:{mouse 320 70 0}
@@ -14,3 +15,5 @@
 1385300:{keyup space}
 1388000:{keydown space}
 1388300:{keyup space}
+1391000:{keydown e}
+1391300:{keyup e}

@@ -1,0 +1,18 @@
+# From questtabletgive's end (the tablet given at Corinth's mages' guild, the Halls of Colossus marked, its menu left),
+# by edits inside the guild's door facing it: a click on the door (11, 24) goes out; Shift M after the level's load,
+# the world map; Elsweyr's region (165, 135); the Halls of Colossus (154, 174: CITYDATA's Elsweyr location 32)
+# clicked, its days' box answered; Travel: the piece's dungeon's screen until a click in its button; then the dungeon
+# entered. Roadmap phase 10.
+1401000:{mouse 320 70 0}
+1402000:{click 320 70}
+1411000:{keydown lshift}
+1411100:{keydown m}
+1411400:{keyup m}
+1411500:{keyup lshift}
+1414000:{click 330 135}
+1418000:{mouse 308 174 0}
+1419000:{click 308 174}
+1422000:{click 206 120}
+1425000:{click 124 181}
+1430000:{mouse 580 189 0}
+1431000:{click 580 189}

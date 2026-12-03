@@ -1,6 +1,6 @@
 description = "The tablet given at Corinth's mages' guild by day, the Halls of Colossus marked (roadmap phase 10)"
 inputs = "questtabletgive.inputs"
-seconds = 1392.0
+seconds = 1396.0
 
 [from]
 session = "questagamout"
