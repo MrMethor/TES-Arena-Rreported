@@ -1,0 +1,42 @@
+description = "Corinth by night with the tablet: the arrival's box, the mages' guild shut, Jagar Tharn's taunt before a night encounter (roadmap phase 10)"
+inputs = "questcorinthnight.inputs"
+seconds = 1376.0
+
+[from]
+session = "questagamout"
+tick = 43
+cycle = 10847452274
+
+[trace]
+hash = "6a9f71a8ded5734f27662520d9c3a6aba8000bdc7d2fdf96851f9d39b62ba9fb"
+run = "0497e7d030b4f7e72174d9f905d8df8120f86adc853f488487c82e21c189ac1e"
+ticks = 49
+clockwork = "0.1.0"
+memory = "26b07b00e69d2375e238834a447e5329144e7bb061fca357903588ee477ceecf"
+identity = "ae620c41e894b32311f7b3bb68353e4c3629fa11101e55b13e03d09d38da90a5"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: under the mages' guild's sign (73, 34), before its door (73, 33)"
+
+[edit.value]
+x = 9408
+y = 4416
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: under the mages' guild's sign (73, 34), before its door (73, 33)"
+
+[edit.value]
+x = 9408
+y = 4416
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, -y"
+value = 256

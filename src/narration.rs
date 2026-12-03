@@ -55,7 +55,7 @@ impl Narration {
         let chunk = self.pages[usize::from(self.plays & 3)].clone();
         let played = chunk.is_some();
         if let Some(name) = chunk {
-            started.push(Started { sound: 0xFF, name, cell: 0 });
+            started.push(Started { sound: 0xFF, name, cell: 0, volume: None });
             self.plays = self.plays.wrapping_add(1);
         }
         if self.plays & 1 == 0 {

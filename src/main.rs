@@ -235,10 +235,6 @@ struct Arena {
     /// The palace's ruler's boxes while they wait (`ruler.rs`).
     #[serde(default)]
     ruler: Option<ruler::Ruler>,
-    /// DS:10A8: the text a journey's arrival made (`+27867`; the original keeps it in a file, DS:130C's name, until
-    /// `+04AD5` shows it).
-    #[serde(default)]
-    arrival: Vec<u8>,
     #[serde(default)]
     blessing: temple::Blessing,
     #[serde(default)]
@@ -555,6 +551,10 @@ struct Arena {
     /// under the last flat the view's hook kept it for.
     woken_flat: u8,
     drawn_flat_byte: u8,
+    /// `encounter_taunted` (DS:12AC): 0 as an encounter's creatures are made (`+1A314`), 1 after Jagar Tharn's taunt
+    /// shown before them (`+1A339`), which draws their level up to the player's (`+1A3D7`).
+    #[serde(default)]
+    encounter_taunted: u16,
     /// `weather`: each of the 36 places' weather, rolled as a game starts (`+148F3`).
     weather: Vec<u8>,
     level: Level,
@@ -1682,6 +1682,7 @@ impl Arena {
                 interface_stale: &mut self.interface.stale,
             minutes: self.clock.minutes,
             rest_room: &mut self.resting.room,
+            taunted: &mut self.encounter_taunted,
             }
             .flat_drawn(x, y, number, cell);
             if let Some((a, b)) = blend {
@@ -2749,11 +2750,12 @@ impl Arena {
                 self.after_minute_pass(tick, rest.map, rest.floor);
             } else if rest.after_exit {
                 // `collide`'s next candidates (+0F4AC): one into the way out again opens the world map again; after
-                // the last, the player where `collide` left it.
-                if let Some((more, at, place)) = rest.leaves {
-                    if place != (self.location.province, self.location.id) {
-                        unported("a step's further walks into a way out after a journey from it (ACD.EXE+0F4AC)");
-                    } else if more > 0 {
+                // the last, the player where `collide` left it. After a journey none: the way out sets `world_flags`
+                // 80h (+0459D), on which `collide` stops testing them (+0F4A4, +0F4B6, +0F4C8).
+                if let Some((more, at, place)) = rest.leaves
+                    && place == (self.location.province, self.location.id)
+                {
+                    if more > 0 {
                         self.exit_wall(places::Exit::Leave, tick);
                         if self.world_map.is_some() {
                             self.modal = Modal::WorldMap;
@@ -4066,6 +4068,8 @@ impl Arena {
             world2: self.flags.world2,
             sounds,
             ambient: self.level.ambient_sound,
+            player_cell: self.player.cell,
+            sound_volume: self.settings.sound_volume,
             started: &mut self.sounds,
         }
         .play(id, cell, tick);
@@ -4307,7 +4311,7 @@ struct Screen {
 impl rrc_runtime::present::Presentation<Arena> for Screen {
     const SOUNDS: bool = true;
     /// The digitized sounds and the music's OPL3.
-    const SOUND_DEVICES: &'static [&'static str] = &["pcm", "opl"];
+    const SOUND_DEVICES: &'static [&'static str] = &["pcm", "opl", "mixer"];
 
     /// The pictures the pass showed before its screen, as `draw` (or `start`) made them (Rrecreate D205).
     fn between(&mut self, _: &str, _: &Scene, shown: &mut Vec<rrc_runtime::present::Shown>) {
@@ -4342,6 +4346,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         }
         for started in scene.narrated.iter().chain(scene.sounds) {
             if let Some((rate, samples)) = sound::voice(&started.name) {
+                sounds.mixer.extend(sound::mixer_writes(started.volume));
                 sounds.pcm.push((*rate, false));
                 sounds.samples.push(samples.clone());
             }
@@ -5236,7 +5241,7 @@ impl Screen {
 
 impl Screen {
     /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
-    /// round's first, the callback's drawing (the text in DS:102C's font, DS:9288's colour 2Fh, centred on 160 from
+    /// round's first, the callback's drawing (the text in DS:102C's font, DS:9288's colour as it began, centred on 160 from
     /// y AAh, 10 apart; or its area cleared, rows A7h to C6h), shown for its time (the FLC's speed).
     fn cinematic_shown(&mut self, c: &cinematic::Cinematic) {
         if self.cinematic.is_none() {
@@ -5260,7 +5265,7 @@ impl Screen {
                 cinematic::Draw::Lines { first, count } => {
                     for i in 0..count {
                         if let Some(line) = c.lines.get(usize::from(first + i)) {
-                            font.centred(&mut player.pixels, line, 0xA0, 0xAA + 10 * i, 0x2F);
+                            font.centred(&mut player.pixels, line, 0xA0, 0xAA + 10 * i, c.colour);
                         }
                     }
                 }

@@ -1,11 +1,19 @@
-description = "The tablet given to Corinth's mages' guild, the main quest's fourth piece's dungeon named (roadmap phase 10)"
+description = "The tablet given at Corinth's mages' guild by day, the Halls of Colossus marked (roadmap phase 10)"
 inputs = "questtabletgive.inputs"
-seconds = 1373.0
+seconds = 1392.0
 
 [from]
 session = "questagamout"
 tick = 43
 cycle = 10847452274
+
+[trace]
+hash = "1b96b76a7302acc84a0c3d3b120dbde122d8e1ad2a86cb74c4f73b4a88eeca2e"
+run = "c9d086b759bbd081100b05f2101fa267e5e1e3102232e4c40a77d052a65f3265"
+ticks = 73
+clockwork = "0.1.0"
+memory = "bbfcd6dce56756ef635749a6d715fc08f25cd86540efa2123c6e5c97d0e502c8"
+identity = "420f4ebbd8562c39e3a0dbeea4132bb5e116fca94aad459803895896664f651a"
 
 [[edit]]
 tick = 2
@@ -31,4 +39,48 @@ z = 60
 tick = 2
 at = "player_angle"
 note = "a scenario: facing the guild's door, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: the next morning, 08:00, the mages' guild open (+168F8)"
+value = 511680
+
+[[edit]]
+tick = 2
+at = "time_of_day"
+note = "a scenario: 08:00's (+016F7)"
+value = 341
+
+[[edit]]
+tick = 2
+at = "day_cycle"
+note = "a scenario: the next day's (+016F7)"
+value = 3
+
+[[edit]]
+tick = 46
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 46
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 46
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
 value = 256

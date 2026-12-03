@@ -77,10 +77,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   answered, its door opened: `riddle.rs`) too, and `questtablet` (a new level's points spent, the tablet taken), and
   `questagamout` (up the temple's levels and out, by the world map to Corinth): after the level-up screen the map is
   read back at 6D5Eh, not 73DFh, so the portrait's draw wrote another word; the map's segment is now taken from
-  hooks (`map_allocated`, `map_read_back`) and mapped (notes/systems.md). Next: Corinth's guild, the tablet given,
-  then the piece's dungeon (the Halls of Colossus, Elsweyr's location 32). A gap for the toolkit: a digitized sound's volume (the SB Pro
-  mixer's, which the driver sets from `+23C88`'s distance to the sound's cell and the menu's sound volume) is
-  neither compared nor presented (D108 compares starts), so quirk `riddle_door_sound_cell_counter` can't be shown.
+  hooks (`map_allocated`, `map_read_back`) and mapped (notes/systems.md). `questcorinthnight` (Corinth by night:
+  the arrival's text through its file `entercty.$$$`, the guild shut, Jagar Tharn's taunt before a night encounter,
+  `encounter_taunted`) and `questtabletgive` (the next morning by edits: the tablet given, 539h, the guild's menu
+  after it) match whole. Next: the piece's dungeon (the Halls of Colossus, Elsweyr's location 32). The SB Pro
+  mixer's writes are sound events now (Rrecreate D250): the presentation makes the driver's (`sound::mixer_writes`:
+  04h the volume `+23C88` gave, its high nibble twice, then 0Eh 0 at the start), and `questriddle --fix
+  riddle_door_sound_cell_counter` shows that quirk (tick 23: 04=FF for the original's 22). The start-up's writes
+  (the driver's detection and set-up) are the census's to say.
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

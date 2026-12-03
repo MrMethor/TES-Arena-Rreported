@@ -70,13 +70,16 @@ impl Steps {
     }
 }
 
-/// A sound the pass started: its number, its VOC, and the cell it was played at (`player_cell` for a step: the
-/// driver pans it).
+/// A sound the pass started: its number, its VOC, the cell it was played at (`player_cell` for a step), and the
+/// volume `play_sound` set for it (`+23C88`, AIL's `+10D40`); a VOC started by `+23CCB` sets none, the driver's last
+/// standing.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Started {
     pub sound: u8,
     pub name: String,
     pub cell: u16,
+    #[serde(default)]
+    pub volume: Option<u8>,
 }
 
 /// What `play_sound` reads besides the sound: the player's jump and record flags, the world's flags, the
@@ -87,6 +90,9 @@ pub struct Player<'a> {
     pub world2: u16,
     pub sounds: &'a BTreeMap<u8, String>,
     pub ambient: i8,
+    /// `player_cell` (DS:CB90) and the game menu's `sound_volume` (DS:0D3B), which the volume is worked out from.
+    pub player_cell: u16,
+    pub sound_volume: u8,
     pub started: &'a mut Vec<Started>,
 }
 
@@ -123,8 +129,35 @@ impl Player<'_> {
             sound: id,
             name,
             cell,
+            volume: Some(volume(cell, self.player_cell, self.sound_volume)),
         });
     }
+}
+
+/// `+23C88`: a sound's volume for the driver (0 to 127): 7Fh at the player's cell; elsewhere 7Fh less 8 times the
+/// cells' distance (each axis's difference in a byte, its sign taken off by the byte's; the nearer's quarter and the
+/// farther added in a byte), 14h where that is below 0; then times the menu's `sound_volume`, a hundredth of it.
+pub fn volume(cell: u16, player: u16, sound_volume: u8) -> u8 {
+    let mut level: u16 = 0x7F;
+    if cell != player {
+        let apart = |a: u8, b: u8| {
+            let d = a.wrapping_sub(b);
+            if (d as i8) < 0 { d.wrapping_neg() } else { d }
+        };
+        let [cx, cy] = cell.to_le_bytes();
+        let [px, py] = player.to_le_bytes();
+        let (mut near, mut far) = (apart(cx, px), apart(cy, py));
+        if near > far {
+            std::mem::swap(&mut near, &mut far);
+        }
+        let distance = u16::from((near >> 2).wrapping_add(far)) << 3;
+        level = 0x7Fu16.wrapping_sub(distance);
+        if (level as i16) < 0 {
+            level = 0x14;
+        }
+    }
+    // `mul byte ptr [0D3Bh]`, `div cl` by 100: the quotient's byte.
+    ((u16::from(level as u8) * u16::from(sound_volume)) / 100) as u8
 }
 
 /// The level's ambient sound's VOC: the `ambient`-th of the creatures' sounds (none below 0).
@@ -136,6 +169,19 @@ fn ambient_name(ambient: i8) -> Option<String> {
         .nth(index)
         .filter(|n| !n.is_empty())?;
     Some(String::from_utf8_lossy(name).into_owned())
+}
+
+/// The digital driver's writes to the SB Pro mixer (Rrecreate D250) as a sample starts: with a volume set
+/// (`play_sound`'s, AIL's `+10D40`), the voice's (register 04h) its high nibble on both sides; then the output's
+/// (0Eh) 0, mono, as the playback starts (AIL's `+10D28`).
+pub fn mixer_writes(volume: Option<u8>) -> Vec<(u8, u8)> {
+    let mut writes = Vec::new();
+    if let Some(volume) = volume {
+        let level = volume >> 3;
+        writes.push((0x04, level << 4 | level));
+    }
+    writes.push((0x0E, 0));
+    writes
 }
 
 /// The check the digital driver (SBPDIG.ADV, loaded by `+2FD54`) plays as it detects the card and as it sets it
@@ -173,6 +219,17 @@ pub fn voice(name: &str) -> Option<&'static (u32, std::sync::Arc<Vec<u8>>)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_sound_s_volume_falls_with_its_cells_distance() {
+        // At the player's cell, the loudest, scaled by the menu's volume.
+        assert_eq!(volume(0x0F0C, 0x0F0C, 100), 0x7F);
+        assert_eq!(volume(0x0F0C, 0x0F0C, 50), 0x3F);
+        // 2 cells across and 5 along: the nearer's quarter (0) and 5, 8 times: 7Fh less 40.
+        assert_eq!(volume(0x0A0A, 0x0F0C, 100), 0x7F - 40);
+        // Far (a riddle's loop counter, near the map's corner): 14h.
+        assert_eq!(volume(0x0001, 0x2E2F, 100), 0x14);
+    }
 
     #[test]
     fn a_step_comes_every_46h_and_flips_the_foot() {

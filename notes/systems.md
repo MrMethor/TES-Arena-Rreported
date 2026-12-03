@@ -1326,6 +1326,26 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   drawn, (160, 112): nearer, it is drawn below y 115, in the move zones' bottom row, where a click walks back; the
   weapon drawn over it doesn't matter, the view finds the click) matches whole, lockstep too: the tablet taken,
   `main_quest` on, the box naming the Halls of Colossus.
+- Corinth with the tablet (2026-12-03). The arrival's text is a file: `+27867` writes DS:130C's name,
+  `entercty.$$$`, in the saves' folder (the text, CR and 0; `+26814`, deleted first by `+09DC2`, written by
+  `+09DD2`), and the command keys read it back for the box (`+04B05`, `+07428`): the port writes and reads it there
+  too (`places::ARRIVAL_FILE`, `rrc_runtime::original::save`), and a comparison's saves folder holds the original's
+  at the transplant. A service closed by its hours (`+168F8`: kinds 1, 5, 6, 7 open while `time_of_day` is 100h to
+  2FFh) goes to `+0406B`: a palace's box (`+040DA`, not ported), else the lock a house has (800h's flag, the
+  click's mode 7D0h opens it, `+040FD`; else `+0402F`'s roll by the cell and the locked text, `clicks::Lock`).
+  A journey from a dungeon's way out sets `world_flags` 80h (`+0459D`), on which `collide` stops testing the step's
+  other candidates (`+0F4A4`, `+0F4B6`, `+0F4C8`): after it no further walk into the way out.
+- Jagar Tharn's taunt (`rest::taunt`): an encounter's creatures (`+1A314`) while `player_state` & 8000h (a piece
+  found since) and pieces found: `+1F25C` plays `jagar.flc` (template 570h + the pieces − 1, `vision.xmi`, its text
+  in F5h: `Cinematic::colour`), then `encounter_taunted` (DS:12AC, mapped) 1, 8000h cleared and the creatures'
+  level the pieces more (8 bits). `+1A314` makes DS:12AC 0 first, from every caller. `+1A387` reads it: set, a
+  level drawn below the player's (DS:01AA) is the player's less a roll below 3 (`+1A3D7`); its test for a level 0
+  is the player's level byte (`+1A3C5`), not the raised one. Played live, the pass's rest after the taunt is not
+  ported. Session `questcorinthnight` (from `questagamout`'s end at 18:29: the arrival's box, by edits under the
+  guild's sign, the door clicked: shut by night; a night encounter, the taunt first, a key ends it).
+  `questtabletgive` (the same, by edits the next morning at 08:00, `game_minutes`, `time_of_day`, `day_cycle`;
+  the guild entered, its greeting, by edits two cells from the keeper, a click: 539h, the Halls of Colossus
+  marked).
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

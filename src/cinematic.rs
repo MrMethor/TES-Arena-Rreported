@@ -51,6 +51,9 @@ pub enum After {
     #[default]
     Story,
     Vision { first: bool, site: u8 },
+    /// Jagar Tharn's taunt before an encounter's creatures (`+1F25C`): the encounter's kind, its level (the pieces and
+    /// the player's).
+    Taunt { kind: u16, level: u16 },
 }
 
 /// A cinematic playing: its FLC and text, the loop's and the callback's state, its narration, and the frames the
@@ -72,6 +75,13 @@ pub struct Cinematic {
     pub narration: Option<Narration>,
     pub ended: bool,
     pub shown: Vec<Shown>,
+    /// DS:9288 as it began, the colour the callback draws the text in (`+231A4`): 2Fh, Jagar Tharn's taunt's F5h.
+    #[serde(default = "story_colour")]
+    pub colour: u8,
+}
+
+fn story_colour() -> u8 {
+    0x2F
 }
 
 impl Cinematic {
@@ -102,6 +112,7 @@ impl Cinematic {
             narration,
             ended: false,
             shown: Vec::new(),
+            colour: story_colour(),
         }
     }
 

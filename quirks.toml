@@ -702,6 +702,7 @@ name = "riddle_door_sound_cell_counter"
 at = "ACD.EXE+2995D"
 what = "+29852 plays a door's sound as a riddle's answer opens its lock (+29911 for a wrong answer, +2995D for a right one) with CX, which play_sound takes as the sound's cell (DS:126E, its volume by the distance to player_cell), still the locks' loop counter: the sound as if at a cell near the map's corner, at the least volume (20) from most places"
 fix = "the sound at the player's cell, as a lock opened by a key plays it (+28CCF)"
+shown = "questriddle tick 23: the sound"
 provenance = "agent"
 
 [[quirk]]

@@ -81,6 +81,7 @@ impl Arena {
                 sound: 0xFF,
                 name: picture(FANFARE),
                 cell: self.player.cell,
+                volume: None,
             });
             let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
             self.boxed_message_over_view(tick, crate::choice::text(GAINED_TEXT), look);

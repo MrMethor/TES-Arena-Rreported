@@ -7,7 +7,7 @@ options = [
 ]
 
 [trace]
-hash = "6a5fffd1000f831e770f4b1947b6869a3fc9774037525dd07f91f76e1fc4cbc3"
+hash = "96e9f2176dbb47d4f8c40b1223802ca12231ce85c1e907324aca617612a43157"
 run = "940dd2220748977de8ccefbfcd60c8f948ff9d49ebae2cdeecbb692fcb7374fb"
 ticks = 43
 clockwork = "0.1.0"

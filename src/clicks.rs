@@ -368,28 +368,15 @@ impl Walker<'_> {
     /// level's chance, not ported). Shut: `+0402F`'s roll (1 to 10, the cell as the generator's seed, the old seed
     /// given back), DS:191F 0, and unless pilfering (`player_flags` & 1, `+040A2`) the lock's text (`+23775`).
     fn house_lock(&mut self, kind: u8, faced: u16) -> bool {
-        if self.player.flags & 0x800 != 0 {
-            return true;
-        }
-        let mode = self.view.click_modes.get(2).copied().unwrap_or(0);
-        if mode == 0x7D0 {
-            self.view.click_modes[2] = 0;
-            return true;
-        }
-        if mode != 0 {
-            unported("a house's lock opened by the level's chance (ACD.EXE+04166)");
-        }
         let _ = kind;
-        let seed = self.random.seed;
-        self.random.seed = u32::from(faced) << 16 | u32::from(faced);
-        let roll = (self.random.word() % 10) as u8 + 1;
-        self.random.seed = seed;
-        if self.player.flags & 1 != 0 {
-            unported("pilfering a house (ACD.EXE+040A2)");
-        } else {
-            self.door_shut(roll);
-        }
-        false
+        let mut lock = Lock {
+            player: self.player,
+            view: self.view,
+            random: self.random,
+            status: self.status,
+            status_own: self.status_own,
+        };
+        lock.building(faced)
     }
 
     /// ACD.EXE+28C2B: the door the view found (`view_door`: its columns, x0 and x1, and its cell, x and y),
@@ -431,13 +418,68 @@ impl Walker<'_> {
         true
     }
 
+    /// `+23775` (`Lock::shut`).
+    fn door_shut(&mut self, lock: u8) {
+        let mut l = Lock {
+            player: self.player,
+            view: self.view,
+            random: self.random,
+            status: self.status,
+            status_own: self.status_own,
+        };
+        l.shut(lock);
+    }
+}
+
+/// What a building's or a door's lock reads and writes: the player's flags and record, the click modes, the generator,
+/// the status text.
+pub(crate) struct Lock<'a> {
+    pub player: &'a mut crate::Player,
+    pub view: &'a mut View,
+    pub random: &'a mut crate::random::Random,
+    pub status: &'a mut crate::Status,
+    pub status_own: &'a mut (u16, Vec<u8>),
+}
+
+impl Lock<'_> {
+    /// `+04054`'s lock for a building shut (a house, kinds 2 and 3, always; another by its hours, `+0406B`): with
+    /// `player_flags` & 800h open (+040FD); else the lock (`+0414E`, the lock's mode, `view_click_modes`' third: none
+    /// shut, 7D0h a sure opening, cleared; else the level's chance, not ported). Shut: `+0402F`'s roll (1 to 10, the
+    /// door's cell as the generator's seed, the old seed given back), DS:191F 0 (the caller's), and unless pilfering
+    /// (`player_flags` & 1, `+040A2`) the lock's text (`+23775`). True when it opens.
+    pub(crate) fn building(&mut self, cell: u16) -> bool {
+        if self.player.flags & 0x800 != 0 {
+            return true;
+        }
+        let mode = self.view.click_modes.get(2).copied().unwrap_or(0);
+        if mode == 0x7D0 {
+            self.view.click_modes[2] = 0;
+            return true;
+        }
+        if mode != 0 {
+            unported("a building's lock opened by the level's chance (ACD.EXE+04166)");
+        }
+        let seed = self.random.seed;
+        self.random.seed = u32::from(cell) << 16 | u32::from(cell);
+        let roll = (self.random.word() % 10) as u8 + 1;
+        self.random.seed = seed;
+        if self.player.flags & 1 != 0 {
+            unported("pilfering a building (ACD.EXE+040A2)");
+        } else {
+            self.shut(roll);
+        }
+        false
+    }
+
     /// `+23775`: a locked door's text (unless a failure's showing): by what `+16D39` makes of the lock (with its roll), one
     /// of 13 (3276:5074), or at lock 14h and over another (3276:528B).
-    fn door_shut(&mut self, lock: u8) {
+    fn shut(&mut self, lock: u8) {
         if self.status.timer != 0 && self.status.text == crate::spell_effects::TEXT_FAILED {
             return;
         }
-        let chance = self.lock_chance(lock);
+        // +16D39's chance of the lock (`skill_chance`), after its roll.
+        let chance = skill_chance(&self.player.record, lock);
+        self.random.word();
         let row = (i32::from((chance as u8) / 5) - 6).clamp(0, 0x0C) as usize;
         let place = if lock >= 0x14 {
             TEXTS + 0x528B
@@ -455,14 +497,9 @@ impl Walker<'_> {
             timer: crate::spell_effects::TEXT_TIMER,
         };
     }
+}
 
-    /// `+16D39`'s chance of a lock (`skill_chance`), after its roll.
-    fn lock_chance(&mut self, lock: u8) -> i16 {
-        let chance = skill_chance(&self.player.record, lock);
-        self.random.word();
-        chance
-    }
-
+impl Walker<'_> {
     /// ACD.EXE+28D0B: the level's lock on the door at (`x`, `y`). Err: it stays shut, the lock's number; Ok(true): a key
     /// of the player's opened it, used up (the lock is gone); Ok(false): it has none.
     fn unlock(&mut self, x: u8, y: u8) -> Result<bool, u8> {

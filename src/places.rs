@@ -195,6 +195,9 @@ pub enum Exit {
     House(u8, u16, bool),
 }
 
+/// DS:130C: the arrival's text's file (`+27867` writes it, the command keys read it back, `+04B05`).
+pub(crate) const ARRIVAL_FILE: &str = "entercty.$$$";
+
 impl Arena {
     /// An exit wall's work (`wall_hit`, +0F778 on): leaving runs DS:CD4E's task with `level_number` one less (FFh) for
     /// it; a level's change isn't ported.
@@ -213,7 +216,7 @@ impl Arena {
             }
             Exit::Up | Exit::Down => self.level_stairs(exit == Exit::Down, tick),
             Exit::Special(index, cell) => {
-                self.special_wall(index, cell);
+                self.special_wall(index, cell, tick);
                 self.door_clicked();
             }
             Exit::House(kind, cell, open) => {
@@ -371,7 +374,14 @@ impl Arena {
             return;
         }
         self.player.state &= 0xFEFF;
-        let text = std::mem::take(&mut self.arrival);
+        // +04B05 (+07428): the text read back from its file (DS:130C's, which `+27867` wrote) into DS:10A8, to its 0.
+        let text = match rrc_runtime::original::saved(ARRIVAL_FILE) {
+            Ok(bytes) => crate::to_nul(&bytes).to_vec(),
+            Err(e) => {
+                unported(&format!("the arrival's text's file: {e}"));
+                Vec::new()
+            }
+        };
         // +0965E with CX 7 (kept, centred both ways) and DX 5 in the clip as the pass left it (the view's).
         let r = &self.level.view_rect;
         let clip = [0, 1, 2, 3].map(|i| r.get(i).copied().unwrap_or(0));
@@ -461,7 +471,7 @@ impl Arena {
     /// (its bits turned by 4, its own xor'ed, the low byte modulo 8), DS:0FD2 the cell; a town's (DS:898B): the
     /// houses' (1Fh, 24h, 29h) and the nobles' (36h) entered, the shops, the temples, the guilds, the taverns and the
     /// palace by their hours (not ported), the gates out to the wilderness (`gate_clicked`); the wilderness's, `wild_wall`.
-    fn special_wall(&mut self, index: u8, cell: u16) {
+    fn special_wall(&mut self, index: u8, cell: u16, tick: &Tick) {
         let hash = ((cell.rotate_right(4) ^ cell) & 0xFF) % 8;
         self.town.door = cell;
         if self.flags.world & 4 == 0 {
@@ -470,7 +480,7 @@ impl Arena {
             return;
         }
         if self.flags.world2 & 0x200 != 0 {
-            self.wild_wall(index, hash);
+            self.wild_wall(index, hash, tick);
             return;
         }
         if matches!(index, 7 | 8) {
@@ -478,15 +488,15 @@ impl Arena {
             return;
         }
         match index {
-            0 => self.service_door(0x87D5, 6, 4, hash),
+            0 => self.service_door(0x87D5, 6, 4, hash, tick),
             // +1D988: the room's file read (`+1D98C`), then as a service's.
             1 => {
                 self.room_file_read();
                 let song = if (self.random.word() as i16) < 0 { 0x87FA } else { 0x87E2 };
-                self.service_door(song, 4, 2, hash);
+                self.service_door(song, 4, 2, hash, tick);
             }
-            2 => self.service_door(0x87C9, 7, 1, hash),
-            3 => self.service_door(0x87BE, 5, 3, hash),
+            2 => self.service_door(0x87C9, 7, 1, hash, tick),
+            3 => self.service_door(0x87BE, 5, 3, hash, tick),
             // +04192: a palace's door: the Imperial palace's (the staff's end, the gates closed) not ported; else as
             // a service's, its greeting's key 0, its song DS:87B3, kind 1, its hash the place's word at its record's
             // +31h (DS:0A53) modulo 3 (+04270).
@@ -494,7 +504,7 @@ impl Arena {
             11..=13 => {
                 let g = |i: usize| self.location.global.get(i).copied().unwrap_or(0);
                 let word = (g(0) >> 8) | ((g(1) & 0xFF) << 8);
-                self.service_door(0x87B3, 1, 0, word % 3);
+                self.service_door(0x87B3, 1, 0, word % 3, tick);
             }
             _ => {}
         }
@@ -506,14 +516,14 @@ impl Arena {
     /// FDFFh, `location_kind` 0, the view's rectangle cleared and the buffer copied; 8 and 9 a dungeon (`+008EC`): the
     /// window kept (`+21C8C`), `player_state` | 80h, `world_flags` | 80h, `world_flags2` & FDFFh, `location_kind` 3;
     /// the rest nothing.
-    fn wild_wall(&mut self, index: u8, hash: u16) {
+    fn wild_wall(&mut self, index: u8, hash: u16, tick: &Tick) {
         match index {
             1 | 5 => {
                 self.town.greeting = 0;
                 let kind = if index == 1 { 8 } else { 0x0B };
                 self.building_named(0x8805, kind, hash);
                 if !self.open_now(kind) {
-                    unported("a closed wilderness building's door (ACD.EXE+0406B on)");
+                    self.building_closed(kind, tick);
                     return;
                 }
                 self.building_entered();
@@ -523,9 +533,9 @@ impl Arena {
                     "a wilderness tavern's door: +1D988's room file, named from the town's list without the door in it",
                 );
                 let song = if (self.random.word() as i16) < 0 { 0x87FA } else { 0x87E2 };
-                self.service_door(song, 4, 2, hash);
+                self.service_door(song, 4, 2, hash, tick);
             }
-            4 => self.service_door(0x87BE, 5, 3, hash),
+            4 => self.service_door(0x87BE, 5, 3, hash, tick),
             6 | 7 => {
                 self.flags.world |= 0x80;
                 self.flags.world2 &= 0xFDFF;
@@ -563,9 +573,15 @@ impl Arena {
         if !open {
             return;
         }
+        self.lock_opened(tick);
+    }
+
+    /// `+040FD`: a shut building's lock opened: the door's sound (15h at the player's cell), DS:191F 0, DS:191D 1,
+    /// `+29719` (not ported), then entered (`+04118`).
+    fn lock_opened(&mut self, tick: &Tick) {
         let at = self.player.cell;
         self.play_sound(0x15, at, tick);
-        unported("a house opened: +29719");
+        unported("a building's lock opened: +29719");
         self.town.greeting = 0;
         self.games.loaded_80 = 1;
         self.building_entered();
@@ -573,18 +589,40 @@ impl Arena {
 
     /// A service's door (`+04322` equipment, `+042D2` a tavern, `+04341` a mages' guild, `+04303` a temple): DS:191F 1
     /// (the greeting), the template DS:137A, DS:137E 0, then `+04054`: the name, and by its hours (`+168F8`) entered
-    /// (`+04118`); closed, the lock as a house's (not ported).
-    fn service_door(&mut self, song: u16, kind: u8, template: u16, hash: u16) {
+    /// (`+04118`); closed, `building_closed`.
+    fn service_door(&mut self, song: u16, kind: u8, template: u16, hash: u16, tick: &Tick) {
         self.town.greeting = 1;
         if let Some(t) = self.clock.minute_timers.get_mut(2..4) {
             t.copy_from_slice(&template.to_le_bytes());
         }
         self.building_named(song, kind, hash);
-        if !self.open_now(kind) {
-            unported("a closed service's door (ACD.EXE+0406B on)");
+        if self.open_now(kind) {
+            self.building_entered();
             return;
         }
-        self.building_entered();
+        self.building_closed(kind, tick);
+    }
+
+    /// `+0406B`: a building closed by its hours (or on its holiday): a palace's box (`+040DA`, not ported); another's
+    /// lock as a house's (`clicks::Lock::building`, with the door's cell, DS:0FD2), opened (`lock_opened`) or shut
+    /// (DS:191F 0).
+    fn building_closed(&mut self, kind: u8, tick: &Tick) {
+        if kind == 1 {
+            unported("a palace closed (ACD.EXE+040DA)");
+            return;
+        }
+        let mut lock = crate::clicks::Lock {
+            player: &mut self.player,
+            view: &mut self.view,
+            random: &mut self.random,
+            status: &mut self.status,
+            status_own: &mut self.status_own,
+        };
+        if lock.building(self.town.door) {
+            self.lock_opened(tick);
+            return;
+        }
+        self.town.greeting = 0;
     }
 
     /// `+168F8` (`+050A9` for kinds but 2 and 3): DS:137F the kind; closed on the kind's holiday (`+1638A`: today one

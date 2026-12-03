@@ -48,7 +48,42 @@ impl Arena {
             return;
         }
         let quests = self.quests();
-        self.waking(tick, |w| w.encounter(kind, &quests));
+        // +1A31F: the creatures' level the player's (DS:01AA); while `player_state` & 8000h (a piece of the staff found
+        // since), Jagar Tharn's taunt first (`+1F25C`), and shown, DS:12AC 1, 8000h cleared and the level the pieces'
+        // count more (+1A345).
+        // +1A314: `encounter_taunted` 0 first, while the taunt plays too.
+        self.encounter_taunted = 0;
+        let mut level = u16::from(self.player.record.level);
+        let mut taunted = false;
+        if self.player.state & 0x8000 != 0 {
+            let pieces = u16::from(self.quest_byte(0x0F77));
+            let raised = (level + pieces) & 0xFF;
+            let after = crate::cinematic::After::Taunt { kind, level: raised };
+            match self.taunt(tick, after) {
+                None => {}
+                Some(ended) => {
+                    self.player.state &= 0x7FFF;
+                    if !ended {
+                        return;
+                    }
+                    level = raised;
+                    taunted = true;
+                }
+            }
+        }
+        self.encounter_made(tick, kind, level, &quests, taunted);
+    }
+
+    /// `+1A34E` on: the encounter's creatures at `level`, `taunted` after Jagar Tharn's taunt (DS:12AC).
+    pub(crate) fn encounter_made(
+        &mut self,
+        tick: &rrc_runtime::Tick,
+        kind: u16,
+        level: u16,
+        quests: &[u8],
+        taunted: bool,
+    ) {
+        self.waking(tick, |w| w.encounter(kind, level, quests, taunted));
     }
 
     /// `f` on the creatures' waking (`wake.rs`), and the blend of colours it asked for drawn after.
@@ -83,6 +118,7 @@ impl Arena {
             interface_stale: &mut self.interface.stale,
             minutes: self.clock.minutes,
             rest_room: &mut self.resting.room,
+            taunted: &mut self.encounter_taunted,
         });
         if let Some((a, b)) = blend {
             self.drawn.push(crate::drawn::Drawn::BlendColours(a, b));
@@ -241,7 +277,7 @@ impl Arena {
     }
 
     /// The quests (DS:0E6E, 4 of 34h): the palaces' jobs.
-    fn quests(&self) -> Vec<u8> {
+    pub(crate) fn quests(&self) -> Vec<u8> {
         self.jobs.palace.clone()
     }
 

@@ -65,6 +65,11 @@ const STAFF_PIECES: usize = 0x0F77;
 const VISION_SHOWN: usize = 0x0F7A;
 /// The vision's song (DS:809A, `vision.xmi`).
 const VISION_SONG: u16 = 0x809A;
+/// DS:8090 and DS:80A5: Jagar Tharn's taunt's FLC and its song (`vision.xmi` again).
+const TAUNT_FLC: &str = "JAGAR.FLC";
+const TAUNT_SONG: u16 = 0x80A5;
+/// The taunt's template: 570h + the staff's pieces found − 1.
+const TAUNT_TEMPLATE: u16 = 0x570;
 const KEY_RIGHT: usize = 0x4D;
 const KEY_LEFT: usize = 0x4B;
 const KEY_ENTER: usize = 0x1C;
@@ -791,6 +796,34 @@ impl Arena {
         }
         self.vision_ended();
         true
+    }
+
+    /// `+1F25C`, before an encounter's creatures while `player_state` & 8000h (a piece of the staff found since):
+    /// with pieces found (DS:0F77), `clip_rect`'s bottom C7h meanwhile (put back, as `+1ED9D` puts its own), the level
+    /// written away (`+0A611`), Jagar Tharn's taunt (`jagar.flc`, template 570h + the pieces − 1, to `vision.xmi`:
+    /// `+1ED9D`, which keeps the screen as it begins), the level back (`+0A6B5`: `taunt_ended`). None without a piece
+    /// (nothing shown); Some(true) when it showed and ended in the pass; Some(false) when it plays live (`after`
+    /// goes on as it ends).
+    pub(crate) fn taunt(&mut self, tick: &Tick, after: crate::cinematic::After) -> Option<bool> {
+        let pieces = self.quest_byte(STAFF_PIECES);
+        if pieces == 0 {
+            return None;
+        }
+        self.map_let_go();
+        self.drawn.push(Drawn::KeepScreen);
+        let key = TAUNT_TEMPLATE + u16::from(pieces) - 1;
+        if !self.cinematic_of(TAUNT_FLC, key, TAUNT_SONG, tick, after) {
+            return Some(false);
+        }
+        self.taunt_ended();
+        Some(true)
+    }
+
+    /// `+1F294` (`+0A6B5`): the level back: the map's block allocated again, the palette black, the screen kept read
+    /// back (`+0A7A0`) and copied (`+0946A`), the palette faded back to the one kept (`+05E3E`).
+    pub(crate) fn taunt_ended(&mut self) {
+        self.map_block(true);
+        self.drawn.extend([Drawn::Black, Drawn::ScreenBack, Drawn::Copied, Drawn::PaletteBack]);
     }
 
     /// `+1ED5F` on: DS:C994 1, the level back (`+0A6B5`: the palette black, the screen kept read back, `+0A7A0`, and

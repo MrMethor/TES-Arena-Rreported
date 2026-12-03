@@ -523,7 +523,7 @@ impl Arena {
         self.player.keys = vec![0xC5; 12];
         // +23CCB: a sample playing stopped, the VOC (DS:4C63, fanfare2.voc) started.
         let name = String::from_utf8_lossy(&crate::choice::text(DS + 0x4C63)).into_owned();
-        self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell });
+        self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell, volume: None });
         if self.quest_byte(PIECES) == 8 {
             unported("the staff's last piece found, the quest's end (ACD.EXE+24927: +1F2C6)");
             return;

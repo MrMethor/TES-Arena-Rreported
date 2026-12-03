@@ -66,6 +66,8 @@ pub struct Waking<'a> {
     pub minutes: u32,
     /// DS:13C8 (`rest_room`), which `+1D188` sets to its BL.
     pub rest_room: &'a mut u8,
+    /// `encounter_taunted` (DS:12AC), which `+1A314` sets and `+1A387` reads.
+    pub taunted: &'a mut u16,
 }
 
 /// The word `+026DC` read at `key`, the map's byte offset, past the level's 128 rows, as the original's run held it
@@ -127,18 +129,20 @@ impl Waking<'_> {
         if self.counts.npcs != 0 {
             return;
         }
-        // The record at DS:1296: one, the kind, the player's level (a person's).
+        // The record at DS:1296: one, the kind, the player's level (a person's); `+1A314`'s `encounter_taunted` 0.
         let level = self.player.record.level;
+        *self.taunted = 0;
         self.made(creature, 1, level, x, y, cell);
     }
 
     /// `+1A2E7` with a record (`count` of `creature`, people at `level`; DS:1296): none with NPCs about (DS:0FF7);
     /// `+1A314` from it, no level drawn (BX FFFFh): with creatures about only another of the first's kind (`+1A430`),
-    /// made and put on free cells near the view.
+    /// made and put on free cells near the view; `encounter_taunted` 0.
     pub fn record_made(&mut self, count: u8, creature: u8, level: u8) {
         if self.counts.npcs != 0 {
             return;
         }
+        *self.taunted = 0;
         self.made(creature, u16::from(count), level, 0, 0, 0);
     }
 
@@ -153,14 +157,12 @@ impl Waking<'_> {
         kind == creature
     }
 
-    /// `+1A314` with an encounter's kind (`+1A1BA`): its creatures by the player's level (`+1A387`), none that a quest
-    /// under way is after (`+1BADC`, `+1BB11`), made and put on free cells near the view (the player's state's 1000h
-    /// is clear).
-    pub fn encounter(&mut self, kind: u16, quests: &[u8]) {
-        if self.player.state & 0x8000 != 0 {
-            unported("the staff's piece's vision before an encounter (ACD.EXE+1F25C, DS:12AC)");
-        }
-        let Some([count, creature, level]) = self.encounter_record(kind) else {
+    /// `+1A314` with an encounter's kind (`+1A1BA`): its creatures by `level` (`+1A387`), none that a quest under way
+    /// is after (`+1BADC`, `+1BB11`), made and put on free cells near the view (the player's state's 1000h is clear).
+    /// `encounter_taunted` 0 first (`+1A314`), 1 with `taunted` (Jagar Tharn's taunt shown before them, `+1A339`).
+    pub fn encounter(&mut self, kind: u16, level: u16, quests: &[u8], taunted: bool) {
+        *self.taunted = u16::from(taunted);
+        let Some([count, creature, level]) = self.encounter_record(kind, level) else {
             return;
         };
         if crate::encounters::quest_after(quests, creature, 6, 0x30)
@@ -172,12 +174,13 @@ impl Waking<'_> {
     }
 
     /// `+1A387`: an encounter's record (segment 3276's, 3 bytes from +455E: how many, the creature, a person's
-    /// class), by a level: the player's and 1 (20 at most) and a roll below 4, spread (`+161BE`: dice of twice it,
-    /// folded at it) until at least its half (else again, made even), at least 1, below 3 at the player's level 0;
-    /// then, of the kind's row (+40B8, 55h a kind), the first two records of that level, one by a word's low bit.
-    /// With one record of it an odd bit takes DS:A838's left-over word, with none DS:A836's: not ported.
-    fn encounter_record(&mut self, kind: u16) -> Option<[u8; 3]> {
-        let level = u16::from(self.player.record.level);
+    /// class), by a level: `level` and 1 (20 at most) and a roll below 4, spread (`+161BE`: dice of twice it,
+    /// folded at it) until at least its half (else again, made even), at least 1, below 3 at the player's level
+    /// (DS:01AA) 0; with `encounter_taunted`, one below the player's level is the player's less a roll below 3
+    /// (`+1A3D7`, its low byte); then, of the kind's row (+40B8, 55h a kind), the first two records of that level,
+    /// one by a word's low bit. With one record of it an odd bit takes DS:A838's left-over word, with none DS:A836's:
+    /// not ported.
+    fn encounter_record(&mut self, kind: u16, level: u16) -> Option<[u8; 3]> {
         let mut l = (level + 1).min(0x14).wrapping_add(self.random.below(4));
         let mut found = loop {
             let mut r = self.dice(l.wrapping_mul(2));
@@ -192,8 +195,13 @@ impl Waking<'_> {
         if found == 0 {
             found = 1;
         }
-        if level == 0 && found >= 2 {
+        // +1A3C5: the player's level (DS:01AA), not the one drawn from (a taunt's raised it).
+        let player = self.player.record.level;
+        if player == 0 && found >= 2 {
             found = self.random.below(3);
+        }
+        if *self.taunted != 0 && (found as u8) < player {
+            found = u16::from(player.wrapping_sub(self.random.below(3) as u8));
         }
         let row = program().bytes(SEG_3276 + 0x40B8 + 0x55 * u32::from(kind), 0x55);
         let matches: Vec<usize> = row

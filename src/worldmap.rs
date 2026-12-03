@@ -671,7 +671,13 @@ impl Arena {
             *b = b'\r';
         }
         arrival.push(b'\r');
-        self.arrival = arrival;
+        // +279EE: DS:130C's file in the running files' folder (`+26814`) deleted (`+09DC2`), and written (`+09DD2`)
+        // with DS:10A8's text to its 0, the 0 too; the command keys read it back (`Arena::arrival_told`).
+        arrival.push(0);
+        let _ = rrc_runtime::original::delete(crate::places::ARRIVAL_FILE);
+        if let Err(e) = rrc_runtime::original::save(crate::places::ARRIVAL_FILE, &arrival) {
+            unported(&format!("the arrival's text's file: {e}"));
+        }
         self.player.state |= 0x100;
     }
 

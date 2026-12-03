@@ -116,6 +116,10 @@ impl Arena {
         // +23040: the FLC with its callback, frame by frame as the run went (the driver's polls, the chunks after).
         let text = crate::cinematic::text(&text, &self.player_name());
         let mut cinematic = crate::cinematic::Cinematic::start(flc, &text, key, &mut self.narrated);
+        // DS:9288: the taunt's F5h (`+1F28C`).
+        if matches!(after, crate::cinematic::After::Taunt { .. }) {
+            cinematic.colour = 0xF5;
+        }
         let recorded = tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call");
         if !recorded {
             self.live_cinematic = Some(crate::cinematic::Live { cinematic, playing, after });
@@ -180,6 +184,12 @@ impl Arena {
                 crate::cinematic::After::Vision { first: false, site } => {
                     self.vision_ended();
                     self.vision_done(tick, site);
+                }
+                crate::cinematic::After::Taunt { kind, level } => {
+                    self.taunt_ended();
+                    let quests = self.quests();
+                    self.encounter_made(tick, kind, level, &quests, true);
+                    unported("the pass's rest after Jagar Tharn's taunt played live (ACD.EXE+1A34E on)");
                 }
             }
             return;

@@ -171,7 +171,7 @@ impl Arena {
     /// with the house's people taken out, `+050B9`).
     fn guards_called(&mut self, tick: &Tick, voice: u16) {
         let name = String::from_utf8_lossy(&Arena::ds_text(voice)).into_owned();
-        self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell });
+        self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell, volume: None });
         self.people_gone();
         let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
         let (province, location_type) = (self.location.province, self.location.kind);
@@ -205,6 +205,7 @@ impl Arena {
             interface_stale: &mut self.interface.stale,
             minutes: self.clock.minutes,
             rest_room: &mut self.resting.room,
+            taunted: &mut self.encounter_taunted,
         }
         .guards(province, location_type, &party, gone);
         self.house_emptied();
