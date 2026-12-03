@@ -39,6 +39,11 @@ pub struct Editor {
     pub size: (u16, u16),
     /// Whether Esc ends it (`pointer_drawn` & 1000h when it began).
     pub cancellable: bool,
+    /// The buffer's bytes after its text are what it held before, which the port doesn't keep (a riddle's answer,
+    /// DS:1044): an insert within the text, which ends it at the byte after its zero (quirk
+    /// `editor_insert_keeps_zero`), isn't ported there.
+    #[serde(default)]
+    pub unknown_after: bool,
 }
 
 impl Editor {
@@ -60,6 +65,7 @@ impl Editor {
             at,
             size,
             cancellable,
+            unknown_after: false,
         }
     }
 
@@ -116,6 +122,12 @@ impl Editor {
                     // direction flag set), which moves the zero after the text no further (quirk
                     // `editor_insert_keeps_zero`), the byte
                     // after it in the buffer ends the text then.
+                    if self.unknown_after && rrc_runtime::keeps("editor_insert_keeps_zero") {
+                        crate::unported(
+                            "an insert within a text whose buffer's bytes after it the port doesn't keep (quirk \
+                             editor_insert_keeps_zero)",
+                        );
+                    }
                     let moved = if rrc_runtime::keeps("editor_insert_keeps_zero") {
                         self.length
                     } else {

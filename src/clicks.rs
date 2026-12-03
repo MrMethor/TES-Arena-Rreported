@@ -571,7 +571,8 @@ fn empty_key_queue(tick: &Tick) {
 }
 
 /// ACD.EXE+00628, which the view calls through its slot DS:CD52 (`+0D39B`, `Arena::cell_text`): the player's cell's
-/// text in the level's INF (ACD.EXE+29C06). A message shows (kinds 4 to 6, and an item 123's): 40 passes
+/// text in the level's INF (ACD.EXE+29C06). A message shows (kinds 4 to 6, and an item 123's; a riddle's question,
+/// whose answer `+00550` then asks): 40 passes
 /// (`message_timer`), its text's place, its height, the cell; a one-time one (kind 5) is taken: its entry's
 /// cell becomes FFFFh.
 pub fn cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u16) {
@@ -589,10 +590,6 @@ pub fn cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u
         kind = 5;
     }
     if kind < 4 {
-        return;
-    }
-    if kind == 4 {
-        unported("a riddle (ACD.EXE+0073A, DS:7C5E)");
         return;
     }
     let Some((at, height)) = texts::message(
@@ -614,7 +611,7 @@ pub fn cell_text(level: &mut Level, message: &mut crate::Message, player_cell: u
 }
 
 /// `level_texts`' place in the data segment (DS:C766): `cell_text_entry` is one of its entries'.
-const LEVEL_TEXTS: u16 = 0xC766;
+pub(crate) const LEVEL_TEXTS: u16 = 0xC766;
 
 /// `+00628` when no entry of `level_texts` is the player's cell: `+006BE` leaves AX the cell's key and SI past
 /// the table (DS:C766 + 4 x `level_text_count`), and `+00628` takes them for the kind and the entry (quirk

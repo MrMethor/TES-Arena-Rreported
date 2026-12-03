@@ -1,0 +1,42 @@
+description = "The riddle before the Temple of Agamanus's vault (roadmap phase 10)"
+inputs = "questriddle.inputs"
+seconds = 1283.0
+
+[from]
+session = "questagamdown"
+tick = 47
+cycle = 10101690974
+
+[trace]
+hash = "edc6cfd17fe9d40035b8ffbe785ba1f8041a6dd7b2c821f3d06ab7ee44be1999"
+run = "8a7e9da3756911ff6181b51d10ec06b43f5c63f53335b68747ca4771f7069ea1"
+ticks = 41
+clockwork = "0.1.0"
+memory = "96609c3be6cc13f0f39ae55bc3829d3920c1e49386bfcd8ab2a4cd9d74236211"
+identity = "6fc1fbcf51a7e3ca34cfe061e94b1e45565d14b3b32baaa6f603114a3ef1a141"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the third level at (47, 42), below the riddle's cell (47, 41) and the vault's door (47, 40)"
+
+[edit.value]
+x = 6080
+y = 5440
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the third level at (47, 42), below the riddle's cell (47, 41) and the vault's door (47, 40)"
+
+[edit.value]
+x = 6080
+y = 5440
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the vault's door, -y"
+value = 256

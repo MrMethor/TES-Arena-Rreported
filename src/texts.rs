@@ -10,6 +10,8 @@ use std::sync::{Mutex, OnceLock};
 
 use rrc_runtime::original::{file, program};
 
+use serde::{Deserialize, Serialize};
+
 use crate::Level;
 
 /// The extensions of GLOBAL.BSA's encrypted members, two of 4 bytes (DS:9188, DS:918C: `INF`, `TXT`).
@@ -44,31 +46,139 @@ pub fn at_cell(level: &mut Level, player_cell: u16) -> Option<Found> {
     found_at(level, cell_key(player_cell))
 }
 
-/// `+006BE` as its callers run it: the entry of cell `key`, and `level_text_place` (DS:7C60) where it leaves it.
+/// `+006BE` as its callers run it: the entry of cell `key`, and `level_text_place` (DS:7C60) where it leaves it; a
+/// riddle's parsed (`+0073A`).
 fn found_at(level: &mut Level, key: u16) -> Option<Found> {
     let found = lookup(level, key)?;
-    if let Some(at) = placed(level, &found) {
+    if found.kind == 4 {
+        riddle_parsed(level, &found);
+    } else if let Some(at) = placed(level, &found) {
         level.text_place = level.texts_offset.wrapping_add(at);
     }
     Some(found)
 }
 
+/// The riddle `+0073A` parsed last (DS:7C5E to DS:7C6A), its places offsets in the texts' page as `level_text_place`'s:
+/// its question (from its second line; cleared once `+00550` asked it), its answers (its first `:` after the
+/// question), WRONG's and CORRECT's replies (the line after each's `` ` `` line), and the locks a right and a wrong
+/// answer open (the two numbers after its `^`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Riddle {
+    pub text: u16,
+    pub answers: u16,
+    pub wrong: u16,
+    pub right: u16,
+    pub right_lock: u16,
+    pub wrong_lock: u16,
+}
+
+/// `+0073A`: a riddle's text found (`^`): its two numbers (`+052BA`, blanks between), its question from past its first
+/// line's CR (`riddle_text` and `level_text_place`), its answers from the first `:` after it (`repne scasb`, 10000
+/// bytes at most); then to the text's 0, each `` ` ``: the byte before it made 0 in the texts (`text_zeros`, which
+/// ends the reply before it and stops a later parse there), its line skipped, and the place after it CORRECT's reply
+/// (a `` `C ``) or WRONG's.
+fn riddle_parsed(level: &mut Level, found: &Found) {
+    let mut memory = level_memory(level);
+    let mut zeros = level_zeros(level, &memory);
+    let value = level.texts.get(2 * found.entry + 1).copied().unwrap_or(0);
+    let byte = |memory: &[u8], at: usize| memory.get(at).copied().unwrap_or(0);
+    let offset = level.texts_offset;
+    let mut si = place(&memory, usize::from(value & 0xFF)) + 1;
+    let (right_lock, end) = number_at(&memory, si);
+    si = end;
+    while byte(&memory, si) <= b' ' && si < memory.len() {
+        si += 1;
+    }
+    let (wrong_lock, end) = number_at(&memory, si);
+    si = end;
+    while byte(&memory, si.wrapping_sub(1)) != b'\r' && si < memory.len() {
+        si += 1;
+    }
+    let mut riddle = Riddle { text: offset.wrapping_add(si as u16), right_lock, wrong_lock, ..level.riddle };
+    level.text_place = riddle.text;
+    let mut di = si;
+    for _ in 0..10000 {
+        let b = byte(&memory, di);
+        di += 1;
+        if b == b':' {
+            break;
+        }
+    }
+    di -= 1;
+    riddle.answers = offset.wrapping_add(di as u16);
+    while di < memory.len() && byte(&memory, di) != 0 {
+        if byte(&memory, di) != b'`' {
+            di += 1;
+            continue;
+        }
+        if let Some(b) = memory.get_mut(di - 1) {
+            *b = 0;
+        }
+        if !zeros.contains(&((di - 1) as u16)) {
+            zeros.push((di - 1) as u16);
+        }
+        let right = byte(&memory, di + 1) == b'C';
+        while di < memory.len() && byte(&memory, di) != b'\r' {
+            di += 1;
+        }
+        di += 1;
+        let at = offset.wrapping_add(di as u16);
+        if right {
+            riddle.right = at;
+        } else {
+            riddle.wrong = at;
+        }
+    }
+    level.riddle = riddle;
+    level.text_zeros = Some(zeros);
+}
+
+/// `+052BA` at `at`: a number (`number`) and where its digits end.
+fn number_at(memory: &[u8], at: usize) -> (u16, usize) {
+    let rest = memory.get(at..).unwrap_or(&[]);
+    let sign = usize::from(matches!(rest.first(), Some(b'-' | b'+')));
+    let digits = rest.iter().skip(sign).take_while(|b| b.is_ascii_digit()).count();
+    (number(rest), at + sign + digits)
+}
+
+/// The level's texts as their page holds them (`memory`), with the bytes `+0073A` made 0.
+pub fn level_memory(level: &Level) -> Vec<u8> {
+    let mut memory = memory(level.inf_key());
+    for at in level_zeros(level, &memory) {
+        if let Some(b) = memory.get_mut(usize::from(at)) {
+            *b = 0;
+        }
+    }
+    memory
+}
+
+/// The texts' bytes `+0073A` made 0: the port's own since the texts were read; after a transplant (none known), the
+/// ones the last riddle parsed (`riddle_answers`) made, each before a `` ` `` from its answers to its text's 0.
+fn level_zeros(level: &Level, memory: &[u8]) -> Vec<u16> {
+    if let Some(zeros) = &level.text_zeros {
+        return zeros.clone();
+    }
+    if level.riddle.answers == 0 {
+        return Vec::new();
+    }
+    let mut zeros = Vec::new();
+    let mut at = usize::from(level.riddle.answers.wrapping_sub(level.texts_offset));
+    while at < memory.len() && memory[at] != 0 {
+        if memory[at] == b'`' && at > 0 {
+            zeros.push((at - 1) as u16);
+        }
+        at += 1;
+    }
+    zeros
+}
+
 /// Where `+006BE` puts `level_text_place` for what it found, as an offset in the texts: an item 123's text
-/// after its first line (+00727), a riddle's after its first line (+00766), a one-time message's past its `~`
-/// (+007C9), a message's (+007DA). The rest leave it as it was.
+/// after its first line (+00727), a one-time message's past its `~` (+007C9), a message's (+007DA) (a riddle's
+/// after its first line, +00766: `riddle_parsed`). The rest leave it as it was.
 fn placed(level: &Level, found: &Found) -> Option<u16> {
     match found.kind {
         3 if found.number == 0x7B => message(level, found).map(|(at, _)| at),
         5 | 6 => message(level, found).map(|(at, _)| at),
-        4 => {
-            let memory = memory(level.inf_key());
-            let value = level.texts.get(2 * found.entry + 1).copied().unwrap_or(0);
-            let mut at = place(&memory, usize::from(value & 0xFF)) + 1;
-            while memory.get(at - 1).is_some_and(|&b| b != b'\r') {
-                at += 1;
-            }
-            Some(at as u16)
-        }
         _ => None,
     }
 }
@@ -230,10 +340,12 @@ pub fn place(memory: &[u8], index: usize) -> usize {
 /// one-time message's `~`; an item 123's after its first line) and its height (`+0065C`: 10, and 10 a CR to
 /// one before a line starting with `:`, or the text's 0).
 pub fn message(level: &Level, found: &Found) -> Option<(u16, u16)> {
-    let memory = memory(level.inf_key());
+    let memory = level_memory(level);
     let value = level.texts.get(2 * found.entry + 1).copied().unwrap_or(0);
     let mut at = place(&memory, usize::from(value & 0xFF));
     match found.kind {
+        // A riddle's question, where `+0073A` left `level_text_place`.
+        4 => at = usize::from(level.text_place.wrapping_sub(level.texts_offset)),
         5 if memory.get(at) == Some(&b'~') => at += 1,
         3 => {
             while memory.get(at).is_some_and(|&b| b != b'\r') {
@@ -247,9 +359,34 @@ pub fn message(level: &Level, found: &Found) -> Option<(u16, u16)> {
     Some((at as u16, height_in(&memory, at)))
 }
 
+/// `+005B5`'s rows: the row of the last line a message drawn from `at` (an offset in the level's texts) at row `top`
+/// draws, its lines 10 apart to its 0 or a line starting with `:` (`text_row`, DS:ADB8, as `+05368` leaves it);
+/// none if it draws no line.
+pub fn message_last_row(level: &Level, at: u16, top: u16) -> Option<u16> {
+    let memory = level_memory(level);
+    let mut at = usize::from(at);
+    let mut y = top;
+    let mut last = None;
+    loop {
+        loop {
+            let b = memory.get(at).copied().unwrap_or(0);
+            at += 1;
+            match b {
+                b':' if at >= 2 && matches!(memory.get(at - 2), Some(0) | Some(b'\r')) => return last,
+                b'%' => at += 3,
+                0 => return Some(y),
+                b'\r' => break,
+                _ => {}
+            }
+        }
+        last = Some(y);
+        y = y.wrapping_add(10);
+    }
+}
+
 /// `+0065C`: a message's height from where it starts in the level's texts (an offset in them).
 pub fn height(level: &Level, at: u16) -> u16 {
-    height_in(&memory(level.inf_key()), usize::from(at))
+    height_in(&level_memory(level), usize::from(at))
 }
 
 fn height_in(memory: &[u8], at: usize) -> u16 {

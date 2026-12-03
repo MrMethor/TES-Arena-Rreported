@@ -182,7 +182,13 @@ ACD.EXE+43448	pointer		u16[5]	agent:claude-opus-5-5	0.8	the pointer over the 3D 
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
 ACD.EXE+4346C	levitate_phase	2	u16	agent:claude-opus-5-5	0.85	input_frame with world_flags2 & 1: 0 to 7, the place in DS:7A6E's bob added to the height
+ACD.EXE+4365E	riddle_text	2	u16	agent		DS:7C5E: +0073A sets it to where a riddle's question starts in the texts (its second line, as level_text_place); +00550 asks its answer (+29852) when the cell's message is it, then clears it
 ACD.EXE+43660	level_text_place	2	u16	agent	0.8	+00628 copies it into message_text (+0064B) and measures the text there for its height (+0065F): where +006BE's lookup put the text it found (its offset in the texts' EMS page)
+ACD.EXE+43662	riddle_answers	2	u16	agent		DS:7C62: +0073A sets it to the riddle's first ':' after its question (repne scasb); +29852 compares the typed answer with each ':' line from there
+ACD.EXE+43664	riddle_wrong	2	u16	agent		DS:7C64: +0073A sets it past the line of a riddle's backquote line not '`C' (WRONG's); +29852 makes it the cell's message on a wrong answer
+ACD.EXE+43666	riddle_right	2	u16	agent		DS:7C66: +0073A sets it past the line of a riddle's '`C' line (CORRECT's); +29852 makes it the cell's message on a right answer
+ACD.EXE+43668	riddle_right_lock	2	u16	agent		DS:7C68: +0073A's first number after '^' (+052BA); +29852 opens each lock whose third byte is its low byte on a right answer
+ACD.EXE+4366A	riddle_wrong_lock	2	u16	agent		DS:7C6A: +0073A's second number after '^' (+052BA); +29852 opens each lock whose third byte is its low byte on a wrong answer
 ACD.EXE+4370D	game_number_text	2	u8[2]	agent:claude-opus-5-5		+15391 sets it to the game number's two decimal digits: 3436h ('64') when the PSP's 64K hold no STA= (+153BC), else from the number (+15418); the image has '00'
 ACD.EXE+437B8	missile_count	2	u16	agent:claude-opus-5-5	0.8	missile_launch + 1; missiles_step - 1 as one is gone or stops, + 1 as it bursts
 ACD.EXE+437BA	spell_input_flags	1	u8	agent:claude-opus-5-5	0.7	spell_begin keeps input_flags' low byte here as a spell waits for its click, spell_wait_end puts it back
@@ -216,6 +222,7 @@ ACD.EXE+46302	pointer_drawn	2	u16	agent	0.8	bit 0: the screen pointer is drawn (
 ACD.EXE+46314	clip_rect	8	u16[4]	agent		the drawing clip, x0 y0 x1 y1: +0A5D1 saves it (DS:BA58) and sets the 3D view's (view_rect) around the view's drawing and move_player, +0A606 restores it; the mouse zones (+285DC) compare mouse_y with its y1
 ACD.EXE+46646	key_queue	111		agent:claude-opus-5-5	0.6	keyboard_interrupt: overflow flag +AC46, write pointer +AC48, end +AC4A, ring +AC4C..+ACAF, count +ACB0, E0 flag +ACB2, last scan code +ACB4 (+071C8..+07273)
 ACD.EXE+466B5	key_down	128	u8[128]	agent:claude-opus-5-5	0.85	keyboard_interrupt writes FF (press) or 00 (release) at +ACB5+scan code (+0728B); the walkthrough's arrows land at +466FD..
+ACD.EXE+467B8	text_row	2	u16	agent		DS:ADB8: the row of the last text line drawn (154, the bar's name, at questriddle's tick 1; 136, the riddle's last line, at tick 13); +29852 puts its editor 10 below it
 ACD.EXE+469F9	move_buttons		u8	agent		bit 0: the movement runs from input this pass; +286D3 sets it to 1 around the key movers, +28F80 accelerates while it is set
 ACD.EXE+46A3C	sine_table	1280	i16[640]	agent		sin(a) at a (0..511, 32767 = 1), cos at a + 128: +0F8E1 steps x by speed * 2 * sine[angle] >> 16; in the load image (not computed), no rounding of sin gives it
 ACD.EXE+471C4	button_flags	1	u8	agent:claude-opus-5-5		button_screen (+17634): bit 0 off as it starts (+17648), on to end it (+31596, the handlers' close); bit 4: its rounds don't wait for the buttons' release (+17727); the sheet keeps it and puts it back (+12644, +1269D)

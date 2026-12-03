@@ -1815,6 +1815,42 @@
       "type": "u16"
     },
     {
+      "field": "level.riddle.text",
+      "offset": 276062,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.riddle.answers",
+      "offset": 276066,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.riddle.wrong",
+      "offset": 276068,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.riddle.right",
+      "offset": 276070,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.riddle.right_lock",
+      "offset": 276072,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.riddle.wrong_lock",
+      "offset": 276074,
+      "size": 2,
+      "type": "u16"
+    },
+    {
       "field": "steps.from",
       "offset": 303522,
       "size": 4,

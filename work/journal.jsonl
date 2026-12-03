@@ -5792,3 +5792,104 @@
 {"t":1796290957,"cmd":"scope","args":["a-16","a-26","a-35","automap","bitten","brk","cast","cell","cure","dart","dungeon","h-11","h-20","h-32","h-47","h-59","heal","healed","hit-11","hit-12","hit-20","hit-22","hit-25","hit-28","hit-30","hit-32","hit-39","hit-40","hit-42","hit-43","hit-47","hit-57","hit-59","hit-6","hit-63","keys","lock","logbook","mainload","pass","pit","pot-a","pot-b","pot-c","rest","saveload","sheet","spellbook","status","strike","t-10","t-19","t-31","t-53","t-8","travel","use","w-3","exit","door","shop","shopout","streets","gate","wild","wildedge","crypt","store","buy","levelup","sell","pile","tavern","roomrest","temple","heal2","journey","journey2","guildin","guild","potion","magic","identify","talk","whereis","rumors","savetown","savewild","vision","questwhere","queststep","questno","questtravel","questitem","questback","questgive","questlab","questpiece","offer","room","jobdone","questpalace","questweb","questheart","questheartgive","questgrove","questgrovepiece","heavy","tooheavy","heavier","drink","tavernrumor","cureall","bless2","potionday","potionmerge","vision2","repair","repairwait","repairback","repairlong","repairgold","repairfull","repairdear","repairedit","steal","stealok","stealaway","sneak","sneakin","haggle","haggle2","haggle3","haggle4","potionhaggle","roomhaggle","sellhaggle","stealcall","stealseen","nodigital","guildsteal","guildstealm","guildcaught","guildspell","guildspellhol","guildspellfull","spellmaker","spellmkname","spellmkdmg","spellmkbuy","spellmkedit","spellmklight","spellmkcost","spellmkfx","spellmkfull","palacejob","palaceoffer","palacelair","palacelast","palaceslay","palacedone","palaceend","palacefull","palacedeliver","palacegoes","palaceguild","palacedelivered","palaceescort","escortleaves","palacerescue","palacefetch","palacecapture","rescuelair","rescuelast","rescued","capturelair","capturelast","capture","rescuedone","capturedone","rumorkept","fetchvisit","escortdone","tavernkept","artifactrumor","artifacttavern","artifactcontact","artifactaccept","artifactpoor","artifactagain","artifactagainpaid","artifactcounter","artifactgiveup","artifactmap","artifactmapdown","artifactmapchest","artifactout","artifactjourney","artifactlabdown","artifactfound","artifactarmour","artifactshield","artifactweapon","artifactlevel","artifactcoffer","artifactkey","artifactring","artifactbreak","questgroveout","questvision4","questcorinth","new","questagamanus","questagamdown"],"ok":true}
 {"t":1796290989,"cmd":"suspects","args":["questagamdown"],"ok":true}
 {"t":1796291030,"cmd":"standalone","ok":true}
+{"t":1796291049,"cmd":"show","args":["ACD.EXE+0073A","--asm"],"ok":true}
+{"t":1796291054,"cmd":"show","args":["ACD.EXE+00628","--asm"],"ok":true}
+{"t":1796291062,"cmd":"show","args":["ACD.EXE+43662"],"ok":true}
+{"t":1796291079,"cmd":"session","args":["add","questriddle","--from","questagamdown","--tick","47","--seconds","1273","--inputs","questriddle.inputs","--description","The riddle before the Temple of Agamanus's vault (roadmap phase 10)"],"ok":true}
+{"t":1796291085,"cmd":"record","args":["questriddle"],"ok":true}
+{"t":1796291088,"cmd":"frame","args":["questriddle","--tick","12","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/riddle-12.png"],"ok":true}
+{"t":1796291088,"cmd":"frame","args":["questriddle","--tick","35","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/riddle-35.png"],"ok":true}
+{"t":1796291095,"cmd":"peek","args":["questriddle","player_position","--tick","4"],"ok":true}
+{"t":1796291096,"cmd":"peek","args":["questriddle","message_timer","--tick","4"],"ok":true}
+{"t":1796291097,"cmd":"peek","args":["questriddle","player_position","--tick","6"],"ok":true}
+{"t":1796291098,"cmd":"peek","args":["questriddle","message_timer","--tick","6"],"ok":true}
+{"t":1796291099,"cmd":"peek","args":["questriddle","player_position","--tick","8"],"ok":true}
+{"t":1796291100,"cmd":"peek","args":["questriddle","message_timer","--tick","8"],"ok":true}
+{"t":1796291101,"cmd":"peek","args":["questriddle","player_position","--tick","10"],"ok":true}
+{"t":1796291102,"cmd":"peek","args":["questriddle","message_timer","--tick","10"],"ok":true}
+{"t":1796291104,"cmd":"peek","args":["questriddle","player_position","--tick","20"],"ok":true}
+{"t":1796291107,"cmd":"peek","args":["questriddle","message_timer","--tick","20"],"ok":true}
+{"t":1796291119,"cmd":"peek","args":["questriddle","level_map_segment","--tick","10"],"ok":true}
+{"t":1796291120,"cmd":"peek","args":["questriddle","@DF73:2758","--tick","10","--len","10"],"ok":true}
+{"t":1796291122,"cmd":"peek","args":["questriddle","@DF73:2858","--tick","10","--len","10"],"ok":true}
+{"t":1796291123,"cmd":"peek","args":["questriddle","@DF73:2958","--tick","10","--len","10"],"ok":true}
+{"t":1796291124,"cmd":"peek","args":["questriddle","@DF73:2A58","--tick","10","--len","10"],"ok":true}
+{"t":1796291125,"cmd":"peek","args":["questriddle","@DF73:2B58","--tick","10","--len","10"],"ok":true}
+{"t":1796291132,"cmd":"peek","args":["questriddle","MEM+E1A86","--tick","10","--len","12"],"ok":true}
+{"t":1796291134,"cmd":"peek","args":["questriddle","MEM+E1F86","--tick","10","--len","12"],"ok":true}
+{"t":1796291135,"cmd":"peek","args":["questriddle","MEM+E2086","--tick","10","--len","12"],"ok":true}
+{"t":1796291136,"cmd":"peek","args":["questriddle","MEM+E2186","--tick","10","--len","12"],"ok":true}
+{"t":1796291153,"cmd":"record","args":["questriddle"],"ok":true}
+{"t":1796291154,"cmd":"peek","args":["questriddle","player_position","--tick","10"],"ok":true}
+{"t":1796291155,"cmd":"peek","args":["questriddle","message_timer","--tick","10"],"ok":true}
+{"t":1796291158,"cmd":"peek","args":["questriddle","player_position","--tick","15"],"ok":true}
+{"t":1796291160,"cmd":"peek","args":["questriddle","message_timer","--tick","15"],"ok":true}
+{"t":1796291162,"cmd":"peek","args":["questriddle","player_position","--tick","20"],"ok":false}
+{"t":1796291165,"cmd":"peek","args":["questriddle","message_timer","--tick","20"],"ok":false}
+{"t":1796291170,"cmd":"frame","args":["questriddle","--tick","16","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/riddle-16.png"],"ok":true}
+{"t":1796291195,"cmd":"record","args":["questriddle"],"ok":true}
+{"t":1796291195,"cmd":"trace","args":["questriddle"],"ok":true}
+{"t":1796291199,"cmd":"frame","args":["questriddle","--tick","22","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/riddle-22.png"],"ok":true}
+{"t":1796291199,"cmd":"frame","args":["questriddle","--tick","41","--screen","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/riddle-41.png"],"ok":true}
+{"t":1796291201,"cmd":"peek","args":["questriddle","player_position","--tick","41"],"ok":true}
+{"t":1796291265,"cmd":"compare","args":["questriddle","--transplant","1"],"ok":false,"session":"questriddle","end":"tick 13: message.timer","sourced":3}
+{"t":1796291279,"cmd":"pass","args":["questriddle","--tick","13","--depth","3"],"ok":true}
+{"t":1796291283,"cmd":"pass","args":["questriddle","--tick","13","--depth","3"],"ok":true}
+{"t":1796291286,"cmd":"pass","args":["questriddle","--tick","13","--depth","2","--lines","600"],"ok":true}
+{"t":1796291291,"cmd":"pass","args":["questriddle","--tick","13","--depth","2","--lines","600"],"ok":true}
+{"t":1796291292,"cmd":"pass","args":["questriddle","--tick","13","--depth","2","--lines","600"],"ok":true}
+{"t":1796291296,"cmd":"pass","args":["questriddle","--tick","13","--in","command_keys","--depth","3","--lines","200"],"ok":true}
+{"t":1796291299,"cmd":"show","args":["ACD.EXE+00550","--asm"],"ok":true}
+{"t":1796291300,"cmd":"pass","args":["questriddle","--tick","13","--in","ACD.EXE+29852","--depth","3","--lines","100"],"ok":true}
+{"t":1796291304,"cmd":"show","args":["ACD.EXE+29852","--asm"],"ok":true}
+{"t":1796291354,"cmd":"show","args":["ACD.EXE+09EE5","--asm"],"ok":true}
+{"t":1796291357,"cmd":"show","args":["text_editor","--asm"],"ok":true,"sourced":1}
+{"t":1796291357,"cmd":"show","args":["ACD.EXE+16140","--asm"],"ok":true}
+{"t":1796291430,"cmd":"show","args":["ACD.EXE+23BCA","--asm"],"ok":true}
+{"t":1796291435,"cmd":"show","args":["ACD.EXE+23C88","--asm"],"ok":true}
+{"t":1796291450,"cmd":"peek","args":["questriddle","ACD.EXE+467B8","--tick","13","--len","2"],"ok":true}
+{"t":1796291451,"cmd":"peek","args":["questriddle","ACD.EXE+48524","--tick","13","--len","4"],"ok":true}
+{"t":1796291453,"cmd":"peek","args":["questriddle","ACD.EXE+480E4","--tick","13","--len","1"],"ok":true}
+{"t":1796291580,"cmd":"peek","args":["questriddle","ACD.EXE+467B8","--tick","1","--len","2"],"ok":true}
+{"t":1796291655,"cmd":"show","args":["ACD.EXE+09C2C","--asm"],"ok":true}
+{"t":1796291658,"cmd":"show","args":["ACD.EXE+09C30","--asm"],"ok":true}
+{"t":1796291666,"cmd":"data","args":["ACD.EXE+4365E","riddle_text","--size","2","--type","u16","--evidence","DS:7C5E: +0073A sets it to where a riddle's question starts in the texts (its second line, as level_text_place); +00550 asks its answer (+29852) when the cell's message is it, then clears it"],"ok":true}
+{"t":1796291666,"cmd":"data","args":["ACD.EXE+43662","riddle_answers","--size","2","--type","u16","--evidence","DS:7C62: +0073A sets it to the riddle's first ':' after its question (repne scasb); +29852 compares the typed answer with each ':' line from there"],"ok":true}
+{"t":1796291666,"cmd":"data","args":["ACD.EXE+43664","riddle_wrong","--size","2","--type","u16","--evidence","DS:7C64: +0073A sets it past the line of a riddle's backquote line not '`C' (WRONG's); +29852 makes it the cell's message on a wrong answer"],"ok":true}
+{"t":1796291666,"cmd":"data","args":["ACD.EXE+43666","riddle_right","--size","2","--type","u16","--evidence","DS:7C66: +0073A sets it past the line of a riddle's '`C' line (CORRECT's); +29852 makes it the cell's message on a right answer"],"ok":true}
+{"t":1796291666,"cmd":"data","args":["ACD.EXE+43668","riddle_right_lock","--size","2","--type","u16","--evidence","DS:7C68: +0073A's first number after '^' (+052BA); +29852 opens each lock whose third byte is its low byte on a right answer"],"ok":true}
+{"t":1796291666,"cmd":"data","args":["ACD.EXE+4366A","riddle_wrong_lock","--size","2","--type","u16","--evidence","DS:7C6A: +0073A's second number after '^' (+052BA); +29852 opens each lock whose third byte is its low byte on a wrong answer"],"ok":true}
+{"t":1796291666,"cmd":"data","args":["ACD.EXE+467B8","text_row","--size","2","--type","u16","--evidence","DS:ADB8: the row of the last text line drawn (154, the bar's name, at questriddle's tick 1; 136, the riddle's last line, at tick 13); +29852 puts its editor 10 below it"],"ok":true}
+{"t":1796291680,"cmd":"quirk","args":["riddle_door_sound_cell_counter","--at","ACD.EXE+2995D","--what","+29852 plays a door's sound as a riddle's answer opens its lock (+29911 for a wrong answer, +2995D for a right one) with CX, which play_sound takes as the sound's cell (DS:126E, its volume by the distance to player_cell), still the locks' loop counter: the sound as if at a cell near the map's corner, at the least volume (20) from most places","--fix","the sound at the player's cell, as a lock opened by a key plays it (+28CCF)"],"ok":true}
+{"t":1796291680,"cmd":"quirk","args":["riddle_right_untaken_without_locks","--at","ACD.EXE+29932","--what","+29852's right answer, in a level without locks (level_lock_count 0), returns at its jcxz before it takes the riddle's text (its entry's cell FFFFh, +2996E): the riddle is asked again each time its cell is entered","--fix","the riddle's text taken all the same"],"ok":true}
+{"t":1796291812,"cmd":"show","args":["ACD.EXE+29852","--asm","--lines","140"],"ok":false}
+{"t":1796291814,"cmd":"show","args":["ACD.EXE+29852","--asm"],"ok":true}
+{"t":1796291824,"cmd":"show","args":["ACD.EXE+09EE5","--asm"],"ok":true}
+{"t":1796291824,"cmd":"show","args":["ACD.EXE+05C86","--asm"],"ok":true}
+{"t":1796291827,"cmd":"show","args":["ACD.EXE+05C8A","--asm"],"ok":true}
+{"t":1796291853,"cmd":"show","args":["ACD.EXE+00550","--asm"],"ok":true}
+{"t":1796291866,"cmd":"peek","args":["questriddle","text_row","--tick","13"],"ok":true}
+{"t":1796291866,"cmd":"show","args":["ACD.EXE+09C2C","--asm"],"ok":true}
+{"t":1796291871,"cmd":"show","args":["ACD.EXE+005B5","--asm"],"ok":true}
+{"t":1796291871,"cmd":"show","args":["ACD.EXE+09C30","--asm"],"ok":true}
+{"t":1796291894,"cmd":"show","args":["ACD.EXE+00605","--asm"],"ok":true}
+{"t":1796292067,"cmd":"compare","args":["questriddle","--transplant","1"],"ok":false}
+{"t":1796292070,"cmd":"record","args":["questriddle"],"ok":true}
+{"t":1796292092,"cmd":"compare","args":["questriddle","--transplant","1"],"ok":false,"session":"questriddle","end":"tick 14: the screen","sourced":3}
+{"t":1796292113,"cmd":"watch","args":["questriddle","text_blink","--tick","14","--ticks","1"],"ok":true}
+{"t":1796292115,"cmd":"peek","args":["questriddle","text_blink","--tick","13"],"ok":true}
+{"t":1796292122,"cmd":"watch","args":["questriddle","text_blink","--tick","13","--ticks","1"],"ok":true}
+{"t":1796292135,"cmd":"watch","args":["questriddle","text_blink","--tick","14","--ticks","1"],"ok":true}
+{"t":1796292140,"cmd":"watch","args":["questriddle","text_blink","--tick","14","--ticks","1","--lines","400"],"ok":true}
+{"t":1796292147,"cmd":"show","args":["ACD.EXE+0A0D9","--asm"],"ok":true}
+{"t":1796292252,"cmd":"compare","args":["questriddle","--transplant","1"],"ok":true,"session":"questriddle","end":"match"}
+{"t":1796292281,"cmd":"compare","args":["questriddle","--transplant","1","--lockstep"],"ok":true,"session":"questriddle","end":"census: 0 things differ"}
+{"t":1796292289,"cmd":"scope","args":["a-16","a-26","a-35","automap","bitten","brk","cast","cell","cure","dart","dungeon","h-11","h-20","h-32","h-47","h-59","heal","healed","hit-11","hit-12","hit-20","hit-22","hit-25","hit-28","hit-30","hit-32","hit-39","hit-40","hit-42","hit-43","hit-47","hit-57","hit-59","hit-6","hit-63","keys","lock","logbook","mainload","pass","pit","pot-a","pot-b","pot-c","rest","saveload","sheet","spellbook","status","strike","t-10","t-19","t-31","t-53","t-8","travel","use","w-3","exit","door","shop","shopout","streets","gate","wild","wildedge","crypt","store","buy","levelup","sell","pile","tavern","roomrest","temple","heal2","journey","journey2","guildin","guild","potion","magic","identify","talk","whereis","rumors","savetown","savewild","vision","questwhere","queststep","questno","questtravel","questitem","questback","questgive","questlab","questpiece","offer","room","jobdone","questpalace","questweb","questheart","questheartgive","questgrove","questgrovepiece","heavy","tooheavy","heavier","drink","tavernrumor","cureall","bless2","potionday","potionmerge","vision2","repair","repairwait","repairback","repairlong","repairgold","repairfull","repairdear","repairedit","steal","stealok","stealaway","sneak","sneakin","haggle","haggle2","haggle3","haggle4","potionhaggle","roomhaggle","sellhaggle","stealcall","stealseen","nodigital","guildsteal","guildstealm","guildcaught","guildspell","guildspellhol","guildspellfull","spellmaker","spellmkname","spellmkdmg","spellmkbuy","spellmkedit","spellmklight","spellmkcost","spellmkfx","spellmkfull","palacejob","palaceoffer","palacelair","palacelast","palaceslay","palacedone","palaceend","palacefull","palacedeliver","palacegoes","palaceguild","palacedelivered","palaceescort","escortleaves","palacerescue","palacefetch","palacecapture","rescuelair","rescuelast","rescued","capturelair","capturelast","capture","rescuedone","capturedone","rumorkept","fetchvisit","escortdone","tavernkept","artifactrumor","artifacttavern","artifactcontact","artifactaccept","artifactpoor","artifactagain","artifactagainpaid","artifactcounter","artifactgiveup","artifactmap","artifactmapdown","artifactmapchest","artifactout","artifactjourney","artifactlabdown","artifactfound","artifactarmour","artifactshield","artifactweapon","artifactlevel","artifactcoffer","artifactkey","artifactring","artifactbreak","questgroveout","questvision4","questcorinth","new","questagamanus","questagamdown","questriddle"],"ok":true}
+{"t":1796292324,"cmd":"suspects","args":["questriddle"],"ok":true}
+{"t":1796292354,"cmd":"suspects","args":["questriddle","--lines","200"],"ok":true}
+{"t":1796292361,"cmd":"standalone","ok":true}
+{"t":1796292368,"cmd":"compare","args":["--help"],"ok":false}
+{"t":1796292434,"cmd":"compare","args":["questriddle","--transplant","1","--fix","riddle_door_sound_cell_counter"],"ok":true}
+{"t":1796292455,"cmd":"show","args":["ACD.EXE+23C88","--asm"],"ok":true}
+{"t":1796292485,"cmd":"show","args":["ACD.EXE+23BCA","--asm"],"ok":true}
+{"t":1796292513,"cmd":"ports","args":["questriddle","--tick","23"],"ok":true}

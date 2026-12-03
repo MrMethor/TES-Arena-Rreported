@@ -1302,6 +1302,24 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   held) matches whole, lockstep too. A level changed clears `message_timer` (`+051B8`'s last step). After a
   transplant the people's pictures' names are DS:1044's as it was (`[[carry]]` `level.people_carried`,
   `Arena::people_carried`): the transplant at the temple's people had drawn them as citizens.
+- A riddle (`riddle.rs`, `texts::riddle_parsed`): a text found that starts with `^` is parsed by `+0073A` into
+  DS:7C5E..7C6A (`level.riddle`, mapped): its two numbers (the right answer's lock key, the wrong one's), the
+  question from its second line (also `level_text_place`), the answers from the first `:` after it, and each line
+  after a `` ` `` (`` `C `` the right reply, another the wrong): the byte before each `` ` `` becomes 0 in the
+  texts' page (`level.text_zeros`: the port's texts are the INF's, so the zeros are kept apart and laid on them,
+  `texts::level_memory`). It shows as a message (kind 4, `+00628`), and while the message showing is the riddle's
+  question the command keys' message step (`+00550`) asks its answer (`+29852`): the text editor 10 rows below the
+  question's last line (`text_row`, DS:ADB8, which the port works out: `texts::message_last_row`), at x 32h, 1Ah
+  characters; the pass stops in its waits (`Modal::Riddle`, the sync `key` hit only when an input changed, so a
+  tick is many polls: `riddle_poll` as the tavern's) and goes on after it (`Rest::after_message`). Each `:` line is
+  compared with the text, case aside (`+09C2C`); right: the message the right reply, the locks of its key opened
+  (the map word | 200h, the door's sound, the lock FFFFh) and the text's entry taken; wrong: the wrong reply and
+  its key's locks. A level without locks takes no right answer's text (quirk `riddle_right_untaken_without_locks`),
+  and the door's sound plays at the locks' loop counter for a cell (quirk `riddle_door_sound_cell_counter`): its
+  switch changes only the sound's volume, which the driver sets in the SB Pro mixer (ports 224h/225h, `+62946`)
+  and the comparison doesn't see (D108 compares a sample's start), so no session shows it yet. Session
+  `questriddle` (from `questagamdown`'s tick 47: by an edit before the riddle's cell, Up held into it, "sun" typed,
+  the vault's door opened) matches whole, lockstep too.
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

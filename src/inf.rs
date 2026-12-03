@@ -201,6 +201,8 @@ impl Arena {
                 .for_each(|h| *h = ((u32::from(*h) * 0xC0) >> 8) as u16);
         }
         level.box_heights = heights;
+        // +0EE13: the texts read into their page again, without a riddle's zeros (`+0073A`).
+        level.text_zeros = Some(Vec::new());
         // DS:CB5C, the noon light, is set only by a `*CEILING` line (+0EF7A): an INF without one keeps the last
         // level's (quirk `noon_light_kept_past_its_level`); fixed, it is cleared first.
         if !rrc_runtime::keeps("noon_light_kept_past_its_level") {

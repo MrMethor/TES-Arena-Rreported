@@ -65,6 +65,7 @@ mod random;
 mod regions;
 mod repair;
 mod rest;
+mod riddle;
 mod ruler;
 mod saves;
 mod saving;
@@ -257,6 +258,9 @@ struct Arena {
     /// Whether this pass showed the cell's message (command_keys' +00550): the scene's, unmapped.
     #[serde(default)]
     message_shown: bool,
+    /// A riddle's answer's editor running (`+29852`'s `+09EE5`).
+    #[serde(default)]
+    riddle_editor: Option<editor::Running>,
     /// Whether this pass showed the game menu (the hotkeys' Esc): the scene's, unmapped (serialized all the
     /// same: a fed field rebuilds the state from its serialization each tick).
     #[serde(default)]
@@ -623,6 +627,8 @@ enum Modal {
     Ruler,
     /// The world map (`world_map`, ACD.EXE+26F70) and a province's map in it: their loops' wait (`region_wait`).
     WorldMap,
+    /// A riddle's answer (`+29852`, from `+00550` in the command keys): its text editor's waits.
+    Riddle,
 }
 
 /// The world's pass where a screen stopped it, for the rest of it when the screen closes: the cells as its
@@ -643,6 +649,9 @@ struct Rest {
     /// Where `input_frame` stopped for it.
     #[serde(default)]
     paused: Option<movement::Paused>,
+    /// The screen was a riddle's editor, in `+00550`: the command keys go on after the message.
+    #[serde(default)]
+    after_message: bool,
     /// The step's further walks into the way out (`Walker::leaves_after`), each the world map again, where `collide` put
     /// the player after them, and the place they are of (a journey on a map leaves it).
     #[serde(default)]
@@ -1144,6 +1153,13 @@ struct Level {
     /// Whether `people_pictures` is the port's own: set or cleared by the port since a transplant.
     #[serde(default)]
     people_own: bool,
+    /// The riddle `+0073A` parsed last (`riddle_text` to `riddle_wrong_lock`, DS:7C5E to DS:7C6A).
+    #[serde(default)]
+    riddle: texts::Riddle,
+    /// The texts' bytes `+0073A` made 0 (offsets in them, each before a riddle's `` ` ``), until the texts are read
+    /// again; none known after a transplant (`texts::level_zeros`).
+    #[serde(default)]
+    text_zeros: Option<Vec<u16>>,
     /// DS:1044 as a transplant found it (`[[carry]]` `level.people_carried`): the names `+26C83` left there for
     /// `+01AF9`, unless something has written the shared buffer since.
     #[serde(default)]
@@ -2437,6 +2453,26 @@ impl Arena {
         if self.message_shown && self.player.cell != self.message.cell {
             self.message.timer -= 1;
         }
+        // +0058D: the message a riddle's question (`riddle_text`): its answer asked after it (`+29852`), the pass
+        // stopping in the editor's wait, and going on after it (`riddle_answered`).
+        if self.message_shown && self.message.text == self.level.riddle.text {
+            self.riddle_asked(tick);
+            if self.riddle_poll(tick, true) {
+                self.after_message(tick, drawn_map, drawn_floor);
+                return;
+            }
+            self.status_shown = None;
+            self.menu_shown = false;
+            self.modal = Modal::Riddle;
+            self.rest = Some(Rest { map: drawn_map, floor: drawn_floor, after_message: true, ..Rest::default() });
+            return;
+        }
+        self.after_message(tick, drawn_map, drawn_floor);
+    }
+
+    /// command_keys after the cell's message (`+00550`): the status line, the crime's count, the hotkeys and the
+    /// screens they open, then the rest of the pass.
+    fn after_message(&mut self, tick: &Tick, drawn_map: Option<Vec<u16>>, drawn_floor: Option<Vec<u16>>) {
         // The status line's text (ACD.EXE+00511): drawn while its timer runs (the presentation's), counted down.
         self.status_shown = (self.status.timer != 0).then_some(self.status.text);
         if self.status.timer != 0 {
@@ -2498,6 +2534,7 @@ impl Arena {
                 after_exit: false,
                 paused: None,
                 leaves: None,
+                after_message: false,
             });
             return;
         }
@@ -2633,6 +2670,7 @@ impl Arena {
             Modal::Ruler => self.ruler_tick(tick),
             Modal::WorldMap => self.world_map_tick(tick),
             Modal::LevelUp => self.level_up_tick(tick),
+            Modal::Riddle => self.riddle_tick(tick),
             Modal::World => {
                 unported(
                     "a wait in a screen the port didn't open (a transplant at a screen's tick)",
@@ -2702,6 +2740,8 @@ impl Arena {
             } else if rest.after_pick {
                 self.picked_closed = true;
                 self.after_pick(tick, rest.map, rest.floor);
+            } else if rest.after_message {
+                self.after_message(tick, rest.map, rest.floor);
             } else {
                 self.rest_of_pass(tick, rest.map, rest.floor);
             }
@@ -2875,6 +2915,7 @@ impl Arena {
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",
             (Stage::Game, Modal::Dropping) => "choice_wait",
+            (Stage::Game, Modal::Riddle) => self.riddle_editor.as_ref().map_or("key", |r| r.wait.sync()),
         }
     }
 
@@ -3146,6 +3187,7 @@ impl Arena {
                     after_exit: false,
                     paused: None,
                     leaves: None,
+                    after_message: false,
                 });
                 return;
             }
@@ -3183,6 +3225,7 @@ impl Arena {
                     after_exit: false,
                     paused: None,
                     leaves: None,
+                    after_message: false,
                 });
                 return;
             }
@@ -3199,6 +3242,7 @@ impl Arena {
                     after_exit: false,
                     paused: None,
                     leaves: None,
+                    after_message: false,
                 });
                 return;
             }
@@ -3213,6 +3257,7 @@ impl Arena {
                     after_exit: false,
                     paused: None,
                     leaves: None,
+                    after_message: false,
                 });
                 return;
             }
@@ -3254,6 +3299,7 @@ impl Arena {
                 after_exit: false,
                 paused: None,
                 leaves: None,
+                after_message: false,
             });
             return;
         }
@@ -5020,7 +5066,7 @@ impl Screen {
             .get_or_insert_with(interface::KeyPictures::load)
             .draw(&mut self.buffer, scene.keys);
         if let Some(m) = scene.message {
-            let texts = texts::memory(level.inf_key());
+            let texts = texts::level_memory(level);
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
             let top = rect(3).wrapping_sub(m.height);
             interface::message(
@@ -5972,6 +6018,7 @@ fn stops_in_screen(modal: Modal) -> bool {
             | Modal::Automap
             | Modal::LevelUp
             | Modal::Loot
+            | Modal::Riddle
     )
 }
 

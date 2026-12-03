@@ -602,6 +602,10 @@ at = "sine_table"
 note = "static: the port reads it from the program (rrc_runtime::original)"
 
 [[ignore]]
+at = "text_row"
+note = "the row the text drawer's last line went to (+05368), the presentation's; +29852 puts a riddle's editor 10 below it, which the port works out from the question's lines (texts::message_last_row)"
+
+[[ignore]]
 at = "flat_pictures"
 note = "the flats' pictures' places in EMS, and the renderer's scratch for a creature's (D0B4): the presentation reads the pictures by name"
 
@@ -957,6 +961,32 @@ at = "level_text_place"
 [[map]]
 field = "level.text_entry"
 at = "cell_text_entry"
+
+# The riddle `+0073A` parsed last (DS:7C5E to DS:7C6A): its question, answers and replies as offsets in the texts'
+# page, and the keys of the locks each answer opens (`riddle.rs`).
+[[map]]
+field = "level.riddle.text"
+at = "riddle_text"
+
+[[map]]
+field = "level.riddle.answers"
+at = "riddle_answers"
+
+[[map]]
+field = "level.riddle.wrong"
+at = "riddle_wrong"
+
+[[map]]
+field = "level.riddle.right"
+at = "riddle_right"
+
+[[map]]
+field = "level.riddle.right_lock"
+at = "riddle_right_lock"
+
+[[map]]
+field = "level.riddle.wrong_lock"
+at = "riddle_wrong_lock"
 
 # The walk's steps (ACD.EXE+0FCF6), whose sounds the presentation makes.
 [[map]]
