@@ -817,6 +817,12 @@
       "type": "actor[23]"
     },
     {
+      "field": "level.map_segment",
+      "offset": 299526,
+      "size": 2,
+      "type": "u16"
+    },
+    {
       "field": "random.seed",
       "offset": 281590,
       "size": 4,
