@@ -199,6 +199,12 @@ fn light_file(fog: bool) -> String {
     name(program().bytes(if fog { FOG_TABLES } else { LIGHT_TABLES }, 13))
 }
 
+/// Whether the light tables' buffer as given (`light_tables_buffer`) holds fog.lgt's tables rather than normal.lgt's.
+pub fn fog_tables_held(buffer: &[u8]) -> bool {
+    let fog = game_file(&light_file(true)).unwrap_or_default();
+    !fog.is_empty() && buffer.get(..fog.len()) == Some(&fog[..])
+}
+
 /// The light tables the flats are drawn through (DS:CCC2's block, `+0AAA2`): NORMAL.LGT's 13, then a 14th
 /// and a 15th each of 16 zeros and `dark` (DS:C3C6).
 pub fn sprite_lights(dark: u8, fog: bool) -> Vec<u8> {

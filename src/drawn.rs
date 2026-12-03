@@ -203,6 +203,12 @@ pub enum Drawn {
     SkyColours { file: Option<String>, at: u16 },
     /// One of the palette's colours set (`+09B52` with CX 1).
     Colour { index: u8, rgb: [u8; 3] },
+    /// The light tables' buffer (3AAC:0240, `light_tables_buffer`) read: normal.lgt (DS:1A6D) by a level's defaults
+    /// (`+00B89`) or the fog cleared (`+234CA`), fog.lgt (DS:1A78) by the fog put on (`+23576`); the light tables'
+    /// block and the textures' pages are made from it (`+0AAA2`, `read_inf`'s `+0B174`) until the next read.
+    LightTables {
+        fog: bool,
+    },
     /// A blended creature placed (`+25DCE`): the light tables' block's 15th and 16th tables (DS:CCC2's E00h and
     /// F00h) filled with DS:0F74 and DS:0F75, which its pixels of value 14 and 15 draw whatever is under them.
     BlendColours(u8, u8),

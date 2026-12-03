@@ -295,6 +295,7 @@ impl Arena {
     /// `player_state` | 800h, `world_flags` & 7FFBh, `world_flags2` & FDFFh, `dark_colours` 70h, DS:CB84 0 (the
     /// INF none yet), `music_level` FFh, DS:430E 0; then `+00AA9`.
     pub(crate) fn level_defaults(&mut self, tick: &Tick) {
+        self.drawn.push(crate::drawn::Drawn::LightTables { fog: false });
         self.player.state |= 0x800;
         self.flags.world &= 0x7FFB;
         self.flags.world2 &= 0xFDFF;

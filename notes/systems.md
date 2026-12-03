@@ -1285,6 +1285,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   appended to LOG.NN), 0F79 and 0F78 1, +1 told, the favour's dungeon marked; N: +2 told, asked again later with +3.
   Taken and not failed, nothing (a keeper) or "I have nothing further..." (DS:80C9); failed, +5; the item brought,
   the piece's dungeon marked, +4 told, the logbook's 20Dh + the pieces.
+- The fourth piece's step (2026-12-03): Corinth's mages' guild (DS:80F4's fourth, DS:8223's 7). Session
+  `questcorinth` (from `questvision4`'s end: the way out of Elden Grove, Elsweyr's region (165, 135) and Corinth
+  (144, 113) on the maps, Travel; by edits under the guild's sign (73, 34) facing its door (73, 33), a click; by edits
+  two cells from its keeper (11, 11), a click: the favour asked (535h), Y) matches whole. Corinth's INF (tcs.inf) has
+  no `*CEILING`, so the noon light stays Elden Grove's (quirk `noon_light_kept_past_its_level`, shown by it).
 - Session `queststep` (from `guildin`'s end: the quest open by edits, one piece found, the village named
   Winterhold, the keeper clicked, Y) matches; `questno` (N, asked again by the set-up) shows `quest_step_run_twice_at_keeper`.
 - Its boxes (2026-11-26; `questno` matches whole in every frame and picture): `+1730C` centres a box in the clip,

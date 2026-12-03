@@ -590,9 +590,14 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   ported).
 - The fog's light (camera light 280h, levels 14, 13, 14) is set in the floor's half, before the walls are drawn:
   the view's light is taken after the sky task. With the fog put on `+23576` reads fog.lgt into the light tables'
-  buffer and remakes the flats' block (`+0AAA2`); the walls are drawn through fog.lgt's tables then too (the port's
-  pages by `fog_tables`; an earlier note here had them keep normal.lgt's, which put every fogged wall one level off),
-  until the fog clears (`+234CA` reads normal.lgt again). A level's first pass fogged by its own sky task draws with
+  buffer and remakes the flats' block (`+0AAA2`, which copies the block's tables into the textures' pages too: DS:C8F1
+  of them from DS:C8F0's); the walls are drawn through fog.lgt's tables then too, until normal.lgt is read again: the
+  fog cleared (`+234CA`, the stairs' `+051B8` too, after the view), a level's defaults (`+00B89`), the places' round
+  (`+00D44`). The tables follow the buffer (`light_tables_buffer`, 3AAC:0240), not the flags: a noon light kept from
+  the last level (quirk `noon_light_kept_past_its_level`) has its 80h with the buffer normal.lgt's, as Corinth's after
+  Elden Grove (questcorinth's tick 19). The port: `Drawn::LightTables` at each read, the presentation's `light_fog`
+  (given from the buffer at a transplant), the reads before the view's floor half and before its walls
+  (`Arena::view_drawn`) taken for each. A level's first pass fogged by its own sky task draws with
   the fog's light and dark colours, and with the flags the task left (`world_flags` & 7FFFh, `world_flags2` | 20h):
   the town by day's 8000h is cleared before the floor's cells and the walls, so they are lit and a far column is the
   dark colour 64h (exit's tick 14, the town after the start dungeon: the port had drawn its walls unlit).

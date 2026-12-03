@@ -1,0 +1,68 @@
+description = "From Elden Grove to Corinth by the world map, the main quest's fourth step (roadmap phase 10)"
+inputs = "questcorinth.inputs"
+seconds = 1205.0
+
+[from]
+session = "questvision4"
+tick = 61
+cycle = 9085208070
+
+[trace]
+hash = "98df3162545dd173377cd97a61125314e095ef486e62999026c777f92006f1af"
+run = "c95f4d8932e5136937fadc3b7e668306de9514a70020d432a1a4a8f2cea0ce9d"
+ticks = 91
+clockwork = "0.1.0"
+memory = "e3b37e208e67d75b17d1d8ea4ee324e3eebf69aff67bcb72256b99cbf268a750"
+identity = "d4a748429d0fe69dc359b81bc2437f62e614a1510ddf279dcefa53bdfc30aefe"
+
+[[edit]]
+tick = 19
+at = "player_position"
+note = "a scenario: under the mages' guild's sign (73, 34), before its door (73, 33)"
+
+[edit.value]
+x = 9408
+y = 4416
+z = 60
+
+[[edit]]
+tick = 19
+at = "moved_position"
+note = "a scenario: under the mages' guild's sign (73, 34), before its door (73, 33)"
+
+[edit.value]
+x = 9408
+y = 4416
+z = 60
+
+[[edit]]
+tick = 19
+at = "player_angle"
+note = "a scenario: facing the guild's door, -y"
+value = 256
+
+[[edit]]
+tick = 50
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 50
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 50
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

@@ -399,6 +399,11 @@ struct Arena {
     /// presentation's, unmapped: `planes::Planes::fog`).
     #[serde(default)]
     view_fog: Option<(bool, u8)>,
+    /// How many of the pass's records (`drawn`) were made as the view's floor half began (after the sky's task) and
+    /// as its walls did (after a noon light's): the light tables' reads before each are the ones it is drawn with
+    /// (the stairs' read after the view, `+234CA`, is the next pass's). None, the pass drew no view.
+    #[serde(default)]
+    view_drawn: Option<(usize, usize)>,
     /// With a noon light, DS:C3C7 as `+0A33E`'s sky task left it (its fog put on the level's first pass): the colour
     /// it fills the rows above the horizon with (`planes::Planes::fogged_rows`; the presentation's, unmapped).
     #[serde(default)]
@@ -1234,6 +1239,7 @@ impl Arena {
         self.view_fog = Some((before, task));
         self.view_world = Some(self.flags.world);
         self.view_dither = Some(self.town.sky_dither);
+        let floor_at = self.drawn.len();
         // +0A337: with a noon light (the INF's *CEILING), DS:CD1A's task again after the floor's half, indoors too
         // (`+23441`: fogged), and no ceiling's half.
         self.view_noon = None;
@@ -1244,6 +1250,7 @@ impl Arena {
             self.view_noon = self.sight.dark.get(1).copied();
             self.noon_before = Some(before);
         }
+        self.view_drawn = Some((floor_at, self.drawn.len()));
         // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
         self.view_near_lights = Some((self.sight.near_light_count, self.sight.near_lights.clone()));
@@ -1878,6 +1885,7 @@ impl Arena {
             self.gates.ticked(tick.sync, &sources, tick.inputs);
         }
         self.drawn.clear();
+        self.view_drawn = None;
         self.flakes.clear();
         self.waited = 0;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
@@ -3419,6 +3427,8 @@ struct Scene<'a> {
     view_near_lights: Option<(u16, Vec<u16>)>,
     /// The fog as the view's floor half began and whether the sky's task filled it.
     view_fog: Option<(bool, u8)>,
+    /// The pass's records before the view's floor half and before its walls (`Arena::view_drawn`).
+    view_drawn: Option<(usize, usize)>,
     /// With a noon light, the colour `+0A33E`'s sky task fills the rows above the horizon with.
     view_noon: Option<u8>,
     /// With a noon light, the sight its floor's half is drawn with and whether the pass put the fog on
@@ -3520,8 +3530,12 @@ struct Scene<'a> {
     /// The sky's colours' file read last (its name's DS offset: 0 or FFFFh none) and its step (DS:3C8B): DS:43C0's
     /// block, which a star's test reads.
     sky_file: (u16, u16),
-    /// The fog put on read FOG.LGT (DS:0F81 or the INF's noon light | 80h, `+23576`).
+    /// The light tables are fog.lgt's: as the flags say (DS:0F81 or the INF's noon light | 80h, `+23576`) at a
+    /// transplant from a start folder without the buffer; else the presentation's, by the reads (`Drawn::LightTables`).
     fog_tables: bool,
+    /// The presentation's: the light tables are fog.lgt's as the view's floor half began, and as its walls did.
+    floor_fog: bool,
+    walls_fog: bool,
     /// What the view's walks began with (the last pass's last side).
     side_start: view::Side,
     /// The cell's message, when the pass showed it.
@@ -3853,6 +3867,7 @@ impl rrc_runtime::present::Shows for Arena {
             view_light: self.view_light.clone(),
             view_near_lights: self.view_near_lights.clone(),
             view_fog: self.view_fog,
+            view_drawn: self.view_drawn,
             view_noon: self.view_noon,
             noon_before: self.noon_before.as_ref().map(|(s, put)| (s, *put)),
             walls_lit: None,
@@ -3903,6 +3918,8 @@ impl rrc_runtime::present::Shows for Arena {
             sky_file: (self.town.sky_file, self.town.sky_step),
             fog_tables: self.town.fog & 0x80 != 0
                 || self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).noon_light & 0x80 != 0,
+            floor_fog: false,
+            walls_fog: false,
             side_start: self.side_start,
             message: self.message_shown.then_some(&self.message),
             status: self.status_shown,
@@ -4106,8 +4123,12 @@ struct Screen {
     text_colour: Option<u8>,
     /// The level's textures, and the MIF they are for.
     textures: Option<(Vec<u8>, textures::Textures)>,
-    /// A noon-light level's textures as its first pass's walls are drawn (`Scene::walls_lit`): FOG.LGT's.
+    /// A noon-light level's textures as its first pass's walls are drawn (`Scene::walls_lit`): as the light tables'
+    /// buffer holds after the pass's reads.
     walls_textures: Option<(Vec<u8>, textures::Textures)>,
+    /// Whether the light tables' buffer holds fog.lgt (`Drawn::LightTables`), so the block and the pages made from
+    /// it: as the last pass left it, given at a transplant (`light_tables`); none, taken from the scene's flags.
+    light_fog: Option<bool>,
     /// The camera the next pass draws from: the scene's as it begins; and the liquid seen then.
     camera: Option<view::Camera>,
     liquid: u8,
@@ -4269,6 +4290,8 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.sky_block = bytes(&own["sky_block"]);
         // Null while DS:CCC2 is (before a level's load allocates the block).
         self.light_block_last = bytes(&own["light_block_last"]);
+        // The light tables' buffer: fog.lgt's or not (null, a start folder from before it was given: the flags').
+        self.light_fog = bytes(&own["light_tables"]).map(|b| textures::fog_tables_held(&b));
         self.light_block_blend = None;
         // Null where the original's EMS isn't the horizon's (a start folder from before it was given, or another
         // context than the one the item names).
@@ -4324,6 +4347,19 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
         self.pending.clear();
         let mut rest = scene.clone();
+        // The light tables' buffer's file after the pass's reads before a point of it (`Drawn::LightTables`): the
+        // view's floor half and walls are drawn through it as they began, the next pass from its end.
+        let start = self.light_fog.unwrap_or(scene.fog_tables);
+        let fog_at = |n: usize| {
+            scene.drawn.iter().take(n).fold(start, |fog, d| match d {
+                drawn::Drawn::LightTables { fog } => *fog,
+                _ => fog,
+            })
+        };
+        let end = fog_at(scene.drawn.len());
+        let (floor, walls) = scene.view_drawn.map_or((end, end), |(f, w)| (fog_at(f), fog_at(w)));
+        self.light_fog = Some(end);
+        (rest.fog_tables, rest.floor_fog, rest.walls_fog) = (walls, floor, walls);
         // A cinematic played in a world pass's command keys (the vision, from the rest's pass): after the view the pass
         // drew, what it drew around it with the pass's own (`draw_pass`).
         self.shown_in_pass = pass == "play" && scene.stage == Stage::Game && self.in_world && scene.cinematic.is_some();
@@ -4356,7 +4392,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             let mut floor = scene.clone();
             floor.walls_lit = Some((scene.sight, scene.view_light.clone()));
             if fog_put {
-                floor.fog_tables = false;
+                floor.fog_tables = scene.floor_fog;
             }
             floor.sight = before;
             (floor.view_light, floor.view_near_lights) = (None, None);
@@ -4463,7 +4499,7 @@ impl Screen {
                     // load left the tables (NORMAL.LGT), the walls and flats as the fog did.
                     if scene.view_noon.is_some() {
                         first.walls_lit = Some((scene.sight, scene.view_light.clone()));
-                        first.fog_tables = false;
+                        first.fog_tables = scene.floor_fog;
                     }
                     // With the near lights its pass lists before the view (+0A303's +0E12E), as the view drew: the
                     // view's start is before them.
@@ -4556,11 +4592,13 @@ impl Screen {
         }
         if let Some((sight, _)) = scene.walls_lit {
             let dark = sight.dark.first().copied().unwrap_or(0);
+            // The walls after the reads before them (the floor's half may be drawn with the tables before those).
+            let fog = scene.walls_fog;
             let mut key = level.inf_key().to_vec();
-            key.extend([1, dark]);
+            key.extend([u8::from(fog), dark]);
             if self.walls_textures.as_ref().is_none_or(|(k, _)| *k != key) {
                 let inf = texts::level_inf(level.inf_key());
-                self.walls_textures = Some((key, textures::pages(&inf, dark, true)));
+                self.walls_textures = Some((key, textures::pages(&inf, dark, fog)));
             }
         }
         // The light tables' block's tables past the LGT's: a blended creature's placing fills the 15th and 16th
@@ -5678,8 +5716,8 @@ impl Screen {
                     ),
                 }
             }
-            // Taken before the view is drawn (`light_block_blend`).
-            Drawn::BlendColours(..) => {}
+            // Taken before the view is drawn (`light_block_blend`, `light_fog`).
+            Drawn::BlendColours(..) | Drawn::LightTables { .. } => {}
             Drawn::Colour { index, rgb } => {
                 let at = usize::from(*index) * 3;
                 if let Some(to) = frame.palette.get_mut(at..at + 3) {

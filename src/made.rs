@@ -155,6 +155,7 @@ impl Arena {
     /// tasks (`+00B15`, or with `player_state` & 80h `+00B4F`: DS:CD32 the made level's, `+02957`; DS:CD4E the
     /// leaving), DS:CB84 rd1.inf, the music's level none, DS:430E 0; enter_level with DS:1385's `#`.
     fn enter_made_level(&mut self, tick: &Tick) {
+        self.drawn.push(crate::drawn::Drawn::LightTables { fog: false });
         self.town.fog = 0;
         self.player.state |= 0x800;
         self.flags.world &= 0x7FFB;

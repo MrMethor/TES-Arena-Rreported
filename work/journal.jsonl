@@ -5588,3 +5588,114 @@
 {"t":1796251021,"cmd":"compare","args":["roomrest","--transplant","1"],"ok":true,"session":"roomrest","end":"match"}
 {"t":1796251028,"cmd":"compare","args":["questvision4","--transplant","1","--lockstep"],"ok":true,"session":"questvision4","end":"census: 0 things differ"}
 {"t":1796251101,"cmd":"suspects","args":["questvision4"],"ok":true}
+{"t":1796251142,"cmd":"show","args":["ACD.EXE+3BA00"],"ok":true}
+{"t":1796251145,"cmd":"show","args":["ACD.EXE+43C23","--bytes","8"],"ok":true}
+{"t":1796251145,"cmd":"show","args":["ACD.EXE+43C2B","--texts","3"],"ok":true}
+{"t":1796251145,"cmd":"show","args":["ACD.EXE+43AEC","--bytes","8"],"ok":true}
+{"t":1796251225,"cmd":"show","args":["ACD.EXE+425B6","--texts","9"],"ok":true}
+{"t":1796251227,"cmd":"asset","args":["ELSWEYR.IMG","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/elsweyr.png"],"ok":false}
+{"t":1796251230,"cmd":"asset","args":["GLOBAL.BSA/ELSWEYR.IMG","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/elsweyr.png"],"ok":true}
+{"t":1796251288,"cmd":"session","args":["add","questcorinth","--from","questvision4","--tick","61","--seconds","1164","--inputs","questcorinth.inputs","--description","From Elden Grove to Corinth by the world map, the main quest's fourth step (roadmap phase 10)"],"ok":true}
+{"t":1796251299,"cmd":"record","args":["questcorinth"],"ok":true}
+{"t":1796251304,"cmd":"peek","args":["questcorinth","location_name","--tick","19"],"ok":true}
+{"t":1796251304,"cmd":"peek","args":["questcorinth","location_province","--tick","19"],"ok":true}
+{"t":1796251304,"cmd":"peek","args":["questcorinth","location_kind","--tick","19"],"ok":true}
+{"t":1796251305,"cmd":"peek","args":["questcorinth","player_position","--tick","19"],"ok":true}
+{"t":1796251305,"cmd":"peek","args":["questcorinth","special_walls","--tick","19"],"ok":true}
+{"t":1796251313,"cmd":"peek","args":["questcorinth","--tick","19","MEM+6D5E0","--len","32768"],"ok":true}
+{"t":1796251359,"cmd":"peek","args":["questcorinth","time_of_day","--tick","19"],"ok":true}
+{"t":1796251359,"cmd":"peek","args":["questcorinth","game_minutes","--tick","19"],"ok":true}
+{"t":1796251360,"cmd":"peek","args":["questcorinth","player_angle","--tick","19"],"ok":true}
+{"t":1796251387,"cmd":"record","args":["questcorinth"],"ok":true}
+{"t":1796251390,"cmd":"record","args":["questcorinth"],"ok":true}
+{"t":1796251392,"cmd":"peek","args":["questcorinth","location_kind","--tick","50"],"ok":true}
+{"t":1796251394,"cmd":"peek","args":["questcorinth","building_kind","--tick","50"],"ok":true}
+{"t":1796251395,"cmd":"peek","args":["questcorinth","player_position","--tick","50"],"ok":true}
+{"t":1796251397,"cmd":"peek","args":["questcorinth","player_angle","--tick","50"],"ok":true}
+{"t":1796251408,"cmd":"peek","args":["questcorinth","--tick","50","MEM+73DF0","--len","32768"],"ok":true}
+{"t":1796251441,"cmd":"record","args":["questcorinth"],"ok":true}
+{"t":1796251444,"cmd":"peek","args":["questcorinth","main_quest","--tick","91"],"ok":false}
+{"t":1796251445,"cmd":"peek","args":["questcorinth","location_kind","--tick","91"],"ok":true}
+{"t":1796251448,"cmd":"peek","args":["questcorinth","ACD.EXE+3C976","--len","10","--tick","91"],"ok":true}
+{"t":1796251449,"cmd":"peek","args":["questcorinth","ACD.EXE+3C976","--len","10","--tick","50"],"ok":true}
+{"t":1796251497,"cmd":"compare","args":["questcorinth","--transplant","1"],"ok":false,"session":"questcorinth","end":"tick 19: the screen"}
+{"t":1796251543,"cmd":"compare","args":["questcorinth","--transplant","1"],"ok":false,"session":"questcorinth","end":"tick 19: the screen"}
+{"t":1796251601,"cmd":"watch","args":["questcorinth","player_position","--tick","19","--ticks","1"],"ok":true}
+{"t":1796251650,"cmd":"compare","args":["questcorinth","--transplant","20"],"ok":false,"session":"questcorinth","end":"tick 21: the screen"}
+{"t":1796251663,"cmd":"peek","args":["questcorinth","place_weather","--tick","21"],"ok":true}
+{"t":1796251664,"cmd":"peek","args":["questcorinth","place_fog","--tick","21"],"ok":true}
+{"t":1796251664,"cmd":"peek","args":["questcorinth","place_fog_again","--tick","21"],"ok":true}
+{"t":1796251664,"cmd":"peek","args":["questcorinth","light_step","--tick","21"],"ok":true}
+{"t":1796251664,"cmd":"peek","args":["questcorinth","weather","--tick","21"],"ok":true}
+{"t":1796251665,"cmd":"peek","args":["questcorinth","light_levels","--tick","21"],"ok":true}
+{"t":1796251665,"cmd":"peek","args":["questcorinth","dark_colours","--tick","21"],"ok":true}
+{"t":1796251665,"cmd":"peek","args":["questcorinth","noon_light","--tick","21"],"ok":true}
+{"t":1796251666,"cmd":"peek","args":["questcorinth","world_flags","--tick","21"],"ok":true}
+{"t":1796251666,"cmd":"peek","args":["questcorinth","world_flags2","--tick","21"],"ok":true}
+{"t":1796251678,"cmd":"watch","args":["questcorinth","ACD.EXE+54224","--len","1","--tick","21","--ticks","1","--chain","4"],"ok":true}
+{"t":1796251683,"cmd":"show","args":["ACD.EXE+0B835","--asm"],"ok":true}
+{"t":1796251685,"cmd":"show","args":["ACD.EXE+0B835","--asm"],"ok":true}
+{"t":1796251715,"cmd":"peek","args":["questcorinth","--tick","21","3AAC:0240","--len","512"],"ok":true}
+{"t":1796251732,"cmd":"peek","args":["questcorinth","--tick","21","ACD.EXE+44A30"],"ok":true}
+{"t":1796288051,"cmd":"peek","args":["questcorinth","--tick","21","@E000:F000","--len","256"],"ok":true}
+{"t":1796288052,"cmd":"peek","args":["questcorinth","--tick","21","@E000:F100","--len","64"],"ok":true}
+{"t":1796288080,"cmd":"show","args":["ACD.EXE+0B174","--asm"],"ok":true}
+{"t":1796288080,"cmd":"show","args":["ACD.EXE+23576","--asm"],"ok":true}
+{"t":1796288086,"cmd":"show","args":["ACD.EXE+0AAA2","--asm"],"ok":true}
+{"t":1796288096,"cmd":"peek","args":["questcorinth","--tick","18","ACD.EXE+482F0","--len","2"],"ok":true}
+{"t":1796288096,"cmd":"peek","args":["questcorinth","--tick","19","ACD.EXE+482F0","--len","2"],"ok":true}
+{"t":1796288097,"cmd":"peek","args":["questcorinth","--tick","21","ACD.EXE+482F0","--len","2"],"ok":true}
+{"t":1796288125,"cmd":"watch","args":["questcorinth","noon_light","--tick","19","--ticks","1"],"ok":true}
+{"t":1796288125,"cmd":"peek","args":["questcorinth","level_inf_name","--tick","19"],"ok":false}
+{"t":1796288128,"cmd":"peek","args":["questcorinth","inf_name","--tick","10"],"ok":true}
+{"t":1796288128,"cmd":"peek","args":["questcorinth","noon_light","--tick","10"],"ok":true}
+{"t":1796288131,"cmd":"peek","args":["questcorinth","inf_name","--tick","18"],"ok":true}
+{"t":1796288133,"cmd":"peek","args":["questcorinth","noon_light","--tick","18"],"ok":true}
+{"t":1796288134,"cmd":"peek","args":["questcorinth","inf_name","--tick","19"],"ok":true}
+{"t":1796288134,"cmd":"peek","args":["questcorinth","noon_light","--tick","19"],"ok":true}
+{"t":1796288141,"cmd":"sources","args":["fog"],"ok":true}
+{"t":1796288145,"cmd":"asset","args":["GLOBAL.BSA/TCS.INF","--lines","60"],"ok":true}
+{"t":1796288145,"cmd":"asset","args":["GLOBAL.BSA/ELDEN1.INF","--lines","80"],"ok":true}
+{"t":1796288148,"cmd":"asset","args":["GLOBAL.BSA/TCS.INF"],"ok":true}
+{"t":1796288171,"cmd":"peek","args":["questcorinth","ACD.EXE+3AD18","--len","2","--tick","18"],"ok":true}
+{"t":1796288171,"cmd":"peek","args":["questcorinth","ACD.EXE+3AD18","--len","2","--tick","19"],"ok":true}
+{"t":1796288172,"cmd":"peek","args":["questcorinth","ACD.EXE+3AD18","--len","2","--tick","21"],"ok":true}
+{"t":1796288185,"cmd":"show","args":["ACD.EXE+00B89"],"ok":true}
+{"t":1796288185,"cmd":"show","args":["ACD.EXE+234CA"],"ok":true}
+{"t":1796288185,"cmd":"show","args":["ACD.EXE+0A561"],"ok":true}
+{"t":1796288185,"cmd":"show","args":["ACD.EXE+23576"],"ok":true}
+{"t":1796288186,"cmd":"show","args":["ACD.EXE+00B89","--asm"],"ok":true}
+{"t":1796288273,"cmd":"show","args":["ACD.EXE+234CA","--asm"],"ok":true}
+{"t":1796288337,"cmd":"data","args":["ACD.EXE+3AD00","light_tables_buffer","--size","3328","--type","u8[3328]","--evidence","3AAC:0240: +00B89 (level_defaults, +00936, +009FA) and +234CA read normal.lgt (DS:1A6D) into it, +23576 fog.lgt (DS:1A78); +0AAA2 copies its 0D00h bytes into the light tables' block (DS:CCC2) and the textures' pages (+0B174): questcorinth's tick 18 holds fog.lgt's (Elden Grove fogged), 19 normal.lgt's (Corinth loaded, the noon light kept, the fog not put on again)"],"ok":true}
+{"t":1796288457,"cmd":"compare","args":["questcorinth","--transplant","1"],"ok":false,"session":"questcorinth","end":"tick 19: the screen"}
+{"t":1796288471,"cmd":"watch","args":["questcorinth","ACD.EXE+3AD18","--len","1","--tick","19","--ticks","1"],"ok":true}
+{"t":1796288483,"cmd":"pass","args":["questcorinth","--tick","19","--depth","4","--lines","3000"],"ok":true}
+{"t":1796288491,"cmd":"pass","args":["questcorinth","--tick","19","--depth","2","--lines","200"],"ok":true}
+{"t":1796288501,"cmd":"pass","args":["questcorinth","--tick","19","--functions","--lines","2000"],"ok":true}
+{"t":1796288510,"cmd":"pass","args":["questcorinth","--tick","19","--functions","--lines","2000"],"ok":true}
+{"t":1796288516,"cmd":"pass","args":["questcorinth","--tick","19","--functions","--lines","2000"],"ok":true}
+{"t":1796288521,"cmd":"show","args":["ACD.EXE+00A83","--asm"],"ok":true}
+{"t":1796288523,"cmd":"show","args":["ACD.EXE+00CAD","--asm"],"ok":true}
+{"t":1796288625,"cmd":"compare","args":["questcorinth","--transplant","1"],"ok":true,"session":"questcorinth","end":"match"}
+{"t":1796288649,"cmd":"quirk","args":["noon_light_kept_past_its_level","--at","ACD.EXE+0EC03","--what","read_inf sets DS:CB5C, the INF's noon light (no ceiling, the light noon's whatever the hour), only on a *CEILING line with a third number (+0EF7A), and nothing clears it before: a level whose INF has no *CEILING keeps the last level's. Out of Elden Grove (its noon light 81h, the fog put on) Corinth (tcs.inf) is fogged as that dungeon was: each pass's sky task fogs it (light levels 14, 13, 14, the light 280h, world_flags & 7FFFh), and the clock's light is noon's (questcorinth)","--fix","the noon light 0 as an INF is read, so only its own *CEILING sets it"],"ok":true}
+{"t":1796288751,"cmd":"compare","args":["questcorinth","--transplant","1","--fix","noon_light_kept_past_its_level"],"ok":false,"sourced":2}
+{"t":1796288826,"cmd":"compare","args":["questgrove","--transplant","1"],"ok":true,"session":"questgrove","end":"match"}
+{"t":1796288862,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":false,"session":"questgrovepiece","end":"tick 15: the screen"}
+{"t":1796288895,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":true,"session":"questgroveout","end":"match"}
+{"t":1796288906,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":true,"session":"questvision4","end":"match"}
+{"t":1796288923,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1796288930,"cmd":"compare","args":["saveload","--transplant","1"],"ok":true,"session":"saveload","end":"match"}
+{"t":1796288936,"cmd":"watch","args":["questgrovepiece","ACD.EXE+3AD18","--len","1","--tick","15","--ticks","1"],"ok":true}
+{"t":1796288943,"cmd":"show","args":["ACD.EXE+051B8","--asm"],"ok":true}
+{"t":1796288943,"cmd":"show","args":["ACD.EXE+0EBB5","--asm"],"ok":true}
+{"t":1796288943,"cmd":"show","args":["ACD.EXE+0A561","--asm"],"ok":true}
+{"t":1796289080,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1796289118,"cmd":"compare","args":["questcorinth","--transplant","1"],"ok":true,"session":"questcorinth","end":"match"}
+{"t":1796289141,"cmd":"compare","args":["questgrove","--transplant","1"],"ok":true,"session":"questgrove","end":"match"}
+{"t":1796289173,"cmd":"compare","args":["questgroveout","--transplant","1"],"ok":true,"session":"questgroveout","end":"match"}
+{"t":1796289181,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":true,"session":"questvision4","end":"match"}
+{"t":1796289199,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
+{"t":1796289243,"cmd":"compare","args":["questcorinth","--transplant","1","--lockstep"],"ok":true,"session":"questcorinth","end":"census: 0 things differ"}
+{"t":1796289278,"cmd":"compare","args":["questgrovepiece","--transplant","1","--lockstep"],"ok":true,"session":"questgrovepiece","end":"census: 0 things differ"}
+{"t":1796289387,"cmd":"suspects","args":["questcorinth"],"ok":true}
+{"t":1796289401,"cmd":"scope","args":["a-16","a-26","a-35","automap","bitten","brk","cast","cell","cure","dart","dungeon","h-11","h-20","h-32","h-47","h-59","heal","healed","hit-11","hit-12","hit-20","hit-22","hit-25","hit-28","hit-30","hit-32","hit-39","hit-40","hit-42","hit-43","hit-47","hit-57","hit-59","hit-6","hit-63","keys","lock","logbook","mainload","pass","pit","pot-a","pot-b","pot-c","rest","saveload","sheet","spellbook","status","strike","t-10","t-19","t-31","t-53","t-8","travel","use","w-3","exit","door","shop","shopout","streets","gate","wild","wildedge","crypt","store","buy","levelup","sell","pile","tavern","roomrest","temple","heal2","journey","journey2","guildin","guild","potion","magic","identify","talk","whereis","rumors","savetown","savewild","vision","questwhere","queststep","questno","questtravel","questitem","questback","questgive","questlab","questpiece","offer","room","jobdone","questpalace","questweb","questheart","questheartgive","questgrove","questgrovepiece","heavy","tooheavy","heavier","drink","tavernrumor","cureall","bless2","potionday","potionmerge","vision2","repair","repairwait","repairback","repairlong","repairgold","repairfull","repairdear","repairedit","steal","stealok","stealaway","sneak","sneakin","haggle","haggle2","haggle3","haggle4","potionhaggle","roomhaggle","sellhaggle","stealcall","stealseen","nodigital","guildsteal","guildstealm","guildcaught","guildspell","guildspellhol","guildspellfull","spellmaker","spellmkname","spellmkdmg","spellmkbuy","spellmkedit","spellmklight","spellmkcost","spellmkfx","spellmkfull","palacejob","palaceoffer","palacelair","palacelast","palaceslay","palacedone","palaceend","palacefull","palacedeliver","palacegoes","palaceguild","palacedelivered","palaceescort","escortleaves","palacerescue","palacefetch","palacecapture","rescuelair","rescuelast","rescued","capturelair","capturelast","capture","rescuedone","capturedone","rumorkept","fetchvisit","escortdone","tavernkept","artifactrumor","artifacttavern","artifactcontact","artifactaccept","artifactpoor","artifactagain","artifactagainpaid","artifactcounter","artifactgiveup","artifactmap","artifactmapdown","artifactmapchest","artifactout","artifactjourney","artifactlabdown","artifactfound","artifactarmour","artifactshield","artifactweapon","artifactlevel","artifactcoffer","artifactkey","artifactring","artifactbreak","questgroveout","questvision4","questcorinth","new"],"ok":true}

@@ -741,8 +741,8 @@ impl Arena {
 
     /// `+00CAD`'s round: DS:0AB2 FFh, `moving_light_count` 0, `player_flags` & FDFFh, `options` & FEh, `level_number`
     /// 0, DS:4BD0 the place's kind, the music let go (`+2FE28`) and `song_playing` none; the game ended (`player_flags`
-    /// & 8000h) or won (DS:05B1 & 100h) not ported; the light's table (`+0742C`, the presentation's); then the place:
-    /// a town (0) made and entered.
+    /// & 8000h) or won (DS:05B1 & 100h) not ported; the light's tables (`+00D44`: normal.lgt, the presentation's);
+    /// then the place: a town (0) made and entered.
     fn places(&mut self, tick: &Tick) {
         self.missiles.light_count = 0;
         self.player.flags &= 0xFDFF;
@@ -755,6 +755,8 @@ impl Arena {
             unported("the game ended in the loop over places (ACD.EXE+00CDF)");
             return;
         }
+        // +00D44: normal.lgt read into the light tables' buffer.
+        self.drawn.push(crate::drawn::Drawn::LightTables { fog: false });
         match self.level.location_kind {
             0 => {
                 self.location.kind = 0;
@@ -796,6 +798,7 @@ impl Arena {
     /// DS:C8FD 2, `player_state` | 800h, `world_flags` & 7FFBh, `world_flags2` & FDFFh, the dark colours 70h, the
     /// tasks (`+00B15`: DS:CD4E a dungeon's leaving), DS:CB84 none; enter_level with its MIF (DS:1351).
     fn enter_interior(&mut self, tick: &Tick) {
+        self.drawn.push(crate::drawn::Drawn::LightTables { fog: false });
         self.town.fog = 0;
         self.player.state |= 0x800;
         self.flags.world &= 0x7FFB;

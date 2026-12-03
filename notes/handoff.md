@@ -68,8 +68,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   without a journey reads the level back, `+0A6B5`, with the view's clip again, `+0457C`; the exit puts the kept clip
   back, `+04568`; a pass that stops before the command keys draws no weapon, and one that draws the compass after a
   screen draws the weapon before it; the bar's zones drawn where the mouse was at `mouse_zones`; after the vision the
-  sky's step FFFFh and `+22C81`, its colours set again). Next: the step at Corinth (DS:80F4's fourth, DS:8223's
-  building).
+  sky's step FFFFh and `+22C81`, its colours set again). `questcorinth` (to Corinth by the world map, its mages'
+  guild, the favour asked and taken) matches whole: the light tables follow the buffer's file (`Drawn::LightTables`),
+  and the noon light Corinth keeps from Elden Grove is quirk `noon_light_kept_past_its_level`. Next: the favour's
+  dungeon (DS:80F4's fourth piece's province, its second dungeon, marked by the step), its item, back to Corinth.
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

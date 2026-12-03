@@ -201,6 +201,11 @@ impl Arena {
                 .for_each(|h| *h = ((u32::from(*h) * 0xC0) >> 8) as u16);
         }
         level.box_heights = heights;
+        // DS:CB5C, the noon light, is set only by a `*CEILING` line (+0EF7A): an INF without one keeps the last
+        // level's (quirk `noon_light_kept_past_its_level`); fixed, it is cleared first.
+        if !rrc_runtime::keeps("noon_light_kept_past_its_level") {
+            level.noon_light = 0;
+        }
         // +0F366: the textures and flats the map uses, marked to be read again (the presentation's).
         level.flats.iter_mut().for_each(|b| *b = 0);
         level.exit_walls = vec![0xFF; 2];

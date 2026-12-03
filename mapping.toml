@@ -856,6 +856,12 @@ field = "text_colour"
 at = "text_colour"
 
 [[present]]
+field = "light_tables"
+at = "light_tables_buffer"
+type = "u8[3328]"
+note = "the light tables' file the buffer holds (normal.lgt or fog.lgt), which the walls' and flats' tables are made from"
+
+[[present]]
 field = "sky_block"
 via = "sky_colour_segment"
 type = "u8[792]"

@@ -1,0 +1,30 @@
+# From questvision4's end (Elden Grove's first level, a cell west of the way out facing it, the vision seen after the
+# third piece): Up held, the dungeon left (the world map from a quest dungeon); Elsweyr's region (165, 135);
+# Corinth (144, 113) clicked, its days' box answered; Travel; the arrival's box answered; then, by edits, under the
+# sign of its mages' guild (73, 34) facing the door (73, 33), a click enters it, the greeting answered; by edits two
+# cells from the keeper (11, 11), a click: the main quest's step (+1EFBF, the fourth piece's: DS:8223's 7), his
+# favour asked (535h, its pages in message boxes, the last with Y or N), Y, then MENU OPTIONS and E. Roadmap phase 10.
+1137000:{hold up 1500}
+1141000:{click 330 135}
+1145000:{mouse 288 113 0}
+1146000:{click 288 113}
+1149000:{click 206 120}
+1152000:{click 124 181}
+1158000:{click 320 100}
+1166000:{mouse 320 70 0}
+1167000:{click 320 70}
+1174000:{keydown space}
+1174300:{keyup space}
+1183000:{mouse 320 90 0}
+1184000:{click 320 90}
+1187000:{keydown space}
+1187300:{keyup space}
+1190000:{keydown space}
+1190300:{keyup space}
+1193000:{keydown y}
+1193300:{keyup y}
+1196000:{keydown space}
+1196300:{keyup space}
+1199000:{keydown space}
+1199300:{keyup space}
+1202000:e
