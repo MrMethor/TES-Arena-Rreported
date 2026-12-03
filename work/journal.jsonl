@@ -6409,3 +6409,6 @@
 {"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+02D93","--not-a-bug","the automap's own block's far pointer at DS:A88E, its offset word before the segment spell_page_block names, written and read whole"],"ok":true}
 {"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+036C7","--not-a-bug","the automap's own block's far pointer at DS:A88E, its offset word before the segment spell_page_block names, written and read whole"],"ok":true}
 {"t":1796329187,"cmd":"suspects","args":["--judge","ACD.EXE+03721","--not-a-bug","the automap's own block's far pointer at DS:A88E, its offset word before the segment spell_page_block names, written and read whole"],"ok":true}
+{"t":1796329283,"cmd":"trace","args":["questtabletgive"],"ok":true}
+{"t":1796329290,"cmd":"trace","args":["questcorinth"],"ok":true}
+{"t":1796329319,"cmd":"session","args":["set","questtabletgive","--seconds","1396"],"ok":true}
