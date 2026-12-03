@@ -1,0 +1,34 @@
+description = "The Halls of Colossus's levels 1 to 3 by their ways down (roadmap phase 10)"
+inputs = "questcolossusdown.inputs"
+seconds = 1456.0
+
+[from]
+session = "questcolossus"
+tick = 103
+cycle = 11564277715
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (texture 1Bh) at (32, 52), from (33, 52) facing it"
+
+[edit.value]
+x = 4288
+y = 6720
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (texture 1Bh) at (32, 52), from (33, 52) facing it"
+
+[edit.value]
+x = 4288
+y = 6720
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -x"
+value = 384

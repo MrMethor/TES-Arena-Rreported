@@ -1,0 +1,8 @@
+# From questcolossus's end (the Halls of Colossus's first level, 39300577.mif, halls1.inf), set by edits before its
+# way down (texture 1Bh) at (32, 52), from (33, 52) facing it (-x): Up held walks into it (the second level, halls2.inf);
+# then by edits before the second level's way down at (97, 52), from (96, 52) facing it (+x): Up held, the third
+# level (halls3.inf, the piece's: `*ITEM 13`, chaos2.dfa, flat 2Ah at (70, 51)). Roadmap phase 10.
+1447000:{keydown up}
+1448000:{keyup up}
+1451000:{keydown up}
+1452000:{keyup up}

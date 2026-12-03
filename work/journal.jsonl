@@ -6454,3 +6454,8 @@
 {"t":1796331506,"cmd":"compare","args":["exit","--transplant","1"],"ok":true,"session":"exit","end":"match"}
 {"t":1796331567,"cmd":"compare","args":["artifactout","--transplant","1"],"ok":true,"session":"artifactout","end":"match"}
 {"t":1796331570,"cmd":"standalone","ok":true}
+{"t":1796331595,"cmd":"peek","args":["questcolossus","--tick","103","level_file_name","player_position","player_angle"],"ok":true}
+{"t":1796331747,"cmd":"session","args":["add","questcolossusdown","--seconds","1456","--from","questcolossus","--tick","103","--inputs","sessions/questcolossusdown.inputs","--description","The Halls of Colossus's levels 1 to 3 by their ways down (roadmap phase 10)"],"ok":true}
+{"t":1796331747,"cmd":"session","args":["edit","questcolossusdown","2","player_position","{\"x\":4288,\"y\":6720,\"z\":60}","--note","a scenario: before the first level's way down (texture 1Bh) at (32, 52), from (33, 52) facing it"],"ok":true}
+{"t":1796331747,"cmd":"session","args":["edit","questcolossusdown","2","moved_position","{\"x\":4288,\"y\":6720,\"z\":60}","--note","a scenario: before the first level's way down (texture 1Bh) at (32, 52), from (33, 52) facing it"],"ok":true}
+{"t":1796331747,"cmd":"session","args":["edit","questcolossusdown","2","player_angle","384","--note","a scenario: facing the way down, -x"],"ok":true}
