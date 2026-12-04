@@ -107,8 +107,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (Summerset Isle's location 33), as `questagamanus` did for the fourth.
 - **Done since (2026-12-04):** `questmadgod` (to the Temple of the Mad God), `questmadgoddown` (its second level) and
   `questmadgodriddle` (the riddle before the diamond's room, its door, into the room) match whole, lockstep too
-  (`notes/systems.md`, the fifth favour's dungeon). Next: the diamond taken (near (16, 3)), out by level 1's way out
-  (6, 20), the world map to Lillandril, the diamond given at its guild.
+  (`notes/systems.md`, the fifth favour's dungeon); then `questmadgoddiamond` (the diamond taken), `questmadgodup`,
+  `questmadgodlevel` (a level's points), `questmadgodout` (out, the world map to Lillandril) and `questdiamondgive`
+  (the diamond given, the Crystal Tower marked) match whole, lockstep too. Next: the sixth piece's dungeon, the Crystal
+  Tower in Summerset Isle, by the world map from Lillandril.
 - **A level's map in a run** (2026-12-04): `level_map_segment` holds the run's segment (its bytes 5E 6D are 6D5Eh);
   read the map with `rrc peek S --tick N @6D5E:0000 --len 32768` (D220: `@` for the run's addresses; without it a
   segment is Ghidra's, which counts from 1000h while the run loads ACD.EXE at 118h), or from the trace's

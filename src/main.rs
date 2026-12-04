@@ -2279,6 +2279,10 @@ impl Arena {
             walker.resume(paused, tick);
             walker.stepped
         };
+        // Its zones' pointer on the bar, among what the pass draws: a journey's arrival draws on after it.
+        if self.mouse.bar == 1 {
+            self.drawn.push(drawn::Drawn::BarPointer(self.mouse.bar_at.0, self.mouse.bar_at.1));
+        }
         let Some(again) = again else {
             if exit.is_some() {
                 unported("an exit wall walked into again as input_frame goes on after a screen, its step not paused");
@@ -3550,6 +3554,8 @@ struct Scene<'a> {
     view_liquid: Option<u8>,
     /// The liquid's animation in the pages as the view drew.
     liquid_pages: LiquidPages,
+    /// And as the pass left them.
+    liquid_pages_left: LiquidPages,
     /// The view's place as the world's pass began.
     view_camera: Option<view::Camera>,
     /// `world_frame_count`'s low byte as the view was drawn (an animated flat's frame).
@@ -3984,6 +3990,7 @@ impl rrc_runtime::present::Shows for Arena {
             view_world: self.view_world,
             view_liquid: self.view_liquid,
             liquid_pages: self.view_liquid_pages.unwrap_or(self.liquid_pages),
+            liquid_pages_left: self.liquid_pages,
             tables: self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).tables.drawn,
             tables_rows: self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).tables.drawn_rows,
             table_builds: &self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).tables.drawn_builds,
@@ -4467,6 +4474,16 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// the rest it drew (`draw_pass`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
         self.pending.clear();
+        // The pages given at a transplant, while the scene's have stayed as they were then: one read or recoloured
+        // since, even undrawn, holds the file's frames. Seen at every pass: a screen over the view lets the pages go
+        // (`liquid_file` FFFFh) and the next view reads the same file again.
+        if self
+            .liquid_given
+            .as_ref()
+            .is_some_and(|(then, _)| ![scene.liquid_pages, scene.liquid_pages_left].iter().all(|p| p == then))
+        {
+            self.liquid_given = None;
+        }
         let mut rest = scene.clone();
         // The light tables' buffer's file after the pass's reads before a point of it (`Drawn::LightTables`): the
         // view's floor half and walls are drawn through it as they began, the next pass from its end.
@@ -4680,7 +4697,8 @@ impl Screen {
                     }
                     let compass = self.compass.get_or_insert_with(interface::Compass::load);
                     compass.draw(&mut self.buffer, scene.angle, scene.state, scene.level.peaceful);
-                } else {
+                } else if !(scene.after_exit && matches!(d, drawn::Drawn::BarPointer(..))) {
+                    // The zones' pointer after the screen's read back: `bar_pointer` below.
                     self.drawn(d, frame);
                 }
             }
@@ -4780,11 +4798,6 @@ impl Screen {
         let dark = scene.sight.dark.first().copied().unwrap_or(0);
         let world = scene.view_world.unwrap_or(scene.flags.world);
         let recoloured: Vec<u8>;
-        // The pages given at a transplant, while the scene's have stayed as they were then: one read or recoloured
-        // since, even undrawn, holds the file's frames.
-        if self.liquid_given.as_ref().is_some_and(|(then, _)| *then != scene.liquid_pages) {
-            self.liquid_given = None;
-        }
         let background = if liquid == 0 {
             planes::Background::Dark
         } else if (program.bytes(WATER_PAGE, 1)[0] as i8) < 0 {
@@ -5666,6 +5679,7 @@ impl Screen {
             // +0541E restores what was under the pointer into the buffer ([A900h]'s segment, +059B5), wherever it was
             // drawn: only the bar's own (+285E9, +286AF) make [A900h] the screen's first.
             Drawn::PointerOff => self.screen_pointer.take_off(&mut self.buffer),
+            Drawn::BarPointer(x, y) => self.screen_pointer.put_on(&mut self.buffer, &mut frame.pixels, (*x, *y), false),
             // With 20h (and its palette), faded to it in 12 steps (+056CC's +05E50).
             Drawn::Picture(name, flags) if flags & 0x30 == 0x20 => {
                 interface::picture(&mut self.buffer, frame, name, flags | 0x10);

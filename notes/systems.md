@@ -1312,7 +1312,18 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   parsed in another level makes no zeros in this level's texts (`texts::level_zeros`: the texts are read again at
   each level's load); and a creature's missile flies on through the player standing in an open door's cell (quirk
   `creature_missile_cell_lost`: `+0F4EB` pops AX and BX swapped there, and `missile_blocked` compares BX with
-  `player_cell`), as the original's two missiles do behind the player in `questmadgodriddle`.
+  `player_cell`), as the original's two missiles do behind the player in `questmadgodriddle`. The diamond
+  (`*ITEM 13` DIAMOND.IMG, flat 109 = 6Dh) at (16, 3) is drawn under the hand from (17, 3) (149..169 x 109..122) and
+  picked there (`questmadgoddiamond`: the favour's item found, its box). Back: the second level's way up (42, 74)
+  (`questmadgodup`; the new level's minute gives a level, `questmadgodlevel` spends its 6 points), the first level's
+  way out (6, 20) from (6, 21), the world map to Lillandril (`questmadgodout`), and the diamond given to Corim at its
+  guild (`questdiamondgive`: the Crystal Tower, the sixth piece's dungeon, marked on Summerset Isle's map). On the
+  way: the mouse zones on the bar put the driver's position at the mouse (`+286AF`'s `+077F0`, INT 33h 04h), which
+  matters where `key_movement` put back a mouse the journey moved (its pop after `move_forward`); the zones' pointer
+  then drawn on the blank screen the arrival fades (`Drawn::BarPointer`); the liquid's pages given at a transplant
+  are let go when the pass's own pages differ, a screen having let them go (`liquid_file` FFFFh) and the next view
+  read the same file again. The arrival at Lillandril faces its gate: the box answered by a click, the press walks
+  the player on through it into the wilderness, so `questdiamondgive` answers it by Space.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

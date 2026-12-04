@@ -425,7 +425,7 @@ impl Walker<'_> {
     /// `input_frame` after `key_movement`: the mouse zones and their movers, a click in the view.
     fn after_keys(&mut self, tick: &Tick) {
         // The mouse zones (ACD.EXE+28542) answer in the carry: the mouse on the bar below the view.
-        if self.mouse_zones() {
+        if self.mouse_zones(tick) {
             if self.movement.accel != 0 && self.movement.mouse_mover != NO_MOVER {
                 self.run_mover(self.movement.mouse_mover);
             }
@@ -597,15 +597,18 @@ impl Walker<'_> {
 
     /// The mouse zones (ACD.EXE+28542, from ACD.EXE+28379): the zone the mouse is in chooses
     /// `mouse_mover`. True with the mouse on the bar below the view.
-    fn mouse_zones(&mut self) -> bool {
+    fn mouse_zones(&mut self, tick: &Tick) -> bool {
         if self.mouse.released[1] != 0 {
             self.right_click();
         }
         // The clip's bottom: the view's while move_player runs (ACD.EXE+0A5D1 set it).
         if self.mouse.y >= self.level.view_rect[3] {
-            // The pointer moved to the mouse on the screen itself (ACD.EXE+286AF, the presentation's).
+            // The pointer moved to the mouse on the screen itself (ACD.EXE+286AF, the presentation's), and the driver's
+            // position put there (`+077F0`): the mouse a paused walk's key put back (`key_movement`'s pop, past a
+            // journey) is where the driver goes on from.
             self.mouse.bar = 1;
             self.mouse.bar_at = (self.mouse.x, self.mouse.y);
+            self.mouse.pointer_drawn(tick);
             self.movement.mouse_mover = NO_MOVER;
             if self.mouse.released.iter().any(|&r| r != 0) {
                 self.click_bar();

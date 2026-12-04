@@ -1,0 +1,41 @@
+inputs = "questmadgodout.inputs"
+seconds = 1752.0
+
+[from]
+session = "questmadgodlevel"
+tick = 23
+cycle = 13741925674
+
+[trace]
+hash = "d554939f4f7fad26a75e4d77e929e3e971766c9cde05b9e8316bd0c59311afd7"
+run = "6b7b0f3ebdfec4c343ae13bf3f0732ee1cb584381289fe38ca63f16b4ea5915a"
+ticks = 25
+clockwork = "0.1.0"
+memory = "037f006f1e3be99687c13f68ea07fdb5561e0f871340a87fa7da3968d583ded5"
+identity = "b376cf850aaafe7651189508e0cdae473b8c5c36233d84bfab978826e415c2fa"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the first level at (6, 21), before its way out (6, 20)"
+
+[edit.value]
+x = 832
+y = 2752
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the first level at (6, 21), before its way out (6, 20)"
+
+[edit.value]
+x = 832
+y = 2752
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way out, -y"
+value = 256

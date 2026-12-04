@@ -1,0 +1,41 @@
+inputs = "questmadgoddiamond.inputs"
+seconds = 1692.0
+
+[from]
+session = "questmadgodriddle"
+tick = 102
+cycle = 13453135505
+
+[trace]
+hash = "277919aa27ca814902283d47de89066b150ed8a42425b966557a97caa007e907"
+run = "8cfc0964862b21b72760b56b0d8b5aa382bc671fd591f7a91bec3e4af9b9fea3"
+ticks = 25
+clockwork = "0.1.0"
+memory = "784652a6cf662df116d32b395a5c5bf7c183dcfc106dd9ce7330f5b911914aff"
+identity = "d51d220bc71372e56b589254d92728edfdbfa97a8dee22ad28103c220968c6e6"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: in the diamond's room on the second level at (17, 3), the diamond's cell (16, 3) ahead"
+
+[edit.value]
+x = 2290
+y = 448
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: in the diamond's room on the second level at (17, 3), the diamond's cell (16, 3) ahead"
+
+[edit.value]
+x = 2290
+y = 448
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the diamond, -x"
+value = 384

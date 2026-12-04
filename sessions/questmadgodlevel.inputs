@@ -1,0 +1,13 @@
+# From questmadgodup's end (the first level reached, the game's minute found a new level, its message box waiting):
+# the box clicked away; the attributes' screen's 6 bonus points on the strength (its up arrow, 38-46 x 48-55; the first
+# click takes none), Done (0-31 x 170-187). Roadmap phase 10. Clicks give x twice the game's.
+1701000:{mouse 320 100 0}
+1702000:{click 320 100}
+1704000:{click 84 50}
+1705500:{click 84 50}
+1707000:{click 84 50}
+1708500:{click 84 50}
+1710000:{click 84 50}
+1711500:{click 84 50}
+1713000:{click 84 50}
+1715500:{click 30 178}

@@ -1,0 +1,67 @@
+inputs = "questdiamondgive.inputs"
+seconds = 1790.0
+
+[from]
+session = "questmadgodout"
+tick = 25
+cycle = 13959732749
+
+[trace]
+hash = "02eaa00c593d1e3c2b57111dda1cc8553ef137a8126d5cc0b364018f676ee3c8"
+run = "d20d836d3ea8e3ea0b1667798be977fa902245b11c9b8fc6871049303454bff1"
+ticks = 73
+clockwork = "0.1.0"
+memory = "9ce9f6f7042ba7c437a3012a1770f8f3a9c9b2ecf1c5710117dc3cb973e8f1ef"
+identity = "33c4d4863d62c56f050b30c82124caf900f4f1b861169e7e69b1b28e1c30120b"
+
+[[edit]]
+tick = 8
+at = "player_position"
+note = "a scenario: under the mages' guild's sign (32, 67), before its door (32, 68)"
+
+[edit.value]
+x = 4160
+y = 8640
+z = 60
+
+[[edit]]
+tick = 8
+at = "moved_position"
+note = "a scenario: under the mages' guild's sign (32, 67), before its door (32, 68)"
+
+[edit.value]
+x = 4160
+y = 8640
+z = 60
+
+[[edit]]
+tick = 8
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0
+
+[[edit]]
+tick = 44
+at = "player_position"
+note = "a scenario: in the mages' guild at (12, 9), before its keeper (12, 8)"
+
+[edit.value]
+x = 1600
+y = 1216
+z = 60
+
+[[edit]]
+tick = 44
+at = "moved_position"
+note = "a scenario: in the mages' guild at (12, 9), before its keeper (12, 8)"
+
+[edit.value]
+x = 1600
+y = 1216
+z = 60
+
+[[edit]]
+tick = 44
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

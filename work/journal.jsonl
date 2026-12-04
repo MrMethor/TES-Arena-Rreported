@@ -6786,3 +6786,85 @@
 {"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095DD","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
 {"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095E1","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
 {"t":1796363315,"cmd":"work","args":["--run","--at","70c9e03"],"ok":true,"session":"","end":"census at 70c9e03 started 1796361197"}
+{"t":1796363379,"cmd":"session","args":["add","questmadgoddiamond","--seconds","1692","--from","questmadgodriddle","--tick","102","--inputs","sessions/questmadgoddiamond.inputs"],"ok":true}
+{"t":1796363382,"cmd":"session","args":["edit","questmadgoddiamond","2","player_position","{\"x\": 2206, \"y\": 448, \"z\": 60}","--note","a scenario: in the diamond's room on the second level at (17, 3), the diamond's cell (16, 3) ahead"],"ok":true}
+{"t":1796363382,"cmd":"session","args":["edit","questmadgoddiamond","2","moved_position","{\"x\": 2206, \"y\": 448, \"z\": 60}","--note","a scenario: in the diamond's room on the second level at (17, 3), the diamond's cell (16, 3) ahead"],"ok":true}
+{"t":1796363382,"cmd":"session","args":["edit","questmadgoddiamond","2","player_angle","384","--note","a scenario: facing the diamond, -x"],"ok":true}
+{"t":1796363388,"cmd":"record","args":["questmadgoddiamond"],"ok":true}
+{"t":1796363391,"cmd":"frame","args":["questmadgoddiamond","--tick","8","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm8.png"],"ok":true}
+{"t":1796363391,"cmd":"frame","args":["questmadgoddiamond","--tick","12","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm12.png"],"ok":true}
+{"t":1796363408,"cmd":"record","args":["questmadgoddiamond"],"ok":true}
+{"t":1796363408,"cmd":"frame","args":["questmadgoddiamond","--tick","8","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm8.png"],"ok":true}
+{"t":1796363408,"cmd":"frame","args":["questmadgoddiamond","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm30.png"],"ok":false}
+{"t":1796363430,"cmd":"frame","args":["questmadgoddiamond","--tick","14","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm14.png"],"ok":true}
+{"t":1796363430,"cmd":"frame","args":["questmadgoddiamond","--tick","20","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm20.png"],"ok":true}
+{"t":1796363447,"cmd":"frame","args":["questtablet","--tick","40","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/tab40.png"],"ok":true}
+{"t":1796363495,"cmd":"record","args":["questmadgoddiamond"],"ok":true}
+{"t":1796363504,"cmd":"frame","args":["questmadgoddiamond","--tick","16","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm16.png"],"ok":true}
+{"t":1796363504,"cmd":"frame","args":["questmadgoddiamond","--tick","22","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm22.png"],"ok":true}
+{"t":1796363504,"cmd":"frame","args":["questmadgoddiamond","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm30.png"],"ok":true}
+{"t":1796363601,"cmd":"compare","args":["questmadgoddiamond","--transplant","1"],"ok":true,"session":"questmadgoddiamond","end":"match"}
+{"t":1796363622,"cmd":"record","args":["questmadgoddiamond"],"ok":true}
+{"t":1796363622,"cmd":"frame","args":["questmadgoddiamond","--tick","16","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm16.png"],"ok":true}
+{"t":1796363622,"cmd":"frame","args":["questmadgoddiamond","--tick","22","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm22.png"],"ok":true}
+{"t":1796363742,"cmd":"record","args":["questmadgoddiamond"],"ok":true}
+{"t":1796363747,"cmd":"frame","args":["questmadgoddiamond","--tick","17","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm17.png"],"ok":true}
+{"t":1796363747,"cmd":"frame","args":["questmadgoddiamond","--tick","19","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dm19.png"],"ok":true}
+{"t":1796363827,"cmd":"compare","args":["questmadgoddiamond","--transplant","1"],"ok":true,"session":"questmadgoddiamond","end":"match"}
+{"t":1796363858,"cmd":"compare","args":["questmadgoddiamond","--lockstep"],"ok":true,"session":"questmadgoddiamond","end":"census: 0 things differ"}
+{"t":1796363878,"cmd":"session","args":["add","questmadgodup","--seconds","1700","--from","questmadgoddiamond","--tick","25","--inputs","sessions/questmadgodup.inputs"],"ok":true}
+{"t":1796363878,"cmd":"session","args":["edit","questmadgodup","2","player_position","{\"x\": 5568, \"y\": 9536, \"z\": 60}","--note","a scenario: on the second level at (43, 74), before its way up (42, 74)"],"ok":true}
+{"t":1796363878,"cmd":"session","args":["edit","questmadgodup","2","moved_position","{\"x\": 5568, \"y\": 9536, \"z\": 60}","--note","a scenario: on the second level at (43, 74), before its way up (42, 74)"],"ok":true}
+{"t":1796363878,"cmd":"session","args":["edit","questmadgodup","2","player_angle","384","--note","a scenario: facing the way up, -x"],"ok":true}
+{"t":1796363885,"cmd":"record","args":["questmadgodup"],"ok":true}
+{"t":1796363908,"cmd":"compare","args":["questmadgodup","--transplant","1"],"ok":true,"session":"questmadgodup","end":"match"}
+{"t":1796363916,"cmd":"session","args":["add","questmadgodlevel","--seconds","1705","--from","questmadgodup","--tick","10","--inputs","sessions/questmadgodlevel.inputs"],"ok":true}
+{"t":1796363922,"cmd":"record","args":["questmadgodlevel"],"ok":true}
+{"t":1796363941,"cmd":"record","args":["questmadgodlevel"],"ok":true}
+{"t":1796363955,"cmd":"compare","args":["questmadgodlevel","--transplant","1"],"ok":false,"session":"questmadgodlevel","end":"tick 18: the screen"}
+{"t":1796363960,"cmd":"frame","args":["questmadgodlevel","--tick","18","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/l18.png"],"ok":true}
+{"t":1796363967,"cmd":"show","args":["ACD.EXE+0DEA8"],"ok":true}
+{"t":1796364085,"cmd":"compare","args":["questmadgodlevel","--transplant","1"],"ok":false,"session":"questmadgodlevel","end":"tick 18: the screen"}
+{"t":1796364171,"cmd":"compare","args":["questmadgodlevel","--transplant","1"],"ok":true,"session":"questmadgodlevel","end":"match"}
+{"t":1796364189,"cmd":"session","args":["add","questmadgodout","--seconds","1752","--from","questmadgodlevel","--tick","23","--inputs","sessions/questmadgodout.inputs"],"ok":true}
+{"t":1796364189,"cmd":"session","args":["edit","questmadgodout","2","player_position","{\"x\": 832, \"y\": 2752, \"z\": 60}","--note","a scenario: on the first level at (6, 21), before its way out (6, 20)"],"ok":true}
+{"t":1796364189,"cmd":"session","args":["edit","questmadgodout","2","moved_position","{\"x\": 832, \"y\": 2752, \"z\": 60}","--note","a scenario: on the first level at (6, 21), before its way out (6, 20)"],"ok":true}
+{"t":1796364189,"cmd":"session","args":["edit","questmadgodout","2","player_angle","256","--note","a scenario: facing the way out, -y"],"ok":true}
+{"t":1796364204,"cmd":"record","args":["questmadgodout"],"ok":true}
+{"t":1796364231,"cmd":"compare","args":["questmadgodout","--transplant","1"],"ok":false,"session":"questmadgodout","end":"tick 22: mouse.y","sourced":1}
+{"t":1796364240,"cmd":"watch","args":["questmadgodout","ACD.EXE+44994","--tick","22","--ticks","1"],"ok":true}
+{"t":1796364244,"cmd":"show","args":["ACD.EXE+286D0","--asm"],"ok":true}
+{"t":1796364264,"cmd":"show","args":["ACD.EXE+077EC","--asm"],"ok":true}
+{"t":1796364264,"cmd":"show","args":["ACD.EXE+28530","--asm"],"ok":true}
+{"t":1796364267,"cmd":"show","args":["ACD.EXE+28542","--asm"],"ok":true}
+{"t":1796364267,"cmd":"show","args":["ACD.EXE+077F0","--asm"],"ok":true}
+{"t":1796364271,"cmd":"show","args":["ACD.EXE+285AC","--asm"],"ok":true}
+{"t":1796364325,"cmd":"show","args":["ACD.EXE+04F1B","--asm"],"ok":true}
+{"t":1796364342,"cmd":"show","args":["ACD.EXE+28693","--asm"],"ok":true}
+{"t":1796364431,"cmd":"compare","args":["questmadgodout","--transplant","1"],"ok":false,"session":"questmadgodout","end":"tick 22: the screen"}
+{"t":1796364458,"cmd":"compare","args":["questmadgodout","--transplant","1"],"ok":false,"session":"questmadgodout","end":"tick 22: the screen"}
+{"t":1796364682,"cmd":"compare","args":["questmadgodout","--transplant","1"],"ok":true,"session":"questmadgodout","end":"match"}
+{"t":1796364694,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":true,"session":"questvision5","end":"match"}
+{"t":1796364737,"cmd":"compare","args":["questlillandril","--transplant","1"],"ok":true,"session":"questlillandril","end":"match"}
+{"t":1796364788,"cmd":"compare","args":["questcolossusout","--transplant","1"],"ok":true,"session":"questcolossusout","end":"match"}
+{"t":1796364802,"cmd":"session","args":["add","questdiamondgive","--seconds","1787","--from","questmadgodout","--tick","25","--inputs","sessions/questdiamondgive.inputs"],"ok":true}
+{"t":1796364825,"cmd":"record","args":["questdiamondgive"],"ok":true}
+{"t":1796364837,"cmd":"session","args":["edit","questdiamondgive","8","player_position","{\"x\": 4160, \"y\": 8640, \"z\": 60}","--note","a scenario: under the mages' guild's sign (32, 67), before its door (32, 68)"],"ok":true}
+{"t":1796364837,"cmd":"session","args":["edit","questdiamondgive","8","moved_position","{\"x\": 4160, \"y\": 8640, \"z\": 60}","--note","a scenario: under the mages' guild's sign (32, 67), before its door (32, 68)"],"ok":true}
+{"t":1796364837,"cmd":"session","args":["edit","questdiamondgive","8","player_angle","0","--note","a scenario: facing the guild's door, +y"],"ok":true}
+{"t":1796364861,"cmd":"record","args":["questdiamondgive"],"ok":true}
+{"t":1796364866,"cmd":"frame","args":["questdiamondgive","--tick","12","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/g12.png"],"ok":true}
+{"t":1796364866,"cmd":"frame","args":["questdiamondgive","--tick","40","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/g40.png"],"ok":true}
+{"t":1796364963,"cmd":"record","args":["questdiamondgive"],"ok":true}
+{"t":1796364979,"cmd":"session","args":["edit","questdiamondgive","44","player_position","{\"x\": 1600, \"y\": 1216, \"z\": 60}","--note","a scenario: in the mages' guild at (12, 9), before its keeper (12, 8)"],"ok":true}
+{"t":1796364979,"cmd":"session","args":["edit","questdiamondgive","44","moved_position","{\"x\": 1600, \"y\": 1216, \"z\": 60}","--note","a scenario: in the mages' guild at (12, 9), before its keeper (12, 8)"],"ok":true}
+{"t":1796364979,"cmd":"session","args":["edit","questdiamondgive","44","player_angle","256","--note","a scenario: facing the keeper, -y"],"ok":true}
+{"t":1796364996,"cmd":"record","args":["questdiamondgive"],"ok":true}
+{"t":1796365046,"cmd":"compare","args":["questdiamondgive","--transplant","1"],"ok":true,"session":"questdiamondgive","end":"match"}
+{"t":1796365074,"cmd":"record","args":["questdiamondgive"],"ok":true}
+{"t":1796365120,"cmd":"compare","args":["questdiamondgive","--transplant","1"],"ok":true,"session":"questdiamondgive","end":"match"}
+{"t":1796365149,"cmd":"compare","args":["questmadgodup","--lockstep"],"ok":true,"session":"questmadgodup","end":"census: 0 things differ"}
+{"t":1796365155,"cmd":"compare","args":["questmadgodlevel","--lockstep"],"ok":true,"session":"questmadgodlevel","end":"census: 0 things differ"}
+{"t":1796365175,"cmd":"compare","args":["questmadgodout","--lockstep"],"ok":true,"session":"questmadgodout","end":"census: 0 things differ"}
+{"t":1796365228,"cmd":"compare","args":["questdiamondgive","--lockstep"],"ok":true,"session":"questdiamondgive","end":"census: 0 things differ"}
+{"t":1796365358,"cmd":"suspects","args":["--unlooked"],"ok":true}

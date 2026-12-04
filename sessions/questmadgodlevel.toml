@@ -1,0 +1,15 @@
+inputs = "questmadgodlevel.inputs"
+seconds = 1718.0
+
+[from]
+session = "questmadgodup"
+tick = 10
+cycle = 13548481533
+
+[trace]
+hash = "2fbc0577a077eeb4bcd491de9ab09c6f4909190320de085d6388c6346b899d21"
+run = "80a56b29c29ba2f87383cef531d9f236a859b6afe61b30c9330b48dbfefb7673"
+ticks = 23
+clockwork = "0.1.0"
+memory = "44df6a055c9554898d9d55165f35b98c689d4902fc638e2d408e2e8599584ef3"
+identity = "29f8ab21622a5a4f4071779a9cd144b9de136d873ecc79e8ea288aa7479eed54"

@@ -1,0 +1,9 @@
+# From questmadgodlevel's end (the Temple of the Mad God's first level, the level's points spent), set by edits before
+# its way out at (6, 20), from (6, 21) facing it (-y): Up held, the dungeon left (the world map from a quest dungeon);
+# Summerset Isle's region (66, 157); Lillandril (62, 54) clicked, its days' box answered; Travel. Roadmap phase 10.
+1720000:{hold up 2500}
+1725000:{click 132 157}
+1729000:{mouse 124 54 0}
+1730000:{click 124 54}
+1733000:{click 206 120}
+1736000:{click 124 181}

@@ -1,0 +1,22 @@
+# From questmadgodout's end (arrived at Lillandril from the Temple of the Mad God, the diamond carried; the arrival's
+# box waiting): the box answered by Space (a click's press would walk on through the gate the arrival faces); then,
+# by edits, under the sign of its mages' guild (32, 67) facing the door (32, 68), a click enters it, the greeting
+# answered; by edits before the keeper (12, 8), a click: the favour's item given, the Crystal Tower marked on the
+# province's map, its pages in message boxes; the guild's menu, E. Roadmap phase 10.
+1754000:{keydown space}
+1754300:{keyup space}
+1759700:{mouse 320 70 0}
+1760500:{click 320 70}
+1766000:{keydown space}
+1766300:{keyup space}
+1770000:{mouse 320 90 0}
+1771000:{click 320 90}
+1775000:{keydown space}
+1775300:{keyup space}
+1778000:{keydown space}
+1778300:{keyup space}
+1781000:{keydown space}
+1781300:{keyup space}
+1784000:{keydown space}
+1784300:{keyup space}
+1786500:e

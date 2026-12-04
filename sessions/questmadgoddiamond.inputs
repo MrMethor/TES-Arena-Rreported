@@ -1,0 +1,8 @@
+# From questmadgodriddle's end (in the diamond's room on the Temple of the Mad God's second level), set by edits at
+# (17, 3) facing -x: the diamond (flat 806Dh, `*ITEM 13` DIAMOND.IMG) at (16, 3) ahead, clicked where it is drawn under
+# the hand (149..169 x 109..122): the favour's item found, its box; a click. Roadmap phase 10. Clicks give x twice the
+# game's.
+1684000:{mouse 320 115 0}
+1685000:{click 320 115}
+1688000:{mouse 320 100 0}
+1689000:{click 320 100}

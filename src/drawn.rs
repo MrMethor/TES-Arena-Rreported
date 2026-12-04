@@ -87,6 +87,9 @@ pub enum Drawn {
     Copied,
     /// The pointer taken off (`+0541E`): what was under it put back into the buffer, wherever it was drawn.
     PointerOff,
+    /// The mouse zones' pointer on the screen itself at the mouse on the bar (`+286AF`'s `+077EC`, DS:A900 A000h), the
+    /// screen under it kept, as a walk a screen paused goes on (`key_movement` after the world map a way out opened).
+    BarPointer(u16, u16),
     /// A picture (`+056CC`, by `+17619` with flags | 4): the IMG named so drawn into the buffer at its place
     /// (`+0582C`) unless flags & 80h; with 40h the buffer copied to the screen (`+0946A`); its palette, if it has
     /// one and flags lack 10h, to the DAC (`+09B56`; with 20h faded to it in 12 steps, `+05E50`).

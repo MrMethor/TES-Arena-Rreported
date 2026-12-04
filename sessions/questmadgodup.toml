@@ -1,0 +1,41 @@
+inputs = "questmadgodup.inputs"
+seconds = 1700.0
+
+[from]
+session = "questmadgoddiamond"
+tick = 25
+cycle = 13533429901
+
+[trace]
+hash = "e623737972df4199fa526a42b7db0508a43c7c289bbf15df2d03811caca6aba5"
+run = "2a0c1e15ee76ec5b5df975ccb23dd5c041445139b78bfea73db85a85bc3b4381"
+ticks = 10
+clockwork = "0.1.0"
+memory = "245427571ba6bf4e21a29303d42c5495e9d6e67268ccfc59dd85a1775fe9851f"
+identity = "eb653cab2c97616ed05605331ebfc2a5ecbf5a0425e866d8ef24270e57e748d6"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the second level at (43, 74), before its way up (42, 74)"
+
+[edit.value]
+x = 5568
+y = 9536
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the second level at (43, 74), before its way up (42, 74)"
+
+[edit.value]
+x = 5568
+y = 9536
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, -x"
+value = 384
