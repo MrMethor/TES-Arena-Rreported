@@ -1728,7 +1728,12 @@ impl Arena {
         }
         if sound != 0xFF && sound != self.view.sound_played {
             self.view.sound_played = sound;
-            // The entry's cell, its low byte doubled: as `player_cell` has one.
+            // The entry's cell, its low byte doubled: as `player_cell` has one. Read back from the entry after its
+            // text's task, which marked a once-text's taken (quirk `cell_sound_at_taken_key`: cell FFFEh).
+            let key = match self.level.texts.get(2 * i) {
+                Some(&now) if rrc_runtime::keeps("cell_sound_at_taken_key") => now,
+                _ => key,
+            };
             let [x, y] = key.to_le_bytes();
             self.play_sound(sound, u16::from_le_bytes([x.wrapping_add(x), y]), tick);
         }
@@ -4306,6 +4311,9 @@ struct Screen {
     /// DS:CCC2's block's 16th light table (+F00h): `+0AAA2` fills the 14th and 15th, the 16th keeps what the memory
     /// held before; a blended pixel of value 15 reads it (`+09546`). Given (`light_block_last`), else zeros.
     light_block_last: Option<Vec<u8>>,
+    /// Whether the block's 14th table's first 16 entries are `dark_colours` (`Drawn::DarkTable`): given
+    /// (`light_block_dark`, any of them not zero), else as `+0AAA2` makes them, zeros.
+    light_dark_filled: bool,
     /// The block's 15th table (+E00h) as a blended creature's placing filled it, for the level it was filled in
     /// (its INF's key: the level's load fills it again, `+0AAA2`).
     light_block_blend: Option<(Vec<u8>, u8)>,
@@ -4420,6 +4428,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.sky_block = bytes(&own["sky_block"]);
         // Null while DS:CCC2 is (before a level's load allocates the block).
         self.light_block_last = bytes(&own["light_block_last"]);
+        self.light_dark_filled = bytes(&own["light_block_dark"]).is_some_and(|b| b.iter().any(|&c| c != 0));
         // The light tables' buffer: fog.lgt's or not (null, a start folder from before it was given: the flags').
         self.light_fog = bytes(&own["light_tables"]).map(|b| textures::fog_tables_held(&b));
         self.light_block_blend = None;
@@ -4764,10 +4773,18 @@ impl Screen {
                 self.light_block_blend = Some((level.inf_key().to_vec(), a));
                 self.light_block_last = Some(vec![b; 256]);
             }
+            if let &drawn::Drawn::DarkTable { filled } = d {
+                self.light_dark_filled = filled;
+            }
         }
         let blend = self.light_block_blend.as_ref().filter(|(k, _)| k == level.inf_key()).map(|&(_, c)| c);
         for (_, t) in self.textures.iter_mut().chain(self.walls_textures.iter_mut()) {
-            textures::tables_past(&mut t.sprite_lights, blend, self.light_block_last.as_deref());
+            textures::tables_past(
+                &mut t.sprite_lights,
+                self.light_dark_filled,
+                blend,
+                self.light_block_last.as_deref(),
+            );
         }
         let walls_textures = scene.walls_lit.as_ref().and(self.walls_textures.as_ref()).map(|(_, t)| t);
         let Some((_, textures)) = &self.textures else {
@@ -5869,7 +5886,7 @@ impl Screen {
                 }
             }
             // Taken before the view is drawn (`light_block_blend`, `light_fog`).
-            Drawn::BlendColours(..) | Drawn::LightTables { .. } => {}
+            Drawn::BlendColours(..) | Drawn::DarkTable { .. } | Drawn::LightTables { .. } => {}
             Drawn::Colour { index, rgb } => {
                 let at = usize::from(*index) * 3;
                 if let Some(to) = frame.palette.get_mut(at..at + 3) {

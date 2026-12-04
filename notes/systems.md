@@ -1370,6 +1370,20 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   lockstep too; `questkhurasout` (the way up from (52, 58), the way out from (49, 3), the world map to Camlorn, an
   arrival at 06:12, no taunt by day) and `questmapgive` (the temple by day, the keeper given the map, Brother Haffas:
   the Crypt of Hearts, High Rock's location 32, (198, 62); one page, then the temple's menu) too.
+- The sixth piece's dungeon, the Crypt of Hearts (High Rock's location 32, (198, 62); 41649375.mif, four levels):
+  crypt1.inf, its start (2, 5), its way out (0Fh) at (2, 6), down (0Eh) at (53, 4); crypt2.inf, up at (53, 4), down
+  at (56, 54); crypt3.inf, up at (56, 54), down at (56, 58), a once-text (TRIG text 0, `~`, sound 18) at (56, 53);
+  crypt4.inf, up (0Fh) at (56, 58), the riddle (TRIG text 0 at (34, 32), the answer "shadow") before the door
+  (33, 32, lock 255) that opens by itself on the right answer, the piece (`*ITEM 13`, chaos2.dfa, flat 46h, `Y:-50`)
+  at (30, 32), two fire daemons at (32, 30) and (32, 34). A camera cell's text plays its sound at the entry's cell
+  read back after its task, which a once-text marked taken (FFFFh): its sound at cell FFFEh, the farthest volume
+  (quirk `cell_sound_at_taken_key`). The light tables' block's 14th table (DS:CCC2's D00h) is made by `+0AAA2` with
+  16 zeros first, and filled whole with the dark colour by the fog cleared or put on (`+2350B`, `+235DD`): after a
+  level change by stairs (`+051B8`'s `+234CA`) a far flat's pixels of value 1 to 15 are the dark colour, not black
+  (`Drawn::DarkTable`, given at a transplant as `light_block_dark`). `questhearts` (from `questmapgive`'s end: the
+  world map to the crypt), `questheartsdown` (by edits before each way down), `questheartsriddle` (the riddle
+  answered, the room entered) and `questheartspiece` (the piece clicked, its box: six pieces) match whole, lockstep
+  too.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

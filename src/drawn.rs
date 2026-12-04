@@ -215,6 +215,12 @@ pub enum Drawn {
     /// A blended creature placed (`+25DCE`): the light tables' block's 15th and 16th tables (DS:CCC2's E00h and
     /// F00h) filled with DS:0F74 and DS:0F75, which its pixels of value 14 and 15 draw whatever is under them.
     BlendColours(u8, u8),
+    /// The light tables' block's 14th table (DS:CCC2's D00h) made again: its first 16 entries zeros, as `+0AAA2`
+    /// makes it (a level's load, `+0A561`; a game's, `+2640F`), or `dark_colours` as its others, as the fog cleared
+    /// or put on fills it whole after (`+2350B`, `+235DD`): a flat's pixels of value 1 to 15 at the farthest light.
+    DarkTable {
+        filled: bool,
+    },
     /// The arrows (`+12C35`: `updown.img` read whole into DS:902E's segment at 67B9h; `+12C94` puts its first 8 by
     /// 10h bytes over the buffer at (26h, y), colour 0 left out).
     Arrows(u16),

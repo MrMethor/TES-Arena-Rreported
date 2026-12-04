@@ -1,0 +1,9 @@
+# From questheartsdown's end (the Crypt of Hearts's last level, LEVL 3, crypt4.inf), set by edits at (35, 32) facing
+# -x: Up held walks into (34, 32), the riddle's cell (TRIG text 0, `^255 0`) before the door (33, 32, lock 255) of the
+# piece's room: its text and its answer's prompt; "shadow" typed, Enter: "Thou art correct mortal...", the door opened
+# by itself; Up held walks through it into the room, onto the piece's cell (30, 32), the piece drawn before the eye.
+2206000:{keydown up}
+2209000:{keyup up}
+2213000:shadow{enter}
+2216000:{keydown up}
+2222000:{keyup up}

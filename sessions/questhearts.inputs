@@ -1,0 +1,18 @@
+# From questmapgive's end (the map given at Camlorn's temple, the Brotherhood of Seth: the Crypt of Hearts told; the
+# temple's menu left by E), by edits inside the temple's door facing it: a click on the door (11, 23) goes out; Shift
+# M, the world map; High Rock's region (70, 50); the Crypt of Hearts (198, 62) clicked, its days' box answered;
+# Travel: the sixth piece's dungeon's screen (+29612) until a click in its button; then the dungeon entered. Roadmap
+# phase 10.
+2148000:{mouse 320 70 0}
+2149000:{click 320 70}
+2158000:{keydown lshift}
+2158100:{keydown m}
+2158400:{keyup m}
+2158500:{keyup lshift}
+2161000:{click 140 50}
+2165000:{mouse 396 62 0}
+2166000:{click 396 62}
+2169000:{click 206 120}
+2172000:{click 124 181}
+2178000:{mouse 580 189 0}
+2179000:{click 580 189}

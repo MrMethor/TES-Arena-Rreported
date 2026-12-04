@@ -314,8 +314,10 @@ impl Arena {
         self.town.fog = 0;
         self.town.fog2 = 0;
         self.town.sky_step = 0xFFFF;
-        // +234F4: normal.lgt read again, the block and pages made from it (`+0AAA2`).
+        // +234F4: normal.lgt read again, the block and pages made from it (`+0AAA2`); +2350B: the block's 14th table
+        // filled whole with the dark colour.
         self.drawn.push(crate::drawn::Drawn::LightTables { fog: false });
+        self.drawn.push(crate::drawn::Drawn::DarkTable { filled: true });
     }
 
     /// `+22C81`: the sky's colours' step by the time (by day the time past 100h halved, 3 bytes a step; else 0), the
@@ -409,8 +411,10 @@ impl Arena {
             self.town.fog |= 0x80;
         }
         self.sight.light_levels = DARK_LEVELS.to_vec();
-        // +235B6: fog.lgt read into the light tables' buffer, its block and pages made from it (`+0AAA2`).
+        // +235B6: fog.lgt read into the light tables' buffer, its block and pages made from it (`+0AAA2`); +235CD:
+        // the block's 14th table filled whole with the dark colour.
         self.drawn.push(crate::drawn::Drawn::LightTables { fog: true });
+        self.drawn.push(crate::drawn::Drawn::DarkTable { filled: true });
         // +235E0: the fog's colour, the palette's 71h (22h, 22h, 25h).
         self.drawn.push(crate::drawn::Drawn::Colour { index: 0x71, rgb: [0x22, 0x22, 0x25] });
     }

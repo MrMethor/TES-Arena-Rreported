@@ -1,0 +1,8 @@
+# From questheartsriddle's end (the Crypt of Hearts's last level, LEVL 3, crypt4.inf), on the piece's cell (30, 32)
+# facing -x, the sixth piece (`*ITEM 13`, chaos2.dfa, flat 46h, `Y:-50`) drawn before the eye: clicked where it is
+# drawn (160, 60), its box answered by Space. Roadmap phase 10.
+2229000:{mouse 320 60 0}
+2229200:{mouse 320 60 1}
+2229800:{mouse 320 60 0}
+2233000:{keydown space}
+2233300:{keyup space}

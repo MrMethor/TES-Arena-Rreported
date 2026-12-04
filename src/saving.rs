@@ -684,7 +684,10 @@ impl Arena {
         // +263EF, or from the main menu DS:BA76's task (+262E5): the world set up for play.
         self.world_setup();
         // +263F4: the INF's noon light & 7Fh, DS:4BD0 the place's kind; +263FF: without the light tables' block, the
-        // block made (`+0AAA2`, the presentation's).
+        // block made (`+0AAA2`, the presentation's). From the game +262B4 let it go, from the main menu +0A561 made
+        // it: either way its 14th table's first 16 entries are zeros (with `world_flags` & 8000h from the game, there
+        // is no block, and no flat is lit through it, +0C3EA).
+        self.drawn.push(crate::drawn::Drawn::DarkTable { filled: false });
         self.level.noon_light &= 0x7F;
         self.town.entered = self.level.location_kind;
         if self.flags.world2 & 0x200 != 0 {

@@ -377,8 +377,10 @@ impl Arena {
     }
 
     /// `+0A561`'s planes' tables' blocks, allocated on what the heap held there, which their rows past a build keep:
-    /// hooks `planes_floor_memory` and `planes_ceiling_memory` give it, for the presentation.
+    /// hooks `planes_floor_memory` and `planes_ceiling_memory` give it, for the presentation; then (`+0A59C`) the
+    /// light tables' block made, its 14th table's first 16 entries zeros (`Drawn::DarkTable`).
     pub(crate) fn planes_allocated(&mut self, tick: &Tick) {
+        self.drawn.push(crate::drawn::Drawn::DarkTable { filled: false });
         let floor = tick.inputs.next_call("planes_floor_memory");
         let ceiling = tick.inputs.next_call("planes_ceiling_memory");
         match (floor, ceiling) {

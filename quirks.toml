@@ -72,6 +72,14 @@ shown = "palaceslay tick 3: creatures[0].items[0].condition"
 provenance = "agent"
 
 [[quirk]]
+name = "cell_sound_at_taken_key"
+at = "ACD.EXE+0D3DE"
+what = "A camera cell's sound (+0D3CC) is played at the entry's cell read back from it (+0D3DE: [SI], x doubled) after its text's task ran (+0D3C6): a once-text (~, +00628) marked the entry taken (FFFFh) there, so its sound plays at cell FFFEh, the farthest volume (14h, the mixer's voice 22h at a full menu volume) rather than the entry's own (7Fh on the player's cell)"
+fix = "the entry's cell as it was before its text's task"
+shown = "questheartsdown tick 32: the sound"
+provenance = "agent"
+
+[[quirk]]
 name = "cell_text_kind_from_cell"
 at = "ACD.EXE+00634"
 what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows"

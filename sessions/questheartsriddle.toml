@@ -1,0 +1,41 @@
+inputs = "questheartsriddle.inputs"
+seconds = 2228.0
+
+[from]
+session = "questheartsdown"
+tick = 65
+cycle = 17628494772
+
+[trace]
+hash = "aa82890c7737ee32541286c6baa961db78976fa160dc0ca225fa8156f6f6bff4"
+run = "5de242ddcd86608d38bea975ba141274eebc736767c1b0ba57ffd4a0f0d736a2"
+ticks = 77
+clockwork = "0.1.0"
+memory = "132ca44ee71220d6acbe6de220e0dfc9a5c2c2f4db0f1fd6b375b0780565eff9"
+identity = "6bdc1b0c491c323855ffb11f9f2953e838cdd1d18169754f32c8610c307e0e6e"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the last level at (35, 32), before the riddle's cell (34, 32) and the door (33, 32)"
+
+[edit.value]
+x = 4544
+y = 4160
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the last level at (35, 32), before the riddle's cell (34, 32) and the door (33, 32)"
+
+[edit.value]
+x = 4544
+y = 4160
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the door, -x"
+value = 384

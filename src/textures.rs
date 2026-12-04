@@ -220,7 +220,14 @@ pub fn sprite_lights(dark: u8, fog: bool) -> Vec<u8> {
 
 /// The block's 15th table (+E00h) as a blended creature's placing filled it, and its 16th (+F00h), which the level's
 /// load doesn't write: what a placing filled it with or DS:CCC2's memory held before (given at a transplant).
-pub fn tables_past(block: &mut [u8], blend: Option<u8>, last: Option<&[u8]>) {
+/// The 14th's first 16 entries (+D00h): `dark_colours`, as its others, once the fog cleared or put on filled it
+/// (`Drawn::DarkTable`), else zeros.
+pub fn tables_past(block: &mut [u8], dark_filled: bool, blend: Option<u8>, last: Option<&[u8]>) {
+    if let Some(&dark) = block.get(0xD10) {
+        if let Some(to) = block.get_mut(0xD00..0xD10) {
+            to.fill(if dark_filled { dark } else { 0 });
+        }
+    }
     if let (Some(c), Some(to)) = (blend, block.get_mut(0xE00..0xF00)) {
         to.fill(c);
     }

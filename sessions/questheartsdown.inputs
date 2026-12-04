@@ -1,0 +1,12 @@
+# From questhearts's end (the Crypt of Hearts entered at its first level, LEVL 0, crypt1.inf, at (2, 5)), set by edits
+# before its way down (texture 0Eh) at (53, 4), from (52, 4) facing it (+x): Up held walks into it (LEVL 1,
+# crypt2.inf); by edits before its way down (0Eh) at (56, 54), from (56, 53) facing it (+y): Up held (LEVL 2,
+# crypt3.inf); by edits before its way down (0Eh) at (56, 58), from (56, 59) facing it (-y): Up held, the last level
+# (LEVL 3, crypt4.inf: the riddle at (34, 32), TRIG text 0, before the door (33, 32) of lock 255 and the room of the
+# piece, `*ITEM 13`, chaos2.dfa, flat 46h at (30, 32)). Roadmap phase 10.
+2188000:{keydown up}
+2189000:{keyup up}
+2193000:{keydown up}
+2194000:{keyup up}
+2198000:{keydown up}
+2199000:{keyup up}

@@ -1,0 +1,41 @@
+inputs = "questhearts.inputs"
+seconds = 2186.0
+
+[from]
+session = "questmapgive"
+tick = 67
+cycle = 17165184152
+
+[trace]
+hash = "4a3c11a4e4e10a79054df5ac8ffdc3f3056e9f4d76c39f7f5328a76463b7c27a"
+run = "3217b57d7292dd8ffaa04055898817c5406fbcbcb3ef6e27656b95fd2c186acc"
+ticks = 53
+clockwork = "0.1.0"
+memory = "031677993decfc15649be9e3c4f045096788657d70810f5c3333bbd2b3b5b7c7"
+identity = "e6aef5c58c8d71323ccb97081c90e1d03f88f5791255ed20e44c0b40f229d4ee"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the temple's door (11, 23), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the temple's door (11, 23), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the temple's door, +y"
+value = 0

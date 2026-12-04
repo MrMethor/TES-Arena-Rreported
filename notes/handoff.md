@@ -115,9 +115,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   dungeon); `questcrystalout` (down and out to the world map) and `questvision6` (the vision after the fifth piece)
   too; `questcamlorn` (by the world map to Camlorn, the sixth step at its temple, the Brotherhood of Seth, by day)
   too; `questkhuras`, `questkhurasdown` and `questkhurasmap` (the Mines of Khuras, its second level, Brother
-  Barnabus's map taken), `questkhurasout` and `questmapgive` (the map given at Camlorn's temple) too. Next: the
-  sixth piece's dungeon, the Crypt of Hearts (High Rock's location 32, (198, 62)), as `questcrystal` did. An inputs file's comment edited after `rrc suspects` makes its session unlooked again: write
-  the comments first.
+  Barnabus's map taken), `questkhurasout` and `questmapgive` (the map given at Camlorn's temple) too; `questhearts`,
+  `questheartsdown`, `questheartsriddle` and `questheartspiece` (the Crypt of Hearts, its riddle, the sixth piece
+  taken) too (`notes/systems.md`, the sixth piece's dungeon). Next: out of the crypt (its way up at (56, 58) on each
+  level, out at (2, 6)) and the vision after the sixth piece, as `questcrystalout` and `questvision6` did. An inputs
+  file's comment edited after `rrc suspects` makes its session unlooked again: write the comments first.
 - **A level's map in a run** (2026-12-04): `level_map_segment` holds the run's segment (its bytes 5E 6D are 6D5Eh);
   read the map with `rrc peek S --tick N @6D5E:0000 --len 32768` (D220: `@` for the run's addresses; without it a
   segment is Ghidra's, which counts from 1000h while the run loads ACD.EXE at 118h), or from the trace's
