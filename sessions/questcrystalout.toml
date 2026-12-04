@@ -1,0 +1,119 @@
+inputs = "questcrystalout.inputs"
+seconds = 1882.0
+
+[from]
+session = "questcrystalpiece"
+tick = 21
+cycle = 14860153424
+
+[trace]
+hash = "058bd3378f93b5d2cf6ae0b018a5f644a72f953fcdee490b59f308daa8daaee6"
+run = "a88edfbe569d8f93767a59615c3f682a9065e65b4d29a6593167ea0b509c1c6e"
+ticks = 71
+clockwork = "0.1.0"
+memory = "95c0c4571c9b54a089f380d36cf343ffd0a8bc1fbbeb032cc2f175dac42e75cf"
+identity = "8d9680da2a29bcd1811f6ea9892c0b45cda85ed3d522092cca99ae905e5587c6"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the top level's way down (5, 48), at (5, 47)"
+
+[edit.value]
+x = 704
+y = 6080
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the top level's way down (5, 48), at (5, 47)"
+
+[edit.value]
+x = 704
+y = 6080
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, +y"
+value = 0
+
+[[edit]]
+tick = 20
+at = "player_position"
+note = "a scenario: before the third level's way down (6, 2), at (5, 2)"
+
+[edit.value]
+x = 704
+y = 320
+z = 60
+
+[[edit]]
+tick = 20
+at = "moved_position"
+note = "a scenario: before the third level's way down (6, 2), at (5, 2)"
+
+[edit.value]
+x = 704
+y = 320
+z = 60
+
+[[edit]]
+tick = 20
+at = "player_angle"
+note = "a scenario: facing the way down, +x"
+value = 128
+
+[[edit]]
+tick = 38
+at = "player_position"
+note = "a scenario: before the second level's way down (37, 7), at (37, 6)"
+
+[edit.value]
+x = 4800
+y = 832
+z = 60
+
+[[edit]]
+tick = 38
+at = "moved_position"
+note = "a scenario: before the second level's way down (37, 7), at (37, 6)"
+
+[edit.value]
+x = 4800
+y = 832
+z = 60
+
+[[edit]]
+tick = 38
+at = "player_angle"
+note = "a scenario: facing the way down, +y"
+value = 0
+
+[[edit]]
+tick = 58
+at = "player_position"
+note = "a scenario: before the first level's way out (45, 47), at (45, 46)"
+
+[edit.value]
+x = 5824
+y = 5952
+z = 60
+
+[[edit]]
+tick = 58
+at = "moved_position"
+note = "a scenario: before the first level's way out (45, 47), at (45, 46)"
+
+[edit.value]
+x = 5824
+y = 5952
+z = 60
+
+[[edit]]
+tick = 58
+at = "player_angle"
+note = "a scenario: facing the way out, +y"
+value = 0

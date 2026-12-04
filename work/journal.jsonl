@@ -6960,3 +6960,85 @@
 {"t":1796366553,"cmd":"compare","args":["questcrystalpiece","--lockstep"],"ok":true,"session":"questcrystalpiece","end":"census: 0 things differ"}
 {"t":1796366553,"cmd":"peek","args":["questcrystalpiece","--tick","21","main_quest"],"ok":false}
 {"t":1796366660,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796366778,"cmd":"session","args":["add","questcrystalout","--seconds","1866","--from","questcrystalpiece","--tick","21","--inputs","sessions/questcrystalout.inputs"],"ok":true}
+{"t":1796366778,"cmd":"session","args":["edit","questcrystalout","2","player_position","{\"x\":704,\"y\":6080,\"z\":60}","--note","a scenario: before the top level's way down (5, 48), at (5, 47)"],"ok":true}
+{"t":1796366778,"cmd":"session","args":["edit","questcrystalout","2","moved_position","{\"x\":704,\"y\":6080,\"z\":60}","--note","a scenario: before the top level's way down (5, 48), at (5, 47)"],"ok":true}
+{"t":1796366778,"cmd":"session","args":["edit","questcrystalout","2","player_angle","0","--note","a scenario: facing the way down, +y"],"ok":true}
+{"t":1796366784,"cmd":"record","args":["questcrystalout"],"ok":true}
+{"t":1796366785,"cmd":"peek","args":["questcrystalout","--tick","8","level_number"],"ok":true}
+{"t":1796366786,"cmd":"peek","args":["questcrystalout","--tick","10","level_number"],"ok":true}
+{"t":1796366786,"cmd":"peek","args":["questcrystalout","--tick","12","level_number"],"ok":true}
+{"t":1796366787,"cmd":"peek","args":["questcrystalout","--tick","14","level_number"],"ok":true}
+{"t":1796366788,"cmd":"peek","args":["questcrystalout","--tick","16","level_number"],"ok":true}
+{"t":1796366789,"cmd":"peek","args":["questcrystalout","--tick","18","level_number"],"ok":true}
+{"t":1796366790,"cmd":"peek","args":["questcrystalout","--tick","20","level_number"],"ok":true}
+{"t":1796366792,"cmd":"peek","args":["questcrystalout","--tick","22","level_number"],"ok":true}
+{"t":1796366795,"cmd":"frame","args":["questcrystalout","--tick","22","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qco22.png"],"ok":true}
+{"t":1796366801,"cmd":"session","args":["edit","questcrystalout","20","player_position","{\"x\":704,\"y\":320,\"z\":60}","--note","a scenario: before the third level's way down (6, 2), at (5, 2)"],"ok":true}
+{"t":1796366801,"cmd":"session","args":["edit","questcrystalout","20","moved_position","{\"x\":704,\"y\":320,\"z\":60}","--note","a scenario: before the third level's way down (6, 2), at (5, 2)"],"ok":true}
+{"t":1796366801,"cmd":"session","args":["edit","questcrystalout","20","player_angle","128","--note","a scenario: facing the way down, +x"],"ok":true}
+{"t":1796366806,"cmd":"record","args":["questcrystalout"],"ok":true}
+{"t":1796366808,"cmd":"peek","args":["questcrystalout","--tick","26","level_number"],"ok":true}
+{"t":1796366810,"cmd":"peek","args":["questcrystalout","--tick","30","level_number"],"ok":true}
+{"t":1796366812,"cmd":"peek","args":["questcrystalout","--tick","32","level_number"],"ok":true}
+{"t":1796366814,"cmd":"peek","args":["questcrystalout","--tick","34","level_number"],"ok":true}
+{"t":1796366816,"cmd":"peek","args":["questcrystalout","--tick","36","level_number"],"ok":true}
+{"t":1796366819,"cmd":"peek","args":["questcrystalout","--tick","38","level_number"],"ok":true}
+{"t":1796366821,"cmd":"peek","args":["questcrystalout","--tick","40","level_number"],"ok":true}
+{"t":1796366825,"cmd":"session","args":["edit","questcrystalout","38","player_position","{\"x\":4800,\"y\":832,\"z\":60}","--note","a scenario: before the second level's way down (37, 7), at (37, 6)"],"ok":true}
+{"t":1796366825,"cmd":"session","args":["edit","questcrystalout","38","moved_position","{\"x\":4800,\"y\":832,\"z\":60}","--note","a scenario: before the second level's way down (37, 7), at (37, 6)"],"ok":true}
+{"t":1796366825,"cmd":"session","args":["edit","questcrystalout","38","player_angle","0","--note","a scenario: facing the way down, +y"],"ok":true}
+{"t":1796366833,"cmd":"record","args":["questcrystalout"],"ok":true}
+{"t":1796366836,"cmd":"peek","args":["questcrystalout","--tick","46","level_number"],"ok":true}
+{"t":1796366836,"cmd":"peek","args":["questcrystalout","--tick","50","level_number"],"ok":true}
+{"t":1796366837,"cmd":"peek","args":["questcrystalout","--tick","52","level_number"],"ok":true}
+{"t":1796366838,"cmd":"peek","args":["questcrystalout","--tick","54","level_number"],"ok":true}
+{"t":1796366839,"cmd":"peek","args":["questcrystalout","--tick","56","level_number"],"ok":true}
+{"t":1796366840,"cmd":"peek","args":["questcrystalout","--tick","58","level_number"],"ok":true}
+{"t":1796366841,"cmd":"peek","args":["questcrystalout","--tick","60","level_number"],"ok":true}
+{"t":1796366846,"cmd":"session","args":["edit","questcrystalout","58","player_position","{\"x\":5824,\"y\":5952,\"z\":60}","--note","a scenario: before the first level's way out (45, 47), at (45, 46)"],"ok":true}
+{"t":1796366846,"cmd":"session","args":["edit","questcrystalout","58","moved_position","{\"x\":5824,\"y\":5952,\"z\":60}","--note","a scenario: before the first level's way out (45, 47), at (45, 46)"],"ok":true}
+{"t":1796366846,"cmd":"session","args":["edit","questcrystalout","58","player_angle","0","--note","a scenario: facing the way out, +y"],"ok":true}
+{"t":1796366856,"cmd":"record","args":["questcrystalout"],"ok":true}
+{"t":1796366856,"cmd":"trace","args":["questcrystalout"],"ok":true}
+{"t":1796366859,"cmd":"frame","args":["questcrystalout","--tick","71","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qco71.png"],"ok":true}
+{"t":1796366936,"cmd":"compare","args":["questcrystalout","--transplant","1"],"ok":true,"session":"questcrystalout","end":"match"}
+{"t":1796367015,"cmd":"compare","args":["questcrystalout","--lockstep"],"ok":true,"session":"questcrystalout","end":"census: 0 things differ"}
+{"t":1796367028,"cmd":"peek","args":["questcrystalout","--tick","71","DS:0F77"],"ok":true}
+{"t":1796367031,"cmd":"peek","args":["questcolossusout","--tick","50","DS:0F77"],"ok":true}
+{"t":1796367036,"cmd":"show","args":["DS:80EC","--bytes","8"],"ok":true}
+{"t":1796367153,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796367173,"cmd":"session","args":["add","questvision6","--seconds","1925","--from","questcrystalout","--tick","60","--inputs","sessions/questvision6.inputs"],"ok":true}
+{"t":1796367209,"cmd":"record","args":["questvision6"],"ok":true}
+{"t":1796367214,"cmd":"frame","args":["questvision6","--tick","20","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-20.png"],"ok":true}
+{"t":1796367214,"cmd":"frame","args":["questvision6","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-30.png"],"ok":true}
+{"t":1796367214,"cmd":"frame","args":["questvision6","--tick","40","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-40.png"],"ok":true}
+{"t":1796367214,"cmd":"frame","args":["questvision6","--tick","47","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-47.png"],"ok":true}
+{"t":1796367223,"cmd":"frame","args":["questvision6","--tick","6","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-6.png"],"ok":true}
+{"t":1796367223,"cmd":"frame","args":["questvision6","--tick","10","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-10.png"],"ok":true}
+{"t":1796367223,"cmd":"frame","args":["questvision6","--tick","14","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-14.png"],"ok":true}
+{"t":1796367223,"cmd":"frame","args":["questvision6","--tick","18","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-18.png"],"ok":true}
+{"t":1796367223,"cmd":"frame","args":["questvision6","--tick","24","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-24.png"],"ok":true}
+{"t":1796367223,"cmd":"frame","args":["questvision6","--tick","34","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-34.png"],"ok":true}
+{"t":1796367223,"cmd":"trace","args":["questvision6"],"ok":true}
+{"t":1796367235,"cmd":"frame","args":["questvision6","--tick","26","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-26.png"],"ok":true}
+{"t":1796367235,"cmd":"frame","args":["questvision6","--tick","27","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-27.png"],"ok":true}
+{"t":1796367235,"cmd":"frame","args":["questvision6","--tick","28","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-28.png"],"ok":true}
+{"t":1796367235,"cmd":"frame","args":["questvision6","--tick","29","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-29.png"],"ok":true}
+{"t":1796367235,"cmd":"frame","args":["questvision6","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-30.png"],"ok":true}
+{"t":1796367235,"cmd":"frame","args":["questvision6","--tick","31","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-31.png"],"ok":true}
+{"t":1796367245,"cmd":"show","args":["DS:80F4","--bytes","8"],"ok":true}
+{"t":1796367252,"cmd":"peek","args":["questvision6","--tick","24","actors"],"ok":true}
+{"t":1796367258,"cmd":"peek","args":["questvision6","--tick","24","DS:0C57","--len","644"],"ok":true}
+{"t":1796367268,"cmd":"peek","args":["questvision6","--tick","6","DS:0C57","--len","224"],"ok":true}
+{"t":1796367269,"cmd":"peek","args":["questvision6","--tick","24","DS:0C57","--len","224"],"ok":true}
+{"t":1796367270,"cmd":"peek","args":["questvision6","--tick","24","player_position"],"ok":true}
+{"t":1796367321,"cmd":"record","args":["questvision6"],"ok":true}
+{"t":1796367321,"cmd":"trace","args":["questvision6"],"ok":true}
+{"t":1796367321,"cmd":"frame","args":["questvision6","--tick","20","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-20.png"],"ok":true}
+{"t":1796367321,"cmd":"frame","args":["questvision6","--tick","25","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-25.png"],"ok":true}
+{"t":1796367321,"cmd":"frame","args":["questvision6","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-30.png"],"ok":true}
+{"t":1796367321,"cmd":"frame","args":["questvision6","--tick","101","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qv6-101.png"],"ok":true}
+{"t":1796367354,"cmd":"compare","args":["questvision6","--transplant","1"],"ok":true,"session":"questvision6","end":"match"}
+{"t":1796367369,"cmd":"compare","args":["questvision6","--lockstep"],"ok":true,"session":"questvision6","end":"census: 0 things differ"}
+{"t":1796367464,"cmd":"suspects","args":["--unlooked"],"ok":true}

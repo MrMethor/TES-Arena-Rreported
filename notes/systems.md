@@ -1317,14 +1317,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   picked there (`questmadgoddiamond`: the favour's item found, its box). Back: the second level's way up (42, 74)
   (`questmadgodup`; the new level's minute gives a level, `questmadgodlevel` spends its 6 points), the first level's
   way out (6, 20) from (6, 21), the world map to Lillandril (`questmadgodout`), and the diamond given to Corim at its
-  guild (`questdiamondgive`: the Crystal Tower, the sixth piece's dungeon, marked on Summerset Isle's map). On the
+  guild (`questdiamondgive`: the Crystal Tower, the fifth piece's dungeon, marked on Summerset Isle's map). On the
   way: the mouse zones on the bar put the driver's position at the mouse (`+286AF`'s `+077F0`, INT 33h 04h), which
   matters where `key_movement` put back a mouse the journey moved (its pop after `move_forward`); the zones' pointer
   then drawn on the blank screen the arrival fades (`Drawn::BarPointer`); the liquid's pages given at a transplant
   are let go when the pass's own pages differ, a screen having let them go (`liquid_file` FFFFh) and the next view
   read the same file again. The arrival at Lillandril faces its gate: the box answered by a click, the press walks
   the player on through it into the wilderness, so `questdiamondgive` answers it by Space.
-- The sixth piece's dungeon, the Crystal Tower (2026-12-04; Summerset Isle's location 32, (139, 22) on its map):
+- The fifth piece's dungeon, the Crystal Tower (2026-12-04; Summerset Isle's location 32, (139, 22) on its map):
   42488253.mif, four levels of 50 × 50 whose MHDR's starting level (+18) is 3, the bottom: LEVL 3 crystal1.inf (the
   start (45, 46) facing the way out, a LEVELDOWN past the last level, at (45, 47); its way up, texture 0Eh, at (37, 7)),
   LEVL 2 crystal2.inf (way up 0Eh at (6, 2)), LEVL 1 crystal3.inf (way up 1Ch at (5, 48)), LEVL 0 crystal4.inf, the
@@ -1339,6 +1339,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   took the starting level; and an enemy let go (`+0269E`, at a level's change, a rest, a theft's people gone, out of
   range) frees the status records on it (`status_release`, a creature's spell on itself), the interface then drawn
   again (`status_free`'s `interface_state` 80h at +2F115): the tower's first level had such a creature.
+  `questcrystalout` (from `questcrystalpiece`'s end: by edits before each way down, facing it, Up held: LEVL 0's
+  (0Dh) at (5, 48) from (5, 47); at tick 20 LEVL 1's (1Bh) at (6, 2) from (5, 2) facing +x; at tick 38 LEVL 2's
+  (0Dh) at (37, 7) from (37, 6); at tick 58 the way out (45, 47) from (45, 46): the world map) and `questvision6`
+  (from its tick 60: Up, the world map; one Esc closes it, back on the first level, where a second Esc opens the
+  game's menu; R, C, 1 Enter: the vision after the fifth piece, "three pieces left", its screens let go, its box
+  answered) match whole, lockstep too. DS:0F77 counts the pieces held: 5 after the tower (DS:80EC's fifth province
+  is 4); the sixth step's city is DS:80F4's sixth, Camlorn (High Rock, province 0, (43, 103) on its map).
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

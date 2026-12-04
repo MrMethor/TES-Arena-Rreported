@@ -1,0 +1,17 @@
+# From questcrystalout's tick 60 (the Crystal Tower's first level, LEVL 3, before the way out at (45, 47) facing it,
+# the fifth piece carried): Up held, the dungeon left (the world map from a quest dungeon); Esc: the map closed, back
+# on the first level (one Esc here: a second opens the game's menu); R, camp (C), one hour (1, Enter): the vision at
+# the rest's end (after the fifth piece), its screens let go (Esc twice), its box answered. Roadmap phase 10.
+1875000:{hold up 1000}
+1880000:{keydown esc}
+1880300:{keyup esc}
+1884000:{keydown r}
+1884300:{keyup r}
+1886000:{keydown c}
+1886300:{keyup c}
+1888000:1{enter}
+1898000:{keydown esc}
+1898300:{keyup esc}
+1906000:{keydown esc}
+1906300:{keyup esc}
+1914000:{click 320 80}

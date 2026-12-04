@@ -1,0 +1,16 @@
+description = "The vision after the fifth piece, at a rest's end in the Crystal Tower (roadmap phase 10)"
+inputs = "questvision6.inputs"
+seconds = 1920.0
+
+[from]
+session = "questcrystalout"
+tick = 60
+cycle = 14984935862
+
+[trace]
+hash = "868fb2d2de3b516ed331e935d53b62981c470ae2cacdb36a7f40b5ea6303c0d4"
+run = "d7b01c27e415eabd2f9caa48c247e4270aeea1f6022207c1bcc3352ebbbe002a"
+ticks = 101
+clockwork = "0.1.0"
+memory = "73f6716f58e1e539ecdba3a8a767d4673ed2c088bb15e78ce7fad498df0d9724"
+identity = "661855857a0a4ce63e64e3f700f43c047aa3744992a3d860d1d9f63ba1ad7ace"

@@ -1,0 +1,12 @@
+# From questcrystalpiece's end (the fifth piece taken on the Crystal Tower's top, LEVL 0), set by edits before each
+# way down, facing it, Up held: LEVL 0's (texture 0Dh) at (5, 48) from (5, 47) facing +y; LEVL 1's (1Bh) at (6, 2)
+# from (5, 2) facing +x; LEVL 2's (0Dh) at (37, 7) from (37, 6) facing +y; LEVL 3's, the way out past the last level,
+# at (45, 47) from (45, 46) facing +y: the world map from a quest dungeon. Roadmap phase 10.
+1860000:{keydown up}
+1861000:{keyup up}
+1865000:{keydown up}
+1866000:{keyup up}
+1870000:{keydown up}
+1871000:{keyup up}
+1875000:{keydown up}
+1876000:{keyup up}
