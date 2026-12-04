@@ -1,0 +1,30 @@
+# From questvision5's end (the Halls of Colossus' first level, a cell east of the way out facing it, the fifth vision
+# seen): Up held, the dungeon left (the world map from a quest dungeon); Summerset Isle's region (66, 157);
+# Lillandril (62, 54) clicked, its days' box answered; Travel; the arrival's box answered; then, by edits, under the
+# sign of its mages' guild (32, 67) facing the door (32, 68), a click enters it, the greeting answered; by edits
+# before the keeper (12, 8), a click: the main quest's step (the fifth piece's: DS:8223's 7), his favour asked, its
+# pages in message boxes, the last with Y or N, Y, then E. Roadmap phase 10.
+1537000:{hold up 1500}
+1541000:{click 132 157}
+1545000:{mouse 124 54 0}
+1546000:{click 124 54}
+1549000:{click 206 120}
+1552000:{click 124 181}
+1571000:{click 320 100}
+1574000:{mouse 320 70 0}
+1575000:{click 320 70}
+1581000:{keydown space}
+1581300:{keyup space}
+1585000:{mouse 320 90 0}
+1586000:{click 320 90}
+1589000:{keydown space}
+1589300:{keyup space}
+1592000:{keydown space}
+1592300:{keyup space}
+1595000:{keydown y}
+1595300:{keyup y}
+1598000:{keydown space}
+1598300:{keyup space}
+1601000:{keydown space}
+1601300:{keyup space}
+1604000:e

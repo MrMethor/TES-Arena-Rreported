@@ -1295,6 +1295,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   Shift M after the level's load (the exit's pass lasts about 6 s), Elsweyr's region, the Temple of Agamanus
   (143, 123), its days' box, Travel, the dungeon's screen clicked) matches whole, lockstep too: the temple's first
   level, two of its people in view.
+- The fifth piece's step (2026-12-04): Lillandril's mages' guild (DS:80F4's fifth, DS:8223's 7; Summerset Isle, the
+  world map's region 4, Lillandril at (62, 54) on its map). The guild's door (32, 68) is wall 1111h with its sign
+  (A252h) on the street side at (32, 67) (`guild_door` 4420h); inside, Winterhold's layout, the keeper (flat 802Ch) at
+  (12, 8). Session `questlillandril` (from `questvision5`'s end: Up into the way out, Summerset Isle, Lillandril,
+  Travel, the arrival's box; by edits under the sign facing the door, a click; by edits at (12, 9) facing the keeper,
+  a click: the favour asked, Y, E) matches whole, lockstep too.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

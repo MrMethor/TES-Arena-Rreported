@@ -1,0 +1,68 @@
+description = "From the Halls of Colossus to Lillandril by the world map, the main quest's fifth step (roadmap phase 10)"
+inputs = "questlillandril.inputs"
+seconds = 1607.0
+
+[from]
+session = "questvision5"
+tick = 90
+cycle = 12284652756
+
+[trace]
+hash = "920dfbf48ffe7c12a073c43f2bbd378e4fd507a2cc59a1dc961ef85f757ec1ab"
+run = "6d27b570769f2f4afcc8c8090456c97b7b1a9c678d5c614051a7b34069d61b3f"
+ticks = 74
+clockwork = "0.1.0"
+memory = "0da58ec23560ae2488e397f687cafa293b0e5ab53977612221c1bb9e436a5f7d"
+identity = "0a39f51c90e40b677c7cdb2538299800c211dfdfdd1810defe3c2f82f87fc74d"
+
+[[edit]]
+tick = 24
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0
+
+[[edit]]
+tick = 24
+at = "player_position"
+note = "a scenario: under the mages' guild's sign (32, 67), before its door (32, 68)"
+
+[edit.value]
+x = 4160
+y = 8640
+z = 60
+
+[[edit]]
+tick = 24
+at = "moved_position"
+note = "a scenario: under the mages' guild's sign (32, 67), before its door (32, 68)"
+
+[edit.value]
+x = 4160
+y = 8640
+z = 60
+
+[[edit]]
+tick = 42
+at = "player_position"
+note = "a scenario: inside the guild at (12, 9), before its keeper (12, 8)"
+
+[edit.value]
+x = 1600
+y = 1216
+z = 60
+
+[[edit]]
+tick = 42
+at = "moved_position"
+note = "a scenario: inside the guild at (12, 9), before its keeper (12, 8)"
+
+[edit.value]
+x = 1600
+y = 1216
+z = 60
+
+[[edit]]
+tick = 42
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

@@ -6635,3 +6635,73 @@
 {"t":1796334913,"cmd":"compare","args":["questagamout","--transplant","1"],"ok":true,"session":"questagamout","end":"match"}
 {"t":1796334926,"cmd":"compare","args":["questvision5","--lockstep"],"ok":true,"session":"questvision5","end":"census: 0 things differ"}
 {"t":1796334986,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796335113,"cmd":"session","args":["add","questlillandril","--seconds","1564","--from","questvision5","--tick","90","--inputs","sessions/questlillandril.inputs"],"ok":true}
+{"t":1796335127,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335131,"cmd":"frame","args":["questlillandril","--tick","17","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/ll17.png"],"ok":true}
+{"t":1796335131,"cmd":"peek","args":["questlillandril","--tick","17","location_id","location_province","game_hour"],"ok":false}
+{"t":1796335131,"cmd":"trace","args":["questlillandril"],"ok":true}
+{"t":1796335154,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335154,"cmd":"trace","args":["questlillandril"],"ok":true}
+{"t":1796335194,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335194,"cmd":"peek","args":["questlillandril","--tick","22","guild_door","game_minutes","time_of_day","player_position","player_angle"],"ok":true}
+{"t":1796335210,"cmd":"peek","args":["questlillandril","--tick","22","level_map_segment"],"ok":true}
+{"t":1796335213,"cmd":"peek","args":["questlillandril","--tick","22","5E6D:433E","--len","6"],"ok":true}
+{"t":1796335213,"cmd":"peek","args":["questlillandril","--tick","22","5E6D:443E","--len","6"],"ok":true}
+{"t":1796335213,"cmd":"peek","args":["questlillandril","--tick","22","5E6D:453E","--len","6"],"ok":true}
+{"t":1796335239,"cmd":"peek","args":["questcorinth","--tick","18","level_map_segment","guild_door"],"ok":true}
+{"t":1796335241,"cmd":"peek","args":["questcorinth","--tick","19","level_map_segment","guild_door"],"ok":true}
+{"t":1796335244,"cmd":"peek","args":["questcorinth","--tick","19","5E6D:2090","--len","6"],"ok":true}
+{"t":1796335245,"cmd":"peek","args":["questcorinth","--tick","19","5E6D:2190","--len","6"],"ok":true}
+{"t":1796335245,"cmd":"peek","args":["questcorinth","--tick","19","5E6D:2290","--len","6"],"ok":true}
+{"t":1796335250,"cmd":"peek","args":["questcorinth","--tick","19","5E6D:4840","--len","6"],"ok":true}
+{"t":1796335250,"cmd":"peek","args":["questcorinth","--tick","19","5E6D:4940","--len","6"],"ok":true}
+{"t":1796335250,"cmd":"peek","args":["questcorinth","--tick","19","5E6D:4A40","--len","6"],"ok":true}
+{"t":1796335276,"cmd":"session","args":["edit","questlillandril","24","player_position","{x = 4160, y = 8896, z = 60}","--note","a scenario: before the mages' guild's door (32, 68), at (32, 69)"],"ok":false}
+{"t":1796335276,"cmd":"session","args":["edit","questlillandril","24","moved_position","{x = 4160, y = 8896, z = 60}","--note","a scenario: before the mages' guild's door (32, 68), at (32, 69)"],"ok":false}
+{"t":1796335276,"cmd":"session","args":["edit","questlillandril","24","player_angle","256","--note","a scenario: facing the guild's door, -y"],"ok":true}
+{"t":1796335289,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335289,"cmd":"frame","args":["questlillandril","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/ll30.png"],"ok":true}
+{"t":1796335294,"cmd":"session","args":["edit","questlillandril","24","player_position","{\"x\": 4160, \"y\": 8896, \"z\": 60}","--note","a scenario: before the mages' guild's door (32, 68), at (32, 69)"],"ok":true}
+{"t":1796335294,"cmd":"session","args":["edit","questlillandril","24","moved_position","{\"x\": 4160, \"y\": 8896, \"z\": 60}","--note","a scenario: before the mages' guild's door (32, 68), at (32, 69)"],"ok":true}
+{"t":1796335307,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335307,"cmd":"frame","args":["questlillandril","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/ll30.png"],"ok":true}
+{"t":1796335315,"cmd":"peek","args":["questlillandril","--tick","30","player_position","player_angle","guild_door"],"ok":true}
+{"t":1796335315,"cmd":"peek","args":["questlillandril","--tick","24","player_position"],"ok":true}
+{"t":1796335332,"cmd":"peek","args":["questlillandril","--tick","30","5E6D:0000","--len","32768"],"ok":true}
+{"t":1796335337,"cmd":"peek","args":["questlillandril","--tick","30","level_map_segment","map2_segment","floor_map_segment"],"ok":true}
+{"t":1796335366,"cmd":"session","args":["edit","questlillandril","27","player_angle","128","--note","probe"],"ok":true}
+{"t":1796335366,"cmd":"session","args":["edit","questlillandril","30","player_angle","0","--note","probe"],"ok":true}
+{"t":1796335366,"cmd":"session","args":["edit","questlillandril","33","player_angle","384","--note","probe"],"ok":true}
+{"t":1796335380,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335380,"cmd":"frame","args":["questlillandril","--tick","26","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/llv26.png"],"ok":true}
+{"t":1796335380,"cmd":"frame","args":["questlillandril","--tick","29","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/llv29.png"],"ok":true}
+{"t":1796335380,"cmd":"frame","args":["questlillandril","--tick","32","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/llv32.png"],"ok":true}
+{"t":1796335380,"cmd":"frame","args":["questlillandril","--tick","35","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/llv35.png"],"ok":true}
+{"t":1796335443,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335443,"cmd":"frame","args":["questlillandril","--tick","28","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/llw.png"],"ok":true}
+{"t":1796335478,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335570,"cmd":"peek","args":["questlillandril","--tick","30","3BA0:138D","4BA0:138D"],"ok":true}
+{"t":1796335640,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796335648,"cmd":"trace","args":["questlillandril"],"ok":true}
+{"t":1796361194,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796361201,"cmd":"trace","args":["questlillandril"],"ok":true}
+{"t":1796361212,"cmd":"session","args":["edit","questlillandril","42","player_position","{\"x\": 1600, \"y\": 1216, \"z\": 60}","--note","a scenario: inside the guild at (12, 9), before its keeper (12, 8)"],"ok":true}
+{"t":1796361212,"cmd":"session","args":["edit","questlillandril","42","moved_position","{\"x\": 1600, \"y\": 1216, \"z\": 60}","--note","a scenario: inside the guild at (12, 9), before its keeper (12, 8)"],"ok":true}
+{"t":1796361212,"cmd":"session","args":["edit","questlillandril","42","player_angle","256","--note","a scenario: facing the keeper, -y"],"ok":true}
+{"t":1796361236,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796361237,"cmd":"peek","args":["questlillandril","--tick","200","main_quest"],"ok":false}
+{"t":1796361246,"cmd":"peek","args":["questlillandril","--tick","74","4BA0:0F76","--len","10"],"ok":true}
+{"t":1796361246,"cmd":"peek","args":["questlillandril","--tick","40","4BA0:0F76","--len","10"],"ok":true}
+{"t":1796361304,"cmd":"compare","args":["questlillandril","--transplant","1"],"ok":true,"session":"questlillandril","end":"match"}
+{"t":1796361334,"cmd":"record","args":["questlillandril"],"ok":true}
+{"t":1796361373,"cmd":"compare","args":["questlillandril","--lockstep"],"ok":true,"session":"questlillandril","end":"census: 0 things differ"}
+{"t":1796361467,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796361479,"cmd":"peek","args":["questlillandril","--tick","30","5E6D:0000","6E6D:0000","--len","16"],"ok":true}
+{"t":1796361486,"cmd":"peek","args":["questlillandril","--tick","20","5E6D:0000","level_map_segment","--len","16"],"ok":true}
+{"t":1796361498,"cmd":"peek","args":["questlillandril","--tick","20","6D5E:0000","--len","8"],"ok":true}
+{"t":1796361504,"cmd":"peek","args":["questlillandril","--tick","20","7D5E:0000","5E6D:0000","--len","8"],"ok":true}
+{"t":1796361505,"cmd":"peek","args":["questlillandril","--tick","20","*level_map_segment","--len","8"],"ok":false}
+{"t":1796361565,"cmd":"peek","args":["questlillandril","--tick","18","6D5E:0000","level_map_segment","--len","8"],"ok":true}
+{"t":1796361567,"cmd":"peek","args":["questlillandril","--tick","19","6D5E:0000","level_map_segment","--len","8"],"ok":true}
+{"t":1796361568,"cmd":"peek","args":["questlillandril","--tick","30","6D5E:0000","level_map_segment","--len","8"],"ok":true}
+{"t":1796361593,"cmd":"peek","args":["questlillandril","--tick","18","@6D5E0","--len","8"],"ok":true}
