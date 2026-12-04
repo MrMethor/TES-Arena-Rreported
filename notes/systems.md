@@ -1346,6 +1346,17 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   game's menu; R, C, 1 Enter: the vision after the fifth piece, "three pieces left", its screens let go, its box
   answered) match whole, lockstep too. DS:0F77 counts the pieces held: 5 after the tower (DS:80EC's fifth province
   is 4); the sixth step's city is DS:80F4's sixth, Camlorn (High Rock, province 0, (43, 103) on its map).
+- The sixth piece's step, at Camlorn (High Rock, province 0, (43, 103)): DS:8223's sixth is 5, a temple, the one
+  DS:822B names, the Brotherhood of Seth (the town's first temple: order 1 of SEG+3E81's, name 7; its sign (97, 52),
+  its door (97, 53)), not a mages' guild. By night its door is locked, as a guild's: `questcamlorn` sets 08:00 by
+  edits (`game_minutes` the day's × 1440 + 480, `time_of_day` 341, `day_cycle` the day & 1Fh). At the arrival, by
+  night with a piece held, an encounter's Jagar Tharn's taunt plays (`Arena::taunt`): the command keys' pass draws
+  the zones' pointer on the bar on the screen alone (`+077F0`), and the taunt's end reads the kept buffer back and
+  copies it to the screen (`+0A7A0`, `+0946A`), so the pointer is gone until the next pass draws it; the port's pass
+  copies its buffer after the compass when its records hold the taunt's `ScreenBack` and `Copied`. The keeper
+  (11, 3), clicked, gives the step: the Mines of Khuras (High Rock's location 33, (71, 132)), asked and taken (Y).
+  `questcamlorn` (from `questvision6`'s end: up and out by the world map to Camlorn, the taunt, the temple, the
+  step) matches whole, lockstep too.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

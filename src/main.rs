@@ -5259,6 +5259,18 @@ impl Screen {
                 }
             }
         }
+        // A cinematic the command keys played after the compass (Jagar Tharn's taunt before an encounter, `+1F25C`):
+        // the buffer it kept read back and copied to the screen (`+0A7A0`, `+0946A`), over what the pass drew on the
+        // screen alone (the mouse zones' pointer on the bar, `+077F0`). The buffer holds what the kept one did: the
+        // pass's view, its weapon and the compass.
+        if scene.cinematic.is_some()
+            && let Some(at) = compass_at
+            && let Some(back) = scene.drawn[at..].iter().position(|d| matches!(d, drawn::Drawn::ScreenBack))
+            && scene.drawn[at + back..].iter().any(|d| matches!(d, drawn::Drawn::Copied))
+        {
+            let n = frame.pixels.len().min(self.buffer.len());
+            frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+        }
         self.effect_drawn(scene);
         // +04C83: the interface drawn again in the pass's command keys, to the buffer and the screen (a screen closed
         // over it, a spell's effect: `interface_state` & 80h); before it the sky's colours (`+22C81`, `+22D68`).

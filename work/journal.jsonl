@@ -7042,3 +7042,68 @@
 {"t":1796367354,"cmd":"compare","args":["questvision6","--transplant","1"],"ok":true,"session":"questvision6","end":"match"}
 {"t":1796367369,"cmd":"compare","args":["questvision6","--lockstep"],"ok":true,"session":"questvision6","end":"census: 0 things differ"}
 {"t":1796367464,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796367516,"cmd":"record","args":["questcamlorn"],"ok":false}
+{"t":1796367516,"cmd":"trace","args":["questcamlorn"],"ok":false}
+{"t":1796367516,"cmd":"frame","args":["questcamlorn","--tick","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam.png"],"ok":false}
+{"t":1796367516,"cmd":"peek","args":["questcamlorn","--tick","guild_door","location_id","location_province","player_position","player_angle"],"ok":false}
+{"t":1796367527,"cmd":"session","args":["add","questcamlorn","--seconds","1962","--from","questvision6","--tick","101","--inputs","sessions/questcamlorn.inputs"],"ok":true}
+{"t":1796367560,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1796367560,"cmd":"frame","args":["questcamlorn","--tick","47","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam.png"],"ok":true}
+{"t":1796367561,"cmd":"peek","args":["questcamlorn","--tick","47","guild_door","location_id","location_province","player_position","player_angle"],"ok":true}
+{"t":1796367569,"cmd":"peek","args":["questcamlorn","--tick","47","level_map_segment"],"ok":true}
+{"t":1796367576,"cmd":"peek","args":["questcamlorn","--tick","47","@6D5E:0000","--len","32768"],"ok":true}
+{"t":1796367591,"cmd":"session","args":["edit","questcamlorn","48","player_position","{\"x\":7232,\"y\":4544,\"z\":60}","--note","a scenario: on the street at (56, 35), before the mages' guild's door (55, 35)"],"ok":true}
+{"t":1796367591,"cmd":"session","args":["edit","questcamlorn","48","moved_position","{\"x\":7232,\"y\":4544,\"z\":60}","--note","a scenario: on the street at (56, 35), before the mages' guild's door (55, 35)"],"ok":true}
+{"t":1796367591,"cmd":"session","args":["edit","questcamlorn","48","player_angle","384","--note","a scenario: facing the guild's door, -x"],"ok":true}
+{"t":1796367624,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1796367624,"cmd":"frame","args":["questcamlorn","--tick","83","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam2.png"],"ok":true}
+{"t":1796367626,"cmd":"peek","args":["questcamlorn","--tick","83","location_kind","level_mif","player_position","player_angle","level_map_segment"],"ok":true}
+{"t":1796367686,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1796367686,"cmd":"frame","args":["questcamlorn","--tick","111","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam3.png"],"ok":true}
+{"t":1796367690,"cmd":"peek","args":["questcamlorn","--tick","111","location_kind","player_position","player_angle"],"ok":true}
+{"t":1796367703,"cmd":"frame","args":["questcamlorn","--tick","70","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-70.png"],"ok":true}
+{"t":1796367703,"cmd":"frame","args":["questcamlorn","--tick","72","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-72.png"],"ok":true}
+{"t":1796367703,"cmd":"frame","args":["questcamlorn","--tick","76","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-76.png"],"ok":true}
+{"t":1796367704,"cmd":"frame","args":["questcamlorn","--tick","85","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-85.png"],"ok":true}
+{"t":1796367718,"cmd":"peek","args":["questcamlorn","--tick","60","game_minutes"],"ok":true}
+{"t":1796367738,"cmd":"session","args":["edit","questcamlorn","52","game_minutes","694560","--note","a scenario: the same day's morning, 08:00, the mages' guild open (+168F8)"],"ok":true}
+{"t":1796367738,"cmd":"session","args":["edit","questcamlorn","52","time_of_day","341","--note","a scenario: 08:00's (+016F7)"],"ok":true}
+{"t":1796367738,"cmd":"session","args":["edit","questcamlorn","52","day_cycle","2","--note","a scenario: the day's (+016F7)"],"ok":true}
+{"t":1796367762,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1796367762,"cmd":"trace","args":["questcamlorn"],"ok":true}
+{"t":1796367762,"cmd":"frame","args":["questcamlorn","--tick","79","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam4.png"],"ok":true}
+{"t":1796367765,"cmd":"peek","args":["questcamlorn","--tick","79","location_kind","player_position","player_angle","level_map_segment"],"ok":true}
+{"t":1796367776,"cmd":"peek","args":["questcamlorn","--tick","79","@73DF:0000","--len","32768"],"ok":true}
+{"t":1796367796,"cmd":"session","args":["edit","questcamlorn","72","player_position","{\"x\":1472,\"y\":1728,\"z\":60}","--note","a scenario: two cells from the mages' guild's keeper at (11, 11)"],"ok":true}
+{"t":1796367796,"cmd":"session","args":["edit","questcamlorn","72","moved_position","{\"x\":1472,\"y\":1728,\"z\":60}","--note","a scenario: two cells from the mages' guild's keeper at (11, 11)"],"ok":true}
+{"t":1796367796,"cmd":"session","args":["edit","questcamlorn","72","player_angle","256","--note","a scenario: facing the keeper, -y"],"ok":true}
+{"t":1796367832,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1796367832,"cmd":"frame","args":["questcamlorn","--tick","114","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam5.png"],"ok":true}
+{"t":1796367872,"cmd":"show","args":["DS:8223","--bytes","8"],"ok":true}
+{"t":1796367875,"cmd":"show","args":["DS:822B","--bytes","8"],"ok":true}
+{"t":1796367877,"cmd":"show","args":["DS:822B","--texts","8"],"ok":true}
+{"t":1796367891,"cmd":"peek","args":["questcamlorn","--tick","50","temple_count","temple_list"],"ok":true}
+{"t":1796367894,"cmd":"peek","args":["questcamlorn","--tick","50","@6B25:0100","--len","20"],"ok":true}
+{"t":1796367903,"cmd":"show","args":["ACD.EXE+365E1","--texts","10"],"ok":true}
+{"t":1796367903,"cmd":"show","args":["ACD.EXE+3660C","--texts","10"],"ok":true}
+{"t":1796367903,"cmd":"show","args":["ACD.EXE+36649","--texts","10"],"ok":true}
+{"t":1796367903,"cmd":"show","args":["ACD.EXE+36688","--texts","10"],"ok":true}
+{"t":1796367956,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1796367956,"cmd":"frame","args":["questcamlorn","--tick","109","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam6.png"],"ok":true}
+{"t":1796367960,"cmd":"peek","args":["questcamlorn","--tick","109","location_kind","building_kind","player_position","player_angle","level_map_segment"],"ok":true}
+{"t":1796367968,"cmd":"frame","args":["questcamlorn","--tick","70","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam7.png"],"ok":true}
+{"t":1796367976,"cmd":"session","args":["edit","questcamlorn","52","game_minutes","694560","--note","a scenario: the same day's morning, 08:00, the temple open (by night its door is locked)"],"ok":true}
+{"t":1796367976,"cmd":"session","args":["edit","questcamlorn","52","time_of_day","341","--note","a scenario: 08:00's (+016F7)"],"ok":true}
+{"t":1796367976,"cmd":"session","args":["edit","questcamlorn","52","day_cycle","2","--note","a scenario: the day's (+016F7)"],"ok":true}
+{"t":1796367997,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1796367997,"cmd":"frame","args":["questcamlorn","--tick","80","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcam8.png"],"ok":true}
+{"t":1796367999,"cmd":"peek","args":["questcamlorn","--tick","80","location_kind","building_kind","player_position","player_angle","level_map_segment"],"ok":true}
+{"t":1796368008,"cmd":"peek","args":["questcamlorn","--tick","80","@73DF:0000","--len","32768"],"ok":true}
+{"t":1796368028,"cmd":"session","args":["edit","questcamlorn","72","player_position","{\"x\":1472,\"y\":704,\"z\":60}","--note","a scenario: two cells from the temple's keeper at (11, 3), past its counter"],"ok":true}
+{"t":1796368028,"cmd":"session","args":["edit","questcamlorn","72","moved_position","{\"x\":1472,\"y\":704,\"z\":60}","--note","a scenario: two cells from the temple's keeper at (11, 3), past its counter"],"ok":true}
+{"t":1796368028,"cmd":"session","args":["edit","questcamlorn","72","player_angle","256","--note","a scenario: facing the keeper, -y"],"ok":true}
+{"t":1796368058,"cmd":"record","args":["questcamlorn"],"ok":true}
+{"t":1796368128,"cmd":"compare","args":["questcamlorn","--transplant","1"],"ok":false,"session":"questcamlorn","end":"tick 48: the screen"}
+{"t":1796368406,"cmd":"compare","args":["questcamlorn","--transplant","1"],"ok":true,"session":"questcamlorn","end":"match"}
+{"t":1796368555,"cmd":"compare","args":["questcamlorn","--lockstep"],"ok":true,"session":"questcamlorn","end":"census: 0 things differ"}
+{"t":1796368681,"cmd":"suspects","args":["--unlooked"],"ok":true}

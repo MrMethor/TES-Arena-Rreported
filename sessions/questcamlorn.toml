@@ -1,0 +1,86 @@
+description = "The sixth piece's step: from the Crystal Tower by the world map to Camlorn, its temple the Brotherhood of Seth, the step taken (roadmap phase 10)"
+inputs = "questcamlorn.inputs"
+seconds = 2003.0
+
+[from]
+session = "questvision6"
+tick = 101
+cycle = 15357828587
+
+[trace]
+hash = "83727ca25145f47ee636a1c3fc7bf821fc37e19879e001f0fb611f5085dbd922"
+run = "391b9e8820d02be9856bfbf805595f921b0fcff1833c815803b8604721b93045"
+ticks = 104
+clockwork = "0.1.0"
+memory = "3ec2a3913d8449c8c654bb08b055a203bc3fa78f7a2d987d0833e46553023858"
+identity = "8e763b3f8a6f3aa464093ccd9bf5e6b5cf674e84895e5ef0b4e799c8703f189f"
+
+[[edit]]
+tick = 52
+at = "player_position"
+note = "a scenario: under the Brotherhood of Seth's sign (97, 52), before its door (97, 53)"
+
+[edit.value]
+x = 12480
+y = 6720
+z = 60
+
+[[edit]]
+tick = 52
+at = "moved_position"
+note = "a scenario: under the Brotherhood of Seth's sign (97, 52), before its door (97, 53)"
+
+[edit.value]
+x = 12480
+y = 6720
+z = 60
+
+[[edit]]
+tick = 52
+at = "player_angle"
+note = "a scenario: facing the temple's door, +y"
+value = 0
+
+[[edit]]
+tick = 52
+at = "game_minutes"
+note = "a scenario: the same day's morning, 08:00, the temple open (by night its door is locked)"
+value = 694560
+
+[[edit]]
+tick = 52
+at = "time_of_day"
+note = "a scenario: 08:00's (+016F7)"
+value = 341
+
+[[edit]]
+tick = 52
+at = "day_cycle"
+note = "a scenario: the day's (+016F7)"
+value = 2
+
+[[edit]]
+tick = 72
+at = "player_position"
+note = "a scenario: two cells from the temple's keeper at (11, 3), past its counter"
+
+[edit.value]
+x = 1472
+y = 704
+z = 60
+
+[[edit]]
+tick = 72
+at = "moved_position"
+note = "a scenario: two cells from the temple's keeper at (11, 3), past its counter"
+
+[edit.value]
+x = 1472
+y = 704
+z = 60
+
+[[edit]]
+tick = 72
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

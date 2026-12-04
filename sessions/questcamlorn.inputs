@@ -1,0 +1,35 @@
+# From questvision6's end (the Crystal Tower's first level, before the way out facing it, the sixth vision seen): Up
+# held, the dungeon left (the world map from a quest dungeon); High Rock's region (70, 50); Camlorn (43, 103) clicked,
+# its days' box answered; Travel; the arrival's box answered by Space; Jagar Tharn's taunt after it, Space; then, by
+# edits, at 08:00 (by night its door is locked), under the sign (97, 52) of the Brotherhood of Seth, the temple of the
+# step (the sixth piece's: DS:8223's 5, DS:822B's name; the first of the town's temples, order 1, name 7), facing its
+# door (97, 53), a click enters it, the greeting answered; by edits two cells from the temple's keeper (11, 3), past
+# its counter, a click: the step's pages, the Mines of Khuras asked, Y, its pages; the temple's menu, E. Roadmap
+# phase 10.
+1922000:{hold up 1500}
+1926000:{click 140 50}
+1930000:{mouse 86 103 0}
+1931000:{click 86 103}
+1934000:{click 206 120}
+1937000:{click 124 181}
+1956000:{keydown space}
+1956300:{keyup space}
+1964000:{keydown space}
+1964300:{keyup space}
+1969000:{mouse 320 70 0}
+1970000:{click 320 70}
+1976000:{keydown space}
+1976300:{keyup space}
+1981000:{mouse 320 90 0}
+1982000:{click 320 90}
+1985000:{keydown space}
+1985300:{keyup space}
+1988000:{keydown space}
+1988300:{keyup space}
+1991000:{keydown y}
+1991300:{keyup y}
+1994000:{keydown space}
+1994300:{keyup space}
+1997000:{keydown space}
+1997300:{keyup space}
+2000000:e
