@@ -1324,6 +1324,21 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   are let go when the pass's own pages differ, a screen having let them go (`liquid_file` FFFFh) and the next view
   read the same file again. The arrival at Lillandril faces its gate: the box answered by a click, the press walks
   the player on through it into the wilderness, so `questdiamondgive` answers it by Space.
+- The sixth piece's dungeon, the Crystal Tower (2026-12-04; Summerset Isle's location 32, (139, 22) on its map):
+  42488253.mif, four levels of 50 × 50 whose MHDR's starting level (+18) is 3, the bottom: LEVL 3 crystal1.inf (the
+  start (45, 46) facing the way out, a LEVELDOWN past the last level, at (45, 47); its way up, texture 0Eh, at (37, 7)),
+  LEVL 2 crystal2.inf (way up 0Eh at (6, 2)), LEVL 1 crystal3.inf (way up 1Ch at (5, 48)), LEVL 0 crystal4.inf, the
+  top, with the piece (`*ITEM 13` chaos2.dfa, flat 43h, `Y:-60`) at (36, 37) in a hall of pillars. Sessions
+  `questcrystal` (from `questdiamondgive`'s end: out of the guild, the world map, the tower, Travel, its screen
+  clicked), `questcrystalup` (by edits before each way up: (37, 6) facing +y, at tick 20 (5, 2) facing +x, at tick
+  40 (5, 47) facing +y; Up held each time) and `questcrystalpiece` (by edits at (36, 38) facing -y, the piece
+  clicked where it is drawn, (158, 52), its box answered by Space in the same pass) match whole, lockstep too. On the
+  way: the INF is the INFO of the level `read_level_chunks` read (DS:E2BE), not the MIF's first level's
+  (`texts::info_name` takes the level); the tower's entry writes the automap's entry again (`+047BC`: a main quest
+  place of id 0 in province 4, `+0368E`), since `enter_level`'s `+03503` keyed it at level 0 before `load_level`
+  took the starting level; and an enemy let go (`+0269E`, at a level's change, a rest, a theft's people gone, out of
+  range) frees the status records on it (`status_release`, a creature's spell on itself), the interface then drawn
+  again (`status_free`'s `interface_state` 80h at +2F115): the tower's first level had such a creature.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

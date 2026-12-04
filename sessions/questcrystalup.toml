@@ -1,0 +1,93 @@
+inputs = "questcrystalup.inputs"
+seconds = 1848.0
+
+[from]
+session = "questcrystal"
+tick = 62
+cycle = 14637117630
+
+[trace]
+hash = "141dff6dba784be74e0ca93f3233b62f09693fb32db91941af6d5a38f5d4e5b3"
+run = "f618b4f233ba9129cf8af59543eb240af3d516a20ff2b7cc989417eb48947aee"
+ticks = 74
+clockwork = "0.1.0"
+memory = "d9c5f4807ad6c7b410ef0c8c5a2d987be19324cab52b3aac2d294f4dbd7d9d18"
+identity = "c78e9867d9fbd145adabf9a5d0f4c30fff819072395887ca85161d42ee7466f7"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way up (37, 7), at (37, 6)"
+
+[edit.value]
+x = 4800
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way up (37, 7), at (37, 6)"
+
+[edit.value]
+x = 4800
+y = 832
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, +y"
+value = 0
+
+[[edit]]
+tick = 20
+at = "player_position"
+note = "a scenario: before the second level's way up (6, 2), at (5, 2)"
+
+[edit.value]
+x = 704
+y = 320
+z = 60
+
+[[edit]]
+tick = 20
+at = "moved_position"
+note = "a scenario: before the second level's way up (6, 2), at (5, 2)"
+
+[edit.value]
+x = 704
+y = 320
+z = 60
+
+[[edit]]
+tick = 20
+at = "player_angle"
+note = "a scenario: facing the way up, +x"
+value = 128
+
+[[edit]]
+tick = 40
+at = "player_position"
+note = "a scenario: before the third level's way up (5, 48), at (5, 47)"
+
+[edit.value]
+x = 704
+y = 6080
+z = 60
+
+[[edit]]
+tick = 40
+at = "moved_position"
+note = "a scenario: before the third level's way up (5, 48), at (5, 47)"
+
+[edit.value]
+x = 704
+y = 6080
+z = 60
+
+[[edit]]
+tick = 40
+at = "player_angle"
+note = "a scenario: facing the way up, +y"
+value = 0

@@ -109,8 +109,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `questmadgodriddle` (the riddle before the diamond's room, its door, into the room) match whole, lockstep too
   (`notes/systems.md`, the fifth favour's dungeon); then `questmadgoddiamond` (the diamond taken), `questmadgodup`,
   `questmadgodlevel` (a level's points), `questmadgodout` (out, the world map to Lillandril) and `questdiamondgive`
-  (the diamond given, the Crystal Tower marked) match whole, lockstep too. Next: the sixth piece's dungeon, the Crystal
-  Tower in Summerset Isle, by the world map from Lillandril.
+  (the diamond given, the Crystal Tower marked) match whole, lockstep too. Then `questcrystal` (by the world map to the
+  Crystal Tower, entered at its MIF's starting level 3), `questcrystalup` (its three ways up to the top) and
+  `questcrystalpiece` (the sixth piece taken) match whole, lockstep too (`notes/systems.md`, the sixth piece's
+  dungeon). Next: out of the tower (its ways down, the way out a LEVELDOWN at (45, 47) on LEVL 3), and the main
+  quest's next step (a rest's vision, as after the Halls of Colossus: `questcolossusout`, `questvision5`).
 - **A level's map in a run** (2026-12-04): `level_map_segment` holds the run's segment (its bytes 5E 6D are 6D5Eh);
   read the map with `rrc peek S --tick N @6D5E:0000 --len 32768` (D220: `@` for the run's addresses; without it a
   segment is Ghidra's, which counts from 1000h while the run loads ACD.EXE at 118h), or from the trace's

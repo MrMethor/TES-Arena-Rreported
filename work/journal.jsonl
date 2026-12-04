@@ -6868,3 +6868,95 @@
 {"t":1796365175,"cmd":"compare","args":["questmadgodout","--lockstep"],"ok":true,"session":"questmadgodout","end":"census: 0 things differ"}
 {"t":1796365228,"cmd":"compare","args":["questdiamondgive","--lockstep"],"ok":true,"session":"questdiamondgive","end":"census: 0 things differ"}
 {"t":1796365358,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796365514,"cmd":"work","args":["--run","--at","3937ce8"],"ok":true,"session":"","end":"census at 3937ce8 started 1796363356"}
+{"t":1796365618,"cmd":"session","args":["add","questcrystal","--seconds","1830","--from","questdiamondgive","--tick","73","--inputs","sessions/questcrystal.inputs"],"ok":true}
+{"t":1796365618,"cmd":"session","args":["edit","questcrystal","2","player_position","{\"x\":1472,\"y\":2880,\"z\":60}","--note","a scenario: inside the guild's door (11, 24), at (11, 22)"],"ok":true}
+{"t":1796365618,"cmd":"session","args":["edit","questcrystal","2","moved_position","{\"x\":1472,\"y\":2880,\"z\":60}","--note","a scenario: inside the guild's door (11, 24), at (11, 22)"],"ok":true}
+{"t":1796365618,"cmd":"session","args":["edit","questcrystal","2","player_angle","0","--note","a scenario: facing the guild's door, +y"],"ok":true}
+{"t":1796365647,"cmd":"record","args":["questcrystal"],"ok":true}
+{"t":1796365650,"cmd":"frame","args":["questcrystal","--tick","20","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-20.png"],"ok":true}
+{"t":1796365650,"cmd":"frame","args":["questcrystal","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-30.png"],"ok":true}
+{"t":1796365650,"cmd":"frame","args":["questcrystal","--tick","40","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-40.png"],"ok":true}
+{"t":1796365650,"cmd":"frame","args":["questcrystal","--tick","50","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-50.png"],"ok":true}
+{"t":1796365650,"cmd":"frame","args":["questcrystal","--tick","62","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qc-62.png"],"ok":true}
+{"t":1796365680,"cmd":"compare","args":["questcrystal","--transplant","1"],"ok":false,"session":"questcrystal","end":"tick 46: level.flats[149]","sourced":3}
+{"t":1796365704,"cmd":"compare","args":["questcrystal","--transplant","1"],"ok":false,"session":"questcrystal","end":"tick 46: level.flats[149]","sourced":3}
+{"t":1796365727,"cmd":"compare","args":["questcrystal","--transplant","1","--notes"],"ok":false,"session":"questcrystal","end":"tick 46: level.flats[149]","stuck":true,"sourced":4}
+{"t":1796365733,"cmd":"show","args":["ACD.EXE+0368E","--c"],"ok":true}
+{"t":1796365734,"cmd":"show","args":["ACD.EXE+03680","--asm"],"ok":true}
+{"t":1796365736,"cmd":"show","args":["ACD.EXE+0368E","--asm","--len","400"],"ok":false}
+{"t":1796365737,"cmd":"show","args":["--help"],"ok":false}
+{"t":1796365740,"cmd":"show","args":["ACD.EXE+0368E","--asm"],"ok":true}
+{"t":1796365744,"cmd":"show","args":["ACD.EXE+237D0","--c"],"ok":true}
+{"t":1796365745,"cmd":"show","args":["ACD.EXE+237D0","--asm"],"ok":true}
+{"t":1796365748,"cmd":"show","args":["ACD.EXE+0468B","--asm"],"ok":true,"sourced":3}
+{"t":1796365756,"cmd":"show","args":["ACD.EXE+044D7","--asm"],"ok":true}
+{"t":1796365764,"cmd":"show","args":["ACD.EXE+03503","--asm"],"ok":true}
+{"t":1796365776,"cmd":"peek","args":["questcrystal","--tick","46","level_number"],"ok":true}
+{"t":1796365777,"cmd":"peek","args":["questcrystal","--tick","45","level_number"],"ok":true}
+{"t":1796365783,"cmd":"peek","args":["questcrystal","--tick","46","inf_name","level_mif"],"ok":true}
+{"t":1796365956,"cmd":"compare","args":["questcrystal","--transplant","1"],"ok":true,"session":"questcrystal","end":"match"}
+{"t":1796365982,"cmd":"compare","args":["questcrystal","--lockstep"],"ok":true,"session":"questcrystal","end":"census: 0 things differ"}
+{"t":1796365996,"cmd":"asset","args":["CRYSTAL1.INF"],"ok":false}
+{"t":1796366035,"cmd":"peek","args":["questcrystal","--tick","62","exit_walls","player_position","player_angle"],"ok":true}
+{"t":1796366083,"cmd":"session","args":["add","questcrystalup","--seconds","1838","--from","questcrystal","--tick","62","--inputs","sessions/questcrystalup.inputs"],"ok":true}
+{"t":1796366083,"cmd":"session","args":["edit","questcrystalup","2","player_position","{\"x\":4800,\"y\":832,\"z\":60}","--note","a scenario: before the first level's way up (37, 7), at (37, 6)"],"ok":true}
+{"t":1796366083,"cmd":"session","args":["edit","questcrystalup","2","moved_position","{\"x\":4800,\"y\":832,\"z\":60}","--note","a scenario: before the first level's way up (37, 7), at (37, 6)"],"ok":true}
+{"t":1796366083,"cmd":"session","args":["edit","questcrystalup","2","player_angle","0","--note","a scenario: facing the way up, +y"],"ok":true}
+{"t":1796366089,"cmd":"record","args":["questcrystalup"],"ok":true}
+{"t":1796366090,"cmd":"peek","args":["questcrystalup","--tick","8","level_number"],"ok":true}
+{"t":1796366090,"cmd":"peek","args":["questcrystalup","--tick","10","level_number"],"ok":true}
+{"t":1796366091,"cmd":"peek","args":["questcrystalup","--tick","12","level_number"],"ok":true}
+{"t":1796366092,"cmd":"peek","args":["questcrystalup","--tick","14","level_number"],"ok":true}
+{"t":1796366094,"cmd":"peek","args":["questcrystalup","--tick","16","level_number"],"ok":true}
+{"t":1796366095,"cmd":"peek","args":["questcrystalup","--tick","18","level_number"],"ok":true}
+{"t":1796366097,"cmd":"peek","args":["questcrystalup","--tick","20","level_number"],"ok":true}
+{"t":1796366104,"cmd":"session","args":["edit","questcrystalup","20","player_position","{\"x\":704,\"y\":320,\"z\":60}","--note","a scenario: before the second level's way up (6, 2), at (5, 2)"],"ok":true}
+{"t":1796366104,"cmd":"session","args":["edit","questcrystalup","20","moved_position","{\"x\":704,\"y\":320,\"z\":60}","--note","a scenario: before the second level's way up (6, 2), at (5, 2)"],"ok":true}
+{"t":1796366104,"cmd":"session","args":["edit","questcrystalup","20","player_angle","128","--note","a scenario: facing the way up, +x"],"ok":true}
+{"t":1796366109,"cmd":"record","args":["questcrystalup"],"ok":true}
+{"t":1796366111,"cmd":"peek","args":["questcrystalup","--tick","24","level_number"],"ok":true}
+{"t":1796366113,"cmd":"peek","args":["questcrystalup","--tick","28","level_number"],"ok":true}
+{"t":1796366116,"cmd":"peek","args":["questcrystalup","--tick","30","level_number"],"ok":true}
+{"t":1796366118,"cmd":"peek","args":["questcrystalup","--tick","32","level_number"],"ok":true}
+{"t":1796366121,"cmd":"peek","args":["questcrystalup","--tick","34","level_number"],"ok":true}
+{"t":1796366124,"cmd":"peek","args":["questcrystalup","--tick","36","level_number"],"ok":true}
+{"t":1796366127,"cmd":"peek","args":["questcrystalup","--tick","38","level_number"],"ok":true}
+{"t":1796366132,"cmd":"session","args":["edit","questcrystalup","40","player_position","{\"x\":704,\"y\":6080,\"z\":60}","--note","a scenario: before the third level's way up (5, 48), at (5, 47)"],"ok":true}
+{"t":1796366132,"cmd":"session","args":["edit","questcrystalup","40","moved_position","{\"x\":704,\"y\":6080,\"z\":60}","--note","a scenario: before the third level's way up (5, 48), at (5, 47)"],"ok":true}
+{"t":1796366132,"cmd":"session","args":["edit","questcrystalup","40","player_angle","0","--note","a scenario: facing the way up, +y"],"ok":true}
+{"t":1796366140,"cmd":"record","args":["questcrystalup"],"ok":true}
+{"t":1796366141,"cmd":"peek","args":["questcrystalup","--tick","50","level_number"],"ok":true}
+{"t":1796366142,"cmd":"peek","args":["questcrystalup","--tick","54","level_number"],"ok":true}
+{"t":1796366143,"cmd":"peek","args":["questcrystalup","--tick","56","level_number"],"ok":true}
+{"t":1796366145,"cmd":"peek","args":["questcrystalup","--tick","60","level_number"],"ok":true}
+{"t":1796366148,"cmd":"peek","args":["questcrystalup","--tick","66","level_number"],"ok":true}
+{"t":1796366148,"cmd":"frame","args":["questcrystalup","--tick","70","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcu-end.png"],"ok":true}
+{"t":1796366205,"cmd":"compare","args":["questcrystalup","--transplant","1"],"ok":false,"session":"questcrystalup","end":"tick 14: spells.status[0]","sourced":3}
+{"t":1796366215,"cmd":"watch","args":["questcrystalup","world_flags","--tick","14","--ticks","1"],"ok":true}
+{"t":1796366216,"cmd":"watch","args":["questcrystalup","ACD.EXE+3C060","--tick","14","--ticks","1"],"ok":true}
+{"t":1796366224,"cmd":"show","args":["ACD.EXE+0F76F","--asm"],"ok":true,"sourced":3}
+{"t":1796366231,"cmd":"watch","args":["questcrystalup","world_flags","--tick","14","--ticks","1"],"ok":true}
+{"t":1796366232,"cmd":"watch","args":["questcrystalup","mouse_x","--tick","14","--ticks","1"],"ok":true}
+{"t":1796366237,"cmd":"watch","args":["questcrystalup","interface_state","--tick","13","--ticks","2"],"ok":true}
+{"t":1796366254,"cmd":"show","args":["ACD.EXE+0269E","--asm"],"ok":true}
+{"t":1796366254,"cmd":"show","args":["ACD.EXE+2EC54","--asm"],"ok":true,"sourced":3}
+{"t":1796366393,"cmd":"compare","args":["questcrystalup","--transplant","1"],"ok":true,"session":"questcrystalup","end":"match"}
+{"t":1796366448,"cmd":"compare","args":["questcrystalup","--lockstep"],"ok":true,"session":"questcrystalup","end":"census: 0 things differ"}
+{"t":1796366465,"cmd":"session","args":["add","questcrystalpiece","--seconds","1852","--from","questcrystalup","--tick","74","--inputs","sessions/questcrystalpiece.inputs"],"ok":true}
+{"t":1796366465,"cmd":"session","args":["edit","questcrystalpiece","2","player_position","{\"x\":4672,\"y\":4928,\"z\":60}","--note","a scenario: before the piece (36, 37), at (36, 38)"],"ok":true}
+{"t":1796366465,"cmd":"session","args":["edit","questcrystalpiece","2","moved_position","{\"x\":4672,\"y\":4928,\"z\":60}","--note","a scenario: before the piece (36, 37), at (36, 38)"],"ok":true}
+{"t":1796366465,"cmd":"session","args":["edit","questcrystalpiece","2","player_angle","256","--note","a scenario: facing the piece, -y"],"ok":true}
+{"t":1796366470,"cmd":"record","args":["questcrystalpiece"],"ok":true}
+{"t":1796366470,"cmd":"frame","args":["questcrystalpiece","--tick","12","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcp.png"],"ok":true}
+{"t":1796366486,"cmd":"record","args":["questcrystalpiece"],"ok":true}
+{"t":1796366486,"cmd":"frame","args":["questcrystalpiece","--tick","16","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcp16.png"],"ok":true}
+{"t":1796366486,"cmd":"frame","args":["questcrystalpiece","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcp30.png"],"ok":false}
+{"t":1796366489,"cmd":"frame","args":["questcrystalpiece","--tick","21","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcp21.png"],"ok":true}
+{"t":1796366493,"cmd":"frame","args":["questcrystalpiece","--tick","14","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcp14.png"],"ok":true}
+{"t":1796366498,"cmd":"frame","args":["questcrystalpiece","--tick","12","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcp12.png"],"ok":true}
+{"t":1796366498,"cmd":"frame","args":["questcrystalpiece","--tick","13","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/qcp13.png"],"ok":true}
+{"t":1796366527,"cmd":"compare","args":["questcrystalpiece","--transplant","1"],"ok":true,"session":"questcrystalpiece","end":"match"}
+{"t":1796366553,"cmd":"compare","args":["questcrystalpiece","--lockstep"],"ok":true,"session":"questcrystalpiece","end":"census: 0 things differ"}
+{"t":1796366553,"cmd":"peek","args":["questcrystalpiece","--tick","21","main_quest"],"ok":false}
+{"t":1796366660,"cmd":"suspects","args":["--unlooked"],"ok":true}

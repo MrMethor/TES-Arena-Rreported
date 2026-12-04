@@ -1,0 +1,8 @@
+# From questcrystalup's end (the Crystal Tower's top, LEVL 0, crystal4.inf), set by edits at (36, 38) facing -y, the
+# sixth piece (`*ITEM 13`, chaos2.dfa, flat 43h, `Y:-60`) at (36, 37) before the player: clicked where it is drawn
+# (158, 52), its box answered by Space. Roadmap phase 10.
+1850000:{mouse 316 52 0}
+1850200:{mouse 316 52 1}
+1850800:{mouse 316 52 0}
+1854000:{keydown space}
+1854300:{keyup space}

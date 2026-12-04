@@ -3043,6 +3043,11 @@ impl Arena {
         self.movement.accel = 0;
         self.creature_flats_marked();
         self.dungeon_level_rest(tick);
+        // +047BC: in Summerset Isle's (province 4) main quest place of id 0 (the Crystal Tower), the automap's entry
+        // again.
+        if self.location.kind == 3 && self.location.id & 0x1F == 0 && self.location.province == 4 {
+            self.automap_entry_again(tick);
+        }
     }
 
     /// `+0513A`, a palace entered: with the place's seed's low two bits 0 (DS:0A52, as `%t` takes a woman's title)
@@ -3062,7 +3067,7 @@ impl Arena {
 
     /// A dungeon's level entered (`+0468B`) or changed to (`+044D7`), from `+237D0`: a main quest dungeon's last
     /// level, `+1B8EC`, the treasure (`+24330`), the quest's flat (`+23ADC`), the floor's creatures' flats
-    /// (`+047D7`), `+0368E`.
+    /// (`+047D7`).
     pub(crate) fn dungeon_level_rest(&mut self, tick: &Tick) {
         // +237D0: the last level of an artifact's errand's dungeon (the map's, DS:0FE2 and 0FE3; the artifact's, DS:0FE4
         // and 0FE5): its chest (+23851).
@@ -3089,9 +3094,6 @@ impl Arena {
         self.treasure_placed(tick);
         self.quest_flat_cleared();
         self.creature_floor_flats_cleared();
-        if self.location.kind == 3 && self.location.id & 0x1F == 0 && self.location.province == 4 {
-            unported("the province 4 quest dungeon's entry (ACD.EXE+0368E)");
-        }
     }
 
     /// `+23ADC`: in a main quest place (`location_type` 3, not province 8), the first cell (by rows of the level's

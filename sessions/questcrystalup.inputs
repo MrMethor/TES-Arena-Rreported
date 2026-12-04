@@ -1,0 +1,11 @@
+# From questcrystal's end (the Crystal Tower entered at its MIF's starting level, LEVL 3, crystal1.inf, at (45, 46)),
+# set by edits before its way up (texture 0Eh) at (37, 7), from (37, 6) facing it (+y): Up held walks into it (LEVL 2,
+# crystal2.inf); by edits before its way up (0Eh) at (6, 2), from (5, 2) facing it (+x): Up held (LEVL 1,
+# crystal3.inf); by edits before its way up (1Ch) at (5, 48), from (5, 47) facing it (+y): Up held, the top (LEVL 0,
+# crystal4.inf, the piece's: `*ITEM 13`, chaos2.dfa, flat 43h at (36, 37)). Roadmap phase 10.
+1832000:{keydown up}
+1833000:{keyup up}
+1837000:{keydown up}
+1838000:{keyup up}
+1842000:{keydown up}
+1843000:{keyup up}

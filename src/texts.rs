@@ -410,11 +410,13 @@ fn height_in(memory: &[u8], at: usize) -> u16 {
     height
 }
 
-/// The INF a MIF's INFO names (the MIF by its NUL-ended name); none where the MIF has none (a town's base map, read
-/// before a level is: the INF is the place's own).
-pub fn info_name(mif_name: &[u8]) -> String {
+/// The INF the `level`th `LEVL`'s INFO names (the MIF by its NUL-ended name): `read_level_chunks` reads the INFO of
+/// the level it reads into DS:E2BE (`+0EA7B`), a MIF entered at a level past its first (MHDR's +18, the Crystal
+/// Tower's 3) naming that level's. None where the MIF has none (a town's base map, read before a level is: the INF
+/// is the place's own).
+pub fn info_name(mif_name: &[u8], level: u8) -> String {
     match game_file(&name(mif_name)) {
-        Ok(mif) => info(&mif).unwrap_or_default(),
+        Ok(mif) => info_of_level(&mif, usize::from(level)).unwrap_or_default(),
         Err(e) => {
             crate::unported(&format!("the level's MIF: {e}"));
             String::new()
@@ -426,7 +428,7 @@ pub fn info_name(mif_name: &[u8]) -> String {
 /// its own name (a town's, DS:CB84's). None where there is none to read.
 pub fn level_inf(mif_name: &[u8]) -> Vec<u8> {
     let own = name(mif_name);
-    let inf = if own.to_ascii_lowercase().ends_with(".inf") { own } else { info_name(mif_name) };
+    let inf = if own.to_ascii_lowercase().ends_with(".inf") { own } else { info_name(mif_name, 0) };
     if inf.is_empty() {
         crate::unported("a level's INF where there is none (no level read yet, or a MIF without INFO)");
         return Vec::new();
@@ -465,12 +467,7 @@ pub fn name(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// The INF a MIF names: its first `LEVL` chunk's `INFO` (chunks of a 4-byte tag and a u16 length).
-fn info(mif: &[u8]) -> Option<String> {
-    info_of_level(mif, 0)
-}
-
-/// The `level`th `LEVL`'s `INFO`.
+/// The INF a MIF's `level`th `LEVL` chunk's `INFO` names (chunks of a 4-byte tag and a u16 length).
 fn info_of_level(mif: &[u8], level: usize) -> Option<String> {
     let chunks = |bytes: &[u8]| {
         let mut out = Vec::new();
@@ -599,17 +596,14 @@ mod tests {
 
     #[test]
     fn a_mif_names_its_inf() {
-        let levl = [&b"NAME"[..], &[2, 0], b"ab", b"INFO", &[6, 0], b"x.inf\0"].concat();
-        let mif = [
-            &b"MHDR"[..],
-            &[1, 0],
-            &[0],
-            b"LEVL",
-            &(levl.len() as u16).to_le_bytes(),
-            &levl,
-        ]
-        .concat();
-        assert_eq!(info(&mif).as_deref(), Some("x.inf"));
+        let levl = |inf: &[u8]| {
+            let body = [&b"NAME"[..], &[2, 0], b"ab", b"INFO", &[6, 0], inf].concat();
+            [&b"LEVL"[..], &(body.len() as u16).to_le_bytes(), &body].concat()
+        };
+        let mif = [&b"MHDR"[..], &[1, 0], &[0], &levl(b"x.inf\0"), &levl(b"y.inf\0")].concat();
+        assert_eq!(info_of_level(&mif, 0).as_deref(), Some("x.inf"));
+        // A level past the first names its own (the Crystal Tower, entered at its 3).
+        assert_eq!(info_of_level(&mif, 1).as_deref(), Some("y.inf"));
     }
 }
 

@@ -570,15 +570,17 @@ impl Arena {
     }
 
     /// `+15BF9`: the actors put away: no enemies in use or active, and every actor gone (flags 4000h), each enemy
-    /// still about first let go (`+0269E`: its record's spell effects end, none in the port, and its flags' low
-    /// byte cleared).
+    /// still about first let go (`+0269E`: its record's spell effects end, and its flags' low byte cleared).
     fn quiet(&mut self) {
         self.counts.enemies_in_use = 0;
         self.counts.enemies = 0;
         let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
         for (i, actor) in self.actors.iter_mut().enumerate().take(23) {
-            if i >= 15 && actor.flags & 0x4000 == 0 {
-                crate::creatures::released(creatures, actor.data);
+            if i >= 15
+                && actor.flags & 0x4000 == 0
+                && crate::creatures::released(creatures, &mut self.spells.status, actor.data)
+            {
+                self.interface.stale = true;
             }
             actor.flags |= 0x4000;
         }

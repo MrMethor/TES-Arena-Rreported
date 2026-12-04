@@ -169,7 +169,7 @@ impl Arena {
             let at = 0x3BA00 + u32::from(self.town.inf_at);
             crate::texts::name(rrc_runtime::original::program().bytes(at, 13)).into_bytes()
         } else {
-            crate::texts::info_name(self.level.mif_name()).into_bytes()
+            crate::texts::info_name(self.level.mif_name(), self.level.number).into_bytes()
         };
         self.read_inf_named(name);
     }

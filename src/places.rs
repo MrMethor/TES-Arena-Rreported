@@ -300,17 +300,25 @@ impl Arena {
         let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
         for actor in self.actors.iter_mut().skip(15).take(8) {
             if actor.flags & 0x4000 == 0 {
-                crate::creatures::released(creatures, actor.data);
+                if crate::creatures::released(creatures, &mut self.spells.status, actor.data) {
+                    self.interface.stale = true;
+                }
                 actor.flags |= 0x4000;
             }
         }
         self.quest_states_read();
         self.dungeon_level_rest(tick);
-        // +0368E: the automap's entry written and let go (`+2404C`), the new level's (`+03503`).
+        self.automap_entry_again(tick);
+        self.into_cell_middle();
+    }
+
+    /// `+0368E`: the automap's entry written and let go (`+2404C`), the level's taken (`+03503`): at a level's change,
+    /// and as the Crystal Tower is entered (`+047BC`), whose entry `enter_level`'s `+03503` took at level 0 before
+    /// `load_level` took its MHDR's starting level.
+    pub(crate) fn automap_entry_again(&mut self, tick: &Tick) {
         self.write_automap_entry();
         self.automap_file.kept = 0;
         self.automap_files(tick);
-        self.into_cell_middle();
     }
 
     /// `+051B8`, DS:CD6E's task (world_setup's) as a level is changed: the fog cleared (`+234CA`), a quest dungeon's

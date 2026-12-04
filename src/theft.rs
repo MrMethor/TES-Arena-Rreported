@@ -144,8 +144,11 @@ impl Arena {
         self.counts.enemies = 0;
         let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
         for (i, actor) in self.actors.iter_mut().enumerate().take(0x17) {
-            if i >= 15 && actor.flags & 0x4000 == 0 {
-                crate::creatures::released(creatures, actor.data);
+            if i >= 15
+                && actor.flags & 0x4000 == 0
+                && crate::creatures::released(creatures, &mut self.spells.status, actor.data)
+            {
+                self.interface.stale = true;
             }
             actor.flags |= 0x4000;
         }

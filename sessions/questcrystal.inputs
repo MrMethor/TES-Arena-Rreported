@@ -1,0 +1,18 @@
+# From questdiamondgive's end (the diamond given at Lillandril's mages' guild: the Crystal Tower marked on Summerset
+# Isle's map; the guild's menu left by E), by edits inside the guild's door facing it: a click on the door (11, 24)
+# goes out; Shift M, the world map; Summerset Isle's region (66, 157); the Crystal Tower (139, 22) clicked, its days'
+# box answered; Travel: the sixth piece's dungeon's screen (+29612) until a click in its button; then the dungeon
+# entered. Roadmap phase 10.
+1792000:{mouse 320 70 0}
+1793000:{click 320 70}
+1802000:{keydown lshift}
+1802100:{keydown m}
+1802400:{keyup m}
+1802500:{keyup lshift}
+1805000:{click 132 157}
+1809000:{mouse 278 22 0}
+1810000:{click 278 22}
+1813000:{click 206 120}
+1816000:{click 124 181}
+1822000:{mouse 580 189 0}
+1823000:{click 580 189}

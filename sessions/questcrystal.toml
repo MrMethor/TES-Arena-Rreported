@@ -1,0 +1,41 @@
+inputs = "questcrystal.inputs"
+seconds = 1830.0
+
+[from]
+session = "questdiamondgive"
+tick = 73
+cycle = 14316304095
+
+[trace]
+hash = "e43dba4660cefcc6955d9eba493413df646c0cd326e42463f9076751cc8521a3"
+run = "fef107545d3fd0f542a0ed240e7275d6d34914107f7916c7af31d86b4b559537"
+ticks = 62
+clockwork = "0.1.0"
+memory = "f0674899571e1c7be4f02734d6023769bb5b128ef038b5487160e6f1763517d0"
+identity = "9f33da28db863bce630c2e1170588ef0e4d08852948da75bc206b86fb39c0d25"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0
