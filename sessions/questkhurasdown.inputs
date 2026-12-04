@@ -1,0 +1,6 @@
+# From questkhuras's end (the Mines of Khuras entered at its first level, LEVL 0, khu1.inf, at (49, 3), its way out
+# (0Fh) at (49, 2)), set by edits before its way down (texture 0Eh) at (51, 58), from (52, 58) facing it (-x): Up held
+# walks into it (LEVL 1, khu2.inf: Brother Barnabus's body, flat 26h at (22, 85), and his map, `*ITEM 13`, map.img,
+# flat 25h at (21, 86)). Roadmap phase 10.
+2045000:{keydown up}
+2046000:{keyup up}

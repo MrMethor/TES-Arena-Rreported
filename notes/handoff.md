@@ -114,8 +114,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `questcrystalpiece` (the fifth piece taken) match whole, lockstep too (`notes/systems.md`, the fifth piece's
   dungeon); `questcrystalout` (down and out to the world map) and `questvision6` (the vision after the fifth piece)
   too; `questcamlorn` (by the world map to Camlorn, the sixth step at its temple, the Brotherhood of Seth, by day)
-  too. Next: the sixth piece's dungeon, the Mines of Khuras (High Rock's location 33, (71, 132)), as `questcrystal`
-  did for the fifth. An inputs file's comment edited after `rrc suspects` makes its session unlooked again: write
+  too; `questkhuras`, `questkhurasdown` and `questkhurasmap` (the Mines of Khuras, its second level, Brother
+  Barnabus's map taken) too. Next: the map given at Camlorn's temple (as `questdiamondgive`), then the sixth piece's
+  dungeon it marks. An inputs file's comment edited after `rrc suspects` makes its session unlooked again: write
   the comments first.
 - **A level's map in a run** (2026-12-04): `level_map_segment` holds the run's segment (its bytes 5E 6D are 6D5Eh);
   read the map with `rrc peek S --tick N @6D5E:0000 --len 32768` (D220: `@` for the run's addresses; without it a

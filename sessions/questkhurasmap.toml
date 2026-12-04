@@ -1,0 +1,67 @@
+inputs = "questkhurasmap.inputs"
+seconds = 2076.0
+
+[from]
+session = "questkhurasdown"
+tick = 32
+cycle = 16412583909
+
+[trace]
+hash = "0e82d362a88eec8f69d0fa764c091fea60eb48359a5c6291c1504deb6ef8ffb7"
+run = "576810dc5dad44557e9945e1e1b2aa9e7bc1a4c515d4e120728998ca6cd53125"
+ticks = 86
+clockwork = "0.1.0"
+memory = "9e6ebabfd1ba4ce4cbb407d0175f08668e004438d112b0a2fd1e8ff19a4b66f6"
+identity = "9366a2d3839032e3d3d286dcb9d777c94d012aeb0ffb6d2a61703cac051c2d6a"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the cell of Brother Barnabus's body's text (22, 84), before the body (22, 85)"
+
+[edit.value]
+x = 2880
+y = 10816
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the cell of Brother Barnabus's body's text (22, 84), before the body (22, 85)"
+
+[edit.value]
+x = 2880
+y = 10816
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the body, +y"
+value = 0
+
+[[edit]]
+tick = 20
+at = "player_position"
+note = "a scenario: before Brother Barnabus's map (21, 86), at (21, 87)'s far corner"
+
+[edit.value]
+x = 2696
+y = 11263
+z = 60
+
+[[edit]]
+tick = 20
+at = "moved_position"
+note = "a scenario: before Brother Barnabus's map (21, 86), at (21, 87)'s far corner"
+
+[edit.value]
+x = 2696
+y = 11263
+z = 60
+
+[[edit]]
+tick = 20
+at = "player_angle"
+note = "a scenario: facing the map, -y"
+value = 256

@@ -1,0 +1,11 @@
+# From questkhurasdown's end (the Mines of Khuras's second level, LEVL 1, khu2.inf), set by edits in the room behind
+# the doors (22, 81) and (22, 88), at (22, 84) facing +y: its trigger's text 3 (Brother Barnabus's body, flat 26h at
+# (22, 85)); by edits at (21, 87)'s far corner facing -y, the map (`*ITEM 13`, map.img, flat 25h at (21, 86)) 199
+# from the player (a pick reaches 230), drawn above the view's lower zones (a click there moves) left of the fist:
+# clicked where it is drawn (103, 110) once the text is gone, its box (the Map fragment) answered by Space. Roadmap
+# phase 10.
+2068000:{mouse 206 110 0}
+2068200:{mouse 206 110 1}
+2068800:{mouse 206 110 0}
+2072000:{keydown space}
+2072300:{keyup space}

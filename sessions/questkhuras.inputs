@@ -1,0 +1,18 @@
+# From questcamlorn's end (the sixth step taken at Camlorn's temple, the Brotherhood of Seth: the Mines of Khuras
+# marked on High Rock's map; the temple's menu left by E), by edits inside the temple's door facing it: a click on the
+# door (11, 23) goes out; Shift M, the world map; High Rock's region (70, 50); the Mines of Khuras (71, 132) clicked,
+# its days' box answered; Travel: the sixth piece's dungeon's screen (+29612) until a click in its button; then the
+# dungeon entered. Roadmap phase 10.
+2005000:{mouse 320 70 0}
+2006000:{click 320 70}
+2015000:{keydown lshift}
+2015100:{keydown m}
+2015400:{keyup m}
+2015500:{keyup lshift}
+2018000:{click 140 50}
+2022000:{mouse 142 132 0}
+2023000:{click 142 132}
+2026000:{click 206 120}
+2029000:{click 124 181}
+2035000:{mouse 580 189 0}
+2036000:{click 580 189}

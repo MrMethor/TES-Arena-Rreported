@@ -1,0 +1,41 @@
+inputs = "questkhuras.inputs"
+seconds = 2043.0
+
+[from]
+session = "questcamlorn"
+tick = 104
+cycle = 16021409595
+
+[trace]
+hash = "ccc65fdaa99c0bc9870e8af372b1a5fdb37ab1e1ab6cbaa73535bf55481521c0"
+run = "577598316ea729d7f5932fd010be38d3955a25b20cdea43ced3e87bf93b37e2a"
+ticks = 80
+clockwork = "0.1.0"
+memory = "64d042a6219757c1bb99f6086406fd11d991119122c1c51a7e97528992e2070f"
+identity = "ff0a95ff9ae847632a0481cd158e85aab8a532e94f407478dc70cae331daea92"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the temple's door (11, 23), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the temple's door (11, 23), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the temple's door, +y"
+value = 0

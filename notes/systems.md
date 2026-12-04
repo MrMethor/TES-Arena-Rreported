@@ -1357,6 +1357,17 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (11, 3), clicked, gives the step: the Mines of Khuras (High Rock's location 33, (71, 132)), asked and taken (Y).
   `questcamlorn` (from `questvision6`'s end: up and out by the world map to Camlorn, the taunt, the temple, the
   step) matches whole, lockstep too.
+- The sixth step's dungeon, the Mines of Khuras (High Rock's location 33, (71, 132); 40181409.mif, two levels of
+  100 × 100): the first level khu1.inf, its start (49, 3), its way out (0Fh) at (49, 2), its way down (0Eh) at
+  (51, 58), reached from (52, 58); the second khu2.inf, its way up (0Ch) at (51, 58). On the second, in a room behind
+  the doors (22, 81) and (22, 88), Brother Barnabus's body (flat 26h at (22, 85); TRIG text 3 at (22, 84)) and his
+  map (`*ITEM 13`, map.img, flat 25h at (21, 86)): taken, "the Map fragment", for the Brotherhood of Seth; a
+  journal (books1.img, flat 27h) at (16, 42) by a lock-10 door (16, 40), TRIG text 4. A cell's text is the camera's
+  cell's (DS:CCA4, from `moved_position`), which a walk can leave a cell behind the player's. A click in the view's
+  lower zones (y over 115, `move_zones`) moves rather than picks, and a shown text takes the first click: the map
+  is clicked from (21, 87)'s far corner, drawn above them. `questkhuras` (from `questcamlorn`'s end: out of the
+  temple, the world map, the mines, Travel, its screen clicked), `questkhurasdown` and `questkhurasmap` match whole,
+  lockstep too.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

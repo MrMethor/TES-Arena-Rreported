@@ -7107,3 +7107,145 @@
 {"t":1796368406,"cmd":"compare","args":["questcamlorn","--transplant","1"],"ok":true,"session":"questcamlorn","end":"match"}
 {"t":1796368555,"cmd":"compare","args":["questcamlorn","--lockstep"],"ok":true,"session":"questcamlorn","end":"census: 0 things differ"}
 {"t":1796368681,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796368738,"cmd":"peek","args":["questcamlorn","--tick","70","player_position"],"ok":true}
+{"t":1796368754,"cmd":"peek","args":["questcamlorn","--tick","70","player_angle"],"ok":true}
+{"t":1796368771,"cmd":"peek","args":["questcamlorn","--tick","71","player_position"],"ok":true}
+{"t":1796368786,"cmd":"peek","args":["questcamlorn","--tick","71","player_angle"],"ok":true}
+{"t":1796368809,"cmd":"peek","args":["questcamlorn","--tick","104","player_position"],"ok":true}
+{"t":1796368833,"cmd":"peek","args":["questcamlorn","--tick","104","player_angle"],"ok":true}
+{"t":1796368863,"cmd":"peek","args":["questcamlorn","--tick","104","level_map_segment"],"ok":true}
+{"t":1796368890,"cmd":"peek","args":["questcamlorn","--tick","104","@73DF:0000","--len","32768"],"ok":true}
+{"t":1796368923,"cmd":"peek","args":["questcamlorn","--tick","104","@73DF:0000","--len","32768"],"ok":true}
+{"t":1796368935,"cmd":"session","args":["add","--help"],"ok":false}
+{"t":1796368963,"cmd":"session","args":["add","questkhuras","--seconds","2043","--from","questcamlorn","--tick","104","--inputs","sessions/questkhuras.inputs"],"ok":true}
+{"t":1796368963,"cmd":"session","args":["edit","questkhuras","2","player_position","{\"x\":1472,\"y\":2880,\"z\":60}","--note","a scenario: inside the temple's door (11, 23), at (11, 22)"],"ok":true}
+{"t":1796368963,"cmd":"session","args":["edit","questkhuras","2","moved_position","{\"x\":1472,\"y\":2880,\"z\":60}","--note","a scenario: inside the temple's door (11, 23), at (11, 22)"],"ok":true}
+{"t":1796368963,"cmd":"session","args":["edit","questkhuras","2","player_angle","0","--note","a scenario: facing the temple's door, +y"],"ok":true}
+{"t":1796369003,"cmd":"record","args":["questkhuras"],"ok":true}
+{"t":1796369006,"cmd":"frame","args":["questkhuras","--tick","80","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/kh-end.png"],"ok":true}
+{"t":1796369007,"cmd":"peek","args":["questkhuras","--tick","80","player_position"],"ok":true}
+{"t":1796369007,"cmd":"peek","args":["questkhuras","--tick","80","location"],"ok":false}
+{"t":1796369008,"cmd":"peek","args":["questkhuras","--tick","80","level_map_segment"],"ok":true}
+{"t":1796369034,"cmd":"compare","args":["questkhuras","--transplant","1"],"ok":true,"session":"questkhuras","end":"match"}
+{"t":1796369059,"cmd":"compare","args":["questkhuras","--lockstep"],"ok":true,"session":"questkhuras","end":"census: 0 things differ"}
+{"t":1796369062,"cmd":"peek","args":["questkhuras","--tick","80","level_mif"],"ok":true}
+{"t":1796369064,"cmd":"peek","args":["questkhuras","--tick","80","player_angle"],"ok":true}
+{"t":1796369142,"cmd":"session","args":["add","questkhurasdown","--seconds","2052","--from","questkhuras","--tick","80","--inputs","sessions/questkhurasdown.inputs"],"ok":true}
+{"t":1796369142,"cmd":"session","args":["edit","questkhurasdown","2","player_position","{\"x\":6720,\"y\":7488,\"z\":60}","--note","a scenario: before the first level's way down (51, 58), at (52, 58)"],"ok":true}
+{"t":1796369143,"cmd":"session","args":["edit","questkhurasdown","2","moved_position","{\"x\":6720,\"y\":7488,\"z\":60}","--note","a scenario: before the first level's way down (51, 58), at (52, 58)"],"ok":true}
+{"t":1796369143,"cmd":"session","args":["edit","questkhurasdown","2","player_angle","384","--note","a scenario: facing the way down, -x"],"ok":true}
+{"t":1796369148,"cmd":"record","args":["questkhurasdown"],"ok":true}
+{"t":1796369148,"cmd":"frame","args":["questkhurasdown","--tick","32","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/khd-end.png"],"ok":true}
+{"t":1796369148,"cmd":"peek","args":["questkhurasdown","--tick","32","player_position"],"ok":true}
+{"t":1796369149,"cmd":"peek","args":["questkhurasdown","--tick","32","player_angle"],"ok":true}
+{"t":1796369150,"cmd":"peek","args":["questkhurasdown","--tick","32","level_mif"],"ok":true}
+{"t":1796369173,"cmd":"compare","args":["questkhurasdown","--transplant","1"],"ok":true,"session":"questkhurasdown","end":"match"}
+{"t":1796369188,"cmd":"session","args":["add","questkhurasmap","--seconds","2062","--from","questkhurasdown","--tick","32","--inputs","sessions/questkhurasmap.inputs"],"ok":true}
+{"t":1796369188,"cmd":"session","args":["edit","questkhurasmap","2","player_position","{\"x\":2880,\"y\":10742,\"z\":60}","--note","a scenario: in the room of Brother Barnabus's body, at (22, 83)"],"ok":true}
+{"t":1796369188,"cmd":"session","args":["edit","questkhurasmap","2","moved_position","{\"x\":2880,\"y\":10742,\"z\":60}","--note","a scenario: in the room of Brother Barnabus's body, at (22, 83)"],"ok":true}
+{"t":1796369188,"cmd":"session","args":["edit","questkhurasmap","2","player_angle","0","--note","a scenario: facing the body, +y"],"ok":true}
+{"t":1796369193,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369197,"cmd":"frame","args":["questkhurasmap","--tick","2","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-2.png"],"ok":true}
+{"t":1796369197,"cmd":"frame","args":["questkhurasmap","--tick","8","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-8.png"],"ok":true}
+{"t":1796369197,"cmd":"frame","args":["questkhurasmap","--tick","14","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-14.png"],"ok":true}
+{"t":1796369197,"cmd":"frame","args":["questkhurasmap","--tick","20","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-20.png"],"ok":true}
+{"t":1796369197,"cmd":"frame","args":["questkhurasmap","--tick","47","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-47.png"],"ok":true}
+{"t":1796369201,"cmd":"peek","args":["questkhurasmap","--tick","3","player_position"],"ok":true}
+{"t":1796369202,"cmd":"peek","args":["questkhurasmap","--tick","10","player_position"],"ok":true}
+{"t":1796369204,"cmd":"peek","args":["questkhurasmap","--tick","20","player_position"],"ok":true}
+{"t":1796369204,"cmd":"peek","args":["questkhurasmap","--tick","47","player_position"],"ok":true}
+{"t":1796369218,"cmd":"peek","args":["questkhurasmap","--tick","47","level_map_segment"],"ok":true}
+{"t":1796369219,"cmd":"peek","args":["questkhurasmap","--tick","47","@73DF:0000","--len","32768"],"ok":true}
+{"t":1796369223,"cmd":"peek","args":["questkhurasmap","--tick","47","@73DF:0000","--len","32768"],"ok":true}
+{"t":1796369235,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369237,"cmd":"peek","args":["questkhurasmap","--tick","20","player_position"],"ok":true}
+{"t":1796369239,"cmd":"peek","args":["questkhurasmap","--tick","30","player_position"],"ok":true}
+{"t":1796369240,"cmd":"peek","args":["questkhurasmap","--tick","47","player_position"],"ok":true}
+{"t":1796369243,"cmd":"frame","args":["questkhurasmap","--tick","12","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-12.png"],"ok":true}
+{"t":1796369243,"cmd":"frame","args":["questkhurasmap","--tick","16","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-16.png"],"ok":true}
+{"t":1796369243,"cmd":"frame","args":["questkhurasmap","--tick","20","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-20.png"],"ok":true}
+{"t":1796369243,"cmd":"frame","args":["questkhurasmap","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-30.png"],"ok":true}
+{"t":1796369243,"cmd":"frame","args":["questkhurasmap","--tick","47","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-47.png"],"ok":true}
+{"t":1796369254,"cmd":"peek","args":["questkhurasmap","--tick","4","player_position"],"ok":true}
+{"t":1796369254,"cmd":"peek","args":["questkhurasmap","--tick","6","player_position"],"ok":true}
+{"t":1796369255,"cmd":"peek","args":["questkhurasmap","--tick","8","player_position"],"ok":true}
+{"t":1796369256,"cmd":"peek","args":["questkhurasmap","--tick","10","player_position"],"ok":true}
+{"t":1796369257,"cmd":"peek","args":["questkhurasmap","--tick","12","player_position"],"ok":true}
+{"t":1796369258,"cmd":"peek","args":["questkhurasmap","--tick","14","player_position"],"ok":true}
+{"t":1796369260,"cmd":"peek","args":["questkhurasmap","--tick","16","player_position"],"ok":true}
+{"t":1796369266,"cmd":"frame","args":["questkhurasmap","--tick","13","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-13.png"],"ok":true}
+{"t":1796369266,"cmd":"frame","args":["questkhurasmap","--tick","14","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-14.png"],"ok":true}
+{"t":1796369266,"cmd":"frame","args":["questkhurasmap","--tick","15","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-15.png"],"ok":true}
+{"t":1796369286,"cmd":"peek","args":["questkhurasmap","--tick","12","cell_text_shown"],"ok":true}
+{"t":1796369288,"cmd":"peek","args":["questkhurasmap","--tick","12","cell_sound_played"],"ok":true}
+{"t":1796369289,"cmd":"peek","args":["questkhurasmap","--tick","14","cell_text_shown"],"ok":true}
+{"t":1796369290,"cmd":"peek","args":["questkhurasmap","--tick","14","cell_sound_played"],"ok":true}
+{"t":1796369291,"cmd":"peek","args":["questkhurasmap","--tick","16","cell_text_shown"],"ok":true}
+{"t":1796369292,"cmd":"peek","args":["questkhurasmap","--tick","16","cell_sound_played"],"ok":true}
+{"t":1796369293,"cmd":"peek","args":["questkhurasmap","--tick","14","level_texts"],"ok":true}
+{"t":1796369294,"cmd":"peek","args":["questkhurasmap","--tick","14","level_text_count"],"ok":true}
+{"t":1796369301,"cmd":"show","args":["ACD.EXE+0D39B","--asm"],"ok":true}
+{"t":1796369315,"cmd":"peek","args":["questkhurasmap","--tick","14","moved_position"],"ok":true}
+{"t":1796369316,"cmd":"peek","args":["questkhurasmap","--tick","14","ACD.EXE+486A4","--len","4"],"ok":true}
+{"t":1796369317,"cmd":"peek","args":["questkhurasmap","--tick","16","moved_position"],"ok":true}
+{"t":1796369318,"cmd":"peek","args":["questkhurasmap","--tick","16","ACD.EXE+486A4","--len","4"],"ok":true}
+{"t":1796369321,"cmd":"peek","args":["questkhurasmap","--tick","30","moved_position"],"ok":true}
+{"t":1796369323,"cmd":"peek","args":["questkhurasmap","--tick","30","ACD.EXE+486A4","--len","4"],"ok":true}
+{"t":1796369344,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369344,"cmd":"peek","args":["questkhurasmap","--tick","3","cell_text_shown"],"ok":true}
+{"t":1796369344,"cmd":"frame","args":["questkhurasmap","--tick","3","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-3.png"],"ok":true}
+{"t":1796369345,"cmd":"peek","args":["questkhurasmap","--tick","4","cell_text_shown"],"ok":true}
+{"t":1796369345,"cmd":"frame","args":["questkhurasmap","--tick","4","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-4.png"],"ok":true}
+{"t":1796369346,"cmd":"peek","args":["questkhurasmap","--tick","6","cell_text_shown"],"ok":true}
+{"t":1796369346,"cmd":"frame","args":["questkhurasmap","--tick","6","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-6.png"],"ok":true}
+{"t":1796369347,"cmd":"peek","args":["questkhurasmap","--tick","10","cell_text_shown"],"ok":true}
+{"t":1796369347,"cmd":"frame","args":["questkhurasmap","--tick","10","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-10.png"],"ok":true}
+{"t":1796369349,"cmd":"peek","args":["questkhurasmap","--tick","30","cell_text_shown"],"ok":true}
+{"t":1796369349,"cmd":"frame","args":["questkhurasmap","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-30.png"],"ok":true}
+{"t":1796369361,"cmd":"session","args":["edit","questkhurasmap","20","player_position","{\"x\":2752,\"y\":11200,\"z\":60}","--note","a scenario: before Brother Barnabus's map (21, 86), at (21, 87)"],"ok":true}
+{"t":1796369361,"cmd":"session","args":["edit","questkhurasmap","20","moved_position","{\"x\":2752,\"y\":11200,\"z\":60}","--note","a scenario: before Brother Barnabus's map (21, 86), at (21, 87)"],"ok":true}
+{"t":1796369361,"cmd":"session","args":["edit","questkhurasmap","20","player_angle","256","--note","a scenario: facing the map, -y"],"ok":true}
+{"t":1796369366,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369366,"cmd":"frame","args":["questkhurasmap","--tick","30","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-30.png"],"ok":true}
+{"t":1796369377,"cmd":"frame","args":["questkhurasmap","--tick","48","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-48.png"],"ok":false}
+{"t":1796369381,"cmd":"frame","args":["questkhurasmap","--tick","47","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-47.png"],"ok":false}
+{"t":1796369385,"cmd":"frame","args":["questkhurasmap","--tick","44","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-44.png"],"ok":true}
+{"t":1796369417,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369417,"cmd":"frame","args":["questkhurasmap","--tick","78","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-end.png"],"ok":true}
+{"t":1796369430,"cmd":"peek","args":["questkhurasmap","--tick","19","player_position"],"ok":true}
+{"t":1796369431,"cmd":"peek","args":["questkhurasmap","--tick","21","player_position"],"ok":true}
+{"t":1796369432,"cmd":"peek","args":["questkhurasmap","--tick","40","player_position"],"ok":true}
+{"t":1796369434,"cmd":"peek","args":["questkhurasmap","--tick","60","player_position"],"ok":true}
+{"t":1796369438,"cmd":"peek","args":["questkhurasmap","--tick","78","player_position"],"ok":true}
+{"t":1796369443,"cmd":"frame","args":["questkhurasmap","--tick","45","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-45.png"],"ok":true}
+{"t":1796369443,"cmd":"frame","args":["questkhurasmap","--tick","47","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-47.png"],"ok":true}
+{"t":1796369443,"cmd":"frame","args":["questkhurasmap","--tick","49","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-49.png"],"ok":true}
+{"t":1796369443,"cmd":"frame","args":["questkhurasmap","--tick","51","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-51.png"],"ok":true}
+{"t":1796369443,"cmd":"frame","args":["questkhurasmap","--tick","53","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-53.png"],"ok":true}
+{"t":1796369462,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369462,"cmd":"frame","args":["questkhurasmap","--tick","86","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-end.png"],"ok":true}
+{"t":1796369477,"cmd":"show","args":["ACD.EXE+433D8","--bytes"],"ok":false}
+{"t":1796369480,"cmd":"show","args":["ACD.EXE+433D8","--bytes","108"],"ok":true,"sourced":3}
+{"t":1796369516,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369516,"cmd":"frame","args":["questkhurasmap","--tick","87","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-end.png"],"ok":true}
+{"t":1796369542,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369542,"cmd":"frame","args":["questkhurasmap","--tick","85","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-end.png"],"ok":true}
+{"t":1796369555,"cmd":"frame","args":["questkhurasmap","--tick","40","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-40.png"],"ok":true}
+{"t":1796369555,"cmd":"frame","args":["questkhurasmap","--tick","45","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-45.png"],"ok":true}
+{"t":1796369555,"cmd":"frame","args":["questkhurasmap","--tick","50","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-50.png"],"ok":true}
+{"t":1796369555,"cmd":"frame","args":["questkhurasmap","--tick","55","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-55.png"],"ok":true}
+{"t":1796369555,"cmd":"frame","args":["questkhurasmap","--tick","60","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-60.png"],"ok":true}
+{"t":1796369559,"cmd":"frame","args":["questkhurasmap","--tick","64","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-64.png"],"ok":true}
+{"t":1796369559,"cmd":"frame","args":["questkhurasmap","--tick","68","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-68.png"],"ok":true}
+{"t":1796369559,"cmd":"frame","args":["questkhurasmap","--tick","72","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-72.png"],"ok":true}
+{"t":1796369559,"cmd":"frame","args":["questkhurasmap","--tick","76","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-76.png"],"ok":true}
+{"t":1796369559,"cmd":"frame","args":["questkhurasmap","--tick","80","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-80.png"],"ok":true}
+{"t":1796369562,"cmd":"peek","args":["questkhurasmap","--tick","70","player_angle"],"ok":true}
+{"t":1796369577,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369577,"cmd":"frame","args":["questkhurasmap","--tick","72","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/km-end.png"],"ok":true}
+{"t":1796369604,"cmd":"record","args":["questkhurasmap"],"ok":true}
+{"t":1796369620,"cmd":"work","args":["--run","--at","785aa78"],"ok":true,"session":"","end":"census at 785aa78 started 1796367490"}
+{"t":1796369646,"cmd":"compare","args":["questkhurasmap","--transplant","1"],"ok":true,"session":"questkhurasmap","end":"match"}
+{"t":1796369672,"cmd":"compare","args":["questkhurasdown","--lockstep"],"ok":true,"session":"questkhurasdown","end":"census: 0 things differ"}
+{"t":1796369711,"cmd":"compare","args":["questkhurasmap","--lockstep"],"ok":true,"session":"questkhurasmap","end":"census: 0 things differ"}
+{"t":1796369798,"cmd":"suspects","args":["--unlooked"],"ok":true}
