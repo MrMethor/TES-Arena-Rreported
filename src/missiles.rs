@@ -343,6 +343,13 @@ pub(crate) fn platform(heights: &[u16], flags: &crate::Flags, high: u8) -> (u16,
     (bottom, bottom.wrapping_add(rise))
 }
 
+/// The BX `+0FCB9` leaves: its rise's byte offset in DS:CBC4 (the high byte's bits 3 to 6, doubled, the outdoors' 20h
+/// on).
+fn platform_index(flags: &crate::Flags, high: u8) -> u16 {
+    let at = u16::from((high >> 3) & 0xF) << 1;
+    if flags.world2 & 0x200 != 0 { at + 0x20 } else { at }
+}
+
 /// `+2A11E`: a place's cell's offset in the map.
 fn cell_of(x: u16, y: u16) -> u16 {
     (y >> 7 << 8) | (x >> 7 << 1)
@@ -439,14 +446,17 @@ impl Arena {
         let (x, z, y) = (m.x, m.z, m.y);
         let cell = cell_of(x, y);
         if m.flags & FLAG_CREATURE != 0 {
-            if self.position_taken(x, z, y) {
+            let (taken, bx) = self.position_test(x, z, y);
+            if taken {
                 if !rrc_runtime::keeps("creature_missile_wall_strikes_player") {
                     self.missile_hit = NONE;
                 }
                 return true;
             }
             self.missile_hit = PLAYER_HIT;
-            return cell == self.player.cell;
+            // +2A2C9: the player's cell against BX as +0F4EB left it, the cell only through some cells.
+            let compared = if rrc_runtime::keeps("creature_missile_cell_lost") { bx } else { cell };
+            return compared == self.player.cell;
         }
         let hit = self.actor_cells.iter().take(23).position(|&c| c == cell);
         self.missile_hit = hit.map_or(NONE, |h| h as u16);
@@ -460,8 +470,16 @@ impl Arena {
     /// no platform, it can't; a platform's, between its bottom and top (`+0FCB9`); a high-bit cell: an open door's
     /// and a flat that isn't solid, it can.
     fn position_taken(&self, x: u16, z: i16, y: u16) -> bool {
+        self.position_test(x, z, y).0
+    }
+
+    /// `+0F4EB` with the BX it leaves when the place is free: the cell's offset (`map_cell`'s), but an open door's
+    /// (A, B) pops its saved AX and BX swapped (+0F518, +0F526), leaving `map_cell`'s AX, the x's cell doubled; and
+    /// a platform's free height leaves `+0FCB9`'s index of its top (quirk `creature_missile_cell_lost`).
+    fn position_test(&self, x: u16, z: i16, y: u16) -> (bool, u16) {
+        let offset = cell_of(x, y);
         let Some(map) = self.map.as_deref() else {
-            return false;
+            return (false, offset);
         };
         let at = usize::from(y >> 7) << 7 | usize::from(x >> 7);
         let cell = map.get(at).copied().unwrap_or_else(|| {
@@ -471,26 +489,26 @@ impl Arena {
             0
         });
         if cell == 0 {
-            return false;
+            return (false, offset);
         }
         if cell & 0x8000 == 0 {
             let (low, high) = (cell as u8, (cell >> 8) as u8);
             if low == high {
-                return true;
+                return (true, offset);
             }
             let (bottom, top) = self.platform(high);
             let height = (z as u16).wrapping_neg();
-            return height >= bottom && height <= top;
+            return (height >= bottom && height <= top, platform_index(&self.flags, high));
         }
         match cell >> 12 {
-            9 => cell & 0x100 == 0,
-            0xB | 0xA => cell & 0xE00 == 0,
+            9 => (cell & 0x100 == 0, offset),
+            0xB | 0xA => (cell & 0xE00 == 0, (x >> 7) << 1),
             8 => {
                 let flat = (cell & 0xFF).wrapping_add(self.level.flat_base);
                 let at = usize::from(flat) * 5 + 3;
-                self.level.flats.get(at).is_none_or(|f| f & 1 != 0)
+                (self.level.flats.get(at).is_none_or(|f| f & 1 != 0), offset)
             }
-            _ => true,
+            _ => (true, offset),
         }
     }
 

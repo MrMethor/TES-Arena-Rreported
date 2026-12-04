@@ -105,10 +105,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   pointer `input_frame`'s rest put (`Arena::exit_closed`, `bar_pointer`). `questlillandril` (to Lillandril by the
   world map, its mages' guild, the fifth favour asked and taken) matches whole. Next: the fifth favour's dungeon
   (Summerset Isle's location 33), as `questagamanus` did for the fourth.
+- **Done since (2026-12-04):** `questmadgod` (to the Temple of the Mad God), `questmadgoddown` (its second level) and
+  `questmadgodriddle` (the riddle before the diamond's room, its door, into the room) match whole, lockstep too
+  (`notes/systems.md`, the fifth favour's dungeon). Next: the diamond taken (near (16, 3)), out by level 1's way out
+  (6, 20), the world map to Lillandril, the diamond given at its guild.
 - **A level's map in a run** (2026-12-04): `level_map_segment` holds the run's segment (its bytes 5E 6D are 6D5Eh);
   read the map with `rrc peek S --tick N @6D5E:0000 --len 32768` (D220: `@` for the run's addresses; without it a
   segment is Ghidra's, which counts from 1000h while the run loads ACD.EXE at 118h), or from the trace's
-  `*level_map_segment` item; 128 words a row, a cell's word at (y × 128 + x) × 2.
+  `*level_map_segment` item; 128 words a row, a cell's word at (y × 128 + x) × 2. The segment is each level's own
+  (the Mad God's second level: DF73h); the trace's item follows it.
 - **Ways that worked:** a session's moves made by edits (a cell before a door or a way down, facing it: angle 0 is
   +y, 256 is -y), clicks as `{mouse x y 0}` then `{click x y}` a second later (x doubled); what happens after the last
   tick is in the trace's end record (`frames`: decode the pictures to see a box waiting for a click); a census starts

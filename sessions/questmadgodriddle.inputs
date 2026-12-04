@@ -1,0 +1,13 @@
+# From questmadgoddown's end (the Temple of the Mad God's second level), set by edits at (20, 7) facing -y: the door
+# (20, 6) clicked open; Up held walks into (20, 5), the riddle's cell (TRIG text 9, `^255 0`) before the room's door
+# (20, 4, lock 255): its text and its answer's prompt; "torch" typed, Enter; the door clicked; Up held, into the room
+# the diamond is in. Roadmap phase 10.
+1653000:{mouse 320 70 0}
+1654000:{click 320 70}
+1657000:{keydown up}
+1662500:{keyup up}
+1666000:torch{enter}
+1669000:{mouse 320 70 0}
+1670000:{click 320 70}
+1673000:{keydown up}
+1679000:{keyup up}

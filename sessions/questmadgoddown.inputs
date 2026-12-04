@@ -1,0 +1,5 @@
+# From questmadgod's end (the Temple of the Mad God's first level, 41229981.mif, mgtempl1.inf), set by edits before
+# its way down (texture 12h) at (42, 74), from (43, 74) facing it (-x): Up held (2.5 s: the wall is pressed a while) walks into it, the second level
+# (mgtempl2.inf). Roadmap phase 10.
+1646000:{keydown up}
+1648500:{keyup up}

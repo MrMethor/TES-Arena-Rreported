@@ -153,16 +153,19 @@ pub fn level_memory(level: &Level) -> Vec<u8> {
 }
 
 /// The texts' bytes `+0073A` made 0: the port's own since the texts were read; after a transplant (none known), the
-/// ones the last riddle parsed (`riddle_answers`) made, each before a `` ` `` from its answers to its text's 0.
+/// ones the last riddle parsed (`riddle_answers`) made, each before a `` ` `` from its answers to its text's 0. The
+/// texts are read again at each level's load (+0EE13), and the riddle's fields stay as another level's parse left
+/// them: answers not at a `:` of these texts (where `+0073A` always leaves them) were another level's, and made no 0
+/// in these.
 fn level_zeros(level: &Level, memory: &[u8]) -> Vec<u16> {
     if let Some(zeros) = &level.text_zeros {
         return zeros.clone();
     }
-    if level.riddle.answers == 0 {
+    let mut at = usize::from(level.riddle.answers.wrapping_sub(level.texts_offset));
+    if level.riddle.answers == 0 || memory.get(at) != Some(&b':') {
         return Vec::new();
     }
     let mut zeros = Vec::new();
-    let mut at = usize::from(level.riddle.answers.wrapping_sub(level.texts_offset));
     while at < memory.len() && memory[at] != 0 {
         if memory[at] == b'`' && at > 0 {
             zeros.push((at - 1) as u16);

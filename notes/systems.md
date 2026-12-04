@@ -1301,6 +1301,18 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (12, 8). Session `questlillandril` (from `questvision5`'s end: Up into the way out, Summerset Isle, Lillandril,
   Travel, the arrival's box; by edits under the sign facing the door, a click; by edits at (12, 9) facing the keeper,
   a click: the favour asked, Y, E) matches whole, lockstep too.
+- The fifth favour's dungeon, the Temple of the Mad God (2026-12-04; Summerset Isle's (80, 82) on its map): its first
+  level 41229981.mif (mgtempl1.inf), its way down (texture 12h) at (42, 74); the second level mgtempl2.inf: from
+  (20, 7) a door (20, 6), the riddle's cell (20, 5; TRIG text 9, `^255 0`, answered "torch"), the room's door (20, 4,
+  lock 255) and the diamond's room past it, the diamond near (16, 3). Sessions `questmadgod` (from
+  `questlillandril`'s end: out of the guild, the world map, the temple, Travel, its screen clicked), `questmadgoddown`
+  (by edits before the way down, Up held 2.5 s) and `questmadgodriddle` (by edits at (20, 7): the door, the riddle
+  answered, the room's door opened, into the room) match whole, lockstep too. On the way: a door opening is drawn
+  with its texture slid by the door's kind (`+0BAF3`, `view::opened_texture`); after a transplant a riddle
+  parsed in another level makes no zeros in this level's texts (`texts::level_zeros`: the texts are read again at
+  each level's load); and a creature's missile flies on through the player standing in an open door's cell (quirk
+  `creature_missile_cell_lost`: `+0F4EB` pops AX and BX swapped there, and `missile_blocked` compares BX with
+  `player_cell`), as the original's two missiles do behind the player in `questmadgodriddle`.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

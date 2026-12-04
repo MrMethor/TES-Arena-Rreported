@@ -1,0 +1,18 @@
+# From questlillandril's end (the favour taken at Lillandril's mages' guild: the Temple of the Mad God marked on
+# Summerset Isle's map), by edits inside the guild's door facing it: a click on the door (11, 24) goes out; Shift M,
+# the world map; Summerset Isle's region (66, 157); the Temple of the Mad God (80, 82) clicked, its days' box
+# answered; Travel: the favour's dungeon's screen (+29612) until a click in its button; then the dungeon entered.
+# Roadmap phase 10.
+1608000:{mouse 320 70 0}
+1609000:{click 320 70}
+1618000:{keydown lshift}
+1618100:{keydown m}
+1618400:{keyup m}
+1618500:{keyup lshift}
+1621000:{click 132 157}
+1625000:{mouse 160 82 0}
+1626000:{click 160 82}
+1629000:{click 206 120}
+1632000:{click 124 181}
+1638000:{mouse 580 189 0}
+1639000:{click 580 189}

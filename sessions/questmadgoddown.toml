@@ -1,0 +1,42 @@
+description = "The Temple of the Mad God: down its way to the second level (roadmap phase 10)"
+inputs = "questmadgoddown.inputs"
+seconds = 1652.0
+
+[from]
+session = "questmadgod"
+tick = 62
+cycle = 13156356641
+
+[trace]
+hash = "058226759c5a43e2cd8e0b28924fa0003414ec3cabf5e49e1799f3b49a8798da"
+run = "1b82656d69166755b653ddcd43d675a4d4c4ab41d1d1212a64d1789958e9d11e"
+ticks = 28
+clockwork = "0.1.0"
+memory = "0c1c88edfff66d412d534556851072e4e41d06aebe90c52838ba6a103bb387fe"
+identity = "2f9d48eb5780ee2558685e3c197c2d3240e2a87a598bc301a343126882fdd507"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the first level at (43, 74), before the way down (42, 74)"
+
+[edit.value]
+x = 5568
+y = 9536
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the first level at (43, 74), before the way down (42, 74)"
+
+[edit.value]
+x = 5568
+y = 9536
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -x"
+value = 384

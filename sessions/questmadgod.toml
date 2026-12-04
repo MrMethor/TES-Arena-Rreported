@@ -1,0 +1,42 @@
+description = "From Lillandril's mages' guild to the Temple of the Mad God, the fifth favour's dungeon, by the world map (roadmap phase 10)"
+inputs = "questmadgod.inputs"
+seconds = 1645.0
+
+[from]
+session = "questlillandril"
+tick = 74
+cycle = 12852593184
+
+[trace]
+hash = "2ea374938ff4ce91e905bc4c50d8165a5f64a529d9866589fdfd93f6b8d8a579"
+run = "ed716ee20fba79d0ec19eca450205aba7c71f2a32df8790036baa21d5245c605"
+ticks = 62
+clockwork = "0.1.0"
+memory = "7ed9d3cef00ad0f8560e447f083a855ddd6bc9b358c29a2cb956796fe66410b3"
+identity = "a8508f7ad0d843233d5834a5c62507edee9947212ae10214cf483caf351d5dbb"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0

@@ -128,6 +128,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "hit-42: creatures[2].resistance E0h, picture data"
 
 [[quirk]]
+name = "creature_missile_cell_lost"
+at = "ACD.EXE+2A2C9"
+what = "A creature's missile (flags 800h) at a free position strikes the player when BX equals player_cell, BX as position_taken (+0F4EB) leaves it: the cell through an empty cell, a doorway (9) or a flat not solid, but through an open door (A, B) its saved AX and BX are popped swapped (+0F518, +0F526), leaving map_cell's x half, and through a platform's free height +0FCB9 leaves its table's index: the missile flies on through the player standing there"
+fix = "the missile's own cell compared with player_cell"
+shown = "questmadgodriddle tick 82: missiles.records[0].angle"
+provenance = "agent"
+
+[[quirk]]
 name = "creature_missile_wall_strikes_player"
 at = "ACD.EXE+2A279"
 what = "A creature's missile (flags 800h) that stops at a wall or anything not free leaves missile_hit (DS:7A44) as its last step set it, the player's record (1A4h): missile_struck (+2A6A8) then puts its spell on the player, wherever it burst"

@@ -974,6 +974,51 @@ pub struct Painter<'a> {
     pub mapped: Option<u16>,
 }
 
+/// A door on its way as `+0AB37` draws it: its kind (DS:CB38: 1 sliding, 2 raising, 3 splitting), how far open
+/// (DS:CCC4), and the light tables' block (DS:CCC2's) copied after its texture.
+#[derive(Clone, Copy)]
+pub struct Opened<'a> {
+    pub kind: u8,
+    pub amount: u16,
+    pub lights: &'a [u8],
+}
+
+/// A texture's bytes: 64 columns of 64 texels.
+const TEXTURE_SIZE: usize = 0x1000;
+
+/// `+0BAF3`: a door's texture (`from`, 64 columns of 64 texels) as DS:BA54's buffer gets it, open by `amount`: kind 1
+/// slides it 8 columns a step, those it leaves 0; kind 2 raises each column 8 texels a step, the texels below 0;
+/// kind 3 parts its halves 4 columns a step each way, 0 between them. Kind 1 writes 30h more zeros past the
+/// texture, which the light tables' copy then writes over (+0ABCA): nothing reads them, the slip changes nothing.
+pub fn opened_texture(from: &[u8], kind: u8, amount: u16) -> Vec<u8> {
+    let at = |i: usize| from.get(i).copied().unwrap_or(0);
+    let mut out = vec![0u8; TEXTURE_SIZE];
+    match kind {
+        1 => {
+            let shift = (usize::from(amount) << 9).min(TEXTURE_SIZE);
+            for (i, b) in out[..TEXTURE_SIZE - shift].iter_mut().enumerate() {
+                *b = at(shift + i);
+            }
+        }
+        2 => {
+            let shift = (usize::from(amount) << 3).min(64);
+            for column in 0..64 {
+                for row in 0..64 - shift {
+                    out[column * 64 + row] = at(column * 64 + shift + row);
+                }
+            }
+        }
+        _ => {
+            let shift = (usize::from(amount) << 8).min(0x800);
+            for i in 0..0x800 - shift {
+                out[i] = at(shift + i);
+                out[0x800 + shift + i] = at(0x800 + i);
+            }
+        }
+    }
+    out
+}
+
 /// DS:9032: the EMS contexts there are, which `+05C8A` maps (`+21F15` asks 20h, and `+05CCE` keeps that with 128
 /// pages free, as Clockwork's EMS has them).
 pub const EMS_CONTEXTS: u16 = 0x20;
@@ -991,10 +1036,11 @@ impl<'a> Painter<'a> {
         pages.get(usize::from(page)).map(Vec::as_slice)
     }
 
-    /// `+0B210` and `+0AB37` (DS:BA82 clear; no door opening, `+0BAF3`): a wall's face, unless it is out of
-    /// the clip's columns; within 500 deep perspective-correct (`+0BBB6`), else a column at a time, a column
-    /// with no rows ending it.
-    pub fn wall(&mut self, wall: &Wall, transparent: bool, placing: Placing) {
+    /// `+0B210` and `+0AB37` (DS:BA82 clear): a wall's face, unless it is out of the clip's columns; within 500
+    /// deep perspective-correct (`+0BBB6`), else a column at a time, a column with no rows ending it. A door on its
+    /// way (`opened`) is drawn from the texture `+0BAF3` builds in DS:BA54's buffer, the light tables of DS:CCC2's
+    /// block copied after it (+0ABBA) and read there (DS:BAF4 1000h), DS:9030 its segment for the face.
+    pub fn wall(&mut self, wall: &Wall, transparent: bool, placing: Placing, opened: Option<Opened>) {
         // +0AD99: its page mapped once the face is made, before the clip's columns are tested; past the contexts
         // there are, the frame keeps the page it held (a texture past the level's).
         let page = self.map(wall.page);
@@ -1017,7 +1063,22 @@ impl<'a> Painter<'a> {
             crate::unported("a texture past the level's: the page frame holding what the port doesn't keep");
             return;
         };
-        let texture = Segment { bytes: page };
+        let (built, tables, wall) = match opened {
+            Some(o) => {
+                let from = page.get(usize::from(wall.face.texture)..).unwrap_or(&[]);
+                let mut bytes = opened_texture(from, o.kind, o.amount);
+                bytes.extend(o.lights.iter().copied().chain(std::iter::repeat(0)).take(TEXTURE_SIZE));
+                // +0ABDD: the face's texture at the buffer's start.
+                let mut w = *wall;
+                (w.face.texture, w.near.texture) = (0, 0);
+                (Some(bytes), TEXTURE_SIZE as u16, w)
+            }
+            None => (None, TABLES, *wall),
+        };
+        let wall = &wall;
+        let texture = Segment {
+            bytes: built.as_deref().unwrap_or(page),
+        };
         let how = Drawing {
             transparent,
             unlit: self.unlit,
@@ -1027,7 +1088,7 @@ impl<'a> Painter<'a> {
                 level,
                 span,
                 dither: self.dither,
-                tables: TABLES,
+                tables,
             };
             let mut dither = Dither::default();
             let p = (&self.projection, &self.clip);
@@ -1045,7 +1106,7 @@ impl<'a> Painter<'a> {
             );
             return;
         }
-        (s.span, s.first, s.tables, s.light) = (wall.span.span, wall.span.first, TABLES, level);
+        (s.span, s.first, s.tables, s.light) = (wall.span.span, wall.span.first, tables, level);
         while let Some(step) = s.next(&self.clip, self.unlit, transparent) {
             match step {
                 Step::Dark { x, top, bottom } => {
@@ -2233,11 +2294,15 @@ impl<'a, 'b> Walk<'a, 'b> {
                     corner.1 = corner.1.wrapping_sub(2);
                 }
             }
-            if self.kind == 0xB && self.door as i8 >= 1 && self.open != 0 {
-                crate::unported("an open door's texture (+0BAF3)");
-            }
+            // +0ABA4: a door on its way that doesn't swing (DS:CB38 1 to 3) and is open some (DS:CCC4): its
+            // texture built (`+0BAF3`) and drawn through DS:CCC2's tables.
+            let opened = (self.kind == 0xB && self.door >= 1 && self.open != 0).then(|| Opened {
+                kind: self.door,
+                amount: self.open,
+                lights: self.sprites.as_ref().map_or(&[][..], |s| s.lights),
+            });
             self.painter
-                .wall(&wall, self.transparent != 0, self.placing);
+                .wall(&wall, self.transparent != 0, self.placing, opened);
         }
         self.transparent = 0;
     }
@@ -2944,6 +3009,23 @@ fn copy_shaken(buffer: &[u8], screen: &mut [u8], clip: &Clip, shift: i16) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `+0BAF3`: a sliding door moves its texels 200h a step toward the start, a raising one each column's 8 a step
+    /// up, a splitting one its halves 100h a step apart; what they leave is 0.
+    #[test]
+    fn an_opening_door_moves_its_texture() {
+        let from: Vec<u8> = (0..0x1000).map(|i| (i % 251) as u8 + 1).collect();
+        let slid = opened_texture(&from, 1, 2);
+        assert_eq!(slid[..0xC00], from[0x400..]);
+        assert!(slid[0xC00..].iter().all(|&b| b == 0));
+        let raised = opened_texture(&from, 2, 3);
+        assert_eq!(raised[64 * 5..64 * 5 + 40], from[64 * 5 + 24..64 * 6]);
+        assert!(raised[64 * 5 + 40..64 * 6].iter().all(|&b| b == 0));
+        let parted = opened_texture(&from, 3, 1);
+        assert_eq!(parted[..0x700], from[0x100..0x800]);
+        assert!(parted[0x700..0x900].iter().all(|&b| b == 0));
+        assert_eq!(parted[0x900..], from[0x800..0xF00]);
+    }
 
     /// `+0E37F` below the horizon (row 100): colour 1Eh takes the pixel of the row mirrored about it, 67h the one a
     /// row above that; other colours stay; the clip's right cuts the rectangle.

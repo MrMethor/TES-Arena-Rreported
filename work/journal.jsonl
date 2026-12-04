@@ -6705,3 +6705,84 @@
 {"t":1796361567,"cmd":"peek","args":["questlillandril","--tick","19","6D5E:0000","level_map_segment","--len","8"],"ok":true}
 {"t":1796361568,"cmd":"peek","args":["questlillandril","--tick","30","6D5E:0000","level_map_segment","--len","8"],"ok":true}
 {"t":1796361593,"cmd":"peek","args":["questlillandril","--tick","18","@6D5E0","--len","8"],"ok":true}
+{"t":1796361653,"cmd":"session","args":["add","questmadgod","--seconds","1645","--from","questlillandril","--tick","74","--inputs","sessions/questmadgod.inputs"],"ok":true}
+{"t":1796361653,"cmd":"session","args":["edit","questmadgod","2","player_position","{\"x\": 1472, \"y\": 2880, \"z\": 60}","--note","a scenario: inside the guild's door (11, 24), at (11, 22)"],"ok":true}
+{"t":1796361653,"cmd":"session","args":["edit","questmadgod","2","moved_position","{\"x\": 1472, \"y\": 2880, \"z\": 60}","--note","a scenario: inside the guild's door (11, 24), at (11, 22)"],"ok":true}
+{"t":1796361653,"cmd":"session","args":["edit","questmadgod","2","player_angle","0","--note","a scenario: facing the guild's door, +y"],"ok":true}
+{"t":1796361668,"cmd":"record","args":["questmadgod"],"ok":true}
+{"t":1796361668,"cmd":"trace","args":["questmadgod"],"ok":true}
+{"t":1796361694,"cmd":"compare","args":["questmadgod","--transplant","1"],"ok":true,"session":"questmadgod","end":"match"}
+{"t":1796361720,"cmd":"compare","args":["questmadgod","--lockstep"],"ok":true,"session":"questmadgod","end":"census: 0 things differ"}
+{"t":1796361726,"cmd":"peek","args":["questmadgod","--tick","62","player_position","player_angle"],"ok":true}
+{"t":1796361813,"cmd":"session","args":["add","questmadgoddown","--seconds","1652","--from","questmadgod","--tick","62","--inputs","sessions/questmadgoddown.inputs"],"ok":true}
+{"t":1796361813,"cmd":"session","args":["edit","questmadgoddown","2","player_position","{\"x\": 5568, \"y\": 9536, \"z\": 60}","--note","a scenario: on the first level at (43, 74), before the way down (42, 74)"],"ok":true}
+{"t":1796361813,"cmd":"session","args":["edit","questmadgoddown","2","moved_position","{\"x\": 5568, \"y\": 9536, \"z\": 60}","--note","a scenario: on the first level at (43, 74), before the way down (42, 74)"],"ok":true}
+{"t":1796361813,"cmd":"session","args":["edit","questmadgoddown","2","player_angle","384","--note","a scenario: facing the way down, -x"],"ok":true}
+{"t":1796361818,"cmd":"record","args":["questmadgoddown"],"ok":true}
+{"t":1796361818,"cmd":"peek","args":["questmadgoddown","--tick","20","player_position","level_number"],"ok":true}
+{"t":1796361835,"cmd":"compare","args":["questmadgoddown","--transplant","1"],"ok":true,"session":"questmadgoddown","end":"match"}
+{"t":1796361840,"cmd":"peek","args":["questmadgoddown","--tick","27","player_position","level_number","player_angle"],"ok":true}
+{"t":1796361840,"cmd":"frame","args":["questmadgoddown","--tick","27","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/mgd27.png"],"ok":true}
+{"t":1796361890,"cmd":"record","args":["questmadgoddown"],"ok":true}
+{"t":1796361891,"cmd":"peek","args":["questmadgoddown","--tick","30","player_position","level_number"],"ok":false}
+{"t":1796361904,"cmd":"record","args":["questmadgoddown"],"ok":true}
+{"t":1796361921,"cmd":"compare","args":["questmadgoddown","--transplant","1"],"ok":true,"session":"questmadgoddown","end":"match"}
+{"t":1796361934,"cmd":"session","args":["add","questmadgodriddle","--seconds","1674","--from","questmadgoddown","--tick","28","--inputs","sessions/questmadgodriddle.inputs"],"ok":true}
+{"t":1796361934,"cmd":"session","args":["edit","questmadgodriddle","2","player_position","{\"x\": 2624, \"y\": 960, \"z\": 60}","--note","a scenario: on the second level at (20, 7), below the door (20, 6), the riddle's cell (20, 5) and the room's door (20, 4)"],"ok":true}
+{"t":1796361934,"cmd":"session","args":["edit","questmadgodriddle","2","moved_position","{\"x\": 2624, \"y\": 960, \"z\": 60}","--note","a scenario: on the second level at (20, 7), below the door (20, 6), the riddle's cell (20, 5) and the room's door (20, 4)"],"ok":true}
+{"t":1796361934,"cmd":"session","args":["edit","questmadgodriddle","2","player_angle","256","--note","a scenario: facing the doors, -y"],"ok":true}
+{"t":1796361943,"cmd":"record","args":["questmadgodriddle"],"ok":true}
+{"t":1796361969,"cmd":"record","args":["questmadgodriddle"],"ok":true}
+{"t":1796361998,"cmd":"compare","args":["questmadgodriddle","--transplant","1"],"ok":false,"session":"questmadgodriddle","end":"tick 10: the screen"}
+{"t":1796361998,"cmd":"frame","args":["questmadgodriddle","--tick","102","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/mgr102.png"],"ok":true}
+{"t":1796362010,"cmd":"show","args":["ACD.EXE+0BAF3","--asm"],"ok":true}
+{"t":1796362037,"cmd":"show","args":["ACD.EXE+0AB37","--asm"],"ok":true}
+{"t":1796362037,"cmd":"show","args":["ACD.EXE+0AB37","--asm"],"ok":true}
+{"t":1796362039,"cmd":"show","args":["ACD.EXE+0AB37","--asm"],"ok":true}
+{"t":1796362227,"cmd":"compare","args":["questmadgodriddle","--transplant","1"],"ok":false,"session":"questmadgodriddle","end":"tick 28: level.riddle.wrong","sourced":1}
+{"t":1796362256,"cmd":"peek","args":["questmadgodriddle","--tick","28","riddle_text","riddle_answers","riddle_wrong","riddle_right","riddle_right_lock","riddle_wrong_lock","texts_offset"],"ok":true}
+{"t":1796362300,"cmd":"peek","args":["questmadgodriddle","--tick","1","riddle_text","riddle_answers","riddle_wrong","riddle_right"],"ok":true}
+{"t":1796362338,"cmd":"show","args":["ACD.EXE+0073A","--asm"],"ok":true}
+{"t":1796362515,"cmd":"compare","args":["questmadgodriddle","--transplant","1"],"ok":false,"session":"questmadgodriddle","end":"tick 82: missiles.records[0].angle","sourced":3}
+{"t":1796362547,"cmd":"frame","args":["questmadgodriddle","--tick","81","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/r81.png"],"ok":true}
+{"t":1796362547,"cmd":"frame","args":["questmadgodriddle","--tick","82","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/r82.png"],"ok":true}
+{"t":1796362547,"cmd":"frame","args":["questmadgodriddle","--help"],"ok":false}
+{"t":1796362606,"cmd":"trace","args":["questmadgodriddle"],"ok":true}
+{"t":1796362664,"cmd":"compare","args":["questmadgodriddle","--transplant","1","--notes"],"ok":false,"session":"questmadgodriddle","end":"tick 82: missiles.records[0].angle","sourced":3}
+{"t":1796362714,"cmd":"peek","args":["questmadgodriddle","--tick","82","@6DA08","@6DA06","@6DA0A","@6DB08","player_cell","missile_hit"],"ok":false}
+{"t":1796362720,"cmd":"peek","args":["questmadgodriddle","--tick","82","@6DA08","@6DA06","@6DA0A","@6DB08","ACD.EXE+43644"],"ok":true}
+{"t":1796362737,"cmd":"peek","args":["questmadgodriddle","--tick","82","player_cell","player_position"],"ok":true}
+{"t":1796362738,"cmd":"show","args":["ACD.EXE+2A279","--asm"],"ok":true,"sourced":3}
+{"t":1796362745,"cmd":"show","args":["ACD.EXE+0A946","--asm"],"ok":true}
+{"t":1796362747,"cmd":"show","args":["position_taken","--asm"],"ok":true,"sourced":3}
+{"t":1796362755,"cmd":"show","args":["map_cell","--asm"],"ok":true,"sourced":1}
+{"t":1796362760,"cmd":"show","args":["ACD.EXE+0FCB9","--asm"],"ok":true}
+{"t":1796362787,"cmd":"quirk","args":["creature_missile_cell_lost","--at","ACD.EXE+2A2C9","--what","A creature's missile (flags 800h) at a free position strikes the player when BX equals player_cell, BX as position_taken (+0F4EB) leaves it: the cell through an empty cell, a doorway (9) or a flat not solid, but through an open door (A, B) its saved AX and BX are popped swapped (+0F518, +0F526), leaving map_cell's x half, and through a platform's free height +0FCB9 leaves its table's index: the missile flies on through the player standing there","--fix","the missile's own cell compared with player_cell"],"ok":true}
+{"t":1796362901,"cmd":"compare","args":["questmadgodriddle","--transplant","1"],"ok":true,"session":"questmadgodriddle","end":"match"}
+{"t":1796362930,"cmd":"compare","args":["questmadgodriddle","--transplant","1","--fix","creature_missile_cell_lost"],"ok":false,"sourced":3}
+{"t":1796363008,"cmd":"compare","args":["questmadgodriddle","--lockstep"],"ok":true,"session":"questmadgodriddle","end":"census: 0 things differ"}
+{"t":1796363037,"cmd":"compare","args":["questriddle","--transplant","1"],"ok":true,"session":"questriddle","end":"match"}
+{"t":1796363066,"cmd":"compare","args":["questtablet","--transplant","1"],"ok":true,"session":"questtablet","end":"match"}
+{"t":1796363125,"cmd":"compare","args":["questagamout","--transplant","1"],"ok":true,"session":"questagamout","end":"match"}
+{"t":1796363147,"cmd":"compare","args":["questmadgoddown","--lockstep"],"ok":true,"session":"questmadgoddown","end":"census: 0 things differ"}
+{"t":1796363288,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796363298,"cmd":"show","args":["ACD.EXE+09581","--asm"],"ok":true}
+{"t":1796363301,"cmd":"show","args":["ACD.EXE+09540","--asm"],"ok":true}
+{"t":1796363304,"cmd":"show","args":["ACD.EXE+09546","--asm"],"ok":true}
+{"t":1796363309,"cmd":"suspects","args":["--judge","ACD.EXE+09572","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363309,"cmd":"suspects","args":["--judge","ACD.EXE+09581","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363309,"cmd":"suspects","args":["--judge","ACD.EXE+09584","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363309,"cmd":"suspects","args":["--judge","ACD.EXE+09587","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363309,"cmd":"suspects","args":["--judge","ACD.EXE+0958A","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363309,"cmd":"suspects","args":["--judge","ACD.EXE+09593","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095A5","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095A9","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095AC","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095B0","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095B6","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095C6","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095CA","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095D6","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095DD","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363310,"cmd":"suspects","args":["--judge","ACD.EXE+095E1","--not-a-bug","DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is +09546 compiling a scaled column's drawing code into the buffer, another use of it, not a write past the grid"],"ok":true}
+{"t":1796363315,"cmd":"work","args":["--run","--at","70c9e03"],"ok":true,"session":"","end":"census at 70c9e03 started 1796361197"}
