@@ -921,6 +921,8 @@ impl Arena {
                 self.town.fog2 |= 2;
             }
             self.sight.dark = vec![100, 100];
+            // +0101A: fog.lgt (DS:1A78) read into the light tables' buffer.
+            self.drawn.push(crate::drawn::Drawn::LightTables { fog: true });
         }
         let name = crate::texts::name(program().bytes(DS + 0x1304, 13));
         self.drawn.push(crate::drawn::Drawn::Palette(name));

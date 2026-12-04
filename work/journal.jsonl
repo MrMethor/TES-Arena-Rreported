@@ -8118,3 +8118,197 @@
 {"t":1796390207,"cmd":"compare","args":["questvision8","--transplant","1","--notes"],"ok":true,"session":"questvision8","end":"match"}
 {"t":1796390225,"cmd":"compare","args":["questvision8","--lockstep"],"ok":true,"session":"questvision8","end":"census: 0 things differ"}
 {"t":1796390409,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796390446,"cmd":"session","args":["add","questdagoth","--seconds","2658","--from","questvision8","--tick","56","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/dg.inputs"],"ok":true}
+{"t":1796390452,"cmd":"record","args":["questdagoth"],"ok":true}
+{"t":1796390481,"cmd":"record","args":["questdagoth"],"ok":true}
+{"t":1796390483,"cmd":"peek","args":["questdagoth","--tick","27","inf_name","--len","12"],"ok":true}
+{"t":1796390522,"cmd":"record","args":["questebonheart"],"ok":true}
+{"t":1796390539,"cmd":"record","args":["questebonheart"],"ok":true}
+{"t":1796390547,"cmd":"compare","args":["questebonheart","--transplant","1","--notes"],"ok":false,"session":"questebonheart","end":"tick 24: the screen"}
+{"t":1796390560,"cmd":"compare","args":["questebonheart","--transplant","1","--notes"],"ok":false,"session":"questebonheart","end":"tick 24: the screen"}
+{"t":1796390569,"cmd":"show","args":["ACD.EXE+2954A","--asm"],"ok":true}
+{"t":1796390577,"cmd":"show","args":["DS:7BC8","--bytes","32"],"ok":true}
+{"t":1796390577,"cmd":"show","args":["DS:7BD3","--texts","1"],"ok":true}
+{"t":1796390577,"cmd":"show","args":["ACD.EXE+294B1","--asm"],"ok":true}
+{"t":1796390593,"cmd":"show","args":["DS:7BD3","--texts","3"],"ok":true}
+{"t":1796390594,"cmd":"show","args":["ACD.EXE+16EDF","--asm"],"ok":true}
+{"t":1796390594,"cmd":"show","args":["ACD.EXE+07428"],"ok":true}
+{"t":1796390594,"cmd":"show","args":["ACD.EXE+2982F","--asm"],"ok":true}
+{"t":1796390611,"cmd":"show","args":["ACD.EXE+16EC5","--asm"],"ok":true}
+{"t":1796390611,"cmd":"show","args":["ACD.EXE+093B8"],"ok":true}
+{"t":1796390611,"cmd":"show","args":["ACD.EXE+0E02E"],"ok":true}
+{"t":1796390611,"cmd":"show","args":["ACD.EXE+01226"],"ok":true}
+{"t":1796390615,"cmd":"show","args":["ACD.EXE+093B8"],"ok":true}
+{"t":1796390616,"cmd":"show","args":["ACD.EXE+0E02E"],"ok":true}
+{"t":1796390616,"cmd":"show","args":["ACD.EXE+01226"],"ok":true}
+{"t":1796390616,"cmd":"show","args":["ACD.EXE+07428"],"ok":true}
+{"t":1796390616,"cmd":"show","args":["ACD.EXE+05652"],"ok":true}
+{"t":1796390616,"cmd":"show","args":["ACD.EXE+05A66"],"ok":true}
+{"t":1796390616,"cmd":"show","args":["ACD.EXE+05828"],"ok":true}
+{"t":1796390619,"cmd":"show","args":["ACD.EXE+294B1"],"ok":true}
+{"t":1796390625,"cmd":"show","args":["ACD.EXE+231F9","--asm"],"ok":true}
+{"t":1796390651,"cmd":"peek","args":["questebonheart","--tick","24","time_of_day"],"ok":true}
+{"t":1796390653,"cmd":"peek","args":["questebonheart","--tick","24","light_step"],"ok":true}
+{"t":1796390655,"cmd":"peek","args":["questebonheart","--tick","24","day_cycle"],"ok":true}
+{"t":1796390658,"cmd":"peek","args":["questebonheart","--tick","24","light_levels","--len","6"],"ok":true}
+{"t":1796390658,"cmd":"peek","args":["questebonheart","--tick","24","fog"],"ok":false}
+{"t":1796390664,"cmd":"peek","args":["questebonheart","--tick","22","place_fog"],"ok":true}
+{"t":1796390665,"cmd":"peek","args":["questebonheart","--tick","23","place_fog"],"ok":true}
+{"t":1796390666,"cmd":"peek","args":["questebonheart","--tick","24","place_fog"],"ok":true}
+{"t":1796390668,"cmd":"peek","args":["questebonheart","--tick","24","world_flags2"],"ok":true}
+{"t":1796390668,"cmd":"peek","args":["questebonheart","--tick","24","place_noon_light"],"ok":false}
+{"t":1796390688,"cmd":"peek","args":["questebonheart","--tick","24","light_tables_segment"],"ok":true}
+{"t":1796390688,"cmd":"peek","args":["questebonheart","--tick","23","light_tables_segment"],"ok":true}
+{"t":1796390694,"cmd":"peek","args":["questebonheart","--tick","24","@8AE1:0000","--len","32"],"ok":true}
+{"t":1796390696,"cmd":"peek","args":["questebonheart","--tick","24","@8AE1:0D00","--len","32"],"ok":true}
+{"t":1796390706,"cmd":"show","args":["DS:1A78","--texts","1"],"ok":true}
+{"t":1796390710,"cmd":"peek","args":["questebonheart","--tick","24","@8AE1:0100","--len","32"],"ok":true}
+{"t":1796390792,"cmd":"show","args":["ACD.EXE+00D20","--asm"],"ok":true}
+{"t":1796390795,"cmd":"peek","args":["questebonheart","--tick","1","ACD.EXE+3B66D","--len","16"],"ok":true}
+{"t":1796390796,"cmd":"peek","args":["questebonheart","--tick","20","ACD.EXE+3B66D","--len","16"],"ok":true}
+{"t":1796390797,"cmd":"peek","args":["questebonheart","--tick","24","ACD.EXE+3B66D","--len","16"],"ok":true}
+{"t":1796390801,"cmd":"peek","args":["questebonheart","--tick","1","ACD.EXE+3D46D","--len","12"],"ok":true}
+{"t":1796390801,"cmd":"peek","args":["questebonheart","--tick","20","ACD.EXE+3D46D","--len","12"],"ok":true}
+{"t":1796390803,"cmd":"peek","args":["questebonheart","--tick","24","ACD.EXE+3D46D","--len","12"],"ok":true}
+{"t":1796390803,"cmd":"peek","args":["questebonheart","--tick","1","light_tables_buffer","--len","16"],"ok":true}
+{"t":1796390803,"cmd":"peek","args":["questebonheart","--tick","20","light_tables_buffer","--len","16"],"ok":true}
+{"t":1796390804,"cmd":"peek","args":["questebonheart","--tick","22","light_tables_buffer","--len","16"],"ok":true}
+{"t":1796390804,"cmd":"peek","args":["questebonheart","--tick","23","light_tables_buffer","--len","16"],"ok":true}
+{"t":1796390806,"cmd":"peek","args":["questebonheart","--tick","24","light_tables_buffer","--len","16"],"ok":true}
+{"t":1796390808,"cmd":"peek","args":["questebonheart","--tick","1","light_tables_buffer","--at","256","--len","16"],"ok":false}
+{"t":1796390809,"cmd":"peek","args":["questebonheart","--tick","1","ACD.EXE+3D46D","--len","1"],"ok":true}
+{"t":1796390809,"cmd":"peek","args":["questebonheart","--tick","20","light_tables_buffer","--at","256","--len","16"],"ok":false}
+{"t":1796390809,"cmd":"peek","args":["questebonheart","--tick","20","ACD.EXE+3D46D","--len","1"],"ok":true}
+{"t":1796390809,"cmd":"peek","args":["questebonheart","--tick","22","light_tables_buffer","--at","256","--len","16"],"ok":false}
+{"t":1796390810,"cmd":"peek","args":["questebonheart","--tick","22","ACD.EXE+3D46D","--len","1"],"ok":true}
+{"t":1796390811,"cmd":"peek","args":["questebonheart","--tick","23","light_tables_buffer","--at","256","--len","16"],"ok":false}
+{"t":1796390811,"cmd":"peek","args":["questebonheart","--tick","23","ACD.EXE+3D46D","--len","1"],"ok":true}
+{"t":1796390811,"cmd":"peek","args":["questebonheart","--tick","24","light_tables_buffer","--at","256","--len","16"],"ok":false}
+{"t":1796390814,"cmd":"peek","args":["questebonheart","--tick","24","ACD.EXE+3D46D","--len","1"],"ok":true}
+{"t":1796390814,"cmd":"peek","args":["--help"],"ok":false}
+{"t":1796390816,"cmd":"peek","args":["questebonheart","--tick","1","light_tables_buffer[256]","--len","16"],"ok":false}
+{"t":1796390816,"cmd":"peek","args":["questebonheart","--tick","20","light_tables_buffer[256]","--len","16"],"ok":false}
+{"t":1796390816,"cmd":"peek","args":["questebonheart","--tick","22","light_tables_buffer[256]","--len","16"],"ok":false}
+{"t":1796390816,"cmd":"peek","args":["questebonheart","--tick","23","light_tables_buffer[256]","--len","16"],"ok":false}
+{"t":1796390816,"cmd":"peek","args":["questebonheart","--tick","24","light_tables_buffer[256]","--len","16"],"ok":false}
+{"t":1796390821,"cmd":"peek","args":["questebonheart","--tick","1","light_tables_buffer","--len","272"],"ok":true}
+{"t":1796390822,"cmd":"peek","args":["questebonheart","--tick","20","light_tables_buffer","--len","272"],"ok":true}
+{"t":1796390823,"cmd":"peek","args":["questebonheart","--tick","22","light_tables_buffer","--len","272"],"ok":true}
+{"t":1796390823,"cmd":"peek","args":["questebonheart","--tick","23","light_tables_buffer","--len","272"],"ok":true}
+{"t":1796390824,"cmd":"peek","args":["questebonheart","--tick","24","light_tables_buffer","--len","272"],"ok":true}
+{"t":1796390830,"cmd":"peek","args":["questebonheart","--tick","1","light_tables_buffer","--len","3328"],"ok":true}
+{"t":1796390832,"cmd":"peek","args":["questebonheart","--tick","24","light_tables_buffer","--len","3328"],"ok":true}
+{"t":1796390835,"cmd":"peek","ok":false}
+{"t":1796390840,"cmd":"peek","args":["questebonheart","--tick","1","@3AAC:0340","--len","16"],"ok":true}
+{"t":1796390841,"cmd":"peek","args":["questebonheart","--tick","20","@3AAC:0340","--len","16"],"ok":true}
+{"t":1796390843,"cmd":"peek","args":["questebonheart","--tick","24","@3AAC:0340","--len","16"],"ok":true}
+{"t":1796390848,"cmd":"peek","args":["questebonheart","--tick","1","ACD.EXE+3AD18","--len","8"],"ok":true}
+{"t":1796390850,"cmd":"peek","args":["questebonheart","--tick","18","ACD.EXE+3AD18","--len","8"],"ok":true}
+{"t":1796390851,"cmd":"peek","args":["questebonheart","--tick","20","ACD.EXE+3AD18","--len","8"],"ok":true}
+{"t":1796390852,"cmd":"peek","args":["questebonheart","--tick","22","ACD.EXE+3AD18","--len","8"],"ok":true}
+{"t":1796390852,"cmd":"peek","args":["questebonheart","--tick","23","ACD.EXE+3AD18","--len","8"],"ok":true}
+{"t":1796390854,"cmd":"peek","args":["questebonheart","--tick","24","ACD.EXE+3AD18","--len","8"],"ok":true}
+{"t":1796390873,"cmd":"watch","args":["questebonheart","ACD.EXE+3AD18","--len","1","--chain","6","--limit","10"],"ok":true}
+{"t":1796390876,"cmd":"show","args":["ACD.EXE+00F05","--asm"],"ok":true}
+{"t":1796390878,"cmd":"show","args":["ACD.EXE+00FA2","--asm"],"ok":true}
+{"t":1796390947,"cmd":"compare","args":["questebonheart","--transplant","1","--notes"],"ok":true,"session":"questebonheart","end":"match"}
+{"t":1796390954,"cmd":"show","args":["ACD.EXE+2954A","--asm","--lines","90"],"ok":false}
+{"t":1796390956,"cmd":"show","args":["ACD.EXE+2954A","--asm"],"ok":true}
+{"t":1796390980,"cmd":"show","args":["ACD.EXE+231F9","--asm"],"ok":true}
+{"t":1796390985,"cmd":"show","args":["ACD.EXE+294B1","--asm"],"ok":true}
+{"t":1796390992,"cmd":"show","args":["ACD.EXE+2982F","--asm"],"ok":true}
+{"t":1796390992,"cmd":"show","args":["ACD.EXE+294B1"],"ok":true}
+{"t":1796390998,"cmd":"show","args":["ACD.EXE+2339D","--asm"],"ok":true}
+{"t":1796391004,"cmd":"show","args":["ACD.EXE+0E02E","--asm"],"ok":true}
+{"t":1796391004,"cmd":"show","args":["ACD.EXE+233DD","--asm"],"ok":true}
+{"t":1796391004,"cmd":"show","args":["ACD.EXE+4D6BC"],"ok":true}
+{"t":1796391013,"cmd":"show","args":["ACD.EXE+05652","--asm"],"ok":true}
+{"t":1796391017,"cmd":"show","args":["ACD.EXE+05A66","--asm"],"ok":true}
+{"t":1796391031,"cmd":"show","args":["ACD.EXE+0027A","--asm"],"ok":true}
+{"t":1796391031,"cmd":"show","args":["ACD.EXE+22C6E","--asm"],"ok":true}
+{"t":1796391097,"cmd":"show","args":["ACD.EXE+01226","--asm"],"ok":true}
+{"t":1796391097,"cmd":"show","args":["ACD.EXE+2DE8F","--asm"],"ok":true}
+{"t":1796391141,"cmd":"peek","args":["questebonheart","--tick","30","ACD.EXE+435CA","--len","9"],"ok":true}
+{"t":1796391145,"cmd":"data","ok":false}
+{"t":1796391150,"cmd":"data","args":["ACD.EXE+435D2","horizon_volcano","--size","1","--type","u8","--evidence","+2954A: 0, or in the third province outdoors cx + 1 (cx 1 within 150 of (132, 52), else 2; the test within 80 dead): the nth of DS:7BD3's names less 1 (volcano1.dfa, volcano2.dfa, volcano3.img); +294B1 draws a DFA unless 3. questebonheart's tick 30: 2 at Ebonheart","--confidence","0.9"],"ok":true}
+{"t":1796391150,"cmd":"data","args":["ACD.EXE+435CA","horizon_volcano_x","--size","2","--type","i16","--evidence","+2954A: 2 * hi(10000 * sin) of the angle (+01226) from (132, the place's y) to (the place's x, 52); +294B1 turns it with DS:7BCC by the view's angle (+2982F)","--confidence","0.9"],"ok":true}
+{"t":1796391150,"cmd":"data","args":["ACD.EXE+435CC","horizon_volcano_z","--size","2","--type","i16","--evidence","+2954A: 2 * hi(10000 * cos) of the volcano's angle (DS:7BCA's)","--confidence","0.9"],"ok":true}
+{"t":1796391150,"cmd":"data","args":["ACD.EXE+435CE","horizon_volcano_file","--size","4","--type","u32","--evidence","+2954A: the far pointer +07428 (DI FFFDh, the horizon's EMS entry, its first room) returns for the volcano's file; questebonheart's tick 30: E000:0000","--confidence","0.9"],"ok":true}
+{"t":1796391310,"cmd":"quirk","args":["volcano_near_never","--at","ACD.EXE+29580","--what","+2954A sets CX to 1 before its test of the place's distance from the volcano (132, 52) under 80 (50h), so within 80 the volcano is volcano2.dfa as within 150 (horizon_volcano 2), and volcano1.dfa (the whole view's width, 33261 bytes of the horizon's EMS room, which the terrain's and the clouds' pictures then find less of) is never used: Ebonheart, at 63, shows the second","--fix","CX 0 within 80: volcano1.dfa (horizon_volcano 1), its bytes taken from the horizon's room"],"ok":true}
+{"t":1796391313,"cmd":"record","args":["questebonheart"],"ok":true}
+{"t":1796391317,"cmd":"work","args":["--run","--at","15a4c7f"],"ok":true,"session":"","end":"census at 15a4c7f started 1796389069"}
+{"t":1796391348,"cmd":"compare","args":["questebonheart","--transplant","1","--notes"],"ok":true,"session":"questebonheart","end":"match"}
+{"t":1796391365,"cmd":"peek","args":["questebonheart","--tick","46","player_angle"],"ok":true}
+{"t":1796391366,"cmd":"peek","args":["questebonheart","--tick","46","player_position"],"ok":true}
+{"t":1796391367,"cmd":"peek","args":["questebonheart","--tick","46","time_of_day"],"ok":true}
+{"t":1796391368,"cmd":"peek","args":["questebonheart","--tick","46","place_fog"],"ok":true}
+{"t":1796391369,"cmd":"peek","args":["questebonheart","--tick","46","place_weather"],"ok":true}
+{"t":1796391370,"cmd":"peek","args":["questebonheart","--tick","46","world_flags"],"ok":true}
+{"t":1796391371,"cmd":"peek","args":["questebonheart","--tick","46","world_flags2"],"ok":true}
+{"t":1796391372,"cmd":"peek","args":["questebonheart","--tick","46","horizon_volcano"],"ok":true}
+{"t":1796391373,"cmd":"peek","args":["questebonheart","--tick","46","horizon_volcano_x"],"ok":true}
+{"t":1796391374,"cmd":"peek","args":["questebonheart","--tick","46","horizon_volcano_z"],"ok":true}
+{"t":1796391376,"cmd":"peek","args":["questebonheart","--tick","46","horizon_terrain_count"],"ok":true}
+{"t":1796391377,"cmd":"peek","args":["questebonheart","--tick","46","horizon_cloud_count"],"ok":true}
+{"t":1796391387,"cmd":"session","args":["add","questebonvolcano","--seconds","2689","--from","questebonheart","--tick","46","--inputs","sessions/questebonvolcano.inputs"],"ok":true}
+{"t":1796391387,"cmd":"session","args":["edit","questebonvolcano","2","place_fog","0","--note","a scenario: the fog taken away, so the horizon is drawn"],"ok":true}
+{"t":1796391392,"cmd":"record","args":["questebonvolcano"],"ok":true}
+{"t":1796391401,"cmd":"compare","args":["questebonvolcano","--transplant","1","--notes"],"ok":true,"session":"questebonvolcano","end":"match"}
+{"t":1796391416,"cmd":"peek","args":["questebonheart","--tick","46","floor_map_segment"],"ok":true}
+{"t":1796391420,"cmd":"peek","args":["questebonheart","--tick","46","@755F:0000","--len","32768"],"ok":true}
+{"t":1796391427,"cmd":"peek","args":["questebonheart","--tick","46","level_map_segment"],"ok":true}
+{"t":1796391432,"cmd":"peek","args":["questebonheart","--tick","46","@6D5E:0000","--len","32768"],"ok":true}
+{"t":1796391449,"cmd":"session","args":["edit","questebonvolcano","2","player_position","{\"x\":3008,\"y\":5440,\"z\":60}","--note","a scenario: in the street at (23, 42), its way north open to the horizon"],"ok":true}
+{"t":1796391449,"cmd":"session","args":["edit","questebonvolcano","2","moved_position","{\"x\":3008,\"y\":5440,\"z\":60}","--note","a scenario: in the street at (23, 42), its way north open to the horizon"],"ok":true}
+{"t":1796391449,"cmd":"session","args":["edit","questebonvolcano","2","player_angle","232","--note","a scenario: facing the volcano (232)"],"ok":true}
+{"t":1796391452,"cmd":"record","args":["questebonvolcano"],"ok":true}
+{"t":1796391476,"cmd":"session","args":["edit","questebonvolcano","2","place_fog_again","0","--note","a scenario: the fog's second flag taken away too"],"ok":true}
+{"t":1796391479,"cmd":"record","args":["questebonvolcano"],"ok":true}
+{"t":1796391484,"cmd":"peek","args":["questebonvolcano","--tick","6","place_fog"],"ok":true}
+{"t":1796391485,"cmd":"peek","args":["questebonvolcano","--tick","6","place_fog_again"],"ok":true}
+{"t":1796391485,"cmd":"peek","args":["questebonvolcano","--tick","6","world_flags2"],"ok":true}
+{"t":1796391486,"cmd":"peek","args":["questebonvolcano","--tick","6","time_of_day"],"ok":true}
+{"t":1796391488,"cmd":"peek","args":["questebonvolcano","--tick","6","noon_light"],"ok":true}
+{"t":1796391490,"cmd":"peek","args":["questebonheart","--tick","24","noon_light"],"ok":true}
+{"t":1796391491,"cmd":"peek","args":["questebonheart","--tick","23","noon_light"],"ok":true}
+{"t":1796391508,"cmd":"watch","args":["questebonheart","noon_light","--chain","5","--limit","10"],"ok":true}
+{"t":1796391519,"cmd":"watch","args":["questvision8","noon_light","--chain","5","--limit","10"],"ok":true}
+{"t":1796391522,"cmd":"peek","args":["questmurkwood","--tick","1","noon_light"],"ok":true}
+{"t":1796391522,"cmd":"peek","args":["questmurkwooddown","--tick","1","noon_light"],"ok":true}
+{"t":1796391522,"cmd":"peek","args":["questmurkwoodriddle","--tick","1","noon_light"],"ok":true}
+{"t":1796391523,"cmd":"peek","args":["questmurkwoodpiece","--tick","1","noon_light"],"ok":true}
+{"t":1796391523,"cmd":"peek","args":["questmurkwoodout","--tick","1","noon_light"],"ok":true}
+{"t":1796391537,"cmd":"watch","args":["questmurkwood","noon_light","--chain","5","--limit","10"],"ok":true}
+{"t":1796391549,"cmd":"session","args":["edit","questebonvolcano","2","noon_light","0","--note","a scenario: Murkwood's noon light (kept, quirk noon_light_kept_past_its_level) taken away"],"ok":true}
+{"t":1796391552,"cmd":"record","args":["questebonvolcano"],"ok":true}
+{"t":1796391590,"cmd":"compare","args":["questebonvolcano","--transplant","1","--notes"],"ok":false,"session":"questebonvolcano","end":"tick 8: the screen"}
+{"t":1796391625,"cmd":"compare","args":["questebonvolcano","--transplant","1","--notes"],"ok":false,"session":"questebonvolcano","end":"tick 8: the screen"}
+{"t":1796391663,"cmd":"peek","args":["questebonvolcano","--tick","7","dark_colours","--len","2"],"ok":true}
+{"t":1796391663,"cmd":"peek","args":["questebonvolcano","--tick","7","world_flags"],"ok":true}
+{"t":1796391664,"cmd":"peek","args":["questebonvolcano","--tick","7","world_flags2"],"ok":true}
+{"t":1796391664,"cmd":"peek","args":["questebonvolcano","--tick","7","time_of_day"],"ok":true}
+{"t":1796391665,"cmd":"peek","args":["questebonvolcano","--tick","8","dark_colours","--len","2"],"ok":true}
+{"t":1796391666,"cmd":"peek","args":["questebonvolcano","--tick","8","world_flags"],"ok":true}
+{"t":1796391666,"cmd":"peek","args":["questebonvolcano","--tick","8","world_flags2"],"ok":true}
+{"t":1796391667,"cmd":"peek","args":["questebonvolcano","--tick","8","time_of_day"],"ok":true}
+{"t":1796391674,"cmd":"watch","args":["questebonvolcano","dark_colours","--len","2","--chain","6","--limit","10"],"ok":true}
+{"t":1796391796,"cmd":"compare","args":["questebonvolcano","--transplant","1","--notes"],"ok":false,"session":"questebonvolcano","end":"tick 8: the screen","stuck":true,"sourced":3}
+{"t":1796391820,"cmd":"peek","args":["questebonvolcano","--tick","2","light_step"],"ok":true}
+{"t":1796391821,"cmd":"peek","args":["questebonvolcano","--tick","2","player_state"],"ok":true}
+{"t":1796391821,"cmd":"peek","args":["questebonvolcano","--tick","2","game_minutes"],"ok":true}
+{"t":1796391821,"cmd":"peek","args":["questebonvolcano","--tick","3","light_step"],"ok":true}
+{"t":1796391822,"cmd":"peek","args":["questebonvolcano","--tick","3","player_state"],"ok":true}
+{"t":1796391822,"cmd":"peek","args":["questebonvolcano","--tick","3","game_minutes"],"ok":true}
+{"t":1796391822,"cmd":"peek","args":["questebonvolcano","--tick","7","light_step"],"ok":true}
+{"t":1796391823,"cmd":"peek","args":["questebonvolcano","--tick","7","player_state"],"ok":true}
+{"t":1796391824,"cmd":"peek","args":["questebonvolcano","--tick","7","game_minutes"],"ok":true}
+{"t":1796391824,"cmd":"peek","args":["questebonvolcano","--tick","8","light_step"],"ok":true}
+{"t":1796391825,"cmd":"peek","args":["questebonvolcano","--tick","8","player_state"],"ok":true}
+{"t":1796391826,"cmd":"peek","args":["questebonvolcano","--tick","8","game_minutes"],"ok":true}
+{"t":1796391911,"cmd":"compare","args":["questebonvolcano","--transplant","1","--notes"],"ok":true,"session":"questebonvolcano","end":"match"}
+{"t":1796391947,"cmd":"compare","args":["questebonvolcano","--lockstep"],"ok":true,"session":"questebonvolcano","end":"census: 0 things differ"}
+{"t":1796391978,"cmd":"compare","args":["questebonvolcano","--transplant","1","--fix","volcano_near_never"],"ok":false}
+{"t":1796392029,"cmd":"suspects","args":["questebonheart"],"ok":true}
+{"t":1796392038,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796392054,"cmd":"suspects","args":["questebonvolcano"],"ok":true}
+{"t":1796392054,"cmd":"standalone","ok":true}

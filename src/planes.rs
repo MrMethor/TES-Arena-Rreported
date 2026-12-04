@@ -96,6 +96,8 @@ pub struct Planes<'a> {
     pub fog: (bool, u8),
     /// The horizon's pictures, the clouds' first.
     pub horizon: &'a [OnHorizon],
+    /// The volcano over Morrowind's horizon (`+294B1`), drawn before them.
+    pub volcano: Option<Volcano>,
     /// The sky's objects (`+0E41A`), the game's state they're drawn by, and the sky's colours' table and offset.
     pub sky_objects: Option<(&'a crate::sky::Sky, crate::sky::Now, &'a [u8], usize)>,
     /// The tables' memory (the presentation's, kept across frames).
@@ -110,6 +112,16 @@ pub struct OnHorizon {
     pub x: i16,
     pub z: i16,
     pub row: Option<u16>,
+}
+
+/// The volcano over Morrowind's horizon as the presentation has it (`outdoors::Horizon`'s `volcano`): its picture (a
+/// DFA's frame or the IMG's pixels), its size, its place, and whether it is the IMG (`horizon_volcano` 3).
+pub struct Volcano {
+    pub pixels: Vec<u8>,
+    pub size: (u16, u16),
+    pub x: i16,
+    pub z: i16,
+    pub img: bool,
 }
 
 impl Planes<'_> {
@@ -283,6 +295,7 @@ impl Planes<'_> {
             if self.fog.1 == 1 {
                 self.fogged_rows(buffer, self.ceiling_fill);
             } else if self.fog.1 == 0 {
+                self.volcano_drawn(buffer);
                 self.horizon_drawn(buffer);
             }
         }
@@ -310,6 +323,31 @@ impl Planes<'_> {
             fill(buffer, clip.left, clip.top, clip.right, horizon, self.dark);
         }
         true
+    }
+
+    /// `+294B1`, in the view's clip (not the horizon's pictures'): the volcano turned and projected as they are
+    /// (`+2982F`), from x less half its width; a DFA's frame from the horizon less its height and 1 more, not drawn
+    /// from the clip's right on or ending at its left or before (`+05A66`); the IMG from the horizon less its height
+    /// and 2 more (`+05828`, its flags' 800h leaving colour 0 out).
+    fn volcano_drawn(&self, buffer: &mut [u8]) {
+        let Some(v) = &self.volcano else { return };
+        let p = &self.projection;
+        let (x, depth) = rotate(self.sines, self.eye.angle, v.x, v.z);
+        if depth <= 100 {
+            return;
+        }
+        let x = (((i32::from(x) * i32::from(p.focal_x)) / i32::from(depth)) as i16).wrapping_add(p.centre);
+        let (width, height) = (v.size.0 as i16, v.size.1 as i16);
+        let x = x.wrapping_sub(width >> 1);
+        let y = if v.img {
+            p.horizon - height + 2
+        } else {
+            if x >= self.clip.right || x.wrapping_add(width) <= self.clip.left {
+                return;
+            }
+            p.horizon - height + 1
+        };
+        crate::interface::raw_clipped(buffer, &v.pixels, (x, y), v.size, &self.clip);
     }
 
     /// `+2339D`'s rest (`+233DD`), the clouds then the terrain: each turned by the view's angle (`+2982F`: none 100
@@ -630,6 +668,7 @@ mod tests {
             sky: None,
             fog: (false, 0),
             horizon: &[],
+            volcano: None,
             sky_objects: None,
             tables: Box::leak(Box::new(std::cell::RefCell::new(Tables::default()))),
         }

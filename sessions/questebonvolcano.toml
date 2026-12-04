@@ -1,0 +1,59 @@
+inputs = "questebonvolcano.inputs"
+seconds = 2689.0
+
+[from]
+session = "questebonheart"
+tick = 46
+cycle = 21478080448
+
+[trace]
+hash = "29d38515c316fc6c40cf36492086e9258880f98b8bfc0ab0abff45ad1d40f4d8"
+run = "fdf8d985fccfec736ae8234fb7815895bb97848c7ca17ec008604b396c335926"
+ticks = 16
+clockwork = "0.1.0"
+memory = "722b9d69a25c695bd1b50c09f1f51d9fc4d735db795f82dd1d534e4d87e49897"
+identity = "694b2b9475939d8fdcc14500ccb4eea825732bdf2db7690d71b4b52e945f9742"
+
+[[edit]]
+tick = 2
+at = "place_fog"
+note = "a scenario: the fog taken away, so the horizon is drawn"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: in the street at (23, 42), its way north open to the horizon"
+
+[edit.value]
+x = 3008
+y = 5440
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: in the street at (23, 42), its way north open to the horizon"
+
+[edit.value]
+x = 3008
+y = 5440
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the volcano (232)"
+value = 232
+
+[[edit]]
+tick = 2
+at = "place_fog_again"
+note = "a scenario: the fog's second flag taken away too"
+value = 0
+
+[[edit]]
+tick = 2
+at = "noon_light"
+note = "a scenario: Murkwood's noon light (kept, quirk noon_light_kept_past_its_level) taken away"
+value = 0

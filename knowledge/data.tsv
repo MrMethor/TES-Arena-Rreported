@@ -183,6 +183,10 @@ ACD.EXE+43448	pointer		u16[5]	agent:claude-opus-5-5	0.8	the pointer over the 3D 
 ACD.EXE+43454	mouse_mover		u16	agent		near code pointer to the mover the mouse's zone chose (+28542 sets it from move_zones); 0x77E: none; input frame +28262 calls it
 ACD.EXE+43456	key_mover		u16	agent		near code pointer to the mover a key ran last: +286D3 sets 0x55A (forward, +287BA) or 0x5A9 (back, +28809)
 ACD.EXE+4346C	levitate_phase	2	u16	agent:claude-opus-5-5	0.85	input_frame with world_flags2 & 1: 0 to 7, the place in DS:7A6E's bob added to the height
+ACD.EXE+435CA	horizon_volcano_x	2	i16	agent	0.9	+2954A: 2 * hi(10000 * sin) of the angle (+01226) from (132, the place's y) to (the place's x, 52); +294B1 turns it with DS:7BCC by the view's angle (+2982F)
+ACD.EXE+435CC	horizon_volcano_z	2	i16	agent	0.9	+2954A: 2 * hi(10000 * cos) of the volcano's angle (DS:7BCA's)
+ACD.EXE+435CE	horizon_volcano_file	4	u32	agent	0.9	+2954A: the far pointer +07428 (DI FFFDh, the horizon's EMS entry, its first room) returns for the volcano's file; questebonheart's tick 30: E000:0000
+ACD.EXE+435D2	horizon_volcano	1	u8	agent	0.9	+2954A: 0, or in the third province outdoors cx + 1 (cx 1 within 150 of (132, 52), else 2; the test within 80 dead): the nth of DS:7BD3's names less 1 (volcano1.dfa, volcano2.dfa, volcano3.img); +294B1 draws a DFA unless 3. questebonheart's tick 30: 2 at Ebonheart
 ACD.EXE+4365E	riddle_text	2	u16	agent		DS:7C5E: +0073A sets it to where a riddle's question starts in the texts (its second line, as level_text_place); +00550 asks its answer (+29852) when the cell's message is it, then clears it
 ACD.EXE+43660	level_text_place	2	u16	agent	0.8	+00628 copies it into message_text (+0064B) and measures the text there for its height (+0065F): where +006BE's lookup put the text it found (its offset in the texts' EMS page)
 ACD.EXE+43662	riddle_answers	2	u16	agent		DS:7C62: +0073A sets it to the riddle's first ':' after its question (repne scasb); +29852 compares the typed answer with each ':' line from there

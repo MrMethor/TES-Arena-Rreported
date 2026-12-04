@@ -1,0 +1,12 @@
+# From questvision8's end (Murkwood's first level, LEVL 0, before the way out facing it, the eighth vision seen): Up
+# held, the dungeon left (the world map from a quest dungeon); Morrowind's region (235, 80); Ebonheart (149, 111), the
+# eighth step's city (DS:80F4's 7, its building DS:8223's 0, the palace), clicked, its days' box answered; Travel;
+# the arrival's box answered by Space. Roadmap phase 10. Clicks give x twice the game's.
+2649000:{hold up 1000}
+2654000:{click 470 80}
+2658000:{mouse 298 111 0}
+2659000:{click 298 111}
+2662000:{click 206 120}
+2665000:{click 124 181}
+2681000:{keydown space}
+2681300:{keyup space}

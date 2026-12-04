@@ -1413,6 +1413,24 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   or shut, the player's grids too) unless the level has a lock on it (`+28D0B`: a creature never opens a locked door),
   with the door's sound at its cell, and goes on. With two doors about, the other opens and the creature goes through
   the shut one (quirk `creature_opens_last_door`; the fix opens the door whose stamp is in the sub-cell).
+- The eighth step, Ebonheart (Morrowind, (149, 111) on the world map; DS:80F4's 7, its building DS:8223's 0, the
+  palace). `questebonheart` (from `questvision8`: out of Murkwood by the world map to Ebonheart): the town's weather
+  (`+00F05`) reads fog.lgt into the light tables' buffer (`+0101A`, `Drawn::LightTables`) when the place has fog,
+  after the loop over places read normal.lgt (`+00D44`); Murkwood's noon light 81h is kept into the town (quirk
+  `noon_light_kept_past_its_level`), so Ebonheart is fogged at noon's light whatever the hour.
+- Morrowind's volcano (`+2954A` at each horizon's making, `+231F9`, before the terrain's pictures; drawn by `+294B1`
+  in the sky's task before the clouds and the terrain): in the third province outdoors, by the place's distance from
+  (132, 52) on the world map (the shorter leg's quarter and the longer), volcano2.dfa within 150, else volcano3.img
+  (`horizon_volcano` 2 or 3, DS:7BD2); within 80 the code meant volcano1.dfa, but CX is 1 before the test (quirk
+  `volcano_near_never`; Ebonheart, at 63, shows the second). Its file takes its bytes from the horizon's EMS room
+  first (DS:7BCE its place, ignored). Its place (`horizon_volcano_x`, `_z`) is the angle from (132, the place's y) to
+  (the place's x, 52): the world map's axes as the view's (x growing west, y south), not a slip. A DFA's frame is
+  `world_frame_count` modulo its frames, drawn in the view's clip but not from the clip's right on nor ending at its
+  left; the IMG two rows lower. Neither is recoloured at a light step (`+0027A` recolours the terrain and the clouds).
+  `questebonvolcano` (by edits the noon light and the fog away, the player in the street at (23, 42) facing 232)
+  shows it and `volcano_near_never`'s switch; by night its pass also showed that command_keys' light by the hour (`+22BCC`'s
+  `+234CA`: the dark colours 70h; `+0027A`: the horizon made again at the light step) comes after the view, so the
+  presentation keeps the dark colours and the horizon as the view drew them (`view_dark`, `view_horizon`).
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

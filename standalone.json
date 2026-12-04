@@ -1178,6 +1178,24 @@
       "type": "u8"
     },
     {
+      "field": "town.horizon.volcano",
+      "offset": 275922,
+      "size": 1,
+      "type": "u8"
+    },
+    {
+      "field": "town.horizon.volcano_x",
+      "offset": 275914,
+      "size": 2,
+      "type": "i16"
+    },
+    {
+      "field": "town.horizon.volcano_z",
+      "offset": 275916,
+      "size": 2,
+      "type": "i16"
+    },
+    {
       "field": "town.sky_dither",
       "offset": 259721,
       "size": 2,

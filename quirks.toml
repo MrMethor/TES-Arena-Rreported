@@ -969,6 +969,14 @@ shown = "crypt tick 15: map[912]"
 provenance = "agent"
 
 [[quirk]]
+name = "volcano_near_never"
+at = "ACD.EXE+29580"
+what = "+2954A sets CX to 1 before its test of the place's distance from the volcano (132, 52) under 80 (50h), so within 80 the volcano is volcano2.dfa as within 150 (horizon_volcano 2), and volcano1.dfa (the whole view's width, 33261 bytes of the horizon's EMS room, which the terrain's and the clouds' pictures then find less of) is never used: Ebonheart, at 63, shows the second"
+fix = "CX 0 within 80: volcano1.dfa (horizon_volcano 1), its bytes taken from the horizon's room"
+shown = "questebonvolcano tick 1: town.horizon.volcano"
+provenance = "agent"
+
+[[quirk]]
 name = "wild_coast_written_below_grid"
 at = "ACD.EXE+21D21"
 what = "A coastal place's water quarters (+21CDC: DS:3882's mask by its MIF's name) are filled at DS:38F8's offsets (0, 20h, 800h, 820h) from the frame's segment without the grid's F000h, so the 38h chunks land in the scratch below the grid and the wilderness around a coastal city, town or village keeps its drawn chunks, no sea"

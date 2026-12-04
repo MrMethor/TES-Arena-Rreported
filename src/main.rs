@@ -394,6 +394,14 @@ struct Arena {
     /// after it (+048FB, +04B84), so a frame is lit as the pass before left them.
     #[serde(default)]
     view_light: Option<(u16, Vec<u16>)>,
+    /// `dark_colours` as the view is drawn (the presentation's, unmapped): command_keys' light by the hour clears the
+    /// fog after it by night (`+22BCC`'s `+234CA`: 70h), so a frame's dark columns and textures are the pass's before.
+    #[serde(default)]
+    view_dark: Option<Vec<u8>>,
+    /// The horizon as the view is drawn (the presentation's, unmapped): command_keys' light by the hour makes it
+    /// again at a light step after it (`+0027A`), so a frame's horizon is recoloured as the pass before left it.
+    #[serde(default)]
+    view_horizon: Option<outdoors::Horizon>,
     /// `time_of_day` as the view is drawn (the presentation's, unmapped): command_keys' minute (+04BB9, from +0A8EF
     /// at +0A3EB) moves it after the view's drawing (+0D4B4 at +0A356), so the sky's stars and dither are the pass's
     /// before it.
@@ -1294,6 +1302,8 @@ impl Arena {
         self.view_drawn = Some((floor_at, self.drawn.len()));
         // The light the walls and the floor's rows are drawn with: the sky task's fog sets it before them.
         self.view_light = Some((self.sight.light_radius, self.sight.light_levels.clone()));
+        self.view_dark = Some(self.sight.dark.clone());
+        self.view_horizon = Some(self.town.horizon.clone());
         self.view_near_lights = Some((self.sight.near_light_count, self.sight.near_lights.clone()));
         self.view_liquid_pages = Some(self.liquid_pages);
         let camera = view::Camera {
@@ -3544,6 +3554,8 @@ fn as_seen<'a>(cells: &'a Option<Vec<u16>>, seen: &[(u16, u16)]) -> std::borrow:
 struct Scene<'a> {
     /// The light the view was drawn with.
     view_light: Option<(u16, Vec<u16>)>,
+    /// The dark colours the view was drawn with.
+    view_dark: Option<&'a [u8]>,
     /// The near lights as the view drew.
     view_near_lights: Option<(u16, Vec<u16>)>,
     /// The fog as the view's floor half began and whether the sky's task filled it.
@@ -3570,8 +3582,8 @@ struct Scene<'a> {
     liquid_pages_left: LiquidPages,
     /// The view's place as the world's pass began.
     view_camera: Option<view::Camera>,
-    /// `world_frame_count`'s low byte as the view was drawn (an animated flat's frame).
-    view_frames: u8,
+    /// `world_frame_count` as the view was drawn (an animated flat's frame by its low byte, the volcano's whole).
+    view_frames: u16,
     /// The effect's text this pass drew (+05011).
     effect: Option<Vec<u8>>,
     /// The rest's text this pass drew (+15F99).
@@ -3990,15 +4002,16 @@ impl rrc_runtime::present::Shows for Arena {
             flags: &self.flags,
             camera,
             view_camera: self.view_camera,
-            view_frames: self.clock.frames as u8,
+            view_frames: self.clock.frames,
             view_light: self.view_light.clone(),
+            view_dark: self.view_dark.as_deref(),
             view_near_lights: self.view_near_lights.clone(),
             view_fog: self.view_fog,
             view_drawn: self.view_drawn,
             view_noon: self.view_noon,
             noon_before: self.noon_before.as_ref().map(|(s, put)| (s, *put)),
             walls_lit: None,
-            horizon: &self.town.horizon,
+            horizon: self.view_horizon.as_ref().unwrap_or(&self.town.horizon),
             view_world: self.view_world,
             view_liquid: self.view_liquid,
             liquid_pages: self.view_liquid_pages.unwrap_or(self.liquid_pages),
@@ -4549,7 +4562,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                 floor.fog_tables = scene.floor_fog;
             }
             floor.sight = before;
-            (floor.view_light, floor.view_near_lights) = (None, None);
+            (floor.view_light, floor.view_near_lights, floor.view_dark) = (None, None, None);
             floor.noon_before = None;
             self.draw_pass(pass, &floor, frame);
             return;
@@ -4676,6 +4689,7 @@ impl Screen {
                     started = lit;
                     first.sight = &started;
                     first.view_light = None;
+                    first.view_dark = None;
                 }
             }
             first.drawn = &view_records;
@@ -4753,7 +4767,8 @@ impl Screen {
         let liquid = scene.view_liquid.unwrap_or(liquid);
         let level = scene.level;
         // The light tables are the file `+23576` read with the fog put on, until a level's load reads NORMAL.LGT.
-        let dark = scene.sight.dark.first().copied().unwrap_or(0);
+        let view_dark = scene.view_dark.unwrap_or(&scene.sight.dark);
+        let dark = view_dark.first().copied().unwrap_or(0);
         let mut key = level.inf_key().to_vec();
         key.extend([u8::from(scene.fog_tables), dark]);
         if self.textures.as_ref().is_none_or(|(k, _)| *k != key) {
@@ -4819,7 +4834,7 @@ impl Screen {
         }
         // The floor's half, then the ceiling's (unless `world_flags` & 44h or DS:CB5C), as world_loop runs
         // them (+0A325, +0A356).
-        let dark = scene.sight.dark.first().copied().unwrap_or(0);
+        let dark = scene.view_dark.unwrap_or(&scene.sight.dark).first().copied().unwrap_or(0);
         let world = scene.view_world.unwrap_or(scene.flags.world);
         let recoloured: Vec<u8>;
         let background = if liquid == 0 {
@@ -4916,6 +4931,46 @@ impl Screen {
                 })
                 .collect()
         });
+        // +294B1's volcano (`horizon_volcano`): a DFA's frame, `world_frame_count` as the view drew modulo its frames
+        // (`+05652`), or the IMG's pixels; neither recoloured at a light step (`+0027A` recolours the terrain and the
+        // clouds alone).
+        let volcano = match scene.horizon.volcano {
+            0 => None,
+            kind => {
+                let name = texts::nth_text(0x3BA00 + 0x7BD3, usize::from(kind) - 1);
+                let file = self.pictures.entry(name.clone()).or_insert_with(|| {
+                    texts::game_file(&name).unwrap_or_else(|e| panic!("the volcano's picture: {e}"))
+                });
+                let word =
+                    |at: usize| -> Option<u16> { Some(u16::from_le_bytes([*file.get(at)?, *file.get(at + 1)?])) };
+                let (x, z) = (scene.horizon.volcano_x, scene.horizon.volcano_z);
+                if kind == 3 {
+                    let size = (word(4).unwrap_or(0), word(6).unwrap_or(0));
+                    file.get(12..12 + usize::from(size.0) * usize::from(size.1)).map(|p| planes::Volcano {
+                        pixels: p.to_vec(),
+                        size,
+                        x,
+                        z,
+                        img: true,
+                    })
+                } else {
+                    let size = (word(6).unwrap_or(0), word(8).unwrap_or(0));
+                    match scene.view_frames.checked_rem(word(0).unwrap_or(0)) {
+                        Some(frame) => view::dfa_frame(file, frame).map(|pixels| planes::Volcano {
+                            pixels,
+                            size,
+                            x,
+                            z,
+                            img: false,
+                        }),
+                        None => {
+                            unported("the volcano's DFA with no frames (ACD.EXE+29503: a division by 0)");
+                            None
+                        }
+                    }
+                }
+            }
+        };
         // +0DD85: the lights at DS:C3DE, then the moving ones (DS:BBCC).
         let lights_at: Vec<_> = eye
             .lights
@@ -4976,8 +5031,9 @@ impl Screen {
                 (fogged, u8::from(fogged))
             }),
             horizon: &horizon,
+            volcano,
             dark,
-            ceiling_fill: scene.sight.dark.get(1).copied().unwrap_or(0),
+            ceiling_fill: scene.view_dark.unwrap_or(&scene.sight.dark).get(1).copied().unwrap_or(0),
             lights: &lights_at,
             most: levels(0),
             floor: &scene.floor,
@@ -4993,7 +5049,7 @@ impl Screen {
             pages,
             clip,
             projection,
-            dark: scene.sight.dark.first().copied().unwrap_or(0),
+            dark: scene.view_dark.unwrap_or(&scene.sight.dark).first().copied().unwrap_or(0),
             dither: DITHER,
             unlit,
             near_depth: &mut self.near_depth,
@@ -5046,7 +5102,7 @@ impl Screen {
             pictures: &textures.flats,
             lights: &textures.sprite_lights,
             listed: &listed,
-            frames: scene.view_frames,
+            frames: scene.view_frames as u8,
             counts: &level.flat_frames.0,
             memory: None,
             province: scene.province,

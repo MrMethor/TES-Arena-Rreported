@@ -357,6 +357,18 @@ field = "town.horizon.cloud_count"
 at = "horizon_cloud_count"
 
 [[map]]
+field = "town.horizon.volcano"
+at = "horizon_volcano"
+
+[[map]]
+field = "town.horizon.volcano_x"
+at = "horizon_volcano_x"
+
+[[map]]
+field = "town.horizon.volcano_z"
+at = "horizon_volcano_z"
+
+[[map]]
 field = "town.sky_dither"
 at = "sky_dither_file"
 
@@ -618,6 +630,10 @@ note = "static: the port reads it from the program (rrc_runtime::original)"
 [[ignore]]
 at = "text_row"
 note = "the row the text drawer's last line went to (+05368), the presentation's; +29852 puts a riddle's editor 10 below it, which the port works out from the question's lines (texts::message_last_row)"
+
+[[ignore]]
+at = "horizon_volcano_file"
+note = "the volcano's file's place in the horizon's EMS room (+2954A); the presentation reads the file by its number (horizon_volcano), and its room is taken from the horizon's pictures' by its size"
 
 [[ignore]]
 at = "flat_pictures"

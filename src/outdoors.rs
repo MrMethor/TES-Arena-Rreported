@@ -41,7 +41,19 @@ pub struct Horizon {
     /// The pictures the original holds, which a transplant couldn't make again (none drawn until made anew).
     #[serde(default)]
     pub missing: bool,
+    /// DS:7BD2 (`horizon_volcano`), the volcano over Morrowind's horizon (`+2954A`): 0 none, else its file's number
+    /// in DS:7BD3's names and one more (1 volcano1.dfa, 2 volcano2.dfa, 3 volcano3.img).
+    #[serde(default)]
+    pub volcano: u8,
+    /// DS:7BCA and DS:7BCC (`horizon_volcano_x`, `_z`): its place, as a picture's on the horizon.
+    #[serde(default)]
+    pub volcano_x: i16,
+    #[serde(default)]
+    pub volcano_z: i16,
 }
+
+/// DS:7BD3: the volcano's files' names (`+16EDF`'s list): volcano1.dfa, volcano2.dfa, volcano3.img.
+const VOLCANO_FILES: u32 = DS + 0x7BD3;
 
 /// The horizon's pictures as the original holds them at a transplant (D110): its EMS context's 64 KB
 /// (`horizon_pictures`, context `horizon_context` 0Eh at E000h) and the records `+2339D` draws them by
@@ -233,14 +245,11 @@ impl Arena {
         };
         let g = |i: usize| u32::from(self.location.global.get(i).copied().unwrap_or(0));
         let mut random = crate::random::Random { seed: g(2) | g(3) << 16, ..Default::default() };
-        // +2954A: the Imperial City's palace over the horizon from the third province's places.
-        if self.location.province == 3 && self.flags.world & 4 != 0 {
-            unported("the Imperial City's palace on the horizon (ACD.EXE+2954A, +294B1)");
-        }
-        let terrain_count = (random.word() & 3) + 2;
         // +2326A: the horizon's EMS entry (DS:C8F8's in DS:8FAA's table) all free, the others kept full while it
         // is made (+0FEF4, put back by +0FECE): its pictures' files take their room from its FFFFh bytes.
         let mut room = 0xFFFF;
+        let (volcano, volcano_x, volcano_z) = self.volcano(&mut room);
+        let terrain_count = (random.word() & 3) + 2;
         let terrain = horizon_pictures(&mut random, (name, prefix, count), terrain_count, (false, &mut room));
         let clouds = if self.town.weather == 0 {
             random.seed = random.seed.wrapping_add(u32::from(self.clock.day_cycle));
@@ -249,7 +258,53 @@ impl Arena {
             Vec::new()
         };
         let (terrain_count, cloud_count) = (terrain.len() as u8, clouds.len() as u8);
-        self.town.horizon = Horizon { terrain, clouds, step, terrain_count, cloud_count, missing: false };
+        self.town.horizon = Horizon {
+            terrain,
+            clouds,
+            step,
+            terrain_count,
+            cloud_count,
+            missing: false,
+            volcano,
+            volcano_x,
+            volcano_z,
+        };
+    }
+
+    /// `+2954A`, the volcano over the horizon from the third province's places outdoors (`world_flags` & 4): by the
+    /// place's distance from (132, 52) on the world map (the shorter leg's quarter and the longer), within
+    /// 80 the first file, within 150 the second, else the third (`volcano3.img`); its file read into the horizon's
+    /// room before the terrain's (`+07428` with DI FFFDh); its place by the angle (`+01226`) from (132, the place's y)
+    /// to (the place's x, 52), the world map's x and y as the view's (x growing west), each of 10000 times its sine and
+    /// cosine the high word doubled. Elsewhere none, the place kept. Within 80 the original sets the second file too
+    /// (quirk `volcano_near_never`).
+    fn volcano(&self, room: &mut usize) -> (u8, i16, i16) {
+        let h = &self.town.horizon;
+        if self.location.province != 3 || self.flags.world & 4 == 0 {
+            return (0, h.volcano_x, h.volcano_z);
+        }
+        let (x, y) = (self.location.x, self.location.y);
+        let a = 0x84u16.wrapping_sub(x) as i16;
+        let b = 0x34u16.wrapping_sub(y) as i16;
+        let (a, b) = (a.unsigned_abs(), b.unsigned_abs());
+        let (short, long) = if a > b { (b, a) } else { (a, b) };
+        let distance = (short >> 2).wrapping_add(long);
+        let file = if distance < 0x50 && !rrc_runtime::keeps("volcano_near_never") {
+            0
+        } else if distance < 0x96 {
+            1
+        } else {
+            2
+        };
+        let name = crate::texts::nth_text(VOLCANO_FILES, file);
+        match crate::texts::game_file(&name) {
+            Ok(bytes) if bytes.len() <= *room => *room -= bytes.len(),
+            _ => unported("the volcano's file found no room in the horizon's (ACD.EXE+2959F)"),
+        }
+        let angle = usize::from(crate::combat::angle(0x84, y, x, 0x34));
+        let sines = crate::movement::sines();
+        let scaled = |s: i16| (((i32::from(s) * 0x2710) >> 16) as i16).wrapping_mul(2);
+        (file as u8 + 1, scaled(sines[angle]), scaled(sines[angle + 128]))
     }
 
     /// `+0027A`: at a light step, while the horizon has pictures, made again and recoloured by the step.

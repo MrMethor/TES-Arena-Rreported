@@ -1,0 +1,6 @@
+# From questebonheart's end (Ebonheart entered from the world map, by day, fogged: place_fog 1, and Murkwood's noon
+# light 81h kept, quirk noon_light_kept_past_its_level), by edits noon_light, place_fog and place_fog_again 0, so the
+# sky's task draws the horizon, and the player in the street at (23, 42) facing 232: Morrowind's volcano
+# (horizon_volcano 2, volcano2.dfa: at 63 of the world map from (132, 52), under 80, quirk volcano_near_never) over
+# the horizon at the street's end, turned by Left held. Roadmap phase 10.
+2687000:{hold left 300}
