@@ -921,8 +921,11 @@ impl Walker<'_> {
             exit: std::cell::Cell::new(None),
             leave_again: self.leave_returns(),
             leaves: std::cell::Cell::new(0),
+            door_met: std::cell::Cell::new(self.level.door_met),
+            opened: std::cell::Cell::new(None),
         };
         let mut at = collider.collide(new, old);
+        let door_met = collider.door_met.get();
         // Walked into a dungeon's way out more than once: `collide` goes on after each world map, so the player stays
         // where it was until the last has closed.
         let leaves = collider.leaves.get();
@@ -937,6 +940,7 @@ impl Walker<'_> {
             collider.tables.get(),
             collider.exit.get(),
         );
+        self.level.door_met = door_met;
         // An exit wall: the start dungeon's leaving sets `world_flags` | 80h at once (DS:CD4E's task), its files
         // deleted after the pass's walk (`places::exit_wall`).
         if let Some(exit) = exit {

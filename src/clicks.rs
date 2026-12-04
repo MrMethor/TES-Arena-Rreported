@@ -701,6 +701,8 @@ pub struct Picking<'a> {
     pub pile: &'a mut Option<(u8, u16)>,
     /// A chest's flat picked (`+299D5`): its cell, for `Arena::chest_clicked`.
     pub chest: &'a mut Option<u16>,
+    /// `moved_position`'s x and y (DS:C3D0, C3D4), the view's place, which the reach is measured from.
+    pub moved: (u16, u16),
 }
 
 impl Picking<'_> {
@@ -714,7 +716,7 @@ impl Picking<'_> {
         !self.pick_up(pick, tick)
     }
 
-    /// ACD.EXE+2998C: the flat the view picked, within 230, picked up by its kind (the level's
+    /// ACD.EXE+2998C: the flat the view picked, within 230 of `moved_position`, picked up by its kind (the level's
     /// `level_flat_kinds`). True when it was done with.
     fn pick_up(&mut self, pick: u16, tick: &Tick) -> bool {
         if pick != PICKED {
@@ -724,11 +726,8 @@ impl Picking<'_> {
             }
             return false;
         }
-        let p = &self.player.position;
-        if distance(
-            self.picked.x.wrapping_sub(p.x),
-            self.picked.y.wrapping_sub(p.y),
-        ) > 0xE6
+        let (x, y) = self.moved;
+        if distance(self.picked.x.wrapping_sub(x), self.picked.y.wrapping_sub(y)) > 0xE6
         {
             return false;
         }

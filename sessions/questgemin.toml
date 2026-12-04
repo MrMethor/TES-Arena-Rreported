@@ -1,0 +1,41 @@
+inputs = "questgemin.inputs"
+seconds = 2406.0
+
+[from]
+session = "queststormhold"
+tick = 96
+cycle = 18925112116
+
+[trace]
+hash = "092a464ae587e2487efef3ed32de304bfe171998377e96743675a9527fbc7e0d"
+run = "68b59ffadb888a2dce219106df4085fb5fd2cc38ba9526ccdd766e495db94641"
+ticks = 86
+clockwork = "0.1.0"
+memory = "0099319fc5def86a4de6861038926dff8f12bb34b32d5b4c31275d481be46651"
+identity = "f67ddbc8e621872d35188d87fe8c2a8322392135b35a5c621cd0c80cb1948cea"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the temple's door (11, 23), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the temple's door (11, 23), at (11, 22)"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the temple's door, +y"
+value = 0

@@ -117,9 +117,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   too; `questkhuras`, `questkhurasdown` and `questkhurasmap` (the Mines of Khuras, its second level, Brother
   Barnabus's map taken), `questkhurasout` and `questmapgive` (the map given at Camlorn's temple) too; `questhearts`,
   `questheartsdown`, `questheartsriddle` and `questheartspiece` (the Crypt of Hearts, its riddle, the sixth piece
-  taken) too (`notes/systems.md`, the sixth piece's dungeon). Next: out of the crypt (its way up at (56, 58) on each
-  level, out at (2, 6)) and the vision after the sixth piece, as `questcrystalout` and `questvision6` did. An inputs
-  file's comment edited after `rrc suspects` makes its session unlooked again: write the comments first.
+  taken) too (`notes/systems.md`, the sixth piece's dungeon); `questheartsout` and `questvision7` (out of the crypt,
+  the seventh vision), `queststormhold` (the seventh favour asked at Stormhold's temple), `questgemin`,
+  `questgemindown` and `questgeminitem` (the Vaults of Gemin, its riddle, the tablet taken) too, with a creature's
+  door opening ported (quirk `creature_opens_last_door`) and a pick's reach measured from `moved_position`. Next: out
+  of the vaults (the way up at (42, 60) on the second level, out at (46, 2)), the tablet given at Stormhold's temple,
+  then Murkwood (Black Marsh's location 32, (164, 116)) and the seventh piece. An inputs file's comment edited after
+  `rrc suspects` makes its session unlooked again: write the comments first.
 - **A level's map in a run** (2026-12-04): `level_map_segment` holds the run's segment (its bytes 5E 6D are 6D5Eh);
   read the map with `rrc peek S --tick N @6D5E:0000 --len 32768` (D220: `@` for the run's addresses; without it a
   segment is Ghidra's, which counts from 1000h while the run loads ACD.EXE at 118h), or from the trace's

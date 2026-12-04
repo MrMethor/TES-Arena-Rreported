@@ -1,0 +1,67 @@
+inputs = "questgemindown.inputs"
+seconds = 2423.0
+
+[from]
+session = "questgemin"
+tick = 86
+cycle = 19245054777
+
+[trace]
+hash = "f37ac1bb1f2a56035dfb9c1e36fe3f98936213783374dd305b960fe5ea75afba"
+run = "71e47816078abfe21216c255b7794fb98f7b07a45f84f5602d94d55395107485"
+ticks = 56
+clockwork = "0.1.0"
+memory = "1b98bc4faeda955a75f2e95d73739dd4534a8234fa245a0fdc266bbf882cf658"
+identity = "a25bb6f3b8b5b48eb5fc47bcd43d6b00c327724032f73af93aae5dc8e1783574"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (42, 60), at (42, 61)"
+
+[edit.value]
+x = 5440
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (42, 60), at (42, 61)"
+
+[edit.value]
+x = 5440
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 20
+at = "player_position"
+note = "a scenario: on the second level at (47, 91), before the riddle's cell (48, 91) and the door (49, 91)"
+
+[edit.value]
+x = 6080
+y = 11712
+z = 60
+
+[[edit]]
+tick = 20
+at = "moved_position"
+note = "a scenario: on the second level at (47, 91), before the riddle's cell (48, 91) and the door (49, 91)"
+
+[edit.value]
+x = 6080
+y = 11712
+z = 60
+
+[[edit]]
+tick = 20
+at = "player_angle"
+note = "a scenario: facing the door, +x"
+value = 128

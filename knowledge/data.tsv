@@ -334,6 +334,7 @@ ACD.EXE+4A1B8	collision_neighbours	108		agent		two tables of 9 (columns, rows, m
 ACD.EXE+4A2B6	swim_phase	2	u16	agent:claude-opus-5-5	0.85	+0F9C4: in water, 0 to 15 every other pass: the place in DS:E824 (view_shift) and DS:E844 (bob_height)
 ACD.EXE+4A2BC	floor_target	2	i16	agent:claude-opus-5-5	0.85	+0F9C4: the height the place under the player wants: 3Ch the ground, a platform's top (+0F73B), FFB0h a dry chasm, FFE7h water, FFF6h on a boat, outdoors FFCEh
 ACD.EXE+4A2BE	fall_speed	2	u16	agent:claude-opus-5-5	0.85	+0F9C4: taken from the height each pass falling, doubled every other pass, 4 again as the floor is reached
+ACD.EXE+4A2C2	collision_door	2	u16	agent	0.9	cell_shape (+0FC48) writes the map offset of each door cell it classifies; position_sub_cell (+0F6F6, +0F711) opens that door for a creature walking into a shut door's stamp
 ACD.EXE+4A500	song_handle	2	u16	agent	0.9	+2FA0F: the song's sequence handle (97h's answer)
 ACD.EXE+4A585	song_state	4	far	agent	0.9	+2FBAF: the state table the game allocates for the music driver (96h's size), given to each song (97h)
 ACD.EXE+4A58D	song_file	4	far	agent	0.9	+2FA0F: the song's XMIDI file (+07412 loads it); +2FE28 frees it, 0

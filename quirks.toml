@@ -151,6 +151,13 @@ fix = "missile_hit none when a creature's missile stops at a position not free"
 provenance = "agent"
 
 [[quirk]]
+name = "creature_opens_last_door"
+at = "ACD.EXE+0F6F6"
+what = "A creature walking into a shut door's stamp opens the door at DS:E8C2, the last door cell the collision grid met among its nine cells (+0FC48 writes it for every door, open or shut, and a grid with none leaves an older one), not the one it walked into: with two doors about, the other opens (with its sound) and the creature goes through the shut one"
+fix = "The door whose stamp is the last in the sub-cell walked into is the one opened; a sub-cell of B0h stamped by no door blocks"
+provenance = "agent"
+
+[[quirk]]
 name = "cure_all_counter_clobbered"
 at = "ACD.EXE+1DDB0"
 what = "Curing all (+1DD9E) counts DS:7620's three handlers in AX, which each handler returns its flag in (1, 2, 4) and +2EBD4 then leaves as the record's offset (01A4h, none of its status records freed) or its segment (some freed): after the first (Diseased cured), the next index is that plus one, and the call goes through the word at DS:7620 + 2 x it, wherever that points"

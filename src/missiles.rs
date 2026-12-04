@@ -670,8 +670,8 @@ impl Arena {
             let a = &self.actors[actor];
             (a.x, a.y, a.data)
         };
-        let p = &self.player.position;
-        let (px, py) = (p.x, p.y);
+        // `moved_position` (DS:C3D0, C3D4), the view's place: the reach is measured from it.
+        let (px, py) = (self.moved.x, self.moved.y);
         let (a, b) = (
             ((x >> 7) as i16 - (px >> 7) as i16).unsigned_abs(),
             ((y >> 7) as i16 - (py >> 7) as i16).unsigned_abs(),

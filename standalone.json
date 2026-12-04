@@ -1154,6 +1154,12 @@
       "type": "u8"
     },
     {
+      "field": "level.door_met",
+      "offset": 303810,
+      "size": 2,
+      "type": "u16"
+    },
+    {
       "field": "town.light_step",
       "offset": 259719,
       "size": 2,

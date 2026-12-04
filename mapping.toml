@@ -341,6 +341,10 @@ field = "level.changed"
 at = "level_changed"
 
 [[map]]
+field = "level.door_met"
+at = "collision_door"
+
+[[map]]
 field = "town.light_step"
 at = "light_step"
 

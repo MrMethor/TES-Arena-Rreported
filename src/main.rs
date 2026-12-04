@@ -1060,6 +1060,10 @@ struct Level {
     /// DS:E39E: a level changed by an exit wall (no exit wall works again while it is set).
     #[serde(default)]
     changed: u8,
+    /// DS:E8C2: the map offset of the last door cell `cell_shape` met building a collision grid (`+0FC48`): the door
+    /// a creature walking into a shut door's stamp opens (`+0F6F6`).
+    #[serde(default)]
+    door_met: u16,
     /// `inf_name` (DS:C2B5, 13 bytes): the INF read_inf read last, its name through its NUL over an older one's.
     #[serde(default)]
     inf: Vec<u8>,
@@ -3267,6 +3271,7 @@ impl Arena {
                 floor: self.floor.as_deref_mut().unwrap_or(&mut []),
                 mouse: &mut self.mouse,
                 movement: &mut self.movement,
+                moved: (self.moved.x, self.moved.y),
             }
             .act_on_pick(tick);
             // +299D5: the Oghma Infinium's level screen stops the pass there.

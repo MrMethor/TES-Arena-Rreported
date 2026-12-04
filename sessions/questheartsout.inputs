@@ -1,0 +1,12 @@
+# From questheartspiece's end (the sixth piece taken on the Crypt of Hearts's last level, LEVL 3), set by edits before
+# each way up (texture 0Fh), facing it, Up held: LEVL 3's at (56, 58) from (56, 59) facing -y; LEVL 2's at (56, 54)
+# from (56, 53) facing +y; LEVL 1's at (53, 4) from (52, 4) facing +x; LEVL 0's, the way out, at (2, 6) from (2, 5)
+# facing +y: the world map from a quest dungeon. Roadmap phase 10.
+2239000:{keydown up}
+2240000:{keyup up}
+2244000:{keydown up}
+2245000:{keyup up}
+2249000:{keydown up}
+2250000:{keyup up}
+2254000:{keydown up}
+2255000:{keyup up}

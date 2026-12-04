@@ -1383,7 +1383,26 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`Drawn::DarkTable`, given at a transplant as `light_block_dark`). `questhearts` (from `questmapgive`'s end: the
   world map to the crypt), `questheartsdown` (by edits before each way down), `questheartsriddle` (the riddle
   answered, the room entered) and `questheartspiece` (the piece clicked, its box: six pieces) match whole, lockstep
-  too.
+  too; `questheartsout` (by edits before each way up, out at (2, 6)) and `questvision7` (the world map closed, a
+  rest's hour: the seventh vision, `vision.flc` alone) too.
+- The seventh step (Stormhold, Black Marsh; the Conclave of Baal, DS:8223's 5 and DS:822B's name; the first of the
+  town's temples, at (67, 36), by day: by night its door is locked): its keeper asks the favour, the Vaults of Gemin
+  (Black Marsh's location, (116, 36) on the province's map) and the stone tablet for Idolan Lancaster; the piece's
+  dungeon after it is Murkwood. `queststormhold` (from `questvision7`'s end: the world map to Stormhold, edits under
+  the temple's sign and before its keeper) matches whole, lockstep too.
+- The seventh favour's dungeon, the Vaults of Gemin: gemin1.inf, entered at (46, 3), its way down (0Eh) at (42, 60);
+  gemin2.inf, the riddle (TRIG text 3 at (48, 91), `^255 0`, the answer "onion") before the door (49, 91, lock 255)
+  of the vault (50..52, 89..93) with the tablet (`*ITEM 13`, TABLET.IMG, flat 1Dh at (52, 90)) and a wraith.
+  `questgemin` (the world map to the vaults, Travel, the screen), `questgemindown` (the way down, the riddle answered)
+  and `questgeminitem` (the tablet clicked: "You have found the Tablet Idolan Lancaster sent you to recover...")
+  match whole, lockstep too.
+- A creature walking into a shut door's stamp, `world_flags2` 2 (`+0F6E0`): it opens the door at DS:E8C2
+  (`collision_door`, `level.door_met`, mapped), the last door cell any collision grid met (`+0FC48`, every door, open
+  or shut, the player's grids too) unless the level has a lock on it (`+28D0B`: a creature never opens a locked door),
+  with the door's sound at its cell, and goes on. With two doors about, the other opens and the creature goes through
+  the shut one (quirk `creature_opens_last_door`; the fix opens the door whose stamp is in the sub-cell).
+- A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
+  C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

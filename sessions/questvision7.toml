@@ -1,0 +1,15 @@
+inputs = "questvision7.inputs"
+seconds = 2290.0
+
+[from]
+session = "questheartsout"
+tick = 57
+cycle = 18023108667
+
+[trace]
+hash = "952e680effc5ee8fbfdc806b2ae03a952940634cc635c845cb22fef70aef4d75"
+run = "6561c7bb915749cb20400538113ec5e21b4580d12bb583d8200f0dfd19073596"
+ticks = 53
+clockwork = "0.1.0"
+memory = "9ea8bf2f862b66e71f96a2e3d42c82e387813052b7d146721e27cde2e6e5889b"
+identity = "31c7e7aa896cb06f13e6bdc553627d1b78d36b930297458011f1ce5a0fd23350"

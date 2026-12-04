@@ -1,0 +1,18 @@
+# From queststormhold's end (the seventh step taken at Stormhold's temple, the Conclave of Baal: the Vaults of Gemin
+# marked on Black Marsh's map; the temple's menu left by E), by edits inside the temple's door facing it: a click on
+# the door (11, 23) goes out; Shift M, the world map; Black Marsh's region (245, 135); the Vaults of Gemin (116, 36)
+# clicked, its days' box answered; Travel: the seventh piece's favour's dungeon's screen (+29612) until a click in its
+# button; then the dungeon entered. Roadmap phase 10.
+2368000:{mouse 320 70 0}
+2369000:{click 320 70}
+2378000:{keydown lshift}
+2378100:{keydown m}
+2378400:{keyup m}
+2378500:{keyup lshift}
+2381000:{click 490 135}
+2385000:{mouse 232 36 0}
+2386000:{click 232 36}
+2389000:{click 206 120}
+2392000:{click 124 181}
+2398000:{mouse 580 189 0}
+2399000:{click 580 189}

@@ -1,0 +1,29 @@
+# From questvision7's end (the Crypt of Hearts's first level, before the way out facing it, the seventh vision seen):
+# Up held, the dungeon left (the world map from a quest dungeon); Black Marsh's region (245, 135); Stormhold (124, 25)
+# clicked, its days' box answered; Travel; the arrival's box answered by Space; then, by edits, at 08:00 (by night its
+# door is locked), under the sign (67, 36) of the Conclave of Baal, the temple of the step (the seventh piece's:
+# DS:8223's 5, DS:822B's name; the first of the town's temples, order 2, name 8), facing its door (67, 35), a click
+# enters it, the greeting answered; by edits two cells from the temple's keeper (11, 3), past its counter, a click:
+# the step's first page, Space, the favour asked (the Vaults of Gemin, the stone tablet), Y, its answer, Space; the
+# temple's menu, E. Roadmap phase 10.
+2292000:{hold up 1500}
+2296000:{click 490 135}
+2300000:{mouse 248 25 0}
+2301000:{click 248 25}
+2304000:{click 206 120}
+2307000:{click 124 181}
+2326000:{keydown space}
+2326300:{keyup space}
+2331000:{mouse 320 70 0}
+2332000:{click 320 70}
+2338000:{keydown space}
+2338300:{keyup space}
+2343000:{mouse 320 90 0}
+2344000:{click 320 90}
+2347000:{keydown space}
+2347300:{keyup space}
+2353000:{keydown y}
+2353300:{keyup y}
+2356000:{keydown space}
+2356300:{keyup space}
+2362000:e

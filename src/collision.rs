@@ -53,6 +53,11 @@ pub struct Collider<'a> {
     /// as the original's `collide` does (it stops on `world_flags` & 80h alone), and how many walked into it.
     pub leave_again: bool,
     pub leaves: std::cell::Cell<u8>,
+    /// DS:E8C2 (`Level::door_met`): the map offset of the last door cell a grid met, open or shut (`+0FC48`).
+    pub door_met: std::cell::Cell<u16>,
+    /// The door a creature opened walking into a shut door's stamp (`+0F6F3`): opening it and its sound are the
+    /// caller's.
+    pub opened: std::cell::Cell<Option<u16>>,
 }
 
 /// What `test_position` answers: free, not, or (its carry) not and no more tests.
@@ -110,8 +115,19 @@ impl Collider<'_> {
         if self.creature {
             let sub = (y & 0x7F) >> 3 << 4 | (x & 0x7F) >> 3;
             let value = self.grid(x, y)[usize::from(sub)];
+            // +0F6E0: a shut door's stamp, with `world_flags2` 2: the creature opens the door at DS:E8C2, the last
+            // door the grid met (quirk `creature_opens_last_door`), unless `+28D0B` finds its lock (with `locks_held`,
+            // a creature's, a locked door stays shut), and goes on.
             if value == 0xB0 && self.flags.world2 & 2 != 0 {
-                unported("a creature opening a door (ACD.EXE+0F6F3)");
+                let door = if rrc_runtime::keeps("creature_opens_last_door") {
+                    Some(self.door_met.get())
+                } else {
+                    self.door_stamped(x, y, sub)
+                };
+                if let Some(door) = door.filter(|&d| !self.locked(d)) {
+                    self.opened.set(Some(door));
+                    return Test::Free;
+                }
             }
             return if value == 0 {
                 Test::Free
@@ -262,11 +278,42 @@ impl Collider<'_> {
                     0
                 }
             };
+            if cell >> 12 == 0xB {
+                self.door_met.set(offset);
+            }
             if let Some((stamp, shape)) = self.cell_shape(cell) {
                 stamp_shape(&mut grid, shape, n[0], n[1], stamp);
             }
         }
         grid
+    }
+
+    /// The cell whose stamp is the last in a creature's grid's sub-cell `sub`, if a door's: the door it walks into.
+    fn door_stamped(&self, x: u16, y: u16, sub: u16) -> Option<u16> {
+        let at = (y >> 7 << 8).wrapping_add(x >> 7 << 1);
+        let (row, column) = ((sub >> 4) as i16, (sub & 15) as i16);
+        let mut last = None;
+        for n in program().i16s(NEIGHBOURS + 0x36, 27).chunks_exact(3) {
+            let offset = at.wrapping_add(n[2] as u16);
+            let Some(&cell) = self.map.get(usize::from(offset >> 1)) else {
+                continue;
+            };
+            let Some((_, shape)) = self.cell_shape(cell) else {
+                continue;
+            };
+            let (r, c) = (row - n[1], column - n[0]);
+            let shape = program().bytes(SHAPES + 256 * u32::from(shape), 256);
+            if (0..16).contains(&r) && (0..16).contains(&c) && shape[(r * 16 + c) as usize] != 0 {
+                last = Some((offset, cell));
+            }
+        }
+        last.filter(|&(_, cell)| cell >> 12 == 0xB).map(|(offset, _)| offset)
+    }
+
+    /// ACD.EXE+28D0B for a creature (`locks_held` set): the level has a lock on the door at the map offset `door`.
+    fn locked(&self, door: u16) -> bool {
+        let (x, y) = ((door as u8) >> 1, (door >> 8) as u8);
+        self.level.locks.chunks_exact(3).take(usize::from(self.level.lock_count)).any(|l| l[0] == x && l[1] == y)
     }
 
     /// `cell_shape` (ACD.EXE+0FB81), for the player at standing height: what a cell stamps, and its

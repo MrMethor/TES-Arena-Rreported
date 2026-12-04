@@ -1,0 +1,8 @@
+# From questgemindown's end (the Vaults of Gemin's second level, the riddle answered, the vault's door open), set by
+# edits inside the vault at (50, 90), 200 before the tablet (*ITEM 13, TABLET.IMG, flat 1Dh at (52, 90)) facing +x and
+# 44 aside, so that the left fist doesn't hide it and `moved_position` (14 behind, which the reach is measured from) is
+# within 230: the tablet clicked; "You have found the Tablet Idolan Lancaster sent you to recover..." in its message
+# box, clicked away. Roadmap phase 10. Clicks give x twice the game's.
+2423500:{mouse 256 108 0}
+2424000:{click 256 108}
+2426500:{click 256 108}

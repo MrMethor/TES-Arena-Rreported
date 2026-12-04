@@ -1,0 +1,16 @@
+# From questheartsout's tick 57 (the Crypt of Hearts's first level, LEVL 0, before the way out at (2, 6) facing it,
+# the sixth piece carried): Up held, the dungeon left (the world map from a quest dungeon); Esc: the map closed, back
+# on the first level; R, camp (C), one hour (1, Enter): the vision at the rest's end (after the sixth piece, past the
+# player's first level its `vision.flc` alone), let go by Esc; "You wake up...", let go by Esc. Roadmap phase 10.
+2254000:{hold up 1000}
+2259000:{keydown esc}
+2259300:{keyup esc}
+2263000:{keydown r}
+2263300:{keyup r}
+2265000:{keydown c}
+2265300:{keyup c}
+2267000:1{enter}
+2277000:{keydown esc}
+2277300:{keyup esc}
+2285000:{keydown esc}
+2285300:{keyup esc}

@@ -442,8 +442,9 @@ impl Creatures<'_> {
 
     /// ACD.EXE+02566: twice the speed along `heading`, through `collide` as a creature; and whether the
     /// result is a place it can't be (ACD.EXE+020DC).
-    fn step(&self, i: usize, heading: u16) -> ((u16, u16), bool) {
+    fn step(&mut self, i: usize, heading: u16) -> ((u16, u16), bool) {
         let a = &self.actors[i];
+        let old = (a.x, a.y);
         let twice = a.speed.wrapping_add(a.speed) as i16;
         let along = |s: i16| ((i32::from(twice) * i32::from(s)) >> 16) as u16;
         let heading = heading & 0x1FF;
@@ -467,8 +468,22 @@ impl Creatures<'_> {
             exit: std::cell::Cell::new(None),
             leave_again: false,
             leaves: std::cell::Cell::new(0),
+            door_met: std::cell::Cell::new(self.level.door_met),
+            opened: std::cell::Cell::new(None),
         };
-        let at = collider.collide(new, (a.x, a.y));
+        let at = collider.collide(new, old);
+        let (door_met, opened) = (collider.door_met.get(), collider.opened.get());
+        self.level.door_met = door_met;
+        // +0F70D: the door opened, its sound (DS:C3C0's by its kind, the cell's low byte >> 6) played at its cell.
+        if let Some(door) = opened {
+            if let Some(cell) = self.map.get_mut(usize::from(door >> 1)) {
+                *cell |= 0x200;
+                let kind = usize::from((*cell as u8) >> 6);
+                if let Some(&sound) = self.level.door_sounds.get(kind) {
+                    self.played.push((sound, door));
+                }
+            }
+        }
         (at, self.blocked(i, at))
     }
 
