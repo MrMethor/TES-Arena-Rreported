@@ -1,0 +1,10 @@
+# From questmurkwooddown's end (Murkwood's second level, LEVL 1, murk2.inf), set by edits at (61, 76), past the chasm
+# (61, 74), facing +y: Up held walks into (61, 77), the riddle's cell (TRIG text 0, `^255 20`) before the door
+# (61, 78, lock 255) of the ring around the piece: its text and its answer's prompt; "water" typed, Enter: "Truly thou
+# art worthy of the prize...", the door opened by itself; Up held walks through it to (61, 79), the piece drawn
+# before the eye. Roadmap phase 10.
+2578000:{keydown up}
+2581000:{keyup up}
+2585000:water{enter}
+2589000:{keydown up}
+2594000:{keyup up}

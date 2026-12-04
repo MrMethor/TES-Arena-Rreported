@@ -1,0 +1,67 @@
+inputs = "questmurkwoodout.inputs"
+seconds = 2618.0
+
+[from]
+session = "questmurkwoodpiece"
+tick = 18
+cycle = 20843127901
+
+[trace]
+hash = "a861fe87d435b394437c7fb2e3e452172c340c2359393a17c122a9e8156a2306"
+run = "c8a8a1206a7f062dc2928d8f615f9f92625c009407cbba7ebff9fb76d1b98914"
+ticks = 28
+clockwork = "0.1.0"
+memory = "a6a8584e3512a327f060daf08f520abd35f4a62c011398897824070be192625a"
+identity = "244634e4594ff63f24df9bcbd9323ff56b19418ec28c20b3579d06553f923ca3"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the second level at (61, 67), before its way up (61, 66)"
+
+[edit.value]
+x = 7872
+y = 8640
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the second level at (61, 67), before its way up (61, 66)"
+
+[edit.value]
+x = 7872
+y = 8640
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, -y"
+value = 256
+
+[[edit]]
+tick = 20
+at = "player_position"
+note = "a scenario: on the first level at (54, 8), before its way out (54, 7)"
+
+[edit.value]
+x = 6976
+y = 1088
+z = 60
+
+[[edit]]
+tick = 20
+at = "moved_position"
+note = "a scenario: on the first level at (54, 8), before its way out (54, 7)"
+
+[edit.value]
+x = 6976
+y = 1088
+z = 60
+
+[[edit]]
+tick = 20
+at = "player_angle"
+note = "a scenario: facing the way out, -y"
+value = 256

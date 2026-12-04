@@ -1,0 +1,14 @@
+# From questgeminout's end (Stormhold reached by the world map, the tablet carried), set by edits at the next day's
+# 08:00 (by night the temple's door is locked) under the Conclave of Baal's sign (67, 36) facing its door (67, 35): a
+# click enters it, the greeting answered; by edits two cells from the temple's keeper (11, 3), past its counter, a
+# click: the tablet given ("The Vaults are no safe place...", Idolan pens the location of Murkwood onto the map),
+# Space; the temple's menu, E. Roadmap phase 10. Clicks give x twice the game's.
+2490000:{mouse 320 70 0}
+2491000:{click 320 70}
+2497000:{keydown space}
+2497300:{keyup space}
+2502000:{mouse 320 90 0}
+2503000:{click 320 90}
+2507000:{keydown space}
+2507300:{keyup space}
+2510000:e

@@ -1,0 +1,67 @@
+inputs = "questgeminout.inputs"
+seconds = 2488.0
+
+[from]
+session = "questgeminitem"
+tick = 11
+cycle = 19421720356
+
+[trace]
+hash = "c057af14713c933c1f7ae4ef5a55ffdebf7bfea84b6e2cb89071ff22befb3cc0"
+run = "2ad1ce170bdab139c8f37ae1bba09acbbca84c4f05965560c4dd947898cebc8f"
+ticks = 72
+clockwork = "0.1.0"
+memory = "4ff3bfe5122e19baaa7d5e6927a20d75742ab8e666f4b006cd4d442a7affb239"
+identity = "ed1b6e0b7787755a6e9989d7842aa6d24f159f5ba4f758bc7f123bc070de48f2"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the second level at (42, 61), before its way up (42, 60)"
+
+[edit.value]
+x = 5440
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the second level at (42, 61), before its way up (42, 60)"
+
+[edit.value]
+x = 5440
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, -y"
+value = 256
+
+[[edit]]
+tick = 15
+at = "player_position"
+note = "a scenario: on the first level at (46, 3), before its way out (46, 2)"
+
+[edit.value]
+x = 5952
+y = 448
+z = 60
+
+[[edit]]
+tick = 15
+at = "moved_position"
+note = "a scenario: on the first level at (46, 3), before its way out (46, 2)"
+
+[edit.value]
+x = 5952
+y = 448
+z = 60
+
+[[edit]]
+tick = 15
+at = "player_angle"
+note = "a scenario: facing the way out, -y"
+value = 256

@@ -1,0 +1,8 @@
+# From questmurkwoodriddle's end (Murkwood's second level, LEVL 1, murk2.inf), in (61, 79) facing +y, the seventh piece
+# (`*ITEM 13`, chaos2.dfa, flat 2Dh at (61, 80), `Y:-50`) drawn before the eye: clicked where it is drawn (153, 66),
+# its box answered by Space. Roadmap phase 10. Clicks give x twice the game's.
+2598000:{mouse 306 66 0}
+2598200:{mouse 306 66 1}
+2598800:{mouse 306 66 0}
+2602000:{keydown space}
+2602300:{keyup space}

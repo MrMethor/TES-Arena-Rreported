@@ -1,0 +1,27 @@
+# From questgeminitem's end (the Vaults of Gemin's second level, LEVL 1, the tablet taken), set by edits before each
+# way up, facing it, Up held: LEVL 1's at (42, 60) from (42, 61) facing -y; LEVL 0's, the way out, at (46, 2) from
+# (46, 3) facing -y: the game's minute finds a new level (the tablet's experience), its message box clicked away; the
+# attributes' screen's 4 bonus points on the strength (its up arrow; the first click takes none), Done; Up held again:
+# the world map from a quest dungeon; Black Marsh's region (245, 135); Stormhold (124, 25) clicked, its days' box
+# answered; Travel; the arrival's box answered by Space. Roadmap phase 10. Clicks give x twice the game's.
+2429000:{keydown up}
+2430000:{keyup up}
+2433000:{keydown up}
+2434000:{keyup up}
+2435000:{mouse 320 100 0}
+2436000:{click 320 100}
+2440000:{click 84 50}
+2441500:{click 84 50}
+2443000:{click 84 50}
+2444500:{click 84 50}
+2446000:{click 84 50}
+2448000:{click 30 178}
+2450000:{keydown up}
+2451000:{keyup up}
+2454000:{click 490 135}
+2458000:{mouse 248 25 0}
+2459000:{click 248 25}
+2462000:{click 206 120}
+2465000:{click 124 181}
+2484000:{keydown space}
+2484300:{keyup space}

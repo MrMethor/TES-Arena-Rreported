@@ -1395,7 +1395,19 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   of the vault (50..52, 89..93) with the tablet (`*ITEM 13`, TABLET.IMG, flat 1Dh at (52, 90)) and a wraith.
   `questgemin` (the world map to the vaults, Travel, the screen), `questgemindown` (the way down, the riddle answered)
   and `questgeminitem` (the tablet clicked: "You have found the Tablet Idolan Lancaster sent you to recover...")
-  match whole, lockstep too.
+  match whole, lockstep too; `questgeminout` (up and out at (46, 2), a level gained and its 4 bonus points, the world
+  map to Stormhold) and `queststormholdgive` (the temple by day, the tablet given: Murkwood marked) too.
+- The seventh piece's dungeon, Murkwood (Black Marsh, (164, 116) on the province's map; two levels): murk1.inf, its
+  start (54, 8), its way out (0Ch) at (54, 7), the riddle (TRIG text 0 at (61, 71), `^255 0`, the answer "love")
+  before the portal (61, 70, lock 255), the way down (0Bh) at (61, 66); murk2.inf, the way up (0Ch) at (61, 66), a
+  once-text (TRIG text 1, `~`) at (61, 69), a chasm (floor EC00h) at (60..62, 74..75), the riddle (TRIG text 0 at
+  (61, 77), `^255 20`, "water" or "the water"; a wrong answer opens the doors of lock 20 about the ring, its
+  creatures) before the door (61, 78, lock 255) of the ring (7019h's raised walls) around the piece (`*ITEM 13`,
+  chaos2.dfa, flat 2Dh at (61, 80), `Y:-50`). `questmurkwood` (the world map to Murkwood), `questmurkwooddown`
+  (the first riddle, the way down), `questmurkwoodpit` (the hall walked, its once-text, a fall into the chasm),
+  `questmurkwoodriddle` (the second riddle, the ring entered), `questmurkwoodpiece` (the piece clicked: seven pieces),
+  `questmurkwoodout` (up and out to the world map) and `questvision8` (a rest's hour: the vision of the fire
+  mountain, Dagoth-Ur) match whole, lockstep too.
 - A creature walking into a shut door's stamp, `world_flags2` 2 (`+0F6E0`): it opens the door at DS:E8C2
   (`collision_door`, `level.door_met`, mapped), the last door cell any collision grid met (`+0FC48`, every door, open
   or shut, the player's grids too) unless the level has a lock on it (`+28D0B`: a creature never opens a locked door),

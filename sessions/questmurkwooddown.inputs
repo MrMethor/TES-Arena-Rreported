@@ -1,0 +1,10 @@
+# From questmurkwood's end (Murkwood entered, its first level, LEVL 0, murk1.inf), set by edits at (61, 72) facing -y:
+# Up held walks into (61, 71), the riddle's cell (TRIG text 0, `^255 0`) before the portal (61, 70, lock 255): its
+# text and its answer's prompt; "love" typed, Enter: "Thou hast found the answer...", the portal opened by itself;
+# by edits at (61, 67) past it facing -y, Up held walks into the way down (texture 0Bh) at (61, 66): the second
+# level (LEVL 1, murk2.inf). Roadmap phase 10.
+2554000:{keydown up}
+2557000:{keyup up}
+2560000:love{enter}
+2567000:{keydown up}
+2570000:{keyup up}

@@ -1,0 +1,16 @@
+# From questmurkwoodout's tick 22 (Murkwood's first level, LEVL 0, before the way out at (54, 7) facing it, the seventh
+# piece carried): Up held, the dungeon left (the world map from a quest dungeon); Esc: the map closed, back on the
+# first level; R, camp (C), one hour (1, Enter): the vision at the rest's end, let go by Esc; "You wake up...", let go
+# by Esc. Roadmap phase 10.
+2612000:{hold up 1000}
+2617000:{keydown esc}
+2617300:{keyup esc}
+2621000:{keydown r}
+2621300:{keyup r}
+2623000:{keydown c}
+2623300:{keyup c}
+2625000:1{enter}
+2635000:{keydown esc}
+2635300:{keyup esc}
+2643000:{keydown esc}
+2643300:{keyup esc}

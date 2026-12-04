@@ -1,0 +1,85 @@
+inputs = "queststormholdgive.inputs"
+seconds = 2513.0
+
+[from]
+session = "questgeminout"
+tick = 72
+cycle = 19901525471
+
+[trace]
+hash = "b78e254a1e7a7ab7addff82a4a34fc51d82697afabf6b3dd00fd5571114333b4"
+run = "b0e93915c1461c956301205291296fd00042a9a25b58b416a5256cb575a97c11"
+ticks = 50
+clockwork = "0.1.0"
+memory = "c71e0e49ab63d441551d17ca07da589d068e939454bc45a8b45746033275155b"
+identity = "4bcc128e72abddbb7d4cb884d9747e3237279ed626c49e026c0ce886654c096e"
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: the next morning, 08:00, the temple open (by night its door is locked)"
+value = 880320
+
+[[edit]]
+tick = 2
+at = "time_of_day"
+note = "a scenario: 08:00's (+016F7)"
+value = 341
+
+[[edit]]
+tick = 2
+at = "day_cycle"
+note = "a scenario: the day's (+016F7)"
+value = 31
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: under the Conclave of Baal's sign (67, 36), before its door (67, 35)"
+
+[edit.value]
+x = 8640
+y = 4672
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: under the Conclave of Baal's sign (67, 36), before its door (67, 35)"
+
+[edit.value]
+x = 8640
+y = 4672
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the temple's door, -y"
+value = 256
+
+[[edit]]
+tick = 24
+at = "player_position"
+note = "a scenario: two cells from the temple's keeper at (11, 3), past its counter"
+
+[edit.value]
+x = 1472
+y = 704
+z = 60
+
+[[edit]]
+tick = 24
+at = "moved_position"
+note = "a scenario: two cells from the temple's keeper at (11, 3), past its counter"
+
+[edit.value]
+x = 1472
+y = 704
+z = 60
+
+[[edit]]
+tick = 24
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

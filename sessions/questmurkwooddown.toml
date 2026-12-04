@@ -1,0 +1,67 @@
+inputs = "questmurkwooddown.inputs"
+seconds = 2575.0
+
+[from]
+session = "questmurkwood"
+tick = 60
+cycle = 20413983756
+
+[trace]
+hash = "afeabdf1c24c659e35b5e52f8fd97572f8035bd2798fe73afa4017cb91562c9f"
+run = "06db5aea70494ee77dcc802532d186af34a3e5082e4a4673f788301c3a690593"
+ticks = 78
+clockwork = "0.1.0"
+memory = "c1a4d65111f8830763c932705e6edb9511baaacd7d44bf648e1082ea706b84e3"
+identity = "9413ddd03fbbb02afd17559e6d30992488df080fb3b5e322e3e96da6cb47aefd"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (61, 72), before the riddle's cell (61, 71) and the portal (61, 70)"
+
+[edit.value]
+x = 7872
+y = 9280
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (61, 72), before the riddle's cell (61, 71) and the portal (61, 70)"
+
+[edit.value]
+x = 7872
+y = 9280
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the portal, -y"
+value = 256
+
+[[edit]]
+tick = 47
+at = "player_position"
+note = "a scenario: at (61, 67), past the open portal, before the way down (61, 66)"
+
+[edit.value]
+x = 7872
+y = 8640
+z = 60
+
+[[edit]]
+tick = 47
+at = "moved_position"
+note = "a scenario: at (61, 67), past the open portal, before the way down (61, 66)"
+
+[edit.value]
+x = 7872
+y = 8640
+z = 60
+
+[[edit]]
+tick = 47
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256

@@ -1,0 +1,7 @@
+# From questmurkwoodpiece's end (the seventh piece taken on Murkwood's second level, LEVL 1), set by edits before each
+# way up (texture 0Ch), facing it, Up held: LEVL 1's at (61, 66) from (61, 67) facing -y; LEVL 0's, the way out, at
+# (54, 7) from (54, 8) facing -y: the world map from a quest dungeon. Roadmap phase 10.
+2608000:{keydown up}
+2609000:{keyup up}
+2612000:{keydown up}
+2613000:{keyup up}

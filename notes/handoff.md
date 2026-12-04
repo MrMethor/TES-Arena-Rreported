@@ -120,10 +120,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   taken) too (`notes/systems.md`, the sixth piece's dungeon); `questheartsout` and `questvision7` (out of the crypt,
   the seventh vision), `queststormhold` (the seventh favour asked at Stormhold's temple), `questgemin`,
   `questgemindown` and `questgeminitem` (the Vaults of Gemin, its riddle, the tablet taken) too, with a creature's
-  door opening ported (quirk `creature_opens_last_door`) and a pick's reach measured from `moved_position`. Next: out
-  of the vaults (the way up at (42, 60) on the second level, out at (46, 2)), the tablet given at Stormhold's temple,
-  then Murkwood (Black Marsh's location 32, (164, 116)) and the seventh piece. An inputs file's comment edited after
-  `rrc suspects` makes its session unlooked again: write the comments first.
+  door opening ported (quirk `creature_opens_last_door`) and a pick's reach measured from `moved_position`;
+  `questgeminout` and `queststormholdgive` (the tablet given at Stormhold), the Murkwood sessions (its two riddles, a
+  chasm, the seventh piece) and `questvision8` (the vision of Dagoth-Ur) too. Next: the eighth piece, Dagoth-Ur
+  (Morrowind's fire mountain), and the quest's end the port doesn't have yet (`+24927`: `+1F2C6`). An inputs file's
+  comment edited after `rrc suspects` makes its session unlooked again: write the comments first.
 - **A level's map in a run** (2026-12-04): `level_map_segment` holds the run's segment (its bytes 5E 6D are 6D5Eh);
   read the map with `rrc peek S --tick N @6D5E:0000 --len 32768` (D220: `@` for the run's addresses; without it a
   segment is Ghidra's, which counts from 1000h while the run loads ACD.EXE at 118h), or from the trace's

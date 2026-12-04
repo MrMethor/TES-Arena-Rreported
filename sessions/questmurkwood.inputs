@@ -1,0 +1,18 @@
+# From queststormholdgive's end (the tablet given at Stormhold's temple, Murkwood marked; the temple's menu left by
+# E), by edits inside the temple's door facing it: a click on the door (11, 23) goes out; Shift M, the world map;
+# Black Marsh's region (245, 135); Murkwood (164, 116) clicked, its days' box answered; Travel: the seventh piece's
+# dungeon's screen (+29612) until a click in its button; then the dungeon entered (murk1.inf, at (54, 8)). Roadmap
+# phase 10. Clicks give x twice the game's.
+2515000:{mouse 320 70 0}
+2516000:{click 320 70}
+2525000:{keydown lshift}
+2525100:{keydown m}
+2525400:{keyup m}
+2525500:{keyup lshift}
+2528000:{click 490 135}
+2532000:{mouse 328 116 0}
+2533000:{click 328 116}
+2536000:{click 206 120}
+2539000:{click 124 181}
+2545000:{mouse 580 189 0}
+2546000:{click 580 189}

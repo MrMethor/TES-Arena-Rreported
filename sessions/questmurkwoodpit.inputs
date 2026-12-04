@@ -1,0 +1,6 @@
+# From questmurkwooddown's end (Murkwood's second level, LEVL 1, murk2.inf, at (61, 67) facing +y): Up held walks
+# down the hall, into (61, 69)'s once-text (TRIG text 1, `~`: "You can see what looks to be a piece of the Staff
+# directly ahead..."), on into the chasm (floor EC00h, `floor_limit`) at (61, 74) before the riddle's cell (61, 77):
+# the player falls in (z -80), the view dark. Roadmap phase 10.
+2577000:{keydown up}
+2591000:{keyup up}
