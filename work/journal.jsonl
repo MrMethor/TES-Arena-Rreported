@@ -7249,3 +7249,54 @@
 {"t":1796369672,"cmd":"compare","args":["questkhurasdown","--lockstep"],"ok":true,"session":"questkhurasdown","end":"census: 0 things differ"}
 {"t":1796369711,"cmd":"compare","args":["questkhurasmap","--lockstep"],"ok":true,"session":"questkhurasmap","end":"census: 0 things differ"}
 {"t":1796369798,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796369843,"cmd":"session","args":["add","questkhurasout","--seconds","2084","--from","questkhurasmap","--tick","86","--inputs","sessions/questkhurasout.inputs"],"ok":true}
+{"t":1796369843,"cmd":"session","args":["edit","questkhurasout","2","player_position","{\"x\":6720,\"y\":7488,\"z\":60}","--note","a scenario: before the second level's way up (51, 58), at (52, 58)"],"ok":true}
+{"t":1796369843,"cmd":"session","args":["edit","questkhurasout","2","moved_position","{\"x\":6720,\"y\":7488,\"z\":60}","--note","a scenario: before the second level's way up (51, 58), at (52, 58)"],"ok":true}
+{"t":1796369843,"cmd":"session","args":["edit","questkhurasout","2","player_angle","384","--note","a scenario: facing the way up, -x"],"ok":true}
+{"t":1796369856,"cmd":"record","args":["questkhurasout"],"ok":true}
+{"t":1796369856,"cmd":"peek","args":["questkhurasout","--tick","5","player_position"],"ok":true}
+{"t":1796369857,"cmd":"peek","args":["questkhurasout","--tick","5","level_number"],"ok":true}
+{"t":1796369858,"cmd":"peek","args":["questkhurasout","--tick","10","player_position"],"ok":true}
+{"t":1796369859,"cmd":"peek","args":["questkhurasout","--tick","10","level_number"],"ok":true}
+{"t":1796369859,"cmd":"peek","args":["questkhurasout","--tick","15","player_position"],"ok":true}
+{"t":1796369860,"cmd":"peek","args":["questkhurasout","--tick","15","level_number"],"ok":true}
+{"t":1796369861,"cmd":"peek","args":["questkhurasout","--tick","20","player_position"],"ok":true}
+{"t":1796369861,"cmd":"peek","args":["questkhurasout","--tick","20","level_number"],"ok":true}
+{"t":1796369863,"cmd":"peek","args":["questkhurasout","--tick","29","player_position"],"ok":true}
+{"t":1796369864,"cmd":"peek","args":["questkhurasout","--tick","29","level_number"],"ok":true}
+{"t":1796369875,"cmd":"session","args":["edit","questkhurasout","20","player_position","{\"x\":6336,\"y\":448,\"z\":60}","--note","a scenario: on the first level at (49, 3), before its way out (49, 2)"],"ok":true}
+{"t":1796369875,"cmd":"session","args":["edit","questkhurasout","20","moved_position","{\"x\":6336,\"y\":448,\"z\":60}","--note","a scenario: on the first level at (49, 3), before its way out (49, 2)"],"ok":true}
+{"t":1796369875,"cmd":"session","args":["edit","questkhurasout","20","player_angle","256","--note","a scenario: facing the way out, -y"],"ok":true}
+{"t":1796369887,"cmd":"record","args":["questkhurasout"],"ok":true}
+{"t":1796369910,"cmd":"record","args":["questkhurasout"],"ok":true}
+{"t":1796369953,"cmd":"compare","args":["questkhurasout","--transplant","1"],"ok":true,"session":"questkhurasout","end":"match"}
+{"t":1796369957,"cmd":"peek","args":["questkhurasout","--tick","52","game_minutes"],"ok":true}
+{"t":1796369958,"cmd":"peek","args":["questkhurasout","--tick","52","time_of_day"],"ok":true}
+{"t":1796369958,"cmd":"peek","args":["questkhurasout","--tick","52","day_cycle"],"ok":true}
+{"t":1796369959,"cmd":"peek","args":["questkhurasout","--tick","52","player_position"],"ok":true}
+{"t":1796369959,"cmd":"peek","args":["questkhurasout","--tick","52","player_angle"],"ok":true}
+{"t":1796369972,"cmd":"session","args":["add","questmapgive","--seconds","2121","--from","questkhurasout","--tick","52","--inputs","sessions/questmapgive.inputs"],"ok":true}
+{"t":1796369977,"cmd":"record","args":["questmapgive"],"ok":true}
+{"t":1796369979,"cmd":"peek","args":["questmapgive","--tick","2","time_of_day"],"ok":true}
+{"t":1796369982,"cmd":"peek","args":["questmapgive","--tick","5","time_of_day"],"ok":true}
+{"t":1796369985,"cmd":"peek","args":["questmapgive","--tick","8","time_of_day"],"ok":true}
+{"t":1796369988,"cmd":"peek","args":["questmapgive","--tick","12","time_of_day"],"ok":true}
+{"t":1796369998,"cmd":"session","args":["edit","questmapgive","15","player_position","{\"x\":12480,\"y\":6720,\"z\":60}","--note","a scenario: under the Brotherhood of Seth's sign (97, 52), before its door (97, 53)"],"ok":true}
+{"t":1796369998,"cmd":"session","args":["edit","questmapgive","15","moved_position","{\"x\":12480,\"y\":6720,\"z\":60}","--note","a scenario: under the Brotherhood of Seth's sign (97, 52), before its door (97, 53)"],"ok":true}
+{"t":1796369998,"cmd":"session","args":["edit","questmapgive","15","player_angle","0","--note","a scenario: facing the temple's door, +y"],"ok":true}
+{"t":1796370006,"cmd":"record","args":["questmapgive"],"ok":true}
+{"t":1796370007,"cmd":"peek","args":["questmapgive","--tick","42","player_position"],"ok":true}
+{"t":1796370015,"cmd":"session","args":["edit","questmapgive","40","player_position","{\"x\":1472,\"y\":704,\"z\":60}","--note","a scenario: two cells from the temple's keeper at (11, 3), past its counter"],"ok":true}
+{"t":1796370015,"cmd":"session","args":["edit","questmapgive","40","moved_position","{\"x\":1472,\"y\":704,\"z\":60}","--note","a scenario: two cells from the temple's keeper at (11, 3), past its counter"],"ok":true}
+{"t":1796370015,"cmd":"session","args":["edit","questmapgive","40","player_angle","256","--note","a scenario: facing the keeper, -y"],"ok":true}
+{"t":1796370027,"cmd":"record","args":["questmapgive"],"ok":true}
+{"t":1796370046,"cmd":"record","args":["questmapgive"],"ok":true}
+{"t":1796370053,"cmd":"frame","args":["questmapgive","--tick","56","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/mg-56.png"],"ok":true}
+{"t":1796370053,"cmd":"frame","args":["questmapgive","--tick","57","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/mg-57.png"],"ok":true}
+{"t":1796370053,"cmd":"frame","args":["questmapgive","--tick","58","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/mg-58.png"],"ok":true}
+{"t":1796370053,"cmd":"frame","args":["questmapgive","--tick","59","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/mg-59.png"],"ok":true}
+{"t":1796370078,"cmd":"record","args":["questmapgive"],"ok":true}
+{"t":1796370126,"cmd":"compare","args":["questmapgive","--transplant","1"],"ok":true,"session":"questmapgive","end":"match"}
+{"t":1796370169,"cmd":"compare","args":["questkhurasout","--lockstep"],"ok":true,"session":"questkhurasout","end":"census: 0 things differ"}
+{"t":1796370214,"cmd":"compare","args":["questmapgive","--lockstep"],"ok":true,"session":"questmapgive","end":"census: 0 things differ"}
+{"t":1796370296,"cmd":"suspects","args":["--unlooked"],"ok":true}

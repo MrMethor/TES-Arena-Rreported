@@ -1,0 +1,11 @@
+# From questkhurasmap's end (the Mines of Khuras's second level, the map taken), set by edits before its way up
+# (texture 0Ch) at (51, 58), from (52, 58) facing it (-x): Up held walks into it, the first level; by edits before
+# its way out (0Fh) at (49, 2), from (49, 3) facing it (-y): Up held, the dungeon left (the world map from a quest
+# dungeon); High Rock's region (70, 50); Camlorn (43, 103) clicked, its days' box answered; Travel. Roadmap phase 10.
+2078000:{hold up 1500}
+2085000:{hold up 2500}
+2090000:{click 140 50}
+2094000:{mouse 86 103 0}
+2095000:{click 86 103}
+2098000:{click 206 120}
+2101000:{click 124 181}

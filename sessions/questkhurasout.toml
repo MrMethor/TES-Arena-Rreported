@@ -1,0 +1,67 @@
+inputs = "questkhurasout.inputs"
+seconds = 2116.0
+
+[from]
+session = "questkhurasmap"
+tick = 86
+cycle = 16605794379
+
+[trace]
+hash = "47551c52500fb0631fd1e0bf18d5d1fe0c52b92adf34c69b70d4c11fdc3ac015"
+run = "b89bec26ebade8ad4e866e3b4420417f95c616ad9fea35183b47764cb3a5609a"
+ticks = 52
+clockwork = "0.1.0"
+memory = "8b8e445990a8605187cde518c58594f90a6557faf5bb3a2053d4ae87ab19526d"
+identity = "8f54fbb7b17316273dcdcf5796fcef95b242102f8a46c460a4f93d8e35b099f3"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the second level's way up (51, 58), at (52, 58)"
+
+[edit.value]
+x = 6720
+y = 7488
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the second level's way up (51, 58), at (52, 58)"
+
+[edit.value]
+x = 6720
+y = 7488
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, -x"
+value = 384
+
+[[edit]]
+tick = 20
+at = "player_position"
+note = "a scenario: on the first level at (49, 3), before its way out (49, 2)"
+
+[edit.value]
+x = 6336
+y = 448
+z = 60
+
+[[edit]]
+tick = 20
+at = "moved_position"
+note = "a scenario: on the first level at (49, 3), before its way out (49, 2)"
+
+[edit.value]
+x = 6336
+y = 448
+z = 60
+
+[[edit]]
+tick = 20
+at = "player_angle"
+note = "a scenario: facing the way out, -y"
+value = 256

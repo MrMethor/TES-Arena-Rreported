@@ -1,0 +1,16 @@
+# From questkhurasout's end (arrived at Camlorn from the Mines of Khuras, Brother Barnabus's map carried; the
+# arrival's box waiting, 06:12): the box answered by Space; then, by edits, under the sign (97, 52) of the Brotherhood
+# of Seth facing its door (97, 53), a click enters it, the greeting answered; by edits two cells from the keeper
+# (11, 3), a click: the map given, the Crypt of Hearts (High Rock's location 32, (198, 62)) told, its page answered by
+# Space; the temple's menu, E. Roadmap phase 10.
+2117000:{keydown space}
+2117300:{keyup space}
+2122000:{mouse 320 70 0}
+2123000:{click 320 70}
+2129000:{keydown space}
+2129300:{keyup space}
+2135000:{mouse 320 90 0}
+2136000:{click 320 90}
+2140000:{keydown space}
+2140300:{keyup space}
+2143000:e

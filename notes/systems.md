@@ -1367,7 +1367,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   lower zones (y over 115, `move_zones`) moves rather than picks, and a shown text takes the first click: the map
   is clicked from (21, 87)'s far corner, drawn above them. `questkhuras` (from `questcamlorn`'s end: out of the
   temple, the world map, the mines, Travel, its screen clicked), `questkhurasdown` and `questkhurasmap` match whole,
-  lockstep too.
+  lockstep too; `questkhurasout` (the way up from (52, 58), the way out from (49, 3), the world map to Camlorn, an
+  arrival at 06:12, no taunt by day) and `questmapgive` (the temple by day, the keeper given the map, Brother Haffas:
+  the Crypt of Hearts, High Rock's location 32, (198, 62); one page, then the temple's menu) too.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
   (texture 12h) at (47, 47) on the first and (24, 2) on the second, the ways up (13h) at (23, 1), (47, 47), (24, 2).
   The favour's item, `*ITEM 13` TABLET.IMG (flat 6Dh), is at (46, 38) on the third, in a vault (44..48, 36..41)

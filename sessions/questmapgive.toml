@@ -1,0 +1,67 @@
+inputs = "questmapgive.inputs"
+seconds = 2146.0
+
+[from]
+session = "questkhurasout"
+tick = 52
+cycle = 16889064269
+
+[trace]
+hash = "680384b013fea07d6ce53664b228a7dbb941eaf5d72183f8469ca644ee81259e"
+run = "62eca32a85860a3eb484710c8e7b4cad3f0a648baa2e43884cdfd8bac052dcbe"
+ticks = 67
+clockwork = "0.1.0"
+memory = "548846fd66df46e647308ab92bf32208a85e59a1243f3c3b54f89c35b456198e"
+identity = "b9c393b385970715d8c94f0c7d31c2a5620621bee3fa7d2caeb3758d67845a71"
+
+[[edit]]
+tick = 15
+at = "player_position"
+note = "a scenario: under the Brotherhood of Seth's sign (97, 52), before its door (97, 53)"
+
+[edit.value]
+x = 12480
+y = 6720
+z = 60
+
+[[edit]]
+tick = 15
+at = "moved_position"
+note = "a scenario: under the Brotherhood of Seth's sign (97, 52), before its door (97, 53)"
+
+[edit.value]
+x = 12480
+y = 6720
+z = 60
+
+[[edit]]
+tick = 15
+at = "player_angle"
+note = "a scenario: facing the temple's door, +y"
+value = 0
+
+[[edit]]
+tick = 40
+at = "player_position"
+note = "a scenario: two cells from the temple's keeper at (11, 3), past its counter"
+
+[edit.value]
+x = 1472
+y = 704
+z = 60
+
+[[edit]]
+tick = 40
+at = "moved_position"
+note = "a scenario: two cells from the temple's keeper at (11, 3), past its counter"
+
+[edit.value]
+x = 1472
+y = 704
+z = 60
+
+[[edit]]
+tick = 40
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
