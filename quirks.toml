@@ -530,6 +530,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "logbook compares"
 
 [[quirk]]
+name = "logbook_first_entry_never_dropped"
+at = "ACD.EXE+27FC9"
+what = 'A log of 2000 bytes or more is to lose its first entry before an entry is added (+27FDB, +27F99): the file read into E000:0000, the rest past its first * written back by +09DD2. But +27FC9 calls +26814 with SI the path its first call made (DS:1AEB), so the name is built twice (C:\C:\LOG.64), the create (INT 21h 3Ch) fails, nothing is dropped and the entry is appended to the whole log: the log grows past 2000 bytes and keeps its first entries (questebongive: LOG.64 2035 bytes read, 144 appended)'
+fix = "the log's first entry dropped as meant: the rest past its first * written back, then the entry appended"
+shown = "questebongive tick 81: the files (LOG.64)"
+provenance = "agent"
+
+[[quirk]]
 name = "loot_item_mark_astray"
 at = "ACD.EXE+2525B"
 what = "a creature's loot of a magic item or a potion (+2522F) sets bit 1 of DS:17E7's word, 400h past the item's flags (DS:13E8, where +250F0 and a treasure set it), which nothing reads: the item comes identified where every other found magic item doesn't"

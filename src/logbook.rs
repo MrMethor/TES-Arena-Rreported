@@ -78,12 +78,13 @@ impl Arena {
     }
 
     /// `+27E3A`: an entry added to the log (`LOG.<save_slot>`): at 2000 bytes or more (`+27FDB`), its first entry
-    /// dropped (`+27F99`: up to the first `*` and it); then `&`, the date (`+01508`, from the game's minutes), a line
-    /// feed, the text and ` *` appended (`+06D32` from its end).
+    /// is to be dropped (`+27F99`: up to the first `*` and it), but the file it would be written back to is named
+    /// twice over and isn't made (quirk logbook_first_entry_never_dropped); then `&`, the date (`+01508`, from the
+    /// game's minutes), a line feed, the text and ` *` appended (`+06D32` from its end).
     pub(crate) fn logbook_add(&mut self, text: &[u8]) {
         let name = format!("LOG.{:02}", self.games.slot);
         let mut log = rrc_runtime::original::saved(&name).unwrap_or_default();
-        if log.len() >= 0x7D0 {
+        if log.len() >= 0x7D0 && !rrc_runtime::keeps("logbook_first_entry_never_dropped") {
             let cut = log.iter().position(|&b| b == b'*').map_or(log.len(), |i| i + 1);
             log.drain(..cut);
         }

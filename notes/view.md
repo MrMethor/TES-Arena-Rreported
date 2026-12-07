@@ -538,7 +538,20 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   a drawing slip); a pixel's table is the high byte of its light plus the low byte carried from the pixel before
   (0 at a row's start), its colour that table's entry for the pixel through the light block (DS:CCC2, FOG.LGT's). The
   view is drawn first through FOG.LGT at the place's levels as always; the layer lights it again. `questblackgateout`'s
-  arrival in Ebonheart (fog 3 at 16:30) showed it (its ticks 42 to 60).
+  arrival in Ebonheart (fog 3 at 16:30) showed it (its ticks 42 to 60). Two things past the texture and the block,
+  which `questebongive` (from that arrival, at (8, 126) by the palace's door) showed:
+  - a light a little below zero (the last column's step) takes table FFh: the light segment's FF00h on, 64 KB past
+    the block, the heap's free memory (after the block, the song's XMIDI, then the free block): its tick 18, (135, 7)
+    at FF86h, 0 there. Hook `fog_far_table` (at `+2B394`, `fs:FF00:100`) gives the port those 256 bytes each pass;
+    a drawing slip, changes nothing the game does (suspects `+2BD25`, `+2BDD9` judged so).
+  - FOG.TXT shares EMS context 11h with the seen record: the record is page 44h (E000:0000, 16 KB), FOG.TXT pages
+    45h and 46h (E000:4000). `mark_seen` (`+03491`) marks 9 by 9 cells around the view with offsets in one register,
+    so at the map's last rows (y 124 to 127) it writes past the record into FOG.TXT's first bytes (up to E000:4203),
+    raising them, and the fog layer draws by them until the file is read again (DS:837A FFFFh): `questebongive`'s
+    tick 3 wrote E000:4089 07h, the texel (0, 68) then 074Fh, not the file's 014Fh, reached at its tick 21 (the
+    grid's (14, 3)). The port keeps those bytes (`town.fog_head`, carried from `fog_texture_head`, EMS#1+114000:
+    the page's other writer, `+24088`'s packing of the automap record, isn't modelled). Only the picture changes: a
+    drawing slip, not registered.
 - The windows' colour, the palette's 71h (`light_by_hour`, `+09B5B`): by night (3Fh, 29h, 0) as DS:3C87 becomes
   A00h; at dawn and dusk DS:3D66's by the step as it changes; by day once (with `player_state` & 200h) the fog's
   (22h, 22h, 25h), else (0, 0, 0).

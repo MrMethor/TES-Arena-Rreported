@@ -2489,7 +2489,7 @@ impl Arena {
         }
         // +0492C, then +05104.
         self.no_spells_icon();
-        self.fog_layer();
+        self.fog_layer(tick);
         self.weapon.follow_type(self.player.flags);
         // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
         let mut capture = None;
@@ -3232,19 +3232,26 @@ impl Arena {
 
     /// `+05104` (`fog_layer`): with the fog's second flag (DS:0F81 & 2) and `world_flags` without 8000h, the drift
     /// 4 more each way, FOG.TXT read into its EMS context while DS:837A is FFFFh (`+2CB48`), and the fog over the view
-    /// (`+2CB48`, `+2B394`: the presentation's, by what they read here; `fog`).
-    fn fog_layer(&mut self) {
+    /// (`+2CB48`, `+2B394`: the presentation's, by what they read here; `fog`), with the light tables' segment's
+    /// table FFh as the run held it (hook `fog_far_table`).
+    fn fog_layer(&mut self, tick: &Tick) {
         if self.town.fog & 2 == 0 || self.flags.world & 0x8000 != 0 {
             return;
         }
         for d in &mut self.town.fog_drift {
             *d = d.wrapping_add(4);
         }
+        // +2CB4C: with DS:837A FFFFh, FOG.TXT read into EMS again (E000:4000), over what `mark_seen` raised.
+        if self.town.fog_texture != fog::CONTEXT {
+            self.town.fog_head.clear();
+        }
         self.town.fog_texture = fog::CONTEXT;
         self.fog_drawn = Some(fog::Layer {
             angle: self.player.angle,
             moved: (self.moved.x, self.moved.y),
             drift: self.town.fog_drift,
+            far: tick.inputs.next_call("fog_far_table").map(|c| c.memory().to_vec()),
+            head: self.town.fog_head.clone(),
         });
     }
 
@@ -4094,7 +4101,7 @@ impl rrc_runtime::present::Shows for Arena {
             status: self.status_shown,
             effect: self.effect_shown.clone(),
             rest: self.rest_shown.clone(),
-            fog_layer: self.fog_drawn,
+            fog_layer: self.fog_drawn.clone(),
             status_box: self.status_boxed.clone(),
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
@@ -5246,7 +5253,7 @@ impl Screen {
             let texture = self.fog_texture.get_or_insert_with(fog::texture);
             let mut grid = fog::grid(texture, layer, height);
             let lights = self.textures.as_ref().map(|(_, t)| t.sprite_lights.clone()).unwrap_or_default();
-            fog::light(&mut self.buffer, &mut grid, &lights, height);
+            fog::light(&mut self.buffer, &mut grid, &lights, layer.far.as_deref(), height);
         }
         self.weapon_drawn(scene);
         if let (Some(w), Some(at)) = (weapon_at, compass_at)

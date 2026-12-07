@@ -670,6 +670,12 @@ type = "u16"
 note = "the liquid animation's file the pages hold (DS:CD00): +0DFDB reads only another; carried, the port's own LiquidPages follows it from there"
 
 [[carry]]
+field = "town.fog_head"
+at = "fog_texture_head"
+type = "u8[520]"
+note = "FOG.TXT's first bytes in EMS (page 45h), which mark_seen raises at the map's last rows and the fog layer reads: carried, since the page's other writer, +24088 packing the automap record there, isn't modelled; the port's own follows it while fog_texture holds the file, and reads the file again with it"
+
+[[carry]]
 field = "clip"
 at = "clip_rect"
 type = "u16[4]"

@@ -1441,8 +1441,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   layer); mapped, with the layer's drift.
 - The automap's seen record (`+03546`'s marks, EMS page 44h at E000:0000) is marked a cell at a time from
   `mark_seen`'s place; at the level's south edge an offset past 4000h lands in page 45h (E000:4000), which is
-  `+24088`'s packing scratch (`+2425E` packs 1000h bytes there before AUTOMAP is written), always written before it
-  is read: changes nothing, and the port skips it (`automap::PACKED_END`).
+  `+24088`'s packing scratch (`+2425E` packs 1000h bytes there before AUTOMAP is written) and, in a town with the fog
+  layer, FOG.TXT's first bytes (`+2CB48` reads the file there): those the fog draws by until the file is read again
+  (`notes/view.md`, the fog layer; `town.fog_head`); else written over before anything reads it, and skipped.
 - The eighth favour's dungeon, Black Gate (39950681.mif, two levels of 120 × 120): bgate1.inf, its start (12, 3),
   its way out (texture 1Ch) at (12, 2), its way down (1Bh) at (84, 60); bgate2.inf, its ways up (18h) at (84, 60)
   and (91, 117), the riddle (TRIG text 0 at (84, 62), `^255 0`, the answer "rain" or "the rain") before the door
@@ -1464,6 +1465,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   Morrowind's region, Ebonheart, its days' box, Travel, the arrival's box by Space. Ebonheart at 16:30 of the 4th of
   the 10th month has fog with its second flag (`day_cycle` 24 & 8): the fog layer (`+05104`, `notes/view.md`) over
   each pass's view. Matches whole, lockstep too.
+- The hammer given (`questebongive`, from `questblackgateout`'s end by edits, as `questebonpalace`): before the
+  palace's door (8, 127) at (8, 126) facing +y at tick 2, a click enters it (the audience chamber's box answered by the
+  next click, tick 22 inside), then by edits at tick 23 two cells from the king's flat (23, 20) facing -y, a click: the
+  item brought (`+1EFF9`): Dagoth-Ur marked on Morrowind's map (CITYDATA, `+27B7A` with 2), the quest's bytes 01 07 01
+  01 01 01 01 01 01 00, the piece's text and the logbook's entry. The log was 2035 bytes: at 2000 or more `+27F99`
+  is to drop its first entry, but the name of the file it writes back is built twice (`C:\C:\LOG.64`), the create
+  fails and the entry is appended to the whole log (quirk `logbook_first_entry_never_dropped`, shown by this session).
+  Matches whole, lockstep too.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

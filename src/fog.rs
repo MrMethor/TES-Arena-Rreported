@@ -26,12 +26,28 @@ const CLEARED_ROW: usize = 9;
 /// What a cell where the plane has no depth (its divisor 0) holds: AH 0Ch over the AL of DS:833E (`+2CD86`).
 const NO_DEPTH: u16 = 0x0C00;
 
-/// What `+05104` read for its pass: the player's angle (`player_angle`), `moved_position`'s x and y, the drift.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+/// What `+05104` read for its pass: the player's angle (`player_angle`), `moved_position`'s x and y, the drift; and
+/// what the light tables' segment holds 64 KB on, its table FFh (hook `fog_far_table`), none where no run gave it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Layer {
     pub angle: u16,
     pub moved: (u16, u16),
     pub drift: [u16; 2],
+    #[serde(default)]
+    pub far: Option<Vec<u8>>,
+    /// The texture's first bytes as EMS holds them (`Town::fog_head`; empty, the file's).
+    #[serde(default)]
+    pub head: Vec<u8>,
+}
+
+/// FOG.TXT's first bytes that `mark_seen` can reach past the seen record (E000:4000 to 4203h, `fog_texture_head`).
+pub const HEAD: usize = 0x208;
+
+/// FOG.TXT's first `HEAD` bytes, as `+2CB48` reads the file into EMS.
+pub fn head() -> Vec<u8> {
+    let mut bytes: Vec<u8> = texture().iter().take(HEAD / 2).flat_map(|w| w.to_le_bytes()).collect();
+    bytes.resize(HEAD, 0);
+    bytes
 }
 
 /// FOG.TXT's words (DS:83AE's name), 128 × 128, x major.
@@ -108,7 +124,10 @@ pub fn grid(texture: &[u16], layer: &Layer, height: u16) -> Vec<u16> {
                 let along = |v: i32, at: i32| ((((i64::from(depth) * i64::from(v)) >> 24) as i32).wrapping_add(at)) >> 6;
                 let (tx, ty) = (along(x, at_x), along(y, at_y));
                 let index = ((tx & 0x7F) << 7 | (ty & 0x7F)) as usize;
-                texture.get(index).copied().unwrap_or(0)
+                match layer.head.get(2 * index..2 * index + 2) {
+                    Some(w) => u16::from_le_bytes([w[0], w[1]]),
+                    None => texture.get(index).copied().unwrap_or(0),
+                }
             };
             grid.push(word);
             height_at = height_at.wrapping_add(height_step as u64);
@@ -124,8 +143,10 @@ pub fn grid(texture: &[u16], layer: &Layer, height: u16) -> Vec<u16> {
 /// column's light goes down by an eighth of the difference to the row below (`sar 3`), and across a pixel row by an
 /// eighth of the difference to the next column (the last column's to the next row's first); each pixel's table the
 /// high byte of the light and the fraction carried from the pixel before (0 at a row's start), its colour that table's
-/// entry for the pixel's in `lights` (DS:CCC2's block).
-pub fn light(buffer: &mut [u8], grid: &mut [u16], lights: &[u8], height: u16) {
+/// entry for the pixel's in `lights` (DS:CCC2's block). A light a little below zero (the last column's step to the
+/// next row's first) takes table FFh, 64 KB into the segment, past the block: `far`, what the run held there. A
+/// drawing slip of the original: it changes nothing the game does.
+pub fn light(buffer: &mut [u8], grid: &mut [u16], lights: &[u8], far: Option<&[u8]>, height: u16) {
     if let Some(row) = grid.get_mut(CLEARED_ROW * COLUMNS..(CLEARED_ROW + 1) * COLUMNS) {
         row.fill(0);
     }
@@ -150,7 +171,8 @@ pub fn light(buffer: &mut [u8], grid: &mut [u16], lights: &[u8], height: u16) {
                     carried = carried.wrapping_add(light);
                     if let Some(pixel) = buffer.get_mut(at) {
                         let index = usize::from(carried & 0xFF00) | usize::from(*pixel);
-                        match lights.get(index) {
+                        let far = far.filter(|_| index >> 8 == 0xFF).and_then(|f| f.get(index & 0xFF));
+                        match lights.get(index).or(far) {
                             Some(&c) => *pixel = c,
                             None => beyond = true,
                         }
@@ -163,7 +185,7 @@ pub fn light(buffer: &mut [u8], grid: &mut [u16], lights: &[u8], height: u16) {
         }
     }
     if beyond {
-        crate::unported("the fog layer's light past the light block (+2B394: a table past DS:CCC2's 16)");
+        crate::unported("the fog layer's light past the light block (+2B394: a table past DS:CCC2's 16, not FFh's given)");
     }
 }
 
@@ -189,7 +211,7 @@ mod tests {
         }
         let lights: Vec<u8> = (0..3u8).flat_map(|t| std::iter::repeat_n(t + 1, 256)).collect();
         let mut buffer = vec![0u8; 320 * 2];
-        light(&mut buffer, &mut grid, &lights, 2);
+        light(&mut buffer, &mut grid, &lights, None, 2);
         // The first cell: 100h stepping by (200h - 100h) >> 3 = 20h, each pixel's light added to the low byte the
         // pixel before left: 100h, 120h, 160h, 1C0h, 240h (table 2), 1E0h, 2A0h, 280h.
         assert_eq!(&buffer[..8], &[2, 2, 2, 2, 3, 2, 3, 3]);
@@ -198,5 +220,23 @@ mod tests {
         // Down a line, the first cell's light by (100h - 100h) >> 3 = 0, the second's by -20h, at each of the 2.
         assert_eq!(grid[0], 0x0100);
         assert_eq!(grid[1], 0x01C0);
+    }
+
+    #[test]
+    fn a_light_below_zero_takes_the_table_64_kb_on() {
+        // The first cell's light FFF8h (a little below zero): each pixel's table FFh, the given far table's entry
+        // for the pixel's colour; none given, the pixel is left as it was.
+        let mut grid = vec![0u16; COLUMNS * ROWS];
+        grid[0] = 0xFFF8;
+        grid[1] = 0xFFF8;
+        grid[COLUMNS] = 0xFFF8;
+        let lights = vec![1u8; 16 * 256];
+        let far: Vec<u8> = (0..=255u8).map(|c| c ^ 0x55).collect();
+        let mut buffer = vec![7u8; 320 * 2];
+        light(&mut buffer, &mut grid.clone(), &lights, Some(&far), 2);
+        assert_eq!(buffer[0], 7 ^ 0x55);
+        let mut buffer = vec![7u8; 320 * 2];
+        light(&mut buffer, &mut grid, &lights, None, 2);
+        assert_eq!(buffer[0], 7);
     }
 }

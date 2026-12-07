@@ -90,6 +90,11 @@ pub struct Town {
     /// into it), FFFFh to read it again (the fog by night, a new AUTOMAP entry, the automap packed under that context).
     #[serde(default = "no_fog_texture")]
     pub fog_texture: u16,
+    /// FOG.TXT's first bytes as EMS handle 1's page 45h holds them (E000:4000 under context 11h, `fog_texture_head`):
+    /// the file's as `+2CB48` read it, raised by `mark_seen` at the map's last rows past the seen record (`+034DD`).
+    /// Empty: the file's own.
+    #[serde(default)]
+    pub fog_head: Vec<u8>,
     /// DS:CB66: the record's latitude.
     #[serde(default)]
     pub latitude: u16,
@@ -185,6 +190,7 @@ impl Default for Town {
             fog: 0,
             fog2: 0,
             fog_drift: [0; 2],
+            fog_head: Vec::new(),
             fog_texture: NO_FOG_TEXTURE,
             latitude: 0,
             inf_at: 0,

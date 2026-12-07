@@ -263,6 +263,16 @@ note = "the ceiling's table block as allocated (+0A561), its rows a build doesn'
 memory = "dx:ax:320"
 
 [[hook]]
+name = "fog_far_table"
+at = "ACD.EXE+2B394"
+part = "the memory 64 KB into the light tables' segment, past their block, which the port doesn't model"
+registers = []
+provenance = "agent"
+evidence = "fog_layer (+05104) loads FS from light_tables_segment (+0512C) and calls +2B394, whose pixels read FS:[light's high byte, the pixel] (+2B429); a light a little below zero (the last column's step to the next row's first) reads table FFh, FS:FF00 on: in questebongive at tick 18, (135, 7) at index FF86h, the heap's free block past the light tables and the song (zeros there)"
+note = "the light tables' segment's table FFh (FS:FF00, 256 bytes), which a fog pixel lit just below zero reads"
+memory = "fs:FF00:100"
+
+[[hook]]
 name = "automap_low_memory"
 at = "ACD.EXE+03570"
 part = "the machine's memory below the program (the interrupt table, BIOS and DOS data), which the port doesn't model"

@@ -189,13 +189,21 @@ impl Arena {
                 }
                 // Past the record (the offset wrapped at the map's first rows): the page frame's last 4 KB are the
                 // wilderness's grid (page 47h's F000h), which the wilderness makes again before it reads it
-                // (changes nothing). Past its end at the map's last rows (up to 4207h): the frame's second page
-                // (45h), where `+24088` packs the record (`+2425E`, 1000h bytes from E000:4000) before it writes
-                // them to the AUTOMAP file, nothing reading it before (changes nothing): left out.
+                // (changes nothing). Past its end at the map's last rows (up to 4203h): the frame's second page
+                // (45h), which holds FOG.TXT while `fog_texture` is its context (`+2CB48` read it there): its first
+                // bytes raised, which the fog layer draws by until the file is read again. Without it there, what
+                // the page holds is written over before anything reads it (`+2CB48`'s next read, or `+24088`
+                // packing the record there, `+2425E`) and changes nothing: left out.
                 let seen = if at >= GRID_IN_FRAME {
                     self.wild.grid.get_mut(at - GRID_IN_FRAME)
                 } else if (SEEN..PACKED_END).contains(&at) {
-                    continue;
+                    if self.town.fog_texture != crate::fog::CONTEXT {
+                        continue;
+                    }
+                    if self.town.fog_head.is_empty() {
+                        self.town.fog_head = crate::fog::head();
+                    }
+                    self.town.fog_head.get_mut(at - SEEN)
                 } else {
                     self.automap_seen.get_mut(at)
                 };

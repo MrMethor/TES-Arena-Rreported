@@ -8721,3 +8721,130 @@
 {"t":1796655636,"cmd":"show","args":["ACD.EXE+1F3C9","--asm"],"ok":true}
 {"t":1796658151,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at f5dbed4 started 1796655585"}
 {"t":1796658169,"cmd":"work","ok":true}
+{"t":1796658190,"cmd":"record","args":["questebongive"],"ok":true}
+{"t":1796658193,"cmd":"trace","args":["questebongive"],"ok":true}
+{"t":1796658195,"cmd":"trace","args":["questebongive","--item","location_kind","--lines","20"],"ok":false}
+{"t":1796658195,"cmd":"trace","args":["questebongive","--item","service_kind","--lines","20"],"ok":true}
+{"t":1796658199,"cmd":"trace","args":["questebongive","--item","building_kind","--lines","20"],"ok":true}
+{"t":1796658199,"cmd":"trace","args":["questebongive","--item","player_position","--lines","30"],"ok":true}
+{"t":1796658204,"cmd":"frame","args":["questebongive","--tick","10","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-10.png"],"ok":true}
+{"t":1796658204,"cmd":"frame","args":["questebongive","--tick","21","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-21.png"],"ok":true}
+{"t":1796658204,"cmd":"frame","args":["questebongive","--tick","24","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-24.png"],"ok":true}
+{"t":1796658204,"cmd":"frame","args":["questebongive","--tick","32","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-32.png"],"ok":true}
+{"t":1796658204,"cmd":"frame","args":["questebongive","--tick","34","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-34.png"],"ok":true}
+{"t":1796658204,"cmd":"frame","args":["questebongive","--tick","50","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-50.png"],"ok":true}
+{"t":1796658204,"cmd":"frame","args":["questebongive","--tick","86","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-86.png"],"ok":true}
+{"t":1796658221,"cmd":"peek","args":["questebongive","--tick","2","location_name"],"ok":true}
+{"t":1796658221,"cmd":"peek","args":["questebonpalace","--tick","2","location_name"],"ok":true}
+{"t":1796658222,"cmd":"peek","args":["questebongive","--tick","3","player_position"],"ok":true}
+{"t":1796658222,"cmd":"peek","args":["questebongive","--tick","3","player_angle"],"ok":true}
+{"t":1796658229,"cmd":"frame","args":["questebonpalace","--tick","10","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebp-10.png"],"ok":true}
+{"t":1796658237,"cmd":"frame","args":["questebongive","--tick","22","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-22.png"],"ok":true}
+{"t":1796658237,"cmd":"frame","args":["questebongive","--tick","23","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-23.png"],"ok":true}
+{"t":1796658237,"cmd":"frame","args":["questebongive","--tick","28","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-28.png"],"ok":true}
+{"t":1796658237,"cmd":"frame","args":["questebongive","--tick","33","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg-33.png"],"ok":true}
+{"t":1796658237,"cmd":"trace","args":["questebongive","--tick","22"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","1"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","2"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","10"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","20"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","21"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","22"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","23"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","30"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","32"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","33"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","40"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","60"],"ok":true}
+{"t":1796658249,"cmd":"trace","args":["questebongive","--tick","86"],"ok":true}
+{"t":1796658259,"cmd":"session","args":["edit","questebongive","23","player_position","{\"x\":3008,\"y\":2880,\"z\":60}","--note","a scenario: two cells from the king's flat (8000h) at (23, 20)"],"ok":true}
+{"t":1796658259,"cmd":"session","args":["edit","questebongive","23","moved_position","{\"x\":3008,\"y\":2880,\"z\":60}","--note","a scenario: two cells from the king's flat (8000h) at (23, 20)"],"ok":true}
+{"t":1796658259,"cmd":"session","args":["edit","questebongive","23","player_angle","256","--note","a scenario: facing the king, -y"],"ok":true}
+{"t":1796658270,"cmd":"record","args":["questebongive"],"ok":true}
+{"t":1796658273,"cmd":"trace","args":["questebongive","--tick","24"],"ok":true}
+{"t":1796658273,"cmd":"trace","args":["questebongive","--tick","30"],"ok":true}
+{"t":1796658273,"cmd":"trace","args":["questebongive","--tick","40"],"ok":true}
+{"t":1796658273,"cmd":"trace","args":["questebongive","--tick","50"],"ok":true}
+{"t":1796658273,"cmd":"trace","args":["questebongive","--tick","60"],"ok":true}
+{"t":1796658273,"cmd":"trace","args":["questebongive","--tick","80"],"ok":true}
+{"t":1796658273,"cmd":"frame","args":["questebongive","--tick","26","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg2-26.png"],"ok":true}
+{"t":1796658273,"cmd":"frame","args":["questebongive","--tick","40","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg2-40.png"],"ok":true}
+{"t":1796658273,"cmd":"frame","args":["questebongive","--tick","60","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg2-60.png"],"ok":true}
+{"t":1796658273,"cmd":"frame","args":["questebongive","--tick","80","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/ebg2-80.png"],"ok":true}
+{"t":1796658282,"cmd":"peek","args":["questebongive","--tick","2","DS:0F76","--len","10"],"ok":true}
+{"t":1796658284,"cmd":"peek","args":["questebongive","--tick","80","DS:0F76","--len","10"],"ok":true}
+{"t":1796658284,"cmd":"trace","args":["questebongive"],"ok":true}
+{"t":1796658329,"cmd":"compare","args":["questebongive","--transplant","1"],"ok":false,"session":"questebongive","end":"tick 18: the screen","sourced":1}
+{"t":1796658372,"cmd":"compare","args":["questebongive","--transplant","1"],"ok":false,"session":"questebongive","end":"tick 18: the screen","sourced":1}
+{"t":1796658381,"cmd":"show","args":["ACD.EXE+2BDC0","--asm"],"ok":true}
+{"t":1796658381,"cmd":"show","args":["DS:CCC2"],"ok":true,"sourced":1}
+{"t":1796658402,"cmd":"peek","args":["questebongive","--tick","17","DS:CCC2"],"ok":true}
+{"t":1796658405,"cmd":"peek","args":["questebongive","--tick","17","MEM+8BE10","--len","256"],"ok":true}
+{"t":1796658406,"cmd":"peek","args":["questebongive","--tick","17","MEM+8CE10","--len","256"],"ok":true}
+{"t":1796658408,"cmd":"peek","args":["questebongive","--tick","17","MEM+8DE10","--len","256"],"ok":true}
+{"t":1796658409,"cmd":"peek","args":["questebongive","--tick","17","MEM+8EE10","--len","256"],"ok":true}
+{"t":1796658499,"cmd":"compare","args":["questebongive","--transplant","1"],"ok":false,"session":"questebongive","end":"tick 18: the screen","stuck":true,"sourced":4}
+{"t":1796658701,"cmd":"compare","args":["questebongive","--transplant","1","--notes"],"ok":false,"session":"questebongive","end":"tick 18: the screen","sourced":4}
+{"t":1796658711,"cmd":"peek","args":["questebongive","--tick","17","MEM+9AD10","--len","256"],"ok":true}
+{"t":1796658713,"cmd":"peek","args":["questebongive","--tick","18","MEM+9AD10","--len","256"],"ok":true}
+{"t":1796658717,"cmd":"show","args":["MEM+9AD96"],"ok":true}
+{"t":1796658723,"cmd":"peek","args":["questebongive","--tick","17","MEM+8AE00","--len","16"],"ok":true}
+{"t":1796658736,"cmd":"peek","args":["questebongive","--tick","17","MEM+8AE00","--len","66048"],"ok":true}
+{"t":1796658755,"cmd":"show","args":["ACD.EXE+2B394","--asm"],"ok":true,"sourced":1}
+{"t":1796658755,"cmd":"show","args":["ACD.EXE+2B410","--asm"],"ok":true}
+{"t":1796658760,"cmd":"show","args":["ACD.EXE+2B3AF","--asm"],"ok":true}
+{"t":1796658763,"cmd":"show","args":["ACD.EXE+05104","--asm"],"ok":true,"sourced":1}
+{"t":1796658896,"cmd":"record","args":["questebongive"],"ok":true}
+{"t":1796658973,"cmd":"compare","args":["questebongive","--transplant","1"],"ok":false,"session":"questebongive","end":"tick 21: the screen","sourced":1}
+{"t":1796659018,"cmd":"compare","args":["questebongive","--transplant","1"],"ok":false,"session":"questebongive","end":"tick 21: the screen","sourced":1}
+{"t":1796659025,"cmd":"show","args":["ACD.EXE+2B394","--asm"],"ok":true,"sourced":1}
+{"t":1796659033,"cmd":"show","args":["ACD.EXE+2B394","--asm"],"ok":true,"sourced":1}
+{"t":1796659120,"cmd":"compare","args":["questebongive","--transplant","1","--notes"],"ok":false,"session":"questebongive","end":"tick 21: the screen","stuck":true,"sourced":4}
+{"t":1796659130,"cmd":"show","args":["ACD.EXE+2CB48","--asm"],"ok":true,"sourced":1}
+{"t":1796659131,"cmd":"show","args":["ACD.EXE+2CB48","--asm"],"ok":true,"sourced":1}
+{"t":1796659224,"cmd":"compare","args":["questebongive","--transplant","1","--notes"],"ok":false,"session":"questebongive","end":"tick 21: the screen","sourced":4}
+{"t":1796659235,"cmd":"watch","args":["questebongive","MEM+3B324","--tick","21"],"ok":true}
+{"t":1796659245,"cmd":"watch","args":["questebongive","MEM+3B326","--tick","21"],"ok":true}
+{"t":1796659256,"cmd":"watch","args":["questebongive","MEM+3B374","--tick","21"],"ok":true}
+{"t":1796659267,"cmd":"watch","args":["questebongive","MEM+3B376","--tick","21"],"ok":true}
+{"t":1796659278,"cmd":"watch","args":["questebongive","MEM+3B3C4","--tick","21"],"ok":true}
+{"t":1796659288,"cmd":"watch","args":["questebongive","MEM+3B3C6","--tick","21"],"ok":true}
+{"t":1796659338,"cmd":"game","ok":true}
+{"t":1796659338,"cmd":"hooks","ok":true}
+{"t":1796659427,"cmd":"compare","args":["questebongive","--transplant","1","--notes"],"ok":false,"session":"questebongive","end":"tick 21: the screen","sourced":4}
+{"t":1796659434,"cmd":"show","args":["ACD.EXE+2CB48","--asm"],"ok":true,"sourced":1}
+{"t":1796659468,"cmd":"show","args":["ACD.EXE+2CB48","--asm"],"ok":true,"sourced":1}
+{"t":1796659468,"cmd":"show","args":["ACD.EXE+05C86"],"ok":true}
+{"t":1796659475,"cmd":"peek","args":["questebongive","--tick","20","DS:9030","--len","2"],"ok":true}
+{"t":1796659490,"cmd":"watch","args":["questebongive","MEM+E4088","--tick","21"],"ok":true}
+{"t":1796659506,"cmd":"watch","args":["questebongive","MEM+E4088","--tick","2"],"ok":true}
+{"t":1796659512,"cmd":"show","args":["ACD.EXE+03491","--asm"],"ok":true}
+{"t":1796659644,"cmd":"name","ok":false}
+{"t":1796659666,"cmd":"record","args":["questebongive"],"ok":true}
+{"t":1796659710,"cmd":"compare","args":["questebongive","--transplant","1","--notes"],"ok":false,"session":"questebongive","end":"tick 81: the files"}
+{"t":1796659714,"cmd":"files","ok":false}
+{"t":1796659725,"cmd":"files","args":["questebongive","--file","LOG.64"],"ok":true}
+{"t":1796659759,"cmd":"show","args":["ACD.EXE+27E3A","--asm"],"ok":true}
+{"t":1796659761,"cmd":"show","args":["ACD.EXE+27FDB","--asm"],"ok":true}
+{"t":1796659761,"cmd":"show","args":["ACD.EXE+27F99","--asm"],"ok":true}
+{"t":1796659768,"cmd":"show","args":["ACD.EXE+09DD2","--asm"],"ok":true}
+{"t":1796659770,"cmd":"show","args":["ACD.EXE+09DD6","--asm"],"ok":true}
+{"t":1796659780,"cmd":"files","args":["questebongive"],"ok":true}
+{"t":1796659795,"cmd":"show","args":["ACD.EXE+26814","--asm"],"ok":true}
+{"t":1796659795,"cmd":"show","args":["ACD.EXE+074E5","--asm"],"ok":true}
+{"t":1796659806,"cmd":"peek","args":["questebongive","--tick","31","DS:1AB9","--len","16"],"ok":true}
+{"t":1796659808,"cmd":"peek","args":["questebongive","--tick","31","DS:1AEA","--len","1"],"ok":true}
+{"t":1796659808,"cmd":"peek","args":["questebongive","--tick","32","DS:1AEB","--len","32"],"ok":true}
+{"t":1796659808,"cmd":"peek","args":["questebongive","--tick","32","DS:1B3B","--len","32"],"ok":true}
+{"t":1796659809,"cmd":"peek","args":["questebongive","--tick","32","DS:A90C","--len","2"],"ok":true}
+{"t":1796659818,"cmd":"peek","args":["questebongive","--tick","32","DS:A90E","--len","4"],"ok":true}
+{"t":1796659819,"cmd":"peek","args":["questebongive","--tick","31","DS:1AEB","--len","16"],"ok":true}
+{"t":1796659834,"cmd":"quirk","args":["logbook_first_entry_never_dropped","--at","ACD.EXE+27FC9","--what","A log of 2000 bytes or more is to lose its first entry before an entry is added (+27FDB, +27F99): the file read into E000:0000, the rest past its first * written back by +09DD2. But +27FC9 calls +26814 with SI the path its first call made (DS:1AEB), so the name is built twice (C:\\C:\\LOG.64), the create (INT 21h 3Ch) fails, nothing is dropped and the entry is appended to the whole log: the log grows past 2000 bytes and keeps its first entries (questebongive: LOG.64 2035 bytes read, 144 appended)","--fix","the log's first entry dropped as meant: the rest past its first * written back, then the entry appended"],"ok":true}
+{"t":1796659914,"cmd":"compare","args":["questebongive","--transplant","1"],"ok":true,"session":"questebongive","end":"match"}
+{"t":1796659962,"cmd":"compare","args":["questebongive","--transplant","1","--fix","logbook_first_entry_never_dropped"],"ok":false,"session":"questebongive","end":"tick 81: the files"}
+{"t":1796660043,"cmd":"compare","args":["questebongive","--lockstep"],"ok":true,"session":"questebongive","end":"census: 0 things differ"}
+{"t":1796660094,"cmd":"suspects","args":["questebongive"],"ok":true}
+{"t":1796660119,"cmd":"suspects","args":["questebongive","--lines","60"],"ok":true}
+{"t":1796660127,"cmd":"suspects","args":["--judge","ACD.EXE+2BD25","--changes-nothing","a drawing slip: a fog pixel lit a little below zero (the last column's step to the next row's first) reads table FFh, 64 KB into the light tables' segment, the heap's free memory past them; the game goes on the same, and the port draws it from what the run held there (hook fog_far_table)"],"ok":true}
+{"t":1796660127,"cmd":"suspects","args":["--judge","ACD.EXE+2BDD9","--changes-nothing","a drawing slip: a fog pixel lit a little below zero (the last column's step to the next row's first) reads table FFh, 64 KB into the light tables' segment, the heap's free memory past them; the game goes on the same, and the port draws it from what the run held there (hook fog_far_table)"],"ok":true}
+{"t":1796660190,"cmd":"standalone","ok":true}
