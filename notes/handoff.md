@@ -33,11 +33,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
   1. Done: `questblackgateitem` (the hammer taken) and `questblackgateout` (out by its ways up and the world map to
      Ebonheart, where a noon fog draws the fog layer, `+05104`, ported for it).
-  2. `questebongive` (written, not recorded yet): the hammer given at the palace, by edits before its door on the
-     south wall (8, 127) at tick 2, then two cells from the king's flat (23, 20) at the tick the palace is entered
-     (find it by `rrc trace`, then `rrc session edit`), as `questebonpalace`; as `queststormholdgive`. Dagoth-Ur should
-     then be marked.
-  3. Dagoth-Ur (Morrowind's location 32, (133, 44) on the province's map) by the world map, its levels and the
+  2. Done: `questebongive` (the hammer given, Dagoth-Ur marked; the fog's texture raised by `mark_seen` and its
+     table FFh, quirk `logbook_first_entry_never_dropped`).
+  3. `questdagoth` (written, not recorded yet: the census of 7ce997e ran first): out of the palace by its door out,
+     the world map to Dagoth-Ur. Then Dagoth-Ur (Morrowind's location 32, (133, 44) on the province's map), its levels and the
      eighth piece (`*ITEM 13`; the earlier pieces were chaos2.dfa): `+24F24` takes the pieces to 8. Its MIF's name:
      `rrc files SESSION` after the journey, or the location's record.
   4. The quest's end is not at Dagoth-Ur: `+248E6` goes to `+24927` only for a quest item picked with the pieces

@@ -1,0 +1,17 @@
+# From questebongive's end (the hammer given, Dagoth-Ur marked), by edits at the palace's door out (23, 40), facing
+# it: a click on it goes out into Ebonheart; Shift M, the world map; Morrowind's region (235, 80); Dagoth-Ur
+# (133, 44), the eighth piece's dungeon (location 32), clicked, its days' box answered; Travel: the dungeon's screen
+# until a click in its button; then the dungeon entered. Roadmap phase 10. Clicks give x twice the game's.
+2858000:{mouse 320 70 0}
+2858500:{click 320 70}
+2868000:{keydown lshift}
+2868100:{keydown m}
+2868400:{keyup m}
+2868500:{keyup lshift}
+2871000:{click 470 80}
+2875000:{mouse 266 44 0}
+2876000:{click 266 44}
+2879000:{click 206 120}
+2882000:{click 124 181}
+2887000:{mouse 580 189 0}
+2888000:{click 580 189}

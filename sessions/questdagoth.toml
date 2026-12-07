@@ -1,0 +1,34 @@
+description = "Out of Ebonheart's palace, the world map to Dagoth-Ur, the eighth piece's dungeon (roadmap phase 10)"
+inputs = "questdagoth.inputs"
+seconds = 2894.0
+
+[from]
+session = "questebongive"
+tick = 81
+cycle = 22845172761
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at the palace's door out (23, 40), as entered"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at the palace's door out (23, 40), as entered"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door out, +y"
+value = 0
