@@ -8853,3 +8853,38 @@
 {"t":1796675485,"cmd":"session","args":["edit","questdagoth","2","moved_position","{\"x\":3008,\"y\":5056,\"z\":60}","--note","a scenario: at the palace's door out (23, 40), as entered"],"ok":true}
 {"t":1796675485,"cmd":"session","args":["edit","questdagoth","2","player_angle","0","--note","a scenario: facing the palace's door out, +y"],"ok":true}
 {"t":1796681179,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 75ce5ea started 1796675502"}
+{"t":1796681212,"cmd":"record","args":["questdagoth"],"ok":true}
+{"t":1796681215,"cmd":"record","args":["questdagoth"],"ok":true}
+{"t":1796681215,"cmd":"frame","args":["questdagoth","--tick","5","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dag-5.png"],"ok":true}
+{"t":1796681215,"cmd":"frame","args":["questdagoth","--tick","15","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dag-15.png"],"ok":true}
+{"t":1796681215,"cmd":"frame","args":["questdagoth","--tick","25","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dag-25.png"],"ok":true}
+{"t":1796681215,"cmd":"frame","args":["questdagoth","--tick","30","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dag-30.png"],"ok":true}
+{"t":1796681215,"cmd":"frame","args":["questdagoth","--tick","35","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dag-35.png"],"ok":true}
+{"t":1796681215,"cmd":"frame","args":["questdagoth","--tick","40","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dag-40.png"],"ok":true}
+{"t":1796681215,"cmd":"frame","args":["questdagoth","--tick","45","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dag-45.png"],"ok":true}
+{"t":1796681216,"cmd":"frame","args":["questdagoth","--tick","49","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dag-49.png"],"ok":true}
+{"t":1796681289,"cmd":"compare","args":["questdagoth","--transplant","1","--notes"],"ok":true,"session":"questdagoth","end":"match"}
+{"t":1796681313,"cmd":"compare","args":["questdagoth","--lockstep"],"ok":true,"session":"questdagoth","end":"census: 0 things differ"}
+{"t":1796681368,"cmd":"suspects","args":["questdagoth"],"ok":true}
+{"t":1796681411,"cmd":"suspects","args":["questdagoth","--lines","100"],"ok":true}
+{"t":1796681418,"cmd":"show","args":["ACD.EXE+2BA80","--asm","--len","0x80"],"ok":false}
+{"t":1796681420,"cmd":"show","args":["--help"],"ok":false}
+{"t":1796681424,"cmd":"show","args":["ACD.EXE+2BA90","--asm","--lines","400"],"ok":false}
+{"t":1796681441,"cmd":"show","args":["ACD.EXE+27FC9","--asm"],"ok":true}
+{"t":1796681441,"cmd":"show","args":["ACD.EXE+28473","--asm"],"ok":true}
+{"t":1796681441,"cmd":"show","args":["ACD.EXE+2B394","--asm"],"ok":true,"sourced":1}
+{"t":1796681450,"cmd":"show","args":["ACD.EXE+2BA00","--asm"],"ok":true}
+{"t":1796681450,"cmd":"show","args":["ACD.EXE+2BAA0","--asm"],"ok":true}
+{"t":1796681450,"cmd":"show","args":["ACD.EXE+2BAC0","--asm"],"ok":true}
+{"t":1796681450,"cmd":"show","args":["ACD.EXE+2BAC5","--asm"],"ok":true}
+{"t":1796681450,"cmd":"show","args":["ACD.EXE+2BB00","--asm"],"ok":true}
+{"t":1796681450,"cmd":"show","args":["ACD.EXE+2B500","--asm"],"ok":true}
+{"t":1796681464,"cmd":"show","args":["ACD.EXE+2BAC5","--asm"],"ok":true}
+{"t":1796681481,"cmd":"suspects","args":["--judge","ACD.EXE+2BAC5","--changes-nothing","a drawing slip: a fog pixel lit a little below zero (a column's step down the 8-row block) reads table FFh, 64 KB into the light tables' segment, the heap's free memory past them; the game goes on the same, and the port draws it from what the run held there (hook fog_far_table), as +2BD25"],"ok":true}
+{"t":1796681502,"cmd":"files","args":["questdagoth"],"ok":true}
+{"t":1796681505,"cmd":"game","ok":true}
+{"t":1796681505,"cmd":"hooks","ok":true}
+{"t":1796681507,"cmd":"files","args":["questdagoth","--file","GLOBAL.BSA"],"ok":true}
+{"t":1796681508,"cmd":"files","args":["questdagoth"],"ok":true}
+{"t":1796681523,"cmd":"peek","args":["questdagoth","--tick","52","player_position"],"ok":true}
+{"t":1796681524,"cmd":"peek","args":["questdagoth","--tick","52","player_angle"],"ok":true}
