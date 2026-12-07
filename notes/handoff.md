@@ -21,9 +21,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   cd9c96e (264 sessions, on a copy) left 0 items: every session matches in every mapped field, frame, picture
   between ticks, sound and saved file. The register (`rrc quirk`) at 129, 48 of their switches not shown by a
   session yet. Stage 4 (Logic) of 0 to 7; `rrc check` clean, no suspect left to judge.
-- **A census of e49bafb on a copy** (`rrc work --run --at e49bafb`) was running when the session ended; its log was
-  in the container's scratchpad and is gone with it. If `rrc status` names stale or uncounted sessions, run it again
-  in the background (`rrc work --run --at HEAD`) and read its `work`, `new` and `check` lines when it ends.
+- **The census of e49bafb** (on a copy, then `rrc work --run` for the 12 it left stale) left 0 items in 267 of 267
+  sessions, none stale or uncounted (0111500). The next is due after a few sessions: `rrc work --run --at HEAD` in
+  the background, its `work`, `new` and `check` lines read when it ends.
 - **The main quest:** pieces 1 to 7 taken; the eighth step taken at Ebonheart's palace (King Casik: Black Gate and
   its hammer; the quest's bytes DS:0F76..0F7F 01 07 01 01 01 01 00 00 00 00); Black Gate entered, its way down
   taken, its riddle answered. `questblackgatedown` ends on the second level at (84, 61) facing +y, the riddle's
