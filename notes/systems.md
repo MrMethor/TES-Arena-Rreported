@@ -454,7 +454,7 @@ ground the collision grid is built from the floor layer, with every neighbour th
 and `test_position` a blocked move may climb out (+0F649, +0F955: facing along it and clear at the ground: 6 up, 24 for
 `world_flags` & 1; at the ground `fall_held` 6). `fall_held` (DS:E39F) keeps the player from falling. Raised blocks
 (+0FBB3) stamp unless they're over the player or a low enough step (DS:E8C0, 30h). Levitate: `world_flags2` & 1 bobs the
-height in `input_frame` (DS:7A6E). Jumping (`+284CA`) still isn't ported.
+height in `input_frame` (DS:7A6E). Jumping: `input_frame` past its movers (+283C2) reads the joystick (`+2F710`, DS:8BEC), then J (key 24h, +283C9) or both buttons with the weapon away start one at `+2843B`: none while jumping or held up (`fall_held`), from a boat the boat left first (`+284A4`), none slower than 3Ch (`walk_speed`) or with an empty map cell over water or lava; else `jump_state` 0Ah and the speed at least 1Eh. Its rise and fall are `+284CA`'s (the jump table DS:7A58 added to the height, `walk` at the speed). The checks are ported and the jump isn't: a pass that would start or carry one says so (`unported`).
 
 ## U (`using.rs`; session `use`)
 
@@ -1436,8 +1436,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   eighth favour: Black Gate (Morrowind's location 33, (196, 143) on the province's map) and its hammer; the piece's
   dungeon after it is Dagoth-Ur (location 32, (133, 44)). The quest's bytes after it: 01 07 01 01 01 01 00 00 00 00.
   `questebonpalace` (by edits before the door and before the king, his pages answered) matches whole, lockstep too.
-  The fog by night (`+00FF4`) also writes DS:837A FFFFh, which nothing reads (its writers, `+03639` and `+24098`,
-  write FFFFh): changes nothing, not mapped.
+  The fog by night (`+00FF4`) also writes DS:837A FFFFh (`fog_texture`): FOG.TXT to be read again by the fog layer
+  (`notes/view.md`, `+05104`), which reads it (an earlier note had it read by nothing, as no session had drawn the
+  layer); mapped, with the layer's drift.
 - The automap's seen record (`+03546`'s marks, EMS page 44h at E000:0000) is marked a cell at a time from
   `mark_seen`'s place; at the level's south edge an offset past 4000h lands in page 45h (E000:4000), which is
   `+24088`'s packing scratch (`+2425E` packs 1000h bytes there before AUTOMAP is written), always written before it
@@ -1457,6 +1458,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the flat goes from the floor's low byte, its box names the entrance to Dagoth-Ur, and the quest's bytes DS:0F76..
   0F7F go from 01 07 01 01 01 01 00 00 00 00 to 01 07 01 01 01 00 01 01 01 01 (0F7B cleared, 0F7C to 0F7F set).
   `questblackgateitem` (from `questblackgatedown`'s end by edits) matches whole, lockstep too.
+- Out of Black Gate (`questblackgateout`, from `questblackgateitem`'s end by edits): the second level's way up at
+  (84, 60) from (84, 61) facing -y, Up held 3.5 s (1 s walked 21 units): the first level at its tick 10, at (84, 61)
+  facing +y; by edits at (12, 3) facing -y, Up held: the way out, the world map from a quest dungeon (tick 32);
+  Morrowind's region, Ebonheart, its days' box, Travel, the arrival's box by Space. Ebonheart at 16:30 of the 4th of
+  the 10th month has fog with its second flag (`day_cycle` 24 & 8): the fog layer (`+05104`, `notes/view.md`) over
+  each pass's view. Matches whole, lockstep too.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

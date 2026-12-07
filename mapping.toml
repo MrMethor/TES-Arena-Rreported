@@ -321,6 +321,14 @@ field = "town.fog2"
 at = "place_fog_again"
 
 [[map]]
+field = "town.fog_drift"
+at = "fog_drift"
+
+[[map]]
+field = "town.fog_texture"
+at = "fog_texture"
+
+[[map]]
 field = "town.latitude"
 at = "place_latitude"
 

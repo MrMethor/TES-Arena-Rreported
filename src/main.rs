@@ -5,7 +5,7 @@
 //! count, the key states and queue, and the mouse (`knowledge/ticks.toml`). The state is what
 //! `mapping.toml` maps; `notes/state.md` says what each part is and how it was found.
 //!
-//! A pass runs, from the sync point: the creatures (`update_actors`, not ported yet), the 3D view, the
+//! A pass runs, from the sync point: the creatures (`update_actors`, `creatures.rs`), the 3D view, the
 //! player's movement (`move_player`, `movement.rs`), the command keys, then the wait for the timer
 //! (`rrc pass cell --tick 404` lists it). The port starts from a transplant of the original's state.
 //!
@@ -39,6 +39,7 @@ mod transitions;
 mod editor;
 mod encounters;
 mod floor;
+mod fog;
 mod inf;
 mod interface;
 mod items;
@@ -459,6 +460,9 @@ struct Arena {
     /// The rest's text this pass drew (+15F99): the scene's, unmapped.
     #[serde(default)]
     rest_shown: Option<Vec<u8>>,
+    /// The fog layer this pass drew (`+05104`), by what it read: the scene's, unmapped.
+    #[serde(default)]
+    fog_drawn: Option<fog::Layer>,
     /// The status's text this pass showed in its box (`key_s_action`): the scene's, unmapped.
     #[serde(default)]
     status_boxed: Option<Vec<u8>>,
@@ -2035,6 +2039,7 @@ impl Arena {
         self.exit_closed = false;
         self.sounds.clear();
         self.rest_shown = None;
+        self.fog_drawn = None;
         self.status_boxed = None;
         self.level_drawn = None;
         // The flakes drawn are this pass's (`+0A8FB`), over its own view: a level entered in the tick leaves the last
@@ -2117,8 +2122,8 @@ impl Arena {
             .collect();
         stale.extend(fresh);
         self.shown = stale;
-        // update_actors and the 3D view: not ported, but for the player's cell the view finds
-        // (ACD.EXE+0C923), from the view's position as the last pass left it.
+        // The 3D view is the presentation's, but for the player's cell the view finds (ACD.EXE+0C923), from the
+        // view's position as the last pass left it.
         let (x, y) = (self.moved.x, self.moved.y);
         self.player.cell = (y >> 7 << 8) | (x >> 7 << 1);
         // The walk's steps (ACD.EXE+0FCF6, world_loop +0A2D7), from `moved_position` as the last pass left it:
@@ -2267,6 +2272,7 @@ impl Arena {
             floor_cells: self.floor.as_deref_mut().unwrap_or(&mut []),
             sight_liquid: self.sight.liquid,
             horizon,
+            joystick: self.keys.joystick,
             floor: &mut self.floor_state,
             fall_held: &mut self.fall_held,
             pending_cast: &mut self.pending_cast,
@@ -2481,8 +2487,9 @@ impl Arena {
             self.town.greeting = 0;
             self.greeting(tick);
         }
-        // +0492C, then +05104 (not ported).
+        // +0492C, then +05104.
         self.no_spells_icon();
+        self.fog_layer();
         self.weapon.follow_type(self.player.flags);
         // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
         let mut capture = None;
@@ -3223,6 +3230,24 @@ impl Arena {
         ]);
     }
 
+    /// `+05104` (`fog_layer`): with the fog's second flag (DS:0F81 & 2) and `world_flags` without 8000h, the drift
+    /// 4 more each way, FOG.TXT read into its EMS context while DS:837A is FFFFh (`+2CB48`), and the fog over the view
+    /// (`+2CB48`, `+2B394`: the presentation's, by what they read here; `fog`).
+    fn fog_layer(&mut self) {
+        if self.town.fog & 2 == 0 || self.flags.world & 0x8000 != 0 {
+            return;
+        }
+        for d in &mut self.town.fog_drift {
+            *d = d.wrapping_add(4);
+        }
+        self.town.fog_texture = fog::CONTEXT;
+        self.fog_drawn = Some(fog::Layer {
+            angle: self.player.angle,
+            moved: (self.moved.x, self.moved.y),
+            drift: self.town.fog_drift,
+        });
+    }
+
     /// `+295DA`: `player_flags` 8 for a class that casts no spells (the record's +5 without 20h), its icon drawn
     /// (the presentation's) as it is set.
     fn no_spells_icon(&mut self) {
@@ -3588,6 +3613,8 @@ struct Scene<'a> {
     effect: Option<Vec<u8>>,
     /// The rest's text this pass drew (+15F99).
     rest: Option<Vec<u8>>,
+    /// The fog layer this pass drew (`+05104`), by what it read.
+    fog_layer: Option<fog::Layer>,
     /// The status's text this pass showed in its box (`key_s_action`).
     status_box: Option<Vec<u8>>,
     /// The planes' tables' height, angle and walls' height the view is drawn from.
@@ -4067,6 +4094,7 @@ impl rrc_runtime::present::Shows for Arena {
             status: self.status_shown,
             effect: self.effect_shown.clone(),
             rest: self.rest_shown.clone(),
+            fog_layer: self.fog_drawn,
             status_box: self.status_boxed.clone(),
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
@@ -4323,6 +4351,8 @@ struct Screen {
     bar_kept: Option<choice::Kept>,
     /// The sky's objects (`sky::Sky`), read at the first outdoor pass.
     sky: Option<sky::Sky>,
+    /// FOG.TXT's words, read at the fog layer's first pass (`fog::texture`).
+    fog_texture: Option<Vec<u16>>,
     /// DS:43C0's block (318h bytes, allocated at the game's start, `+22B6D`): the sky's colour file read last, as
     /// `interface::sky_table` makes it; given (`sky_block`), else none until a file is read into it.
     sky_block: Option<Vec<u8>>,
@@ -5208,6 +5238,15 @@ impl Screen {
             && let Some(r) = message_box(&scene.drawn[..weapon_at.unwrap_or(at)])
         {
             self.records(&scene.drawn[r], frame);
+        }
+        // +05104, after the greeting and before the weapon: the fog layer over the view, through the light block, the
+        // view's height (DS:C3A2) its rows'.
+        if let Some(layer) = &scene.fog_layer {
+            let height = rect(3);
+            let texture = self.fog_texture.get_or_insert_with(fog::texture);
+            let mut grid = fog::grid(texture, layer, height);
+            let lights = self.textures.as_ref().map(|(_, t)| t.sprite_lights.clone()).unwrap_or_default();
+            fog::light(&mut self.buffer, &mut grid, &lights, height);
         }
         self.weapon_drawn(scene);
         if let (Some(w), Some(at)) = (weapon_at, compass_at)

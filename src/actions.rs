@@ -28,6 +28,7 @@ pub const ACTIONS: &[Action] = &[
     Action { name: "pixelation", pc: Pc::Key(0x3E), what: "pixelation toggled (F4)" },
     Action { name: "where", pc: Pc::Key(0x3C), what: "the player's place as a message (F2)" },
     Action { name: "f3", pc: Pc::Key(0x3D), what: "F3: DS:05E4's bits 1 and 2, and a message" },
+    Action { name: "jump", pc: Pc::Key(0x24), what: "jump (J: +283C9; the jump itself not ported)" },
 ];
 
 pub const FORWARD: &Action = &ACTIONS[0];
@@ -51,6 +52,7 @@ pub const SLOWER: &Action = &ACTIONS[17];
 pub const PIXELATION: &Action = &ACTIONS[18];
 pub const WHERE: &Action = &ACTIONS[19];
 pub const F3: &Action = &ACTIONS[20];
+pub const JUMP: &Action = &ACTIONS[21];
 
 #[cfg(test)]
 mod tests {
@@ -81,6 +83,7 @@ mod tests {
             (PIXELATION, "pixelation"),
             (WHERE, "where"),
             (F3, "f3"),
+            (JUMP, "jump"),
         ];
         assert!(names.iter().all(|(a, n)| a.name == *n));
         assert_eq!(names.len(), ACTIONS.len());

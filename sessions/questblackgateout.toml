@@ -1,0 +1,68 @@
+description = "Out of Black Gate with the hammer, by its ways up and the world map to Ebonheart (roadmap phase 10)"
+inputs = "questblackgateout.inputs"
+seconds = 2826.0
+
+[from]
+session = "questblackgateitem"
+tick = 16
+cycle = 22253585572
+
+[trace]
+hash = "c29ec81e8cd96b6cc3bb291a5afe92951e2bc28b111d8e21b00a5ffa6d07cb59"
+run = "e4a54432efb562e62f1342a21b607f461017f08e46af1a9264745b1341684065"
+ticks = 60
+clockwork = "0.1.0"
+memory = "73f58b416ca8214dae051ad9dc6b82506970d35071a4e06ce705ff27bff4789d"
+identity = "6085d09afafe10a06a81354bcbb2b5f759968319708add2685bca434c8822e62"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the second level at (84, 61), before its way up (84, 60)"
+
+[edit.value]
+x = 10816
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the second level at (84, 61), before its way up (84, 60)"
+
+[edit.value]
+x = 10816
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up, -y"
+value = 256
+
+[[edit]]
+tick = 20
+at = "player_position"
+note = "a scenario: on the first level at (12, 3), before its way out (12, 2)"
+
+[edit.value]
+x = 1600
+y = 448
+z = 60
+
+[[edit]]
+tick = 20
+at = "moved_position"
+note = "a scenario: on the first level at (12, 3), before its way out (12, 2)"
+
+[edit.value]
+x = 1600
+y = 448
+z = 60
+
+[[edit]]
+tick = 20
+at = "player_angle"
+note = "a scenario: facing the way out, -y"
+value = 256

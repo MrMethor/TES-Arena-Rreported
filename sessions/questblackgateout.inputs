@@ -1,0 +1,14 @@
+# From questblackgateitem's end (Black Gate's second level, LEVL 1, the hammer taken), set by edits before each way
+# up, facing it, Up held: LEVL 1's at (84, 60) from (84, 61) facing -y; LEVL 0's, the way out (texture 1Ch), at
+# (12, 2) from (12, 3) facing -y. Roadmap phase 10. Clicks give x twice the game's.
+2783500:{keydown up}
+2787000:{keyup up}
+2789000:{keydown up}
+2792500:{keyup up}
+2795000:{click 470 80}
+2799000:{mouse 298 111 0}
+2800000:{click 298 111}
+2803000:{click 206 120}
+2806000:{click 124 181}
+2822000:{keydown space}
+2822300:{keyup space}

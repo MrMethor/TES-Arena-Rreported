@@ -399,7 +399,7 @@ impl Arena {
                 let job = job?;
                 (dword(job, 0x0C).wrapping_sub(dword(job, 8)) / 0x5A0).to_string().into_bytes()
             }
-            // %cn: (`%cn2`, a city of the province drawn: not ported) the province's people's name outdoors in the
+            // %cn: (`%cn2`, the city nearest: `city_near`) the province's people's name outdoors in the
             // wilderness (world_flags2 & 200h), else the place's name inside (location_kind 4) or in a town
             // (world_flags & 4), else the province's people's.
             0x2DD11 => {
@@ -736,13 +736,13 @@ impl Arena {
                 out.extend(nth(if water { TAVERN_WATER } else { TAVERN_INLAND }, usize::from(dh)));
                 out
             }
-            // %tem: a temple's name: in the wilderness or inside with `player_state` & 4000h by the place (not
-            // ported); else the door's entry in the town's temples, or without it one drawn (`+06EEA` below their
+            // %tem: a temple's name: in the wilderness or inside with `player_state` & 4000h by the place; else the door's entry in the town's temples, or without it one drawn (`+06EEA` below their
             // count) on a seed: the citizen's (DS:CB5E & 7FFFh), none the minutes >> 4, or what `%ds` left
             // (DS:8A57, once).
             0x2E7AC => {
                 let inside = self.level.location_kind == 4;
                 if self.flags.world2 & 0x200 != 0 || (inside && self.player.state & 0x4000 != 0) {
+                    unported("a temple's name drawn on the place's seed (ACD.EXE+2E7AC)");
                     return None;
                 }
                 let lists = self.town.lists.clone();

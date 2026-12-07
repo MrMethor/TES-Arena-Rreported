@@ -255,8 +255,8 @@ impl Arena {
     pub(crate) fn tavern_menu(&mut self, tick: &Tick) -> bool {
         self.town.service = TAVERN_SERVICE;
         if self.counts.enemies != 0 || self.crime.timer != 0 {
-            // +1D312: DS:137F FFh (the room's file and the screen not ported on this way).
-            self.town.service = crate::places::NO_SERVICE;
+            // +1D312: the room's file by the hours left as they are, DS:137F FFh, the screen kept last put back.
+            self.tavern_closed();
             return false;
         }
         self.rooms_cleared();

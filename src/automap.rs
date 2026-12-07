@@ -403,6 +403,8 @@ impl Arena {
                 bytes[at..at + 4].copy_from_slice(&key.to_le_bytes());
                 bytes[at + 4..at + ENTRY].fill(0);
                 self.automap_seen = vec![0; SEEN];
+                // +03639: FOG.TXT to be read again at the fog layer's next pass (DS:837A FFFFh).
+                self.town.fog_texture = crate::places::NO_FOG_TEXTURE;
             }
         }
         if let Err(e) = save(&name, &bytes) {
@@ -441,6 +443,9 @@ impl Arena {
         if self.automap_kind() == 0 || self.automap_file.kept == 0 {
             return;
         }
+        // +24098: the record is packed under FOG.TXT's EMS context, so the file is read again at the fog layer's next
+        // pass (DS:837A FFFFh).
+        self.town.fog_texture = crate::places::NO_FOG_TEXTURE;
         let name = self.automap_file.name();
         let Ok(mut bytes) = saved(&name) else {
             unported("the automap written into an AUTOMAP file that isn't there (ACD.EXE+240AE)");

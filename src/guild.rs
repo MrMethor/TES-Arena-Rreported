@@ -250,8 +250,11 @@ impl Arena {
     /// (`+16DD6`), the set-up (`+1C679`), then MENU OPTIONS. True when it waits.
     pub(crate) fn guild_menu(&mut self, tick: &Tick) -> bool {
         if self.counts.enemies != 0 || self.crime.timer != 0 {
-            // +1C129: +1C131's DS:137F FFh (its stock's file and the screen not ported on this way).
+            // +1C129: +1C131 with no stock read this time: the stock in memory written to its file (`+1C16D`), the
+            // screen kept last put back and `+05C86` with DS:12CC as an earlier menu left it.
+            unported("the mages' guild closed at once with enemies about: its stock's file (ACD.EXE+1C131)");
             self.town.service = crate::places::NO_SERVICE;
+            self.screen_back();
             return false;
         }
         self.town.service = GUILD;

@@ -1124,6 +1124,18 @@
       "type": "u8"
     },
     {
+      "field": "town.fog_drift",
+      "offset": 250701,
+      "size": 4,
+      "type": "u16[2]"
+    },
+    {
+      "field": "town.fog_texture",
+      "offset": 277882,
+      "size": 2,
+      "type": "u16"
+    },
+    {
       "field": "town.latitude",
       "offset": 296294,
       "size": 2,

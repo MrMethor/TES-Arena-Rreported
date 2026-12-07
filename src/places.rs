@@ -82,6 +82,14 @@ pub struct Town {
     pub fog: u8,
     #[serde(default)]
     pub fog2: u8,
+    /// DS:194D, DS:194F (`fog_drift`): the fog layer's drift, x and y, 4 more each at a pass that draws it (`+05104`);
+    /// nothing sets them back.
+    #[serde(default)]
+    pub fog_drift: [u16; 2],
+    /// DS:837A (`fog_texture`): FOG.TXT's EMS context while it holds the texture (11h, `+2CB48` reads the file
+    /// into it), FFFFh to read it again (the fog by night, a new AUTOMAP entry, the automap packed under that context).
+    #[serde(default = "no_fog_texture")]
+    pub fog_texture: u16,
     /// DS:CB66: the record's latitude.
     #[serde(default)]
     pub latitude: u16,
@@ -156,6 +164,13 @@ fn no_service() -> u8 {
     NO_SERVICE
 }
 
+/// DS:837A as the program starts, and once FOG.TXT is to be read again.
+pub const NO_FOG_TEXTURE: u16 = 0xFFFF;
+
+fn no_fog_texture() -> u16 {
+    NO_FOG_TEXTURE
+}
+
 impl Default for Town {
     fn default() -> Self {
         Town {
@@ -169,6 +184,8 @@ impl Default for Town {
             weather: 0,
             fog: 0,
             fog2: 0,
+            fog_drift: [0; 2],
+            fog_texture: NO_FOG_TEXTURE,
             latitude: 0,
             inf_at: 0,
             leave_task: 0,
@@ -876,7 +893,7 @@ impl Arena {
     /// `+00F05`: the place's weather: DS:0DA8 the climate's row of INFs (0 for climates 1 and 4, 4 for 3 and 5, else
     /// 8), DS:CB66 the latitude, a random word (DS:A836); the weather where the place is (DS:0A5A's) as the fog (by
     /// it, the moons' phase or the word) and DS:BB09 (a desert's snow rain), the dark colours 70h; with BB09's 81h a
-    /// roll for the thunder (`player_state` | 1); with fog by night both fogs | 2 (and DS:837A, which nothing reads), and
+    /// roll for the thunder (`player_state` | 1); with fog by night both fogs | 2 (and FOG.TXT to be read again), and
     /// the dark colours 64h (FOG.LGT read: the presentation's); the palette (`+07534`, `+09B56`).
     pub(crate) fn place_weather(&mut self) {
         let climate = self.location.climate;
@@ -915,10 +932,11 @@ impl Arena {
             self.player.state |= 1;
         }
         if fog != 0 {
-            // +00FF4: by night DS:837A FFFFh too, which nothing reads (its writers, +03639 and +24098, write FFFFh).
+            // +00FF4: by night FOG.TXT read again at the fog layer's next pass (DS:837A FFFFh).
             if self.clock.day_cycle & 8 != 0 {
                 self.town.fog |= 2;
                 self.town.fog2 |= 2;
+                self.town.fog_texture = NO_FOG_TEXTURE;
             }
             self.sight.dark = vec![100, 100];
             // +0101A: fog.lgt (DS:1A78) read into the light tables' buffer.

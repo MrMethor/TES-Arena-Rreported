@@ -274,6 +274,8 @@ pub struct Walker<'a> {
     /// `liquid_seen`, and the view's horizon (DS:C3D8).
     pub sight_liquid: u8,
     pub horizon: u16,
+    /// DS:8BEC: a joystick (`keys.joystick`).
+    pub joystick: u8,
     /// Levitating's bob and whether the player is held from falling.
     pub floor: &'a mut crate::floor::FloorStep,
     pub fall_held: &'a mut u8,
@@ -394,10 +396,11 @@ impl Walker<'_> {
         self.mouse_buttons(tick);
         self.levitating();
         self.flags.world &= !0x200;
-        // ACD.EXE+284CA: jumping (not ported) answers in the carry.
+        // ACD.EXE+284CA: a jump (its rise and fall below) answers in the carry.
         self.flags.world2 &= 0x7FFF;
         self.flags.world &= !0x100;
         if self.movement.jump != 0 {
+            unported("a jump's rise and fall (ACD.EXE+284DD)");
             // +28309: on to +28436, which ends past input_frame's check of DS:127C: no tables built.
             self.level.tables.due = false;
             return;
@@ -433,7 +436,14 @@ impl Walker<'_> {
         }
         if self.movement.mouse_mover == NO_MOVER {
             self.movement.input_flags |= 0x40;
-            // The spell and the stamina of ACD.EXE+28355 (not ported).
+            // +28355: the right button released with a cell faced: in the wilderness or a town, what is faced is
+            // named in a message (`+28E75`).
+            if self.mouse.released[1] != 0
+                && self.view.faced as i16 > 0
+                && (self.flags.world2 & 0x200 != 0 || self.flags.world & 4 != 0)
+            {
+                unported("what is faced named by the right button (ACD.EXE+28E75)");
+            }
             if self.mouse.released[0] == 0 {
                 self.movement.speed = 0;
             } else if self.movement.input_flags & 0x2000 == 0 {
@@ -446,6 +456,42 @@ impl Walker<'_> {
         } else if self.movement.accel == 0 && self.movement.buttons & 1 == 0 {
             self.movement.speed = 0;
         }
+        self.jump_start(tick);
+    }
+
+    /// `input_frame` at +283C2, past the movers: the joystick's walk (`+2F710`, with DS:8BEC), then J, or both
+    /// buttons with the weapon away (`input_flags` 10h), at `+2843B`: none while jumping or held up (`fall_held`),
+    /// from a boat the boat left first (`+284A4`), none slower than 3Ch or over water or lava (a floor cell from
+    /// `floor_limit` under an empty map cell); else the jump (`jump_state` 0Ah, the speed at least 1Eh), which
+    /// isn't ported.
+    fn jump_start(&mut self, tick: &Tick) {
+        if self.joystick != 0 {
+            unported("the joystick's walk (ACD.EXE+2F710)");
+            return;
+        }
+        let j = actions::JUMP.held(tick.inputs.at_site("ACD.EXE+283C9").bytes("key_down"), 0);
+        if !j && (self.movement.input_flags & 0x10 != 0 || self.movement.buttons != 3) {
+            return;
+        }
+        if self.movement.jump != 0 || *self.fall_held != 0 {
+            return;
+        }
+        if self.flags.world2 & 0x4000 != 0 {
+            unported("a jump from a boat (ACD.EXE+2849A)");
+            return;
+        }
+        if (self.movement.speed as i16) < 0x3C {
+            return;
+        }
+        let at = usize::from(self.player.cell >> 1);
+        let wall = self.map.get(at).copied().unwrap_or(0);
+        if wall == 0 {
+            let floor = self.floor_cells.get(at).copied().unwrap_or(0);
+            if floor >= self.level.floor_limit {
+                return;
+            }
+        }
+        unported("jumping (ACD.EXE+28473)");
     }
 
     /// `key_movement` (ACD.EXE+286D3): an arrow key runs a mover as if the mouse were at its zone's

@@ -25,6 +25,7 @@ ACD.EXE+04632	dungeon_loaded	agent:claude-opus-5-5	0.7	DS:CD2A's task (world_set
 ACD.EXE+0468B	level_entered	agent		DS:CD42's first task, called after a load: the doors' records (DS:CD9E) | 4, a town's (+050B9), the interface drawn again if DS:0D39 changed (+04DD6), the location's own
 ACD.EXE+0481E	command_keys	agent		world_loop's pass calls it after move_player: the keys that aren't movement (key_pressed), the walk's slowing, the music, the weapon, the hotkeys, the game minute
 ACD.EXE+04DD6	interface_redraw	agent		when DS:0D39 changed: player_flags 2000h, the spells' icons (+2973F), the interface picture, its layout (+04F1B: view_rect, the mouse at the view's middle, world_flags | 2000h), the name, the gauges (session saveload tick 67)
+ACD.EXE+05104	fog_layer	agent	0.9	command_keys after +0492C: with the fog's second flag (DS:0F81 & 2) and world_flags without 8000h, the drift (DS:194D, 194F) +4, +2CB48 then +2B394 with the light block, DS:A91A the view's height meanwhile
 ACD.EXE+06C10	read_file	agent:claude-opus-5-5	0.6	every read of the game's files goes through it (rrc files cell: GLOBAL.BSA aside, all reads return to +06C23)
 ACD.EXE+06E10	random_advance	agent:claude-opus-5-5	0.9	random_seed *= 0x6D002D (+06E13..+06E31)
 ACD.EXE+06EA8	random_word	agent:claude-opus-5-5	0.7	returns the next word of random_pool while it has one (counting random_pool_left down, refilled to random_pool_size), else random_advance; rrc show --c
@@ -188,6 +189,8 @@ ACD.EXE+2AC2B	item_breaks	agent:claude-opus-5-5	0.85	Your %s is broken. in the s
 ACD.EXE+2AD6D	bite_afflicts	agent:claude-opus-5-5	0.85	a creature's bite: its race's chance (DS:2DE6), then +2ADC3 paralysis or +2AE0C a disease; hit-43 compared
 ACD.EXE+2ADC3	bite_paralyses	agent:claude-opus-5-5	0.85	races 3 and 9, below the resistance: 1 to 6 minutes of mask 40h
 ACD.EXE+2AE0C	bite_disease	agent:claude-opus-5-5	0.85	below the resistance, a disease from the race's list (DS:82BB, DS:82BF); +18D89's category 4 never matches, so armour never protects
+ACD.EXE+2B394	fog_lights	agent	0.85	the view buffer (DS:A900) lit by the fog layer's grid (3A09:005A, its tenth row cleared): each 8 by 8 block between its corners' lights, a pixel's table the light's high byte with the low byte carried along the row, through the light block (FS, DS:CCC2)
+ACD.EXE+2CB48	fog_grid	agent	0.85	the fog layer's 40 by 25 lights (3A09:005A): FOG.TXT (DS:83AE) read into EMS context 11h while DS:837A is FFFFh; four corners (DS:837C) turned by 1FFh - player_angle (+093BC), each row between them by the view's height / 8, each column's depth over 39, the texture's word at moved_position + drift
 ACD.EXE+2CDDC	spell_effects	agent:claude-opus-5-5	0.6	spell_apply's, for each target
 ACD.EXE+2D6A9	spell_area	agent:claude-opus-5-5	0.85	the player and the enemies in the 21 cells (DS:8451) around a place; a-16, a-26, a-35 compared
 ACD.EXE+2D734	spell_durations_all	agent:claude-opus-5-5	0.85	the player's and 8 enemies' flags2 timers; +2D769 moves DI only if flags2 isn't 0: h-32 compared

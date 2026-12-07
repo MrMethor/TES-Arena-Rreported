@@ -522,6 +522,23 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   floor's half and, since 2026-11-26, the eye's unlit test too (questgive's tick 22: the walls drawn unlit by the
   tick's end flags were one light level off). The near lights are taken as the view drew them as well
   (`view_near_lights`, after the pass's `+0E12E`): a later pass in the tick lists them again.
+- The fog layer (`+05104`, `fog_layer`, in command_keys after `+0492C` and before the weapon; `src/fog.rs`): with the
+  fog's second flag (DS:0F81 & 2, set by `+00FF4` with the fog when `day_cycle` & 8) and `world_flags` without 8000h,
+  the drift (DS:194D, DS:194F, `fog_drift`) 4 more each, then `+2CB48` (`fog_grid`): FOG.TXT (DS:83AE, 128 × 128
+  words, x major) read into EMS context 11h while DS:837A (`fog_texture`) is FFFFh (`+00FF4`, a new AUTOMAP entry's
+  `+03639` and `+24098`'s packing under the same context set it so); the four corners at DS:837C ((x, height, y):
+  (±1030, ±1030, 1000)) turned by 1FFh - `player_angle` (`+093BC`, `view::rotate`), each of 25 rows' ends between the
+  top corners and the bottom ones by the row over the view's height / 8 (DS:C3A2 in DS:A91A, 146: 18), each of 40
+  cells a 39th further across: the depth DS:833E (-(3060 << 18)) over the height × -1024 (DS:8378; its step in 32.32
+  by DS:834A, a 39th), negative ones scaled by DS:834E, none where the height is 0 (the cell 0C00h); else the
+  texture's word at ((x × depth >> 24) + `moved_position`.x + drift) >> 6 & 7Fh, the same for y (into 3B21:005A, the
+  image's 3A09). Then `+2B394` (`fog_lights`): the grid's tenth row (the horizon's, 0C00h) cleared to 0; over each
+  block of 8 pixel rows (the last of 2: 146 is 18 × 8 + 2) each column's light goes down by (below - it) >> 3 a line
+  and across by (next - it) >> 3 a pixel (the last column toward the next row's first: changes nothing the game does,
+  a drawing slip); a pixel's table is the high byte of its light plus the low byte carried from the pixel before
+  (0 at a row's start), its colour that table's entry for the pixel through the light block (DS:CCC2, FOG.LGT's). The
+  view is drawn first through FOG.LGT at the place's levels as always; the layer lights it again. `questblackgateout`'s
+  arrival in Ebonheart (fog 3 at 16:30) showed it (its ticks 42 to 60).
 - The windows' colour, the palette's 71h (`light_by_hour`, `+09B5B`): by night (3Fh, 29h, 0) as DS:3C87 becomes
   A00h; at dawn and dusk DS:3D66's by the step as it changes; by day once (with `player_state` & 200h) the fog's
   (22h, 22h, 25h), else (0, 0, 0).

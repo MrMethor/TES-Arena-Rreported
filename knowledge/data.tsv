@@ -115,6 +115,7 @@ ACD.EXE+3D33D	destination_province	1	u8	agent		DS:193D: +27342 (a place picked o
 ACD.EXE+3D347	weapon_frame		u16	agent		the readied weapon's animation: the crossed swords (+258A6) set 30; +038CE counts it toward 32 while input_flags 0x10 (readied), down below 30 when put away (+03B8E draws it)
 ACD.EXE+3D349	shake_step	2	u16	agent	0.8	the shake's offset, 0 to 15: command_keys steps it (+04C36) and takes the table's word there into view_shift
 ACD.EXE+3D34B	shake	2	u16	agent	0.8	the hit's shake: its table of 16 offsets (DS:3C42 for a bite of 15 or more, else DS:3C62: +007F7 from the bite, +2AAE8, when none runs); command_keys steps it (+04BE4) and clears it at the end
+ACD.EXE+3D34D	fog_drift	4	u16[2]	agent	0.9	DS:194D, DS:194F: the fog layer's drift, x and y; +05104 adds 4 to each at a pass with the fog's second flag (DS:0F81 & 2) and world_flags without 8000h, +2CB48 adds them to moved_position's x and y; nothing else reads or writes them
 ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), -1 for none; +04009 looks a position's cell up in the enemies' 8 (from 196F)
 ACD.EXE+3D46C	save_slot		u8	agent		the slot a save or load works on (save_screen +2602B: the slot clicked); the files' names take its number (+14758, +03503); back to game_number after (+261CD, +261E5)
 ACD.EXE+3D480	game_number		u8	agent		the running game's files' number, 40h (*.64) unless taken (+15391 at start-up); save_screen copies *.<it> to the slot's (+265E2) and sets save_slot back to it (+261CA)
@@ -200,6 +201,7 @@ ACD.EXE+437BA	spell_input_flags	1	u8	agent:claude-opus-5-5	0.7	spell_begin keeps
 ACD.EXE+437BC	missiles	336	missile[12]	agent:claude-opus-5-5	0.8	missile_launch fills the first with +11h 0, missiles_step moves them, 12 of 1Ch as actors' records; session dart
 ACD.EXE+43980	spell_shown		i8	agent		negative (FFh): the weapon code (+038CE) runs; 0 and up, +2A718 shows a spell's picture instead
 ACD.EXE+43986	active_spells	176	u8[176]	agent:claude-opus-5-5	0.7	spell_slot's 8 records, 16h each: +0 the spell (far), +4 the caster (far), +8 the level + 1, +0Ah flags (1 used, 20h waits for a target), +14h FFFFh
+ACD.EXE+43D7A	fog_texture	2	u16	agent	0.9	DS:837A: FOG.TXT's EMS context while it holds the texture (11h, set by +2CB48 as it reads the file), FFFFh to read it again: written FFFFh by +00FF4 (the fog by night), +03639 (a new AUTOMAP entry) and +24098 (the automap packed under context 11h)
 ACD.EXE+44248	water_flags	2	u16	agent	0.8	+03F7E (command_keys): world_flags2 as the last pass that went into or out of the water (its 10h) left it, copied at +03F97 and +03FAD; against it the splash (sound 17h, +03FBF) and the flats' swap (+03FD6, +03FC5)
 ACD.EXE+4424A	minute_start		u16	agent		timer_count when the last game minute passed: the command keys (+04BB9) pass one when the count is 90 past it
 ACD.EXE+44456	job_done_kept	1	u8	agent		DS:8A56: +1A9A3 sets it 1 as a job done elsewhere is kept at DS:0F3E; +1A9F9, +1B228 and +1B339 zero it while they run and put it back; +2EAA3, %en (+2E030) and %nt (+2E3FB) read it

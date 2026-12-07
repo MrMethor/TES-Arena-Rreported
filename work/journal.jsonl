@@ -8518,3 +8518,196 @@
 {"t":1796653079,"cmd":"trace","args":["questblackgateitem","--item","collision_grid","--lines","20"],"ok":true}
 {"t":1796653079,"cmd":"peek","ok":false}
 {"t":1796653599,"cmd":"suspects","args":["questblackgateitem"],"ok":true}
+{"t":1796653628,"cmd":"session","args":["add","questblackgateout","--seconds","2792","--from","questblackgateitem","--tick","16","--inputs","sessions/questblackgateout.inputs","--description","Out of Black Gate with the hammer, by its ways up and the world map to Ebonheart (roadmap phase 10)"],"ok":true}
+{"t":1796653628,"cmd":"session","args":["edit","questblackgateout","2","player_position","{\"x\":10816,\"y\":7872,\"z\":60}","--note","a scenario: on the second level at (84, 61), before its way up (84, 60)"],"ok":true}
+{"t":1796653628,"cmd":"session","args":["edit","questblackgateout","2","moved_position","{\"x\":10816,\"y\":7872,\"z\":60}","--note","a scenario: on the second level at (84, 61), before its way up (84, 60)"],"ok":true}
+{"t":1796653628,"cmd":"session","args":["edit","questblackgateout","2","player_angle","256","--note","a scenario: facing the way up, -y"],"ok":true}
+{"t":1796653639,"cmd":"record","args":["questblackgateout"],"ok":true}
+{"t":1796653639,"cmd":"trace","args":["questblackgateout"],"ok":true}
+{"t":1796653639,"cmd":"trace","args":["questblackgateout","--tick","3"],"ok":true}
+{"t":1796653639,"cmd":"trace","args":["questblackgateout","--tick","5"],"ok":true}
+{"t":1796653639,"cmd":"trace","args":["questblackgateout","--tick","7"],"ok":true}
+{"t":1796653639,"cmd":"trace","args":["questblackgateout","--tick","9"],"ok":true}
+{"t":1796653639,"cmd":"trace","args":["questblackgateout","--tick","11"],"ok":true}
+{"t":1796653643,"cmd":"trace","args":["questblackgateout","--item","player_position","--lines","40"],"ok":true}
+{"t":1796653643,"cmd":"trace","args":["questblackgateout","--item","level_number","--lines","10"],"ok":false}
+{"t":1796653654,"cmd":"record","args":["questblackgateout"],"ok":true}
+{"t":1796653654,"cmd":"trace","args":["questblackgateout","--item","player_position","--lines","40"],"ok":true}
+{"t":1796653654,"cmd":"trace","args":["questblackgateout","--item","level_file_name"],"ok":true}
+{"t":1796653662,"cmd":"trace","args":["questblackgateout","--tick","10"],"ok":true}
+{"t":1796653662,"cmd":"trace","args":["questblackgateout","--tick","17"],"ok":true}
+{"t":1796653662,"cmd":"trace","args":["questblackgateout","--tick","20"],"ok":true}
+{"t":1796653662,"cmd":"trace","args":["questblackgateout","--tick","25"],"ok":true}
+{"t":1796653668,"cmd":"session","args":["edit","questblackgateout","20","player_position","{\"x\":1600,\"y\":448,\"z\":60}","--note","a scenario: on the first level at (12, 3), before its way out (12, 2)"],"ok":true}
+{"t":1796653668,"cmd":"session","args":["edit","questblackgateout","20","moved_position","{\"x\":1600,\"y\":448,\"z\":60}","--note","a scenario: on the first level at (12, 3), before its way out (12, 2)"],"ok":true}
+{"t":1796653668,"cmd":"session","args":["edit","questblackgateout","20","player_angle","256","--note","a scenario: facing the way out, -y"],"ok":true}
+{"t":1796653668,"cmd":"session","args":["set","questblackgateout","--seconds","2800"],"ok":true}
+{"t":1796653676,"cmd":"record","args":["questblackgateout"],"ok":true}
+{"t":1796653676,"cmd":"trace","args":["questblackgateout","--item","player_position","--lines","60"],"ok":true}
+{"t":1796653676,"cmd":"trace","args":["questblackgateout","--item","world_flags","--lines","60"],"ok":true}
+{"t":1796653679,"cmd":"trace","args":["questblackgateout"],"ok":true}
+{"t":1796653679,"cmd":"trace","args":["questblackgateout","--tick","32"],"ok":true}
+{"t":1796653679,"cmd":"frame","args":["questblackgateout","--tick","32","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/bo32.png"],"ok":true}
+{"t":1796653687,"cmd":"session","args":["set","questblackgateout","--seconds","2826"],"ok":true}
+{"t":1796653705,"cmd":"record","args":["questblackgateout"],"ok":true}
+{"t":1796653705,"cmd":"trace","args":["questblackgateout"],"ok":true}
+{"t":1796653705,"cmd":"trace","args":["questblackgateout","--item","level_file_name"],"ok":true}
+{"t":1796653705,"cmd":"trace","args":["questblackgateout","--item","player_position","--lines","80"],"ok":true}
+{"t":1796653709,"cmd":"trace","args":["questebonheart","--item","level_file_name"],"ok":true}
+{"t":1796653710,"cmd":"trace","args":["questebonheart","--item","player_position","--lines","80"],"ok":true}
+{"t":1796653710,"cmd":"frame","args":["questblackgateout","--tick","41","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/bo41.png"],"ok":true}
+{"t":1796653710,"cmd":"frame","args":["questblackgateout","--tick","60","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/bo60.png"],"ok":true}
+{"t":1796653766,"cmd":"compare","args":["questblackgateout","--transplant","1"],"ok":false,"session":"questblackgateout","end":"tick 42: the screen"}
+{"t":1796653819,"cmd":"compare","args":["questblackgateout","--transplant","1"],"ok":false,"session":"questblackgateout","end":"tick 42: the screen"}
+{"t":1796653873,"cmd":"compare","args":["questblackgateout","--lockstep"],"ok":false,"session":"questblackgateout","end":"census: 1 things differ"}
+{"t":1796653883,"cmd":"trace","args":["questblackgateout","--tick","41"],"ok":true}
+{"t":1796653886,"cmd":"trace","args":["questblackgateout","--tick","42"],"ok":true}
+{"t":1796653891,"cmd":"trace","args":["questebonheart","--item","place_fog","--lines","80"],"ok":true}
+{"t":1796653891,"cmd":"trace","args":["questebonheart","--item","place_fog_again","--lines","80"],"ok":true}
+{"t":1796653891,"cmd":"trace","args":["questebonheart","--item","world_flags","--lines","80"],"ok":true}
+{"t":1796653891,"cmd":"trace","args":["questebonheart","--item","world_flags2","--lines","80"],"ok":true}
+{"t":1796653891,"cmd":"trace","args":["questebonheart","--item","light_tables_segment","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questebonheart","--item","sight.dark","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questebonheart","--item","game_date","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questblackgateout","--item","place_fog","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questblackgateout","--item","place_fog_again","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questblackgateout","--item","world_flags","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questblackgateout","--item","world_flags2","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questblackgateout","--item","light_tables_segment","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questblackgateout","--item","sight.dark","--lines","80"],"ok":true}
+{"t":1796653892,"cmd":"trace","args":["questblackgateout","--item","game_date","--lines","80"],"ok":true}
+{"t":1796653935,"cmd":"frame","args":["questebonheart","--tick","24","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/eh24.png"],"ok":true}
+{"t":1796653935,"cmd":"frame","args":["questebonheart","--tick","30","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/eh30.png"],"ok":true}
+{"t":1796653935,"cmd":"frame","args":["questblackgateout","--tick","50","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/bo50.png"],"ok":true}
+{"t":1796653953,"cmd":"compare","args":["questblackgateout","--transplant","44"],"ok":false,"session":"questblackgateout","end":"tick 45: the screen"}
+{"t":1796653966,"cmd":"peek","args":["questblackgateout","--tick","44","light_tables_buffer","--len","16"],"ok":true}
+{"t":1796653967,"cmd":"peek","args":["questblackgateout","--tick","44","light_tables_buffer"],"ok":true}
+{"t":1796653975,"cmd":"peek","args":["questblackgateout","--tick","41","light_tables_buffer","--all"],"ok":true}
+{"t":1796653976,"cmd":"peek","args":["questblackgateout","--tick","44","light_tables_buffer","--all"],"ok":true}
+{"t":1796653999,"cmd":"trace","args":["questblackgateout","--item","light_levels","--lines","80"],"ok":false}
+{"t":1796653999,"cmd":"trace","args":["questblackgateout","--item","sight.light_radius","--lines","80"],"ok":true}
+{"t":1796653999,"cmd":"trace","args":["questblackgateout","--item","sight.near_light_count","--lines","80"],"ok":false}
+{"t":1796653999,"cmd":"trace","args":["questblackgateout","--item","world_flags","--lines","80"],"ok":true}
+{"t":1796653999,"cmd":"trace","args":["questblackgateout","--item","world_flags2","--lines","80"],"ok":true}
+{"t":1796653999,"cmd":"trace","args":["questblackgateout","--item","player.state","--lines","80"],"ok":true}
+{"t":1796653999,"cmd":"trace","args":["questblackgateout","--item","level.noon_light","--lines","80"],"ok":false}
+{"t":1796653999,"cmd":"trace","args":["questblackgateout","--item","noon_light","--lines","80"],"ok":true}
+{"t":1796654018,"cmd":"trace","args":["questblackgateout","--tick","1"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonheart","--item","sight.light_levels","--lines","80"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonheart","--item","sight.light_radius","--lines","80"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonheart","--item","sight.near_light_count","--lines","80"],"ok":false}
+{"t":1796654024,"cmd":"trace","args":["questebonheart","--item","level.light_count","--lines","80"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonvolcano","--item","sight.light_levels","--lines","80"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonvolcano","--item","sight.light_radius","--lines","80"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonvolcano","--item","sight.near_light_count","--lines","80"],"ok":false}
+{"t":1796654024,"cmd":"trace","args":["questebonvolcano","--item","level.light_count","--lines","80"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonpalace","--item","sight.light_levels","--lines","80"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonpalace","--item","sight.light_radius","--lines","80"],"ok":true}
+{"t":1796654024,"cmd":"trace","args":["questebonpalace","--item","sight.near_light_count","--lines","80"],"ok":false}
+{"t":1796654024,"cmd":"trace","args":["questebonpalace","--item","level.light_count","--lines","80"],"ok":true}
+{"t":1796654083,"cmd":"compare","args":["questblackgateout","--transplant","44"],"ok":false,"session":"questblackgateout","end":"tick 45: the screen"}
+{"t":1796654148,"cmd":"peek","args":["questblackgateout","--tick","45","player_angle"],"ok":true}
+{"t":1796654148,"cmd":"peek","args":["questblackgateout","--tick","45","@5E6D:0000","--len","40"],"ok":true}
+{"t":1796654149,"cmd":"peek","args":["questblackgateout","--tick","45","@5E6D:0100","--len","40"],"ok":true}
+{"t":1796654150,"cmd":"peek","args":["questblackgateout","--tick","45","@5E6D:0200","--len","40"],"ok":true}
+{"t":1796654150,"cmd":"peek","args":["questblackgateout","--tick","45","@5E6D:0300","--len","40"],"ok":true}
+{"t":1796654151,"cmd":"peek","args":["questebonheart","--tick","30","player_angle"],"ok":true}
+{"t":1796654151,"cmd":"peek","args":["questebonheart","--tick","30","@5E6D:0000","--len","40"],"ok":true}
+{"t":1796654152,"cmd":"peek","args":["questebonheart","--tick","30","@5E6D:0100","--len","40"],"ok":true}
+{"t":1796654152,"cmd":"peek","args":["questebonheart","--tick","30","@5E6D:0200","--len","40"],"ok":true}
+{"t":1796654153,"cmd":"peek","args":["questebonheart","--tick","30","@5E6D:0300","--len","40"],"ok":true}
+{"t":1796654164,"cmd":"watch","args":["questblackgateout","ACD.EXE+54E7C","--tick","45"],"ok":true}
+{"t":1796654173,"cmd":"show","args":["ACD.EXE+05104","--asm"],"ok":true}
+{"t":1796654179,"cmd":"show","args":["ACD.EXE+2CB48","--asm"],"ok":true}
+{"t":1796654188,"cmd":"show","args":["ACD.EXE+2CB48","--asm"],"ok":true}
+{"t":1796654213,"cmd":"show","args":["ACD.EXE+2CD85","--asm"],"ok":true}
+{"t":1796654213,"cmd":"show","ok":false}
+{"t":1796654217,"cmd":"show","args":["ACD.EXE+2CB48","--listing"],"ok":true}
+{"t":1796654227,"cmd":"show","args":["ACD.EXE+2B394","--listing"],"ok":true}
+{"t":1796654244,"cmd":"show","args":["ACD.EXE+2B394","--listing"],"ok":true}
+{"t":1796654244,"cmd":"show","args":["ACD.EXE+2B394","--listing"],"ok":true}
+{"t":1796654248,"cmd":"show","args":["ACD.EXE+2B394","--listing"],"ok":true}
+{"t":1796654274,"cmd":"peek","args":["questblackgateout","--tick","44","DS:8376","--len","2"],"ok":true}
+{"t":1796654275,"cmd":"peek","args":["questblackgateout","--tick","44","DS:837A","--len","2"],"ok":true}
+{"t":1796654275,"cmd":"peek","args":["questblackgateout","--tick","44","DS:8378","--len","2"],"ok":true}
+{"t":1796654276,"cmd":"peek","args":["questblackgateout","--tick","44","DS:834A","--len","4"],"ok":true}
+{"t":1796654276,"cmd":"peek","args":["questblackgateout","--tick","44","DS:833E","--len","4"],"ok":true}
+{"t":1796654277,"cmd":"peek","args":["questblackgateout","--tick","44","DS:834E","--len","4"],"ok":true}
+{"t":1796654277,"cmd":"peek","args":["questblackgateout","--tick","44","DS:837C","--len","48"],"ok":true}
+{"t":1796654278,"cmd":"peek","args":["questblackgateout","--tick","44","DS:83AE","--len","13"],"ok":true}
+{"t":1796654279,"cmd":"peek","args":["questblackgateout","--tick","44","DS:194D","--len","2"],"ok":true}
+{"t":1796654279,"cmd":"peek","args":["questblackgateout","--tick","44","DS:194F","--len","2"],"ok":true}
+{"t":1796654280,"cmd":"peek","args":["questblackgateout","--tick","44","DS:A91A","--len","2"],"ok":true}
+{"t":1796654280,"cmd":"peek","args":["questblackgateout","--tick","44","DS:C3A2","--len","2"],"ok":true}
+{"t":1796654281,"cmd":"peek","args":["questblackgateout","--tick","44","DS:A900","--len","2"],"ok":true}
+{"t":1796654281,"cmd":"peek","args":["questblackgateout","--tick","44","DS:CCC2","--len","2"],"ok":true}
+{"t":1796654282,"cmd":"peek","args":["questblackgateout","--tick","44","DS:9030","--len","2"],"ok":true}
+{"t":1796654282,"cmd":"peek","args":["questblackgateout","--tick","44","DS:C3DA","--len","2"],"ok":true}
+{"t":1796654283,"cmd":"peek","args":["questblackgateout","--tick","45","DS:8376","--len","2"],"ok":true}
+{"t":1796654283,"cmd":"peek","args":["questblackgateout","--tick","45","DS:837A","--len","2"],"ok":true}
+{"t":1796654284,"cmd":"peek","args":["questblackgateout","--tick","45","DS:8378","--len","2"],"ok":true}
+{"t":1796654284,"cmd":"peek","args":["questblackgateout","--tick","45","DS:834A","--len","4"],"ok":true}
+{"t":1796654285,"cmd":"peek","args":["questblackgateout","--tick","45","DS:833E","--len","4"],"ok":true}
+{"t":1796654285,"cmd":"peek","args":["questblackgateout","--tick","45","DS:834E","--len","4"],"ok":true}
+{"t":1796654286,"cmd":"peek","args":["questblackgateout","--tick","45","DS:837C","--len","48"],"ok":true}
+{"t":1796654287,"cmd":"peek","args":["questblackgateout","--tick","45","DS:83AE","--len","13"],"ok":true}
+{"t":1796654287,"cmd":"peek","args":["questblackgateout","--tick","45","DS:194D","--len","2"],"ok":true}
+{"t":1796654288,"cmd":"peek","args":["questblackgateout","--tick","45","DS:194F","--len","2"],"ok":true}
+{"t":1796654288,"cmd":"peek","args":["questblackgateout","--tick","45","DS:A91A","--len","2"],"ok":true}
+{"t":1796654289,"cmd":"peek","args":["questblackgateout","--tick","45","DS:C3A2","--len","2"],"ok":true}
+{"t":1796654289,"cmd":"peek","args":["questblackgateout","--tick","45","DS:A900","--len","2"],"ok":true}
+{"t":1796654290,"cmd":"peek","args":["questblackgateout","--tick","45","DS:CCC2","--len","2"],"ok":true}
+{"t":1796654290,"cmd":"peek","args":["questblackgateout","--tick","45","DS:9030","--len","2"],"ok":true}
+{"t":1796654291,"cmd":"peek","args":["questblackgateout","--tick","45","DS:C3DA","--len","2"],"ok":true}
+{"t":1796654314,"cmd":"show","args":["ACD.EXE+093B8","--listing"],"ok":true}
+{"t":1796654316,"cmd":"show","args":["ACD.EXE+093BC","--listing"],"ok":true}
+{"t":1796654361,"cmd":"show","args":["DS:194D"],"ok":true}
+{"t":1796654361,"cmd":"show","args":["DS:837A"],"ok":true}
+{"t":1796654418,"cmd":"work","ok":true}
+{"t":1796654429,"cmd":"work","ok":true}
+{"t":1796654433,"cmd":"work","args":["take","screen","--question","Why is Ebonheart's view at questblackgateout's arrival fogged in the original and clear in the port?","--route","Port +05104's fog layer (+2CB48 projects FOG.TXT by the player's angle and moved position into a 40 by 25 grid of lights; +2B394 lights the view's pixels through the light block by it), with DS:194D/194F's drift as state","--other","Treat it as the walls' light (the fog tables or the light levels): ruled out, the port draws through FOG.LGT at the original's levels and the original's pixels are written after the walls by +2B394"],"ok":true,"sourced":4}
+{"t":1796654493,"cmd":"show","args":["ACD.EXE+03630","--listing"],"ok":true}
+{"t":1796654495,"cmd":"show","args":["ACD.EXE+03546","--listing"],"ok":true}
+{"t":1796654495,"cmd":"show","args":["ACD.EXE+24088","--listing"],"ok":true}
+{"t":1796654501,"cmd":"show","args":["ACD.EXE+03546","--listing"],"ok":true}
+{"t":1796654503,"cmd":"show","args":["ACD.EXE+03546","--listing"],"ok":true}
+{"t":1796654527,"cmd":"data","args":["ACD.EXE+3D34D","fog_drift","--size","4","--type","u16[2]","--evidence","DS:194D, DS:194F: the fog layer's drift, x and y; +05104 adds 4 to each at a pass with the fog's second flag (DS:0F81 & 2) and world_flags without 8000h, +2CB48 adds them to moved_position's x and y; nothing else reads or writes them","--confidence","0.9"],"ok":true}
+{"t":1796654527,"cmd":"data","args":["ACD.EXE+43D7A","fog_texture","--size","2","--type","u16","--evidence","DS:837A: FOG.TXT's EMS context while it holds the texture (11h, set by +2CB48 as it reads the file), FFFFh to read it again: written FFFFh by +00FF4 (the fog by night), +03639 (a new AUTOMAP entry) and +24098 (the automap packed under context 11h)","--confidence","0.9"],"ok":true}
+{"t":1796654527,"cmd":"name","args":["ACD.EXE+05104","fog_layer","--evidence","command_keys after +0492C: with the fog's second flag (DS:0F81 & 2) and world_flags without 8000h, the drift (DS:194D, 194F) +4, +2CB48 then +2B394 with the light block, DS:A91A the view's height meanwhile","--confidence","0.9"],"ok":true}
+{"t":1796654527,"cmd":"name","args":["ACD.EXE+2CB48","fog_grid","--evidence","the fog layer's 40 by 25 lights (3A09:005A): FOG.TXT (DS:83AE) read into EMS context 11h while DS:837A is FFFFh; four corners (DS:837C) turned by 1FFh - player_angle (+093BC), each row between them by the view's height / 8, each column's depth over 39, the texture's word at moved_position + drift","--confidence","0.85"],"ok":true}
+{"t":1796654527,"cmd":"name","args":["ACD.EXE+2B394","fog_lights","--evidence","the view buffer (DS:A900) lit by the fog layer's grid (3A09:005A, its tenth row cleared): each 8 by 8 block between its corners' lights, a pixel's table the light's high byte with the low byte carried along the row, through the light block (FS, DS:CCC2)","--confidence","0.85"],"ok":true}
+{"t":1796654544,"cmd":"show","args":["ACD.EXE+00F05","--listing"],"ok":true}
+{"t":1796654559,"cmd":"show","args":["ACD.EXE+0492C","--listing"],"ok":true}
+{"t":1796654561,"cmd":"show","args":["command_keys","--listing"],"ok":true,"sourced":3}
+{"t":1796654736,"cmd":"record","args":["questblackgateout"],"ok":true}
+{"t":1796654777,"cmd":"compare","args":["questblackgateout","--transplant","1"],"ok":true,"session":"questblackgateout","end":"match"}
+{"t":1796655043,"cmd":"compare","args":["questblackgateout","--lockstep"],"ok":true,"session":"questblackgateout","end":"census: 0 things differ"}
+{"t":1796655091,"cmd":"suspects","args":["questblackgateout"],"ok":true}
+{"t":1796655102,"cmd":"standalone","ok":true}
+{"t":1796655115,"cmd":"show","args":["ACD.EXE+28355","--listing"],"ok":true}
+{"t":1796655202,"cmd":"show","args":["ACD.EXE+284CA","--asm"],"ok":true}
+{"t":1796655211,"cmd":"show","args":["DS:05E3"],"ok":true,"sourced":3}
+{"t":1796655229,"cmd":"show","args":["ACD.EXE+28436","--asm"],"ok":true}
+{"t":1796655231,"cmd":"show","args":["ACD.EXE+2843C","--asm"],"ok":true}
+{"t":1796655256,"cmd":"show","args":["ACD.EXE+283C0","--asm"],"ok":true}
+{"t":1796655261,"cmd":"show","args":["ACD.EXE+28370","--asm"],"ok":true}
+{"t":1796655266,"cmd":"show","args":["ACD.EXE+2F710","--asm"],"ok":true}
+{"t":1796655266,"cmd":"show","args":["ACD.EXE+28355","--asm"],"ok":true}
+{"t":1796655279,"cmd":"show","args":["DS:E39F"],"ok":true,"sourced":2}
+{"t":1796655279,"cmd":"show","args":["DS:D806"],"ok":true,"sourced":1}
+{"t":1796655279,"cmd":"show","args":["DS:CB90"],"ok":true,"sourced":3}
+{"t":1796655279,"cmd":"show","args":["DS:CCD0"],"ok":true,"sourced":3}
+{"t":1796655279,"cmd":"show","args":["DS:CCCE"],"ok":true,"sourced":3}
+{"t":1796655279,"cmd":"show","args":["DS:8BEC"],"ok":true}
+{"t":1796655279,"cmd":"show","args":["ACD.EXE+284A4","--asm"],"ok":true}
+{"t":1796655280,"cmd":"show","args":["ACD.EXE+28E75","--asm"],"ok":true}
+{"t":1796655286,"cmd":"show","args":["ACD.EXE+28300","--asm"],"ok":true}
+{"t":1796655294,"cmd":"show","args":["ACD.EXE+28E75","--asm"],"ok":true}
+{"t":1796655359,"cmd":"show","args":["ACD.EXE+1C129","--asm"],"ok":true}
+{"t":1796655359,"cmd":"show","args":["ACD.EXE+1D312","--asm"],"ok":true}
+{"t":1796655361,"cmd":"show","args":["ACD.EXE+1C07E","--asm"],"ok":true,"sourced":1}
+{"t":1796655362,"cmd":"show","args":["ACD.EXE+1C131","--asm"],"ok":true}
+{"t":1796655362,"cmd":"show","args":["ACD.EXE+1D27C","--asm"],"ok":true,"sourced":3}
+{"t":1796655362,"cmd":"show","args":["ACD.EXE+1D3D1","--asm"],"ok":true}
+{"t":1796655542,"cmd":"work","args":["done","--help"],"ok":false}
+{"t":1796655553,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"screen","end":"screen: 44 commands over 18 min (compare 2, code 33, sources 0, files 0, runs 0); bugs of the original met: none"}
