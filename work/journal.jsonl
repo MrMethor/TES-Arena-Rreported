@@ -8470,3 +8470,5 @@
 {"t":1796637103,"cmd":"suspects","args":["questblackgate"],"ok":true}
 {"t":1796637145,"cmd":"suspects","args":["questblackgatedown"],"ok":true}
 {"t":1796637157,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1796638660,"cmd":"work","args":["--run","--at","e49bafb"],"ok":true,"session":"","end":"census at e49bafb started 1796637209"}
+{"t":1796638814,"cmd":"work","args":["--run"],"ok":true}
