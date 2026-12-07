@@ -17,29 +17,26 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-07, the cloud): read this first
 
-- **Where it stands:** `master` at e49bafb, pushed to origin (private). 267 sessions in scope. The census of
-  cd9c96e (264 sessions, on a copy) left 0 items: every session matches in every mapped field, frame, picture
-  between ticks, sound and saved file. The register (`rrc quirk`) at 129, 48 of their switches not shown by a
-  session yet. Stage 4 (Logic) of 0 to 7; `rrc check` clean, no suspect left to judge.
-- **The census of e49bafb** (on a copy, then `rrc work --run` for the 12 it left stale) left 0 items in 267 of 267
-  sessions, none stale or uncounted (0111500). The next is due after a few sessions: `rrc work --run --at HEAD` in
-  the background, its `work`, `new` and `check` lines read when it ends.
-- **The main quest:** pieces 1 to 7 taken; the eighth step taken at Ebonheart's palace (King Casik: Black Gate and
-  its hammer; the quest's bytes DS:0F76..0F7F 01 07 01 01 01 01 00 00 00 00); Black Gate entered, its way down
-  taken, its riddle answered. `questblackgatedown` ends on the second level at (84, 61) facing +y, the riddle's
-  door (84, 63) opened (`notes/systems.md`, the eighth favour's dungeon).
-- **Next, in order**, each a session from the last one's end (by the roadmap's phase 10, as the Vaults of Gemin's
-  and Stormhold's sessions did): compared whole (`--transplant 1`) and in lockstep, `rrc suspects`, notes, the
-  session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
-  1. Done: `questblackgateitem` (the hammer taken) and `questblackgateout` (out by its ways up and the world map to
-     Ebonheart, where a noon fog draws the fog layer, `+05104`, ported for it).
-  2. Done: `questebongive` (the hammer given, Dagoth-Ur marked; the fog's texture raised by `mark_seen` and its
-     table FFh, quirk `logbook_first_entry_never_dropped`).
-  3. `questdagoth` (written, not recorded yet: the census of 7ce997e ran first): out of the palace by its door out,
-     the world map to Dagoth-Ur. Then Dagoth-Ur (Morrowind's location 32, (133, 44) on the province's map), its levels and the
-     eighth piece (`*ITEM 13`; the earlier pieces were chaos2.dfa): `+24F24` takes the pieces to 8. Its MIF's name:
-     `rrc files SESSION` after the journey, or the location's record.
-  4. The quest's end is not at Dagoth-Ur: `+248E6` goes to `+24927` only for a quest item picked with the pieces
+- **Where it stands:** `master` pushed to origin (private). 273 sessions in scope. The census of 295a548 (272
+  sessions, on a copy) left 0 items: every session matches in every mapped field, frame, picture between ticks, sound
+  and saved file. The register (`rrc quirk`) at 131, 48 of their switches not shown by a session yet. Stage 4 (Logic)
+  of 0 to 7; `rrc check` clean, no suspect left to judge.
+- **The next census** is due now: the commit after 295a548 changed `floor_step` (quirk `flat_cell_keeps_floor_target`'s switch) and the view's
+  walks (`view_flat_look` carried from the floor's walk to the walls'), which every session runs: `rrc work --run --at
+  HEAD` in the background, its `work`, `new` and `check` lines read when it ends.
+- **The main quest:** pieces 1 to 8 taken (the quest's bytes DS:0F76..0F7F 00 08 00 00 00 00 00 00 00 00 after the
+  eighth). `questdagoth` (out of Ebonheart's palace, the world map to Dagoth-Ur), `questdagothdown` (its ways down, the
+  lake of fire, the acrobat's jump into the pyramid's room: the jump ported, `+2843B`, `+284DD`) and
+  `questdagothpiece` (out of the room's chasm, the piece taken, the riddle answered "e", its four doors opening) match
+  whole, lockstep too (`notes/systems.md`, Dagoth-Ur). `questdagothpiece` ends on the piece's cell (50, 50) at x
+  6430 facing +x, the doors of lock 254 open.
+- **Next, in order**, each a session from the last one's end: compared whole (`--transplant 1`) and in lockstep,
+  `rrc suspects`, notes, the session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
+  1. Out of Dagoth-Ur: down into the chasm, out by a door of lock 254 (each 2 cells from the middle), over the rings
+     and the lake (the jump; on lava levels a pass is about 440 ms, so a key is held longer than one), its ways up
+     at (92, 13) on the third level and (92, 49) on the second, then the world map. What comes after the eighth piece
+     (a vision at a rest's end, as the earlier pieces') is the roadmap's phase 10.
+  2. The quest's end is not at Dagoth-Ur: `+248E6` goes to `+24927` only for a quest item picked with the pieces
      already 8 (the last dungeon's), which counts them to 9, calls `+1F2C6` (the ending: three cinematics by
      `+1ED99`, texts 57Ch, 57Dh, 57Fh, then an image and text 579h, `+1F466`), sets `world_flags` | 80h and clears
      DS:0F76, DS:05E6, DS:0FCE. Port it before its session (the approach the person set: implement first, then test).
@@ -57,6 +54,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
     the riddles' texts and answers). GAME is the person's copy (`tools/cloud-setup.sh` prints it). The scripts
     read the person's files and print; what they print is never committed;
   - a walk by Up is held 3 s or more: held 1 s from standing it goes 16 units (6, then 10 a pass), not a cell;
+  - the Up and Down keys walk at the speed the mouse's place in its zone gives: with the mouse in the middle zone
+    (x 87..234 by y 41..115, the game's; a click's x is twice that) the speed is 0; `{mouse 320 20 0}` (the forward
+    zone) before Up, `{mouse 320 140 0}` (the back zone) before Down;
+  - a flat is picked up with the weapon away (A): with it ready a click in the view strikes; a click while climbing
+    out of a chasm or falling isn't read;
+  - a cell's text (a riddle) is found from the view's place, 14 behind the player.
   - a level's map in the run, a session's screen at a tick, moves by edits: the bullets of 2026-12-04 below.
 
 ## An earlier session (2026-11-30, the cloud)

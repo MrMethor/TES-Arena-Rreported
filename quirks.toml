@@ -286,6 +286,14 @@ provenance = "agent:claude-opus-5-5"
 evidence = "the asm: +025CE, +02675"
 
 [[quirk]]
+name = "flat_cell_keeps_floor_target"
+at = "ACD.EXE+0F73B"
+what = "On a map cell holding a flat (MAP1 8xxxh, its bytes unequal) at the ground's height or above, floor_step (+0F9F4) asks +0F73B for a platform's top, which returns at once for a negative word (+0F748) without setting floor_target: the cell keeps the height the last pass wanted. Climbed onto it from a dry chasm the target stays -80, so once fall_held runs out each pass starts a fall: the player is put at the cell's middle (+0FB21) and climbs back (+0F955), and can't walk off it (Dagoth-Ur's third level, the piece's cell (50, 50): session questdagothpiece)"
+fix = "a flat's cell wants its floor's height as an empty map cell does (+0FA06): the ground here"
+shown = "questdagothpiece tick 20: floor_state.target"
+provenance = "agent"
+
+[[quirk]]
 name = "free_cell_past_the_map"
 at = "ACD.EXE+026DC"
 what = "a free cell's random offsets (ACD.EXE+01B19) can wrap y past the level's 128 rows; its test reads the word at the cell's offset in the map's and the floor's segments past their 32 KB, whatever memory follows them, which may take a cell outside the level for a woken creature"

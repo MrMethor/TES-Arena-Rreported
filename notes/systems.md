@@ -1473,6 +1473,26 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   is to drop its first entry, but the name of the file it writes back is built twice (`C:\C:\LOG.64`), the create
   fails and the entry is appended to the whole log (quirk `logbook_first_entry_never_dropped`, shown by this session).
   Matches whole, lockstep too.
+- Dagoth-Ur (42026882.MIF, three levels of 100 × 100: dagoth1.inf, dagoth2.inf, dagoth3.inf). Its ways down (texture
+  1Bh) are at (92, 50) on the first and (92, 12) on the second. The third is a lake of fire (`*CEILING 225`) with a
+  pyramid of rings of raised blocks in its middle (2001h, 0B01h, 4001h). Its room is a dry chasm (floor EC00h, the
+  `floor_limit`) around a cell (50, 50) whose MAP1 word is the piece's flat (802Dh: flat 45, `*ITEM 13`,
+  chaos3.dfa, Y:-50). Doors of lock 254 are at (48, 50), (52, 50), (50, 48), (50, 52). The cell's text 0 is the riddle
+  (`^254 0`, its answers "e", "letter e", "the letter e", "an e"): answered, the four doors open.
+  `questdagothdown` jumps into the chasm. `questdagothpiece` climbs out onto the piece's cell from (49, 50). The climb
+  (`+0F955`) raises the player 6 a pass and the walk goes on, so a click in the view isn't read until it ends (x
+  6412, the cell's edge). The pick (`+2998C`) needs the weapon away: with it ready, a left click in the view strikes.
+  The piece is `flat_kinds[13]` (`+248E6`, `+24F24`: the quest's bytes 00 08 00 00 00 00 00 00 00 00), its flat taken
+  from the map and its text in a box a click closes. A cell's text is found from the view's place, 14 behind the
+  player, so the riddle comes only once that is in the cell. The Up key's walk is 0 with the mouse in the middle
+  zone (`zones()[4]`, x 87..234 by y 41..115), so the step to it is taken with the mouse in the forward zone.
+  Quirk `flat_cell_keeps_floor_target`: on a MAP1 flat's cell at the ground's height or above, `floor_step` asks
+  `+0F73B`, which returns at once for a negative word, so `floor_target` stays what the last pass set. Climbed from
+  the chasm that is -80: once `fall_held` (6 passes from the climb) runs out, each pass starts a fall, the player is
+  put at the cell's middle (`+0FB21`) and climbs back. The player can't walk off the cell, and stands on the piece
+  itself, which the view (14 behind) doesn't draw. Taking the piece first (its word 0) ends it.
+  Matches whole, lockstep too. The view's walks keep one `view_flat_look` (DS:D7EC): under the floor, the floor's
+  walk draws the walls and the flats (`Walk::floor`), and the walls' walk goes on from the last animated flat it drew.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

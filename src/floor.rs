@@ -67,7 +67,11 @@ impl Arena {
  0
  });
         let mut water = false;
-        if z >= GROUND && cell != 0 {
+        // +0F748: a flat's word (8xxxh) leaves floor_target as the last pass set it (quirk
+        // `flat_cell_keeps_floor_target`; fixed, the floor's height as for an empty cell).
+        let flat = cell & 0x8000 != 0 && (cell >> 8) as u8 != cell as u8;
+        let platform = cell != 0 && !(flat && !rrc_runtime::keeps("flat_cell_keeps_floor_target"));
+        if z >= GROUND && platform {
             if (cell >> 8) as u8 == cell as u8 {
                 self.floor_state.target = GROUND;
             } else {

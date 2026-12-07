@@ -1,0 +1,18 @@
+# From questdagothdown's end (Dagoth-Ur's third level, the pyramid's room, in its dry chasm at (49, 51)), by edits in
+# the chasm at (49, 50) facing the piece's cell (50, 50) (+x): A puts the weapon away (a click in the view then picks
+# rather than strikes); Up held climbs out onto the cell (6 up a pass, the walk going on), stopping at its edge (x
+# 6412), where the stale floor target (-80, quirk `flat_cell_keeps_floor_target`) waits for `fall_held`; the piece
+# (*ITEM 13, chaos3.dfa, MAP1 802Dh) clicked: `+248E6`, `+24F24`, the pieces 8, its text's box clicked away; with the
+# mouse in the forward zone (the Up key's walk is 0 in the middle one) Up held onto the cell, the view's place in it:
+# its text 0, the riddle (`^254 0`): "e" typed, Enter: the four doors of lock 254 open. Roadmap phase 10.
+2917000:{keydown a}
+2917300:{keyup a}
+2918000:{keydown up}
+2919800:{mouse 320 60 0}
+2920700:{keyup up}
+2920720:{click 320 60}
+2923500:{click 320 60}
+2925300:{mouse 320 20 0}
+2925500:{keydown up}
+2926500:{keyup up}
+2928500:e{enter}

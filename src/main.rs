@@ -1326,6 +1326,9 @@ impl Arena {
             // Its faces found under the mouse too: the walls' walk clears the faced cell and the door's
             // columns, not the door's cell.
             (self.view.faced, self.view.door) = (found.faced, found.door.to_vec());
+            // DS:D7DE's +0Eh is one place: the walls' walk goes on from the last animated flat this one drew (under
+            // the floor, its quarter of the walk has the walls and the flats, `Walk::floor`).
+            self.view.flat_look = found.flat_look;
         }
         let (found, doors, door_sounds) = self.walk(camera, true);
         if let Some(map) = self.map.as_deref_mut() {
