@@ -8719,3 +8719,5 @@
 {"t":1796655626,"cmd":"show","args":["ACD.EXE+248E6","--asm"],"ok":true}
 {"t":1796655633,"cmd":"show","args":["ACD.EXE+1F2C6","--asm"],"ok":true}
 {"t":1796655636,"cmd":"show","args":["ACD.EXE+1F3C9","--asm"],"ok":true}
+{"t":1796658151,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at f5dbed4 started 1796655585"}
+{"t":1796658169,"cmd":"work","ok":true}
