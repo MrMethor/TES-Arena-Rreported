@@ -31,19 +31,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - **Next, in order**, each a session from the last one's end (by the roadmap's phase 10, as the Vaults of Gemin's
   and Stormhold's sessions did): compared whole (`--transplant 1`) and in lockstep, `rrc suspects`, notes, the
   session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
-  1. `questblackgateitem`: the hammer (`*ITEM 13`, HAMMER.IMG, flat 1Eh) at (91, 117) on the second level. By edits
-     in the free row (92..100, 117) facing it (-x, angle 384), about 200 before it and 44 aside so the fist doesn't
-     hide it (`moved_position`, 14 behind, within the reach of 230), as `questgeminitem`; it clicked, then its box.
-  2. Out: the way up (texture 18h) at (84, 60) (the hammer's own cell is a way up too), the first level's way out
-     (1Ch) at (12, 2) from (12, 3); a quest dungeon left opens the world map: to Ebonheart (149, 111), as
-     `questgeminout`.
-  3. The hammer given: the palace's door on the south wall (8, 127), the king's flat at (23, 20), by edits as in
-     `questebonpalace`; as `queststormholdgive`. Dagoth-Ur should then be marked.
-  4. Dagoth-Ur (Morrowind's location 32, (133, 44) on the province's map) by the world map, its levels and the
-     eighth piece (`*ITEM 13`; the earlier pieces were chaos2.dfa). Its MIF's name: `rrc files SESSION` after the
-     journey, or the location's record.
-  5. The quest's end, `+24927` to `+1F2C6`, which the port doesn't have: read it (`rrc show --asm`) and port it
-     before its session (the approach the person set: implement first, then test).
+  1. Done: `questblackgateitem` (the hammer taken) and `questblackgateout` (out by its ways up and the world map to
+     Ebonheart, where a noon fog draws the fog layer, `+05104`, ported for it).
+  2. `questebongive` (written, not recorded yet): the hammer given at the palace, by edits before its door on the
+     south wall (8, 127) at tick 2, then two cells from the king's flat (23, 20) at the tick the palace is entered
+     (find it by `rrc trace`, then `rrc session edit`), as `questebonpalace`; as `queststormholdgive`. Dagoth-Ur should
+     then be marked.
+  3. Dagoth-Ur (Morrowind's location 32, (133, 44) on the province's map) by the world map, its levels and the
+     eighth piece (`*ITEM 13`; the earlier pieces were chaos2.dfa): `+24F24` takes the pieces to 8. Its MIF's name:
+     `rrc files SESSION` after the journey, or the location's record.
+  4. The quest's end is not at Dagoth-Ur: `+248E6` goes to `+24927` only for a quest item picked with the pieces
+     already 8 (the last dungeon's), which counts them to 9, calls `+1F2C6` (the ending: three cinematics by
+     `+1ED99`, texts 57Ch, 57Dh, 57Fh, then an image and text 579h, `+1F466`), sets `world_flags` | 80h and clears
+     DS:0F76, DS:05E6, DS:0FCE. Port it before its session (the approach the person set: implement first, then test).
 - **Toolkit gaps open** (Rrecreate, fixed only while no census on a copy runs: a copy builds against the live
   checkout):
   - a session whose original writes a file after its last tick (AUTOMAP.64 at `questebonpalace`'s first end) has

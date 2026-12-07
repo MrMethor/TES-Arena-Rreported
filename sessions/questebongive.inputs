@@ -1,0 +1,17 @@
+# From questblackgateout's end (Ebonheart reached by the world map at 16:30, the hammer carried), by edits before the
+# palace's door on the south wall (8, 127) at (8, 126) facing it (+y): a click enters the palace (King Casik's audience
+# chamber's text box), a click answers it; by edits two cells from the king's flat (23, 20) facing him (-y), he is
+# clicked: the hammer given, its pages answered by Space. Roadmap phase 10. Clicks give x twice the game's.
+2829000:{mouse 320 70 0}
+2829500:{click 320 70}
+2835000:{click 320 100}
+2837500:{mouse 312 72 0}
+2838000:{click 312 72}
+2841000:{keydown space}
+2841300:{keyup space}
+2844000:{keydown space}
+2844300:{keyup space}
+2847000:{keydown space}
+2847300:{keyup space}
+2850000:{keydown space}
+2850300:{keyup space}

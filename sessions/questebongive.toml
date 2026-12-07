@@ -1,0 +1,34 @@
+description = "The hammer given at Ebonheart's palace, King Casik's (roadmap phase 10)"
+inputs = "questebongive.inputs"
+seconds = 2856.0
+
+[from]
+session = "questblackgateout"
+tick = 60
+cycle = 22606213282
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the palace's door on the south wall (8, 127), at (8, 126)"
+
+[edit.value]
+x = 1088
+y = 16192
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the palace's door on the south wall (8, 127), at (8, 126)"
+
+[edit.value]
+x = 1088
+y = 16192
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door, +y"
+value = 0

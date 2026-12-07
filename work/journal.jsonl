@@ -8711,3 +8711,11 @@
 {"t":1796655362,"cmd":"show","args":["ACD.EXE+1D3D1","--asm"],"ok":true}
 {"t":1796655542,"cmd":"work","args":["done","--help"],"ok":false}
 {"t":1796655553,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"screen","end":"screen: 44 commands over 18 min (compare 2, code 33, sources 0, files 0, runs 0); bugs of the original met: none"}
+{"t":1796655574,"cmd":"work","ok":true}
+{"t":1796655612,"cmd":"session","args":["add","questebongive","--seconds","2856","--from","questblackgateout","--tick","60","--inputs","sessions/questebongive.inputs","--description","The hammer given at Ebonheart's palace, King Casik's (roadmap phase 10)"],"ok":true}
+{"t":1796655616,"cmd":"session","args":["edit","questebongive","2","player_position","{\"x\":1088,\"y\":16192,\"z\":60}","--note","a scenario: before the palace's door on the south wall (8, 127), at (8, 126)"],"ok":true}
+{"t":1796655616,"cmd":"session","args":["edit","questebongive","2","moved_position","{\"x\":1088,\"y\":16192,\"z\":60}","--note","a scenario: before the palace's door on the south wall (8, 127), at (8, 126)"],"ok":true}
+{"t":1796655616,"cmd":"session","args":["edit","questebongive","2","player_angle","0","--note","a scenario: facing the palace's door, +y"],"ok":true}
+{"t":1796655626,"cmd":"show","args":["ACD.EXE+248E6","--asm"],"ok":true}
+{"t":1796655633,"cmd":"show","args":["ACD.EXE+1F2C6","--asm"],"ok":true}
+{"t":1796655636,"cmd":"show","args":["ACD.EXE+1F3C9","--asm"],"ok":true}
