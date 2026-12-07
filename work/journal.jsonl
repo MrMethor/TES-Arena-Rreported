@@ -8852,3 +8852,4 @@
 {"t":1796675485,"cmd":"session","args":["edit","questdagoth","2","player_position","{\"x\":3008,\"y\":5056,\"z\":60}","--note","a scenario: at the palace's door out (23, 40), as entered"],"ok":true}
 {"t":1796675485,"cmd":"session","args":["edit","questdagoth","2","moved_position","{\"x\":3008,\"y\":5056,\"z\":60}","--note","a scenario: at the palace's door out (23, 40), as entered"],"ok":true}
 {"t":1796675485,"cmd":"session","args":["edit","questdagoth","2","player_angle","0","--note","a scenario: facing the palace's door out, +y"],"ok":true}
+{"t":1796681179,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 75ce5ea started 1796675502"}
