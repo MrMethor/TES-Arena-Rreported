@@ -124,8 +124,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `questgeminout` and `queststormholdgive` (the tablet given at Stormhold), the Murkwood sessions (its two riddles, a
   chasm, the seventh piece) and `questvision8` (the vision of Dagoth-Ur) too; `questebonheart` (the world map to
   Ebonheart, the eighth step's city) and `questebonvolcano` (Morrowind's volcano on the horizon, quirk
-  `volcano_near_never`) too. Next: the eighth step at Ebonheart's palace (its ruler), then the eighth piece,
-  Dagoth-Ur (Morrowind's fire mountain), and the quest's end the port doesn't have yet (`+24927`: `+1F2C6`). An
+  `volcano_near_never`) too; `questebonpalace` (King Casik's favour), `questblackgate` and `questblackgatedown`
+  (Black Gate, its riddle) too. Next: the hammer taken at (91, 117) on Black Gate's second level, out and given at
+  Ebonheart's palace, then the eighth piece, Dagoth-Ur (Morrowind's fire mountain), and the quest's end the port
+  doesn't have yet (`+24927`: `+1F2C6`). An
   inputs file's comment edited after `rrc suspects` makes its session unlooked again: write the comments first.
 - **A level's map in a run** (2026-12-04): `level_map_segment` holds the run's segment (its bytes 5E 6D are 6D5Eh);
   read the map with `rrc peek S --tick N @6D5E:0000 --len 32768` (D220: `@` for the run's addresses; without it a

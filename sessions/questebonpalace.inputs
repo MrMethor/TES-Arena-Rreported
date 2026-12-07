@@ -1,0 +1,21 @@
+# From questebonheart's end (Ebonheart entered from the world map; Murkwood's noon light kept, quirk
+# noon_light_kept_past_its_level: the clock's light noon's, so the palace is open), by edits before the palace's door
+# on the south wall (8, 127), words A535h and A534h (the palace's textures 35h and 34h without bit 7), at (8, 126)
+# facing it (+y): a click on it enters the palace (King Casik's audience chamber's text box), a click answers it; by
+# edits two cells from the king's flat (23, 20) facing him (-y), he is clicked: the eighth step, its pages answered by
+# Space, Y. Roadmap phase 10.
+2687000:{mouse 320 70 0}
+2687500:{click 320 70}
+2693000:{click 320 100}
+2695500:{mouse 312 72 0}
+2696000:{click 312 72}
+2699000:{keydown space}
+2699300:{keyup space}
+2702000:{keydown space}
+2702300:{keyup space}
+2705000:{keydown y}
+2705300:{keyup y}
+2708000:{keydown space}
+2708300:{keyup space}
+2711000:{keydown space}
+2711300:{keyup space}

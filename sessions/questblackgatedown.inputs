@@ -1,0 +1,9 @@
+# From questblackgate's end (Black Gate entered at its first level, LEVL 0, bgate1.inf, at (12, 3)), set by edits
+# before its way down (texture 1Bh) at (84, 60), from (84, 61) facing it (-y): Up held walks into it (LEVL 1,
+# bgate2.inf); by edits at (84, 61) facing +y, Up held walks into (84, 62), the riddle's cell (TRIG text 0, `^255 0`)
+# before the door (84, 63, lock 255): its text and its answer's prompt; "rain" typed, Enter. Roadmap phase 10.
+2754000:{keydown up}
+2755000:{keyup up}
+2760000:{keydown up}
+2763500:{keyup up}
+2767000:rain{enter}

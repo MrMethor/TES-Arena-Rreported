@@ -1,0 +1,41 @@
+inputs = "questblackgatedown.inputs"
+seconds = 2776.0
+
+[from]
+session = "questblackgate"
+tick = 59
+cycle = 22014530333
+
+[trace]
+hash = "35365d8197b6d27bc32cfd5285c088c75ef1a7ba37fab137898949cf7ed51ccd"
+run = "d53941777ce501dc047000acdc157a59419fa3018fe6c6e8cad452b038f4d034"
+ticks = 80
+clockwork = "0.1.0"
+memory = "a3412e754eb5e9f1bba787b1f4a5466c658af893f0033cd249738fbc0dc617ab"
+identity = "848fe662cd26912bccb4ea6652b5ded9a9fa09e713cb2285cf5991e307efdfc3"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (84, 60), at (84, 61)"
+
+[edit.value]
+x = 10816
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (84, 60), at (84, 61)"
+
+[edit.value]
+x = 10816
+y = 7872
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256

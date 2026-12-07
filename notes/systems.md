@@ -1431,6 +1431,25 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   shows it and `volcano_near_never`'s switch; by night its pass also showed that command_keys' light by the hour (`+22BCC`'s
   `+234CA`: the dark colours 70h; `+0027A`: the horizon made again at the light step) comes after the view, so the
   presentation keeps the dark colours and the horizon as the view drew them (`view_dark`, `view_horizon`).
+- Ebonheart's palace (building 0): its door is on the town's south wall at (8, 127) and (9, 127), words A535h and
+  A534h (the palace's textures 35h and 34h with bit 7); King Casik's flat at (23, 20) inside. Clicked, he gives the
+  eighth favour: Black Gate (Morrowind's location 33, (196, 143) on the province's map) and its hammer; the piece's
+  dungeon after it is Dagoth-Ur (location 32, (133, 44)). The quest's bytes after it: 01 07 01 01 01 01 00 00 00 00.
+  `questebonpalace` (by edits before the door and before the king, his pages answered) matches whole, lockstep too.
+  The fog by night (`+00FF4`) also writes DS:837A FFFFh, which nothing reads (its writers, `+03639` and `+24098`,
+  write FFFFh): changes nothing, not mapped.
+- The automap's seen record (`+03546`'s marks, EMS page 44h at E000:0000) is marked a cell at a time from
+  `mark_seen`'s place; at the level's south edge an offset past 4000h lands in page 45h (E000:4000), which is
+  `+24088`'s packing scratch (`+2425E` packs 1000h bytes there before AUTOMAP is written), always written before it
+  is read: changes nothing, and the port skips it (`automap::PACKED_END`).
+- The eighth favour's dungeon, Black Gate (39950681.mif, two levels of 120 × 120): bgate1.inf, its start (12, 3),
+  its way out (texture 1Ch) at (12, 2), its way down (1Bh) at (84, 60); bgate2.inf, its ways up (18h) at (84, 60)
+  and (91, 117), the riddle (TRIG text 0 at (84, 62), `^255 0`, the answer "rain" or "the rain") before the door
+  (84, 63, lock 255), and the hammer (`*ITEM 13`, HAMMER.IMG, flat 1Eh in the floor's low byte at (91, 117), the
+  cell of the second way up). A key held about a second walks only a few units from standing (6, then 10 a pass):
+  a walk by Up is held 3 s or more. `questblackgate` (out of the palace, the world map to Black Gate, Travel, its
+  screen) and `questblackgatedown` (the way down, the riddle answered: "The door is now unlocked.") match whole,
+  lockstep too.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

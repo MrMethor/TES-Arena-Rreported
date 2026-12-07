@@ -876,8 +876,8 @@ impl Arena {
     /// `+00F05`: the place's weather: DS:0DA8 the climate's row of INFs (0 for climates 1 and 4, 4 for 3 and 5, else
     /// 8), DS:CB66 the latitude, a random word (DS:A836); the weather where the place is (DS:0A5A's) as the fog (by
     /// it, the moons' phase or the word) and DS:BB09 (a desert's snow rain), the dark colours 70h; with BB09's 81h a
-    /// roll for the thunder (`player_state` | 1); with fog by night more (DS:837A), and the dark colours 64h (FOG.LGT
-    /// read: the presentation's); the palette (`+07534`, `+09B56`).
+    /// roll for the thunder (`player_state` | 1); with fog by night both fogs | 2 (and DS:837A, which nothing reads), and
+    /// the dark colours 64h (FOG.LGT read: the presentation's); the palette (`+07534`, `+09B56`).
     pub(crate) fn place_weather(&mut self) {
         let climate = self.location.climate;
         self.town.climate_row = match climate {
@@ -915,8 +915,8 @@ impl Arena {
             self.player.state |= 1;
         }
         if fog != 0 {
+            // +00FF4: by night DS:837A FFFFh too, which nothing reads (its writers, +03639 and +24098, write FFFFh).
             if self.clock.day_cycle & 8 != 0 {
-                unported("the fog by night (DS:837A FFFFh)");
                 self.town.fog |= 2;
                 self.town.fog2 |= 2;
             }

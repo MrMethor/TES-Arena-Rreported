@@ -24,6 +24,8 @@ const KEY_ESC: usize = 1;
 pub const SEEN: usize = 0x4000;
 /// Where the wilderness's grid is in the page frame as the seen record's context maps it (page 47h's 3000h: F000h).
 const GRID_IN_FRAME: usize = 0xF000;
+/// The end of the page frame's second page under the seen record's context (45h: `+24088`'s packing scratch).
+const PACKED_END: usize = 0x8000;
 /// `seen_marks` (DS:6674): the 9 x 9 cells around the view's and how well each is seen from it, by row.
 const MARKS: u32 = 0x42074;
 
@@ -187,9 +189,13 @@ impl Arena {
                 }
                 // Past the record (the offset wrapped at the map's first rows): the page frame's last 4 KB are the
                 // wilderness's grid (page 47h's F000h), which the wilderness makes again before it reads it
-                // (changes nothing); the frame's other pages are not modelled.
+                // (changes nothing). Past its end at the map's last rows (up to 4207h): the frame's second page
+                // (45h), where `+24088` packs the record (`+2425E`, 1000h bytes from E000:4000) before it writes
+                // them to the AUTOMAP file, nothing reading it before (changes nothing): left out.
                 let seen = if at >= GRID_IN_FRAME {
                     self.wild.grid.get_mut(at - GRID_IN_FRAME)
+                } else if (SEEN..PACKED_END).contains(&at) {
+                    continue;
                 } else {
                     self.automap_seen.get_mut(at)
                 };

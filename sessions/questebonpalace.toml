@@ -1,0 +1,67 @@
+inputs = "questebonpalace.inputs"
+seconds = 2714.0
+
+[from]
+session = "questebonheart"
+tick = 46
+cycle = 21478080448
+
+[trace]
+hash = "d2a8fd542e764500522f4137e97e90c4c2d3cd4aaf6476c7af934a1dd4adb0ab"
+run = "3eac2449e941761f563ddb3429720ac32270521abe6c7d196c8e750efb39ae6d"
+ticks = 53
+clockwork = "0.1.0"
+memory = "002eb499a18c66954d109f497d92e108d90ddd639499437b2d1952776f1d893c"
+identity = "d2a987b6d7c1d744c298a441cba8849de5fea9c9c9d4cc3e1b3e062353d09fd9"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the palace's door on the south wall (8, 127), at (8, 126)"
+
+[edit.value]
+x = 1088
+y = 16192
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the palace's door on the south wall (8, 127), at (8, 126)"
+
+[edit.value]
+x = 1088
+y = 16192
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door, +y"
+value = 0
+
+[[edit]]
+tick = 23
+at = "player_position"
+note = "a scenario: two cells from the king's flat (8000h) at (23, 20)"
+
+[edit.value]
+x = 3008
+y = 2880
+z = 60
+
+[[edit]]
+tick = 23
+at = "moved_position"
+note = "a scenario: two cells from the king's flat (8000h) at (23, 20)"
+
+[edit.value]
+x = 3008
+y = 2880
+z = 60
+
+[[edit]]
+tick = 23
+at = "player_angle"
+note = "a scenario: facing the king, -y"
+value = 256

@@ -1,0 +1,17 @@
+# From questebonpalace's end (King Casik's favour taken, Black Gate marked), by edits at the palace's door out
+# (23, 40), facing it: a click on it goes out into Ebonheart; Shift M, the world map; Morrowind's region (235, 80);
+# Black Gate (196, 143), the eighth favour's dungeon (location 33), clicked, its days' box answered; Travel: the
+# favour's dungeon's screen (+29612) until a click in its button; then the dungeon entered. Roadmap phase 10.
+2716000:{mouse 320 70 0}
+2716500:{click 320 70}
+2726000:{keydown lshift}
+2726100:{keydown m}
+2726400:{keyup m}
+2726500:{keyup lshift}
+2729000:{click 470 80}
+2733000:{mouse 392 143 0}
+2734000:{click 392 143}
+2737000:{click 206 120}
+2740000:{click 124 181}
+2745000:{mouse 580 189 0}
+2746000:{click 580 189}

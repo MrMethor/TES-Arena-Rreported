@@ -1,0 +1,41 @@
+inputs = "questblackgate.inputs"
+seconds = 2752.0
+
+[from]
+session = "questebonpalace"
+tick = 53
+cycle = 21708176999
+
+[trace]
+hash = "5154e7fe0bf2e6191cc45f27ad14c1b32c162fbd36c1d0dee12fe69e4e3599e7"
+run = "f228842b06e2cd8171ed7aad5a3425c17d59bdd10d75441e8c9c8841afc2c016"
+ticks = 59
+clockwork = "0.1.0"
+memory = "78bae637df0dbd1f24860f50838d9a768d7de9bdbf2d57497754bee8b2611fe3"
+identity = "daccf8259dcd7d34b676396824d481ad2a36830eac2ccd0aa13dc381dc9b64b1"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at the palace's door out (23, 40), as entered"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at the palace's door out (23, 40), as entered"
+
+[edit.value]
+x = 3008
+y = 5056
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the palace's door out, +y"
+value = 0
