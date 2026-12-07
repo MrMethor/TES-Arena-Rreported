@@ -94,6 +94,7 @@ impl Arena {
         let r = f(&mut Waking {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
+            missile_hit: &mut self.missile_hit,
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             player: &mut self.player,
             counts: &mut self.counts,

@@ -1,0 +1,20 @@
+# From questdagoth's end (Dagoth-Ur's first level, dagoth1.inf, at (3, 4)), by edits before its way down (texture
+# 1Bh) at (92, 50), from (92, 49) facing it (+y): Up held walks into it (LEVL 1, dagoth2.inf, arriving at (92, 49));
+# by edits before the second level's way down (92, 12), from (92, 13) facing it (-y): Up held walks into it (LEVL 2,
+# dagoth3.inf, *CEILING 225: the lake of fire, arriving at (92, 13)); by edits on the lake's island at (49, 45),
+# facing the pyramid in its middle (+y): the mouse into the view (on the bar below it the jump isn't read), Up held,
+# Shift and J: the acrobat's jump (class C9h: each entry twice) onto its first ring (2001h, 62 up), over the second
+# (0B01h) and the third (4001h, around the four doors of lock 254), into its room's dry chasm (EC00h) around the
+# piece's cell (50, 50); a fire daemon's missile bursts at the west door (48, 50) as the player falls past it, and
+# strikes nobody (`missile_hit` FFFFh from the creatures' steps). Roadmap phase 10.
+2896000:{keydown up}
+2898000:{keyup up}
+2899000:{keydown up}
+2901000:{keyup up}
+2902500:{mouse 320 70 0}
+2903000:{keydown up}
+2903500:{keydown lshift}
+2903600:{keydown j}
+2904400:{keyup j}
+2904500:{keyup lshift}
+2908000:{keyup up}

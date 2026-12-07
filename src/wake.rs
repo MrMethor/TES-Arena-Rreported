@@ -47,6 +47,8 @@ pub struct Waking<'a> {
     pub carried: &'a mut Vec<u8>,
     /// The party's portraits (DS:0FD4, nine; FFh none), which a person's portrait isn't drawn among (`+15169`).
     pub party: [u8; 9],
+    /// `missile_hit` (DS:7A44), which a free cell's actor test (`+28CE7`) writes.
+    pub missile_hit: &'a mut u16,
     pub creature_table: &'a [u8],
     /// The light tables' colours a blended creature's placing filled (`+25DCE`: DS:0F74, 0F75), for the view.
     pub blend: &'a mut Option<(u8, u8)>,
@@ -655,7 +657,8 @@ impl Waking<'_> {
                 let y = (((self.random.word() as i16) >> shift) as u16).wrapping_add(vy);
                 let (x, y) = ((x & 0xFF80) + 0x40, (y & 0xFF80) + 0x40);
                 let key = (y >> 7 << 8) | ((x >> 7) as u8).wrapping_add((x >> 7) as u8) as u16;
-                if key == self.player.cell || self.actor_cells.iter().take(23).any(|&c| c == key) {
+                // +01B5D: `+28CE7`.
+                if key == self.player.cell || crate::missiles::actor_in_cell(self.actor_cells, key, self.missile_hit) {
                     continue;
                 }
                 let at = usize::from(key >> 1);

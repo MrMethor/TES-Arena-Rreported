@@ -190,7 +190,8 @@ impl Walker<'_> {
                 self.spell_refused();
                 return true;
             };
-            if self.actor_cells.iter().take(23).any(|&c| c == cell)
+            // +28AD4: `+28CE7`.
+            if crate::missiles::actor_in_cell(self.actor_cells, cell, self.missile_hit)
                 || self.map[usize::from(cell >> 1)] != 0
                 || self.floor_cells[usize::from(cell >> 1)] >= self.level.floor_limit
             {

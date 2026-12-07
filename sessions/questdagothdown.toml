@@ -1,0 +1,94 @@
+description = "Dagoth-Ur's ways down to its third level, the lake of fire, and the acrobat's jump over the pyramid's rings into its room (roadmap phase 10)"
+inputs = "questdagothdown.inputs"
+seconds = 2916.0
+
+[from]
+session = "questdagoth"
+tick = 52
+cycle = 23149684133
+
+[trace]
+hash = "ed66572f7924127a413682d11252a8c4915d9312f646c9541f9b34fa29f8c291"
+run = "c33803eec5a1dbf30dbdc4f497a8d9b1a41189c117ed1698bcdd28619e945998"
+ticks = 77
+clockwork = "0.1.0"
+memory = "dfd717719dd14175ca5a44c1340a3cc7d49196420f586a90196f769db014ad47"
+identity = "06df844a0d70f8853ff31ba4f561f31d7a5d138737551322c132eb3df7bad272"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (92, 50), at (92, 49)"
+
+[edit.value]
+x = 11840
+y = 6336
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (92, 50), at (92, 49)"
+
+[edit.value]
+x = 11840
+y = 6336
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down, +y"
+value = 0
+
+[[edit]]
+tick = 16
+at = "player_position"
+note = "a scenario: before the second level's way down (92, 12), at (92, 13)"
+
+[edit.value]
+x = 11840
+y = 1728
+z = 60
+
+[[edit]]
+tick = 16
+at = "moved_position"
+note = "a scenario: before the second level's way down (92, 12), at (92, 13)"
+
+[edit.value]
+x = 11840
+y = 1728
+z = 60
+
+[[edit]]
+tick = 16
+at = "player_angle"
+note = "a scenario: facing the way down, -y"
+value = 256
+
+[[edit]]
+tick = 26
+at = "player_position"
+note = "a scenario: on the lake of fire's island, before the pyramid's first ring (49, 46), at (49, 45)"
+
+[edit.value]
+x = 6336
+y = 5824
+z = 60
+
+[[edit]]
+tick = 26
+at = "moved_position"
+note = "a scenario: on the lake of fire's island, before the pyramid's first ring (49, 46), at (49, 45)"
+
+[edit.value]
+x = 6336
+y = 5824
+z = 60
+
+[[edit]]
+tick = 26
+at = "player_angle"
+note = "a scenario: facing the pyramid, +y"
+value = 0

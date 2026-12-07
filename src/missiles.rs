@@ -355,6 +355,16 @@ fn cell_of(x: u16, y: u16) -> u16 {
     (y >> 7 << 8) | (x >> 7 << 1)
 }
 
+/// `+28CE7`: whether an actor (of the 23 `actor_cells`) is in the cell `key`; `missile_hit` (DS:7A44) left its index,
+/// or FFFFh. Every call writes it: a creature's step (`+020DC`), a citizen's walk (`+026D1`), a free cell's search
+/// (`+01B5D`), the pit's click (`+28AD4`) and a missile's step (`+2A293`), so a creature's missile stopped at a wall
+/// strikes what the last of them left (quirk `creature_missile_wall_strikes_player`).
+pub(crate) fn actor_in_cell(actor_cells: &[u16], key: u16, missile_hit: &mut u16) -> bool {
+    let hit = actor_cells.iter().take(23).position(|&c| c == key);
+    *missile_hit = hit.map_or(NONE, |h| h as u16);
+    hit.is_some()
+}
+
 impl Arena {
     /// `missiles_step` (+2A131): the sounds it makes come back for the pass's order.
     pub(crate) fn missiles_step(&mut self, listed: &mut Vec<Listing>) -> Vec<(u8, u16)> {
@@ -458,8 +468,7 @@ impl Arena {
             let compared = if rrc_runtime::keeps("creature_missile_cell_lost") { bx } else { cell };
             return compared == self.player.cell;
         }
-        let hit = self.actor_cells.iter().take(23).position(|&c| c == cell);
-        self.missile_hit = hit.map_or(NONE, |h| h as u16);
+        actor_in_cell(&self.actor_cells, cell, &mut self.missile_hit);
         if self.missile_hit != NONE && self.missile_hit >= FIRST_ENEMY {
             return true;
         }

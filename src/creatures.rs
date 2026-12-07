@@ -74,6 +74,8 @@ pub struct Creatures<'a> {
     pub broken: &'a mut Option<usize>,
     /// The spells creatures cast on themselves this pass (their active record, their actor), for `spell_apply` after.
     pub self_casts: &'a mut Vec<(u16, usize)>,
+    /// `missile_hit` (DS:7A44), which every actor test (`+28CE7`) writes.
+    pub missile_hit: &'a mut u16,
     /// The player not walking, as a citizen near stops for it (`+026F5`): no mouse mover (77Eh), no speed or the
     /// left button up; `input_flags` without 10h; the record's flags2 without 1 (DS:05BE).
     pub still: bool,
@@ -501,7 +503,7 @@ impl Creatures<'_> {
 
     /// ACD.EXE+020DC: off the level, the player's cell, water or lava for a creature on the ground (the
     /// floor's cell `floor_limit` or more), or another actor's cell.
-    fn blocked(&self, i: usize, (x, y): (u16, u16)) -> bool {
+    fn blocked(&mut self, i: usize, (x, y): (u16, u16)) -> bool {
         let header = &self.level.header;
         let width = u16::from_le_bytes([header[21], header[22]]) << 7;
         let height = u16::from_le_bytes([header[23], header[24]]) << 7;
@@ -524,7 +526,8 @@ impl Creatures<'_> {
         {
             return true;
         }
-        self.actor_cells.contains(&key)
+        // +02128: `+28CE7`.
+        crate::missiles::actor_in_cell(self.actor_cells, key, self.missile_hit)
     }
 
     /// ACD.EXE+02313: an enemy stays active within 800 of the view, an NPC within 3072.
@@ -1284,7 +1287,8 @@ impl Creatures<'_> {
         if (0x32..0x4F).contains(&(along & 0x7F)) {
             let step = p.u16s(DS + 0x61EE + 2 * quarter, 1)[0];
             let ahead = cell_key(a.x, a.y).wrapping_add(step);
-            if self.actor_cells.iter().take(23).any(|&c| c == ahead) || self.walled(ahead) {
+            // +026D1: `+28CE7`.
+            if crate::missiles::actor_in_cell(self.actor_cells, ahead, self.missile_hit) || self.walled(ahead) {
                 let r = self.random.word();
                 let a = &mut self.actors[i];
                 let turn: u16 = if r & 0x8000 != 0 { 0x80u16.wrapping_neg() } else { 0x80 };

@@ -276,6 +276,12 @@ pub struct Walker<'a> {
     pub horizon: u16,
     /// DS:8BEC: a joystick (`keys.joystick`).
     pub joystick: u8,
+    /// `world_frame_count`, this pass's (a jump's passes).
+    pub frames: u16,
+    /// `missile_hit` (DS:7A44), which the pit's actor test (`+28CE7`) writes.
+    pub missile_hit: &'a mut u16,
+    /// The rows the planes' tables are built to (`table_rows` at the pass's bob), for a jump's build.
+    pub table_rows: i16,
     /// Levitating's bob and whether the player is held from falling.
     pub floor: &'a mut crate::floor::FloorStep,
     pub fall_held: &'a mut u8,
@@ -298,6 +304,11 @@ pub struct Walker<'a> {
 const PICK_TARGET: u16 = 0x7F35;
 /// Levitating's bob: 8 words (DS:7A6E).
 const LEVITATE_BOB: u32 = 0x3BA00 + 0x7A6E;
+/// A jump's rise and fall: 10 words (DS:7A58), the last first.
+const JUMP_TABLE: u32 = 0x3BA00 + 0x7A58;
+/// The Shift keys' scan codes.
+const KEY_SHIFT_LEFT: usize = 0x2A;
+const KEY_SHIFT_RIGHT: usize = 0x36;
 
 impl Walker<'_> {
     /// `+2829A` with `world_flags2` & 1 (Levitate: the command keys set it): the height by the bob's next phase, 8 more
@@ -400,9 +411,8 @@ impl Walker<'_> {
         self.flags.world2 &= 0x7FFF;
         self.flags.world &= !0x100;
         if self.movement.jump != 0 {
-            unported("a jump's rise and fall (ACD.EXE+284DD)");
-            // +28309: on to +28436, which ends past input_frame's check of DS:127C: no tables built.
-            self.level.tables.due = false;
+            // The carry set: on to +283EA, past input_frame's movers.
+            self.jump_pass();
             return;
         }
         self.flags.world2 &= !0x80;
@@ -461,9 +471,9 @@ impl Walker<'_> {
 
     /// `input_frame` at +283C2, past the movers: the joystick's walk (`+2F710`, with DS:8BEC), then J, or both
     /// buttons with the weapon away (`input_flags` 10h), at `+2843B`: none while jumping or held up (`fall_held`),
-    /// from a boat the boat left first (`+284A4`), none slower than 3Ch or over water or lava (a floor cell from
-    /// `floor_limit` under an empty map cell); else the jump (`jump_state` 0Ah, the speed at least 1Eh), which
-    /// isn't ported.
+    /// from a boat the boat left first (`+284A4`), none below the ground (a height under 3Ch) or over water or lava
+    /// (a floor cell from `floor_limit` under an empty map cell); else the jump (`jump_state` 0Ah; with a Shift held
+    /// the speed at least 1Eh), its passes `jump_pass`'s.
     fn jump_start(&mut self, tick: &Tick) {
         if self.joystick != 0 {
             unported("the joystick's walk (ACD.EXE+2F710)");
@@ -480,7 +490,8 @@ impl Walker<'_> {
             unported("a jump from a boat (ACD.EXE+2849A)");
             return;
         }
-        if (self.movement.speed as i16) < 0x3C {
+        // +28451: not below the ground (in a chasm, water or lava).
+        if self.player.position.z < 0x3C {
             return;
         }
         let at = usize::from(self.player.cell >> 1);
@@ -491,7 +502,41 @@ impl Walker<'_> {
                 return;
             }
         }
-        unported("jumping (ACD.EXE+28473)");
+        // +28473: the jump's ten passes; with a Shift held, a walk slower than 1Eh made 1Eh at three quarters' pace.
+        self.movement.jump = 0x0A;
+        let key = |at: &str, k: usize| tick.inputs.at_site(at).u8_at("key_down", k) != 0;
+        if (key("ACD.EXE+28478", KEY_SHIFT_LEFT) || key("ACD.EXE+2847F", KEY_SHIFT_RIGHT))
+            && self.movement.speed < 0x1E
+        {
+            self.movement.speed = 0x1E;
+            self.movement.accel = 0xC0;
+        }
+    }
+
+    /// `+284DD`, a jump's pass (`jump_state` its passes left): `world_flags2` | 8000h, the height raised by the jump
+    /// table's entry (DS:7A58: 10, 8, 6, 4, 2 up, then 2, 4, 6, 8, 10 down) up to the walls' height, DS:127C 0 and
+    /// the planes' tables built at once (`+0DA8A`), a walk at the speed's low byte by the strength over 128, the
+    /// player's way, and `world_flags` | 100h. A pass is counted unless the player is an acrobat (class C9h) or has
+    /// `player_flags` 1000h, and `world_frame_count` is odd: theirs take each entry twice, every other pass.
+    fn jump_pass(&mut self) {
+        self.flags.world2 |= 0x8000;
+        let rise = program().i16s(JUMP_TABLE + 2 * u32::from(self.movement.jump - 1), 1)[0];
+        let top = self.level.wall_height as i16;
+        let z = &mut self.player.position.z;
+        *z = z.wrapping_add(rise);
+        if *z >= top {
+            *z = top;
+        }
+        self.level.tables.due = false;
+        let z = self.player.position.z;
+        self.level.tables.build(self.flags.world, z, self.player.angle, self.level.wall_height, self.table_rows);
+        let strength = u16::from(self.player.record.attributes[0]);
+        self.walk(((self.movement.speed & 0xFF) * strength) >> 7, self.player.angle);
+        self.flags.world |= 0x100;
+        let held = (self.player.flags & 0x1000 != 0 || self.player.record.class == 0xC9) && self.frames & 1 != 0;
+        if !held {
+            self.movement.jump -= 1;
+        }
     }
 
     /// `key_movement` (ACD.EXE+286D3): an arrow key runs a mover as if the mouse were at its zone's

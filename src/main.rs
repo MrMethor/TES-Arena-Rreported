@@ -1238,6 +1238,7 @@ impl Arena {
             interface_stale: &mut self.interface.stale,
             broken: &mut self.broken_item,
             self_casts: &mut self.self_casts,
+            missile_hit: &mut self.missile_hit,
             still,
             wild_peopled,
         }
@@ -1681,6 +1682,7 @@ impl Arena {
             wake::Waking {
                 actors: &mut self.actors,
                 actor_cells: &mut self.actor_cells,
+                missile_hit: &mut self.missile_hit,
                 creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
                 player: &mut self.player,
                 counts: &mut self.counts,
@@ -2254,6 +2256,7 @@ impl Arena {
         paused: &'a mut Option<movement::Paused>,
     ) -> Walker<'a> {
         let horizon = projection(&self.level).horizon as u16;
+        let table_rows = self.level.table_rows(self.steps.bob);
         Walker {
             movement: &mut self.movement,
             weapon: &mut self.weapon,
@@ -2273,6 +2276,9 @@ impl Arena {
             sight_liquid: self.sight.liquid,
             horizon,
             joystick: self.keys.joystick,
+            frames: self.clock.frames,
+            missile_hit: &mut self.missile_hit,
+            table_rows,
             floor: &mut self.floor_state,
             fall_held: &mut self.fall_held,
             pending_cast: &mut self.pending_cast,
