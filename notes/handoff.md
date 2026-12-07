@@ -17,25 +17,25 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-07, the cloud): read this first
 
-- **Where it stands:** `master` pushed to origin (private). 273 sessions in scope. The census of 295a548 (272
+- **Where it stands:** `master` pushed to origin (private). 274 sessions in scope. The census of 295a548 (272
   sessions, on a copy) left 0 items: every session matches in every mapped field, frame, picture between ticks, sound
   and saved file. The register (`rrc quirk`) at 131, 48 of their switches not shown by a session yet. Stage 4 (Logic)
   of 0 to 7; `rrc check` clean, no suspect left to judge.
-- **The next census** is due now: the commit after 295a548 changed `floor_step` (quirk `flat_cell_keeps_floor_target`'s switch) and the view's
-  walks (`view_flat_look` carried from the floor's walk to the walls'), which every session runs: `rrc work --run --at
-  HEAD` in the background, its `work`, `new` and `check` lines read when it ends.
+- **The censuses:** the one of f941a5b (`floor_step`, quirk `flat_cell_keeps_floor_target`'s switch, and the view's
+  walks' `view_flat_look`, which every session runs) was running on a copy at this writing; the commit after it
+  stops `input_frame` at the stairs to change the level inside it (`Paused`, `notes/systems.md`, the stairs), which
+  every session with stairs runs: a census of HEAD (`rrc work --run --at HEAD` in the background) after that one,
+  its `work`, `new` and `check` lines read when it ends.
 - **The main quest:** pieces 1 to 8 taken (the quest's bytes DS:0F76..0F7F 00 08 00 00 00 00 00 00 00 00 after the
   eighth). `questdagoth` (out of Ebonheart's palace, the world map to Dagoth-Ur), `questdagothdown` (its ways down, the
-  lake of fire, the acrobat's jump into the pyramid's room: the jump ported, `+2843B`, `+284DD`) and
-  `questdagothpiece` (out of the room's chasm, the piece taken, the riddle answered "e", its four doors opening) match
-  whole, lockstep too (`notes/systems.md`, Dagoth-Ur). `questdagothpiece` ends on the piece's cell (50, 50) at x
-  6430 facing +x, the doors of lock 254 open.
+  lake of fire, the acrobat's jump into the pyramid's room: the jump ported, `+2843B`, `+284DD`), `questdagothpiece`
+  (out of the room's chasm, the piece taken, the riddle answered "e", its four doors opening) and `questdagothout`
+  (edits put the player before each way up: both stairs and the way out, to the world map at tick 63) match whole,
+  lockstep too (`notes/systems.md`, Dagoth-Ur).
 - **Next, in order**, each a session from the last one's end: compared whole (`--transplant 1`) and in lockstep,
   `rrc suspects`, notes, the session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
-  1. Out of Dagoth-Ur: down into the chasm, out by a door of lock 254 (each 2 cells from the middle), over the rings
-     and the lake (the jump; on lava levels a pass is about 440 ms, so a key is held longer than one), its ways up
-     at (92, 13) on the third level and (92, 49) on the second, then the world map. What comes after the eighth piece
-     (a vision at a rest's end, as the earlier pieces') is the roadmap's phase 10.
+  1. After Dagoth-Ur, the world map (from `questdagothout`'s end): a journey to a town, and a rest there for the
+     vision after the eighth piece (as the earlier pieces': `questvision8`'s way), which names the last dungeon.
   2. The quest's end is not at Dagoth-Ur: `+248E6` goes to `+24927` only for a quest item picked with the pieces
      already 8 (the last dungeon's), which counts them to 9, calls `+1F2C6` (the ending: three cinematics by
      `+1ED99`, texts 57Ch, 57Dh, 57Fh, then an image and text 579h, `+1F466`), sets `world_flags` | 80h and clears

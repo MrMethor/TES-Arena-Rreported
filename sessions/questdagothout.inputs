@@ -1,0 +1,13 @@
+# From questdagothpiece's end (Dagoth-Ur's third level, the piece's cell (50, 50), the doors of lock 254 open), by
+# edits before the third level's way up (texture 1Ch) at (92, 12), from (92, 13) facing it (-y): the mouse in the
+# forward zone, Up held walks into it (LEVL 1, dagoth2.inf, arriving at (92, 13)); by edits before the second
+# level's way up (92, 50), from (92, 49) facing it (+y): Up held walks into it (LEVL 0, dagoth1.inf, arriving at
+# (92, 48)); by edits before the first level's way out (2, 4), from (3, 4) facing it (-x): Up held walks into it,
+# and the quest dungeon left opens the world map (`region_wait`). Roadmap phase 10.
+2936000:{mouse 320 20 0}
+2936500:{keydown up}
+2940000:{keyup up}
+2942500:{keydown up}
+2946000:{keyup up}
+2948500:{keydown up}
+2951000:{keyup up}

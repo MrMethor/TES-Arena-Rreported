@@ -2244,7 +2244,7 @@ impl Arena {
                 });
                 return;
             }
-            if self.walk_resumed(paused, tick, &mut played, (&drawn_map, &drawn_floor)) {
+            if self.walk_resumed(paused, false, tick, &mut played, (&drawn_map, &drawn_floor)) {
                 return;
             }
         }
@@ -2294,13 +2294,14 @@ impl Arena {
         }
     }
 
-    /// `input_frame`'s rest after the screen its step's exit opened.
-    /// Its steps go on, and one into an exit wall again (the walk's momentum, `+0F8DD`'s loop) leaves again: its task,
-    /// `moved_position` the step's place, and a screen it opens (the world map) waited in once more. True when the pass
-    /// waits in a screen again.
+    /// `input_frame`'s rest after the screen its step's exit opened (`screen`), or after the level's change its stairs
+    /// made. Its steps go on, and one into an exit wall again (the walk's momentum, `+0F8DD`'s loop) leaves again: its
+    /// task, `moved_position` the step's place, and a screen it opens (the world map) waited in once more. True when
+    /// the pass waits in a screen again.
     fn walk_resumed(
         &mut self,
         paused: movement::Paused,
+        screen: bool,
         tick: &Tick,
         played: &mut Vec<(u8, u16)>,
         (drawn_map, drawn_floor): (&Option<Vec<u16>>, &Option<Vec<u16>>),
@@ -2314,7 +2315,7 @@ impl Arena {
             walker.stepped
         };
         // Its zones' pointer on the bar, among what the pass draws: a journey's arrival draws on after it.
-        if self.mouse.bar == 1 {
+        if screen && self.mouse.bar == 1 {
             self.drawn.push(drawn::Drawn::BarPointer(self.mouse.bar_at.0, self.mouse.bar_at.1));
         }
         let Some(again) = again else {
@@ -2344,7 +2345,7 @@ impl Arena {
             });
             return true;
         }
-        self.walk_resumed(again, tick, played, (drawn_map, drawn_floor))
+        self.walk_resumed(again, false, tick, played, (drawn_map, drawn_floor))
     }
 
     /// The world's pass after `input_frame`'s movement: an exit wall's work (`wall_hit`, in the movement), then its end
@@ -2822,7 +2823,7 @@ impl Arena {
                 }
                 let mut played = Vec::new();
                 if let Some(paused) = rest.paused
-                    && self.walk_resumed(paused, tick, &mut played, (&rest.map, &rest.floor))
+                    && self.walk_resumed(paused, true, tick, &mut played, (&rest.map, &rest.floor))
                 {
                     return;
                 }

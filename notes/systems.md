@@ -653,7 +653,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The stairs (wall_hit +0F76F): DS:CD6E's task (`+051B8`: the fog cleared, the texts kept), the level less or more one
   (down past the last, or up past the first: DS:CD4E's task, the leaving), `+0EBB5` (a made one's `+02957`, a MIF's
   LEVL and `+00B0B`), `level_changed`, the view turned round. Left (`+00E35`): back to the wilderness with 80h
-  (`world_flags2` | 2000h, DS:0FCE 0), else the place's kind.
+  (`world_flags2` | 2000h, DS:0FCE 0), else the place's kind. All of it runs inside the step's walk (`key_movement`
+  or a mover, `walk` → `test_position` → `wall_hit`), so `input_frame` goes on after it: `+00B0B` and `+044DC` set
+  `walk_accel` 0 and the buttons are let go, so its mouse movers that come after (`+28389`) leave `walk_speed` 0
+  even with the mouse in a mover's zone (`questdagothout` tick 18, the Up key with the mouse in the forward zone).
+  The port stops `input_frame` there (`Paused`, as for the world map a dungeon's way out opens), changes the level
+  and runs the rest.
 
 ## Services (2026-11-20; roadmap phase 5, survey)
 
@@ -1493,6 +1498,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   itself, which the view (14 behind) doesn't draw. Taking the piece first (its word 0) ends it.
   Matches whole, lockstep too. The view's walks keep one `view_flat_look` (DS:D7EC): under the floor, the floor's
   walk draws the walls and the flats (`Walk::floor`), and the walls' walk goes on from the last animated flat it drew.
+  `questdagothout` (from `questdagothpiece` tick 52, edits putting the player before each way up) goes up both
+  stairs with the Up key, the mouse in the forward zone (320, 20), and out by the first level's way out (2, 4) to the
+  world map (tick 63). Matches whole, lockstep too.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

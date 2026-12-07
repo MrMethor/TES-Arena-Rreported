@@ -238,7 +238,8 @@ pub fn sines() -> &'static [i16] {
 }
 
 /// Where `input_frame` stopped as a step's exit wall opened a screen (`wall_hit`'s leaving task: a dungeon's way out
-/// opens the world map, `+04563`): the rest of it runs as the screen closes (`Walker::resume`).
+/// opens the world map, `+04563`) or changed the level (the stairs: the level read inside the walk, `+0EBB5`): the
+/// rest of it runs as the screen closes, or after the level's change (`Walker::resume`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Paused {
     /// In `key_movement`, after the forward or back key's step: the mouse's y to put back, the key's mover, the
@@ -340,15 +341,17 @@ impl Walker<'_> {
         }
     }
 
-    /// Whether the step's exit wall opens a screen in `wall_hit` (`+04537`'s `+04563`): the way out of a dungeon
-    /// the world map leads from (the leaving task a dungeon's, not a building's, nor the start's or the
-    /// wilderness's), up from the first level or down past the last.
+    /// Whether the step's exit wall stops `input_frame` for its work: the stairs up or down (`+0F7A6`, `+0F83A`: the
+    /// level read in `wall_hit`, its `walk_accel` 0 and the buttons let go before `input_frame`'s movers), or a screen
+    /// opened in `wall_hit` (`+04537`'s `+04563`): the way out of a dungeon the world map leads from (the leaving task
+    /// a dungeon's, not a building's, nor the start's or the wilderness's), up from the first level or down past the
+    /// last.
     fn exit_pauses(&self) -> bool {
+        let past = || u16::from(self.level.number.wrapping_add(1)) >= crate::header_word(self.level, 19);
         let leaving = match *self.exit {
-            Some(crate::places::Exit::Leave) => true,
-            Some(crate::places::Exit::Down) => {
-                u16::from(self.level.number.wrapping_add(1)) >= crate::header_word(self.level, 19)
-            }
+            Some(crate::places::Exit::Up) => return true,
+            Some(crate::places::Exit::Down) if !past() => return true,
+            Some(crate::places::Exit::Leave | crate::places::Exit::Down) => true,
             _ => false,
         };
         leaving

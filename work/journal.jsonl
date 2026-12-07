@@ -9727,3 +9727,112 @@
 {"t":1796685776,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 295a548 started 1796683480"}
 {"t":1796685789,"cmd":"suspects","args":["questdagothpiece"],"ok":true}
 {"t":1796685811,"cmd":"suspects","args":["questdagothpiece","--lines","200"],"ok":true}
+{"t":1796685907,"cmd":"session","args":["add","questdagothout","--from","questdagothpiece","--tick","52","--seconds","2950","--inputs","sessions/questdagothout.inputs","--description","Out of Dagoth-Ur by its ways up to the world map, the eighth piece carried (roadmap phase 10)"],"ok":true}
+{"t":1796685907,"cmd":"session","args":["edit","questdagothout","2","player_position","{\"x\": 11840, \"z\": 60, \"y\": 1728}","--note","a scenario: before the third level's way up (92, 12), at (92, 13)"],"ok":true}
+{"t":1796685907,"cmd":"session","args":["edit","questdagothout","2","moved_position","{\"x\": 11840, \"z\": 60, \"y\": 1728}","--note","a scenario: before the third level's way up (92, 12), at (92, 13)"],"ok":true}
+{"t":1796685907,"cmd":"session","args":["edit","questdagothout","2","player_angle","256","--note","a scenario: facing the way up (-y)"],"ok":true}
+{"t":1796685921,"cmd":"record","args":["questdagothout"],"ok":true}
+{"t":1796685921,"cmd":"trace","args":["questdagothout","--lines","0"],"ok":true}
+{"t":1796685924,"cmd":"trace","args":["questdagothout","--tick","5","--lines","0"],"ok":true}
+{"t":1796685924,"cmd":"peek","args":["questdagothout","--tick","5","player_position"],"ok":true}
+{"t":1796685924,"cmd":"trace","args":["questdagothout","--tick","15","--lines","0"],"ok":true}
+{"t":1796685925,"cmd":"peek","args":["questdagothout","--tick","15","player_position"],"ok":true}
+{"t":1796685925,"cmd":"trace","args":["questdagothout","--tick","25","--lines","0"],"ok":true}
+{"t":1796685926,"cmd":"peek","args":["questdagothout","--tick","25","player_position"],"ok":true}
+{"t":1796685926,"cmd":"trace","args":["questdagothout","--tick","35","--lines","0"],"ok":true}
+{"t":1796685927,"cmd":"peek","args":["questdagothout","--tick","35","player_position"],"ok":true}
+{"t":1796685927,"cmd":"trace","args":["questdagothout","--tick","45","--lines","0"],"ok":true}
+{"t":1796685929,"cmd":"peek","args":["questdagothout","--tick","45","player_position"],"ok":true}
+{"t":1796685929,"cmd":"trace","args":["questdagothout","--tick","61","--lines","0"],"ok":true}
+{"t":1796685932,"cmd":"peek","args":["questdagothout","--tick","61","player_position"],"ok":true}
+{"t":1796685936,"cmd":"peek","args":["questdagothout","--tick","61","level_map_segment"],"ok":true}
+{"t":1796685945,"cmd":"peek","args":["questdagothout","--tick","61","@73DF:0000","--len","32768"],"ok":true}
+{"t":1796685946,"cmd":"peek","args":["questdagothout","--tick","5","level_map_segment"],"ok":true}
+{"t":1796685951,"cmd":"trace","args":["questdagothout","--tick","20","--lines","0"],"ok":true}
+{"t":1796685951,"cmd":"trace","args":["questdagothout","--tick","22","--lines","0"],"ok":true}
+{"t":1796685951,"cmd":"trace","args":["questdagothout","--tick","24","--lines","0"],"ok":true}
+{"t":1796685951,"cmd":"trace","args":["questdagothout","--tick","25","--lines","0"],"ok":true}
+{"t":1796685951,"cmd":"trace","args":["questdagothout","--tick","30","--lines","0"],"ok":true}
+{"t":1796685951,"cmd":"trace","args":["questdagothout","--tick","61","--lines","0"],"ok":true}
+{"t":1796685953,"cmd":"trace","args":["questdagothout","--tick","20","--lines","0"],"ok":true}
+{"t":1796685953,"cmd":"trace","args":["questdagothout","--tick","22","--lines","0"],"ok":true}
+{"t":1796685953,"cmd":"trace","args":["questdagothout","--tick","24","--lines","0"],"ok":true}
+{"t":1796685953,"cmd":"trace","args":["questdagothout","--tick","25","--lines","0"],"ok":true}
+{"t":1796685953,"cmd":"trace","args":["questdagothout","--tick","30","--lines","0"],"ok":true}
+{"t":1796685953,"cmd":"trace","args":["questdagothout","--tick","61","--lines","0"],"ok":true}
+{"t":1796685959,"cmd":"session","args":["edit","questdagothout","30","player_position","{\"x\": 11840, \"z\": 60, \"y\": 6336}","--note","a scenario: before the second level's way up (92, 50), at (92, 49)"],"ok":true}
+{"t":1796685959,"cmd":"session","args":["edit","questdagothout","30","moved_position","{\"x\": 11840, \"z\": 60, \"y\": 6336}","--note","a scenario: before the second level's way up (92, 50), at (92, 49)"],"ok":true}
+{"t":1796685959,"cmd":"session","args":["edit","questdagothout","30","player_angle","0","--note","a scenario: facing the way up (+y)"],"ok":true}
+{"t":1796685969,"cmd":"record","args":["questdagothout"],"ok":true}
+{"t":1796685969,"cmd":"trace","args":["questdagothout","--tick","31","--lines","0"],"ok":true}
+{"t":1796685970,"cmd":"peek","args":["questdagothout","--tick","31","player_position"],"ok":true}
+{"t":1796685970,"cmd":"trace","args":["questdagothout","--tick","40","--lines","0"],"ok":true}
+{"t":1796685972,"cmd":"peek","args":["questdagothout","--tick","40","player_position"],"ok":true}
+{"t":1796685972,"cmd":"trace","args":["questdagothout","--tick","45","--lines","0"],"ok":true}
+{"t":1796685974,"cmd":"peek","args":["questdagothout","--tick","45","player_position"],"ok":true}
+{"t":1796685974,"cmd":"trace","args":["questdagothout","--tick","50","--lines","0"],"ok":true}
+{"t":1796685976,"cmd":"peek","args":["questdagothout","--tick","50","player_position"],"ok":true}
+{"t":1796685976,"cmd":"trace","args":["questdagothout","--tick","55","--lines","0"],"ok":true}
+{"t":1796685978,"cmd":"peek","args":["questdagothout","--tick","55","player_position"],"ok":true}
+{"t":1796685978,"cmd":"trace","args":["questdagothout","--tick","60","--lines","0"],"ok":true}
+{"t":1796685980,"cmd":"peek","args":["questdagothout","--tick","60","player_position"],"ok":true}
+{"t":1796685980,"cmd":"trace","args":["questdagothout","--tick","70","--lines","0"],"ok":true}
+{"t":1796685981,"cmd":"peek","args":["questdagothout","--tick","70","player_position"],"ok":true}
+{"t":1796685988,"cmd":"peek","args":["questdagothout","--tick","70","level_map_segment"],"ok":true}
+{"t":1796685988,"cmd":"peek","args":["questdagothout","--tick","70","@73DF:0000","--len","32768"],"ok":true}
+{"t":1796685995,"cmd":"session","args":["edit","questdagothout","55","player_position","{\"x\": 448, \"z\": 60, \"y\": 576}","--note","a scenario: before the first level's way out (2, 4), at (3, 4)"],"ok":true}
+{"t":1796685995,"cmd":"session","args":["edit","questdagothout","55","moved_position","{\"x\": 448, \"z\": 60, \"y\": 576}","--note","a scenario: before the first level's way out (2, 4), at (3, 4)"],"ok":true}
+{"t":1796685995,"cmd":"session","args":["edit","questdagothout","55","player_angle","384","--note","a scenario: facing the way out (-x)"],"ok":true}
+{"t":1796686005,"cmd":"record","args":["questdagothout"],"ok":true}
+{"t":1796686005,"cmd":"trace","args":["questdagothout","--lines","0"],"ok":true}
+{"t":1796686005,"cmd":"trace","args":["questdagothout","--tick","56","--lines","0"],"ok":true}
+{"t":1796686007,"cmd":"peek","args":["questdagothout","--tick","56","player_position"],"ok":true}
+{"t":1796686007,"cmd":"trace","args":["questdagothout","--tick","60","--lines","0"],"ok":true}
+{"t":1796686010,"cmd":"peek","args":["questdagothout","--tick","60","player_position"],"ok":true}
+{"t":1796686010,"cmd":"trace","args":["questdagothout","--tick","65","--lines","0"],"ok":false}
+{"t":1796686013,"cmd":"peek","args":["questdagothout","--tick","65","player_position"],"ok":false}
+{"t":1796686013,"cmd":"trace","args":["questdagothout","--tick","70","--lines","0"],"ok":false}
+{"t":1796686016,"cmd":"peek","args":["questdagothout","--tick","70","player_position"],"ok":false}
+{"t":1796686016,"cmd":"trace","args":["questdagothout","--tick","75","--lines","0"],"ok":false}
+{"t":1796686019,"cmd":"peek","args":["questdagothout","--tick","75","player_position"],"ok":false}
+{"t":1796686019,"cmd":"trace","args":["questdagothout","--tick","80","--lines","0"],"ok":false}
+{"t":1796686022,"cmd":"peek","args":["questdagothout","--tick","80","player_position"],"ok":false}
+{"t":1796686025,"cmd":"trace","args":["questdagothout","--tick","61","--lines","0"],"ok":true}
+{"t":1796686025,"cmd":"trace","args":["questdagothout","--tick","62","--lines","0"],"ok":true}
+{"t":1796686025,"cmd":"trace","args":["questdagothout","--tick","63","--lines","0"],"ok":true}
+{"t":1796686025,"cmd":"frame","args":["questdagothout","--tick","63","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/do-63.png"],"ok":true}
+{"t":1796686120,"cmd":"compare","args":["questdagothout","--transplant","1","--notes"],"ok":false,"session":"questdagothout","end":"tick 18: movement.speed","sourced":3}
+{"t":1796686167,"cmd":"compare","args":["questdagothout","--transplant","1"],"ok":false,"session":"questdagothout","end":"tick 18: movement.speed","sourced":3}
+{"t":1796686170,"cmd":"show","args":["ACD.EXE+28390","--asm"],"ok":true}
+{"t":1796686172,"cmd":"show","args":["ACD.EXE+28360","--asm"],"ok":true}
+{"t":1796686183,"cmd":"peek","args":["questdagothout","--tick","16","walk_accel"],"ok":true}
+{"t":1796686185,"cmd":"peek","args":["questdagothout","--tick","16","walk_speed"],"ok":true}
+{"t":1796686186,"cmd":"peek","args":["questdagothout","--tick","16","mouse_mover"],"ok":true}
+{"t":1796686187,"cmd":"peek","args":["questdagothout","--tick","16","key_mover"],"ok":true}
+{"t":1796686189,"cmd":"peek","args":["questdagothout","--tick","16","move_buttons"],"ok":true}
+{"t":1796686190,"cmd":"peek","args":["questdagothout","--tick","17","walk_accel"],"ok":true}
+{"t":1796686192,"cmd":"peek","args":["questdagothout","--tick","17","walk_speed"],"ok":true}
+{"t":1796686193,"cmd":"peek","args":["questdagothout","--tick","17","mouse_mover"],"ok":true}
+{"t":1796686195,"cmd":"peek","args":["questdagothout","--tick","17","key_mover"],"ok":true}
+{"t":1796686197,"cmd":"peek","args":["questdagothout","--tick","17","move_buttons"],"ok":true}
+{"t":1796686198,"cmd":"peek","args":["questdagothout","--tick","18","walk_accel"],"ok":true}
+{"t":1796686200,"cmd":"peek","args":["questdagothout","--tick","18","walk_speed"],"ok":true}
+{"t":1796686202,"cmd":"peek","args":["questdagothout","--tick","18","mouse_mover"],"ok":true}
+{"t":1796686204,"cmd":"peek","args":["questdagothout","--tick","18","key_mover"],"ok":true}
+{"t":1796686205,"cmd":"peek","args":["questdagothout","--tick","18","move_buttons"],"ok":true}
+{"t":1796686207,"cmd":"peek","args":["questdagothout","--tick","19","walk_accel"],"ok":true}
+{"t":1796686209,"cmd":"peek","args":["questdagothout","--tick","19","walk_speed"],"ok":true}
+{"t":1796686211,"cmd":"peek","args":["questdagothout","--tick","19","mouse_mover"],"ok":true}
+{"t":1796686213,"cmd":"peek","args":["questdagothout","--tick","19","key_mover"],"ok":true}
+{"t":1796686215,"cmd":"peek","args":["questdagothout","--tick","19","move_buttons"],"ok":true}
+{"t":1796686215,"cmd":"trace","args":["questdagothout","--tick","18","--lines","0"],"ok":true}
+{"t":1796686226,"cmd":"watch","args":["questdagothout","walk_accel","--tick","18","--ticks","1"],"ok":true}
+{"t":1796686228,"cmd":"watch","args":["questdagothout","walk_speed","--tick","18","--ticks","1"],"ok":true}
+{"t":1796686562,"cmd":"compare","args":["questdagothout","--transplant","1"],"ok":true,"session":"questdagothout","end":"match"}
+{"t":1796686618,"cmd":"compare","args":["questdagothout","--transplant","1"],"ok":true,"session":"questdagothout","end":"match"}
+{"t":1796686669,"cmd":"compare","args":["questdagothout","--transplant","1","--lockstep"],"ok":true,"session":"questdagothout","end":"census: 0 things differ"}
+{"t":1796686723,"cmd":"compare","args":["questdagothdown","--transplant","1"],"ok":true,"session":"questdagothdown","end":"match"}
+{"t":1796686771,"cmd":"compare","args":["questdagothdown","--transplant","1"],"ok":true,"session":"questdagothdown","end":"match"}
+{"t":1796686814,"cmd":"suspects","args":["questdagothout"],"ok":true}
+{"t":1796686852,"cmd":"suspects","args":["questdagothout","--lines","200"],"ok":true}
+{"t":1796686855,"cmd":"suspects","args":["--help"],"ok":false}

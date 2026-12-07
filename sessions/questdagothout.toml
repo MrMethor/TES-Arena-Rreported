@@ -1,0 +1,94 @@
+description = "Out of Dagoth-Ur by its ways up to the world map, the eighth piece carried (roadmap phase 10)"
+inputs = "questdagothout.inputs"
+seconds = 2960.0
+
+[from]
+session = "questdagothpiece"
+tick = 52
+cycle = 23467363401
+
+[trace]
+hash = "a08fbfeab1ca2a2e0427229dc69d7c3e432a2b0a78794e0f84333413962f2e13"
+run = "334b463a2fd929f577f24daa916ff5603670cb95260a19db9d46a68ac89d5ec3"
+ticks = 63
+clockwork = "0.1.0"
+memory = "a914a711c3e8ee8e460dbed1e85101445bee490dfc4124a71b12279fc37ae792"
+identity = "94821c63d95eff44a688dd9b5d03a9b353913c55b4fb355828b39d759d9dce5a"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the third level's way up (92, 12), at (92, 13)"
+
+[edit.value]
+x = 11840
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the third level's way up (92, 12), at (92, 13)"
+
+[edit.value]
+x = 11840
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way up (-y)"
+value = 256
+
+[[edit]]
+tick = 30
+at = "player_position"
+note = "a scenario: before the second level's way up (92, 50), at (92, 49)"
+
+[edit.value]
+x = 11840
+y = 6336
+z = 60
+
+[[edit]]
+tick = 30
+at = "moved_position"
+note = "a scenario: before the second level's way up (92, 50), at (92, 49)"
+
+[edit.value]
+x = 11840
+y = 6336
+z = 60
+
+[[edit]]
+tick = 30
+at = "player_angle"
+note = "a scenario: facing the way up (+y)"
+value = 0
+
+[[edit]]
+tick = 55
+at = "player_position"
+note = "a scenario: before the first level's way out (2, 4), at (3, 4)"
+
+[edit.value]
+x = 448
+y = 576
+z = 60
+
+[[edit]]
+tick = 55
+at = "moved_position"
+note = "a scenario: before the first level's way out (2, 4), at (3, 4)"
+
+[edit.value]
+x = 448
+y = 576
+z = 60
+
+[[edit]]
+tick = 55
+at = "player_angle"
+note = "a scenario: facing the way out (-x)"
+value = 384
