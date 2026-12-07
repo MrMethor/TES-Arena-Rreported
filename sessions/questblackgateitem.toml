@@ -1,0 +1,42 @@
+description = "Black Gate's hammer taken on its second level (roadmap phase 10)"
+inputs = "questblackgateitem.inputs"
+seconds = 2782.0
+
+[from]
+session = "questblackgatedown"
+tick = 80
+cycle = 22205194420
+
+[trace]
+hash = "031bbf66bad0da5cd0df042d33cc40e57b8b14cb2fecc6c2473b04d538bcdf7f"
+run = "22063e0183e7b932dc93b3a47b41579badec13b1e275dd5a10cab5654b8b265c"
+ticks = 16
+clockwork = "0.1.0"
+memory = "a06c4ed4891485d6ef558ef1f922702dbd3643962a50f988d48a2aab5da02928"
+identity = "68652c2821e3e9db2d3e3a880c398ec6fd0788aaa567bf6dea6d0715d65c373b"
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the hammer, -x"
+value = 384
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: in the free row east of the hammer (91, 117), 200 before it and 44 aside, so that the fists don't hide it"
+
+[edit.value]
+x = 11912
+y = 14996
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: in the free row east of the hammer (91, 117), 200 before it and 44 aside, so that the fists don't hide it"
+
+[edit.value]
+x = 11912
+y = 14996
+z = 60

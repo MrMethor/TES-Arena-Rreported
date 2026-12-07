@@ -1450,6 +1450,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   a walk by Up is held 3 s or more. `questblackgate` (out of the palace, the world map to Black Gate, Travel, its
   screen) and `questblackgatedown` (the way down, the riddle answered: "The door is now unlocked.") match whole,
   lockstep too.
+- The hammer is drawn on top of its cell's raised way-up block: from (93, 117), 200 before it facing -x and 44
+  aside, a small dark sprite at the screen's (175..184, 84..92), the block's front below it. A click at (179, 88)
+  picks it (the view keeps the click 4 to the right and down, (183, 92)); the first click on the view clears the
+  riddle's text, the next picks. Taken by the pile's path (`+19456` with AH 0Fh, as the Vaults of Gemin's tablet):
+  the flat goes from the floor's low byte, its box names the entrance to Dagoth-Ur, and the quest's bytes DS:0F76..
+  0F7F go from 01 07 01 01 01 01 00 00 00 00 to 01 07 01 01 01 00 01 01 01 01 (0F7B cleared, 0F7C to 0F7F set).
+  `questblackgateitem` (from `questblackgatedown`'s end by edits) matches whole, lockstep too.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

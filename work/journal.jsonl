@@ -8485,3 +8485,36 @@
 {"t":1796647688,"cmd":"show","args":["ACD.EXE+43A5D","--texts","2"],"ok":true}
 {"t":1796647688,"cmd":"show","args":["ACD.EXE+43A7B","--texts","1"],"ok":true}
 {"t":1796651724,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 9878c8d started 1796645842"}
+{"t":1796652167,"cmd":"record","args":["questblackgateitem"],"ok":true}
+{"t":1796652167,"cmd":"trace","args":["questblackgateitem"],"ok":true}
+{"t":1796652167,"cmd":"frame","args":["questblackgateitem","--tick","14","--screen"],"ok":true}
+{"t":1796652169,"cmd":"peek","args":["questblackgateitem","--tick","14","player_position","player_angle"],"ok":true}
+{"t":1796652239,"cmd":"compare","args":["questblackgateitem","--transplant","1","--fields"],"ok":true,"session":"questblackgateitem","end":"match"}
+{"t":1796652250,"cmd":"record","args":["questblackgateitem"],"ok":true}
+{"t":1796652250,"cmd":"frame","args":["questblackgateitem","--tick","14","--screen"],"ok":true}
+{"t":1796652349,"cmd":"record","args":["questblackgateitem"],"ok":true}
+{"t":1796652351,"cmd":"trace","args":["questblackgateitem"],"ok":true}
+{"t":1796652393,"cmd":"frame","args":["questblackgateitem","--tick","4","--screen"],"ok":true}
+{"t":1796652393,"cmd":"frame","args":["questblackgateitem","--tick","6","--screen"],"ok":true}
+{"t":1796652393,"cmd":"frame","args":["questblackgateitem","--tick","10","--screen"],"ok":true}
+{"t":1796652393,"cmd":"frame","args":["questblackgateitem","--tick","15","--screen"],"ok":true}
+{"t":1796652428,"cmd":"trace","args":["questblackgateitem","--tick","5"],"ok":true}
+{"t":1796652428,"cmd":"trace","args":["questblackgateitem","--tick","6"],"ok":true}
+{"t":1796652428,"cmd":"trace","args":["questblackgateitem","--tick","7"],"ok":true}
+{"t":1796652428,"cmd":"trace","args":["questblackgateitem","--tick","8"],"ok":true}
+{"t":1796652428,"cmd":"trace","args":["questblackgateitem","--tick","9"],"ok":true}
+{"t":1796652428,"cmd":"trace","args":["questblackgateitem","--tick","10"],"ok":true}
+{"t":1796652428,"cmd":"trace","args":["questblackgateitem","--tick","11"],"ok":true}
+{"t":1796652435,"cmd":"frame","args":["questblackgateitem","--tick","11","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/bg11.png"],"ok":true}
+{"t":1796652435,"cmd":"frame","args":["questblackgateitem","--tick","16","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/bg16.png"],"ok":true}
+{"t":1796652443,"cmd":"trace","args":["questblackgateitem","--tick","12"],"ok":true}
+{"t":1796652443,"cmd":"trace","args":["questblackgateitem","--tick","13"],"ok":true}
+{"t":1796652443,"cmd":"trace","args":["questblackgateitem","--tick","14"],"ok":true}
+{"t":1796652443,"cmd":"trace","args":["questblackgateitem","--tick","15"],"ok":true}
+{"t":1796652443,"cmd":"trace","args":["questblackgateitem","--tick","16"],"ok":true}
+{"t":1796652446,"cmd":"trace","args":["questblackgateitem","--tick","11"],"ok":true}
+{"t":1796652470,"cmd":"compare","args":["questblackgateitem","--transplant","1"],"ok":true,"session":"questblackgateitem","end":"match"}
+{"t":1796652495,"cmd":"compare","args":["questblackgateitem","--lockstep"],"ok":true,"session":"questblackgateitem","end":"census: 0 things differ"}
+{"t":1796653079,"cmd":"trace","args":["questblackgateitem","--item","collision_grid","--lines","20"],"ok":true}
+{"t":1796653079,"cmd":"peek","ok":false}
+{"t":1796653599,"cmd":"suspects","args":["questblackgateitem"],"ok":true}

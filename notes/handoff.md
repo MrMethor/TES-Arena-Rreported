@@ -48,10 +48,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   checkout):
   - a session whose original writes a file after its last tick (AUTOMAP.64 at `questebonpalace`'s first end) has
     its files compared at its last tick only; compare them at the session's end when the port plays the trailing
-    pass (`compare.rs`, `changed_files_at(..., last)`). Worked around by a longer session;
-  - `rrc peek` should print a segment or a far pointer as the run's address (`@SEG:OFF`);
-  - `rrc peek` of an array prints 16 entries and "… (N more not zero)", with no way to see the rest;
-  - `rrc session edit` loses its edit when its output's pipe breaks (`| head`): send its output to /dev/null.
+    pass (`compare.rs`, `changed_files_at(..., last)`). Worked around by a longer session.
+  - Closed by D253: `rrc peek` prints a segment or a far pointer as the run's address, `--all` an array's every
+    element, and `rrc session edit` keeps its edit when its output's pipe breaks.
 - **Ways that worked:**
   - a level read from the game's files before its session: `python3 -I tools/mif.py GAME/NNNNNNNN.MIF [LEVEL]`
     (its levels' INFs, the ways up and down by texture, the flats, TRIG, LOCK) and `python3 -I tools/inf.py
