@@ -10636,3 +10636,80 @@
 {"t":1796768131,"cmd":"suspects","args":["--judge","ACD.EXE+09C30","--not-a-bug","+09C30 compares two NUL-ended names (+23F1E: the new note's at DS:1044, a 500-byte buffer whose first byte text_buffer_first names, and a note's at DS:1144) to their NULs"],"ok":true}
 {"t":1796768131,"cmd":"suspects","args":["--judge","ACD.EXE+2683D","--not-a-bug","+26814 copies a file's name from DS:663B (\"AUTOMAP.\" and its two digits, automap_file_digits at DS:6643) to build its path: the digits are the name's last characters, read with it"],"ok":true}
 {"t":1796768211,"cmd":"standalone","ok":true}
+{"t":1796768304,"cmd":"quirk","args":["--help"],"ok":false}
+{"t":1796768385,"cmd":"compare","args":["haggle","--transplant","1","--fix","store_counter_marks_contact"],"ok":false}
+{"t":1796768389,"cmd":"record","args":["haggle"],"ok":true}
+{"t":1796768437,"cmd":"compare","args":["haggle","--transplant","1","--fix","store_counter_marks_contact"],"ok":true}
+{"t":1796768442,"cmd":"record","args":["haggle2"],"ok":true}
+{"t":1796768459,"cmd":"compare","args":["haggle2","--transplant","1","--fix","store_counter_marks_contact"],"ok":true}
+{"t":1796768459,"cmd":"record","args":["haggle4"],"ok":true}
+{"t":1796768468,"cmd":"compare","args":["haggle4","--transplant","1","--fix","store_counter_marks_contact"],"ok":true}
+{"t":1796768468,"cmd":"record","args":["sellhaggle"],"ok":true}
+{"t":1796768479,"cmd":"compare","args":["sellhaggle","--transplant","1","--fix","store_counter_marks_contact"],"ok":true}
+{"t":1796768479,"cmd":"record","args":["roomhaggle"],"ok":true}
+{"t":1796768506,"cmd":"compare","args":["roomhaggle","--transplant","1","--fix","store_counter_marks_contact"],"ok":true}
+{"t":1796768506,"cmd":"record","args":["potionhaggle"],"ok":true}
+{"t":1796768532,"cmd":"compare","args":["potionhaggle","--transplant","1","--fix","store_counter_marks_contact"],"ok":true}
+{"t":1796768537,"cmd":"peek","args":["haggle2","--tick","1","ACD.EXE+3C9E6","--len","1"],"ok":true}
+{"t":1796768539,"cmd":"peek","args":["haggle2","--tick","42","ACD.EXE+3C9E6","--len","1"],"ok":true}
+{"t":1796768582,"cmd":"peek","args":["shop","--tick","90","player_angle"],"ok":true}
+{"t":1796768583,"cmd":"peek","args":["shop","--tick","90","player_position"],"ok":true}
+{"t":1796768599,"cmd":"session","args":["add","hagglesave","--seconds","714","--from","haggle2","--tick","42","--inputs","sessions/hagglesave.inputs","--description","The village's equipment store left after the keeper's counter, and the game saved (quirk store_counter_marks_contact; roadmap phase 12)"],"ok":true}
+{"t":1796768599,"cmd":"session","args":["edit","hagglesave","2","player_position","{\"x\":1472,\"y\":1472,\"z\":60}","--note","a scenario: the cell before the store's door"],"ok":true}
+{"t":1796768599,"cmd":"session","args":["edit","hagglesave","2","moved_position","{\"x\":1472,\"y\":1472,\"z\":60}","--note","a scenario: the cell before the store's door"],"ok":true}
+{"t":1796768599,"cmd":"session","args":["edit","hagglesave","2","player_angle","0","--note","a scenario: facing the door, south"],"ok":true}
+{"t":1796768611,"cmd":"record","args":["hagglesave"],"ok":true}
+{"t":1796768629,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":false,"session":"hagglesave","end":"tick 78: the files"}
+{"t":1796768642,"cmd":"show","args":["ACD.EXE+3C756"],"ok":true,"sourced":3}
+{"t":1796768642,"cmd":"show","args":["ACD.EXE+47CB5"],"ok":true,"sourced":3}
+{"t":1796768830,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":false,"session":"hagglesave","end":"tick 78: the files"}
+{"t":1796768846,"cmd":"compare","args":["hagglesave","--transplant","1","--fix","store_counter_marks_contact"],"ok":false,"session":"hagglesave","end":"tick 78: the files","stuck":true,"sourced":3}
+{"t":1796768905,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":false,"session":"hagglesave","end":"tick 78: the files","sourced":3}
+{"t":1796768926,"cmd":"compare","args":["hagglesave","--transplant","1","--notes"],"ok":false,"session":"hagglesave","end":"tick 78: the files","sourced":3}
+{"t":1796769035,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":false,"session":"hagglesave","end":"tick 78: the files","sourced":3}
+{"t":1796769038,"cmd":"show","args":["ACD.EXE+47DDE"],"ok":true}
+{"t":1796769039,"cmd":"show","args":["ACD.EXE+47DDF"],"ok":true}
+{"t":1796769040,"cmd":"show","args":["ACD.EXE+0A2E0","--asm","--bytes","40"],"ok":true}
+{"t":1796769041,"cmd":"show","args":["ACD.EXE+0B6A0","--asm","--bytes","40"],"ok":true}
+{"t":1796769077,"cmd":"data","args":["ACD.EXE+47DDE","camera_light","--size","4","--type","u16[2]","--evidence","world_loop copies moved_position's x and y here at each pass's top (+0A2EC..+0A2F5); the first of the lights +0B6AB and +0B6EB read (6 bytes each, count DS:C3DC), its radius DS:C3E2 (light_radius); saved in SAVEGAME's block (hagglesave)","--confidence","0.9"],"ok":true}
+{"t":1796769128,"cmd":"record","args":["hagglesave"],"ok":true}
+{"t":1796769142,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":false,"session":"hagglesave","end":"tick 78: the files","sourced":3}
+{"t":1796769146,"cmd":"show","args":["ACD.EXE+48267"],"ok":true}
+{"t":1796769157,"cmd":"watch","args":["hagglesave","ACD.EXE+48267","--len","16"],"ok":true}
+{"t":1796769158,"cmd":"show","args":["ACD.EXE+0EC8A","--asm","--bytes","24"],"ok":true}
+{"t":1796769159,"cmd":"show","args":["ACD.EXE+0EDC0","--asm","--bytes","60"],"ok":true}
+{"t":1796769179,"cmd":"show","args":["ACD.EXE+0EDA0","--asm","--bytes","32"],"ok":true}
+{"t":1796769179,"cmd":"show","args":["ACD.EXE+0F204","--asm","--bytes","48"],"ok":true}
+{"t":1796769179,"cmd":"show","args":["ACD.EXE+0F2EA","--asm","--bytes","64"],"ok":true}
+{"t":1796769219,"cmd":"data","args":["ACD.EXE+48267","inf_sound_numbers","--size","64","--type","u8[64]","--evidence","read_inf fills it with FFh (+0EC91, 16 dwords), then each @SOUND line (+0EDAD) sets the entry of its number (+0F2EA's +0F21B) to its place among the lines (DS:A86C less one, +0EDF1); saved in SAVEGAME's block (hagglesave)","--confidence","0.9"],"ok":true}
+{"t":1796769268,"cmd":"record","args":["hagglesave"],"ok":true}
+{"t":1796769285,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":true,"session":"hagglesave","end":"match"}
+{"t":1796769303,"cmd":"compare","args":["hagglesave","--lockstep"],"ok":true,"session":"hagglesave","end":"census: 0 things differ"}
+{"t":1796769320,"cmd":"compare","args":["hagglesave","--transplant","1","--fix","store_counter_marks_contact"],"ok":true}
+{"t":1796769334,"cmd":"session","args":["add","hagglesave","--seconds","714","--from","store","--tick","16","--inputs","sessions/hagglesave.inputs","--description","The village's equipment store left after the keeper's counter, and the game saved (quirk store_counter_marks_contact; roadmap phase 12)"],"ok":true}
+{"t":1796769334,"cmd":"session","args":["edit","hagglesave","43","player_position","{\"x\":1472,\"y\":1472,\"z\":60}","--note","a scenario: the cell before the store's door"],"ok":true}
+{"t":1796769334,"cmd":"session","args":["edit","hagglesave","43","moved_position","{\"x\":1472,\"y\":1472,\"z\":60}","--note","a scenario: the cell before the store's door"],"ok":true}
+{"t":1796769334,"cmd":"session","args":["edit","hagglesave","43","player_angle","0","--note","a scenario: facing the door, south"],"ok":true}
+{"t":1796769356,"cmd":"record","args":["hagglesave"],"ok":true}
+{"t":1796769382,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":true,"session":"hagglesave","end":"match"}
+{"t":1796769412,"cmd":"compare","args":["hagglesave","--lockstep"],"ok":true,"session":"hagglesave","end":"census: 0 things differ"}
+{"t":1796769439,"cmd":"compare","args":["hagglesave","--transplant","1","--fix","store_counter_marks_contact"],"ok":false,"session":"hagglesave","end":"tick 119: the files"}
+{"t":1796770078,"cmd":"suspects","args":["hagglesave"],"ok":true}
+{"t":1796770080,"cmd":"suspects","args":["hagglesave","--unjudged"],"ok":false}
+{"t":1796770086,"cmd":"standalone","ok":true}
+{"t":1796770142,"cmd":"record","args":["saveload"],"ok":true}
+{"t":1796770185,"cmd":"compare","args":["saveload","--transplant","1"],"ok":true,"session":"saveload","end":"match"}
+{"t":1796770185,"cmd":"record","args":["savetown"],"ok":true}
+{"t":1796770191,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
+{"t":1796770191,"cmd":"record","args":["savewild"],"ok":true}
+{"t":1796770195,"cmd":"compare","args":["savewild","--transplant","1"],"ok":true,"session":"savewild","end":"match"}
+{"t":1796770195,"cmd":"record","args":["mainload"],"ok":true}
+{"t":1796770196,"cmd":"compare","args":["mainload","--transplant","1"],"ok":false}
+{"t":1796770196,"cmd":"record","args":["shopout"],"ok":true}
+{"t":1796770200,"cmd":"compare","args":["shopout","--transplant","1"],"ok":true,"session":"shopout","end":"match"}
+{"t":1796770202,"cmd":"compare","args":["mainload","--transplant","1"],"ok":false}
+{"t":1796770208,"cmd":"peek","args":["mainload","--tick","1","camera_light"],"ok":true}
+{"t":1796770208,"cmd":"peek","args":["mainload","--tick","1","inf_sound_numbers"],"ok":true}
+{"t":1796770215,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
+{"t":1796770256,"cmd":"compare","args":["mainload","--transplant","1"],"ok":false}
+{"t":1796770320,"cmd":"standalone","ok":true}

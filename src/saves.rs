@@ -158,8 +158,24 @@ const FIELDS: &[Field] = &[
     engine("view.click_modes", 0x0C1C, "u16[5]"),
     engine("level.corpses_vanish", 0x0DDF, "u8"),
     engine("creatures", 0x0E4F, "creature[8]"),
+    engine("weather", 0x08B6, "u8[36]"),
+    engine("status.timer", 0x047A, "u16"),
+    Field {
+        path: "interface",
+        file: File::Engine,
+        at: 0x0B95,
+        ty: "u8",
+        mask: Some(0x80),
+    },
+    engine("music.playing", 0x0BB2, "u16"),
+    engine("spells.cost_paid", 0x0DE0, "u16"),
     game("town.weather", 0xFD01, "u8"),
     game("level.mif", 0x10577, "u8[13]"),
+    game("level.inf", 0x104AD, "u8[13]"),
+    game("missiles.lights", 0xFD04, "u16[96]"),
+    game("missiles.light_count", 0xFE84, "u16"),
+    game("movement.base_speed", 0x10588, "u16"),
+    game("view.moving_walls", 0x104BA, "u16[64]"),
     game("level.number", 0xFD02, "u8"),
     game("level.light_count", 0xFE86, "u16"),
     game("level.lights", 0xFE88, "u16[768]"),
@@ -188,6 +204,7 @@ const FIELDS: &[Field] = &[
     game("steps.bob", 0x105D0, "u16"),
     game("player.angle", 0x105D2, "u16"),
     game("sight.near_light_count", 0x105D4, "u16"),
+    game("sight.camera", 0x105D6, "u16[2]"),
     game("sight.light_radius", 0x105DA, "u16"),
     game("sight.near_lights", 0x105DC, "u16[288]"),
     game("level.locks", 0x1081C, "u8[192]"),
@@ -196,6 +213,7 @@ const FIELDS: &[Field] = &[
     game("level.target_count", 0x1095D, "u8"),
     game("level.texts", 0x1095E, "u16[128]"),
     game("level.text_count", 0x10A5E, "u8"),
+    game("level.sound_numbers", 0x10A5F, "u8[64]"),
     game("sight.light_levels", 0x10ADF, "u16[3]"),
     game("sight.light_block", 0x10AE5, "u16"),
     game("map", 0x10AE7, "u16[16384]"),
@@ -273,6 +291,10 @@ impl Arena {
             let shifted;
             let value = if f.path == "floor" {
                 shifted = floor_shifted(value, PAGE_FRAME.wrapping_neg());
+                &shifted
+            } else if f.path == "interface" {
+                // `interface_flags`: bit 80h alone is the port's (`stale`), the rest the drawing's, as carried.
+                shifted = Value::from(if value["stale"].as_bool() == Some(true) { 0x80 } else { 0 });
                 &shifted
             } else {
                 value
@@ -355,6 +377,8 @@ pub fn read_files(state: &mut Value, engine: &[u8], game: &[u8]) -> Result<(), S
         // +0A72E's +0A653: the floor's cells the page frame's offsets again.
         let value = if f.path == "floor" {
             floor_shifted(&value, PAGE_FRAME)
+        } else if f.path == "interface" {
+            serde_json::json!({ "stale": value.as_u64().is_some_and(|b| b & 0x80 != 0) })
         } else {
             value
         };
@@ -453,6 +477,40 @@ mod tests {
             std::fs::read(dir.join("SAVEENGN.02")).ok()?,
             std::fs::read(dir.join("SAVEGAME.02")).ok()?,
         ))
+    }
+
+    /// Every field `mapping.toml` maps into the saved blocks (DS:01A4's 3663 bytes, DS:BB08's 3559) is written and
+    /// read with them: one left out is saved as the block carried it, stale (`hagglesave`: the song and the INF
+    /// as the store had them).
+    #[test]
+    fn every_mapped_field_in_the_saved_blocks_is_saved() {
+        let mapping: toml::Value = toml::from_str(include_str!("../mapping.toml")).unwrap();
+        let data: std::collections::HashMap<&str, usize> = include_str!("../knowledge/data.tsv")
+            .lines()
+            .filter_map(|l| {
+                let mut p = l.split('\t');
+                let id = p.next()?.strip_prefix("ACD.EXE+")?;
+                Some((p.next()?, usize::from_str_radix(id, 16).ok()?))
+            })
+            .collect();
+        let mut left = Vec::new();
+        for map in mapping["map"].as_array().unwrap() {
+            let (Some(field), Some(at)) = (map["field"].as_str(), map.get("at").and_then(|a| a.as_str())) else {
+                continue;
+            };
+            let Some(ds) = data.get(at).and_then(|a| a.checked_sub(0x3BA00)) else {
+                continue;
+            };
+            let saved = (PLAYER_BLOCK..PLAYER_BLOCK + ENGINE.1).contains(&ds)
+                || (usize::from(GAME_BLOCK_AT)..usize::from(GAME_BLOCK_AT) + GAME.1).contains(&ds);
+            let written = FIELDS
+                .iter()
+                .any(|f| field == f.path || field.starts_with(&format!("{}.", f.path)));
+            if saved && !written {
+                left.push(format!("{field} (DS:{ds:04X})"));
+            }
+        }
+        assert!(left.is_empty(), "mapped in the saved blocks, not saved: {left:?}");
     }
 
     #[test]

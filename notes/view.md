@@ -177,7 +177,7 @@ In `world_loop`'s pass, after the actors (`rrc pass cell --tick 2`):
   BA7E (the face's direction << 6): a light behind the face, dimmer. No flag with CCF8 = -1 or CB37 = 0Dh.
 - The lights: DS:C3DE (count C3DC) and DS:BBCC (count BC8C, not found yet), and the levels C8E7 (the most),
   C8E9 (one reaching it), C8EB (out of range) (`light_levels`, set by `+00390`). The first light is the
-  camera's: world_loop sets its x, y from `moved_position` each pass (+0A2EF), command_keys its radius
+  camera's: world_loop sets its x, y (`camera_light`, the port's `sight.camera`) from `moved_position` each pass (+0A2EF), command_keys its radius
   (`light_radius`, +048FB: 140h, or with `player_record` +1050 & 100h from a far record's +22h). `+0E12E`, when
   the camera's 512-unit block ((x >> 9) + (y >> 9), DS:C8ED) changes: C3DC = 1, then each of the level's
   lights (`level_light_count` at DS:BC90: the MIF's LITE chunk, or `+0081A`) whose distance (max + min / 4)

@@ -332,7 +332,8 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   4 KB reads, or with `world_flags2` & 400h an IMG's 1 and a SET's `#n` unless marked). `@FLATS` (+0ED0D): a flat
   line (+0F22D) its record at `flat_base` + DS:A86C (Y +0, H +1, N +2, F +3, any other letter +4), `*ITEM n` DS:C934 +
   n the next flat's number; then the flats' pictures (+0BED8: DS:CA97 + n their frame counts, `flat_pictures`'
-  +894 the next free flat). `@SOUND` (+0EDAD): DS:C867[n] the sound's index, the hook DS:CD4A. `@TEXT` (+0EE13): the
+  +894 the next free flat). `@SOUND` (+0EDAD): each line a VOC's name and its number, DS:C867[n] (`inf_sound_numbers`, FFh first) the line's
+  place among them (a line without a number 0's; the port's `level.sound_numbers`), the hook DS:CD4A. `@TEXT` (+0EE13): the
   texts into EMS, `*TEXT n` DS:C8A7[n]. At the end DS:CD2E's tasks, DS:CB84 0.
 
 ## Loading from the main menu (`main_menu.rs`, `Arena::load_closed`; session `mainload`)

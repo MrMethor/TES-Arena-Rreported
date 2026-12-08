@@ -269,6 +269,7 @@ ACD.EXE+47DD0	moved_position	6	position	agent	0.7	world_loop copies player_posit
 ACD.EXE+47DD8	bob_height	2	u16	agent	0.6	+0FCF6 (from world_loop +0A2D7): the walk's steps: step_bobs' value added at each step unless world_flags2 & 40h (+0FD67)
 ACD.EXE+47DDA	player_angle	2	u16	agent	0.75	rrc search cell: less while turning left (ticks 64-76, 94-100), more while turning right (123-130), the same while walking or standing; 494 to 296 in 2.4 s of left
 ACD.EXE+47DDC	near_light_count	2	u16	agent		+0E14E sets it to 1, +0E19A counts; the view's +0B720 loops over it
+ACD.EXE+47DDE	camera_light	4	u16[2]	agent	0.9	world_loop copies moved_position's x and y here at each pass's top (+0A2EC..+0A2F5); the first of the lights +0B6AB and +0B6EB read (6 bytes each, count DS:C3DC), its radius DS:C3E2 (light_radius); saved in SAVEGAME's block (hagglesave)
 ACD.EXE+47DE2	light_radius		u16	agent	0.8	the radius of the camera's light (DS:C3DE's first, whose x and y world_loop sets from moved_position each pass, +0A2EF): command_keys sets it each pass (+048FB), 140h, or with player_record +1050 & 100h from a far record's +22h
 ACD.EXE+47DE4	near_lights	576	u16[288]	agent		+0E12E writes the level's lights near the camera after the camera's own at DS:C3DE; level_locks follows at DS:C624
 ACD.EXE+48024	level_locks	192	u8[192]	agent		ACD.EXE+28D0B looks a door's cell up in these 3-byte entries (x, y, key) for level_lock_count of them; a lock opened is FFFFh; START.MIF's LOCK 04 17 0A is the first
@@ -277,6 +278,7 @@ ACD.EXE+480E5	level_targets	128	u16[64]	agent	0.7	DS:C6E5: a level's TARG cells 
 ACD.EXE+48165	target_count	1	u8	agent	0.7	DS:C765: how many level_targets: load_level and +02957 clear it, TARG chunks add (64 at most in a made dungeon)
 ACD.EXE+48166	level_texts	256	u16[128]	agent		ACD.EXE+006BE: level_text_count entries of a cell (x, y) and a text index (FFFFh none, low byte FFh a lock); a text taken has its cell set FFFFh (+29AE2, +25F03)
 ACD.EXE+48266	level_text_count	1	u8	agent		ACD.EXE+006BE: how many level_texts entries
+ACD.EXE+48267	inf_sound_numbers	64	u8[64]	agent	0.9	read_inf fills it with FFh (+0EC91, 16 dwords), then each @SOUND line (+0EDAD) sets the entry of its number (+0F2EA's +0F21B) to its place among the lines (DS:A86C less one, +0EDF1); saved in SAVEGAME's block (hagglesave)
 ACD.EXE+482E7	light_levels		u16[3]	agent	0.8	the view's light levels (+0B720, +0B777): the darkest drawn (14: a level at or past it is out of range), the one a light behind a face falls to (13), out of range (14); +00390 sets them
 ACD.EXE+482ED	light_block	2	u16	agent		+0E143: (x >> 9) + (y >> 9) of moved_position; +0E88B and +0088F set FFFFh
 ACD.EXE+482F2	liquid_context	1	u8	agent	0.9	DS:C8F2: the EMS context of the liquid animation's first two frames (+0DEA8 maps it plus the frame / 2, +05C8A), negative without the pages; artifactmapdown tick 1: 4

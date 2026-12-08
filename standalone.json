@@ -2025,6 +2025,12 @@
       "type": "u16"
     },
     {
+      "field": "sight.camera",
+      "offset": 294366,
+      "size": 4,
+      "type": "u16[2]"
+    },
+    {
       "field": "sight.near_lights",
       "offset": 294372,
       "size": 576,
@@ -2299,6 +2305,12 @@
       "offset": 294069,
       "size": 13,
       "type": "u8[13]"
+    },
+    {
+      "field": "level.sound_numbers",
+      "offset": 295527,
+      "size": 64,
+      "type": "u8[64]"
     },
     {
       "field": "wild.inf",

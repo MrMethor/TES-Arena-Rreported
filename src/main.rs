@@ -690,6 +690,9 @@ struct Sight {
     distance: u16,
     light_levels: Vec<u16>,
     light_radius: u16,
+    /// `camera_light`: the camera's light's x and y (DS:C3DE), `moved_position`'s at the pass's top (+0A2EF).
+    #[serde(default)]
+    camera: [u16; 2],
     /// `near_light_count`: the lights the view takes, the camera's first (DS:C3DC).
     #[serde(default)]
     near_light_count: u16,
@@ -1124,6 +1127,9 @@ struct Level {
     /// Walls that change the level, and walls that act when faced.
     exit_walls: Vec<u8>,
     special_walls: Vec<u8>,
+    /// `inf_sound_numbers` (DS:C867, 64): the INF's `@SOUND` lines by their numbers, each its place among them (`+0EDF1`).
+    #[serde(default)]
+    pub(crate) sound_numbers: Vec<u8>,
     /// `level_flat_kinds`: flat numbers with a role (1: an item on a cell with a text, 2: `gone_state`).
     flat_kinds: Vec<u8>,
     /// `level_creature_flats`: the creature flats; a flat's index + 1 is the creature it wakes as.
@@ -2150,6 +2156,8 @@ impl Arena {
         if let Some(id) = self.steps.walk((x, y), self.flags.world, self.flags.world2) {
             self.play_sound(id, self.player.cell, tick);
         }
+        // +0A2EC: the camera's light where `moved_position` is.
+        self.sight.camera = [x, y];
         // +0A483: the water's animation outdoors or with `liquid_seen` 1, else the lava's (`+0DFDB`).
         let water = self.flags.world & 4 != 0 || self.sight.liquid == 1;
         self.liquid_read(if water { WATER_FILE } else { LAVA_FILE });

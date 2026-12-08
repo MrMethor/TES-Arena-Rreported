@@ -66,6 +66,13 @@ location loop (+00CAD), which builds the level again from the game's files and t
 - The bytes of the saved blocks the port doesn't model are carried as they were (from the save it loaded), so a
   save of the original loads and saves again with those bytes unchanged; those the original doesn't read back
   (the screen's buffer, the null pointer's block) are written as well as the port can.
+- Every field `mapping.toml` maps into the saved blocks is written over the carried bytes and read back from them
+  (`saves::FIELDS`; the test `every_mapped_field_in_the_saved_blocks_is_saved` refuses one left out). Found by
+  `hagglesave` (the store left, then a save): ten mapped fields were left out (the song playing, the INF's name, the
+  weather, the status timer, the interface's redraw bit, the last cast's cost, the moving lights and walls, the walk's
+  base speed), so the save had them as the transplant carried them; and two unmapped places the save holds: the
+  camera's light (DS:C3DE, `camera_light`, x and y from `moved_position` at each pass's top, +0A2EC) and the INF's
+  `@SOUND` numbers (DS:C867, `inf_sound_numbers`, +0EDAD), now the port's `sight.camera` and `level.sound_numbers`.
 - A port started from a session's tick (`rrc start`) gets those bytes too: `rrc start` writes the original's saved
   blocks from its memory at the tick, and the port starts by loading them, as from a save.
 - Loading needs the level built from the game's files and the saved state, as the location loop does: the same

@@ -213,6 +213,8 @@ impl Arena {
         level.exit_walls = vec![0xFF; 2];
         let mut kinds = vec![0xFFu8; KINDS];
         level.special_walls = vec![0xFF; 16];
+        // +0EC91: the sounds' numbers none.
+        level.sound_numbers = vec![0xFF; SOUND_NUMBERS];
         // The texture the next line is (DS:A86A, from 1), and the flat (DS:A86C).
         let mut texture: u8 = 1;
         let reload = self.flags.world2 & 0x400 != 0;
@@ -228,7 +230,8 @@ impl Arena {
                     more = text.next_line();
                     match section {
                         b'A' if more => more = flats(&mut text, level, &mut kinds, marks.as_deref()),
-                        b'U' | b'X' if more => more = to_section(&mut text),
+                        b'U' if more => more = sounds(&mut text, &mut level.sound_numbers),
+                        b'X' if more => more = to_section(&mut text),
                         _ => {}
                     }
                 }
@@ -471,6 +474,52 @@ fn flats_marked(world: u16, world2: u16, level: &crate::Level, map: Option<&[u16
 
 /// The `@SOUND` and `@TEXT` sections, to the next `@` (the presentation's and `texts.rs`'s). False at the text's
 /// end.
+/// `inf_sound_numbers`' size (DS:C867, `+0EC91`'s 16 dwords).
+const SOUND_NUMBERS: usize = 64;
+
+/// `+0EDAD`, `@SOUND`: each line a VOC's name (into DS:929E, the list `+23DB7` loads) and its number (`+0F2EA`); the
+/// number's entry of `inf_sound_numbers` is the line's place among them (DS:A86C less one), a line without a number
+/// 0's. To the next section (`@`) or the text's end.
+fn sounds(text: &mut Text, numbers: &mut Vec<u8>) -> bool {
+    let mut count: u8 = 0;
+    loop {
+        if text.ended() {
+            return false;
+        }
+        match text.byte() {
+            b'@' => return true,
+            b'\r' => text.at += 2,
+            b'#' => {
+                if !text.next_line() {
+                    return false;
+                }
+            }
+            _ => {
+                text.skip_word();
+                count = count.wrapping_add(1);
+                let mut number = 0u8;
+                while !text.ended() && text.byte() != b'\r' {
+                    if text.byte() > b' ' {
+                        number = text.number() as u8;
+                        break;
+                    }
+                    text.at += 1;
+                }
+                let more = text.next_line();
+                match numbers.get_mut(usize::from(number)) {
+                    Some(n) => *n = count.wrapping_sub(1),
+                    None => crate::unported(&format!(
+                        "an @SOUND number past inf_sound_numbers' 64 ({number}): the original writes on (ACD.EXE+0EDF1)"
+                    )),
+                }
+                if !more {
+                    return false;
+                }
+            }
+        }
+    }
+}
+
 fn to_section(text: &mut Text) -> bool {
     loop {
         if text.ended() {

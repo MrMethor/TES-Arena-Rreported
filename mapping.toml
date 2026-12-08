@@ -1177,6 +1177,10 @@ field = "sight.near_light_count"
 at = "near_light_count"
 
 [[map]]
+field = "sight.camera"
+at = "camera_light"
+
+[[map]]
 field = "sight.near_lights"
 at = "near_lights"
 
@@ -2384,6 +2388,10 @@ at = "player_gold"
 [[map]]
 field = "level.inf"
 at = "inf_name"
+
+[[map]]
+field = "level.sound_numbers"
+at = "inf_sound_numbers"
 
 [[map]]
 field = "wild.inf"

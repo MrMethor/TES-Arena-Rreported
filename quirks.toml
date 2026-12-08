@@ -273,8 +273,8 @@ name = "faced_door_past_its_list_count"
 at = "ACD.EXE+28F72"
 what = "+28F72 looks the faced door up among only the first count entries of the taverns', the temples' and the stores' lists (the count the blocks' MIF headers give, capped by the doors found), though each list holds every door found: a door past its list's count isn't named as its service but looked for in the next list, and past the stores' named nothing, the status line and the automap's note left out"
 fix = "Every door each list holds looked in, so the door is named as its service and noted"
-provenance = "agent"
 shown = "test places::tests::a_faced_door_past_its_list_s_count_both_ways: kept, a door past its list's count isn't found; fixed, it is"
+provenance = "agent"
 
 [[quirk]]
 name = "faction_codes_write_segment_3276"
@@ -964,6 +964,7 @@ name = "store_counter_marks_contact"
 at = "ACD.EXE+19EB5"
 what = "a keeper's counter in any haggle (+19EB5: a store's, a tavern's room, a guild's) sets DS:0FE6's bit 0, which only the artifact's contact's haggle means (he countered: +19D24 keeps it); with an artifact's errand under way, a store's counter before its contact is met sends the meeting down +1E959's path, as if the contact had countered"
 fix = "only the contact's haggle (kinds 5 and 6) sets the bit"
+shown = "hagglesave tick 119: the files (SAVEENGN.02)"
 provenance = "agent"
 
 [[quirk]]
