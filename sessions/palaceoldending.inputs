@@ -1,0 +1,30 @@
+# As palaceoffer (from questgive's end: Winterhold, the world map, the journey to Eldenroot, its palace's job offered
+# and taken), with DS:0A7E's first ending by an edit one whose minute has come (a slay job's, kind 1, at province 0's
+# first place, its minute 1000: ended more than 100 days before): the arrival's day check (+1AC98's +1B42E) finds its
+# minute come, clears the palace's job it names (none here) and leaves the entry as it is (quirk
+# job_endings_never_freed; fixed, the entry freed, FFh). Roadmap phase 10.
+833000:{mouse 320 70 0}
+834000:{click 320 70}
+840000:{keydown lshift}
+840100:{keydown m}
+840400:{keyup m}
+840500:{keyup lshift}
+843000:{click 260 145}
+847000:{mouse 392 98 0}
+848000:{click 392 98}
+851000:{click 206 120}
+861552:{click 124 181}
+867552:{click 320 100}
+878552:{mouse 320 70 0}
+879052:{click 320 70}
+883552:{click 320 100}
+886552:{mouse 312 72 0}
+887052:{click 312 72}
+889552:{keydown y}
+889852:{keyup y}
+892552:{keydown y}
+892852:{keyup y}
+895552:{keydown space}
+895852:{keyup space}
+898552:{keydown space}
+898852:{keyup space}

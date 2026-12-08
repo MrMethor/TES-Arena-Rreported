@@ -200,8 +200,12 @@ impl Creatures<'_> {
         }
         if self.counts.enemies != 0 && self.level.ambient_sound >= 0 {
             // ACD.EXE+02837: below 2001, the ambient sound plays (20h: the level's own sample, not in its list), at
-            // the last active enemy's cell (DS:6206, +0284E): an enemy is active, so the loop above set it.
+            // the last active enemy's cell (DS:6206, +0284E): an enemy is active, so the loop above set it. Its number
+            // is its own index first (+02846: `inf_sound_numbers`' 20h, 20h).
             if self.random.word() <= 2000 {
+                if let Some(n) = self.level.sound_numbers.get_mut(0x20) {
+                    *n = 0x20;
+                }
                 self.played.push((0x20, enemy_cell));
             }
         }

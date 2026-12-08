@@ -468,6 +468,7 @@ name = "job_endings_never_freed"
 at = "ACD.EXE+1B42E"
 what = "A palace's job ended (+1B3A5) takes an entry of DS:0A7E's eight (a free one is FFh), but nothing frees one: +1B42E, the day's, clears the ended job of an entry whose minute (100 days on) has come and leaves the entry, so its place and kind keep clearing a later job ended there at the next day's check (the ruler's refusal a day, not 100 days), and past eight endings every new one shifts the list"
 fix = "the entry made FFh once its minute has come"
+shown = "palaceoldending tick 23: jobs.endings[0]"
 provenance = "agent"
 
 [[quirk]]
@@ -767,6 +768,7 @@ name = "rescue_found_by_number"
 at = "ACD.EXE+1B89C"
 what = "a flat of one to rescue clicked does the first rescue job taken whose dungeon's number (+14h) is this dungeon's, whatever its province: with two rescue jobs to dungeons of the same number in different provinces, the other job is the one done and this one stays"
 fix = "the job's province (+25h >> 5) must be the location's too, as +1B919 looks"
+shown = "rescuedelsewhere tick 11: map[667]"
 provenance = "agent"
 
 [[quirk]]

@@ -1,0 +1,8 @@
+# As rescued (from rescuelast's end: the crypt's last level, the one to rescue at (27, 5)), with the rescue job's
+# palace (+25h) by an edit one of province 3, not this crypt's 5: the job's crypt is elsewhere, numbered 2 as this one
+# is. The one to rescue clicked (+1B844): the job found by its crypt's number alone (+1B89C, quirk
+# rescue_found_by_number), its flags | 20h, a portrait, the words; fixed, none found. Roadmap phase 10.
+970300:{mouse 320 80 0}
+971000:{click 320 80}
+974000:{keydown space}
+974300:{keyup space}

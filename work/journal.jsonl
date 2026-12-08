@@ -10737,3 +10737,33 @@
 {"t":1796770595,"cmd":"compare","args":["escortleavesother","--transplant","1","--fix","hour_job_message_last_record"],"ok":false}
 {"t":1796770625,"cmd":"suspects","args":["escortleavesother"],"ok":true}
 {"t":1796770644,"cmd":"standalone","ok":true}
+{"t":1796770714,"cmd":"peek","args":["palaceoffer","--tick","2","ACD.EXE+3C47E","--len","48","--all"],"ok":true}
+{"t":1796770725,"cmd":"session","args":["add","palaceoldending","--seconds","905","--from","questgive","--tick","80","--inputs","sessions/palaceoldending.inputs","--description","As palaceoffer with an ending of a palace's job whose minute has come, by an edit: the day's check leaves it (quirk job_endings_never_freed; roadmap phase 10)"],"ok":true}
+{"t":1796770732,"cmd":"session","args":["edit","palaceoldending","2","palace_job_endings","[1, 0, 232, 3, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]","--note","a scenario: an ending of a slay job (kind 1) at province 0's first place, its minute 1000 come: a job ended more than 100 days before"],"ok":true}
+{"t":1796770747,"cmd":"record","args":["palaceoldending"],"ok":true}
+{"t":1796770838,"cmd":"compare","args":["palaceoldending","--transplant","1"],"ok":true,"session":"palaceoldending","end":"match"}
+{"t":1796770839,"cmd":"peek","args":["palaceoldending","--tick","40","palace_job_endings"],"ok":true}
+{"t":1796770891,"cmd":"compare","args":["palaceoldending","--lockstep"],"ok":true,"session":"palaceoldending","end":"census: 0 things differ"}
+{"t":1796770940,"cmd":"compare","args":["palaceoldending","--transplant","1","--fix","job_endings_never_freed"],"ok":false,"sourced":3}
+{"t":1796770989,"cmd":"suspects","args":["palaceoldending"],"ok":true}
+{"t":1796771005,"cmd":"peek","args":["rescued","--tick","2","palace_jobs","--all"],"ok":true}
+{"t":1796771005,"cmd":"peek","args":["rescued","--tick","2","location_province"],"ok":true}
+{"t":1796771018,"cmd":"session","args":["add","rescuedelsewhere","--seconds","978","--from","rescuelast","--tick","65","--inputs","sessions/rescuedelsewhere.inputs","--description","As rescued with the rescue job's palace in another province by an edit: found by its crypt's number alone (quirk rescue_found_by_number; roadmap phase 10)"],"ok":true}
+{"t":1796771018,"cmd":"session","args":["edit","rescuedelsewhere","2","palace_jobs[37]","96","--note","a scenario: the rescue job's palace one of province 3 (60h), its crypt numbered 2 as this one"],"ok":true}
+{"t":1796771020,"cmd":"record","args":["rescuedelsewhere"],"ok":true}
+{"t":1796771073,"cmd":"compare","args":["rescuedelsewhere","--transplant","1"],"ok":false,"session":"rescuedelsewhere","end":"tick 7: level.sound_numbers[32]","sourced":1}
+{"t":1796771080,"cmd":"watch","args":["rescuedelsewhere","ACD.EXE+48267","--len","64"],"ok":true}
+{"t":1796771082,"cmd":"show","args":["ACD.EXE+02837","--asm","--bytes","40"],"ok":true}
+{"t":1796771085,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 6eebf7a started 1796768297"}
+{"t":1796771141,"cmd":"show","args":["inf_sound_numbers"],"ok":true,"sourced":3}
+{"t":1796771144,"cmd":"show","args":["ACD.EXE+48267"],"ok":true,"sourced":3}
+{"t":1796771144,"cmd":"show","args":["ACD.EXE+48287"],"ok":true}
+{"t":1796771144,"cmd":"show","args":["ACD.EXE+48268"],"ok":true}
+{"t":1796771145,"cmd":"show","args":["ACD.EXE+48270"],"ok":true}
+{"t":1796771145,"cmd":"show","args":["ACD.EXE+48277"],"ok":true}
+{"t":1796771163,"cmd":"show","args":["ACD.EXE+0CDE1","--asm","--bytes","12"],"ok":true}
+{"t":1796771226,"cmd":"compare","args":["rescuedelsewhere","--transplant","1"],"ok":true,"session":"rescuedelsewhere","end":"match"}
+{"t":1796771249,"cmd":"compare","args":["rescuedelsewhere","--lockstep"],"ok":true,"session":"rescuedelsewhere","end":"census: 0 things differ"}
+{"t":1796771269,"cmd":"compare","args":["rescuedelsewhere","--transplant","1","--fix","rescue_found_by_number"],"ok":false,"sourced":3}
+{"t":1796771314,"cmd":"suspects","args":["rescuedelsewhere"],"ok":true}
+{"t":1796771314,"cmd":"standalone","ok":true}

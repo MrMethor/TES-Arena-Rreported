@@ -1,0 +1,57 @@
+description = "As rescued with the rescue job's palace in another province by an edit: found by its crypt's number alone (quirk rescue_found_by_number; roadmap phase 10)"
+inputs = "rescuedelsewhere.inputs"
+seconds = 978.0
+
+[from]
+session = "rescuelast"
+tick = 65
+cycle = 7757580185
+
+[trace]
+hash = "0ebae27278bd120bd88b54a918b0f8739e2975a1ec33e4f13f9074071d5385f4"
+run = "23734254aa92a0c30bc6ac67408bec5fb559d4796fab3038a07b176cbca21b6e"
+ticks = 28
+clockwork = "0.1.0"
+memory = "ad8ad7dacd5222061673b03c01c529478125c15a11617dc23756e48c58bd28e9"
+identity = "4ed4d860d4b0af7f3ae0745a7b3ec33ba5be75fa40a33d68b4a85673a1b266a4"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells south of the one to rescue (27, 7)"
+
+[edit.value]
+x = 3520
+y = 960
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells south of the one to rescue (27, 7)"
+
+[edit.value]
+x = 3520
+y = 960
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the one to rescue, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the player's health 500 (the job's Vampire kills a 29)"
+
+[edit.value]
+hp = 500
+max_hp = 500
+
+[[edit]]
+tick = 2
+at = "palace_jobs[37]"
+note = "a scenario: the rescue job's palace one of province 3 (60h), its crypt numbered 2 as this one"
+value = 96
