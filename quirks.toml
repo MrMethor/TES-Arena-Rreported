@@ -247,6 +247,7 @@ name = "ending_win_song_kept_out"
 at = "ACD.EXE+1F2F1"
 what = "+1F2C6, the main quest's ending, sets cinematic_song_kept (DS:803C) 1 before each of its three cinematics, each given wingame.xmi (DS:80BD, which nothing else names) as its song: +1ED9D starts none, so evlintro.xmi, started for the ending, plays through it and the victory song is never heard"
 fix = "the ending's first cinematic starts wingame.xmi (the music let go, the song started, as +1EE04 does with the flag 0), which the others keep"
+shown = "questfiregem tick 18: music_driver.xmidi.table.vol_accum"
 provenance = "agent"
 
 [[quirk]]

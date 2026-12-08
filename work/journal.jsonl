@@ -10388,3 +10388,8 @@
 {"t":1796746806,"cmd":"suspects","args":["questgates"],"ok":true}
 {"t":1796746844,"cmd":"compare","args":["questwhole","--transplant","1","--lockstep"],"ok":true,"session":"questwhole","end":"census: 0 things differ"}
 {"t":1796746909,"cmd":"suspects","args":["questwhole"],"ok":true}
+{"t":1796746942,"cmd":"work","args":["--lines","15"],"ok":true}
+{"t":1796746969,"cmd":"quirk","ok":true}
+{"t":1796747042,"cmd":"compare","args":["questfiregem","--transplant","1","--fix","ending_win_song_kept_out"],"ok":false,"sourced":1}
+{"t":1796747108,"cmd":"quirk","args":["--help"],"ok":false}
+{"t":1796747120,"cmd":"work","ok":true}
