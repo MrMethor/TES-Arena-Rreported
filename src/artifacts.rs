@@ -623,7 +623,7 @@ impl Arena {
     /// read: the chest taken off (`+239E5`), 1FAh's text in a message box (`+1BCAC` with AX 0, DS:137E 0), DS:0FDD
     /// 8Eh and a level's screen (`+12974`: 50 points), then (`artifact_read`) DS:0FE5 FFh, DS:0FE6 & FBh and DS:0FDD
     /// 0; else with no free place among the 40 (`+177F1`) "Your inventory is full." (DS:19DE, `message_box` in
-    /// DS:1026's font, `+15C2A`), the chest left; else the chest taken off (`+239E5`), the artifact found (`+1EAD8`)
+    /// DS:1026's font, `+15C2A`, and DS:9288's colour), the chest left; else the chest taken off (`+239E5`), the artifact found (`+1EAD8`)
     /// and DS:0FE5 FFh. True when the level's screen waits.
     fn artifact_chest_found(&mut self, tick: &Tick, cell: u16) -> bool {
         if self.saved.engine_byte(ARTIFACT) == artifact_of_kind(0x8E) {
@@ -646,7 +646,8 @@ impl Arena {
             return self.level_up_screen(tick, draws, true);
         }
         if !self.player.record.items.iter().take(0x28).any(|i| i.flags & 0x40 == 0) {
-            let look = (crate::choice::FONT, crate::interface::MARBLE, 0x60);
+            // +23926: DS:1026's font (`+15C2A`), the colour the pass left (DS:9288).
+            let look = (crate::choice::FONT, crate::interface::MARBLE, crate::CURRENT_COLOUR);
             self.boxed_message_over_view(tick, crate::choice::text(FULL), look);
             return false;
         }

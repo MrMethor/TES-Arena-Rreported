@@ -233,15 +233,20 @@ impl Arena {
 /// it waits for every key let go.
 pub(crate) fn flc_ended(tick: &Tick) {
     let down = tick.inputs.at_site("ACD.EXE+066A8").bytes("key_down").to_vec();
-    let waits = if rrc_runtime::keeps("flc_key_wait_any_key_up") {
-        down.chunks(4).all(|d| d.iter().any(|&b| b != 0))
-    } else {
-        down.iter().any(|&b| b != 0)
-    };
-    if waits {
+    if keys_waited(&down) {
         crate::unported("a key down through an FLC's end (ACD.EXE+066A8: the keys waited out)");
     }
     crate::editor::empty_key_queue(tick);
+}
+
+/// Whether `+066A8`'s scan of `key_down` (its 128 bytes) waits: kept, while no dword of them is zero; fixed, while
+/// any key is down.
+fn keys_waited(down: &[u8]) -> bool {
+    if rrc_runtime::keeps("flc_key_wait_any_key_up") {
+        down.chunks(4).all(|d| d.iter().any(|&b| b != 0))
+    } else {
+        down.iter().any(|&b| b != 0)
+    }
 }
 
 /// A show played live: its act, and where in it.
@@ -388,5 +393,23 @@ impl Arena {
         };
         self.story = Some(story);
         ended
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// `flc_key_wait_any_key_up` both ways: kept, a key down (Enter, 1Ch) waits only while every group of four
+    /// keys has one down; fixed, any key down waits.
+    #[test]
+    fn an_flc_s_key_wait_both_ways() {
+        let mut down = [0u8; 128];
+        assert!(!super::keys_waited(&down));
+        down[0x1C] = 1;
+        assert!(!super::keys_waited(&down));
+        let all: [u8; 128] = std::array::from_fn(|i| u8::from(i % 4 == 0));
+        assert!(super::keys_waited(&all));
+        rrc_runtime::fix("flc_key_wait_any_key_up");
+        assert!(super::keys_waited(&down));
+        assert!(!super::keys_waited(&[0u8; 128]));
     }
 }

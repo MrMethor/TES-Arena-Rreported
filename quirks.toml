@@ -314,6 +314,7 @@ name = "flc_key_wait_any_key_up"
 at = "ACD.EXE+066A8"
 what = "+06697, after a key or a button ends an FLC (a show's, a cinematic's), scans key_down's 32 dwords with repne scasd for one that is zero, not for every key let go: it goes on at once unless a key is down in each group of four scan codes, the key that ended it still down for what follows"
 fix = "every key let go waited for (repe scasd: until no key is down)"
+shown = "test story::tests::an_flc_s_key_wait_both_ways: kept, Enter down goes on at once; fixed, it waits (the wait itself not ported either way)"
 provenance = "agent"
 
 [[quirk]]

@@ -258,9 +258,9 @@ impl Arena {
         true
     }
 
-    /// `+24A68`: a message box in DS:1026's font (`+15C2A`).
+    /// `+24A68`: a message box in DS:1026's font (`+15C2A`) and the colour the pass left (DS:9288).
     fn loot_message(&mut self, tick: &Tick, text: u32) {
-        let look = (crate::choice::FONT, crate::interface::MARBLE, 0x60);
+        let look = (crate::choice::FONT, crate::interface::MARBLE, crate::CURRENT_COLOUR);
         self.boxed_message_over_view(tick, crate::choice::text(text), look);
     }
 
