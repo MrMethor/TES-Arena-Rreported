@@ -1,70 +1,70 @@
 # id	name	provenance	confidence	evidence
-ACD.EXE+0018B	timer_interrupt	agent:claude-opus-5-5	0.9	INT 08h's vector at 0118:018B in the walkthrough's run; increments timer_count, calls [0153] if set, chains to the old vector
-ACD.EXE+00390	light_by_hour	agent:claude-opus-5-5	0.7	command_keys +04B84: indoors light_levels 14, 13, 14; outdoors by time_of_day (+22C81, DS:3D46, DS:3D66)
-ACD.EXE+00997	level_defaults	agent:claude-opus-5-5	0.7	before a level's load: NORMAL.LGT (+00B89), dark_colours 70h, music_level FFh, DS:CB84 0, player_state | 800h, world_flags & 7FFBh, world_flags2 & FDFFh; then +00AA9
-ACD.EXE+00AA9	enter_level	agent:claude-opus-5-5	0.7	the buttons' release, level_text_count 0, DS:C37F the MIF's name, +22B9B (world_setup), +01776 (the actors' flags), +03503, then world_loop
-ACD.EXE+00C66	start_game	agent:claude-opus-5-5	0.8	the main menu's new game (+0102E) after +2204C: level_file_name start.mif, DS:0A22 Imperial Dungeons, location_kind 2, level_number 0, options | 1, then +00997 (session cell, tick 95 from power-on)
-ACD.EXE+013FC	start_clock	agent:claude-opus-5-5	0.9	game_minutes 548D0h, game_date B7h 8 0 0Ch 0, game_week 16h, then the light's time (+016F7)
-ACD.EXE+01776	actors_gone	agent:claude-opus-5-5	0.9	the 23 actors' flags 4000h, those from 15 (the enemies) C000h
-ACD.EXE+01854	update_actors	agent:claude-opus-5-5	0.8	loops the 23 actors once a pass (rrc calls cell: 176 calls in 176 ticks), calls update_actor for each one in use; writes their positions (a watch on the rats)
-ACD.EXE+01D3C	update_actor	agent:claude-opus-5-5	0.6	called by update_actors for each actor in use; calls move_actor; writes an actor's fields (a watch on the rats)
-ACD.EXE+02025	move_actor	agent:claude-opus-5-5	0.6	writes an actor's x and y (+02049, +0204B), called from update_actor (a watch on the rats)
-ACD.EXE+027E5	hit_blood	agent:claude-opus-5-5	0.85	a hit's blood on the actor's spot, 30 above its feet
+ACD.EXE+0018B	timer_interrupt	agent	0.9	INT 08h's vector at 0118:018B in the walkthrough's run; increments timer_count, calls [0153] if set, chains to the old vector
+ACD.EXE+00390	light_by_hour	agent	0.7	command_keys +04B84: indoors light_levels 14, 13, 14; outdoors by time_of_day (+22C81, DS:3D46, DS:3D66)
+ACD.EXE+00997	level_defaults	agent	0.7	before a level's load: NORMAL.LGT (+00B89), dark_colours 70h, music_level FFh, DS:CB84 0, player_state | 800h, world_flags & 7FFBh, world_flags2 & FDFFh; then +00AA9
+ACD.EXE+00AA9	enter_level	agent	0.7	the buttons' release, level_text_count 0, DS:C37F the MIF's name, +22B9B (world_setup), +01776 (the actors' flags), +03503, then world_loop
+ACD.EXE+00C66	start_game	agent	0.8	the main menu's new game (+0102E) after +2204C: level_file_name start.mif, DS:0A22 Imperial Dungeons, location_kind 2, level_number 0, options | 1, then +00997 (session cell, tick 95 from power-on)
+ACD.EXE+013FC	start_clock	agent	0.9	game_minutes 548D0h, game_date B7h 8 0 0Ch 0, game_week 16h, then the light's time (+016F7)
+ACD.EXE+01776	actors_gone	agent	0.9	the 23 actors' flags 4000h, those from 15 (the enemies) C000h
+ACD.EXE+01854	update_actors	agent	0.8	loops the 23 actors once a pass (rrc calls cell: 176 calls in 176 ticks), calls update_actor for each one in use; writes their positions (a watch on the rats)
+ACD.EXE+01D3C	update_actor	agent	0.6	called by update_actors for each actor in use; calls move_actor; writes an actor's fields (a watch on the rats)
+ACD.EXE+02025	move_actor	agent	0.6	writes an actor's x and y (+02049, +0204B), called from update_actor (a watch on the rats)
+ACD.EXE+027E5	hit_blood	agent	0.85	a hit's blood on the actor's spot, 30 above its feet
 ACD.EXE+02858	corpse_out_of_door	agent	0.8	code: the cell of [si] and [si+4] in level_map_segment's map, high nibble 0Bh: x or y (by the row before's word) to the next cell's middle (+C0h from the far half) or the one before's (-40h); called by the kill +2B190 with SI the actor after its state C5h; port attack::door_side, unit tests (no session's kill is in a door's cell)
 ACD.EXE+02CFE	automap	agent		automap_key (M, the bar's map button with no button released) calls it with clip_rect's bottom 199 and DS:A91C 200, then sets them back and pointer_drawn & FFFEh
-ACD.EXE+031FE	automap_note	agent:claude-opus-5-5	0.6	automap's loop calls it on a click off the buttons and the exit outside location_kind 4 and the wilderness; prior-art:OpenTESArena AutomapUiState.cpp onMouseButtonChanged: a left click off the compass and exit begins a note
-ACD.EXE+03796	automap_clamp	agent:claude-opus-5-5	0.85	in a level whose header +21/+23 (DS:C357/C359) are at least 3Ch and 2Ah, keeps DS:126C in F00h..width*80h-E80h and DS:126E in A7Fh..depth*80h-A00h (past the far edge: one cell, 80h, back); signed compares
-ACD.EXE+037ED	automap_up	agent:claude-opus-5-5	0.9	automap's first button (DS:66CA's 263,24-281,38, the compass's top): DS:126E -= 80h, then automap_clamp; prior-art:OpenTESArena AutomapUiMVC.h CompassUpRegion (264,23,14,14); session automap: the view's y 0D1Dh to 0C9Dh
-ACD.EXE+037F7	automap_down	agent:claude-opus-5-5	0.9	automap's second button (262,58-280,72): DS:126E += 80h, then automap_clamp; prior-art:OpenTESArena CompassDownRegion (264,60,14,14)
-ACD.EXE+03801	automap_right	agent:claude-opus-5-5	0.9	automap's third button (282,42-300,56): DS:126C -= 80h, then automap_clamp; prior-art:OpenTESArena CompassRightRegion (284,41,14,14), which moves the map's offset by -x
-ACD.EXE+0380B	automap_left	agent:claude-opus-5-5	0.9	automap's fourth button (242,41-260,55): DS:126C += 80h, then automap_clamp; prior-art:OpenTESArena CompassLeftRegion (245,41,14,14)
-ACD.EXE+03815	automap_centre	agent:claude-opus-5-5	0.9	automap's fifth button (260,41-282,56, the compass's middle): DS:126C/126E = moved_position's x and y (DS:C3D0, DS:C3D4), then automap_clamp
+ACD.EXE+031FE	automap_note	agent	0.6	automap's loop calls it on a click off the buttons and the exit outside location_kind 4 and the wilderness; prior-art:OpenTESArena AutomapUiState.cpp onMouseButtonChanged: a left click off the compass and exit begins a note
+ACD.EXE+03796	automap_clamp	agent	0.85	in a level whose header +21/+23 (DS:C357/C359) are at least 3Ch and 2Ah, keeps DS:126C in F00h..width*80h-E80h and DS:126E in A7Fh..depth*80h-A00h (past the far edge: one cell, 80h, back); signed compares
+ACD.EXE+037ED	automap_up	agent	0.9	automap's first button (DS:66CA's 263,24-281,38, the compass's top): DS:126E -= 80h, then automap_clamp; prior-art:OpenTESArena AutomapUiMVC.h CompassUpRegion (264,23,14,14); session automap: the view's y 0D1Dh to 0C9Dh
+ACD.EXE+037F7	automap_down	agent	0.9	automap's second button (262,58-280,72): DS:126E += 80h, then automap_clamp; prior-art:OpenTESArena CompassDownRegion (264,60,14,14)
+ACD.EXE+03801	automap_right	agent	0.9	automap's third button (282,42-300,56): DS:126C -= 80h, then automap_clamp; prior-art:OpenTESArena CompassRightRegion (284,41,14,14), which moves the map's offset by -x
+ACD.EXE+0380B	automap_left	agent	0.9	automap's fourth button (242,41-260,55): DS:126C += 80h, then automap_clamp; prior-art:OpenTESArena CompassLeftRegion (245,41,14,14)
+ACD.EXE+03815	automap_centre	agent	0.9	automap's fifth button (260,41-282,56, the compass's middle): DS:126C/126E = moved_position's x and y (DS:C3D0, DS:C3D4), then automap_clamp
 ACD.EXE+03C4C	weapon_kind_follow	agent		command_keys +04937: weapon_kind follows weapon_type unless a spell is shown or player_flags & 10h; weapon_frame 0, the weapon's picture read (session sheet tick 75)
 ACD.EXE+04009	creature_in_cell	agent		carry if the cell of (AX, BX) is in actor_cells' enemies (REPNE SCASW over DS:196F, 8)
-ACD.EXE+04632	dungeon_loaded	agent:claude-opus-5-5	0.7	DS:CD2A's task (world_setup's): world_flags | 1 for a race 6 or class C9h, DS:42B9 0, the music outdoors (+231F9) or the palette, minute_start the clock's count
+ACD.EXE+04632	dungeon_loaded	agent	0.7	DS:CD2A's task (world_setup's): world_flags | 1 for a race 6 or class C9h, DS:42B9 0, the music outdoors (+231F9) or the palette, minute_start the clock's count
 ACD.EXE+0468B	level_entered	agent		DS:CD42's first task, called after a load: the doors' records (DS:CD9E) | 4, a town's (+050B9), the interface drawn again if DS:0D39 changed (+04DD6), the location's own
 ACD.EXE+0481E	command_keys	agent		world_loop's pass calls it after move_player: the keys that aren't movement (key_pressed), the walk's slowing, the music, the weapon, the hotkeys, the game minute
 ACD.EXE+04DD6	interface_redraw	agent		when DS:0D39 changed: player_flags 2000h, the spells' icons (+2973F), the interface picture, its layout (+04F1B: view_rect, the mouse at the view's middle, world_flags | 2000h), the name, the gauges (session saveload tick 67)
 ACD.EXE+05104	fog_layer	agent	0.9	command_keys after +0492C: with the fog's second flag (DS:0F81 & 2) and world_flags without 8000h, the drift (DS:194D, 194F) +4, +2CB48 then +2B394 with the light block, DS:A91A the view's height meanwhile
-ACD.EXE+06C10	read_file	agent:claude-opus-5-5	0.6	every read of the game's files goes through it (rrc files cell: GLOBAL.BSA aside, all reads return to +06C23)
-ACD.EXE+06E10	random_advance	agent:claude-opus-5-5	0.9	random_seed *= 0x6D002D (+06E13..+06E31)
-ACD.EXE+06EA8	random_word	agent:claude-opus-5-5	0.7	returns the next word of random_pool while it has one (counting random_pool_left down, refilled to random_pool_size), else random_advance; rrc show --c
-ACD.EXE+06FC2	random_reseed	agent:claude-opus-5-5	0.5	sets random_seed from FUN_9d64 (|1), random_pool_size to AX/2, and allocates and fills random_pool (+06FC2 --c)
-ACD.EXE+0718A	keyboard_interrupt	agent:claude-opus-5-5	0.9	INT 09h's handler (rrc inputs cell): reads port 60h, sets key_down[scan] to FF or 00, queues translated keys, empties the BIOS buffer
+ACD.EXE+06C10	read_file	agent	0.6	every read of the game's files goes through it (rrc files cell: GLOBAL.BSA aside, all reads return to +06C23)
+ACD.EXE+06E10	random_advance	agent	0.9	random_seed *= 0x6D002D (+06E13..+06E31)
+ACD.EXE+06EA8	random_word	agent	0.7	returns the next word of random_pool while it has one (counting random_pool_left down, refilled to random_pool_size), else random_advance; rrc show --c
+ACD.EXE+06FC2	random_reseed	agent	0.5	sets random_seed from FUN_9d64 (|1), random_pool_size to AX/2, and allocates and fills random_pool (+06FC2 --c)
+ACD.EXE+0718A	keyboard_interrupt	agent	0.9	INT 09h's handler (rrc inputs cell): reads port 60h, sets key_down[scan] to FF or 00, queues translated keys, empties the BIOS buffer
 ACD.EXE+08FC8	update_mouse	agent		calls the reader through DS:B028 (read_mouse), then clamps mouse_x/mouse_y into mouse_bounds
 ACD.EXE+09012	read_mouse	agent		INT 33h AX=3: move_buttons = BL, mouse_x = CX / 2, mouse_y = DX
 ACD.EXE+0965A	text_box	agent		a text box (+0965E): AX,BX place, CX flags (1 kept under, 2/4 centred on clip_rect, 80h drawing, 40h a CR-ended line centred), DX padding, DS:SI text (0Ch font, 09h colour codes): lines measured, the box in DS:1036's tiles (marble.cif 3x3, +09727), the lines drawn; DS:A84C left the flags (session saveload tick 33: Kindly waiteth matches)
 ACD.EXE+09EE9	text_editor	agent		a line of text edited in its buffer (AX,BX place, DX most, DS:SI text, DI,BP box): keys from +0A172 (sync key); Enter or a right click end it, Esc too with pointer_drawn & 1000h (cleared) else empties it; backspace, delete, Home, End, arrows; waits for Enter's release (+0A096, sync enter_release) and empties the key queue (session saveload ticks 22-32: test typed)
 ACD.EXE+0A172	editor_key_wait	agent		text_editor's wait for a key: update_mouse, a right button waits for its release (+0A17E, carry); every 8th poll the cursor XORed (DS:A84C counts); a key from the queue (+0713C, 83h-8Eh as 0) or the arrows' key_down (4Dh 1, 4Bh FFh), else again
 ACD.EXE+0A1B9	editor_cursor_at	agent	0.85	text_editor's start: the cursor for CX pixels into DS:SI's text, by the current font's widths (DS:B034); SI never advances (quirk editor_cursor_first_width)
-ACD.EXE+0A26F	world_loop	agent:claude-opus-5-5	0.8	its pass (+0A2AC..+0A459) ends waiting for timer_count to pass pass_start_count, and runs once a frame of the 3D view in the cell session (rrc show ACD.EXE+0A26F --asm; rrc record cell: 176 ticks)
-ACD.EXE+0A4ED	level_load	agent:claude-opus-5-5	0.7	world_loop's entry: floor_limit, DS:C2C2, +0E322, +0E122, liquid_seen 1, the view's tables, load_level (unless DS:CD5E or #), DS:CD2A's task, +0E5C9
-ACD.EXE+0A5D1	view_clip	agent:claude-opus-5-5	0.7	the clip kept (DS:BA58) and set to view_rect, DS:C3D6 the middle column (plus DS:CB86), bob_height the middle row (world_loop each pass at +0A3F9, its entry, +0A4ED)
+ACD.EXE+0A26F	world_loop	agent	0.8	its pass (+0A2AC..+0A459) ends waiting for timer_count to pass pass_start_count, and runs once a frame of the 3D view in the cell session (rrc show ACD.EXE+0A26F --asm; rrc record cell: 176 ticks)
+ACD.EXE+0A4ED	level_load	agent	0.7	world_loop's entry: floor_limit, DS:C2C2, +0E322, +0E122, liquid_seen 1, the view's tables, load_level (unless DS:CD5E or #), DS:CD2A's task, +0E5C9
+ACD.EXE+0A5D1	view_clip	agent	0.7	the clip kept (DS:BA58) and set to view_rect, DS:C3D6 the middle column (plus DS:CB86), bob_height the middle row (world_loop each pass at +0A3F9, its entry, +0A4ED)
 ACD.EXE+0A94E	savegame_write	agent		save_screen: moved_position from player_position (+0A961), SAVEGAME's blocks: the screen, 768 bytes, the game block DS:BB08 (DE7h), the map and floor (+0A665)
 ACD.EXE+0A9A6	savegame_read	agent		load_screen: SAVEGAME's blocks read (the screen skipped with DS:C995), player_position from moved_position (+0AA2B), the map and floor (+0A72E), liquid_seen FFh, the level's INF again (+0EC03, +0DA8E, +0E5C9)
-ACD.EXE+0AA5D	profile_mark	agent:claude-opus-5-5	0.6	a RET alone, called with AX = 0x64..0x70 between world_loop's steps
-ACD.EXE+0C019	clear_pass_tables	agent:claude-opus-5-5	0.5	zeroes 128 words at DS:D330 and a word in each of 128 6-byte entries at DS:D43C; called after world_loop's wait
-ACD.EXE+0D3F9	fading_cell	agent:claude-opus-5-5	0.85	a cell with bits C0h: in the first 16 moving_walls its light is given; the pass's first such cell steps it (DS:D73C)
-ACD.EXE+0D456	moving_wall	agent:claude-opus-5-5	0.85	a free place of moving_walls for a cell, its number; the cell's bits 4040h on
-ACD.EXE+0D476	moving_walls_step	agent:claude-opus-5-5	0.85	each pass (world_loop +0A3DA): at 0Dh the cell empty, or back at 0 its bits off
-ACD.EXE+0DB43	screen_to_floor	agent:claude-opus-5-5	0.85	a pointer's place as world x, y: by the player's height the rows make a depth, the columns a side, turned by the angle
-ACD.EXE+0E0CA	moving_light_on	agent:claude-opus-5-5	0.8	the first free of DS:BB0C's 32: x, y, radius; count + 1
-ACD.EXE+0E0F5	moving_light_off	agent:claude-opus-5-5	0.8	count - 1, x 8000h
-ACD.EXE+0E880	load_level	agent:claude-opus-5-5	0.7	opens the level's MIF file and reads its chunks (rrc files cell --file START.MIF: MHDR into level_header, LEVL's NAME, INFO, NUMF, TRIG, LOCK, MAP1, FLOR), from world_loop's start (+0A4ED)
-ACD.EXE+0E930	read_level_chunks	agent:claude-opus-5-5	0.5	reads START.MIF's LEVL sub-chunks for load_level (rrc files cell --file START.MIF)
-ACD.EXE+0EC03	read_inf	agent:claude-opus-5-5	0.8	the level's INF (named by the MIF's INFO): the platforms' heights, the flats' records and kinds, the walls' keywords (DS:E35B), the textures' pages, the sounds and texts; at its end DS:CD2E's tasks (session cell tick 95: rrc watch)
-ACD.EXE+0F06B	inf_number	agent:claude-opus-5-5	0.8	the next number on an INF's line (past non-digits; 0 at # or CR): CX the number, BX its low 4 bits, DX past its end
-ACD.EXE+0F0BC	inf_texture_line	agent:claude-opus-5-5	0.7	a texture's file: its 4 KB textures read into the pages (DS:A868, DS:A86B), DS:A86A one more each; with world_flags2 & 400h an IMG's 1 or a SET's #n skipped unless marked (DS:A29D)
-ACD.EXE+0F22D	inf_flat_line	agent:claude-opus-5-5	0.8	an @FLATS line: the flat's record at flat_base + DS:A86C (its first four bytes 0; Y +0, H +1, N +2, F +3, any other letter +4), its name into the list, DS:A86C + 1
+ACD.EXE+0AA5D	profile_mark	agent	0.6	a RET alone, called with AX = 0x64..0x70 between world_loop's steps
+ACD.EXE+0C019	clear_pass_tables	agent	0.5	zeroes 128 words at DS:D330 and a word in each of 128 6-byte entries at DS:D43C; called after world_loop's wait
+ACD.EXE+0D3F9	fading_cell	agent	0.85	a cell with bits C0h: in the first 16 moving_walls its light is given; the pass's first such cell steps it (DS:D73C)
+ACD.EXE+0D456	moving_wall	agent	0.85	a free place of moving_walls for a cell, its number; the cell's bits 4040h on
+ACD.EXE+0D476	moving_walls_step	agent	0.85	each pass (world_loop +0A3DA): at 0Dh the cell empty, or back at 0 its bits off
+ACD.EXE+0DB43	screen_to_floor	agent	0.85	a pointer's place as world x, y: by the player's height the rows make a depth, the columns a side, turned by the angle
+ACD.EXE+0E0CA	moving_light_on	agent	0.8	the first free of DS:BB0C's 32: x, y, radius; count + 1
+ACD.EXE+0E0F5	moving_light_off	agent	0.8	count - 1, x 8000h
+ACD.EXE+0E880	load_level	agent	0.7	opens the level's MIF file and reads its chunks (rrc files cell --file START.MIF: MHDR into level_header, LEVL's NAME, INFO, NUMF, TRIG, LOCK, MAP1, FLOR), from world_loop's start (+0A4ED)
+ACD.EXE+0E930	read_level_chunks	agent	0.5	reads START.MIF's LEVL sub-chunks for load_level (rrc files cell --file START.MIF)
+ACD.EXE+0EC03	read_inf	agent	0.8	the level's INF (named by the MIF's INFO): the platforms' heights, the flats' records and kinds, the walls' keywords (DS:E35B), the textures' pages, the sounds and texts; at its end DS:CD2E's tasks (session cell tick 95: rrc watch)
+ACD.EXE+0F06B	inf_number	agent	0.8	the next number on an INF's line (past non-digits; 0 at # or CR): CX the number, BX its low 4 bits, DX past its end
+ACD.EXE+0F0BC	inf_texture_line	agent	0.7	a texture's file: its 4 KB textures read into the pages (DS:A868, DS:A86B), DS:A86A one more each; with world_flags2 & 400h an IMG's 1 or a SET's #n skipped unless marked (DS:A29D)
+ACD.EXE+0F22D	inf_flat_line	agent	0.8	an @FLATS line: the flat's record at flat_base + DS:A86C (its first four bytes 0; Y +0, H +1, N +2, F +3, any other letter +4), its name into the list, DS:A86C + 1
 ACD.EXE+0F478	collide	agent		tries the new position, new x with old y, old x with new y, then the old (+0F60A each): the first free one
-ACD.EXE+0F4EB	position_taken	agent:claude-opus-5-5	0.8	missile_blocked's +0A946: by map_cell, carry when the place can't hold a thing: walls, shut doors, solid flats, a platform's height
-ACD.EXE+0F565	map_cell	agent:claude-opus-5-5	0.85	FS = level_map_segment; tests the word at (BX>>7)*256 + (AX>>7)*2: the cell at x=AX, y=BX
-ACD.EXE+0F57C	move_player	agent:claude-opus-5-5	0.6	world_loop calls it on moved_position between the copies (+0A3B3); the position changes only while walking
+ACD.EXE+0F4EB	position_taken	agent	0.8	missile_blocked's +0A946: by map_cell, carry when the place can't hold a thing: walls, shut doors, solid flats, a platform's height
+ACD.EXE+0F565	map_cell	agent	0.85	FS = level_map_segment; tests the word at (BX>>7)*256 + (AX>>7)*2: the cell at x=AX, y=BX
+ACD.EXE+0F57C	move_player	agent	0.6	world_loop calls it on moved_position between the copies (+0A3B3); the position changes only while walking
 ACD.EXE+0F60A	test_position	agent		for collide: the creatures' cells (far pointer DS:CD6A, +04009) unless E3A1, then the sub-cell (+0F697): 0 free; a wall hit runs +0F76F
 ACD.EXE+0F697	position_sub_cell	agent		builds collision_grid for the position's cell (+0FB3A) and returns its sub-cell's value (AL)
 ACD.EXE+0F76F	wall_hit	agent		the level's exit walls change the level; a wall in special_walls returns its index (AX, ZF clear); else ZF set
 ACD.EXE+0F8E1	step_position	agent		moved_position += (AX * 2 * sine[BX] >> 16, AX * 2 * sine[BX + 128] >> 16), then collide (+0F478) from the old position
-ACD.EXE+0F9C4	floor_step	agent:claude-opus-5-5	0.85	move_player after input_frame: world_flags2 & EFh, world_flags & F7FFh, view_shift 0; the height the player's place wants; falling (800h) or at it (water: 10h and the view's bob)
+ACD.EXE+0F9C4	floor_step	agent	0.85	move_player after input_frame: world_flags2 & EFh, world_flags & F7FFh, view_shift 0; the height the player's place wants; falling (800h) or at it (water: 10h and the view's bob)
 ACD.EXE+0FB3A	build_collision_grid	agent		clears collision_grid, then classifies (+0FB81) and stamps (+0FC5B) the 3 x 3 cells
 ACD.EXE+0FB81	cell_shape	agent		a map cell's collision: CL the stamp, SI the shape, carry for none (walls, doors, flats, diagonals, raised blocks)
 ACD.EXE+0FC5B	stamp_shape	agent		copies a shape's nonzero sub-cells into collision_grid as CL, shifted by AX columns and BX rows
@@ -73,11 +73,11 @@ ACD.EXE+126A7	sheet_next_page	agent		Next Page's handler (3276:52B0's first): DS
 ACD.EXE+12FFD	equipment_page	agent		the sheet's equipment page: set up and drawn (+13020: the items' list, DS:1296 selected 0, DS:129A 1), DS:B7C4 | 4, button_screen with 3276:57D8 (the list, its arrows, Drop D, Exit Esc, Spellbook S), & FBh, the release
 ACD.EXE+13406	equipment_list_click	agent		the equipment list's handler: the row under the mouse selected (+1359E); the selected one clicked again (not a right click) worn or taken off when the class may use it (+190B2) and it fits (+19144): +18F45, +18C5A, the figure drawn again (session sheet ticks 67-68: the shortsword worn)
 ACD.EXE+1359E	equipment_list_row	agent		the equipment list's row under mouse_y (61 the first's bottom, 11 apart, as many as the items present DS:129D and DS:126C, at most 7) plus DS:1297: DS:1296; none FFh; past the items DS:1270 1 (+13896); a right click's description (+132C8)
-ACD.EXE+148F3	roll_weather	agent:claude-opus-5-5	0.8	36 places' weather (DS:0A5A): a roll of 100 (+161D2) picks one of five by the place's climate (DS:3532, DS:3556) and the month's season (DS:3526, +14C16)
-ACD.EXE+14C16	month_of_year	agent:claude-opus-5-5	0.8	(game_minutes mod 518400) / 43200, 0 above 12, in BX
+ACD.EXE+148F3	roll_weather	agent	0.8	36 places' weather (DS:0A5A): a roll of 100 (+161D2) picks one of five by the place's climate (DS:3532, DS:3556) and the month's season (DS:3526, +14C16)
+ACD.EXE+14C16	month_of_year	agent	0.8	(game_minutes mod 518400) / 43200, 0 above 12, in BX
 ACD.EXE+14F61	record_derive	agent		a record's numbers from its attributes (+29h on): damage bonus +39h, +3Bh, spell points +3Dh and +68h (+15113), +3Fh, +43h, +45h, defence +47h, to hit +49h, +4Bh, +4Dh, +4Fh, +51h, +53h, +55h, the fight bonus +57h (its divisor doubled: 50), +5Fh, resistance +62h, +64h, +6Ah
-ACD.EXE+15B8E	rest	agent:claude-opus-5-5	0.6	rest_key calls it once rest_allowed allows it
-ACD.EXE+16E76	message_wait	agent:claude-opus-5-5	0.85	message_box's wait unless input_flags & 800h: the key queue emptied, then update_mouse and the joystick's mouse until key_queue's count (DS:ACB0) or move_buttons is nonzero
+ACD.EXE+15B8E	rest	agent	0.6	rest_key calls it once rest_allowed allows it
+ACD.EXE+16E76	message_wait	agent	0.85	message_box's wait unless input_flags & 800h: the key queue emptied, then update_mouse and the joystick's mouse until key_queue's count (DS:ACB0) or move_buttons is nonzero
 ACD.EXE+16F91	wait_for_click	agent		loops update_mouse, the joystick's mouse (ACD.EXE+2F501), the cursor (ACD.EXE+077EC) and the screen (ACD.EXE+09466) until move_buttons is nonzero (answers mouse_x, mouse_y) or, with player_state & 2, Esc is down (answers FFFF); clears player_state bit 2
 ACD.EXE+17308	message_box	agent		the buttons' release (+17325), the key queue emptied, text_box with flags 4007h padding 5 into the buffer, the dissolve (+16937), copied; with input_flags & 800h no wait, else +16E76 waits for a click
 ACD.EXE+17634	button_screen	agent		a screen of buttons (ES:SI a table of CX 62h-byte entries: x, y, w, h, key at +59h, far handler +5Eh): each round the key queue emptied and, unless DS:B7C4 & 4, the release waited (+17761); polls (+17731, sync button_wait); the first button whose key matches (capitals) or under a pressed mouse runs; DS:B7C4 & 1 ends it (session sheet)
@@ -99,12 +99,12 @@ ACD.EXE+18517	spellmaker_buy	agent	0.85	Buy: no name, no effect, too little gold
 ACD.EXE+185D7	spell_effects_draw	agent	0.85	each of the record's three effects at x 12h from y 52h: its name (+1865F) and its text's lines (+186C7) by DS:5471; guildspell's frames match
 ACD.EXE+186C7	spell_effect_text	agent	0.85	the n-th text of spellmkr.txt (DS:5866), its % codes the record's words and names, sprintf'd into DS:1044 and cut at its line ends; CX the lines; guildspell's frames match
 ACD.EXE+18C5A	weapon_type_set	agent		weapon_type from the worn weapon (+18E50: category 1 and worn) by its item class (0 none, 1 below 0Bh, 2-5 for 0Bh-0Fh, 6 above); none worn, 7 plus the hand of a worn class-3 item (2 without) (session sheet tick 68: 1)
-ACD.EXE+18CC8	item_name	agent:claude-opus-5-5	0.85	by kind, category, flags 1 and 2: DS:35F0, 2204, 5D7C's lists, 28CD, 5E30, +27CEC
+ACD.EXE+18CC8	item_name	agent	0.85	by kind, category, flags 1 and 2: DS:35F0, 2204, 5D7C's lists, 28CD, 5E30, +27CEC
 ACD.EXE+18F45	item_wear	agent		an item worn or taken off: kind 80h-88h loses its hand; worn, its effect off (+16A5A); else what is in its way taken off (+18F84), its effect on (+169B4), the record's numbers again (+14F61); its flags' 80h flipped (session sheet tick 68)
 ACD.EXE+190B2	class_may_use	agent		carry when the class (AX) may use the item at SI: not from kind 8Dh, condition not 0, category not 3; a weapon's item class in the class's list (3276:3C25, 0 any), a shield's in 3276:3C71, armour's hand at least the class's 3276:3CA4 (class 11h not material 2)
 ACD.EXE+19144	item_fits	agent		carry when an item fits as worn: armour (kind from 80h), worn, or not magic (flags & 1); a magic one of category 2 checked against the others' hands
-ACD.EXE+191CD	item_remove	agent:claude-opus-5-5	0.85	its effects off; a potion's count less one, gone below 0; the later items up one
-ACD.EXE+19251	items_sort	agent:claude-opus-5-5	0.85	the items reordered: by class within armour, shields, weapons, category 2, potions (+1934D, +19375)
+ACD.EXE+191CD	item_remove	agent	0.85	its effects off; a potion's count less one, gone below 0; the later items up one
+ACD.EXE+19251	items_sort	agent	0.85	the items reordered: by class within armour, shields, weapons, category 2, potions (+1934D, +19375)
 ACD.EXE+19FBE	creature_class_setup	agent		the level's creatures' class from the first record's race and flags: ambient_sound (DS:2BF2 by race, monsters only), DS:0FF3, enemies_in_use 0, the encounters' setup (+1A452, +25CA0), active_enemies (session saveload tick 67)
 ACD.EXE+1C07E	guild_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 7 (a mages' guild)
 ACD.EXE+1C14D	guild_spellmaker	agent	0.85	the guild menu's Spellmaker (a caster's S): +0A611 the level written away, pointer_drawn & FFFEh, +179A4, +0A6B5 the level back; sessions spellmaker, spellmkname
@@ -115,23 +115,23 @@ ACD.EXE+1CB2A	guild_spells	agent	0.85	PICK ITEM's Spells (DS:7149's third): the 
 ACD.EXE+1D27C	tavern_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 4 (a tavern)
 ACD.EXE+1DB98	temple_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 5 (a temple)
 ACD.EXE+1DFEC	store_repair	agent	0.7	DS:8ACD's third handler (Repair) of equipment_menu
-ACD.EXE+1F4C6	creature_picked	agent:claude-opus-5-5	0.85	the view's pick an enemy: within a cell the waiting spell is thrown; else You see a %s..., +2998C; t-8 compared
+ACD.EXE+1F4C6	creature_picked	agent	0.85	the view's pick an enemy: within a cell the waiting spell is thrown; else You see a %s..., +2998C; t-8 compared
 ACD.EXE+1F70E	npc_click	agent		+1F531 calls it for a click on an NPC or outdoors: a citizen's ASK ABOUT ? (DS:8523), a building's keeper
 ACD.EXE+20DCE	equipment_menu	agent	0.7	+1F701 calls it through DS:869F's table for a building of kind 6 (DS:869B): choice_box MENU OPTIONS (DS:8A74; Buy, Sell, Repair, sTeal, Exit), each by DS:8ACD's near table
 ACD.EXE+20F1B	store_sell	agent	0.7	DS:8ACD's second handler (Sell) of equipment_menu
 ACD.EXE+210E1	store_buy	agent	0.7	DS:8ACD's first handler (Buy) of equipment_menu
 ACD.EXE+21606	store_steal	agent	0.7	DS:8ACD's fourth handler (sTeal) of equipment_menu
-ACD.EXE+2204C	first_game	agent:claude-opus-5-5	0.8	once (DS:3B07 bit 0): the creatures' records allocated (creature_data_segment), DS:1B94's table, the clock (+013FC), weapon_kind_follow, the weather (+148F3), the spells' files (+2A381), player_state | 2000h, the start-up's flats (+22014)
+ACD.EXE+2204C	first_game	agent	0.8	once (DS:3B07 bit 0): the creatures' records allocated (creature_data_segment), DS:1B94's table, the clock (+013FC), weapon_kind_follow, the weather (+148F3), the spells' files (+2A381), player_state | 2000h, the start-up's flats (+22014)
 ACD.EXE+22946	world_setup	agent		after a load (+2631B) and as play starts: the message's timer 0, world_frame_count 0, world_flags2 | 442h, weapon_kind FFh, world_loop's task lists, the doors' and steps' sounds, view_distance from detail, walk_accel 0, player_cell from moved_position, +02631 (session saveload tick 67)
 ACD.EXE+2542A	game_menu	agent		Esc in hotkeys: draws the menu (NEW GAME... CONTINUE, frame of the cell session's tick 18), waits for a click (wait_for_click) and runs the button under it from the table at DS:5C2C (x0, y0, x1, y1, near handler; FFFF closes it: CONTINUE)
 ACD.EXE+254DE	character_sheet	agent		hotkeys' F1 (or the joystick's button 8) and the bar's portrait (button 8, x 15-53, y 166-194): the player's record (DS:01A4) shown by +29CF0
 ACD.EXE+25520	hotkeys	agent		command_keys calls it: key_pressed for Esc (the game menu), A (ready the weapon, as the crossed swords), C, P, S, U, M, F1, F8 (player_state ^ 2000h), L, R, one a pass
 ACD.EXE+25606	rest_key	agent		hotkeys' R: +25625, then +15B8E unless carry
-ACD.EXE+25625	rest_allowed	agent:claude-opus-5-5	0.85	rest_key calls it first: carry (refused, a message box) with active_enemies (DS:5CD2), world_flags2 & 10h or world_flags & 4 (DS:5CF8); allowed with world_flags2 & 200h, outside location_kind 4, or there with DS:0D48 0Bh or 8, DS:191D; DS:0D48 4: +1D324
+ACD.EXE+25625	rest_allowed	agent	0.85	rest_key calls it first: carry (refused, a message box) with active_enemies (DS:5CD2), world_flags2 & 10h or world_flags & 4 (DS:5CF8); allowed with world_flags2 & 200h, outside location_kind 4, or there with DS:0D48 0Bh or 8, DS:191D; DS:0D48 4: +1D324
 ACD.EXE+25699	key_p	agent		hotkeys' P: sets DS:061E to FFFDh, DS:061A:061C to 5B5Ch:DS, player_flags |= 1
 ACD.EXE+256C3	logbook_key	agent		hotkeys' L: draws into a copy of the screen (+06E38, +0A69E) and waits
 ACD.EXE+2576D	key_u	agent		hotkeys' U: an item of the player's record (DS:01A4) through +25A8A and +19427
-ACD.EXE+257AF	travel_allowed	agent:claude-opus-5-5	0.85	world_map_key calls it first: no carry when world_flags & 4 or DS:1A81; else the message box 'You cannot travel from here.' (DS:5D0D) and carry; session travel: Shift M in the start dungeon shows it
+ACD.EXE+257AF	travel_allowed	agent	0.85	world_map_key calls it first: no carry when world_flags & 4 or DS:1A81; else the message box 'You cannot travel from here.' (DS:5D0D) and carry; session travel: Shift M in the start dungeon shows it
 ACD.EXE+257DF	world_map_key	agent		hotkeys' Shift M (M with a Shift down)
 ACD.EXE+2587A	automap_key	agent		hotkeys' M: takes the pointer off, calls +02CFE with DS:A91A/A91C set to C7h/C8h
 ACD.EXE+258D1	key_s_action	agent		hotkeys' S (+2579C) calls it
@@ -141,8 +141,8 @@ ACD.EXE+259FB	menu_drop_to_dos	agent		game_menu's DROP TO DOS button (DS:5C2C's 
 ACD.EXE+25A37	menu_save_game	agent		game_menu's SAVE GAME button (DS:5C2C's third entry, handler 3542:0617)
 ACD.EXE+25A3E	menu_load_game	agent		game_menu's LOAD GAME button (DS:5C2C's second entry, handler 3542:061E)
 ACD.EXE+25A47	menu_new_game	agent		game_menu's NEW GAME button (DS:5C2C's first entry, handler 3542:0627)
-ACD.EXE+25B18	panel_list	agent:claude-opus-5-5	0.85	the list in the bar's panel: spec DS:5AF4 with its texts, count, colours FDh, FEh, F9h, F2h, F5h, font DS:102E (teeny), the panel kept, list box +31C30, kept back; cast_spell's spells and U's
-ACD.EXE+25EA0	mark_creature_flats	agent:claude-opus-5-5	0.9	each map cell whose high byte is 8xh and whose flat is one of the first 50 level_creature_flats gets the high byte's bit 1 (from +04531, DS:CD2E's task, and level_entered)
+ACD.EXE+25B18	panel_list	agent	0.85	the list in the bar's panel: spec DS:5AF4 with its texts, count, colours FDh, FEh, F9h, F2h, F5h, font DS:102E (teeny), the panel kept, list box +31C30, kept back; cast_spell's spells and U's
+ACD.EXE+25EA0	mark_creature_flats	agent	0.9	each map cell whose high byte is 8xh and whose flat is one of the first 50 level_creature_flats gets the high byte's bit 1 (from +04531, DS:CD2E's task, and level_entered)
 ACD.EXE+25FD2	save_screen	agent		menu_save_game (+25A37) calls it, then sets carry: the menu closes
 ACD.EXE+26212	load_screen	agent		menu_load_game (+25A3E) calls it, then sets carry: the menu closes; +266E8 in it waits for a click
 ACD.EXE+2631B	saveengn_read	agent		load_screen: SAVEENGN read (the player's block decrypted by +26802, the creatures, EMS page 6's 15E0h bytes, DS:1020's 120h), player_state's bit 4 kept, then the creatures' class (+19FBE), the spells, world_setup (+22946), loaded_flag_80
@@ -150,59 +150,59 @@ ACD.EXE+265E2	running_files_copy	agent		save_screen: each *.<game_number> file c
 ACD.EXE+26671	slot_files_copy	agent		load_screen: each *.<save_slot> file copied to the running game's *.<game_number> (+2653F)
 ACD.EXE+266E8	slot_list	agent		save_screen and load_screen call it: loadsave.img, NAMES.DAT read to DS:9686, each name not empty over a cleared row from y 4, 14 apart; wait_for_click with player_state|2; Esc carry; a click at x 5-13Ah, its row's release waited (+267A7, sync slot_release); slot (y-4)/14, past 9 again; DS:127A/127C the row (session saveload, ticks 17-21)
 ACD.EXE+26802	save_crypt	agent		SAVEENGN's player block (SI, CX bytes) XORed in place: byte i with the low byte of (n-i) rotated right by its low 4 bits (the original's slot decodes so)
-ACD.EXE+26B38	level_check	agent:claude-opus-5-5	0.85	player_flags 100h off, the level the experience makes above the record's a new one; a-26 compared
-ACD.EXE+26B93	level_by_experience	agent:claude-opus-5-5	0.85	the class's number (3276:47AE) x 30/16 a level for the first 9, x 24/16 after (+26BFE)
-ACD.EXE+26F70	world_map	agent:claude-opus-5-5	0.6	world_map_key calls it once travel is allowed (no boat, no enemies near); carry: a journey chosen (DS:0FCE 0, DS:C994 1, +25866, world_flags | 80h); prior-art:OpenTESArena WorldMapUiState/ProvinceMapUiState
-ACD.EXE+27CEC	item_name_magic	agent:claude-opus-5-5	0.85	in DS:1395: material (DS:263F), the kind, what it does; category 2 by hand (DS:786A's handlers at CS +27CE0)
-ACD.EXE+27EB8	logbook_show	agent:claude-opus-5-5	0.85	logbook_key calls it after logbook.img: opens LOG.<save_slot> (DS:78D6 'log.', +28013 puts the slot's two digits), reads it whole into [9030h]; missing or empty, 'Your logbook is empty.' (DS:78EF) centred at A0h,64h; then logbook_poll until carry. Session logbook: empty after a new game
-ACD.EXE+28013	logbook_file_name	agent:claude-opus-5-5	0.8	writes save_slot's two decimal digits after the '.' of the log's name (DS:78D6 'log.')
-ACD.EXE+2802C	logbook_poll	agent:claude-opus-5-5	0.85	logbook_show's loop: the joystick's mouse, update_mouse ORed with the buttons it had, the pointer, the screen; carry (close) on joystick button 20h, Esc, or the buttons down at y B4h-C3h, x 107h-127h; x 25h-4Ch: More... (+280A2); session logbook: More with an empty log changes nothing, the right part closes it
+ACD.EXE+26B38	level_check	agent	0.85	player_flags 100h off, the level the experience makes above the record's a new one; a-26 compared
+ACD.EXE+26B93	level_by_experience	agent	0.85	the class's number (3276:47AE) x 30/16 a level for the first 9, x 24/16 after (+26BFE)
+ACD.EXE+26F70	world_map	agent	0.6	world_map_key calls it once travel is allowed (no boat, no enemies near); carry: a journey chosen (DS:0FCE 0, DS:C994 1, +25866, world_flags | 80h); prior-art:OpenTESArena WorldMapUiState/ProvinceMapUiState
+ACD.EXE+27CEC	item_name_magic	agent	0.85	in DS:1395: material (DS:263F), the kind, what it does; category 2 by hand (DS:786A's handlers at CS +27CE0)
+ACD.EXE+27EB8	logbook_show	agent	0.85	logbook_key calls it after logbook.img: opens LOG.<save_slot> (DS:78D6 'log.', +28013 puts the slot's two digits), reads it whole into [9030h]; missing or empty, 'Your logbook is empty.' (DS:78EF) centred at A0h,64h; then logbook_poll until carry. Session logbook: empty after a new game
+ACD.EXE+28013	logbook_file_name	agent	0.8	writes save_slot's two decimal digits after the '.' of the log's name (DS:78D6 'log.')
+ACD.EXE+2802C	logbook_poll	agent	0.85	logbook_show's loop: the joystick's mouse, update_mouse ORed with the buttons it had, the pointer, the screen; carry (close) on joystick button 20h, Esc, or the buttons down at y B4h-C3h, x 107h-127h; x 25h-4Ch: More... (+280A2); session logbook: More with an empty log changes nothing, the right part closes it
 ACD.EXE+28262	input_frame	agent		move_player calls it through the far pointer at +47DB4 (293E:0002): spell targeting, jumping, key_movement, the mouse zones, the movers
 ACD.EXE+286D3	key_movement	agent		arrow keys (key_down 72, 80, 75, 77; Ctrl 29 strafes) run the mouse movers with mouse_x/mouse_y set to a zone's edge
 ACD.EXE+287BA	move_forward	agent		speed from mouse_y's place in the forward zone (move_zones), along player_angle
 ACD.EXE+28900	turn_left	agent		player_angle -= (zone offset << 8 / width) * turn_speed >> 8 (move_zones +0x28..+0x2C)
 ACD.EXE+2895A	turn_right	agent		player_angle += (zone offset << 8 / width) * turn_speed >> 8 (move_zones +0x40..+0x44)
-ACD.EXE+28DB2	clicked_cell	agent:claude-opus-5-5	0.85	the floor's cell under the pointer: +0DB43, within the map
-ACD.EXE+28DF7	lock_at	agent:claude-opus-5-5	0.85	the level's lock on a cell (level_locks)
+ACD.EXE+28DB2	clicked_cell	agent	0.85	the floor's cell under the pointer: +0DB43, within the map
+ACD.EXE+28DF7	lock_at	agent	0.85	the level's lock on a cell (level_locks)
 ACD.EXE+28F80	walk	agent		AX (speed) * walk_accel >> 8 along BX (angle), via step_position; walk_accel up 0x20 while move_buttons bit 0, else down 0x40
 ACD.EXE+28FE5	mouse_buttons	agent		update_mouse, then buttons_released from move_buttons and buttons_before (+29001)
-ACD.EXE+295DA	no_spells_icon	agent:claude-opus-5-5	0.8	player_flags | 8 and its icon drawn for a class without the record's +5 bit 20h, unless set (interface_redraw, command_keys +0492C)
-ACD.EXE+29CF0	spell_thrown	agent:claude-opus-5-5	0.8	+28BE2's: the click a spell waits for; by its target: 1 at what was clicked, 3 at a place, 2 and 4 missile_launch; then spell_wait_end
-ACD.EXE+29D9C	spell_wait_end	agent:claude-opus-5-5	0.85	weapon_type, input_flags' low byte back (DS:7DBA), weapon_kind FFh, weapon frame 1Eh, weapon_blocked 0, status_timer 0
-ACD.EXE+29DEA	spell_begin	agent:claude-opus-5-5	0.8	cast's: a free active spell record (spell_slot, DS:7F86, 16h each), its level + 1 at +8, the caster at +4, the spell at +0, DS:0620; spell_target; no target wanted, spell_on_caster at once; else input_flags & FFEFh, DS:0D49 FFh, for a click
-ACD.EXE+29EB4	spell_slot	agent:claude-opus-5-5	0.85	the first active spell record of DS:7F86 (16h each) with +0Ah bit 0 clear, its +0Ah 1
-ACD.EXE+29EC9	spell_target	agent:claude-opus-5-5	0.8	by the spell's target (+24h) and flags (+27h & 80h): none wanted (0 or less) no carry; else carry, DS:061E FFFDh, a status text (DS:7F35, 7F4A or 7F62), +0Ah | 20h, DS:0620, DS:0A21 0, 1 or FFh
-ACD.EXE+29F4C	spell_on_caster	agent:claude-opus-5-5	0.8	DS:0D5C the player's record, DS:0D5A 1, spell_apply
-ACD.EXE+29F60	wanderlight	agent:claude-opus-5-5	0.85	a missile of flags 200h with a light of the spell's number, along the player's angle; w-3 compared
-ACD.EXE+29FD2	missile_launch	agent:claude-opus-5-5	0.85	the first of missiles with life 0: from the place and angle at DS:929E, state +2A5CA's + 0Ch, life 1Eh, light 1F4h, sound 7; session dart
-ACD.EXE+2A131	missiles_step	agent:claude-opus-5-5	0.85	each pass after update_actors: a delay counted, a life counted, two moves of 50 along the angle, each tested (missile_blocked)
-ACD.EXE+2A279	missile_blocked	agent:claude-opus-5-5	0.8	carry: an actor's in its cell (+28CE7) that's an enemy's, or +0F4EB finds the place taken
-ACD.EXE+2A2FB	spell_choose	agent:claude-opus-5-5	0.85	cast_spell's choice: the spells' names (+2A344) one after another into DS:929E; [8036h] 9: sorted (+00B9C) and the panel's list (+25B18), the row mapped through DS:1044; else a list box (+17070); session cast: Fire Dart, Light Heal
-ACD.EXE+2A344	spell_name	agent:claude-opus-5-5	0.85	a spell's name (+34h of its 85-byte record) copied on: 3276:0's SPELLS records, with bit 7 3276:2A80's SPELLSG; prior-art:OpenTESArena ArenaTypes.h SpellData (85 bytes, name at +34h)
-ACD.EXE+2A369	spell_record	agent:claude-opus-5-5	0.85	a spell's record in GS:SI: 3276:0's SPELLS (32), with bit 7 3276:2A80's SPELLSG (128), 85 bytes each; prior-art:OpenTESArena ArenaTypes.h SpellData
+ACD.EXE+295DA	no_spells_icon	agent	0.8	player_flags | 8 and its icon drawn for a class without the record's +5 bit 20h, unless set (interface_redraw, command_keys +0492C)
+ACD.EXE+29CF0	spell_thrown	agent	0.8	+28BE2's: the click a spell waits for; by its target: 1 at what was clicked, 3 at a place, 2 and 4 missile_launch; then spell_wait_end
+ACD.EXE+29D9C	spell_wait_end	agent	0.85	weapon_type, input_flags' low byte back (DS:7DBA), weapon_kind FFh, weapon frame 1Eh, weapon_blocked 0, status_timer 0
+ACD.EXE+29DEA	spell_begin	agent	0.8	cast's: a free active spell record (spell_slot, DS:7F86, 16h each), its level + 1 at +8, the caster at +4, the spell at +0, DS:0620; spell_target; no target wanted, spell_on_caster at once; else input_flags & FFEFh, DS:0D49 FFh, for a click
+ACD.EXE+29EB4	spell_slot	agent	0.85	the first active spell record of DS:7F86 (16h each) with +0Ah bit 0 clear, its +0Ah 1
+ACD.EXE+29EC9	spell_target	agent	0.8	by the spell's target (+24h) and flags (+27h & 80h): none wanted (0 or less) no carry; else carry, DS:061E FFFDh, a status text (DS:7F35, 7F4A or 7F62), +0Ah | 20h, DS:0620, DS:0A21 0, 1 or FFh
+ACD.EXE+29F4C	spell_on_caster	agent	0.8	DS:0D5C the player's record, DS:0D5A 1, spell_apply
+ACD.EXE+29F60	wanderlight	agent	0.85	a missile of flags 200h with a light of the spell's number, along the player's angle; w-3 compared
+ACD.EXE+29FD2	missile_launch	agent	0.85	the first of missiles with life 0: from the place and angle at DS:929E, state +2A5CA's + 0Ch, life 1Eh, light 1F4h, sound 7; session dart
+ACD.EXE+2A131	missiles_step	agent	0.85	each pass after update_actors: a delay counted, a life counted, two moves of 50 along the angle, each tested (missile_blocked)
+ACD.EXE+2A279	missile_blocked	agent	0.8	carry: an actor's in its cell (+28CE7) that's an enemy's, or +0F4EB finds the place taken
+ACD.EXE+2A2FB	spell_choose	agent	0.85	cast_spell's choice: the spells' names (+2A344) one after another into DS:929E; [8036h] 9: sorted (+00B9C) and the panel's list (+25B18), the row mapped through DS:1044; else a list box (+17070); session cast: Fire Dart, Light Heal
+ACD.EXE+2A344	spell_name	agent	0.85	a spell's name (+34h of its 85-byte record) copied on: 3276:0's SPELLS records, with bit 7 3276:2A80's SPELLSG; prior-art:OpenTESArena ArenaTypes.h SpellData (85 bytes, name at +34h)
+ACD.EXE+2A369	spell_record	agent	0.85	a spell's record in GS:SI: 3276:0's SPELLS (32), with bit 7 3276:2A80's SPELLSG (128), 85 bytes each; prior-art:OpenTESArena ArenaTypes.h SpellData
 ACD.EXE+2A3BB	spells_written	agent	0.85	the own spells (3276:2A80, AA0h bytes) written to SPELLS.<save_slot> (DS:7F17, DS:1A6C's digits) in the running files; spellmkbuy
-ACD.EXE+2A40F	cast	agent:claude-opus-5-5	0.85	cast_spell's spell cast: refused while silenced (DS:05BE & 200h: 'Silence spell prevents spell casting.'); cost = record +32h / (level + 1), 'Not enough spell points...' (session cast) else taken from the spell points (+20Ah), DS:0F84 the cost, spell_begin
-ACD.EXE+2A559	potion_used	agent:claude-opus-5-5	0.85	FFh: 25 spell points; else its spell at record level 0Fh; then +191C9, +1924D
-ACD.EXE+2A5CA	missile_picture	agent:claude-opus-5-5	0.7	by the spell's element: 5, state 5; else the hand's picture (DS:7D49 fire.cfa...) read, spell_shown 0, its frames in DX; a state from DS:7F21
-ACD.EXE+2A631	spell_apply	agent:claude-opus-5-5	0.8	for each of the DS:0D5A targets at DS:0D5C (far pointers): the caster on itself with target 0 or less goes straight on, target 3 not at all, else a resistance check (+2D808, carry: resisted); then spell_effects (+2CDDC)
-ACD.EXE+2AC2B	item_breaks	agent:claude-opus-5-5	0.85	Your %s is broken. in the status line, no longer worn; a kind from 80h goes, with +1BCAC
-ACD.EXE+2AD6D	bite_afflicts	agent:claude-opus-5-5	0.85	a creature's bite: its race's chance (DS:2DE6), then +2ADC3 paralysis or +2AE0C a disease; hit-43 compared
-ACD.EXE+2ADC3	bite_paralyses	agent:claude-opus-5-5	0.85	races 3 and 9, below the resistance: 1 to 6 minutes of mask 40h
-ACD.EXE+2AE0C	bite_disease	agent:claude-opus-5-5	0.85	below the resistance, a disease from the race's list (DS:82BB, DS:82BF); +18D89's category 4 never matches, so armour never protects
+ACD.EXE+2A40F	cast	agent	0.85	cast_spell's spell cast: refused while silenced (DS:05BE & 200h: 'Silence spell prevents spell casting.'); cost = record +32h / (level + 1), 'Not enough spell points...' (session cast) else taken from the spell points (+20Ah), DS:0F84 the cost, spell_begin
+ACD.EXE+2A559	potion_used	agent	0.85	FFh: 25 spell points; else its spell at record level 0Fh; then +191C9, +1924D
+ACD.EXE+2A5CA	missile_picture	agent	0.7	by the spell's element: 5, state 5; else the hand's picture (DS:7D49 fire.cfa...) read, spell_shown 0, its frames in DX; a state from DS:7F21
+ACD.EXE+2A631	spell_apply	agent	0.8	for each of the DS:0D5A targets at DS:0D5C (far pointers): the caster on itself with target 0 or less goes straight on, target 3 not at all, else a resistance check (+2D808, carry: resisted); then spell_effects (+2CDDC)
+ACD.EXE+2AC2B	item_breaks	agent	0.85	Your %s is broken. in the status line, no longer worn; a kind from 80h goes, with +1BCAC
+ACD.EXE+2AD6D	bite_afflicts	agent	0.85	a creature's bite: its race's chance (DS:2DE6), then +2ADC3 paralysis or +2AE0C a disease; hit-43 compared
+ACD.EXE+2ADC3	bite_paralyses	agent	0.85	races 3 and 9, below the resistance: 1 to 6 minutes of mask 40h
+ACD.EXE+2AE0C	bite_disease	agent	0.85	below the resistance, a disease from the race's list (DS:82BB, DS:82BF); +18D89's category 4 never matches, so armour never protects
 ACD.EXE+2B394	fog_lights	agent	0.85	the view buffer (DS:A900) lit by the fog layer's grid (3A09:005A, its tenth row cleared): each 8 by 8 block between its corners' lights, a pixel's table the light's high byte with the low byte carried along the row, through the light block (FS, DS:CCC2)
 ACD.EXE+2CB48	fog_grid	agent	0.85	the fog layer's 40 by 25 lights (3A09:005A): FOG.TXT (DS:83AE) read into EMS context 11h while DS:837A is FFFFh; four corners (DS:837C) turned by 1FFh - player_angle (+093BC), each row between them by the view's height / 8, each column's depth over 39, the texture's word at moved_position + drift
-ACD.EXE+2CDDC	spell_effects	agent:claude-opus-5-5	0.6	spell_apply's, for each target
-ACD.EXE+2D6A9	spell_area	agent:claude-opus-5-5	0.85	the player and the enemies in the 21 cells (DS:8451) around a place; a-16, a-26, a-35 compared
-ACD.EXE+2D734	spell_durations_all	agent:claude-opus-5-5	0.85	the player's and 8 enemies' flags2 timers; +2D769 moves DI only if flags2 isn't 0: h-32 compared
-ACD.EXE+2D769	spell_durations	agent:claude-opus-5-5	0.85	each bit of flags2 counts its word down, at 0 the bit off and +2D7A4
-ACD.EXE+2D808	spell_resisted	agent:claude-opus-5-5	0.6	spell_apply's check before the effects: carry skips them
-ACD.EXE+2EC54	status_release	agent:claude-opus-5-5	0.85	the 16 status records on a record freed, its flags' low byte cleared; hit-30 compared
-ACD.EXE+2F0A6	status_health_end	agent:claude-opus-5-5	0.85	health 0 is a death; a creature's +2B0B0 anyway; +2F0DC writes BP through the FS +02858 left, a floor cell (hit-30)
-ACD.EXE+2F0F6	status_free	agent:claude-opus-5-5	0.85	a status record zeroed, +3Ah and +3Bh FFh, DS:0D39 | 80h
-ACD.EXE+2F143	disease_on	agent:claude-opus-5-5	0.85	a disease on the player: +2F167's lasting by DS:8BE8, status_add mask 1, the record's kind the number; hit-43 (a rat's bite) compared
-ACD.EXE+2F167	disease_lasting	agent:claude-opus-5-5	0.85	3 diseases (DS:8BE8) last 3 to 17 x 5A0h minutes with no second part; the rest go on (mode FFFBh)
-ACD.EXE+2F1B7	disease_steps	agent:claude-opus-5-5	0.85	its places' list at 3276:78B0 by number less 0Ah, FFh-ended; each a negated roll between DS:8BBC's two
-ACD.EXE+2F259	status_check	agent:claude-opus-5-5	0.85	a record whose +38h has no bit of CCh frees the status record (after an int3)
+ACD.EXE+2CDDC	spell_effects	agent	0.6	spell_apply's, for each target
+ACD.EXE+2D6A9	spell_area	agent	0.85	the player and the enemies in the 21 cells (DS:8451) around a place; a-16, a-26, a-35 compared
+ACD.EXE+2D734	spell_durations_all	agent	0.85	the player's and 8 enemies' flags2 timers; +2D769 moves DI only if flags2 isn't 0: h-32 compared
+ACD.EXE+2D769	spell_durations	agent	0.85	each bit of flags2 counts its word down, at 0 the bit off and +2D7A4
+ACD.EXE+2D808	spell_resisted	agent	0.6	spell_apply's check before the effects: carry skips them
+ACD.EXE+2EC54	status_release	agent	0.85	the 16 status records on a record freed, its flags' low byte cleared; hit-30 compared
+ACD.EXE+2F0A6	status_health_end	agent	0.85	health 0 is a death; a creature's +2B0B0 anyway; +2F0DC writes BP through the FS +02858 left, a floor cell (hit-30)
+ACD.EXE+2F0F6	status_free	agent	0.85	a status record zeroed, +3Ah and +3Bh FFh, DS:0D39 | 80h
+ACD.EXE+2F143	disease_on	agent	0.85	a disease on the player: +2F167's lasting by DS:8BE8, status_add mask 1, the record's kind the number; hit-43 (a rat's bite) compared
+ACD.EXE+2F167	disease_lasting	agent	0.85	3 diseases (DS:8BE8) last 3 to 17 x 5A0h minutes with no second part; the rest go on (mode FFFBh)
+ACD.EXE+2F1B7	disease_steps	agent	0.85	its places' list at 3276:78B0 by number less 0Ah, FFh-ended; each a negated roll between DS:8BBC's two
+ACD.EXE+2F259	status_check	agent	0.85	a record whose +38h has no bit of CCh frees the status record (after an int3)
 ACD.EXE+2F64D	read_joystick	agent		DX 0 unless joystick is nonzero, then ACD.EXE+11B29 reads it
 ACD.EXE+2F742	joystick_button	agent		AL a mask: CF when the joystick's buttons (ACD.EXE+2F64D, DL) have it, after waiting for it to be let go; no joystick, no carry
-ACD.EXE+3159C	region_screen	agent:claude-opus-5-5		a screen of regions (ES:SI a 26h-byte spec copied to the stack, +31A24 set up): its loop polls at +315C9 (region_wait) until button_flags & 1; the race's provinces' map (+14102, DS:3FC7)
+ACD.EXE+3159C	region_screen	agent		a screen of regions (ES:SI a 26h-byte spec copied to the stack, +31A24 set up): its loop polls at +315C9 (region_wait) until button_flags & 1; the race's provinces' map (+14102, DS:3FC7)

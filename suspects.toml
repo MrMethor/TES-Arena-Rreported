@@ -1155,7 +1155,7 @@ at = "ACD.EXE+0006F"
 kind = "past"
 what = "pointer_under (ACD.EXE+4A7B0, 256 bytes): offsets -64 -63 -62 -61 -60 -59 -58 -57"
 verdict = "not a bug: the start-up's clear of its own data and stack, which ends before pointer_under: a sweep, not an index"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+00AF2"
@@ -1872,7 +1872,7 @@ sessions = [
     "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+02D93"
@@ -1892,7 +1892,7 @@ sessions = [
     "automap",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+036C7"
@@ -2078,7 +2078,7 @@ sessions = [
     "questfiregem",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0633C"
@@ -2114,7 +2114,7 @@ sessions = [
     "questfiregem",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+06341"
@@ -2150,7 +2150,7 @@ sessions = [
     "questfiregem",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+06346"
@@ -2186,7 +2186,7 @@ sessions = [
     "questfiregem",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0670A"
@@ -2517,7 +2517,7 @@ sessions = [
     "savewild",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+06E77"
@@ -2533,7 +2533,7 @@ sessions = [
     "savewild",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+06E79"
@@ -2549,7 +2549,7 @@ sessions = [
     "savewild",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0704D"
@@ -5468,7 +5468,7 @@ sessions = [
     "questdagothdown",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+07B6E"
@@ -9105,7 +9105,7 @@ sessions = [
     "cell",
 ]
 verdict = "not a bug: +094F2 copies the off-screen buffer to the screen and 12 bytes of the creation screen's were never drawn; they read 0 here and in the port's buffer, and cell's frames match there"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09572"
@@ -9250,7 +9250,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09603"
@@ -9267,7 +9267,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09606"
@@ -9284,7 +9284,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09609"
@@ -9301,7 +9301,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0960C"
@@ -9318,7 +9318,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09610"
@@ -9335,7 +9335,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09613"
@@ -9352,7 +9352,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09617"
@@ -9369,7 +9369,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0961A"
@@ -9386,7 +9386,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0961E"
@@ -9403,7 +9403,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09621"
@@ -9420,7 +9420,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0963C"
@@ -9436,7 +9436,7 @@ sessions = [
     "questgemindown",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0963F"
@@ -9453,7 +9453,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0964C"
@@ -9470,7 +9470,7 @@ sessions = [
     "questgeminout",
 ]
 verdict = "not a bug: +0953E assembles a routine (the colour-remapped sprite's rows) into the scratch at DS:929E, which holds 300h bytes (the palette's buffer); collision_grid names only its first 256"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+098B9"
@@ -9973,7 +9973,7 @@ sessions = [
     "questfiregem",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+09BD9"
@@ -10918,7 +10918,7 @@ sessions = [
     "questfiregem",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0A8EF"
@@ -12571,7 +12571,7 @@ sessions = [
     "cell",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0BE63"
@@ -14224,7 +14224,7 @@ sessions = [
     "questdagothdown",
 ]
 verdict = "not a bug: +0E106 copies the moving lights that are on into the list after moving_lights (DI from DS:BBCC, its own 32 x 6 bytes), compacted for the view: these writes are that list's, which isn't named, not past moving_lights"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0E118"
@@ -14275,7 +14275,7 @@ sessions = [
     "questdagothdown",
 ]
 verdict = "not a bug: +0E106 copies the moving lights that are on into the list after moving_lights (DI from DS:BBCC, its own 32 x 6 bytes), compacted for the view: these writes are that list's, which isn't named, not past moving_lights"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+0EC8E"
@@ -15339,7 +15339,7 @@ sessions = [
     "strike",
 ]
 verdict = "not a bug: +18DB2 counts a list of 40 items at DS:0A76, the next thing after weather and not yet named; it stays within it"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+19A6A"
@@ -16212,7 +16212,7 @@ kind = "past"
 what = "collision_grid (ACD.EXE+44C9E, 256 bytes): offsets 256 257 258 259 260 261 262 263"
 sessions = ["logbook"]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+2603F"
@@ -16836,7 +16836,7 @@ sessions = [
     "questimperial",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+32131"
@@ -16870,7 +16870,7 @@ sessions = [
     "nodigital",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+4D81E"
@@ -16896,7 +16896,7 @@ sessions = [
     "nodigital",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+4D8CF"
@@ -16948,7 +16948,7 @@ sessions = [
     "nodigital",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 
 [[suspect]]
 at = "ACD.EXE+4D905"
@@ -16971,4 +16971,4 @@ sessions = [
     "nodigital",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"

@@ -85,7 +85,7 @@
             "type": "u16"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       },
       {
         "name": "position",
@@ -110,7 +110,7 @@
             "type": "u16"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       },
       {
         "name": "actor",
@@ -207,7 +207,7 @@
             "type": "u16"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       },
       {
         "name": "creature",
@@ -412,7 +412,7 @@
             "type": "u16"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       },
       {
         "name": "item",
@@ -497,7 +497,7 @@
             "type": "u8"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       },
       {
         "name": "img_header",
@@ -540,7 +540,7 @@
             "type": "u16"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       },
       {
         "name": "cfa_header",
@@ -583,7 +583,7 @@
             "type": "u16[31]"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       },
       {
         "name": "dfa_header",
@@ -626,7 +626,7 @@
             "type": "u16"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       },
       {
         "name": "bsa_entry",
@@ -651,7 +651,7 @@
             "type": "u32"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       }
     ],
     "bits": [
@@ -666,7 +666,7 @@
             "type": "bool"
           }
         ],
-        "provenance": "agent:claude-opus-5-5"
+        "provenance": "agent"
       }
     ]
   },

@@ -6,7 +6,7 @@ name = "level"
 files = ["*.MIF"]
 kind = "chunks"
 read_by = "ACD.EXE+0E880"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "load_level reads START.MIF's chunks, a tag of 4 bytes and a u16 length each: MHDR (61 bytes, into level_header), then LEVL (rrc files cell --file START.MIF)"
 
 [[format]]
@@ -14,7 +14,7 @@ name = "level_chunks"
 files = ["*.MIF/LEVL"]
 kind = "chunks"
 read_by = "ACD.EXE+0E930"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "read_level_chunks reads LEVL's chunks: NAME, INFO, NUMF, TRIG, LOCK, MAP1, FLOR (rrc files cell --file START.MIF)"
 
 [[format]]
@@ -25,7 +25,7 @@ header = "u16"
 size = "header"
 coded = "lzhuf"
 read_by = "ACD.EXE+0EAE4"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "+0EAE4 reads the chunk to E000:0000 and +3137D decodes it: its first word the size, then lzhuf.c's Decode (a ring of spaces to FC4h, lengths c - 253, places by a fixed code and 6 bits); then it copies level_header's width x depth words into the 128-word rows of level_map_segment (MAP1) or floor_map_segment (FLOR, each plus a number)"
 
 [[format]]
@@ -37,7 +37,7 @@ width = 64
 height = 64
 palette = "PAL.COL"
 read_by = "ACD.EXE+0F0BC"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "+0F0BC reads each texture file of a level's INF 4096 bytes at a time into a page (a SET's textures one after another), with no header, and +0B15B turns them; 456 of GLOBAL.BSA's IMGs have 4096 bytes and no header that holds"
 
 [[format]]
@@ -53,7 +53,7 @@ methods = { 0 = "stored", 1 = "rle", 2 = "rle", 4 = "lzss", 8 = { codec = "lzhuf
 packed = "header.length"
 palette = "after"
 read_by = "ACD.EXE+0582C"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "+0582C decodes by the flags: bit 2 with +07608 (lzss.c's Decode, a ring of spaces to FEEh, the header's length of bytes), bit 3 with +3137D (lzhuf, after a u16 of the size: 64000 in QUOTE.IMG), none with the pixels after the header; bits 0 and 1 with counted runs (+05B5C, and +05B9A by rows, drawing as it goes: the weapons' frames of HAND.CIF, flags 0802h); TITLE.IMG (flags 0104h) has 768 bytes of palette after its 20431; prior-art:UESP (User:Alfwyn/Sandbox8: 4 LZSS, 8 compressed with an int16 uncompressed size after the header, 100h 768 bytes of palette)"
 
 [[format]]
@@ -63,7 +63,7 @@ kind = "sequence"
 entry = "img_header"
 size = "entry.length"
 read_by = "ACD.EXE+03C94"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "+03C94 finds a weapon's frame in its CIF by passing the ones before it, each 12 bytes of header and its length (+0Ah) after; +22B31 reads KEYS.CIF whole, twelve of them, stored; 52 of GLOBAL.BSA's 58 CIFs are such pictures to their end (277 coded by rows, each row's runs ending at its width); rrc asset GLOBAL.BSA/KEYS.CIF/0 --session cell: equal, at ACD.EXE+6945C"
 
 [[format]]
@@ -72,7 +72,7 @@ files = ["*.SET", "GLOBAL.BSA/*.SET"]
 kind = "sequence"
 size = 4096
 read_by = "ACD.EXE+0F0BC"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "+0F0BC reads a SET of a level's INF 4096 bytes at a time, a texture each (WALLA.SET in the cell); 179 of GLOBAL.BSA's 180 SETs are whole textures, TBS2.SET a byte short; rrc asset GLOBAL.BSA/WALLA.SET/1 --session cell: equal 1 ms after the read, at ACD.EXE+6EB70"
 
 [[format]]
@@ -90,7 +90,7 @@ stride = "header.row"
 colours = 0x4C
 palette = "PAL.COL"
 read_by = "ACD.EXE+05B65"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "+0C539 draws frame f of a CFA (a creature's side, a hit effect): its place at +0Ch + 2f, its counted runs unpacked by +05B65 to its row's bytes (+4) x its height (+2) in DS:BA54's buffer, then +078A8 takes +0Ah bits a pixel through the colours at +4Ch; RAT1.CFA: 12 frames of 32 x 40, 5 bits, 20 bytes a row, 29 colours; all 2327 frames of the 340 CFAs end their runs at their size; rrc asset GLOBAL.BSA/RAT1.CFA/9 --session cell --tick 488: equal, held as its runs leave it (800 bytes) at ACD.EXE+6C460"
 
 [[format]]
@@ -106,7 +106,7 @@ coded = "rle"
 deltas = "patches"
 palette = "PAL.COL"
 read_by = "ACD.EXE+0567A"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "+0567A decodes a DFA's first frame, the header's length (+0Ah) of counted runs, and +056A8 each next one from the one before: a u16 of the bytes after it, a u16 count, then a place, a length and its bytes each (BRAZIER.DFA: 4 frames of 41 x 49); in all 79 DFAs of GLOBAL.BSA the runs take exactly the length and the patches chain to the end; flats are kept whole in EMS (+0BED8) and decoded when drawn, and the cell session holds no brazier frame at ticks 50 to 640"
 
 [[format]]
@@ -116,7 +116,7 @@ kind = "palette"
 header = "u8[8]"
 bits = 8
 read_by = "ACD.EXE+0742C"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "PAL.COL, DAYTIME.COL, DREARY.COL and CHARSHT.COL: 776 bytes, a u32 of that size and 0000B123h, then 256 colours of 8 bits"
 
 [[format]]
@@ -128,7 +128,7 @@ count = "header"
 directory = "end"
 entry = "bsa_entry"
 read_by = "ACD.EXE+06A52"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "+06F02 reads the count (2 bytes at +0), +06A52 the directory, count x 18 bytes at the file's end (rrc files cell --file GLOBAL.BSA: +FFB5B6, 43938 bytes); the members follow one another from +2, the sizes adding up to the directory"
 
 [[format]]
@@ -137,7 +137,7 @@ files = ["*.VOC", "GLOBAL.BSA/*.VOC"]
 kind = "sound"
 coded = "voc"
 read_by = "ACD.EXE+0742C"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "Creative Voice Files (the header's signature), read whole by +0742C (BASH.VOC, 2225 bytes; ARROWFR.VOC to ACD.EXE+4B510)"
 
 [[format]]
@@ -145,5 +145,5 @@ name = "music"
 files = ["GLOBAL.BSA/*.XMI"]
 kind = "music"
 read_by = "ACD.EXE+0742C"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "XMIDI (FORM XDIR, CAT XMID), read whole for the sound driver (SBP2FM.ADV, Miles' AIL): DUNGEON2.XMI to ACD.EXE+82C90 in the dungeon"

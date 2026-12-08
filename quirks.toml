@@ -3,7 +3,7 @@ name = "armour_never_stops_disease"
 at = "ACD.EXE+2AE69"
 what = "+18D89 is asked for category 4, and a category is 0 to 3: armour against 7 races (DS:8298) never stops a bite's disease"
 fix = "category 0"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +2AE69, +18F13; hit-43 compares"
 
 [[quirk]]
@@ -28,7 +28,7 @@ name = "aura_own_coordinates"
 at = "ACD.EXE+2A971"
 what = "an aura's distance is of the monster's own coordinates, the routine reading only AX and BX: never in range but at the map's corner"
 fix = "measures from the player"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +2A971; cell --fields compares"
 
 [[quirk]]
@@ -60,7 +60,7 @@ at = "ACD.EXE+2CF37"
 what = "BX popped and CX left by +2A93F: a burn's period is the element and it lasts FFFFh minutes"
 fix = "period 1, the spell's length"
 shown = "hit-30 tick 29: spells.status[2]"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "hit-30 compares"
 
 [[quirk]]
@@ -91,7 +91,7 @@ name = "cell_text_kind_from_cell"
 at = "ACD.EXE+00634"
 what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows"
 fix = "nothing shows"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +006BE, +00634; not ported, noted"
 
 [[quirk]]
@@ -99,7 +99,7 @@ name = "checks_read_record_0"
 at = "ACD.EXE+2ACA8"
 what = "weapon immunity (+2ACA8, +2ACEB), halving (+2AD35) and armour wear read creature record 0, not the one in the fight"
 fix = "the defender, or the attacker for wear"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "bitten, dungeon compare"
 
 [[quirk]]
@@ -114,7 +114,7 @@ name = "collision_stale_registers"
 at = "ACD.EXE+0F478"
 what = "test_position checks the creatures with AX and BX as the test before left them: only the first candidate is really checked"
 fix = "each candidate is checked"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "cell --fields compares"
 
 [[quirk]]
@@ -139,7 +139,7 @@ at = "ACD.EXE+26C5D"
 what = "+26C29 reads its tables at 47D2h, 47EAh, 4802h in DS as it finds it: with a creature's record, whatever pictures the program has cached after the records (an input in comparisons; played on its own the port has the tables, either way)"
 fix = "the program's tables at 3276:47D2"
 shown = "hit-42 tick 53: creatures[2].resistance"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "hit-42: creatures[2].resistance E0h, picture data"
 
 [[quirk]]
@@ -184,7 +184,7 @@ name = "disease_table_overrun"
 at = "ACD.EXE+2CEAE"
 what = "a spell's disease rolls below 14 on a table of 13 numbers: the 14th is the byte after it (4Fh)"
 fix = "below 13"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +2CEAE, DS:83D5; no session reaches it"
 
 [[quirk]]
@@ -231,7 +231,7 @@ at = "ACD.EXE+0A08A"
 what = "the text editor's insert moves the text back to front (std, rep movsb) but not the zero after it: the byte after the text ends it then"
 fix = "the zero moves too"
 shown = "repairedit tick 33: the screen"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +0A08A; no session inserts in the middle"
 
 [[quirk]]
@@ -255,7 +255,7 @@ at = "ACD.EXE+2D740"
 what = "+2D769 moves DI past the record's timers only if it has flags2: with the player's 0, enemies' timers are read a record below where +2D7B0 sets them, so a creature's Silence ends at the next minute"
 fix = "always past the player's"
 shown = "h-32 tick 53: spells.timers[228]"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "h-32, h-47 compare"
 
 [[quirk]]
@@ -272,7 +272,7 @@ at = "ACD.EXE+1500E"
 what = "+14FFE divides the eighth attribute's value by 19h, then doubles the divisor, not the quotient: 50 for every record"
 fix = "twice the quotient"
 shown = "cell tick 35: player.record.fight_bonus"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "add bx,bx at +1500E; cell --fields compares"
 
 [[quirk]]
@@ -296,7 +296,7 @@ name = "flat_back_last_woken"
 at = "ACD.EXE+02675"
 what = "a creature put back into a flat gets the last woken flat's, whatever it woke from"
 fix = "the flat it woke from"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +025CE, +02675"
 
 [[quirk]]
@@ -425,7 +425,7 @@ name = "item_level_table_overrun"
 at = "ACD.EXE+2A4F2"
 what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 reads on"
 fix = "kinds above 3 take the last"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "DS:7F81 = 08 0B 0E 11 00 ..."
 
 [[quirk]]
@@ -520,7 +520,7 @@ at = "ACD.EXE+071C8"
 what = "keyboard_interrupt takes F0h, scan code set 2's release prefix, as a prefix in the PC's set 1 stream: the release of key 70h makes the next byte a release"
 fix = "F0h is key 70h's release, as set 1 has it, and the next byte is its own"
 shown = "test live::tests::keys_set_their_states_and_queue_their_characters: F0h then 12h releases it kept, presses it fixed"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "rrc show ACD.EXE+071BC --asm: cmp al,0F0h at +071C8 sets [0ACB2h]; every other code is read as set 1 (code & 7Fh)"
 
 [[quirk]]
@@ -528,7 +528,7 @@ name = "key_overflow_marks_last"
 at = "ACD.EXE+071E9"
 what = "while the key queue has overflowed, a press marks the last code kept instead of its own"
 fix = "its own code"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +071E9; live play only"
 
 [[quirk]]
@@ -537,7 +537,7 @@ at = "ACD.EXE+2D4B2"
 what = "an attribute leech moves both records toward their base value: nothing moves from it"
 fix = "toward 0 and 255"
 shown = "hit-11 tick 30: creatures[2].attributes[0]"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "hit-11: creature 51, player 141 unchanged"
 
 [[quirk]]
@@ -555,7 +555,7 @@ at = "ACD.EXE+2802C"
 what = "the logbook's loop ORs the buttons it had into update_mouse's: a click stays down"
 fix = "the buttons as they are"
 shown = "logbook tick 11: movement.buttons"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "logbook compares"
 
 [[quirk]]
@@ -682,7 +682,7 @@ at = "ACD.EXE+2CE53"
 what = "BX popped before status_add: a poison's first period is the spell's element"
 fix = "the spell's number"
 shown = "h-20 tick 30: spells.status[4]"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "h-20 compares"
 
 [[quirk]]
@@ -699,7 +699,7 @@ at = "ACD.EXE+0C29E"
 what = "after drawing an animated record with speed and without flag 8 (+0C290), +0C29F prepares SI as its angle times 2 but +0C2AA and +0C2B1 multiply its speed times 2 by the words at BX-4FC4h and BX-4EC4h, BX being the record's own address: the record moves by memory at a place fixed by where it is kept, not by the sine and cosine of its angle (for actors[0], DS:BAEF: the last face's step count, bytes swapped; shop's actors[0].x 1664 to 1658 at tick 11)"
 fix = "move by the sine and cosine tables at DS:B03C and DS:B13C indexed by the angle times 2 (SI), as the prepared index means"
 shown = "shop tick 11: actors[0].x"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +0C29E to +0C2B5; rrc watch shop actors --tick 11: +0C2AE writes 1658"
 
 [[quirk]]
@@ -754,7 +754,7 @@ name = "resist_last_spell_level"
 at = "ACD.EXE+2D8A9"
 what = "Spell Shield, 400h and Mirror use DS:1292, the last spell's effects' or begun spell's level, not this one's"
 fix = "this spell's level"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +2D8A9, +2D91D; no session has them"
 
 [[quirk]]
@@ -785,7 +785,7 @@ at = "ACD.EXE+024BE"
 what = "the choice between two side steps measures each one's own coordinates, the distance routine reading only AX and BX, not their distance to the view"
 fix = "the distance to the view"
 shown = "dungeon tick 74: actors[15].x"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +024BE; cell --fields compares"
 
 [[quirk]]
@@ -793,7 +793,7 @@ name = "single_spell_stale_row"
 at = "ACD.EXE+00BC3"
 what = "a list of one isn't sorted and DS:1044 stays as it was: whatever it holds picks the spell"
 fix = "the one row"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +00B9F; not ported, noted"
 
 [[quirk]]
@@ -834,7 +834,7 @@ at = "ACD.EXE+23A65"
 what = "the enemies' speeds are set for as many slots from the first as there are active enemies, whichever slots they're in"
 fix = "all 8 slots"
 shown = "dungeon tick 226: actors[16].speed"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "dungeon compares"
 
 [[quirk]]
@@ -843,7 +843,7 @@ at = "ACD.EXE+2D947"
 what = "+2D947's and a cure's status texts test DX for the player's record after a division left its remainder there: none ever shows"
 fix = "the player's own show"
 shown = "cure tick 66: status.text"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +2D947; spellbook, h-20 compare"
 
 [[quirk]]
@@ -851,7 +851,7 @@ name = "spell_drain_no_clamp"
 at = "ACD.EXE+2D453"
 what = "a spell point transfer writes the most onto the most, so nothing keeps the points to it"
 fix = "the points kept to the most"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +2D44B to +2D453; no session has it"
 
 [[quirk]]
@@ -912,7 +912,7 @@ name = "status_check_bits"
 at = "ACD.EXE+2F259"
 what = "a status record whose record's +38h has none of the bits CCh is freed after an int3"
 fix = "not freed"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "the asm: +2F259; cell compares that it doesn't happen on its records"
 
 [[quirk]]
@@ -921,7 +921,7 @@ at = "ACD.EXE+2F0DC"
 what = "a status effect's kill writes BP through the FS +02858 left: at A836h in the map's segment, a cell of the floor"
 fix = "no write"
 shown = "hit-30 tick 32: floor[5139]"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "hit-30: floor[5139]"
 
 [[quirk]]
@@ -930,7 +930,7 @@ at = "ACD.EXE+2D9BE"
 what = "a status record's second period is what a multiplication left in DX; its mode then doesn't use it"
 fix = "1"
 shown = "h-20 tick 30: spells.status[24]"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "h-20, h-59 compare"
 
 [[quirk]]
@@ -953,7 +953,7 @@ at = "ACD.EXE+1BF3E"
 what = "a roll from 0 below the count of & marks: a template's last part is never picked"
 fix = "one more"
 shown = "talk tick 50: the screen"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "cell --fields compares the roll"
 
 [[quirk]]
@@ -1043,7 +1043,7 @@ at = "ACD.EXE+25D9D"
 what = "a woken creature's speed reads the record's attribute 4 through FS, which the free cell's search left on the floor's segment: the floor's byte at the record's offset + 2Dh"
 fix = "the record's attribute"
 shown = "cell tick 477: actors[15].speed"
-provenance = "agent:claude-opus-5-5"
+provenance = "agent"
 evidence = "cell --fields compares"
 
 [[quirk]]
