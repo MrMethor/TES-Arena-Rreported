@@ -52,7 +52,7 @@ own state in `*.64` files: saving copies them to `*.0N` (`+2653F`/`+26575`, a fi
   `+24055`), `CITYDATA` (11,052), `LOG`, `SPELLS` (2,720), `SPELLSG` (10,880), `STATES` (28,800), `IN*`, `RE*`,
   and `WILD001` to `WILD004` (saving copies the game's `WILD00N.RMD`).
 
-Saving is refused in a tavern, store or temple (`location_kind` 4 with DS:0D48 4, 5 or 6). NEW GAME and DROP TO DOS
+Saving is refused in a tavern, store or temple (`location_kind` 4 with DS:0D48 4, 5 or 6): `+26001`'s message box, "You cannot save in a tavern, store or temple..." (DS:5ED1) in DS:102C's font, DS:1036's tiles and colour D4h, on the clip as it is, and the menu closes (`saving::save_release`; session `savestore`, from `shop`'s end, matches whole, lockstep too). NEW GAME and DROP TO DOS
 delete `log.64`, `re*.64` and `in*.64` (`+166D1`).
 
 Loading (`load_screen` +26212): the slot's files copied to `*.64`, `SAVEENGN` read (`+2631B`), `SAVEGAME`'s

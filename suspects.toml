@@ -983,6 +983,10 @@ session = "saveload"
 run = "f3d6afcba8e5051e7d6275a7b402f28920d986ca0c453a36578ab7fc6286fb12"
 
 [[ran]]
+session = "savestore"
+run = "da87f6f1759ec5944712c4da0070dc5fcf2073373cae76f0c2260edf3df36b9e"
+
+[[ran]]
 session = "savetown"
 run = "5cce3c0828ab17b34520104cd39269d97442625bfc6cd4769fff0373d4aa9e86"
 
@@ -11442,6 +11446,7 @@ sessions = [
     "questwhole",
     "questtharnsecond",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -11672,6 +11677,7 @@ sessions = [
     "questwhole",
     "questtharnsecond",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -11902,6 +11908,7 @@ sessions = [
     "questwhole",
     "questtharnsecond",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -12198,6 +12205,7 @@ sessions = [
     "questwhole",
     "questtharnsecond",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12358,6 +12366,7 @@ sessions = [
     "questgates",
     "questwhole",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12518,6 +12527,7 @@ sessions = [
     "questgates",
     "questwhole",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12678,6 +12688,7 @@ sessions = [
     "questgates",
     "questwhole",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13000,6 +13011,7 @@ sessions = [
     "questgates",
     "questwhole",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14007,6 +14019,7 @@ sessions = [
     "questwhole",
     "questtharnsecond",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -14248,6 +14261,7 @@ sessions = [
     "questwhole",
     "questtharnsecond",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -14478,6 +14492,7 @@ sessions = [
     "questwhole",
     "questtharnsecond",
     "palacenight",
+    "savestore",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"

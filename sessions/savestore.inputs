@@ -1,0 +1,6 @@
+# From shop's end (tick 90: inside the village's equipment store): the game menu (Esc), SAVE GAME: refused in a store
+# (+25FE5, +26001: DS:5ED1's text in a message box), the box answered by a click. Roadmap phase 12.
+656000:{keydown esc}
+656300:{keyup esc}
+659000:{click 320 132}
+662000:{click 320 100}

@@ -1,0 +1,16 @@
+description = "The game menu's SAVE GAME in the village's equipment store, refused (+26001; roadmap phase 12)"
+inputs = "savestore.inputs"
+seconds = 665.0
+
+[from]
+session = "shop"
+tick = 90
+cycle = 5237651318
+
+[trace]
+hash = "b0399cff1bc443a63f2429c0e04a54fe68be82ad6345c555818ee9ac109d323c"
+run = "da87f6f1759ec5944712c4da0070dc5fcf2073373cae76f0c2260edf3df36b9e"
+ticks = 22
+clockwork = "0.1.0"
+memory = "448ecaf054531d4254a73b6815632cb8b0eaf1ea39c6796cdcd3d9f9f4d8b724"
+identity = "bd270a4bfeb1e5504b469d4190b887907bd89a461e34b968b92a374778620c22"

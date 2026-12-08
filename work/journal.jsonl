@@ -10461,3 +10461,20 @@
 {"t":1796749147,"cmd":"suspects","args":["palacenight"],"ok":true}
 {"t":1796749190,"cmd":"quirk","args":["building_open_by_kind","--at","ACD.EXE+04166","--what","+0414E's chance for Open on a closed building (+04166: the player's level less AL, times 5, and the spell's mode) takes AL as the lock's level, which +0406B never loads: it is the building's kind that +050A9 and +168F8 leave there (2 a house to 7 a mages' guild), not the lock's level +0402F rolls by the door's cell after the call, which the lock's text (+23775) tells","--fix","the lock's level, +0402F's roll by the door's cell (1 to 10), as its text tells"],"ok":true}
 {"t":1796749489,"cmd":"compare","args":["palacenight","--transplant","1"],"ok":true,"session":"palacenight","end":"match"}
+{"t":1796749498,"cmd":"show","args":["ACD.EXE+25FD2","--listing"],"ok":true,"sourced":3}
+{"t":1796749509,"cmd":"show","args":["ACD.EXE+418D1","--texts","1"],"ok":true}
+{"t":1796749583,"cmd":"session","args":["add","savestore","--seconds","665","--from","shop","--tick","90","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/savestore.inputs","--description","The game menu's SAVE GAME in the village's equipment store, refused (+26001; roadmap phase 12)"],"ok":true}
+{"t":1796749587,"cmd":"record","args":["savestore"],"ok":true}
+{"t":1796749634,"cmd":"compare","args":["savestore","--transplant","1"],"ok":true,"session":"savestore","end":"match"}
+{"t":1796749661,"cmd":"suspects","args":["savestore"],"ok":true}
+{"t":1796749664,"cmd":"compare","args":["savestore","--lockstep"],"ok":true,"session":"savestore","end":"census: 0 things differ"}
+{"t":1796749668,"cmd":"frame","args":["savestore","--tick","19","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/savestore-19.png"],"ok":true}
+{"t":1796749668,"cmd":"frame","args":["savestore","--tick","20","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/savestore-20.png"],"ok":true}
+{"t":1796749668,"cmd":"frame","args":["savestore","--tick","21","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/savestore-21.png"],"ok":true}
+{"t":1796749674,"cmd":"pass","args":["savestore","--tick","19","--in","save_screen","--depth","2"],"ok":false}
+{"t":1796749674,"cmd":"pass","args":["savestore","--tick","20","--in","save_screen","--depth","2"],"ok":false}
+{"t":1796749675,"cmd":"pass","args":["savestore","--tick","21","--in","save_screen","--depth","2"],"ok":false}
+{"t":1796749676,"cmd":"pass","args":["savestore","--tick","22","--in","save_screen","--depth","2"],"ok":false}
+{"t":1796749682,"cmd":"calls","args":["savestore","save_screen"],"ok":true}
+{"t":1796749686,"cmd":"calls","args":["savestore","message_box"],"ok":true}
+{"t":1796749689,"cmd":"frame","args":["savestore","--tick","12","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/savestore-12.png"],"ok":true}

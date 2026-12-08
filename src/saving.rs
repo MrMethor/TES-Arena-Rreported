@@ -72,6 +72,8 @@ pub enum Kind {
     Load,
 }
 
+/// The save screen's refusal in a tavern, a store or a temple (`+26001`).
+const REFUSED: u32 = 0x5ED1;
 /// How many waits there are.
 const WAITS: usize = 7;
 
@@ -218,9 +220,11 @@ impl Arena {
             self.update_mouse(tick);
             return Polled::Again;
         }
-        // A town's tavern, store or temple refuses (+25FE5): its message waits for a click (+17308).
+        // A town's tavern, store or temple refuses (+25FE5): DS:5ED1's text in a message box (`+26001`: DS:1036's
+        // tiles, DS:102C's font, colour D4h), on the clip as it is.
         if self.level.location_kind == TOWN && (4..=6).contains(&self.town_place()) {
-            unported("the save screen's refusal in a tavern, store or temple (ACD.EXE+26001)");
+            let text = crate::choice::text(0x3BA00 + REFUSED);
+            self.boxed_message_over_view(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0xD4));
             return Polled::Ended;
         }
         // +29C0E: the main quest's dungeons keep their state in STATES.<n> (DS:0A47 3, DS:0A4C & 1Fh below 2).
