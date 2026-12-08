@@ -56,6 +56,14 @@ shown = "questtharnsecond tick 3: spells.timers[108]"
 provenance = "agent"
 
 [[quirk]]
+name = "building_open_by_kind"
+at = "ACD.EXE+04166"
+what = "+0414E's chance for Open on a closed building (+04166: the player's level less AL, times 5, and the spell's mode) takes AL as the lock's level, which +0406B never loads: it is the building's kind that +050A9 and +168F8 leave there (2 a house to 7 a mages' guild), not the lock's level +0402F rolls by the door's cell after the call, which the lock's text (+23775) tells"
+fix = "the lock's level, +0402F's roll by the door's cell (1 to 10), as its text tells"
+shown = "test clicks::tests::a_closed_building_s_open_both_ways: kept, a house's lock of level 10 opens by the kind's chance; fixed, by the lock's, 40 less, it stays shut"
+provenance = "agent"
+
+[[quirk]]
 name = "burn_numbers_left_over"
 at = "ACD.EXE+2CF37"
 what = "BX popped and CX left by +2A93F: a burn's period is the element and it lasts FFFFh minutes"

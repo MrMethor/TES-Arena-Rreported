@@ -1604,7 +1604,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   2FFh) goes to `+0406B`: a palace's box (`+040DA`: "The palace is closed for the night.", DS:88D0, in DS:102C's
   font and colour 60h), else the lock a house has (800h's flag, the click's mode 7D0h opens it, `+040FD`; another
   mode, Open's, by `+04166`'s chance: the player's level less the building's kind, which `+050A9` and `+168F8` leave
-  in AL, times 5 as bytes, and the mode, against a percent roll; else `+0402F`'s roll by the cell and the locked
+  in AL where the lock's level was meant (quirk `building_open_by_kind`), times 5 as bytes, and the mode, against a
+  percent roll; else `+0402F`'s roll by the cell and the locked
   text, `clicks::Lock`). Opened, `+29719` puts the status line's "spell worked" text (DS:7C05) for 0Fh passes. The
   door's handler runs inside the view's click (`+28C16`), before `+28CAC` writes `view_click` from the mouse, so a
   box's polling moves it; the port takes a special wall after the walk and writes `view.click` again after it

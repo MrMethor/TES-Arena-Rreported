@@ -459,7 +459,9 @@ impl Lock<'_> {
             return true;
         }
         if mode != 0 {
-            let by = self.player.record.level.wrapping_sub(kind) as i8;
+            // AL, unset by +0406B, is the kind (quirk `building_open_by_kind`); fixed, the lock's level its text tells.
+            let against = if rrc_runtime::keeps("building_open_by_kind") { kind } else { self.lock_level(cell) };
+            let by = self.player.record.level.wrapping_sub(against) as i8;
             let chance = (i16::from(by) * 5).wrapping_add(mode as i16);
             let roll = self.random.percent() as i16;
             self.view.click_modes[2] = 0;
@@ -467,16 +469,23 @@ impl Lock<'_> {
                 return true;
             }
         }
-        let seed = self.random.seed;
-        self.random.seed = u32::from(cell) << 16 | u32::from(cell);
-        let roll = (self.random.word() % 10) as u8 + 1;
-        self.random.seed = seed;
+        let roll = self.lock_level(cell);
         if self.player.flags & 1 != 0 {
             unported("pilfering a building (ACD.EXE+040A2)");
         } else {
             self.shut(roll);
         }
         false
+    }
+
+    /// `+0402F` with AX 0Ah: a building's lock's level, 1 to 10, rolled with the door's cell as the generator's seed
+    /// (the old seed given back).
+    fn lock_level(&mut self, cell: u16) -> u8 {
+        let seed = self.random.seed;
+        self.random.seed = u32::from(cell) << 16 | u32::from(cell);
+        let roll = (self.random.word() % 10) as u8 + 1;
+        self.random.seed = seed;
+        roll
     }
 
     /// `+23775`: a locked door's text (unless a failure's showing): by what `+16D39` makes of the lock (with its roll), one
@@ -812,4 +821,42 @@ pub(crate) fn skill_chance(r: &crate::Creature, level: u8) -> i16 {
     let scaled = u32::from(quotient) * (u32::from(r.level) + 1) * 100;
     let chance = (scaled / (u32::from(level).max(1) * 100)) as i16;
     chance.clamp(0, 100)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Lock, View};
+
+    /// `building_open_by_kind` both ways: Open's chance on a closed house (kind 2) whose lock's level is 10: kept,
+    /// the chance is the kind's and the roll opens it; fixed, the lock's level's, 40 less, and it stays shut.
+    #[test]
+    fn a_closed_building_s_open_both_ways() {
+        let opens = |mode_for: &dyn Fn(i16) -> u16| {
+            let mut player = crate::Player::default();
+            player.record.level = 12;
+            // Pilfering: a shut lock's text (which reads the program's texts) isn't drawn.
+            player.flags = 1;
+            let mut random = crate::random::Random::default();
+            let mut view = View::default();
+            let (mut status, mut own) = (crate::Status::default(), (0, Vec::new()));
+            let mut lock = Lock {
+                player: &mut player,
+                view: &mut view,
+                random: &mut random,
+                status: &mut status,
+                status_own: &mut own,
+            };
+            let cell = (0u16..).find(|&c| lock.lock_level(c) == 10).unwrap();
+            let roll = lock.random.clone().percent() as i16;
+            let mode = mode_for(roll);
+            assert!(mode != 0 && mode != 0x7D0, "a mode that goes to the chance");
+            lock.view.click_modes = vec![0, 0, mode, 0, 0];
+            lock.building(cell, 2)
+        };
+        // The kind's chance (12 − 2) × 5 and the mode is the roll itself.
+        let mode = |roll: i16| (roll - 50) as u16;
+        assert!(opens(&mode));
+        rrc_runtime::fix("building_open_by_kind");
+        assert!(!opens(&mode));
+    }
 }

@@ -10459,3 +10459,5 @@
 {"t":1796749028,"cmd":"compare","args":["palacenight","--lockstep"],"ok":true,"session":"palacenight","end":"census: 0 things differ"}
 {"t":1796749100,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":true,"session":"questpalace","end":"match"}
 {"t":1796749147,"cmd":"suspects","args":["palacenight"],"ok":true}
+{"t":1796749190,"cmd":"quirk","args":["building_open_by_kind","--at","ACD.EXE+04166","--what","+0414E's chance for Open on a closed building (+04166: the player's level less AL, times 5, and the spell's mode) takes AL as the lock's level, which +0406B never loads: it is the building's kind that +050A9 and +168F8 leave there (2 a house to 7 a mages' guild), not the lock's level +0402F rolls by the door's cell after the call, which the lock's text (+23775) tells","--fix","the lock's level, +0402F's roll by the door's cell (1 to 10), as its text tells"],"ok":true}
+{"t":1796749489,"cmd":"compare","args":["palacenight","--transplant","1"],"ok":true,"session":"palacenight","end":"match"}
