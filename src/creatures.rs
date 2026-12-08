@@ -474,6 +474,7 @@ impl Creatures<'_> {
             exit: std::cell::Cell::new(None),
             leave_again: false,
             leaves: std::cell::Cell::new(0),
+            special: std::cell::Cell::new(0),
             door_met: std::cell::Cell::new(self.level.door_met),
             opened: std::cell::Cell::new(None),
         };

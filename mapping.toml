@@ -218,6 +218,10 @@ field = "movement.key_mover"
 at = "key_mover"
 
 [[map]]
+field = "movement.special_wall"
+at = "special_wall_faced"
+
+[[map]]
 field = "movement.buttons"
 at = "move_buttons"
 

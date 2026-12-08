@@ -2432,6 +2432,16 @@ impl Arena {
         }
         // +0F5A4: the floor under the player.
         self.floor_step();
+        // +0F5A7: a special wall walked into and faced (DS:CB6A): the kept clip back (+0A606), the level's hook at
+        // DS:C3AC called with it and the level's number pushed; every world's set-up makes the hook +04470, a far
+        // return (+22A7B, its one writer), so the level stays and nothing follows it (+0F5CF). Then view_clip
+        // (+0A5D1): the clip kept, the view's the clip, the horizon its middle row; DS:CB6A cleared (+0F5C8).
+        if std::mem::take(&mut self.movement.special_wall) != 0 {
+            self.clip = self.clip_kept.clone();
+            self.view_clip();
+            let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+            self.steps.bob = rect(1).wrapping_add(rect(3)) >> 1;
+        }
         self.after_exit(tick, played, drawn_map, drawn_floor);
     }
 

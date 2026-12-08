@@ -63,6 +63,10 @@ pub struct Movement {
     /// back into it.
     #[serde(default)]
     pub base_speed: u16,
+    /// DS:CB6A: a special wall walked into and faced (`test_position` +0F642), its place in `special_walls` plus 1;
+    /// `collide`'s start clears it (+0F47B), move_player's hook after the floor's step takes it (+0F5A7).
+    #[serde(default)]
+    pub special_wall: u16,
 }
 
 /// The game's mouse (`mouse_x`, `mouse_y`: 320 x 200).
@@ -1020,11 +1024,14 @@ impl Walker<'_> {
             exit: std::cell::Cell::new(None),
             leave_again: self.leave_returns(),
             leaves: std::cell::Cell::new(0),
+            special: std::cell::Cell::new(0),
             door_met: std::cell::Cell::new(self.level.door_met),
             opened: std::cell::Cell::new(None),
         };
         let mut at = collider.collide(new, old);
         let door_met = collider.door_met.get();
+        // +0F47B: `collide` clears DS:CB6A; a special wall faced sets it (+0F642).
+        self.movement.special_wall = collider.special.get();
         // Walked into a dungeon's way out more than once: `collide` goes on after each world map, so the player stays
         // where it was until the last has closed.
         let leaves = collider.leaves.get();

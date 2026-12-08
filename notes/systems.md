@@ -576,6 +576,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   tables built again (`+283EA`, DS:127C still set) with the new INF's walls' height, then `move_player`'s floor step
   (`+0F5A4`). The port does the exit's work first in `after_input_frame` (since 2026-11-26: it came last, so a
   level's first frame after stairs was cast for the walls of the level left: questgrovepiece's tick 16).
+- A special wall walked into (`wall_hit`'s `+0F8BD`: its place in `special_walls` plus 1, where an exit wall and a plain
+  one return 0): `test_position` skips `+0F649` (climbing stays), and with the player's angle within 10h of a quarter
+  (`+0F913`) keeps the place in DS:CB6A (`special_wall_faced`, `movement.special_wall`), which `collide`'s start
+  clears. `move_player` after the floor's step (`+0F5A7`): `+0A606`, the hook at DS:C3AC with it and the level's number
+  pushed, `view_clip` (the horizon its middle row again), DS:CB6A cleared, and a level changed by the hook taken as by
+  stairs (`+0F5CF`). The hook's one writer is `world_setup` (`+22A7B`): `+04470`, a far return, in every world, so a
+  special wall walked into does nothing more (wildcrypt from tick 21, the player facing the crypt's door). Ported
+  2026-12-08; an exit wall now clears climbing as `+0F649` does (the port had left it).
 - `+11BD2` makes a town: a grid of blocks (DS:486B, DS:0A43 a side; 20 x 20 cells each, `+0x28` a block and `+0x1400` a row
   in the map), the seed DS:0A48 into DS:91F6, six placed blocks (`+11EE9`), the rest drawn by weight (DS:3731, 3 bytes an
   entry), each block's map copied in (`+11CE2`). Prior art: OpenTESArena ArenaCityUtils.

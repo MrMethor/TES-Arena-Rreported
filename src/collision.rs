@@ -5,9 +5,9 @@
 //! sub-cells toward it, so a wall keeps the player 40 units off. The position is free if its sub-cell
 //! is empty.
 //!
-//! Ported for the player at standing height: walls, doors, flats, diagonal walls. Not yet: raised
-//! blocks, the level's exit walls and the special walls (which change the level or act when faced),
-//! and positions under the floor (pits, water).
+//! Ported for the player and the creatures: walls, doors, flats, diagonal walls, raised blocks, the level's
+//! exit walls (which change the level when faced), the special walls (whose index a faced one leaves in DS:CB6A
+//! for move_player's hook) and positions under the floor (pits, water).
 
 use rrc_runtime::original::program;
 
@@ -53,6 +53,9 @@ pub struct Collider<'a> {
     /// as the original's `collide` does (it stops on `world_flags` & 80h alone), and how many walked into it.
     pub leave_again: bool,
     pub leaves: std::cell::Cell<u8>,
+    /// DS:CB6A: a special wall walked into and faced (+0F642), its place in `special_walls` plus 1; 0 from `collide`'s
+    /// start (+0F47B). A creature's never sets it (DS:E3A1 returns before `wall_hit`).
+    pub special: std::cell::Cell<u16>,
     /// DS:E8C2 (`Level::door_met`): the map offset of the last door cell a grid met, open or shut (`+0FC48`).
     pub door_met: std::cell::Cell<u16>,
     /// The door a creature opened walking into a shut door's stamp (`+0F6F3`): opening it and its sound are the
@@ -65,6 +68,13 @@ enum Test {
     Free,
     Blocked,
     Stopped,
+}
+
+/// `+0F913`: the player's angle within 10h of a quarter (0, 80h, 100h, 180h, 200h): CF clear below 10h, from 70h to
+/// 90h, F0h to 110h, 170h to 190h, and from 1F0h.
+fn faces_square(angle: u16) -> bool {
+    let off = angle.wrapping_add(0x10) & 0x7F;
+    angle < 0x10 || angle >= 0x1F0 || off < 0x20
 }
 
 /// DS:E8C0: how high a step up the player takes.
@@ -165,6 +175,17 @@ impl Collider<'_> {
             self.climbing.set(Some(false));
         }
         if value & 0x80 == 0 {
+            // wall_hit returns 0 for an exit wall and a plain one, so test_position goes on at +0F649 (not climbing);
+            // a special wall's place plus 1 (+0F8BD), so it doesn't: faced (+0F913), DS:CB6A takes it.
+            if let Some(index) = self.level.special_walls.iter().position(|&w| w == value) {
+                if !self.exit_wall(value) {
+                    if faces_square(self.angle) {
+                        self.special.set(index as u16 + 1);
+                    }
+                    return Test::Blocked;
+                }
+            }
+            self.climbing.set(Some(false));
             // wall_hit (ACD.EXE+0F76F): LEVELUP, then LEVELDOWN (not with `world_flags2` & 100h), each faced and with
             // no level changed just before (DS:E39E).
             let exits = &self.level.exit_walls;
@@ -184,13 +205,14 @@ impl Collider<'_> {
                 if self.faces(value) && self.level.changed == 0 && self.flags.world2 & 0x100 == 0 {
                     self.exit.set(Some(crate::places::Exit::Down));
                 }
-            } else if self.level.special_walls.contains(&value) {
-                unported("a special wall (ACD.EXE+0F8BD, ACD.EXE+0F913)");
-            } else {
-                self.climbing.set(Some(false));
             }
         }
         Test::Blocked
+    }
+
+    /// Whether `wall_hit` takes `value` as an exit wall (LEVELUP, LEVELDOWN: DS:C932, C933) before the special walls.
+    fn exit_wall(&self, value: u8) -> bool {
+        self.level.exit_walls.iter().take(2).any(|&w| w == value)
     }
 
     /// `+0F655` and `+0F955`: blocked below the ground: by the way it moves most (y, x) and the player's angle, facing
