@@ -1501,6 +1501,27 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `questdagothout` (from `questdagothpiece` tick 52, edits putting the player before each way up) goes up both
   stairs with the Up key, the mouse in the forward zone (320, 20), and out by the first level's way out (2, 4) to the
   world map (tick 63). Matches whole, lockstep too.
+- The Imperial palace's door with the eight pieces (`+0419B`, `quest.rs`: `imperial_palace_door`): a palace's door
+  (wall 11 to 13) in province 8. With the pieces 8 (DS:0F77): the keys carried all C5h; the screen and the palette
+  kept, the music let go, the palette faded to black, `evlintro.xmi` started, the level written away; `morph.flc`
+  played once with no callback (`+231D5`, DS:A902 & FCFFh): a key or a button ends it before a frame's show, the frame
+  already decoded and copied into the buffer (`Step::Decoded`), each frame copied over the buffer, colour 0 left
+  out, in the clip (`+05A6A`, `pointer_drawn` keeping 400h). Then `jagar.flc` with template 5A7h (`+1ED99`) and its
+  narration, `cinematic_song_kept` (DS:803C, mapped as `music.cinematic_kept`) 1 so the evil song plays on; the
+  cinematic is shown in its pass's order (`Cinematic::in_order`): the pass's drawing before it, its canvas starting
+  black (`+1ED9D` keeps the screen as it begins), and the rest over its last frame. After it (`+041E4`,
+  `imperial_palace_entered`): the palette black, the music let go, the level back (`+0A6B5`), the clip the
+  screen's, the player's state & FF7Fh, `world_flags` | 80h, `world_flags2` & FDFFh, the location kind 2 and
+  `imppal.mif` the location's file, `town.back` the view's place: the places' loop enters it as a dungeon. With the
+  pieces 9, template 5DDh (`+04248`), and with fewer the gates closed (DS:8888's box), not ported. A chunkless FLC
+  frame (the round's restart) is neither decoded nor copied (`+061E9`). After the FLC's loop, `+2F89E` asks the
+  narration's sample once more (`+23BAC`), not a frame's. `+06697` (an FLC ended by a key or a button) waits for the
+  keys with `repne scasd`, which goes on at once unless a key is down in each group of four (quirk
+  `flc_key_wait_any_key_up`; its fix waits for every key let go, not ported). Session `questimperial` (from
+  `questdagothout` tick 62: the world map to the Imperial City, by edits before the palace's door, a click on it, its
+  button ending the morph, the cinematic to its end) matches whole, lockstep too. Its narration's chunks are split by
+  the driver at the 64 KB page (the sample's buffer at 4C690h): Clockwork logs a block that goes on with the bytes
+  after the last as the same sound (Rrecreate D254); before it, two of the six were counted twice.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

@@ -1,0 +1,42 @@
+description = "From Dagoth-Ur by the world map to the Imperial City, the palace's door with the eight pieces (roadmap phase 10)"
+inputs = "questimperial.inputs"
+seconds = 3032.0
+
+[from]
+session = "questdagothout"
+tick = 62
+cycle = 23590236960
+
+[trace]
+hash = "bcfa70f81b6491a86f87779c5a275b0b8244bfbef7d52ba0b5c79e19e10d290a"
+run = "91fc629423cbfe5071ac832923cb8712cc601ed1562a0a142a27c5763e8127c3"
+ticks = 97
+clockwork = "0.1.0"
+memory = "402cf1df486d02a342a60f7fc3e26b539de0c51acdf9ec62169d0fb309042230"
+identity = "10356706b33c762369a4ab964e6dfe2d00cfab70d98d517c12e14d3c7a6b6c19"
+
+[[edit]]
+tick = 31
+at = "player_position"
+note = "a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"
+
+[edit.value]
+x = 7744
+y = 16192
+z = 60
+
+[[edit]]
+tick = 31
+at = "moved_position"
+note = "a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"
+
+[edit.value]
+x = 7744
+y = 16192
+z = 60
+
+[[edit]]
+tick = 31
+at = "player_angle"
+note = "a scenario: facing the palace's door, +y"
+value = 0

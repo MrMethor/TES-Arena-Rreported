@@ -23,12 +23,14 @@ impl Player {
         Some(Player { flc, pixels: vec![0; size], palette: vec![0; 768] })
     }
 
-    /// Frame `n` decoded into the buffer and the palette.
-    pub fn decode(&mut self, n: usize) {
+    /// Frame `n` decoded into the buffer and the palette. Whether it had chunks: a frame of none (`+061E9`) is
+    /// neither decoded nor copied out.
+    pub fn decode(&mut self, n: usize) -> bool {
         let Ok(chunks) = self.flc.chunks(n) else {
             crate::unported("an FLC's frame past its end (ACD.EXE+0618F)");
-            return;
+            return false;
         };
+        let any = !chunks.is_empty();
         for (kind, body) in chunks {
             match kind {
                 flc::COLOR_256 | flc::COLOR_64 => flc::colours(body, &mut self.palette, kind == flc::COLOR_256),
@@ -43,6 +45,7 @@ impl Player {
                 _ => crate::unported("an FLC chunk Arena's player doesn't know (ACD.EXE+062ED)"),
             }
         }
+        any
     }
 }
 

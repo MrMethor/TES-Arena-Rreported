@@ -93,6 +93,11 @@ pub enum Step {
     Picture(String, u16, bool),
     /// The palette faded to black.
     Black,
+    /// An FLC's frame decoded and copied into the buffer (`+0618F` with AX 2), not shown: a key or a button ended
+    /// it before its show (`+065CD`, `+065F0`). Copied over the buffer with colour 0 left out in `clip` (x0, y0, x1,
+    /// y1) where `pointer_drawn` has 400h (`+05A6A`), else the buffer cleared and the frame copied (`+0942A`,
+    /// `+059D8`).
+    Decoded { flc: String, frame: u16, clip: Option<[u16; 4]> },
 }
 
 /// What a show's pass (or live tick) showed.
@@ -137,7 +142,7 @@ impl Arena {
         'acts: for act in show.acts() {
             match *act {
                 Act::Release => self.release_wait(tick),
-                Act::Flc(name) => self.flc_once(tick, name, &mut story),
+                Act::Flc(name) => self.flc_once(tick, name, &mut story, None),
                 Act::Black => story.shown.push(Step::Black),
                 Act::Kept(name, retraces) => {
                     let held = self.kept_wait(tick, retraces);
@@ -177,16 +182,19 @@ impl Arena {
         crate::unported("a button held down through a show's wait (ACD.EXE+013F0)");
     }
 
-    /// `+0654A`, DS:A902's 200h clear: each frame decoded, then a key in the queue (`+065CD`) or a button down
-    /// (`update_mouse`) ends it unshown; else shown, the first with the palette set.
-    fn flc_once(&mut self, tick: &Tick, name: &str, story: &mut Story) {
+    /// `+0654A`, DS:A902's 200h clear: each frame decoded and copied into the buffer, then a key in the queue
+    /// (`+065CD`) or a button down (`update_mouse`) ends it unshown (`Step::Decoded`); else shown, the first with the
+    /// palette set. `over`: the clip a frame is copied over the buffer in where `pointer_drawn` has 400h (`+05A6A`);
+    /// none, the buffer cleared for it (`+0942A`).
+    pub(crate) fn flc_once(&mut self, tick: &Tick, name: &str, story: &mut Story, over: Option<[u16; 4]>) {
         let (frames, _) = flc_header(name);
         for frame in 0..frames {
             let key = queued(tick, "ACD.EXE+065CD");
             self.mouse.update(&mut self.movement.buttons, tick);
             if key || self.movement.buttons != 0 {
-                crate::unported("a show's FLC ended by a key or a button (ACD.EXE+06697: the keys waited out)");
-                crate::editor::empty_key_queue(tick);
+                // +065BF: the frame was decoded and copied into the buffer before the key's test.
+                story.shown.push(Step::Decoded { flc: name.to_owned(), frame, clip: over });
+                flc_ended(tick);
                 return;
             }
             story.shown.push(Step::Flc { flc: name.to_owned(), frame, palette: frame == 0 });
@@ -209,6 +217,23 @@ impl Arena {
         self.release_wait(tick);
         retraces
     }
+}
+
+/// `+06697`, an FLC ended by a key or a button: closed (`+06154`, its memory, which the port doesn't keep), the keys
+/// waited out, the key queue emptied (`+07112`). The wait scans `key_down`'s 32 dwords for one that is zero (`repne
+/// scasd`, quirk `flc_key_wait_any_key_up`), so it goes on at once unless a key is down in each group of four; fixed,
+/// it waits for every key let go.
+pub(crate) fn flc_ended(tick: &Tick) {
+    let down = tick.inputs.at_site("ACD.EXE+066A8").bytes("key_down").to_vec();
+    let waits = if rrc_runtime::keeps("flc_key_wait_any_key_up") {
+        down.chunks(4).all(|d| d.iter().any(|&b| b != 0))
+    } else {
+        down.iter().any(|&b| b != 0)
+    };
+    if waits {
+        crate::unported("a key down through an FLC's end (ACD.EXE+066A8: the keys waited out)");
+    }
+    crate::editor::empty_key_queue(tick);
 }
 
 /// A show played live: its act, and where in it.

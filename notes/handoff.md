@@ -15,31 +15,32 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 2. The first rule (D160) is the register's (`rrc quirk`, `quirks.toml`): each error of the original goes in it as it
    is found, with its switch, and the port branches on it; `rrc check` and the commit hook refuse what doesn't.
 
-## The latest session (2026-12-07, the cloud): read this first
+## The latest session (2026-12-08, the cloud): read this first
 
-- **Where it stands:** `master` pushed to origin (private). 274 sessions in scope. The census of 295a548 (272
-  sessions, on a copy) left 0 items: every session matches in every mapped field, frame, picture between ticks, sound
-  and saved file. The register (`rrc quirk`) at 131, 48 of their switches not shown by a session yet. Stage 4 (Logic)
-  of 0 to 7; `rrc check` clean, no suspect left to judge.
-- **The censuses:** the one of f941a5b (`floor_step`, quirk `flat_cell_keeps_floor_target`'s switch, and the view's
-  walks' `view_flat_look`, which every session runs) was running on a copy at this writing; the commit after it
-  stops `input_frame` at the stairs to change the level inside it (`Paused`, `notes/systems.md`, the stairs), which
-  every session with stairs runs: a census of HEAD (`rrc work --run --at HEAD` in the background) after that one,
-  its `work`, `new` and `check` lines read when it ends.
+- **Where it stands:** `master` pushed to origin (private). 275 sessions in scope. Clockwork changed (Rrecreate
+  D254: a DMA block that goes on with the bytes after the last played is the same digitized sound), so every
+  session's recording was stale: a census of HEAD on a copy (`rrc work --run --at HEAD`) records and counts them all;
+  its `work`, `new` and `check` lines say what it found, and `rrc suspects --unlooked` looks through the new runs
+  (`rrc check` refuses them until then). The register (`rrc quirk`) at 132, 49 of their switches not shown by a
+  session yet. Stage 4 (Logic) of 0 to 7.
 - **The main quest:** pieces 1 to 8 taken (the quest's bytes DS:0F76..0F7F 00 08 00 00 00 00 00 00 00 00 after the
-  eighth). `questdagoth` (out of Ebonheart's palace, the world map to Dagoth-Ur), `questdagothdown` (its ways down, the
-  lake of fire, the acrobat's jump into the pyramid's room: the jump ported, `+2843B`, `+284DD`), `questdagothpiece`
-  (out of the room's chasm, the piece taken, the riddle answered "e", its four doors opening) and `questdagothout`
-  (edits put the player before each way up: both stairs and the way out, to the world map at tick 63) match whole,
-  lockstep too (`notes/systems.md`, Dagoth-Ur).
+  eighth). After Dagoth-Ur (`questdagoth` to `questdagothout`, `notes/systems.md`), the Imperial palace's door with
+  the eight pieces is ported (`+0419B`): `questimperial` (from `questdagothout` tick 62, the world map to the
+  Imperial City, by edits before the palace's door, a click on it: `morph.flc` ended by the click's button,
+  `jagar.flc` with its narration, then the palace, `imppal.mif`, entered as a dungeon) matches whole, lockstep too
+  (`notes/systems.md`, the Imperial palace's door). The narration's chunks are split by the AIL driver at a 64 KB
+  DMA page; Clockwork had logged two of them as two sounds (D254).
 - **Next, in order**, each a session from the last one's end: compared whole (`--transplant 1`) and in lockstep,
   `rrc suspects`, notes, the session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
-  1. After Dagoth-Ur, the world map (from `questdagothout`'s end): a journey to a town, and a rest there for the
-     vision after the eighth piece (as the earlier pieces': `questvision8`'s way), which names the last dungeon.
-  2. The quest's end is not at Dagoth-Ur: `+248E6` goes to `+24927` only for a quest item picked with the pieces
-     already 8 (the last dungeon's), which counts them to 9, calls `+1F2C6` (the ending: three cinematics by
-     `+1ED99`, texts 57Ch, 57Dh, 57Fh, then an image and text 579h, `+1F466`), sets `world_flags` | 80h and clears
-     DS:0F76, DS:05E6, DS:0FCE. Port it before its session (the approach the person set: implement first, then test).
+  1. The Imperial palace (imppal.mif, from `questimperial`'s end): its levels (`python3 -I tools/mif.py`), Jagar
+     Tharn's fight, and the quest's end: `+248E6` goes to `+24927` for a quest item picked with the pieces already 8
+     (the last dungeon's), which counts them to 9, calls `+1F2C6` (the ending: three cinematics by `+1ED99`, texts
+     57Ch, 57Dh, 57Fh, then an image and text 579h, `+1F466`), sets `world_flags` | 80h and clears DS:0F76, DS:05E6,
+     DS:0FCE. Port it before its session (the approach the person set: implement first, then test).
+  2. The palace's door with the pieces 9 (`+04248`, template 5DDh) and with fewer (`+04267`, the gates closed),
+     both `unported` now.
+  3. Live play (`cinematic_tick`): the pass's rest after the palace's cinematic played live (`+041E4` on) is noted
+     as not ported.
 - **Toolkit gaps open** (Rrecreate, fixed only while no census on a copy runs: a copy builds against the live
   checkout):
   - a session whose original writes a file after its last tick (AUTOMAP.64 at `questebonpalace`'s first end) has

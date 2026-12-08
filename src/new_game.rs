@@ -63,8 +63,9 @@ const CREATURE_ITEMS: usize = 40;
 impl Arena {
     /// `+13EBB`'s end: the main menu's `+0113E` on, to the world's first pass.
     pub(crate) fn start_new_game(&mut self, tick: &Tick) {
-        // +0113E: DS:803C 0 (the cinematic's music let play), pointer_drawn's (the presentation's), DS:9288 2Fh.
-        // Played live, the cinematic goes on at the ticks after (`cinematic_tick`), and this after it.
+        // +0113E: `cinematic_song_kept` 0 (the cinematic's song played), pointer_drawn's (the presentation's), DS:9288
+        // 2Fh. Played live, the cinematic goes on at the ticks after (`cinematic_tick`), and this after it.
+        self.music.cinematic_kept = 0;
         if self.cinematic(STORY_TEMPLATE, STORY_SONG, tick) {
             self.after_story(tick);
         }
@@ -109,29 +110,46 @@ impl Arena {
             t[2..4].copy_from_slice(&key.to_le_bytes());
         }
         let text = self.template_variant(key);
-        self.music_driver.stop_song();
-        self.music_driver.start_song(&crate::music::name_at(song), self.settings.music_volume);
+        // +1EE04: with `cinematic_song_kept` the song plays on as it was.
+        if self.music.cinematic_kept == 0 {
+            self.music_driver.stop_song();
+            self.music_driver.start_song(&crate::music::name_at(song), self.settings.music_volume);
+        }
         // The FLC plays after what the pass drew so far (the creation's end: the palette black).
         self.drawn.push(crate::drawn::Drawn::Show);
         // +23040: the FLC with its callback, frame by frame as the run went (the driver's polls, the chunks after).
         let text = crate::cinematic::text(&text, &self.player_name());
         let mut cinematic = crate::cinematic::Cinematic::start(flc, &text, key, &mut self.narrated);
-        // DS:9288: the taunt's F5h (`+1F28C`).
-        if matches!(after, crate::cinematic::After::Taunt { .. }) {
-            cinematic.colour = 0xF5;
+        // DS:9288: the taunt's F5h (`+1F28C`), the Imperial palace's 39h (`+041DA`).
+        match after {
+            crate::cinematic::After::Taunt { .. } => cinematic.colour = 0xF5,
+            crate::cinematic::After::Palace { .. } => {
+                cinematic.colour = 0x39;
+                cinematic.in_order = true;
+            }
+            _ => {}
         }
         let recorded = tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call");
         if !recorded {
             self.live_cinematic = Some(crate::cinematic::Live { cinematic, playing, after });
             return false;
         }
-        for ended in polls(tick, self.music_driver.position(tick.inputs.runs())) {
+        let mut polls = polls(tick, self.music_driver.position(tick.inputs.runs()));
+        if cinematic.narration.is_some() {
+            // +2F89E after the loop: the narration's sample asked once more (+23BAC), not a frame's. The loop's last
+            // frame was the one the callback ended on: its chunk no longer played (a key or a button ends it before).
+            polls.pop();
+            if let Some(last) = polls.last_mut() {
+                *last = true;
+            }
+        }
+        for ended in polls {
             // Each frame as `cinematic_tick` plays it live: a key in the queue ends it (+065CD, +06697: the queue
             // emptied); else update_mouse (+065E0), whose buttons the callback tests. A frame's read of the mouse is
             // the original's (a click ends it; Rrecreate D198's play: the reads after it lined up only so).
             let queue = tick.inputs.at_site("ACD.EXE+065CD").bytes("key_queue").to_vec();
             if queue.get(0x6A..0x6C).is_some_and(|w| w != [0, 0]) {
-                crate::editor::empty_key_queue(tick);
+                crate::story::flc_ended(tick);
                 cinematic.ended = true;
                 break;
             }
@@ -170,7 +188,7 @@ impl Arena {
         if key || live.cinematic.ended {
             live.cinematic.ended = true;
             if key {
-                crate::editor::empty_key_queue(tick);
+                crate::story::flc_ended(tick);
             }
             self.cinematic = Some(live.cinematic);
             self.cinematic_ended(live.playing);
@@ -184,6 +202,10 @@ impl Arena {
                 crate::cinematic::After::Vision { first: false, site } => {
                     self.vision_ended();
                     self.vision_done(tick, site);
+                }
+                crate::cinematic::After::Palace { playing } => {
+                    self.imperial_palace_entered(playing);
+                    unported("the pass's rest after the Imperial palace's cinematic played live (ACD.EXE+041E4 on)");
                 }
                 crate::cinematic::After::Taunt { kind, level } => {
                     self.taunt_ended();
@@ -201,6 +223,10 @@ impl Arena {
     /// `+1EE48` on: `song_playing` back, the music let go, `+04EFD`, and in a town its song, else the one that played.
     fn cinematic_ended(&mut self, playing: u16) {
         self.music.playing = playing;
+        // +1EE50: with `cinematic_song_kept`, nothing more.
+        if self.music.cinematic_kept != 0 {
+            return;
+        }
         self.music_driver.stop_song();
         // +04EFD: the view's rectangle (`view_rect`, its ends inclusive) filled with colour 0 in the buffer (DS:9288
         // 0, the fill's colour, which each drawing sets again before reading it).

@@ -2230,6 +2230,10 @@ field = "music.hold"
 at = "song_hold"
 
 [[map]]
+field = "music.cinematic_kept"
+at = "cinematic_song_kept"
+
+[[map]]
 field = "music_driver.synth.cache"
 via = "timbre_cache"
 type = "u8[3584]"

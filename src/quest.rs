@@ -37,6 +37,13 @@ const LEFT: usize = 0x0F7E;
 const ITEM_BROUGHT: usize = 0x0F7D;
 const ITEM_CLEARED: usize = 0x0F7F;
 const QUEST_BYTES: usize = 10;
+/// The Imperial palace's entry with the eight pieces (`+0419B`): `evlintro.xmi` (DS:80B0), `morph.flc` (DS:884C),
+/// `jagar.flc` (DS:8090) with template 5A7h, and the palace's MIF, `imppal.mif` (DS:88C5).
+const EVIL_SONG: u16 = 0x80B0;
+const MORPH_FLC: &str = "MORPH.FLC";
+const JAGAR_FLC: &str = "JAGAR.FLC";
+const PALACE_TEMPLATE: u16 = 0x5A7;
+const PALACE_MIF: u32 = 0x88C5;
 /// A quest dungeon's level's record in STATES.NN (`+29CBE`).
 const STATE: usize = 0x1C2;
 /// The step's templates: 523h + 6 × the pieces, then its answers (+1 taken, +2 refused, +3 asked again, +4 the
@@ -621,6 +628,85 @@ impl Arena {
         if let Err(e) = rrc_runtime::original::save(&name, &file) {
             unported(&format!("a quest dungeon's states: {e}"));
         }
+    }
+}
+
+impl Arena {
+    /// `+0419B`: the Imperial palace's door (`+04192`, DS:0A46 8). With the staff's eight pieces (DS:0F77): the keys
+    /// carried taken (`player_keys` all C5h); `+1F430`: the screen and the palette kept (`+06E38`, `+0A69E`), the music
+    /// let go (`+2FE28`), the palette faded to black (`+16EF2`), `evlintro.xmi` (DS:80B0) started (`+2FA0F`), the level
+    /// written away (`+0A611`); `morph.flc` (DS:884C) played once with no callback (`+231D5`: DS:A902 & FCFFh,
+    /// DS:914A 0); then `jagar.flc` (DS:8090) with template 5A7h (`+1ED99`), `cinematic_song_kept` 1 so the song plays
+    /// on, DS:9288 39h; `imperial_palace_entered` after it. With nine, template 5DDh (`+04248`); else the gates
+    /// closed, DS:8888's message box (`+04267`).
+    pub(crate) fn imperial_palace_door(&mut self, tick: &Tick) {
+        match self.quest_byte(PIECES) {
+            8 => {}
+            9 => {
+                unported("the Imperial palace's door with the staff whole (ACD.EXE+04248: template 5DDh)");
+                return;
+            }
+            _ => {
+                unported("the Imperial palace's gates closed (ACD.EXE+04267: DS:8888's message box)");
+                return;
+            }
+        }
+        self.player.keys.fill(0xC5);
+        let playing = self.music.playing;
+        self.drawn.push(crate::drawn::Drawn::KeepScreen);
+        self.music_driver.stop_song();
+        self.drawn.push(crate::drawn::Drawn::Darkened);
+        self.music_driver.start_song(&crate::music::name_at(EVIL_SONG), self.settings.music_volume);
+        self.map_let_go();
+        // +231D5: the FLC after what the pass drew (`Drawn::Show`), its frames the presentation's.
+        self.drawn.push(crate::drawn::Drawn::Show);
+        let mut story = crate::story::Story::default();
+        // `pointer_drawn` keeps the play's 400h (+231D5 clears 300h): a frame goes over the buffer in the view's clip.
+        let c = |i: usize| self.clip.get(i).copied().unwrap_or(0);
+        let over = Some([c(0), c(1), c(2), c(3)]);
+        self.flc_once(tick, MORPH_FLC, &mut story, over);
+        self.story = Some(story);
+        self.music.cinematic_kept = 1;
+        // +1EDA8: +1ED9D keeps the screen as it begins (`+06E38`, `+0A69E`), black: what `+0A6B5` reads back after.
+        self.drawn.push(crate::drawn::Drawn::KeepScreen);
+        let after = crate::cinematic::After::Palace { playing };
+        if !self.cinematic_of(JAGAR_FLC, PALACE_TEMPLATE, 0, tick, after) {
+            return;
+        }
+        self.imperial_palace_entered(playing);
+    }
+
+    /// `+041E4` on, after `jagar.flc`: the palette faded to black (`+16EF2`), the buffer and the screen cleared
+    /// (`+16F15`), `song_playing` back; `+1F466` with `input_flags` | 1000h: the music let go (`+2FE28`), the view's
+    /// rectangle cleared (`+04EFD`), the buffer cleared and copied (`+09426`, `+09466`), the level back (`+0A6B5`:
+    /// the map's block, the screen kept read back and copied, the palette faded back); the clip the screen's
+    /// (`+09A98`), the buffer and the screen cleared again (`+16F15`); `player_state` & FF7Fh, `world_flags` | 80h,
+    /// `world_flags2` & FDFFh, `location_kind` 2, the location's file `imppal.mif` (DS:88C5 to DS:0A36), and
+    /// `town_back` the player's place (move_player's moved_position, DS:C3D0 and C3D4): the loop over places enters it
+    /// as a dungeon.
+    pub(crate) fn imperial_palace_entered(&mut self, playing: u16) {
+        use crate::drawn::Drawn;
+        self.drawn.extend([Drawn::Darkened, Drawn::Cleared, Drawn::Copied]);
+        self.music.playing = playing;
+        self.music_driver.stop_song();
+        let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        let (x, y) = (r(0), r(1));
+        let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
+        self.drawn.extend([Drawn::Clear(x, y, w, h), Drawn::Cleared, Drawn::Copied]);
+        self.map_block(true);
+        self.drawn.extend([Drawn::Black, Drawn::ScreenBack, Drawn::Copied, Drawn::PaletteBack]);
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
+        self.drawn.extend([Drawn::Cleared, Drawn::Copied]);
+        self.player.state &= 0xFF7F;
+        self.flags.world |= 0x80;
+        self.flags.world2 &= 0xFDFF;
+        self.level.location_kind = 2;
+        let name = crate::texts::name(rrc_runtime::original::program().bytes(DS + PALACE_MIF, 13));
+        let at = name.len().min(12);
+        self.level.file_name.resize(self.level.file_name.len().max(13), 0);
+        self.level.file_name[..at].copy_from_slice(&name.as_bytes()[..at]);
+        self.level.file_name[at] = 0;
+        self.town.back = vec![self.player.position.x, self.player.position.y];
     }
 }
 

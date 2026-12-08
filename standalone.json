@@ -2115,6 +2115,12 @@
       "type": "u8"
     },
     {
+      "field": "music.cinematic_kept",
+      "offset": 277052,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "view.flat_look",
       "offset": 299500,
       "size": 1,

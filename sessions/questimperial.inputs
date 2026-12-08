@@ -1,0 +1,17 @@
+# From questdagothout's tick 62 (Dagoth-Ur's first level before its way out, Up held, the eighth piece carried): Up
+# let go, the world map from the quest dungeon; the Imperial Province's region (160, 107) clicked, the Imperial City
+# (180, 65), its days' box answered, Travel; the arrival's box answered by Space; by edits before the Imperial
+# palace's door on the north wall (60, 127), words A535h and A534h (textures 35h and 34h), at (60, 126) facing it
+# (+y): a click on it with the staff's eight pieces: morph.flc and jagar.flc, then the palace (imppal.mif) entered.
+# Roadmap phase 10. Clicks give x twice the game's.
+2951000:{keyup up}
+2953000:{mouse 320 107 0}
+2954000:{click 320 107}
+2958000:{mouse 360 65 0}
+2959000:{click 360 65}
+2962000:{click 206 120}
+2965000:{click 124 181}
+2980000:{keydown space}
+2980300:{keyup space}
+2987000:{mouse 320 70 0}
+2987500:{click 320 70}

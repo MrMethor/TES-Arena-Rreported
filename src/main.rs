@@ -1032,11 +1032,16 @@ struct Music {
     /// Nonzero: +239F6 starts no other song (`song_hold`, DS:430E).
     #[serde(default)]
     hold: u8,
+    /// Nonzero: a cinematic (`+1ED9D`) neither stops nor starts a song (`cinematic_song_kept`, DS:803C).
+    #[serde(default)]
+    cinematic_kept: u8,
 }
 
 /// `song_playing` (DS:0D56) and `song_hold` (DS:430E).
 const SONG_PLAYING: u16 = 0x0D56;
 const SONG_HOLD: u16 = 0x430E;
+/// `cinematic_song_kept` (DS:803C).
+const CINEMATIC_SONG_KEPT: u16 = 0x803C;
 /// The dungeon's song (DS:427E), its track's digit at +7 (DS:4285: `music_track`).
 const DUNGEON_SONG: u16 = 0x427E;
 /// The song that holds the others off for 30 (+23A0B: DS:4272).
@@ -1891,6 +1896,7 @@ impl Simulation for Arena {
         let image = |at: u16, len| rrc_runtime::original::program().bytes(music::DS + u32::from(at), len).to_vec();
         self.music.playing = u16::from_le_bytes([image(SONG_PLAYING, 2)[0], image(SONG_PLAYING, 2)[1]]);
         self.music.hold = image(SONG_HOLD, 1)[0];
+        self.music.cinematic_kept = image(CINEMATIC_SONG_KEPT, 1)[0];
         // +01246, the intro: the music let go (+2FE28; none yet), its song (+2FA0F with DS:4D7A), then its show
         // (`story.rs`). Played live (no recorded run), the show goes on at the ticks of its own wait, the main menu
         // after it.
@@ -4292,14 +4298,26 @@ fn first_page() -> u16 {
 /// How far past a near face's light its dither's second table is (DS:BA86, 1.25 levels): nothing writes it.
 const DITHER: u16 = 0x140;
 
+/// The bottom row of the clip a cinematic's frames are copied in (`+23090`: DS:A91A A7h).
+const CINEMATIC_CLIP_BOTTOM: usize = 0xA7;
+
+/// A cinematic as the presentation plays it: its FLC's player, the DAC's colours while it shows, the draw buffer its
+/// frames are copied over and whether that is the screen (the narration there, `+2F75A`).
+struct Playing {
+    player: flc_player::Player,
+    dac: Vec<u8>,
+    canvas: Vec<u8>,
+    narrated: bool,
+}
+
 /// The screen (M6): the original's at the transplant, then the 3D view as the comparison names its parts
 /// (`notes/view.md`), drawn into the off-screen buffer (DS:A900's segment) and its rectangle copied out.
 #[derive(Default)]
 struct Screen {
     /// The off-screen buffer: the whole screen.
     buffer: Vec<u8>,
-    /// A cinematic's FLC as Arena's player plays it, and the DAC's colours while it shows.
-    cinematic: Option<(flc_player::Player, Vec<u8>)>,
+    /// A cinematic as Arena's player plays it.
+    cinematic: Option<Playing>,
     /// The story's FLC, across live ticks.
     story: Option<flc_player::Player>,
     /// The pictures the pass showed before its screen (Rrecreate D180, D205), as its drawing made them: a cinematic's,
@@ -4576,12 +4594,29 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         (rest.fog_tables, rest.floor_fog, rest.walls_fog) = (walls, floor, walls);
         // A cinematic played in a world pass's command keys (the vision, from the rest's pass): after the view the pass
         // drew, what it drew around it with the pass's own (`draw_pass`).
-        self.shown_in_pass = pass == "play" && scene.stage == Stage::Game && self.in_world && scene.cinematic.is_some();
+        self.shown_in_pass = pass == "play"
+            && scene.stage == Stage::Game
+            && self.in_world
+            && scene.cinematic.is_some_and(|c| !c.in_order);
+        let show_at = |drawn: &[drawn::Drawn]| drawn.iter().position(|d| matches!(d, drawn::Drawn::Show));
         if !self.shown_in_pass
-            && let Some(at) = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Show))
+            && let Some(at) = show_at(scene.drawn)
         {
             self.records(&scene.drawn[..at], frame);
             rest.drawn = &scene.drawn[at + 1..];
+            // A show's FLC and a cinematic in their pass's order (the Imperial palace's), each at its own `Show`: what
+            // the pass drew between them after the first.
+            if let (Some(story), Some(c)) = (scene.story, scene.cinematic)
+                && c.in_order
+                && let Some(next) = show_at(rest.drawn)
+            {
+                let mut shown = std::mem::take(&mut self.pending);
+                self.story_shown(story, &mut shown, frame);
+                self.pending = shown;
+                self.records(&rest.drawn[..next], frame);
+                rest.drawn = &rest.drawn[next + 1..];
+                rest.story = None;
+            }
         }
         let scene = &rest;
         self.shows(scene, frame);
@@ -5423,50 +5458,76 @@ impl Screen {
 
 impl Screen {
     /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
-    /// round's first, the callback's drawing (the text in DS:102C's font, DS:9288's colour as it began, centred on 160 from
-    /// y AAh, 10 apart; or its area cleared, rows A7h to C6h), shown for its time (the FLC's speed).
-    fn cinematic_shown(&mut self, c: &cinematic::Cinematic) {
+    /// round's first, the shown frame copied over the draw buffer (unless it had no chunks), colour 0 left out, in the
+    /// clip's rows 0 to A7h
+    /// (`+0618F` with AX 2 and `pointer_drawn` 400h, which `+23040` sets: `+05A6A`), the callback's drawing on it (the
+    /// text in DS:102C's font, DS:9288's colour as it began, centred on 160 from y AAh, 10 apart; or its area cleared,
+    /// rows A7h to C6h), shown for its time (the FLC's speed). With the narration there the draw buffer is the screen
+    /// itself while the cinematic plays (`+2F75A`: DS:A8FE A000:0000, the buffer's memory the samples'); without, the
+    /// buffer, which `+0946A` copies out. Either was cleared just before (`+1ED9D`'s `+16EF2`): the frames go over black.
+    fn cinematic_shown(&mut self, c: &cinematic::Cinematic, screen: &mut rrc_runtime::present::Frame) {
         if self.cinematic.is_none() {
             let Some(player) = flc_player::Player::open(&c.flc) else {
                 unported("a cinematic's FLC that won't open");
                 return;
             };
-            self.cinematic = Some((player, vec![0; 768]));
+            let narrated = c.narration.is_some();
+            let canvas = vec![0; view::WIDTH * 200];
+            self.cinematic = Some(Playing { player, dac: vec![0; 768], canvas, narrated });
         }
-        let Some((player, dac)) = self.cinematic.as_mut() else { return };
+        let Some(Playing { player, dac, canvas, .. }) = self.cinematic.as_mut() else { return };
         let font = interface::Font::named(interface::MENU_FONT);
         let refreshes = (player.flc.speed * 70).div_ceil(1000).max(1);
+        // +23090: the clip's bottom A7h while the frames are copied.
+        let copied = (CINEMATIC_CLIP_BOTTOM + 1).min(player.flc.height) * player.flc.width.min(view::WIDTH);
         for frame in &c.shown {
+            // The last decoded is the one copied (a rewind's first is decoded with AX 0, `+06534`), if it had chunks.
+            let mut copy = false;
             for &n in &frame.decoded {
-                player.decode(usize::from(n));
+                copy = player.decode(usize::from(n));
             }
             if frame.palette {
                 dac.clone_from(&player.palette);
+            }
+            if copy {
+                for (to, &from) in canvas.iter_mut().zip(&player.pixels).take(copied) {
+                    if from != 0 {
+                        *to = from;
+                    }
+                }
             }
             match frame.draw {
                 cinematic::Draw::Lines { first, count } => {
                     for i in 0..count {
                         if let Some(line) = c.lines.get(usize::from(first + i)) {
-                            font.centred(&mut player.pixels, line, 0xA0, 0xAA + 10 * i, c.colour);
+                            font.centred(canvas, line, 0xA0, 0xAA + 10 * i, c.colour);
                         }
                     }
                 }
                 cinematic::Draw::Cleared => {
-                    let (from, to) = (0xA7 * 320, ((0xA7 + 0x20) * 320).min(player.pixels.len()));
-                    player.pixels[from..to].fill(0);
+                    let (from, to) = (0xA7 * view::WIDTH, ((0xA7 + 0x20) * view::WIDTH).min(canvas.len()));
+                    canvas[from..to].fill(0);
                 }
                 cinematic::Draw::Nothing => {}
             }
             let picture = rrc_runtime::present::Frame {
-                width: player.flc.width,
-                height: player.flc.height,
+                width: view::WIDTH,
+                height: 200,
                 palette: dac.clone(),
-                pixels: player.pixels.clone(),
+                pixels: canvas.clone(),
             };
+            // Shown in its pass's order, the screen after it is its last frame, what the pass's rest draws over.
+            if c.in_order {
+                screen.clone_from(&picture);
+            }
             self.pending.push(rrc_runtime::present::Shown { frame: picture, refreshes });
         }
         if c.ended {
-            self.cinematic = None;
+            if let Some(playing) = self.cinematic.take()
+                && !playing.narrated
+            {
+                self.buffer = playing.canvas;
+            }
         }
     }
 
@@ -5478,7 +5539,7 @@ impl Screen {
             self.pending = shown;
         }
         if let Some(c) = scene.cinematic {
-            self.cinematic_shown(c);
+            self.cinematic_shown(c, screen);
         }
     }
 
@@ -5540,6 +5601,37 @@ impl Screen {
                         (p.flc.speed * 70).div_ceil(1000).max(1)
                     };
                     shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes });
+                }
+                // Decoded and copied into the buffer, not shown (a key ended it): over it in the clip, colour 0 left
+                // out (+05A6A), else the buffer cleared for it (+0942A, +059D8).
+                story::Step::Decoded { flc, frame, clip } => {
+                    if *frame == 0 || player.is_none() {
+                        player = flc_player::Player::open(flc);
+                    }
+                    let Some(p) = player.as_mut() else {
+                        unported("a story's FLC that won't open");
+                        return;
+                    };
+                    if !p.decode(usize::from(*frame)) {
+                        continue;
+                    }
+                    let width = p.flc.width.min(view::WIDTH);
+                    match clip {
+                        Some([x0, y0, x1, y1]) => {
+                            for y in usize::from(*y0)..=usize::from(*y1).min(p.flc.height.saturating_sub(1)) {
+                                for x in usize::from(*x0)..=usize::from(*x1).min(width.saturating_sub(1)) {
+                                    let v = p.pixels[y * p.flc.width + x];
+                                    if v != 0 && let Some(b) = self.buffer.get_mut(y * view::WIDTH + x) {
+                                        *b = v;
+                                    }
+                                }
+                            }
+                        }
+                        None => {
+                            let n = self.buffer.len().min(p.pixels.len());
+                            self.buffer[..n].copy_from_slice(&p.pixels[..n]);
+                        }
+                    }
                 }
                 // +05828, +09466: drawn into the buffer and copied, its palette faded in (+05E3E with 12 steps).
                 story::Step::Faded(name, retraces) => {

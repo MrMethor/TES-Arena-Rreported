@@ -9836,3 +9836,252 @@
 {"t":1796686814,"cmd":"suspects","args":["questdagothout"],"ok":true}
 {"t":1796686852,"cmd":"suspects","args":["questdagothout","--lines","200"],"ok":true}
 {"t":1796686855,"cmd":"suspects","args":["--help"],"ok":false}
+{"t":1796686900,"cmd":"show","args":["ACD.EXE+1EC80","--asm"],"ok":true}
+{"t":1796686909,"cmd":"show","args":["ACD.EXE+04192","--asm"],"ok":true}
+{"t":1796686924,"cmd":"frame","args":["questdagothout","--tick","63","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/worldmap63.png"],"ok":true}
+{"t":1796686931,"cmd":"trace","args":["questdagothout","--tick","63","--lines","0"],"ok":true}
+{"t":1796686942,"cmd":"session","args":["add","questimperial","--from","questdagothout","--tick","63","--seconds","2960","--inputs","sessions/questimperial.inputs","--description","From Dagoth-Ur by the world map to the Imperial City, the palace's door with the eight pieces (roadmap phase 10)"],"ok":true}
+{"t":1796686953,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796686955,"cmd":"frame","args":["questimperial","--tick","3","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp3.png"],"ok":true}
+{"t":1796686959,"cmd":"frame","args":["questimperial","--tick","4","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp4.png"],"ok":true}
+{"t":1796686959,"cmd":"trace","args":["questimperial","--tick","4","--lines","0"],"ok":true}
+{"t":1796686972,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796686972,"cmd":"frame","args":["questimperial","--tick","6","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp5.png"],"ok":true}
+{"t":1796686988,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796686988,"cmd":"frame","args":["questimperial","--tick","7","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp7.png"],"ok":true}
+{"t":1796686988,"cmd":"frame","args":["questimperial","--tick","8","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp8.png"],"ok":true}
+{"t":1796686988,"cmd":"frame","args":["questimperial","--tick","9","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp9.png"],"ok":true}
+{"t":1796686991,"cmd":"frame","args":["questimperial","--tick","10","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp10.png"],"ok":true}
+{"t":1796686991,"cmd":"frame","args":["questimperial","--tick","12","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp12.png"],"ok":true}
+{"t":1796686991,"cmd":"frame","args":["questimperial","--tick","14","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp14.png"],"ok":true}
+{"t":1796686991,"cmd":"trace","args":["questimperial","--tick","7","--lines","0"],"ok":true}
+{"t":1796686991,"cmd":"trace","args":["questimperial","--tick","9","--lines","0"],"ok":true}
+{"t":1796686991,"cmd":"trace","args":["questimperial","--tick","10","--lines","0"],"ok":true}
+{"t":1796686991,"cmd":"trace","args":["questimperial","--tick","12","--lines","0"],"ok":true}
+{"t":1796686991,"cmd":"trace","args":["questimperial","--tick","14","--lines","0"],"ok":true}
+{"t":1796687013,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796687013,"cmd":"frame","args":["questimperial","--tick","14","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/impl.png"],"ok":true}
+{"t":1796687013,"cmd":"trace","args":["questimperial","--tick","14","--lines","0"],"ok":true}
+{"t":1796687032,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796687032,"cmd":"frame","args":["questimperial","--tick","44","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/impl.png"],"ok":true}
+{"t":1796687032,"cmd":"trace","args":["questimperial","--tick","44","--lines","0"],"ok":true}
+{"t":1796687043,"cmd":"peek","args":["questimperial","--tick","44","special_walls"],"ok":true}
+{"t":1796687045,"cmd":"peek","args":["questimperial","--tick","44","player_position"],"ok":true}
+{"t":1796687047,"cmd":"peek","args":["questimperial","--tick","44","player_angle"],"ok":true}
+{"t":1796687053,"cmd":"peek","args":["questimperial","--tick","44","level_map_segment"],"ok":true}
+{"t":1796687056,"cmd":"peek","args":["questimperial","--tick","44","level_header"],"ok":true}
+{"t":1796687060,"cmd":"peek","args":["questimperial","--tick","44","@6D5E:0000","--len","32768"],"ok":true}
+{"t":1796687093,"cmd":"show","args":["DS:884C"],"ok":true}
+{"t":1796687093,"cmd":"show","args":["DS:8090"],"ok":true}
+{"t":1796687093,"cmd":"show","args":["DS:88C5"],"ok":true}
+{"t":1796687093,"cmd":"show","args":["DS:8888"],"ok":true}
+{"t":1796687094,"cmd":"show","args":["ACD.EXE+1F430","--asm"],"ok":true}
+{"t":1796687095,"cmd":"show","args":["--help"],"ok":false}
+{"t":1796687099,"cmd":"show","args":["DS:884C","--texts","1"],"ok":true}
+{"t":1796687099,"cmd":"show","args":["DS:8090","--texts","1"],"ok":true}
+{"t":1796687099,"cmd":"show","args":["DS:88C5","--texts","1"],"ok":true}
+{"t":1796687099,"cmd":"show","args":["DS:8888","--texts","1"],"ok":true}
+{"t":1796687099,"cmd":"show","args":["DS:80B0","--texts","1"],"ok":true}
+{"t":1796687107,"cmd":"trace","args":["questimperial","--tick","30","--lines","0"],"ok":true}
+{"t":1796687112,"cmd":"session","args":["edit","questimperial","30","player_position","{\"x\": 7744, \"z\": 60, \"y\": 16192}","--note","a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"],"ok":true}
+{"t":1796687112,"cmd":"session","args":["edit","questimperial","30","moved_position","{\"x\": 7744, \"z\": 60, \"y\": 16192}","--note","a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"],"ok":true}
+{"t":1796687112,"cmd":"session","args":["edit","questimperial","30","player_angle","0","--note","a scenario: facing the palace's door, +y"],"ok":true}
+{"t":1796687139,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796687142,"cmd":"trace","args":["questimperial","--tick","44","--lines","0"],"ok":true}
+{"t":1796687142,"cmd":"trace","args":["questimperial","--tick","50","--lines","0"],"ok":true}
+{"t":1796687142,"cmd":"trace","args":["questimperial","--tick","55","--lines","0"],"ok":true}
+{"t":1796687142,"cmd":"trace","args":["questimperial","--tick","60","--lines","0"],"ok":true}
+{"t":1796687142,"cmd":"trace","args":["questimperial","--tick","65","--lines","0"],"ok":true}
+{"t":1796687142,"cmd":"trace","args":["questimperial","--tick","71","--lines","0"],"ok":true}
+{"t":1796687142,"cmd":"frame","args":["questimperial","--tick","71","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/imp71.png"],"ok":true}
+{"t":1796687159,"cmd":"show","args":["ACD.EXE+1F466","--asm"],"ok":true}
+{"t":1796687159,"cmd":"show","args":["ACD.EXE+16F15"],"ok":true}
+{"t":1796687161,"cmd":"show","args":["ACD.EXE+16F15","--asm"],"ok":true}
+{"t":1796687161,"cmd":"show","args":["ACD.EXE+16EF2","--asm"],"ok":true}
+{"t":1796687161,"cmd":"show","args":["ACD.EXE+06E38","--asm"],"ok":true}
+{"t":1796687166,"cmd":"show","args":["ACD.EXE+1F25C","--asm"],"ok":true}
+{"t":1796687170,"cmd":"show","args":["ACD.EXE+1ED99","--asm"],"ok":true}
+{"t":1796687175,"cmd":"show","args":["ACD.EXE+231D5","--asm"],"ok":true}
+{"t":1796687210,"cmd":"inputs","args":["questimperial","--from-ms","2989000","--to-ms","3009000"],"ok":true}
+{"t":1796687267,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796687267,"cmd":"trace","args":["questimperial","--tick","72","--lines","0"],"ok":true}
+{"t":1796687267,"cmd":"trace","args":["questimperial","--tick","252","--lines","0"],"ok":true}
+{"t":1796687270,"cmd":"frame","args":["questimperial","--tick","72","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/impc72.png"],"ok":true}
+{"t":1796687270,"cmd":"frame","args":["questimperial","--tick","80","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/impc80.png"],"ok":true}
+{"t":1796687271,"cmd":"peek","args":["questimperial","--tick","72","level_name","main_quest","location_kind"],"ok":false}
+{"t":1796687303,"cmd":"show","args":["DS:0652"],"ok":true,"sourced":2}
+{"t":1796687304,"cmd":"show","args":["DS:05C8"],"ok":true,"sourced":3}
+{"t":1796687304,"cmd":"show","args":["DS:803C"],"ok":true}
+{"t":1796687304,"cmd":"show","args":["DS:9288"],"ok":true,"sourced":3}
+{"t":1796687304,"cmd":"show","args":["DS:9A6E"],"ok":true}
+{"t":1796687304,"cmd":"show","args":["DS:5E0"],"ok":true,"sourced":1}
+{"t":1796687304,"cmd":"show","args":["DS:A902"],"ok":true,"sourced":3}
+{"t":1796687308,"cmd":"show","args":["ACD.EXE+1ED9D","--asm"],"ok":true}
+{"t":1796687313,"cmd":"show","args":["ACD.EXE+00D2D","--asm"],"ok":true}
+{"t":1796687324,"cmd":"show","args":["ACD.EXE+01140","--asm"],"ok":true}
+{"t":1796687324,"cmd":"show","args":["ACD.EXE+00CAD","--asm"],"ok":true}
+{"t":1796687348,"cmd":"pass","args":["questimperial","--tick","72","--depth","3","--lines","120"],"ok":true}
+{"t":1796687364,"cmd":"pass","args":["questimperial","--tick","72","--depth","2","--in","ACD.EXE+04192","--lines","80"],"ok":true}
+{"t":1796687426,"cmd":"show","args":["DS:0D56"],"ok":true,"sourced":3}
+{"t":1796687434,"cmd":"show","args":["ACD.EXE+16EF6","--asm"],"ok":true}
+{"t":1796687436,"cmd":"show","args":["ACD.EXE+16F19","--asm"],"ok":true}
+{"t":1796687453,"cmd":"data","args":["ACD.EXE+43A3C","cinematic_song_kept","--size","1","--type","u8","--evidence","DS:803C: +1ED9D (+1EE04, +1EE50) neither stops nor starts a song around its cinematic while it is set; +0419B (the Imperial palace with the staff's eight pieces) sets 1 before jagar.flc, so evlintro.xmi plays on; +01147 (a new game's story) and +00D2D set 0","--confidence","0.8"],"ok":true}
+{"t":1796687597,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796687617,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 2: mouse.y","sourced":1}
+{"t":1796687626,"cmd":"trace","args":["questdagothout","--tick","60","--lines","0"],"ok":true}
+{"t":1796687626,"cmd":"trace","args":["questdagothout","--tick","61","--lines","0"],"ok":true}
+{"t":1796687626,"cmd":"trace","args":["questdagothout","--tick","62","--lines","0"],"ok":true}
+{"t":1796687649,"cmd":"session","args":["add","questimperial","--from","questdagothout","--tick","62","--seconds","3032","--inputs","sessions/questimperial.inputs","--description","From Dagoth-Ur by the world map to the Imperial City, the palace's door with the eight pieces (roadmap phase 10)"],"ok":true}
+{"t":1796687654,"cmd":"session","args":["edit","questimperial","31","player_position","{\"x\": 7744, \"z\": 60, \"y\": 16192}","--note","a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"],"ok":true}
+{"t":1796687654,"cmd":"session","args":["edit","questimperial","31","moved_position","{\"x\": 7744, \"z\": 60, \"y\": 16192}","--note","a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"],"ok":true}
+{"t":1796687654,"cmd":"session","args":["edit","questimperial","31","player_angle","0","--note","a scenario: facing the palace's door, +y"],"ok":true}
+{"t":1796687687,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796687687,"cmd":"trace","args":["questimperial","--tick","2","--lines","0"],"ok":true}
+{"t":1796687687,"cmd":"trace","args":["questimperial","--tick","31","--lines","0"],"ok":true}
+{"t":1796687687,"cmd":"trace","args":["questimperial","--tick","32","--lines","0"],"ok":true}
+{"t":1796687690,"cmd":"peek","args":["questimperial","--tick","96","level_file_name","main_quest","player_keys","cinematic_song_kept"],"ok":false}
+{"t":1796687742,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen"}
+{"t":1796687853,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen"}
+{"t":1796687863,"cmd":"trace","args":["questimperial","--tick","72","--lines","0"],"ok":true}
+{"t":1796687863,"cmd":"trace","args":["questimperial","--tick","73","--lines","0"],"ok":true}
+{"t":1796687864,"cmd":"trace","args":["questimperial","--tick","74","--lines","0"],"ok":true}
+{"t":1796687864,"cmd":"trace","args":["questimperial","--tick","75","--lines","0"],"ok":true}
+{"t":1796688026,"cmd":"watch","args":["questimperial","ACD.EXE+59382","--tick","73","--ticks","1","--lines","40","--chain","4"],"ok":true}
+{"t":1796688032,"cmd":"show","args":["ACD.EXE+2F82C"],"ok":true}
+{"t":1796688039,"cmd":"show","args":["ACD.EXE+2F82C","--asm"],"ok":true}
+{"t":1796688088,"cmd":"watch","args":["questimperial","MEM+A9042","--tick","73","--ticks","1","--lines","60","--chain","5"],"ok":true}
+{"t":1796688101,"cmd":"watch","args":["questimperial","MEM+A9042","--tick","73","--ticks","1","--lines","60","--chain","5"],"ok":true}
+{"t":1796688137,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at f941a5b started 1796685874"}
+{"t":1796688148,"cmd":"show","args":["DS:A69E"],"ok":true}
+{"t":1796688148,"cmd":"show","args":["DS:9030"],"ok":true}
+{"t":1796688148,"cmd":"show","args":["DS:1030"],"ok":true}
+{"t":1796688149,"cmd":"show","args":["DS:EB8B"],"ok":true}
+{"t":1796688151,"cmd":"show","args":["ACD.EXE+23040","--asm"],"ok":true}
+{"t":1796688151,"cmd":"show","args":["ACD.EXE+0603C","--asm"],"ok":true}
+{"t":1796688182,"cmd":"show","args":["ACD.EXE+2F75A","--asm"],"ok":true}
+{"t":1796688185,"cmd":"show","args":["ACD.EXE+2F82C","--asm"],"ok":true}
+{"t":1796688194,"cmd":"show","args":["ACD.EXE+230AC","--asm"],"ok":true}
+{"t":1796688199,"cmd":"show","args":["ACD.EXE+2F98F","--asm"],"ok":true}
+{"t":1796688199,"cmd":"show","args":["ACD.EXE+23159","--asm"],"ok":true}
+{"t":1796688283,"cmd":"peek","args":["questimperial","--tick","72","DS:8F3A","DS:8F5A","DS:8F5C","DS:8F4E","DS:EB89","DS:EB8B","--len","20"],"ok":true}
+{"t":1796688286,"cmd":"peek","args":["questimperial","--tick","72","DS:8F5A","DS:8F5C","DS:8F4E","DS:8F62","--len","2"],"ok":true}
+{"t":1796688298,"cmd":"peek","args":["questimperial","--tick","72","digital_driver_memory","DS:8F62","--len","4"],"ok":true}
+{"t":1796688298,"cmd":"peek","args":["questimperial","--tick","73","DS:8F3A","DS:8F5A","DS:8F5C","DS:8F4E","--len","20"],"ok":true}
+{"t":1796688306,"cmd":"show","args":["ACD.EXE+2F969","--asm"],"ok":true}
+{"t":1796688331,"cmd":"watch","args":["questimperial","ACD.EXE+4494E","--len","1","--tick","73","--ticks","1","--chain","4","--lines","20"],"ok":true}
+{"t":1796688347,"cmd":"watch","args":["questimperial","ACD.EXE+44941","--len","4","--tick","73","--ticks","1","--chain","4","--lines","20"],"ok":true}
+{"t":1796688416,"cmd":"compare","args":["questimperial","--transplant","1","--notes"],"ok":false,"session":"questimperial","end":"tick 73: the screen","stuck":true,"sourced":3}
+{"t":1796688421,"cmd":"show","args":["ACD.EXE+0654A","--listing"],"ok":true}
+{"t":1796718714,"cmd":"pass","args":["questimperial","--help"],"ok":false}
+{"t":1796718733,"cmd":"pass","args":["questimperial","--tick","73","--in","ACD.EXE+0654A","--depth","1","--lines","60"],"ok":true}
+{"t":1796718745,"cmd":"pass","args":["questimperial","--tick","73","--in","ACD.EXE+0654A","--depth","2","--lines","80"],"ok":true}
+{"t":1796718757,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796718768,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796718775,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796718783,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796718795,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796718815,"cmd":"show","args":["ACD.EXE+077CE","--asm"],"ok":true}
+{"t":1796718850,"cmd":"show","args":["ACD.EXE+06257","--asm"],"ok":true}
+{"t":1796718852,"cmd":"show","args":["ACD.EXE+06257","--asm"],"ok":true}
+{"t":1796718852,"cmd":"show","args":["ACD.EXE+07706","--asm"],"ok":true}
+{"t":1796718866,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796718871,"cmd":"show","args":["ACD.EXE+0946A","--asm"],"ok":true}
+{"t":1796718880,"cmd":"peek","args":["questimperial","--tick","73","DS:A8FE","--len","4"],"ok":true}
+{"t":1796718894,"cmd":"watch","args":["questimperial","514C:9042","--len","1","--tick","73","--ticks","1","--chain","4","--lines","40"],"ok":true}
+{"t":1796718912,"cmd":"watch","args":["questimperial","A000:9042","--len","1","--tick","73","--ticks","1","--chain","4","--lines","30"],"ok":true}
+{"t":1796718935,"cmd":"watch","args":["questimperial","514C:9041","--len","1","--tick","73","--ticks","1","--chain","5","--lines","30"],"ok":true}
+{"t":1796718967,"cmd":"watch","args":["questimperial","MEM+6A501","--len","2","--tick","73","--ticks","1","--chain","5","--lines","30"],"ok":true}
+{"t":1796718986,"cmd":"watch","args":["questimperial","A000:9041","--len","1","--tick","73","--ticks","1","--chain","5","--lines","12"],"ok":true}
+{"t":1796718994,"cmd":"peek","args":["questimperial","--tick","73","DS:A8FE","--len","2"],"ok":true}
+{"t":1796718995,"cmd":"peek","args":["questimperial","--tick","73","DS:A900","--len","2"],"ok":true}
+{"t":1796719022,"cmd":"watch","args":["questimperial","MEM+5A501","--len","2","--tick","73","--ticks","1","--chain","5","--lines","12"],"ok":true}
+{"t":1796719041,"cmd":"watch","args":["questimperial","MEM+5A502","--len","1","--tick","73","--ticks","1","--chain","3","--lines","60"],"ok":true}
+{"t":1796719051,"cmd":"show","args":["ACD.EXE+0603C","--asm"],"ok":true}
+{"t":1796719054,"cmd":"show","args":["ACD.EXE+0618F","--asm"],"ok":true}
+{"t":1796719068,"cmd":"show","args":["ACD.EXE+05A6A","--asm"],"ok":true}
+{"t":1796719088,"cmd":"peek","args":["questimperial","--tick","72","pointer_drawn"],"ok":true}
+{"t":1796719088,"cmd":"peek","args":["questimperial","--tick","73","pointer_drawn"],"ok":true}
+{"t":1796719089,"cmd":"peek","args":["questimperial","--tick","74","pointer_drawn"],"ok":true}
+{"t":1796719101,"cmd":"watch","args":["questimperial","pointer_drawn","--tick","73","--ticks","1","--chain","4","--lines","40"],"ok":true}
+{"t":1796719107,"cmd":"show","args":["ACD.EXE+23040","--asm"],"ok":true}
+{"t":1796719108,"cmd":"show","args":["ACD.EXE+1ED9D","--asm"],"ok":true}
+{"t":1796719128,"cmd":"watch","args":["questimperial","DS:A8FE","--len","4","--tick","73","--ticks","1","--chain","4","--lines","20"],"ok":true}
+{"t":1796719152,"cmd":"peek","args":["questimperial","--tick","72","clip_rect","--len","8"],"ok":true}
+{"t":1796719165,"cmd":"watch","args":["questimperial","clip_rect","--len","8","--tick","73","--ticks","1","--chain","3","--lines","20"],"ok":true}
+{"t":1796719172,"cmd":"show","args":["ACD.EXE+2F75A","--asm"],"ok":true}
+{"t":1796719195,"cmd":"show","args":["ACD.EXE+064F0","--asm"],"ok":true}
+{"t":1796719195,"cmd":"show","args":["ACD.EXE+0618F","--asm"],"ok":true}
+{"t":1796719343,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796719389,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796719413,"cmd":"show","args":["ACD.EXE+1ED9D","--asm"],"ok":true}
+{"t":1796719519,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796719527,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796719543,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796719559,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796719667,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796719674,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796719702,"cmd":"pass","args":["questimperial","--tick","73","--in","ACD.EXE+0654A","--depth","1","--lines","2000"],"ok":true}
+{"t":1796719714,"cmd":"pass","args":["questimperial","--tick","73","--in","ACD.EXE+0654A","--depth","2","--lines","3000"],"ok":true}
+{"t":1796719770,"cmd":"inputs","args":["questimperial","--tick","73"],"ok":true}
+{"t":1796719770,"cmd":"inputs","args":["questimperial","--tick","73"],"ok":true}
+{"t":1796719772,"cmd":"inputs","args":["questimperial","--tick","73"],"ok":true}
+{"t":1796719776,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796719806,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796719811,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796719931,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796720015,"cmd":"compare","args":["questimperial","--transplant","1","--to","73"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796720057,"cmd":"pass","args":["questimperial","--tick","73","--in","ACD.EXE+0654A","--functions","--lines","40"],"ok":true}
+{"t":1796720061,"cmd":"show","args":["ACD.EXE+2F89E","--asm"],"ok":true}
+{"t":1796720065,"cmd":"show","args":["ACD.EXE+23BAC","--asm"],"ok":true}
+{"t":1796720196,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796720229,"cmd":"frame","args":["questimperial","--tick","73","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/o73screen.png"],"ok":true}
+{"t":1796720230,"cmd":"frame","args":["questimperial","--tick","74","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/o74screen.png"],"ok":true}
+{"t":1796720230,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796720300,"cmd":"pass","args":["questimperial","--tick","73","--depth","2","--lines","80"],"ok":true}
+{"t":1796720315,"cmd":"pass","args":["questimperial","--tick","73","--depth","2","--lines","200"],"ok":true}
+{"t":1796720432,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796720439,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796720449,"cmd":"show","args":["ACD.EXE+0A6B5","--asm"],"ok":true}
+{"t":1796720514,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the screen","sourced":3}
+{"t":1796720522,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796720560,"cmd":"watch","args":["questimperial","DS:C994","--len","1","--tick","73","--ticks","1","--chain","4","--lines","10"],"ok":true}
+{"t":1796720690,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the sound","sourced":3}
+{"t":1796720697,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796720785,"cmd":"show","args":["ACD.EXE+628D0","--asm","--session","questimperial","--tick","73"],"ok":true}
+{"t":1796720790,"cmd":"show","args":["ACD.EXE+2F82C","--asm"],"ok":true}
+{"t":1796720790,"cmd":"show","args":["ACD.EXE+2F98F","--asm"],"ok":true}
+{"t":1796721025,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796721715,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false,"session":"questimperial","end":"tick 73: the sound","sourced":3}
+{"t":1796721718,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796721767,"cmd":"record","args":["questimperial"],"ok":true}
+{"t":1796721769,"cmd":"trace","args":["questimperial","--path"],"ok":true}
+{"t":1796721796,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":true,"session":"questimperial","end":"match"}
+{"t":1796721827,"cmd":"compare","args":["questimperial","--lockstep"],"ok":true,"session":"questimperial","end":"census: 0 things differ"}
+{"t":1796721832,"cmd":"show","args":["ACD.EXE+06697","--asm"],"ok":true}
+{"t":1796721841,"cmd":"show","args":["ACD.EXE+06154","--asm"],"ok":true}
+{"t":1796721845,"cmd":"show","args":["ACD.EXE+065BF","--asm"],"ok":true}
+{"t":1796721871,"cmd":"quirk","args":["flc_key_wait_any_key_up","--at","ACD.EXE+066A8","--what","+06697, after a key or a button ends an FLC (a show's, a cinematic's), scans key_down's 32 dwords with repne scasd for one that is zero, not for every key let go: it goes on at once unless a key is down in each group of four scan codes, the key that ended it still down for what follows","--fix","every key let go waited for (repe scasd: until no key is down)"],"ok":true}
+{"t":1796721927,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":false}
+{"t":1796721980,"cmd":"compare","args":["questimperial","--transplant","1"],"ok":true,"session":"questimperial","end":"match"}
+{"t":1796722632,"cmd":"show","args":["ACD.EXE+2F89E","--asm"],"ok":true}
+{"t":1796722636,"cmd":"show","args":["ACD.EXE+2F938","--asm"],"ok":true}
+{"t":1796722695,"cmd":"show","args":["ACD.EXE+24927","--asm"],"ok":true}
+{"t":1796722697,"cmd":"show","args":["ACD.EXE+248E6","--asm"],"ok":true}
+{"t":1796722702,"cmd":"show","args":["ACD.EXE+1F2C6","--asm"],"ok":true}
+{"t":1796722734,"cmd":"show","args":["DS:803D"],"ok":true}
+{"t":1796722734,"cmd":"show","args":["DS:8046"],"ok":true}
+{"t":1796722734,"cmd":"show","args":["DS:8050"],"ok":true}
+{"t":1796722734,"cmd":"show","args":["DS:805D"],"ok":true}
+{"t":1796722734,"cmd":"show","args":["DS:8067"],"ok":true}
+{"t":1796722734,"cmd":"show","args":["DS:8070"],"ok":true}
+{"t":1796722734,"cmd":"show","args":["DS:807B"],"ok":true}
+{"t":1796722734,"cmd":"show","args":["DS:80BD"],"ok":true}
+{"t":1796722736,"cmd":"show","args":["ACD.EXE+44A3D"],"ok":true}
+{"t":1796722739,"cmd":"show","args":["ACD.EXE+43A3D","--texts","8"],"ok":true}
+{"t":1796722739,"cmd":"show","args":["ACD.EXE+43ABD","--texts","1"],"ok":true}
+{"t":1796722745,"cmd":"show","args":["ACD.EXE+1F466","--asm"],"ok":true}
+{"t":1796722746,"cmd":"show","args":["ACD.EXE+1F430","--asm"],"ok":true}
+{"t":1796722795,"cmd":"show","args":["ACD.EXE+1ED99","--asm"],"ok":true}
+{"t":1796722805,"cmd":"standalone","ok":true}
+{"t":1796722820,"cmd":"show","args":["ACD.EXE+16E72","--asm"],"ok":true}
+{"t":1796722866,"cmd":"suspects","args":["questimperial"],"ok":true}

@@ -536,10 +536,10 @@ impl Arena {
             }
             2 => self.service_door(0x87C9, 7, 1, hash, tick),
             3 => self.service_door(0x87BE, 5, 3, hash, tick),
-            // +04192: a palace's door: the Imperial palace's (the staff's end, the gates closed) not ported; else as
-            // a service's, its greeting's key 0, its song DS:87B3, kind 1, its hash the place's word at its record's
-            // +31h (DS:0A53) modulo 3 (+04270).
-            11..=13 if self.location.province == 8 => unported("the Imperial palace's door (ACD.EXE+0419B)"),
+            // +04192: a palace's door: the Imperial palace's (`imperial_palace_door`); else as a service's, its
+            // greeting's key 0, its song DS:87B3, kind 1, its hash the place's word at its record's +31h (DS:0A53)
+            // modulo 3 (+04270).
+            11..=13 if self.location.province == 8 => self.imperial_palace_door(tick),
             11..=13 => {
                 let g = |i: usize| self.location.global.get(i).copied().unwrap_or(0);
                 let word = (g(0) >> 8) | ((g(1) & 0xFF) << 8);

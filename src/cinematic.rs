@@ -54,6 +54,8 @@ pub enum After {
     /// Jagar Tharn's taunt before an encounter's creatures (`+1F25C`): the encounter's kind, its level (the pieces and
     /// the player's).
     Taunt { kind: u16, level: u16 },
+    /// The Imperial palace entered with the staff's eight pieces (`+0419B`): the song that played before it.
+    Palace { playing: u16 },
 }
 
 /// A cinematic playing: its FLC and text, the loop's and the callback's state, its narration, and the frames the
@@ -78,6 +80,10 @@ pub struct Cinematic {
     /// DS:9288 as it began, the colour the callback draws the text in (`+231A4`): 2Fh, Jagar Tharn's taunt's F5h.
     #[serde(default = "story_colour")]
     pub colour: u8,
+    /// Shown in its pass's order, the pass's drawing before it first and the rest over its last frame (the Imperial
+    /// palace's, `+0419B`); else the vision's and the taunt's way, before the pass's own drawing.
+    #[serde(default)]
+    pub in_order: bool,
 }
 
 fn story_colour() -> u8 {
@@ -113,6 +119,7 @@ impl Cinematic {
             ended: false,
             shown: Vec::new(),
             colour: story_colour(),
+            in_order: false,
         }
     }
 
