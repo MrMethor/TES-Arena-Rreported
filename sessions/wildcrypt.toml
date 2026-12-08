@@ -1,0 +1,42 @@
+description = "A crypt in the wilderness walked to and clicked: its creatures' flats placed (+05160; roadmap phase 7)"
+inputs = "wildcrypt.inputs"
+seconds = 692.0
+
+[from]
+session = "wild"
+tick = 162
+cycle = 5438176851
+
+[trace]
+hash = "6ae7f78f967dbd78cf5d0018ec248b1a82859ee28a1e936f3566daa01b8e8976"
+run = "ace00e6609ba4a8f38dd41e55b76ec1af3bab90dd4de9baece64dc2e38cf8059"
+ticks = 49
+clockwork = "0.1.0"
+memory = "840940f20b3b94068f124f12982a263d0afe4c4032dc4403ceb63c6deb299643"
+identity = "0a4c07c596e79105ac00b93a4050e9d7049a79b0e0d77418d190589419073203"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the crypt's wall at (10, 110), at (10, 108)"
+
+[edit.value]
+x = 1344
+y = 13888
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the crypt's wall at (10, 110), at (10, 108)"
+
+[edit.value]
+x = 1344
+y = 13888
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the crypt (+y)"
+value = 0

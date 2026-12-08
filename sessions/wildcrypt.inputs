@@ -1,0 +1,5 @@
+# From wild's end (tick 162), by edits at (10, 108) facing +y: walked into the crypt's wall at (10, 110) (special
+# wall 1) and clicked (+04360: kind 8), the crypt entered (+05160: its creatures' flats placed on the targets). Roadmap phase 7.
+682000:{hold up 2500}
+685500:{mouse 320 70 0}
+686000:{click 320 70}

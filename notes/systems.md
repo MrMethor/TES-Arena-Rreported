@@ -635,6 +635,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   The same check runs at input_frame's end (`+2840D`: +21A15, outdoors in the wild), and a citizen out of range is
   put back only where the view's chunk has people (`+01936`). A game loaded in the wild (`+2641C`): kind 1, the grid
   again (`+217B4`: the name's seed, nothing else), the slot's `WILD00n.0N` copied to the running `WILD00n.RMD`.
+- A crypt in the wilderness (special wall 1, +04360: building kind 8, DS:191F 0, the song DS:8805, through `+04054`)
+  is entered by a click on it; walked into, `wall_hit` only returns its index (`+0F8BD`), and nothing comes of it here.
+  Inside, `+05160` (`crypt_flats_placed`) places its creatures: with the level's AUTOMAP key for the seed (`+0386F`,
+  the game's given back after), a draw below 1Eh picks one of DS:8732's 30 pairs, a count and a creature's number
+  among the level's creature flats (DS:C954, from 1); then that many targets (DS:C6E5, drawn below `target_count`
+  on the game's seed, again while FFFFh) get that flat in the map (82h its high byte; the x doubled in a byte,
+  `+051A8`). Session `wildcrypt` (from `wild`'s end, by edits at (10, 108) facing +y: a step into the crypt's wall at
+  (10, 110), then a click on it; entered at tick 35) matches whole, lockstep too.
 
 
 ## Made dungeons (2026-11-20; roadmap phase 9)

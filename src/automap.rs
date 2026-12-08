@@ -344,7 +344,7 @@ impl Arena {
     /// `+0386F`: the level's key in the AUTOMAP file: C0000000h with `options` bit 0; else the location's type (3 for
     /// a location of kind 3 indoors), province and level number in the top byte, its id in the next, and in a
     /// wilderness's dungeon (`player_state` 4000h) the grid's chunk it was entered from in the low word.
-    fn automap_key(&self) -> u32 {
+    pub(crate) fn automap_key(&self) -> u32 {
         if self.shake.options & 1 != 0 {
             return 0xC000_0000;
         }

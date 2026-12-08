@@ -3075,10 +3075,11 @@ impl Arena {
         if self.player.flags & 0x4000 != 0 {
             return;
         }
-        // +0476F: inside, a crypt's (kind 8: `+05160`, not ported) and a palace's (`+0513A`: its ruler a queen).
+        // +0476F: inside, a crypt's (kind 8: `+05160`, its creatures' flats) and a palace's (`+0513A`: its ruler a
+        // queen).
         if self.level.location_kind == 4 {
             match self.town.building {
-                8 => unported("a crypt's flats placed as it is entered (ACD.EXE+05160)"),
+                8 => self.crypt_flats_placed(),
                 1 => self.palace_ruler(),
                 _ => {}
             }
@@ -3093,6 +3094,41 @@ impl Arena {
         // again.
         if self.location.kind == 3 && self.location.id & 0x1F == 0 && self.location.province == 4 {
             self.automap_entry_again(tick);
+        }
+    }
+
+    /// `+05160`, a crypt (building kind 8) entered: with the level's AUTOMAP key for the generator's seed (`+0386F`; the
+    /// game's given back after), a draw below 1Eh (`+06EEE`) picks one of DS:8732's pairs: a count, and a creature's
+    /// number (from 1, a byte less one) among the level's creature flats (DS:C954); then that many times a target
+    /// (DS:C6E5) drawn below their count, again while it is FFFFh, gets that flat in the map (82h its high byte).
+    fn crypt_flats_placed(&mut self) {
+        let kept = self.random.seed;
+        self.random.seed = self.automap_key();
+        let k = u32::from(self.random.range(0, 0x1E));
+        let pair = rrc_runtime::original::program().bytes(0x3BA00 + 0x8732 + 2 * k, 2);
+        let (count, creature) = (pair[0], usize::from(pair[1].wrapping_sub(1)));
+        self.random.seed = kept;
+        let Some(&flat) = self.level.creature_flats.get(creature) else {
+            unported("a crypt's creature past the level's flats (ACD.EXE+05185)");
+            return;
+        };
+        if count == 0 || self.level.target_count == 0 {
+            unported("a crypt's draw of no creatures or no targets (ACD.EXE+051B4: 65536 rounds, +06EEE: a division by 0)");
+            return;
+        }
+        for _ in 0..count {
+            let target = loop {
+                let i = usize::from(self.random.range(0, u16::from(self.level.target_count)));
+                let t = self.level.targets.get(i).copied().unwrap_or(0);
+                if t != 0xFFFF {
+                    break t;
+                }
+            };
+            // +051A8: `add bl,bl`, the x doubled in a byte.
+            let at = usize::from(target >> 8) * 0x80 + usize::from(target as u8 & 0x7F);
+            if let Some(cell) = self.map.as_mut().and_then(|m| m.get_mut(at)) {
+                *cell = 0x8200 | u16::from(flat);
+            }
         }
     }
 

@@ -10478,3 +10478,29 @@
 {"t":1796749682,"cmd":"calls","args":["savestore","save_screen"],"ok":true}
 {"t":1796749686,"cmd":"calls","args":["savestore","message_box"],"ok":true}
 {"t":1796749689,"cmd":"frame","args":["savestore","--tick","12","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/savestore-12.png"],"ok":true}
+{"t":1796749709,"cmd":"show","args":["ACD.EXE+05160","--listing"],"ok":true}
+{"t":1796749719,"cmd":"show","args":["ACD.EXE+0386F","--listing"],"ok":true}
+{"t":1796749720,"cmd":"show","args":["ACD.EXE+06EEE","--listing"],"ok":true}
+{"t":1796749822,"cmd":"peek","args":["wild","--tick","162","special_walls","--len","16","--all"],"ok":true}
+{"t":1796749826,"cmd":"peek","args":["wild","--tick","162","level_map_segment"],"ok":true}
+{"t":1796749834,"cmd":"peek","args":["wild","--tick","162","@73DF:0000","--len","32768","--all"],"ok":true}
+{"t":1796749837,"cmd":"peek","args":["wild","--tick","162","player_position"],"ok":true}
+{"t":1796749862,"cmd":"session","args":["add","wildcrypt","--seconds","692","--from","wild","--tick","162","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/wildcrypt.inputs","--description","A crypt in the wilderness walked into and entered: its creatures' flats placed (+05160; roadmap phase 7)"],"ok":true}
+{"t":1796749862,"cmd":"session","args":["edit","wildcrypt","2","player_position","{\"x\":1344,\"y\":13888,\"z\":60}","--note","a scenario: before the crypt's wall at (10, 110), at (10, 108)"],"ok":true}
+{"t":1796749862,"cmd":"session","args":["edit","wildcrypt","2","moved_position","{\"x\":1344,\"y\":13888,\"z\":60}","--note","a scenario: before the crypt's wall at (10, 110), at (10, 108)"],"ok":true}
+{"t":1796749862,"cmd":"session","args":["edit","wildcrypt","2","player_angle","0","--note","a scenario: facing the crypt (+y)"],"ok":true}
+{"t":1796749867,"cmd":"record","args":["wildcrypt"],"ok":true}
+{"t":1796749925,"cmd":"compare","args":["wildcrypt","--transplant","1"],"ok":true,"session":"wildcrypt","end":"match"}
+{"t":1796749946,"cmd":"compare","args":["wildcrypt","--transplant","1","--notes"],"ok":true,"session":"wildcrypt","end":"match"}
+{"t":1796749946,"cmd":"trace","args":["wildcrypt","--item","level.location_kind"],"ok":true}
+{"t":1796749953,"cmd":"show","args":["ACD.EXE+0F8BD","--listing"],"ok":true}
+{"t":1796749955,"cmd":"show","args":["ACD.EXE+0F76F","--asm"],"ok":true,"sourced":3}
+{"t":1796749955,"cmd":"show","args":["ACD.EXE+0F76F","--asm"],"ok":true,"sourced":3}
+{"t":1796749957,"cmd":"show","args":["ACD.EXE+0F76F","--asm"],"ok":true,"sourced":3}
+{"t":1796749960,"cmd":"show","args":["ACD.EXE+0F8DD","--listing"],"ok":true}
+{"t":1796749962,"cmd":"show","args":["ACD.EXE+0F8E1","--listing"],"ok":true,"sourced":3}
+{"t":1796749976,"cmd":"record","args":["wildcrypt"],"ok":true}
+{"t":1796749976,"cmd":"trace","args":["wildcrypt","--item","level.location_kind"],"ok":true}
+{"t":1796749995,"cmd":"compare","args":["wildcrypt","--transplant","1"],"ok":true,"session":"wildcrypt","end":"match"}
+{"t":1796750019,"cmd":"compare","args":["wildcrypt","--lockstep"],"ok":true,"session":"wildcrypt","end":"census: 0 things differ"}
+{"t":1796750047,"cmd":"suspects","args":["wildcrypt"],"ok":true}
