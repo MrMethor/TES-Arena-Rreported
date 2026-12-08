@@ -4500,6 +4500,12 @@ struct Screen {
     /// that one (`Screen::narration_copied`).
     narration_read: (Vec<u8>, [Vec<String>; 4]),
     narration_last: Option<narration::Narration>,
+    /// EMS contexts 0 to 3 (handle 1's pages 0 to 0Fh) where a narration's chunk copies from, 4E30h to FFDCh (the
+    /// draw buffer's part), as levels' texture pages and narrations' reads before the current level's wrote them; none
+    /// where the port doesn't know (`narration_window_0` to 3: given at a transplant).
+    ems_windows: [Option<Vec<u8>>; 4],
+    /// The textures' key (`Screen::textures`) last written into `ems_windows`.
+    ems_textures: Option<Vec<u8>>,
     /// The buffer written to MENU.$$$ (`Drawn::MenuKept`).
     menu_kept: Vec<u8>,
     /// A spell's page's name's place (`Drawn::NameKept`).
@@ -4626,6 +4632,11 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             }
             _ => None,
         };
+        // Null in a start folder from before they were given.
+        for (p, window) in self.ems_windows.iter_mut().enumerate() {
+            *window = bytes(&own[format!("narration_window_{p}")]).filter(|w| w.len() == EMS_WINDOW.len());
+        }
+        self.ems_textures = None;
         self.text_blink = own["text_blink"]
             .as_u64()
             .ok_or("text_blink: not a number")? as u16;
@@ -4680,6 +4691,9 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.pending.clear();
         if !given {
             self.shows(scene, frame);
+        } else if self.ems_windows.iter().any(Option::is_some) {
+            // The windows given are EMS as it is, the level's texture pages in it.
+            self.ems_textures = Some(textures_key(scene));
         }
         self.camera = Some(scene.camera);
         self.liquid = scene.sight.liquid;
@@ -4751,7 +4765,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
                         self.story_shown(story, &mut shown, frame);
                         self.pending = shown;
                     }
-                    story::PassShow::Cinematic(c) => self.cinematic_shown(c, scene.level.inf_key(), frame),
+                    story::PassShow::Cinematic(c) => self.cinematic_shown(c, scene, frame),
                 }
             }
             self.records(drawn, frame);
@@ -5008,14 +5022,7 @@ impl Screen {
         let liquid = scene.view_liquid.unwrap_or(liquid);
         let level = scene.level;
         // The light tables are the file `+23576` read with the fog put on, until a level's load reads NORMAL.LGT.
-        let view_dark = scene.view_dark.unwrap_or(&scene.sight.dark);
-        let dark = view_dark.first().copied().unwrap_or(0);
-        let mut key = level.inf_key().to_vec();
-        key.extend([u8::from(scene.fog_tables), dark]);
-        if self.textures.as_ref().is_none_or(|(k, _)| *k != key) {
-            let inf = texts::level_inf(level.inf_key());
-            self.textures = Some((key, textures::pages(&inf, dark, scene.fog_tables)));
-        }
+        self.level_textures(scene);
         if let Some((sight, _)) = scene.walls_lit {
             let dark = sight.dark.first().copied().unwrap_or(0);
             // The walls after the reads before them (the floor's half may be drawn with the tables before those).
@@ -5615,47 +5622,53 @@ impl Screen {
     }
 }
 
-/// `+2F82C`: a narration's chunk, as it starts, copied from its EMS page (the VOC file read whole, `+07428`) to the
-/// sample's memory (DS:EB8B's segment from 0, FFDCh bytes), which holds the draw buffer from 4E30h: the buffer's
-/// pixels are the file's from 4E30h. Past the file's end the page holds what the game had there (its EMS, which the
-/// port doesn't keep).
-/// `+2F82C`: a chunk's EMS page, 0FFDCh bytes, copied over the draw buffer's segment ([EB8B]:0, the view's buffer
-/// at 4E30h in it). Past the chunk's file the page holds what was there before: a longer chunk read into it
-/// earlier (by this narration, or one before it in the level), else the level's texture page (`textures::pages`:
-/// DS:C8F0 the first's page), which the level's load wrote.
+/// `+2F82C`: a chunk's EMS page (contexts 0 to 3, the chunk's index & 3: each its file read at the page's start,
+/// `+2F98F`), 0FFDCh bytes, copied over the draw buffer's segment ([EB8B]:0, the view's buffer at 4E30h in it): the
+/// buffer's pixels are the file's from 4E30h. Past the file's end the page holds what was there before: a longer chunk
+/// read into it earlier (by this narration, or one before it in the level), else what `ems_windows` kept (the level's
+/// texture page, which its load wrote, or the page as an earlier level left it).
 fn narration_copied(
     buffer: &mut [u8],
     read: &(Vec<u8>, [Vec<String>; 4]),
-    textures: Option<&(Vec<u8>, textures::Textures)>,
+    windows: &[Option<Vec<u8>>; 4],
     chunk: &str,
 ) {
-    const AT: usize = 0x4E30;
-    const COPIED: usize = 0xFFDC;
     let Some((_, index)) = narration::chunk_index(chunk) else { return };
     let page = index & 3;
-    let level = &read.0;
-    let texture_page = (page as u16).checked_sub(first_page()).and_then(|p| {
-        let (key, textures) = textures?;
-        (key.get(..key.len().saturating_sub(2)) == Some(&level[..]))
-            .then(|| textures.pages.get(usize::from(p)))
-            .flatten()
-    });
-    let n = buffer.len().min(COPIED - AT);
+    let n = buffer.len().min(EMS_WINDOW.len());
     let mut known = 0;
-    if let Some(texture_page) = texture_page {
-        buffer[..n].copy_from_slice(&texture_page[AT..AT + n]);
+    if let Some(window) = &windows[page] {
+        buffer[..n].copy_from_slice(&window[..n]);
         known = n;
     }
     let read = read.1[page].iter().cloned();
     for name in read.chain(narration::read_before(chunk)).chain([chunk.to_owned()]) {
-        let Ok(file) = rrc_runtime::original::file(&name) else { continue };
-        let m = file.len().saturating_sub(AT).min(n);
-        buffer[..m].copy_from_slice(&file[AT..AT + m]);
-        known = known.max(m);
+        known = known.max(window_read(&mut buffer[..n], &name));
     }
     if known < n {
         unported("a narration's EMS page past its chunks, not a texture page of the level's, copied into the draw buffer (ACD.EXE+2F858)");
     }
+}
+
+/// The part of an EMS context a narration's chunk copies into the draw buffer (`+2F82C`: 0FFDCh bytes, the buffer
+/// from 4E30h).
+const EMS_WINDOW: std::ops::Range<usize> = 0x4E30..0xFFDC;
+
+/// The chunk file `name` read at a page's start, its part in `window`: how many of its bytes it wrote.
+fn window_read(window: &mut [u8], name: &str) -> usize {
+    let Ok(file) = rrc_runtime::original::file(name) else { return 0 };
+    let m = file.len().saturating_sub(EMS_WINDOW.start).min(window.len());
+    window[..m].copy_from_slice(&file[EMS_WINDOW.start..EMS_WINDOW.start + m]);
+    m
+}
+
+/// The level's textures' key: its INF, the fog's tables and the light (`Screen::textures`).
+fn textures_key(scene: &Scene) -> Vec<u8> {
+    let view_dark = scene.view_dark.unwrap_or(&scene.sight.dark);
+    let dark = view_dark.first().copied().unwrap_or(0);
+    let mut key = scene.level.inf_key().to_vec();
+    key.extend([u8::from(scene.fog_tables), dark]);
+    key
 }
 
 /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
@@ -5667,12 +5680,59 @@ fn narration_copied(
 /// itself while the cinematic plays (`+2F75A`: DS:A8FE A000:0000, the buffer's memory the samples'); without, the
 /// buffer, which `+0946A` copies out. Either was cleared just before (`+1ED9D`'s `+16EF2`): the frames go over black.
 impl Screen {
+    /// The level's textures (`textures::pages`), built again for another level, fog or light; written into the EMS
+    /// contexts they take (`+0F0BC` at a level's load: DS:C8F0 the first), after the narrations read in the level before.
+    fn level_textures(&mut self, scene: &Scene) {
+        let key = textures_key(scene);
+        if self.textures.as_ref().is_none_or(|(k, _)| *k != key) {
+            let dark = key[key.len() - 1];
+            let inf = texts::level_inf(scene.level.inf_key());
+            self.textures = Some((key.clone(), textures::pages(&inf, dark, scene.fog_tables)));
+        }
+        if self.ems_textures.as_ref() == Some(&key) {
+            return;
+        }
+        let level = &key[..key.len() - 2];
+        if self.ems_textures.as_ref().is_none_or(|k| k.get(..k.len().saturating_sub(2)) != Some(level)) {
+            self.narration_committed();
+            self.narration_read.0 = level.to_vec();
+        }
+        self.ems_textures = Some(key);
+        let Some((_, textures)) = &self.textures else { return };
+        let first = usize::from(first_page());
+        for (p, page) in textures.pages.iter().enumerate() {
+            if let Some(window) = self.ems_windows.get_mut(first + p) {
+                *window = page.get(EMS_WINDOW).map(<[u8]>::to_vec);
+            }
+        }
+    }
+
+    /// The narrations read in the level so far, written into `ems_windows` (a page none knows stays unknown unless a
+    /// chunk filled its part), and forgotten.
+    fn narration_committed(&mut self) {
+        let mut read = std::mem::take(&mut self.narration_read.1);
+        if let Some(last) = self.narration_last.take() {
+            for (page, name) in last.read() {
+                read[page].push(name);
+            }
+        }
+        for (window, names) in self.ems_windows.iter_mut().zip(read) {
+            for name in names {
+                let mut part = window.clone().unwrap_or_else(|| vec![0; EMS_WINDOW.len()]);
+                let m = window_read(&mut part, &name);
+                if window.is_some() || m == part.len() {
+                    *window = Some(part);
+                }
+            }
+        }
+    }
+
     /// A narration shown in the level whose INF is `level`: the one shown before it, if another, counted as read into
     /// its EMS pages; all forgotten in another level, whose load wrote its texture pages there.
     fn narration_seen(&mut self, level: &[u8], n: &narration::Narration) {
         if self.narration_read.0 != level {
-            self.narration_read = (level.to_vec(), Default::default());
-            self.narration_last = None;
+            self.narration_committed();
+            self.narration_read.0 = level.to_vec();
         }
         if let Some(last) = self.narration_last.take_if(|last| last.key() != n.key()) {
             for (page, name) in last.read() {
@@ -5682,9 +5742,11 @@ impl Screen {
         self.narration_last = Some(n.clone());
     }
 
-    fn cinematic_shown(&mut self, c: &cinematic::Cinematic, level: &[u8], screen: &mut rrc_runtime::present::Frame) {
+    fn cinematic_shown(&mut self, c: &cinematic::Cinematic, scene: &Scene, screen: &mut rrc_runtime::present::Frame) {
         if let Some(n) = &c.narration {
-            self.narration_seen(level, n);
+            // The level's load wrote its texture pages before (a cinematic played before its view is drawn).
+            self.level_textures(scene);
+            self.narration_seen(scene.level.inf_key(), n);
         }
         if self.cinematic.is_none() {
             let Some(player) = flc_player::Player::open(&c.flc) else {
@@ -5701,7 +5763,7 @@ impl Screen {
                 to.copy_from_slice(end);
             }
             if let Some(chunk) = &c.first_chunk {
-                narration_copied(&mut self.buffer, &self.narration_read, self.textures.as_ref(), chunk);
+                narration_copied(&mut self.buffer, &self.narration_read, &self.ems_windows, chunk);
             }
         }
         let Some(Playing { player, dac, canvas, .. }) = self.cinematic.as_mut() else { return };
@@ -5726,7 +5788,7 @@ impl Screen {
                 }
             }
             if let Some(chunk) = &frame.chunk {
-                narration_copied(&mut self.buffer, &self.narration_read, self.textures.as_ref(), chunk);
+                narration_copied(&mut self.buffer, &self.narration_read, &self.ems_windows, chunk);
             }
             match frame.draw {
                 cinematic::Draw::Lines { first, count } => {
@@ -5771,7 +5833,7 @@ impl Screen {
             self.pending = shown;
         }
         if let Some(c) = scene.cinematic {
-            self.cinematic_shown(c, scene.level.inf_key(), screen);
+            self.cinematic_shown(c, scene, screen);
         }
     }
 

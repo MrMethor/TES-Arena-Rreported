@@ -1578,7 +1578,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   columns 48 to 63 of the view: hook `narration_block_end`), and `+2F82C` copies each chunk's EMS page over it, the
   view's buffer at its 4E30h: the chunk's file, past its end what the page held, a longer chunk read there before or
   the level's texture page (pages 0 to 3 are the textures' first four, `textures::pages`: their light tables at
-  F000h, then the dark colour). The third cinematic's `+0A69E` writes that buffer away, and `+0A6B5` at the end reads
+  F000h, then the dark colour). A page past the level's textures holds what an earlier level's load or narration left
+  (questfiregem: imppal4.inf's 3 pages, context 3 an earlier palace level's page 3), and a narration played as a
+  level is entered comes before its view is drawn (questimperial: imppal1.inf's), so the presentation keeps the four
+  contexts' part from 4E30h (`Screen::ems_windows`): each level's texture pages written as it builds them, after the
+  narrations read in the level before; given at a transplant (`narration_window_0` to 3, EMS#1+04E30 and every
+  10000h). The third cinematic's `+0A69E` writes that buffer away, and `+0A6B5` at the end reads
   it back: the screen after the ending is the second narration's chunk, the light tables and the heap's header,
   not the level (a drawing slip that changes nothing the game does: the next pass draws the view). The
   ending's last screen: `house.img` and 579h's text, a key or a click waited for; then the level's palette faded back
