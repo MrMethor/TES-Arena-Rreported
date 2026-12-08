@@ -269,7 +269,7 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   counts it down; FFFEh (input_frame's, with `view_click_modes`' third word: DS:7F35) and FFFDh (P's) last until
   cleared. Writers: the speed keys and F4 (10 passes), +1F4AC and +24DD1 (DS:7979, formatted), +2998C
   (DS:7C4B, DS:7CD3: 15 passes), the load (0).
-- DS:7979 (`status_formatted`, mapped as `formatted`, 49 bytes before `bar_pointer_shown` at DS:79AA and the
+- DS:7979 (`status_formatted`, mapped as `formatted`, 48 bytes before `bar_pointer_shown` at DS:79A9, a zero at DS:79AA and the
   program's texts from DS:79AB, "Locked."): the texts formatted for the status line or a message. A text and its NUL
   go over its start, the rest as the texts before left it (the start dungeon's "You open door with a Ruby key." is
   in most sessions' tails). Its writers (the program's `7979h` references, 2026-12-08): F2's "Your position is %d,

@@ -1,0 +1,28 @@
+description = "As escortleaves, with the codes' record by an edit the done job's: the hour's message names that record's (quirk hour_job_message_last_record; roadmap phase 10)"
+inputs = "escortleavesother.inputs"
+seconds = 920.0
+
+[from]
+session = "palaceescort"
+tick = 74
+cycle = 7235691381
+
+[trace]
+hash = "4a6899848c7409646fa7c674cb53b5f534b561cd097b0c584aeef1daa90b7a1d"
+run = "2fb76b441a580861c0dc82f85566dc15453b463f3c0ead680db2666956dd3681"
+ticks = 24
+clockwork = "0.1.0"
+memory = "5fe28593f0be08800b3ee27b311d406f41b1e8ec9ac84907cc9c2e9444138d92"
+identity = "a1e407e220ef3a8bea444792ee52a592889cd6d072a0568751fe58aa2734c42f"
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: a minute before an hour within the escort's last day (its last minute 477360)"
+value = 476399
+
+[[edit]]
+tick = 2
+at = "job_record"
+note = "a scenario: the done job's record (DS:0F3E), as a job done since would leave it"
+value = 3902

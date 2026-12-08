@@ -3814,7 +3814,7 @@ struct Scene<'a> {
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
 pub(crate) const STATUS_FORMATTED: u16 = 0x7979;
 
-/// DS:7979 (`status_formatted`), the 49 bytes before `bar_pointer_shown`: a text formatted for the status line or a
+/// DS:7979 (`status_formatted`), the 48 bytes before `bar_pointer_shown` (DS:79A9): a text formatted for the status line or a
 /// message (`+08D14`, `+09CA0`) is written over its start with its NUL, what is past them as the texts before left
 /// it (an automap note copies them, `+23FB3`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -3828,13 +3828,13 @@ impl Default for Formatted {
 }
 
 impl Formatted {
-    pub const SIZE: usize = 49;
+    pub const SIZE: usize = 48;
 
     /// `text` and its NUL over the buffer's start.
     pub fn write(&mut self, text: &[u8]) {
         self.0.resize(Self::SIZE, 0);
         if text.len() >= Self::SIZE {
-            unported("a text formatted past DS:7979's 49 bytes, over bar_pointer_shown and the program's texts");
+            unported("a text formatted past DS:7979's 48 bytes, over bar_pointer_shown and the program's texts");
         }
         for (at, &b) in self.0.iter_mut().zip(text.iter().chain([&0])) {
             *at = b;

@@ -1,0 +1,8 @@
+# As escortleaves (from palaceescort's end, the clock by an edit a minute before an hour within the escort's last
+# day), with DS:0F72 (job_record, the record a text's codes take a job's from) by an edit the done job's record
+# (DS:0F3E), as a job done since would leave it: the hour's message of the escort's end (+1B5DB) fills its codes from
+# that record, not the escort's (quirk hour_job_message_last_record). Roadmap phase 10.
+906000:{mouse 320 70 0}
+914000:{mouse 320 100 1}
+914300:{mouse 320 100 0}
+918000:{mouse 330 80 0}

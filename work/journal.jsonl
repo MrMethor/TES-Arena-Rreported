@@ -10713,3 +10713,27 @@
 {"t":1796770215,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
 {"t":1796770256,"cmd":"compare","args":["mainload","--transplant","1"],"ok":false}
 {"t":1796770320,"cmd":"standalone","ok":true}
+{"t":1796770340,"cmd":"peek","args":["escortleaves","--tick","2","job_record"],"ok":true}
+{"t":1796770347,"cmd":"peek","args":["escortleaves","--tick","2","ACD.EXE+3C86E","--len","208"],"ok":true}
+{"t":1796770350,"cmd":"peek","args":["escortleaves","--tick","2","tavern_jobs","--all"],"ok":true}
+{"t":1796770350,"cmd":"peek","args":["escortleaves","--tick","2","palace_jobs","--all"],"ok":true}
+{"t":1796770362,"cmd":"peek","args":["escortleaves","--tick","2","ACD.EXE+3C93E","--len","52","--all"],"ok":true}
+{"t":1796770363,"cmd":"session","args":["add","escortleavesother","--seconds","920","--from","palaceescort","--tick","74","--inputs","sessions/escortleavesother.inputs","--description","As escortleaves, with the codes' record by an edit the done job's: the hour's message names that record's (quirk hour_job_message_last_record; roadmap phase 10)"],"ok":true}
+{"t":1796770363,"cmd":"session","args":["edit","escortleavesother","2","game_minutes","476399","--note","a scenario: a minute before an hour within the escort's last day (its last minute 477360)"],"ok":true}
+{"t":1796770363,"cmd":"session","args":["edit","escortleavesother","2","job_record","3902","--note","a scenario: the done job's record (DS:0F3E), as a job done since would leave it"],"ok":true}
+{"t":1796770371,"cmd":"record","args":["escortleavesother"],"ok":true}
+{"t":1796770418,"cmd":"compare","args":["escortleavesother","--transplant","1"],"ok":false,"session":"escortleavesother","end":"tick 6: formatted[48]","sourced":3}
+{"t":1796770424,"cmd":"record","args":["escortleaves"],"ok":true}
+{"t":1796770432,"cmd":"compare","args":["escortleaves","--transplant","1"],"ok":false,"session":"escortleaves","end":"tick 6: formatted[48]","sourced":3}
+{"t":1796770441,"cmd":"watch","args":["escortleaves","ACD.EXE+43379","--len","49"],"ok":true}
+{"t":1796770458,"cmd":"show","args":["ACD.EXE+433A8","--bytes","16"],"ok":true}
+{"t":1796770520,"cmd":"record","args":["escortleaves"],"ok":true}
+{"t":1796770528,"cmd":"compare","args":["escortleaves","--transplant","1"],"ok":true,"session":"escortleaves","end":"match"}
+{"t":1796770528,"cmd":"record","args":["namedstore"],"ok":true}
+{"t":1796770542,"cmd":"compare","args":["namedstore","--transplant","1"],"ok":true,"session":"namedstore","end":"match"}
+{"t":1796770545,"cmd":"record","args":["escortleavesother"],"ok":true}
+{"t":1796770557,"cmd":"compare","args":["escortleavesother","--transplant","1"],"ok":true,"session":"escortleavesother","end":"match"}
+{"t":1796770573,"cmd":"compare","args":["escortleavesother","--lockstep"],"ok":true,"session":"escortleavesother","end":"census: 0 things differ"}
+{"t":1796770595,"cmd":"compare","args":["escortleavesother","--transplant","1","--fix","hour_job_message_last_record"],"ok":false}
+{"t":1796770625,"cmd":"suspects","args":["escortleavesother"],"ok":true}
+{"t":1796770644,"cmd":"standalone","ok":true}

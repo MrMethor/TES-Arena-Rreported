@@ -1149,7 +1149,7 @@ at = "status_timer"
 [[map]]
 field = "formatted"
 at = "status_formatted"
-type = "u8[49]"
+type = "u8[48]"
 
 [[map]]
 field = "crime.timer"

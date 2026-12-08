@@ -177,7 +177,7 @@ ACD.EXE+42B7D	guild_spell_cost	2	u16	agent	0.85	+1CB55: on the holiday the recor
 ACD.EXE+432EF	logbook_empty_text	23	u8[23]	agent	0.9	'Your logbook is empty.', logbook_show's text with no log (+27F4F)
 ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them
-ACD.EXE+43379	status_formatted	49	u8[49]	agent	0.8	+28E75 builds a name there (+09CA0, +1FE79) and sets status_text 7979h; +24DD1 formats a key's message there; +23FB3 copies 60 bytes from it into an automap note (this, bar_pointer_shown at DS:79AA and the program's texts from DS:79AB, "Locked.")
+ACD.EXE+43379	status_formatted	48	u8[48]	agent	0.8	+28E75 builds a name there (+09CA0, +1FE79) and sets status_text 7979h; +24DD1 formats a key's message there; +23FB3 copies 60 bytes from it into an automap note (this, bar_pointer_shown at DS:79A9 and the program's texts from DS:79AB, "Locked.")
 ACD.EXE+433A9	bar_pointer_shown	1	u8	agent	0.8	the mouse zones (+28542) set it with the mouse on the bar (+286A8: the pointer moved there on the screen) and, with the mouse in the view, take the pointer off the screen (+0541E) and clear it
 ACD.EXE+433D8	move_zones	108		agent		9 records of 12 bytes, a 3x3 grid over the view: mover, cursor, x0, y0, x1, y1 (+28542 finds the mouse's; the movers read their zone's edges); static, in the load image
 ACD.EXE+43446	walk_accel		u16	agent		+28F80 scales a mover's speed by it (MUL, SHR 8): +0x20 a pass up to 0x100 while move_buttons bit 0, else -0x40 to 0; +0481E takes 0x40 a pass with no movement (rrc watch cell, ticks 403-404)

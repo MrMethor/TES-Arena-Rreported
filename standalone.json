@@ -1997,8 +1997,8 @@
     {
       "field": "formatted",
       "offset": 275321,
-      "size": 49,
-      "type": "u8[49]"
+      "size": 48,
+      "type": "u8[48]"
     },
     {
       "field": "crime.timer",

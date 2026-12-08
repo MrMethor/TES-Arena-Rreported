@@ -437,6 +437,7 @@ name = "hour_job_message_last_record"
 at = "ACD.EXE+1B5DB"
 what = "an hour's message of a palace's job (+1B228: an escort's last day, a job's end) fills its codes from DS:0F72's record, the job dealt with last (made, offered, done, a rumor's, or each looked at on a dungeon's last level), not the job whose hour it is: with two jobs taken, or after a quest dungeon's last level (the fourth record's), it names another job's places and days"
 fix = "the codes take the record of the job whose hour it is"
+shown = "escortleavesother tick 7: the screen"
 provenance = "agent"
 
 [[quirk]]

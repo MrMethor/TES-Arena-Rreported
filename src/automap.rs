@@ -444,9 +444,9 @@ impl Arena {
         [&memory[..], &memory[..], &memory[..0x42]].concat()
     }
 
-    /// `+23FB3`: a place's name noted on the automap at cell (`x`, `y`): the 60 bytes from DS:7979 (the 49 formatted,
+    /// `+23FB3`: a place's name noted on the automap at cell (`x`, `y`): the 60 bytes from DS:7979 (the 48 formatted,
     /// `bar_pointer_shown`, which the mouse zones cleared with the mouse in the view, `+285E4`, and the program's
-    /// texts from DS:79AB) copied to DS:1044, and written into the level's entry of the AUTOMAP file (its first half
+    /// bytes from DS:79AA, its texts) copied to DS:1044, and written into the level's entry of the AUTOMAP file (its first half
     /// after the key: 64 notes of the cell's two words and 60 bytes) in the first note whose x word is 0, none past
     /// 64; unless a note has the cell and the name already (`+23F1E`: the names compared to their NULs, case aside,
     /// `+09C30`). A note's x word 0 is a free one, so a place in the column 0 would be noted again: a town's door is
@@ -455,8 +455,9 @@ impl Arena {
         use rrc_runtime::original::{program, save, saved};
         let mut note = self.formatted.0.clone();
         note.resize(crate::Formatted::SIZE, 0);
+        // `bar_pointer_shown`: cleared, the button released in the view.
         note.push(0);
-        note.extend(program().bytes(0x3BA00 + 0x79AB, 10));
+        note.extend(program().bytes(0x3BA00 + 0x79AA, 11));
         let name = self.automap_file.name();
         let Ok(mut bytes) = saved(&name) else {
             unported("a note written into an AUTOMAP file that isn't there (ACD.EXE+23FC2)");
