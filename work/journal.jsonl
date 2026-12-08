@@ -10957,3 +10957,10 @@
 {"t":1796773449,"cmd":"record","args":["tavern"],"ok":true}
 {"t":1796773467,"cmd":"compare","args":["tavern","--transplant","1"],"ok":true,"session":"tavern","end":"match"}
 {"t":1796773521,"cmd":"standalone","ok":true}
+{"t":1796773548,"cmd":"session","args":["add","dartcancel","--seconds","90","--from","mainload","--tick","30","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/dartcancel.inputs","--description","from mainload's end, spell points given: C, Fire Dart, given up by the right button"],"ok":true}
+{"t":1796773548,"cmd":"session","args":["edit","dartcancel","2","player_record","{\"magic\": 100}","--note","a scenario: spell points to cast with"],"ok":true}
+{"t":1796773553,"cmd":"record","args":["dartcancel"],"ok":true}
+{"t":1796773607,"cmd":"compare","args":["dartcancel","--transplant","1"],"ok":true,"session":"dartcancel","end":"match"}
+{"t":1796773614,"cmd":"compare","args":["dartcancel","--transplant","1","--fix","right_click_refunds_last_cast"],"ok":false,"sourced":3}
+{"t":1796773643,"cmd":"suspects","args":["dartcancel"],"ok":true}
+{"t":1796773680,"cmd":"suspects","args":["potionhaggle"],"ok":true}

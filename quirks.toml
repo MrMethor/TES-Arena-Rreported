@@ -800,6 +800,7 @@ name = "right_click_refunds_last_cast"
 at = "ACD.EXE+285A4"
 what = "A right click that gives up a waiting spell adds spell_cost_paid to the player's spell points: the last cast's cost, kept after a refund and not set by an item's spell, so cancelling an item's spell gives points it never took, past the most too (UESP's glitch)"
 fix = "the points given back once (spell_cost_paid cleared) and at most to the most"
+shown = "dartcancel tick 14: spells.cost_paid"
 provenance = "agent"
 
 [[quirk]]

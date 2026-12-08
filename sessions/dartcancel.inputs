@@ -1,0 +1,8 @@
+# From the mainload session's end, with spell points (the scenario's edit): C, Enter picks Fire Dart (its points
+# paid, a click on the view wanted), and the right button let go gives it up (+28542: the points spell_cost_paid
+# holds given back; quirk right_click_refunds_last_cast); some seconds on.
+76000:{keydown c}
+76300:{keyup c}
+78000:{keydown enter}
+78300:{keyup enter}
+80000:{rclick 320 70}
