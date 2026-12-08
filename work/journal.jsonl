@@ -10419,3 +10419,43 @@
 {"t":1796747637,"cmd":"compare","args":["questtharnsecond","--transplant","1"],"ok":true,"session":"questtharnsecond","end":"match"}
 {"t":1796747667,"cmd":"compare","args":["questtharnsecond","--transplant","1","--fix","boss_effects_first_enemy"],"ok":false,"sourced":3}
 {"t":1796747746,"cmd":"compare","args":["questtharnsecond","--lockstep"],"ok":true,"session":"questtharnsecond","end":"census: 0 things differ"}
+{"t":1796747768,"cmd":"suspects","args":["questtharnsecond"],"ok":true}
+{"t":1796747970,"cmd":"compare","args":["drink","--transplant","1","--fix","drinks_beer_listed_again"],"ok":true}
+{"t":1796747987,"cmd":"show","args":["ACD.EXE+1E7B0","--asm"],"ok":true}
+{"t":1796747990,"cmd":"show","args":["ACD.EXE+238CB","--asm"],"ok":true}
+{"t":1796747992,"cmd":"show","args":["ACD.EXE+238CB","--asm"],"ok":true}
+{"t":1796747992,"cmd":"show","args":["ACD.EXE+15C2A","--asm"],"ok":true}
+{"t":1796747997,"cmd":"show","args":["ACD.EXE+24A68","--asm"],"ok":true}
+{"t":1796747998,"cmd":"show","args":["ACD.EXE+16739","--asm"],"ok":true}
+{"t":1796748262,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":true,"session":"questfiregem","end":"match"}
+{"t":1796748341,"cmd":"show","args":["ACD.EXE+29719","--asm"],"ok":true}
+{"t":1796748357,"cmd":"show","args":["ACD.EXE+0406B","--listing"],"ok":true}
+{"t":1796748364,"cmd":"show","args":["ACD.EXE+0414E","--listing"],"ok":true}
+{"t":1796748364,"cmd":"show","args":["--texts","1","ACD.EXE+3C2D0"],"ok":true}
+{"t":1796748373,"cmd":"show","args":["ACD.EXE+3BBAA"],"ok":true}
+{"t":1796748373,"cmd":"show","args":["ACD.EXE+3C7C4"],"ok":true}
+{"t":1796748379,"cmd":"show","args":["ACD.EXE+04054","--listing"],"ok":true}
+{"t":1796748379,"cmd":"show","args":["ACD.EXE+050A9","--listing"],"ok":true}
+{"t":1796748383,"cmd":"show","args":["ACD.EXE+168F8","--listing"],"ok":true}
+{"t":1796748392,"cmd":"show","args":["ACD.EXE+16EAE","--asm"],"ok":true}
+{"t":1796748394,"cmd":"show","args":["ACD.EXE+16EAE","--listing"],"ok":true}
+{"t":1796748485,"cmd":"show","args":["ACD.EXE+442D0","--texts","1"],"ok":true}
+{"t":1796748500,"cmd":"trace","args":["questpalace","--item","level.location_kind"],"ok":true}
+{"t":1796748538,"cmd":"record","args":["palacenight"],"ok":true}
+{"t":1796748584,"cmd":"compare","args":["palacenight","--transplant","1"],"ok":false,"session":"palacenight","end":"tick 29: view.click[1]","sourced":2}
+{"t":1796748594,"cmd":"watch","args":["palacenight","ACD.EXE+48560","--len","4","--tick","29","--ticks","1","--chain","6"],"ok":true}
+{"t":1796748600,"cmd":"pass","args":["palacenight","--tick","29","--depth","3"],"ok":true}
+{"t":1796748649,"cmd":"compare","args":["palacenight","--transplant","1","--notes"],"ok":false,"session":"palacenight","end":"tick 29: view.click[1]","sourced":2}
+{"t":1796748650,"cmd":"pass","args":["palacenight","--tick","28","--depth","2"],"ok":true}
+{"t":1796748659,"cmd":"pass","args":["palacenight","--tick","29","--in","input_frame","--depth","4"],"ok":true}
+{"t":1796748673,"cmd":"watch","args":["palacenight","ACD.EXE+48560","--len","4","--tick","26","--ticks","4","--chain","3"],"ok":true}
+{"t":1796748673,"cmd":"trace","args":["palacenight","--tick","28"],"ok":true}
+{"t":1796748673,"cmd":"trace","args":["palacenight","--tick","29"],"ok":true}
+{"t":1796748687,"cmd":"show","args":["ACD.EXE+289DE","--asm"],"ok":true}
+{"t":1796748687,"cmd":"show","args":["ACD.EXE+289DE","--asm"],"ok":true}
+{"t":1796748691,"cmd":"show","args":["ACD.EXE+289DE","--asm"],"ok":true}
+{"t":1796748820,"cmd":"compare","args":["palacenight","--transplant","1","--notes"],"ok":false,"session":"palacenight","end":"tick 29: view.click[1]","stuck":true,"sourced":5}
+{"t":1796748983,"cmd":"compare","args":["palacenight","--transplant","1"],"ok":true,"session":"palacenight","end":"match"}
+{"t":1796749028,"cmd":"compare","args":["palacenight","--lockstep"],"ok":true,"session":"palacenight","end":"census: 0 things differ"}
+{"t":1796749100,"cmd":"compare","args":["questpalace","--transplant","1"],"ok":true,"session":"questpalace","end":"match"}
+{"t":1796749147,"cmd":"suspects","args":["palacenight"],"ok":true}

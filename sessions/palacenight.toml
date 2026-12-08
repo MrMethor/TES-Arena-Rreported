@@ -1,0 +1,112 @@
+description = "To Eldenroot's palace by the world map by night, as questpalace without its clock's edits: the palace closed for the night (+040DA)"
+inputs = "palacenight.inputs"
+seconds = 878.0
+
+[from]
+session = "questgive"
+tick = 80
+cycle = 6654385601
+
+[trace]
+hash = "23a26473bcafe36e8942184f09037e9092924d8401a9e852e251ebcae47a4b2d"
+run = "12e7760e941b3f27f5e5b461f6a7b3a3e9645516720bd908ced5c4d5e10434b5"
+ticks = 29
+clockwork = "0.1.0"
+memory = "8b01659322e875e667d5ecf809f666cb791acacdadeb5ca3b17305bd2e608a97"
+identity = "fa98eaf0b295f5ac4de836fe5c65c1b28705d939a2d913d4e505d743273ddd74"
+
+[[edit]]
+tick = 1
+at = "ACD.EXE+3C976"
+type = "u8[10]"
+note = "a scenario: two pieces found, the vision due and seen: the third step, Eldenroot's palace"
+value = [
+    1,
+    2,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22) facing it"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: inside the guild's door (11, 24), at (11, 22) facing it"
+
+[edit.value]
+x = 1472
+y = 2880
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the guild's door, +y"
+value = 0
+
+[[edit]]
+tick = 26
+at = "player_position"
+note = "a scenario: before the palace's door on the north wall (18, 0), its words A5B4h"
+
+[edit.value]
+x = 2368
+y = 192
+z = 60
+
+[[edit]]
+tick = 26
+at = "moved_position"
+note = "a scenario: before the palace's door on the north wall (18, 0), its words A5B4h"
+
+[edit.value]
+x = 2368
+y = 192
+z = 60
+
+[[edit]]
+tick = 26
+at = "player_angle"
+note = "a scenario: facing the palace's door, -y"
+value = 256
+
+[[edit]]
+tick = 35
+at = "player_position"
+note = "a scenario: two cells from the ruler's flat (8001h) at (23, 20)"
+
+[edit.value]
+x = 3008
+y = 2880
+z = 60
+
+[[edit]]
+tick = 35
+at = "moved_position"
+note = "a scenario: two cells from the ruler's flat (8001h) at (23, 20)"
+
+[edit.value]
+x = 3008
+y = 2880
+z = 60
+
+[[edit]]
+tick = 35
+at = "player_angle"
+note = "a scenario: facing the ruler, -y"
+value = 256

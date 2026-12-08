@@ -366,10 +366,9 @@ impl Walker<'_> {
 
     /// `+04054` for a house (kinds 2 and 3, `+050A9`'s carry): with `player_flags` & 800h open (+040FD); else the lock
     /// (`+0414E`, the lock's mode, `view_click_modes`' third: none shut, 7D0h a sure opening, cleared; else the
-    /// level's chance, not ported). Shut: `+0402F`'s roll (1 to 10, the cell as the generator's seed, the old seed
-    /// given back), DS:191F 0, and unless pilfering (`player_flags` & 1, `+040A2`) the lock's text (`+23775`).
+    /// level's chance by the kind, `+04166`). Shut: `+0402F`'s roll (1 to 10, the cell as the generator's seed, the old
+    /// seed given back), DS:191F 0, and unless pilfering (`player_flags` & 1, `+040A2`) the lock's text (`+23775`).
     fn house_lock(&mut self, kind: u8, faced: u16) -> bool {
-        let _ = kind;
         let mut lock = Lock {
             player: self.player,
             view: self.view,
@@ -377,7 +376,7 @@ impl Walker<'_> {
             status: self.status,
             status_own: self.status_own,
         };
-        lock.building(faced)
+        lock.building(faced, kind)
     }
 
     /// ACD.EXE+28C2B: the door the view found (`view_door`: its columns, x0 and x1, and its cell, x and y),
@@ -445,10 +444,12 @@ pub(crate) struct Lock<'a> {
 impl Lock<'_> {
     /// `+04054`'s lock for a building shut (a house, kinds 2 and 3, always; another by its hours, `+0406B`): with
     /// `player_flags` & 800h open (+040FD); else the lock (`+0414E`, the lock's mode, `view_click_modes`' third: none
-    /// shut, 7D0h a sure opening, cleared; else the level's chance, not ported). Shut: `+0402F`'s roll (1 to 10, the
-    /// door's cell as the generator's seed, the old seed given back), DS:191F 0 (the caller's), and unless pilfering
-    /// (`player_flags` & 1, `+040A2`) the lock's text (`+23775`). True when it opens.
-    pub(crate) fn building(&mut self, cell: u16) -> bool {
+    /// shut, 7D0h a sure opening, cleared; else the level's chance, `+04166`: the player's level less AL, the
+    /// building's `kind` (`+050A9` and `+168F8` leave it there), times 5 as bytes (`imul cl`), and the mode, against
+    /// a percent roll (`+16EAE`), the mode cleared). Shut: `+0402F`'s roll (1 to 10, the door's cell as the
+    /// generator's seed, the old seed given back), DS:191F 0 (the caller's), and unless pilfering (`player_flags` &
+    /// 1, `+040A2`) the lock's text (`+23775`). True when it opens.
+    pub(crate) fn building(&mut self, cell: u16, kind: u8) -> bool {
         if self.player.flags & 0x800 != 0 {
             return true;
         }
@@ -458,7 +459,13 @@ impl Lock<'_> {
             return true;
         }
         if mode != 0 {
-            unported("a building's lock opened by the level's chance (ACD.EXE+04166)");
+            let by = self.player.record.level.wrapping_sub(kind) as i8;
+            let chance = (i16::from(by) * 5).wrapping_add(mode as i16);
+            let roll = self.random.percent() as i16;
+            self.view.click_modes[2] = 0;
+            if roll <= chance {
+                return true;
+            }
         }
         let seed = self.random.seed;
         self.random.seed = u32::from(cell) << 16 | u32::from(cell);

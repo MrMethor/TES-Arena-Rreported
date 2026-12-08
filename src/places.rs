@@ -20,6 +20,8 @@ use serde::{Deserialize, Serialize};
 use crate::{Arena, unported};
 
 const DS: u32 = 0x3BA00;
+/// A palace's text when it is closed (`+040DA`).
+const PALACE_CLOSED: u32 = 0x88D0;
 /// `+11CE2`'s blocks: each kind's two letters (DS:3723) and how many there are (DS:36FE, words).
 /// Where the floor's block starts in the map's segment (quirk `snow_flats_read_past_the_map`): past the map's
 /// 8000h bytes and the heap's paragraph before the next block.
@@ -247,7 +249,15 @@ impl Arena {
             }
             Exit::Up | Exit::Down => self.level_stairs(exit == Exit::Down, tick),
             Exit::Special(index, cell) => {
+                // +28C16: the handler runs inside the view's click, before `+28CAC` writes `view_click` from the
+                // mouse: a box it waits in (a palace closed for the night) moves the mouse first. The click wrote it
+                // where it is the mouse's place now.
+                let at = |m: &crate::Mouse| vec![m.x.wrapping_add(4), m.y.wrapping_add(4)];
+                let wrote = self.view.click == at(&self.mouse);
                 self.special_wall(index, cell, tick);
+                if wrote {
+                    self.view.click = at(&self.mouse);
+                }
                 self.door_clicked();
             }
             Exit::House(kind, cell, open) => {
@@ -616,11 +626,14 @@ impl Arena {
     }
 
     /// `+040FD`: a shut building's lock opened: the door's sound (15h at the player's cell), DS:191F 0, DS:191D 1,
-    /// `+29719` (not ported), then entered (`+04118`).
+    /// `+29719` (the status line's "spell worked" text, DS:7C05, for 0Fh passes), then entered (`+04118`).
     fn lock_opened(&mut self, tick: &Tick) {
         let at = self.player.cell;
         self.play_sound(0x15, at, tick);
-        unported("a building's lock opened: +29719");
+        self.status = crate::Status {
+            text: crate::spell_effects::TEXT_WORKED,
+            timer: crate::spell_effects::TEXT_TIMER,
+        };
         self.town.greeting = 0;
         self.games.loaded_80 = 1;
         self.building_entered();
@@ -642,12 +655,15 @@ impl Arena {
         self.building_closed(kind, tick);
     }
 
-    /// `+0406B`: a building closed by its hours (or on its holiday): a palace's box (`+040DA`, not ported); another's
-    /// lock as a house's (`clicks::Lock::building`, with the door's cell, DS:0FD2), opened (`lock_opened`) or shut
+    /// `+0406B`: a building closed by its hours (or on its holiday): a palace's box (`+040DA`: DS:191F 0, DS:1036's
+    /// tiles and DS:102C's font, DS:88D0's text in colour 60h, `message_box`); another's lock as a house's
+    /// (`clicks::Lock::building`, with the door's cell, DS:0FD2, and the kind), opened (`lock_opened`) or shut
     /// (DS:191F 0).
     fn building_closed(&mut self, kind: u8, tick: &Tick) {
         if kind == 1 {
-            unported("a palace closed (ACD.EXE+040DA)");
+            self.town.greeting = 0;
+            let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+            self.boxed_message_over_view(tick, crate::choice::text(DS + PALACE_CLOSED), look);
             return;
         }
         let mut lock = crate::clicks::Lock {
@@ -657,7 +673,7 @@ impl Arena {
             status: &mut self.status,
             status_own: &mut self.status_own,
         };
-        if lock.building(self.town.door) {
+        if lock.building(self.town.door, kind) {
             self.lock_opened(tick);
             return;
         }
