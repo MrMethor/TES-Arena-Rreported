@@ -478,9 +478,6 @@ struct Arena {
     /// The sounds a spell's harm makes as it runs (a kill's): the port's own, unmapped.
     #[serde(default)]
     harm_played: Vec<(u8, u16)>,
-    /// The minute asked for the status effects' step: the port's own, unmapped.
-    #[serde(default)]
-    status_due: bool,
     /// The spell list, while it waits: the port's own, unmapped.
     #[serde(default)]
     choosing: Option<spells::Choosing>,
@@ -2655,7 +2652,6 @@ impl Arena {
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             spell_timers: &mut self.spells.timers,
             interface_stale: &mut self.interface.stale,
-            status_due: &mut self.status_due,
             levels_gained: &mut self.levels_gained,
             service_open,
         }
@@ -2681,6 +2677,9 @@ impl Arena {
                         }
                     }
                     _ => {
+                        // +01644: the spells' durations, the status effects (+2EE38), then the rest of the event.
+                        self.calendar().minute_durations();
+                        self.status_effects_step();
                         let (quest, roll) = match self.calendar().minute_event() {
                             Some(rolls) => rolls,
                             None => {
@@ -3436,11 +3435,8 @@ impl Arena {
         self.after_minute_pass(tick, drawn_map, drawn_floor);
     }
 
-    /// The world's pass after the game's minute: the status effects, the shake, the interface, to the wait.
+    /// The world's pass after the game's minute: the shake, the interface, to the wait.
     fn after_minute_pass(&mut self, tick: &Tick, drawn_map: Option<Vec<u16>>, drawn_floor: Option<Vec<u16>>) {
-        if std::mem::take(&mut self.status_due) {
-            self.status_effects_step();
-        }
         self.missiles.lights_quiet();
         // +04CC0: the view's distance the detail, each pass (a game loaded with another detail has it from its first;
         // Rrecreate D198's plays found it).

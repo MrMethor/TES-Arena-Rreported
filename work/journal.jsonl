@@ -10290,3 +10290,69 @@
 {"t":1796745372,"cmd":"game","ok":true}
 {"t":1796745372,"cmd":"hooks","ok":true}
 {"t":1796745376,"cmd":"work","args":["--run","--at","HEAD"],"ok":false}
+{"t":1796745534,"cmd":"peek","args":["questpalacedown","creatures","--tick","100"],"ok":false}
+{"t":1796745541,"cmd":"peek","args":["questpalacedown","actors","--tick","100"],"ok":true}
+{"t":1796745549,"cmd":"peek","args":["questpalacedown","actors","--tick","100","--all"],"ok":true}
+{"t":1796745551,"cmd":"peek","args":["questpalacedown","actors","--tick","100","--all"],"ok":true}
+{"t":1796745554,"cmd":"peek","args":["questpalacedown","actors[15]","--tick","100"],"ok":false}
+{"t":1796745554,"cmd":"peek","args":["questpalacedown","actors[16]","--tick","100"],"ok":false}
+{"t":1796745554,"cmd":"peek","args":["questpalacedown","actors[17]","--tick","100"],"ok":false}
+{"t":1796745554,"cmd":"peek","args":["questpalacedown","actors[18]","--tick","100"],"ok":false}
+{"t":1796745554,"cmd":"peek","args":["questpalacedown","actors[19]","--tick","100"],"ok":false}
+{"t":1796745554,"cmd":"peek","args":["questpalacedown","actors[20]","--tick","100"],"ok":false}
+{"t":1796745554,"cmd":"peek","args":["questpalacedown","actors[21]","--tick","100"],"ok":false}
+{"t":1796745554,"cmd":"peek","args":["questpalacedown","actors[22]","--tick","100"],"ok":false}
+{"t":1796745556,"cmd":"peek","args":["questpalacedown","actors[15]","--tick","100"],"ok":false}
+{"t":1796745556,"cmd":"peek","args":["questpalacedown","actors.x","--tick","100"],"ok":false}
+{"t":1796745563,"cmd":"peek","args":["questpalacedown","--tick","100","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745568,"cmd":"peek","args":["questpalacedown","--tick","100","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745570,"cmd":"peek","args":["questpalacedown","--tick","100","player_position"],"ok":true}
+{"t":1796745576,"cmd":"peek","args":["questpalacedown","--tick","100","creature_data_segment"],"ok":true}
+{"t":1796745581,"cmd":"peek","args":["questpalacedown","--tick","100","@6B4E:0000","--len","112"],"ok":true}
+{"t":1796745583,"cmd":"peek","args":["questpalacedown","--tick","100","@6B4E:041E","--len","112"],"ok":true}
+{"t":1796745674,"cmd":"session","args":["add","questtharn","--seconds","3078","--from","questpalacedown","--tick","100","--inputs","sessions/questtharn.inputs","--description","Jagar Tharn woken on the Imperial palace's fourth level and fought (roadmap phase 10)"],"ok":true}
+{"t":1796745677,"cmd":"session","args":["edit","questtharn","2","player_position","{\"x\":3008,\"y\":3392,\"z\":60}","--note","a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26)"],"ok":true}
+{"t":1796745677,"cmd":"session","args":["edit","questtharn","2","moved_position","{\"x\":3008,\"y\":3392,\"z\":60}","--note","a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26)"],"ok":true}
+{"t":1796745677,"cmd":"session","args":["edit","questtharn","2","player_angle","0","--note","a scenario: facing him (+y)"],"ok":true}
+{"t":1796745677,"cmd":"session","args":["edit","questtharn","2","player_record","{\"hp\":2000,\"max_hp\":2000}","--note","a scenario: the player's health 2000 (the final boss's spells)"],"ok":true}
+{"t":1796745692,"cmd":"record","args":["questtharn"],"ok":true}
+{"t":1796745700,"cmd":"peek","args":["questtharn","--tick","5","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745702,"cmd":"peek","args":["questtharn","--tick","20","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745702,"cmd":"peek","args":["questtharn","--tick","40","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745709,"cmd":"peek","args":["questtharn","--tick","2","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745709,"cmd":"peek","args":["questtharn","--tick","3","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745710,"cmd":"peek","args":["questtharn","--tick","4","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745710,"cmd":"peek","args":["questtharn","--tick","3","@6B4E:0004","--len","1"],"ok":true}
+{"t":1796745711,"cmd":"peek","args":["questtharn","--tick","3","@6B4E:0059","--len","4"],"ok":true}
+{"t":1796745712,"cmd":"peek","args":["questtharn","--tick","5","@6B4E:0004","--len","1"],"ok":true}
+{"t":1796745712,"cmd":"peek","args":["questtharn","--tick","5","@6B4E:0059","--len","4"],"ok":true}
+{"t":1796745713,"cmd":"peek","args":["questtharn","--tick","40","@6B4E:0004","--len","1"],"ok":true}
+{"t":1796745714,"cmd":"peek","args":["questtharn","--tick","40","@6B4E:0059","--len","4"],"ok":true}
+{"t":1796745718,"cmd":"peek","args":["questtharn","--tick","80","@6B4E:0004","--len","1"],"ok":true}
+{"t":1796745721,"cmd":"peek","args":["questtharn","--tick","80","@6B4E:0059","--len","4"],"ok":true}
+{"t":1796745726,"cmd":"peek","args":["questtharn","--tick","133","@6B4E:0004","--len","1"],"ok":true}
+{"t":1796745729,"cmd":"peek","args":["questtharn","--tick","133","@6B4E:0059","--len","4"],"ok":true}
+{"t":1796745729,"cmd":"peek","args":["questtharn","--tick","133","player_record.hp"],"ok":false}
+{"t":1796745740,"cmd":"session","args":["edit","questtharn","4","ACD.EXE+6A3B9","10","--type","u16","--note","a scenario: the woken Jagar Tharn's health (creature record 0's +59h, the creatures' segment 6B4Eh; 500, the twelve swings took 27) 10, so a few blows kill him"],"ok":true}
+{"t":1796745753,"cmd":"record","args":["questtharn"],"ok":true}
+{"t":1796745753,"cmd":"peek","args":["questtharn","--tick","40","@6B4E:0059","--len","2"],"ok":true}
+{"t":1796745754,"cmd":"peek","args":["questtharn","--tick","40","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745756,"cmd":"peek","args":["questtharn","--tick","60","@6B4E:0059","--len","2"],"ok":true}
+{"t":1796745758,"cmd":"peek","args":["questtharn","--tick","60","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745762,"cmd":"peek","args":["questtharn","--tick","80","@6B4E:0059","--len","2"],"ok":true}
+{"t":1796745765,"cmd":"peek","args":["questtharn","--tick","80","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745767,"cmd":"peek","args":["questtharn","--tick","100","@6B4E:0059","--len","2"],"ok":true}
+{"t":1796745768,"cmd":"peek","args":["questtharn","--tick","100","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796745770,"cmd":"peek","args":["questtharn","--tick","133","@6B4E:0059","--len","2"],"ok":false}
+{"t":1796745773,"cmd":"peek","args":["questtharn","--tick","133","ACD.EXE+3C657","--len","224"],"ok":false}
+{"t":1796745856,"cmd":"compare","args":["questtharn","--transplant","1"],"ok":false,"session":"questtharn","end":"tick 101: spells.status[0]","sourced":3}
+{"t":1796745868,"cmd":"pass","args":["questtharn","--tick","101","--depth","2"],"ok":true}
+{"t":1796745875,"cmd":"pass","args":["questtharn","--tick","101","--depth","3","--lines","400"],"ok":true}
+{"t":1796745882,"cmd":"pass","args":["questtharn","--tick","101","--depth","1","--lines","300"],"ok":true}
+{"t":1796745891,"cmd":"pass","args":["questtharn","--tick","101","--depth","4","--lines","2000"],"ok":true}
+{"t":1796745898,"cmd":"pass","args":["questtharn","--tick","101","--depth","4","--lines","3000"],"ok":true}
+{"t":1796745909,"cmd":"pass","args":["questtharn","--tick","101","--in","ACD.EXE+01459","--depth","3","--lines","120"],"ok":true}
+{"t":1796745916,"cmd":"pass","args":["questtharn","--tick","101","--in","ACD.EXE+01600","--depth","3","--lines","150"],"ok":true}
+{"t":1796746037,"cmd":"compare","args":["questtharn","--transplant","1"],"ok":true,"session":"questtharn","end":"match"}
+{"t":1796746081,"cmd":"compare","args":["questtharn","--transplant","1","--lockstep"],"ok":true,"session":"questtharn","end":"census: 0 things differ"}
+{"t":1796746108,"cmd":"suspects","args":["questtharn"],"ok":true}

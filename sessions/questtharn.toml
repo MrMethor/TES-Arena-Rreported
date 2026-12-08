@@ -1,0 +1,58 @@
+description = "Jagar Tharn woken on the Imperial palace's fourth level and fought (roadmap phase 10)"
+inputs = "questtharn.inputs"
+seconds = 3078.0
+
+[from]
+session = "questpalacedown"
+tick = 100
+cycle = 24430431485
+
+[trace]
+hash = "9a22bfb92df4cb42a41946cd73420f949795fabfdbf015777386ca18939668fe"
+run = "359f6482d22db0777e8138d4a891b54e6b9f47dde7ab89c12a39ceed2f20f8e0"
+ticks = 101
+clockwork = "0.1.0"
+memory = "c5e4bb434c14c51b1f0bfff1a7fe603313d8b5f8683910073e10a72a105de36f"
+identity = "c4368b85d110b4f338fccc208c409d71addac657e936f5a758f479576dfce18c"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26)"
+
+[edit.value]
+x = 3008
+y = 3392
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26)"
+
+[edit.value]
+x = 3008
+y = 3392
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing him (+y)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the player's health 2000 (the final boss's spells)"
+
+[edit.value]
+hp = 2000
+max_hp = 2000
+
+[[edit]]
+tick = 4
+at = "ACD.EXE+6A3B9"
+type = "u16"
+note = "a scenario: the woken Jagar Tharn's health (creature record 0's +59h, the creatures' segment 6B4Eh; 500, the twelve swings took 27) 10, so a few blows kill him"
+value = 10

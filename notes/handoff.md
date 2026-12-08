@@ -17,7 +17,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **Where it stands:** `master` pushed to origin (private). 277 sessions in scope. Two hooks were added
+- **Where it stands:** `master` pushed to origin (private). 278 sessions in scope. Two hooks were added
   (`narration_block_end`, `narration_status`), so every session's recording is stale: a census of HEAD on a copy
   (`rrc work --run --at HEAD`) records and counts them all; its `work`, `new` and `check` lines say what it found, and
   `rrc suspects --unlooked` looks through the new runs (`rrc check` refuses them until then). The census of the
@@ -37,10 +37,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   dispatcher's calls, which had played one chunk too many or ended a frame early in the narrated sessions
   (`notes/music.md`, 2026-12-08). Rrecreate D255: `rrc watch` counted alike accesses together across others, which
   made a write look missing.
+  Then Jagar Tharn's fight: `questtharn` (from `questpalacedown` tick 100, by edits two cells from his flat, his
+  health 10 once woken) matches whole, lockstep too, to his death and the level it gives; it moved the status
+  effects' step into the minute's event (`notes/systems.md`, Jagar Tharn), which the census of the next commit
+  counts over every session it reaches (rests and journeys step it each minute now). Rrecreate D256: a provenance
+  names no model; the port's 348 were rewritten `agent`.
 - **Next, in order**, each a session from the last one's end: compared whole (`--transplant 1`) and in lockstep,
   `rrc suspects`, notes, the session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
-  1. Jagar Tharn's fight on the palace's fourth level (from `questpalacedown`'s end, without the edits
-     `questfiregem` makes), then the gem picked after it.
+  1. The census of the commit after 79979f2 (the status step's move): what it finds in rests and journeys.
   2. The palace's door with the pieces 9 (`+04248`, template 5DDh) and with fewer (`+04267`, the gates closed),
      both `unported` now.
   3. Live play (`cinematic_tick`): the pass's rest after the palace's cinematic and after the ending's cinematics

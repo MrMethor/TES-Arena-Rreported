@@ -52,8 +52,6 @@ pub struct Calendar<'a> {
     /// What spells' effects last (`spell_timers`), and the interface to draw again as one runs out.
     pub spell_timers: &'a mut Vec<u8>,
     pub interface_stale: &'a mut bool,
-    /// The status effects' step is due (+2EE38, which needs the whole state).
-    pub status_due: &'a mut bool,
     /// The levels the minute's level check gained (the level-up's, `Arena::level_gained`).
     pub levels_gained: &'a mut u8,
     /// DS:137F not FFh: a service's door entered by day or its screen running (`places::Town::service`).
@@ -180,8 +178,9 @@ impl Calendar<'_> {
         }
     }
 
-    /// None when a level was gained: the level-up runs before the rest (`minute_rest`).
-    pub fn minute_event(&mut self) -> Option<(bool, bool)> {
+    /// The minute's event's start (ACD.EXE+01644): the auras and the spell effects' durations; the status effects
+    /// (`+2EE38`, the caller's `status_effects_step`) follow, then `minute_event`.
+    pub fn minute_durations(&mut self) {
         self.auras();
         // ACD.EXE+2D734: spell effects' durations, for the player and each enemy in use.
         self.spell_timers.resize(0x40 * 9, 0);
@@ -214,8 +213,11 @@ impl Calendar<'_> {
                 *self.interface_stale = true;
             }
         }
-        // ACD.EXE+2EE38: the 16 entries at DS:0660: the caller's (`status_effects_step`), each minute.
-        *self.status_due = true;
+    }
+
+    /// The minute's event after the status effects: a zero attribute, the timers, the level check, the rest. None
+    /// when a level was gained: the level-up runs before the rest (`minute_rest`).
+    pub fn minute_event(&mut self) -> Option<(bool, bool)> {
         // ACD.EXE+26864: a zero attribute kills.
         if self.player.record.attributes.contains(&0) {
             unported("the player's death by a zero attribute (ACD.EXE+26B14)");

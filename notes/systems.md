@@ -395,7 +395,8 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
   `flags2` (which is DS:05BE for the player, +41Ah): a word of how long, a word of how much. `spell_durations` (+2D769)
   counts them each game minute. A save holds the first 120h (`saved.below`).
 - `status_records` (DS:0660, 16 of 3Ch, in the save's block; `status_effects.rs` has the layout): attributes raised, health
-  over time, poisons and diseases. `status_add` +2ECD2, stepped each game minute (+2EE38). Their +2EDD2 message (DS:1405)
+  over time, poisons and diseases. `status_add` +2ECD2, stepped each game minute (+2EE38, inside the minute's event
+  `+01644` after the spells' durations and before the level check: `Arena::advance_minutes`). Their +2EDD2 message (DS:1405)
   isn't drawn; +2F0F6 frees one.
 - **Quirk spell_chance_no_text:** a cure's status text tests DX for the player's record after the roll's division has left a remainder in it,
   so no cure ever shows one.
@@ -1542,6 +1543,15 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`Drawn::LevelPaletteBack`). The sounds the pass started before the ending (the piece's fanfare) come before the
   narration's chunks. Session `questfiregem` (from `questpalacedown` tick 100: the fire gem picked in the palace, the
   ending to its last screen and the level back) matches whole, fields, frames, pictures between ticks, sound and files.
+- Jagar Tharn (imppal4.inf's `*ITEM 73`, `JTHARN`, flat 30h at (23, 28), with a trigger there): his flat wakes as
+  the view draws it like any creature's, `+1A62E` rolling race 2Ah into the first free record: `+1A814` (the final
+  boss: his effects' timers, quirk `boss_effects_first_enemy`; his six spells, DS:2DCD), then race 18h's tables
+  (500 health). His death is a creature's (`attack.rs`: `kill`), nothing of the quest's: the fire gem is picked after
+  it (`questfiregem`). Session `questtharn` (from `questpalacedown` tick 100, by edits at (23, 26) facing him, the
+  player's health 2000; his health 10 at tick 4: twelve swings took 27 of 500) matches whole, lockstep too: A, a
+  step, swings, his death, and the level his experience gives, whose screen waits at its end. It showed the status
+  effects' step (`+2EE38`) in the minute's event before the level check: the port had run it after the pass's
+  minute, and not at all when a level's screen came first.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down
