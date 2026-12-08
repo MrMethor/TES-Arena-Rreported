@@ -10356,3 +10356,35 @@
 {"t":1796746037,"cmd":"compare","args":["questtharn","--transplant","1"],"ok":true,"session":"questtharn","end":"match"}
 {"t":1796746081,"cmd":"compare","args":["questtharn","--transplant","1","--lockstep"],"ok":true,"session":"questtharn","end":"census: 0 things differ"}
 {"t":1796746108,"cmd":"suspects","args":["questtharn"],"ok":true}
+{"t":1796746144,"cmd":"show","args":["ACD.EXE+04248","--asm"],"ok":true}
+{"t":1796746160,"cmd":"show","args":["ACD.EXE+1BCAC","--asm"],"ok":true}
+{"t":1796746162,"cmd":"show","args":["ACD.EXE+1BCB4","--asm"],"ok":true}
+{"t":1796746172,"cmd":"show","args":["ACD.EXE+44288","--texts","1"],"ok":true}
+{"t":1796746251,"cmd":"session","args":["add","questgates","--seconds","2997","--from","questdagothout","--tick","62","--inputs","sessions/questgates.inputs","--description","The Imperial palace's door with the staff's pieces 7, by an edit (roadmap phase 10)"],"ok":true}
+{"t":1796746251,"cmd":"session","args":["edit","questgates","31","player_position","{\"x\":7744,\"y\":16192,\"z\":60}","--note","a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"],"ok":true}
+{"t":1796746251,"cmd":"session","args":["edit","questgates","31","moved_position","{\"x\":7744,\"y\":16192,\"z\":60}","--note","a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"],"ok":true}
+{"t":1796746251,"cmd":"session","args":["edit","questgates","31","player_angle","0","--note","a scenario: facing the palace's door, +y"],"ok":true}
+{"t":1796746251,"cmd":"session","args":["edit","questgates","31","ACD.EXE+3C977","7","--type","u8","--note","a scenario: the staff's pieces (DS:0F77) 7"],"ok":true}
+{"t":1796746252,"cmd":"session","args":["add","questwhole","--seconds","2997","--from","questdagothout","--tick","62","--inputs","sessions/questwhole.inputs","--description","The Imperial palace's door with the staff's pieces 9, by an edit (roadmap phase 10)"],"ok":true}
+{"t":1796746252,"cmd":"session","args":["edit","questwhole","31","player_position","{\"x\":7744,\"y\":16192,\"z\":60}","--note","a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"],"ok":true}
+{"t":1796746252,"cmd":"session","args":["edit","questwhole","31","moved_position","{\"x\":7744,\"y\":16192,\"z\":60}","--note","a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"],"ok":true}
+{"t":1796746252,"cmd":"session","args":["edit","questwhole","31","player_angle","0","--note","a scenario: facing the palace's door, +y"],"ok":true}
+{"t":1796746252,"cmd":"session","args":["edit","questwhole","31","ACD.EXE+3C977","9","--type","u8","--note","a scenario: the staff's pieces (DS:0F77) 9"],"ok":true}
+{"t":1796746277,"cmd":"record","args":["questgates"],"ok":true}
+{"t":1796746324,"cmd":"compare","args":["questgates","--transplant","1"],"ok":false,"session":"questgates","end":"tick 73: the screen"}
+{"t":1796746349,"cmd":"record","args":["questwhole"],"ok":true}
+{"t":1796746387,"cmd":"compare","args":["questwhole","--transplant","1"],"ok":true,"session":"questwhole","end":"match"}
+{"t":1796746400,"cmd":"show","args":["message_box","--asm"],"ok":true,"sourced":3}
+{"t":1796746452,"cmd":"pass","args":["questgates","--tick","72","--depth","6","--lines","4000"],"ok":true}
+{"t":1796746461,"cmd":"pass","args":["questgates","--tick","73","--depth","6","--lines","4000"],"ok":true}
+{"t":1796746476,"cmd":"show","args":["ACD.EXE+1730C","--asm"],"ok":true}
+{"t":1796746503,"cmd":"show","args":["text_box","--asm"],"ok":true,"sourced":3}
+{"t":1796746505,"cmd":"show","args":["text_box","--asm"],"ok":true,"sourced":3}
+{"t":1796746606,"cmd":"compare","args":["questgates","--transplant","1"],"ok":false,"session":"questgates","end":"tick 73: the screen"}
+{"t":1796746616,"cmd":"peek","args":["questgates","--tick","72","ACD.EXE+44C88","--len","1"],"ok":true}
+{"t":1796746617,"cmd":"peek","args":["questgates","--tick","73","ACD.EXE+44C88","--len","1"],"ok":true}
+{"t":1796746705,"cmd":"compare","args":["questgates","--transplant","1"],"ok":true,"session":"questgates","end":"match"}
+{"t":1796746745,"cmd":"compare","args":["questgates","--transplant","1","--lockstep"],"ok":true,"session":"questgates","end":"census: 0 things differ"}
+{"t":1796746806,"cmd":"suspects","args":["questgates"],"ok":true}
+{"t":1796746844,"cmd":"compare","args":["questwhole","--transplant","1","--lockstep"],"ok":true,"session":"questwhole","end":"census: 0 things differ"}
+{"t":1796746909,"cmd":"suspects","args":["questwhole"],"ok":true}

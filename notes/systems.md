@@ -1514,7 +1514,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `imperial_palace_entered`): the palette black, the music let go, the level back (`+0A6B5`), the clip the
   screen's, the player's state & FF7Fh, `world_flags` | 80h, `world_flags2` & FDFFh, the location kind 2 and
   `imppal.mif` the location's file, `town.back` the view's place: the places' loop enters it as a dungeon. With the
-  pieces 9, template 5DDh (`+04248`), and with fewer the gates closed (DS:8888's box), not ported. A chunkless FLC
+  pieces 9, template 5DDh's text (`+0424F`: `+1BCAC` with AX 0, DS:101C and 137E 0) in a message box; with fewer,
+  "The Emperor has no time. You are turned away at the gate..." (DS:8888, `+04267`) by `message_box`, in the font
+  and the colour (DS:9288, 9Fh there) the pass left: `CURRENT_COLOUR`. Both are drawn, waited for and answered in
+  the pass. Sessions `questgates` (the pieces 7) and `questwhole` (9), from `questdagothout` tick 62 as
+  `questimperial` with the pieces edited, match whole, lockstep too. A chunkless FLC
   frame (the round's restart) is neither decoded nor copied (`+061E9`). After the FLC's loop, `+2F89E` asks the
   narration's sample once more (`+23BAC`), not a frame's. `+06697` (an FLC ended by a key or a button) waits for the
   keys with `repne scasd`, which goes on at once unless a key is down in each group of four (quirk

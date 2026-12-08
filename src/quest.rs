@@ -43,6 +43,10 @@ const EVIL_SONG: u16 = 0x80B0;
 const MORPH_FLC: &str = "MORPH.FLC";
 const JAGAR_FLC: &str = "JAGAR.FLC";
 const PALACE_TEMPLATE: u16 = 0x5A7;
+/// The Imperial palace's door with the staff whole (`+0424F`).
+const WHOLE_TEMPLATE: u16 = 0x5DD;
+/// "The Emperor has no time.\rYou are turned away at the gate...\r" (DS:8888, `+04267`).
+const GATES_CLOSED: u32 = DS + 0x8888;
 const PALACE_MIF: u32 = 0x88C5;
 /// The ending's FLCs (DS:803D, 8046, 8050, 805D, 8067, 8070), its picture (DS:807B), its song (DS:80BD) and the text
 /// over the picture (#1401).
@@ -761,17 +765,28 @@ impl Arena {
     /// let go (`+2FE28`), the palette faded to black (`+16EF2`), `evlintro.xmi` (DS:80B0) started (`+2FA0F`), the level
     /// written away (`+0A611`); `morph.flc` (DS:884C) played once with no callback (`+231D5`: DS:A902 & FCFFh,
     /// DS:914A 0); then `jagar.flc` (DS:8090) with template 5A7h (`+1ED99`), `cinematic_song_kept` 1 so the song plays
-    /// on, DS:9288 39h; `imperial_palace_entered` after it. With nine, template 5DDh (`+04248`); else the gates
-    /// closed, DS:8888's message box (`+04267`).
+    /// on, DS:9288 39h; `imperial_palace_entered` after it. With nine, template 5DDh's text in a message box (`+04248`);
+    /// else the gates closed, DS:8888's (`+04267`).
     pub(crate) fn imperial_palace_door(&mut self, tick: &Tick) {
         match self.quest_byte(PIECES) {
             8 => {}
             9 => {
-                unported("the Imperial palace's door with the staff whole (ACD.EXE+04248: template 5DDh)");
+                // +0424F: DS:137A 5DDh, DS:101C and DS:137E 0, `+1BCAC` (AX 0): a variant, its codes, in a message box.
+                if self.clock.minute_timers.len() < 4 {
+                    self.clock.minute_timers.resize(4, 0);
+                }
+                self.clock.minute_timers[2..4].copy_from_slice(&WHOLE_TEMPLATE.to_le_bytes());
+                let variant = self.template_variant(WHOLE_TEMPLATE);
+                let codes = crate::codes::Codes { job: None, record: 0, offers: false };
+                let text = self.template_filled(tick, &variant, &codes, 0x3C);
+                let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+                self.boxed_message_over_view(tick, text, look);
                 return;
             }
             _ => {
-                unported("the Imperial palace's gates closed (ACD.EXE+04267: DS:8888's message box)");
+                // +04267: `message_box` with DS:8888's text, in the font and the colour the pass left (DS:9288).
+                let look = (crate::sheet_page::FONT, crate::interface::MARBLE, crate::CURRENT_COLOUR);
+                self.boxed_message_over_view(tick, crate::choice::text(GATES_CLOSED), look);
                 return;
             }
         }

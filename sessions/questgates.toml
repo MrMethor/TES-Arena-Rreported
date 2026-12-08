@@ -1,0 +1,49 @@
+description = "The Imperial palace's door with the staff's pieces 7, by an edit (roadmap phase 10)"
+inputs = "questgates.inputs"
+seconds = 2997.0
+
+[from]
+session = "questdagothout"
+tick = 62
+cycle = 23590236960
+
+[trace]
+hash = "4c0fb1489cca503829d33e6814fd1e88265ffdf29383a7a157389ec1e405d56c"
+run = "9260b74c2c32677034b23df40f84346ebf7e5d5b46269fb716830d80f7684d24"
+ticks = 115
+clockwork = "0.1.0"
+memory = "757d2ecbfe3d5fe14c34c69ec4cb2bc9f67cb17aaf2bec16584d1c7f539bade5"
+identity = "f0757cb1f16cc40a99835f15947e29139dca78359151708f8aeaef6cdb70c236"
+
+[[edit]]
+tick = 31
+at = "player_position"
+note = "a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"
+
+[edit.value]
+x = 7744
+y = 16192
+z = 60
+
+[[edit]]
+tick = 31
+at = "moved_position"
+note = "a scenario: before the Imperial palace's door on the north wall (60, 127), at (60, 126)"
+
+[edit.value]
+x = 7744
+y = 16192
+z = 60
+
+[[edit]]
+tick = 31
+at = "player_angle"
+note = "a scenario: facing the palace's door, +y"
+value = 0
+
+[[edit]]
+tick = 31
+at = "ACD.EXE+3C977"
+type = "u8"
+note = "a scenario: the staff's pieces (DS:0F77) 7"
+value = 7

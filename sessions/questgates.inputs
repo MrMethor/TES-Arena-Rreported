@@ -1,0 +1,17 @@
+# From questdagothout's tick 62, as questimperial: Up let go, the world map to the Imperial City, the arrival's box
+# answered; by edits before the Imperial palace's door at (60, 126) facing it (+y), the staff's pieces (DS:0F77) 7: a
+# click on the door: "The Emperor has no time. You are turned away at the gate..." (DS:8888, +04267), a click
+# answering it, then a step back. Roadmap phase 10. Clicks give x twice the game's.
+2951000:{keyup up}
+2953000:{mouse 320 107 0}
+2954000:{click 320 107}
+2958000:{mouse 360 65 0}
+2959000:{click 360 65}
+2962000:{click 206 120}
+2965000:{click 124 181}
+2980000:{keydown space}
+2980300:{keyup space}
+2987000:{mouse 320 70 0}
+2987500:{click 320 70}
+2991000:{click 320 70}
+2994000:{hold down 1500}
