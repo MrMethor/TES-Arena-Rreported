@@ -86,10 +86,7 @@ impl Arena {
         }
         item.condition = left;
         self.player.gold = self.player.gold.wrapping_add(u32::from(gold));
-        let text = format!("The magic coffer yields {gold} gold.").into_bytes();
-        self.status_own = (crate::STATUS_FORMATTED, text);
-        self.status.text = crate::STATUS_FORMATTED;
-        self.status.timer = 0x0F;
+        self.status_formatted(format!("The magic coffer yields {gold} gold.").into_bytes(), 0x0F);
     }
 
     /// `+23991`, the artifact of kind 8Fh: once a day (as the coffer's, `used_today`), the day kept and the next
@@ -223,9 +220,7 @@ impl Arena {
         let mut text = b"Your ".to_vec();
         text.extend(name);
         text.extend(b" is broken.");
-        self.status_own = (crate::STATUS_FORMATTED, text);
-        self.status.text = crate::STATUS_FORMATTED;
-        self.status.timer = 0x1E;
+        self.status_formatted(text, 0x1E);
         self.movement.input_flags &= !0x10;
         self.weapon_type();
     }

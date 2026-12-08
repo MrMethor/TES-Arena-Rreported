@@ -267,8 +267,28 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
 - The status line: `status_text` (DS:061A, near; its segment DS:061C always the data segment) and `status_timer`
   (DS:061E): `+00511` in command_keys (after the cell's message) draws it centred at (A0h, 14h) in 70h and 9Fh and
   counts it down; FFFEh (input_frame's, with `view_click_modes`' third word: DS:7F35) and FFFDh (P's) last until
-  cleared. Writers: the speed keys and F4 (10 passes), +1F4AC and +24DD1 (DS:7979, formatted: not drawn yet), +2998C
+  cleared. Writers: the speed keys and F4 (10 passes), +1F4AC and +24DD1 (DS:7979, formatted), +2998C
   (DS:7C4B, DS:7CD3: 15 passes), the load (0).
+- DS:7979 (`status_formatted`, mapped as `formatted`, 49 bytes before `bar_pointer_shown` at DS:79AA and the
+  program's texts from DS:79AB, "Locked."): the texts formatted for the status line or a message. A text and its NUL
+  go over its start, the rest as the texts before left it (the start dungeon's "You open door with a Ruby key." is
+  in most sessions' tails). Its writers (the program's `7979h` references, 2026-12-08): F2's "Your position is %d,
+  %d." (+04964, 0Fh passes; ported), "You see a %s..." (+1F4FD), the coffer (+2396F), a key's message (+24DD1:
+  "You have found %s key." with AH 1, "You open door with %s key." with AH 0, the key's name DS:342B's by (key − 1)
+  % 12; a message box with DS:12BC nonzero, else the status line for 1Eh passes: DS:12BC, shared by the loot's
+  list's kind and a tavern room's file, isn't kept, and the port takes the box), a broken item (+2AC76) and the
+  right button's naming (+28E75). An automap note copies its 60 bytes from it (`+23FB3`), so its tail is saved.
+- The right button released on a faced cell (+28355, `+28E75`; sessions `namedstore`, `namedtavern`,
+  `namedtemple`, `namedguild`, `wildinn`, `wildtemple`): in the wilderness, a wall of one texture (its word positive,
+  its bytes alike) that is special wall 3 (an inn: "%nt") or 4 (a temple: "%tem"), by DS:67FE's kinds (FF FF 02 04
+  05, FF past), named on the place's seed (the wilderness window's chunk, one more past 2000h: `+2E3A1`, `+2E7D6`;
+  the draws 17h and 17h, or 3 and 5, undone with the text's). In a town, the door looked up among the first count
+  of the taverns', the temples' and the stores' lists (`+28F72`, quirk `faced_door_past_its_list_count`; from CX 0
+  its `loop` would go through the segment, noted), named as `+1FE79`, `+1FEFE`, `+1FF66` (a store's: DS:8A52/8A54
+  its cell, its codes filled with DS:CB5E FFFFh) or "Mages Guild" for the guild's texture; 14h passes; then noted on
+  the automap (`+23FB3`: the 60 bytes into the level's entry's first half, in the first note whose x word is 0,
+  unless a note of the cell has the name, compared case aside, `+23F1E`). The naming runs in the port after the
+  walk (`Arena::faced_named`); both buttons released in one pass is noted.
 
 ## The command keys' smaller steps
 

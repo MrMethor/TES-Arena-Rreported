@@ -231,9 +231,77 @@ pub enum Exit {
 /// DS:130C: the arrival's text's file (`+27867` writes it, the command keys read it back, `+04B05`).
 pub(crate) const ARRIVAL_FILE: &str = "entercty.$$$";
 
+/// `+28F72`: the entry of a town's list whose cell is the faced one's, among the first `count` (quirk
+/// `faced_door_past_its_list_count`; fixed, every door the list holds). From a count of 0 its `loop` would go on
+/// through the list's whole segment: noted.
+fn faced_entry(list: &[[u8; 4]], count: u16, (x, y): (u8, u8)) -> Option<[u8; 4]> {
+    let count = if rrc_runtime::keeps("faced_door_past_its_list_count") {
+        if count == 0 {
+            unported("a faced door looked up in a town's list of no count: through its segment (ACD.EXE+28F72)");
+        }
+        usize::from(count)
+    } else {
+        list.len()
+    };
+    list.iter().take(count).find(|e| e[..2] == [x, y]).copied()
+}
+
 impl Arena {
     /// An exit wall's work (`wall_hit`, +0F778 on): leaving runs DS:CD4E's task with `level_number` one less (FFh) for
     /// it; a level's change isn't ported.
+    /// `+28E75`: the right button released with a cell faced (`view_faced`). In the wilderness, a wall of one texture
+    /// (its map word positive, its bytes alike) that is a special wall (DS:C917's 16, the last when none) the table
+    /// DS:67FE gives 4 or 5: "%nt" (DS:7ACF) or "%tem" (DS:7ACA) copied into DS:7979 (`+09CA0`) and filled
+    /// (`+2DA2A`). In a town, the door looked up among the taverns', then the temples', then the stores' first count
+    /// (`+28F72`; quirk `faced_door_past_its_list_count`) and named into DS:7979 (`+1FE79`, `+1FEFE`, `+1FF66`), or
+    /// a wall of the guild's texture (`special_walls[2]`) named "Mages Guild" (DS:7AD3); then noted on the automap
+    /// at its cell (`+23FB3`). Either in the status line for 14h passes.
+    pub(crate) fn faced_named(&mut self, tick: &Tick, faced: u16) {
+        let word = self.map.as_ref().and_then(|m| m.get(usize::from(faced >> 1))).copied().unwrap_or(0);
+        let [low, high] = word.to_le_bytes();
+        if self.flags.world2 & 0x200 != 0 {
+            if (word as i16) <= 0 || high != low {
+                return;
+            }
+            let walls = &self.level.special_walls;
+            let index = (0..16).find(|&i| walls.get(i) == Some(&(low & 0x3F))).unwrap_or(15);
+            let kind = program().bytes(0x3BA00 + 0x67FE + index as u32, 1)[0];
+            if kind == 0xFF || kind == 2 {
+                return;
+            }
+            let code: &[u8] = if kind == 5 { b"%tem" } else { b"%nt" };
+            self.formatted.write(code);
+            let text = self.codes_filled(tick, code, &crate::codes::Codes::default());
+            self.status_formatted(text, 0x14);
+            return;
+        }
+        if self.flags.world & 4 == 0 {
+            return;
+        }
+        let (x, y) = ((faced as u8) >> 1, (faced >> 8) as u8);
+        let lists = self.town.lists.clone();
+        let looked = |list: &[[u8; 4]], count: u16| faced_entry(list, count, (x, y));
+        let name = if let Some(e) = looked(&lists.taverns, lists.tavern_count) {
+            self.place_name(0, &e)
+        } else if let Some(e) = looked(&lists.temples, lists.temple_count) {
+            self.place_name(1, &e)
+        } else if let Some(e) = looked(&lists.stores, lists.store_count) {
+            // +1FF66: DS:8A52 and 8A54 the entry's cell, its two parts, a space between, their codes filled with no
+            // citizen (DS:CB5E FFFFh while they are).
+            self.codes_kept.seeds = (u16::from(e[0]), u16::from(e[1]));
+            let name = crate::codes::store_name(e[2], e[3]);
+            self.formatted.write(&name);
+            let codes = crate::codes::Codes { record: 0xFFFF, ..Default::default() };
+            self.codes_filled(tick, &name, &codes)
+        } else if Some(&(low & 0x3F)) == self.level.special_walls.get(2) {
+            crate::choice::text(0x3BA00 + 0x7AD3)
+        } else {
+            return;
+        };
+        self.status_formatted(name, 0x14);
+        self.automap_note(u16::from(x), u16::from(y));
+    }
+
     pub(crate) fn exit_wall(&mut self, exit: Exit, tick: &Tick) {
         match exit {
             Exit::Leave => {
@@ -1382,5 +1450,21 @@ fn copy_block(layer: &mut [u16], words: &[u16], at: u16) {
                 *cell = w;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `faced_door_past_its_list_count` both ways: a list of two doors whose count is one, the second faced: kept, it
+    /// isn't found (the next list is looked in); fixed, it is.
+    #[test]
+    fn a_faced_door_past_its_list_s_count_both_ways() {
+        let list = [[3, 4, 1, 2], [9, 8, 0, 1]];
+        assert_eq!(faced_entry(&list, 1, (3, 4)), Some([3, 4, 1, 2]));
+        assert_eq!(faced_entry(&list, 1, (9, 8)), None);
+        rrc_runtime::fix("faced_door_past_its_list_count");
+        assert_eq!(faced_entry(&list, 1, (9, 8)), Some([9, 8, 0, 1]));
     }
 }

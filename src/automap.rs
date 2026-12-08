@@ -444,6 +444,51 @@ impl Arena {
         [&memory[..], &memory[..], &memory[..0x42]].concat()
     }
 
+    /// `+23FB3`: a place's name noted on the automap at cell (`x`, `y`): the 60 bytes from DS:7979 (the 49 formatted,
+    /// `bar_pointer_shown`, which the mouse zones cleared with the mouse in the view, `+285E4`, and the program's
+    /// texts from DS:79AB) copied to DS:1044, and written into the level's entry of the AUTOMAP file (its first half
+    /// after the key: 64 notes of the cell's two words and 60 bytes) in the first note whose x word is 0, none past
+    /// 64; unless a note has the cell and the name already (`+23F1E`: the names compared to their NULs, case aside,
+    /// `+09C30`). A note's x word 0 is a free one, so a place in the column 0 would be noted again: a town's door is
+    /// never there (changes nothing).
+    pub(crate) fn automap_note(&mut self, x: u16, y: u16) {
+        use rrc_runtime::original::{program, save, saved};
+        let mut note = self.formatted.0.clone();
+        note.resize(crate::Formatted::SIZE, 0);
+        note.push(0);
+        note.extend(program().bytes(0x3BA00 + 0x79AB, 10));
+        let name = self.automap_file.name();
+        let Ok(mut bytes) = saved(&name) else {
+            unported("a note written into an AUTOMAP file that isn't there (ACD.EXE+23FC2)");
+            return;
+        };
+        let at = self.automap_file.at as usize + 4;
+        if bytes.len() < at + 0x1000 {
+            bytes.resize(at + 0x1000, 0);
+        }
+        let upper = |b: u8| if b.is_ascii_lowercase() { b - 0x20 } else { b };
+        let same = |a: &[u8], b: &[u8]| {
+            (0..).find_map(|i| {
+                let (p, q) = (upper(a.get(i).copied().unwrap_or(0)), upper(b.get(i).copied().unwrap_or(0)));
+                (p != q || p == 0).then_some(p == q)
+            }) == Some(true)
+        };
+        let word = |bytes: &[u8], i: usize| u16::from_le_bytes([bytes[i], bytes[i + 1]]);
+        let noted = (0..64).map(|i| at + i * 0x40).any(|n| {
+            word(&bytes, n) != 0 && (word(&bytes, n), word(&bytes, n + 2)) == (x, y) && same(&note, &bytes[n + 4..n + 0x40])
+        });
+        if noted {
+            return;
+        }
+        let Some(n) = (0..64).map(|i| at + i * 0x40).find(|&n| word(&bytes, n) == 0) else { return };
+        bytes[n..n + 2].copy_from_slice(&x.to_le_bytes());
+        bytes[n + 2..n + 4].copy_from_slice(&y.to_le_bytes());
+        bytes[n + 4..n + 0x40].copy_from_slice(&note);
+        if let Err(e) = save(&name, &bytes) {
+            unported(&format!("the AUTOMAP file written: {e}"));
+        }
+    }
+
     /// `+24088`, as the automap opens and before a game is saved or loaded: where the place keeps a map and its
     /// entry is kept, the seen record packed (+2425E) into the entry's second half.
     pub(crate) fn write_automap_entry(&mut self) {

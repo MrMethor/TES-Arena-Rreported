@@ -396,6 +396,7 @@ impl Walker<'_> {
         if !near(self.player.position.x, cell_x) || !near(self.player.position.y, cell_y) {
             return false;
         }
+        let lock_key = self.lock_key(cell_x as u8, cell_y as u8);
         let key_used = match self.unlock(cell_x as u8, cell_y as u8) {
             Ok(key_used) => key_used,
             Err(lock) => {
@@ -404,7 +405,8 @@ impl Walker<'_> {
             }
         };
         if key_used {
-            // ACD.EXE+24DD1: the key's message ("the lock opens") in a message box.
+            // ACD.EXE+24DD1 with AH 0: the key's message, in a message box.
+            self.formatted.write(&key_text(lock_key, false));
             message_box(self.mouse, self.movement, tick);
         }
         // ACD.EXE+28C95: it opens (the view's DS:CCC8 is its cell in the map), with its sound (+28CCF: its
@@ -517,6 +519,12 @@ impl Lock<'_> {
 }
 
 impl Walker<'_> {
+    /// The key the level's lock on the door at (`x`, `y`) takes (its third byte), 0 with none.
+    fn lock_key(&self, x: u8, y: u8) -> u8 {
+        let count = usize::from(self.level.lock_count);
+        self.level.locks.chunks_exact(3).take(count).find(|l| l[0] == x && l[1] == y).map_or(0, |l| l[2])
+    }
+
     /// ACD.EXE+28D0B: the level's lock on the door at (`x`, `y`). Err: it stays shut, the lock's number; Ok(true): a key
     /// of the player's opened it, used up (the lock is gone); Ok(false): it has none.
     fn unlock(&mut self, x: u8, y: u8) -> Result<bool, u8> {
@@ -720,6 +728,8 @@ pub struct Picking<'a> {
     pub chest: &'a mut Option<u16>,
     /// `moved_position`'s x and y (DS:C3D0, C3D4), the view's place, which the reach is measured from.
     pub moved: (u16, u16),
+    /// DS:7979, a key's message formatted into it.
+    pub formatted: &'a mut crate::Formatted,
 }
 
 impl Picking<'_> {
@@ -792,15 +802,31 @@ impl Picking<'_> {
     }
 
     /// ACD.EXE+19456 with AH 3 (ACD.EXE+248C5): key `key` in the first empty slot of `player_keys`, and its
-    /// message ("you find the ... key", ACD.EXE+24DD1) in a message box.
+    /// message (ACD.EXE+24DD1 with AH 1: "You have found %s key.") in a message box.
     fn give(&mut self, key: u8, tick: &Tick) {
         if let Some(slot) = self.player.keys.iter_mut().find(|k| **k == 0xC5) {
             *slot = key;
         }
         if key != 0 {
+            self.formatted.write(&key_text(key, true));
             message_box(self.mouse, self.movement, tick);
         }
     }
+}
+
+/// `+24DD1`'s text, formatted into DS:7979 (`+08D14`): key `key`'s name (DS:342B's, by (key − 1) % 12) in "You have
+/// found %s key." (DS:4CA5, AH nonzero, `found`) or "You open door with %s key." (DS:4CBC). Its message box follows
+/// with DS:12BC nonzero (the loot's list's kind, a tavern's room's file: its other uses), else the status line for
+/// 1Eh passes; the port, which doesn't keep DS:12BC, takes the box. A key 0 would divide out of range (`+24DDA`):
+/// its callers give none.
+pub(crate) fn key_text(key: u8, found: bool) -> Vec<u8> {
+    let name = crate::texts::nth_text(0x3BA00 + 0x342B, usize::from(key.wrapping_sub(1) % 12));
+    let format = crate::choice::text(0x3BA00 + if found { 0x4CA5 } else { 0x4CBC });
+    let at = format.windows(2).position(|w| w == b"%s").unwrap_or(format.len());
+    let mut text = format[..at].to_vec();
+    text.extend(name.as_bytes());
+    text.extend(format.get(at + 2..).unwrap_or(&[]));
+    text
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.

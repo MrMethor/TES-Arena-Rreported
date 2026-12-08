@@ -1,0 +1,5 @@
+# From wild's end (tick 162), by wildcrypt's edits at (10, 108) facing +y, and the crypt's cell, (74, 46) once the window moved, made
+# a temple's wall (special wall 4, texture 0Ch: %tem) by a scenario's edit (at tick 3: the map's segment 73DFh, its word at 2E94h): the right button released on it names
+# it in the status line (+28E75: DS:67FE's kind, "%nt" or "%tem" filled on the place's seed, +2E3A1, +2E7D6).
+683000:{mouse 320 70 0}
+684000:{rclick 320 70}

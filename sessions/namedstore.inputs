@@ -1,0 +1,6 @@
+# From exit's end (tick 31: the village Neugrad Watch), set by shop's scenario's edits at (13, 6) facing south, an
+# equipment store's door (texture 06h) at (13, 8): the right button released on it names it (+28E75: the stores'
+# list, +1FF66) in the status line and notes it on the automap (+23FB3); again, the note already there.
+633000:{mouse 320 70 0}
+634000:{rclick 320 70}
+636000:{rclick 320 70}

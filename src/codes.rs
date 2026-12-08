@@ -168,6 +168,14 @@ fn temple_name(dl: u8, dh: u8) -> Vec<u8> {
     out
 }
 
+/// A store's name (`%en`'s, `+1FF66`'s): its first part (3276:3F71's `dl`-th), a space, its second (403E's `dh`-th).
+pub(crate) fn store_name(dl: u8, dh: u8) -> Vec<u8> {
+    let mut out = nth(STORE_FIRST, usize::from(dl));
+    out.push(b' ');
+    out.extend(nth(STORE_SECOND, usize::from(dh)));
+    out
+}
+
 /// `+157F1`: the entry of a town's list whose cell is the door's (DS:0FD2, its low byte halved), among the
 /// first `count`.
 fn find_door(list: &[[u8; 4]], count: u16, door: u16) -> Option<[u8; 4]> {
@@ -694,13 +702,10 @@ impl Arena {
                     let job = job?;
                     (byte(job, 0x12), byte(job, 0x13))
                 };
-                let mut out = nth(STORE_FIRST, usize::from(dl));
-                out.push(b' ');
-                out.extend(nth(STORE_SECOND, usize::from(dh)));
-                out
+                store_name(dl, dh)
             }
             // %nt: a tavern's name (+2E36F): with DS:0AB2 0 DS:0FE0's (the artifact's contact's); in the wilderness or inside with
-            // `player_state` & 4000h drawn on a seed of the place (not ported); inside (location_kind 4) the door's
+            // `player_state` & 4000h drawn on the place's seed (`wild_name_seed`); inside (location_kind 4) the door's
             // entry in the town's taverns (`+157F1`); outside (DS:8A56 0, as `+1A9F9` sets it; 1 draws one of them)
             // with DS:0AB2 FFh the job's (+12h, +13h; +24h the location), else DS:0FE0's (not ported). Its colour and
             // its noun, on the water's by the location (DS:47E2's 3Bh ids; the Imperial province's inland).
@@ -711,8 +716,11 @@ impl Arena {
                     // +2E429: the artifact's contact's tavern (DS:0FE0, 0FE1: its entry's draws), the location's.
                     ((self.saved.engine_byte(0x0FE0), self.saved.engine_byte(0x0FE1)), self.location.id)
                 } else if self.flags.world2 & 0x200 != 0 || (inside && self.player.state & 0x4000 != 0) {
-                    unported("a tavern's name drawn on the place's seed (ACD.EXE+2E3A1)");
-                    return None;
+                    // +2E3A1: the game's seed the place's, its draws below 17h; the location FFh.
+                    self.random.seed = self.wild_name_seed();
+                    let dl = self.random.range(0, 0x17) as u8;
+                    let dh = self.random.range(0, 0x17) as u8;
+                    ((dl, dh), 0xFF)
                 } else if inside {
                     let lists = &self.town.lists;
                     let e = door_entry(lists, &lists.taverns, lists.tavern_count, self.town.door);
@@ -736,14 +744,18 @@ impl Arena {
                 out.extend(nth(if water { TAVERN_WATER } else { TAVERN_INLAND }, usize::from(dh)));
                 out
             }
-            // %tem: a temple's name: in the wilderness or inside with `player_state` & 4000h by the place; else the door's entry in the town's temples, or without it one drawn (`+06EEA` below their
+            // %tem: a temple's name: in the wilderness or inside with `player_state` & 4000h drawn on the place's seed
+            // (`wild_name_seed`); else the door's entry in the town's temples, or without it one drawn (`+06EEA` below their
             // count) on a seed: the citizen's (DS:CB5E & 7FFFh), none the minutes >> 4, or what `%ds` left
             // (DS:8A57, once).
             0x2E7AC => {
                 let inside = self.level.location_kind == 4;
                 if self.flags.world2 & 0x200 != 0 || (inside && self.player.state & 0x4000 != 0) {
-                    unported("a temple's name drawn on the place's seed (ACD.EXE+2E7AC)");
-                    return None;
+                    // +2E7D6: the game's seed the place's, its draws below 3 and 5.
+                    self.random.seed = self.wild_name_seed();
+                    let dl = self.random.range(0, 3) as u8;
+                    let dh = self.random.range(0, 5) as u8;
+                    return Some((temple_name(dl, dh), end));
                 }
                 let lists = self.town.lists.clone();
                 let (dl, dh) = match find_door(&lists.temples, lists.temple_count, self.town.door) {
@@ -883,6 +895,22 @@ impl Arena {
             }
         };
         nth(TITLES[usize::from(female)], usize::from(n))
+    }
+
+    /// `+2E3A1`, `+2E7D6`: a tavern's or a temple's name's seed in the wilderness: the grid's chunk the place is in,
+    /// the window's (DS:0608, 060A) plus one where the view (`moved_position`; in a wilderness's dungeon the view as
+    /// the wilderness was left, DS:0610/0612) is past 2000h, the y in the high word.
+    fn wild_name_seed(&self) -> u32 {
+        let (x, y) = if self.flags.world2 & 0x200 != 0 {
+            (self.moved.x, self.moved.y)
+        } else {
+            let k = |i: usize| self.wild.kept.get(i).copied().unwrap_or(0);
+            (k(2), k(3))
+        };
+        let w = |i: usize| self.wild.window.get(i).copied().unwrap_or(0);
+        let cx = w(0).wrapping_add(u16::from(x >= 0x2000));
+        let cy = w(1).wrapping_add(u16::from(y >= 0x2000));
+        u32::from(cy) << 16 | u32::from(cx)
     }
 
     /// The place's seeds: its record's +30h (DS:0A52, `half` 0) or +34h (DS:0A56, `half` 1), a dword each.

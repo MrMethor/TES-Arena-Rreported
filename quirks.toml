@@ -269,6 +269,14 @@ provenance = "agent"
 evidence = "h-32, h-47 compare"
 
 [[quirk]]
+name = "faced_door_past_its_list_count"
+at = "ACD.EXE+28F72"
+what = "+28F72 looks the faced door up among only the first count entries of the taverns', the temples' and the stores' lists (the count the blocks' MIF headers give, capped by the doors found), though each list holds every door found: a door past its list's count isn't named as its service but looked for in the next list, and past the stores' named nothing, the status line and the automap's note left out"
+fix = "Every door each list holds looked in, so the door is named as its service and noted"
+provenance = "agent"
+shown = "test places::tests::a_faced_door_past_its_list_s_count_both_ways: kept, a door past its list's count isn't found; fixed, it is"
+
+[[quirk]]
 name = "faction_codes_write_segment_3276"
 at = "ACD.EXE+2E4A7"
 what = "%o (+2E492) and %tg (+2E8BE) write a dword at [1248h] after +2EBB3 has picked the faction's name, which leaves DS on segment 3276h and SI on the name: %o's sum is of the dwords at the name's +0, +8 and +2Ah, not the job's, %tg's is 0, and both land at 3276:1248 (byte 5 of general spell 55's record, SPELLSG's) instead of DS:1248, which %qf (+2E5CF) adds to the job's +1Eh for its name's draw and nothing else writes: %qf's name is always drawn from the job's +1Eh alone"

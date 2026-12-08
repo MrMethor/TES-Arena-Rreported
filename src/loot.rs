@@ -411,14 +411,15 @@ impl Arena {
         true
     }
 
-    /// `+248C5`: key `key` in the first empty place of `player_keys` (C5h), and its message (`+24DD1`, "you find the
-    /// ... key") in a message box.
+    /// `+248C5`: key `key` in the first empty place of `player_keys` (C5h), and its message (`+24DD1` with AH 1, "You
+    /// have found %s key.") in a message box.
     fn key_found(&mut self, key: u8, tick: &Tick) {
         if let Some(slot) = self.player.keys.iter_mut().find(|k| **k == 0xC5) {
             *slot = key;
         }
         if key != 0 {
-            unported("the key found's message's text (ACD.EXE+24DD1), the presentation's");
+            // +24DD1 with AH 1 (`clicks::key_text`).
+            self.formatted.write(&crate::clicks::key_text(key, true));
             crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
         }
     }

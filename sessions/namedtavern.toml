@@ -1,0 +1,48 @@
+description = "A tavern's door in the village named by the right button, twice: the status line's name (+1FE79) and the automap's note (+28E75, +23FB3)"
+inputs = "namedtavern.inputs"
+seconds = 640.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "8f3e2655e7314c264a616deee221236606a0adcad00d80f7494b0ee16ab35bb5"
+run = "6c5c0bad9558f91e9d7efe5c5628193c95c0c1cfc58092cd8e725fc47875da64"
+ticks = 37
+clockwork = "0.1.0"
+memory = "130fef365aadfec14417e4a81e67289e206972bb41717eb42e0494c8c504a4f1"
+identity = "aed48870867549ec7a92ff865a8134be788f6136ef429720c076e6b4fbd7cdea"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the tavern's door at (50, 51)"
+
+[edit.value]
+x = 6464
+y = 6336
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the tavern's door at (50, 51)"
+
+[edit.value]
+x = 6464
+y = 6336
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the tavern's door, +y"
+value = 0

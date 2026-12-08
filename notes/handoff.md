@@ -17,14 +17,26 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **Where it stands:** `master` pushed to origin (private). 280 sessions in scope. Two hooks were added
-  (`narration_block_end`, `narration_status`), so every session's recording is stale: a census of HEAD on a copy
-  (`rrc work --run --at HEAD`) records and counts them all; its `work`, `new` and `check` lines say what it found, and
-  `rrc suspects --unlooked` looks through the new runs (`rrc check` refuses them until then). The census of the
-  commit before (5e60cf7) had found the narrated sessions (cell, vision2, questvision4 to 8, questcorinthnight)
-  playing a chunk too many or ending a frame early; `narration_status` is the fix, vision2, questvision4 and
-  questfiregem shown matching whole with it, the rest the census's to show. The register (`rrc quirk`) at 134, 51
-  of their switches not shown by a session yet. Stage 4 (Logic) of 0 to 7.
+- **Where it stands:** `master` pushed to origin (private). 290 sessions in scope. The census of e9cdca0 found all
+  280 then in scope matching whole; its one work item is a narration's EMS page past its chunks copied into the draw
+  buffer (`+2F858`, cell tick 95, questimperial tick 73: frames match, the path is noted as not ported). The last
+  commit maps a new field (`formatted`, DS:7979), so every session's recording is stale: the census of HEAD on a copy
+  (`rrc work --run --at HEAD`) records and counts them all, and `rrc suspects --unlooked` then looks through the new
+  runs. The register (`rrc quirk`) at 136, 48 of their switches not shown by a session yet. Stage 4 (Logic) of 0 to 7.
+- **Since that census** (each session compared whole and in lockstep, all matching): the ending played live; a
+  palace closed for the night (`+040DA`), a closed building's lock by Open's chance (`+04166`, quirk
+  `building_open_by_kind`) and its text; the save screen's refusal in a service (`savestore`); a crypt's creatures'
+  flats placed as it is entered (`+05160`, `wildcrypt`); and the right button's naming of a faced door (`+28E75`):
+  in towns a tavern's, temple's or store's name by its list's entry (`+28F72`, quirk
+  `faced_door_past_its_list_count`, shown by a test), the Mages Guild by texture, in the wilderness an inn's or a
+  temple's name by the window's seed; each into the status line and an AUTOMAP note (`+23FB3`, skipped when a slot
+  holds the same place and name). Sessions `namedstore`, `namedtavern`, `namedtemple`, `namedguild` (from their
+  services' exits) and `wildinn`, `wildtemple` (from `wildcrypt` by an edit of the wilderness's cell, `MEM+76C84`).
+  DS:7979 (`status_formatted`, 49 bytes) is mapped as `formatted`, written by every writer the port has (F2's
+  position, "You see a %s...", the coffer, a key's messages, an item broken, the naming); F2 ported, F3 not. A key's
+  message is boxed or put on the status line by DS:12BC; the port always boxes it (`notes/systems.md`, "U, P, C and
+  the status line"). Rrecreate D257: a scenario's edit of an allocated segment by its linear address reaches the
+  port's field there (the wilderness edit needed it).
 - **The main quest:** pieces 1 to 8 taken, the Imperial palace entered with them (`questimperial`), and the quest's
   ending ported (`+24927`, `+1F2C6`; `notes/systems.md`, "The main quest's ending"): `questpalacedown` (from
   `questimperial` tick 97: down the palace's three ways down by edits, to its fourth level) and `questfiregem` (from
@@ -45,7 +57,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   names no model; the port's 348 were rewritten `agent`.
 - **Next, in order**, each a session from the last one's end: compared whole (`--transplant 1`) and in lockstep,
   `rrc suspects`, notes, the session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
-  1. The census of the commit after 79979f2 (the status step's move): what it finds in rests and journeys.
+  1. The census of HEAD (every recording stale for the new field): its new differences, then
+     `rrc suspects --unlooked`. Then its work item, the narration's EMS page (`+2F858`).
   2. Done: `+1730C`'s boxes that leave the colour as the pass had it (`+24A68`, the loot's; `+23926`, the full
      inventory's) draw in `CURRENT_COLOUR`; `+16739` (too heavy) sets 60h itself. No session reaches the two yet.
   3. Live play (`cinematic_tick`): the ending's cinematics and its last wait now go on live (`ending_from`); the

@@ -372,6 +372,12 @@ struct Arena {
     cast_place: (u16, i16, u16),
     #[serde(default)]
     status_own: (u16, Vec<u8>),
+    /// DS:7979 (`status_formatted`): the texts formatted for the status line or a message, as the last left them.
+    #[serde(default)]
+    formatted: Formatted,
+    /// The faced cell the walker's right button named, for `faced_named` after the walk.
+    #[serde(skip)] // not fed: set and taken in the walker's pass
+    named: Option<u16>,
     /// An item a blow on the player broke, for `item_breaks` after the actors.
     #[serde(skip)] // not fed: set and taken in one pass's actors
     broken_item: Option<usize>,
@@ -2294,6 +2300,8 @@ impl Arena {
             fall_held: &mut self.fall_held,
             pending_cast: &mut self.pending_cast,
             status_own: &mut self.status_own,
+            formatted: &mut self.formatted,
+            named: &mut self.named,
             leave_task: self.town.leave_task,
             exit,
             paused,
@@ -2367,6 +2375,10 @@ impl Arena {
         drawn_map: Option<Vec<u16>>,
         drawn_floor: Option<Vec<u16>>,
     ) {
+        // What the right button named (`+28E75`), before the click's work.
+        if let Some(faced) = self.named.take() {
+            self.faced_named(tick, faced);
+        }
         // An exit wall walked into (`wall_hit`, in input_frame's movement): its work before input_frame's end.
         if let Some(exit) = exit {
             self.exit_wall(exit, tick);
@@ -3336,7 +3348,9 @@ impl Arena {
         };
         // +04957: the compass, the presentation's.
         self.drawn.push(drawn::Drawn::Compass);
-        commands.function_keys(tick);
+        if commands.function_keys(tick) {
+            self.position_told();
+        }
         // What the view's pick is acted on (ACD.EXE+1F4AC).
         let pick = self.view.pick;
         if (clicks::ENEMIES..clicks::ACTORS_END).contains(&pick) {
@@ -3370,6 +3384,7 @@ impl Arena {
                 mouse: &mut self.mouse,
                 movement: &mut self.movement,
                 moved: (self.moved.x, self.moved.y),
+                formatted: &mut self.formatted,
             }
             .act_on_pick(tick);
             // +299D5: the Oghma Infinium's level screen stops the pass there.
@@ -3790,6 +3805,52 @@ struct Scene<'a> {
 
 /// The status line's text the pass formats (`+1F4AC`, `+24DD1`: DS:7979).
 pub(crate) const STATUS_FORMATTED: u16 = 0x7979;
+
+/// DS:7979 (`status_formatted`), the 49 bytes before `bar_pointer_shown`: a text formatted for the status line or a
+/// message (`+08D14`, `+09CA0`) is written over its start with its NUL, what is past them as the texts before left
+/// it (an automap note copies them, `+23FB3`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub(crate) struct Formatted(pub Vec<u8>);
+
+impl Default for Formatted {
+    fn default() -> Self {
+        Formatted(vec![0; Formatted::SIZE])
+    }
+}
+
+impl Formatted {
+    pub const SIZE: usize = 49;
+
+    /// `text` and its NUL over the buffer's start.
+    pub fn write(&mut self, text: &[u8]) {
+        self.0.resize(Self::SIZE, 0);
+        if text.len() >= Self::SIZE {
+            unported("a text formatted past DS:7979's 49 bytes, over bar_pointer_shown and the program's texts");
+        }
+        for (at, &b) in self.0.iter_mut().zip(text.iter().chain([&0])) {
+            *at = b;
+        }
+    }
+}
+
+impl Arena {
+    /// `+04964`, F2: "Your position is %d, %d." (DS:8703) with `player_cell`'s x (its low byte halved) and y, formatted
+    /// into DS:7979, in the status line for 0Fh passes.
+    fn position_told(&mut self) {
+        let (x, y) = ((self.player.cell as u8) >> 1, self.player.cell >> 8);
+        let format = crate::choice::text(0x3BA00 + 0x8703);
+        let text = crate::status::sprintf(&format, &[crate::status::Arg::D(i16::from(x)), crate::status::Arg::D(y as i16)]);
+        self.status_formatted(text, 0x0F);
+    }
+
+    /// A text formatted into DS:7979 and shown in the status line for `timer` passes (`status_text` 7979h).
+    pub(crate) fn status_formatted(&mut self, text: Vec<u8>, timer: u16) {
+        self.formatted.write(&text);
+        self.status_own = (STATUS_FORMATTED, text);
+        self.status = Status { text: STATUS_FORMATTED, timer };
+    }
+}
 
 /// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
 const CREATURE_NAMES: u32 = 0x3E7FE;

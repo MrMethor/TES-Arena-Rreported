@@ -289,6 +289,10 @@ pub struct Walker<'a> {
     pub pending_cast: &'a mut Option<crate::missiles::PendingCast>,
     /// A status text the program doesn't hold in the data segment: its offset, and its bytes.
     pub status_own: &'a mut (u16, Vec<u8>),
+    /// DS:7979: a key's message formatted into it.
+    pub formatted: &'a mut crate::Formatted,
+    /// The faced cell the right button named (`+28E75`), for `Arena::faced_named` after the walk.
+    pub named: &'a mut Option<u16>,
     /// DS:CD4E's task, and the exit wall walked into in the pass.
     pub leave_task: u32,
     pub exit: &'a mut Option<crate::places::Exit>,
@@ -450,12 +454,13 @@ impl Walker<'_> {
         if self.movement.mouse_mover == NO_MOVER {
             self.movement.input_flags |= 0x40;
             // +28355: the right button released with a cell faced: in the wilderness or a town, what is faced is
-            // named in a message (`+28E75`).
-            if self.mouse.released[1] != 0
-                && self.view.faced as i16 > 0
-                && (self.flags.world2 & 0x200 != 0 || self.flags.world & 4 != 0)
-            {
-                unported("what is faced named by the right button (ACD.EXE+28E75)");
+            // named in the status line (`+28E75`, `Arena::faced_named`, after the walk: the rest of input_frame
+            // reads nothing it writes, and writes what it does only by a left click).
+            if self.mouse.released[1] != 0 && self.view.faced as i16 > 0 {
+                *self.named = Some(self.view.faced);
+                if self.mouse.released[0] != 0 {
+                    unported("both buttons released in one pass: the faced named before the left click (ACD.EXE+28369)");
+                }
             }
             if self.mouse.released[0] == 0 {
                 self.movement.speed = 0;

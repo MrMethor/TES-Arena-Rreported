@@ -557,7 +557,7 @@ impl Arena {
     /// An inn's name (`+1FE79`: DS2:3CB6's word by its +2, a space, then by its +3 DS2:3D5D's for a place DS:47E2
     /// lists outside the province 8, else DS2:3DF7's) or a temple's (`+1FEFE`: DS2:3E81's by its +2, then by it
     /// DS2:3EAC's, 3EE9's or 3F28's by its +3).
-    fn place_name(&self, kind: u8, e: &[u8; 4]) -> Vec<u8> {
+    pub(crate) fn place_name(&self, kind: u8, e: &[u8; 4]) -> Vec<u8> {
         let word = |at: u32, n: u8| crate::texts::nth_text(DS2 + at, usize::from(n)).into_bytes();
         let mut name = Vec::new();
         if kind == 0 {

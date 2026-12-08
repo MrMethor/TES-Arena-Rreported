@@ -1,0 +1,49 @@
+description = "In the wilderness, a temple's wall (special wall 4, texture 0Ch: %tem) named by the right button in the status line (+28E75; roadmap phase 7)"
+inputs = "wildtemple.inputs"
+seconds = 686.0
+
+[from]
+session = "wild"
+tick = 162
+cycle = 5438176851
+
+[trace]
+hash = "44db54c8f03fe72d6b8159efb9fb71c74f8e4779c038b50caaec6fb04cbabf1d"
+run = "8efb7cb8c172528c14659a1a71930d1ce01673b02e8c7fb0e1a20d1614470519"
+ticks = 36
+clockwork = "0.1.0"
+memory = "fd2a0bf14a265b18b5b937843ebd19f7e6cc8786fe9e1c4e5b6f8ba9f2c8d398"
+identity = "57451aff59faca73ae3240958371eb83fdfa628ab478120138f309d236c054aa"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the crypt's wall at (10, 110), at (10, 108)"
+
+[edit.value]
+x = 1344
+y = 13888
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the crypt's wall at (10, 110), at (10, 108)"
+
+[edit.value]
+x = 1344
+y = 13888
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the crypt (+y)"
+value = 0
+
+[[edit]]
+tick = 3
+at = "MEM+76C84"
+type = "u16"
+note = "a scenario: the crypt's wall at (74, 46), the window moved, a temple's (0C0Ch)"
+value = 3084

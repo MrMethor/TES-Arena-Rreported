@@ -133,14 +133,14 @@ impl Commands<'_> {
         Hotkey::None
     }
 
-    /// `command_keys` after `hotkeys` (ACD.EXE+0495A): F2 and F3.
-    pub fn function_keys(&mut self, tick: &Tick) {
-        if self.key_pressed(tick, actions::WHERE) {
-            unported("F2: the player's cell as a message (ACD.EXE+04964)");
-        }
+    /// `command_keys` after `hotkeys` (ACD.EXE+0495A): F2 and F3. True when F2 was pressed: the player's cell in the
+    /// status line (`Arena::position_told`).
+    pub fn function_keys(&mut self, tick: &Tick) -> bool {
+        let where_ = self.key_pressed(tick, actions::WHERE);
         if self.key_pressed(tick, actions::F3) {
             unported("F3: DS:05E4's bits 1 and 2, and a message (ACD.EXE+0499B)");
         }
+        where_
     }
 
     /// `command_keys` after the view's pick (ACD.EXE+04A28): keys it reads without `key_pressed`, held.

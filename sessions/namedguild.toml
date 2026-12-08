@@ -1,0 +1,48 @@
+description = "The mages' guild's door in the village named by the right button, twice: the status line's name (Mages Guild, DS:7AD3) and the automap's note (+28E75, +23FB3)"
+inputs = "namedguild.inputs"
+seconds = 640.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "870eaeaa9b0a4ee87394acff49c4780cfad3147059ced487283b54e4597af1a4"
+run = "48a272107d02ab72325c1d2989bcbf386a492b5619a032447e37306fe70bb053"
+ticks = 34
+clockwork = "0.1.0"
+memory = "456a8f6b56d53674118bcd12da036fdc74fbbd824b1b279b6152ef8c810da541"
+identity = "832e1464b12fbb7b3bacb231b1a518721286fc2c48e1b91686f02fb19bb34629"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the mages' guild's door at (13, 51)"
+
+[edit.value]
+x = 1728
+y = 6336
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the mages' guild's door at (13, 51)"
+
+[edit.value]
+x = 1728
+y = 6336
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the mages' guild's door, +y"
+value = 0

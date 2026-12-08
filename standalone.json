@@ -1995,6 +1995,12 @@
       "type": "u16"
     },
     {
+      "field": "formatted",
+      "offset": 275321,
+      "size": 49,
+      "type": "u8[49]"
+    },
+    {
       "field": "crime.timer",
       "offset": 270863,
       "size": 1,

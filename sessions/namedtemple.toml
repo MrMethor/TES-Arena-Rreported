@@ -1,0 +1,48 @@
+description = "A temple's door in the village named by the right button, twice: the status line's name (+1FEFE) and the automap's note (+28E75, +23FB3)"
+inputs = "namedtemple.inputs"
+seconds = 640.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "04cf42b98ee00e891b77a44f08cb0f80c4718400d51e4545987bbacb2ad01c94"
+run = "adff539d7e175b8be16e17505719dd3b097c73e50f8318bfa1683731a76247e6"
+ticks = 36
+clockwork = "0.1.0"
+memory = "0fa0a097daec14e2fa9eeb95ce9054a37394e32ea441e51d6da4778d4c7910e9"
+identity = "091500ec6d1a28e3189eedbf62376088a5157dca2f93043792b1613c9d540a11"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the temple's door at (38, 46)"
+
+[edit.value]
+x = 4928
+y = 5696
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the temple's door at (38, 46)"
+
+[edit.value]
+x = 4928
+y = 5696
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the temple's door, +y"
+value = 0

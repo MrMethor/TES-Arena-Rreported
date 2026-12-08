@@ -701,12 +701,7 @@ impl Arena {
                     crate::texts::nth_text(DS + 0x2A62, usize::from(c.class & 0x1F))
                 }
             });
-        self.status_own = (
-            crate::STATUS_FORMATTED,
-            format!("You see a {name}...").into_bytes(),
-        );
-        self.status.text = crate::STATUS_FORMATTED;
-        self.status.timer = 0x0F;
+        self.status_formatted(format!("You see a {name}...").into_bytes(), 0x0F);
         let a = &self.actors[actor];
         if crate::combat::distance(x.wrapping_sub(px), y.wrapping_sub(py)) <= 0xE6
             && a.flags & 0x4000 == 0
