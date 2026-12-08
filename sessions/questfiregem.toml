@@ -1,0 +1,42 @@
+description = "The fire gem picked in the Imperial palace with the eight pieces: the quest's ending (roadmap phase 10)"
+inputs = "questfiregem.inputs"
+seconds = 3175.0
+
+[from]
+session = "questpalacedown"
+tick = 100
+cycle = 24430431485
+
+[trace]
+hash = "78d1083b6171661b306b83acd4d7c0f89796f6533e952ce46ce549f431628af5"
+run = "477d2739c40e33dca61fef7d1ec8c070ff9f66a36067e0cfa30597a371e384f3"
+ticks = 55
+clockwork = "0.1.0"
+memory = "1c05931972e6918ead6585a5ab227986a6c6146a1f6719222da3850f420fb51a"
+identity = "06072203f78fe8902b6e45bf05e4f2c909416e334c30334dd531730eeb1c55c2"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: in the fire gem's room at (20, 23), the gem at (20, 24)"
+
+[edit.value]
+x = 2624
+y = 3008
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: in the fire gem's room at (20, 23), the gem at (20, 24)"
+
+[edit.value]
+x = 2624
+y = 3008
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the gem (+y)"
+value = 0

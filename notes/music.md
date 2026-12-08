@@ -89,6 +89,11 @@ synthesizer behind `xmidi`'s MIDI messages.
   between ticks (Rrecreate D180): **cell's 298 are among the original's 914, in order**. Played live, it is a wait
   of its own (`cinematic`), a frame each 3 of the timer's ticks (its speed, 171 ms, over 55), the narration's chunk
   "still playing" the platform's digitized sound; a key or a button down ends it, as in the original.
+- 2026-12-08: a cinematic's frames in a comparison follow the driver's own answers: the callback's status of the
+  chunk (`+230D1`, compared with 2 at `+230D9`: hook `narration_status`), one a frame with the digital driver and no
+  button down. Before, a frame's end was guessed from the dispatcher's calls (a 7Bh after its 7Ch): a frame whose
+  chunk ended and started none (the callback's end, an even count's page left under three lines) left no 7Bh, and the
+  guesses for it went one frame early or late (vision2's and the quest's visions' last chunk, the ending's).
 - 2026-11-16: the new game's story (`src/story.rs`, +01323): `scroll.flc` once, then `intro01.img` to `intro09.img`
   held 350 retraces each, cut short by a button or a key, Esc ending it; in a comparison it follows the original's
   reads one by one (the person's Esc in cell at the 561st poll of the key queue, `intro02.img`'s wait). Its 52

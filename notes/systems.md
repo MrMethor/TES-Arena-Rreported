@@ -1522,6 +1522,26 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   button ending the morph, the cinematic to its end) matches whole, lockstep too. Its narration's chunks are split by
   the driver at the 64 KB page (the sample's buffer at 4C690h): Clockwork logs a block that goes on with the bytes
   after the last as the same sound (Rrecreate D254); before it, two of the six were counted twice.
+- The main quest's ending (`+1F2C6`, `quest.rs`: `quest_ending`), at the eighth piece taken in the Imperial palace
+  (`quest_item_picked`: the pieces 9, `world_flags` | 80h, the location kind 0): the screen kept, `evlintro.xmi`,
+  the level written away (`+0A611`: the palette it comes back to, DS:A39E, the black after the fade:
+  `Drawn::LevelKept`), `walk.flc` and `aflc2.flc` once over a cleared buffer, then three narrated cinematics
+  (`ending_cinematic`), each after `+1ED9D`'s keep (`+06E38`, `+0A69E` writing the draw buffer to a file) and fade
+  (`+16EF2`, the buffer cleared): `nujagdth.flc` (57Ch, colour 64h, once through: `Cinematic::loops` false, its
+  callback's end draws the text instead of ending it, a button ends it), `staff.flc` and `king.flc`, `nuking.flc`
+  with 57Dh and 57Fh (99h, going round). Their song `wingame.xmi` is never heard (quirk `ending_win_song_kept_out`).
+  The narration plays from the draw buffer's own memory: `+2F75A` frees the buffer's blocks and allocates 0FFDCh
+  bytes there (the game's heap, `+051E2`: the free block's header copied past the block's end, its FFE0h, row 142's
+  columns 48 to 63 of the view: hook `narration_block_end`), and `+2F82C` copies each chunk's EMS page over it, the
+  view's buffer at its 4E30h: the chunk's file, past its end what the page held, a longer chunk read there before or
+  the level's texture page (pages 0 to 3 are the textures' first four, `textures::pages`: their light tables at
+  F000h, then the dark colour). The third cinematic's `+0A69E` writes that buffer away, and `+0A6B5` at the end reads
+  it back: the screen after the ending is the second narration's chunk, the light tables and the heap's header,
+  not the level (a drawing slip that changes nothing the game does: the next pass draws the view). The
+  ending's last screen: `house.img` and 579h's text, a key or a click waited for; then the level's palette faded back
+  (`Drawn::LevelPaletteBack`). The sounds the pass started before the ending (the piece's fanfare) come before the
+  narration's chunks. Session `questfiregem` (from `questpalacedown` tick 100: the fire gem picked in the palace, the
+  ending to its last screen and the level back) matches whole, fields, frames, pictures between ticks, sound and files.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

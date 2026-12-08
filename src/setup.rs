@@ -102,8 +102,8 @@ impl Arena {
 }
 
 impl Arena {
-    /// `+19FBE`: the level's creatures' class, from the first record's race (2Ah, a class of its own: `+1A814`, not
-    /// ported, then as 18h) and flags: the level's ambient sound (a monster's, by race, DS:2BF2; none else) and
+    /// `+19FBE`: the level's creatures' class, from the first record's race (2Ah, the final boss: `+1A814` on it, then
+    /// as 18h) and flags: the level's ambient sound (a monster's, by race, DS:2BF2; none else) and
     /// DS:0FF3 (by race, DS:2C0A); no enemies in use; then `+1A452` and `+25CA0`: by the record of the first enemy
     /// actor not gone (`+25E10`; the first record with none), a monsters' level (its flags 1000h) marks the eight
     /// enemies' actors as monsters' (flags 8000h; its kind's name copied into the text buffer, DS:0FFF 1, its
@@ -116,7 +116,10 @@ impl Arena {
         };
         let (flags, mut race) = (first.flags, u32::from(first.race));
         if race == 0x2A {
-            unported("the creatures' class of race 2Ah (ACD.EXE+1A814)");
+            // +19FE0: `+1A814` on the first record (DI 0).
+            if let Some(first) = self.creatures.as_mut().and_then(|c| c.first_mut()) {
+                crate::wake::boss_made(&mut self.spells.timers, first, 0);
+            }
             race = 0x18;
         }
         let at = race.wrapping_sub(1);

@@ -11,22 +11,18 @@ use crate::{Arena, Stage, unported};
 /// The story's cinematic's FLC (DS:8085, `vision.flc`).
 const CINEMATIC_FLC_NAME: &str = "VISION.FLC";
 
-/// A cinematic's frames as the run played them, from `start` in the pass's runs (where the pass is), to the song's
-/// fade after it (B1h): each frame's poll of the digital driver (7Ch), and whether a chunk was started after it
-/// (7Bh: the chunk had ended).
-fn polls(tick: &rrc_runtime::Tick, start: usize) -> Vec<bool> {
-    let mut polls: Vec<bool> = Vec::new();
-    for (name, call) in tick.inputs.runs().iter().skip(start) {
+/// Where a cinematic's polls of the digital driver (7Ch) are in the pass's runs, from `start` (where the pass is) to
+/// the song's fade after it (B1h): its frames' (with the narration, the callback's, `+230D1`) and the ask after the
+/// loop (`+2F89E`'s `+23BAC`). The cinematics played one after another with no song between (the main quest's
+/// ending's) are all there: each takes its own (`cinematic_of`).
+fn polls(tick: &rrc_runtime::Tick, start: usize) -> Vec<usize> {
+    let mut polls = Vec::new();
+    for (i, (name, call)) in tick.inputs.runs().iter().enumerate().skip(start) {
         if name != "music_call" {
             continue;
         }
         match call.get("ax") as u16 {
-            crate::music::VOC_PB_STAT => polls.push(false),
-            crate::music::P_VOC_FILE => {
-                if let Some(last) = polls.last_mut() {
-                    *last = true;
-                }
-            }
+            crate::music::VOC_PB_STAT => polls.push(i),
             crate::music::SET_REL_VOL => break,
             _ => {}
         }
@@ -120,11 +116,23 @@ impl Arena {
         // +23040: the FLC with its callback, frame by frame as the run went (the driver's polls, the chunks after).
         let text = crate::cinematic::text(&text, &self.player_name());
         let mut cinematic = crate::cinematic::Cinematic::start(flc, &text, key, &mut self.narrated);
+        // +2F75A's allocation of the narration's block: the heap's header it writes past the block's end.
+        if cinematic.narration.is_some() {
+            cinematic.block_end = tick.inputs.next_call("narration_block_end").map(|c| c.memory().to_vec());
+            if cinematic.block_end.is_none() {
+                unported("a narration's block allocated without the memory its end was left with (ACD.EXE+2F823)");
+            }
+        }
         // DS:9288: the taunt's F5h (`+1F28C`), the Imperial palace's 39h (`+041DA`).
         match after {
             crate::cinematic::After::Taunt { .. } => cinematic.colour = 0xF5,
             crate::cinematic::After::Palace { .. } => {
                 cinematic.colour = 0x39;
+                cinematic.in_order = true;
+            }
+            crate::cinematic::After::Ending { colour, loops } => {
+                cinematic.colour = colour;
+                cinematic.loops = loops;
                 cinematic.in_order = true;
             }
             _ => {}
@@ -134,16 +142,14 @@ impl Arena {
             self.live_cinematic = Some(crate::cinematic::Live { cinematic, playing, after });
             return false;
         }
-        let mut polls = polls(tick, self.music_driver.position(tick.inputs.runs()));
-        if cinematic.narration.is_some() {
-            // +2F89E after the loop: the narration's sample asked once more (+23BAC), not a frame's. The loop's last
-            // frame was the one the callback ended on: its chunk no longer played (a key or a button ends it before).
-            polls.pop();
-            if let Some(last) = polls.last_mut() {
-                *last = true;
-            }
+        // The frames whose callback asked the driver whether the chunk still plays (with the digital driver, DS:8F62,
+        // and no button down): each asks once, its answer the run's (hook `narration_status`).
+        let mut polled = 0;
+        if !self.digital_loaded {
+            unported("a cinematic played without the digital driver (ACD.EXE+230BB: its text drawn till a key or a button)");
+            cinematic.ended = true;
         }
-        for ended in polls {
+        while !cinematic.ended {
             // Each frame as `cinematic_tick` plays it live: a key in the queue ends it (+065CD, +06697: the queue
             // emptied); else update_mouse (+065E0), whose buttons the callback tests. A frame's read of the mouse is
             // the original's (a click ends it; Rrecreate D198's play: the reads after it lined up only so).
@@ -154,11 +160,30 @@ impl Arena {
                 break;
             }
             self.mouse.update(&mut self.movement.buttons, tick);
-            let held = self.movement.buttons & 3 != 0;
-            cinematic.frame(ended, held, &mut self.narrated);
-            if cinematic.ended {
+            // +065F0: without DS:A902 200h any button ends it before the callback.
+            if !cinematic.loops && self.movement.buttons != 0 {
+                crate::story::flc_ended(tick);
+                cinematic.ended = true;
                 break;
             }
+            let held = self.movement.buttons & 3 != 0;
+            let mut ended = false;
+            if !held {
+                let Some(status) = tick.inputs.next_call("narration_status") else {
+                    unported("a cinematic's frame past the driver's answers the run gave (ACD.EXE+230D9)");
+                    break;
+                };
+                polled += 1;
+                ended = status.get("ax") as u16 != 2;
+            }
+            cinematic.frame(ended, held, &mut self.narrated);
+        }
+        // The driver past what the cinematic made (its frames' polls and the ask after them), so what plays next
+        // reads its own.
+        if cinematic.narration.is_some()
+            && let Some(&ask) = polls(tick, self.music_driver.position(tick.inputs.runs())).get(polled)
+        {
+            self.music_driver.passed(tick.inputs.runs(), ask);
         }
         // +0654A sets `timer_count` 0 as the FLC starts and after each frame's wait: the program's own write (Rrecreate
         // D97), which the reads after the cinematic see with what the timer counted since.
@@ -206,6 +231,9 @@ impl Arena {
                 crate::cinematic::After::Palace { playing } => {
                     self.imperial_palace_entered(playing);
                     unported("the pass's rest after the Imperial palace's cinematic played live (ACD.EXE+041E4 on)");
+                }
+                crate::cinematic::After::Ending { .. } => {
+                    unported("the main quest's ending's rest after a cinematic played live (ACD.EXE+1F2C6)");
                 }
                 crate::cinematic::After::Taunt { kind, level } => {
                     self.taunt_ended();

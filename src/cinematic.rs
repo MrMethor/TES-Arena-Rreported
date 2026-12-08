@@ -32,6 +32,9 @@ pub struct Shown {
     pub decoded: Vec<u16>,
     pub palette: bool,
     pub draw: Draw,
+    /// The narration's chunk the callback started (`+2F82C`), whose page is copied into the draw buffer's memory.
+    #[serde(default)]
+    pub chunk: Option<String>,
 }
 
 /// A cinematic played live: where it is, and the song that played before it (`song_playing`).
@@ -56,6 +59,9 @@ pub enum After {
     Taunt { kind: u16, level: u16 },
     /// The Imperial palace entered with the staff's eight pieces (`+0419B`): the song that played before it.
     Palace { playing: u16 },
+    /// One of the main quest's ending's cinematics (`+1F2C6`): DS:9288 as it begins, whether it goes round (DS:A902
+    /// 200h); its rest not played live.
+    Ending { colour: u8, loops: bool },
 }
 
 /// A cinematic playing: its FLC and text, the loop's and the callback's state, its narration, and the frames the
@@ -84,10 +90,26 @@ pub struct Cinematic {
     /// palace's, `+0419B`); else the vision's and the taunt's way, before the pass's own drawing.
     #[serde(default)]
     pub in_order: bool,
+    /// DS:A902 & 200h as it played: the loop goes round from its second frame (`+0667F`) and the callback ends it
+    /// (`+2317B`); without (the ending's first, `+1F2F6`), it ends past its last frame, a button ends it before the
+    /// callback (`+065F0`), and the callback draws the text where it would have ended it.
+    #[serde(default = "rounds")]
+    pub loops: bool,
+    /// The narration's first chunk, started as it set up (`+23040`'s `+2F82C`).
+    #[serde(default)]
+    pub first_chunk: Option<String>,
+    /// The 16 bytes at the narration's block's FFE0h as `+2F75A`'s allocation left them (hook `narration_block_end`):
+    /// the heap's header of the free block after it, over the draw buffer's row 142.
+    #[serde(default)]
+    pub block_end: Option<Vec<u8>>,
 }
 
 fn story_colour() -> u8 {
     0x2F
+}
+
+fn rounds() -> bool {
+    true
 }
 
 impl Cinematic {
@@ -100,8 +122,11 @@ impl Cinematic {
         let speed = word(16) | word(18) << 16;
         let delay = (speed.max(0x37) / 0x37) as u16;
         let mut narration = Narration::start(key);
-        if let Some(n) = narration.as_mut() {
-            n.next(started);
+        let mut first_chunk = None;
+        if let Some(n) = narration.as_mut()
+            && n.next(started)
+        {
+            first_chunk = started.last().map(|s| s.name.clone());
         }
         let text = text.split(|&b| b == 0).next().unwrap_or(&[]);
         let lines = text.split(|&b| b == b'\r' || b == b'\n').map(<[u8]>::to_vec).collect::<Vec<_>>();
@@ -120,6 +145,9 @@ impl Cinematic {
             shown: Vec::new(),
             colour: story_colour(),
             in_order: false,
+            loops: true,
+            first_chunk,
+            block_end: None,
         }
     }
 
@@ -135,17 +163,21 @@ impl Cinematic {
         }
         decoded.push(self.next);
         self.next += 1;
-        // A button down: +2317B, DS:A902 200h: the cinematic ends, the frame shown as it was decoded.
+        // A button down: +2317B (with DS:A902 200h the cinematic ends, the frame shown as it was decoded).
+        let before = started.len();
         let draw = if held {
-            self.ended = true;
-            Draw::Nothing
+            self.callback_end()
         } else {
             self.callback(ended, started)
         };
-        self.shown.push(Shown { decoded, palette: self.round_first, draw });
+        let chunk = started.get(before..).and_then(|s| s.last()).map(|s| s.name.clone());
+        self.shown.push(Shown { decoded, palette: self.round_first, draw, chunk });
         self.round_first = false;
         self.round_left = self.round_left.saturating_sub(1);
-        if self.round_left == 0 {
+        if self.round_left == 0 && !self.loops {
+            // +0667F: without 200h, the loop's end.
+            self.ended = true;
+        } else if self.round_left == 0 {
             // +0667F: a new game's cinematic (DS:A902 200h) goes round again.
             self.round_left = self.frames;
             self.round_first = true;
@@ -161,8 +193,7 @@ impl Cinematic {
             return self.text();
         }
         let Some(narration) = self.narration.as_mut() else {
-            self.ended = true;
-            return Draw::Nothing;
+            return self.callback_end();
         };
         if narration.odd() {
             if narration.next(started) {
@@ -174,6 +205,14 @@ impl Cinematic {
             self.left -= 3;
             narration.next(started);
             return Draw::Cleared;
+        }
+        self.callback_end()
+    }
+
+    /// `+2317B`: with DS:A902 200h the cinematic ends (100h); without, the text is drawn (`+230E5`).
+    fn callback_end(&mut self) -> Draw {
+        if !self.loops {
+            return self.text();
         }
         self.ended = true;
         Draw::Nothing

@@ -111,6 +111,10 @@ pub enum Drawn {
     KeepScreen,
     ScreenBack,
     PaletteBack,
+    /// The level written away (`+0A611`): the screen kept (`+0A69E`), the palette into DS:A39E (`+06E3C`), apart from
+    /// `KeepScreen`'s; and the palette faded back to that one (`+0A6B5`'s `+05E3E`).
+    LevelKept,
+    LevelPaletteBack,
     /// Lines (`+07338`, each from where the last ended) in a colour.
     Lines {
         colour: u8,

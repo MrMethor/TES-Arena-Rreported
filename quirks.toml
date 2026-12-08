@@ -48,6 +48,13 @@ shown = "cell tick 750: the files (AUTOMAP.64)"
 provenance = "agent"
 
 [[quirk]]
+name = "boss_effects_first_enemy"
+at = "ACD.EXE+1A819"
+what = "+1A814 puts the final boss's effect timers (FFFFh, 19h, FFFFh, 32h at +2Ch..+33h) in the first enemy's 40h bytes of spell_timers ([1020h] + 40h) whichever record +1A62E rolls the boss in (its ES:DI, where its spells go): a boss made in another record leaves its effects on the first enemy"
+fix = "the boss's own enemy's bytes ([1020h] + 40h × (its record + 1))"
+provenance = "agent"
+
+[[quirk]]
 name = "burn_numbers_left_over"
 at = "ACD.EXE+2CF37"
 what = "BX popped and CX left by +2A93F: a burn's period is the element and it lasts FFFFh minutes"
@@ -233,6 +240,13 @@ at = "ACD.EXE+16733"
 what = "+166D9 scales the load's share of the band past the limit, (the part past it x 256) / (the limit / 2), up to about 170, by 256 / 100 (+17474) and keeps the low byte in encumbrance (DS:05BD): past a share of 99 the value passes 255 and wraps, so a load heavier by more than about a fifth of the limit walks as if lighter"
 fix = "the encumbrance held at 255 once the scaled share passes it"
 shown = "heavier tick 14: player.record.encumbrance"
+provenance = "agent"
+
+[[quirk]]
+name = "ending_win_song_kept_out"
+at = "ACD.EXE+1F2F1"
+what = "+1F2C6, the main quest's ending, sets cinematic_song_kept (DS:803C) 1 before each of its three cinematics, each given wingame.xmi (DS:80BD, which nothing else names) as its song: +1ED9D starts none, so evlintro.xmi, started for the ending, plays through it and the victory song is never heard"
+fix = "the ending's first cinematic starts wingame.xmi (the music let go, the song started, as +1EE04 does with the flag 0), which the others keep"
 provenance = "agent"
 
 [[quirk]]

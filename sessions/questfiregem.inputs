@@ -1,0 +1,6 @@
+# From questpalacedown's end (the Imperial palace's fourth level, imppal4.inf, near its way up at (48, 18)), by edits
+# in the fire gem's room at (20, 23) facing the gem (+y): the gem (*ITEM 13, firegem.dfa, MAP1 802Fh at (20, 24))
+# clicked with the weapon away: `+248E6` with the pieces 8, `+24927`: the ending (`+1F2C6`: walk.flc, aflc2.flc,
+# nujagdth.flc, staff.flc, king.flc, nuking.flc twice, house.img and its text, which a click answers). Roadmap phase 10.
+3058000:{click 320 110}
+3165000:{click 320 100}

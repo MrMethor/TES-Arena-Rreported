@@ -36,9 +36,7 @@ const START_SEQ: u16 = 0xAA;
 const STOP_SEQ: u16 = 0xAB;
 const SEQ_STAT: u16 = 0xAE;
 pub const SET_REL_VOL: u16 = 0xB1;
-/// The digitized sound's, through the same dispatcher: a VOC file played (AIL_P_VOC_FILE), its status asked
-/// (AIL_VOC_PB_STAT).
-pub const P_VOC_FILE: u16 = 0x7B;
+/// The digitized sound's, through the same dispatcher: its status asked (AIL_VOC_PB_STAT).
 pub const VOC_PB_STAT: u16 = 0x7C;
 const SET_CON_VAL: u16 = 0xB7;
 
@@ -117,6 +115,19 @@ impl Driver {
     /// The pass ends: the services after the game's last call.
     pub fn finish(&mut self) {
         while let Some(run) = self.runs.pop_front() {
+            self.made += 1;
+            if run == Run::Service {
+                self.serve();
+            }
+        }
+    }
+
+    /// The pass's runs to `at` (an index in `runs`, every hook's) made: the services among them served, the calls the
+    /// port made elsewhere (a cinematic's polls of the digitized sound) passed over.
+    pub fn passed(&mut self, runs: &[(String, Call)], at: usize) {
+        let from = self.position(runs);
+        let count = runs.iter().take(at + 1).skip(from).filter(|(name, _)| name == SERVICE || name == CALL).count();
+        for run in self.runs.drain(..count.min(self.runs.len())).collect::<Vec<_>>() {
             self.made += 1;
             if run == Run::Service {
                 self.serve();

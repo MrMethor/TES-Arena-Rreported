@@ -221,6 +221,14 @@ provenance = "agent"
 evidence = "play_sound (+23BCA) asks the driver's status of the sound's sample (call +10D22 at +23C27) and plays nothing when it is 2 (+23C2C on)"
 
 [[hook]]
+name = "narration_status"
+at = "ACD.EXE+230D9"
+part = "the digital sound driver (SBPDIG.ADV): whether the narration's chunk still plays"
+registers = ["ax"]
+provenance = "agent"
+evidence = "a cinematic's callback (+230AC), with the narration there (DS:8F62) and no button down, asks the driver's status of the chunk's handle (DS:EB91, call +10D22 at +230D1) and draws the text while it is 2 (+230D9: cmp ax,2), else turns to the chunk's end (+23139)"
+
+[[hook]]
 name = "music_service"
 at = "ACD.EXE+105E6"
 part = "the music driver's timer: AIL 2's RTC interrupt (+1055C) calls it every 8333 us"
@@ -261,6 +269,16 @@ provenance = "agent"
 evidence = "+0A561 allocates the ceiling's table (+051EC: 320h bytes, DX:AX the block) after the floor's; +0DB78 builds its rows, the rest keep what the heap held"
 note = "the ceiling's table block as allocated (+0A561), its rows a build doesn't write"
 memory = "dx:ax:320"
+
+[[hook]]
+name = "narration_block_end"
+at = "ACD.EXE+2F823"
+part = "the game's heap (+051E2), whose free block's header the narration's allocation writes past its block, over the draw buffer, which the port doesn't model"
+registers = []
+provenance = "agent"
+evidence = "+2F75A frees the draw buffer's blocks (+06C32) and allocates 0FFDCh bytes (+051E2: DX:AX the block, 4C69:0000); +051F2 splits the free block, its header copied 10h bytes past the block's end (+05253, the block's FFE0h) with +6 the block's header and +8 the rest; questfiregem tick 18: 00 00 ED 60 00 00 68 4C 85 04 00 48 11 04 02 0B, row 142's columns 48 to 63 of the screen the quest's ending gives back"
+note = "the 16 bytes at the narration's block's FFE0h as its allocation left them"
+memory = "dx:FFE0:10"
 
 [[hook]]
 name = "fog_far_table"

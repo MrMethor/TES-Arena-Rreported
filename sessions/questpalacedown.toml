@@ -1,0 +1,94 @@
+description = "Down the Imperial palace's three ways down by edits, to its fourth level (roadmap phase 10)"
+inputs = "questpalacedown.inputs"
+seconds = 3054.0
+
+[from]
+session = "questimperial"
+tick = 97
+cycle = 24254230852
+
+[trace]
+hash = "f3ca70b6d9b9a957d17de957663bb1053b2ae8470480a22fec16830c972c47a9"
+run = "688488ab4f656b381b84defaf01582113eb522af0589e633e9f229a9b28325a1"
+ticks = 100
+clockwork = "0.1.0"
+memory = "368d60562fe9a82a511728ed7f13bc9e57b9804688754d50f1965198abec8b29"
+identity = "377b0be784f3e91fa180379ba6634545921b263393da0f8623a4266103318d03"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the first level's way down (39, 23), at (39, 24)"
+
+[edit.value]
+x = 5056
+y = 3136
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the first level's way down (39, 23), at (39, 24)"
+
+[edit.value]
+x = 5056
+y = 3136
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the way down (-y)"
+value = 256
+
+[[edit]]
+tick = 26
+at = "player_position"
+note = "a scenario: before the second level's way down (30, 20), at (29, 20)"
+
+[edit.value]
+x = 3776
+y = 2624
+z = 60
+
+[[edit]]
+tick = 26
+at = "moved_position"
+note = "a scenario: before the second level's way down (30, 20), at (29, 20)"
+
+[edit.value]
+x = 3776
+y = 2624
+z = 60
+
+[[edit]]
+tick = 26
+at = "player_angle"
+note = "a scenario: facing the way down (+x)"
+value = 128
+
+[[edit]]
+tick = 56
+at = "player_position"
+note = "a scenario: before the third level's way down (48, 18), at (47, 18)"
+
+[edit.value]
+x = 6080
+y = 2368
+z = 60
+
+[[edit]]
+tick = 56
+at = "moved_position"
+note = "a scenario: before the third level's way down (48, 18), at (47, 18)"
+
+[edit.value]
+x = 6080
+y = 2368
+z = 60
+
+[[edit]]
+tick = 56
+at = "player_angle"
+note = "a scenario: facing the way down (+x)"
+value = 128

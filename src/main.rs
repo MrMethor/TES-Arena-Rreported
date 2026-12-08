@@ -139,6 +139,9 @@ struct Arena {
     /// A cinematic played live, frame by frame at the ticks of its own wait (`cinematic`).
     #[serde(default)]
     live_cinematic: Option<cinematic::Live>,
+    /// The shows and cinematics a pass played in turn (the main quest's ending): the presentation's to draw.
+    #[serde(default)]
+    pass_shows: Vec<story::PassShow>,
     /// The 15 NPCs and 8 enemies (`actors`).
     actors: Vec<Actor>,
     /// `hit_effects`: a hit's blood, one per actor.
@@ -1716,6 +1719,7 @@ impl Arena {
             minutes: self.clock.minutes,
             rest_room: &mut self.resting.room,
             taunted: &mut self.encounter_taunted,
+            spell_timers: &mut self.spells.timers,
             }
             .flat_drawn(x, y, number, cell);
             if let Some((a, b)) = blend {
@@ -1998,6 +2002,7 @@ impl Arena {
         self.level.tables.drawn_allocated = None;
         self.cinematic = None;
         self.story = None;
+        self.pass_shows.clear();
         if tick.sync == "cinematic" {
             self.cinematic_tick(tick);
             return;
@@ -3738,6 +3743,7 @@ struct Scene<'a> {
     /// after the pass (its steps at ticks of their own).
     cinematic: Option<&'a cinematic::Cinematic>,
     story: Option<&'a story::Story>,
+    pass_shows: &'a [story::PassShow],
     live_show: bool,
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
@@ -4124,6 +4130,7 @@ impl rrc_runtime::present::Shows for Arena {
             narrated: &self.narrated,
             cinematic: self.cinematic.as_ref(),
             story: self.story.as_ref(),
+            pass_shows: &self.pass_shows,
             live_show: self.live_story.is_some(),
             digital_checked: self.digital_checked,
             music_detected: self.music_driver.loaded(),
@@ -4373,8 +4380,15 @@ struct Screen {
     /// The fonts by their names' places; the buffer a list box kept whole, and its list's and bar's regions.
     fonts: std::collections::BTreeMap<u32, interface::Font>,
     whole: Vec<u8>,
-    /// The screen and the palette a screen kept (`Drawn::KeepScreen`).
+    /// The screen and the palette a screen kept (`Drawn::KeepScreen`), and the palette the level kept as it was
+    /// written away (`Drawn::LevelKept`).
     screen_kept: Option<(Vec<u8>, Vec<u8>)>,
+    level_palette: Option<Vec<u8>>,
+    /// EMS pages 0 to 3 as narrations read their chunks into them (`+2F98F`, each at the page's start): the level
+    /// they were read in (its INF), each page's chunks in the order read by the narrations before the last shown, and
+    /// that one (`Screen::narration_copied`).
+    narration_read: (Vec<u8>, [Vec<String>; 4]),
+    narration_last: Option<narration::Narration>,
     /// The buffer written to MENU.$$$ (`Drawn::MenuKept`).
     menu_kept: Vec<u8>,
     /// A spell's page's name's place (`Drawn::NameKept`).
@@ -4599,6 +4613,40 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             && self.in_world
             && scene.cinematic.is_some_and(|c| !c.in_order);
         let show_at = |drawn: &[drawn::Drawn]| drawn.iter().position(|d| matches!(d, drawn::Drawn::Show));
+        if !scene.pass_shows.is_empty() {
+            // Shows and cinematics in turn from the command keys after the compass (the main quest's ending, from a
+            // pick): the pass as it drew to them, its view and its compass into the buffer, never copied (the screen
+            // keeps the pass before's picture); then each at its own `Show`, what the pass drew before each first, the
+            // screen as each left it; the rest of what the pass drew after them; then the pass's end over the buffer
+            // they left: the faces, the pointer and the view's copy (+0A7B4).
+            let first = show_at(scene.drawn).unwrap_or(scene.drawn.len());
+            let compass = scene.drawn[..first].iter().position(|d| matches!(d, drawn::Drawn::Compass));
+            let view_end = compass.map_or(0, |at| at + 1);
+            let mut before = scene.clone();
+            before.drawn = &scene.drawn[..view_end];
+            before.pass_shows = &[];
+            let mut unshown = frame.clone();
+            let shown = self.pending.len();
+            self.draw_pass(pass, &before, &mut unshown);
+            self.pending.truncate(shown);
+            let mut drawn = &scene.drawn[view_end..];
+            for show in scene.pass_shows {
+                let Some(at) = show_at(drawn) else { break };
+                self.records(&drawn[..at], frame);
+                drawn = &drawn[at + 1..];
+                match show {
+                    story::PassShow::Story(story) => {
+                        let mut shown = std::mem::take(&mut self.pending);
+                        self.story_shown(story, &mut shown, frame);
+                        self.pending = shown;
+                    }
+                    story::PassShow::Cinematic(c) => self.cinematic_shown(c, scene.level.inf_key(), frame),
+                }
+            }
+            self.records(drawn, frame);
+            self.after_hotkeys(scene, frame, false);
+            return;
+        }
         if !self.shown_in_pass
             && let Some(at) = show_at(scene.drawn)
         {
@@ -5456,16 +5504,77 @@ impl Screen {
     }
 }
 
+/// `+2F82C`: a narration's chunk, as it starts, copied from its EMS page (the VOC file read whole, `+07428`) to the
+/// sample's memory (DS:EB8B's segment from 0, FFDCh bytes), which holds the draw buffer from 4E30h: the buffer's
+/// pixels are the file's from 4E30h. Past the file's end the page holds what the game had there (its EMS, which the
+/// port doesn't keep).
+/// `+2F82C`: a chunk's EMS page, 0FFDCh bytes, copied over the draw buffer's segment ([EB8B]:0, the view's buffer
+/// at 4E30h in it). Past the chunk's file the page holds what was there before: a longer chunk read into it
+/// earlier (by this narration, or one before it in the level), else the level's texture page (`textures::pages`:
+/// DS:C8F0 the first's page), which the level's load wrote.
+fn narration_copied(
+    buffer: &mut [u8],
+    read: &(Vec<u8>, [Vec<String>; 4]),
+    textures: Option<&(Vec<u8>, textures::Textures)>,
+    chunk: &str,
+) {
+    const AT: usize = 0x4E30;
+    const COPIED: usize = 0xFFDC;
+    let Some((_, index)) = narration::chunk_index(chunk) else { return };
+    let page = index & 3;
+    let level = &read.0;
+    let texture_page = (page as u16).checked_sub(first_page()).and_then(|p| {
+        let (key, textures) = textures?;
+        (key.get(..key.len().saturating_sub(2)) == Some(&level[..]))
+            .then(|| textures.pages.get(usize::from(p)))
+            .flatten()
+    });
+    let n = buffer.len().min(COPIED - AT);
+    let mut known = 0;
+    if let Some(texture_page) = texture_page {
+        buffer[..n].copy_from_slice(&texture_page[AT..AT + n]);
+        known = n;
+    }
+    let read = read.1[page].iter().cloned();
+    for name in read.chain(narration::read_before(chunk)).chain([chunk.to_owned()]) {
+        let Ok(file) = rrc_runtime::original::file(&name) else { continue };
+        let m = file.len().saturating_sub(AT).min(n);
+        buffer[..m].copy_from_slice(&file[AT..AT + m]);
+        known = known.max(m);
+    }
+    if known < n {
+        unported("a narration's EMS page past its chunks, not a texture page of the level's, copied into the draw buffer (ACD.EXE+2F858)");
+    }
+}
+
+/// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
+/// round's first, the shown frame copied over the draw buffer (unless it had no chunks), colour 0 left out, in the
+/// clip's rows 0 to A7h
+/// (`+0618F` with AX 2 and `pointer_drawn` 400h, which `+23040` sets: `+05A6A`), the callback's drawing on it (the
+/// text in DS:102C's font, DS:9288's colour as it began, centred on 160 from y AAh, 10 apart; or its area cleared,
+/// rows A7h to C6h), shown for its time (the FLC's speed). With the narration there the draw buffer is the screen
+/// itself while the cinematic plays (`+2F75A`: DS:A8FE A000:0000, the buffer's memory the samples'); without, the
+/// buffer, which `+0946A` copies out. Either was cleared just before (`+1ED9D`'s `+16EF2`): the frames go over black.
 impl Screen {
-    /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
-    /// round's first, the shown frame copied over the draw buffer (unless it had no chunks), colour 0 left out, in the
-    /// clip's rows 0 to A7h
-    /// (`+0618F` with AX 2 and `pointer_drawn` 400h, which `+23040` sets: `+05A6A`), the callback's drawing on it (the
-    /// text in DS:102C's font, DS:9288's colour as it began, centred on 160 from y AAh, 10 apart; or its area cleared,
-    /// rows A7h to C6h), shown for its time (the FLC's speed). With the narration there the draw buffer is the screen
-    /// itself while the cinematic plays (`+2F75A`: DS:A8FE A000:0000, the buffer's memory the samples'); without, the
-    /// buffer, which `+0946A` copies out. Either was cleared just before (`+1ED9D`'s `+16EF2`): the frames go over black.
-    fn cinematic_shown(&mut self, c: &cinematic::Cinematic, screen: &mut rrc_runtime::present::Frame) {
+    /// A narration shown in the level whose INF is `level`: the one shown before it, if another, counted as read into
+    /// its EMS pages; all forgotten in another level, whose load wrote its texture pages there.
+    fn narration_seen(&mut self, level: &[u8], n: &narration::Narration) {
+        if self.narration_read.0 != level {
+            self.narration_read = (level.to_vec(), Default::default());
+            self.narration_last = None;
+        }
+        if let Some(last) = self.narration_last.take_if(|last| last.key() != n.key()) {
+            for (page, name) in last.read() {
+                self.narration_read.1[page].push(name);
+            }
+        }
+        self.narration_last = Some(n.clone());
+    }
+
+    fn cinematic_shown(&mut self, c: &cinematic::Cinematic, level: &[u8], screen: &mut rrc_runtime::present::Frame) {
+        if let Some(n) = &c.narration {
+            self.narration_seen(level, n);
+        }
         if self.cinematic.is_none() {
             let Some(player) = flc_player::Player::open(&c.flc) else {
                 unported("a cinematic's FLC that won't open");
@@ -5474,6 +5583,15 @@ impl Screen {
             let narrated = c.narration.is_some();
             let canvas = vec![0; view::WIDTH * 200];
             self.cinematic = Some(Playing { player, dac: vec![0; 768], canvas, narrated });
+            // The heap's header `+2F75A`'s allocation wrote past the narration's block (its FFE0h), over the buffer.
+            if let Some(end) = &c.block_end
+                && let Some(to) = self.buffer.get_mut(0xFFE0 - 0x4E30..).and_then(|b| b.get_mut(..end.len()))
+            {
+                to.copy_from_slice(end);
+            }
+            if let Some(chunk) = &c.first_chunk {
+                narration_copied(&mut self.buffer, &self.narration_read, self.textures.as_ref(), chunk);
+            }
         }
         let Some(Playing { player, dac, canvas, .. }) = self.cinematic.as_mut() else { return };
         let font = interface::Font::named(interface::MENU_FONT);
@@ -5495,6 +5613,9 @@ impl Screen {
                         *to = from;
                     }
                 }
+            }
+            if let Some(chunk) = &frame.chunk {
+                narration_copied(&mut self.buffer, &self.narration_read, self.textures.as_ref(), chunk);
             }
             match frame.draw {
                 cinematic::Draw::Lines { first, count } => {
@@ -5539,7 +5660,7 @@ impl Screen {
             self.pending = shown;
         }
         if let Some(c) = scene.cinematic {
-            self.cinematic_shown(c, screen);
+            self.cinematic_shown(c, scene.level.inf_key(), screen);
         }
     }
 
@@ -5964,6 +6085,18 @@ impl Screen {
                 if let Some((kept, _)) = &self.screen_kept {
                     let n = kept.len().min(self.buffer.len());
                     self.buffer[..n].copy_from_slice(&kept[..n]);
+                }
+            }
+            // +0A611: the screen's file written (+0A69E), the palette into DS:A39E (+06E3C), DS:9A6E's left.
+            Drawn::LevelKept => {
+                let palette = self.screen_kept.take().map_or_else(|| frame.palette.to_vec(), |(_, p)| p);
+                self.screen_kept = Some((self.buffer.clone(), palette));
+                self.level_palette = Some(frame.palette.to_vec());
+            }
+            Drawn::LevelPaletteBack => {
+                let kept = self.level_palette.clone().or_else(|| self.screen_kept.as_ref().map(|(_, p)| p.clone()));
+                if let Some(palette) = kept {
+                    transitions::fade(frame, &palette, 12, &mut self.pending);
                 }
             }
             // The screen's file stays (+0A69E's, which +0A7A0 reads again): only the palette fades back.

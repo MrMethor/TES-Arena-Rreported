@@ -44,6 +44,17 @@ const MORPH_FLC: &str = "MORPH.FLC";
 const JAGAR_FLC: &str = "JAGAR.FLC";
 const PALACE_TEMPLATE: u16 = 0x5A7;
 const PALACE_MIF: u32 = 0x88C5;
+/// The ending's FLCs (DS:803D, 8046, 8050, 805D, 8067, 8070), its picture (DS:807B), its song (DS:80BD) and the text
+/// over the picture (#1401).
+const WALK_FLC: &str = "WALK.FLC";
+const AFLC2_FLC: &str = "AFLC2.FLC";
+const NUJAGDTH_FLC: &str = "NUJAGDTH.FLC";
+const STAFF_FLC: &str = "STAFF.FLC";
+const KING_FLC: &str = "KING.FLC";
+const NUKING_FLC: &str = "NUKING.FLC";
+const HOUSE_IMG: u32 = 0x807B;
+const WIN_SONG: u16 = 0x80BD;
+const ENDING_TEXT: u16 = 0x579;
 /// A quest dungeon's level's record in STATES.NN (`+29CBE`).
 const STATE: usize = 0x1C2;
 /// The step's templates: 523h + 6 × the pieces, then its answers (+1 taken, +2 refused, +3 asked again, +4 the
@@ -532,7 +543,16 @@ impl Arena {
         let name = String::from_utf8_lossy(&crate::choice::text(DS + 0x4C63)).into_owned();
         self.sounds.push(crate::sound::Started { sound: 0xFF, name, cell: self.player.cell, volume: None });
         if self.quest_byte(PIECES) == 8 {
-            unported("the staff's last piece found, the quest's end (ACD.EXE+24927: +1F2C6)");
+            // +24927: the pieces nine, the ending; world_loop left (`world_flags` | 80h), the vision's byte 0,
+            // `location_kind` 0, `town_back`'s x 0; the flat stays.
+            self.set_quest_byte(PIECES, 9);
+            self.quest_ending(tick);
+            self.flags.world |= 0x80;
+            self.set_quest_byte(VISION_DUE, 0);
+            self.level.location_kind = 0;
+            if let Some(x) = self.town.back.first_mut() {
+                *x = 0;
+            }
             return;
         }
         self.quest_found(tick);
@@ -544,6 +564,110 @@ impl Arena {
         } else if let Some(cell) = self.map.as_mut().and_then(|m| m.get_mut(i)) {
             *cell = 0;
         }
+    }
+
+    /// `+1F2C6`, the main quest's ending: `clip_rect`'s bottom and `song_playing` kept; `+1F430` (the screen and the
+    /// palette kept, `+06E38` and `+0A69E`; the music let go, `+2FE28`; the palette faded to black, `+16EF2`;
+    /// `evlintro.xmi` (DS:80B0) started, `+2FA0F`; the level written away, `+0A611`); `walk.flc` and `aflc2.flc`
+    /// (DS:803D, DS:8046) played once (`+231D5`, DS:A902 & FBFFh: over a cleared buffer); three cinematics
+    /// (`+1ED99`, `cinematic_song_kept` 1 before each, so `evlintro.xmi` plays on and their song, `wingame.xmi`
+    /// (DS:80BD), never: quirk `ending_win_song_kept_out`): `nujagdth.flc` (DS:8050) with template 57Ch in DS:9288
+    /// 64h, once through (DS:A902 & FCFFh), then the palette faded (`+16EF2`), `staff.flc` and `king.flc` (DS:805D,
+    /// DS:8067) played once, `nuking.flc` (DS:8070) with 57Dh and with 57Fh in 99h, going round (200h); the palette
+    /// faded, the buffer cleared and copied (`+09426`, `+09466`); `house.img` (DS:807B) read (`+07428`), drawn into the
+    /// buffer at its place (`+05828`) and its palette set (`+09B4E`); 579h's text (`+1BCAC` with AX 2, DS:101C FFh:
+    /// its codes left, lines of 60) in DS:102C's font, colour 5Ch, each line centred on 160 from y 32h, 10 apart; the
+    /// buffer copied; a key or a click waited for (`+16E72`); `song_playing` back and `+1F466`: the music let go, the
+    /// view's rectangle cleared (`+04EFD`), with `input_flags` & 1000h the buffer cleared and copied, else in a town
+    /// its song (`+264EF`) or the one that played; the level back (`+0A6B5`); the clip the screen's (`+09A98`).
+    fn quest_ending(&mut self, tick: &Tick) {
+        use crate::drawn::Drawn;
+        use crate::story::{PassShow, Story};
+        let playing = self.music.playing;
+        // The sounds the pass started before it (the piece's fanfare) come before its narration's chunks.
+        let started = std::mem::take(&mut self.sounds);
+        self.narrated.extend(started);
+        self.drawn.push(Drawn::KeepScreen);
+        self.music_driver.stop_song();
+        self.drawn.push(Drawn::Darkened);
+        self.music_driver.start_song(&crate::music::name_at(EVIL_SONG), self.settings.music_volume);
+        // +0A611 after the fade: the palette the level comes back to (DS:A39E) black.
+        self.map_let_go();
+        self.drawn.push(Drawn::LevelKept);
+        self.drawn.push(Drawn::Show);
+        let mut story = Story::default();
+        self.flc_once(tick, WALK_FLC, &mut story, None);
+        self.flc_once(tick, AFLC2_FLC, &mut story, None);
+        self.pass_shows.push(PassShow::Story(story));
+        if !rrc_runtime::keeps("ending_win_song_kept_out") {
+            // Fixed: the first cinematic starts its song, which the others keep.
+            self.music_driver.stop_song();
+            self.music_driver.start_song(&crate::music::name_at(WIN_SONG), self.settings.music_volume);
+        }
+        if !self.ending_cinematic(tick, NUJAGDTH_FLC, 0x57C, 0x64, false) {
+            return;
+        }
+        self.drawn.extend([Drawn::Darkened, Drawn::Show]);
+        let mut story = Story::default();
+        self.flc_once(tick, STAFF_FLC, &mut story, None);
+        self.flc_once(tick, KING_FLC, &mut story, None);
+        self.pass_shows.push(PassShow::Story(story));
+        if !self.ending_cinematic(tick, NUKING_FLC, 0x57D, 0x99, true)
+            || !self.ending_cinematic(tick, NUKING_FLC, 0x57F, 0x99, true)
+        {
+            return;
+        }
+        let house = crate::texts::name(rrc_runtime::original::program().bytes(DS + HOUSE_IMG, 13));
+        self.drawn.extend([Drawn::Darkened, Drawn::Cleared, Drawn::Copied, Drawn::Picture(house, 0)]);
+        let t = &mut self.clock.minute_timers;
+        if t.len() >= 4 {
+            t[2..4].copy_from_slice(&ENDING_TEXT.to_le_bytes());
+        }
+        let variant = self.template_variant(ENDING_TEXT);
+        let mut text = crate::cinematic::squeezed(&crate::cinematic::filtered(&variant));
+        crate::cinematic::break_lines(&mut text, 0x3C);
+        for (i, line) in text.split(|&b| b == b'\n').enumerate() {
+            let y = 0x32 + 0x0A * i as u16;
+            self.drawn.push(Drawn::Centred { font: crate::sheet_page::FONT, text: line.to_vec(), x: 0xA0, y, colour: 0x5C });
+        }
+        self.drawn.push(Drawn::Copied);
+        if !crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick) {
+            unported("the main quest's ending's last wait played live (ACD.EXE+1F40B)");
+        }
+        self.music.playing = playing;
+        self.music_driver.stop_song();
+        let r = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        let (x, y) = (r(0), r(1));
+        let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
+        self.drawn.push(Drawn::Clear(x, y, w, h));
+        if self.movement.input_flags & 0x1000 != 0 {
+            self.drawn.extend([Drawn::Cleared, Drawn::Copied]);
+        } else if self.level.location_kind == 4 {
+            unported("a town's song after the main quest's ending (ACD.EXE+264EF: the name at DS:0FF0's word)");
+        } else if self.music.playing != 0 {
+            let name = self.song_name(self.music.playing);
+            self.music_driver.start_song(&name, self.settings.music_volume);
+        }
+        self.map_block(true);
+        self.drawn.extend([Drawn::Black, Drawn::ScreenBack, Drawn::Copied, Drawn::LevelPaletteBack]);
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
+    }
+
+    /// One of the ending's cinematics (`+1ED99` with `cinematic_song_kept` 1): the screen kept as it begins
+    /// (`+1EDA8`), the palette faded to black and the buffer and the screen cleared (`+1EE20`'s `+16EF2`), the FLC
+    /// `flc` with template `key` in `colour`, going round or once through (`loops`).
+    fn ending_cinematic(&mut self, tick: &Tick, flc: &str, key: u16, colour: u8, loops: bool) -> bool {
+        self.music.cinematic_kept = 1;
+        self.drawn.extend([crate::drawn::Drawn::KeepScreen, crate::drawn::Drawn::Darkened]);
+        let after = crate::cinematic::After::Ending { colour, loops };
+        if !self.cinematic_of(flc, key, WIN_SONG, tick, after) {
+            unported("the main quest's ending's cinematics played live (ACD.EXE+1F2C6)");
+            return false;
+        }
+        if let Some(c) = self.cinematic.take() {
+            self.pass_shows.push(crate::story::PassShow::Cinematic(c));
+        }
+        true
     }
 
     /// `+24F24`: with DS:0F7D (the favour's item brought: this is the piece) DS:0F7E 1 and `+1ECA3`: with DS:0F7C

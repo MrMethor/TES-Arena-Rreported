@@ -71,6 +71,25 @@ pub struct Waking<'a> {
     /// `encounter_taunted` (DS:12AC), which `+1A314` sets and `+1A387` reads, and a person's armour counts in
     /// (`+26ED6`).
     pub taunted: &'a mut u16,
+    /// The spells' effects' timers (DS:1020's block, `spell_timers`): the final boss's own (`+1A814`).
+    pub spell_timers: &'a mut Vec<u8>,
+}
+
+/// `+1A814`: the final boss (race 2Ah) made: its effects' words at +2Ch..+33h of the first enemy's 40h bytes of
+/// `spell_timers` ([1020h] + 40h: FFFFh, 19h, FFFFh, 32h), whichever record it is (quirk `boss_effects_first_enemy`;
+/// fixed, its own record's), and its six spells (DS:2DCD) at its record's +367h, their count 6 (+366h). The roll goes
+/// on as race 18h's, whose spells part it skips (`+1A73E`).
+pub(crate) fn boss_made(timers: &mut [u8], c: &mut Creature, record: usize) {
+    let enemy = if rrc_runtime::keeps("boss_effects_first_enemy") { 0 } else { record };
+    let at = 0x40 * (enemy + 1) + 0x2C;
+    for (i, w) in [0xFFFFu16, 0x19, 0xFFFF, 0x32].into_iter().enumerate() {
+        if let Some(b) = timers.get_mut(at + 2 * i..at + 2 * i + 2) {
+            b.copy_from_slice(&w.to_le_bytes());
+        }
+    }
+    let spells = program().bytes(DS + 0x2DCD, 6);
+    c.spell_list.0[..6].copy_from_slice(spells);
+    c.spells = 6;
 }
 
 /// The word `+026DC` read at `key`, the map's byte offset, past the level's 128 rows, as the original's run held it
@@ -303,7 +322,7 @@ impl Waking<'_> {
         };
         let mut b = u32::from(creature);
         if creature == 0x2A {
-            unported("the 2Ah creature's spells (ACD.EXE+1A814)");
+            boss_made(self.spell_timers, &mut c, record);
             b = 0x18;
         }
         let b = b - 1;

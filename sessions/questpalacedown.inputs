@@ -1,0 +1,13 @@
+# From questimperial's end (the Imperial palace's first level, imppal1.inf, at its start (23, 47)), by edits before
+# the first level's way down (texture 13h) at (39, 23), from (39, 24) facing it (-y): the mouse in the forward zone,
+# Up held walks into it (LEVL 1, imppal2.inf); by edits before the second level's way down (30, 20), from (29, 20)
+# facing it (+x): Up held walks into it (LEVL 2, imppal3.inf); by edits before the third level's way down (48, 18),
+# from (47, 18) facing it (+x): Up held walks into it (LEVL 3, imppal4.inf, the fire gem's and Jagar Tharn's).
+# Roadmap phase 10.
+3033000:{mouse 320 20 0}
+3033500:{keydown up}
+3037000:{keyup up}
+3039500:{keydown up}
+3043000:{keyup up}
+3045500:{keydown up}
+3049000:{keyup up}

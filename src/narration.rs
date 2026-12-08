@@ -69,6 +69,43 @@ impl Narration {
     pub fn odd(&self) -> bool {
         self.plays & 1 != 0
     }
+
+    /// The speech's key.
+    pub fn key(&self) -> u16 {
+        self.key
+    }
+
+    /// The chunks read so far, each with the EMS page it was read into (the loads' count & 3, 0 as the narration
+    /// began: `+2F89E` set it back), in the order read; a file that isn't there read nothing.
+    pub fn read(&self) -> Vec<(usize, String)> {
+        (0..usize::from(self.page) * 2)
+            .filter_map(|i| {
+                let name = chunk_name(self.key, (i / 2) as u8, b'a' + (i % 2) as u8);
+                rrc_runtime::original::file(&name).is_ok().then_some((i & 3, name))
+            })
+            .collect()
+    }
+}
+
+/// A chunk's place among its narration's loads, from its name (`chunk_name`): the key, and the load's count (its EMS
+/// page is this & 3).
+pub fn chunk_index(name: &str) -> Option<(u16, usize)> {
+    let stem = name.strip_prefix("SPEECH\\")?.strip_suffix(".VOC")?;
+    let (key, rest) = stem.split_once('_')?;
+    let page: usize = rest.get(..2)?.parse().ok()?;
+    let part = rest.as_bytes().get(2)?.to_ascii_lowercase().checked_sub(b'a')?;
+    Some((key.parse().ok()?, page * 2 + usize::from(part)))
+}
+
+/// The chunks a narration read into a chunk's EMS page before it (the 4th, 8th... load before), the oldest first,
+/// where their files are.
+pub fn read_before(name: &str) -> Vec<String> {
+    let Some((key, index)) = chunk_index(name) else { return Vec::new() };
+    (index % 4..index)
+        .step_by(4)
+        .map(|i| chunk_name(key, (i / 2) as u8, b'a' + (i % 2) as u8))
+        .filter(|name| rrc_runtime::original::file(name).is_ok())
+        .collect()
 }
 
 #[cfg(test)]
@@ -78,5 +115,12 @@ mod tests {
     #[test]
     fn a_chunk_is_named_by_its_key_page_and_part() {
         assert_eq!(chunk_name(1400, 3, b'b'), "SPEECH\\1400_03b.VOC");
+    }
+
+    #[test]
+    fn a_chunk_s_place_is_read_from_its_name() {
+        assert_eq!(chunk_index("SPEECH\\1407_01b.VOC"), Some((1407, 3)));
+        assert_eq!(chunk_index("SPEECH\\1405_00a.VOC"), Some((1405, 0)));
+        assert_eq!(chunk_index("1405_00a.VOC"), None);
     }
 }

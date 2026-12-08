@@ -120,6 +120,7 @@ impl Arena {
             minutes: self.clock.minutes,
             rest_room: &mut self.resting.room,
             taunted: &mut self.encounter_taunted,
+            spell_timers: &mut self.spells.timers,
         });
         if let Some((a, b)) = blend {
             self.drawn.push(crate::drawn::Drawn::BlendColours(a, b));

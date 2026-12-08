@@ -106,6 +106,14 @@ pub struct Story {
     pub shown: Vec<Step>,
 }
 
+/// A show or a cinematic of a pass that plays several in turn (the main quest's ending, `+1F2C6`), each at its own
+/// `Drawn::Show`, what the pass drew between them drawn between them.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum PassShow {
+    Story(Story),
+    Cinematic(crate::cinematic::Cinematic),
+}
+
 /// A run of pictures' n-th's name (from 0) and how long it is kept.
 fn table_picture(name: u16, digit: usize, table: u16, n: u8) -> (String, u16) {
     let p = rrc_runtime::original::program();

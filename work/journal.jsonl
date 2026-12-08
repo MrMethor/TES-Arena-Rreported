@@ -10085,3 +10085,205 @@
 {"t":1796722805,"cmd":"standalone","ok":true}
 {"t":1796722820,"cmd":"show","args":["ACD.EXE+16E72","--asm"],"ok":true}
 {"t":1796722866,"cmd":"suspects","args":["questimperial"],"ok":true}
+{"t":1796722994,"cmd":"peek","args":["questimperial","--tick","97","player_position"],"ok":true}
+{"t":1796722995,"cmd":"peek","args":["questimperial","--tick","97","level_number"],"ok":true}
+{"t":1796722995,"cmd":"frame","args":["questimperial","--tick","97","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/qi97.png"],"ok":true}
+{"t":1796723046,"cmd":"session","args":["add","questpalacedown","--from","questimperial","--tick","97","--seconds","3054","--inputs","sessions/questpalacedown.inputs","--description","Down the Imperial palace's three ways down by edits, to its fourth level (roadmap phase 10)"],"ok":true}
+{"t":1796723051,"cmd":"session","args":["edit","questpalacedown","2","player_position","{\"x\":5056,\"y\":3136,\"z\":60}","--note","a scenario: before the first level's way down (39, 23), at (39, 24)"],"ok":true}
+{"t":1796723051,"cmd":"session","args":["edit","questpalacedown","2","moved_position","{\"x\":5056,\"y\":3136,\"z\":60}","--note","a scenario: before the first level's way down (39, 23), at (39, 24)"],"ok":true}
+{"t":1796723051,"cmd":"session","args":["edit","questpalacedown","2","player_angle","256","--note","a scenario: facing the way down (-y)"],"ok":true}
+{"t":1796723061,"cmd":"record","args":["questpalacedown"],"ok":true}
+{"t":1796723063,"cmd":"trace","args":["questpalacedown","--item","level_number"],"ok":false}
+{"t":1796723063,"cmd":"trace","args":["questpalacedown","--item","player_position"],"ok":true}
+{"t":1796723065,"cmd":"trace","args":["questpalacedown","--item","player_position"],"ok":true}
+{"t":1796723065,"cmd":"trace","args":["questpalacedown"],"ok":true}
+{"t":1796723075,"cmd":"frame","args":["questpalacedown","--tick","3","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/qpd3.png"],"ok":true}
+{"t":1796723075,"cmd":"frame","args":["questpalacedown","--tick","11","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/qpd11.png"],"ok":true}
+{"t":1796723075,"cmd":"frame","args":["questpalacedown","--tick","20","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/qpd20.png"],"ok":true}
+{"t":1796723086,"cmd":"session","args":["edit","questpalacedown","26","player_position","{\"x\":3776,\"y\":2624,\"z\":60}","--note","a scenario: before the second level's way down (30, 20), at (29, 20)"],"ok":true}
+{"t":1796723086,"cmd":"session","args":["edit","questpalacedown","26","moved_position","{\"x\":3776,\"y\":2624,\"z\":60}","--note","a scenario: before the second level's way down (30, 20), at (29, 20)"],"ok":true}
+{"t":1796723086,"cmd":"session","args":["edit","questpalacedown","26","player_angle","128","--note","a scenario: facing the way down (+x)"],"ok":true}
+{"t":1796723095,"cmd":"record","args":["questpalacedown"],"ok":true}
+{"t":1796723095,"cmd":"trace","args":["questpalacedown","--item","player_position"],"ok":true}
+{"t":1796723100,"cmd":"session","args":["edit","questpalacedown","56","player_position","{\"x\":6080,\"y\":2368,\"z\":60}","--note","a scenario: before the third level's way down (48, 18), at (47, 18)"],"ok":true}
+{"t":1796723100,"cmd":"session","args":["edit","questpalacedown","56","moved_position","{\"x\":6080,\"y\":2368,\"z\":60}","--note","a scenario: before the third level's way down (48, 18), at (47, 18)"],"ok":true}
+{"t":1796723100,"cmd":"session","args":["edit","questpalacedown","56","player_angle","128","--note","a scenario: facing the way down (+x)"],"ok":true}
+{"t":1796723108,"cmd":"record","args":["questpalacedown"],"ok":true}
+{"t":1796723108,"cmd":"trace","args":["questpalacedown","--item","player_position","--lines","80"],"ok":true}
+{"t":1796723111,"cmd":"trace","args":["questpalacedown","--item","player_position","--lines","80"],"ok":true}
+{"t":1796723111,"cmd":"frame","args":["questpalacedown","--tick","95","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/qpd95.png"],"ok":true}
+{"t":1796723117,"cmd":"peek","args":["questpalacedown","--tick","95","level_number"],"ok":true}
+{"t":1796723118,"cmd":"peek","args":["questpalacedown","--tick","95","level_file_name"],"ok":true}
+{"t":1796723205,"cmd":"compare","args":["questpalacedown","--transplant","1"],"ok":true,"session":"questpalacedown","end":"match"}
+{"t":1796723260,"cmd":"compare","args":["questpalacedown","--lockstep"],"ok":true,"session":"questpalacedown","end":"census: 0 things differ"}
+{"t":1796723277,"cmd":"session","args":["add","questfiregem","--from","questpalacedown","--tick","100","--seconds","3300","--inputs","sessions/questfiregem.inputs","--description","The fire gem picked in the Imperial palace with the eight pieces: the quest's ending (roadmap phase 10)"],"ok":true}
+{"t":1796723277,"cmd":"session","args":["edit","questfiregem","2","player_position","{\"x\":2624,\"y\":3008,\"z\":60}","--note","a scenario: in the fire gem's room at (20, 23), the gem at (20, 24)"],"ok":true}
+{"t":1796723277,"cmd":"session","args":["edit","questfiregem","2","moved_position","{\"x\":2624,\"y\":3008,\"z\":60}","--note","a scenario: in the fire gem's room at (20, 23), the gem at (20, 24)"],"ok":true}
+{"t":1796723277,"cmd":"session","args":["edit","questfiregem","2","player_angle","0","--note","a scenario: facing the gem (+y)"],"ok":true}
+{"t":1796723279,"cmd":"session","ok":true}
+{"t":1796723375,"cmd":"record","args":["questfiregem"],"ok":true}
+{"t":1796723378,"cmd":"trace","args":["questfiregem"],"ok":true}
+{"t":1796723378,"cmd":"trace","args":["questfiregem","--item","staff_pieces"],"ok":false}
+{"t":1796723378,"cmd":"trace","args":["questfiregem","--path"],"ok":true}
+{"t":1796723383,"cmd":"frame","args":["questfiregem","--tick","17","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/qfg17.png"],"ok":true}
+{"t":1796723395,"cmd":"trace","args":["questfiregem","--path"],"ok":true}
+{"t":1796723401,"cmd":"session","args":["set","questfiregem","--seconds","3175"],"ok":true}
+{"t":1796723444,"cmd":"record","args":["questfiregem"],"ok":true}
+{"t":1796723444,"cmd":"trace","args":["questfiregem"],"ok":true}
+{"t":1796723465,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 3: spells.timers[108]","sourced":3}
+{"t":1796723469,"cmd":"show","args":["ACD.EXE+1A814","--asm"],"ok":true}
+{"t":1796723472,"cmd":"show","args":["creature_class_setup","--asm"],"ok":true,"sourced":3}
+{"t":1796723483,"cmd":"show","args":["ACD.EXE+1A62E","--asm","--all"],"ok":true}
+{"t":1796723485,"cmd":"show","args":["ACD.EXE+1A62E","--asm","--all"],"ok":true}
+{"t":1796723485,"cmd":"show","args":["ACD.EXE+1A62E","--asm","--all"],"ok":true}
+{"t":1796723495,"cmd":"peek","args":["questfiregem","--tick","3","creature_data","--len","0x370"],"ok":false}
+{"t":1796723495,"cmd":"show","args":["ACD.EXE+3E7BA","--bytes","40"],"ok":true}
+{"t":1796723525,"cmd":"show","args":["ACD.EXE+1A62E","--asm","--all"],"ok":true}
+{"t":1796723554,"cmd":"quirk","args":["boss_effects_first_enemy","--at","ACD.EXE+1A819","--what","+1A814 puts the final boss's effect timers (FFFFh, 19h, FFFFh, 32h at +2Ch..+33h) in the first enemy's 40h bytes of spell_timers ([1020h] + 40h) whichever record +1A62E rolls the boss in (its ES:DI, where its spells go): a boss made in another record leaves its effects on the first enemy","--fix","the boss's own enemy's bytes ([1020h] + 40h × (its record + 1))"],"ok":true}
+{"t":1796723640,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: level.map_segment","sourced":1}
+{"t":1796723648,"cmd":"trace","args":["questfiregem","--path"],"ok":true}
+{"t":1796723687,"cmd":"watch","args":["questfiregem","location_kind","--tick","18","--ticks","1","--chain","6"],"ok":true}
+{"t":1796723719,"cmd":"watch","args":["questfiregem","level_map_segment","--tick","18","--ticks","1","--chain","6"],"ok":true}
+{"t":1796723742,"cmd":"show","args":["ACD.EXE+0654A","--asm","--all"],"ok":true}
+{"t":1796723742,"cmd":"show","args":["ACD.EXE+0654A","--asm","--all"],"ok":true}
+{"t":1796723744,"cmd":"show","args":["ACD.EXE+0654A","--asm","--all"],"ok":true}
+{"t":1796723805,"cmd":"show","args":["ACD.EXE+05364"],"ok":true}
+{"t":1796723805,"cmd":"show","args":["ACD.EXE+05828"],"ok":true}
+{"t":1796723805,"cmd":"show","args":["ACD.EXE+09B4E"],"ok":true}
+{"t":1796723901,"cmd":"show","args":["--asm","ACD.EXE+24927"],"ok":true}
+{"t":1796723903,"cmd":"show","args":["--asm","ACD.EXE+1F2C6"],"ok":true}
+{"t":1796723921,"cmd":"show","args":["--asm","ACD.EXE+0654A"],"ok":true}
+{"t":1796723926,"cmd":"show","args":["--asm","ACD.EXE+230AC"],"ok":true}
+{"t":1796723926,"cmd":"show","args":["--asm","ACD.EXE+1ED99"],"ok":true}
+{"t":1796723930,"cmd":"show","args":["--asm","ACD.EXE+230AC"],"ok":true}
+{"t":1796723930,"cmd":"show","args":["--asm","ACD.EXE+2318C"],"ok":true}
+{"t":1796723942,"cmd":"show","args":["--asm","ACD.EXE+1ED9D"],"ok":true}
+{"t":1796723950,"cmd":"show","args":["--texts","1","ACD.EXE+43A3D"],"ok":true}
+{"t":1796723950,"cmd":"show","args":["--texts","1","ACD.EXE+43A46"],"ok":true}
+{"t":1796723950,"cmd":"show","args":["--texts","1","ACD.EXE+43A50"],"ok":true}
+{"t":1796723950,"cmd":"show","args":["--texts","1","ACD.EXE+43A5D"],"ok":true}
+{"t":1796723950,"cmd":"show","args":["--texts","1","ACD.EXE+43A67"],"ok":true}
+{"t":1796723950,"cmd":"show","args":["--texts","1","ACD.EXE+43A70"],"ok":true}
+{"t":1796723951,"cmd":"show","args":["--texts","1","ACD.EXE+43A7B"],"ok":true}
+{"t":1796723951,"cmd":"show","args":["--texts","1","ACD.EXE+43AB0"],"ok":true}
+{"t":1796723951,"cmd":"show","args":["--texts","1","ACD.EXE+43ABD"],"ok":true}
+{"t":1796723962,"cmd":"show","args":["ACD.EXE+43ABD"],"ok":true}
+{"t":1796724065,"cmd":"pass","args":["questfiregem","--tick","18","--in","ACD.EXE+1F2C6","--depth","2","--lines","200"],"ok":true}
+{"t":1796724093,"cmd":"show","args":["--asm","ACD.EXE+23040"],"ok":true}
+{"t":1796724093,"cmd":"show","args":["--asm","ACD.EXE+2F89E"],"ok":true}
+{"t":1796724095,"cmd":"show","args":["--asm","ACD.EXE+23BAC"],"ok":true}
+{"t":1796724099,"cmd":"show","args":["--asm","ACD.EXE+10D22"],"ok":true}
+{"t":1796724101,"cmd":"show","args":["ACD.EXE+10D28","--bytes","16"],"ok":true}
+{"t":1796724138,"cmd":"show","args":["--asm","ACD.EXE+1F430"],"ok":true}
+{"t":1796724140,"cmd":"show","args":["--asm","ACD.EXE+1F466"],"ok":true}
+{"t":1796724211,"cmd":"show","args":["--asm","ACD.EXE+2F82C"],"ok":true}
+{"t":1796724214,"cmd":"show","args":["--asm","ACD.EXE+2F75A"],"ok":true}
+{"t":1796724214,"cmd":"show","args":["--asm","ACD.EXE+2F98F"],"ok":true}
+{"t":1796724218,"cmd":"show","args":["--asm","ACD.EXE+2F969"],"ok":true}
+{"t":1796724236,"cmd":"peek","args":["questfiregem","--tick","17","DS:8F5A","--len","4"],"ok":true}
+{"t":1796724236,"cmd":"peek","args":["questfiregem","--tick","18","DS:8F5A","--len","4"],"ok":true}
+{"t":1796724242,"cmd":"show","args":["--asm","ACD.EXE+2F914"],"ok":true}
+{"t":1796724325,"cmd":"show","args":["--asm","ACD.EXE+09B4E"],"ok":true}
+{"t":1796724325,"cmd":"show","args":["--asm","ACD.EXE+1BCAC"],"ok":true}
+{"t":1796724511,"cmd":"show","args":["--asm","ACD.EXE+16E72"],"ok":true}
+{"t":1796724703,"cmd":"quirk","args":["ending_win_song_kept_out","--at","ACD.EXE+1F2F1","--what","+1F2C6, the main quest's ending, sets cinematic_song_kept (DS:803C) 1 before each of its three cinematics, each given wingame.xmi (DS:80BD, which nothing else names) as its song: +1ED9D starts none, so evlintro.xmi, started for the ending, plays through it and the victory song is never heard","--fix","the ending's first cinematic starts wingame.xmi (the music let go, the song started, as +1EE04 does with the flag 0), which the others keep"],"ok":true}
+{"t":1796724822,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","sourced":1}
+{"t":1796724848,"cmd":"peek","args":["questfiregem","--tick","18","DS:9A6E","--len","24"],"ok":true}
+{"t":1796724850,"cmd":"peek","args":["questfiregem","--tick","17","DS:9A6E","--len","24"],"ok":true}
+{"t":1796724850,"cmd":"show","args":["--asm","ACD.EXE+06E38"],"ok":true}
+{"t":1796724853,"cmd":"show","args":["--asm","ACD.EXE+0A6B5"],"ok":true}
+{"t":1796724859,"cmd":"peek","args":["questfiregem","--tick","17","DS:C994","--len","1"],"ok":true}
+{"t":1796724859,"cmd":"peek","args":["questfiregem","--tick","18","DS:C994","--len","1"],"ok":true}
+{"t":1796724863,"cmd":"peek","args":["questfiregem","--tick","17","DS:A39E","--len","12"],"ok":true}
+{"t":1796724864,"cmd":"peek","args":["questfiregem","--tick","18","DS:A39E","--len","12"],"ok":true}
+{"t":1796725049,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","sourced":1}
+{"t":1796725180,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","stuck":true,"sourced":4}
+{"t":1796725235,"cmd":"peek","args":["questfiregem","--tick","18","MEM+A0000","--len","16"],"ok":true}
+{"t":1796725235,"cmd":"peek","args":["questfiregem","--tick","18","MEM+A0000+B400","--len","16"],"ok":false}
+{"t":1796725235,"cmd":"peek","args":["questfiregem","--tick","18","MEM+A0000+C800","--len","16"],"ok":false}
+{"t":1796725286,"cmd":"watch","args":["questfiregem","MEM+A0000","--tick","18","--lines","200"],"ok":true}
+{"t":1796725332,"cmd":"watch","args":["questfiregem","view_buffer","--tick","18","--lines","300"],"ok":true}
+{"t":1796725374,"cmd":"watch","args":["questfiregem","ACD.EXE+50340","--len","2","--tick","18","--ticks","1","--lines","300","--chain","5"],"ok":true}
+{"t":1796725411,"cmd":"watch","args":["questfiregem","ACD.EXE+50340","--len","2","--tick","18","--ticks","1","--lines","600","--limit","100000","--chain","5"],"ok":true}
+{"t":1796725478,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AAC90","--len","16"],"ok":true}
+{"t":1796725478,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AACA0","--len","16"],"ok":true}
+{"t":1796725479,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AB000","--len","16"],"ok":true}
+{"t":1796725479,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AB190","--len","16"],"ok":true}
+{"t":1796725479,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AB1A0","--len","16"],"ok":true}
+{"t":1796725480,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AB1B0","--len","16"],"ok":true}
+{"t":1796725512,"cmd":"peek","args":["questfiregem","--tick","17","MEM+EFAD0","--len","16"],"ok":true}
+{"t":1796725513,"cmd":"peek","args":["questfiregem","--tick","17","ACD.EXE+5B0E0","--len","16"],"ok":true}
+{"t":1796725516,"cmd":"peek","args":["questfiregem","--tick","17","ACD.EXE+5AFE0","--len","16"],"ok":true}
+{"t":1796725517,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AACA0","--len","16"],"ok":true}
+{"t":1796725701,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","sourced":3}
+{"t":1796725739,"cmd":"watch","args":["questfiregem","MEM+A8A20","--tick","18","--ticks","1","--lines","300","--chain","5"],"ok":true}
+{"t":1796725739,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AAC9D","--len","16"],"ok":true}
+{"t":1796725771,"cmd":"watch","args":["questfiregem","MEM+A8A20","--tick","18","--ticks","1","--lines","400","--chain","6"],"ok":true}
+{"t":1796725787,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AC800","--len","16"],"ok":true}
+{"t":1796725788,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AB400","--len","16"],"ok":true}
+{"t":1796725789,"cmd":"peek","args":["questfiregem","--tick","17","ACD.EXE+5CB40","--len","16"],"ok":true}
+{"t":1796725941,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","sourced":3}
+{"t":1796726099,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","sourced":4}
+{"t":1796726118,"cmd":"show","args":["ACD.EXE+2F7F0","--asm"],"ok":true}
+{"t":1796726121,"cmd":"show","args":["ACD.EXE+2F82C","--asm"],"ok":true}
+{"t":1796726132,"cmd":"show","args":["ACD.EXE+2F98F","--asm"],"ok":true}
+{"t":1796726132,"cmd":"show","args":["ACD.EXE+05C86","--asm"],"ok":true}
+{"t":1796726164,"cmd":"peek","args":["--help"],"ok":false}
+{"t":1796726173,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AAC9D","--len","64"],"ok":true}
+{"t":1796726173,"cmd":"peek","args":["questfiregem","--tick","18","DS:9030","DS:1030","DS:8F5A","DS:8F5C"],"ok":true}
+{"t":1796726178,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AAC9D","--len","1400"],"ok":true}
+{"t":1796726202,"cmd":"show","args":["ACD.EXE+06E38","--asm"],"ok":true}
+{"t":1796726203,"cmd":"show","args":["ACD.EXE+0A69E","--asm"],"ok":true}
+{"t":1796726240,"cmd":"watch","args":["questfiregem","MEM+EFACD","--tick","18","--ticks","1","--lines","60","--chain","5"],"ok":true}
+{"t":1796726599,"cmd":"watch","args":["questfiregem","MEM+AB1B2","--len","1","--tick","18","--ticks","1","--lines","40","--chain","6"],"ok":true}
+{"t":1796726624,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","sourced":4}
+{"t":1796726636,"cmd":"watch","args":["questfiregem","MEM+AB1B2","--len","1","--tick","18","--ticks","1","--lines","200","--chain","6"],"ok":true}
+{"t":1796726671,"cmd":"watch","args":["questfiregem","ACD.EXE+5B4F2","--len","1","--tick","18","--ticks","1","--lines","300","--chain","7"],"ok":true}
+{"t":1796726723,"cmd":"watch","args":["questfiregem","ACD.EXE+5B4F2","--len","1","--tick","18","--ticks","1","--lines","300","--chain","7"],"ok":true}
+{"t":1796726762,"cmd":"watch","args":["questfiregem","ACD.EXE+5B4F2","--len","1","--tick","18","--ticks","1","--lines","300","--chain","7"],"ok":true}
+{"t":1796726791,"cmd":"peek","args":["questfiregem","--tick","18","MEM+AB1AC","--len","36"],"ok":true}
+{"t":1796726793,"cmd":"peek","args":["questfiregem","--tick","17","DS:A900","DS:A8FE","DS:EB89","--len","4"],"ok":true}
+{"t":1796726838,"cmd":"watch","args":["questfiregem","ACD.EXE+5B4F2","--len","2","--tick","18","--ticks","1","--lines","400","--chain","7","--limit","100000"],"ok":true}
+{"t":1796728307,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 5e60cf7 started 1796722990"}
+{"t":1796743578,"cmd":"watch","args":["questfiregem","ACD.EXE+5B4F0","--len","16","--tick","18","--ticks","1","--lines","400","--chain","4","--limit","100000"],"ok":true}
+{"t":1796743625,"cmd":"watch","args":["questfiregem","ACD.EXE+5B4F0","--len","16","--tick","18","--ticks","1","--lines","5000","--chain","6","--limit","100000"],"ok":true}
+{"t":1796743690,"cmd":"watch","args":["questfiregem","ACD.EXE+5B4F2","--len","2","--tick","18","--ticks","1","--lines","5000","--chain","3","--limit","100000"],"ok":true}
+{"t":1796743730,"cmd":"watch","args":["questfiregem","ACD.EXE+5B4F0","--len","4","--tick","18","--ticks","1","--lines","5000","--chain","3","--limit","100000"],"ok":true}
+{"t":1796743941,"cmd":"peek","args":["questfiregem","--tick","1","ACD.EXE+4B500","--len","16"],"ok":true}
+{"t":1796743943,"cmd":"peek","args":["questfiregem","--tick","17","ACD.EXE+4B500","--len","16"],"ok":true}
+{"t":1796743943,"cmd":"peek","args":["cell","--tick","95","ACD.EXE+4B500","--len","16"],"ok":true}
+{"t":1796744004,"cmd":"show","args":["ACD.EXE+051E2","--asm"],"ok":true}
+{"t":1796744006,"cmd":"show","args":["ACD.EXE+051F2","--asm"],"ok":true}
+{"t":1796744162,"cmd":"trace","args":["vision2","--tick","22"],"ok":true}
+{"t":1796744166,"cmd":"record","args":["questfiregem"],"ok":true}
+{"t":1796744290,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","sourced":4}
+{"t":1796744310,"cmd":"watch","args":["questfiregem","MEM+A38D8","--len","1","--tick","18","--ticks","1","--lines","6","--chain","6"],"ok":true}
+{"t":1796744462,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the sound","sourced":3}
+{"t":1796744474,"cmd":"trace","args":["questfiregem","--tick","18"],"ok":true}
+{"t":1796744559,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":true,"session":"questfiregem","end":"match"}
+{"t":1796744579,"cmd":"compare","args":["questfiregem","--notes"],"ok":false}
+{"t":1796744604,"cmd":"record","args":["vision2"],"ok":true}
+{"t":1796744632,"cmd":"compare","args":["vision2","--transplant","1"],"ok":false,"session":"vision2","end":"tick 22: the screen"}
+{"t":1796744656,"cmd":"record","args":["questvision4"],"ok":true}
+{"t":1796744666,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":false,"session":"questvision4","end":"tick 41: the sound","sourced":3}
+{"t":1796744678,"cmd":"suspects","args":["questpalacedown"],"ok":true}
+{"t":1796744688,"cmd":"record","args":["questvision5"],"ok":true}
+{"t":1796744692,"cmd":"show","args":["--asm","ACD.EXE+230AC","--len","0xE0"],"ok":false}
+{"t":1796744693,"cmd":"show","args":["--help"],"ok":false}
+{"t":1796744698,"cmd":"show","args":["ACD.EXE+230AC","--asm"],"ok":true}
+{"t":1796744700,"cmd":"show","args":["ACD.EXE+230AC","--asm"],"ok":true}
+{"t":1796744714,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":false,"session":"questvision5","end":"tick 34: the screen"}
+{"t":1796744853,"cmd":"record","args":["questvision4"],"ok":true}
+{"t":1796744864,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":true,"session":"questvision4","end":"match"}
+{"t":1796744883,"cmd":"record","args":["vision2"],"ok":true}
+{"t":1796744893,"cmd":"compare","args":["vision2","--transplant","1"],"ok":true,"session":"vision2","end":"match"}
+{"t":1796744944,"cmd":"record","args":["questfiregem"],"ok":true}
+{"t":1796745007,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":true,"session":"questfiregem","end":"match"}
+{"t":1796745027,"cmd":"record","args":["questpalacedown"],"ok":true}
+{"t":1796745052,"cmd":"suspects","args":["questpalacedown"],"ok":true}
+{"t":1796745179,"cmd":"suspects","args":["questfiregem"],"ok":true}
+{"t":1796745207,"cmd":"compare","args":["questfiregem","--transplant","1","--lockstep"],"ok":true,"session":"questfiregem","end":"census: 0 things differ"}
+{"t":1796745216,"cmd":"show","args":["ACD.EXE+1F3B0","--asm"],"ok":true}
+{"t":1796745227,"cmd":"suspects","args":["--judge","ACD.EXE+1F3DE","--not-a-bug","not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and here the ending's last text (579h, made there by +1BCAC) is split into its lines, each line's end set 0 (+1F3EC), another use, not a write past the grid"],"ok":true}
+{"t":1796745227,"cmd":"suspects","args":["--judge","ACD.EXE+1F3E3","--not-a-bug","not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and here the ending's last text (579h, made there by +1BCAC) is split into its lines, each line's end set 0 (+1F3EC), another use, not a write past the grid"],"ok":true}
+{"t":1796745227,"cmd":"suspects","args":["--judge","ACD.EXE+1F3EC","--not-a-bug","not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and here the ending's last text (579h, made there by +1BCAC) is split into its lines, each line's end set 0 (+1F3EC), another use, not a write past the grid"],"ok":true}

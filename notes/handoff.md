@@ -17,30 +17,34 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **Where it stands:** `master` pushed to origin (private). 275 sessions in scope. Clockwork changed (Rrecreate
-  D254: a DMA block that goes on with the bytes after the last played is the same digitized sound), so every
-  session's recording was stale: a census of HEAD on a copy (`rrc work --run --at HEAD`) records and counts them all;
-  its `work`, `new` and `check` lines say what it found, and `rrc suspects --unlooked` looks through the new runs
-  (`rrc check` refuses them until then). The register (`rrc quirk`) at 132, 49 of their switches not shown by a
-  session yet. Stage 4 (Logic) of 0 to 7.
-- **The main quest:** pieces 1 to 8 taken (the quest's bytes DS:0F76..0F7F 00 08 00 00 00 00 00 00 00 00 after the
-  eighth). After Dagoth-Ur (`questdagoth` to `questdagothout`, `notes/systems.md`), the Imperial palace's door with
-  the eight pieces is ported (`+0419B`): `questimperial` (from `questdagothout` tick 62, the world map to the
-  Imperial City, by edits before the palace's door, a click on it: `morph.flc` ended by the click's button,
-  `jagar.flc` with its narration, then the palace, `imppal.mif`, entered as a dungeon) matches whole, lockstep too
-  (`notes/systems.md`, the Imperial palace's door). The narration's chunks are split by the AIL driver at a 64 KB
-  DMA page; Clockwork had logged two of them as two sounds (D254).
+- **Where it stands:** `master` pushed to origin (private). 277 sessions in scope. Two hooks were added
+  (`narration_block_end`, `narration_status`), so every session's recording is stale: a census of HEAD on a copy
+  (`rrc work --run --at HEAD`) records and counts them all; its `work`, `new` and `check` lines say what it found, and
+  `rrc suspects --unlooked` looks through the new runs (`rrc check` refuses them until then). The census of the
+  commit before (5e60cf7) had found the narrated sessions (cell, vision2, questvision4 to 8, questcorinthnight)
+  playing a chunk too many or ending a frame early; `narration_status` is the fix, vision2, questvision4 and
+  questfiregem shown matching whole with it, the rest the census's to show. The register (`rrc quirk`) at 134, 51
+  of their switches not shown by a session yet. Stage 4 (Logic) of 0 to 7.
+- **The main quest:** pieces 1 to 8 taken, the Imperial palace entered with them (`questimperial`), and the quest's
+  ending ported (`+24927`, `+1F2C6`; `notes/systems.md`, "The main quest's ending"): `questpalacedown` (from
+  `questimperial` tick 97: down the palace's three ways down by edits, to its fourth level) and `questfiregem` (from
+  `questpalacedown` tick 100: by edits in the fire gem's room, the gem picked: the ending's three narrated
+  cinematics, its last screen, the level back) match whole. Jagar Tharn's fight was stepped over by those edits.
+  Found on the way: quirk `ending_win_song_kept_out` (the victory song never heard); the narration's block is the
+  draw buffer's memory, so the screen the ending gives back is the second chunk's page with the heap's header over
+  row 142 (hook `narration_block_end`; a drawing slip that changes nothing); a cinematic's frames follow the
+  driver's own answer to the callback's poll (hook `narration_status`, `+230D9`), no longer a guess from the
+  dispatcher's calls, which had played one chunk too many or ended a frame early in the narrated sessions
+  (`notes/music.md`, 2026-12-08). Rrecreate D255: `rrc watch` counted alike accesses together across others, which
+  made a write look missing.
 - **Next, in order**, each a session from the last one's end: compared whole (`--transplant 1`) and in lockstep,
   `rrc suspects`, notes, the session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
-  1. The Imperial palace (imppal.mif, from `questimperial`'s end): its levels (`python3 -I tools/mif.py`), Jagar
-     Tharn's fight, and the quest's end: `+248E6` goes to `+24927` for a quest item picked with the pieces already 8
-     (the last dungeon's), which counts them to 9, calls `+1F2C6` (the ending: three cinematics by `+1ED99`, texts
-     57Ch, 57Dh, 57Fh, then an image and text 579h, `+1F466`), sets `world_flags` | 80h and clears DS:0F76, DS:05E6,
-     DS:0FCE. Port it before its session (the approach the person set: implement first, then test).
+  1. Jagar Tharn's fight on the palace's fourth level (from `questpalacedown`'s end, without the edits
+     `questfiregem` makes), then the gem picked after it.
   2. The palace's door with the pieces 9 (`+04248`, template 5DDh) and with fewer (`+04267`, the gates closed),
      both `unported` now.
-  3. Live play (`cinematic_tick`): the pass's rest after the palace's cinematic played live (`+041E4` on) is noted
-     as not ported.
+  3. Live play (`cinematic_tick`): the pass's rest after the palace's cinematic and after the ending's cinematics
+     played live (`+041E4` on, `+1F2C6`) are noted as not ported.
 - **Toolkit gaps open** (Rrecreate, fixed only while no census on a copy runs: a copy builds against the live
   checkout):
   - a session whose original writes a file after its last tick (AUTOMAP.64 at `questebonpalace`'s first end) has
