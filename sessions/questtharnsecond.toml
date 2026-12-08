@@ -1,0 +1,57 @@
+description = "Jagar Tharn woken with the first enemy actor's record marked taken, so his roll goes to record 1 (the boss's effect timers' switch)"
+inputs = "questtharnsecond.inputs"
+seconds = 3066.0
+
+[from]
+session = "questpalacedown"
+tick = 100
+cycle = 24430431485
+
+[trace]
+hash = "812ed29bf65445424daa5cd762f9953f72054f921c6770bbfb567f6539d381fa"
+run = "750a8ab4fba0a873b3f400b68a4ee39bb58c6ac70699576871e9ca0c3379b4ca"
+ticks = 64
+clockwork = "0.1.0"
+memory = "302c4d21606622199bed6bfc7c0fdd3faee9530ce6c1c85ae69e203e39acada5"
+identity = "ddfa28b4997e67a18e1601ec8185150f78a0527a7737a08e3352aca2a642e1ea"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26), facing him"
+
+[edit.value]
+x = 3008
+y = 3392
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26), facing him"
+
+[edit.value]
+x = 3008
+y = 3392
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26), facing him"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the player's health 2000 (the final boss's spells)"
+
+[edit.value]
+hp = 2000
+max_hp = 2000
+
+[[edit]]
+tick = 2
+at = "actors[15].flags"
+note = "a scenario: the first enemy actor (in use, freed before the boss is made into it) marked taken (100h), so +25E2F rolls the boss into record 1"
+value = 33036

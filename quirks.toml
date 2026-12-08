@@ -52,6 +52,7 @@ name = "boss_effects_first_enemy"
 at = "ACD.EXE+1A819"
 what = "+1A814 puts the final boss's effect timers (FFFFh, 19h, FFFFh, 32h at +2Ch..+33h) in the first enemy's 40h bytes of spell_timers ([1020h] + 40h) whichever record +1A62E rolls the boss in (its ES:DI, where its spells go): a boss made in another record leaves its effects on the first enemy"
 fix = "the boss's own enemy's bytes ([1020h] + 40h × (its record + 1))"
+shown = "questtharnsecond tick 3: spells.timers[108]"
 provenance = "agent"
 
 [[quirk]]

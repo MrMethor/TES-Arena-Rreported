@@ -10393,3 +10393,29 @@
 {"t":1796747042,"cmd":"compare","args":["questfiregem","--transplant","1","--fix","ending_win_song_kept_out"],"ok":false,"sourced":1}
 {"t":1796747108,"cmd":"quirk","args":["--help"],"ok":false}
 {"t":1796747120,"cmd":"work","ok":true}
+{"t":1796747419,"cmd":"unrun","args":["--lines","1"],"ok":true}
+{"t":1796747509,"cmd":"compare","args":["questtharn","--transplant","1","--fix","boss_effects_first_enemy"],"ok":true}
+{"t":1796747547,"cmd":"peek","args":["questtharn","--tick","2","actors","--len","644"],"ok":true}
+{"t":1796747547,"cmd":"trace","args":["questtharn","--tick","4"],"ok":true}
+{"t":1796747547,"cmd":"trace","args":["questtharn","--tick","6"],"ok":true}
+{"t":1796747549,"cmd":"peek","args":["questtharn","--tick","2","actors"],"ok":true}
+{"t":1796747553,"cmd":"peek","args":["questtharn","--tick","2","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796747554,"cmd":"peek","args":["questtharn","--tick","4","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796747561,"cmd":"peek","args":["questtharn","--tick","2","ACD.EXE+3C657","--len","224","--all"],"ok":true}
+{"t":1796747561,"cmd":"peek","args":["questtharn","--tick","4","ACD.EXE+3C657","--len","224","--all"],"ok":true}
+{"t":1796747564,"cmd":"peek","args":["questtharn","--tick","2","ACD.EXE+3C657","--len","224","--all"],"ok":true}
+{"t":1796747567,"cmd":"peek","args":["questtharn","--tick","2","ACD.EXE+3C657","--len","224","--all"],"ok":true}
+{"t":1796747568,"cmd":"peek","args":["questtharn","--tick","4","ACD.EXE+3C657","--len","224","--all"],"ok":true}
+{"t":1796747584,"cmd":"session","args":["add","questtharnsecond","--seconds","3066","--from","questpalacedown","--tick","100","--inputs","sessions/questtharn.inputs","--description","Jagar Tharn woken with the first enemy actor's record marked taken, so his roll goes to record 1 (the boss's effect timers' switch)"],"ok":true}
+{"t":1796747584,"cmd":"session","args":["edit","questtharnsecond","2","player_position","{\"x\":3008,\"y\":3392,\"z\":60}","--note","a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26), facing him"],"ok":true}
+{"t":1796747584,"cmd":"session","args":["edit","questtharnsecond","2","moved_position","{\"x\":3008,\"y\":3392,\"z\":60}","--note","a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26), facing him"],"ok":true}
+{"t":1796747584,"cmd":"session","args":["edit","questtharnsecond","2","player_angle","0","--note","a scenario: two cells north of Jagar Tharn's flat (23, 28), at (23, 26), facing him"],"ok":true}
+{"t":1796747584,"cmd":"session","args":["edit","questtharnsecond","2","player_record","{\"hp\":2000,\"max_hp\":2000}","--note","a scenario: the player's health 2000 (the final boss's spells)"],"ok":true}
+{"t":1796747584,"cmd":"session","args":["edit","questtharnsecond","2","actors[15].flags","33036","--note","a scenario: the first enemy actor (in use, freed before the boss is made into it) marked taken (100h), so +25E2F rolls the boss into record 1"],"ok":true}
+{"t":1796747597,"cmd":"record","args":["questtharnsecond"],"ok":true}
+{"t":1796747598,"cmd":"peek","args":["questtharnsecond","--tick","3","ACD.EXE+3C657","--len","56","--all"],"ok":true}
+{"t":1796747598,"cmd":"peek","args":["questtharnsecond","--tick","4","ACD.EXE+3C657","--len","56","--all"],"ok":true}
+{"t":1796747599,"cmd":"peek","args":["questtharnsecond","--tick","5","ACD.EXE+3C657","--len","56","--all"],"ok":true}
+{"t":1796747637,"cmd":"compare","args":["questtharnsecond","--transplant","1"],"ok":true,"session":"questtharnsecond","end":"match"}
+{"t":1796747667,"cmd":"compare","args":["questtharnsecond","--transplant","1","--fix","boss_effects_first_enemy"],"ok":false,"sourced":3}
+{"t":1796747746,"cmd":"compare","args":["questtharnsecond","--lockstep"],"ok":true,"session":"questtharnsecond","end":"census: 0 things differ"}

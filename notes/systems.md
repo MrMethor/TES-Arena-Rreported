@@ -1555,7 +1555,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   player's health 2000; his health 10 at tick 4: twelve swings took 27 of 500) matches whole, lockstep too: A, a
   step, swings, his death, and the level his experience gives, whose screen waits at its end. It showed the status
   effects' step (`+2EE38`) in the minute's event before the level check: the port had run it after the pass's
-  minute, and not at all when a level's screen came first.
+  minute, and not at all when a level's screen came first. Session `questtharnsecond` (the same start and edits, the
+  first enemy actor's 100h set at tick 2: `+25E2F` passes it, so the roll goes to record 1, while `+25E62` places
+  the freed actor 0 with record 0's stale data) shows `boss_effects_first_enemy`'s switch at tick 3 (spells.timers).
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

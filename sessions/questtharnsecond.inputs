@@ -1,0 +1,19 @@
+# From questpalacedown's end (the Imperial palace's fourth level, imppal4.inf), by edits two cells north of Jagar
+# Tharn's flat (*ITEM 73, JTHARN, MAP1 8030h at (23, 28)) at (23, 26), facing it (+y), the player's health 2000: A
+# readies the weapon; he wakes as the view draws him (+1A62E with race 2Ah, +1A814: the final boss); a step toward
+# him, then swings until he dies. Roadmap phase 10.
+3057000:{keydown a}
+3057300:{keyup a}
+3058000:{hold up 900}
+3060500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3061800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3063100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3064400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3065700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3067000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3068300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3069600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3070900:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3072200:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3073500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+3074800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
