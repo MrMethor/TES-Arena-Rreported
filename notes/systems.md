@@ -1544,7 +1544,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   it back: the screen after the ending is the second narration's chunk, the light tables and the heap's header,
   not the level (a drawing slip that changes nothing the game does: the next pass draws the view). The
   ending's last screen: `house.img` and 579h's text, a key or a click waited for; then the level's palette faded back
-  (`Drawn::LevelPaletteBack`). The sounds the pass started before the ending (the piece's fanfare) come before the
+  (`Drawn::LevelPaletteBack`). Played live (a port on its own), each cinematic ends in `cinematic_tick`, which goes
+  on from it (`ending_from`, the stage in `After::Ending`), and the last wait is the presentation's, as a message
+  box's (`Drawn::Wait` to a `message` tick, which takes the click's button as let go where `+16E76` leaves it down);
+  `quest_item_picked`'s state after the ending (the location kind 0) is set before its rest then, which reads the
+  kind only for a town's song (4). The sounds the pass started before the ending (the piece's fanfare) come before the
   narration's chunks. Session `questfiregem` (from `questpalacedown` tick 100: the fire gem picked in the palace, the
   ending to its last screen and the level back) matches whole, fields, frames, pictures between ticks, sound and files.
 - Jagar Tharn (imppal4.inf's `*ITEM 73`, `JTHARN`, flat 30h at (23, 28), with a trigger there): his flat wakes as

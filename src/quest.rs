@@ -587,7 +587,6 @@ impl Arena {
     fn quest_ending(&mut self, tick: &Tick) {
         use crate::drawn::Drawn;
         use crate::story::{PassShow, Story};
-        let playing = self.music.playing;
         // The sounds the pass started before it (the piece's fanfare) come before its narration's chunks.
         let started = std::mem::take(&mut self.sounds);
         self.narrated.extend(started);
@@ -608,17 +607,29 @@ impl Arena {
             self.music_driver.stop_song();
             self.music_driver.start_song(&crate::music::name_at(WIN_SONG), self.settings.music_volume);
         }
-        if !self.ending_cinematic(tick, NUJAGDTH_FLC, 0x57C, 0x64, false) {
-            return;
+        if self.ending_cinematic(tick, NUJAGDTH_FLC, 0x57C, 0x64, false, 1) {
+            self.ending_from(tick, 1);
         }
-        self.drawn.extend([Drawn::Darkened, Drawn::Show]);
-        let mut story = Story::default();
-        self.flc_once(tick, STAFF_FLC, &mut story, None);
-        self.flc_once(tick, KING_FLC, &mut story, None);
-        self.pass_shows.push(PassShow::Story(story));
-        if !self.ending_cinematic(tick, NUKING_FLC, 0x57D, 0x99, true)
-            || !self.ending_cinematic(tick, NUKING_FLC, 0x57F, 0x99, true)
-        {
+    }
+
+    /// The main quest's ending past its `stage`th cinematic (1 to 3), from `quest_ending` or, played live, from the
+    /// cinematic's end (`cinematic_tick`): `song_playing` is the one `+1F2C6` kept, which each cinematic's end puts
+    /// back. A cinematic that goes on live ends the pass's part.
+    pub(crate) fn ending_from(&mut self, tick: &Tick, stage: u8) {
+        use crate::drawn::Drawn;
+        use crate::story::{PassShow, Story};
+        let playing = self.music.playing;
+        if stage == 1 {
+            self.drawn.extend([Drawn::Darkened, Drawn::Show]);
+            let mut story = Story::default();
+            self.flc_once(tick, STAFF_FLC, &mut story, None);
+            self.flc_once(tick, KING_FLC, &mut story, None);
+            self.pass_shows.push(PassShow::Story(story));
+            if !self.ending_cinematic(tick, NUKING_FLC, 0x57D, 0x99, true, 2) {
+                return;
+            }
+        }
+        if stage <= 2 && !self.ending_cinematic(tick, NUKING_FLC, 0x57F, 0x99, true, 3) {
             return;
         }
         let house = crate::texts::name(rrc_runtime::original::program().bytes(DS + HOUSE_IMG, 13));
@@ -636,7 +647,10 @@ impl Arena {
         }
         self.drawn.push(Drawn::Copied);
         if !crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick) {
-            unported("the main quest's ending's last wait played live (ACD.EXE+1F40B)");
+            // Played live, the presentation waits there for a `message` tick, as a message box's does (which takes
+            // the click's button as let go, where +16E76 leaves it down).
+            self.drawn.push(Drawn::Wait);
+            self.message_waits = self.message_waits.saturating_add(1);
         }
         self.music.playing = playing;
         self.music_driver.stop_song();
@@ -660,12 +674,11 @@ impl Arena {
     /// One of the ending's cinematics (`+1ED99` with `cinematic_song_kept` 1): the screen kept as it begins
     /// (`+1EDA8`), the palette faded to black and the buffer and the screen cleared (`+1EE20`'s `+16EF2`), the FLC
     /// `flc` with template `key` in `colour`, going round or once through (`loops`).
-    fn ending_cinematic(&mut self, tick: &Tick, flc: &str, key: u16, colour: u8, loops: bool) -> bool {
+    fn ending_cinematic(&mut self, tick: &Tick, flc: &str, key: u16, colour: u8, loops: bool, stage: u8) -> bool {
         self.music.cinematic_kept = 1;
         self.drawn.extend([crate::drawn::Drawn::KeepScreen, crate::drawn::Drawn::Darkened]);
-        let after = crate::cinematic::After::Ending { colour, loops };
+        let after = crate::cinematic::After::Ending { colour, loops, stage };
         if !self.cinematic_of(flc, key, WIN_SONG, tick, after) {
-            unported("the main quest's ending's cinematics played live (ACD.EXE+1F2C6)");
             return false;
         }
         if let Some(c) = self.cinematic.take() {

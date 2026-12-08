@@ -130,7 +130,7 @@ impl Arena {
                 cinematic.colour = 0x39;
                 cinematic.in_order = true;
             }
-            crate::cinematic::After::Ending { colour, loops } => {
+            crate::cinematic::After::Ending { colour, loops, .. } => {
                 cinematic.colour = colour;
                 cinematic.loops = loops;
                 cinematic.in_order = true;
@@ -232,9 +232,7 @@ impl Arena {
                     self.imperial_palace_entered(playing);
                     unported("the pass's rest after the Imperial palace's cinematic played live (ACD.EXE+041E4 on)");
                 }
-                crate::cinematic::After::Ending { .. } => {
-                    unported("the main quest's ending's rest after a cinematic played live (ACD.EXE+1F2C6)");
-                }
+                crate::cinematic::After::Ending { stage, .. } => self.ending_from(tick, stage),
                 crate::cinematic::After::Taunt { kind, level } => {
                     self.taunt_ended();
                     let quests = self.quests();

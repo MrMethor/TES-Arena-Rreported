@@ -46,11 +46,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 - **Next, in order**, each a session from the last one's end: compared whole (`--transplant 1`) and in lockstep,
   `rrc suspects`, notes, the session added to `rrc.toml`'s scope, a commit, and a census on a copy every few sessions.
   1. The census of the commit after 79979f2 (the status step's move): what it finds in rests and journeys.
-  2. `+1730C`'s message boxes drawn with `choice::FONT` and colour 60h where the original draws in the font and the
-     colour the pass left (`questgates` showed it at the palace's gates: `sheet_page::FONT`, `CURRENT_COLOUR`):
-     artifacts.rs's "Your inventory is full." is one, no session shows it yet.
-  3. Live play (`cinematic_tick`): the pass's rest after the palace's cinematic and after the ending's cinematics
-     played live (`+041E4` on, `+1F2C6`) are noted as not ported.
+  2. Done: `+1730C`'s boxes that leave the colour as the pass had it (`+24A68`, the loot's; `+23926`, the full
+     inventory's) draw in `CURRENT_COLOUR`; `+16739` (too heavy) sets 60h itself. No session reaches the two yet.
+  3. Live play (`cinematic_tick`): the ending's cinematics and its last wait now go on live (`ending_from`); the
+     pass's rest after the palace's cinematic played live (`+041E4` on) is still noted as not ported (the pass's
+     code after the door ran before the cinematic).
 - **Toolkit gaps open** (Rrecreate, fixed only while no census on a copy runs: a copy builds against the live
   checkout):
   - a session whose original writes a file after its last tick (AUTOMAP.64 at `questebonpalace`'s first end) has
