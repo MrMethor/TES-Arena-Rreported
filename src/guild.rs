@@ -315,9 +315,10 @@ impl Arena {
                     .take(count)
                     .map(|r| r.try_into().expect("an 11-byte record"))
                     .collect();
-                // +1C6AC: the level and the margins not drawn (quirk guild_stock_terms_left: DS:13CC, DS:13CA and
-                // DS:13CB as their last writer left them, which the port doesn't keep: noted where they're used);
-                // fixed, drawn from the seed as a stock made anew draws them.
+                // +1C6AC: the level and the margins not drawn (quirk guild_stock_terms_left: DS:13CC as its last
+                // writer left it, which the port doesn't keep: noted where it's used; DS:13CA and DS:13CB, the haggle's
+                // margins, as the last set-up or haggle left them); fixed, drawn from the seed as a stock made anew
+                // draws them.
                 if rrc_runtime::keeps("guild_stock_terms_left") {
                     guild.terms_left = true;
                 } else {
@@ -325,6 +326,7 @@ impl Arena {
                     self.random.seed = seed;
                     guild.level = crate::store::stock_level(&mut self.random, self.location.kind);
                     guild.margins = crate::store::stock_margins(&mut self.random, GUILD, guild.level);
+                    self.haggle_margins = guild.margins;
                     self.random.seed = kept;
                 }
             }
@@ -333,6 +335,7 @@ impl Arena {
                 self.random.seed = seed;
                 guild.level = crate::store::stock_level(&mut self.random, self.location.kind);
                 guild.margins = crate::store::stock_margins(&mut self.random, GUILD, guild.level);
+                self.haggle_margins = guild.margins;
                 // +1C7CF: DS:13C8 FFh; from a level of 3 the magic items (up to the level, by DS:704A's makers).
                 self.resting.room = 0xFF;
                 if guild.level >= 3 {
@@ -1249,20 +1252,19 @@ impl Arena {
         }
     }
 
-    /// The haggle's margins: a magic item's the guild's; the potions' 44h each (quirk `guild_potion_margins_fixed`;
-    /// fixed, the guild's).
+    /// The haggle's margins: a magic item's DS:13CA and DS:13CB as they are (`+1CCCA`: the guild's set-up's, or the last
+    /// haggle's: a potion's 44h); the potions' 44h each (`+1CE84`, quirk `guild_potion_margins_fixed`; fixed, DS:13CA
+    /// and DS:13CB as a magic item's).
     fn guild_haggle_margins(&self, item: bool) -> [u8; 2] {
-        let own = self.guild.as_ref().map_or([0x44, 0x44], |g| g.margins);
         if item || !rrc_runtime::keeps("guild_potion_margins_fixed") {
-            self.guild_terms_used("the haggle's margins (DS:13CA, DS:13CB)");
-            own
+            self.haggle_margins
         } else {
             [0x44, 0x44]
         }
     }
 
     /// Where a stock read back left the level and the margins as their last writer left them (quirk
-    /// guild_stock_terms_left), their use is noted: the port doesn't keep DS:13CC's and the margins' writers.
+    /// guild_stock_terms_left), its use is noted: the port doesn't keep DS:13CC's writers (the items' makers' too).
     fn guild_terms_used(&self, what: &str) {
         if self.guild.as_ref().is_some_and(|g| g.terms_left) {
             unported(&format!(
@@ -1300,6 +1302,8 @@ impl Arena {
     /// `+19960`'s terms for the guild's haggle (DH 2) at its price.
     fn guild_haggle_begun(&mut self, item: bool, price: u32) {
         let (margins, mood) = (self.guild_haggle_margins(item), self.mood());
+        // +19999: the haggle's margins kept.
+        self.haggle_margins = margins;
         if let Some(g) = &mut self.guild {
             g.haggle = Some(crate::haggle::Haggle::new(2, price, margins, mood));
         }

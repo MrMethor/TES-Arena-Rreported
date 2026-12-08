@@ -353,6 +353,7 @@ name = "guild_potion_margins_fixed"
 at = "ACD.EXE+1CE84"
 what = "the potions' haggle loads the guild's margins (DS:13CA, DS:13CB) and overwrites both with 44h before +17447 (+1CE84, +1CE8C): every guild haggles a potion by the same margins, not the ones its level drew"
 fix = "the guild's own margins, as the magic items' haggle takes them (+1CCCA)"
+shown = "potionhaggle tick 36: haggle_margins[1]"
 provenance = "agent"
 
 [[quirk]]

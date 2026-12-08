@@ -222,6 +222,10 @@ field = "movement.special_wall"
 at = "special_wall_faced"
 
 [[map]]
+field = "haggle_margins"
+at = "haggle_margins"
+
+[[map]]
 field = "movement.buttons"
 at = "move_buttons"
 

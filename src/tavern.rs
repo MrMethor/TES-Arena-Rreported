@@ -440,6 +440,7 @@ impl Arena {
             t.level = level;
             t.margins = margins;
         }
+        self.haggle_margins = margins;
         self.tavern_menu_again(tick)
     }
 
@@ -1027,6 +1028,8 @@ impl Arena {
         let mood = self.mood();
         if let Some(t) = &mut self.tavern {
             t.haggle = Some(crate::haggle::Haggle::new(3, price, t.margins, mood));
+            // +19999: the haggle's margins kept.
+            self.haggle_margins = t.margins;
         }
         self.offer_opened(tick, "TAVERN.DAT", margin, (&keeper, &room), price);
         !self.tavern_poll(tick, Wait::RoomOffer, true)

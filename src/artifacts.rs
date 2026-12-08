@@ -204,6 +204,8 @@ impl Arena {
         if let Some(t) = &mut self.tavern {
             t.haggle = Some(crate::haggle::Haggle::new(kind, u32::from(price), [0x1E, 0x28], mood));
         }
+        // +19999: the haggle's margins kept.
+        self.haggle_margins = [0x1E, 0x28];
         // +199B5: `negotbut.img`; +19EC1: with a price of 1 `yesno.img` over it; the text of situation 0 (`+19D3D`).
         self.row_picture(0x1322);
         if price == 1 {

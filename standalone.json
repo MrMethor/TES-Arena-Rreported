@@ -980,6 +980,12 @@
       "type": "u16"
     },
     {
+      "field": "haggle_margins",
+      "offset": 249290,
+      "size": 2,
+      "type": "u8[2]"
+    },
+    {
       "field": "movement.buttons",
       "offset": 289273,
       "size": 1,

@@ -214,6 +214,10 @@ struct Arena {
     /// The mages' guild's screens while they run (`guild.rs`).
     #[serde(default)]
     guild: Option<guild::Guild>,
+    /// DS:13CA, DS:13CB (`haggle_margins`): the margins a haggle takes, as a service's set-up drew them (`+16438`) or
+    /// the last haggle began with them (`+19999`).
+    #[serde(default)]
+    haggle_margins: [u8; 2],
     /// A citizen's talk while it runs (`talk.rs`).
     #[serde(default)]
     talk: Option<talk::Talk>,

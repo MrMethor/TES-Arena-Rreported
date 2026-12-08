@@ -499,6 +499,7 @@ impl Arena {
             }
         };
         self.random.seed = kept;
+        self.haggle_margins = margins;
         self.store = Some(Store {
             kind: EQUIPMENT,
             seed,
@@ -1039,6 +1040,8 @@ impl Arena {
         let mood = self.mood();
         if let Some(s) = &mut self.store {
             s.haggle = Some(crate::haggle::Haggle::new(kind, price, s.margins, mood));
+            // +19999: the haggle's margins kept.
+            self.haggle_margins = s.margins;
         }
     }
 

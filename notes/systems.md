@@ -1076,8 +1076,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 ## The haggle (2026-11-28; roadmap phase 5, `src/haggle.rs`; sessions `haggle`, `haggle2`, `haggle3`, `haggle4`, `potionhaggle`, `roomhaggle`, `sellhaggle` match whole)
 
 - `+19960` (DH the kind: 1 the store buying, 2 the guild, 3 the tavern's room, 4 the store selling; 5 and 6 others,
-  not ported) sets its terms as it begins: the price (past 65000 halved, not ported), the margins (DS:13CA, DS:13CB:
-  the caller's; the guild's potions 44h each, quirk `guild_potion_margins_fixed`), the player's mood (DS:65AA: the
+  not ported) sets its terms as it begins: the price (past 65000 halved, not ported), the margins (BX and CL, kept in
+  DS:13CA and DS:13CB at `+19999`: the caller's, which read them there as the service's set-up drew them, `+16438`;
+  the guild's potions 44h each, quirk `guild_potion_margins_fixed`, so a magic item haggled after them in the same
+  visit, `+1CCCA`, takes 44h too; the artifact's contact 1Eh and 28h; mapped as `haggle_margins` since 2026-12-08),
+  the player's mood (DS:65AA: the
   personality's percent, `+17447` of DS:01D3, at every caller), the patience (DS:65B1: 8 less the margin over 52), the
   least the keeper takes (DS:65AD: the price less a 256th of it times ((100h less the margin) / 2 + 19h + the mood / 2)
   / 2, a word; selling, or a share past 7FFFh, the price more by it: the most he gives), how he meets an offer (DS:65B2:
