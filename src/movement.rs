@@ -295,6 +295,8 @@ pub struct Walker<'a> {
     pub status_own: &'a mut (u16, Vec<u8>),
     /// DS:7979: a key's message formatted into it.
     pub formatted: &'a mut crate::Formatted,
+    /// DS:12BC (`Arena::loot_kind`): a door's key message is boxed while it isn't 0.
+    pub loot_kind: &'a mut u8,
     /// The faced cell the right button named (`+28E75`), for `Arena::faced_named` after the walk.
     pub named: &'a mut Option<u16>,
     /// DS:CD4E's task, and the exit wall walked into in the pass.

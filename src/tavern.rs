@@ -189,11 +189,11 @@ pub struct Tavern {
     pub haggle: Option<crate::haggle::Haggle>,
 }
 
-/// A tavern's room as the player has it: DS:12BC (its file read), DS:12BE (rented now), DS:12BD the days, DS:1019 its
-/// hours left (mapped), DS:12CA its end; `+1DA55` clears them as a tavern's menu opens.
+/// A tavern's room as the player has it: DS:12BE (rented now), DS:12BD the days, DS:1019 its hours left (mapped),
+/// DS:12CA its end; `+1DA55` clears them as a tavern's menu opens. Its file read is DS:12BC (`Arena::loot_kind`,
+/// which other routines write too).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Room {
-    pub file: bool,
     pub rented: bool,
     pub days: u8,
     pub hours: u16,
@@ -449,7 +449,7 @@ impl Arena {
     fn tavern_menu_again(&mut self, tick: &Tick) -> bool {
         self.mouse.update(&mut self.movement.buttons, tick);
         self.pointer_polled();
-        let room = self.room.rented || self.room.file;
+        let room = self.room.rented || self.loot_kind != 0;
         if !self.open_choice(tick, &menu_box(room)) {
             self.tavern_closed();
             return false;
@@ -631,7 +631,7 @@ impl Arena {
                     }
                 }
                 Wait::Menu => {
-                    let room = self.room.rented || self.room.file;
+                    let room = self.room.rented || self.loot_kind != 0;
                     if let Some(choice) = self.choice_poll(tick, &menu_box(room)) {
                         return !self.tavern_menu_chosen(tick, choice, room);
                     }
@@ -1146,16 +1146,16 @@ impl Arena {
         let name = format!("in{}", &re[2..]);
         match rrc_runtime::original::saved(&name).ok().filter(|f| f.len() >= 6) {
             Some(f) => {
-                self.room.file = true;
+                self.loot_kind = 1;
                 self.room.hours = u16::from_le_bytes([f[0], f[1]]);
                 self.room.end = u32::from_le_bytes([f[2], f[3], f[4], f[5]]);
                 let left = self.room.end.wrapping_sub(self.clock.minutes) as i32;
                 if left < 0 || left <= 0x3C {
                     self.room.hours = 0;
-                    self.room.file = false;
+                    self.loot_kind = 0;
                 }
             }
-            None => self.room.file = false,
+            None => self.loot_kind = 0,
         }
     }
 

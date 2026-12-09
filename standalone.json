@@ -986,6 +986,12 @@
       "type": "u8[2]"
     },
     {
+      "field": "loot_kind",
+      "offset": 249020,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "movement.buttons",
       "offset": 289273,
       "size": 1,

@@ -218,6 +218,13 @@ struct Arena {
     /// the last haggle began with them (`+19999`).
     #[serde(default)]
     haggle_margins: [u8; 2],
+    /// DS:12BC (`loot_kind`), a byte several routines share: what a loot's list was opened from (`+24658`: a
+    /// monster's race, a person's class, a key's number, a pile's kind), a tavern room's file read (`+1D98C`: 1, else
+    /// 0; the room's time up, `+1DB58`: 0), and the counter of the guild's exchange sorts (`+1C347`, `+1D1D3`: 0 at
+    /// their ends, two or more to sort). The tavern's menu and rest read it as the room's file; a key's message
+    /// (`+24E09`) is boxed while it isn't 0, else put on the status line.
+    #[serde(default)]
+    loot_kind: u8,
     /// A citizen's talk while it runs (`talk.rs`).
     #[serde(default)]
     talk: Option<talk::Talk>,
@@ -2322,6 +2329,7 @@ impl Arena {
             pending_cast: &mut self.pending_cast,
             status_own: &mut self.status_own,
             formatted: &mut self.formatted,
+            loot_kind: &mut self.loot_kind,
             named: &mut self.named,
             leave_task: self.town.leave_task,
             exit,
@@ -3416,6 +3424,7 @@ impl Arena {
                 movement: &mut self.movement,
                 moved: (self.moved.x, self.moved.y),
                 formatted: &mut self.formatted,
+                loot_kind: &mut self.loot_kind,
             }
             .act_on_pick(tick);
             // +299D5: the Oghma Infinium's level screen stops the pass there.

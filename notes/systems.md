@@ -275,8 +275,8 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   in most sessions' tails). Its writers (the program's `7979h` references, 2026-12-08): F2's "Your position is %d,
   %d." (+04964, 0Fh passes; ported), "You see a %s..." (+1F4FD), the coffer (+2396F), a key's message (+24DD1:
   "You have found %s key." with AH 1, "You open door with %s key." with AH 0, the key's name DS:342B's by (key − 1)
-  % 12; a message box with DS:12BC nonzero, else the status line for 1Eh passes: DS:12BC, shared by the loot's
-  list's kind and a tavern room's file, isn't kept, and the port takes the box), a broken item (+2AC76) and the
+  % 12; a message box with DS:12BC nonzero, else the status line for 1Eh passes; DS:12BC (`loot_kind`, mapped) is kept
+  whole, its writers below, and session `keystatus` sets it 0 for the gate in `cell`), a broken item (+2AC76) and the
   right button's naming (+28E75). An automap note copies its 60 bytes from it (`+23FB3`), so its tail is saved.
 - The right button released on a faced cell (+28355, `+28E75`; sessions `namedstore`, `namedtavern`,
   `namedtemple`, `namedguild`, `wildinn`, `wildtemple`): in the wilderness, a wall of one texture (its word positive,
@@ -798,6 +798,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   crime").
 - `tavern_menu` (+1D27C): DS:137F 4; MENU OPTIONS (DS:723C, letters BGSRE): Buy Drinks (+1D4C3), Get a Room
   (+1D5CB), Sneak into a Room (+1D5D9), Rumors (+1D68C), Exit; with a room had (DS:12BE or DS:12BC) only BRE (DS:72B8).
+  DS:12BC (`loot_kind`, ACD.EXE+3CCBC) is one byte several routines share, kept whole as `Arena::loot_kind`: the
+  room's file read (+1D98C: 1 when the file holds a room, 0 when not; +1DB58 at the room's time up 0), the loot's list's
+  kind (+24658: a body's race for a monster, else its class; a pile's kind; a key's number at +24DD1 and at the give),
+  a guild's spells sorted with two or more (+1C355: 0) and its magic items with two or more (+1D1DA: 0); read by the
+  tavern's menu (a room had), the rest's room hours and the key's message (boxed when not 0).
   Its close +1D3D1.
 
 ## The level-up (2026-11-20; roadmap phase 6, session `levelup`)

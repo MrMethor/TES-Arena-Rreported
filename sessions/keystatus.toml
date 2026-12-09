@@ -1,0 +1,22 @@
+description = "cell from tick 427 with DS:12BC 0 (a scenario): the gate opened with the ruby key puts the key's message on the status line, not in a box"
+inputs = "keystatus.inputs"
+seconds = 412.0
+
+[from]
+session = "cell"
+tick = 427
+cycle = 3147353068
+
+[trace]
+hash = "4ca79a993d589fdfcd9e9a6365aaea17a69d657362b57bfcc842320c7a41128e"
+run = "e1503e95b4d1a75449502703968d9e5273f0d8b0c1f788ebbf7b4283e0fe7c30"
+ticks = 88
+clockwork = "0.1.0"
+memory = "ba4b7364cf18202bdab3989dbbfaf6bde188646bd03364317f0e9b3361d86cbd"
+identity = "00d0b1c8c4ec6cb70b8e927f5175f3d7f7a880228f4527014cebe6d8c277fef8"
+
+[[edit]]
+tick = 2
+at = "loot_kind"
+note = "a scenario: DS:12BC is 0 when a guild's sorted list or a tavern's room left it so; here the ruby key found left 10"
+value = 0

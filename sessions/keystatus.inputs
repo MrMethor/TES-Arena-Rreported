@@ -1,0 +1,7 @@
+# From cell's tick 427, after the ruby key was taken: the gate at map cell (4,23) opened with it (START.MIF's
+# LOCK: 04 17 0A), as cell's inputs do; DS:12BC set to 0 by an edit, so the key's message goes to the status line
+393700:{hold right 250}
+394100:{hold up 700}
+395400:{move 330 60}
+396000:{click 330 60}
+399200:{enter}

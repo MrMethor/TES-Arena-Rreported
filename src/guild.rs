@@ -340,6 +340,10 @@ impl Arena {
                 self.resting.room = 0xFF;
                 if guild.level >= 3 {
                     guild.items = magic_stock(&mut self.random, guild.level);
+                    if guild.items.len() >= 2 {
+                        // +1D1DA on: DS:12BC the sort's counter, 0 at each pass's end (`loot_kind`).
+                        self.loot_kind = 0;
+                    }
                 }
                 self.random.seed = kept;
             }
@@ -640,6 +644,10 @@ impl Arena {
             })
             .collect();
         spells_sorted(&mut list, |n| price(&self.spells, n));
+        if list.len() >= 2 {
+            // +1C355 on: DS:12BC the sort's counter, 0 at each pass's end (`loot_kind`).
+            self.loot_kind = 0;
+        }
         let format = crate::choice::text(POTION_ROW);
         let texts: Vec<Vec<u8>> = list
             .iter()

@@ -405,9 +405,16 @@ impl Walker<'_> {
             }
         };
         if key_used {
-            // ACD.EXE+24DD1 with AH 0: the key's message, in a message box.
-            self.formatted.write(&key_text(lock_key, false));
-            message_box(self.mouse, self.movement, tick);
+            // ACD.EXE+24DD1 with AH 0: the key's message, in a message box while DS:12BC isn't 0 (+24E09: whatever
+            // last wrote it, `Arena::loot_kind`), else in the status line for 1Eh passes.
+            let text = key_text(lock_key, false);
+            self.formatted.write(&text);
+            if *self.loot_kind != 0 {
+                message_box(self.mouse, self.movement, tick);
+            } else {
+                *self.status_own = (crate::STATUS_FORMATTED, text);
+                *self.status = crate::Status { text: crate::STATUS_FORMATTED, timer: 0x1E };
+            }
         }
         // ACD.EXE+28C95: it opens (the view's DS:CCC8 is its cell in the map), with its sound (+28CCF: its
         // kind's, the cell's low byte >> 6, at the player's cell).
@@ -730,6 +737,8 @@ pub struct Picking<'a> {
     pub moved: (u16, u16),
     /// DS:7979, a key's message formatted into it.
     pub formatted: &'a mut crate::Formatted,
+    /// DS:12BC (`Arena::loot_kind`): a key given sets it to its number.
+    pub loot_kind: &'a mut u8,
 }
 
 impl Picking<'_> {
@@ -804,6 +813,8 @@ impl Picking<'_> {
     /// ACD.EXE+19456 with AH 3 (ACD.EXE+248C5): key `key` in the first empty slot of `player_keys`, and its
     /// message (ACD.EXE+24DD1 with AH 1: "You have found %s key.") in a message box.
     fn give(&mut self, key: u8, tick: &Tick) {
+        // +248B3's +24658: DS:12BC the key's number, so its message is boxed.
+        *self.loot_kind = key;
         if let Some(slot) = self.player.keys.iter_mut().find(|k| **k == 0xC5) {
             *slot = key;
         }
@@ -816,9 +827,8 @@ impl Picking<'_> {
 
 /// `+24DD1`'s text, formatted into DS:7979 (`+08D14`): key `key`'s name (DS:342B's, by (key − 1) % 12) in "You have
 /// found %s key." (DS:4CA5, AH nonzero, `found`) or "You open door with %s key." (DS:4CBC). Its message box follows
-/// with DS:12BC nonzero (the loot's list's kind, a tavern's room's file: its other uses), else the status line for
-/// 1Eh passes; the port, which doesn't keep DS:12BC, takes the box. A key 0 would divide out of range (`+24DDA`):
-/// its callers give none.
+/// with DS:12BC nonzero (`Arena::loot_kind`: a found key's number, so always), else the status line for 1Eh passes.
+/// A key 0 would divide out of range (`+24DDA`): its callers give none.
 pub(crate) fn key_text(key: u8, found: bool) -> Vec<u8> {
     let name = crate::texts::nth_text(0x3BA00 + 0x342B, usize::from(key.wrapping_sub(1) % 12));
     let format = crate::choice::text(0x3BA00 + if found { 0x4CA5 } else { 0x4CBC });

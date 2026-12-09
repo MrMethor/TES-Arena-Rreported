@@ -45,8 +45,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   services' exits) and `wildinn`, `wildtemple` (from `wildcrypt` by an edit of the wilderness's cell, `MEM+76C84`).
   DS:7979 (`status_formatted`, 48 bytes) is mapped as `formatted`, written by every writer the port has (F2's
   position, "You see a %s...", the coffer, a key's messages, an item broken, the naming); F2 ported, F3 not. A key's
-  message is boxed or put on the status line by DS:12BC; the port always boxes it (`notes/systems.md`, "U, P, C and
-  the status line"). Rrecreate D257: a scenario's edit of an allocated segment by its linear address reaches the
+  message is boxed or put on the status line by DS:12BC (`loot_kind`, kept whole: session `keystatus` shows the
+  status line; `notes/systems.md`, "U, P, C and the status line"). Rrecreate D257: a scenario's edit of an allocated segment by its linear address reaches the
   port's field there (the wilderness edit needed it).
 - **The main quest:** pieces 1 to 8 taken, the Imperial palace entered with them (`questimperial`), and the quest's
   ending ported (`+24927`, `+1F2C6`; `notes/systems.md`, "The main quest's ending"): `questpalacedown` (from

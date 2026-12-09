@@ -156,7 +156,7 @@ impl Arena {
                 // +1D324: the room's file read (+1D98C); none, or no hours left in it, "You'll need a room..." (DS:74DF).
                 TAVERN => {
                     self.room_file_read();
-                    !(self.room.file && self.room.hours != 0)
+                    !(self.loot_kind != 0 && self.room.hours != 0)
                 }
                 _ => self.games.loaded_80 == 0,
             }
@@ -662,7 +662,8 @@ impl Arena {
                 let left = self.room.end.wrapping_sub(self.clock.minutes) as i32;
                 let by_time = if left < 0 { 0 } else { (left as u32).div_ceil(0x3C) as u16 };
                 if by_time == 0 {
-                    self.room.file = false;
+                    // +1DB58: DS:12BC and DS:12BE 0, "Your room time is up" (DS:747A).
+                    self.loot_kind = 0;
                     self.room.rented = false;
                     message_box(&mut self.mouse, &mut self.movement, tick);
                     self.room.hours = 0;

@@ -226,6 +226,10 @@ field = "haggle_margins"
 at = "haggle_margins"
 
 [[map]]
+field = "loot_kind"
+at = "loot_kind"
+
+[[map]]
 field = "movement.buttons"
 at = "move_buttons"
 

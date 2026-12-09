@@ -108,6 +108,9 @@ impl Arena {
         let index = usize::from(self.actors[actor].data / 1054);
         // +248B3's +24658: DS:12BC the creature's +4 or +5, DS:12BD 0 or 1, DS:12BE its record; DS:4BF6 cleared,
         // DS:4BF4 0. +24A78: the gold.
+        if let Some(c) = self.creatures.as_ref().and_then(|c| c.get(index)) {
+            self.loot_kind = if c.flags & 0x1000 != 0 { c.race } else { c.class };
+        }
         self.piles.building.fill(0);
         let gold = self
             .creatures
@@ -269,6 +272,7 @@ impl Arena {
     /// `+24330` makes them as it is clicked (not ported); then listed (`pile_items`). True when the list waits.
     pub(crate) fn pile_clicked(&mut self, kind: u8, cell: u16, tick: &Tick) -> bool {
         // +24658: DS:12BC the kind, DS:12BD 0Fh, DS:12C0 the cell; DS:4BF6 cleared, DS:4BF4 0.
+        self.loot_kind = kind;
         self.piles.building.fill(0);
         if self.level.flat_kinds.get(13) == Some(&kind) {
             self.quest_item_picked(tick, cell);
@@ -414,6 +418,8 @@ impl Arena {
     /// `+248C5`: key `key` in the first empty place of `player_keys` (C5h), and its message (`+24DD1` with AH 1, "You
     /// have found %s key.") in a message box.
     fn key_found(&mut self, key: u8, tick: &Tick) {
+        // +248B3's +24658: DS:12BC the key's number, so its message is boxed.
+        self.loot_kind = key;
         if let Some(slot) = self.player.keys.iter_mut().find(|k| **k == 0xC5) {
             *slot = key;
         }
