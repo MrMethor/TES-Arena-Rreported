@@ -706,17 +706,23 @@ impl Arena {
             let number = self.level.number;
             self.piles.building[4] = number;
             self.piles.building[1] = kind;
-            // +24431: the level's piles already as many as the cap: DS:4D76's, read with DS the page frame's (quirk
-            // treasure_cap_from_page_frame: E000:4D76's byte).
-            let cap = if rrc_runtime::keeps("treasure_cap_from_page_frame") {
-                tick.inputs.at_site("ACD.EXE+2444C").u8("treasure_cap")
-            } else {
-                most
-            };
-            let here = (0..usize::from(self.piles.count))
-                .filter(|&i| self.piles.records[i * PILE + 4] == number)
-                .count();
-            if here >= usize::from(cap).max(1) {
+            // +24431: the level's piles already as many as the cap, counted one by one, the cap read at each of this
+            // level's (none read with no pile): DS:4D76's, read with DS the page frame's (quirk
+            // treasure_cap_from_page_frame: E000:4D76's byte, which the presentation's loading changes in the pass).
+            let mut here = 0u8;
+            let full = (0..usize::from(self.piles.count)).any(|i| {
+                if self.piles.records[i * PILE + 4] != number {
+                    return false;
+                }
+                here = here.wrapping_add(1);
+                let cap = if rrc_runtime::keeps("treasure_cap_from_page_frame") {
+                    tick.inputs.at_site("ACD.EXE+2444C").u8("treasure_cap")
+                } else {
+                    most
+                };
+                here >= cap
+            });
+            if full {
                 continue;
             }
             // +245CF: each kind by its chance.
@@ -777,26 +783,30 @@ impl Arena {
 
     /// `+24688`: gold by the kind (DS:4D22): a house's 2 to 10 (half in a village, else doubled), a palace's by the
     /// location's type (DS:4BEE), a noble's ten times a house's, a dungeon's and a crypt's 1 to 100 plus the level
-    /// squared.
+    /// squared, the wilderness's 1 to 5. False where the original makes no pile of it.
     fn treasure_gold(&mut self, kind: u8, pile: &mut [u8; PILE]) -> bool {
-        // The pile's record as the last left it: only the gold and +7 set.
+        // The pile's record as the last left it: only the gold and +7 set. `+2485A`: a village's halved by `shr`,
+        // whose carry (the roll's low bit) is the flag `+24688` returns: the caller (`+243DA`) takes it for a failure
+        // and makes no pile (quirk village_house_gold_odd_dropped). The other kinds' `add` and `mul` leave it clear.
         let house = |a: &mut Arena| {
             let g = a.random.range(2, 0x0B);
-            if a.location.kind == 2 { g >> 1 } else { g.wrapping_add(g) }
+            if a.location.kind == 2 { (g >> 1, g & 1 != 0) } else { (g.wrapping_add(g), false) }
         };
-        let gold = match kind {
+        let (gold, carry) = match kind {
             0 => house(self),
-            1 => word(0x4BEE + 2 * u32::from(self.location.kind)),
-            2 => house(self).wrapping_mul(10),
-            _ => {
+            1 => (word(0x4BEE + 2 * u32::from(self.location.kind)), false),
+            2 => (house(self).0.wrapping_mul(10), false),
+            3 | 4 => {
                 let roll = self.random.range(1, 0x65);
                 let n = u16::from(self.level.number);
-                n.wrapping_mul(n).wrapping_add(roll)
+                (n.wrapping_mul(n).wrapping_add(roll), false)
             }
+            // DS:4D22's sixth entry, +24705: a roll of 1 to 5.
+            _ => (self.random.range(1, 6), false),
         };
         pile[7] = 0xFF;
         pile[5..7].copy_from_slice(&gold.to_le_bytes());
-        true
+        !(carry && rrc_runtime::keeps("village_house_gold_odd_dropped"))
     }
 
     /// The items' level by the kind (DS:4D2C): a house's 1 to 5, a palace's 16, 14 or 12 by the location's type, a

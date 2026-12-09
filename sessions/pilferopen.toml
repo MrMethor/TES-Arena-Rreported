@@ -1,0 +1,28 @@
+description = "A house's lock picked and opened: pilfer's with the seed set before the click, the house entered (+040FD)"
+inputs = "pilferopen.inputs"
+seconds = 645.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "9d00b83b7f89dc236f639d0b63d72582722116d2dd7e8bc314171c610f74c722"
+run = "e0456d6f3ce1ff2b56861d4b9b8c564a245c49c1c2b6df08dc66aa84302e911a"
+ticks = 47
+clockwork = "0.1.0"
+memory = "b3939715d3d8a88dd57908532c36bf928b94971ddf915da3aa3087a158530ac0"
+identity = "07e0f71a42c994cb431af20bb9df3e9f6c0b0e028afafb37fb44e4b247bed8cd"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (as door)"
+value = 0
+
+[[edit]]
+tick = 12
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its words' rolls 47, then 0: the player's chance against the lock met, opened)"
+value = 83

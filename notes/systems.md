@@ -262,7 +262,8 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   nothing. The list (+25B18, +31C30) and using one (+19427: 8Fh +23991, 8Dh +2393A, else +2A4B3) aren't ported.
 - P (`key_p` +25699): "Select target for pilfering..." (DS:5B5C) until cleared and `player_flags` | 1: the next
   pick steals (+1F4AC's +200B7 on a creature; a locked door's lockpicking, +28D4E); `+256AF` (from +1F4AC, the bar's
-  right click +28542, +28D0B) clears it and the text. Stealing isn't ported.
+  right click +28542, +28D0B) clears it and the text. Stealing from a creature (+200B7) isn't ported; a lock's
+  picking is ("Theft and the crime", pilfering).
 - C (+2568D): `cast_spell` (+2598A) unless `player_flags` & 8, which the sessions' player has: no session casts.
 - The status line: `status_text` (DS:061A, near; its segment DS:061C always the data segment) and `status_timer`
   (DS:061E): `+00511` in command_keys (after the cell's message) draws it centred at (A0h, 14h) in 70h and 9Fh and
@@ -760,7 +761,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+2474C`, level 16, its condition a share by DS:4D6E/4D73), a magic weapon or armour (`+247F8`), each a pile at a
   TARG cell not taken (`+24628`, never the last), and the pile's flat (`+244F8`: the INF's `*ITEM 3` for a magic
   weapon alone, else 4 to 6). Quirks: treasure_cap_from_page_frame (the tries' cap read from E000:4D76, the input
-  `treasure_cap`), treasure_magic_kind_leaked (the level handler's BX as the magic arms' kind).
+  `treasure_cap`: `+24431` counts the level's piles one by one and reads it at each, none read with no pile; the
+  pass's loading changes it, so the port reads it per pile with `at_site`), treasure_magic_kind_leaked (the level
+  handler's BX as the magic arms' kind), village_house_gold_odd_dropped (`+24688` returns the carry its handler left
+  and the loop, `+243DA`, makes no pile on one: a village house's gold, `+2485A`, is halved by `shr`, so an odd roll
+  makes none; the other handlers' `add` and `mul` leave it clear). The wilderness's handler is `+24705`, a roll of 1
+  to 5. A house gets treasure when entered with DS:191D, as a lock opened does (session `pilferopen`).
 - The item makers: plain armour `+201C9` and weapons `+201F2` (`wake.rs`), magic ones `+20262`/`+2028E` (`+20542`,
   `+2062D` with DS:13F0 1: a kind, then by a roll of 10 a material `+206FC`, an enchantment `+2075D`, or both
   `+20803`; built by `+20971`/`+20822`), a potion `+1D13A`, a magic item `+1D188` (three kinds by a draw: `+1CEA6`,
@@ -1155,6 +1161,23 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   "People" below; session `stealcall`). `+03F21` sets the other call (`+03F3B`, DS:1A8E's voice; not ported). The
   services don't open while `crime_timer` runs (+20DDF, +1C08C, +1D28F); `world_setup` clears it (+22946). A blow at a
   door or a flat (`combat.rs`, `crime_check`) runs the same `+03EBE`, still noted there.
+- Pilfering a lock (2026-12-09; P, then a click on a locked door or a closed building; `clicks::Lock::pilfer`,
+  `Walker::unlock`): `+256AF` ends pilfering first (quirk `pilfer_cancel_tests_other_flags`). `pilfered_cells` (DS:0F88, 32 words, FFFFh none,
+  made none as a level is entered, `+22B9B`) holds the cells a pick failed at: `+28D90` searches it for the faced cell
+  (DS:CB92), `+28D9E` puts DS:CB92 into its first free word (none free, nothing). A building (`+040A2`, after
+  `+0402F`'s level into DS:13CC): a cell there gets away by 50; else `+16D39` (`skill_chance` against the level, a
+  percent roll at most it) opens it (`+040FD`, as Open's), or the cell is put there and the chance is what gets away
+  by; then `+03F6E` (caught when a percent roll is below 100 less it): caught, the crime (`+03EBE`), else the click's
+  failure (`+29706`: DS:7BFA for 0Fh passes) and no lock's text. A door with a lock and no key (`+28D4E`, the key's
+  number into DS:13CC): a cell there, the failure; else `+16D39` against the key: opened, `+29719`'s text (DS:7C05)
+  and the lock's cell made FFFFh (no key's message); not, the failure and the cell put there. No escape roll, no
+  crime. Sessions (from `exit`'s end, the village house `door` enters): `pilfer` (the pick failed, got away),
+  `pilferopen` (the seed set: opened, the house entered with its treasure), `pilfercaught` (the seed set: caught, the
+  crime; its run ends in an FLC's frame wait, `+0660A`, which its recording says), `pilferflags` (a caster with no
+  other flag, so `+256AF` leaves pilfering on: `pilfer_cancel_tests_other_flags` shown) match whole. The lock's
+  opening sound (`+040FD`, 15h) is played before the house's level is entered in the same tick: the port keeps a
+  tick's sounds across a level's first pass (`sounds_pass_from`), which starts the "a sound started in the pass" test
+  afresh.
 
 ## People (2026-11-28; `src/people.rs`, `src/creatures.rs`; sessions `stealcall`, `stealseen` match whole)
 
@@ -1683,7 +1706,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   box's polling moves it; the port takes a special wall after the walk and writes `view.click` again after it
   (`places::exit_wall`). Session `palacenight` (as `questpalace` without its clock's edits: Eldenroot's palace
   door clicked by night, the box answered by a click) matches whole, lockstep too. The building's lock picked
-  (`+040A2`, pilfering) isn't ported.
+  (`+040A2`, pilfering): "Theft and the crime".
   A journey from a dungeon's way out sets `world_flags` 80h (`+0459D`), on which `collide` stops testing the step's
   other candidates (`+0F4A4`, `+0F4B6`, `+0F4C8`): after it no further walk into the way out.
 - Jagar Tharn's taunt (`rest::taunt`): an encounter's creatures (`+1A314`) while `player_state` & 8000h (a piece

@@ -1,0 +1,22 @@
+description = "A house's lock picked: P, then a click on its door (+040A2), the escape roll and the crime or the failure (roadmap phase 4)"
+inputs = "pilfer.inputs"
+seconds = 645.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "e9a5ace7a765b5b697dcb96e46ec29f60fa033dabd3fb77482ea333d4384a66e"
+run = "914427c036b16cc0ca3bc43cd72f81437a47b1edc7ae4ced2a545f3165e35a79"
+ticks = 75
+clockwork = "0.1.0"
+memory = "842c4400b7290199d3ce4e6224206bddf92edc2a3b63c0fd50b7e6bfdefa3297"
+identity = "885d909c7757f3b6a3620e4669fef622e96c23a0751c58f7bdf04bdd2c0a6d67"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (as door)"
+value = 0

@@ -760,6 +760,10 @@ field = "held_items"
 at = "held_items"
 
 [[map]]
+field = "pilfered"
+at = "pilfered_cells"
+
+[[map]]
 field = "weather"
 at = "weather"
 

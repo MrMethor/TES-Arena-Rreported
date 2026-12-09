@@ -122,6 +122,7 @@ const FIELDS: &[Field] = &[
     engine("status.text", 0x0476, "u16"),
     engine("weapon.blocked", 0x047C, "u16"),
     engine("held_items", 0x047E, "u8[48]"),
+    engine("pilfered", 0x0DE4, "u16[32]"),
     engine("player.keys", 0x04AE, "u8[12]"),
     engine("spells.known", 0x0367, "u8[162]"),
     engine("spells.status", 0x04BC, "u8[960]"),

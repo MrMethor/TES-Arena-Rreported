@@ -1,0 +1,28 @@
+description = "A house's lock picked and the pilferer caught: pilfer's with the seed set before the click, the crime (+03EBE) and the guards called"
+inputs = "pilfercaught.inputs"
+seconds = 650.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "24f2b64463bd70a4dd2ca2984f77591141ed1606cb05fbbed08a39d49d9d83db"
+run = "744bd20cf39c7b6b63203ae428f5afb9c5cb5a8d9d2d03385368d84a1473344d"
+ticks = 70
+clockwork = "0.1.0"
+memory = "2b35cf7a18c15de227179214774a1b2aa212b491247afc2a70e0db2cd5af83d7"
+identity = "b8bc1f602ab0c6d4d3c766035e7cb7e1e28b36e03355e7ef5a1fe0c49f512b2e"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (as door)"
+value = 0
+
+[[edit]]
+tick = 12
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its words' rolls 64, 99, 0: the pick failed, then caught)"
+value = 2623

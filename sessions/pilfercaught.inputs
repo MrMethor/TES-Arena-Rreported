@@ -1,0 +1,9 @@
+# From exit's end (tick 31: the village Neugrad Watch, the gate at the player's back), as door: facing south a house's
+# door (kind 2, a special wall) two cells ahead at (6, 4). P (key_p, +25699: "Select target for pilfering...",
+# player_flags | 1), then a click on the door: the house's lock (+04054, shut: kinds 2 and 3 always) picked
+# (+040A2): pilfering ends (+256AF), the player's chance against the lock's level (+16D39), opened (+040FD) or the
+# cell among those pilfered (DS:0F88, +28D9E) and the roll to get away (+03F6E): caught, the crime (+03EBE); else the
+# click's failure (+29706). Roadmap phase 4.
+632500:p
+633000:{mouse 320 70 0}
+634000:{click 320 70}

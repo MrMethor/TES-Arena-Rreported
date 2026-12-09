@@ -223,9 +223,9 @@ pub enum Exit {
     Down,
     /// A special wall faced and clicked: its place in `special_walls`, and the faced cell (`view_faced`).
     Special(u8, u16),
-    /// A house's or a noble's door clicked (`+042B4`, `+042C3`): its kind, the cell, and whether it opened (the
-    /// lock's text shown already when not).
-    House(u8, u16, bool),
+    /// A house's or a noble's door clicked (`+042B4`, `+042C3`): its kind, the cell, and what its lock came to (the
+    /// lock's text or the pilfering's shown already when not open).
+    House(u8, u16, crate::clicks::Building),
 }
 
 /// DS:130C: the arrival's text's file (`+27867` writes it, the command keys read it back, `+04B05`).
@@ -328,8 +328,8 @@ impl Arena {
                 }
                 self.door_clicked();
             }
-            Exit::House(kind, cell, open) => {
-                self.house_door(kind, cell, open, tick);
+            Exit::House(kind, cell, lock) => {
+                self.house_door(kind, cell, lock, tick);
                 self.door_clicked();
             }
         }
@@ -683,14 +683,16 @@ impl Arena {
     /// A house's or a noble's door (`+042B4`, `+042C3`: the song DS:87ED, the kind) through `+04054`: the name, then
     /// (`+050A9`'s carry for 2 and 3) opened by the lock's mode (the walker's `+0414E`): `+040FD`, the door's sound
     /// (15h at the player's cell), DS:191F 0, DS:191D 1, then entered; else the lock's text was shown.
-    fn house_door(&mut self, kind: u8, cell: u16, open: bool, tick: &Tick) {
+    fn house_door(&mut self, kind: u8, cell: u16, lock: crate::clicks::Building, tick: &Tick) {
         let hash = ((cell.rotate_right(4) ^ cell) & 0xFF) % 8;
         self.town.door = cell;
         self.building_named(0x87ED, kind, hash);
-        if !open {
-            return;
+        match lock {
+            crate::clicks::Building::Open => self.lock_opened(tick),
+            crate::clicks::Building::Shut => {}
+            // +040C9: a pilferer caught (`+03EBE`).
+            crate::clicks::Building::Caught => self.crime(),
         }
-        self.lock_opened(tick);
     }
 
     /// `+040FD`: a shut building's lock opened: the door's sound (15h at the player's cell), DS:191F 0, DS:191D 1,
@@ -740,10 +742,15 @@ impl Arena {
             random: &mut self.random,
             status: &mut self.status,
             status_own: &mut self.status_own,
+            pilfered: &mut self.pilfered,
         };
-        if lock.building(self.town.door, kind) {
-            self.lock_opened(tick);
-            return;
+        match lock.building(self.town.door, kind) {
+            crate::clicks::Building::Open => {
+                self.lock_opened(tick);
+                return;
+            }
+            crate::clicks::Building::Caught => self.crime(),
+            crate::clicks::Building::Shut => {}
         }
         self.town.greeting = 0;
     }

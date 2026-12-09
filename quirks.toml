@@ -705,6 +705,7 @@ name = "pilfer_cancel_tests_other_flags"
 at = "ACD.EXE+256AF"
 what = "+256AF, which ends pilfering (player_flags bit 0) and its text, tests player_flags against FFFEh, every bit but pilfering's: pilfering alone isn't ended, and with any other flag (8 the sessions' player has) the status text is cleared though nothing was pilfered"
 fix = "tested against bit 0: pilfering ended and its text cleared, nothing else"
+shown = "pilferflags tick 13: player.flags"
 provenance = "agent"
 
 [[quirk]]
@@ -1040,6 +1041,14 @@ at = "ACD.EXE+247FF"
 what = "a level's magic weapon or armour (+247F8) takes as the kind it asks for the BX its level's handler left (a dungeon's 5, a house's 5, a noble's 9, a crypt's 3, a palace's 2), and a magic weapon so asked is made at level 20 (+20262)"
 fix = "BX FFFFh: a kind drawn, at the level asked"
 shown = "crypt tick 15: map[912]"
+provenance = "agent"
+
+[[quirk]]
+name = "village_house_gold_odd_dropped"
+at = "ACD.EXE+24870"
+what = "+2485A halves a village house's gold (2 to 10) with shr ax,1, whose carry, the roll's low bit, is the flag +24688 returns; the treasure's loop (+243DA) takes a carry for a failure, so an odd roll makes no gold pile, the try's other kinds still made: a village house's gold missing at 4 rolls in 9 (3, 5, 7, 9)"
+fix = "the gold pile made whatever the roll"
+shown = "pilferopen tick 13: piles.records[28]"
 provenance = "agent"
 
 [[quirk]]

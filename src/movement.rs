@@ -256,6 +256,19 @@ pub enum Paused {
 }
 
 /// What `input_frame` (ACD.EXE+28262) and the walking it runs see and change.
+/// ACD.EXE+256AF on `player_flags` and the status text (`Walker::pilfering_ends`, and a lock picked: `clicks`).
+pub(crate) fn pilfering_ended(flags: &mut u16, status: &mut crate::Status) {
+    let mask = if rrc_runtime::keeps("pilfer_cancel_tests_other_flags") {
+        0xFFFE
+    } else {
+        1
+    };
+    if *flags & mask != 0 {
+        status.timer = 0;
+        *flags &= !1;
+    }
+}
+
 pub struct Walker<'a> {
     pub movement: &'a mut Movement,
     pub weapon: &'a mut Weapon,
@@ -274,6 +287,8 @@ pub struct Walker<'a> {
     pub missiles: &'a mut crate::missiles::Missiles,
     pub random: &'a mut crate::random::Random,
     pub status: &'a mut crate::Status,
+    /// `pilfered_cells` (DS:0F88): the cells a lock was picked at and failed.
+    pub pilfered: &'a mut Vec<u16>,
     /// The floor's cells, for collisions below the ground.
     pub floor_cells: &'a mut [u16],
     /// `liquid_seen`, and the view's horizon (DS:C3D8).
@@ -689,15 +704,7 @@ impl Walker<'_> {
     /// tested against every other bit (quirk `pilfer_cancel_tests_other_flags`): with pilfering alone nothing ends,
     /// with any other flag the text is cleared, pilfering or not.
     pub(crate) fn pilfering_ends(&mut self) {
-        let mask = if rrc_runtime::keeps("pilfer_cancel_tests_other_flags") {
-            0xFFFE
-        } else {
-            1
-        };
-        if self.player.flags & mask != 0 {
-            self.status.timer = 0;
-            self.player.flags &= !1;
-        }
+        pilfering_ended(&mut self.player.flags, self.status);
     }
 
     /// The mouse zones (ACD.EXE+28542, from ACD.EXE+28379): the zone the mouse is in chooses

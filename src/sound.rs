@@ -94,6 +94,8 @@ pub struct Player<'a> {
     pub player_cell: u16,
     pub sound_volume: u8,
     pub started: &'a mut Vec<Started>,
+    /// Where the pass's own sounds begin among those started (the tick's before it).
+    pub pass_from: usize,
 }
 
 impl Player<'_> {
@@ -122,7 +124,7 @@ impl Player<'_> {
             .inputs
             .next_call("sample_status")
             .map_or(0, |call| call.get("ax") & 0xFF);
-        if status == PLAYING || !self.started.is_empty() {
+        if status == PLAYING || self.started.len() > self.pass_from {
             return;
         }
         self.started.push(Started {

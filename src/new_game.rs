@@ -380,6 +380,7 @@ impl Arena {
         self.weapon.frame = 0;
         self.world_setup();
         self.held_items.iter_mut().for_each(|b| *b = 0xFF);
+        self.pilfered = vec![0xFFFF; crate::clicks::PILFERED];
         // +01776: each actor gone (4000h), the 8 enemies' from the 15th also not drawn (8000h).
         for (i, actor) in self.actors.iter_mut().enumerate() {
             actor.flags = if i < crate::creatures::ENEMIES {

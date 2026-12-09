@@ -70,6 +70,7 @@ ACD.EXE+3C981	place_fog	1	u8	agent	0.8	DS:0F81: +00F05 sets it by the weather (1
 ACD.EXE+3C982	place_fog_again	1	u8	agent	0.8	DS:0F82: +00F05 sets it as DS:0F81
 ACD.EXE+3C983	corpses_vanish		u8	agent		+021B1: nonzero, a dead monster's actor is taken out (flags 0x4000) once its death frames end
 ACD.EXE+3C984	spell_cost_paid	2	u16	agent	0.8	cast (+2A473) keeps the spell points it took; the right click (+285A4) gives them back to the player's (+66h) unless 8000h, and clears it first when view_click_modes' DC0 or DC2 is set (+28586)
+ACD.EXE+3C988	pilfered_cells	64	u16[32]	agent	0.9	+28D90 searches its 32 words for the faced cell (DS:CB92), +28D9E puts it in the first FFFFh: the cells a lock was picked at and failed (+040A2 a building's, +28D4E a door's); +22B9B fills it with FFh as a level is entered
 ACD.EXE+3C9C8	jobs_day	2	u16	agent	0.8	DS:0FC8: +1AC98 makes the day's jobs when day_cycle isn't it, then sets it (read and written there only)
 ACD.EXE+3C9CE	town_back	4	u16[2]	agent	0.8	DS:0FCE, DS:0FD0: where in the town a building was entered from (+04130: moved_position's x and y in move_player); +045B2 puts the view there again as the town is entered and clears it
 ACD.EXE+3C9D2	door_clicked	2	u16	agent	0.8	DS:0FD2: the special wall a click acted on (+04456: view_faced)

@@ -17,6 +17,31 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-09, later** (each session compared whole, all matching): four switches shown, 307 sessions in scope, the
+  register at 136. `auraharm` (from `questblackgateitem` by edits: a creature of an aura race beside the player)
+  shows `aura_own_coordinates`; `riddlenolocks` (`questriddle` with `level_lock_count` 0) shows
+  `riddle_right_untaken_without_locks`; `rumorholiday` (`rumors` on day 350, the R at the timer's count 306: the
+  General rumor's variant 27, whose `%nhd` reads 8900h astray; the other `%nhd` variants read 0 there, the first
+  holiday's day too) shows `holiday_date_read_astray`. `guildsoldout` (the village guild's five magic items bought
+  out, then B, S): the S on "PS" runs the magic items' handler, whose empty list's draw runs its rows' loop 65536
+  times (`list_rows_none`, registered, its kept path noted not ported) and sends the original astray (it executes
+  the spells' table at `+33787`), so no tick follows; `guild_spells_open_magic_items` is shown by a port test.
+  `spellmkcancel` (the Spellmaker's attributes' list cancelled) was set aside: Esc there chose row 0 in that run, and
+  the kept path reads the panel far past its tables. Finding guildsoldout's crash took a call count by phase, a
+  census of ports and a disassembly: Rrecreate D262 has `rrc record` say where a run was when it went on a second
+  or more past the last time it reached a sync point (a tick, or a menu's poll its gate passed over): Clockwork keeps
+  that time as a record (protocol revision 25). `guildsoldout` says it (in `read_inf`, 4.0 s); a session that ends
+  at a menu doesn't.
+- **2026-12-09, last**: the census of `fa4b054` (303 sessions): two items, both open: `lootpotion` tick 59 takes the
+  body's items' names in its list (`+24E5E`: `+18CC4`, `+24F14`, the presentation's, not ported), and
+  `questtharnsecond`'s frame differs at 61 ticks from tick 4 (1414 pixels in 126,53-193,112). Pilfering is ported
+  (`notes/systems.md`, "Theft and the crime": DS:0F88 `pilfered_cells` mapped and saved, a building's lock `+040A2`
+  and a door's `+28D4E`), its four sessions matching whole and in scope (311); `pilfer_cancel_tests_other_flags`
+  shown by `pilferflags`. `pilferopen` found three things: a village house's odd gold roll makes no pile (quirk
+  `village_house_gold_odd_dropped`, registered and shown: 137 in the register, 29 unshown), the treasure cap is read
+  at each of the level's piles, and a tick's sounds outlast a level entered in it. The new mapped field makes every
+  recording stale: the next census records all of them again. Next: those two items, then the plan the person
+  approves (a state per roadmap phase, the unported places ranked by how likely play meets them).
 - **2026-12-09** (each session compared whole, all matching): 303 sessions in scope; the register at 135, 34 of
   their switches not shown yet. DS:12BC (`loot_kind`) is kept whole and written by every writer the run reaches,
   the services' banner (`+1653F`, the name's width in font_c.dat) among them (`notes/systems.md`, "U, P, C and the

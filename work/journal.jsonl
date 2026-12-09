@@ -12306,3 +12306,130 @@
 {"t":1796848235,"cmd":"suspects","args":["riddlenolocks"],"ok":true}
 {"t":1796848262,"cmd":"suspects","args":["rumorholiday"],"ok":true}
 {"t":1796848357,"cmd":"suspects","args":["guildsoldout"],"ok":true}
+{"t":1796848624,"cmd":"work","args":["--lines","30"],"ok":true}
+{"t":1796848642,"cmd":"show","args":["ACD.EXE+04054","--asm"],"ok":true}
+{"t":1796848652,"cmd":"show","args":["ACD.EXE+256AF","--asm"],"ok":true}
+{"t":1796848652,"cmd":"show","args":["ACD.EXE+28D90","--asm"],"ok":true}
+{"t":1796848652,"cmd":"show","args":["ACD.EXE+28D9E","--asm"],"ok":true}
+{"t":1796848660,"cmd":"show","args":["ACD.EXE+040FD","--asm"],"ok":true}
+{"t":1796848660,"cmd":"show","args":["ACD.EXE+16D39","--asm"],"ok":true}
+{"t":1796848660,"cmd":"show","args":["ACD.EXE+03F6E","--asm"],"ok":true}
+{"t":1796848678,"cmd":"show","args":["ACD.EXE+28D4E","--asm"],"ok":true}
+{"t":1796848736,"cmd":"show","args":["ACD.EXE+04054","--asm"],"ok":true}
+{"t":1796848736,"cmd":"show","args":["ACD.EXE+0414E","--asm"],"ok":true}
+{"t":1796848740,"cmd":"peek","args":["door","--tick","1","player_flags"],"ok":true}
+{"t":1796848745,"cmd":"show","args":["ACD.EXE+050A9","--asm"],"ok":true}
+{"t":1796848835,"cmd":"show","args":["ACD.EXE+28D0B","--asm"],"ok":true}
+{"t":1796848835,"cmd":"show","args":["ACD.EXE+28C2B","--asm"],"ok":true}
+{"t":1796848894,"cmd":"data","args":["ACD.EXE+3C988","pilfered_cells","--size","64","--type","u16[32]","--confidence","0.9","--evidence","+28D90 searches its 32 words for the faced cell (DS:CB92), +28D9E puts it in the first FFFFh: the cells a lock was picked at and failed (+040A2 a building's, +28D4E a door's); +22B9B fills it with FFh as a level is entered"],"ok":true}
+{"t":1796849042,"cmd":"show","args":["ACD.EXE+040A2","--asm"],"ok":true}
+{"t":1796849054,"cmd":"show","args":["ACD.EXE+28D3A","--asm"],"ok":true}
+{"t":1796849055,"cmd":"show","args":["ACD.EXE+28D43","--asm"],"ok":true}
+{"t":1796849060,"cmd":"show","args":["ACD.EXE+28D90","--asm"],"ok":true}
+{"t":1796849060,"cmd":"show","args":["ACD.EXE+29706","--asm"],"ok":true}
+{"t":1796849060,"cmd":"show","args":["ACD.EXE+256AF","--asm"],"ok":true}
+{"t":1796849066,"cmd":"show","args":["ACD.EXE+28D9E","--asm"],"ok":true}
+{"t":1796849066,"cmd":"show","args":["ACD.EXE+28CF0","--asm"],"ok":true}
+{"t":1796849069,"cmd":"show","args":["ACD.EXE+28D0B","--asm"],"ok":true}
+{"t":1796849253,"cmd":"quirk","args":["--unshown"],"ok":true}
+{"t":1796850774,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at fa4b054 started 1796844754"}
+{"t":1796850968,"cmd":"record","args":["guildsoldout","--run"],"ok":true}
+{"t":1796851095,"cmd":"trace","args":["guildsoldout"],"ok":true}
+{"t":1796851111,"cmd":"show","args":["ACD.EXE+0EE6B"],"ok":true}
+{"t":1796851111,"cmd":"show","args":["ACD.EXE+0EE6B","--asm","--session","guildsoldout"],"ok":true}
+{"t":1796851622,"cmd":"record","args":["guildsoldout","--run"],"ok":true}
+{"t":1796851631,"cmd":"record","args":["guildsteal","--run"],"ok":true}
+{"t":1796851640,"cmd":"record","args":["store","--run"],"ok":true}
+{"t":1796851768,"cmd":"session","args":["add","pilfer","--seconds","645","--from","exit","--tick","31","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/pilfer.inputs","--description","A house's lock picked: P, then a click on its door (+040A2), the escape roll and the crime or the failure (roadmap phase 4)"],"ok":true}
+{"t":1796851768,"cmd":"session","args":["edit","pilfer","1","player_record.experience","0","--note","a scenario: the experience none, so the pass to the door has no level's screen (as door)"],"ok":true}
+{"t":1796851770,"cmd":"record","args":["pilfer"],"ok":false}
+{"t":1796851770,"cmd":"compare","args":["pilfer","--transplant","1"],"ok":false}
+{"t":1796851772,"cmd":"record","args":["pilfer"],"ok":false}
+{"t":1796851782,"cmd":"record","args":["pilfer"],"ok":true}
+{"t":1796851787,"cmd":"compare","args":["pilfer","--transplant","1"],"ok":true,"session":"pilfer","end":"match"}
+{"t":1796851792,"cmd":"peek","args":["pilfer","pilfered_cells","crime_timer","status_text","player_flags","--tick","40"],"ok":true}
+{"t":1796851793,"cmd":"peek","args":["pilfer","pilfered_cells","crime_timer","status_text","player_flags","--tick","75"],"ok":true}
+{"t":1796851812,"cmd":"watch","args":["pilfer","pilfered_cells","--tick","1","--ticks","75"],"ok":true}
+{"t":1796851815,"cmd":"watch","args":["pilfer","random_seed","--tick","13","--ticks","1"],"ok":true}
+{"t":1796851845,"cmd":"session","args":["add","pilferopen","--seconds","645","--from","exit","--tick","31","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/pilfer.inputs","--description","A house's lock picked and opened: pilfer's with the seed set before the click, the house entered (+040FD)"],"ok":true}
+{"t":1796851845,"cmd":"session","args":["edit","pilferopen","1","player_record.experience","0","--note","a scenario: the experience none, so the pass to the door has no level's screen (as door)"],"ok":true}
+{"t":1796851845,"cmd":"session","args":["edit","pilferopen","13","random_seed","83","--note","a scenario: the seed before the click's pass (its words' rolls 47, then 0: the player's chance against the lock met, opened)"],"ok":true}
+{"t":1796851845,"cmd":"session","args":["add","pilfercaught","--seconds","650","--from","exit","--tick","31","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/pilfer.inputs","--description","A house's lock picked and the pilferer caught: pilfer's with the seed set before the click, the crime (+03EBE) and the guards called"],"ok":true}
+{"t":1796851845,"cmd":"session","args":["edit","pilfercaught","1","player_record.experience","0","--note","a scenario: the experience none, so the pass to the door has no level's screen (as door)"],"ok":true}
+{"t":1796851845,"cmd":"session","args":["edit","pilfercaught","13","random_seed","2623","--note","a scenario: the seed before the click's pass (its words' rolls 64, 99, 0: the pick failed, then caught)"],"ok":true}
+{"t":1796851853,"cmd":"record","args":["pilferopen"],"ok":true}
+{"t":1796851861,"cmd":"compare","args":["pilferopen","--transplant","1"],"ok":true,"session":"pilferopen","end":"match"}
+{"t":1796851867,"cmd":"record","args":["pilfercaught"],"ok":true}
+{"t":1796851877,"cmd":"compare","args":["pilfercaught","--transplant","1"],"ok":true,"session":"pilfercaught","end":"match"}
+{"t":1796851882,"cmd":"peek","args":["pilferopen","pilfered_cells","status_text","--tick","14"],"ok":true}
+{"t":1796851882,"cmd":"peek","args":["pilfercaught","crime_timer","pilfered_cells","active_enemies","--tick","14"],"ok":true}
+{"t":1796851885,"cmd":"peek","args":["pilfercaught","active_enemies","--tick","104"],"ok":true}
+{"t":1796851900,"cmd":"peek","args":["pilferopen","random_seed","random_pool_left","--tick","13"],"ok":true}
+{"t":1796851900,"cmd":"watch","args":["pilferopen","random_seed","--tick","13","--ticks","1"],"ok":true}
+{"t":1796851915,"cmd":"record","args":["pilferopen"],"ok":true}
+{"t":1796851922,"cmd":"record","args":["pilfercaught"],"ok":true}
+{"t":1796851923,"cmd":"peek","args":["pilferopen","pilfered_cells","status_text","--tick","14"],"ok":true}
+{"t":1796851923,"cmd":"peek","args":["pilfercaught","crime_timer","pilfered_cells","--tick","14"],"ok":true}
+{"t":1796851929,"cmd":"show","args":["ACD.EXE+0654A"],"ok":true}
+{"t":1796851929,"cmd":"show","args":["ACD.EXE+0660A","--asm","--session","pilfercaught"],"ok":true}
+{"t":1796851944,"cmd":"compare","args":["pilferopen","--transplant","1"],"ok":false,"session":"pilferopen","end":"tick 13: piles.records[28]"}
+{"t":1796851953,"cmd":"compare","args":["pilfercaught","--transplant","1"],"ok":true,"session":"pilfercaught","end":"match"}
+{"t":1796851978,"cmd":"compare","args":["pilferopen","--transplant","1"],"ok":false,"session":"pilferopen","end":"tick 13: piles.records[28]"}
+{"t":1796852016,"cmd":"compare","args":["pilferopen","--transplant","1"],"ok":false,"session":"pilferopen","end":"tick 13: piles.records[28]","stuck":true,"sourced":3}
+{"t":1796852016,"cmd":"trace","args":["pilferopen","--tick","13"],"ok":true}
+{"t":1796852019,"cmd":"trace","args":["pilferopen","--tick","12"],"ok":true}
+{"t":1796852025,"cmd":"show","args":["ACD.EXE+24431","--asm"],"ok":true}
+{"t":1796852100,"cmd":"compare","args":["pilferopen","--transplant","1"],"ok":false,"session":"pilferopen","end":"tick 13: piles.records[28]","sourced":3}
+{"t":1796852119,"cmd":"calls","args":["pilferopen","--tick","13","--top","400"],"ok":false}
+{"t":1796852122,"cmd":"calls","args":["pilferopen","--tick","13","--top","400"],"ok":false}
+{"t":1796852122,"cmd":"calls","args":["pilferopen","--tick","13","--top","400"],"ok":false}
+{"t":1796852123,"cmd":"calls","ok":false}
+{"t":1796852128,"cmd":"watch","args":["pilferopen","ACD.EXE+3C9F2","--tick","13","--ticks","1"],"ok":true}
+{"t":1796852133,"cmd":"watch","args":["pilferopen","random_seed","--tick","13","--ticks","1"],"ok":true}
+{"t":1796852137,"cmd":"watch","args":["pilferopen","random_seed","--tick","13","--ticks","1"],"ok":true}
+{"t":1796852152,"cmd":"show","args":["ACD.EXE+4075A","--bytes","24"],"ok":true}
+{"t":1796852176,"cmd":"show","args":["ACD.EXE+24330","--asm"],"ok":true}
+{"t":1796852246,"cmd":"compare","args":["pilferopen","--transplant","1","--to","14"],"ok":false,"session":"pilferopen","end":"tick 13: piles.records[28]","sourced":3}
+{"t":1796852255,"cmd":"show","args":["ACD.EXE+24588","--asm"],"ok":true}
+{"t":1796852255,"cmd":"show","args":["ACD.EXE+24628","--asm"],"ok":true}
+{"t":1796852262,"cmd":"show","args":["ACD.EXE+24688","--asm"],"ok":true}
+{"t":1796852262,"cmd":"show","args":["ACD.EXE+245CF","--asm"],"ok":true}
+{"t":1796852267,"cmd":"show","args":["ACD.EXE+40722","--bytes","12"],"ok":true}
+{"t":1796852271,"cmd":"show","args":["ACD.EXE+2485A","--asm"],"ok":true}
+{"t":1796852278,"cmd":"show","args":["ACD.EXE+24876","--asm"],"ok":true}
+{"t":1796852280,"cmd":"show","args":["ACD.EXE+24885","--asm"],"ok":true}
+{"t":1796852280,"cmd":"show","args":["ACD.EXE+24891","--asm"],"ok":true}
+{"t":1796852280,"cmd":"show","args":["ACD.EXE+248A3","--asm"],"ok":true}
+{"t":1796852286,"cmd":"show","args":["ACD.EXE+24705","--asm"],"ok":true}
+{"t":1796852286,"cmd":"show","args":["ACD.EXE+248A7","--asm"],"ok":true}
+{"t":1796852304,"cmd":"show","args":["ACD.EXE+06EEA","--asm"],"ok":true}
+{"t":1796852306,"cmd":"show","args":["ACD.EXE+06EEE","--asm"],"ok":true}
+{"t":1796852325,"cmd":"quirk","args":["village_house_gold_odd_dropped","--at","ACD.EXE+24870","--what","+2485A halves a village house's gold (2 to 10) with shr ax,1, whose carry, the roll's low bit, is the flag +24688 returns; the treasure's loop (+243DA) takes a carry for a failure, so an odd roll makes no gold pile (and no other kind's pile depends on it): a village house has gold half as often","--fix","the gold pile made whatever the roll"],"ok":true}
+{"t":1796852384,"cmd":"compare","args":["pilferopen","--transplant","1"],"ok":false,"session":"pilferopen","end":"tick 13: the sound","sourced":3}
+{"t":1796852388,"cmd":"trace","args":["pilferopen","--tick","13"],"ok":true}
+{"t":1796852388,"cmd":"trace","args":["door","--tick","40"],"ok":true}
+{"t":1796852417,"cmd":"trace","args":["door","--tick","13"],"ok":true}
+{"t":1796852505,"cmd":"compare","args":["pilferopen","--transplant","1"],"ok":true,"session":"pilferopen","end":"match"}
+{"t":1796852515,"cmd":"compare","args":["pilferopen","--transplant","1","--fix","village_house_gold_odd_dropped"],"ok":false}
+{"t":1796852526,"cmd":"session","args":["add","pilferflags","--seconds","645","--from","exit","--tick","31","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/pilfer.inputs","--description","Pilfering with the player's other flags none: +256AF leaves pilfering on (quirk pilfer_cancel_tests_other_flags)"],"ok":true}
+{"t":1796852526,"cmd":"session","args":["edit","pilferflags","1","player_record.experience","0","--note","a scenario: the experience none, so the pass to the door has no level's screen (as door)"],"ok":true}
+{"t":1796852526,"cmd":"session","args":["edit","pilferflags","1","player_flags","0","--note","a scenario: the player's flags none (the sessions' player has 2008h), so P's flag is the only one +256AF's test of FFFEh sees"],"ok":true}
+{"t":1796852532,"cmd":"record","args":["pilferflags"],"ok":true}
+{"t":1796852566,"cmd":"compare","args":["pilferflags","--transplant","1"],"ok":true,"session":"pilferflags","end":"match"}
+{"t":1796852569,"cmd":"peek","args":["pilferflags","player_flags","status_timer","--tick","14"],"ok":true}
+{"t":1796852573,"cmd":"compare","args":["pilferflags","--transplant","1","--fix","pilfer_cancel_tests_other_flags"],"ok":true}
+{"t":1796852578,"cmd":"watch","args":["pilferflags","player_flags","--tick","1","--ticks","14"],"ok":true}
+{"t":1796852587,"cmd":"show","args":["ACD.EXE+3E43E","--bytes","18"],"ok":true}
+{"t":1796852587,"cmd":"peek","args":["pilfer","player_record.class","--tick","1"],"ok":false}
+{"t":1796852589,"cmd":"peek","args":["pilfer","player_record","--tick","1"],"ok":true}
+{"t":1796852591,"cmd":"peek","args":["pilfer","player_record","--tick","1"],"ok":true}
+{"t":1796852604,"cmd":"session","args":["edit","pilferflags","1","player_record.class","233","--note","a scenario: the class with 20h (E9h, a caster's; still class 9), so no_spells_icon (+295DA) doesn't set flag 8 each pass"],"ok":true}
+{"t":1796852609,"cmd":"record","args":["pilferflags"],"ok":true}
+{"t":1796852610,"cmd":"peek","args":["pilferflags","player_flags","--tick","14"],"ok":true}
+{"t":1796852614,"cmd":"compare","args":["pilferflags","--transplant","1"],"ok":true,"session":"pilferflags","end":"match"}
+{"t":1796852619,"cmd":"compare","args":["pilferflags","--transplant","1","--fix","pilfer_cancel_tests_other_flags"],"ok":false,"sourced":2}
+{"t":1796852802,"cmd":"suspects","args":["pilfer"],"ok":true}
+{"t":1796852809,"cmd":"suspects","args":["pilferopen"],"ok":true}
+{"t":1796852820,"cmd":"suspects","args":["pilfercaught"],"ok":true}
+{"t":1796852828,"cmd":"suspects","args":["pilferflags"],"ok":true}
+{"t":1796852835,"cmd":"standalone","ok":true}

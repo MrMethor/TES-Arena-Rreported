@@ -368,13 +368,14 @@ impl Walker<'_> {
     /// (`+0414E`, the lock's mode, `view_click_modes`' third: none shut, 7D0h a sure opening, cleared; else the
     /// level's chance by the kind, `+04166`). Shut: `+0402F`'s roll (1 to 10, the cell as the generator's seed, the old
     /// seed given back), DS:191F 0, and unless pilfering (`player_flags` & 1, `+040A2`) the lock's text (`+23775`).
-    fn house_lock(&mut self, kind: u8, faced: u16) -> bool {
+    fn house_lock(&mut self, kind: u8, faced: u16) -> Building {
         let mut lock = Lock {
             player: self.player,
             view: self.view,
             random: self.random,
             status: self.status,
             status_own: self.status_own,
+            pilfered: self.pilfered,
         };
         lock.building(faced, kind)
     }
@@ -435,19 +436,45 @@ impl Walker<'_> {
             random: self.random,
             status: self.status,
             status_own: self.status_own,
+            pilfered: self.pilfered,
         };
         l.shut(lock);
     }
 }
 
 /// What a building's or a door's lock reads and writes: the player's flags and record, the click modes, the generator,
-/// the status text.
+/// the status text, the cells pilfered.
 pub(crate) struct Lock<'a> {
     pub player: &'a mut crate::Player,
     pub view: &'a mut View,
     pub random: &'a mut crate::random::Random,
     pub status: &'a mut crate::Status,
     pub status_own: &'a mut (u16, Vec<u8>),
+    pub pilfered: &'a mut Vec<u16>,
+}
+
+/// What a building's lock came to: opened (`+040FD`), shut, or a pilferer caught, the crime to begin (`+03EBE`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Building {
+    Open,
+    Shut,
+    Caught,
+}
+
+/// `pilfered_cells` (DS:0F88): the cells a lock was picked at and failed, 32 words (FFFFh none), made none as a level
+/// is entered (`+22B9B`).
+pub(crate) const PILFERED: usize = 32;
+
+/// `+28D90`: whether `cell` is among the cells pilfered.
+fn pilfered_at(pilfered: &[u16], cell: u16) -> bool {
+    pilfered.iter().take(PILFERED).any(|&c| c == cell)
+}
+
+/// `+28D9E`: `cell` into the first free one (FFFFh) of the cells pilfered; none free, nothing.
+fn pilfered_add(pilfered: &mut [u16], cell: u16) {
+    if let Some(c) = pilfered.iter_mut().take(PILFERED).find(|c| **c == 0xFFFF) {
+        *c = cell;
+    }
 }
 
 impl Lock<'_> {
@@ -457,15 +484,15 @@ impl Lock<'_> {
     /// building's `kind` (`+050A9` and `+168F8` leave it there), times 5 as bytes (`imul cl`), and the mode, against
     /// a percent roll (`+16EAE`), the mode cleared). Shut: `+0402F`'s roll (1 to 10, the door's cell as the
     /// generator's seed, the old seed given back), DS:191F 0 (the caller's), and unless pilfering (`player_flags` &
-    /// 1, `+040A2`) the lock's text (`+23775`). True when it opens.
-    pub(crate) fn building(&mut self, cell: u16, kind: u8) -> bool {
+    /// 1, `+040A2`) the lock's text (`+23775`).
+    pub(crate) fn building(&mut self, cell: u16, kind: u8) -> Building {
         if self.player.flags & 0x800 != 0 {
-            return true;
+            return Building::Open;
         }
         let mode = self.view.click_modes.get(2).copied().unwrap_or(0);
         if mode == 0x7D0 {
             self.view.click_modes[2] = 0;
-            return true;
+            return Building::Open;
         }
         if mode != 0 {
             // AL, unset by +0406B, is the kind (quirk `building_open_by_kind`); fixed, the lock's level its text tells.
@@ -475,16 +502,42 @@ impl Lock<'_> {
             let roll = self.random.percent() as i16;
             self.view.click_modes[2] = 0;
             if roll <= chance {
-                return true;
+                return Building::Open;
             }
         }
         let roll = self.lock_level(cell);
         if self.player.flags & 1 != 0 {
-            unported("pilfering a building (ACD.EXE+040A2)");
-        } else {
-            self.shut(roll);
+            return self.pilfer(cell, roll);
         }
-        false
+        self.shut(roll);
+        Building::Shut
+    }
+
+    /// `+040A2`: pilfering a building. Pilfering ends (`+256AF`); a cell pilfered before (`+28D90`) gets away by 50;
+    /// else the lock's level (DS:13CC, `+0402F`'s roll) against the player's chance (`+16D39`, `skill_chance`, a
+    /// percent roll at most it) opens it (`+040FD`), or the cell is put among those pilfered (`+28D9E`) and the chance
+    /// is what gets away by. Then `+03F6E`: a percent roll below 100 less it is caught (`+03EBE`, the caller's), else
+    /// the click's failure (`+29706`).
+    fn pilfer(&mut self, cell: u16, level: u8) -> Building {
+        crate::movement::pilfering_ended(&mut self.player.flags, self.status);
+        let by = if pilfered_at(self.pilfered, cell) {
+            0x32
+        } else {
+            let chance = skill_chance(&self.player.record, level);
+            if self.random.percent() <= chance as u16 {
+                return Building::Open;
+            }
+            pilfered_add(self.pilfered, cell);
+            chance as u16
+        };
+        if self.random.percent() < 100u16.wrapping_sub(by) {
+            return Building::Caught;
+        }
+        *self.status = crate::Status {
+            text: crate::spell_effects::TEXT_FAILED,
+            timer: crate::spell_effects::TEXT_TIMER,
+        };
+        Building::Shut
     }
 
     /// `+0402F` with AX 0Ah: a building's lock's level, 1 to 10, rolled with the door's cell as the generator's seed
@@ -549,11 +602,36 @@ impl Walker<'_> {
             return Err(lock[2]);
         }
         let Some(slot) = self.player.keys.iter().position(|&k| k == lock[2]) else {
-            // ACD.EXE+28D43: DS:13CC is the key it takes.
-            if self.player.flags & 1 != 0 {
-                unported("picking a lock (ACD.EXE+28D4E)");
+            // ACD.EXE+28D43: DS:13CC is the key it takes; pilfering (`player_flags` & 1), the lock picked (+28D4E):
+            // pilfering ends (`+256AF`); a cell pilfered before (`+28D90`, the faced cell DS:CB92) the click's failure
+            // (`+29706`); else the player's chance against the key (`+16D39`): opened, `+29719`'s text and the lock
+            // gone (AH 1, no key's message); not, the failure and the cell among those pilfered (`+28D9E`).
+            let key = lock[2];
+            if self.player.flags & 1 == 0 {
+                return Err(key);
             }
-            return Err(lock[2]);
+            crate::movement::pilfering_ended(&mut self.player.flags, self.status);
+            let cell = self.view.faced;
+            let failed = crate::Status {
+                text: crate::spell_effects::TEXT_FAILED,
+                timer: crate::spell_effects::TEXT_TIMER,
+            };
+            if pilfered_at(self.pilfered, cell) {
+                *self.status = failed;
+                return Err(key);
+            }
+            let chance = skill_chance(&self.player.record, key);
+            if self.random.percent() <= chance as u16 {
+                *self.status = crate::Status {
+                    text: crate::spell_effects::TEXT_WORKED,
+                    timer: crate::spell_effects::TEXT_TIMER,
+                };
+                (lock[0], lock[1]) = (0xFF, 0xFF);
+                return Ok(false);
+            }
+            *self.status = failed;
+            pilfered_add(self.pilfered, cell);
+            return Err(key);
         };
         self.player.keys[slot] = 0xC5;
         (lock[0], lock[1]) = (0xFF, 0xFF);
@@ -861,7 +939,7 @@ pub(crate) fn skill_chance(r: &crate::Creature, level: u8) -> i16 {
 
 #[cfg(test)]
 mod tests {
-    use super::{Lock, View};
+    use super::{Building, Lock, View};
 
     /// `building_open_by_kind` both ways: Open's chance on a closed house (kind 2) whose lock's level is 10: kept,
     /// the chance is the kind's and the roll opens it; fixed, the lock's level's, 40 less, and it stays shut.
@@ -870,24 +948,28 @@ mod tests {
         let opens = |mode_for: &dyn Fn(i16) -> u16| {
             let mut player = crate::Player::default();
             player.record.level = 12;
-            // Pilfering: a shut lock's text (which reads the program's texts) isn't drawn.
+            // Pilfering a cell pilfered before: neither a shut lock's text nor the player's chance (which read the
+            // program) is drawn.
             player.flags = 1;
             let mut random = crate::random::Random::default();
             let mut view = View::default();
             let (mut status, mut own) = (crate::Status::default(), (0, Vec::new()));
+            let mut pilfered = vec![0xFFFF; super::PILFERED];
             let mut lock = Lock {
                 player: &mut player,
                 view: &mut view,
                 random: &mut random,
                 status: &mut status,
                 status_own: &mut own,
+                pilfered: &mut pilfered,
             };
             let cell = (0u16..).find(|&c| lock.lock_level(c) == 10).unwrap();
+            lock.pilfered[0] = cell;
             let roll = lock.random.clone().percent() as i16;
             let mode = mode_for(roll);
             assert!(mode != 0 && mode != 0x7D0, "a mode that goes to the chance");
             lock.view.click_modes = vec![0, 0, mode, 0, 0];
-            lock.building(cell, 2)
+            lock.building(cell, 2) == Building::Open
         };
         // The kind's chance (12 − 2) × 5 and the mode is the roll itself.
         let mode = |roll: i16| (roll - 50) as u16;

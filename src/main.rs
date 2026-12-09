@@ -124,6 +124,10 @@ struct Arena {
     /// The sounds the pass started (`play_sound`): the scene's, for the presentation to sound.
     #[serde(default)]
     sounds: Vec<sound::Started>,
+    /// Where this pass's own sounds begin among them: a level entered within the tick starts a pass of its own, the
+    /// sounds before it still the tick's (`play_sound` takes one started in the pass for one still playing).
+    #[serde(default)]
+    sounds_pass_from: usize,
     /// The chunks of a cinematic's narration the pass started, before the world's own sounds (`narration.rs`).
     #[serde(default)]
     narrated: Vec<sound::Started>,
@@ -580,6 +584,10 @@ struct Arena {
     picked: Actor,
     /// `held_items`: creatures holding their cell's item, 8 of their actor, text entry and item.
     held_items: Vec<u8>,
+    /// `pilfered_cells` (DS:0F88, `clicks::PILFERED` words): the cells a lock was picked at and failed (`+28D9E`), none
+    /// (FFFFh) as a level is entered.
+    #[serde(default)]
+    pilfered: Vec<u16>,
     /// `woken_flat`, `drawn_flat_byte`: the map's byte under the flat the last creature woke from, and
     /// under the last flat the view's hook kept it for.
     woken_flat: u8,
@@ -2026,6 +2034,7 @@ impl Arena {
         self.waited = 0;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
+        self.sounds_pass_from = 0;
         self.narrated.clear();
         self.level.tables.drawn_builds.clear();
         self.level.tables.drawn_allocated = None;
@@ -2082,7 +2091,9 @@ impl Arena {
         // dungeon's way out in move_player, `+04563`) draws none.
         (self.weapon.drawn, self.weapon.hand_drawn) = (None, None);
         self.exit_closed = false;
-        self.sounds.clear();
+        // A pass's sounds from here: those started before it in the tick (a house's lock opened before its level is
+        // entered) are still sounded.
+        self.sounds_pass_from = self.sounds.len();
         self.rest_shown = None;
         self.fog_drawn = None;
         self.status_boxed = None;
@@ -2317,6 +2328,7 @@ impl Arena {
             missiles: &mut self.missiles,
             random: &mut self.random,
             status: &mut self.status,
+            pilfered: &mut self.pilfered,
             floor_cells: self.floor.as_deref_mut().unwrap_or(&mut []),
             sight_liquid: self.sight.liquid,
             horizon,
@@ -4318,6 +4330,7 @@ impl Arena {
             player_cell: self.player.cell,
             sound_volume: self.settings.sound_volume,
             started: &mut self.sounds,
+            pass_from: self.sounds_pass_from,
         }
         .play(id, cell, tick);
     }
