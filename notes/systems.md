@@ -510,7 +510,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   100 / 256 less the resistance breaks it (the flat the kinds' ninth, sound 15h; the lock FFFFh, the door 200h and its
   sound).
 - A creature's carried item (`+25164`): armour by `+201C9` or a weapon by `+201F2` (the port had them the other way
-  round). `+202C6` rolls the armour's material and drops the roll (quirk `carried_armour_plate`).
+  round). `+202C6` rolls the armour's material and drops the roll (quirk `carried_armour_plate`, shown by `capturelast` and `questmadgoddown`: a creature's carried armour).
 - The right click (`+28542`): gives up what waits for a click; the spell points back from `spell_cost_paid`
   (DS:0F84, the last cast's: quirk `right_click_refunds_last_cast`, UESP's glitch); then `+256AF` (quirk
   `pilfer_cancel_tests_other_flags`).
@@ -2278,7 +2278,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - A woken creature's loot (`+2509F`), its second roll (`+2522F`, the level + 1 above 3): a coin's toss, a magic item
   (`+1D188` with BL FFh: DS:13C8 FFh) or a potion (`+1D13A`), put in its first free slot (`+25264`). Its `or word
   [17E7h], 2` misses the item's flags (DS:13E8, where `+250F0` and a treasure set bit 1, not identified) by 400h:
-  the item comes identified (quirk `loot_item_mark_astray`; DS:17E7 nothing reads). Where `+1D188` makes none (a
+  the item comes identified (quirk `loot_item_mark_astray`, shown by `questblackgateitem`; DS:17E7 nothing reads). Where `+1D188` makes none (a
   crystal under level 7) `+25264` still puts DS:13DA, the item an earlier maker left there (quirk `loot_item_stale`,
   its kept branch not ported: the port doesn't keep DS:13DA).
 

@@ -78,6 +78,7 @@ name = "carried_armour_plate"
 at = "ACD.EXE+202E6"
 what = "An item a creature carries from +201C9 (no kind asked, DS:101E FFh) rolls its material of 3 (+202DA), then sends FFh to the whole list's start (xor bx,bx at +202F4): the roll is dropped and the item is always plate (+203C3), never chain or leather"
 fix = "the rolled material: plate, chain or leather (+203C3, +203E0, +203FD)"
+shown = "questmadgoddown tick 10: creatures[0].items[0].condition"
 provenance = "agent"
 
 [[quirk]]
@@ -596,6 +597,7 @@ name = "loot_item_mark_astray"
 at = "ACD.EXE+2525B"
 what = "a creature's loot of a magic item or a potion (+2522F) sets bit 1 of DS:17E7's word, 400h past the item's flags (DS:13E8, where +250F0 and a treasure set it), which nothing reads: the item comes identified where every other found magic item doesn't"
 fix = "the item's flags | 2 (not identified)"
+shown = "questblackgateitem tick 3: creatures[0].items[0].flags"
 provenance = "agent"
 
 [[quirk]]
