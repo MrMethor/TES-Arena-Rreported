@@ -232,7 +232,11 @@ fn yes_no(title: Vec<u8>) -> ChoiceBox {
 impl Arena {
     /// A service's screen (`+164A0` with DS:12EB's menuscrn.img: drawn at its place, no palette) and its name's banner
     /// (`+1653F`): the presentation's.
+    ///
+    /// `+1653F` measures the name in font_c.dat (`+066F2`) into DS:12BC's word: its low byte is `loot_kind`'s (the
+    /// high, DS:12BD, the room's days', isn't kept).
     pub(crate) fn service_screen(&mut self, name: Vec<u8>) {
+        self.loot_kind = crate::interface::Font::named(0x3BA00 + 0x4B03).width(&name) as u8;
         let file = crate::texts::name(rrc_runtime::original::program().bytes(0x3BA00 + 0x12EB, 13));
         self.drawn.extend([crate::drawn::Drawn::Picture(file, 0x10), crate::drawn::Drawn::Banner(name)]);
     }

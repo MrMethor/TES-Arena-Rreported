@@ -1,0 +1,19 @@
+# From store's tick 16 (the village's equipment store, the player before its keeper), the shortsword made a magic
+# one by the scenario's edit (flags 45h, elven): the keeper clicked, S, the shortsword sold (the offer YES, the deal
+# YES): a magic item goes into the stock (+21542, its price 50, the weapons' last of five); T with the seed set to
+# steal it (rolls 0, the weapons, the fifth): "You successfully stole a %s." clicked away, E: the stock's file written
+# as the store closes, the stolen record still in it (quirk steal_magic_stays_in_stock).
+658000:{click 320 70}
+660000:{keydown s}
+660300:{keyup s}
+663000:{keydown enter}
+663300:{keyup enter}
+665000:{mouse 224 133 0}
+665500:{click 224 133}
+667000:{mouse 224 133 0}
+667500:{click 224 133}
+671000:{keydown t}
+671300:{keyup t}
+674000:{click 320 100}
+677000:{keydown e}
+677300:{keyup e}

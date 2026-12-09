@@ -965,6 +965,7 @@ name = "steal_magic_stays_in_stock"
 at = "ACD.EXE+2164C"
 what = "a stolen item's record stays in the store's stock (+2164C copies it and makes the item): a magic one, which buying takes out of the stock (+212E2, +21312), can be stolen again and again"
 fix = "a magic record taken out of the stock as buying takes it"
+shown = "stealmagic tick 26: the files (EQ61.64)"
 provenance = "agent"
 
 [[quirk]]

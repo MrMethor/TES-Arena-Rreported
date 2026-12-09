@@ -11449,3 +11449,57 @@
 {"t":1796812679,"cmd":"suspects","args":["keystatus"],"ok":true}
 {"t":1796812693,"cmd":"scope","args":["keystatus"],"ok":true}
 {"t":1796812697,"cmd":"standalone","ok":true}
+{"t":1796812713,"cmd":"quirks","args":["--unshown"],"ok":false}
+{"t":1796812718,"cmd":"quirk","ok":true}
+{"t":1796812719,"cmd":"quirk","ok":true}
+{"t":1796812721,"cmd":"quirk","ok":true}
+{"t":1796812725,"cmd":"quirk","ok":true}
+{"t":1796812813,"cmd":"peek","args":["store","--tick","16","player_record.items[0]"],"ok":false}
+{"t":1796812819,"cmd":"peek","args":["store","--tick","16","ACD.EXE+3BC12","--len","19"],"ok":true}
+{"t":1796812819,"cmd":"show","args":["ACD.EXE+3DCD4","--bytes","18"],"ok":true}
+{"t":1796812819,"cmd":"show","args":["ACD.EXE+3E282","--bytes","16"],"ok":true}
+{"t":1796812839,"cmd":"session","args":["add","stealmagic","--from","store","--tick","16","--seconds","680","--inputs","sessions/stealmagic.inputs","--description","A magic shortsword (a scenario) sold into the village's equipment store and stolen back: the record stays in the stock's file"],"ok":true}
+{"t":1796812839,"cmd":"session","args":["edit","stealmagic","2","player_record.items[0].flags","69","--note","a scenario: the shortsword magic (flags 45h)"],"ok":true}
+{"t":1796812839,"cmd":"session","args":["edit","stealmagic","2","player_record.items[0].material","3","--note","a scenario: the shortsword elven (material 3)"],"ok":true}
+{"t":1796812846,"cmd":"record","args":["stealmagic"],"ok":true}
+{"t":1796812855,"cmd":"watch","args":["stealmagic","random_seed"],"ok":true}
+{"t":1796812865,"cmd":"watch","args":["stealmagic","random_seed","--lines","2000"],"ok":true}
+{"t":1796812873,"cmd":"watch","args":["stealmagic","random_seed","--lines","2000"],"ok":true}
+{"t":1796812887,"cmd":"watch","args":["stealmagic","random_seed","--lines","2000"],"ok":true}
+{"t":1796812894,"cmd":"session","args":["edit","stealmagic","8","random_seed","100","--note","a scenario: the seed before T (its next words' rolls 0, 63499, 26279: stolen, the weapons, the fifth: the magic shortsword sold)"],"ok":true}
+{"t":1796812901,"cmd":"record","args":["stealmagic"],"ok":true}
+{"t":1796812909,"cmd":"watch","args":["stealmagic","random_seed","--lines","2000"],"ok":true}
+{"t":1796812919,"cmd":"watch","args":["stealmagic","random_seed","--lines","2000"],"ok":true}
+{"t":1796812927,"cmd":"watch","args":["stealmagic","random_seed","--lines","2000"],"ok":true}
+{"t":1796812933,"cmd":"frame","args":["stealmagic","--tick","17","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/stealmagic17.png"],"ok":true}
+{"t":1796812986,"cmd":"compare","args":["stealmagic","--transplant","1"],"ok":false,"session":"stealmagic","end":"tick 3: loot_kind","sourced":3}
+{"t":1796812988,"cmd":"show","args":["ACD.EXE+1653F","--asm"],"ok":true}
+{"t":1796813018,"cmd":"show","args":["ACD.EXE+1653F"],"ok":true}
+{"t":1796813084,"cmd":"compare","args":["stealmagic","--transplant","1"],"ok":true,"session":"stealmagic","end":"match"}
+{"t":1796813105,"cmd":"compare","args":["stealmagic","--transplant","1","--fix","steal_magic_stays_in_stock"],"ok":true}
+{"t":1796813114,"cmd":"frame","args":["stealmagic","--tick","9","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sm9.png"],"ok":true}
+{"t":1796813114,"cmd":"frame","args":["stealmagic","--tick","12","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sm12.png"],"ok":true}
+{"t":1796813114,"cmd":"frame","args":["stealmagic","--tick","14","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sm14.png"],"ok":true}
+{"t":1796813128,"cmd":"session","args":["edit","stealmagic","8","random_seed","--remove"],"ok":true}
+{"t":1796813128,"cmd":"session","args":["edit","stealmagic","13","random_seed","100","--note","a scenario: the seed before T (its next words' rolls 0, 63499, 26279: stolen, the weapons, the fifth: the magic shortsword sold)"],"ok":true}
+{"t":1796813135,"cmd":"record","args":["stealmagic"],"ok":true}
+{"t":1796813142,"cmd":"watch","args":["stealmagic","random_seed","--lines","2000"],"ok":true}
+{"t":1796813145,"cmd":"frame","args":["stealmagic","--tick","17","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/sm17.png"],"ok":true}
+{"t":1796813164,"cmd":"compare","args":["stealmagic","--transplant","1","--fix","steal_magic_stays_in_stock"],"ok":false,"session":"stealmagic","end":"tick 26: the files"}
+{"t":1796813186,"cmd":"compare","args":["stealmagic","--transplant","1"],"ok":true,"session":"stealmagic","end":"match"}
+{"t":1796813205,"cmd":"compare","args":["stealmagic","--transplant","1","--fix","steal_magic_stays_in_stock"],"ok":false,"session":"stealmagic","end":"tick 26: the files"}
+{"t":1796813221,"cmd":"compare","args":["store","--transplant","1"],"ok":false}
+{"t":1796813221,"cmd":"compare","args":["temple","--transplant","1"],"ok":false}
+{"t":1796813221,"cmd":"compare","args":["guildin","--transplant","1"],"ok":false}
+{"t":1796813238,"cmd":"suspects","args":["stealmagic"],"ok":true}
+{"t":1796813273,"cmd":"compare","args":["tavern","--transplant","1"],"ok":true,"session":"tavern","end":"match"}
+{"t":1796813282,"cmd":"record","args":["store"],"ok":true}
+{"t":1796813289,"cmd":"record","args":["temple"],"ok":true}
+{"t":1796813289,"cmd":"record","args":["guildin"],"ok":true}
+{"t":1796813307,"cmd":"compare","args":["store","--transplant","1"],"ok":true,"session":"store","end":"match"}
+{"t":1796813328,"cmd":"compare","args":["temple","--transplant","1"],"ok":true,"session":"temple","end":"match"}
+{"t":1796813350,"cmd":"compare","args":["guildin","--transplant","1"],"ok":true,"session":"guildin","end":"match"}
+{"t":1796813352,"cmd":"standalone","ok":true}
+{"t":1796813355,"cmd":"show","args":["ACD.EXE+16620","--asm"],"ok":true}
+{"t":1796813359,"cmd":"suspects","args":["--judge","ACD.EXE+1655D","--not-a-bug","not a bug: +1653F (a service's banner) keeps its name's width in font_c.dat at DS:12BC as a word (+1655D) and reads it back at +1664C for the name's y (past 118h, DS:102C's font at y 4): its own word, whose low byte is loot_kind, shared; DS:12BD its high byte, which the room's days are set over before any read"],"ok":true}
+{"t":1796813359,"cmd":"suspects","args":["--judge","ACD.EXE+1664C","--not-a-bug","not a bug: +1653F (a service's banner) keeps its name's width in font_c.dat at DS:12BC as a word (+1655D) and reads it back at +1664C for the name's y (past 118h, DS:102C's font at y 4): its own word, whose low byte is loot_kind, shared; DS:12BD its high byte, which the room's days are set over before any read"],"ok":true}

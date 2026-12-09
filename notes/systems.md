@@ -801,6 +801,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:12BC (`loot_kind`, ACD.EXE+3CCBC) is one byte several routines share, kept whole as `Arena::loot_kind`: the
   room's file read (+1D98C: 1 when the file holds a room, 0 when not; +1DB58 at the room's time up 0), the loot's list's
   kind (+24658: a body's race for a monster, else its class; a pile's kind; a key's number at +24DD1 and at the give),
+  a service's banner (+1653F: its name's width in font_c.dat, a word, DS:12BD its high byte, which the room's days
+  are set over before any read: not kept),
   a guild's spells sorted with two or more (+1C355: 0) and its magic items with two or more (+1D1DA: 0); read by the
   tavern's menu (a room had), the rest's room hours and the key's message (boxed when not 0).
   Its close +1D3D1.
@@ -1127,7 +1129,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - Stolen (+2164C): a draw of 2 (1 the weapons), a draw among the list's records, the item made at its record's price
   (3/4 of it) named in "You successfully stole a %s." (DS:8B29, a message box in DS:102C's font) and put in the first
   free slot, sorted. The record stays in the stock, a magic one too (quirk `steal_magic_stays_in_stock`: buying takes
-  a magic record out). No free slot: "Your inventory is full." (DS:19DE), no roll.
+  a magic record out; shown by `stealmagic`, a magic shortsword made by an edit, sold into the stock and stolen
+  back, the stock's file written as the store closes). No free slot: "Your inventory is full." (DS:19DE), no roll.
 - Got in (+1D62A): a draw of the five rooms (DS:13C8), rented for a day (DS:12BE 1, DS:12BD 1, DS:12CA the end), its
   hours (DS:1019) the end's low word (quirk `sneak_room_hours_from_end`), its file written, "You successfully got into
   a room...\rThe %s is yours for the next 24 hours." (DS:73C6).

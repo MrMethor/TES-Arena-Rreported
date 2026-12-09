@@ -1,0 +1,34 @@
+description = "A magic shortsword (a scenario) sold into the village's equipment store and stolen back: the record stays in the stock's file"
+inputs = "stealmagic.inputs"
+seconds = 680.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "10d6456edf40e1a8e6f50579d548bdd2f67fc8b0d107ccc4e0724197b7f6b12d"
+run = "6f0bef523c952df31ecd84330c56d886aa53aacd465a4243ff02ca8ca361c817"
+ticks = 26
+clockwork = "0.1.0"
+memory = "a0f5bc0687d9353694295beafdad159a859ff5945c2120c08e23c7cd8d47fde3"
+identity = "39888e9d0a58ea58d78f62b76df9508fd056661928a3ef4c2ec3d7c134d553ba"
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the shortsword magic (flags 45h)"
+value = 69
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].material"
+note = "a scenario: the shortsword elven (material 3)"
+value = 3
+
+[[edit]]
+tick = 13
+at = "random_seed"
+note = "a scenario: the seed before T (its next words' rolls 0, 63499, 26279: stolen, the weapons, the fifth: the magic shortsword sold)"
+value = 100
