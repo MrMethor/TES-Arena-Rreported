@@ -1211,6 +1211,10 @@ session = "use"
 run = "f199c2aaa9bf6d4883136bf398d78e24a071cd0ffc4c6fe46c0e436c7b82fd4c"
 
 [[ran]]
+session = "usekind"
+run = "bc201a498a682d482f776755699b9e7531580cceca0d5c10b984e039e686218b"
+
+[[ran]]
 session = "vision"
 run = "6609c8db7fd8f5806a05023991bfed1fdb384f682750030d555af44f62898103"
 
@@ -12392,6 +12396,7 @@ sessions = [
     "drinkbeer",
     "spellmkdesig",
     "stealmagic",
+    "usekind",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -12707,6 +12712,7 @@ sessions = [
     "keystatus",
     "stealmagic",
     "lootpotion",
+    "usekind",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12874,6 +12880,7 @@ sessions = [
     "dartcancel",
     "drinkbeer",
     "keystatus",
+    "usekind",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13041,6 +13048,7 @@ sessions = [
     "dartcancel",
     "drinkbeer",
     "keystatus",
+    "usekind",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13208,6 +13216,7 @@ sessions = [
     "dartcancel",
     "drinkbeer",
     "keystatus",
+    "usekind",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13541,6 +13550,7 @@ sessions = [
     "dartcancel",
     "drinkbeer",
     "keystatus",
+    "usekind",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14585,6 +14595,7 @@ sessions = [
     "keystatus",
     "stealmagic",
     "lootpotion",
+    "usekind",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -15065,6 +15076,7 @@ sessions = [
     "drinkbeer",
     "spellmkdesig",
     "stealmagic",
+    "usekind",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"

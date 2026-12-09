@@ -1,0 +1,9 @@
+# From the mainload session's end as use, the worn Bracers of Open (item 13, kind 2) made of kind 5 by the scenario's
+# edit: U (held) lists the usable items, Down, Enter picks it: its level DS:7F81 by its kind, a table of 4 read on
+# at DS:7F86 (0; quirk item_level_table_overrun), its charges pay and Open is cast at the record's level 0 less one.
+76000:{keydown u}
+76300:{keyup u}
+78000:{keydown down}
+78300:{keyup down}
+80000:{keydown enter}
+80300:{keyup enter}

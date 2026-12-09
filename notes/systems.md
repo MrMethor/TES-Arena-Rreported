@@ -486,7 +486,9 @@ height in `input_frame` (DS:7A6E). Jumping: `input_frame` past its movers (+283C
 8Fh, 8Dh (+23991, +2393A) not ported; else `item_magic` (+2A4B3) by category: 3, a potion (+2A559: FFh 25 spell points, else
 its spell at level 10h; then `item_remove` +191CD, one fewer by its count at +1, and `items_sort` +19251, which puts all the
 items in order); 2 with hand 0, its charges (+3) pay and the level is DS:7F81's by kind (a table of 4, so kinds above 3 read
-on); else its condition (+6) pays cost / 15 (a kind from 80h: half the cost at level 20, cast even as it breaks).
+on: 0 past it, the spell cast at the record's level FFh, quirk `item_level_table_overrun`, shown by `usekind`, slot 0's
+Bracers of Open made of kind 5, named DS:1DD1's sixth text, "of Shocking"; with hand not 0 a level of 0 divides by
+zero); else its condition (+6) pays cost / 15 (a kind from 80h: half the cost at level 20, cast even as it breaks).
 `item_breaks` (+2AC2B): "Your %s is broken." (an artifact's +1BCAC isn't ported). Sessions `pot-a`, `pot-b`, `pot-c`, `brk`.
 **Slot 0's** usable items: item 10 (Resist Shock, effect 0Ah: `+2D217`, not ported), item 13 (Open). `view_click_modes`
 (DS:0DC0 to 0DC8) are the spells' next-click numbers: Open's third is its chance and fourth its level; cast and

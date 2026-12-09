@@ -1,0 +1,22 @@
+description = "use's U on the worn Bracers of Open made of kind 5 (a scenario): an item's level read past DS:7F81 (item_level_table_overrun)"
+inputs = "usekind.inputs"
+seconds = 86.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438802
+
+[trace]
+hash = "4b91849e8a2e68a0bda31e36f727967bc793d699b25a46ed54ab86af4e6bb844"
+run = "bc201a498a682d482f776755699b9e7531580cceca0d5c10b984e039e686218b"
+ticks = 25
+clockwork = "0.1.0"
+memory = "2ce8d96251c28fd24c35a991fc31acd98afd16b6015aa8ab09a0e02d00afcba0"
+identity = "8c740430ab9eb1c7c985840ea230a32c84ee07f13ab72d512df62e2e4e56b708"
+
+[[edit]]
+tick = 2
+at = "player_record.items[13].kind"
+note = "a scenario: the worn Bracers of Open (kind 2) of kind 5, past DS:7F81's four levels (its name DS:1DD1's sixth text, 'of Shocking')"
+value = 5

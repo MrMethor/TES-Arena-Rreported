@@ -448,6 +448,7 @@ name = "item_level_table_overrun"
 at = "ACD.EXE+2A4F2"
 what = "an item's level is DS:7F81 by its kind, a table of 4: a kind above 3 reads on"
 fix = "kinds above 3 take the last"
+shown = "usekind tick 10: spells.level"
 provenance = "agent"
 evidence = "DS:7F81 = 08 0B 0E 11 00 ..."
 
