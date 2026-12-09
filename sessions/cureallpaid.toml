@@ -1,0 +1,54 @@
+description = "cureall with gold enough for its price (a scenario): cure all paid, its handlers counted in a clobbered AX"
+inputs = "cureallpaid.inputs"
+seconds = 680.0
+
+[from]
+session = "temple"
+tick = 77
+cycle = 5237079452
+
+[trace]
+hash = "e628a7388199715287562b3c18cf9bcb506e3916cebfac1ffc216c5bdda62689"
+run = "8cb183d0641ba1e3281834a189c58fefae0bfb07519b14370ccd314e5db77d3c"
+ticks = 41
+clockwork = "0.1.0"
+memory = "fb34584dbe3c635e1d7b75be0f245a0f178a8a337d52cb0a25c26e151bf6bc52"
+identity = "162eaaa0d6fd693f7960c09a1206063d9149f037483c96c5bb96be026b501c90"
+
+[[edit]]
+tick = 1
+at = "player_record.flags"
+note = "a scenario: diseased and poisoned (the record's +40Dh 4000h | 1 | 2), to be cured"
+value = 16387
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the temple's keeper at (11, 8)"
+
+[edit.value]
+x = 1472
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the temple's keeper at (11, 8)"
+
+[edit.value]
+x = 1472
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "player_gold"
+note = "a scenario: gold enough for cure all's price, the EAX its list left (its high word a word before it: past 4e9 here)"
+value = 4294967295

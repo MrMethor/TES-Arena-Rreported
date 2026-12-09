@@ -1,0 +1,14 @@
+# From temple's end as cureall (diseased and poisoned, two cells from the keeper, by its edits) with gold enough (a
+# scenario's edit) for cure all's price, the EAX the list left (quirk cure_all_priced_by_row): paid, its handlers
+# counted in AX, which the first's +2EBD4 leaves the record's offset (quirk cure_all_counter_clobbered).
+660000:{mouse 320 90 0}
+661000:{click 320 90}
+664000:c
+667000:{keydown down}
+667300:{keyup down}
+668000:{keydown down}
+668300:{keyup down}
+669000:{keydown enter}
+669300:{keyup enter}
+672000:{click 320 90}
+675000:e

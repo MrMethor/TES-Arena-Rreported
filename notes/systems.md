@@ -973,6 +973,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   152 gold, refused); paid, its handlers counted in AX, which the first sets to 1 and `+2EBD4` to the record's offset
   or segment (quirk `cure_all_counter_clobbered`: the next call through a word past DS:7620's three). Session
   `cureall` (diseased and poisoned by an edit, the row to cure all) needs EAX from a hook (`cure_all_price`).
+  `cureallpaid` (outside the scope: `cureall` with the gold FFFFFFFFh by an edit, the price past 4e9 refused at
+  4e9): paid, the first handler cures, the next call goes into the middle of `items_sort` (+19260), whose byte swaps
+  (+193B8) run over memory (the gold zeroed among it), and the original reaches no sync point after tick 41: the game
+  stops in the pass that pays, so no comparison can show the switch; the port notes the path (`unported`).
 - Not ported: the temple's screens' drawing.
 
 ## The world map and the journey (2026-11-21; roadmap phase 8, `src/worldmap.rs`, `src/journey.rs`)

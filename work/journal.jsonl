@@ -11875,3 +11875,39 @@
 {"t":1796815374,"cmd":"quirk","ok":true}
 {"t":1796815421,"cmd":"unrun","args":["--lines","1"],"ok":true}
 {"t":1796815574,"cmd":"quirk","args":["--unshown"],"ok":true}
+{"t":1796815608,"cmd":"compare","args":["questblackgateout","--transplant","1"],"ok":false}
+{"t":1796815621,"cmd":"record","args":["questblackgateout"],"ok":true}
+{"t":1796815705,"cmd":"compare","args":["questblackgateout","--transplant","1"],"ok":true,"session":"questblackgateout","end":"match"}
+{"t":1796815724,"cmd":"calls","args":["cureall","ACD.EXE+1DD9E"],"ok":true}
+{"t":1796815742,"cmd":"compare","args":["questblackgateout","--transplant","1","--fix","aura_own_coordinates"],"ok":true}
+{"t":1796815742,"cmd":"session","args":["add","cureallpaid","--from","temple","--tick","77","--seconds","680","--inputs","sessions/cureallpaid.inputs","--description","cureall with gold enough for its price (a scenario): cure all paid, its handlers counted in a clobbered AX"],"ok":true}
+{"t":1796815742,"cmd":"session","args":["edit","cureallpaid","2","player_gold","4000000000","--note","a scenario: gold enough for cure all's price, the EAX its list left"],"ok":true}
+{"t":1796815749,"cmd":"record","args":["cureallpaid"],"ok":true}
+{"t":1796815760,"cmd":"watch","args":["cureallpaid","player_gold"],"ok":true}
+{"t":1796815765,"cmd":"calls","args":["cureallpaid","ACD.EXE+1DD9E"],"ok":true}
+{"t":1796815768,"cmd":"show","args":["ACD.EXE+1DEB2","--asm"],"ok":true}
+{"t":1796815780,"cmd":"watch","args":["cureallpaid","player_gold","--reads"],"ok":true}
+{"t":1796815781,"cmd":"compare","args":["questblackgateout","--transplant","1","--fix","citizen_release_clears_memory"],"ok":true}
+{"t":1796815789,"cmd":"watch","args":["cureall","player_gold","--reads"],"ok":true}
+{"t":1796815793,"cmd":"session","args":["edit","cureallpaid","2","player_gold","4294967295","--note","a scenario: gold enough for cure all's price, the EAX its list left (its high word a word before it: past 4e9 here)"],"ok":true}
+{"t":1796815803,"cmd":"record","args":["cureallpaid"],"ok":true}
+{"t":1796815815,"cmd":"watch","args":["cureallpaid","player_gold"],"ok":true}
+{"t":1796815822,"cmd":"compare","args":["questblackgateout","--transplant","1","--fix","collision_stale_registers"],"ok":true}
+{"t":1796815823,"cmd":"calls","args":["cureallpaid","ACD.EXE+2EBD4"],"ok":true}
+{"t":1796815838,"cmd":"watch","args":["cureallpaid","player_gold"],"ok":true}
+{"t":1796815844,"cmd":"pass","args":["cureallpaid","--tick","45","--in","ACD.EXE+1DCAE","--depth","3"],"ok":false}
+{"t":1796815850,"cmd":"show","args":["ACD.EXE+19260","--asm"],"ok":true}
+{"t":1796815851,"cmd":"show","args":["ACD.EXE+193B8","--asm"],"ok":true}
+{"t":1796815860,"cmd":"compare","args":["questblackgateout","--transplant","1","--fix","flat_back_last_woken"],"ok":true}
+{"t":1796815868,"cmd":"quirk","args":["cure_all_counter_clobbered","--what","Curing all (+1DD9E) counts DS:7620's three handlers in AX, which each handler returns its flag in (1, 2, 4) and +2EBD4 then leaves as the record's offset (01A4h, none of its status records freed) or its segment (some freed): after the first (Diseased cured), the next index is that plus one, and the call goes through the word at DS:7620 + 2 x it, wherever that points; in cureallpaid (paid by an edit's gold) into the middle of items_sort (+19260), whose byte swaps (+193B8) run over memory, the gold among it, and the original reaches no sync point after: the game stops"],"ok":true}
+{"t":1796815917,"cmd":"suspects","args":["cureallpaid"],"ok":true}
+{"t":1796815951,"cmd":"suspects","args":["cureallpaid","--lines","20"],"ok":true}
+{"t":1796815951,"cmd":"show","args":["ACD.EXE+18F00","--asm"],"ok":true}
+{"t":1796815952,"cmd":"compare","args":["questblackgateout","--transplant","1","--fix","free_cell_past_the_map"],"ok":true}
+{"t":1796815984,"cmd":"suspects","args":["cureallpaid","--lines","40"],"ok":true}
+{"t":1796815984,"cmd":"show","args":["ACD.EXE+18F18","--asm"],"ok":true}
+{"t":1796815987,"cmd":"suspects","args":["--judge","ACD.EXE+18F18","--quirk","cure_all_counter_clobbered"],"ok":true}
+{"t":1796815990,"cmd":"compare","args":["questblackgateout","--transplant","1","--fix","holiday_date_read_astray"],"ok":true}
+{"t":1796816027,"cmd":"compare","args":["questblackgateout","--transplant","1","--fix","snow_flats_read_past_the_map"],"ok":true}
+{"t":1796816027,"cmd":"compare","args":["questdagothdown","--transplant","1"],"ok":false}
+{"t":1796816036,"cmd":"record","args":["questdagothdown"],"ok":true}

@@ -178,7 +178,7 @@ provenance = "agent"
 [[quirk]]
 name = "cure_all_counter_clobbered"
 at = "ACD.EXE+1DDB0"
-what = "Curing all (+1DD9E) counts DS:7620's three handlers in AX, which each handler returns its flag in (1, 2, 4) and +2EBD4 then leaves as the record's offset (01A4h, none of its status records freed) or its segment (some freed): after the first (Diseased cured), the next index is that plus one, and the call goes through the word at DS:7620 + 2 x it, wherever that points"
+what = "Curing all (+1DD9E) counts DS:7620's three handlers in AX, which each handler returns its flag in (1, 2, 4) and +2EBD4 then leaves as the record's offset (01A4h, none of its status records freed) or its segment (some freed): after the first (Diseased cured), the next index is that plus one, and the call goes through the word at DS:7620 + 2 x it, wherever that points; in cureallpaid (paid by an edit's gold) into the middle of items_sort (+19260), whose byte swaps (+193B8) run over memory, the gold among it, and the original reaches no sync point after: the game stops"
 fix = "the three handlers in turn, each cure kept to its flag"
 provenance = "agent"
 
