@@ -2705,6 +2705,8 @@ impl Arena {
             interface_stale: &mut self.interface.stale,
             levels_gained: &mut self.levels_gained,
             service_open,
+            random: &mut self.random,
+            aura_chance: self.saved.engine_byte(0x01A4 + 0x60 + 4),
         }
     }
 

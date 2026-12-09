@@ -87,6 +87,10 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   weapon); split into `game_date` (`+01570`), each changed part running its event. The minute's (`+01644`):
   fatigue (stamina -11), `minute_timers`; the auras' check measures monsters' own coordinates (quirk
   aura_own_coordinates: never in range); random encounters wait while enemies are active (`active_enemies`).
+  Fixed, the first active enemy within 200 of the player ends the check unless it is a monster whose race's DS:2DE6
+  entry is FEh (races 17, 20, 22, 23), which harms the player 3 of element 4 (`+2A825`, a roll when it goes through)
+  from its health; a third attribute of 78 or more takes the 3 whole. Session `auraharm` (questblackgateitem's fire
+  daemon, the attribute 40 by an edit) shows the switch at tick 9.
 - Creatures wake from flats the 3D view draws: `+25F11`, for each creature flat drawn within 800 units
   and on the level's list (DS:C954), spawns an actor (`+1A314`).
 

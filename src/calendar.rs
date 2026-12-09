@@ -12,6 +12,7 @@ use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
+use crate::random::Random;
 use crate::{Actor, Counts, Creature, Flags, Level, Player};
 
 /// The months' lengths in minutes (DS:4ECE), 12 doublewords.
@@ -56,6 +57,9 @@ pub struct Calendar<'a> {
     pub levels_gained: &'a mut u8,
     /// DS:137F not FFh: a service's door entered by day or its screen running (`places::Town::service`).
     pub service_open: bool,
+    pub random: &'a mut Random,
+    /// The player's chance against an aura's element (4: its record's +64h, DS:0208).
+    pub aura_chance: u8,
 }
 
 /// `+26B93` with `+26BFE`: the level an experience makes: the class's number (3276:47AE) x 30/16 a level for the first 9,
@@ -268,10 +272,11 @@ impl Calendar<'_> {
         )
     }
 
-    /// ACD.EXE+2A971: a monster with an aura (its race's DS:2DE6 entry FEh) within 200 hurts the player.
-    /// The distance it takes is of the monster's own coordinates (the routine reads only AX and BX), so
-    /// none is within 200 but at the map's corner (quirk `aura_own_coordinates`). The first in range without one ends it.
-    fn auras(&self) {
+    /// ACD.EXE+2A971: a monster with an aura (its race's DS:2DE6 entry FEh) within 200 hurts the player: 3 of element
+    /// 4 through `+2A825` on the player's record, taken from its health (DS:01FD) and no more. The distance it takes is
+    /// of the monster's own coordinates (the routine reads only AX and BX), so none is within 200 but at the map's
+    /// corner (quirk `aura_own_coordinates`). The first in range without one ends it.
+    fn auras(&mut self) {
         for actor in self.actors.iter().skip(15) {
             if actor.flags & 0x4000 != 0 || actor.state == 0xC5 {
                 continue;
@@ -292,7 +297,9 @@ impl Calendar<'_> {
             if c.flags & 0x1000 == 0 || aura != 0xFE {
                 return;
             }
-            unported("an aura's damage (ACD.EXE+2A825)");
+            let harm = crate::spell_effects::elemental_rolled(&self.player.record, 3, 4, self.aura_chance, self.random);
+            let r = &mut self.player.record;
+            r.hp = r.hp.wrapping_sub(harm as u16);
         }
     }
 

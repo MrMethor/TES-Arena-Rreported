@@ -29,6 +29,7 @@ name = "aura_own_coordinates"
 at = "ACD.EXE+2A971"
 what = "an aura's distance is of the monster's own coordinates, the routine reading only AX and BX: never in range but at the map's corner"
 fix = "measures from the player"
+shown = "auraharm tick 9: random.seed"
 provenance = "agent"
 evidence = "the asm: +2A971; cell --fields compares"
 

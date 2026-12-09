@@ -651,15 +651,7 @@ impl Arena {
 
     /// `+2A825`'s roll comes only if the element's in range and the harm isn't taken by the attribute first.
     fn random_for_element(&mut self, target: Target, amount: i16, element: usize) -> u8 {
-        let r = self.target(target);
-        let resist = i16::from(r.attributes[2]) / 0x1A;
-        let reduced = if amount < 0 {
-            amount.wrapping_add(resist)
-        } else {
-            amount.wrapping_sub(resist)
-        };
-        let through = if amount < 0 { reduced < 0 } else { reduced > 0 };
-        if through && element < 5 {
+        if element_rolls(self.target(target), amount, element) {
             self.random.percent() as u8
         } else {
             0
@@ -921,6 +913,34 @@ impl Arena {
             timer: TEXT_TIMER,
         };
     }
+}
+
+/// Whether `+2A825` rolls (`+16EAE`): the element in range and the harm not taken by the attribute first.
+fn element_rolls(r: &Creature, amount: i16, element: usize) -> bool {
+    let resist = i16::from(r.attributes[2]) / 0x1A;
+    let reduced = if amount < 0 {
+        amount.wrapping_add(resist)
+    } else {
+        amount.wrapping_sub(resist)
+    };
+    let through = if amount < 0 { reduced < 0 } else { reduced > 0 };
+    through && element < 5
+}
+
+/// `+2A825` with its roll, on a record whose element chance (its +60h on) is `chance`.
+pub(crate) fn elemental_rolled(
+    r: &Creature,
+    amount: i16,
+    element: usize,
+    chance: u8,
+    random: &mut crate::random::Random,
+) -> i16 {
+    let roll = if element_rolls(r, amount, element) {
+        random.percent() as u8
+    } else {
+        0
+    };
+    elemental(r, amount, element, roll, chance)
 }
 
 /// `+2A825`: harm less the third attribute / 26, nothing if it takes it all; with `roll` below the element's chance (+60h

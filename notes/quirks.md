@@ -32,7 +32,6 @@ what it changes isn't mapped. Each wants a scenario.
 
 | Quirk | Sessions tried |
 |---|---|
-| `aura_own_coordinates` | cell |
 | `collision_stale_registers` | cell, dungeon |
 | `flat_back_last_woken` | cell, dungeon |
 | `editor_insert_keeps_zero` | cell, saveload |

@@ -12131,3 +12131,49 @@
 {"t":1796818938,"cmd":"compare","args":["lootstale","--transplant","1"],"ok":true,"session":"lootstale","end":"match"}
 {"t":1796819000,"cmd":"compare","args":["lootstale","--transplant","1"],"ok":true,"session":"lootstale","end":"match"}
 {"t":1796819701,"cmd":"suspects","args":["lootstale"],"ok":true}
+{"t":1796844745,"cmd":"quirk","args":["--unshown"],"ok":true}
+{"t":1796844816,"cmd":"compare","args":["lootstale","--transplant","1","--fix","aura_own_coordinates"],"ok":true}
+{"t":1796844846,"cmd":"compare","args":["lootstale","--transplant","1","--fix","collision_stale_registers"],"ok":true}
+{"t":1796844877,"cmd":"compare","args":["lootstale","--transplant","1","--fix","free_cell_past_the_map"],"ok":true}
+{"t":1796844885,"cmd":"show","args":["ACD.EXE+2A971","--asm"],"ok":true}
+{"t":1796844890,"cmd":"show","args":["ACD.EXE+3E7E6","--bytes"],"ok":false}
+{"t":1796844892,"cmd":"show","args":["ACD.EXE+3E7E6","--bytes","24"],"ok":true}
+{"t":1796844900,"cmd":"show","args":["ACD.EXE+2A825","--asm"],"ok":true}
+{"t":1796844907,"cmd":"show","args":["ACD.EXE+2A883","--asm"],"ok":true}
+{"t":1796844965,"cmd":"trace","args":["lootstale","--item","game_minutes"],"ok":false}
+{"t":1796844965,"cmd":"trace","args":["lootstale","--item","player_hp"],"ok":false}
+{"t":1796844983,"cmd":"trace","args":["lootstale","--item","game_date","--lines","40"],"ok":true}
+{"t":1796844994,"cmd":"peek","args":["questblackgatedown","--tick","80","level_creature_flats","--all"],"ok":true}
+{"t":1796844995,"cmd":"peek","args":["lootstale","--tick","2","level_creature_flats","--all"],"ok":true}
+{"t":1796845096,"cmd":"compare","args":["questblackgateitem","--transplant","1","--fix","aura_own_coordinates"],"ok":true}
+{"t":1796845100,"cmd":"trace","args":["questblackgateitem","--item","game_date"],"ok":true}
+{"t":1796845100,"cmd":"peek","args":["questblackgateitem","--tick","8","actors"],"ok":true}
+{"t":1796845101,"cmd":"peek","args":["questblackgateitem","--tick","8","player_position"],"ok":true}
+{"t":1796845107,"cmd":"peek","args":["questblackgateitem","--tick","8","actors","--all"],"ok":true}
+{"t":1796845110,"cmd":"peek","args":["questblackgateitem","--tick","8","actors","--all"],"ok":true}
+{"t":1796845110,"cmd":"peek","args":["questblackgateitem","--tick","8","MEM+0"],"ok":false}
+{"t":1796845110,"cmd":"peek","args":["--help"],"ok":false}
+{"t":1796845114,"cmd":"peek","args":["questblackgateitem","--tick","8","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796845115,"cmd":"peek","args":["questblackgateitem","--tick","9","ACD.EXE+3C657","--len","224"],"ok":true}
+{"t":1796845125,"cmd":"peek","args":["questblackgateitem","--tick","8","ACD.EXE+3BBCD","--len","8"],"ok":true}
+{"t":1796845143,"cmd":"session","args":["edit","auraharm","2","player_record.attributes[2]","40","--note","a scenario: the third attribute (110) took the aura's 3 whole (110 / 26 = 4); at 40 it takes 1"],"ok":true}
+{"t":1796845146,"cmd":"record","args":["auraharm"],"ok":true}
+{"t":1796845156,"cmd":"compare","args":["auraharm","--transplant","1"],"ok":true,"session":"auraharm","end":"match"}
+{"t":1796845164,"cmd":"compare","args":["auraharm","--transplant","1","--fix","aura_own_coordinates"],"ok":true}
+{"t":1796845218,"cmd":"compare","args":["auraharm","--transplant","1","--fix","aura_own_coordinates","--notes"],"ok":true}
+{"t":1796845229,"cmd":"peek","args":["auraharm","--tick","2","player_position"],"ok":true}
+{"t":1796845230,"cmd":"peek","args":["auraharm","--tick","6","player_position"],"ok":true}
+{"t":1796845231,"cmd":"peek","args":["auraharm","--tick","7","player_position"],"ok":true}
+{"t":1796845232,"cmd":"peek","args":["auraharm","--tick","9","player_position"],"ok":true}
+{"t":1796845232,"cmd":"trace","args":["auraharm","--item","game_date"],"ok":true}
+{"t":1796845242,"cmd":"session","args":["edit","auraharm","2","player_angle","384","--note","a scenario: facing the hammer, -x"],"ok":true}
+{"t":1796845242,"cmd":"session","args":["edit","auraharm","2","player_position","{\"x\":11912,\"y\":14996,\"z\":60}","--note","a scenario: in the free row east of the hammer (91, 117), 200 before it and 44 aside, so that the fists don't hide it"],"ok":true}
+{"t":1796845242,"cmd":"session","args":["edit","auraharm","2","moved_position","{\"x\":11912,\"y\":14996,\"z\":60}","--note","a scenario: in the free row east of the hammer (91, 117), 200 before it and 44 aside, so that the fists don't hide it"],"ok":true}
+{"t":1796845245,"cmd":"record","args":["auraharm"],"ok":true}
+{"t":1796845245,"cmd":"trace","args":["auraharm","--item","game_date"],"ok":true}
+{"t":1796845271,"cmd":"compare","args":["auraharm","--transplant","1","--fix","aura_own_coordinates","--notes"],"ok":false,"sourced":3}
+{"t":1796845302,"cmd":"compare","args":["auraharm","--transplant","1"],"ok":true,"session":"auraharm","end":"match"}
+{"t":1796845329,"cmd":"compare","args":["auraharm","--transplant","1","--fix","aura_own_coordinates"],"ok":false,"sourced":3}
+{"t":1796845415,"cmd":"compare","args":["auraharm","--transplant","1"],"ok":true,"session":"auraharm","end":"match"}
+{"t":1796845448,"cmd":"compare","args":["lootstale","--transplant","1"],"ok":true,"session":"lootstale","end":"match"}
+{"t":1796845467,"cmd":"suspects","args":["auraharm"],"ok":true}

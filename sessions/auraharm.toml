@@ -1,0 +1,48 @@
+description = "A scenario from questblackgateitem: the player's third attribute lowered to 40, so that the fire daemon woken at tick 3 has an aura the attribute doesn't take whole (3 of element 4, less 40 / 26): with aura_own_coordinates fixed, the aura harms the player at tick 9's minute, 194 from the daemon"
+inputs = "auraharm.inputs"
+seconds = 2782.0
+
+[from]
+session = "questblackgatedown"
+tick = 80
+cycle = 22205194420
+
+[trace]
+hash = "9e68fc2169c5a44ebfd802933fb177d2647cf628acb068c73e12e0beeebf8f3c"
+run = "0cc305589cc3902e6bb8549b478f93d634768c34eecae53144020363c3e839fb"
+ticks = 16
+clockwork = "0.1.0"
+memory = "47d782d55d7b19d903af487f28532cc87cf09ee9856c62f13132fcb70c68b1a6"
+identity = "fce2aae31d94637d9d4629f89a14449b705766ddc0e6a5cc658363d2ed0531cd"
+
+[[edit]]
+tick = 2
+at = "player_record.attributes[2]"
+note = "a scenario: the third attribute (110) took the aura's 3 whole (110 / 26 = 4); at 40 it takes 1"
+value = 40
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the hammer, -x"
+value = 384
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: in the free row east of the hammer (91, 117), 200 before it and 44 aside, so that the fists don't hide it"
+
+[edit.value]
+x = 11912
+y = 14996
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: in the free row east of the hammer (91, 117), 200 before it and 44 aside, so that the fists don't hide it"
+
+[edit.value]
+x = 11912
+y = 14996
+z = 60
