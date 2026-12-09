@@ -1,0 +1,63 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the player made a mage (class 20h) with 60000 gold
+# and put two cells from the keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSLE: a caster); five
+# times B (+1C3CC: PICK ITEM, "PMS"), M (the magic items, +1CC67), Enter on its first row (the cheapest), the haggle
+# (the keeper's offer, YES; the deal, YES): the stock's five bought out (DS:12BE 0). Then B: PICK ITEM "PS" (DS:7011),
+# and S, its second row: DS:7149's second handler, the magic items' (quirk guild_spells_open_magic_items), whose empty
+# list's draw runs its rows' loop with CX 0 (quirk list_rows_none): the original's run goes astray (it executes the
+# spells' table at +33787) and no tick follows the S's (tick 79), so neither switch shows here.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown b}
+662300:{keyup b}
+664000:{keydown m}
+664300:{keyup m}
+666000:{keydown enter}
+666300:{keyup enter}
+669000:{mouse 224 133 0}
+669500:{click 224 133}
+672000:{mouse 224 133 0}
+672500:{click 224 133}
+676000:{keydown b}
+676300:{keyup b}
+678000:{keydown m}
+678300:{keyup m}
+680000:{keydown enter}
+680300:{keyup enter}
+683000:{mouse 224 133 0}
+683500:{click 224 133}
+686000:{mouse 224 133 0}
+686500:{click 224 133}
+690000:{keydown b}
+690300:{keyup b}
+692000:{keydown m}
+692300:{keyup m}
+694000:{keydown enter}
+694300:{keyup enter}
+697000:{mouse 224 133 0}
+697500:{click 224 133}
+700000:{mouse 224 133 0}
+700500:{click 224 133}
+704000:{keydown b}
+704300:{keyup b}
+706000:{keydown m}
+706300:{keyup m}
+708000:{keydown enter}
+708300:{keyup enter}
+711000:{mouse 224 133 0}
+711500:{click 224 133}
+714000:{mouse 224 133 0}
+714500:{click 224 133}
+718000:{keydown b}
+718300:{keyup b}
+720000:{keydown m}
+720300:{keyup m}
+722000:{keydown enter}
+722300:{keyup enter}
+725000:{mouse 224 133 0}
+725500:{click 224 133}
+728000:{mouse 224 133 0}
+728500:{click 224 133}
+732000:{keydown b}
+732300:{keyup b}
+736000:{keydown s}
+736300:{keyup s}

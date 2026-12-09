@@ -1,0 +1,15 @@
+# As talk (a citizen two cells ahead in the village by day, clicked): ASK ABOUT ?, R (Rumors, +1FBAB: the seed the
+# timer's count, Rumor Type: General, Work), G, its answer clicked away; R, W, its answer clicked away; then Esc.
+# The R at 643.46 s, its count 306 (rumors' was 279): the percent 54, the General rumor #0185's variant 27, whose %nhd
+# at its place reads the province's record's 8900h astray (quirk holiday_date_read_astray), where variants 24 to 26
+# and 28 read 0, the first holiday's day too. Roadmap phase 4.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+643460:r
+645000:g
+648000:{click 320 90}
+651000:r
+654000:w
+657000:{click 320 90}
+660000:{keydown esc}
+660300:{keyup esc}

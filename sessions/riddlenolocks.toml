@@ -1,0 +1,48 @@
+description = "A scenario from questriddle: the level's lock count made 0, so the right answer to the riddle before Agamanus's vault opens no lock and returns before the riddle's text is taken (quirk riddle_right_untaken_without_locks)"
+inputs = "riddlenolocks.inputs"
+seconds = 1283.0
+
+[from]
+session = "questagamdown"
+tick = 47
+cycle = 10101690974
+
+[trace]
+hash = "f03fbe0a51b19190d67cc62c3c8fce47e2ca4a1f2b0a9bdc008736ff508127f2"
+run = "a84b98d62f9e6322d81cd44f16dcda6fba5e84df645d5cf1fe194dd9480b3ef1"
+ticks = 39
+clockwork = "0.1.0"
+memory = "0cbbe9c8c9b49981e76f50c7c6a650c036e6fff7ad04141a9e12434f24e504be"
+identity = "9af7560d8b46a4fdd50fcb6a83813b4249e583fed53359bfc6d29806f10badf8"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: on the third level at (47, 42), below the riddle's cell (47, 41) and the vault's door (47, 40)"
+
+[edit.value]
+x = 6080
+y = 5440
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: on the third level at (47, 42), below the riddle's cell (47, 41) and the vault's door (47, 40)"
+
+[edit.value]
+x = 6080
+y = 5440
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the vault's door, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "level_lock_count"
+note = "a scenario: no locks in the level's list (the vault's door's 255 among them)"
+value = 0

@@ -110,6 +110,15 @@ impl Arena {
 
     /// `+31FE8` at each input's end: the rows, the selection and the arrows, and the bar's thumb (`+3228F`).
     fn list_drawn(&mut self, spec: Spec) {
+        let r = &self.list.rows;
+        // +32044: the rows' count, the total less the top, or the rows shown when fewer; with 0 the loop at +3206A
+        // runs 65536 times (quirk list_rows_none).
+        if r[TOTAL].wrapping_sub(r[TOP]).min(r[SHOWN]) == 0 && rrc_runtime::keeps("list_rows_none") {
+            unported(
+                "a list box with no row to show (quirk list_rows_none): 65536 rows drawn from the texts on through \
+                 memory, which sent the original astray (guildsoldout)",
+            );
+        }
         let l = &self.list;
         self.drawn.push(Drawn::ListRows {
             spec,

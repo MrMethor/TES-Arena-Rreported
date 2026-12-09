@@ -1238,7 +1238,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   Spellmaker +1C14D, Steal +1C56A), the others' "BDSE" (DS:7143).
 - Buy: PICK ITEM (DS:6FCD) by the stock and the class ("PMS", "PM", "PS"; none for a warrior where there are no
   magic items: the potions at once); its index runs DS:7149's handlers, so a caster's Spells in "PS" runs the magic
-  items' (quirk `guild_spells_open_magic_items`). The potions (`+1C939`: 15 by DS:2A20's prices, the list kind 0Bh),
+  items' (quirk `guild_spells_open_magic_items`). Their empty list's draw (`+31FE8`: its rows' count 0 runs the loop
+  at `+3206A` 65536 times, the texts on through memory, quirk `list_rows_none`) sent the original astray in
+  `guildsoldout` (the village guild's five bought out by a mage with 60000 gold, then B, S): it executed the spells'
+  table at `+33787`, and no tick follows the S's, so the first switch is shown by the port's test, the second not;
+  the second's kept path is noted not ported. The potions (`+1C939`: 15 by DS:2A20's prices, the list kind 0Bh),
   how many (`+1CA38`: two digits), the haggle (`+1CE5A`: the holiday's factor again into EAX, which `+1CE9E` loads
   over from DS:1391, an error that changes nothing: `potionday`, day 242, shows "a mere 12", halved once; margins
   44h, quirk `guild_potion_margins_fixed`), the potions given (`+1CA98`:
@@ -1656,7 +1660,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   switch changes only the sound's volume, which the driver sets in the SB Pro mixer (ports 224h/225h, `+625E0`):
   compared as the mixer's writes since Rrecreate D250, `questriddle` shows it (tick 23). Session
   `questriddle` (from `questagamdown`'s tick 47: by an edit before the riddle's cell, Up held into it, "sun" typed,
-  the vault's door opened) matches whole, lockstep too. Its last pass ends in a message box (`message_wait`, no
+  the vault's door opened) matches whole, lockstep too; `riddlenolocks`, as it with `level_lock_count` 0 by an edit,
+  shows `riddle_right_untaken_without_locks` (tick 23: the level's texts). Its last pass ends in a message box (`message_wait`, no
   sync point): the game's minute found a new level. Session `questtablet` (from its end: the box clicked away, the
   attributes' 14 points on the strength, the first arrow's click taking none, Done with a point left and its box,
   the last point, Done; by edits at (46, 39) near its far side, y 5110, facing -y, the tablet clicked where it is
@@ -2255,7 +2260,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   next holiday's date from tomorrow) reads DX there: the trie leaves SI at the code's end in the text, which
   `+1BCB4` keeps at [9030h]:1770h, so from day 344 on the date is the word of the data segment at DS:1770 plus that
   place: the province's record read last (DS:1429) from 347h on, a location's name or place (quirk
-  `holiday_date_read_astray`; the fix the first holiday of the next year). The per-pass caller (`+049D9`, the
+  `holiday_date_read_astray`; the fix the first holiday of the next year). `rumorholiday` (rumors on day 350, the R
+  at the timer's count 306: the General rumor's variant 27, whose `%nhd` reads 8900h there; variants 24 to 26 and 28
+  read 0, the first holiday's day too) shows it at tick 52. The per-pass caller (`+049D9`, the
   holiday told) reads only the carry.
 - The liquid's pages at a transplant: `+0DEA8` copies the floor's background from the liquid's frames in EMS (contexts
   `liquid_context` (4) to its + 2: a frame at (k / 2) × 10000h + (k & 1) × 7D00h), as `+0DFDB` read them (DS:CD00

@@ -1,0 +1,56 @@
+description = "The village's mages' guild's magic items bought out by a mage, then B: PICK ITEM is Potions and Spells, and S takes DS:7149's second handler, the magic items' (quirk guild_spells_open_magic_items), whose empty list's draw sends the original astray (quirk list_rows_none): no tick follows the S's"
+inputs = "guildsoldout.inputs"
+seconds = 740.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "7a7703dafc5fe0b576763a52cc64ed906ee67644a7e22b988ba68d02a3952f9c"
+run = "73633a71cd9143294aad1b88cde70febfa1e5e8ed709648060b3122c676aa075"
+ticks = 79
+clockwork = "0.1.0"
+memory = "eeb92bffd27607847daefbe001d215c40402db35cf39ef69392d649025c58c7c"
+identity = "6e297bfcf02d4d6727a71f934c7a465d1b2b285f3a2e0cd57f1b7deffca3ba03"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for the guild's magic items"
+value = 60000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

@@ -1,0 +1,10 @@
+# From questagamdown's end (the Temple of Agamanus's third level), set by edits at (47, 42) facing -y: Up held walks
+# into (47, 41), the riddle's cell (TRIG text 8, `^255 0`) before the vault's door (47, 40, lock 255): its text and
+# its answer's prompt; "sun" typed, Enter; the door clicked; Up held, into the vault. Roadmap phase 10.
+1264000:{keydown up}
+1267000:{keyup up}
+1270000:sun{enter}
+1273000:{mouse 320 70 0}
+1274000:{click 320 70}
+1277000:{keydown up}
+1279000:{keyup up}

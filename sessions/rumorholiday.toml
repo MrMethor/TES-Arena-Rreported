@@ -1,0 +1,76 @@
+description = "A scenario from rumors: the date moved to day 350 of the year (the 21st of the last month, the same hour), so the citizen's General rumor (#0185's variant 27, the R at the timer's count 306) fills %nhd past day 344, where +2EB3C finds no holiday left and reads DX astray, 8900h at that variant's place (quirk holiday_date_read_astray)"
+inputs = "rumorholiday.inputs"
+seconds = 666.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "95a58e386fedd0006d09a97a969b9f2ebc84117d0356df0b3921e07b2416de25"
+run = "866211064426f12a2fe85feef36fca6af6daaa72769a936082af5c2b63429602"
+ticks = 91
+clockwork = "0.1.0"
+memory = "24a7258da65b62aa26b30aa727cb0824291badf74ff5e9fba7f0443de7628fdf"
+identity = "dff72306edaf301579fbb7f26ba20a6b5dc98d98e432b023b8e75072593e00e4"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 1
+at = "game_minutes"
+note = "a scenario: day 350 of the year 389, the 21st of the last month, at the same hour and minute (from day 240)"
+value = 504778
+
+[[edit]]
+tick = 1
+at = "game_date"
+note = "a scenario: day 350 of the year 389, the 21st of the last month, at the same hour and minute (from day 240)"
+value = [
+    389,
+    11,
+    20,
+    12,
+    58,
+]
+
+[[edit]]
+tick = 1
+at = "game_week"
+note = "a scenario: the week of day 350 (game_minutes / 10080)"
+value = 50
+
+[[edit]]
+tick = 1
+at = "day_cycle"
+note = "a scenario: the moons' day of day 350 (& 31)"
+value = 30
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128

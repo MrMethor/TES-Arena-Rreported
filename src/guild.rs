@@ -608,8 +608,7 @@ impl Arena {
             return self.guild_menu_again(tick);
         };
         let pick = self.guild.as_ref().map_or(0, |g| g.pick);
-        let handler = if pick == 2 && i == 1 && !rrc_runtime::keeps("guild_spells_open_magic_items") { 2 } else { i };
-        match handler {
+        match picked_handler(pick, i) {
             0 => self.guild_potions(tick),
             1 => self.guild_magic_items(tick),
             _ => self.guild_spells(tick),
@@ -1740,6 +1739,16 @@ fn effect_kind(page: &[u8], i: usize) -> Vec<u8> {
     crate::texts::nth_text(DS + u32::from(list), usize::from(n)).into_bytes()
 }
 
+/// DS:7149's handler a PICK ITEM's choice runs (`+1C417`): its index, 0 the potions, 1 the magic items, 2 the spells;
+/// PICK ITEM "PS" (pick 2) takes Spells' 1 to the magic items' (quirk guild_spells_open_magic_items).
+fn picked_handler(pick: usize, choice: usize) -> usize {
+    if pick == 2 && choice == 1 && !rrc_runtime::keeps("guild_spells_open_magic_items") {
+        2
+    } else {
+        choice
+    }
+}
+
 #[cfg(test)]
 mod tests {
     /// Quirk `guild_spell_page_leaks`: kept, each page's block stays the heap's (54h paragraphs a page, past the
@@ -1756,6 +1765,17 @@ mod tests {
         let mut leaked = 0;
         assert!(!super::page_block_left(&mut leaked));
         assert_eq!(leaked, 0);
+    }
+
+    /// guildsoldout's S on PICK ITEM "PS" sends the original astray (quirk list_rows_none), so no tick shows it.
+    #[test]
+    fn spells_where_no_magic_items_are_both_ways() {
+        assert_eq!(super::picked_handler(0, 1), 1, "PMS's M");
+        assert_eq!(super::picked_handler(2, 0), 0, "PS's P");
+        assert_eq!(super::picked_handler(2, 1), 1, "kept: PS's S, the magic items' handler");
+        rrc_runtime::fix("guild_spells_open_magic_items");
+        assert_eq!(super::picked_handler(2, 1), 2, "fixed: the spells'");
+        assert_eq!(super::picked_handler(0, 2), 2, "PMS's S");
     }
 
     /// `+1C347`'s exchange sort: by key, the places swapped as it goes (not stable).

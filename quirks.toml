@@ -389,6 +389,7 @@ name = "guild_spells_open_magic_items"
 at = "ACD.EXE+1C417"
 what = "in a mages' guild without magic items (DS:12BE 0) a caster's PICK ITEM is Potions and Spells (DS:7011), but its choice indexes DS:7149's handlers as PICK ITEM with magic items does: Spells (1) runs the magic items' handler (+1CC67, an empty list), so no spell can be bought there"
 fix = "Spells runs the spells' handler (+1CB2A), as in PMS"
+shown = "test guild::tests::spells_where_no_magic_items_are_both_ways: kept, PICK ITEM PS's S runs the magic items' handler; fixed, the spells'"
 provenance = "agent"
 
 [[quirk]]
@@ -435,6 +436,7 @@ name = "holiday_date_read_astray"
 at = "ACD.EXE+2EB70"
 what = "+2EB3C past day 158h (no holiday left in the year) jumps to +2EB70 before SI is set, so DX is the word at the caller's DS:SI; %nhd (+2E30E, the next holiday's date from tomorrow) multiplies it by 1440 for the date, so from day 344 on its text's date is read from DS:1770 plus the code's place in the text (the trie leaves SI there, +1BCB4's text being at [9030h]:1770h): the loaded province's record (DS:1429) at 347h on"
 fix = "the next year's first holiday, DS:33AD's first day (SI at DS:33AD)"
+shown = "rumorholiday tick 52: the screen"
 provenance = "agent"
 
 [[quirk]]
@@ -575,6 +577,13 @@ fix = "the colour set, the segment before the code dropped as the jump does, the
 shown = "test tests::a_list_row_s_colour_code_both_ways: kept, nothing of the row is drawn; fixed, the colour C0h and CD left for the list's draw"
 provenance = "agent"
 evidence = "code: +32072 pushes six (si last); +320D1..+320DA has no pop si before +32123's pop di, dx, cx, bx, ax (the 0Ah, 0Dh and 8 paths pop si first)"
+
+[[quirk]]
+name = "list_rows_none"
+at = "ACD.EXE+32056"
+what = "a list box with no row to show (+31FE8: CX the rows from the top on, the total less the top, or the rows its height holds when fewer: 0) draws a row and 65535 more (the loop at +3206A with CX 0), each the next NUL-ended text on from the list's, through memory, at a y 16-bit past the list's: the guild's empty list of magic items (quirk guild_spells_open_magic_items) sent the run astray, executing the spells' table at +33787, and no tick followed (guildsoldout)"
+fix = "no row drawn, as the count says"
+provenance = "agent"
 
 [[quirk]]
 name = "logbook_click_stays"
@@ -793,6 +802,7 @@ name = "riddle_right_untaken_without_locks"
 at = "ACD.EXE+29932"
 what = "+29852's right answer, in a level without locks (level_lock_count 0), returns at its jcxz before it takes the riddle's text (its entry's cell FFFFh, +2996E): the riddle is asked again each time its cell is entered"
 fix = "the riddle's text taken all the same"
+shown = "riddlenolocks tick 23: level.texts[4]"
 provenance = "agent"
 
 [[quirk]]
