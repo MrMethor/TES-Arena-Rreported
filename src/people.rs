@@ -640,6 +640,17 @@ pub(crate) fn sided(name: &str, side: u8) -> String {
 }
 
 impl Arena {
+    /// The race of the first enemy in use whose actor is a monster's (flags 8000h without 4000h): after a
+    /// transplant, the kind whose pictures the pages hold (`Level::creature_kind`).
+    pub(crate) fn monster_kind(&self) -> Option<u8> {
+        let creatures = self.creatures.as_deref()?;
+        self.actors.get(ENEMIES..ENEMIES + 8)?.iter().find_map(|a| {
+            let monster = a.flags & 0xC000 == 0x8000;
+            let race = creatures.get(usize::from(a.data / crate::creatures::RECORD)).map_or(0, |c| c.race);
+            (monster && race != 0).then_some(race)
+        })
+    }
+
     /// After a transplant, the people's pictures' names the pages hold: what DS:1044 held then (`+26C83`'s for
     /// `+01AF9`: `0@` names of CFAs), while an enemy is a person (flags without C000h: `+25CA0` cleared 8000h for
     /// people). Else none, the citizens' (as `+017F9`, which sets DS:0FFF as `+25CA0` does, would have read).

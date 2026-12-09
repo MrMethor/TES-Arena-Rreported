@@ -148,6 +148,9 @@ impl Arena {
                 "a people's level: their names, the records' flags and the actors (ACD.EXE+26C83, +1A4AF, +25CBB)",
             );
         }
+        if monsters {
+            self.level.creature_kind = self.creatures.as_ref().and_then(|c| c.get(named)).map(|r| r.race);
+        }
         for actor in self.actors.iter_mut().skip(enemies).take(8) {
             if monsters {
                 actor.flags |= 0x8000;

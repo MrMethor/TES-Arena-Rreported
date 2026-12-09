@@ -440,7 +440,8 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
 - A disease (`disease_on`, +2F143): 3 (DS:8BE8) last 3 to 17 x 5A0h minutes, the rest go on (mode FFFBh); the record's kind is
   its number; its steps at the places of 3276:78B0's list. From a spell on the player: below 14, of a table of 13 (the 14th
   the byte after it, 4Fh: quirk disease_table_overrun). From a bite (`+2AE0C`): the race's list (DS:82BB, DS:82BF); `+18D89`'s category 4 never
-  matches, so armour never protects.
+  matches, so armour never protects (quirk `armour_never_stops_disease`, shown by `bittenrace`: `bitten`'s rats edited
+  to race 0Dh, in DS:8298's seven, and the player's resistance to 100, a disease at tick 153 that the fix's armour stops).
 - A kill clears the level-up's flag at the next minute (`level_check`, +26B38: `+26B93` by the class's number, 3276:47AE);
   a new level (+26B50, its screen +12974) isn't ported.
 - The camera under the floor (`Walk::floor`, `walls`): the floor's walk at half the distance with the walls (world_flags

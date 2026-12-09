@@ -418,7 +418,10 @@ read:
   to ticks 377 and 446, 6 reads each through `+07428`, the last to E8000h).
 - `+01A5C` (from `+25CA0` when the first enemy is made): the name with `@` as 1 to 5 read whole into pages
   34h >> 1 on (DS:0FFF 1: a page each), the sixth at 8000h in page 19h; the name from `+1A452` (DS:2DFE's
-  list, an empty name first, by race). A CFA: +0 width, +2 height, +4 bytes a row packed, +0Ah bits a pixel,
+  list, an empty name first, by race). Every monster draws from those pages (its +11h, `+0C1A7`), whatever its record's
+  race says after: the port keeps the kind loaded (`Level::creature_kind`: set where `+1A452` runs, `wake::made` and
+  `creature_class`, and after a transplant the first monster in use's), so `bittenrace`'s rats edited to race 0Dh are
+  still drawn as rats (the port had drawn race 0Dh's pictures). A CFA: +0 width, +2 height, +4 bytes a row packed, +0Ah bits a pixel,
   +0Ch the frames' offsets (2 bytes each), +4Ch its colours. `+078A8` for fewer than 8 bits: its colours
   through the light table into CS:781E (unlit: its colours), the generated rows read each column's field
   (`mov ax,[si+n]`, `xchg al,ah`, `shr ax,k`, `and al,mask`; a field in the first byte `mov al` alone), 0

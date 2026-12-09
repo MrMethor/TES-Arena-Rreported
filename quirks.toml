@@ -3,6 +3,7 @@ name = "armour_never_stops_disease"
 at = "ACD.EXE+2AE69"
 what = "+18D89 is asked for category 4, and a category is 0 to 3: armour against 7 races (DS:8298) never stops a bite's disease"
 fix = "category 0"
+shown = "bittenrace tick 153: spells.status[0]"
 provenance = "agent"
 evidence = "the asm: +2AE69, +18F13; hit-43 compares"
 

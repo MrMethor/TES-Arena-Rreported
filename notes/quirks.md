@@ -39,7 +39,6 @@ what it changes isn't mapped. Each wants a scenario.
 | `template_last_part_unpicked` | cell |
 | `checks_read_record_0` | bitten, strike, hit-42, dungeon, cell |
 | `status_check_bits` | hit-30, heal, cure, cell |
-| `armour_never_stops_disease` | bitten, hit-43 |
 | `disease_table_overrun` | hit-43, h-20 |
 | `item_level_table_overrun` | use, cure |
 

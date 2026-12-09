@@ -1199,6 +1199,12 @@ struct Level {
     /// Whether `people_pictures` is the port's own: set or cleared by the port since a transplant.
     #[serde(default)]
     people_own: bool,
+    /// The monsters' kind whose pictures the pages hold: the race `+1A452` named and `+25CA0` loaded for (with no
+    /// enemies in use, the first made, `wake::made`; at a game load the first not gone, `creature_class`), which
+    /// every monster's actor draws from (its +11h, `+0C1A7`) whatever its record's race says now: the
+    /// presentation's, unmapped. None after a transplant, until a pass with a monster in use takes the first's.
+    #[serde(default)]
+    creature_kind: Option<u8>,
     /// The riddle `+0073A` parsed last (`riddle_text` to `riddle_wrong_lock`, DS:7C5E to DS:7C6A).
     #[serde(default)]
     riddle: texts::Riddle,
@@ -2006,6 +2012,9 @@ impl Arena {
         self.drawn.clear();
         self.view_drawn = None;
         self.people_carried();
+        if self.level.creature_kind.is_none() {
+            self.level.creature_kind = self.monster_kind();
+        }
         self.flakes.clear();
         self.waited = 0;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
@@ -3878,8 +3887,8 @@ impl Arena {
 const CREATURE_NAMES: u32 = 0x3E7FE;
 
 /// The picture a listed record is drawn from, by name. A flat's number under `flat_base`: a start-up flat's
-/// (the hit effects', `bloodexp.cfa`...). A creature's on the side it shows: its kind's name (`+1A452`: by
-/// its race, 2Ah taking 18h's) with `@` its file's number (`+01A5C` reads the five sides' 1 to 5 into pages
+/// (the hit effects', `bloodexp.cfa`...). A creature's on the side it shows: the loaded kind's name
+/// (`Level::creature_kind`, `+1A452`: by its race, 2Ah taking 18h's) with `@` its file's number (`+01A5C` reads the five sides' 1 to 5 into pages
 /// from (+11h >> 1), and the sixth, the side 5 (`+0C1BB`), at 8000h in the page before). A person's (flags
 /// without 8000h, `+0C1D0`): its picture (+11h) and its side, the pages `+017F9` read: from 34h a man's by the
 /// climate's row (DS:620A's names by it over 4), or the people's walk once `+01AF9` read theirs; from 39h a woman's (DS:623D in the climate's row 4, DS:624A in the
@@ -3927,7 +3936,8 @@ fn listed_picture(shown: &Shown, level: &Level, (climate_row, weather): (u16, u8
         unported("a creature's side past 5 (+0C1C8)");
         return None;
     }
-    let race = if shown.race == 0x2A { 0x18 } else { shown.race };
+    let race = level.creature_kind.unwrap_or(shown.race);
+    let race = if race == 0x2A { 0x18 } else { race };
     let list = rrc_runtime::original::program().bytes(CREATURE_NAMES, 400);
     let name = list.split(|&b| b == 0).nth(usize::from(race))?;
     let file = if side == 5 { b'6' } else { b'1' + side };
