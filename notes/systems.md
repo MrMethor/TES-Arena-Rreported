@@ -851,7 +851,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   nothing the game does). `+24E2F`: its items present (40 from +6Eh, up to the first not present) in `+17070`'s list
   (kind 0Bh, DS:5006's spec, `list_wait`), each taken (`+24CB1`: the first free place, the weight `+166D5` not
   ported, the copy, `items_sort`, then `item_remove` on the body's record: a potion one fewer and kept while its count
-  isn't below 0, the player having had the whole stack: quirk `loot_potion_stack_kept`), until none is left listed.
+  isn't below 0, the player having had the whole stack: quirk `loot_potion_stack_kept`, shown by `lootpotion`), until
+  none is left listed. `+24CB1` weighs the item's +1 word, a potion's count less one (`+166D5`, byte-swapped: 40h and
+  80h as nothing), so a stack of two weighs 100h and a caster of t-8's strength can't take it: `lootpotion` gives the
+  rat (t-8's scenario, record 2) a stack of 65 (40h), taken with the pointer on its row and Enter (Enter off the
+  list's rows closes it).
 - A pile's flat (`flat_kinds` other than 1, 11, 12; a treasure's, 8, too: its `+23873` in a quest's dungeon not
   ported; a chest's, 7, not ported) clicked: `+29B1C`, `+19456` AH 0Fh with its cell; the staff's piece (kind 13,
   `+248E6`) not ported; `+24B1A` finds the level's records at the cell (none: `+24330` makes them, not ported);

@@ -1,0 +1,70 @@
+description = "t-8's scenario with the rat's record given two potions: the body's potion taken, the stack the player's and the body's (loot_potion_stack_kept)"
+inputs = "lootpotion.inputs"
+seconds = 582.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "fdaa98efda30ddcf3bf66b40d7d71ff3b8369f0ffd30cd7489b95d69099db89d"
+run = "6340c427e8238fee1ca1a937f38dd1c91a20358f4ed5d2dfd50839333f58a3a0"
+ticks = 77
+clockwork = "0.1.0"
+memory = "faa12256b4ac5a0982ce1ebbffcd4ae312f88f3b719fd2f50d725224613bc7dd"
+identity = "26a5124d14603467d9f72038f981e69e2a4e8bc65f8d3254dbed0002e1e07f6d"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+level = 5
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    8,
+    8,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448
+
+[[edit]]
+tick = 2
+at = "MEM+6BD8A"
+type = "u8[19]"
+note = "a scenario: the rat's record 2's first item a stack of 65 potions (potion 0: count 40h, which +166D5 weighs as nothing; price 25, flags 4Dh, effect 0)"
+value = [
+    0,
+    64,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    25,
+    0,
+    0,
+    0,
+    77,
+    0,
+    0,
+    0,
+    255,
+]

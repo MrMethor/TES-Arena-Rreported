@@ -1,0 +1,19 @@
+# From the dungeon session's tick 440 as t-8 (a scenario's level 5 caster: general spell 8, touch, kills the rat
+# ahead), the rat's record (2, DS:12BE 083Ch) given a stack of potions (a scenario: its first item, potion 0, count
+# 40h, which +166D5 weighs as nothing): the body clicked, its list (+24E2F) with the potion, the pointer on its row and
+# Enter (+24CB1: the player has the whole stack, the body the stack less one, quirk loot_potion_stack_kept; one row
+# listed, the list ends), Enter again (nothing), the body clicked again: the potion left listed.
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 362 111}
+574561:{click 362 111}
+575500:{mouse 200 37 0}
+576000:{keydown enter}
+576300:{keyup enter}
+577500:{keydown enter}
+577800:{keyup enter}
+578500:{mouse 362 111 0}
+579000:{click 362 111}
