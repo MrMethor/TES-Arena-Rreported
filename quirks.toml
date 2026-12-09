@@ -601,13 +601,6 @@ shown = "questblackgateitem tick 3: creatures[0].items[0].flags"
 provenance = "agent"
 
 [[quirk]]
-name = "loot_item_stale"
-at = "ACD.EXE+2525B"
-what = "where +1D188 makes no magic item (a crystal under level 7), +2522F still puts DS:13DA's item, the one an earlier maker left there, in the creature's slot: a copy of another item"
-fix = "no item put"
-provenance = "agent"
-
-[[quirk]]
 name = "loot_potion_stack_kept"
 at = "ACD.EXE+24CB1"
 what = "a body's potion taken (+24CB1): the player gets a copy of the whole stack, and item_remove (+191EB) leaves the body the stack less one while its count isn't below 0: potions are doubled"

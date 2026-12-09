@@ -17,6 +17,23 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-09** (each session compared whole, all matching): 303 sessions in scope; the register at 135, 34 of
+  their switches not shown yet. DS:12BC (`loot_kind`) is kept whole and written by every writer the run reaches,
+  the services' banner (`+1653F`, the name's width in font_c.dat) among them (`notes/systems.md`, "U, P, C and the
+  status line"). Sessions `keystatus` (a key's message on the status line), `stealmagic` (a magic item stolen stays
+  in the stock), `lootpotion` (a body's potion stack taken), `usekind` (an item's level read past DS:7F81's four);
+  shown with them `steal_magic_stays_in_stock`, `loot_potion_stack_kept`, `item_level_table_overrun`,
+  `loot_item_mark_astray`, `carried_armour_plate`. `cureallpaid` (outside the scope): cure all paid by an edit's
+  gold; the clobbered call (`cure_all_counter_clobbered`) lands in `items_sort` and the original stops, so no
+  comparison can show that switch. Rrecreate D260: `rrc quirk --unshown` names the sessions whose kept runs executed
+  each unshown quirk's place; only the runs `rrc suspects` keeps count, so run `rrc suspects --unlooked` (the
+  scope's) after a census to make it whole. The fixes of the switches `questblackgateout` and `questdagothout` reach
+  were tried: none changes those runs (`questdagoth` and `questblackgateitem` not yet tried). `loot_item_stale` is
+  taken out (the register at 135): `+25264` copies from DS:7033, where `+1D188` left SI, 19 zeros into a free slot,
+  which changes nothing (session `lootstale`, `notes/systems.md`); DS:13DA, the item makers' buffer, is read by
+  nothing the port has. `lootstale` also found Rrecreate D261: a sample cut off and another started at once are two
+  sounds (the level's fanfare while the orc's sound played), so Clockwork's source changed and every recording is
+  stale.
 - **Where it stands:** `master` pushed to origin (private). 294 sessions in scope. The census of e9cdca0 found all
   280 then in scope matching whole; its one work item is a narration's EMS page past its chunks copied into the draw
   buffer (`+2F858`, cell tick 95, questimperial tick 73: frames match, the path is noted as not ported). The last
@@ -432,7 +449,7 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   quirk `hour_job_message_last_record`. A rescue (kind 5): its crypt (`rescuelair`), its last level with the one to
   rescue beside the job's monster (`rescuelast`), and the one found by a click (`rescued`, the player's health 500:
   the Vampire kills a 29) match whole (quirks `rescue_beside_past_table`, `rescue_found_by_number`; a woken
-  creature's loot item `+2522F` with `loot_item_mark_astray`, `loot_item_stale`). A capture (kind 4): its fortress
+  creature's loot item `+2522F` with `loot_item_mark_astray`). A capture (kind 4): its fortress
   (`capturelair`), its last level (`capturelast`) and its person beaten into the party (`capture`, from
   `capturelast`'s tick 13: `+2B1ED`'s box over the weapon's picture in DS:9288's colour, the presentation's
   `text_colour`; a creature's spell on itself `+29E93`; a place's armour whole, `+1945C`) match whole. Both brought

@@ -498,8 +498,9 @@ impl Waking<'_> {
     /// DS:12BE 1, which each of its readers sets first) or a potion (`+1D13A`); its flags meant | 2 (not identified, as
     /// `+250F0` and a treasure's have it), the | 2 put on DS:17E7's word instead, which nothing reads (quirk
     /// `loot_item_mark_astray`; fixed, the item's); put in the record's first free slot (`+25264`). Where `+1D188`
-    /// makes none, `+25264` puts DS:13DA's item as an earlier maker left it (quirk `loot_item_stale`: not ported; fixed,
-    /// none).
+    /// makes none (a crystal under level 7), `+25264` copies from SI as `+1D188` left it, DS:7033: the magic record
+    /// `+1C86C` cleared and DS:703E's 8 bytes, which nothing writes: 19 zeros into a free slot, which is zero. That
+    /// changes nothing, so the port puts none (session `lootstale`).
     fn loot_item(&mut self, record: usize, level: u8) {
         let item = if self.random.range(0, 2) != 0 {
             *self.rest_room = 0xFF;
@@ -508,9 +509,6 @@ impl Waking<'_> {
             Some(crate::making::potion(self.random, self.minutes))
         };
         let Some(mut item) = item else {
-            if rrc_runtime::keeps("loot_item_stale") {
-                unported("a creature's loot of an item where none was made: DS:13DA's as it was (ACD.EXE+2525B)");
-            }
             return;
         };
         if !rrc_runtime::keeps("loot_item_mark_astray") {

@@ -2283,8 +2283,25 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+1D188` with BL FFh: DS:13C8 FFh) or a potion (`+1D13A`), put in its first free slot (`+25264`). Its `or word
   [17E7h], 2` misses the item's flags (DS:13E8, where `+250F0` and a treasure set bit 1, not identified) by 400h:
   the item comes identified (quirk `loot_item_mark_astray`, shown by `questblackgateitem`; DS:17E7 nothing reads). Where `+1D188` makes none (a
-  crystal under level 7) `+25264` still puts DS:13DA, the item an earlier maker left there (quirk `loot_item_stale`,
-  its kept branch not ported: the port doesn't keep DS:13DA).
+  crystal under level 7: its kind 1's handler `+1CF57` returns CF), `+25264` copies 19 bytes from SI as `+1D188` left
+  it, DS:7033: the magic record `+1C86C` cleared (11 bytes, its +5 dword cleared again) and DS:703E's 8, which no code
+  names and nothing writes (zeros from the program's load: `rrc watch` over `cell`'s 750 ticks and `guild`). So 19
+  zeros go into the first free slot, a new creature's slot 0, already zero: a bug that changes nothing, not
+  registered (it was, 2026-11-30, as `loot_item_stale`, read as DS:13DA's item; taken out 2026-12-09). Session
+  `lootstale` (from `questblackgateitem`: the flat woken at tick 3 made race 6's, level 4, by `level_creature_flats[5]`,
+  and the seed set so that its loot is the second kind's crystal under level 7) reaches it: the original's slot stays
+  zero and the port puts none. Its tick 11 (the orc slain, a level gained) starts the fanfare while the orc's sound
+  (tick 7's ambient, 2.46 s) plays: `+23CCB` stops that sample (`+10D2E`, the status 2) and starts the fanfare's, both
+  at 8000 Hz; Clockwork's log had gone on with the orc's, until Rrecreate D261 made a sample cut off and another
+  started two sounds.
+- DS:13DA is the record the item makers build in (2026-12-09, `rrc watch` of it over 21 sessions): `+20971` (a weapon)
+  and `+20822` (armour, through `+202BB`) clear it and build at SI, DS:13DA but where a purchase builds in its slot
+  (`+20CAC`, `+20C9A`: DS:13DA left cleared); `+1CD76` (a magic item) the same (the guild's purchase, `+1CD67`);
+  `+1D13A` (a potion). It holds a store's stock's last item tried (`+20C27`, its price DS:1391's 3/4 as that was), a
+  creature's loot item and arms, a person's or a guard's last piece worn (`+25418`, `+15312`), a treasure's last item,
+  a body's last item named (`+24E4A`), a repair's job named (`+1E2B1`), the class's weapon at the creation (`+1401C`),
+  a theft's item, an artifact's (`+1EB31`, `+195C3`). Nothing the port has reads it after its maker; the port keeps
+  none of it.
 
 ## A capture (a palace's job of kind 4; 2026-11-30, `src/attack.rs`, `src/jobs.rs`)
 

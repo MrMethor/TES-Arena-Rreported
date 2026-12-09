@@ -1,0 +1,7 @@
+# From questblackgatedown's end (Black Gate's second level, the riddle answered, the door open), set by edits in the
+# free row east of the hammer (*ITEM 13, HAMMER.IMG, flat 1Eh in the floor's low byte at (91, 117)), 200 before it
+# facing -x and 44 aside: the hammer clicked; its message box clicked away. Roadmap phase 10. Clicks give x twice the
+# game's.
+2776900:{mouse 358 88 0}
+2777400:{click 358 88}
+2779900:{click 358 88}

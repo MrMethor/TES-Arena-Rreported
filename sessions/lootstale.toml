@@ -1,0 +1,54 @@
+description = "A scenario from questblackgateitem: the creature woken at tick 3 made race 6 (level 4) by the level's creature flats, and the seed set so its loot item is a crystal under level 7, none made: +25264 puts DS:7033's 19 zeros into its free slot, which changes nothing"
+inputs = "lootstale.inputs"
+seconds = 2786.0
+
+[from]
+session = "questblackgatedown"
+tick = 80
+cycle = 22205194420
+
+[trace]
+hash = "b1e4ddedcbd7c75131723c0932d64286a7dc97eefbe7c0fe67c1d28243125a4a"
+run = "57d517f77f1ed89fd52c42eddc9ab6158b118e5d77db9009f2e8d39e601938b0"
+ticks = 36
+clockwork = "0.1.0"
+memory = "3fbc53742c71f95a637407541ce730bd218984155912b12590555409cb909d96"
+identity = "2c17bfa6d444061a63e69811cd076c9483c79e7e6cd7dcd8c3e225f5c6f894ec"
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the hammer, -x"
+value = 384
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: in the free row east of the hammer (91, 117), 200 before it and 44 aside, so that the fists don't hide it"
+
+[edit.value]
+x = 11912
+y = 14996
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: in the free row east of the hammer (91, 117), 200 before it and 44 aside, so that the fists don't hide it"
+
+[edit.value]
+x = 11912
+y = 14996
+z = 60
+
+[[edit]]
+tick = 2
+at = "level_creature_flats[5]"
+note = "a scenario: the flat woken at tick 3 (27) made race 6's, the first it is found at"
+value = 27
+
+[[edit]]
+tick = 2
+at = "random_seed"
+note = "a scenario: the seed whose draws, two before the loot, give race 6's loot a crystal under level 7 (the second kind's draw of 3): none made"
+value = 1907471821
