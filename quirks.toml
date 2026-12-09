@@ -224,6 +224,7 @@ name = "drinks_beer_listed_again"
 at = "ACD.EXE+1D942"
 what = "+1D93F checks a drink drawn for the tavern's list against DS:9302's ten drawn (cleared to zeros), scanning to the first zero byte and storing the drink there: Beer is drink 0, so storing it leaves the slot as it was and it is never found drawn already: Beer can be listed several times among a tavern's ten drinks, the other drinks fewer"
 fix = "Beer found drawn already as the others are: ten different drinks"
+shown = "drinkbeer tick 21: the screen"
 provenance = "agent"
 
 [[quirk]]

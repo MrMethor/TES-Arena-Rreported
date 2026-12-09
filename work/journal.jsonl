@@ -10964,3 +10964,39 @@
 {"t":1796773614,"cmd":"compare","args":["dartcancel","--transplant","1","--fix","right_click_refunds_last_cast"],"ok":false,"sourced":3}
 {"t":1796773643,"cmd":"suspects","args":["dartcancel"],"ok":true}
 {"t":1796773680,"cmd":"suspects","args":["potionhaggle"],"ok":true}
+{"t":1796773837,"cmd":"record","args":["drink"],"ok":true}
+{"t":1796773904,"cmd":"compare","args":["drink","--transplant","1","--fix","drinks_beer_listed_again"],"ok":true}
+{"t":1796773918,"cmd":"peek","args":["drink","--tick","2","town_taverns","--len","16"],"ok":false}
+{"t":1796773921,"cmd":"peek","args":["drink","--tick","2","tavern_list"],"ok":true}
+{"t":1796773924,"cmd":"peek","args":["drink","--tick","2","MEM+6B250","--len","32"],"ok":true}
+{"t":1796773924,"cmd":"peek","args":["drink","--tick","2","tavern_count"],"ok":true}
+{"t":1796773924,"cmd":"peek","args":["drink","--tick","2","ACD.EXE+3B000","--len","1"],"ok":true}
+{"t":1796773930,"cmd":"peek","args":["drink","--tick","5","door_clicked"],"ok":true}
+{"t":1796773930,"cmd":"peek","args":["drink","--tick","5","MEM+6B250","--len","36"],"ok":true}
+{"t":1796773954,"cmd":"session","args":["add","drinkbeer","--seconds","700","--from","tavern","--tick","70","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/drinkbeer.inputs","--description","drink's, the tavern's seed edited so its drinks list Beer twice (quirk drinks_beer_listed_again)"],"ok":true}
+{"t":1796773965,"cmd":"record","args":["drinkbeer"],"ok":true}
+{"t":1796773997,"cmd":"compare","args":["drinkbeer","--transplant","1"],"ok":false,"session":"drinkbeer","end":"tick 16: the screen"}
+{"t":1796774031,"cmd":"compare","args":["drinkbeer","--transplant","1","--fix","drinks_beer_listed_again"],"ok":false}
+{"t":1796774069,"cmd":"peek","args":["drinkbeer","--tick","15","ACD.EXE+3C4B2","--len","1"],"ok":true}
+{"t":1796774070,"cmd":"peek","args":["drinkbeer","--tick","15","MEM+6B260","--len","4"],"ok":true}
+{"t":1796774071,"cmd":"peek","args":["drinkbeer","--tick","15","ACD.EXE+3C9E0","--len","2"],"ok":true}
+{"t":1796774107,"cmd":"compare","args":["drinkbeer","--transplant","1"],"ok":false,"session":"drinkbeer","end":"tick 16: the screen"}
+{"t":1796774218,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at c570468 started 1796771554"}
+{"t":1796774537,"cmd":"compare","args":["drinkbeer","--transplant","1"],"ok":true,"session":"drinkbeer","end":"match"}
+{"t":1796774570,"cmd":"compare","args":["drinkbeer","--transplant","1","--fix","drinks_beer_listed_again"],"ok":true}
+{"t":1796774579,"cmd":"frame","args":["drinkbeer","--tick","12","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db12.png"],"ok":true}
+{"t":1796774579,"cmd":"frame","args":["drinkbeer","--tick","14","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db14.png"],"ok":true}
+{"t":1796774579,"cmd":"frame","args":["drinkbeer","--tick","16","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db16.png"],"ok":true}
+{"t":1796774579,"cmd":"frame","args":["drinkbeer","--tick","18","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db18.png"],"ok":true}
+{"t":1796774584,"cmd":"frame","args":["drinkbeer","--tick","20","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db20.png"],"ok":true}
+{"t":1796774584,"cmd":"frame","args":["drinkbeer","--tick","22","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db22.png"],"ok":true}
+{"t":1796774584,"cmd":"frame","args":["drinkbeer","--tick","24","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db24.png"],"ok":true}
+{"t":1796774584,"cmd":"frame","args":["drinkbeer","--tick","26","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db26.png"],"ok":true}
+{"t":1796774584,"cmd":"frame","args":["drinkbeer","--tick","28","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/db28.png"],"ok":true}
+{"t":1796774597,"cmd":"watch","args":["drinkbeer","ACD.EXE+44D02","--len","10"],"ok":true}
+{"t":1796774634,"cmd":"record","args":["drinkbeer"],"ok":true}
+{"t":1796774667,"cmd":"compare","args":["drinkbeer","--transplant","1"],"ok":true,"session":"drinkbeer","end":"match"}
+{"t":1796774702,"cmd":"compare","args":["drinkbeer","--transplant","1","--fix","drinks_beer_listed_again"],"ok":false}
+{"t":1796774743,"cmd":"suspects","args":["drinkbeer"],"ok":true}
+{"t":1796774847,"cmd":"suspects","args":["drinkbeer"],"ok":true}
+{"t":1796774881,"cmd":"suspects","args":["drinkbeer","--lines","40"],"ok":true}
