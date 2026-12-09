@@ -1,0 +1,56 @@
+description = "The village's mages' guild's Spellmaker: Cure added, then Designate as Non-Target in the second slot: its cost and switch read the spell's flags at the slot's offset, the slot's own effect's byte (quirk spellmaker_flags_by_slot), then left by Exit (roadmap phase 5)"
+inputs = "spellmkdesig.inputs"
+seconds = 696.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "5470ce94b57ddcc7abbd12f1da9046a733e8277e7c9a857a328c4f0184d7bef0"
+run = "77c50eccaa53b99f343d99d5e50f861425d1e1ed5fbd3504c60a173eac4098bf"
+ticks = 71
+clockwork = "0.1.0"
+memory = "0ef1dbf446f22ee35b2840835548daf3b521507252401d95fba9f047ec5a7f30"
+identity = "d6109c187a0ab96676ee7de948a0bb209c455c7cad4812b3fe7eb768abf042dd"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32

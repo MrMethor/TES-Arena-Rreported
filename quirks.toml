@@ -907,6 +907,7 @@ name = "spellmaker_flags_by_slot"
 at = "ACD.EXE+18979"
 what = "the spell's flags (DS:580D, the record's +27h) are taken at the slot's offset (DS:57E6 plus twice the slot plus 27h): the cost of an effect of kinds 7 (Light) and 9 (Designate as Non-Target) tests them there (+1895C, +18979) and their panels' switches (+17C15, +17C21: the bits 80h and 100h) set and clear them there, so for the second and third slots the effects' bytes (DS:580F on) are read and written, while the page's texts read the flags (+187C2)"
 fix = "the spell's flags (DS:580D) for each"
+shown = "spellmkdesig tick 54: the screen"
 provenance = "agent"
 
 [[quirk]]

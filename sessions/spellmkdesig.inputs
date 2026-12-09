@@ -1,0 +1,36 @@
+# From guildin's end (tick 81: inside the village's mages' guild), the player made a mage (class 20h) with 5000 gold
+# and put two cells from the keeper (11, 11) facing him: a click runs guild_menu (+1C07E, BDSLE: a caster); S, the
+# Spellmaker (+1C14D, +179A4); the effects: Cure (row 3) and its first kind; its panel (form3.img): Done; Edit
+# Effects' A: Designate as Non-Target (row 1 of those offered beside Cure, no kinds), the second slot: its panel's
+# cost (kind 9) and switches read the spell's flags at the record's 2 * 1 + 27h, the word of the two effects' numbers
+# (3, 5), whose bit 100h is Designate's own number's low bit (quirk spellmaker_flags_by_slot); its panel (form10.img,
+# 210 by 145 at (37h, 1Ch)): the switch that clears the bit (at (97h, 60h) in it, at (CEh, 7Ch)), which there makes
+# the second effect's number 4 (Damage); Done (B6h to C6h, 7Dh to 91h in it, at (F5h, 0A0h)); its Exit; then E.
+# Roadmap phase 5.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keyup s}
+665000:{mouse 64 75 0}
+665500:{click 64 75}
+668000:{mouse 300 68 0}
+668500:{click 300 68}
+669500:{click 300 68}
+671000:{mouse 300 37 0}
+671500:{click 300 37}
+672500:{click 300 37}
+674500:{mouse 494 140 0}
+675000:{click 494 140}
+677500:{mouse 64 75 0}
+678000:{click 64 75}
+679500:a
+681500:{mouse 300 44 0}
+682000:{click 300 44}
+683000:{click 300 44}
+685000:{mouse 420 130 0}
+685500:{click 420 130}
+687500:{mouse 490 160 0}
+688000:{click 490 160}
+690500:{mouse 592 192 0}
+691000:{click 592 192}
+693500:e

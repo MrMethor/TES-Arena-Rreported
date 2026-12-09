@@ -1298,7 +1298,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the bit drawn over both places put back, a 3 by 3 mark (DS:585D) or its rectangle's FFh made D5h. The costs (words
   throughout; the sixth figure over 5 by `DIV CL` leaves the remainder in AH, which changes nothing: the panels that
   reach it step that figure by 5 from a multiple of 5) read the flags at the slot's offset and the switches write
-  them there (quirk `spellmaker_flags_by_slot`: for Light in a later slot, an effect's byte). The target (`+1835C`: from
+  them there (quirk `spellmaker_flags_by_slot`: for Light in a later slot, an effect's byte; shown by `spellmkdesig`:
+  Designate as Non-Target after Cure reads its bit 100h as its own number's low bit, set, and its clear switch makes
+  the second effect Damage Health). The target (`+1835C`: from
   the least, none where the last effect has no least: `+18454` counts an earlier effect's none, FFFFh, in the most,
   so Cure before Transfer raises the target to FFh, quirk `spellmaker_least_target_none`), the element (`+18385`: where an effect is marked, DS:566F's
   five), New (`+183AC`: "Are you sure ?"). Buy (`spellmaker_buy` +18517): the name, an effect and the gold checked in
