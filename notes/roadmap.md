@@ -52,3 +52,67 @@ phase's sessions run, followed alongside (the playbook's "Playing alongside"), t
 A phase is done when its sessions match in their mapped fields from their start (phase 11: in frames and sound too),
 its paths not ported are noted where they are (`unported`), and its bugs are registered with their switches (`rrc quirk`). The
 whole is done at roughly 90 to 95 of what the game does, by the systems above: the rest is the play-testing's.
+
+## The rest, ranked (2026-12-09)
+
+Made at the person's word once the phases' sessions all matched: the 449 paths the port notes as not ported
+(`unported`), sorted by how likely ordinary play reaches them, each item with the sessions to make for it. The state per
+phase is `status-2026-12-09.md`'s. Of the 449, 208 are game paths no session took; the rest are where the original
+itself goes astray (140), the game's files damaged (55), transplants into a screen (22), waits read live (16) and the
+joystick (8), none of which a play from power-on meets in ordinary play. An item is taken by the work loop: the
+analysis, a session scripted from one in scope (a scenario's edits where a walk would be long), ported, the census per
+batch. The two open work items of the last census come first: `lootpotion`'s list names (+24E5E) and
+`questtharnsecond`'s frame from tick 4.
+
+**Every play meets these** (a new character's first hour):
+
+1. Fighting with a weapon (phase 6): its damage and wear (+2AECD, +2AB8C), its critical blow (+1921E), the rings
+   (+2B2EC), gauntlets (+2AF7B), the blows of classes 0Eh, 4Dh and CBh (+2AF35). Sessions: `weapon` (one bought at
+   `buy`'s store, worn, a creature hit with it until it wears), `weaponcrit`, `ring`.
+2. The player's death and what follows (phase 6): by a blow (+26B14 from `bite`), a spell, a status effect, a zero
+   attribute; a collapse from fatigue (+29024). Sessions: `death` (a creature left to kill the player), `deathspell`,
+   `deathpoison`, `collapse`.
+3. The equipment list's buttons and equipping (phase 6): the arrows (+1338A, +133D4), Drop (+13118), the spellbook
+   (+13CA5), an item's description on a right click (+132C8), an item the class can't use or that doesn't fit
+   (+13520, +134B8), the entries after the items (+1BB46, +24B6D), the other list (+1369C); a two-handed weapon taking
+   off the shield, a shield for a shield (+18FDF, +18E88); a magic item's effect on and off (+169C3, +16A66) and its
+   hand (+1915E). Sessions: `sheetscroll`, `sheetdrop`, `sheetdesc`, `twohanded`, `magicworn`.
+4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Session: `logpages`
+   (from `questwhere`, the log opened and paged).
+5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.
+6. The automap in the wilderness (phase 7, +03161) and a note on it (+031FE, +032FE). Sessions: `wildmap`, `mapnote`.
+7. A bow and a spell readied (phase 6): the swing (+03906, +03966), the bow's picture (+03BA6) and put away (+04E07).
+   Sessions: `bow`, `readied`.
+8. The game menu's NEW GAME (+25A47), the load screen cancelled back to the main menu (+010E2), the main menu's Exit
+   (+011B1) (phase 12). Sessions: `newgame`, `loadcancel`.
+9. Rain (phase 11, +0E1A2). Session: `rain` (a town's weather edited to rain).
+
+**Many plays meet these** (by the player's choices):
+
+10. Human enemies' gear and blows (phases 7, 9): their armour (+19097), plate's count (+26F12), a critical blow
+    (+2B276), a blow without a weapon (+2AF66); a level of people (+26C83, +1A4AF, +25CBB).
+11. The spell effects not ported (phase 6, DS:83E2's handlers): 00h's other kinds, 06h past 1, 07h, 08h, 0Eh; a thrown
+    spell of element 5 (+2A5D3); a wall made and a pit filled by a click (+28A3B, +28ACA); a spell at what is kept
+    (+29D18); Levitate from a boat (+284AC). A session each, cast from `cast`'s or the Spellmaker's.
+12. Townspeople (phase 4): stealing from a citizen (+1F7CB: +200B7), a store asked for in Where is (+1FA3D), a place
+    noted on the automap as its directions are told (+23FB3), a town's flat of items 16 to 31 clicked (+1F790), the
+    crime's second call (+03F3B).
+13. The services (phase 5): selling a worn item (+20FFC), a bar text of more than three lines (+16818), a message in
+    the services' bar (+16671).
+14. The tavern's room and jobs (phases 5, 10): a rest past the room's time (+1DB23), an enemy waking the player
+    (+15D64, +1612B), a job going to a dungeon (+1AAEC), a job's expiry message (+1B362), a room on its holiday
+    (+1D6BE).
+15. The wilderness's treasure (phase 7): a pile taken there (+24C2E), a wild dungeon's level treasure (DS:4D2C's sixth
+    entry), a treasure in a quest's dungeon clicked (+23873).
+16. A level gained during a rest of several minutes (phase 6, `advance_minutes`), the main quest's question before a
+    journey (phase 8, +1621B).
+17. The renderer's other flats (phase 11): still (+0C26E), animated from a CFA (+0C539) or a DFA (+0C2CE), drawn by
+    +09546's rows (+0C166), moved with their lights (+0C2AA, +0C2BF); a wall's top from above (+0CBEC); the floor half
+    filled (+0D4BC); key 0's picture (+04D46); armour and a magic weapon's colours on the sheet's figure (+138CD,
+    +139FF); the music volume told to the driver (+10DB8); a town's song after a cinematic (+264EF).
+18. The command keys (phase 12): F3 (+0499B), N held (+04A2F), Alt F5 (+04B48), B, Q and X held (+04B7F).
+
+**Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the
+command line's game number, a creature's body clicked, the guild closed with enemies about...), taken as a session or
+a play reaches them. After items 1 to 3, a play of the person's from power-on through a first hour, followed alongside,
+finds what the scripts missed.
