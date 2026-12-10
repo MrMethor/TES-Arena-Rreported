@@ -12433,3 +12433,6 @@
 {"t":1796852820,"cmd":"suspects","args":["pilfercaught"],"ok":true}
 {"t":1796852828,"cmd":"suspects","args":["pilferflags"],"ok":true}
 {"t":1796852835,"cmd":"standalone","ok":true}
+{"t":1796858643,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 643439d started 1796852950"}
+{"t":1796866389,"cmd":"game","ok":true}
+{"t":1796866390,"cmd":"hooks","ok":true}
