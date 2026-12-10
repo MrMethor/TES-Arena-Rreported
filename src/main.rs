@@ -413,7 +413,8 @@ struct Arena {
     /// An item a blow on the player broke, for `item_breaks` after the actors.
     #[serde(skip)] // not fed: set and taken in one pass's actors
     broken_item: Option<usize>,
-    /// DS:1AA4: the kind & 7Fh of the artifact that broke last (`+2AC30`), which `%arc` names.
+    /// DS:1AA4 (`artifact_kind`): the kind & 7Fh of the artifact that broke last (`+2AC30`), which `%arc` names, or the
+    /// whole kind of the artifact worn last (`+169B4`).
     #[serde(default)]
     artifact_broken: u8,
     /// The spells creatures cast on themselves in the pass (`Creatures::self_casts`).

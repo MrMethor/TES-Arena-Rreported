@@ -4,6 +4,7 @@
 //! (`+19144`); equipping and taking off (`+18F45`: the weapon or shield in its way taken off, `+18F84`), the record's
 //! derived numbers again (`+14F61`), and the readied weapon's type (`+18C5A`).
 
+use crate::attributes::scale_up;
 use crate::{Arena, Creature, Item, unported};
 
 /// An item's flags: present, worn, magic.
@@ -23,6 +24,8 @@ const DS: u32 = 0x3BA00;
 const ITEM_CLASSES: u32 = 0x3F0DD;
 /// A weapon's hands by its class (DS:229E: 1 or 2).
 const HANDS: u32 = DS + 0x229E;
+/// A magic item of category 2 and hand 1: the amount its attribute takes, by its kind (DS:4AFE).
+const AMOUNTS: u32 = DS + 0x4AFE;
 /// A class's magic (3276:6150, by class & 1Fh: 0 none, 2 twice the intelligence's).
 const CLASS_MAGIC: u32 = 0x388B0;
 
@@ -315,30 +318,81 @@ impl Arena {
         }
     }
 
-    /// `+16A5A`: a worn magic item's effect off (not ported), then the record's numbers again (`+14F61`).
+    /// `+16A5A`: a worn item's effect off: a magic one's (an enchantment, +0Fh not FFh) of an attribute (+12h not
+    /// FFh) takes its amount (+11h) off the attribute as 0-100 (`+17447`, `+17474`, FFh at most), and off what the
+    /// status effects of kind 4 kept of it (`+2F1E7`); an amount C1h takes `player_flags`' 1000h off. Then the
+    /// record's numbers again (`+14F61`).
     fn take_off_effects(&mut self, index: usize) {
-        if self
-            .player
-            .record
-            .items
-            .get(index)
-            .is_some_and(|i| i.flags & WORN != 0 && i.flags & MAGIC != 0)
-        {
-            unported("a magic item's effect taken off (ACD.EXE+16A66)");
+        let Some(item) = self.player.record.items.get(index).cloned() else {
+            return;
+        };
+        if item.flags & WORN != 0 {
+            if item.flags & MAGIC != 0 && item.magic != 0xFF && item.magic_attribute != 0xFF {
+                let attribute = usize::from(item.magic_attribute);
+                let r = &mut self.player.record;
+                let value = percent(i16::from(r.attributes.get(attribute).copied().unwrap_or(0)));
+                // +16A7E: SUB AL, the amount off the attribute's 0-100 in a byte: below it, the byte wraps.
+                let lower = if rrc_runtime::keeps("item_off_attribute_wraps") {
+                    i16::from((value as u8).wrapping_sub(item.magic_amount))
+                } else {
+                    (value - i16::from(item.magic_amount)).max(0)
+                };
+                let lower = scale_up(lower).clamp(0, 0xFF) as u8;
+                if let Some(a) = r.attributes.get_mut(attribute) {
+                    *a = lower;
+                }
+                let amount = scale_up(i16::from(item.magic_amount)).clamp(0, 0xFF) as u8;
+                self.status_kept_lowered(attribute, amount);
+            }
+            if item.magic_amount == 0xC1 {
+                self.player.flags &= !0x1000;
+            }
         }
         derive(&mut self.player.record);
     }
 
-    /// `+169B4`: a magic item's effect on (not ported).
+    /// `+169B4`: a magic item's effect on. One of a kind from 80h is the artifact DS:1AA4 names (`%arc`). One with an
+    /// enchantment (+0Fh not FFh): of no attribute (+12h FFh) but the amount C1h (+11h), `player_flags`' 1000h; of an
+    /// attribute, its amount on the attribute as 0-100 (`+17447`): DS:4AFE's by its kind for category 2 of hand 1
+    /// (10, 15, 20, 25), else 10; to 100 at most, then the attribute FFh and the amount what reached it; the attribute
+    /// as 0-255 again (`+17474`).
     fn magic_on(&mut self, index: usize) {
-        if self
-            .player
-            .record
-            .items
-            .get(index)
-            .is_some_and(|i| i.kind & 0x80 == 0 && i.flags & MAGIC != 0)
-        {
-            unported("a magic item's effect on (ACD.EXE+169C3)");
+        let Some(item) = self.player.record.items.get(index).cloned() else {
+            return;
+        };
+        if item.kind & 0x80 != 0 {
+            self.artifact_broken = item.kind;
+            return;
+        }
+        if item.flags & MAGIC == 0 || item.magic == 0xFF {
+            return;
+        }
+        if item.magic_attribute == 0xFF {
+            if item.magic_amount == 0xC1 {
+                self.player.flags |= 0x1000;
+            }
+            return;
+        }
+        let attribute = usize::from(item.magic_attribute);
+        let value = percent(i16::from(
+            self.player.record.attributes.get(attribute).copied().unwrap_or(0),
+        ));
+        let by = if category(&item) == 2 && hand(&item) == 1 {
+            rrc_runtime::original::program().bytes(AMOUNTS + u32::from(item.kind), 1)[0]
+        } else {
+            10
+        };
+        let (attribute_value, amount) = if value + i16::from(by) >= 100 {
+            (0xFF, (100 - value) as u8)
+        } else {
+            (scale_up(value + i16::from(by)) as u8, by)
+        };
+        let r = &mut self.player.record;
+        if let Some(a) = r.attributes.get_mut(attribute) {
+            *a = attribute_value;
+        }
+        if let Some(i) = r.items.get_mut(index) {
+            i.magic_amount = amount;
         }
     }
 

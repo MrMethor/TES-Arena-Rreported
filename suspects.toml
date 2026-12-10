@@ -503,6 +503,10 @@ session = "magic"
 run = "adc8485aadc76a55c6a4f9bf64653afef23e5534d7e91574b4a8ad3aa1fea6ea"
 
 [[ran]]
+session = "magicworn"
+run = "7cda2cfccd79bce35497772a60c6f0065b76eee0ecb3c94b35000cd206e8ae4d"
+
+[[ran]]
 session = "mainload"
 run = "3c7caf4f03b0e50bbeffe0d9821dc8c02c401b7aa91bf06aa211c91c45f50e1c"
 
@@ -2348,6 +2352,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2946,6 +2951,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3064,6 +3070,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3180,6 +3187,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3596,6 +3604,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4567,6 +4576,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4655,6 +4665,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4829,6 +4840,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5002,6 +5014,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5129,6 +5142,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5256,6 +5270,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5357,6 +5372,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5530,6 +5546,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5704,6 +5721,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5878,6 +5896,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6052,6 +6071,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6226,6 +6246,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6400,6 +6421,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10393,6 +10415,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -11089,6 +11112,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11234,6 +11258,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11379,6 +11404,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12280,6 +12306,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -13577,6 +13604,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -15528,6 +15556,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -16661,6 +16690,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: +13793 pushes the word at DS:9288 (text_colour and the byte after it) and +1379F pops it back around the selected row's outline (+13BEF), which writes neither: the byte after text_colour is written back as it was"
 provenance = "agent"
@@ -16677,6 +16707,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: +13793 pushes the word at DS:9288 (text_colour and the byte after it) and +1379F pops it back around the selected row's outline (+13BEF), which writes neither: the byte after text_colour is written back as it was"
 provenance = "agent"
@@ -17188,6 +17219,7 @@ sessions = [
     "guildspellfull",
     "guildspellhol",
     "spellmkfx",
+    "magicworn",
 ]
 verdict = "not a bug: +16EC5 skips to the n-th of the spells' names +1C292 wrote one after another at DS:929E, the buffer whose first 256 bytes collision_grid names: inside the names written, read as text"
 provenance = "agent"
@@ -17421,6 +17453,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "twohanded",
+    "magicworn",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"

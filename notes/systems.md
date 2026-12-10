@@ -124,6 +124,17 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   not negative, a shield of category 0 by +18E42's classes 7 to 0Ah, or of category 1 with DS:229E's byte by its class
   2); a shield that same one; other armour the first worn of its class and category (+18D9A). Each by +16A5A and the
   worn bit.
+- A magic item's effect on (+169B4, 2026-12-10, session `magicworn`): one of a kind from 80h writes its whole kind to
+  DS:1AA4 (`artifact_kind`, which item_breaks sets to a broken one's kind & 7Fh and `%arc` names). Else one magic with
+  an enchantment (+0Fh not FFh): of no attribute (+12h FFh) and the amount C1h (+11h), `player_flags` |= 1000h; of an
+  attribute, as 0-100 (+17447) it takes DS:4AFE's amount by its kind for category 2 of hand 1 (10, 15, 20, 25), else
+  10; reaching 100, the attribute FFh and +11h what reached it; else +11h the amount and the attribute as 0-255
+  (+17474). Off (+16A5A): a worn one's amount taken off the attribute as 0-100 by SUB AL (+16A7E: below it, the byte
+  wraps and the attribute is left FFh: quirk `item_off_attribute_wraps`, shown by `magicworn`'s strength drained to
+  10), FFh at most; then +2F1E7 with the amount as 0-255: with the player's flag 10h, each status record of kind 4
+  with a step on that attribute has what it kept lowered, to the player's base at least, whosever it is (quirk
+  `item_off_status_any_record`); an amount C1h takes 1000h off `player_flags`, the item magic or not. Then
+  `record_derive`.
 - A row right-clicked (+1359E's +132C8, 2026-12-10, session `sheetdesc`): after the row is selected and the list
   drawn again, the buttons let go; the item's description (`+195FA`, `description` in sheet.rs) in `+13B7A`'s lines
   (DS:12B0: 3, 4 with a weapon's or armour's effect) centred on 55h from y 95h (90h for 4), 0Bh apart, the first in

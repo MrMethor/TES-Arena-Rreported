@@ -92,8 +92,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    armour, a magic item and a potion: session `sheetdesc`; an artifact's and a potion's by the text engine left. A
    two-handed weapon taking off the shield, a shield the shield or the two-handed weapon (+18FDF, +18E88), and the
    armour worn on the figure (+13D25: no face under a helm, the greaves under the shirt, +138CD's pieces by class and
-   material): session `twohanded`. Left: Drop's no-room and lost-here messages by a session, "Drop what?" (+13C65),
-   the rest of the item.
+   material): session `twohanded`. A magic item's effect on and off (+169B4, +16A5A, +2F1E7; DS:1AA4 mapped):
+   session `magicworn`, quirks `item_off_attribute_wraps` (shown) and `item_off_status_any_record`. Left: Drop's
+   no-room and lost-here messages by a session, "Drop what?" (+13C65), the rest of the item.
 4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Session: `logpages`
    (from `questwhere`, the log opened and paged).
 5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.

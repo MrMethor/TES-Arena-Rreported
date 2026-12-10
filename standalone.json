@@ -1407,6 +1407,12 @@
       "type": "u16"
     },
     {
+      "field": "artifact_broken",
+      "offset": 251044,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "player.cell",
       "offset": 296336,
       "size": 2,

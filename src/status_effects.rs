@@ -129,6 +129,29 @@ impl Arena {
         }
     }
 
+    /// `+2F1E7`: a worn item's attribute taken off (`+16A5A`), with the player's flag 10h (its kind 4 on): what each
+    /// status record of kind 4 with a step on the attribute kept of it (+2Ch on) lowered by the amount (as 0-255), to
+    /// 0 at least and the player's base at least. Every such record, a creature's or a free one too (quirk
+    /// `item_off_status_any_record`).
+    pub(crate) fn status_kept_lowered(&mut self, attribute: usize, amount: u8) {
+        if self.player.record.flags & 0x10 == 0 || attribute >= 8 {
+            return;
+        }
+        let base = self.player.record.base_attributes[attribute];
+        let any = rrc_runtime::keeps("item_off_status_any_record");
+        for r in self.spells.status.chunks_exact_mut(RECORD) {
+            if r[KIND] != 4 || r[6 + attribute] == 0 {
+                continue;
+            }
+            let on = u16::from_le_bytes([r[ON], r[ON + 1]]);
+            if !any && (on != PLAYER_RECORD || r[COUNT] == 0xFF) {
+                continue;
+            }
+            let kept = r[KEPT + attribute].saturating_sub(amount);
+            r[KEPT + attribute] = kept.max(base);
+        }
+    }
+
     /// The record a status record is on, by its far pointer's offset.
     fn status_record(&mut self, at: usize) -> Option<&mut Creature> {
         let on = self.status_word(at + ON);

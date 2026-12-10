@@ -122,6 +122,7 @@ ACD.EXE+3D34D	fog_drift	4	u16[2]	agent	0.9	DS:194D, DS:194F: the fog layer's dri
 ACD.EXE+3D351	actor_cells	46	u16[23]	agent		update_actors writes each actor's cell key ((x >> 7) * 2 + (y >> 7) * 256), -1 for none; +04009 looks a position's cell up in the enemies' 8 (from 196F)
 ACD.EXE+3D46C	save_slot		u8	agent		the slot a save or load works on (save_screen +2602B: the slot clicked); the files' names take its number (+14758, +03503); back to game_number after (+261CD, +261E5)
 ACD.EXE+3D480	game_number		u8	agent		the running game's files' number, 40h (*.64) unless taken (+15391 at start-up); save_screen copies *.<it> to the slot's (+265E2) and sets save_slot back to it (+261CA)
+ACD.EXE+3D4A4	artifact_kind	1	u8	agent		DS:1AA4: +169B4 writes a worn item's kind from 80h whole (+16A54), item_breaks (+2AC3B) the broken artifact's kind & 7Fh; %arc (+2DC97) names DS:35F0's DS:1AA4-th
 ACD.EXE+3D4B5	tavern_list	4	far	agent	0.9	+15912 lgs si,[1AB5h] for +15A0F's taverns; +31EE:016C sets it to the block's start (64 entries before the temples' at +100h)
 ACD.EXE+3E4EE	class_ids	18	u8[18]	agent		+13FB8 lists the classes by these (& 1Fh: their names by +16EC5) and the list's row picks the class (the record's +5)
 ACD.EXE+3F1E9	game_speed	1	u8	agent		the command keys: '=' (scan 0Dh) takes 1 down to 0 (Game speed FASTER), '-' (0Ch) adds 1 up to 9 (SLOWER); the command keys' end (ACD.EXE+04CE7) waits that many timer counts

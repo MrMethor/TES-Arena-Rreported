@@ -491,6 +491,21 @@ provenance = "agent"
 evidence = "DS:7F81 = 08 0B 0E 11 00 ..."
 
 [[quirk]]
+name = "item_off_attribute_wraps"
+at = "ACD.EXE+16A7E"
+what = "A worn magic item taken off takes its amount (+11h) off its attribute as 0-100 with SUB AL (+16A7E): an attribute below the amount (one drained while it was worn) wraps past 155, which as 0-255 (+17474) is past FFh, and the attribute is left FFh, its most"
+fix = "The attribute 0 at least: the amount taken off without wrapping"
+shown = "magicworn tick 33: player.record.attributes[0]"
+provenance = "agent"
+
+[[quirk]]
+name = "item_off_status_any_record"
+at = "ACD.EXE+2F1FE"
+what = "+2F1E7, a worn magic item's attribute taken off while the player has a kind-4 status effect (record +40Dh & 10h), lowers what every status record of kind 4 with a step on that attribute kept of it (+2Ch on), to the player's base at least: it never tests whose record it is (+28h), so a creature's kind-4 record (a drain cast on it) loses it too, and a free one's"
+fix = "Only the player's records in use (+28h the player's record, +3Bh not FFh)"
+provenance = "agent"
+
+[[quirk]]
 name = "job_ended_province_record_left"
 at = "ACD.EXE+1B40E"
 what = "A palace's job ended at the hour (+1B3A5) reads its town's province's record (+14758: DS:1429, its province DS:191E) to take one from the town's +18h, writes it back (+27C61) and leaves it there, wherever the player is: until a place's record is read again, what takes DS:1429 for the current province's (%rcn's city drawn, +2E6E7; %cn2's nearest place, +12388) takes the job's province's"

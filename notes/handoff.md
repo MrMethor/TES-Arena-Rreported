@@ -22,9 +22,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `figure_worn`: +13D25's helm without the face, the greaves under the shirt, +138CD's pieces by class and material;
   the level-up's and the attributes' pages draw the pieces too): session `twohanded` (from `dungeon`'s tick 180, the
   class edited to a Knight's and three items in), matching whole, 331 in scope. Left of the figure: a magic piece's
-  colours (+139FF) and a plain helm's by the race (+13960), noted. Next in item 3: a magic item's effect on and off
-  (+169C3, +16A66; session `magicworn`), the entries after the items (+13896), an artifact's and a potion's
-  description by the text engine. The census at 3df2d9d runs beside the work (task output in the scratchpad log).
+  colours (+139FF) and a plain helm's by the race (+13960), noted. Then a magic item's effect on and off (`items.rs`
+  `magic_on`, `take_off_effects`, `status_effects.rs` `status_kept_lowered`: +169B4, +16A5A, +2F1E7), DS:1AA4 mapped
+  (`artifact_kind`: a worn artifact's whole kind, so every session's recording is stale until the next census),
+  session `magicworn`, 332 in scope; quirks `item_off_attribute_wraps` (shown) and `item_off_status_any_record`.
+  Next in item 3: the entries after the items (+13896), an artifact's and a potion's description by the text engine.
+  The census at 3df2d9d runs beside the work (task output in the scratchpad log); the next census, at this commit,
+  records every session again.
 - **2026-12-10, latest**: ranked item 3's arrows and Drop (`sheet.rs`; `notes/systems.md`, the screens of buttons):
   sessions `sheetscroll` (from `cell`'s tick 695) and `sheetdrop` (from `dungeon`'s tick 180), each with eight more
   items by an edit at tick 2, match whole, 328 in scope. Drop's question is `+16229`'s choice box on marble2.cif's
