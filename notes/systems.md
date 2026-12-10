@@ -351,18 +351,43 @@ DS:C994 1, +25866, world_flags | 80h). No session reaches the world map: the sta
 session in a town or the wilderness first (a save loaded there, which the port doesn't follow yet).
 Prior art: OpenTESArena `WorldMapUiState`, `ProvinceMapUiState`.
 
-## The logbook (`src/logbook.rs`; session `logbook`)
+## The logbook (`src/logbook.rs`; sessions `logbook`, `logpages`)
 
 `logbook_key` (+256C3, L; the bar's button 5): the screen kept, `logbook.img`, update_mouse and +077EC, then
-`logbook_show` (+27EB8): opens `LOG.<save_slot>` (`logbook_file_name` +28013: two decimal digits) in the
-running game's folder; missing or empty, "Your logbook is empty." (DS:78EF) at A0h,64h. Its loop
-(`logbook_poll` +2802C, sync point `logbook_wait` at +28032): the joystick's mouse, update_mouse with the
-buttons it had ORed in (a click stays down: quirk logbook_click_stays), the pointer, the screen; it closes on the
-joystick's button 20h, Esc (+2805D) or the buttons down on the bar's right (x 107h-127h, y B4h-C3h); the bar's
-left (25h-4Ch) is More... (+280A2: with no entries, nothing). Closing: the palette black, the screen back,
+`logbook_show` (+27EB8): EMS context DS:1030 (1Fh) mapped, `LOG.<save_slot>` (`logbook_file_name` +28013: two
+decimal digits) read in the running game's folder into DS:9030's frame (E000h), cleared first (FA00h bytes) unless the
+file is missing; missing or empty, "Your logbook is empty." (DS:78EF) at A0h,64h. Its loop (`logbook_poll` +2802C,
+sync point `logbook_wait` at +28032): the joystick's mouse, update_mouse with the buttons it had ORed in (a click
+stays down: quirk logbook_click_stays), the pointer, the screen, round again while no button; it closes (carry) on
+the joystick's button 20h, Esc (+2805D) or the buttons down on the bar's right (exit: x 107h-127h, y B4h-C3h); the
+bar's left (25h-4Ch) is Print (+280A2): with a text in the frame (its first byte not a NUL), DS:0FF5's lines to DOS's
+handle 4, PRN (`print_line` +16AC7: each to its NUL and CR LF; the lines counted run over the NULs the line feeds
+became, so what is printed isn't the log's lines: changes nothing, nothing reads it back), a form feed, and carry:
+it closes. Clockwork's PRN is its NUL device, so no write fails and "Error while printing...." (DS:7908, +280DB:
+the page read back, the text at (A0h,50h) in 10h) isn't reached. A missing log leaves the frame as the screens that
+share context 1Fh left it, so Print prints what is there and closes if its first byte isn't a NUL (quirk
+`logbook_print_reads_stale_frame`; the port doesn't keep that memory and notes it as not ported where it happens;
+the start dungeon's log is an empty file, not a missing one). Closing: the palette black, the screen back,
 DS:0D39 | 80h (`interface_state`), so `command_keys` +04C83 runs `interface_redraw` in the same pass: the
 mouse to the view's middle (159, 61), world_flags | 2000h (the port's `interface_redraw`, which the load's
-`level_entered` uses too). A log with entries (its pages, More...) isn't ported: a new game's log is empty.
+`level_entered` uses too).
+
+A log with entries (+27F15; session `logpages`, from questebongive's end with a log of about 2180 bytes): each
+entry is `&`, the date and CR, a line feed, the text (its own line feeds), ` *` (+27E3A). `log_marks_to_lines`
+(+27F77) ends the text at the bytes read (DS:7906) and makes each `*` a CR with a line feed in the byte before it;
+`split_lines` (+16794) makes each line feed a NUL: lines = feeds + 1 (the last a lone CR), pages = 1 + feeds / 13
+(DS:137E 0Dh). `logbook_pages` (+2810A): each page writes the buffer to `log.$$$` (+28206), lets the buttons go
+(+1775D), then draws up to 13 lines (DS:A87E) in DS:102E's font (teeny) at x 1Eh from y 1Eh, each copied into DS:1044
+(+09CA0): `&` at its byte 0, 1 or 2 (past a short line's NUL the bytes before stay: only a line after a date
+shorter than 2 bytes reads them, which the game's texts never make) is a date, drawn from after the `&` in 10h,
+8 lower (DX pushed and popped around it), and the next line 16 below; the others in 49h, 8 apart; the CRs draw
+nothing. A full page with more than one line left (a last lone CR line isn't counted for a page) shows "More..."
+(DS:78DF) at (10Eh, AAh) in 0Fh and waits in `logbook_poll`: no carry (any click but Print and exit) turns the page
+(pointer_drawn & FFFEh, the pointer off, `log.$$$` read back, +28230); carry leaves the pages only (+281D9 to
++281FB: the buttons let go) and logbook_show's own poll follows over the page, so exit needs a second click and
+Print prints twice (quirk `logbook_exit_ends_paging_only`, shown by `logpages`; Esc is still down and closes in the
+same pass). The pages' count and the lines left come out the same, so the loop's other ends (More... on the last
+page, a page turned onto nothing) aren't reached. `log.$$$` is the presentation's (mapping's `[[file]]`).
 Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button).
 
 ## Rest (`src/rest.rs`; sessions `rest`, `healed`)

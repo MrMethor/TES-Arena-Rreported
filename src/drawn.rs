@@ -143,6 +143,10 @@ pub enum Drawn {
     /// taken off, `+0541E`; the buffer copied, `+09466`).
     MenuKept,
     MenuBack,
+    /// The buffer written to LOG.$$$ at a logbook's page (`+28206`: DS:78E7's name in the running files' folder,
+    /// `+26814`, its 64000 bytes, `+09DD2`), and read back as a page is turned (`+28230`) and copied (`+09466`).
+    LogKept,
+    LogBack,
     /// The buffer kept whole (`+17074`: into DS:902E's segment), and put back.
     KeepBuffer,
     PutBackBuffer,

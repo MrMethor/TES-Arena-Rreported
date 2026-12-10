@@ -1,0 +1,20 @@
+# From questebongive's end (the hammer given at Ebonheart's palace; LOG.64 about 2180 bytes): L opens the logbook
+# (logbook_key, +256C3), its first page of 13 lines with More... (+2810A); a click on the page (160, 100) turns it
+# (logbook_poll's clc), twice; the bar's right part (280, 188) ends the paging only (+281D9 to +281FB, then
+# logbook_show's own poll), a second click on it closes. L again: the bar's left part (50, 188), Print (+280BA: the
+# lines to DOS's handle 4, PRN), ends the paging; Print again prints and closes. L again: Esc ends the paging and,
+# still down, closes. Clicks give x twice the game's.
+2858000:{keydown l}
+2858300:{keyup l}
+2861000:{click 320 100}
+2863000:{click 320 100}
+2865000:{click 560 188}
+2867000:{click 560 188}
+2870000:{keydown l}
+2870300:{keyup l}
+2872000:{click 100 188}
+2874000:{click 100 188}
+2877000:{keydown l}
+2877300:{keyup l}
+2879000:{keydown esc}
+2879300:{keyup esc}

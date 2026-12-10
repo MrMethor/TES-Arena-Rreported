@@ -77,6 +77,7 @@ ACD.EXE+3C9D2	door_clicked	2	u16	agent	0.8	DS:0FD2: the special wall a click act
 ACD.EXE+3C9E2	quest_dungeons	4	u8[4]	agent	0.6	DS:0FE2..0FE5: two places (a location's id & 1Fh, then its province) whose made dungeons have 4 levels (+23814): the main quest's
 ACD.EXE+3C9F0	building_song	2	u16	agent	0.8	DS:0FF0: the DS offset of the entered building's song (+042B4: 87EDh), command_keys' music in a building (+22EB0) plays it
 ACD.EXE+3C9F2	pile_count	1	u8	agent	0.8	DS:0FF2: how many records pile_table holds (200 at most: +24330 makes none at C8h)
+ACD.EXE+3C9F5	text_line_count	2	u16	agent	0.8	split_lines: the text's lines (its line feeds + 1); logbook_poll's Print writes as many
 ACD.EXE+3C9F7	active_npcs		u16	agent		update_actors' count of NPC actors in use this pass (+0192C): encounters wait while it is nonzero
 ACD.EXE+3C9F9	enemies_in_use		u16	agent		update_actors' count of enemy actors in use this pass (+0192C)
 ACD.EXE+3C9FB	active_enemies		u16	agent		update_actors' first loop: enemy actors in use, alive and not gone; encounters (+1A04B) and the minute's +26B38 wait while it is nonzero
@@ -178,7 +179,11 @@ ACD.EXE+4220F	crime_timer	1	u8	agent	0.8	DS:680F: the passes before the crime's 
 ACD.EXE+42A88	guild_spells_listed	128	u8[128]	agent	0.85	+1C1BE writes the spells' numbers the guild sells, sorted by price (+1C347); +1C273 takes the one at DS:13C8
 ACD.EXE+42B08	guild_spell	1	u8	agent	0.85	+1C273: the spell chosen from DS:7088; +1C262 puts it in the player's book
 ACD.EXE+42B7D	guild_spell_cost	2	u16	agent	0.85	+1CB55: on the holiday the record's own cost, kept while it holds the holiday's and put back as the page closes (+1CC06); Buy's price on the holiday (+1C230)
+ACD.EXE+432DF	logbook_more_text	8	u8[8]	agent	0.9	'More...', logbook_pages' text at (10Eh, AAh) in 0Fh as a page has lines after it (+281BE)
+ACD.EXE+432E7	logbook_page_file	8	u8[8]	agent	0.9	'log.$$$', the file logbook_page_kept writes the page's background to and logbook_page_back reads back
 ACD.EXE+432EF	logbook_empty_text	23	u8[23]	agent	0.9	'Your logbook is empty.', logbook_show's text with no log (+27F4F)
+ACD.EXE+43306	logbook_read_length	2	u16	agent	0.8	logbook_show: the log's bytes read (DS:A90C after +07428), where log_marks_to_lines ends the text
+ACD.EXE+43308	print_error_text	25	u8[25]	agent	0.85	'Error while printing....', logbook_poll's Print at (A0h, 50h) in 10h when a write to PRN is short (+280ED)
 ACD.EXE+43324	buttons_released	2	u8[2]	agent		1 for the left (+0) or right (+1) button released this pass: +28FE5 compares the buttons with buttons_before (+29001)
 ACD.EXE+43326	buttons_before		u8	agent		the mouse buttons as +28FE5 last read them
 ACD.EXE+43379	status_formatted	48	u8[48]	agent	0.8	+28E75 builds a name there (+09CA0, +1FE79) and sets status_text 7979h; +24DD1 formats a key's message there; +23FB3 copies 60 bytes from it into an automap note (this, bar_pointer_shown at DS:79A9 and the program's texts from DS:79AB, "Locked.")
@@ -227,6 +232,7 @@ ACD.EXE+44C88	text_colour	1	u8	agent		DS:9288: the colour texts are drawn in (+0
 ACD.EXE+44C9E	collision_grid	256		agent		the 16 x 16 sub-cells (8 units) of a position's cell: +0FB3A clears it and stamps the 3 x 3 cells' shapes; +0F697 reads the position's sub-cell
 ACD.EXE+45086	save_names		u8[480]	agent		NAMES.DAT, 10 saved games' names of 48 bytes, as the slot list reads it (+26728) and draws each not empty (+2673D); save_screen edits one at DS:1044 and writes it back (+260F1). A buffer the world's pass uses for other things too
 ACD.EXE+4624C	text_blink		u16	agent		shared scratch word: the text editor's polls of its key wait, the cursor XORed at each 8th (+0A0D9), 0 when an arrow moves it (+0A005, +0A026), not reset as it starts (+09EE9); the view's last sprite drawn sets it to its projected height (+0C3B8 in +0C2CE, +0C628 in +0C539); the message box (+0965E), +0F0BC and +148F3 use it too
+ACD.EXE+4627E	logbook_page_lines	2	u16	agent	0.8	logbook_pages: the lines drawn on the page, 0 at each page, a page full at 13 (+28135)
 ACD.EXE+46286	scratch_a886	2	u16	agent		a word many routines use for their own: +2917C's hours recovered, the view's caps (+0CBFF) each pass, +01B19's cell tries, +11BD2
 ACD.EXE+46288	scratch_a888	1	u8	agent		a byte many routines use for their own: the automap's (& FDh), +2917C's class bonus (a word: 0 or 14h, so it clears automap_level, DS:A889, which the automap sets again as it opens), the view's caps (+0CBFF) each pass, automap_note, +11BD2, +148F3
 ACD.EXE+46289	automap_level	1	u8	agent	0.85	automap notes level_number here (+02D17) and puts it back as it closes (+02EAA)

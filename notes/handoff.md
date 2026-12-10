@@ -17,12 +17,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-10, latest**: item 3 finished: a potion not identified told by its look (`sheet.rs` `potion_look`,
+- **2026-12-10, latest**: item 4, the logbook with entries (`logbook.rs` `page_drawn`, `pages_of`, `printed`:
+  +27F15, `logbook_pages` +2810A, `split_lines` +16794): 13 lines a page, the dates in 10h, More..., a click turning
+  the page (LOG.$$$ read back, `Drawn::LogKept`/`LogBack`, the mapping's `[[file]]`), Print (to PRN, Clockwork's NUL
+  device: it closes). Exit on a page with More... ends only the pages (quirk `logbook_exit_ends_paging_only`, shown by
+  `logpages`); Print with the log's file missing reads a frame the port doesn't keep (quirk
+  `logbook_print_reads_stale_frame`, kept as not ported where met, unshown). Session `logpages` (from questebongive's
+  end) matches whole, 351 in scope. Next: the roadmap's ranked item 5.
+- **2026-12-10, before that, newest**: item 3 finished: a potion not identified told by its look (`sheet.rs` `potion_look`,
   +1963E: the item's own seed, template 597h + kind), an artifact's description in a message box (`artifact_described`,
   +19784: template 1F9h + the artifact, DS:102E's font), a click below the rows (+1350D: none selected), Drop's
   no-room (a doorway) and lost-here (outdoors) messages. Sessions `sheetpotion`, `sheetartifact`, `sheetbelow`,
   `sheetnoroom`, `sheetlost` match whole, 350 in scope. Next: the roadmap's ranked item 4.
-- **2026-12-10, before that, newest**: a magic piece in its material's colours on the sheet's figure (`interface::piece`,
+- **2026-12-10, before that**: a magic piece in its material's colours on the sheet's figure (`interface::piece`,
   `piece_table`, `sheet.rs` `pieces_worn`, `piece_header`: +1393B, +139FF; `encounter_taunted` takes the picture's
   width) and a plain helm's race extras (`helm_extras`, +13960: races 1, 3, 4 the face's square through the race's
   colours, `Drawn::Through`; an Argonian's `mliz?.img` drawn with flags 7, its block never freed, quirk

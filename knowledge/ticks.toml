@@ -90,7 +90,7 @@ when_changed = [
     "key_down",
 ]
 provenance = "agent"
-note = "the logbook's wait (+2802C, from +28032: the pointer off, the joystick's mouse, update_mouse with the buttons kept, the pointer, the screen; the joystick's button 20h or Esc ends it, a click on the bottom bar: x 25h-4Ch More..., 107h-127h ends it)"
+note = "the logbook's wait (+2802C, from +28032: the pointer off, the joystick's mouse, update_mouse with the buttons kept, the pointer, the screen; the joystick's button 20h or Esc ends it, a click on the bottom bar: x 25h-4Ch Print, 107h-127h ends it; logbook_pages waits on a page with More... here too)"
 
 [[sync]]
 name = "choice_wait"

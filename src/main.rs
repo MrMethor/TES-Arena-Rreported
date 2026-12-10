@@ -4655,6 +4655,8 @@ struct Screen {
     ems_textures: Option<Vec<u8>>,
     /// The buffer written to MENU.$$$ (`Drawn::MenuKept`).
     menu_kept: Vec<u8>,
+    /// The buffer written to LOG.$$$ (`Drawn::LogKept`).
+    log_kept: Vec<u8>,
     /// A spell's page's name's place (`Drawn::NameKept`).
     name_kept: Option<choice::Kept>,
     /// An effect's panel's place, size and pixels (`Drawn::PanelKept`).
@@ -6502,6 +6504,12 @@ impl Screen {
                 }
             }
             Drawn::MenuKept => self.menu_kept = self.buffer.clone(),
+            Drawn::LogKept => self.log_kept = self.buffer.clone(),
+            Drawn::LogBack => {
+                let n = self.log_kept.len().min(self.buffer.len());
+                self.buffer[..n].copy_from_slice(&self.log_kept[..n]);
+                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+            }
             Drawn::MenuBack => {
                 let n = self.menu_kept.len().min(self.buffer.len());
                 self.buffer[..n].copy_from_slice(&self.menu_kept[..n]);

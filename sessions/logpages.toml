@@ -1,0 +1,16 @@
+description = "The logbook with entries (roadmap item 4): its pages turned, closed on a page with More..., Print and Esc"
+inputs = "logpages.inputs"
+seconds = 2886.0
+
+[from]
+session = "questebongive"
+tick = 81
+cycle = 22845172761
+
+[trace]
+hash = "6cdce91a8a5f25475071bf18bb05fbd206f1bbabc77f801aef31164d43a88065"
+run = "f02711d9923424a4745c3dcdce0c5eaf60bafe486c71ac6bf6b8d15331302950"
+ticks = 65
+clockwork = "0.1.0"
+memory = "4a5503ccebf53612812ffa038547337261f9e651ca0b82fd6c881274a9f21e6f"
+identity = "528613376e617dc385e8cb363584f9c35793c11c9e8461d8c46f3281c76932c8"

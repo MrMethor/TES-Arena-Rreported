@@ -2581,6 +2581,10 @@ name = "MENU.$$$"
 why = "the screen's 64000 bytes +177A3 writes away (+09DD2) under the guild's spell page, and +177B7 reads back: the presentation's"
 
 [[file]]
+name = "LOG.$$$"
+why = "the screen's 64000 bytes +28206 writes away (+09DD2) at each of the logbook's pages, and +28230 reads back as a page is turned: the presentation's"
+
+[[file]]
 name = "SPELBOOK.$$$"
 why = "the screen's 64000 bytes +16AF8 writes away (+09DD2) under the sheet's spell page, and +16D23 reads back as the page is left: the presentation's"
 
