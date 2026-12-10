@@ -12721,3 +12721,4 @@
 {"t":1796869129,"cmd":"show","args":["ACD.EXE+06BDE","--asm"],"ok":true}
 {"t":1796869134,"cmd":"show","args":["ACD.EXE+06BE2","--asm"],"ok":true}
 {"t":1796869138,"cmd":"show","args":["ACD.EXE+13118","--asm"],"ok":true}
+{"t":1796870952,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 3cdd716 started 1796868625"}
