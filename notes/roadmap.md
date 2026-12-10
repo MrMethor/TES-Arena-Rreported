@@ -85,7 +85,7 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    (+13520, +134B8), the entries after the items (+1BB46, +24B6D), the other list (+1369C); a two-handed weapon taking
    off the shield, a shield for a shield (+18FDF, +18E88); a magic item's effect on and off (+169C3, +16A66) and its
    hand (+1915E). Sessions: `sheetscroll`, `sheetdrop`, `sheetdesc`, `twohanded`, `magicworn`, `sheetquest`,
-   `sheetcapture`, `sheetescort`, `sheetdeliver`. 2026-12-10: the
+   `sheetcapture`, `sheetescort`, `sheetdeliver`, `sheetspells`, `sheetspellbook`. 2026-12-10: the
    arrows and Drop ported (its question, the item's pile), sessions `sheetscroll` and `sheetdrop` matching whole; on
    the way the bar's buttons' screens opened where the original opens them (in move_player), and a button let go in
    a screen taken as a click after it (quirk `screen_release_clicks`). The class's and the fit's refusals and their
@@ -98,6 +98,10 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    no-room and lost-here messages by a session, "Drop what?" (+13C65), the rest of the item. The entries after the
    items (+1BB46, +24B6D: a taken job's person, name and class or item, the main quest's item, the staff pieces; their
    rows, selection and description, +13896): sessions `sheetquest`, `sheetcapture`, `sheetescort`, `sheetdeliver`.
+   Spellbook (+13CA5: the other list, the spells, +1369C, its arrows and rows; "You are not a spellcaster!") and the
+   list's drawing forgetting an entry selected (quirk `list_drawing_forgets_entry`, shown): sessions `sheetspells`,
+   `sheetspellbook`. Left: a spell clicked again, its page from the sheet (+1347C, +16B11: rename, previous, next,
+   delete).
 4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Session: `logpages`
    (from `questwhere`, the log opened and paged).
 5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.

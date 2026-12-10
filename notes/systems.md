@@ -113,7 +113,28 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 - The arrows (2026-12-10, `Sheet::list_scrolled`, session `sheetscroll`): the left (+1338A, key +) shows the list
   one further while the rows (present and after them) are 7 or more and the first shown isn't the last 7's; the
   right (+133D4, key −) one back to 0. Each waits 10 retraces, then the list's region is put back and drawn again.
-  The other list (DS:129A 0) isn't ported.
+  In the other list the rows are its spells (DS:050A).
+- The list's drawing (+13708) first sets DS:1270 and DS:1272 to 0; only a row's click (+1359E) marks them again after
+  it (+135FF: the selected row past the items present, whichever list is shown; +13896 the staff pieces'). So an
+  entry selected, then an arrow, Spellbook, an item worn or dropped, leaves the entry taken for an item: Drop asks for
+  the record at that index past the items and its yes drops it, a pile made of an empty record (quirk
+  `list_drawing_forgets_entry`, shown by `sheetspellbook`: from `dungeon`'s tick 180 with nine items and a staff piece,
+  the tenth record dropped). The fix marks them by the row selected wherever the list is drawn. The pile being built
+  (DS:4BF6) is made right where it is (+24588's +245AD: no gold, nothing at +7, no price: its gold 0Fh), not on a copy.
+- Spellbook (+13CA5, S; 2026-12-10, `Sheet::spellbook_clicked`, sessions `sheetspellbook`, `sheetspells`): a class
+  that casts (the class byte's 20h) switches the list (DS:129A ^ 1), the first row selected and shown, and the page
+  drawn again (+13CF1, which with DS:129A 0 puts spellbook.img and equip_b.img over it, +13B31); another "You are not
+  a spellcaster!" (3276:5AD7) in a message box (+1730C) in the font (DS:102C's) and the colour (DS:9288) the page left
+  and marble2's tiles (DS:103A, the sheet's from +12669). The other list (+1369C): the player's spells (DS:050B on,
+  DS:050A of them), from the first shown, 7 at most (with the first shown from 9Fh, A0h less it), 0Bh apart from 32h
+  at x 0Eh, each spell's name (`spell_name`) in 53h, the selected one's outline first in A0h. Its arrows and rows as
+  the items' by DS:050A; a right click describes nothing. A spell clicked again (+1347C, +16B11): its page
+  (`spell_page`) with its buttons, rename (+17F39), the previous and next spells, delete ("Delete %s?", +16C1B) and
+  exit: not ported.
+- The sheet's opening (+1264A): without `input_flags` & 200h (a game loaded from the main menu) `+12ECF` writes the
+  figure and the face away (CHARSHET.$$$, SAVEFACE.$$$) and sets it.
+- The presentation's current text colour (DS:9288) is the last text's: every text routine draws in it and its caller
+  sets it, so a message box in the current colour after the sheet's texts takes theirs.
 - Drop (+13118, D; 2026-12-10, `Sheet::drop_clicked`, session `sheetdrop`): with `input_flags` & 20h "There is no
   room to drop this here." (3276:5A4F) by `+13B7A` (font DS:102C, each line centred at x 55h from y A0h, 0Bh
   apart, in `text_colour`; the region (0,8Fh) ABh x 2Ch, which the list's drawing (+13078) kept, put back after the

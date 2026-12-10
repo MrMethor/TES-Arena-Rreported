@@ -619,6 +619,14 @@ provenance = "agent"
 evidence = "hit-11: creature 51, player 141 unchanged"
 
 [[quirk]]
+name = "list_drawing_forgets_entry"
+at = "ACD.EXE+13708"
+what = "The equipment list's drawing (+13708) sets DS:1270 and DS:1272 to 0 each time it runs, and only a row's click (+1359E) sets them again after it: an entry after the items selected, then an arrow (+1338A, +133D4) scrolling the list, Drop (+13118) takes the selected row as an item, asks to drop the absent record at that index and its yes drops it"
+fix = "The selected row's entry marks kept through the list's drawing: Drop says the entry can't be dropped"
+shown = "sheetspellbook tick 24: buttons.index"
+provenance = "agent"
+
+[[quirk]]
 name = "list_row_colour_stack"
 at = "ACD.EXE+320D1"
 what = "a list row's colour code (1 and a byte, met in a segment's scan) sets the colour and jumps to +32123, whose five pops find the segment's start still pushed: the registers come back one place off and a word is left, so the row's next segments and the list's return go astray"

@@ -103,6 +103,8 @@ const POTION_COUNT: u32 = TEXTS + 0x5B6D;
 const CANT_EQUIP: u32 = TEXTS + 0x5A90;
 const CLASS_CANT: u32 = TEXTS + 0x3BEB;
 const ONLY_ONE: u32 = TEXTS + 0x5A74;
+/// Spellbook's refusal: "You are not a spellcaster!".
+const NOT_A_CASTER: u32 = TEXTS + 0x5AD7;
 /// The description's texts (3276): the weight (its second byte made `s` for a fraction's text, `+1981E`), the
 /// condition, a weapon's and armour's line, a magic item's charges, its effect, armour's line without a weight, uses,
 /// a potion's.
@@ -148,6 +150,9 @@ impl Arena {
         // +0A611: the palette kept (+06E3C, DS:A39E) and the screen (+0A69E).
         self.drawn.push(Drawn::KeepScreen);
         self.map_let_go();
+        // +1264A: without input_flags & 200h (a game loaded from the main menu), +12ECF writes the figure and the
+        // face away and sets it.
+        self.movement.input_flags |= 0x200;
         let mut sheet = Sheet {
             map: self.map.take(),
             floor: self.floor.take(),
@@ -310,8 +315,7 @@ impl Arena {
         let mut drawn = Vec::new();
         let list = self.sheet.as_ref().map(|s| s.list.clone()).unwrap_or_default();
         if list.mode == 0 {
-            unported("the sheet's other list (ACD.EXE+1369C)");
-            return drawn;
+            return self.spell_list(&list);
         }
         let items = &self.player.record.items;
         let class = self.player.record.class & 0x1F;
@@ -371,6 +375,106 @@ impl Arena {
             }
         }
         drawn
+    }
+
+    /// `+1369C`: the other list (DS:129A 0), the player's spells (DS:050B on, DS:050A of them, `known_spells`): from the
+    /// first shown, 7 at most (with the first shown from 9Fh, A0h less it), 0Bh apart from 32h at x 0Eh, each spell's
+    /// name (`spell_name`) in 53h, the selected one's outline first (in A0h, `+13BEF`).
+    fn spell_list(&self, list: &List) -> Vec<Drawn> {
+        let mut rows = u16::from(self.player.record.spells);
+        if rows >= 7 {
+            rows = 7;
+            if list.top >= 0x9F {
+                if list.top >= 0xA0 {
+                    unported("the spell list from its A0h-th row: 65536 rows or more drawn (ACD.EXE+136B6)");
+                    return Vec::new();
+                }
+                rows = 0xA0 - u16::from(list.top);
+            }
+        }
+        let mut drawn = Vec::new();
+        for k in 0..rows {
+            let index = u16::from(list.top) + k;
+            let y = LIST_TOP + LIST_ROW * k;
+            if list.selected == index as u8 {
+                drawn.push(outline(y));
+            }
+            let number = self.spells.known.get(usize::from(index)).copied().unwrap_or_else(|| {
+                unported("a spell row past known_spells (ACD.EXE+136E6)");
+                0
+            });
+            drawn.push(Drawn::Texts {
+                font: crate::interface::TEENY_FONT,
+                colour: 0x53,
+                texts: vec![(LIST_X, y, self.spells.name(number))],
+            });
+        }
+        drawn
+    }
+
+    /// `+13CA5`: Spellbook: a class that casts (the class byte's 20h) has the list switched between the items (1) and
+    /// its spells (0, DS:129A), the first row selected and shown, and the page drawn again (`+13CF1`); another "You
+    /// are not a spellcaster!" (3276:5AD7) in a message box (`+1730C`) in the font and the colour the page left and its
+    /// tiles (marble2.cif's).
+    fn spellbook_clicked(&mut self, tick: &Tick) {
+        if self.player.record.class & 0x20 == 0 {
+            let look = (crate::sheet_page::FONT, crate::interface::MARBLE2, crate::CURRENT_COLOUR);
+            self.boxed_message(tick, crate::choice::text(NOT_A_CASTER), look);
+            return;
+        }
+        let Some(s) = &mut self.sheet else { return };
+        s.list.mode ^= 1;
+        s.list.selected = 0;
+        s.list.top = 0;
+        self.list_marks_drawn();
+        let page = self.figure_page();
+        self.drawn.extend(page);
+    }
+
+    /// The rows in the list shown: the items present and the entries after them (DS:129D, DS:126C), or the spells
+    /// (DS:050A) in the other list.
+    fn list_rows(&self, list: &List, present: u16) -> u16 {
+        if list.mode == 0 { u16::from(self.player.record.spells) } else { present.wrapping_add(list.more) }
+    }
+
+    /// `+135FF`: the selected row's marks: past the items present (in a byte), DS:1270 1 (`beyond`), and with staff
+    /// pieces the last entry theirs, DS:1272 (`pieces`, `+13896`: the entries and the items present added in a byte,
+    /// DS:126C's high byte kept, against the selected + 1). Whichever list is shown.
+    fn list_marks(&mut self, present: u16) {
+        let pieces = self.main_quest.get(1).copied().unwrap_or(0);
+        let Some(s) = &mut self.sheet else { return };
+        let l = &mut s.list;
+        l.beyond = 0;
+        l.pieces = 0;
+        if u16::from(l.selected) >= present {
+            l.beyond = 1;
+            if pieces != 0
+                && u16::from((l.more as u8).wrapping_add(present as u8)) | (l.more & 0xFF00)
+                    == u16::from(l.selected) + 1
+            {
+                l.pieces = 1;
+            }
+        }
+    }
+
+    /// `+13708` drawing the list first sets DS:1270 and DS:1272 to 0 (quirk `list_drawing_forgets_entry`: a row's click
+    /// marks them again after it, an arrow, Spellbook, an item worn or dropped don't, so an entry selected is taken
+    /// for an item); the fix marks them by the row selected (none, neither).
+    fn list_marks_drawn(&mut self) {
+        if rrc_runtime::keeps("list_drawing_forgets_entry") {
+            if let Some(s) = &mut self.sheet {
+                (s.list.beyond, s.list.pieces) = (0, 0);
+            }
+            return;
+        }
+        let present = self.player.record.items.iter().take(ITEMS).filter(|i| i.flags & 0x40 != 0).count() as u16;
+        if self.sheet.as_ref().is_some_and(|s| s.list.selected == 0xFF) {
+            if let Some(s) = &mut self.sheet {
+                (s.list.beyond, s.list.pieces) = (0, 0);
+            }
+            return;
+        }
+        self.list_marks(present);
     }
 
     /// `+1BB46` and `+24B6D`: the equipment list's entries after the items, as they write them one after another at
@@ -535,7 +639,7 @@ impl Arena {
             (Screen::Equipment, 1) => self.list_scrolled(true),
             (Screen::Equipment, 2) => self.list_scrolled(false),
             (Screen::Equipment, 3) => self.drop_clicked(tick),
-            (Screen::Equipment, 5) => unported("the spellbook (ACD.EXE+13CA5)"),
+            (Screen::Equipment, 5) => self.spellbook_clicked(tick),
             _ => {}
         }
     }
@@ -749,6 +853,7 @@ impl Arena {
         if closes != 0 {
             self.buttons.flags |= crate::buttons::CLOSE;
         } else {
+            self.list_marks_drawn();
             let page = self.figure_page();
             self.drawn.extend(page);
         }
@@ -876,6 +981,7 @@ impl Arena {
                         self.wear(index);
                         self.weapon_type();
                         // +13470: the figure's page drawn again (+13CF1).
+                        self.list_marks_drawn();
                         let page = self.figure_page();
                         self.drawn.extend(page);
                     }
@@ -886,19 +992,16 @@ impl Arena {
     }
 
     /// The list's arrows: `+1338A` (its left, key +) shows a row further on while more than 7 rows (the items present,
-    /// DS:129D, and the entries after them, DS:126C) are past the first shown (DS:1297); `+133D4` (its right, key -) a
-    /// row back while one is before it. Either way 10 retraces waited (`+06BDE`), the list's region put back
+    /// DS:129D, and the entries after them, DS:126C; the other list's spells, DS:050A) are past the first shown
+    /// (DS:1297); `+133D4` (its right, key -) a row back while one is before it. Either way 10 retraces waited (`+06BDE`), the list's region put back
     /// (`+13B02`: the pointer off first) and the pointer off, then its rows (`+13708`).
     fn list_scrolled(&mut self, further: bool) {
         let present = self.player.record.items.iter().take(ITEMS).filter(|i| i.flags & 0x40 != 0).count() as u16;
+        let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else { return };
+        let rows = self.list_rows(&list, present);
         let Some(s) = &mut self.sheet else { return };
         let l = &mut s.list;
-        if l.mode == 0 {
-            unported("the other list's arrows (DS:050A, ACD.EXE+1339A)");
-            return;
-        }
         if further {
-            let rows = present.wrapping_add(l.more);
             if rows < 7 || l.top == (rows - 7) as u8 {
                 return;
             }
@@ -910,14 +1013,15 @@ impl Arena {
             l.top -= 1;
         }
         self.retraces(10);
+        self.list_marks_drawn();
         let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack, Drawn::PointerOff];
         drawn.extend(self.equipment_list());
         self.drawn.extend(drawn);
     }
 
     /// `+1359E`: the row under the mouse (61 its first's bottom, 11 apart; as many as the items present and the
-    /// entries after them, at most 7) plus the first shown: selected; none, FFh. On it past the items, DS:1270 1
-    /// (`+13896`); a right click on an item, its description (`+132C8`).
+    /// entries after them, or the other list's spells, at most 7) plus the first shown: selected; none, FFh. Then its
+    /// marks (`list_marks`, whichever list), and in the items' list a right click its description (`+132C8`).
     fn list_row(&mut self, tick: &Tick) {
         let present = self
             .player
@@ -929,42 +1033,30 @@ impl Arena {
             .count() as u16;
         let y = self.mouse.y;
         let right = self.movement.buttons == 2;
+        let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else { return };
+        let rows = self.list_rows(&list, present).min(7);
         let Some(s) = &mut self.sheet else { return };
         let l = &mut s.list;
-        if l.mode == 0 {
-            unported("the other list's rows (DS:050A, ACD.EXE+135B3)");
-        }
-        let rows = (present + l.more).min(7);
         let Some(row) = (0..rows).find(|&r| y <= 0x3D + 11 * r) else {
             l.selected = 0xFF;
             return;
         };
         let before = l.selected;
         l.selected = (row as u8).wrapping_add(l.top);
-        l.beyond = 0;
         // +135E1: another row selected: the pointer off and the list's region back (`+13B02`), the pointer off again
-        // and its rows (`+13708`).
+        // and its rows (`+13708`, which sets DS:1270 and DS:1272 to 0 first).
         let moved = l.selected != before;
-        l.pieces = 0;
-        if u16::from(l.selected) >= present {
-            l.beyond = 1;
-            // +13896: with staff pieces, the last entry (the entries and the items present, in a byte) theirs.
-            let pieces = self.main_quest.get(1).copied().unwrap_or(0);
-            if pieces != 0
-                && u16::from((l.more as u8).wrapping_add(present as u8)) | (l.more & 0xFF00)
-                    == u16::from(l.selected) + 1
-            {
-                l.pieces = 1;
-            }
-        }
-        let (mode, beyond) = (l.mode, l.beyond);
+        let mode = l.mode;
         if moved {
+            (l.beyond, l.pieces) = (0, 0);
             let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack, Drawn::PointerOff];
             drawn.extend(self.equipment_list());
             self.drawn.extend(drawn);
         }
+        self.list_marks(present);
+        let beyond = self.sheet.as_ref().is_some_and(|s| s.list.beyond != 0);
         if mode != 0 && right {
-            self.item_described(tick, beyond != 0);
+            self.item_described(tick, beyond);
         }
     }
 

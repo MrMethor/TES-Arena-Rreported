@@ -1,0 +1,19 @@
+# From the dungeon session's tick 180 with nine items and one staff piece (edits): the character sheet (F1), Next Page
+# (264, 185); the list's left arrow (32, 132) three times (ten rows: the first shown 3, the staff pieces' entry last);
+# its row (120, 122) selected (DS:1270, DS:1272 1); the right arrow (306, 132), a row back (the list drawn again, both
+# set to 0); Drop (296, 194): the question for the record past the items (the tenth, empty), Y; Spellbook (170, 194):
+# "You are not a spellcaster!", Space. The sheet stays open.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 32 132}
+510500:{click 32 132}
+512500:{click 32 132}
+514500:{click 120 122}
+516500:{click 306 132}
+518500:{click 296 194}
+520500:{keydown y}
+520800:{keyup y}
+522500:{click 170 194}
+524500:{keydown space}
+524800:{keyup space}

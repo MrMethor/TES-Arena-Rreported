@@ -17,7 +17,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-10, newest of all**: the equipment list's entries after the items (`sheet.rs` `list_entries`, +1BB46,
+- **2026-12-10, last**: Spellbook on the equipment page (`sheet.rs` `spellbook_clicked`, `spell_list`, +13CA5,
+  +1369C): the spells' list, its arrows and rows, the switch back; a class that can't cast gets "You are not a
+  spellcaster!" in a message box. The list's drawing (+13708) clears DS:1270/1272, so an entry selected and then
+  scrolled is taken for an item by Drop (quirk `list_drawing_forgets_entry`, shown by `sheetspellbook`). On the way: the
+  pile being built made right in place (+24588), the sheet's opening setting `input_flags` 200h (+12ECF, a game
+  loaded from the main menu), and the presentation's current text colour taken from every text drawn. Sessions
+  `sheetspells` (from `mainload`'s end, nine spells edited in) and `sheetspellbook` (from `dungeon` 180) match whole,
+  338 in scope. Next in item 3: a spell's page from the sheet (+1347C, +16B11), an artifact's description (+19784), a
+  potion's by the text engine (+1963E), "Drop what?" (+13C65).
+- **2026-12-10, newest before that**: the equipment list's entries after the items (`sheet.rs` `list_entries`, +1BB46,
   +24B6D, +137F1, +13896): a taken job's (a tavern's or a palace's person, a captured one's name and class, an item),
   the main quest's item and the staff pieces, drawn after the items, selected, right-clicked ("This item is needed
   to complete your quest...", "You currently have %d piece(s)..."). Sessions `sheetquest` (from `questtablet`'s tick

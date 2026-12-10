@@ -6524,6 +6524,9 @@ impl Screen {
                     .entry(*font)
                     .or_insert_with(|| interface::Font::named(*font));
                 font.centred(&mut self.buffer, text, *x, *y, *colour);
+                // The original's texts are drawn in DS:9288, which their callers set: a box after them in the current
+                // colour takes theirs.
+                self.text_colour = Some(*colour);
             }
             Drawn::BarKept => self.bar_kept = Some(choice::Kept::of(&self.buffer, [0x0B, 0x91, 0x12A, 0x1F])),
             Drawn::BarBack => {
@@ -6564,6 +6567,7 @@ impl Screen {
                 for (x, y, text) in texts {
                     font.draw(&mut self.buffer, text, *x, *y, *colour);
                 }
+                self.text_colour = Some(*colour);
             }
             Drawn::Figure(f) => interface::figure(&mut self.buffer, frame, f),
             Drawn::Palette(name) => interface::palette_file(frame, name),

@@ -1,0 +1,34 @@
+description = "from mainload's end (a caster, its spells edited to nine): the equipment's Spellbook, the spells' list scrolled by its arrows past its end, rows selected and right-clicked, a row back, Spellbook again to the items; the sheet closed"
+inputs = "sheetspells.inputs"
+seconds = 102.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438802
+
+[trace]
+hash = "5557afffc9904b3ed117ee5dcf8d8fb139f4abf1a854bf2806aabd24a6a06fa9"
+run = "d67d55a1ad271cfd9eb7a8b38cbfc939d5a364daabaeba139aca23f388e81665"
+ticks = 39
+clockwork = "0.1.0"
+memory = "fe380874c2e176aebf75017aab3002f826c7a305563d57ff201090f8d3961a2d"
+identity = "8a9204c5d10ee6dcc71f3e9c228bf36e5f2c9c5be048d1c593e0f896500f48b9"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0A"
+type = "u8[10]"
+note = "a scenario: nine spells known (DS:050A, the record's +870: its 3Dh and 3Eh and the general spells 0 to 6), so the other list scrolls"
+value = [
+    9,
+    61,
+    62,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+]

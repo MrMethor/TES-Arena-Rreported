@@ -932,8 +932,8 @@ impl Arena {
         self.pile_added(&pile);
     }
 
-    /// `+24588`: the pile appended to the table (`+245AD`: one with no gold, no FFh at +7 and no price at +13h:
-    /// its gold 15).
+    /// `+24588`: the pile being built (DS:4BF6, `pile`) appended to the table, made right first where it is
+    /// (`+245AD`: one with no gold, no FFh at +7 and no price at +13h: its gold 15).
     fn pile_added(&mut self, pile: &[u8; PILE]) {
         let at = usize::from(self.piles.count) * PILE;
         let mut pile = *pile;
@@ -941,6 +941,9 @@ impl Arena {
         let price = u32::from_le_bytes([pile[0x13], pile[0x14], pile[0x15], pile[0x16]]);
         if gold == 0xFFFF && pile[7] == 0xFF && price == 0 {
             pile[5..7].copy_from_slice(&0x0Fu16.to_le_bytes());
+            if let Some(b) = self.piles.building.get_mut(5..7) {
+                b.copy_from_slice(&0x0Fu16.to_le_bytes());
+            }
         }
         if let Some(slot) = self.piles.records.get_mut(at..at + PILE) {
             slot.copy_from_slice(&pile);
