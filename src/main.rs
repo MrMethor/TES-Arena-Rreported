@@ -343,6 +343,10 @@ struct Arena {
     /// for `map_block`: the pass's inputs, not state.
     #[serde(skip)] // not fed: each pass sets it from its inputs before it is read
     map_blocks: std::collections::VecDeque<u16>,
+    /// The segments DOS gave spells' pages' blocks in the pass, in their order (hook `spell_page_block`), for the
+    /// sheet's spellbook (`Arena::loot_kind`): the pass's inputs, not state.
+    #[serde(skip)] // not fed: each pass sets it from its inputs before it is read
+    page_blocks: std::collections::VecDeque<u16>,
     /// The save screen, while it is open: the port's own, unmapped.
     #[serde(default)]
     saving: Option<saving::Saving>,
@@ -1984,6 +1988,13 @@ impl Simulation for Arena {
             .runs()
             .iter()
             .filter(|(name, _)| name == "map_allocated" || name == "map_read_back")
+            .map(|(_, call)| call.get("dx") as u16)
+            .collect();
+        self.page_blocks = tick
+            .inputs
+            .runs()
+            .iter()
+            .filter(|(name, _)| name == "spell_page_block")
             .map(|(_, call)| call.get("dx") as u16)
             .collect();
         self.pass(tick);

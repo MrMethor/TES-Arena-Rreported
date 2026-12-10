@@ -233,6 +233,19 @@ impl Spells {
         }
     }
 
+    /// A record's name's first byte made 0 (the sheet's Delete of a made spell, `+16CB0`).
+    pub(crate) fn name_cleared(&mut self, number: u8) {
+        let (records, at) = if number & 0x80 != 0 {
+            (&mut self.own, usize::from(number & 0x7F) * RECORD)
+        } else {
+            (&mut self.general, usize::from(number) * RECORD)
+        };
+        match records.get_mut(at + NAME) {
+            Some(b) => *b = 0,
+            None => crate::unported("a spell's number past its records: the original writes on (3276:0, 3276:2A80)"),
+        }
+    }
+
     /// Its name (`spell_name` +2A344).
     pub(crate) fn name(&self, number: u8) -> Vec<u8> {
         self.record(number)

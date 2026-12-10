@@ -1,0 +1,29 @@
+description = "from mainload's end (a caster, its spells edited to four): the equipment's Spellbook, the first spell's page, Delete Spell answered no, then yes on the first (the page two after it), Next to the last, deleted (its page kept), then the one before under the kept page's name, and the first: the book empty, the page left; the sheet closed"
+inputs = "sheetspelldelete.inputs"
+seconds = 117.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438802
+
+[trace]
+hash = "fcd264b33dc098dff2f78e666234c8207cba90294dbb2be203ea428b39a93a4f"
+run = "c56bb4d00222a30a3208afe392932315000455a53bf219df7746febefa24d31c"
+ticks = 59
+clockwork = "0.1.0"
+memory = "636ae6dd7209589dde35820438d41b4362118cd41fb3adcf36beb37255d31da1"
+identity = "1b3837a8a28469fbc160072cc748477347adf8683b07626efcf3ac13bd4cb723"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0A"
+type = "u8[5]"
+note = "a scenario: four spells known (DS:050A, the record's +870: its 3Dh and 3Eh and the general spells 0 and 1)"
+value = [
+    4,
+    61,
+    62,
+    0,
+    1,
+]

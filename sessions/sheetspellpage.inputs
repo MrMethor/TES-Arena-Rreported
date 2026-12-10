@@ -1,0 +1,14 @@
+# From the mainload session's end (a caster) with nine spells (an edit): the character sheet (F1; its first page waits
+# from about 81.6 s), Next Page (264, 185); Spellbook (170, 194): the spells' list, the first selected; its row (120,
+# 57) clicked: the spell's page (+16B11); the button at the game's (20, 190) (40, 190): the next spell's page; at
+# (130, 190) (260, 190): the previous one's; at (300, 190) (600, 190): the page left; Exit (40, 194), Done (30, 178).
+77000:{keydown f1}
+77300:{keyup f1}
+83000:{click 264 185}
+85500:{click 170 194}
+87500:{click 120 57}
+90000:{click 40 190}
+92500:{click 260 190}
+95000:{click 600 190}
+97500:{click 40 194}
+99500:{click 30 178}

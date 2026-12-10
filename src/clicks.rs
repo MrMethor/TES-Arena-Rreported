@@ -407,10 +407,11 @@ impl Walker<'_> {
         };
         if key_used {
             // ACD.EXE+24DD1 with AH 0: the key's message, in a message box while DS:12BC isn't 0 (+24E09: whatever
-            // last wrote it, `Arena::loot_kind`), else in the status line for 1Eh passes.
+            // last wrote it, `Arena::loot_kind`; quirk key_message_boxed_by_leftover: fixed, never), else in the
+            // status line for 1Eh passes.
             let text = key_text(lock_key, false);
             self.formatted.write(&text);
-            if *self.loot_kind != 0 {
+            if *self.loot_kind != 0 && rrc_runtime::keeps("key_message_boxed_by_leftover") {
                 message_box(self.mouse, self.movement, tick);
             } else {
                 *self.status_own = (crate::STATUS_FORMATTED, text);

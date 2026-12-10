@@ -46,9 +46,14 @@ pub struct Sheet {
     /// at C00h or more past the page frame), which Drop reads (`+1315C`).
     #[serde(default)]
     pub backdrop: u8,
-    /// Drop's question while it waits (`+16229`'s choice box): the item dropped on its yes.
+    /// Drop's question, or a spell's page's Delete's, while it waits (`+16229`'s choice box): the item dropped, or
+    /// the spell deleted, on its yes.
     #[serde(default)]
     pub asking: Option<crate::choice::ChoiceBox>,
+    /// A spell's page shown from the spellbook's list (`+16B11`) while it waits (`sheet_spell_wait`): the number of
+    /// the spell whose record it shows (DS:1280's far pointer).
+    #[serde(default)]
+    pub spell_page: Option<u8>,
 }
 
 /// The first page's buttons' picture (DS:3DD8, `page2.img`).
@@ -90,6 +95,8 @@ fn outline(y: u16) -> Drawn {
 
 /// How many items a record holds.
 const ITEMS: usize = 40;
+/// How many spells the book holds (DS:050B on).
+const BOOK: usize = 0xA0;
 /// Drop's texts, in segment 3276h: "There is no room to drop this here.", "This item will be lost here.\rDrop
 /// anyway?", "This item can't be dropped.", "Do you wish to drop\rthe %s?".
 const TEXTS: u32 = 0x32760;
@@ -608,8 +615,18 @@ impl Arena {
             unported("a wait in a screen of buttons the port didn't open (a transplant into it)");
             return false;
         }
-        if self.sheet.as_ref().is_some_and(|s| s.asking.is_some()) {
-            if !self.drop_asked(tick, false) {
+        let page = self.sheet.as_ref().is_some_and(|s| s.spell_page.is_some());
+        let asking = self.sheet.as_ref().is_some_and(|s| s.asking.is_some());
+        if page || asking {
+            if asking {
+                if !self.drop_asked(tick, false) {
+                    return false;
+                }
+                // The page's Delete answered: its loop on, to its wait, unless it was left.
+                if self.sheet.as_ref().is_some_and(|s| s.spell_page.is_some()) && !self.spell_page_run(tick, true) {
+                    return false;
+                }
+            } else if !self.spell_page_run(tick, false) {
                 return false;
             }
             // The handler done: the screen's next round (`run_buttons` after a handler).
@@ -623,9 +640,18 @@ impl Arena {
         self.run_buttons(tick, true)
     }
 
-    /// The sync point the sheet waits at: Drop's question's, else its buttons'.
+    /// The sync point the sheet waits at: Drop's question's, a spell's page's, else its buttons'.
     pub(crate) fn sheet_waits_at(&self) -> &'static str {
-        if self.sheet.as_ref().is_some_and(|s| s.asking.is_some()) { "choice_wait" } else { "button_wait" }
+        match &self.sheet {
+            Some(s) if s.asking.is_some() => "choice_wait",
+            Some(s) if s.spell_page.is_some() => "sheet_spell_wait",
+            _ => "button_wait",
+        }
+    }
+
+    /// A sheet's button's handler waiting at a sync point of its own (Drop's question, a spell's page).
+    pub(crate) fn sheet_handler_waits(&self) -> bool {
+        self.sheet.as_ref().is_some_and(|s| s.asking.is_some() || s.spell_page.is_some())
     }
 
     /// A sheet's button's handler, by its screen and place.
@@ -800,8 +826,9 @@ impl Arena {
         let _ = self.drop_asked(tick, true);
     }
 
-    /// Drop's question from its wait on (as `run_dropping`): reached in the pass (`arrived`), it is the next tick if
-    /// the hit counts; else polled, and on. Its yes, the item dropped (`+13236`). True when it was answered.
+    /// Drop's question, or Delete's on a spell's page, from its wait on (as `run_dropping`): reached in the pass
+    /// (`arrived`), it is the next tick if the hit counts; else polled, and on. Its yes, the item dropped (`+13236`)
+    /// or the spell deleted (`+16C77`). True when it was answered.
     fn drop_asked(&mut self, tick: &Tick, mut arrived: bool) -> bool {
         let Some(b) = self.sheet.as_ref().and_then(|s| s.asking.clone()) else { return true };
         let (mut polled, mut passed) = (0, 0);
@@ -818,7 +845,11 @@ impl Arena {
                     s.asking = None;
                 }
                 if choice == Some(0) {
-                    self.item_dropped(tick);
+                    if self.sheet.as_ref().is_some_and(|s| s.spell_page.is_some()) {
+                        self.spell_deleted(tick);
+                    } else {
+                        self.item_dropped(tick);
+                    }
                 }
                 return true;
             }
@@ -961,7 +992,8 @@ impl Arena {
         }
         if list.selected == old {
             if list.mode == 0 {
-                unported("the other list's entry clicked again (ACD.EXE+1347C)");
+                // +1347C: the spell's page, either button.
+                self.spell_page_opened(tick);
                 return;
             }
             if self.movement.buttons != 2 {
@@ -988,6 +1020,213 @@ impl Arena {
                 }
             }
         }
+        self.buttons_let_go(tick);
+    }
+
+    /// `+1347C`: the pointer off (`+0541E`), then `+16B11`: DS:12BC 0; the palette kept at DS:929E (`+06E38`: nothing
+    /// reads it back; the page's numbers are written over it); the buffer written to SPELBOOK.$$$ (`+16AF8`); the
+    /// page of the spell selected (`spell_page_shown`), and its loop (`sheet_spell_wait`).
+    fn spell_page_opened(&mut self, tick: &Tick) {
+        self.drawn.extend([Drawn::PointerOff, Drawn::KeepBuffer]);
+        self.loot_kind = 0;
+        let Some(selected) = self.sheet.as_ref().map(|s| s.list.selected) else { return };
+        self.spell_page_shown(selected);
+        let _ = self.spell_page_run(tick, true);
+    }
+
+    /// `+16B26`: the spell `index` of the list: DS:1296 and DS:13C8 (`rest_room`'s byte) it, DS:1280 the far pointer
+    /// to its record (3276h:number × 55h), DS:1001 FFh; the page's block let go (`+06C32`, DS:12BC not 0: the
+    /// port has no heap); its page (`spell_page`, `+181E3`: the record copied, a block of 528h bytes, `+184DD`, drawn
+    /// in `charspel.img` with the price the cost doubled and the points the cost over the level and 1); DS:12BC
+    /// the block's segment (DOS's: hook `spell_page_block`; played on its own, 6E5Fh as sheetspellpage's), DS:1001 0.
+    fn spell_page_shown(&mut self, index: u8) {
+        if let Some(s) = &mut self.sheet {
+            s.list.selected = index;
+        }
+        self.resting.room = index;
+        let number = self.spells.known.get(usize::from(index)).copied().unwrap_or_else(|| {
+            unported("a spell's page past known_spells (ACD.EXE+16B2F)");
+            0
+        });
+        if let Some(s) = &mut self.sheet {
+            s.spell_page = Some(number);
+        }
+        let mut page = self.spells.record(number).to_vec();
+        crate::guild::elemental(&mut page);
+        let cost = page
+            .get(crate::guild::SPELL_COST..crate::guild::SPELL_COST + 2)
+            .map_or(0, |b| u16::from_le_bytes([b[0], b[1]]));
+        let level = u16::from(self.player.record.level) + 1;
+        self.spell_page_draw(&page, crate::guild::CHARSPEL, (cost.wrapping_shl(1), cost / level));
+        self.loot_kind = self.page_blocks.pop_front().unwrap_or(0x6E5F) as u8;
+    }
+
+    /// The page's loop (`+16B74`) from its wait on (as `drop_asked`): the pointer drawn, update_mouse, the pointer
+    /// drawn at the mouse, the buffer copied, the pointer off; a button down (`move_buttons`, no release waited for,
+    /// so one held goes on): on the name (45h to 83h, 30h to 39h) the name's editor (`+17F39`, not ported); else at
+    /// y B8h on, but for x 5: Next Spell (to 3Ch), Previous Spell (62h to A5h), Delete Spell (CEh to 103h), Exit
+    /// (118h on); else round again. True when the page was left.
+    fn spell_page_run(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+        let (mut polled, mut passed) = (0, 0);
+        loop {
+            if arrived {
+                if self.arrives("sheet_spell_wait", tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            arrived = true;
+            self.mouse.update(&mut self.movement.buttons, tick);
+            self.pointer_polled();
+            self.mouse.pointer_drawn(tick);
+            if self.movement.buttons == 0 {
+                continue;
+            }
+            let (x, y) = (self.mouse.x, self.mouse.y);
+            if (0x45..=0x83).contains(&x) && (0x30..=0x39).contains(&y) {
+                unported("a spell's name edited on the sheet's page (ACD.EXE+16BB3)");
+                continue;
+            }
+            if x == 5 || y < 0xB8 {
+                continue;
+            }
+            let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else { return true };
+            let count = self.player.record.spells;
+            match x {
+                ..=0x3C => {
+                    if self.spell_page_next(tick, list.selected, count, false) {
+                        return true;
+                    }
+                }
+                // +16CDB: the first, nothing; else the one before.
+                0x62..=0xA5 => {
+                    if list.selected != 0 {
+                        self.spell_page_shown(list.selected - 1);
+                    }
+                }
+                0xCE..=0x103 => {
+                    if !self.spell_delete_asked(tick) {
+                        return false;
+                    }
+                    if self.sheet.as_ref().is_none_or(|s| s.spell_page.is_none()) {
+                        return true;
+                    }
+                }
+                0x118.. => {
+                    self.spell_page_left(tick);
+                    return true;
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// `+16CB6`, Next Spell, and where Delete's yes goes on (`deleted`): no spells, the page left (true); the last
+    /// (DS:1296 one less than DS:050A), round again with nothing drawn (quirk spell_delete_last_page_kept after a
+    /// delete: fixed, its page drawn); else the next one's page.
+    fn spell_page_next(&mut self, tick: &Tick, selected: u8, count: u8, deleted: bool) -> bool {
+        if count == 0 {
+            self.spell_page_left(tick);
+            return true;
+        }
+        if selected == count.wrapping_sub(1) {
+            if deleted && !rrc_runtime::keeps("spell_delete_last_page_kept") {
+                self.spell_page_shown(selected);
+            }
+            return false;
+        }
+        self.spell_page_shown(selected.wrapping_add(1));
+        false
+    }
+
+    /// Delete Spell (`+16C1B`): "Delete spell\r%s\rfrom your spellbook?" (DS:4BAA) with the name of the record the
+    /// page shows (DS:1280's +34h) into DS:1044, in FEh (DS:9288), `spparts.rci`'s tiles (DS:5AE8, `+0756C` with 3 by
+    /// 3, made current) and DS:102C's font, in a choice box (`+16229`: DS:4B60's letters, DS:4B63's yes and no); the
+    /// tiles let go (`+09326`) after. False while it waits; its yes, `spell_deleted`.
+    fn spell_delete_asked(&mut self, tick: &Tick) -> bool {
+        let Some(shown) = self.sheet.as_ref().and_then(|s| s.spell_page) else { return true };
+        let title = crate::creation::format_texts(&crate::choice::text(0x3BA00 + 0x4BAA), &[self.spells.name(shown)]);
+        let mut b = crate::choice::ChoiceBox::in_program(
+            0x1044,
+            0x4B60,
+            0x4B63,
+            crate::interface::SCREEN_CLIP,
+            crate::spellmaker::SPPARTS,
+        );
+        b.title = title;
+        b.font = crate::sheet_page::FONT;
+        b.colour = 0xFE;
+        if let Some(s) = &mut self.sheet {
+            s.asking = Some(b.clone());
+        }
+        if !self.open_choice(tick, &b) {
+            return false;
+        }
+        self.drop_asked(tick, true)
+    }
+
+    /// Delete's yes (`+16C77`): DS:1296 one down, 0 where the byte is then negative (quirk spell_delete_first_skips:
+    /// fixed, no floor); DS:050A one down and the spells after the one selected a place down (`rep movsb` to 5ABh: the
+    /// book's last byte stays); where the spell deleted is a made one (bit 7), the name (+34h) of the record the page
+    /// shows cleared (DS:1280's: the deleted one's but past quirk spell_delete_last_page_kept); then `+16CB6`.
+    fn spell_deleted(&mut self, tick: &Tick) {
+        let Some((selected, shown)) = self.sheet.as_ref().and_then(|s| Some((s.list.selected, s.spell_page?))) else {
+            return;
+        };
+        let index = usize::from(selected);
+        if index >= BOOK {
+            unported("a spell deleted past the book: rep movsb with CX below 0 (ACD.EXE+16CA1)");
+            return;
+        }
+        let mut next = selected.wrapping_sub(1);
+        if next & 0x80 != 0 && rrc_runtime::keeps("spell_delete_first_skips") {
+            next = 0;
+        }
+        let number = self.player.record.spell_list.0[index];
+        self.player.record.spell_list.0.copy_within(index + 1..BOOK, index);
+        if self.spells.known.len() >= BOOK {
+            self.spells.known.copy_within(index + 1..BOOK, index);
+        }
+        for at in index..BOOK - 1 {
+            let byte = self.saved.engine_byte(crate::creation::RECORD_SPELLS + 2 + at);
+            self.saved.set_engine_byte(crate::creation::RECORD_SPELLS + 1 + at, byte);
+        }
+        self.player.record.spells = self.player.record.spells.wrapping_sub(1);
+        self.saved.set_engine_byte(crate::creation::RECORD_SPELLS, self.player.record.spells);
+        if number & 0x80 != 0 {
+            self.spells.name_cleared(shown);
+        }
+        if let Some(s) = &mut self.sheet {
+            s.list.selected = next;
+        }
+        let count = self.player.record.spells;
+        self.spell_page_next(tick, next, count, true);
+    }
+
+    /// `+16CF5`: the palette black (`+16EF2`), the block let go (DS:12BC left holding its segment), SPELBOOK.$$$ read
+    /// back into the buffer (`+16D23`), `equip.img` (DS:4A42, `+17619`: with its palette) and `charbk00.img`'s palette
+    /// (DS:4B90, `+056C8` with 80h), the buffer copied. Then `+13489`: the first spell shown and selected, the pointer
+    /// off, the list's region back (`+13B02`) and its rows (`+13708`), the buttons let go, the tiles marble2's
+    /// (DS:103A, as the sheet made them).
+    fn spell_page_left(&mut self, tick: &Tick) {
+        let equip = page_name(0x3BA00 + 0x4A42);
+        let back = page_name(0x3BA00 + 0x4B90);
+        self.drawn.extend([
+            Drawn::Darkened,
+            Drawn::PutBackBuffer,
+            Drawn::Picture(equip, 4),
+            Drawn::Picture(back, 0x80),
+            Drawn::Copied,
+        ]);
+        let Some(s) = &mut self.sheet else { return };
+        s.spell_page = None;
+        s.list.top = 0;
+        s.list.selected = 0;
+        self.list_marks_drawn();
+        let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack];
+        drawn.extend(self.equipment_list());
+        self.drawn.extend(drawn);
         self.buttons_let_go(tick);
     }
 

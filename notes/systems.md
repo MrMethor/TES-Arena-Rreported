@@ -128,9 +128,32 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   and marble2's tiles (DS:103A, the sheet's from +12669). The other list (+1369C): the player's spells (DS:050B on,
   DS:050A of them), from the first shown, 7 at most (with the first shown from 9Fh, A0h less it), 0Bh apart from 32h
   at x 0Eh, each spell's name (`spell_name`) in 53h, the selected one's outline first in A0h. Its arrows and rows as
-  the items' by DS:050A; a right click describes nothing. A spell clicked again (+1347C, +16B11): its page
-  (`spell_page`) with its buttons, rename (+17F39), the previous and next spells, delete ("Delete %s?", +16C1B) and
-  exit: not ported.
+  the items' by DS:050A; a right click describes nothing.
+- A spell's page from the list (2026-12-10, `Sheet::spell_page_opened`, sessions `sheetspellpage`, `sheetspelldelete`):
+  the selected spell clicked again, either button (+1347C, the list's mode tested before the right button), opens it
+  (+16B11): DS:12BC 0, the palette kept at DS:929E (+06E38, never read back), the screen written to SPELBOOK.$$$
+  (+16AF8); then +16B26 for the spell at an index: DS:1296 and DS:13C8 the index, DS:1280 the far pointer to its record
+  (3276:number × 55h), DS:1001 FFh while `spell_page` (+181E3) draws it as the guild's page but in `charspel.img`
+  (DS:5792) with the name a row down (y 30h); its block's segment (DOS's, hook `spell_page_block` at +18200: 6E5Fh in
+  these sessions) kept in DS:12BC as a word, freed before the next page and as the page is left, but left there. Its
+  loop (+16B74, sync point `sheet_spell_wait`, the guild page's polls) waits for no release, so a held button goes on:
+  the name (45h to 83h, 30h to 39h) its editor (+17F39, not ported), Next Spell (to 3Ch), Previous Spell (62h to A5h),
+  Delete Spell (CEh to 103h), Exit (118h on), at y B8h on but not x 5. Exit (+16CF5): the palette black, SPELBOOK.$$$
+  back, `equip.img` with its palette and `charbk00.img`'s palette (80h), copied; then +13489: the first spell shown
+  and selected, the list drawn again (+13B02, +13708), the buttons let go, marble2 current.
+- Delete Spell (+16C1B): "Delete spell\r%s\rfrom your spellbook?" (DS:4BAA, the name of the record DS:1280 points at),
+  in FEh, `spparts.rci`'s tiles and DS:102C's font, in a choice box (+16229). Its yes (+16C77): DS:1296 one down but 0
+  where the byte is then negative, DS:050A one down, the spells after it a place down (to 5ABh); a made spell's (bit 7)
+  record name cleared, the record DS:1280 points at; then Next's code (+16CB6). Two bugs: deleting the first spell
+  sets the selection to 0 before Next adds one, so the page shows the one two after it (quirk
+  `spell_delete_first_skips`, shown); deleting the last leaves the selection at the new last, where Next draws
+  nothing: the deleted spell's page stays, and another Delete asks to delete it by name and deletes the one selected
+  (quirk `spell_delete_last_page_kept`, shown). `sheetspelldelete` (four spells) shows both: after the first deleted
+  the selection is 1, and the last two deletes under the kept page remove 0 then 3Eh.
+- The block's segment left in DS:12BC is read by a door's key message (+24E09: boxed while DS:12BC isn't 0, which only
+  a loot's key sets for its own box), as are a found key's number and a tavern room's flag (quirk
+  `key_message_boxed_by_leftover`: `cell`'s gate at tick 440, its message boxed with the ruby key's number left there;
+  fixed, on the status line).
 - The sheet's opening (+1264A): without `input_flags` & 200h (a game loaded from the main menu) `+12ECF` writes the
   figure and the face away (CHARSHET.$$$, SAVEFACE.$$$) and sets it.
 - The presentation's current text colour (DS:9288) is the last text's: every text routine draws in it and its caller

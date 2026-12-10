@@ -1,6 +1,6 @@
 description = "from mainload's end (a caster, its spells edited to nine): the equipment's Spellbook, the spells' list scrolled by its arrows past its end, rows selected and right-clicked, a row back, Spellbook again to the items; the sheet closed"
 inputs = "sheetspells.inputs"
-seconds = 102.0
+seconds = 108.0
 
 [from]
 session = "mainload"
@@ -8,12 +8,12 @@ tick = 30
 cycle = 594438802
 
 [trace]
-hash = "5557afffc9904b3ed117ee5dcf8d8fb139f4abf1a854bf2806aabd24a6a06fa9"
-run = "d67d55a1ad271cfd9eb7a8b38cbfc939d5a364daabaeba139aca23f388e81665"
-ticks = 39
+hash = "b873a2bb66e2917c446fbfddb23ed1475d44c36f3676ea563fb298d16a3a7b29"
+run = "4248189758c811a96bb89901c5c9aac99ef5ccd77e6fed2889bc0dec6783a277"
+ticks = 47
 clockwork = "0.1.0"
-memory = "fe380874c2e176aebf75017aab3002f826c7a305563d57ff201090f8d3961a2d"
-identity = "8a9204c5d10ee6dcc71f3e9c228bf36e5f2c9c5be048d1c593e0f896500f48b9"
+memory = "d81afe99b892e232f30855ca91fb75984a156af7a55598be18bbd7634e56a638"
+identity = "bf47b16ecac60bebffa9ba713dd5da2b5f50b0e74a3be4e3e713218d30fb4227"
 
 [[edit]]
 tick = 2

@@ -1,18 +1,19 @@
-# From the mainload session's end (a caster: class 23h) with nine spells (an edit): the character sheet (F1), Next
+# From the mainload session's end (a caster: class 23h) with nine spells (an edit): the character sheet (F1, which
+# after a game loaded from the main menu writes the figure away first: its first page waits from about 81.6 s), Next
 # Page (264, 185); Spellbook (170, 194): the spells' list, the first selected; its left arrow (32, 132) three times
 # (the first shown 1, 2, then nothing: nine rows); a row (120, 68) selected; another (120, 79) right-clicked (selected,
 # no description in this list); the right arrow (306, 132), a row back; Spellbook again: the items; Exit (40, 194),
 # Done (30, 178).
 77000:{keydown f1}
 77300:{keyup f1}
-79500:{click 264 185}
-81500:{click 170 194}
-83500:{click 32 132}
-85500:{click 32 132}
+83000:{click 264 185}
+85500:{click 170 194}
 87500:{click 32 132}
-89500:{click 120 68}
-91500:{rclick 120 79}
-93500:{click 306 132}
-95500:{click 170 194}
-97500:{click 40 194}
-99500:{click 30 178}
+89500:{click 32 132}
+91500:{click 32 132}
+93500:{click 120 68}
+95500:{rclick 120 79}
+97500:{click 306 132}
+99500:{click 170 194}
+101500:{click 40 194}
+103500:{click 30 178}

@@ -846,9 +846,11 @@ impl Arena {
     }
 
     /// `+18217`'s drawing of `page` (DS:57E6) with its picture (`buyspell.img`, DS:5785, the guild's; `spellmkr.img`,
-    /// DS:5778, the Spellmaker's), the price (the cost doubled, `+1830C`) and the spell points shown.
+    /// DS:5778, the Spellmaker's; `charspel.img`, DS:5792, the sheet's spellbook's, with DS:1001 FFh, which also puts
+    /// the name a row down, at y 30h), the price (the cost doubled, `+1830C`) and the spell points shown.
     pub(crate) fn spell_page_draw(&mut self, page: &[u8], picture: u32, (price, points): (u16, u16)) {
         let byte = |at: usize| page.get(at).copied().unwrap_or(0);
+        let name_y = if picture == CHARSPEL { 0x30 } else { 0x2F };
         let program = rrc_runtime::original::program();
         let picture = crate::texts::name(program.bytes(DS + picture, 13));
         let level = u16::from(self.player.record.level) + 1;
@@ -857,7 +859,7 @@ impl Arena {
             (0x01AD..).map(|at| self.saved.engine_byte(at)).take_while(|&b| b != 0).take(0x40).collect();
         let mut texts = spell_effects(page);
         texts.extend([
-            (0x45, 0x2F, name),
+            (0x45, name_y, name),
             (0xF4, 0x30, crate::texts::nth_text(DS + 0x566F, usize::from(byte(0x26))).into_bytes()),
             (0xF0, 0x17, self.player.gold.to_string().into_bytes()),
             (0x2D, 0x17, player),
@@ -1523,7 +1525,9 @@ const DS: u32 = 0x3BA00;
 /// A spell's record's name (+34h) and cost (+32h); the book's bytes (the player's record's +367h, A0h: +407h on its
 /// next field, a body's gold).
 const SPELL_NAME: usize = 0x34;
-const SPELL_COST: usize = 0x32;
+pub(crate) const SPELL_COST: usize = 0x32;
+/// The sheet's spellbook's page's picture (DS:5792, `charspel.img`).
+pub(crate) const CHARSPEL: u32 = 0x5792;
 const BOOK: usize = 0xA0;
 /// The spell page's block (`+181E3`: 528h bytes, `+051E2`) in paragraphs with its header.
 const PAGE_BLOCK: u32 = 0x54;

@@ -148,6 +148,13 @@ when_changed = ["mouse"]
 provenance = "agent"
 evidence = "+1CB2A's spell page (its description drawn by +181E3) polls its buttons in its own loop (+1CB9F: the pointer, update_mouse, drawn, the buffer copied, taken off; a click at y B8h on: x 5-69h back to the list, 78h-BEh Buy, 11Dh-136h Exit), which no other wait covers: the recording counted no tick while it ran"
 
+[[sync]]
+name = "sheet_spell_wait"
+at = "ACD.EXE+16B74"
+when_changed = ["mouse"]
+provenance = "agent"
+evidence = "+16B11, a spell's page from the equipment page's other list (a spell clicked again, +1347C), polls its buttons in its own loop (+16B74: the pointer, update_mouse, drawn, the buffer copied, taken off; a button down: the name (45h-83h, 30h-39h), at y B8h on x to 3Ch next, 62h-A5h previous, CEh-103h delete, from 118h exit), which no other wait covers"
+
 [[input]]
 name = "timer_count"
 at = "ACD.EXE+3BB51"
@@ -337,6 +344,15 @@ registers = ["dx"]
 provenance = "agent"
 evidence = "load_level's +0E89E allocates 8000h bytes (+0533C), +0E8A1 keeps DX in level_map_segment; questagamdown keeps 73DFh, questagamout 6D5Eh (after questtablet's level-up read the map back first), a town's 6D5Eh"
 note = "the level's map's segment as load_level allocates it (quirk person_portrait_roll_in_map writes where it falls)"
+
+[[hook]]
+name = "spell_page_block"
+at = "ACD.EXE+18200"
+part = "DOS's allocator (int 21h AH=48h through +051E2): the segment it gives a spell's page's block, which the port doesn't model"
+registers = ["dx"]
+provenance = "agent"
+evidence = "spell_page (+181E3) allocates 528h bytes (+051E2) and keeps DX in DS:A890 at +18200, returned in AX: +16B11 (the sheet's spellbook) keeps it in DS:12BC (loot_kind's word) and frees it as the page is left or another drawn"
+note = "a spell's page's block's segment, which the sheet's spellbook leaves in DS:12BC"
 
 [[hook]]
 name = "map_read_back"

@@ -1,0 +1,29 @@
+# From the mainload session's end (a caster) with four spells (an edit: 3Dh, 3Eh, 0, 1): the character sheet (F1),
+# Next Page (264, 185); Spellbook (170, 194); the first row (120, 57) clicked: its page. Delete Spell at the game's
+# (230, 190) (460, 190): its question answered N; Delete again, Y: the first spell deleted (quirk
+# spell_delete_first_skips: the page shows the one two after it); Next Spell (40, 190): the last; Delete, Y: the last
+# deleted (quirk spell_delete_last_page_kept: its page stays); Delete, Y twice: the one before deleted under the
+# page's name, then the first, the book empty and the page left. Exit (40, 194), Done (30, 178).
+77000:{keydown f1}
+77300:{keyup f1}
+83000:{click 264 185}
+85500:{click 170 194}
+87500:{click 120 57}
+90000:{click 460 190}
+91500:{keydown n}
+91800:{keyup n}
+93500:{click 460 190}
+95000:{keydown y}
+95300:{keyup y}
+97500:{click 40 190}
+100000:{click 460 190}
+101500:{keydown y}
+101800:{keyup y}
+103500:{click 460 190}
+105000:{keydown y}
+105300:{keyup y}
+107000:{click 460 190}
+108500:{keydown y}
+108800:{keyup y}
+111000:{click 40 194}
+113000:{click 30 178}

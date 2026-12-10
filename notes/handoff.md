@@ -17,6 +17,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-10, latest of all**: a spell's page from the sheet's spellbook (`sheet.rs` `spell_page_opened`,
+  `spell_page_run`, `spell_deleted`, +1347C, +16B11): next, previous, exit and Delete Spell, in the guild's page
+  drawing (`charspel.img`, the name a row down); its loop is sync point `sheet_spell_wait` (+16B74) and its block's
+  segment, left in DS:12BC, comes from hook `spell_page_block` (+18200). Delete's two bugs registered and shown
+  (`spell_delete_first_skips`, `spell_delete_last_page_kept`), and a door's key message boxed by whatever DS:12BC was
+  left holding (`key_message_boxed_by_leftover`, its switch changing `cell` at tick 440). `sheetspells` retimed (its
+  clicks had come before a main-menu load's sheet was ready, so it never showed the list); `sheetspellpage` and
+  `sheetspelldelete` match whole, 340 in scope. The census at b6b5ace found only the known two items. Next in item
+  3: a spell renamed on its page (+17F39), an artifact's description (+19784), a potion's by the text engine
+  (+1963E), "Drop what?" (+13C65). The new sync point and hook make every recording stale: the next census
+  re-records all.
 - **2026-12-10, last**: Spellbook on the equipment page (`sheet.rs` `spellbook_clicked`, `spell_list`, +13CA5,
   +1369C): the spells' list, its arrows and rows, the switch back; a class that can't cast gets "You are not a
   spellcaster!" in a message box. The list's drawing (+13708) clears DS:1270/1272, so an entry selected and then

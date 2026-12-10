@@ -602,6 +602,14 @@ provenance = "agent"
 evidence = "rrc show ACD.EXE+071BC --asm: cmp al,0F0h at +071C8 sets [0ACB2h]; every other code is read as set 1 (code & 7Fh)"
 
 [[quirk]]
+name = "key_message_boxed_by_leftover"
+at = "ACD.EXE+24E09"
+what = "a key used at a door (+28C90: +24DD1 with AH 0) has its message boxed (message_box, waiting for a key or a click) rather than put on the status line for 1Eh passes whenever DS:12BC isn't 0, which only the loot's key (+248C5's +24658) sets for its own box: the door reads whatever was left there, a found key's number (never put back to 0), a tavern room's file read (1), the sheet's spell page's block's segment (+16B6C)"
+fix = "a door's key message on the status line, whatever DS:12BC holds"
+shown = "cell tick 440: status.text"
+provenance = "agent"
+
+[[quirk]]
 name = "key_overflow_marks_last"
 at = "ACD.EXE+071E9"
 what = "while the key queue has overflowed, a press marks the last code kept instead of its own"
@@ -945,6 +953,22 @@ fix = "the player's own show"
 shown = "cure tick 66: status.text"
 provenance = "agent"
 evidence = "the asm: +2D947; spellbook, h-20 compare"
+
+[[quirk]]
+name = "spell_delete_first_skips"
+at = "ACD.EXE+16C80"
+what = "Delete Spell on the sheet's page (+16C77) takes DS:1296 one down and sets it to 0 where the byte is then negative (jns: the first spell's, or one from 81h on), before +16CB6's Next takes it one up: deleting the first spell shows and selects the one two after it (index 1), the one after it skipped; from 81h on, index 1"
+fix = "DS:1296 one down with no floor, so Next shows the spell after the one deleted at its index"
+shown = "sheetspelldelete tick 28: resting.room"
+provenance = "agent"
+
+[[quirk]]
+name = "spell_delete_last_page_kept"
+at = "ACD.EXE+16CCD"
+what = "deleting the last spell on the sheet's page leaves DS:1296 at the new last, which +16CB6's Next takes for the end and goes round without drawing: the page still shows the spell deleted and DS:1280 still points at its record, so another Delete asks to delete it by its name and deletes the one selected (known_spells' at DS:1296) instead, clearing the shown record's name (+34h) where that one is a made spell's (bit 7)"
+fix = "the new last spell's page drawn (+16B26)"
+shown = "sheetspelldelete tick 36: resting.room"
+provenance = "agent"
 
 [[quirk]]
 name = "spell_drain_no_clamp"
