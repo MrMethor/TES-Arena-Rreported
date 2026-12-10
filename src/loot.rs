@@ -146,8 +146,9 @@ impl Arena {
             self.boxed_message_over_view(tick, text, look);
             return false;
         }
-        unported("the body's items' names in its list (ACD.EXE+24E5E: +18CC4, +24F14), the presentation's");
-        // +24E5E, +24F14: each present item's name (`+18CC4`) one after another from DS:1044, the list's rows.
+        // +24E41 to +24E6E: each present item copied to DS:13DA (`+07732`; the port keeps none of DS:13DA:
+        // notes/systems.md), its name made (`+18CC4`, `using::item_name`) and copied to the list's rows from
+        // DS:1044 (`+24F14`: `+09CA0` at DS:13ED's pointer, the rows' end, the presentation's): the list's texts.
         let texts = self
             .creatures
             .as_ref()

@@ -61,8 +61,8 @@ phase is `status-2026-12-09.md`'s. Of the 449, 208 are game paths no session too
 itself goes astray (140), the game's files damaged (55), transplants into a screen (22), waits read live (16) and the
 joystick (8), none of which a play from power-on meets in ordinary play. An item is taken by the work loop: the
 analysis, a session scripted from one in scope (a scenario's edits where a walk would be long), ported, the census per
-batch. The two open work items of the last census come first: `lootpotion`'s list names (+24E5E) and
-`questtharnsecond`'s frame from tick 4.
+batch. Of the census's two open items, `lootpotion`'s list names were a stale mark (2026-12-10); `questtharnsecond`'s
+frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jagar Tharn).
 
 **Every play meets these** (a new character's first hour):
 

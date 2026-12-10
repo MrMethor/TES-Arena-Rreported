@@ -1656,6 +1656,15 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   minute, and not at all when a level's screen came first. Session `questtharnsecond` (the same start and edits, the
   first enemy actor's 100h set at tick 2: `+25E2F` passes it, so the roll goes to record 1, while `+25E62` places
   the freed actor 0 with record 0's stale data) shows `boss_effects_first_enemy`'s switch at tick 3 (spells.timers).
+  Its frames differ from tick 4 (2026-12-10): the edit leaves actor 0 in use, so at the wake `enemies_in_use` is 1
+  and `+1A452` (the name, by the record SI `+1A4CD` left) and `+25CA0` (its pictures into the pages from 34h, `+01A5C`)
+  don't run; the boss is drawn (`+0C1A2`: page (+11h >> 1) + side) from what the pages held before the session, a
+  red-haired figure. Nothing in the original's memory at the transplant names it (DS:1044 holds the player's name;
+  `+01A5C` keeps only the name's `@` place, DS:A836, and the sides' fill offsets, DS:6270), so the port, with no
+  monster in use to take the kind from (`monster_kind`), draws by the record's race. From power-on the port keeps the
+  kind itself (`Level::creature_kind`). Ways left: a carried datum of the pages' head in EMS (context 1Ah, handle 1's
+  pages 68h on: `EMS#1+1A0000`, `78 00 78 00 78 00` there at tick 1) matched against the creatures' files, or the
+  session started from the port's own state at `questpalacedown`'s tick 100.
 - A pick's reach (`+2998C`, 230) and a body's touch (`+20042`, a cell) are measured from `moved_position` (DS:C3D0,
   C3D4), the view's place 14 units behind the player, not the player's position: a flat 225 ahead is out of reach.
 - The Temple of Agamanus (40370128.mif, three levels of 50 × 50, agtempl.inf; its `*CEILING 130 333`): the ways down

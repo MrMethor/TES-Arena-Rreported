@@ -17,6 +17,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-10**: the census of `643439d` (311 sessions, every recording taken again for `pilfered_cells`): each
+  clean in every mapped field. The plan the person asked for is written: `notes/status-2026-12-09.md` (a state per
+  roadmap phase) and `notes/roadmap.md`, "The rest, ranked" (the 449 `unported` places by kind, the 208 game paths
+  in 18 items, first fighting with a weapon, the player's death, the equipment list's buttons). `lootpotion`'s item
+  was a stale mark: `+24E5E` names each item by `+18CC4` (`using::item_name`) into the list's rows (`+24F14`,
+  DS:13ED's pointer), after copying it to DS:13DA, which the port keeps none of; the mark is gone and `lootpotion`
+  matches whole. Five unshown switches the pilfering sessions' runs executed were tried (`pilfercaught`:
+  `checks_read_record_0`, `citizen_release_clears_memory`, `collision_stale_registers`, `person_cuirass_word_overlaps`;
+  `free_cell_past_the_map` on all four): none changes what they do. `questtharnsecond`'s frame from tick 4 is a
+  transplant's (`notes/systems.md`, Jagar Tharn): left open. Next: the ranked items 1 to 3.
 - **2026-12-09, later** (each session compared whole, all matching): four switches shown, 307 sessions in scope, the
   register at 136. `auraharm` (from `questblackgateitem` by edits: a creature of an aura race beside the player)
   shows `aura_own_coordinates`; `riddlenolocks` (`questriddle` with `level_lock_count` 0) shows
