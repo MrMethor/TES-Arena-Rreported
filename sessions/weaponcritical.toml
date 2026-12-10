@@ -1,0 +1,43 @@
+description = "from dungeon's tick 440, a scenario: the shortsword worn, the player at level 40, swings at the rat ahead"
+inputs = "weaponcritical.inputs"
+seconds = 578.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "5311326214d1e8d9a668b7b60d814b9eeb39a50c2cfa46aef8512fa38db147a1"
+run = "67f571b7456dac5602abf26695a2303844e49e313a9545312f75cec06df786e6"
+ticks = 97
+clockwork = "0.1.0"
+memory = "cc79f2433d6021c6933886340a52e51817d9fad8faa419dfda99c05b6d6a91cc"
+identity = "5517c66c3d30621d3951dcd7d40f76a7d558157e2d015f6864b8780a0f8a31f3"
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the shortsword worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: its class under 0Bh)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABF5"
+type = "u16"
+note = "a scenario: the rat's health (actor 17's creature record 2's +59h, the creatures' segment 6B4Eh; 6, two blows killed it) 40, so more blows land"
+value = 40
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: level 40, so class C9h's critical strike (+2B262: chance class's times x level) comes"
+
+[edit.value]
+level = 40

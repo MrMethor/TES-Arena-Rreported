@@ -807,18 +807,19 @@ impl Creatures<'_> {
         }
     }
 
-    /// `+2AB39`, a person's blow: the multiplier (`+2B262`: 1 for a class without 40h), the damage (`+2AEB5`): its
-    /// worn weapon's range (`+18E50`: the first worn of category 1 among the items present; none, the fists'), and
-    /// with a weapon its race's bonus (`+1532D`: race 3 a quarter of its level; race 1 a third with a weapon of
-    /// 3276:6CC0's three kinds, race 5 a third without one), its damage bonus (+39h), times the multiplier; class 0Eh's
-    /// more (`+2AF35`, not ported); its weapon worn by the blow (`+2AB8C`).
+    /// `+2AB39`, a person's blow: the multiplier (`+2B262`, `attack::multiplier_of`: DS the creatures' segment, so no
+    /// message), the damage (`+2AEB5`): its worn weapon's range (`+18E50`: the first worn of category 1 among the items
+    /// present; none, the fists'), and with a weapon its race's bonus (`+1532D`, `attack::race_bonus`), its damage bonus
+    /// (+39h), times the multiplier; class 0Eh's more (`+2AF35`, not ported: its reads go to the creatures' segment);
+    /// its weapon worn by the blow (`+2AB8C`).
     fn person_blow(&mut self, c: usize) -> u16 {
         let r = &self.creatures[c];
-        if r.class & 0x40 != 0 {
-            unported("a person's critical blow (ACD.EXE+2B276)");
-        }
         let present = r.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
         let weapon = r.items.iter().take(present).position(|i| i.flags & 0x80 != 0 && crate::items::category(i) == 1);
+        let special = weapon.is_some_and(|w| crate::attack::special_kind(r.items[w].kind));
+        let (class, level) = (r.class, r.level);
+        let (multiplier, _) = crate::attack::multiplier_of(class, level, special, self.random);
+        let r = &self.creatures[c];
         let (low, high) = match weapon {
             Some(w) => (u16::from(r.items[w].low), u16::from(r.items[w].high)),
             None => {
@@ -827,14 +828,12 @@ impl Creatures<'_> {
             }
         };
         let roll = self.random.range(low, high);
-        let (flags, race, level, damage_bonus, class) = {
+        let (flags, race, damage_bonus) = {
             let r = &self.creatures[c];
-            (r.flags, r.race, u16::from(r.level), r.damage_bonus, r.class)
+            (r.flags, r.race, r.damage_bonus)
         };
         let mut damage = roll;
-        if let Some(w) = weapon {
-            let kinds = rrc_runtime::original::program().bytes(0x32760 + 0x6CC0, 3);
-            let special = kinds.contains(&self.creatures[c].items[w].kind);
+        if weapon.is_some() {
             // +15342: the flag "not of the three" kept in DS:12B8 with DS the creatures' segment: record 4's 25th
             // item's price's low word (quirk `person_race_flag_in_record`; fixed, the data segment's word).
             if flags & 0x1000 == 0 && race != 3 && rrc_runtime::keeps("person_race_flag_in_record") {
@@ -843,18 +842,13 @@ impl Creatures<'_> {
                     item.price = item.price & 0xFFFF_0000 | flag;
                 }
             }
-            let bonus = match race {
-                _ if flags & 0x1000 != 0 => 0,
-                3 => level / 4,
-                1 if special => level / 3,
-                5 if !special => level / 3,
-                _ => 0,
-            };
-            damage = damage.wrapping_add(bonus);
+            damage = damage.wrapping_add(crate::attack::race_bonus(&self.creatures[c], special));
         }
-        damage = damage.wrapping_add(damage_bonus as u16);
-        if self.player.flags & 0x20 == 0 && class == 0x0E {
-            unported("class 0Eh's blow (ACD.EXE+2AF35)");
+        damage = damage.wrapping_add(damage_bonus as u16).wrapping_mul(multiplier);
+        if self.player.flags & 0x20 == 0 && self.creatures[c].class == 0x0E {
+            // +2AF3C with DS the creatures' segment: DS:1402 read there (record 4's spell list), the word at it +40Dh
+            // and the seven races at DS:8298 too.
+            unported("a person's class 0Eh blow (ACD.EXE+2AF35, DS the creatures' segment)");
         }
         if let Some(w) = weapon {
             self.creature_item_worn(c, w, damage);

@@ -12482,3 +12482,204 @@
 {"t":1796866907,"cmd":"peek","args":["questtharnsecond","--tick","1","ACD.EXE+3CA44","--len","48"],"ok":true}
 {"t":1796867009,"cmd":"show","args":["ACD.EXE+05C8A","--asm"],"ok":true}
 {"t":1796867022,"cmd":"peek","args":["questtharnsecond","--tick","1","EMS#1+1A0000","--len","96","ACD.EXE+41C70","--len","10"],"ok":true}
+{"t":1796867069,"cmd":"show","args":["ACD.EXE+2AEB5","--asm"],"ok":true}
+{"t":1796867095,"cmd":"show","args":["ACD.EXE+2AB8C","--asm"],"ok":true}
+{"t":1796867097,"cmd":"show","args":["ACD.EXE+2AB8C","--asm"],"ok":true}
+{"t":1796867116,"cmd":"show","args":["ACD.EXE+1532D","--asm"],"ok":true}
+{"t":1796867116,"cmd":"show","args":["ACD.EXE+2AA10","--asm"],"ok":true}
+{"t":1796867123,"cmd":"show","args":["ACD.EXE+2B262","--asm"],"ok":true}
+{"t":1796867123,"cmd":"show","args":["ACD.EXE+1921E","--asm"],"ok":true}
+{"t":1796867146,"cmd":"show","args":["ACD.EXE+2AF35","--asm"],"ok":true}
+{"t":1796867152,"cmd":"show","args":["ACD.EXE+2AF54","--asm"],"ok":true}
+{"t":1796867163,"cmd":"show","args":["ACD.EXE+2AF66","--asm"],"ok":true}
+{"t":1796867163,"cmd":"peek","args":["cell","--tick","1","ACD.EXE+43C98","--len","7"],"ok":true}
+{"t":1796867268,"cmd":"show","args":["ACD.EXE+2AB39","--asm"],"ok":true}
+{"t":1796867276,"cmd":"show","args":["ACD.EXE+18D89","--asm"],"ok":true}
+{"t":1796867276,"cmd":"show","args":["ACD.EXE+18E50","--asm"],"ok":true}
+{"t":1796867374,"cmd":"quirk","args":["class_blow_race_from_damage","--at","ACD.EXE+2AF59","--what","Class 0Eh's blow (+2AF35) adds the attacker's level + 1 against a monster unless it is of DS:8298's seven races; +2AF54 tests the seven against AL, the damage's low byte, not the defender's race: the bonus is skipped when the damage's low byte is 7, 0Ah, 0Ch, 0Dh, 0Fh, 16h or 17h, whatever the monster","--fix","the defender's race (+4 of the record at DS:1402) tested against the seven","--evidence","rrc show ACD.EXE+2AF35 --asm: +2AF49 calls +2AF54 with AL the damage (+2AEF8's mul), and +2AF59 compares [bx+8298h] with AL","--by","agent"],"ok":true}
+{"t":1796867374,"cmd":"quirk","args":["class_blow_byte_add","--at","ACD.EXE+2AF4E","--what","Class 0Eh's blow (+2AF35) adds the attacker's level + 1 to AL alone (add al,[si+6]; inc al): a damage whose low byte with them passes FFh loses the carry, 256 less","--fix","the level + 1 added to the whole damage word","--evidence","rrc show ACD.EXE+2AF35 --asm: +2AF4E add al,[si+6], +2AF51 inc al, AH left","--by","agent"],"ok":true}
+{"t":1796867392,"cmd":"peek","args":["repair","--tick","1","ACD.EXE+3BC12","--len","38"],"ok":true}
+{"t":1796867394,"cmd":"peek","args":["dungeon","--tick","441","ACD.EXE+3BC12","--len","57"],"ok":true}
+{"t":1796867406,"cmd":"peek","args":["repair","--tick","1","weapon_type","weapon_kind","weapon_frame","player_record.items[0].flags"],"ok":false}
+{"t":1796867407,"cmd":"peek","args":["dungeon","--tick","441","weapon_type","weapon_kind","weapon_frame"],"ok":true}
+{"t":1796867410,"cmd":"peek","args":["repair","--tick","1","weapon_type","weapon_kind","player_record.items[0].flags"],"ok":false}
+{"t":1796867412,"cmd":"peek","args":["dungeon","--tick","441","weapon_type","weapon_kind","weapon_frame"],"ok":true}
+{"t":1796867414,"cmd":"peek","args":["repair","--tick","1","weapon_type","weapon_kind"],"ok":true}
+{"t":1796867500,"cmd":"session","args":["add","weapon","--seconds","578","--from","dungeon","--tick","441","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/weapon.inputs","--description","from dungeon's tick 440, a scenario: the shortsword worn, swings at the rat ahead"],"ok":true}
+{"t":1796867502,"cmd":"session","args":["edit","weapon","2","player_record.items[0].flags","196","--note","a scenario: the shortsword worn"],"ok":true}
+{"t":1796867502,"cmd":"session","args":["edit","weapon","2","weapon_type","1","--note","a scenario: the worn weapon's type (+06F5E: a class under 0Bh)"],"ok":true}
+{"t":1796867524,"cmd":"record","args":["weapon"],"ok":true}
+{"t":1796867576,"cmd":"compare","args":["weapon","--transplant","1"],"ok":true,"session":"weapon","end":"match"}
+{"t":1796867580,"cmd":"peek","args":["--help"],"ok":false}
+{"t":1796867580,"cmd":"peek","args":["weapon","2","ACD.EXE+3BC12","--len","19"],"ok":false}
+{"t":1796867580,"cmd":"peek","args":["weapon","98","ACD.EXE+3BC12","--len","19"],"ok":false}
+{"t":1796867582,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3BC12","--len","19"],"ok":true}
+{"t":1796867584,"cmd":"peek","args":["weapon","--tick","98","ACD.EXE+3BC12","--len","19"],"ok":true}
+{"t":1796867584,"cmd":"peek","args":["weapon","--tick","98","status_line"],"ok":false}
+{"t":1796867592,"cmd":"watch","ok":false}
+{"t":1796867595,"cmd":"frame","args":["weapon","--tick","10","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/weapon-10.png"],"ok":true}
+{"t":1796867595,"cmd":"frame","args":["weapon","--tick","30","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/weapon-30.png"],"ok":true}
+{"t":1796867595,"cmd":"frame","args":["weapon","--tick","60","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/weapon-60.png"],"ok":true}
+{"t":1796867595,"cmd":"frame","args":["weapon","--tick","95","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/weapon-95.png"],"ok":true}
+{"t":1796867602,"cmd":"peek","args":["weapon","--tick","2","weapon_type","weapon_kind","weapon_frame"],"ok":true}
+{"t":1796867602,"cmd":"peek","args":["weapon","--tick","5","weapon_type","weapon_kind","weapon_frame"],"ok":true}
+{"t":1796867602,"cmd":"peek","args":["weapon","--tick","8","weapon_type","weapon_kind","weapon_frame"],"ok":true}
+{"t":1796867603,"cmd":"peek","args":["weapon","--tick","12","weapon_type","weapon_kind","weapon_frame"],"ok":true}
+{"t":1796867603,"cmd":"peek","args":["weapon","--tick","20","weapon_type","weapon_kind","weapon_frame"],"ok":true}
+{"t":1796867605,"cmd":"peek","args":["weapon","--tick","40","weapon_type","weapon_kind","weapon_frame"],"ok":true}
+{"t":1796867616,"cmd":"peek","args":["weapon","--tick","2","player_flags"],"ok":true}
+{"t":1796867617,"cmd":"peek","args":["weapon","--tick","4","player_flags"],"ok":true}
+{"t":1796867617,"cmd":"peek","args":["weapon","--tick","6","player_flags"],"ok":true}
+{"t":1796867618,"cmd":"peek","args":["weapon","--tick","40","player_flags"],"ok":true}
+{"t":1796867620,"cmd":"peek","args":["weapon","--tick","2","input_flags"],"ok":true}
+{"t":1796867620,"cmd":"peek","args":["weapon","--tick","4","input_flags"],"ok":true}
+{"t":1796867621,"cmd":"peek","args":["weapon","--tick","6","input_flags"],"ok":true}
+{"t":1796867622,"cmd":"peek","args":["weapon","--tick","40","input_flags"],"ok":true}
+{"t":1796867629,"cmd":"peek","args":["weapon","--tick","2","player_position","actors[0]","actors[1]","actors[2]"],"ok":false}
+{"t":1796867631,"cmd":"peek","args":["weapon","--tick","2","player_position","actors"],"ok":true}
+{"t":1796867634,"cmd":"peek","args":["weapon","--tick","2","actors","--all"],"ok":true}
+{"t":1796867637,"cmd":"peek","args":["weapon","--tick","2","actors","--all"],"ok":true}
+{"t":1796867649,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3C657","--len","28"],"ok":true}
+{"t":1796867649,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3C673","--len","28"],"ok":true}
+{"t":1796867649,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3C68F","--len","28"],"ok":true}
+{"t":1796867665,"cmd":"record","args":["weapon"],"ok":true}
+{"t":1796867665,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867665,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3C68F","--len","28"],"ok":true}
+{"t":1796867665,"cmd":"peek","args":["weapon","--tick","20","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867666,"cmd":"peek","args":["weapon","--tick","20","ACD.EXE+3C68F","--len","28"],"ok":true}
+{"t":1796867667,"cmd":"peek","args":["weapon","--tick","40","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867669,"cmd":"peek","args":["weapon","--tick","40","ACD.EXE+3C68F","--len","28"],"ok":true}
+{"t":1796867671,"cmd":"peek","args":["weapon","--tick","60","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867674,"cmd":"peek","args":["weapon","--tick","60","ACD.EXE+3C68F","--len","28"],"ok":true}
+{"t":1796867676,"cmd":"peek","args":["weapon","--tick","98","ACD.EXE+3BC18","--len","2"],"ok":false}
+{"t":1796867678,"cmd":"peek","args":["weapon","--tick","98","ACD.EXE+3C68F","--len","28"],"ok":false}
+{"t":1796867692,"cmd":"compare","args":["weapon","--transplant","1"],"ok":true,"session":"weapon","end":"match"}
+{"t":1796867704,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867705,"cmd":"peek","args":["weapon","--tick","30","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867706,"cmd":"peek","args":["weapon","--tick","40","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867713,"cmd":"session","args":["edit","weapon","2","ACD.EXE+6ABF5","40","--type","u16","--note","a scenario: the rat's health (actor 17's creature record 2's +59h, the creatures' segment 6B4Eh; 6, two blows killed it) 40, so more blows land"],"ok":true}
+{"t":1796867722,"cmd":"record","args":["weapon"],"ok":true}
+{"t":1796867722,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867722,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867722,"cmd":"peek","args":["weapon","--tick","20","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867723,"cmd":"peek","args":["weapon","--tick","20","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867724,"cmd":"peek","args":["weapon","--tick","40","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867725,"cmd":"peek","args":["weapon","--tick","40","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867728,"cmd":"peek","args":["weapon","--tick","60","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867731,"cmd":"peek","args":["weapon","--tick","60","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867732,"cmd":"peek","args":["weapon","--tick","80","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867733,"cmd":"peek","args":["weapon","--tick","80","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867735,"cmd":"peek","args":["weapon","--tick","97","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867737,"cmd":"peek","args":["weapon","--tick","97","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867755,"cmd":"compare","args":["weapon","--transplant","1"],"ok":true,"session":"weapon","end":"match"}
+{"t":1796867793,"cmd":"compare","args":["questtharn","--transplant","1"],"ok":true,"session":"questtharn","end":"match"}
+{"t":1796867818,"cmd":"compare","args":["palaceslay","--transplant","1"],"ok":true,"session":"palaceslay","end":"match"}
+{"t":1796867825,"cmd":"compare","args":["pilfercaught","--transplant","1"],"ok":true,"session":"pilfercaught","end":"match"}
+{"t":1796867849,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+6ABA0","--len","3"],"ok":true}
+{"t":1796867849,"cmd":"peek","args":["weapon","--tick","2","player_record","--all"],"ok":true}
+{"t":1796867849,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3BA00","--len","1"],"ok":true}
+{"t":1796867850,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+43C98","--len","7"],"ok":true}
+{"t":1796867853,"cmd":"peek","args":["weapon","--tick","2","player_record.race","player_record.class","player_record.level","player_record.damage_bonus"],"ok":false}
+{"t":1796867856,"cmd":"peek","args":["weapon","--tick","2","ACD.EXE+3BBA8","--len","3"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["add","weaponclass","--seconds","578","--from","dungeon","--tick","441","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/weaponclass.inputs","--description","from dungeon's tick 440, a scenario: the shortsword worn, a player of class 0Eh at level 250, swings at the rat ahead"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["edit","weaponclass","2","player_record.items[0].flags","196","--note","a scenario: the shortsword worn"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["edit","weaponclass","2","weapon_type","1","--note","a scenario: the worn weapon's type (+18C5A: its class under 0Bh)"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["edit","weaponclass","2","ACD.EXE+6ABF5","40","--type","u16","--note","a scenario: the rat's health (actor 17's creature record 2's +59h, the creatures' segment 6B4Eh; 6, two blows killed it) 40, so more blows land"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["edit","weaponclass","2","player_record","{\"class\": 14, \"level\": 250}","--note","a scenario: class 0Eh (+2AF35: the level + 1 more against a monster not of DS:8298's seven), level 250 so the byte add wraps"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["add","weaponcritical","--seconds","578","--from","dungeon","--tick","441","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/weaponcritical.inputs","--description","from dungeon's tick 440, a scenario: the shortsword worn, the player at level 40, swings at the rat ahead"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["edit","weaponcritical","2","player_record.items[0].flags","196","--note","a scenario: the shortsword worn"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["edit","weaponcritical","2","weapon_type","1","--note","a scenario: the worn weapon's type (+18C5A: its class under 0Bh)"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["edit","weaponcritical","2","ACD.EXE+6ABF5","40","--type","u16","--note","a scenario: the rat's health (actor 17's creature record 2's +59h, the creatures' segment 6B4Eh; 6, two blows killed it) 40, so more blows land"],"ok":true}
+{"t":1796867867,"cmd":"session","args":["edit","weaponcritical","2","player_record","{\"level\": 40}","--note","a scenario: level 40, so class C9h's critical strike (+2B262: chance class's times x level) comes"],"ok":true}
+{"t":1796867878,"cmd":"record","args":["weaponclass"],"ok":true}
+{"t":1796867878,"cmd":"peek","args":["weaponclass","--tick","2","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867878,"cmd":"peek","args":["weaponclass","--tick","2","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867879,"cmd":"peek","args":["weaponclass","--tick","40","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867881,"cmd":"peek","args":["weaponclass","--tick","40","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867881,"cmd":"peek","args":["weaponclass","--tick","70","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867882,"cmd":"peek","args":["weaponclass","--tick","70","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867884,"cmd":"peek","args":["weaponclass","--tick","97","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867886,"cmd":"peek","args":["weaponclass","--tick","97","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867894,"cmd":"record","args":["weaponcritical"],"ok":true}
+{"t":1796867894,"cmd":"peek","args":["weaponcritical","--tick","2","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867894,"cmd":"peek","args":["weaponcritical","--tick","2","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867896,"cmd":"peek","args":["weaponcritical","--tick","40","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867897,"cmd":"peek","args":["weaponcritical","--tick","40","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867898,"cmd":"peek","args":["weaponcritical","--tick","70","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867898,"cmd":"peek","args":["weaponcritical","--tick","70","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867900,"cmd":"peek","args":["weaponcritical","--tick","97","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867902,"cmd":"peek","args":["weaponcritical","--tick","97","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867912,"cmd":"session","args":["edit","weaponclass","2","ACD.EXE+6ABF5","3000","--type","u16","--note","a scenario: the rat's health (actor 17's creature record 2's +59h, the creatures' segment 6B4Eh; 6) 3000, so it lives through the level's blows"],"ok":true}
+{"t":1796867919,"cmd":"record","args":["weaponclass"],"ok":true}
+{"t":1796867919,"cmd":"peek","args":["weaponclass","--tick","2","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867919,"cmd":"peek","args":["weaponclass","--tick","2","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867920,"cmd":"peek","args":["weaponclass","--tick","20","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867920,"cmd":"peek","args":["weaponclass","--tick","20","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867921,"cmd":"peek","args":["weaponclass","--tick","30","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867922,"cmd":"peek","args":["weaponclass","--tick","30","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867923,"cmd":"peek","args":["weaponclass","--tick","40","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867925,"cmd":"peek","args":["weaponclass","--tick","40","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867927,"cmd":"peek","args":["weaponclass","--tick","50","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867929,"cmd":"peek","args":["weaponclass","--tick","50","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867931,"cmd":"peek","args":["weaponclass","--tick","60","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867934,"cmd":"peek","args":["weaponclass","--tick","60","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867934,"cmd":"peek","args":["weaponclass","--tick","70","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867935,"cmd":"peek","args":["weaponclass","--tick","70","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867936,"cmd":"peek","args":["weaponclass","--tick","80","ACD.EXE+3BC18","--len","2"],"ok":true}
+{"t":1796867937,"cmd":"peek","args":["weaponclass","--tick","80","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796867939,"cmd":"peek","args":["weaponclass","--tick","97","ACD.EXE+3BC18","--len","2"],"ok":false}
+{"t":1796867940,"cmd":"peek","args":["weaponclass","--tick","97","ACD.EXE+6ABF5","--len","2"],"ok":false}
+{"t":1796867966,"cmd":"compare","args":["weaponclass","--transplant","1"],"ok":false,"session":"weaponclass","end":"tick 39: creatures[2].hp","sourced":3}
+{"t":1796867986,"cmd":"compare","args":["weaponcritical","--transplant","1"],"ok":true,"session":"weaponcritical","end":"match"}
+{"t":1796867990,"cmd":"show","args":["ACD.EXE+2AF35","--asm"],"ok":true}
+{"t":1796867993,"cmd":"show","args":["ACD.EXE+2AF54","--asm"],"ok":true}
+{"t":1796867993,"cmd":"show","args":["ACD.EXE+2AEB5","--asm"],"ok":true}
+{"t":1796868004,"cmd":"watch","args":["weaponclass","ACD.EXE+3CE02","--tick","39","--ticks","1","--reads"],"ok":true}
+{"t":1796868014,"cmd":"watch","args":["weaponclass","ACD.EXE+3C649","--len","2","--tick","39","--ticks","1","--reads"],"ok":true}
+{"t":1796868016,"cmd":"watch","args":["weaponclass","ACD.EXE+6AFAD","--len","2","--tick","39","--ticks","1","--reads"],"ok":true}
+{"t":1796868036,"cmd":"peek","args":["weaponclass","--tick","39","ACD.EXE+3BE0D","--len","2"],"ok":true}
+{"t":1796868037,"cmd":"peek","args":["weaponclass","--tick","39","ACD.EXE+3C22B","--len","2"],"ok":true}
+{"t":1796868039,"cmd":"peek","args":["weaponclass","--tick","39","ACD.EXE+3C649","--len","2"],"ok":true}
+{"t":1796868040,"cmd":"peek","args":["weaponclass","--tick","39","ACD.EXE+3CA67","--len","2"],"ok":true}
+{"t":1796868042,"cmd":"peek","args":["weaponclass","--tick","39","ACD.EXE+3CE85","--len","2"],"ok":true}
+{"t":1796868043,"cmd":"peek","args":["weaponclass","--tick","39","ACD.EXE+3D2A3","--len","2"],"ok":true}
+{"t":1796868045,"cmd":"peek","args":["weaponclass","--tick","39","ACD.EXE+3D6C1","--len","2"],"ok":true}
+{"t":1796868046,"cmd":"peek","args":["weaponclass","--tick","39","ACD.EXE+3DADF","--len","2"],"ok":true}
+{"t":1796868052,"cmd":"show","args":["ACD.EXE+3CA67"],"ok":true}
+{"t":1796868052,"cmd":"show","args":["ACD.EXE+3CE85"],"ok":true}
+{"t":1796868053,"cmd":"show","args":["ACD.EXE+3D2A3"],"ok":true}
+{"t":1796868053,"cmd":"show","args":["ACD.EXE+3D6C1"],"ok":true}
+{"t":1796868053,"cmd":"show","args":["ACD.EXE+3DADF"],"ok":true}
+{"t":1796868055,"cmd":"show","ok":false}
+{"t":1796868055,"cmd":"show","args":["ACD.EXE+3CA60","--bytes","16"],"ok":true}
+{"t":1796868055,"cmd":"show","args":["ACD.EXE+3CE80","--bytes","16"],"ok":true}
+{"t":1796868055,"cmd":"show","args":["ACD.EXE+3D2A0","--bytes","16"],"ok":true}
+{"t":1796868056,"cmd":"show","args":["ACD.EXE+3D6C0","--bytes","16"],"ok":true}
+{"t":1796868056,"cmd":"show","args":["ACD.EXE+3DAD8","--bytes","16"],"ok":true}
+{"t":1796868133,"cmd":"show","args":["ACD.EXE+3D680","--texts","8"],"ok":true}
+{"t":1796868133,"cmd":"show","args":["ACD.EXE+3DAC0","--bytes","48"],"ok":true}
+{"t":1796868229,"cmd":"quirk","args":["class_blow_flags_misread","--at","ACD.EXE+2AF40","--what","Class 0Eh's blow tests whether the defender is a monster (its flags' 1000h) at its record's offset in the creatures' segment (DS:1402) + 40Dh read through DS, the data segment: the word there, by the record (0: the player record's items[26]; 1: status_records[459]; 2: actors[14]'s look and flags; 6 and 7: the program's own texts and prices), not the defender's flags. Against the rat of record 2, a monster, it adds the level + 1 without testing the seven races.","--fix","the defender record's own flags"],"ok":true}
+{"t":1796868285,"cmd":"compare","args":["weaponclass","--transplant","1"],"ok":true,"session":"weaponclass","end":"match"}
+{"t":1796868305,"cmd":"compare","args":["weaponclass","--transplant","1","--fix","class_blow_flags_misread"],"ok":false,"sourced":3}
+{"t":1796868349,"cmd":"compare","args":["weaponclass","--transplant","1","--fix","class_blow_byte_add"],"ok":false,"sourced":3}
+{"t":1796868391,"cmd":"compare","args":["weaponclass","--transplant","1","--fix","class_blow_race_from_damage"],"ok":true}
+{"t":1796868400,"cmd":"peek","args":["weaponclass","--tick","2","ACD.EXE+3C63B","--len","28"],"ok":true}
+{"t":1796868413,"cmd":"session","args":["add","weaponclassraces","--seconds","578","--from","dungeon","--tick","441","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/weaponclassraces.inputs","--description","from dungeon's tick 440, a scenario: weaponclass's, actors[14]'s flags 4010h so class 0Eh's misread takes the rat for a monster"],"ok":true}
+{"t":1796868413,"cmd":"session","args":["edit","weaponclassraces","2","player_record.items[0].flags","196","--note","a scenario: the shortsword worn"],"ok":true}
+{"t":1796868413,"cmd":"session","args":["edit","weaponclassraces","2","weapon_type","1","--note","a scenario: the worn weapon's type (+18C5A: its class under 0Bh)"],"ok":true}
+{"t":1796868413,"cmd":"session","args":["edit","weaponclassraces","2","ACD.EXE+6ABF5","3000","--type","u16","--note","a scenario: the rat's health (actor 17's creature record 2's +59h, the creatures' segment 6B4Eh; 6) 3000, so it lives through the level's blows"],"ok":true}
+{"t":1796868413,"cmd":"session","args":["edit","weaponclassraces","2","player_record","{\"class\": 14, \"level\": 250}","--note","a scenario: class 0Eh (+2AF35: the level + 1 more against a monster not of DS:8298's seven), level 250 so the byte add wraps"],"ok":true}
+{"t":1796868413,"cmd":"session","args":["edit","weaponclassraces","2","actors[14].flags","16400","--note","a scenario: the unused actor 14's flags 4010h: class 0Eh's blow reads its flags' low byte for record 2's (+2AF40, quirk class_blow_flags_misread), so the rat is a monster and the seven races are tested"],"ok":true}
+{"t":1796868420,"cmd":"record","args":["weaponclassraces"],"ok":true}
+{"t":1796868420,"cmd":"peek","args":["weaponclassraces","--tick","2","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796868421,"cmd":"peek","args":["weaponclassraces","--tick","27","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796868422,"cmd":"peek","args":["weaponclassraces","--tick","39","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796868424,"cmd":"peek","args":["weaponclassraces","--tick","60","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796868425,"cmd":"peek","args":["weaponclassraces","--tick","80","ACD.EXE+6ABF5","--len","2"],"ok":true}
+{"t":1796868451,"cmd":"compare","args":["weaponclassraces","--transplant","1"],"ok":true,"session":"weaponclassraces","end":"match"}
+{"t":1796868473,"cmd":"compare","args":["weaponclassraces","--transplant","1","--fix","class_blow_race_from_damage"],"ok":false,"sourced":3}
+{"t":1796868485,"cmd":"watch","args":["weaponcritical","ACD.EXE+3C01A","--len","2","--tick","2","--ticks","96"],"ok":true}
+{"t":1796868553,"cmd":"suspects","args":["weapon"],"ok":true}
+{"t":1796868566,"cmd":"suspects","args":["weaponclass"],"ok":true}
+{"t":1796868579,"cmd":"suspects","args":["weaponclassraces"],"ok":true}
+{"t":1796868592,"cmd":"suspects","args":["weaponcritical"],"ok":true}

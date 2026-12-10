@@ -27,6 +27,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `checks_read_record_0`, `citizen_release_clears_memory`, `collision_stale_registers`, `person_cuirass_word_overlaps`;
   `free_cell_past_the_map` on all four): none changes what they do. `questtharnsecond`'s frame from tick 4 is a
   transplant's (`notes/systems.md`, Jagar Tharn): left open. Next: the ranked items 1 to 3.
+  Then ranked item 1, fighting with a weapon: the player's damage (`+2AEB5`: the weapon's range, the race's bonus, the
+  multiplier and its critical blow, gauntlets), the weapon's wear and its breaking, class 0Eh's blow, and a person's
+  multiplier (`notes/systems.md`, the player's damage). Three bugs of the original registered and each shown:
+  `class_blow_byte_add`, `class_blow_race_from_damage`, `class_blow_flags_misread` (the monster flag read through
+  the data segment). Four sessions from `dungeon`'s tick 441 (`weapon`, `weaponcritical`, `weaponclass`,
+  `weaponclassraces`), 315 in scope, each matching whole; `questtharn`, `palaceslay` and `pilfercaught` still match.
+  Left of item 1 (`notes/roadmap.md`): the rings, a weapon broken, gauntlets and classes 4Dh and CBh by a session, a
+  person of class 0Eh's blow.
 - **2026-12-09, later** (each session compared whole, all matching): four switches shown, 307 sessions in scope, the
   register at 136. `auraharm` (from `questblackgateitem` by edits: a creature of an aura race beside the player)
   shows `aura_own_coordinates`; `riddlenolocks` (`questriddle` with `level_lock_count` 0) shows

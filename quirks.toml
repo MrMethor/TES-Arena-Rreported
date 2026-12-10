@@ -122,6 +122,32 @@ fix = "release only an actor whose data is a creature record's start"
 provenance = "agent"
 
 [[quirk]]
+name = "class_blow_byte_add"
+at = "ACD.EXE+2AF4E"
+what = "Class 0Eh's blow (+2AF35) adds the attacker's level + 1 to AL alone (add al,[si+6]; inc al): a damage whose low byte with them passes FFh loses the carry, 256 less"
+fix = "the level + 1 added to the whole damage word"
+shown = "weaponclass tick 27: creatures[2].hp"
+provenance = "agent"
+evidence = "rrc show ACD.EXE+2AF35 --asm: +2AF4E add al,[si+6], +2AF51 inc al, AH left"
+
+[[quirk]]
+name = "class_blow_flags_misread"
+at = "ACD.EXE+2AF40"
+what = "Class 0Eh's blow tests whether the defender is a monster (its flags' 1000h) at its record's offset in the creatures' segment (DS:1402) + 40Dh read through DS, the data segment: the word there, by the record (0: the player record's items[26]; 1: status_records[459]; 2: actors[14]'s look and flags; 6 and 7: the program's own texts and prices), not the defender's flags. Against the rat of record 2, a monster, it adds the level + 1 without testing the seven races."
+fix = "the defender record's own flags"
+shown = "weaponclass tick 39: creatures[2].hp"
+provenance = "agent"
+
+[[quirk]]
+name = "class_blow_race_from_damage"
+at = "ACD.EXE+2AF59"
+what = "Class 0Eh's blow (+2AF35) adds the attacker's level + 1 against a monster unless it is of DS:8298's seven races; +2AF54 tests the seven against AL, the damage's low byte, not the defender's race: the bonus is skipped when the damage's low byte is 7, 0Ah, 0Ch, 0Dh, 0Fh, 16h or 17h, whatever the monster"
+fix = "the defender's race (+4 of the record at DS:1402) tested against the seven"
+shown = "weaponclassraces tick 39: creatures[2].hp"
+provenance = "agent"
+evidence = "rrc show ACD.EXE+2AF35 --asm: +2AF49 calls +2AF54 with AL the damage (+2AEF8's mul), and +2AF59 compares [bx+8298h] with AL"
+
+[[quirk]]
 name = "collision_stale_registers"
 at = "ACD.EXE+0F478"
 what = "test_position checks the creatures with AX and BX as the test before left them: only the first candidate is really checked"

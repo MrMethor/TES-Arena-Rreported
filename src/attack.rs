@@ -73,6 +73,9 @@ pub struct Attack<'a> {
     pub status_line: &'a mut crate::Status,
     /// A capture job's person beaten (its creature record), for `Arena::person_captured` after the blow.
     pub capture: &'a mut Option<usize>,
+    /// The player's weapon broken by the blow (`+2AB8C`'s `item_breaks`, `+2AC2B`), its slot: no longer worn here,
+    /// its message and the weapon's type again for `Arena::item_breaks` after the swing.
+    pub broken: &'a mut Option<usize>,
 }
 
 impl Attack<'_> {
@@ -148,8 +151,14 @@ impl Attack<'_> {
         };
         self.blood(actor, effect);
         let multiplier = self.multiplier();
-        let mut damage = self.damage(multiplier);
-        // ACD.EXE+2AD35: halved against record 0 if a monster of race 7, for weapon types 1, 5 and 6.
+        let mut damage = self.damage(multiplier, defender);
+        // ACD.EXE+2AD35: halved against record 0 if a monster of race 7, for weapon types 1, 5 and 6: the type as a
+        // weapon broken in the blow left it (`+2AC2B`'s `+18C56`).
+        if self.broken.is_some()
+            && let Some(r#type) = crate::items::weapon_type_of(&self.player.items)
+        {
+            self.weapon_type = r#type;
+        }
         let first = &self.creatures[checked];
         if first.flags & 0x1000 != 0 && first.race == 7 && [1, 5, 6].contains(&self.weapon_type) {
             damage >>= 1;
@@ -193,76 +202,125 @@ impl Attack<'_> {
         *self.attack_cooldown = 20;
     }
 
-    /// ACD.EXE+2B262: the damage's multiplier: 3 for a critical blow, which classes with bit 0x40 roll for.
+    /// ACD.EXE+2B262: the damage's multiplier (`multiplier_of`), and the critical blow's message (`+2972C`, the
+    /// player's alone: DS the data segment).
     fn multiplier(&mut self) -> u16 {
-        let class = self.player.class;
-        if class & 0x40 == 0 {
-            return 1;
+        let special = self.weapon().is_some_and(|w| special_kind(self.player.items[w].kind));
+        let (times, critical) = multiplier_of(self.player.class, self.player.level, special, self.random);
+        if critical {
+            // ACD.EXE+2972C says so: "Critical strike..." (DS:7C10) for 15 passes.
+            self.status_line.text = CRITICAL;
+            self.status_line.timer = 0x0F;
         }
-        let mut times: u16 = match class & 0x1F {
-            0..=9 => 1,
-            0x0A => 2,
-            _ if class == 0x4D || class == 0xCB => {
-                unported("the critical blows of classes 4Dh and CBh");
-                3
-            }
-            _ => 1,
-        };
-        // ACD.EXE+1921E: a weapon of three kinds (3276:6CC0) never criticals; the fists aren't one.
-        if self.weapon().is_some() {
-            unported("a weapon's critical blow (ACD.EXE+1921E)");
-        }
-        let mut level = u16::from(self.player.level);
-        if class == 0x4C {
-            times = 3;
-            level >>= 1;
-        }
-        let chance = times.wrapping_mul(level);
-        if self.random.percent() >= chance {
-            return 1;
-        }
-        // ACD.EXE+2972C says so: "Critical strike..." (DS:7C10) for 15 passes.
-        self.status_line.text = CRITICAL;
-        self.status_line.timer = 0x0F;
-        3
+        times
     }
 
-    /// ACD.EXE+2AEB5: the damage roll, the player's damage bonus, times the multiplier.
-    fn damage(&mut self, multiplier: u16) -> u16 {
-        let (low, high) = match self.weapon() {
-            Some(_) => {
-                unported("a weapon's damage (ACD.EXE+2AECD) and wear (ACD.EXE+2AB8C)");
-                (1, 2)
-            }
-            // ACD.EXE+2AF66: the fists, or gauntlets (an equipped item of category 1 and class 0).
+    /// ACD.EXE+2AEB5: the damage roll (the weapon's range, else the fists' or the gauntlets'), with a weapon its race's
+    /// bonus (`+1532D`), the player's damage bonus, times the multiplier; class 0Eh's more (`+2AF35`) but at a door or
+    /// a flat; the weapon worn by the blow (`+2AB8C`), or the fists hurt at a door or a flat.
+    fn damage(&mut self, multiplier: u16, defender: usize) -> u16 {
+        let weapon = self.weapon();
+        let (low, high) = match weapon {
+            // +2AECD: the weapon's +4 and +5.
+            Some(w) => (u16::from(self.player.items[w].low), u16::from(self.player.items[w].high)),
+            // ACD.EXE+2AF66: the fists (DS:8270's second pair), or gauntlets (an equipped item of category 1 and class
+            // 0, `+18D89`): the pair by their hand (+0Eh's bits 4 and 5).
             None => {
-                if self.find_equipped(1, 0).is_some() {
-                    unported("gauntlets (ACD.EXE+2AF7B)");
-                }
-                let range = program().bytes(FIST_DAMAGE + 2, 2);
+                let pair = self
+                    .find_equipped(1, 0)
+                    .map_or(1, |g| u32::from(crate::items::hand(&self.player.items[g])));
+                let range = program().bytes(FIST_DAMAGE + 2 * pair, 2);
                 (u16::from(range[0]), u16::from(range[1]))
             }
         };
         let roll = self.random.range(low, high);
-        let damage = roll
+        let mut damage = roll;
+        if let Some(w) = weapon {
+            let special = special_kind(self.player.items[w].kind);
+            damage = damage.wrapping_add(race_bonus(self.player, special));
+        }
+        let mut damage = damage
             .wrapping_add(self.player.damage_bonus as u16)
             .wrapping_mul(multiplier);
         let bashing = *self.player_flags & 0x20 != 0;
-        if self.player.class == 0x0E && !bashing {
-            unported("class 0Eh's blow (ACD.EXE+2AF35)");
+        if !bashing && self.player.class == 0x0E {
+            let c = &self.creatures[defender];
+            let monster = if rrc_runtime::keeps("class_blow_flags_misread") {
+                self.misread_monster(defender).unwrap_or_else(|| {
+                    unported("class 0Eh's blow at records 3 to 5 (ACD.EXE+2AF40: DS:1067, 1485, 18A3, not kept)");
+                    c.flags & 0x1000 != 0
+                })
+            } else {
+                c.flags & 0x1000 != 0
+            };
+            damage = class_blow(self.player, damage, Some((monster, c.race)));
         }
-        // +2AF13: the fists' blow at a door or a flat hurts them, at a percentage of 20 or more.
-        if bashing && self.weapon().is_none() && self.random.percent() >= 20 {
-            self.player.hp = self.player.hp.wrapping_sub(1);
+        match weapon {
+            Some(w) => self.weapon_worn(w, damage),
+            // +2AF13: the fists' blow at a door or a flat hurts them, at a percentage of 20 or more.
+            None => {
+                if bashing && self.random.percent() >= 20 {
+                    self.player.hp = self.player.hp.wrapping_sub(1);
+                }
+            }
         }
         damage
+    }
+
+    /// ACD.EXE+2AB8C on the player's weapon: its wear by the blow (`creatures::item_wear`, by creature record 0's race:
+    /// quirk `checks_read_record_0`; fixed, the attacker's, the player, no monster); at 0, or past C350h set to 0,
+    /// it's broken (`+2AC2B`): no longer worn, the rest for `Arena::item_breaks`.
+    fn weapon_worn(&mut self, w: usize, damage: u16) {
+        let first = if rrc_runtime::keeps("checks_read_record_0") {
+            self.creatures.first()
+        } else {
+            None
+        };
+        let first = first.filter(|c| c.flags & 0x1000 != 0).map(|c| c.race);
+        let wear = crate::creatures::item_wear(&self.player.items[w], damage, first, *self.player_flags);
+        let item = &mut self.player.items[w];
+        item.condition = item.condition.wrapping_sub(wear);
+        let broken = if item.condition == 0 {
+            true
+        } else if (item.condition as i16) < 0 && item.condition > 0xC350 {
+            item.condition = 0;
+            true
+        } else {
+            false
+        };
+        if broken {
+            item.flags &= 0x7F;
+            *self.broken = Some(w);
+        }
+    }
+
+    /// ACD.EXE+2AF3C: whether class 0Eh's blow takes the defender for a monster: the word at its record's offset in
+    /// the creatures' segment (DS:1402) + 40Dh tested for 1000h, read through DS, the data segment (quirk
+    /// `class_blow_flags_misread`; fixed, the record's flags): the high byte's 10h of what DS holds there, by the
+    /// record. None for records 3 to 5 (DS:1067 in the texts' buffer at DS:1044, DS:1485, DS:18A3), which the port
+    /// keeps none of.
+    fn misread_monster(&self, defender: usize) -> Option<bool> {
+        let high = match defender {
+            // DS:040D: the player record's items[26] at +13, its price's top byte, and +14, its flags.
+            0 => self.player.items[26].flags,
+            // DS:082B: status_records[459] and [460].
+            1 => self.status[460],
+            // DS:0C49: actors[14]'s look and its flags' low byte.
+            2 => self.actors[14].flags as u8,
+            // DS:1CC1 ("Crypt of Hearts", the main quest's dungeons' names) and DS:20DF (DS:20D8's prices): the
+            // program's own, never written.
+            6 => program().bytes(DATA_SEGMENT + 0x1CC2, 1)[0],
+            7 => program().bytes(DATA_SEGMENT + 0x20E0, 1)[0],
+            _ => return None,
+        };
+        Some(high & 0x10 != 0)
     }
 
     /// ACD.EXE+2AEA7: the player's blow at a door or a flat, the damage roll times 1 with `player_flags` 20h on
     /// (+03E35): no class 0Eh's blow, and the fists hurt.
     pub fn bash(&mut self) -> u16 {
         *self.player_flags |= 0x20;
-        let damage = self.damage(1);
+        let damage = self.damage(1, usize::MAX);
         *self.player_flags &= !0x20;
         damage
     }
@@ -482,6 +540,94 @@ pub(crate) fn door_side(actor: &mut Actor, map: &[u16]) {
     };
 }
 
+/// ACD.EXE+1921E: whether a weapon's kind is one of the three at 3276:6CC0 (carry set): it never strikes critically
+/// (`+2B262`) and sets a race's bonus apart (`+1532D`). The fists aren't one.
+pub(crate) fn special_kind(kind: u8) -> bool {
+    program().bytes(0x32760 + 0x6CC0, 3).contains(&kind)
+}
+
+/// ACD.EXE+2B262: a blow's multiplier for an attacker of `class` and `level` whose weapon is of the three kinds or
+/// not (`special`, `+1921E`; false with none), and whether it rolled a critical blow. A class without 40h: 1. Else a
+/// chance of the class's times the level, as a percentage (`+16EAE`, the roll below it), for a multiplier of 3:
+/// classes & 1Fh below 0Ah 1, 0Ah 2, CBh 3, the others 1; 4Ch 3 at half its level; with a weapon of the three kinds,
+/// none of these rolls. Class 4Dh rolls 3 only with one of the three kinds, and without one doesn't roll.
+pub(crate) fn multiplier_of(class: u8, level: u8, special: bool, random: &mut Random) -> (u16, bool) {
+    if class & 0x40 == 0 {
+        return (1, false);
+    }
+    let mut level = u16::from(level);
+    let times: u16 = if class == 0x4D {
+        if !special {
+            return (1, false);
+        }
+        3
+    } else {
+        let times = match class & 0x1F {
+            0..=9 => 1,
+            0x0A => 2,
+            _ if class == 0xCB => 3,
+            _ => 1,
+        };
+        if special {
+            return (1, false);
+        }
+        if class == 0x4C {
+            level >>= 1;
+            3
+        } else {
+            times
+        }
+    };
+    let chance = times.wrapping_mul(level);
+    if random.percent() >= chance {
+        return (1, false);
+    }
+    (3, true)
+}
+
+/// ACD.EXE+1532D: the bonus a weapon's blow takes from the attacker's race: a monster none; race 3 a quarter of its
+/// level; race 1 a third with a weapon of the three kinds (`special`), race 5 a third with one of the others.
+pub(crate) fn race_bonus(attacker: &Creature, special: bool) -> u16 {
+    let level = u16::from(attacker.level);
+    match attacker.race {
+        _ if attacker.flags & 0x1000 != 0 => 0,
+        3 => level / 4,
+        1 if special => level / 3,
+        5 if !special => level / 3,
+        _ => 0,
+    }
+}
+
+/// ACD.EXE+2AF35: class 0Eh's blow (the attacker's class byte): against a person, or a monster not of DS:8298's seven
+/// races (`+2AF54`), the attacker's level + 1 more. The seven are tested against the damage's low byte, not the
+/// defender's race (quirk `class_blow_race_from_damage`; fixed, its race), and the level is added to the damage's low
+/// byte, its carry lost (quirk `class_blow_byte_add`; fixed, to the whole). `defender`: whether it is a monster (its
+/// flags' 1000h, as the blow reads them: `Attack::misread_monster`) and its race.
+pub(crate) fn class_blow(attacker: &Creature, damage: u16, defender: Option<(bool, u8)>) -> u16 {
+    if attacker.class != 0x0E {
+        return damage;
+    }
+    let Some((monster, race)) = defender else {
+        return damage;
+    };
+    if monster {
+        let tested = if rrc_runtime::keeps("class_blow_race_from_damage") {
+            damage as u8
+        } else {
+            race
+        };
+        if program().bytes(DATA_SEGMENT + 0x8298, 7).contains(&tested) {
+            return damage;
+        }
+    }
+    if rrc_runtime::keeps("class_blow_byte_add") {
+        let low = (damage as u8).wrapping_add(attacker.level).wrapping_add(1);
+        damage & 0xFF00 | u16::from(low)
+    } else {
+        damage.wrapping_add(u16::from(attacker.level)).wrapping_add(1)
+    }
+}
+
 /// A path the port doesn't have yet: the comparison shows where it matters.
 fn unported(what: &str) {
     rrc_runtime::note(what);
@@ -576,6 +722,7 @@ mod tests {
             palace_jobs: &mut [],
             status_line: &mut crate::Status::default(),
             capture: &mut None,
+            broken: &mut None,
         }
         .attack(16);
         assert_eq!(played, [(9, 0x0D16)], "the hit's sound");
@@ -669,6 +816,7 @@ mod tests {
             palace_jobs: &mut [],
             status_line: &mut crate::Status::default(),
             capture: &mut None,
+            broken: &mut None,
         }
         .kill(1, 16);
         let a = &actors[16];

@@ -93,6 +93,8 @@ pub struct Fighter<'a> {
     pub status_line: &'a mut crate::Status,
     /// A capture job's person beaten in a blow (`Attack::capture`).
     pub capture: &'a mut Option<usize>,
+    /// The player's weapon broken in a blow (`Attack::broken`), for `Arena::item_breaks` after the weapon's code.
+    pub broken: &'a mut Option<usize>,
 }
 
 impl Weapon {
@@ -255,6 +257,12 @@ impl Fighter<'_> {
         }
         for i in enemies {
             self.attacker().attack(i);
+            // +2AC2B's `+18C56`: a weapon broken in the blow, the weapon's type again for the next.
+            if self.broken.is_some()
+                && let Some(r#type) = crate::items::weapon_type_of(&self.player.record.items)
+            {
+                self.weapon.r#type = r#type;
+            }
         }
         if hits == 0 {
             self.bash();
@@ -284,6 +292,7 @@ impl Fighter<'_> {
             palace_jobs: &mut *self.palace_jobs,
             status_line: &mut *self.status_line,
             capture: &mut *self.capture,
+            broken: &mut *self.broken,
         }
     }
 

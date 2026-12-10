@@ -1205,10 +1205,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `people_shield_flag_past_record`), flags 400h by its weapon type (`+26DA1`); `+25CA0` with AL 1 (the enemies'
   actors not monsters'); `+25D0A` places them (and `+050B9` empties the house again).
 - A person's animation (`+022A6`): dead, gone; not attacking, a frame on while it walks and sees the player, else 0;
-  attacking, to frame 9, then its blow and frame 8. Its blow (`+2AB39`): the multiplier (1 for a class without 40h),
-  its worn weapon's range, with a weapon its race's bonus (`+1532D`, whose flag lands in record 4's 25th item's price:
-  quirk `person_race_flag_in_record`), its damage bonus; its weapon worn by the blow (`+2AB8C` on its own item, no
-  breaking).
+  attacking, to frame 9, then its blow and frame 8. Its blow (`+2AB39`): the multiplier (`+2B262`, as the player's,
+  with DS the creatures' segment: no message), its worn weapon's range, with a weapon its race's bonus (`+1532D`, whose
+  flag lands in record 4's 25th item's price: quirk `person_race_flag_in_record`), its damage bonus, times the
+  multiplier; its weapon worn by the blow (`+2AB8C` on its own item, no breaking). A person of class 0Eh's more
+  (`+2AF35`) reads DS:1402, the word it points at + 40Dh and DS:8298 in the creatures' segment: not ported.
 - The people's pictures (`+26C83`'s names in DS:1044, read by `+01AF9` into the pages from 34h with DS:0FFF 8000h:
   each side's files in a half page of their own, at DS:6270's offsets, the walk first): the armour's class
   (`+26D19`: `+26ED6` counts the items present of category 0 by material, all but the shields, and the cuirasses, each
@@ -1983,6 +1984,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   read DS:000D and DS:000F, the run-time library's banner, 'o' and 'k' (quirk `fists_hit_immune`: bare hands strike
   them all). A critical blow's multiplier (`+2B262`) says "Critical strike..." (`+2972C`: DS:7C10, 15 passes). The
   blow wears the defender's armour at the place (`+2AE7E`, `+2AB8C`; a creature's item doesn't break).
+- The player's damage (`+2AEB5`, 2026-12-10): the worn weapon's range (+4, +5) or the fists' (DS:8270's second pair;
+  gauntlets, an equipped item of category 1 and class 0 by `+18D89`, the pair by their hand), the roll; with a weapon
+  the race's bonus (`+1532D`); the damage bonus; times the multiplier (`+2B262`: a class with 40h, 1 to 3 by the
+  class, a weapon of 3276:6CC0's three kinds left at 1 but for class 4Dh; three times at a percentage below the class's
+  times the level, with the message); unless bashing, class 0Eh's more (`+2AF35`); with a weapon its wear (`+2AB8C`,
+  by `creatures::item_wear`; at 0, or past C350h, broken: `+2AC2B`, `Arena::item_breaks` after the swing), without
+  one the fists hurt when bashing. Class 0Eh's blow adds the level + 1 to the damage's low byte (quirk
+  `class_blow_byte_add`) against a person or a monster not of DS:8298's seven races, tested against the damage's low
+  byte (quirk `class_blow_race_from_damage`); whether the defender is a monster it reads at its record's offset in the
+  creatures' segment + 40Dh through DS, the data segment (quirk `class_blow_flags_misread`: record 2's place is
+  actors[14]'s look and flags; records 3 to 5's, DS:1067, 1485 and 18A3, the port keeps none of: unported). Sessions
+  from `dungeon`'s tick 441, by edits (the shortsword the player carries worn, the rat's health 40 or 3000): `weapon`
+  (four blows, the sword 300 to 297), `weaponcritical` (the level 40: "Critical strike..." at tick 21), `weaponclass`
+  (class 0Eh at level 250: the switches of `class_blow_byte_add` at tick 27 and `class_blow_flags_misread` at 39),
+  `weaponclassraces` (the unused actors[14]'s flags 4010h, so the rat is a monster to the blow: the switch of
+  `class_blow_race_from_damage` at tick 39); each matches whole.
 - Session `palaceslay` (from `palacelast`'s end; by edits two cells north of the Lich at (38, 26) facing it, the
   player's health 500, the woken Lich's health 1 at tick 5 (its record 0's +59h, as the image's address
   ACD.EXE+6A3B9 the mapping knows); a step and eight swings) matches whole (129 ticks): the Lich slain by bare

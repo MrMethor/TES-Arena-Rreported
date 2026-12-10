@@ -2574,6 +2574,7 @@ impl Arena {
         self.weapon.follow_type(self.player.flags);
         // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
         let mut capture = None;
+        let mut broken = None;
         Fighter {
             weapon: &mut self.weapon,
             movement: &mut self.movement,
@@ -2593,11 +2594,16 @@ impl Arena {
             palace_jobs: &mut self.jobs.palace,
             status_line: &mut self.status,
             capture: &mut capture,
+            broken: &mut broken,
         }
         .weapon(tick);
         // The weapon's sounds (play_sound), in its order.
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
+        }
+        // +2AC2B, within the blow (+2AB8C): the weapon broken, its message, put away, its type again.
+        if let Some(at) = broken {
+            self.item_breaks(tick, at, false);
         }
         // +2B1ED, within the blow (after the weapon's picture, `Drawn::Weapon`): a capture job's person beaten.
         if let Some(defender) = capture {

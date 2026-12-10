@@ -698,6 +698,7 @@ impl Arena {
             palace_jobs: &mut self.jobs.palace,
             status_line: &mut self.status,
             capture: &mut None,
+            broken: &mut None,
         }
         .kill(defender, actor);
         self.harm_played = played;

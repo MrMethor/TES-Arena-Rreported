@@ -1,0 +1,44 @@
+description = "from dungeon's tick 440, a scenario: the shortsword worn, a player of class 0Eh at level 250, swings at the rat ahead"
+inputs = "weaponclass.inputs"
+seconds = 578.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "ced40136e9e6ad0f002e7084e5d54ff5afbba42f650bfe7db14306249a87cbd6"
+run = "689fbcb9e510995c6fa64df68cf8c012ab335644088cfbae7db3ece924653464"
+ticks = 88
+clockwork = "0.1.0"
+memory = "dfe4541867f84627069bacb78d96bb29f05dfd0975b16e63cfc39d356828abaa"
+identity = "d0d0d9663c1ecabace2a1a4c6cbd23dd4d516587ec710f27c000cda042a8fc40"
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the shortsword worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: its class under 0Bh)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: class 0Eh (+2AF35: the level + 1 more against a monster not of DS:8298's seven), level 250 so the byte add wraps"
+
+[edit.value]
+class = 14
+level = 250
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABF5"
+type = "u16"
+note = "a scenario: the rat's health (actor 17's creature record 2's +59h, the creatures' segment 6B4Eh; 6) 3000, so it lives through the level's blows"
+value = 3000
