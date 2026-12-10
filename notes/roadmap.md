@@ -70,11 +70,14 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    (+2B2EC), gauntlets (+2AF7B), the blows of classes 0Eh, 4Dh and CBh (+2AF35). Sessions: `weapon` (one bought at
    `buy`'s store, worn, a creature hit with it until it wears), `weaponcrit`, `ring`. 2026-12-10: the damage, the
    wear, the critical blow, gauntlets and class 0Eh's blow ported, sessions `weapon`, `weaponcritical`, `weaponclass`
-   and `weaponclassraces` (`notes/systems.md`, the player's damage); left, the rings, a weapon broken, gauntlets and
-   classes 4Dh and CBh shown by a session, a person of class 0Eh's blow.
+   and `weaponclassraces` (`notes/systems.md`, the player's damage); `+2B2EC` (Auriel's Bow, Volendrung) ported, its
+   session `volendrung` written, not recorded; left, a weapon broken, gauntlets and classes 4Dh and CBh shown by a
+   session, a person of class 0Eh's blow.
 2. The player's death and what follows (phase 6): by a blow (+26B14 from `bite`), a spell, a status effect, a zero
    attribute; a collapse from fatigue (+29024). Sessions: `death` (a creature left to kill the player), `deathspell`,
-   `deathpoison`, `collapse`.
+   `deathpoison`, `collapse`. 2026-12-10: the death by a blow, its cinematic, the intro and the main menu after it and
+   a game loaded from there ported, session `death` matching whole (`notes/systems.md`, the player's death); left,
+   the death by a spell, a status effect and a zero attribute, the collapse.
 3. The equipment list's buttons and equipping (phase 6): the arrows (+1338A, +133D4), Drop (+13118), the spellbook
    (+13CA5), an item's description on a right click (+132C8), an item the class can't use or that doesn't fit
    (+13520, +134B8), the entries after the items (+1BB46, +24B6D), the other list (+1369C); a two-handed weapon taking

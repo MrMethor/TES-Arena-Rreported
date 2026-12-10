@@ -122,6 +122,9 @@ pub enum Drawn {
     },
     /// `pointer_drawn` & FFFEh: the pointer forgotten where it was drawn, what is under it left.
     PointerForgotten,
+    /// The main menu's round begun in the pass (`+010C9`), its picture copied to the screen, the pass ending at its
+    /// wait before a poll (the player's death, `main_menu_again`): no pointer drawn yet.
+    MainMenu,
     /// A raw block's pixels drawn at (x, y) over the buffer, its colour 0 too (`+05998`).
     Block { x: u16, y: u16, size: (u16, u16), pixels: Vec<u8> },
     /// An IMG drawn at (x, y) (`+05828` with its place set), the buffer not copied.

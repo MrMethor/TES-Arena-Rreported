@@ -17,6 +17,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-10, later**: ranked item 2's first session, `death` (from `dungeon`'s tick 440 by a scenario: the
+  player's health 1, the rat bites), recorded with keys that skip the intro's story (Enter three times, Esc on the
+  scroll) and the main menu's Load game of slot 0, matches whole over 45 ticks: the death's cinematic, the intro and
+  the main menu after it, the game loaded (`notes/systems.md`, the player's death). What it took: the song name
+  FFFFh (`+2FA20`), the key queue emptied at each cinematic (`+0710E`), `pointer_drawn` 400h (`flc_over`: an FLC drawn
+  over the buffer), DS:3B07 bit 0 (`first_game_done`), DS:C3B0 (`level_task`), the light at a menu's load, the kept
+  clip after `level_entered`, `saveengn_read`'s start (missiles, the renderer's lists, the hit effects), a chunk
+  shorter than the EMS window's start, and the presentation's `in_world` reset on the main menu. `mainload` still
+  matches whole. `death` is in scope (316). Also written and building: `+2B2EC` (Auriel's Bow, Volendrung; quirk
+  `volendrung_chance_from_player`, not shown) and session `volendrung` (sessions/volendrung.*, not recorded, not in
+  scope). Next: record `volendrung` and show its switch; ranked item 2's `deathspell`, `deathpoison`, `collapse`;
+  Rrecreate: compare the original's files at the session's end when the port plays the trailing pass (an earlier
+  recording of `death` had AUTOMAP.64 differ at byte 4612 for it; the one kept doesn't show it).
 - **2026-12-10**: the census of `643439d` (311 sessions, every recording taken again for `pilfered_cells`): each
   clean in every mapped field. The plan the person asked for is written: `notes/status-2026-12-09.md` (a state per
   roadmap phase) and `notes/roadmap.md`, "The rest, ranked" (the 449 `unported` places by kind, the 208 game paths

@@ -24,9 +24,12 @@ impl Arena {
         self.message.timer = 0;
         self.crime.timer = 0;
         self.clock.frames = 0;
-        // +2295E: with player_state & 4, a load from the main menu, saveengn_read here (the port's `read_slot`)
-        // and the bit cleared.
-        self.player.state &= !4;
+        // +2295E: with player_state & 4, a load from the main menu, saveengn_read here (the port's `read_slot`),
+        // the bit cleared, DS:BA78 0 (unmapped) and the light's time from the game read (+016F7).
+        if self.player.state & 4 != 0 {
+            self.player.state &= !4;
+            crate::calendar::light(&mut self.clock, self.level.noon_light != 0);
+        }
         // +017F9 outdoors with every enemy gone: the citizens' pictures read (DS:6270's offsets), the presentation's.
         if self.flags.world & 4 != 0 && self.enemies_gone() == 8 {
             self.level.people_pictures.clear();
@@ -45,6 +48,8 @@ impl Arena {
         }
         self.flags.world2 |= 0x42;
         self.weapon.kind = 0xFF;
+        // +22A63: world_loop's level task `dungeon_loaded` (DS:C3B0; the port's passes run the others).
+        self.level_task = 0x4632;
         self.flags.world &= 0xFF7F;
         self.level.door_shut_sounds = DOOR_SHUT_SOUNDS.to_vec();
         self.level.door_moving_sounds = DOOR_MOVING_SOUNDS.to_vec();

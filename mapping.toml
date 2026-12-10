@@ -704,6 +704,25 @@ field = "clip_kept"
 at = "clip_kept"
 
 [[map]]
+field = "first_game_done"
+at = "ACD.EXE+3F507"
+type = "u8"
+mask = 0x01
+note = "DS:3B07 bit 0, +2204C's: the first game's state made once (bit 1 is +21EE0's own once, not modelled)"
+
+[[map]]
+field = "level_task"
+at = "ACD.EXE+47DB0"
+type = "u16"
+note = "DS:C3B0, the near pointer world_setup sets to dungeon_loaded (+22A63); DS:C3B2 beside it is always 0"
+
+[[map]]
+field = "flc_over"
+at = "pointer_drawn"
+mask = 0x400
+note = "400h alone: whether an FLC played once goes over the buffer (+0618F, +05A6A); the other bits are the pointer's, the presentation's (its [[present]] pointer_drawn)"
+
+[[map]]
 field = "view.click"
 at = "view_click"
 

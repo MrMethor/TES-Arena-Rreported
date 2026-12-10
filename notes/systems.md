@@ -357,6 +357,37 @@ Both need outdoors first, or a save on a level with a wall down.
 **Save files' floor:** the file holds the floor's cells without the page frame (`+0A665` writes with `-[9030h]` added,
 `+0A72E` adds it back). The port had this wrong both ways until 2026-11-08 and only agreed with itself.
 
+## The player's death and a game loaded after it (2026-12-10; `src/death.rs`, `src/new_game.rs`, `src/saving.rs`; session `death`)
+
+- The death by a blow (`+26B14` from `bite`): the record's flags | 100h, `world_flags` | 80h (the loop left at the
+  pass's end), the status records on the player let go, the missiles none (`+2A9DF`). The loop over places
+  (`+00CAD`) then plays the death's cinematic (`+00CE1`: vision.flc with none of the main quest's pieces, jagar.flc
+  with some, none at nine) with the song's name offset FFFFh at `+00CD3`: `+2FA0F` starts nothing for it (`+2FA20`).
+  `+23040` (every cinematic) empties the key queue first (`+0710E`): a key left from the world would end it at once
+  (`+065CD`), as the port's did before (one narration chunk of three).
+- `pointer_drawn` 400h: set by `+23086` as each cinematic plays (and by `+223E5`, the class's questions, not ported),
+  cleared by `+1EE24` just before, and by `+1F2D2` and `+1F429` at the quest's end. With it, `+0618F` (AX 2) draws
+  an FLC's frames over the buffer within the clip, colour 0 left out (`+05A6A`); without it the buffer is cleared
+  first (`+0942A`, `+059D8`). So the intro after a death draws SCROLL.FLC over the quote (QUOTE.IMG) its story
+  showed, where from power-on it clears it: a drawing the game goes on the same through, reproduced, not a bug
+  registered (it changes nothing the game does). Mapped as `flc_over` (`pointer_drawn`, mask 400h).
+- The game's main (`+010A3`): `player_flags` & 7FFFh, the clip the screen's, the intro (`+01246`: its song and
+  show), the main menu (`+010C9`). The main menu's first pass ends at its wait before the pointer is drawn
+  (`Drawn::MainMenu`).
+- DS:3B07 bit 0 (`first_game_done`): `first_game` (`+2204C`) runs once, setting it; after a death the menu's Load or
+  Start keeps the clock, the weather and the records the game had. DS:C3B0 (`level_task`, the far pointer's offset
+  4632h, `dungeon_loaded`) is set by world_setup at `+22A63` and never cleared, so the load from the menu after a
+  death runs `dungeon_loaded` in `+0A49C` (`+0A4D8`), which from power-on is none; DS:CD2A's task is cleared by
+  enter_level (`+00AE1`) as the world loop ends, none either way. world_setup with `player_state` & 4 takes the light
+  from the clock (`+016F7`). `+0A261`: the kept clip back after `level_entered`.
+- `saveengn_read` (`+2631B`) begins with the missiles none (`+2A9DF`), the renderer's lists emptied (`+0C015`:
+  clear_pass_tables) and every hit effect gone (`+027AE`: the 23 records' flags | 4000h), before the files are read.
+- Session `death` (from `dungeon`'s tick 440 by a scenario: the player's health 1, the rat bites; the intro's story
+  skipped by keys, the main menu's Load game, slot 0) matches whole: 45 ticks, every field, frame, picture between
+  ticks, sound and saved file.
+- Not ported: the death by a spell, a status effect or a zero attribute (`+268AF`), a collapse (`+29024`), the main
+  menu's Exit (`+011B1`), the load screen cancelled (`+010E2`).
+
 ## Spells (`spells.rs`, `missiles.rs`; sessions `cast`, `heal`, `dart`)
 
 Records: 85 bytes (prior art: OpenTESArena `ArenaTypes::SpellData`): params 6 x 3 words at +0, target +24h, element
@@ -454,7 +485,7 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
 - A blow on the player wears armour (`armour_worn`, +2AE7E: the worn shield if its table at DS:5DC5 covers the blow's place,
   else the worn armour of the place's class; `item_worn`, +2AB8C): session `bitten`. A rat's the first record's race decides
   (+2ACA8, +2ACEB): **the first record's, not the attacker's**.
-- Not ported: a shield under a status effect, the player's death, an artifact breaking.
+- Not ported: a shield under a status effect. (The player's death by a blow and Volendrung's blow: their own notes, 2026-12-10.)
 
 ## The place spells' clicks (`clicks.rs` `click_modes`; sessions `pass`, `pit`, `lock`)
 
@@ -2000,6 +2031,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (class 0Eh at level 250: the switches of `class_blow_byte_add` at tick 27 and `class_blow_flags_misread` at 39),
   `weaponclassraces` (the unused actors[14]'s flags 4010h, so the rat is a monster to the blow: the switch of
   `class_blow_race_from_damage` at tick 39); each matches whole.
+- The artifacts' blow (`+2B2EC`, 2026-12-10; `attack.rs` `artifact_blow`), after the defender's armour wore: Auriel's
+  Bow (85h) worn triples the damage; else Volendrung (88h) worn triples it too and, unless the defender is a person of
+  class 11h (its +5, flags without 1000h), rolls a percentage (`+16EAE`) against DS:0208, the player's own record's
+  +64h (element 4's chance), read through the data segment after the defender's class and flags were read through the
+  creatures' segment (quirk `volendrung_chance_from_player`: the defender's chance never taken); below it, the
+  defender paralyzed (`status_add` 40h, 10 minutes) and Volendrung's condition less 800, broken at none or less
+  (`+2AC2B`). Session `volendrung` is written (sessions/volendrung.*), not recorded yet: the quirk's switch unshown.
 - Session `palaceslay` (from `palacelast`'s end; by edits two cells north of the Lich at (38, 26) facing it, the
   player's health 500, the woken Lich's health 1 at tick 5 (its record 0's +59h, as the image's address
   ACD.EXE+6A3B9 the mapping knows); a step and eight swings) matches whole (129 ticks): the Lich slain by bare

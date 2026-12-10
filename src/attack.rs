@@ -60,8 +60,14 @@ pub struct Attack<'a> {
     /// The sounds the attack asks play_sound for (ACD.EXE+23BCA), at `cell` (`player_cell`).
     pub played: &'a mut Vec<(u8, u16)>,
     pub cell: u16,
-    /// `status_records`: a kill lets go of those on the creature (`+2EC54`), and the interface is drawn again.
-    pub status: &'a mut [u8],
+    /// `status_records`: a kill lets go of those on the creature (`+2EC54`), and the interface is drawn again;
+    /// Volendrung's blow makes one (`status_add`, `+2ECD2`).
+    pub status: &'a mut Vec<u8>,
+    /// What `status_add` keeps beside the status records: the carried records' counts, the effect's text, and the
+    /// creatures' segment as this run has it (a status record's far pointer).
+    pub saved: &'a mut crate::saves::Carried,
+    pub effect: &'a mut crate::Effect,
+    pub creature_segment: u16,
     pub interface_stale: &'a mut bool,
     /// `spell_timers`: a blow may end Sanctuary.
     pub timers: &'a mut [u8],
@@ -180,10 +186,7 @@ impl Attack<'_> {
                 item.condition = 0;
             }
         }
-        // ACD.EXE+2B2EC: the rings that triple the damage or else act (kinds 85h, 88h).
-        if self.equipped(0x85) || self.equipped(0x88) {
-            unported("a ring's damage (ACD.EXE+2B2EC)");
-        }
+        damage = self.artifact_blow(damage, defender);
         let target = &mut self.creatures[defender];
         target.hp = target.hp.wrapping_sub(damage);
         // ACD.EXE+2B366: a ring (84h) gives the player half the damage.
@@ -413,10 +416,62 @@ impl Attack<'_> {
 
     /// ACD.EXE+195AD: whether an equipped item is of kind `kind`.
     fn equipped(&self, kind: u8) -> bool {
-        self.player
-            .items
-            .iter()
-            .any(|i| i.flags & 0x80 != 0 && i.kind == kind)
+        self.equipped_at(kind).is_some()
+    }
+
+    /// ACD.EXE+195AD: the first equipped item of kind `kind` (SI left at it).
+    fn equipped_at(&self, kind: u8) -> Option<usize> {
+        self.player.items.iter().position(|i| i.flags & 0x80 != 0 && i.kind == kind)
+    }
+
+    /// ACD.EXE+2B2EC, after the defender's armour wore: with Auriel's Bow (85h) worn the damage tripled; else with
+    /// Volendrung (88h) worn tripled too, after a percentage roll (`+16EAE`) below DS:0208, the player's record's +64h
+    /// (element 4's chance, read through the data segment: quirk `volendrung_chance_from_player`; fixed, the
+    /// defender's), paralyzes the defender (`status_add` 40h, 10 minutes, no steps) at 800 of Volendrung's condition,
+    /// broken at none or less (`+2AC2B`). A person of class 11h (the record's +5, flags without 1000h) is neither rolled
+    /// for nor paralyzed. Neither worn, the damage as it was.
+    fn artifact_blow(&mut self, damage: u16, defender: usize) -> u16 {
+        if self.equipped(0x85) {
+            return damage.wrapping_mul(3);
+        }
+        let Some(at) = self.equipped_at(0x88) else {
+            return damage;
+        };
+        let target = &self.creatures[defender];
+        if target.class == 0x11 && target.flags & 0x1000 == 0 {
+            return damage.wrapping_mul(3);
+        }
+        let chance = if rrc_runtime::keeps("volendrung_chance_from_player") {
+            self.saved.engine_byte(0x01A4 + 0x64)
+        } else {
+            self.saved.enemies.get(defender * usize::from(RECORD) + 0x64).copied().unwrap_or_else(|| {
+                unported("a defender's paralysis chance past the enemies' records (Volendrung, fixed)");
+                0
+            })
+        };
+        if self.random.percent() as u8 >= chance {
+            return damage.wrapping_mul(3);
+        }
+        let on = defender as u16 * RECORD;
+        let new = crate::status_effects::NewStatus {
+            mask: 0x40,
+            period: 1,
+            lasting: 0x0A,
+            second: 1,
+            mode: 0xFFFD,
+        };
+        let record = &mut self.creatures[defender];
+        let target = (on, self.creature_segment);
+        if crate::status_effects::status_new(self.status, self.saved, record, target, new, self.effect).is_some() {
+            *self.interface_stale = true;
+        }
+        let item = &mut self.player.items[at];
+        item.condition = item.condition.wrapping_sub(0x320);
+        if item.condition == 0 || (item.condition as i16) < 0 {
+            item.flags &= 0x7F;
+            *self.broken = Some(at);
+        }
+        damage.wrapping_mul(3)
     }
 }
 
@@ -715,7 +770,10 @@ mod tests {
             flats: (28, b""),
             played: &mut played,
             cell: 0x0D16,
-            status: &mut [],
+            status: &mut Vec::new(),
+            saved: &mut crate::saves::Carried::default(),
+            effect: &mut crate::Effect::default(),
+            creature_segment: 0,
             interface_stale: &mut false,
             timers: &mut [],
             map: &[],
@@ -809,7 +867,10 @@ mod tests {
             flats: (28, b""),
             played: &mut played,
             cell: 0,
-            status: &mut [],
+            status: &mut Vec::new(),
+            saved: &mut crate::saves::Carried::default(),
+            effect: &mut crate::Effect::default(),
+            creature_segment: 0,
             interface_stale: &mut false,
             timers: &mut [],
             map: &map,

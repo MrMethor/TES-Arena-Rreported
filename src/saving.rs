@@ -603,6 +603,14 @@ impl Arena {
             self.planes_allocated(tick);
             let rows = self.level.table_rows(self.steps.bob);
             self.level.tables.build(self.flags.world, self.moved.z, self.player.angle, self.level.wall_height, rows);
+            // +0A4D5: +0A606, the kept clip back; +0A4D8: DS:C3B0's task, which a world_setup before left
+            // (`level_task`: after the player's death `dungeon_loaded`, from power-on none); +0A4DE: view_clip. DS:CD2A's
+            // task is none: enter_level cleared it as the world loop ended (+00AE1).
+            self.clip = self.clip_kept.clone();
+            if self.level_task != 0 {
+                self.dungeon_loaded(tick);
+            }
+            self.view_clip();
         }
         let running = self.games.number;
         let mut failed = Vec::new();
@@ -633,6 +641,14 @@ impl Arena {
     /// bit 4 kept; then player_state & F9FFh | 800h, player_flags | 4000h, the music's level none (FFh),
     /// save_slot game_number's, input_flags & FDFFh, loaded_flag_80 from input_flags & 80h.
     fn read_slot(&mut self, n: u8, tick: &Tick) -> Result<(), String> {
+        // saveengn_read's start (+2631B): the missiles none (+2A9DF), the renderer's lists emptied (+0C015, through
+        // clear_pass_tables: a place's left by the player's death included), every hit effect gone (+027AE: the 23
+        // records' flags | 4000h); the saved state read over them after.
+        crate::death::missiles_none(&mut self.missiles, &mut self.spells.active);
+        self.stale_shown.clear();
+        for e in &mut self.hit_effects {
+            e.flags |= 0x4000;
+        }
         let engine = rrc_runtime::original::saved(&format!("SAVEENGN.{n:02}"))?;
         let game = rrc_runtime::original::saved(&format!("SAVEGAME.{n:02}"))?;
         let kept = self.player.state & 4;

@@ -93,6 +93,7 @@ impl Arena {
     /// the main menu's screen of buttons, its first round to its poll: `button_index` 0.
     pub(crate) fn main_menu_first(&mut self) {
         self.stage = Stage::MainMenu;
+        self.drawn.push(crate::drawn::Drawn::MainMenu);
         self.enter(crate::buttons::Screen::MainMenu);
         self.buttons.index = 0;
     }

@@ -184,6 +184,22 @@ struct Arena {
     clip: Vec<u16>,
     #[serde(default = "screen_clip")]
     clip_kept: Vec<u16>,
+    /// `pointer_drawn`'s 400h (DS:A902): set as a cinematic plays (`+23086`; the class's questions too, `+223E5`, not
+    /// ported), cleared for the quest's ending's FLCs (`+1F2D2`, `+1F429`; `+1EE24` too, before a cinematic sets it
+    /// again). With it an FLC played once (`+0618F` with AX 2) goes over the buffer in the clip, colour 0 left out
+    /// (`+05A6A`); without, the buffer is cleared for it. Nothing else clears it: the intro after the player's death
+    /// plays over what the screen held.
+    #[serde(default)]
+    flc_over: u16,
+    /// DS:3B07 & 1: the first game's state made (`+2204C` sets it, and with it does nothing again: a game loaded or
+    /// started from the main menu after the player's death keeps the clock, the weather and the records it had).
+    #[serde(default)]
+    first_game_done: u8,
+    /// DS:C3B0: world_loop's task as a level loads (`+0A529`, `+0A4D8`), `dungeon_loaded`'s (+04632): none from
+    /// power-on, set by world_setup (`+22A63`) and never cleared, so a game loaded from the main menu after the
+    /// player's death runs it before the game is read.
+    #[serde(default)]
+    level_task: u16,
     /// The game's loop over places: the town's grid, the place's weather, the leaving's task (`places.rs`).
     #[serde(default)]
     town: places::Town,
@@ -2590,6 +2606,9 @@ impl Arena {
             random: &mut self.random,
             played: &mut played,
             status: &mut self.spells.status,
+            saved: &mut self.saved,
+            effect: &mut self.effect,
+            creature_segment: self.spells.creature_segment,
             interface_stale: &mut self.interface.stale,
             timers: &mut self.spells.timers,
             palace_jobs: &mut self.jobs.palace,
@@ -2937,6 +2956,9 @@ impl Arena {
             return;
         }
         self.level_entered(tick);
+        // +0A261: +0A606, the kept clip (the view's, savegame_read's view_clip kept it) back over the screen's the
+        // interface's drawing left.
+        self.clip = self.clip_kept.clone();
         self.from_top(tick);
     }
 
@@ -4903,7 +4925,10 @@ impl Screen {
             return;
         }
         if scene.stage == Stage::MainMenu {
-            self.main_menu(scene, frame, true);
+            // Out of the world (the player's death): the world's next pass is a first one again.
+            self.in_world = false;
+            let polled = !scene.drawn.contains(&drawn::Drawn::MainMenu);
+            self.main_menu(scene, frame, polled);
             return;
         }
         // The creation's screens: what their code drew.
@@ -5703,7 +5728,11 @@ const EMS_WINDOW: std::ops::Range<usize> = 0x4E30..0xFFDC;
 /// The chunk file `name` read at a page's start, its part in `window`: how many of its bytes it wrote.
 fn window_read(window: &mut [u8], name: &str) -> usize {
     let Ok(file) = rrc_runtime::original::file(name) else { return 0 };
-    let m = file.len().saturating_sub(EMS_WINDOW.start).min(window.len());
+    // A chunk shorter than the window's start (1402_01a.VOC, 20001 bytes) writes none of it.
+    if file.len() <= EMS_WINDOW.start {
+        return 0;
+    }
+    let m = (file.len() - EMS_WINDOW.start).min(window.len());
     window[..m].copy_from_slice(&file[EMS_WINDOW.start..EMS_WINDOW.start + m]);
     m
 }
@@ -5715,6 +5744,20 @@ fn textures_key(scene: &Scene) -> Vec<u8> {
     let mut key = scene.level.inf_key().to_vec();
     key.extend([u8::from(scene.fog_tables), dark]);
     key
+}
+
+/// `+05A6A`: an FLC's frame (`width` x `height`) copied over the buffer in `clip` (x0, y0, x1, y1, inclusive),
+/// colour 0 left out.
+fn flc_over(buffer: &mut [u8], pixels: &[u8], width: usize, height: usize, [x0, y0, x1, y1]: [u16; 4]) {
+    let columns = width.min(view::WIDTH);
+    for y in usize::from(y0)..=usize::from(y1).min(height.saturating_sub(1)) {
+        for x in usize::from(x0)..=usize::from(x1).min(columns.saturating_sub(1)) {
+            let v = pixels[y * width + x];
+            if v != 0 && let Some(b) = buffer.get_mut(y * view::WIDTH + x) {
+                *b = v;
+            }
+        }
+    }
 }
 
 /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
@@ -5873,12 +5916,16 @@ impl Screen {
 
     /// What the pass showed before its drawing: the story's steps, the screen as they left it; a cinematic's frames.
     fn shows(&mut self, scene: &Scene, screen: &mut rrc_runtime::present::Frame) {
+        // The player's death's cinematic, then the intro after it.
+        if let Some(c) = scene.cinematic.filter(|c| c.before_show) {
+            self.cinematic_shown(c, scene, screen);
+        }
         if let Some(story) = scene.story {
             let mut shown = std::mem::take(&mut self.pending);
             self.story_shown(story, &mut shown, screen);
             self.pending = shown;
         }
-        if let Some(c) = scene.cinematic {
+        if let Some(c) = scene.cinematic.filter(|c| !c.before_show) {
             self.cinematic_shown(c, scene, screen);
         }
     }
@@ -5913,7 +5960,7 @@ impl Screen {
                     picture.pixels.fill(0);
                     shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: 1 });
                 }
-                story::Step::Flc { flc, frame, palette } => {
+                story::Step::Flc { flc, frame, palette, clip } => {
                     if *frame == 0 || player.is_none() {
                         player = flc_player::Player::open(flc);
                     }
@@ -5925,10 +5972,20 @@ impl Screen {
                     if *palette {
                         picture.palette.clone_from(&p.palette);
                     }
-                    picture.pixels.clone_from(&p.pixels);
-                    // Decoded into the buffer (+0618F), the picture after it drawn over what it leaves.
-                    let n = self.buffer.len().min(p.pixels.len());
-                    self.buffer[..n].copy_from_slice(&p.pixels[..n]);
+                    // Decoded into the buffer (+0618F), the picture after it drawn over what it leaves; with
+                    // `pointer_drawn`'s 400h over the buffer in the clip, colour 0 left out (+05A6A).
+                    match clip {
+                        Some(clip) => {
+                            flc_over(&mut self.buffer, &p.pixels, p.flc.width, p.flc.height, *clip);
+                            let n = picture.pixels.len().min(self.buffer.len());
+                            picture.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                        }
+                        None => {
+                            picture.pixels.clone_from(&p.pixels);
+                            let n = self.buffer.len().min(p.pixels.len());
+                            self.buffer[..n].copy_from_slice(&p.pixels[..n]);
+                        }
+                    }
                     // The first frame isn't waited for: the timer's count, set to 0 as the FLC opened (+06590), runs
                     // through its decoding and the next's, so it is shown its delay (whole timer's ticks, +06594)
                     // less up to a tick, which the port doesn't time: with a delay of one, less than a refresh.
@@ -5955,18 +6012,8 @@ impl Screen {
                     if !p.decode(usize::from(*frame)) {
                         continue;
                     }
-                    let width = p.flc.width.min(view::WIDTH);
                     match clip {
-                        Some([x0, y0, x1, y1]) => {
-                            for y in usize::from(*y0)..=usize::from(*y1).min(p.flc.height.saturating_sub(1)) {
-                                for x in usize::from(*x0)..=usize::from(*x1).min(width.saturating_sub(1)) {
-                                    let v = p.pixels[y * p.flc.width + x];
-                                    if v != 0 && let Some(b) = self.buffer.get_mut(y * view::WIDTH + x) {
-                                        *b = v;
-                                    }
-                                }
-                            }
-                        }
+                        Some(clip) => flc_over(&mut self.buffer, &p.pixels, p.flc.width, p.flc.height, *clip),
                         None => {
                             let n = self.buffer.len().min(p.pixels.len());
                             self.buffer[..n].copy_from_slice(&p.pixels[..n]);
@@ -6331,6 +6378,7 @@ impl Screen {
                 }
             }
             Drawn::PointerForgotten => self.screen_pointer.forget(),
+            Drawn::MainMenu => {}
             Drawn::PicturePlaced(name, x, y) => interface::picture_at(&mut self.buffer, name, (*x, *y)),
             Drawn::Block { x, y, size, pixels } => {
                 for (row, src) in pixels.chunks(usize::from(size.0).max(1)).take(usize::from(size.1)).enumerate() {

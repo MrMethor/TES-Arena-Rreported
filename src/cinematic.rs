@@ -93,6 +93,9 @@ pub struct Cinematic {
     /// palace's, `+0419B`); else the vision's and the taunt's way, before the pass's own drawing.
     #[serde(default)]
     pub in_order: bool,
+    /// Shown before its pass's show: the player's death's, the intro after it (`main_menu_again`).
+    #[serde(default)]
+    pub before_show: bool,
     /// DS:A902 & 200h as it played: the loop goes round from its second frame (`+0667F`) and the callback ends it
     /// (`+2317B`); without (the ending's first, `+1F2F6`), it ends past its last frame, a button ends it before the
     /// callback (`+065F0`), and the callback draws the text where it would have ended it.
@@ -148,6 +151,7 @@ impl Cinematic {
             shown: Vec::new(),
             colour: story_colour(),
             in_order: false,
+            before_show: false,
             loops: true,
             first_chunk,
             block_end: None,

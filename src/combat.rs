@@ -82,8 +82,12 @@ pub struct Fighter<'a> {
     pub random: &'a mut Random,
     /// The sounds the weapon asks play_sound for (ACD.EXE+23BCA): their numbers and cells.
     pub played: &'a mut Vec<(u8, u16)>,
-    /// `status_records`: a kill lets go of those on the creature.
-    pub status: &'a mut [u8],
+    /// `status_records`: a kill lets go of those on the creature; Volendrung's blow makes one.
+    pub status: &'a mut Vec<u8>,
+    /// What a status record made keeps beside it (`Attack::saved`, `effect`, `creature_segment`).
+    pub saved: &'a mut crate::saves::Carried,
+    pub effect: &'a mut crate::Effect,
+    pub creature_segment: u16,
     pub interface_stale: &'a mut bool,
     /// `spell_timers`: a blow may end Sanctuary.
     pub timers: &'a mut [u8],
@@ -286,6 +290,9 @@ impl Fighter<'_> {
             played: &mut *self.played,
             cell: player.cell,
             status: &mut *self.status,
+            saved: &mut *self.saved,
+            effect: &mut *self.effect,
+            creature_segment: self.creature_segment,
             interface_stale: &mut *self.interface_stale,
             timers: &mut *self.timers,
             map: &*self.map,

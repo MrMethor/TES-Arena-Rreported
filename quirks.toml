@@ -1086,6 +1086,13 @@ shown = "questebonvolcano tick 1: town.horizon.volcano"
 provenance = "agent"
 
 [[quirk]]
+name = "volendrung_chance_from_player"
+at = "ACD.EXE+2B328"
+what = "Volendrung's paralysis (+2B2EC) rolls a percentage against DS:0208, the player's own record's +64h (element 4's chance), read through the data segment after the defender's class and flags were read through the creatures' segment: the defender's chance is never taken"
+fix = "the roll against the defender's record's +64h"
+provenance = "agent"
+
+[[quirk]]
 name = "wild_coast_written_below_grid"
 at = "ACD.EXE+21D21"
 what = "A coastal place's water quarters (+21CDC: DS:3882's mask by its MIF's name) are filled at DS:38F8's offsets (0, 20h, 800h, 820h) from the frame's segment without the grid's F000h, so the 38h chunks land in the scratch below the grid and the wilderness around a coastal city, town or village keeps its drawn chunks, no sea"

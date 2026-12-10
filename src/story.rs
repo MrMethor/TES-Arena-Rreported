@@ -83,8 +83,15 @@ impl Show {
 /// What a step of a show showed.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Step {
-    /// An FLC's frame decoded and shown, the palette set before it (the first).
-    Flc { flc: String, frame: u16, palette: bool },
+    /// An FLC's frame decoded and shown, the palette set before it (the first): copied over the buffer in `clip`
+    /// as `Decoded`'s, else the buffer cleared for it; the buffer then copied to the screen (`+0946A`).
+    Flc {
+        flc: String,
+        frame: u16,
+        palette: bool,
+        #[serde(default)]
+        clip: Option<[u16; 4]>,
+    },
     /// A picture put up and its palette faded in (`+05828`, `+09466`, then `+05E3E` with 12 steps; `+056C8` with
     /// 64h), and the retraces it was held (in a comparison, as the run went: a wait cut short at once holds it none).
     Faded(String, u16),
@@ -150,7 +157,10 @@ impl Arena {
         'acts: for act in show.acts() {
             match *act {
                 Act::Release => self.release_wait(tick),
-                Act::Flc(name) => self.flc_once(tick, name, &mut story, None),
+                Act::Flc(name) => {
+                    let over = self.flc_over_clip();
+                    self.flc_once(tick, name, &mut story, over);
+                }
                 Act::Black => story.shown.push(Step::Black),
                 Act::Kept(name, retraces) => {
                     let held = self.kept_wait(tick, retraces);
@@ -190,6 +200,12 @@ impl Arena {
         crate::unported("a button held down through a show's wait (ACD.EXE+013F0)");
     }
 
+    /// The clip an FLC played once goes over the buffer in, where `pointer_drawn` has 400h (`flc_over`).
+    pub(crate) fn flc_over_clip(&self) -> Option<[u16; 4]> {
+        let c = |i: usize| self.clip.get(i).copied().unwrap_or(0);
+        (self.flc_over != 0).then(|| [c(0), c(1), c(2), c(3)])
+    }
+
     /// `+0654A`, DS:A902's 200h clear: each frame decoded and copied into the buffer, then a key in the queue
     /// (`+065CD`) or a button down (`update_mouse`) ends it unshown (`Step::Decoded`); else shown, the first with the
     /// palette set. `over`: the clip a frame is copied over the buffer in where `pointer_drawn` has 400h (`+05A6A`);
@@ -205,7 +221,7 @@ impl Arena {
                 flc_ended(tick);
                 return;
             }
-            story.shown.push(Step::Flc { flc: name.to_owned(), frame, palette: frame == 0 });
+            story.shown.push(Step::Flc { flc: name.to_owned(), frame, palette: frame == 0, clip: over });
         }
     }
 
@@ -334,7 +350,8 @@ impl Arena {
                         live.next_act();
                         continue;
                     }
-                    story.shown.push(Step::Flc { flc: name.to_owned(), frame: next, palette: next == 0 });
+                    let clip = self.flc_over_clip();
+                    story.shown.push(Step::Flc { flc: name.to_owned(), frame: next, palette: next == 0, clip });
                     live.at = At::Flc { next: next + 1, frames, delay, shown: count };
                     break false;
                 }

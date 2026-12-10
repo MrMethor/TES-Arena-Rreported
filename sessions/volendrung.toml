@@ -1,0 +1,46 @@
+description = "from dungeon's tick 440, a scenario: Volendrung worn, the player's element 4 chance 100, swings at the rat ahead"
+inputs = "volendrung.inputs"
+seconds = 574.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].kind"
+note = "a scenario: the shortsword made Volendrung (an artifact, kind 88h)"
+value = 136
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: Volendrung worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].condition"
+note = "a scenario: Volendrung's condition 25000, so its 800 a paralysis doesn't break it"
+value = 25000
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: Volendrung's class 0Dh, DS:36DD's ninth, type 4)"
+value = 4
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABF5"
+type = "u16"
+note = "a scenario: the rat's health (actor 17's creature record 2's +59h) 40, so more blows land"
+value = 40
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC08"
+type = "u8"
+note = "a scenario: the player's record's +64h (DS:0208, element 4's chance) 100, so Volendrung's roll always paralyzes"
+value = 100

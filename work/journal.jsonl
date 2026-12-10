@@ -12722,3 +12722,140 @@
 {"t":1796869134,"cmd":"show","args":["ACD.EXE+06BE2","--asm"],"ok":true}
 {"t":1796869138,"cmd":"show","args":["ACD.EXE+13118","--asm"],"ok":true}
 {"t":1796870952,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 3cdd716 started 1796868625"}
+{"t":1796900400,"cmd":"show","args":["--asm","ACD.EXE+2B2EC"],"ok":true}
+{"t":1796900406,"cmd":"show","args":["--asm","ACD.EXE+195A9"],"ok":true}
+{"t":1796900407,"cmd":"show","args":["--asm","ACD.EXE+2B2D0"],"ok":true}
+{"t":1796900409,"cmd":"show","args":["--asm","ACD.EXE+195AD"],"ok":true}
+{"t":1796900409,"cmd":"show","args":["--asm","ACD.EXE+2B270"],"ok":true}
+{"t":1796900565,"cmd":"show","args":["--asm","ACD.EXE+2AC07"],"ok":true}
+{"t":1796900567,"cmd":"show","args":["--asm","ACD.EXE+2AC10"],"ok":true}
+{"t":1796900589,"cmd":"show","args":["--asm","ACD.EXE+2AD30"],"ok":true}
+{"t":1796900589,"cmd":"show","args":["--asm","ACD.EXE+2AD80"],"ok":true}
+{"t":1796900589,"cmd":"show","args":["--asm","ACD.EXE+2ADD0"],"ok":true}
+{"t":1796900589,"cmd":"show","args":["--asm","ACD.EXE+2AE20"],"ok":true}
+{"t":1796900589,"cmd":"show","args":["--asm","ACD.EXE+2AE70"],"ok":true}
+{"t":1796900591,"cmd":"show","args":["--asm","ACD.EXE+2AE7E"],"ok":true}
+{"t":1796900594,"cmd":"show","args":["--help"],"ok":false}
+{"t":1796900596,"cmd":"show","args":["ACD.EXE+2B2EC"],"ok":true}
+{"t":1796900601,"cmd":"show","args":["--asm","ACD.EXE+2AA80"],"ok":true}
+{"t":1796900740,"cmd":"quirk","args":["volendrung_chance_from_player","--at","ACD.EXE+2B328","--what","Volendrung's paralysis (+2B2EC) rolls a percentage against DS:0208, the player's own record's +64h (element 4's chance), read through the data segment after the defender's class and flags were read through the creatures' segment: the defender's chance is never taken","--fix","the roll against the defender's record's +64h"],"ok":true}
+{"t":1796900835,"cmd":"record","args":["death"],"ok":true}
+{"t":1796900839,"cmd":"show","args":["ACD.EXE+06BA8"],"ok":true}
+{"t":1796900840,"cmd":"show","args":["--asm","ACD.EXE+06BA8"],"ok":true}
+{"t":1796900849,"cmd":"peek","args":["death","--tick","3","player_record.flags"],"ok":false}
+{"t":1796900849,"cmd":"peek","args":["death","--tick","4","player_record.flags"],"ok":false}
+{"t":1796900918,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false}
+{"t":1796900927,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false}
+{"t":1796900938,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false}
+{"t":1796901078,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false}
+{"t":1796901102,"cmd":"show","args":["--asm","ACD.EXE+1EE48"],"ok":true}
+{"t":1796901108,"cmd":"peek","args":["death","--tick","4","song_playing"],"ok":true}
+{"t":1796901129,"cmd":"watch","args":["death","song_playing","--tick","4","--ticks","2"],"ok":true}
+{"t":1796901151,"cmd":"files","args":["death"],"ok":true}
+{"t":1796901219,"cmd":"show","args":["--asm","ACD.EXE+1EE40"],"ok":true}
+{"t":1796901231,"cmd":"files","args":["death","--file","GLOBAL.BSA"],"ok":true}
+{"t":1796901231,"cmd":"show","args":["--asm","ACD.EXE+2FA0F"],"ok":true}
+{"t":1796901306,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 4: the files"}
+{"t":1796901312,"cmd":"files","args":["death","--file","AUTOMAP.64"],"ok":true}
+{"t":1796901346,"cmd":"peek","args":["death","--tick","4","moved_position"],"ok":true}
+{"t":1796901346,"cmd":"peek","args":["death","--tick","4","player_position"],"ok":true}
+{"t":1796901352,"cmd":"peek","args":["death","--tick","4","automap_seen","--all"],"ok":true}
+{"t":1796901355,"cmd":"files","args":["--help"],"ok":false}
+{"t":1796901448,"cmd":"record","args":["death"],"ok":true}
+{"t":1796901464,"cmd":"files","args":["death"],"ok":true}
+{"t":1796901489,"cmd":"record","args":["death"],"ok":true}
+{"t":1796901501,"cmd":"files","args":["death"],"ok":true}
+{"t":1796901543,"cmd":"record","args":["death"],"ok":true}
+{"t":1796901563,"cmd":"files","args":["death"],"ok":true}
+{"t":1796901614,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 5: the screen"}
+{"t":1796901623,"cmd":"frame","args":["death","--tick","6","--screen","--png","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/df6.png"],"ok":false}
+{"t":1796901623,"cmd":"frame","args":["death","--tick","8","--screen","--png","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/df8.png"],"ok":false}
+{"t":1796901623,"cmd":"frame","args":["death","--tick","10","--screen","--png","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/df10.png"],"ok":false}
+{"t":1796901627,"cmd":"trace","args":["death"],"ok":true}
+{"t":1796901629,"cmd":"trace","args":["death"],"ok":true}
+{"t":1796901647,"cmd":"peek","args":["death","--tick","4","pointer_drawn"],"ok":true}
+{"t":1796901647,"cmd":"peek","args":["death","--tick","4","screen_pointer"],"ok":true}
+{"t":1796901648,"cmd":"peek","args":["death","--tick","4","bar_pointer_shown"],"ok":true}
+{"t":1796901648,"cmd":"peek","args":["death","--tick","5","pointer_drawn"],"ok":true}
+{"t":1796901648,"cmd":"peek","args":["death","--tick","5","screen_pointer"],"ok":true}
+{"t":1796901648,"cmd":"peek","args":["death","--tick","5","bar_pointer_shown"],"ok":true}
+{"t":1796901650,"cmd":"peek","args":["death","--tick","6","pointer_drawn"],"ok":true}
+{"t":1796901651,"cmd":"peek","args":["death","--tick","6","screen_pointer"],"ok":true}
+{"t":1796901652,"cmd":"peek","args":["death","--tick","6","bar_pointer_shown"],"ok":true}
+{"t":1796901812,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 5: the screen"}
+{"t":1796901832,"cmd":"show","args":["--asm","ACD.EXE+01290","--session","death"],"ok":true}
+{"t":1796901864,"cmd":"files","args":["death","--lines","60"],"ok":true}
+{"t":1796901864,"cmd":"files","args":["death","--file","GLOBAL.BSA"],"ok":true}
+{"t":1796901867,"cmd":"files","args":["death","--file","GLOBAL.BSA","--lines","200"],"ok":true}
+{"t":1796901995,"cmd":"show","args":["--asm","ACD.EXE+056C8"],"ok":true}
+{"t":1796901998,"cmd":"show","args":["--asm","ACD.EXE+056CC"],"ok":true}
+{"t":1796902002,"cmd":"show","args":["--asm","ACD.EXE+0578D"],"ok":true}
+{"t":1796902002,"cmd":"show","args":["--asm","ACD.EXE+0582C"],"ok":true}
+{"t":1796902017,"cmd":"files","args":["cell","--file","GLOBAL.BSA","--lines","300"],"ok":true}
+{"t":1796902067,"cmd":"show","args":["--asm","ACD.EXE+013ED"],"ok":true}
+{"t":1796902067,"cmd":"show","args":["--asm","ACD.EXE+013BF"],"ok":true}
+{"t":1796902096,"cmd":"show","args":["--asm","ACD.EXE+0618F"],"ok":true}
+{"t":1796902146,"cmd":"watch","args":["death","pointer_drawn","--tick","5","--ticks","1"],"ok":true}
+{"t":1796902178,"cmd":"show","args":["ACD.EXE+223E5"],"ok":true}
+{"t":1796902180,"cmd":"show","args":["ACD.EXE+223AA"],"ok":true}
+{"t":1796902180,"cmd":"show","args":["ACD.EXE+06F34"],"ok":true}
+{"t":1796902223,"cmd":"show","args":["ACD.EXE+222C0"],"ok":true}
+{"t":1796902225,"cmd":"show","args":["--asm","ACD.EXE+13EF0"],"ok":true}
+{"t":1796902242,"cmd":"show","args":["--asm","ACD.EXE+222C0"],"ok":true}
+{"t":1796902242,"cmd":"show","args":["--asm","ACD.EXE+223AA"],"ok":true}
+{"t":1796902364,"cmd":"record","args":["death"],"ok":true}
+{"t":1796902373,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 5: the sound","sourced":3}
+{"t":1796902378,"cmd":"trace","args":["death","--tick","5"],"ok":true}
+{"t":1796902409,"cmd":"trace","args":["death","--tick","5"],"ok":true}
+{"t":1796902411,"cmd":"trace","args":["death","--tick","5"],"ok":true}
+{"t":1796902411,"cmd":"trace","args":["death","--tick","5"],"ok":true}
+{"t":1796902415,"cmd":"trace","args":["death","--tick","5"],"ok":true}
+{"t":1796902431,"cmd":"trace","args":["vision"],"ok":false}
+{"t":1796902431,"cmd":"trace","args":["vision","--tick","1"],"ok":false}
+{"t":1796902431,"cmd":"trace","args":["vision","--tick","2"],"ok":false}
+{"t":1796902431,"cmd":"trace","args":["vision","--tick","3"],"ok":false}
+{"t":1796902431,"cmd":"trace","args":["vision","--tick","4"],"ok":false}
+{"t":1796902431,"cmd":"trace","args":["vision","--tick","5"],"ok":false}
+{"t":1796902431,"cmd":"trace","args":["vision","--tick","6"],"ok":false}
+{"t":1796902431,"cmd":"trace","args":["vision","--tick","7"],"ok":false}
+{"t":1796902431,"cmd":"trace","args":["vision","--tick","8"],"ok":false}
+{"t":1796902547,"cmd":"watch","args":["death","ACD.EXE+466B0","--tick","5","--ticks","1"],"ok":true}
+{"t":1796902552,"cmd":"show","args":["--asm","ACD.EXE+23040"],"ok":true}
+{"t":1796902625,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false}
+{"t":1796902736,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 5: the screen"}
+{"t":1796902845,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 8: creatures[0].armour_agility","sourced":1}
+{"t":1796902864,"cmd":"show","args":["--asm","ACD.EXE+2204C"],"ok":true,"sourced":3}
+{"t":1796902870,"cmd":"show","args":["--asm","ACD.EXE+22058"],"ok":true}
+{"t":1796902940,"cmd":"record","args":["death"],"ok":true}
+{"t":1796902951,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 14: clock.minutes","sourced":2}
+{"t":1796902968,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 14: clock.minutes","sourced":2}
+{"t":1796902975,"cmd":"watch","args":["death","minute_start","--tick","14","--ticks","1"],"ok":true}
+{"t":1796903098,"cmd":"show","args":["--asm","ACD.EXE+0A49C"],"ok":true}
+{"t":1796903121,"cmd":"show","args":["ACD.EXE+00AE2"],"ok":true}
+{"t":1796903121,"cmd":"show","args":["--asm","ACD.EXE+00AD0"],"ok":true}
+{"t":1796903214,"cmd":"record","args":["death"],"ok":true}
+{"t":1796903225,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 14: clock.day_cycle","sourced":3}
+{"t":1796903230,"cmd":"show","args":["--asm","ACD.EXE+016F7"],"ok":true}
+{"t":1796903233,"cmd":"show","args":["--asm","ACD.EXE+22946"],"ok":true,"sourced":3}
+{"t":1796903235,"cmd":"show","args":["--asm","ACD.EXE+22946"],"ok":true,"sourced":3}
+{"t":1796903331,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 14: hit_effects[17].flags","sourced":3}
+{"t":1796903335,"cmd":"show","args":["--asm","ACD.EXE+027AE"],"ok":true}
+{"t":1796903440,"cmd":"watch","args":["death","clip_kept","--tick","14","--ticks","1"],"ok":true}
+{"t":1796903441,"cmd":"watch","args":["death","ACD.EXE+4831A","--tick","14","--ticks","1"],"ok":true}
+{"t":1796903445,"cmd":"watch","args":["death","clip_kept","--tick","14","--ticks","1"],"ok":true}
+{"t":1796903446,"cmd":"watch","args":["death","ACD.EXE+4631A","--tick","14","--ticks","1"],"ok":true}
+{"t":1796903457,"cmd":"show","args":["--asm","ACD.EXE+0A232"],"ok":true}
+{"t":1796903535,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 14: hit_effects[17].flags","sourced":3}
+{"t":1796903540,"cmd":"show","args":["--asm","ACD.EXE+2631B"],"ok":true,"sourced":3}
+{"t":1796903551,"cmd":"show","args":["--asm","ACD.EXE+0C015"],"ok":true}
+{"t":1796903625,"cmd":"show","args":["--asm","ACD.EXE+0C015"],"ok":true}
+{"t":1796903627,"cmd":"show","args":["--asm","clear_pass_tables"],"ok":true,"sourced":3}
+{"t":1796903718,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":false,"session":"death","end":"tick 14: the screen"}
+{"t":1796903741,"cmd":"compare","args":["mainload","--transplant","1"],"ok":false}
+{"t":1796903743,"cmd":"record","args":["mainload"],"ok":true}
+{"t":1796903745,"cmd":"compare","args":["mainload","--transplant","1"],"ok":false}
+{"t":1796903754,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
+{"t":1796903844,"cmd":"compare","args":["death","--transplant","1","--notes"],"ok":true,"session":"death","end":"match"}
+{"t":1796904154,"cmd":"suspects","args":["death"],"ok":true}
+{"t":1796904217,"cmd":"suspects","args":["death","--lines","100"],"ok":true}
+{"t":1796904256,"cmd":"standalone","ok":true}

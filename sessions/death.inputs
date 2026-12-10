@@ -1,3 +1,9 @@
 # From the dungeon session's tick 440 (a rat straight ahead), a scenario: the player's health 1; the rat comes and
-# bites, the player dies (+26B14): the world loop left, the death's cinematic (vision.flc, +00CE1), the main menu.
+# bites, the player dies (+26B14): the world loop left, the death's cinematic (vision.flc, +00CE1), the intro (its
+# title at 585.5 s, its story's scroll skipped by keys), the main menu; its Load game (0-320 x 0-63; driver x
+# doubled), the slot list's first row: the game folder's own save in slot 0, then its world for some seconds.
 557800:{mouse 320 110 0}
+588000:{enter} {enter} {enter}
+594000:{esc}
+598000:{click 320 30}
+601000:{click 320 8}

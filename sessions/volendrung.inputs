@@ -1,0 +1,14 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: the shortsword in the player's first slot
+# made Volendrung (kind 88h, worn, weapon_type 4: its class 0Dh), its condition 25000; the player's record's +64h
+# (DS:0208, element 4's chance) 100, so each blow's roll (+2B2EC) paralyzes the rat (quirk
+# `volendrung_chance_from_player`; fixed, the rat's own +64h); the rat's health 40, so more blows land. Swings (a
+# right-button drag down) at the rat.
+557800:{mouse 320 110 0}
+560500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+561800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+563100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+564400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+565700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+567000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+568300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+569600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}

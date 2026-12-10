@@ -113,7 +113,10 @@ impl Arena {
         }
         // The FLC plays after what the pass drew so far (the creation's end: the palette black).
         self.drawn.push(crate::drawn::Drawn::Show);
-        // +23040: the FLC with its callback, frame by frame as the run went (the driver's polls, the chunks after).
+        // +23040: the key queue emptied (+0710E); the FLC with its callback, frame by frame as the run went (the
+        // driver's polls, the chunks after); `pointer_drawn` | 400h (+23086, after +1EE24 cleared it).
+        crate::editor::empty_key_queue(tick);
+        self.flc_over = 0x400;
         let text = crate::cinematic::text(&text, &self.player_name());
         let mut cinematic = crate::cinematic::Cinematic::start(flc, &text, key, &mut self.narrated);
         // +2F75A's allocation of the narration's block: the heap's header it writes past the block's end.
@@ -139,6 +142,7 @@ impl Arena {
             crate::cinematic::After::Death { colour } => {
                 cinematic.colour = colour;
                 cinematic.loops = true;
+                cinematic.before_show = true;
             }
             _ => {}
         }
@@ -268,17 +272,22 @@ impl Arena {
         self.drawn.push(crate::drawn::Drawn::Clear(x, y, w, h));
         if self.level.location_kind == 4 {
             unported("a town's song after a cinematic (ACD.EXE+264EF: the name at DS:0FF0's word)");
-        } else if self.music.playing != 0 {
+        } else if self.music.playing != 0 && self.music.playing != 0xFFFF {
+            // +2FA20: a name's offset of FFFFh starts nothing (the death's path, +00CD3, sets it).
             let name = self.song_name(self.music.playing);
             self.music_driver.start_song(&name, self.settings.music_volume);
         }
     }
 
-    /// `+2204C`, the first game (DS:3B07 & 1, then set): the allocations (the creatures' records: 8, all 0), the
+    /// `+2204C`, the first game (unless DS:3B07 & 1, `first_game_done`, then set): the allocations (the creatures' records: 8, all 0), the
     /// table at DS:1B94 (unmapped), the clock (`+013FC`), the weapon's kind (`+03C4C`), the weather (`+148F3`), the
     /// spells' files (`+2A381`: not ported), `player_state` | 2000h, the start-up's flats (`+22014`: not ported),
     /// DS:CD00 FFFFh.
     pub(crate) fn first_game(&mut self) {
+        if self.first_game_done & 1 != 0 {
+            return;
+        }
+        self.first_game_done |= 1;
         self.liquid_forgotten();
         let record = crate::Creature {
             items: vec![Default::default(); CREATURE_ITEMS],
@@ -534,7 +543,7 @@ impl Arena {
     /// DS:C3B0's task, which world_setup set (`+04632`): `world_flags` | 1 for a race 6 or a class C9h (the player's
     /// record's +4, +5), DS:42B9 0, the horizon (`+231F9` outdoors, unless `player_state` & 800h; else the palette:
     /// the presentation's), `minute_start` the clock's count.
-    fn dungeon_loaded(&mut self, tick: &Tick) {
+    pub(crate) fn dungeon_loaded(&mut self, tick: &Tick) {
         let r = &self.player.record;
         if r.class == 0xC9 || r.race == 6 {
             self.flags.world |= 1;

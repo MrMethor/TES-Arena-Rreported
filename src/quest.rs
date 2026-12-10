@@ -599,6 +599,8 @@ impl Arena {
         self.drawn.push(Drawn::LevelKept);
         self.drawn.push(Drawn::Show);
         let mut story = Story::default();
+        // +1F2D2: `pointer_drawn` & FBFFh.
+        self.flc_over = 0;
         self.flc_once(tick, WALK_FLC, &mut story, None);
         self.flc_once(tick, AFLC2_FLC, &mut story, None);
         self.pass_shows.push(PassShow::Story(story));
@@ -622,6 +624,8 @@ impl Arena {
         if stage == 1 {
             self.drawn.extend([Drawn::Darkened, Drawn::Show]);
             let mut story = Story::default();
+            // +1F429: `pointer_drawn` & FBFFh.
+            self.flc_over = 0;
             self.flc_once(tick, STAFF_FLC, &mut story, None);
             self.flc_once(tick, KING_FLC, &mut story, None);
             self.pass_shows.push(PassShow::Story(story));
