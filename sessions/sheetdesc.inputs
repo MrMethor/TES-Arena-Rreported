@@ -1,0 +1,27 @@
+# From the dungeon session's tick 180 with seven items (an edit): the character sheet (F1), Next Page (264, 185) to the
+# equipment; each row (y 56 + 11 a row) right-clicked, its description let go by Space. The sheet stays open: the
+# walk's button let go in it would click the portrait.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508000:{rclick 120 56}
+509500:{keydown space}
+509800:{keyup space}
+511000:{rclick 120 67}
+512500:{keydown space}
+512800:{keyup space}
+514000:{rclick 120 78}
+515500:{keydown space}
+515800:{keyup space}
+517000:{rclick 120 89}
+518500:{keydown space}
+518800:{keyup space}
+520000:{rclick 120 100}
+521500:{keydown space}
+521800:{keyup space}
+523000:{rclick 120 111}
+524500:{keydown space}
+524800:{keyup space}
+526000:{rclick 120 122}
+527500:{keydown space}
+527800:{keyup space}

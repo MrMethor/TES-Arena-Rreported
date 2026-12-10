@@ -13236,3 +13236,35 @@
 {"t":1796921656,"cmd":"show","args":["ACD.EXE+19721","--asm"],"ok":true}
 {"t":1796921656,"cmd":"show","args":["ACD.EXE+19784","--asm"],"ok":true}
 {"t":1796921742,"cmd":"compare","args":["sheetdrop","--transplant","1"],"ok":true,"session":"sheetdrop","end":"match"}
+{"t":1796921757,"cmd":"suspects","args":["--judge","ACD.EXE+13B94","--not-a-bug","+13B7A scans each line of its text for the CR (repne scasb, 1F4h bytes): the text is in the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte, so its bytes 1 and 2 are the buffer's, read as its text"],"ok":true}
+{"t":1796921788,"cmd":"show","args":["ACD.EXE+197EF","--asm"],"ok":true}
+{"t":1796921788,"cmd":"show","args":["ACD.EXE+1986E","--asm"],"ok":true}
+{"t":1796921792,"cmd":"show","args":["ACD.EXE+39423","--bytes","48"],"ok":true}
+{"t":1796921792,"cmd":"show","args":["ACD.EXE+3942B","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+3943A","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+39454","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+39469","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+3947C","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+39487","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+394A0","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+394B3","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+38253","--bytes","48"],"ok":true}
+{"t":1796921793,"cmd":"show","args":["ACD.EXE+38296","--bytes","48"],"ok":true}
+{"t":1796921807,"cmd":"show","args":["ACD.EXE+19527","--asm"],"ok":true}
+{"t":1796921807,"cmd":"show","args":["ACD.EXE+20C3C","--asm"],"ok":true}
+{"t":1796922013,"cmd":"record","args":["sheetdesc"],"ok":true}
+{"t":1796922013,"cmd":"trace","args":["sheetdesc"],"ok":true}
+{"t":1796922028,"cmd":"compare","args":["sheetdesc","--transplant","1","--notes"],"ok":false,"session":"sheetdesc","end":"tick 8: the screen"}
+{"t":1796922036,"cmd":"show","args":["ACD.EXE+13850","--asm"],"ok":true}
+{"t":1796922038,"cmd":"show","args":["ACD.EXE+13708","--asm"],"ok":true}
+{"t":1796922040,"cmd":"show","args":["ACD.EXE+13870","--asm"],"ok":true}
+{"t":1796922046,"cmd":"show","args":["ACD.EXE+382CD","--bytes","16"],"ok":true}
+{"t":1796922124,"cmd":"compare","args":["sheetdesc","--transplant","1","--notes"],"ok":false,"session":"sheetdesc","end":"tick 23: the screen"}
+{"t":1796922211,"cmd":"compare","args":["sheetdesc","--transplant","1","--notes"],"ok":true,"session":"sheetdesc","end":"match"}
+{"t":1796922270,"cmd":"suspects","args":["sheetdesc","--lines","200"],"ok":true}
+{"t":1796922287,"cmd":"suspects","args":["--help"],"ok":false}
+{"t":1796922287,"cmd":"show","args":["ACD.EXE+26D37","--asm"],"ok":true}
+{"t":1796922293,"cmd":"show","args":["ACD.EXE+26D19","--asm"],"ok":true}
+{"t":1796922293,"cmd":"show","args":["DS:12AC"],"ok":true,"sourced":1}
+{"t":1796922293,"cmd":"show","args":["DS:12AE"],"ok":true}
+{"t":1796922305,"cmd":"suspects","args":["--judge","ACD.EXE+26D37","--quirk","person_cuirass_word_overlaps"],"ok":true}

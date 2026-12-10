@@ -119,6 +119,23 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   each worn one of its kind's class and category 2 among the items present: one of its own hand, or both hands not
   0, decides (+191AD: hand 0 never fits; of a hand, kind 3 only beside a worn 8Ah or 8Bh); one where either hand is
   0 doesn't. So two Rings (hand 0) can't both be worn.
+- A row right-clicked (+1359E's +132C8, 2026-12-10, session `sheetdesc`): after the row is selected and the list
+  drawn again, the buttons let go; the item's description (`+195FA`, `description` in sheet.rs) in `+13B7A`'s lines
+  (DS:12B0: 3, 4 with a weapon's or armour's effect) centred on 55h from y 95h (90h for 4), 0Bh apart, the first in
+  55h unless DS:12B2 isn't 0, the rest in FEh; then `move_buttons` 2, so the click wears nothing, and DS:B7C4's close
+  bit off. The name and a CR, then by the category: a magic item's (`+19721`, by its hand: 0 "%d charge(s) left" of
+  +3 below kind 80h, 2 "-%d to AR   Weight: n/a" of +4 / 5, else its effect, `+1986E`, whose line isn't counted); a
+  potion's (`+19638`: flags 2 by the text engine, template 597h + kind, not ported; else "1 use left    Weight:
+  n/a\rCondition: Fragile"); a weapon's "Damage: %d - %d  Weight: " (+4, +5) or armour's "-%d to AR   Weight: " (+4
+  / 5), then `+197EF`: the weight (the word at +1 from 100h byte-swapped, "%d kgs"; below, DS:2413's text, the
+  format's byte patched to `s`) and "Condition: %s" (`+19527`: the percent of the most, its low byte, against DS:5DEA's
+  7 steps, DS:5DF1's texts), then the effect (`+1986E`: magic, not broken unless of category 2, +0Fh not FFh: "+%d to
+  %s" of 10, or five times the kind and 10 for category 2, with DS:2B00's attribute +12h; without one, below kind 80h,
+  "%d use(s) left..." of the condition / 15). DS:12B2 is also the count of the words `+196B9` and `+197EF` push for
+  their sprintf, so a weapon's and armour's name is never in 55h (a drawing slip, if one, that changes nothing the game
+  does). An artifact's (kind from 80h, `+19784`: the text engine, a message box) and an entry's after the items
+  (3276:5AF3, 5B36) aren't ported. A potion of category 3 without flags 2 is listed as "%s (%d)" (+13870, 3276:5B6D)
+  with its count.
 - Item flags: 40h present, 80h worn, bits 2-3 the category (0 armour or shield, 1 weapon, 2 other, 3 none to
   wear), bits 4-5 the hand, 1 magic. Item classes for kinds from 80h: DS:36DD. Class tables in segment 3276:
   3C25 the weapons each class may use, 3C71 the shields, 3CA4 the armour's most, 6150 the class's magic.

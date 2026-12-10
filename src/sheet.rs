@@ -94,10 +94,31 @@ const NO_ROOM: u32 = TEXTS + 0x5A4F;
 const LOST_HERE: u32 = TEXTS + 0x5A24;
 const CANT_DROP: u32 = TEXTS + 0x5AAE;
 const DROP_ASK: u32 = TEXTS + 0x3C08;
+/// A potion's row: "%s (%d)".
+const POTION_COUNT: u32 = TEXTS + 0x5B6D;
 /// "This item can't be equipped.", "%ss cannot equip this item.", "You can only equip one %s."
 const CANT_EQUIP: u32 = TEXTS + 0x5A90;
 const CLASS_CANT: u32 = TEXTS + 0x3BEB;
 const ONLY_ONE: u32 = TEXTS + 0x5A74;
+/// The description's texts (3276): the weight (its second byte made `s` for a fraction's text, `+1981E`), the
+/// condition, a weapon's and armour's line, a magic item's charges, its effect, armour's line without a weight, uses,
+/// a potion's.
+const WEIGHT: u32 = TEXTS + 0x6CC3;
+const CONDITION: u32 = TEXTS + 0x6CCB;
+const DAMAGE: u32 = TEXTS + 0x6CDA;
+const ARMOUR_RATING: u32 = TEXTS + 0x6CF4;
+const CHARGES: u32 = TEXTS + 0x6D09;
+const PLUS_TO: u32 = TEXTS + 0x6D1C;
+const RATING_NO_WEIGHT: u32 = TEXTS + 0x6D27;
+const USES: u32 = TEXTS + 0x6D40;
+const FRAGILE: u32 = TEXTS + 0x6D53;
+/// The condition's steps in percent (DS:5DEA, 7) and their texts (DS:5DF1); the attributes' names (DS:2B00); the
+/// weights below 100h (DS:2413) and their texts (DS:2419).
+const CONDITION_STEPS: u32 = 0x3BA00 + 0x5DEA;
+const CONDITION_TEXTS: u32 = 0x3BA00 + 0x5DF1;
+const ATTRIBUTE_NAMES: u32 = 0x3BA00 + 0x2B00;
+const FRACTIONS: u32 = 0x3BA00 + 0x2413;
+const FRACTION_TEXTS: u32 = 0x3BA00 + 0x2419;
 /// A thief's plural's stem (DS:3E82), the classes' names (DS:2A62), the magic items' kinds by their hand (DS:1DD1, 2028).
 const THIEVE: u32 = 0x3BA00 + 0x3E82;
 const CLASS_NAMES: u32 = 0x3BA00 + 0x2A62;
@@ -276,9 +297,12 @@ impl Arena {
             if item.flags & 3 == 3 {
                 colour = if item.flags & 0x80 != 0 { 0x65 } else { 0x68 };
             }
+            // +13870: a potion (category 3) without flags 2 by its name and count, "%s (%d)" (3276:5B6D), +1 its
+            // count less one.
             let name = if crate::items::category(item) == 3 && item.flags & 2 == 0 {
-                unported("an unidentified magic item's name on the sheet (ACD.EXE+13870)");
-                Vec::new()
+                use crate::status::{Arg, sprintf};
+                let count = item.count.wrapping_add(1) as i16;
+                sprintf(&crate::choice::text(POTION_COUNT), &[Arg::S(crate::using::item_name(item)), Arg::D(count)])
             } else {
                 crate::using::item_name(item)
             };
@@ -665,11 +689,25 @@ impl Arena {
 
     /// `sheet_message`'s text: its first line, to its CR.
     fn sheet_text(&mut self, tick: &Tick, text: Vec<u8>, colour: u8) {
-        let line = text.split(|&b| b == 0x0D).next().unwrap_or(&[]).to_vec();
-        self.drawn.extend([
-            Drawn::Centred { font: crate::sheet_page::FONT, text: line, x: 0x55, y: 0xA0, colour },
-            Drawn::Copied,
-        ]);
+        self.sheet_lines(tick, &text, 1, 0xA0, colour, colour);
+    }
+
+    /// `+13B7A`: `lines` lines of `text`, each to its CR, centred on 55h from `y`, 0Bh apart: the first in `first`,
+    /// the rest in `colour` (DX's low byte, DS:9288 after each).
+    fn sheet_lines(&mut self, tick: &Tick, text: &[u8], lines: u16, y: u16, first: u8, colour: u8) {
+        let mut parts = text.split(|&b| b == 0x0D);
+        for n in 0..lines {
+            let line = parts.next().unwrap_or(&[]).to_vec();
+            let colour = if n == 0 { first } else { colour };
+            self.drawn.push(Drawn::Centred {
+                font: crate::sheet_page::FONT,
+                text: line,
+                x: 0x55,
+                y: y + 0x0B * n,
+                colour,
+            });
+        }
+        self.drawn.push(Drawn::Copied);
         self.buttons_let_go(tick);
         if crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick) {
             self.drawn.push(Drawn::Held);
@@ -692,7 +730,7 @@ impl Arena {
             return;
         }
         let old = list.selected;
-        self.list_row();
+        self.list_row(tick);
         let Some(list) = self.sheet.as_ref().map(|s| s.list.clone()) else {
             return;
         };
@@ -764,7 +802,7 @@ impl Arena {
     /// `+1359E`: the row under the mouse (61 its first's bottom, 11 apart; as many as the items present and the
     /// entries after them, at most 7) plus the first shown: selected; none, FFh. On it past the items, DS:1270 1
     /// (`+13896`); a right click on an item, its description (`+132C8`).
-    fn list_row(&mut self) {
+    fn list_row(&mut self, tick: &Tick) {
         let present = self
             .player
             .record
@@ -795,13 +833,141 @@ impl Arena {
             l.beyond = 1;
             unported("an entry after the items selected (ACD.EXE+13896)");
         }
-        if l.mode != 0 && right {
-            unported("an item's description on a right click (ACD.EXE+132C8)");
-        }
+        let (mode, beyond) = (l.mode, l.beyond);
         if moved {
             let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack, Drawn::PointerOff];
             drawn.extend(self.equipment_list());
             self.drawn.extend(drawn);
         }
+        if mode != 0 && right {
+            self.item_described(tick, beyond != 0);
+        }
     }
+
+    /// `+132C8`: the selected row's description on a right click: the buttons let go; an entry after the items
+    /// (DS:1270) its own text (not ported); an item's (`+195FA`) in `+13B7A`'s lines (DS:12B0, 3 or 4) from y 95h, or
+    /// 90h for 4, the first line in 55h unless DS:12B2 isn't 0, the rest in FEh; an artifact's in a message box (not
+    /// ported). Then `move_buttons` 2 (the click on the row selected wears nothing), DS:B7C4's close bit off.
+    fn item_described(&mut self, tick: &Tick, beyond: bool) {
+        self.buttons_let_go(tick);
+        if beyond {
+            unported("an entry after the items' description (ACD.EXE+132E9)");
+            return;
+        }
+        let Some(index) = self.sheet.as_ref().map(|s| usize::from(s.list.selected)) else {
+            return;
+        };
+        let Some(item) = self.player.record.items.get(index) else {
+            return;
+        };
+        let (text, lines, plain) = description(item);
+        if item.kind & 0x80 != 0 {
+            unported("an artifact's description in a message box (ACD.EXE+19784)");
+            return;
+        }
+        let y = if lines == 4 { 0x90 } else { 0x95 };
+        let first = if plain { 0xFE } else { 0x55 };
+        self.sheet_lines(tick, &text, lines, y, first, 0xFE);
+        self.movement.buttons = 2;
+        self.buttons.flags &= !crate::buttons::CLOSE;
+    }
+}
+
+/// `+195FA`: an item's description (DS:1044), its lines (DS:12B0) and whether its first isn't in 55h (DS:12B2 not 0):
+/// its name and a CR; then by its category: a magic item's (`+19721`), a potion's (`+19638`), a weapon's or armour's
+/// (`+196B9`). DS:12B2 is also the count of the words `+196B9` and `+197EF` push for their sprintf, so a weapon's and
+/// armour's name is never in 55h (a drawing slip the game goes on the same through, if one).
+fn description(item: &crate::Item) -> (Vec<u8>, u16, bool) {
+    use crate::status::{Arg, sprintf};
+    let format = crate::choice::text;
+    let mut text = crate::using::item_name(item);
+    text.push(0x0D);
+    let (mut lines, mut plain) = (3u16, false);
+    match crate::items::category(item) {
+        // +19721: by its hand: 0 its charges (below kind 80h), 2 the armour it gives, else its effect, whose line
+        // isn't counted (+195FA leaves +1986E's carry).
+        2 => match crate::items::hand(item) {
+            0 if item.kind < 0x80 => text.extend(sprintf(&format(CHARGES), &[Arg::U(u16::from(item.hands))])),
+            0 => {}
+            2 => text.extend(sprintf(&format(RATING_NO_WEIGHT), &[Arg::U(u16::from(item.low / 5))])),
+            _ => {
+                magic_line(item, &mut text);
+            }
+        },
+        // +19638: a potion of flags 2 by the text engine (not ported); else one use, fragile.
+        3 if item.flags & 2 != 0 => {
+            unported("a potion's description by the text engine (ACD.EXE+1963E)");
+            plain = true;
+            lines += 1;
+        }
+        3 => text.extend(format(FRAGILE)),
+        // +196B9: a weapon's damage or armour's rating, the weight and the condition (+197EF), its effect.
+        category => {
+            plain = true;
+            text.extend(if category == 1 {
+                sprintf(&format(DAMAGE), &[Arg::U(u16::from(item.low)), Arg::U(u16::from(item.high))])
+            } else {
+                sprintf(&format(ARMOUR_RATING), &[Arg::U(u16::from(item.low / 5))])
+            });
+            text.extend(weight_line(item));
+            text.extend(sprintf(&format(CONDITION), &[Arg::S(condition_text(item))]));
+            if magic_line(item, &mut text) {
+                lines += 1;
+            }
+        }
+    }
+    (text, lines, plain)
+}
+
+/// `+197EF`'s weight: the word at +1 from 100h byte-swapped, in kgs; below, its text among DS:2413's (`+20C3C`).
+fn weight_line(item: &crate::Item) -> Vec<u8> {
+    use crate::status::{Arg, sprintf};
+    let mut format = crate::choice::text(WEIGHT);
+    let weight = item.count;
+    if weight >= 0x100 {
+        return sprintf(&format, &[Arg::U(weight.swap_bytes())]);
+    }
+    let program = rrc_runtime::original::program();
+    let Some(at) = program.u16s(FRACTIONS, 3).iter().position(|&f| f == weight) else {
+        unported("an item's weight past DS:2413's fractions (+20C41 reads on)");
+        return Vec::new();
+    };
+    format[1] = b's';
+    sprintf(&format, &[Arg::S(crate::texts::nth_text(FRACTION_TEXTS, at).into_bytes())])
+}
+
+/// `+19527`: the condition's text: its percent of the most (the quotient's low byte; 0 with a most of 0), the first
+/// of DS:5DEA's 7 steps it isn't above (else the eighth), that of DS:5DF1's texts.
+fn condition_text(item: &crate::Item) -> Vec<u8> {
+    let step = if item.max_condition == 0 {
+        0
+    } else {
+        let percent = (u32::from(item.condition) * 100 / u32::from(item.max_condition)) as u8;
+        let steps = rrc_runtime::original::program().bytes(CONDITION_STEPS, 7);
+        steps.iter().position(|&s| percent <= s).unwrap_or(7)
+    };
+    crate::texts::nth_text(CONDITION_TEXTS, step).into_bytes()
+}
+
+/// `+1986E`: a magic item's effect, true when it adds a line (DS:12B0 one more): magic (flags 1), not broken (flags
+/// 2) unless of category 2, with an effect (+0Fh not FFh): its attribute (+12h) "+%d to %s", 10 or for category 2
+/// five times its kind and 10, then a CR more; without one, below kind 80h, its uses (the condition / 15).
+fn magic_line(item: &crate::Item, text: &mut Vec<u8>) -> bool {
+    use crate::status::{Arg, sprintf};
+    let category = crate::items::category(item);
+    if (category != 2 && item.flags & 2 != 0) || item.flags & 1 == 0 || item.magic == 0xFF {
+        return false;
+    }
+    if item.magic_attribute != 0xFF {
+        let amount = if category == 2 { u16::from(item.kind) * 5 + 10 } else { 10 };
+        let name = crate::texts::nth_text(ATTRIBUTE_NAMES, usize::from(item.magic_attribute)).into_bytes();
+        text.extend(sprintf(&crate::choice::text(PLUS_TO), &[Arg::U(amount), Arg::S(name)]));
+        text.push(0x0D);
+        return true;
+    }
+    if item.kind & 0x80 != 0 {
+        return false;
+    }
+    text.extend(sprintf(&crate::choice::text(USES), &[Arg::U(item.condition / 15)]));
+    true
 }
