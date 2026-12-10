@@ -389,15 +389,7 @@ impl Arena {
     /// a dungeon's level entered from `+237D0`; the automap's entry (`+0368E`); then the player out of a door or wall
     /// (`+02631`).
     fn level_changed_task(&mut self, tick: &Tick) {
-        for m in &mut self.missiles.records {
-            m.life = 0;
-        }
-        self.missiles.count = 0;
-        for i in 0..8 {
-            if let Some(flags) = self.spells.active.get_mut(i * 0x16 + 0x0A) {
-                *flags &= 0xFE;
-            }
-        }
+        crate::death::missiles_none(&mut self.missiles, &mut self.spells.active);
         let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
         for actor in self.actors.iter_mut().skip(15).take(8) {
             if actor.flags & 0x4000 == 0 {
@@ -915,8 +907,8 @@ impl Arena {
 
     /// `+00CAD`'s round: DS:0AB2 FFh, `moving_light_count` 0, `player_flags` & FDFFh, `options` & FEh, `level_number`
     /// 0, DS:4BD0 the place's kind, the music let go (`+2FE28`) and `song_playing` none; the game ended (`player_flags`
-    /// & 8000h) or won (DS:05B1 & 100h) not ported; the light's tables (`+00D44`: normal.lgt, the presentation's);
-    /// then the place: a town (0) made and entered.
+    /// & 8000h) not ported, the player dead (the record's 100h, `+00CE1`: `death_cinematic`); the light's tables
+    /// (`+00D44`: normal.lgt, the presentation's); then the place: a town (0) made and entered.
     fn places(&mut self, tick: &Tick) {
         self.missiles.light_count = 0;
         self.player.flags &= 0xFDFF;
@@ -927,6 +919,10 @@ impl Arena {
         self.music.playing = 0xFFFF;
         if self.player.flags & 0x8000 != 0 {
             unported("the game ended in the loop over places (ACD.EXE+00CDF)");
+            return;
+        }
+        if self.player.record.flags & 0x100 != 0 {
+            self.death_cinematic(tick);
             return;
         }
         // +00D44: normal.lgt read into the light tables' buffer.

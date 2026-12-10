@@ -1125,3 +1125,10 @@ what = "After a journey the province's map closes and +32446 puts back the world
 fix = "the world map's table put back with the rest (its own regions for the rest of its round)"
 shown = "journey tick 16: buttons.index"
 provenance = "agent"
+
+[[quirk]]
+name = "zero_attribute_creatures_when_dead"
+at = "ACD.EXE+26871"
+what = "The minute's zero-attribute check (+26864) tests the creatures' records (the first enemies_in_use, not dead) only when the player's record is dead (flags 100h: JE skips them while the player lives): a creature drained to a zero attribute doesn't die of it while the player lives."
+fix = "the creatures tested while the player lives (JNE)"
+provenance = "agent"

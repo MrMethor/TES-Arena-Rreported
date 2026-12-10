@@ -46,7 +46,7 @@ pub struct Creatures<'a> {
     pub map: &'a mut [u16],
     pub floor: &'a [u16],
     pub level: &'a mut Level,
-    pub flags: &'a Flags,
+    pub flags: &'a mut Flags,
     /// `held_items` and `woken_flat` (`wake.rs`): a creature put back into its flat gives its item back.
     pub held_items: &'a mut [u8],
     pub woken_flat: u8,
@@ -796,8 +796,16 @@ impl Creatures<'_> {
                 }
             }
             p.hp = p.hp.wrapping_sub(taken);
+            // +2AB6F: at 0 or below, the player's death (+26B14).
             if (p.hp as i16) <= 0 {
-                unported("the player's death (ACD.EXE+26B14)");
+                crate::death::player_dies(
+                    &mut self.player.record.flags,
+                    &mut self.flags.world,
+                    &mut self.spells.status,
+                    self.missiles,
+                    &mut self.spells.active,
+                    self.interface_stale,
+                );
             }
         }
         // ACD.EXE+2AB76: a tenth of the hit points or less flags the bar's warning (DS:0D39).

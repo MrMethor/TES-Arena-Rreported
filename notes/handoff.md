@@ -34,7 +34,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   the data segment). Four sessions from `dungeon`'s tick 441 (`weapon`, `weaponcritical`, `weaponclass`,
   `weaponclassraces`), 315 in scope, each matching whole; `questtharn`, `palaceslay` and `pilfercaught` still match.
   Left of item 1 (`notes/roadmap.md`): the rings, a weapon broken, gauntlets and classes 4Dh and CBh by a session, a
-  person of class 0Eh's blow.
+  person of class 0Eh's blow. Item 2, the player's death, is written and builds but no session has compared it yet:
+  `+26B14` (`death.rs`, from the bite, a spell, a status effect and a zero attribute), the loop over places' cinematic
+  (`+00CE1`), the main menu again with its intro (`+010A3`, `+010C9`); quirk `zero_attribute_creatures_when_dead`
+  (`+26871`). Session `death` is defined (from `dungeon`'s tick 441, the player's health 1), not recorded nor in scope:
+  next, record it, compare it, add the keys that end the cinematic and the intro.
 - **2026-12-09, later** (each session compared whole, all matching): four switches shown, 307 sessions in scope, the
   register at 136. `auraharm` (from `questblackgateitem` by edits: a creature of an aura race beside the player)
   shows `aura_own_coordinates`; `riddlenolocks` (`questriddle` with `level_lock_count` 0) shows

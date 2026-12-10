@@ -99,6 +99,7 @@ mod view;
 mod wake;
 mod wild;
 mod days;
+mod death;
 mod journey;
 mod worldmap;
 
@@ -1264,7 +1265,7 @@ impl Arena {
             map: self.map.as_deref_mut().unwrap_or(&mut []),
             floor: self.floor.as_deref().unwrap_or(&[]),
             level: &mut self.level,
-            flags: &self.flags,
+            flags: &mut self.flags,
             held_items: &mut self.held_items,
             woken_flat: self.woken_flat,
             flats_woken: &self.flats_woken,
@@ -2751,6 +2752,7 @@ impl Arena {
                         // +01644: the spells' durations, the status effects (+2EE38), then the rest of the event.
                         self.calendar().minute_durations();
                         self.status_effects_step();
+                        self.zero_attributes();
                         let (quest, roll) = match self.calendar().minute_event() {
                             Some(rolls) => rolls,
                             None => {

@@ -1,0 +1,3 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: the player's health 1; the rat comes and
+# bites, the player dies (+26B14): the world loop left, the death's cinematic (vision.flc, +00CE1), the main menu.
+557800:{mouse 320 110 0}

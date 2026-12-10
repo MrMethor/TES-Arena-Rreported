@@ -62,6 +62,9 @@ pub enum After {
     /// One of the main quest's ending's cinematics (`+1F2C6`): DS:9288 as it begins, whether it goes round (DS:A902
     /// 200h), and which of its three it is (1 to 3): played live, the ending goes on from it (`Arena::ending_from`).
     Ending { colour: u8, loops: bool, stage: u8 },
+    /// The player's death as the loop over places goes round (`+00CE1`): DS:9288 as it begins; played live, the
+    /// main menu follows (`Arena::main_menu_again`).
+    Death { colour: u8 },
 }
 
 /// A cinematic playing: its FLC and text, the loop's and the callback's state, its narration, and the frames the

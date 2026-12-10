@@ -1,0 +1,16 @@
+description = "from dungeon's tick 440, a scenario: the player's health 1, the rat's bite kills; the death's cinematic, the main menu"
+inputs = "death.inputs"
+seconds = 590.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the player's health 1, so the rat's first bite kills"
+
+[edit.value]
+hp = 1

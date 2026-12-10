@@ -135,6 +135,11 @@ impl Arena {
                 cinematic.loops = loops;
                 cinematic.in_order = true;
             }
+            // +00D32: DS:A902 | 200h, so it goes round till a key.
+            crate::cinematic::After::Death { colour } => {
+                cinematic.colour = colour;
+                cinematic.loops = true;
+            }
             _ => {}
         }
         let recorded = tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call");
@@ -233,6 +238,7 @@ impl Arena {
                     unported("the pass's rest after the Imperial palace's cinematic played live (ACD.EXE+041E4 on)");
                 }
                 crate::cinematic::After::Ending { stage, .. } => self.ending_from(tick, stage),
+                crate::cinematic::After::Death { .. } => self.main_menu_again(tick),
                 crate::cinematic::After::Taunt { kind, level } => {
                     self.taunt_ended();
                     let quests = self.quests();

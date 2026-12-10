@@ -451,7 +451,9 @@ impl Arena {
                 // +2F0A6: health at 0 is a death (+2F0C9: the player's, or +2F0E8); a creature's is `+2F0E8` (+2B0B0) anyway.
                 let (hp, flags) = (r.hp, r.flags);
                 if flags & 0x4000 != 0 && hp == 0 {
-                    unported("the player's death by a status effect (ACD.EXE+26B14)");
+                    // +2F0D7: the player's death (+26B14; the records on the player let go, this one too); then
+                    // BP into DS:A836, a scratch its users write before they read (changes nothing).
+                    self.player_dies();
                 } else if flags & 0x4000 == 0 && (hp == 0 || flags & 0x1000 != 0) {
                     if let Some(enemy) = self
                         .actors
@@ -591,11 +593,21 @@ fn effect_text(effect: &mut crate::Effect, kind: u8, r: &Creature, player: bool)
 
 /// `+2EC54`: the records on the creature at `on` let go. Whether there were any.
 pub(crate) fn status_release(status: &mut [u8], on: u16) -> bool {
+    release(status, |held, segment| held == on && segment != 0 && segment != DATA_SEGMENT)
+}
+
+/// `+2EC54` with DS:01A4 (the player's death, `+26B14`): the records on the player let go. Whether there were any.
+pub(crate) fn status_release_player(status: &mut [u8]) -> bool {
+    release(status, |held, segment| held == PLAYER_RECORD && segment == DATA_SEGMENT)
+}
+
+/// `+2EC54`'s loop: each record whose +28h far pointer `on` takes let go (`status_free`).
+fn release(status: &mut [u8], on: impl Fn(u16, u16) -> bool) -> bool {
     let mut any = false;
     for record in status.chunks_exact_mut(RECORD) {
         let held = u16::from_le_bytes([record[ON], record[ON + 1]]);
         let segment = u16::from_le_bytes([record[ON + 2], record[ON + 3]]);
-        if held == on && segment != 0 && segment != DATA_SEGMENT {
+        if on(held, segment) {
             record.fill(0);
             record[COUNT] = 0xFF;
             record[KIND] = 0xFF;

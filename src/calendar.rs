@@ -222,10 +222,7 @@ impl Calendar<'_> {
     /// The minute's event after the status effects: a zero attribute, the timers, the level check, the rest. None
     /// when a level was gained: the level-up runs before the rest (`minute_rest`).
     pub fn minute_event(&mut self) -> Option<(bool, bool)> {
-        // ACD.EXE+26864: a zero attribute kills.
-        if self.player.record.attributes.contains(&0) {
-            unported("the player's death by a zero attribute (ACD.EXE+26B14)");
-        }
+        // ACD.EXE+26864, a zero attribute's death, went before (`Arena::zero_attributes`).
         // ACD.EXE+1D5AA: the timers.
         let t = &mut self.clock.minute_timers;
         for i in 0..4 {

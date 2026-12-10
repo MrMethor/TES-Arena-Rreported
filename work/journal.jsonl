@@ -12683,3 +12683,41 @@
 {"t":1796868566,"cmd":"suspects","args":["weaponclass"],"ok":true}
 {"t":1796868579,"cmd":"suspects","args":["weaponclassraces"],"ok":true}
 {"t":1796868592,"cmd":"suspects","args":["weaponcritical"],"ok":true}
+{"t":1796868626,"cmd":"show","args":["ACD.EXE+26B14","--c"],"ok":true}
+{"t":1796868629,"cmd":"show","args":["ACD.EXE+26B14","--asm"],"ok":true}
+{"t":1796868632,"cmd":"show","args":["ACD.EXE+2A9DF","--asm"],"ok":true}
+{"t":1796868632,"cmd":"show","args":["ACD.EXE+3BFB1"],"ok":true}
+{"t":1796868632,"cmd":"show","args":["ACD.EXE+47D98"],"ok":true,"sourced":3}
+{"t":1796868659,"cmd":"show","args":["ACD.EXE+3BFB1","--all"],"ok":true}
+{"t":1796868662,"cmd":"show","args":["ACD.EXE+00CAD","--asm"],"ok":true}
+{"t":1796868666,"cmd":"show","args":["ACD.EXE+3C977"],"ok":true}
+{"t":1796868667,"cmd":"show","args":["ACD.EXE+0102E","--asm"],"ok":true}
+{"t":1796868683,"cmd":"show","args":["ACD.EXE+43A85","--texts","6"],"ok":true}
+{"t":1796868698,"cmd":"show","args":["ACD.EXE+2A7C0","--listing"],"ok":true}
+{"t":1796868699,"cmd":"show","args":["ACD.EXE+2A93F","--asm"],"ok":true}
+{"t":1796868701,"cmd":"show","args":["ACD.EXE+2AAE8","--asm"],"ok":true}
+{"t":1796868711,"cmd":"show","args":["ACD.EXE+2EC54","--asm"],"ok":true,"sourced":3}
+{"t":1796868715,"cmd":"show","args":["status_free","--asm"],"ok":true,"sourced":3}
+{"t":1796868731,"cmd":"show","args":["ACD.EXE+3C75A"],"ok":true}
+{"t":1796868760,"cmd":"show","args":["ACD.EXE+26864","--asm"],"ok":true}
+{"t":1796868767,"cmd":"show","args":["ACD.EXE+26896","--asm"],"ok":true}
+{"t":1796868781,"cmd":"show","args":["ACD.EXE+3C9F9"],"ok":true,"sourced":3}
+{"t":1796868819,"cmd":"show","args":["ACD.EXE+2F0A6","--asm"],"ok":true,"sourced":3}
+{"t":1796868821,"cmd":"show","args":["ACD.EXE+2F0D7","--asm"],"ok":true}
+{"t":1796868825,"cmd":"show","args":["ACD.EXE+46236"],"ok":true}
+{"t":1796868892,"cmd":"peek","args":["weapon","--tick","5","ACD.EXE+6A389","--len","8"],"ok":true}
+{"t":1796868892,"cmd":"peek","args":["weapon","--tick","5","ACD.EXE+6A7A7","--len","8"],"ok":true}
+{"t":1796868892,"cmd":"peek","args":["weapon","--tick","5","ACD.EXE+6ABC5","--len","8"],"ok":true}
+{"t":1796868894,"cmd":"peek","args":["pilfercaught","--tick","40","ACD.EXE+6A389","--len","8"],"ok":true}
+{"t":1796868906,"cmd":"quirk","args":["zero_attribute_creatures_when_dead","--at","ACD.EXE+26871","--what","The minute's zero-attribute check (+26864) tests the creatures' records (the first enemies_in_use, not dead) only when the player's record is dead (flags 100h: JE skips them while the player lives): a creature drained to a zero attribute doesn't die of it while the player lives.","--fix","the creatures tested while the player lives (JNE)"],"ok":true}
+{"t":1796868966,"cmd":"show","args":["ACD.EXE+010C9","--asm"],"ok":true}
+{"t":1796868968,"cmd":"show","args":["ACD.EXE+01246","--asm"],"ok":true}
+{"t":1796868999,"cmd":"show","args":["start_game","--asm"],"ok":true,"sourced":3}
+{"t":1796869095,"cmd":"session","args":["add","death","--seconds","590","--from","dungeon","--tick","441","--inputs","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/death.inputs","--description","from dungeon's tick 440, a scenario: the player's health 1, the rat's bite kills; the death's cinematic, the main menu"],"ok":true}
+{"t":1796869095,"cmd":"session","args":["edit","death","2","player_record","{\"hp\": 1}","--note","a scenario: the player's health 1, so the rat's first bite kills"],"ok":true}
+{"t":1796869113,"cmd":"show","args":["ACD.EXE+1338A","--asm"],"ok":true}
+{"t":1796869128,"cmd":"show","args":["ACD.EXE+133D4","--asm"],"ok":true}
+{"t":1796869129,"cmd":"show","args":["ACD.EXE+13B02","--asm"],"ok":true}
+{"t":1796869129,"cmd":"show","args":["ACD.EXE+06BDE","--asm"],"ok":true}
+{"t":1796869134,"cmd":"show","args":["ACD.EXE+06BE2","--asm"],"ok":true}
+{"t":1796869138,"cmd":"show","args":["ACD.EXE+13118","--asm"],"ok":true}

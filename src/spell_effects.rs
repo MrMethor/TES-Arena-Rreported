@@ -640,7 +640,7 @@ impl Arena {
             Target::Player => {
                 self.interface.stale = true;
                 if (self.player.record.hp as i16) <= 0 {
-                    unported("the player's death by a spell (ACD.EXE+26B14)");
+                    self.player_dies();
                 }
             }
             Target::Enemy(i) => {
