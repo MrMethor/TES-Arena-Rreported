@@ -168,13 +168,23 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   wait +16E76); then the buttons let go. The other list: nothing. An entry after the items (DS:1270): "This item
   can't be dropped." (5AAE). `sheet_backdrop`'s DS:12D0 set (outdoors, in water, a floor's word C00h or more past
   the page frame): "This item will be lost here.\rDrop anyway?" (5A24) as the question (not yet by a session). No
-  item present: nothing; none selected: "Drop what?" (5ACB, +13C65: not ported). Else "Do you wish to drop\rthe
+  item present: nothing; none selected: "Drop what?" (below). Else "Do you wish to drop\rthe
   %s?" (3C08) in DS:1026's font (102C past 37h characters), in `+16229`'s choice box on marble2.cif's tiles (DS:103A,
   not MARBLE's); Y (+13236): DS:13C8 the selected index, the item copied to DS:13DA, `item_remove`,
   `weapon_type_set`, nothing selected; the buttons let go, and the screen closes with DS:1299 or the figure drawn
   again (+13CF1); the first shown kept within the rows; the screen copied (+09466); the copy's worn flag cleared and
   `+24D11` makes its pile (`Arena::pile_dropped`: the player's cell from `moved_position`, the level, placed as the
   sheet closes by +24D69).
+- "Drop what?" (+1320A; 2026-12-10, `Sheet::drop_what`, session `sheetdropwhat`): with none selected, and after the
+  lost-here question's yes with none selected (+1323E), "Drop what?" (5ACB) by `+13B7A` in FEh, whose routine (DI
+  2325h, +13C65) sets DS:1299 and runs the equipment page's first five buttons (3276:57D8) as a screen of its own: the
+  list's click lets the buttons go and closes it (+1340D), the arrows scroll, Drop asks again ("Drop what?" within
+  "Drop what?"), Exit closes it. Then (+13C86) none selected; unless Exit ended it (DS:B7C6 4), the row under the
+  mouse (+1359E); DS:1299 0; the message's region put back; one selected, Drop again (+13118), its question. The
+  page's & 4 stays, so the rounds after it don't wait for the release: Exit's click, not let go, is the equipment
+  page's Exit too and closes it (quirk `drop_what_exit_closes_page`, shown by `sheetdropwhat` at tick 30), where the
+  list's click waits for the release first. A click below the rows (+1350D: none selected, the buttons not let go)
+  needs fewer than seven rows: not ported, no session reaches it.
 - An item clicked again (+13406, 2026-12-10, session `sheetequip`): one the class may not use (`+190B2`) or an entry
   after the items gives `+13520`'s message: an entry, one of category 2 or 3, or one worn out "This item can't be
   equipped." (3276:5A90), else "%ss cannot equip this item." (3BEB) with the class's name (a thief's DS:3E82

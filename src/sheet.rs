@@ -116,6 +116,8 @@ const POTION_COUNT: u32 = TEXTS + 0x5B6D;
 const CANT_EQUIP: u32 = TEXTS + 0x5A90;
 const CLASS_CANT: u32 = TEXTS + 0x3BEB;
 const ONLY_ONE: u32 = TEXTS + 0x5A74;
+/// Drop with none selected: "Drop what?".
+const DROP_WHAT: u32 = TEXTS + 0x5ACB;
 /// Spellbook's refusal: "You are not a spellcaster!".
 const NOT_A_CASTER: u32 = TEXTS + 0x5AD7;
 /// The description's texts (3276): the weight (its second byte made `s` for a fraction's text, `+1981E`), the
@@ -646,6 +648,9 @@ impl Arena {
                 if self.close_screen(tick) {
                     return true;
                 }
+                if self.sheet_handler_waits() {
+                    return false;
+                }
             }
             return self.run_buttons(tick, false);
         }
@@ -674,10 +679,17 @@ impl Arena {
             (Screen::First, 0) => self.next_page(),
             // +31596: Done, Exit.
             (Screen::First, 1) | (Screen::Equipment, 4) => self.buttons.flags |= CLOSE,
-            (Screen::Equipment, 0) => self.list_clicked(tick),
-            (Screen::Equipment, 1) => self.list_scrolled(true),
-            (Screen::Equipment, 2) => self.list_scrolled(false),
-            (Screen::Equipment, 3) => self.drop_clicked(tick),
+            (Screen::Equipment | Screen::DropWhat, 0) => self.list_clicked(tick),
+            (Screen::Equipment | Screen::DropWhat, 1) => self.list_scrolled(true),
+            (Screen::Equipment | Screen::DropWhat, 2) => self.list_scrolled(false),
+            (Screen::Equipment | Screen::DropWhat, 3) => self.drop_clicked(tick),
+            // +31596: "Drop what?"'s Exit, its button not let go (quirk drop_what_exit_closes_page: fixed, let go).
+            (Screen::DropWhat, 4) => {
+                if !rrc_runtime::keeps("drop_what_exit_closes_page") {
+                    self.buttons_let_go(tick);
+                }
+                self.buttons.flags |= CLOSE;
+            }
             (Screen::Equipment, 5) => self.spellbook_clicked(tick),
             _ => {}
         }
@@ -711,6 +723,10 @@ impl Arena {
 
     /// A sheet's screen of buttons ended and popped. True when the sheet closed.
     pub(crate) fn sheet_screen_closed(&mut self, screen: Screen, tick: &Tick) -> bool {
+        if screen == Screen::DropWhat {
+            self.drop_what_closed(tick);
+            return false;
+        }
         if screen == Screen::Equipment {
             // +13016: & 4 off, the buttons let go; +126C0: the page back, DS:B7C4 0, the first page drawn.
             self.buttons.flags &= !NO_RELEASE;
@@ -781,7 +797,7 @@ impl Arena {
     /// this here." (`+132A2`). Else the buttons let go; with the other list, nothing; an entry after the items, "This
     /// item can't be dropped." (`+1313B`); where it would be lost (DS:12D0), "This item will be lost here. Drop
     /// anyway?" in a choice box in DS:1026's font, its yes the drop (`+13236`); else with no item present nothing, and
-    /// none selected "Drop what?" (`+1320A`: not ported); the one selected "Do you wish to drop the <name>?" (DS:3C08
+    /// none selected "Drop what?" (`+1320A`, `drop_what`); the one selected "Do you wish to drop the <name>?" (DS:3C08
     /// in segment 3276h, `+08D14`) in DS:1026's font (DS:102C's past 55 characters) and colour FEh, its yes the drop.
     fn drop_clicked(&mut self, tick: &Tick) {
         if self.movement.input_flags & 0x20 != 0 {
@@ -806,7 +822,7 @@ impl Arena {
                 return;
             }
             if list.selected == 0xFF {
-                unported("Drop with no item selected: \"Drop what?\" and the list's click (ACD.EXE+1320A, +13C65)");
+                self.drop_what(tick);
                 return;
             }
             let Some(item) = self.player.record.items.get(usize::from(list.selected)) else { return };
@@ -870,7 +886,7 @@ impl Arena {
         }
     }
 
-    /// `+13236`: the item selected (none: "Drop what?", not ported) kept in DS:13C8 (`rest_room`'s byte) and copied to
+    /// `+13236`: the item selected (none: "Drop what?", `drop_what`) kept in DS:13C8 (`rest_room`'s byte) and copied to
     /// DS:13DA, taken from the record (`item_remove`), the weapon's type again (`+18C5A`), none selected; `+13630`: the
     /// buttons let go, and with DS:1299 the list's screen closed (`+31596`), else the figure's page drawn again
     /// (`+13CF1`); the first shown brought back to the last at most where it is past 7 from the end; the buffer
@@ -878,7 +894,8 @@ impl Arena {
     fn item_dropped(&mut self, tick: &Tick) {
         let Some(selected) = self.sheet.as_ref().map(|s| s.list.selected) else { return };
         if selected == 0xFF {
-            unported("Drop's yes with no item selected (ACD.EXE+1320A)");
+            // +1323E: the question asked where an item would be lost, before a selection was looked for.
+            self.drop_what(tick);
             return;
         }
         let index = usize::from(selected);
@@ -957,9 +974,55 @@ impl Arena {
         self.sheet_lines(tick, &text, 1, 0xA0, colour, colour);
     }
 
+    /// `+1320A`: none selected, "Drop what?" (3276:5ACB) in `+13B7A`'s line in FEh, its routine `+13C65`: DS:1299 1,
+    /// the pointer off, and the equipment page's first five buttons run as a screen of their own (3276:57D8), which
+    /// the list's click closes (`+1340D`); then `drop_what_closed`.
+    fn drop_what(&mut self, tick: &Tick) {
+        self.sheet_lines_drawn(&crate::choice::text(DROP_WHAT), 1, 0xA0, 0xFE, 0xFE);
+        self.buttons_let_go(tick);
+        if let Some(s) = &mut self.sheet {
+            s.list.closes = 1;
+        }
+        self.drawn.push(Drawn::PointerOff);
+        self.enter(Screen::DropWhat);
+    }
+
+    /// `+13C86`: none selected; unless Exit ended the screen (DS:B7C6 4), the row under the mouse (`+1359E`); DS:1299
+    /// 0, the buffer copied, DS:B7C4's close bit off; `+13BC1`: the message's region put back, copied; `+1322A`: one
+    /// selected, Drop again (`+13118`).
+    fn drop_what_closed(&mut self, tick: &Tick) {
+        if let Some(s) = &mut self.sheet {
+            s.list.selected = 0xFF;
+        }
+        if self.buttons.index != 4 {
+            self.list_row(tick);
+        }
+        if let Some(s) = &mut self.sheet {
+            s.list.closes = 0;
+        }
+        self.buttons.flags &= !CLOSE;
+        self.drawn.extend([Drawn::Copied, Drawn::MessagePutBack, Drawn::Copied]);
+        if self.sheet.as_ref().is_some_and(|s| s.list.selected != 0xFF) {
+            self.drop_clicked(tick);
+        }
+    }
+
     /// `+13B7A`: `lines` lines of `text`, each to its CR, centred on 55h from `y`, 0Bh apart: the first in `first`,
     /// the rest in `colour` (DX's low byte, DS:9288 after each).
     fn sheet_lines(&mut self, tick: &Tick, text: &[u8], lines: u16, y: u16, first: u8, colour: u8) {
+        self.sheet_lines_drawn(text, lines, y, first, colour);
+        self.buttons_let_go(tick);
+        if crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick) {
+            self.drawn.push(Drawn::Held);
+        } else {
+            self.drawn.push(Drawn::Wait);
+            self.message_waits = self.message_waits.saturating_add(1);
+        }
+        self.drawn.extend([Drawn::MessagePutBack, Drawn::Copied]);
+    }
+
+    /// `+13B7A`'s lines drawn and the buffer copied.
+    fn sheet_lines_drawn(&mut self, text: &[u8], lines: u16, y: u16, first: u8, colour: u8) {
         let mut parts = text.split(|&b| b == 0x0D);
         for n in 0..lines {
             let line = parts.next().unwrap_or(&[]).to_vec();
@@ -973,14 +1036,6 @@ impl Arena {
             });
         }
         self.drawn.push(Drawn::Copied);
-        self.buttons_let_go(tick);
-        if crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick) {
-            self.drawn.push(Drawn::Held);
-        } else {
-            self.drawn.push(Drawn::Wait);
-            self.message_waits = self.message_waits.saturating_add(1);
-        }
-        self.drawn.extend([Drawn::MessagePutBack, Drawn::Copied]);
     }
 
     /// `+13406`: a click in the equipment's list: the row under the mouse selected (`+1359E`); a click on the one
@@ -991,7 +1046,9 @@ impl Arena {
             return;
         };
         if list.closes != 0 {
-            unported("the equipment list closing on a click (ACD.EXE+1340D)");
+            // +1340D: "Drop what?"'s screen: the buttons let go and it closes (+31596).
+            self.buttons_let_go(tick);
+            self.buttons.flags |= CLOSE;
             return;
         }
         let old = list.selected;

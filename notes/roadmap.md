@@ -95,8 +95,10 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    two-handed weapon taking off the shield, a shield the shield or the two-handed weapon (+18FDF, +18E88), and the
    armour worn on the figure (+13D25: no face under a helm, the greaves under the shirt, +138CD's pieces by class and
    material): session `twohanded`. A magic item's effect on and off (+169B4, +16A5A, +2F1E7; DS:1AA4 mapped):
-   session `magicworn`, quirks `item_off_attribute_wraps` (shown) and `item_off_status_any_record`. Left: Drop's
-   no-room and lost-here messages by a session, "Drop what?" (+13C65), the rest of the item. The entries after the
+   session `magicworn`, quirks `item_off_attribute_wraps` (shown) and `item_off_status_any_record`. "Drop what?"
+   (+1320A, +13C65: the page's buttons as a screen of their own; its Exit closes the page too, quirk
+   `drop_what_exit_closes_page`, shown): session `sheetdropwhat`. Left: Drop's no-room and lost-here messages by a
+   session, the rest of the item. The entries after the
    items (+1BB46, +24B6D: a taken job's person, name and class or item, the main quest's item, the staff pieces; their
    rows, selection and description, +13896): sessions `sheetquest`, `sheetcapture`, `sheetescort`, `sheetdeliver`.
    Spellbook (+13CA5: the other list, the spells, +1369C, its arrows and rows; "You are not a spellcaster!") and the

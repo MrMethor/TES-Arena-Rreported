@@ -1,0 +1,31 @@
+# From the dungeon session's tick 180 with nine items (an edit, as sheetdrop's): the character sheet (F1), Next Page
+# (264, 185); the second row (120, 68) selected and dropped (Drop (296, 194), Y): none selected. Drop: "Drop what?",
+# the page's first five buttons a screen of their own (+13C65); the third row (120, 79) clicked: it closes, the row
+# selected, Drop again: its question, Y. Drop: "Drop what?", Exit (40, 194): the click still down closes the
+# equipment page too (quirk drop_what_exit_closes_page). Next Page again; Drop (the first row): Y. Drop: "Drop what?",
+# Drop within it: "Drop what?" again; the first row (120, 57): the inner one closes, Drop asks, N; Exit (40, 194)
+# closes the outer one and the page. Done (30, 178).
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 120 68}
+510500:{click 296 194}
+512500:{keydown y}
+512800:{keyup y}
+514500:{click 296 194}
+516500:{click 120 79}
+518500:{keydown y}
+518800:{keyup y}
+520500:{click 296 194}
+522500:{click 40 194}
+524500:{click 264 185}
+526500:{click 296 194}
+528500:{keydown y}
+528800:{keyup y}
+530500:{click 296 194}
+532500:{click 296 194}
+534500:{click 120 57}
+536500:{keydown n}
+536800:{keyup n}
+538500:{click 40 194}
+540500:{click 30 178}

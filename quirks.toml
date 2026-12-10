@@ -265,6 +265,14 @@ shown = "drinkbeer tick 21: the screen"
 provenance = "agent"
 
 [[quirk]]
+name = "drop_what_exit_closes_page"
+at = "ACD.EXE+13C82"
+what = """"Drop what?" runs the equipment page's buttons as a screen of their own (+13C65) with the page's DS:B7C4 & 4 kept (no wait for the release): its list's click waits for the release before closing it (+1340D), but its Exit (+31596) doesn't, so the button still down is the equipment page's next round's Exit too, in the same place: one click closes both, back to the sheet's first page"""
+fix = """Exit in "Drop what?" waits for the buttons' release before closing it, as its list's click does"""
+shown = "sheetdropwhat tick 30: buttons.flags"
+provenance = "agent"
+
+[[quirk]]
 name = "editor_cursor_first_width"
 at = "ACD.EXE+0A1C6"
 what = "the text editor's start (+0A1B9) places the cursor by the click's pixel offset (CX) measured in the text's first character's width at every step (SI never advanced; a space's the font's +1 and 1), counting past the text's end: a click right of a short name puts the cursor beyond its zero, and what is typed lands there"

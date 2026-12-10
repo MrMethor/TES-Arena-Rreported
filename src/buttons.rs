@@ -21,6 +21,8 @@ pub enum Screen {
     First,
     /// The character sheet's equipment page (3276:57D8): the list, its arrows, Drop, Exit, Spellbook.
     Equipment,
+    /// Drop's "Drop what?" (`+13C65`): the equipment page's first five buttons, the list's click closing it.
+    DropWhat,
     /// The creation's attributes (`+12B6F`, 3276:5312): Done (Esc), the eight attributes (S I W A D E P L), the
     /// arrows beside the one picked (which move: `+12E05` writes their y), the name.
     Attributes,
@@ -35,6 +37,7 @@ impl Screen {
             Screen::MainMenu => (0x38A60, 3),
             Screen::First => (0x37A10, 2),
             Screen::Equipment => (0x37F38, 6),
+            Screen::DropWhat => (0x37F38, 5),
             Screen::Attributes => (0x37A72, 11),
             Screen::Face => (0x385F0, 2),
         }
@@ -150,10 +153,13 @@ impl Arena {
                     at_wait = false;
                     continue;
                 }
-                // Ended: the screen closes, and what opened it goes on.
+                // Ended: the screen closes, and what opened it goes on (a handler's wait it reaches ends the pass).
                 while self.buttons.flags & CLOSE != 0 {
                     if self.close_screen(tick) {
                         return true;
+                    }
+                    if self.sheet_handler_waits() {
+                        return false;
                     }
                 }
             }
@@ -227,7 +233,7 @@ impl Arena {
         match screen {
             // +31596: each of the main menu's closes it.
             Screen::MainMenu => self.buttons.flags |= CLOSE,
-            Screen::First | Screen::Equipment => self.sheet_button(screen, i, tick),
+            Screen::First | Screen::Equipment | Screen::DropWhat => self.sheet_button(screen, i, tick),
             Screen::Attributes => self.attributes_button(i, tick),
             // The portrait (+31596) closes it; Done (+14600): & FBh, closed, DS:1298 1.
             Screen::Face => {
@@ -244,7 +250,7 @@ impl Arena {
     pub(crate) fn close_screen(&mut self, tick: &Tick) -> bool {
         match self.buttons.screens.pop() {
             Some(Screen::MainMenu | Screen::Attributes | Screen::Face) | None => true,
-            Some(screen @ (Screen::First | Screen::Equipment)) => {
+            Some(screen @ (Screen::First | Screen::Equipment | Screen::DropWhat)) => {
                 self.sheet_screen_closed(screen, tick)
             }
         }

@@ -26,8 +26,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   clicks had come before a main-menu load's sheet was ready, so it never showed the list); `sheetspellpage` and
   `sheetspelldelete` match whole. The census at b6b5ace found only the known two items. Then the name edited on the
   page (+17F39: the editor on the page's copy, the record's name and the spells' files written): `sheetspellname`
-  matches whole, 341 in scope. Next in item 3: an artifact's description (+19784), a potion's by the text engine
-  (+1963E), "Drop what?" (+13C65). The new sync point and hook made every recording stale: the census at b89caed, on
+  matches whole. Then "Drop what?" (+1320A, +13C65: the page's first five buttons as a screen of their own, a
+  `Screen::DropWhat`), whose Exit, not let go, closes the equipment page too (quirk `drop_what_exit_closes_page`,
+  shown): `sheetdropwhat` matches whole, 342 in scope. Next in item 3: an artifact's description (+19784), a
+  potion's by the text engine (+1963E), the magic pieces' colours (+139FF), the helm's race extras (+13960). The new sync point and hook made every recording stale: the census at b89caed, on
   a copy, re-records all.
 - **2026-12-10, last**: Spellbook on the equipment page (`sheet.rs` `spellbook_clicked`, `spell_list`, +13CA5,
   +1369C): the spells' list, its arrows and rows, the switch back; a class that can't cast gets "You are not a
