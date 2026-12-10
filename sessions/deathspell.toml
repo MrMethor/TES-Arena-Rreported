@@ -1,7 +1,16 @@
-description = "from questgrovepiece's tick 23 (one cell from Elden Grove's third piece, a caster near), the piece not clicked: a creature's spell kills the player; the death's cinematic begun"
+description = "from questgrovepiece's tick 23 (one cell from Elden Grove's third piece, a caster near), the piece not clicked: a creature's spell kills the player; the death's cinematic, the intro, the main menu"
 inputs = "deathspell.inputs"
-seconds = 1085.0
+seconds = 1110.0
 
 [from]
 session = "questgrovepiece"
 tick = 23
+cycle = 8526454461
+
+[trace]
+hash = "03008c3bb232e3d7f19290bca5f17ac0011afbebd014524ad600a421714f1608"
+run = "61b6039aa53f22851184fe63d76b9b9551924208a445c836e72eb7223cc2b67a"
+ticks = 14
+clockwork = "0.1.0"
+memory = "668b15269f77587a29ba23e2f826655bf1f9b7921eb4ae7841a988ba51d23d1b"
+identity = "bf7c14ca9e118961c626cf567c5fd9de9c3455187341ecff782564923ac28900"

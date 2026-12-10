@@ -5,8 +5,8 @@
 use crate::missiles::Missiles;
 
 /// `+26B14`: the player's record's flags | 100h (dead), `world_flags` | 80h (the world loop left at the pass's end),
-/// the status records on the player let go (`+2EC54` with DS:01A4: each `status_free`, `interface_state` | 80h), and
-/// `+2A9DF` (`missiles_none`).
+/// the status records on the player let go (`+2EC54` with DS:01A4: each `status_free`, `interface_state` | 80h, then
+/// the record's flags' low byte cleared, `+2EC7D`: poisoned, diseased...), and `+2A9DF` (`missiles_none`).
 pub(crate) fn player_dies(
     record_flags: &mut u16,
     world: &mut u16,
@@ -20,6 +20,7 @@ pub(crate) fn player_dies(
     if crate::status_effects::status_release_player(status) {
         *interface_stale = true;
     }
+    *record_flags &= 0xFF00;
     missiles_none(missiles, active);
 }
 

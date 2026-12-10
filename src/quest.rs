@@ -573,17 +573,18 @@ impl Arena {
     /// `+1F2C6`, the main quest's ending: `clip_rect`'s bottom and `song_playing` kept; `+1F430` (the screen and the
     /// palette kept, `+06E38` and `+0A69E`; the music let go, `+2FE28`; the palette faded to black, `+16EF2`;
     /// `evlintro.xmi` (DS:80B0) started, `+2FA0F`; the level written away, `+0A611`); `walk.flc` and `aflc2.flc`
-    /// (DS:803D, DS:8046) played once (`+231D5`, DS:A902 & FBFFh: over a cleared buffer); three cinematics
-    /// (`+1ED99`, `cinematic_song_kept` 1 before each, so `evlintro.xmi` plays on and their song, `wingame.xmi`
-    /// (DS:80BD), never: quirk `ending_win_song_kept_out`): `nujagdth.flc` (DS:8050) with template 57Ch in DS:9288
-    /// 64h, once through (DS:A902 & FCFFh), then the palette faded (`+16EF2`), `staff.flc` and `king.flc` (DS:805D,
-    /// DS:8067) played once, `nuking.flc` (DS:8070) with 57Dh and with 57Fh in 99h, going round (200h); the palette
-    /// faded, the buffer cleared and copied (`+09426`, `+09466`); `house.img` (DS:807B) read (`+07428`), drawn into the
-    /// buffer at its place (`+05828`) and its palette set (`+09B4E`); 579h's text (`+1BCAC` with AX 2, DS:101C FFh:
-    /// its codes left, lines of 60) in DS:102C's font, colour 5Ch, each line centred on 160 from y 32h, 10 apart; the
-    /// buffer copied; a key or a click waited for (`+16E72`); `song_playing` back and `+1F466`: the music let go, the
-    /// view's rectangle cleared (`+04EFD`), with `input_flags` & 1000h the buffer cleared and copied, else in a town
-    /// its song (`+264EF`) or the one that played; the level back (`+0A6B5`); the clip the screen's (`+09A98`).
+    /// (DS:803D, DS:8046) played once (`+231D5`, DS:A902 & FBFFh: over a cleared buffer); three cinematics (`+1ED99`,
+    /// `cinematic_song_kept` 1 before each, so `evlintro.xmi` plays on and their song, `wingame.xmi` (DS:80BD), never:
+    /// quirk `ending_win_song_kept_out`): `nujagdth.flc` (DS:8050) with template 57Ch in DS:9288 64h, once through
+    /// (DS:A902 & FCFFh), then the palette faded (`+16EF2`), `staff.flc` and `king.flc` (DS:805D, DS:8067) played once
+    /// (400h as the cinematic left it: over the buffer in the clip), `nuking.flc` (DS:8070) with 57Dh and with 57Fh in
+    /// 99h, going round (200h); the palette faded, the buffer cleared and copied (`+09426`, `+09466`); `house.img`
+    /// (DS:807B) read (`+07428`), drawn into the buffer at its place (`+05828`) and its palette set (`+09B4E`); 579h's
+    /// text (`+1BCAC` with AX 2, DS:101C FFh: its codes left, lines of 60) in DS:102C's font, colour 5Ch, each line
+    /// centred on 160 from y 32h, 10 apart; the buffer copied; a key or a click waited for (`+16E72`); `song_playing`
+    /// back and `+1F466`: the music let go, the view's rectangle cleared (`+04EFD`), with `input_flags` & 1000h the
+    /// buffer cleared and copied, else in a town its song (`+264EF`) or the one that played; the level back (`+0A6B5`);
+    /// the clip the screen's (`+09A98`); `pointer_drawn` & FBFFh (`+1F429`).
     fn quest_ending(&mut self, tick: &Tick) {
         use crate::drawn::Drawn;
         use crate::story::{PassShow, Story};
@@ -624,10 +625,10 @@ impl Arena {
         if stage == 1 {
             self.drawn.extend([Drawn::Darkened, Drawn::Show]);
             let mut story = Story::default();
-            // +1F429: `pointer_drawn` & FBFFh.
-            self.flc_over = 0;
-            self.flc_once(tick, STAFF_FLC, &mut story, None);
-            self.flc_once(tick, KING_FLC, &mut story, None);
+            // `pointer_drawn`'s 400h as the first cinematic left it (+23086): both go over the buffer in its clip.
+            let over = self.flc_over_clip();
+            self.flc_once(tick, STAFF_FLC, &mut story, over);
+            self.flc_once(tick, KING_FLC, &mut story, over);
             self.pass_shows.push(PassShow::Story(story));
             if !self.ending_cinematic(tick, NUKING_FLC, 0x57D, 0x99, true, 2) {
                 return;
@@ -673,6 +674,8 @@ impl Arena {
         self.map_block(true);
         self.drawn.extend([Drawn::Black, Drawn::ScreenBack, Drawn::Copied, Drawn::LevelPaletteBack]);
         self.clip = crate::interface::SCREEN_CLIP.to_vec();
+        // +1F429: `pointer_drawn` & FBFFh.
+        self.flc_over = 0;
     }
 
     /// One of the ending's cinematics (`+1ED99` with `cinematic_song_kept` 1): the screen kept as it begins

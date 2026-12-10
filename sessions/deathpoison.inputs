@@ -1,0 +1,7 @@
+# From the dungeon session's tick 180 (no enemies active, no key held), a scenario: a status record that takes 5
+# health a minute on the player, the health 3: the next minute's step (+2EE38, +2EF07) takes it to 0, the player's
+# death (+2F0C9, +26B14); the death's cinematic (+00CE1), the intro (its story's scroll skipped by keys, as session
+# death's), the main menu.
+503500:{mouse 160 80 0}
+536400:{enter} {enter} {enter}
+542400:{esc}

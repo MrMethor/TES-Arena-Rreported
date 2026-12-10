@@ -17,7 +17,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-10, last**: the collapse from fatigue (`+29024`, `death.rs`; `notes/systems.md`, the player's death):
+- **2026-12-10, latest**: the census of 2b28e2b (324 sessions, counts 3) found one field: `questfiregem`'s
+  `flc_over` at tick 18, newly mapped since its last census. The ending clears `pointer_drawn`'s 400h at its last
+  instruction (`+1F429`, after the key); the port had it before staff.flc and king.flc, which play with it set. The
+  death by a creature's spell and by a status effect: sessions `deathspell` (from `questgrovepiece`'s tick 23) and
+  `deathpoison` (from `dungeon`'s tick 180 by a poison's record edited on) match whole, 326 in scope. `+26B14`'s
+  `status_release` clears the flags' low byte unconditionally (`+2EC7D`); a death's pass draws the gauges before the
+  cinematic only where it ran `input_frame` (`gauges_drawn`). Open: `deathspell` from its tick 1 differs in one pixel
+  at tick 2, view state a transplant at `questgrovepiece`'s tick 23 doesn't carry (`notes/systems.md`). Next: the
+  census on a copy at the new HEAD, then ranked item 3 (the equipment list).
+- **2026-12-10, earlier still**: the collapse from fatigue (`+29024`, `death.rs`; `notes/systems.md`, the player's death):
   sessions `collapse` (from `dungeon`'s tick 180, the fatigue 5: the box, the hour, 165 ticks) and
   `collapsemonsters` (from its tick 440, enemies active: the box, the death) match whole, 324 in scope. The pass draws
   the view's clear before a box after the compass (`Drawn::Clear`). Rrecreate D263: the original's files are read

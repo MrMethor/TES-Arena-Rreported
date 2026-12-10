@@ -360,13 +360,16 @@ Both need outdoors first, or a save on a level with a wall down.
 ## The player's death and a game loaded after it (2026-12-10; `src/death.rs`, `src/new_game.rs`, `src/saving.rs`; session `death`)
 
 - The death by a blow (`+26B14` from `bite`): the record's flags | 100h, `world_flags` | 80h (the loop left at the
-  pass's end), the status records on the player let go, the missiles none (`+2A9DF`). The loop over places
+  pass's end), the status records on the player let go and the flags' low byte cleared (`+2EC54`, its `+2EC7D`
+  unconditional, whatever was let go), the missiles none (`+2A9DF`). The loop over places
   (`+00CAD`) then plays the death's cinematic (`+00CE1`: vision.flc with none of the main quest's pieces, jagar.flc
   with some, none at nine) with the song's name offset FFFFh at `+00CD3`: `+2FA0F` starts nothing for it (`+2FA20`).
   `+23040` (every cinematic) empties the key queue first (`+0710E`): a key left from the world would end it at once
   (`+065CD`), as the port's did before (one narration chunk of three).
 - `pointer_drawn` 400h: set by `+23086` as each cinematic plays (and by `+223E5`, the class's questions, not ported),
-  cleared by `+1EE24` just before, and by `+1F2D2` and `+1F429` at the quest's end. With it, `+0618F` (AX 2) draws
+  cleared by `+1EE24` just before, and at the quest's end by `+1F2D2` (before walk.flc and aflc2.flc, over a cleared
+  buffer) and by `+1F429`, its last instruction, after the key; staff.flc and king.flc play with it as the first
+  cinematic left it (the census of 2b28e2b found the port clearing it before them, by `questfiregem`'s tick 18). With it, `+0618F` (AX 2) draws
   an FLC's frames over the buffer within the clip, colour 0 left out (`+05A6A`); without it the buffer is cleared
   first (`+0942A`, `+059D8`). So the intro after a death draws SCROLL.FLC over the quote (QUOTE.IMG) its story
   showed, where from power-on it clears it: a drawing the game goes on the same through, reproduced, not a bug
@@ -398,8 +401,21 @@ Both need outdoors first, or a save on a level with a wall down.
   box). Sessions `collapse` (from `dungeon`'s tick 180, no enemies active, the fatigue 5: the hour, 165 ticks) and
   `collapsemonsters` (from its tick 440, enemies active: the box, the death's cinematic begun) match whole; the files
   of the latter compare after its last tick's pass, where its death writes the automap (Rrecreate D263).
-- Not ported: the death by a spell, a status effect or a zero attribute (`+268AF`), the collapse in water (no session
-  reaches water), a new level's screen in a collapse's hour (`+29087`), the main menu's Exit (`+011B1`), the load
+- The death by a creature's spell (`spell_effects.rs`): its harm comes in the pass before `input_frame`, which draws
+  the gauges with the health below 0, empty, on the screen and in the buffer (`+290B8`); the pass runs on to its end
+  and the loop's next top (`+0A453`, `world_flags` 80h) plays the death's cinematic, with no sync point between. The
+  port draws the pass's gauges before the cinematic only where its pass ran `input_frame` (`gauges_drawn`). Session
+  `deathspell` (from `questgrovepiece`'s tick 23, one cell from the third piece, a caster near, the piece not
+  clicked; to the main menu) matches whole from a transplant at its tick 3. From its tick 1 one pixel differs at its
+  tick 2, (312, 61), the right edge's near wall (`+0BBB6`) a row short and the sprite over it: `questgrovepiece`
+  itself transplanted at its tick 23 shows it, from its tick 20 not, so it is view state a transplant there doesn't
+  carry (not `near_face_depth`, which it does); left open.
+- The death by a status effect (`+2F0C9`): the status step in the minute, after `input_frame`, takes the health to 0;
+  `+26B14` then marks the interface stale and `command_keys`' `interface_redraw` draws the gauges again, empty. The
+  next pass leaves the loop at its top (`+0A453`) and draws no gauges. Session `deathpoison` (from `dungeon`'s tick
+  180 by edits: a poison's record on the player, kind 1, health -5 a step, and the health 3; to the main menu)
+  matches whole.
+- Not ported: the death by a zero attribute (`+268AF`), the collapse in water (no session reaches water), a new level's screen in a collapse's hour (`+29087`), the main menu's Exit (`+011B1`), the load
   screen cancelled (`+010E2`).
 
 ## Spells (`spells.rs`, `missiles.rs`; sessions `cast`, `heal`, `dart`)

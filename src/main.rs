@@ -564,6 +564,10 @@ struct Arena {
     /// The player's gauges as `input_frame` drew them this pass (+28268): the scene's, unmapped.
     #[serde(default)]
     gauges: [u16; 6],
+    /// Whether this tick's pass ran `input_frame` (`gauges` are its): a pass that leaves the world loop at its top
+    /// (+0A453, the player dead in the pass before) draws none. The scene's, unmapped.
+    #[serde(default)]
+    gauges_drawn: bool,
     /// The place spell's clicks left as `input_frame` showed them at its end (+28E12): the scene's, unmapped.
     #[serde(default)]
     place_clicks: [u16; 2],
@@ -2043,6 +2047,7 @@ impl Arena {
         }
         self.drawn.clear();
         self.view_drawn = None;
+        self.gauges_drawn = false;
         self.people_carried();
         if self.level.creature_kind.is_none() {
             self.level.creature_kind = self.monster_kind();
@@ -2258,6 +2263,7 @@ impl Arena {
         // the endurance, Ãƒâ€” 64), magic.
         let r = &self.player.record;
         let most_fatigue = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
+        self.gauges_drawn = true;
         self.gauges = [
             r.hp,
             r.max_hp,
@@ -3840,6 +3846,8 @@ struct Scene<'a> {
     drawn: &'a [drawn::Drawn],
     /// The player's gauges as the pass drew them: health, its most, fatigue, its most, magic, its most.
     gauges: [u16; 6],
+    /// Whether the pass drew them (`input_frame` ran).
+    gauges_drawn: bool,
     /// The place spell's clicks left as the pass showed them.
     place_clicks: [u16; 2],
     /// The snow's flakes as the pass drew them.
@@ -4295,6 +4303,7 @@ impl rrc_runtime::present::Shows for Arena {
             stage: self.stage,
             drawn: &self.drawn,
             gauges: self.gauges,
+            gauges_drawn: self.gauges_drawn,
             place_clicks: self.place_clicks,
             flakes: &self.flakes,
             keys: &self.keys_drawn,
@@ -4866,6 +4875,17 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         if !self.shown_in_pass
             && let Some(at) = show_at(scene.drawn)
         {
+            // The player's death in a world pass: the pass ran on to its end before the loop over places' cinematic,
+            // its input_frame drawing the gauges (`+290B8`, on the screen and in the buffer) as the pass found them
+            // (a spell's harm before it: health below 0, drawn empty). No view is copied after. A death in the pass
+            // before (a status effect's in the minute) leaves the loop at its top (+0A453): no gauges drawn.
+            if pass == "play" && self.in_world && scene.gauges_drawn && scene.cinematic.is_some_and(|c| c.before_show) {
+                if self.buffer.len() < view::WIDTH * 200 {
+                    self.buffer.resize(view::WIDTH * 200, 0);
+                }
+                self.text_colour =
+                    Some(interface::gauges(&mut self.buffer, &mut frame.pixels, &scene.gauges).unwrap_or(0x70));
+            }
             self.records(&scene.drawn[..at], frame);
             rest.drawn = &scene.drawn[at + 1..];
             // A show's FLC and a cinematic in their pass's order (the Imperial palace's), each at its own `Show`: what

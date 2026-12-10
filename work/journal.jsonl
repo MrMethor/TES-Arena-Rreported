@@ -13002,3 +13002,86 @@
 {"t":1796907387,"cmd":"compare","args":["collapsemonsters","--transplant","1","--notes"],"ok":true,"session":"collapsemonsters","end":"match"}
 {"t":1796907466,"cmd":"suspects","args":["collapsemonsters"],"ok":true}
 {"t":1796907476,"cmd":"show","args":["ACD.EXE+268AF","--asm"],"ok":true}
+{"t":1796908200,"cmd":"record","args":["deathspell"],"ok":true}
+{"t":1796908209,"cmd":"trace","args":["deathspell","--tick","1"],"ok":true}
+{"t":1796908209,"cmd":"trace","args":["deathspell","--tick","5"],"ok":true}
+{"t":1796908209,"cmd":"trace","args":["deathspell","--tick","8"],"ok":true}
+{"t":1796908209,"cmd":"trace","args":["deathspell","--tick","10"],"ok":true}
+{"t":1796908209,"cmd":"trace","args":["deathspell","--tick","11"],"ok":true}
+{"t":1796908209,"cmd":"trace","args":["deathspell","--tick","12"],"ok":true}
+{"t":1796908209,"cmd":"trace","args":["deathspell","--tick","13"],"ok":true}
+{"t":1796908212,"cmd":"compare","args":["deathspell","--transplant","1","--notes"],"ok":false,"session":"deathspell","end":"tick 2: the screen"}
+{"t":1796908224,"cmd":"compare","args":["deathspell","--transplant","1","--fields","--notes"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1796908231,"cmd":"compare","args":["questgrovepiece","--transplant","23","--to","26"],"ok":false}
+{"t":1796908233,"cmd":"compare","args":["questgrovepiece","--transplant","23","--to","26"],"ok":false}
+{"t":1796908262,"cmd":"compare","args":["deathspell","--transplant","3"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1796908269,"cmd":"compare","args":["deathspell","--transplant","6"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1796908285,"cmd":"trace","args":["deathspell"],"ok":true}
+{"t":1796908296,"cmd":"trace","args":["death"],"ok":true}
+{"t":1796908296,"cmd":"trace","args":["death","--tick","10"],"ok":true}
+{"t":1796908296,"cmd":"trace","args":["death","--tick","11"],"ok":true}
+{"t":1796908296,"cmd":"trace","args":["death","--tick","12"],"ok":true}
+{"t":1796908296,"cmd":"trace","args":["death","--tick","13"],"ok":true}
+{"t":1796908296,"cmd":"trace","args":["death","--tick","14"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","1"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","2"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","3"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","4"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","5"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","6"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","7"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","8"],"ok":true}
+{"t":1796908298,"cmd":"trace","args":["death","--tick","9"],"ok":true}
+{"t":1796908321,"cmd":"record","args":["deathspell"],"ok":true}
+{"t":1796908321,"cmd":"trace","args":["deathspell"],"ok":true}
+{"t":1796908323,"cmd":"trace","args":["deathspell","--tick","14"],"ok":true}
+{"t":1796908326,"cmd":"compare","args":["deathspell","--transplant","3","--notes"],"ok":false,"session":"deathspell","end":"tick 14: the screen"}
+{"t":1796908373,"cmd":"show","args":["ACD.EXE+2D06B","--asm"],"ok":true}
+{"t":1796908374,"cmd":"show","args":["ACD.EXE+2D0A5","--asm"],"ok":true}
+{"t":1796908376,"cmd":"show","args":["ACD.EXE+2D7A4","--asm"],"ok":true}
+{"t":1796908416,"cmd":"watch","args":["deathspell","MEM+AE4F9","--tick","14","--ticks","1","--lines","12"],"ok":true}
+{"t":1796908483,"cmd":"watch","args":["deathspell","MEM+A4D78","--tick","14","--ticks","1","--lines","6"],"ok":true}
+{"t":1796908585,"cmd":"compare","args":["deathspell","--transplant","3","--notes"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1796908613,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1796908622,"cmd":"compare","args":["collapsemonsters","--transplant","1"],"ok":true,"session":"collapsemonsters","end":"match"}
+{"t":1796908686,"cmd":"show","args":["ACD.EXE+3E5E7","--bytes","11"],"ok":true}
+{"t":1796908686,"cmd":"peek","args":["collapse","--tick","1","player_record"],"ok":true}
+{"t":1796908689,"cmd":"peek","args":["collapse","--tick","1","player_record.attributes","player_record.hp","player_record.max_hp","player_record.stamina","player_record.magic","player_record.flags","player_record.flags2","player_record.class","player_record.race"],"ok":false}
+{"t":1796908695,"cmd":"peek","args":["--help"],"ok":false}
+{"t":1796908698,"cmd":"peek","args":["collapse","--tick","1","ACD.EXE+3BBCD:8","ACD.EXE+3BBFD:2","ACD.EXE+3BBFF:2","ACD.EXE+3BC01:2","ACD.EXE+3BC0A:2","ACD.EXE+3BFB1:2","ACD.EXE+3BFBE:2","ACD.EXE+3BBA8:2"],"ok":false}
+{"t":1796908703,"cmd":"peek","args":["collapse","--tick","1","ACD.EXE+3BBA4","--len","1054"],"ok":true}
+{"t":1796908736,"cmd":"record","args":["deathpoison"],"ok":true}
+{"t":1796908736,"cmd":"trace","args":["deathpoison"],"ok":true}
+{"t":1796908756,"cmd":"compare","args":["deathpoison","--transplant","1","--notes"],"ok":false,"session":"deathpoison","end":"tick 12: player.record.flags","sourced":3}
+{"t":1796908760,"cmd":"show","args":["ACD.EXE+2EC54","--asm"],"ok":true,"sourced":3}
+{"t":1796908766,"cmd":"show","args":["ACD.EXE+26B14","--asm"],"ok":true}
+{"t":1796908869,"cmd":"compare","args":["deathpoison","--transplant","1","--notes"],"ok":false,"session":"deathpoison","end":"tick 13: the screen"}
+{"t":1796908920,"cmd":"compare","args":["deathpoison","--transplant","1"],"ok":false,"session":"deathpoison","end":"tick 13: the screen"}
+{"t":1796908997,"cmd":"watch","args":["deathpoison","MEM+AF039","--tick","13","--ticks","1","--lines","20"],"ok":true}
+{"t":1796913954,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 2b28e2b started 1796908186"}
+{"t":1796918076,"cmd":"work","ok":true}
+{"t":1796918094,"cmd":"work","args":["--lines","10"],"ok":true}
+{"t":1796918168,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: flc_over","sourced":3}
+{"t":1796918209,"cmd":"watch","args":["questfiregem","ACD.EXE+46302","--tick","18","--ticks","1","--lines","20"],"ok":true}
+{"t":1796918242,"cmd":"show","args":["ACD.EXE+1F2C6","--asm"],"ok":true}
+{"t":1796918416,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":true,"session":"questfiregem","end":"match"}
+{"t":1796918424,"cmd":"work","args":["take","flc_over","--question","Where does the main quest's ending clear pointer_drawn's 400h?","--route","watch pointer_drawn over questfiregem's tick 18 and read +1F2C6: the clear is +1F429, the ending's last instruction; staff.flc and king.flc play with 400h kept","--other","map flc_over as unmapped past the ending (refused: the original's clear is plain code the port can follow)"],"ok":true,"sourced":4}
+{"t":1796918453,"cmd":"watch","args":["deathpoison","MEM+AF039","--tick","12","--ticks","1","--lines","12"],"ok":true}
+{"t":1796918611,"cmd":"compare","args":["deathpoison","--transplant","1"],"ok":true,"session":"deathpoison","end":"match"}
+{"t":1796918620,"cmd":"compare","args":["deathspell","--transplant","3"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1796918640,"cmd":"compare","args":["death","--transplant","3"],"ok":true,"session":"death","end":"match"}
+{"t":1796918675,"cmd":"compare","args":["questgrovepiece","--transplant","20"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1796918681,"cmd":"compare","args":["deathspell","--transplant","1"],"ok":false,"session":"deathspell","end":"tick 2: the screen"}
+{"t":1796918698,"cmd":"compare","args":["questgrovepiece","--transplant","23","--to","26"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen"}
+{"t":1796918719,"cmd":"show","args":["ACD.EXE+0B835","--bytes","1"],"ok":true}
+{"t":1796918719,"cmd":"show","args":["ACD.EXE+0BBB6","--bytes","1"],"ok":true}
+{"t":1796918719,"cmd":"show","args":["ACD.EXE+0AB37","--bytes","1"],"ok":true}
+{"t":1796918719,"cmd":"show","args":["ACD.EXE+0D78C","--bytes","1"],"ok":true}
+{"t":1796918719,"cmd":"show","args":["ACD.EXE+0D4B4","--bytes","1"],"ok":true}
+{"t":1796918747,"cmd":"peek","args":["questgrovepiece","--tick","23","near_face_depth"],"ok":true}
+{"t":1796918772,"cmd":"compare","args":["questgrovepiece","--transplant","20","--to","24"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1796918812,"cmd":"suspects","args":["deathpoison"],"ok":true}
+{"t":1796919073,"cmd":"suspects","args":["deathspell"],"ok":true}
+{"t":1796919153,"cmd":"compare","args":["collapsemonsters","--transplant","1"],"ok":true,"session":"collapsemonsters","end":"match"}
+{"t":1796919186,"cmd":"work","args":["done","--help"],"ok":false}
+{"t":1796919201,"cmd":"work","args":["done","--bugs","none"],"ok":true,"session":"flc_over","end":"flc_over: 18 commands over 12 min (compare 8, code 5, sources 0, files 0, runs 2), its census not counted again yet; bugs of the original met: none"}

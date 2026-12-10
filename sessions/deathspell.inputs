@@ -1,3 +1,6 @@
 # From questgrovepiece's tick 23 (Elden Grove's second level, by its edits one cell from the third piece at (80, 19),
 # a caster near): nothing clicked; the caster's spells (+29E35) hit the player until the harm (+2D06B) kills
-# (+2D0A5, +26B14), and the death's cinematic begins.
+# (+2D0A5, +26B14) after tick 13; the death's cinematic (vision.flc, +00CE1), the intro (its story's scroll skipped
+# by keys, as session death's), the main menu.
+1098700:{enter} {enter} {enter}
+1104700:{esc}
