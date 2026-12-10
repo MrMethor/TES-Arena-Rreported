@@ -70,6 +70,22 @@ const SPELLBOOK: u32 = 0x3BA00 + 0x3E94;
 const EQUIP_B: u32 = 0x3BA00 + 0x3E89;
 /// The pieces' pictures (DS:3E6D, `0equip.cif`: its first character the gender, +13DA2).
 const EQUIP_FILE: u32 = 0x3BA00 + 0x3E6D;
+/// An Argonian's helm's extra (DS:3E78, `mliz?.img`: the helm's hand's digit at its fifth character, +139F6).
+const LIZARD_HELM: u32 = 0x3BA00 + 0x3E78;
+/// The 30 colours of the face under a helm (3276:5750) and each race's 30 for them (3276:576E's words, 0 none).
+const FACE_COLOURS: u32 = 0x32760 + 0x5750;
+const RACE_FACES: u32 = 0x32760 + 0x576E;
+
+/// `+17619` with BX 7 for an Argonian's helm (quirk `argonian_helm_block_leaks`): kept, a block of the picture's
+/// size (`+09CD6`: w x h + 8 bytes in paragraphs, and its header's) counted as the heap's for good; fixed, none. True
+/// past what the heap had free.
+fn helm_block_left(leaked: &mut u32, (w, h): (u16, u16)) -> bool {
+    if !rrc_runtime::keeps("argonian_helm_block_leaks") {
+        return false;
+    }
+    let bytes = w.wrapping_mul(h).wrapping_add(8);
+    crate::guild::heap_block_left(leaked, ((u32::from(bytes) + 0xF) >> 4) + 1)
+}
 
 /// A name in the program's data.
 fn page_name(at: u32) -> String {
@@ -232,7 +248,7 @@ impl Arena {
     /// other list's pictures with DS:129A 0: `+13B31`); the face (none under a helm), the pants, the greaves, the shirt
     /// and the pieces worn (`+13D25`); the name, race, class and level (`+13C35`); the pointer off, the list (`+13708`)
     /// and the armour's ratings (`+18FF4`).
-    fn figure_page(&self) -> Vec<Drawn> {
+    fn figure_page(&mut self) -> Vec<Drawn> {
         let page = |at: u32| crate::texts::name(rrc_runtime::original::program().bytes(at, 13));
         let mut drawn = vec![
             Drawn::PointerOff,
@@ -257,27 +273,38 @@ impl Arena {
         drawn
     }
 
-    /// `+13D25`'s pieces worn after the shirt (each item worn of those present, in order, by `+138CD`), but plain
-    /// greaves (kind 2 of category 0, `+13D91`: `+13AC7` drew them under the shirt; greaves of a kind from 80h are
-    /// drawn again over it).
-    pub(crate) fn pieces_worn(&self) -> Vec<Drawn> {
+    /// `+13D25`'s pieces: the greaves under the shirt (the figure's, `+13AC7`) first, then each item worn of those
+    /// present, in order, by `+138CD`, but plain greaves (kind 2 of category 0, `+13D91`; greaves of a kind from 80h
+    /// are drawn again over the shirt); a plain helm (kind 5 of category 0, not of a material) with its race's extras
+    /// after it (`+13960`). A magic piece of a material leaves its picture's header over DS:12A8 on (`piece_header`).
+    pub(crate) fn pieces_worn(&mut self) -> Vec<Drawn> {
+        let greaves = self.worn_like(2, 0).and_then(|i| self.player.record.items.get(i)).cloned();
+        if let Some(p) = greaves.and_then(|item| self.piece(&item)) {
+            self.piece_header(&p);
+        }
         let present = self.player.record.items.iter().filter(|i| i.flags & 0x40 != 0).count();
         let mut drawn = Vec::new();
-        for item in self.player.record.items.iter().take(present) {
-            if item.flags & 0x80 == 0 || (item.kind == 2 && crate::items::category(item) == 0) {
+        for index in 0..present {
+            let Some(item) = self.player.record.items.get(index).cloned() else { break };
+            if item.flags & 0x80 == 0 || (item.kind == 2 && crate::items::category(&item) == 0) {
                 continue;
             }
-            drawn.extend(self.piece(item).map(|(file, n)| Drawn::Face(file, n)));
+            let Some(p) = self.piece(&item) else { continue };
+            self.piece_header(&p);
+            let plain = p.material.is_none();
+            drawn.push(Drawn::Piece(p));
+            if plain && item.kind == 5 && crate::items::category(&item) == 0 {
+                drawn.extend(self.helm_extras(&item));
+            }
         }
         drawn
     }
 
     /// `+138CD`: a worn piece on the figure, the n-th picture of `<gender>equip.cif` (DS:3E6D, `+13DA2`) at its place
     /// (`+05828`): a weapon's n its kind (from 80h its class, `+18ED6`); armour's its class from 12h, 0Bh more for
-    /// chain (its hand 1), 7 more again for plate (`+13AE8`); category 2 none. A magic one of a material (+10h not FFh)
-    /// is drawn in its material's colours (`+1393B`, `+139FF`: not ported). A plain helm (kind 5 of category 0) has the
-    /// race's after it (`+13960`: an Argonian's `mliz?.img`, races 1, 3 and 4 the face's colours; not ported).
-    pub(crate) fn piece(&self, item: &crate::Item) -> Option<(String, u8)> {
+    /// chain (its hand 1), 7 more again for plate (`+13AE8`); category 2 none. A magic one of a material (+10h not FFh,
+    /// DS:12A4) is drawn in its material's colours (`+1393B`, `+139FF`: `interface::piece`).
+    pub(crate) fn piece(&self, item: &crate::Item) -> Option<crate::sheet_page::Piece> {
         let woman = self.saved.engine_byte(0x01AB);
         let mut file = page_name(EQUIP_FILE);
         file.replace_range(0..1, &char::from(b'0' + woman).to_string());
@@ -299,28 +326,82 @@ impl Arena {
                 class.wrapping_add(0x12 + more)
             }
         };
-        if item.flags & 1 != 0 && item.material != 0xFF {
-            unported("a magic piece's colours on the sheet's figure (ACD.EXE+1393B, +139FF)");
-            return None;
+        let material = (item.flags & 1 != 0 && item.material != 0xFF).then_some(item.material);
+        if material.is_some_and(|m| m > 7) {
+            unported("a magic piece of a material past 7 on the sheet's figure (ACD.EXE+13A4B: past DS:3EA0's eight)");
         }
-        if item.kind == 5 && crate::items::category(item) == 0 {
-            match self.player.record.race {
-                7 => unported("an Argonian's helm on the sheet's figure (ACD.EXE+139F0)"),
-                1 | 3 | 4 => unported("a helm's face in the race's colours on the sheet's figure (ACD.EXE+1397C)"),
-                _ => {}
+        Some(crate::sheet_page::Piece { file, n, material })
+    }
+
+    /// `+1393B`: a magic piece's picture's header (its x, y, width and height) copied to DS:12A8 on, the picture's
+    /// bytes to DS:929E on (`collision_grid` and past it, `save_names` with a long one: scratch and what the slot list
+    /// reads again). Its width lands on `encounter_taunted` (DS:12AC), which an encounter's creatures (`+1A314`) and a
+    /// person's armour (`+26ED6`) set before they read it; its height on DS:12AE, the level-up's 50 points' flag
+    /// (`+1297D` sets it before it is read) and the high byte a person's leather cuirasses are tested with (`+26D37`).
+    fn piece_header(&mut self, p: &crate::sheet_page::Piece) {
+        if p.material.is_none() {
+            return;
+        }
+        if let Some(img) = crate::interface::nth_face(&p.file, p.n) {
+            self.encounter_taunted =
+                u16::from_le_bytes([img.get(4).copied().unwrap_or(0), img.get(5).copied().unwrap_or(0)]);
+        }
+    }
+
+    /// `+13960`, after a plain helm: by the race (DS:01A8). An Argonian's (7, `+139F0`): `mliz?.img` (DS:3E78, the
+    /// helm's hand's digit written at DS:3E7C) by `+17619` with BX still the race, 7 (quirk `argonian_helm_block_leaks`;
+    /// fixed, 4 as the shirt's): with 1 a block of the picture's size is allocated (`+09CD6`) for the screen under it
+    /// (DS:A83E), which nothing frees, and with 2 the file is read where ES:DI were left, DS:0000 (the run-time's name,
+    /// start-up words and saved vectors, which nothing reads again: changes nothing the game does). Races 1, 3 and 4
+    /// (`+1397C`): the face under the helm through a table (DS:929E: every colour its own but the 30 of 3276:5750, made
+    /// the race's 30 from 3276:576E's word), a man's at (F4h, 13h), 13h by 17h, a woman's at (ECh, 12h), 0Fh by 0Fh
+    /// (`+09D84`).
+    fn helm_extras(&mut self, item: &crate::Item) -> Vec<Drawn> {
+        let program = rrc_runtime::original::program();
+        match self.player.record.race {
+            7 => {
+                let mut name = page_name(LIZARD_HELM);
+                name.replace_range(4..5, &char::from(b'0'.wrapping_add(crate::items::hand(item))).to_string());
+                let kept = rrc_runtime::keeps("argonian_helm_block_leaks");
+                if kept {
+                    let img = crate::textures::picture(&name);
+                    let word = |at: usize| {
+                        u16::from_le_bytes([img.get(at).copied().unwrap_or(0), img.get(at + 1).copied().unwrap_or(0)])
+                    };
+                    if helm_block_left(&mut self.heap_leaked, (word(4), word(6))) {
+                        unported(
+                            "an Argonian's helms on the figure left more of the heap allocated than the village's guild \
+                             had free (the port has no heap: where the original's allocations fail is not known)",
+                        );
+                    }
+                }
+                vec![Drawn::Picture(name, if kept { 7 } else { 4 })]
             }
+            race @ (1 | 3 | 4) => {
+                let mut table: Vec<u8> = (0..=255).collect();
+                let at =
+                    u16::from_le_bytes(program.bytes(RACE_FACES + 2 * u32::from(race), 2).try_into().unwrap_or([0; 2]));
+                let colours = program.bytes(0x32760 + u32::from(at), 30);
+                for (&entry, &colour) in program.bytes(FACE_COLOURS, 30).iter().zip(colours) {
+                    table[usize::from(entry)] = colour;
+                }
+                let (x, y, size) = if self.saved.engine_byte(0x01AB) != 0 {
+                    (0xEC, 0x12, (0x0F, 0x0F))
+                } else {
+                    (0xF4, 0x13, (0x13, 0x17))
+                };
+                vec![Drawn::Through { x, y, size, table }]
+            }
+            _ => Vec::new(),
         }
-        Some((file, n))
     }
 
     /// `+13D25`'s figure: no face under a helm (a worn item of class 5 and category 0, `+18D9A`), and greaves (class
     /// 2, `+13AC7`) between the pants and the shirt.
     pub(crate) fn figure_worn(&self, figure: &mut crate::sheet_page::Figure) {
         figure.helmed = self.worn_like(5, 0).is_some();
-        figure.greaves = self
-            .worn_like(2, 0)
-            .and_then(|i| self.player.record.items.get(i))
-            .and_then(|item| self.piece(item));
+        figure.greaves =
+            self.worn_like(2, 0).and_then(|i| self.player.record.items.get(i)).and_then(|item| self.piece(item));
     }
 
     /// `+13708`: the list's rows in DS:102E's font, from the first shown (DS:1297), 7 at most, 0Bh apart from 32h at
@@ -1644,4 +1725,22 @@ fn person_entry(r: &[u8]) -> Vec<u8> {
     name.extend(text_n(THE, 0));
     name.extend(text_n(RELATIONS, usize::from(r[0x27])));
     name
+}
+
+#[cfg(test)]
+mod tests {
+    /// Quirk `argonian_helm_block_leaks`: kept, each figure drawn with mliz0.img (16 by 22) leaves 24 paragraphs of
+    /// the heap allocated, as measured in the original (23 and the header's); fixed, none.
+    #[test]
+    fn an_argonian_s_helm_block_both_ways() {
+        let mut leaked = 0;
+        for _ in 0..3 {
+            assert!(!super::helm_block_left(&mut leaked, (16, 22)));
+        }
+        assert_eq!(leaked, 3 * 24);
+        rrc_runtime::fix("argonian_helm_block_leaks");
+        let mut leaked = 0;
+        assert!(!super::helm_block_left(&mut leaked, (16, 22)));
+        assert_eq!(leaked, 0);
+    }
 }

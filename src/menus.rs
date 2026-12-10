@@ -102,8 +102,7 @@ impl Arena {
 
     /// From the choice box's wait on (as `rest::run_camp`): reached in the pass (`arrived`), it is the next tick if the
     /// hit counts; else polled, and on. Yes: the program ends (`+220CD`: its memory, the sound drivers and the screen's
-    /// mode given back), the running game's files deleted (`+166D1`: `log`, `re*` and `in*` of its number, DS:5CBD,
-    /// 5CAF, 5CB6); no, or cancelled, the menu again.
+    /// mode given back, and its files deleted: `Arena::dropped_files`); no, or cancelled, the menu again.
     fn run_dropping(&mut self, tick: &Tick, mut arrived: bool) {
         let (mut polled, mut passed) = (0, 0);
         loop {
@@ -117,7 +116,7 @@ impl Arena {
             if let Some(choice) = self.choice_poll(tick, &drop_box()) {
                 self.dropping = false;
                 if choice == Some(0) {
-                    self.delete_running_game();
+                    self.dropped_files();
                     self.ended = true;
                 }
                 return;

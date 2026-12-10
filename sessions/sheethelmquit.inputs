@@ -1,0 +1,13 @@
+# From the dungeon session's tick 180 with two items (one edited in): a plain helm worn, the race edited to 7
+# (Argonian). The character sheet (F1), Next Page (264, 185), Exit (40, 194), Done (4, 178: its left edge, where the release in play clicks no portrait); the game menu
+# (Esc, held: the hotkeys read key_down as a pass runs), DROP TO DOS (450, 132) and its question answered Y: the program's end.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 40 194}
+510500:{click 4 178}
+512500:{keydown esc}
+512800:{keyup esc}
+515500:{click 450 132}
+517500:{keydown y}
+517800:{keyup y}

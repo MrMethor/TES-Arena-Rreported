@@ -6622,6 +6622,8 @@ impl Screen {
                 }
             }
             Drawn::Face(faces, n) => interface::face(&mut self.buffer, faces, *n),
+            Drawn::Piece(p) => interface::piece(&mut self.buffer, p),
+            Drawn::Through { x, y, size, table } => interface::through(&mut self.buffer, (*x, *y), *size, table),
             Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
             Drawn::Compass | Drawn::Weapon => {}
             Drawn::Wait => {}

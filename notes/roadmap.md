@@ -97,8 +97,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    material): session `twohanded`. A magic item's effect on and off (+169B4, +16A5A, +2F1E7; DS:1AA4 mapped):
    session `magicworn`, quirks `item_off_attribute_wraps` (shown) and `item_off_status_any_record`. "Drop what?"
    (+1320A, +13C65: the page's buttons as a screen of their own; its Exit closes the page too, quirk
-   `drop_what_exit_closes_page`, shown): session `sheetdropwhat`. Left: Drop's no-room and lost-here messages by a
-   session, the rest of the item. The entries after the
+   `drop_what_exit_closes_page`, shown): session `sheetdropwhat`. A magic piece in its material's colours on the
+   figure (+1393B, +139FF): session `sheetmagic`; a plain helm's race extras (+13960: races 1, 3, 4 the face's
+   square through the race's colours, an Argonian's `mliz?.img` with flags 7, quirk `argonian_helm_block_leaks`,
+   shown by a test): sessions `sheethelmrace` and `sheethelmquit`, the latter with DROP TO DOS's own files deleted
+   (+220CD). Left: Drop's no-room and lost-here messages by a session, the rest of the item. The entries after the
    items (+1BB46, +24B6D: a taken job's person, name and class or item, the main quest's item, the staff pieces; their
    rows, selection and description, +13896): sessions `sheetquest`, `sheetcapture`, `sheetescort`, `sheetdeliver`.
    Spellbook (+13CA5: the other list, the spells, +1369C, its arrows and rows; "You are not a spellcaster!") and the
@@ -138,8 +141,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     journey (phase 8, +1621B).
 17. The renderer's other flats (phase 11): still (+0C26E), animated from a CFA (+0C539) or a DFA (+0C2CE), drawn by
     +09546's rows (+0C166), moved with their lights (+0C2AA, +0C2BF); a wall's top from above (+0CBEC); the floor half
-    filled (+0D4BC); key 0's picture (+04D46); a magic piece's colours on the sheet's figure (+1393B, +139FF), a
-    helm's by the race (+13960: an Argonian's `mliz?.img`, drawn with the race in BX's flags); the music volume told to the driver (+10DB8); a town's song after a cinematic (+264EF).
+    filled (+0D4BC); key 0's picture (+04D46); the music volume told to the driver (+10DB8); a town's song after a
+    cinematic (+264EF).
 18. The command keys (phase 12): F3 (+0499B), N held (+04A2F), Alt F5 (+04B48), B, Q and X held (+04B7F).
 
 **Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the

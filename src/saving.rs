@@ -524,9 +524,6 @@ impl Arena {
         }
     }
 
-    /// The game menu's LOAD GAME (`+25A3E`): `load_screen` (+26212) from its start: the running game's town files
-    /// and log deleted (`in*.64`, `log.64`, `re*.64`), DS:061E and `walk_accel` 0, the heap checked (`+23B32`),
-    /// then its wait for the button to be let go. True when it ended in this pass.
     /// The running game's files deleted (`+166D1`): its towns' (`IN*`, `RE*`) and its log, of its number.
     pub(crate) fn delete_running_game(&self) {
         use rrc_runtime::original::{delete, saved_names};
@@ -540,6 +537,26 @@ impl Arena {
         }
     }
 
+    /// DROP TO DOS's files deleted by `+220CD` (`+166D1` each, in the drive's root): the running game's towns'
+    /// (`in*.64` DS:5CBD, `re*.64` DS:5CB6), the stores' and guilds' lists (`eq*.??` DS:5CC4, `gl*.??` DS:5CCB) and
+    /// the pictures written away (`*.$*`, DS:3B02). `+220CD` never returns to the menu (`mov sp,[1040h]`, `ret far`),
+    /// so the menu's own deletions after it (`+25A1E`: `in*.64`, `log.64`, `re*.64`) never run and the log is left:
+    /// a bug that changes nothing the game does, a new game (`+261FA`, `*.64`) and a load (`+26212`, `log.64`)
+    /// deleting it before anything reads it.
+    pub(crate) fn dropped_files(&self) {
+        use rrc_runtime::original::{delete, saved_names};
+        for pattern in ["IN*.64", "RE*.64", "EQ*.??", "GL*.??", "*.$*"] {
+            for name in saved_names(pattern) {
+                if let Err(e) = delete(&name) {
+                    unported(&format!("the files deleted on leaving: {e}"));
+                }
+            }
+        }
+    }
+
+    /// The game menu's LOAD GAME (`+25A3E`): `load_screen` (+26212) from its start: the running game's town files
+    /// and log deleted (`in*.64`, `log.64`, `re*.64`), DS:061E and `walk_accel` 0, the heap checked (`+23B32`),
+    /// then its wait for the button to be let go. True when it ended in this pass.
     pub(crate) fn load_game(&mut self, tick: &Tick) -> bool {
         self.delete_running_game();
         self.movement.accel = 0;

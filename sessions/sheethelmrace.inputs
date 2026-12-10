@@ -1,0 +1,13 @@
+# From the dungeon session's tick 180 with two items (one edited in): a plain helm worn, the race edited to 3
+# (Dark Elf), a man. The character sheet (F1), Next Page (264, 185) to the equipment, its Exit (40, 194) back to the
+# first page, Done (4, 178). Then the race 4 (High Elf), a woman: the sheet again, the same way.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 40 194}
+510500:{click 4 178}
+518000:{keydown f1}
+518300:{keyup f1}
+520500:{click 264 185}
+522500:{click 40 194}
+524500:{click 4 178}

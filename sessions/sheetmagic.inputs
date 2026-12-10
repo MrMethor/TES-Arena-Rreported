@@ -1,0 +1,8 @@
+# From the dungeon session's tick 180 with three items (two edited in): a magic cuirass of material 2 and a plain
+# helm, both worn. The character sheet (F1), Next Page (264, 185) to the equipment, its Exit (40, 194) back to the
+# first page, Done (30, 178).
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 40 194}
+510500:{click 30 178}

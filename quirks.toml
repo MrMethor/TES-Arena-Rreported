@@ -1,4 +1,12 @@
 [[quirk]]
+name = "argonian_helm_block_leaks"
+at = "ACD.EXE+139FB"
+what = "an Argonian's plain helm's extra on the figure (+139F0: mliz?.img, the helm's hand's digit) is drawn by +17619 with BX still the race, 7, not 0 as the shirt's: with 1 +056CC allocates a block of the picture's size (+09CD6: w x h + 8 bytes, 24 paragraphs with its header for mliz0.img) for the screen under it (DS:A83E), which nothing frees, so each figure drawn for an Argonian in a plain helm (the sheet's first page, its equipment page, the level-up's) loses it from the heap for good, later blocks placed past it, and after enough its allocations fail; with 2 the file is read where ES:DI were left, DS:0000 (143 bytes over the run-time's name, start-up words and saved vectors, which nothing reads again: the program's end is the same)"
+fix = "the picture drawn by +17619 with 0 (4): read into DS:9030's frame, no block"
+shown = "test sheet::tests::an_argonian_s_helm_block_both_ways: kept, each figure with mliz0.img leaves 24 paragraphs of the heap allocated; fixed, none"
+provenance = "agent"
+
+[[quirk]]
 name = "armour_never_stops_disease"
 at = "ACD.EXE+2AE69"
 what = "+18D89 is asked for category 4, and a category is 0 to 3: armour against 7 races (DS:8298) never stops a bite's disease"

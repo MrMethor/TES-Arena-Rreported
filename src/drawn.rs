@@ -251,6 +251,15 @@ pub enum Drawn {
     HeadPutBack,
     /// The `n`-th face of the faces' file drawn at its place (`+05828`: no palette).
     Face(String, u8),
+    /// A worn piece on the figure (`+138CD`), a magic one in its material's colours (`interface::piece`).
+    Piece(crate::sheet_page::Piece),
+    /// A rectangle of the buffer through a table of 256 colours (`+09D84`).
+    Through {
+        x: u16,
+        y: u16,
+        size: (u16, u16),
+        table: Vec<u8>,
+    },
     /// The automap's cells (`+02F10`'s two passes over them, into the buffer).
     AutomapCells(Box<crate::automap::Cells>),
     /// The automap's pointer at the mouse (`+036B6`), in the clip (left, top, right, bottom).

@@ -263,12 +263,21 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   greaves of kind 2 (+13D91 tests the kind, so greaves of a kind from 80h are drawn again over the shirt: a drawing
   slip, nothing reads it). +138CD's picture of `<gender>equip.cif`: a weapon's its kind (from 80h its class); armour's
   its class + 12h, 0Bh more for chain (hand 1), 7 more again for plate (+13AE8); category 2 none. The same pieces
-  after the figure in the level-up's and the attributes' pages (+12707's +12FEA). Not yet: a magic piece of a material
-  (+10h not FFh; FFh draws it plain) in its material's colours (+1393B copies the picture to DS:929E, +139FF draws it
-  into DS:9030's segment cleared, remaps 13 colours from 0EEh by DS:3EA0[material], plate 7 and 5 from 80h, and puts
-  it back); a plain helm's race (+13960: races 1, 3, 4 remap the face's square by 3276:576E's colours; an Argonian's
-  `mliz<material>.img` by +17619 with BX still the race 7, so flags 7: a kept copy allocated and a place given), a
-  shield's or a magic item's armour (+18E1A, +19498), the other list (+1369C).
+  after the figure in the level-up's and the attributes' pages (+12707's +12FEA). A magic piece (flags & 1, its
+  material +10h not FFh; FFh draws it plain; 2026-12-10, `sheetmagic`, `interface::piece`): +1393B copies the
+  picture's IMG whole to DS:929E (over collision_grid and save_names, both written anew before they are read) and its
+  header's x, y, w, h to DS:12A8 (w on `encounter_taunted`, h on DS:12AE); +139FF maps EMS context 4 into DS:9030's
+  frame (the liquid's frames 0 and 1, read again as the sheet closes: liquid_file FFFFh), clears 50000 bytes,
+  unpacks the picture there and puts it through a table at DS:929E, every colour its own but 13 from EEh made
+  DS:3EA0[material] (EE E0 D1 40 50 30 20 80, signed) + 0 to 12, plate's (2) 7 and 5 from 80h, then `+05B04` puts
+  it at (x, y), colour 0 left out. After a plain helm (+13960, `sheethelmrace`, `sheethelmquit`): races 1, 3 and 4
+  put the face's square through a table (30 colours of 3276:5750 made the race's 30, 3276:576E's word; `+09D84`: a
+  man's at (F4h, 13h) 13h by 17h, a woman's at (ECh, 12h) 0Fh by 0Fh); an Argonian's `mliz<hand>.img` (DS:3E78) by
+  +17619 with BX still the race, 7: flag 1 allocates a block of the picture's size for the screen under it
+  (DS:A83E), never freed (quirk `argonian_helm_block_leaks`, 24 paragraphs for mliz0.img), flag 2 reads the file
+  over DS:0000 (the run-time's name and start-up data, 143 bytes, which nothing reads again: changes nothing; the
+  program's exit code the same). Not yet: a shield's or a magic item's armour (+18E1A, +19498), the other list
+  (+1369C).
 - The sheet opens with the screen and palette kept (+0A611) and closes with them back (+0A6B5: black, the screen
   back and copied, faded to the palette kept, the planes' tables built).
 - `+056CC` draws an IMG file by flags in BX: 1 keeps what's under it, 2 to a given place, 4 read into EMS
@@ -729,8 +738,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The right click (`+28542`): gives up what waits for a click; the spell points back from `spell_cost_paid`
   (DS:0F84, the last cast's: quirk `right_click_refunds_last_cast`, UESP's glitch); then `+256AF` (quirk
   `pilfer_cancel_tests_other_flags`).
-- DROP TO DOS (`+259FB`): a yes and no choice box (`+1621F`, title DS:4B50, colour C0h); yes, the running game's files
-  deleted and the program ends.
+- DROP TO DOS (`+259FB`): a yes and no choice box (`+1621F`, title DS:4B50, colour C0h); yes, `+220CD`: the memory
+  and drivers given back, the screen's mode, then `in*.64`, `re*.64`, `eq*.??`, `gl*.??` and `*.$*` (DS:3B02)
+  deleted from the drive's root, DS:3A67 printed and the program left (`mov sp,[1040h]`, `ret far`), so the menu's
+  own deletions after the call (`+25A1E`: `in*.64`, `log.64`, `re*.64`) never run and `LOG.64` stays: changes nothing,
+  a new game (`+261FA`, `*.64`) and a load (`+26212`) delete it before anything reads it (`Arena::dropped_files`;
+  `sheethelmquit` matches whole, its files too).
 
 ## The screen's transitions (`transitions.rs`; Rrecreate D205)
 

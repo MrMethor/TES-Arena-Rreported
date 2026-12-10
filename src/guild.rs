@@ -1544,6 +1544,13 @@ fn page_block_left(leaked: &mut u32) -> bool {
     *leaked > HEAP_FREE
 }
 
+/// A block of `paragraphs` (its header's included) the original allocates and never frees, counted as the heap's for
+/// good with the spell pages' (`heap_leaked`). True past what the heap had free.
+pub(crate) fn heap_block_left(leaked: &mut u32, paragraphs: u32) -> bool {
+    *leaked = leaked.saturating_add(paragraphs);
+    *leaked > HEAP_FREE
+}
+
 /// `+1C347`: DS:7088's numbers ordered by `key`, as its exchange sort does (each place swapped with every later one
 /// whose key is less than its own's then: not stable).
 fn spells_sorted(spells: &mut [u8], key: impl Fn(u8) -> u16) {

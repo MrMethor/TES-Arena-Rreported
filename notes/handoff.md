@@ -17,7 +17,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-10, latest of all**: a spell's page from the sheet's spellbook (`sheet.rs` `spell_page_opened`,
+- **2026-12-10, newest**: a magic piece in its material's colours on the sheet's figure (`interface::piece`,
+  `piece_table`, `sheet.rs` `pieces_worn`, `piece_header`: +1393B, +139FF; `encounter_taunted` takes the picture's
+  width) and a plain helm's race extras (`helm_extras`, +13960: races 1, 3, 4 the face's square through the race's
+  colours, `Drawn::Through`; an Argonian's `mliz?.img` drawn with flags 7, its block never freed, quirk
+  `argonian_helm_block_leaks`, shown by a test). DROP TO DOS deletes what `+220CD` deletes (`dropped_files`: `in*`,
+  `re*`, `eq*`, `gl*`, `*.$*`) and leaves `LOG.64`, as the original's never-reached deletions leave it (changes
+  nothing: a new game and a load delete it first). Sessions `sheetmagic`, `sheethelmrace` (a Dark Elf man, then a
+  High Elf woman, by edits) and `sheethelmquit` (an Argonian, then DROP TO DOS) match whole, files included, 345 in
+  scope. Next in item 3: an artifact's description (+19784), a potion's by the text engine (+1963E), Drop's
+  no-room and lost-here messages, the click below the rows (+1350D).
+- **2026-12-10, before that**: a spell's page from the sheet's spellbook (`sheet.rs` `spell_page_opened`,
   `spell_page_run`, `spell_deleted`, +1347C, +16B11): next, previous, exit and Delete Spell, in the guild's page
   drawing (`charspel.img`, the name a row down); its loop is sync point `sheet_spell_wait` (+16B74) and its block's
   segment, left in DS:12BC, comes from hook `spell_page_block` (+18200). Delete's two bugs registered and shown

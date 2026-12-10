@@ -44,7 +44,17 @@ pub struct Figure {
     pub helmed: bool,
     /// The greaves worn, drawn between the pants and the shirt (`+13AC7`).
     #[serde(default)]
-    pub greaves: Option<(String, u8)>,
+    pub greaves: Option<Piece>,
+}
+
+/// A worn piece on the figure (`+138CD`): the `n`-th picture of `<gender>equip.cif`, and a magic one's material (+10h
+/// not FFh), in whose colours it is drawn (`+1393B`).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Piece {
+    pub file: String,
+    pub n: u8,
+    #[serde(default)]
+    pub material: Option<u8>,
 }
 
 /// A name the program holds, with characters put in at places counted from its start, or back from its dot.

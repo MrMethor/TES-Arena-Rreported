@@ -1169,14 +1169,65 @@ pub fn figure(
         picture_bytes(buffer, frame, img);
     }
     picture(buffer, frame, &f.pants, 4);
-    if let Some((file, n)) = &f.greaves {
-        face(buffer, file, *n);
+    if let Some(greaves) = &f.greaves {
+        piece(buffer, greaves);
     }
     picture(buffer, frame, &f.shirt, 4);
 }
 
+/// `+138CD`'s piece: the `n`-th picture of its file drawn at its place by its flags (`+05828`); a magic one's
+/// (`+1393B`, `+139FF`) decompressed alone into EMS context 4's pages (DS:9030's frame cleared for 50000 bytes, the
+/// liquid's first frames: the sheet's close lets them go, `liquid_file` FFFFh), its colours through `piece_table`, and
+/// put at its place with its colour 0 left out (`+05B04`).
+pub fn piece(buffer: &mut [u8], p: &crate::sheet_page::Piece) {
+    let Some(img) = nth_face(&p.file, p.n) else {
+        return;
+    };
+    let Some(material) = p.material else {
+        blit_opaque(buffer, img);
+        return;
+    };
+    let Some(pixels) = img_pixels(img) else {
+        return;
+    };
+    let table = piece_table(material);
+    let tinted: Vec<u8> = pixels.iter().map(|&c| table[usize::from(c)]).collect();
+    put(buffer, &tinted, (word(img, 0), word(img, 2)), (word(img, 4), word(img, 6)));
+}
+
+/// `+139FF`'s table (DS:929E): every colour its own but EEh to FAh, the material's colour (DS:3EA0's, by the material
+/// as a signed byte) and the 12 after it; material 2's EEh to F4h only, F5h to F9h 80h to 84h.
+pub fn piece_table(material: u8) -> [u8; 256] {
+    let mut table: [u8; 256] = std::array::from_fn(|c| c as u8);
+    let at = 0x3EA0u16.wrapping_add(material as i8 as u16);
+    let mut colour = rrc_runtime::original::program().bytes(0x3BA00 + u32::from(at), 1)[0];
+    let first = if material == 2 { 7 } else { 13 };
+    for entry in &mut table[0xEE..0xEE + first] {
+        *entry = colour;
+        colour = colour.wrapping_add(1);
+    }
+    if material == 2 {
+        for (k, entry) in table[0xF5..0xFA].iter_mut().enumerate() {
+            *entry = 0x80 + k as u8;
+        }
+    }
+    table
+}
+
+/// `+09D84`: the rectangle at `place` of `size` through a table of 256 colours.
+pub fn through(buffer: &mut [u8], place: (u16, u16), size: (u16, u16), table: &[u8]) {
+    for row in 0..usize::from(size.1) {
+        let at = (usize::from(place.1) + row) * WIDTH + usize::from(place.0);
+        if let Some(r) = buffer.get_mut(at..at + usize::from(size.0)) {
+            for p in r.iter_mut() {
+                *p = table.get(usize::from(*p)).copied().unwrap_or(*p);
+            }
+        }
+    }
+}
+
 /// `+1760C`: the `n`-th of a faces' file's IMGs, one after another.
-fn nth_face(faces: &str, n: u8) -> Option<&'static [u8]> {
+pub fn nth_face(faces: &str, n: u8) -> Option<&'static [u8]> {
     let bytes = crate::textures::picture(faces);
     let mut at = 0usize;
     for _ in 0..n {
