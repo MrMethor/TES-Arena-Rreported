@@ -17,6 +17,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-10, last**: the collapse from fatigue (`+29024`, `death.rs`; `notes/systems.md`, the player's death):
+  sessions `collapse` (from `dungeon`'s tick 180, the fatigue 5: the box, the hour, 165 ticks) and
+  `collapsemonsters` (from its tick 440, enemies active: the box, the death) match whole, 324 in scope. The pass draws
+  the view's clear before a box after the compass (`Drawn::Clear`). Rrecreate D263: the original's files are read
+  after the pass the last tick began (the next tick's sync point or the session's end), where the port's run ends;
+  `collapsemonsters`'s death writes the automap in that pass. D263 makes every census count again (`counts` 3), so
+  the next `rrc work --run` counts the whole scope. Next: the census on a copy, then `deathspell`, `deathpoison`
+  (`+268AF`), then ranked item 3.
 - **2026-12-10, later**: ranked item 2's first session, `death` (from `dungeon`'s tick 440 by a scenario: the
   player's health 1, the rat bites), recorded with keys that skip the intro's story (Enter three times, Esc on the
   scroll) and the main menu's Load game of slot 0, matches whole over 45 ticks: the death's cinematic, the intro and

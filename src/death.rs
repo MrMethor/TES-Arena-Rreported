@@ -51,6 +51,36 @@ impl crate::Arena {
         );
     }
 
+    /// `+29024`, the fatigue below 0: it is 0; with enemies active (`active_enemies`, DS:0FFB) "You drop from
+    /// exhaustion and quickly fall prey to monsters...." (DS:7B6A) in a message box in 60h, DS:1036's tiles and DS:102C's
+    /// font, and the death; else the view's rectangle cleared (`+04EFD`), then in water (`world_flags2` 10h without
+    /// 4000h) "Fatigue overcomes you and sends you to a watery grave...." (DS:7B2F, the same look) and the death; else
+    /// "You are so fatigued that you simply drop where you stand. One hour later...." (DS:7AE0 in 60h, the tiles and the
+    /// font current: the world's, DS:1036's and DS:102C's), `rest_room` (DS:13C8) 1, an hour's recovery (`+2917C`) and 60
+    /// minutes (`+0142D`).
+    pub(crate) fn collapse(&mut self, tick: &rrc_runtime::Tick) {
+        self.player.record.stamina = 0;
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        let text = |at: u32| crate::choice::text(0x3BA00 + at);
+        if self.counts.enemies != 0 {
+            self.boxed_message_over_view(tick, text(0x7B6A), look);
+            self.player_dies();
+            return;
+        }
+        self.view_cleared();
+        if self.flags.world2 & 0x10 != 0 && self.flags.world2 & 0x4000 == 0 {
+            self.boxed_message_over_view(tick, text(0x7B2F), look);
+            self.player_dies();
+            return;
+        }
+        self.boxed_message_over_view(tick, text(0x7AE0), look);
+        self.resting.room = 1;
+        self.recover(1);
+        if self.advance_minutes(tick, 60) {
+            crate::unported("a new level's screen in a collapse's hour (ACD.EXE+29087)");
+        }
+    }
+
     /// `+26864`, the minute's event's first: a zero attribute among the player's (`+26896`) is the player's death;
     /// then the first `enemies_in_use` creature records not dead (100h), but only with the player dead (`+2686B`'s JE:
     /// quirk `zero_attribute_creatures_when_dead`; fixed, with the player alive): one with a zero attribute its health

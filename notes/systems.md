@@ -385,8 +385,22 @@ Both need outdoors first, or a save on a level with a wall down.
 - Session `death` (from `dungeon`'s tick 440 by a scenario: the player's health 1, the rat bites; the intro's story
   skipped by keys, the main menu's Load game, slot 0) matches whole: 45 ticks, every field, frame, picture between
   ticks, sound and saved file.
-- Not ported: the death by a spell, a status effect or a zero attribute (`+268AF`), a collapse (`+29024`), the main
-  menu's Exit (`+011B1`), the load screen cancelled (`+010E2`).
+- The collapse from fatigue (`+29024`, `death.rs`): the minute's fatigue (`+29012`) below 0 makes it 0 first. With
+  enemies active (`active_enemies`, DS:0FFB) "You drop from exhaustion and quickly fall prey to monsters...."
+  (DS:7B6A), then the death (`+26B14`). Else the view's rectangle cleared (`+04EFD`, `view_cleared`); in water
+  (`world_flags2` 10h without 4000h) "Fatigue overcomes you and sends you to a watery grave...." (DS:7B2F) and the
+  death; else "You are so fatigued that you simply drop where you stand. One hour later...." (DS:7AE0), `rest_room`
+  (DS:13C8) 1, an hour's recovery (`+2917C`) and 60 minutes (`+0142D`). Each box in 60h, DS:102C's font and DS:1036's
+  tiles (set by the two deaths' paths, the world's current ones on the third). The minute runs it after the level's
+  check: `player_state` & 20h skips the fatigue; in water 30 more fatigues a minute (12 for race 7), each a collapse
+  below 0, until the player is dead. The minute comes after the compass in the pass, so the view the pass drew is
+  under the clear, and the box is drawn over the cleared view, which the pass's copy shows (`Drawn::Clear` before the
+  box). Sessions `collapse` (from `dungeon`'s tick 180, no enemies active, the fatigue 5: the hour, 165 ticks) and
+  `collapsemonsters` (from its tick 440, enemies active: the box, the death's cinematic begun) match whole; the files
+  of the latter compare after its last tick's pass, where its death writes the automap (Rrecreate D263).
+- Not ported: the death by a spell, a status effect or a zero attribute (`+268AF`), the collapse in water (no session
+  reaches water), a new level's screen in a collapse's hour (`+29087`), the main menu's Exit (`+011B1`), the load
+  screen cancelled (`+010E2`).
 
 ## Spells (`spells.rs`, `missiles.rs`; sessions `cast`, `heal`, `dart`)
 

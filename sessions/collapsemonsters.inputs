@@ -1,0 +1,6 @@
+# From the dungeon session's tick 440 (a rat straight ahead, active enemies 3), a scenario: the player's fatigue 5,
+# so the next minute's fatigue (+29012) takes it below 0: a collapse (+29024) among active enemies, "You drop from
+# exhaustion and quickly fall prey to monsters....", then the player's death (+26B14);
+# a click on the box, the death's cinematic begun.
+557800:{mouse 320 110 0}
+562500:{click 160 80}

@@ -2755,7 +2755,7 @@ impl Arena {
     /// the minute's: the hour's and the minute's rolling random encounters, `encounters.rs`), then the light's
     /// time and the week.
     /// True when a new level's screen waits (the minute's rest and the pass go on after it, `minute_resumed`).
-    fn advance_minutes(&mut self, tick: &Tick, minutes: u32) -> bool {
+    pub(crate) fn advance_minutes(&mut self, tick: &Tick, minutes: u32) -> bool {
         for _ in 0..minutes {
             if self.flags.world & 0x80 != 0 {
                 return false;
@@ -2774,20 +2774,17 @@ impl Arena {
                         self.calendar().minute_durations();
                         self.status_effects_step();
                         self.zero_attributes();
-                        let (quest, roll) = match self.calendar().minute_event() {
-                            Some(rolls) => rolls,
-                            None => {
-                                // +26B50: the level-up, before the minute's rest.
-                                let levels = std::mem::take(&mut self.levels_gained);
-                                if self.level_gained(tick, levels) {
-                                    if minutes > 1 {
-                                        unported("a new level's screen among several minutes (resting)");
-                                    }
-                                    return true;
+                        if !self.calendar().minute_event() {
+                            // +26B50: the level-up, before the minute's rest.
+                            let levels = std::mem::take(&mut self.levels_gained);
+                            if self.level_gained(tick, levels) {
+                                if minutes > 1 {
+                                    unported("a new level's screen among several minutes (resting)");
                                 }
-                                self.calendar().minute_rest()
+                                return true;
                             }
-                        };
+                        }
+                        let (quest, roll) = self.minute_rest(tick);
                         self.minute_encounters(tick, quest, roll);
                     }
                 }
@@ -2807,9 +2804,33 @@ impl Arena {
         }
     }
 
+    /// The minute's event after the level check: unless `player_state` & 20h, the fatigue (`+29012`, a collapse below
+    /// 0); in water (`world_flags2` 10h without 4000h) 30 more (12 for race 7), each a collapse below 0, until the
+    /// player is dead; then which random encounters it rolls.
+    fn minute_rest(&mut self, tick: &Tick) -> (bool, bool) {
+        if self.player.state & 0x20 != 0 {
+            return (false, false);
+        }
+        if self.calendar().fatigue() {
+            self.collapse(tick);
+        }
+        if self.flags.world2 & 0x10 != 0 && self.flags.world2 & 0x4000 == 0 {
+            let more = if self.player.record.race == 7 { 12 } else { 30 };
+            for _ in 0..more {
+                if self.calendar().fatigue() {
+                    self.collapse(tick);
+                }
+                if self.player.record.flags & 0x100 != 0 {
+                    return (false, false);
+                }
+            }
+        }
+        self.calendar().minute_rolls()
+    }
+
     /// After a new level's screen: the rest of its minute (`minute_rest`, its encounters, `after_minute`).
     fn minute_resumed(&mut self, tick: &Tick) {
-        let (quest, roll) = self.calendar().minute_rest();
+        let (quest, roll) = self.minute_rest(tick);
         self.minute_encounters(tick, quest, roll);
         self.calendar().after_minute();
     }
@@ -5646,7 +5667,10 @@ impl Screen {
         // into the buffer and copied, then a key or a button; nothing takes it off). A message box (`+1730C`) taken off
         // in the pass: drawn, dissolved in and copied, taken off, dissolved out and copied.
         if let Some(r) = message_box(after) {
-            self.records(&after[r.clone()], frame);
+            // The view cleared just before it (a collapse's, `+29024`'s `+04EFD`, the minute's after the compass): the
+            // box over the cleared view, which the pass's copy shows.
+            let cleared = r.start.checked_sub(1).filter(|&i| matches!(after[i], drawn::Drawn::Clear(..)));
+            self.records(&after[cleared.unwrap_or(r.start)..r.end], frame);
             // The main quest's favour asked at a keeper clicked (`+1F692`, after the compass): its pages' message
             // boxes, then its choice drawn into the buffer, where the pass stops before the interface, the pointer and
             // the view's copy; the screen keeps the last box's copy until the choice's poll.

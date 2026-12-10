@@ -1,0 +1,24 @@
+description = "from dungeon's tick 180 (no enemies active), a scenario: the fatigue 5; the minute's fatigue takes it below 0: a collapse, an hour later"
+inputs = "collapse.inputs"
+seconds = 540.0
+
+[from]
+session = "dungeon"
+tick = 180
+cycle = 4023339007
+
+[trace]
+hash = "9d4c9c2bdcda780fac3b21d203a1cd9142909714a95c6a5a6577862aa23937e1"
+run = "9ed041202d3fd5297e482968257e5741f9f6b6de9af5bf653ba1e1bb5acc010f"
+ticks = 165
+clockwork = "0.1.0"
+memory = "207696e238059e74fb7ad4dab1141cb8a578edf935c0e15f318e706df2b85d45"
+identity = "c839fda9f68179a7039d78ab34a3b235dc50776a0226d38c4f7a9a1ca9306684"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the fatigue (+5Dh) 5, so the minute's 11 (+29012) takes it below 0"
+
+[edit.value]
+stamina = 5

@@ -219,9 +219,9 @@ impl Calendar<'_> {
         }
     }
 
-    /// The minute's event after the status effects: a zero attribute, the timers, the level check, the rest. None
-    /// when a level was gained: the level-up runs before the rest (`minute_rest`).
-    pub fn minute_event(&mut self) -> Option<(bool, bool)> {
+    /// The minute's event after the status effects: a zero attribute, the timers, the level check; the rest
+    /// (`Arena::minute_rest`) after it. False when a level was gained: the level-up runs before the rest.
+    pub fn minute_event(&mut self) -> bool {
         // ACD.EXE+26864, a zero attribute's death, went before (`Arena::zero_attributes`).
         // ACD.EXE+1D5AA: the timers.
         let t = &mut self.clock.minute_timers;
@@ -241,27 +241,15 @@ impl Calendar<'_> {
         {
             self.level_check();
             if *self.levels_gained != 0 {
-                return None;
+                return false;
             }
         }
-        Some(self.minute_rest())
+        true
     }
 
-    /// The minute's event after the level check: the fatigue, and which random encounters it rolls.
-    pub fn minute_rest(&mut self) -> (bool, bool) {
-        if self.player.state & 0x20 != 0 {
-            return (false, false);
-        }
-        self.fatigue();
-        if self.flags.world2 & 0x10 != 0 && self.flags.world2 & 0x4000 == 0 {
-            let more = if self.player.record.race == 7 { 12 } else { 30 };
-            for _ in 0..more {
-                self.fatigue();
-                if self.player.record.flags & 0x100 != 0 {
-                    return (false, false);
-                }
-            }
-        }
+    /// The minute's event after the level check and the fatigue (`Arena::minute_rest`): which random encounters it
+    /// rolls.
+    pub fn minute_rolls(&self) -> (bool, bool) {
         let kind = self.level.location_kind;
         (
             true,
@@ -300,30 +288,23 @@ impl Calendar<'_> {
         }
     }
 
-    /// ACD.EXE+29012: 11 stamina a minute, unless peaceful; below 0, a collapse.
-    fn fatigue(&mut self) {
+    /// ACD.EXE+29012: 11 stamina a minute, unless peaceful. True below 0: a collapse (`Arena::collapse`).
+    pub fn fatigue(&mut self) -> bool {
         if self.level.peaceful != 0 {
-            return;
+            return false;
         }
         let r = &mut self.player.record;
         r.stamina = r.stamina.wrapping_sub(11);
-        if (r.stamina as i16) < 0 {
-            unported("a collapse from fatigue (ACD.EXE+29024)");
-        }
+        (r.stamina as i16) < 0
     }
 }
 
-/// A path the port doesn't have yet: the comparison shows where it matters.
 /// ACD.EXE+016F7: the light's time from the minutes: the day in a cycle of 32, the time of the day in 1024ths; at a
 /// level's `noon_light` (the INF's `*CEILING`), the first day's noon (720 minutes).
 pub fn light(clock: &mut Clock, noon: bool) {
     let m = if noon { 720 } else { clock.minutes };
     clock.day_cycle = (m / 1440) as u16 & 0x1F;
     clock.time_of_day = (((m % 1440) << 10) / 1440) as u16;
-}
-
-fn unported(what: &str) {
-    rrc_runtime::note(what);
 }
 
 #[cfg(test)]

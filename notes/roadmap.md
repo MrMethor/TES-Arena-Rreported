@@ -76,8 +76,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
 2. The player's death and what follows (phase 6): by a blow (+26B14 from `bite`), a spell, a status effect, a zero
    attribute; a collapse from fatigue (+29024). Sessions: `death` (a creature left to kill the player), `deathspell`,
    `deathpoison`, `collapse`. 2026-12-10: the death by a blow, its cinematic, the intro and the main menu after it and
-   a game loaded from there ported, session `death` matching whole (`notes/systems.md`, the player's death); left,
-   the death by a spell, a status effect and a zero attribute, the collapse.
+   a game loaded from there ported, session `death` matching whole (`notes/systems.md`, the player's death); the
+   collapse from fatigue, sessions `collapse` and `collapsemonsters` matching whole; left, the death by a spell, a
+   status effect and a zero attribute, the collapse in water.
 3. The equipment list's buttons and equipping (phase 6): the arrows (+1338A, +133D4), Drop (+13118), the spellbook
    (+13CA5), an item's description on a right click (+132C8), an item the class can't use or that doesn't fit
    (+13520, +134B8), the entries after the items (+1BB46, +24B6D), the other list (+1369C); a two-handed weapon taking

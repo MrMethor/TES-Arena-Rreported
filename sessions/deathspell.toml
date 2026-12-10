@@ -1,0 +1,7 @@
+description = "from questgrovepiece's tick 23 (one cell from Elden Grove's third piece, a caster near), the piece not clicked: a creature's spell kills the player; the death's cinematic begun"
+inputs = "deathspell.inputs"
+seconds = 1085.0
+
+[from]
+session = "questgrovepiece"
+tick = 23

@@ -1,0 +1,24 @@
+description = "from dungeon's tick 440 (a rat straight ahead, enemies active), a scenario: the fatigue 5; the minute's fatigue takes it below 0: a collapse among monsters, the player's death"
+inputs = "collapsemonsters.inputs"
+seconds = 570.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "62bf3ed3034d8903787ece9a645f49fae8cd9c7fa6cd108e9fe6ad39c5e952e8"
+run = "7362d41e20a98f4edad90468e499c3f03157c466adc6787d884b8514dfeb6488"
+ticks = 17
+clockwork = "0.1.0"
+memory = "60cede48939f215d27bd25dd3ff36ba9115a5cf3c2aa78954d4ac2ad1f7582e7"
+identity = "03e4ac77a3df54098b229e3d4ffc3355145b5a62a599499ee136f613a66ac475"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the fatigue (+5Dh) 5, so the minute's 11 (+29012) takes it below 0"
+
+[edit.value]
+stamina = 5

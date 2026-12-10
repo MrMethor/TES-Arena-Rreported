@@ -1,0 +1,5 @@
+# From the dungeon session's tick 180 (no enemies active, no key held), a scenario: the player's fatigue 5, so the
+# next minute's fatigue (+29012) takes it below 0: a collapse (+29024) with no enemies active, "You are so fatigued
+# that you simply drop where you stand. One hour later....", an hour's recovery and 60 minutes; a click on the box.
+503500:{mouse 160 80 0}
+507500:{click 160 80}
