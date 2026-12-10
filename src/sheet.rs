@@ -54,6 +54,12 @@ pub struct Sheet {
     /// the spell whose record it shows (DS:1280's far pointer).
     #[serde(default)]
     pub spell_page: Option<u8>,
+    /// The page's copy of the record's name (DS:581A, 21h bytes) as `spell_page` copied it (+181E3).
+    #[serde(default)]
+    pub page_name: Vec<u8>,
+    /// The page's name in its editor (`+17F3D`) while it runs.
+    #[serde(default)]
+    pub editor: Option<crate::editor::Running>,
 }
 
 /// The first page's buttons' picture (DS:3DD8, `page2.img`).
@@ -617,8 +623,14 @@ impl Arena {
         }
         let page = self.sheet.as_ref().is_some_and(|s| s.spell_page.is_some());
         let asking = self.sheet.as_ref().is_some_and(|s| s.asking.is_some());
+        let editing = self.sheet.as_ref().is_some_and(|s| s.editor.is_some());
         if page || asking {
-            if asking {
+            if editing {
+                // The name's editor ended: the page's loop on, to its wait.
+                if !self.spell_name_run(tick, false) || !self.spell_page_run(tick, true) {
+                    return false;
+                }
+            } else if asking {
                 if !self.drop_asked(tick, false) {
                     return false;
                 }
@@ -644,6 +656,7 @@ impl Arena {
     pub(crate) fn sheet_waits_at(&self) -> &'static str {
         match &self.sheet {
             Some(s) if s.asking.is_some() => "choice_wait",
+            Some(Sheet { editor: Some(r), .. }) => r.wait.sync(),
             Some(s) if s.spell_page.is_some() => "sheet_spell_wait",
             _ => "button_wait",
         }
@@ -651,7 +664,7 @@ impl Arena {
 
     /// A sheet's button's handler waiting at a sync point of its own (Drop's question, a spell's page).
     pub(crate) fn sheet_handler_waits(&self) -> bool {
-        self.sheet.as_ref().is_some_and(|s| s.asking.is_some() || s.spell_page.is_some())
+        self.sheet.as_ref().is_some_and(|s| s.asking.is_some() || s.spell_page.is_some() || s.editor.is_some())
     }
 
     /// A sheet's button's handler, by its screen and place.
@@ -1053,6 +1066,9 @@ impl Arena {
         }
         let mut page = self.spells.record(number).to_vec();
         crate::guild::elemental(&mut page);
+        if let Some(s) = &mut self.sheet {
+            s.page_name = page.get(crate::guild::SPELL_NAME..).unwrap_or(&[]).to_vec();
+        }
         let cost = page
             .get(crate::guild::SPELL_COST..crate::guild::SPELL_COST + 2)
             .map_or(0, |b| u16::from_le_bytes([b[0], b[1]]));
@@ -1063,7 +1079,7 @@ impl Arena {
 
     /// The page's loop (`+16B74`) from its wait on (as `drop_asked`): the pointer drawn, update_mouse, the pointer
     /// drawn at the mouse, the buffer copied, the pointer off; a button down (`move_buttons`, no release waited for,
-    /// so one held goes on): on the name (45h to 83h, 30h to 39h) the name's editor (`+17F39`, not ported); else at
+    /// so one held goes on): on the name (45h to 83h, 30h to 39h) the name's editor (`+17F39`); else at
     /// y B8h on, but for x 5: Next Spell (to 3Ch), Previous Spell (62h to A5h), Delete Spell (CEh to 103h), Exit
     /// (118h on); else round again. True when the page was left.
     fn spell_page_run(&mut self, tick: &Tick, mut arrived: bool) -> bool {
@@ -1085,7 +1101,9 @@ impl Arena {
             }
             let (x, y) = (self.mouse.x, self.mouse.y);
             if (0x45..=0x83).contains(&x) && (0x30..=0x39).contains(&y) {
-                unported("a spell's name edited on the sheet's page (ACD.EXE+16BB3)");
+                if !self.spell_name_edited(tick, x) {
+                    return false;
+                }
                 continue;
             }
             if x == 5 || y < 0xB8 {
@@ -1118,6 +1136,80 @@ impl Arena {
                     return true;
                 }
                 _ => {}
+            }
+        }
+    }
+
+    /// The name (`+17F39`, the Spellmaker's `+17F3D`): its place put back from the page's block (`+0599C`); the text
+    /// editor (`+09EE5`) on the page's copy of the name (DS:581A) at (45h, 30h), 83h by 9, 20h characters at most, in
+    /// A0h (DS:9288) and DS:102C's font, the cursor by the click's place less 45h. True when it ended in the pass.
+    fn spell_name_edited(&mut self, tick: &Tick, x: u16) -> bool {
+        let Some(name) = self.sheet.as_ref().map(|s| s.page_name.clone()) else { return true };
+        let (at, size) = ((0x45, 0x30), (0x83, 9));
+        let mut editor = crate::editor::Editor::new(name, at, size, 0x20, false);
+        let font = crate::interface::Font::named(crate::sheet_page::FONT);
+        editor.cursor = crate::spellmaker::cursor_at(&font, editor.text(), x.wrapping_sub(0x45) as i16);
+        self.drawn.extend([
+            Drawn::NameBack,
+            Drawn::EditorBox { at, size, font: crate::sheet_page::FONT, colour: 0xA0 },
+            Drawn::Text { text: editor.text().to_vec(), cursor: editor.cursor, copied: true },
+        ]);
+        if let Some(s) = &mut self.sheet {
+            s.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
+        }
+        self.spell_name_run(tick, true)
+    }
+
+    /// The name's editor from its wait on (as the Spellmaker's): its waits' polls (`edit_poll`); ended, `+16BB6`: the
+    /// page's copy (DS:581A) into the record DS:1280 points at (+34h on, to its NUL), the general records written to
+    /// SPELLSG.<save_slot> (`+2A3E5`: 3276:0, 2A80h bytes) and the own ones to SPELLS.<save_slot> (`spells_written`);
+    /// the page isn't drawn again. True when it ended.
+    fn spell_name_run(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+        let Some(mut sync) = self.sheet.as_ref().and_then(|s| s.editor.as_ref()).map(|r| r.wait.sync()) else {
+            return true;
+        };
+        let (mut polled, mut passed) = (0, 0);
+        loop {
+            if arrived {
+                if self.arrives(sync, tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            arrived = true;
+            let Some(mut running) = self.sheet.as_mut().and_then(|s| s.editor.take()) else { return true };
+            let edited = self.edit_poll(tick, &mut running);
+            if let crate::editor::Polled::Ended(_) = edited {
+                self.spell_renamed(&running.editor.buffer);
+                return true;
+            }
+            let new_sync = running.wait.sync();
+            if let Some(s) = &mut self.sheet {
+                s.editor = Some(running);
+            }
+            if new_sync != sync {
+                sync = new_sync;
+                polled = 0;
+                passed = 0;
+            }
+        }
+    }
+
+    /// `+16BB6`: the edited name (to its NUL) into the shown record, and the spells' files written.
+    fn spell_renamed(&mut self, name: &[u8]) {
+        let Some(shown) = self.sheet.as_ref().and_then(|s| s.spell_page) else { return };
+        let n = name.iter().position(|&b| b == 0).map_or(name.len(), |p| p + 1);
+        self.spells.name_set(shown, &name[..n]);
+        if let Some(s) = &mut self.sheet {
+            s.page_name = name.to_vec();
+        }
+        let slot = self.games.slot;
+        for (file, records) in
+            [(format!("SPELLSG.{slot:02}"), &self.spells.general), (format!("SPELLS.{slot:02}"), &self.spells.own)]
+        {
+            if let Err(e) = rrc_runtime::original::save(&file, records) {
+                unported(&format!("the spells' records written back: {e}"));
             }
         }
     }

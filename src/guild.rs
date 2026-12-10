@@ -1524,7 +1524,7 @@ impl Arena {
 const DS: u32 = 0x3BA00;
 /// A spell's record's name (+34h) and cost (+32h); the book's bytes (the player's record's +367h, A0h: +407h on its
 /// next field, a body's gold).
-const SPELL_NAME: usize = 0x34;
+pub(crate) const SPELL_NAME: usize = 0x34;
 pub(crate) const SPELL_COST: usize = 0x32;
 /// The sheet's spellbook's page's picture (DS:5792, `charspel.img`).
 pub(crate) const CHARSPEL: u32 = 0x5792;

@@ -1167,6 +1167,10 @@ session = "sheetspelldelete"
 run = "c56bb4d00222a30a3208afe392932315000455a53bf219df7746febefa24d31c"
 
 [[ran]]
+session = "sheetspellname"
+run = "15e3a74a587be1800a00d14f7a794bcb3ec0d36228c7936dcdc94fa36105a514"
+
+[[ran]]
 session = "sheetspellpage"
 run = "26a174e00676d380bef4e1f4771925236fe1322b8622aa08a5d5f3b18af82d43"
 
@@ -2393,6 +2397,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2940,6 +2945,7 @@ sessions = [
     "hagglesave",
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -2959,6 +2965,7 @@ sessions = [
     "hagglesave",
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -2978,6 +2985,7 @@ sessions = [
     "hagglesave",
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -3018,6 +3026,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3145,6 +3154,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3270,6 +3280,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3695,6 +3706,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10571,6 +10583,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -11278,6 +11291,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11432,6 +11446,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11586,6 +11601,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12153,6 +12169,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -12241,6 +12258,7 @@ sessions = [
     "sheetspellbook",
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -12506,6 +12524,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -12696,6 +12715,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -13467,6 +13487,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -13822,6 +13843,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13998,6 +14020,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14174,6 +14197,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14350,6 +14374,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14698,6 +14723,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -15794,6 +15820,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -16291,6 +16318,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -16930,6 +16958,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: the spell list (+1369C) keeps the text colour across the outline's drawing as a word (push and pop at +136D3, +136DF): DS:9289 is put back as it was read, nothing changed"
 provenance = "agent"
@@ -16942,6 +16971,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: the spell list (+1369C) keeps the text colour across the outline's drawing as a word (push and pop at +136D3, +136DF): DS:9289 is put back as it was read, nothing changed"
 provenance = "agent"
@@ -16967,6 +16997,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: +13793 pushes the word at DS:9288 (text_colour and the byte after it) and +1379F pops it back around the selected row's outline (+13BEF), which writes neither: the byte after text_colour is written back as it was"
 provenance = "agent"
@@ -16992,6 +17023,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: +13793 pushes the word at DS:9288 (text_colour and the byte after it) and +1379F pops it back around the selected row's outline (+13BEF), which writes neither: the byte after text_colour is written back as it was"
 provenance = "agent"
@@ -17505,6 +17537,7 @@ what = "loot_kind (ACD.EXE+3CCBC, 1 byte): offsets 1"
 sessions = [
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: the sheet's spell page keeps its block's segment as a word at DS:12BC (+16B6C), tests it, frees it (+16B51, +16B5A, +16CFF) and clears it first (+16B11): its own word, whose low byte is loot_kind, shared (what it leaves there is quirk key_message_boxed_by_leftover's); DS:12BD, its high byte, is read only as a word, by these and the banner's own (+1664C), each after writing it"
 provenance = "agent"
@@ -17516,6 +17549,7 @@ what = "loot_kind (ACD.EXE+3CCBC, 1 byte): offsets 1"
 sessions = [
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: the sheet's spell page keeps its block's segment as a word at DS:12BC (+16B6C), tests it, frees it (+16B51, +16B5A, +16CFF) and clears it first (+16B11): its own word, whose low byte is loot_kind, shared (what it leaves there is quirk key_message_boxed_by_leftover's); DS:12BD, its high byte, is read only as a word, by these and the banner's own (+1664C), each after writing it"
 provenance = "agent"
@@ -17527,6 +17561,7 @@ what = "loot_kind (ACD.EXE+3CCBC, 1 byte): offsets 1"
 sessions = [
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: the sheet's spell page keeps its block's segment as a word at DS:12BC (+16B6C), tests it, frees it (+16B51, +16B5A, +16CFF) and clears it first (+16B11): its own word, whose low byte is loot_kind, shared (what it leaves there is quirk key_message_boxed_by_leftover's); DS:12BD, its high byte, is read only as a word, by these and the banner's own (+1664C), each after writing it"
 provenance = "agent"
@@ -17538,6 +17573,7 @@ what = "loot_kind (ACD.EXE+3CCBC, 1 byte): offsets 1"
 sessions = [
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: the sheet's spell page keeps its block's segment as a word at DS:12BC (+16B6C), tests it, frees it (+16B51, +16B5A, +16CFF) and clears it first (+16B11): its own word, whose low byte is loot_kind, shared (what it leaves there is quirk key_message_boxed_by_leftover's); DS:12BD, its high byte, is read only as a word, by these and the banner's own (+1664C), each after writing it"
 provenance = "agent"
@@ -17549,6 +17585,7 @@ what = "loot_kind (ACD.EXE+3CCBC, 1 byte): offsets 1"
 sessions = [
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: the sheet's spell page keeps its block's segment as a word at DS:12BC (+16B6C), tests it, frees it (+16B51, +16B5A, +16CFF) and clears it first (+16B11): its own word, whose low byte is loot_kind, shared (what it leaves there is quirk key_message_boxed_by_leftover's); DS:12BD, its high byte, is read only as a word, by these and the banner's own (+1664C), each after writing it"
 provenance = "agent"
@@ -17631,6 +17668,7 @@ sessions = [
     "spellmkdesig",
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: the page's effect lines at DS:1044 (+186C7's sprintf into the 500-byte buffer text_buffer_first names by its first byte), each scanned to its end by +18631's drawing loop: inside the buffer"
 provenance = "agent"
@@ -17653,6 +17691,7 @@ sessions = [
     "spellmkdesig",
     "sheetspellpage",
     "sheetspelldelete",
+    "sheetspellname",
 ]
 verdict = "not a bug: +186C7 cuts its text at DS:1044 (the 500-byte buffer text_buffer_first names by its first byte) at each line's end: inside the buffer, within the text's length"
 provenance = "agent"
@@ -17806,6 +17845,7 @@ sessions = [
     "sheetspellpage",
     "sheetspelldelete",
     "sheetspells",
+    "sheetspellname",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"

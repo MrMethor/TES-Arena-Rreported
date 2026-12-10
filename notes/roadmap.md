@@ -86,7 +86,7 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    off the shield, a shield for a shield (+18FDF, +18E88); a magic item's effect on and off (+169C3, +16A66) and its
    hand (+1915E). Sessions: `sheetscroll`, `sheetdrop`, `sheetdesc`, `twohanded`, `magicworn`, `sheetquest`,
    `sheetcapture`, `sheetescort`, `sheetdeliver`, `sheetspells`, `sheetspellbook`, `sheetspellpage`,
-   `sheetspelldelete`. 2026-12-10: the
+   `sheetspelldelete`, `sheetspellname`. 2026-12-10: the
    arrows and Drop ported (its question, the item's pile), sessions `sheetscroll` and `sheetdrop` matching whole; on
    the way the bar's buttons' screens opened where the original opens them (in move_player), and a button let go in
    a screen taken as a click after it (quirk `screen_release_clicks`). The class's and the fit's refusals and their
@@ -104,7 +104,7 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    `sheetspellbook`. A spell clicked again, its page from the sheet (+1347C, +16B11: next, previous, exit, and
    Delete, quirks `spell_delete_first_skips` and `spell_delete_last_page_kept`, both shown): sessions
    `sheetspellpage`, `sheetspelldelete`; on the way a door's key message boxed by what DS:12BC was left holding (quirk
-   `key_message_boxed_by_leftover`). Left: a spell renamed on its page (+17F39).
+   `key_message_boxed_by_leftover`); its name edited (+17F39): session `sheetspellname`.
 4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Session: `logpages`
    (from `questwhere`, the log opened and paged).
 5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.

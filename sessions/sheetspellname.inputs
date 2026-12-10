@@ -1,0 +1,17 @@
+# From the mainload session's end (a caster) with nine spells (an edit): the character sheet (F1), Next Page (264,
+# 185); Spellbook (170, 194); the first row (120, 57) clicked: its page (Fire Dart's). Its name at the game's (100, 52)
+# (200, 52): the editor (+17F3D), the cursor by the click; two backspaces, "zap", Enter: the name into the general
+# record and SPELLSG and SPELLS written. Next Spell (40, 190), Previous Spell (260, 190): the page again with its
+# new name; Exit (600, 190): the list; Exit (40, 194), Done (30, 178).
+77000:{keydown f1}
+77300:{keyup f1}
+83000:{click 264 185}
+85500:{click 170 194}
+87500:{click 120 57}
+90000:{click 200 52}
+92000:{bksp}{bksp}zap{enter}
+95000:{click 40 190}
+97500:{click 260 190}
+100000:{click 600 190}
+102500:{click 40 194}
+104500:{click 30 178}

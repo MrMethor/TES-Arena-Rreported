@@ -1,0 +1,34 @@
+description = "from mainload's end (a caster, its spells edited to nine): the equipment's Spellbook, the first spell's page, its name edited (two backspaces, zap, Enter) into the general record and the spells' files, the next spell's page and back, Exit; the sheet closed"
+inputs = "sheetspellname.inputs"
+seconds = 108.0
+
+[from]
+session = "mainload"
+tick = 30
+cycle = 594438802
+
+[trace]
+hash = "bf3c0ccdd44a17225aa3438a2f6a2ee7a3d7f74e48089498c889f5093da79e05"
+run = "15e3a74a587be1800a00d14f7a794bcb3ec0d36228c7936dcdc94fa36105a514"
+ticks = 55
+clockwork = "0.1.0"
+memory = "dc687f30531acdfeba41ee89209c208d6822794abd0909360e119b35b60014a9"
+identity = "6a9c9d9645acb27eae5cd0d29d1c0de06fc70392c6ce5fbbbcc35d52eae2edc0"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0A"
+type = "u8[10]"
+note = "a scenario: nine spells known (DS:050A, the record's +870: its 3Dh and 3Eh and the general spells 0 to 6)"
+value = [
+    9,
+    61,
+    62,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+]

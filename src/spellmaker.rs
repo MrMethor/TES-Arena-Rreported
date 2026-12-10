@@ -276,7 +276,7 @@ fn effect_cost(sm: &mut Spellmaker) {
 /// the font's +1 and 1, else the font's byte at the character less 20h) while it stays above 0. Quirk
 /// editor_cursor_first_width: the first character's width every time (SI never advanced), past the text's end too
 /// (a space first: AH 3Bh left in the width, 0); fixed, each character's own, at most the text's length.
-fn cursor_at(font: &crate::interface::Font, text: &[u8], offset: i16) -> u16 {
+pub(crate) fn cursor_at(font: &crate::interface::Font, text: &[u8], offset: i16) -> u16 {
     let width = |c: u8| if c == b' ' { i16::from(font.byte(1)) + 1 } else { i16::from(font.byte(usize::from(c.wrapping_sub(0x20)))) };
     let (mut left, mut n) = (offset, 0u16);
     if rrc_runtime::keeps("editor_cursor_first_width") {

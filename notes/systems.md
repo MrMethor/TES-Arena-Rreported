@@ -137,10 +137,14 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   (DS:5792) with the name a row down (y 30h); its block's segment (DOS's, hook `spell_page_block` at +18200: 6E5Fh in
   these sessions) kept in DS:12BC as a word, freed before the next page and as the page is left, but left there. Its
   loop (+16B74, sync point `sheet_spell_wait`, the guild page's polls) waits for no release, so a held button goes on:
-  the name (45h to 83h, 30h to 39h) its editor (+17F39, not ported), Next Spell (to 3Ch), Previous Spell (62h to A5h),
+  the name (45h to 83h, 30h to 39h) its editor, Next Spell (to 3Ch), Previous Spell (62h to A5h),
   Delete Spell (CEh to 103h), Exit (118h on), at y B8h on but not x 5. Exit (+16CF5): the palette black, SPELBOOK.$$$
   back, `equip.img` with its palette and `charbk00.img`'s palette (80h), copied; then +13489: the first spell shown
   and selected, the list drawn again (+13B02, +13708), the buttons let go, marble2 current.
+- The name (+17F39, the Spellmaker's +17F3D; session `sheetspellname`): the text editor on the page's copy of the
+  name (DS:581A, as +181E3 copied it), the cursor by the click; ended, the copy into the record DS:1280 points at (+34h
+  on, to its NUL: a general spell's too), the general records written to SPELLSG (+2A3E5) and the own ones to SPELLS
+  (`spells_written`); the page isn't drawn again. `sheetspellname` edits Fire Dart's into "Fizap Dart".
 - Delete Spell (+16C1B): "Delete spell\r%s\rfrom your spellbook?" (DS:4BAA, the name of the record DS:1280 points at),
   in FEh, `spparts.rci`'s tiles and DS:102C's font, in a choice box (+16229). Its yes (+16C77): DS:1296 one down but 0
   where the byte is then negative, DS:050A one down, the spells after it a place down (to 5ABh); a made spell's (bit 7)

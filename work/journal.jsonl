@@ -13940,3 +13940,11 @@
 {"t":1796936899,"cmd":"show","args":["ACD.EXE+2A3E5","--asm"],"ok":true}
 {"t":1796936899,"cmd":"show","args":["spells_written","--asm"],"ok":true,"sourced":3}
 {"t":1796936900,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
+{"t":1796937011,"cmd":"compare","args":["cell","--fix","key_message_boxed_by_leftover"],"ok":false,"sourced":3}
+{"t":1796937072,"cmd":"record","args":["sheetspellname"],"ok":true}
+{"t":1796937082,"cmd":"compare","args":["sheetspellname","--transplant","1"],"ok":true,"session":"sheetspellname","end":"match"}
+{"t":1796937087,"cmd":"show","args":["ACD.EXE+33BD5"],"ok":true}
+{"t":1796937087,"cmd":"peek","args":["sheetspellname","--tick","20","ACD.EXE+33BD5","--len","12"],"ok":true}
+{"t":1796937087,"cmd":"peek","args":["sheetspellname","--tick","30","ACD.EXE+33BD5","--len","12"],"ok":true}
+{"t":1796937089,"cmd":"peek","args":["sheetspellname","--tick","55","ACD.EXE+33BD5","--len","12"],"ok":true}
+{"t":1796937133,"cmd":"suspects","args":["sheetspellname","--lines","3"],"ok":true}

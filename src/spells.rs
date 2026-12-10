@@ -246,6 +246,19 @@ impl Spells {
         }
     }
 
+    /// A record's name set from +34h on (the sheet's page's rename, `+16BBF`: to its NUL, what follows kept).
+    pub(crate) fn name_set(&mut self, number: u8, name: &[u8]) {
+        let (records, at) = if number & 0x80 != 0 {
+            (&mut self.own, usize::from(number & 0x7F) * RECORD)
+        } else {
+            (&mut self.general, usize::from(number) * RECORD)
+        };
+        match records.get_mut(at + NAME..at + NAME + name.len()) {
+            Some(b) => b.copy_from_slice(name),
+            None => crate::unported("a spell's name written past its records (ACD.EXE+16BC0)"),
+        }
+    }
+
     /// Its name (`spell_name` +2A344).
     pub(crate) fn name(&self, number: u8) -> Vec<u8> {
         self.record(number)
