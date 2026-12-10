@@ -1,0 +1,10 @@
+# From palaceescort's end (an escort job taken at the palace (kind 3): its entry its person and relation; one item, DS:0F77 1): the character sheet (F1), Next Page (264, 185) to the equipment,
+# whose list shows the item and after it the job's entry and "Staff Pieces (1) ". The job's row (120, 68) selected
+# and right-clicked (the entries' description), Space. The sheet stays open.
+906000:{keydown f1}
+906300:{keyup f1}
+908500:{click 264 185}
+910500:{click 120 68}
+912000:{rclick 120 68}
+913500:{keydown space}
+913800:{keyup space}

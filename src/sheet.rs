@@ -23,6 +23,9 @@ pub struct List {
     pub closes: u8,
     pub beyond: u16,
     pub more: u16,
+    /// DS:1272: the staff pieces' entry selected (`+13896`).
+    #[serde(default)]
+    pub pieces: u16,
 }
 
 /// The sheet as the original's stack and variables hold it: the port's own, unmapped.
@@ -314,6 +317,7 @@ impl Arena {
         let class = self.player.record.class & 0x1F;
         let top = usize::from(list.top);
         let rows = 7.min(ITEMS.saturating_sub(top));
+        let mut shown = 0u16;
         for k in 0..rows {
             let index = top + k;
             let y = LIST_TOP + LIST_ROW * k as u16;
@@ -321,6 +325,7 @@ impl Arena {
             if item.flags & 0x40 == 0 {
                 continue;
             }
+            shown += 1;
             let mut colour = 0xA0;
             if self.may_use(index, class) {
                 colour = if item.flags & 0x80 != 0 { 0x55 } else { 0x58 };
@@ -346,7 +351,92 @@ impl Arena {
                 texts: vec![(LIST_X, y, name)],
             });
         }
+        // +137F1: fewer than 7 items shown, the entries after them (DS:1044, `+1BB46` and `+24B6D` again), from the
+        // first, in the rows left, in A0h, 0Bh apart from a pixel below the next item row's (33h); the selected one's
+        // outline after its text.
+        if shown != 7 {
+            let entries = self.list_entries();
+            let rows = usize::from(7 - shown).min(entries.len());
+            for (k, text) in entries.into_iter().take(rows).enumerate() {
+                let row = shown + k as u16;
+                let y = LIST_TOP + 1 + LIST_ROW * row;
+                drawn.push(Drawn::Texts {
+                    font: crate::interface::TEENY_FONT,
+                    colour: 0xA0,
+                    texts: vec![(LIST_X, y, text)],
+                });
+                if (row as u8).wrapping_add(list.top) == list.selected {
+                    drawn.push(outline(y));
+                }
+            }
+        }
         drawn
+    }
+
+    /// `+1BB46` and `+24B6D`: the equipment list's entries after the items, as they write them one after another at
+    /// DS:1044. Each taken job (state 1) of the taverns' four (DS:0DCA): of kind 3 its person (`+1BC4F`); of kind 0,
+    /// or another with its flags' 20h, its item (3276:4A58's (+1B4A6 kind × 10 + its +6)-th, the first letter less 20h:
+    /// `+1BC97`). Of the palaces' four (DS:0E6E): kind 6 none; 3, or 5 with 20h, its person; 4 with 20h a name of its
+    /// race (`%nc`'s seed) with its last letter lost under " the " (a Nord's ends past its NUL, so keeps it) and its
+    /// class (DS:2A62's (+2Fh - 18h)-th); 0, or another with 20h, its item (3276:4A3B's +6-th, as the taverns').
+    /// Then the main quest's item (DS:0F7F) by the staff pieces' count (DS:4C12's DS:0F77-th) and those pieces
+    /// ("Staff Pieces (%u) ", DS:4C92).
+    pub(crate) fn list_entries(&self) -> Vec<Vec<u8>> {
+        let mut out = Vec::new();
+        let flags = |r: &[u8]| u16::from_le_bytes([r[4], r[5]]);
+        for r in self.jobs.tavern.chunks_exact(0x29) {
+            if crate::jobs::state(r) != 1 {
+                continue;
+            }
+            let kind = (flags(r) & 0xE00) >> 9;
+            if kind == 3 {
+                out.push(person_entry(r));
+            } else if kind == 0 || flags(r) & 0x20 != 0 {
+                let goes = (flags(r) >> 12) as u8;
+                let n = usize::from(goes.wrapping_mul(10)) + usize::from(r[6]);
+                out.push(capitalised(text_n(TAVERN_ITEMS, n)));
+            }
+        }
+        for r in self.jobs.palace.chunks_exact(0x34) {
+            if crate::jobs::state(r) != 1 {
+                continue;
+            }
+            let kind = (flags(r) & 0xE00) >> 9;
+            let flagged = flags(r) & 0x20 != 0;
+            match kind {
+                6 => {}
+                3 => out.push(person_entry(r)),
+                5 if flagged => out.push(person_entry(r)),
+                5 => {}
+                4 if flagged => {
+                    let seed = word_seed(r).wrapping_add(u32::from(u16::from_le_bytes([r[6], r[7]])));
+                    let low = (seed as u16 & 0xFF00) | u16::from((seed as u8).wrapping_add(r[0x2F]));
+                    let race = r[0x25] >> 5;
+                    let mut name = crate::codes::generated_name(race, false, (seed & 0xFFFF_0000) | u32::from(low));
+                    if race != 2 {
+                        name.pop();
+                    }
+                    name.extend(text_n(THE, 0));
+                    name.extend(text_n(CLASS_NAMES, usize::from(r[0x2F].wrapping_sub(0x18))));
+                    out.push(name);
+                }
+                4 => {}
+                _ if kind == 0 || flagged => {
+                    let n = usize::from(u16::from_le_bytes([r[6], r[7]]));
+                    out.push(capitalised(text_n(PALACE_ITEMS, n)));
+                }
+                _ => {}
+            }
+        }
+        let pieces = self.main_quest.get(1).copied().unwrap_or(0);
+        if self.main_quest.get(9).is_some_and(|&b| b != 0) {
+            out.push(text_n(QUEST_ITEMS, usize::from(pieces)));
+        }
+        if pieces != 0 {
+            use crate::status::{Arg, sprintf};
+            out.push(sprintf(&text_n(PIECES_ENTRY, 0), &[Arg::U(u16::from(pieces))]));
+        }
+        out
     }
 
     /// `+18FF4`: the armour's ratings by the body's places (`+19059`: 10 less a fifth of the place's armour, `+1945C`,
@@ -465,10 +555,11 @@ impl Arena {
             ..List::default()
         };
         // +13048: DS:126C 0, then `+1BB46` and `+24B6D` count into it the entries after the items and write their
-        // texts at DS:1044 (both scratch the mapping ignores): a taken job's (a tavern's or a palace's), the main
-        // quest's item (DS:0F7F: Parchment, Tablet piece) and its staff pieces (DS:0F77). With none, nothing more.
-        if self.entries_after_items() {
-            unported("the equipment list's entries after the items (ACD.EXE+1BB46, +24B6D)");
+        // texts at DS:1044 (scratch the mapping ignores): a taken job's (a tavern's or a palace's), the main quest's
+        // item (DS:0F7F: Parchment, Tablet piece) and its staff pieces (DS:0F77).
+        let more = self.list_entries().len() as u16;
+        if let Some(s) = &mut self.sheet {
+            s.list.more = more;
         }
         self.equipment_page();
         self.buttons.flags |= NO_RELEASE;
@@ -517,15 +608,6 @@ impl Arena {
         );
         self.piles_placed();
         true
-    }
-
-    /// Whether the equipment list has entries after the items (`+1BB46`, `+24B6D`): a job taken (`jobs::state` 1) of the
-    /// taverns' four (29h bytes each) or the palaces' (34h), the main quest's item held (DS:0F7F) or a staff piece
-    /// found (DS:0F77). A taken job of a kind the list leaves out (`+1B49C`) counts too: the note says where.
-    fn entries_after_items(&self) -> bool {
-        let taken = |jobs: &[u8], size: usize| jobs.chunks_exact(size).any(|r| crate::jobs::state(r) == 1);
-        let quest = |at: usize| self.main_quest.get(at).is_some_and(|&b| b != 0);
-        taken(&self.jobs.tavern, 0x29) || taken(&self.jobs.palace, 0x34) || quest(1) || quest(9)
     }
 
     /// `+24D69`, as the sheet closes, but in the wilderness: each of the first `pile_count` piles marked 1 (its +8)
@@ -863,9 +945,17 @@ impl Arena {
         // +135E1: another row selected: the pointer off and the list's region back (`+13B02`), the pointer off again
         // and its rows (`+13708`).
         let moved = l.selected != before;
+        l.pieces = 0;
         if u16::from(l.selected) >= present {
             l.beyond = 1;
-            unported("an entry after the items selected (ACD.EXE+13896)");
+            // +13896: with staff pieces, the last entry (the entries and the items present, in a byte) theirs.
+            let pieces = self.main_quest.get(1).copied().unwrap_or(0);
+            if pieces != 0
+                && u16::from((l.more as u8).wrapping_add(present as u8)) | (l.more & 0xFF00)
+                    == u16::from(l.selected) + 1
+            {
+                l.pieces = 1;
+            }
         }
         let (mode, beyond) = (l.mode, l.beyond);
         if moved {
@@ -885,7 +975,20 @@ impl Arena {
     fn item_described(&mut self, tick: &Tick, beyond: bool) {
         self.buttons_let_go(tick);
         if beyond {
-            unported("an entry after the items' description (ACD.EXE+132E9)");
+            // +132E9: DS:12B2 1 (no line in 55h); the staff pieces' entry (DS:1272) "You currently have %d piece(s) of
+            // the Staff of Chaos." (3276:5B36), any other "This item is needed to complete your quest... See your
+            // logbook..." (3276:5AF3), in 3 lines from 95h.
+            let pieces = self.sheet.as_ref().is_some_and(|s| s.list.pieces != 0);
+            let text = if pieces {
+                use crate::status::{Arg, sprintf};
+                let n = self.main_quest.get(1).copied().unwrap_or(0);
+                sprintf(&text_n(PIECES_TEXT, 0), &[Arg::D(i16::from(n))])
+            } else {
+                text_n(ENTRY_TEXT, 0)
+            };
+            self.sheet_lines(tick, &text, 3, 0x95, 0xFE, 0xFE);
+            self.movement.buttons = 2;
+            self.buttons.flags &= !crate::buttons::CLOSE;
             return;
         }
         let Some(index) = self.sheet.as_ref().map(|s| usize::from(s.list.selected)) else {
@@ -1004,4 +1107,61 @@ fn magic_line(item: &crate::Item, text: &mut Vec<u8>) -> bool {
     }
     text.extend(sprintf(&crate::choice::text(USES), &[Arg::U(item.condition / 15)]));
     true
+}
+
+/// The quest item's names by the staff pieces found (DS:4C12) and the staff pieces' entry (DS:4C92).
+const QUEST_ITEMS: u32 = 0x3BA00 + 0x4C12;
+const PIECES_ENTRY: u32 = 0x3BA00 + 0x4C92;
+/// " the " (DS:6E04).
+const THE: u32 = 0x3BA00 + 0x6E04;
+/// The taverns' jobs' items (3276:4A58, ten a destination's kind), the palaces' (3276:4A3B), a person's relation
+/// (3276:4931).
+const TAVERN_ITEMS: u32 = 0x32760 + 0x4A58;
+const PALACE_ITEMS: u32 = 0x32760 + 0x4A3B;
+const RELATIONS: u32 = 0x32760 + 0x4931;
+/// An entry's description (3276:5AF3) and the staff pieces' (3276:5B36).
+const ENTRY_TEXT: u32 = 0x32760 + 0x5AF3;
+const PIECES_TEXT: u32 = 0x32760 + 0x5B36;
+
+/// `+16EC5`'s `n`-th text from `at`, to its NUL.
+fn text_n(at: u32, n: usize) -> Vec<u8> {
+    let program = rrc_runtime::original::program();
+    let mut at = crate::texts::nth_place(at, n);
+    let mut out = Vec::new();
+    loop {
+        let b = program.bytes(at, 1)[0];
+        if b == 0 {
+            break out;
+        }
+        out.push(b);
+        at += 1;
+    }
+}
+
+/// `+1BC97`: a text with its first byte less 20h (a lower case letter made upper case).
+fn capitalised(mut text: Vec<u8>) -> Vec<u8> {
+    if let Some(b) = text.first_mut() {
+        *b = b.wrapping_sub(0x20);
+    }
+    text
+}
+
+/// A job's seed for its person's name: its +1Eh and +8.
+fn word_seed(r: &[u8]) -> u32 {
+    let dword = |at: usize| u32::from_le_bytes([r[at], r[at + 1], r[at + 2], r[at + 3]]);
+    dword(0x1E).wrapping_add(dword(0x08))
+}
+
+/// `+1BC4F`: a job's person as `%ne` names it (its race +25h >> 5, its gender +28h, the seed its +1Eh and +8 with +6
+/// and +26h on the low word), " the " and its relation (3276:4931's +27h-th). A Nord's name (`+12147` leaves DI past its
+/// NUL) joins " the " only where the byte after it in DS:1044 isn't 0; the port joins it always (a drawing slip if
+/// not: the list's texts alone).
+fn person_entry(r: &[u8]) -> Vec<u8> {
+    let word = |at: usize| u16::from_le_bytes([r[at], r[at + 1]]);
+    let seed = word_seed(r);
+    let low = (seed as u16).wrapping_add(word(0x06)).wrapping_add(word(0x26));
+    let mut name = crate::codes::generated_name(r[0x25] >> 5, r[0x28] != 0, (seed & 0xFFFF_0000) | u32::from(low));
+    name.extend(text_n(THE, 0));
+    name.extend(text_n(RELATIONS, usize::from(r[0x27])));
+    name
 }

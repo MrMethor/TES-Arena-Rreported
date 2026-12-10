@@ -17,7 +17,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-10, newest**: a two-handed weapon taking off the shield and a shield the shield or the two-handed weapon
+- **2026-12-10, newest of all**: the equipment list's entries after the items (`sheet.rs` `list_entries`, +1BB46,
+  +24B6D, +137F1, +13896): a taken job's (a tavern's or a palace's person, a captured one's name and class, an item),
+  the main quest's item and the staff pieces, drawn after the items, selected, right-clicked ("This item is needed
+  to complete your quest...", "You currently have %d piece(s)..."). Sessions `sheetquest` (from `questtablet`'s tick
+  69), `sheetcapture` (`capture` 32), `sheetescort` (`palaceescort` 74), `sheetdeliver` (`palacedeliver` 75) match
+  whole, 336 in scope. Next in item 3: an artifact's description (+19784), a potion's by the text engine (+1963E),
+  the spellbook button (+13CA5), the other list (+1369C), "Drop what?" (+13C65). The census at b6b5ace (every
+  session recorded again for `artifact_kind`) runs beside the work: its log in the scratchpad.
+- **2026-12-10, newer**: a two-handed weapon taking off the shield and a shield the shield or the two-handed weapon
   (`items.rs` `shield_out_of_the_way`, +18FDF, +18E88), and the armour worn on the sheet's figure (`sheet.rs` `piece`,
   `figure_worn`: +13D25's helm without the face, the greaves under the shirt, +138CD's pieces by class and material;
   the level-up's and the attributes' pages draw the pieces too): session `twohanded` (from `dungeon`'s tick 180, the

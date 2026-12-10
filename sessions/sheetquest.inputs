@@ -1,0 +1,22 @@
+# From questtablet's end (the Temple of Agamanus's third level, the tablet taken: DS:0F7F 1, DS:0F77 3, one item):
+# the character sheet (F1), Next Page (264, 185) to the equipment, whose list shows the Shortsword and after it the
+# entries "Tablet" and "Staff Pieces (3) ". The tablet's row (120, 68) selected, right-clicked (its description), Space;
+# clicked again ("This item can't be equipped."), Space; the pieces' row (120, 79) selected, right-clicked (their
+# description), Space; Drop (296, 194: "This item can't be dropped."), Space. The sheet stays open.
+1320000:{keydown f1}
+1320300:{keyup f1}
+1322500:{click 264 185}
+1324500:{click 120 68}
+1326000:{rclick 120 68}
+1327500:{keydown space}
+1327800:{keyup space}
+1329000:{click 120 68}
+1330500:{keydown space}
+1330800:{keyup space}
+1332000:{click 120 79}
+1333500:{rclick 120 79}
+1335000:{keydown space}
+1335300:{keyup space}
+1336500:{click 296 194}
+1338000:{keydown space}
+1338300:{keyup space}

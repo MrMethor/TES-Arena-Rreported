@@ -1,0 +1,16 @@
+description = "from palaceescort's end (an escort job taken at the palace (kind 3): its entry its person and relation, one item, one staff piece): the character sheet's equipment, the job's entry after the item selected and described"
+inputs = "sheetescort.inputs"
+seconds = 917.0
+
+[from]
+session = "palaceescort"
+tick = 74
+cycle = 7235691381
+
+[trace]
+hash = "fd97599bb4d4a751dcc1975586a93f89cf775073d027ac401a4c8d1cc43ac6f7"
+run = "d1641dd030c48636f4f609c3276db0b194ad176c75ea15f59aeaede9b95677df"
+ticks = 14
+clockwork = "0.1.0"
+memory = "de282bd2cc4aad83b966254d41fb48c90ef28acbf75f4f7f50ad2e51ff5db4d4"
+identity = "fa82b9296db70992b9d44d601c8d994a7bbfae1c6f03f10dc9eec081d6b90815"

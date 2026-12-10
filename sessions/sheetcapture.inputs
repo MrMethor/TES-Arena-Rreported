@@ -1,0 +1,10 @@
+# From capture's end (the capture job taken and its person beaten into the party (kind 4, flags 20h): its entry a name and its class; one item, DS:0F77 1): the character sheet (F1), Next Page (264, 185) to the equipment,
+# whose list shows the item and after it the job's entry and "Staff Pieces (1) ". The job's row (120, 68) selected
+# and right-clicked (the entries' description), Space. The sheet stays open.
+968000:{keydown f1}
+968300:{keyup f1}
+970500:{click 264 185}
+972500:{click 120 68}
+974000:{rclick 120 68}
+975500:{keydown space}
+975800:{keyup space}

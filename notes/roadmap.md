@@ -84,7 +84,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    (+13CA5), an item's description on a right click (+132C8), an item the class can't use or that doesn't fit
    (+13520, +134B8), the entries after the items (+1BB46, +24B6D), the other list (+1369C); a two-handed weapon taking
    off the shield, a shield for a shield (+18FDF, +18E88); a magic item's effect on and off (+169C3, +16A66) and its
-   hand (+1915E). Sessions: `sheetscroll`, `sheetdrop`, `sheetdesc`, `twohanded`, `magicworn`. 2026-12-10: the
+   hand (+1915E). Sessions: `sheetscroll`, `sheetdrop`, `sheetdesc`, `twohanded`, `magicworn`, `sheetquest`,
+   `sheetcapture`, `sheetescort`, `sheetdeliver`. 2026-12-10: the
    arrows and Drop ported (its question, the item's pile), sessions `sheetscroll` and `sheetdrop` matching whole; on
    the way the bar's buttons' screens opened where the original opens them (in move_player), and a button let go in
    a screen taken as a click after it (quirk `screen_release_clicks`). The class's and the fit's refusals and their
@@ -94,7 +95,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    armour worn on the figure (+13D25: no face under a helm, the greaves under the shirt, +138CD's pieces by class and
    material): session `twohanded`. A magic item's effect on and off (+169B4, +16A5A, +2F1E7; DS:1AA4 mapped):
    session `magicworn`, quirks `item_off_attribute_wraps` (shown) and `item_off_status_any_record`. Left: Drop's
-   no-room and lost-here messages by a session, "Drop what?" (+13C65), the rest of the item.
+   no-room and lost-here messages by a session, "Drop what?" (+13C65), the rest of the item. The entries after the
+   items (+1BB46, +24B6D: a taken job's person, name and class or item, the main quest's item, the staff pieces; their
+   rows, selection and description, +13896): sessions `sheetquest`, `sheetcapture`, `sheetescort`, `sheetdeliver`.
 4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Session: `logpages`
    (from `questwhere`, the log opened and paged).
 5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.

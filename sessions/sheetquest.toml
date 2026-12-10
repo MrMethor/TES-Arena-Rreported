@@ -1,0 +1,16 @@
+description = "from questtablet's end (the tablet held, three staff pieces, one item): the character sheet's equipment, the entries after the items: the tablet's selected, described, clicked again; the staff pieces' selected, described, Drop"
+inputs = "sheetquest.inputs"
+seconds = 1340.0
+
+[from]
+session = "questtablet"
+tick = 69
+cycle = 10549058745
+
+[trace]
+hash = "49338856bb8207a806b32d07e28033fda9e593fdee569d5222e328402bb42cc1"
+run = "1f265bdcc1c914e56149e5d401d81e318b8dffe8cc50b6e8fb2deb9a6f1bd255"
+ticks = 25
+clockwork = "0.1.0"
+memory = "a83d8c5fbe38ecdef3ec8656b2d61847b7b3b533f5b15429062003d60d74599a"
+identity = "27b61ccaaaa48b388e52371b595db3552b5bc93da790a1ba422d240a676aa5a4"

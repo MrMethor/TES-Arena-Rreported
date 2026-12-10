@@ -1,0 +1,16 @@
+description = "from capture's end (the capture job taken and its person beaten into the party (kind 4, flags 20h): its entry a name and its class, one item, one staff piece): the character sheet's equipment, the job's entry after the item selected and described"
+inputs = "sheetcapture.inputs"
+seconds = 979.0
+
+[from]
+session = "capture"
+tick = 32
+cycle = 7733553818
+
+[trace]
+hash = "60bb81f279ba652480d05d59c00ad8de1de7712b7472cade3b45ce8fbf488cc7"
+run = "b5a7913cd1815601ead45884d5b1cf9b278c93c14c019f7d159bfe2afde3cdf6"
+ticks = 16
+clockwork = "0.1.0"
+memory = "1e9d42f024a28d930d7ba04af6a4aa6d25dd31633094788ac29928f0c2b85a25"
+identity = "c4a26598d19c0c2deb3513da3514e702b33cfdfc4157d9e777dfda37ac3cc587"

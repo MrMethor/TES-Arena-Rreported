@@ -90,8 +90,26 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   the eight attributes by their letters S I W A D E P L at x 7, y 52-108, +12E05; +12CCE; the name +12E68) is
   `+12B6F`'s, called from +143A9: probably the level-up screen that spends points.
 - The equipment list: DS:1296 selected, 1297 the first shown, 129A the list (1 the items), 129D the items
-  present (+18DB2), 126C entries after the items (+1BB46, +24B6D: not ported), 1270/1272, 1299; rows from y 61,
-  11 apart, at most 7.
+  present (+18DB2), 126C entries after the items (+1BB46, +24B6D), 1270 an entry selected, 1272 the staff pieces'
+  entry selected, 1299; rows from y 61, 11 apart, at most 7.
+- The entries after the items (2026-12-10, `Sheet::list_entries`; sessions `sheetquest`, `sheetcapture`,
+  `sheetescort`, `sheetdeliver`): `+13048` sets DS:126C 0 and `+1BB46` (the taverns' jobs) and `+24B6D` (the
+  palaces') count into it and write their texts one after another at DS:1044. A taken job (state 1) of the taverns'
+  four (DS:0DCA): kind 3 its person (`+1BC4F`: the `%ne` name of its race +25h >> 5, gender +28h, the seed +1Eh plus
+  +8 with +6 and +26h on the low word, " the " and its relation, 3276:4931's +27h-th); kind 0, or another with 20h,
+  its item (3276:4A58's (kind of +1B4A6 × 10 + its +6)-th, first letter less 20h, `+1BC97`). The palaces' four
+  (DS:0E6E): kind 6 none; 3, or 5 with 20h, its person; 4 with 20h a name of its race by `%nc`'s seed (+1Eh plus +8
+  plus +6; the low byte plus +2Fh) with its last letter lost (a Nord's `+12147` leaves DI past the NUL, so keeps it),
+  " the " and its class (DS:2A62's (+2Fh − 18h)-th); 0, or another with 20h, its item (3276:4A3B's +6-th). Then the
+  main quest's item when DS:0F7F isn't 0 (DS:4C12's DS:0F77-th: Parchment, Tablet piece...) and the staff pieces
+  ("Staff Pieces (%u) ", DS:4C92) when DS:0F77 isn't 0. Next Page sets 126C to their count. Fewer than 7 items shown,
+  `+137F1` draws them in A0h from the next row (y one below the row's), the selected one outlined. A row selected
+  past the items present sets DS:1270; the last of them, with staff pieces, DS:1272 (+13896: the entries and the
+  items present added in a byte, the high byte of 126C kept, against the selected + 1). Right-clicked: "This item is
+  needed to\rcomplete your quest...\rSee your logbook...\r" (3276:5AF3), or with DS:1272 "You currently
+  have\r%d piece(s) of the\rStaff of Chaos.\r" (5B36) of DS:0F77, in `+13B7A`'s lines as an item's description;
+  clicked again `+13520`'s "This item can't be equipped."; Drop "This item can't be dropped.". A Nord's person entry
+  joins " the " only where the byte after its name in DS:1044 isn't 0 (a drawing slip if not: the list's text alone).
 - The arrows (2026-12-10, `Sheet::list_scrolled`, session `sheetscroll`): the left (+1338A, key +) shows the list
   one further while the rows (present and after them) are 7 or more and the first shown isn't the last 7's; the
   right (+133D4, key −) one back to 0. Each waits 10 retraces, then the list's region is put back and drawn again.
@@ -149,8 +167,8 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   %s" of 10, or five times the kind and 10 for category 2, with DS:2B00's attribute +12h; without one, below kind 80h,
   "%d use(s) left..." of the condition / 15). DS:12B2 is also the count of the words `+196B9` and `+197EF` push for
   their sprintf, so a weapon's and armour's name is never in 55h (a drawing slip, if one, that changes nothing the game
-  does). An artifact's (kind from 80h, `+19784`: the text engine, a message box) and an entry's after the items
-  (3276:5AF3, 5B36) aren't ported. A potion of category 3 without flags 2 is listed as "%s (%d)" (+13870, 3276:5B6D)
+  does). An artifact's (kind from 80h, `+19784`: the text engine, a message box) isn't ported; an entry's after the
+  items is above. A potion of category 3 without flags 2 is listed as "%s (%d)" (+13870, 3276:5B6D)
   with its count.
 - Item flags: 40h present, 80h worn, bits 2-3 the category (0 armour or shield, 1 weapon, 2 other, 3 none to
   wear), bits 4-5 the hand, 1 magic. Item classes for kinds from 80h: DS:36DD. Class tables in segment 3276:

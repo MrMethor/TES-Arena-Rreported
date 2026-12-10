@@ -1,0 +1,16 @@
+description = "from palacedeliver's end (a delivery job taken at the palace (kind 0): its entry the item delivered, one item, one staff piece): the character sheet's equipment, the job's entry after the item selected and described"
+inputs = "sheetdeliver.inputs"
+seconds = 917.0
+
+[from]
+session = "palacedeliver"
+tick = 75
+cycle = 7237139648
+
+[trace]
+hash = "1818fc677c92dd32ddaeebba66f8ef529f6aba32e48395c4361ef51b6b2e2022"
+run = "93d3708db71940ac46b6ed2aec91d64a71b8bbf80243afc9c4a497812228c7eb"
+ticks = 13
+clockwork = "0.1.0"
+memory = "6415d463eb2a55af50247ad755ebab088a7bd26ed2468e49039f200f1eed33de"
+identity = "28aadf54c976bab1eca16ee23203bbae0839b151a35c3d27cbe17b5836c12f3c"
