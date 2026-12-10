@@ -119,6 +119,11 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   each worn one of its kind's class and category 2 among the items present: one of its own hand, or both hands not
   0, decides (+191AD: hand 0 never fits; of a hand, kind 3 only beside a worn 8Ah or 8Bh); one where either hand is
   0 doesn't. So two Rings (hand 0) can't both be worn.
+- What a worn item takes off (+18F84, 2026-12-10, session `twohanded`): a weapon the first worn weapon (+18E67), and
+  one whose hands byte (+3) isn't 1 then the first worn shield or two-handed weapon (+18FDF's +18E88: worn, its class
+  not negative, a shield of category 0 by +18E42's classes 7 to 0Ah, or of category 1 with DS:229E's byte by its class
+  2); a shield that same one; other armour the first worn of its class and category (+18D9A). Each by +16A5A and the
+  worn bit.
 - A row right-clicked (+1359E's +132C8, 2026-12-10, session `sheetdesc`): after the row is selected and the list
   drawn again, the buttons let go; the item's description (`+195FA`, `description` in sheet.rs) in `+13B7A`'s lines
   (DS:12B0: 3, 4 with a weapon's or armour's effect) centred on 55h from y 95h (90h for 4), 0Bh apart, the first in
@@ -165,9 +170,18 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   magic identified; the selected row's outline +13BEF, four lines each from where the last ended); the armour's
   ratings (+18FF4: 10 less a fifth of the place's armour and the record's +4Bh as a percentage, at DS:5D8D's places,
   a woman's DS:5DA9, in 8Ah and a column left in C3h); the weapons worn (the n-th IMG of `<gender>equip.cif`, n
-  the kind, on the first page too). A click that wears an item draws +13CF1 again. Not yet: armour worn on the
-  figure (+138CD, +13AC7), a magic weapon's colours (+139FF), a shield's or a magic item's armour (+18E1A,
-  +19498), the other list (+1369C).
+  the kind, on the first page too). A click that wears an item draws +13CF1 again. The pieces worn (+13D25,
+  2026-12-10, session `twohanded`): the face left out under a helm (a worn item of class 5, category 0: +18D9A);
+  the pants, then the greaves (class 2, +13AC7's +138CD), then the shirt; then each worn piece in order (+138CD) but
+  greaves of kind 2 (+13D91 tests the kind, so greaves of a kind from 80h are drawn again over the shirt: a drawing
+  slip, nothing reads it). +138CD's picture of `<gender>equip.cif`: a weapon's its kind (from 80h its class); armour's
+  its class + 12h, 0Bh more for chain (hand 1), 7 more again for plate (+13AE8); category 2 none. The same pieces
+  after the figure in the level-up's and the attributes' pages (+12707's +12FEA). Not yet: a magic piece of a material
+  (+10h not FFh; FFh draws it plain) in its material's colours (+1393B copies the picture to DS:929E, +139FF draws it
+  into DS:9030's segment cleared, remaps 13 colours from 0EEh by DS:3EA0[material], plate 7 and 5 from 80h, and puts
+  it back); a plain helm's race (+13960: races 1, 3, 4 remap the face's square by 3276:576E's colours; an Argonian's
+  `mliz<material>.img` by +17619 with BX still the race 7, so flags 7: a kept copy allocated and a place given), a
+  shield's or a magic item's armour (+18E1A, +19498), the other list (+1369C).
 - The sheet opens with the screen and palette kept (+0A611) and closes with them back (+0A6B5: black, the screen
   back and copied, faded to the palette kept, the planes' tables built).
 - `+056CC` draws an IMG file by flags in BX: 1 keeps what's under it, 2 to a given place, 4 read into EMS

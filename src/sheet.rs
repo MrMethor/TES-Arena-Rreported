@@ -206,17 +206,11 @@ impl Arena {
     }
 
     /// `+13CF1`: the pointer off; the kept figure over the page, the list's region back and `equip.img` again (the
-    /// other list's pictures with DS:129A 0: `+13B31`); the face (no helmet), the pants, the shirt and the pieces
-    /// worn (`+13D25`); the name, race, class and level (`+13C35`); the pointer off, the list (`+13708`) and the
-    /// armour's ratings (`+18FF4`).
+    /// other list's pictures with DS:129A 0: `+13B31`); the face (none under a helm), the pants, the greaves, the shirt
+    /// and the pieces worn (`+13D25`); the name, race, class and level (`+13C35`); the pointer off, the list (`+13708`)
+    /// and the armour's ratings (`+18FF4`).
     fn figure_page(&self) -> Vec<Drawn> {
         let page = |at: u32| crate::texts::name(rrc_runtime::original::program().bytes(at, 13));
-        let worn_armour = self.player.record.items.iter().any(|i| {
-            i.flags & 0xC0 == 0xC0 && crate::items::category(i) == 0
-        });
-        if worn_armour {
-            unported("the armour worn on the sheet's figure (ACD.EXE+138CD, +13AC7)");
-        }
         let mut drawn = vec![
             Drawn::PointerOff,
             Drawn::Figure(self.figure()),
@@ -240,30 +234,70 @@ impl Arena {
         drawn
     }
 
-    /// `+13D25`'s pieces worn (`+138CD`, each item worn of those present, in order): a weapon, the n-th picture of
-    /// `<gender>equip.cif` (DS:3E6D, `+13DA2`; n its kind, or its class from 80h) at its place (`+05828`).
-    fn pieces_worn(&self) -> Vec<Drawn> {
-        let woman = self.saved.engine_byte(0x01AB);
-        let mut file = page_name(EQUIP_FILE);
-        file.replace_range(0..1, &char::from(b'0' + woman).to_string());
+    /// `+13D25`'s pieces worn after the shirt (each item worn of those present, in order, by `+138CD`), but plain
+    /// greaves (kind 2 of category 0, `+13D91`: `+13AC7` drew them under the shirt; greaves of a kind from 80h are
+    /// drawn again over it).
+    pub(crate) fn pieces_worn(&self) -> Vec<Drawn> {
         let present = self.player.record.items.iter().filter(|i| i.flags & 0x40 != 0).count();
         let mut drawn = Vec::new();
         for item in self.player.record.items.iter().take(present) {
-            if item.flags & 0x80 == 0 || crate::items::category(item) != 1 {
+            if item.flags & 0x80 == 0 || (item.kind == 2 && crate::items::category(item) == 0) {
                 continue;
             }
-            if item.flags & 1 != 0 {
-                unported("a magic weapon's colours on the sheet's figure (ACD.EXE+1393B, +139FF)");
-                continue;
-            }
-            let n = if item.kind & 0x80 != 0 {
-                crate::items::item_class(item.kind).unwrap_or(0) as u8
-            } else {
-                item.kind
-            };
-            drawn.push(Drawn::Face(file.clone(), n));
+            drawn.extend(self.piece(item).map(|(file, n)| Drawn::Face(file, n)));
         }
         drawn
+    }
+
+    /// `+138CD`: a worn piece on the figure, the n-th picture of `<gender>equip.cif` (DS:3E6D, `+13DA2`) at its place
+    /// (`+05828`): a weapon's n its kind (from 80h its class, `+18ED6`); armour's its class from 12h, 0Bh more for
+    /// chain (its hand 1), 7 more again for plate (`+13AE8`); category 2 none. A magic one of a material (+10h not FFh)
+    /// is drawn in its material's colours (`+1393B`, `+139FF`: not ported). A plain helm (kind 5 of category 0) has the
+    /// race's after it (`+13960`: an Argonian's `mliz?.img`, races 1, 3 and 4 the face's colours; not ported).
+    pub(crate) fn piece(&self, item: &crate::Item) -> Option<(String, u8)> {
+        let woman = self.saved.engine_byte(0x01AB);
+        let mut file = page_name(EQUIP_FILE);
+        file.replace_range(0..1, &char::from(b'0' + woman).to_string());
+        let class = if item.kind & 0x80 != 0 {
+            crate::items::class_word(item.kind) as u8
+        } else {
+            item.kind
+        };
+        let n = match crate::items::category(item) {
+            2 => return None,
+            1 => class,
+            _ => {
+                let hand = crate::items::hand(item);
+                let more = match hand {
+                    0 => 0,
+                    1 => 0x0B,
+                    _ => 0x12,
+                };
+                class.wrapping_add(0x12 + more)
+            }
+        };
+        if item.flags & 1 != 0 && item.material != 0xFF {
+            unported("a magic piece's colours on the sheet's figure (ACD.EXE+1393B, +139FF)");
+            return None;
+        }
+        if item.kind == 5 && crate::items::category(item) == 0 {
+            match self.player.record.race {
+                7 => unported("an Argonian's helm on the sheet's figure (ACD.EXE+139F0)"),
+                1 | 3 | 4 => unported("a helm's face in the race's colours on the sheet's figure (ACD.EXE+1397C)"),
+                _ => {}
+            }
+        }
+        Some((file, n))
+    }
+
+    /// `+13D25`'s figure: no face under a helm (a worn item of class 5 and category 0, `+18D9A`), and greaves (class
+    /// 2, `+13AC7`) between the pants and the shirt.
+    pub(crate) fn figure_worn(&self, figure: &mut crate::sheet_page::Figure) {
+        figure.helmed = self.worn_like(5, 0).is_some();
+        figure.greaves = self
+            .worn_like(2, 0)
+            .and_then(|i| self.player.record.items.get(i))
+            .and_then(|item| self.piece(item));
     }
 
     /// `+13708`: the list's rows in DS:102E's font, from the first shown (DS:1297), 7 at most, 0Bh apart from 32h at

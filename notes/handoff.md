@@ -17,6 +17,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-10, newest**: a two-handed weapon taking off the shield and a shield the shield or the two-handed weapon
+  (`items.rs` `shield_out_of_the_way`, +18FDF, +18E88), and the armour worn on the sheet's figure (`sheet.rs` `piece`,
+  `figure_worn`: +13D25's helm without the face, the greaves under the shirt, +138CD's pieces by class and material;
+  the level-up's and the attributes' pages draw the pieces too): session `twohanded` (from `dungeon`'s tick 180, the
+  class edited to a Knight's and three items in), matching whole, 331 in scope. Left of the figure: a magic piece's
+  colours (+139FF) and a plain helm's by the race (+13960), noted. Next in item 3: a magic item's effect on and off
+  (+169C3, +16A66; session `magicworn`), the entries after the items (+13896), an artifact's and a potion's
+  description by the text engine. The census at 3df2d9d runs beside the work (task output in the scratchpad log).
 - **2026-12-10, latest**: ranked item 3's arrows and Drop (`sheet.rs`; `notes/systems.md`, the screens of buttons):
   sessions `sheetscroll` (from `cell`'s tick 695) and `sheetdrop` (from `dungeon`'s tick 180), each with eight more
   items by an edit at tick 2, match whole, 328 in scope. Drop's question is `+16229`'s choice box on marble2.cif's

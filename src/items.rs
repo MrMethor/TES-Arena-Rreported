@@ -21,6 +21,8 @@ const SEGMENT_3276: u32 = 0x32760;
 const DS: u32 = 0x3BA00;
 /// An item's class by its kind's low 7 bits (DS:36DD, signed: below 0 none), for kinds from 80h.
 const ITEM_CLASSES: u32 = 0x3F0DD;
+/// A weapon's hands by its class (DS:229E: 1 or 2).
+const HANDS: u32 = DS + 0x229E;
 /// A class's magic (3276:6150, by class & 1Fh: 0 none, 2 twice the intelligence's).
 const CLASS_MAGIC: u32 = 0x388B0;
 
@@ -207,7 +209,8 @@ impl Arena {
     }
 
     /// `+18F84`: a weapon takes off the worn weapon (`+18E67`), and a two-handed one (its hands byte not 1) the worn
-    /// shield too (`+18E88`); armour takes off the worn armour of its own hand (`+18D9A`), a shield the worn shield.
+    /// shield too (`+18FDF`); armour takes off the worn armour of its own class (`+18D9A`), a shield the worn shield or
+    /// two-handed weapon (`+18FDF`).
     fn out_of_the_way(&mut self, index: usize) {
         let items = &self.player.record.items;
         let Some(item) = items.get(index) else { return };
@@ -218,13 +221,13 @@ impl Arena {
                     self.take_off(worn);
                 }
                 if two_handed {
-                    unported("a two-handed weapon takes off the shield (ACD.EXE+18FDF, +18E88)");
+                    self.shield_out_of_the_way();
                 }
             }
             0 => {
                 let kind = item_class(item.kind);
                 if kind.is_some_and(shield) {
-                    unported("a shield taking off the worn shield (ACD.EXE+18FDF, +18E88)");
+                    self.shield_out_of_the_way();
                 } else {
                     if let Some(worn) = self.worn_like(class_word(item.kind), 0) {
                         self.take_off(worn);
@@ -353,9 +356,35 @@ impl Arena {
             .position(|i| i.flags & WORN != 0 && category(i) == 1)
     }
 
+    /// `+18FDF`: the first worn shield or two-handed weapon (`+18E88`) taken off (`+16A5A`, the worn bit).
+    fn shield_out_of_the_way(&mut self) {
+        if let Some(worn) = self.worn_shield_or_two_handed() {
+            self.take_off(worn);
+        }
+    }
+
+    /// `+18E88`: among the first DS:129D items, the first worn one of a class (`+18ED6`; a negative one passed) that is
+    /// a shield (category 0, classes 7 to 0Ah, `+18E42`) or a two-handed weapon (category 1, DS:229E's byte by its
+    /// class 2); category 2 and 3 passed.
+    fn worn_shield_or_two_handed(&self) -> Option<usize> {
+        let program = rrc_runtime::original::program();
+        let items = &self.player.record.items;
+        let present = items.iter().take(40).filter(|i| i.flags & PRESENT != 0).count();
+        items.iter().take(present).position(|i| {
+            let Some(class) = item_class(i.kind).filter(|_| i.flags & WORN != 0) else {
+                return false;
+            };
+            match category(i) {
+                0 => shield(class),
+                1 => program.bytes(HANDS + u32::from(class), 1)[0] == 2,
+                _ => false,
+            }
+        })
+    }
+
     /// `+18D9A` with `+18F13`: among the first DS:129D items, a present one of item class `class` and category
     /// `category` that is worn.
-    fn worn_like(&self, class: u16, category_: u16) -> Option<usize> {
+    pub(crate) fn worn_like(&self, class: u16, category_: u16) -> Option<usize> {
         let items = &self.player.record.items;
         let present = items
             .iter()

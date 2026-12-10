@@ -24,7 +24,7 @@ drawn and sounded, and played in a window. 58 sessions, all in those two dungeon
 | 3 Interiors | Doors into buildings (the door's kind by the block), the interiors made (ArenaInteriorUtils: taverns, stores, mages' guilds, temples, palaces, houses, the crypts), loading and leaving them | the door's handler from `wall_hit`/the click | `tavern`, `store`, `guild`, `temple`, `palace` (walked in from `city`) |
 | 4 NPCs | Citizens made, walking and drawn (by climate), guards (their levels by city type), talking (the greeting, rumours, "where is", directions; the dialogue's screens), the crime: stealing (P, +200B7), lockpicking (+28D4E), attacking a citizen, the guards' answer | +1F4AC, +200B7, +1A553 (people), DS:5B5C | `talk` (a citizen asked each thing), `steal`, `guards` |
 | 5 Services | The equipment store (buy, sell, repair, the haggle), the mages' guild (spells bought, the spellmaker, magic items, identify), the temple (heal, cure, blessings), the tavern (rooms: rest there, +15CBF, +16097; drinks; rumours; a job), the palace (an audience, a job) | +1D324 (the tavern's rest), +15CBF, +16097, +15EBD, +15D7E | one session a service, from its interior's session |
-| 6 Items and the character | Loot: a body's or a pile's items (the loot window), picking up, gold; the equipment page whole (armour on the figure +138CD, +13AC7, magic colours +139FF, the other list +1369C); identify; the level-up (+26B50, its screen +12974, +12B6F's points); the player's death and what follows | +26B38, +26B50, +12974, +12B6F, +1BB46, +24B6D | `loot`, `levelup`, `death` |
+| 6 Items and the character | Loot: a body's or a pile's items (the loot window), picking up, gold; the equipment page whole (magic colours on the figure +139FF, a helm's by the race +13960, the other list +1369C); identify; the level-up (+26B50, its screen +12974, +12B6F's points); the player's death and what follows | +26B38, +26B50, +12974, +12B6F, +1BB46, +24B6D | `loot`, `levelup`, `death` |
 | 7 The wilderness | Its chunks made (WILD*.RMD, ArenaWildUtils, `wild001`), loading as the player walks (`world_flags2` & 200h), a dungeon's or a town's entrance in it, its encounters (DS:0A50), the weather and the sky outdoors | +0E5C9, +0AAA2, `saveengn_read`'s wild files | `wild` (from `up`'s arrival), `wild-night` |
 | 8 Travel | The world map and the provinces' maps (`world_map` +26F70, `travel_allowed` +257AF), the journey (days, the arrival, a city's or a dungeon's), the calendar on the way | +26F70, +257AF, +25866 | `travel` (a journey from `city` to another) |
 | 9 Generated dungeons | Dungeons made by the seed (the main quest's and the random ones: MapGeneration), their levels, keys, creatures and treasure, their exits | | `crypt` (a random one), `quest-dungeon` |
@@ -89,8 +89,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    the way the bar's buttons' screens opened where the original opens them (in move_player), and a button let go in
    a screen taken as a click after it (quirk `screen_release_clicks`). The class's and the fit's refusals and their
    messages (+13520, +134B8, +1915E): session `sheetequip`. The description on a right click (+132C8) of a weapon,
-   armour, a magic item and a potion: session `sheetdesc`; an artifact's and a potion's by the text engine left. Left: Drop's no-room and lost-here messages by a
-   session, "Drop what?" (+13C65), the rest of the item.
+   armour, a magic item and a potion: session `sheetdesc`; an artifact's and a potion's by the text engine left. A
+   two-handed weapon taking off the shield, a shield the shield or the two-handed weapon (+18FDF, +18E88), and the
+   armour worn on the figure (+13D25: no face under a helm, the greaves under the shirt, +138CD's pieces by class and
+   material): session `twohanded`. Left: Drop's no-room and lost-here messages by a session, "Drop what?" (+13C65),
+   the rest of the item.
 4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Session: `logpages`
    (from `questwhere`, the log opened and paged).
 5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.
@@ -122,8 +125,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     journey (phase 8, +1621B).
 17. The renderer's other flats (phase 11): still (+0C26E), animated from a CFA (+0C539) or a DFA (+0C2CE), drawn by
     +09546's rows (+0C166), moved with their lights (+0C2AA, +0C2BF); a wall's top from above (+0CBEC); the floor half
-    filled (+0D4BC); key 0's picture (+04D46); armour and a magic weapon's colours on the sheet's figure (+138CD,
-    +139FF); the music volume told to the driver (+10DB8); a town's song after a cinematic (+264EF).
+    filled (+0D4BC); key 0's picture (+04D46); a magic piece's colours on the sheet's figure (+1393B, +139FF), a
+    helm's by the race (+13960: an Argonian's `mliz?.img`, drawn with the race in BX's flags); the music volume told to the driver (+10DB8); a town's song after a cinematic (+264EF).
 18. The command keys (phase 12): F3 (+0499B), N held (+04A2F), Alt F5 (+04B48), B, Q and X held (+04B7F).
 
 **Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the

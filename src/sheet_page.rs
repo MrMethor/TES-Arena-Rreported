@@ -39,6 +39,12 @@ pub struct Figure {
     pub face: u8,
     pub pants: String,
     pub shirt: String,
+    /// No face: a helm worn (`+13D41`).
+    #[serde(default)]
+    pub helmed: bool,
+    /// The greaves worn, drawn between the pants and the shirt (`+13AC7`).
+    #[serde(default)]
+    pub greaves: Option<(String, u8)>,
 }
 
 /// A name the program holds, with characters put in at places counted from its start, or back from its dot.
@@ -94,13 +100,17 @@ impl Arena {
         } else {
             b's'
         };
-        Figure {
+        let mut figure = Figure {
             body: name_with(BODY[usize::from(woman)], &[], &[(1, race)]),
             faces: name_with(FACES[usize::from(woman)], &[], &[(1, race), (2, b'1')]),
             face: self.saved.engine_byte(FACE),
             pants: name_with(PANTS, &[(0, gender)], &[]),
             shirt: name_with(SHIRT, &[(0, gender), (1, cloth)], &[]),
-        }
+            helmed: false,
+            greaves: None,
+        };
+        self.figure_worn(&mut figure);
+        figure
     }
 
     /// `+12C26`: the bonus points.

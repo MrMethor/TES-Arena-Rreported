@@ -1153,7 +1153,8 @@ fn picture_bytes(buffer: &mut [u8], frame: &mut rrc_runtime::present::Frame, img
 
 /// The character's figure (`+12707`): the body drawn into a cleared screen (`+12ECF`'s CHARSHET.$$$) put over the
 /// buffer with its colour 0 left out (`+05B04`); the face, the `face`-th of the faces' file's IMGs one after
-/// another (`+1760C`; SAVEFACE.$$$), at its place; the pants and the shirt (`+17619` with 0).
+/// another (`+1760C`; SAVEFACE.$$$), at its place, none under a helm (`+13D25`); the pants, the greaves worn
+/// (`+13AC7`) and the shirt (`+17619` with 0).
 pub fn figure(
     buffer: &mut [u8],
     frame: &mut rrc_runtime::present::Frame,
@@ -1162,10 +1163,15 @@ pub fn figure(
     let mut body = vec![0u8; WIDTH * 200];
     blit_opaque(&mut body, crate::textures::picture(&f.body));
     put(buffer, &body, (0, 0), (WIDTH, 200));
-    if let Some(img) = nth_face(&f.faces, f.face) {
+    if !f.helmed
+        && let Some(img) = nth_face(&f.faces, f.face)
+    {
         picture_bytes(buffer, frame, img);
     }
     picture(buffer, frame, &f.pants, 4);
+    if let Some((file, n)) = &f.greaves {
+        face(buffer, file, *n);
+    }
     picture(buffer, frame, &f.shirt, 4);
 }
 

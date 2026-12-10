@@ -1,0 +1,18 @@
+# From the dungeon session's tick 180, the class a Knight's and items 1 to 3 edited in (a Round shield worn, a two-handed
+# weapon, a Kite shield): the character sheet (F1), Next Page (264, 185) to the equipment; rows clicked twice each to
+# wear them: 2 (the two-handed weapon takes off the shield), 3 (the Kite shield takes off the two-handed weapon), 1 (the
+# Round shield takes off the Kite shield), 0 (the Shortsword beside the shield), 2 (the two-handed weapon takes off the
+# Shortsword and the shield). The sheet stays open: the walk's button let go in it would click the portrait.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 120 79}
+510000:{click 120 79}
+511500:{click 120 90}
+513000:{click 120 90}
+514500:{click 120 68}
+516000:{click 120 68}
+517500:{click 120 57}
+519000:{click 120 57}
+520500:{click 120 79}
+522000:{click 120 79}

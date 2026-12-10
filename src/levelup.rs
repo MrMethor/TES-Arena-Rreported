@@ -183,10 +183,11 @@ impl Arena {
             Drawn::Arrows(ARROWS_Y),
             Drawn::PointerOff,
             Drawn::Figure(self.figure()),
-            Drawn::Palette(picture(crate::sheet_page::PALETTE)),
-            Drawn::Copied,
         ];
         self.drawn.extend(drawn);
+        let pieces = self.pieces_worn();
+        self.drawn.extend(pieces);
+        self.drawn.extend([Drawn::Palette(picture(crate::sheet_page::PALETTE)), Drawn::Copied]);
     }
 
     /// A tick at the level-up's screen's wait. True when it ended.
