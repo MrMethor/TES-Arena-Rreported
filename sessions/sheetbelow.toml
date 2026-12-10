@@ -1,0 +1,16 @@
+description = """from dungeon's tick 180: the character sheet's equipment page, a click and a right click below the list's one row (none selected), Drop ("Drop what?"), the row clicked, Exit, Done"""
+inputs = "sheetbelow.inputs"
+seconds = 521.0
+
+[from]
+session = "dungeon"
+tick = 180
+cycle = 4023339007
+
+[trace]
+hash = "35a4665795b0994e446e282558c7eee037db3abdca8cd8479570eda8667f3547"
+run = "44d19ddea4a478fc48f3b5572446eaf1135610a4bb698a18ca858a0a181fef96"
+ticks = 25
+clockwork = "0.1.0"
+memory = "bfe36a83569d33763c2db30d46a6042b0b1d8fba7ef3c14f8dcbcf0df7f00d04"
+identity = "d31e23591ee06014b32c8666fd315bbb0430b8b2ae0d0c6cbdf98d4a3f83cfa8"

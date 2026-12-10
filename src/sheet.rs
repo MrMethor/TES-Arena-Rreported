@@ -1138,7 +1138,8 @@ impl Arena {
             return;
         };
         if list.selected == 0xFF {
-            unported("a click under the equipment list's rows (ACD.EXE+1350D)");
+            // +1350D: no row under the mouse: none selected (`+1359E` left DS:1296 FFh), the outline of the one that
+            // was left drawn (a drawing slip: Drop then asks "Drop what?" as for none), the buttons not let go.
             return;
         }
         if list.selected == old {
@@ -1530,9 +1531,9 @@ impl Arena {
     }
 
     /// `+132C8`: the selected row's description on a right click: the buttons let go; an entry after the items
-    /// (DS:1270) its own text (not ported); an item's (`+195FA`) in `+13B7A`'s lines (DS:12B0, 3 or 4) from y 95h, or
-    /// 90h for 4, the first line in 55h unless DS:12B2 isn't 0, the rest in FEh; an artifact's in a message box (not
-    /// ported). Then `move_buttons` 2 (the click on the row selected wears nothing), DS:B7C4's close bit off.
+    /// (DS:1270) its own text; an item's (`+195FA`) in `+13B7A`'s lines (DS:12B0, 3 or 4) from y 95h, or 90h for 4,
+    /// the first line in 55h unless DS:12B2 isn't 0, the rest in FEh; an artifact's in a message box (`+19784`). Then
+    /// `move_buttons` 2 (the click on the row selected wears nothing), DS:B7C4's close bit off.
     fn item_described(&mut self, tick: &Tick, beyond: bool) {
         self.buttons_let_go(tick);
         if beyond {
@@ -1558,9 +1559,13 @@ impl Arena {
         let Some(item) = self.player.record.items.get(index) else {
             return;
         };
-        let (text, lines, plain) = description(item);
+        let item = item.clone();
+        let look = (crate::items::category(&item) == 3 && item.flags & 2 != 0).then(|| self.potion_look(tick, &item));
+        let (text, lines, plain) = description(&item, look);
         if item.kind & 0x80 != 0 {
-            unported("an artifact's description in a message box (ACD.EXE+19784)");
+            self.artifact_described(tick, &item, text);
+            self.movement.buttons = 2;
+            self.buttons.flags &= !crate::buttons::CLOSE;
             return;
         }
         let y = if lines == 4 { 0x90 } else { 0x95 };
@@ -1569,13 +1574,51 @@ impl Arena {
         self.movement.buttons = 2;
         self.buttons.flags &= !crate::buttons::CLOSE;
     }
+
+    /// `+19784`: an artifact's description: a block of 7530h bytes (`+09CD2`, DS:12B4; freed after it, `+06C32`), the
+    /// description so far (`+195FA`'s, DS:1044) copied into it, then after it the template 1F9h + the artifact
+    /// (`+1EC56`: its kind's place among DS:78C3's 16; DS:137A, DS:137E 3Ch, `+1BCAC` with AX 2: a variant, its codes,
+    /// lines of 60), in a message box (`+1730C`) in the font `+132C8` made current (DS:102E's, the rows'), DS:103A's tiles
+    /// (marble2.cif, `+09AF8`) and DS:9288's FEh; then `move_buttons` 2.
+    fn artifact_described(&mut self, tick: &Tick, item: &crate::Item, mut text: Vec<u8>) {
+        let key = 0x1F9 + u16::from(crate::artifacts::artifact_of_kind(item.kind));
+        self.set_template_key(key);
+        let variant = self.template_variant(key);
+        let codes = crate::codes::Codes { job: None, record: 0, offers: false };
+        text.extend(self.template_filled(tick, &variant, &codes, 0x3C));
+        let look = (crate::interface::TEENY_FONT, crate::interface::MARBLE2, 0xFE);
+        self.boxed_message(tick, text, look);
+    }
+
+    /// `+1963E`: a potion of flags 2 (not identified) told by its look: DS:1044 cleared (its name gone), the game's
+    /// seed (DS:91F6) kept and the item's word at +4 put there, sign-extended, so a potion's look is its own; DS:137A
+    /// 597h + its kind, DS:137E 21h, `+1BCAC` with AX 2 (a variant, its codes, lines of 21h) into DS:1044; the seed
+    /// back, the text's line feeds made CRs (`+1631F`) and a CR after it (`+16EDF`'s end of its first string).
+    fn potion_look(&mut self, tick: &Tick, item: &crate::Item) -> Vec<u8> {
+        let kept = self.random.seed;
+        self.random.seed = i32::from(i16::from_le_bytes([item.low, item.high])) as u32;
+        let key = 0x597 + u16::from(item.kind);
+        self.set_template_key(key);
+        let variant = self.template_variant(key);
+        let codes = crate::codes::Codes { job: None, record: 0, offers: false };
+        let mut text = self.template_filled(tick, &variant, &codes, 0x21);
+        self.random.seed = kept;
+        for b in &mut text {
+            if *b == b'\n' {
+                *b = 0x0D;
+            }
+        }
+        text.push(0x0D);
+        text
+    }
 }
 
 /// `+195FA`: an item's description (DS:1044), its lines (DS:12B0) and whether its first isn't in 55h (DS:12B2 not 0):
-/// its name and a CR; then by its category: a magic item's (`+19721`), a potion's (`+19638`), a weapon's or armour's
+/// its name and a CR; then by its category: a magic item's (`+19721`), a potion's (`+19638`: `look`, a potion's not
+/// identified), a weapon's or armour's
 /// (`+196B9`). DS:12B2 is also the count of the words `+196B9` and `+197EF` push for their sprintf, so a weapon's and
 /// armour's name is never in 55h (a drawing slip the game goes on the same through, if one).
-fn description(item: &crate::Item) -> (Vec<u8>, u16, bool) {
+fn description(item: &crate::Item, look: Option<Vec<u8>>) -> (Vec<u8>, u16, bool) {
     use crate::status::{Arg, sprintf};
     let format = crate::choice::text;
     let mut text = crate::using::item_name(item);
@@ -1592,9 +1635,10 @@ fn description(item: &crate::Item) -> (Vec<u8>, u16, bool) {
                 magic_line(item, &mut text);
             }
         },
-        // +19638: a potion of flags 2 by the text engine (not ported); else one use, fragile.
+        // +19638: a potion of flags 2 by its look (`Arena::potion_look`), in 4 lines, the first not in 55h; else one
+        // use, fragile.
         3 if item.flags & 2 != 0 => {
-            unported("a potion's description by the text engine (ACD.EXE+1963E)");
+            text = look.unwrap_or_default();
             plain = true;
             lines += 1;
         }

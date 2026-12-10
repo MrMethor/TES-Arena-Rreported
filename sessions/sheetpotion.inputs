@@ -1,0 +1,11 @@
+# From the dungeon session's tick 180 with three items (an edit): the character sheet (F1), Next Page (264, 185) to the
+# equipment; the second and third rows (y 67 and 78) right-clicked, each description let go by Space.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508000:{rclick 120 67}
+509500:{keydown space}
+509800:{keyup space}
+511000:{rclick 120 78}
+512500:{keydown space}
+512800:{keyup space}

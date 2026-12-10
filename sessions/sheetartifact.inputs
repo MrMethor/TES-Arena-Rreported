@@ -1,0 +1,12 @@
+# From artifactweapon's end, the artifact (item 1) carried: the character sheet (F1), Next Page (264, 185) to the
+# equipment; the artifact's row (y 67) right-clicked, its message box let go by Space; the Shortsword's row (y 56)
+# right-clicked, its description let go by Space.
+854000:{keydown f1}
+854300:{keyup f1}
+856500:{click 264 185}
+858500:{rclick 120 67}
+860500:{keydown space}
+860800:{keyup space}
+862500:{rclick 120 56}
+864000:{keydown space}
+864300:{keyup space}

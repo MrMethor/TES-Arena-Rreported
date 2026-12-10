@@ -744,7 +744,7 @@ impl Arena {
 }
 
 /// `+1EC56`: the artifact whose item's kind (DS:78C3) is `kind`; 16 where none is.
-fn artifact_of_kind(kind: u8) -> u8 {
+pub(crate) fn artifact_of_kind(kind: u8) -> u8 {
     let kinds = rrc_runtime::original::program().bytes(KINDS, 16);
     kinds.iter().position(|&k| k == kind).unwrap_or(16) as u8
 }

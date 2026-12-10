@@ -1,0 +1,14 @@
+# From streets' end, outdoors in the village: the character sheet (F1), Next Page (264, 185); Drop (296, 194): the
+# item would be lost here (DS:12D0 1), the question: N; Drop again: Y, the Shortsword gone; Exit (40, 194); Done
+# (4, 178).
+646000:{keydown f1}
+646300:{keyup f1}
+648500:{click 264 185}
+650500:{click 296 194}
+652500:{keydown n}
+652800:{keyup n}
+654500:{click 296 194}
+656500:{keydown y}
+656800:{keyup y}
+658000:{click 40 194}
+659500:{click 4 178}

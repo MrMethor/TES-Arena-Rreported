@@ -1,0 +1,12 @@
+# From the dungeon session's tick 180 (one item): the character sheet (F1), Next Page (264, 185); a click below the
+# list's row (120, 110): none selected (+1350D); a right click there: nothing; Drop (296, 194): "Drop what?"; the row
+# (120, 57): it closes, the row selected; Exit (40, 194); Done (4, 178).
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 120 110}
+510500:{rclick 120 110}
+512500:{click 296 194}
+514500:{click 120 57}
+516500:{click 40 194}
+518500:{click 4 178}

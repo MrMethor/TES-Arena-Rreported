@@ -1,0 +1,16 @@
+description = """from dungeon's tick 250, the player in a doorway (its map word 8011h): the walk let go, the character sheet's equipment page, Drop: "There is no room to drop this here.", a key, Exit, Done"""
+inputs = "sheetnoroom.inputs"
+seconds = 530.0
+
+[from]
+session = "dungeon"
+tick = 251
+cycle = 4137444913
+
+[trace]
+hash = "02f2669726615feb268895bff7bcdcd3f8f98640fa221a99e4069420cb897472"
+run = "4baf9002677be2ed6606985a1fa367c4988137c76755d592579243d5424cd228"
+ticks = 20
+clockwork = "0.1.0"
+memory = "130cb8870acebce37a0da1beeb31b2650845255dce14b8f300185ffcc94a4790"
+identity = "ea159548414153b5a29d6ba0603212d8c8e8fcbca17bd14df0284053aea2d472"

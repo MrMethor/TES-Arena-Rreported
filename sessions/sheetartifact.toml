@@ -1,0 +1,16 @@
+description = "from artifactweapon's end (Chrysamere, kind 84h, taken from its chest): the character sheet's equipment page, the artifact right-clicked for its description in a message box, a key, then the Shortsword's"
+inputs = "sheetartifact.inputs"
+seconds = 866.0
+
+[from]
+session = "artifactweapon"
+tick = 28
+cycle = 6822688700
+
+[trace]
+hash = "7c26bd8910b486f4b5c476201662355a772bb7707316946c326eb050f0886573"
+run = "bc7d2c86492814c200734b51498b74fa55c89d735baad1b479e157e24fa813f3"
+ticks = 15
+clockwork = "0.1.0"
+memory = "1510f5279c7c8435ad4e3d769ece453e94db755ff4fa2f80d0add34d4ee19336"
+identity = "b38ff3e4f836731fd22001ca701c2b2853e7411f3c8af627f39b8963e1f18839"

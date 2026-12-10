@@ -1,0 +1,62 @@
+description = "from dungeon's tick 180 with three items (two edited in): two potions not identified (flags 2), each right-clicked on the character sheet's equipment page for its look"
+inputs = "sheetpotion.inputs"
+seconds = 516.0
+
+[from]
+session = "dungeon"
+tick = 180
+cycle = 4023339007
+
+[trace]
+hash = "7606254c476617b643dd6516895f42ffc66ad7483df0fb420313ce482c20a49b"
+run = "4d4987dcf4441e488bca1158e3b1ee9883162b20e75aead8a8d00b0a6954558c"
+ticks = 14
+clockwork = "0.1.0"
+memory = "68212d0eca7d8c8e43b9d54a91bfb2094e66787eef087696c2692ed618f25d1f"
+identity = "00da1815d872e0f45e8ad56699342a8f965501f5b878a534054d2dfde224c4f7"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BC25"
+type = "u8[38]"
+note = "a scenario: the record's items 1 and 2 (DS:0225, 19 bytes each): potions of kinds 2 and 11 not identified (flags 4Fh), their words at +4 1234h and FFF0h"
+value = [
+    2,
+    0,
+    0,
+    0,
+    52,
+    18,
+    100,
+    0,
+    100,
+    0,
+    16,
+    0,
+    0,
+    0,
+    79,
+    0,
+    0,
+    0,
+    255,
+    11,
+    0,
+    0,
+    0,
+    240,
+    255,
+    100,
+    0,
+    100,
+    0,
+    16,
+    0,
+    0,
+    0,
+    79,
+    0,
+    0,
+    0,
+    255,
+]

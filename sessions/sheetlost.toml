@@ -1,0 +1,16 @@
+description = """from streets' end (the village's street): the character sheet's equipment page, Drop: "This item will be lost here. Drop anyway?", no; Drop again, yes: the Shortsword lost; Exit, Done"""
+inputs = "sheetlost.inputs"
+seconds = 660.0
+
+[from]
+session = "streets"
+tick = 86
+cycle = 5158827853
+
+[trace]
+hash = "4cc5a31ad8ceb589684dcffd9de209a056d9c599b395d8f77b4628ee55800cef"
+run = "408894cd02c505e6b0a07bb796dd3dabef928ad5be450264d68c05fa45f069fe"
+ticks = 26
+clockwork = "0.1.0"
+memory = "94ed00ecd155375a11b5826973534d84f674622c056138cd8fdebfe8b87dccd6"
+identity = "30f18d945bf90d9113ecec61157abc10926b685c01ea5f62f9a2383f4c346b1f"

@@ -217,16 +217,23 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   55h unless DS:12B2 isn't 0, the rest in FEh; then `move_buttons` 2, so the click wears nothing, and DS:B7C4's close
   bit off. The name and a CR, then by the category: a magic item's (`+19721`, by its hand: 0 "%d charge(s) left" of
   +3 below kind 80h, 2 "-%d to AR   Weight: n/a" of +4 / 5, else its effect, `+1986E`, whose line isn't counted); a
-  potion's (`+19638`: flags 2 by the text engine, template 597h + kind, not ported; else "1 use left    Weight:
-  n/a\rCondition: Fragile"); a weapon's "Damage: %d - %d  Weight: " (+4, +5) or armour's "-%d to AR   Weight: " (+4
+  potion's (`+19638`: flags 2, not identified, `+1963E`: DS:1044 cleared, the name gone; the game's seed kept and the
+  item's word at +4 put in it, sign-extended, so a potion's look is its own; template 597h + kind, `+1BCAC` with AX 2
+  and DS:137E 21h, its line feeds CRs and a CR after; 4 lines, none in 55h: session `sheetpotion`; else "1 use left
+  Weight: n/a\rCondition: Fragile"); a weapon's "Damage: %d - %d  Weight: " (+4, +5) or armour's "-%d to AR   Weight: " (+4
   / 5), then `+197EF`: the weight (the word at +1 from 100h byte-swapped, "%d kgs"; below, DS:2413's text, the
   format's byte patched to `s`) and "Condition: %s" (`+19527`: the percent of the most, its low byte, against DS:5DEA's
   7 steps, DS:5DF1's texts), then the effect (`+1986E`: magic, not broken unless of category 2, +0Fh not FFh: "+%d to
   %s" of 10, or five times the kind and 10 for category 2, with DS:2B00's attribute +12h; without one, below kind 80h,
   "%d use(s) left..." of the condition / 15). DS:12B2 is also the count of the words `+196B9` and `+197EF` push for
   their sprintf, so a weapon's and armour's name is never in 55h (a drawing slip, if one, that changes nothing the game
-  does). An artifact's (kind from 80h, `+19784`: the text engine, a message box) isn't ported; an entry's after the
-  items is above. A potion of category 3 without flags 2 is listed as "%s (%d)" (+13870, 3276:5B6D)
+  does). An artifact's (kind from 80h, `+19784`, session `sheetartifact`): the description so far copied into a
+  block of 7530h bytes (freed after it), template 1F9h + the artifact (its kind's place among DS:78C3's) after it, in
+  lines of 60, in a message box (`+1730C`) in DS:102E's font (the rows', made current by `+132C8`), DS:103A's tiles
+  and FEh, `move_buttons` 2; an entry's after the items is above. A click below the rows (`+1350D`, `sheetbelow`):
+  none selected (DS:1296 FFh from `+1359E`), the old row's outline left drawn (a drawing slip: Drop then asks "Drop
+  what?"), the buttons not let go. Drop's "There is no room to drop this here." where `+17853` set input_flags 20h
+  (a doorway: `sheetnoroom`) and "This item will be lost here. Drop anyway?" outdoors (`sheetlost`). A potion of category 3 without flags 2 is listed as "%s (%d)" (+13870, 3276:5B6D)
   with its count.
 - Item flags: 40h present, 80h worn, bits 2-3 the category (0 armour or shield, 1 weapon, 2 other, 3 none to
   wear), bits 4-5 the hand, 1 magic. Item classes for kinds from 80h: DS:36DD. Class tables in segment 3276:

@@ -91,7 +91,7 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    the way the bar's buttons' screens opened where the original opens them (in move_player), and a button let go in
    a screen taken as a click after it (quirk `screen_release_clicks`). The class's and the fit's refusals and their
    messages (+13520, +134B8, +1915E): session `sheetequip`. The description on a right click (+132C8) of a weapon,
-   armour, a magic item and a potion: session `sheetdesc`; an artifact's and a potion's by the text engine left. A
+   armour, a magic item and a potion: session `sheetdesc`; an artifact's (+19784) and a potion's not identified (+1963E): sessions `sheetartifact` and `sheetpotion`. A
    two-handed weapon taking off the shield, a shield the shield or the two-handed weapon (+18FDF, +18E88), and the
    armour worn on the figure (+13D25: no face under a helm, the greaves under the shirt, +138CD's pieces by class and
    material): session `twohanded`. A magic item's effect on and off (+169B4, +16A5A, +2F1E7; DS:1AA4 mapped):
@@ -101,7 +101,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    figure (+1393B, +139FF): session `sheetmagic`; a plain helm's race extras (+13960: races 1, 3, 4 the face's
    square through the race's colours, an Argonian's `mliz?.img` with flags 7, quirk `argonian_helm_block_leaks`,
    shown by a test): sessions `sheethelmrace` and `sheethelmquit`, the latter with DROP TO DOS's own files deleted
-   (+220CD). Left: Drop's no-room and lost-here messages by a session, the rest of the item. The entries after the
+   (+220CD). Drop's messages: no room in a doorway (`sheetnoroom`), the item lost outdoors (`sheetlost`); a click
+   below the rows (+1350D: none selected, `sheetbelow`). Item 3 is done: every path of it a session reaches. The entries after the
    items (+1BB46, +24B6D: a taken job's person, name and class or item, the main quest's item, the staff pieces; their
    rows, selection and description, +13896): sessions `sheetquest`, `sheetcapture`, `sheetescort`, `sheetdeliver`.
    Spellbook (+13CA5: the other list, the spells, +1369C, its arrows and rows; "You are not a spellcaster!") and the

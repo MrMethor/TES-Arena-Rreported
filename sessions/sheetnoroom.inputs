@@ -1,0 +1,12 @@
+# From the dungeon session's tick 250, in the doorway at cell 1F34h (its map word's low byte 11h: input_flags 20h as
+# the sheet opens, +17853): Up let go (held from 515.3 s); the character sheet (F1), Next Page (264, 185); Drop
+# (296, 194): "There is no room to drop this here." (+132A2), Space; Exit (40, 194); Done (4, 178).
+517500:{keyup up}
+518500:{keydown f1}
+518800:{keyup f1}
+520500:{click 264 185}
+522500:{click 296 194}
+524500:{keydown space}
+524800:{keyup space}
+526000:{click 40 194}
+528000:{click 4 178}
