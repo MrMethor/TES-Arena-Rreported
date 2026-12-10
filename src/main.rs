@@ -6609,6 +6609,7 @@ impl Screen {
             Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
             Drawn::Compass | Drawn::Weapon => {}
             Drawn::Wait => {}
+            Drawn::Held => self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 }),
             Drawn::Interface {
                 no_spells,
                 name,

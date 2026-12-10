@@ -24,7 +24,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   left button held as F1 opened the sheet: the original takes its release in the sheet as a click after it, on the
   portrait under Done, and opens the sheet again (quirk `screen_release_clicks`, shown). For it the bar's buttons'
   screens now open as `input_frame` returns, before the rest of move_player and the command keys (`hotkey_screen`,
-  `Rest::after_exit`), not at the command keys. The census at 3bb362f was stopped at the background limit about
+  `Rest::after_exit`), not at the command keys. Then the list's refusals: the class's ("%ss cannot equip this
+  item.", "This item can't be equipped.") and the fit's ("You can only equip one Ring.", `item_fits`' +1915E), session
+  `sheetequip` (from `dungeon`'s tick 180), 329 in scope; a message answered in its pass is a picture between ticks
+  (`Drawn::Held`). Next in item 3: the description on a right click (+132C8, +195FA: a builder per category, the text
+  engine's for a potion, a message box for an artifact). The census at 3bb362f was stopped at the background limit about
   halfway, clean but `deathspell`'s known pixel: run the next with the longest timeout. Next: that census, then
   ranked item 3's rest (the description on a right click, the class's messages, two-handed weapons, magic items).
 - **2026-12-10, later still**: the census of 2b28e2b (324 sessions, counts 3) found one field: `questfiregem`'s

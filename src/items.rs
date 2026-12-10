@@ -150,10 +150,13 @@ impl Arena {
         }
     }
 
-    /// `+19144`: whether an item fits as worn: armour (kind from 80h), one worn, or one not magic does; a magic
-    /// item of category 2 is checked against the hand of the others (not ported).
+    /// `+19144`: whether an item fits as worn: armour (kind from 80h), one worn, or one not magic does, and one not of
+    /// category 2. A magic item of category 2 (`+1915E`: its hand, bits 4-5, in DS:12A0, its kind in DS:12A2) is
+    /// tested against each worn one of its kind's class and category 2 among the items present (`+18D9A`), in turn:
+    /// one of its own hand, or both hands not 0, decides (`+191AD`); one where either hand is 0 doesn't. None, it fits.
     pub(crate) fn fits(&self, index: usize) -> bool {
-        let Some(item) = self.player.record.items.get(index) else {
+        let items = &self.player.record.items;
+        let Some(item) = items.get(index) else {
             return false;
         };
         if item.kind & 0x80 != 0 || item.flags & WORN != 0 || item.flags & MAGIC == 0 {
@@ -162,7 +165,22 @@ impl Arena {
         if category(item) != 2 {
             return true;
         }
-        unported("a magic item's hand against the others' (ACD.EXE+1915E)");
+        let (own, kind) = (hand(item), item.kind);
+        let present = items.iter().take(40).filter(|i| i.flags & PRESENT != 0).count();
+        for other in items.iter().take(present) {
+            let worn = other.flags & PRESENT != 0
+                && class_word(other.kind) == u16::from(kind)
+                && category(other) == 2
+                && other.flags & WORN != 0;
+            if !worn {
+                continue;
+            }
+            let theirs = hand(other);
+            if theirs == own || (theirs != 0 && own != 0) {
+                // +191AD: of hand 0, never; of a hand, kind 3 with one of kind 8Ah or 8Bh worn.
+                return own != 0 && kind == 3 && matches!(other.kind, 0x8A | 0x8B);
+            }
+        }
         true
     }
 

@@ -109,6 +109,16 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   again (+13CF1); the first shown kept within the rows; the screen copied (+09466); the copy's worn flag cleared and
   `+24D11` makes its pile (`Arena::pile_dropped`: the player's cell from `moved_position`, the level, placed as the
   sheet closes by +24D69).
+- An item clicked again (+13406, 2026-12-10, session `sheetequip`): one the class may not use (`+190B2`) or an entry
+  after the items gives `+13520`'s message: an entry, one of category 2 or 3, or one worn out "This item can't be
+  equipped." (3276:5A90), else "%ss cannot equip this item." (3BEB) with the class's name (a thief's DS:3E82
+  "Thieve"); one that doesn't fit (`+19144`) "You can only equip one %s." (5A74) with its kind's name, DS:1DD1's
+  (Mark, Crystal, Bracers, Ring) for hand 0, else DS:2028's (Bracelet, Belt, Torc, Amulet). Each by `+13B7A` in A0h
+  (`Sheet::sheet_text`), the message held while its key is read in the pass (`Drawn::Held`, a picture between
+  ticks). `item_fits`' magic item (+1915E): of category 2, magic, not worn, below kind 80h, it is tested against
+  each worn one of its kind's class and category 2 among the items present: one of its own hand, or both hands not
+  0, decides (+191AD: hand 0 never fits; of a hand, kind 3 only beside a worn 8Ah or 8Bh); one where either hand is
+  0 doesn't. So two Rings (hand 0) can't both be worn.
 - Item flags: 40h present, 80h worn, bits 2-3 the category (0 armour or shield, 1 weapon, 2 other, 3 none to
   wear), bits 4-5 the hand, 1 magic. Item classes for kinds from 80h: DS:36DD. Class tables in segment 3276:
   3C25 the weapons each class may use, 3C71 the shields, 3CA4 the armour's most, 6150 the class's magic.

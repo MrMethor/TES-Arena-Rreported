@@ -1,0 +1,19 @@
+# From the dungeon session's tick 180 with five items (an edit): the character sheet (F1), Next Page (264, 185) to the
+# equipment; each of rows 1 (the Longsword), 2 (the worn-out Shortsword) and 4 (the second Ring) clicked twice, the
+# second click's message ("Acrobats cannot equip this item.", "This item can't be equipped.", "You can only equip
+# one Ring.") let go by Space. The sheet stays open: the walk's button let go in it would click the portrait.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 120 68}
+510000:{click 120 68}
+511500:{keydown space}
+511800:{keyup space}
+513500:{click 120 79}
+515000:{click 120 79}
+516500:{keydown space}
+516800:{keyup space}
+518000:{click 120 101}
+519500:{click 120 101}
+521000:{keydown space}
+521300:{keyup space}

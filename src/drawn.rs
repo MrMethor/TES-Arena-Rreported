@@ -258,6 +258,9 @@ pub enum Drawn {
     /// A message box waits here for a key or a click (played live: unanswered in the pass, `Arena::message_wait`):
     /// what was drawn after it shows once it is answered, a `message` tick.
     Wait,
+    /// The screen as it shows while a wait is answered in the pass (a message's key read late): a picture between
+    /// ticks (Rrecreate D240), held from the copy before it.
+    Held,
     /// Where the command keys draw the compass (`+04D7C` at `+04957`, after the hotkeys): the presentation draws it
     /// from the scene, a message box shown before it (a building's greeting, `+04903`) first.
     Compass,

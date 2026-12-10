@@ -94,6 +94,15 @@ const NO_ROOM: u32 = TEXTS + 0x5A4F;
 const LOST_HERE: u32 = TEXTS + 0x5A24;
 const CANT_DROP: u32 = TEXTS + 0x5AAE;
 const DROP_ASK: u32 = TEXTS + 0x3C08;
+/// "This item can't be equipped.", "%ss cannot equip this item.", "You can only equip one %s."
+const CANT_EQUIP: u32 = TEXTS + 0x5A90;
+const CLASS_CANT: u32 = TEXTS + 0x3BEB;
+const ONLY_ONE: u32 = TEXTS + 0x5A74;
+/// A thief's plural's stem (DS:3E82), the classes' names (DS:2A62), the magic items' kinds by their hand (DS:1DD1, 2028).
+const THIEVE: u32 = 0x3BA00 + 0x3E82;
+const CLASS_NAMES: u32 = 0x3BA00 + 0x2A62;
+const KINDS: u32 = 0x3BA00 + 0x1DD1;
+const KINDS_HANDED: u32 = 0x3BA00 + 0x2028;
 
 impl Arena {
     /// `+254DE` (F1): with an item held on the pointer (DS:0620) it is used on the player (`+29CF0`, not ported);
@@ -617,18 +626,54 @@ impl Arena {
         self.pile_dropped(&record);
     }
 
+    /// `+13520`: an item the class may not use (`+134AF`, `category` from `+18DCE`): an entry after the items
+    /// (DS:1270), one of category 2 or 3, or one worn out, "This item can't be equipped." (3276:5A90, copied to
+    /// DS:1044 by `+1350E`); else "%ss cannot equip this item." (3276:3BEB) with the class's name, the plural made by
+    /// the s: a thief's (class 0Ah) DS:3E82 "Thieve", any other's `+26EA5`'s (DS:2A62's). In A0h.
+    fn cant_equip(&mut self, tick: &Tick, beyond: bool, category: u8, condition: u16) {
+        let text = if beyond || category >= 2 || condition == 0 {
+            crate::choice::text(CANT_EQUIP)
+        } else {
+            let class = self.player.record.class & 0x1F;
+            let name = if class == 0x0A {
+                crate::texts::nth_text(THIEVE, 0)
+            } else {
+                crate::texts::nth_text(CLASS_NAMES, usize::from(class))
+            };
+            crate::creation::format_texts(&crate::choice::text(CLASS_CANT), &[name.into_bytes()])
+        };
+        self.sheet_text(tick, text, 0xA0);
+    }
+
+    /// `+134B8`: an item that doesn't fit (`+19144`): "You can only equip one %s." (3276:5A74) with the name of its
+    /// kind (`+18ED6`) among DS:1DD1's (Mark, Crystal, Bracers, Ring), or DS:2028's (Bracelet, Belt, Torc, Amulet) as
+    /// its hand isn't 0 (DS:12A0). In A0h.
+    fn only_one(&mut self, tick: &Tick, index: usize) {
+        let item = &self.player.record.items[index];
+        let list = if crate::items::hand(item) != 0 { KINDS_HANDED } else { KINDS };
+        let name = crate::texts::nth_text(list, usize::from(crate::items::class_word(item.kind)));
+        let text = crate::creation::format_texts(&crate::choice::text(ONLY_ONE), &[name.into_bytes()]);
+        self.sheet_text(tick, text, 0xA0);
+    }
+
     /// `+13B7A` with one line: in DS:102C's font, centred on 55h at y A0h in `colour` (DS:9288), the buffer copied;
     /// the buttons let go and a key or a click waited for (`+16E76`); then the message's region put back as the page
     /// kept it (`+130F2`: (0, 8Fh), ABh by 2Ch) and the buffer copied.
     fn sheet_message(&mut self, tick: &Tick, at: u32, colour: u8) {
-        let text = crate::choice::text(at);
+        self.sheet_text(tick, crate::choice::text(at), colour);
+    }
+
+    /// `sheet_message`'s text: its first line, to its CR.
+    fn sheet_text(&mut self, tick: &Tick, text: Vec<u8>, colour: u8) {
         let line = text.split(|&b| b == 0x0D).next().unwrap_or(&[]).to_vec();
         self.drawn.extend([
             Drawn::Centred { font: crate::sheet_page::FONT, text: line, x: 0x55, y: 0xA0, colour },
             Drawn::Copied,
         ]);
         self.buttons_let_go(tick);
-        if !crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick) {
+        if crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick) {
+            self.drawn.push(Drawn::Held);
+        } else {
             self.drawn.push(Drawn::Wait);
             self.message_waits = self.message_waits.saturating_add(1);
         }
@@ -662,16 +707,17 @@ impl Arena {
             }
             if self.movement.buttons != 2 {
                 if list.beyond != 0 {
-                    unported("an entry after the items clicked again (ACD.EXE+134AF)");
+                    // +134AF: an entry after the items, "This item can't be equipped." whatever +18DCE read.
+                    self.cant_equip(tick, true, 0, 0);
                 } else {
                     let index = usize::from(list.selected);
                     let class = self.player.record.class & 0x1F;
                     if !self.may_use(index, class) {
-                        unported(
-                            "an item the class can't use: its message (ACD.EXE+134AF, +13520)",
-                        );
+                        let item = &self.player.record.items[index];
+                        let (category, condition) = (crate::items::category(item), item.condition);
+                        self.cant_equip(tick, false, category, condition);
                     } else if !self.fits(index) {
-                        unported("an item that doesn't fit: its message (ACD.EXE+134B8)");
+                        self.only_one(tick, index);
                     } else {
                         self.wear(index);
                         self.weapon_type();

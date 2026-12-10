@@ -87,8 +87,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    hand (+1915E). Sessions: `sheetscroll`, `sheetdrop`, `sheetdesc`, `twohanded`, `magicworn`. 2026-12-10: the
    arrows and Drop ported (its question, the item's pile), sessions `sheetscroll` and `sheetdrop` matching whole; on
    the way the bar's buttons' screens opened where the original opens them (in move_player), and a button let go in
-   a screen taken as a click after it (quirk `screen_release_clicks`). Left: Drop's no-room and lost-here messages
-   by a session, "Drop what?" (+13C65), the rest of the item.
+   a screen taken as a click after it (quirk `screen_release_clicks`). The class's and the fit's refusals and their
+   messages (+13520, +134B8, +1915E): session `sheetequip`. Left: Drop's no-room and lost-here messages by a
+   session, "Drop what?" (+13C65), the rest of the item.
 4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Session: `logpages`
    (from `questwhere`, the log opened and paged).
 5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.
