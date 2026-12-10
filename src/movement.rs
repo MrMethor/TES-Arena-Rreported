@@ -105,8 +105,9 @@ pub struct Mouse {
     /// port's own, unmapped: a transplant leaves it 0 until the next read.
     #[serde(default)]
     pub driver_cx: u16,
-    /// A button of the bar clicked this pass that does what a hotkey does (`click_bar`), for the command keys.
-    #[serde(skip)] // not fed: set by a click, taken by that pass's command keys
+    /// A button of the bar clicked this pass that does what a hotkey does (`click_bar`), for the world's pass as
+    /// `input_frame` returns.
+    #[serde(skip)] // not fed: set by a click, taken by that pass as input_frame returns
     pub bar_key: Option<crate::commands::Hotkey>,
 }
 
@@ -762,9 +763,8 @@ impl Walker<'_> {
     }
 
     /// A click on the bar (ACD.EXE+254DA, ACD.EXE+25AEE): the button under the mouse. The crossed swords act here;
-    /// the others call what the hotkeys call (`hotkeys`, +25520), which the port does at the command keys, later in
-    /// the pass than the original's, which opens their screens here in move_player: noted, so a comparison sets the
-    /// pass's state to the original's (Rrecreate D198's plays clicked them).
+    /// the others call what the hotkeys call (`hotkeys`, +25520): the world's pass does it as `input_frame` returns
+    /// (`Arena::hotkey_screen`), the screen opened before the rest of move_player and the command keys.
     fn click_bar(&mut self) {
         use crate::commands::Hotkey;
         let buttons = program().u16s(BAR_BUTTONS, 9 * 5);
@@ -801,9 +801,8 @@ impl Walker<'_> {
         }
     }
 
-    /// A bar button's hotkey, for the command keys (`click_bar`).
+    /// A bar button's hotkey (`click_bar`), for the world's pass as `input_frame` returns.
     fn bar_key(&mut self, key: crate::commands::Hotkey) {
-        unported("a bar button's hotkey at the command keys, not in move_player (ACD.EXE+254DA)");
         self.mouse.bar_key = Some(key);
     }
 

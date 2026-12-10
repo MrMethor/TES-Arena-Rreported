@@ -17,7 +17,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-10, latest**: the census of 2b28e2b (324 sessions, counts 3) found one field: `questfiregem`'s
+- **2026-12-10, latest**: ranked item 3's arrows and Drop (`sheet.rs`; `notes/systems.md`, the screens of buttons):
+  sessions `sheetscroll` (from `cell`'s tick 695) and `sheetdrop` (from `dungeon`'s tick 180), each with eight more
+  items by an edit at tick 2, match whole, 328 in scope. Drop's question is `+16229`'s choice box on marble2.cif's
+  tiles; its yes removes the item and makes its pile (`Arena::pile_dropped`, +24D11). `sheetdrop`'s walk had the
+  left button held as F1 opened the sheet: the original takes its release in the sheet as a click after it, on the
+  portrait under Done, and opens the sheet again (quirk `screen_release_clicks`, shown). For it the bar's buttons'
+  screens now open as `input_frame` returns, before the rest of move_player and the command keys (`hotkey_screen`,
+  `Rest::after_exit`), not at the command keys. The census at 3bb362f was stopped at the background limit about
+  halfway, clean but `deathspell`'s known pixel: run the next with the longest timeout. Next: that census, then
+  ranked item 3's rest (the description on a right click, the class's messages, two-handed weapons, magic items).
+- **2026-12-10, later still**: the census of 2b28e2b (324 sessions, counts 3) found one field: `questfiregem`'s
   `flc_over` at tick 18, newly mapped since its last census. The ending clears `pointer_drawn`'s 400h at its last
   instruction (`+1F429`, after the key); the port had it before staff.flc and king.flc, which play with it set. The
   death by a creature's spell and by a status effect: sessions `deathspell` (from `questgrovepiece`'s tick 23) and

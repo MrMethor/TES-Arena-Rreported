@@ -2324,6 +2324,23 @@ impl Arena {
                 return;
             }
         }
+        // A bar button clicked (`click_bar`, +254DA, in input_frame's mouse zones, the last thing it does there): its
+        // screen opens there, before the rest of move_player and the command keys, which go on as it closes (as after
+        // the world map a way out opened: `after_exit`). `moved_position` is the copy move_player works on.
+        if let Some(key) = self.mouse.bar_key.take() {
+            if exit.is_some() {
+                unported("a bar button clicked in the pass an exit wall was walked into (ACD.EXE+254DA)");
+            }
+            self.moved = self.player.position.clone();
+            for (id, cell) in std::mem::take(&mut played) {
+                self.play_sound(id, cell, tick);
+            }
+            if let Some(modal) = self.hotkey_screen(key, tick) {
+                self.modal = modal;
+                self.rest = Some(Rest { map: drawn_map, floor: drawn_floor, after_exit: true, ..Rest::default() });
+                return;
+            }
+        }
         self.after_input_frame(tick, exit, played, drawn_map, drawn_floor);
     }
 
@@ -2684,12 +2701,32 @@ impl Arena {
             flags: &mut self.flags,
         };
         let hotkey = commands.hotkeys(tick);
-        // A bar button clicked in move_player (`click_bar`): its hotkey, which came first.
+        // A bar button clicked as `input_frame` went on after a screen (`click_bar`): its hotkey, which came first.
         let hotkey = self.mouse.bar_key.take().unwrap_or(hotkey);
         self.menu_shown = hotkey == commands::Hotkey::Menu;
         self.picked_closed = false;
         // A screen opened: the pass waits in it, and goes on when it closes.
-        let waits = match hotkey {
+        if let Some(modal) = self.hotkey_screen(hotkey, tick) {
+            self.modal = modal;
+            self.rest = Some(Rest {
+                map: drawn_map,
+                floor: drawn_floor,
+                after_pick: false,
+                after_level_up: false,
+                after_exit: false,
+                paused: None,
+                leaves: None,
+                after_message: false,
+            });
+            return;
+        }
+        self.rest_of_pass(tick, drawn_map, drawn_floor);
+    }
+
+    /// What a hotkey does (`hotkeys`, +25520, or a bar button's `click_bar`, +254DA): the screen it opens, which the
+    /// pass waits in.
+    fn hotkey_screen(&mut self, hotkey: commands::Hotkey, tick: &Tick) -> Option<Modal> {
+        match hotkey {
             commands::Hotkey::Menu => {
                 // `game_menu` (+25432): the automap's entry written first (`+24055`).
                 self.write_automap_entry();
@@ -2716,22 +2753,7 @@ impl Arena {
             }
             commands::Hotkey::Use => self.use_key(tick).then_some(Modal::Spells),
             commands::Hotkey::None => None,
-        };
-        if let Some(modal) = waits {
-            self.modal = modal;
-            self.rest = Some(Rest {
-                map: drawn_map,
-                floor: drawn_floor,
-                after_pick: false,
-                after_level_up: false,
-                after_exit: false,
-                paused: None,
-                leaves: None,
-                after_message: false,
-            });
-            return;
         }
-        self.rest_of_pass(tick, drawn_map, drawn_floor);
     }
 }
 
@@ -2921,6 +2943,12 @@ impl Arena {
         }
         if closed {
             self.modal = Modal::World;
+            // The buttons a screen read (move_buttons) and the last pass's (buttons_before): kept, a button held as it
+            // opened and let go in it is a release, a click, at the next pass's mouse_buttons (quirk
+            // `screen_release_clicks`); fixed, the buttons as the screen left them are the last.
+            if !rrc_runtime::keeps("screen_release_clicks") {
+                self.mouse.before = self.movement.buttons;
+            }
             let rest = self.rest.take().unwrap_or_default();
             // A game loaded: its level set up as one entered (`[CD42]`), then the pass goes on after the hotkeys.
             if std::mem::take(&mut self.loaded) {
@@ -2957,6 +2985,11 @@ impl Arena {
                     && self.walk_resumed(paused, true, tick, &mut played, (&rest.map, &rest.floor))
                 {
                     return;
+                }
+                if self.mouse.bar_key.is_some() {
+                    unported(
+                        "a bar button clicked as input_frame goes on after a screen: its screen at the command keys (ACD.EXE+254DA)",
+                    );
                 }
                 self.after_input_frame(tick, None, played, rest.map, rest.floor);
             } else if rest.after_pick {
@@ -3122,7 +3155,7 @@ impl Arena {
             (Stage::Creation, _) => self.creation_waits_at(),
             (Stage::Game, Modal::World) => "play",
             (Stage::Game, Modal::Save) => self.saving.as_ref().map_or("click", |s| s.wait.sync()),
-            (Stage::Game, Modal::Sheet) => "button_wait",
+            (Stage::Game, Modal::Sheet) => self.sheet_waits_at(),
             (Stage::Game, Modal::Automap) => "automap_wait",
             (Stage::Game, Modal::Logbook) => "logbook_wait",
             (Stage::Game, Modal::Spells) => "list_wait",
@@ -4402,6 +4435,8 @@ impl Arena {
 const PAGE_BLOCK: [u16; 4] = [0, 0, 0xA7, 0x9F];
 /// The equipment list's region (`+130CA`, `+13B02`).
 const LIST_BLOCK: [u16; 4] = [0x0C, 0x2F, 0x92, 0x58];
+/// The equipment page's message region (`+130F2`, `+13B7A`).
+const MESSAGE_BLOCK: [u16; 4] = [0, 0x8F, 0xAB, 0x2C];
 const ARROWS_BLOCK: [u16; 4] = [0x26, 0x30, 8, 0x48];
 const HEAD_BLOCK: [u16; 4] = [0xDA, 0, 0x4A, 0x37];
 
@@ -4650,6 +4685,8 @@ struct Screen {
     page_kept: Option<choice::Kept>,
     arrows_kept: Option<choice::Kept>,
     head_kept: Option<choice::Kept>,
+    /// The equipment page's message region as kept (`Drawn::KeepMessage`).
+    message_region_kept: Option<choice::Kept>,
     /// The equipment list's region as kept (`Drawn::KeepList`).
     list_region_kept: Option<choice::Kept>,
     /// The game's pictures by name (the creatures' CFAs, the weapons'), read when first drawn.
@@ -6552,6 +6589,12 @@ impl Screen {
             Drawn::KeepPage => self.page_kept = Some(choice::Kept::of(&self.buffer, PAGE_BLOCK)),
             Drawn::KeepHead => self.head_kept = Some(choice::Kept::of(&self.buffer, HEAD_BLOCK)),
             Drawn::KeepList => self.list_region_kept = Some(choice::Kept::of(&self.buffer, LIST_BLOCK)),
+            Drawn::KeepMessage => self.message_region_kept = Some(choice::Kept::of(&self.buffer, MESSAGE_BLOCK)),
+            Drawn::MessagePutBack => {
+                if let Some(k) = &self.message_region_kept {
+                    k.put_back(&mut self.buffer);
+                }
+            }
             Drawn::ListPutBack => {
                 if let Some(k) = &self.list_region_kept {
                     k.put_back(&mut self.buffer);

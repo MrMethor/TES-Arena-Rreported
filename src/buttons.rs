@@ -140,6 +140,10 @@ impl Arena {
                     self.buttons_let_go(tick);
                 }
                 self.button_handler(screen, i, tick);
+                // A handler waiting at a sync point of its own (the sheet's Drop's question): the pass ends there.
+                if self.sheet.as_ref().is_some_and(|s| s.asking.is_some()) {
+                    return false;
+                }
                 // A screen opened by the handler starts its rounds.
                 if self.innermost() != Some(screen) {
                     at_wait = false;
@@ -236,7 +240,7 @@ impl Arena {
     }
 
     /// The innermost screen of buttons ended: popped, and what opened it goes on. True when the outermost closed.
-    fn close_screen(&mut self, tick: &Tick) -> bool {
+    pub(crate) fn close_screen(&mut self, tick: &Tick) -> bool {
         match self.buttons.screens.pop() {
             Some(Screen::MainMenu | Screen::Attributes | Screen::Face) | None => true,
             Some(screen @ (Screen::First | Screen::Equipment)) => {

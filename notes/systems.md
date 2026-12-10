@@ -22,9 +22,17 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   with a button released, else `automap_key`); 2 (148,153)-(172,170) +25699 (`key_p`); 3 (178,153)-(202,170)
   +2579C (S, the status: `key_s_action`); 4 (91,177)-(114,195) +2568D (C, `cast_spell`); 5 (120,177)-(143,195) +256C3 (L, the
   logbook); 6 (148,177)-(172,195) +2576D (U, use); 7 (178,177)-(202,195) +25606 (R, rest); 8 (15,166)-(53,194)
-  +254DE (`character_sheet`, the portrait). The port's `click_bar` (movement.rs) runs only the swords; the
-  rest note `unported`. The bar's clicks run inside `input_frame` (move_player), before `command_keys`: a screen
-  opened there opens mid-pass (the portrait's sheet isn't ported for that reason).
+  +254DE (`character_sheet`, the portrait). The bar's clicks run inside `input_frame` (move_player), before
+  `command_keys`: the port's `click_bar` (movement.rs) acts for the swords, and for the others leaves their hotkey,
+  whose screen the world's pass opens as `input_frame` returns (`Arena::hotkey_screen`, 2026-12-10), with
+  `moved_position` the copy move_player works on; the rest of move_player and the command keys go on as it closes
+  (`Rest::after_exit`, as after the world map a way out opened). One clicked as `input_frame` goes on after such a
+  screen is still opened at the command keys (noted).
+- **A release across a screen** (quirk `screen_release_clicks`, `mouse_buttons` +28FE5): the release is the buttons
+  against `buttons_before`, the last world pass's, which no screen refreshes, though their loops read the buttons
+  into `move_buttons`. A button held as a screen opened (walking by the mouse, F1 pressed) and let go in it is a
+  click at the next pass, where the mouse is: `sheetdrop`'s Done (0-31 x 170-187) is over the portrait, and the
+  sheet opens again. Fixed, the buttons as the screen closes are the last pass's.
 - **The hotkeys** (`hotkeys` +25520, scan codes): Esc 01h `game_menu`; A 1Eh (or the joystick's first button)
   ready; C 2Eh `cast_spell` unless `player_flags` & 8 (Shift C repeats the last spell, DS:5CAE); P 19h `key_p` (steal);
   S 1Fh +2579C (the status); U 16h `key_u`; M 32h `automap_key`, Shift M `world_map_key`; F1 3Bh `character_sheet`; F8 42h
@@ -84,6 +92,23 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 - The equipment list: DS:1296 selected, 1297 the first shown, 129A the list (1 the items), 129D the items
   present (+18DB2), 126C entries after the items (+1BB46, +24B6D: not ported), 1270/1272, 1299; rows from y 61,
   11 apart, at most 7.
+- The arrows (2026-12-10, `Sheet::list_scrolled`, session `sheetscroll`): the left (+1338A, key +) shows the list
+  one further while the rows (present and after them) are 7 or more and the first shown isn't the last 7's; the
+  right (+133D4, key −) one back to 0. Each waits 10 retraces, then the list's region is put back and drawn again.
+  The other list (DS:129A 0) isn't ported.
+- Drop (+13118, D; 2026-12-10, `Sheet::drop_clicked`, session `sheetdrop`): with `input_flags` & 20h "There is no
+  room to drop this here." (3276:5A4F) by `+13B7A` (font DS:102C, each line centred at x 55h from y A0h, 0Bh
+  apart, in `text_colour`; the region (0,8Fh) ABh x 2Ch, which the list's drawing (+13078) kept, put back after the
+  wait +16E76); then the buttons let go. The other list: nothing. An entry after the items (DS:1270): "This item
+  can't be dropped." (5AAE). `sheet_backdrop`'s DS:12D0 set (outdoors, in water, a floor's word C00h or more past
+  the page frame): "This item will be lost here.\rDrop anyway?" (5A24) as the question (not yet by a session). No
+  item present: nothing; none selected: "Drop what?" (5ACB, +13C65: not ported). Else "Do you wish to drop\rthe
+  %s?" (3C08) in DS:1026's font (102C past 37h characters), in `+16229`'s choice box on marble2.cif's tiles (DS:103A,
+  not MARBLE's); Y (+13236): DS:13C8 the selected index, the item copied to DS:13DA, `item_remove`,
+  `weapon_type_set`, nothing selected; the buttons let go, and the screen closes with DS:1299 or the figure drawn
+  again (+13CF1); the first shown kept within the rows; the screen copied (+09466); the copy's worn flag cleared and
+  `+24D11` makes its pile (`Arena::pile_dropped`: the player's cell from `moved_position`, the level, placed as the
+  sheet closes by +24D69).
 - Item flags: 40h present, 80h worn, bits 2-3 the category (0 armour or shield, 1 weapon, 2 other, 3 none to
   wear), bits 4-5 the hand, 1 magic. Item classes for kinds from 80h: DS:36DD. Class tables in segment 3276:
   3C25 the weapons each class may use, 3C71 the shields, 3CA4 the armour's most, 6150 the class's magic.

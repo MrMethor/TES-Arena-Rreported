@@ -241,6 +241,10 @@ pub enum Drawn {
     /// DS:9030's segment at C350h), and put back as the selection moves (`+13B02`).
     KeepList,
     ListPutBack,
+    /// The message's region below the list kept with it (`+130F2`: (0, 8Fh), ABh by 2Ch, page DS:1032, written to
+    /// BACKMSG.$$$), and put back after a message (`+13B7A`).
+    KeepMessage,
+    MessagePutBack,
     /// The head's place kept from the body as `+143A9` drew it (`+143DD`: (DAh, 0), 4Ah by 37h, page 1) and put back
     /// (`+145D6`).
     KeepHead,

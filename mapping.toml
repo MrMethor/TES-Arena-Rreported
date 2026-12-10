@@ -1191,7 +1191,7 @@ note = "a word many routines use for their own (+2917C's class bonus, the view's
 
 [[ignore]]
 at = "scratch_12d0"
-note = "a word +2917C and sheet_backdrop each use for their own: no state between them"
+note = "a word +2917C and sheet_backdrop each use for their own: no state between them but the character sheet's, sheet_backdrop's as the sheet opens to Drop's read (+1315C), which the port keeps in its sheet (Sheet::backdrop), a screen's own state no transplant gives"
 
 [[map]]
 field = "status.text"

@@ -1,0 +1,15 @@
+# From the cell session's tick 695 with nine items (an edit): the character sheet (F1), Next Page (264, 185) to the
+# equipment; its list's arrows (the game's (12, 128) and (149, 128), 8 square; clicks give x twice the game's): the
+# right one with the first row shown (nothing), the left one three times (a row further on twice, then nothing: nine
+# rows, seven shown), the right one (a row back); a row (120, 63) selected; Exit (40, 194), Done (30, 178).
+466000:{keydown f1}
+466300:{keyup f1}
+468500:{click 264 185}
+470500:{click 306 132}
+472500:{click 32 132}
+474500:{click 32 132}
+476500:{click 32 132}
+478500:{click 306 132}
+480500:{click 120 63}
+482500:{click 40 194}
+484500:{click 30 178}

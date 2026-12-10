@@ -1,0 +1,12 @@
+# From the dungeon session's tick 180 with nine items (an edit, as sheetscroll's): the character sheet (F1), Next Page
+# (264, 185) to the equipment; the second row (120, 68) selected; Drop (the game's (124, 188), 48 by 12: 296, 194);
+# "Do you wish to drop the ...?" answered Y; Exit (40, 194), Done (30, 178): the sheet closed, the pile placed.
+504000:{keydown f1}
+504300:{keyup f1}
+506500:{click 264 185}
+508500:{click 120 68}
+510500:{click 296 194}
+512500:{keydown y}
+512800:{keyup y}
+514500:{click 40 194}
+516500:{click 30 178}

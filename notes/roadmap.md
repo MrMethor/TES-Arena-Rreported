@@ -84,7 +84,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    (+13CA5), an item's description on a right click (+132C8), an item the class can't use or that doesn't fit
    (+13520, +134B8), the entries after the items (+1BB46, +24B6D), the other list (+1369C); a two-handed weapon taking
    off the shield, a shield for a shield (+18FDF, +18E88); a magic item's effect on and off (+169C3, +16A66) and its
-   hand (+1915E). Sessions: `sheetscroll`, `sheetdrop`, `sheetdesc`, `twohanded`, `magicworn`.
+   hand (+1915E). Sessions: `sheetscroll`, `sheetdrop`, `sheetdesc`, `twohanded`, `magicworn`. 2026-12-10: the
+   arrows and Drop ported (its question, the item's pile), sessions `sheetscroll` and `sheetdrop` matching whole; on
+   the way the bar's buttons' screens opened where the original opens them (in move_player), and a button let go in
+   a screen taken as a click after it (quirk `screen_release_clicks`). Left: Drop's no-room and lost-here messages
+   by a session, "Drop what?" (+13C65), the rest of the item.
 4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Session: `logpages`
    (from `questwhere`, the log opened and paged).
 5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.

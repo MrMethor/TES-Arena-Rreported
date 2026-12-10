@@ -908,6 +908,30 @@ impl Arena {
         true
     }
 
+    /// `+24D11`: a pile of `item` made on the player's cell (`moved_position`'s, DS:C3D0 and C3D4, each a cell of 128,
+    /// as the map's byte offset), in EMS context 6: the pile being made (DS:4BF6) in use, the treasure's kind of the
+    /// place (`+24531`), the level's number (DS:BB0A), no gold (FFFFh), +7 FFh, +8 1 (placed as the sheet closes,
+    /// `+24D69`), the item; appended (`+24588`).
+    pub(crate) fn pile_dropped(&mut self, item: &[u8; ITEM]) {
+        self.piles.building.resize(PILE, 0);
+        let row = (self.moved.y >> 7) as u8;
+        let column = ((self.moved.x >> 7) as u8).wrapping_add((self.moved.x >> 7) as u8);
+        let kind = self.treasure_kind();
+        let number = self.level.number;
+        let b = &mut self.piles.building;
+        b[9..9 + ITEM].copy_from_slice(item);
+        b[5..7].copy_from_slice(&0xFFFFu16.to_le_bytes());
+        b[7] = 0xFF;
+        b[0] = 1;
+        b[2..4].copy_from_slice(&u16::from_le_bytes([column, row]).to_le_bytes());
+        b[8] = 1;
+        b[1] = kind;
+        b[4] = number;
+        let mut pile = [0u8; PILE];
+        pile.copy_from_slice(&self.piles.building[..PILE]);
+        self.pile_added(&pile);
+    }
+
     /// `+24588`: the pile appended to the table (`+245AD`: one with no gold, no FFh at +7 and no price at +13h:
     /// its gold 15).
     fn pile_added(&mut self, pile: &[u8; PILE]) {

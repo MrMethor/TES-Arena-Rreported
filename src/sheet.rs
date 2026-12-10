@@ -39,6 +39,13 @@ pub struct Sheet {
     #[serde(default)]
     pub map2: Option<Vec<u16>>,
     pub list: List,
+    /// DS:12D0 as `sheet_backdrop` left it: 1 where a dropped item would be lost (outdoors, in water, a floor's word
+    /// at C00h or more past the page frame), which Drop reads (`+1315C`).
+    #[serde(default)]
+    pub backdrop: u8,
+    /// Drop's question while it waits (`+16229`'s choice box): the item dropped on its yes.
+    #[serde(default)]
+    pub asking: Option<crate::choice::ChoiceBox>,
 }
 
 /// The first page's buttons' picture (DS:3DD8, `page2.img`).
@@ -80,6 +87,13 @@ fn outline(y: u16) -> Drawn {
 
 /// How many items a record holds.
 const ITEMS: usize = 40;
+/// Drop's texts, in segment 3276h: "There is no room to drop this here.", "This item will be lost here.\rDrop
+/// anyway?", "This item can't be dropped.", "Do you wish to drop\rthe %s?".
+const TEXTS: u32 = 0x32760;
+const NO_ROOM: u32 = TEXTS + 0x5A4F;
+const LOST_HERE: u32 = TEXTS + 0x5A24;
+const CANT_DROP: u32 = TEXTS + 0x5AAE;
+const DROP_ASK: u32 = TEXTS + 0x3C08;
 
 impl Arena {
     /// `+254DE` (F1): with an item held on the pointer (DS:0620) it is used on the player (`+29CF0`, not ported);
@@ -93,7 +107,7 @@ impl Arena {
         }
         // +25500 (+09A98): the screen's clip, which nothing puts back as the sheet closes.
         self.clip = crate::interface::SCREEN_CLIP.to_vec();
-        self.sheet_backdrop();
+        let backdrop = self.sheet_backdrop();
         // The files these write hold no state the port keeps (mapping.toml's `[[file]]`, Rrecreate D233), as at the
         // creation and a level-up: +0A611's TEMPSAVE.$$$ (the level's map and floor, kept in memory here) and
         // SCREENSV.$$2 (the screen and the palette), +12ECF's CHARSHET.$$$ and SAVEFACE.$$$ (the pictures the
@@ -107,6 +121,7 @@ impl Arena {
             map2: self.map2.take(),
             page: 1,
             kept_flags: self.buttons.flags,
+            backdrop,
             ..Sheet::default()
         };
         sheet.page ^= 1;
@@ -152,6 +167,7 @@ impl Arena {
             Drawn::Figure(self.figure()),
             Drawn::Picture(page(EQUIP), 0),
             Drawn::KeepList,
+            Drawn::KeepMessage,
             Drawn::Palette(page(crate::sheet_page::PALETTE)),
         ];
         drawn.extend(self.figure_page());
@@ -301,34 +317,54 @@ impl Arena {
 
     /// `+17853`: the sheet's backdrop by where the player stands: a cell whose map word's low byte isn't 0, input_flags
     /// | 20h; else the wilderness or outdoors, & DFh; else the cell an actor's (`+1787C`: among `actor_cells`' 23),
-    /// | 20h; else & DFh. What it leaves in DS:12D0 besides (1 outdoors, else by world_flags2 & 10h or the floor's
-    /// word at the cell less [9030h] against C00h, `+1789D`) changes nothing: nothing reads it before its other users
-    /// (`+2917C`, the stocks' codes) write it.
-    fn sheet_backdrop(&mut self) {
-        let word = self
-            .map
-            .as_deref()
-            .and_then(|m| m.get(usize::from(self.player.cell / 2)))
-            .copied();
+    /// | 20h; else & DFh. With 20h clear it writes DS:12D0, which Drop reads (`+1315C`): 1 outdoors, else in water
+    /// (`world_flags2` & 10h), else by the floor's word at the cell less the page frame against C00h (`+1789D`).
+    /// Returned (0 where it leaves DS:12D0 as it was: Drop goes no further than 20h there).
+    fn sheet_backdrop(&mut self) -> u8 {
+        let cell = usize::from(self.player.cell / 2);
+        let word = self.map.as_deref().and_then(|m| m.get(cell)).copied();
         if word.is_some_and(|w| w & 0xFF != 0) {
             self.movement.input_flags |= 0x20;
-            return;
+            return 0;
         }
         let outdoors = self.flags.world2 & 0x200 != 0 || self.flags.world & 4 != 0;
         if !outdoors && self.actor_cells.iter().take(0x17).any(|&c| c == self.player.cell) {
             self.movement.input_flags |= 0x20;
-            return;
+            return 0;
         }
         self.movement.input_flags &= 0xFFDF;
+        if outdoors || self.flags.world2 & 0x10 != 0 {
+            return 1;
+        }
+        let floor = self.floor.as_deref().and_then(|f| f.get(cell)).copied().unwrap_or(0);
+        u8::from(floor.wrapping_sub(crate::new_game::PAGE_FRAME) >= 0x0C00)
     }
 
-    /// A tick at the sheet's wait: its poll, and on. True when the sheet closed.
+    /// A tick at the sheet's wait: its poll, and on; Drop's question's, its poll (`choice_wait`). True when the sheet
+    /// closed.
     pub(crate) fn sheet_tick(&mut self, tick: &Tick) -> bool {
         if self.sheet.is_none() || self.innermost().is_none() {
             unported("a wait in a screen of buttons the port didn't open (a transplant into it)");
             return false;
         }
+        if self.sheet.as_ref().is_some_and(|s| s.asking.is_some()) {
+            if !self.drop_asked(tick, false) {
+                return false;
+            }
+            // The handler done: the screen's next round (`run_buttons` after a handler).
+            while self.buttons.flags & crate::buttons::CLOSE != 0 {
+                if self.close_screen(tick) {
+                    return true;
+                }
+            }
+            return self.run_buttons(tick, false);
+        }
         self.run_buttons(tick, true)
+    }
+
+    /// The sync point the sheet waits at: Drop's question's, else its buttons'.
+    pub(crate) fn sheet_waits_at(&self) -> &'static str {
+        if self.sheet.as_ref().is_some_and(|s| s.asking.is_some()) { "choice_wait" } else { "button_wait" }
     }
 
     /// A sheet's button's handler, by its screen and place.
@@ -339,9 +375,9 @@ impl Arena {
             // +31596: Done, Exit.
             (Screen::First, 1) | (Screen::Equipment, 4) => self.buttons.flags |= CLOSE,
             (Screen::Equipment, 0) => self.list_clicked(tick),
-            (Screen::Equipment, 1) => unported("the equipment list's up arrow (ACD.EXE+1338A)"),
-            (Screen::Equipment, 2) => unported("the equipment list's down arrow (ACD.EXE+133D4)"),
-            (Screen::Equipment, 3) => unported("Drop (ACD.EXE+13118)"),
+            (Screen::Equipment, 1) => self.list_scrolled(true),
+            (Screen::Equipment, 2) => self.list_scrolled(false),
+            (Screen::Equipment, 3) => self.drop_clicked(tick),
             (Screen::Equipment, 5) => unported("the spellbook (ACD.EXE+13CA5)"),
             _ => {}
         }
@@ -449,6 +485,156 @@ impl Arena {
         }
     }
 
+    /// Drop (`+13118`): where nothing may be dropped (input_flags & 20h, `sheet_backdrop`), "There is no room to drop
+    /// this here." (`+132A2`). Else the buttons let go; with the other list, nothing; an entry after the items, "This
+    /// item can't be dropped." (`+1313B`); where it would be lost (DS:12D0), "This item will be lost here. Drop
+    /// anyway?" in a choice box in DS:1026's font, its yes the drop (`+13236`); else with no item present nothing, and
+    /// none selected "Drop what?" (`+1320A`: not ported); the one selected "Do you wish to drop the <name>?" (DS:3C08
+    /// in segment 3276h, `+08D14`) in DS:1026's font (DS:102C's past 55 characters) and colour FEh, its yes the drop.
+    fn drop_clicked(&mut self, tick: &Tick) {
+        if self.movement.input_flags & 0x20 != 0 {
+            self.sheet_message(tick, NO_ROOM, 0xA0);
+            return;
+        }
+        self.buttons_let_go(tick);
+        let Some(sheet) = self.sheet.as_ref() else { return };
+        let (list, backdrop) = (sheet.list.clone(), sheet.backdrop);
+        if list.mode == 0 {
+            return;
+        }
+        if list.beyond != 0 {
+            self.sheet_message(tick, CANT_DROP, 0xA0);
+            return;
+        }
+        let (title, font) = if backdrop != 0 {
+            (crate::choice::text(LOST_HERE), crate::choice::FONT)
+        } else {
+            let present = self.player.record.items.iter().take(ITEMS).filter(|i| i.flags & 0x40 != 0).count();
+            if present == 0 {
+                return;
+            }
+            if list.selected == 0xFF {
+                unported("Drop with no item selected: \"Drop what?\" and the list's click (ACD.EXE+1320A, +13C65)");
+                return;
+            }
+            let Some(item) = self.player.record.items.get(usize::from(list.selected)) else { return };
+            let title = crate::creation::format_texts(
+                &crate::choice::text(DROP_ASK),
+                &[crate::using::item_name(item)],
+            );
+            // +131CB: the pointer off; the font by the text's length (`+09CAC`).
+            self.drawn.push(Drawn::PointerOff);
+            let font = if title.len() > 0x37 { crate::sheet_page::FONT } else { crate::choice::FONT };
+            (title, font)
+        };
+        // `+16229`: its letters and options DS:4B60, DS:4B63 (yes, no), in the clip and the tiles current, colour FEh.
+        let mut b = crate::choice::ChoiceBox::in_program(
+            0x1044,
+            0x4B60,
+            0x4B63,
+            crate::interface::SCREEN_CLIP,
+            crate::interface::MARBLE2,
+        );
+        b.title = title;
+        b.font = font;
+        b.colour = 0xFE;
+        if let Some(s) = &mut self.sheet {
+            s.asking = Some(b.clone());
+        }
+        if !self.open_choice(tick, &b) {
+            return;
+        }
+        let _ = self.drop_asked(tick, true);
+    }
+
+    /// Drop's question from its wait on (as `run_dropping`): reached in the pass (`arrived`), it is the next tick if
+    /// the hit counts; else polled, and on. Its yes, the item dropped (`+13236`). True when it was answered.
+    fn drop_asked(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+        let Some(b) = self.sheet.as_ref().and_then(|s| s.asking.clone()) else { return true };
+        let (mut polled, mut passed) = (0, 0);
+        loop {
+            if arrived {
+                if self.arrives("choice_wait", tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            if let Some(choice) = self.choice_poll(tick, &b) {
+                if let Some(s) = &mut self.sheet {
+                    s.asking = None;
+                }
+                if choice == Some(0) {
+                    self.item_dropped(tick);
+                }
+                return true;
+            }
+            arrived = true;
+        }
+    }
+
+    /// `+13236`: the item selected (none: "Drop what?", not ported) kept in DS:13C8 (`rest_room`'s byte) and copied to
+    /// DS:13DA, taken from the record (`item_remove`), the weapon's type again (`+18C5A`), none selected; `+13630`: the
+    /// buttons let go, and with DS:1299 the list's screen closed (`+31596`), else the figure's page drawn again
+    /// (`+13CF1`); the first shown brought back to the last at most where it is past 7 from the end; the buffer
+    /// copied; the copy not worn, and a pile of it made on the player's cell (`+24D11`).
+    fn item_dropped(&mut self, tick: &Tick) {
+        let Some(selected) = self.sheet.as_ref().map(|s| s.list.selected) else { return };
+        if selected == 0xFF {
+            unported("Drop's yes with no item selected (ACD.EXE+1320A)");
+            return;
+        }
+        let index = usize::from(selected);
+        let Some(item) = self.player.record.items.get(index).cloned() else { return };
+        self.resting.room = selected;
+        self.item_remove(index);
+        self.weapon_type();
+        let closes = match &mut self.sheet {
+            Some(s) => {
+                s.list.selected = 0xFF;
+                s.list.closes
+            }
+            None => 0,
+        };
+        self.buttons_let_go(tick);
+        if closes != 0 {
+            self.buttons.flags |= crate::buttons::CLOSE;
+        } else {
+            let page = self.figure_page();
+            self.drawn.extend(page);
+        }
+        let present = self.player.record.items.iter().take(ITEMS).filter(|i| i.flags & 0x40 != 0).count() as u16;
+        if let Some(s) = &mut self.sheet {
+            let l = &mut s.list;
+            let last = (present.wrapping_add(l.more).wrapping_sub(7)) as u8;
+            if l.top >= last && l.top > last.wrapping_add(6) {
+                l.top = last.wrapping_add(6);
+            }
+        }
+        self.drawn.push(Drawn::Copied);
+        let mut record = item.to_record();
+        record[0x0E] &= 0x7F;
+        self.pile_dropped(&record);
+    }
+
+    /// `+13B7A` with one line: in DS:102C's font, centred on 55h at y A0h in `colour` (DS:9288), the buffer copied;
+    /// the buttons let go and a key or a click waited for (`+16E76`); then the message's region put back as the page
+    /// kept it (`+130F2`: (0, 8Fh), ABh by 2Ch) and the buffer copied.
+    fn sheet_message(&mut self, tick: &Tick, at: u32, colour: u8) {
+        let text = crate::choice::text(at);
+        let line = text.split(|&b| b == 0x0D).next().unwrap_or(&[]).to_vec();
+        self.drawn.extend([
+            Drawn::Centred { font: crate::sheet_page::FONT, text: line, x: 0x55, y: 0xA0, colour },
+            Drawn::Copied,
+        ]);
+        self.buttons_let_go(tick);
+        if !crate::clicks::key_or_click(&mut self.mouse, &mut self.movement, tick) {
+            self.drawn.push(Drawn::Wait);
+            self.message_waits = self.message_waits.saturating_add(1);
+        }
+        self.drawn.extend([Drawn::MessagePutBack, Drawn::Copied]);
+    }
+
     /// `+13406`: a click in the equipment's list: the row under the mouse selected (`+1359E`); a click on the one
     /// selected wears it or takes it off, if the class may use it (`+190B2`) and it fits (`+19144`): `+18F45`, the
     /// weapon's type (`+18C5A`), the figure drawn again; then the buttons let go.
@@ -497,6 +683,36 @@ impl Arena {
             }
         }
         self.buttons_let_go(tick);
+    }
+
+    /// The list's arrows: `+1338A` (its left, key +) shows a row further on while more than 7 rows (the items present,
+    /// DS:129D, and the entries after them, DS:126C) are past the first shown (DS:1297); `+133D4` (its right, key -) a
+    /// row back while one is before it. Either way 10 retraces waited (`+06BDE`), the list's region put back
+    /// (`+13B02`: the pointer off first) and the pointer off, then its rows (`+13708`).
+    fn list_scrolled(&mut self, further: bool) {
+        let present = self.player.record.items.iter().take(ITEMS).filter(|i| i.flags & 0x40 != 0).count() as u16;
+        let Some(s) = &mut self.sheet else { return };
+        let l = &mut s.list;
+        if l.mode == 0 {
+            unported("the other list's arrows (DS:050A, ACD.EXE+1339A)");
+            return;
+        }
+        if further {
+            let rows = present.wrapping_add(l.more);
+            if rows < 7 || l.top == (rows - 7) as u8 {
+                return;
+            }
+            l.top = l.top.wrapping_add(1);
+        } else {
+            if l.top == 0 {
+                return;
+            }
+            l.top -= 1;
+        }
+        self.retraces(10);
+        let mut drawn = vec![Drawn::PointerOff, Drawn::ListPutBack, Drawn::PointerOff];
+        drawn.extend(self.equipment_list());
+        self.drawn.extend(drawn);
     }
 
     /// `+1359E`: the row under the mouse (61 its first's bottom, 11 apart; as many as the items present and the

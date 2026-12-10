@@ -849,6 +849,14 @@ shown = "dartcancel tick 14: spells.cost_paid"
 provenance = "agent"
 
 [[quirk]]
+name = "screen_release_clicks"
+at = "ACD.EXE+28FE5"
+what = "mouse_buttons compares the buttons with buttons_before, the last world pass's, which a screen opened in the pass (a hotkey's, a bar button's) doesn't refresh though its loop reads the buttons into move_buttons: a button held as the screen opened (walking by the mouse) and let go in it is a release at the next pass, a click where the mouse is; on the bar's character sheet button (where the sheet's Done is) the sheet opens again"
+fix = "as a screen closes back to the world's pass, buttons_before is the buttons as it left them: nothing let go in it is a click after it"
+shown = "sheetdrop tick 22: mouse.before"
+provenance = "agent"
+
+[[quirk]]
 name = "side_step_own_coordinates"
 at = "ACD.EXE+024BE"
 what = "the choice between two side steps measures each one's own coordinates, the distance routine reading only AX and BX, not their distance to the view"
