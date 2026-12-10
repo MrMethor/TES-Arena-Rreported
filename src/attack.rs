@@ -208,7 +208,7 @@ impl Attack<'_> {
     /// ACD.EXE+2B262: the damage's multiplier (`multiplier_of`), and the critical blow's message (`+2972C`, the
     /// player's alone: DS the data segment).
     fn multiplier(&mut self) -> u16 {
-        let special = self.weapon().is_some_and(|w| special_kind(self.player.items[w].kind));
+        let special = self.weapon().and_then(|w| special_left(self.player.items[w].kind));
         let (times, critical) = multiplier_of(self.player.class, self.player.level, special, self.random);
         if critical {
             // ACD.EXE+2972C says so: "Critical strike..." (DS:7C10) for 15 passes.
@@ -598,22 +598,34 @@ pub(crate) fn door_side(actor: &mut Actor, map: &[u16]) {
 /// ACD.EXE+1921E: whether a weapon's kind is one of the three at 3276:6CC0 (carry set): it never strikes critically
 /// (`+2B262`) and sets a race's bonus apart (`+1532D`). The fists aren't one.
 pub(crate) fn special_kind(kind: u8) -> bool {
-    program().bytes(0x32760 + 0x6CC0, 3).contains(&kind)
+    special_left(kind).is_some()
+}
+
+/// ACD.EXE+1921E's loop on a kind of the three: what it leaves in CX (`mov cx,3` .. `loop`), 3 less the kind's place
+/// in the table (3, 2, 1); None for any other kind.
+pub(crate) fn special_left(kind: u8) -> Option<u16> {
+    let at = program().bytes(0x32760 + 0x6CC0, 3).iter().position(|&k| k == kind)?;
+    Some(3 - at as u16)
 }
 
 /// ACD.EXE+2B262: a blow's multiplier for an attacker of `class` and `level` whose weapon is of the three kinds or
-/// not (`special`, `+1921E`; false with none), and whether it rolled a critical blow. A class without 40h: 1. Else a
-/// chance of the class's times the level, as a percentage (`+16EAE`, the roll below it), for a multiplier of 3:
-/// classes & 1Fh below 0Ah 1, 0Ah 2, CBh 3, the others 1; 4Ch 3 at half its level; with a weapon of the three kinds,
-/// none of these rolls. Class 4Dh rolls 3 only with one of the three kinds, and without one doesn't roll.
-pub(crate) fn multiplier_of(class: u8, level: u8, special: bool, random: &mut Random) -> (u16, bool) {
+/// not (`special`, `+1921E`: what its loop leaves in CX, `special_left`; None with none), and whether it rolled a
+/// critical blow. A class without 40h: 1. Else a chance of the class's times the level, as a percentage (`+16EAE`, the
+/// roll below it), for a multiplier of 3: classes & 1Fh below 0Ah 1, 0Ah 2, CBh 3, the others 1; 4Ch 3 at half its
+/// level; with a weapon of the three kinds, none of these rolls. Class 4Dh rolls 3 only with one of the three kinds,
+/// and without one doesn't roll; its CX, the level, isn't kept across `+1921E` (`+2B28F`, where `+2B2A5` pushes it):
+/// 3 times what the loop left (quirk `class_4d_chance_from_loop`: a dagger 9%, a short bow 6%, a long bow 3%).
+pub(crate) fn multiplier_of(class: u8, level: u8, special: Option<u16>, random: &mut Random) -> (u16, bool) {
     if class & 0x40 == 0 {
         return (1, false);
     }
     let mut level = u16::from(level);
     let times: u16 = if class == 0x4D {
-        if !special {
+        let Some(left) = special else {
             return (1, false);
+        };
+        if rrc_runtime::keeps("class_4d_chance_from_loop") {
+            level = left;
         }
         3
     } else {
@@ -623,7 +635,7 @@ pub(crate) fn multiplier_of(class: u8, level: u8, special: bool, random: &mut Ra
             _ if class == 0xCB => 3,
             _ => 1,
         };
-        if special {
+        if special.is_some() {
             return (1, false);
         }
         if class == 0x4C {

@@ -198,17 +198,18 @@ impl Arena {
 
     /// `+2AC2B`: the item's broken: its name in the status line, no longer worn; the weapon's type again. A kind from 80h
     /// (an artifact) goes altogether (`+2AC30`): DS:1AA4 its kind & 7Fh (`%arc`'s), 1F8h's text in a message box
-    /// (`+1BCAC` with AX 0: in 60h and the font current, which `+2AC30` doesn't set: `used`, the U list's, DS:102E's),
+    /// (`+1BCAC` with AX 0: in 60h and the font current, which `+2AC30` doesn't set: `used`, the U list's, DS:102E's; else
+    /// the world's, DS:102C's),
     /// the item taken out (`+191C9`) and the weapon's type again (`+18C56`).
     pub(crate) fn item_breaks(&mut self, tick: &Tick, at: usize, used: bool) {
         let item = &mut self.player.record.items[at];
         if item.kind & 0x80 != 0 {
             self.artifact_broken = item.kind & 0x7F;
-            if !used {
-                unported("an artifact broken by a blow: its box in the font current then (ACD.EXE+2AC30)");
-            }
+            // By a blow, the world's: DS:102C's, which interface_redraw (+04E72) and the cell's message (+00550) leave
+            // current (DS:B036), and nothing in the world's pass changes before the blow.
+            let font = if used { crate::spells::PANEL_FONT } else { crate::sheet_page::FONT };
             let text = self.quest_text(tick, 0x1F8);
-            self.boxed_message_over_view(tick, text, (crate::spells::PANEL_FONT, crate::interface::MARBLE, 0x60));
+            self.boxed_message_over_view(tick, text, (font, crate::interface::MARBLE, 0x60));
             self.item_remove(at);
             self.weapon_type();
             return;

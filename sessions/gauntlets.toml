@@ -1,0 +1,47 @@
+description = "from dungeon's tick 440, a scenario: gauntlets worn, no weapon, punches at the rat ahead"
+inputs = "gauntlets.inputs"
+seconds = 572.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "9b1cf2e24eef743edafbcd7c75a2091199c5a73abec05c03d716403a37cf03ce"
+run = "ae3a9c3c04285ae2f89df717322bbc11713a8f4769c9bf40e64130a3048a5716"
+ticks = 69
+clockwork = "0.1.0"
+memory = "974f7b9a63402f78bc16f8447e51242f2b0aeedb3f10e3136ac96fa2db0c0100"
+identity = "36467ce01e4bf7600c5a2e8c71a684c2607ac0803fe8513f50de7d97017b51ec"
+
+[[edit]]
+tick = 2
+at = "player_record.items[1].kind"
+note = "a scenario: the second slot made gauntlets (+2AF66's +18D89: kind 1 of category 0)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "player_record.items[1].flags"
+note = "a scenario: the gauntlets present and worn (40h, 80h), category 0, hand 0 (DS:8270's first pair, 3 to 4)"
+value = 192
+
+[[edit]]
+tick = 2
+at = "player_record.items[1].condition"
+note = "a scenario: the gauntlets' condition"
+value = 100
+
+[[edit]]
+tick = 2
+at = "player_record.items[1].max_condition"
+note = "a scenario: the gauntlets' most condition"
+value = 100
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABF5"
+type = "u16"
+note = "a scenario: the rat's health (actor 17's creature record 2's +59h) 40, so more blows land"
+value = 40

@@ -2621,8 +2621,10 @@ impl Arena {
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
         }
-        // +2AC2B, within the blow (+2AB8C): the weapon broken, its message, put away, its type again.
+        // +2AC2B, within the blow (+2AB8C): the weapon broken, its message, put away, its type again. An artifact's
+        // box (+2AC30) goes over the weapon's picture, drawn before the blow (`Drawn::Weapon`).
         if let Some(at) = broken {
+            self.drawn.push(drawn::Drawn::Weapon);
             self.item_breaks(tick, at, false);
         }
         // +2B1ED, within the blow (after the weapon's picture, `Drawn::Weapon`): a capture job's person beaten.

@@ -1,0 +1,41 @@
+description = "from dungeon's tick 440, a scenario: the shortsword worn at condition 1, swings at the rat ahead: it breaks"
+inputs = "weaponbreak.inputs"
+seconds = 568.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "d7302eedac918a61f6a631a76437b37b0c87a3c4eb69788c0c1dc44c922c3fec"
+run = "38da638d8840d022e124498f02e7c8b4a29b8653f185aa509dad25c106ab7e56"
+ticks = 51
+clockwork = "0.1.0"
+memory = "ae110b2cb29910220a9ca44347584b6e0354c5b48bd9e54e18f81d81ea801865"
+identity = "a3aa590dd4848c34fbf06cba0ca47168b0ddb32aebb189e4f2a5942861fd9821"
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the shortsword worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].condition"
+note = "a scenario: the shortsword's condition 1, so a blow's wear (+2AB8C) breaks it (+2AC2B)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: its class under 0Bh)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABF5"
+type = "u16"
+note = "a scenario: the rat's health (actor 17's creature record 2's +59h) 40, so more blows land"
+value = 40

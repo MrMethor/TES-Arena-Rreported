@@ -824,7 +824,7 @@ impl Creatures<'_> {
         let r = &self.creatures[c];
         let present = r.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
         let weapon = r.items.iter().take(present).position(|i| i.flags & 0x80 != 0 && crate::items::category(i) == 1);
-        let special = weapon.is_some_and(|w| crate::attack::special_kind(r.items[w].kind));
+        let special = weapon.and_then(|w| crate::attack::special_left(r.items[w].kind));
         let (class, level) = (r.class, r.level);
         let (multiplier, _) = crate::attack::multiplier_of(class, level, special, self.random);
         let r = &self.creatures[c];
@@ -845,12 +845,12 @@ impl Creatures<'_> {
             // +15342: the flag "not of the three" kept in DS:12B8 with DS the creatures' segment: record 4's 25th
             // item's price's low word (quirk `person_race_flag_in_record`; fixed, the data segment's word).
             if flags & 0x1000 == 0 && race != 3 && rrc_runtime::keeps("person_race_flag_in_record") {
-                let flag = u32::from(!special);
+                let flag = u32::from(special.is_none());
                 if let Some(item) = self.creatures.get_mut(4).and_then(|r4| r4.items.get_mut(24)) {
                     item.price = item.price & 0xFFFF_0000 | flag;
                 }
             }
-            damage = damage.wrapping_add(crate::attack::race_bonus(&self.creatures[c], special));
+            damage = damage.wrapping_add(crate::attack::race_bonus(&self.creatures[c], special.is_some()));
         }
         damage = damage.wrapping_add(damage_bonus as u16).wrapping_mul(multiplier);
         if self.player.flags & 0x20 == 0 && self.creatures[c].class == 0x0E {

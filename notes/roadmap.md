@@ -70,9 +70,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    (+2B2EC), gauntlets (+2AF7B), the blows of classes 0Eh, 4Dh and CBh (+2AF35). Sessions: `weapon` (one bought at
    `buy`'s store, worn, a creature hit with it until it wears), `weaponcrit`, `ring`. 2026-12-10: the damage, the
    wear, the critical blow, gauntlets and class 0Eh's blow ported, sessions `weapon`, `weaponcritical`, `weaponclass`
-   and `weaponclassraces` (`notes/systems.md`, the player's damage); `+2B2EC` (Auriel's Bow, Volendrung) ported, its
-   session `volendrung` written, not recorded; left, a weapon broken, gauntlets and classes 4Dh and CBh shown by a
-   session, a person of class 0Eh's blow.
+   and `weaponclassraces` (`notes/systems.md`, the player's damage); `+2B2EC` (Auriel's Bow, Volendrung), a weapon
+   and an artifact broken, gauntlets and classes 4Dh and CBh: sessions `volendrung`, `volendrungbreak`, `weaponbreak`,
+   `gauntlets`, `weaponclass4d`, `weaponclasscb`; left, Auriel's Bow by a session, a person of class 0Eh's blow.
 2. The player's death and what follows (phase 6): by a blow (+26B14 from `bite`), a spell, a status effect, a zero
    attribute; a collapse from fatigue (+29024). Sessions: `death` (a creature left to kill the player), `deathspell`,
    `deathpoison`, `collapse`. 2026-12-10: the death by a blow, its cinematic, the intro and the main menu after it and

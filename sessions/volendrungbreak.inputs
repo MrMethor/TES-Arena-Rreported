@@ -1,0 +1,8 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: the shortsword in the player's first slot
+# made Volendrung (kind 88h, worn, weapon_type 4), its condition 800; the player's record's +64h (DS:0208) 100, so the
+# first blow's roll (+2B2EC) paralyzes the rat and takes 800 of the condition: Volendrung broken, an artifact
+# (+2AC30): its message box, the item taken out. Swings (a right-button drag down) at the rat.
+557800:{mouse 320 110 0}
+560500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+561800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+563100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}

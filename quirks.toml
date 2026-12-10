@@ -122,6 +122,14 @@ fix = "release only an actor whose data is a creature record's start"
 provenance = "agent"
 
 [[quirk]]
+name = "class_4d_chance_from_loop"
+at = "ACD.EXE+2B28F"
+what = "class 4Dh's critical chance with a weapon of 3276:6CC0's three kinds (+2B262) multiplies CX, the attacker's level, after +1921E, which isn't kept across the call there (+2B2A5's path pushes it): its loop's count left, 3 less the kind's place (a dagger 3, a short bow 2, a long bow 1), so the chance is 9%, 6% or 3% whatever the level"
+fix = "3 times the attacker's level"
+shown = "weaponclass4d tick 6: creatures[2].hp"
+provenance = "agent"
+
+[[quirk]]
 name = "class_blow_byte_add"
 at = "ACD.EXE+2AF4E"
 what = "Class 0Eh's blow (+2AF35) adds the attacker's level + 1 to AL alone (add al,[si+6]; inc al): a damage whose low byte with them passes FFh loses the carry, 256 less"
@@ -1090,6 +1098,7 @@ name = "volendrung_chance_from_player"
 at = "ACD.EXE+2B328"
 what = "Volendrung's paralysis (+2B2EC) rolls a percentage against DS:0208, the player's own record's +64h (element 4's chance), read through the data segment after the defender's class and flags were read through the creatures' segment: the defender's chance is never taken"
 fix = "the roll against the defender's record's +64h"
+shown = "volendrung tick 21: spells.status[0]"
 provenance = "agent"
 
 [[quirk]]

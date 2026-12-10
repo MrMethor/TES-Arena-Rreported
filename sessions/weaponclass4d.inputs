@@ -1,0 +1,12 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: the shortsword in the player's first slot made a
+# dagger (kind 1, one of 3276:6CC0's three), worn; the player of class 4Dh at level 40, so each blow's roll (+2B262: 3
+# times the level) is critical, "Critical strike...". Swings (a right-button drag down) at the rat.
+557800:{mouse 320 110 0}
+560500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+561800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+563100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+564400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+565700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+567000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+568300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+569600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}

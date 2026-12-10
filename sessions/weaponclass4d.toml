@@ -1,0 +1,50 @@
+description = "from dungeon's tick 440, a scenario: a dagger worn, the player of class 4Dh at level 40, swings at the rat ahead"
+inputs = "weaponclass4d.inputs"
+seconds = 572.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "ea2330327b01bf790d239f8ca2402887ce6f877ecbeb34416ff17f650946ada8"
+run = "e428f918afd530eea082ee9bb3ff0bf491a2176907cde1e77d0466a1f05803aa"
+ticks = 69
+clockwork = "0.1.0"
+memory = "1d1cef777786b34d5dffb8b1481e923071dbf8bf69fed4f6a4e06e3bcb11726d"
+identity = "0d2c724a821cd5e0bda73c5a54fc2c26a09f265483949c67ee055f723a429974"
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].kind"
+note = "a scenario: the shortsword made a dagger (kind 1, one of 3276:6CC0's three)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the weapon worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: its class under 0Bh)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: class 4Dh at level 40 (+2B262: with a weapon of 3276:6CC0's three kinds, a chance of 3 times the level, so every blow critical)"
+
+[edit.value]
+class = 77
+level = 40
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6ABF5"
+type = "u16"
+note = "a scenario: the rat's health (actor 17's creature record 2's +59h) 100, so more blows land"
+value = 100

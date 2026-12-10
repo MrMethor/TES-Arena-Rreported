@@ -1,0 +1,9 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: the shortsword the player carries worn
+# (items[0].flags C4h, weapon_type 1) at condition 1; swings (a right-button drag down) at the rat: the first blow
+# that lands wears it to none, "Your Shortsword is broken." (+2AC2B), the fists after.
+557800:{mouse 320 110 0}
+560500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+561800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+563100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+564400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+565700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}

@@ -2037,7 +2037,20 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   +64h (element 4's chance), read through the data segment after the defender's class and flags were read through the
   creatures' segment (quirk `volendrung_chance_from_player`: the defender's chance never taken); below it, the
   defender paralyzed (`status_add` 40h, 10 minutes) and Volendrung's condition less 800, broken at none or less
-  (`+2AC2B`). Session `volendrung` is written (sessions/volendrung.*), not recorded yet: the quirk's switch unshown.
+  (`+2AC2B`). Sessions `volendrung` (the rat's own +64h 0 by an edit, so the switch shows at tick 21) and
+  `volendrungbreak` (its condition 800: the first paralysis breaks it) match whole.
+- An artifact broken by a blow (`+2AC30`): 1F8h's text ("There is a sudden, blinding flash and your Volendrung
+  vanishes from your sight.") in a message box (`+1BCAC` with AX 0) in the font current, which `+2AC30` doesn't set:
+  in the world DS:102C's (DS:B036, made current by `+09AE6`: interface_redraw leaves it at `+04E72`, the cell's
+  message at `+00550`); from the U list DS:102E's. The box goes over the view as the pass drew it, the weapon's
+  picture included (`Drawn::Weapon` before it), dissolved in and out. A plain weapon broken (`weaponbreak`: the
+  shortsword at condition 1): "Your Shortsword is broken." in the status line, the fists after (weapon_type 9).
+- Gauntlets (`gauntlets`): without a weapon, the first worn item of kind 1 and category 0 (`+18D89`) picks DS:8270's
+  pair by its hand (hand 0: 3 to 4; the fists' 2 to 3). Class CBh's blow (`weaponclasscb`, level 40): 3 times the
+  level's chance, every blow critical. Class 4Dh (`weaponclass4d`, a dagger, level 40): its chance multiplies CX after
+  `+1921E`, which doesn't keep it there (`+2B28F`; `+2B2A5`'s path pushes it): the loop's count left, 3 less the
+  kind's place in 3276:6CC0 (01h, 10h, 11h), so 9%, 6% or 3% whatever the level (quirk `class_4d_chance_from_loop`,
+  shown at tick 6). Each session matches whole.
 - Session `palaceslay` (from `palacelast`'s end; by edits two cells north of the Lich at (38, 26) facing it, the
   player's health 500, the woken Lich's health 1 at tick 5 (its record 0's +59h, as the image's address
   ACD.EXE+6A3B9 the mapping knows); a step and eight swings) matches whole (129 ticks): the Lich slain by bare

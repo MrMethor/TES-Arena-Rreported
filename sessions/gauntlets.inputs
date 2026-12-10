@@ -1,0 +1,12 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: gauntlets in the player's second slot, worn
+# (kind 1 of category 0, hand 0), no weapon in hand: each punch's damage (+2AF66) is DS:8270's first pair, 3 to 4,
+# rather than the fists' second. Swings (a right-button drag down) at the rat.
+557800:{mouse 320 110 0}
+560500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+561800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+563100:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+564400:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+565700:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+567000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+568300:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+569600:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}

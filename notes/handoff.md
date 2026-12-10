@@ -26,8 +26,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   clip after `level_entered`, `saveengn_read`'s start (missiles, the renderer's lists, the hit effects), a chunk
   shorter than the EMS window's start, and the presentation's `in_world` reset on the main menu. `mainload` still
   matches whole. `death` is in scope (316). Also written and building: `+2B2EC` (Auriel's Bow, Volendrung; quirk
-  `volendrung_chance_from_player`, not shown) and session `volendrung` (sessions/volendrung.*, not recorded, not in
-  scope). Next: record `volendrung` and show its switch; ranked item 2's `deathspell`, `deathpoison`, `collapse`;
+  `volendrung_chance_from_player`). Then the rest of ranked item 1: sessions `volendrung` (the switch shown),
+  `volendrungbreak` (an artifact broken by a blow: its box in DS:102C's font over the weapon's picture),
+  `weaponbreak`, `gauntlets`, `weaponclass4d`, `weaponclasscb`, each matching whole, 322 in scope; one more bug
+  registered and shown, `class_4d_chance_from_loop` (class 4Dh's chance from `+1921E`'s loop count, not the level).
+  Next: ranked item 2's `deathspell`, `deathpoison`, `collapse`;
   Rrecreate: compare the original's files at the session's end when the port plays the trailing pass (an earlier
   recording of `death` had AUTOMAP.64 differ at byte 4612 for it; the one kept doesn't show it).
 - **2026-12-10**: the census of `643439d` (311 sessions, every recording taken again for `pilfered_cells`): each
