@@ -369,6 +369,8 @@ struct Arena {
     naming: creation::Naming,
     #[serde(default)]
     creating: creation::Making,
+    #[serde(default)]
+    asking: creation::Asking,
     /// The list box's rows and thumb (`class_list_rows`, `class_list_thumb`).
     #[serde(default)]
     list: listbox::ListBox,
@@ -3135,6 +3137,13 @@ impl Arena {
         }
     }
 
+    /// `+16937` in a rectangle (x, y, width, height), unless `player_flags` & 2.
+    pub(crate) fn dissolve_in(&mut self, rect: [u16; 4]) {
+        if self.player.flags & 2 == 0 {
+            self.drawn.push(drawn::Drawn::DissolveIn(rect));
+        }
+    }
+
     /// A `message` tick: a message box answered (a key, a click), the click's button taken as let go (the box's
     /// wait for its release) and the key queue emptied (`+07112`).
     fn message_answered(&mut self, tick: &Tick) {
@@ -5845,16 +5854,9 @@ fn textures_key(scene: &Scene) -> Vec<u8> {
 
 /// `+05A6A`: an FLC's frame (`width` x `height`) copied over the buffer in `clip` (x0, y0, x1, y1, inclusive),
 /// colour 0 left out.
-fn flc_over(buffer: &mut [u8], pixels: &[u8], width: usize, height: usize, [x0, y0, x1, y1]: [u16; 4]) {
-    let columns = width.min(view::WIDTH);
-    for y in usize::from(y0)..=usize::from(y1).min(height.saturating_sub(1)) {
-        for x in usize::from(x0)..=usize::from(x1).min(columns.saturating_sub(1)) {
-            let v = pixels[y * width + x];
-            if v != 0 && let Some(b) = buffer.get_mut(y * view::WIDTH + x) {
-                *b = v;
-            }
-        }
-    }
+fn flc_over(buffer: &mut [u8], p: &flc_player::Player, [x0, y0, x1, y1]: [u16; 4]) {
+    let clip = view::Clip { left: x0 as i16, top: y0 as i16, right: x1 as i16, bottom: y1 as i16 };
+    interface::raw_clipped(buffer, &p.pixels, p.place, (p.flc.width as u16, p.flc.height as u16), &clip);
 }
 
 /// A cinematic's frames (`+0654A`): each the FLC's frames decoded into the player's buffer, the palette set at a
@@ -6073,7 +6075,7 @@ impl Screen {
                     // `pointer_drawn`'s 400h over the buffer in the clip, colour 0 left out (+05A6A).
                     match clip {
                         Some(clip) => {
-                            flc_over(&mut self.buffer, &p.pixels, p.flc.width, p.flc.height, *clip);
+                            flc_over(&mut self.buffer, p, *clip);
                             let n = picture.pixels.len().min(self.buffer.len());
                             picture.pixels[..n].copy_from_slice(&self.buffer[..n]);
                         }
@@ -6085,9 +6087,11 @@ impl Screen {
                     }
                     // The first frame isn't waited for: the timer's count, set to 0 as the FLC opened (+06590), runs
                     // through its decoding and the next's, so it is shown its delay (whole timer's ticks, +06594)
-                    // less up to a tick, which the port doesn't time: with a delay of one, less than a refresh.
+                    // less up to a tick, which the port doesn't time: with a delay of one, less than a refresh. The
+                    // last isn't waited for either (+06678): its time is what follows, as the questions' colour set
+                    // before the next refresh (+22409).
                     let delay = p.flc.speed.max(0x37) / 0x37;
-                    let refreshes = if fleeting {
+                    let refreshes = if fleeting || usize::from(*frame) + 1 == p.flc.frames {
                         0
                     } else if *frame == 0 {
                         ((delay - 1) * 55 * 70) / 1000
@@ -6110,7 +6114,7 @@ impl Screen {
                         continue;
                     }
                     match clip {
-                        Some(clip) => flc_over(&mut self.buffer, &p.pixels, p.flc.width, p.flc.height, *clip),
+                        Some(clip) => flc_over(&mut self.buffer, p, *clip),
                         None => {
                             let n = self.buffer.len().min(p.pixels.len());
                             self.buffer[..n].copy_from_slice(&p.pixels[..n]);
@@ -6390,6 +6394,18 @@ impl Screen {
                 transitions::dissolve(frame, &self.buffer, &mut seed, &mut self.pending);
                 self.dissolve_seed = Some(seed);
             }
+            Drawn::DissolveIn(rect) => {
+                let mut seed = self.seed();
+                transitions::dissolve_in(frame, &self.buffer, &mut seed, &mut self.pending, *rect);
+                self.dissolve_seed = Some(seed);
+            }
+            Drawn::QuestionPage { lines, top, scroll } => creation::question_page(
+                &mut self.buffer,
+                self.fonts.entry(interface::TEENY_FONT).or_insert_with(|| interface::Font::named(interface::TEENY_FONT)),
+                lines,
+                *top,
+                *scroll,
+            ),
             Drawn::Cleared => self.buffer.fill(0),
             Drawn::MapScroll { scroll, map, over } => {
                 // DS:902E's page as +14102 drew it: cleared, the map and what is over it.

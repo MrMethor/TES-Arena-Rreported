@@ -12,7 +12,6 @@ const DAC_REFRESHES: u32 = 3;
 /// `+16937`: 64000 of the buffer's pixels copied to the screen at places a generator picks, a retrace waited
 /// (`+06BDE`, one) where the count left is a multiple of 400h: each wait's refresh shows the pixels copied so far.
 const DISSOLVED: u32 = 0xFA00;
-const SCREEN: u32 = 320 * 200;
 /// The retraces a dissolve waits, and a fade in of 12 steps (a show's picture's, `+05E3E` with 0Ch): a live show's wait
 /// for its picture begins after them.
 pub const DISSOLVE_RETRACES: u16 = (DISSOLVED / 0x400) as u16;
@@ -42,15 +41,25 @@ pub fn fade(frame: &mut Frame, target: &[u8], steps: i16, shown: &mut Vec<Shown>
     }
 }
 
-/// `+16937` over the whole screen (every caller's AX 0, BX 0, CX 140h, DX C8h): for each of 64000 counts, the
+/// `+16937` over the whole screen (most callers' AX 0, BX 0, CX 140h, DX C8h): for each of 64000 counts, the
 /// generator (`+169A5`: DS:4B8E × 5E5h + 29h) picks a place (its value mod 64000: a row of 320, a column), whose
 /// buffer pixel is copied to the screen; at a count left that is a multiple of 400h a retrace waited (`+06BDE`), the
 /// screen shown so far. A place the generator doesn't reach keeps the screen's pixel: the caller copies the buffer
 /// after it (`+09466`). Skipped while `player_flags` & 2 (F4's pixelation off): the caller's choice.
 pub fn dissolve(frame: &mut Frame, buffer: &[u8], seed: &mut u16, shown: &mut Vec<Shown>) {
+    dissolve_in(frame, buffer, seed, shown, [0, 0, 320, 200]);
+}
+
+/// `+16937` over a rectangle (x, y, width, height: AX, BX, CX, DX): the same 64000 counts, each place the generator's
+/// value mod the rectangle's pixels (a word: `mul`'s low word), a row of its width and a column in it.
+pub fn dissolve_in(frame: &mut Frame, buffer: &[u8], seed: &mut u16, shown: &mut Vec<Shown>, rect: [u16; 4]) {
+    let [x, y, width, height] = rect;
+    let pixels = width.wrapping_mul(height).max(1);
+    let corner = usize::from(y) * 320 + usize::from(x);
     for left in (1..=DISSOLVED).rev() {
         *seed = seed.wrapping_mul(0x5E5).wrapping_add(0x29);
-        let at = (u32::from(*seed) % SCREEN) as usize;
+        let place = *seed % pixels;
+        let at = corner + usize::from(place / width.max(1)) * 320 + usize::from(place % width.max(1));
         if let (Some(p), Some(&b)) = (frame.pixels.get_mut(at), buffer.get(at)) {
             *p = b;
         }

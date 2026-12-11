@@ -560,7 +560,7 @@ Both need outdoors first, or a save on a level with a wall down.
   with some, none at nine) with the song's name offset FFFFh at `+00CD3`: `+2FA0F` starts nothing for it (`+2FA20`).
   `+23040` (every cinematic) empties the key queue first (`+0710E`): a key left from the world would end it at once
   (`+065CD`), as the port's did before (one narration chunk of three).
-- `pointer_drawn` 400h: set by `+23086` as each cinematic plays (and by `+223E5`, the class's questions, not ported),
+- `pointer_drawn` 400h: set by `+23086` as each cinematic plays (and by `+223E5`, the class's questions, with 40h: their CELs' palettes not set),
   cleared by `+1EE24` just before, and at the quest's end by `+1F2D2` (before walk.flc and aflc2.flc, over a cleared
   buffer) and by `+1F429`, its last instruction, after the key; staff.flc and king.flc play with it as the first
   cinematic left it (the census of 2b28e2b found the port clearing it before them, by `questfiregem`'s tick 18). With it, `+0618F` (AX 2) draws

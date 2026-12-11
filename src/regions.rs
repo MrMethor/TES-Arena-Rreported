@@ -12,8 +12,9 @@
 //! over, the screen's call each round (its spec's +1Ah, `+31627`) between them; update_mouse, the joystick, the
 //! pointer, the screen; again. A region's handler (its +5Eh) is called by its address; one may run a screen of
 //! its own (the world map's provinces, `+270E6`), whose loop runs inside it: the round stops there and goes on as
-//! that screen ends (`Round::Nested`). Its second table of buttons (+0Ch) and its end's call (+22h) aren't ported;
-//! its set-up's call (+16h) draws (the presentation's).
+//! that screen ends (`Round::Nested`). Its second table of buttons (+0Ch) isn't ported, nor an end's call (+22h)
+//! but the class's questions' (`+22580`: the question's copy let go, the heap's); its set-up's call (+16h) draws (the
+//! presentation's).
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
@@ -36,12 +37,15 @@ pub const PROVINCES: Screen = Screen { at: 0x3FC7 };
 /// `+27595`).
 pub const WORLD: Screen = Screen { at: 0x6C56 };
 pub const PROVINCE_MAP: Screen = Screen { at: 0x6C7C };
+/// A question of the class's (`+224CA`: startgam.mnu; its regions the scroll's two, then the answers', A, B and C).
+pub const QUESTIONS: Screen = Screen { at: 0x4172 };
 /// The handlers ported, by address.
 const RACE_CHOSEN: u32 = 0x14236;
 const PROVINCE_OPENED: u32 = 0x270E6;
 const CLOSED: u32 = 0x31596;
 const TRAVEL: u32 = 0x2773D;
 const SEARCH: u32 = 0x27314;
+const ANSWERED: u32 = 0x2292F;
 
 /// Where a round of the loop got to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -73,6 +77,11 @@ impl Screen {
     fn far(self, at: u32) -> u32 {
         let w = rrc_runtime::original::program().u16s(DS + u32::from(self.at) + at, 2);
         u32::from(w[1]) * 16 + u32::from(w[0])
+    }
+
+    /// The place of its file's name (the spec's +0, a far pointer).
+    pub fn file(self) -> u32 {
+        self.far(0)
     }
 
     /// Its regions (the spec's +4 a far pointer to them, +10h how many) and their masks, from the file the spec's
@@ -150,8 +159,9 @@ impl Arena {
     pub(crate) fn open_regions(&mut self, tick: &Tick, screen: Screen) {
         let program = rrc_runtime::original::program();
         let round = program.bytes(DS + u32::from(screen.at) + 0x1A, 4).iter().any(|&b| b != 0);
-        let others = program.bytes(DS + u32::from(screen.at) + 0x1E, 8).iter().any(|&b| b != 0);
-        if (round && screen != PROVINCE_MAP) || others {
+        let other = program.bytes(DS + u32::from(screen.at) + 0x1E, 4).iter().any(|&b| b != 0);
+        let end = program.bytes(DS + u32::from(screen.at) + 0x22, 4).iter().any(|&b| b != 0);
+        if (round && screen != PROVINCE_MAP) || other || (end && screen != QUESTIONS) {
             unported("a screen of regions' own calls each round or at its end (+31627, +3166F)");
         }
         crate::editor::empty_key_queue(tick);
@@ -280,8 +290,9 @@ impl Arena {
     }
 
     /// A region's handler (`+318B1`: its +5Eh, none none), by its address: the provinces' (`+14236`): the race the
-    /// region's place (the record's +4), and the screen closed (`+31596`); the world map's (`worldmap.rs`). True
-    /// when it ran a screen of its own.
+    /// region's place (the record's +4), and the screen closed (`+31596`); a question's answers' (`+2292F`): DS:129E
+    /// the region's place less 2, and the screen closed; the world map's (`worldmap.rs`). True when it ran a screen of
+    /// its own.
     fn region_handler(&mut self, tick: &Tick, handler: u32) -> bool {
         match handler {
             0 => {}
@@ -290,6 +301,10 @@ impl Arena {
                 self.buttons.flags |= CLOSE;
             }
             CLOSED => self.buttons.flags |= CLOSE,
+            ANSWERED => {
+                self.asking.answer = self.buttons.index.wrapping_sub(2);
+                self.buttons.flags |= CLOSE;
+            }
             PROVINCE_OPENED => {
                 self.province_opened(tick);
                 return true;

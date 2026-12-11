@@ -3,7 +3,8 @@
 //! the player's record cleared (DS:01A4, 41Eh bytes), and DS:0F76 (0Bh), DS:0E6E (A4h, the quests) and the D0h
 //! after those (its SI is set to DS:0DCA, but the clear goes on from DI: DS:0F12 to 0FE1); `+1EC67` (DS:0AB2 FFh,
 //! DS:0FDD to 0FEF 0, DS:0FE4 FFh), DS:0FD4 to 0FDD FFh, the keys empty (C5h each); a font (DS:3EF2) and a
-//! picture (DS:3AE0) loaded (the presentation's). Then its screens: how the class is chosen (`+13EF9`), ...
+//! picture (DS:3AE0) loaded (the presentation's). Then its screens: how the class is chosen (`+13EF9`): from ten
+//! questions (`+222C0`) or from the classes' list; ...
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
@@ -12,7 +13,7 @@ use crate::choice::ChoiceBox;
 use crate::drawn::Drawn;
 use crate::editor;
 use crate::listbox::Spec;
-use crate::regions::PROVINCES;
+use crate::regions::{PROVINCES, QUESTIONS};
 use crate::{Arena, Creature, Item, unported};
 
 /// The record's item slots (types.toml's `creature`: `item[40]`).
@@ -109,6 +110,26 @@ const FACE_TEXT: u32 = 0x32760 + 0x3824;
 const BONUS_LEFT: u32 = DS + 0x3F2B;
 const KEEP_LETTERS: u16 = 0x3F9C;
 const KEEP_OPTIONS: u16 = 0x3F9F;
+/// The questions' message box (3276:3547) and the class's, its `%s` the class's name (3276:3651).
+const QUESTIONS_TEXT: u32 = 0x32760 + 0x3547;
+const ACCEPT_TEXT: u32 = 0x32760 + 0x3651;
+/// The questions' files (DS:411E, question.txt; DS:40F8, classes.dat), how many are asked and how many the file holds
+/// (`+2283F`: a word % 28h, and 1).
+const QUESTION_FILE: u32 = DS + 0x411E;
+const CLASSES_FILE: u32 = DS + 0x40F8;
+const ASKED: u16 = 10;
+const IN_FILE: u16 = 0x28;
+/// The sample each answer plays (DS:4167, burst5.voc: `+23D23` loads it, `+23CEA` plays it), the animations of the
+/// answers' kinds (DS:4142: warrior.cel, rogue.cel, mage.cel), the palette's colours they light (DS:40E4) and their
+/// blues by the answers of the kind so far (DS:40DA, 10 of them).
+const BURST: u32 = DS + 0x4167;
+const KIND_ANIMATIONS: u32 = DS + 0x4142;
+const KIND_COLOURS: u32 = DS + 0x40E4;
+const KIND_BLUES: u32 = DS + 0x40DA;
+/// The question's screen's rectangle `+2251A` dissolves (x, y, width, height), and the scrolls' files (DS:4104,
+/// scroll01.dfa; DS:4111, scroll02.dfa).
+const QUESTION_RECT: [u16; 4] = [0, 0x77, 0x140, 0x50];
+const SCROLLS: [u32; 2] = [DS + 0x4104, DS + 0x4111];
 
 /// Where the creation waits: the port's own, unmapped.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,6 +139,10 @@ pub enum Creation {
     ClassHow,
     /// `+13FB8`'s list box: the class.
     ClassList,
+    /// `+224CA`'s screen of regions (`region_screen` with DS:4172): a question of the class's.
+    Questions,
+    /// `+13F8E`'s choice box (`+16229`): the class the questions gave, accepted?
+    ClassAccept,
     /// `+14051`'s editor (`+17574`): the name.
     Name,
     /// `+140D1`'s choice box: the gender.
@@ -154,6 +179,19 @@ pub struct Making {
     /// The face shown (DS:129A), and Done pressed (DS:1298).
     pub face: u8,
     pub face_done: bool,
+}
+
+/// The class's questions while they run (`+222C0`): the port's own, unmapped.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Asking {
+    /// DS:40CB on: the questions asked, by their numbers (DS:40C7 how many).
+    pub asked: Vec<u8>,
+    /// DS:40C8 to 40CA: the answers given of each kind (0 the warrior's, 1 the rogue's, 2 the mage's).
+    pub counts: [u8; 3],
+    /// DS:40C4 to 40C6: the kinds of the question's three answers (`+22889`).
+    pub kinds: [u8; 3],
+    /// DS:129E: the answer (`+2292F`: `button_index` less 2).
+    pub answer: u16,
 }
 
 /// The creation's song (DS:3ECF).
@@ -270,9 +308,20 @@ impl Arena {
                 Creation::ClassHow => match self.choice_poll(tick, &class_how()) {
                     None => {}
                     // +13F46: 0, Generate: the questions; else (Select, or cancelled) the classes' list (+13F95).
+                    Some(Some(0)) => self.questions(tick),
+                    Some(_) => self.class_list(tick),
+                },
+                Creation::Questions => {
+                    if self.regions_poll(tick, QUESTIONS) {
+                        self.question_answered(tick);
+                    }
+                }
+                // +13F91: 0 (Yes), the class taken (+13F9B); else (No, or cancelled) the classes' list (+13F95).
+                Creation::ClassAccept => match self.choice_poll(tick, &self.class_accept()) {
+                    None => {}
                     Some(Some(0)) => {
-                        unported("the class from the ten questions (ACD.EXE+13F4A)");
-                        return;
+                        self.class_taken();
+                        self.name(tick);
                     }
                     Some(_) => self.class_list(tick),
                 },
@@ -404,10 +453,12 @@ impl Arena {
     /// The sync point of the creation's wait.
     pub(crate) fn creation_waits_at(&self) -> &'static str {
         match self.creation {
-            Creation::ClassHow | Creation::Gender | Creation::RaceConfirm | Creation::Keep => {
-                "choice_wait"
-            }
-            Creation::Race => "region_wait",
+            Creation::ClassHow
+            | Creation::ClassAccept
+            | Creation::Gender
+            | Creation::RaceConfirm
+            | Creation::Keep => "choice_wait",
+            Creation::Race | Creation::Questions => "region_wait",
             Creation::Attributes | Creation::Face => "button_wait",
             Creation::ClassList => "list_wait",
             Creation::Name => self
@@ -455,17 +506,10 @@ impl Arena {
     }
 
     /// The list's end: `+17074` puts `button_flags` back (0), and a row at or past the count (a byte's compare)
-    /// becomes the last; `+13FB8`: the class its place's (DS:2AEE), the record's +5 (`+13EF9`); and `+1401C`.
+    /// becomes the last; `+13FB8`: the class its place's (DS:2AEE), the record's +5 (`+13EF9`); and `+13F9B`.
     fn class_chosen(&mut self, chosen: u16) {
-        // +17074's end: the buffer put back; +13EF9: the pointer off, the picture into the buffer, the buffer
-        // copied.
-        let picture = crate::texts::name(rrc_runtime::original::program().bytes(START_PICTURE, 13));
-        self.drawn.extend([
-            Drawn::PutBackBuffer,
-            Drawn::PointerOff,
-            Drawn::Picture(picture, 4),
-            Drawn::Copied,
-        ]);
+        // +17074's end: the buffer put back.
+        self.drawn.push(Drawn::PutBackBuffer);
         self.buttons.flags = 0;
         let mut chosen = chosen;
         if chosen as u8 >= CLASS_COUNT as u8 {
@@ -473,7 +517,15 @@ impl Arena {
         }
         let class = rrc_runtime::original::program().bytes(CLASSES + u32::from(chosen), 1)[0];
         self.player.record.class = class;
-        self.class_weapon(class & 0x1F);
+        self.class_taken();
+    }
+
+    /// `+13F9B`: the pointer off, the picture into the buffer (`+17619` with 0), the buffer copied; `+1401C` with the
+    /// record's class.
+    fn class_taken(&mut self) {
+        let picture = crate::texts::name(rrc_runtime::original::program().bytes(START_PICTURE, 13));
+        self.drawn.extend([Drawn::PointerOff, Drawn::Picture(picture, 4), Drawn::Copied]);
+        self.class_weapon(self.player.record.class & 0x1F);
     }
 
     /// `+1401C`: the class's weapon (`+201F2`, of kind 1 for a class below 6, 2 below 12, else 3) in the record's
@@ -494,6 +546,256 @@ impl Arena {
             *slot = Item::from_record(&bytes);
         }
         self.weapon_type();
+    }
+}
+
+impl Arena {
+    /// `+13F4A`: DS:1026's font made current, a message box (3276:3547, `+1730C`); then `+222C0`: DS:12A8 the seed
+    /// (unmapped: what reads it there is the sheet's drawing, the presentation's); `+22445`: DS:102E's font,
+    /// burst5.voc loaded (`+23D23`: no sound yet), none asked and no answer counted, DS:9288 EEh, question.txt read
+    /// into context 4's pages and the scrolls' DFAs into 1 and 2 (the presentation's); then the first question.
+    fn questions(&mut self, tick: &Tick) {
+        let text = crate::choice::text(QUESTIONS_TEXT);
+        self.boxed_message(tick, text, (LIST_FONT, PARCHMENT, COLOUR));
+        self.asking = Asking::default();
+        self.ask(tick);
+    }
+
+    /// `+223AA`: a question picked (`+2283F`) and found (`+227E5`); `+224CA`: the pointer off, `button_flags` | 6,
+    /// DS:B7E4 1 (its screen fades nothing), context 6's page the screen's file's (`+166B4`), and `region_screen` with
+    /// DS:4172 to its loop: its set-up (`+31A24`) draws its file's picture (startgam.mnu, no palette), its call
+    /// (`+2251A`) the question's page and dissolves its rectangle, and both copy the buffer.
+    fn ask(&mut self, tick: &Tick) {
+        let number = self.pick_question();
+        let Some(question) = question(&self.asking.asked, number) else {
+            unported("a question question.txt doesn't hold as asked (ACD.EXE+227E5, +22889)");
+            return;
+        };
+        self.asking.kinds = question.kinds;
+        self.drawn.push(Drawn::PointerOff);
+        self.buttons.flags |= 6;
+        self.creation = Creation::Questions;
+        self.open_regions(tick, QUESTIONS);
+        let picture = crate::texts::name(rrc_runtime::original::program().bytes(QUESTIONS.file(), 13));
+        self.drawn
+            .extend([Drawn::Picture(picture, 0x10), Drawn::QuestionPage { lines: question.lines, top: 0, scroll: 0 }]);
+        self.dissolve_in(QUESTION_RECT);
+        self.drawn.extend([Drawn::Copied, Drawn::Copied]);
+    }
+
+    /// `+2283F`: a word (`+06EA4`) % 28h and 1, again while it is among those asked; added to them.
+    fn pick_question(&mut self) -> u8 {
+        loop {
+            let number = (self.random.word() % IN_FILE) as u8 + 1;
+            if !self.asking.asked.contains(&number) {
+                self.asking.asked.push(number);
+                return number;
+            }
+        }
+    }
+
+    /// The question's screen ended: its end's call (`+22580`: the question's copy let go, the heap's), the key
+    /// queue emptied; `+224F3`: DS:B7E4 0, the byte after the question put back (question.txt is read again for each),
+    /// `button_flags` & FBh. `+223CB`: the answer's kind counted, burst5.voc played (`+23CEA`), the kind's animation
+    /// (`+231D5` with `pointer_drawn` | 440h: over the buffer in the clip, the palette not set), its colour lit a blue
+    /// as bright as the kind's answers (`+22409`: through DS:929E, `collision_grid`'s scratch), 20 retraces waited;
+    /// then the next question, or after the tenth the class.
+    fn question_answered(&mut self, tick: &Tick) {
+        self.buttons.flags &= 0xFB;
+        // +223CB: BX the answer, BL the kind at DS:40C4 + it (the answer is a region's place less 2: 0 to 2).
+        let Some(&kind) = self.asking.kinds.get(usize::from(self.asking.answer)) else {
+            unported("an answer past the question's three (ACD.EXE+223CF)");
+            return;
+        };
+        let k = usize::from(kind);
+        self.asking.counts[k] = self.asking.counts[k].wrapping_add(1);
+        let program = rrc_runtime::original::program();
+        let burst = String::from_utf8_lossy(&crate::choice::text(BURST)).into_owned();
+        self.sounds.push(crate::sound::Started { sound: 0xFF, name: burst, cell: self.player.cell, volume: None });
+        // 400h the port's `flc_over`; 40h (the palette not set) only the FLC player reads, and the next cinematic's
+        // start (+1EE24) clears it before any other FLC plays.
+        self.flc_over = 0x400;
+        let name_at = program.u16s(KIND_ANIMATIONS + 2 * u32::from(kind), 1)[0];
+        let animation = String::from_utf8_lossy(&crate::choice::text(DS + u32::from(name_at))).into_owned();
+        self.drawn.push(Drawn::Show);
+        let mut story = crate::story::Story::default();
+        let over = self.flc_over_clip();
+        self.flc_once(tick, &animation, &mut story, over);
+        for step in &mut story.shown {
+            if let crate::story::Step::Flc { palette, .. } = step {
+                *palette = false;
+            }
+        }
+        self.story = Some(story);
+        // +22409: the colour at DS:40E4 + the kind, its blue DS:40DA's at the kind's answers less 1.
+        let count = u32::from(self.asking.counts[k]);
+        let blue = program.bytes(KIND_BLUES + count.wrapping_sub(1), 1)[0];
+        let index = program.bytes(KIND_COLOURS + u32::from(kind), 1)[0];
+        self.drawn.push(Drawn::Colour { index, rgb: [0, 0, blue] });
+        self.retraces(0x14);
+        if self.asking.asked.len() < usize::from(ASKED) {
+            self.ask(tick);
+            return;
+        }
+        // +2231B: the class by the answers' counts; +2242E: DS:102C's font, burst5.voc stopped and let go (+23D44),
+        // context DS:1030's (the presentation's); +13F64: the record's +5.
+        let Some(class) = class_of(self.asking.counts) else {
+            unported("classes.dat shorter than the class it names (ACD.EXE+22384)");
+            return;
+        };
+        self.player.record.class = class;
+        self.creation = Creation::ClassAccept;
+        let _ = self.open_choice(tick, &self.class_accept());
+    }
+
+    /// `+13F67`: the class's name (`+26EA5`) in the box's title (3276:3651, `+08D14` into DS:1044), DS:1026's font
+    /// made current, and `+16229`'s choice box (Yes, No).
+    fn class_accept(&self) -> ChoiceBox {
+        let mut b = ChoiceBox::in_program(0x1044, YES_NO_LETTERS, YES_NO_OPTIONS, SCREEN_CLIP, PARCHMENT);
+        let class = nth_text(CLASS_NAMES, usize::from(self.player.record.class & 0x1F));
+        b.title = format_texts(&crate::choice::text(ACCEPT_TEXT), &[class]);
+        b.colour = COLOUR;
+        b
+    }
+}
+
+/// A question as the screen shows it: its answers' kinds, and its page's lines (`+2260C` draws the first 8).
+struct Question {
+    kinds: [u8; 3],
+    lines: Vec<Vec<u8>>,
+}
+
+/// Question `number` in question.txt as the questions asked before it left the file (their answers' marks
+/// blanked, the byte after each put back): `+227E5`, `+22594`, `+22889` on each in turn.
+fn question(asked: &[u8], number: u8) -> Option<Question> {
+    let name = crate::texts::name(rrc_runtime::original::program().bytes(QUESTION_FILE, 13));
+    let mut text = rrc_runtime::original::file(&name).ok()?;
+    let mut found = None;
+    for &n in asked.iter().take(asked.len().saturating_sub(1)).chain([&number]) {
+        found = Some(question_in(&mut text, n)?);
+    }
+    found
+}
+
+/// `+227E5`: the question's place, after its number and point; `+22594`: from the first colon after it, `+22889`:
+/// each of three answers' marks found (its "(" then a digit and a letter: v the warrior's, 0; l the mage's, 2;
+/// else the rogue's, 1) and blanked with the ")" after it, and the byte 5 after the third's "(" made NUL (put back as
+/// the screen ends, `+224F3`); the question copied to the NUL (`+09CAC`), after a line feed, its last byte made a
+/// line feed and one more after it; the line feeds made NULs, each a line (DS:1294 how many).
+fn question_in(text: &mut Vec<u8>, number: u8) -> Option<Question> {
+    let at = question_at(text, number)?;
+    let mut p = at + text.get(at..)?.iter().position(|&b| b == b':')? + 1;
+    let mut kinds = [0u8; 3];
+    for kind in &mut kinds {
+        p += text.get(p..)?.iter().position(|&b| b == b'(')? + 1;
+        *kind = match text.get(p + 1) {
+            Some(b'v') => 0,
+            Some(b'l') => 2,
+            _ => 1,
+        };
+        text.get_mut(p - 1..p + 3)?.fill(b' ');
+    }
+    // The byte 5 on may be the one past the file's end (the last question's), which the NUL takes.
+    let end = p + 5;
+    if text.len() <= end {
+        text.resize(end + 1, 0);
+    }
+    let kept = std::mem::replace(&mut text[end], 0);
+    let len = text[at..].iter().position(|&b| b == 0)?;
+    let mut copy = vec![b'\n'];
+    copy.extend_from_slice(&text[at..at + len]);
+    copy[len] = b'\n';
+    copy.push(b'\n');
+    text[end] = kept;
+    let mut lines: Vec<Vec<u8>> = copy.split(|&b| b == b'\n').map(<[u8]>::to_vec).collect();
+    // The pieces after the last line feed isn't a line.
+    lines.pop();
+    lines.truncate(8);
+    Some(Question { kinds, lines })
+}
+
+/// `+227E5`: from the file's start, the first line (bytes below 21h before it passed) whose number (`+052B6`) is
+/// `number`; a line after it taken only where it starts with a digit. Its place after the number and its point (2,
+/// and 1 more from 10).
+fn question_at(text: &[u8], number: u8) -> Option<usize> {
+    let mut at = 0;
+    while *text.get(at)? < 0x21 {
+        at += 1;
+    }
+    loop {
+        if c_number(text.get(at..)?) == u16::from(number) {
+            return Some(at + 2 + usize::from(number >= 10));
+        }
+        loop {
+            at += text.get(at..)?.iter().position(|&b| b == b'\n')? + 1;
+            while *text.get(at)? < 0x21 {
+                at += 1;
+            }
+            if text[at].is_ascii_digit() {
+                break;
+            }
+        }
+    }
+}
+
+/// `+052BA`: a number, a sign before it, its digits to the first that isn't one (a word, going round).
+fn c_number(text: &[u8]) -> u16 {
+    let (negative, digits) = match text.first() {
+        Some(b'-') => (true, &text[1..]),
+        Some(b'+') => (false, &text[1..]),
+        _ => (false, text),
+    };
+    let n = digits
+        .iter()
+        .take_while(|b| b.is_ascii_digit())
+        .fold(0u16, |n, &d| n.wrapping_mul(10).wrapping_add(u16::from(d - b'0')));
+    if negative { n.wrapping_neg() } else { n }
+}
+
+/// `+2231B`: classes.dat's triples from its 12h (each kind's answers) looked for among the first 30h, the class the
+/// byte at the place found over 4; else among the 12h after them, the byte at the place over 3 and 0Ch (none found:
+/// the place 12h's, past them).
+fn class_of(counts: [u8; 3]) -> Option<u8> {
+    let name = crate::texts::name(rrc_runtime::original::program().bytes(CLASSES_FILE, 13));
+    let data = rrc_runtime::original::file(&name).ok()?;
+    let triple = |i: usize| data.get(0x12 + 3 * i..0x15 + 3 * i);
+    if let Some(i) = (0..0x30).position(|i| triple(i) == Some(&counts[..])) {
+        return data.get(i / 4).copied();
+    }
+    let i = (0..0x12).position(|i| triple(0x30 + i) == Some(&counts[..])).unwrap_or(0x12);
+    data.get(i / 3 + 0x0C).copied()
+}
+
+/// A question's page (`Drawn::QuestionPage`): `+2260C`'s lines on context 3's page (cleared: `+2251A`), the
+/// scroll's frame (`+22671`, `+05526`: at its header's place, colour 0 left out) and the page's 3C00h bytes from
+/// `top` into the buffer at its row 136, colour 0 left out.
+pub(crate) fn question_page(
+    buffer: &mut [u8],
+    font: &crate::interface::Font,
+    lines: &[Vec<u8>],
+    top: u16,
+    scroll: u16,
+) {
+    let mut page = vec![0u8; 0x10000];
+    for (y, line) in (0u16..).step_by(8).zip(lines) {
+        font.draw(&mut page, line, 0x14, y, COLOUR);
+    }
+    let program = rrc_runtime::original::program();
+    let name = crate::texts::name(program.bytes(SCROLLS[usize::from(scroll >= 8)], 13));
+    let dfa = crate::textures::picture(&name);
+    let word =
+        |at: usize| i16::from_le_bytes([dfa.get(at).copied().unwrap_or(0), dfa.get(at + 1).copied().unwrap_or(0)]);
+    if let Some(pixels) = crate::view::dfa_frame(dfa, scroll & 7) {
+        let size = (word(6) as u16, word(8) as u16);
+        crate::interface::raw_picture(buffer, &pixels, (word(2), word(4)), size);
+    }
+    for i in 0..0x3C00usize {
+        let b = page[(usize::from(top) + i) & 0xFFFF];
+        if b != 0
+            && let Some(to) = buffer.get_mut(0xAA00 + i)
+        {
+            *to = b;
+        }
     }
 }
 
@@ -959,5 +1261,19 @@ mod tests {
         assert_eq!(b.title, b"How do you wish\rto select your class?\r");
         assert_eq!(b.letters, b"GS");
         assert_eq!(b.options, [b"Generate\r".to_vec(), b"Select\r".to_vec()]);
+    }
+
+    #[test]
+    fn a_question_is_found_by_its_number_and_its_answers_kinds_read() {
+        let mut text = b"1. One:\n a) x (5v) \n b) y (5l) \n c) z (5c) \n2. Two:\n a) p (5l) \n b) q (5v) \n c) r (5c) \n".to_vec();
+        let q = question_in(&mut text, 2).expect("the second question");
+        assert_eq!(q.kinds, [2, 0, 1]);
+        let lines: Vec<&[u8]> = q.lines.iter().map(Vec::as_slice).collect();
+        assert_eq!(lines, [&b""[..], b" Two:", b" a) p      ", b" b) q      ", b" c) r      ", b""]);
+        // The marks stay blanked in the text, and the byte the NUL took (past the file's end) is put back.
+        assert!(!text[40..].contains(&b'('));
+        assert_eq!(text.last(), Some(&0));
+        assert_eq!(c_number(b"12. x"), 12);
+        assert_eq!(c_number(b"-3"), 0xFFFD);
     }
 }

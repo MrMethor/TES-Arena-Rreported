@@ -1,0 +1,22 @@
+# From power-on to the main menu (as cell); Start New Game clicked (S would stay in the key queue for the class's
+# choice, cell's Select); the story ended with Esc (as cell, whose next Esc cancels the class's choice: Select);
+# Generate clicked (+13F46: the ten questions, +13F4A); the message box (3276:3547) let go with Enter; ten questions
+# (question.txt, +222C0), each answered by its letter, A, B or C; the class's box (3276:3651): Yes; the name. Clicks
+# give x twice the game's.
+25000:{enter} {enter} {enter}
+62000:{click 320 110}
+76000:{esc}
+80000:{click 320 120}
+84000:{enter}
+88000:a
+92000:b
+96000:c
+100000:a
+104000:b
+108000:c
+112000:a
+116000:b
+120000:c
+124000:a
+128000:{click 320 127}
+133000:tester{enter}

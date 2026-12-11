@@ -28,8 +28,8 @@ the face (`button_wait`); 95 on, the world (`play`). A sync point added to a loo
   bytes at 11111 Hz (`sound::driver_check`); their bytes are the interrupt table's first entry, which the port plays
   as silence.
 - Not ported: the intro (+01246) past its mouse read, the new game's intro (+01323: its music, scroll.flc, the story's
-  scrolls), the drivers' loading, the free-disk check (+16E14), the creation's music, the class's ten questions
-  (Generate). The code's `unported` notes are the list.
+  scrolls), the drivers' loading, the free-disk check (+16E14), the creation's music. The code's `unported` notes
+  are the list.
 
 ## The pieces made general
 
@@ -51,6 +51,28 @@ the face (`button_wait`); 95 on, the world (`play`). A sync point added to a loo
   weapon (+1401C: `+201F2`/`+20971`, the weapons' tables by the class's group; Ghidra calls it +101F2, wrongly), the
   name (+14051: the editor on the record from +9, whose first two bytes are the type's `damage_low`,
   `damage_high`), the gender (+140D1: the record's +7, carried).
+- The class from the ten questions (Generate, +13F4A; session `questions`, 2026-12-11): `boxed_message` 3276:3547,
+  then `ask_questions` (+222C0): DS:12A8 the random seed; `questions_open` (+22445: font DS:102E, burst5.voc
+  loaded, DS:40C7 and the counts DS:40C8 to 40CA 0, question.txt in context 4, scroll01/02.dfa); ten
+  `ask_question` (+223AA): `pick_question` (`random_word` % 40 + 1, again while among DS:40CB's asked),
+  `find_question` (the line starting with its number, `atoi` +052BA), `question_screen` (+224CA: `region_screen`
+  DS:4172 with B7E4 1, so no fades; startgam.mnu, five regions: two scroll handlers, not ported, no session reaching
+  them, and A, B, C: `question_answered` +2292F, DS:129E the region less 2). Its set-up `question_setup` (+2251A):
+  the page (context 3) cleared; `question_kinds` (+22889: three '(' marks, the kind by the second character after
+  each: 'v' the warrior's, 'l' the mage's, else the rogue's, the marks blanked, the text ended at the third's +5 by
+  a NUL put back after, DS:40C3); the text copied between line feeds and split (DS:1294 the lines), at most 8 drawn
+  (`question_text`, DS:102E's font in EEh at x 14h, 8 apart); `question_scroll` (+22671: scroll01.dfa's frame 0
+  at its header's place, the page's 3C00h bytes into the buffer at row 88h, 0 left out); a dissolve of the
+  rectangle (0, 77h, 320, 50h) by `+16937` (its pixel `seed % (w*h)`, row and column of it, FA00h of them). The
+  answer: its kind counted, burst5.voc played, `pointer_drawn` | 440h, the kind's CEL (warrior.cel, rogue.cel,
+  mage.cel: `flc_open` places it by its prefix chunk's centre, less half its size) played once over the buffer
+  without its palette, its last frame not waited for (+06678), then `answer_colour` (+22409: the kind's colour
+  DS:40E4 (C0h, A0h, 80h) set to blue DS:40DA[count - 1]) before the next refresh, and 20 retraces. Then
+  `class_of_answers` (+2231B: the counts' triple among classes.dat's 30h from offset 12h, the class its index / 4;
+  else among the next 12h, index / 3 + 0Ch; every triple summing to 10 is there), `questions_close` (+2242E: font
+  DS:102C, the sample stopped), and the yes/no box of 3276:3651 with the class's name: Yes takes it (+13F9B, as the
+  list's does), No the classes' list. The variables (DS:1294 to 129E, DS:40C3 to 40D4) aren't mapped: the port's
+  own (`creation::Asking`), and the attributes' screen sets what it reads of DS:1294 to 129E.
 - The provinces' map scrolled in (+14102, +17498; 2026-11-28): DS:902E's page (the map's EMS page DS:1030) cleared,
   `tamriel.mnu` and `noexit.img` drawn into it, the palette set (+056C8 with 84h); then 214 steps from y -15 with no
   wait: `top.dfa`'s frame (the step & 15) drawn at y into the buffer, the page's next row under it from y 1, the

@@ -9,18 +9,21 @@
 
 use rrc_runtime::flc::{self, Flc};
 
-/// An FLC being played: its frames, the buffer it decodes into and its palette.
+/// An FLC being played: its frames, the buffer it decodes into, its palette and where its frames go on the screen.
 pub struct Player {
     pub flc: Flc,
     pub pixels: Vec<u8>,
     pub palette: Vec<u8>,
+    pub place: (i16, i16),
 }
 
 impl Player {
     pub fn open(name: &str) -> Option<Player> {
-        let flc = Flc::parse(rrc_runtime::original::file(name).ok()?).ok()?;
+        let file = rrc_runtime::original::file(name).ok()?;
+        let flc = Flc::parse(file.clone()).ok()?;
         let size = flc.width * flc.height;
-        Some(Player { flc, pixels: vec![0; size], palette: vec![0; 768] })
+        let place = place(&file, flc.width, flc.height);
+        Some(Player { flc, pixels: vec![0; size], palette: vec![0; 768], place })
     }
 
     /// Frame `n` decoded into the buffer and the palette. Whether it had chunks: a frame of none (`+061E9`) is
@@ -47,6 +50,19 @@ impl Player {
         }
         any
     }
+}
+
+/// `+0603C`: where an FLC's frames go, (0, 0) but for a prefix chunk (F100h) first, whose first word after its
+/// header's ten bytes is 3: its next two words a centre, the frame's half size taken from it (a CEL's, as the ten
+/// questions' animations: WARRIOR.CEL's at (110, 1)).
+fn place(file: &[u8], width: usize, height: usize) -> (i16, i16) {
+    let word = |at: usize| file.get(at..at + 2).map_or(0, |w| u16::from_le_bytes([w[0], w[1]]));
+    if word(132) != 0xF100 || word(138) != 3 {
+        return (0, 0);
+    }
+    let x = word(142).wrapping_sub(width as u16 >> 1);
+    let y = word(144).wrapping_sub(height as u16 >> 1);
+    (x as i16, y as i16)
 }
 
 /// `+063B4`: DELTA_FLC as Arena decodes it (the module's slips).

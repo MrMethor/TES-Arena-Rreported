@@ -81,6 +81,9 @@ pub enum Drawn {
     /// The buffer dissolved to the screen (`+16937`, the whole screen: `transitions::dissolve`), which F4's pixelation
     /// leaves out (`player_flags` & 2): recorded only where it runs. The buffer copied after it (`+09466`) is its own.
     Dissolve,
+    /// The buffer dissolved to the screen in a rectangle (`+16937` with x, y, width and height:
+    /// `transitions::dissolve_in`), recorded only where it runs, as `Dissolve`.
+    DissolveIn([u16; 4]),
     /// The buffer cleared to colour 0 (`+09426`).
     Cleared,
     /// The buffer copied to the screen (`+09466`).
@@ -217,6 +220,15 @@ pub enum Drawn {
     SkyColours { file: Option<String>, at: u16 },
     /// One of the palette's colours set (`+09B52` with CX 1).
     Colour { index: u8, rgb: [u8; 3] },
+    /// A question of the class's (`+2251A`): its first lines (to 8) written into context 3's page (DS:40F2, cleared:
+    /// `+2260C`, at x 14h, 8 apart, in DS:102E's font and DS:9288 EEh); the scroll's frame (`+22671`: DS:129C's, of
+    /// scroll01.dfa below 8, else scroll02.dfa, & 7) drawn at its place (`+05526`); the page's 3C00h bytes from `top`
+    /// put into the buffer at its row 136, colour 0 left out.
+    QuestionPage {
+        lines: Vec<Vec<u8>>,
+        top: u16,
+        scroll: u16,
+    },
     /// The light tables' buffer (3AAC:0240, `light_tables_buffer`) read: normal.lgt (DS:1A6D) by a level's defaults
     /// (`+00B89`) or the fog cleared (`+234CA`), fog.lgt (DS:1A78) by the fog put on (`+23576`); the light tables'
     /// block and the textures' pages are made from it (`+0AAA2`, `read_inf`'s `+0B174`) until the next read.

@@ -113,7 +113,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    `key_message_boxed_by_leftover`); its name edited (+17F39): session `sheetspellname`.
 4. The logbook with entries and its pages (phase 10, +27F15, +280BA): every quest writes one. Done: session
    `logpages` (from `questebongive`'s end: the pages turned, exit on a page with More..., Print, Esc).
-5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Session: `questions`.
+5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). The questions are done:
+   session `questions` (A, B, C answered, the class's box Yes; their scroll arrows not reached).
 6. The automap in the wilderness (phase 7, +03161) and a note on it (+031FE, +032FE). Sessions: `wildmap`, `mapnote`.
 7. A bow and a spell readied (phase 6): the swing (+03906, +03966), the bow's picture (+03BA6) and put away (+04E07).
    Sessions: `bow`, `readied`.

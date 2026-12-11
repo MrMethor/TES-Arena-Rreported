@@ -26,6 +26,8 @@ ACD.EXE+0468B	level_entered	agent		DS:CD42's first task, called after a load: th
 ACD.EXE+0481E	command_keys	agent		world_loop's pass calls it after move_player: the keys that aren't movement (key_pressed), the walk's slowing, the music, the weapon, the hotkeys, the game minute
 ACD.EXE+04DD6	interface_redraw	agent		when DS:0D39 changed: player_flags 2000h, the spells' icons (+2973F), the interface picture, its layout (+04F1B: view_rect, the mouse at the view's middle, world_flags | 2000h), the name, the gauges (session saveload tick 67)
 ACD.EXE+05104	fog_layer	agent	0.9	command_keys after +0492C: with the fog's second flag (DS:0F81 & 2) and world_flags without 8000h, the drift (DS:194D, 194F) +4, +2CB48 then +2B394 with the light block, DS:A91A the view's height meanwhile
+ACD.EXE+0603C	flc_open	agent		header read; a CEL's prefix chunk (F100h, 3) gives its centre, the place less half the size
+ACD.EXE+0654A	flc_play	agent		each frame decoded (+0618F), waited for but the first, shown; a key or button ends it
 ACD.EXE+06C10	read_file	agent	0.6	every read of the game's files goes through it (rrc files cell: GLOBAL.BSA aside, all reads return to +06C23)
 ACD.EXE+06E10	random_advance	agent	0.9	random_seed *= 0x6D002D (+06E13..+06E31)
 ACD.EXE+06EA8	random_word	agent	0.7	returns the next word of random_pool while it has one (counting random_pool_left down, refilled to random_pool_size), else random_advance; rrc show --c
@@ -73,6 +75,7 @@ ACD.EXE+126A7	sheet_next_page	agent		Next Page's handler (3276:52B0's first): DS
 ACD.EXE+12FFD	equipment_page	agent		the sheet's equipment page: set up and drawn (+13020: the items' list, DS:1296 selected 0, DS:129A 1), DS:B7C4 | 4, button_screen with 3276:57D8 (the list, its arrows, Drop D, Exit Esc, Spellbook S), & FBh, the release
 ACD.EXE+13406	equipment_list_click	agent		the equipment list's handler: the row under the mouse selected (+1359E); the selected one clicked again (not a right click) worn or taken off when the class may use it (+190B2) and it fits (+19144): +18F45, +18C5A, the figure drawn again (session sheet ticks 67-68: the shortsword worn)
 ACD.EXE+1359E	equipment_list_row	agent		the equipment list's row under mouse_y (61 the first's bottom, 11 apart, as many as the items present DS:129D and DS:126C, at most 7) plus DS:1297: DS:1296; none FFh; past the items DS:1270 1 (+13896); a right click's description (+132C8)
+ACD.EXE+13F4A	class_from_questions	agent		+13F46's Generate: the message, +222C0, the class's yes/no box; Yes takes it (+1401C), No the class list
 ACD.EXE+148F3	roll_weather	agent	0.8	36 places' weather (DS:0A5A): a roll of 100 (+161D2) picks one of five by the place's climate (DS:3532, DS:3556) and the month's season (DS:3526, +14C16)
 ACD.EXE+14C16	month_of_year	agent	0.8	(game_minutes mod 518400) / 43200, 0 above 12, in BX
 ACD.EXE+14F61	record_derive	agent		a record's numbers from its attributes (+29h on): damage bonus +39h, +3Bh, spell points +3Dh and +68h (+15113), +3Fh, +43h, +45h, defence +47h, to hit +49h, +4Bh, +4Dh, +4Fh, +51h, +53h, +55h, the fight bonus +57h (its divisor doubled: 50), +5Fh, resistance +62h, +64h, +6Ah
@@ -124,6 +127,22 @@ ACD.EXE+20F1B	store_sell	agent	0.7	DS:8ACD's second handler (Sell) of equipment_
 ACD.EXE+210E1	store_buy	agent	0.7	DS:8ACD's first handler (Buy) of equipment_menu
 ACD.EXE+21606	store_steal	agent	0.7	DS:8ACD's fourth handler (sTeal) of equipment_menu
 ACD.EXE+2204C	first_game	agent	0.8	once (DS:3B07 bit 0): the creatures' records allocated (creature_data_segment), DS:1B94's table, the clock (+013FC), weapon_kind_follow, the weather (+148F3), the spells' files (+2A381), player_state | 2000h, the start-up's flats (+22014)
+ACD.EXE+222C0	ask_questions	agent		the ten questions: seed, +22445, ten +223AA, classes.dat's lookup (+2231B), +2242E
+ACD.EXE+2231B	class_of_answers	agent		classes.dat: the counts' triple found among 30h, then 12h more
+ACD.EXE+223AA	ask_question	agent		one question: picked, found, asked (+224CA); the answer's kind counted, its sound, its CEL, its colour, 20 retraces
+ACD.EXE+22409	answer_colour	agent		DS:40E4[kind]'s colour set to blue DS:40DA[count-1] (+09B52)
+ACD.EXE+2242E	questions_close	agent		font DS:102C, the sample stopped (+23D44), the context back
+ACD.EXE+22445	questions_open	agent		font DS:102E, burst5.voc loaded, counts cleared, question.txt and the scroll DFAs read
+ACD.EXE+224CA	question_screen	agent		region_screen DS:4172 with B7E4 set (no fades); [40C3] put back after
+ACD.EXE+2251A	question_setup	agent		DS:4172's set-up: the page cleared, the text split (+22594), drawn (+2260C), the scroll (+22671), a rectangle dissolve
+ACD.EXE+22580	question_end	agent		DS:4172's end call: frees [40F0]
+ACD.EXE+22594	question_lines	agent		the answers' kinds (+22889), the text copied between LFs, lines counted into DS:1294
+ACD.EXE+2260C	question_text	agent		up to 8 lines at x 14h, 8 apart, on the page (+09E06)
+ACD.EXE+22671	question_scroll	agent		the scroll DFA's frame and 3C00h bytes of the page into the buffer at AA00h, 0 left out
+ACD.EXE+227E5	find_question	agent		a line starting with the number (atoi +052BA) in question.txt's text
+ACD.EXE+2283F	pick_question	agent		random_word % 40 + 1, drawn again while among the asked
+ACD.EXE+22889	question_kinds	agent		three '(' marks: the kind by the 2nd character after each, the marks blanked, the end at di+5
+ACD.EXE+2292F	question_answered	agent		regions 2-4's handler: DS:129E = button - 2, closed (+31596)
 ACD.EXE+22946	world_setup	agent		after a load (+2631B) and as play starts: the message's timer 0, world_frame_count 0, world_flags2 | 442h, weapon_kind FFh, world_loop's task lists, the doors' and steps' sounds, view_distance from detail, walk_accel 0, player_cell from moved_position, +02631 (session saveload tick 67)
 ACD.EXE+2542A	game_menu	agent		Esc in hotkeys: draws the menu (NEW GAME... CONTINUE, frame of the cell session's tick 18), waits for a click (wait_for_click) and runs the button under it from the table at DS:5C2C (x0, y0, x1, y1, near handler; FFFF closes it: CONTINUE)
 ACD.EXE+254DE	character_sheet	agent		hotkeys' F1 (or the joystick's button 8) and the bar's portrait (button 8, x 15-53, y 166-194): the player's record (DS:01A4) shown by +29CF0
