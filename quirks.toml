@@ -862,6 +862,14 @@ shown = "questno tick 27: random.seed"
 provenance = "agent"
 
 [[quirk]]
+name = "rain_drop_past_left_kept"
+at = "ACD.EXE+0E1BA"
+what = "A rain drop moved past the view's left edge has a column that wraps to FFF0h or above, which the unsigned compare (+0E1B8, jbe) takes as inside the clip: it isn't set again (no word drawn from the game's seed for it) and keeps falling and drifting, drawn where its offset wraps, at the right end of the row above, until it reaches the bottom"
+fix = "a drop at or left of the clip's left edge plus 8, taken as signed, set again as one at the edge"
+shown = "rain tick 5: random.seed"
+provenance = "agent"
+
+[[quirk]]
 name = "renderer_moves_by_record"
 at = "ACD.EXE+0C29E"
 what = "after drawing an animated record with speed and without flag 8 (+0C290), +0C29F prepares SI as its angle times 2 but +0C2AA and +0C2B1 multiply its speed times 2 by the words at BX-4FC4h and BX-4EC4h, BX being the record's own address: the record moves by memory at a place fixed by where it is kept, not by the sine and cosine of its angle (for actors[0], DS:BAEF: the last face's step count, bytes swapped; shop's actors[0].x 1664 to 1658 at tick 11)"

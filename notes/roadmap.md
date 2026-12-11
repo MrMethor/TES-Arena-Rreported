@@ -123,8 +123,10 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
 7a. The boat (phase 7): a wilderness click on water takes one (+23710: `boatprol.img` drawn as the weapon, +03966),
    J leaves it (+2849A), Levitate from one (+284AC). Session: `boat`, in the wilderness by a lake.
 8. The game menu's NEW GAME (+25A47), the load screen cancelled back to the main menu (+010E2), the main menu's Exit
-   (+011B1) (phase 12). Sessions: `newgame`, `loadcancel` (the latter its Drop to Dos too).
-9. Rain (phase 11, +0E1A2). Session: `rain` (a town's weather edited to rain).
+   (+011B1) (phase 12). Done: sessions `newgame` (to the main menu after the intro), `loadcancel` (from power-on,
+   the load screen cancelled, then Drop to Dos), both matching whole.
+9. Rain (phase 11, +0E1A2). Done: session `rain` (a town's weather edited to rain), matching whole; a drop past the
+   left edge kept, quirk `rain_drop_past_left_kept`.
 
 **Many plays meet these** (by the player's choices):
 

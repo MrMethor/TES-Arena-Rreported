@@ -2098,7 +2098,15 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - The snow (`src/snow.rs`, DS:BB09 82h; DS:E05E mapped as `drops`): its 100 flakes set as a level loads and as the
   interface is drawn (`+0E322`, three words each, in the whole screen's clip), and each pass outdoors (world_loop's
   `+0A3A2`) their fall (`+0E26B`: a word each, and one more for each set again at the top; quirk
-  `snow_respawn_falls_fastest`). Their drawing is the presentation's; the rain's fall (`+0E1A2`) isn't ported.
+  `snow_respawn_falls_fastest`). Their drawing is the presentation's.
+- The rain (DS:BB09 81h, `+0E1A2` from `+0A8FB`, 2026-12-11): 60 drops in the same table, two words each; one out
+  of the clip (`clip_rect`: its column at or left of its left + 8, its row at or below its bottom less 8, unsigned)
+  set again by a word (without its 40h a column in the clip at the top row, else the right column at a row under
+  the height less 20), drawn as an 8-pixel streak in 67h down to the left, then moved down by its speed (DS:E056 to
+  E05A: 10h, 14h, 18h by the drops left) and left by half. A drop moved past the left edge wraps to a column of
+  FFF0h or above and isn't set again: it falls on, drawn where its 16-bit offset wraps, at the right end of the row
+  above (quirk `rain_drop_past_left_kept`, shown by `rain`). Session `rain` (exit's end, the experience none and the
+  weather edited to 81h) matches whole; an edit of the weather leaves the INF as the place loaded it (`+00896`).
 - A coastal place's wilderness (`+21CDC`): its water quarters are written below the grid (quirk
   `wild_coast_written_below_grid`), so the grid keeps its drawn chunks.
 - Not ported: the artifacts' rumors (`+1FDE3`: `+1E6DA`, DS:0FE6), the staff's dungeons (`+23851`).

@@ -99,7 +99,9 @@ impl Arena {
     /// word: without its 40h a column in the clip at its top row, else its right column at a row under its height less
     /// 20 (the clip's top not added: the view's is 0, so it changes nothing), and looked at again. Then drawn (the
     /// presentation's), down by its speed and left by half that: the first 18h (DS:E05A, kept in DS:E05C), each next
-    /// by the drops left as the one before it was done: under 20 10h, under 40 14h, else 18h.
+    /// by the drops left as the one before it was done: under 20 10h, under 40 14h, else 18h. A drop past the left edge
+    /// has a column of FFF0h or above, which the unsigned compare takes as inside: it falls on, drawn where its offset
+    /// wraps, at the right end of the row above (quirk `rain_drop_past_left_kept`).
     fn rain_fall(&mut self) {
         self.drops.resize(3 * FLAKES, 0);
         let [x0, y0, x1, y1] = self.snow_clip();
@@ -108,7 +110,10 @@ impl Arena {
         for i in 0..DROPS {
             loop {
                 let (x, y) = (self.drops[2 * i], self.drops[2 * i + 1]);
-                if x > x0.wrapping_add(8) && y < y1.wrapping_sub(8) {
+                let left = x0.wrapping_add(8);
+                let inside =
+                    if rrc_runtime::keeps("rain_drop_past_left_kept") { x > left } else { (x as i16) > (left as i16) };
+                if inside && y < y1.wrapping_sub(8) {
                     break;
                 }
                 let w = self.random.word();

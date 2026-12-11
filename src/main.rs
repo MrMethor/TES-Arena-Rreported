@@ -5614,11 +5614,13 @@ impl Screen {
                 }
             }
         }
-        // Or the rain's drops (+0E1A2): a streak of 8 pixels in colour 67h down to the left from each place.
+        // Or the rain's drops (+0E1A2): a streak of 8 pixels in colour 67h down to the left from each place, by 16-bit
+        // offsets (a drop past the left edge wraps to the right end of the row above: rain_drop_past_left_kept).
         for &(x, y) in scene.raindrops {
-            let at = usize::from(y) * view::WIDTH + usize::from(x);
-            for (row, back) in [(0, 0), (1, 0), (2, 1), (3, 1), (4, 1), (5, 2), (6, 2), (7, 2)] {
-                if let Some(p) = (at + row * view::WIDTH).checked_sub(back).and_then(|i| self.buffer.get_mut(i)) {
+            let at = y.wrapping_mul(view::WIDTH as u16).wrapping_add(x);
+            for (row, back) in [(0u16, 0u16), (1, 0), (2, 1), (3, 1), (4, 1), (5, 2), (6, 2), (7, 2)] {
+                let i = at.wrapping_add(row * view::WIDTH as u16 - back);
+                if let Some(p) = self.buffer.get_mut(usize::from(i)) {
                     *p = 0x67;
                 }
             }

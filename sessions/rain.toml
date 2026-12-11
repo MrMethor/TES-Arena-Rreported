@@ -7,6 +7,20 @@ session = "exit"
 tick = 31
 cycle = 5057645241
 
+[trace]
+hash = "1a3d6f981ba6fa5757c06fbf17028333c4709b7882f653c50f588f92817e0752"
+run = "5096ced1b5a8f334ac84d6ec3b159597484d31bcaa93568d4eba137bd7c2c5f1"
+ticks = 37
+clockwork = "0.1.0"
+memory = "081caccfe48a8e34d363ceada122deffdf162182e29d7d405f5b8d790217c1ff"
+identity = "65f4490619758f945d77781380e7cd2eb537757766adfb64183ed9181ca081ee"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, as streets (the level's screen kept away)"
+value = 0
+
 [[edit]]
 tick = 2
 at = "place_weather"

@@ -6,3 +6,11 @@ seconds = 580.0
 session = "dungeon"
 tick = 441
 cycle = 4456491879
+
+[trace]
+hash = "0f8d7e6835775ef839dd174906c4d029bbb54e47577c5c3eb2eefccc9e0070a6"
+run = "c0d87f79afeb11287aab41875a1ef2a2e5362921ef6a7e02376f541dee2948a6"
+ticks = 19
+clockwork = "0.1.0"
+memory = "dccaf3d6a257af67b04e4c62039079072389a353a3e596a44bb451893fe9aa29"
+identity = "037f2de7c193bad560926ea02fa4290cc24999d03bf8afb3b2108317b4a8b4f4"

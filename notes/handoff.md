@@ -25,9 +25,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   missile type's +16h, `scale`, now mapped; quirk `arrow_start_ahead_lost`, shown): session `bow` matches whole.
   What the port had called a spell readied (`player_flags` 10h) is the boat (`boat_enter` +23710): roadmap item 7a,
   not ported, a wilderness session by water needed (`water_flat`, 2Eh there; the wild chunks are in GLOBAL.BSA).
-  Written and not yet built or recorded (a census at f0f3987 on a copy was running): item 8 (`menus.rs` NEW_GAME,
-  `places.rs` the game ended at +00CDF, `main_menu.rs` `main_menu_round` and Drop to Dos; sessions `newgame`,
-  `loadcancel`) and item 9 (`snow.rs` `rain_fall`, +0E1A2, the drops drawn in 67h; session `rain`).
+  Item 8 (`menus.rs` NEW_GAME, `places.rs` the game ended at +00CDF, `main_menu.rs` `main_menu_round` and Drop to
+  Dos): sessions `newgame` (dungeon's tick 441 to the main menu after the intro) and `loadcancel` (from power-on)
+  match whole. Item 9, the rain (`snow.rs` `rain_fall`, +0E1A2, the drops drawn in 67h by 16-bit offsets): session
+  `rain` (exit's end; it needs streets' edit of the experience to 0, or the level's screen waits for a click)
+  matches whole; a drop past the left edge is kept and drawn at the row above's right end (quirk
+  `rain_drop_past_left_kept`, shown). The census at f0f3987 counted all 356 sessions: every field matches, the
+  frames but the two known (`deathspell`'s pixel, `questtharnsecond`'s transplant). 359 in scope, 160 quirks. Item
+  7a, the boat: flat 2Eh (`water_flat`) is in wild chunks 30, 48 to 51, 54, 61 and 70 (GLOBAL.BSA: a u16 count, the
+  files from offset 2, an index of 18 bytes each at the end, a 14-byte name and a u32 size; a chunk is three maps
+  of 4096 words packed as `wild::rle_unpack` reads); J leaves the boat by +284A4, which puts flat `water_flat` + 1
+  at the player's cell. Next: the census of this batch on a copy, then item 7a or item 10.
 
 - **2026-12-10, latest**: item 4, the logbook with entries (`logbook.rs` `page_drawn`, `pages_of`, `printed`:
   +27F15, `logbook_pages` +2810A, `split_lines` +16794): 13 lines a page, the dates in 10h, More..., a click turning
