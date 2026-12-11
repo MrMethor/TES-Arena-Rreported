@@ -90,7 +90,9 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   next within two cells, the record's `flags2` without 80h; `boat_leave` `+284A4`): the weapon's page holds
   `boatprol.img` (320 by 78 at (0, 69), its colour 0 left out), which the weapon code draws (`+03966` on the ground,
   `weapon_draw` in the water with `world_flags2` 4000h) instead of a weapon (`Weapon::prow`, the port's own).
-  `boat_place` (DS:43CA) is where input_frame's end puts the view (+28415, its height FFECh).
+  `boat_place` (DS:43CA) is where input_frame's end puts `moved_position` (+28415, its height FFECh), which there
+  is the player's place move_player works on (the port's `player.position`). The boat's flat (record first byte 20,
+  flags 1) is raised: the floor's walk draws it and its click is that walk's pick.
 - The attack (`+2AA10`): location (word % 20), hit (% 256 against the chance), a critical's percentage
   (classes with 0x40), damage (the fists' range 2 to 3, + damage bonus). The side check's result is
   lost to an XOR (`+03B6D`): it reaches only DS:1298, which nothing reads, so it changes nothing; the immunity and halving checks read creature record 0 (checks_read_record_0).

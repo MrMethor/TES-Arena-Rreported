@@ -3,8 +3,8 @@
 # the boat (the water flat, 2Eh) two cells ahead. The boat clicked (npc_click +1F769: boat_enter +23710: its cell
 # cleared, world_flags2 4000h, player_flags 10h, boatprol.img as the weapon, "Hit 'J' to exit boat."), rowed east
 # on the water, then J: the boat left (+284A4: the flat after the water's put at the player's cell).
-655000:{mouse 320 95 0}
-656000:{click 320 95}
+655000:{mouse 348 105 0}
+656000:{click 348 105}
 659000:{hold up 1500}
 663000:{keydown j}
 663300:{keyup j}

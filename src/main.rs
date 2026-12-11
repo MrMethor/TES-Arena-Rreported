@@ -426,6 +426,9 @@ struct Arena {
     /// The spells creatures cast on themselves in the pass (`Creatures::self_casts`).
     #[serde(skip)] // not fed: the creatures' turns fill it and the same pass empties it
     self_casts: Vec<(u16, usize)>,
+    /// MAP2 as the pass's view walked it, when the wilderness's chunks read after it changed it (`Seen::map2`).
+    #[serde(skip)] // not fed: set at input_frame's end and taken at the same pass's end
+    map2_drawn: Option<Option<Vec<u16>>>,
     /// Which flat each enemy woke from: the port's own, for the fix of `flat_back_last_woken`.
     #[serde(default)]
     flats_woken: [u8; 8],
@@ -1396,10 +1399,14 @@ impl Arena {
         };
         let world = self.flags.world;
         self.side_start = self.view.side();
-        // As +0D4B4 runs it for the floor's half (`planes::floor_half`), with the camera on or over the floor.
-        if world & 0x4044 == 0 {
+        // As +0D4B4 runs it for the floor's half (`planes::floor_half`), with the camera on or over the floor: outdoors
+        // too (+0D531: only `world_flags` & 4000h skips it), where its pits' sides (a shore's) set `face_steps`.
+        let mut floor_picks = Vec::new();
+        if world & 0x4040 == 0 {
             let (found, _, _) = self.walk(camera, false);
             self.wake(&found.wakes, view, tick);
+            // Its picks (a raised flat's: the boat's), before the walls' walk's.
+            floor_picks.clone_from(&found.picks);
             // Its faces found under the mouse too: the walls' walk clears the faced cell and the door's
             // columns, not the door's cell.
             (self.view.faced, self.view.door) = (found.faced, found.door.to_vec());
@@ -1445,7 +1452,7 @@ impl Arena {
                 )
             })
             .collect();
-        for &pick in &found.picks {
+        for &pick in floor_picks.iter().chain(&found.picks) {
             clicks::pick(&mut self.view, &mut self.picked, pick, &sources);
         }
         for &(k, frame, flags, look) in &found.records {
@@ -2509,9 +2516,14 @@ impl Arena {
                 rows,
             );
         }
-        // +283FD: in the wilderness, the window moved with the view and its chunks read (+21A15).
+        // +283FD: in the wilderness, the window moved with the view and its chunks read (+21A15): after the view, so
+        // MAP2 as the view walked it is kept for the scene (`Seen`), as the map and the floor are.
         if self.flags.world2 & 0x200 != 0 && self.flags.world & 4 != 0 {
+            let before = self.map2.clone();
             self.wild_chunks(true);
+            if self.map2 != before && self.map2_drawn.is_none() {
+                self.map2_drawn = Some(before);
+            }
         }
         if let Some(i) = self.missiles.launched.take() {
             let shown = self.missile_shown(i);
@@ -2523,11 +2535,12 @@ impl Arena {
         // +28412, input_frame's end: what the place spells' counter shows.
         let mode = |at: usize| self.view.click_modes.get(at).copied().unwrap_or(0);
         self.place_clicks = [mode(0), mode(1)];
-        // +28415: a boat taken: the view at its place, at the water's height (FFECh), the place cleared.
+        // +28415: a boat taken: `moved_position` (the player's place move_player works on, copied back) at its place,
+        // at the water's height (FFECh), the place cleared.
         if self.boat_place[0] != 0 {
-            self.moved.x = self.boat_place[0];
-            self.moved.z = -0x14;
-            self.moved.y = self.boat_place[1];
+            self.player.position.x = self.boat_place[0];
+            self.player.position.z = -0x14;
+            self.player.position.y = self.boat_place[1];
             self.boat_place[0] = 0;
         }
         // +29D9F: a spell thrown works the weapon's type out again.
@@ -3588,6 +3601,10 @@ impl Arena {
                 let level_up = self.level_up.as_ref();
                 self.seen.map = changed(&drawn_map, level_up.map_or(&self.map, |l| &l.map));
                 self.seen.floor = changed(&drawn_floor, level_up.map_or(&self.floor, |l| &l.floor));
+                self.seen.map2 = self
+                    .map2_drawn
+                    .take()
+                    .map_or_else(Vec::new, |drawn| changed(&drawn, level_up.map_or(&self.map2, |l| &l.map2)));
                 self.modal = Modal::LevelUp;
                 self.rest = Some(Rest {
                     map: drawn_map,
@@ -3719,9 +3736,11 @@ impl Arena {
         self.clip = self.clip_kept.clone();
         // World_loop clears the view's pick before the sync point (ACD.EXE+0A414).
         self.view.pick = 0;
+        let map2 = self.map2_drawn.take().map_or_else(Vec::new, |drawn| changed(&drawn, &self.map2));
         self.seen = Seen {
             map: changed(&drawn_map, &self.map),
             floor: changed(&drawn_floor, &self.floor),
+            map2,
             moving_lights: std::mem::take(&mut self.seen.moving_lights),
         };
         // The wait (ACD.EXE+0A428): once the count passed the pass's start, a second time a count later
@@ -3807,6 +3826,9 @@ struct Shown {
 struct Seen {
     map: Vec<(u16, u16)>,
     floor: Vec<(u16, u16)>,
+    /// MAP2's, which the wilderness's chunks read at input_frame's end change (`+21B70`).
+    #[serde(default)]
+    map2: Vec<(u16, u16)>,
     /// `moving_lights` as the view drew with them.
     moving_lights: Vec<u16>,
 }
@@ -3894,7 +3916,7 @@ struct Scene<'a> {
     table_allocated: Option<&'a (usize, Vec<u8>, Vec<u8>)>,
     map: std::borrow::Cow<'a, [u16]>,
     /// MAP2, a town's second layer.
-    map2: &'a [u16],
+    map2: std::borrow::Cow<'a, [u16]>,
     floor: std::borrow::Cow<'a, [u16]>,
     level: &'a Level,
     /// The town's climate's row and its weather: the people's pictures (`+017F9`).
@@ -4317,14 +4339,17 @@ impl rrc_runtime::present::Shows for Arena {
             angle: self.player.angle,
         };
         Scene {
-            map2: match (&self.level_drawn, &self.sheet, &self.level_up, &self.world_map) {
-                (Some(d), ..) => d.map2.as_deref().unwrap_or(&[]),
-                // Written away with the level while the screen shows (+0A611), as the map and the floor.
-                (None, Some(s), _, _) if self.map2.is_none() => s.map2.as_deref().unwrap_or(&[]),
-                (None, _, Some(l), _) if self.map2.is_none() => l.map2.as_deref().unwrap_or(&[]),
-                (None, _, _, Some(w)) if self.map2.is_none() => w.map2.as_deref().unwrap_or(&[]),
-                _ => self.map2.as_deref().unwrap_or(&[]),
-            },
+            map2: as_seen(
+                match (&self.level_drawn, &self.sheet, &self.level_up, &self.world_map) {
+                    (Some(d), ..) => &d.map2,
+                    // Written away with the level while the screen shows (+0A611), as the map and the floor.
+                    (None, Some(s), _, _) if self.map2.is_none() => &s.map2,
+                    (None, _, Some(l), _) if self.map2.is_none() => &l.map2,
+                    (None, _, _, Some(w)) if self.map2.is_none() => &w.map2,
+                    _ => &self.map2,
+                },
+                &self.seen.map2,
+            ),
             people: (self.town.climate_row, self.town.weather),
             province: self.location.province,
             // While the sheet or a level-up shows, the level is written away (+0A611): the view its opening pass drew had it.
@@ -5309,7 +5334,7 @@ impl Screen {
         let eye = eye(level, &lit, &view_flags, scene.moving_lights, camera);
         let unlit = eye.unlit;
         let levels = |i: usize| lit.light_levels.get(i).copied().unwrap_or(0);
-        let cells = view_cells(&scene.map, scene.map2, &scene.floor, level, scene.sight, scene.flags);
+        let cells = view_cells(&scene.map, &scene.map2, &scene.floor, level, scene.sight, scene.flags);
         if self.buffer.len() < view::WIDTH * 200 {
             self.buffer.resize(view::WIDTH * 200, 0);
         }

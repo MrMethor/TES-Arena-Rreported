@@ -15848,3 +15848,126 @@
 {"t":1797014795,"cmd":"name","args":["ACD.EXE+284A4","boat_leave","--evidence","clears world_flags2 4000h and player_flags 10h when 4000h is set, and puts flat water_flat+1 (8000h | it) in MAP1 at player_cell; called by J from a boat (+2849A) and by Levitate (+2D524)"],"ok":true}
 {"t":1797014795,"cmd":"name","args":["ACD.EXE+03FE7","water_flats_swap","--evidence","over MAP1's 4000h words, a flat (top four bits 8) numbered DL gets DH as its low byte; +03FD6 water_flat to water_flat+1 (into the water), +03FC5 back"],"ok":true}
 {"t":1797014813,"cmd":"standalone","ok":true}
+{"t":1797017597,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at f5ecc86 started 1797014405"}
+{"t":1797017673,"cmd":"record","args":["boat"],"ok":true}
+{"t":1797017673,"cmd":"trace","args":["boat"],"ok":true}
+{"t":1797017675,"cmd":"trace","args":["boat","--item","player_flags","--lines","12"],"ok":false}
+{"t":1797017675,"cmd":"trace","args":["boat","--item","world_flags2","--lines","12"],"ok":true}
+{"t":1797017675,"cmd":"trace","args":["boat","--item","wild_window","--lines","12"],"ok":true}
+{"t":1797017675,"cmd":"trace","args":["boat","--item","moved_position","--lines","12"],"ok":true}
+{"t":1797017680,"cmd":"frame","args":["boat","--tick","40","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/boat40.png"],"ok":true}
+{"t":1797017680,"cmd":"trace","args":["boat","--tick","66"],"ok":true}
+{"t":1797017755,"cmd":"frame","args":["boat","--tick","6","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/boat6.png"],"ok":true}
+{"t":1797017755,"cmd":"frame","args":["boat","--tick","64","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/boat64.png"],"ok":true}
+{"t":1797017755,"cmd":"frame","args":["boat","--tick","68","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/boat68.png"],"ok":true}
+{"t":1797017755,"cmd":"trace","args":["boat","--tick","60"],"ok":true}
+{"t":1797017755,"cmd":"trace","args":["boat","--tick","64"],"ok":true}
+{"t":1797017755,"cmd":"trace","args":["boat","--tick","65"],"ok":true}
+{"t":1797017755,"cmd":"trace","args":["boat","--tick","66"],"ok":true}
+{"t":1797017755,"cmd":"trace","args":["boat","--tick","67"],"ok":true}
+{"t":1797017755,"cmd":"trace","args":["boat","--tick","68"],"ok":true}
+{"t":1797017767,"cmd":"trace","args":["boat","--item","player_position","--lines","40"],"ok":true}
+{"t":1797017767,"cmd":"trace","args":["boat","--item","player_angle","--lines","20"],"ok":true}
+{"t":1797017783,"cmd":"peek","args":["boat","--tick","64","map"],"ok":false}
+{"t":1797017783,"cmd":"peek","args":["boat","--tick","64","map","--len","32768"],"ok":false}
+{"t":1797017841,"cmd":"peek","args":["boat","--tick","64","level_map_segment"],"ok":true}
+{"t":1797017843,"cmd":"peek","args":["boat","--tick","64","actors"],"ok":true}
+{"t":1797017848,"cmd":"peek","args":["boat","--tick","64","@73DF:0000","--len","32768"],"ok":true}
+{"t":1797017848,"cmd":"peek","args":["--help"],"ok":false}
+{"t":1797017870,"cmd":"peek","args":["boat","--tick","66","water_flat"],"ok":true}
+{"t":1797017870,"cmd":"peek","args":["boat","--tick","66","level_flat_base"],"ok":false}
+{"t":1797017870,"cmd":"peek","args":["boat","--tick","66","view_pick"],"ok":false}
+{"t":1797017874,"cmd":"peek","args":["boat","--tick","64","flat_base"],"ok":true}
+{"t":1797017876,"cmd":"peek","args":["boat","--tick","64","picked"],"ok":true}
+{"t":1797017876,"cmd":"peek","args":["boat","--tick","64","view_pick"],"ok":false}
+{"t":1797017878,"cmd":"peek","args":["boat","--tick","65","flat_base"],"ok":true}
+{"t":1797017880,"cmd":"peek","args":["boat","--tick","65","picked"],"ok":true}
+{"t":1797017880,"cmd":"peek","args":["boat","--tick","65","view_pick"],"ok":false}
+{"t":1797017882,"cmd":"peek","args":["boat","--tick","66","flat_base"],"ok":true}
+{"t":1797017883,"cmd":"peek","args":["boat","--tick","66","picked"],"ok":true}
+{"t":1797017884,"cmd":"peek","args":["boat","--tick","66","view_pick"],"ok":false}
+{"t":1797017929,"cmd":"record","args":["boat"],"ok":true}
+{"t":1797017932,"cmd":"trace","args":["boat","--item","world_flags2","--lines","20"],"ok":true}
+{"t":1797017932,"cmd":"trace","args":["boat","--item","player_position","--lines","50"],"ok":true}
+{"t":1797017967,"cmd":"compare","args":["boat","--transplant","1"],"ok":false,"session":"boat","end":"tick 3: the screen"}
+{"t":1797017989,"cmd":"frame","args":["--help"],"ok":false}
+{"t":1797018006,"cmd":"peek","args":["boat","--tick","2","actors","--len","644"],"ok":true}
+{"t":1797018006,"cmd":"peek","args":["boat","--tick","3","actors","--len","644"],"ok":true}
+{"t":1797018009,"cmd":"peek","args":["boat","--tick","3","actors","--len","644"],"ok":true}
+{"t":1797018012,"cmd":"peek","args":["boat","--tick","2","actors","--all"],"ok":true}
+{"t":1797018012,"cmd":"peek","args":["boat","--tick","3","actors","--all"],"ok":true}
+{"t":1797018014,"cmd":"peek","args":["boat","--tick","3","actors","--all"],"ok":true}
+{"t":1797018018,"cmd":"peek","args":["boat","--tick","2","ACD.EXE+3C4B3","--len","644"],"ok":true}
+{"t":1797018018,"cmd":"peek","args":["boat","--tick","3","ACD.EXE+3C4B3","--len","644"],"ok":true}
+{"t":1797018020,"cmd":"peek","args":["boat","--tick","3","ACD.EXE+3C4B3","--len","644"],"ok":true}
+{"t":1797018024,"cmd":"peek","args":["boat","--tick","3","ACD.EXE+3C4B4","--len","643"],"ok":true}
+{"t":1797018027,"cmd":"peek","args":["boat","--tick","2","ACD.EXE+3C4B4","--len","643"],"ok":true}
+{"t":1797018028,"cmd":"peek","args":["boat","--tick","3","ACD.EXE+3C4B4","--len","643"],"ok":true}
+{"t":1797018038,"cmd":"show","args":["ACD.EXE+077CC","--asm"],"ok":true}
+{"t":1797018043,"cmd":"watch","args":["boat","ACD.EXE+5373B","--tick","3","--ticks","1","--chain","8"],"ok":true}
+{"t":1797018079,"cmd":"peek","args":["boat","--tick","2","level_map_segment"],"ok":true}
+{"t":1797018080,"cmd":"peek","args":["boat","--tick","3","level_map_segment"],"ok":true}
+{"t":1797018080,"cmd":"peek","args":["boat","--tick","3","@73DF:0000","--len","32768"],"ok":true}
+{"t":1797018086,"cmd":"peek","args":["boat","--tick","2","ACD.EXE+3C4B4","--len","643"],"ok":true}
+{"t":1797018087,"cmd":"peek","args":["boat","--tick","3","ACD.EXE+3C4B4","--len","643"],"ok":true}
+{"t":1797018126,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen"}
+{"t":1797018167,"cmd":"trace","args":["boat","--tick","3"],"ok":true}
+{"t":1797018181,"cmd":"watch","args":["boat","ACD.EXE+541F6","--tick","3","--ticks","1","--chain","10"],"ok":true}
+{"t":1797018181,"cmd":"show","args":["ACD.EXE+0C2CE"],"ok":true}
+{"t":1797018181,"cmd":"show","args":["ACD.EXE+0C0F1"],"ok":true}
+{"t":1797018288,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","stuck":true,"sourced":3}
+{"t":1797018360,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797018386,"cmd":"watch","args":["boat","ACD.EXE+53EC3","--tick","3","--ticks","1","--chain","6"],"ok":true}
+{"t":1797018395,"cmd":"calls","args":["boat","ACD.EXE+0D4B4"],"ok":true}
+{"t":1797018427,"cmd":"watch","args":["boat","@73DF:5942","--tick","3","--ticks","1","--chain","6"],"ok":true}
+{"t":1797018437,"cmd":"watch","args":["boat","@73DF:5942","ACD.EXE+53EC3","--tick","3","--ticks","1","--chain","4"],"ok":false}
+{"t":1797018440,"cmd":"watch","args":["boat","@73DF:5942","--tick","3","--ticks","1","--cycles"],"ok":true}
+{"t":1797018440,"cmd":"watch","args":["boat","ACD.EXE+53EC3","--tick","3","--ticks","1","--cycles"],"ok":true}
+{"t":1797018448,"cmd":"peek","args":["boat","--tick","2","@73DF:0000","--len","32768"],"ok":true}
+{"t":1797018474,"cmd":"peek","args":["boat","--tick","3","level_file_name"],"ok":true}
+{"t":1797018474,"cmd":"peek","args":["boat","--tick","3","level_inf_name"],"ok":false}
+{"t":1797018476,"cmd":"peek","args":["boat","--tick","3","inf_name"],"ok":true}
+{"t":1797018566,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797018673,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797018760,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797018780,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797018799,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797018819,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797018897,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797018934,"cmd":"show","args":["ACD.EXE+2339D","--asm"],"ok":true}
+{"t":1797018936,"cmd":"show","args":["ACD.EXE+23441","--asm"],"ok":true}
+{"t":1797019011,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019029,"cmd":"peek","args":["boat","--tick","2","ACD.EXE+477D8","--len","2"],"ok":true}
+{"t":1797019029,"cmd":"peek","args":["boat","--tick","3","ACD.EXE+477D8","--len","2"],"ok":true}
+{"t":1797019029,"cmd":"peek","args":["boat","--tick","4","ACD.EXE+477D8","--len","2"],"ok":true}
+{"t":1797019032,"cmd":"peek","args":["boat","--tick","2","ACD.EXE+47DD8","--len","2"],"ok":true}
+{"t":1797019033,"cmd":"peek","args":["boat","--tick","3","ACD.EXE+47DD8","--len","2"],"ok":true}
+{"t":1797019033,"cmd":"peek","args":["boat","--tick","4","ACD.EXE+47DD8","--len","2"],"ok":true}
+{"t":1797019033,"cmd":"watch","args":["boat","ACD.EXE+47DD8","--tick","2","--ticks","2"],"ok":true}
+{"t":1797019105,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019184,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019262,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019350,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019426,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019511,"cmd":"compare","args":["boat","--transplant","2"],"ok":false}
+{"t":1797019585,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019636,"cmd":"compare","args":["boat","--transplant","2"],"ok":false}
+{"t":1797019709,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019783,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797019790,"cmd":"peek","args":["boat","--tick","2","map2_segment"],"ok":true}
+{"t":1797019791,"cmd":"peek","args":["boat","--tick","2","@83E1:0000","--len","32768"],"ok":true}
+{"t":1797019791,"cmd":"peek","args":["boat","--tick","3","map2_segment"],"ok":true}
+{"t":1797019791,"cmd":"peek","args":["boat","--tick","3","@83E1:0000","--len","32768"],"ok":true}
+{"t":1797019872,"cmd":"compare","args":["boat","--transplant","2"],"ok":false}
+{"t":1797019940,"cmd":"compare","args":["boat","--transplant","2"],"ok":false,"session":"boat","end":"tick 3: the screen","sourced":3}
+{"t":1797020096,"cmd":"compare","args":["boat","--transplant","1"],"ok":false,"session":"boat","end":"tick 5: view.face_steps","sourced":3}
+{"t":1797020118,"cmd":"peek","args":["boat","--tick","4","@73DF:0000","--len","32768"],"ok":true}
+{"t":1797020118,"cmd":"peek","args":["boat","--tick","4","@83E1:0000","--len","32768"],"ok":true}
+{"t":1797020157,"cmd":"show","args":["ACD.EXE+0D4B4","--asm"],"ok":true}
+{"t":1797020246,"cmd":"compare","args":["boat","--transplant","1"],"ok":false,"session":"boat","end":"tick 67: map[12068]","sourced":3}
+{"t":1797020265,"cmd":"peek","args":["boat","--tick","66","ACD.EXE+4879E","--len","790"],"ok":true}
+{"t":1797020269,"cmd":"peek","args":["boat","--tick","66","ACD.EXE+4879F","--len","789"],"ok":true}
+{"t":1797020361,"cmd":"compare","args":["boat","--transplant","1"],"ok":false,"session":"boat","end":"tick 68: floor_state.target","sourced":2}
+{"t":1797020459,"cmd":"compare","args":["boat","--transplant","1"],"ok":true,"session":"boat","end":"match"}
+{"t":1797020547,"cmd":"suspects","args":["boat"],"ok":true}
+{"t":1797020562,"cmd":"suspects","args":["boat","--lines","200"],"ok":true}

@@ -7,6 +7,14 @@ session = "gate"
 tick = 85
 cycle = 5197892940
 
+[trace]
+hash = "3e80ddf1983fee4472874ab02b5aa799660a0b4f89d0af4ea827cda97dee899a"
+run = "a119da0a007dd38da9bdd5f2be7d415e1ed9d515f0445823a9b56ad8c094d6ec"
+ticks = 204
+clockwork = "0.1.0"
+memory = "fd457eb666487c938b61cd3e8a2620754610a5a7a9d2a545c5ff3607fb163ab7"
+identity = "d36f5361533410701cea2c68ffa52fb0b181a9333f5524bf95ec586510b5f5cb"
+
 [[edit]]
 tick = 2
 at = "player_position"

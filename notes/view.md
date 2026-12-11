@@ -640,7 +640,13 @@ What the renderer still leaves out is an `unported` note where it would draw (`g
   to 3), hidden by a neighbour as tall, else shown above the neighbour's; `+0D22B` sets its bottom -99 a storey
   under it and its top 99 a storey of it higher, the texture repeated once a storey (DS:BB04), so `+0AB37` draws
   its columns with `+0B96E` (the texture's row & (height - 1), the light tables relative to the column's offset).
-  The logic's walk walks it too (its faces can be the faced cell).
+  The logic's walk walks it too (its faces can be the faced cell). The wilderness's chunks read at input_frame's end
+  (`+21B70`) rewrite MAP2 after the view: the scene keeps MAP2 as the view walked it (`Seen::map2`), as the map and
+  the floor (boat's tick 3: the new window's upper walls had been drawn with the old window's cells).
+- The floor's walk outdoors (2026-12-11, boat): `+0D531` skips it only with `world_flags` & 4000h, so the logic's
+  walk runs it outdoors too: its pits' sides (a shore's, water below the land) set `face_steps`, and a raised flat
+  (its record's first byte positive: the boat's, 20) is drawn and picked only there; its picks go before the walls'
+  walk's (boat's ticks 5 and 67).
 - The sky's colours (the palette's 1 to 8): `+22D68`, each pass of the command keys outdoors and at the world's
   set-up (`+0068A`, which first makes DS:3C85, 3C89, 3C8B FFFFh), reads dreary.col (any weather) or daytime.col
   as its file changes and sets them from DS:3C8B; `light_by_hour`'s `+22C81` sets DS:3C8B by `time_of_day` (past

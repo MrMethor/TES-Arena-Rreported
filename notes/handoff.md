@@ -35,7 +35,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   7a, the boat: flat 2Eh (`water_flat`) is in wild chunks 30, 48 to 51, 54, 61 and 70 (GLOBAL.BSA: a u16 count, the
   files from offset 2, an index of 18 bytes each at the end, a 14-byte name and a u32 size; a chunk is three maps
   of 4096 words packed as `wild::rle_unpack` reads); J leaves the boat by +284A4, which puts flat `water_flat` + 1
-  at the player's cell. Next: the census of this batch on a copy, then item 7a or item 10.
+  at the player's cell. Item 7a done: session `boat` (`gate`'s end, two edits: the boat clicked at (348,105), rowed
+  east, left by J) matches whole. What it took: MAP2 kept as the pass's view walked it (`Seen::map2`, set when
+  input_frame's wild chunks change it), the floor's walk run outdoors too (+0D531 skips it on `world_flags` 4000h
+  only; its pits' sides set `face_steps`), the floor walk's picks taken first (the boat's flat is raised: record
+  [20, 0, 0, 1, 0]), and +28415 writing `player.position` (`moved_position`). Next: the census of this batch on a
+  copy (the floor walk outdoors reaches every town and wilderness session), then item 10.
 
 - **2026-12-10, latest**: item 4, the logbook with entries (`logbook.rs` `page_drawn`, `pages_of`, `printed`:
   +27F15, `logbook_pages` +2810A, `split_lines` +16794): 13 lines a page, the dates in 10h, More..., a click turning

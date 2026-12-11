@@ -121,7 +121,10 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    `bow` (a long bow by edits, arrows at the rat, the logbook opened and closed). What was taken for a spell readied
    (`player_flags` 10h, +03966) is the boat: item 7a.
 7a. The boat (phase 7): a wilderness click on water takes one (+23710: `boatprol.img` drawn as the weapon, +03966),
-   J leaves it (+2849A), Levitate from one (+284AC). Session: `boat`, in the wilderness by a lake.
+   J leaves it (+2849A), Levitate from one (+284AC). Done: session `boat` (from `gate`'s end, two edits putting the
+   player on chunk 49's shore; the boat clicked, rowed east, left by J), matching whole. On the way: the view's floor
+   walk runs outdoors too (its pits' sides and its picks: the boat is a raised flat), and MAP2 is kept as the view
+   walked it when the window's chunks are read after it. Levitate from a boat is ported but no session reaches it.
 8. The game menu's NEW GAME (+25A47), the load screen cancelled back to the main menu (+010E2), the main menu's Exit
    (+011B1) (phase 12). Done: sessions `newgame` (to the main menu after the intro), `loadcancel` (from power-on,
    the load screen cancelled, then Drop to Dos), both matching whole.
