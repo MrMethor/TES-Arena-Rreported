@@ -1294,6 +1294,10 @@ field = "water_flat"
 at = "water_flat"
 
 [[map]]
+field = "boat_place"
+at = "boat_place"
+
+[[map]]
 field = "effect.text"
 at = "effect_text"
 

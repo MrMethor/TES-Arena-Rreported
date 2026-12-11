@@ -325,6 +325,21 @@ pub struct Walker<'a> {
     /// A step whose candidates walked into a dungeon's way out more than once: the hits after the first, each the
     /// world map again as the last closes, and where `collide` then put the player (`Rest::leaves`).
     pub leaves_after: Option<(u8, (u16, u16))>,
+    /// `water_flat` (DS:C942): the boat's flat less one, which a boat left puts back.
+    pub water_flat: u8,
+}
+
+/// `+284A4`: a boat left (`world_flags2` 4000h): the flag and `player_flags` 10h off, and the flat after
+/// `water_flat` (the boat on the water) put in the map at the player's cell (`player_cell`), wherever that is.
+pub(crate) fn boat_leave(flags: &mut Flags, player: &mut Player, map: &mut [u16], water_flat: u8) {
+    if flags.world2 & 0x4000 == 0 {
+        return;
+    }
+    flags.world2 &= !0x4000;
+    player.flags &= !0x10;
+    if let Some(c) = map.get_mut(usize::from(player.cell >> 1)) {
+        *c = 0x8000 | u16::from(water_flat.wrapping_add(1));
+    }
 }
 
 /// DS:7F35: "Pick spell target."
@@ -517,7 +532,9 @@ impl Walker<'_> {
             return;
         }
         if self.flags.world2 & 0x4000 != 0 {
-            unported("a jump from a boat (ACD.EXE+2849A)");
+            // +2849A: the boat left (+284A4), and the jump's passes.
+            boat_leave(self.flags, self.player, self.map, self.water_flat);
+            self.movement.jump = 0x0A;
             return;
         }
         // +28451: not below the ground (in a chasm, water or lava).

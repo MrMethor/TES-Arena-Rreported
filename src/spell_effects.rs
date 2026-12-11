@@ -453,9 +453,8 @@ impl Arena {
                 self.interface.stale = true;
                 self.timer_set(target, 0x1C, lasting);
                 // +284A4: a boat left.
-                if self.flags.world2 & 0x4000 != 0 {
-                    unported("Levitate from a boat (ACD.EXE+284AC)");
-                }
+                let map = self.map.as_deref_mut().unwrap_or_default();
+                crate::movement::boat_leave(&mut self.flags, &mut self.player, map, self.water_flat);
             }
             // +2D52A: Light: how long and how bright; flags & 80h, Wanderlight (+29F60).
             (0x11, _) => {

@@ -52,6 +52,10 @@ pub struct Weapon {
     /// The weapon's picture this pass drew (`+03B8E`): its kind and frame then. The scene's, unmapped.
     #[serde(default)]
     pub drawn: Option<(u8, u16)>,
+    /// The weapon's page (DS:902E) holds the boat's prow (`boatprol.img`, read by `boat_enter`) until a weapon's
+    /// picture is read into it (`weapon_kind_follow`): the port's own, unmapped.
+    #[serde(default)]
+    pub prow: bool,
 }
 
 impl Weapon {
@@ -62,6 +66,7 @@ impl Weapon {
             self.kind = self.r#type as u8;
             if self.r#type >= 0 {
                 self.frame = 0;
+                self.prow = false;
             }
         }
     }
@@ -156,7 +161,8 @@ impl Fighter<'_> {
             return;
         }
         if self.player.flags & 0x10 != 0 {
-            unported("the boat's prow drawn (ACD.EXE+03966: boatprol.img, `player_flags` 10h)");
+            // +03966: in a boat on the ground, the weapon's page (the prow) drawn whole at its own place.
+            w.drawn = Some((w.kind, 0));
             return;
         }
         if w.r#type < 0 {

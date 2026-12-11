@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 use crate::choice::ChoiceBox;
 use crate::{Arena, unported};
 
+/// DS:41B0: "Hit 'J' to exit boat."
+const BOAT_TEXT: u16 = 0x41B0;
 /// ASK ABOUT ? (DS:8523), its letters (DS:8532, "WHR") and its options (DS:8536: Exit has no letter).
 const ASK_TITLE: u16 = 0x8523;
 const ASK_LETTERS: u16 = 0x8532;
@@ -157,7 +159,7 @@ impl Arena {
         }
         let water = self.water_flat;
         if wild && self.player.record.flags2 & 0x80 == 0 && (kind == water || kind == water.wrapping_add(1)) {
-            unported("the wilderness's water clicked (ACD.EXE+23710)");
+            self.boat_enter(record);
             return;
         }
         if wild || !self.level.town_flat_kinds.contains(&kind) {
@@ -166,6 +168,24 @@ impl Arena {
         unported(
             "a town's flat of the INF's items 16 to 31 clicked (ACD.EXE+1F790: its message, stealing, +0541E, a talk)",
         );
+    }
+
+    /// `boat_enter` (+23710): a boat taken: its place kept (`boat_place`, which input_frame's end moves the view to),
+    /// its map cell cleared (MAP1, by the record's x and y), `world_flags2` 4000h and `player_flags` 10h, the weapon
+    /// none (FFh) at frame 0 with its page the boat's prow (`boatprol.img`, DS:420F, read by +07428: the
+    /// presentation's), and "Hit 'J' to exit boat." (DS:41B0) in the status line for 0Fh passes.
+    fn boat_enter(&mut self, record: &crate::Actor) {
+        self.boat_place = [record.x, record.y];
+        let at = usize::from(record.y >> 7) * 0x80 + usize::from((record.x >> 7) as u8 & 0x7F);
+        if let Some(c) = self.map.as_deref_mut().and_then(|m| m.get_mut(at)) {
+            *c = 0;
+        }
+        self.flags.world2 |= 0x4000;
+        self.player.flags |= 0x10;
+        self.weapon.kind = 0xFF;
+        self.weapon.prow = true;
+        self.status = crate::Status { text: BOAT_TEXT, timer: 0x0F };
+        self.weapon.frame = 0;
     }
 
     /// `+1F7C3` (`LAB_de83`): stealing (`player_flags` & 1, `+200B7`) not ported; else the pointer off and ASK ABOUT

@@ -1,0 +1,54 @@
+description = "from gate's end, a scenario: the player moved by the wilderness's window to the shore by a boat (chunk 49's water flat), the boat clicked and taken (+23710), rowed, and left by J (+284A4)"
+inputs = "boat.inputs"
+seconds = 668.0
+
+[from]
+session = "gate"
+tick = 85
+cycle = 5197892940
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: chunk 11's cell (35, 30), past the window's middle half east and north: the window moves to (31, 29)"
+
+[edit.value]
+x = 12736
+y = 3904
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: as player_position"
+
+[edit.value]
+x = 12736
+y = 3904
+z = 60
+
+[[edit]]
+tick = 4
+at = "player_position"
+note = "a scenario: chunk 49's cell (34, 30), on the shore two cells west of its water flat (2Eh at (36, 30)), past the window's middle half east: the window moves to (32, 29)"
+
+[edit.value]
+x = 12608
+y = 12096
+z = 60
+
+[[edit]]
+tick = 4
+at = "moved_position"
+note = "a scenario: as player_position"
+
+[edit.value]
+x = 12608
+y = 12096
+z = 60
+
+[[edit]]
+tick = 4
+at = "player_angle"
+note = "a scenario: facing east, the boat ahead"
+value = 128

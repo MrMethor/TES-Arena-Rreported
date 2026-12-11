@@ -32,6 +32,7 @@ ACD.EXE+0380B	automap_left	agent	0.9	automap's fourth button (242,41-260,55): DS
 ACD.EXE+03815	automap_centre	agent	0.9	automap's fifth button (260,41-282,56, the compass's middle): DS:126C/126E = moved_position's x and y (DS:C3D0, DS:C3D4), then automap_clamp
 ACD.EXE+03B8E	weapon_draw	agent		the weapon code's draw (+039A0, +039C3, +03AD0): kind 6 arrowhlf.cfa's frame 0 by +078A8 unless bow_cooldown, else the CIF's frame (+03C94); session bow's frames match
 ACD.EXE+03C4C	weapon_kind_follow	agent		command_keys +04937: weapon_kind follows weapon_type unless a spell is shown or player_flags & 10h; weapon_frame 0, the weapon's picture read (session sheet tick 75)
+ACD.EXE+03FE7	water_flats_swap	agent		over MAP1's 4000h words, a flat (top four bits 8) numbered DL gets DH as its low byte; +03FD6 water_flat to water_flat+1 (into the water), +03FC5 back
 ACD.EXE+04009	creature_in_cell	agent		carry if the cell of (AX, BX) is in actor_cells' enemies (REPNE SCASW over DS:196F, 8)
 ACD.EXE+04632	dungeon_loaded	agent	0.7	DS:CD2A's task (world_setup's): world_flags | 1 for a race 6 or class C9h, DS:42B9 0, the music outdoors (+231F9) or the palette, minute_start the clock's count
 ACD.EXE+0468B	level_entered	agent		DS:CD42's first task, called after a load: the doors' records (DS:CD9E) | 4, a town's (+050B9), the interface drawn again if DS:0D39 changed (+04DD6), the location's own
@@ -200,6 +201,7 @@ ACD.EXE+2810A	logbook_pages	agent	0.85	logbook_show's pages' loop with a log: LO
 ACD.EXE+28206	logbook_page_kept	agent	0.8	the buffer ([A900h]'s FA00h bytes) written to log.$$$ (DS:78E7, +26814, +09DD2) at each of logbook_pages' pages
 ACD.EXE+28230	logbook_page_back	agent	0.8	log.$$$ read back into the buffer ([A900h], FA00h bytes) and the buffer copied (+09466) as logbook_pages turns a page, or Print's write fails
 ACD.EXE+28262	input_frame	agent		move_player calls it through the far pointer at +47DB4 (293E:0002): spell targeting, jumping, key_movement, the mouse zones, the movers
+ACD.EXE+284A4	boat_leave	agent		clears world_flags2 4000h and player_flags 10h when 4000h is set, and puts flat water_flat+1 (8000h | it) in MAP1 at player_cell; called by J from a boat (+2849A) and by Levitate (+2D524)
 ACD.EXE+286D3	key_movement	agent		arrow keys (key_down 72, 80, 75, 77; Ctrl 29 strafes) run the mouse movers with mouse_x/mouse_y set to a zone's edge
 ACD.EXE+287BA	move_forward	agent		speed from mouse_y's place in the forward zone (move_zones), along player_angle
 ACD.EXE+28900	turn_left	agent		player_angle -= (zone offset << 8 / width) * turn_speed >> 8 (move_zones +0x28..+0x2C)

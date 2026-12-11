@@ -520,6 +520,10 @@ struct Arena {
     /// `water_flat` (DS:C942): the flat whose cells become the next one in the water and back out of it; FFh none.
     #[serde(default)]
     water_flat: u8,
+    /// `boat_place` (DS:43CA): a boat taken's x and y (`boat_enter`, +23710), where input_frame's end puts the view
+    /// (+28415); x 0, none.
+    #[serde(default)]
+    boat_place: [u16; 2],
     /// The sounds a spell's harm makes as it runs (a kill's): the port's own, unmapped.
     #[serde(default)]
     harm_played: Vec<(u8, u16)>,
@@ -2407,6 +2411,7 @@ impl Arena {
             paused,
             stepped: None,
             leaves_after: None,
+            water_flat: self.water_flat,
         }
     }
 
@@ -2518,6 +2523,13 @@ impl Arena {
         // +28412, input_frame's end: what the place spells' counter shows.
         let mode = |at: usize| self.view.click_modes.get(at).copied().unwrap_or(0);
         self.place_clicks = [mode(0), mode(1)];
+        // +28415: a boat taken: the view at its place, at the water's height (FFECh), the place cleared.
+        if self.boat_place[0] != 0 {
+            self.moved.x = self.boat_place[0];
+            self.moved.z = -0x14;
+            self.moved.y = self.boat_place[1];
+            self.boat_place[0] = 0;
+        }
         // +29D9F: a spell thrown works the weapon's type out again.
         if std::mem::take(&mut self.missiles.weapon_again) {
             self.weapon_type();
@@ -3935,6 +3947,8 @@ struct Scene<'a> {
     menu_pointer: Option<(u16, u16)>,
     /// The weapon's picture the pass drew: its kind and frame.
     weapon: Option<(u8, u16)>,
+    /// The weapon's page holds the boat's prow.
+    prow: bool,
     /// A spell's hands this pass drew: its file and frame.
     hand: Option<(String, u8)>,
     /// `moving_lights`, as the view's lights.
@@ -4035,6 +4049,9 @@ impl Arena {
         self.status = Status { text: STATUS_FORMATTED, timer };
     }
 }
+
+/// The boat's prow (DS:420F), which `boat_enter` reads into the weapon's page.
+const PROW: &str = "boatprol.img";
 
 /// The creatures' pictures' names (DS:2DFE: an empty one, then by race), which `+1A452` picks.
 const CREATURE_NAMES: u32 = 0x3E7FE;
@@ -4383,6 +4400,7 @@ impl rrc_runtime::present::Shows for Arena {
             bar_at: self.mouse.bar_at,
             menu_pointer: self.menu_pointer,
             weapon: self.weapon.drawn,
+            prow: self.weapon.prow,
             hand: self
                 .weapon
                 .hand_drawn
@@ -4425,18 +4443,26 @@ impl Arena {
     /// `+03F7E` (command_keys): into the water or out of it, by `world_flags2` & 10h (the floor's, swimming) against
     /// `water_flags`. In: `water_flat`'s flats swapped for the next (`+03FD6`), the flags kept, and unless
     /// `player_flags` & 4 the splash (sound 17h at the player's cell, +03FBF). Out: `player_flags` & ~4, the swap back
-    /// (`+03FC5`), the flags kept.
+    /// (`+03FC5`), the flags kept. A swap (`+03FE7`, none with `water_flat` FFh): each of MAP1's 4000h words that is
+    /// a flat (its top four bits 8) numbered the one has its low byte made the other.
     fn water_step(&mut self, tick: &Tick) {
-        let swap = |flat: u8| {
-            if flat != 0xFF {
-                unported("water_flat's flats swapped in the map (ACD.EXE+03FE7)");
+        let water = self.water_flat;
+        let map = &mut self.map;
+        let mut swap = |from: u8, to: u8| {
+            if water == 0xFF {
+                return;
+            }
+            for w in map.as_deref_mut().unwrap_or_default().iter_mut().take(0x4000) {
+                if *w >> 12 == 8 && *w as u8 == from {
+                    *w = (*w & 0xFF00) | u16::from(to);
+                }
             }
         };
         if self.flags.world2 & 0x10 == 0 {
             // +03F86: out of the water, every pass.
             self.player.flags &= !4;
             if self.water_flags & 0x10 != 0 {
-                swap(self.water_flat);
+                swap(water.wrapping_add(1), water);
                 self.water_flags = self.flags.world2;
             }
             return;
@@ -4444,7 +4470,7 @@ impl Arena {
         if self.water_flags & 0x10 != 0 {
             return;
         }
-        swap(self.water_flat);
+        swap(water, water.wrapping_add(1));
         self.water_flags = self.flags.world2;
         if self.player.flags & 4 == 0 {
             self.play_sound(0x17, self.player.cell, tick);
@@ -5022,7 +5048,20 @@ impl Screen {
             });
             interface::spell_hand(&mut self.buffer, picture, *frame);
         }
-        if let Some((kind, frame)) = scene.weapon
+        if let Some((0xFF, frame)) = scene.weapon
+            && scene.prow
+        {
+            // The page holds the boat's prow: its own place whole (+03966), or at the weapon's frame (+03C11).
+            if frame != 0 {
+                unported("a boat's prow at a weapon frame past its first (ACD.EXE+03C94)");
+                return;
+            }
+            let img = self
+                .pictures
+                .entry(PROW.to_string())
+                .or_insert_with(|| texts::game_file(PROW).unwrap_or_else(|e| panic!("the boat's prow: {e}")));
+            interface::prow(&mut self.buffer, img);
+        } else if let Some((kind, frame)) = scene.weapon
             && let Some(name) = interface::weapon_file(kind, frame)
         {
             let cif = self.pictures.entry(name.clone()).or_insert_with(|| {

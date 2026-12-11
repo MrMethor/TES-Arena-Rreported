@@ -1018,6 +1018,12 @@ pub fn fill(buffer: &mut [u8], x: u16, y: u16, width: u16, height: u16, colour: 
     }
 }
 
+/// The weapon's page as a boat's prow (`boatprol.img`, `+0582C`): the IMG whole at its header's place, its colour 0
+/// left out.
+pub fn prow(buffer: &mut [u8], img: &[u8]) {
+    blit_opaque(buffer, img);
+}
+
 /// `+0582C`'s IMG at its header's place: with its flags' 800h its colour 0 left out (`+05B08`), else opaque
 /// (`+059D8`, clipped to the whole screen).
 fn blit_opaque(buffer: &mut [u8], img: &[u8]) {
