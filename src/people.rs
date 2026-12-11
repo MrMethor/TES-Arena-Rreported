@@ -108,21 +108,40 @@ impl Waking<'_> {
         c.level = seed[6];
         let female = seed[7] != 0;
         self.random.seed = c.seed;
-        // +14F3F, +15169: the portrait's draws (the presentation's numbers, unmapped).
-        self.portrait_roll(if c.race == 7 { 0x1F } else { 0x20 });
+        // +14E76: the record cleared, then the seed's first 8 bytes (the race's bit 7 cleared): its +7 the gender,
+        // carried with what the port doesn't model of the record, which a save holds.
+        let at = slot * RECORD;
+        if let Some(bytes) = self.carried.get_mut(at..at + RECORD) {
+            bytes.fill(0);
+            bytes[..8].copy_from_slice(&seed[..8]);
+            bytes[4] &= 0x7F;
+        }
+        // +14F3F, +15169: the portrait's draws (the presentation's numbers, unmapped but for a save): +8 the race ×
+        // 20h and the first, +6Bh the second.
+        let portrait = self.portrait_roll(if c.race == 7 { 0x1F } else { 0x20 });
         let base = u16::from(c.race).wrapping_mul(10);
-        loop {
+        let face = loop {
             let r = self.random.below(10);
             let v = r.wrapping_add(base) as u8;
             if !party.iter().any(|&p| p != 0xFF && p == v) {
-                break;
+                break r;
             }
+        };
+        match portrait {
+            Some(p) => {
+                if let Some(b) = self.carried.get_mut(at + 8) {
+                    *b = u16::from(c.race).wrapping_mul(0x20).wrapping_add(p) as u8;
+                }
+            }
+            None => unported("a person's portrait (its record's +8, which a save holds) from a pool through the map"),
+        }
+        if let Some(b) = self.carried.get_mut(at + 0x6B) {
+            *b = face as u8;
         }
         self.random.seed = c.seed;
         let name = crate::codes::generated_name(c.race, female, c.seed);
         c.damage_low = name.first().copied().unwrap_or(0);
         c.damage_high = name.get(1).copied().unwrap_or(0);
-        let at = slot * RECORD;
         if let Some(bytes) = self.carried.get_mut(at + 9..at + 0x28) {
             bytes.fill(0);
             for (b, &n) in bytes.iter_mut().zip(name.iter()) {
@@ -209,7 +228,7 @@ impl Waking<'_> {
                 unported("a guard past the creatures' records (ACD.EXE+14D3A)");
             }
         }
-        let names = self.people_described(gender);
+        let names = self.people_described(0, gender);
         self.people_woken(names);
         self.people_placed(count);
     }
@@ -221,10 +240,9 @@ impl Waking<'_> {
     /// generator's draw): with a pool's segment (DS:91F0) its offset (DS:91EE) 2 more and its count (DS:91F2) one
     /// less (at 0 refilled through that pointer, wherever it points: not ported), the word read from it the
     /// portrait's (unmapped); without, the seed there (DS:91F6) advanced.
-    fn portrait_roll(&mut self, n: u16) {
+    fn portrait_roll(&mut self, n: u16) -> Option<u16> {
         if !rrc_runtime::keeps("person_portrait_roll_in_map") {
-            let _ = self.random.below(n);
-            return;
+            return Some(self.random.below(n));
         }
         // The map's block is DOS's (`level.map_segment`: load_level's +0E8A1, +0A734 as it is read back).
         let map_segment = u32::from(self.level.map_segment);
@@ -233,7 +251,7 @@ impl Waking<'_> {
             unported(
                 "a person's portrait's draw past the level's map (ACD.EXE+14F49: DS:91EE in the creatures' segment)",
             );
-            return;
+            return None;
         };
         if self.map[i + 1] != 0 {
             self.map[i] = self.map[i].wrapping_add(2);
@@ -243,15 +261,18 @@ impl Waking<'_> {
                 self.map[i] = 0;
                 self.map[i + 2] = self.map[i + 3];
             }
+            None
         } else {
             let seed = u32::from(self.map[i + 4]) | u32::from(self.map[i + 5]) << 16;
             let seed = seed.wrapping_mul(0x006D_002D);
             self.map[i + 4] = seed as u16;
             self.map[i + 5] = (seed >> 16) as u16;
+            Some((seed >> 16) as u16 % n.max(1))
         }
     }
 
-    /// `+26C83` on the first record (`gender` its +7, which the port's records don't keep): its armour's class
+    /// `+26C83` on record `record` (`+25E10`'s: an encounter's the first; `gender` its +7, which the port's records
+    /// don't keep): none with its +9 zero (a person's name's first letter: no names, nor flags); its armour's class
     /// (`armour_class`); `+26D73`, flags 800h for a worn shield, which `+18DE4`'s search (a worn piece of class 7 to
     /// 10, category 0, among the items present) leaves SI past the items' start: the flag is cleared at +6Eh + 40Dh
     /// (the next record's +5Dh, its stamina) and, with a shield found and the class below 4, set at its item + 40Dh
@@ -260,8 +281,12 @@ impl Waking<'_> {
     /// below 7 (`+18C56`; 3 counted as 2 and 4 as 5) among DS:6997's three, else cleared. Then the names of the
     /// people's pictures, as DS:1044 holds them for `+01AF9` (the presentation's): the walk, the attack, the weapon
     /// (not for 0Ch) and the shield (with one), each `0@` and its file (`@` the side's, `+01A5C`).
-    pub(crate) fn people_described(&mut self, gender: u8) -> Vec<String> {
-        let Some(first) = self.creatures.first() else { return Vec::new() };
+    pub(crate) fn people_described(&mut self, record: usize, gender: u8) -> Vec<String> {
+        let Some(first) = self.creatures.get(record) else { return Vec::new() };
+        // +26C9F: the record's +9.
+        if first.damage_low == 0 {
+            return Vec::new();
+        }
         let Some(class) = armour_class(first, self.taunted) else { return Vec::new() };
         let present = first.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
         let shield = (7u16..=10).find_map(|class| {
@@ -272,7 +297,10 @@ impl Waking<'_> {
         let shield = shield.filter(|_| class < 4);
         let wt = crate::items::weapon_type_of(&first.items);
         let keeps = rrc_runtime::keeps("people_shield_flag_past_record");
-        if keeps && let Some(next) = self.creatures.get_mut(1) {
+        if keeps && record + 1 >= self.creatures.len() {
+            unported("a person's shield flag past the last record (ACD.EXE+26D73 on record 7)");
+        }
+        if keeps && let Some(next) = self.creatures.get_mut(record + 1) {
             next.stamina &= !0x0800;
             match shield {
                 Some(0) => next.stamina |= 0x0800,
@@ -284,7 +312,7 @@ impl Waking<'_> {
                 None => {}
             }
         }
-        let Some(first) = self.creatures.first_mut() else { return Vec::new() };
+        let Some(first) = self.creatures.get_mut(record) else { return Vec::new() };
         if !keeps {
             first.flags &= !0x0800;
             if shield.is_some() {

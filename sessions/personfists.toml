@@ -1,0 +1,21 @@
+description = "from stealseen's end, a scenario: the guard's weapon not worn and its to-hit raised: its blows land with the fists (+2AF66, DS the creatures' segment: gauntlets looked for at DS:212h)"
+inputs = "personfists.inputs"
+seconds = 700.0
+
+[from]
+session = "stealseen"
+tick = 80
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A428"
+type = "u8"
+note = "a scenario: the guard's weapon (record 0's item 4, flags C4h) not worn"
+value = 68
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6A3A9"
+type = "i16"
+note = "a scenario: the guard's to-hit 512, so its blows land"
+value = 512

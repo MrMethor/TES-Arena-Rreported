@@ -256,7 +256,7 @@ impl Waking<'_> {
             if self.counts.enemies_in_use == 0 {
                 // +1A473: the people's names and flags (`+26C83`), the first's 400h and 800h on all eight records
                 // (`+1A4AF`); `+25CA0` with AL 1, their pictures.
-                let names = self.people_described(gender);
+                let names = self.people_described(0, gender);
                 let flags = self.creatures.first().map_or(0, |c| c.flags & 0x0C00);
                 for c in self.creatures.iter_mut().take(8) {
                     c.flags |= flags;

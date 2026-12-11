@@ -712,7 +712,7 @@ impl Arena {
         let kept = self.saved.below.len().min(0x120);
         self.spells.timers[..kept].copy_from_slice(&self.saved.below[..kept]);
         // +263C9: the level's creatures' class.
-        self.creature_class();
+        self.creature_class(tick);
         // +263CE: the status records' segments set again.
         self.status_records_loaded();
         // +263DD: the province's record read (`+14754`: DS:1429, DS:191E), which the port reads from CITYDATA where

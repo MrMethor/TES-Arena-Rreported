@@ -1,0 +1,5 @@
+# From stealseen's end (tick 80: the village's equipment store, the crime's one guard facing the player and
+# attacking), a scenario: the guard's weapon (record 0's item 4) not worn and its to-hit 512. Its blows land
+# (+2AF9B) with no weapon (+18E50: none): +2AF66 with DS the creatures' segment looks for worn gauntlets at DS:212h,
+# the player's items' place, in record 0's bytes from item 22's +2, and finds none though the guard wears its
+# gauntlets (item 1): the fists' pair (quirk person_gauntlets_misread). No input: the guard attacks for 20 seconds.

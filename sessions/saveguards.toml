@@ -1,0 +1,7 @@
+description = "from store's tick 16, stealcall's theft and its guards, then a save into the third slot as guards and that save loaded: the guards' records in the save, a people's level read back (+19FBE: +26C83, +1A4AF, +25CA0 with AL 1)"
+inputs = "saveguards.inputs"
+seconds = 692.0
+
+[from]
+session = "store"
+tick = 16

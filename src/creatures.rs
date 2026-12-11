@@ -830,9 +830,19 @@ impl Creatures<'_> {
         let r = &self.creatures[c];
         let (low, high) = match weapon {
             Some(w) => (u16::from(r.items[w].low), u16::from(r.items[w].high)),
+            // +2AF66 with DS the creatures' segment: the fists (DS:8270's second pair) or worn gauntlets' (their hand's
+            // pair), looked for at DS:212h, the player's items' place (quirk `person_gauntlets_misread`; fixed, the
+            // person's own).
             None => {
-                unported("a person's blow without a weapon (ACD.EXE+2AF66: the fists or gauntlets)");
-                (1, 2)
+                let gauntlets = if rrc_runtime::keeps("person_gauntlets_misread") {
+                    let carried = self.saved.enemies.get(..usize::from(RECORD)).unwrap_or(&[]);
+                    misread_gauntlets(&self.creatures[0], carried)
+                } else {
+                    own_gauntlets(r)
+                };
+                let pair = u32::from(gauntlets.unwrap_or(1));
+                let range = rrc_runtime::original::program().bytes(DS + 0x8270 + 2 * pair, 2);
+                (u16::from(range[0]), u16::from(range[1]))
             }
         };
         let roll = self.random.range(low, high);
@@ -858,8 +868,15 @@ impl Creatures<'_> {
             // and the seven races at DS:8298 too.
             unported("a person's class 0Eh blow (ACD.EXE+2AF35, DS the creatures' segment)");
         }
-        if let Some(w) = weapon {
-            self.creature_item_worn(c, w, damage);
+        match weapon {
+            Some(w) => self.creature_item_worn(c, w, damage),
+            // +2AF13: without a weapon, with the player's flags 20h (a blow at a door or a flat, which a person's blow
+            // never meets), the player's hit points one less at a percentage of 20 or more.
+            None => {
+                if self.player.flags & 0x20 != 0 && self.random.percent() >= 20 {
+                    self.player.record.hp = self.player.record.hp.wrapping_sub(1);
+                }
+            }
         }
         damage
     }
@@ -1330,6 +1347,79 @@ pub fn cell_key(x: u16, y: u16) -> u16 {
 }
 
 /// A path the port doesn't have yet: the comparison shows where it matters.
+/// A creature record's byte at `at` as memory holds it: a mapped field's (types.toml's `creature`), else what is carried
+/// of the record (`carried`, its 1054 bytes).
+fn record_byte(c: &Creature, carried: &[u8], at: usize) -> u8 {
+    let le16 = |v: u16, i: usize| v.to_le_bytes()[i];
+    match at {
+        0..=3 => c.seed.to_le_bytes()[at],
+        4 => c.race,
+        5 => c.class,
+        6 => c.level,
+        9 => c.damage_low,
+        10 => c.damage_high,
+        41..=48 => c.attributes[at - 41],
+        49..=56 => c.base_attributes[at - 49],
+        57..=58 => le16(c.damage_bonus as u16, at - 57),
+        59..=60 => le16(c.carry_most, at - 59),
+        67..=68 => le16(c.magic_defence as u16, at - 67),
+        71..=72 => le16(c.defence as u16, at - 71),
+        73..=74 => le16(c.to_hit as u16, at - 73),
+        75..=76 => le16(c.armour_agility as u16, at - 75),
+        79..=80 => le16(c.health_shown as u16, at - 79),
+        83..=84 => le16(c.health_bonus as u16, at - 83),
+        85..=86 => le16(c.charisma as u16, at - 85),
+        87..=88 => le16(c.fight_bonus as u16, at - 87),
+        89..=90 => le16(c.hp, at - 89),
+        91..=92 => le16(c.max_hp, at - 91),
+        93..=94 => le16(c.stamina, at - 93),
+        98 => c.resistance,
+        102..=103 => le16(c.magic, at - 102),
+        104..=105 => le16(c.max_magic, at - 104),
+        110..=869 => c.items.get((at - 110) / 19).map_or(0, |i| i.to_record()[(at - 110) % 19]),
+        870 => c.spells,
+        871..=1030 => c.spell_list.0.get(at - 871).copied().unwrap_or(0),
+        1031..=1032 => le16(c.gold, at - 1031),
+        1033..=1036 => c.experience.to_le_bytes()[at - 1033],
+        1037..=1038 => le16(c.flags, at - 1037),
+        1049 => c.encumbrance,
+        1050..=1051 => le16(c.flags2, at - 1050),
+        1052..=1053 => le16(c.shield, at - 1052),
+        _ => carried.get(at).copied().unwrap_or(0),
+    }
+}
+
+/// `+18D89` (category 1, flags' class 0: gauntlets) as `+2AF66` runs it for a person, DS the creatures' segment: as
+/// many as are present from SI FFFFh (`+18DAE`: record 0's bytes at 0Dh + 13h·k, k below 40, with 40h), from DS:212h,
+/// the player's items' place in the data segment (record 0's item 22's +2 on, 13h bytes each: an item's +0 there its
+/// count's high byte, its +0Eh the item's +10h), the first present of that kind and class, worn: its hand.
+fn misread_gauntlets(first: &Creature, carried: &[u8]) -> Option<u8> {
+    let byte = |at: usize| record_byte(first, carried, at);
+    let count = (0..40).filter(|k| byte(0x0D + 0x13 * k) & 0x40 != 0).count();
+    (0..count).find_map(|j| {
+        let at = 0x212 + 0x13 * j;
+        let (kind, flags) = (byte(at), byte(at + 0x0E));
+        let gauntlets = flags & 0x40 != 0
+            && crate::items::item_class(kind) == Some(1)
+            && (flags & 0x0C) >> 2 == 0
+            && flags & 0x80 != 0;
+        gauntlets.then_some((flags & 0x30) >> 4)
+    })
+}
+
+/// A person's own worn gauntlets (`+18D89` on its record): among its items present, the first of category 1 and
+/// flags' class 0 that is worn: its hand.
+fn own_gauntlets(c: &Creature) -> Option<u8> {
+    let present = c.items.iter().take(40).filter(|i| i.flags & 0x40 != 0).count();
+    c.items.iter().take(present).find_map(|i| {
+        let gauntlets = i.flags & 0x40 != 0
+            && crate::items::item_class(i.kind) == Some(1)
+            && (i.flags & 0x0C) >> 2 == 0
+            && i.flags & 0x80 != 0;
+        gauntlets.then_some(crate::items::hand(i))
+    })
+}
+
 fn unported(what: &str) {
     rrc_runtime::note(what);
 }

@@ -4,7 +4,7 @@
 //! moved to its cell's middle if they stand in a door or wall (`+02631`). And the level's creatures' class
 //! (`+19FBE`), which a load sets up again.
 
-use crate::{Arena, unported};
+use crate::Arena;
 
 /// The doors' sounds as a dungeon starts (`+229FF`..`+22A36`): as one shuts, goes its way out of reach, and opens,
 /// by the door's kind.
@@ -113,9 +113,10 @@ impl Arena {
     /// actor not gone (`+25E10`; the first record with none), a monsters' level (its flags 1000h) marks the eight
     /// enemies' actors as monsters' (flags 8000h; its kind's name copied into the text buffer, DS:0FFF 1, its
     /// pictures read from page 34h and its sound loaded: the presentation's, which picks them by the kind's name); a
-    /// people's (`+26C83`, `+1A4AF`, `+01AF9`: not ported) clears it; `active_enemies` 1 if one of the 8 enemies'
-    /// actors isn't gone, else 0.
-    pub(crate) fn creature_class(&mut self) {
+    /// people's (`+1A473`) names that record's people (`+26C83`, its +7 the gender, as the save carried it), puts its
+    /// flags' 400h and 800h on all eight records (`+1A4AF`) and clears the actors' 8000h (`+25CA0` with AL 1, the
+    /// pictures by the names, `+01AF9`); `active_enemies` 1 if one of the 8 enemies' actors isn't gone, else 0.
+    pub(crate) fn creature_class(&mut self, tick: &rrc_runtime::Tick) {
         let Some(first) = self.creatures.as_ref().and_then(|c| c.first()) else {
             return;
         };
@@ -148,20 +149,21 @@ impl Arena {
             .as_ref()
             .and_then(|c| c.get(named))
             .is_some_and(|r| r.flags & 0x1000 != 0);
-        if !monsters {
-            unported(
-                "a people's level: their names, the records' flags and the actors (ACD.EXE+26C83, +1A4AF, +25CBB)",
-            );
-        }
         if monsters {
             self.level.creature_kind = self.creatures.as_ref().and_then(|c| c.get(named)).map(|r| r.race);
-        }
-        for actor in self.actors.iter_mut().skip(enemies).take(8) {
-            if monsters {
+            for actor in self.actors.iter_mut().skip(enemies).take(8) {
                 actor.flags |= 0x8000;
-            } else {
-                actor.flags &= 0x7FFF;
             }
+        } else {
+            let gender = self.saved.enemies.get(named * crate::creatures::RECORD as usize + 7).copied().unwrap_or(0);
+            self.waking(tick, |w| {
+                let names = w.people_described(named, gender);
+                let flags = w.creatures.get(named).map_or(0, |c| c.flags & 0x0C00);
+                for c in w.creatures.iter_mut().take(8) {
+                    c.flags |= flags;
+                }
+                w.people_woken(names);
+            });
         }
         let enemies = self.actors.get(enemies..).unwrap_or(&[]);
         self.counts.enemies = u16::from(enemies.iter().take(8).any(|a| a.flags & 0x4000 == 0));

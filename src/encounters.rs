@@ -87,7 +87,7 @@ impl Arena {
     }
 
     /// `f` on the creatures' waking (`wake.rs`), and the blend of colours it asked for drawn after.
-    fn waking<R>(&mut self, tick: &rrc_runtime::Tick, f: impl FnOnce(&mut Waking) -> R) -> R {
+    pub(crate) fn waking<R>(&mut self, tick: &rrc_runtime::Tick, f: impl FnOnce(&mut Waking) -> R) -> R {
         let view = (self.moved.x, self.moved.y);
         let mut blend = None;
         let party = crate::people::party(&self.saved);

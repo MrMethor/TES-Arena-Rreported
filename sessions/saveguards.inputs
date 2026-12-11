@@ -1,0 +1,20 @@
+# From store's tick 16 (the village's equipment store), stealcall's input: the keeper clicked, T (missed), the
+# message clicked away, caught: the crime and its call, +14D00's guard made and placed (+14E5D: its record cleared,
+# the seed's first 8 bytes, the portrait's draws at +8 and +6Bh). Then, as savetown does: the game menu (Esc held),
+# SAVE GAME, the third slot, "guards" and Enter: the guard's record in SAVEENGN; then the game menu again, LOAD
+# GAME, the third slot: the save read back with a person in the enemies' records, so +19FBE's people's branch
+# (+1A452: +26C83 on the first enemy actor's record not gone, its +7 the gender, +1A4AF, +25CA0 with AL 1). Roadmap
+# item 10.
+658000:{click 320 70}
+660000:{keydown t}
+660300:{keyup t}
+663000:{click 320 100}
+671000:{keydown esc}
+671300:{keyup esc}
+674000:{click 320 132}
+676000:{click 320 34}
+678000:guards{enter}
+682000:{keydown esc}
+682300:{keyup esc}
+684000:{click 192 132}
+686000:{click 320 34}
