@@ -15327,3 +15327,4 @@
 {"t":1796987976,"cmd":"trace","args":["cell"],"ok":true}
 {"t":1796987983,"cmd":"show","args":["ACD.EXE+1442B","--asm"],"ok":true}
 {"t":1796987991,"cmd":"show","args":["ACD.EXE+0A0AE","--asm"],"ok":true}
+{"t":1796991611,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at de75fee started 1796987903"}
