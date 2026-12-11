@@ -15328,3 +15328,11 @@
 {"t":1796987983,"cmd":"show","args":["ACD.EXE+1442B","--asm"],"ok":true}
 {"t":1796987991,"cmd":"show","args":["ACD.EXE+0A0AE","--asm"],"ok":true}
 {"t":1796991611,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at de75fee started 1796987903"}
+{"t":1796991715,"cmd":"record","args":["rename"],"ok":true}
+{"t":1796991736,"cmd":"compare","args":["rename"],"ok":true,"session":"rename","end":"match"}
+{"t":1796991742,"cmd":"peek","args":["rename","--tick","57","ACD.EXE+3BBAD","--len","24"],"ok":true}
+{"t":1796991742,"cmd":"trace","args":["rename"],"ok":true}
+{"t":1796991879,"cmd":"suspects","args":["rename"],"ok":true}
+{"t":1796991888,"cmd":"name","args":["ACD.EXE+12E68","attributes_name","the attributes' button 10: its place filled in FBh, the text editor (+09EE5) on the record's name, 14h at most; ended, the page drawn again (session rename)"],"ok":false}
+{"t":1796991891,"cmd":"name","args":["ACD.EXE+12E68","attributes_name","--evidence","the attributes' button 10: its place filled in FBh, the text editor (+09EE5) on the record's name, 14h at most; ended, the page drawn again (session rename)"],"ok":true}
+{"t":1796991973,"cmd":"compare","args":["questions"],"ok":true,"session":"questions","end":"match"}

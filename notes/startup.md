@@ -73,6 +73,13 @@ the face (`button_wait`); 95 on, the world (`play`). A sync point added to a loo
   DS:102C, the sample stopped), and the yes/no box of 3276:3651 with the class's name: Yes takes it (+13F9B, as the
   list's does), No the classes' list. The variables (DS:1294 to 129E, DS:40C3 to 40D4) aren't mapped: the port's
   own (`creation::Asking`), and the attributes' screen sets what it reads of DS:1294 to 129E.
+- The name edited again on the attributes' screen (its button 10, +12E68; session `rename`, 2026-12-11): the
+  pointer off, (0Bh, 7) 96h by 9 filled in FBh (DS:9288 put back), the text editor (+09EE5) on the record's name
+  (DS:01AD) at (0Bh, 7), A0h by 0Ch, from its start (CX 0), in the page's font and colour (DS:102C's, FEh); 14h
+  characters at most where the creation's editor takes 12h (the original's two limits, the record's name having
+  room for 20h: a longer name changes nothing seen to go wrong, so no bug registered). Ended: the pointer off, the
+  page put back (+12DDD), its texts (+12721), the bonus points (+12C26), the arrows (+12C94), the buffer copied;
+  then the screen's next round.
 - The provinces' map scrolled in (+14102, +17498; 2026-11-28): DS:902E's page (the map's EMS page DS:1030) cleared,
   `tamriel.mnu` and `noexit.img` drawn into it, the palette set (+056C8 with 84h); then 214 steps from y -15 with no
   wait: `top.dfa`'s frame (the step & 15) drawn at y into the buffer, the page's next row under it from y 1, the

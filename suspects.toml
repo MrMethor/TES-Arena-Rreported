@@ -1023,6 +1023,10 @@ session = "questwhole"
 run = "ea4c2deecf9a542b6b1a8aafd6dab036bef2e3f584f2b1363049b959fab246e9"
 
 [[ran]]
+session = "rename"
+run = "1826f01e8828e3ad197c48d5c9bd780c784099fd1f59d0497d9be48bf7b283b2"
+
+[[ran]]
 session = "repair"
 run = "66dc2dd1710e3ead15c659dced5de866953d8ebb3766bff3e4d4ce06516cbda1"
 
@@ -1790,6 +1794,7 @@ sessions = [
     "death",
     "deathspell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -1974,6 +1979,7 @@ sessions = [
     "death",
     "deathspell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2455,6 +2461,7 @@ sessions = [
     "sheetnoroom",
     "logpages",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2497,6 +2504,7 @@ sessions = [
     "deathpoison",
     "deathspell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -2539,6 +2547,7 @@ sessions = [
     "deathpoison",
     "deathspell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -2581,6 +2590,7 @@ sessions = [
     "deathpoison",
     "deathspell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -2623,6 +2633,7 @@ sessions = [
     "deathpoison",
     "deathspell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -3112,6 +3123,7 @@ sessions = [
     "sheetbelow",
     "sheetlost",
     "sheetnoroom",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3249,6 +3261,7 @@ sessions = [
     "sheetbelow",
     "sheetlost",
     "sheetnoroom",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3384,6 +3397,7 @@ sessions = [
     "sheetbelow",
     "sheetlost",
     "sheetnoroom",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3618,6 +3632,7 @@ sessions = [
     "deathpoison",
     "sheetmagic",
     "logpages",
+    "rename",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -3631,6 +3646,7 @@ sessions = [
     "live-20261119-0020",
     "live-20261119-1236",
     "cell",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -10865,6 +10881,7 @@ sessions = [
     "sheetlost",
     "sheetnoroom",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -10884,6 +10901,7 @@ sessions = [
     "cell",
     "status",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -10921,6 +10939,7 @@ sessions = [
     "sheetequip",
     "sheetdesc",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -10934,6 +10953,7 @@ sessions = [
     "live-20261119-0020",
     "live-20261119-1236",
     "cell",
+    "rename",
 ]
 verdict = "not a bug: +094F2 copies the off-screen buffer to the screen and 12 bytes of the creation screen's were never drawn; they read 0 here and in the port's buffer, and cell's frames match there"
 provenance = "agent"
@@ -11424,6 +11444,7 @@ sessions = [
     "sheetbelow",
     "sheetlost",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -11590,6 +11611,7 @@ sessions = [
     "sheetnoroom",
     "logpages",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11756,6 +11778,7 @@ sessions = [
     "sheetnoroom",
     "logpages",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11922,6 +11945,7 @@ sessions = [
     "sheetnoroom",
     "logpages",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11964,6 +11988,7 @@ sessions = [
     "deathpoison",
     "deathspell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -12501,6 +12526,7 @@ sessions = [
     "sheetnoroom",
     "logpages",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -12594,6 +12620,7 @@ sessions = [
     "sheetpotion",
     "sheetbelow",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -12870,6 +12897,7 @@ sessions = [
     "sheetlost",
     "sheetnoroom",
     "logpages",
+    "rename",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -17448,6 +17476,7 @@ sessions = [
     "live-20261119-1236",
     "cell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -17462,6 +17491,7 @@ sessions = [
     "live-20261119-1236",
     "cell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -17475,6 +17505,7 @@ sessions = [
     "live-20261119-0020",
     "live-20261119-1236",
     "cell",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -17583,6 +17614,7 @@ sessions = [
     "live-20261119-1236",
     "cell",
     "sheetpotion",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -17597,6 +17629,7 @@ sessions = [
     "live-20261119-1236",
     "cell",
     "sheetpotion",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -18015,6 +18048,7 @@ sessions = [
     "live-20261119-1236",
     "cell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -18029,6 +18063,7 @@ sessions = [
     "live-20261119-1236",
     "cell",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -19165,6 +19200,7 @@ sessions = [
     "nodigital",
     "hagglesave",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -19753,6 +19789,7 @@ sessions = [
     "palacenight",
     "palaceoldending",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -19788,6 +19825,7 @@ sessions = [
     "mainload",
     "nodigital",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent"
@@ -19815,6 +19853,7 @@ sessions = [
     "nodigital",
     "nodigital",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent"
@@ -19831,6 +19870,7 @@ sessions = [
     "nodigital",
     "nodigital",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent"
@@ -19892,6 +19932,7 @@ sessions = [
     "mainload",
     "nodigital",
     "questions",
+    "rename",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent"
