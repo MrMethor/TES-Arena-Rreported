@@ -280,10 +280,28 @@
             "type": "u16"
           },
           {
+            "offset": 61,
+            "size": 2,
+            "name": "magic_derived",
+            "type": "u16"
+          },
+          {
+            "offset": 63,
+            "size": 2,
+            "name": "intelligence_bonus",
+            "type": "i16"
+          },
+          {
             "offset": 67,
             "size": 2,
             "name": "magic_defence",
             "type": "i16"
+          },
+          {
+            "offset": 69,
+            "size": 2,
+            "name": "willpower_half",
+            "type": "u16"
           },
           {
             "offset": 71,
@@ -304,10 +322,22 @@
             "type": "i16"
           },
           {
+            "offset": 77,
+            "size": 2,
+            "name": "speed_factor",
+            "type": "i16"
+          },
+          {
             "offset": 79,
             "size": 2,
             "name": "health_shown",
             "type": "i16"
+          },
+          {
+            "offset": 81,
+            "size": 2,
+            "name": "endurance_double",
+            "type": "u16"
           },
           {
             "offset": 83,
@@ -346,9 +376,21 @@
             "type": "u16"
           },
           {
+            "offset": 95,
+            "size": 1,
+            "name": "willpower_endurance",
+            "type": "u8"
+          },
+          {
             "offset": 98,
             "size": 1,
             "name": "resistance",
+            "type": "u8"
+          },
+          {
+            "offset": 100,
+            "size": 1,
+            "name": "magic_defence_low",
             "type": "u8"
           },
           {
@@ -362,6 +404,12 @@
             "size": 2,
             "name": "max_magic",
             "type": "u16"
+          },
+          {
+            "offset": 106,
+            "size": 1,
+            "name": "strength_intelligence",
+            "type": "u8"
           },
           {
             "offset": 110,
@@ -1509,6 +1557,18 @@
       "type": "u8"
     },
     {
+      "field": "level.kind_scale",
+      "offset": 247742,
+      "size": 2,
+      "type": "u16"
+    },
+    {
+      "field": "level.kind_colours",
+      "offset": 248180,
+      "size": 2,
+      "type": "u8[2]"
+    },
+    {
       "field": "music.level",
       "offset": 261245,
       "size": 1,
@@ -2067,6 +2127,12 @@
       "offset": 270826,
       "size": 4,
       "type": "u32"
+    },
+    {
+      "field": "status.segment",
+      "offset": 245788,
+      "size": 2,
+      "type": "u16"
     },
     {
       "field": "level.lights",

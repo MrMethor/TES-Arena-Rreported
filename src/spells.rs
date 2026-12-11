@@ -40,7 +40,7 @@ const ACTIVE_AT: u16 = 0x7F86;
 const RECORDS_SEGMENT: u16 = 0x3276 + 0x118;
 const OWN_AT: u16 = 0x2A80;
 const PLAYER_RECORD: u16 = 0x01A4;
-const DATA_SEGMENT: u16 = 0x3BA0 + 0x118;
+pub(crate) const DATA_SEGMENT: u16 = 0x3BA0 + 0x118;
 /// The player's record as a spell's caster (+4, far).
 pub(crate) const PLAYER_CASTER: (u16, u16) = (PLAYER_RECORD, DATA_SEGMENT);
 /// `spell_target`'s status texts: to touch, aimed, at a place (DS:7F35, 7F4A, 7F62).
@@ -514,10 +514,7 @@ impl Arena {
             self.spells.active[slot * ACTIVE + 0x0A] |= 0x20;
             self.spells.aim = aim;
             self.weapon.blocked = ACTIVE_AT + (slot * ACTIVE) as u16;
-            self.status = crate::Status {
-                text,
-                timer: 0xFFFD,
-            };
+            self.status = crate::Status::shown(text, 0xFFFD);
             self.missiles.input_flags = self.movement.input_flags as u8;
             self.movement.input_flags &= 0xFFEF;
             self.weapon.r#type = -1;

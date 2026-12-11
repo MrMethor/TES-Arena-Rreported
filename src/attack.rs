@@ -214,6 +214,7 @@ impl Attack<'_> {
             // ACD.EXE+2972C says so: "Critical strike..." (DS:7C10) for 15 passes.
             self.status_line.text = CRITICAL;
             self.status_line.timer = 0x0F;
+            self.status_line.segment = crate::spells::DATA_SEGMENT;
         }
         times
     }

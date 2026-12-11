@@ -333,6 +333,8 @@ impl Waking<'_> {
         self.level.ambient_sound = byte(DS, 0x2BF2 + b) as i8;
         kind.z = i16::from(byte(DS, 0x2C0A + b) as i8);
         kind.scale = word(0x2C3A + 2 * b);
+        self.level.kind_scale = kind.scale;
+        self.level.kind_colours = [kind.palette.0, kind.palette.1];
         self.level.corpses_vanish = byte(DS, 0x2C22 + b);
         let attributes = program().bytes(SEG_3276 + 0x3B2B + 8 * b, 8);
         c.attributes.copy_from_slice(attributes);
@@ -436,6 +438,7 @@ impl Waking<'_> {
         let hp = self.dice(dice).wrapping_add(hp_bonus as u16).max(1);
         (c.hp, c.max_hp) = (hp, hp);
         c.stamina = (u16::from(c.attributes[0]) + u16::from(c.attributes[5])) << 6;
+        crate::items::derive_rest(c);
     }
 
     /// ACD.EXE+161D2: up to `n`: below `n` for 8 and less, else dice of 6 or 5 sides (and 0) as many as

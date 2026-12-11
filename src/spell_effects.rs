@@ -357,10 +357,7 @@ impl Arena {
             (0x0B, sub) => {
                 let attribute = usize::from(sub & 0x0F);
                 if self.status_refused(usize::from(sub)) {
-                    self.status = Status {
-                        text: TEXT_REFUSED,
-                        timer: TEXT_TIMER,
-                    };
+                    self.status = Status::shown(TEXT_REFUSED, TEXT_TIMER);
                     return;
                 }
                 let lasting = n.word(0x1E).wrapping_mul(n.level);
@@ -372,10 +369,7 @@ impl Arena {
                     mode: 0xFFFF,
                 };
                 let Some(at) = self.status_add(target, new) else {
-                    self.status = Status {
-                        text: TEXT_REFUSED,
-                        timer: TEXT_TIMER,
-                    };
+                    self.status = Status::shown(TEXT_REFUSED, TEXT_TIMER);
                     return;
                 };
                 self.spells.status[at + 6 + attribute] = n.word(0) as u8;
@@ -904,17 +898,11 @@ impl Arena {
     }
 
     fn spell_worked(&mut self) {
-        self.status = Status {
-            text: TEXT_WORKED,
-            timer: TEXT_TIMER,
-        };
+        self.status = Status::shown(TEXT_WORKED, TEXT_TIMER);
     }
 
     fn spell_failed(&mut self) {
-        self.status = Status {
-            text: TEXT_FAILED,
-            timer: TEXT_TIMER,
-        };
+        self.status = Status::shown(TEXT_FAILED, TEXT_TIMER);
     }
 }
 

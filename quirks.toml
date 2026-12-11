@@ -811,6 +811,7 @@ name = "person_gauntlets_misread"
 at = "ACD.EXE+2AF6C"
 what = "A person's blow without a weapon (+2AF66, with DS the creatures' segment) looks for worn gauntlets with +18D89, which counts the items present from SI FFFFh (record 0's bytes at 0Dh + 13h*k) and searches from DS:212h, the player's items' place in the data segment: record 0's bytes from its item 22's +2. A person's own gauntlets are never found, and its blows take the fists' range (DS:8272)"
 fix = "the person's own worn gauntlets (an item present of class 1 and flags' class 0, worn): their hand's pair at DS:8270"
+shown = "personfists tick 2: player.record.hp"
 provenance = "agent"
 
 [[quirk]]

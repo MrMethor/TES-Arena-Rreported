@@ -5,16 +5,37 @@ seconds = 700.0
 [from]
 session = "stealseen"
 tick = 80
+cycle = 5434553996
+
+[trace]
+hash = "ff03f53d8af771b3b583d63f4e91e49f8f1e8ffe6bbff5ce4fc62a1dd4a9bee3"
+run = "98492a9bcb62aed3d71702f8776b086dbc4fe61766a09d45351b096fbed8fd6b"
+ticks = 101
+clockwork = "0.1.0"
+memory = "f423202460cc5cf9dc2a7a8ce4db073a0d1a92e39b6c0431d5ecb646c62066e3"
+identity = "2b06c85078033d4b0d35c2ee9cf8768d05a1c7523da8b886fb75c5ccbc72812f"
 
 [[edit]]
-tick = 2
+tick = 1
+at = "player_record.hp"
+note = "a scenario: the player's health raised, so the guard's blows don't end the play"
+value = 4000
+
+[[edit]]
+tick = 1
+at = "player_record.max_hp"
+note = "a scenario: the player's health raised, so the guard's blows don't end the play"
+value = 4000
+
+[[edit]]
+tick = 1
 at = "ACD.EXE+6A428"
 type = "u8"
 note = "a scenario: the guard's weapon (record 0's item 4, flags C4h) not worn"
 value = 68
 
 [[edit]]
-tick = 2
+tick = 1
 at = "ACD.EXE+6A3A9"
 type = "i16"
 note = "a scenario: the guard's to-hit 512, so its blows land"

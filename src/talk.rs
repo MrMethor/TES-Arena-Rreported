@@ -184,7 +184,7 @@ impl Arena {
         self.player.flags |= 0x10;
         self.weapon.kind = 0xFF;
         self.weapon.prow = true;
-        self.status = crate::Status { text: BOAT_TEXT, timer: 0x0F };
+        self.status = crate::Status::shown(BOAT_TEXT, 0x0F);
         self.weapon.frame = 0;
     }
 

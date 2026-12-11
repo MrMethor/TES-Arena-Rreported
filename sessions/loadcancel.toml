@@ -3,7 +3,7 @@ inputs = "loadcancel.inputs"
 seconds = 72.0
 
 [trace]
-hash = "fe223cdfcb30c2bbf9ff877f65d17cc12e31ef2ddfa5564a266fbd1c33a80a7b"
+hash = "36aab2321cbb64844740fb8660708529b9828acc783a5e495ce425a797a229ce"
 run = "86e2afc6047666ac3a45ca245bd57211ce23b2270c6489325b8695c4bafede41"
 ticks = 8
 clockwork = "0.1.0"

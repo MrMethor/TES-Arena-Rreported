@@ -594,6 +594,14 @@ field = "level.corpses_vanish"
 at = "corpses_vanish"
 
 [[map]]
+field = "level.kind_scale"
+at = "kind_scale"
+
+[[map]]
+field = "level.kind_colours"
+at = "kind_colours"
+
+[[map]]
 field = "music.level"
 at = "music_level"
 
@@ -1218,9 +1226,9 @@ at = "crime_timer"
 field = "crime.call"
 at = "crime_call"
 
-[[ignore]]
+[[map]]
+field = "status.segment"
 at = "status_text_segment"
-note = "status_text's segment: every writer puts the data segment there"
 
 [[carry]]
 field = "spells.creature_segment"

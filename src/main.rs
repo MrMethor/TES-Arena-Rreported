@@ -862,6 +862,18 @@ pub struct Effect {
 pub struct Status {
     pub text: u16,
     pub timer: u16,
+    /// `status_text_segment` (DS:061C): the text's segment, which every writer of the text puts there, the data
+    /// segment as it runs (3BA0h + 118h); a save holds it.
+    #[serde(default)]
+    pub segment: u16,
+}
+
+impl Status {
+    /// A status text shown for `timer` passes: the text, its timer and its segment, the data segment's, as each
+    /// writer puts them (`+29706`, `+29719`, `+2972C`, key_p's, input_frame's...).
+    pub(crate) fn shown(text: u16, timer: u16) -> Status {
+        Status { text, timer, segment: crate::spells::DATA_SEGMENT }
+    }
 }
 
 /// The game menu's settings (`detail`, `music_volume`, `sound_volume`): the view's detail, which command_keys
@@ -974,6 +986,26 @@ pub struct Creature {
     pub(crate) health_shown: i16,
     #[serde(default)]
     pub(crate) charisma: i16,
+    /// The rest of what `record_derive` sets, which nothing the port has reads but a save holds: +3Dh the most
+    /// spell points again, +3Fh the intelligence less 80h, +45h the willpower less 80h shifted right (unsigned),
+    /// +4Dh (10Ch less the speed) / 19h, +51h twice the endurance, +64h `magic_defence`'s low byte, and +5Fh and
+    /// +6Ah, sums of two attributes in a byte over 200h and 400h, 0 for every record.
+    #[serde(default)]
+    pub(crate) magic_derived: u16,
+    #[serde(default)]
+    pub(crate) intelligence_bonus: i16,
+    #[serde(default)]
+    pub(crate) willpower_half: u16,
+    #[serde(default)]
+    pub(crate) speed_factor: i16,
+    #[serde(default)]
+    pub(crate) endurance_double: u16,
+    #[serde(default)]
+    pub(crate) willpower_endurance: u8,
+    #[serde(default)]
+    pub(crate) magic_defence_low: u8,
+    #[serde(default)]
+    pub(crate) strength_intelligence: u8,
     hp: u16,
     max_hp: u16,
     stamina: u16,
@@ -1179,6 +1211,12 @@ struct Level {
     ambient_sound: i8,
     /// `corpses_vanish`: nonzero, dead monsters are taken out.
     corpses_vanish: u8,
+    /// `kind_scale` (DS:0DBE) and `kind_colours` (DS:0F74): the pictures' scale and the light tables' colours of
+    /// the creatures last made (`+1A62E`; 0 for people), which their placing reads at once; a save holds them.
+    #[serde(default)]
+    kind_scale: u16,
+    #[serde(default)]
+    kind_colours: [u8; 2],
     /// `view_rect`: the 3D view's x0, y0, x1, y1 (the drawing clip while move_player runs).
     view_rect: Vec<u16>,
     /// Walls that change the level, and walls that act when faced.
@@ -2308,10 +2346,7 @@ impl Arena {
             self.status.timer = 0;
         }
         if self.view.click_modes.get(2).is_some_and(|&m| m != 0) {
-            self.status = Status {
-                text: 0x7F35,
-                timer: 0xFFFE,
-            };
+            self.status = Status::shown(0x7F35, 0xFFFE);
         }
         let mut played = Vec::new();
         let mut exit = None;
@@ -2607,7 +2642,7 @@ impl Arena {
             flags: &mut self.flags,
         };
         if let Some(text) = commands.first_keys(tick) {
-            self.status = Status { text, timer: 10 };
+            self.status = Status::shown(text, 10);
         }
         commands.slow_down();
         self.water_step(tick);
@@ -2796,10 +2831,7 @@ impl Arena {
             commands::Hotkey::Cast => self.cast_key(tick).then_some(Modal::Spells),
             commands::Hotkey::Steal => {
                 // key_p (+25699): "Select target for pilfering..." (DS:5B5C) until cleared, and the next pick steals.
-                self.status = Status {
-                    text: 0x5B5C,
-                    timer: 0xFFFD,
-                };
+                self.status = Status::shown(0x5B5C, 0xFFFD);
                 self.player.flags |= 1;
                 None
             }
@@ -4068,7 +4100,7 @@ impl Arena {
     pub(crate) fn status_formatted(&mut self, text: Vec<u8>, timer: u16) {
         self.formatted.write(&text);
         self.status_own = (STATUS_FORMATTED, text);
-        self.status = Status { text: STATUS_FORMATTED, timer };
+        self.status = Status::shown(STATUS_FORMATTED, timer);
     }
 }
 

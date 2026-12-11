@@ -201,6 +201,7 @@ impl Waking<'_> {
             }
         }
         *self.blend = None;
+        (self.level.kind_colours, self.level.kind_scale) = ([0; 2], 0);
         self.level.ambient_sound = -1;
         let roll = self.random.percent() as u8;
         let mut kind = 0u32;
@@ -398,6 +399,7 @@ impl Waking<'_> {
     /// points half their most (`+1A61F`), its gold (`+24FED`) and arms (`+252B3`); the others, to `count`, copies of
     /// it (+1A5B7: its 41Eh bytes), each its own gold. How many, and the first's gender.
     pub(crate) fn people_made(&mut self, creature: u8, level: u8, count: u16) -> (u16, u8) {
+        (self.level.kind_colours, self.level.kind_scale) = ([0; 2], 0);
         self.level.ambient_sound = -1;
         let free = |w: &Self| {
             (ENEMIES..ENEMIES + 8).find(|&i| w.actors[i].flags & 0x4000 != 0 && w.actors[i].flags & 0x100 == 0)

@@ -17,7 +17,24 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-11, latest**: items 5 to 7 of the roadmap's ranked list, and 8 and 9 written. Item 5: the class from the
+- **2026-12-11, newest**: item 10, human enemies' gear and blows. A person's blow without a weapon (+2AF66, DS the
+  creatures' segment) looks for gauntlets at DS:212h, inside record 0, and takes the fists (quirk
+  `person_gauntlets_misread`, shown by `personfists`: from `stealseen`'s end, the guard's weapon taken off and its
+  to-hit raised by edits at tick 1, the player's health raised so the blows don't end the play). A save loaded with
+  people in the records runs the load's people branch (`setup.rs` `creature_class`, +19FBE, +1A452, +26C83 on
+  record 0): session `saveguards` (`exit` with pilfercaught's edits, the guard called, then SAVE GAME in the street
+  into slot 3 as "guards" and that slot loaded). Its files showed three things a save holds that the port hadn't:
+  `status_text_segment` (DS:061C, the data segment as it runs, 3CB8h: `Status::shown`), `kind_scale` and
+  `kind_colours` (DS:0DBE, DS:0F74: the last made creatures' scale and blend, `Level`), and record_derive's other
+  offsets (+3Dh, +3Fh, +45h, +4Dh, +51h, +5Fh, +64h, +6Ah: the creature type's new fields, `items::derive_rest`,
+  monsters' too). Left: the guard's portrait byte (+8), drawn through the pool at E000:E000 in EMS (noted; the save
+  differs in that byte alone). Lessons: SAVE GAME is refused inside a store (+25FE5, building kinds 4 to 6), so the
+  save is made in the street; pilfercaught's guard kills the player at tick 70; a menu's click lands only with the
+  mouse moved there about 1 s and 0.4 s before and the button held 0.8 s (`wait_for_click` +16F91 polls once a pass,
+  and the game's mouse position lags the driver's by a poll). The type and the mapping changed, so every session's
+  trace is stale: the census on a copy records them again.
+
+- **2026-12-11, before that**: items 5 to 7 of the roadmap's ranked list, and 8 and 9 written. Item 5: the class from the
   ten questions (+13F4A) and the name edited again on the attributes' screen (+12E68): sessions `questions`, `rename`.
   Item 6: the automap in the wilderness (+03161, `wildmap`) and its notes (`automap.rs` `begin_note`, `note_poll`,
   `automap_notes`, +031FE, +032FE, +23FB3; four quirks, `automap_note_*`, three shown by `mapnote`, one by a test).

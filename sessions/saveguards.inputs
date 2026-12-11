@@ -1,20 +1,31 @@
-# From store's tick 16 (the village's equipment store), stealcall's input: the keeper clicked, T (missed), the
-# message clicked away, caught: the crime and its call, +14D00's guard made and placed (+14E5D: its record cleared,
-# the seed's first 8 bytes, the portrait's draws at +8 and +6Bh). Then, as savetown does: the game menu (Esc held),
-# SAVE GAME, the third slot, "guards" and Enter: the guard's record in SAVEENGN; then the game menu again, LOAD
-# GAME, the third slot: the save read back with a person in the enemies' records, so +19FBE's people's branch
-# (+1A452: +26C83 on the first enemy actor's record not gone, its +7 the gender, +1A4AF, +25CA0 with AL 1). Roadmap
-# item 10.
-658000:{click 320 70}
-660000:{keydown t}
-660300:{keyup t}
-663000:{click 320 100}
-671000:{keydown esc}
-671300:{keyup esc}
-674000:{click 320 132}
-676000:{click 320 34}
-678000:guards{enter}
-682000:{keydown esc}
-682300:{keyup esc}
-684000:{click 192 132}
-686000:{click 320 34}
+# From exit's end (tick 31: the village Neugrad Watch), pilfercaught's scenario and input: P and a click on a house's
+# door, the lock not picked and the pilferer caught: the crime and its call, +14D00's guard made and placed
+# (+14E5D: its record cleared, the seed's first 8 bytes, the portrait's draws at +8 and +6Bh). Then, in the street before the guard's blows (one kills at tick 70)
+# (a store's, a tavern's or a temple's inside refuses a save, +25FE5), as savetown does: the game menu (Esc held),
+# SAVE GAME, the third slot, "guards" and Enter: the guard's record in SAVEENGN; then the game menu again, LOAD GAME,
+# the third slot: the save read back with a person in the enemies' records, so +19FBE's people's branch (+1A452:
+# +26C83 on the first enemy actor's record not gone, its +7 the gender, +1A4AF, +25CA0 with AL 1). Roadmap item 10.
+632500:p
+633000:{mouse 320 70 0}
+634000:{click 320 70}
+638500:{keydown esc}
+638800:{keyup esc}
+640000:{mouse 320 132 0}
+640600:{mouse 320 132 0}
+641000:{mouse 320 132 1}
+641800:{mouse 320 132 0}
+642000:{mouse 320 34 0}
+642600:{mouse 320 34 0}
+643000:{mouse 320 34 1}
+643800:{mouse 320 34 0}
+645000:guards{enter}
+649000:{keydown esc}
+649300:{keyup esc}
+650000:{mouse 192 132 0}
+650600:{mouse 192 132 0}
+651000:{mouse 192 132 1}
+651800:{mouse 192 132 0}
+654000:{mouse 320 34 0}
+654600:{mouse 320 34 0}
+655000:{mouse 320 34 1}
+655800:{mouse 320 34 0}

@@ -602,4 +602,21 @@ pub fn derive(r: &mut Creature) {
     r.fight_bonus = fight_bonus(r.attributes[7]);
     r.resistance = r.attributes[5] >> 2;
     r.health_bonus = (a(5) - 0x74) / 0x19;
+    derive_rest(r);
+}
+
+/// The rest of `+14F61`'s numbers, which a save holds: +3Dh the most spell points as +68h (`+15113`'s BX), +3Fh
+/// the intelligence less 80h, +45h the willpower less 80h shifted right as a word, +4Dh (10Ch less the speed) / 19h,
+/// +51h twice the endurance, +5Fh (the willpower and the endurance added in a byte, and 200h) / 400h and +6Ah (the
+/// strength and the intelligence so, and 400h) / 800h (both 0), +64h the willpower's 80h less it, its low byte.
+pub(crate) fn derive_rest(r: &mut Creature) {
+    let a = |i: usize| i16::from(r.attributes[i]);
+    r.magic_derived = magic(r.class, percent(a(1)));
+    r.intelligence_bonus = a(1) - 0x80;
+    r.willpower_half = ((a(2) - 0x80) as u16) >> 1;
+    r.speed_factor = (0x10C - a(4)) / 0x19;
+    r.endurance_double = (a(5) * 2) as u16;
+    r.willpower_endurance = ((u16::from(r.attributes[2].wrapping_add(r.attributes[5])) + 0x200) / 0x400) as u8;
+    r.strength_intelligence = ((u16::from(r.attributes[0].wrapping_add(r.attributes[1])) + 0x400) / 0x800) as u8;
+    r.magic_defence_low = (-(a(2) - 0x80)) as u8;
 }

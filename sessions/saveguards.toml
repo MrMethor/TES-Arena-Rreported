@@ -1,7 +1,28 @@
-description = "from store's tick 16, stealcall's theft and its guards, then a save into the third slot as guards and that save loaded: the guards' records in the save, a people's level read back (+19FBE: +26C83, +1A4AF, +25CA0 with AL 1)"
+description = "pilfercaught's theft from exit's end, its guard called, then a save in the street into the third slot as guards and that save loaded: the guard's record in the save, a people's level read back (+19FBE: +26C83, +1A4AF, +25CA0 with AL 1)"
 inputs = "saveguards.inputs"
-seconds = 692.0
+seconds = 668.0
 
 [from]
-session = "store"
-tick = 16
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "3b12c704fb8297887028e0dedcb75cee93649838ca009c27c3c6a5d18236a4fa"
+run = "a9bee4a619a84563188d372d4c5fd3b98d974d914cd38a0f3a9b7d90ca450830"
+ticks = 94
+clockwork = "0.1.0"
+memory = "b26606c5129f0bc49171413d7f9f3680fd60177e1c75b15043f701a9965125a2"
+identity = "f55ef183f96559ef1aecca1e76708e6485c7ca73a8ae644385e28b373918edaa"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none, so the pass to the door has no level's screen (as door)"
+value = 0
+
+[[edit]]
+tick = 12
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its words' rolls 64, 99, 0: the pick failed, then caught)"
+value = 2623

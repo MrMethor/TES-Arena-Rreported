@@ -1490,10 +1490,24 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   20 and 1 made 0-255 and the race's bases; the base attributes a copy), the second the seed's +8; `+150DF` (the
   creature levels, the spell points, `record_derive`, a health die, the stamina); the hit points a die for each level
   and one, and 25; the experience the level squared times DS:419D's factor by the class's band, a word.
+  `record_derive` writes, besides what the sheet shows, +3Dh (the most spell points again), +3Fh (the intelligence
+  less 80h), +45h (the willpower less 80h shifted right as a word), +4Dh ((10Ch less the speed) / 19h), +51h (twice
+  the endurance), +64h (+43h's low byte), and +5Fh and +6Ah (two attributes added in a byte, over 200h and 400h: 0
+  always); a monster's too (`+150DF` from `+1A62E`). Nothing the port has reads them, but a save holds them: the
+  creature type has them since 2026-12-11 (`derive_rest`).
+- The portrait's byte (+8, race × 20h and the draw): DS:91EE in the creatures' segment is the level's map, and in a
+  town or a building the map's words there are its fill outside the level, the page frame's segment (E000h), so
+  `random_word` takes the pool: the word at E000:E000 (2 more at each draw), the EMS context mapped then. At the
+  guards' making that is the weapon's (DS:C8F4, which `weapon_draw` maps each pass), whose page there held zeros in
+  every run looked at (saveguards, stealseen, stealcall, pilfercaught), but the contexts are filled by size (`+07428`)
+  and the port has no EMS memory there: noted ("a person's portrait ... from a pool through the map"), and the port
+  leaves the byte 0. Nothing reads a person's +8 in play (`rrc watch saveguards ACD.EXE+6A368 --reads`): a save of
+  such a person differs in that byte alone (saveguards: SAVEENGN at 3671, A0h in the original).
 - The creatures' segment is 6B4Eh in every run, and the level's map is 73DFh (a building, a dungeon, the wilderness)
   or 6D5Eh (a town's streets): DS:91EE in the creatures' segment is map[1135] in a building.
-- The guards (`+14D00`): `player_state` & EFFFh, the citizens gone (`+23B7A`), no blend, scale or height, the ambient
-  sound none; the kind (a roll of 100 against DS:41AD's shares), the level (DS:41AA by the location's type and the kind,
+- The guards (`+14D00`): `player_state` & EFFFh, the citizens gone (`+23B7A`), no blend, scale or height (DS:0F74,
+  0DBE, 0FF3: `kind_colours` and `kind_scale`, which a save holds, as `+1A553` for the people a flat makes and
+  `+1A62E` for monsters set them), the ambient sound none; the kind (a roll of 100 against DS:41AD's shares), the level (DS:41AA by the location's type and the kind,
   and a draw of 3), one to three (a draw of 3 and 1); each from the first record: a person of class 10h, its race the
   province, its attributes 3276:3AE3's by the type and the kind, flags C00h, its arms worn (`+14E0D`: four pieces of
   3276:6169's at the kind's material, each `+201C9` drawing its roll of 3 anyway; a weapon of kind 5; 3276:616D's
@@ -1506,7 +1520,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   with DS the creatures' segment: no message), its worn weapon's range, with a weapon its race's bonus (`+1532D`, whose
   flag lands in record 4's 25th item's price: quirk `person_race_flag_in_record`), its damage bonus, times the
   multiplier; its weapon worn by the blow (`+2AB8C` on its own item, no breaking). A person of class 0Eh's more
-  (`+2AF35`) reads DS:1402, the word it points at + 40Dh and DS:8298 in the creatures' segment: not ported.
+  (`+2AF35`) reads DS:1402, the word it points at + 40Dh and DS:8298 in the creatures' segment: not ported. Its
+  critical (`+2B276`) is the player's (`multiplier_of`). Without a weapon worn (`+18E50`: none), `+2AF66` with DS the
+  creatures' segment looks for worn gauntlets as for the player: `+18D89` counts the items present from record 0's
+  byte 0Dh (13h apart, 40h), and the search reads from DS:212h, record 0's 22nd item's +2 on (a kind byte that is an
+  item's count's high byte, the flags its +10h): the guards' own gauntlets (item 1) are never found, and the blow
+  takes DS:8272's fists, pair 1 (quirk `person_gauntlets_misread`; fixed, the person's own worn gauntlets' pair; session
+  `personfists`: the guard's weapon taken off by an edit). `+2AF13` without a weapon takes a player's hit point on a
+  percent of 20 and up only with `player_flags` 20h, which the player's own bash alone sets and clears: never for a
+  person (changes nothing). A class of 3276:3CA4's 3 wearing no armour (`+19097`) is the loot's (`+25164`), which only
+  monsters reach (`+24FA6` from `+1A52F`); plate's material 3 (`+26F12`) no person made reaches.
+- A saved game loaded with people in the records (`+19FBE` from saveengn_read, then `+1A452`): with
+  `enemies_in_use` 0, `+25E10` takes the first enemy actor not gone's record (none: record 0); a record without flags
+  1000h is described (`+26C83` with DS the creatures' segment: names, flags) and its flags & C00h put on all eight
+  (`+1A4AF`); then `+25CA0` with AL 1 (`Arena::creature_class`, session `saveguards`: a save in the street with a guard
+  called, loaded). `status_text_segment` (DS:061C) is the data segment as it runs (3CB8h), which every status text's
+  writer puts there and a save holds (`status.segment`).
 - The people's pictures (`+26C83`'s names in DS:1044, read by `+01AF9` into the pages from 34h with DS:0FFF 8000h:
   each side's files in a half page of their own, at DS:6270's offsets, the walk first): the armour's class
   (`+26D19`: `+26ED6` counts the items present of category 0 by material, all but the shields, and the cuirasses, each
@@ -1542,7 +1571,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - A person of a casting class (+5 & 20h, `+01EFD`) seen from the player's cell casts from afar: a spell of DS:6259's
   sixteen it can pay for (`+01FA2`: spell points at least 200 over the level and one; the cost over that), one pass in
   22.
-- Not ported: a person's critical blow and fists, the crime's second call (`+03F3B`), a cuirasses' test that depends
+- Not ported: the crime's second call (`+03F3B`), a cuirasses' test that depends
   on DS:12AD's count from before (the port doesn't keep it).
 
 ## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)

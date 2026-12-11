@@ -442,10 +442,7 @@ impl Walker<'_> {
             self.status.timer = 0;
         }
         if self.view.click_modes.get(2).is_some_and(|&m| m != 0) {
-            *self.status = crate::Status {
-                text: PICK_TARGET,
-                timer: 0xFFFE,
-            };
+            *self.status = crate::Status::shown(PICK_TARGET, 0xFFFE);
         }
         self.movement.input_flags &= !0x40;
         self.mouse_buttons(tick);

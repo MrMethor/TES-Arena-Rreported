@@ -134,7 +134,12 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
 **Many plays meet these** (by the player's choices):
 
 10. Human enemies' gear and blows (phases 7, 9): their armour (+19097), plate's count (+26F12), a critical blow
-    (+2B276), a blow without a weapon (+2AF66); a level of people (+26C83, +1A4AF, +25CBB).
+    (+2B276), a blow without a weapon (+2AF66); a level of people (+26C83, +1A4AF, +25CBB). Done: sessions
+    `personfists` (from `stealseen`'s end, the guard's weapon taken off by an edit: its fists, quirk
+    `person_gauntlets_misread`, shown) and `saveguards` (a save in the street with a guard called, loaded: the load's
+    people branch, `+19FBE`). The critical is the player's (already ported); +19097 only monsters' loot reaches and
+    plate's material 3 no person made. Left: a person's portrait byte read through the pool in the page frame's EMS
+    memory (noted; saveguards' save differs in that byte alone).
 11. The spell effects not ported (phase 6, DS:83E2's handlers): 00h's other kinds, 06h past 1, 07h, 08h, 0Eh; a thrown
     spell of element 5 (+2A5D3); a wall made and a pit filled by a click (+28A3B, +28ACA); a spell at what is kept
     (+29D18). A session each, cast from `cast`'s or the Spellmaker's.

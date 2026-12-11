@@ -265,10 +265,7 @@ impl Walker<'_> {
     }
 
     fn spell_says(&mut self, text: u16) {
-        *self.status = crate::Status {
-            text,
-            timer: crate::spell_effects::TEXT_TIMER,
-        };
+        *self.status = crate::Status::shown(text, crate::spell_effects::TEXT_TIMER);
     }
 
     /// `+28DF7`: the level's lock on a cell.
@@ -415,7 +412,7 @@ impl Walker<'_> {
                 message_box(self.mouse, self.movement, tick);
             } else {
                 *self.status_own = (crate::STATUS_FORMATTED, text);
-                *self.status = crate::Status { text: crate::STATUS_FORMATTED, timer: 0x1E };
+                *self.status = crate::Status::shown(crate::STATUS_FORMATTED, 0x1E);
             }
         }
         // ACD.EXE+28C95: it opens (the view's DS:CCC8 is its cell in the map), with its sound (+28CCF: its
@@ -534,10 +531,7 @@ impl Lock<'_> {
         if self.random.percent() < 100u16.wrapping_sub(by) {
             return Building::Caught;
         }
-        *self.status = crate::Status {
-            text: crate::spell_effects::TEXT_FAILED,
-            timer: crate::spell_effects::TEXT_TIMER,
-        };
+        *self.status = crate::Status::shown(crate::spell_effects::TEXT_FAILED, crate::spell_effects::TEXT_TIMER);
         Building::Shut
     }
 
@@ -572,10 +566,7 @@ impl Lock<'_> {
             at,
             bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(80)].to_vec(),
         );
-        *self.status = crate::Status {
-            text: at,
-            timer: crate::spell_effects::TEXT_TIMER,
-        };
+        *self.status = crate::Status::shown(at, crate::spell_effects::TEXT_TIMER);
     }
 }
 
@@ -613,20 +604,14 @@ impl Walker<'_> {
             }
             crate::movement::pilfering_ended(&mut self.player.flags, self.status);
             let cell = self.view.faced;
-            let failed = crate::Status {
-                text: crate::spell_effects::TEXT_FAILED,
-                timer: crate::spell_effects::TEXT_TIMER,
-            };
+            let failed = crate::Status::shown(crate::spell_effects::TEXT_FAILED, crate::spell_effects::TEXT_TIMER);
             if pilfered_at(self.pilfered, cell) {
                 *self.status = failed;
                 return Err(key);
             }
             let chance = skill_chance(&self.player.record, key);
             if self.random.percent() <= chance as u16 {
-                *self.status = crate::Status {
-                    text: crate::spell_effects::TEXT_WORKED,
-                    timer: crate::spell_effects::TEXT_TIMER,
-                };
+                *self.status = crate::Status::shown(crate::spell_effects::TEXT_WORKED, crate::spell_effects::TEXT_TIMER);
                 (lock[0], lock[1]) = (0xFF, 0xFF);
                 return Ok(false);
             }

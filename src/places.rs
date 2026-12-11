@@ -692,10 +692,7 @@ impl Arena {
     fn lock_opened(&mut self, tick: &Tick) {
         let at = self.player.cell;
         self.play_sound(0x15, at, tick);
-        self.status = crate::Status {
-            text: crate::spell_effects::TEXT_WORKED,
-            timer: crate::spell_effects::TEXT_TIMER,
-        };
+        self.status = crate::Status::shown(crate::spell_effects::TEXT_WORKED, crate::spell_effects::TEXT_TIMER);
         self.town.greeting = 0;
         self.games.loaded_80 = 1;
         self.building_entered();
