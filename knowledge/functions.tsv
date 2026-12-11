@@ -12,8 +12,18 @@ ACD.EXE+02025	move_actor	agent	0.6	writes an actor's x and y (+02049, +0204B), c
 ACD.EXE+027E5	hit_blood	agent	0.85	a hit's blood on the actor's spot, 30 above its feet
 ACD.EXE+02858	corpse_out_of_door	agent	0.8	code: the cell of [si] and [si+4] in level_map_segment's map, high nibble 0Bh: x or y (by the row before's word) to the next cell's middle (+C0h from the far half) or the one before's (-40h); called by the kill +2B190 with SI the actor after its state C5h; port attack::door_side, unit tests (no session's kill is in a door's cell)
 ACD.EXE+02CFE	automap	agent		automap_key (M, the bar's map button with no button released) calls it with clip_rect's bottom 199 and DS:A91C 200, then sets them back and pointer_drawn & FFFEh
+ACD.EXE+02F10	automap_draw	agent		draws automap.img with the place's name (+02FFD), the cells' passes (+02F6D) and the notes (+032FE)
 ACD.EXE+03161	automap_wild_colour	agent		the wilderness's cell colour for the automap: walls 30h or 94h (special walls 1, 5, 8, 9), keeper_flat's flats 94h, the floor's second texture 30h, from floor_limit B4h (session wildmap)
 ACD.EXE+031FE	automap_note	agent	0.6	automap's loop calls it on a click off the buttons and the exit outside location_kind 4 and the wilderness; prior-art:OpenTESArena AutomapUiState.cpp onMouseButtonChanged: a left click off the compass and exit begins a note
+ACD.EXE+032FE	automap_draw_notes	agent		sets DS:9288 18h, reads the level's 64 notes from the AUTOMAP file and draws each through +09E0A, a margin one at its x and y, a map one at +03763's place; matched by session mapnote
+ACD.EXE+033BF	automap_find_note	agent		converts the click by +03745, reads each note's key and text and tests it with +0343C; on a hit saves its file position in DS:A892; matched by session mapnote
+ACD.EXE+0343C	automap_note_hit	agent		compares the click's cell (DS:A884, A886) with a note's x (and 7FFFh), y to y+2 and the text's width over 3; matched by session mapnote
+ACD.EXE+0346B	automap_in_note_area	agent		carry clear for the mouse in x 19h-117h, y 23h-B7h, the area automap_note acts on
+ACD.EXE+03698	automap_pointer_back	agent		puts the block under the automap's pointer back (DS:A874 to A87E) and does DS:A888 & FDh
+ACD.EXE+036B6	automap_pointer	agent		puts back the last block, keeps the block under pointer.img at the mouse and draws it, each poll of the automap's loop
+ACD.EXE+03745	automap_cell_at	agent		CDh less x over 3 and y less 28h over 3, plus DS:A880 and A882: the cell at a screen place
+ACD.EXE+03763	automap_cell_place	agent		the inverse of +03745: CDh less 3 a column, 28h and 3 a row from DS:A880 and A882
+ACD.EXE+0377D	automap_window	agent		DS:A880 and A882 from automap_view over 80h less 1Eh and 15h: the cells' window
 ACD.EXE+03796	automap_clamp	agent	0.85	in a level whose header +21/+23 (DS:C357/C359) are at least 3Ch and 2Ah, keeps DS:126C in F00h..width*80h-E80h and DS:126E in A7Fh..depth*80h-A00h (past the far edge: one cell, 80h, back); signed compares
 ACD.EXE+037ED	automap_up	agent	0.9	automap's first button (DS:66CA's 263,24-281,38, the compass's top): DS:126E -= 80h, then automap_clamp; prior-art:OpenTESArena AutomapUiMVC.h CompassUpRegion (264,23,14,14); session automap: the view's y 0D1Dh to 0C9Dh
 ACD.EXE+037F7	automap_down	agent	0.9	automap's second button (262,58-280,72): DS:126E += 80h, then automap_clamp; prior-art:OpenTESArena CompassDownRegion (264,60,14,14)
@@ -146,6 +156,8 @@ ACD.EXE+2283F	pick_question	agent		random_word % 40 + 1, drawn again while among
 ACD.EXE+22889	question_kinds	agent		three '(' marks: the kind by the 2nd character after each, the marks blanked, the end at di+5
 ACD.EXE+2292F	question_answered	agent		regions 2-4's handler: DS:129E = button - 2, closed (+31596)
 ACD.EXE+22946	world_setup	agent		after a load (+2631B) and as play starts: the message's timer 0, world_frame_count 0, world_flags2 | 442h, weapon_kind FFh, world_loop's task lists, the doors' and steps' sounds, view_distance from detail, walk_accel 0, player_cell from moved_position, +02631 (session saveload tick 67)
+ACD.EXE+23F1E	automap_note_noted	agent		carry set when a note of the level has the same key dword and the same text, case aside (+09C2C)
+ACD.EXE+23FB3	automap_write_note	agent		copies 3Ch bytes to DS:1044 and writes the key and text into the first note whose x word is 0, after +23F1E; called by +031FE for a new note and by the town's doors
 ACD.EXE+2542A	game_menu	agent		Esc in hotkeys: draws the menu (NEW GAME... CONTINUE, frame of the cell session's tick 18), waits for a click (wait_for_click) and runs the button under it from the table at DS:5C2C (x0, y0, x1, y1, near handler; FFFF closes it: CONTINUE)
 ACD.EXE+254DE	character_sheet	agent		hotkeys' F1 (or the joystick's button 8) and the bar's portrait (button 8, x 15-53, y 166-194): the player's record (DS:01A4) shown by +29CF0
 ACD.EXE+25520	hotkeys	agent		command_keys calls it: key_pressed for Esc (the game menu), A (ready the weapon, as the crossed swords), C, P, S, U, M, F1, F8 (player_state ^ 2000h), L, R, one a pass

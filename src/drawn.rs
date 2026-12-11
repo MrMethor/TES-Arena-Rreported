@@ -282,6 +282,8 @@ pub enum Drawn {
     AutomapCells(Box<crate::automap::Cells>),
     /// The automap's pointer at the mouse (`+036B6`), in the clip (left, top, right, bottom).
     AutomapPointer((u16, u16), [i16; 4]),
+    /// The automap's pointer taken off (`+03698`): what was under it put back, DS:A888 & FDh.
+    AutomapPointerBack,
     /// A message box waits here for a key or a click (played live: unanswered in the pass, `Arena::message_wait`):
     /// what was drawn after it shows once it is answered, a `message` tick.
     Wait,

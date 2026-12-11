@@ -115,7 +115,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    `logpages` (from `questebongive`'s end: the pages turned, exit on a page with More..., Print, Esc).
 5. The class from the ten questions (power-on, +13F4A), the name edited again (+12E68). Done: sessions `questions`
    (A, B, C answered, the class's box Yes; their scroll arrows not reached) and `rename` (Delete, an insert, End).
-6. The automap in the wilderness (phase 7, +03161) and a note on it (+031FE, +032FE). Sessions: `wildmap`, `mapnote`.
+6. The automap in the wilderness (phase 7, +03161) and a note on it (+031FE, +032FE). Done: sessions `wildmap`,
+   `mapnote` (notes made, one edited, a margin note clicked again, an empty one, one above the map).
 7. A bow and a spell readied (phase 6): the swing (+03906, +03966), the bow's picture (+03BA6) and put away (+04E07).
    Sessions: `bow`, `readied`.
 8. The game menu's NEW GAME (+25A47), the load screen cancelled back to the main menu (+010E2), the main menu's Exit

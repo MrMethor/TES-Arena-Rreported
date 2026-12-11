@@ -1,0 +1,20 @@
+# From the cell session's tick 726: the automap (M, held), then notes (+031FE; clicks give x twice the game's):
+# one on the map at (100, 80), "hello"; one in the margin right of it at (224, 100), "edge"; the first clicked
+# again (found: +033BF) and "!" put at its end; the margin's clicked again (never found: a new note, "x"); an
+# empty one at (150, 120); one above the map's first row at (100, 37), "up"; then Esc (held) closes it.
+466000:{keydown m}
+466300:{keyup m}
+468500:{click 200 80}
+470000:hello{enter}
+472500:{click 448 100}
+474000:edge{enter}
+476500:{click 200 80}
+478000:{end}!{enter}
+480500:{click 448 100}
+482000:x{enter}
+484500:{click 300 120}
+486000:{enter}
+488500:{click 200 37}
+490000:up{enter}
+492500:{keydown esc}
+492800:{keyup esc}

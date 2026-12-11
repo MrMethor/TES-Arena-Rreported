@@ -15379,3 +15379,84 @@
 {"t":1796992249,"cmd":"frame","args":["wildmap","--tick","15","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/wm15.png"],"ok":true}
 {"t":1796992267,"cmd":"name","args":["ACD.EXE+03161","automap_wild_colour","--evidence","the wilderness's cell colour for the automap: walls 30h or 94h (special walls 1, 5, 8, 9), keeper_flat's flats 94h, the floor's second texture 30h, from floor_limit B4h (session wildmap)"],"ok":true}
 {"t":1796992284,"cmd":"suspects","args":["wildmap"],"ok":true}
+{"t":1796992292,"cmd":"show","args":["ACD.EXE+031FE","--asm"],"ok":true,"sourced":1}
+{"t":1796992302,"cmd":"show","args":["ACD.EXE+0346B","--asm"],"ok":true}
+{"t":1796992302,"cmd":"show","args":["ACD.EXE+03698","--asm"],"ok":true}
+{"t":1796992303,"cmd":"show","args":["ACD.EXE+033BF","--asm"],"ok":true}
+{"t":1796992303,"cmd":"show","args":["ACD.EXE+03745","--asm"],"ok":true}
+{"t":1796992303,"cmd":"show","args":["ACD.EXE+03763","--asm"],"ok":true}
+{"t":1796992306,"cmd":"show","args":["ACD.EXE+0343C","--asm"],"ok":true}
+{"t":1796992306,"cmd":"show","args":["ACD.EXE+032FE","--asm"],"ok":true}
+{"t":1796992335,"cmd":"show","args":["ACD.EXE+23FB3","--asm"],"ok":true}
+{"t":1796992356,"cmd":"peek","args":["automap","--tick","2","location_kind"],"ok":true}
+{"t":1796992374,"cmd":"show","args":["ACD.EXE+02F10","--asm"],"ok":true}
+{"t":1796992374,"cmd":"show","args":["ACD.EXE+02FFD","--asm"],"ok":true}
+{"t":1796992374,"cmd":"show","args":["ACD.EXE+02CFE","--asm"],"ok":true,"sourced":3}
+{"t":1796992466,"cmd":"show","args":["ACD.EXE+031FE","--asm"],"ok":true,"sourced":1}
+{"t":1796992476,"cmd":"show","args":["ACD.EXE+02F10","--asm"],"ok":true}
+{"t":1796992476,"cmd":"show","args":["ACD.EXE+032FE","--asm"],"ok":true}
+{"t":1796992485,"cmd":"show","args":["ACD.EXE+03745","--asm"],"ok":true}
+{"t":1796992485,"cmd":"show","args":["ACD.EXE+03763","--asm"],"ok":true}
+{"t":1796992485,"cmd":"show","args":["ACD.EXE+0377D","--asm"],"ok":true}
+{"t":1796992485,"cmd":"show","args":["ACD.EXE+0346B","--asm"],"ok":true}
+{"t":1796992485,"cmd":"show","args":["ACD.EXE+03698","--asm"],"ok":true}
+{"t":1796992535,"cmd":"show","args":["ACD.EXE+033BF","--asm"],"ok":true}
+{"t":1796992535,"cmd":"show","args":["ACD.EXE+23FB3","--asm"],"ok":true}
+{"t":1796992542,"cmd":"show","args":["ACD.EXE+0343C","--asm"],"ok":true}
+{"t":1796992542,"cmd":"show","args":["ACD.EXE+0343C","--asm"],"ok":true}
+{"t":1796992542,"cmd":"show","args":["ACD.EXE+23F1E","--asm"],"ok":true}
+{"t":1796992606,"cmd":"show","args":["ACD.EXE+036B6","--asm"],"ok":true}
+{"t":1796992606,"cmd":"show","args":["ACD.EXE+02DB5","--asm"],"ok":true}
+{"t":1796992617,"cmd":"show","args":["ACD.EXE+09AEA","--asm"],"ok":true}
+{"t":1796992617,"cmd":"show","args":["ACD.EXE+02CFE","--asm"],"ok":true,"sourced":3}
+{"t":1796992617,"cmd":"show","args":["ACD.EXE+02E97","--asm"],"ok":true}
+{"t":1796992672,"cmd":"show","args":["ACD.EXE+09CA4","--asm"],"ok":true}
+{"t":1796992672,"cmd":"show","args":["ACD.EXE+066F6","--asm"],"ok":true}
+{"t":1796992735,"cmd":"record","args":["mapnote"],"ok":true}
+{"t":1796992747,"cmd":"show","args":["ACD.EXE+09EE9","--asm"],"ok":true,"sourced":1}
+{"t":1796992754,"cmd":"trace","args":["mapnote"],"ok":true}
+{"t":1796992989,"cmd":"quirk","args":["automap_note_above_map","--at","ACD.EXE+03752","--what","a note's cell from a click on the automap (+03745) takes the row as the click's y less 28h over 3, unsigned: a click in the notes' area above the map's first row (y 23h to 27h, left of its right edge) puts the note about 5553h rows below the window, where it is never drawn, though it takes one of the level's 64 notes and a click there finds it again","--fix","the row divided signed and floored: the rows just above the window, the cells' grid's, drawn when the window is scrolled to them"],"ok":true}
+{"t":1796992989,"cmd":"quirk","args":["automap_margin_note_never_found","--at","ACD.EXE+0343C","--what","a note in the automap's margin (its x word's bit 15, its x on the screen) is tested by the click's search (+033BF, +0343C) as a map note, its screen x against the click's column (about 5547h past the window right of the map), so it is never found: it can't be edited or emptied, and a click on it begins another note there","--fix","a margin note found by the click on its text, from its place to its width and 8 rows down; edited at its place"],"ok":true}
+{"t":1796992989,"cmd":"quirk","args":["automap_note_column_zero","--at","ACD.EXE+23FF9","--what","a note's x word 0 marks it free (+032FE leaves it undrawn, +23FB3 writes a new note over the first such, +23F1E passes it), but 0 is also the level's first column: a note made there is never drawn and the next note is written over it; and the click's search (+033BF) tests free notes too, so a click on that column's cells at a free note's rows finds it and edits it, written back at x 0 and lost the same way","--fix","a note free when its x word is 0 and its text empty, as a freed or never written one's: one at column 0 with a text is drawn, found and kept; a free one isn't found"],"ok":true}
+{"t":1796992989,"cmd":"quirk","args":["automap_note_empty_kept","--at","ACD.EXE+032EE","--what","a new note on the automap left empty (Enter with nothing typed) is written by +23FB3 all the same, taking one of the level's 64 notes, drawn as nothing; an edited note emptied is freed (+032B6)","--fix","an empty new note isn't written, as an emptied one is freed"],"ok":true}
+{"t":1796993034,"cmd":"compare","args":["mapnote","--transplant","1"],"ok":true,"session":"mapnote","end":"match"}
+{"t":1796993038,"cmd":"trace","args":["mapnote"],"ok":true}
+{"t":1796993038,"cmd":"frame","args":["mapnote","--tick","80","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/mapnote80.png"],"ok":true}
+{"t":1796993043,"cmd":"frame","args":["mapnote","--tick","64","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/mapnote64.png"],"ok":true}
+{"t":1796993055,"cmd":"compare","args":["mapnote","--transplant","1","--fix","automap_note_above_map"],"ok":false,"session":"mapnote","end":"tick 85: the files"}
+{"t":1796993096,"cmd":"compare","args":["mapnote","--transplant","1","--fix","automap_margin_note_never_found"],"ok":false}
+{"t":1796993142,"cmd":"compare","args":["mapnote","--transplant","1","--fix","automap_note_empty_kept"],"ok":false,"session":"mapnote","end":"tick 85: the files"}
+{"t":1796993186,"cmd":"compare","args":["mapnote","--transplant","1","--fix","automap_note_column_zero"],"ok":true}
+{"t":1796993195,"cmd":"quirk","args":["--help"],"ok":false}
+{"t":1796993261,"cmd":"quirk","args":["automap_note_column_zero","--shown","test automap::tests::a_note_at_column_zero_is_free_both_ways: kept, a note at x 0 with a text is free; fixed, only a note at x 0 with its text empty"],"ok":true}
+{"t":1796993265,"cmd":"show","args":["ACD.EXE+031FE"],"ok":true,"sourced":1}
+{"t":1796993265,"cmd":"show","args":["ACD.EXE+032FE"],"ok":true}
+{"t":1796993265,"cmd":"show","args":["ACD.EXE+033BF"],"ok":true}
+{"t":1796993265,"cmd":"show","args":["ACD.EXE+0343C"],"ok":true}
+{"t":1796993265,"cmd":"show","args":["ACD.EXE+03745"],"ok":true}
+{"t":1796993265,"cmd":"show","args":["ACD.EXE+03763"],"ok":true}
+{"t":1796993266,"cmd":"show","args":["ACD.EXE+0346B"],"ok":true}
+{"t":1796993266,"cmd":"show","args":["ACD.EXE+03698"],"ok":true}
+{"t":1796993266,"cmd":"show","args":["ACD.EXE+036B6"],"ok":true}
+{"t":1796993266,"cmd":"show","args":["ACD.EXE+0377D"],"ok":true}
+{"t":1796993266,"cmd":"show","args":["ACD.EXE+23FB3"],"ok":true}
+{"t":1796993266,"cmd":"show","args":["ACD.EXE+23F1E"],"ok":true}
+{"t":1796993266,"cmd":"show","args":["ACD.EXE+02F10"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+032FE","automap_draw_notes","--evidence","sets DS:9288 18h, reads the level's 64 notes from the AUTOMAP file and draws each through +09E0A, a margin one at its x and y, a map one at +03763's place; matched by session mapnote"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+033BF","automap_find_note","--evidence","converts the click by +03745, reads each note's key and text and tests it with +0343C; on a hit saves its file position in DS:A892; matched by session mapnote"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+0343C","automap_note_hit","--evidence","compares the click's cell (DS:A884, A886) with a note's x (and 7FFFh), y to y+2 and the text's width over 3; matched by session mapnote"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+03745","automap_cell_at","--evidence","CDh less x over 3 and y less 28h over 3, plus DS:A880 and A882: the cell at a screen place"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+03763","automap_cell_place","--evidence","the inverse of +03745: CDh less 3 a column, 28h and 3 a row from DS:A880 and A882"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+0346B","automap_in_note_area","--evidence","carry clear for the mouse in x 19h-117h, y 23h-B7h, the area automap_note acts on"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+03698","automap_pointer_back","--evidence","puts the block under the automap's pointer back (DS:A874 to A87E) and clears DS:A888 bit 2"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+036B6","automap_pointer","--evidence","puts back the last block, keeps the block under pointer.img at the mouse and draws it, each poll of the automap's loop"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+0377D","automap_window","--evidence","DS:A880 and A882 from automap_view over 80h less 1Eh and 15h: the cells' window"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+02F10","automap_draw","--evidence","draws automap.img with the place's name (+02FFD), the cells' passes (+02F6D) and the notes (+032FE)"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+23FB3","automap_write_note","--evidence","copies 3Ch bytes to DS:1044 and writes the key and text into the first note whose x word is 0, after +23F1E; called by +031FE for a new note and by the town's doors"],"ok":true}
+{"t":1796993274,"cmd":"name","args":["ACD.EXE+23F1E","automap_note_noted","--evidence","carry set when a note of the level has the same key dword and the same text, case aside (+09C2C)"],"ok":true}
+{"t":1796993278,"cmd":"name","args":["ACD.EXE+03698","automap_pointer_back","--evidence","puts the block under the automap's pointer back (DS:A874 to A87E) and does DS:A888 & FDh"],"ok":true}
+{"t":1796993381,"cmd":"compare","args":["automap","--transplant","1"],"ok":true,"session":"automap","end":"match"}
+{"t":1796993385,"cmd":"compare","args":["wildmap","--transplant","1"],"ok":true,"session":"wildmap","end":"match"}
+{"t":1796993431,"cmd":"suspects","args":["mapnote"],"ok":true}
+{"t":1796993486,"cmd":"suspects","args":["mapnote","--lines","80"],"ok":true}
+{"t":1796993495,"cmd":"suspects","args":["--judge","ACD.EXE+03216","--not-a-bug","automap_note clears DS:1044's 50h bytes (14h dwords) before a new note: the text buffer, which the name text_buffer_first gives its first byte only"],"ok":true}

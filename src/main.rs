@@ -3177,7 +3177,7 @@ impl Arena {
             (Stage::Game, Modal::World) => "play",
             (Stage::Game, Modal::Save) => self.saving.as_ref().map_or("click", |s| s.wait.sync()),
             (Stage::Game, Modal::Sheet) => self.sheet_waits_at(),
-            (Stage::Game, Modal::Automap) => "automap_wait",
+            (Stage::Game, Modal::Automap) => self.automap_waits_at(),
             (Stage::Game, Modal::Logbook) => "logbook_wait",
             (Stage::Game, Modal::Spells) => "list_wait",
             (Stage::Game, Modal::Camp) => self.camp_waits_at(),
@@ -6547,6 +6547,11 @@ impl Screen {
             Drawn::AutomapPointer(mouse, [left, top, right, bottom]) => {
                 let clip = view::Clip { left: *left, top: *top, right: *right, bottom: *bottom };
                 interface::automap_pointer(&mut self.buffer, &mut self.automap_pointer, *mouse, &clip);
+            }
+            Drawn::AutomapPointerBack => {
+                if let Some(kept) = self.automap_pointer.take() {
+                    kept.put_back(&mut self.buffer);
+                }
             }
             Drawn::Centred {
                 font,

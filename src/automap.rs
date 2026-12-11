@@ -3,14 +3,17 @@
 //! input device's moves (+2F6A5, DS:8BEC), then the joystick's button 10h, Esc (`key_down[1]`) or a click on the
 //! exit's area (F0h-120h, A4h-BBh) leave it; a click on one of five buttons (DS:66CA's rectangles, DS:66F2's
 //! handlers) scrolls the view and draws it again, with no wait for the release (held, it scrolls on); a click
-//! elsewhere outside towns and the wilderness begins a note (`automap_note`, +031FE; not ported). It changes no mapped state of its own: its view and
-//! drawing are the presentation's (not drawn yet).
+//! elsewhere outside towns and the wilderness begins a note (`automap_note`, +031FE): its text edited and written into
+//! the level's AUTOMAP entry, the notes drawn on the map (+032FE). It changes no mapped state of its own: its view and
+//! drawing are the presentation's, its notes the AUTOMAP file's.
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::commands::Commands;
 use crate::drawn::Drawn;
+use crate::editor;
+use crate::interface::Font;
 use crate::{Arena, header_word, unported};
 
 /// `automap_buttons` (DS:66CA): five rectangles (x0, y0, x1, y1), the compass's up, down, right, left, middle.
@@ -28,6 +31,19 @@ const GRID_IN_FRAME: usize = 0xF000;
 const PACKED_END: usize = 0x8000;
 /// `seen_marks` (DS:6674): the 9 x 9 cells around the view's and how well each is seen from it, by row.
 const MARKS: u32 = 0x42074;
+/// Where a click may begin a note (`+0346B`): x from 19h to 117h, y from 23h to B7h.
+const NOTE_X: (u16, u16) = (0x19, 0x118);
+const NOTE_Y: (u16, u16) = (0x23, 0xB8);
+/// The map's right edge and its first row on the screen (`+03745`, `+03763`), a cell 3 pixels each way.
+const MAP_RIGHT: u16 = 0xCD;
+const MAP_TOP: u16 = 0x28;
+/// The notes' colours: drawn in 18h (`+032FE`), edited in 6 (`+03286`).
+const NOTE_COLOUR: u8 = 0x18;
+const EDIT_COLOUR: u8 = 6;
+/// A level's notes in its AUTOMAP entry, after its key: 64, each its key's two words and 3Ch bytes of text.
+const NOTE: usize = 0x40;
+const NOTES: usize = 64;
+const TEXT: usize = 0x3C;
 
 /// The automap while it shows: the level it began on (DS:A889, the level number put back as it closes) and the
 /// place the map is centred on (`automap_view`, DS:126C and DS:126E: x and y as moved_position's). The port's
@@ -36,6 +52,20 @@ const MARKS: u32 = 0x42074;
 pub struct Automap {
     pub level: u8,
     pub view: (i16, i16),
+    /// A note being written.
+    #[serde(default)]
+    pub note: Option<Note>,
+}
+
+/// A note on the automap being written (`automap_note`, +031FE): the text editor running on DS:1044 (its 3Ch bytes,
+/// as the note is written), the note's key (DS:A88A, A88C: its cell's x and y, or in the margin 8000h with its x on
+/// the screen, and its y) and the note found at the click, its number among the level's 64 (DS:A892, its place in the
+/// file), or none for a new one.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Note {
+    pub running: editor::Running,
+    pub key: (u16, u16),
+    pub found: Option<usize>,
 }
 
 /// A poll of the automap's loop.
@@ -55,6 +85,7 @@ impl Arena {
         let mut automap = Automap {
             level: self.level.number,
             view: (self.moved.x as i16, self.moved.y as i16),
+            note: None,
         };
         self.automap_clamp(&mut automap);
         self.automap = Some(automap);
@@ -75,23 +106,37 @@ impl Arena {
         self.run_automap(tick, false)
     }
 
-    /// The automap's loop from its wait (reached in the pass: `arrived`, it is the next tick if the hit counts).
+    /// Where the automap waits: its loop's wait, or a note's editor's.
+    pub(crate) fn automap_waits_at(&self) -> &'static str {
+        match self.automap.as_ref().and_then(|a| a.note.as_ref()) {
+            Some(note) => note.running.wait.sync(),
+            None => "automap_wait",
+        }
+    }
+
+    /// The automap's loop from its wait (reached in the pass: `arrived`, it is the next tick if the hit counts), a
+    /// note's editor's polls in it.
     fn run_automap(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+        let mut sync = self.automap_waits_at();
         let (mut polled, mut passed) = (0u64, 0u64);
         loop {
             if arrived {
-                if self.arrives("automap_wait", tick, polled, passed) {
+                if self.arrives(sync, tick, polled, passed) {
                     return false;
                 }
                 passed += 1;
             }
             polled += 1;
-            match self.automap_poll(tick) {
-                Polled::Again => arrived = true,
-                Polled::Closed => {
-                    self.close_automap();
-                    return true;
-                }
+            arrived = true;
+            let noting = self.automap.as_ref().is_some_and(|a| a.note.is_some());
+            let polled_now = if noting { self.note_poll(tick) } else { self.automap_poll(tick) };
+            if let Polled::Closed = polled_now {
+                self.close_automap();
+                return true;
+            }
+            let next = self.automap_waits_at();
+            if next != sync {
+                (sync, polled, passed) = (next, 0, 0);
             }
         }
     }
@@ -145,7 +190,11 @@ impl Arena {
         if self.level.location_kind != 4
             && !(self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0)
         {
-            unported("a note on the automap (automap_note, ACD.EXE+031FE)");
+            // +02EA1: the note, its editor's polls next; then (+02EA4) the map drawn again.
+            if self.begin_note(tick) {
+                return Polled::Again;
+            }
+            self.draw_automap();
         }
         Polled::Again
     }
@@ -252,15 +301,26 @@ impl Arena {
         self.drawn.extend([Drawn::FadedOut(12), Drawn::ScreenBack, Drawn::Copied, Drawn::PaletteBack]);
     }
 
+    /// `+0377D`: the cells' window, its first column and row (DS:A880, A882): the view's place over 80h, less 1Eh
+    /// columns and 15h rows.
+    fn automap_origin(&self) -> (u16, u16) {
+        let view = self.automap.as_ref().map_or((0, 0), |a| a.view);
+        ((view.0 as u16 >> 7).wrapping_sub(0x1E), (view.1 as u16 >> 7).wrapping_sub(0x15))
+    }
+
+    /// `+02F10`, the map drawn with every note.
+    fn draw_automap(&mut self) {
+        self.draw_automap_without(None);
+    }
+
     /// `+02F10`: `automap.img` into the buffer (+02FFD, +0582C); but at a location of kind 3, the place's name
     /// (DS:0A22) centred on x 7Bh at y 19h in colour 74h, then on 79h at 17h in 18h, in `font_a.dat` (+05368); the
-    /// cells (`+0377D`'s window: the view's place over 80h, less 1Eh columns and 15h rows); the notes (+032FE).
-    fn draw_automap(&mut self) {
-        let Some(automap) = &self.automap else { return };
-        let origin = (
-            (automap.view.0 as u16 >> 7).wrapping_sub(0x1E),
-            (automap.view.1 as u16 >> 7).wrapping_sub(0x15),
-        );
+    /// cells (`+0377D`'s window); the notes (+032FE), but the one being edited (DS:A888 & 1).
+    fn draw_automap_without(&mut self, editing: Option<usize>) {
+        if self.automap.is_none() {
+            return;
+        }
+        let origin = self.automap_origin();
         self.drawn.push(Drawn::Picture(PICTURE.into(), 0x10));
         if self.level.location_kind != 3 {
             let name: Vec<u8> =
@@ -287,20 +347,219 @@ impl Arena {
         };
         self.drawn.push(Drawn::AutomapCells(Box::new(cells)));
         if self.level.location_kind != 4 && !(self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0) {
-            self.automap_notes();
+            let notes = self.automap_notes(editing);
+            self.drawn.push(notes);
         }
     }
 
-    /// `+032FE`: the level's notes, from its AUTOMAP entry's first half (64 of a place and 60 characters), those in
-    /// the window drawn in `font_s.dat`: not ported; none kept is what the sessions have.
-    fn automap_notes(&self) {
-        let Ok(bytes) = rrc_runtime::original::saved(&self.automap_file.name()) else { return };
+    /// The level's notes from its AUTOMAP entry, as `+032FE` and `+033BF` read them (the file shorter: none).
+    fn note_bytes(&self) -> Vec<u8> {
+        let Ok(bytes) = rrc_runtime::original::saved(&self.automap_file.name()) else {
+            unported("the automap's notes read from an AUTOMAP file that isn't there (ACD.EXE+03306)");
+            return vec![];
+        };
         let at = self.automap_file.at as usize + 4;
-        let notes = bytes.get(at..at + 0x1000).unwrap_or(&[]);
-        if notes.chunks_exact(0x40).any(|note| note[..2] != [0, 0]) {
-            unported("a note on the automap drawn (ACD.EXE+032FE)");
+        bytes.get(at..at + NOTE * NOTES).map_or_else(Vec::new, <[u8]>::to_vec)
+    }
+
+    /// `+032FE`: the level's notes in colour 18h in `font_s.dat` (+09E0A), each at its place: one free (`note_free`)
+    /// or being edited (DS:A888 & 4: its place in the file DS:A892's) left out; one in the margin (x's bit 15) at its x
+    /// (less the bit) and y on the screen; one of a cell in the window (compared signed: from its first column and row,
+    /// 3Ch and 2Ah of them) at the cell's place (+03763), else none.
+    fn automap_notes(&self, editing: Option<usize>) -> Drawn {
+        let origin = self.automap_origin();
+        let (left, top) = (origin.0 as i16, origin.1 as i16);
+        let mut texts = vec![];
+        for (i, note) in self.note_bytes().chunks_exact(NOTE).enumerate() {
+            if Some(i) == editing || note_free(note) {
+                continue;
+            }
+            let (x, y) = (word(note, 0), word(note, 2));
+            let place = if x & 0x8000 != 0 {
+                (x & 0x7FFF, y)
+            } else {
+                let (column, row) = (x as i16, y as i16);
+                if column < left || row < top || column >= left.wrapping_add(0x3C) || row >= top.wrapping_add(0x2A) {
+                    continue;
+                }
+                self.note_place((x, y))
+            };
+            texts.push((place.0, place.1, note_text(note).to_vec()));
+        }
+        Drawn::Texts { font: NOTE_FONT, colour: NOTE_COLOUR, texts }
+    }
+
+    /// `+03745`: the cell at a place on the screen: CDh less its x over 3 columns, its y less 28h over 3 rows, from the
+    /// window's first (unsigned: a place right of the map, x past CDh, a column far off, which nothing finds). Above
+    /// the map's first row (y 23h to 27h) the row wraps to about 5553h below the window (quirk
+    /// `automap_note_above_map`); fixed, the rows above it, as the cells' grid has them.
+    fn note_cell(&self, (x, y): (u16, u16)) -> (u16, u16) {
+        let origin = self.automap_origin();
+        let row = if rrc_runtime::keeps("automap_note_above_map") {
+            y.wrapping_sub(MAP_TOP) / 3
+        } else {
+            (y.wrapping_sub(MAP_TOP) as i16).div_euclid(3) as u16
+        };
+        (origin.0.wrapping_add(MAP_RIGHT.wrapping_sub(x) / 3), origin.1.wrapping_add(row))
+    }
+
+    /// `+03763`: a cell's place on the screen: CDh less 3 pixels a column from the window's first, 28h and 3 a row.
+    fn note_place(&self, (x, y): (u16, u16)) -> (u16, u16) {
+        let origin = self.automap_origin();
+        (
+            MAP_RIGHT.wrapping_sub(x.wrapping_sub(origin.0).wrapping_mul(3)),
+            y.wrapping_sub(origin.1).wrapping_mul(3).wrapping_add(MAP_TOP),
+        )
+    }
+
+    /// `+033BF`: the note at the click (DS:A884, A886: its cell, `+03745`), by `+0343C` on each of the level's notes:
+    /// its x (less bit 15) from the click's to the click's and its text's width (`+066F6`, in `font_s.dat`) over 3, its
+    /// y from the click's less 2 to the click's, compared signed. A note in the margin (bit 15: its x on the screen) is
+    /// tested so too, its x on the screen against the click's column, and never found (quirk
+    /// `automap_margin_note_never_found`: a click on it begins another); fixed, the click on its text, from its place
+    /// to its width and 8 rows down. Every note is tested, a free one too (quirk `automap_note_column_zero`; fixed,
+    /// not a free one).
+    fn find_note(&self, notes: &[u8], font: &Font) -> Option<usize> {
+        let click = (self.mouse.x, self.mouse.y);
+        let (column, row) = self.note_cell(click);
+        let (column, row) = (column as i16, row as i16);
+        notes.chunks_exact(NOTE).position(|note| {
+            if note_free(note) && !rrc_runtime::keeps("automap_note_column_zero") {
+                return false;
+            }
+            let (x, y) = (word(note, 0), word(note, 2));
+            let width = font.width(note_text(note));
+            if x & 0x8000 != 0 && !rrc_runtime::keeps("automap_margin_note_never_found") {
+                let x = x & 0x7FFF;
+                return (x..=x.wrapping_add(width)).contains(&click.0) && (y..=y.wrapping_add(8)).contains(&click.1);
+            }
+            let (x, y) = ((x & 0x7FFF) as i16, y as i16);
+            let least = x.wrapping_sub((width / 3 & 0xFF) as i16);
+            column <= x && row >= y && row <= y.wrapping_add(2) && column >= least
+        })
+    }
+
+    /// `automap_note` (+031FE), a click on the automap outside towns and the wilderness, not on its ways out or
+    /// buttons: none outside the notes' area (+0346B). Else the pointer's place put back (+03698), the note at the
+    /// click found (+033BF) or a new one begun: DS:1044 cleared (50h bytes), its key the click's cell (+03745), or right
+    /// of the map (x past CDh) 8000h with the click's x on the screen, and its y; the editor at the click. A found one:
+    /// its text kept (into DS:929E, to its zero) while the map is drawn again without it (DS:A888 | 1, +02F10, whose
+    /// reads leave the level's last note in DS:1044), then copied back over that; the editor at its place (+03763;
+    /// fixed `automap_margin_note_never_found`, a margin's at its x and y), the cursor by the click's offset from it
+    /// (+0A1B9). The editor (+09EE9, the key queue emptied): in colour 6 in `font_s.dat`, 140h less the click's x wide
+    /// and 6 high, its text at most a quarter of that wide (3Bh at most). True when the editor runs.
+    fn begin_note(&mut self, tick: &Tick) -> bool {
+        let (x, y) = (self.mouse.x, self.mouse.y);
+        if !(NOTE_X.0..NOTE_X.1).contains(&x) || !(NOTE_Y.0..NOTE_Y.1).contains(&y) {
+            return false;
+        }
+        self.drawn.push(Drawn::AutomapPointerBack);
+        let notes = self.note_bytes();
+        let font = Font::named(NOTE_FONT);
+        let (buffer, key, found, at, offset) = match self.find_note(&notes, &font) {
+            None => {
+                let key = if x > MAP_RIGHT { (0x8000 | x, y) } else { self.note_cell((x, y)) };
+                (vec![0; TEXT], key, None, (x, y), 0)
+            }
+            Some(i) => {
+                let note = &notes[i * NOTE..i * NOTE + NOTE];
+                let key = (word(note, 0), word(note, 2));
+                self.draw_automap_without(Some(i));
+                let mut buffer = notes[NOTES * NOTE - TEXT..].to_vec();
+                let text = note_text(note);
+                buffer[..text.len()].copy_from_slice(text);
+                if let Some(b) = buffer.get_mut(text.len()) {
+                    *b = 0;
+                }
+                let at = if key.0 & 0x8000 != 0 && !rrc_runtime::keeps("automap_margin_note_never_found") {
+                    (key.0 & 0x7FFF, key.1)
+                } else {
+                    self.note_place(key)
+                };
+                (buffer, key, Some(i), at, x.wrapping_sub(at.0) as i16)
+            }
+        };
+        let width = 0x140u16.wrapping_sub(x);
+        let size = (width, 6);
+        let mut editor = editor::Editor::new(buffer, at, size, (width >> 2).min(0x3B), false);
+        editor.cursor = crate::spellmaker::cursor_at(&font, editor.text(), offset);
+        editor::empty_key_queue(tick);
+        self.drawn.extend([
+            Drawn::EditorBox { at, size, font: NOTE_FONT, colour: EDIT_COLOUR },
+            Drawn::Text { text: editor.text().to_vec(), cursor: editor.cursor, copied: true },
+        ]);
+        let running = editor::Running { editor, ..editor::Running::default() };
+        if let Some(a) = &mut self.automap {
+            a.note = Some(Note { running, key, found });
+        }
+        true
+    }
+
+    /// A poll of a note's editor; ended, the note written (`+032A8`) and the map drawn again (+02EA4).
+    fn note_poll(&mut self, tick: &Tick) -> Polled {
+        let Some(mut note) = self.automap.as_mut().and_then(|a| a.note.take()) else { return Polled::Again };
+        match self.edit_poll(tick, &mut note.running) {
+            editor::Polled::Again => {
+                if let Some(a) = &mut self.automap {
+                    a.note = Some(note);
+                }
+            }
+            editor::Polled::Ended(_) => {
+                self.end_note(&note);
+                self.draw_automap();
+            }
+        }
+        Polled::Again
+    }
+
+    /// `+032A8`, the note's editor ended: a found note written back in its place, its x word 0 if its text is empty
+    /// (freed), its key's 4 bytes and DS:1044's 3Ch (+032BC); a new one by `+23FB3`, an empty one too (quirk
+    /// `automap_note_empty_kept`: it takes one of the 64; fixed, none written).
+    fn end_note(&mut self, note: &Note) {
+        use rrc_runtime::original::{save, saved};
+        let mut text = note.running.editor.buffer.clone();
+        text.resize(TEXT, 0);
+        let Some(i) = note.found else {
+            if text[0] != 0 || rrc_runtime::keeps("automap_note_empty_kept") {
+                self.write_note(note.key, &text);
+            }
+            return;
+        };
+        let x = if text[0] == 0 { 0 } else { note.key.0 };
+        let name = self.automap_file.name();
+        let Ok(mut bytes) = saved(&name) else {
+            unported("a note written into an AUTOMAP file that isn't there (ACD.EXE+032BC)");
+            return;
+        };
+        let at = self.automap_file.at as usize + 4 + i * NOTE;
+        if bytes.len() < at + NOTE {
+            bytes.resize(at + NOTE, 0);
+        }
+        bytes[at..at + 2].copy_from_slice(&x.to_le_bytes());
+        bytes[at + 2..at + 4].copy_from_slice(&note.key.1.to_le_bytes());
+        bytes[at + 4..at + NOTE].copy_from_slice(&text);
+        if let Err(e) = save(&name, &bytes) {
+            unported(&format!("the AUTOMAP file written: {e}"));
         }
     }
+}
+
+/// A note's two words.
+fn word(note: &[u8], at: usize) -> u16 {
+    u16::from_le_bytes([note[at], note[at + 1]])
+}
+
+/// A note's text, to its zero.
+fn note_text(note: &[u8]) -> &[u8] {
+    let text = &note[4..NOTE];
+    &text[..text.iter().position(|&b| b == 0).unwrap_or(text.len())]
+}
+
+/// Whether a note is free: its x word 0. That is the map's first column's too (quirk `automap_note_column_zero`: a
+/// note made there is never drawn and the next note is written over it, and a click on that column's cells finds a
+/// free one); fixed, its x word 0 and its text empty, as a freed or never written one's.
+fn note_free(note: &[u8]) -> bool {
+    note[..2] == [0, 0] && (rrc_runtime::keeps("automap_note_column_zero") || note[4] == 0)
 }
 
 /// The AUTOMAP file's entries: 16, each a level's key (`automap_key`, +0386F) and 2000h bytes, the level's seen
@@ -445,20 +704,25 @@ impl Arena {
         [&memory[..], &memory[..], &memory[..0x42]].concat()
     }
 
-    /// `+23FB3`: a place's name noted on the automap at cell (`x`, `y`): the 60 bytes from DS:7979 (the 48 formatted,
-    /// `bar_pointer_shown`, which the mouse zones cleared with the mouse in the view, `+285E4`, and the program's
-    /// bytes from DS:79AA, its texts) copied to DS:1044, and written into the level's entry of the AUTOMAP file (its first half
-    /// after the key: 64 notes of the cell's two words and 60 bytes) in the first note whose x word is 0, none past
-    /// 64; unless a note has the cell and the name already (`+23F1E`: the names compared to their NULs, case aside,
-    /// `+09C30`). A note's x word 0 is a free one, so a place in the column 0 would be noted again: a town's door is
-    /// never there (changes nothing).
+    /// `+23FB3` for a place's name noted on the automap at cell (`x`, `y`): the 60 bytes from DS:7979 (the 48
+    /// formatted, `bar_pointer_shown`, which the mouse zones cleared with the mouse in the view, `+285E4`, and the
+    /// program's bytes from DS:79AA, its texts).
     pub(crate) fn automap_note(&mut self, x: u16, y: u16) {
-        use rrc_runtime::original::{program, save, saved};
+        use rrc_runtime::original::program;
         let mut note = self.formatted.0.clone();
         note.resize(crate::Formatted::SIZE, 0);
         // `bar_pointer_shown`: cleared, the button released in the view.
         note.push(0);
         note.extend(program().bytes(0x3BA00 + 0x79AA, 11));
+        self.write_note((x, y), &note);
+    }
+
+    /// `+23FB3`: a note's 3Ch bytes copied to DS:1044 and written with its key into the level's entry of the AUTOMAP
+    /// file (its first half after the key: 64 notes of the key's two words and 3Ch bytes) in the first free note
+    /// (`note_free`), none past 64; unless a note not free has the key and the text already (`+23F1E`: the key's
+    /// dword, the texts compared to their NULs, case aside, `+09C30`).
+    fn write_note(&mut self, (x, y): (u16, u16), note: &[u8]) {
+        use rrc_runtime::original::{save, saved};
         let name = self.automap_file.name();
         let Ok(mut bytes) = saved(&name) else {
             unported("a note written into an AUTOMAP file that isn't there (ACD.EXE+23FC2)");
@@ -475,17 +739,16 @@ impl Arena {
                 (p != q || p == 0).then_some(p == q)
             }) == Some(true)
         };
-        let word = |bytes: &[u8], i: usize| u16::from_le_bytes([bytes[i], bytes[i + 1]]);
-        let noted = (0..64).map(|i| at + i * 0x40).any(|n| {
-            word(&bytes, n) != 0 && (word(&bytes, n), word(&bytes, n + 2)) == (x, y) && same(&note, &bytes[n + 4..n + 0x40])
+        let noted = (0..NOTES).map(|i| &bytes[at + i * NOTE..at + (i + 1) * NOTE]).any(|n| {
+            !note_free(n) && (word(n, 0), word(n, 2)) == (x, y) && same(note, &n[4..NOTE])
         });
         if noted {
             return;
         }
-        let Some(n) = (0..64).map(|i| at + i * 0x40).find(|&n| word(&bytes, n) == 0) else { return };
+        let Some(n) = (0..NOTES).map(|i| at + i * NOTE).find(|&n| note_free(&bytes[n..n + NOTE])) else { return };
         bytes[n..n + 2].copy_from_slice(&x.to_le_bytes());
         bytes[n + 2..n + 4].copy_from_slice(&y.to_le_bytes());
-        bytes[n + 4..n + 0x40].copy_from_slice(&note);
+        bytes[n + 4..n + NOTE].copy_from_slice(&note[..TEXT]);
         if let Err(e) = save(&name, &bytes) {
             unported(&format!("the AUTOMAP file written: {e}"));
         }
@@ -555,6 +818,7 @@ fn unpack(packed: &[u8]) -> Vec<u8> {
 /// DS:6652, the notes').
 pub const PICTURE: &str = "automap.img";
 pub const TITLE_FONT: u32 = 0x3BA00 + 0x665D;
+pub const NOTE_FONT: u32 = 0x3BA00 + 0x6652;
 
 /// What `+02F10` draws the cells from: the cells' window (`A880`, `A882`: its first column and row), the level's size
 /// (DS:C357, C359), the camera's cell as the view last walked (DS:CCA4, CCA6), `player_angle`, the wilderness's
@@ -767,4 +1031,25 @@ fn edge(buffer: &mut [u8], at: usize, colour: u8) {
     let n = get(buffer, row2 + 1, 0x501);
     mix(buffer, row2 + 1, n);
     corner(buffer, row2 + 2, 0x144, 0x501);
+}
+
+#[cfg(test)]
+mod tests {
+    /// Quirk `automap_note_column_zero`: kept, a note at the level's first column (x word 0) is free, its text
+    /// notwithstanding; fixed, only with its text empty, as a never written or freed one's.
+    #[test]
+    fn a_note_at_column_zero_is_free_both_ways() {
+        let mut written = vec![0u8; super::NOTE];
+        written[2] = 7;
+        written[4..7].copy_from_slice(b"abc");
+        let mut freed = vec![0u8; super::NOTE];
+        freed[2] = 7;
+        assert!(super::note_free(&written));
+        assert!(super::note_free(&freed));
+        assert_eq!(super::note_text(&written), b"abc");
+        rrc_runtime::fix("automap_note_column_zero");
+        assert!(!super::note_free(&written));
+        assert!(super::note_free(&freed));
+        assert!(super::note_free(&[0; super::NOTE]));
+    }
 }

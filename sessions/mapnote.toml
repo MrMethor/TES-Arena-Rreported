@@ -1,0 +1,16 @@
+description = "a note on the automap from the cell session's end: one on the map, one in its margin, the first edited, the margin's clicked again, an empty one, one above the map"
+inputs = "mapnote.inputs"
+seconds = 496.0
+
+[from]
+session = "cell"
+tick = 750
+cycle = 3717394297
+
+[trace]
+hash = "58f5c3600a6997b1d5e72e7768076b5dbfbd2568c66ea7458fced218ca50f030"
+run = "23dbfa37912d6cd796164050ae1d2595697f21ba08bd0ef0aba2eef1f81f09ea"
+ticks = 85
+clockwork = "0.1.0"
+memory = "5ec3ee986c710f371b78f0bdf6e1965c6aa23b4b1607d06e2aa02828de29463d"
+identity = "0b7b8b25c62c456f71cb0336fd94f86b53b5012c4ace7ff45b28e59f1cf06a10"

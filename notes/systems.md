@@ -290,7 +290,7 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 - `+056CC` draws an IMG file by flags in BX: 1 keeps what's under it, 2 to a given place, 4 read into EMS
   (DS:9030's segment).
 
-## The automap (ported and drawn: `src/automap.rs`; session `automap` matches in every field, frame and sound)
+## The automap (ported and drawn: `src/automap.rs`; sessions `automap`, `wildmap`, `mapnote` match in every field, frame, sound and file)
 
 `automap_key` (+2587A, M) calls `automap` (+02CFE): DS:A866/A865 from `exit_walls`, DS:A888 & FDh, the level
 noted (`automap_level` DS:A889), the screen saved (+0A69E), the view (`automap_view` DS:126C/126E: x and y as
@@ -302,7 +302,7 @@ the five buttons (`automap_buttons` DS:66CA in order, the first hit: up, down, r
 `automap_handlers` DS:66F2: `automap_up` DS:126E - 80h, `_down` + 80h, `_right` DS:126C - 80h, `_left` + 80h,
 `_centre` back to moved_position; each `automap_clamp`), held they scroll every poll (no release wait: the
 session's held click scrolled five times in one tick); elsewhere, not in location_kind 4 nor the wilderness,
-`automap_note` (+031FE: a player's note, as OpenTESArena's `AutomapUiState` has; not ported). Closing (+02EAA):
+`automap_note` (+031FE: a player's note, below), then +02F10 draws it all again. Closing (+02EAA):
 memory freed, the screen and palette back (+0A7A0), DS:8F96/8F98 0, the level number back. `automap_clamp`
 works only in levels at least 60 by 42 (the header's +21/+23). Prior art: OpenTESArena `AutomapUiMVC.h`
 (the compass regions, the drawing area 25,40,179,125, the colours).
@@ -341,8 +341,33 @@ in one pass, every cell of the window, seen or not: a wall (a word above 0) of s
 C91C, C91F, C920) 94h, another 30h; a flat (8xxxh) of `keeper_flat` 94h; else by the floor, whose words are its
 textures' segments in the page frame (E000h on, 100h a texture): the second texture's (DS:9030's frame and 100h)
 30h, from `floor_limit` (ECxxh) B4h, else nothing (the picture's parchment); the player's cell (DS:CCA4, the view's camera) its arrow (+24129) by the angle's
-eighth. Notes (+032FE) aren't drawn (noted unported where one is kept). Each poll copies the buffer, then draws
-`pointer.img` at the mouse, its bottom row there (+036B6), what it covers kept and put back next poll.
+eighth. Each poll copies the buffer, then draws `pointer.img` at the mouse, its bottom row there (+036B6), what it
+covers kept and put back next poll (+03698; DS:A888 & 2 says one is kept).
+
+**Notes** (session `mapnote`). A level's 64 notes are its AUTOMAP entry's first 1000h after the key, each its key's
+two words and 3Ch bytes of text: x the cell's (it grows to the left on the screen) or, in the margin right of the map,
+8000h with the x on the screen; y the cell's or the screen's. `automap_draw_notes` (+032FE, at the end of every
++02F10 but at kind 4 and in the wilderness) draws each in 18h in `font_s.dat` (DS:6652, the font +02FFD leaves set)
+through +09E0A: one whose x word is 0 is free and left out, a margin one at its x and y, a map one only in the window
+(signed, A880..+3Ch, A882..+2Ah) at `automap_cell_place` (+03763: CDh less 3 a column, 28h and 3 a row). A click
+(`automap_note`, +031FE) acts only in x 19h-117h, y 23h-B7h (+0346B): the pointer's place put back (+03698), then
+`automap_find_note` (+033BF) takes the click's cell (`automap_cell_at`, +03745, into DS:A884/A886) and tests every
+note (+0343C, signed: x & 7FFFh from the click's column to it plus the text's width in pixels over 3, y from the
+click's row less 2 to it); found, its file place goes to DS:A892/A894. A new note: DS:1044 cleared (50h bytes), its
+key the click's cell, or past x CDh 8000h | x and y, the editor at the click with its cursor 0. A found one: its
+text copied to DS:929E (to its zero), DS:A888 | 1, the map drawn again without it (the note at DS:A892's place
+skipped, DS:A888 | 4), which leaves the level's last note in DS:1044, then the text copied back over that; the editor
+at its place, the cursor by the click's offset from it (+0A1B9). The editor (+09EE9): colour 6, the box 140h less
+the click's x wide and 6 high, the text at most a quarter of that (3Bh at most). Ended: a found note written back
+in its place (its x word 0 if emptied: freed), the key's 4 bytes and DS:1044's 3Ch; a new one by
+`automap_write_note` (+23FB3, which the town's doors use too for the directions): unless `automap_note_noted`
+(+23F1E) finds the same key and text (case aside) in a note not free, into the first free note. The bugs, each a
+quirk: a click above the map's first row puts its note 5553h rows away, the division unsigned
+(`automap_note_above_map`); a margin note is tested against the click's column and never found, so it can't be
+edited and a click on it makes another (`automap_margin_note_never_found`); x 0 is both free and the first column
+(`automap_note_column_zero`, a test shows it: no session reaches the column); an empty new note is written
+(`automap_note_empty_kept`). The bytes after a note's zero are written as DS:1044 holds them, which the files'
+comparison checks.
 
 ## The world map's key (`src/travel.rs`; session `travel`)
 

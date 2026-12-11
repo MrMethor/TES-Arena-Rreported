@@ -50,11 +50,43 @@ shown = "mainload tick 10: automap_seen[425]"
 provenance = "agent"
 
 [[quirk]]
+name = "automap_margin_note_never_found"
+at = "ACD.EXE+0343C"
+what = "a note in the automap's margin (its x word's bit 15, its x on the screen) is tested by the click's search (+033BF, +0343C) as a map note, its screen x against the click's column (about 5547h past the window right of the map), so it is never found: it can't be edited or emptied, and a click on it begins another note there"
+fix = "a margin note found by the click on its text, from its place to its width and 8 rows down; edited at its place"
+shown = "mapnote tick 51: the screen"
+provenance = "agent"
+
+[[quirk]]
 name = "automap_new_file_low_memory"
 at = "ACD.EXE+0356C"
 what = "+03546 makes a missing AUTOMAP file (or one not 20040h long) by writing level_map_segment's 64 KB from 0 twice (FFFFh bytes each) and 42h more, then its next entry's key and 2000h zeros; at a new game's first level the segment is still 0, so the file is the machine's first 64 KB (the interrupt table, the BIOS's data, DOS's and the program's loaded image): entries 1 to 15 keep that memory, their keys included, and a later level whose key matches one takes that memory as its automap's notes and seen cells"
 fix = "the new file's other entries zeros (key 0, nothing seen)"
 shown = "cell tick 750: the files (AUTOMAP.64)"
+provenance = "agent"
+
+[[quirk]]
+name = "automap_note_above_map"
+at = "ACD.EXE+03752"
+what = "a note's cell from a click on the automap (+03745) takes the row as the click's y less 28h over 3, unsigned: a click in the notes' area above the map's first row (y 23h to 27h, left of its right edge) puts the note about 5553h rows below the window, where it is never drawn, though it takes one of the level's 64 notes and a click there finds it again"
+fix = "the row divided signed and floored: the rows just above the window, the cells' grid's, drawn when the window is scrolled to them"
+shown = "mapnote tick 85: the files (AUTOMAP.64)"
+provenance = "agent"
+
+[[quirk]]
+name = "automap_note_column_zero"
+at = "ACD.EXE+23FF9"
+what = "a note's x word 0 marks it free (+032FE leaves it undrawn, +23FB3 writes a new note over the first such, +23F1E passes it), but 0 is also the level's first column: a note made there is never drawn and the next note is written over it; and the click's search (+033BF) tests free notes too, so a click on that column's cells at a free note's rows finds it and edits it, written back at x 0 and lost the same way"
+fix = "a note free when its x word is 0 and its text empty, as a freed or never written one's: one at column 0 with a text is drawn, found and kept; a free one isn't found"
+shown = "test automap::tests::a_note_at_column_zero_is_free_both_ways: kept, a note at x 0 with a text is free; fixed, only a note at x 0 with its text empty"
+provenance = "agent"
+
+[[quirk]]
+name = "automap_note_empty_kept"
+at = "ACD.EXE+032EE"
+what = "a new note on the automap left empty (Enter with nothing typed) is written by +23FB3 all the same, taking one of the level's 64 notes, drawn as nothing; an edited note emptied is freed (+032B6)"
+fix = "an empty new note isn't written, as an emptied one is freed"
+shown = "mapnote tick 85: the files (AUTOMAP.64)"
 provenance = "agent"
 
 [[quirk]]
