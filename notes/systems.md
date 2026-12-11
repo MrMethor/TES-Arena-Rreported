@@ -335,8 +335,12 @@ Rrecreate D235); on its own it writes its map and zeros.
 74h then 79h, 17h in 18h (not at location kind 3); the 60 x 42 cells at (25, 40), 3 x 3 each, the columns from
 the window's last (+0377D: the view over 80h less 1Eh, 15h) to its first, coloured by +0303C from the map and
 floor words, the seen value's darkness, `floor_limit`, the exits' and special walls; a second pass (but in the
-wilderness: +03161, not ported) edges each cell with its neighbours' pixels where they are alike (+241E1, +240F1:
-its signed compares kept); the player's cell (DS:CCA4, the view's camera) its arrow (+24129) by the angle's
+wilderness) edges each cell with its neighbours' pixels where they are alike (+241E1, +240F1: its signed compares
+kept). In the wilderness (`+02F9E`: `world` & 4 and `world2` & 200h; session `wildmap`) the colours are `+03161`'s
+in one pass, every cell of the window, seen or not: a wall (a word above 0) of special walls 1, 5, 8 or 9 (DS:C918,
+C91C, C91F, C920) 94h, another 30h; a flat (8xxxh) of `keeper_flat` 94h; else by the floor, whose words are its
+textures' segments in the page frame (E000h on, 100h a texture): the second texture's (DS:9030's frame and 100h)
+30h, from `floor_limit` (ECxxh) B4h, else nothing (the picture's parchment); the player's cell (DS:CCA4, the view's camera) its arrow (+24129) by the angle's
 eighth. Notes (+032FE) aren't drawn (noted unported where one is kept). Each poll copies the buffer, then draws
 `pointer.img` at the mouse, its bottom row there (+036B6), what it covers kept and put back next poll.
 

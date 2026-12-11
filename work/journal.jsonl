@@ -15336,3 +15336,46 @@
 {"t":1796991888,"cmd":"name","args":["ACD.EXE+12E68","attributes_name","the attributes' button 10: its place filled in FBh, the text editor (+09EE5) on the record's name, 14h at most; ended, the page drawn again (session rename)"],"ok":false}
 {"t":1796991891,"cmd":"name","args":["ACD.EXE+12E68","attributes_name","--evidence","the attributes' button 10: its place filled in FBh, the text editor (+09EE5) on the record's name, 14h at most; ended, the page drawn again (session rename)"],"ok":true}
 {"t":1796991973,"cmd":"compare","args":["questions"],"ok":true,"session":"questions","end":"match"}
+{"t":1796991993,"cmd":"show","args":["ACD.EXE+02F10","--asm"],"ok":true}
+{"t":1796991995,"cmd":"show","args":["ACD.EXE+02F6D","--asm"],"ok":true}
+{"t":1796991996,"cmd":"show","args":["ACD.EXE+03161","--asm"],"ok":true}
+{"t":1796991998,"cmd":"show","args":["ACD.EXE+02F9E","--asm"],"ok":true}
+{"t":1796991998,"cmd":"show","args":["ACD.EXE+0303C","--asm"],"ok":true}
+{"t":1796992010,"cmd":"show","args":["ACD.EXE+0303C","--asm"],"ok":true}
+{"t":1796992010,"cmd":"show","args":["ACD.EXE+02F9E","--asm"],"ok":true}
+{"t":1796992016,"cmd":"show","args":["DS:9030"],"ok":true}
+{"t":1796992016,"cmd":"show","args":["DS:CCCE"],"ok":true,"sourced":3}
+{"t":1796992016,"cmd":"show","args":["DS:CCD0"],"ok":true,"sourced":3}
+{"t":1796992016,"cmd":"show","args":["DS:C918"],"ok":true}
+{"t":1796992016,"cmd":"show","args":["DS:C91C"],"ok":true}
+{"t":1796992016,"cmd":"show","args":["DS:C91F"],"ok":true}
+{"t":1796992016,"cmd":"show","args":["DS:C920"],"ok":true}
+{"t":1796992016,"cmd":"show","args":["DS:C943"],"ok":true,"sourced":3}
+{"t":1796992016,"cmd":"show","args":["DS:C357"],"ok":true}
+{"t":1796992017,"cmd":"show","args":["DS:D806"],"ok":true,"sourced":1}
+{"t":1796992046,"cmd":"show","args":["DS:66CA","--bytes","40"],"ok":true,"sourced":3}
+{"t":1796992048,"cmd":"show","args":["DS:66CA","--bytes","40"],"ok":true,"sourced":3}
+{"t":1796992061,"cmd":"record","args":["wildmap"],"ok":true}
+{"t":1796992064,"cmd":"peek","args":["wildmap","--tick","3","DS:9030","--len","2"],"ok":true}
+{"t":1796992064,"cmd":"peek","args":["wildmap","--tick","3","floor_limit"],"ok":true}
+{"t":1796992065,"cmd":"peek","args":["wildmap","--tick","3","special_walls"],"ok":true}
+{"t":1796992065,"cmd":"peek","args":["wildmap","--tick","3","keeper_flat"],"ok":true}
+{"t":1796992065,"cmd":"peek","args":["wildmap","--tick","3","DS:C357","--len","4"],"ok":true}
+{"t":1796992074,"cmd":"peek","args":["wildmap","--tick","3","floor_map_segment"],"ok":true}
+{"t":1796992074,"cmd":"peek","args":["wildmap","--tick","3","level_map_segment"],"ok":true}
+{"t":1796992077,"cmd":"peek","args":["wildmap","--tick","3","MEM+7BE00","--len","32768"],"ok":true}
+{"t":1796992077,"cmd":"peek","args":["wildmap","--tick","3","MEM+73DF0","--len","32768"],"ok":true}
+{"t":1796992195,"cmd":"compare","args":["wildmap","--transplant","1"],"ok":true,"session":"wildmap","end":"match"}
+{"t":1796992199,"cmd":"trace","args":["wildmap"],"ok":true}
+{"t":1796992215,"cmd":"suspects","args":["wildmap"],"ok":true}
+{"t":1796992223,"cmd":"frame","args":["wildmap","--tick","1","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/wm1.png"],"ok":true}
+{"t":1796992223,"cmd":"frame","args":["wildmap","--tick","20","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/wm20.png"],"ok":true}
+{"t":1796992237,"cmd":"record","args":["wildmap"],"ok":true}
+{"t":1796992237,"cmd":"trace","args":["wildmap"],"ok":true}
+{"t":1796992243,"cmd":"compare","args":["wildmap","--transplant","1"],"ok":true,"session":"wildmap","end":"match"}
+{"t":1796992243,"cmd":"frame","args":["wildmap","--tick","5","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/wm5.png"],"ok":true}
+{"t":1796992249,"cmd":"frame","args":["wildmap","--tick","8","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/wm8.png"],"ok":true}
+{"t":1796992249,"cmd":"frame","args":["wildmap","--tick","12","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/wm12.png"],"ok":true}
+{"t":1796992249,"cmd":"frame","args":["wildmap","--tick","15","--out","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/wm15.png"],"ok":true}
+{"t":1796992267,"cmd":"name","args":["ACD.EXE+03161","automap_wild_colour","--evidence","the wilderness's cell colour for the automap: walls 30h or 94h (special walls 1, 5, 8, 9), keeper_flat's flats 94h, the floor's second texture 30h, from floor_limit B4h (session wildmap)"],"ok":true}
+{"t":1796992284,"cmd":"suspects","args":["wildmap"],"ok":true}

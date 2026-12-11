@@ -283,6 +283,7 @@ impl Arena {
             floor_limit: self.level.floor_limit,
             exits: (wall(0), wall(1)),
             special: self.level.special_walls.clone(),
+            keeper: self.level.keeper_flat,
         };
         self.drawn.push(Drawn::AutomapCells(Box::new(cells)));
         if self.level.location_kind != 4 && !(self.flags.world & 4 != 0 && self.flags.world2 & 0x200 != 0) {
@@ -572,6 +573,9 @@ pub struct Cells {
     pub floor_limit: u16,
     pub exits: (u8, u8),
     pub special: Vec<u8>,
+    /// `keeper_flat` (DS:C943): the wilderness's tents and haystacks.
+    #[serde(default)]
+    pub keeper: u8,
 }
 
 /// The player's arrow (+24129).
@@ -633,22 +637,50 @@ impl Cells {
         shade(if floor == self.floor_limit.wrapping_add(0x100) { 0xB4 } else { 0x94 }, dark)
     }
 
-    /// `+02F6D`, twice: the 60 by 42 cells at (25, 40) on, 3 by 3 pixels each, the columns from the window's last to
-    /// its first; the first pass fills each cell, the second (but in the wilderness) edges each with its neighbours'
-    /// (+241E1). The player's cell is its arrow in both.
-    pub fn draw(&self, buffer: &mut [u8]) {
-        if self.wild {
-            unported("the automap in the wilderness (ACD.EXE+03161)");
-            return;
+    /// `+03161`: a cell's colour in the wilderness, seen or not (`automap_seen` isn't read): a wall (a word above 0)
+    /// of special walls 1, 5, 8 or 9 (DS:C918, C91C, C91F, C920) 94h, another 30h; a flat (8xxxh) of `keeper_flat`
+    /// 94h; else by the floor, whose words are its textures' segments in the page frame: the second texture's
+    /// (DS:9030's frame and 100h) 30h, from `floor_limit` B4h, else none.
+    fn wild_colour(&self, x: u16, y: u16) -> Option<u8> {
+        if (x as i16) < 0 || (y as i16) < 0 || x >= self.size.0 || y >= self.size.1 {
+            return None;
         }
-        for pass in 0..2 {
+        if (x, y) == self.camera {
+            return Some(ARROW);
+        }
+        let at = usize::from(y & 0xFF) << 7 | usize::from(x & 0x7F);
+        let word = self.map.get(at).copied().unwrap_or(0);
+        let texture = word as u8 & 0x3F;
+        if (word as i16) > 0 {
+            let special = [1, 5, 8, 9].iter().any(|&i| self.special.get(i) == Some(&texture));
+            return Some(if special { 0x94 } else { 0x30 });
+        }
+        if word >> 12 == 8 && texture == self.keeper {
+            return Some(0x94);
+        }
+        let floor = self.floor.get(at).copied().unwrap_or(0);
+        if floor == crate::new_game::PAGE_FRAME + 0x100 {
+            Some(0x30)
+        } else if floor >= self.floor_limit {
+            Some(0xB4)
+        } else {
+            None
+        }
+    }
+
+    /// `+02F6D`, twice: the 60 by 42 cells at (25, 40) on, 3 by 3 pixels each, the columns from the window's last to
+    /// its first; the first pass fills each cell, the second edges each with its neighbours' (+241E1). The player's
+    /// cell is its arrow in both. In the wilderness (`+02F9E`) the colours are `+03161`'s, and one pass (`+02F30`).
+    pub fn draw(&self, buffer: &mut [u8]) {
+        for pass in 0..if self.wild { 1 } else { 2 } {
             for row in 0..0x2Au16 {
                 let y = self.origin.1.wrapping_add(row);
                 let base = 0x3219 + usize::from(row) * 0x3C0;
                 for column in 0..0x3Cu16 {
                     let x = self.origin.0.wrapping_add(0x3B - column);
                     let at = base + usize::from(column) * 3;
-                    match self.colour(x, y) {
+                    let colour = if self.wild { self.wild_colour(x, y) } else { self.colour(x, y) };
+                    match colour {
                         None => {}
                         Some(ARROW) => arrow(buffer, at, self.angle),
                         Some(colour) if pass == 0 || colour == WHOLE => fill(buffer, at, colour),

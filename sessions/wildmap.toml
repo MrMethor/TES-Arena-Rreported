@@ -1,0 +1,16 @@
+description = "The automap in the wilderness outside Neugrad Watch (+03161; roadmap item 6)"
+inputs = "wildmap.inputs"
+seconds = 659.0
+
+[from]
+session = "gate"
+tick = 85
+cycle = 5197892940
+
+[trace]
+hash = "96da6b36ac45e15c12281b52ced2c02c5b6b3896234bb4459c1729908298316c"
+run = "5e7ba952f279130b6bbdf3066de6db60e8baff1a6356757d768f2888cc10d68b"
+ticks = 20
+clockwork = "0.1.0"
+memory = "8254f20f92cd0bbf02b13694633a21b96852f04f333fed7ae583e07fef810adf"
+identity = "edb31fb88a3b81ca5517d36267af16ed6eb8964d15b545833f3687d810bb2cc2"

@@ -1,0 +1,10 @@
+# From gate's end (tick 85: the wilderness outside Neugrad Watch's north gate): M, held (the hotkeys read key_down
+# as a pass runs), the automap (+02CFE) drawn by the wilderness's colours (+03161, one pass); the compass's left
+# (F2h-104h, 29h-37h) and up (107h-119h, 18h-26h) clicked, each drawing it again a cell over; Esc, held. Clicks give
+# x twice the game's.
+651000:{keydown m}
+651300:{keyup m}
+654000:{click 500 48}
+655500:{click 544 31}
+657000:{keydown esc}
+657300:{keyup esc}
