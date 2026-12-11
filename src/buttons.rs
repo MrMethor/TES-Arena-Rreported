@@ -143,9 +143,9 @@ impl Arena {
                     self.buttons_let_go(tick);
                 }
                 self.button_handler(screen, i, tick);
-                // A handler waiting at a sync point of its own (the sheet's Drop's question, a spell's page): the
-                // pass ends there.
-                if self.sheet_handler_waits() {
+                // A handler waiting at a sync point of its own (the sheet's Drop's question, a spell's page, the
+                // attributes' name's editor): the pass ends there.
+                if self.sheet_handler_waits() || self.creating.renaming.is_some() {
                     return false;
                 }
                 // A screen opened by the handler starts its rounds.

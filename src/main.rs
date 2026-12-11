@@ -6210,6 +6210,7 @@ impl Screen {
                 .screen_pointer
                 .take_off_from(&mut self.buffer, &mut frame.pixels),
             &Drawn::Clear(x, y, w, h) => interface::fill(&mut self.buffer, x, y, w, h, 0),
+            &Drawn::Fill(x, y, w, h, colour) => interface::fill(&mut self.buffer, x, y, w, h, colour),
             &Drawn::Keep(x, y, w, h) => {
                 self.edit_box = Some(interface::EditBox::keep(
                     &self.buffer,

@@ -179,6 +179,9 @@ pub struct Making {
     /// The face shown (DS:129A), and Done pressed (DS:1298).
     pub face: u8,
     pub face_done: bool,
+    /// The name's editor while it runs (`+12E68`).
+    #[serde(default)]
+    pub renaming: Option<editor::Running>,
 }
 
 /// The class's questions while they run (`+222C0`): the port's own, unmapped.
@@ -398,7 +401,13 @@ impl Arena {
                 Creation::Attributes => {
                     // Its rounds from the poll (a screen just entered: from its start).
                     let entered = std::mem::take(&mut self.creating.entered);
-                    if self.run_buttons(tick, !entered) {
+                    let closed = if self.creating.renaming.is_some() {
+                        // The name's editor (+12E68) from its wait; ended, the screen's next round.
+                        self.attribute_name_run(tick, false) && self.run_buttons(tick, false)
+                    } else {
+                        self.run_buttons(tick, !entered)
+                    };
+                    if closed {
                         // +12B81: & FBh, the buttons let go; +14610: & FBh, kept?
                         self.buttons.flags &= 0xFB;
                         self.buttons_let_go(tick);
@@ -459,7 +468,8 @@ impl Arena {
             | Creation::RaceConfirm
             | Creation::Keep => "choice_wait",
             Creation::Race | Creation::Questions => "region_wait",
-            Creation::Attributes | Creation::Face => "button_wait",
+            Creation::Attributes => self.creating.renaming.as_ref().map_or("button_wait", |r| r.wait.sync()),
+            Creation::Face => "button_wait",
             Creation::ClassList => "list_wait",
             Creation::Name => self
                 .naming
@@ -849,14 +859,8 @@ impl Arena {
             },
         ]);
         editor::empty_key_queue(tick);
-        let mut buffer = vec![0u8; usize::from(NAME_MOST) + 1];
-        buffer[0] = self.player.record.damage_low;
-        buffer[1] = self.player.record.damage_high;
-        for (i, b) in buffer.iter_mut().enumerate().skip(2) {
-            *b = self.saved.engine_byte(NAME + i);
-        }
         let width = NAME_MOST * 15;
-        let editor = editor::Editor::new(buffer, NAME_AT, (width + 5, NAME_ROWS), NAME_MOST, false);
+        let editor = editor::Editor::new(self.name_buffer(NAME_MOST), NAME_AT, (width + 5, NAME_ROWS), NAME_MOST, false);
         self.drawn.push(Drawn::Text {
             text: editor.text().to_vec(),
             cursor: editor.cursor,
@@ -869,9 +873,21 @@ impl Arena {
         });
     }
 
+    /// The record's name (+9 on) as an editor's buffer for `most` characters and its zero: its first two bytes the
+    /// type's `damage_low`, `damage_high`, the rest the carried block's.
+    pub(crate) fn name_buffer(&self, most: u16) -> Vec<u8> {
+        let mut buffer = vec![0u8; usize::from(most) + 1];
+        buffer[0] = self.player.record.damage_low;
+        buffer[1] = self.player.record.damage_high;
+        for (i, b) in buffer.iter_mut().enumerate().skip(2) {
+            *b = self.saved.engine_byte(NAME + i);
+        }
+        buffer
+    }
+
     /// The editor's buffer is the record's from +9: its first two bytes the type's `damage_low`, `damage_high`,
     /// all of it the carried block's.
-    fn write_name(&mut self, editor: &editor::Editor) {
+    pub(crate) fn write_name(&mut self, editor: &editor::Editor) {
         let b = &editor.buffer;
         self.player.record.damage_low = b.first().copied().unwrap_or(0);
         self.player.record.damage_high = b.get(1).copied().unwrap_or(0);

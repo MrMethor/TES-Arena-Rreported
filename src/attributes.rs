@@ -10,6 +10,7 @@
 use rrc_runtime::Tick;
 
 use crate::drawn::Drawn;
+use crate::editor;
 use crate::sheet_page::{BONUS, PAGE};
 use crate::{Arena, unported};
 
@@ -32,6 +33,13 @@ const HEALTH_MORE: u16 = 0x19;
 /// The attributes' screen's arrows (its button 9), their first place (the table's), and where the roll puts their
 /// middle (DS:1297 34h); the bonus points a point can go back to at most (DS:9686's 19h, `+14407`).
 pub const ARROWS: usize = 9;
+/// Its button 10, the name (`+12E68`): its place filled in FBh (`+09A6E`), and the editor's place, size and most
+/// characters (`+09EE5`: AX, BX; DI, BP; DX), 14h where the creation's editor takes 12h.
+const NAME_BUTTON: usize = 10;
+const NAME_FILL: (u16, u16, u16, u16, u8) = (0x0B, 7, 0x96, 9, 0xFB);
+const NAME_AT: (u16, u16) = (0x0B, 7);
+const NAME_SIZE: (u16, u16) = (0xA0, 0x0C);
+const NAME_MOST: u16 = 0x14;
 const ARROWS_Y: u16 = 0x30;
 const ARROWS_MIDDLE: u8 = 0x34;
 const BONUS_MOST: u8 = 0x19;
@@ -320,7 +328,7 @@ impl Arena {
     /// DS:1296 its place, the arrows moved beside it: y 30h and 8 a row, their middle 8 lower); the arrows
     /// (`+12CCE`: above their middle a point from the bonus to the attribute, while it is under 100; below it, one
     /// back while the attribute is over its base and the bonus under 25; then the record's numbers, the spell
-    /// points only while the intelligence is picked: `+12D48` reads DS:1296 as 1); the name (`+12E68`: not ported).
+    /// points only while the intelligence is picked: `+12D48` reads DS:1296 as 1); the name (`+12E68`).
     pub(crate) fn attributes_button(&mut self, i: usize, tick: &Tick) {
         match i {
             0 => self.buttons.flags |= 1,
@@ -337,9 +345,66 @@ impl Arena {
                 ]);
             }
             ARROWS => self.attribute_arrows(),
-            _ => {
-                let _ = tick;
-                unported("the name edited again on the attributes' screen (ACD.EXE+12E68)");
+            NAME_BUTTON => self.attribute_name(tick),
+            _ => unported("an attributes' button past the eleven (ACD.EXE+37A72)"),
+        }
+    }
+
+    /// `+12E68`: the name edited again: the pointer off; its place filled in FBh (DS:9288 put back after); the text
+    /// editor (`+09EE5`) on the record's name (DS:01AD) with the cursor at its start (CX 0), in the page's font and
+    /// colour (DS:102C's, FEh); it begins by emptying the key queue (`+09F20`), its box kept, its text drawn and the
+    /// buffer copied. Its run then (`attribute_name_run`).
+    fn attribute_name(&mut self, tick: &Tick) {
+        let (x, y, width, height, colour) = NAME_FILL;
+        self.drawn.extend([Drawn::PointerOff, Drawn::Fill(x, y, width, height, colour)]);
+        let editor = editor::Editor::new(self.name_buffer(NAME_MOST), NAME_AT, NAME_SIZE, NAME_MOST, false);
+        editor::empty_key_queue(tick);
+        let (font, colour) = (crate::sheet_page::FONT, crate::sheet_page::COLOUR);
+        self.drawn.extend([
+            Drawn::EditorBox { at: NAME_AT, size: NAME_SIZE, font, colour },
+            Drawn::Text { text: editor.text().to_vec(), cursor: editor.cursor, copied: true },
+        ]);
+        self.creating.renaming = Some(editor::Running { editor, ..editor::Running::default() });
+        self.attribute_name_run(tick, true);
+    }
+
+    /// The name's editor from its wait on: its waits' polls (`edit_poll`), each writing the record's name as it
+    /// edits it in place; ended, `+12EA4`: the pointer off, the page put back (`+12DDD`), its texts (`+12721`), the
+    /// bonus points (`+12C26`), the arrows (`+12C94`), the buffer copied. True when it ended.
+    pub(crate) fn attribute_name_run(&mut self, tick: &Tick, mut arrived: bool) -> bool {
+        let Some(mut sync) = self.creating.renaming.as_ref().map(|r| r.wait.sync()) else {
+            return true;
+        };
+        let (mut polled, mut passed) = (0, 0);
+        loop {
+            if arrived {
+                if self.arrives(sync, tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            arrived = true;
+            let Some(mut running) = self.creating.renaming.take() else {
+                return true;
+            };
+            let edited = self.edit_poll(tick, &mut running);
+            self.write_name(&running.editor);
+            if let editor::Polled::Ended(_) = edited {
+                self.drawn.extend([
+                    Drawn::PointerOff,
+                    Drawn::PagePutBack,
+                    self.page_texts(),
+                    self.bonus_text(),
+                    Drawn::Arrows(self.creating.arrows_y),
+                    Drawn::Copied,
+                ]);
+                return true;
+            }
+            let next = running.wait.sync();
+            self.creating.renaming = Some(running);
+            if next != sync {
+                (sync, polled, passed) = (next, 0, 0);
             }
         }
     }

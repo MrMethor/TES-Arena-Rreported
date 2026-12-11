@@ -18,6 +18,8 @@ pub enum Drawn {
     TakeOff,
     /// A rectangle filled with colour 0 (`+09A6E`): x, y, width, height.
     Clear(u16, u16, u16, u16),
+    /// A rectangle filled with a colour (`+09A6E` with DS:9288 set for it): x, y, width, height, the colour.
+    Fill(u16, u16, u16, u16, u8),
     /// The editor's box kept from the buffer as it begins (`+08F2A`): x, y, width, height (the save screen's:
     /// in the menu's font, colour 0Fh).
     Keep(u16, u16, u16, u16),
