@@ -139,7 +139,18 @@ impl Arena {
             SOUND_UP | SOUND_DOWN | MUSIC_UP | MUSIC_DOWN => {}
             // +25A73: the detail from where the bar was clicked, a step each 5 pixels from 6.
             DETAIL => s.detail = u16::from((x.wrapping_sub(DETAIL_LEFT) / 5) as u8) + 6,
-            NEW_GAME => unported("the game menu's NEW GAME (ACD.EXE+25A47)"),
+            // +25A47: `town_back`'s x 0, `world_flags` | 80h (world_loop ends at its next pass's top), `player_flags` |
+            // 8000h (the game ended: the loop over places returns, and the game's main its menu again, `+010B0`), the
+            // running game's log and towns' files deleted (DS:5CAF `log`, DS:5CB6 `re*`, DS:5CBD `in*`); the carry.
+            NEW_GAME => {
+                if let Some(x) = self.town.back.get_mut(0) {
+                    *x = 0;
+                }
+                self.flags.world |= 0x80;
+                self.player.flags |= 0x8000;
+                self.delete_running_game();
+                return true;
+            }
             // +25A3E: the load screen, and the carry once it ended.
             LOAD_GAME => return self.load_game(tick),
             // +25A37: the save screen, and the carry (the menu closes) once it ended.

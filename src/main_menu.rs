@@ -6,7 +6,7 @@
 
 use rrc_runtime::Tick;
 
-use crate::{Arena, Modal, Stage, unported};
+use crate::{Arena, Modal, Stage};
 
 /// The main menu's buttons, by `button_index`.
 const LOAD: u16 = 0;
@@ -26,7 +26,12 @@ impl Arena {
         match self.buttons.index {
             NEW_GAME => self.new_game(tick),
             LOAD => self.load_from_menu(tick),
-            _ => unported("the main menu's Exit (ACD.EXE+011B1): the program ends"),
+            // +011B1, Drop to Dos: the music let go (+2FE28), and the program ends as DROP TO DOS ends it (`+220CD`).
+            _ => {
+                self.music_driver.stop_song();
+                self.dropped_files();
+                self.ended = true;
+            }
         }
     }
 
@@ -87,6 +92,15 @@ impl Arena {
         } else {
             self.live_story = Some(live);
         }
+    }
+
+    /// `+010E2`, the main menu's round after a load screen cancelled: `pointer_drawn` & FFFEh, the screen's clip
+    /// (`+09A9C`), the buffer cleared, then `menu.img` and the buttons as after the intro. `player_state` keeps the 4
+    /// `+0119D` set until a round's choice (+01167 for a new game, +0119D again for a load).
+    pub(crate) fn main_menu_round(&mut self) {
+        self.drawn.push(crate::drawn::Drawn::PointerForgotten);
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
+        self.main_menu_first();
     }
 
     /// `+010C9`'s round after the intro: the free disk's check (`+16E14`: under 5 MB a message, not ported), then

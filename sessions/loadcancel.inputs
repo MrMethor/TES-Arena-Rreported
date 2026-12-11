@@ -1,0 +1,8 @@
+# From power-on: past the intro, the main menu's Load game (0-320 x 0-63; driver x doubled); the slot list's wait
+# cancelled by Esc (held: +267D1, the load screen's carry), the main menu's round again (+010E2, no intro); its
+# Drop to Dos (y 143-173): the music let go and the program's end (+011B1, +220CD).
+25000:{enter} {enter} {enter}
+62000:{click 320 30}
+65000:{keydown esc}
+65300:{keyup esc}
+68000:{click 320 158}

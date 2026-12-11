@@ -1,0 +1,8 @@
+description = "from dungeon's tick 440, the game menu's NEW GAME: the world left, the intro again (skipped by keys), the main menu"
+inputs = "newgame.inputs"
+seconds = 580.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879

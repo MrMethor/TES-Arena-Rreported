@@ -1,0 +1,6 @@
+# From exit's end (tick 31: the village Neugrad Watch at cell (6, 2), facing south below its gate), its weather edited
+# to rain at tick 2: the rain's 60 drops fall each pass (+0E1A2) on the game's seed, drawn in the view. A turn left to
+# the east and a walk along the street, as streets does.
+633000:{mouse 320 70 0}
+633500:{hold left 450}
+634500:{hold up 4000}

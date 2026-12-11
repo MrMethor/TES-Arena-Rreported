@@ -10,6 +10,9 @@ const FLAKES: usize = 100;
 const SCREEN: [u16; 4] = [0, 0, 319, 199];
 /// The flakes' fall a pass by their place in the table (DS:E2B6: the last 50, the 30 before, the first 20).
 const FALLS: u32 = 0x3BA00 + 0xE2B6;
+/// The rain's drops, two words each, and their speeds (DS:E056: 10h, 14h, 18h) by the count of drops left.
+const DROPS: usize = 60;
+const SPEEDS: u32 = 0x3BA00 + 0xE056;
 
 impl Arena {
     /// The drawing clip as the flakes are set or fall: the view's rectangle (x0, y0, x1, y1).
@@ -38,14 +41,14 @@ impl Arena {
     }
 
     /// `+0A8FB` (world_loop's `+0A3A2`, after move_player): outdoors, the snow's fall (`+0E26B`) or the rain's
-    /// (`+0E1A2`, not ported).
+    /// (`+0E1A2`).
     pub(crate) fn weather_step(&mut self) {
         if self.flags.world & 4 == 0 {
             return;
         }
         match self.town.weather {
             0x82 => self.snow_fall(),
-            0x81 => crate::unported("the rain's fall (ACD.EXE+0E1A2)"),
+            0x81 => self.rain_fall(),
             _ => {}
         }
     }
@@ -88,6 +91,44 @@ impl Arena {
             }
             self.drops[3 * i] = self.drops[3 * i].wrapping_add(drift);
             self.drops[3 * i + 1] = self.drops[3 * i + 1].wrapping_add(fall);
+        }
+    }
+
+    /// `+0E1A2`: the 60 drops (DS:E05E's first 120 words, x and y; the table cleared by `+0E322` out of the snow), each
+    /// one out of the clip (its column at or left of its left + 8, its row at or below its bottom less 8) set again, a
+    /// word: without its 40h a column in the clip at its top row, else its right column at a row under its height less
+    /// 20 (the clip's top not added: the view's is 0, so it changes nothing), and looked at again. Then drawn (the
+    /// presentation's), down by its speed and left by half that: the first 18h (DS:E05A, kept in DS:E05C), each next
+    /// by the drops left as the one before it was done: under 20 10h, under 40 14h, else 18h.
+    fn rain_fall(&mut self) {
+        self.drops.resize(3 * FLAKES, 0);
+        let [x0, y0, x1, y1] = self.snow_clip();
+        let speeds = rrc_runtime::original::program().u16s(SPEEDS, 3);
+        let mut speed = speeds[2];
+        for i in 0..DROPS {
+            loop {
+                let (x, y) = (self.drops[2 * i], self.drops[2 * i + 1]);
+                if x > x0.wrapping_add(8) && y < y1.wrapping_sub(8) {
+                    break;
+                }
+                let w = self.random.word();
+                if w & 0x40 == 0 {
+                    self.drops[2 * i] = x0.wrapping_add(w % x1.wrapping_sub(x0).max(1));
+                    self.drops[2 * i + 1] = y0;
+                } else {
+                    self.drops[2 * i + 1] = w % y1.wrapping_sub(y0).wrapping_sub(0x14).max(1);
+                    self.drops[2 * i] = x1;
+                }
+            }
+            self.raindrops.push((self.drops[2 * i], self.drops[2 * i + 1]));
+            self.drops[2 * i + 1] = self.drops[2 * i + 1].wrapping_add(speed);
+            self.drops[2 * i] = self.drops[2 * i].wrapping_sub(speed >> 1);
+            let left = DROPS - i;
+            speed = match left {
+                0..20 => speeds[0],
+                20..40 => speeds[1],
+                _ => speeds[2],
+            };
         }
     }
 }

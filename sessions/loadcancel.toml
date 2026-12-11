@@ -1,0 +1,3 @@
+description = "from power-on, the main menu's Load game, the slot list cancelled by Esc, the main menu again, its Drop to Dos"
+inputs = "loadcancel.inputs"
+seconds = 72.0

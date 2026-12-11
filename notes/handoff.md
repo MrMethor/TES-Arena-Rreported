@@ -17,6 +17,18 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-11, latest**: items 5 to 7 of the roadmap's ranked list, and 8 and 9 written. Item 5: the class from the
+  ten questions (+13F4A) and the name edited again on the attributes' screen (+12E68): sessions `questions`, `rename`.
+  Item 6: the automap in the wilderness (+03161, `wildmap`) and its notes (`automap.rs` `begin_note`, `note_poll`,
+  `automap_notes`, +031FE, +032FE, +23FB3; four quirks, `automap_note_*`, three shown by `mapnote`, one by a test).
+  Item 7: a bow (`combat.rs` `bow`, `missiles.rs` `arrow_launch`, `arrow_hit`: +03906, +2A06F, +2A258; the
+  missile type's +16h, `scale`, now mapped; quirk `arrow_start_ahead_lost`, shown): session `bow` matches whole.
+  What the port had called a spell readied (`player_flags` 10h) is the boat (`boat_enter` +23710): roadmap item 7a,
+  not ported, a wilderness session by water needed (`water_flat`, 2Eh there; the wild chunks are in GLOBAL.BSA).
+  Written and not yet built or recorded (a census at f0f3987 on a copy was running): item 8 (`menus.rs` NEW_GAME,
+  `places.rs` the game ended at +00CDF, `main_menu.rs` `main_menu_round` and Drop to Dos; sessions `newgame`,
+  `loadcancel`) and item 9 (`snow.rs` `rain_fall`, +0E1A2, the drops drawn in 67h; session `rain`).
+
 - **2026-12-10, latest**: item 4, the logbook with entries (`logbook.rs` `page_drawn`, `pages_of`, `printed`:
   +27F15, `logbook_pages` +2810A, `split_lines` +16794): 13 lines a page, the dates in 10h, More..., a click turning
   the page (LOG.$$$ read back, `Drawn::LogKept`/`LogBack`, the mapping's `[[file]]`), Print (to PRN, Clockwork's NUL

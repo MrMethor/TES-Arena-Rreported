@@ -577,6 +577,14 @@ dungeon has one level, its exit leaving for the city; slot 0's dungeon has two, 
 only the wall up, at cell (39, 1) (value 13h, no 12h in its map), and up from level 0 leaves the dungeon too (DS:CD4E).
 Both need outdoors first, or a save on a level with a wall down.
 
+**Cancelled** (session `loadcancel`): Esc at the slot list (`+267D1`) returns the load screen's carry, and `+011A7`
+goes to the menu's round at `+010E2`: no intro, no music (`+0117E` let it go), `player_state` keeping the 4 until the
+next choice. **Drop to Dos** (`+011B1`): the music let go, then `+220CD` as the game menu's DROP TO DOS (its files
+deleted, the program's end). **The game menu's NEW GAME** (`+25A47`, session `newgame`): `town_back`'s x 0,
+`world_flags` | 80h, `player_flags` | 8000h, the running game's log and towns' files deleted, the menu closed; the
+next pass's top leaves the place (`+0A453`), the loop over places returns at the flag (`+00CDF`), start_game too, and
+the game's main clears it (`+010B0`) and runs the main menu with its intro, as after a death.
+
 **Save files' floor:** the file holds the floor's cells without the page frame (`+0A665` writes with `-[9030h]` added,
 `+0A72E` adds it back). The port had this wrong both ways until 2026-11-08 and only agreed with itself.
 

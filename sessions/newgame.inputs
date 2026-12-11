@@ -1,0 +1,10 @@
+# From the dungeon session's tick 440: the game menu (Esc, held: the hotkeys read key_down as a pass runs), NEW GAME
+# (x 0-40h, y 76h-92h; driver x doubled): +25A47 ends world_loop (world_flags 80h) and the game (player_flags 8000h),
+# the loop over places returns (+00CDF), the game's main its menu again with the intro (+010B0, +01246), its story's
+# scroll skipped by keys, then the main menu's poll.
+557800:{mouse 320 110 0}
+560000:{keydown esc}
+560300:{keyup esc}
+563000:{click 64 132}
+568000:{enter} {enter} {enter}
+574000:{esc}

@@ -907,7 +907,8 @@ impl Arena {
 
     /// `+00CAD`'s round: DS:0AB2 FFh, `moving_light_count` 0, `player_flags` & FDFFh, `options` & FEh, `level_number`
     /// 0, DS:4BD0 the place's kind, the music let go (`+2FE28`) and `song_playing` none; the game ended (`player_flags`
-    /// & 8000h) not ported, the player dead (the record's 100h, `+00CE1`: `death_cinematic`); the light's tables
+    /// & 8000h, the game menu's NEW GAME: `+00CDF`, start_game returns to the game's main, its menu again), the player
+    /// dead (the record's 100h, `+00CE1`: `death_cinematic`); the light's tables
     /// (`+00D44`: normal.lgt, the presentation's); then the place: a town (0) made and entered.
     fn places(&mut self, tick: &Tick) {
         self.missiles.light_count = 0;
@@ -918,7 +919,7 @@ impl Arena {
         self.music_driver.stop_song();
         self.music.playing = 0xFFFF;
         if self.player.flags & 0x8000 != 0 {
-            unported("the game ended in the loop over places (ACD.EXE+00CDF)");
+            self.main_menu_again(tick);
             return;
         }
         if self.player.record.flags & 0x100 != 0 {

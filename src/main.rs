@@ -581,6 +581,9 @@ struct Arena {
     /// The snow's flakes as the pass drew them (`+0E26B`): each place and whether it is a 2 by 2 block.
     #[serde(default)]
     flakes: Vec<(u16, u16, bool)>,
+    /// The rain's drops as the pass drew them (`+0E1A2`): each place, the top of its streak. The scene's, unmapped.
+    #[serde(default)]
+    raindrops: Vec<(u16, u16)>,
     /// The map's and floor's cells the pass changed from its view's start on (the view's door steps, the
     /// pick taking an item, a click on a door...), with the values the view started with: the scene's,
     /// unmapped.
@@ -2067,6 +2070,7 @@ impl Arena {
             self.level.creature_kind = self.monster_kind();
         }
         self.flakes.clear();
+        self.raindrops.clear();
         self.waited = 0;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
@@ -2137,6 +2141,7 @@ impl Arena {
         // The flakes drawn are this pass's (`+0A8FB`), over its own view: a level entered in the tick leaves the last
         // view's behind.
         self.flakes.clear();
+        self.raindrops.clear();
         // The view is drawn from where the last pass left it, with what an edit wrote at the sync point since.
         self.view_camera = Some(view::Camera {
             x: self.moved.x as i16,
@@ -3027,16 +3032,15 @@ impl Arena {
 
     /// The load screen from the main menu ended (`+262D9`): a game read, `+0A232` set it up: `player_flags` |
     /// 4000h, `world_setup` (DS:BA76's), the level's INF (all in `read_slot`), the level entered (`[CD42]`), and
-    /// world_loop from its top (`+0A2A3`). None read (cancelled), the main menu again (`+010E2`).
+    /// world_loop from its top (`+0A2A3`). None read (cancelled, the load screen's carry at `+011A7`), the main menu's
+    /// round again from `+010E2`, without the intro.
     pub(crate) fn load_closed(&mut self, tick: &Tick) {
         if self.town.weather == 0x82 {
             unported("the snow's flakes as a game read in the snow enters the world (ACD.EXE+0A49C's +0E322)");
         }
         self.modal = Modal::World;
         if !std::mem::take(&mut self.loaded) {
-            unported("the load screen cancelled, the main menu again (ACD.EXE+010E2)");
-            self.player.state &= !4;
-            self.stage = Stage::MainMenu;
+            self.main_menu_round();
             return;
         }
         self.level_entered(tick);
@@ -3915,6 +3919,8 @@ struct Scene<'a> {
     place_clicks: [u16; 2],
     /// The snow's flakes as the pass drew them.
     flakes: &'a [(u16, u16, bool)],
+    /// The rain's drops as the pass drew them.
+    raindrops: &'a [(u16, u16)],
     /// The keys carried as the pass drew them.
     keys: &'a [u8],
     /// The companions' faces (DS:0FD5's eight slots, FFh none), which `+297E0` draws each pass.
@@ -4369,6 +4375,7 @@ impl rrc_runtime::present::Shows for Arena {
             gauges_drawn: self.gauges_drawn,
             place_clicks: self.place_clicks,
             flakes: &self.flakes,
+            raindrops: &self.raindrops,
             keys: &self.keys_drawn,
             faces: std::array::from_fn(|i| self.saved.engine_byte(0x0FD5 + i)),
             shown: &self.shown,
@@ -5604,6 +5611,15 @@ impl Screen {
             for &d in spots {
                 if let Some(p) = self.buffer.get_mut(at + d) {
                     *p = 0x10;
+                }
+            }
+        }
+        // Or the rain's drops (+0E1A2): a streak of 8 pixels in colour 67h down to the left from each place.
+        for &(x, y) in scene.raindrops {
+            let at = usize::from(y) * view::WIDTH + usize::from(x);
+            for (row, back) in [(0, 0), (1, 0), (2, 1), (3, 1), (4, 1), (5, 2), (6, 2), (7, 2)] {
+                if let Some(p) = (at + row * view::WIDTH).checked_sub(back).and_then(|i| self.buffer.get_mut(i)) {
+                    *p = 0x67;
                 }
             }
         }

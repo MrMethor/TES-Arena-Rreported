@@ -1,0 +1,14 @@
+description = "from exit's end (the village), a scenario: the place's weather edited to rain; a turn and a walk along the street in it"
+inputs = "rain.inputs"
+seconds = 640.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[[edit]]
+tick = 2
+at = "place_weather"
+note = "a scenario: rain (81h); the drops' table as +0E322 leaves it out of the snow (zeros), so every drop is set at the first fall"
+value = 129
