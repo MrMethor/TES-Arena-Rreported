@@ -117,8 +117,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
    (A, B, C answered, the class's box Yes; their scroll arrows not reached) and `rename` (Delete, an insert, End).
 6. The automap in the wilderness (phase 7, +03161) and a note on it (+031FE, +032FE). Done: sessions `wildmap`,
    `mapnote` (notes made, one edited, a margin note clicked again, an empty one, one above the map).
-7. A bow and a spell readied (phase 6): the swing (+03906, +03966), the bow's picture (+03BA6) and put away (+04E07).
-   Sessions: `bow`, `readied`.
+7. A bow (phase 6): its arrows (+03906, +2A06F, +2A258), its picture (+03BA6) and put away (+04E07). Done: session
+   `bow` (a long bow by edits, arrows at the rat, the logbook opened and closed). What was taken for a spell readied
+   (`player_flags` 10h, +03966) is the boat: item 7a.
+7a. The boat (phase 7): a wilderness click on water takes one (+23710: `boatprol.img` drawn as the weapon, +03966),
+   J leaves it (+2849A), Levitate from one (+284AC). Session: `boat`, in the wilderness by a lake.
 8. The game menu's NEW GAME (+25A47), the load screen cancelled back to the main menu (+010E2), the main menu's Exit
    (+011B1) (phase 12). Sessions: `newgame`, `loadcancel`.
 9. Rain (phase 11, +0E1A2). Session: `rain` (a town's weather edited to rain).
@@ -129,7 +132,7 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     (+2B276), a blow without a weapon (+2AF66); a level of people (+26C83, +1A4AF, +25CBB).
 11. The spell effects not ported (phase 6, DS:83E2's handlers): 00h's other kinds, 06h past 1, 07h, 08h, 0Eh; a thrown
     spell of element 5 (+2A5D3); a wall made and a pit filled by a click (+28A3B, +28ACA); a spell at what is kept
-    (+29D18); Levitate from a boat (+284AC). A session each, cast from `cast`'s or the Spellmaker's.
+    (+29D18). A session each, cast from `cast`'s or the Spellmaker's.
 12. Townspeople (phase 4): stealing from a citizen (+1F7CB: +200B7), a store asked for in Where is (+1FA3D), a place
     noted on the automap as its directions are told (+23FB3), a town's flat of items 16 to 31 clicked (+1F790), the
     crime's second call (+03F3B).

@@ -25,6 +25,14 @@ provenance = "agent"
 evidence = "questback: the arrival box's click lets go on Winterhold's gate in view, out to the wilderness; questheartgive: on Eldenroot's palace door, in"
 
 [[quirk]]
+name = "arrow_start_ahead_lost"
+at = "ACD.EXE+2A0E3"
+what = "an arrow is moved 200 along its angle (+2A0E3, +2A0EF), then +0FDEA writes back the place the registers kept (AX, BX, CX), so it starts at the view's place, not 200 ahead of it"
+fix = "the arrow starts 200 along its angle ahead of the view's place"
+shown = "bow tick 17: missiles.records[0].x"
+provenance = "agent"
+
+[[quirk]]
 name = "artifact_level_draws_by_pointer"
 at = "ACD.EXE+238F4"
 what = "+238CB calls +12974 for the Oghma Infinium without setting CX, which the level-up's bonus loop (+12A25) counts its draws by: CX is as the message box's last update_mouse left it (the driver's handler, [B028h]: the pointer's x), so the random generator is drawn as many times as the pointer's x when 1FAh's box was answered (0: 65536 times), not once; the 50 points are set over the draws' sum"

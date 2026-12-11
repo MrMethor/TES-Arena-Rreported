@@ -79,6 +79,12 @@
             "type": "u16"
           },
           {
+            "offset": 22,
+            "size": 2,
+            "name": "scale",
+            "type": "u16"
+          },
+          {
             "offset": 26,
             "size": 2,
             "name": "delay",

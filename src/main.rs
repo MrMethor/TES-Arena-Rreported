@@ -2652,11 +2652,19 @@ impl Arena {
             status_line: &mut self.status,
             capture: &mut capture,
             broken: &mut broken,
+            missiles: &mut self.missiles,
+            moved: (self.moved.x, self.moved.z, self.moved.y),
+            mouse_x: self.mouse.x,
         }
         .weapon(tick);
         // The weapon's sounds (play_sound), in its order.
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
+        }
+        // A bow's arrow, in the view's lists as it flies (`+0FDEA`'s `+0BFC0`).
+        if let Some(i) = self.missiles.launched.take() {
+            let shown = self.missile_shown(i);
+            self.shown.push(shown);
         }
         // +2AC2B, within the blow (+2AB8C): the weapon broken, its message, put away, its type again. An artifact's
         // box (+2AC30) goes over the weapon's picture, drawn before the blow (`Drawn::Weapon`).
@@ -3394,9 +3402,10 @@ impl Arena {
         self.interface.stale = false;
         let drawn_before = self.player.flags & 8 != 0;
         self.player.flags |= 0x2000;
+        // +04DFE: a bow's picture read again (`weapon_kind_follow` after its kind FFh: the bow again, its frame 0).
         if self.weapon.kind == 6 {
-            unported("a weapon of kind 6 put away as the interface is drawn (ACD.EXE+04E07)");
             self.weapon.kind = 0xFF;
+            self.weapon.follow_type(self.player.flags);
         }
         // +04E1D: the screen's clip (+09A9C with 0, 0, 140h, C8h), left so.
         self.clip = screen_clip();
@@ -5012,7 +5021,11 @@ impl Screen {
             let cif = self.pictures.entry(name.clone()).or_insert_with(|| {
                 texts::game_file(&name).unwrap_or_else(|e| panic!("the weapon's picture: {e}"))
             });
-            interface::weapon(&mut self.buffer, cif, kind, frame);
+            if kind == 6 {
+                interface::bow(&mut self.buffer, cif);
+            } else {
+                interface::weapon(&mut self.buffer, cif, kind, frame);
+            }
         }
     }
 

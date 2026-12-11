@@ -56,6 +56,13 @@ const TEXT_SEGMENT: u32 = 0x32760;
 /// A touch spell's blood (`+29D73`).
 const TOUCH_BLOOD: u8 = 0x19;
 const FIRST_ENEMY: u16 = 15;
+/// The bow's arrow (`+2A06F`): its spell's place holds FFFEh (no record); its flat (`+03951`: 1Bh), its pictures'
+/// scale (+16h, 400h: four times), how far ahead it was to start (+2A0E3: 200) and its sound (2).
+pub(crate) const ARROW: u16 = 0xFFFE;
+const ARROW_STATE: u8 = 0x1B;
+const ARROW_SCALE: u16 = 0x400;
+const ARROW_AHEAD: i32 = 0xC8;
+pub(crate) const SOUND_ARROW: u8 = 2;
 
 /// A missile (the type `missile`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -76,8 +83,11 @@ pub struct Missile {
     pub flags: u16,
     /// +11h: the passes it has left; 0, the record is free.
     pub life: u8,
-    /// +12h: its `active_spells` record (a DS offset).
+    /// +12h: its `active_spells` record (a DS offset); FFFEh, an arrow (`ARROW`).
     pub spell: u16,
+    /// +16h: its pictures' scale (x /256, none at 0): an arrow's 400h, which no other missile writes again.
+    #[serde(default)]
+    pub scale: u16,
     /// +1Ah: passes before it moves.
     pub delay: u16,
 }
@@ -318,6 +328,45 @@ pub(crate) fn creature_launch(
     Some((slot, cell_of(x, y)))
 }
 
+/// `+2A06F` with BX 0, the bow's arrow (`+03956`): the first record whose life is 0 (the original looks on past the 12
+/// with no bound), its flat 1Bh, `ARROW` for its spell, no delay, its flags kept but 800h and 1000h (it neither bursts
+/// nor flies as a creature's), its pictures' scale 400h; its angle `angle` doubled, at `moved_position` (the view's
+/// place, its height negated), frame 0, 1Eh passes. +2A0E3 adds 200 along its angle to x and y, which +0FDEA writes
+/// over with the place the registers kept (quirk `arrow_start_ahead_lost`); no light (DI 0), its look (`+0FDEA`).
+/// One more flies. The record and its cell, for the view's lists and the sound (2, `+2A105`).
+pub(crate) fn arrow_launch(
+    missiles: &mut Missiles,
+    (flat_base, inf): (u16, &[u8]),
+    (x, z, y): (u16, i16, u16),
+    angle: u16,
+) -> Option<(usize, u16)> {
+    missiles.records.resize_with(MISSILES, Default::default);
+    let Some(slot) = missiles.records.iter().position(|m| m.life == 0) else {
+        unported("no free missile for an arrow (ACD.EXE+2A072 goes on past the records)");
+        return None;
+    };
+    let m = &mut missiles.records[slot];
+    m.state = ARROW_STATE;
+    m.spell = ARROW;
+    m.delay = 0;
+    m.flags &= !(FLAG_CREATURE | FLAG_BURSTS);
+    m.scale = ARROW_SCALE;
+    m.angle = angle << 1;
+    (m.x, m.z, m.y) = (x, z.wrapping_neg(), y);
+    if !rrc_runtime::keeps("arrow_start_ahead_lost") {
+        let ahead = |at: u16| ((ARROW_AHEAD * i32::from(sine(at >> 1))) >> 16) as u16;
+        m.x = m.x.wrapping_add(ahead(m.angle));
+        m.y = m.y.wrapping_add(ahead(m.angle.wrapping_add(0x100)));
+    }
+    m.frame = 0;
+    m.life = LIFE;
+    m.light = 0;
+    m.look = flat_look(m.state, flat_base, inf);
+    let cell = cell_of(m.x, m.y);
+    missiles.count = missiles.count.wrapping_add(1);
+    Some((slot, cell))
+}
+
 /// `+0FCB9`: a platform's bottom (`box_heights` by the cell's high byte's low 3 bits, the outdoors' further on) and top
 /// (that plus DS:CBC4's, `box_heights` from its 24th word, by its next 4).
 pub(crate) fn platform(heights: &[u16], flags: &crate::Flags, high: u8) -> (u16, u16) {
@@ -380,8 +429,11 @@ impl Arena {
             }
             m.life -= 1;
             if m.life == 0 {
-                let light = m.light;
-                self.missiles.light_off(light);
+                // +2A153: an arrow has no light to let go of.
+                let (light, arrow) = (m.light, m.spell == ARROW);
+                if !arrow {
+                    self.missiles.light_off(light);
+                }
                 self.missiles.count = self.missiles.count.wrapping_sub(1);
                 continue;
             }
@@ -392,7 +444,7 @@ impl Arena {
             let flats = (self.level.flat_base, self.level.inf_key().to_vec());
             let m = &mut self.missiles.records[i];
             m.look = flat_look(m.state, flats.0, &flats.1);
-            let (x, y, light) = (m.x, m.y, m.light);
+            let (x, y, light, arrow) = (m.x, m.y, m.light, m.spell == ARROW);
             if m.life != 0 {
                 listed.push(Listing {
                     effect: false,
@@ -401,7 +453,8 @@ impl Arena {
                     cell: (x >> 7, y >> 7),
                     layer: 0,
                 });
-                if let Some(word) = self.missiles.light_word(light) {
+                // +2A1B2: an arrow's light isn't moved.
+                if !arrow && let Some(word) = self.missiles.light_word(light) {
                     self.missiles.lights[word] = x;
                     self.missiles.lights[word + 1] = y;
                 }
@@ -423,6 +476,7 @@ impl Arena {
                 frame: m.frame,
                 look: m.look,
                 flags: m.flags,
+                scale: m.scale,
                 ..crate::Actor::default()
             },
             race: 0,
@@ -527,14 +581,21 @@ impl Arena {
         platform(&self.level.box_heights, &self.flags, high)
     }
 
-    /// `+2A1D1`: it stops: one less. Bursting (+2A1FB): its sound, the middle of its cell, 10 up, the burst's state
-    /// (the flying's less 0Ch) for as many passes as that picture has frames, one more again.
+    /// `+2A1D1`: it stops: one less. Not bursting, its light off, or an arrow stopped by an enemy in its cell
+    /// (`missile_blocked`'s AX 1) strikes it (`+2A258`). Bursting (+2A1FB): its sound, the middle of its cell, 10 up,
+    /// the burst's state (the flying's less 0Ch) for as many passes as that picture has frames, one more again.
     fn missile_stopped(&mut self, i: usize, played: &mut Vec<(u8, u16)>) {
         let flats = (self.level.flat_base, self.level.inf_key().to_vec());
         let m = &mut self.missiles.records[i];
         self.missiles.count = self.missiles.count.wrapping_sub(1);
         m.life = 0;
         if m.flags & FLAG_BURSTS == 0 {
+            if m.spell == ARROW {
+                if self.missile_hit != NONE && self.missile_hit >= FIRST_ENEMY {
+                    self.arrow_hit(played);
+                }
+                return;
+            }
             let light = m.light;
             self.missiles.light_off(light);
             return;
@@ -554,6 +615,45 @@ impl Arena {
         let (spell, at) = (m.spell, (m.x, m.y));
         self.missiles.count = self.missiles.count.wrapping_add(1);
         self.missile_struck(spell, at, played);
+    }
+
+    /// `+2A258`: an arrow struck the enemy `missile_hit` names (its byte, by 1Ch from DS:0AB3: DS:0C57 on, an enemy):
+    /// the player attacks it as a swing does (`+03B6D`, `Attack::attack`, with the bow's weapon type).
+    fn arrow_hit(&mut self, played: &mut Vec<(u8, u16)>) {
+        let actor = usize::from(self.missile_hit as u8);
+        let (mut capture, mut broken) = (None, None);
+        crate::attack::Attack {
+            player: &mut self.player.record,
+            player_flags: &mut self.player.flags,
+            creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
+            actors: &mut self.actors,
+            hit_effects: &mut self.hit_effects,
+            random: &mut self.random,
+            attack_cooldown: &mut self.weapon.attack_cooldown,
+            weapon_type: self.weapon.r#type,
+            week_bonus: self.player.week_bonus,
+            flats: (self.level.flat_base, self.level.inf_key()),
+            played,
+            cell: self.player.cell,
+            status: &mut self.spells.status,
+            saved: &mut self.saved,
+            effect: &mut self.effect,
+            creature_segment: self.spells.creature_segment,
+            interface_stale: &mut self.interface.stale,
+            timers: &mut self.spells.timers,
+            map: self.map.as_deref().unwrap_or(&[]),
+            palace_jobs: &mut self.jobs.palace,
+            status_line: &mut self.status,
+            capture: &mut capture,
+            broken: &mut broken,
+        }
+        .attack(actor);
+        if capture.is_some() {
+            unported("a capture job's person beaten by an arrow (ACD.EXE+2B1ED from +2A258)");
+        }
+        if broken.is_some() {
+            unported("the bow broken by an arrow's blow (ACD.EXE+2AC2B from +2A258)");
+        }
     }
 
     /// `+2A6A8`: what it struck: none, nothing; an enemy (by `missile_hit`) its spell's effects (`spell_apply`). The

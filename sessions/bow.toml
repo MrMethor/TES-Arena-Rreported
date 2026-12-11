@@ -1,0 +1,34 @@
+description = "from dungeon's tick 440, a scenario: the shortsword made a long bow, worn; arrows at the rat ahead (the right button held), the logbook opened and closed (the bow put away and taken again)"
+inputs = "bow.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "8bd8a65230c83b549bccc122defa8d4c18331cc84e563123ef309814f6f9e419"
+run = "4778a570062f212f9fa82c4a793b4293cd200fc9e63646fa02073170b66ac88b"
+ticks = 73
+clockwork = "0.1.0"
+memory = "8d9bc2f01ee0faf657ac95186e8318ffa6ae1a4a4c7b63c050f42929be804047"
+identity = "cf5d77c597530efea3c218520a8365a2be71796a98e66c181204abcfcabba1a2"
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].kind"
+note = "a scenario: the shortsword made a long bow (kind 11h, its class 11h)"
+value = 17
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the bow worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: a class from 10h, type 6)"
+value = 6

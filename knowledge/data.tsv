@@ -9,7 +9,7 @@ ACD.EXE+3BF0B	known_spells	162	u8[162]	agent	0.8	the player's record's +871 on: 
 ACD.EXE+3BFC2	player_gold	4	u32	agent	0.8	DS:05C2, just past player_record: the gold carried; the stores take a price from it (+210E1, +19C51), the sheet shows it (+16D9C: Gold left)
 ACD.EXE+3BFC6	week_bonus		u16	agent		added to the chance to hit an NPC (+2AFC1); cleared each week (+016F0)
 ACD.EXE+3BFC8	player_state		u16	agent		0x20: no fatigue (+01687) and no hourly checks (+01627); random encounters clear 0x1000 (+1A204)
-ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 shows a spell; the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
+ACD.EXE+3BFCA	player_flags		u16	agent		+038CE: 0x10 is the boat (set at +23738 as a click on water takes one, cleared at +284B2 as it is left: the weapon's page holds boatprol.img, +03966 draws it); the attack (+2AA10 path) sets and clears 0x20, a kill sets 0x100, 0x800 from +03DC3
 ACD.EXE+3BFCC	game_minutes		u32	agent		the game's time in minutes: +01459 adds one (from +0142D, which the command keys call when timer_count is 90 past minute_start) and splits it (+01570)
 ACD.EXE+3BFD0	game_date	10	u16[5]	agent		year (minutes / 518400 + 389), month (DS:4ECE's month lengths), day (/ 1440), hour (/ 60), minute: +01570 stores each and runs its event when it changes (+01605, +01606, +01607, +01622, +01644)
 ACD.EXE+3BFDA	automap_next_entry	1	u8	agent	0.9	the AUTOMAP file's entry a new level takes next, 0 to 15 round (+035E5); +03546 sets it as a level is entered (+03503), +24088 reads it as the automap opens or a game is saved

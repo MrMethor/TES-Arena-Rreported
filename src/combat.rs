@@ -4,14 +4,18 @@
 //! picks; a swing runs five frames and on the fourth tries to hit every actor in reach (191 units, 48 of
 //! 512 off the player's facing), measured from the view's position, 14 units behind the player.
 //!
-//! Ported: the fists, and a swing that reaches no actor at a locked door or a breakable flat ahead
-//! (ACD.EXE+03D43). Not yet: bows, spells, a bash outside.
+//! A bow (kind 6) shoots an arrow (`+03906`) while the right button is held over the view, one each
+//! `bow_cooldown`, and is drawn only between them.
+//!
+//! Ported: the fists, a bow, and a swing that reaches no actor at a locked door or a breakable flat ahead
+//! (ACD.EXE+03D43). Not yet: the boat's prow, a bash outside.
 
 use rrc_runtime::Tick;
 use rrc_runtime::original::program;
 use serde::{Deserialize, Serialize};
 
 use crate::attack::Attack;
+use crate::missiles::Missiles;
 use crate::movement::{Movement, view_position};
 use crate::random::Random;
 use crate::{Actor, Creature, Flags, Level, Player};
@@ -99,11 +103,21 @@ pub struct Fighter<'a> {
     pub capture: &'a mut Option<usize>,
     /// The player's weapon broken in a blow (`Attack::broken`), for `Arena::item_breaks` after the weapon's code.
     pub broken: &'a mut Option<usize>,
+    /// `missiles`, which a bow's arrow joins (its record left in `launched` for the view's lists).
+    pub missiles: &'a mut Missiles,
+    /// `moved_position` (x, z, y): the view's place, which an arrow flies from.
+    pub moved: (u16, i16, u16),
+    /// The mouse's x (DS:8F92), which turns an arrow off the player's facing.
+    pub mouse_x: u16,
 }
 
 impl Weapon {
-    /// `+03B8E`, the weapon's picture drawn at its frame now (the presentation's).
+    /// `+03B8E`, the weapon's picture drawn at its frame now (the presentation's); a bow's (`+03B9D`) only while no
+    /// arrow is being readied (`bow_cooldown` 0).
     fn draw(&mut self) {
+        if self.kind == 6 && self.bow_cooldown != 0 {
+            return;
+        }
         self.drawn = Some((self.kind, self.frame));
     }
 }
@@ -138,11 +152,11 @@ impl Fighter<'_> {
             return;
         }
         if w.kind == 6 {
-            unported("a bow (ACD.EXE+03906)");
+            self.bow();
             return;
         }
         if self.player.flags & 0x10 != 0 {
-            unported("a spell readied (ACD.EXE+03966)");
+            unported("the boat's prow drawn (ACD.EXE+03966: boatprol.img, `player_flags` 10h)");
             return;
         }
         if w.r#type < 0 {
@@ -192,6 +206,36 @@ impl Fighter<'_> {
         rrc_runtime::mouse::read_motion(tick.inputs, "ACD.EXE+03ACA");
         self.weapon.frame = 32;
         self.weapon.draw();
+    }
+
+    /// `+03906`, a bow: put away (`input_flags` without 10h), nothing; without the right button held
+    /// (`move_buttons` 2), or with the record's flags 40h, drawn. Else, with the mouse in the view (`input_flags` 40h:
+    /// in no mover's zone) and no arrow being readied, the next readied (`bow_cooldown`: (100h less the speed) / 16
+    /// + 4 passes) and an arrow shot (`+2A06F`): its angle the mouse's x off the view's middle (DS:C3D6) halved, on
+    /// the player's facing.
+    fn bow(&mut self) {
+        let flags = self.movement.input_flags;
+        if flags & 0x10 == 0 {
+            return;
+        }
+        if self.movement.buttons & 2 == 0 || self.player.record.flags & 0x40 != 0 {
+            self.weapon.draw();
+            return;
+        }
+        if flags & 0x40 == 0 || self.weapon.bow_cooldown != 0 {
+            return;
+        }
+        let speed = u16::from(self.player.record.attributes[4]);
+        self.weapon.bow_cooldown = (((0x100 - speed) >> 4) + 4) as u8;
+        let rect = |i: usize| self.level.view_rect.get(i).copied().unwrap_or(0);
+        let middle = rect(0).wrapping_add(rect(2)) >> 1;
+        let off = (self.mouse_x.wrapping_sub(middle) as i16) >> 1;
+        let angle = (off as u16).wrapping_add(self.player.angle) & 0x1FF;
+        let flats = (self.level.flat_base, self.level.inf_key());
+        if let Some((slot, cell)) = crate::missiles::arrow_launch(self.missiles, flats, self.moved, angle) {
+            self.missiles.launched = Some(slot);
+            self.played.push((crate::missiles::SOUND_ARROW, cell));
+        }
     }
 
     /// The swing's start (ACD.EXE+03C9F): with the right button held, the mouse's motion since its last

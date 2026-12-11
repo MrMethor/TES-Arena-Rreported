@@ -1,0 +1,12 @@
+# From dungeon's tick 441, a scenario (the edits: the shortsword a long bow, worn, weapon_type 6). The right button
+# held with the mouse over the view's middle shoots an arrow (+03906) at the rat ahead each bow_cooldown; let go, the
+# bow is drawn. Then L (held) opens the logbook (empty) and a click on its bar's right part closes it: the interface
+# drawn again (+04DD6) puts the bow away and takes it again (+04E07). Clicks give x twice the game's.
+557800:{mouse 320 80 0}
+560500:{mouse 320 80 2}
+562500:{mouse 320 80 0}
+564000:{mouse 320 80 2}
+566500:{mouse 320 80 0}
+568000:{keydown l}
+568300:{keyup l}
+571000:{click 560 188}

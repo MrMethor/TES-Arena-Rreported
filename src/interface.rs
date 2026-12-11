@@ -265,16 +265,12 @@ impl ScreenPointer {
 /// DS:C8F4).
 const WEAPON_FILES: u32 = 0x4214E;
 
-/// The file of weapon kind `kind`'s pictures at frame `frame`. None for a bow (`+03BA6`: arrowhlf.cfa unless
-/// `bow_cooldown`, not ported: no session readies one) and past the hands (`+03C11` for kind 10, spell.img, and
+/// The file of weapon kind `kind`'s pictures at frame `frame` (a bow's, kind 6, `arrowhlf.cfa`). None past the hands
+/// (`+03C11` for kind 10, spell.img, and
 /// above: picture `weapon_frame` of what the weapon's page holds, no frame taken off). With kind FFh at frame 1Eh, as
 /// every session reaches it (one pass each), that writes nothing (a-26's tick 30: the view's buffer watched whole,
 /// `+0582C` in none of its writes): nothing drawn.
 pub fn weapon_file(kind: u8, frame: u16) -> Option<String> {
-    if kind == 6 {
-        crate::unported("a bow's picture (+03BA6: arrowhlf.cfa, unless bow_cooldown)");
-        return None;
-    }
     if kind > 9 {
         if (kind, frame) != (0xFF, 0x1E) {
             crate::unported("a weapon's picture past the hands (+03C11: spell.img, or the page's picture at the frame)");
@@ -314,6 +310,20 @@ pub fn weapon(buffer: &mut [u8], cif: &[u8], kind: u8, frame: u16) {
 
 /// `+2A718`: a spell's hands: frame `frame` of the CFA, at its own place (+6, +8) and mirrored at x 9Fh.
 pub fn spell_hand(buffer: &mut [u8], picture: &[u8], frame: u8) {
+    let x = picture.get(6..8).map_or(0, |w| u16::from_le_bytes([w[0], w[1]]));
+    hand_drawn(buffer, picture, frame, &[(x as i16, false), (0x9F, true)]);
+}
+
+/// `+03BA6`, a bow's picture (`arrowhlf.cfa`, the weapon's page): its first frame unpacked (`+05B65`) and drawn as a
+/// spell's hand is (`+078A8`), at its own place alone.
+pub fn bow(buffer: &mut [u8], picture: &[u8]) {
+    let x = picture.get(6..8).map_or(0, |w| u16::from_le_bytes([w[0], w[1]]));
+    hand_drawn(buffer, picture, 0, &[(x as i16, false)]);
+}
+
+/// A CFA's frame unpacked (`+05B65`: its width (+4) by its height (+2)) and drawn by `+078A8` at each of `places` (x,
+/// mirrored) and its y (+8), unscaled, its colour 0 left out, through its colours (+4Ch) when fewer than 8 bits.
+fn hand_drawn(buffer: &mut [u8], picture: &[u8], frame: u8, places: &[(i16, bool)]) {
     let at = |i: usize| {
         picture
             .get(i..i + 2)
@@ -337,7 +347,7 @@ pub fn spell_hand(buffer: &mut [u8], picture: &[u8], frame: u8) {
         bottom: 199,
     };
     let on = (width as i16, height as i16);
-    for (x, mirrored) in [(at(6) as i16, false), (0x9F, true)] {
+    for &(x, mirrored) in places {
         crate::view::sprite(
             buffer,
             &pixels,

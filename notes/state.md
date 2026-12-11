@@ -76,6 +76,18 @@ command keys `+0481E` (through `+0A8EF` at `+0A3EB`), then the wait for the time
   30 to 32; a right-button drag of 64 mickeys or more starts a swing whose direction, of (x, -y), picks the
   first frame (DS:67CA for kinds 7 to 9); five frames, the fourth tries every actor within 191 units and
   48/512 of the facing, from the view's position (14 units behind the player, `+0A919`).
+- A bow (`weapon_kind` 6, `arrowhlf.cfa`; `src/combat.rs` `bow`, session `bow`): readied, with the right button held
+  and the mouse in no mover's zone (`input_flags` 0x40), an arrow each `bow_cooldown` ((100h - speed) / 16 + 4
+  passes, `+0393D`): `arrow_launch` (`+2A06F`) takes the first missile record whose life is 0 (no bound past the
+  12), flat 1Bh, +12h FFFEh (no spell record), +16h 400h (its pictures four times), at `moved_position` turned by
+  the mouse's x as a thrown spell is, no light, sound 2. Its 200 ahead (+2A0E3) is written over by `record_listed`
+  (`+0FDEA`, from the registers kept: quirk `arrow_start_ahead_lost`). It flies as a spell's missile without its
+  light; stopped by an enemy in its cell (`missile_blocked`'s AX 1) the player attacks it as a swing does
+  (`arrow_hit` `+2A258`, `+03B6D`), by a wall nothing. The bow is drawn (`weapon_draw` `+03B8E`: frame 0 at its CFA's
+  place) only with the button let go and no arrow being readied; the interface drawn again puts it away and takes it
+  again (`+04E07`).
+- `player_flags` 0x10 is the boat (`boat_enter` `+23710`: a wilderness click on water; left at `+284B2`): the weapon's
+  page holds `boatprol.img`, which the weapon code draws (`+03966`) instead of a weapon. Not ported.
 - The attack (`+2AA10`): location (word % 20), hit (% 256 against the chance), a critical's percentage
   (classes with 0x40), damage (the fists' range 2 to 3, + damage bonus). The side check's result is
   lost to an XOR (`+03B6D`): it reaches only DS:1298, which nothing reads, so it changes nothing; the immunity and halving checks read creature record 0 (checks_read_record_0).
