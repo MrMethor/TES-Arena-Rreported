@@ -1,0 +1,9 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: the player a caster whose own spell 0 is
+# Far Heal (effect 0Ch sub 1, aimed, element 5): C, Enter on the first row, a click on the view over the rat throws it
+# (+2A5CA: element 5 gives state 5 and no hand's picture; the missile's delay is DX less one, DX the caller's).
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 320 70}

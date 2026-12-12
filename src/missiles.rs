@@ -252,13 +252,22 @@ impl Walker<'_> {
         let middle = self.level.view_rect[0].wrapping_add(self.level.view_rect[2]) >> 1;
         let off = (self.mouse.x.wrapping_sub(middle) as i16) >> 1;
         let angle = (off as u16).wrapping_add(self.player.angle) & 0x1FF;
-        // +2A5CA: the hand's picture by the spell's element (its frames the delay), and a state by a roll.
+        // +2A5CA: the hand's picture by the spell's element (its frames the delay), and a state by a roll. Element 5,
+        // none (+2A5D3): state 5, no hand's picture and no roll, and DX as it came, the pointer's height the mouse
+        // zones left in it (+28667, the view's zone matched in this pass for its mover to throw it), so the missile
+        // hangs that less one passes (quirk `missile_no_element_held_by_pointer`).
         let element = usize::from(record[ELEMENT]);
-        if element == 5 {
-            unported("a thrown spell of element 5 (ACD.EXE+2A5D3)");
-            return;
-        }
-        let (frames, state) = missile_picture(self.weapon, self.random, element);
+        let (frames, state) = if element == 5 {
+            let held = if rrc_runtime::keeps("missile_no_element_held_by_pointer") {
+                self.mouse.pointer.get(3).copied().unwrap_or(0)
+            } else {
+                1
+            };
+            (held, 5)
+        } else {
+            let (frames, state) = missile_picture(self.weapon, self.random, element);
+            (u16::from(frames), state)
+        };
         let position = &self.player.position;
         let (x, z, y) = (position.x, position.z, position.y);
         let light = missiles.light_on(x, y, RADIUS);
@@ -270,7 +279,7 @@ impl Walker<'_> {
         m.look = flat_look(m.state, self.level.flat_base, self.level.inf_key());
         m.spell = spell;
         missiles.launched = Some(slot);
-        m.delay = u16::from(frames).wrapping_sub(1);
+        m.delay = frames.wrapping_sub(1);
         m.angle = angle << 1;
         m.x = x;
         // +2A03D, and +0FDEA writes it over what +2A043 added it to: half the view's height, up.
@@ -708,9 +717,8 @@ impl Arena {
         self.cast_place = (x, z, y);
         let mut played = Vec::new();
         if record[TARGET] == 3 {
-            if self.spells.active_word(spell, 0x14) as i16 >= 0 {
-                unported("a spell at the place of what's kept with it (ACD.EXE+29D18)");
-            }
+            // +29D11: an active record's +14h at or over 0 would put it at what that names (+29D18); its writers are
+            // spell_begin's FFFFh (+29E07) and a creature's cast's FFFEh (+29E67) alone, so it is never taken.
             let element = usize::from(record[ELEMENT]);
             if element != 5 {
                 missile_picture(&mut self.weapon, &mut self.random, element);
@@ -817,12 +825,17 @@ impl Arena {
         false
     }
 
-    /// `spell_thrown` with a target (+29D6D).
+    /// `spell_thrown` with a target (+29D6D). The same click's view mover (+28BE2) has thrown any spell that a click
+    /// throws before the command keys pick the enemy (spellnoelementnear), so only a touch's waits here, unless a
+    /// click mode (+289DE's Passwall, Pitfalls, a lock) took the click first.
     fn spell_touched(&mut self, actor: usize, tick: &Tick) {
         let spell = self.weapon.blocked;
         let record = self.spells.active_record(spell).to_vec();
         if record[TARGET] != 1 {
-            unported("a spell other than a touch's waiting as an enemy's clicked (ACD.EXE+29D0A)");
+            unported(
+                "a spell other than a touch's waiting as an enemy within a cell is clicked: a click mode took the \
+                 view's click (ACD.EXE+29D0A)",
+            );
             return;
         }
         let (x, y) = (self.actors[actor].x, self.actors[actor].y);

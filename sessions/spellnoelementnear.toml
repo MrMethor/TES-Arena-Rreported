@@ -1,0 +1,135 @@
+description = "from dungeon's tick 440, a scenario: the player's own aimed spell of element 5 (Far Heal) waiting as the rat is clicked, thrown once it is within a cell (+1F4C6, +29D56)"
+inputs = "spellnoelementnear.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "5489d2e7fefea943185cad5b7fb671069b4dd3d4644bc8034e614cb8f17226b1"
+run = "29d983d33045008d1f23b55701877102f611e536255086b099441c2a047b28c3"
+ticks = 60
+clockwork = "0.1.0"
+memory = "2513c2091b909e0f98ee27585968f0e1c083725e5acaf977a2bcbb95aefb461e"
+identity = "97c2c242c73f29c2b45b5551f914e852fced3e6c4e95c6f3647044565bcf3fd0"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, Far Heal, the Spellmaker's Heal (effect 0Ch sub 1) aimed: no effect DS:5458 marks, so element 5"
+value = [
+    10,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    5,
+    0,
+    0,
+    12,
+    255,
+    255,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    70,
+    97,
+    114,
+    32,
+    72,
+    101,
+    97,
+    108,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

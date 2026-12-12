@@ -777,6 +777,14 @@ fix = "each LOCK's and TRIG's cell moved by the block's place (its column and ro
 provenance = "agent"
 
 [[quirk]]
+name = "missile_no_element_held_by_pointer"
+at = "ACD.EXE+2A5D3"
+what = "missile_picture returns for a spell of element 5 (no element) without setting DX, so missile_launch (+2A01D) holds the missile DX less one passes with DX left by the mouse zones (+28667) as the pointer's height: 12 in the view, an aimed spell of no element hangs 11 passes where it was thrown before it flies"
+fix = "the missile flies at once (DX 1, as with a one-frame hand)"
+shown = "spellnoelement tick 21: missiles.records[0].delay"
+provenance = "agent"
+
+[[quirk]]
 name = "nearest_place_imperial_as_province_0"
 at = "ACD.EXE+2DD64"
 what = "%cn2 (+2DD43) takes +12388's id of the nearest place, the location's province × 32 plus its place, and clears its high byte before dividing it by 32: in the Imperial Province (8) the id is 100h and over, so the name and place (DS:8A52, 8A54) are read from province 0's record (+14754 with 0, DS:191E 0) at the nearest's place"

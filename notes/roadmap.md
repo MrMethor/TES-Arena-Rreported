@@ -146,7 +146,10 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     (00h's fifth a flag alone; 06h's third, 08h, 0Eh a `ret`; 07h Disintegrate with quirks
     `disintegrate_chance_inverted`, shown, and `disintegrate_creature_segment_kept`, the original astray, noted), 02h's
     third and the click's wall and filled pit: sessions `spellcause4`, `spelldisintegrate`, `spelldisintegrate0`,
-    `spellnothing`, `spellwall`, `spellfill`. Left: the thrown spell of element 5 and the spell at what is kept.
+    `spellnothing`, `spellwall`, `spellfill`. Then the thrown spell of element 5 (an aimed spell of effects DS:5458
+    doesn't mark, as the Spellmaker makes one): no hand's picture, state 5, held the pointer's height less one passes
+    (quirk `missile_no_element_held_by_pointer`, shown), sessions `spellnoelement`, `spellnoelementnear`; the spell at
+    what is kept is never reached (+14h is FFFFh or FFFEh alone). Done.
 12. Townspeople (phase 4): stealing from a citizen (+1F7CB: +200B7), a store asked for in Where is (+1FA3D), a place
     noted on the automap as its directions are told (+23FB3), a town's flat of items 16 to 31 clicked (+1F790), the
     crime's second call (+03F3B).

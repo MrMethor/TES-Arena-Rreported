@@ -1,0 +1,17 @@
+# From the dungeon session's tick 440 (a rat straight ahead), a scenario: the player a caster whose own spell 0 is
+# Far Heal (aimed, element 5): C, Enter on the first row, then clicks on the rat; within a cell (+1F4C6) the spell is
+# thrown at it as from the view (+29D56: +29DC2, missile_launch), its delay DX less one.
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 362 111}
+567561:{click 362 111}
+568561:{click 362 111}
+569561:{click 362 111}
+570561:{click 362 111}
+571561:{click 362 111}
+572561:{click 362 111}
+573561:{click 362 111}
+574561:{click 362 111}

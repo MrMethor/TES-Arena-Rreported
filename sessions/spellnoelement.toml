@@ -1,0 +1,135 @@
+description = "from dungeon's tick 440, a scenario: the player's own aimed spell of element 5 (Far Heal, as the Spellmaker makes one) thrown over the rat ahead: +2A5D3, no hand's picture"
+inputs = "spellnoelement.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "88104d51e55bd917366687cb1ff89b4d4b4870bc7c6f3b269a48c9575e174d5c"
+run = "408ad87be265f0830e46aa0ec81e447f0bfd0174fabd096ea7aca8e6db2438c1"
+ticks = 61
+clockwork = "0.1.0"
+memory = "13549861d0bb9c7310b364c967f9c8e9447616139a0d766bbc750537473bc7df"
+identity = "b22432316696871fc0f42d5e4e81561f6a82c4f61e735737f02eb52f951ea9da"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, Far Heal, the Spellmaker's Heal (effect 0Ch sub 1) aimed: no effect DS:5458 marks, so element 5"
+value = [
+    10,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    5,
+    0,
+    0,
+    12,
+    255,
+    255,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    70,
+    97,
+    114,
+    32,
+    72,
+    101,
+    97,
+    108,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

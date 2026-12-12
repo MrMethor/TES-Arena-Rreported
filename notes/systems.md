@@ -675,6 +675,16 @@ Records: 85 bytes (prior art: OpenTESArena `ArenaTypes::SpellData`): params 6 x 
   after `update_actors`, each listed for the view (`+0FDEA`, its frame +0Dh and last frame +0Eh); `+0E106` copies the lights
   to the view's. The hands: `interface::spell_hand` (+2A718), at the picture's place and mirrored at x 9Fh.
   What a burst or a hit does: `missile_struck` (+2A6A8): target 3 and 4 all around, else the actor in its cell.
+- Element 5, none (2026-12-12; sessions `spellnoelement`, `spellnoelementnear`): the Spellmaker gives it to a spell
+  none of whose effects DS:5458 marks (0, 1, 4, 6, 7, 9, 0Dh, 0Eh, 15h are marked), so an aimed Heal is thrown as one.
+  `missile_picture` (+2A5D3) gives state 5 (the missile's 11h, fire's) with no hand's picture, no roll and
+  `spell_shown` as it was, and leaves DX alone: `missile_launch` holds it DX less one passes (+2A01D), DX the pointer's
+  height the mouse zones left (+28667, kept at DS:7A4E: 12 in the view, read with a hook of DX at +29FD2), quirk
+  `missile_no_element_held_by_pointer` (shown: the fix flies at once). The view's mover throws a waiting spell in the
+  click's pass before the command keys pick an enemy within a cell, so `creature_picked` meets a spell other than a
+  touch's only when a click mode took the click (not ported, noted). Target 3's place at what is kept (+29D18, the
+  active record's +14h at or over 0) is never taken: +14h's writers are `spell_begin`'s FFFFh (+29E07) and a creature's
+  cast's FFFEh (+29E67) alone.
 - Sessions, each with one spell from `dungeon`'s tick 440 (a rat ahead; edits: a class 35 caster, `known_spells`, the
   no-spells flag): `strike`, `hit-N` (the far spells at the session's level), `h-N` (at level 30), `t-N` (touch: the click
   at the rat, x 181, y 111), `a-N` (area), `w-3` (Wanderlight), `pass`, `pit`, `lock` (below). The list is sorted by name.

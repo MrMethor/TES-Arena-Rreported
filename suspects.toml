@@ -1335,6 +1335,14 @@ session = "spellmkname"
 run = "4e36dbb61c515492f714d532e87f8723c63f590f33d65fb0ef9a025d094b15b2"
 
 [[ran]]
+session = "spellnoelement"
+run = "408ad87be265f0830e46aa0ec81e447f0bfd0174fabd096ea7aca8e6db2438c1"
+
+[[ran]]
+session = "spellnoelementnear"
+run = "29d983d33045008d1f23b55701877102f611e536255086b099441c2a047b28c3"
+
+[[ran]]
 session = "spellnothing"
 run = "44fd32c88028d1982a9b81028852764b5130adc79c06ecea77d94c25ae15f6b8"
 
@@ -1677,6 +1685,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -4113,6 +4123,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4234,6 +4246,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4355,6 +4369,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4476,6 +4492,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4595,6 +4613,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4714,6 +4734,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4835,6 +4857,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4956,6 +4980,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5347,6 +5373,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5541,6 +5569,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5683,6 +5713,8 @@ sessions = [
     "rain",
     "boat",
     "spelldisintegrate",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5825,6 +5857,8 @@ sessions = [
     "rain",
     "boat",
     "spelldisintegrate",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5940,6 +5974,8 @@ sessions = [
     "rain",
     "boat",
     "spelldisintegrate",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6134,6 +6170,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6329,6 +6367,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6524,6 +6564,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6719,6 +6761,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6914,6 +6958,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7109,6 +7155,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12995,6 +13043,8 @@ sessions = [
     "loadcancel",
     "saveguards",
     "spellcause4",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -13374,6 +13424,8 @@ sessions = [
     "spellcause4",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -14733,6 +14785,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16749,6 +16803,8 @@ sessions = [
     "spellnothing",
     "spellwall",
     "spellfill",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -17307,6 +17363,8 @@ sessions = [
     "deathspell",
     "spelldisintegrate",
     "spelldisintegrate0",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: +0E106 copies the moving lights that are on into the list after moving_lights (DI from DS:BBCC, its own 32 x 6 bytes), compacted for the view: these writes are that list's, which isn't named, not past moving_lights"
 provenance = "agent"
@@ -17364,6 +17422,8 @@ sessions = [
     "deathspell",
     "spelldisintegrate",
     "spelldisintegrate0",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: +0E106 copies the moving lights that are on into the list after moving_lights (DI from DS:BBCC, its own 32 x 6 bytes), compacted for the view: these writes are that list's, which isn't named, not past moving_lights"
 provenance = "agent"
@@ -18431,6 +18491,8 @@ sessions = [
     "bow",
     "saveguards",
     "spellcause4",
+    "spellnoelement",
+    "spellnoelementnear",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"

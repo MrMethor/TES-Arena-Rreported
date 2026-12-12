@@ -17,7 +17,15 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-12, newest**: the census of `e4a0c1c` (362 sessions) found 34 sessions differing at record +64h and +5Fh
+- **2026-12-12, later**: the census of `a0f44f9` (368 sessions) kept the three known items alone. Item 11 closed:
+  an aimed spell of element 5 (the Spellmaker gives it to a spell whose effects DS:5458 doesn't mark: Heal at a
+  target) flies after DX less one passes, DX the pointer's height the mouse zones left (+28667: 12 in the view),
+  read with a hook of DX at missile_launch (taken out after) and `rrc trace --tick N --hook NAME` (D264): quirk
+  `missile_no_element_held_by_pointer`, shown by `spellnoelement`. The click's view mover throws a waiting spell
+  before the command keys pick an enemy (`spellnoelementnear`), so creature_picked sees a non-touch spell only
+  under a click mode (unported note kept). The spell at what is kept (+29D18) is never taken: +14h's only writers
+  are spell_begin's FFFFh and a creature's cast's FFFEh.
+- **2026-12-12**: the census of `e4a0c1c` (362 sessions) found 34 sessions differing at record +64h and +5Fh
   once item 10 mapped them: +64h is element 4's chance, which `+26C29` sets after `record_derive` from its third
   table and the attributes' screen (`+12D48`) to the percent of +43h, with +5Fh and +6Ah over C8h and 190h there;
   and a locked door's text keeps the status line's segment 3276h (338Eh as it runs). Each writer now sets the
@@ -28,7 +36,6 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   for its row. Cause's fifth kind is a flag alone (status_add's 100h: no record), so the register-quirk first
   written for it was taken out as changing nothing. Disintegrate on a creature sends the original astray (DS left
   the creatures' segment: `disintegrate_creature_segment_kept`, noted, `spelldisintegrate0` ends at its cast).
-  Left of item 11: a thrown spell of element 5 (+2A5D3) and a spell at what is kept (+29D18).
 - **2026-12-11**: item 10, human enemies' gear and blows. A person's blow without a weapon (+2AF66, DS the
   creatures' segment) looks for gauntlets at DS:212h, inside record 0, and takes the fists (quirk
   `person_gauntlets_misread`, shown by `personfists`: from `stealseen`'s end, the guard's weapon taken off and its
