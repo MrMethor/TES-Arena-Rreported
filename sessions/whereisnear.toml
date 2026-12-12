@@ -1,0 +1,46 @@
+description = "A citizen of the village asked for the nearest store: Where is..., Nearest Store (+1FB13: the inns', temples' and stores' names written at DS:A23E), the one at (13, 8) near, 105h's directions and the store noted on the automap (+2002E, +23FB3) (roadmap 12)"
+inputs = "whereisnear.inputs"
+seconds = 663.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "ba8ad40ce1305f1f29f2c5845d40e8facb05b30f35fa281bd50f5845ab408a39"
+run = "a5552a4d1b3c08382b3a840ec9b09556b92c0b0cfb903addbc2a0b40d68e8582"
+ticks = 115
+clockwork = "0.1.0"
+memory = "e19a25a785afed7635784e06fccc18e792e1704383c9c780209887f9e06e61c5"
+identity = "5fa4f00e589bd3728444c7f9f36c10337cf88d13f7febddc0a1feb5f2f38fc0c"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128

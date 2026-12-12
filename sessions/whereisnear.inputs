@@ -1,0 +1,28 @@
+# As whereis (a citizen two cells ahead in the village by day, clicked): ASK ABOUT ?, H (Where is...: the nine places),
+# Down eight times and Enter (Nearest Store, +1FB13: the inns', the temples' then the stores' names written at DS:A23E,
+# the nearest store at (13, 8), under 16 cells), its directions (105h, +1FFC0) clicked away, the store's name noted on
+# the automap at its cell (+2002E: 3Ch bytes from DS:A23E's first name, +23FB3), then Esc. Roadmap 12.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:h
+643500:{keydown down}
+643800:{keyup down}
+644200:{keydown down}
+644500:{keyup down}
+644900:{keydown down}
+645200:{keyup down}
+645600:{keydown down}
+645900:{keyup down}
+646300:{keydown down}
+646600:{keyup down}
+647000:{keydown down}
+647300:{keyup down}
+647700:{keydown down}
+648000:{keyup down}
+648400:{keydown down}
+648700:{keyup down}
+649100:{keydown enter}
+649400:{keyup enter}
+652100:{click 320 90}
+655100:{keydown esc}
+655400:{keyup esc}

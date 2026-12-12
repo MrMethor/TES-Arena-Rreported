@@ -491,12 +491,15 @@ impl Arena {
                 nth(SEG + 0x7566, usize::from((angle.wrapping_add(0x20) >> 6) % 8))
             }
             // %n: a name of the province's names (DS:0A46): with no citizen (DS:CB5E FFFFh) a man's, the seed DS:8A52
-            // << 16 | 8A54; a citizen's (DS:CB5E its record, an actor's: `actors` DS:0AB3, 28 bytes each) a woman's
-            // with its flags (+0Fh) & 1000h, the seed its +12h (`data`) & 7FFFh.
+            // << 16 | 8A54; a citizen's (DS:CB5E its record, an actor's: `actors` DS:0AB3, 28 bytes each, or the
+            // flat the view picked) a woman's with its flags (+0Fh) & 1000h, the seed its +12h (`data`) & 7FFFh.
             0x2E211 => {
                 let (female, seed) = if codes.record == 0xFFFF {
                     let (x, y) = self.codes_kept.seeds;
                     (false, u32::from(x) << 16 | u32::from(y))
+                } else if codes.record == crate::clicks::PICKED {
+                    // A town's person standing (`+1F790`): the view's picked record.
+                    (self.picked.flags & 0x1000 != 0, u32::from(self.picked.data & 0x7FFF))
                 } else {
                     let index = usize::from(codes.record.wrapping_sub(ACTOR_RECORDS) / ACTOR_RECORD);
                     let Some(actor) = self.actors.get(index).filter(|_| codes.record >= ACTOR_RECORDS) else {

@@ -16,9 +16,17 @@ use crate::{Arena, Item, unported};
 const FULL: u16 = 0x19DE;
 const UNSUCCESSFUL: u16 = 0x20FA;
 const STOLEN: u16 = 0x8B29;
+/// "You are not successful..." (`+20113`).
+const NOT_SUCCESSFUL: u16 = 0x8480;
+/// The templates of gold stolen from a citizen, one to five pieces (#1379 on), and of a worthless thing (#1384).
+const GOLD_STOLEN: u16 = 0x563;
+const NOTHING_STOLEN: u16 = 0x568;
 /// The crime's call (DS:67EA: `+03F0C`, its segment the code's): "Stop, thief!", the people gone again, the guards
 /// (`+14D00`).
 const GUARDS_CALLED: u32 = 0x0118_3F0C;
+/// The crime's second call (`+03F3B`): "Halt!" (`halt.voc`, DS:1A8E), the people gone again, the guards.
+const HALT_CALLED: u32 = 0x0118_3F3B;
+const HALT: u16 = 0x1A8E;
 /// The passes before it (DS:680F).
 const CRIME_PASSES: u8 = 0x0F;
 /// The guards' call's voice (DS:1A97, `stpthief.voc`).
@@ -122,6 +130,37 @@ impl Arena {
         true
     }
 
+    /// `+200B7`: a citizen robbed (pilfering, `+1F7CB`). The level (DS:13CC) 4 less `location_type`; the player's
+    /// chance against it (`+16D39`, which makes DS:102C's font current): met, a word of 4E20h or over is a worthless
+    /// thing's text (568h), else gold, a draw of 4 and one (quirk `citizen_theft_five_gold_never`: 563h's five texts,
+    /// the fifth never drawn), its text 563h on (DS:101C FFh, its codes not filled: they have none); the text
+    /// (`+1BCB4` with AX 0, DS:137E 0) in a message box over the view. Missed: the roll to get away (`+03F6E`) with
+    /// the chance `+16D39` left in BX (no box between, as a store's has), caught the crime (`+03EBE`), else "You are
+    /// not successful..." (DS:8480) in the status line for 0Fh passes.
+    pub(crate) fn citizen_robbed(&mut self, tick: &Tick) {
+        let level = 4u8.wrapping_sub(self.location.kind);
+        let chance = crate::clicks::skill_chance(&self.player.record, level);
+        if self.random.percent() <= chance as u16 {
+            let key = if self.random.word() >= 0x4E20 {
+                NOTHING_STOLEN
+            } else {
+                let draw = if rrc_runtime::keeps("citizen_theft_five_gold_never") { 4 } else { 5 };
+                let n = self.random.range(0, draw);
+                self.player.gold = self.player.gold.wrapping_add(u32::from(n) + 1);
+                GOLD_STOLEN + n
+            };
+            let text = self.quest_text(tick, key);
+            self.boxed_message_over_view(tick, text, (crate::interface::MENU_FONT, crate::interface::MARBLE, 0x60));
+            return;
+        }
+        let odds = 100u16.wrapping_sub(chance as u16);
+        if self.random.percent() < odds {
+            self.crime();
+            return;
+        }
+        self.status = crate::Status::shown(NOT_SUCCESSFUL, CRIME_PASSES.into());
+    }
+
     /// `+03EBE`: with no enemy active (DS:0FFB), in a town (`world_flags` 4) or a town's building (location kind 4)
     /// but its places 8 and 0Bh (DS:0D48), the people gone (`+15BF9`) and the guards called 15 passes on (DS:680F
     /// 0Fh, DS:67EA `+03F0C`).
@@ -165,8 +204,29 @@ impl Arena {
         }
         match self.crime.call {
             GUARDS_CALLED => self.guards_called(tick, STOP_THIEF),
-            _ => unported("the crime's second call (ACD.EXE+03F3B: its voice, the people gone again, +14D00)"),
+            HALT_CALLED => self.guards_called(tick, HALT),
+            _ => unported("a crime's call neither +03F0C nor +03F3B (DS:67EA)"),
         }
+    }
+
+    /// `+2A47D`, a spell waiting for its target cast where `location_kind` is 0 (a town's streets): seen (`+03F50`)
+    /// when a percent is under 100 less ten times the level, at least 50 (a word, unsigned: past level 10 it wraps
+    /// and the spell is always seen, quirk `spell_seen_chance_wraps`; fixed, 50), then `+03F21`: with no enemy in use
+    /// (DS:0FF9) the crime's second call 15 passes on (DS:680F 0Fh, DS:67EA `+03F3B`).
+    pub(crate) fn spell_seen(&mut self) {
+        let tenfold = u16::from(self.player.record.level) * 10;
+        let chance = if rrc_runtime::keeps("spell_seen_chance_wraps") {
+            100u16.wrapping_sub(tenfold).max(0x32)
+        } else {
+            100u16.saturating_sub(tenfold).max(0x32)
+        };
+        if self.random.percent() >= chance {
+            return;
+        }
+        if self.counts.enemies_in_use != 0 {
+            return;
+        }
+        self.crime = Crime { timer: CRIME_PASSES, call: HALT_CALLED };
     }
 
     /// `+03F0C`: "Stop, thief!" (`stpthief.voc`, DS:1A97: `+23CCB`, a sample playing stopped and the VOC started),

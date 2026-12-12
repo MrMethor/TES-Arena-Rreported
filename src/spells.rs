@@ -519,9 +519,9 @@ impl Arena {
             self.missiles.input_flags = self.movement.input_flags as u8;
             self.movement.input_flags &= 0xFFEF;
             self.weapon.r#type = -1;
-            // +2A47D: outdoors' own (location_kind 0) as it waits.
+            // +2A47D: in a town's streets (location_kind 0), a spell with a target (its +24h above 0) may be seen.
             if self.level.location_kind == 0 && target > 0 {
-                unported("a spell's wait where location_kind is 0 (ACD.EXE+2A488)");
+                self.spell_seen();
             }
             return;
         }

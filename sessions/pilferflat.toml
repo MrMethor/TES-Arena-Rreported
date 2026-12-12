@@ -1,0 +1,35 @@
+description = "A town's person standing robbed: a fire-eater put two cells ahead, P, a click on it (+1F790, +1F7B3: +200B7 as a citizen's, pilfering's end, then straight to +1FD03) (roadmap 12)"
+inputs = "pilferflat.inputs"
+seconds = 645.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "692e6225a939bdc8f66c6300793cf990aae8e4ea3053d981d1bb28fc750c0a6f"
+run = "49b5af9863816724498ad17f987b3220e74dacbf0a5f9dd74784c4ac087963be"
+ticks = 66
+clockwork = "0.1.0"
+memory = "86ac536001e11acd6ae9c972c903d9f7a21d05601e6a6d2296727e60430a7340"
+identity = "578b4970de96a71f7eba8ec97d8ab12767e54c9529baaf7ededd9d39907a623a"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "MEM+6D7F0"
+type = "u16"
+note = "a scenario: the village's map (level_map_segment 6D5Eh) at (8, 2), two cells ahead in the street, the INF's item 17 (firemn.dfa, flat 1: 8001h), as the village's own at (12, 45)"
+value = 32769

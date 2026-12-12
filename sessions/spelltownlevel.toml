@@ -1,0 +1,159 @@
+description = "A spell waiting for its target cast in the village's street by a caster of level 20 (19): the chance of being seen (+03F50) 100 less ten times the level as a word wraps past level 10 (quirk spell_seen_chance_wraps), so seen on a percent of 54 (the fix: 50, not seen) (roadmap 12)"
+inputs = "spelltownlevel.inputs"
+seconds = 645.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "370ef3b2bed0dffbd93d2df70c4788d5db313018ebeecad44e30d7d248a9f1ba"
+run = "0febf158d0394381254d8ee0f0ff307c2576db1aec3432c05e107776cb864b47"
+ticks = 64
+clockwork = "0.1.0"
+memory = "2fb48110d1010f9adf5e8b4de849da97c227488ee08b8b560f86c3dadf1c1854"
+identity = "95a4d343dbcb3ab23b7588ca5cc60963b40fe190238ad1a4505feb74d7ef754b"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_record.level"
+note = "a scenario: the player of level 20 (19): ten times the level past 100"
+value = 19
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, Far Heal, the Spellmaker's Heal (effect 0Ch sub 1) aimed: no effect DS:5458 marks, so element 5"
+value = [
+    10,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    5,
+    0,
+    0,
+    12,
+    255,
+    255,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    70,
+    97,
+    114,
+    32,
+    72,
+    101,
+    97,
+    108,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448
+
+[[edit]]
+tick = 44
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its first word, the spell seen's percent: 54)"
+value = 6

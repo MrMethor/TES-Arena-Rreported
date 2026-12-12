@@ -41,7 +41,7 @@ pub enum Wait {
     Ask,
     /// Where is...: the places' list (`list_wait`).
     Places,
-    /// Where is...: the inns' (0) or the temples' (1) names (`list_wait`).
+    /// Where is...: the inns' (0), the temples' (1) or the stores' (2) names (`list_wait`).
     Named(u8),
     /// Rumor Type (`choice_wait`).
     Rumor,
@@ -66,6 +66,10 @@ pub struct Talk {
     /// DS:A862: the main quest's place's row in Where is...'s list (none: 9 rows).
     #[serde(default)]
     pub quest_row: Option<u16>,
+    /// A town's flat talked to (`+1F790`, its record the view's picked one, `clicks::PICKED`): its place among
+    /// `town_flat_kinds` (DS:126C, which `+1FD15` writes and `+1F860` reads); none, a citizen.
+    #[serde(default)]
+    pub flat: Option<u8>,
 }
 
 /// The lists' font: the current one, DS:102C's, which the talk makes current after its ASK box (`+1F7EE`).
@@ -102,6 +106,13 @@ fn names_sorted(names: &mut [Vec<u8>], index: &mut [u8]) {
     }
 }
 
+/// What a directions' note copies from (`+2002E`): DS:9A9E's list, by the place's row or its place in the town's list.
+#[derive(Debug, Clone, Copy)]
+enum NoteFrom {
+    Places(u16),
+    Names(u8),
+}
+
 fn ask_box() -> ChoiceBox {
     ChoiceBox::in_program(ASK_TITLE, ASK_LETTERS, ASK_OPTIONS, CLIP, crate::interface::MARBLE)
 }
@@ -131,8 +142,7 @@ impl Arena {
             return false;
         }
         if record.state < 0xC0 {
-            self.flat_clicked(&record);
-            return false;
+            return self.flat_clicked(tick, &record);
         }
         let Some(actor) = actor else {
             unported("a talk with a flat of state C0h or more (ACD.EXE+1F7C3 with a flat's record)");
@@ -145,29 +155,70 @@ impl Arena {
     /// `+1F73C`: a flat clicked, its kind its state less `flat_base` (the low byte). The level's keeper's flat
     /// (`keeper_flat`): in the wilderness its building entered (`+04EFD`, `+008EC`), else nothing. In the wilderness,
     /// but with the record's `flags2` & 80h, the water's two kinds (`water_flat` and the next): `+23710`. Else nothing
-    /// in the wilderness; in a town nothing but for a kind among the INF's items 16 to 31 (`+1FD15`:
-    /// `town_flat_kinds`, its place put in DS:126C, the `automap_view` scratch), whose click (`+1F790`: a message in
-    /// a wilderness's dungeon, stealing, `+0541E` and a talk) isn't ported.
-    fn flat_clicked(&mut self, record: &crate::Actor) {
+    /// in the wilderness; in a town nothing but for a kind among the INF's items 16 to 31, the town's people standing
+    /// (`+1FD15`: `town_flat_kinds`, its place put in DS:126C, the `automap_view` scratch): `+1F790`. True when its
+    /// screen waits.
+    fn flat_clicked(&mut self, tick: &Tick, record: &crate::Actor) -> bool {
         let kind = u16::from(record.state).wrapping_sub(self.level.flat_base) as u8;
         let wild = self.flags.world2 & 0x200 != 0;
         if kind == self.level.keeper_flat {
             if wild {
                 unported("a keeper's flat clicked in the wilderness (ACD.EXE+1F74C: +04EFD, +008EC)");
             }
-            return;
+            return false;
         }
         let water = self.water_flat;
         if wild && self.player.record.flags2 & 0x80 == 0 && (kind == water || kind == water.wrapping_add(1)) {
             self.boat_enter(record);
-            return;
+            return false;
         }
-        if wild || !self.level.town_flat_kinds.contains(&kind) {
-            return;
+        if wild {
+            return false;
         }
-        unported(
-            "a town's flat of the INF's items 16 to 31 clicked (ACD.EXE+1F790: its message, stealing, +0541E, a talk)",
-        );
+        let Some(place) = self.level.town_flat_kinds.iter().position(|&k| k == kind) else {
+            return false;
+        };
+        self.town_flat_clicked(tick, place as u8)
+    }
+
+    /// `+1F790`: a town's person standing clicked, its place among `town_flat_kinds`. With `player_state` & 4000h
+    /// "I have no idea. Try asking in town." (DS:84B0) isn't ported. Pilfering: the flat robbed as a citizen is
+    /// (`+200B7`), pilfering's end (`+256AF`), and straight to `+1FD03`, the seed put back: none of Exit's
+    /// (`world_flags2`, DS:CB5E and the buttons as they were, which the next pass's set-up clears). Else the pointer
+    /// off (`+0541E`, the presentation's) and ASK ABOUT (`+1F7C3`) with the flat's record. True when it waits.
+    fn town_flat_clicked(&mut self, tick: &Tick, place: u8) -> bool {
+        if self.player.state & 0x4000 != 0 {
+            unported("a town's person standing clicked in a dungeon (ACD.EXE+1F798: DS:84B0's message box)");
+            return false;
+        }
+        let seed = self.random.seed;
+        if self.player.flags & 1 != 0 {
+            self.citizen_robbed(tick);
+            crate::movement::pilfering_ended(&mut self.player.flags, &mut self.status);
+            self.random.seed = seed;
+            return false;
+        }
+        self.drawn.push(crate::drawn::Drawn::PointerOff);
+        self.talk = Some(Talk { flat: Some(place), seed, ..Talk::default() });
+        self.talk_ask(tick)
+    }
+
+    /// DS:CB5E in a talk: the citizen's record's address, or `clicks::PICKED` for a flat's; none 0.
+    fn talk_record_at(&self) -> u16 {
+        match &self.talk {
+            Some(t) if t.flat.is_some() => crate::clicks::PICKED,
+            Some(t) => ACTORS + RECORD * t.actor as u16,
+            None => 0,
+        }
+    }
+
+    /// The record talked to (DS:CB5E's): a citizen's in `actors`, or the flat's the view picked.
+    fn talk_record(&mut self) -> Option<&mut crate::Actor> {
+        let talk = self.talk.as_ref()?;
+        if talk.flat.is_some() {
+            return Some(&mut self.picked);
+        }
+        self.actors.get_mut(talk.actor)
     }
 
     /// `boat_enter` (+23710): a boat taken: its place kept (`boat_place`, which input_frame's end moves the view to),
@@ -188,16 +239,18 @@ impl Arena {
         self.weapon.frame = 0;
     }
 
-    /// `+1F7C3` (`LAB_de83`): stealing (`player_flags` & 1, `+200B7`) not ported; else the pointer off and ASK ABOUT
-    /// (`+17789`, `+11B4E`, `+17794`: the screen kept and put back, the presentation's). True when it waits.
     /// ASK ABOUT ? again, after the main quest's favour answered. True while the talk runs.
     pub(crate) fn talk_again(&mut self, tick: &Tick) -> bool {
         self.talk_ask(tick)
     }
 
+    /// `+1F7C3` (`LAB_de83`): pilfering (`player_flags` & 1), the citizen robbed (`+200B7`), pilfering's end
+    /// (`+256AF`) and the talk's; else ASK ABOUT (`+17789`, `+11B4E`, `+17794`: the screen kept and put back, the
+    /// presentation's). True when it waits.
     fn talk_ask(&mut self, tick: &Tick) -> bool {
         if self.player.flags & 1 != 0 {
-            unported("stealing from a citizen (ACD.EXE+1F7CB: +200B7, +256AF)");
+            self.citizen_robbed(tick);
+            crate::movement::pilfering_ended(&mut self.player.flags, &mut self.status);
             return self.talk_exit(tick);
         }
         if !self.open_choice(tick, &ask_box()) {
@@ -266,9 +319,14 @@ impl Arena {
         }
     }
 
-    /// ASK ABOUT answered (`+1F7F6`): Exit, the talk's end; Esc, its end without the rest (`LAB_e3c3`); Who are you?
-    /// its answer; Where is... and Rumors not ported (the box again). True while it runs.
+    /// ASK ABOUT answered (`+1F7F6`): Exit, the talk's end; else the record's flags' 1000h the pronouns' gender
+    /// (`+1F832`, 3276:7387); Esc, the end without the rest (`LAB_e3c3`); Who are you? its answer; Where is...; Rumors.
+    /// True while it runs.
     fn talk_chosen(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
+        if choice != Some(3) {
+            let Some(record) = self.talk_record() else { return false };
+            self.codes_kept.gender = u8::from(record.flags & 0x1000 != 0);
+        }
         match choice {
             Some(3) => self.talk_exit(tick),
             None => {
@@ -276,9 +334,12 @@ impl Arena {
                 false
             }
             Some(0) => {
+                let place = self.talk.as_ref().and_then(|t| t.flat);
+                let Some(a) = self.talk_record() else { return false };
+                if a.state < 0xC0 {
+                    return self.flat_who(tick, place.unwrap_or(0));
+                }
                 // +1F841: a citizen's record's data | 8000h the first time (64h), then 73h.
-                let Some(i) = self.talk.as_ref().map(|t| t.actor) else { return false };
-                let a = &mut self.actors[i];
                 let key = if a.data & 0x8000 != 0 {
                     0x73
                 } else {
@@ -290,6 +351,32 @@ impl Arena {
             Some(1) => self.talk_where(tick),
             _ => self.talk_rumors(tick),
         }
+    }
+
+    /// Who are you? to a town's person standing (`+1F860`): by its place, its kind of person and gender (DS:84E4,
+    /// two bytes each), the gender the pronouns' (3276:7387) and, a woman's, the picked record's flags | 1000h; its
+    /// map cell's 100h the first time set (66h), else 75h; less one for the first kind (DS:84E4's 0) to a woman
+    /// (`player_record`'s gender, DS:01AB); plus the kind.
+    fn flat_who(&mut self, tick: &Tick, place: u8) -> bool {
+        let at = DS + 0x84E4 + 2 * u32::from(place);
+        let [kind, gender] = <[u8; 2]>::try_from(rrc_runtime::original::program().bytes(at, 2)).unwrap_or_default();
+        self.codes_kept.gender = gender;
+        if gender != 0 {
+            self.picked.flags |= 0x1000;
+        }
+        let (x, y) = (self.picked.x, self.picked.y);
+        let cell = usize::from(((y >> 7) << 8).wrapping_add((x >> 7) << 1) >> 1);
+        let mut key = 0x75;
+        if let Some(w) = self.map.as_deref_mut().and_then(|m| m.get_mut(cell))
+            && *w & 0x100 == 0
+        {
+            key = 0x66;
+            *w |= 0x100;
+        }
+        if kind == 0 && self.saved.engine_byte(0x01AB) != 0 {
+            key -= 1;
+        }
+        self.talk_told(tick, key + u16::from(kind))
     }
 
     /// Rumors (`+1FBAB`): the game's seed the timer's count (+1FBB3, put back as the talk ends), Rumor Type
@@ -321,8 +408,8 @@ impl Arena {
             };
             return self.talk_told(tick, key);
         }
-        let Some(i) = self.talk.as_ref().map(|t| t.actor) else { return false };
-        let (data, flags) = (self.actors[i].data, self.actors[i].flags);
+        let Some(record) = self.talk_record() else { return false };
+        let (data, flags) = (record.data, record.flags);
         match choice {
             None => {
                 self.talk_ended();
@@ -339,8 +426,7 @@ impl Arena {
                 }
                 // +1FC23: the main quest's artifact's rumor (`+1FDE3`), else 9Fh; told, ASK ABOUT again (`+1FCF8`:
                 // the kept job not cleared).
-                let record = ACTORS + RECORD * i as u16;
-                if !self.artifact_rumor(tick, record) {
+                if !self.artifact_rumor(tick, self.talk_record_at()) {
                     return self.talk_told(tick, 0x9F);
                 }
                 self.talk_ask(tick)
@@ -475,7 +561,7 @@ impl Arena {
         true
     }
 
-    /// The place chosen (`+1F983`): an inn, a temple (their names' list), a store (not ported: its names' codes), the
+    /// The place chosen (`+1F983`): an inn, a temple, a store (their names' list; a store's codes filled), the
     /// mages' guild (DS:138D), the palace (`level_header`'s words at +41 and +43), the city's gates (the nearest of
     /// `level_header`'s, +1 of them, their x at +2 and y at +10), the nearest inn, temple or store; then its
     /// directions. True while it runs.
@@ -489,20 +575,14 @@ impl Arena {
             return self.talk_ask(tick);
         }
         match row {
-            0..=2 | 6..=8 if self.place_unknown(tick) => self.talk_ask(tick),
+            0..=2 if self.place_unknown(tick) => self.talk_ask(tick),
+            6..=8 if self.flags.world2 & 0x200 != 0 => {
+                unported("Where is... the nearest inn, temple or store in the wilderness (ACD.EXE+21E32)");
+                self.talk_ask(tick)
+            }
             0 | 1 => {
-                let lists = &self.town.lists;
-                let (list, count) = if row == 0 {
-                    (&lists.taverns, lists.tavern_count)
-                } else {
-                    (&lists.temples, lists.temple_count)
-                };
-                let list: Vec<[u8; 4]> = list.iter().take(usize::from(count)).copied().collect();
-                if list.iter().any(|e| e[2] == 0xFF && e[3] == 0xFF) {
-                    unported("a place without a name in Where is...'s list (ACD.EXE+1FE66)");
-                }
-                let mut names: Vec<Vec<u8>> = list.iter().map(|e| self.place_name(row as u8, e)).collect();
-                let mut index: Vec<u8> = (0..list.len() as u8).collect();
+                let mut names = self.names_written(row as u8);
+                let mut index: Vec<u8> = (0..names.len() as u8).collect();
                 names_sorted(&mut names, &mut index);
                 if let Some(t) = &mut self.talk {
                     t.named = index;
@@ -510,17 +590,22 @@ impl Arena {
                 self.talk_list(tick, names, Wait::Named(row as u8))
             }
             2 => {
-                unported("a store asked for in Where is... (ACD.EXE+1FA3D: its names' codes, +1FF66, decide their order)");
-                self.talk_ask(tick)
+                let mut names = self.stores_written(tick);
+                let mut index: Vec<u8> = (0..names.len() as u8).collect();
+                names_sorted(&mut names, &mut index);
+                if let Some(t) = &mut self.talk {
+                    t.named = index;
+                }
+                self.talk_list(tick, names, Wait::Named(2))
             }
             3..=5 if self.place_unknown(tick) => self.talk_ask(tick),
             3 => {
                 let door = self.town.lists.guild_door;
-                self.directions(tick, (door & 0xFF, door >> 8))
+                self.directions(tick, (door & 0xFF, door >> 8), NoteFrom::Places(row))
             }
             4 => {
                 let target = (crate::header_word(&self.level, 41), crate::header_word(&self.level, 43));
-                self.directions(tick, target)
+                self.directions(tick, target, NoteFrom::Places(row))
             }
             5 => {
                 let count = usize::from(self.level.header.get(1).copied().unwrap_or(0));
@@ -537,7 +622,7 @@ impl Arena {
                     }
                 }
                 match at {
-                    Some(target) => self.directions(tick, target),
+                    Some(target) => self.directions(tick, target, NoteFrom::Places(row)),
                     None => {
                         unported("Where is... the gates with none nearer than 20000 (ACD.EXE+1FAC4)");
                         self.talk_ask(tick)
@@ -545,6 +630,15 @@ impl Arena {
                 }
             }
             6..=8 => {
+                // +1FB13: the inns' names written (DS:A23E), then for a temple or a store the temples', then for a
+                // store the stores': the last of them is what the note copies from.
+                self.names_written(0);
+                if row >= 7 {
+                    self.names_written(1);
+                }
+                if row == 8 {
+                    self.stores_written(tick);
+                }
                 let lists = &self.town.lists;
                 let (list, count) = match row {
                     6 => (&lists.taverns, lists.tavern_count),
@@ -552,18 +646,18 @@ impl Arena {
                     _ => (&lists.stores, lists.store_count),
                 };
                 let (px, py) = (self.moved.x >> 7, self.moved.y >> 7);
-                let mut best: Option<(u16, (u16, u16))> = None;
-                for e in list.iter().take(usize::from(count)) {
+                let mut best: Option<(u16, (u16, u16), u8)> = None;
+                for (i, e) in list.iter().take(usize::from(count)).enumerate() {
                     let dx = (u16::from(e[0]).wrapping_sub(px) as i16).unsigned_abs();
                     let dy = (u16::from(e[1]).wrapping_sub(py) as i16).unsigned_abs();
                     let (near, far) = if dy <= dx { (dy, dx) } else { (dx, dy) };
                     let d = far + (near >> 2);
-                    if best.is_none_or(|(b, _)| b >= d) {
-                        best = Some((d, (u16::from(e[0]), u16::from(e[1]))));
+                    if best.is_none_or(|(b, _, _)| b >= d) {
+                        best = Some((d, (u16::from(e[0]), u16::from(e[1])), i as u8));
                     }
                 }
                 match best {
-                    Some((_, target)) => self.directions(tick, target),
+                    Some((_, target, i)) => self.directions(tick, target, NoteFrom::Names(i)),
                     None => self.talk_ask(tick),
                 }
             }
@@ -598,21 +692,129 @@ impl Arena {
         name
     }
 
-    /// An inn or a temple chosen by its name: its place in the town's list (DS:1044's byte), its cell, the
+    /// An inn, a temple or a store chosen by its name: its place in the town's list (DS:1044's byte), its cell, the
     /// directions. True while it runs.
     fn named_chosen(&mut self, tick: &Tick, kind: u8, row: u16) -> bool {
         let Some(row) = self.talk_row(row) else { return false };
         let index = self.talk.as_ref().and_then(|t| t.named.get(usize::from(row)).copied()).unwrap_or(0);
         let lists = &self.town.lists;
-        let list = if kind == 0 { &lists.taverns } else { &lists.temples };
+        let list = match kind {
+            0 => &lists.taverns,
+            1 => &lists.temples,
+            _ => &lists.stores,
+        };
         let Some(e) = list.get(usize::from(index)).copied() else { return self.talk_ask(tick) };
-        self.directions(tick, (u16::from(e[0]), u16::from(e[1])))
+        self.directions(tick, (u16::from(e[0]), u16::from(e[1])), NoteFrom::Names(index))
+    }
+
+    /// Where is...'s bytes put at DS:A23E + `at`, over what was there (`where_names`).
+    fn where_put(&mut self, at: usize, bytes: &[u8]) {
+        let end = at + bytes.len();
+        if self.where_names.len() < end {
+            self.where_names.resize(end, 0);
+        }
+        self.where_names[at..end].copy_from_slice(bytes);
+    }
+
+    /// `+1FE4D` (0) and `+1FED4` (1): the inns' or the temples' names written at DS:A23E (none with no entries,
+    /// `jcxz`), each with its NUL, those without a name (+2 FFFFh) left out, a NUL after them all (`stosb`).
+    fn names_written(&mut self, kind: u8) -> Vec<Vec<u8>> {
+        let lists = &self.town.lists;
+        let (list, count) = if kind == 0 {
+            (&lists.taverns, lists.tavern_count)
+        } else {
+            (&lists.temples, lists.temple_count)
+        };
+        let list: Vec<[u8; 4]> = list.iter().take(usize::from(count)).copied().collect();
+        if list.iter().any(|e| e[2] == 0xFF && e[3] == 0xFF) {
+            unported("a place without a name in Where is...'s list (ACD.EXE+1FE66)");
+        }
+        let names: Vec<Vec<u8>> = list.iter().map(|e| self.place_name(kind, e)).collect();
+        if names.is_empty() {
+            return names;
+        }
+        let mut at = 0;
+        for name in &names {
+            self.where_put(at, name);
+            self.where_put(at + name.len(), &[0]);
+            at += name.len() + 1;
+        }
+        self.where_put(at, &[0]);
+        names
+    }
+
+    /// `+1FF3E`: the stores' names written at DS:A23E as `+1FF66` makes each: DS:8A52 and 8A54 its cell, its two
+    /// parts with a space and a NUL, then its codes filled in place with DS:CB5E FFFFh (`+2DA2A`: the filled text and
+    /// its NUL over the raw one, what is left of that after it), the next past the filled one's NUL.
+    fn stores_written(&mut self, tick: &Tick) -> Vec<Vec<u8>> {
+        let lists = &self.town.lists;
+        let list: Vec<[u8; 4]> = lists.stores.iter().take(usize::from(lists.store_count)).copied().collect();
+        let mut names = Vec::new();
+        let mut at = 0;
+        for e in &list {
+            self.codes_kept.seeds = (u16::from(e[0]), u16::from(e[1]));
+            let raw = crate::codes::store_name(e[2], e[3]);
+            self.where_put(at, &raw);
+            self.where_put(at + raw.len(), &[0]);
+            let codes = crate::codes::Codes { record: 0xFFFF, ..Default::default() };
+            let name = self.codes_filled(tick, &raw, &codes);
+            self.where_put(at, &name);
+            self.where_put(at + name.len(), &[0]);
+            at += name.len() + 1;
+            names.push(name);
+        }
+        names
+    }
+
+    /// `+2002E`: a near place's note, 3Ch bytes from the `n`-th string of what DS:9A9E points at (the text before
+    /// saved at DS:BA54 and put back). The places' rows: DS:85D3's names, or with the main quest's row the list
+    /// `+1F8F9` copied to DS:1044 (past its tenth name the last text formatted there, not kept). A named place: what
+    /// Where is... wrote at DS:A23E (past what the port wrote, zeros: nothing else writes there, up to DS:A29D's
+    /// marks of the textures the map uses, not kept).
+    fn direction_note(&self, from: NoteFrom) -> Vec<u8> {
+        let nth_start = |bytes: &[u8], n: usize| {
+            let mut at = 0;
+            for _ in 0..n {
+                at += bytes[at..].iter().position(|&b| b == 0).map_or(bytes.len() - at, |p| p + 1);
+            }
+            at
+        };
+        let (bytes, start, known) = match from {
+            NoteFrom::Places(row) => {
+                let mut bytes = rrc_runtime::original::program().bytes(DS + 0x85D3, 0x200).to_vec();
+                let mut known = bytes.len();
+                if self.talk.as_ref().and_then(|t| t.quest_row).is_some() {
+                    let ninth = nth_start(&bytes, 9);
+                    bytes.truncate(ninth);
+                    let pieces = usize::from(self.quest_byte(0x0F77));
+                    bytes.extend(crate::texts::nth_text(DS + 0x1C7E, pieces).into_bytes());
+                    bytes.push(0);
+                    known = bytes.len();
+                }
+                let start = nth_start(&bytes, usize::from(row));
+                (bytes, start, known)
+            }
+            NoteFrom::Names(n) => {
+                let mut bytes = self.where_names.clone();
+                let start = nth_start(&bytes, usize::from(n));
+                bytes.resize(bytes.len().max(0x5F), 0);
+                let known = bytes.len();
+                (bytes, start, known)
+            }
+        };
+        if start + 0x3C > known {
+            unported("a directions' note past the bytes known of its list (ACD.EXE+2002E: DS:1044's text, DS:A29D's marks)");
+        }
+        let mut note: Vec<u8> = bytes.get(start..).unwrap_or(&[]).iter().take(0x3C).copied().collect();
+        note.resize(0x3C, 0);
+        note
     }
 
     /// `+1FFC0`, a place's directions: inside a building, "I have no idea" (DS:85A9's message box); else by its
     /// distance in cells (`+20042`): 16 or more, 104h's template (`+1FE23`: `%di of here`), else 105h's and the place
-    /// marked on the automap (`+23FB3`: its notes' file, not ported), in a message box. Then ASK ABOUT again.
-    fn directions(&mut self, tick: &Tick, (tx, ty): (u16, u16)) -> bool {
+    /// noted on the automap at its cell (`+23FB3`, the note `from` its list), in a message box; the job done elsewhere
+    /// kept (`+1FE23` doesn't clear it, as `+1FCBD` does). Then ASK ABOUT again.
+    fn directions(&mut self, tick: &Tick, (tx, ty): (u16, u16), from: NoteFrom) -> bool {
         // Its callers leave the place's cell in DS:8A52 and 8A54 (`%di` measures from them).
         self.codes_kept.seeds = (tx, ty);
         if self.level.location_kind == 4 {
@@ -626,11 +828,13 @@ impl Arena {
         let dx = (tx.wrapping_sub(self.moved.x >> 7) as i16).unsigned_abs();
         let dy = (ty.wrapping_sub(self.moved.y >> 7) as i16).unsigned_abs();
         let (near, far) = if dx <= dy { (dx, dy) } else { (dy, dx) };
-        let key = if (near >> 2) + far >= 0x10 { 0x104 } else { 0x105 };
-        if key == 0x105 {
-            unported("a place marked on the automap's notes as its directions are told (ACD.EXE+23FB3)");
+        let near = (near >> 2) + far < 0x10;
+        self.talk_text(tick, if near { 0x105 } else { 0x104 }, None);
+        if near {
+            let note = self.direction_note(from);
+            self.write_note((tx, ty), &note);
         }
-        self.talk_told(tick, key)
+        self.talk_ask(tick)
     }
 
     /// `+1FCBD` (`LAB_e37d`): DS:137E and DS:101C 0, the key in `minute_timers`' word at +2, its text (`+1BCB4`: a
@@ -641,17 +845,22 @@ impl Arena {
 
     /// `talk_told` with DS:0F72's record (`+2EAA3`'s: the job a rumor found, `+200B2`).
     fn talk_told_of(&mut self, tick: &Tick, key: u16, job: Option<Vec<u8>>) -> bool {
+        self.talk_text(tick, key, job);
+        // +1FCEB: the job done elsewhere kept (DS:0F3E, 34h bytes) cleared, told or not.
+        self.jobs.done.fill(0);
+        self.talk_ask(tick)
+    }
+
+    /// A talk's answer, template `key`'s text in a message box over the view (`+1FCBD` to `+1FCE8`, `+1FE23`).
+    fn talk_text(&mut self, tick: &Tick, key: u16, job: Option<Vec<u8>>) {
         self.set_template_key(key);
         let variant = self.template_variant(key);
-        let record = self.talk.as_ref().map_or(0, |t| ACTORS + RECORD * t.actor as u16);
+        let record = self.talk_record_at();
         let codes = crate::codes::Codes { job, record, offers: false };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         // +1730C centres it in the clip: the view's, the talk being in the world's pass (`npc_click`).
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_over_view(tick, text, look);
-        // +1FCEB: the job done elsewhere kept (DS:0F3E, 34h bytes) cleared, told or not.
-        self.jobs.done.fill(0);
-        self.talk_ask(tick)
     }
 
     /// Exit (`LAB_debc`): `world_flags2` & EF7Fh, DS:CB5E 0, the buttons let go (`wait_buttons_up`), then the end.

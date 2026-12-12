@@ -17,6 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-12, last**: the census of `c476c17` (370 sessions) kept the three known items alone. Item 12 closed
+  (notes/systems.md, "Theft and the crime" and "A citizen's talk's lists and boxes"): a citizen or a town's flat
+  robbed (`+200B7`: quirk `citizen_theft_five_gold_never`), a flat talked to (`+1F790`, its Who are you? from
+  DS:84E4), Where is... a store and the nearest places with their automap notes (the names buffer DS:A23E, the
+  port's `where_names`, unmapped), a spell seen in a town (`+03F50`: quirk `spell_seen_chance_wraps`) and the
+  crime's second call (`+03F3B`). A P tap between two sync points is missed: a session presses it with `{keydown p}`
+  and `{keyup p}` 300 ms apart. The spells' sessions stop at tick 60 on the guard's portrait (item 10's note).
 - **2026-12-12, later**: the census of `a0f44f9` (368 sessions) kept the three known items alone. Item 11 closed:
   an aimed spell of element 5 (the Spellmaker gives it to a spell whose effects DS:5458 doesn't mark: Heal at a
   target) flies after DX less one passes, DX the pointer's height the mouse zones left (+28667: 12 in the view),

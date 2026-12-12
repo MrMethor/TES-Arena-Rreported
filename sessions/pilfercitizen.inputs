@@ -1,0 +1,10 @@
+# From exit's end (tick 31: the village Neugrad Watch by day), talk's edits: the player (6.5, 2.5) facing +x down the
+# street and a citizen (actors[0]) two cells ahead walking away on the view's axis. P (key_p, +25699: player_flags | 1),
+# then a click on the citizen (npc_click +1F70E, pilfering: +1F7CB, +200B7): the player's chance against DS:13CC (4
+# less location_type), met: gold or a worthless thing in a message box, clicked away; else the escape roll (+03F6E).
+# Roadmap 12.
+637500:{keydown p}
+637800:{keyup p}
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:{click 320 90}

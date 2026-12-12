@@ -1,0 +1,11 @@
+# As spelltown, by a caster of level 20 and the seed edited for a percent of 54. From exit's end (tick 31: the village Neugrad Watch by day), as spellnoelement a caster whose own spell 0 is Far
+# Heal (aimed, element 5), facing +x down the street: C, Enter on the first row (cast +2A40F: the spell waits for its
+# target; +2A47D: location_kind 0 and the target above 0, so +03F50: seen under 100 less ten times the level, and
+# +03F21: the crime's second call), a click on the view throws it; 15 passes on, halt.voc, the people gone again and
+# the guards (+03F3B, +14D00). Roadmap 12.
+637800:{mouse 320 110 0}
+638561:{keydown c}
+638861:{keyup c}
+641561:{keydown enter}
+641861:{keyup enter}
+643561:{click 320 70}

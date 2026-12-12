@@ -249,6 +249,10 @@ struct Arena {
     /// A citizen's talk while it runs (`talk.rs`).
     #[serde(default)]
     talk: Option<talk::Talk>,
+    /// DS:A23E as Where is... wrote it last, the town's names (`talk.rs`, `+1FE4D`, `+1FED4`, `+1FF3E`), which a
+    /// directions' note copies from: the port's own, unmapped; none since the port started.
+    #[serde(default)]
+    where_names: Vec<u8>,
     /// The main quest's favour's box while it waits (`quest.rs`).
     #[serde(default)]
     quest: Option<quest::Asked>,

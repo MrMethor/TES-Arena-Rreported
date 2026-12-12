@@ -1,0 +1,35 @@
+description = "A town's person standing talked to: a fire-eater put two cells ahead, clicked (npc_click +1F70E, +1F790: ASK ABOUT with the flat's record), Who are you? twice (+1F860: by DS:84E4, its map cell's 100h), Esc (roadmap 12)"
+inputs = "talkflat.inputs"
+seconds = 653.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "0d30adfdd8897034e7770f1a327f6daffa7bb1151099c709899bbb43a2a7c487"
+run = "7adc2d41caa01b55a2a266496a6aafdca1bcfc74f67fc6d2e1247d024c59f414"
+ticks = 53
+clockwork = "0.1.0"
+memory = "f2a76b60d5aa5ab40db7349da1f7015910c929a039937a3533f3f27ee928a7c4"
+identity = "a8eafa33280ce317c7755dcfee5b7c5bcf29c5d951dc540e312d281633163f3b"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "MEM+6D7F0"
+type = "u16"
+note = "a scenario: the village's map (level_map_segment 6D5Eh) at (8, 2), two cells ahead in the street, the INF's item 17 (firemn.dfa, flat 1: 8001h), as the village's own at (12, 45)"
+value = 32769

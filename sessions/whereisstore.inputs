@@ -1,0 +1,17 @@
+# As whereis (a citizen two cells ahead in the village by day, clicked): ASK ABOUT ?, H (Where is...: the nine places),
+# Down twice and Enter (the stores, +1FA3D: their names made by +1FF66, their codes filled, sorted by +00B9C), Enter
+# (the first by name), its directions (+1FFC0) clicked away, then Esc. Roadmap 12.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:h
+644000:{keydown down}
+644300:{keyup down}
+645000:{keydown down}
+645300:{keyup down}
+646000:{keydown enter}
+646300:{keyup enter}
+649000:{keydown enter}
+649300:{keyup enter}
+652000:{click 320 90}
+655000:{keydown esc}
+655300:{keyup esc}

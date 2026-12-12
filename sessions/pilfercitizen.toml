@@ -1,0 +1,46 @@
+description = "A citizen of the village robbed: P, then a click on it (+1F7CB, +200B7): the chance against 4 less location_type, gold or a worthless thing, or the escape roll (roadmap 12)"
+inputs = "pilfercitizen.inputs"
+seconds = 645.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "16337a20da1d29f3ce3a91a2d06f665702c64e8f0fc54fed97c5150e83be9f5e"
+run = "d883703d3eb5eb034d4af1d6b1bbac6db9e5db7835c9fede2651403c0a5c70a3"
+ticks = 82
+clockwork = "0.1.0"
+memory = "5e9f71b3795cbfc2af2b29575c9433f689723081262c34ed29630bbe8f888cc9"
+identity = "ea5511c60910bdb9a35ec8cd7d6f4284c1c617cab9a07df7ef459fe2b9123dee"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128

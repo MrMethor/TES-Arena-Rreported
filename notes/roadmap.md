@@ -152,7 +152,14 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     what is kept is never reached (+14h is FFFFh or FFFEh alone). Done.
 12. Townspeople (phase 4): stealing from a citizen (+1F7CB: +200B7), a store asked for in Where is (+1FA3D), a place
     noted on the automap as its directions are told (+23FB3), a town's flat of items 16 to 31 clicked (+1F790), the
-    crime's second call (+03F3B).
+    crime's second call (+03F3B). Done 2026-12-12: a citizen robbed (`pilfercitizen` caught, `pilfernothing`,
+    `pilfergold`: three pieces, the fifth never, quirk `citizen_theft_five_gold_never`, shown), a flat of items 16
+    to 31 robbed (`pilferflat`) or talked to, its Who are you? by DS:84E4 (`talkflat`), Where is... a store and the
+    nearest place, the place noted on the automap near (`whereisstore`, `whereisnear`), a spell cast at a target in
+    a town seen and the crime's second call (`spelltown`, `spelltownlevel`: quirk `spell_seen_chance_wraps`, shown),
+    each matching whole but the spells' sessions, which stop at the guard's portrait read through the pool (item 10's
+    note). Left, noted: a flat's message box under `player_state` & 4000h (DS:84B0), the nearest place in the
+    wilderness (+21E32).
 13. The services (phase 5): selling a worn item (+20FFC), a bar text of more than three lines (+16818), a message in
     the services' bar (+16671).
 14. The tavern's room and jobs (phases 5, 10): a rest past the room's time (+1DB23), an enemy waking the player

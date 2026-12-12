@@ -1484,7 +1484,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   house's people taken out (`+050B9`); the service closes (the carry).
 - `+03EFA` in the command keys (+0494E, before the hotkeys) counts `crime_timer` down and at 0 calls `crime_call`:
   `+03F0C` plays "stpthief.voc" (DS:1A97, `+23CCB`), empties the people again and makes the guards (`+14D00`,
-  "People" below; session `stealcall`). `+03F21` sets the other call (`+03F3B`, DS:1A8E's voice; not ported). The
+  "People" below; session `stealcall`). `+03F21` sets the other call (`+03F3B`, DS:1A8E's voice "halt.voc", then the
+  same: sessions `spelltown`, `spelltownlevel`) when no enemy is in use (DS:0FF9 0). The
   services don't open while `crime_timer` runs (+20DDF, +1C08C, +1D28F); `world_setup` clears it (+22946). A blow at a
   door or a flat (`combat.rs`, `crime_check`) runs the same `+03EBE`, still noted there.
 - Pilfering a lock (2026-12-09; P, then a click on a locked door or a closed building; `clicks::Lock::pilfer`,
@@ -1504,6 +1505,19 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   opening sound (`+040FD`, 15h) is played before the house's level is entered in the same tick: the port keeps a
   tick's sounds across a level's first pass (`sounds_pass_from`), which starts the "a sound started in the pass" test
   afresh.
+- A citizen robbed (2026-12-12; P, then a click on a citizen or a town's flat of items 16 to 31; `theft::citizen_robbed`,
+  `+200B7`): `skill_chance` against 4 less `location_kind`; a percent roll at most it succeeds: a word of 4E20h or
+  more steals nothing (text 568h), else `range(0, 4)` plus one pieces of gold (text 563h plus the draw; the draw is of
+  4, so five pieces, 567h's, never: quirk `citizen_theft_five_gold_never`, shown by `pilfergold`), in a message box over the
+  view. Failed, a percent roll under 100 less the chance is the crime (`+03EBE`), else "Not successful" (DS:8480) for
+  0Fh passes. Then `+256AF` ends pilfering; a flat's click puts the talk's seed back. Sessions (from `exit`'s end)
+  `pilfercitizen` (caught), `pilferflat` (a fire-eater, caught), `pilfernothing` (a player of level 20: nothing),
+  `pilfergold` (the seed set: three pieces) match whole.
+- A spell cast at a target in a town is seen (`+2A47D`: `location_kind` 0 and the spell's target byte +24h above 0;
+  `+03F50`): the chance 100 less ten times the level as a word, raised to 50 at least, the spell seen under it; past
+  level 10 the word wraps above 100 and the spell is always seen (quirk `spell_seen_chance_wraps`, shown by
+  `spelltownlevel`). Seen, `+03F21` sets the crime's second call (above). Sessions `spelltown`, `spelltownlevel` match
+  to tick 60, where the guard's portrait is read through the pool (the known note).
 
 ## People (2026-11-28; `src/people.rs`, `src/creatures.rs`; sessions `stealcall`, `stealseen` match whole)
 
@@ -2824,6 +2838,25 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   and the quest's told texts alike.
 - The directions (`+1FFC0`): their callers leave the place's cell in DS:8A52, 8A54, which `%di` measures from (the
   port's `codes_kept.seeds`, not mapped: DS:8A52/8A54 and 3276:7387 are written by many texts' codes and paths).
+- Where is... a store (2026-12-12, `+1FA3D`; session `whereisstore`): the names buffer DS:A23E as Inn's (`+1FE4D`)
+  and Temple's (`+1FED4`) are, each name and a NUL, the unnamed skipped, a NUL more at the end; the stores' (`+1FF3E`,
+  `+1FF66`) written raw ("part1 part2") and their codes filled in place (the record FFFFh, the seeds the store's cell),
+  the next name after the filled one's NUL. The list sorted (`+00B9C`) into its own buffer and shown as kind 9.
+- The directions told (`+1FFC0`; `location_kind` 4: DS:85A9's box): `+1FE23` says 104h at 16 cells or more, else 105h,
+  and unlike the quest's told text (`+1FCBD`) leaves `jobs.done` as it was. Near, the place is noted on the automap
+  (`+23FB3` at DS:8A52, 8A54): 3Ch bytes of the cx-th string of the list DS:9A9E points at (its 384h bytes kept at
+  DS:BA54 and put back), cx the row for the inn, temple and store rows of the places list (3 to 5), else the
+  entry's index among the names written (session `whereisnear`: Nearest Store, AUTOMAP.64 the original's).
+- The nearest inn, temple or store (rows 6 to 8, 2026-12-12): the names written as above (the inns; the temples' too
+  from row 7; the stores' for row 8), the last of equal distances taken. In the wilderness (`world2` & 200h) they
+  call `+21E32`, a search not ported (noted).
+- A town's flat of items 16 to 31 clicked (`+1F790`, 2026-12-12; session `talkflat`): with `player_state` & 4000h a
+  message box (DS:84B0, not ported, noted); pilfering, robbed as a citizen; else the pointer off (`+0541E`) and the
+  talk's ASK. Every answer but Exit sets the pronouns' gender (3276:7387) from the record's flags & 1000h. Its Who are
+  you? (`+1F860`): DS:84E4's [kind, gender] by the flat's place among the INF's people (beggar, fire-eater, ...);
+  a woman's sets the picked record's 1000h; the flat's map cell's 100h set gives 75h, else it is set and 66h is
+  given, less one for kind 0 when the player's DS:01AB isn't 0, plus the kind. `%n` on the picked flat reads its
+  record (`+2E211`).
 
 ## The drawing clip (2026-11-26; `clip`, `clip_kept`; sessions `savetown`, `savewild` match whole)
 

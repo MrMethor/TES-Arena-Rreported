@@ -170,6 +170,14 @@ fix = "release only an actor whose data is a creature record's start"
 provenance = "agent"
 
 [[quirk]]
+name = "citizen_theft_five_gold_never"
+at = "ACD.EXE+200DD"
+what = "a citizen robbed of gold gives a draw of 4 (+06EEA with BX 4: 0 to 3) plus one, 1 to 4 pieces and texts 563h to 566h, though TEMPLATE.DAT has five, #1379 to #1383, the fifth (567h) five pieces: five gold is never stolen"
+fix = "a draw of 5: 1 to 5 pieces, each text reached"
+shown = "pilfergold tick 48: clock.minute_timers[2]"
+provenance = "agent"
+
+[[quirk]]
 name = "class_4d_chance_from_loop"
 at = "ACD.EXE+2B28F"
 what = "class 4Dh's critical chance with a weapon of 3276:6CC0's three kinds (+2B262) multiplies CX, the attacker's level, after +1921E, which isn't kept across the call there (+2B2A5's path pushes it): its loop's count left, 3 less the kind's place (a dagger 3, a short bow 2, a long bow 1), so the chance is 9%, 6% or 3% whatever the level"
@@ -1087,6 +1095,14 @@ what = "a spell point transfer writes the most onto the most, so nothing keeps t
 fix = "the points kept to the most"
 provenance = "agent"
 evidence = "the asm: +2D44B to +2D453; no session has it"
+
+[[quirk]]
+name = "spell_seen_chance_wraps"
+at = "ACD.EXE+03F5C"
+what = "a spell waiting for its target cast in a town's streets is seen under 100 less ten times the level, at least 50, but as a word: past level 10 it wraps to a chance over 100, and the spell is always seen (the crime's second call, the guards)"
+fix = "the chance 50 past level 5, as the floor means"
+shown = "spelltownlevel tick 45: crime.timer"
+provenance = "agent"
 
 [[quirk]]
 name = "spellmaker_attribute_cancel"

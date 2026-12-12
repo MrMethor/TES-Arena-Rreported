@@ -1,0 +1,10 @@
+# From exit's end (tick 31: the village Neugrad Watch by day), as talkflat a fire-eater put in the map two cells ahead
+# of the player facing +x: P (key_p, +25699: player_flags | 1), then a click on it (npc_click +1F70E, +1F790,
+# pilfering: +1F7B3, the person robbed as a citizen is, +200B7: the chance against DS:13CC, 4 less location_type; gold
+# or a worthless thing in a message box, clicked away, else the escape roll; +256AF, then +1FD03 without Exit's).
+# Roadmap 12.
+637500:{keydown p}
+637800:{keyup p}
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:{click 320 90}

@@ -721,7 +721,7 @@ impl Arena {
     /// file (its first half after the key: 64 notes of the key's two words and 3Ch bytes) in the first free note
     /// (`note_free`), none past 64; unless a note not free has the key and the text already (`+23F1E`: the key's
     /// dword, the texts compared to their NULs, case aside, `+09C30`).
-    fn write_note(&mut self, (x, y): (u16, u16), note: &[u8]) {
+    pub(crate) fn write_note(&mut self, (x, y): (u16, u16), note: &[u8]) {
         use rrc_runtime::original::{save, saved};
         let name = self.automap_file.name();
         let Ok(mut bytes) = saved(&name) else {

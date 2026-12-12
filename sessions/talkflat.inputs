@@ -1,0 +1,13 @@
+# From exit's end (tick 31: the village Neugrad Watch by day), the player (6.5, 2.5) turned to face +x down the street
+# and a fire-eater (MCR.INF's *ITEM 17, flat 1, `town_flat_kinds`' place 1) put in the map two cells ahead: a click on
+# it (npc_click +1F70E, +1F790: the pointer off, ASK ABOUT with the flat's record), W (+1F860: DS:84E4's kind 2, a
+# man; its map cell's 100h set, 66h + 2), the answer clicked away, W again (75h + 2), clicked away, then Esc.
+# Roadmap 12.
+638900:{mouse 320 90 0}
+639000:{click 320 90}
+642000:w
+645000:{click 320 90}
+647000:w
+650000:{click 320 90}
+652000:{keydown esc}
+652300:{keyup esc}

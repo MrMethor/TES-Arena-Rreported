@@ -1,0 +1,58 @@
+description = "A citizen of the village robbed by a player of level 20: P, then a click on it (+1F7CB, +200B7): the chance against 4 less location_type met, the seed edited for gold: three pieces (565h; quirk citizen_theft_five_gold_never: the fix draws two) in a message box (roadmap 12)"
+inputs = "pilfergold.inputs"
+seconds = 645.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "92eb2aba8303dcdccb9cfc176997203e32bc406ee9d74fffffe673ae0991a578"
+run = "1120aff3dd2a880f6024c37a80ac972c692818647765d75fcd90c98008fbf6ab"
+ticks = 61
+clockwork = "0.1.0"
+memory = "a7d9983f52bd7f132e2b0088ed6ef9aa1357665d65896fb2c137c847588eaa57"
+identity = "309c294312a717c1a97da116513c2169c2b360c3d0ae50c08730faa44fb0a851"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_record.level"
+note = "a scenario: the player of level 20 (19): the chance against the citizen's 4, 21 x 20 / 4, over 100"
+value = 19
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 1088
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen two cells in front at (8, 2), walking away on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x"
+value = 128
+
+[[edit]]
+tick = 47
+at = "random_seed"
+note = "a scenario: the seed before the click's pass (its words: an actor's draw, the percent 10 under the chance, 1AA0h under 4E20h for gold, then 2 of 4: three pieces)"
+value = 1
