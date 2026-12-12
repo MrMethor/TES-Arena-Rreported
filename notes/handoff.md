@@ -17,7 +17,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
-- **2026-12-11, newest**: item 10, human enemies' gear and blows. A person's blow without a weapon (+2AF66, DS the
+- **2026-12-12, newest**: the census of `e4a0c1c` (362 sessions) found 34 sessions differing at record +64h and +5Fh
+  once item 10 mapped them: +64h is element 4's chance, which `+26C29` sets after `record_derive` from its third
+  table and the attributes' screen (`+12D48`) to the percent of +43h, with +5Fh and +6Ah over C8h and 190h there;
+  and a locked door's text keeps the status line's segment 3276h (338Eh as it runs). Each writer now sets the
+  field; every listed session matches again. The portrait-pool note (13 sessions, a person made in a dungeon or a
+  town) stays: the word read through the map's far pointer is memory the port doesn't hold. Then item 11: the rest
+  of DS:83E2's table and Create's walls and filled pits by a click (notes/systems.md, "Spell effects" and "The place
+  spells' clicks"); an own spell is cast with two known entries of it, since one alone takes DS:1044's stale byte
+  for its row. Cause's fifth kind is a flag alone (status_add's 100h: no record), so the register-quirk first
+  written for it was taken out as changing nothing. Disintegrate on a creature sends the original astray (DS left
+  the creatures' segment: `disintegrate_creature_segment_kept`, noted, `spelldisintegrate0` ends at its cast).
+  Left of item 11: a thrown spell of element 5 (+2A5D3) and a spell at what is kept (+29D18).
+- **2026-12-11**: item 10, human enemies' gear and blows. A person's blow without a weapon (+2AF66, DS the
   creatures' segment) looks for gauntlets at DS:212h, inside record 0, and takes the fists (quirk
   `person_gauntlets_misread`, shown by `personfists`: from `stealseen`'s end, the guard's weapon taken off and its
   to-hit raised by edits at tick 1, the player's health raised so the blows don't end the play). A save loaded with

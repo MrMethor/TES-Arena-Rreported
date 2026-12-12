@@ -179,8 +179,9 @@ impl Arena {
     }
 
     /// `status_add` (+2ECD2) on a target, and the interface drawn again. The record's place; none when the flag was on
-    /// already.
+    /// already (the interface as it was) or for 100h, a flag alone.
     pub(crate) fn status_add(&mut self, target: Target, new: NewStatus) -> Option<usize> {
+        let flag_alone = new.mask == 0x100;
         let (record, on, segment) = match target {
             Target::Player => (&mut self.player.record, PLAYER_RECORD, DATA_SEGMENT),
             Target::Enemy(i) => {
@@ -199,9 +200,11 @@ impl Arena {
             (on, segment),
             new,
             &mut self.effect,
-        )?;
-        self.interface.stale = true;
-        Some(at)
+        );
+        if at.is_some() || flag_alone {
+            self.interface.stale = true;
+        }
+        at
     }
 
     /// `+2EBD4`: a flag off a record, its count one less; the status records on it of the flag's kind (kind 0's: also all
@@ -526,7 +529,7 @@ fn count_set(saved: &mut Carried, on: u16, kind: usize, value: u8) {
 
 /// `status_add` (+2ECD2) with its `+2ED80`: the flag on the record (kept in its own count); a free record: 1 to its first
 /// step, its part's numbers, what the record is now. `+2EDD2`'s message (DS:1405) is `Arena::effect_text`'s; DS:0D39's bit
-/// 80h is the caller's. The record's place; none when the flag was on already.
+/// 80h is the caller's. The record's place; none when the flag was on already, or for 100h (the flag alone).
 pub(crate) fn status_new(
     status: &mut Vec<u8>,
     saved: &mut Carried,
@@ -547,6 +550,10 @@ pub(crate) fn status_new(
         return None;
     }
     r.flags |= mask;
+    // +2ECF8: 100h the flag alone, no record, count or message.
+    if mask == 0x100 {
+        return None;
+    }
     // +2EDC3: the flag's place in DS:2BE7 (+40Fh's count of it below 9 kept with the carried record).
     let table = rrc_runtime::original::program().bytes(KINDS, KIND_COUNT);
     let kind = table
@@ -715,14 +722,15 @@ fn levels_row(r: &Creature) -> usize {
 
 impl Arena {
     /// `+26C29` on the player: +60h, +61h, +63h the first table's, +62h the second's (0 for class 0Fh), +64h the third's;
-    /// all but `resistance` carried with the record.
+    /// +60h, +61h and +63h carried with the record, +62h `resistance`, +64h `magic_defence_low`.
     pub(crate) fn player_levels(&mut self) {
         let row = levels_row(&self.player.record);
         let table = |at: u32| rrc_runtime::original::program().bytes(DS + at + row as u32, 1)[0];
         let (a, b, c) = (table(0x47D2), table(0x47EA), table(0x4802));
-        for (at, value) in [(0x60, a), (0x61, a), (0x63, a), (0x64, c)] {
+        for (at, value) in [(0x60, a), (0x61, a), (0x63, a)] {
             self.saved.set_engine_byte(0x01A4 + at, value);
         }
+        self.player.record.magic_defence_low = c;
         self.player.record.resistance = if self.player.record.class == 0x0F {
             0
         } else {
@@ -730,23 +738,27 @@ impl Arena {
         };
     }
 
-    /// An element's chance of a record (+60h on, by the element): `resistance` the third.
+    /// An element's chance of a record (+60h on, by the element): `resistance` the third, `magic_defence_low` the
+    /// fifth.
     pub(crate) fn element_chance(&self, target: Target, element: usize) -> u8 {
         match target {
             Target::Player => {
                 if element == 2 {
                     return self.player.record.resistance;
                 }
+                if element == 4 {
+                    return self.player.record.magic_defence_low;
+                }
                 self.saved.engine_byte(0x01A4 + 0x60 + element)
             }
             Target::Enemy(i) => {
                 let record = usize::from(self.actors[15 + i].data / CREATURE);
-                if element == 2 {
+                if element == 2 || element == 4 {
                     return self
                         .creatures
                         .as_deref()
                         .and_then(|c| c.get(record))
-                        .map_or(0, |c| c.resistance);
+                        .map_or(0, |c| if element == 2 { c.resistance } else { c.magic_defence_low });
                 }
                 self.saved
                     .enemies
@@ -760,7 +772,8 @@ impl Arena {
 }
 
 /// `+26C29` on a creature after `record_derive` (+14F5D), as `status_apply` has them: all five from what memory holds
-/// after the creatures' records (+62h the table at 24 on, +64h at 48 on; +62h 0 for class 0Fh).
+/// after the creatures' records (+62h the table at 24 on, +64h at 48 on; +62h 0 for class 0Fh): +62h `resistance`,
+/// +64h `magic_defence_low`, the rest carried.
 fn creature_levels_after(carried: &mut [u8], table: &[u8], record: usize, c: &mut Creature) {
     let row = levels_row(c);
     let (a, b, third) = (
@@ -769,12 +782,12 @@ fn creature_levels_after(carried: &mut [u8], table: &[u8], record: usize, c: &mu
         level_byte(table, row + 48),
     );
     let at = record * 1054;
-    if let Some(bytes) = carried.get_mut(at + 0x60..at + 0x65) {
+    if let Some(bytes) = carried.get_mut(at + 0x60..at + 0x64) {
         bytes[0] = a;
         bytes[1] = a;
         bytes[3] = a;
-        bytes[4] = third;
     }
+    c.magic_defence_low = third;
     c.resistance = if c.class == 0x0F { 0 } else { b };
 }
 
@@ -793,16 +806,15 @@ fn level_byte(table: &[u8], at: usize) -> u8 {
 }
 
 /// `+150DF`'s `+26C29` on a creature made: +60h, +61h, +63h from what memory holds after the creatures' records
-/// ([`level_byte`]); `record_derive` then overwrites +62h and +64h (+64h, +43h's low byte: the third attribute's).
+/// ([`level_byte`]); `record_derive` then overwrites +62h and +64h (`magic_defence_low`, +43h's low byte: the third
+/// attribute's).
 pub(crate) fn creature_levels(carried: &mut [u8], table: &[u8], record: usize, c: &Creature) {
     let a = level_byte(table, levels_row(c));
-    let low = (0x80 - i16::from(c.attributes[2])) as u8;
     let at = record * 1054;
-    if let Some(bytes) = carried.get_mut(at + 0x60..at + 0x65) {
+    if let Some(bytes) = carried.get_mut(at + 0x60..at + 0x64) {
         bytes[0] = a;
         bytes[1] = a;
         bytes[3] = a;
-        bytes[4] = low;
     }
 }
 

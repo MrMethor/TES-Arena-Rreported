@@ -1,0 +1,136 @@
+description = "from dungeon's tick 440, a scenario: the player's own spell of Create's walls (effect 02h, 1: +2CFA6) on the caster, a wall made by the next click on the floor ahead (+28A3B)"
+inputs = "spellwall.inputs"
+seconds = 580.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "2311f0d2f4eb493dad42229b8eb9b833cd665344f5fc5bb0d7fa52e0bd828267"
+run = "db97aa195d69f4be1ee42b7f0bf5305e79cce65e6ecdccdca0dc27fb93f9741d"
+ticks = 78
+clockwork = "0.1.0"
+memory = "7d8391eecdd38941f9f93bef85fcfb1e7b685bf654da5b6f0a475a270b991f37"
+identity = "b973b7acc1c0dc050f9921d1f9d3d1df7f064729b5b7139eade97f31840554c8"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+level = 30
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, effect 02h with 1 (a wall to make), on the caster"
+value = [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    255,
+    255,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    87,
+    97,
+    108,
+    108,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

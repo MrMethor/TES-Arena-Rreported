@@ -1,0 +1,17 @@
+# From the dungeon session's tick 440, a scenario: the player a caster who knows Pitfalls and an own spell 0 of
+# Create's floors named Seal (effect 02h, 2; one pit), listed by name: C, Enter casts Pitfalls, a click on the floor
+# ahead makes the pit; C, Down, Enter casts Seal (+2CFC1: click mode 1 one more), a click on the pit fills it
+# (+28ACA).
+557800:{mouse 320 115 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 320 115}
+568561:{keydown c}
+568861:{keyup c}
+570561:{keydown down}
+570861:{keyup down}
+572561:{keydown enter}
+572861:{keyup enter}
+574561:{click 320 115}

@@ -1,0 +1,9 @@
+# From the dungeon session's tick 440, a scenario: the player a caster whose own spell 0 is Create's walls (effect
+# 02h, 1; one wall): C, Enter on the first row casts it (+2CFA6: click mode 0 one more), a click on the floor ahead
+# makes the wall there (+28A3B: its texture the floor's and 1, rising by `moving_wall` 0D01h).
+557800:{mouse 320 115 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}
+566561:{click 320 115}

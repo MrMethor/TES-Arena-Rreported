@@ -1,0 +1,8 @@
+# From the dungeon session's tick 440, a scenario: the player a caster whose own spell 0 is Cause's fifth kind
+# (effect 00h, 4; its chance 100) on the caster: C, Enter on the first row casts it (+2CEFF: +2D947's roll, then
+# +2ECD2 with 100h and what the roll left in BX, CX, DX and BP).
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}

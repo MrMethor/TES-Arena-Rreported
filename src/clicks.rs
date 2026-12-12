@@ -160,7 +160,23 @@ impl Walker<'_> {
         let faced = self.view.faced;
         if wall != 0 {
             if wall as i16 >= 0 {
-                unported("a wall made by a click (ACD.EXE+28A3B)");
+                // +28A3B: a wall made at the clicked cell, empty and with no one in it (`+28CE7`): the floor's
+                // texture and 1 its texture in both bytes (the floor's word is its texture's segment in the page
+                // frame), rising (`moving_wall`, mode 1 from 0Dh), one wall fewer to make.
+                let Some(cell) = self.clicked_cell() else {
+                    self.spell_refused();
+                    return true;
+                };
+                let at = usize::from(cell >> 1);
+                if self.map[at] != 0 || crate::missiles::actor_in_cell(self.actor_cells, cell, self.missile_hit) {
+                    self.spell_refused();
+                    return true;
+                }
+                let floor = self.floor_cells[at].wrapping_sub(crate::new_game::PAGE_FRAME);
+                let texture = ((floor >> 8) as u8).wrapping_add(1);
+                self.map[at] = u16::from_le_bytes([texture, texture]);
+                self.moving_wall(cell, 0x0D01);
+                self.view.click_modes[0] = wall.wrapping_sub(1);
                 return false;
             }
             if faced == 0xFFFF {
@@ -183,7 +199,21 @@ impl Walker<'_> {
         }
         if self.player.position.z > 0 && pit != 0 {
             if pit as i16 >= 0 {
-                unported("a pit filled by a click (ACD.EXE+28ACA)");
+                // +28ACA: a pit or water at the clicked cell with no one in it (`+28CE7`) filled: its floor the
+                // page frame's first texture, one fewer to fill.
+                let Some(cell) = self.clicked_cell() else {
+                    self.spell_refused();
+                    return true;
+                };
+                let at = usize::from(cell >> 1);
+                if crate::missiles::actor_in_cell(self.actor_cells, cell, self.missile_hit)
+                    || self.floor_cells[at] < self.level.floor_limit
+                {
+                    self.spell_refused();
+                    return true;
+                }
+                self.floor_cells[at] = crate::new_game::PAGE_FRAME;
+                self.view.click_modes[1] = pit.wrapping_sub(1);
                 return false;
             }
             let Some(cell) = self.clicked_cell() else {
@@ -546,7 +576,7 @@ impl Lock<'_> {
     }
 
     /// `+23775`: a locked door's text (unless a failure's showing): by what `+16D39` makes of the lock (with its roll), one
-    /// of 13 (3276:5074), or at lock 14h and over another (3276:528B).
+    /// of 13 (3276:5074), or at lock 14h and over another (3276:528B); its segment 3276h's.
     fn shut(&mut self, lock: u8) {
         if self.status.timer != 0 && self.status.text == crate::spell_effects::TEXT_FAILED {
             return;
@@ -566,7 +596,10 @@ impl Lock<'_> {
             at,
             bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(80)].to_vec(),
         );
-        *self.status = crate::Status::shown(at, crate::spell_effects::TEXT_TIMER);
+        *self.status = crate::Status {
+            segment: crate::spells::RECORDS_SEGMENT,
+            ..crate::Status::shown(at, crate::spell_effects::TEXT_TIMER)
+        };
     }
 }
 

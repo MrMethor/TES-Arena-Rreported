@@ -443,12 +443,9 @@ impl Attack<'_> {
             return damage.wrapping_mul(3);
         }
         let chance = if rrc_runtime::keeps("volendrung_chance_from_player") {
-            self.saved.engine_byte(0x01A4 + 0x64)
+            self.player.magic_defence_low
         } else {
-            self.saved.enemies.get(defender * usize::from(RECORD) + 0x64).copied().unwrap_or_else(|| {
-                unported("a defender's paralysis chance past the enemies' records (Volendrung, fixed)");
-                0
-            })
+            self.creatures[defender].magic_defence_low
         };
         if self.random.percent() as u8 >= chance {
             return damage.wrapping_mul(3);

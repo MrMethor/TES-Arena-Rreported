@@ -282,6 +282,21 @@ provenance = "agent"
 evidence = "the asm: +2CEAE, DS:83D5; no session reaches it"
 
 [[quirk]]
+name = "disintegrate_chance_inverted"
+at = "ACD.EXE+2D1A0"
+what = "Disintegrate (effect 07h, +2D191) compares its chance (+2D687's and the effect's +0) with a percent roll the other way from every other chance (+2D947): a chance over the roll fails (+2D1A0 ja to +29706), so the spell works at a roll at or over it"
+fix = "the spell works at a roll below its chance, as +2D947's"
+shown = "spelldisintegrate tick 26: actors[17].state"
+provenance = "agent"
+
+[[quirk]]
+name = "disintegrate_creature_segment_kept"
+at = "ACD.EXE+2D1B4"
+what = "Disintegrate (+2D191) on a creature: +2D1A9 sets DS to the target's segment (FS, the creatures' for a creature) and pushes it for the kill (+2B0B0), which ends with DS the data segment, but +2D1B4's pop takes the creatures' segment back: the worked text (+29719) is written at DS:061A there (record 1's +1FCh) and the effects' loop (+2CE0F's table read through DS) and spell_apply go on with DS the creatures' segment, which sends the original astray (spelldisintegrate0: no tick after the cast)"
+fix = "DS the data segment after the kill: the worked text shown and the game going on"
+provenance = "agent"
+
+[[quirk]]
 name = "door_click_replaces_citizens"
 at = "ACD.EXE+0445E"
 what = "After any special wall's handler (+043B1), active_npcs is set 0, so command_keys (+04A7A) makes the town's citizens again: a locked house's door clicked moves every citizen to a new random place"

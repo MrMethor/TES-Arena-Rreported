@@ -1,0 +1,135 @@
+description = "from dungeon's tick 440, a scenario: the player's own spell of Cause's fifth kind (effect 00h, 4: +2CEFF, a status of 100h from what the chance left in the registers) on the caster"
+inputs = "spellcause4.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "676c6437bbd3205e219064bf0e3d0c77b6b74f53e2b751b2de3a66c069bcefa5"
+run = "dafbadb600de6e876c64c7bed43716ba023c4cee4e27a327dcefa6d714e530a6"
+ticks = 62
+clockwork = "0.1.0"
+memory = "9a95d5febe0a56959c7a896a602b0a44fd1521c92153abc9951c8a35160ca4ce"
+identity = "a9eeeaedd0828da6aa750c63abb655b9c4c4a49e2af4fa6def2c2cbe10e1bea6"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, effect 00h with 4, on the caster, chance 100"
+value = [
+    100,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    255,
+    255,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    67,
+    97,
+    117,
+    115,
+    101,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

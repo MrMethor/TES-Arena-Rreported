@@ -26,8 +26,6 @@ const RACE_BASES: u32 = 0x32760 + 0x3A63;
 const HEALTH_DICE: u32 = DS + 0x2BD5;
 /// The record's gender (+7).
 const GENDER: usize = 0x01AB;
-/// The record's bytes the type doesn't map that `+12D48` sets (+64h, +5Fh, +6Ah).
-const RECORD: usize = 0x01A4;
 /// The health added to the roll (`+1446D`).
 const HEALTH_MORE: u16 = 0x19;
 /// The attributes' screen's arrows (its button 9), their first place (the table's), and where the roll puts their
@@ -279,7 +277,7 @@ impl Arena {
 
     /// `+12D48` (DS:1296 1): the spell points (`+15113` with the 0-100 intelligence: the most, and the points
     /// themselves in the creation); the attributes made 0-255 (`+12952`: 100 is FFh) for `record_derive` and the
-    /// numbers after it (+64h, +5Fh, +6Ah: carried; the stamina; the resistance, `+173E9` of the endurance / 4),
+    /// numbers after it (+64h, +5Fh, +6Ah; the stamina; the resistance, `+173E9` of the endurance / 4),
     /// then back as they were.
     fn record_numbers(&mut self, spell_points: bool) {
         let r = &mut self.player.record;
@@ -300,26 +298,14 @@ impl Arena {
         }
         crate::items::derive(r);
         let a = r.attributes;
-        // +15013, +15027: a byte's sum (its carry lost) and 200h over 400h, 400h over 800h: none; +15045: +43h's
-        // low byte.
-        let carried = [
-            (
-                0x5F,
-                ((u16::from(a[2].wrapping_add(a[5])) + 0x200) / 0x400) as u8,
-            ),
-            (
-                0x6A,
-                ((u16::from(a[0].wrapping_add(a[1])) + 0x400) / 0x800) as u8,
-            ),
-            // +12D86: the percent of the magic defence (+43h).
-            (0x64, crate::items::percent(r.magic_defence) as u8),
-        ];
+        // +12D86: over `record_derive`'s, +64h the percent of the magic defence (+43h); +5Fh and +6Ah two attributes
+        // added in a byte (its carry lost) over C8h and 190h (0 always).
+        r.magic_defence_low = crate::items::percent(r.magic_defence) as u8;
+        r.willpower_endurance = (u16::from(a[2].wrapping_add(a[5])) / 0xC8) as u8;
+        r.strength_intelligence = (u16::from(a[0].wrapping_add(a[1])) / 0x190) as u8;
         r.stamina = (u16::from(a[0]) + u16::from(a[5])) << 6;
         r.resistance = percent_up(u16::from(a[5] >> 2)) as u8;
         r.attributes = shown;
-        for (at, v) in carried {
-            self.saved.set_engine_byte(RECORD + at, v);
-        }
     }
 }
 

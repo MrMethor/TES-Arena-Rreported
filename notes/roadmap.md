@@ -142,7 +142,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     memory (noted; saveguards' save differs in that byte alone).
 11. The spell effects not ported (phase 6, DS:83E2's handlers): 00h's other kinds, 06h past 1, 07h, 08h, 0Eh; a thrown
     spell of element 5 (+2A5D3); a wall made and a pit filled by a click (+28A3B, +28ACA); a spell at what is kept
-    (+29D18). A session each, cast from `cast`'s or the Spellmaker's.
+    (+29D18). A session each, cast from `cast`'s or the Spellmaker's. Done 2026-12-12: the table's every handler
+    (00h's fifth a flag alone; 06h's third, 08h, 0Eh a `ret`; 07h Disintegrate with quirks
+    `disintegrate_chance_inverted`, shown, and `disintegrate_creature_segment_kept`, the original astray, noted), 02h's
+    third and the click's wall and filled pit: sessions `spellcause4`, `spelldisintegrate`, `spelldisintegrate0`,
+    `spellnothing`, `spellwall`, `spellfill`. Left: the thrown spell of element 5 and the spell at what is kept.
 12. Townspeople (phase 4): stealing from a citizen (+1F7CB: +200B7), a store asked for in Where is (+1FA3D), a place
     noted on the automap as its directions are told (+23FB3), a town's flat of items 16 to 31 clicked (+1F790), the
     crime's second call (+03F3B).

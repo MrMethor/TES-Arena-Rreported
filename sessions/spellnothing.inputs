@@ -1,0 +1,7 @@
+# From the dungeon session's tick 440, a scenario: the player a caster whose own spell 0 has effects 08h (Dispel),
+# 0Eh and 06h's third kind, on the caster: C, Enter on the first row casts it; its handlers do nothing.
+557800:{mouse 320 110 0}
+558561:{keydown c}
+558861:{keyup c}
+564561:{keydown enter}
+564861:{keyup enter}

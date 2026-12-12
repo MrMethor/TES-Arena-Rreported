@@ -1,0 +1,135 @@
+description = "from dungeon's tick 440, a scenario: the player's own spell of Disintegrate (effect 07h, +2D191) of chance 0 thrown at the rat ahead: the roll at or over it, the rat ended (quirk disintegrate_chance_inverted)"
+inputs = "spelldisintegrate0.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "c4de8ecbd435d66205f12cd4658a689363cb4bcbd18d592063a21f71f1e2ab7f"
+run = "f466d0a9aa9eca4aff4406e6ccef7d7f884d1e1eab8f1d9d4271e8b6b63befae"
+ticks = 25
+clockwork = "0.1.0"
+memory = "0a539c2045b4180317cfbbb3a79059543816ee5b637938fcd2e1fbeb8edddb6c"
+identity = "753983bc8fe2584e1f2bfd66911743d57e3afb3ff53f015c06659f21c210d982"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, Disintegrate at a target (effect 07h, chance 0)"
+value = [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    3,
+    0,
+    0,
+    7,
+    255,
+    255,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    68,
+    105,
+    115,
+    105,
+    110,
+    116,
+    101,
+    103,
+    114,
+    97,
+    116,
+    101,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

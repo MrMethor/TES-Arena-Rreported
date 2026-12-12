@@ -149,6 +149,14 @@ impl Arena {
                     }
                 }
             }
+            // +2CEFF: Cause's fifth kind, by the chance: `status_add` with 100h, the flag alone (no record, count or
+            // message: +2ECF8), so what the chance leaves in the registers for a record's numbers reaches nothing.
+            (0x00, 4) => {
+                if !self.spell_chance(n, target) {
+                    return;
+                }
+                self.status_add(target, n.affliction(0x100));
+            }
             // +2CE31: poison: not with flags2 40h or class 0Fh; its step the element's (+2A825) of the number.
             (0x00, 1) => {
                 let r = self.spell_target(target);
@@ -248,6 +256,40 @@ impl Arena {
                     }
                 }
             }
+            // +2D190 (the third kind, DS:8438's), +2D1C1 (08h), +2D4E2 (0Eh): a bare `ret` each.
+            (0x06, 2) | (0x08, _) | (0x0E, _) => {}
+            // +2D191: the chance (+2D687's and +0's) against a percent roll (+16EAE), taken the other way from
+            // +2D947's: at or over it (quirk `disintegrate_chance_inverted`; fixed, below it) the target's health
+            // FFFFh, its end (+2B0B0) and "worked" (+29719), else "failed" (+29706), whoever the target is. On a
+            // creature the worked text and what follows run with DS the creatures' segment, which sends the original
+            // astray (quirk `disintegrate_creature_segment_kept`, noted; fixed, the data segment's text and on).
+            (0x07, _) => {
+                let chance = n.scaled().wrapping_add(n.word(0));
+                let roll = self.random.percent();
+                let hit =
+                    if rrc_runtime::keeps("disintegrate_chance_inverted") { roll >= chance } else { roll < chance };
+                if !hit {
+                    self.spell_failed();
+                    return;
+                }
+                self.target(target).hp = 0xFFFF;
+                match target {
+                    Target::Enemy(i) => {
+                        self.creature_harmed(i);
+                        if rrc_runtime::keeps("disintegrate_creature_segment_kept") {
+                            unported(
+                                "Disintegrate on a creature (quirk disintegrate_creature_segment_kept): the worked \
+                                 text at DS:061A of the creatures' segment and the effects' loop on with DS there, which \
+                                 sent the original astray (spelldisintegrate0)",
+                            );
+                        }
+                    }
+                    Target::Player => {
+                        unported("Disintegrate on the player: +2B0B0 on the player's record (ACD.EXE+2D1AF)")
+                    }
+                }
+                self.spell_worked();
+            }
             // +2D1D4: an attribute's fall and its coming back (Volendrung).
             (0x09, _) => {
                 let attribute = usize::from(n.on & 0x0F);
@@ -324,12 +366,13 @@ impl Arena {
                     self.spell_worked();
                 }
             }
-            // +2CFA6: a wall to raise: the next click's cell, not at location_kind 0.
-            (0x02, 1) => {
+            // +2CFA6, +2CFC1: walls to raise, pits to fill (`click_modes` 0, 1): the next clicks' cells, not at
+            // location_kind 0.
+            (0x02, sub @ 1..=2) => {
                 if target == Target::Player {
                     if self.level.location_kind == 0 {
                         self.spell_failed();
-                    } else if let Some(mode) = self.view.click_modes.get_mut(0) {
+                    } else if let Some(mode) = self.view.click_modes.get_mut(usize::from(sub) - 1) {
                         *mode = mode.wrapping_add(n.word(0));
                     }
                 }

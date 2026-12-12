@@ -988,8 +988,9 @@ pub struct Creature {
     pub(crate) charisma: i16,
     /// The rest of what `record_derive` sets, which nothing the port has reads but a save holds: +3Dh the most
     /// spell points again, +3Fh the intelligence less 80h, +45h the willpower less 80h shifted right (unsigned),
-    /// +4Dh (10Ch less the speed) / 19h, +51h twice the endurance, +64h `magic_defence`'s low byte, and +5Fh and
-    /// +6Ah, sums of two attributes in a byte over 200h and 400h, 0 for every record.
+    /// +4Dh (10Ch less the speed) / 19h, +51h twice the endurance, +64h `magic_defence`'s low byte (element 4's
+    /// chance, which `+26C29` sets after from its third table, and the attributes' screen to its percent), and +5Fh
+    /// and +6Ah, sums of two attributes in a byte over 200h and 400h, 0 for every record.
     #[serde(default)]
     pub(crate) magic_derived: u16,
     #[serde(default)]

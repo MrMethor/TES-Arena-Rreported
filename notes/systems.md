@@ -747,17 +747,36 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
   else the worn armour of the place's class; `item_worn`, +2AB8C): session `bitten`. A rat's the first record's race decides
   (+2ACA8, +2ACEB): **the first record's, not the attacker's**.
 - Not ported: a shield under a status effect. (The player's death by a blow and Volendrung's blow: their own notes, 2026-12-10.)
+- **2026-12-12, the rest of DS:83E2's table** (roadmap 11; sessions `spellcause4`, `spelldisintegrate`,
+  `spelldisintegrate0`, `spellnothing`, `spellwall`, `spellfill`, each an own spell edited into the caster's record
+  from `dungeon`'s tick 440, two known entries of it, as one alone takes its row from DS:1044's stale byte, quirk
+  `single_spell_stale_row`). 00h's fifth kind (`+2CEFF`): the chance, then `status_add` with 100h, which is the flag
+  alone (`+2ECF8`: no record, no count, no message; DS:0D39's 80h), so the numbers the chance leaves in BX, CX, DX
+  and BP reach nothing. 06h's third, 08h and 0Eh are a `ret`. 07h, Disintegrate (`+2D191`): its chance against a
+  percent roll taken the other way (quirk `disintegrate_chance_inverted`, shown by `spelldisintegrate`: the roll
+  under 50 fails); at or over it the target's health FFFFh (`fs:[edx+59h]`: EDX's high word was 0 in the runs looked
+  at), its end (`+2B0B0`) and the worked text, but on a creature `+2D1A9` made DS the creatures' segment and pushed
+  it, and `+2D1B4` takes it back after the kill: the text is written at DS:061A there and the effects' loop and
+  `spell_apply` go on with DS the creatures' segment, which sends the original astray (quirk
+  `disintegrate_creature_segment_kept`, noted; `spelldisintegrate0`, chance 0, has no tick after the cast). 02h's
+  third (`+2CFC1`): pits to fill, as the second's walls, on `click_modes`' second.
 
-## The place spells' clicks (`clicks.rs` `click_modes`; sessions `pass`, `pit`, `lock`)
+## The place spells' clicks (`clicks.rs` `click_modes`; sessions `pass`, `pit`, `lock`, `spellwall`, `spellfill`)
 
 `view_click_modes`' first: Passwall (negative: the faced wall, unless an exit or special wall: `+0D456` puts the cell in
-`moving_walls`, DS:C2C2, 32 cells then 32 words of mode and progress, the cell's bits 4040h on; +1 a cell, positive isn't
-ported). Its second: Pitfalls (negative, z over 0: `+28DB2`, `+0DB43`, the floor's cell under the pointer: empty, no actor,
+`moving_walls`, DS:C2C2, 32 cells then 32 words of mode and progress, the cell's bits 4040h on; +1 a cell; positive, Create's
+walls: below). Its second: Pitfalls (negative, z over 0; positive, pits filled: below: `+28DB2`, `+0DB43`, the floor's cell under the pointer: empty, no actor,
 under `floor_limit`: it's made a pit by `liquid_seen`). Third and fourth: Open (a lock, `+28DF7`: 7D0h and lock at most 19h
 sure; else (level - lock) x 5 + the chance, by a roll). Fifth: Wizard Lock (a new lock of the number). Only the view's *middle*
 zone gets these: a click at the sides of the view is a turn. A click with no reason to stop goes on as any click, so a locked
 door's text follows Wizard Lock (`door_shut`, +23775, by `+16D39`'s chance: 3276:5074's 13 or 3276:528B: not the data
-segment, `status_own`).
+segment, `status_own`; the status line's segment word 3276h as it runs, 338Eh, which a save holds).
+- Positive modes (Create, effect 02h's second and third, 2026-12-12): a wall (`+28A3B`) at the clicked cell, empty
+  and with no actor in it (`+28CE7`), its texture the floor's (the floor's word less the page frame's segment, DS:9030,
+  over 100h) and 1 in both bytes, rising (`moving_wall` 0D01h: mode 1 from 0Dh), session `spellwall`; a pit filled
+  (`+28ACA`) at the clicked cell with no actor, its floor at `floor_limit` or over, the floor's word the page frame's
+  segment (the first texture), session `spellfill` (Pitfalls' pit filled). A failure is `+29706`'s text and the click
+  goes on.
 - `+0D476` each pass: at progress 0Dh the wall's gone (cell 0), mode 1 at 0 back whole. `+0D3F9` as the view draws a side
   with bits C0h: if it's among the first 16, its light is `given_light`, and the cell's first such side steps it (DS:D73C,
   cleared per cell, so several cells step in one pass).
@@ -1493,8 +1512,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `record_derive` writes, besides what the sheet shows, +3Dh (the most spell points again), +3Fh (the intelligence
   less 80h), +45h (the willpower less 80h shifted right as a word), +4Dh ((10Ch less the speed) / 19h), +51h (twice
   the endurance), +64h (+43h's low byte), and +5Fh and +6Ah (two attributes added in a byte, over 200h and 400h: 0
-  always); a monster's too (`+150DF` from `+1A62E`). Nothing the port has reads them, but a save holds them: the
-  creature type has them since 2026-12-11 (`derive_rest`).
+  always); a monster's too (`+150DF` from `+1A62E`). A save holds them: the creature type has them since 2026-12-11
+  (`derive_rest`). +64h is element 4's chance (`element_chance`, Volendrung's paralysis), which `+26C29` sets after
+  `record_derive` from its third table (`player_levels`, `creature_levels_after`); the attributes' screen
+  (`+12D48`) sets it after `record_derive` to the percent of +43h (`+17447`), and +5Fh and +6Ah to the two
+  attributes added in a byte over C8h and 190h (0 always). The census of 2026-12-11 found these three writers when
+  the field was mapped: 34 sessions differed at +64h and +5Fh until each writer set the field.
 - The portrait's byte (+8, race × 20h and the draw): DS:91EE in the creatures' segment is the level's map, and in a
   town or a building the map's words there are its fill outside the level, the page frame's segment (E000h), so
   `random_word` takes the pool: the word at E000:E000 (2 more at each draw), the EMS context mapped then. At the

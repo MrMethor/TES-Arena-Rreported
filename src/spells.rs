@@ -37,7 +37,8 @@ const ACTIVE_SPELLS: usize = 8;
 const ACTIVE_AT: u16 = 0x7F86;
 /// The far pointers an active spell holds: the records' segment (3276h, running at 118h more), the player's
 /// own records' place in it, and the player's record in the data segment (3BA0h, as so).
-const RECORDS_SEGMENT: u16 = 0x3276 + 0x118;
+/// Segment 3276h as it runs (+118h): the spells' records, and the texts a status line may show from it.
+pub(crate) const RECORDS_SEGMENT: u16 = 0x3276 + 0x118;
 const OWN_AT: u16 = 0x2A80;
 const PLAYER_RECORD: u16 = 0x01A4;
 pub(crate) const DATA_SEGMENT: u16 = 0x3BA0 + 0x118;

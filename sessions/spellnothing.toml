@@ -1,0 +1,135 @@
+description = "from dungeon's tick 440, a scenario: the player's own spell of effects 08h, 0Eh and 06h's third kind, on the caster: each handler a bare ret (+2D1C1, +2D4E2, +2D190)"
+inputs = "spellnothing.inputs"
+seconds = 576.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "d7b85637a8a91114e56d94df5d99c1a968cc5c8e74167e484301641db6ed2564"
+run = "44fd32c88028d1982a9b81028852764b5130adc79c06ecea77d94c25ae15f6b8"
+ticks = 62
+clockwork = "0.1.0"
+memory = "476492470ab63ed4114b88e709062ec9fa38d6d6ce6961f33276440c74247641"
+identity = "2eddac1b8842c1a98db5fbc1adda4cb828e3861f88e29215e25901f4792c1c2f"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, effects 08h, 0Eh and 06h with 2, on the caster"
+value = [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    8,
+    14,
+    6,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    10,
+    0,
+    78,
+    111,
+    116,
+    104,
+    105,
+    110,
+    103,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448
