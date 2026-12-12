@@ -466,10 +466,10 @@ impl Arena {
 
     /// The sync point of the tavern's wait.
     pub(crate) fn tavern_waits_at(&self) -> &'static str {
-        self.tavern.as_ref().map_or("choice_wait", |t| {
+        self.paged_or(self.tavern.as_ref().map_or("choice_wait", |t| {
             let haggle = t.haggle.as_ref().and_then(|h| h.editor.as_ref());
             t.wait.sync(if t.wait == Wait::Counter { haggle } else { t.editor.as_ref() })
-        })
+        }))
     }
 
     /// A tick at the tavern's wait. True when it closed.
@@ -495,6 +495,14 @@ impl Arena {
             }
             polled += 1;
             arrived = true;
+            if self.bar_pages.is_some() {
+                if !self.bar_page_poll(tick) {
+                    // The pages done: the tavern's own wait, its polls counted anew.
+                    let Some(t) = &self.tavern else { return true };
+                    return self.tavern_poll(tick, t.wait, true);
+                }
+                continue;
+            }
             match wait {
                 Wait::RoomList => {
                     let Some(t) = &mut self.tavern else { return true };
@@ -667,7 +675,7 @@ impl Arena {
     /// bar and its row (`+167C8` with DS:13D3 1). True while it runs.
     fn sneak(&mut self, tick: &Tick) -> bool {
         self.row_picture(0x132F);
-        self.bar_lines(&Arena::ds_text(SNEAK_QUESTION));
+        self.bar_lines(tick, &Arena::ds_text(SNEAK_QUESTION));
         self.row_opened(tick);
         if let Some(t) = &mut self.tavern {
             t.wait = Wait::Sneak;
@@ -867,7 +875,7 @@ impl Arena {
             t.price = price;
         }
         if self.player.gold < price {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return self.tavern_menu_again(tick);
         }
         self.player.gold -= price;
@@ -991,7 +999,7 @@ impl Arena {
     /// characters). True while it runs.
     fn days_asked(&mut self, tick: &Tick) -> bool {
         // +1D6E5: DS:739E's question in the bar (+16794, +167C8's drawing).
-        self.bar_lines(&Arena::ds_text(0x739E));
+        self.bar_lines(tick, &Arena::ds_text(0x739E));
         crate::editor::empty_key_queue(tick);
         let editor = self.bar_editor(vec![0; 4], 2, 1);
         if let Some(t) = &mut self.tavern {
@@ -1100,7 +1108,7 @@ impl Arena {
         }
         let Some(t) = self.tavern.clone() else { return false };
         if self.player.gold < t.price {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return self.tavern_menu_again(tick);
         }
         self.player.gold -= t.price;

@@ -1201,6 +1201,14 @@ shown = "hagglesave tick 119: the files (SAVEENGN.02)"
 provenance = "agent"
 
 [[quirk]]
+name = "store_name_cell_written_far"
+at = "ACD.EXE+2E01A"
+what = "%en in an equipment store (+2DFFC) loads DS from DS:1008's far pointer (the town's lists) and writes the door's entry's cell bytes as words to [8A52h] and [8A54h] in that segment: two words 8A52h past the lists' segment (the village's store: the level map's words 13153 and 13154), DS:8A52 and 8A54 left as they were"
+fix = "DS:8A52 and 8A54 the entry's cell bytes, the lists' segment's memory untouched"
+shown = "sellworn tick 28: map[13153]"
+provenance = "agent"
+
+[[quirk]]
 name = "template_last_part_unpicked"
 at = "ACD.EXE+1BF3E"
 what = "a roll from 0 below the count of & marks: a template's last part is never picked"

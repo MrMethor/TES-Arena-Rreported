@@ -136,7 +136,7 @@ impl Arena {
 
     /// The sync point of the temple's wait.
     pub(crate) fn temple_waits_at(&self) -> &'static str {
-        self.temple.as_ref().map_or("choice_wait", |t| t.wait.sync(t.editor.as_ref()))
+        self.paged_or(self.temple.as_ref().map_or("choice_wait", |t| t.wait.sync(t.editor.as_ref())))
     }
 
     /// A tick at the temple's wait. True when it closed.
@@ -161,6 +161,14 @@ impl Arena {
             }
             polled += 1;
             arrived = true;
+            if self.bar_pages.is_some() {
+                if !self.bar_page_poll(tick) {
+                    // The pages done: the temple's own wait, its polls counted anew.
+                    let Some(t) = &self.temple else { return true };
+                    return self.temple_poll(tick, t.wait, true);
+                }
+                continue;
+            }
             match wait {
                 Wait::Menu => {
                     if let Some(choice) = self.choice_poll(tick, &menu_box()) {
@@ -243,7 +251,7 @@ impl Arena {
         let afflictions: Vec<u8> = (0..3u8).filter(|&i| flags & (1 << i) != 0).collect();
         if afflictions.is_empty() {
             let text = sprintf(&crate::choice::text(NOT_CURED), &[Arg::S(name)]);
-            self.bar_message(tick, Some(text));
+            self.bar_message(tick, text);
             return self.temple_menu_again(tick);
         }
         let mut total = 0u16;
@@ -342,7 +350,7 @@ impl Arena {
     /// `+1DEB2`: the gold paid, or with too little DS:198C in the bar (`+16671`). Whether it was paid.
     fn cure_paid(&mut self, tick: &Tick, price: u32) -> bool {
         if self.player.gold < price {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return false;
         }
         self.player.gold -= price;
@@ -357,7 +365,7 @@ impl Arena {
         if r.hp == r.max_hp {
             // +1DC92: DS:75D3 with the player's name (+08D14 into DS:10A8).
             let text = sprintf(&Arena::ds_text(0x75D3), &[Arg::S(self.player_name())]);
-            self.bar_message(tick, Some(text));
+            self.bar_message(tick, text);
             return self.temple_menu_again(tick);
         }
         let mut price = 0x0F * (u32::from(self.player.record.level) + 1) & 0xFFFF;
@@ -368,7 +376,7 @@ impl Arena {
         // +1DC39: DS:76A7 with the price (a word, %d) into DS:93CA; yesno.img (+1DC4A) and the text in the bar.
         let text = sprintf(&Arena::ds_text(0x76A7), &[Arg::D(price as u16 as i16)]);
         self.row_picture(0x132F);
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         if let Some(t) = &mut self.temple {
             t.price = price;
             t.wait = Wait::HealRow;
@@ -395,7 +403,7 @@ impl Arena {
     /// `+1DC70`: "...healed" (DS:75BC in the bar) and the health its most.
     fn healed(&mut self, tick: &Tick) -> bool {
         let text = sprintf(&Arena::ds_text(0x75BC), &[Arg::S(self.player_name())]);
-        self.bar_message(tick, Some(text));
+        self.bar_message(tick, text);
         self.player.record.hp = self.player.record.max_hp;
         self.temple_menu_again(tick)
     }
@@ -403,7 +411,7 @@ impl Arena {
     /// `+1DEB2`: the gold less the price, or too little (DS:198C in the bar). True when paid.
     fn temple_paid(&mut self, tick: &Tick, price: u32) -> bool {
         if self.player.gold < price {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return false;
         }
         self.player.gold -= price;
@@ -418,7 +426,7 @@ impl Arena {
         let least = self.temple_price(u32::from(least), 5) as u16;
         // +1DEF1: the bar kept, then DS:75F7 in it (`+167C8` keeps it again), and its editor.
         self.drawn.push(crate::drawn::Drawn::BarKept);
-        self.bar_lines(&Arena::ds_text(0x75F7));
+        self.bar_lines(tick, &Arena::ds_text(0x75F7));
         crate::editor::empty_key_queue(tick);
         let editor = self.bar_editor(vec![0; 5], 4, 1);
         if let Some(t) = &mut self.temple {
@@ -451,7 +459,7 @@ impl Arena {
         }
         let least = self.temple.as_ref().map_or(1, |t| t.least.max(1));
         if amount < least {
-            self.bar_message(tick, Some(Arena::ds_text(0x75A3)));
+            self.bar_message(tick, Arena::ds_text(0x75A3));
             return self.temple_menu_again(tick);
         }
         if !self.temple_paid(tick, u32::from(amount)) {
@@ -478,7 +486,7 @@ impl Arena {
             let bonus = crate::attributes::scale_up((gift / least) as i16) as u16;
             self.player.week_bonus = self.player.week_bonus.wrapping_add(bonus);
         }
-        self.bar_message(tick, Some(Arena::ds_text(0x75A3)));
+        self.bar_message(tick, Arena::ds_text(0x75A3));
         self.temple_menu_again(tick)
     }
 

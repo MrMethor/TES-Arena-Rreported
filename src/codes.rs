@@ -183,6 +183,26 @@ fn find_door(list: &[[u8; 4]], count: u16, door: u16) -> Option<[u8; 4]> {
     list.iter().take(usize::from(count)).find(|e| u16::from_le_bytes([e[0], e[1]]) == cell).copied()
 }
 
+/// The town's lists' segment (`store_list`, DS:1008: @6B25h:0180, the taverns' at its start; allocated at the
+/// start-up, the same in every run).
+const LISTS_SEGMENT: u32 = 0x6B25;
+
+impl Arena {
+    /// Words written at `offset` in the town's lists' segment by code that left DS there (quirk
+    /// `store_name_cell_written_far`): where they fall in the level's map (DOS's block, `level.map_segment`: 6D5Eh after
+    /// the character sheet, so 6B25h:8A52 is its words 13153 and 13154), its words; elsewhere not ported (the map at
+    /// 73DFh, as the village's store is first entered: the block before it, which nothing reads there).
+    fn lists_segment_written(&mut self, offset: u32, words: &[u16]) {
+        let at = (LISTS_SEGMENT * 16 + offset).checked_sub(u32::from(self.level.map_segment) * 16);
+        let index = at.filter(|b| b % 2 == 0).map(|b| (b / 2) as usize);
+        let place = index.and_then(|i| self.map.as_mut().and_then(|map| map.get_mut(i..i + words.len())));
+        match place {
+            Some(place) => place.copy_from_slice(words),
+            None => unported("words written in the town's lists' segment outside the level's map (ACD.EXE+2E01A)"),
+        }
+    }
+}
+
 /// `find_door`'s entry as the original reads it, its list reached through its far pointer (`lds si,[1AB5h]`, 1008h,
 /// 1004h: one block, the taverns' list at its start, the temples' at +100h, the stores' at +180h): with no entries
 /// the list's first (`jcxz`); not found SI 0, so the block's first four bytes, the taverns' first entry (buy's block:
@@ -692,11 +712,18 @@ impl Arena {
             0x2E1E7 => nth(JOB_KINDS, usize::from((word(job?, 4) & 0xE00) >> 9)),
             // %en: a store's name: in an equipment store (DS:0D48 6) its door's entry in the town's list (DS:8A52
             // and 8A54 the entry's cell's bytes), else the job's (+12h); its two parts (3276:3F71, 403E).
+            // The entry's cell is written with DS the lists' segment (`lds si,[1008h]`, +2E00E): two words 8A52h past
+            // it (quirk `store_name_cell_written_far`; fixed, DS:8A52 and 8A54).
             0x2DFFC => {
                 let (dl, dh) = if self.town.building == 6 {
                     let lists = &self.town.lists;
                     let e = door_entry(lists, &lists.stores, lists.store_count, self.town.door);
-                    self.codes_kept.seeds = (u16::from(e[0]), u16::from(e[1]));
+                    let cell = (u16::from(e[0]), u16::from(e[1]));
+                    if rrc_runtime::keeps("store_name_cell_written_far") {
+                        self.lists_segment_written(0x8A52, &[cell.0, cell.1]);
+                    } else {
+                        self.codes_kept.seeds = cell;
+                    }
                     (e[2], e[3])
                 } else if done_kept == 1 {
                     unported("%en outside a store with DS:8A56 1: a store of the town's drawn (ACD.EXE+2E037)");

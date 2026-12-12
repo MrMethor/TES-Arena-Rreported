@@ -132,7 +132,7 @@ impl Arena {
             return self.repair_new(tick);
         }
         self.row_picture(NEWOLD);
-        self.bar_lines(&Arena::ds_text(WHICH_JOB));
+        self.bar_lines(tick, &Arena::ds_text(WHICH_JOB));
         self.row_opened(tick);
         Polled::To(Wait::RepairWhich)
     }
@@ -240,7 +240,7 @@ impl Arena {
         let template = self.repair_template(key);
         let name = crate::using::item_name(&job_item(job));
         let text = rebroken(sprintf(&template, &[Arg::S(name), Arg::U(number as u16)]));
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         self.bar_clicked(tick);
     }
 
@@ -265,7 +265,7 @@ impl Arena {
         }
         s.repairs[at..at + 19].copy_from_slice(&item.to_record());
         let name = crate::using::item_name(&item);
-        self.bar_message(tick, Some(sprintf(&Arena::ds_text(READY), &[Arg::S(name)])));
+        self.bar_message(tick, sprintf(&Arena::ds_text(READY), &[Arg::S(name)]));
         let before = self.player.record.encumbrance;
         if item.kind < 0x8D && !self.weight_taken(item.count) {
             self.too_heavy(tick, false);
@@ -277,7 +277,7 @@ impl Arena {
             if !rrc_runtime::keeps("repair_pickup_weighed_when_full") {
                 self.player.record.encumbrance = before;
             }
-            self.bar_message(tick, Some(Arena::ds_text(INVENTORY_FULL)));
+            self.bar_message(tick, Arena::ds_text(INVENTORY_FULL));
             return;
         };
         item.flags &= 0x7F;
@@ -310,7 +310,7 @@ impl Arena {
             .map(crate::using::item_name)
             .collect();
         if texts.is_empty() {
-            self.bar_message(tick, Some(Arena::ds_text(NOTHING)));
+            self.bar_message(tick, Arena::ds_text(NOTHING));
             self.bar_back_let_go(tick);
             return self.menu_again(tick);
         }
@@ -320,7 +320,7 @@ impl Arena {
     /// `+1E16B`: the bar back, "Sorry, I already have my hands full..." in it.
     fn repair_hands_full(&mut self, tick: &Tick) -> Polled {
         self.bar_back_let_go(tick);
-        self.bar_message(tick, Some(Arena::ds_text(HANDS_FULL)));
+        self.bar_message(tick, Arena::ds_text(HANDS_FULL));
         self.menu_again(tick)
     }
 
@@ -339,7 +339,7 @@ impl Arena {
         let item = self.player.record.items[row].clone();
         if !damaged(&item) {
             let name = crate::using::item_name(&item);
-            self.bar_message(tick, Some(sprintf(&Arena::ds_text(NOT_DAMAGED), &[Arg::S(name)])));
+            self.bar_message(tick, sprintf(&Arena::ds_text(NOT_DAMAGED), &[Arg::S(name)]));
             return self.menu_again(tick);
         }
         let Some(slot) = self.free_job() else { return self.repair_hands_full(tick) };
@@ -390,7 +390,7 @@ impl Arena {
         }
         let text = rebroken(sprintf(&format, &args));
         self.row_picture(YESNO);
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         self.row_opened(tick);
         Polled::To(Wait::RepairTerms)
     }
@@ -451,7 +451,7 @@ impl Arena {
             }
             Some(_) => {
                 let text = self.repair_template(TERMS + 4);
-                self.bar_lines(&text);
+                self.bar_lines(tick, &text);
                 self.bar_clicked(tick);
                 self.repair_cancelled(tick)
             }
@@ -471,7 +471,7 @@ impl Arena {
             _ => vec![0; 5],
         };
         let text = self.repair_template(if typed == 0 { ASK_GOLD } else { ASK_DAYS });
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         crate::editor::empty_key_queue(tick);
         let lines = text.split(|&b| b == 0x0A).count() as u16;
         let editor = self.bar_editor(buffer, 4, lines);
@@ -531,11 +531,11 @@ impl Arena {
     /// the inventory (`item_remove`; a worn one, its weapon type again, `weapon_type_set`), the inventory sorted.
     fn repair_deal(&mut self, tick: &Tick) -> Polled {
         let text = self.repair_template(TERMS + 3);
-        self.bar_message(tick, Some(text));
+        self.bar_message(tick, text);
         let Some(s) = &self.store else { return Polled::Closed };
         let (gold, days, slot) = (u32::from(s.repair.gold), u32::from(s.repair.days), s.repair.slot);
         if self.player.gold < gold {
-            self.bar_message(tick, Some(Arena::ds_text(NO_GOLD)));
+            self.bar_message(tick, Arena::ds_text(NO_GOLD));
             return self.repair_cancelled(tick);
         }
         self.player.gold -= gold;
@@ -560,6 +560,9 @@ impl Arena {
     /// `+167C8` with DS:13D3 0: the buttons let go (`wait_buttons_up`), then polls (update_mouse, the pointer drawn
     /// into the buffer, the buffer copied) until a button is down, and the bar back (`+17900`).
     pub(crate) fn bar_clicked(&mut self, tick: &Tick) {
+        if self.bar_pages.take().is_some() {
+            unported("a click in the services' bar after a text of more than three lines (ACD.EXE+16879)");
+        }
         self.buttons_let_go(tick);
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);

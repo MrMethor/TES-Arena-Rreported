@@ -1,0 +1,18 @@
+# As buy, the margins edited (90, 81) at tick 4 so the first offer is long. From store's tick 16 (the village's
+# equipment store, the player before its keeper): the keeper clicked (MENU OPTIONS), B (store_buy +210E1), W (BUY
+# OPTIONS: Weapon, +214C9), Enter held on the weapons' list's first line (the Dagger, +17074's list_wait); the
+# keeper's offer (EQUIP.DAT, mood 4) past three lines in the bar: "...More" (+16818) clicked, its last page, then the
+# row: YES, and the deal YES. Roadmap 13.
+658000:{click 320 70}
+660000:{keydown b}
+660300:{keyup b}
+662000:{keydown w}
+662300:{keyup w}
+665000:{keydown enter}
+665300:{keyup enter}
+667000:{mouse 224 133 0}
+667500:{click 224 133}
+669000:{mouse 224 133 0}
+669500:{click 224 133}
+671000:{mouse 224 133 0}
+671500:{click 224 133}

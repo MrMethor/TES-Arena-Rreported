@@ -17092,3 +17092,73 @@
 {"t":1797068703,"cmd":"suspects","args":["spelltownlevel"],"ok":true}
 {"t":1797068776,"cmd":"standalone","ok":true}
 {"t":1797068840,"cmd":"work","ok":true}
+{"t":1797068868,"cmd":"show","args":["ACD.EXE+20FFC","--asm"],"ok":true}
+{"t":1797068872,"cmd":"show","args":["ACD.EXE+20F1B","--asm"],"ok":true,"sourced":3}
+{"t":1797068876,"cmd":"show","args":["ACD.EXE+20F1B","--asm"],"ok":true,"sourced":3}
+{"t":1797068876,"cmd":"show","args":["ACD.EXE+11B4E","--asm"],"ok":true}
+{"t":1797068881,"cmd":"show","args":["DS:8B46","--texts","4"],"ok":true}
+{"t":1797068881,"cmd":"show","args":["DS:8B80"],"ok":true}
+{"t":1797068913,"cmd":"show","args":["ACD.EXE+20DF9","--asm"],"ok":true}
+{"t":1797068916,"cmd":"show","args":["ACD.EXE+16D9C","--asm"],"ok":true}
+{"t":1797068927,"cmd":"show","args":["ACD.EXE+2102C","--asm"],"ok":true}
+{"t":1797068945,"cmd":"peek","args":["sell","--tick","1","player_record.items[0]"],"ok":false}
+{"t":1797068972,"cmd":"show","args":["ACD.EXE+16671","--asm"],"ok":true}
+{"t":1797068972,"cmd":"show","args":["ACD.EXE+16794","--asm"],"ok":true,"sourced":2}
+{"t":1797068975,"cmd":"show","args":["ACD.EXE+167C8","--asm"],"ok":true}
+{"t":1797069025,"cmd":"show","args":["DS:13CA"],"ok":true}
+{"t":1797069034,"cmd":"watch","args":["buy","haggle_margins"],"ok":true}
+{"t":1797069040,"cmd":"watch","args":["buy","random_seed"],"ok":true}
+{"t":1797069059,"cmd":"peek","args":["buy","--tick","9","@3CB8:137E","--len","2"],"ok":true}
+{"t":1797069066,"cmd":"watch","args":["buy","@3CB8:137E"],"ok":true}
+{"t":1797069074,"cmd":"show","args":["ACD.EXE+16794"],"ok":true,"sourced":2}
+{"t":1797069079,"cmd":"show","args":["DS:137E"],"ok":true}
+{"t":1797069087,"cmd":"show","args":["ACD.EXE+1E2F0","--asm"],"ok":true}
+{"t":1797069087,"cmd":"show","args":["ACD.EXE+1E59A","--asm"],"ok":true}
+{"t":1797069087,"cmd":"show","args":["ACD.EXE+1E6B0","--asm"],"ok":true}
+{"t":1797069213,"cmd":"show","args":["ACD.EXE+21206","--asm"],"ok":true}
+{"t":1797069270,"cmd":"show","args":["ACD.EXE+1DB23","--asm"],"ok":true}
+{"t":1797069270,"cmd":"show","args":["ACD.EXE+1DB00","--asm"],"ok":true}
+{"t":1797069275,"cmd":"show","args":["ACD.EXE+1D6BE","--asm"],"ok":true}
+{"t":1797071657,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 810910b started 1797068865"}
+{"t":1797071672,"cmd":"work","ok":true}
+{"t":1797071731,"cmd":"record","args":["sellworn"],"ok":true}
+{"t":1797071737,"cmd":"record","args":["sellwornno"],"ok":true}
+{"t":1797071742,"cmd":"record","args":["buymore"],"ok":true}
+{"t":1797071749,"cmd":"compare","args":["sellworn","--transplant","1"],"ok":false,"session":"sellworn","end":"tick 2: the screen"}
+{"t":1797071751,"cmd":"compare","args":["sellwornno","--transplant","1"],"ok":false,"session":"sellwornno","end":"tick 2: the screen"}
+{"t":1797071759,"cmd":"compare","args":["buymore","--transplant","1"],"ok":false,"session":"buymore","end":"tick 9: the screen","sourced":3}
+{"t":1797071782,"cmd":"compare","args":["buymore","--transplant","1"],"ok":false,"session":"buymore","end":"tick 9: the screen","sourced":3}
+{"t":1797071782,"cmd":"trace","args":["buymore","--tick","9"],"ok":true}
+{"t":1797071993,"cmd":"compare","args":["buymore","--transplant","1"],"ok":true,"session":"buymore","end":"match"}
+{"t":1797072009,"cmd":"record","args":["sellworn"],"ok":true}
+{"t":1797072012,"cmd":"compare","args":["sellworn","--transplant","1"],"ok":false,"session":"sellworn","end":"tick 28: map[13153]","sourced":3}
+{"t":1797072018,"cmd":"record","args":["sellwornno"],"ok":true}
+{"t":1797072021,"cmd":"compare","args":["sellwornno","--transplant","1"],"ok":false,"session":"sellwornno","end":"tick 28: map[13153]","sourced":3}
+{"t":1797072029,"cmd":"show","args":["ACD.EXE+2DFFC","--asm"],"ok":true}
+{"t":1797072029,"cmd":"watch","args":["sellworn","ACD.EXE+72B22","--tick","28","--ticks","1","--reads"],"ok":true}
+{"t":1797072060,"cmd":"quirk","args":["store_name_cell_written_far","--at","ACD.EXE+2E01A","--what","%en in an equipment store (+2DFFC) loads DS from DS:1008's far pointer (the town's lists) and writes the door's entry's cell bytes as words to [8A52h] and [8A54h] in that segment: two words 8A52h past the lists' segment (the village's store: the level map's words 13153 and 13154), DS:8A52 and 8A54 left as they were","--fix","DS:8A52 and 8A54 the entry's cell bytes, the lists' segment's memory untouched"],"ok":true}
+{"t":1797072079,"cmd":"show","args":["DS:1008"],"ok":true,"sourced":2}
+{"t":1797072080,"cmd":"peek","args":["sellworn","--tick","28","@3CB8:1008","--len","4"],"ok":true}
+{"t":1797072112,"cmd":"watch","args":["exit","store_list"],"ok":true}
+{"t":1797072133,"cmd":"watch","args":["questcorinth","store_list"],"ok":true}
+{"t":1797072230,"cmd":"compare","args":["sellworn","--transplant","1"],"ok":true,"session":"sellworn","end":"match"}
+{"t":1797072234,"cmd":"compare","args":["sellwornno","--transplant","1"],"ok":true,"session":"sellwornno","end":"match"}
+{"t":1797072238,"cmd":"compare","args":["sell","--transplant","1"],"ok":true,"session":"sell","end":"match"}
+{"t":1797072244,"cmd":"compare","args":["buy","--transplant","1"],"ok":true,"session":"buy","end":"match"}
+{"t":1797072251,"cmd":"compare","args":["sellworn","--transplant","1","--fix","store_name_cell_written_far"],"ok":false,"sourced":3}
+{"t":1797072287,"cmd":"compare","args":["sell","--transplant","1","--notes"],"ok":true,"session":"sell","end":"match"}
+{"t":1797072294,"cmd":"peek","args":["sell","--tick","3","level_map_segment"],"ok":true}
+{"t":1797072295,"cmd":"peek","args":["sellworn","--tick","28","level_map_segment"],"ok":true}
+{"t":1797072295,"cmd":"peek","args":["sell","--tick","3","@6B25:8A52","--len","4"],"ok":true}
+{"t":1797072306,"cmd":"peek","args":["sell","--tick","3","map2_segment"],"ok":true}
+{"t":1797072306,"cmd":"peek","args":["sell","--tick","3","floor_segment"],"ok":false}
+{"t":1797072309,"cmd":"peek","args":["sell","--tick","3","floor_map_segment"],"ok":true}
+{"t":1797072310,"cmd":"peek","args":["sellworn","--tick","28","floor_map_segment"],"ok":true}
+{"t":1797072310,"cmd":"peek","args":["sell","--tick","3","@7000:3C80","--len","64"],"ok":true}
+{"t":1797072321,"cmd":"watch","args":["sell","ACD.EXE+72B00","--len","64","--reads"],"ok":true}
+{"t":1797072328,"cmd":"watch","args":["store","ACD.EXE+72B00","--len","64"],"ok":true}
+{"t":1797072377,"cmd":"suspects","args":["sellworn"],"ok":true}
+{"t":1797072401,"cmd":"suspects","args":["sellwornno"],"ok":true}
+{"t":1797072421,"cmd":"suspects","args":["buymore"],"ok":true}
+{"t":1797072566,"cmd":"standalone","ok":true}
+{"t":1797072609,"cmd":"compare","args":["buymore","--transplant","1"],"ok":true,"session":"buymore","end":"match"}

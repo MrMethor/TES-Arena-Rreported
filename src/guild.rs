@@ -369,10 +369,10 @@ impl Arena {
 
     /// The sync point of the guild's wait.
     pub(crate) fn guild_waits_at(&self) -> &'static str {
-        self.guild.as_ref().map_or("choice_wait", |g| {
+        self.paged_or(self.guild.as_ref().map_or("choice_wait", |g| {
             let haggle = g.haggle.as_ref().and_then(|h| h.editor.as_ref());
             g.wait.sync(if g.wait == Wait::Counter { haggle } else { g.editor.as_ref() })
-        })
+        }))
     }
 
     /// A tick at the guild's wait. True when it closed.
@@ -399,6 +399,13 @@ impl Arena {
             }
             polled += 1;
             arrived = true;
+            if self.bar_pages.is_some() {
+                if !self.bar_page_poll(tick) {
+                    // The pages done: the guild's own wait, its polls counted anew.
+                    return self.guild_poll(tick, true);
+                }
+                continue;
+            }
             match wait {
                 Wait::Menu => {
                     let b = g.menu_box();
@@ -804,7 +811,7 @@ impl Arena {
         }
         let (price, spell) = self.guild.as_ref().map_or((0, 0), |g| (g.price, g.spell));
         if self.player.gold < price {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return self.guild_menu_again(tick);
         }
         let count = usize::from(self.player.record.spells);
@@ -972,7 +979,7 @@ impl Arena {
         // +1CA43: DS:71BF with the potion's name (DS:28CD's, by DS:13C8) in the bar (+16794, +167C8's drawing).
         let name = crate::texts::nth_text(POTION_NAMES, usize::from(self.resting.room)).into_bytes();
         let text = crate::status::sprintf(&Arena::ds_text(0x71BF), &[crate::status::Arg::S(name)]);
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         crate::editor::empty_key_queue(tick);
         let editor = self.bar_editor(vec![0; 4], 2, 1);
         if let Some(g) = &mut self.guild {
@@ -1025,7 +1032,7 @@ impl Arena {
     fn guild_detect(&mut self, tick: &Tick) -> bool {
         let count = self.player.record.items.iter().take(0x28).take_while(|i| i.flags & 0x40 != 0).count() as u16;
         if count == 0 {
-            self.bar_message(tick, Some(Arena::ds_text(0x19C5)));
+            self.bar_message(tick, Arena::ds_text(0x19C5));
             return self.guild_menu_again(tick);
         }
         // +2175D: the present items' names (`item_name`), each a row.
@@ -1062,7 +1069,7 @@ impl Arena {
         self.resting.room = row as u8;
         let item = &self.player.record.items[row];
         if item.flags & 2 == 0 {
-            self.bar_message(tick, Some(Arena::ds_text(0x6F5C)));
+            self.bar_message(tick, Arena::ds_text(0x6F5C));
             return self.guild_menu_again(tick);
         }
         let price = if item.price > 0x0A { item.price / 0x0A } else { 1 };
@@ -1080,7 +1087,7 @@ impl Arena {
         // text in the bar (+16794, three lines a page), then its row (+167C8 with DS:13D3 1).
         let text = crate::status::sprintf(&Arena::ds_text(0x6F7B), &[crate::status::Arg::Lu(price.into())]);
         self.row_picture(0x132F);
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         self.row_opened(tick);
         self.guild_waits(tick, Wait::IdentifyRow)
     }
@@ -1094,7 +1101,7 @@ impl Arena {
         }
         let price = self.guild.as_ref().map_or(0, |g| g.price);
         if self.player.gold < price {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return self.guild_menu_again(tick);
         }
         self.player.gold -= price;
@@ -1224,7 +1231,7 @@ impl Arena {
         let price = self.guild.as_ref().map_or(0, |g| g.price);
         if self.player.gold < price {
             self.bar_back_let_go(tick);
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return self.guild_menu_again(tick);
         }
         let row = usize::from(self.resting.room);
@@ -1348,14 +1355,14 @@ impl Arena {
         }
         let price = self.guild.as_ref().map_or(0, |g| g.price);
         if self.player.gold < price {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return self.guild_menu_again(tick);
         }
         self.player.gold -= price;
         if self.potions_given(false).is_some() {
             self.items_sort();
         } else {
-            self.bar_message(tick, Some(Arena::ds_text(0x19DE)));
+            self.bar_message(tick, Arena::ds_text(0x19DE));
             self.player.gold = self.player.gold.wrapping_add(price);
         }
         self.guild_menu_again(tick)

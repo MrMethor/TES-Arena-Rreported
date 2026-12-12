@@ -17,6 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-12, item 13**: the census of `810910b` (379 sessions) kept the three known items. Item 13 closed
+  (notes/systems.md, "The services' screens"): a worn item sold after its question (`+20FFC`), a bar text past three
+  lines in pages with "...More", whose wait is the sync point `page_wait` (the port's `bar_pages`, waited at by the
+  store, guild, tavern and temple), and %en's write of the store's cell into the lists' segment (quirk
+  `store_name_cell_written_far`). The store's haggle now reads `haggle_margins` (mapped) rather than a copy of its
+  own. A session's first key at the transplant's tick (658.0 s before tick 1 at 658.2 s) is taken in the pass before
+  it: begin a session's inputs a second or more after its start.
 - **2026-12-12, last**: the census of `c476c17` (370 sessions) kept the three known items alone. Item 12 closed
   (notes/systems.md, "Theft and the crime" and "A citizen's talk's lists and boxes"): a citizen or a town's flat
   robbed (`+200B7`: quirk `citizen_theft_five_gold_never`), a flat talked to (`+1F790`, its Who are you? from

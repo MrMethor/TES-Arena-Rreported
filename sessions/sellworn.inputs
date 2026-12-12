@@ -1,0 +1,23 @@
+# From store's tick 16 (the village's equipment store, the player before its keeper, a shortsword its only item): the
+# character sheet (F1), Next Page (264, 185) to the equipment, the first row (120, 57) clicked twice to wear the
+# shortsword, Exit (40, 194) and Done (30, 178): the sheet closed. Then the keeper clicked (MENU OPTIONS), S
+# (store_sell +20F1B), Enter on the inventory's first line: worn, the question (+20FFC, choice_box +11B4E) answered
+# Y; the keeper's offer (the haggle buying, +1233C) YES and the deal YES. Roadmap 13.
+659500:{keydown f1}
+659800:{keyup f1}
+662000:{click 264 185}
+664000:{click 120 57}
+665500:{click 120 57}
+667500:{click 40 194}
+669500:{click 30 178}
+671500:{click 320 70}
+673500:{keydown s}
+673800:{keyup s}
+676500:{keydown enter}
+676800:{keyup enter}
+678500:{keydown y}
+678800:{keyup y}
+680500:{mouse 224 133 0}
+681000:{click 224 133}
+682500:{mouse 224 133 0}
+683000:{click 224 133}

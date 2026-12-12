@@ -1,0 +1,16 @@
+description = """The shortsword worn on the character sheet, then sold in the village's equipment store: its question (+20FFC: "Your Shortsword is equipped. Do you still want to sell it?") answered Y, the keeper's offer and the deal YES (roadmap 13)"""
+inputs = "sellworn.inputs"
+seconds = 688.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "f5d54d665668712745c06f77d27973573907d215eb21438423a6913a1956582a"
+run = "adff4b94807eef64749aec6da6b47a3e24b8d39d9d1908ca92b837898a8cdbb1"
+ticks = 39
+clockwork = "0.1.0"
+memory = "7246df670aa43759313ae92dcc8a403933fe2766a6735bbc27efd2300b14fa8c"
+identity = "baf0b05fc03a9e5cc8ee02a6bf8d652036d0fb33c3c4db52a047da784f0b9d8f"

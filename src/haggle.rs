@@ -99,7 +99,7 @@ impl Arena {
         if !again {
             h.round = h.round.wrapping_add(1);
         }
-        self.bar_lines(&Arena::ds_text(ASK));
+        self.bar_lines(tick, &Arena::ds_text(ASK));
         crate::editor::empty_key_queue(tick);
         let editor = self.bar_editor(vec![0; 7], 6, 1);
         h.editor = Some(crate::editor::Running { editor, ..crate::editor::Running::default() });
@@ -256,7 +256,7 @@ impl Arena {
         }
         let draw = self.random.range(0, 3);
         let text = crate::store::offer_text(file, 4, h.margin, draw, names, u32::from(h.price));
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         self.row_opened(tick);
         Step::Row
     }
@@ -278,7 +278,7 @@ impl Arena {
     fn haggle_message(&mut self, tick: &Tick, h: &Haggle, situation: u8, file: &str, names: (&[u8], &[u8])) {
         let draw = self.random.range(0, 3);
         let text = crate::store::offer_text(file, situation, h.margin, draw, names, u32::from(h.price));
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         self.bar_clicked(tick);
         self.row_picture(NEGOTIATE);
     }

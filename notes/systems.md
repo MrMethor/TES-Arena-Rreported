@@ -1075,7 +1075,25 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   them again from the map.
 - Not ported yet: the store's lists (`+17074` kind 1, 2: `popup3.img`/`popup4.img`, rows `+20A82` formatted by
   DS:86BD "\t031%s\n\t201%u\n\t228%s\n\t235%lu gp"; a row's `\t` and three digits set its x, 0Ah ends a part,
-  `+32072`), the rooms' list, the blessing's editor in the bar, a text of more than three lines in the bar.
+  `+32072`), the rooms' list, the blessing's editor in the bar.
+- A text of more than three lines in the bar (2026-12-12; `store.rs` `bar_lines`, `bar_page_poll`; session `buymore`,
+  the store's margins edited for mood 4, EQUIP.DAT's long first offer): `+16794` counts a page each DS:137E line
+  feeds, 3 as the haggle (`+19A3A`, `+19EDE`, `+19F45`, `+19F76`) and the services set it before their texts, so
+  pages of three lines. Past a page's third (`+16818`): "...More" at (11Dh, A9h) in 4Bh, the copy, then the sync point
+  `page_wait` (`+16837`: update_mouse, the pointer, the copy, until a button), the bar back (`+17900`) and the next
+  page in a bar kept anew; after the last, DS:13D3's end. The port keeps the pages left (`bar_pages`) and the store's,
+  guild's, tavern's and temple's screens wait at `page_wait` while there are any; the row (`row_opened`) follows the
+  last. A click's end (DS:13D3 0) or the editor's (2) after pages is noted, not ported (no session reaches them).
+- Selling a worn item (2026-12-12, `+20FFC`; sessions `sellworn`, `sellwornno`): an item not a potion with flags 80h
+  asks "Your %s is equipped. Do you still want to sell it?" (DS:8B46 with `item_name`, DS:8B7D "YN", DS:8B80's
+  options) in a choice box in DS:102C's font, DS:9288 41h as the gold's line left it; Y sells as any item (`+20F60`),
+  N or Esc back to MENU OPTIONS. The store's haggle reads its margins at `+21239` from `haggle_margins` (DS:13CA,
+  mapped), so a scenario can edit them.
+- %en (a store's name, `+2DFFC`) in an equipment store loads DS from `store_list` (DS:1008: @6B25h:0180, set at
+  the start-up) and writes the door's entry's cell as words to [8A52h], [8A54h] in that segment, not the data
+  segment (quirk `store_name_cell_written_far`, shown by `sellworn`): 6B25h:8A52 is the level map's words 13153 and
+  13154 when the map is at 6D5Eh (after the character sheet read it back), and the block before the map at 73DFh (the
+  village's store first entered, nothing reads it there: noted).
 
 ## Treasure (2026-11-20; roadmap phases 6 and 9, `src/making.rs`)
 

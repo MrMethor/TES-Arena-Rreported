@@ -1,0 +1,26 @@
+description = """A weapon bought in the village's equipment store, the margins edited to 90 and 81: the keeper's first offer (EQUIP.DAT, mood 4) of more than three lines in the bar, "...More" (+16818) clicked, its last page, then the offer and the deal YES (roadmap 13)"""
+inputs = "buymore.inputs"
+seconds = 676.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "9e00ca557d4cc033a5b987769e5f72b54b65706d78400ad1cfacc6540809b4a6"
+run = "feed1de8dd958246a6a2434b7b7f635fedadad93f7271e25dfe34e601922766a"
+ticks = 16
+clockwork = "0.1.0"
+memory = "9bb3a1ba9cc2ad6ee75bfcdb28ed33734bd9fe036255cbc027710cc4e821bc2d"
+identity = "f7a5dd0520e3a3380427ae3e636269ad81e876741743752046c68021348c6cc9"
+
+[[edit]]
+tick = 4
+at = "haggle_margins"
+type = "u8[2]"
+note = "a scenario: the store's margins 90 and 81 (its set-up drew 70 and 81): the offers' mood 4 (ceil(90 / 20) less 1), whose texts are long"
+value = [
+    90,
+    81,
+]

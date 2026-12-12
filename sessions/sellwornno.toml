@@ -1,0 +1,16 @@
+description = "The shortsword worn on the character sheet, then offered in the village's equipment store: its question (+20FFC) answered N, back to MENU OPTIONS (roadmap 13)"
+inputs = "sellwornno.inputs"
+seconds = 682.0
+
+[from]
+session = "store"
+tick = 16
+cycle = 5263684820
+
+[trace]
+hash = "7332cada16c96537d3aa5b11eeddbf1a7adb5b08b89764bd138ec22782eb6f00"
+run = "278e4dd256d098571e2ca7fcdc8c184d2ae2191182fad0ccc690a176225513c9"
+ticks = 34
+clockwork = "0.1.0"
+memory = "d0b46af382890007b79c9e9994581e378af2980ea06086c5e410d70dee7e6fb8"
+identity = "f5615c45f1a09851459c163bd008e5f6ef0240631ee7752f8ed039512e4b77fc"

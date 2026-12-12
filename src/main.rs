@@ -253,6 +253,10 @@ struct Arena {
     /// directions' note copies from: the port's own, unmapped; none since the port started.
     #[serde(default)]
     where_names: Vec<u8>,
+    /// A text's pages in the services' bar not shown yet (`+167C8`, `page_wait`), and whether its row (`+17941`) is
+    /// to follow the last: the port's own, unmapped (`store.rs`, `bar_lines`).
+    #[serde(default)]
+    bar_pages: Option<store::BarPages>,
     /// The main quest's favour's box while it waits (`quest.rs`).
     #[serde(default)]
     quest: Option<quest::Asked>,

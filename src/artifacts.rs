@@ -455,7 +455,7 @@ impl Arena {
     fn contact_accepted(&mut self, tick: &Tick, kind: u8) -> bool {
         let price = self.tavern.as_ref().and_then(|t| t.haggle.as_ref()).map_or(0, |h| h.price);
         if self.player.gold < u32::from(price) {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             if let Some(h) = self.tavern.as_mut().and_then(|t| t.haggle.as_mut()) {
                 h.round = 1;
             }
@@ -552,7 +552,7 @@ impl Arena {
             0 => {
                 let price = u16::from_le_bytes([self.saved.engine_byte(PRICE), self.saved.engine_byte(PRICE + 1)]);
                 if self.player.gold < u32::from(price) {
-                    self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+                    self.bar_message(tick, Arena::ds_text(0x198C));
                     return self.contact_ended(tick);
                 }
                 self.player.gold -= u32::from(price);

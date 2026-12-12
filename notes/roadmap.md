@@ -161,7 +161,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     note). Left, noted: a flat's message box under `player_state` & 4000h (DS:84B0), the nearest place in the
     wilderness (+21E32).
 13. The services (phase 5): selling a worn item (+20FFC), a bar text of more than three lines (+16818), a message in
-    the services' bar (+16671).
+    the services' bar (+16671). Done 2026-12-12: the worn item's question (`sellworn` Y, `sellwornno` N), the bar's
+    pages of three lines and their `page_wait` in the store, guild, tavern and temple (`buymore`: EQUIP.DAT's long
+    first offer), each matching whole; on the way %en's write of the store's cell in the lists' segment (quirk
+    `store_name_cell_written_far`, shown). The bar's message had every text already (its unported `None` taken
+    out). Left, noted: pages before a click's end or the editor.
 14. The tavern's room and jobs (phases 5, 10): a rest past the room's time (+1DB23), an enemy waking the player
     (+15D64, +1612B), a job going to a dungeon (+1AAEC), a job's expiry message (+1B362), a room on its holiday
     (+1D6BE).

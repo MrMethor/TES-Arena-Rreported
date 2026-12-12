@@ -21,6 +21,13 @@ const TEMPLE: u8 = 5;
 const GUILD: u8 = 7;
 const EQUIPMENT: u8 = 6;
 /// BUY OPTIONS (DS:8AD5), its letters (DS:8AE5, "WA") and its options (DS:8AE8).
+/// `+20FFC`'s question: its text (DS:8B46, "Your %s is equipped. Do you still want to sell it?"), its options'
+/// letters (DS:8B7D, "YN") and texts (DS:8B80's pointers).
+const WORN_TITLE: u16 = 0x8B46;
+const WORN_LETTERS: u16 = 0x8B7D;
+const WORN_OPTIONS: u16 = 0x8B80;
+/// The bar's page's end (DS:4B1B, "...More", `+16818`).
+const MORE: u16 = 0x4B1B;
 const BUY_TITLE: u16 = 0x8AD5;
 const BUY_LETTERS: u16 = 0x8AE5;
 const BUY_OPTIONS: u16 = 0x8AE8;
@@ -71,12 +78,14 @@ pub enum Wait {
     Counter,
     /// The keeper's counter, its row (`row_wait`).
     CounterRow,
+    /// Selling a worn item: `+20FFC`'s question (`choice_wait`).
+    SellWorn,
 }
 
 impl Wait {
     fn sync(self) -> &'static str {
         match self {
-            Wait::Menu | Wait::BuyOptions => "choice_wait",
+            Wait::Menu | Wait::BuyOptions | Wait::SellWorn => "choice_wait",
             Wait::List | Wait::RepairJobs | Wait::RepairItems | Wait::RepairCounter => "list_wait",
             Wait::Offer | Wait::Deal | Wait::RepairWhich | Wait::RepairTerms | Wait::CounterRow => "row_wait",
             Wait::RepairTyped | Wait::Counter => "key",
@@ -95,6 +104,14 @@ impl Store {
     }
 }
 
+/// A text's pages in the services' bar not shown yet (`+167C8` between its pages: `page_wait`), three lines a page,
+/// and whether its row follows the last (`row_opened` while they wait).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct BarPages {
+    pub pages: Vec<Vec<Vec<u8>>>,
+    pub row: bool,
+}
+
 /// What a poll of a wait did.
 pub(crate) enum Polled {
     Again,
@@ -108,9 +125,9 @@ pub struct Store {
     pub kind: u8,
     /// DS:12E0: the stock's seed, the keeper's door's place (`+214E2`).
     pub seed: u32,
-    /// DS:13CC: the stock's level, and the haggle's margins (DS:13CA, DS:13CB): `+163E7`, `+16438`.
+    /// DS:13CC: the stock's level (`+163E7`); the haggle's margins it draws (`+16438`) are `haggle_margins` (DS:13CA,
+    /// DS:13CB), which the haggle reads (`+21239`).
     pub level: u8,
-    pub margins: [u8; 2],
     /// The stock (EMS context 18h's 9030:0000 and 07D0h, DS:12C6 and DS:12CF of them): weapons, then armour.
     pub weapons: Vec<crate::making::Record>,
     pub armour: Vec<crate::making::Record>,
@@ -194,6 +211,18 @@ fn menu_box() -> ChoiceBox {
 /// BUY OPTIONS' choice box (+214C9), in the same font and tiles.
 fn buy_box() -> ChoiceBox {
     ChoiceBox::in_program(BUY_TITLE, BUY_LETTERS, BUY_OPTIONS, STORE_CLIP, crate::interface::MARBLE)
+}
+
+/// `+20FFC`'s choice box: DS:8B46 with the item's name (`item_name`, `+08D14` into DS:1044), in DS:102C's font (made
+/// current, `+09AE6`), the tiles the menu made current (DS:1036's) and DS:9288 as the gold's line left it (41h,
+/// `+16D9C`).
+fn worn_box(name: &[u8]) -> ChoiceBox {
+    use crate::status::{Arg, sprintf};
+    let mut b = ChoiceBox::in_program(WORN_TITLE, WORN_LETTERS, WORN_OPTIONS, STORE_CLIP, crate::interface::MARBLE);
+    b.title = sprintf(&b.title, &[Arg::S(name.to_vec())]);
+    b.font = crate::interface::MENU_FONT;
+    b.colour = 0x41;
+    b
 }
 
 /// The weapons' and the armour's lists' pictures (DS:4F61 `popup3.img`, DS:4F6C `popup4.img`), and their rows'
@@ -500,22 +529,13 @@ impl Arena {
         };
         self.random.seed = kept;
         self.haggle_margins = margins;
-        self.store = Some(Store {
-            kind: EQUIPMENT,
-            seed,
-            level,
-            margins,
-            weapons,
-            armour,
-            repairs,
-            holiday,
-            ..Default::default()
-        });
+        self.store =
+            Some(Store { kind: EQUIPMENT, seed, level, weapons, armour, repairs, holiday, ..Default::default() });
     }
 
     /// The sync point of a service's screen's wait.
     pub(crate) fn store_waits_at(&self) -> &'static str {
-        self.store.as_ref().map_or("choice_wait", Store::sync)
+        self.paged_or(self.store.as_ref().map_or("choice_wait", Store::sync))
     }
 
     /// A tick at the store's wait. True when it closed.
@@ -530,11 +550,14 @@ impl Arena {
     /// The store's screens from their wait on (as the rest's camp box): reached in the pass (`arrived`), a wait is
     /// the next tick if the hit counts; else polled, and on. True when the store closed.
     fn store_menu_poll(&mut self, tick: &Tick, mut arrived: bool) -> bool {
-        let (mut polled, mut passed) = ([0u64; 13], [0u64; 13]);
+        // Each wait's polls and hits, the bar's pages' last.
+        const PAGED: usize = Wait::SellWorn as usize + 1;
+        let (mut polled, mut passed) = ([0u64; PAGED + 1], [0u64; PAGED + 1]);
         let mut sync = self.store_waits_at();
         loop {
             let Some(wait) = self.store.as_ref().map(|s| s.wait) else { return true };
-            let w = wait as usize;
+            let paged = self.bar_pages.is_some();
+            let w = if paged { PAGED } else { wait as usize };
             if arrived {
                 if self.arrives(self.store_waits_at(), tick, polled[w], passed[w]) {
                     return false;
@@ -542,6 +565,12 @@ impl Arena {
                 passed[w] += 1;
             }
             polled[w] += 1;
+            if paged {
+                let _ = self.bar_page_poll(tick);
+                sync = self.store_waits_at();
+                arrived = true;
+                continue;
+            }
             let next = match wait {
                 Wait::Menu => match self.choice_poll(tick, &menu_box()) {
                     None => Polled::Again,
@@ -583,6 +612,12 @@ impl Arena {
                 Wait::CounterRow => match self.row_poll(tick) {
                     None => Polled::Again,
                     Some(button) => self.store_counter_answered(tick, button),
+                },
+                Wait::SellWorn => match self.choice_poll(tick, &self.worn_box()) {
+                    None => Polled::Again,
+                    // +20F5C: Yes (0) sells; No or the box cancelled, back to the menu (+20FFA).
+                    Some(Some(0)) => self.sell_valued(tick),
+                    Some(_) => self.menu_again(tick),
                 },
             };
             // An editor's wait changes its sync point as it goes (the key's, the release's): its polls counted anew.
@@ -636,7 +671,7 @@ impl Arena {
         self.gold_shown();
         if count == 0 {
             // +217AE's message, then +20FF7: the bar back.
-            self.bar_message(tick, Some(Arena::ds_text(0x19C5)));
+            self.bar_message(tick, Arena::ds_text(0x19C5));
             self.bar_back();
             return self.menu_again(tick);
         }
@@ -661,19 +696,13 @@ impl Arena {
 
     /// `+16671`: a message in the services' bar (the bar kept, `+178CC`; the text in DS:102E's font at 23h, 91h in
     /// C0h, `+09E06`; the buffer copied), its polls until a button is down (update_mouse, the pointer drawn into the
-    /// buffer, the buffer copied, the pointer taken off), then `+17900`: the bar back, the buttons let go. None: a
-    /// text the port doesn't make yet (nothing drawn).
-    pub(crate) fn bar_message(&mut self, tick: &Tick, text: Option<Vec<u8>>) {
-        match text {
-            Some(text) => {
-                self.drawn.extend([
-                    Drawn::BarKept,
-                    Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts: vec![(0x23, 0x91, text)] },
-                    Drawn::Copied,
-                ]);
-            }
-            None => unported("a message in the services' bar (ACD.EXE+16671), its text"),
-        }
+    /// buffer, the buffer copied, the pointer taken off), then `+17900`: the bar back, the buttons let go.
+    pub(crate) fn bar_message(&mut self, tick: &Tick, text: Vec<u8>) {
+        self.drawn.extend([
+            Drawn::BarKept,
+            Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts: vec![(0x23, 0x91, text)] },
+            Drawn::Copied,
+        ]);
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
             self.pointer_polled();
@@ -729,6 +758,9 @@ impl Arena {
     /// question's `lines`), 30 by 10, in the font and colour the bar's lines left (DS:102E's, C0h): its box kept, its
     /// text drawn and the buffer copied (`+09EE9`).
     pub(crate) fn bar_editor(&mut self, buffer: Vec<u8>, most: u16, lines: u16) -> crate::editor::Editor {
+        if self.bar_pages.take().is_some() {
+            unported("the text editor in the services' bar after a text of more than three lines (ACD.EXE+1689A)");
+        }
         let (at, size) = ((0x22, lines.wrapping_mul(8).wrapping_add(0x93)), (30, 10));
         let editor = crate::editor::Editor::new(buffer, at, size, most, false);
         self.drawn.extend([
@@ -738,14 +770,26 @@ impl Arena {
         editor
     }
 
-    /// `+16794` and `+167C8`'s drawing: the text's lines (split at 0Ah) in the bar kept (`+178CC`), each in DS:102E's
-    /// font at 20h, 91h + 9 a line in C0h, the buffer copied; more than three (its "...More" pages) not ported.
-    pub(crate) fn bar_lines(&mut self, text: &[u8]) {
-        let lines: Vec<&[u8]> = text.split(|&b| b == 0x0A).collect();
-        if lines.len() > 3 {
-            unported("a text of more than three lines in the services' bar (ACD.EXE+16818: its pages)");
+    /// `+16794` and `+167C8`'s drawing: the text's lines (split at 0Ah) in pages, a page each DS:137E line feeds
+    /// (`+16794`: 3, as the haggle sets it before its texts, `+19A3A`, `+19EDE`, `+19F45`, and the services at their
+    /// questions); the first page in the bar (`bar_page`). With more (`+16818`): "...More" (DS:4B1B) at 11Dh, A9h in
+    /// 4Bh in the current font (DS:102E's), the buffer copied, and the pages left wait (`bar_pages`, `page_wait`), the
+    /// service's own wait after them.
+    pub(crate) fn bar_lines(&mut self, _tick: &Tick, text: &[u8]) {
+        let lines: Vec<Vec<u8>> = text.split(|&b| b == 0x0A).map(<[u8]>::to_vec).collect();
+        let mut pages: Vec<Vec<Vec<u8>>> = lines.chunks(3).map(<[Vec<u8>]>::to_vec).collect();
+        let first = pages.remove(0);
+        self.bar_page(first);
+        if !pages.is_empty() {
+            self.bar_more();
+            self.bar_pages = Some(BarPages { pages, row: false });
         }
-        let texts = lines.iter().take(3).enumerate().map(|(i, l)| (0x20, 0x91 + 9 * i as u16, l.to_vec())).collect();
+    }
+
+    /// A page of the bar's text (`+167D7`): the bar kept (`+178CC`), its lines in DS:102E's font at 20h, 91h + 9 a line
+    /// in C0h, the buffer copied.
+    fn bar_page(&mut self, page: Vec<Vec<u8>>) {
+        let texts = page.into_iter().enumerate().map(|(i, l)| (0x20, 0x91 + 9 * i as u16, l)).collect();
         self.drawn.extend([
             Drawn::BarKept,
             Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts },
@@ -753,11 +797,49 @@ impl Arena {
         ]);
     }
 
+    /// `+16818`'s mark: "...More" (DS:4B1B) at 11Dh, A9h in 4Bh, the buffer copied.
+    fn bar_more(&mut self) {
+        self.drawn.extend([
+            Drawn::Texts {
+                font: crate::interface::TEENY_FONT,
+                colour: 0x4B,
+                texts: vec![(0x11D, 0xA9, Arena::ds_text(MORE))],
+            },
+            Drawn::Copied,
+        ]);
+    }
+
+    /// A round of a services' screen while the bar's pages wait (`page_wait`, `+16837`: update_mouse, the pointer left
+    /// in the buffer, the buffer copied, until a button is down); clicked, the bar back and the buttons let go
+    /// (`+17900`) and the next page, "...More" again if more are left; after the last, the row if it was asked for
+    /// (`row_opened`). True while pages are left.
+    pub(crate) fn bar_page_poll(&mut self, tick: &Tick) -> bool {
+        if !self.page_poll(tick) {
+            return true;
+        }
+        self.bar_back_let_go(tick);
+        let Some(mut b) = self.bar_pages.take() else { return false };
+        let page = b.pages.remove(0);
+        self.bar_page(page);
+        if !b.pages.is_empty() {
+            self.bar_more();
+            self.bar_pages = Some(b);
+            return true;
+        }
+        if b.row {
+            self.row_opened(tick);
+        }
+        false
+    }
+
+    /// The sync point of a services' screen: `page_wait` while the bar's pages wait, else its own wait's.
+    pub(crate) fn paged_or<'a>(&self, sync: &'a str) -> &'a str {
+        if self.bar_pages.is_some() { "page_wait" } else { sync }
+    }
+
     /// The inventory's row chosen (`+2174E`'s end, DS:13C8): none, `+17900` and back. An item of a kind from 80h, or
-    /// one not a potion whose condition is 0, can't be sold (DS:1A0D in the bar); a worn one asks first (`+20FFC`, not
-    /// ported). Its value: a potion 100 if it has a price, over 4 (DS:8A70); category 2 its price over 4 (DS:8A70);
-    /// else its price times its condition over the condition's most; at least 1 (DS:1391). Then the haggle, the
-    /// keeper buying (`+1233C`: `+19960` with DH 4): the offer, its text (a draw of 3) and the row.
+    /// one not a potion whose condition is 0, can't be sold (DS:1A0D in the bar); a worn one not a potion asks first
+    /// (`+20FFC`: `worn_box`; Yes sells, No back to the menu). Then `sell_valued`.
     fn sell_chosen(&mut self, tick: &Tick, row: u16) -> Polled {
         // +172E0: the buffer put back as +17074 kept it; then +20F29 (a row) or +20FF7 (none): the bar back.
         self.drawn.push(Drawn::PutBackBuffer);
@@ -776,13 +858,34 @@ impl Arena {
         let item = self.player.record.items[usize::from(row)].clone();
         let category = crate::items::category(&item);
         if item.kind >= 0x80 || (category != 3 && item.condition == 0) {
-            self.bar_message(tick, Some(Arena::ds_text(0x1A0D)));
+            self.bar_message(tick, Arena::ds_text(0x1A0D));
             return self.menu_again(tick);
         }
         if category != 3 && item.flags & 0x80 != 0 {
-            unported("selling a worn item: its question (ACD.EXE+20FFC, +11B4E)");
-            return self.menu_again(tick);
+            if !self.open_choice(tick, &self.worn_box()) {
+                self.store_closed();
+                return Polled::Closed;
+            }
+            return Polled::To(Wait::SellWorn);
         }
+        self.sell_valued(tick)
+    }
+
+    /// The question of the worn item at the inventory's row chosen (DS:13C8).
+    fn worn_box(&self) -> ChoiceBox {
+        let row = usize::from(self.resting.room);
+        let name = self.player.record.items.get(row).map(crate::using::item_name).unwrap_or_default();
+        worn_box(&name)
+    }
+
+    /// The sale's value (`+20F60`) of the inventory's row chosen (DS:13C8): a potion 100 if it has a price, over 4
+    /// (DS:8A70); category 2 its price over 4 (DS:8A70); else its price times its condition over the condition's
+    /// most; at least 1 (DS:1391). Then the haggle, the keeper buying (`+1233C`: `+19960` with DH 4): the offer, its
+    /// text (a draw of 3) and the row.
+    fn sell_valued(&mut self, tick: &Tick) -> Polled {
+        let row = u16::from(self.resting.room);
+        let Some(item) = self.player.record.items.get(usize::from(row)).cloned() else { return Polled::Closed };
+        let category = crate::items::category(&item);
         let value = match category {
             3 | 2 => {
                 let v = if category == 3 && item.price != 0 { 100 } else { item.price } >> 2;
@@ -803,11 +906,11 @@ impl Arena {
         if value > 0xFDE8 {
             unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
         }
+        let margin = self.haggle_margins[0];
         let Some(s) = &mut self.store else { return Polled::Closed };
         s.selling = true;
         s.chosen = row;
         s.price = value;
-        let margin = s.margins[0];
         // +1233C: the haggle with DH 4 (SELLING.DAT), the keeper's name as buying's (DS:1A4C), the item's (+20F34).
         let (keeper, item) = self.haggle_names();
         self.haggle_begun(4, value);
@@ -994,10 +1097,10 @@ impl Arena {
         if price > 0xFDE8 {
             unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
         }
+        let margin = self.haggle_margins[0];
         let Some(s) = &mut self.store else { return Polled::Closed };
         s.chosen = row;
         s.price = price;
-        let margin = s.margins[0];
         // +21206: the haggle with DH 1 (EQUIP.DAT).
         let (keeper, item) = self.haggle_names();
         self.haggle_begun(1, price);
@@ -1030,18 +1133,16 @@ impl Arena {
         self.row_picture(0x132F);
         let draw = self.random.range(0, 3);
         let text = offer_text(file, 1, margin, draw, names, price);
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         self.row_opened(tick);
     }
 
-    /// `+19960`'s terms for the store's haggle of `kind` (1 buying, 4 selling) at `price`, by its margins and the
-    /// player's mood (the personality's percent, `+17447`).
+    /// `+19960`'s terms for the store's haggle of `kind` (1 buying, 4 selling) at `price`, by the margins (DS:13CA,
+    /// DS:13CB, read at `+21239`; `+19999` keeps them) and the player's mood (the personality's percent, `+17447`).
     fn haggle_begun(&mut self, kind: u8, price: u32) {
-        let mood = self.mood();
+        let (mood, margins) = (self.mood(), self.haggle_margins);
         if let Some(s) = &mut self.store {
-            s.haggle = Some(crate::haggle::Haggle::new(kind, price, s.margins, mood));
-            // +19999: the haggle's margins kept.
-            self.haggle_margins = s.margins;
+            s.haggle = Some(crate::haggle::Haggle::new(kind, price, margins, mood));
         }
     }
 
@@ -1058,7 +1159,7 @@ impl Arena {
     /// The store's deal at its price (`deal_offered`).
     fn store_deal_offered(&mut self, tick: &Tick) -> Polled {
         let Some(s) = &self.store else { return Polled::Closed };
-        let (margin, price) = (s.margins[0], s.price);
+        let (margin, price) = (self.haggle_margins[0], s.price);
         let (keeper, item) = self.haggle_names();
         let file = self.store_haggle_file();
         self.deal_offered(tick, file, margin, (&keeper, &item), price);
@@ -1129,7 +1230,7 @@ impl Arena {
         let mut choice = crate::making::Choice::from_record(&record);
         // +21251: too little gold, DS:198C in the bar (+16671).
         if self.player.gold < s.price {
-            self.bar_message(tick, Some(Arena::ds_text(0x198C)));
+            self.bar_message(tick, Arena::ds_text(0x198C));
             return self.menu_again(tick);
         }
         // +212A1: the item's weight, its +1 word as `+20971` or `+20822` would build it; then `+166D9`.
@@ -1182,12 +1283,17 @@ impl Arena {
         }
         let draw = self.random.range(0, 3);
         let text = offer_text(file, 0, margin, draw, names, price);
-        self.bar_lines(&text);
+        self.bar_lines(tick, &text);
         self.row_opened(tick);
     }
 
-    /// `+17941`'s set-up: the buttons let go twice (`wait_buttons_up`), the screen.
+    /// `+17941`'s set-up: the buttons let go twice (`wait_buttons_up`), the screen; after the bar's last page while its
+    /// pages wait (`bar_page_poll`).
     pub(crate) fn row_opened(&mut self, tick: &Tick) {
+        if let Some(b) = &mut self.bar_pages {
+            b.row = true;
+            return;
+        }
         // +17941: the pointer taken off (`+0541E`), the buttons let go, the buffer copied.
         self.drawn.extend([Drawn::PointerOff, Drawn::Copied]);
         let _ = self.release_buttons(tick, 0xFF);

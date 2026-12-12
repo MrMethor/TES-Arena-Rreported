@@ -1,0 +1,16 @@
+# As sellworn (the shortsword worn on the sheet, then S and Enter in the village's equipment store), its question
+# (+20FFC) answered N: back to MENU OPTIONS (+20FFA, +20DF9). Roadmap 13.
+659500:{keydown f1}
+659800:{keyup f1}
+662000:{click 264 185}
+664000:{click 120 57}
+665500:{click 120 57}
+667500:{click 40 194}
+669500:{click 30 178}
+671500:{click 320 70}
+673500:{keydown s}
+673800:{keyup s}
+676500:{keydown enter}
+676800:{keyup enter}
+678500:{keydown n}
+678800:{keyup n}
