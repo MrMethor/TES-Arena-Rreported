@@ -17681,3 +17681,13 @@
 {"t":1797173479,"cmd":"compare","args":["journeysick","--transplant","1"],"ok":true,"session":"journeysick","end":"match"}
 {"t":1797173582,"cmd":"suspects","args":["journeysick"],"ok":true}
 {"t":1797173602,"cmd":"suspects","args":["journeysickno"],"ok":true}
+{"t":1797173852,"cmd":"show","args":["ACD.EXE+0499B","--asm"],"ok":true}
+{"t":1797173858,"cmd":"peek","args":["journey","--tick","2","ACD.EXE+44216","--len","64"],"ok":true}
+{"t":1797173858,"cmd":"show","args":["ACD.EXE+16EDF","--asm"],"ok":true}
+{"t":1797173861,"cmd":"show","args":["ACD.EXE+0481E","--asm"],"ok":true,"sourced":3}
+{"t":1797173861,"cmd":"show","args":["ACD.EXE+03491","--asm"],"ok":true}
+{"t":1797173861,"cmd":"show","args":["ACD.EXE+28FBF","--asm"],"ok":true}
+{"t":1797173861,"cmd":"show","args":["ACD.EXE+1F4AC","--asm"],"ok":true}
+{"t":1797173866,"cmd":"show","args":["ACD.EXE+0481E","--asm"],"ok":true,"sourced":3}
+{"t":1797173868,"cmd":"show","args":["ACD.EXE+0481E","--asm"],"ok":true,"sourced":3}
+{"t":1797173868,"cmd":"show","args":["ACD.EXE+16EC5","--asm"],"ok":true}
