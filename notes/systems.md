@@ -38,6 +38,17 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   S 1Fh +2579C (the status); U 16h `key_u`; M 32h `automap_key`, Shift M `world_map_key`; F1 3Bh `character_sheet`; F8 42h
   `player_state` ^= 2000h (the compass); L 26h `logbook_key`; R 13h `rest_key`. F2 and F3 are read after them
   (`function_keys`). `key_pressed` (+259D8) is true once per press: key_down down and `keys_seen` clear.
+- **The command keys' others** (2026-12-13, ranked item 18): F3 (`+0499B`) steps `options` bits 1 and 2 (the hit's
+  shake: 0, 1, 2, then 0) and names the new mode from DS:8816 ("Normal roll.", "Severe roll.", "Cross hatch.") in the
+  status line for 10 passes (session `rollmode`). Held keys, read from `key_down` each pass (a press within one pass
+  is missed): N (`+04A28`) toggles DS:8725, which only `+04A34` reads, to call `+15390`, an empty `ret far`: it
+  changes nothing the game does, and the port keeps no byte for it. Alt F5 (`+04B3A`, `+1EC67`): DS:0AB2 FFh, the
+  artifact's errand's 19 bytes from DS:0FDD cleared, DS:0FE4 FFh, and "Artifact Quest now possible." (DS:88F4) for
+  10 passes. B, Q and X (`+04B6A`) toggle DS:8812 (`map_overlay`, the port's, unmapped) each pass all three are down;
+  while it is set, each pass (`+04B5F`, before the toggle) `+04F72` draws the level's map into the buffer, row r from
+  offset 80h + r x 140h right to left (a word 0 left, negative 68h, else 64h), `moved_position`'s cell 0Dh and each
+  actor in use (`+0Fh` & 4000h clear) 61h, x from 4000h less its x (session `cheatkeys`, matching whole with the map
+  drawn from tick 38).
 - **The game menu's buttons** (DS:5C2C, `game_menu` +2542A): the port has them (`menus.rs`): the volumes (+25BA5,
   +25BBC, +25BE6, +25BFE), the detail (+25A73), LOAD +25A3E, SAVE +25A37; NEW GAME +25A47 and DROP TO DOS +259FB
   aren't ported. A handler answers in its carry whether the menu closes. `wait_for_click`'s poll (+16F91) is the

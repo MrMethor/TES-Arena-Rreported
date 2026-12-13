@@ -283,6 +283,10 @@ struct Arena {
     blessing: temple::Blessing,
     #[serde(default)]
     levels_gained: u8,
+    /// DS:8812: B, Q and X held toggle it (`+04B7F`); while set each pass draws the level's map over the buffer
+    /// (`+04F72`).
+    #[serde(default)]
+    map_overlay: u8,
     random: Random,
     clock: Clock,
     counts: Counts,
@@ -3601,8 +3605,14 @@ impl Arena {
         };
         // +04957: the compass, the presentation's.
         self.drawn.push(drawn::Drawn::Compass);
-        if commands.function_keys(tick) {
+        let (where_, mode) = commands.function_keys(tick, &mut self.shake.options);
+        if where_ {
             self.position_told();
+        }
+        if let Some(mode) = mode {
+            // +049B6: the mode's name (+16EDF: the n-th text from DS:8816) in the status line for 10 passes.
+            let at = crate::texts::nth_place(0x3BA00 + 0x8816, usize::from(mode)) - 0x3BA00;
+            self.status = Status::shown(at as u16, 0x0A);
         }
         // What the view's pick is acted on (ACD.EXE+1F4AC).
         let pick = self.view.pick;
@@ -3736,6 +3746,7 @@ impl Arena {
         .held_keys(tick);
         self.citizens_again();
         self.arrival_told(tick);
+        self.cheat_keys(tick);
         // +04B84 (+00390): indoors, the view's light levels 14, 13, 14; outdoors by the time of day; +04C7E
         // (+22D68): the sky's colours' file.
         self.light_by_hour();
@@ -4122,6 +4133,49 @@ impl Formatted {
 impl Arena {
     /// `+04964`, F2: "Your position is %d, %d." (DS:8703) with `player_cell`'s x (its low byte halved) and y, formatted
     /// into DS:7979, in the status line for 0Fh passes.
+    /// `+04B3A` to `+04B84`: Alt F5 held (`+1EC67`: DS:0AB2 FFh, the artifact's errand's 19 bytes from DS:0FDD
+    /// cleared, DS:0FE4 FFh: no errand, the next rumor may begin one) and "Artifact Quest now possible." (DS:88F4) in
+    /// the status line for 10 passes; with DS:8812 set the level's map drawn over the buffer (`+04F72`); B, Q and X
+    /// held toggle DS:8812.
+    fn cheat_keys(&mut self, tick: &Tick) {
+        let (alt_f5, b_q_x) = Commands {
+            keys: &mut self.keys,
+            movement: &mut self.movement,
+            mouse: &mut self.mouse,
+            weapon: &mut self.weapon,
+            player: &mut self.player,
+            flags: &mut self.flags,
+        }
+        .cheat_keys(tick);
+        if alt_f5 {
+            self.saved.set_engine_byte(0x0AB2, 0xFF);
+            for at in 0x0FDD..0x0FDD + 0x13 {
+                self.saved.set_engine_byte(at, 0);
+            }
+            self.saved.set_engine_byte(0x0FE4, 0xFF);
+            self.status = Status::shown(0x88F4, 0x0A);
+        }
+        if self.map_overlay != 0 {
+            // +04F72: the map's 128 rows at x 80h down to 1 (a word 0 left, 8000h and up 68h, else 64h), the
+            // moved position's cell in 0Dh, each actor in use (not +0Fh & 4000h) 61h: x from 4000h less its x.
+            let actors = self
+                .actors
+                .iter()
+                .take(0x17)
+                .filter(|a| a.flags & 0x4000 == 0)
+                .map(|a| (a.x, a.y))
+                .collect();
+            self.drawn.push(drawn::Drawn::MapOverlay {
+                map: self.map.clone().unwrap_or_default(),
+                player: (self.moved.x, self.moved.y),
+                actors,
+            });
+        }
+        if b_q_x {
+            self.map_overlay ^= 0xFF;
+        }
+    }
+
     fn position_told(&mut self) {
         let (x, y) = ((self.player.cell as u8) >> 1, self.player.cell >> 8);
         let format = crate::choice::text(0x3BA00 + 0x8703);
@@ -5209,7 +5263,8 @@ impl Screen {
             // view, after it, in its place about the compass.
             let boxed = message_box(level_drawn);
             let in_view = |i: usize, d: &drawn::Drawn| {
-                boxed.as_ref().is_some_and(|r| r.contains(&i)) || matches!(d, drawn::Drawn::Compass)
+                boxed.as_ref().is_some_and(|r| r.contains(&i))
+                    || matches!(d, drawn::Drawn::Compass | drawn::Drawn::MapOverlay { .. })
             };
             let (view_records, records): (Vec<_>, Vec<_>) =
                 level_drawn.iter().enumerate().partition(|&(i, d)| in_view(i, d));
@@ -5943,6 +5998,10 @@ impl Screen {
             let n = frame.pixels.len().min(self.buffer.len());
             frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
         }
+        // +04B66: B, Q and X's map over the buffer, after the compass and the arrival's box.
+        for d in scene.drawn.iter().filter(|d| matches!(d, drawn::Drawn::MapOverlay { .. })) {
+            self.drawn(d, frame);
+        }
         self.effect_drawn(scene);
         // +04C83: the interface drawn again in the pass's command keys, to the buffer and the screen (a screen closed
         // over it, a spell's effect: `interface_state` & 80h); before it the sky's colours (`+22C81`, `+22D68`).
@@ -6529,6 +6588,29 @@ impl Screen {
             Drawn::Marked { file, index, x, y } => interface::centred(&mut self.buffer, file, *index, (*x, *y)),
             Drawn::Remapped { x, y, size, from, to } => {
                 interface::remapped(&mut self.buffer, (*x, *y), *size, *from, *to)
+            }
+            Drawn::MapOverlay { map, player, actors } => {
+                // +04F72: the buffer's 64 KB segment, row r from offset 80h + r x 140h, its words right to left.
+                let mut put = |at: u16, colour: u8| {
+                    if let Some(p) = self.buffer.get_mut(usize::from(at)) {
+                        *p = colour;
+                    }
+                };
+                for (r, row) in map.chunks(0x80).take(0x80).enumerate() {
+                    for (c, &word) in row.iter().enumerate() {
+                        if word != 0 {
+                            let at = (0x80 + r * 0x140 - c) as u16;
+                            put(at, if (word as i16) < 0 { 0x68 } else { 0x64 });
+                        }
+                    }
+                }
+                let dot = |(x, y): (u16, u16)| {
+                    ((y >> 7).wrapping_mul(0x140)).wrapping_add(0x4000u16.wrapping_sub(x) >> 7).wrapping_add(1)
+                };
+                put(dot(*player), 0x0D);
+                for &a in actors {
+                    put(dot(a), 0x61);
+                }
             }
             Drawn::PlaceName { text, x, y } => {
                 let font = self

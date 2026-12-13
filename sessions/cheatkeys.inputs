@@ -1,0 +1,13 @@
+# From journey's end (tick 21: the town Falcrenth): Alt and F5 held (+04B3A, +1EC67: DS:0AB2 FFh, DS:0FDD's 19 bytes
+# cleared, DS:0FE4 FFh; DS:88F4 in the status line), let go; then B, Q and X held together (+04B6A: DS:8812 toggled
+# each pass they are down), let go, and the passes after with the map over the buffer (+04F72). Ranked item 18.
+678000:{keydown lalt}
+678100:{keydown f5}
+678400:{keyup f5}
+678500:{keyup lalt}
+684000:{keydown b}
+684000:{keydown q}
+684000:{keydown x}
+684250:{keyup x}
+684250:{keyup q}
+684250:{keyup b}

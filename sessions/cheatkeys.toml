@@ -1,0 +1,16 @@
+description = """From journey's end (the town Falcrenth), Alt F5 held (+1EC67: the artifact's errand cleared, "Artifact Quest now possible."), then B, Q and X held (+04B7F) and the level's map drawn over the view each pass (+04F72; ranked item 18)"""
+inputs = "cheatkeys.inputs"
+seconds = 690.0
+
+[from]
+session = "journey"
+tick = 21
+cycle = 5405478907
+
+[trace]
+hash = "18253dc66fb28548ab9e6989c3a3a76415f3cbda36fd52f9b3131fc57c2251ba"
+run = "10a93fcce654e16d24b3a340549ba45da392f1eda92444d5dc9c697c8379eeef"
+ticks = 63
+clockwork = "0.1.0"
+memory = "9ebdebec84852a5306766eba51ee90742649ed74960de69d0b3cc9dcc46085f5"
+identity = "3f348976e72a242c04b7ba8edd857bd5d0be7d2e99b25966cfd1bb750cdf8ea2"

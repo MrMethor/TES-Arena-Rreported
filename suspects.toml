@@ -171,6 +171,10 @@ session = "cell"
 run = "9148a57a6185b751b252d6c9c682734af2cf8332de7976d202ffa1f3ec0c3d33"
 
 [[ran]]
+session = "cheatkeys"
+run = "10a93fcce654e16d24b3a340549ba45da392f1eda92444d5dc9c697c8379eeef"
+
+[[ran]]
 session = "collapse"
 run = "9ed041202d3fd5297e482968257e5741f9f6b6de9af5bf653ba1e1bb5acc010f"
 
@@ -1153,6 +1157,10 @@ run = "7247e25cca28b0042d239479ab1430d75271a52430fd21e29c8d62b70cb1d9e9"
 [[ran]]
 session = "riddlenolocks"
 run = "a84b98d62f9e6322d81cd44f16dcda6fba5e84df645d5cf1fe194dd9480b3ef1"
+
+[[ran]]
+session = "rollmode"
+run = "96a573b81b1e2fb5bf7d08738d1df747c48b18201d13103ea3e076ba029542f2"
 
 [[ran]]
 session = "room"
@@ -4179,6 +4187,7 @@ sessions = [
     "roomjob",
     "journeysick",
     "journeysickno",
+    "cheatkeys",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -15114,6 +15123,8 @@ sessions = [
     "ninthchest",
     "ninthflat",
     "journeysick",
+    "rollmode",
+    "cheatkeys",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -15518,6 +15529,8 @@ sessions = [
     "ninthflat",
     "journeysick",
     "journeysickno",
+    "rollmode",
+    "cheatkeys",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17577,6 +17590,8 @@ sessions = [
     "ninthflat",
     "journeysick",
     "journeysickno",
+    "rollmode",
+    "cheatkeys",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -18091,6 +18106,8 @@ sessions = [
     "ninthchest",
     "ninthflat",
     "journeysick",
+    "rollmode",
+    "cheatkeys",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"

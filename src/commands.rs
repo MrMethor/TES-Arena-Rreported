@@ -134,28 +134,34 @@ impl Commands<'_> {
     }
 
     /// `command_keys` after `hotkeys` (ACD.EXE+0495A): F2 and F3. True when F2 was pressed: the player's cell in the
-    /// status line (`Arena::position_told`).
-    pub fn function_keys(&mut self, tick: &Tick) -> bool {
+    /// status line (`Arena::position_told`). F3 (`+0499B`) the next of the hit's modes in `options` bits 1 and 2 (0,
+    /// 1, 2, then 0 again), its name (DS:8816's: "Normal roll.", "Severe roll.", "Cross hatch.") the returned mode's
+    /// status line for 10 passes.
+    pub fn function_keys(&mut self, tick: &Tick, options: &mut u8) -> (bool, Option<u8>) {
         let where_ = self.key_pressed(tick, actions::WHERE);
+        let mut mode = None;
         if self.key_pressed(tick, actions::F3) {
-            unported("F3: DS:05E4's bits 1 and 2, and a message (ACD.EXE+0499B)");
+            let next = (*options >> 1).wrapping_add(1);
+            let next = if next < 3 { next } else { 0 };
+            *options = (*options & 0xF9) | (next << 1);
+            mode = Some(next);
         }
-        where_
+        (where_, mode)
     }
 
-    /// `command_keys` after the view's pick (ACD.EXE+04A28): keys it reads without `key_pressed`, held.
-    pub fn held_keys(&mut self, tick: &Tick) {
+    /// `command_keys` after the view's pick (ACD.EXE+04A28): N held toggles DS:8725 each pass, which only `+04A34`
+    /// reads, to call `+15390`, an empty function (`ret far`): it changes nothing the game does, and the port keeps
+    /// no byte for it.
+    pub fn held_keys(&mut self, _tick: &Tick) {}
+
+    /// `command_keys` after the arrival's text (ACD.EXE+04B3A): Alt and F5 held (`+04B48`), and B, Q and X held
+    /// (`+04B7F`: DS:8812 toggled, each pass they are). Their keys as read, `(alt_f5, b_q_x)`.
+    pub fn cheat_keys(&mut self, tick: &Tick) -> (bool, bool) {
         let down = |key: usize, site: &str| tick.inputs.at_site(site).u8_at("key_down", key) != 0;
-        if down(0x31, "ACD.EXE+04A28") {
-            unported("N held: DS:8725 (ACD.EXE+04A2F)");
-        }
-        if down(0x38, "ACD.EXE+04B3A") && down(0x3F, "ACD.EXE+04B41") {
-            unported("Alt F5 (ACD.EXE+04B48)");
-        }
-        if down(0x30, "ACD.EXE+04B6A") && down(0x10, "ACD.EXE+04B71") && down(0x2D, "ACD.EXE+04B78")
-        {
-            unported("B Q X held: DS:8812 (ACD.EXE+04B7F)");
-        }
+        let alt_f5 = down(0x38, "ACD.EXE+04B3A") && down(0x3F, "ACD.EXE+04B41");
+        let b_q_x =
+            down(0x30, "ACD.EXE+04B6A") && down(0x10, "ACD.EXE+04B71") && down(0x2D, "ACD.EXE+04B78");
+        (alt_f5, b_q_x)
     }
 
     /// `command_keys`' end (ACD.EXE+04CE7): `game_speed` times a spin while `timer_count` is at `pass_start_count`

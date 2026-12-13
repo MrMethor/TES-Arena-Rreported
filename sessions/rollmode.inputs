@@ -1,0 +1,11 @@
+# From journey's end (tick 21: the town Falcrenth), F3 three times (+0499B): options' bits 1 and 2 from 0 to 1
+# ("Severe roll."), 2 ("Cross hatch.") and 0 again ("Normal roll."), each in the status line for 10 passes.
+# Ranked item 18.
+678000:{keydown f3}
+678300:{keyup f3}
+681000:{keydown f3}
+681300:{keyup f3}
+684000:{keydown f3}
+684300:{keyup f3}
+687000:{keydown f3}
+687300:{keyup f3}

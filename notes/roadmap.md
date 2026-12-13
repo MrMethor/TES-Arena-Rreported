@@ -192,7 +192,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     +09546's rows (+0C166), moved with their lights (+0C2AA, +0C2BF); a wall's top from above (+0CBEC); the floor half
     filled (+0D4BC); key 0's picture (+04D46); the music volume told to the driver (+10DB8); a town's song after a
     cinematic (+264EF).
-18. The command keys (phase 12): F3 (+0499B), N held (+04A2F), Alt F5 (+04B48), B, Q and X held (+04B7F).
+18. The command keys (phase 12): F3 (+0499B), N held (+04A2F), Alt F5 (+04B48), B, Q and X held (+04B7F). Done
+    2026-12-13 (notes/systems.md, "The command keys' others"): sessions `rollmode` and `cheatkeys` matching whole; N
+    held changes nothing the game does. Item 18 closed.
 
 **Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the
 command line's game number, a creature's body clicked, the guild closed with enemies about...), taken as a session or

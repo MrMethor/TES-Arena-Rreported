@@ -212,6 +212,8 @@ pub enum Drawn {
     Marked { file: String, index: u8, x: u16, y: u16 },
     /// A rectangle of the buffer through a table (`+09D84`) that makes colour `from` colour `to`, the rest kept.
     Remapped { x: u16, y: u16, size: (u16, u16), from: u8, to: u8 },
+    /// B, Q and X's map over the buffer (`+04F72`): the level's map, the moved position and the actors in use.
+    MapOverlay { map: Vec<u16>, player: (u16, u16), actors: Vec<(u16, u16)> },
     /// A place's name over it (`+27595`): in DS:102C's font, at x less half its width (`+066F2`; 2 where that is
     /// negative, 13Eh less the width rounded down to even where it would reach 140h), in CEh a column right, then in
     /// DFh.

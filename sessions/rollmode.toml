@@ -1,0 +1,16 @@
+description = "From journey's end (the town Falcrenth), F3 three times: the hit's mode through Severe roll, Cross hatch and Normal roll, each named in the status line (+0499B; ranked item 18)"
+inputs = "rollmode.inputs"
+seconds = 692.0
+
+[from]
+session = "journey"
+tick = 21
+cycle = 5405478907
+
+[trace]
+hash = "a207437ae37aa724a614cec39ac2788e059a95d1be80761f62f761a15e2ee0af"
+run = "96a573b81b1e2fb5bf7d08738d1df747c48b18201d13103ea3e076ba029542f2"
+ticks = 75
+clockwork = "0.1.0"
+memory = "83d1c920c7e1e0c84962cd2e9fa19b4266289b275d316b952320e24a8456a1c0"
+identity = "684f79cbd392844b2190a6bba20d5d61b6e7c3de0ff235b1eace38b1cd220962"
