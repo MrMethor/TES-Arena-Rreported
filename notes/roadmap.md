@@ -172,7 +172,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     `roomrestask` Y, `roomrestno` N, `roomrestclock` past the time), the enemy's checks in a room's rests (`+1612B`,
     `+15D64`: quirk `room_rest_woken_unsaved`, unshown), the day's check of the taverns' jobs (`+1B338`: `roomjob`
     resting, `jobexpired` awake; quirk `day_job_message_last_record`, shown), each matching whole; on the way the
-    clip's bottom while `rest` runs (`+15B8E`). Left: a job going to a dungeon (+1AAEC), a room on its holiday (+1D6BE).
+    clip's bottom while `rest` runs (`+15B8E`). Then a tavern's job going to a dungeon (`+1AAEC`: the palace's offer's
+    code shared, `tavernjobdungeon`, a record only a save could make) and a room on the taverns' holiday (`+1D6BE`,
+    `+1D756`: `roomholiday`, free for 24 hours), each matching whole. Item 14 closed.
 15. The wilderness's treasure (phase 7): a pile taken there (+24C2E), a wild dungeon's level treasure (DS:4D2C's sixth
     entry), a treasure in a quest's dungeon clicked (+23873).
 16. A level gained during a rest of several minutes (phase 6, `advance_minutes`), the main quest's question before a

@@ -114,6 +114,14 @@ const DONE_TEXTS: u32 = 0x3BA00 + 0x6D99;
 const PORTRAITS: usize = 0x0FD4;
 /// A palace's door, as `+1A8D9` takes it.
 const PALACE_DOOR: u16 = 0xAAAA;
+/// Where a job goes that is a dungeon's (`+1B4A6`: its flags' bits 12 to 15).
+const TO_DUNGEON: u16 = 7;
+/// DS:6D27: a job's dungeon's names, by its +32h ("%at of %dnl", "%dnl's %at", "%mn's Lair").
+const DUNGEON_NAMES: u32 = 0x3BA00 + 0x6D27;
+/// An offer's acceptance's texts (`+1ABBC`): 56Dh, a dungeon's 56Ch, with the flags' 100h 56Fh.
+const ACCEPTED: u16 = 0x56D;
+const ACCEPTED_DUNGEON: u16 = 0x56C;
+const ACCEPTED_FLAGGED: u16 = 0x56F;
 
 /// An entry of DS:6CA2's queue (`+1B66C`: 4 bytes each, DS:0AB0 its count): a template's key byte (an offer's, or a
 /// job done's negated) and its record (a tavern's or a palace's, by its place among the four).
@@ -278,6 +286,89 @@ impl Arena {
         let more = (u16::from(self.player.record.level) + 1).wrapping_mul(times).max(0xC8);
         self.player.record.experience = self.player.record.experience.wrapping_add(u32::from(more));
         self.player.flags |= 0x100;
+        key
+    }
+
+    /// Job `job`'s record, a palace's or a tavern's.
+    fn job_record_mut(&mut self, palace: bool, job: usize) -> &mut [u8] {
+        if palace {
+            &mut self.jobs.palace[job * PALACE_JOB..(job + 1) * PALACE_JOB]
+        } else {
+            &mut self.jobs.tavern[job * TAVERN_JOB..(job + 1) * TAVERN_JOB]
+        }
+    }
+
+    /// `+1AAA2` to `+1AB52`, a tavern's and a palace's offer alike (`+1A9F9`, SI DS:0F72's record), after the keeper's
+    /// word or the ruler's question: without the flags' 100h, DS:8A52 and 8A54 the place +24h names (its province's
+    /// record, the place & 1Fh), the location's province's record read again (`+1AADD`); where it goes (`+1B4A6`, DS:1254)
+    /// a dungeon's (7, `+1AAEC`): its name (DS:6D27's by +32h, a word the record's own memory holds there, a tavern's the
+    /// next record's, into DS:6D49 with its codes filled), a dungeon of the province's named (`+27B7A` with 1): DS:8A52
+    /// and 8A54 its place, DS:126C its number; the journey there (DS:193E, 1940 its place, DS:193D as it was), doubled
+    /// but for a kind 6, the level and 1 more, its last minute (+0Ch). Where it goes and the dungeon's number (0 when
+    /// not a dungeon's).
+    pub(crate) fn job_offer_set_up(&mut self, tick: &Tick, palace: bool, job: usize) -> (u16, u16) {
+        let codes = self.job_codes(palace, job);
+        let memory = codes.job.clone().unwrap_or_default();
+        let word = |at: usize| u16::from_le_bytes([memory.get(at).copied().unwrap_or(0), memory.get(at + 1).copied().unwrap_or(0)]);
+        let flags = word(4);
+        if flags & 0x100 == 0 {
+            // +1AAAD: DS:8A52 and 8A54 the place +24h names (its province's record, the place & 1Fh).
+            let place = memory.get(0x24).copied().unwrap_or(0);
+            self.codes_kept.seeds = crate::location::place_of(self.games.slot, place >> 5, place & 0x1F);
+            // +1AADD: the location's province's record read again.
+            self.province_loaded = self.location.province;
+        }
+        let to = flags >> 12;
+        if to != TO_DUNGEON {
+            return (to, 0);
+        }
+        // +1AAEC: the dungeon's name (DS:6D27's by +32h into DS:6D49, its codes filled), a dungeon of the province's
+        // named (`+27B7A` with 1): DS:8A52 and 8A54 its place, DS:126C its number.
+        let pattern = crate::choice::text(crate::texts::nth_place(DUNGEON_NAMES, usize::from(word(0x32))));
+        let name = self.codes_filled(tick, &pattern, &codes);
+        let province = self.location.province;
+        let (number, x, y, buffer) = self.dungeon_named(province, &name);
+        self.codes_kept.dungeon_name = buffer.clone();
+        self.codes_kept.seeds = (x, y);
+        let (days, _, _) = self.journey_to(x, y, self.destination_province);
+        // +1AB35: the kind `+27B7A` leaves SI on, the name's fifth and sixth bytes (quirk
+        // `job_offer_days_kind_from_name`).
+        let kind = if rrc_runtime::keeps("job_offer_days_kind_from_name") {
+            let at = |i: usize| buffer.get(i).copied().unwrap_or(0);
+            (u16::from_le_bytes([at(4), at(5)]) & 0xE00) >> 9
+        } else {
+            (flags & 0xE00) >> 9
+        };
+        let days = if kind == 6 { days } else { days.wrapping_add(days) };
+        let days = days.wrapping_add(u16::from(self.player.record.level) + 1);
+        let r = self.job_record_mut(palace, job);
+        let end = (u32::from(days) * 0x5A0).wrapping_add(u32::from_le_bytes([r[8], r[9], r[10], r[11]]));
+        r[0x0C..0x10].copy_from_slice(&end.to_le_bytes());
+        (to, number)
+    }
+
+    /// `+1AB8D` to `+1ABF1`, an offer taken, a tavern's and a palace's alike: an escort's (kind 3) companion joins
+    /// (`+15169`); a dungeon's job (`to` 7) its dungeon marked on the province's map (`+27B7A` with 4): DS:8A52 and 8A54
+    /// its place, +14h its number. The acceptance's key: 56Dh, a dungeon's 56Ch, with the flags' 100h 56Fh.
+    pub(crate) fn job_offer_taken(&mut self, palace: bool, job: usize, to: u16, dungeon: u16) -> u16 {
+        let flags = {
+            let r = self.job_record_mut(palace, job);
+            u16::from_le_bytes([r[4], r[5]])
+        };
+        if (flags & 0xE00) >> 9 == 3 {
+            self.escort_joins(palace, job);
+        }
+        let mut key = ACCEPTED;
+        if to == TO_DUNGEON {
+            let (x, y) = self.dungeon_marked(self.location.province, dungeon);
+            self.codes_kept.seeds = (x, y);
+            let number = u32::from(dungeon);
+            self.job_record_mut(palace, job)[0x14..0x18].copy_from_slice(&number.to_le_bytes());
+            key = ACCEPTED_DUNGEON;
+        }
+        if flags & 0x100 != 0 {
+            key = ACCEPTED_FLAGGED;
+        }
         key
     }
 

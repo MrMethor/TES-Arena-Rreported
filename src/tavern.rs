@@ -27,12 +27,11 @@ const YES_NO_OPTIONS: u16 = 0x6E92;
 const CLIP: [u16; 4] = [0, 0, 319, 0x92];
 /// The building's kind (DS:869B) a tavern is.
 pub const TAVERN: u8 = 4;
-/// The templates: the keeper's word before an offer (56h), the offer (57h + the kind), its refusal (5Bh), its
-/// acceptance (56Fh with the flag 100h), the logbook's entry (27h + the kind, + 4D6h with 100h).
+/// The templates: the keeper's word before an offer (56h), the offer (57h + the kind), its refusal (5Bh), the
+/// logbook's entry (27h + the kind, + 4D6h with 100h); the acceptance's is `job_offer_taken`'s.
 const BEFORE_OFFER: u16 = 0x56;
 const OFFER: u16 = 0x57;
 const REFUSED: u16 = 0x5B;
-const ACCEPTED: u16 = 0x56F;
 const LOGGED: u16 = 0x27;
 
 /// The rooms' list (`+17074` kind 0Ah: DS:505B's spec, DS:2892's five names), their prices (DS:28C3, a word each:
@@ -146,6 +145,11 @@ pub struct Tavern {
     /// The job offered (DS:0F72), and the `+1A9F9`s still to run after it (2 in all).
     pub offered: usize,
     pub runs_left: u8,
+    /// Where the job offered goes (DS:1254) and its dungeon's number (DS:126C), while its offer waits.
+    #[serde(default)]
+    pub to: u16,
+    #[serde(default)]
+    pub dungeon: u16,
     /// DS:13CC, DS:13CA and DS:13CB: the keeper's level and margins.
     pub level: u8,
     pub margins: [u8; 2],
@@ -336,10 +340,15 @@ impl Arena {
                 continue;
             }
             self.job_text_boxed(tick, BEFORE_OFFER);
-            let r = &self.jobs.tavern[job * TAVERN_JOB..(job + 1) * TAVERN_JOB];
-            if (u16::from_le_bytes([r[4], r[5]]) >> 12) == 7 {
-                unported("a job going to a place's dungeon (ACD.EXE+1AAEC)");
+            // +1AAA2 to +1AB52 (`job_offer_set_up`, as a palace's): a tavern's job is made with the flags' 100h and
+            // going to a tavern, a store, a temple or a guild (`+1B6A4`, `+1B728`), so its other paths take a record
+            // a save left otherwise.
+            let (to, dungeon) = self.job_offer_set_up(tick, false, job);
+            if let Some(t) = &mut self.tavern {
+                t.to = to;
+                t.dungeon = dungeon;
             }
+            let r = &self.jobs.tavern[job * TAVERN_JOB..(job + 1) * TAVERN_JOB];
             let kind = (u16::from_le_bytes([r[4], r[5]]) & 0xE00) >> 9;
             // +1AB56: DS:137A the offer's key; +1B691: moved_position the place's (its record's +26h and +28h << 7)
             // while the text runs, then back.
@@ -382,9 +391,10 @@ impl Arena {
         self.boxed_message(tick, text, look);
     }
 
-    /// An offer answered: Yes (`+1AB8D`): the third kind's escort's place (`+15169`, not ported), the keeper's
-    /// word (56Fh, `+1BCAC`), the logbook's entry (27h + the kind + 4D6h, `+27E3A`), the job taken
-    /// (its state 1); else (`+1AC63`) its state 0 and the keeper's word (5Bh). Then the `+1A9F9`s left.
+    /// An offer answered: Yes (`+1AB8D`): `job_offer_taken` (an escort's companion joins, a dungeon's marked, the
+    /// acceptance's key), the keeper's word (`+1BCAC`), the logbook's entry (27h + the kind + 4D6h with 100h,
+    /// `+27E3A`), the job taken (its state 1); else (`+1AC63`) its state 0 and the keeper's word (5Bh). Then the
+    /// `+1A9F9`s left.
     fn job_offer_answered(&mut self, tick: &Tick, choice: crate::choice::Choice) -> bool {
         let Some(job) = self.tavern.as_ref().map(|t| t.offered) else { return false };
         // +1AB7F: moved_position back.
@@ -395,13 +405,9 @@ impl Arena {
         let flags = u16::from_le_bytes([self.jobs.tavern[at + 4], self.jobs.tavern[at + 5]]);
         if choice == Some(0) {
             let kind = (flags & 0xE00) >> 9;
-            if kind == 3 {
-                self.escort_joins(false, job);
-            }
-            let accepted = if flags & 0x100 != 0 { ACCEPTED } else { 0 };
-            if accepted == 0 {
-                unported("a job's acceptance without the flag 100h (ACD.EXE+1AC0F: DS:137A as it was)");
-            }
+            // +1AB8D to +1ABF1 (`job_offer_taken`, as a palace's).
+            let (to, dungeon) = self.tavern.as_ref().map_or((0, 0), |t| (t.to, t.dungeon));
+            let accepted = self.job_offer_taken(false, job, to, dungeon);
             self.job_text_boxed(tick, accepted);
             let logged = LOGGED + kind + if flags & 0x100 != 0 { 0x4D6 } else { 0 };
             self.set_template_key(logged);
@@ -772,10 +778,37 @@ impl Arena {
         if let Some(t) = &mut self.tavern {
             t.room = row;
         }
-        if self.tavern_holiday() {
-            unported("a tavern's room on its holiday (ACD.EXE+1D6BE: +163AB)");
+        // +1D6B7: on the tavern's holiday (DS:13C9 1), 100 at its factor (`+163AB` with 3); nothing, a day of 24
+        // hours for nothing (+1D6CF).
+        if self.tavern_holiday() && self.holiday_room_price(0x64) == 0 {
+            self.room.days = 1;
+            self.room.hours = 0x18;
+            return self.room_free(tick, 0);
         }
         self.days_asked(tick)
+    }
+
+    /// `+163AB` with 3 on the tavern's holiday: the price times the room's factor (DS:3353's entry, +3), / 4, at least
+    /// 1 where the factor isn't 0. Of the taverns' holidays (0, 2 and 9) the second's factor is 0, the others' 4.
+    fn holiday_room_price(&self, price: u32) -> u32 {
+        let Some(h) = crate::places::holiday(self.clock.minutes) else { return price };
+        let factor = u32::from(rrc_runtime::original::program().bytes(0x3BA00 + 0x3353 + 6 * u32::from(h) + 3, 1)[0]);
+        let v = price.wrapping_mul(factor) >> 2;
+        if v == 0 && factor != 0 { 1 } else { v }
+    }
+
+    /// `+1D756`: a room for nothing: "Today you can have the room of your choice free of charge for the next 24
+    /// hours." (DS:74FB) in a message box (+15C2E's look, `+1730C`), the price (0) paid, DS:12BE 1, the room's end
+    /// (the days times 1440 from now) and its file written (`+1D3D1`, twice: `+1D5D4` again); the menu again. True
+    /// while it runs.
+    fn room_free(&mut self, tick: &Tick, price: u32) -> bool {
+        self.boxed_message(tick, Arena::ds_text(0x74FB), MESSAGE_LOOK);
+        self.player.gold = self.player.gold.wrapping_sub(price);
+        self.room.end = u32::from(self.room.days) * 0x5A0 + self.clock.minutes;
+        self.room.rented = true;
+        self.room_file_written();
+        self.room_file_written();
+        self.tavern_menu_again(tick)
     }
 
     /// Buy drinks (`+1D4C3`): the bar kept and the gold shown (`+178CC`, `+16D9C`), DS:102C's font made current (the
@@ -1025,6 +1058,14 @@ impl Arena {
         let row = self.tavern.as_ref().map_or(0, |t| t.room);
         let low = rrc_runtime::original::program().bytes(ROOM_PRICES + 2 * u32::from(row), 1)[0];
         let price = u32::from(u16::from(low) * u16::from(days));
+        self.room.days = days;
+        self.room.hours = u16::from(days) * 0x18;
+        // +1D744: on the tavern's holiday the price at its factor (`+163AB` with 3); nothing, the room for nothing
+        // (+1D756; its factor 0 took the free day before the days were asked).
+        let price = if self.tavern_holiday() { self.holiday_room_price(price) } else { price };
+        if price == 0 && self.tavern_holiday() {
+            return self.room_free(tick, price);
+        }
         if price > 0xFDE8 {
             unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
         }
@@ -1032,8 +1073,6 @@ impl Arena {
             t.wait = Wait::RoomOffer;
             t.price = price;
         }
-        self.room.days = days;
-        self.room.hours = u16::from(days) * 0x18;
         // +1DA8E: the haggle with DH 3 (TAVERN.DAT) by the tavern's margins (DS:13CA), its names.
         let margin = self.tavern.as_ref().map_or(0x44, |t| t.margins[0]);
         let (keeper, room) = self.room_haggle_names();

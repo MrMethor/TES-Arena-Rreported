@@ -1,0 +1,16 @@
+# From tavern's end (tick 70: inside the village's tavern), the clock by an edit the next year's day 45 at the same
+# hour (583982): the taverns' second holiday, whose room's factor is 0 (DS:3353's third entry, +3). The keeper
+# clicked, his word answered, the escort's job refused (N) and its word answered; G, the first room (Enter): +1D6BE's
+# +163AB with 3 gives nothing, a day of 24 hours for nothing ("Today you can have the room of your choice free of
+# charge for the next 24 hours.", DS:74FB, +1D756), the room rented and its file written; the box answered, then E.
+# Ranked item 14.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:n
+666000:{click 320 90}
+669000:g
+672000:{keydown enter}
+672300:{keyup enter}
+675000:{click 320 90}
+678000:e

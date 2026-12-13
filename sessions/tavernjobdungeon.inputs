@@ -1,0 +1,10 @@
+# From tavern's end (tick 70: inside the village's tavern), as roomjob: the keeper clicked, his word answered, the
+# escort's job, edited to go to a dungeon (its flags 7780h, the word at its +32h, the next record's, 2), offered: the
+# dungeon's name ("%mn's Lair", DS:6D27's third, into DS:6D49) and a dungeon of the province's named (+27B7A with 1),
+# its last minute by the journey there (+1AAEC); taken (Y): the dungeon marked on the map (+27B7A with 4), the
+# acceptance (56Fh), the logbook's entry; its box answered. Ranked item 14.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:y
+666000:{click 320 90}

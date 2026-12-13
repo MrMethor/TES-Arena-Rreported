@@ -1284,9 +1284,16 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `+1214B` a second time with AH cleared and AL and EBX as the first call left them: province 0 (the file's close
   left AL 0) on the first seed's high word over namechnk.dat's DOS handle (2), so the haggle's keeper isn't the
   tavern's (DS:7311's, the first call's). An error that changes nothing the game does, only that name in the texts.
+- On the taverns' holiday (DS:13C9 1: holidays 0, 2 and 9 of DS:3353's entries, byte 0 4), a room chosen
+  (`+1D6BE`): 100 at the holiday's room factor (`+163AB` with 3, the entry's +3: the price times it / 4, at least 1
+  where it isn't 0); nothing (the second holiday, day 45, factor 0), a day of 24 hours for nothing (`+1D756`: "Today
+  you can have the room of your choice free of charge for the next 24 hours.", DS:74FB, in +15C2E's look; DS:12BE 1,
+  the end a day from now, the file written twice). Else the days as on any day, their price at the factor (`+1D744`:
+  4, unchanged; nothing would take the free day too). Session `roomholiday` (the clock the next year's day 45 by an
+  edit, the job refused, G, the first room) matches whole.
 - The rest there (`rest.rs`): `+1D324` reads the room's file (none, or past its end or within an hour of it: no
   hours); until healed (`+15CBF`) all the hours left, for hours (`+16097`) the asked ones within the room's time
-  (`+1DAE8`; more, its question: not ported); each 60 minutes (`+0142D`), an hour's recovery, the room's hour less and
+  (`+1DAE8`; more, its question, "Rest"); each 60 minutes (`+0142D`), an hour's recovery, the room's hour less and
   the hours passed more (DS:1016), an enemy ending it; until healed, healed ends it and the file is written. Then
   the vision if due, else the fade and the buffer cleared, the player put on a bed (`+23A2C`: a TARG cell drawn,
   the global random state), the place's palette; `peaceful` 1; three passes (`+15D7E`, `+15EBD`), then the hours
@@ -2335,7 +2342,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `+1BCB4` with AX 1 (a Y or N of DS:6E8F). Refused (`+1AC63`): its state 0, 0Fh. Taken (`+1AB8D`): a kind 3's escort
   (not ported for a palace); for a dungeon `+27B7A` with 4 and its number (flags | 2, written back), DS:8A52, 8A54
   its place, +14h its number, 56Ch (else 56Dh; with 100h 56Fh) by `+1BCAC`; the logbook's entry 27h + the kind
-  (`moved_position` the place's again); its state 1. Codes ported for it: `%mn` (the monster's name, `+12147`: the
+  (`moved_position` the place's again); its state 1. A tavern's offer runs the same code after the keeper's word
+  (56h): `jobs.rs`'s `job_offer_set_up` and `job_offer_taken` serve both. A tavern's job is made with the flags' 100h
+  and going to a tavern, a store, a temple or the guild (`+1B6A4`, `+1B728`), so its other paths take a record a save
+  left otherwise; its +32h is the next record's +9h, and DS:6D27's first two names read +31h, the next record's +8h,
+  as an artifact's index: with `tavernjobdungeon`'s record (a time's D0h) the original runs into text and faults, an
+  error of a state the game never makes, which changes nothing it does. Session `tavernjobdungeon` (the escort's job
+  edited to go to a dungeon, its +32h 2, "%mn's Lair") matches whole: its last minute by the journey there, the
+  dungeon marked, +14h its number. Codes ported for it: `%mn` (the monster's name, `+12147`: the
   job's seed, a race of 9 + +30h, the pronouns' gender 2), `%mt` (3276:465D's +30h-th: Rat ... Lich), `%tq` (the
   ruler's title by +1Eh's seed, left as the random seed, and +25h's kind of place), `%qc` (+25h's place's name).
 - The question's box is drawn as a citizen's talk's: into the buffer, the pass stopping before the view's copy.

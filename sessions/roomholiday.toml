@@ -1,0 +1,48 @@
+description = "From tavern's end, the clock the taverns' second holiday by an edit: a room chosen is free for 24 hours (+1D6BE, +1D756; ranked item 14)"
+inputs = "roomholiday.inputs"
+seconds = 681.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "eca4afc5e45397623c654c568d029f89165a083d981e936878822d96b573c460"
+run = "54a36a5f8d3156398a5322fc0a993444bcf13efa5387d01e54591de8f3da043b"
+ticks = 38
+clockwork = "0.1.0"
+memory = "63ca873a1031512f46f7e51bd51cebce90b69e886b5c19fe90350aa5a53b8475"
+identity = "1cbe03eb4d7cd39759bea6a94bc64b418d0edf1e456220dd4bfb115d56e60253"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: the next year's day 45 (the taverns' second holiday) at the same hour (346382, day 240)"
+value = 583982

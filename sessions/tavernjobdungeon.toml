@@ -1,0 +1,60 @@
+description = "From tavern's end, the escort's job edited to go to a dungeon: its offer names a dungeon of the province's and its last minute by the journey there (+1AAEC), taken, the dungeon marked (ranked item 14)"
+inputs = "tavernjobdungeon.inputs"
+seconds = 669.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "38a3c3f02bc0ac4288b06450c8e0064d58c786ea0c3c6ca59b4697df4a3c98ce"
+run = "440e566f6e37fad203becc33fb93b97247972a659f9b4e27fcfd1b7dd5225026"
+ticks = 18
+clockwork = "0.1.0"
+memory = "9f8aa43a546bfd75ebcedbbf0ff8acee0d189a90c43920b36b549ce415effa9a"
+identity = "a5a7da9b2e0ca5f8ae3b6f6c49862a6f370f5090cddc432058ac1c70b36c977a"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "tavern_jobs[87]"
+note = "a scenario: the escort's job (the third record) going to a dungeon, its flags 7780h (3780h)"
+value = 119
+
+[[edit]]
+tick = 2
+at = "tavern_jobs[132]"
+note = """a scenario: the word at the third record's +32h (the fourth record's +9h, 0548h) 2: the dungeon's name DS:6D27's third, "%mn's Lair" (the first two read +31h, the next record's D0h, past the artifacts' eight)"""
+value = 2
+
+[[edit]]
+tick = 2
+at = "tavern_jobs[133]"
+note = "a scenario: the word at the third record's +32h, its high byte 0"
+value = 0

@@ -23,7 +23,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   question past them (`+1DB23`), the enemy's checks in a room's rests (quirk `room_rest_woken_unsaved`, unshown), the
   day's check of the taverns' jobs (`+1B338`, quirk `day_job_message_last_record`, shown by `jobexpired`); `rest` sets
   `clip_rect`'s bottom 92h while it runs, which the expiry's box in a room's rest centred on. Five sessions added (`roomrestask`, `roomrestno`,
-  `roomrestclock`, `roomjob`, `jobexpired`), each matching whole. Left of item 14: `+1AAEC`, `+1D6BE`.
+  `roomrestclock`, `roomjob`, `jobexpired`), each matching whole. Then item 14's rest: the offers' code shared by a
+  tavern and a palace (`jobs.rs`, `job_offer_set_up`, `job_offer_taken`; `tavernjobdungeon`) and the taverns' holiday
+  room (`roomholiday`, free for 24 hours); item 14 closed. Next: item 15.
 - **2026-12-12, item 13**: the census of `810910b` (379 sessions) kept the three known items. Item 13 closed
   (notes/systems.md, "The services' screens"): a worn item sold after its question (`+20FFC`), a bar text past three
   lines in pages with "...More", whose wait is the sync point `page_wait` (the port's `bar_pages`, waited at by the
