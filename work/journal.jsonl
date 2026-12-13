@@ -12722,6 +12722,34 @@
 {"t":1796869134,"cmd":"show","args":["ACD.EXE+06BE2","--asm"],"ok":true}
 {"t":1796869138,"cmd":"show","args":["ACD.EXE+13118","--asm"],"ok":true}
 {"t":1796870952,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 3cdd716 started 1796868625"}
+{"t":1796870969,"cmd":"record","args":["death"],"ok":true}
+{"t":1796870974,"cmd":"trace","args":["death"],"ok":true}
+{"t":1796870991,"cmd":"record","args":["death"],"ok":true}
+{"t":1796870991,"cmd":"trace","args":["death"],"ok":true}
+{"t":1796871006,"cmd":"session","args":["set","death","--seconds","630"],"ok":true}
+{"t":1796871021,"cmd":"record","args":["death"],"ok":true}
+{"t":1796871021,"cmd":"trace","args":["death"],"ok":true}
+{"t":1796871029,"cmd":"compare","args":["death","--transplant","1"],"ok":false}
+{"t":1796871037,"cmd":"compare","args":["death","--transplant","1"],"ok":false}
+{"t":1796871044,"cmd":"compare","args":["death","--transplant","1"],"ok":false}
+{"t":1796871064,"cmd":"show","args":["ACD.EXE+1EE48","--asm"],"ok":true}
+{"t":1796871077,"cmd":"show","args":["ACD.EXE+2FA0F","--asm"],"ok":true}
+{"t":1796871186,"cmd":"compare","args":["death","--transplant","1"],"ok":false,"session":"death","end":"tick 5: the screen"}
+{"t":1796871194,"cmd":"show","args":["ACD.EXE+05454","--asm"],"ok":true}
+{"t":1796871194,"cmd":"show","args":["ACD.EXE+48302"],"ok":true}
+{"t":1796871196,"cmd":"show","args":["ACD.EXE+05458","--asm"],"ok":true}
+{"t":1796871196,"cmd":"show","args":["ACD.EXE+46302"],"ok":true,"sourced":3}
+{"t":1796871207,"cmd":"watch","args":["death","pointer_drawn","--tick","5","--ticks","1"],"ok":true}
+{"t":1796871224,"cmd":"watch","args":["death","MEM+A8A20","--tick","5","--ticks","1","--lines","200"],"ok":true}
+{"t":1796871229,"cmd":"watch","args":["death","mouse_x","--tick","5","--ticks","1","--lines","200"],"ok":true}
+{"t":1796871244,"cmd":"watch","args":["death","ACD.EXE+4A980","--len","4","--tick","5","--ticks","1","--lines","40"],"ok":true}
+{"t":1796871244,"cmd":"peek","args":["death","--tick","5","ACD.EXE+4A97C","--len","24"],"ok":true}
+{"t":1796871245,"cmd":"peek","args":["death","--tick","2","ACD.EXE+4A97C","--len","24"],"ok":true}
+{"t":1796871248,"cmd":"peek","args":["death","--tick","2","screen_pointer","--len","24"],"ok":true}
+{"t":1796871248,"cmd":"peek","args":["death","--tick","5","screen_pointer","--len","24"],"ok":true}
+{"t":1796871253,"cmd":"watch","args":["death","screen_pointer","--len","24","--tick","5","--ticks","1","--lines","60"],"ok":true}
+{"t":1796871260,"cmd":"trace","args":["cell"],"ok":true}
+{"t":1796871260,"cmd":"frame","args":["cell","--tick","1","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/cell-1.png"],"ok":true}
 {"t":1796900400,"cmd":"show","args":["--asm","ACD.EXE+2B2EC"],"ok":true}
 {"t":1796900406,"cmd":"show","args":["--asm","ACD.EXE+195A9"],"ok":true}
 {"t":1796900407,"cmd":"show","args":["--asm","ACD.EXE+2B2D0"],"ok":true}
@@ -17162,3 +17190,4 @@
 {"t":1797072421,"cmd":"suspects","args":["buymore"],"ok":true}
 {"t":1797072566,"cmd":"standalone","ok":true}
 {"t":1797072609,"cmd":"compare","args":["buymore","--transplant","1"],"ok":true,"session":"buymore","end":"match"}
+{"t":1797168057,"cmd":"work","ok":true}
