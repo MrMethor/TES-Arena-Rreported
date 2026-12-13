@@ -3268,6 +3268,9 @@ impl Arena {
             (Stage::Game, Modal::Quest) => "choice_wait",
             (Stage::Game, Modal::Ruler) => "choice_wait",
             (Stage::Game, Modal::WorldMap) if self.world_map.as_ref().is_some_and(|w| w.dungeon_text) => "click",
+            (Stage::Game, Modal::WorldMap) if self.world_map.as_ref().is_some_and(|w| w.question != 0) => {
+                "choice_wait"
+            }
             (Stage::Game, Modal::WorldMap) => "region_wait",
             (Stage::Game, Modal::LevelUp) => "button_wait",
             (Stage::Game, Modal::GameMenu) => "click",

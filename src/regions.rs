@@ -309,7 +309,7 @@ impl Arena {
                 self.province_opened(tick);
                 return true;
             }
-            TRAVEL => self.travel(tick),
+            TRAVEL => return self.travel(tick),
             SEARCH => unported("the province's map's search (ACD.EXE+27314)"),
             _ => unported(&format!("a screen of regions' handler (ACD.EXE+{handler:05X})")),
         }

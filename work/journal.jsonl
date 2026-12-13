@@ -17651,3 +17651,33 @@
 {"t":1797172966,"cmd":"compare","args":["artifactmapchest","--transplant","1"],"ok":true,"session":"artifactmapchest","end":"match"}
 {"t":1797173017,"cmd":"suspects","args":["ninthchest"],"ok":true}
 {"t":1797173020,"cmd":"suspects","args":["ninthflat"],"ok":true}
+{"t":1797173071,"cmd":"show","args":["ACD.EXE+2773D","--asm"],"ok":true}
+{"t":1797173075,"cmd":"show","args":["ACD.EXE+27842","--asm"],"ok":true}
+{"t":1797173075,"cmd":"show","args":["ACD.EXE+1621B","--asm"],"ok":true}
+{"t":1797173076,"cmd":"show","args":["ACD.EXE+16229","--asm"],"ok":true}
+{"t":1797173079,"cmd":"show","args":["DS:6B1D"],"ok":true}
+{"t":1797173082,"cmd":"show","args":["DS:6B1D","--text"],"ok":false}
+{"t":1797173082,"cmd":"show","args":["DS:4B60","--text"],"ok":false}
+{"t":1797173086,"cmd":"peek","args":["worldmap","--tick","2","ACD.EXE+4251D","--len","96"],"ok":false}
+{"t":1797173086,"cmd":"peek","args":["worldmap","--tick","2","ACD.EXE+3F560","--len","16"],"ok":false}
+{"t":1797173088,"cmd":"peek","args":["journey","--tick","2","ACD.EXE+4251D","--len","96"],"ok":true}
+{"t":1797173155,"cmd":"show","args":["DS:05B1"],"ok":true}
+{"t":1797173237,"cmd":"peek","args":["exit","--tick","31","player_record.flags"],"ok":false}
+{"t":1797173240,"cmd":"peek","args":["exit","--tick","31","ACD.EXE+3BFB1","--len","2"],"ok":true}
+{"t":1797173266,"cmd":"record","args":["journeysick"],"ok":true}
+{"t":1797173272,"cmd":"record","args":["journeysickno"],"ok":true}
+{"t":1797173283,"cmd":"compare","args":["journeysick","--transplant","1"],"ok":false,"session":"journeysick","end":"tick 15: mouse.x","sourced":1}
+{"t":1797173287,"cmd":"compare","args":["journeysickno","--transplant","1"],"ok":false,"session":"journeysickno","end":"tick 15: mouse.x","sourced":1}
+{"t":1797173344,"cmd":"compare","args":["journeysickno","--transplant","1"],"ok":true,"session":"journeysickno","end":"match"}
+{"t":1797173357,"cmd":"compare","args":["journeysick","--transplant","1"],"ok":false,"session":"journeysick","end":"tick 18: the files"}
+{"t":1797173366,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
+{"t":1797173392,"cmd":"compare","args":["journey2","--transplant","1"],"ok":true,"session":"journey2","end":"match"}
+{"t":1797173411,"cmd":"compare","args":["artifactjourney","--transplant","1"],"ok":true,"session":"artifactjourney","end":"match"}
+{"t":1797173427,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
+{"t":1797173441,"cmd":"trace","args":["journeysick"],"ok":true}
+{"t":1797173441,"cmd":"trace","args":["journeysick","--ticks"],"ok":false}
+{"t":1797173442,"cmd":"trace","args":["journey","--ticks"],"ok":false}
+{"t":1797173469,"cmd":"record","args":["journeysick"],"ok":true}
+{"t":1797173479,"cmd":"compare","args":["journeysick","--transplant","1"],"ok":true,"session":"journeysick","end":"match"}
+{"t":1797173582,"cmd":"suspects","args":["journeysick"],"ok":true}
+{"t":1797173602,"cmd":"suspects","args":["journeysickno"],"ok":true}

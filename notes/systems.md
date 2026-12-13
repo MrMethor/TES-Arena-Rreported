@@ -1430,8 +1430,15 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `journey_terrain_header_read` and `journey_days_variation_lost` shown. `journey` differs at tick 17, the new
   town's first pass: `actors[0].frame` (original 5, kept from the village; the port 0: something in the town's
   making or first pass sets it, not found yet). Not ported: the search (`+27314`), a journey to a dungeon
-  (`+1544C`), the main quest's question (`+1621B`) and dungeons' texts (`+29612`), the maps' drawing past their
+  (`+1544C`) and dungeons' texts (`+29612`), the maps' drawing past their
   pictures, the template codes in the holiday's and arrival's texts (`+2DA2A`) and the arrival text's first lines.
+- Travel with the record's flags & 7 (DS:05B1: poisoned, diseased or worse) asks first (`+1621B`, `+16229`:
+  `choice_box` with DS:6B1D, "Considering your condition, you may not survive this journey. Do you wish to attempt
+  the journey?", letters DS:4B60 and Yes, No from DS:4B63, in DS:102C's font, the parchment and colour EEh): any
+  answer but Yes returns from Travel at `+27866` (no `+27842`: the map stays open and its round goes on). The
+  question is a screen of its own in the province map's round (`WorldMap::question`, `choice_wait`). Sessions
+  `journeysick` (Yes, the journey made) and `journeysickno` (No), scenarios of `journey` with the player poisoned by
+  an edit, match whole. (The question was named the main quest's before it was read: it is the condition's.)
 - To check: `world_map`'s end sets `location_kind` 0 for any place but a dungeon, also when the map is closed
   without a journey (from the wilderness, kind 1, that would make it a town's); no session has done it yet.
 

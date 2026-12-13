@@ -30,7 +30,11 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (no TARG cell there, its flats not clickable, the flag cleared at every level entered): an error that changes nothing the game does, so no quirk. The
   ninth INF kind of flat clicked (`+299BF`: `+23873` first) and a pile clicked with no treasure there made on the
   spot (`+24330` with DS:4C91 0): sessions `ninthchest` and `ninthflat`, scenarios editing the map's chest's cell
-  (no recorded level has such a flat), matching whole. Item 15 closed. Next: item 16.
+  (no recorded level has such a flat), matching whole. Item 15 closed. Item 16's question before a journey
+  (`+1621B`) is the player's condition's, not the main quest's: ported, a screen of its own in the province map's
+  round (`journeysick`, `journeysickno`, matching whole; `journeysick` at 676 s ended inside the pass that entered the
+  town and its AUTOMAP.64 differed there, so it runs to 680 s). Left of item 16: a level gained in a rest of several
+  minutes.
 - **2026-12-12, item 13**: the census of `810910b` (379 sessions) kept the three known items. Item 13 closed
   (notes/systems.md, "The services' screens"): a worn item sold after its question (`+20FFC`), a bar text past three
   lines in pages with "...More", whose wait is the sync point `page_wait` (the port's `bar_pages`, waited at by the

@@ -12,6 +12,7 @@
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
+use crate::choice::ChoiceBox;
 use crate::clicks::message_box;
 use crate::location::{LOCATION, LOCATIONS, province_record};
 use crate::regions::{PROVINCE_MAP, Round, WORLD};
@@ -79,6 +80,10 @@ pub struct WorldMap {
     pub dungeon_text: bool,
     #[serde(default)]
     pub journey: bool,
+    /// Travel's question of the player's condition (`+1621B`) waits: the province map's round goes on from this
+    /// step once it is answered; 0, none.
+    #[serde(default)]
+    pub question: u8,
     /// DS:A8BC: the place nearest the mouse (0 to 47, `+27AEA`); DS:A8AE: the one picked; DS:A8C4: the province map's
     /// rounds (its blinking).
     pub nearest: u16,
@@ -151,28 +156,45 @@ impl Arena {
         if self.world_map.as_ref().is_some_and(|w| w.dungeon_text) {
             return self.dungeon_text_poll(tick, false);
         }
-        let (mut polled, mut passed) = (0u64, 0u64);
+        // The region's wait's polls and passes, and the condition's question's.
+        let (mut polled, mut passed) = ([0u64; 2], [0u64; 2]);
         let mut arrived = false;
         let mut from = 0;
         loop {
+            let question = self.world_map.as_ref().map_or(0, |w| w.question);
+            let q = usize::from(question != 0);
             if arrived {
                 // +315C9: the poll's `button_flags` & 1 ends the loop there; with it set, the hit is a tick only
                 // where the next tick is this wait and the gate counts it (a journey's click), else the loop ends
                 // (the pass goes on past a hit Clockwork's gate passed over).
-                let closing = self.buttons.flags & CLOSE != 0;
+                let closing = question == 0 && self.buttons.flags & CLOSE != 0;
                 let waits = if closing && tick.next.is_some_and(|next| next != "region_wait") {
                     tick.inputs.go_round("region_wait");
                     false
                 } else {
-                    self.arrives("region_wait", tick, polled, passed)
+                    let wait = if question != 0 { "choice_wait" } else { "region_wait" };
+                    self.arrives(wait, tick, polled[q], passed[q])
                 };
                 if waits {
                     return false;
                 }
-                passed += 1;
+                passed[q] += 1;
             }
-            polled += 1;
+            polled[q] += 1;
             arrived = true;
+            if question != 0 {
+                // +1621B's choice box polled; answered, the rest of Travel (+27782) and the province's round on.
+                let Some(choice) = self.choice_poll(tick, &condition_box()) else { continue };
+                if let Some(w) = &mut self.world_map {
+                    w.question = 0;
+                }
+                if choice == Some(0) {
+                    self.journey_taken(tick);
+                }
+                from = question;
+                arrived = false;
+                continue;
+            }
             let inner = self.world_map.as_ref().map_or(0, |w| w.inner);
             let screen = if inner != 0 { PROVINCE_MAP } else { WORLD };
             // After a journey the world map's table isn't set up again: the rest of its round has the province
@@ -186,8 +208,13 @@ impl Arena {
             match self.regions_round_in(tick, screen, table, std::mem::take(&mut from)) {
                 Round::Waits => {}
                 Round::Nested(step) => {
+                    // In the province's map, a handler's screen of its own is Travel's question (+1621B).
                     if let Some(w) = &mut self.world_map {
-                        w.inner = step;
+                        if inner != 0 {
+                            w.question = step;
+                        } else {
+                            w.inner = step;
+                        }
                     }
                 }
                 Round::Ended if inner != 0 => {
@@ -534,52 +561,67 @@ impl Arena {
     }
 
     /// `+2773D`, the province map's Travel: nothing picked, "Select a destination..." (DS:5024); the town the player
-    /// is outside of, back to it; with the record's flags & 7 (the main quest's), its question (`+1621B`: not
-    /// ported). Else the province the destination's, `player_state` | 20h (no rolls of encounters on the way), the
-    /// days (`+147A9`), over 20 a draw of five either way (`+16EE3`), a ranger's fewer (`+27CC0`), each 1440 minutes
-    /// (`+148A9`); then a draw of 1 to 23 hours; `location_type` the destination's, and for a city, town or village
-    /// the province and the place set (`+15428`); its arrival's text (`+27867`), the selection cleared (`+27719`),
-    /// DS:6C28 none. Then (`+27842`) the screen closed, `jobs_day` FFFFh, `player_state` & FFDFh, DS:12A2 1.
-    pub(crate) fn travel(&mut self, tick: &Tick) {
-        let Some(w) = &self.world_map else { return };
+    /// is outside of, back to it; with the record's flags & 7 (poisoned, diseased or worse), its question first
+    /// (`+1621B`: `choice_box` with "Considering your condition, you may not survive this journey..." (DS:6B1D), Yes
+    /// and No): any answer but Yes ends Travel there (`+27866`). Else the journey (`journey_taken`); then (`+27842`)
+    /// the screen closed, `jobs_day` FFFFh, `player_state` & FFDFh, DS:12A2 1. True when the question waits.
+    pub(crate) fn travel(&mut self, tick: &Tick) -> bool {
+        let Some(w) = &self.world_map else { return false };
         if !w.picked {
             message_box(&mut self.mouse, &mut self.movement, tick);
-            return;
+            return false;
         }
         if !w.home {
             if self.player.record.flags & 7 != 0 {
-                unported("the main quest's question before a journey (ACD.EXE+1621B)");
-                return;
+                return self.open_choice(tick, &condition_box());
             }
-            let destination = w.destination.clone();
-            if let Some(w) = &mut self.world_map {
-                w.province = destination.province;
-            }
-            self.drawn.push(crate::drawn::Drawn::Darkened);
-            self.player.state |= 0x20;
-            let days = self.journey_days();
-            let more = if days > 0x14 { self.random.below(0x0A).wrapping_sub(5) } else { 0 };
-            let days = self.ranger_days(days.wrapping_add(more));
-            self.journey_made(tick, days);
-            let hours = self.random.below(0x17).wrapping_add(1);
-            let _ = self.advance_minutes(tick, u32::from(hours.wrapping_mul(0x3C)));
-            self.location.kind = destination.kind;
-            if destination.kind == 3 {
-                // +27816: the province's record read (+14754), the dungeon's location (+1544C).
-                let province = self.world_map.as_ref().map_or(0, |w| w.province);
-                let place = (destination.x, destination.y);
-                self.dungeon_location(destination.id, province, place, &destination.name);
-            } else {
-                self.location.province = destination.province;
-                self.set_location(u16::from(destination.id));
-            }
-            self.arrival_text(tick, &destination);
-            if let Some(w) = &mut self.world_map {
-                w.destination = Destination::default();
-                w.picked = false;
-            }
-            self.destination_province = 0;
+            self.journey_taken(tick);
+            return false;
         }
+        self.travel_end();
+        false
+    }
+
+    /// Travel's journey (`+27788`): the province the destination's, `player_state` | 20h (no rolls of encounters on
+    /// the way), the days (`+147A9`), over 20 a draw of five either way (`+16EE3`), a ranger's fewer (`+27CC0`), each
+    /// 1440 minutes (`+148A9`); then a draw of 1 to 23 hours; `location_type` the destination's, and for a city, town
+    /// or village the province and the place set (`+15428`); its arrival's text (`+27867`), the selection cleared
+    /// (`+27719`), DS:6C28 none; then Travel's end (`+27842`).
+    fn journey_taken(&mut self, tick: &Tick) {
+        let Some(w) = &self.world_map else { return };
+        let destination = w.destination.clone();
+        if let Some(w) = &mut self.world_map {
+            w.province = destination.province;
+        }
+        self.drawn.push(crate::drawn::Drawn::Darkened);
+        self.player.state |= 0x20;
+        let days = self.journey_days();
+        let more = if days > 0x14 { self.random.below(0x0A).wrapping_sub(5) } else { 0 };
+        let days = self.ranger_days(days.wrapping_add(more));
+        self.journey_made(tick, days);
+        let hours = self.random.below(0x17).wrapping_add(1);
+        let _ = self.advance_minutes(tick, u32::from(hours.wrapping_mul(0x3C)));
+        self.location.kind = destination.kind;
+        if destination.kind == 3 {
+            // +27816: the province's record read (+14754), the dungeon's location (+1544C).
+            let province = self.world_map.as_ref().map_or(0, |w| w.province);
+            let place = (destination.x, destination.y);
+            self.dungeon_location(destination.id, province, place, &destination.name);
+        } else {
+            self.location.province = destination.province;
+            self.set_location(u16::from(destination.id));
+        }
+        self.arrival_text(tick, &destination);
+        if let Some(w) = &mut self.world_map {
+            w.destination = Destination::default();
+            w.picked = false;
+        }
+        self.destination_province = 0;
+        self.travel_end();
+    }
+
+    /// `+27842`: the screen closed, `jobs_day` FFFFh, `player_state` & FFDFh, DS:12A2 1.
+    fn travel_end(&mut self) {
         self.buttons.flags |= CLOSE;
         self.jobs.day = 0xFFFF;
         self.player.state &= 0xFFDF;
@@ -859,4 +901,19 @@ impl Arena {
             self.flags.world |= 0x80;
         }
     }
+}
+
+/// `+1621B`'s choice box (`+16229`): its title DS:6B1D, its letters DS:4B60 ("YN") and texts DS:4B63's (Yes, No), in
+/// the world map's clip, tiles, colour (EEh, `+26FFC`) and font (DS:102C's, current since the destination's message).
+fn condition_box() -> ChoiceBox {
+    let mut b = ChoiceBox::in_program(
+        0x6B1D,
+        0x4B60,
+        0x4B63,
+        crate::interface::SCREEN_CLIP,
+        crate::interface::PARCHMENT,
+    );
+    b.colour = 0xEE;
+    b.font = crate::interface::MENU_FONT;
+    b
 }

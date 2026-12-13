@@ -1,0 +1,28 @@
+description = "Journey's scenario poisoned: Travel's question of the player's condition (+1621B) answered Yes, the journey to Falcrenth made (ranked item 16)"
+inputs = "journeysick.inputs"
+seconds = 680.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "8219c9b1fbe2167f804c89edbcd9351050dbb56aa1474a468993ba9deede747e"
+run = "51e6732e5008e5d7566a865a840d743b10392ed028a186ee2db24c5b831c6440"
+ticks = 28
+clockwork = "0.1.0"
+memory = "feeef18916bfad3d459dc8cd3b6d2a8ed1e8fcb322d4f6b807cdfcac18250498"
+identity = "f77d6cf1be2e3fa1010982b49e4193a39f4a42f9539bb039e36f38dee950fe28"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 1
+at = "player_record.flags"
+note = "a scenario: poisoned (the record's +40Dh, DS:05B1, 4000h | 1), so Travel asks of the player's condition (+1621B)"
+value = 16385

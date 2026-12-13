@@ -1,0 +1,12 @@
+# From exit's end as journey, the player poisoned by an edit: Shift M, Skyrim's map, Falcrenth picked and answered,
+# Travel: +1621B's question answered N: no journey, the province's map's round goes on. Ranked item 16.
+633000:{keydown lshift}
+633100:{keydown m}
+633400:{keyup m}
+633500:{keyup lshift}
+636000:{click 314 55}
+640000:{mouse 206 178 0}
+641000:{click 206 178}
+644000:{click 206 120}
+647000:{click 124 181}
+650000:n
