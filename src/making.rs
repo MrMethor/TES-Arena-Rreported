@@ -698,16 +698,36 @@ impl Arena {
         let most = ((u16::from(self.level.target_count) * 50 / 100).max(1)) as u8;
         self.piles.building.resize(PILE, 0);
         for _ in 0..most {
-            // +2446A: no piles: the table cleared.
-            if self.piles.count == 0 {
-                self.piles.records.fill(0);
-            }
-            let kind = self.treasure_kind();
-            let number = self.level.number;
-            self.piles.building[4] = number;
-            self.piles.building[1] = kind;
-            // +24431: the level's piles already as many as the cap, counted one by one, the cap read at each of this
-            // level's (none read with no pile): DS:4D76's, read with DS the page frame's (quirk
+            self.treasure_try(tick, Some((&mut taken, most)), 0);
+        }
+    }
+
+    /// `+24330` with DS:4C91 0 (from `+24B1A`): a pile's flat clicked at `cell` with none of the level's piles
+    /// there, the treasure made as it is clicked: one try, no cap (`+24431`), each pile at the clicked cell (DS:12C0,
+    /// `+243E3`), and no flat put (`+244F8`).
+    pub(crate) fn treasure_made_here(&mut self, tick: &rrc_runtime::Tick, cell: u16) {
+        if self.piles.records.len() < PILES * PILE {
+            self.piles.records.resize(PILES * PILE, 0);
+        }
+        self.piles.building.resize(PILE, 0);
+        self.treasure_try(tick, None, cell);
+    }
+
+    /// `+2437F` to `+2440E`, one try of `+24330`: with DS:4C91 FFh (`placed`: the cells taken and the tries, the
+    /// cap's fallback) at a TARG cell with the level's cap, the pile's flat put; with 0 each pile at `clicked` (DS:12C0)
+    /// once it is made.
+    fn treasure_try(&mut self, tick: &rrc_runtime::Tick, mut placed: Option<(&mut Vec<u8>, u8)>, clicked: u16) {
+        // +2446A: no piles: the table cleared.
+        if self.piles.count == 0 {
+            self.piles.records.fill(0);
+        }
+        let kind = self.treasure_kind();
+        let number = self.level.number;
+        self.piles.building[4] = number;
+        self.piles.building[1] = kind;
+        if let Some((_, most)) = placed {
+            // +24431: the level's piles already as many as the cap, counted one by one, the cap read at each of
+            // this level's (none read with no pile): DS:4D76's, read with DS the page frame's (quirk
             // treasure_cap_from_page_frame: E000:4D76's byte, which the presentation's loading changes in the pass).
             let mut here = 0u8;
             let full = (0..usize::from(self.piles.count)).any(|i| {
@@ -723,35 +743,44 @@ impl Arena {
                 here >= cap
             });
             if full {
-                continue;
+                return;
             }
-            // +245CF: each kind by its chance.
-            let chances = program().bytes(DS + 0x4D5A + 4 * u32::from(kind), 4).to_vec();
-            let mut chosen = [false; 4];
-            for (c, &chance) in chosen.iter_mut().zip(&chances) {
-                if self.random.range(1, 0x65) <= u16::from(chance) {
-                    *c = true;
-                }
+        }
+        // +245CF: each kind by its chance.
+        let chances = program().bytes(DS + 0x4D5A + 4 * u32::from(kind), 4).to_vec();
+        let mut chosen = [false; 4];
+        for (c, &chance) in chosen.iter_mut().zip(&chances) {
+            if self.random.range(1, 0x65) <= u16::from(chance) {
+                *c = true;
             }
-            if chosen.iter().any(|&c| c) {
-                self.piles.building[0] = 1;
-                let Some(cell) = self.target_taken(&mut taken) else { continue };
+        }
+        if chosen.iter().any(|&c| c) {
+            self.piles.building[0] = 1;
+            if let Some((taken, _)) = placed.as_mut() {
+                let Some(cell) = self.target_taken(taken) else { return };
                 self.piles.building[2..4].copy_from_slice(&cell.to_le_bytes());
             }
-            for (which, _) in chosen.iter().enumerate().filter(|(_, c)| **c) {
-                let mut pile = [0u8; PILE];
-                pile.copy_from_slice(&self.piles.building[..PILE]);
-                let done = match which {
-                    0 => self.treasure_gold(kind, &mut pile),
-                    1 => self.treasure_magic(kind, &mut pile),
-                    2 => self.treasure_worn(kind, &mut pile),
-                    _ => self.treasure_magic_arms(kind, &mut pile),
-                };
-                self.piles.building.copy_from_slice(&pile);
-                if done {
-                    self.pile_added(&pile);
-                }
+        }
+        for (which, _) in chosen.iter().enumerate().filter(|(_, c)| **c) {
+            let mut pile = [0u8; PILE];
+            pile.copy_from_slice(&self.piles.building[..PILE]);
+            let done = match which {
+                0 => self.treasure_gold(kind, &mut pile),
+                1 => self.treasure_magic(kind, &mut pile),
+                2 => self.treasure_worn(kind, &mut pile),
+                _ => self.treasure_magic_arms(kind, &mut pile),
+            };
+            if done && placed.is_none() {
+                // +243E3: DS:4BF8 the clicked cell, DS:4BFA the level's number.
+                pile[2..4].copy_from_slice(&clicked.to_le_bytes());
+                pile[4] = number;
             }
+            self.piles.building.copy_from_slice(&pile);
+            if done {
+                self.pile_added(&pile);
+            }
+        }
+        if placed.is_some() {
             // +244F8 even where nothing was chosen (never: the gold's chance is 100 but in the wilderness), on the
             // last pile's cell.
             let cell = u16::from_le_bytes([self.piles.building[2], self.piles.building[3]]);
@@ -828,7 +857,11 @@ impl Arena {
             3 => (((n + 1) * 5) as u8, 5),
             4 => ((n * 3) as u8, 3),
             _ => {
-                unported("a level's treasure in the wilderness (DS:4D2C's sixth entry)");
+                // The wilderness's kind 5: DS:4D2C holds five handlers, its sixth word is 7525h (the text after it,
+                // "%u gold piece"), a call into a drawing loop (+2B855). Never in play: the wilderness has no TARG
+                // cell, refuses a flat's click (`world_flags` & 4), and every level and building entered clears
+                // `world_flags2` & 200h first (+00997, +00936, +009FA); an error that changes nothing the game does.
+                unported("a level's treasure in the wilderness (DS:4D2C's sixth word, 7525h: a call into +2B855)");
                 (0, 0xFFFF)
             }
         }

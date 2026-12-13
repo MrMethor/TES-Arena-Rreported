@@ -599,7 +599,7 @@ impl Arena {
     /// the map's dungeon (DS:0FE3's province, DS:0FE2 its number) the chest taken off (`+239E5`: its map word 0), the map
     /// found (`+1EA80`), DS:0FE3 FFh; in the artifact's (DS:0FE5, DS:0FE4), the artifact (`+238CB`). None where it
     /// wasn't the errand's; else whether a screen it opened waits.
-    fn artifact_chest_opened(&mut self, tick: &Tick, cell: u16) -> Option<bool> {
+    pub(crate) fn artifact_chest_opened(&mut self, tick: &Tick, cell: u16) -> Option<bool> {
         let place = u16::from_le_bytes([self.saved.engine_byte(PRICE), self.saved.engine_byte(PRICE + 1)]);
         if self.level.location_kind != 3 || cell != place {
             return None;

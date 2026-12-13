@@ -830,6 +830,10 @@ pub struct Picking<'a> {
     pub pile: &'a mut Option<(u8, u16)>,
     /// A chest's flat picked (`+299D5`): its cell, for `Arena::chest_clicked`.
     pub chest: &'a mut Option<u16>,
+    /// The INF's ninth flat kind picked (`+299BF`, DS:C93C): its cell, for `+23873` (`Arena::errand_flat_clicked`);
+    /// `past_errand` when that found no errand's chest there, the pick going on as any other flat's (`+29AAB`).
+    pub errand: &'a mut Option<u16>,
+    pub past_errand: bool,
     /// `moved_position`'s x and y (DS:C3D0, C3D4), the view's place, which the reach is measured from.
     pub moved: (u16, u16),
     /// DS:7979, a key's message formatted into it.
@@ -869,14 +873,18 @@ impl Picking<'_> {
         }
         let kinds = &self.level.flat_kinds;
         let kind = (u16::from(self.picked.state).wrapping_sub(self.level.flat_base)) as u8;
-        if kind == kinds[7] {
+        if kind == kinds[8] {
+            // +299BF: `+23873` first (the artifact's errand's chest); not the errand's, on at +29AAB.
+            if !self.past_errand {
+                let x = (self.picked.x >> 7) as u8;
+                *self.errand = Some((self.picked.y >> 7) << 8 | u16::from(x.wrapping_add(x)));
+                return true;
+            }
+        } else if kind == kinds[7] {
             // +299D5: `+23873` asks the artifact's errand, then the lock (`Arena::chest_clicked`).
             let x = (self.picked.x >> 7) as u8;
             *self.chest = Some((self.picked.y >> 7) << 8 | u16::from(x.wrapping_add(x)));
             return true;
-        }
-        if kind == kinds[8] && self.level.location_kind == 3 {
-            unported("a treasure in a quest's dungeon (ACD.EXE+23873: its item, +1EA80)");
         }
         if kind == kinds[11] || kind == kinds[12] || !kinds.contains(&kind) {
             return false;

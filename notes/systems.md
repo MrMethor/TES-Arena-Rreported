@@ -1121,7 +1121,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   handler's BX as the magic arms' kind), village_house_gold_odd_dropped (`+24688` returns the carry its handler left
   and the loop, `+243DA`, makes no pile on one: a village house's gold, `+2485A`, is halved by `shr`, so an odd roll
   makes none; the other handlers' `add` and `mul` leave it clear). The wilderness's handler is `+24705`, a roll of 1
-  to 5. A house gets treasure when entered with DS:191D, as a lock opened does (session `pilferopen`).
+  to 5. The wilderness (kind 5) never gets treasure: its levels have no TARG cell (`target_count` 0 in sessions
+  `wild`, `wildedge`, `journey2`, `savewild`, `wildmap`), its flats can't be clicked (`world_flags` & 4), and every
+  level and building entered clears `world_flags2` & 200h (`+00997`, `+00936`, `+009FA`). So kind 5's level
+  handler, DS:4D2C's sixth word (7525h, text: a call into `+2B855`, a texture loop's middle), and a pile taken with
+  the flag set (`+24C2E`: DS:13DA's item) are never in play: an error that changes nothing the game does, so no quirk. A house gets treasure when entered with DS:191D, as a lock opened does (session `pilferopen`).
 - The item makers: plain armour `+201C9` and weapons `+201F2` (`wake.rs`), magic ones `+20262`/`+2028E` (`+20542`,
   `+2062D` with DS:13F0 1: a kind, then by a roll of 10 a material `+206FC`, an enchantment `+2075D`, or both
   `+20803`; built by `+20971`/`+20822`), a potion `+1D13A`, a magic item `+1D188` (three kinds by a draw: `+1CEA6`,
@@ -1219,9 +1223,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   80h as nothing), so a stack of two weighs 100h and a caster of t-8's strength can't take it: `lootpotion` gives the
   rat (t-8's scenario, record 2) a stack of 65 (40h), taken with the pointer on its row and Enter (Enter off the
   list's rows closes it).
-- A pile's flat (`flat_kinds` other than 1, 11, 12; a treasure's, 8, too: its `+23873` in a quest's dungeon not
-  ported; a chest's, 7, not ported) clicked: `+29B1C`, `+19456` AH 0Fh with its cell; the staff's piece (kind 13,
-  `+248E6`) not ported; `+24B1A` finds the level's records at the cell (none: `+24330` makes them, not ported);
+- A pile's flat (`flat_kinds` other than 1, 11, 12; the ninth, 8, after `+23873` (+299BF): the artifact's errand's
+  chest at DS:0FEE's cell is opened as a chest of kind 7 is, else the pick goes on at +29AAB; sessions `ninthchest`
+  and `ninthflat`, a scenario's: no recorded level has a flat of the ninth kind) clicked: `+29B1C`, `+19456` AH 0Fh
+  with its cell; the staff's piece (kind 13, `+248E6`); `+24B1A` finds the level's records at the cell (none:
+  `+24330` with DS:4C91 0 makes them there, `ninthflat`: one try, no cap, each pile at the clicked cell DS:12C0 once
+  made, no flat put);
   `+24967` lists those of the place's treasure kind (`+24531`), each first made right (`+245AD`: no gold and no
   price, gold 0Fh) and named (`+24482`); none, "There is nothing usable left here." (DS:4CD7). A row taken
   (`+24BB3`: the row-th record at the cell of the level among DS:0FF2, `+24C12`): its gold to the player's, else its

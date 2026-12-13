@@ -1,0 +1,49 @@
+description = "From artifactmapdown's end, the map's chest's cell edited to the level's ninth INF kind of flat (flat_kinds[8]): clicked, +23873 first finds it the errand's chest and the map is found (+299BF; ranked item 15)"
+inputs = "ninthchest.inputs"
+seconds = 790.0
+
+[from]
+session = "artifactmapdown"
+tick = 53
+cycle = 6260892698
+
+[trace]
+hash = "addaa5414b312bd4931db3006955e619accdddb3e605d324fa3f90da6b8ab1fe"
+run = "8f012b55841fad595f047d83e12c1b425ce4a56bce2fcf2bb00c0cc2ed2e12b8"
+ticks = 21
+clockwork = "0.1.0"
+memory = "3855fe9521274524eb97217879004781a0a9b651b54e0898ddc5277813544b9b"
+identity = "2914c1ee09c85168a9d6d74f198b39e10a74d93470e9a744bc7216ab18e3c62a"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the map's chest (47, 16)"
+
+[edit.value]
+x = 6080
+y = 2240
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the map's chest (47, 16)"
+
+[edit.value]
+x = 6080
+y = 2240
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "MEM+6E63E"
+type = "u8"
+note = "a scenario: the map's chest's cell (47, 16), the word at the map's (level_map_segment 6D5Eh) +105Eh, 8016h made 8017h: flat 23, the level's ninth INF kind (flat_kinds[8], DS:C93C) in place of the chest's (flat_kinds[7], 22)"
+value = 23

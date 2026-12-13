@@ -25,7 +25,12 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `clip_rect`'s bottom 92h while it runs, which the expiry's box in a room's rest centred on. Five sessions added (`roomrestask`, `roomrestno`,
   `roomrestclock`, `roomjob`, `jobexpired`), each matching whole. Then item 14's rest: the offers' code shared by a
   tavern and a palace (`jobs.rs`, `job_offer_set_up`, `job_offer_taken`; `tavernjobdungeon`) and the taverns' holiday
-  room (`roomholiday`, free for 24 hours); item 14 closed. Next: item 15.
+  room (`roomholiday`, free for 24 hours); item 14 closed. Item 15 (notes/systems.md, "Treasure"): the wilderness's
+  pile taken (`+24C2E`) and its level treasure (DS:4D2C's sixth word, a call into a texture loop) are never in play
+  (no TARG cell there, its flats not clickable, the flag cleared at every level entered): an error that changes nothing the game does, so no quirk. The
+  ninth INF kind of flat clicked (`+299BF`: `+23873` first) and a pile clicked with no treasure there made on the
+  spot (`+24330` with DS:4C91 0): sessions `ninthchest` and `ninthflat`, scenarios editing the map's chest's cell
+  (no recorded level has such a flat), matching whole. Item 15 closed. Next: item 16.
 - **2026-12-12, item 13**: the census of `810910b` (379 sessions) kept the three known items. Item 13 closed
   (notes/systems.md, "The services' screens"): a worn item sold after its question (`+20FFC`), a bar text past three
   lines in pages with "...More", whose wait is the sync point `page_wait` (the port's `bar_pages`, waited at by the

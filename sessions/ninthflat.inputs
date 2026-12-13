@@ -1,0 +1,6 @@
+# From artifactmapdown's end, by edits a cell south of the map's chest (47, 16) facing it, its cell's flat made the
+# level's ninth INF kind (23) and DS:0FEE moved to the cell east: clicked (+299BF: +23873 finds it not the errand's,
+# on at +29AAB: +29B1C, the cell's piles). Ranked item 15.
+784000:{mouse 320 112 0}
+784500:{click 320 112}
+787000:{click 320 100}

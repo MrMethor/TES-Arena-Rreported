@@ -176,7 +176,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     code shared, `tavernjobdungeon`, a record only a save could make) and a room on the taverns' holiday (`+1D6BE`,
     `+1D756`: `roomholiday`, free for 24 hours), each matching whole. Item 14 closed.
 15. The wilderness's treasure (phase 7): a pile taken there (+24C2E), a wild dungeon's level treasure (DS:4D2C's sixth
-    entry), a treasure in a quest's dungeon clicked (+23873).
+    entry), a treasure in a quest's dungeon clicked (+23873). Done 2026-12-13: the first two are never in play (the
+    wilderness has no TARG cell, its flats can't be clicked, and every level entered clears its flag; notes/systems.md
+    "Treasure"); the ninth INF kind of flat clicked (+299BF: +23873 first, the errand's chest or a pile's) and a pile
+    clicked with no treasure made there (+24330 with DS:4C91 0), sessions `ninthchest` and `ninthflat` (scenarios)
+    matching whole. Item 15 closed.
 16. A level gained during a rest of several minutes (phase 6, `advance_minutes`), the main quest's question before a
     journey (phase 8, +1621B).
 17. The renderer's other flats (phase 11): still (+0C26E), animated from a CFA (+0C539) or a DFA (+0C2CE), drawn by

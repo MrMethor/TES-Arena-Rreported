@@ -1,0 +1,56 @@
+description = "From artifactmapdown's end, the map's chest's cell edited to the level's ninth INF kind of flat and the errand's chest's offset (DS:0FEE) moved off it: clicked, +23873 finds it not the errand's and the pick goes on as a pile's (+29AAB, +29B1C; ranked item 15)"
+inputs = "ninthflat.inputs"
+seconds = 790.0
+
+[from]
+session = "artifactmapdown"
+tick = 53
+cycle = 6260892698
+
+[trace]
+hash = "7bae46d08a62d19434ea7fa5992bf74139e0c9ab2d545cca00bf4c7c1c7c88a7"
+run = "9706ae6a81ae7e373ce929340b325474d59c1d0cf6bafdc39060b4052363125b"
+ticks = 15
+clockwork = "0.1.0"
+memory = "6923c58ada6788bef5336daf252b83ba97e2af108621db64f1d1b80ded463859"
+identity = "f3499baaa65eb3e9022298230860d1460062b6149959925516a1fe0e9ab66e0a"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the map's chest (47, 16)"
+
+[edit.value]
+x = 6080
+y = 2240
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the map's chest (47, 16)"
+
+[edit.value]
+x = 6080
+y = 2240
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "MEM+6E63E"
+type = "u8"
+note = "a scenario: the map's chest's cell (47, 16), the word at the map's (level_map_segment 6D5Eh) +105Eh, 8016h made 8017h: flat 23, the level's ninth INF kind (flat_kinds[8], DS:C93C) in place of the chest's (flat_kinds[7], 22)"
+value = 23
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9EE"
+type = "u16"
+note = "a scenario: DS:0FEE, the errand's chest's offset (105Eh, the cell (47, 16)), made 1060h (the cell east of it), so the flat clicked isn't the errand's"
+value = 4192

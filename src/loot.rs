@@ -270,7 +270,7 @@ impl Arena {
 
     /// `+29B1C`: another kind of flat picked, `kind` (a pile's): `+19456` with AH 0Fh and its cell. The main quest's
     /// item or piece (`flat_kinds[13]`, DS:C941), `+248E6`; else the cell's piles: with none of the level there (`+24B1A`),
-    /// `+24330` makes them as it is clicked (not ported); then listed (`pile_items`). True when the list waits.
+    /// `+24330` makes them as it is clicked; then listed (`pile_items`). True when the list waits.
     pub(crate) fn pile_clicked(&mut self, kind: u8, cell: u16, tick: &Tick) -> bool {
         // +24658: DS:12BC the kind, DS:12BD 0Fh, DS:12C0 the cell; DS:4BF6 cleared, DS:4BF4 0.
         self.loot_kind = kind;
@@ -283,7 +283,8 @@ impl Arena {
         let found = self.piles.count != 0
             && self.piles.records.chunks_exact(PILE).any(|r| pile_cell(r) == cell && r[4] == number);
         if !found {
-            unported("a treasure made as it is clicked (ACD.EXE+24330 with DS:4C91 0)");
+            // +24B1A: none of the level's at the cell, `+24330` with DS:4C91 0 makes them there.
+            self.treasure_made_here(tick, cell);
         }
         self.pile_items(cell, tick)
     }
@@ -357,7 +358,10 @@ impl Arena {
         self.piles.building.copy_from_slice(&record);
         let wild = self.flags.world2 & 0x200 != 0;
         if wild {
-            unported("a pile taken in the wilderness (ACD.EXE+24C2E: DS:13DA's item)");
+            // +24C2E: with `world_flags2` & 200h, no gold and DS:13DA's item (the item maker's last), which the port
+            // doesn't keep. Never in play: a pile's list opens only inside, where every level and building entered
+            // cleared the flag (+00997, +00936, +009FA).
+            unported("a pile taken with the wilderness's flag set (ACD.EXE+24C2E: DS:13DA's item)");
         }
         let gold = u16::from_le_bytes([record[5], record[6]]);
         if gold != 0xFFFF && !wild {

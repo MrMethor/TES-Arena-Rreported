@@ -3615,28 +3615,44 @@ impl Arena {
                 return;
             }
         } else {
-            let (mut pile, mut chest) = (None, None);
-            let npc = Picking {
-                pile: &mut pile,
-                chest: &mut chest,
-                view: &mut self.view,
-                picked: &mut self.picked,
-                player: &mut self.player,
-                flags: &self.flags,
-                level: &mut self.level,
-                map: self.map.as_deref_mut().unwrap_or(&mut []),
-                floor: self.floor.as_deref_mut().unwrap_or(&mut []),
-                mouse: &mut self.mouse,
-                movement: &mut self.movement,
-                moved: (self.moved.x, self.moved.y),
-                formatted: &mut self.formatted,
-                loot_kind: &mut self.loot_kind,
-            }
-            .act_on_pick(tick);
+            let (mut pile, mut chest, mut errand) = (None, None, None);
+            let mut past_errand = false;
+            let mut errand_waits = false;
+            let npc = loop {
+                let npc = Picking {
+                    pile: &mut pile,
+                    chest: &mut chest,
+                    errand: &mut errand,
+                    past_errand,
+                    view: &mut self.view,
+                    picked: &mut self.picked,
+                    player: &mut self.player,
+                    flags: &self.flags,
+                    level: &mut self.level,
+                    map: self.map.as_deref_mut().unwrap_or(&mut []),
+                    floor: self.floor.as_deref_mut().unwrap_or(&mut []),
+                    mouse: &mut self.mouse,
+                    movement: &mut self.movement,
+                    moved: (self.moved.x, self.moved.y),
+                    formatted: &mut self.formatted,
+                    loot_kind: &mut self.loot_kind,
+                }
+                .act_on_pick(tick);
+                // +299C7: the INF's ninth flat kind, `+23873` (the artifact's errand's chest); none, the pick on at
+                // +29AAB as any other flat's.
+                if let Some(cell) = errand.take() {
+                    match self.artifact_chest_opened(tick, cell) {
+                        Some(waits) => errand_waits = waits,
+                        None => {
+                            past_errand = true;
+                            continue;
+                        }
+                    }
+                }
+                break npc;
+            };
             // +299D5: the Oghma Infinium's level screen stops the pass there.
-            if let Some(cell) = chest
-                && self.chest_clicked(tick, cell)
-            {
+            if errand_waits || chest.is_some_and(|cell| self.chest_clicked(tick, cell)) {
                 // The view the pass drew had the chest its pick took off: the cells changed since, as the pass's end
                 // keeps them (`after_minute_pass`), with the level written away (+0A611).
                 let level_up = self.level_up.as_ref();
