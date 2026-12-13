@@ -1,0 +1,29 @@
+# From tavern's end (tick 70: inside the village's tavern), as room: a click on the keeper, his word answered, the
+# escort's job taken (Y, as jobdone: its last minute 347760), its word answered; G, the first room, two days, the offer
+# and the deal YES; E. Then R, C, 48 and Enter: +16097's rest of 48 hours; at the second midnight's day check (+1B338)
+# the escort's job is past its last minute: told while resting (template 595h, +1B5D6) and the escorted out of the
+# party (+1B5B4), its flags 0. Roadmap phases 5 and 10, ranked item 14.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:y
+666000:{click 320 90}
+669000:g
+672000:{keydown enter}
+672300:{keyup enter}
+675000:2
+676000:{keydown enter}
+676300:{keyup enter}
+679000:{mouse 224 133 0}
+679500:{click 224 133}
+681500:{mouse 224 133 0}
+682000:{click 224 133}
+685000:e
+690000:r
+692000:c
+694000:4
+694500:8
+695000:{keydown enter}
+695300:{keyup enter}
+701000:{click 320 90}
+704000:{click 320 90}

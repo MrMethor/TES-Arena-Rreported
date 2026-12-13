@@ -450,8 +450,19 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   camp's or a healed rest's end (+15F50, +15E4B; not a room's, +160F5): the sky's step DS:3C8B FFFFh and +22C81, so
   the palette's colours 1 to 8 are the sky's again over the place's palette the vision's end loaded (+25866); indoors
   too, a drawing slip the game goes on the same through (`questvision4`'s tick 41).
-- Not ported: an enemy waking the player in a room (+15D64, +1612B), a rest longer than the room's time (+1DB23), a
-  room's rest's mode after a vision played live (+16118).
+- A tavern's room (sessions `roomrest`, `roomrestask`, `roomrestno`, `roomrestclock`, `roomjob`): C asks the hours,
+  `+1D7C4` (`rest_mode` 1: DS:12C4 the asked, `+1DAE8`): the minutes left to the room's end (DS:12CA) rounded up to
+  hours; none (left below an hour) ends the room (DS:12BC and 12BE 0, the time-up box DS:747A, DS:1019 0; unreachable
+  in practice, the room's file read already zeroing its hours then); asked at most that and at most the room's hours
+  rests them; asked past the room's hours, or past the time, a Yes or No box ("You only have %d remaining hours. Rest
+  this long?" DS:7444, letters DS:72EA, options DS:72ED, `+1DB23`) with the smaller of the time's hours and the room's,
+  Y resting that many, N ending (`+04EFD`: the view cleared). The asked hours' rest (`+16097`) sets `peaceful` 1 first
+  (`+160A0`), so the day's check sees a rest; each hour the enemies' check (`+1612B`): one active ends it, `peaceful`
+  0, the room's file written, the view cleared. Until healed (`+15CBF`, U) its check (`+15D64`) returns without the
+  file's write (quirk `room_rest_woken_unsaved`, unshown: no session has an enemy then). `rest` keeps `clip_rect`'s
+  bottom and sets it 92h while it runs (`+15B8E`, put back at `+15BB4` and `+15BF0`): a message box in a room's rest,
+  which runs within it, centres on it; a camp's passes, after it, don't.
+- Not ported: a room's rest's mode after a vision played live (+16118).
 - The choice box (+11B4E, +324BA; its poll the sync point `choice_wait`, +32658): the mouse read once before the
   poll's loop (+3264E); each poll: the left button picks (the row whose box top the mouse is at or below, once
   the buttons are let go, the mouse's place kept over that wait), the right button or Esc cancels (-1, flags
@@ -1351,8 +1362,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   variant drawn; `jobs_day` FFFFh, DS:12A2 1, both screens closed; `world_map`'s end sets `location_kind` by the
   place and `world_map_key` ends the world loop (`world_flags` | 80h).
 - The days' events (`days.rs`): the day's (+01607: the taverns' jobs past their time ended, `+1B338`; `input_flags`
-  & FEFFh; `roll_weather` +148F3; a knight's things mended, `+0172E`) and the hour's (`+1B228`: the palaces' jobs
-  taken, not ported: none is).
+  & FEFFh; `roll_weather` +148F3; a knight's things mended, `+0172E`) and the hour's (`+1B228`, the palaces' jobs).
+  `+1B338` (DS:8A56 kept and 0 while it runs): each of the taverns' four records (DS:0DCA, 29h each) past its last
+  minute (+0Ch): taken (state 1), its message (`+1B5D6`): 595h when resting (`peaceful`) and not of kind 2, else
+  DS:6DAC[kind] + 4FAh, in a box over the view (parchment and EEh on a journey, marble and 60h else); an escort's
+  (kind 3) companion leaves (`+1B5B4`); its flags 0, as any other state's. The message's codes take DS:0F72's record,
+  which `+1B5D6` doesn't set (quirk `day_job_message_last_record`, shown by `jobexpired`). Sessions `roomjob` (told
+  resting), `jobexpired` (awake, DS:0F72 another record by an edit).
 - The screens of regions' set-up (`+31A24`): while DS:B7E4 is 0 (the world map's, `+26FFC`) the palette faded to
   black in 6 steps before the picture and to the MNU's own (read after its picture, its header's flags 100h) in 6
   after the buffer's copy; the world map's call (`+270AE`) draws outprov.cif's IMG of the player's province

@@ -437,7 +437,7 @@ impl Arena {
 
     /// `+1B5B4`, a companion's job done: its portrait (the record's +1Ch, none FFh) out of its slot (DS:0FD4 on; with
     /// none matching, DS:0FDD), DS:0D39 | 80h.
-    fn companion_leaves(&mut self, palace: bool, job: usize) {
+    pub(crate) fn companion_leaves(&mut self, palace: bool, job: usize) {
         let size = if palace { PALACE_JOB } else { TAVERN_JOB };
         let list = if palace { &self.jobs.palace } else { &self.jobs.tavern };
         let v = list.get(job * size + 0x1C).copied().unwrap_or(0xFF);

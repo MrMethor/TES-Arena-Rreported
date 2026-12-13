@@ -1,0 +1,22 @@
+description = "The clock ten hours back by an edit, thirty hours asked in the rented room: within its time, past its hours: +1D805's question with the room's 24, Y (ranked item 14)"
+inputs = "roomrestclock.inputs"
+seconds = 710.0
+
+[from]
+session = "room"
+tick = 55
+cycle = 5518305775
+
+[trace]
+hash = "f0a205444880d1974bf72cb82ea02fcbeee04bb419c06bd6a2178df0db131b45"
+run = "b960dba51acf1fb333ae26976ba757e7c41435456907637bf4178d40faebf3af"
+ticks = 37
+clockwork = "0.1.0"
+memory = "28839e82c2b1c993b646a2c114886a0e768a10576325389c581f236c675f427e"
+identity = "71dd825cb953a48348640f8c682d2a715c500621c7803714a223c7a6468a7fae"
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: the game's clock ten hours back (346384 at room's tick 55), so the room's time leaves 34 hours and its file 24"
+value = 345784

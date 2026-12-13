@@ -1,0 +1,28 @@
+description = "From roomjob's tick 36, the clock a minute before the midnight past the escort's last minute and DS:0F72 another record by edits: the job told past its end awake, with DS:0F72's codes (ranked item 14)"
+inputs = "jobexpired.inputs"
+seconds = 700.0
+
+[from]
+session = "roomjob"
+tick = 36
+cycle = 5487418915
+
+[trace]
+hash = "1074b0694c37fe69f30757e909355cbc47cb670d95f590c2758c38beb395f5bf"
+run = "d967d16602efae591bb0a43baa8f01a02391c53a0c9a4b0c5d77382bf7010de4"
+ticks = 48
+clockwork = "0.1.0"
+memory = "c8a90c5f4e432be26493cc30e1276febb337397b5cd50d39cc3ebd3ae03a1683"
+identity = "063b6f79f5ec122b1350e3d36e135be7e3f68b2dcb8a4433e0b055f8000a8d99"
+
+[[edit]]
+tick = 2
+at = "game_minutes"
+note = "a scenario: a minute before the midnight past the escort's last minute (347760)"
+value = 348479
+
+[[edit]]
+tick = 2
+at = "job_record"
+note = "a scenario: DS:0F72 the tavern's fourth record (0E45h), not the escort's (0E1Ch)"
+value = 3653

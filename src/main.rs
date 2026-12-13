@@ -2883,7 +2883,7 @@ impl Arena {
             }
             for part in self.calendar().next_minute() {
                 match part {
-                    2 => self.day_event(),
+                    2 => self.day_event(tick),
                     3 => {
                         self.hour_jobs(tick);
                         if self.calendar().hour() {

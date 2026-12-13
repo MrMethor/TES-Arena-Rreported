@@ -56,6 +56,10 @@ const HOURS_MOST: u16 = 3;
 /// font, DS:1036's tiles, colour 60h (DS:9288).
 const HOURS_QUESTION: u32 = DS + 0x4984;
 const HOURS_COLOUR: u8 = 0x60;
+/// The room's question (DS:7444), its letters (DS:72EA, "YN") and its options' texts (DS:72ED).
+const ROOM_QUESTION: u32 = DS + 0x7444;
+const ROOM_LETTERS: u16 = 0x72EA;
+const ROOM_OPTIONS: u16 = 0x72ED;
 /// DS:21FD: a room's recovery bonus, signed, by `rest_room`.
 const ROOM_BONUS: u32 = DS + 0x21FD;
 /// The quests (DS:0E6E, 4 of 34h) and the vision's bytes (DS:0F76 shown once, 0F77 the staff's pieces found,
@@ -98,6 +102,12 @@ pub struct Camp {
     /// The hours' editor, and how it ended while it waits for Enter to be let go.
     editor: Option<Editor>,
     ended: Option<Edited>,
+    /// The hours a tavern's room's question offers (`+1DAE8`), while it waits.
+    #[serde(default)]
+    offered: Option<u16>,
+    /// `clip_rect`'s bottom as `rest` found it (+15B8E pushes it, +15BB4 and +15BF0 pop it as it returns).
+    #[serde(default)]
+    kept_bottom: u16,
 }
 
 /// Where the rest's screens wait: the choice box's poll, then the editor's.
@@ -108,6 +118,8 @@ enum Wait {
     Key,
     KeyRelease,
     EnterRelease,
+    /// A tavern's room's question: rest the hours it has left? (`+1DB4B` or `+1D829`: `choice_box`).
+    RoomQuestion,
 }
 
 impl Wait {
@@ -117,11 +129,12 @@ impl Wait {
             Wait::Key => "key",
             Wait::KeyRelease => "key_release",
             Wait::EnterRelease => "enter_release",
+            Wait::RoomQuestion => "choice_wait",
         }
     }
 }
 
-const WAITS: usize = 4;
+const WAITS: usize = 5;
 
 /// What a poll of a wait did.
 enum Polled {
@@ -168,16 +181,22 @@ impl Arena {
         !refused
     }
 
-    /// `rest` (+15B8E): the fatigue rest aims for (+15C78), and CAMP OPTIONS in a choice box. True when it waits.
+    /// `rest` (+15B8E): the clip's bottom the rest's while it runs, the fatigue rest aims for (+15C78), and CAMP
+    /// OPTIONS in a choice box. True when it waits.
     fn rest(&mut self, tick: &Tick) -> bool {
+        // +15B8E: `clip_rect`'s bottom kept, and 92h until `rest` returns (a message box in a room's rest, which runs
+        // within it, centres on it); a camp's passes after it run with the bottom put back.
+        let kept_bottom = self.clip[3];
+        self.clip[3] = REST_CLIP[3];
         let r = &self.player.record;
         self.resting.fatigue_most = (u16::from(r.attributes[0]) + u16::from(r.attributes[5])) << 6;
         self.resting.hours = 0;
         // CAMP OPTIONS (+15C57) in `choice_box`, to its poll.
         if !self.open_choice(tick, &camp_box()) {
+            self.clip[3] = kept_bottom;
             return false;
         }
-        self.camp = Some(Camp::default());
+        self.camp = Some(Camp { kept_bottom, ..Camp::default() });
         !self.run_camp(tick, Wait::Choice, true)
     }
 
@@ -219,12 +238,22 @@ impl Arena {
                 Wait::Key => self.hours_key(tick),
                 Wait::KeyRelease => self.hours_key_release(tick),
                 Wait::EnterRelease => self.hours_enter_release(tick),
+                Wait::RoomQuestion => {
+                    let offered = self.camp.as_ref().and_then(|c| c.offered).unwrap_or(0);
+                    match self.choice_poll(tick, &room_question(offered)) {
+                        None => Polled::Again,
+                        Some(choice) => self.room_question_answered(tick, choice, offered),
+                    }
+                }
             };
             match next {
                 Polled::Again => {}
                 Polled::To(to) => wait = to,
                 Polled::Ended => {
-                    self.camp = None;
+                    // +15BB4, +15BF0: the clip's bottom put back as `rest` returns.
+                    if let Some(c) = self.camp.take() {
+                        self.clip[3] = c.kept_bottom;
+                    }
                     return true;
                 }
             }
@@ -373,7 +402,7 @@ impl Arena {
 
     /// `+0A096`: while Enter is down, round again; let go, the key queue emptied, and back in `+15FFF`: no text,
     /// the rest's end; not all digits (`+1619C`), the question again; its number (`+052B6`) 0, the end; in a
-    /// tavern's room, its own rest (not ported); else the hours, an hour's recovery at once (`+2917C`), the
+    /// tavern's room, its own rest (`room_hours_asked`); else the hours, an hour's recovery at once (`+2917C`), the
     /// status line's message (+15F99: the presentation's) and `peaceful`.
     fn hours_enter_release(&mut self, tick: &Tick) -> Polled {
         if tick
@@ -417,8 +446,7 @@ impl Arena {
             return Polled::Ended;
         }
         if self.level.location_kind == TOWN && self.town.building == TAVERN {
-            self.room_rest(tick, Some(hours));
-            return Polled::Ended;
+            return self.room_hours_asked(tick, hours);
         }
         self.resting.hours = hours;
         self.resting.room = 0;
@@ -649,33 +677,76 @@ impl Arena {
         crate::items::derive(r);
     }
 
-    /// Resting in a tavern's room (`+15CBF` until healed, `+16097` for `asked` hours): the hours, until healed all
-    /// left (DS:1019), else the asked ones within the room's time (`+1DAE8`: past its end, or none left by it, the
-    /// room's time up: DS:747A, its hours 0; more than it has, its question: not ported); each 60 minutes (`+0142D`),
-    /// an hour's recovery (`+2917C`), the hours passed one more (DS:1016) and the room's one less, an enemy active
-    /// ending it; until healed, healed ends it; the room's file is written (`+1D3D1`). Then the vision if due, and
-    /// the player put on a bed (`+23A2C`: a TARG cell drawn); `peaceful` 1, `rest_mode` 0 or 1; the passes end it.
-    fn room_rest(&mut self, tick: &Tick, asked: Option<u16>) {
-        let count = match asked {
-            None => self.room.hours,
-            Some(hours) => {
-                let left = self.room.end.wrapping_sub(self.clock.minutes) as i32;
-                let by_time = if left < 0 { 0 } else { (left as u32).div_ceil(0x3C) as u16 };
-                if by_time == 0 {
-                    // +1DB58: DS:12BC and DS:12BE 0, "Your room time is up" (DS:747A).
-                    self.loot_kind = 0;
-                    self.room.rented = false;
-                    message_box(&mut self.mouse, &mut self.movement, tick);
-                    self.room.hours = 0;
-                    return;
-                }
-                if hours > by_time {
-                    unported("a rest longer than the room's time left: its question (ACD.EXE+1DB23)");
-                    return;
-                }
-                hours
+    /// `+16097`'s check (`+1D7C4`, `rest_mode` 1: DS:12C4 the hours asked, `+1DAE8`): the room's minutes left (its end,
+    /// DS:12CA, less the game's); none or fewer than 60 (the whole hours tested before the rest rounds them up), the
+    /// room's time up: DS:12BC and DS:12BE 0, "The innkeeper tells you your time is up." (DS:747A, +15C2E's look of
+    /// DS:102C's font) in a message box, DS:1019 0; then `+16134`. Else the hours left by it, a part rounded up: asked
+    /// within them and the room's hours (DS:1019), the rest of the asked hours; within them but past the room's hours,
+    /// the question with the room's hours (`+1D805`: only DS:1026's font made current); past them, the question with
+    /// the fewer of those and the room's hours (`+1DB23`: +15C2E's look of DS:1026's font, DS:9288 60h). Its answer
+    /// waits (`choice_wait`).
+    fn room_hours_asked(&mut self, tick: &Tick, asked: u16) -> Polled {
+        let left = self.room.end.wrapping_sub(self.clock.minutes) as i32;
+        let whole = if left < 0 { 0 } else { left as u32 / 0x3C };
+        if whole == 0 {
+            // +1DB58: DS:12BC and DS:12BE 0, "Your room time is up" (DS:747A).
+            self.loot_kind = 0;
+            self.room.rented = false;
+            message_box(&mut self.mouse, &mut self.movement, tick);
+            self.room.hours = 0;
+            // +16134: DS:0D39 | 80h, the view's rectangle cleared (`+04EFD`).
+            self.interface.stale = true;
+            self.view_cleared();
+            return Polled::Ended;
+        }
+        let by_time = (whole + u32::from(left as u32 % 0x3C != 0)) as u16;
+        let offered = if asked <= by_time {
+            if asked <= self.room.hours {
+                self.room_rest(tick, Some(asked));
+                return Polled::Ended;
             }
+            self.room.hours
+        } else {
+            by_time.min(self.room.hours)
         };
+        if !self.open_choice(tick, &room_question(offered)) {
+            return Polled::Ended;
+        }
+        if let Some(c) = &mut self.camp {
+            c.offered = Some(offered);
+        }
+        Polled::To(Wait::RoomQuestion)
+    }
+
+    /// The room's question answered (`+11B4E`'s 0, Yes): the rest of the hours offered (DS:12C4 them, `+1D7D3`); else
+    /// none: `+16134`, DS:0D39 | 80h and the view's rectangle cleared (`+04EFD`).
+    fn room_question_answered(&mut self, tick: &Tick, choice: Choice, offered: u16) -> Polled {
+        if let Some(c) = &mut self.camp {
+            c.offered = None;
+        }
+        if choice == Some(0) {
+            self.room_rest(tick, Some(offered));
+        } else {
+            self.interface.stale = true;
+            self.view_cleared();
+        }
+        Polled::Ended
+    }
+
+    /// Resting in a tavern's room (`+15CBF` until healed, `+16097` for `asked` hours, `room_hours_asked`'s): the hours,
+    /// until healed all left (DS:1019), else the asked ones; each 60 minutes (`+0142D`), an hour's recovery
+    /// (`+2917C`), the hours passed one more (DS:1016) and the room's one less, an enemy active ending it; until
+    /// healed, healed ends it; the room's file is written (`+1D3D1`). Then the vision if due, and the player put on a
+    /// bed (`+23A2C`: a TARG cell drawn); `peaceful` 1, `rest_mode` 0 or 1; the passes end it. An enemy active
+    /// (`+1612B`, `+15D64`) ends it with `peaceful` 0 and no bed; until healed, the room's file isn't written then
+    /// (quirk `room_rest_woken_unsaved`).
+    fn room_rest(&mut self, tick: &Tick, asked: Option<u16>) {
+        let count = asked.unwrap_or(self.room.hours);
+        // +160A0: for asked hours `peaceful` 1 before the hours (the minutes' events read it); until healed (+15BE2)
+        // it stays as it was.
+        if asked.is_some() {
+            self.level.peaceful = 1;
+        }
         self.resting.hours = 0;
         let mut enemies = false;
         for _ in 0..count {
@@ -700,11 +771,21 @@ impl Arena {
                 }
             }
         }
-        // +15D05, +16131: the room's file written with the hours left (`+1D3D1`), whichever rest.
-        self.room_file_written();
+        // +15D05, +16131: the room's file written with the hours left (`+1D3D1`); woken until healed (+15D64), not.
+        if !enemies || asked.is_some() || !rrc_runtime::keeps("room_rest_woken_unsaved") {
+            self.room_file_written();
+        }
         if enemies {
-            unported("an enemy waking the player in a tavern's room (ACD.EXE+15D64, +1612B)");
-        } else if self.vision_due() {
+            // +1612B, +15D64: `peaceful` 0; +16134 (+15D6A): DS:0D39 | 80h, for asked hours the view's rectangle
+            // cleared (`+04EFD`).
+            self.level.peaceful = 0;
+            self.interface.stale = true;
+            if asked.is_some() {
+                self.view_cleared();
+            }
+            return;
+        }
+        if self.vision_due() {
             self.bed_drawn();
             if !self.vision(tick, 2) {
                 return;
@@ -875,6 +956,16 @@ impl Arena {
 }
 
 /// CAMP OPTIONS' choice box (+15C57), in the rest's clip, of DS:1036's tiles (marble.cif's, +15C5F).
+/// The room's question (`+1DB23`, `+1D805`): "You only have %d remaining hours. Rest this long?" (DS:7444, `+08D14`
+/// into DS:1044) with Y and N (DS:72EA, DS:72ED), in DS:1026's font, marble, colour 60h (the hours' question's, or
+/// +15C2E's).
+fn room_question(hours: u16) -> ChoiceBox {
+    let mut b = ChoiceBox::in_program(0, ROOM_LETTERS, ROOM_OPTIONS, REST_CLIP, crate::interface::MARBLE);
+    b.title = crate::status::sprintf(&crate::choice::text(ROOM_QUESTION), &[crate::status::Arg::D(hours as i16)]);
+    b.colour = 0x60;
+    b
+}
+
 fn camp_box() -> ChoiceBox {
     ChoiceBox::in_program(
         CAMP_TITLE,

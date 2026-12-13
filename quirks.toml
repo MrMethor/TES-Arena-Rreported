@@ -282,6 +282,14 @@ shown = "cureall tick 42: player.record.flags"
 provenance = "agent"
 
 [[quirk]]
+name = "day_job_message_last_record"
+at = "ACD.EXE+1B382"
+what = "a tavern's job taken and past its last minute at the day's check (+1B338) is told by +1B5D6 without DS:0F72 set to it: the message's codes take the record dealt with last, another job's when it isn't this one"
+fix = "the codes take the expired job's record"
+shown = "jobexpired tick 24: the screen"
+provenance = "agent"
+
+[[quirk]]
 name = "disease_table_overrun"
 at = "ACD.EXE+2CEAE"
 what = "a spell's disease rolls below 14 on a table of 13 numbers: the 14th is the byte after it (4Fh)"
@@ -995,6 +1003,13 @@ at = "ACD.EXE+285A4"
 what = "A right click that gives up a waiting spell adds spell_cost_paid to the player's spell points: the last cast's cost, kept after a refund and not set by an item's spell, so cancelling an item's spell gives points it never took, past the most too (UESP's glitch)"
 fix = "the points given back once (spell_cost_paid cleared) and at most to the most"
 shown = "dartcancel tick 14: spells.cost_paid"
+provenance = "agent"
+
+[[quirk]]
+name = "room_rest_woken_unsaved"
+at = "ACD.EXE+15D64"
+what = "a rest until healed in a tavern's room woken by an enemy returns without writing the room's file (+1D3D1), which the rest for asked hours writes on the same path (+1612B, +16131): the hours slept come back when the file is read again (+1D98C, the next rest)"
+fix = "the room's file written with the hours left, as the rest for asked hours writes it"
 provenance = "agent"
 
 [[quirk]]

@@ -1,0 +1,42 @@
+description = "The escort's job taken at the village's tavern and a room got for two days, then 48 hours rested in it: the job past its last minute at the second midnight, told while resting, and the escorted out of the party (ranked item 14)"
+inputs = "roomjob.inputs"
+seconds = 710.0
+
+[from]
+session = "tavern"
+tick = 70
+cycle = 5234948141
+
+[trace]
+hash = "3bcf148089d3d931fdeb02a64ca8f486f850c482143054944923e6fe4fa379fe"
+run = "f75f4405bd017e23c971bb63816ee6e08184e9484439981bc0c0401aa74e5fa4"
+ticks = 92
+clockwork = "0.1.0"
+memory = "a3e38c10a3d22a7acaac19bd4a09bfc85dcae42c46980e41036ff69bfb1770b9"
+identity = "2e23c5fc3b8f225936368d6e72a85ff40f2400d195d32dca5715290c8736e5ed"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the tavern's keeper at (13, 10)"
+
+[edit.value]
+x = 1728
+y = 1600
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256

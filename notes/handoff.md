@@ -17,6 +17,13 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-13, item 14's first part**: parallel sessions' 36 commits taken in (ranked items 1 to 13, the census of
+  `810910b`), their journal lines merged by time (`a29c798`); Windows packages built at `a29c798`
+  (`tools/package-windows.sh`). Item 14 (notes/systems.md, "Rest" and "The days' events"): a room's hours asked and the
+  question past them (`+1DB23`), the enemy's checks in a room's rests (quirk `room_rest_woken_unsaved`, unshown), the
+  day's check of the taverns' jobs (`+1B338`, quirk `day_job_message_last_record`, shown by `jobexpired`); `rest` sets
+  `clip_rect`'s bottom 92h while it runs, which the expiry's box in a room's rest centred on. Five sessions added (`roomrestask`, `roomrestno`,
+  `roomrestclock`, `roomjob`, `jobexpired`), each matching whole. Left of item 14: `+1AAEC`, `+1D6BE`.
 - **2026-12-12, item 13**: the census of `810910b` (379 sessions) kept the three known items. Item 13 closed
   (notes/systems.md, "The services' screens"): a worn item sold after its question (`+20FFC`), a bar text past three
   lines in pages with "...More", whose wait is the sync point `page_wait` (the port's `bar_pages`, waited at by the

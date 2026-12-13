@@ -1,0 +1,16 @@
+description = "Thirty hours asked in a tavern's rented room with 24 left: the room's question answered Y, 24 hours rested (ranked item 14)"
+inputs = "roomrestask.inputs"
+seconds = 710.0
+
+[from]
+session = "room"
+tick = 55
+cycle = 5518305775
+
+[trace]
+hash = "553d5f2386ce88a058af404918b49305c56f90454ae1bd40e200df61d5ae0a2b"
+run = "85b2ef3eb5bd603b81e0cdff99003c2127b0fb6c1dcbfcfd3caac1817cc26af0"
+ticks = 37
+clockwork = "0.1.0"
+memory = "a93dd1c77013629293dbc270c11b08618b2748f711a17569960cbde5a9fb96a6"
+identity = "5a5ba8225106308a43dbc1ac84082e77f32c62a0025181340dd5cf0a141af1f6"

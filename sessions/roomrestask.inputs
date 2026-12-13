@@ -1,0 +1,13 @@
+# From room's end (tick 55: the village's tavern, a room rented for a day): R (rest_key: +1D324 reads the room's
+# file), C (camping a while: the hours' editor), 30 and Enter: more than the 24 hours the room's time leaves, so
+# +1DB23's question ("You only have 24 remaining hours. Rest this long?", choice_box with Y and N) answered Y: +16097,
+# 24 hours of 60 minutes, the player put on a bed (+23A2C), three passes and "You wake up..." answered by a click.
+# Roadmap phase 5, ranked item 14.
+692000:r
+694000:c
+696000:3
+696500:0
+697000:{keydown enter}
+697300:{keyup enter}
+700000:y
+706000:{click 320 90}

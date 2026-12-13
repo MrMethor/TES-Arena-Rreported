@@ -1,0 +1,8 @@
+# From roomjob's tick 36 (the village's tavern, the escort's job taken, its last minute 347760, a room got), the clock
+# by an edit a minute before the midnight past it (348479) and DS:0F72 by an edit the tavern's fourth record (0E45h,
+# where the tavern's session had it): at the midnight's day check (+1B338) the escort's job is past its last minute,
+# told awake (4FCh, +1B5D6) with DS:0F72's codes (quirk day_job_message_last_record), the escorted out of the party
+# (+1B5B4); the box answered. Ranked item 14.
+694000:{mouse 320 100 1}
+694300:{mouse 320 100 0}
+697000:{mouse 330 80 0}

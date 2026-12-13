@@ -1,0 +1,12 @@
+# From room's end (tick 55: the village's tavern, a room rented for a day), the game's clock ten hours back by an
+# edit (a scenario: the room's time then leaves 34 hours, its file 24): R, C, 30 and Enter: within the room's time
+# but past its hours, so +1D805's question ("You only have 24 remaining hours..." with the room's hours) answered Y:
+# 24 hours rested, the bed, three passes and "You wake up..." answered by a click. Roadmap phase 5, ranked item 14.
+692000:r
+694000:c
+696000:3
+696500:0
+697000:{keydown enter}
+697300:{keyup enter}
+700000:y
+706000:{click 320 90}
