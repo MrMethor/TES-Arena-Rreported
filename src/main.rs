@@ -2899,8 +2899,13 @@ impl Arena {
                             // +26B50: the level-up, before the minute's rest.
                             let levels = std::mem::take(&mut self.levels_gained);
                             if self.level_gained(tick, levels) {
+                                // Among several minutes the check runs only with `peaceful` 0, no enemy and not
+                                // `player_state` & 20h: a camp's passes run with `peaceful` 1, a journey with the
+                                // state's 20h, and a collapse's hour follows the minute's own check, which took the
+                                // kill's flag. A tavern's room rested in until healed keeps `peaceful` as it was:
+                                // a kill's last enemy, then the rest within the minute, shows the screen there.
                                 if minutes > 1 {
-                                    unported("a new level's screen among several minutes (resting)");
+                                    unported("a new level's screen in a tavern room's rest until healed (+15CBF)");
                                 }
                                 return true;
                             }

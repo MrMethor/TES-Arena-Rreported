@@ -77,6 +77,8 @@ impl crate::Arena {
         self.boxed_message_over_view(tick, text(0x7AE0), look);
         self.resting.room = 1;
         self.recover(1);
+        // The minute's level check ran before its fatigue (no enemy, so it ran) and took the kill's flag: no new
+        // level's screen in the hour.
         if self.advance_minutes(tick, 60) {
             crate::unported("a new level's screen in a collapse's hour (ACD.EXE+29087)");
         }

@@ -183,7 +183,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     matching whole. Item 15 closed.
 16. A level gained during a rest of several minutes (phase 6, `advance_minutes`), the main quest's question before a
     journey (phase 8, +1621B). The question, read, is the player's condition's (poisoned, diseased...): ported
-    2026-12-13, sessions `journeysick` and `journeysickno` matching whole.
+    2026-12-13, sessions `journeysick` and `journeysickno` matching whole. The level's screen among several minutes
+    is checked only with `peaceful` 0, no enemy and not `player_state` & 20h: a camp's passes run with `peaceful` 1,
+    a journey with the state's 20h, a collapse's hour after the minute's own check took the kill's flag; only a
+    tavern's room rested in until healed (`+15CBF`, `peaceful` as it was) right after a kill's last enemy reaches it,
+    noted, left to a play that meets it. Item 16 closed.
 17. The renderer's other flats (phase 11): still (+0C26E), animated from a CFA (+0C539) or a DFA (+0C2CE), drawn by
     +09546's rows (+0C166), moved with their lights (+0C2AA, +0C2BF); a wall's top from above (+0CBEC); the floor half
     filled (+0D4BC); key 0's picture (+04D46); the music volume told to the driver (+10DB8); a town's song after a

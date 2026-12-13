@@ -33,8 +33,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   (no recorded level has such a flat), matching whole. Item 15 closed. Item 16's question before a journey
   (`+1621B`) is the player's condition's, not the main quest's: ported, a screen of its own in the province map's
   round (`journeysick`, `journeysickno`, matching whole; `journeysick` at 676 s ended inside the pass that entered the
-  town and its AUTOMAP.64 differed there, so it runs to 680 s). Left of item 16: a level gained in a rest of several
-  minutes.
+  town and its AUTOMAP.64 differed there, so it runs to 680 s). A level gained in a rest of several minutes: the
+  check needs `peaceful` 0 and no `player_state` & 20h, so a camp's passes and journeys never show it; only a tavern
+  room's rest until healed right after a kill can (noted in `advance_minutes`). Item 16 closed. Next: item 17.
 - **2026-12-12, item 13**: the census of `810910b` (379 sessions) kept the three known items. Item 13 closed
   (notes/systems.md, "The services' screens"): a worn item sold after its question (`+20FFC`), a bar text past three
   lines in pages with "...More", whose wait is the sync point `page_wait` (the port's `bar_pages`, waited at by the
