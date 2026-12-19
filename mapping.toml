@@ -703,7 +703,7 @@ note = "FOG.TXT's first bytes in EMS (page 45h), which mark_seen raises at the m
 field = "clip"
 at = "clip_rect"
 type = "u16[4]"
-note = "the drawing clip: the view's rectangle (view_rect) while the view and move_player run, then the one view_clip kept (clip_kept): carried, since the services' and the screens' own clips aren't modelled"
+note = "the drawing clip: the view's rectangle (view_rect) while the view and move_player run, then the one view_clip kept (clip_kept), the screen's after a service's screen kept or put back (+16DD6, +16DF3): carried, since the services' and the screens' own clips aren't modelled"
 
 [[carry]]
 field = "level.people_carried"

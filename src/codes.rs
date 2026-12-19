@@ -190,15 +190,14 @@ const LISTS_SEGMENT: u32 = 0x6B25;
 impl Arena {
     /// Words written at `offset` in the town's lists' segment by code that left DS there (quirk
     /// `store_name_cell_written_far`): where they fall in the level's map (DOS's block, `level.map_segment`: 6D5Eh after
-    /// the character sheet, so 6B25h:8A52 is its words 13153 and 13154), its words; elsewhere not ported (the map at
-    /// 73DFh, as the village's store is first entered: the block before it, which nothing reads there).
+    /// the character sheet, so 6B25h:8A52 is its words 13153 and 13154), its words; elsewhere nothing (the map at
+    /// 73DFh, as the village's store is first entered: the memory before it, where the map read back after the sheet
+    /// goes, which nothing reads until that read writes it: sessions buy and sell).
     fn lists_segment_written(&mut self, offset: u32, words: &[u16]) {
         let at = (LISTS_SEGMENT * 16 + offset).checked_sub(u32::from(self.level.map_segment) * 16);
         let index = at.filter(|b| b % 2 == 0).map(|b| (b / 2) as usize);
-        let place = index.and_then(|i| self.map.as_mut().and_then(|map| map.get_mut(i..i + words.len())));
-        match place {
-            Some(place) => place.copy_from_slice(words),
-            None => unported("words written in the town's lists' segment outside the level's map (ACD.EXE+2E01A)"),
+        if let Some(place) = index.and_then(|i| self.map.as_mut().and_then(|map| map.get_mut(i..i + words.len()))) {
+            place.copy_from_slice(words);
         }
     }
 }

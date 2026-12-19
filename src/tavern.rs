@@ -245,15 +245,19 @@ impl Arena {
         self.drawn.extend([crate::drawn::Drawn::Picture(file, 0x10), crate::drawn::Drawn::Banner(name)]);
     }
 
-    /// `+16DD6`: the buffer kept (`+0A69E`), the clip the screen's (`+09A98`): the presentation's.
+    /// `+16DD6`: the buffer kept (`+0A69E`, the presentation's), the clip the screen's (`+09A98`), left so: the next
+    /// pass's view_clip keeps it, and a box the world's pass centres on the clip before the interface is drawn
+    /// again (a job's end at the day's turn) is centred on the screen.
     pub(crate) fn screen_kept(&mut self) {
         self.drawn.push(crate::drawn::Drawn::KeepScreen);
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
     }
 
     /// `+16DF3`: the buffer kept put back (`+0A7A0`) and copied to the screen (`+09466`), the clip the screen's, the
     /// interface drawn again (DS:0D39 | 80h).
     pub(crate) fn screen_back(&mut self) {
         self.drawn.extend([crate::drawn::Drawn::ScreenBack, crate::drawn::Drawn::Copied]);
+        self.clip = crate::interface::SCREEN_CLIP.to_vec();
         self.interface.stale = true;
     }
 

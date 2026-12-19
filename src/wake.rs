@@ -71,6 +71,9 @@ pub struct Waking<'a> {
     /// `encounter_taunted` (DS:12AC), which `+1A314` sets and `+1A387` reads, and a person's armour counts in
     /// (`+26ED6`).
     pub taunted: &'a mut u16,
+    /// `loaded_flag_80` (DS:191D): with it in a town, the house's keeper and people taken out as creatures are
+    /// placed (`+25D0A`'s `+050B9`).
+    pub loaded_80: u8,
     /// The spells' effects' timers (DS:1020's block, `spell_timers`): the final boss's own (`+1A814`).
     pub spell_timers: &'a mut Vec<u8>,
 }
@@ -664,6 +667,11 @@ impl Waking<'_> {
             a.state = 0;
             self.held_item(i, x, y);
             self.counts.enemies_in_use += 1;
+        }
+        // +25E06: `+050B9`, once all are placed (not when an actor was short, +25E0C): in a town's level with
+        // `loaded_flag_80` (a game loaded, a theft seen), the keeper and the people taken out of the map.
+        if self.level.location_kind == 4 && self.loaded_80 != 0 {
+            crate::house_emptied_in(self.map, self.level);
         }
     }
 

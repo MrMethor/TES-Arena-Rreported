@@ -1,0 +1,11 @@
+# From room's end (tick 55: the village's tavern, a room rented for a day), `loaded_flag_80` 80h by an edit: R held,
+# C, 24 and Enter: the room's 24 hours asked (+16097); an hour's encounter roll (+1A1BA) makes creatures placed near
+# the player (+1A314, +25D0A), its end taking the keeper out of the map (+050B9); none active, the rest goes on.
+# Roadmap 14.
+692000:{keydown r}
+692400:{keyup r}
+694000:c
+696000:2
+696500:4
+697000:{keydown enter}
+697300:{keyup enter}

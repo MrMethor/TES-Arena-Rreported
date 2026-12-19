@@ -1,0 +1,23 @@
+# From tavern's end (tick 70: inside the village's tavern), as room two cells from the keeper by edits: a click on
+# him, his word answered, the escort's job taken (Y) and its word answered; G, the first room, 1 day, YES, YES; E.
+# The clock day 241 at 21:00 by an edit at the menu (tick 18): the world's next minute is a new day's (+01607), whose
+# check (+1B338) finds the job past its end (day 241's noon): its message (+1B5D6: not resting, DS:6DAC's byte for
+# kind 3 + 4FAh, 1276: the escorted hurries away) answered by a click, the escorted out of the party (+1B5B4).
+# Roadmap 14.
+656000:{mouse 320 90 0}
+657000:{click 320 90}
+660000:{click 320 90}
+663000:y
+666000:{click 320 90}
+669000:g
+672000:{keydown enter}
+672300:{keyup enter}
+675000:1
+676000:{keydown enter}
+676300:{keyup enter}
+679000:{mouse 224 133 0}
+679500:{click 224 133}
+681500:{mouse 224 133 0}
+682000:{click 224 133}
+685000:e
+689000:{click 160 60}

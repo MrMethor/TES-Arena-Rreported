@@ -270,9 +270,9 @@ impl Arena {
             minutes: self.clock.minutes,
             rest_room: &mut self.resting.room,
             taunted: &mut self.encounter_taunted,
+            loaded_80: self.games.loaded_80,
             spell_timers: &mut self.spells.timers,
         }
         .guards(province, location_type, &party, gone);
-        self.house_emptied();
     }
 }

@@ -17,6 +17,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-19**: a session started on a checkout of `e47784c` (12-12) did item 14 again and found on pushing that
+  the parallel session's items 14 to 18 were there; its commit is kept on that machine's local branch only, and
+  three changes the line here lacked were carried over: a service's screen kept or put back (`+16DD6`, `+16DF3`)
+  leaves the screen's clip (`jobexpiredmenu`: a job's end as the tavern's menu closes, its box centred on the
+  screen); `+25D0A` ends with `+050B9`, the house emptied (in `wake::place`, theft's own call taken out;
+  `roomrestwoken`: an hour's encounter in a room's rest, its creatures not active); the lists' segment written
+  outside the map is no longer noted unported (the census of `e47784c`, 382 sessions, noted it in 28 store sessions:
+  nothing reads that memory). **Before work, `git fetch origin master` and compare: another session may have gone on.**
+  To read a picture between ticks that differs: the original's are in the trace (`frames`, cache objects of deflated
+  FRM1), the port's in `.rrc/compare/SESSION/frames/TICK-N.frm`.
 - **2026-12-13, item 14's first part**: parallel sessions' 36 commits taken in (ranked items 1 to 13, the census of
   `810910b`), their journal lines merged by time (`a29c798`); Windows packages built at `a29c798`
   (`tools/package-windows.sh`). Item 14 (notes/systems.md, "Rest" and "The days' events"): a room's hours asked and the

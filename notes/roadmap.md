@@ -174,7 +174,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     resting, `jobexpired` awake; quirk `day_job_message_last_record`, shown), each matching whole; on the way the
     clip's bottom while `rest` runs (`+15B8E`). Then a tavern's job going to a dungeon (`+1AAEC`: the palace's offer's
     code shared, `tavernjobdungeon`, a record only a save could make) and a room on the taverns' holiday (`+1D6BE`,
-    `+1D756`: `roomholiday`, free for 24 hours), each matching whole. Item 14 closed.
+    `+1D756`: `roomholiday`, free for 24 hours), each matching whole. Item 14 closed. 2026-12-19, from a session
+    that did item 14 again on an older checkout: a service's screen leaves the screen's clip (`jobexpiredmenu`), and
+    `+25D0A` ends by emptying the house (`roomrestwoken`), each matching whole.
 15. The wilderness's treasure (phase 7): a pile taken there (+24C2E), a wild dungeon's level treasure (DS:4D2C's sixth
     entry), a treasure in a quest's dungeon clicked (+23873). Done 2026-12-13: the first two are never in play (the
     wilderness has no TARG cell, its flats can't be clicked, and every level entered clears its flag; notes/systems.md

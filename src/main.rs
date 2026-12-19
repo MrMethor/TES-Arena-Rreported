@@ -1846,6 +1846,7 @@ impl Arena {
             minutes: self.clock.minutes,
             rest_room: &mut self.resting.room,
             taunted: &mut self.encounter_taunted,
+            loaded_80: self.games.loaded_80,
             spell_timers: &mut self.spells.timers,
             }
             .flat_drawn(x, y, number, cell);
@@ -3301,13 +3302,8 @@ impl Arena {
     /// it, `+040FD`), the keeper and the people taken out: each cell of the map whose high nibble is 8 (a flat's) and whose low byte is
     /// `keeper_flat` or one of the INF's `*ITEM 83` to `90` (DS:C987's 8, `level_creature_flats` from 51) emptied.
     fn house_emptied(&mut self) {
-        let keeper = self.level.keeper_flat;
-        let people: Vec<u8> = self.level.creature_flats.iter().skip(51).take(8).copied().collect();
-        for cell in self.map.iter_mut().flatten().take(0x4000) {
-            let low = *cell as u8;
-            if *cell >> 12 == 8 && (low == keeper || people.contains(&low)) {
-                *cell = 0;
-            }
+        if let Some(map) = self.map.as_deref_mut() {
+            house_emptied_in(map, &self.level);
         }
     }
 
@@ -7148,6 +7144,18 @@ fn main() -> std::process::ExitCode {
 pub(crate) const CURRENT_COLOUR: u8 = 0xFF;
 
 /// The screen's clip (+09A98 with 0, 0, 140h, C8h).
+/// `+050B9`'s emptying, of `map` by `level`'s keeper and people (`Arena::house_emptied`; `+25D0A` ends with it too).
+pub(crate) fn house_emptied_in(map: &mut [u16], level: &Level) {
+    let keeper = level.keeper_flat;
+    let people: Vec<u8> = level.creature_flats.iter().skip(51).take(8).copied().collect();
+    for cell in map.iter_mut().take(0x4000) {
+        let low = *cell as u8;
+        if *cell >> 12 == 8 && (low == keeper || people.contains(&low)) {
+            *cell = 0;
+        }
+    }
+}
+
 fn screen_clip() -> Vec<u16> {
     interface::SCREEN_CLIP.to_vec()
 }

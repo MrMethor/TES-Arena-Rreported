@@ -1,0 +1,22 @@
+description = "A room rented in the village's tavern, `loaded_flag_80` by an edit as a game loaded leaves it: 24 hours asked in the room (+16097), an hour's encounter roll (+1A1BA: 20 in a hundred in a town's place) makes creatures placed near the player (+1A314, +25D0A), which ends with the keeper taken out of the map (+050B9); none active yet, the rest goes on to its end (roadmap 14)"
+inputs = "roomrestwoken.inputs"
+seconds = 707.0
+
+[from]
+session = "room"
+tick = 55
+cycle = 5518305775
+
+[trace]
+hash = "ab48e37280fa53ad71d137b75ea5fc42634aebc00001f0ae0647015bfd3fed8a"
+run = "29ecaaf9f0f192102bd38f31a6373b2860801d37dc6a00ce392e9f2a12bf47a0"
+ticks = 20
+clockwork = "0.1.0"
+memory = "09504bc2c16ad38839173356eddd68412caaa0c15e569aef54cff2c52b225a1e"
+identity = "0b2d8652237fd6f045496e65bdb6f044f679e81c0d7f1b4d5596a591dc17b58b"
+
+[[edit]]
+tick = 2
+at = "loaded_flag_80"
+note = "a scenario: a game loaded (80h), so the hours' encounters are rolled in a town's places"
+value = 128

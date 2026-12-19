@@ -17775,3 +17775,12 @@
 {"t":1797174589,"cmd":"compare","args":["questtharn","--transplant","1"],"ok":true,"session":"questtharn","end":"match"}
 {"t":1797174616,"cmd":"suspects","args":["rollmode"],"ok":true}
 {"t":1797174625,"cmd":"suspects","args":["cheatkeys"],"ok":true}
+{"t":1797706321,"cmd":"compare","args":["jobexpiredmenu","--transplant","1"],"ok":true,"session":"jobexpiredmenu","end":"match"}
+{"t":1797706334,"cmd":"compare","args":["roomrestwoken","--transplant","1"],"ok":true,"session":"roomrestwoken","end":"match"}
+{"t":1797706334,"cmd":"compare","args":["jobexpired","--transplant","1"],"ok":false}
+{"t":1797706334,"cmd":"compare","args":["roomjob","--transplant","1"],"ok":false}
+{"t":1797706334,"cmd":"compare","args":["roomholiday","--transplant","1"],"ok":false}
+{"t":1797706341,"cmd":"compare","args":["stealcall","--transplant","1"],"ok":true,"session":"stealcall","end":"match"}
+{"t":1797706348,"cmd":"compare","args":["stealseen","--transplant","1"],"ok":true,"session":"stealseen","end":"match"}
+{"t":1797706390,"cmd":"suspects","args":["jobexpiredmenu"],"ok":true}
+{"t":1797706406,"cmd":"suspects","args":["roomrestwoken"],"ok":true}

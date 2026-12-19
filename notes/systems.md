@@ -472,7 +472,10 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   0, the room's file written, the view cleared. Until healed (`+15CBF`, U) its check (`+15D64`) returns without the
   file's write (quirk `room_rest_woken_unsaved`, unshown: no session has an enemy then). `rest` keeps `clip_rect`'s
   bottom and sets it 92h while it runs (`+15B8E`, put back at `+15BB4` and `+15BF0`): a message box in a room's rest,
-  which runs within it, centres on it; a camp's passes, after it, don't.
+  which runs within it, centres on it; a camp's passes, after it, don't. An hour's encounter in a game loaded
+  (`roomrestwoken`, `loaded_flag_80` by an edit) makes creatures placed near the player (`+1A314`, `+25D0A`, whose
+  end takes the house's keeper and people out of the map, `+050B9`: `wake::place`), none active, so the rest goes on:
+  an enemy ending a room's rest is still shown by no session.
 - Not ported: a room's rest's mode after a vision played live (+16118).
 - The choice box (+11B4E, +324BA; its poll the sync point `choice_wait`, +32658): the mouse read once before the
   poll's loop (+3264E); each poll: the left button picks (the row whose box top the mouse is at or below, once
@@ -1393,7 +1396,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:6DAC[kind] + 4FAh, in a box over the view (parchment and EEh on a journey, marble and 60h else); an escort's
   (kind 3) companion leaves (`+1B5B4`); its flags 0, as any other state's. The message's codes take DS:0F72's record,
   which `+1B5D6` doesn't set (quirk `day_job_message_last_record`, shown by `jobexpired`). Sessions `roomjob` (told
-  resting), `jobexpired` (awake, DS:0F72 another record by an edit).
+  resting), `jobexpired` (awake, DS:0F72 another record by an edit), `jobexpiredmenu` (as the tavern's menu closes:
+  the box centred on the screen's clip the menu's screen left, below "The drawing clip").
 - The screens of regions' set-up (`+31A24`): while DS:B7E4 is 0 (the world map's, `+26FFC`) the palette faded to
   black in 6 steps before the picture and to the MNU's own (read after its picture, its header's flags 100h) in 6
   after the buffer's copy; the world map's call (`+270AE`) draws outprov.cif's IMG of the player's province
@@ -2952,7 +2956,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   set-up's and the screens' (`boxed_message`) on the screen's; the world map's (`world_map_box`) on the screen's in
   DS:102C's font, `parch.cif`'s tiles and colour EEh. The save's and the load's "Kindly waiteth" (`Drawn::Message`)
   is centred in `clip`. `clip_rect` itself is carried at a transplant, not compared: the services' and screens' own
-  clips aren't modelled.
+  clips aren't modelled, but for a service's screen kept and put back (`+16DD6`, `+16DF3`: `screen_kept`,
+  `screen_back`), which leave the screen's clip: a job's end found at the day's turn as a tavern's menu closes is
+  centred on the screen (`jobexpiredmenu`), not the view (2026-12-19).
 - interface_redraw also leaves DS:102C's font current (`+04E72`).
 - The view's clip left kept after an exit changes nothing the game does: the clip's other readers are drawing (the
   pointer taken off below it, `+2F338`) or run under the view's clip (move_player's zones `+285DC`, a place spell's
