@@ -1,0 +1,49 @@
+description = "In the wilderness, a den (ndent1.img, the INF's item 15, keeper_flat) put before the player by a scenario's edit and clicked: entered as a dungeon (+1F74C: +04EFD, +008EC; roadmap phase 7)"
+inputs = "wildtent.inputs"
+seconds = 696.0
+
+[from]
+session = "wild"
+tick = 162
+cycle = 5438176851
+
+[trace]
+hash = "24a0b09d5d1db8370642219089252789251caf82b43de2db925c6aa2a2097339"
+run = "06710a04e86ddc9a0e9f163681f7618eadcb758a3c5d2de382d32171fef4de26"
+ticks = 52
+clockwork = "0.1.0"
+memory = "e0a42713623f30ca2ea5c52cf687b20e87ca192e48fb946e561e7b0abe068660"
+identity = "df1768085208ad6b4473853a2c9bdebeb13a991c62dae6d52040111b2b917baf"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (9, 108), beside the crypt's cell's column"
+
+[edit.value]
+x = 1216
+y = 13888
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (9, 108), beside the crypt's cell's column"
+
+[edit.value]
+x = 1216
+y = 13888
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing away from the crypt (-y)"
+value = 256
+
+[[edit]]
+tick = 3
+at = "MEM+76982"
+type = "u16"
+note = "a scenario: a den (8025h: flat 25h, keeper_flat) at (73, 43), a cell before the player once the window moved"
+value = 32805

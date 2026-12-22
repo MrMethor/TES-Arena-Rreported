@@ -655,15 +655,20 @@ impl Arena {
                 let (w, h) = (r(2).wrapping_sub(x).wrapping_add(1), r(3).wrapping_sub(y).wrapping_add(1));
                 self.drawn.extend([crate::drawn::Drawn::Clear(x, y, w, h), crate::drawn::Drawn::Copied]);
             }
-            8 | 9 => {
-                self.wild_left();
-                self.player.state |= 0x80;
-                self.flags.world |= 0x80;
-                self.flags.world2 &= 0xFDFF;
-                self.level.location_kind = 3;
-            }
+            8 | 9 => self.wild_dungeon_entered(),
             _ => {}
         }
+    }
+
+    /// `+008EC`: a dungeon of the wilderness's entered (a special wall 8 or 9, a den's flat clicked): the window kept
+    /// (`+21C8C`), `player_state` | 80h, `world_flags` | 80h, `world_flags2` & FDFFh, `location_kind` 3; the loop's
+    /// top makes it.
+    pub(crate) fn wild_dungeon_entered(&mut self) {
+        self.wild_left();
+        self.player.state |= 0x80;
+        self.flags.world |= 0x80;
+        self.flags.world2 &= 0xFDFF;
+        self.level.location_kind = 3;
     }
 
     /// `+04054` with the building's song and kind (DS:0FF0, DS:0D48): DS:191D 0; its MIF's name (`+0506D`: the

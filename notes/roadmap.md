@@ -206,6 +206,10 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     2026-12-13 (notes/systems.md, "The command keys' others"): sessions `rollmode` and `cheatkeys` matching whole; N
     held changes nothing the game does. Item 18 closed.
 
+19. The wilderness's den clicked (phase 7, +1F74C): the INF's first flat of item 15 (`ndent1.img`) entered as a
+    dungeon, the view cleared first. Done 2026-12-22, session `wildtent` (a scenario: the den put in the map before
+    the player), matching whole into the den's dungeon.
+
 **Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the
 command line's game number, a creature's body clicked, the guild closed with enemies about...), taken as a session or
 a play reaches them. After items 1 to 3, a play of the person's from power-on through a first hour, followed alongside,

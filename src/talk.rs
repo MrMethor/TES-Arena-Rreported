@@ -153,7 +153,8 @@ impl Arena {
     }
 
     /// `+1F73C`: a flat clicked, its kind its state less `flat_base` (the low byte). The level's keeper's flat
-    /// (`keeper_flat`): in the wilderness its building entered (`+04EFD`, `+008EC`), else nothing. In the wilderness,
+    /// (`keeper_flat`, the INF's first of item 15: the wilderness's den, not the haystack after it): in the wilderness
+    /// the view cleared (`+04EFD`) and a dungeon entered (`+008EC`), else nothing. In the wilderness,
     /// but with the record's `flags2` & 80h, the water's two kinds (`water_flat` and the next): `+23710`. Else nothing
     /// in the wilderness; in a town nothing but for a kind among the INF's items 16 to 31, the town's people standing
     /// (`+1FD15`: `town_flat_kinds`, its place put in DS:126C, the `automap_view` scratch): `+1F790`. True when its
@@ -162,8 +163,10 @@ impl Arena {
         let kind = u16::from(record.state).wrapping_sub(self.level.flat_base) as u8;
         let wild = self.flags.world2 & 0x200 != 0;
         if kind == self.level.keeper_flat {
+            // +1F74C: in the wilderness, the den (`ndent1.img`) entered: the view cleared, then a dungeon.
             if wild {
-                unported("a keeper's flat clicked in the wilderness (ACD.EXE+1F74C: +04EFD, +008EC)");
+                self.view_cleared();
+                self.wild_dungeon_entered();
             }
             return false;
         }

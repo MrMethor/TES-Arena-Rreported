@@ -1,0 +1,5 @@
+# From wild's end (tick 162), by edits at (9, 108) facing -y, the window moved (73, 44): a den (keeper_flat, 8025h) put at (73, 43)
+# by a scenario's edit (at tick 3: the map's segment 73DFh, its word at 2B92h), a cell before the player, and clicked: +1F74C
+# clears the view (+04EFD) and makes it a dungeon (+008EC: the window kept, player_state | 80h, location_kind 3). Roadmap phase 7.
+683000:{mouse 320 80 0}
+684000:{click 320 80}

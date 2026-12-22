@@ -6051,6 +6051,26 @@ impl Screen {
         for d in scene.drawn.iter().filter(|d| matches!(d, drawn::Drawn::MapOverlay { .. })) {
             self.drawn(d, frame);
         }
+        // The view cleared by a click the command keys took after the compass (a den in the wilderness, `+1F74C`'s
+        // `+04EFD`) in a pass that draws nothing else of its own (no box, wait, kept screen or copy): the pass's copy
+        // shows it.
+        let ordinary = |d: &drawn::Drawn| {
+            matches!(
+                d,
+                drawn::Drawn::Compass
+                    | drawn::Drawn::Clear(..)
+                    | drawn::Drawn::Interface { .. }
+                    | drawn::Drawn::SkyColours { .. }
+                    | drawn::Drawn::Colour { .. }
+                    | drawn::Drawn::MapOverlay { .. }
+                    | drawn::Drawn::BarPointer(..)
+            )
+        };
+        if after.iter().all(ordinary) {
+            for d in after.iter().filter(|d| matches!(d, drawn::Drawn::Clear(..))) {
+                self.drawn(d, frame);
+            }
+        }
         self.effect_drawn(scene);
         // +04C83: the interface drawn again in the pass's command keys, to the buffer and the screen (a screen closed
         // over it, a spell's effect: `interface_state` & 80h); before it the sky's colours (`+22C81`, `+22D68`).

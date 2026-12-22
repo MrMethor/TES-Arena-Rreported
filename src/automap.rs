@@ -837,7 +837,7 @@ pub struct Cells {
     pub floor_limit: u16,
     pub exits: (u8, u8),
     pub special: Vec<u8>,
-    /// `keeper_flat` (DS:C943): the wilderness's tents and haystacks.
+    /// `keeper_flat` (DS:C943): the wilderness's den (`ndent1.img`, the INF's first of item 15).
     #[serde(default)]
     pub keeper: u8,
 }

@@ -1063,8 +1063,13 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 
 - A click on a flat or an NPC (`+1F531`, in `+1F4AC`): in a building of a kind DS:869B lists (4 tavern, 5 temple,
   7 mages' guild, 6 equipment), its handler from DS:869F's far table: `tavern_menu` +1D27C, `temple_menu` +1DB98,
-  `guild_menu` +1C07E, `equipment_menu` +20DCE. In the wilderness a flat of kind 15 (DS:C943, the INF's `*ITEM 15`:
-  tents, haystacks) is a dungeon too (`+008EC`), and the water flats `+23710`.
+  `guild_menu` +1C07E, `equipment_menu` +20DCE. In the wilderness the flat `keeper_flat` (DS:C943, the first of the
+  INF's `*ITEM 15`: in MWR.INF `ndent1.img`, a den with a skull over its door; the haystack after it isn't) is a
+  dungeon too (`+1F74C`: the view cleared, `+04EFD`, then `+008EC`, as special walls 8 and 9), and the water flats
+  `+23710`. Ported 2026-12-22, session `wildtent` (a scenario: a den put a cell before the player in the map, 8025h,
+  and clicked; matching whole into its dungeon). A special wall straight ahead takes any click in the view first
+  (`+28C16`, inside the view's click), so a den before the crypt's door is never clicked. The view's clear comes in
+  the command keys after the compass; the pass's copy shows it.
 - DS:137F (`town.service`, mapped 2026-11-26): set to the building's kind at its door by `+168F8` (the hours'
   check: FFh on the kind's holiday, or for kinds but 1, 5, 6 and 7; a guild's or a store's entered by night keeps
   its kind, closed), again by each service's menu (`tavern_menu` 4 before its enemies' check, `temple_menu` 5,
