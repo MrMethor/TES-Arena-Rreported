@@ -668,8 +668,9 @@ the game's main clears it (`+010B0`) and runs the main menu with its intro, as a
   colour) at a level's load, the fog's change and a game's read. A transplant now gives it (`light_block_blend`), and
   `Drawn::DarkTable` (each `+0AAA2`) makes it again in the port too. `questgrovepiece` from its tick 22 differed in
   the whole floor and ceiling: its eye jumps at that tick without the planes' tables built again, so the next frame
-  casts them from the tables built at the old angle (128 for 256); a transplant gives the tables' memory, and what
-  it was built at is now found from its first rows (`planes::Planes::held_build`).
+  casts them from the tables built at the old angle (128 for 256), until a build (a turn); a drawing slip of the
+  original that changes nothing the game does (the planes' pixels alone), reproduced. A transplant gives the tables'
+  memory, and what it was built at is now found from its first rows (`planes::Planes::held_build`).
 - The death by a status effect (`+2F0C9`): the status step in the minute, after `input_frame`, takes the health to 0;
   `+26B14` then marks the interface stale and `command_keys`' `interface_redraw` draws the gauges again, empty. The
   next pass leaves the loop at its top (`+0A453`) and draws no gauges. Session `deathpoison` (from `dungeon`'s tick
