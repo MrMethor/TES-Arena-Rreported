@@ -859,9 +859,22 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - A swing that reaches no actor (`+03D43`): at the cell ahead (`player_cell` + DS:E38C by the view's eighth of a
   turn), a flat of `level_flat_kinds`' eighth (resists 50) or a door in `level_locks` (its lock x 5); sound 1Bh, the
   damage with `player_flags` 20h (the fists lose a health point at a percentage of 20 or more, `+2AF13`); 6 or more,
-  the crime check (`+03EBE`: a town or kind 4 with no enemy about, not ported), then a percentage at most strength x
-  100 / 256 less the resistance breaks it (the flat the kinds' ninth, sound 15h; the lock FFFFh, the door 200h and its
-  sound).
+  the crime check (`+03EBE`: a town or kind 4 with no enemy about, `Arena::crime` after the weapon's code), then a
+  percentage at most strength x 100 / 256 less the resistance breaks it (the flat the kinds' ninth, sound 15h; the
+  lock FFFFh, the door 200h and its sound).
+- A wall bashed outside (2026-12-22, `+03D5E`; sessions `bashhouse`, `bashhouseopen`, `bashfar`, from `exit`'s end):
+  the cell ahead's word positive, its bytes alike and among the 16 special walls (the whole byte, where `+043B1` takes
+  its low 6 bits): sound 1Bh; the building's kind by its place there (DS:67EE in a town, DS:67FE in the wilderness:
+  houses 2, a noble's 3, stores 6, guilds 7, temples 5, taverns 4, the rest FFh). A house, a noble's, or one closed by
+  its hours (`+050A9`, `+168F8`, which writes DS:137F) is bashed, the others not: `view_faced` its cell; seen
+  (`+03F50`, the chance as a spell's) the crime (`+03EBE`); else a percent at most the strength (DS:01CD) / 8:
+  `player_flags` | 800h and `+043B1` acts on the faced wall, as a click (its lock opened by the 800h, the building
+  entered: `+04118`'s fade comes in the pass, after the weapon's picture, and the interior the next pass's). `+043B1`
+  and `+04118` read `moved_position`, after move_player the view's place (15 behind the player's): `town_back` is it,
+  and `+043B1` refuses a wall cell whose corner is over 220 from it, 800h then kept until a building is entered: the
+  next lock tried opens at once (quirk `bash_open_flag_kept`, shown by `bashfar`: the wall clicked after opens the
+  house). The rolls set by a scenario's edit of `random_seed` (`bashhouseopen`, `bashfar`): the generator isn't drawn
+  in the passes before the swing there. Each session matches whole, its fade's pictures included.
 - A creature's carried item (`+25164`): armour by `+201C9` or a weapon by `+201F2` (the port had them the other way
   round). `+202C6` rolls the armour's material and drops the roll (quirk `carried_armour_plate`, shown by `capturelast` and `questmadgoddown`: a creature's carried armour).
 - The right click (`+28542`): gives up what waits for a click; the spell points back from `spell_cost_paid`

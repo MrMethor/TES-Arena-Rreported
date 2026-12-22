@@ -697,6 +697,28 @@ impl Arena {
         }
     }
 
+    /// `+03DCB`: a wall bashed open outside (`combat`'s `wall_bashed`: `player_flags` | 800h, `view_faced` its cell)
+    /// acts as one clicked (`+043B1`, the walker's `faced_wall`), its handler after it (`exit_wall`). Both read
+    /// `moved_position` (DS:C3D0: `+043D4`, `+04130`), inside move_player the copy of `player_position` the walker
+    /// works on as `player.position`, here after it the view's place: the two are swapped for them. `+043B1` refuses
+    /// a cell whose corner is over 220 from there (the wall to the west or the north, the view at the cell's far side,
+    /// or across a corner): 800h stays set, and the next lock of a building tried opens at once (quirk
+    /// `bash_open_flag_kept`; fixed, 800h taken off again).
+    pub(crate) fn wall_bashed_open(&mut self, tick: &Tick) {
+        std::mem::swap(&mut self.player.position, &mut self.moved);
+        let (mut played, mut exit, mut paused) = (Vec::new(), None, None);
+        self.walker(&mut played, &mut exit, &mut paused).faced_wall();
+        match exit {
+            Some(exit) => self.exit_wall(exit, tick),
+            None => {
+                if !rrc_runtime::keeps("bash_open_flag_kept") {
+                    self.player.flags &= !0x800;
+                }
+            }
+        }
+        std::mem::swap(&mut self.player.position, &mut self.moved);
+    }
+
     /// `+040FD`: a shut building's lock opened: the door's sound (15h at the player's cell), DS:191F 0, DS:191D 1,
     /// `+29719` (the status line's "spell worked" text, DS:7C05, for 0Fh passes), then entered (`+04118`).
     fn lock_opened(&mut self, tick: &Tick) {
@@ -758,19 +780,7 @@ impl Arena {
     /// of DS:33AD's days, its entry at DS:3353 the kind, with its next byte 0), DS:137F FFh; kinds 1, 5, 6 and 7 open
     /// by day (`time_of_day` 100h to 2FFh), DS:137F kept (closed by night too); the others always, DS:137F FFh.
     fn open_now(&mut self, kind: u8) -> bool {
-        self.town.service = kind;
-        if let Some(holiday) = holiday(self.clock.minutes) {
-            let entry = program().bytes(DS + 0x3353 + 6 * u32::from(holiday), 2);
-            if entry[0] == kind && entry[1] == 0 {
-                self.town.service = NO_SERVICE;
-                return false;
-            }
-        }
-        if matches!(kind, 1 | 5 | 6 | 7) {
-            return (0x100..0x300).contains(&self.clock.time_of_day);
-        }
-        self.town.service = NO_SERVICE;
-        true
+        open_by_hours(&mut self.town.service, &self.clock, kind)
     }
 
     /// `+04054`'s first part: DS:0FF0 the building's song, DS:0D48 its kind, its MIF's name (`+0506D`).
@@ -1412,6 +1422,23 @@ impl Arena {
 }
 
 /// `+2EB3C`: today's holiday's place in DS:33AD's days of the year (sorted words, to day 158h), if today is one.
+/// `+168F8` (`Arena::open_now`), with DS:137F as `service`: whether a building of `kind` is open by its hours.
+pub(crate) fn open_by_hours(service: &mut u8, clock: &crate::calendar::Clock, kind: u8) -> bool {
+    *service = kind;
+    if let Some(holiday) = holiday(clock.minutes) {
+        let entry = program().bytes(DS + 0x3353 + 6 * u32::from(holiday), 2);
+        if entry[0] == kind && entry[1] == 0 {
+            *service = NO_SERVICE;
+            return false;
+        }
+    }
+    if matches!(kind, 1 | 5 | 6 | 7) {
+        return (0x100..0x300).contains(&clock.time_of_day);
+    }
+    *service = NO_SERVICE;
+    true
+}
+
 pub(crate) fn holiday(minutes: u32) -> Option<u16> {
     next_holiday(minutes).ok()
 }

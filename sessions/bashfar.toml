@@ -1,0 +1,66 @@
+description = "A house's wall in the village bashed open from the far side of the cell (+03D5E): the faced wall over 220 from the view's place (+043B1 refuses), player_flags 800h kept (quirk bash_open_flag_kept); the wall clicked then opens at once (+04054)"
+inputs = "bashfar.inputs"
+seconds = 643.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "edd20d3d45e6b1346c526d5a5dada5ffc9076e060470c7eda2597118c8960835"
+run = "a5d7ee6849fc5fd7e0a780ae569393fd3032407ed74c82d18072faf011b33920"
+ticks = 47
+clockwork = "0.1.0"
+memory = "6e8cdd99cb15b86f9a2bca879538b805154f4bac5b6e32a610e25bf42ead63da"
+identity = "b5864c13974fdd5dbcdc3f2575f704c43dc243827a69bc1a54840f06ac9e8b1c"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 1
+at = "player_record.level"
+note = "a scenario: level 6, a deed seen under 50"
+value = 6
+
+[[edit]]
+tick = 1
+at = "player_record.attributes[0]"
+note = "a scenario: the strength 255, a bash's opening under 31"
+value = 255
+
+[[edit]]
+tick = 2
+at = "random_seed"
+note = "a scenario: the generator's seed nine on, the bash's rolls 56 (not seen) and 12 (opened)"
+value = 2136395154
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (7.5, 10.5) in the village, a house's wall (2929h, the special wall 6) at (7, 9) ahead"
+
+[edit.value]
+x = 960
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (7.5, 10.5) in the village, a house's wall (2929h, the special wall 6) at (7, 9) ahead"
+
+[edit.value]
+x = 960
+y = 1344
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing -y, the house's wall"
+value = 256

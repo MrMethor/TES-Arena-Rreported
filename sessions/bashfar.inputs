@@ -1,0 +1,9 @@
+# From exit's end (tick 31: the village Neugrad Watch by day), the player put at (7.5, 10.5) facing -y, a house's wall
+# a cell ahead, level 6, the strength 255 and the generator's seed set, by a scenario's edits. A swing (the right button
+# dragged down; the fists ready) bashes the wall open (+03D5E: not seen, the strength's roll), but the view's place is
+# over 220 from the wall cell's corner, and +043B1 does nothing: player_flags 800h stays (quirk bash_open_flag_kept).
+# Then the wall clicked (+043B1 from the player's place, within 220): the house's lock opens at once.
+632600:{mouse 320 110 0}
+632800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+634400:{mouse 320 76 0}
+634600:{click 320 76}

@@ -1,0 +1,66 @@
+description = "A house's wall in the village bashed open (+03D5E): the blow's sound, the house's kind (DS:67EE), not seen (+03F50) at level 6, a percent under the strength / 8 opening it (player_flags | 800h, +043B1): the house entered"
+inputs = "bashhouseopen.inputs"
+seconds = 641.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "807a6f911c775df40e1adfd74d22cff120cc4541c1f6e4fe3c4ae953a00be25e"
+run = "62d6ecb51a32dc056fd1251853fb236ab9c6e6df11601d0de8045f91881b4d7f"
+ticks = 28
+clockwork = "0.1.0"
+memory = "ec9bb450d0690c4f75cd6c72e5956af10676e2209830ff0724bde246bcd3a73a"
+identity = "6747d883a54a6c8d559ccbac5c1ea0eb76b7c08a9da5580508e1ffa5b4b117b3"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 1
+at = "player_record.level"
+note = "a scenario: level 6, a deed seen under 50"
+value = 6
+
+[[edit]]
+tick = 1
+at = "player_record.attributes[0]"
+note = "a scenario: the strength 255, a bash's opening under 31"
+value = 255
+
+[[edit]]
+tick = 2
+at = "random_seed"
+note = "a scenario: the generator's seed nine on, the bash's rolls 56 (not seen) and 12 (opened)"
+value = 2136395154
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (6.5, 3.5) in the village, a house's wall (2929h, the special wall 6) at (6, 4) ahead"
+
+[edit.value]
+x = 832
+y = 448
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (6.5, 3.5) in the village, a house's wall (2929h, the special wall 6) at (6, 4) ahead"
+
+[edit.value]
+x = 832
+y = 448
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing +y, the house's wall"
+value = 0

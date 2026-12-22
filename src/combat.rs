@@ -89,8 +89,6 @@ pub struct Fighter<'a> {
     pub level: &'a mut Level,
     /// The map, which a bash changes.
     pub map: &'a mut [u16],
-    /// `active_enemies`: a bash with none about may be a crime.
-    pub enemies: u16,
     /// What the attack changes.
     pub creatures: &'a mut [Creature],
     pub hit_effects: &'a mut [Actor],
@@ -126,6 +124,22 @@ pub struct Fighter<'a> {
     pub enemies_in_use: u16,
     /// A status text formatted outside the program's texts (`Arena::status_own`): a body's gold (DS:6702).
     pub status_own: &'a mut (u16, Vec<u8>),
+    /// The clock, by whose hours a building bashed outside is open (`+168F8`).
+    pub clock: &'a crate::calendar::Clock,
+    /// DS:137F, the service `+168F8` writes.
+    pub service: &'a mut u8,
+    /// `view_faced` (DS:CB92), which a wall bashed outside sets to its cell.
+    pub faced: &'a mut u16,
+    /// What a blow leaves for the pass to do after the weapon.
+    pub after: &'a mut Option<BlowAfter>,
+}
+
+/// What a blow leaves for the pass to do after the weapon's code, which nothing in it reads in between: the crime it is
+/// seen as (`+03EBE`, `Arena::crime`), or a building's wall bashed open (`+043B1`, the walker's `faced_wall`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum BlowAfter {
+    Crime,
+    Opened,
 }
 
 impl Weapon {
@@ -392,7 +406,7 @@ impl Fighter<'_> {
     }
 
     /// ACD.EXE+03D43: a swing that reached no actor, at the cell in front (`+0FDCA`: `player_cell` and the
-    /// offset of the view's eighth of a turn, DS:E38C). A wall bashed outside (`world_flags` 4) isn't ported. A
+    /// offset of the view's eighth of a turn, DS:E38C). A wall outside (`world_flags` 4): `wall_bashed`. A
     /// flat of the level's breakable kind (`level_flat_kinds`'s eighth) resists 50; a door of the level's locks
     /// (kind 0Bh) its lock × 5. Then the blow's sound (1Bh) and its damage (`Attack::bash`): under 6 nothing
     /// more; else the crime check (`+03EBE`), and a percentage at most the strength × 100 / 256 less the
@@ -410,7 +424,7 @@ impl Fighter<'_> {
         let word = self.map.get(at).copied().unwrap_or(0);
         if word & 0x8000 == 0 {
             if self.flags.world & 4 != 0 {
-                unported("a swing at a wall outside (ACD.EXE+03D5E)");
+                self.wall_bashed(cell, word);
             }
             return;
         }
@@ -471,11 +485,43 @@ impl Fighter<'_> {
     }
 
     /// ACD.EXE+03EBE: a blow at a door or a flat with no enemy about, in a town (`world_flags` 4) or a place of kind
-    /// 4 (and DS:0D48 not 8 or 0Bh), is a crime (`+15BF9`): not ported.
+    /// 4 (and DS:0D48 not 8 or 0Bh), is a crime (`Arena::crime`, after the weapon's code).
     fn crime_check(&mut self) {
-        if self.enemies == 0 && (self.flags.world & 4 != 0 || self.level.location_kind == 4) {
-            unported("a blow at a door or a flat seen as a crime (ACD.EXE+03EBE: +15BF9)");
+        *self.after = Some(BlowAfter::Crime);
+    }
+
+    /// ACD.EXE+03D5E: a wall outside, its bytes alike and among the level's 16 special walls (`level_special_walls`,
+    /// the whole byte): the blow's sound (1Bh at the player's cell); the building's kind by the wall's place in it
+    /// (DS:67EE's table in a town, DS:67FE's in the wilderness); a house or a noble's (2, 3) or a building closed by
+    /// its hours (`+050A9`, `+168F8`) is bashed, any other left. Bashed: `view_faced` its cell; seen (`+03F50`, the
+    /// chance as a spell's, quirk `spell_seen_chance_wraps`) the crime (`+03EBE`); else a percent (`+16EAE`) at most
+    /// the strength (DS:01CD) / 8 opens it: `player_flags` | 800h, a lock's sure opening, and the faced wall acts
+    /// (`+043B1`, after the weapon's code).
+    fn wall_bashed(&mut self, cell: u16, word: u16) {
+        let [low, high] = word.to_le_bytes();
+        if low != high {
+            return;
         }
+        let Some(index) = self.level.special_walls.iter().take(16).position(|&w| w == low) else {
+            return;
+        };
+        self.played.push((0x1B, self.player.cell));
+        let table = if self.flags.world2 & 0x200 != 0 { 0x67FE } else { 0x67EE };
+        let kind = program().bytes(0x3BA00 + table + index as u32, 1)[0];
+        if !matches!(kind, 2 | 3) && crate::places::open_by_hours(self.service, self.clock, kind) {
+            return;
+        }
+        *self.faced = cell;
+        if crate::theft::seen(self.random, self.player.record.level) {
+            self.crime_check();
+            return;
+        }
+        let roll = self.random.percent() as i16;
+        if roll > i16::from(self.player.record.attributes[0] >> 3) {
+            return;
+        }
+        self.player.flags |= 0x800;
+        *self.after = Some(BlowAfter::Opened);
     }
 }
 
@@ -513,11 +559,6 @@ pub fn angle(x1: u16, y1: u16, x2: u16, y2: u16) -> u16 {
         a = 511u16.wrapping_sub(a);
     }
     a
-}
-
-/// A path the port doesn't have yet: the comparison shows where it matters.
-fn unported(what: &str) {
-    rrc_runtime::note(what);
 }
 
 #[cfg(test)]

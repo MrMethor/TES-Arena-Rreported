@@ -18550,3 +18550,46 @@
 {"t":1797952901,"cmd":"compare","args":["spelltown","--transplant","1"],"ok":true,"session":"spelltown","end":"match"}
 {"t":1797952926,"cmd":"compare","args":["weapon","--transplant","1"],"ok":true,"session":"weapon","end":"match"}
 {"t":1797952932,"cmd":"compare","args":["personkilled","--transplant","1"],"ok":true,"session":"personkilled","end":"match"}
+{"t":1797952967,"cmd":"peek","args":["hitcitizen","--tick","1","special_walls"],"ok":true}
+{"t":1797952976,"cmd":"show","args":["ACD.EXE+03E40","--asm"],"ok":true}
+{"t":1797953048,"cmd":"show","args":["ACD.EXE+03EBE","--asm"],"ok":true}
+{"t":1797953216,"cmd":"show","args":["ACD.EXE+043B1","--asm"],"ok":true}
+{"t":1797953244,"cmd":"quirk","args":["bash_open_flag_kept","--at","ACD.EXE+03DC3","--what","A building's wall bashed open outside sets player_flags 800h (a lock's sure opening) and has the faced wall act (+043B1), which refuses a cell whose corner is over 220 from the player (the wall west or north of the player's far side, or across a corner): 800h stays set until a building is entered, and the next lock of a building tried opens at once","--fix","800h taken off again when +043B1 does nothing"],"ok":true}
+{"t":1797953385,"cmd":"peek","args":["hitcitizen","--tick","1","player_position","moved_position","player_record.level","player_record.attributes","clock_time_of_day"],"ok":false}
+{"t":1797953391,"cmd":"peek","args":["hitcitizen","--tick","1","player_position","moved_position","player_record"],"ok":true}
+{"t":1797953406,"cmd":"record","args":["bashhouse"],"ok":true}
+{"t":1797953424,"cmd":"compare","args":["bashhouse","--transplant","1"],"ok":true,"session":"bashhouse","end":"match"}
+{"t":1797953484,"cmd":"record","args":["bashhouseopen"],"ok":true}
+{"t":1797953502,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":true,"session":"bashhouseopen","end":"match"}
+{"t":1797953506,"cmd":"record","args":["bashhouseopen"],"ok":true}
+{"t":1797953523,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":true,"session":"bashhouseopen","end":"match"}
+{"t":1797953527,"cmd":"record","args":["bashhouseopen"],"ok":true}
+{"t":1797953544,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":true,"session":"bashhouseopen","end":"match"}
+{"t":1797953548,"cmd":"record","args":["bashhouseopen"],"ok":true}
+{"t":1797953565,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":true,"session":"bashhouseopen","end":"match"}
+{"t":1797953569,"cmd":"record","args":["bashhouseopen"],"ok":true}
+{"t":1797953586,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":true,"session":"bashhouseopen","end":"match"}
+{"t":1797953602,"cmd":"peek","args":["bashhouseopen","--tick","2","player_record.level","player_record.attributes"],"ok":false}
+{"t":1797953654,"cmd":"watch","args":["bashhouseopen","random_seed","--tick","10","--ticks","1"],"ok":true}
+{"t":1797953675,"cmd":"record","args":["bashhouseopen"],"ok":true}
+{"t":1797953699,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":true,"session":"bashhouseopen","end":"match"}
+{"t":1797953712,"cmd":"watch","args":["bashhouseopen","random_seed","--tick","8","--ticks","1"],"ok":true}
+{"t":1797953724,"cmd":"record","args":["bashhouseopen"],"ok":true}
+{"t":1797953748,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":false,"session":"bashhouseopen","end":"tick 8: town.back[1]","sourced":1}
+{"t":1797953760,"cmd":"show","args":["ACD.EXE+04118","--asm"],"ok":true}
+{"t":1797953883,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":false,"session":"bashhouseopen","end":"tick 8: the screen"}
+{"t":1797954053,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":false,"session":"bashhouseopen","end":"tick 8: the screen"}
+{"t":1797954063,"cmd":"compare","args":["pilferopen","--transplant","1"],"ok":true,"session":"pilferopen","end":"match"}
+{"t":1797954206,"cmd":"compare","args":["bashhouseopen","--transplant","1"],"ok":true,"session":"bashhouseopen","end":"match"}
+{"t":1797954253,"cmd":"record","args":["bashfar"],"ok":true}
+{"t":1797954281,"cmd":"compare","args":["bashfar","--transplant","1"],"ok":true,"session":"bashfar","end":"match"}
+{"t":1797954321,"cmd":"compare","args":["bashfar","--transplant","1","--fix","bash_open_flag_kept"],"ok":false,"sourced":2}
+{"t":1797954350,"cmd":"suspects","args":["bashhouse"],"ok":true}
+{"t":1797954358,"cmd":"suspects","args":["bashhouseopen"],"ok":true}
+{"t":1797954366,"cmd":"suspects","args":["bashfar"],"ok":true}
+{"t":1797954377,"cmd":"suspects","args":["bashhouseopen","--lines","80"],"ok":true}
+{"t":1797954385,"cmd":"suspects","args":["bashfar","--lines","80"],"ok":true}
+{"t":1797954502,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1797954578,"cmd":"compare","args":["palaceoldending","--transplant","1"],"ok":true,"session":"palaceoldending","end":"match"}
+{"t":1797954605,"cmd":"compare","args":["artifactlevel","--transplant","1"],"ok":true,"session":"artifactlevel","end":"match"}
+{"t":1797954648,"cmd":"compare","args":["volendrung","--transplant","1"],"ok":true,"session":"volendrung","end":"match"}

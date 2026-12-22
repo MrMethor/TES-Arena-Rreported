@@ -1,0 +1,6 @@
+# From exit's end (tick 31: the village Neugrad Watch by day), the player put at (6.5, 3.5) facing +y, a house's wall
+# a cell ahead, level 6, the strength 255 and the generator's seed set, by a scenario's edits. A swing (the right button
+# dragged down; the fists ready) that reaches no one bashes the wall (+03D5E): not seen (+03F50), the strength's roll
+# opens it (player_flags | 800h), and the faced wall acts (+043B1): the house's lock opened, the house entered.
+632600:{mouse 320 110 0}
+632800:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}

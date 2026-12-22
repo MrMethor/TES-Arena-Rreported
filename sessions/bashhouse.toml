@@ -1,0 +1,48 @@
+description = "A house's wall in the village bashed (+03D5E): the blow's sound, the house's kind (DS:67EE), seen (+03F50) as a crime (+03EBE: the guards 15 passes on), or a percent under the strength / 8 opening it (player_flags | 800h, +043B1)"
+inputs = "bashhouse.inputs"
+seconds = 641.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "10c2ff7e674c9e687d1fbe3016d55b289ba258a5b7b6d93165220888d2d296b8"
+run = "c391c2bf729983f18cc5d2ffe4b75de28c489f2278ebfb4efd8530a5df412d49"
+ticks = 43
+clockwork = "0.1.0"
+memory = "e0b893965b587e8db0d46cc633140811b42f65378b0ff91d4d15767f036ed233"
+identity = "be4eaa500f5156db319ed1d1498a555bfa2d5c61e107adc3cea23a0d60cbc118"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (6.5, 3.5) in the village, a house's wall (2929h, the special wall 6) at (6, 4) ahead"
+
+[edit.value]
+x = 832
+y = 448
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (6.5, 3.5) in the village, a house's wall (2929h, the special wall 6) at (6, 4) ahead"
+
+[edit.value]
+x = 832
+y = 448
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing +y, the house's wall"
+value = 0

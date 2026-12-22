@@ -358,8 +358,8 @@ impl Walker<'_> {
     }
 
     /// ACD.EXE+043B1: the wall the view faces (`view_faced`), within 220 and one of the level's special
-    /// walls, acts on the click.
-    fn faced_wall(&mut self) {
+    /// walls, acts on the click (or on a wall bashed open, `Arena::wall_bashed_open`).
+    pub(crate) fn faced_wall(&mut self) {
         let faced = self.view.faced;
         if faced == 0xFFFF || self.flags.world2 & 0x10 != 0 {
             return;

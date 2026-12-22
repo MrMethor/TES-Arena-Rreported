@@ -98,6 +98,14 @@ shown = "mapnote tick 85: the files (AUTOMAP.64)"
 provenance = "agent"
 
 [[quirk]]
+name = "bash_open_flag_kept"
+at = "ACD.EXE+03DC3"
+what = "A building's wall bashed open outside sets player_flags 800h (a lock's sure opening) and has the faced wall act (+043B1), which refuses a cell whose corner is over 220 from moved_position, the view's place after move_player (the wall to the west or the north with the view at the cell's far side, or across a corner): 800h stays set until a building is entered, and the next lock of a building tried opens at once"
+fix = "800h taken off again when +043B1 does nothing"
+shown = "bashfar tick 8: player.flags"
+provenance = "agent"
+
+[[quirk]]
 name = "boss_effects_first_enemy"
 at = "ACD.EXE+1A819"
 what = "+1A814 puts the final boss's effect timers (FFFFh, 19h, FFFFh, 32h at +2Ch..+33h) in the first enemy's 40h bytes of spell_timers ([1020h] + 40h) whichever record +1A62E rolls the boss in (its ES:DI, where its spells go): a boss made in another record leaves its effects on the first enemy"

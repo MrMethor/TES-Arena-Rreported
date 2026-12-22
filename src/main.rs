@@ -2725,6 +2725,7 @@ impl Arena {
         // The weapon (ACD.EXE+038CE), after the slowing in the command keys.
         let mut capture = None;
         let mut broken = None;
+        let mut blow_after = None;
         Fighter {
             weapon: &mut self.weapon,
             movement: &mut self.movement,
@@ -2733,7 +2734,6 @@ impl Arena {
             actors: &mut self.actors,
             level: &mut self.level,
             map: self.map.as_deref_mut().unwrap_or(&mut []),
-            enemies: self.counts.enemies,
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             hit_effects: &mut self.hit_effects,
             random: &mut self.random,
@@ -2754,11 +2754,22 @@ impl Arena {
             crime: &mut self.crime,
             enemies_in_use: self.counts.enemies_in_use,
             status_own: &mut self.status_own,
+            clock: &self.clock,
+            service: &mut self.town.service,
+            faced: &mut self.view.faced,
+            after: &mut blow_after,
         }
         .weapon(tick);
         // The weapon's sounds (play_sound), in its order.
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
+        }
+        match blow_after {
+            // +03EBE, within the blow.
+            Some(combat::BlowAfter::Crime) => self.crime(),
+            // +03DCB, within the blow: the wall bashed open acts as one clicked (+043B1).
+            Some(combat::BlowAfter::Opened) => self.wall_bashed_open(tick),
+            None => {}
         }
         // A bow's arrow, in the view's lists as it flies (`+0FDEA`'s `+0BFC0`).
         if let Some(i) = self.missiles.launched.take() {
@@ -5908,6 +5919,12 @@ impl Screen {
             && let Some(r) = message_box(&scene.drawn[w..at])
         {
             self.records(&scene.drawn[w + r.start..w + r.end], frame);
+        }
+        // A building entered within the blow (a wall bashed open, `+03DCB`): `+04118`'s fade (`+16EF2`) of the screen
+        // the last pass left, the buffer and the screen cleared after the weapon's picture; the interior is the next
+        // pass's.
+        if scene.drawn[..compass_at.unwrap_or(scene.drawn.len())].contains(&drawn::Drawn::Darkened) {
+            self.drawn(&drawn::Drawn::Darkened, frame);
         }
         self.keys
             .get_or_insert_with(interface::KeyPictures::load)
