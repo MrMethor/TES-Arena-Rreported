@@ -40,7 +40,10 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   (`function_keys`). `key_pressed` (+259D8) is true once per press: key_down down and `keys_seen` clear.
 - **The command keys' others** (2026-12-13, ranked item 18): F3 (`+0499B`) steps `options` bits 1 and 2 (the hit's
   shake: 0, 1, 2, then 0) and names the new mode from DS:8816 ("Normal roll.", "Severe roll.", "Cross hatch.") in the
-  status line for 10 passes (session `rollmode`). Held keys, read from `key_down` each pass (a press within one pass
+  status line for 10 passes (session `rollmode`). A bite's shake (`+04BD6`, after the game minute): in the third mode
+  it ends at its first step (`+04BF7`) and the hit's cross hatch is drawn into the buffer (`+04C03`: colour 8Ah on every
+  other column of the first 146 rows, the odd columns where the count down from 146 is odd), before the effect's
+  text (`+05011`); session `bittenhatch` (2026-12-22) matches whole, the hatch on its frame. Held keys, read from `key_down` each pass (a press within one pass
   is missed): N (`+04A28`) toggles DS:8725, which only `+04A34` reads, to call `+15390`, an empty `ret far`: it
   changes nothing the game does, and the port keeps no byte for it. Alt F5 (`+04B3A`, `+1EC67`): DS:0AB2 FFh, the
   artifact's errand's 19 bytes from DS:0FDD cleared, DS:0FE4 FFh, and "Artifact Quest now possible." (DS:88F4) for

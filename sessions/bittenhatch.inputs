@@ -1,0 +1,7 @@
+# From dungeon's tick 440, F3 twice (+0499B: "Severe roll.", then "Cross hatch.", options' bits 1 and 2 at 2), the
+# player doing nothing as the rat comes and bites: the shake begun (+007F7) ends at its first step in the command keys
+# (+04BF7), the hit's cross hatch drawn over the view (+04C03: colour 8Ah on every other column of 146 rows).
+557300:{keydown f3}
+557500:{keyup f3}
+557900:{keydown f3}
+558100:{keyup f3}

@@ -1,0 +1,16 @@
+description = "From dungeon's tick 440, F3 twice (the hit's mode Cross hatch), the player doing nothing as the rat comes and bites: the shake ended at once, its cross hatch over the view (+04BF7, +04C03)"
+inputs = "bittenhatch.inputs"
+seconds = 568.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "c74a92ebe6e7fbb4c34bc493579347d420395af4858f0ecb41c0c2efd455a276"
+run = "80571bdd222d6b7f411461eb980c67051a6c06f1353ca210037fa41622e796e1"
+ticks = 51
+clockwork = "0.1.0"
+memory = "bb1a3041ee0646ea4fe5b9c6c8a893bed53cba34b701935fd420d9fa4ad79c54"
+identity = "ff935c6789fca9bd9543881019a2e39eab13b0fbd18d58d18256427e3e67b7b7"

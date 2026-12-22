@@ -18593,3 +18593,15 @@
 {"t":1797954578,"cmd":"compare","args":["palaceoldending","--transplant","1"],"ok":true,"session":"palaceoldending","end":"match"}
 {"t":1797954605,"cmd":"compare","args":["artifactlevel","--transplant","1"],"ok":true,"session":"artifactlevel","end":"match"}
 {"t":1797954648,"cmd":"compare","args":["volendrung","--transplant","1"],"ok":true,"session":"volendrung","end":"match"}
+{"t":1797954695,"cmd":"work","args":["--lines","12"],"ok":true}
+{"t":1797954716,"cmd":"show","args":["ACD.EXE+2998C","--asm"],"ok":true}
+{"t":1797954716,"cmd":"show","args":["ACD.EXE+29B4D","--asm"],"ok":true}
+{"t":1797954754,"cmd":"show","args":["ACD.EXE+04C03","--asm"],"ok":true}
+{"t":1797954763,"cmd":"show","args":["ACD.EXE+04BD6","--asm"],"ok":true}
+{"t":1797954763,"cmd":"show","args":["ACD.EXE+04C6F","--asm"],"ok":true}
+{"t":1797955029,"cmd":"compare","args":["bitten","--transplant","1"],"ok":true,"session":"bitten","end":"match"}
+{"t":1797955047,"cmd":"record","args":["bittenhatch"],"ok":true}
+{"t":1797955053,"cmd":"compare","args":["bittenhatch","--transplant","1"],"ok":true,"session":"bittenhatch","end":"match"}
+{"t":1797955066,"cmd":"frame","args":["bittenhatch","--tick","43","--screen","--out","/tmp/claude-0/-home-user/815ccb93-a503-5e3b-8231-2cda63649366/scratchpad/hatch43.png"],"ok":true}
+{"t":1797955127,"cmd":"suspects","args":["bittenhatch"],"ok":true}
+{"t":1797955215,"cmd":"compare","args":["bitten","--transplant","1"],"ok":true,"session":"bitten","end":"match"}

@@ -208,7 +208,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     moved with its record (+0C2BF), a wall's top from above (+0CBEC).
 18. The command keys (phase 12): F3 (+0499B), N held (+04A2F), Alt F5 (+04B48), B, Q and X held (+04B7F). Done
     2026-12-13 (notes/systems.md, "The command keys' others"): sessions `rollmode` and `cheatkeys` matching whole; N
-    held changes nothing the game does. Item 18 closed.
+    held changes nothing the game does. Item 18 closed. The third mode's cross hatch over the view at a bite
+    (`+04C03`) since, 2026-12-22, session `bittenhatch` matching whole.
 
 19. The wilderness's den clicked (phase 7, +1F74C): the INF's first flat of item 15 (`ndent1.img`) entered as a
     dungeon, the view cleared first. Done 2026-12-22, session `wildtent` (a scenario: the den put in the map before

@@ -524,6 +524,9 @@ struct Arena {
     /// The effect's text this pass drew (+05011): the scene's, unmapped.
     #[serde(default)]
     effect_shown: Option<Vec<u8>>,
+    /// The hit's cross hatch this pass drew (`+04C03`, F3's third mode): the scene's, unmapped.
+    #[serde(default)]
+    hatched: bool,
     /// The rest's text this pass drew (+15F99): the scene's, unmapped.
     #[serde(default)]
     rest_shown: Option<Vec<u8>>,
@@ -3801,7 +3804,7 @@ impl Arena {
         // +04CC0: the view's distance the detail, each pass (a game loaded with another detail has it from its first;
         // Rrecreate D198's plays found it).
         self.sight.distance = self.settings.detail;
-        self.shake.advance(self.flags.world2);
+        self.hatched = self.shake.advance(self.flags.world2);
         // +05011 (+04C7B): the effect's text while no cell message shows: drawn (the presentation's) and counted down,
         // its 35 bytes cleared at 0 (+05065).
         self.effect_shown = None;
@@ -3871,24 +3874,23 @@ impl Shake {
 
     /// command_keys after the game minute (ACD.EXE+04BD6): the view's shift cleared (unless `world_flags2` &
     /// 10h); a shake running steps to its next offset, 16 of them (its table in the program), the shift by
-    /// F3's mode: 0 the offset, 1 the offset with Ã‚Â±1 doubled, 2 none (and the shake ends at once, dots over the
-    /// view: not ported).
-    fn advance(&mut self, flags2: u16) {
+    /// F3's mode: 0 the offset, 1 the offset with Ã‚Â±1 doubled, 2 none: "Cross hatch.", the shake ends at once and
+    /// its cross hatch is drawn over the view (`+04C03`, the presentation's: true returned).
+    fn advance(&mut self, flags2: u16) -> bool {
         if flags2 & 0x10 == 0 {
             self.shift = 0;
         }
         if self.table == 0 {
-            return;
+            return false;
         }
         let mode = self.options >> 1;
         if mode == 2 {
             (self.table, self.step) = (0, 0xFFFF);
-            unported("the hit's dots over the view (ACD.EXE+04C03)");
         }
         self.step = self.step.wrapping_add(1) & 0x0F;
         if self.step == 0 {
             self.table = 0;
-            return;
+            return mode == 2;
         }
         let at = 0x3BA00 + u32::from(self.table.wrapping_add(self.step << 1));
         let bytes = rrc_runtime::original::program().bytes(at, 2);
@@ -3900,6 +3902,7 @@ impl Shake {
             (1, _) => offset,
             _ => 0,
         };
+        false
     }
 }
 
@@ -4000,6 +4003,8 @@ struct Scene<'a> {
     view_frames: u16,
     /// The effect's text this pass drew (+05011).
     effect: Option<Vec<u8>>,
+    /// The hit's cross hatch this pass drew (`+04C03`).
+    hatched: bool,
     /// The rest's text this pass drew (+15F99).
     rest: Option<Vec<u8>>,
     /// The fog layer this pass drew (`+05104`), by what it read.
@@ -4595,6 +4600,7 @@ impl rrc_runtime::present::Shows for Arena {
             message: self.message_shown.then_some(&self.message),
             status: self.status_shown,
             effect: self.effect_shown.clone(),
+            hatched: self.hatched,
             rest: self.rest_shown.clone(),
             fog_layer: self.fog_drawn.clone(),
             status_box: self.status_boxed.clone(),
@@ -7157,6 +7163,18 @@ impl Screen {
     /// `+05011`, the world's pass after the command keys (+04C7B): the effect's text at the view's bottom less 0Bh, in
     /// DS:102C's font centred on x A0h in FDh, then a column right in FCh.
     fn effect_drawn(&mut self, scene: &Scene) {
+        // +04C03 before it: the hit's cross hatch, colour 8Ah into the buffer's first 146 rows on every other
+        // column, the odd ones on the rows the count down from 146 leaves odd.
+        if scene.hatched {
+            for row in 0..0x92usize {
+                let first = (0x92 - row) & 1;
+                for column in (first..320).step_by(2) {
+                    if let Some(p) = self.buffer.get_mut(row * 320 + column) {
+                        *p = 0x8A;
+                    }
+                }
+            }
+        }
         if let Some(text) = &scene.effect {
             let y = scene.level.view_rect.get(3).copied().unwrap_or(0).wrapping_sub(0x0B);
             let menu = self.menu.get_or_insert_with(interface::Menu::load);
