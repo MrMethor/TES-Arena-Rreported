@@ -10,6 +10,10 @@ use crate::drawn::Drawn;
 use crate::{Arena, unported};
 
 /// MENU OPTIONS (DS:8A74), its letters (DS:8A85, "BSRTE") and its options (DS:8A8B).
+/// A building's people: `level_creature_flats` from 51 (DS:C987, 8 kinds, the INF's *ITEM 83 to 90); their remarks'
+/// template (`+1F656`).
+const BUILDING_PEOPLE: usize = 0x33;
+const REMARK: u16 = 0x596;
 const MENU_TITLE: u16 = 0x8A74;
 const MENU_LETTERS: u16 = 0x8A85;
 const MENU_OPTIONS: u16 = 0x8A8B;
@@ -413,14 +417,36 @@ impl Arena {
         let kind = (u16::from(self.picked.state).wrapping_sub(self.level.flat_base)) as u8;
         let keeper = self.level.keeper_flat;
         if kind != keeper {
-            unported("a click on a building's other flat (ACD.EXE+1F635: +1BCAC, +1FD15)");
-            return false;
+            // +1F635: a kind among DS:C987's 8 (`level_creature_flats` from 51, the INF's *ITEM 83 to 90: a tavern's
+            // patrons), its remark; else `+1FD15`, a kind among `town_flat_kinds`: the town's person's talk (`+1F677`,
+            // the seed and DS:1030 kept, `+1F790`); else nothing.
+            if self.level.creature_flats.iter().skip(BUILDING_PEOPLE).take(8).any(|&f| f == kind) {
+                self.person_remark(tick);
+                return false;
+            }
+            return match self.level.town_flat_kinds.iter().position(|&k| k == kind) {
+                Some(place) => self.town_flat_clicked(tick, place as u8),
+                None => false,
+            };
         }
         // +1F692: the main quest's step at its building's keeper (`+1EED3`), then the building's menu.
         if self.quest_at_keeper(tick) {
             return true;
         }
         self.keeper_menu(tick)
+    }
+
+    /// `+1F641`, a building's person's remark: DS:102C's font, DS:1036's tiles (the marble) and `text_colour` D4h made
+    /// current, DS:137A 596h, DS:101C 1 and DS:137E 0, `+1BCAC` with AX 0: a variant of 596h's ("Leave me alone."...),
+    /// its codes filled (`+2DA2A`), lines of 60, in a message box over the view, `+1BE62` making `text_colour` 60h
+    /// before it (the D4h is read by nothing).
+    fn person_remark(&mut self, tick: &Tick) {
+        self.set_template_key(REMARK);
+        let variant = self.template_variant(REMARK);
+        let codes = crate::codes::Codes { job: None, record: 0, offers: false };
+        let text = self.template_filled(tick, &variant, &codes, 0x3C);
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message_over_view(tick, text, look);
     }
 
     /// `+1F569`, a flat clicked outside a town: of the INF's kind 11 or 12 (the flat's kind less `flat_base`), one to

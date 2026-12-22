@@ -1,0 +1,15 @@
+# From tavern's end (tick 71: inside the tavern of Neugrad Watch), the player put at (13, 15) facing +y and the cell
+# ahead (13, 16) made a town's person's flat (kind 43) by a scenario's edits, it clicked (+1FD15, +1F790: ASK ABOUT),
+# H (Where is...), Enter (its first row, an inn) and
+# Enter (the inn under the pointer): inside a building (location_kind 4) +1FFC7's "I'm not sure. Try asking
+# someone outside." in a message box, answered by a click; ASK ABOUT again, left with Esc. Roadmap phase 4.
+658000:{mouse 310 76 0}
+659000:{click 310 76}
+662000:h
+664000:{keydown enter}
+664300:{keyup enter}
+667000:{keydown enter}
+667300:{keyup enter}
+670000:{click 310 76}
+673000:{keydown esc}
+673300:{keyup esc}

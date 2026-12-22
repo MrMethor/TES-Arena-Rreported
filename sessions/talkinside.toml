@@ -1,0 +1,42 @@
+description = 'Inside a tavern, a patron clicked: its remark, a variant of template 596h ("Leave me alone."...) in a message box (+1F641, roadmap phase 4)'
+inputs = "talkinside.inputs"
+seconds = 666.0
+
+[from]
+session = "tavern"
+tick = 71
+cycle = 5237041285
+
+[trace]
+hash = "4488b491596921be859526d3659aa6ff4dd4374d2a9413837691ca2c90515b2e"
+run = "58cb4008af18ae30255e7c5e21ee654706796a72fd60af9ac3cb3b49083db6e7"
+ticks = 33
+clockwork = "0.1.0"
+memory = "3c5e599470251702f04a20274a60c7536e2d765f7eb32d06eb1c60954fd92b20"
+identity = "0ea00cb1fdb69304b5d30ef0fd1fd9ac7fc10b06d6ed514a8674eec25b1f19a8"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (13, 15) in the tavern, a patron (the flat 46h, of DS:C987's kinds) at (13, 16) ahead"
+
+[edit.value]
+x = 1728
+y = 1984
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (13, 15) in the tavern, a patron (the flat 46h, of DS:C987's kinds) at (13, 16) ahead"
+
+[edit.value]
+x = 1728
+y = 1984
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing +y, the patron"
+value = 0

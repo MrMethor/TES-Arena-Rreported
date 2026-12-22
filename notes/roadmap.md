@@ -158,8 +158,10 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     nearest place, the place noted on the automap near (`whereisstore`, `whereisnear`), a spell cast at a target in
     a town seen and the crime's second call (`spelltown`, `spelltownlevel`: quirk `spell_seen_chance_wraps`, shown),
     each matching whole (the spells' sessions since 2026-12-22: the pool's word by a hook, and the frame drawn with
-    the people's pictures as the view had them, the guards' call reading theirs later in the pass). Left, noted: a flat's message box under `player_state` & 4000h (DS:84B0). The nearest place in the
-    wilderness (+21E32) is item 20.
+    the people's pictures as the view had them, the guards' call reading theirs later in the pass). The talk's three boxes of the program's texts, a building's patron's remark (`talkinside`), a
+    town's person in a building asked Where is (`talkinsideask`) and an inn asked in the wilderness (`wildwhereinn`),
+    2026-12-22, each matching whole. Left: DS:84B0's box under `player_state` & 4000h (`+1F798`) is ported, no session
+    reaching it. The nearest place in the wilderness (+21E32) is item 20.
 13. The services (phase 5): selling a worn item (+20FFC), a bar text of more than three lines (+16818), a message in
     the services' bar (+16671). Done 2026-12-12: the worn item's question (`sellworn` Y, `sellwornno` N), the bar's
     pages of three lines and their `page_wait` in the store, guild, tavern and temple (`buymore`: EQUIP.DAT's long

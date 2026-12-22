@@ -1,0 +1,12 @@
+# As wildwhere: from wildedge's end (tick 81), the player put at (60, 60) in the window's north-west chunk (1Ch,
+# peopled), the first citizen walking to him clicked, ASK ABOUT ?, H (Where is...), Enter (the list's first row, an
+# inn: in the wilderness +20126 can't tell a town's place, +2012E: "I have no idea. Try asking in town." in a
+# message box), its box clicked away, then Esc. Roadmap phase 7.
+662000:{mouse 320 80 0}
+673500:{click 320 80}
+676500:h
+678000:{keydown enter}
+678300:{keyup enter}
+681000:{click 320 80}
+684000:{keydown esc}
+684300:{keyup esc}

@@ -1465,9 +1465,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   edited before Travel so the draw is 9) match in every field to tick 16 and to their end;
   `journey_terrain_header_read` and `journey_days_variation_lost` shown. `journey` differs at tick 17, the new
   town's first pass: `actors[0].frame` (original 5, kept from the village; the port 0: something in the town's
-  making or first pass sets it, not found yet). Not ported: a journey to a dungeon
-  (`+1544C`) and dungeons' texts (`+29612`), the maps' drawing past their
-  pictures, the template codes in the holiday's and arrival's texts (`+2DA2A`) and the arrival text's first lines.
+  making or first pass sets it, not found yet). Not ported then: a journey to a dungeon (`+1544C`) and dungeons'
+  texts (`+29612`), since ported (below, "The journey to a dungeon"), the Search (`+27314`, since ported, next), the
+  maps' drawing past their pictures, the template codes in the holiday's and arrival's texts (`+2DA2A`) and the
+  arrival text's first lines.
 - The province map's Search (region 3, `+27314`, 2026-12-22): `+27A2C` clears DS:9C62's 500 bytes (`+077C8`) and
   asks a name into them (`+17570`, `+17574`: the key queue emptied, "Enter the name of the city or press Enter key for
   a list." (DS:6AD1) in `%s\r` (DS:4FBC) in a text box, flags 7 and padding 0Ah, in the font, tiles and colour current
@@ -1482,7 +1483,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+273F3`); then the buttons let go (`+1775D`) and the key queue emptied. The dungeons can't be searched (32
   places only). Travel with nothing picked lets the buttons go and says "You can not travel until you have chosen a
   destination city, town, or village." (3276:5024) in a message box. Both boxes are drawn as the destination's
-  message (their dissolves draw from the global random state). Session `mapsearch` (journey's start: Search four
+  message (their dissolves carry the dissolve's own state on, the presentation's). Session `mapsearch` (journey's start: Search four
   times, "falcrenth" found, "xyz" not found and the list's third row, the list let go by Esc, "neugrad watch" the
   village the player is in; then the list's second row, Dawnstar, and the journey there) matches whole.
   Two slips that change nothing the game does: the editor's box, 305 wide at x 55h, reaches past the screen's right
@@ -2965,7 +2966,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   and Temple's (`+1FED4`) are, each name and a NUL, the unnamed skipped, a NUL more at the end; the stores' (`+1FF3E`,
   `+1FF66`) written raw ("part1 part2") and their codes filled in place (the record FFFFh, the seeds the store's cell),
   the next name after the filled one's NUL. The list sorted (`+00B9C`) into its own buffer and shown as kind 9.
-- The directions told (`+1FFC0`; `location_kind` 4: DS:85A9's box): `+1FE23` says 104h at 16 cells or more, else 105h,
+- The directions told (`+1FFC0`; `location_kind` 4: DS:85A9's box, "I'm not sure. Try asking someone outside.", then
+  ASK ABOUT again: session `talkinsideask`, 2026-12-22, a scenario, the tavern's map cell of a patron made a town's
+  person's, `shady1.dfa`, kind 43): `+1FE23` says 104h at 16 cells or more, else 105h,
   and unlike the quest's told text (`+1FCBD`) leaves `jobs.done` as it was. Near, the place is noted on the automap
   (`+23FB3` at DS:8A52, 8A54): 3Ch bytes of the cx-th string of the list DS:9A9E points at (its 384h bytes kept at
   DS:BA54 and put back), cx the row for the inn, temple and store rows of the places list (3 to 5), else the
@@ -2983,15 +2986,31 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   for a tavern's special wall (`special_walls[3]`, both bytes), a temple's (`[4]`) or 8000h | the den's flat: the
   first's x and y in DS:8A52 and 8A54's low bytes, their high bytes as they were, told from there; with none,
   DS:3870's box ("I have no clue..."). No note is written and `jobs.done` is kept. Those two paths need a grid
-  without any chunk of a kind's and no session reaches them. DS:A838 to A841, the search's words, are a scratch
+  without any chunk of a kind's and no session reaches them. The talk's three boxes of a program's text (DS:84B0,
+  DS:85A9, DS:3870) are `message_box` (`+1730C`) in the look the talk left: DS:102C's font, the marble (DS:1036) and
+  `text_colour` 60h (`+1F531` sets the colour, ASK ABOUT's box or `+1F798` the font). An inn of a town asked in the
+  wilderness (row 0 to 2 there, `+2012E`): DS:84B0's box, "I have no idea. Try asking in town." (session
+  `wildwhereinn`, 2026-12-22, matching whole). DS:A838 to A841, the search's words, are a scratch
   area many functions write before they read (the text editor's, the sound's, the items'), kept by none.
-- A town's flat of items 16 to 31 clicked (`+1F790`, 2026-12-12; session `talkflat`): with `player_state` & 4000h a
-  message box (DS:84B0, not ported, noted); pilfering, robbed as a citizen; else the pointer off (`+0541E`) and the
+- A town's flat of items 16 to 31 clicked (`+1F790`, 2026-12-12; session `talkflat`): with `player_state` & 4000h
+  DS:84B0's box (`+1F798`, DS:102C's font made current; no session reaches it: a person of the town's kinds in a
+  wilderness building); pilfering, robbed as a citizen; else the pointer off (`+0541E`) and the
   talk's ASK. Every answer but Exit sets the pronouns' gender (3276:7387) from the record's flags & 1000h. Its Who are
   you? (`+1F860`): DS:84E4's [kind, gender] by the flat's place among the INF's people (beggar, fire-eater, ...);
   a woman's sets the picked record's 1000h; the flat's map cell's 100h set gives 75h, else it is set and 66h is
   given, less one for kind 0 when the player's DS:01AB isn't 0, plus the kind. `%n` on the picked flat reads its
   record (`+2E211`).
+- A building's flat that isn't its keeper's clicked (`+1F627`, 2026-12-22): its kind (the flat's number less
+  `flat_base`, the map cell's low byte) among DS:C987's 8 (`level_creature_flats` from 51: the INF's `*ITEM` 83 to 90,
+  a tavern's patrons `man01.dfa` to `woman04.dfa`), its remark (`+1F641`): DS:102C's font, the marble and
+  `text_colour` D4h made current, DS:137A 596h, DS:101C 1, DS:137E 0, `+1BCAC` with AX 0 (a variant of 596h's,
+  "Leave me alone." and 30 more, its codes filled, lines of 60), `+1BE62` putting `text_colour` back to 60h before
+  the box, so the D4h is read by nothing (session `talkinside`, a scenario: the player put before a patron). Else
+  `+1FD15`, its kind among `town_flat_kinds`: a town's person's talk as outdoors (`+1F677`, `+1F790`; session
+  `talkinsideask`). Else nothing. A tavern's INF lists people of the town's kinds (`prest1.dfa`, `shady1.dfa`, the
+  musicians) that no tavern's map places. Its flats with a leading `-` (the creatures', `-jster1.dfa`, `-wizz1.dfa`)
+  aren't read when no map cell names them: EMS keeps the picture it held there before (a tree of the town, on a
+  first scenario that made a cell `-jster1.dfa`'s); a map never gains one in a game, so the port reads each anew.
 
 ## The drawing clip (2026-11-26; `clip`, `clip_kept`; sessions `savetown`, `savewild` match whole)
 

@@ -184,17 +184,19 @@ impl Arena {
         self.town_flat_clicked(tick, place as u8)
     }
 
-    /// `+1F790`: a town's person standing clicked, its place among `town_flat_kinds`. With `player_state` & 4000h
-    /// "I have no idea. Try asking in town." (DS:84B0) isn't ported. Pilfering: the flat robbed as a citizen is
+    /// `+1F790`: a town's person standing clicked, its place among `town_flat_kinds`. With `player_state` & 4000h (a
+    /// building of the wilderness) DS:102C's font made current and "I have no idea. Try asking in town." (DS:84B0) in
+    /// `message_box` (`+1F798`), then `+1FD03`, the seed put back. Pilfering: the flat robbed as a citizen is
     /// (`+200B7`), pilfering's end (`+256AF`), and straight to `+1FD03`, the seed put back: none of Exit's
     /// (`world_flags2`, DS:CB5E and the buttons as they were, which the next pass's set-up clears). Else the pointer
     /// off (`+0541E`, the presentation's) and ASK ABOUT (`+1F7C3`) with the flat's record. True when it waits.
-    fn town_flat_clicked(&mut self, tick: &Tick, place: u8) -> bool {
+    pub(crate) fn town_flat_clicked(&mut self, tick: &Tick, place: u8) -> bool {
+        let seed = self.random.seed;
         if self.player.state & 0x4000 != 0 {
-            unported("a town's person standing clicked in a dungeon (ACD.EXE+1F798: DS:84B0's message box)");
+            self.talk_box(tick, DS + 0x84B0);
+            self.random.seed = seed;
             return false;
         }
-        let seed = self.random.seed;
         if self.player.flags & 1 != 0 {
             self.citizen_robbed(tick);
             crate::movement::pilfering_ended(&mut self.player.flags, &mut self.status);
@@ -556,11 +558,8 @@ impl Arena {
         if self.flags.world2 & 0x200 == 0 {
             return false;
         }
-        // +2012E: DS:84B0 in `message_box`, colour 60h, the font current then.
-        unported(
-            "a message box drawn in the font and colour current then (ACD.EXE+1730C), the presentation's",
-        );
-        crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+        // +2012E: "I have no idea. Try asking in town." (DS:84B0) in `message_box`, in the look ASK ABOUT's box left.
+        self.talk_box(tick, DS + 0x84B0);
         true
     }
 
@@ -821,11 +820,8 @@ impl Arena {
         // Its callers leave the place's cell in DS:8A52 and 8A54 (`%di` measures from them).
         self.codes_kept.seeds = (tx, ty);
         if self.level.location_kind == 4 {
-            // +1FFC7: DS:85A9 in `message_box`, colour 60h, the font current then.
-            unported(
-                "a message box drawn in the font and colour current then (ACD.EXE+1730C), the presentation's",
-            );
-            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            // +1FFC7: DS:85A9 in `message_box`, in the look ASK ABOUT's box left.
+            self.talk_box(tick, DS + 0x85A9);
             return self.talk_ask(tick);
         }
         let dx = (tx.wrapping_sub(self.moved.x >> 7) as i16).unsigned_abs();
@@ -894,9 +890,8 @@ impl Arena {
         }
         let found = self.map.as_deref().and_then(|m| m.iter().take(0x4000).position(|&w| w == word));
         let Some(at) = found else {
-            // +21E60: DS:3870 in `message_box`, colour 60h, the font current then.
-            unported("a message box drawn in the font and colour current then (ACD.EXE+17308), the presentation's");
-            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            // +21E60: DS:3870 in `message_box`, in the look ASK ABOUT's box left.
+            self.talk_box(tick, DS + 0x3870);
             return;
         };
         let (x, y) = (at as u16 & 0x7F, at as u16 >> 7);
@@ -927,6 +922,15 @@ impl Arena {
         let codes = crate::codes::Codes { job, record, offers: false };
         let text = self.template_filled(tick, &variant, &codes, 0x3C);
         // +1730C centres it in the clip: the view's, the talk being in the world's pass (`npc_click`).
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message_over_view(tick, text, look);
+    }
+
+    /// A text of the program's (at `at`) in `message_box` (`+1730C`), over the view, in the font, tiles and colour
+    /// current: the click (`+1F531`) made the marble (DS:1036's) and 60h current, and ASK ABOUT's box (`+1F7EE`) or
+    /// `+1F798` DS:102C's font.
+    fn talk_box(&mut self, tick: &Tick, at: u32) {
+        let text = crate::to_nul(rrc_runtime::original::program().bytes(at, 0x100)).to_vec();
         let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
         self.boxed_message_over_view(tick, text, look);
     }

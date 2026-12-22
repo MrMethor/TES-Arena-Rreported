@@ -1,0 +1,36 @@
+description = """In the wilderness, a citizen asked where a town's inn is: DS:84B0's message box, "I have no idea. Try asking in town." (+2012E, roadmap phase 7)"""
+inputs = "wildwhereinn.inputs"
+seconds = 690.0
+
+[from]
+session = "wildedge"
+tick = 81
+cycle = 5278352652
+
+[trace]
+hash = "ca5da6751ccbdbcda03f0e448b9460178878f65aba324a43ed5138a19ca9b241"
+run = "e30f71a2b34b47f5be320be3b404f75a99951e887daf88555418aad53f37fe34"
+ticks = 161
+clockwork = "0.1.0"
+memory = "27dde5cdd005447892297871aebd1feec344ae89f7faf3a3dadcaf9a956cb61c"
+identity = "d64f50b496c2a7b3a41bfe4e683596525345ac20883b79ffc96f61e7cecc2e70"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (60, 60), in the window's north-west chunk (1Ch, one of DS:392D's peopled)"
+
+[edit.value]
+x = 7744
+y = 7744
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (60, 60), in the window's north-west chunk (1Ch, one of DS:392D's peopled)"
+
+[edit.value]
+x = 7744
+y = 7744
+z = 60

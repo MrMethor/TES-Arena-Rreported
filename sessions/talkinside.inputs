@@ -1,0 +1,6 @@
+# From tavern's end (tick 71: inside the tavern of Neugrad Watch), the player put at (13, 15) facing +y by a
+# scenario's edits, the patron (13, 16) ahead clicked: one of DS:C987's kinds (the INF's *ITEM 83 to 90), its remark
+# (+1F641: template 596h, `+1BCAC` with AX 0) in a message box, answered by a click. Roadmap phase 4.
+658000:{mouse 310 76 0}
+659000:{click 310 76}
+662000:{click 310 76}
