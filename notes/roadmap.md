@@ -197,8 +197,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     corpse is the lists' still flat); the building's song after a cinematic ported (`roomvision`, `roomvisionheal`:
     the vision at a room's rest's end, which also showed the room's file and the view's clear after it at +16131 and
     +15D30); the CFA, flag 10h and listed-DFA paths found unreachable or near it (notes/view.md, "The renderer's
-    lists' other flats"); +0C2BF, +0CBEC, +0D4BC no run reaches; key 0 has no known source. The game menu's music
-    volume told to the driver, a held button stepping each round (`musicvolume`, notes/music.md).
+    lists' other flats"); +0C2BF and +0CBEC no run reaches, +0D4BC's flag no instruction sets; key 0 has no source
+    (the INFs' `+N` items are 1 to 176, none 0 nor 256). The game menu's music volume told to the driver, a held
+    button stepping each round (`musicvolume`, notes/music.md). Item 17 closed; three paths stay noted where the
+    code would go, for a play that meets them: the listed DFA (a missile bursting in its throw's pass), a light
+    moved with its record (+0C2BF), a wall's top from above (+0CBEC).
 18. The command keys (phase 12): F3 (+0499B), N held (+04A2F), Alt F5 (+04B48), B, Q and X held (+04B7F). Done
     2026-12-13 (notes/systems.md, "The command keys' others"): sessions `rollmode` and `cheatkeys` matching whole; N
     held changes nothing the game does. Item 18 closed.

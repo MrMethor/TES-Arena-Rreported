@@ -17915,3 +17915,6 @@
 {"t":1797940995,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
 {"t":1797941000,"cmd":"compare","args":["nodigital"],"ok":true,"session":"nodigital","end":"match"}
 {"t":1797941047,"cmd":"suspects","args":["musicvolume"],"ok":true}
+{"t":1797941066,"cmd":"show","args":["ACD.EXE+04D46","--asm"],"ok":true}
+{"t":1797941097,"cmd":"show","args":["world_flags"],"ok":true,"sourced":3}
+{"t":1797941131,"cmd":"show","args":["ACD.EXE+0C2BF","--asm"],"ok":true}

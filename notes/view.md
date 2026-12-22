@@ -523,8 +523,12 @@ otherwise the look's bit 7 a CFA (`+0C539`), clear a DFA (`+0C2CE`). All then mo
   burst's CFA as a DFA, its sizes the CFA's +6 and +8 (EXP_AB 63x82, EXP_AD 101x82, EXP_EB 113x68; the others 0, so
   nothing drawn). A caster just past 170 units with the player at its cell's far edge, or the player below, may do
   it; no session has. Noted.
-- `+0C2BF` (a light moved with its record), `+0CBEC` (a wall's top from above: a jump stops at the walls' height,
-  Levitate bobs) and `+0D4BC` (the floor half filled): no run reaches them.
+- `+0C2BF` (a light moved with its record: an actor's +6, which the port never sets but from a transplant) and
+  `+0CBEC` (a wall's top from above: a jump stops at the walls' height, Levitate bobs): no run reaches them.
+- `+0D4BC` (the floor half filled, `world_flags` & 40h): no instruction of the program sets 40h (its writes set 1,
+  4, 20h, 80h, 100h, 200h, 800h, 1000h, 2000h and 8000h, by a scan of the image for every form that writes
+  DS:C398); a save's copy of the word (SAVEENGN, masked FFFDh) would carry it, and a save the game writes never
+  has it. Unreachable but by an edited save.
 
 ## Outdoors (2026-11-22; `src/planes.rs`, `src/main.rs`)
 
