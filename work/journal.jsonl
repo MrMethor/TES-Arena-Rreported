@@ -17970,3 +17970,6 @@
 {"t":1797942183,"cmd":"compare","args":["sheetcapture","--transplant","1"],"ok":true,"session":"sheetcapture","end":"match"}
 {"t":1797942203,"cmd":"record","args":["palacecapture"],"ok":true}
 {"t":1797942267,"cmd":"compare","args":["palacecapture","--transplant","1"],"ok":true,"session":"palacecapture","end":"match"}
+{"t":1797942368,"cmd":"compare","args":["questgrovepiece","--transplant","21"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1797942378,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 25937c8 started 1797938832"}
+{"t":1797942378,"cmd":"compare","args":["questgrovepiece","--transplant","22"],"ok":false,"session":"questgrovepiece","end":"tick 23: the screen"}
