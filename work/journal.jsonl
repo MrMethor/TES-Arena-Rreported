@@ -17878,3 +17878,40 @@
 {"t":1797940375,"cmd":"show","args":["ACD.EXE+2FA0F","--asm"],"ok":true}
 {"t":1797940380,"cmd":"show","args":["ACD.EXE+10544","--asm"],"ok":true}
 {"t":1797940395,"cmd":"show","args":["ACD.EXE+25BC3"],"ok":true}
+{"t":1797940437,"cmd":"show","args":["ACD.EXE+4162C","--bytes","120"],"ok":true}
+{"t":1797940455,"cmd":"record","args":["musicvolume"],"ok":true}
+{"t":1797940459,"cmd":"compare","args":["musicvolume","--transplant","1"],"ok":false,"session":"musicvolume","end":"tick 18: settings.music_volume","sourced":3}
+{"t":1797940463,"cmd":"show","args":["ACD.EXE+25BA5","--asm"],"ok":true}
+{"t":1797940465,"cmd":"show","args":["ACD.EXE+25BE6","--asm"],"ok":true}
+{"t":1797940468,"cmd":"show","args":["ACD.EXE+25BFE","--asm"],"ok":true}
+{"t":1797940468,"cmd":"show","args":["ACD.EXE+25C28","--asm"],"ok":true}
+{"t":1797940469,"cmd":"peek","args":["musicvolume","--tick","17","ACD.EXE+3C73A","--len","2"],"ok":true}
+{"t":1797940478,"cmd":"watch","args":["musicvolume","ACD.EXE+3C73A","--tick","18","--ticks","1"],"ok":true}
+{"t":1797940483,"cmd":"show","args":["ACD.EXE+2542A","--asm"],"ok":true,"sourced":3}
+{"t":1797940490,"cmd":"show","args":["ACD.EXE+16F8D","--asm"],"ok":true}
+{"t":1797940535,"cmd":"show","args":["ACD.EXE+1050C","--asm"],"ok":true}
+{"t":1797940625,"cmd":"compare","args":["musicvolume","--transplant","1"],"ok":false,"session":"musicvolume","end":"tick 18: the screen"}
+{"t":1797940733,"cmd":"compare","args":["musicvolume","--transplant","1"],"ok":false,"session":"musicvolume","end":"tick 23: the screen"}
+{"t":1797940738,"cmd":"peek","args":["musicvolume","--tick","18","ACD.EXE+3C73A","--len","1"],"ok":true}
+{"t":1797940739,"cmd":"peek","args":["musicvolume","--tick","19","ACD.EXE+3C73A","--len","1"],"ok":true}
+{"t":1797940741,"cmd":"peek","args":["musicvolume","--tick","20","ACD.EXE+3C73A","--len","1"],"ok":true}
+{"t":1797940743,"cmd":"peek","args":["musicvolume","--tick","21","ACD.EXE+3C73A","--len","1"],"ok":true}
+{"t":1797940745,"cmd":"peek","args":["musicvolume","--tick","22","ACD.EXE+3C73A","--len","1"],"ok":true}
+{"t":1797940747,"cmd":"peek","args":["musicvolume","--tick","23","ACD.EXE+3C73A","--len","1"],"ok":true}
+{"t":1797940874,"cmd":"compare","args":["musicvolume","--transplant","1"],"ok":true,"session":"musicvolume","end":"match"}
+{"t":1797940886,"cmd":"compare","args":["loadcancel","--transplant","1"],"ok":false}
+{"t":1797940887,"cmd":"compare","args":["mainload","--transplant","1"],"ok":false}
+{"t":1797940889,"cmd":"compare","args":["newgame","--transplant","1"],"ok":true,"session":"newgame","end":"match"}
+{"t":1797940890,"cmd":"compare","args":["nodigital","--transplant","1"],"ok":false}
+{"t":1797940896,"cmd":"compare","args":["saveload","--transplant","1"],"ok":true,"session":"saveload","end":"match"}
+{"t":1797940900,"cmd":"compare","args":["savestore","--transplant","1"],"ok":true,"session":"savestore","end":"match"}
+{"t":1797940918,"cmd":"compare","args":["sheethelmquit","--transplant","1"],"ok":true,"session":"sheethelmquit","end":"match"}
+{"t":1797940933,"cmd":"compare","args":["saveguards","--transplant","1"],"ok":false,"session":"saveguards","end":"tick 94: the files"}
+{"t":1797940939,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
+{"t":1797940944,"cmd":"compare","args":["savewild","--transplant","1"],"ok":true,"session":"savewild","end":"match"}
+{"t":1797940976,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":true,"session":"hagglesave","end":"match"}
+{"t":1797940979,"cmd":"compare","args":["loadcancel","--transplant","1"],"ok":false}
+{"t":1797940992,"cmd":"compare","args":["loadcancel"],"ok":true,"session":"loadcancel","end":"match"}
+{"t":1797940995,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
+{"t":1797941000,"cmd":"compare","args":["nodigital"],"ok":true,"session":"nodigital","end":"match"}
+{"t":1797941047,"cmd":"suspects","args":["musicvolume"],"ok":true}

@@ -73,9 +73,16 @@ synthesizer behind `xmidi`'s MIDI messages.
 - A load (+2625D) lets the song go and +263AC sets `song_playing` FFFFh, so the world's next pass starts the level's
   song again; the load rebuilds the port's state through serde, and the driver's runs left in the pass are kept
   over it (they aren't state).
-- Not yet: the songs of towns and the outdoors (+22E3D, +22EB0, +264EF), the game menu's music volume (+25BDD,
-  +25C1F), the other callers of +2FE28 and +2FA0F (+00CAD, +220CD, +2FE90); the music in live play is served by the
-  host's clock in the waits (D176) and timed by the sound output's buffer.
+- Not yet: the other callers of +2FE28 and +2FA0F (+00CAD, +220CD, +2FE90); the music in live play is served by the
+  host's clock in the waits (D176) and timed by the sound output's buffer. (The towns' and the outdoors' songs,
+  +22E3D and +22EB0, were ported with the towns; a building's song after a cinematic, +264EF, on 2026-12-22.)
+- 2026-12-22: the game menu's music volume (`musicvolume`). Its buttons (+25BBC, +25BFE) step `music_volume` and
+  tell the driver (+25BDD, +25C1F: `+10DB8`, B1h, the volume at once for DS:EB00's song, `Driver::volume_set`). The
+  menu goes back to `wait_for_click` after a button that leaves it (+254C3), and the poll returns while the mouse
+  button is held: a held button steps once each round, with no tick between (`click` ticks only on a change), 74
+  steps in a click of the session's (100 to 26). The port goes round as the original did (`arrives`). Each poll
+  copies the buffer before that round's step is drawn, so the screen shows the value one step behind; the port
+  keeps the settings as the last poll showed them (`menu_settings`); not a bug: the next poll shows the last step.
 - 2026-11-16: the cinematic's narration (`src/narration.rs`: +2F75A, +2F82C, +2F98F and the FLC callback's speech,
   +23159 on): `SPEECH\KKKK_PPx.VOC`, a pair of chunks to each page of three lines, four EMS pages in turn; the port
   starts a chunk where the run's dispatcher calls (`music_call`) show the original started one (7Bh: the driver's

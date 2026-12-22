@@ -312,6 +312,10 @@ struct Arena {
     /// Where the game menu's poll drew the pointer this pass (a button may move the mouse after): the scene's.
     #[serde(default)]
     menu_pointer: Option<(u16, u16)>,
+    /// The settings as the game menu's last poll this pass copied them to the screen (+16FA2): a held button's last
+    /// round drew its step into the buffer after (+25C28, +25C68), which the next poll copies. The scene's.
+    #[serde(default)]
+    menu_settings: Option<Settings>,
     /// Whether this pass went on after a screen the view's pick opened closed (a service's: from +049D6, past the
     /// compass's +04957): the scene's.
     #[serde(default)]
@@ -2992,6 +2996,7 @@ impl Arena {
         let from_menu = self.player.state & 4 != 0;
         self.menu_shown = false;
         self.menu_pointer = None;
+        self.menu_settings = None;
         self.picked_closed = false;
         self.exit_closed = false;
         self.began = self.modal;
@@ -4523,7 +4528,7 @@ impl rrc_runtime::present::Shows for Arena {
             menu_shown: self.menu_shown,
             after_pick: self.picked_closed,
             after_exit: self.exit_closed,
-            settings: &self.settings,
+            settings: self.menu_settings.as_ref().unwrap_or(&self.settings),
             modal: self.modal,
             began: self.began,
             stage: self.stage,
@@ -5338,6 +5343,9 @@ impl Screen {
                 let menu = self.menu.get_or_insert_with(interface::Menu::load);
                 menu.draw(&mut self.buffer, s.sound_volume, s.music_volume, s.detail);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+                // The original takes the pointer off the buffer before a button draws (+0541E) and keeps what is
+                // under it again after (+05454): the screen just copied has nothing of the last frame's under it.
+                self.screen_pointer.copied_over();
                 self.screen_pointer.put_on(
                     &mut self.buffer,
                     &mut frame.pixels,

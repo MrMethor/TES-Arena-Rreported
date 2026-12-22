@@ -1,0 +1,12 @@
+# From the dungeon session's tick 441 (as newgame): the game menu (Esc), the music's volume down twice and up once
+# (+25BFE, +25BBC: each tells the driver the song's volume, +10DB8, B1h at once), the sound's down and up (+25BE6,
+# +25BA5), then CONTINUE.
+557800:{mouse 320 110 0}
+560000:{keydown esc}
+560300:{keyup esc}
+563000:{click 254 108}
+565000:{click 254 108}
+567000:{click 254 83}
+569000:{click 102 108}
+571000:{click 102 83}
+574000:{click 576 132}

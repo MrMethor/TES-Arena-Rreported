@@ -232,6 +232,18 @@ impl Driver {
         xmidi.set_rel_volume(synth, opl, *song, u16::from(volume), 0);
     }
 
+    /// `+10DB8` (B1h, `set_rel_volume`) from the game menu's music buttons (`+25BDD`, `+25C1F`): the song's volume
+    /// `volume` at once (0 ms), for the last song registered (DS:EB00, playing or not); none with no driver (`+1050C`
+    /// finds no function).
+    pub fn volume_set(&mut self, volume: u8) {
+        if !self.loaded() {
+            return;
+        }
+        self.call(SET_REL_VOL);
+        let Driver { xmidi, synth, opl, song, .. } = self;
+        xmidi.set_rel_volume(synth, opl, *song, u16::from(volume), 0);
+    }
+
     /// +2F9FD: the song's sequence's status (AEh: 1 playing).
     pub fn song_status(&mut self) -> u16 {
         self.call(SEQ_STAT);

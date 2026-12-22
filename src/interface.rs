@@ -145,6 +145,13 @@ impl ScreenPointer {
         (self.under, self.drawn, self.on_bar) = (under, drawn, on_bar);
     }
 
+    /// The screen it was drawn on copied over from the buffer, which doesn't hold it: nothing under it to put back.
+    pub fn copied_over(&mut self) {
+        if !self.in_buffer {
+            self.drawn = false;
+        }
+    }
+
     /// `+05422` where it was drawn: the buffer or the screen.
     pub fn take_off_from(&mut self, buffer: &mut [u8], screen: &mut [u8]) {
         if self.in_buffer {

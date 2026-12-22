@@ -47,39 +47,67 @@ impl Arena {
     /// `game_menu` (ACD.EXE+2542A) at a click tick: Esc's menu, drawn when it opened (the presentation's:
     /// `interface::Menu`), waits for a click (`wait_for_click`); a click on a button runs it (the pointer taken
     /// off first, +0541E, and drawn again after, +05454), and true when the menu closes. A click on no button,
-    /// or Esc (x FFFF, signed below every button), waits for another.
+    /// or Esc (x FFFF, signed below every button), waits for another. A button that leaves the menu as it was (the
+    /// volumes, the detail) goes back to the wait (+254C3), which a held button passes round again with no tick: the
+    /// volume a step each round (`arrives`: as many as the original went round).
     pub(crate) fn game_menu_click(&mut self, tick: &Tick) -> bool {
-        let mut commands = Commands {
-            keys: &mut self.keys,
-            movement: &mut self.movement,
-            mouse: &mut self.mouse,
-            weapon: &mut self.weapon,
-            player: &mut self.player,
-            flags: &mut self.flags,
-        };
-        let Some((x, y)) = commands.poll_click(tick) else {
-            return false;
-        };
-        // Where the poll drew the pointer, which a button that waits (DROP TO DOS's box) leaves on the screen.
-        let pointer = (commands.mouse.x, commands.mouse.y);
-        if commands.joystick_button(0x20) {
-            return true;
-        }
-        let words = program().u16s(MENU_BUTTONS, MENU_BUTTONS_MAX * 5);
-        let buttons: Vec<&[u16]> = words
-            .chunks_exact(5)
-            .take_while(|b| b[0] != 0xFFFF)
-            .collect();
-        self.menu_pointer = Some(pointer);
-        let (sx, sy) = (x as i16, y as i16);
-        let hit = buttons.iter().find(|b| {
-            sx >= b[0] as i16 && sx <= b[2] as i16 && sy >= b[1] as i16 && sy <= b[3] as i16
-        });
-        match hit.map(|b| b[4]) {
-            None => false,
-            // ACD.EXE+254D4 clears bit 0 of DS:A902 (the screen's) as it closes.
-            Some(CLOSE) => true,
-            Some(handler) => self.menu_button(handler, x, tick),
+        let (mut polled, mut passed) = (0u64, 0u64);
+        let mut arrived = false;
+        loop {
+            if arrived {
+                if self.arrives("click", tick, polled, passed) {
+                    return false;
+                }
+                passed += 1;
+            }
+            polled += 1;
+            arrived = true;
+            let mut commands = Commands {
+                keys: &mut self.keys,
+                movement: &mut self.movement,
+                mouse: &mut self.mouse,
+                weapon: &mut self.weapon,
+                player: &mut self.player,
+                flags: &mut self.flags,
+            };
+            let clicked = commands.poll_click(tick);
+            // +16FA2: the poll copied the buffer, with the settings as the last round drew them.
+            self.menu_settings = Some(self.settings.clone());
+            let Some((x, y)) = clicked else {
+                return false;
+            };
+            let commands = Commands {
+                keys: &mut self.keys,
+                movement: &mut self.movement,
+                mouse: &mut self.mouse,
+                weapon: &mut self.weapon,
+                player: &mut self.player,
+                flags: &mut self.flags,
+            };
+            // Where the poll drew the pointer, which a button that waits (DROP TO DOS's box) leaves on the screen.
+            let pointer = (commands.mouse.x, commands.mouse.y);
+            if commands.joystick_button(0x20) {
+                return true;
+            }
+            let words = program().u16s(MENU_BUTTONS, MENU_BUTTONS_MAX * 5);
+            let buttons: Vec<&[u16]> = words
+                .chunks_exact(5)
+                .take_while(|b| b[0] != 0xFFFF)
+                .collect();
+            self.menu_pointer = Some(pointer);
+            let (sx, sy) = (x as i16, y as i16);
+            let hit = buttons.iter().find(|b| {
+                sx >= b[0] as i16 && sx <= b[2] as i16 && sy >= b[1] as i16 && sy <= b[3] as i16
+            });
+            match hit.map(|b| b[4]) {
+                None => return false,
+                // ACD.EXE+254D4 clears bit 0 of DS:A902 (the screen's) as it closes.
+                Some(CLOSE) => return true,
+                Some(handler @ (SOUND_UP | SOUND_DOWN | MUSIC_UP | MUSIC_DOWN | DETAIL)) => {
+                    self.menu_button(handler, x, tick);
+                }
+                Some(handler) => return self.menu_button(handler, x, tick),
+            }
         }
     }
 
@@ -133,9 +161,15 @@ impl Arena {
             // +25BA5, +25BE6: the sound's volume a step up or down, within 0 to 100.
             SOUND_UP if s.sound_volume < LOUDEST => s.sound_volume += 1,
             SOUND_DOWN if s.sound_volume > 0 => s.sound_volume -= 1,
-            // +25BBC, +25BFE: the music's, and the music driver told (+10DB8: not ported, nor the music).
-            MUSIC_UP if s.music_volume < LOUDEST => s.music_volume += 1,
-            MUSIC_DOWN if s.music_volume > 0 => s.music_volume -= 1,
+            // +25BBC, +25BFE: the music's, and the music driver told (+25BDD, +25C1F: `+10DB8`).
+            MUSIC_UP if s.music_volume < LOUDEST => {
+                s.music_volume += 1;
+                self.music_driver.volume_set(self.settings.music_volume);
+            }
+            MUSIC_DOWN if s.music_volume > 0 => {
+                s.music_volume -= 1;
+                self.music_driver.volume_set(self.settings.music_volume);
+            }
             SOUND_UP | SOUND_DOWN | MUSIC_UP | MUSIC_DOWN => {}
             // +25A73: the detail from where the bar was clicked, a step each 5 pixels from 6.
             DETAIL => s.detail = u16::from((x.wrapping_sub(DETAIL_LEFT) / 5) as u8) + 6,
