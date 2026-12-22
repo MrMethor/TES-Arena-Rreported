@@ -138,8 +138,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     `personfists` (from `stealseen`'s end, the guard's weapon taken off by an edit: its fists, quirk
     `person_gauntlets_misread`, shown) and `saveguards` (a save in the street with a guard called, loaded: the load's
     people branch, `+19FBE`). The critical is the player's (already ported); +19097 only monsters' loot reaches and
-    plate's material 3 no person made. Left: a person's portrait byte read through the pool in the page frame's EMS
-    memory (noted; saveguards' save differs in that byte alone).
+    plate's material 3 no person made. A person's portrait byte read through the pool (the map's far pointer: in
+    EMS's page frame, in DOS's memory) is given by hook `pool_word` (2026-12-22): saveguards' save is the original's.
 11. The spell effects not ported (phase 6, DS:83E2's handlers): 00h's other kinds, 06h past 1, 07h, 08h, 0Eh; a thrown
     spell of element 5 (+2A5D3); a wall made and a pit filled by a click (+28A3B, +28ACA); a spell at what is kept
     (+29D18). A session each, cast from `cast`'s or the Spellmaker's. Done 2026-12-12: the table's every handler
@@ -157,8 +157,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     to 31 robbed (`pilferflat`) or talked to, its Who are you? by DS:84E4 (`talkflat`), Where is... a store and the
     nearest place, the place noted on the automap near (`whereisstore`, `whereisnear`), a spell cast at a target in
     a town seen and the crime's second call (`spelltown`, `spelltownlevel`: quirk `spell_seen_chance_wraps`, shown),
-    each matching whole but the spells' sessions, which stop at the guard's portrait read through the pool (item 10's
-    note). Left, noted: a flat's message box under `player_state` & 4000h (DS:84B0), the nearest place in the
+    each matching whole (the spells' sessions since 2026-12-22: the pool's word by a hook, and the frame drawn with
+    the people's pictures as the view had them, the guards' call reading theirs later in the pass). Left, noted: a flat's message box under `player_state` & 4000h (DS:84B0), the nearest place in the
     wilderness (+21E32).
 13. The services (phase 5): selling a worn item (+20FFC), a bar text of more than three lines (+16818), a message in
     the services' bar (+16671). Done 2026-12-12: the worn item's question (`sellworn` Y, `sellwornno` N), the bar's

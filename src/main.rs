@@ -620,6 +620,11 @@ struct Arena {
     /// draws them: the scene's, unmapped.
     #[serde(default)]
     shown: Vec<Shown>,
+    /// The people's pictures' names (`Level::people_pictures`) as the view drew `shown` with them: a guards' call
+    /// later in the pass (the crime's, in the command keys) reads theirs over the citizens' (`+01AF9`) after it.
+    /// The scene's; none, the level's.
+    #[serde(default)]
+    shown_people: Option<Vec<String>>,
     /// The renderer's lists of a pass a place was left in: world_loop's loop ended before `clear_pass_tables`, so the
     /// next place's first pass draws them too (before its own, by the records as they are then).
     #[serde(default)]
@@ -1574,7 +1579,12 @@ impl Arena {
             .shown
             .iter()
             .map(|s| {
-                let picture = match listed_picture(s, level, (self.town.climate_row, self.town.weather)) {
+                let picture = match listed_picture(
+                    s,
+                    level,
+                    &level.people_pictures,
+                    (self.town.climate_row, self.town.weather),
+                ) {
                     Some(name) => Some(textures::picture(&name)),
                     None if s.record.state & 0xC0 != 0xC0
                         && u16::from(s.record.state) >= level.flat_base =>
@@ -2286,6 +2296,7 @@ impl Arena {
             .collect();
         stale.extend(fresh);
         self.shown = stale;
+        self.shown_people = Some(self.level.people_pictures.clone());
         // The 3D view is the presentation's, but for the player's cell the view finds (ACD.EXE+0C923), from the
         // view's position as the last pass left it.
         let (x, y) = (self.moved.x, self.moved.y);
@@ -4036,8 +4047,9 @@ struct Scene<'a> {
     keys: &'a [u8],
     /// The companions' faces (DS:0FD5's eight slots, FFh none), which `+297E0` draws each pass.
     faces: [u8; 8],
-    /// The records the renderer's lists held.
+    /// The records the renderer's lists held, and the people's pictures' names as the view drew them.
     shown: &'a [Shown],
+    shown_people: &'a [String],
     /// What the mouse zones did with the pointer on the screen (`Mouse::bar`), and the mouse then.
     bar: (u8, u16, u16),
     /// The mouse as the zones put the pointer at it on the bar (`Mouse::bar_at`).
@@ -4205,9 +4217,14 @@ const CREATURE_NAMES: u32 = 0x3E7FE;
 /// without 8000h, `+0C1D0`): its picture (+11h) and its side, the pages `+017F9` read: from 34h a man's by the
 /// climate's row (DS:620A's names by it over 4), or the people's walk once `+01AF9` read theirs; from 39h a woman's (DS:623D in the climate's row 4, DS:624A in the
 /// weather 2, else DS:6231), `@` the side's file (1 to 5). None for a level's flat (the INF's).
-fn listed_picture(shown: &Shown, level: &Level, (climate_row, weather): (u16, u8)) -> Option<String> {
+fn listed_picture(
+    shown: &Shown,
+    level: &Level,
+    people: &[String],
+    (climate_row, weather): (u16, u8),
+) -> Option<String> {
     if let Some((which, side, _)) = shown.layer {
-        let name = level.people_pictures.get(usize::from(which));
+        let name = people.get(usize::from(which));
         if name.is_none() {
             unported("a person's attack's layer without the people's pictures' names (a transplant after +01AF9)");
         }
@@ -4224,7 +4241,7 @@ fn listed_picture(shown: &Shown, level: &Level, (climate_row, weather): (u16, u8
     if r.flags & 0x8000 == 0 {
         let side = r.state & 0x0F;
         let name = match r.picture {
-            0x34 if !level.people_pictures.is_empty() => level.people_pictures[0].clone(),
+            0x34 if !people.is_empty() => people[0].clone(),
             0x34 => texts::nth_text(0x3BA00 + 0x620A, usize::from(climate_row >> 2)),
             0x39 if climate_row == 4 => texts::nth_text(0x3BA00 + 0x623D, 0),
             0x39 if weather & 0x7F == 2 => texts::nth_text(0x3BA00 + 0x624A, 0),
@@ -4541,6 +4558,7 @@ impl rrc_runtime::present::Shows for Arena {
             keys: &self.keys_drawn,
             faces: std::array::from_fn(|i| self.saved.engine_byte(0x0FD5 + i)),
             shown: &self.shown,
+            shown_people: self.shown_people.as_deref().unwrap_or(&self.level.people_pictures),
             bar: (self.mouse.bar, self.mouse.x, self.mouse.y),
             bar_at: self.mouse.bar_at,
             menu_pointer: self.menu_pointer,
@@ -5691,7 +5709,7 @@ impl Screen {
         let names: Vec<Option<String>> = scene
             .shown
             .iter()
-            .map(|s| listed_picture(s, level, scene.people))
+            .map(|s| listed_picture(s, level, scene.shown_people, scene.people))
             .collect();
         for name in names.iter().flatten() {
             if !self.pictures.contains_key(name) {

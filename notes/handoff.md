@@ -93,8 +93,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   `status_text_segment` (DS:061C, the data segment as it runs, 3CB8h: `Status::shown`), `kind_scale` and
   `kind_colours` (DS:0DBE, DS:0F74: the last made creatures' scale and blend, `Level`), and record_derive's other
   offsets (+3Dh, +3Fh, +45h, +4Dh, +51h, +5Fh, +64h, +6Ah: the creature type's new fields, `items::derive_rest`,
-  monsters' too). Left: the guard's portrait byte (+8), drawn through the pool at E000:E000 in EMS (noted; the save
-  differs in that byte alone). Lessons: SAVE GAME is refused inside a store (+25FE5, building kinds 4 to 6), so the
+  monsters' too). The guard's portrait byte (+8), drawn through the pool at E000:E000 in EMS, is given by hook
+  `pool_word` since 2026-12-22, and the save is the original's. Lessons: SAVE GAME is refused inside a store (+25FE5, building kinds 4 to 6), so the
   save is made in the street; pilfercaught's guard kills the player at tick 70; a menu's click lands only with the
   mouse moved there about 1 s and 0.4 s before and the button held 0.8 s (`wait_for_click` +16F91 polls once a pass,
   and the game's mouse position lags the driver's by a poll). The type and the mapping changed, so every session's

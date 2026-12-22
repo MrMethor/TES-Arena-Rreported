@@ -308,6 +308,16 @@ note = "the memory a new AUTOMAP file is written from (+03546; quirk automap_new
 memory = "ds:0:FFFF"
 
 [[hook]]
+name = "pool_word"
+at = "ACD.EXE+06EB6"
+part = "the memory a random pool's pointer points at, wherever it is, which the port doesn't model"
+registers = []
+provenance = "agent"
+evidence = "random_word (+06EA8): with DS:91F0 not 0, lds si,[91EEh] then lodsw at +06EB6; the data segment's pool is never set, so it runs with DS the creatures' segment alone (+14F49, quirk person_portrait_roll_in_map), where DS:91EE is the level's map: artifactlabdown tick 46, 0101:0101, the word at MEM+01111"
+note = "the word random_word reads through a pool's pointer (+06EB6), a person's portrait's draw in the map"
+memory = "ds:si:2"
+
+[[hook]]
 name = "past_map_wall"
 at = "ACD.EXE+026E0"
 part = "the memory past the level's map (its segment's second 32 KB), which the port doesn't hold"

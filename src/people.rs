@@ -127,13 +127,10 @@ impl Waking<'_> {
                 break r;
             }
         };
-        match portrait {
-            Some(p) => {
-                if let Some(b) = self.carried.get_mut(at + 8) {
-                    *b = u16::from(c.race).wrapping_mul(0x20).wrapping_add(p) as u8;
-                }
-            }
-            None => unported("a person's portrait (its record's +8, which a save holds) from a pool through the map"),
+        if let Some(p) = portrait
+            && let Some(b) = self.carried.get_mut(at + 8)
+        {
+            *b = u16::from(c.race).wrapping_mul(0x20).wrapping_add(p) as u8;
         }
         if let Some(b) = self.carried.get_mut(at + 0x6B) {
             *b = face as u8;
@@ -239,8 +236,8 @@ impl Waking<'_> {
     /// dungeon, 6D5Eh in a town's streets, a made dungeon and a map read back), and writes them back (quirk
     /// `person_portrait_roll_in_map`; fixed, the game's
     /// generator's draw): with a pool's segment (DS:91F0) its offset (DS:91EE) 2 more and its count (DS:91F2) one
-    /// less (at 0 refilled through that pointer, wherever it points: not ported), the word read from it the
-    /// portrait's (unmapped); without, the seed there (DS:91F6) advanced.
+    /// less (at 0 refilled through that pointer, wherever it points: not ported), the word read from it (hook
+    /// `pool_word`) the portrait's; without, the seed there (DS:91F6) advanced.
     fn portrait_roll(&mut self, n: u16) -> Option<u16> {
         if !rrc_runtime::keeps("person_portrait_roll_in_map") {
             return Some(self.random.below(n));
@@ -255,6 +252,8 @@ impl Waking<'_> {
             return None;
         };
         if self.map[i + 1] != 0 {
+            // +06EB6: the word at the map's far pointer (hook `pool_word`: what the original's run read there).
+            let word = self.inputs.next_call("pool_word").map(|c| c.memory().to_vec());
             self.map[i] = self.map[i].wrapping_add(2);
             self.map[i + 2] = self.map[i + 2].wrapping_sub(1);
             if self.map[i + 2] == 0 {
@@ -262,7 +261,16 @@ impl Waking<'_> {
                 self.map[i] = 0;
                 self.map[i + 2] = self.map[i + 3];
             }
-            None
+            match word {
+                Some(w) if w.len() == 2 => Some(u16::from_le_bytes([w[0], w[1]]) % n.max(1)),
+                _ => {
+                    unported(
+                        "a person's portrait's draw through a pool's pointer in the level's map without the memory \
+                         it points at (ACD.EXE+06EB6: hook pool_word)",
+                    );
+                    None
+                }
+            }
         } else {
             let seed = u32::from(self.map[i + 4]) | u32::from(self.map[i + 5]) << 16;
             let seed = seed.wrapping_mul(0x006D_002D);

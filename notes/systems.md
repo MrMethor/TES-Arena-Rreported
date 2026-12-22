@@ -1587,7 +1587,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `+03F50`): the chance 100 less ten times the level as a word, raised to 50 at least, the spell seen under it; past
   level 10 the word wraps above 100 and the spell is always seen (quirk `spell_seen_chance_wraps`, shown by
   `spelltownlevel`). Seen, `+03F21` sets the crime's second call (above). Sessions `spelltown`, `spelltownlevel` match
-  to tick 60, where the guard's portrait is read through the pool (the known note).
+  whole: the guards' call in the command keys reads their pictures over the citizens' men's (page 34h, `+01AF9`)
+  after the view drew a citizen with the citizens' (the scene keeps the names the view had: `shown_people`).
 
 ## People (2026-11-28; `src/people.rs`, `src/creatures.rs`; sessions `stealcall`, `stealseen` match whole)
 
@@ -1603,6 +1604,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   20 and 1 made 0-255 and the race's bases; the base attributes a copy), the second the seed's +8; `+150DF` (the
   creature levels, the spell points, `record_derive`, a health die, the stamina); the hit points a die for each level
   and one, and 25; the experience the level squared times DS:419D's factor by the class's band, a word.
+  The draw's pool branch (DS:91F0 of the creatures' segment, the map's word, not 0) reads a word through the map's
+  far pointer (`+06EB6`): 0101:0101 in a dungeon (DOS's memory at 1111h), E000:E000 in a town (EMS's page frame), so
+  hook `pool_word` gives the word the original's run read; without it (a port on its own) +8 is left 0, noted.
   `record_derive` writes, besides what the sheet shows, +3Dh (the most spell points again), +3Fh (the intelligence
   less 80h), +45h (the willpower less 80h shifted right as a word), +4Dh ((10Ch less the speed) / 19h), +51h (twice
   the endurance), +64h (+43h's low byte), and +5Fh and +6Ah (two attributes added in a byte, over 200h and 400h: 0
