@@ -1465,9 +1465,30 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   edited before Travel so the draw is 9) match in every field to tick 16 and to their end;
   `journey_terrain_header_read` and `journey_days_variation_lost` shown. `journey` differs at tick 17, the new
   town's first pass: `actors[0].frame` (original 5, kept from the village; the port 0: something in the town's
-  making or first pass sets it, not found yet). Not ported: the search (`+27314`), a journey to a dungeon
+  making or first pass sets it, not found yet). Not ported: a journey to a dungeon
   (`+1544C`) and dungeons' texts (`+29612`), the maps' drawing past their
   pictures, the template codes in the holiday's and arrival's texts (`+2DA2A`) and the arrival text's first lines.
+- The province map's Search (region 3, `+27314`, 2026-12-22): `+27A2C` clears DS:9C62's 500 bytes (`+077C8`) and
+  asks a name into them (`+17570`, `+17574`: the key queue emptied, "Enter the name of the city or press Enter key for
+  a list." (DS:6AD1) in `%s\r` (DS:4FBC) in a text box, flags 7 and padding 0Ah, in the font, tiles and colour current
+  (DS:102C's, parch.cif, EEh), the dissolve, and the editor at (55h, 100), 20 characters, 305 by 12, Esc emptying the
+  text). A name begun by a letter is compared with the province's 32 cities', towns' and villages' names (DS:1445,
+  19h apart: `+27A9E`, `+09C2C`, letters' case aside, to the name's zero): the first the same is DS:A8AE. Else (none,
+  or not found) the 32 names are copied one after another over DS:9C62 (`+27A8B`, `+09CA0`) and listed (`+17070`
+  kind 8: DS:5006's spec, which cancels by Esc, popup8.img (DS:4F9A), the rows in DS:102C's font and EEh, past them
+  F0h); a row chosen is DS:A8AE, none (FFFFh, `+172C9` making its low byte 1Fh: still negative) and the Search ends
+  there. A place found is picked as a click picks it (`+27334`: the town the player is in refused by "You are
+  already in %s." (3276:500C, DS:0A22) in a message box, and DS:6C28 0), and picked, DS:6C28 1 and its message
+  (`+273F3`); then the buttons let go (`+1775D`) and the key queue emptied. The dungeons can't be searched (32
+  places only). Travel with nothing picked lets the buttons go and says "You can not travel until you have chosen a
+  destination city, town, or village." (3276:5024) in a message box. Both boxes are drawn as the destination's
+  message (their dissolves draw from the global random state). Session `mapsearch` (journey's start: Search four
+  times, "falcrenth" found, "xyz" not found and the list's third row, the list let go by Esc, "neugrad watch" the
+  village the player is in; then the list's second row, Dawnstar, and the journey there) matches whole.
+  Two slips that change nothing the game does: the editor's box, 305 wide at x 55h, reaches past the screen's right
+  edge (to 390), its rows running on into the next (the frames show it the same); and the names' copy isn't bounded
+  by the 500 bytes cleared, but the provinces' 32 names take 386 bytes at most (High Rock's), so nothing past them is
+  written.
 - Travel with the record's flags & 7 (DS:05B1: poisoned, diseased or worse) asks first (`+1621B`, `+16229`:
   `choice_box` with DS:6B1D, "Considering your condition, you may not survive this journey. Do you wish to attempt
   the journey?", letters DS:4B60 and Yes, No from DS:4B63, in DS:102C's font, the parchment and colour EEh): any

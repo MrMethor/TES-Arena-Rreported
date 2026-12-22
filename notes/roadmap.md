@@ -216,6 +216,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
 21. A wilderness inn entered (phase 7, +042D2, +1D988): the room's file read at its door, a room rented inside.
     Done 2026-12-22, session `wildinnroom`, matching whole; quirk `wild_inn_room_file_town_name` (the room read
     under the last town's tavern's name, written under the chunk's), shown.
+22. The province map's Search (phase 8, +27314): a name typed and found, else the province's places listed and one
+    chosen; the "already in" and "no destination" boxes drawn. Done 2026-12-22, session `mapsearch`, matching whole
+    (with a journey to the place chosen).
 
 **Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the
 command line's game number, a creature's body clicked, the guild closed with enemies about...), taken as a session or

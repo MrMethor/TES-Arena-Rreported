@@ -1,0 +1,39 @@
+# From exit's end (tick 31: the village Neugrad Watch, Skyrim), Shift M: the world map, Skyrim's region clicked (its
+# province's map, mapbtns.mnu), then its Search (region 3, +27314) four times: "falcrenth" typed (+27A9E: found,
+# letters' case aside), its days and arrival in a message box answered; "xyz" (not found: the province's 32 names
+# in a list, +17070 kind 8), the third row chosen by the keys and its message answered; Enter alone (the list), let
+# go by Esc; "neugrad watch", the village the player is in ("You are already in...", +27ACB). Roadmap phase 8.
+633000:{keydown lshift}
+633100:{keydown m}
+633400:{keyup m}
+633500:{keyup lshift}
+636000:{click 314 55}
+640000:{mouse 86 181 0}
+641000:{click 86 181}
+644000:falcrenth
+646000:{enter}
+649000:{click 320 100}
+652000:{click 86 181}
+655000:xyz
+656000:{enter}
+659000:{down}
+659500:{down}
+660000:{enter}
+663000:{click 320 100}
+666000:{click 86 181}
+669000:{enter}
+672000:{esc}
+675000:{click 86 181}
+678000:neugrad watch
+681000:{enter}
+684000:{click 320 100}
+# Then Search, Enter alone: the list, its second row (Dawnstar) chosen, its message answered; Travel: the journey
+# there, its arrival's box answered.
+687000:{click 86 181}
+690000:{enter}
+693000:{down}
+693500:{enter}
+696000:{click 320 100}
+699000:{click 124 181}
+707000:{click 320 100}
+720000:{click 320 100}

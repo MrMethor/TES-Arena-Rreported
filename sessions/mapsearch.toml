@@ -1,0 +1,22 @@
+description = "The province map's Search: a name typed and found, one not found and chosen from the list, the list let go, the town the player is in, a journey to one chosen (roadmap phase 8)"
+inputs = "mapsearch.inputs"
+seconds = 735.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "ac33a98b2dfc74f70cf6a9991b01e22a35b3da097208e423e31da67c29749448"
+run = "49392a9886f55787bfb1f67beee58ef6dec4981c1a787579d3825834cdd5abd0"
+ticks = 225
+clockwork = "0.1.0"
+memory = "e2a642766d761f2f47acfc2e18b281c63d7808442cb1805775900c60c6808d9b"
+identity = "4cb2e9a653d341071524493ebadae097cd6dadbd2a8413a00b123630e1696d7d"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0

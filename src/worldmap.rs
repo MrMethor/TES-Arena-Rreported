@@ -7,13 +7,15 @@
 //! (and for a long one a draw of five either way, kept by rangers only: quirk `journey_days_variation_lost`), a
 //! ranger's fewer (`+27CC0`), each 1440 minutes (`+148A9`), then some hours, and the place set (`+15428`) with
 //! its text of arrival made (`+27867`). Its Back closes it; the world map then opens again, or after a journey
-//! closes too, and `world_map` ends (its `location_kind` by the place) as `world_map_key` ends the world loop.
+//! closes too, and `world_map` ends (its `location_kind` by the place) as `world_map_key` ends the world loop. Its
+//! Search (`+27314`) asks a place's name (`+17570`'s editor) and picks the first of the province's 32 cities, towns
+//! and villages with that name; a name not found, or none, lists them (`+17070` kind 8) to pick one; either then
+//! as a click picks it.
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::choice::ChoiceBox;
-use crate::clicks::message_box;
 use crate::location::{LOCATION, LOCATIONS, province_record};
 use crate::regions::{PROVINCE_MAP, Round, WORLD};
 use crate::{Arena, unported};
@@ -38,6 +40,19 @@ const FAR: u16 = 0x3E8;
 const RANGER: u8 = 0x0E;
 /// `+148A9`'s days, at most.
 const MOST_DAYS: i16 = 0x7D0;
+/// The Search's name (`+27A2C`'s `+17570`): its prompt (DS:6AD1, "Enter the name of the city or press Enter key for
+/// a list.") in `+17574`'s frame (DS:4FBC, `%s\r`); the editor at x 55h (`+17574`: y 100, 15 a character and 5 more
+/// wide, 0Ch high), 20 characters at most.
+const SEARCH_PROMPT: u32 = DS + 0x6AD1;
+const PROMPT_FORMAT: u32 = DS + 0x4FBC;
+const SEARCH_AT: (u16, u16) = (0x55, 100);
+const SEARCH_MOST: u16 = 0x14;
+const SEARCH_ROWS: u16 = 0x0C;
+/// The province map's colour (EEh, `+2763E`): its boxes' text and the Search's.
+const MAP_COLOUR: u8 = 0xEE;
+/// The Search's list (`+17070` kind 8, `+1726C`): DS:5006's spec, popup8.img (DS:4F9A), the texts in EEh and F0h.
+const SEARCH_LIST: crate::listbox::Spec = crate::listbox::Spec { at: 0x5006 };
+const SEARCH_POPUP: u32 = DS + 0x4F9A;
 
 /// The destination (DS:1929 on, `+2755A`): its name (20 bytes), province (193D), place on its province's map
 /// (193E, 1940), id (1942: a city's, town's or village's global id, a dungeon's place in the list), type (1943: 0
@@ -52,6 +67,14 @@ pub struct Destination {
     pub kind: u8,
     pub flags: u8,
     pub latitude: u16,
+}
+
+/// The province map's Search (`+27314`) while it waits: its name's editor (`+17574`) or the province's places in a
+/// list (`+17070` kind 8: its own state, and `button_flags` as it opened).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum Search {
+    Name(crate::editor::Running),
+    List { list: crate::listbox::ListBox, button_flags: u8 },
 }
 
 /// The world map while it shows.
@@ -84,6 +107,11 @@ pub struct WorldMap {
     /// step once it is answered; 0, none.
     #[serde(default)]
     pub question: u8,
+    /// The province map's Search waits: the province map's round goes on from `search_step` once it ends.
+    #[serde(default)]
+    pub search: Option<Search>,
+    #[serde(default)]
+    pub search_step: u8,
     /// DS:A8BC: the place nearest the mouse (0 to 47, `+27AEA`); DS:A8AE: the one picked; DS:A8C4: the province map's
     /// rounds (its blinking).
     pub nearest: u16,
@@ -156,31 +184,35 @@ impl Arena {
         if self.world_map.as_ref().is_some_and(|w| w.dungeon_text) {
             return self.dungeon_text_poll(tick, false);
         }
-        // The region's wait's polls and passes, and the condition's question's.
-        let (mut polled, mut passed) = ([0u64; 2], [0u64; 2]);
+        // The waits' polls and passes in the pass, by their sync points: the region's, the condition's question's,
+        // the Search's.
+        let mut counts: Vec<(&'static str, u64, u64)> = Vec::new();
         let mut arrived = false;
         let mut from = 0;
         loop {
             let question = self.world_map.as_ref().map_or(0, |w| w.question);
-            let q = usize::from(question != 0);
+            let wait = self.world_map_waits_at();
+            let at = counts.iter().position(|c| c.0 == wait).unwrap_or_else(|| {
+                counts.push((wait, 0, 0));
+                counts.len() - 1
+            });
             if arrived {
                 // +315C9: the poll's `button_flags` & 1 ends the loop there; with it set, the hit is a tick only
                 // where the next tick is this wait and the gate counts it (a journey's click), else the loop ends
                 // (the pass goes on past a hit Clockwork's gate passed over).
-                let closing = question == 0 && self.buttons.flags & CLOSE != 0;
+                let closing = wait == "region_wait" && self.buttons.flags & CLOSE != 0;
                 let waits = if closing && tick.next.is_some_and(|next| next != "region_wait") {
                     tick.inputs.go_round("region_wait");
                     false
                 } else {
-                    let wait = if question != 0 { "choice_wait" } else { "region_wait" };
-                    self.arrives(wait, tick, polled[q], passed[q])
+                    self.arrives(wait, tick, counts[at].1, counts[at].2)
                 };
                 if waits {
                     return false;
                 }
-                passed[q] += 1;
+                counts[at].2 += 1;
             }
-            polled[q] += 1;
+            counts[at].1 += 1;
             arrived = true;
             if question != 0 {
                 // +1621B's choice box polled; answered, the rest of Travel (+27782) and the province's round on.
@@ -193,6 +225,14 @@ impl Arena {
                 }
                 from = question;
                 arrived = false;
+                continue;
+            }
+            if self.world_map.as_ref().is_some_and(|w| w.search.is_some()) {
+                // The Search's editor or list polled; ended, the province's round on.
+                if self.search_poll(tick) {
+                    from = self.world_map.as_ref().map_or(0, |w| w.search_step);
+                    arrived = false;
+                }
                 continue;
             }
             let inner = self.world_map.as_ref().map_or(0, |w| w.inner);
@@ -208,9 +248,12 @@ impl Arena {
             match self.regions_round_in(tick, screen, table, std::mem::take(&mut from)) {
                 Round::Waits => {}
                 Round::Nested(step) => {
-                    // In the province's map, a handler's screen of its own is Travel's question (+1621B).
+                    // In the province's map, a handler's screen of its own is the Search's or Travel's question
+                    // (+1621B).
                     if let Some(w) = &mut self.world_map {
-                        if inner != 0 {
+                        if inner != 0 && w.search.is_some() {
+                            w.search_step = step;
+                        } else if inner != 0 {
                             w.question = step;
                         } else {
                             w.inner = step;
@@ -226,6 +269,161 @@ impl Arena {
                 Round::Ended => return self.world_map_closed(tick),
             }
         }
+    }
+
+    /// The world map's wait: the staff dungeon's screen's click, Travel's question's, the Search's editor's or list's,
+    /// else the region's.
+    pub(crate) fn world_map_waits_at(&self) -> &'static str {
+        match &self.world_map {
+            Some(w) if w.dungeon_text => "click",
+            Some(w) if w.question != 0 => "choice_wait",
+            Some(WorldMap { search: Some(Search::Name(running)), .. }) => running.wait.sync(),
+            Some(WorldMap { search: Some(Search::List { .. }), .. }) => "list_wait",
+            _ => "region_wait",
+        }
+    }
+
+    /// `+27314`, the province map's Search: `+27A2C`'s name (DS:9C62's 500 bytes cleared, `+077C8`) asked by
+    /// `+17570`: the key queue emptied (`+0710E`), the prompt's box (`text_box`, flags 7: kept under, centred;
+    /// padding 0Ah) in the font, tiles and colour current (DS:102C's, parch.cif, EEh), the dissolve to the buffer
+    /// (`+16937`), and the editor (`+09EE5`) on DS:9C62, Esc not ending it. True: its wait.
+    pub(crate) fn search(&mut self, tick: &Tick) -> bool {
+        use crate::drawn::Drawn;
+        let font = crate::interface::MENU_FONT;
+        crate::editor::empty_key_queue(tick);
+        let prompt = crate::to_nul(rrc_runtime::original::program().bytes(SEARCH_PROMPT, 0x80)).to_vec();
+        let text = crate::creation::format_texts(&crate::choice::text(PROMPT_FORMAT), &[prompt]);
+        self.drawn.push(Drawn::TextBox {
+            text,
+            flags: 7,
+            clip: crate::interface::SCREEN_CLIP,
+            padding: 0x0A,
+            font,
+            tiles: crate::interface::PARCHMENT,
+            colour: MAP_COLOUR,
+            current: false,
+        });
+        self.dissolve();
+        let size = (SEARCH_MOST * 15 + 5, SEARCH_ROWS);
+        // +09EE9: the editor's box kept, its text drawn, the buffer copied.
+        self.drawn.extend([Drawn::Copied, Drawn::EditorBox { at: SEARCH_AT, size, font, colour: MAP_COLOUR }]);
+        crate::editor::empty_key_queue(tick);
+        let buffer = vec![0u8; usize::from(SEARCH_MOST) + 1];
+        let editor = crate::editor::Editor::new(buffer, SEARCH_AT, size, SEARCH_MOST, false);
+        self.drawn.push(Drawn::Text { text: editor.text().to_vec(), cursor: editor.cursor, copied: true });
+        if let Some(w) = &mut self.world_map {
+            w.search = Some(Search::Name(crate::editor::Running { editor, ..crate::editor::Running::default() }));
+        }
+        true
+    }
+
+    /// A round of the Search's wait: its editor's or its list's. True when the Search ended.
+    fn search_poll(&mut self, tick: &Tick) -> bool {
+        use crate::drawn::Drawn;
+        let Some(search) = self.world_map.as_mut().and_then(|w| w.search.take()) else { return true };
+        match search {
+            Search::Name(mut running) => match self.edit_poll(tick, &mut running) {
+                crate::editor::Polled::Again => {
+                    self.search_kept(Search::Name(running));
+                    false
+                }
+                crate::editor::Polled::Ended(_) => {
+                    // +17574's end: the box taken off (+0933C), the dissolve (+16937), the buffer copied.
+                    self.drawn.push(Drawn::TextBoxEnd);
+                    self.dissolve();
+                    self.drawn.extend([Drawn::Copied, Drawn::Copied]);
+                    self.search_named(tick, running.editor.text())
+                }
+            },
+            Search::List { mut list, button_flags } => {
+                std::mem::swap(&mut self.list, &mut list);
+                let row = self.list_poll(tick, SEARCH_LIST, list_row());
+                std::mem::swap(&mut self.list, &mut list);
+                let Some(row) = row else {
+                    self.search_kept(Search::List { list, button_flags });
+                    return false;
+                };
+                // +17074's end: the buffer put back (+172E0), `button_flags` back. None chosen (+172C9: a row past
+                // the count made the last, FFFFh's low byte only, still negative), `+27A89`: nothing found, and the
+                // Search returns there.
+                self.drawn.push(Drawn::PutBackBuffer);
+                self.buttons.flags = button_flags;
+                if row == crate::listbox::NONE {
+                    return true;
+                }
+                self.search_found(tick, row)
+            }
+        }
+    }
+
+    fn search_kept(&mut self, search: Search) {
+        if let Some(w) = &mut self.world_map {
+            w.search = Some(search);
+        }
+    }
+
+    /// `+27A4A`, the name asked: begun by a letter, the first of the province's 32 cities, towns and villages whose
+    /// name it is (`+27A9E`: `+09C2C`, letters' case aside, to the name's zero) found; else (`+27A5C`) their names
+    /// copied one after another into DS:9C62 (`+09CA0`) and listed. True when the Search ended.
+    fn search_named(&mut self, tick: &Tick, text: &[u8]) -> bool {
+        let Some(w) = &self.world_map else { return true };
+        let Some(record) = province_record(self.games.slot, w.province) else { return true };
+        let upper = |b: u8| if b.is_ascii_lowercase() { b - 0x20 } else { b };
+        let name = |i: u16| &record[LOCATIONS + LOCATION * usize::from(i)..];
+        if (b'A'..=b'Z').contains(&(text.first().copied().unwrap_or(0) & 0xDF)) {
+            let same = |n: &[u8]| {
+                for (k, &a) in n.iter().enumerate() {
+                    let (a, b) = (upper(a), upper(text.get(k).copied().unwrap_or(0)));
+                    if a != b {
+                        return false;
+                    }
+                    if a == 0 {
+                        return true;
+                    }
+                }
+                false
+            };
+            if let Some(i) = (0..PLACES).find(|&i| same(name(i))) {
+                return self.search_found(tick, i);
+            }
+        }
+        let texts: Vec<Vec<u8>> = (0..PLACES).map(|i| crate::to_nul(name(i)).to_vec()).collect();
+        self.search_list(tick, texts);
+        false
+    }
+
+    /// `+17070` kind 8 with the province's names: `button_flags` kept and 0, the list's own state in, the buffer
+    /// kept and popup8.img (`+17278`), the rows in the font current (DS:102C's) and EEh.
+    fn search_list(&mut self, tick: &Tick, texts: Vec<Vec<u8>>) {
+        let button_flags = self.buttons.flags;
+        self.buttons.flags = 0;
+        let mut list = crate::listbox::ListBox::default();
+        std::mem::swap(&mut self.list, &mut list);
+        self.list.texts = texts;
+        self.list.font = crate::interface::MENU_FONT;
+        self.list.colours = [MAP_COLOUR, 0xF0, 0xF9, 0xF2, 0xF5];
+        self.list_popup(SEARCH_POPUP);
+        self.open_list(tick, SEARCH_LIST, PLACES, list_row());
+        std::mem::swap(&mut self.list, &mut list);
+        self.search_kept(Search::List { list, button_flags });
+    }
+
+    /// A place found (DS:A8AE): picked as a click picks it (`+27334`), and picked, DS:6C28 1 and its message
+    /// (`+273F3`); then (`+27329`) the buttons let go (`+1775D`) and the key queue emptied (`+0710E`). True: the
+    /// Search ended.
+    fn search_found(&mut self, tick: &Tick, place: u16) -> bool {
+        if let Some(w) = &mut self.world_map {
+            w.chosen = place;
+        }
+        if self.place_picked(tick) {
+            if let Some(w) = &mut self.world_map {
+                w.picked = true;
+            }
+            self.destination_message(tick);
+        }
+        self.buttons_let_go(tick);
+        crate::editor::empty_key_queue(tick);
+        true
     }
 
     /// The handler of the world map's provinces (`+270E6`): DS:A8BA the first place, DS:A8C4 0, the province the
@@ -502,13 +700,17 @@ impl Arena {
         true
     }
 
-    /// `+27ACB`: "You are already in %s." in a message box; DS:6C28 none (`+27374`).
+    /// `+27ACB`: "You are already in %s." (3276:500C, the location's name, DS:0A22) in a message box; DS:6C28 none
+    /// (`+27374`).
     fn already_here(&mut self, tick: &Tick) {
         if let Some(w) = &mut self.world_map {
             w.home = false;
             w.picked = false;
         }
-        message_box(&mut self.mouse, &mut self.movement, tick);
+        let format = crate::to_nul(rrc_runtime::original::program().bytes(SEGMENT_3276 + 0x500C, 0x40)).to_vec();
+        let name = crate::to_nul(&self.location.name).to_vec();
+        let text = crate::status::sprintf(&format, &[crate::status::Arg::S(name)]);
+        self.world_map_box(tick, text);
     }
 
     /// `+273F3`, but for the town the player is outside of: the destination's message, the days by the path
@@ -560,7 +762,7 @@ impl Arena {
         self.boxed_message_in(tick, text, look, crate::interface::SCREEN_CLIP);
     }
 
-    /// `+2773D`, the province map's Travel: nothing picked, "Select a destination..." (DS:5024); the town the player
+    /// `+2773D`, the province map's Travel: nothing picked, "You can not travel until..." (3276:5024); the town the player
     /// is outside of, back to it; with the record's flags & 7 (poisoned, diseased or worse), its question first
     /// (`+1621B`: `choice_box` with "Considering your condition, you may not survive this journey..." (DS:6B1D), Yes
     /// and No): any answer but Yes ends Travel there (`+27866`). Else the journey (`journey_taken`); then (`+27842`)
@@ -568,7 +770,11 @@ impl Arena {
     pub(crate) fn travel(&mut self, tick: &Tick) -> bool {
         let Some(w) = &self.world_map else { return false };
         if !w.picked {
-            message_box(&mut self.mouse, &mut self.movement, tick);
+            // +27744: the buttons let go (+1775D), "You can not travel until you have chosen a destination city,
+            // town, or village." (3276:5024) in a message box.
+            self.buttons_let_go(tick);
+            let text = crate::to_nul(rrc_runtime::original::program().bytes(SEGMENT_3276 + 0x5024, 0x80)).to_vec();
+            self.world_map_box(tick, text);
             return false;
         }
         if !w.home {
@@ -905,6 +1111,11 @@ impl Arena {
 
 /// `+1621B`'s choice box (`+16229`): its title DS:6B1D, its letters DS:4B60 ("YN") and texts DS:4B63's (Yes, No), in
 /// the world map's clip, tiles, colour (EEh, `+26FFC`) and font (DS:102C's, current since the destination's message).
+/// The Search's list's rows' height: its font's (DS:102C's, current then).
+fn list_row() -> u8 {
+    crate::interface::Font::named(crate::interface::MENU_FONT).byte(0)
+}
+
 fn condition_box() -> ChoiceBox {
     let mut b = ChoiceBox::in_program(
         0x6B1D,

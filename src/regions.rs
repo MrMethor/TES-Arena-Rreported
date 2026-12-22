@@ -310,7 +310,7 @@ impl Arena {
                 return true;
             }
             TRAVEL => return self.travel(tick),
-            SEARCH => unported("the province's map's search (ACD.EXE+27314)"),
+            SEARCH => return self.search(tick),
             _ => unported(&format!("a screen of regions' handler (ACD.EXE+{handler:05X})")),
         }
         false
