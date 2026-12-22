@@ -1,0 +1,46 @@
+description = "A citizen of the village hit by a swing (+039D8, +03AED): the body's state, its blood, 1 to 4 gold and its text in the status line, seen or not (+03F50, +03F21: the guards' Halt! 15 passes on)"
+inputs = "hitcitizen.inputs"
+seconds = 641.0
+
+[from]
+session = "exit"
+tick = 31
+cycle = 5057645241
+
+[trace]
+hash = "23f2e50bc6799da950d56afe536184df3fb5c2e8808338e0d20690dd819e19ec"
+run = "fa6811a2c9be334ee2f3b38388b98334722637c1060c57bf53ae5f6c47688806"
+ticks = 54
+clockwork = "0.1.0"
+memory = "015aed58cb0d0d9a1ed7b0af0fd4a197bab8776dded2785016a074d9ba916a88"
+identity = "26686a01a905072b2ede6e563c123c8bbdc1f6a3169f6da55eba7b9928db0b66"
+
+[[edit]]
+tick = 1
+at = "player_record.experience"
+note = "a scenario: the experience none (no new level on the way)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: the player facing +x down the street"
+value = 128
+
+[[edit]]
+tick = 2
+at = "actors[0].x"
+note = "a scenario: a citizen 48 units in front at (6, 2), on the view's axis"
+value = 880
+
+[[edit]]
+tick = 2
+at = "actors[0].y"
+note = "a scenario: a citizen 48 units in front at (6, 2), on the view's axis"
+value = 320
+
+[[edit]]
+tick = 2
+at = "actors[0].angle"
+note = "a scenario: the citizen walking +x, away"
+value = 128

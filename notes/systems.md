@@ -1632,6 +1632,14 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   `spelltownlevel`). Seen, `+03F21` sets the crime's second call (above). Sessions `spelltown`, `spelltownlevel` match
   whole: the guards' call in the command keys reads their pictures over the citizens' men's (page 34h, `+01AF9`)
   after the view drew a citizen with the citizens' (the scene keeps the names the view had: `shown_people`).
+- A townsperson hit (2026-12-22; session `hitcitizen`, a scenario from `exit`'s end: a citizen put 48 units ahead,
+  a swing): the swing's fourth frame (`+039D8`) takes each of the 23 actors in use, not dead (C5h) nor gone, within
+  190 of the view's place and 30h of its heading, in their order: an enemy (from record 15) is attacked (`+03B6D`), a
+  citizen hit (`+03AED` with AX 0): its state the level's gone state's flat, its flags' 20h off, its +0Dh FFh, a
+  hit's blood (18h); 1 to 4 gold (`+06EEA` below 4, plus 1), "On this body you find %d gold pieces." (DS:6728)
+  formatted at DS:6702; seen (`+03F50`, the chance as a spell's, quirk `spell_seen_chance_wraps`) the crime's second
+  call (`+03F21`: "Halt!" and the guards 15 passes on); sound 9 at its cell; the text in the status line for 1Eh
+  passes. One blow, whatever the weapon. Matching whole, the guards' arrival included.
 
 ## People (2026-11-28; `src/people.rs`, `src/creatures.rs`; sessions `stealcall`, `stealseen` match whole)
 
@@ -1735,8 +1743,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 - A person of a casting class (+5 & 20h, `+01EFD`) seen from the player's cell casts from afar: a spell of DS:6259's
   sixteen it can pay for (`+01FA2`: spell points at least 200 over the level and one; the cost over that), one pass in
   22.
-- Not ported: the crime's second call (`+03F3B`), a cuirasses' test that depends
-  on DS:12AD's count from before (the port doesn't keep it).
+- Not ported: a cuirasses' test that depends on DS:12AD's count from before (the port doesn't keep it). The crime's
+  second call (`+03F3B`, "Halt!") is ported since (the spells' sessions, `hitcitizen`).
 
 ## The mages' guild (2026-11-21; roadmap phase 5, `src/guild.rs`)
 

@@ -1114,7 +1114,7 @@ evidence = "the asm: +2D44B to +2D453; no session has it"
 [[quirk]]
 name = "spell_seen_chance_wraps"
 at = "ACD.EXE+03F5C"
-what = "a spell waiting for its target cast in a town's streets is seen under 100 less ten times the level, at least 50, but as a word: past level 10 it wraps to a chance over 100, and the spell is always seen (the crime's second call, the guards)"
+what = "a spell waiting for its target cast in a town's streets, or a townsperson hit (+03AED), is seen under 100 less ten times the level, at least 50, but as a word: past level 10 it wraps to a chance over 100, and the deed is always seen (the crime's second call, the guards)"
 fix = "the chance 50 past level 5, as the floor means"
 shown = "spelltownlevel tick 45: crime.timer"
 provenance = "agent"

@@ -20,6 +20,12 @@ use crate::movement::{Movement, view_position};
 use crate::random::Random;
 use crate::{Actor, Creature, Flags, Level, Player};
 
+/// A townsperson hit (`+03AED`): the blood's flat (18h), the sound (9), and the gold's text: its format
+/// (DS:6728) and where it is formatted (DS:6702).
+const BODY_BLOOD: u8 = 0x18;
+const BODY_SOUND: u8 = 9;
+const BODY_GOLD_FORMAT: u32 = 0x6728;
+const BODY_GOLD: u16 = 0x6702;
 /// A swing's first frame by its direction (16 of them): weapons, then kinds 7 to 9 (the fists).
 const SWINGS: u32 = 0x421BA;
 const FIST_SWINGS: u32 = 0x421CA;
@@ -114,6 +120,12 @@ pub struct Fighter<'a> {
     pub moved: (u16, i16, u16),
     /// The mouse's x (DS:8F92), which turns an arrow off the player's facing.
     pub mouse_x: u16,
+    /// The crime's call to come, which a townsperson hit and seen sets (`+03F21`).
+    pub crime: &'a mut crate::theft::Crime,
+    /// DS:0FF9, the enemies in use: with any, a deed seen calls no one.
+    pub enemies_in_use: u16,
+    /// A status text formatted outside the program's texts (`Arena::status_own`): a body's gold (DS:6702).
+    pub status_own: &'a mut (u16, Vec<u8>),
 }
 
 impl Weapon {
@@ -300,16 +312,17 @@ impl Fighter<'_> {
                 continue;
             }
             hits += 1;
-            if i < 15 {
-                unported("hitting an NPC (ACD.EXE+03AED)");
-            } else {
-                // ACD.EXE+03B6D: its side check (ACD.EXE+03D17: the actor's heading against the way to what its +6
-                // links) is lost to the XOR at +03B73, which clears the carry: the attack always gets 0 at DS:1298,
-                // which nothing reads in play. The original's slip changes nothing the game does (Rrecreate D163).
-                enemies.push(i);
-            }
+            // ACD.EXE+03B6D (an enemy, from record 15): its side check (ACD.EXE+03D17: the actor's heading against
+            // the way to what its +6 links) is lost to the XOR at +03B73, which clears the carry: the attack always
+            // gets 0 at DS:1298, which nothing reads in play. The original's slip changes nothing the game does
+            // (Rrecreate D163). The hits are taken in the actors' order after the look (each looks at its own actor).
+            enemies.push(i);
         }
         for i in enemies {
+            if i < 15 {
+                self.citizen_hit(i);
+                continue;
+            }
             self.attacker().attack(i);
             // +2AC2B's `+18C56`: a weapon broken in the blow, the weapon's type again for the next.
             if self.broken.is_some()
@@ -321,6 +334,31 @@ impl Fighter<'_> {
         if hits == 0 {
             self.bash();
         }
+    }
+
+    /// `+03AED` with AX 0, a townsperson (actor below 15) in the swing's reach: made the level's gone state's flat
+    /// (DS:C936 + `flat_base`), its flags' 20h off, its +0Dh FFh; a hit's blood (18h, `+027E5`); 1 to 4 gold (`+06EEA`
+    /// below 4, plus 1) to `player_gold`, "On this body you find %d gold pieces." (DS:6728) formatted at DS:6702
+    /// (`+08D14`); seen (`+03F50`), the crime's second call (`+03F21`); sound 9 at its cell (`+29977`); the text in
+    /// the status line for 1Eh passes (DS:061A, 061C, 061E).
+    fn citizen_hit(&mut self, i: usize) {
+        let gone = (u16::from(self.level.gone_state).wrapping_add(self.level.flat_base)) as u8;
+        let actor = &mut self.actors[i];
+        actor.state = gone;
+        actor.flags &= !0x20;
+        actor.frame = 0xFF;
+        let at = (actor.x, actor.y);
+        crate::attack::blood(self.hit_effects, at, i, BODY_BLOOD, (self.level.flat_base, self.level.inf_key()));
+        let gold = u32::from(self.random.range(0, 4)) + 1;
+        self.player.gold = self.player.gold.wrapping_add(gold);
+        let format = crate::choice::text(0x3BA00 + BODY_GOLD_FORMAT);
+        *self.status_own = (BODY_GOLD, crate::status::sprintf(&format, &[crate::status::Arg::D(gold as i16)]));
+        if crate::theft::seen(self.random, self.player.record.level) {
+            crate::theft::halt_called(self.crime, self.enemies_in_use);
+        }
+        let cell = ((at.1 >> 7) << 8) | (((at.0 >> 7) as u8).wrapping_add((at.0 >> 7) as u8) as u16);
+        self.played.push((BODY_SOUND, cell));
+        *self.status_line = crate::Status::shown(BODY_GOLD, 0x1E);
     }
 
     /// The attack's view of the fight.

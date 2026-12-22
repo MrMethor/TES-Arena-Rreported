@@ -42,6 +42,25 @@ pub struct Crime {
     pub call: u32,
 }
 
+/// `+03F50`: seen, when a percent (`+16EAE`) is under 100 less ten times the level, at least 50; a word, unsigned:
+/// past level 10 it wraps and the deed is always seen (quirk `spell_seen_chance_wraps`; fixed, 50).
+pub(crate) fn seen(random: &mut crate::random::Random, level: u8) -> bool {
+    let tenfold = u16::from(level) * 10;
+    let chance = if rrc_runtime::keeps("spell_seen_chance_wraps") {
+        100u16.wrapping_sub(tenfold).max(0x32)
+    } else {
+        100u16.saturating_sub(tenfold).max(0x32)
+    };
+    random.percent() < chance
+}
+
+/// `+03F21`: with no enemy in use (DS:0FF9), the crime's second call 15 passes on (DS:680F 0Fh, DS:67EA `+03F3B`).
+pub(crate) fn halt_called(crime: &mut Crime, enemies_in_use: u16) {
+    if enemies_in_use == 0 {
+        *crime = Crime { timer: CRIME_PASSES, call: HALT_CALLED };
+    }
+}
+
 impl Arena {
     /// `store_steal` (+21606): no free slot (`+177F5`), "Your inventory is full." in a message box (DS:102C's font,
     /// `+1730C`); else the chance against the store's level (DS:13CC, `+16D39`): a roll of 100 at most it steals
@@ -214,19 +233,9 @@ impl Arena {
     /// and the spell is always seen, quirk `spell_seen_chance_wraps`; fixed, 50), then `+03F21`: with no enemy in use
     /// (DS:0FF9) the crime's second call 15 passes on (DS:680F 0Fh, DS:67EA `+03F3B`).
     pub(crate) fn spell_seen(&mut self) {
-        let tenfold = u16::from(self.player.record.level) * 10;
-        let chance = if rrc_runtime::keeps("spell_seen_chance_wraps") {
-            100u16.wrapping_sub(tenfold).max(0x32)
-        } else {
-            100u16.saturating_sub(tenfold).max(0x32)
-        };
-        if self.random.percent() >= chance {
-            return;
+        if seen(&mut self.random, self.player.record.level) {
+            halt_called(&mut self.crime, self.counts.enemies_in_use);
         }
-        if self.counts.enemies_in_use != 0 {
-            return;
-        }
-        self.crime = Crime { timer: CRIME_PASSES, call: HALT_CALLED };
     }
 
     /// `+03F0C`: "Stop, thief!" (`stpthief.voc`, DS:1A97: `+23CCB`, a sample playing stopped and the VOC started),

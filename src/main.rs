@@ -2751,6 +2751,9 @@ impl Arena {
             missiles: &mut self.missiles,
             moved: (self.moved.x, self.moved.z, self.moved.y),
             mouse_x: self.mouse.x,
+            crime: &mut self.crime,
+            enemies_in_use: self.counts.enemies_in_use,
+            status_own: &mut self.status_own,
         }
         .weapon(tick);
         // The weapon's sounds (play_sound), in its order.
