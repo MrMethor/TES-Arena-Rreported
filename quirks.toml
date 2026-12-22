@@ -1314,6 +1314,14 @@ shown = "questback tick 53: wild.grid[2048]"
 provenance = "agent"
 
 [[quirk]]
+name = "wild_inn_room_file_town_name"
+at = "ACD.EXE+1D384"
+what = "At a wilderness inn's door (+042D2, +1D988) player_state's 4000h isn't set yet (+00DCE sets it as the wilderness's loop ends), so +1D384 names the room's file from the last town's taverns' list (+214E2: its first tavern's place, the wilderness's door not in it), while inside the inn it is written under the wilderness chunk's name (+2E34B): a room rented at a wilderness inn isn't found at the next visit, and one rented at the last town's first tavern is taken for a room here"
+fix = "the room's file read at a wilderness inn's door under the chunk's name the view is in (as it is written inside)"
+shown = "wildinnroom tick 207: loot_kind"
+provenance = "agent"
+
+[[quirk]]
 name = "wild_town_raised_walls_lost"
 at = "ACD.EXE+21AC5"
 what = "a town's raised walls (Axh, textures 33h..35h) are looked for among words of two equal bytes only (+21ABD), which none is, so they never reach the wilderness's chunks (3030h, MAP2 B0B0h)"

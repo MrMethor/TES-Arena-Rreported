@@ -1197,7 +1197,12 @@ impl Arena {
     /// `+1D98C`: the room's file (`+1D384`'s name) read: there, DS:12BC 1, its hours and end, which past its end or
     /// within an hour of it are none (DS:1019 0, DS:12BC 0); not there, DS:12BC 0.
     pub(crate) fn room_file_read(&mut self) {
-        let (_, re) = crate::store::stock_names(self.room_seed(), self.games.number);
+        self.room_file_read_as(self.room_seed());
+    }
+
+    /// `room_file_read` under the name `seed` gives.
+    pub(crate) fn room_file_read_as(&mut self, seed: u32) {
+        let (_, re) = crate::store::stock_names(seed, self.games.number);
         let name = format!("in{}", &re[2..]);
         match rrc_runtime::original::saved(&name).ok().filter(|f| f.len() >= 6) {
             Some(f) => {
@@ -1230,10 +1235,17 @@ impl Arena {
         (keeper, room)
     }
 
-    /// `+214E2` with the taverns' list (`+157F1`): the door's entry's place (y << 8 | x), which is the door's own (a
-    /// tavern's door is in the list; the list itself isn't kept across a transplant).
+    /// `+1D384`'s seed: with `player_state` & 4000h (inside a building of the wilderness) `+2E34B`, the chunk the
+    /// view was in as the wilderness was left (`wild_name_seed`); else `+214E2` with the taverns' list (`+157F1`):
+    /// the door's entry's place (y << 8 | x), the door's own when the list has it among its count, else the
+    /// list's first (quirk `door_past_its_list_count`; a wilderness inn's door, the last town's first tavern's).
     fn room_seed(&self) -> u32 {
-        u32::from((self.town.door & 0xFF00) | ((self.town.door & 0xFF) >> 1))
+        if self.player.state & 0x4000 != 0 {
+            return self.wild_name_seed();
+        }
+        let lists = &self.town.lists;
+        let e = crate::codes::door_entry(lists, &lists.taverns, lists.tavern_count, self.town.door);
+        u32::from(u16::from_le_bytes([e[0], e[1]]))
     }
 
     /// `+1D312`: the room's file written or deleted (`+1D3D1`: the hours left as they are now), DS:137F FFh, the

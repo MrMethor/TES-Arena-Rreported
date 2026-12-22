@@ -1,0 +1,128 @@
+description = "In the wilderness, an inn entered (special wall 3, +042D2: its room's file read, quirk wild_inn_room_file_town_name), a room rented, the inn left and entered again (roadmap phase 7)"
+inputs = "wildinnroom.inputs"
+seconds = 758.0
+
+[from]
+session = "wild"
+tick = 162
+cycle = 5438176851
+
+[trace]
+hash = "e04a8daefa8d60c50654591083e2e3d7e8927b86777201cca3a3e0a3cd7ac0ac"
+run = "55cc8e474c1f4c8145101d5c9b0bb96b85f40ac05d6b72e28c56bd45a4cbb4c2"
+ticks = 229
+clockwork = "0.1.0"
+memory = "45a3d66d42f058cc8efe50384117c2c18c528f19add4f6314edfaec9d4b37bb5"
+identity = "3fb2aaf4970cb73b1c246c81e32261f6b1cf6e4a630fc4b47ca7b48f4c1a50bc"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: before the crypt's wall at (10, 110), at (10, 108)"
+
+[edit.value]
+x = 1344
+y = 13888
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: before the crypt's wall at (10, 110), at (10, 108)"
+
+[edit.value]
+x = 1344
+y = 13888
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the crypt (+y)"
+value = 0
+
+[[edit]]
+tick = 3
+at = "MEM+76C84"
+type = "u16"
+note = "a scenario: the crypt's wall at (74, 46), the window moved, an inn's (0B0Bh)"
+value = 2827
+
+[[edit]]
+tick = 60
+at = "player_position"
+note = "a scenario: inside the inn, at (12, 6) before its keeper (flat 1Ch at (12, 5))"
+
+[edit.value]
+x = 1600
+y = 832
+z = 60
+
+[[edit]]
+tick = 60
+at = "moved_position"
+note = "a scenario: inside the inn, at (12, 6) before its keeper (flat 1Ch at (12, 5))"
+
+[edit.value]
+x = 1600
+y = 832
+z = 60
+
+[[edit]]
+tick = 60
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 116
+at = "player_position"
+note = "a scenario: back at (10, 17) before the inn's door (10, 18)"
+
+[edit.value]
+x = 1344
+y = 2240
+z = 60
+
+[[edit]]
+tick = 116
+at = "moved_position"
+note = "a scenario: back at (10, 17) before the inn's door (10, 18)"
+
+[edit.value]
+x = 1344
+y = 2240
+z = 60
+
+[[edit]]
+tick = 116
+at = "player_angle"
+note = "a scenario: facing the door, +y"
+value = 0
+
+[[edit]]
+tick = 180
+at = "MEM+76C84"
+type = "u16"
+note = "a scenario: the wilderness made again as the inn was left, the crypt's wall at (74, 46) made the inn's again (0B0Bh)"
+value = 2827
+
+[[edit]]
+tick = 180
+at = "player_position"
+note = "a scenario: at (74, 45), before the inn's wall"
+
+[edit.value]
+x = 9536
+y = 5824
+z = 60
+
+[[edit]]
+tick = 180
+at = "moved_position"
+note = "a scenario: at (74, 45), before the inn's wall"
+
+[edit.value]
+x = 9536
+y = 5824
+z = 60

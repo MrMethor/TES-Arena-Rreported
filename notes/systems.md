@@ -1322,6 +1322,17 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the end a day from now, the file written twice). Else the days as on any day, their price at the factor (`+1D744`:
   4, unchanged; nothing would take the free day too). Session `roomholiday` (the clock the next year's day 45 by an
   edit, the job refused, G, the first room) matches whole.
+- The room's file's name (`+1D384`, 2026-12-22): with `player_state` & 4000h (inside a building of the wilderness:
+  `+00DCE` sets it as the wilderness's loop ends with `location_kind` 4, `+00E91` clears it as the building is left)
+  `+2E34B`, the chunk the view was in as the wilderness was left (the window plus one where DS:0610, 0612 are past
+  2000h, y in the high word); else `+214E2`: the door's entry in the taverns' list among its count (`+157F1`), the
+  list's first when it isn't there (quirk `door_past_its_list_count`). A wilderness inn's door (special wall 3,
+  `+042D2` as a town's) reads the file (`+1D988`) before 4000h is set, so under the last town's first tavern's name
+  (the wilderness keeps the town's lists, `+157FF` not run there), while inside it is written under the chunk's:
+  quirk `wild_inn_room_file_town_name`, a room rented at a wilderness inn not found at the next visit (fixed, read
+  under the chunk's name the view is in). Session `wildinnroom` (a scenario: wildinn's inn wall clicked, a room
+  rented, IN31646.64 written; out by the door, the wall made the inn's again after the wilderness was made again,
+  entered: `loot_kind` 0) matches whole, and shows the switch (`loot_kind` 1 at tick 207).
 - The rest there (`rest.rs`): `+1D324` reads the room's file (none, or past its end or within an hour of it: no
   hours); until healed (`+15CBF`) all the hours left, for hours (`+16097`) the asked ones within the room's time
   (`+1DAE8`; more, its question, "Rest"); each 60 minutes (`+0142D`), an hour's recovery, the room's hour less and

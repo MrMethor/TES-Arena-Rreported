@@ -929,7 +929,7 @@ impl Arena {
     /// `+2E3A1`, `+2E7D6`: a tavern's or a temple's name's seed in the wilderness: the grid's chunk the place is in,
     /// the window's (DS:0608, 060A) plus one where the view (`moved_position`; in a wilderness's dungeon the view as
     /// the wilderness was left, DS:0610/0612) is past 2000h, the y in the high word.
-    fn wild_name_seed(&self) -> u32 {
+    pub(crate) fn wild_name_seed(&self) -> u32 {
         let (x, y) = if self.flags.world2 & 0x200 != 0 {
             (self.moved.x, self.moved.y)
         } else {

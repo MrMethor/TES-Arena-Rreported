@@ -213,6 +213,9 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     in the grid, its direction told. Done 2026-12-22, session `wildwhere` (a scenario: the player put in a peopled
     chunk, a citizen walking to him asked), matching whole; the map's search, for a grid without the kind's
     chunks, is ported and reached by no session.
+21. A wilderness inn entered (phase 7, +042D2, +1D988): the room's file read at its door, a room rented inside.
+    Done 2026-12-22, session `wildinnroom`, matching whole; quirk `wild_inn_room_file_town_name` (the room read
+    under the last town's tavern's name, written under the chunk's), shown.
 
 **Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the
 command line's game number, a creature's body clicked, the guild closed with enemies about...), taken as a session or

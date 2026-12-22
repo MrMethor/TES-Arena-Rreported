@@ -637,10 +637,15 @@ impl Arena {
                 }
                 self.building_entered();
             }
+            // +042D2 as a town's tavern's: +1D988's room file read, `player_state` & 4000h not set yet (+00DCE sets
+            // it as the wilderness's loop ends), so under the name the last town's taverns' list gives (quirk
+            // wild_inn_room_file_town_name; fixed, the chunk's, as the room is written inside).
             3 => {
-                unported(
-                    "a wilderness tavern's door: +1D988's room file, named from the town's list without the door in it",
-                );
+                if rrc_runtime::keeps("wild_inn_room_file_town_name") {
+                    self.room_file_read();
+                } else {
+                    self.room_file_read_as(self.wild_name_seed());
+                }
                 let song = if (self.random.word() as i16) < 0 { 0x87FA } else { 0x87E2 };
                 self.service_door(song, 4, 2, hash, tick);
             }
