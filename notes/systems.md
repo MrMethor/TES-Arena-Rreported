@@ -2940,7 +2940,19 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   entry's index among the names written (session `whereisnear`: Nearest Store, AUTOMAP.64 the original's).
 - The nearest inn, temple or store (rows 6 to 8, 2026-12-12): the names written as above (the inns; the temples' too
   from row 7; the stores' for row 8), the last of equal distances taken. In the wilderness (`world2` & 200h) they
-  call `+21E32`, a search not ported (noted).
+  call `+21E32` (2026-12-22; session `wildwhere`, a scenario: the player put in a peopled chunk, a citizen walking
+  to him clicked, Nearest Inn): row 6 an inn, 7 a temple, 8 the den (`keeper_flat`). `+21D72` looks through the
+  grid's 64 by 64 chunks for one of the kind's list (DS:396B's pointers: the dens' 12 chunks at DS:393A, the inns'
+  10 at 3947, the temples' 11 at 3952), the nearest to the player's chunk (`moved_position` >> 13 plus the window's
+  place) by the smaller distance / 4 plus the larger, the first of the nearest in the grid's order (strictly
+  less). Found, `moved_position` is made the player's chunk << 7 while 104h's text is told (`%di` from the chunk,
+  DS:8A52 and 8A54 its grid x and y), then put back; the text through `+1BCB4` with ax 0, its own box (`+1BE51`:
+  DS:9A9E, colour 60h, `+1730C`). With no chunk of the kind's in the grid, the map's 4000h words are looked through
+  for a tavern's special wall (`special_walls[3]`, both bytes), a temple's (`[4]`) or 8000h | the den's flat: the
+  first's x and y in DS:8A52 and 8A54's low bytes, their high bytes as they were, told from there; with none,
+  DS:3870's box ("I have no clue..."). No note is written and `jobs.done` is kept. Those two paths need a grid
+  without any chunk of a kind's and no session reaches them. DS:A838 to A841, the search's words, are a scratch
+  area many functions write before they read (the text editor's, the sound's, the items'), kept by none.
 - A town's flat of items 16 to 31 clicked (`+1F790`, 2026-12-12; session `talkflat`): with `player_state` & 4000h a
   message box (DS:84B0, not ported, noted); pilfering, robbed as a citizen; else the pointer off (`+0541E`) and the
   talk's ASK. Every answer but Exit sets the pronouns' gender (3276:7387) from the record's flags & 1000h. Its Who are

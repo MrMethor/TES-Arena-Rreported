@@ -580,7 +580,7 @@ impl Arena {
         match row {
             0..=2 if self.place_unknown(tick) => self.talk_ask(tick),
             6..=8 if self.flags.world2 & 0x200 != 0 => {
-                unported("Where is... the nearest inn, temple or store in the wilderness (ACD.EXE+21E32)");
+                self.wild_nearest(tick, row);
                 self.talk_ask(tick)
             }
             0 | 1 => {
@@ -838,6 +838,71 @@ impl Arena {
             self.write_note((tx, ty), &note);
         }
         self.talk_ask(tick)
+    }
+
+    /// `+21E32`: Where is... the nearest inn (row 6), temple (7) or den (8: the INF's `keeper_flat`) of the
+    /// wilderness. `+21D72` looks through the grid's 64 by 64 chunks for one of the kind's (DS:396B's lists, a count
+    /// then the chunks), the nearest to the player's chunk (`moved_position` >> 13 and the window's place) by the
+    /// smaller distance / 4 and the larger, the first of the nearest in the grid's order; found, the player's place
+    /// is made his chunk's, << 7, while 104h's text (`%di of here`) is told from the found chunk, through `+1BCB4`'s
+    /// own box (`+1BE51`), and put back. With none, the map's words (DS:D806, 128 by 128) are looked through for the
+    /// kind's: a tavern's special wall (DS:C91A, both bytes), a temple's (DS:C91B) or the den's flat (8000h | it):
+    /// the first's cell in DS:8A52 and 8A54's low bytes (their high bytes as they were), told from it; with none,
+    /// DS:3870's box ("I have no clue..."). No note is written and the job done elsewhere is kept. DS:A838 to A841,
+    /// the search's words, are a scratch area many functions write before they read: kept by none.
+    fn wild_nearest(&mut self, tick: &Tick, row: u16) {
+        let kind = match row {
+            6 => 1,
+            7 => 2,
+            _ => 0,
+        };
+        let wall = |i: usize| self.level.special_walls.get(i).copied().unwrap_or(0);
+        let word = match kind {
+            1 => u16::from_le_bytes([wall(3), wall(3)]),
+            2 => u16::from_le_bytes([wall(4), wall(4)]),
+            _ => 0x8000 | u16::from(self.level.keeper_flat),
+        };
+        let program = rrc_runtime::original::program();
+        let list_at = u16::from_le_bytes(program.bytes(DS + 0x396B + 2 * kind, 2).try_into().unwrap_or([0; 2]));
+        let count = program.bytes(DS + u32::from(list_at), 1).first().copied().unwrap_or(0);
+        let list = program.bytes(DS + u32::from(list_at) + 1, usize::from(count)).to_vec();
+        let window = |i: usize| self.wild.window.get(i).copied().unwrap_or(0);
+        let px = (self.moved.x >> 13).wrapping_add(window(0));
+        let py = (self.moved.y >> 13).wrapping_add(window(1));
+        let mut best: Option<(u16, u16)> = None;
+        let mut nearest = 0x3E8u16;
+        for (i, chunk) in self.wild.grid.iter().take(0x1000).enumerate() {
+            if !list.contains(chunk) {
+                continue;
+            }
+            let (gx, gy) = (i as u16 & 0x3F, i as u16 >> 6);
+            let dx = (px.wrapping_sub(gx) as i16).unsigned_abs();
+            let dy = (py.wrapping_sub(gy) as i16).unsigned_abs();
+            let (near, far) = if dx > dy { (dy, dx) } else { (dx, dy) };
+            let d = (near >> 2).wrapping_add(far);
+            if d < nearest {
+                (nearest, best) = (d, Some((gx, gy)));
+            }
+        }
+        if let Some(chunk) = best {
+            let kept = (self.moved.x, self.moved.y);
+            (self.moved.x, self.moved.y) = (px << 7, py << 7);
+            self.codes_kept.seeds = chunk;
+            self.talk_text(tick, 0x104, None);
+            (self.moved.x, self.moved.y) = kept;
+            return;
+        }
+        let found = self.map.as_deref().and_then(|m| m.iter().take(0x4000).position(|&w| w == word));
+        let Some(at) = found else {
+            // +21E60: DS:3870 in `message_box`, colour 60h, the font current then.
+            unported("a message box drawn in the font and colour current then (ACD.EXE+17308), the presentation's");
+            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            return;
+        };
+        let (x, y) = (at as u16 & 0x7F, at as u16 >> 7);
+        let seeds = &mut self.codes_kept.seeds;
+        *seeds = ((seeds.0 & 0xFF00) | x, (seeds.1 & 0xFF00) | y);
+        self.talk_text(tick, 0x104, None);
     }
 
     /// `+1FCBD` (`LAB_e37d`): DS:137E and DS:101C 0, the key in `minute_timers`' word at +2, its text (`+1BCB4`: a

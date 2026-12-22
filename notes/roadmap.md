@@ -158,8 +158,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
     nearest place, the place noted on the automap near (`whereisstore`, `whereisnear`), a spell cast at a target in
     a town seen and the crime's second call (`spelltown`, `spelltownlevel`: quirk `spell_seen_chance_wraps`, shown),
     each matching whole (the spells' sessions since 2026-12-22: the pool's word by a hook, and the frame drawn with
-    the people's pictures as the view had them, the guards' call reading theirs later in the pass). Left, noted: a flat's message box under `player_state` & 4000h (DS:84B0), the nearest place in the
-    wilderness (+21E32).
+    the people's pictures as the view had them, the guards' call reading theirs later in the pass). Left, noted: a flat's message box under `player_state` & 4000h (DS:84B0). The nearest place in the
+    wilderness (+21E32) is item 20.
 13. The services (phase 5): selling a worn item (+20FFC), a bar text of more than three lines (+16818), a message in
     the services' bar (+16671). Done 2026-12-12: the worn item's question (`sellworn` Y, `sellwornno` N), the bar's
     pages of three lines and their `page_wait` in the store, guild, tavern and temple (`buymore`: EQUIP.DAT's long
@@ -209,6 +209,10 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
 19. The wilderness's den clicked (phase 7, +1F74C): the INF's first flat of item 15 (`ndent1.img`) entered as a
     dungeon, the view cleared first. Done 2026-12-22, session `wildtent` (a scenario: the den put in the map before
     the player), matching whole into the den's dungeon.
+20. Where is... the nearest inn, temple or den in the wilderness (phase 7, +21E32): the nearest chunk of the kind's
+    in the grid, its direction told. Done 2026-12-22, session `wildwhere` (a scenario: the player put in a peopled
+    chunk, a citizen walking to him asked), matching whole; the map's search, for a grid without the kind's
+    chunks, is ported and reached by no session.
 
 **Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the
 command line's game number, a creature's body clicked, the guild closed with enemies about...), taken as a session or

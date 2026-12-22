@@ -1,0 +1,24 @@
+# From wildedge's end (tick 81), the player put at (60, 60) by a scenario's edit, in the window's north-west chunk
+# (1Ch, peopled): the citizens made by day (7, +04A7A), the first walking to him along his column clicked 1.4 cells
+# ahead, ASK ABOUT ?, H (Where is...), Down six times and Enter (Nearest Inn: +21E32, the nearest chunk of the
+# inns' list in the grid, 104h's text told from it, no note), its box clicked away, then Esc. Roadmap phase 7.
+662000:{mouse 320 80 0}
+673500:{click 320 80}
+676500:h
+678000:{keydown down}
+678300:{keyup down}
+678700:{keydown down}
+679000:{keyup down}
+679400:{keydown down}
+679700:{keyup down}
+680100:{keydown down}
+680400:{keyup down}
+680800:{keydown down}
+681100:{keyup down}
+681500:{keydown down}
+681800:{keyup down}
+682200:{keydown enter}
+682500:{keyup enter}
+685200:{click 320 80}
+688200:{keydown esc}
+688500:{keyup esc}

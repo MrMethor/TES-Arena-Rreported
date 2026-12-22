@@ -1,0 +1,36 @@
+description = "In the wilderness, a citizen asked where the nearest inn is: +21E32 finds the nearest chunk of the inns' list in the grid and tells its direction (roadmap phase 7)"
+inputs = "wildwhere.inputs"
+seconds = 692.0
+
+[from]
+session = "wildedge"
+tick = 81
+cycle = 5278352652
+
+[trace]
+hash = "bf4d5d9ea9fce3f8afdcec4e77149d85210d70ef0bdd0c6ac7983386c9ac1d6b"
+run = "30755c451246590f24d73beb8beb2e8f3f5cf63fb5f7a3ad1ac26e1629f2120c"
+ticks = 155
+clockwork = "0.1.0"
+memory = "412390cb6932b9062afb83dcc9d29cc367f6ce4b43954db6ea9b1a7d6f82fbca"
+identity = "4b7b2571d738f5362b99755bb228131079caa4d75baae6c206207b0f3391e718"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: at (60, 60), in the window's north-west chunk (1Ch, one of DS:392D's peopled)"
+
+[edit.value]
+x = 7744
+y = 7744
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: at (60, 60), in the window's north-west chunk (1Ch, one of DS:392D's peopled)"
+
+[edit.value]
+x = 7744
+y = 7744
+z = 60
