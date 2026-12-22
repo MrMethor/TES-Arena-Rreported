@@ -1,0 +1,12 @@
+# From room's end (tick 55: the village's tavern, a room rented for a day), the character made level 2 and its health
+# 10 by edits: R, then U rests until healed in the room (+15CBF: its hours until health, fatigue and spell points are
+# full); at the end the main quest's first vision is due (+1EC80), vision.flc alone at level 2; Esc through it; after
+# it DS:0D39 | 80h and the view's rectangle cleared (+15D30), and inside a building its song (+264EF). A click answers
+# the rest's end.
+692000:r
+694000:u
+705000:{keydown esc}
+705300:{keyup esc}
+713000:{keydown esc}
+713300:{keyup esc}
+721000:{click 320 80}

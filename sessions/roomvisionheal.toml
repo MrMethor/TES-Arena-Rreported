@@ -1,0 +1,28 @@
+description = "From room's end, a scenario: the character at level 2 and its health 10: rested until healed in the tavern's rented room (+15CBF): the main quest's first vision at the rest's end, the view cleared after it (+15D30), the building's song (+264EF)"
+inputs = "roomvisionheal.inputs"
+seconds = 730.0
+
+[from]
+session = "room"
+tick = 55
+cycle = 5518305775
+
+[trace]
+hash = "5ac99b1483005ea8ff70b73b39ea07ecf46fd97ec862864b2e1eb1f4e465ddc8"
+run = "95b86ef487fb9d24502d043c62180d847fea5d54a5b8938ac0d2a64178874429"
+ticks = 83
+clockwork = "0.1.0"
+memory = "42e32dfe421aee13a2c50b165ac313707b258ea9c854bd54b1b404a8d3e8ffc6"
+identity = "d4d26cac74f5f58a2cbf70a3a83b5a6741558b33cf78462df56b4585b2bcec66"
+
+[[edit]]
+tick = 1
+at = "player_record.level"
+note = "a scenario: level 2, so the main quest's vision is due at the rest's end (+1EC80); its first part not shown (+1ED0A)"
+value = 2
+
+[[edit]]
+tick = 1
+at = "player_record.hp"
+note = "a scenario: health 10, so the player needs rest and rests until healed"
+value = 10

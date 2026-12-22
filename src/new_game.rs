@@ -83,7 +83,7 @@ impl Arena {
     /// word at +2 the key, DS:101C 0, its text (`+1BCB4` with AX 2: a variant rolled; its lines, `+1EE80`); its song
     /// (the name at `song` in DS: the music let go, +2FE28, this one started, +2FA0F), the FLC played with it
     /// (`+23040`: its waits have no sync point, its frames and text the presentation's) and the narration
-    /// (`narration.rs`); `song_playing` back, the music let go, `+04EFD`, and in a town its song (`+264EF`), else the
+    /// (`narration.rs`); `song_playing` back, the music let go, `+04EFD`, and inside a building its song (`+264EF`), else the
     /// song that played (`song_playing`, if any) again.
     /// Whether it ended in the pass: a comparison plays it whole, as the run went; played live, it goes on frame by
     /// frame (`cinematic_tick`).
@@ -265,7 +265,20 @@ impl Arena {
         self.drawn.push(crate::drawn::Drawn::Clear(x, y, w, h));
     }
 
-    /// `+1EE48` on: `song_playing` back, the music let go, `+04EFD`, and in a town its song, else the one that played.
+    /// `+264EF`: inside a building (`location_kind` 4) its song (DS:0FF0's name) started (`+2FA0F`: none with the driver
+    /// not loaded or the offset FFFFh), `song_playing` left as it was, so the pass's own song (`+22EB0`) starts it again
+    /// where that differs.
+    pub(crate) fn building_song_started(&mut self) {
+        let offset = self.town.building_song;
+        if offset == 0xFFFF {
+            return;
+        }
+        let name = crate::music::name_at(offset);
+        self.music_driver.start_song(&name, self.settings.music_volume);
+    }
+
+    /// `+1EE48` on: `song_playing` back, the music let go, `+04EFD`, and inside a building its song (`+264EF`), else the
+    /// one that played.
     fn cinematic_ended(&mut self, playing: u16) {
         self.music.playing = playing;
         // +1EE50: with `cinematic_song_kept`, nothing more.
@@ -275,7 +288,7 @@ impl Arena {
         self.music_driver.stop_song();
         self.view_cleared();
         if self.level.location_kind == 4 {
-            unported("a town's song after a cinematic (ACD.EXE+264EF: the name at DS:0FF0's word)");
+            self.building_song_started();
         } else if self.music.playing != 0 && self.music.playing != 0xFFFF {
             // +2FA20: a name's offset of FFFFh starts nothing (the death's path, +00CD3, sets it).
             let name = self.song_name(self.music.playing);

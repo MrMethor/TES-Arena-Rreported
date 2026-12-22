@@ -2442,7 +2442,11 @@ impl<'a, 'b> Walk<'a, 'b> {
             }
             look.blended = l.flags & 0x20 != 0 || flags & 0x10 != 0;
             if (l.frame as i8) < 0 {
-                crate::unported("a still flat in the renderer's lists (+0C26E)");
+                // +0C26E: a still flat; no frame step, then the move by its speed as the others' (+0C28F).
+                if let Some(picture) = l.picture {
+                    self.still(k, &l, picture, &look, flags);
+                }
+                self.moved_by_speed(k, &l);
                 return;
             }
             look.awake = l.flags & 4 != 0;
@@ -2474,7 +2478,18 @@ impl<'a, 'b> Walk<'a, 'b> {
                 l.frame = 0;
             }
         }
-        // The step's walk alone: what it finds the step applies; the picture's moves nothing.
+        self.moved_by_speed(k, &l);
+        if wrote {
+            self.rewritten.push((k, l.frame, l.flags, l.look));
+            if let Some(f) = &mut self.found {
+                f.records.push((k, l.frame, l.flags, l.look));
+            }
+        }
+    }
+
+    /// `+0C290`: a listed record with a speed and without flags 8 moves (the step's walk alone: what it finds the step
+    /// applies; the picture's moves nothing).
+    fn moved_by_speed(&mut self, k: usize, l: &Listed) {
         if l.speed != 0 && l.flags & 8 == 0 && self.found.is_some() {
             // +0C29E: the speed times 2 times a word, its high word added to x (+0C2AE) and y (+0C2B5). The words
             // are found by BX, the record's own place, less 4FC4h and 4EC4h, where SI, its angle times 2, was meant
@@ -2509,11 +2524,94 @@ impl<'a, 'b> Walk<'a, 'b> {
                 }
             }
         }
-        if wrote {
-            self.rewritten.push((k, l.frame, l.flags, l.look));
-            if let Some(f) = &mut self.found {
-                f.records.push((k, l.frame, l.flags, l.look));
-            }
+    }
+
+    /// `+0C26E` then `+0C746`: a still flat from the renderer's lists (its frame's bit 7: a person dead and gone,
+    /// `+022A6`, its body the level's corpse flat, `*ITEM 2`). At the record's own place (+0, +2, +4) with no height
+    /// raising it and nothing aside, turned and projected (`+0E032`: its foot); none 20 or nearer; its picture's
+    /// width and height (an IMG's +4, +6) × the record's scale (DS:D438: its +16h, 200h by its flat's flag 40h, +0C153)
+    /// / 256, projected at its depth (a quarter of it by its flat's flag 4), centred and standing on its foot; culled
+    /// at the clip (its left less its width against the right, +0C805); the click test on the record (`+0C4BB`); lit
+    /// at its place (`+0B6EB`) unless unlit, 8 bits a pixel from +0Ch, colour 0 left out, never mirrored (+0C889); its
+    /// flat's flag 2 the reflection after (+0C8DD).
+    fn still(&mut self, k: usize, l: &Listed, picture: &[u8], look: &Look, flags: u8) {
+        if flags & 0x40 != 0 {
+            // +0C153 wrote 200h into the record's +16h, which +0C234 puts back on the other paths and this one
+            // doesn't. The corpse's flat is deadbody.img in every INF, with no flags: nothing writes it.
+            crate::unported("a still listed flat of flag 40h: the record's +16h left at 200h (+0C26E)");
+        }
+        if look.blended {
+            crate::unported("a still listed flat drawn through +0953E's rows (+0C16D, +0C746)");
+            return;
+        }
+        let word = |at: usize| {
+            u16::from_le_bytes([
+                picture.get(at).copied().unwrap_or(0),
+                picture.get(at + 1).copied().unwrap_or(0),
+            ])
+        };
+        let c = self.eye.camera;
+        let (x, z, y) = l.at;
+        let (lateral, depth) = rotate(self.eye.sines, c.angle, x.wrapping_sub(c.x), y.wrapping_sub(c.y));
+        if depth <= 20 {
+            return;
+        }
+        let p = self.painter.projection;
+        let (sx, sy) = p.heights(lateral, z.wrapping_add(c.z), depth);
+        let (mut left, mut top) = (sx.wrapping_add(p.centre), sy.wrapping_add(p.horizon));
+        let depth = if look.quarter {
+            ((depth as u16) >> 2) as i16
+        } else {
+            depth
+        };
+        let size = (word(4), word(6));
+        let (mut w, mut h) = size;
+        if look.scale != 0 {
+            let scaled = |v: u16| ((u32::from(v) * u32::from(look.scale)) >> 8) as u16;
+            (w, h) = (scaled(w), scaled(h));
+        }
+        let (sw, sh) = p.heights(w as i16, h as i16, depth);
+        if sw <= 0 || sh <= 0 {
+            return;
+        }
+        left = left.wrapping_sub(((sw as u16) >> 1) as i16);
+        top = top.wrapping_sub(sh);
+        let clip = self.painter.clip;
+        if left.wrapping_add(sw) <= clip.left
+            || left.wrapping_sub(sw) >= clip.right
+            || top >= clip.bottom
+            || top.wrapping_add(sh) <= clip.top
+        {
+            return;
+        }
+        self.sprite_height = Some(sh as u16);
+        self.pick_test((left, top, sw, sh), Pick::Listed(k));
+        if !self.painter.paint {
+            return;
+        }
+        // Its picture's EMS context mapped (`+0C746`): the page frame holds a flat's, not a texture page.
+        self.painter.mapped = None;
+        let lights = self.sprites.as_ref().map_or(&[][..], |s| s.lights);
+        let light = if self.eye.unlit || look.unlit {
+            None
+        } else {
+            let level = usize::from(self.eye.lights.plain(x, y));
+            lights.get(level * 256..level * 256 + 256)
+        };
+        sprite(
+            self.painter.buffer,
+            picture.get(12..).unwrap_or(&[]),
+            size,
+            (left, top),
+            (sw, sh),
+            &clip,
+            true,
+            false,
+            light,
+            8,
+        );
+        if look.reflected {
+            reflection(self.painter.buffer, (left, top), (sw, sh), &self.painter.clip, p.horizon);
         }
     }
 

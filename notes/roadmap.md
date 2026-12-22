@@ -193,7 +193,11 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
 17. The renderer's other flats (phase 11): still (+0C26E), animated from a CFA (+0C539) or a DFA (+0C2CE), drawn by
     +09546's rows (+0C166), moved with their lights (+0C2AA, +0C2BF); a wall's top from above (+0CBEC); the floor half
     filled (+0D4BC); key 0's picture (+04D46); the music volume told to the driver (+10DB8); a town's song after a
-    cinematic (+264EF).
+    cinematic (+264EF). 2026-12-22: the still flat ported (session `personkilled`, a guard killed in the street: its
+    corpse is the lists' still flat); the building's song after a cinematic ported (`roomvision`, `roomvisionheal`:
+    the vision at a room's rest's end, which also showed the room's file and the view's clear after it at +16131 and
+    +15D30); the CFA, flag 10h and listed-DFA paths found unreachable or near it (notes/view.md, "The renderer's
+    lists' other flats"); +0C2BF, +0CBEC, +0D4BC no run reaches; key 0 has no known source.
 18. The command keys (phase 12): F3 (+0499B), N held (+04A2F), Alt F5 (+04B48), B, Q and X held (+04B7F). Done
     2026-12-13 (notes/systems.md, "The command keys' others"): sessions `rollmode` and `cheatkeys` matching whole; N
     held changes nothing the game does. Item 18 closed.

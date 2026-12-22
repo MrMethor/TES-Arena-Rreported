@@ -583,7 +583,7 @@ impl Arena {
     /// text (`+1BCAC` with AX 2, DS:101C FFh: its codes left, lines of 60) in DS:102C's font, colour 5Ch, each line
     /// centred on 160 from y 32h, 10 apart; the buffer copied; a key or a click waited for (`+16E72`); `song_playing`
     /// back and `+1F466`: the music let go, the view's rectangle cleared (`+04EFD`), with `input_flags` & 1000h the
-    /// buffer cleared and copied, else in a town its song (`+264EF`) or the one that played; the level back (`+0A6B5`);
+    /// buffer cleared and copied, else inside a building its song (`+264EF`) or the one that played; the level back (`+0A6B5`);
     /// the clip the screen's (`+09A98`); `pointer_drawn` & FBFFh (`+1F429`).
     fn quest_ending(&mut self, tick: &Tick) {
         use crate::drawn::Drawn;
@@ -666,7 +666,7 @@ impl Arena {
         if self.movement.input_flags & 0x1000 != 0 {
             self.drawn.extend([Drawn::Cleared, Drawn::Copied]);
         } else if self.level.location_kind == 4 {
-            unported("a town's song after the main quest's ending (ACD.EXE+264EF: the name at DS:0FF0's word)");
+            self.building_song_started();
         } else if self.music.playing != 0 {
             let name = self.song_name(self.music.playing);
             self.music_driver.start_song(&name, self.settings.music_volume);

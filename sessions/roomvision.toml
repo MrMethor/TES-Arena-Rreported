@@ -1,0 +1,22 @@
+description = "From room's end, a scenario: the character at level 2, two hours rested in the tavern's rented room: the main quest's first vision at the rest's end, then the building's song (+264EF)"
+inputs = "roomvision.inputs"
+seconds = 730.0
+
+[from]
+session = "room"
+tick = 55
+cycle = 5518305775
+
+[trace]
+hash = "8d3d70d99f62067cc07f1a373c03fa12bce8b68cd3a6a0475b0163f37106fb61"
+run = "d858ed67a4e075d699a937fd5bc00437ec9253a0408efbabf39cf35211f13baa"
+ticks = 84
+clockwork = "0.1.0"
+memory = "712043f0398ad57bd219485e3999fc9b3afb33e6628f6aceb3e88280ddc71aac"
+identity = "984fafb8ff38d3ed553bf36f32330bbc586fabe504cb93ca51cc39690135198b"
+
+[[edit]]
+tick = 1
+at = "player_record.level"
+note = "a scenario: level 2, so the main quest's vision is due at the rest's end (+1EC80); its first part not shown (+1ED0A)"
+value = 2

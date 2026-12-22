@@ -504,6 +504,28 @@ pass goes on to `floor_step`, which puts the height back to `floor_target` and b
 
 What the renderer still leaves out is an `unported` note where it would draw (`grep -n 'unported("' src/view.rs src/interface.rs`), so it is counted where a session reaches it (`rrc work`); this file keeps no list of its own.
 
+## The renderer's lists' other flats (2026-12-22)
+
+`+0C0F1` draws a record of the lists (from `+0C0CE`) or a map flat (from `+0D18E`, BX = D7DE). A flat's state sets
+DS:CD97's bits from its INF flags (DS:CDA1 + 5n: 2 reflected, 8 unlit, 4 quarter, 40h the scale 200h written into the
+record's +16h, 10h blended). Then the frame's bit 7 is a still picture (`+0C26E`, drawn by `+0C746`, no frame step);
+otherwise the look's bit 7 a CFA (`+0C539`), clear a DFA (`+0C2CE`). All then move by their speed (`+0C290`).
+
+- **Still** (ported, `view.rs` `still`): a dead person's record (frame FFh, `person_animated`) shows the
+  corpse's flat, `*ITEM 2` (deadbody.img in all 93 INFs, no options). Session `personkilled`: a guard of
+  `stealseen` killed by edits (its health 1, the player's strength) and four swings.
+- **A map flat from a CFA, or flag 10h** (`+0C539`, `+09546`'s rows): no INF flat is a CFA (397 IMG, 181 DFA), no
+  F value has 10h (1, 4, 5, 10, 65 only), and the records are written by `+0EC45` (cleared) and `+0F23D` (the INF)
+  alone. Unreachable with the game's files; the notes stay where the code would draw.
+- **A listed DFA** (`+0C2CE`): `record_listed` (`+0FDEA`) gives a CFA's look its bit 7, and the start-up flats 0 to
+  27 are all CFAs. Only a creature's missile listed at its throw (update_actors) that bursts in the same pass's
+  `missiles_step` reaches it: `+2A231` sets the look as (frames & 7Fh) - 1, bit 7 clear, and the view reads the
+  burst's CFA as a DFA, its sizes the CFA's +6 and +8 (EXP_AB 63x82, EXP_AD 101x82, EXP_EB 113x68; the others 0, so
+  nothing drawn). A caster just past 170 units with the player at its cell's far edge, or the player below, may do
+  it; no session has. Noted.
+- `+0C2BF` (a light moved with its record), `+0CBEC` (a wall's top from above: a jump stops at the walls' height,
+  Levitate bobs) and `+0D4BC` (the floor half filled): no run reaches them.
+
 ## Outdoors (2026-11-22; `src/planes.rs`, `src/main.rs`)
 
 - The floor's half outdoors (`+0D4B4` with `world_flags` & 4): its background (`+0DEA8`: the water picture with a

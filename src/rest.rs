@@ -771,21 +771,25 @@ impl Arena {
                 }
             }
         }
-        // +15D05, +16131: the room's file written with the hours left (`+1D3D1`); woken until healed (+15D64), not.
-        if !enemies || asked.is_some() || !rrc_runtime::keeps("room_rest_woken_unsaved") {
+        // +15D05: until healed, the room's file written with the hours left (`+1D3D1`) as the hours end; woken
+        // (+15D64), not. Asked hours write it at their end (+16131).
+        if asked.is_none() && (!enemies || !rrc_runtime::keeps("room_rest_woken_unsaved")) {
             self.room_file_written();
         }
         if enemies {
-            // +1612B, +15D64: `peaceful` 0; +16134 (+15D6A): DS:0D39 | 80h, for asked hours the view's rectangle
-            // cleared (`+04EFD`).
+            // +1612B, +15D64: `peaceful` 0; +16134 (+15D6A): DS:0D39 | 80h; for asked hours (+16131) the room's file
+            // written and the view's rectangle cleared (`+04EFD`).
             self.level.peaceful = 0;
             self.interface.stale = true;
             if asked.is_some() {
+                self.room_file_written();
                 self.view_cleared();
             }
             return;
         }
-        if self.vision_due() {
+        // +15D08, +160D7: with `active_enemies` 0 (as the hours left it), the vision if it is due.
+        let vision = self.vision_due();
+        if vision {
             self.bed_drawn();
             if !self.vision(tick, 2) {
                 return;
@@ -802,6 +806,15 @@ impl Arena {
         self.level.peaceful = 1;
         self.resting.mode = u8::from(asked.is_some());
         self.interface.stale = true;
+        if asked.is_some() {
+            // +16131: the room's file written, DS:0D39 | 80h and the view's rectangle cleared (`+04EFD`), the vision's
+            // or not.
+            self.room_file_written();
+            self.view_cleared();
+        } else if vision {
+            // +15D30: after the vision, DS:0D39 | 80h and the view's rectangle cleared.
+            self.view_cleared();
+        }
     }
 
     /// `+15E6F`: the hours passed (DS:1016) in the status line (DS:48E3 or 48F6, at A0h, 14h).
@@ -949,7 +962,7 @@ impl Arena {
             _ => {
                 self.level.peaceful = 1;
                 self.interface.stale = true;
-                unported("a room's rest's mode after a vision played live (ACD.EXE+16118)");
+                unported("a room's rest's end after a vision played live (+15D26, +160F5: its mode; asked hours, +16131: the room's file and the view cleared)");
             }
         }
     }

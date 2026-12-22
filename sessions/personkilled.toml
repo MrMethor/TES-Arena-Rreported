@@ -1,0 +1,41 @@
+description = "from stealseen's end, a scenario: the guard's health 1, the player's raised and its to-hit too; the weapon readied and swung at the guard: it dies, its body a still flat in the renderer's lists (+0C26E)"
+inputs = "personkilled.inputs"
+seconds = 700.0
+
+[from]
+session = "stealseen"
+tick = 80
+cycle = 5434553996
+
+[trace]
+hash = "8f3bfad3ccb9d170df9a11ec3cac64909b95b486a23693e8865525a623d40b0e"
+run = "c07f469c79a7f377e4b6baaa55f1b3b6e8551dada1b3cdfe314a254c5542cdea"
+ticks = 102
+clockwork = "0.1.0"
+memory = "c4ebf910227c6c46e87b832fa4829617ce801e0f4a8c5656671be80445160006"
+identity = "36b3da9a02779247b7799cafa8aeea040beefad856d4de9fea0da55a8c4f4988"
+
+[[edit]]
+tick = 1
+at = "player_record.hp"
+note = "a scenario: the player's health raised, so the guard's blows don't end the play"
+value = 4000
+
+[[edit]]
+tick = 1
+at = "player_record.max_hp"
+note = "a scenario: the player's health raised, so the guard's blows don't end the play"
+value = 4000
+
+[[edit]]
+tick = 1
+at = "player_record.to_hit"
+note = "a scenario: the player's to-hit 512, so its blows land"
+value = 512
+
+[[edit]]
+tick = 1
+at = "ACD.EXE+6A3B9"
+type = "u16"
+note = "a scenario: the guard's health (creature record 0's +59h) 1, so a blow kills it"
+value = 1

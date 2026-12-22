@@ -1,0 +1,14 @@
+# As roomrest (from room's end, tick 55: the village's tavern, a room rented for a day), the character made level 2
+# by an edit: R, C, 2 and Enter rest two hours (+16097); at their end the main quest's first vision is due (+1EC80),
+# vision.flc alone at level 2; Esc through it; as it ends inside a building, the building's song (+264EF: DS:0FF0's
+# name) and not the one that played. A click answers the rest's end.
+692000:r
+694000:c
+696000:2
+697000:{keydown enter}
+697300:{keyup enter}
+707000:{keydown esc}
+707300:{keyup esc}
+715000:{keydown esc}
+715300:{keyup esc}
+723000:{click 320 80}

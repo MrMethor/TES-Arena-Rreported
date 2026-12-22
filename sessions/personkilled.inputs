@@ -1,0 +1,11 @@
+# From stealseen's end (tick 80: the village's equipment store, the crime's one guard facing the player and
+# attacking), a scenario: the guard's health 1, the player's 4000 and its to-hit 512. The weapon is ready; a
+# turn right to face the guard, then swings (a right-button drag down) at it. Dead, the guard is gone (+022A6: frame FFh, the level's gone state), its
+# body drawn as a still flat from the renderer's lists (+0C26E).
+681000:{keydown right}
+681250:{keyup right}
+684000:{mouse 320 110 0}
+686000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+687500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+689000:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+690500:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
