@@ -17,6 +17,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-22**: the person's release (Windows packages at `a29c798`); then the renderer's still flat (`+0C26E`) and
+  a building's song after a cinematic (`+264EF`); a room's rest with a vision (`roomvision`, `roomvisionheal`); the
+  game menu's music volume told to the driver, a held button stepping each round (`musicvolume`); a person's
+  portrait read through the pool by hook `pool_word` (`+06EB6`: the map's far pointer, in DOS's memory or EMS's page
+  frame), which made every recording stale; a frame drawing people with the pictures the view had them by
+  (`shown_people`: the crime's guards read theirs over the citizens' later in the pass; `spelltown`,
+  `spelltownlevel` match whole). Presentation given at a transplant: the light block's 15th table
+  (`light_block_blend`, a blended creature's pixels of value 14), made again at each `+0AAA2`; what the planes'
+  tables were built at, found from their given rows (`held_build`). `deathspell` matches whole from its tick 1,
+  `questgrovepiece` from every tick tried (21, 22, 23). The censuses of `25937c8` (397 sessions, every field
+  matching) and of `5a901f8` (all re-recorded for the hook).
 - **2026-12-19**: a session started on a checkout of `e47784c` (12-12) did item 14 again and found on pushing that
   the parallel session's items 14 to 18 were there; its commit is kept on that machine's local branch only, and
   three changes the line here lacked were carried over: a service's screen kept or put back (`+16DD6`, `+16DF3`)

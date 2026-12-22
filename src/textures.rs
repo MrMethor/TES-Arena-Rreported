@@ -218,18 +218,31 @@ pub fn sprite_lights(dark: u8, fog: bool) -> Vec<u8> {
     block
 }
 
-/// The block's 15th table (+E00h) as a blended creature's placing filled it, and its 16th (+F00h), which the level's
-/// load doesn't write: what a placing filled it with or DS:CCC2's memory held before (given at a transplant).
+/// The block's 15th table (+E00h) as a blended creature's placing filled it (or given at a transplant), else as
+/// `+0AAA2` makes it; and its 16th (+F00h), which the level's load doesn't write: what a placing filled it with or
+/// DS:CCC2's memory held before (given at a transplant).
 /// The 14th's first 16 entries (+D00h): `dark_colours`, as its others, once the fog cleared or put on filled it
 /// (`Drawn::DarkTable`), else zeros.
-pub fn tables_past(block: &mut [u8], dark_filled: bool, blend: Option<u8>, last: Option<&[u8]>) {
+pub fn tables_past(block: &mut [u8], dark_filled: bool, blend: Option<&[u8]>, last: Option<&[u8]>) {
     if let Some(&dark) = block.get(0xD10) {
         if let Some(to) = block.get_mut(0xD00..0xD10) {
             to.fill(if dark_filled { dark } else { 0 });
         }
     }
-    if let (Some(c), Some(to)) = (blend, block.get_mut(0xE00..0xF00)) {
-        to.fill(c);
+    if let Some(to) = block.get_mut(0xE00..0xF00) {
+        match blend {
+            Some(table) => {
+                let n = table.len().min(to.len());
+                to[..n].copy_from_slice(&table[..n]);
+            }
+            // `+0AAA2`'s: 16 zeros and the dark colour (the 14th's 16th entry on, which the fog's fill leaves).
+            None => {
+                let dark = block.get(0xD10).copied().unwrap_or(0);
+                let to = &mut block[0xE00..0xF00];
+                to[..16].fill(0);
+                to[16..].fill(dark);
+            }
+        }
     }
     if let (Some(table), Some(to)) = (last, block.get_mut(0xF00..0x1000)) {
         let n = table.len().min(to.len());

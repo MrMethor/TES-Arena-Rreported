@@ -161,6 +161,41 @@ impl Planes<'_> {
         write(&mut tables.ceiling, &ceiling);
     }
 
+    /// The height, the angle and the walls' height the tables' memory was last built at (a transplant gives the
+    /// memory alone): the first whose floor's first rows `table_at` makes again, the eye's height tried first, then
+    /// the walls' height (`walls`, then 100, a level's load's) whose ceiling's rows it makes again. None where no
+    /// build made them (the memory before any).
+    pub fn held_build(&self, walls: u16) -> Option<(i16, u16, u16)> {
+        const ROWS: usize = 4;
+        let tables = self.tables.borrow();
+        let floor = tables.floor.get(..ROWS)?;
+        if floor.iter().all(|r| *r == [0; 4]) {
+            return None;
+        }
+        let last = (ROWS + 2) as i16;
+        let heights = std::iter::once(self.eye.z).chain((1..=1000).filter(|&z| z != self.eye.z));
+        for z in heights.filter(|&z| z > 0) {
+            let Some(angle) = (0..0x200u16).find(|&a| self.table_at(z as u16, a, last, false)[..] == *floor) else {
+                continue;
+            };
+            let ceiling = tables.ceiling.get(..ROWS);
+            let walls = [walls, 100]
+                .into_iter()
+                .find(|&w| {
+                    ceiling.is_some_and(|c| {
+                        if z == (w >> 1) as i16 {
+                            c == floor
+                        } else {
+                            self.table_at(w.wrapping_sub(z as u16), angle, last, true)[..] == *c
+                        }
+                    })
+                })
+                .unwrap_or(walls);
+            return Some((z, angle, walls));
+        }
+        None
+    }
+
     /// The rows of a table built at `angle` (`table`).
     fn table_at(&self, height: u16, angle: u16, last: i16, low_word: bool) -> Vec<Row> {
         let p = &self.projection;

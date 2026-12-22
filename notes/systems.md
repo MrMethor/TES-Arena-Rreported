@@ -662,10 +662,14 @@ the game's main clears it (`+010B0`) and runs the main menu with its intro, as a
   and the loop's next top (`+0A453`, `world_flags` 80h) plays the death's cinematic, with no sync point between. The
   port draws the pass's gauges before the cinematic only where its pass ran `input_frame` (`gauges_drawn`). Session
   `deathspell` (from `questgrovepiece`'s tick 23, one cell from the third piece, a caster near, the piece not
-  clicked; to the main menu) matches whole from a transplant at its tick 3. From its tick 1 one pixel differs at its
-  tick 2, (312, 61), the right edge's near wall (`+0BBB6`) a row short and the sprite over it: `questgrovepiece`
-  itself transplanted at its tick 23 shows it, from its tick 20 not, so it is view state a transplant there doesn't
-  carry (not `near_face_depth`, which it does); left open.
+  clicked; to the main menu) matches whole, from its tick 1 too since 2026-12-22: its one pixel (312, 61) was a
+  blended creature's pixel of value 14, which reads the light tables' block's 15th table (+E00h) at what is under
+  it; a blended creature's placing fills that table (`+25DCE`) and `+0AAA2` makes it again (16 zeros, the dark
+  colour) at a level's load, the fog's change and a game's read. A transplant now gives it (`light_block_blend`), and
+  `Drawn::DarkTable` (each `+0AAA2`) makes it again in the port too. `questgrovepiece` from its tick 22 differed in
+  the whole floor and ceiling: its eye jumps at that tick without the planes' tables built again, so the next frame
+  casts them from the tables built at the old angle (128 for 256); a transplant gives the tables' memory, and what
+  it was built at is now found from its first rows (`planes::Planes::held_build`).
 - The death by a status effect (`+2F0C9`): the status step in the minute, after `input_frame`, takes the health to 0;
   `+26B14` then marks the interface stale and `command_keys`' `interface_redraw` draws the gauges again, empty. The
   next pass leaves the loop at its top (`+0A453`) and draws no gauges. Session `deathpoison` (from `dungeon`'s tick

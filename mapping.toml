@@ -1032,6 +1032,12 @@ offset = 0xF00
 type = "u8[256]"
 
 [[present]]
+field = "light_block_blend"
+via = "light_tables_segment"
+offset = 0xE00
+type = "u8[256]"
+
+[[present]]
 field = "light_block_dark"
 via = "light_tables_segment"
 offset = 0xD00

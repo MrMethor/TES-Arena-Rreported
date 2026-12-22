@@ -17973,3 +17973,30 @@
 {"t":1797942368,"cmd":"compare","args":["questgrovepiece","--transplant","21"],"ok":true,"session":"questgrovepiece","end":"match"}
 {"t":1797942378,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 25937c8 started 1797938832"}
 {"t":1797942378,"cmd":"compare","args":["questgrovepiece","--transplant","22"],"ok":false,"session":"questgrovepiece","end":"tick 23: the screen"}
+{"t":1797942412,"cmd":"compare","args":["questgrovepiece","--transplant","22"],"ok":false,"session":"questgrovepiece","end":"tick 23: the screen"}
+{"t":1797942428,"cmd":"compare","args":["questgrovepiece","--transplant","23"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen"}
+{"t":1797942592,"cmd":"compare","args":["questgrovepiece","--transplant","21","--to","24"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1797942602,"cmd":"compare","args":["questgrovepiece","--transplant","23","--to","24"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen"}
+{"t":1797942716,"cmd":"compare","args":["questgrovepiece","--transplant","21","--to","24"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1797942728,"cmd":"compare","args":["questgrovepiece","--transplant","23","--to","24"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen"}
+{"t":1797942840,"cmd":"compare","args":["questgrovepiece","--transplant","21","--to","24"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1797942851,"cmd":"compare","args":["questgrovepiece","--transplant","23","--to","24"],"ok":false,"session":"questgrovepiece","end":"tick 24: the screen"}
+{"t":1797942910,"cmd":"show","args":["ACD.EXE+0AAA2","--asm"],"ok":true}
+{"t":1797943020,"cmd":"compare","args":["questgrovepiece","--transplant","23"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1797943030,"cmd":"compare","args":["questgrovepiece","--transplant","22"],"ok":false,"session":"questgrovepiece","end":"tick 23: the screen"}
+{"t":1797943037,"cmd":"compare","args":["deathspell","--transplant","1"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1797943047,"cmd":"compare","args":["questgrovepiece","--transplant","22"],"ok":false,"session":"questgrovepiece","end":"tick 23: the screen"}
+{"t":1797943189,"cmd":"compare","args":["questgrovepiece","--transplant","21","--to","23"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1797943199,"cmd":"compare","args":["questgrovepiece","--transplant","22","--to","23"],"ok":false,"session":"questgrovepiece","end":"tick 23: the screen"}
+{"t":1797943306,"cmd":"compare","args":["questgrovepiece","--transplant","22"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1797943316,"cmd":"compare","args":["questgrovepiece","--transplant","23"],"ok":true,"session":"questgrovepiece","end":"match"}
+{"t":1797943349,"cmd":"record","args":["deathspell"],"ok":true}
+{"t":1797943395,"cmd":"compare","args":["deathspell","--transplant","1"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1797943480,"cmd":"record","args":["dungeon"],"ok":true}
+{"t":1797943500,"cmd":"compare","args":["dungeon","--transplant","1"],"ok":true,"session":"dungeon","end":"match"}
+{"t":1797943517,"cmd":"record","args":["collapse"],"ok":true}
+{"t":1797943530,"cmd":"compare","args":["collapse","--transplant","1"],"ok":true,"session":"collapse","end":"match"}
+{"t":1797943545,"cmd":"record","args":["wild"],"ok":true}
+{"t":1797943554,"cmd":"compare","args":["wild","--transplant","1"],"ok":true,"session":"wild","end":"match"}
+{"t":1797943561,"cmd":"record","args":["questgrovepiece"],"ok":true}
+{"t":1797943601,"cmd":"compare","args":["questgrovepiece","--transplant","1"],"ok":true,"session":"questgrovepiece","end":"match"}

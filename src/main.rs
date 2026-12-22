@@ -815,7 +815,9 @@ pub const LAVA_FILE: u16 = 0xBA24;
 /// from the tables as the passes before it left them; a climb out of a chasm builds them at the raised height and
 /// leaves them so as it puts the eye back at 60 (+0F9A5). Built by a turn (+28954),
 /// `input_frame`'s end while due (DS:127C: levitating, +282C4), a climb, a fall (+0FAD6), a level's load (+0A523) and a
-/// save's (+0AA54). The presentation's, unmapped: a transplant gives none, and the camera's are taken.
+/// save's (+0AA54). An eye put elsewhere without them (a jump, questgrovepiece's tick 22) draws the next frame's planes
+/// from them as they were. The presentation's, unmapped: a transplant gives their memory, and what it was built at is
+/// found from it (`planes::Planes::held_build`), else the camera's are taken.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Tables {
     /// The height, the angle and the walls' height they were last built at.
@@ -4892,14 +4894,18 @@ struct Screen {
     /// (`light_block_dark`, any of them not zero), else as `+0AAA2` makes them, zeros.
     light_dark_filled: bool,
     /// The block's 15th table (+E00h) as a blended creature's placing filled it, for the level it was filled in
-    /// (its INF's key: the level's load fills it again, `+0AAA2`).
-    light_block_blend: Option<(Vec<u8>, u8)>,
+    /// (its INF's key, empty for the level drawn next): `+0AAA2` makes it again, zeros and `dark_colours`, at a level's
+    /// load, the fog's change and a game's read (`Drawn::DarkTable`). Given (`light_block_blend`), else as made.
+    light_block_blend: Option<(Vec<u8>, Vec<u8>)>,
     /// The horizon's pictures as the original held them at a transplant (`outdoors::HorizonGiven`): drawn while the
     /// simulation holds the original's as ones it can't make again, dropped once it makes its own.
     horizon_given: Option<outdoors::HorizonGiven>,
     /// The floor's and the ceiling's tables as their memory holds them (`planes::Tables`): given
     /// (`floor_table_rows`, `ceiling_table_rows`), else zeros until built.
     plane_tables: std::cell::RefCell<planes::Tables>,
+    /// What the given tables were built at (`planes::Planes::held_build`), once found: a transplant gives the
+    /// tables' memory, not the height and angle of the build that wrote it.
+    held_build: Option<Option<(i16, u16, u16)>>,
 
     /// The buffer under the text box drawn last.
     text_kept: Option<choice::Kept>,
@@ -5015,7 +5021,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.light_dark_filled = bytes(&own["light_block_dark"]).is_some_and(|b| b.iter().any(|&c| c != 0));
         // The light tables' buffer: fog.lgt's or not (null, a start folder from before it was given: the flags').
         self.light_fog = bytes(&own["light_tables"]).map(|b| textures::fog_tables_held(&b));
-        self.light_block_blend = None;
+        self.light_block_blend = bytes(&own["light_block_blend"]).map(|b| (Vec::new(), b));
         // Null where the original's EMS isn't the horizon's (a start folder from before it was given, or another
         // context than the one the item names).
         self.horizon_given = match (
@@ -5034,6 +5040,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
             _ => planes::Tables::default(),
         };
         self.plane_tables = std::cell::RefCell::new(tables);
+        self.held_build = None;
         self.near_depth = own["near_face_depth"]
             .as_i64()
             .ok_or("near_face_depth: not a number")? as i16;
@@ -5438,14 +5445,24 @@ impl Screen {
         // (`+25DCE`, this pass's records); the 16th keeps it, or what the memory held (given).
         for d in scene.drawn {
             if let &drawn::Drawn::BlendColours(a, b) = d {
-                self.light_block_blend = Some((level.inf_key().to_vec(), a));
+                self.light_block_blend = Some((level.inf_key().to_vec(), vec![a; 256]));
                 self.light_block_last = Some(vec![b; 256]);
             }
             if let &drawn::Drawn::DarkTable { filled } = d {
                 self.light_dark_filled = filled;
+                self.light_block_blend = None;
             }
         }
-        let blend = self.light_block_blend.as_ref().filter(|(k, _)| k == level.inf_key()).map(|&(_, c)| c);
+        if let Some((key, _)) = &mut self.light_block_blend
+            && key.is_empty()
+        {
+            *key = level.inf_key().to_vec();
+        }
+        let blend = self
+            .light_block_blend
+            .as_ref()
+            .filter(|(k, _)| k == level.inf_key())
+            .map(|(_, table)| table.as_slice());
         for (_, t) in self.textures.iter_mut().chain(self.walls_textures.iter_mut()) {
             textures::tables_past(
                 &mut t.sprite_lights,
@@ -5656,7 +5673,7 @@ impl Screen {
             )),
             _ => None,
         };
-        let planes = planes::Planes {
+        let mut planes = planes::Planes {
             eye: planes::Eye {
                 x: camera.x,
                 z: camera.z,
@@ -5692,6 +5709,16 @@ impl Screen {
             sky_objects,
             tables: &self.plane_tables,
         };
+        // Not built since a transplant: what the given tables were built at, else the camera's. An eye put
+        // elsewhere without a build (DS:127C clear) draws from the tables as they were.
+        if scene.tables.is_none() {
+            let held = *self
+                .held_build
+                .get_or_insert_with(|| planes.held_build(level.wall_height));
+            if let Some((z, angle, walls)) = held {
+                (planes.built.z, planes.built.angle, planes.wall_height) = (z, angle, walls as i16);
+            }
+        }
         let painter = view::Painter {
             buffer: &mut self.buffer,
             pages,
