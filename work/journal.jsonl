@@ -17775,6 +17775,14 @@
 {"t":1797174589,"cmd":"compare","args":["questtharn","--transplant","1"],"ok":true,"session":"questtharn","end":"match"}
 {"t":1797174616,"cmd":"suspects","args":["rollmode"],"ok":true}
 {"t":1797174625,"cmd":"suspects","args":["cheatkeys"],"ok":true}
+{"t":1797174732,"cmd":"show","args":["ACD.EXE+0C0F1","--asm","--len","0x300"],"ok":false}
+{"t":1797174733,"cmd":"show","args":["--help"],"ok":false}
+{"t":1797174735,"cmd":"show","args":["ACD.EXE+0C0F1","--asm"],"ok":true}
+{"t":1797174737,"cmd":"show","args":["ACD.EXE+0C2CE","--asm"],"ok":true}
+{"t":1797174750,"cmd":"show","args":["ACD.EXE+2A1FB","--asm"],"ok":true}
+{"t":1797174761,"cmd":"show","args":["ACD.EXE+48497"],"ok":true,"sourced":3}
+{"t":1797174784,"cmd":"show","args":["ACD.EXE+0C26E"],"ok":true}
+{"t":1797174841,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at a29c798 started 1797168274"}
 {"t":1797706321,"cmd":"compare","args":["jobexpiredmenu","--transplant","1"],"ok":true,"session":"jobexpiredmenu","end":"match"}
 {"t":1797706334,"cmd":"compare","args":["roomrestwoken","--transplant","1"],"ok":true,"session":"roomrestwoken","end":"match"}
 {"t":1797706334,"cmd":"compare","args":["jobexpired","--transplant","1"],"ok":false}
@@ -17784,3 +17792,5 @@
 {"t":1797706348,"cmd":"compare","args":["stealseen","--transplant","1"],"ok":true,"session":"stealseen","end":"match"}
 {"t":1797706390,"cmd":"suspects","args":["jobexpiredmenu"],"ok":true}
 {"t":1797706406,"cmd":"suspects","args":["roomrestwoken"],"ok":true}
+{"t":1797938677,"cmd":"work","args":["--lines","10"],"ok":true}
+{"t":1797938775,"cmd":"compare","args":["deathspell","--transplant","1"],"ok":false,"session":"deathspell","end":"tick 2: the screen"}
