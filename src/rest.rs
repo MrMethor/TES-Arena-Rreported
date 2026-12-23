@@ -866,6 +866,8 @@ impl Arena {
     fn room_hours_shown(&mut self) {
         let format = if self.resting.hours == 1 { HEALED_HOUR } else { HEALED_HOURS };
         self.rest_shown = Some(hours_text(format, self.resting.hours));
+        // +15EA9: the buffer copied to the screen (+09466), the hours' text with the pass's view, before the box.
+        self.drawn.push(crate::drawn::Drawn::RestShown);
     }
 
     /// `+23A2C`: with targets (the level's TARG cells), one drawn: the player's place and `moved_position` its middle.

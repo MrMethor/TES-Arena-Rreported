@@ -302,6 +302,9 @@ pub enum Drawn {
     /// Where the hotkeys began (`+25520`, after the weapon's picture `+0493A`), recorded when one showed a message box
     /// (a refusal's, `+1730C`): it is drawn over the weapon's picture, as one after `Weapon`.
     Hotkeys,
+    /// `+15E6F`'s copy (`+09466`): a room's rest's hours drawn in the status line (the scene's `rest`) and the buffer
+    /// copied to the screen, before its message box: drawn with the box that follows it.
+    RestShown,
     /// Where a pass of the world's draws its view next, after the actors' and the missiles' steps: a message box shown
     /// before it (an artifact a creature's blow broke, a job's person an arrow captured) is over the buffer and the
     /// screen as the last pass left them. Listed only after such a box.

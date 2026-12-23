@@ -5941,6 +5941,8 @@ impl Screen {
         }
         // The vision (`+1ECEF`) after the rest's text: the screen kept as its last cinematic began, read back and
         // copied as the level is had back (`+0A6B5`), and the place's palette; its cinematics' pictures are `shows`'.
+        // The sky's colours after it (`+15F50`'s `+22C81`) come before the rest's box (drawn again at the pass's end:
+        // the same colours).
         if std::mem::take(&mut self.shown_in_pass) {
             let at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
             for d in &scene.drawn[..at.unwrap_or(scene.drawn.len())] {
@@ -5952,6 +5954,7 @@ impl Screen {
                         | drawn::Drawn::Copied
                         | drawn::Drawn::Black
                         | drawn::Drawn::Palette(_)
+                        | drawn::Drawn::SkyColours { .. }
                 ) {
                     self.drawn(d, frame);
                 }
@@ -6812,7 +6815,7 @@ impl Screen {
                 interface::picture(&mut page, &mut unshown, over, 0x14);
                 creation::map_scrolled(&mut self.buffer, frame, &page, textures::picture(scroll), &mut self.pending);
             }
-            Drawn::Copied => frame.pixels[..n].copy_from_slice(&self.buffer[..n]),
+            Drawn::Copied | Drawn::RestShown => frame.pixels[..n].copy_from_slice(&self.buffer[..n]),
             // +0541E restores what was under the pointer into the buffer ([A900h]'s segment, +059B5), wherever it was
             // drawn: only the bar's own (+285E9, +286AF) make [A900h] the screen's first.
             Drawn::PointerOff => self.screen_pointer.take_off(&mut self.buffer),
@@ -7295,7 +7298,9 @@ fn stops_in_screen(modal: Modal) -> bool {
 /// A message box drawn and taken off in a pass (`+1730C`'s records, `Arena::boxed_message`): from its box to the
 /// dissolves and copies after its end.
 fn message_box(drawn: &[drawn::Drawn]) -> Option<std::ops::Range<usize>> {
-    let start = drawn.iter().position(|d| matches!(d, drawn::Drawn::TextBox { .. }))?;
+    let boxed = drawn.iter().position(|d| matches!(d, drawn::Drawn::TextBox { .. }))?;
+    // A room's rest's screen copied before its box (`Drawn::RestShown`) is the box's.
+    let start = boxed - usize::from(boxed > 0 && matches!(drawn[boxed - 1], drawn::Drawn::RestShown));
     let end = start + drawn[start..].iter().position(|d| matches!(d, drawn::Drawn::TextBoxEnd))?;
     let after =
         drawn[end + 1..].iter().take_while(|d| matches!(d, drawn::Drawn::Dissolve | drawn::Drawn::Copied)).count();

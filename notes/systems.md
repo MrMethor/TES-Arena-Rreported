@@ -450,6 +450,11 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   marks the hotkeys' place (`Drawn::Hotkeys`) when one showed a box, and the box is drawn over the weapon. The
   tavern's refusal ("You must first rent a room.", `+1D333`) is drawn in the tiles current then (DS:B038, which the
   port doesn't keep): not drawn, said by `unported`; no session reaches it.
+- Drawn, the rest's boxes met two orders the census of d4112d0 showed in 13 sessions' pictures: a room's rest's
+  third pass draws its hours (`+15E6F`) and copies the buffer to the screen (`+09466`) before its box, so the box
+  dissolves over the pass's view and text, not over the last pass's screen (`Drawn::RestShown`, the box's own
+  record); and after a vision the sky's colours (`+15F50`'s `+22C81`) are set before the box, which dissolves in
+  them (the vision's records drawn before the box take the pass's `SkyColours` in order).
 - `rest` (+15B8E): `rest_fatigue_most` (DS:1014) = (attributes 0 and 5) << 6, `rest_hours` 0, then CAMP OPTIONS
   (+15C57) in the choice box: C (camping a while) puts the actors away (+15BF9: enemies' counts 0, every actor
   gone, the enemies first through +0269E), `rest_mode` 1, and asks the hours (+15FFF, +16140: the text editor at

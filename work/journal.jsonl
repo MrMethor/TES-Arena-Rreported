@@ -19738,3 +19738,42 @@
 {"t":1798058954,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
 {"t":1798059007,"cmd":"compare","args":["kaelgate","--transplant","1"],"ok":true,"session":"kaelgate","end":"match"}
 {"t":1798059030,"cmd":"compare","args":["kaelkey","--transplant","1"],"ok":true,"session":"kaelkey","end":"match"}
+{"t":1798059180,"cmd":"show","args":["ACD.EXE+21280","--asm"],"ok":true}
+{"t":1798059192,"cmd":"show","args":["ACD.EXE+11B4E","--asm"],"ok":true}
+{"t":1798059193,"cmd":"show","args":["ACD.EXE+15C2E","--asm"],"ok":true}
+{"t":1798059194,"cmd":"show","args":["ACD.EXE+11B4E","--asm"],"ok":true}
+{"t":1798059214,"cmd":"unrun","args":["--at","ACD.EXE+21299"],"ok":true}
+{"t":1798062216,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at d4112d0 started 1798059187"}
+{"t":1798062811,"cmd":"compare","args":["roomrest","--transplant","1"],"ok":false,"session":"roomrest","end":"tick 21: the screen"}
+{"t":1798062842,"cmd":"peek","args":["roomrest","--tick","1","dissolve_seed"],"ok":true}
+{"t":1798062842,"cmd":"peek","args":["roomrest","--tick","5","dissolve_seed"],"ok":true}
+{"t":1798062843,"cmd":"peek","args":["roomrest","--tick","10","dissolve_seed"],"ok":true}
+{"t":1798062844,"cmd":"peek","args":["roomrest","--tick","15","dissolve_seed"],"ok":true}
+{"t":1798062847,"cmd":"peek","args":["roomrest","--tick","18","dissolve_seed"],"ok":true}
+{"t":1798062849,"cmd":"peek","args":["roomrest","--tick","19","dissolve_seed"],"ok":true}
+{"t":1798062852,"cmd":"peek","args":["roomrest","--tick","20","dissolve_seed"],"ok":true}
+{"t":1798062852,"cmd":"peek","args":["roomrest","--tick","21","dissolve_seed"],"ok":true}
+{"t":1798062857,"cmd":"peek","args":["roomrest","--tick","11","dissolve_seed"],"ok":true}
+{"t":1798062858,"cmd":"peek","args":["roomrest","--tick","12","dissolve_seed"],"ok":true}
+{"t":1798062859,"cmd":"peek","args":["roomrest","--tick","13","dissolve_seed"],"ok":true}
+{"t":1798062861,"cmd":"peek","args":["roomrest","--tick","14","dissolve_seed"],"ok":true}
+{"t":1798062951,"cmd":"show","args":["ACD.EXE+15EAF","--asm"],"ok":true}
+{"t":1798062951,"cmd":"show","args":["ACD.EXE+15E6F","--asm"],"ok":true}
+{"t":1798062993,"cmd":"show","args":["ACD.EXE+15D70","--asm"],"ok":true}
+{"t":1798063063,"cmd":"compare","args":["roomrest","--transplant","1"],"ok":true,"session":"roomrest","end":"match"}
+{"t":1798063073,"cmd":"compare","args":["vision","--transplant","1"],"ok":false,"session":"vision","end":"tick 22: the screen"}
+{"t":1798063174,"cmd":"compare","args":["vision","--transplant","1"],"ok":true,"session":"vision","end":"match"}
+{"t":1798063187,"cmd":"compare","args":["vision2","--transplant","1"],"ok":true,"session":"vision2","end":"match"}
+{"t":1798063194,"cmd":"compare","args":["questvision4","--transplant","1"],"ok":true,"session":"questvision4","end":"match"}
+{"t":1798063201,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":true,"session":"questvision5","end":"match"}
+{"t":1798063209,"cmd":"compare","args":["questvision6","--transplant","1"],"ok":true,"session":"questvision6","end":"match"}
+{"t":1798063216,"cmd":"compare","args":["questvision7","--transplant","1"],"ok":true,"session":"questvision7","end":"match"}
+{"t":1798063222,"cmd":"compare","args":["questvision8","--transplant","1"],"ok":true,"session":"questvision8","end":"match"}
+{"t":1798063230,"cmd":"compare","args":["roomrestask","--transplant","1"],"ok":true,"session":"roomrestask","end":"match"}
+{"t":1798063242,"cmd":"compare","args":["roomrestclock","--transplant","1"],"ok":true,"session":"roomrestclock","end":"match"}
+{"t":1798063266,"cmd":"compare","args":["roomjob","--transplant","1"],"ok":true,"session":"roomjob","end":"match"}
+{"t":1798063273,"cmd":"compare","args":["roomvisionheal","--transplant","1"],"ok":true,"session":"roomvisionheal","end":"match"}
+{"t":1798063283,"cmd":"compare","args":["roomvision","--transplant","1"],"ok":true,"session":"roomvision","end":"match"}
+{"t":1798063330,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798063372,"cmd":"compare","args":["kaelgate","--transplant","1"],"ok":true,"session":"kaelgate","end":"match"}
+{"t":1798063393,"cmd":"compare","args":["kaelkey","--transplant","1"],"ok":true,"session":"kaelkey","end":"match"}
