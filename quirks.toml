@@ -581,6 +581,7 @@ name = "haggle_halved_price_paid_half"
 at = "ACD.EXE+19C22"
 what = "a haggle over a price past 65000 runs at half of it (+1998E: DS:65A5 1, the offers halved, the texts' %mm doubled); a price it takes as weighed (+19C22: a buying offer the keeper accepts below his price, his counter met, a selling ask at or below his) goes through the deal's text doubled but is returned halved: the store, the guild or the tavern takes or pays half the price the deal showed"
 fix = "the price weighed paid doubled, as the deal shows it"
+shown = "sellhalved tick 26: player.gold"
 provenance = "agent"
 
 [[quirk]]
@@ -596,6 +597,7 @@ name = "haggle_price_past_word"
 at = "ACD.EXE+19996"
 what = "a haggle's price past 131071: its half (+1998E) kept as its low word (DS:65A3, mov [65A3h],ax), so the keeper asks and takes a price that wrapped below 65536 times two"
 fix = "the half held at FFFFh (the price shown 131070)"
+shown = "sellwrapped tick 7: the screen"
 provenance = "agent"
 
 [[quirk]]

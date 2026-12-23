@@ -274,16 +274,14 @@ impl Arena {
         // button 20h (none without one); then none selected. No sync point: the late reads say when.
         loop {
             self.update_mouse(tick);
-            let esc = tick
-                .inputs
-                .at_site("ACD.EXE+31F0A")
-                .u8_at("key_down", KEY_ESC)
-                != 0;
+            let esc = tick.inputs.at_site("ACD.EXE+31F0A").u8_at("key_down", KEY_ESC) != 0;
             if !esc && self.movement.buttons & 2 == 0 {
                 break;
             }
             if tick.inputs.read_out("ACD.EXE+31F0A") && tick.inputs.read_out("ACD.EXE+09017") {
-                unported("a list box's wait for Esc and the right button let go read out (ACD.EXE+31F05; live: taken as let go)");
+                unported(
+                    "a list box's wait for Esc and the right button let go read out (ACD.EXE+31F05; live: taken as let go)",
+                );
                 self.mouse.let_go(&mut self.movement.buttons, 2);
                 break;
             }

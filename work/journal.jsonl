@@ -19028,3 +19028,17 @@
 {"t":1798030576,"cmd":"show","args":["ACD.EXE+2ECB5","--asm"],"ok":true}
 {"t":1798031279,"cmd":"quirk","args":["--unshown"],"ok":true}
 {"t":1798032983,"cmd":"work","args":["--run","--at","9ffa6d8"],"ok":true,"session":"","end":"census at 9ffa6d8 started 1798029436"}
+{"t":1798034917,"cmd":"record","args":["sellhalved"],"ok":true}
+{"t":1798034929,"cmd":"record","args":["sellwrapped"],"ok":true}
+{"t":1798034947,"cmd":"compare","args":["sellhalved","--transplant","1"],"ok":true,"session":"sellhalved","end":"match"}
+{"t":1798034966,"cmd":"compare","args":["sellwrapped","--transplant","1"],"ok":true,"session":"sellwrapped","end":"match"}
+{"t":1798034972,"cmd":"peek","args":["sellhalved","--tick","1","player_gold"],"ok":true}
+{"t":1798034976,"cmd":"peek","args":["sellhalved","--tick","42","player_gold"],"ok":true}
+{"t":1798034976,"cmd":"peek","args":["sellwrapped","--tick","1","player_gold"],"ok":true}
+{"t":1798034981,"cmd":"peek","args":["sellwrapped","--tick","42","player_gold"],"ok":true}
+{"t":1798034999,"cmd":"compare","args":["sellhalved","--transplant","1","--fix","haggle_halved_price_paid_half"],"ok":false,"sourced":3}
+{"t":1798035064,"cmd":"compare","args":["sellwrapped","--transplant","1","--fix","haggle_price_past_word"],"ok":false}
+{"t":1798035398,"cmd":"compare","args":["mapsearch","--transplant","1"],"ok":true,"session":"mapsearch","end":"match"}
+{"t":1798035575,"cmd":"suspects","args":["sellhalved","--lines","3"],"ok":true}
+{"t":1798035607,"cmd":"suspects","args":["sellwrapped","--lines","3"],"ok":true}
+{"t":1798035607,"cmd":"scope","args":["sellhalved","sellwrapped"],"ok":true}

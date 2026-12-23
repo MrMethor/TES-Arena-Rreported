@@ -237,5 +237,7 @@ by a spell's harm (`spellcapture`), a status effect's harm through the shield (`
 by a zero attribute (`zerokill`, quirk `zero_attribute_creatures_when_dead` shown; the loop's DS left the data
 segment registered, `zero_attribute_loop_in_data_segment`), Disintegrate on the player (`disintegrateself`, quirk
 `disintegrate_player_as_creature` shown), a dungeon's boat (`groveboat`, Elden Grove's second level), each matching
-whole; a person's armour toss in the loot written (only monsters reach it). After items 1 to 3, a play of the person's from power-on through a first hour, followed alongside,
+whole; a person's armour toss in the loot written (only monsters reach it). A price past 65000 haggled at its half (`+1998E`:
+the store, the mages' guild, the tavern's room; quirks `haggle_halved_price_paid_half` and `haggle_price_past_word`,
+shown by `sellhalved` and `sellwrapped`, each matching whole) and a list box cancelled (`+31F05`, `mapsearch` whole). After items 1 to 3, a play of the person's from power-on through a first hour, followed alongside,
 finds what the scripts missed.

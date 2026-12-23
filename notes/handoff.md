@@ -31,13 +31,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   matching, frames differing in 24 sessions, 23 of them new: `98ecd63` drew a darkening for any `Darkened` before
   the compass, so a pass opening a screen (the sheet, the logbook, a store, a vision) kept a black screen; the bash's
   darkening is now tied to `Drawn::Weapon` (pushed before `wall_bashed_open`), the 23 checked on six. The census
-  named each new difference to 21 to 27 commits: those since this checkout's last census (the two between ran in
-  another session's checkout). Then more of the few plays' paths, each matching whole: a job's person captured by a
+  named each new difference to 20 or 26 commits: those since this checkout's last census (the two between ran in
+  another session's checkout; Rrecreate D266 commits the censuses with the work, in `work/compare/`). Then more of the few plays' paths, each matching whole: a job's person captured by a
   spell's harm (`spellcapture`, `record_harmed`, the captured's words after the minute's sounds), a status effect's
   harm through the shield (`statusshield`), a zero attribute's kill (`zerokill`; quirk
   `zero_attribute_loop_in_data_segment` registered), Disintegrate on the player (`disintegrateself`, quirk
   `disintegrate_player_as_creature` shown), a dungeon's boat (`groveboat`: the port had looked kind 14 up in the
   first 14 kinds; `water_flat` now). The `%` in a level's message changes nothing (no INF has one).
+  The census of `9ffa6d8` (423 sessions): every field matching, frames only `questtharnsecond`'s known 61 ticks;
+  Windows packages built at it and given. Then a price past 65000 haggled at its half (`+1998E`, DS:65A5; quirks
+  `haggle_halved_price_paid_half`, `haggle_price_past_word`, both shown) and a list box cancelled (`+31F05`); sessions
+  `sellhalved`, `sellwrapped` (scenarios: the shortsword's price 100001 and 200001). `rrc scope NAMES` sets the
+  scope to those names alone: to add, edit `rrc.toml`'s list. Next: a free play from power-on through Clockwork's
+  serve (`clockwork ask`, the person's wish), saved in stretches as sessions and counted.
 - **2026-12-22**: the person's release (Windows packages at `a29c798`); then the renderer's still flat (`+0C26E`) and
   a building's song after a cinematic (`+264EF`); a room's rest with a vision (`roomvision`, `roomvisionheal`); the
   game menu's music volume told to the driver, a held button stepping each round (`musicvolume`); a person's

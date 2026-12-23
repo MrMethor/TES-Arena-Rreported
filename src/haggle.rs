@@ -113,7 +113,8 @@ impl Haggle {
     fn weighed(&mut self, p: u16) -> Step {
         self.price = p;
         let shown = self.shown(p);
-        let paid = if self.halved && rrc_runtime::keeps("haggle_halved_price_paid_half") { u32::from(p) } else { shown };
+        let paid =
+            if self.halved && rrc_runtime::keeps("haggle_halved_price_paid_half") { u32::from(p) } else { shown };
         Step::Taken { shown, paid }
     }
 }
