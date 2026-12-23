@@ -19026,3 +19026,4 @@
 {"t":1798030567,"cmd":"show","args":["ACD.EXE+2ED5D","--asm"],"ok":true}
 {"t":1798030569,"cmd":"show","args":["ACD.EXE+1A7E9","--asm"],"ok":true}
 {"t":1798030576,"cmd":"show","args":["ACD.EXE+2ECB5","--asm"],"ok":true}
+{"t":1798031279,"cmd":"quirk","args":["--unshown"],"ok":true}
