@@ -932,18 +932,17 @@ impl Arena {
             }
         };
         let value = value.max(1);
-        if value > 0xFDE8 {
-            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
-        }
         let margin = self.haggle_margins[0];
         let Some(s) = &mut self.store else { return Polled::Closed };
         s.selling = true;
         s.chosen = row;
-        s.price = value;
+        // The price as the haggle shows it and its first YES takes it (past 65000 halved, `crate::haggle::opening`).
+        s.price = crate::haggle::opening(value);
+        let shown = s.price;
         // +1233C: the haggle with DH 4 (SELLING.DAT), the keeper's name as buying's (DS:1A4C), the item's (+20F34).
         let (keeper, item) = self.haggle_names();
         self.haggle_begun(4, value);
-        self.offer_opened(tick, "SELLING.DAT", margin, (&keeper, &item), value);
+        self.offer_opened(tick, "SELLING.DAT", margin, (&keeper, &item), shown);
         Polled::To(Wait::Offer)
     }
 
@@ -1123,17 +1122,16 @@ impl Arena {
             let h = crate::places::holiday(self.clock.minutes).unwrap_or(0);
             price = holiday_price(price, h, s.weapons_list);
         }
-        if price > 0xFDE8 {
-            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
-        }
         let margin = self.haggle_margins[0];
         let Some(s) = &mut self.store else { return Polled::Closed };
         s.chosen = row;
-        s.price = price;
+        // The price as the haggle shows it and its first YES takes it (past 65000 halved, `crate::haggle::opening`).
+        s.price = crate::haggle::opening(price);
+        let shown = s.price;
         // +21206: the haggle with DH 1 (EQUIP.DAT).
         let (keeper, item) = self.haggle_names();
         self.haggle_begun(1, price);
-        self.offer_opened(tick, "EQUIP.DAT", margin, (&keeper, &item), price);
+        self.offer_opened(tick, "EQUIP.DAT", margin, (&keeper, &item), shown);
         Polled::To(Wait::Offer)
     }
 
@@ -1143,7 +1141,10 @@ impl Arena {
         // +16874: +167C8's end, the bar back (+17900).
         self.bar_back();
         match button {
-            0 => self.store_deal_offered(tick),
+            0 => {
+                let shown = self.store.as_ref().map_or(0, |s| s.price);
+                self.store_deal_offered(tick, shown)
+            }
             1 if self.store.as_ref().is_some_and(|s| s.price != 1) => {
                 // +17900's wait for the buttons to be let go, before the counter offer's editor.
                 self.buttons_let_go(tick);
@@ -1185,13 +1186,12 @@ impl Arena {
         if self.store.as_ref().is_some_and(|s| s.selling) { "SELLING.DAT" } else { "EQUIP.DAT" }
     }
 
-    /// The store's deal at its price (`deal_offered`).
-    fn store_deal_offered(&mut self, tick: &Tick) -> Polled {
-        let Some(s) = &self.store else { return Polled::Closed };
-        let (margin, price) = (self.haggle_margins[0], s.price);
+    /// The store's deal, its text at `shown` (`deal_offered`; the deal pays the store's price).
+    fn store_deal_offered(&mut self, tick: &Tick, shown: u32) -> Polled {
+        let margin = self.haggle_margins[0];
         let (keeper, item) = self.haggle_names();
         let file = self.store_haggle_file();
-        self.deal_offered(tick, file, margin, (&keeper, &item), price);
+        self.deal_offered(tick, file, margin, (&keeper, &item), shown);
         Polled::To(Wait::Deal)
     }
 
@@ -1203,9 +1203,9 @@ impl Arena {
         match step {
             Step::Typing => Polled::To(Wait::Counter),
             Step::Row => Polled::To(Wait::CounterRow),
-            Step::Taken(price) => {
-                s.price = u32::from(price);
-                self.store_deal_offered(tick)
+            Step::Taken { shown, paid } => {
+                s.price = paid;
+                self.store_deal_offered(tick, shown)
             }
             // The contact's steps come from kinds 5 and 6 alone.
             Step::Left | Step::Insulted | Step::GaveUp | Step::Countered => self.menu_again(tick),

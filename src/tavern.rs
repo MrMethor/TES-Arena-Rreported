@@ -1070,12 +1070,11 @@ impl Arena {
         if price == 0 && self.tavern_holiday() {
             return self.room_free(tick, price);
         }
-        if price > 0xFDE8 {
-            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
-        }
+        // The price as the haggle shows it and its first YES takes it (past 65000 halved, `crate::haggle::opening`).
+        let shown = crate::haggle::opening(price);
         if let Some(t) = &mut self.tavern {
             t.wait = Wait::RoomOffer;
-            t.price = price;
+            t.price = shown;
         }
         // +1DA8E: the haggle with DH 3 (TAVERN.DAT) by the tavern's margins (DS:13CA), its names.
         let margin = self.tavern.as_ref().map_or(0x44, |t| t.margins[0]);
@@ -1086,7 +1085,7 @@ impl Arena {
             // +19999: the haggle's margins kept.
             self.haggle_margins = t.margins;
         }
-        self.offer_opened(tick, "TAVERN.DAT", margin, (&keeper, &room), price);
+        self.offer_opened(tick, "TAVERN.DAT", margin, (&keeper, &room), shown);
         !self.tavern_poll(tick, Wait::RoomOffer, true)
     }
 
@@ -1096,7 +1095,10 @@ impl Arena {
         // +16874: +167C8's end, the bar back (+17900).
         self.bar_back();
         match button {
-            0 => self.room_deal_offered(tick),
+            0 => {
+                let shown = self.tavern.as_ref().map_or(0, |t| t.price);
+                self.room_deal_offered(tick, shown)
+            }
             1 if self.tavern.as_ref().is_some_and(|t| t.price != 1) => {
                 // +17900's wait for the buttons to be let go, before the counter offer's editor.
                 self.buttons_let_go(tick);
@@ -1108,11 +1110,12 @@ impl Arena {
         }
     }
 
-    /// The room's deal at the tavern's price (`+19F1E`, `deal_offered`). True while it runs.
-    fn room_deal_offered(&mut self, tick: &Tick) -> bool {
-        let (margin, price) = self.tavern.as_ref().map_or((0x44, 0), |t| (t.margins[0], t.price));
+    /// The room's deal, its text at `shown` (`+19F1E`, `deal_offered`; the deal pays the tavern's price). True while it
+    /// runs.
+    fn room_deal_offered(&mut self, tick: &Tick, shown: u32) -> bool {
+        let margin = self.tavern.as_ref().map_or(0x44, |t| t.margins[0]);
         let (keeper, room) = self.room_haggle_names();
-        self.deal_offered(tick, "TAVERN.DAT", margin, (&keeper, &room), price);
+        self.deal_offered(tick, "TAVERN.DAT", margin, (&keeper, &room), shown);
         if let Some(t) = &mut self.tavern {
             t.wait = Wait::RoomDeal;
         }
@@ -1128,9 +1131,9 @@ impl Arena {
         let wait = match step {
             Step::Typing => Wait::Counter,
             Step::Row => Wait::CounterRow,
-            Step::Taken(price) => {
-                t.price = u32::from(price);
-                return self.room_deal_offered(tick);
+            Step::Taken { shown, paid } => {
+                t.price = paid;
+                return self.room_deal_offered(tick, shown);
             }
             // The contact's steps come from kinds 5 and 6 alone (`contact_haggled`).
             Step::Left | Step::Insulted | Step::GaveUp | Step::Countered => return self.tavern_menu_again(tick),

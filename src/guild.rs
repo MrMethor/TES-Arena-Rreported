@@ -785,16 +785,15 @@ impl Arena {
             shown.wrapping_shl(1)
         };
         let price = u32::from(price);
-        if price > 0xFDE8 {
-            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
-        }
-        g.price = price;
+        // The price as the haggle shows it and its first YES takes it (past 65000 halved, `crate::haggle::opening`).
+        g.price = crate::haggle::opening(price);
+        let shown = g.price;
         g.item = false;
         g.spell_bought = true;
         let margin = self.guild_haggle_margins(false)[0];
         let (keeper, name) = self.guild_haggle_names();
         self.guild_haggle_begun(false, price);
-        self.offer_opened(tick, "MUGUILD.DAT", margin, (&keeper, &name), price);
+        self.offer_opened(tick, "MUGUILD.DAT", margin, (&keeper, &name), shown);
         self.guild_waits(tick, Wait::Offer)
     }
 
@@ -1010,12 +1009,11 @@ impl Arena {
         let each = self.guild_price(each, 5) & 0xFFFF;
         let price = (each as u16).wrapping_mul(count) as u32;
         let _margins = self.guild_haggle_margins(false);
-        if price > 0xFDE8 {
-            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
-        }
+        // The price as the haggle shows it and its first YES takes it (past 65000 halved, `crate::haggle::opening`).
+        let shown = crate::haggle::opening(price);
         if let Some(g) = &mut self.guild {
             g.count = count;
-            g.price = price;
+            g.price = shown;
             g.item = false;
             g.spell_bought = false;
         }
@@ -1023,7 +1021,7 @@ impl Arena {
         // +1C9F7 keeps it at DS:1376); the haggle with DH 2 (MUGUILD.DAT).
         let (keeper, potion) = self.potion_haggle_names();
         self.guild_haggle_begun(false, price);
-        self.offer_opened(tick, "MUGUILD.DAT", _margins[0], (&keeper, &potion), price);
+        self.offer_opened(tick, "MUGUILD.DAT", _margins[0], (&keeper, &potion), shown);
         self.guild_waits(tick, Wait::Offer)
     }
 
@@ -1199,12 +1197,11 @@ impl Arena {
         self.resting.room = row as u8;
         let record = self.guild.as_ref().map_or([0; 11], |g| g.items[usize::from(row)]);
         let price = self.guild_price(u32::from_le_bytes([record[5], record[6], record[7], record[8]]), 4);
-        if price > 0xFDE8 {
-            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
-        }
         let margin = self.guild_haggle_margins(true)[0];
+        // The price as the haggle shows it and its first YES takes it (past 65000 halved, `crate::haggle::opening`).
+        let shown = crate::haggle::opening(price);
         if let Some(g) = &mut self.guild {
-            g.price = price;
+            g.price = shown;
             g.item = true;
             g.spell_bought = false;
         }
@@ -1213,7 +1210,7 @@ impl Arena {
         let keeper = self.guild_keeper();
         let name = crate::using::magic_item_name(&record);
         self.guild_haggle_begun(true, price);
-        self.offer_opened(tick, "MUGUILD.DAT", margin, (&keeper, &name), price);
+        self.offer_opened(tick, "MUGUILD.DAT", margin, (&keeper, &name), shown);
         self.guild_waits(tick, Wait::Offer)
     }
 
@@ -1256,7 +1253,10 @@ impl Arena {
         // +16874: +167C8's end, the bar back (+17900).
         self.bar_back();
         match button {
-            0 => self.guild_deal_offered(tick),
+            0 => {
+                let shown = self.guild.as_ref().map_or(0, |g| g.price);
+                self.guild_deal_offered(tick, shown)
+            }
             1 if self.guild.as_ref().is_some_and(|g| g.price != 1) => {
                 // +17900's wait for the buttons to be let go, before the counter offer's editor.
                 self.buttons_let_go(tick);
@@ -1306,12 +1306,13 @@ impl Arena {
         }
     }
 
-    /// The deal at the guild's price (`+19F1E`, `deal_offered`). True while it runs.
-    fn guild_deal_offered(&mut self, tick: &Tick) -> bool {
-        let (item, price) = self.guild.as_ref().map_or((false, 0), |g| (g.item, g.price));
+    /// The guild's deal, its text at `shown` (`+19F1E`, `deal_offered`; the deal pays the guild's price). True while
+    /// it runs.
+    fn guild_deal_offered(&mut self, tick: &Tick, shown: u32) -> bool {
+        let item = self.guild.as_ref().is_some_and(|g| g.item);
         let margin = self.guild_haggle_margins(item)[0];
         let (keeper, name) = self.guild_haggle_names();
-        self.deal_offered(tick, "MUGUILD.DAT", margin, (&keeper, &name), price);
+        self.deal_offered(tick, "MUGUILD.DAT", margin, (&keeper, &name), shown);
         self.guild_waits(tick, Wait::Deal)
     }
 
@@ -1334,9 +1335,9 @@ impl Arena {
         match step {
             Step::Typing => self.guild_waits(tick, Wait::Counter),
             Step::Row => self.guild_waits(tick, Wait::CounterRow),
-            Step::Taken(price) => {
-                g.price = u32::from(price);
-                self.guild_deal_offered(tick)
+            Step::Taken { shown, paid } => {
+                g.price = paid;
+                self.guild_deal_offered(tick, shown)
             }
             // The contact's steps come from kinds 5 and 6 alone.
             Step::Left | Step::Insulted | Step::GaveUp | Step::Countered => self.guild_menu_again(tick),

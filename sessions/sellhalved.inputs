@@ -1,0 +1,18 @@
+# From store's tick 16 (the village's equipment store), the shortsword's price set by the scenario: the keeper
+# clicked, S, Enter on the shortsword, the keeper offers 100000 (+1998E: halved to 50000, shown doubled), NO, 90000
+# and Enter (halved to 45000, at or below his price: taken as weighed, +19C22), YES (the deal shows 90000; sold, the
+# gold 45000 more), E.
+658000:{click 320 70}
+660000:{keydown s}
+660300:{keyup s}
+663000:{keydown enter}
+663300:{keyup enter}
+666000:{mouse 318 133 0}
+666500:{click 318 133}
+669000:90000
+670000:{keydown enter}
+670300:{keyup enter}
+673000:{mouse 224 133 0}
+673500:{click 224 133}
+676000:{keydown e}
+676300:{keyup e}

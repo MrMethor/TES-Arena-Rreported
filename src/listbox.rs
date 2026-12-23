@@ -4,8 +4,8 @@
 //! it runs its rows (+37h: shown, selected, top, total) and the bar's thumb (+4Dh: x, y, width, height). The loop
 //! (+31C4A, the sync point `list_wait`): a left button in a region runs its handler (DS:B7F6's: up, down, the bar,
 //! the list), `button_flags` & 1 ending it; else the keys (down, up, Page Down, Page Up, Home, End, Enter ends it),
-//! the right button or Esc (cancelled: none selected, FFFFh); then update_mouse, the pointer, the screen, two
-//! retraces, again. Its end: the key queue emptied (+0710E).
+//! the right button or Esc (cancelled, once both are let go: none selected, FFFFh); then update_mouse, the pointer,
+//! the screen, two retraces, again. Its end: the key queue emptied (+0710E).
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
@@ -270,9 +270,24 @@ impl Arena {
         if !cancel || spec.flags() & CANCELS == 0 {
             return None;
         }
-        unported(
-            "a list box cancelled: its wait for Esc and the right button let go (ACD.EXE+31F05)",
-        );
+        // +31F05: update_mouse until Esc (read at +31F0A) and the right button are let go, and the joystick's
+        // button 20h (none without one); then none selected. No sync point: the late reads say when.
+        loop {
+            self.update_mouse(tick);
+            let esc = tick
+                .inputs
+                .at_site("ACD.EXE+31F0A")
+                .u8_at("key_down", KEY_ESC)
+                != 0;
+            if !esc && self.movement.buttons & 2 == 0 {
+                break;
+            }
+            if tick.inputs.read_out("ACD.EXE+31F0A") && tick.inputs.read_out("ACD.EXE+09017") {
+                unported("a list box's wait for Esc and the right button let go read out (ACD.EXE+31F05; live: taken as let go)");
+                self.mouse.let_go(&mut self.movement.buttons, 2);
+                break;
+            }
+        }
         self.list.rows[SELECTED] = NONE;
         Some(NONE)
     }

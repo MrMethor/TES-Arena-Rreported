@@ -407,7 +407,9 @@ impl Arena {
                 !self.tavern_poll(tick, Wait::ContactTyping, true)
             }
             Step::Left => self.contact_ended(tick),
-            Step::Taken(taken) => {
+            // The contact's price (30 × the artifact + 500) is never halved: what is shown is paid.
+            Step::Taken { paid, .. } => {
+                let taken = paid as u16;
                 h.price = taken;
                 if let Some(t) = &mut self.tavern {
                     t.haggle = Some(h);

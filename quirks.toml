@@ -577,11 +577,25 @@ fix = "the level and the margins drawn from the stock's seed (DS:0A4C + 1000) as
 provenance = "agent"
 
 [[quirk]]
+name = "haggle_halved_price_paid_half"
+at = "ACD.EXE+19C22"
+what = "a haggle over a price past 65000 runs at half of it (+1998E: DS:65A5 1, the offers halved, the texts' %mm doubled); a price it takes as weighed (+19C22: a buying offer the keeper accepts below his price, his counter met, a selling ask at or below his) goes through the deal's text doubled but is returned halved: the store, the guild or the tavern takes or pays half the price the deal showed"
+fix = "the price weighed paid doubled, as the deal shows it"
+provenance = "agent"
+
+[[quirk]]
 name = "haggle_offer_low_word"
 at = "ACD.EXE+19A85"
 what = "a counter offer typed (six digits, +052F2's dword) is kept as its low word (mov [65AFh],ax): an offer past 65535 is weighed as what is left of it, so 70000 is 4464"
 fix = "the offer held at FFFFh"
 shown = "haggle4 tick 33: player.record.items[1].condition"
+provenance = "agent"
+
+[[quirk]]
+name = "haggle_price_past_word"
+at = "ACD.EXE+19996"
+what = "a haggle's price past 131071: its half (+1998E) kept as its low word (DS:65A3, mov [65A3h],ax), so the keeper asks and takes a price that wrapped below 65536 times two"
+fix = "the half held at FFFFh (the price shown 131070)"
 provenance = "agent"
 
 [[quirk]]

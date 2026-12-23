@@ -1527,7 +1527,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   text). A name begun by a letter is compared with the province's 32 cities', towns' and villages' names (DS:1445,
   19h apart: `+27A9E`, `+09C2C`, letters' case aside, to the name's zero): the first the same is DS:A8AE. Else (none,
   or not found) the 32 names are copied one after another over DS:9C62 (`+27A8B`, `+09CA0`) and listed (`+17070`
-  kind 8: DS:5006's spec, which cancels by Esc, popup8.img (DS:4F9A), the rows in DS:102C's font and EEh, past them
+  kind 8: DS:5006's spec, which cancels by Esc or the right button once both are let go, `+31F05`'s wait on
+  update_mouse, popup8.img (DS:4F9A), the rows in DS:102C's font and EEh, past them
   F0h); a row chosen is DS:A8AE, none (FFFFh, `+172C9` making its low byte 1Fh: still negative) and the Search ends
   there. A place found is picked as a click picks it (`+27334`: the town the player is in refused by "You are
   already in %s." (3276:500C, DS:0A22) in a message box, and DS:6C28 0), and picked, DS:6C28 1 and its message
@@ -1590,7 +1591,7 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
 ## The haggle (2026-11-28; roadmap phase 5, `src/haggle.rs`; sessions `haggle`, `haggle2`, `haggle3`, `haggle4`, `potionhaggle`, `roomhaggle`, `sellhaggle` match whole)
 
 - `+19960` (DH the kind: 1 the store buying, 2 the guild, 3 the tavern's room, 4 the store selling; 5 and 6 others,
-  not ported) sets its terms as it begins: the price (past 65000 halved, not ported), the margins (BX and CL, kept in
+  not ported) sets its terms as it begins: the price (past 65000 halved, `+1998E`, DS:65A5 1: see below), the margins (BX and CL, kept in
   DS:13CA and DS:13CB at `+19999`: the caller's, which read them there as the service's set-up drew them, `+16438`;
   the guild's potions 44h each, quirk `guild_potion_margins_fixed`, so a magic item haggled after them in the same
   visit, `+1CCCA`, takes 44h too; the artifact's contact 1Eh and 28h; mapped as `haggle_margins` since 2026-12-08),
@@ -1618,6 +1619,15 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   DS:13D3 0), `negotbut.img` again. The texts: the kind's file, situation × 15 + 3 × the margin's band + a draw of 3
   (`store::offer_text`), `%mm` his price now (DS:65A3, kept in DS:65B8).
 - A price taken opens the deal (+19F1E: the bar back, `yesno.img`, situation 1) at it; the caller's deal pays it.
+- A price past 65000 (FDE8h, `+1998E`; 2026-12-23, sessions `sellhalved`, `sellwrapped`): the haggle runs at its half
+  (`shr eax,1`), DS:65A5 1; the keeper's offer and `%mm` shown doubled (`+19A75`, `+19E8F`: DS:65B8 the shown value), a
+  counter offer typed halved before its low word is kept. The half past FFFFh is kept as its low word (quirk
+  `haggle_price_past_word`: 200001's half 100000 is 86A0h, shown 68928; fixed, held at FFFFh, shown 131070). A price
+  taken returns in EAX to the caller, which pays or takes it: at `+19D11` (the first YES, an offer at or past his
+  price, YES to his counter) DS:65B8, the shown value; at `+19C22` (an ask at or below his price, his counter taken at
+  once, the chance) the halved one, so the deal shows the price and the store, the guild or the tavern takes or pays
+  half (quirk `haggle_halved_price_paid_half`; fixed, doubled as shown). The odd unit the half loses is the design's
+  rounding. The artifact's contact's price (30 × the artifact + 500) never reaches it.
 
 ## Theft and the crime (2026-11-27; roadmap phase 5, `src/theft.rs`, `src/tavern.rs`; sessions `steal`, `stealok`, `stealaway`, `sneak`, `sneakin` match whole)
 

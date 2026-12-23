@@ -2,7 +2,9 @@
 //! keeper's offer asks the player's (DS:65CA in the bar, the editor: 6 characters at DS:6599). The keeper takes it,
 //! counters it (the template of situation 4 and its row: YES takes his price, NO asks again, CANCEL leaves), is
 //! insulted (situation 2, a click, asked again) or gives up (situation 3, a click, none) as `+19A95` on works it out
-//! from the haggle's terms set as it began (`Haggle::new`). A price taken opens the deal (`+19F1E`) at it.
+//! from the haggle's terms set as it began (`Haggle::new`). A price taken opens the deal (`+19F1E`) at it. A price past
+//! 65000 is haggled at half (DS:65A5 1): the offers typed halved, the texts' `%mm` doubled, the deal's price doubled but
+//! where the keeper takes one weighed (`+19C22`, quirk `haggle_halved_price_paid_half`).
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
@@ -39,6 +41,9 @@ pub struct Haggle {
     pub margin: u8,
     pub mood: u8,
     pub editor: Option<crate::editor::Running>,
+    /// DS:65A5: the price was past 65000 and the haggle runs at half of it (`+1998E`).
+    #[serde(default)]
+    pub halved: bool,
 }
 
 /// Where a counter offer leaves the haggle.
@@ -47,8 +52,8 @@ pub enum Step {
     Typing,
     /// The keeper's counter's row (the caller's row wait).
     Row,
-    /// A price taken: the deal at it.
-    Taken(u16),
+    /// A price taken: the deal's text at `shown` (its `%mm`), the caller's deal paying `paid`.
+    Taken { shown: u32, paid: u32 },
     /// None: back to the service's menu.
     Left,
     /// The artifact's contact's (kinds 5 and 6, whose texts run in pages): insulted (`+19F0F`), then asked again.
@@ -65,15 +70,12 @@ fn contact(h: &Haggle) -> bool {
 }
 
 impl Haggle {
-    /// `+19960` to `+19A18`: the price (past 65000 halved: not ported), the margins, the patience (8 less the margin
-    /// over 52), the least the keeper takes (the price less its share, a 256th of the price times ((100h less the
-    /// margin) / 2 + 19h + the mood / 2) / 2, a word; selling, or a share past 7FFFh, more by it), how he meets an
-    /// offer ((the second margin less 80h) / 2).
+    /// `+19960` to `+19A18`: the price (its low word; past 65000 halved, DS:65A5 1, `+1998E`), the margins, the
+    /// patience (8 less the margin over 52), the least the keeper takes (the price less its share, a 256th of the
+    /// price times ((100h less the margin) / 2 + 19h + the mood / 2) / 2, a word; selling, or a share past 7FFFh,
+    /// more by it), how he meets an offer ((the second margin less 80h) / 2).
     pub fn new(kind: u8, price: u32, margins: [u8; 2], mood: u8) -> Haggle {
-        if price > 0xFDE8 {
-            unported("a price over 65000 halved in the haggle (ACD.EXE+1998E)");
-        }
-        let price = price as u16;
+        let (price, halved) = word(price);
         let patience = 8u8.wrapping_sub(margins[0] / 0x34);
         let mut share = (0x100 - u16::from(margins[0])) >> 1;
         share = share.wrapping_add(0x19).wrapping_add(u16::from(mood) >> 1) >> 1;
@@ -87,9 +89,54 @@ impl Haggle {
             insist: (i16::from(margins[1]) - 0x80) >> 1,
             margin: margins[0],
             mood,
+            halved,
             ..Haggle::default()
         }
     }
+
+    /// A price of the haggle's as its texts show it (`%mm`, `+19E89`, kept in DS:65B8): halved, doubled.
+    pub fn shown(&self, price: u16) -> u32 {
+        if self.halved { u32::from(price) << 1 } else { u32::from(price) }
+    }
+
+    /// `+19C81`, `+19C86`: the price `p` taken (DS:65A3) and the deal at it (`+19F1E`), which returns what its text's
+    /// `%mm` showed (DS:65B8).
+    fn taken(&mut self, p: u16) -> Step {
+        self.price = p;
+        let shown = self.shown(p);
+        Step::Taken { shown, paid: shown }
+    }
+
+    /// `+19C22`: the price `p` weighed and taken (DS:65A3, DS:1391, DS:65B8) and the deal at it (`+19F1E`, its `%mm`
+    /// doubled when halved), which returns it as weighed: a halved haggle's deal paid at half what it shows (quirk
+    /// `haggle_halved_price_paid_half`; fixed, as shown).
+    fn weighed(&mut self, p: u16) -> Step {
+        self.price = p;
+        let shown = self.shown(p);
+        let paid = if self.halved && rrc_runtime::keeps("haggle_halved_price_paid_half") { u32::from(p) } else { shown };
+        Step::Taken { shown, paid }
+    }
+}
+
+/// `+19986` to `+19996`: a haggle's price as its word (DS:65A3) and whether it is halved (DS:65A5): past 65000 its
+/// half (`+1998E`, `shr eax,1`), past 131071 that half's low word (quirk `haggle_price_past_word`; fixed, held at
+/// FFFFh).
+fn word(price: u32) -> (u16, bool) {
+    if price <= 0xFDE8 {
+        return (price as u16, false);
+    }
+    let half = price >> 1;
+    if half > 0xFFFF && !rrc_runtime::keeps("haggle_price_past_word") {
+        return (0xFFFF, true);
+    }
+    (half as u16, true)
+}
+
+/// What a haggle begun at `price` shows of it first (`+19EC1`'s `%mm`) and its first YES takes (`+19C89`, the deal's
+/// `%mm`): its word, doubled when halved (the odd unit of a price past 65000 gone, as the halving's design has it).
+pub fn opening(price: u32) -> u32 {
+    let (word, halved) = word(price);
+    if halved { u32::from(word) << 1 } else { u32::from(word) }
 }
 
 impl Arena {
@@ -142,6 +189,8 @@ impl Arena {
             return self.counter_asked(tick, h, true);
         }
         let number = text.iter().fold(0u32, |n, &d| n.wrapping_mul(10).wrapping_add(u32::from(d - b'0')));
+        // +19A75: halved, the number too (`shr eax,1`).
+        let number = if h.halved { number >> 1 } else { number };
         let offer = if rrc_runtime::keeps("haggle_offer_low_word") { number as u16 } else { number.min(0xFFFF) as u16 };
         h.offer = offer;
         if h.round <= 1 {
@@ -149,8 +198,7 @@ impl Arena {
         }
         if h.kind == SELLING {
             if offer <= h.price {
-                h.price = offer;
-                return Step::Taken(offer);
+                return h.weighed(offer);
             }
             if offer > h.first || offer > h.least {
                 return self.counter_refused(tick, h, file, names);
@@ -160,8 +208,7 @@ impl Arena {
         }
         h.offered = offer;
         if offer >= h.price {
-            h.price = offer;
-            return Step::Taken(offer);
+            return h.taken(offer);
         }
         if offer < h.least {
             return self.counter_refused(tick, h, file, names);
@@ -180,8 +227,7 @@ impl Arena {
             return self.keeper_counters(tick, h, file, names);
         }
         if chance >= 0x100 || self.random.below(0x100) <= chance {
-            h.price = h.offered;
-            return Step::Taken(h.offered);
+            return h.weighed(h.offered);
         }
         self.keeper_counters(tick, h, file, names)
     }
@@ -214,16 +260,14 @@ impl Arena {
         let price = if h.kind == SELLING {
             let less = mean.wrapping_sub(1);
             if less > h.offer {
-                h.price = less;
-                return Step::Taken(less);
+                return h.weighed(less);
             }
             let p = if less == h.offer { less } else { mean };
             p.min(h.first)
         } else {
             let weighed = if mean > h.least { mean } else { product.wrapping_add(mean) };
             if weighed <= h.offer {
-                h.price = mean;
-                return Step::Taken(mean);
+                return h.weighed(mean);
             }
             mean.max(h.first)
         };
@@ -255,7 +299,7 @@ impl Arena {
             self.row_picture(YESNO);
         }
         let draw = self.random.range(0, 3);
-        let text = crate::store::offer_text(file, 4, h.margin, draw, names, u32::from(h.price));
+        let text = crate::store::offer_text(file, 4, h.margin, draw, names, h.shown(h.price));
         self.bar_lines(tick, &text);
         self.row_opened(tick);
         Step::Row
@@ -267,7 +311,10 @@ impl Arena {
         self.bar_back_let_go(tick);
         let button = if h.price == 1 && button == 1 { 2 } else { button };
         match button {
-            0 => Step::Taken(h.price),
+            0 => {
+                let price = h.price;
+                h.taken(price)
+            }
             2 => Step::Left,
             _ => self.counter_asked(tick, h, false),
         }
@@ -277,7 +324,7 @@ impl Arena {
     /// DS:13D3 0), `negotbut.img` again (`+164CE`).
     fn haggle_message(&mut self, tick: &Tick, h: &Haggle, situation: u8, file: &str, names: (&[u8], &[u8])) {
         let draw = self.random.range(0, 3);
-        let text = crate::store::offer_text(file, situation, h.margin, draw, names, u32::from(h.price));
+        let text = crate::store::offer_text(file, situation, h.margin, draw, names, h.shown(h.price));
         self.bar_lines(tick, &text);
         self.bar_clicked(tick);
         self.row_picture(NEGOTIATE);

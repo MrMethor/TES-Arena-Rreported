@@ -1,0 +1,13 @@
+description = "the shortsword worth 200001 by the scenario, sold in the village's equipment store: the haggle at half, whose half (100000) is kept as its low word (+19996: 34464, shown 68928; quirk haggle_price_past_word), an ask of 60000 (30000) taken as weighed (+19C22, quirk haggle_halved_price_paid_half)"
+inputs = "sellwrapped.inputs"
+seconds = 680.0
+
+[from]
+session = "store"
+tick = 16
+
+[[edit]]
+tick = 1
+at = "player_record.items[0].price"
+note = "a scenario: the shortsword worth 200001, its half past a word"
+value = 200001
