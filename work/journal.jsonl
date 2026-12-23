@@ -19777,3 +19777,6 @@
 {"t":1798063330,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
 {"t":1798063372,"cmd":"compare","args":["kaelgate","--transplant","1"],"ok":true,"session":"kaelgate","end":"match"}
 {"t":1798063393,"cmd":"compare","args":["kaelkey","--transplant","1"],"ok":true,"session":"kaelkey","end":"match"}
+{"t":1798063451,"cmd":"show","args":["ACD.EXE+09AF8"],"ok":true}
+{"t":1798063451,"cmd":"show","args":["ACD.EXE+09AFC"],"ok":true}
+{"t":1798066405,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at c9a82ba started 1798063450"}
