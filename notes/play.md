@@ -50,6 +50,36 @@ of play becomes a part (`sessions/NAME/1`, ...), recorded and compared in lockst
 `.rrc/play/NAME/census.json`. Recording runs at about the speed of play. Commit the play (`sessions/NAME.session`,
 `NAME.toml`, `NAME/`): it is a session to compare against from then on.
 
+## The agent's own play
+
+The agent plays the original itself, as a person would, in a `clockwork serve` it steps a few seconds at a time
+(`tools/agentplay/play.py`: look, act, run on; snapshots to try a move again). The input lines that worked are logged
+with their times from power-on, so a stretch of the play is a session: from power-on (`kaelcreate`), or cut from a
+session's last tick with the lines after it (`kaelkey`, `kaelgate`, `kaeltemple`). The first play (2026-12-23, a
+Redguard Battlemage from power-on through the start dungeon to a temple in Thorstad Place) found a difference of
+the port's in its first minutes (a caster's first spells missing from the record's copy) and one in the automap
+opened by its button (the bar's pointer drawn again after it). Its four sessions are proved the play's own run:
+`play.py prove kaeltemple` found the trace's last cycle and state hash the live machine's. What it took:
+
+- Read the state, not the pictures: the position and angle, the health (`player_record` + 59h), the creatures
+  (`actors`: state C5 with frame 2 held is a corpse; a rat close in front is hidden under the fists), the map
+  (`levelmap.py`: a cell blocks as `collision.rs`'s `cell_shape` says, so `9xxx` without 100h is a hedge and `8xxx`
+  a flat by its record; the floor at `floor_limit` or more is water), the doors by `special_walls` ([0] stores,
+  [1] taverns, [2] the guild, [3] temples, [11] the palace). A route is a breadth-first search over those cells.
+- Turning: a key turns 17 or 18 a pass; an exact angle takes the left button 6 game pixels into a side zone (1 a
+  pass, 10 pixels 2), released there and moved to the middle a pass later: a release in the middle zone is a click
+  in the view (a citizen was talked to so).
+- Walking along an axis at an exact angle, forward held down (`{keydown up}`) and ended in short taps: at full speed
+  a walk stops about 45 past where the key is let go, and a gap one cell wide (a hedge's, an open gate) needs the
+  cell's middle: 29 off it, the corner of the next wall stops the walk at the gap's edge.
+- Water: over a water cell the player falls in once `fall_held` runs out; out of it only facing within 16 of an axis
+  toward the dry cell, forward held unbroken (a let go drops back in) until the height is 60 and on into the dry cell.
+- Doors: a service's door is clicked, faced square from its cell's middle, the cursor resting there first (walking
+  into it opens nothing).
+- Boxes: `message_wait` empties the key queue as it starts, so an answer comes 2 s after the box shows; a citizen's
+  rumor goes back to the menu (Exit). The input a step gives is sent apart from its run, at least 1 ms ahead: a line
+  at the machine's time is refused, and a refused line must not leave the run going on without it.
+
 ## Sound
 
 - The digitized sounds are the port's (`src/sound.rs`, Rrecreate D121): `play_sound` (+23BCA) by the level's INF

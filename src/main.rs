@@ -324,6 +324,9 @@ struct Arena {
     /// movement): its command keys draw the weapon after the screen read back. The scene's.
     #[serde(default)]
     exit_closed: bool,
+    /// The screen that closed in it was a bar button's (`Rest::from_bar`): no zones' pointer after it. The scene's.
+    #[serde(default)]
+    exit_from_bar: bool,
     /// The screen open over the world, whose wait for a click the original is in at a `click` tick; the
     /// port's own, unmapped (the original keeps it on its stack).
     #[serde(default)]
@@ -758,6 +761,10 @@ struct Rest {
     /// The screen was the world map an exit wall opened (`+04563`): the pass goes on after the exit.
     #[serde(default)]
     after_exit: bool,
+    /// The screen was a bar button's (`click_bar`, the mouse zones' last act): the pass goes on as after the exit, but
+    /// the zones' pointer came before the screen, and nothing draws it again in the pass.
+    #[serde(default)]
+    from_bar: bool,
     /// Where `input_frame` stopped for it.
     #[serde(default)]
     paused: Option<movement::Paused>,
@@ -2216,7 +2223,7 @@ impl Arena {
         // The weapon's picture is the pass's own (`+03B8E` in the command keys): one that stops before them (a quest
         // dungeon's way out in move_player, `+04563`) draws none.
         (self.weapon.drawn, self.weapon.hand_drawn) = (None, None);
-        self.exit_closed = false;
+        (self.exit_closed, self.exit_from_bar) = (false, false);
         // A pass's sounds from here: those started before it in the tick (a house's lock opened before its level is
         // entered) are still sounded.
         self.sounds_pass_from = self.sounds.len();
@@ -2442,7 +2449,13 @@ impl Arena {
             }
             if let Some(modal) = self.hotkey_screen(key, tick) {
                 self.modal = modal;
-                self.rest = Some(Rest { map: drawn_map, floor: drawn_floor, after_exit: true, ..Rest::default() });
+                self.rest = Some(Rest {
+                    map: drawn_map,
+                    floor: drawn_floor,
+                    after_exit: true,
+                    from_bar: true,
+                    ..Rest::default()
+                });
                 return;
             }
         }
@@ -2859,6 +2872,7 @@ impl Arena {
                 after_pick: false,
                 after_level_up: false,
                 after_exit: false,
+                from_bar: false,
                 paused: None,
                 leaves: None,
                 after_message: false,
@@ -2878,7 +2892,11 @@ impl Arena {
                 Some(Modal::GameMenu)
             }
             commands::Hotkey::Sheet => (!self.open_sheet(tick)).then_some(Modal::Sheet),
-            commands::Hotkey::Automap => (!self.open_automap(tick)).then_some(Modal::Automap),
+            // automap_key (+2587A): the pointer taken off (+0541E) first; after the automap, pointer_drawn & FFFEh.
+            commands::Hotkey::Automap => {
+                self.drawn.push(drawn::Drawn::PointerOff);
+                (!self.open_automap(tick)).then_some(Modal::Automap)
+            }
             commands::Hotkey::Logbook => (!self.open_logbook(tick)).then_some(Modal::Logbook),
             commands::Hotkey::WorldMap => self.world_map_key(tick).then_some(Modal::WorldMap),
             commands::Hotkey::Status => {
@@ -3040,7 +3058,7 @@ impl Arena {
         self.menu_pointer = None;
         self.menu_settings = None;
         self.picked_closed = false;
-        self.exit_closed = false;
+        (self.exit_closed, self.exit_from_bar) = (false, false);
         self.began = self.modal;
         let closed = match self.modal {
             Modal::GameMenu => self.game_menu_click(tick),
@@ -3112,7 +3130,7 @@ impl Arena {
                 self.minute_resumed(tick);
                 self.after_minute_pass(tick, rest.map, rest.floor);
             } else if rest.after_exit {
-                self.exit_closed = true;
+                (self.exit_closed, self.exit_from_bar) = (true, rest.from_bar);
                 // `collide`'s next candidates (+0F4AC): one into the way out again opens the world map again; after
                 // the last, the player where `collide` left it. After a journey none: the way out sets `world_flags`
                 // 80h (+0459D), on which `collide` stops testing them (+0F4A4, +0F4B6, +0F4C8).
@@ -3688,6 +3706,7 @@ impl Arena {
                     after_pick: true,
                     after_level_up: false,
                     after_exit: false,
+                    from_bar: false,
                     paused: None,
                     leaves: None,
                     after_message: false,
@@ -3750,6 +3769,7 @@ impl Arena {
                     after_pick: true,
                     after_level_up: false,
                     after_exit: false,
+                    from_bar: false,
                     paused: None,
                     leaves: None,
                     after_message: false,
@@ -3767,6 +3787,7 @@ impl Arena {
                     after_pick: true,
                     after_level_up: false,
                     after_exit: false,
+                    from_bar: false,
                     paused: None,
                     leaves: None,
                     after_message: false,
@@ -3782,6 +3803,7 @@ impl Arena {
                     after_pick: true,
                     after_level_up: false,
                     after_exit: false,
+                    from_bar: false,
                     paused: None,
                     leaves: None,
                     after_message: false,
@@ -3825,6 +3847,7 @@ impl Arena {
                 after_pick: false,
                 after_level_up: true,
                 after_exit: false,
+                from_bar: false,
                 paused: None,
                 leaves: None,
                 after_message: false,
@@ -4078,6 +4101,8 @@ struct Scene<'a> {
     after_pick: bool,
     /// The pass went on after the world map a quest dungeon's way out opened closed: its weapon after the screen.
     after_exit: bool,
+    /// The screen that closed was a bar button's: the zones' pointer, drawn before it, isn't drawn again.
+    after_bar: bool,
     settings: &'a Settings,
     /// The screen open after the pass (a click tick's pass polls it), and the one it began in.
     modal: Modal,
@@ -4598,6 +4623,7 @@ impl rrc_runtime::present::Shows for Arena {
             menu_shown: self.menu_shown,
             after_pick: self.picked_closed,
             after_exit: self.exit_closed,
+            after_bar: self.exit_from_bar,
             settings: self.menu_settings.as_ref().unwrap_or(&self.settings),
             modal: self.modal,
             began: self.began,
@@ -5458,8 +5484,9 @@ impl Screen {
                 self.screen_pointer
                     .take_off_from(&mut self.buffer, &mut frame.pixels);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                // After the world map a way out opened, `input_frame` went on: its mouse zones' pointer (+28542).
-                if scene.after_exit {
+                // After the world map a way out opened, `input_frame` went on: its mouse zones' pointer (+28542). After a
+                // bar button's screen it doesn't: `click_bar` was the zones' last act (+286C1).
+                if scene.after_exit && !scene.after_bar {
                     self.bar_pointer(scene, frame);
                 }
                 // The world's pass after the command keys (+04C7B): the effect's text into the view.

@@ -299,6 +299,8 @@ impl Arena {
         // The palette faded to black (+05E3E, 12 steps), the screen back (+0A7A0) and copied (+0946A), the palette
         // faded back to the one kept.
         self.drawn.extend([Drawn::FadedOut(12), Drawn::ScreenBack, Drawn::Copied, Drawn::PaletteBack]);
+        // automap_key after the automap (+258A0): pointer_drawn & FFFEh.
+        self.drawn.push(Drawn::PointerForgotten);
     }
 
     /// `+0377D`: the cells' window, its first column and row (DS:A880, A882): the view's place over 80h, less 1Eh

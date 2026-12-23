@@ -1,0 +1,16 @@
+description = """The agent's free play, from kaelgate's end in Thorstad Place: camping refused, a citizen's rumor, through the streets to the Order of the Red Rose, healed at its keeper for 30 gold (notes/play.md, "The agent's own play")."""
+inputs = "kaeltemple.inputs"
+seconds = 1059.827
+
+[from]
+session = "kaelgate"
+tick = 1828
+cycle = 5418828593
+
+[trace]
+hash = "1028d2090e3c67b116cc94502d812ce27fef2a73cc17cb01a0f5bfd675691c99"
+run = "d6a9a4084aa621c76a7fe5d3bbc3e0b51782df5342ad9390c541e10f7158e4e3"
+ticks = 1467
+clockwork = "0.1.0"
+memory = "c72055362c3a14b0a5beb8095432299582e8514ac8614f8866f28fbf6eb25968"
+identity = "467c4786d44fdf5a850850144f1765ff9132c72202e55f73e87c4bbfe7d2f348"

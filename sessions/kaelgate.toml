@@ -1,0 +1,16 @@
+description = """The agent's free play, from kaelkey's end past the cell's gate: the water climbed out of, rats fought with the fists, a level gained (Strength), the Shift Gate out to Thorstad Place (notes/play.md, "The agent's own play")."""
+inputs = "kaelgate.inputs"
+seconds = 677.5
+
+[from]
+session = "kaelkey"
+tick = 839
+cycle = 2604634996
+
+[trace]
+hash = "afe789ec71e2f2bd62a3acf02dd0179d31dd3cebd84124678cd3e146ffcf0669"
+run = "b4f29e8e1bd0bf1ec821ab826f1cd1a3d72a552d2b556613676f67ad5855f41a"
+ticks = 1828
+clockwork = "0.1.0"
+memory = "076a58605ba39f9e9d8e59c05ae9e91f0254224adc91b7c3effa30116cef3d97"
+identity = "972abfbae163c08aa23e91e9940275833595f71ce1fcb40aae20b508a70a69e9"

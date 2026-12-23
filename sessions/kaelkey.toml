@@ -1,0 +1,16 @@
+description = """The agent's free play, from kaelcreate's end in the start dungeon's cell: Fire Dart cast, the ruby key taken and the gate opened by it, out west (notes/play.md, "The agent's own play")."""
+inputs = "kaelkey.inputs"
+seconds = 325.9
+
+[from]
+session = "kaelcreate"
+tick = 113
+cycle = 1165860125
+
+[trace]
+hash = "e50ab944182d3aa63836e1ae6bd559bda9d3836459d47cf5349ccd73fe5c9188"
+run = "f8dd9430b189317d731fbc282f22d71fada3fb8dd3e6e1509b0827e1993e9fd5"
+ticks = 839
+clockwork = "0.1.0"
+memory = "1f9b6ea7b9770785c01c230ac4c715348f842d64a2d1407a6c09947e0066bafb"
+identity = "7de499dc989ff893d2b4390a0ed44a41c4a77a172f5b40b3f6e34b768d92c2a8"

@@ -27,7 +27,9 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
   whose screen the world's pass opens as `input_frame` returns (`Arena::hotkey_screen`, 2026-12-10), with
   `moved_position` the copy move_player works on; the rest of move_player and the command keys go on as it closes
   (`Rest::after_exit`, as after the world map a way out opened). One clicked as `input_frame` goes on after such a
-  screen is still opened at the command keys (noted).
+  screen is still opened at the command keys (noted). The zones drew their pointer at the mouse before `click_bar`
+  (+286AF, the zones' last act, +286C1), so nothing draws it again in the pass (`Rest::from_bar`, 2026-12-23);
+  after a way out's world map `input_frame` goes on to its zones, which do.
 - **A release across a screen** (quirk `screen_release_clicks`, `mouse_buttons` +28FE5): the release is the buttons
   against `buttons_before`, the last world pass's, which no screen refreshes, though their loops read the buttons
   into `move_buttons`. A button held as a screen opened (walking by the mouse, F1 pressed) and let go in it is a
@@ -306,7 +308,8 @@ but not ported yet, and the tools' traps. IDs are `ACD.EXE+...`; `DS:XXXX` is `A
 
 ## The automap (ported and drawn: `src/automap.rs`; sessions `automap`, `wildmap`, `mapnote` match in every field, frame, sound and file)
 
-`automap_key` (+2587A, M) calls `automap` (+02CFE): DS:A866/A865 from `exit_walls`, DS:A888 & FDh, the level
+`automap_key` (+2587A, M) takes the pointer off (+0541E), calls `automap` (+02CFE) and then clears `pointer_drawn` bit 0
+(the map's button clicked: no pointer on the bar until the zones' next pass; session `kaelkey`). `automap`: DS:A866/A865 from `exit_walls`, DS:A888 & FDh, the level
 noted (`automap_level` DS:A889), the screen saved (+0A69E), the view (`automap_view` DS:126C/126E: x and y as
 moved_position's; also the save code's scratch for two file handles, +2653F, so it isn't mapped), then
 `automap_clamp` (+03796), +0377D, its pictures read, +02F10 draws; then its loop (`automap_wait`, +02DB5): the

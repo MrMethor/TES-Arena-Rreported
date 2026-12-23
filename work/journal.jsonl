@@ -19617,3 +19617,25 @@
 {"t":1798052801,"cmd":"record","args":["kaeltemple"],"ok":true}
 {"t":1798052806,"cmd":"compare","args":["kaelkey"],"ok":false}
 {"t":1798052834,"cmd":"compare","args":["kaelkey","--transplant","1"],"ok":false,"session":"kaelkey","end":"tick 157: the screen","sourced":3}
+{"t":1798053143,"cmd":"suspects","args":["kaelkey"],"ok":true}
+{"t":1798053481,"cmd":"suspects","args":["kaelgate"],"ok":true}
+{"t":1798053623,"cmd":"show","args":["ACD.EXE+2587A","--listing"],"ok":true,"sourced":3}
+{"t":1798053934,"cmd":"suspects","args":["kaeltemple"],"ok":true}
+{"t":1798054297,"cmd":"compare","args":["kaelkey","--transplant","1"],"ok":false,"session":"kaelkey","end":"tick 157: the screen","sourced":3}
+{"t":1798054326,"cmd":"show","args":["ACD.EXE+28542","--listing"],"ok":true}
+{"t":1798054328,"cmd":"show","args":["ACD.EXE+28542","--listing"],"ok":true}
+{"t":1798054360,"cmd":"show","args":["ACD.EXE+28542","--listing"],"ok":true}
+{"t":1798054407,"cmd":"show","args":["ACD.EXE+254DA","--listing"],"ok":true}
+{"t":1798054409,"cmd":"show","args":["ACD.EXE+25AEE","--listing"],"ok":true}
+{"t":1798054409,"cmd":"show","args":["ACD.EXE+254DE","--listing"],"ok":true,"sourced":1}
+{"t":1798054473,"cmd":"show","args":["ACD.EXE+24D69","--listing"],"ok":true}
+{"t":1798054485,"cmd":"compare","args":["sheet","--transplant","1"],"ok":true,"session":"sheet","end":"match"}
+{"t":1798054551,"cmd":"compare","args":["sheetdrop","--transplant","1"],"ok":true,"session":"sheetdrop","end":"match"}
+{"t":1798054695,"cmd":"compare","args":["kaelkey","--transplant","1"],"ok":true,"session":"kaelkey","end":"match"}
+{"t":1798054703,"cmd":"compare","args":["automap","--transplant","1"],"ok":true,"session":"automap","end":"match"}
+{"t":1798054710,"cmd":"compare","args":["mapnote","--transplant","1"],"ok":true,"session":"mapnote","end":"match"}
+{"t":1798054714,"cmd":"compare","args":["wildmap","--transplant","1"],"ok":true,"session":"wildmap","end":"match"}
+{"t":1798054729,"cmd":"compare","args":["mapsearch","--transplant","1"],"ok":true,"session":"mapsearch","end":"match"}
+{"t":1798054777,"cmd":"compare","args":["kaelgate","--transplant","1"],"ok":true,"session":"kaelgate","end":"match"}
+{"t":1798054809,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":false,"session":"kaeltemple","end":"tick 818: the screen"}
+{"t":1798054932,"cmd":"watch","args":["kaeltemple","MEM+A3A37","--tick","818","--cycles","--chain","8","--lines","20"],"ok":true}

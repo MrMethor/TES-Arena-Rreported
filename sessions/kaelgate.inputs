@@ -1,0 +1,376 @@
+# The agent's free play, from kaelkey's last tick (past the cell's gate): west along row 23, into the water at
+# (16, 22) and out of it by a climb (faced square, forward held unbroken); south down column 17, rats fought with
+# the fists (the right button dragged down); west along row 31 through the water at (19-20, 31); south down
+# column 28, west along row 39, south down column 46: more rats; a level gained, its box, the sheet's three bonus
+# points to Strength and Done; camping refused (enemies nearby); the last rat at (46, 46); into the Shift Gate
+# and out to Thorstad Place. Fine turns by the mouse in the side zones (released there, moved to the middle after).
+325955:{hold up 600}
+326955:{hold up 600}
+327955:{hold up 600}
+328955:{hold up 600}
+329955:{hold left 200}
+330555:{hold right 200}
+331155:{hold right 200}
+331755:{hold up 600}
+332755:{hold up 600}
+333755:{hold up 600}
+334755:{hold up 600}
+335755:{hold up 600}
+336755:{hold up 600}
+337755:{hold up 600}
+338755:{hold up 600}
+339755:{hold up 600}
+340755:{hold left 200}
+341355:{hold right 200}
+341955:{hold up 600}
+342955:{hold up 600}
+343955:{hold up 600}
+344955:{hold up 600}
+345955:{hold left 200}
+346555:{hold right 200}
+347155:{hold up 600}
+348155:{hold up 600}
+349155:{hold left 200}
+349755:{hold right 200}
+350355:{hold up 600}
+351355:{hold up 2000}
+353755:{hold left 200}
+354355:{hold right 200}
+354955:{hold left 200}
+355555:{hold left 200}
+356155:{hold right 200}
+356755:{hold left 200}
+357355:{hold right 200}
+357955:{hold up 2000}
+360355:{hold left 200}
+360955:{hold right 200}
+361555:{hold up 2000}
+363955:{hold up 2000}
+366355:{hold up 2000}
+368755:{hold up 2000}
+371155:{hold up 2000}
+373555:{hold up 2000}
+375955:{hold up 2000}
+378355:{hold left 200}
+378955:{hold up 2000}
+381355:{hold up 2000}
+383755:{hold up 1924}
+386079:{hold left 200}
+386679:{hold up 1500}
+388579:{hold up 1239}
+390218:{hold left 200}
+390818:{hold up 993}
+392211:{hold up 916}
+393527:{hold up 895}
+394822:{hold up 895}
+396117:{hold up 895}
+397412:{hold up 895}
+398707:{hold up 895}
+400003:{hold up 895}
+401298:{hold up 895}
+402593:{hold up 895}
+403888:{hold up 895}
+405183:{hold up 895}
+406478:{hold up 895}
+407773:{hold up 895}
+409068:{hold up 895}
+410363:{hold up 895}
+411658:{hold up 895}
+412953:{hold up 895}
+414248:{hold up 895}
+415543:{hold up 895}
+416838:{hold up 895}
+418133:{hold up 895}
+419428:{hold up 895}
+420723:{hold up 895}
+422018:{hold up 895}
+423313:{hold up 890}
+424603:{hold up 3000}
+428203:{hold left 414}
+429017:{hold left 252}
+429669:{hold left 200}
+430269:{hold left 200}
+430869:{hold up 3000}
+436469:{hold up 3000}
+441069:{hold up 1500}
+441669:{hold up 500}
+442169:{hold up 500}
+442669:{hold up 500}
+443169:{hold up 500}
+443669:{hold up 500}
+444169:{hold up 500}
+446169:{hold up 4000}
+450669:{hold up 1000}
+451969:{hold right 684}
+453053:{hold right 252}
+453705:{hold right 200}
+454305:{mouse 490 80 1}
+454505:{mouse 490 80 0}{mouse 320 80 0}
+454805:{mouse 490 80 1}
+455005:{mouse 490 80 0}{mouse 320 80 0}
+455305:{mouse 490 80 1}
+455505:{mouse 490 80 0}{mouse 320 80 0}
+455805:{mouse 490 80 1}
+456005:{mouse 490 80 0}{mouse 320 80 0}
+456305:{mouse 490 80 1}
+456505:{mouse 490 80 0}{mouse 320 80 0}
+456805:{mouse 490 80 1}
+457005:{mouse 490 80 0}{mouse 320 80 0}
+457305:{mouse 482 80 1}
+457505:{mouse 482 80 0}{mouse 320 80 0}
+457805:{mouse 482 80 1}
+458005:{mouse 482 80 0}{mouse 320 80 0}
+458255:{keydown up}
+459805:{keyup up}
+460205:{hold left 700}
+461305:{hold left 264}
+461969:{mouse 152 80 1}
+462169:{mouse 152 80 0}{mouse 320 80 0}
+462469:{mouse 152 80 1}
+462669:{mouse 152 80 0}{mouse 320 80 0}
+462969:{mouse 152 80 1}
+463169:{mouse 152 80 0}{mouse 320 80 0}
+463469:{mouse 152 80 1}
+463669:{mouse 152 80 0}{mouse 320 80 0}
+463969:{mouse 152 80 1}
+464169:{mouse 152 80 0}{mouse 320 80 0}
+464469:{mouse 152 80 1}
+464669:{mouse 152 80 0}{mouse 320 80 0}
+464969:{mouse 160 80 1}
+465169:{mouse 160 80 0}{mouse 320 80 0}
+465469:{mouse 160 80 1}
+465669:{mouse 160 80 0}{mouse 320 80 0}
+465919:{keydown up}
+471969:{keyup up}
+472269:{move 206 160}
+472769:{click 206 160}
+473769:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+475069:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+476369:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+479719:{keydown up}
+483069:{keyup up}
+483469:{hold left 700}
+484569:{hold left 700}
+485669:{hold left 576}
+486645:{hold left 234}
+487279:{mouse 152 80 1}
+487479:{mouse 152 80 0}{mouse 320 80 0}
+487779:{mouse 152 80 1}
+487979:{mouse 152 80 0}{mouse 320 80 0}
+488279:{mouse 152 80 1}
+488479:{mouse 152 80 0}{mouse 320 80 0}
+488779:{mouse 152 80 1}
+488979:{mouse 152 80 0}{mouse 320 80 0}
+489279:{mouse 160 80 1}
+489479:{mouse 160 80 0}{mouse 320 80 0}
+489779:{mouse 160 80 1}
+489979:{mouse 160 80 0}{mouse 320 80 0}
+490279:{mouse 160 80 1}
+490479:{mouse 160 80 0}{mouse 320 80 0}
+490779:{mouse 160 80 1}
+490979:{mouse 160 80 0}{mouse 320 80 0}
+491179:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+492479:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+493779:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+495079:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+496379:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+497679:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+499029:{keydown up}
+499979:{keyup up}
+500379:{hold left 700}
+501479:{hold left 378}
+502257:{hold left 200}
+502857:{hold left 200}
+503457:{mouse 152 80 1}
+503657:{mouse 152 80 0}{mouse 320 80 0}
+503957:{mouse 152 80 1}
+504157:{mouse 152 80 0}{mouse 320 80 0}
+504457:{mouse 152 80 1}
+504657:{mouse 152 80 0}{mouse 320 80 0}
+504957:{mouse 152 80 1}
+505157:{mouse 152 80 0}{mouse 320 80 0}
+505457:{mouse 152 80 1}
+505657:{mouse 152 80 0}{mouse 320 80 0}
+505957:{mouse 152 80 1}
+506157:{mouse 152 80 0}{mouse 320 80 0}
+506457:{mouse 152 80 1}
+506657:{mouse 152 80 0}{mouse 320 80 0}
+506957:{mouse 160 80 1}
+507157:{mouse 160 80 0}{mouse 320 80 0}
+507457:{mouse 160 80 1}
+507657:{mouse 160 80 0}{mouse 320 80 0}
+507907:{keydown up}
+523558:{keyup up}
+523958:{hold left 700}
+525058:{hold left 378}
+525836:{hold left 200}
+526436:{mouse 152 80 1}
+526636:{mouse 152 80 0}{mouse 320 80 0}
+526936:{mouse 152 80 1}
+527136:{mouse 152 80 0}{mouse 320 80 0}
+527436:{mouse 152 80 1}
+527636:{mouse 152 80 0}{mouse 320 80 0}
+527936:{mouse 152 80 1}
+528136:{mouse 152 80 0}{mouse 320 80 0}
+528436:{mouse 152 80 1}
+528636:{mouse 152 80 0}{mouse 320 80 0}
+528936:{mouse 152 80 1}
+529136:{mouse 152 80 0}{mouse 320 80 0}
+529436:{mouse 152 80 1}
+529636:{mouse 152 80 0}{mouse 320 80 0}
+529936:{mouse 160 80 1}
+530136:{mouse 160 80 0}{mouse 320 80 0}
+530436:{mouse 160 80 1}
+530636:{mouse 160 80 0}{mouse 320 80 0}
+530836:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+532136:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+533436:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+534736:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+536036:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+537336:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+538636:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+539936:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+541286:{keydown up}
+549136:{keyup up}
+549536:{hold right 700}
+550636:{hold right 288}
+551324:{hold right 200}
+551924:{hold right 200}
+552524:{mouse 482 80 1}
+552724:{mouse 482 80 0}{mouse 320 80 0}
+553024:{mouse 482 80 1}
+553224:{mouse 482 80 0}{mouse 320 80 0}
+553424:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+554724:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+556024:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+557424:{hold right 700}
+558524:{hold right 288}
+559212:{hold right 200}
+559812:{hold right 200}
+560412:{mouse 482 80 1}
+560612:{mouse 482 80 0}{mouse 320 80 0}
+560912:{mouse 482 80 1}
+561112:{mouse 482 80 0}{mouse 320 80 0}
+561312:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+562612:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+563912:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+565212:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+566512:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+567812:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+569212:{hold left 700}
+570312:{hold left 378}
+571090:{hold left 200}
+571690:{hold left 200}
+572290:{mouse 152 80 1}
+572490:{mouse 152 80 0}{mouse 320 80 0}
+572790:{mouse 152 80 1}
+572990:{mouse 152 80 0}{mouse 320 80 0}
+573290:{mouse 152 80 1}
+573490:{mouse 152 80 0}{mouse 320 80 0}
+573790:{mouse 152 80 1}
+573990:{mouse 152 80 0}{mouse 320 80 0}
+574290:{mouse 152 80 1}
+574490:{mouse 152 80 0}{mouse 320 80 0}
+574790:{mouse 152 80 1}
+574990:{mouse 152 80 0}{mouse 320 80 0}
+575290:{mouse 160 80 1}
+575490:{mouse 160 80 0}{mouse 320 80 0}
+575790:{mouse 160 80 1}
+575990:{mouse 160 80 0}{mouse 320 80 0}
+576240:{keydown up}
+582290:{keyup up}
+582590:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+583890:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+585190:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+586490:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+587890:{hold left 312}
+588602:{hold left 200}
+589202:{mouse 160 80 1}
+589402:{mouse 160 80 0}{mouse 320 80 0}
+589702:{mouse 160 80 1}
+589902:{mouse 160 80 0}{mouse 320 80 0}
+590202:{mouse 160 80 1}
+590402:{mouse 160 80 0}{mouse 320 80 0}
+590602:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+591902:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+593302:{hold right 312}
+594014:{hold right 200}
+594614:{mouse 490 80 1}
+594814:{mouse 490 80 0}{mouse 320 80 0}
+595114:{mouse 490 80 1}
+595314:{mouse 490 80 0}{mouse 320 80 0}
+595614:{mouse 482 80 1}
+595814:{mouse 482 80 0}{mouse 320 80 0}
+596114:{mouse 482 80 1}
+596314:{mouse 482 80 0}{mouse 320 80 0}
+596564:{keydown up}
+606814:{keyup up}
+607214:{hold left 700}
+608314:{hold left 264}
+608978:{mouse 152 80 1}
+609178:{mouse 152 80 0}{mouse 320 80 0}
+609478:{mouse 152 80 1}
+609678:{mouse 152 80 0}{mouse 320 80 0}
+609978:{mouse 152 80 1}
+610178:{mouse 152 80 0}{mouse 320 80 0}
+610478:{mouse 152 80 1}
+610678:{mouse 152 80 0}{mouse 320 80 0}
+610978:{mouse 152 80 1}
+611178:{mouse 152 80 0}{mouse 320 80 0}
+611478:{mouse 152 80 1}
+611678:{mouse 152 80 0}{mouse 320 80 0}
+611978:{mouse 160 80 1}
+612178:{mouse 160 80 0}{mouse 320 80 0}
+612478:{mouse 160 80 1}
+612678:{mouse 160 80 0}{mouse 320 80 0}
+612878:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+614178:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+615478:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+616878:{hold left 700}
+617978:{hold left 306}
+618684:{hold left 200}
+619284:{mouse 160 80 1}
+619484:{mouse 160 80 0}{mouse 320 80 0}
+619784:{mouse 160 80 1}
+619984:{mouse 160 80 0}{mouse 320 80 0}
+620184:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+621484:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+622784:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+624084:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+625384:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+626684:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+628084:{hold right 700}
+629184:{hold right 222}
+629806:{hold right 200}
+630406:{mouse 490 80 1}
+630606:{mouse 490 80 0}{mouse 320 80 0}
+630906:{mouse 490 80 1}
+631106:{mouse 490 80 0}{mouse 320 80 0}
+631406:{mouse 490 80 1}
+631606:{mouse 490 80 0}{mouse 320 80 0}
+631906:{mouse 482 80 1}
+632106:{mouse 482 80 0}{mouse 320 80 0}
+632406:{mouse 482 80 1}
+632606:{mouse 482 80 0}{mouse 320 80 0}
+632906:{mouse 482 80 1}
+633106:{mouse 482 80 0}{mouse 320 80 0}
+633356:{keydown up}
+639406:{keyup up}
+639806:{enter}
+645902:{move 84 51}
+646300:{click 84 51}
+647500:{click 84 51}
+648100:{click 84 51}
+649000:{move 48 185}
+649400:{click 48 185}
+651500:{keydown r}
+651800:{keyup r}
+654001:{keydown u}
+654301:{keyup u}
+660001:{click 320 80}
+661501:{hold up 3000}
+665402:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+666702:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+668002:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+669302:{mouse 320 40 2}{mouse 320 70 2}{mouse 320 110 2}{mouse 320 110 0}
+670701:{hold up 3000}
