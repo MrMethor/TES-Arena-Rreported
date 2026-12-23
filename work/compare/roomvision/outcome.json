@@ -1,0 +1,19 @@
+{
+  "recorded": "2d36b3dd8bbd70c0d744b04687ac89730a42306fb46f096b7d865e234a27f89a",
+  "from": 1,
+  "first": 1,
+  "last": 84,
+  "matched": 84,
+  "ticks": 84,
+  "fed": [],
+  "differs": null,
+  "fields_only": true,
+  "drew": false,
+  "unsounded": [
+    "mixer",
+    "opl",
+    "pcm"
+  ],
+  "port": "8df9fd2615774b8c72438934422da02b4ebd42b1c2dfdcfbb0b630f3a8032dcf",
+  "by": "census"
+}

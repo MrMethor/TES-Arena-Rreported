@@ -1,0 +1,36 @@
+{
+  "start-all": {
+    "recorded": "4c1e2a894d0184a9778a912b8c818795fa6e581bcc555017023dfd9d85bd703f",
+    "from": 0,
+    "first": 1,
+    "last": 30,
+    "matched": 30,
+    "ticks": 30,
+    "fed": [],
+    "differs": null,
+    "fields_only": false,
+    "drew": true,
+    "unsounded": [],
+    "port": "b0d931268728be7d46f32f4e8f320fa5ecbdaf1d269b6d22f86564d6b1898335",
+    "by": "comparison"
+  },
+  "start-fields": {
+    "recorded": "436e5a3d996008749960010f937b78d0d1148965fdf0d92b2450d6910c100530",
+    "from": 0,
+    "first": 1,
+    "last": 30,
+    "matched": 30,
+    "ticks": 30,
+    "fed": [],
+    "differs": null,
+    "fields_only": true,
+    "drew": false,
+    "unsounded": [
+      "mixer",
+      "opl",
+      "pcm"
+    ],
+    "port": "8df9fd2615774b8c72438934422da02b4ebd42b1c2dfdcfbb0b630f3a8032dcf",
+    "by": "census"
+  }
+}

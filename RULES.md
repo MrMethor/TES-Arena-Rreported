@@ -14,3 +14,7 @@
   confirm. Don't play the game to find things; use the whole toolkit.
 - Fidelity first: as identical as possible, quirks and bugs included. Every bug of the original that changes what the game does is registered as it's found (`rrc quirk`, `quirks.toml`; one that changes nothing is said so and left, the person 2026-11-12, Rrecreate D163) and the port branches on `rrc_runtime::keeps` (D18, D74, `docs/porting.md` "Quirks"); a comment or a note alone doesn't count, and nothing departs from the original silently.
 - Clockwork stays deterministic. Keep working through the plan without stopping to ask; report what holds.
+- Test every approach properly before going on with it (the person, 2026-12-23): a method, a tool's use or a
+  change is run end to end on a small case and checked to give what it is for (the same state, the same
+  result, the expected output) before work is built on it; don't go from one step to the next on an untested
+  assumption. Read a command's help before its first use.

@@ -1,0 +1,35 @@
+{
+  "transplant-all": {
+    "recorded": "88001df62e0efb482a69f64d91411c69710c6289d39db44a0bb39b7e32631275",
+    "from": 1,
+    "first": 1,
+    "last": 42,
+    "matched": 42,
+    "ticks": 42,
+    "fed": [],
+    "differs": null,
+    "fields_only": false,
+    "drew": true,
+    "unsounded": [],
+    "port": "eb336d7f84ebcf8f618cb2320ebfea420bddac493a6590223fb615a72f83e951"
+  },
+  "transplant-fields": {
+    "recorded": "eac552953e0501681f6f17223272711731257b9a50dff132dbdebb9f1651f5db",
+    "from": 1,
+    "first": 1,
+    "last": 42,
+    "matched": 42,
+    "ticks": 42,
+    "fed": [],
+    "differs": null,
+    "fields_only": true,
+    "drew": false,
+    "unsounded": [
+      "mixer",
+      "opl",
+      "pcm"
+    ],
+    "port": "8df9fd2615774b8c72438934422da02b4ebd42b1c2dfdcfbb0b630f3a8032dcf",
+    "by": "census"
+  }
+}

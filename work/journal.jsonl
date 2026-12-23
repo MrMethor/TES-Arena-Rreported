@@ -19042,3 +19042,16 @@
 {"t":1798035575,"cmd":"suspects","args":["sellhalved","--lines","3"],"ok":true}
 {"t":1798035607,"cmd":"suspects","args":["sellwrapped","--lines","3"],"ok":true}
 {"t":1798035607,"cmd":"scope","args":["sellhalved","sellwrapped"],"ok":true}
+{"t":1798036040,"cmd":"session","args":["add","playtest","--seconds","55","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/play/inputs.log","--description","a test of the free play's method: title to the class list by Select"],"ok":true}
+{"t":1798036054,"cmd":"record","args":["playtest"],"ok":true}
+{"t":1798036099,"cmd":"compare","args":["playtest"],"ok":true,"session":"playtest","end":"match"}
+{"t":1798036354,"cmd":"session","args":["add","playcut","--from","playtest","--tick","8","--seconds","64","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/play/cut.inputs","--description","a test of cutting the free play: from playtest's tick 8, Battlemage chosen"],"ok":true}
+{"t":1798036357,"cmd":"record","args":["playcut"],"ok":true}
+{"t":1798036384,"cmd":"session","args":["add","playfull","--seconds","64","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/play/inputs.log","--description","a test of cutting the free play: the whole script to 64 s"],"ok":true}
+{"t":1798036396,"cmd":"record","args":["playfull"],"ok":true}
+{"t":1798036643,"cmd":"peek","args":["playfull","--tick","8","dissolve_seed"],"ok":true}
+{"t":1798036643,"cmd":"peek","args":["playfull","--tick","8","text_row"],"ok":true}
+{"t":1798036644,"cmd":"peek","args":["playfull","--tick","8","text_colour"],"ok":true}
+{"t":1798036644,"cmd":"peek","args":["playfull","--tick","8","text_buffer_first"],"ok":true}
+{"t":1798036771,"cmd":"work","ok":true}
+{"t":1798036849,"cmd":"work","ok":true}

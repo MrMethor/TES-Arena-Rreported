@@ -1,0 +1,17 @@
+{
+  "recorded": "c23ebefc3b7c54dab1a74c0da14f9fa91ceb60eca59bea69162ff4adb4cdf473",
+  "from": 1,
+  "first": 1,
+  "last": 21,
+  "matched": 21,
+  "ticks": 21,
+  "fed": [],
+  "differs": null,
+  "fields_only": true,
+  "drew": false,
+  "unsounded": [
+    "opl"
+  ],
+  "port": "8df9fd2615774b8c72438934422da02b4ebd42b1c2dfdcfbb0b630f3a8032dcf",
+  "by": "census"
+}

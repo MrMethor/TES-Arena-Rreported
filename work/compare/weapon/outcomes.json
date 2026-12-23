@@ -1,0 +1,21 @@
+{
+  "transplant-fields": {
+    "recorded": "b37128085bf5360d4bd9d886998dfb548c7e0090846588d7f450d5ff5887f25f",
+    "from": 1,
+    "first": 1,
+    "last": 98,
+    "matched": 98,
+    "ticks": 98,
+    "fed": [],
+    "differs": null,
+    "fields_only": true,
+    "drew": false,
+    "unsounded": [
+      "mixer",
+      "opl",
+      "pcm"
+    ],
+    "port": "8df9fd2615774b8c72438934422da02b4ebd42b1c2dfdcfbb0b630f3a8032dcf",
+    "by": "census"
+  }
+}
