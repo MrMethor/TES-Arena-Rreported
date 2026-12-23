@@ -735,7 +735,8 @@ found with `rrc watch` of the screen and the buffer at (319, 0..62), (223, 78), 
   box, without the weapon and the compass. The port marks the compass's place in the pass's records
   (`Drawn::Compass`, where the pass's rest begins), and a message box taken off in the pass is drawn by it: before
   the weapon when it comes before the mark, after the compass otherwise (the holiday's, `+04A23`). The holiday's
-  box is centred on the view too.
+  box is centred on the view too. A box a hotkey showed (`+25520`, after the weapon `+0493A`: R's refusal, W's) is
+  marked by `Drawn::Hotkeys` and drawn over the weapon, as the weapon's blow's after `Drawn::Weapon`.
 - Not looked at yet: `+1730C` in a building (`location_kind` 4) ends by mapping a context (`+05C86`) and filling
   DS:902E's 16 KB with 15h; what reads it after.
 

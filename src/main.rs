@@ -2471,7 +2471,9 @@ impl Arena {
     ) -> Walker<'a> {
         let horizon = projection(&self.level).horizon as u16;
         let table_rows = self.level.table_rows(self.steps.bob);
+        let clip = self.clip_now();
         Walker {
+            boxes: Boxes { drawn: &mut self.drawn, waits: &mut self.message_waits, clip },
             movement: &mut self.movement,
             weapon: &mut self.weapon,
             mouse: &mut self.mouse,
@@ -2863,8 +2865,14 @@ impl Arena {
         let hotkey = self.mouse.bar_key.take().unwrap_or(hotkey);
         self.menu_shown = hotkey == commands::Hotkey::Menu;
         self.picked_closed = false;
+        let hotkeys_from = self.drawn.len();
+        let screen = self.hotkey_screen(hotkey, tick);
+        // A message box the hotkey showed came after the weapon's picture (`Drawn::Hotkeys`).
+        if self.drawn[hotkeys_from.min(self.drawn.len())..].iter().any(|d| matches!(d, drawn::Drawn::TextBox { .. })) {
+            self.drawn.insert(hotkeys_from, drawn::Drawn::Hotkeys);
+        }
         // A screen opened: the pass waits in it, and goes on when it closes.
-        if let Some(modal) = self.hotkey_screen(hotkey, tick) {
+        if let Some(modal) = screen {
             self.modal = modal;
             self.rest = Some(Rest {
                 map: drawn_map,
@@ -3191,25 +3199,6 @@ impl Arena {
         self.from_top(tick);
     }
 
-    /// A message box's waits (`clicks::message_box`) after its drawing (a `TextBox`, its dissolve and its copy):
-    /// unanswered in the pass, as a live play's are, it waits there (`Drawn::Wait`) for a `message` tick. True when it
-    /// was answered.
-    pub(crate) fn message_wait(&mut self, tick: &Tick) -> bool {
-        let answered = clicks::message_box(&mut self.mouse, &mut self.movement, tick);
-        let drawn = matches!(
-            self.drawn
-                .iter()
-                .rev()
-                .find(|d| !matches!(d, drawn::Drawn::Copied | drawn::Drawn::Dissolve)),
-            Some(drawn::Drawn::TextBox { .. })
-        );
-        if !answered && drawn {
-            self.drawn.push(drawn::Drawn::Wait);
-            self.message_waits = self.message_waits.saturating_add(1);
-        }
-        answered
-    }
-
     /// `+1730C`: a message box: drawn into the buffer (`text_box`, flags 4007h, padding 5) over what it keeps, the
     /// dissolve and the copy; its waits (`message_wait`); taken off, the dissolve, the copy.
     pub(crate) fn boxed_message(&mut self, tick: &Tick, text: Vec<u8>, look: (u32, interface::Tiles, u8)) {
@@ -3267,22 +3256,14 @@ impl Arena {
         (font, tiles, colour): (u32, interface::Tiles, u8),
         clip: [u16; 4],
     ) {
-        self.drawn.push(drawn::Drawn::TextBox {
+        let flags = self.player.flags;
+        Boxes { drawn: &mut self.drawn, waits: &mut self.message_waits, clip }.message(
+            flags,
+            (&mut self.mouse, &mut self.movement),
+            tick,
             text,
-            flags: 0x4007,
-            clip,
-            padding: 5,
-            font,
-            tiles,
-            colour,
-            current: colour == CURRENT_COLOUR,
-        });
-        self.dissolve();
-        self.drawn.push(drawn::Drawn::Copied);
-        self.message_wait(tick);
-        self.drawn.push(drawn::Drawn::TextBoxEnd);
-        self.dissolve();
-        self.drawn.extend([drawn::Drawn::Copied, drawn::Drawn::Copied]);
+            (font, tiles, colour),
+        );
     }
 
     /// A screen's poll: the pointer drawn at the mouse over the buffer copied to the screen (`Drawn::PointerPoll`). A run
@@ -3718,7 +3699,9 @@ impl Arena {
             let mut past_errand = false;
             let mut errand_waits = false;
             let npc = loop {
+                let clip = self.clip_now();
                 let npc = Picking {
+                    boxes: Boxes { drawn: &mut self.drawn, waits: &mut self.message_waits, clip },
                     pile: &mut pile,
                     chest: &mut chest,
                     errand: &mut errand,
@@ -5974,10 +5957,12 @@ impl Screen {
                 }
             }
         }
-        // A message box before the compass: one the weapon's blow showed (after `Drawn::Weapon`) over the weapon's
-        // picture, below; any other before it.
+        // A message box before the compass: one the weapon's blow showed (after `Drawn::Weapon`) or a hotkey (after
+        // `Drawn::Hotkeys`) over the weapon's picture, below; any other before it (a building's greeting).
         let compass_at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
-        let weapon_at = scene.drawn[..compass_at.unwrap_or(0)].iter().position(|d| matches!(d, drawn::Drawn::Weapon));
+        let weapon_at = scene.drawn[..compass_at.unwrap_or(0)]
+            .iter()
+            .position(|d| matches!(d, drawn::Drawn::Weapon | drawn::Drawn::Hotkeys));
         let from = view_next.map_or(0, |at| at + 1);
         if let Some(at) = compass_at
             && from <= weapon_at.unwrap_or(at)
@@ -7066,7 +7051,7 @@ impl Screen {
             Drawn::Piece(p) => interface::piece(&mut self.buffer, p),
             Drawn::Through { x, y, size, table } => interface::through(&mut self.buffer, (*x, *y), *size, table),
             Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
-            Drawn::Compass | Drawn::Weapon | Drawn::ViewNext => {}
+            Drawn::Compass | Drawn::Weapon | Drawn::Hotkeys | Drawn::ViewNext => {}
             Drawn::Wait => {}
             Drawn::Held => self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 }),
             Drawn::Interface {
@@ -7327,6 +7312,55 @@ fn main() -> std::process::ExitCode {
 /// A message box's look's colour that asks for the colour texts are drawn in as it is (DS:9288: `Drawn::TextBox`'s
 /// `current`), a value no box's own colour has.
 pub(crate) const CURRENT_COLOUR: u8 = 0xFF;
+
+/// What a message box (`+1730C`) draws and waits with, for code that holds the Arena's parts (a click in the view, a
+/// pick) as well as the Arena's own (`Arena::boxed_message_in`): the pass's drawing, its unanswered waits
+/// (`Arena::message_waits`) and the clip it is centred on (`clip_rect` then).
+pub(crate) struct Boxes<'a> {
+    pub drawn: &'a mut Vec<drawn::Drawn>,
+    pub waits: &'a mut u8,
+    pub clip: [u16; 4],
+}
+
+impl Boxes<'_> {
+    /// `+1730C`: drawn into the buffer (`text_box`, flags 4007h, padding 5) over what it keeps, centred on the clip;
+    /// the dissolve (`+16937`, unless `player_flags` & 2: F4's pixelation off) and the copy; its waits
+    /// (`clicks::message_box`: unanswered in the pass, as a live play's are, it waits there, `Drawn::Wait`, for a
+    /// `message` tick); taken off, the dissolve, the copies.
+    pub(crate) fn message(
+        &mut self,
+        player_flags: u16,
+        (mouse, movement): (&mut movement::Mouse, &mut movement::Movement),
+        tick: &Tick,
+        text: Vec<u8>,
+        (font, tiles, colour): (u32, interface::Tiles, u8),
+    ) {
+        let dissolve = |drawn: &mut Vec<drawn::Drawn>| {
+            if player_flags & 2 == 0 {
+                drawn.push(drawn::Drawn::Dissolve);
+            }
+        };
+        self.drawn.push(drawn::Drawn::TextBox {
+            text,
+            flags: 0x4007,
+            clip: self.clip,
+            padding: 5,
+            font,
+            tiles,
+            colour,
+            current: colour == CURRENT_COLOUR,
+        });
+        dissolve(self.drawn);
+        self.drawn.push(drawn::Drawn::Copied);
+        if !clicks::message_box(mouse, movement, tick) {
+            self.drawn.push(drawn::Drawn::Wait);
+            *self.waits = self.waits.saturating_add(1);
+        }
+        self.drawn.push(drawn::Drawn::TextBoxEnd);
+        dissolve(self.drawn);
+        self.drawn.extend([drawn::Drawn::Copied, drawn::Drawn::Copied]);
+    }
+}
 
 /// The screen's clip (+09A98 with 0, 0, 140h, C8h).
 /// `+050B9`'s emptying, of `map` by `level`'s keeper and people (`Arena::house_emptied`; `+25D0A` ends with it too).

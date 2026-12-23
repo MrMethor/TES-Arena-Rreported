@@ -11,7 +11,8 @@
 //! `peaceful` set, roll the random encounters), and every third an hour's recovery: camping counts its hours down
 //! ("You wake up...", DS:49C3, at 0), until healed counts them up until health, fatigue and spell points are full
 //! ("You are healed...", DS:49B1). Resting in a tavern's room (`location_kind` 4, DS:0D48 4) isn't ported. The
-//! boxes' and the status line's drawing are the presentation's (not drawn yet).
+//! message boxes are drawn as `+1730C`'s (`boxed_message_over_view`), but the tavern's refusal, in the tiles current
+//! then; the status line's text is the presentation's (`rest_shown`).
 
 use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
@@ -34,6 +35,22 @@ const HEALED_HOUR: u32 = DS + 0x48E3;
 const HEALED_HOURS: u32 = DS + 0x48F6;
 const AWHILE_HOUR: u32 = DS + 0x4909;
 const AWHILE_HOURS: u32 = DS + 0x491E;
+/// The rest's message boxes' texts: "You don't need to rest." (DS:4A05), "There are enemies nearby..." (DS:49E9),
+/// "You wake up... " (DS:49C3), "You are healed..." (DS:49B1), "The innkeeper tells you your time is up." (DS:747A),
+/// `rest_allowed`'s "You can't camp. Enemies are nearby!!!" (DS:5CD2) and "You can't camp here." (DS:5CF8).
+const NO_NEED: u32 = DS + 0x4A05;
+const ENEMIES: u32 = DS + 0x49E9;
+const WAKE_UP: u32 = DS + 0x49C3;
+const HEALED: u32 = DS + 0x49B1;
+const TIME_UP: u32 = DS + 0x747A;
+const CANT_CAMP_ENEMIES: u32 = DS + 0x5CD2;
+const CANT_CAMP_HERE: u32 = DS + 0x5CF8;
+
+/// `+15C2E`'s look for a message box: the caller's font (DS:1026's, `choice::FONT`, or DS:102C's), DS:1036's tiles
+/// (marble), colour 60h; `+25612`'s too.
+fn marble(font: u32) -> (u32, crate::interface::Tiles, u8) {
+    (font, crate::interface::MARBLE, 0x60)
+}
 
 /// `+15F99`'s text: its format (`+08D14`) with the hours for `%u`.
 fn hours_text(format: u32, hours: u16) -> Vec<u8> {
@@ -154,31 +171,50 @@ impl Arena {
 
     /// `rest_allowed` (+25625): false, after its message box, where the player can't rest.
     fn rest_allowed(&mut self, tick: &Tick) -> bool {
-        // Enemies active ("...Enemies are nearby!!!"), then a boat ("You can't camp here.", as the rest).
-        let refused = if self.counts.enemies != 0 || self.flags.world2 & 0x10 != 0 {
-            true
+        /// Where the rest is refused: `+25672`'s text, `+2567D`'s, or the tavern's (`+1D324`).
+        enum Refused {
+            Enemies,
+            Here,
+            Tavern,
+        }
+        let refused = if self.counts.enemies != 0 {
+            Some(Refused::Enemies)
+        } else if self.flags.world2 & 0x10 != 0 {
+            // A boat: "You can't camp here.", as the rest.
+            Some(Refused::Here)
         } else if self.flags.world2 & 0x200 != 0 {
-            false
+            None
         } else if self.flags.world & 4 != 0 {
-            true
+            Some(Refused::Here)
         } else if self.level.location_kind != TOWN {
-            false
+            None
         } else {
             match self.town.building {
-                0x0B | 8 => false,
-                // +1D324: the room's file read (+1D98C); none, or no hours left in it, "You'll need a room..." (DS:74DF).
+                0x0B | 8 => None,
+                // +1D324: the room's file read (+1D98C); none, or no hours left in it, "You must first rent a room."
+                // (DS:74DF).
                 TAVERN => {
                     self.room_file_read();
-                    !(self.loot_kind != 0 && self.room.hours != 0)
+                    (!(self.loot_kind != 0 && self.room.hours != 0)).then_some(Refused::Tavern)
                 }
-                _ => self.games.loaded_80 == 0,
+                _ => (self.games.loaded_80 == 0).then_some(Refused::Here),
             }
         };
-        if refused {
-            // +25612 (the text's font and colour: the presentation's), then `message_box` with DS:5CD2 or DS:5CF8.
-            message_box(&mut self.mouse, &mut self.movement, tick);
-        }
-        !refused
+        let text = match refused {
+            None => return true,
+            Some(Refused::Enemies) => CANT_CAMP_ENEMIES,
+            Some(Refused::Here) => CANT_CAMP_HERE,
+            Some(Refused::Tavern) => {
+                // +1D333: DS:1026's font and 60h, in the tiles current then (DS:B038, which `+1D324` doesn't set and
+                // the port doesn't keep): its waits, the box not drawn.
+                unported("the tavern's \"You must first rent a room.\" box, in the tiles current then (DS:B038)");
+                message_box(&mut self.mouse, &mut self.movement, tick);
+                return false;
+            }
+        };
+        // +25612 (DS:1026's font, 60h, marble), then `message_box` (+1730C, centred on the clip).
+        self.boxed_message_over_view(tick, crate::choice::text(text), marble(crate::choice::FONT));
+        false
     }
 
     /// `rest` (+15B8E): the clip's bottom the rest's while it runs, the fatigue rest aims for (+15C78), and CAMP
@@ -276,7 +312,8 @@ impl Arena {
                 self.resting.hours = self.resting.hours.wrapping_add(1);
                 self.resting.mode = 0;
                 if !self.rest_needed() {
-                    message_box(&mut self.mouse, &mut self.movement, tick);
+                    // +15BC3: "You don't need to rest." in +15C2E's look of DS:1026's font, +1730C.
+                    self.boxed_message_over_view(tick, crate::choice::text(NO_NEED), marble(crate::choice::FONT));
                     return Polled::Ended;
                 }
                 self.quiet();
@@ -465,7 +502,8 @@ impl Arena {
             return;
         }
         if self.counts.enemies != 0 {
-            message_box(&mut self.mouse, &mut self.movement, tick);
+            // +15FDF: "There are enemies nearby..." in +15C2E's look of DS:1026's font, +1730C.
+            self.boxed_message_over_view(tick, crate::choice::text(ENEMIES), marble(crate::choice::FONT));
             self.rest_end();
             return;
         }
@@ -491,7 +529,7 @@ impl Arena {
                 return;
             }
             self.room_hours_shown();
-            message_box(&mut self.mouse, &mut self.movement, tick);
+            self.boxed_message_over_view(tick, crate::choice::text(WAKE_UP), marble(crate::choice::FONT));
             self.level.peaceful = 0;
             self.resting.passes = 0;
             return;
@@ -520,7 +558,8 @@ impl Arena {
             }
             self.vision_sky();
         }
-        message_box(&mut self.mouse, &mut self.movement, tick);
+        // +15F5B: "You wake up... " in +15C2E's look of DS:1026's font, +1730C.
+        self.boxed_message_over_view(tick, crate::choice::text(WAKE_UP), marble(crate::choice::FONT));
         self.rest_end();
     }
 
@@ -536,10 +575,14 @@ impl Arena {
                 return;
             }
             self.room_hours_shown();
-            if self.rest_needed() {
+            // +15D92: +15C2E's look of DS:1026's font; the time up's text in DS:102C's (+15D9D).
+            let (text, font) = if self.rest_needed() {
                 self.room.hours = 0;
-            }
-            message_box(&mut self.mouse, &mut self.movement, tick);
+                (TIME_UP, crate::sheet_page::FONT)
+            } else {
+                (HEALED, crate::choice::FONT)
+            };
+            self.boxed_message_over_view(tick, crate::choice::text(text), marble(font));
             self.level.peaceful = 0;
             self.resting.passes = 0;
             return;
@@ -562,7 +605,8 @@ impl Arena {
                     }
                     self.vision_sky();
                 }
-                message_box(&mut self.mouse, &mut self.movement, tick);
+                // +15E56: "You are healed..." in +15C2E's look of DS:1026's font, +1730C.
+                self.boxed_message_over_view(tick, crate::choice::text(HEALED), marble(crate::choice::FONT));
                 self.level.peaceful = 0;
                 return;
             }
@@ -692,7 +736,8 @@ impl Arena {
             // +1DB58: DS:12BC and DS:12BE 0, "Your room time is up" (DS:747A).
             self.loot_kind = 0;
             self.room.rented = false;
-            message_box(&mut self.mouse, &mut self.movement, tick);
+            // +1DB62: +15C2E's look of DS:102C's font, +1730C.
+            self.boxed_message_over_view(tick, crate::choice::text(TIME_UP), marble(crate::sheet_page::FONT));
             self.room.hours = 0;
             // +16134: DS:0D39 | 80h, the view's rectangle cleared (`+04EFD`).
             self.interface.stale = true;
@@ -951,12 +996,12 @@ impl Arena {
         match site {
             0 => {
                 self.vision_sky();
-                message_box(&mut self.mouse, &mut self.movement, tick);
+                self.boxed_message_over_view(tick, crate::choice::text(WAKE_UP), marble(crate::choice::FONT));
                 self.rest_end();
             }
             1 => {
                 self.vision_sky();
-                message_box(&mut self.mouse, &mut self.movement, tick);
+                self.boxed_message_over_view(tick, crate::choice::text(HEALED), marble(crate::choice::FONT));
                 self.level.peaceful = 0;
             }
             _ => {

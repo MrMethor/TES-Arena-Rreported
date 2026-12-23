@@ -283,6 +283,8 @@ pub struct Walker<'a> {
     pub actor_cells: &'a [u16],
     /// The sounds the pass asks play_sound for (ACD.EXE+23BCA): their numbers and cells.
     pub played: &'a mut Vec<(u8, u16)>,
+    /// A message box's drawing and waits (`+1730C`): a key's message, a door opened with it.
+    pub boxes: crate::Boxes<'a>,
     /// A click a spell waits for throws it (`missiles.rs`); a right click gives it up.
     pub spells: &'a mut crate::spells::Spells,
     pub missiles: &'a mut crate::missiles::Missiles,

@@ -299,6 +299,9 @@ pub enum Drawn {
     /// shown after it (a capture's, `+2B1ED`) is drawn over the weapon's picture, a building entered by a bashed wall
     /// (`+03DCB`) darkens the screen after it.
     Weapon,
+    /// Where the hotkeys began (`+25520`, after the weapon's picture `+0493A`), recorded when one showed a message box
+    /// (a refusal's, `+1730C`): it is drawn over the weapon's picture, as one after `Weapon`.
+    Hotkeys,
     /// Where a pass of the world's draws its view next, after the actors' and the missiles' steps: a message box shown
     /// before it (an artifact a creature's blow broke, a job's person an arrow captured) is over the buffer and the
     /// screen as the last pass left them. Listed only after such a box.

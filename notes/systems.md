@@ -443,6 +443,13 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   in location_kind 4 the places 0Bh and 8 allow it, 4 (a tavern) has its own check (+1D324), the rest only after a
   load (`loaded_flag_80`). At the cell session's end a rat is active: rest is refused there. The sessions start
   from cell's tick 431 (no keys held, no enemies, fatigue short of its most).
+- The refusals' boxes and the rest's own (`+15C2A`'s look: the caller's font, DS:1036's tiles, colour 60h) are drawn
+  by the port (2026-12-23, kaeltemple's tick 3: "You can't camp here." in a town's street; the port had waited in
+  the box undrawn, and the two dissolves' seed steps it lacked showed only at tick 818's next dissolve). The R key's
+  box comes after the weapon's picture (`+0493A`, before the hotkeys `+25520`) and before the compass: the port
+  marks the hotkeys' place (`Drawn::Hotkeys`) when one showed a box, and the box is drawn over the weapon. The
+  tavern's refusal ("You must first rent a room.", `+1D333`) is drawn in the tiles current then (DS:B038, which the
+  port doesn't keep): not drawn, said by `unported`; no session reaches it.
 - `rest` (+15B8E): `rest_fatigue_most` (DS:1014) = (attributes 0 and 5) << 6, `rest_hours` 0, then CAMP OPTIONS
   (+15C57) in the choice box: C (camping a while) puts the actors away (+15BF9: enemies' counts 0, every actor
   gone, the enemies first through +0269E), `rest_mode` 1, and asks the hours (+15FFF, +16140: the text editor at

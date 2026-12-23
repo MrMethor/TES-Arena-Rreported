@@ -19717,3 +19717,24 @@
 {"t":1798055695,"cmd":"show","args":["ACD.EXE+4172A","--texts","1"],"ok":true}
 {"t":1798055705,"cmd":"show","args":["ACD.EXE+15C2A","--asm"],"ok":true}
 {"t":1798058280,"cmd":"work","args":["--run","--at","626e7ea"],"ok":true,"session":"","end":"census at 626e7ea started 1798055087"}
+{"t":1798058441,"cmd":"unrun","args":["--at","ACD.EXE+25672"],"ok":true}
+{"t":1798058453,"cmd":"unrun","args":["--at","ACD.EXE+2567D"],"ok":true}
+{"t":1798058467,"cmd":"unrun","args":["--at","ACD.EXE+1D333"],"ok":true}
+{"t":1798058478,"cmd":"unrun","args":["--at","ACD.EXE+15BC3"],"ok":true}
+{"t":1798058492,"cmd":"unrun","args":["--at","ACD.EXE+15FDF"],"ok":true}
+{"t":1798058508,"cmd":"unrun","args":["--at","ACD.EXE+15ED1"],"ok":true}
+{"t":1798058520,"cmd":"unrun","args":["--at","ACD.EXE+15F5B"],"ok":true}
+{"t":1798058533,"cmd":"unrun","args":["--at","ACD.EXE+15D92"],"ok":true}
+{"t":1798058546,"cmd":"unrun","args":["--at","ACD.EXE+15E56"],"ok":true}
+{"t":1798058561,"cmd":"unrun","args":["--at","ACD.EXE+1DB58"],"ok":true}
+{"t":1798058581,"cmd":"unrun","args":["--at","ACD.EXE+257D3"],"ok":true}
+{"t":1798058597,"cmd":"unrun","args":["--at","ACD.EXE+25817"],"ok":true}
+{"t":1798058613,"cmd":"unrun","args":["--at","ACD.EXE+25804"],"ok":true}
+{"t":1798058627,"cmd":"unrun","args":["--at","ACD.EXE+24E1F"],"ok":true}
+{"t":1798058702,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":false,"session":"kaeltemple","end":"tick 3: the screen"}
+{"t":1798058728,"cmd":"peek","args":["kaeltemple","--tick","1","dissolve_seed"],"ok":true}
+{"t":1798058728,"cmd":"peek","args":["kaeltemple","--tick","2","dissolve_seed"],"ok":true}
+{"t":1798058729,"cmd":"peek","args":["kaeltemple","--tick","3","dissolve_seed"],"ok":true}
+{"t":1798058954,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798059007,"cmd":"compare","args":["kaelgate","--transplant","1"],"ok":true,"session":"kaelgate","end":"match"}
+{"t":1798059030,"cmd":"compare","args":["kaelkey","--transplant","1"],"ok":true,"session":"kaelkey","end":"match"}

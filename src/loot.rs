@@ -429,9 +429,11 @@ impl Arena {
             *slot = key;
         }
         if key != 0 {
-            // +24DD1 with AH 1 (`clicks::key_text`).
-            self.formatted.write(&crate::clicks::key_text(key, true));
-            crate::clicks::message_box(&mut self.mouse, &mut self.movement, tick);
+            // +24DD1 with AH 1 (`clicks::key_text`), boxed (+24E20: +15C2E's look of DS:102C's font, `message_box`).
+            let text = crate::clicks::key_text(key, true);
+            self.formatted.write(&text);
+            let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+            self.boxed_message_over_view(tick, text, look);
         }
     }
 }

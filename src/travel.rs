@@ -2,11 +2,10 @@
 //! its checks before the world map (+26F70) opens: `travel_allowed` (+257AF) refuses where the player can't
 //! travel from (world_flags & 4 clear, the dungeons, unless DS:1A81), then a boat (world_flags2 & 10h and 4000h)
 //! and enemies near (`active_enemies`) refuse it too. Each refusal is a message in a message box that waits for
-//! a click (`clicks::message_box`). Then the world map (`worldmap.rs`).
+//! a click (`clicks::message_box`), drawn as `+1730C`'s. Then the world map (`worldmap.rs`).
 
 use rrc_runtime::Tick;
 
-use crate::clicks::message_box;
 use crate::Arena;
 
 /// The refusals' texts: "You cannot travel from here.", "...from a boat...", "...when monsters are near...".
@@ -31,12 +30,14 @@ impl Arena {
         } else {
             None
         };
-        let Some(_text) = refused else {
+        let Some(text) = refused else {
             self.world_map(tick);
             return true;
         };
-        // `message_box` (+17308) with the text at DS:_text: drawn (the presentation's, not yet), then its waits.
-        message_box(&mut self.mouse, &mut self.movement, tick);
+        // `message_box` (+17308, +1730C, centred on the clip) with the text, in DS:102C's font, marble (DS:1036) and
+        // 60h (`travel_allowed`'s +257BE, `world_map_key`'s +257E7).
+        let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+        self.boxed_message_over_view(tick, crate::choice::text(0x3BA00 + u32::from(text)), look);
         false
     }
 }

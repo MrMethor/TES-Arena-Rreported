@@ -441,7 +441,9 @@ impl Walker<'_> {
             let text = key_text(lock_key, false);
             self.formatted.write(&text);
             if *self.loot_kind != 0 && rrc_runtime::keeps("key_message_boxed_by_leftover") {
-                message_box(self.mouse, self.movement, tick);
+                // +24E20: +15C2E's look of DS:102C's font, `message_box`.
+                let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+                self.boxes.message(self.player.flags, (self.mouse, self.movement), tick, text, look);
             } else {
                 *self.status_own = (crate::STATUS_FORMATTED, text);
                 *self.status = crate::Status::shown(crate::STATUS_FORMATTED, 0x1E);
@@ -719,7 +721,7 @@ impl Walker<'_> {
 /// The message box a message waits in (ACD.EXE+1730C): until the mouse buttons are let go, then (unless
 /// `input_flags` & 0x800) until a key or a click (ACD.EXE+16E76), then until they are let go again
 /// (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112). It is drawn and dissolved in and
-/// out by `Arena::boxed_message`.
+/// out around these waits by `Boxes::message` (`Arena::boxed_message`).
 pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> bool {
     let site = "ACD.EXE+09017";
     // `update_mouse` and the joystick's mouse (ACD.EXE+2F501, none here), as a modal wait polls them.
@@ -896,6 +898,8 @@ pub struct Picking<'a> {
     pub moved: (u16, u16),
     /// DS:7979, a key's message formatted into it.
     pub formatted: &'a mut crate::Formatted,
+    /// A message box's drawing and waits (`+1730C`): a key's message.
+    pub boxes: crate::Boxes<'a>,
     /// DS:12BC (`Arena::loot_kind`): a key given sets it to its number.
     pub loot_kind: &'a mut u8,
     /// The status line (DS:061A, DS:061E): a key with no text at its cell is worthless (`+29BDC`).
@@ -983,8 +987,11 @@ impl Picking<'_> {
             *slot = key;
         }
         if key != 0 {
-            self.formatted.write(&key_text(key, true));
-            message_box(self.mouse, self.movement, tick);
+            // +24DD1 with AH 1, boxed (+24E20: +15C2E's look of DS:102C's font, `message_box`).
+            let text = key_text(key, true);
+            self.formatted.write(&text);
+            let look = (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60);
+            self.boxes.message(self.player.flags, (self.mouse, self.movement), tick, text, look);
         }
     }
 }
