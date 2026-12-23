@@ -1274,6 +1274,26 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   (`+24BB3`: the row-th record at the cell of the level among DS:0FF2, `+24C12`): its gold to the player's, else its
   item (a potion with one of its class not flagged 2 carried one more of that, `+18EF4`), the cell's flat gone with
   its last row (`+24AE9`), the record out of the table (`+1780D`) and DS:0FF2 one less; then listed again.
+- A chest of no errand's (the INF's `*ITEM 7`, `chestc.img`; DS:C93B) clicked (2026-12-23, `+299E6`, `clicks::Lock::chest`):
+  `+23873` first finds it not the artifact errand's (DS:0FEE another cell, or not that errand's dungeon). Its lock's
+  level (DS:13CC) is 1 to 14, rolled with the chest's cell as the generator's seed (its high word 0; a building's lock
+  takes the cell twice, `+0402F`), the old seed given back. The lock's mode (`+0414E`, DS:0DC4, Open's: none shut,
+  7D0h sure, else the player's level less the lock's, times 5, and the mode against a percent roll; cleared) opens it.
+  Shut, the player's chance is rolled and its result dropped (quirk `chest_lock_roll_dropped`, shown); not pilfering,
+  the lock's text (`+23775`); pilfering, ended (`+256AF`) and the cell looked up among those pilfered from the
+  player's record, not the chest's (quirk `chest_pilfered_check_player_record`, shown: the second try is made, the cell
+  put in twice), else the chance rolled: opened, or the chest's cell among those pilfered (`+28D9E` through
+  `view_faced`, left 0) and the click's failure. Opened (`+29A67`): "The chest opens..." (DS:7C4B) for 0Fh passes, the
+  chest's map byte the INF's ninth kind (`*ITEM 8`, `chesto.img`), sound 15h; clicked again, it is a pile (`+299BF`,
+  on at `+29AAB`), its treasure made at the click. Sessions `chestpick` (both tries failed: the player's level byte is
+  0) and `chestopen` (DS:0DC4 by edits: 1, shut; 7D0h, opened; its pile listed), scenarios from `artifactmapdown`'s
+  end with DS:0FEE made 0, matching whole. The Crystal Tower's third level (`crystal3.inf`) names both chests.
+- A key's flat (`flat_kinds[1]`) clicked on a cell with no text (`+29AD0`, `+29BF2` none): "You see a worthless
+  key..." (DS:7CD3) for 0Fh passes, the key left (`+29BDC`). Session `worthlesskey` (from `artifactmapdown`'s end: the
+  chest's cell emptied, the key put at (47, 15), the player 200 south of it), matching whole. A flat is picked within
+  230 of `moved_position` (`+2998C`), and a click acts only in the view's middle zone (`move_zones`' fifth: x 57h to
+  EAh, y 29h to 73h; below it the zones move the player): a key on the floor straight ahead is clickable from about
+  180 to 230 away, drawn there behind the weapon's hand (the pick is the view's, drawn before the hands).
 - `+24967`'s listing copies each of the 200 records to DS:4BF6 in turn (the 200th stays there), and `+245AD` makes
   the copy right, never the table; `+24BB3` copies the record taken there, made right again.
 - Shown: the body's path by `t-8` and `t-53` (the rat's body clicked: "The Rat has nothing usable."), every field,

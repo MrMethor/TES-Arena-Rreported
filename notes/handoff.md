@@ -17,6 +17,14 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-23**: the remote's 16 commits of 12-22 taken in (fast-forward). The "few plays" group's first paths: a
+  chest's lock (`+299E6`, `clicks::Lock::chest`, with `+0414E`'s mode shared with a building's as `opened_by_mode`),
+  quirks `chest_lock_roll_dropped` and `chest_pilfered_check_player_record`, both shown by `chestpick`; a key with no
+  text, "You see a worthless key..." (`+29BDC`); sessions `chestpick`, `chestopen`, `worthlesskey`, each matching
+  whole (notes/systems.md, "Loot"). The census of `0c56949` was stopped in its recording phase (one emulator at a
+  time, hours for the 413 sessions the hook `pool_word` made stale; its 27 recordings stay in the cache): a census at
+  the commit after it counts both. A key on the floor is clickable only 180 to 230 away (the reach, and the view's
+  middle zone ending at y 115).
 - **2026-12-22**: the person's release (Windows packages at `a29c798`); then the renderer's still flat (`+0C26E`) and
   a building's song after a cinematic (`+264EF`); a room's rest with a vision (`roomvision`, `roomvisionheal`); the
   game menu's music volume told to the driver, a held button stepping each round (`musicvolume`); a person's

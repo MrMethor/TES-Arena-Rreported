@@ -1,0 +1,49 @@
+description = "From artifactmapdown's end, the errand's cell (DS:0FEE) edited away so the map's chest at (47, 16) is one of no errand's: clicked, its lock shut (+299E6: the lock's text, +23775); P and a click, picked (+29A25); P and a click again (quirk chest_pilfered_check_player_record); a click without pilfering"
+inputs = "chestpick.inputs"
+seconds = 798.0
+
+[from]
+session = "artifactmapdown"
+tick = 53
+cycle = 6260892698
+
+[trace]
+hash = "aeba00885fe4dbaac597c458ae217a65fa3b7be6bfdcd125e6a86e96676e40a2"
+run = "602f540cd8e7c9a6ef7a445923846ad7d34e080fe525afca7cf826ab41fd8dfc"
+ticks = 73
+clockwork = "0.1.0"
+memory = "57a657ce9789d42dbd39caaa557eff695e6bc8f4cd7532822518e44107ff0937"
+identity = "f5f511808bddded6a269ef1ca4ab9c2a9cfbbc1fbbd9349c96f5be94831454d1"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the map's chest (47, 16)"
+
+[edit.value]
+x = 6080
+y = 2240
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the map's chest (47, 16)"
+
+[edit.value]
+x = 6080
+y = 2240
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9EE"
+type = "u16"
+note = "a scenario: the errand's chest's cell (DS:0FEE, 105Eh, the map's chest at (47, 16)) made 0, so +23873 finds no errand's chest there and the click goes on to the chest's lock (+299E6)"
+value = 0

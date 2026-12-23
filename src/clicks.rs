@@ -22,6 +22,8 @@ pub(crate) const ACTORS_START: u16 = ACTORS;
 /// The program's second data segment (3276h), which holds a locked door's texts.
 const TEXTS: u32 = 0x32760;
 pub(crate) const ENEMIES: u16 = 0x0C57;
+/// "You see a worthless key..." (DS:7CD3): a key's flat clicked with no text at its cell (`+29BDC`).
+const WORTHLESS_KEY: u16 = 0x7CD3;
 pub(crate) const ACTORS_END: u16 = 0x0D37;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -517,21 +519,12 @@ impl Lock<'_> {
         if self.player.flags & 0x800 != 0 {
             return Building::Open;
         }
-        let mode = self.view.click_modes.get(2).copied().unwrap_or(0);
-        if mode == 0x7D0 {
-            self.view.click_modes[2] = 0;
+        // AL, unset by +0406B, is the kind (quirk `building_open_by_kind`); fixed, the lock's level its text tells.
+        let against = |lock: &mut Self| {
+            if rrc_runtime::keeps("building_open_by_kind") { kind } else { lock.lock_level(cell) }
+        };
+        if self.opened_by_mode(against) {
             return Building::Open;
-        }
-        if mode != 0 {
-            // AL, unset by +0406B, is the kind (quirk `building_open_by_kind`); fixed, the lock's level its text tells.
-            let against = if rrc_runtime::keeps("building_open_by_kind") { kind } else { self.lock_level(cell) };
-            let by = self.player.record.level.wrapping_sub(against) as i8;
-            let chance = (i16::from(by) * 5).wrapping_add(mode as i16);
-            let roll = self.random.percent() as i16;
-            self.view.click_modes[2] = 0;
-            if roll <= chance {
-                return Building::Open;
-            }
         }
         let roll = self.lock_level(cell);
         if self.player.flags & 1 != 0 {
@@ -563,6 +556,71 @@ impl Lock<'_> {
         }
         *self.status = crate::Status::shown(crate::spell_effects::TEXT_FAILED, crate::spell_effects::TEXT_TIMER);
         Building::Shut
+    }
+
+    /// `+0414E`: the lock's mode (`view_click_modes`' third, DS:0DC4, Open's): none, shut; 7D0h a sure opening; else the
+    /// player's level less AL (`against`, asked only then) times 5 as bytes (`imul cl`), and the mode, against a percent
+    /// roll (`+16EAE`). The mode is cleared. True when it opened.
+    fn opened_by_mode(&mut self, against: impl FnOnce(&mut Self) -> u8) -> bool {
+        let mode = self.view.click_modes.get(2).copied().unwrap_or(0);
+        if mode == 0 {
+            return false;
+        }
+        self.view.click_modes[2] = 0;
+        if mode == 0x7D0 {
+            return true;
+        }
+        let by = self.player.record.level.wrapping_sub(against(self)) as i8;
+        let chance = (i16::from(by) * 5).wrapping_add(mode as i16);
+        self.random.percent() as i16 <= chance
+    }
+
+    /// `+299E6`: the lock of a chest of no errand's at `cell` (its byte place in the map, `+29977` with DS:CB5E, the
+    /// pick's record). Its level (DS:13CC), 1 to 14 (`+06EEA` with AX 0, BX 0Eh), rolled with the cell as the
+    /// generator's seed, its high word 0 (a building's is the cell twice, `+0402F`), the old seed given back; then the
+    /// lock's mode (`+0414E` with AL the level). Shut: the player's chance against it (`+16D39`) rolled and its carry
+    /// dropped (quirk `chest_lock_roll_dropped`); not pilfering (`player_flags` & 1), the lock's text (`+23775`, its
+    /// own roll). Pilfering: ended (`+256AF`); the cell looked up among those pilfered (`+28D90`) is made from SI as
+    /// `+16D39` left it, DS:01A4, the player's record (quirk `chest_pilfered_check_player_record`): found, the click's
+    /// failure (`+29706`); else the chance rolled (`+16D39`): opened, or the chest's cell among those pilfered
+    /// (`+28D9E`, through `view_faced`, which it leaves 0) and the failure. True when it opened.
+    pub(crate) fn chest(&mut self, cell: u16) -> bool {
+        let seed = self.random.seed;
+        self.random.seed = u32::from(cell);
+        let level = self.random.below(0x0E) as u8 + 1;
+        self.random.seed = seed;
+        if self.opened_by_mode(|_| level) {
+            return true;
+        }
+        if rrc_runtime::keeps("chest_lock_roll_dropped") {
+            self.random.percent();
+        }
+        if self.player.flags & 1 == 0 {
+            self.shut(level);
+            return false;
+        }
+        crate::movement::pilfering_ended(&mut self.player.flags, self.status);
+        let looked = if rrc_runtime::keeps("chest_pilfered_check_player_record") {
+            // +29977 with SI DS:01A4: its +0 word (the seed's low word) as x, its +4 word (race, class) as y.
+            let r = &self.player.record;
+            let (x, y) = (r.seed as u16 >> 7, u16::from_le_bytes([r.race, r.class]) >> 7);
+            (y & 0xFF) << 8 | u16::from((x as u8).wrapping_add(x as u8))
+        } else {
+            cell
+        };
+        let failed = crate::Status::shown(crate::spell_effects::TEXT_FAILED, crate::spell_effects::TEXT_TIMER);
+        if pilfered_at(self.pilfered, looked) {
+            *self.status = failed;
+            return false;
+        }
+        let chance = skill_chance(&self.player.record, level);
+        if self.random.percent() <= chance as u16 {
+            return true;
+        }
+        pilfered_add(self.pilfered, cell);
+        self.view.faced = 0;
+        *self.status = failed;
+        false
     }
 
     /// `+0402F` with AX 0Ah: a building's lock's level, 1 to 10, rolled with the door's cell as the generator's seed
@@ -840,6 +898,8 @@ pub struct Picking<'a> {
     pub formatted: &'a mut crate::Formatted,
     /// DS:12BC (`Arena::loot_kind`): a key given sets it to its number.
     pub loot_kind: &'a mut u8,
+    /// The status line (DS:061A, DS:061E): a key with no text at its cell is worthless (`+29BDC`).
+    pub status: &'a mut crate::Status,
 }
 
 impl Picking<'_> {
@@ -857,10 +917,8 @@ impl Picking<'_> {
     /// `level_flat_kinds`). True when it was done with.
     fn pick_up(&mut self, pick: u16, tick: &Tick) -> bool {
         if pick != PICKED {
-            if pick >= ENEMIES {
-                unported("a creature's body clicked (ACD.EXE+29B4D)");
-                return true;
-            }
+            // +29B3D: an actor's record below the enemies' (DS:0C57) isn't done with (+29BF0); an enemy's, its body
+            // (+29B4D), is taken before the pick (`Arena::creature_picked`).
             return false;
         }
         let (x, y) = self.moved;
@@ -898,7 +956,8 @@ impl Picking<'_> {
         }
         // ACD.EXE+29AD0: an item on a cell with a text, the flat's cell's (ACD.EXE+29BF2): `+` its number.
         let Some(found) = texts::at(self.level, self.picked.x, self.picked.y) else {
-            unported("nothing here: the message DS:7CD3 (ACD.EXE+29BDC)");
+            // +29BDC: "You see a worthless key..." (DS:7CD3) for 0Fh passes.
+            *self.status = crate::Status::shown(WORTHLESS_KEY, crate::spell_effects::TEXT_TIMER);
             return true;
         };
         self.level.texts[2 * found.entry] = 0xFFFF;

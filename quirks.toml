@@ -171,6 +171,22 @@ provenance = "agent"
 evidence = "bitten, dungeon compare"
 
 [[quirk]]
+name = "chest_lock_roll_dropped"
+at = "ACD.EXE+29A18"
+what = "a click on a chest its lock keeps shut (+0414E) rolls the player's chance against the lock (+16D39, a random word) before it tests for pilfering (+29A1D), which drops the roll's carry: one word of the generator drawn more at every click on a locked chest, every roll after it shifted"
+fix = "no roll there: pilfering's own roll (+29A3A) and the lock's text's (+23775) alone"
+shown = "chestpick tick 12: random.seed"
+provenance = "agent"
+
+[[quirk]]
+name = "chest_pilfered_check_player_record"
+at = "ACD.EXE+29A2B"
+what = "a chest picked (pilfering) looks its cell up among the cells pilfered (+28D90) from SI as +16D39 left it, DS:01A4, the player's record (its seed's low word, its race and class), not the chest's record (DS:CB5E, which +29A41 takes for the add): a chest whose picking failed is never found picked before, and is tried again at the next pilfer"
+fix = "the chest's cell (DS:CB5E's): a chest failed once is the click's failure at once (+29A57), as a door's and a building's are"
+shown = "chestpick tick 50: random.seed"
+provenance = "agent"
+
+[[quirk]]
 name = "citizen_release_clears_memory"
 at = "ACD.EXE+2EC7D"
 what = "an actor out of range is released (+0269E, status_release) whatever it is: for a citizen its data (a seed, not a creature record's offset) is taken as one, and the low byte of the word at the creature segment + data + 40Dh is cleared: a byte of the draw buffer (data from 2A03h), of the creature records or of the 3360 bytes after them (below)"

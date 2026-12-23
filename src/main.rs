@@ -3681,6 +3681,7 @@ impl Arena {
                     moved: (self.moved.x, self.moved.y),
                     formatted: &mut self.formatted,
                     loot_kind: &mut self.loot_kind,
+                    status: &mut self.status,
                 }
                 .act_on_pick(tick);
                 // +299C7: the INF's ninth flat kind, `+23873` (the artifact's errand's chest); none, the pick on at

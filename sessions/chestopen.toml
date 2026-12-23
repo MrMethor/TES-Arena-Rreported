@@ -1,0 +1,63 @@
+description = "From artifactmapdown's end, the errand's cell (DS:0FEE) edited away so the map's chest at (47, 16) is one of no errand's, Open's mode (DS:0DC4) set by edits: 1, a chance below 0, the click shut (+0414E, the lock's text); 7D0h, the click opens it (+29A67: the open chest's flat, its text and sound); the open chest clicked, its pile (+29B1C)"
+inputs = "chestopen.inputs"
+seconds = 797.0
+
+[from]
+session = "artifactmapdown"
+tick = 53
+cycle = 6260892698
+
+[trace]
+hash = "5453fd7d1696112e046e7f1bdce02850920e39a36bf938eb8ef5ec58b5c4a767"
+run = "908fc35dcd9eb8b7423725ca7e433424aa319d2005975da03673a98a4d42259e"
+ticks = 47
+clockwork = "0.1.0"
+memory = "1b51ba9d1ab8b582bad3be02625fd269df88ff24d11ac2e683f235f097b452b3"
+identity = "f9556983bc322644727f7cc932da5f788497109471516eb68d048c351da26064"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell south of the map's chest (47, 16)"
+
+[edit.value]
+x = 6080
+y = 2240
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell south of the map's chest (47, 16)"
+
+[edit.value]
+x = 6080
+y = 2240
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C9EE"
+type = "u16"
+note = "a scenario: the errand's chest's cell (DS:0FEE, 105Eh, the map's chest at (47, 16)) made 0, so +23873 finds no errand's chest there and the click goes on to the chest's lock (+299E6)"
+value = 0
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C7C4"
+type = "u16"
+note = "a scenario: Open's mode (view_click_modes' third, DS:0DC4) 1: the chest's chance at the player's level 0 against its lock 7 is (0 - 7) x 5 + 1, below every roll"
+value = 1
+
+[[edit]]
+tick = 20
+at = "ACD.EXE+3C7C4"
+type = "u16"
+note = "a scenario: Open's mode (DS:0DC4) 7D0h, a sure opening (+0415E)"
+value = 2000

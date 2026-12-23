@@ -1,0 +1,13 @@
+# From artifactmapdown's end, by edits a cell south of the map's chest (47, 16) facing it, the errand's cell (DS:0FEE)
+# made 0: the chest is one of no errand's. A click: its lock (+299E6), shut, its text (+23775). P (pilfering), a click:
+# the lock picked (+29A25). P and a click again: the cell looked up among those pilfered from the player's record
+# (quirk chest_pilfered_check_player_record), tried again. A click without pilfering: shut, or the open chest's pile.
+784000:{mouse 320 112 0}
+784500:{click 320 112}
+787000:{keydown p}
+787300:{keyup p}
+788500:{click 320 112}
+791000:{keydown p}
+791300:{keyup p}
+792500:{click 320 112}
+795000:{click 320 112}

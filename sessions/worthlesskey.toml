@@ -1,0 +1,56 @@
+description = "From artifactmapdown's end, the map's chest's cell (47, 16) emptied and the cell past it (47, 15) given the level's key flat (flat_kinds[1], 5), a cell with no text: clicked, the key is worthless (+29BDC: DS:7CD3 in the status line)"
+inputs = "worthlesskey.inputs"
+seconds = 792.0
+
+[from]
+session = "artifactmapdown"
+tick = 53
+cycle = 6260892698
+
+[trace]
+hash = "bfa04f77237e8da2259e45046d389e802718cfddb4028c601756c5a439f75468"
+run = "8d94560e0f44a5f78f1f4f6996262b9283bc22a78723501182c3d117232a19d8"
+ticks = 45
+clockwork = "0.1.0"
+memory = "036cc3586956e188056867d9c40293d2a470984382c118182ad43aa926de4eb2"
+identity = "12ab137e4f94e803627bd3d187f976b2d3248c77ea5c02c121e78dda4e615c28"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: 200 south of the cell (47, 15), within the pick's reach (230) and far enough for the key to be drawn above the view's lower zones (y 116 on)"
+
+[edit.value]
+x = 6080
+y = 2184
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: 200 south of the cell (47, 15), within the pick's reach (230) and far enough for the key to be drawn above the view's lower zones (y 116 on)"
+
+[edit.value]
+x = 6080
+y = 2184
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the chest, -y"
+value = 256
+
+[[edit]]
+tick = 2
+at = "MEM+6E63E"
+type = "u16"
+note = "a scenario: the map's chest's cell (47, 16), the word at the map's (level_map_segment 6D5Eh) +105Eh, made empty (8016h to 0), to see past it"
+value = 0
+
+[[edit]]
+tick = 2
+at = "MEM+6E53E"
+type = "u16"
+note = "a scenario: the cell past it (47, 15), the map's +0F5Eh, empty, made 8005h: flat 5, the level's key (flat_kinds[1], DS:C935), on a cell with no text"
+value = 32773

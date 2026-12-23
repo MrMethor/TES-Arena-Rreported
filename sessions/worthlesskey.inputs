@@ -1,0 +1,10 @@
+# From artifactmapdown's end, by edits 200 south of the cell (47, 15) facing it, the map's chest's cell (47, 16) emptied
+# and (47, 15) given the level's key (5): drawn at about (158, 109) to (166, 114), behind the hand (the pick is the
+# view's). Clicks on it (+29AD0: +29BF2 finds no text at the cell, +29BDC: "You see a worthless key..." for 0Fh passes,
+# the key left where it is), the second and third a little off.
+784000:{mouse 324 111 0}
+784500:{click 324 111}
+787000:{mouse 324 113 0}
+787500:{click 324 113}
+790000:{mouse 320 112 0}
+790500:{click 320 112}

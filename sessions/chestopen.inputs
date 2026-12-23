@@ -1,0 +1,12 @@
+# From artifactmapdown's end, by edits a cell south of the map's chest (47, 16) facing it, the errand's cell (DS:0FEE)
+# made 0, Open's mode (DS:0DC4) 1. A click: the lock's mode (+0414E) a chance below every roll, shut, its text (+23775).
+# The mode made 7D0h at tick 20; a click: opened (+29A67, "The chest opens...", the chest's flat the open one, sound
+# 15h). A click on the open chest (the INF's ninth kind, +299BF, on at +29AAB): its pile made and listed; Enter twice.
+784000:{mouse 320 112 0}
+784500:{click 320 112}
+788500:{click 320 112}
+791000:{click 320 112}
+793500:{keydown enter}
+793800:{keyup enter}
+795500:{keydown enter}
+795800:{keyup enter}

@@ -227,5 +227,8 @@ frame from tick 4 is a transplant's, left with its ways (`notes/systems.md`, Jag
 
 **Few plays meet the rest**: the other game paths (texts' codes in odd places, a chest's lock, the
 command line's game number, a creature's body clicked, the guild closed with enemies about...), taken as a session or
-a play reaches them. After items 1 to 3, a play of the person's from power-on through a first hour, followed alongside,
+a play reaches them. 2026-12-23: a chest's lock (`+299E6`: shut, picked, opened by Open's mode, its pile; quirks
+`chest_lock_roll_dropped` and `chest_pilfered_check_player_record`, both shown) and a key with no text (`+29BDC`):
+sessions `chestpick`, `chestopen`, `worthlesskey`, each matching whole; a creature's body clicked was ported already
+(`+29B4D`, `Arena::creature_picked`: notes/systems.md, "Loot"), its note in the pick (`+29B3D`) only misplaced. After items 1 to 3, a play of the person's from power-on through a first hour, followed alongside,
 finds what the scripts missed.

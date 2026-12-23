@@ -23,6 +23,8 @@ const FOUND: usize = 0x0FE7;
 const TOLD_AT: usize = 0x0FE9;
 const DRAW: usize = 0x0FED;
 const PRICE: usize = 0x0FEE;
+/// "The chest opens..." (DS:7C4B), a chest's lock opened (`+29A8B`).
+const CHEST_OPENS: u16 = 0x7C4B;
 /// DS:0AB2: what the codes' `%nt` names (0: the errand's tavern, DS:0FE0's).
 const NAMES: usize = 0x0AB2;
 /// The errand's bytes `+1EAD8` clears once the artifact is found (DS:0FDD, 13h of them, but DS:0FE7's word).
@@ -583,16 +585,31 @@ impl Arena {
     }
 
     /// `+299D5`: a chest's flat picked at `cell` (its byte place in the map, `+29977`): `+23873` first; a chest of no
-    /// errand's, its lock (`+0414E`, not ported).
+    /// errand's, its lock (`clicks::Lock::chest`). Opened (`+29A67`): `+29719`'s text, the chest's byte in the map the
+    /// INF's ninth kind (DS:C93C, the chest open), "The chest opens..." (DS:7C4B) for 0Fh passes and sound 15h at
+    /// `player_cell` (`+23BCA`).
     /// True when a screen it opened waits (the level-up's, `Modal::LevelUp`: the pass goes on as it closes).
     pub(crate) fn chest_clicked(&mut self, tick: &Tick, cell: u16) -> bool {
-        match self.artifact_chest_opened(tick, cell) {
-            Some(waits) => waits,
-            None => {
-                crate::unported("a chest (ACD.EXE+299E6: its lock +0414E)");
-                false
-            }
+        if let Some(waits) = self.artifact_chest_opened(tick, cell) {
+            return waits;
         }
+        let mut lock = crate::clicks::Lock {
+            player: &mut self.player,
+            view: &mut self.view,
+            random: &mut self.random,
+            status: &mut self.status,
+            status_own: &mut self.status_own,
+            pilfered: &mut self.pilfered,
+        };
+        if lock.chest(cell) {
+            let open = self.level.flat_kinds.get(8).copied().unwrap_or(0);
+            if let Some(word) = self.map.as_mut().and_then(|map| map.get_mut(usize::from(cell >> 1))) {
+                *word = *word & 0xFF00 | u16::from(open);
+            }
+            self.status = crate::Status::shown(CHEST_OPENS, crate::spell_effects::TEXT_TIMER);
+            self.play_sound(0x15, self.player.cell, tick);
+        }
+        false
     }
 
     /// `+23873`: in a dungeon (`location_kind` 3), the chest at DS:0FEE: DS:102C's font made current (`+09AE6`); in
