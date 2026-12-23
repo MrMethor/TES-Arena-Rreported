@@ -1,0 +1,33 @@
+{
+  "counts": 3,
+  "recorded": "1028d2090e3c67b116cc94502d812ce27fef2a73cc17cb01a0f5bfd675691c99",
+  "port": "3e508c5565037e5163960b5b6c5e83e25682cc50230f27e47022e58be867d220",
+  "commit": "626e7ea0e1edbbcc0f044663272a30522a577d69",
+  "passes": 1466,
+  "fields": {},
+  "unset": {},
+  "screen": null,
+  "pictures": {
+    "ticks": 19,
+    "session": "kaeltemple",
+    "tick": 818,
+    "what": "its 1st of 186 isn't among the original's from its 1st of 190 on"
+  },
+  "sound": null,
+  "file_rules": "a913b43447b171d63cc6cf2ef6d3ab9180a5cb537f225b28c38eee98f18476a6",
+  "notes": {},
+  "from": 1,
+  "ticks": 1467,
+  "last": 1467,
+  "drew": true,
+  "sounded": [
+    "mixer",
+    "opl",
+    "pcm"
+  ],
+  "made": [
+    "pcm",
+    "opl",
+    "mixer"
+  ]
+}
