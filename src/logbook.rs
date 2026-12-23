@@ -375,8 +375,9 @@ impl Arena {
         Polled::Closed
     }
 
-    /// Print (`+280A2`): DS:9030's frame's text to its first NUL (`+09CAC`); with none, nothing. With one, DS:0FF5's
-    /// lines from it (+16AC7: each to its NUL and a CR LF, to DOS's handle 4, PRN) and a form feed (DS:78D4), and
+    /// Print (`+280A2`): DS:9030's frame's text to its first NUL (`+09CAC`); with none, nothing. With one, as many
+    /// lines as the frame's own 0FF5h counts (`+280C0`, DS the frame, not the data segment) from it (+16AC7: each to
+    /// its NUL and a CR LF, to DOS's handle 4, PRN) and a form feed (DS:78D4), and
     /// carry. In Clockwork PRN is its NUL device: no write fails, so "Error while printing...." (DS:7908, +280DB)
     /// isn't drawn. The printer's lines are the run's own: the counted lines run over the text's line feeds
     /// made NULs, a page's end not among them (changes nothing: nothing reads them back).

@@ -2625,3 +2625,23 @@ note = "the holiday's own cost: +1CB55 writes it on the holiday before each read
 [[ignore]]
 at = "spell_page_block"
 note = "a heap block's segment (+051E2, the automap's own too): the port has no heap (quirk guild_spell_page_leaks counts the guild's)"
+
+[[ignore]]
+at = "logbook_more_text"
+note = "static: 'More...', the port reads it from the program (logbook::MORE)"
+
+[[ignore]]
+at = "logbook_page_file"
+note = "static: 'log.$$$', the name of the file a logbook's page is written away to, which is the presentation's (its [[file]])"
+
+[[ignore]]
+at = "print_error_text"
+note = "static: 'Error while printing....', drawn when a write to PRN falls short (+280ED), never in Clockwork, where PRN is the NUL device"
+
+[[ignore]]
+at = "logbook_read_length"
+note = "logbook_show's scratch: written at each opening (+27F0E) before log_marks_to_lines reads it (+27F78) in the same pass; logpages: ticks 9, 27 and 41, each a write then a read"
+
+[[ignore]]
+at = "logbook_page_lines"
+note = "scratch the logbook's pages and the 3D view share: each pass writes it before reading it (the pages: 0 at +2811A at each page, then +2813D; the view: +0CC26 before +0FF88); logpages: in each of the 50 ticks with an access, the first is a write"

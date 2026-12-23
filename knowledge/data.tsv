@@ -79,7 +79,6 @@ ACD.EXE+3C9D2	door_clicked	2	u16	agent	0.8	DS:0FD2: the special wall a click act
 ACD.EXE+3C9E2	quest_dungeons	4	u8[4]	agent	0.6	DS:0FE2..0FE5: two places (a location's id & 1Fh, then its province) whose made dungeons have 4 levels (+23814): the main quest's
 ACD.EXE+3C9F0	building_song	2	u16	agent	0.8	DS:0FF0: the DS offset of the entered building's song (+042B4: 87EDh), command_keys' music in a building (+22EB0) plays it
 ACD.EXE+3C9F2	pile_count	1	u8	agent	0.8	DS:0FF2: how many records pile_table holds (200 at most: +24330 makes none at C8h)
-ACD.EXE+3C9F5	text_line_count	2	u16	agent	0.8	split_lines: the text's lines (its line feeds + 1); logbook_poll's Print writes as many
 ACD.EXE+3C9F7	active_npcs		u16	agent		update_actors' count of NPC actors in use this pass (+0192C): encounters wait while it is nonzero
 ACD.EXE+3C9F9	enemies_in_use		u16	agent		update_actors' count of enemy actors in use this pass (+0192C)
 ACD.EXE+3C9FB	active_enemies		u16	agent		update_actors' first loop: enemy actors in use, alive and not gone; encounters (+1A04B) and the minute's +26B38 wait while it is nonzero
