@@ -19591,3 +19591,4 @@
 {"t":1798045619,"cmd":"peek","args":["logpages","--tick","65","text_line_count"],"ok":true}
 {"t":1798045619,"cmd":"show","args":["ACD.EXE+16AC7","--asm"],"ok":true,"sourced":3}
 {"t":1798045623,"cmd":"show","args":["ACD.EXE+280A2","--asm"],"ok":true}
+{"t":1798048611,"cmd":"work","args":["--run","--at","1ce67ca"],"ok":true,"session":"","end":"census at 1ce67ca started 1798045785"}
