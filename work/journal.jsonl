@@ -19607,3 +19607,13 @@
 {"t":1798049326,"cmd":"compare","args":["kaelcreate"],"ok":true,"session":"kaelcreate","end":"match"}
 {"t":1798049427,"cmd":"suspects","args":["kaelcreate"],"ok":true}
 {"t":1798049528,"cmd":"suspects","args":["kaelcreate"],"ok":true}
+{"t":1798050582,"cmd":"show","args":["+433D8","--bytes","108"],"ok":false}
+{"t":1798052174,"cmd":"work","args":["--run","--at","d951510"],"ok":true,"session":"","end":"census at d951510 started 1798049569"}
+{"t":1798052385,"cmd":"session","args":["add","kaelkey","--from","kaelcreate","--tick","113","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/cuts/kaelkey.inputs","--seconds","325.9","--description","The agent's free play, from kaelcreate's end in the start dungeon's cell: Fire Dart cast, the ruby key taken and the gate opened by it, out west (notes/play.md, \"The agent's own play\")."],"ok":true}
+{"t":1798052475,"cmd":"record","args":["kaelkey"],"ok":true}
+{"t":1798052483,"cmd":"session","args":["add","kaelgate","--from","kaelkey","--tick","839","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/cuts/kaelgate.inputs","--seconds","677.5","--description","The agent's free play, from kaelkey's end past the cell's gate: the water climbed out of, rats fought with the fists, a level gained (Strength), the Shift Gate out to Thorstad Place (notes/play.md, \"The agent's own play\")."],"ok":true}
+{"t":1798052638,"cmd":"record","args":["kaelgate"],"ok":true}
+{"t":1798052645,"cmd":"session","args":["add","kaeltemple","--from","kaelgate","--tick","1828","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/cuts/kaeltemple.inputs","--seconds","1059.827","--description","The agent's free play, from kaelgate's end in Thorstad Place: camping refused, a citizen's rumor, through the streets to the Order of the Red Rose, healed at its keeper for 30 gold (notes/play.md, \"The agent's own play\")."],"ok":true}
+{"t":1798052801,"cmd":"record","args":["kaeltemple"],"ok":true}
+{"t":1798052806,"cmd":"compare","args":["kaelkey"],"ok":false}
+{"t":1798052834,"cmd":"compare","args":["kaelkey","--transplant","1"],"ok":false,"session":"kaelkey","end":"tick 157: the screen","sourced":3}
