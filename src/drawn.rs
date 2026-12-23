@@ -298,6 +298,10 @@ pub enum Drawn {
     /// Where the weapon's code (`+038CE`) has drawn the weapon (`+03B8E`) and goes on with the blow: a message box
     /// shown after it (a capture's, `+2B1ED`) is drawn over the weapon's picture.
     Weapon,
+    /// Where a pass of the world's draws its view next, after the actors' and the missiles' steps: a message box shown
+    /// before it (an artifact a creature's blow broke, a job's person an arrow captured) is over the buffer and the
+    /// screen as the last pass left them. Listed only after such a box.
+    ViewNext,
     /// The view as world_loop's top finds it (its place, the light, the flags): a level's first pass draws from it.
     ViewStart {
         camera: crate::view::Camera,

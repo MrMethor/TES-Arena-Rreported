@@ -2563,6 +2563,15 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   message at `+00550`); from the U list DS:102E's. The box goes over the view as the pass drew it, the weapon's
   picture included (`Drawn::Weapon` before it), dissolved in and out. A plain weapon broken (`weaponbreak`: the
   shortsword at condition 1): "Your Shortsword is broken." in the status line, the fists after (weapon_type 9).
+- An arrow's blow (`+2A258`: `+03B6D`, the swing's) wears and breaks the bow (`+2AC2B`) and captures a job's person
+  (`+2B1ED`) within the missiles' step, before the pass draws its view: a box it shows (a capture's words, an artifact
+  bow's flash) goes over the buffer and the screen as the last pass left them, the view, weapon and compass of that
+  pass (`Drawn::ViewNext` marks a pass whose actors' or missiles' step showed one; an artifact a creature's blow breaks,
+  `broken_item`, is the same). The blow's sounds so far come before the box. Sessions from `dungeon`'s tick 441,
+  `bowbreak` (the shortsword a long bow at condition 1: "Your Long Bow is broken.", weapon_type 9 after), and from
+  `capturelast`'s tick 13, `arrowcapture` (capture's scenario, the player's one item a long bow: the sensed one's box
+  answered by a click, as the space comes before it opens; the first arrow that strikes captures, the job's flags 60h
+  at tick 18); each matches whole.
 - Gauntlets (`gauntlets`): without a weapon, the first worn item of kind 1 and category 0 (`+18D89`) picks DS:8270's
   pair by its hand (hand 0: 3 to 4; the fists' 2 to 3). Class CBh's blow (`weaponclasscb`, level 40): 3 times the
   level's chance, every blow critical. Class 4Dh (`weaponclass4d`, a dagger, level 40): its chance multiplies CX after
@@ -2940,7 +2949,8 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   4000h); DS:82E6's words ("%nc gives up his fight, figuring that perhaps %tq %fq will be more merciful than you.") in
   DS:102C's font, filled from DS:0F72's record, in a message box over the weapon's picture (the blow is in the
   weapon's code, `+038CE`, after `+03B8E` drew it: `Drawn::Weapon` marks it). The port does it after the pass's weapon
-  (`Arena::person_captured`); by a spell's harm, noted as not ported. Its text takes DS:9288's colour as it is (the
+  (`Arena::person_captured`); by an arrow, within the missiles' step (`arrowcapture`, above); by a spell's harm, noted
+  as not ported. Its text takes DS:9288's colour as it is (the
   presentation's `text_colour`, given at a transplant): world_loop sets 70h (`+0DF13`) and each gauge drawn with a
   most its own (`+29116`: 1Ah, 9Fh, 3Eh), so 9Fh in a pass without spell points.
 - A creature's spell that reaches nothing (target 0 or below, `+29E93`) goes on its caster at once (DS:0D5A 1, DS:0D5C

@@ -1,0 +1,76 @@
+description = "From capture's scenario, the player's one item made a long bow, worn: arrows at the capture job's person, at health 1: the first to strike it captures it (+2B1ED within the arrow's blow, +2A258), its words in a message box"
+inputs = "arrowcapture.inputs"
+seconds = 967.0
+
+[from]
+session = "capturelast"
+tick = 13
+cycle = 7624016214
+
+[trace]
+hash = "98b9768f553e65db096f674b335f859be83d3e0ef2f06124109e7aab20dc846c"
+run = "f893e5fadc2bf40941c6c1c3f4c3e2674088d9a3189b6c6ff088eafda2b8e93e"
+ticks = 39
+clockwork = "0.1.0"
+memory = "e8e95cb997b782e04ae2e49b94cb0a28a19457eede71a6db7e6097cc2f013ea8"
+identity = "7cf5c8c0beb58d4db35fc0b1a8621dfc14311b69750682422b81581a5e420208"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell north of the one to capture (59, 25)"
+
+[edit.value]
+x = 7616
+y = 3264
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell north of the one to capture (59, 25)"
+
+[edit.value]
+x = 7616
+y = 3264
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the one to capture, +y"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the player's health 500"
+
+[edit.value]
+hp = 500
+max_hp = 500
+
+[[edit]]
+tick = 5
+at = "ACD.EXE+6A3B9"
+type = "u16"
+note = "a scenario: the woken one to capture's health (creature record 0's +59h, the creatures' segment 6B4Eh: a Nightblade, made over the record the arrival's creature had) 1, below half its most"
+value = 1
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].kind"
+note = "a scenario: the player's one item made a long bow (kind 11h, its class 11h)"
+value = 17
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the bow worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: a class from 10h, type 6)"
+value = 6

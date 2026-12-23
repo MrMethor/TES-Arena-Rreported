@@ -425,7 +425,7 @@ pub(crate) fn actor_in_cell(actor_cells: &[u16], key: u16, missile_hit: &mut u16
 
 impl Arena {
     /// `missiles_step` (+2A131): the sounds it makes come back for the pass's order.
-    pub(crate) fn missiles_step(&mut self, listed: &mut Vec<Listing>) -> Vec<(u8, u16)> {
+    pub(crate) fn missiles_step(&mut self, listed: &mut Vec<Listing>, tick: &Tick) -> Vec<(u8, u16)> {
         let mut played = Vec::new();
         for i in 0..self.missiles.records.len().min(MISSILES) {
             let m = &mut self.missiles.records[i];
@@ -446,7 +446,7 @@ impl Arena {
                 self.missiles.count = self.missiles.count.wrapping_sub(1);
                 continue;
             }
-            if (m.angle as i16) >= 0 && self.missile_flies(i, &mut played) {
+            if (m.angle as i16) >= 0 && self.missile_flies(i, &mut played, tick) {
                 continue;
             }
             // +2A1A7: the light where it is now; `+0FDEA`: in the view's lists.
@@ -497,14 +497,14 @@ impl Arena {
     }
 
     /// Its two moves. True when it stopped.
-    fn missile_flies(&mut self, i: usize, played: &mut Vec<(u8, u16)>) -> bool {
+    fn missile_flies(&mut self, i: usize, played: &mut Vec<(u8, u16)>, tick: &Tick) -> bool {
         for _ in 0..STEPS {
             let m = &mut self.missiles.records[i];
             let along = |at: u16| ((STEP * i32::from(sine(at >> 1))) >> 16) as u16;
             m.x = m.x.wrapping_add(along(m.angle));
             m.y = m.y.wrapping_add(along(m.angle.wrapping_add(0x100)));
             if self.missile_blocked(i) {
-                self.missile_stopped(i, played);
+                self.missile_stopped(i, played, tick);
                 return true;
             }
         }
@@ -593,7 +593,7 @@ impl Arena {
     /// `+2A1D1`: it stops: one less. Not bursting, its light off, or an arrow stopped by an enemy in its cell
     /// (`missile_blocked`'s AX 1) strikes it (`+2A258`). Bursting (+2A1FB): its sound, the middle of its cell, 10 up,
     /// the burst's state (the flying's less 0Ch) for as many passes as that picture has frames, one more again.
-    fn missile_stopped(&mut self, i: usize, played: &mut Vec<(u8, u16)>) {
+    fn missile_stopped(&mut self, i: usize, played: &mut Vec<(u8, u16)>, tick: &Tick) {
         let flats = (self.level.flat_base, self.level.inf_key().to_vec());
         let m = &mut self.missiles.records[i];
         self.missiles.count = self.missiles.count.wrapping_sub(1);
@@ -601,7 +601,7 @@ impl Arena {
         if m.flags & FLAG_BURSTS == 0 {
             if m.spell == ARROW {
                 if self.missile_hit != NONE && self.missile_hit >= FIRST_ENEMY {
-                    self.arrow_hit(played);
+                    self.arrow_hit(played, tick);
                 }
                 return;
             }
@@ -627,8 +627,10 @@ impl Arena {
     }
 
     /// `+2A258`: an arrow struck the enemy `missile_hit` names (its byte, by 1Ch from DS:0AB3: DS:0C57 on, an enemy):
-    /// the player attacks it as a swing does (`+03B6D`, `Attack::attack`, with the bow's weapon type).
-    fn arrow_hit(&mut self, played: &mut Vec<(u8, u16)>) {
+    /// the player attacks it as a swing does (`+03B6D`, `Attack::attack`, with the bow's weapon type). Within the
+    /// blow, the bow broken (`+2AC2B`) and a capture job's person beaten (`+2B1ED`), as a swing's are, the sounds so
+    /// far played before; the view not drawn yet, a box goes over the last pass's.
+    fn arrow_hit(&mut self, played: &mut Vec<(u8, u16)>, tick: &Tick) {
         let actor = usize::from(self.missile_hit as u8);
         let (mut capture, mut broken) = (None, None);
         crate::attack::Attack {
@@ -657,11 +659,16 @@ impl Arena {
             broken: &mut broken,
         }
         .attack(actor);
-        if capture.is_some() {
-            unported("a capture job's person beaten by an arrow (ACD.EXE+2B1ED from +2A258)");
+        if broken.is_some() || capture.is_some() {
+            for (id, cell) in std::mem::take(played) {
+                self.play_sound(id, cell, tick);
+            }
         }
-        if broken.is_some() {
-            unported("the bow broken by an arrow's blow (ACD.EXE+2AC2B from +2A258)");
+        if let Some(at) = broken {
+            self.item_breaks(tick, at, false);
+        }
+        if let Some(defender) = capture {
+            self.person_captured(tick, defender);
         }
     }
 

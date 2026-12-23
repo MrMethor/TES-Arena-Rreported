@@ -2236,6 +2236,7 @@ impl Arena {
         let view = (self.moved.x, self.moved.y);
         let mut listed = Vec::new();
         let mut played = Vec::new();
+        let drawn_from = self.drawn.len();
         self.creatures_seen(view, &mut listed, &mut played).update_actors();
         if let Some(at) = self.broken_item.take() {
             self.item_breaks(tick, at, false);
@@ -2245,8 +2246,12 @@ impl Arena {
         for (id, cell) in std::mem::take(&mut played) {
             self.play_sound(id, cell, tick);
         }
-        for (id, cell) in self.missiles_step(&mut listed) {
+        for (id, cell) in self.missiles_step(&mut listed, tick) {
             self.play_sound(id, cell, tick);
+        }
+        // A message box their steps showed came before the view (`Drawn::ViewNext`).
+        if self.drawn[drawn_from.min(self.drawn.len())..].iter().any(|d| matches!(d, drawn::Drawn::TextBox { .. })) {
+            self.drawn.push(drawn::Drawn::ViewNext);
         }
         // The renderer's lists (`clear_pass_tables` empties them first), as the view will draw them.
         // A place left in the last pass: its lists still there, by the records as they are now.
@@ -5440,6 +5445,15 @@ impl Screen {
         let Some(kept) = self.camera.replace(scene.camera) else {
             return;
         };
+        // A message box the actors' or the missiles' step showed and took off (`+1730C`: an artifact a creature's blow
+        // broke, a job's person an arrow captured), before the view: over the buffer and the screen as the last pass
+        // left them.
+        let view_next = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::ViewNext));
+        if let Some(at) = view_next
+            && let Some(r) = message_box(&scene.drawn[..at])
+        {
+            self.records(&scene.drawn[r], frame);
+        }
         let camera = scene.view_camera.unwrap_or(kept);
         let liquid = std::mem::replace(&mut self.liquid, scene.sight.liquid);
         // The animation is the one `liquid_seen` picks as the pass begins (+0A483).
@@ -5907,10 +5921,12 @@ impl Screen {
         // picture, below; any other before it.
         let compass_at = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Compass));
         let weapon_at = scene.drawn[..compass_at.unwrap_or(0)].iter().position(|d| matches!(d, drawn::Drawn::Weapon));
+        let from = view_next.map_or(0, |at| at + 1);
         if let Some(at) = compass_at
-            && let Some(r) = message_box(&scene.drawn[..weapon_at.unwrap_or(at)])
+            && from <= weapon_at.unwrap_or(at)
+            && let Some(r) = message_box(&scene.drawn[from..weapon_at.unwrap_or(at)])
         {
-            self.records(&scene.drawn[r], frame);
+            self.records(&scene.drawn[from + r.start..from + r.end], frame);
         }
         // +05104, after the greeting and before the weapon: the fog layer over the view, through the light block, the
         // view's height (DS:C3A2) its rows'.
@@ -6989,7 +7005,7 @@ impl Screen {
             Drawn::Piece(p) => interface::piece(&mut self.buffer, p),
             Drawn::Through { x, y, size, table } => interface::through(&mut self.buffer, (*x, *y), *size, table),
             Drawn::ViewStart { camera, .. } => self.camera = Some(*camera),
-            Drawn::Compass | Drawn::Weapon => {}
+            Drawn::Compass | Drawn::Weapon | Drawn::ViewNext => {}
             Drawn::Wait => {}
             Drawn::Held => self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 }),
             Drawn::Interface {

@@ -1,0 +1,12 @@
+# From capturelast's tick 13, capture's scenario (a cell north of the one to capture, facing it, the player's health
+# 500, its health 1 once woken), and the player's one item a long bow, worn: the sensed one's message box answered by
+# a click (the space comes before it opens), then the right button held over the view's middle shoots arrows at it: the first that strikes it captures it (+2B1B4:
+# +2B1ED within the arrow's blow, +2A258: a portrait, the job's flags | 20h, its words in a message box), the box
+# answered. Clicks give x twice the game's.
+954000:{keydown space}
+954300:{keyup space}
+955500:{mouse 320 80 2}{mouse 320 80 0}
+956500:{mouse 320 80 2}
+959500:{mouse 320 80 0}
+962000:{keydown space}
+962300:{keyup space}

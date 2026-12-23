@@ -1,0 +1,7 @@
+# From dungeon's tick 441, a scenario (the edits: the shortsword a long bow, worn, at condition 1, weapon_type 6).
+# The right button held with the mouse over the view's middle shoots an arrow at the rat ahead each bow_cooldown: the
+# first that strikes it wears the bow to none (+2AB8C), "Your Long Bow is broken." (+2AC2B within the arrow's blow,
+# +2A258), the fists after. Clicks give x twice the game's.
+557800:{mouse 320 80 0}
+560500:{mouse 320 80 2}
+565000:{mouse 320 80 0}

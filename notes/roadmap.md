@@ -230,5 +230,7 @@ command line's game number, a creature's body clicked, the guild closed with ene
 a play reaches them. 2026-12-23: a chest's lock (`+299E6`: shut, picked, opened by Open's mode, its pile; quirks
 `chest_lock_roll_dropped` and `chest_pilfered_check_player_record`, both shown) and a key with no text (`+29BDC`):
 sessions `chestpick`, `chestopen`, `worthlesskey`, each matching whole; a creature's body clicked was ported already
-(`+29B4D`, `Arena::creature_picked`: notes/systems.md, "Loot"), its note in the pick (`+29B3D`) only misplaced. After items 1 to 3, a play of the person's from power-on through a first hour, followed alongside,
+(`+29B4D`, `Arena::creature_picked`: notes/systems.md, "Loot"), its note in the pick (`+29B3D`) only misplaced. The
+bow broken by an arrow's blow and a job's person captured by one (`+2A258`: `+2AC2B`, `+2B1ED`; a box before the view
+over the last pass's picture): sessions `bowbreak`, `arrowcapture`, each matching whole. After items 1 to 3, a play of the person's from power-on through a first hour, followed alongside,
 finds what the scripts missed.

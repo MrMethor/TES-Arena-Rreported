@@ -1,0 +1,40 @@
+description = "from dungeon's tick 440, a scenario: the shortsword made a long bow, worn, at condition 1; arrows at the rat ahead: the first to strike breaks it (+2AC2B within the arrow's blow, +2A258)"
+inputs = "bowbreak.inputs"
+seconds = 568.0
+
+[from]
+session = "dungeon"
+tick = 441
+cycle = 4456491879
+
+[trace]
+hash = "c5af0e8e80a2c167e2022e6c5a37d992d2d7f15b7694bcf712e35ac593d40670"
+run = "7dafd631ce13a74e317e08a22612c2f861c10247400c40c9fc575102e7dca93a"
+ticks = 50
+clockwork = "0.1.0"
+memory = "27b780be1c19f9661ba60bc5f7341b0f47ce7952ba342ae0b6e26109ec7c7a42"
+identity = "f51e0b2cccec8319fdff4b76903b9e6fb7f90fd1ef2940561637ddfcbb6f9057"
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].kind"
+note = "a scenario: the shortsword made a long bow (kind 11h, its class 11h)"
+value = 17
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].flags"
+note = "a scenario: the bow worn"
+value = 196
+
+[[edit]]
+tick = 2
+at = "player_record.items[0].condition"
+note = "a scenario: the bow's condition 1, so an arrow's blow's wear (+2AB8C) breaks it (+2AC2B)"
+value = 1
+
+[[edit]]
+tick = 2
+at = "weapon_type"
+note = "a scenario: the worn weapon's type (+18C5A: a class from 10h, type 6)"
+value = 6

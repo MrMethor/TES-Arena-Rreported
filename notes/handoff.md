@@ -24,7 +24,9 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   whole (notes/systems.md, "Loot"). The census of `0c56949` was stopped in its recording phase (one emulator at a
   time, hours for the 413 sessions the hook `pool_word` made stale; its 27 recordings stay in the cache): a census at
   the commit after it counts both. A key on the floor is clickable only 180 to 230 away (the reach, and the view's
-  middle zone ending at y 115).
+  middle zone ending at y 115). Then the arrow's blow's paths (`+2A258`): the bow broken (`bowbreak`) and a job's person captured
+  (`arrowcapture`), a box before the view drawn over the last pass's picture (`Drawn::ViewNext`). Rrecreate D265: a
+  census records the stale sessions side by side, each after its base (the census of e8e7f3c was stopped for it).
 - **2026-12-22**: the person's release (Windows packages at `a29c798`); then the renderer's still flat (`+0C26E`) and
   a building's song after a cinematic (`+264EF`); a room's rest with a vision (`roomvision`, `roomvisionheal`); the
   game menu's music volume told to the driver, a held button stepping each round (`musicvolume`); a person's
