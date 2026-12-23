@@ -42,8 +42,19 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   Windows packages built at it and given. Then a price past 65000 haggled at its half (`+1998E`, DS:65A5; quirks
   `haggle_halved_price_paid_half`, `haggle_price_past_word`, both shown) and a list box cancelled (`+31F05`); sessions
   `sellhalved`, `sellwrapped` (scenarios: the shortsword's price 100001 and 200001). `rrc scope NAMES` sets the
-  scope to those names alone: to add, edit `rrc.toml`'s list. Next: a free play from power-on through Clockwork's
-  serve (`clockwork ask`, the person's wish), saved in stretches as sessions and counted.
+  scope to those names alone: to add, edit `rrc.toml`'s list. The person's rule since: test every approach end to
+  end on a small case before building on it (`RULES.md`). Testing the play by the agent (the original stepped
+  through `clockwork serve` from power-on, its lines a session, a stretch cut from its tick 8 compared tick by tick
+  with the whole) found a toolkit fault, Rrecreate D267: a cut now runs as its base did, its gates going on and a
+  button held at its start let go when the base let go of it. All 440 sessions recorded again
+  (`clockwork/tools/speed/rerecord.py --jobs 3`, 36 min: run it after any change to Clockwork's machine, since a
+  census never records again for one): 33 cut while a button was held changed (`dungeon`'s ticks 180 and 441: a
+  turn's left button and a swing's right one) and match whole; the person's 11 plays differ only by the records
+  changed since 11-23 (two followed again with `--other-build`, proved by their hashes). Stage 3's last named data
+  settled: five ignored, each with a `rrc watch` of `logpages`; `text_line_count` was the frame's 0FF5h (Print
+  sets DS to `[9030h]` first), not the data segment's, and was taken out. The census of `1ce67ca`: every field
+  matching in all 425, frames only `questtharnsecond`'s 61 ticks; stage 4 now (`rrc status` says what its gate
+  lacks). The play goes on from the name prompt (64 s).
 - **2026-12-22**: the person's release (Windows packages at `a29c798`); then the renderer's still flat (`+0C26E`) and
   a building's song after a cinematic (`+264EF`); a room's rest with a vision (`roomvision`, `roomvisionheal`); the
   game menu's music volume told to the driver, a held button stepping each round (`musicvolume`); a person's
