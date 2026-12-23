@@ -503,6 +503,10 @@ session = "journeysickno"
 run = "70930072e27d65dc3a13d657ed12abc71240955be1825d16350e95e6122f77c1"
 
 [[ran]]
+session = "kaelcreate"
+run = "2112aa5fd760a55b92cb0ab2d5447c245180279125188a51c976ea488101a276"
+
+[[ran]]
 session = "keys"
 run = "a6a77cd118c665a0e3a68826b7b2dcef81dc7ae677cf9b609f83426088574038"
 
@@ -2117,6 +2121,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2311,6 +2316,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2442,6 +2448,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2886,6 +2893,7 @@ sessions = [
     "twohanded",
     "weaponclass",
     "weaponclassraces",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2935,6 +2943,7 @@ sessions = [
     "live-20261119-0200",
     "live-20261119-1236",
     "newgame",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -2984,6 +2993,7 @@ sessions = [
     "live-20261119-0200",
     "live-20261119-1236",
     "newgame",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -3033,6 +3043,7 @@ sessions = [
     "live-20261119-0200",
     "live-20261119-1236",
     "newgame",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -3082,6 +3093,7 @@ sessions = [
     "live-20261119-0200",
     "live-20261119-1236",
     "newgame",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -3512,6 +3524,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3632,6 +3645,7 @@ sessions = [
     "sheetpotion",
     "sheetspellbook",
     "twohanded",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -3786,6 +3800,7 @@ sessions = [
     "sheetpotion",
     "sheetspellbook",
     "twohanded",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -3937,6 +3952,7 @@ sessions = [
     "sheetpotion",
     "sheetspellbook",
     "twohanded",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4198,6 +4214,7 @@ sessions = [
     "weaponclass",
     "weaponclassraces",
     "weaponcritical",
+    "kaelcreate",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -4212,6 +4229,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -12852,6 +12870,7 @@ sessions = [
     "sheetpotion",
     "sheetspellbook",
     "twohanded",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -12872,6 +12891,7 @@ sessions = [
     "live-20261119-0020",
     "live-20261119-0141",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -12911,6 +12931,7 @@ sessions = [
     "live-20261119-1236",
     "sheetdesc",
     "sheetequip",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -12925,6 +12946,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: +094F2 copies the off-screen buffer to the screen and 12 bytes of the creation screen's were never drawn; they read 0 here and in the port's buffer, and cell's frames match there"
 provenance = "agent"
@@ -13431,6 +13453,7 @@ sessions = [
     "sheetdrop",
     "sheetdropwhat",
     "sheetspellbook",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -13620,6 +13643,7 @@ sessions = [
     "twohanded",
     "weaponclass",
     "weaponclassraces",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13809,6 +13833,7 @@ sessions = [
     "twohanded",
     "weaponclass",
     "weaponclassraces",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13998,6 +14023,7 @@ sessions = [
     "twohanded",
     "weaponclass",
     "weaponclassraces",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -14047,6 +14073,7 @@ sessions = [
     "live-20261119-0200",
     "live-20261119-1236",
     "newgame",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -14246,6 +14273,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: +09C30 compares two NUL-ended names to their NULs: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads, collision_grid its first 256 bytes as +0FB3A uses them, and this is another use of it; and +23F1E's names, the new note's at DS:1044 (a 500-byte buffer whose first byte text_buffer_first names) and a note's at DS:1144"
 provenance = "agent"
@@ -14642,6 +14670,7 @@ sessions = [
     "weaponclass",
     "weaponclassraces",
     "weaponcritical",
+    "kaelcreate",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -14740,6 +14769,7 @@ sessions = [
     "sheetdropwhat",
     "sheetpotion",
     "sheetspellbook",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -15053,6 +15083,7 @@ sessions = [
     "weaponclass",
     "weaponclassraces",
     "weaponcritical",
+    "kaelcreate",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -16509,6 +16540,7 @@ sessions = [
     "weaponclasscb",
     "weaponclassraces",
     "weaponcritical",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16701,6 +16733,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16893,6 +16926,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17085,6 +17119,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17454,6 +17489,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17586,6 +17622,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17718,6 +17755,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17849,6 +17887,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17980,6 +18019,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -18112,6 +18152,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -18244,6 +18285,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -18686,6 +18728,7 @@ sessions = [
     "weaponclasscb",
     "weaponclassraces",
     "weaponcritical",
+    "kaelcreate",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -19454,6 +19497,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19586,6 +19630,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19718,6 +19763,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19863,6 +19909,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -20002,6 +20049,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -20017,6 +20065,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -20031,6 +20080,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -20172,6 +20222,7 @@ sessions = [
     "live-20261119-0020",
     "live-20261119-1236",
     "sheetpotion",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -20187,6 +20238,7 @@ sessions = [
     "live-20261119-0020",
     "live-20261119-1236",
     "sheetpotion",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -20477,6 +20529,7 @@ sessions = [
     "weaponclass",
     "weaponclassraces",
     "weaponcritical",
+    "kaelcreate",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -20657,6 +20710,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -20673,6 +20727,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -21541,6 +21596,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -21672,6 +21728,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -21769,6 +21826,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -21906,6 +21964,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -22091,6 +22150,7 @@ sessions = [
     "sheethelmquit",
     "weaponclass",
     "weaponclassraces",
+    "kaelcreate",
 ]
 verdict = "not a bug: +26814 builds a file name in place (the AUTOMAP name around the digits): the name's other characters, not past the digits"
 provenance = "agent"
@@ -22550,6 +22610,7 @@ sessions = [
     "live-20261118-1952",
     "live-20261119-0020",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -22587,6 +22648,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent"
@@ -22616,6 +22678,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent"
@@ -22645,6 +22708,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent"
@@ -22686,6 +22750,7 @@ sessions = [
     "live-20261119-0153",
     "live-20261119-0200",
     "live-20261119-1236",
+    "kaelcreate",
 ]
 verdict = "not a bug: the PKLITE stub unpacking the program, before it runs"
 provenance = "agent"

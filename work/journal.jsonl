@@ -19592,3 +19592,18 @@
 {"t":1798045619,"cmd":"show","args":["ACD.EXE+16AC7","--asm"],"ok":true,"sourced":3}
 {"t":1798045623,"cmd":"show","args":["ACD.EXE+280A2","--asm"],"ok":true}
 {"t":1798048611,"cmd":"work","args":["--run","--at","1ce67ca"],"ok":true,"session":"","end":"census at 1ce67ca started 1798045785"}
+{"t":1798048908,"cmd":"session","args":["add","kaelcreate","--seconds","98","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/kaelcreate.inputs","--description","the agent's free play from power-on: a Redguard Battlemage of Hammerfell made, to the attributes' first roll"],"ok":true}
+{"t":1798048932,"cmd":"record","args":["kaelcreate","--run"],"ok":true}
+{"t":1798048992,"cmd":"compare","args":["kaelcreate"],"ok":true,"session":"kaelcreate","end":"match"}
+{"t":1798049023,"cmd":"show","args":["ACD.EXE+16E8B"],"ok":true}
+{"t":1798049107,"cmd":"session","args":["set","kaelcreate","--seconds","133","--description","the agent's free play from power-on: a Redguard Battlemage of Hammerfell made, the points given, the face changed, into the story"],"ok":true}
+{"t":1798049138,"cmd":"record","args":["kaelcreate","--run"],"ok":true}
+{"t":1798049152,"cmd":"compare","args":["kaelcreate"],"ok":false,"session":"kaelcreate","end":"tick 88: player.record.spell_list[0]","sourced":1}
+{"t":1798049168,"cmd":"compare","args":["kaelcreate"],"ok":false,"session":"kaelcreate","end":"tick 88: player.record.spell_list[0]","sourced":1}
+{"t":1798049193,"cmd":"show","args":["ACD.EXE+144EE","--asm"],"ok":true}
+{"t":1798049248,"cmd":"compare","args":["kaelcreate"],"ok":false,"session":"kaelcreate","end":"tick 95: the files"}
+{"t":1798049278,"cmd":"session","args":["set","kaelcreate","--seconds","146","--description","the agent's free play from power-on: a Redguard Battlemage of Hammerfell made (a caster's spells), the points given, the face changed, the vision ended by Esc, into the start dungeon"],"ok":true}
+{"t":1798049314,"cmd":"record","args":["kaelcreate","--run"],"ok":true}
+{"t":1798049326,"cmd":"compare","args":["kaelcreate"],"ok":true,"session":"kaelcreate","end":"match"}
+{"t":1798049427,"cmd":"suspects","args":["kaelcreate"],"ok":true}
+{"t":1798049528,"cmd":"suspects","args":["kaelcreate"],"ok":true}

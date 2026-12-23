@@ -1,0 +1,55 @@
+# The agent's free play from power-on through Clockwork's serve: the title, the class list by Select, Battlemage, the
+# name Kael, Male, Hammerfell and its texts; the attributes (Int +8, Wil +5, Spd +5 by the arrows), Done, Save stats,
+# the face clicked twice, Done; the story's vision ended by Esc, into the start dungeon.
+12300:{enter}
+16200:{enter}
+22500:{enter}
+27000:{enter}
+29500:{enter}
+31300:{mouse 360 112 0}
+31700:{click 360 112}
+43000:{esc}
+49400:{mouse 330 150 0}
+49800:{mouse 320 159 0}
+50200:{click 320 159}
+55300:{click 260 104}
+61300:{click 260 104}
+64301:Kael{enter}
+67302:{click 318 124}
+70302:{click 210 80}
+73302:{click 320 95}
+75302:{click 200 82}
+78302:{click 318 126}
+81302:{click 320 95}
+84302:{click 320 95}
+87302:{click 320 95}
+91302:{click 320 95}
+98302:{click 320 95}
+100302:{click 32 63}
+101802:{click 84 64}
+102402:{click 84 64}
+103002:{click 84 64}
+103602:{click 84 64}
+104202:{click 84 64}
+104802:{click 84 64}
+105402:{click 84 64}
+106002:{click 84 64}
+107802:{click 32 70}
+109302:{click 84 71}
+109902:{click 84 71}
+110502:{click 84 71}
+111102:{click 84 71}
+111702:{click 84 71}
+113302:{click 32 86}
+114803:{click 84 86}
+115403:{click 84 86}
+116003:{click 84 86}
+116603:{click 84 86}
+117203:{click 84 86}
+118803:{click 48 185}
+121303:{click 318 100}
+124303:{click 320 95}
+126003:{click 510 30}
+127203:{click 510 30}
+128803:{click 48 185}
+139803:{esc}

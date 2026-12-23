@@ -1024,6 +1024,8 @@ impl Arena {
             self.saved.set_engine_byte(RECORD_SPELLS + 2, 0x3E);
             self.spells.known.resize(0xA2, 0);
             self.spells.known[..2].copy_from_slice(&[0x3D, 0x3E]);
+            // The record's copy of the same bytes, as the guild's and the Spellmaker's writes keep it.
+            self.player.record.spell_list.0[..2].copy_from_slice(&[0x3D, 0x3E]);
         }
     }
 
