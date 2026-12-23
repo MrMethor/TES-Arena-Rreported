@@ -1,0 +1,135 @@
+description = "from dungeon's tick 440, a scenario: the player's own spell of Disintegrate (effect 07h, chance 0) on the caster: the roll at or over it, the player's health FFFFh and +2B0B0 on its record, a creature's end (quirk disintegrate_player_as_creature): its items unequipped, its record dead, its experience doubled, the world going on"
+inputs = "disintegrateself.inputs"
+seconds = 572.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "45a99ade6a9382d6cdbd47e9e8863a7fb968ef05a2e4dfaf018aaedec9d448b8"
+run = "ee103619962034da5d1f7b715f3869347d03927cd9dd0393e171bf74893eb84b"
+ticks = 26
+clockwork = "0.1.0"
+memory = "5f00504de0793c990216d24b09db349d51fba2f3ed296dbf9ecce23325d646b3"
+identity = "d4e813897df102eb4ca7ef5655c03f0055db43d649e0ad82b51fce611d1be033"
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "known_spells"
+type = "u8[2]"
+note = "a scenario: the player's own spell 0 known, twice (one spell's row is DS:1044's stale byte: quirk single_spell_stale_row)"
+value = [
+    128,
+    128,
+]
+
+[[edit]]
+tick = 2
+at = "own_spell_records"
+type = "u8[85]"
+note = "a scenario: own spell 0, Disintegrate on the caster (effect 07h, chance 0, target +24h 0)"
+value = [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0,
+    7,
+    255,
+    255,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10,
+    0,
+    68,
+    105,
+    115,
+    105,
+    110,
+    116,
+    101,
+    103,
+    114,
+    97,
+    116,
+    101,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off"
+value = 8448

@@ -1,0 +1,94 @@
+description = "from dungeon's tick 180 (no enemies active), a scenario: a status record on the player that takes 5 health a minute, the player's shield 3: the first minute's harm goes through the shield first (+2EFC5: +2A93F), the shield none and 2 taken, then 5 a minute"
+inputs = "statusshield.inputs"
+seconds = 530.0
+
+[from]
+session = "dungeon"
+tick = 180
+cycle = 4023339007
+
+[trace]
+hash = "6cdd3dfa5e956c8df4c93f60fed395c8eb2196b9da72748e4961d4dffaa01f9a"
+run = "1b60035b8b45f941e15ddd13fb17ff9a2f8f5dfd3dc90d19df4108b3c6607ebf"
+ticks = 132
+clockwork = "0.1.0"
+memory = "4dfc19fae33237b70095777210649faf966c1fd633ed5c2371aa76b42395bbbb"
+identity = "11b7782f0a063fd147c998df62f74dcc4f607ca244043eecc98c0a6dbfe45499"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3C060"
+type = "u8[60]"
+note = "a scenario: status_records' first record on the player (+28h 01A4h:3CB8h): health's step -5 (+0Eh) each minute (+4 period 1, +0 a step at the next), 30 minutes (+2), no second part (+16h FFFDh); kind 1, poisoned (+3Ah); kept its attributes, health 3, stamina 17802 (+38h 8Ah: status_check_bits keeps it)"
+value = [
+    1,
+    0,
+    30,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    251,
+    255,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    253,
+    255,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    164,
+    1,
+    184,
+    60,
+    141,
+    115,
+    110,
+    105,
+    128,
+    143,
+    120,
+    146,
+    3,
+    0,
+    0,
+    0,
+    138,
+    69,
+    1,
+    0,
+]
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the health 30, the shield 3, the record's flags poisoned (2), as status_add (+2ECD2) leaves them"
+
+[edit.value]
+flags = 16386
+hp = 30
+shield = 3

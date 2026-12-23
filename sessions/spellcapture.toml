@@ -1,0 +1,84 @@
+description = "From capture's scenario, the player a caster who knows general spell 6 (Wizard's Fire, harm by fire): thrown at the capture job's person, at health 1, its harm captures it (+2B1B4 from +2B0B0), its words in a message box"
+inputs = "spellcapture.inputs"
+seconds = 973.0
+
+[from]
+session = "capturelast"
+tick = 13
+cycle = 7624016214
+
+[trace]
+hash = "293a4afd1be5b5b0685af8a3f0b0860eebcd967bc591723c57de85f2da6ad463"
+run = "8624995e578bc6ffda7b112aaf3622ad05ed0bf05a7f8599a1bd038da5e501c8"
+ticks = 46
+clockwork = "0.1.0"
+memory = "f4835076b4c3e3f6ed976d65f438724690acdf396b6d7ba0e7aeb42b7b23079b"
+identity = "4991eeae60e21fe88f82caa84344cd33b20b5263fc93e2c6757829b3541468b6"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: a cell north of the one to capture (59, 25)"
+
+[edit.value]
+x = 7616
+y = 3264
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: a cell north of the one to capture (59, 25)"
+
+[edit.value]
+x = 7616
+y = 3264
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the one to capture, +y"
+value = 0
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: the player's health 500"
+
+[edit.value]
+hp = 500
+max_hp = 500
+
+[[edit]]
+tick = 9
+at = "ACD.EXE+6A3B9"
+type = "u16"
+note = "a scenario: the woken one to capture's health (creature record 0's +59h, the creatures' segment 6B4Eh: a Nightblade, made over the record the arrival's creature had, here at tick 8 as the spell list opens) 1, below half its most"
+value = 1
+
+[[edit]]
+tick = 2
+at = "player_record"
+note = "a scenario: a caster"
+
+[edit.value]
+class = 35
+magic = 5000
+spells = 2
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BF0B"
+type = "u8[2]"
+note = "a scenario: the spells known"
+value = [
+    6,
+    6,
+]
+
+[[edit]]
+tick = 2
+at = "player_flags"
+note = "a scenario: the no-spells flag off (2448h less 8)"
+value = 9280

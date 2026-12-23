@@ -525,15 +525,19 @@ impl Waking<'_> {
 
     /// ACD.EXE+25164: an item carried, of up to 20 tries: armour (`+201C9`) or a weapon (`+201F2`) by a coin's
     /// toss, its condition times a rolled factor, until one the record's class can use (ACD.EXE+190B2);
-    /// after 20, the last.
+    /// after 20, the last. A person's armour only if its class wears any (`+19097`: 3276:3CA4's, by its class & 1Fh,
+    /// not 3), else the next try, and none after the 20th.
     fn magic_item(&mut self, record: usize, level: u8) {
         let class = self.creatures[record].class;
         let mut item = [0u8; ITEM];
-        for _ in 0..20 {
+        for left in (1..=20).rev() {
             item = if self.random.range(0, 2) == 0 {
-                if self.creatures[record].flags & 0x1000 == 0 {
-                    unported("a person's item (ACD.EXE+19097)");
-                    return;
+                let none = byte(SEG_3276, 0x3CA4 + u32::from(class & 0x1F)) == 3;
+                if self.creatures[record].flags & 0x1000 == 0 && none {
+                    if left == 1 {
+                        return;
+                    }
+                    continue;
                 }
                 armour(self.random, level)
             } else {

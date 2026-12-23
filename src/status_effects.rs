@@ -12,7 +12,7 @@
 use crate::random::Random;
 use crate::saves::Carried;
 use crate::spell_effects::Target;
-use crate::{Arena, Creature, unported};
+use crate::{Arena, Creature};
 
 /// The image's data segment.
 const DS: u32 = 0x3BA00;
@@ -448,9 +448,9 @@ impl Arena {
             reached += u16::from(at_limit);
         }
         if hp_by != 0 {
-            if hp_by < 0 && r.shield != 0 {
-                unported("a status effect's harm on a shield (ACD.EXE+2A93F)");
-            }
+            // +2EFC5: a harm on a record with a shield goes through it first (`+2A93F`, a spell's harm's); the step goes
+            // on with what is left, none included, which moves nothing (`+2F07B` with 0).
+            let hp_by = if hp_by < 0 && r.shield != 0 { crate::spell_effects::shielded(r, hp_by) } else { hp_by };
             if r.flags & 0x80 != 0 && r.flags & 0x4000 == 0 {
                 // +2F01B (a creature's record with flags 80h, its own spell's): a harm lowers its most too; its health
                 // moved, kept at its most when raised (signed), neither counted as moved nor reached (no `+2F07B`);
@@ -472,8 +472,10 @@ impl Arena {
                 let (value, at_limit) =
                     clamp(i32::from(r.hp as i16) + i32::from(hp_by), hp_by, limit);
                 r.hp = value;
-                moved += 1;
-                reached += u16::from(at_limit);
+                if hp_by != 0 {
+                    moved += 1;
+                    reached += u16::from(at_limit);
+                }
                 // +2F0A6: health at 0 is a death (+2F0C9: the player's, or +2F0E8); a creature's is `+2F0E8` (+2B0B0) anyway.
                 let (hp, flags) = (r.hp, r.flags);
                 if flags & 0x4000 != 0 && hp == 0 {

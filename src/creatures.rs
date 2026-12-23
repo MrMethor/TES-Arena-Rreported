@@ -1052,10 +1052,18 @@ impl Creatures<'_> {
         self.spells.active_set(slot, 0x14, 0xFFFE);
         let a = &self.actors[i];
         let towards = crate::combat::angle(a.x, a.y, self.view.0, self.view.1);
+        let held = crate::combat::angle_remainder(a.x, a.y, self.view.0, self.view.1);
         let from = (a.x, a.z, a.y);
         let flats = (self.level.flat_base, self.level.inf_key().to_vec());
-        let launched =
-            crate::missiles::creature_launch(self.missiles, self.random, (flats.0, &flats.1), from, towards, slot, &record);
+        let launched = crate::missiles::creature_launch(
+            self.missiles,
+            self.random,
+            (flats.0, &flats.1),
+            from,
+            (towards, held),
+            slot,
+            &record,
+        );
         if let Some((index, cell)) = launched {
             self.listed.push(Listing { effect: false, missile: true, index, cell: (from.0 >> 7, from.2 >> 7), layer: 0 });
             self.played.push((7, cell));

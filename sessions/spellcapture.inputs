@@ -1,0 +1,15 @@
+# From capturelast's tick 13, capture's scenario (a cell north of the one to capture, facing it, the player's health
+# 500, its health 1 once woken), the player a caster who knows general spell 6 (Wizard's Fire): the sensed one's message box answered
+# by a click (the space comes before it opens); C, Enter once the list is up (the first row), a click on the view's
+# middle throws it; it strikes the one to capture: captured within its harm (+2B0B0's +2B1B4: a portrait, the job's
+# flags | 20h, its words in a message box), the box answered. Clicks give x twice the game's.
+954000:{keydown space}
+954300:{keyup space}
+955500:{mouse 320 80 2}{mouse 320 80 0}
+956500:{keydown c}
+956800:{keyup c}
+961000:{keydown enter}
+961300:{keyup enter}
+963000:{click 320 70}
+968500:{keydown space}
+968800:{keyup space}

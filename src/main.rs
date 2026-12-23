@@ -435,6 +435,10 @@ struct Arena {
     /// An item a blow on the player broke, for `item_breaks` after the actors.
     #[serde(skip)] // not fed: set and taken in one pass's actors
     broken_item: Option<usize>,
+    /// A capture job's person a spell's harm took (`+2B0B0`): its words to come among the step's sounds after this many
+    /// (`step_sounds`, `captured_spoken`).
+    #[serde(skip)] // not fed: set and taken in one step of a pass
+    capture_words: Option<usize>,
     /// DS:1AA4 (`artifact_kind`): the kind & 7Fh of the artifact that broke last (`+2AC30`), which `%arc` names, or the
     /// whole kind of the artifact worn last (`+169B4`).
     #[serde(default)]
@@ -2243,12 +2247,9 @@ impl Arena {
         }
         self.self_casts_applied(&mut played);
         // The sounds the actors played (play_sound), in their order, and the missiles' (+2A131, after them).
-        for (id, cell) in std::mem::take(&mut played) {
-            self.play_sound(id, cell, tick);
-        }
-        for (id, cell) in self.missiles_step(&mut listed, tick) {
-            self.play_sound(id, cell, tick);
-        }
+        self.step_sounds(std::mem::take(&mut played), tick);
+        let played = self.missiles_step(&mut listed, tick);
+        self.step_sounds(played, tick);
         // A message box their steps showed came before the view (`Drawn::ViewNext`).
         if self.drawn[drawn_from.min(self.drawn.len())..].iter().any(|d| matches!(d, drawn::Drawn::TextBox { .. })) {
             self.drawn.push(drawn::Drawn::ViewNext);
@@ -2775,8 +2776,12 @@ impl Arena {
         match blow_after {
             // +03EBE, within the blow.
             Some(combat::BlowAfter::Crime) => self.crime(),
-            // +03DCB, within the blow: the wall bashed open acts as one clicked (+043B1).
-            Some(combat::BlowAfter::Opened) => self.wall_bashed_open(tick),
+            // +03DCB, within the blow (after the weapon's picture, `Drawn::Weapon`): the wall bashed open acts as one
+            // clicked (+043B1).
+            Some(combat::BlowAfter::Opened) => {
+                self.drawn.push(drawn::Drawn::Weapon);
+                self.wall_bashed_open(tick);
+            }
             None => {}
         }
         // A bow's arrow, in the view's lists as it flies (`+0FDEA`'s `+0BFC0`).
@@ -2938,7 +2943,9 @@ impl Arena {
                         // +01644: the spells' durations, the status effects (+2EE38), then the rest of the event.
                         self.calendar().minute_durations();
                         self.status_effects_step();
+                        self.captured_spoken(tick);
                         self.zero_attributes();
+                        self.captured_spoken(tick);
                         if !self.calendar().minute_event() {
                             // +26B50: the level-up, before the minute's rest.
                             let levels = std::mem::take(&mut self.levels_gained);
@@ -3189,6 +3196,29 @@ impl Arena {
     /// dissolve and the copy; its waits (`message_wait`); taken off, the dissolve, the copy.
     pub(crate) fn boxed_message(&mut self, tick: &Tick, text: Vec<u8>, look: (u32, interface::Tiles, u8)) {
         self.boxed_message_in(tick, text, look, interface::SCREEN_CLIP);
+    }
+
+    /// A step's sounds (`play_sound`), and among them the words of a capture a spell's harm made (`capture_words`):
+    /// within the harm in the original (`+2B1ED`), after the sounds before it and before those after.
+    pub(crate) fn step_sounds(&mut self, played: Vec<(u8, u16)>, tick: &Tick) {
+        let at = self.capture_words.take().map(|at| at.min(played.len()));
+        let (before, after) = played.split_at(at.unwrap_or(played.len()));
+        for &(id, cell) in before {
+            self.play_sound(id, cell, tick);
+        }
+        if at.is_some() {
+            self.captured_words(tick);
+        }
+        for &(id, cell) in after {
+            self.play_sound(id, cell, tick);
+        }
+    }
+
+    /// The words of a capture a harm made in a step that plays no sound (`capture_words`), at its end.
+    pub(crate) fn captured_spoken(&mut self, tick: &Tick) {
+        if self.capture_words.take().is_some() {
+            self.captured_words(tick);
+        }
     }
 
     /// `boxed_message` from the world's pass: centred on the clip then (`clip_rect`): in the command keys the one
@@ -5943,10 +5973,14 @@ impl Screen {
         {
             self.records(&scene.drawn[w + r.start..w + r.end], frame);
         }
-        // A building entered within the blow (a wall bashed open, `+03DCB`): `+04118`'s fade (`+16EF2`) of the screen
-        // the last pass left, the buffer and the screen cleared after the weapon's picture; the interior is the next
-        // pass's.
-        if scene.drawn[..compass_at.unwrap_or(scene.drawn.len())].contains(&drawn::Drawn::Darkened) {
+        // A building entered within the blow (a wall bashed open, `+03DCB`, after `Drawn::Weapon`): `+04118`'s fade
+        // (`+16EF2`) of the screen the last pass left, the buffer and the screen cleared after the weapon's picture; the
+        // interior is the next pass's. (A screen's own darkening in the pass, the sheet's or the logbook's, is its.)
+        let blow = scene.drawn.iter().position(|d| matches!(d, drawn::Drawn::Weapon));
+        if blow
+            .and_then(|w| scene.drawn.get(w..compass_at.unwrap_or(scene.drawn.len())))
+            .is_some_and(|after| after.contains(&drawn::Drawn::Darkened))
+        {
             self.drawn(&drawn::Drawn::Darkened, frame);
         }
         self.keys

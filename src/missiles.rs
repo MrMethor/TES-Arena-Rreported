@@ -295,14 +295,17 @@ impl Walker<'_> {
 /// `missile_launch` (+29FD2) from a creature's actor at `from` (x, z, y) turned `angle`: the first free record, flags
 /// 200h | 800h | 1000h (it bursts: its active spell's +0Ah has 20h), half the actor's height up (+0FDEA's, over
 /// +2A001's 3Ch and +2A043's sum); `missile_picture` (+2A5CA) with AX 1: a state by the spell's element and a roll, one frame
-/// (no delay; element 5 not ported); its angle the actor's doubled, its light (radius 1F4h) and its look (`+0FDEA`),
-/// 1Eh passes; one more flies. The record and the cell, for the view's lists and the sound thrown (7).
+/// (no delay); element 5 state 5, no roll, and DX as it came, `held` (the angle's remainder, +01226's), its delay
+/// that less one: the player's own bug (`missile_no_element_held_by_pointer`), which changes nothing here, as no
+/// general spell that reaches (+24h above 0) is of element 5 (SPELLSG's), and a creature casts those alone; its angle
+/// the actor's doubled, its light (radius 1F4h) and its look (`+0FDEA`), 1Eh passes; one more flies. The record and
+/// the cell, for the view's lists and the sound thrown (7).
 pub(crate) fn creature_launch(
     missiles: &mut Missiles,
     random: &mut Random,
     (flat_base, inf): (u16, &[u8]),
     (x, z, y): (u16, i16, u16),
-    angle: u16,
+    (angle, held): (u16, u16),
     spell: u16,
     record: &[u8],
 ) -> Option<(usize, u16)> {
@@ -312,18 +315,18 @@ pub(crate) fn creature_launch(
         return None;
     };
     let element = usize::from(record.get(ELEMENT).copied().unwrap_or(0));
-    if element == 5 {
-        unported("a creature's thrown spell of element 5 (ACD.EXE+2A5D3)");
-        return None;
-    }
-    let roll = u32::from(random.word() & 1) * 2 + 1;
-    let state = rrc_runtime::original::program().bytes(STATES + (element as u32 * 4) + roll, 1)[0];
+    let (state, frames) = if element == 5 {
+        (5, held)
+    } else {
+        let roll = u32::from(random.word() & 1) * 2 + 1;
+        (rrc_runtime::original::program().bytes(STATES + (element as u32 * 4) + roll, 1)[0], 1)
+    };
     let light = missiles.light_on(x, y, RADIUS);
     let m = &mut missiles.records[slot];
     m.flags = FLAG_MISSILE | FLAG_CREATURE | FLAG_BURSTS;
     m.state = state.wrapping_add(FLYING);
     m.spell = spell;
-    m.delay = 0;
+    m.delay = frames.wrapping_sub(1);
     m.angle = angle << 1;
     m.x = x;
     // +2A001 sets 3Ch and +2A043 adds half the actor's height, up; +0FDEA writes the half over it.
@@ -749,9 +752,7 @@ impl Arena {
         if std::mem::take(&mut self.missiles.weapon_again) {
             self.weapon_type();
         }
-        for (id, cell) in played {
-            self.play_sound(id, cell, tick);
-        }
+        self.step_sounds(played, tick);
     }
 
     /// Wanderlight (+29F60): a missile of flags 200h from the moved position along the player's angle, with a light of

@@ -251,6 +251,10 @@ session = "deathspell"
 run = "61b6039aa53f22851184fe63d76b9b9551924208a445c836e72eb7223cc2b67a"
 
 [[ran]]
+session = "disintegrateself"
+run = "ee103619962034da5d1f7b715f3869347d03927cd9dd0393e171bf74893eb84b"
+
+[[ran]]
 session = "door"
 run = "e957f6a11ba1c94dfb827c1ad5b3c2a5c61ba322dd8dc15b5d1e772181a0a958"
 
@@ -293,6 +297,10 @@ run = "f1ed78c4dbb2ced55fde84cc226f9e1cf7cb9f3852f2abe0074f6324f285016c"
 [[ran]]
 session = "gauntlets"
 run = "ae3a9c3c04285ae2f89df717322bbc11713a8f4769c9bf40e64130a3048a5716"
+
+[[ran]]
+session = "groveboat"
+run = "9c4e09fa42927403c58363932a98b362b55c2ec212e5ea9f037957400acc92a6"
 
 [[ran]]
 session = "guild"
@@ -1419,6 +1427,10 @@ session = "spellbook"
 run = "a57b20d2ee67b2ed8b686bfb04346117f7e987517b84a47095155d14b3194a7c"
 
 [[ran]]
+session = "spellcapture"
+run = "8624995e578bc6ffda7b112aaf3622ad05ed0bf05a7f8599a1bd038da5e501c8"
+
+[[ran]]
 session = "spellcause4"
 run = "dafbadb600de6e876c64c7bed43716ba023c4cee4e27a327dcefa6d714e530a6"
 
@@ -1501,6 +1513,10 @@ run = "db97aa195d69f4be1ee42b7f0bf5305e79cce65e6ecdccdca0dc27fb93f9741d"
 [[ran]]
 session = "status"
 run = "c055124e00a4a8ea5a23533d4283aea0e795f45f02ee618e1c019a30317ae027"
+
+[[ran]]
+session = "statusshield"
+run = "1b60035b8b45f941e15ddd13fb17ff9a2f8f5dfd3dc90d19df4108b3c6607ebf"
 
 [[ran]]
 session = "steal"
@@ -1718,6 +1734,10 @@ run = "e30f71a2b34b47f5be320be3b404f75a99951e887daf88555418aad53f37fe34"
 session = "worthlesskey"
 run = "8d94560e0f44a5f78f1f4f6996262b9283bc22a78723501182c3d117232a19d8"
 
+[[ran]]
+session = "zerokill"
+run = "83892ec7bceb0eb06eb49173f5776827f55386a426402632057aeec50793bc5f"
+
 [[suspect]]
 at = "ACD.EXE+0006F"
 kind = "past"
@@ -1817,6 +1837,8 @@ sessions = [
     "mapsearch",
     "bashhouseopen",
     "bashfar",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -1891,6 +1913,8 @@ sessions = [
     "spelltown",
     "spelltownlevel",
     "talkinsideask",
+    "spellcapture",
+    "disintegrateself",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2093,6 +2117,8 @@ sessions = [
     "bashfar",
     "chestpick",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2295,6 +2321,8 @@ sessions = [
     "bashfar",
     "chestpick",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2425,6 +2453,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2526,6 +2555,8 @@ sessions = [
     "bashhouse",
     "chestpick",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2557,6 +2588,7 @@ sessions = [
     "hitcitizen",
     "bashhouse",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2588,6 +2620,7 @@ sessions = [
     "hitcitizen",
     "bashhouse",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -2857,6 +2890,8 @@ sessions = [
     "mapsearch",
     "bashhouseopen",
     "bashfar",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -2904,6 +2939,8 @@ sessions = [
     "loadcancel",
     "roomvision",
     "roomvisionheal",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -2951,6 +2988,8 @@ sessions = [
     "loadcancel",
     "roomvision",
     "roomvisionheal",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -2998,6 +3037,8 @@ sessions = [
     "loadcancel",
     "roomvision",
     "roomvisionheal",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -3045,6 +3086,8 @@ sessions = [
     "loadcancel",
     "roomvision",
     "roomvisionheal",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -3476,6 +3519,8 @@ sessions = [
     "bashfar",
     "chestpick",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4404,6 +4449,8 @@ sessions = [
     "mapsearch",
     "bashhouseopen",
     "bashfar",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4546,6 +4593,9 @@ sessions = [
     "bittenhatch",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4681,6 +4731,9 @@ sessions = [
     "bittenhatch",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4816,6 +4869,9 @@ sessions = [
     "bittenhatch",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -4951,6 +5007,9 @@ sessions = [
     "bittenhatch",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5084,6 +5143,9 @@ sessions = [
     "bittenhatch",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5217,6 +5279,9 @@ sessions = [
     "bittenhatch",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5352,6 +5417,9 @@ sessions = [
     "bittenhatch",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5487,6 +5555,9 @@ sessions = [
     "bittenhatch",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5598,6 +5669,8 @@ sessions = [
     "hitcitizen",
     "chestopen",
     "chestpick",
+    "statusshield",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5709,6 +5782,8 @@ sessions = [
     "hitcitizen",
     "chestopen",
     "chestpick",
+    "statusshield",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -5930,6 +6005,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6150,6 +6230,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6316,6 +6401,9 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6482,6 +6570,9 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6615,6 +6706,7 @@ sessions = [
     "talkinsideask",
     "hitcitizen",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -6835,6 +6927,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7056,6 +7153,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7277,6 +7379,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7498,6 +7605,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7719,6 +7831,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -7940,6 +8057,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8077,6 +8199,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8191,6 +8314,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8305,6 +8429,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8419,6 +8544,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8530,6 +8656,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8641,6 +8768,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8755,6 +8883,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -8869,6 +8998,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9723,6 +9853,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10049,6 +10180,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10375,6 +10507,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10701,6 +10834,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11027,6 +11161,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11353,6 +11488,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11675,6 +11811,7 @@ sessions = [
     "bashfar",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13284,6 +13421,7 @@ sessions = [
     "jobexpiredmenu",
     "mapsearch",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -13471,6 +13609,8 @@ sessions = [
     "mapsearch",
     "bashhouseopen",
     "bashfar",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13658,6 +13798,8 @@ sessions = [
     "mapsearch",
     "bashhouseopen",
     "bashfar",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13845,6 +13987,8 @@ sessions = [
     "mapsearch",
     "bashhouseopen",
     "bashfar",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13892,6 +14036,8 @@ sessions = [
     "loadcancel",
     "roomvision",
     "roomvisionheal",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code and a table of faces; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use, not a read past the grid"
 provenance = "agent"
@@ -14090,6 +14236,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: +09C30 compares two NUL-ended names to their NULs: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads, collision_grid its first 256 bytes as +0FB3A uses them, and this is another use of it; and +23F1E's names, the new note's at DS:1044 (a 500-byte buffer whose first byte text_buffer_first names) and a note's at DS:1144"
 provenance = "agent"
@@ -14485,6 +14632,8 @@ sessions = [
     "bashfar",
     "chestpick",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -14582,6 +14731,7 @@ sessions = [
     "mapnote",
     "saveguards",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -14892,6 +15042,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -15909,6 +16060,7 @@ sessions = [
     "worthlesskey",
     "chestpick",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -16336,6 +16488,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16526,6 +16683,8 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16716,6 +16875,8 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -16906,6 +17067,8 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17273,6 +17436,8 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
+    "groveboat",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17404,6 +17569,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17535,6 +17701,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17665,6 +17832,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17795,6 +17963,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -17926,6 +18095,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -18057,6 +18227,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -18492,6 +18663,11 @@ sessions = [
     "chestpick",
     "arrowcapture",
     "bowbreak",
+    "spellcapture",
+    "statusshield",
+    "zerokill",
+    "disintegrateself",
+    "groveboat",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -19025,6 +19201,7 @@ sessions = [
     "worthlesskey",
     "chestpick",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -19086,6 +19263,7 @@ sessions = [
     "spellnoelementnear",
     "spelltown",
     "spelltownlevel",
+    "spellcapture",
 ]
 verdict = "not a bug: +0E106 copies the moving lights that are on into the list after moving_lights (DI from DS:BBCC, its own 32 x 6 bytes), compacted for the view: these writes are that list's, which isn't named, not past moving_lights"
 provenance = "agent"
@@ -19147,6 +19325,7 @@ sessions = [
     "spellnoelementnear",
     "spelltown",
     "spelltownlevel",
+    "spellcapture",
 ]
 verdict = "not a bug: +0E106 copies the moving lights that are on into the list after moving_lights (DI from DS:BBCC, its own 32 x 6 bytes), compacted for the view: these writes are that list's, which isn't named, not past moving_lights"
 provenance = "agent"
@@ -19285,6 +19464,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19416,6 +19596,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19547,6 +19728,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19691,6 +19873,7 @@ sessions = [
     "wildtent",
     "wildinnroom",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -19884,6 +20067,7 @@ sessions = [
     "hitcitizen",
     "bashhouse",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "changes nothing: +14E69 pushes DS:91F6..91FB as two dwords (random_seed and the word after it, which no code reads or writes) and +14EF9 pops them back: the word after the seed is as it was"
 provenance = "agent"
@@ -19915,6 +20099,7 @@ sessions = [
     "hitcitizen",
     "bashhouse",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "changes nothing: +14E69 pushes DS:91F6..91FB as two dwords (random_seed and the word after it, which no code reads or writes) and +14EF9 pops them back: the word after the seed is as it was"
 provenance = "agent"
@@ -20294,6 +20479,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -21194,6 +21380,7 @@ sessions = [
     "chestopen",
     "worthlesskey",
     "chestpick",
+    "groveboat",
 ]
 verdict = "not a bug: +22DBB copies DS:D7DE's 1Ch-byte record whole to picked (DS:3D96); view_flat_look names only its +0Eh: the record's other bytes"
 provenance = "agent"
@@ -21340,6 +21527,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -21470,6 +21658,7 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -21566,6 +21755,7 @@ sessions = [
     "wildtent",
     "wildinnroom",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -21877,6 +22067,9 @@ sessions = [
     "bashhouseopen",
     "bashfar",
     "arrowcapture",
+    "spellcapture",
+    "zerokill",
+    "disintegrateself",
 ]
 verdict = "not a bug: +26814 builds a file name in place (the AUTOMAP name around the digits): the name's other characters, not past the digits"
 provenance = "agent"
@@ -21908,6 +22101,7 @@ sessions = [
     "hitcitizen",
     "bashhouse",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -21929,6 +22123,7 @@ sessions = [
     "spelltown",
     "hitcitizen",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "quirk person_cuirass_word_overlaps"
 provenance = "agent"
@@ -21959,6 +22154,7 @@ sessions = [
     "hitcitizen",
     "bashhouse",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "quirk person_cuirass_word_overlaps"
 provenance = "agent"
@@ -21980,6 +22176,7 @@ sessions = [
     "spelltown",
     "hitcitizen",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "quirk person_cuirass_word_overlaps"
 provenance = "agent"
@@ -22102,6 +22299,7 @@ sessions = [
     "rescued",
     "rescuedelsewhere",
     "arrowcapture",
+    "spellcapture",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte: +2DA2A fills the codes of a text copied there (a rescued one's words, +1B884): inside the buffer"
 provenance = "agent"

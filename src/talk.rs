@@ -230,7 +230,7 @@ impl Arena {
     /// its map cell cleared (MAP1, by the record's x and y), `world_flags2` 4000h and `player_flags` 10h, the weapon
     /// none (FFh) at frame 0 with its page the boat's prow (`boatprol.img`, DS:420F, read by +07428: the
     /// presentation's), and "Hit 'J' to exit boat." (DS:41B0) in the status line for 0Fh passes.
-    fn boat_enter(&mut self, record: &crate::Actor) {
+    pub(crate) fn boat_enter(&mut self, record: &crate::Actor) {
         self.boat_place = [record.x, record.y];
         let at = usize::from(record.y >> 7) * 0x80 + usize::from((record.x >> 7) as u8 & 0x7F);
         if let Some(c) = self.map.as_deref_mut().and_then(|m| m.get_mut(at)) {

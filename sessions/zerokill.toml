@@ -1,0 +1,30 @@
+description = "from dungeon's tick 440 (four rats in use, records 0 to 3), a scenario: the player's personality 0 and the last rat's: the next minute's zero-attribute check (+26864) is the player's death (+26B14), then, the player dead, the rat's: its health 0 and killed (+268B8: +2B0B0), the last in use, so its DS left the data segment ends nothing (quirks zero_attribute_creatures_when_dead, zero_attribute_loop_in_data_segment)"
+inputs = "zerokill.inputs"
+seconds = 575.0
+
+[from]
+session = "dungeon"
+tick = 440
+cycle = 4454765073
+
+[trace]
+hash = "98f7ddf764113d5e0f2bf9f190cc503bc6e8dc015d565230cd7cda3bac118292"
+run = "83892ec7bceb0eb06eb49173f5776827f55386a426402632057aeec50793bc5f"
+ticks = 18
+clockwork = "0.1.0"
+memory = "c6c9c635603d045e1bc86a49d4df22a10218bde12dd671a4702ceec27e3169d6"
+identity = "68b57a25554656cd8083fb219959735744bed0b8ce41b6e4e575f937ee8030fa"
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+3BBD3"
+type = "u8"
+note = "a scenario: the player's personality (player_record +2Fh) 0"
+value = 0
+
+[[edit]]
+tick = 2
+at = "ACD.EXE+6AFE9"
+type = "u8"
+note = "a scenario: the last rat's personality (creature record 3's +2Fh, the creatures' segment 6B4Eh) 0"
+value = 0

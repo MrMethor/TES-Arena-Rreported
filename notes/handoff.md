@@ -27,6 +27,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   middle zone ending at y 115). Then the arrow's blow's paths (`+2A258`): the bow broken (`bowbreak`) and a job's person captured
   (`arrowcapture`), a box before the view drawn over the last pass's picture (`Drawn::ViewNext`). Rrecreate D265: a
   census records the stale sessions side by side, each after its base (the census of e8e7f3c was stopped for it).
+  The census of `e6b7a47` (412 sessions recorded side by side in about 41 minutes, counted in 57): every field
+  matching, frames differing in 24 sessions, 23 of them new: `98ecd63` drew a darkening for any `Darkened` before
+  the compass, so a pass opening a screen (the sheet, the logbook, a store, a vision) kept a black screen; the bash's
+  darkening is now tied to `Drawn::Weapon` (pushed before `wall_bashed_open`), the 23 checked on six. The census
+  named each new difference to 21 to 27 commits: those since this checkout's last census (the two between ran in
+  another session's checkout). Then more of the few plays' paths, each matching whole: a job's person captured by a
+  spell's harm (`spellcapture`, `record_harmed`, the captured's words after the minute's sounds), a status effect's
+  harm through the shield (`statusshield`), a zero attribute's kill (`zerokill`; quirk
+  `zero_attribute_loop_in_data_segment` registered), Disintegrate on the player (`disintegrateself`, quirk
+  `disintegrate_player_as_creature` shown), a dungeon's boat (`groveboat`: the port had looked kind 14 up in the
+  first 14 kinds; `water_flat` now). The `%` in a level's message changes nothing (no INF has one).
 - **2026-12-22**: the person's release (Windows packages at `a29c798`); then the renderer's still flat (`+0C26E`) and
   a building's song after a cinematic (`+264EF`); a room's rest with a vision (`roomvision`, `roomvisionheal`); the
   game menu's music volume told to the driver, a held button stepping each round (`musicvolume`); a person's

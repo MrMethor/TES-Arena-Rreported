@@ -561,6 +561,14 @@ pub fn angle(x1: u16, y1: u16, x2: u16, y2: u16) -> u16 {
     a
 }
 
+/// What ACD.EXE+0E06A leaves in DX: its division's remainder, the shorter leg times 64 over the longer (1 for 0).
+pub fn angle_remainder(x1: u16, y1: u16, x2: u16, y2: u16) -> u16 {
+    let leg = |a: u16, b: u16| if (b as i16) < (a as i16) { a.wrapping_sub(b) } else { b.wrapping_sub(a) };
+    let (dx, dy) = (leg(x1, x2), leg(y1, y2));
+    let (short, long) = if dx <= dy { (dx, dy) } else { (dy, dx) };
+    (u32::from(short) * 64 % u32::from(long.max(1))) as u16
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

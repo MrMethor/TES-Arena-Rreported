@@ -87,7 +87,9 @@ impl crate::Arena {
     /// `+26864`, the minute's event's first: a zero attribute among the player's (`+26896`) is the player's death;
     /// then the first `enemies_in_use` creature records not dead (100h), but only with the player dead (`+2686B`'s JE:
     /// quirk `zero_attribute_creatures_when_dead`; fixed, with the player alive): one with a zero attribute its health
-    /// 0 and killed (`+268B8`, `+2B0B0`: not ported).
+    /// 0 and harmed (`+268B8`: `+2B0B0`, `record_harmed`, on the first actor from DS:0C57 whose record it is, which
+    /// only a kill of flags 1000h's looks for, `+2B252`). The harm leaves DS the data segment but on a capture, and the
+    /// loop goes on in it (quirk `zero_attribute_loop_in_data_segment`; fixed, in the creatures' segment as before).
     pub(crate) fn zero_attributes(&mut self) {
         if self.player.record.attributes.contains(&0) {
             self.player_dies();
@@ -97,11 +99,30 @@ impl crate::Arena {
             return;
         }
         let n = usize::from(self.counts.enemies_in_use);
-        let creatures = self.creatures.as_deref_mut().unwrap_or(&mut []);
-        for c in creatures.iter_mut().take(n) {
-            if c.flags & 0x100 == 0 && c.attributes.contains(&0) {
-                c.hp = 0;
-                crate::unported("a creature's death by a zero attribute (ACD.EXE+268B8)");
+        for at in 0..n {
+            let Some(c) = self.creatures.as_deref_mut().and_then(|c| c.get_mut(at)) else {
+                break;
+            };
+            if c.flags & 0x100 != 0 || !c.attributes.contains(&0) {
+                continue;
+            }
+            c.hp = 0;
+            let person = c.flags & 0x1000 == 0;
+            let record = (at * 1054) as u16;
+            let actor = self.actors.iter().skip(15).position(|a| a.data == record).map(|i| 15 + i);
+            if actor.is_none() && !person {
+                crate::unported("a creature's kill with no actor: the original looks on past them (ACD.EXE+2B257)");
+                return;
+            }
+            let harmed = self.record_harmed(Some(at), actor.unwrap_or(15));
+            if harmed != crate::spell_effects::Harmed::Captured
+                && at + 1 < n
+                && rrc_runtime::keeps("zero_attribute_loop_in_data_segment")
+            {
+                crate::unported(
+                    "a zero attribute's loop going on through the data segment as records (ACD.EXE+2688E, DS 3BA0h)",
+                );
+                return;
             }
         }
     }

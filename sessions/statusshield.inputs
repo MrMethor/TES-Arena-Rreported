@@ -1,0 +1,4 @@
+# From the dungeon session's tick 180 (no enemies active, no key held), a scenario: a status record that takes 5
+# health a minute on the player, the health 30 and the shield 3: the next minute's step (+2EE38, +2EF07) takes the harm
+# through the shield first (+2EFC5: +2A93F), the shield none and 2 health taken; the minutes after take 5.
+503500:{mouse 160 80 0}

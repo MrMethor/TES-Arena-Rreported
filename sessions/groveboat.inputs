@@ -1,0 +1,5 @@
+# From questgrovepiece's tick 20 (Elden Grove's second level), a scenario: the player a cell south of the boat flat at
+# (57, 61), facing it (-y). The boat clicked: a flat of the INF's kind 14 (water_flat, boatqurt.img) outside a town
+# (+1F569) takes it (+23710, boat_enter). Clicks give x twice the game's.
+1067500:{mouse 300 68 0}
+1068500:{click 300 68}

@@ -36,6 +36,24 @@ pub(crate) fn captured(player_flags: u16, c: &Creature, palace_jobs: &[u8]) -> b
     crate::encounters::quest_after(palace_jobs, class, 4, 0x2F)
 }
 
+/// ACD.EXE+2B13F: with `player_flags` & 40h (a creature's flat drawn near, `+25F11`), the first palace's job taken of
+/// kind 6 (`+1BADC`) whose monster (+30h) is the slain record's race (+4) is slain: its flags | 20h, and `player_flags`
+/// & FFBFh.
+pub(crate) fn slain_for_job(palace_jobs: &mut [u8], player_flags: &mut u16, race: u8) {
+    if *player_flags & 0x40 == 0 {
+        return;
+    }
+    if let Some(job) = palace_jobs.chunks_exact_mut(crate::jobs::PALACE_JOB).find(|r| {
+        let f = u16::from_le_bytes([r[4], r[5]]);
+        (f & 0xC0) >> 6 == 1 && (f & 0xE00) >> 9 == 6
+    }) && job[0x30] == race
+    {
+        let f = u16::from_le_bytes([job[4], job[5]]) | 0x20;
+        job[4..6].copy_from_slice(&f.to_le_bytes());
+        *player_flags &= 0xFFBF;
+    }
+}
+
 /// "Critical strike..." (DS:7C10).
 const CRITICAL: u16 = 0x7C10;
 /// The data segment, in the image.
@@ -353,21 +371,7 @@ impl Attack<'_> {
         for item in &mut target.items {
             item.flags = item.flags & 0x7F | 2;
         }
-        // ACD.EXE+2B13F: with `player_flags` & 40h (a creature's flat drawn near, `+25F11`), the first palace's job
-        // taken of kind 6 (`+1BADC`) whose monster (+30h) is the creature's race (+4) is slain: its flags | 20h, and
-        // `player_flags` & FFBFh.
-        if *self.player_flags & 0x40 != 0 {
-            let race = target.race;
-            if let Some(job) = self.palace_jobs.chunks_exact_mut(crate::jobs::PALACE_JOB).find(|r| {
-                let f = u16::from_le_bytes([r[4], r[5]]);
-                (f & 0xC0) >> 6 == 1 && (f & 0xE00) >> 9 == 6
-            }) && job[0x30] == race
-            {
-                let f = u16::from_le_bytes([job[4], job[5]]) | 0x20;
-                job[4..6].copy_from_slice(&f.to_le_bytes());
-                *self.player_flags &= 0xFFBF;
-            }
-        }
+        slain_for_job(self.palace_jobs, self.player_flags, target.race);
         target.flags |= 0x100;
         let experience = target.experience;
         if target.flags & 0x1000 != 0 {

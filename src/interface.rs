@@ -985,7 +985,9 @@ const SHADOW: u8 = 0x70;
 
 /// `+00550` (its drawing) and `+005B5`: the message at `at` in the texts, a line at a time from row `top`,
 /// 10 apart, each centred on x 160 in its shadow's colour, then a column right in its own (`+00605`); to its 0
-/// or a line starting with `:`. A `%` would be the player's name (not ported).
+/// or a line starting with `:`. A `%` would be the player's name, but `+005D3` copies it from DS:01AD with DS the
+/// texts' segment (DS:9030), its 0 too, which ends the line there: no level's texts hold a `%` (the INFs' @TEXT), so
+/// it changes nothing the game does (not ported).
 pub fn message(buffer: &mut [u8], font: &Font, texts: &[u8], at: u16, top: u16) {
     let mut at = usize::from(at);
     let mut y = top;

@@ -284,9 +284,12 @@ impl Arena {
                             );
                         }
                     }
-                    Target::Player => {
-                        unported("Disintegrate on the player: +2B0B0 on the player's record (ACD.EXE+2D1AF)")
+                    // +2D1AF on the player's record: a creature's end (quirk `disintegrate_player_as_creature`;
+                    // fixed, the player's death).
+                    Target::Player if rrc_runtime::keeps("disintegrate_player_as_creature") => {
+                        self.player_harmed_as_creature()
                     }
+                    Target::Player => self.player_dies(),
                 }
                 self.spell_worked();
             }
@@ -694,25 +697,35 @@ impl Arena {
         }
     }
 
-    /// `+2B0B0`, on a creature: its end at no health left (`Attack::kill`), else nothing (a soul gem's not ported).
-    /// Whether it died (the carry).
+    /// `+2B0B0` on the creature of an enemy's actor (`record_harmed`). Whether it died (the carry).
     pub(crate) fn creature_harmed(&mut self, enemy: usize) -> bool {
-        sanctuary_end(&mut self.player.record.flags2, &mut self.spells.timers);
         let actor = 15 + enemy;
-        let Some(defender) = self.actors.get(actor).map(|a| usize::from(a.data / 1054)) else {
-            return false;
+        let defender = self.actors.get(actor).map(|a| usize::from(a.data / 1054));
+        self.record_harmed(defender, actor) == Harmed::Killed
+    }
+
+    /// `+2B0B0`, on a creature's record: a capture job's person beaten taken (`+2B1B4`: `Arena::person_taken`, its
+    /// words among the step's sounds where it came, `capture_words`), else its end at no health left (`Attack::kill`,
+    /// its actor's `actor`), else nothing (a soul gem's not ported). What it left: a kill's carry, and DS the data
+    /// segment but on a capture, where it stays the creatures' (its callers here keep DS round it but `+268B8`'s).
+    pub(crate) fn record_harmed(&mut self, defender: Option<usize>, actor: usize) -> Harmed {
+        sanctuary_end(&mut self.player.record.flags2, &mut self.spells.timers);
+        let Some(c) = defender.and_then(|d| self.creatures.as_deref()?.get(d)) else {
+            return Harmed::Alive;
         };
-        let Some(c) = self.creatures.as_deref().and_then(|c| c.get(defender)) else {
-            return false;
-        };
+        let defender = defender.unwrap_or_default();
         let dead = (c.hp as i16) <= 0;
         if crate::attack::captured(self.player.flags, c, &self.jobs.palace) {
-            unported("a capture job's person beaten by a spell, taken (ACD.EXE+2B1ED from +2B0B0)");
-            return false;
+            if self.person_taken(defender) {
+                self.capture_words.get_or_insert(self.harm_played.len());
+            }
+            return Harmed::Captured;
         }
         if !dead {
-            return false;
+            return Harmed::Alive;
         }
+        // +2B106 on a record dead already but of flags 80h's: nothing; +2B0E5 then the kill's flag and no experience.
+        let dead_already = c.flags & 0x80 == 0 && c.flags & 0x100 != 0;
         let mut played = std::mem::take(&mut self.harm_played);
         crate::attack::Attack {
             player: &mut self.player.record,
@@ -741,7 +754,66 @@ impl Arena {
         }
         .kill(defender, actor);
         self.harm_played = played;
-        true
+        if dead_already {
+            self.player.flags |= 0x100;
+            return Harmed::Killed;
+        }
+        // +2B0C8: a record of flags 80h (a creature's own spell's), not of race 17h, with most health left takes no
+        // experience: `+2B1B4` again, no carry.
+        let Some(c) = self.creatures.as_deref().and_then(|c| c.get(defender)) else {
+            return Harmed::Killed;
+        };
+        if c.flags & 0x80 != 0 && c.race != 0x17 && (c.max_hp as i16) > 0 {
+            if crate::attack::captured(self.player.flags, c, &self.jobs.palace) {
+                if self.person_taken(defender) {
+                    self.capture_words.get_or_insert(self.harm_played.len());
+                }
+                return Harmed::Captured;
+            }
+            return Harmed::Alive;
+        }
+        Harmed::Killed
+    }
+
+    /// `+2B0B0` on the player's record (Disintegrate's, its health FFFFh): a creature's end, not the player's death
+    /// (`+26B14`). No capture job's person (`+2B1B4`; else not ported); `+2B106`: dead already, only the kill's flag;
+    /// else the records on it let go (`+2EC54`, the flags' low byte cleared), its 40 items unequipped and marked
+    /// dropped (& 7Fh | 2), a slaying job's monster of its race (+4) slain, the flags | 100h; then, unless of flags
+    /// 80h with most health left, its experience (+409h) added to itself and the kill's flag (`player_flags` | 100h).
+    /// The world goes on: the player dead in its record, at health FFFFh, until a blow or the places' loop.
+    fn player_harmed_as_creature(&mut self) {
+        sanctuary_end(&mut self.player.record.flags2, &mut self.spells.timers);
+        let r = &self.player.record;
+        if (r.hp as i16) > 0 {
+            return;
+        }
+        if crate::attack::captured(self.player.flags, r, &self.jobs.palace) {
+            unported(CAPTURED_PLAYER);
+            return;
+        }
+        if r.flags & 0x80 == 0 && r.flags & 0x100 != 0 {
+            self.player.flags |= 0x100;
+            return;
+        }
+        if crate::status_effects::status_release_player(&mut self.spells.status) {
+            self.interface.stale = true;
+        }
+        let r = &mut self.player.record;
+        r.flags &= 0xFF00;
+        for item in &mut r.items {
+            item.flags = item.flags & 0x7F | 2;
+        }
+        crate::attack::slain_for_job(&mut self.jobs.palace, &mut self.player.flags, r.race);
+        r.flags |= 0x100;
+        let experience = r.experience;
+        if r.flags & 0x80 != 0 && r.race != 0x17 && (r.max_hp as i16) > 0 {
+            if crate::attack::captured(self.player.flags, r, &self.jobs.palace) {
+                unported(CAPTURED_PLAYER);
+            }
+            return;
+        }
+        r.experience = r.experience.wrapping_add(experience);
+        self.player.flags |= 0x100;
     }
 
     /// `+2D947`: whether a roll is below a chance (+0 and by the level). Its text never shows (it tests the roll's remainder
@@ -771,23 +843,7 @@ impl Arena {
 
     /// `+2A93F`: what a shield leaves of harm.
     fn spell_shield(&mut self, target: Target, amount: i16) -> i16 {
-        let r = self.target(target);
-        let mut left = amount.unsigned_abs();
-        if r.flags & 0x1000 == 0 && r.shield != 0 {
-            let after = (r.shield as i16).wrapping_sub(left as i16);
-            if after < 0 {
-                r.shield = 0;
-                left = after.unsigned_abs();
-            } else {
-                r.shield = after as u16;
-                left = 0;
-            }
-        }
-        if amount < 0 {
-            (left as i16).wrapping_neg()
-        } else {
-            left as i16
-        }
+        shielded(self.target(target), amount)
     }
 
     /// `+2A825` with its roll.
@@ -1079,4 +1135,35 @@ pub fn spell_durations(flags2: &mut u16, timers: &mut [u8]) -> bool {
         ended = true;
     }
     ended
+}
+
+/// The player's record taken as a capture's person by `+2B0B0` (Disintegrate's).
+const CAPTURED_PLAYER: &str = "the player's record taken as a capture job's person (ACD.EXE+2B1ED: no actor is the player's)";
+
+/// What `+2B0B0` left (`Arena::record_harmed`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Harmed {
+    /// No carry, DS the data segment.
+    Alive,
+    /// The carry, DS the data segment.
+    Killed,
+    /// No carry, DS the creatures' segment.
+    Captured,
+}
+
+/// `+2A93F`: an amount (its sign kept) through the record's shield (+41Ch) unless a monster's (flags 1000h): what the
+/// shield takes it loses, what is left of the amount comes back.
+pub(crate) fn shielded(r: &mut Creature, amount: i16) -> i16 {
+    let mut left = amount.unsigned_abs();
+    if r.flags & 0x1000 == 0 && r.shield != 0 {
+        let after = (r.shield as i16).wrapping_sub(left as i16);
+        if after < 0 {
+            r.shield = 0;
+            left = after.unsigned_abs();
+        } else {
+            r.shield = after as u16;
+            left = 0;
+        }
+    }
+    if amount < 0 { (left as i16).wrapping_neg() } else { left as i16 }
 }

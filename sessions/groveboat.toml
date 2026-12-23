@@ -1,0 +1,42 @@
+description = "from questgrovepiece's tick 20 (Elden Grove's second level, whose INF names boatqurt.img *ITEM 14: water_flat 2Bh), a scenario: the player a cell south of the boat flat at (57, 61), facing it; the boat clicked (+1F569's +23710, a flat of the INF's kind 14 clicked outside a town: boat_enter)"
+inputs = "groveboat.inputs"
+seconds = 1073.0
+
+[from]
+session = "questgrovepiece"
+tick = 20
+cycle = 8519053631
+
+[trace]
+hash = "3d4e82ef4dc729c20b42f26ea30418272e5bbe0166fd0c2ddbf9f6437db8b4d8"
+run = "9c4e09fa42927403c58363932a98b362b55c2ec212e5ea9f037957400acc92a6"
+ticks = 51
+clockwork = "0.1.0"
+memory = "daeac852317fd4b8b6ffeb1951c3d4e3320ed3b2c78246a61c3ebb8ca5d05653"
+identity = "348ac470325f7ef9ead9af4e7dfd877706291b62ddff966ffb9d6cd5ea36d801"
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: the cell (57, 62)'s middle, south of the boat flat (802Bh at (57, 61))"
+
+[edit.value]
+x = 7360
+y = 8000
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: the cell (57, 62)'s middle, south of the boat flat (802Bh at (57, 61))"
+
+[edit.value]
+x = 7360
+y = 8000
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the boat (-y)"
+value = 256

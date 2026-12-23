@@ -451,11 +451,13 @@ impl Arena {
 
     /// `+1F569`, a flat clicked outside a town: of the INF's kind 11 or 12 (the flat's kind less `flat_base`), one to
     /// rescue: found (`+1B844`), its cell in the map emptied (the flat's x and y >> 7). Else, unless the player's
-    /// flags2 & 80h (DS:05BE), of its kind 14 or the next (DS:C942, none FFh) `+23710`. True when a box waits.
+    /// flags2 & 80h (DS:05BE), of its kind 14 or the next (DS:C942, `water_flat`, none FFh) a boat taken (`+23710`,
+    /// `boat_enter`).
+    /// True when a box waits.
     fn dungeon_flat_clicked(&mut self, tick: &Tick) -> bool {
         let kind = (u16::from(self.picked.state).wrapping_sub(self.level.flat_base)) as u8;
         let of = |i: usize| self.level.flat_kinds.get(i).copied().unwrap_or(0xFF);
-        let (rescued, water) = ([of(11), of(12)], of(14));
+        let (rescued, water) = ([of(11), of(12)], self.water_flat);
         if rescued.contains(&kind) {
             if !self.rescue_found(tick) {
                 return false;
@@ -472,7 +474,8 @@ impl Arena {
             return false;
         }
         if water != 0xFF && (kind == water || kind == water.wrapping_add(1)) {
-            unported("a flat of the INF's kind 14 or 15 clicked outside a town (ACD.EXE+23710)");
+            let record = self.picked.clone();
+            self.boat_enter(&record);
         }
         false
     }

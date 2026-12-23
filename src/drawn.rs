@@ -296,7 +296,8 @@ pub enum Drawn {
     /// from the scene, a message box shown before it (a building's greeting, `+04903`) first.
     Compass,
     /// Where the weapon's code (`+038CE`) has drawn the weapon (`+03B8E`) and goes on with the blow: a message box
-    /// shown after it (a capture's, `+2B1ED`) is drawn over the weapon's picture.
+    /// shown after it (a capture's, `+2B1ED`) is drawn over the weapon's picture, a building entered by a bashed wall
+    /// (`+03DCB`) darkens the screen after it.
     Weapon,
     /// Where a pass of the world's draws its view next, after the actors' and the missiles' steps: a message box shown
     /// before it (an artifact a creature's blow broke, a job's person an arrow captured) is over the buffer and the

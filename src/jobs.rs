@@ -500,11 +500,18 @@ impl Arena {
     /// use (flags | 4000h); DS:82E6's words ("%nc gives up his fight, ...") in DS:102C's font, filled from DS:0F72's
     /// record, in a message box (`+17308`) over the weapon's picture (`Drawn::Weapon`).
     pub(crate) fn person_captured(&mut self, tick: &Tick, defender: usize) {
+        if self.person_taken(defender) {
+            self.captured_words(tick);
+        }
+    }
+
+    /// `person_captured` but its words: whether a capture job took the person.
+    pub(crate) fn person_taken(&mut self, defender: usize) -> bool {
         let Some(job) = (0..4).find(|&i| {
             let r = &self.jobs.palace[i * PALACE_JOB..(i + 1) * PALACE_JOB];
             state(r) == 1 && (flags(r) & 0xE00) >> 9 == 4
         }) else {
-            return;
+            return false;
         };
         self.portrait_joins(true, job, false);
         let at = job * PALACE_JOB;
@@ -518,6 +525,11 @@ impl Arena {
             Some(a) => a.flags |= 0x4000,
             None => unported("a captured person with no actor: the original looks on past them (ACD.EXE+2B257)"),
         }
+        true
+    }
+
+    /// `person_captured`'s words, in their message box.
+    pub(crate) fn captured_words(&mut self, tick: &Tick) {
         let text = crate::to_nul(rrc_runtime::original::program().bytes(CAPTURED, 0x100)).to_vec();
         let codes = self.recorded_job_codes(false);
         let text = self.codes_filled(tick, &text, &codes);

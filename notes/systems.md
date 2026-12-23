@@ -679,8 +679,14 @@ the game's main clears it (`+010B0`) and runs the main menu with its intro, as a
   next pass leaves the loop at its top (`+0A453`) and draws no gauges. Session `deathpoison` (from `dungeon`'s tick
   180 by edits: a poison's record on the player, kind 1, health -5 a step, and the health 3; to the main menu)
   matches whole.
-- Not ported: the death by a zero attribute (`+268AF`), the collapse in water (no session reaches water), a new level's screen in a collapse's hour (`+29087`), the main menu's Exit (`+011B1`), the load
-  screen cancelled (`+010E2`).
+- The death by a zero attribute (`+268AF`, the minute's check `+26864`: an attribute of the player's 0 is its death,
+  `+26B14`), and, the player dead (quirk `zero_attribute_creatures_when_dead`), each creature in use not dead with a
+  zero attribute: its health 0 and `+2B0B0` on its record (`death::zero_attributes`, `Arena::record_harmed`), its
+  actor the first from 15 whose +12h is the record. `+2B0B0` leaves DS the data segment after a kill or none, so the
+  loop goes on through the data segment's bytes as records (quirk `zero_attribute_loop_in_data_segment`, noted as not
+  ported where a record follows; fixed, the creatures' segment kept). Session `zerokill` (from `dungeon`'s tick 440 by
+  edits: the player's personality 0 and the last rat's) matches whole and shows the first quirk.
+- Not ported: the collapse in water (no session reaches water), a new level's screen in a collapse's hour (`+29087`).
 
 ## Spells (`spells.rs`, `missiles.rs`; sessions `cast`, `heal`, `dart`)
 
@@ -789,7 +795,11 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
 - A blow on the player wears armour (`armour_worn`, +2AE7E: the worn shield if its table at DS:5DC5 covers the blow's place,
   else the worn armour of the place's class; `item_worn`, +2AB8C): session `bitten`. A rat's the first record's race decides
   (+2ACA8, +2ACEB): **the first record's, not the attacker's**.
-- Not ported: a shield under a status effect. (The player's death by a blow and Volendrung's blow: their own notes, 2026-12-10.)
+- A status effect's health step on a shielded record (`+2EFC5`): a harm (below 0) with the shield (+41Ch) set goes
+  through `+2A93F` first, as a spell's harm does (`spell_effects::shielded`): the shield takes what it can, the rest is
+  the step's. Session `statusshield` (from `dungeon`'s tick 180 by edits: a poison's record, -5 a minute, on the
+  player with health 30 and shield 3) matches whole: 3 taken by the shield, then 5 a minute. (The player's death by a
+  blow and Volendrung's blow: their own notes, 2026-12-10.)
 - **2026-12-12, the rest of DS:83E2's table** (roadmap 11; sessions `spellcause4`, `spelldisintegrate`,
   `spelldisintegrate0`, `spellnothing`, `spellwall`, `spellfill`, each an own spell edited into the caster's record
   from `dungeon`'s tick 440, two known entries of it, as one alone takes its row from DS:1044's stale byte, quirk
@@ -801,8 +811,13 @@ an edit sets `last_spell`, Shift C casts it again). Ported on the caster: 02h sh
   at), its end (`+2B0B0`) and the worked text, but on a creature `+2D1A9` made DS the creatures' segment and pushed
   it, and `+2D1B4` takes it back after the kill: the text is written at DS:061A there and the effects' loop and
   `spell_apply` go on with DS the creatures' segment, which sends the original astray (quirk
-  `disintegrate_creature_segment_kept`, noted; `spelldisintegrate0`, chance 0, has no tick after the cast). 02h's
-  third (`+2CFC1`): pits to fill, as the second's walls, on `click_modes`' second.
+  `disintegrate_creature_segment_kept`, noted; `spelldisintegrate0`, chance 0, has no tick after the cast). On the
+  player (an own spell of target 0) `+2B0B0` is a creature's end on its record (quirk
+  `disintegrate_player_as_creature`; fixed, the player's death): its statuses let go, its flags' low byte cleared,
+  its 40 items marked unworn (+0Fh & 7Fh | 2), a slay job's check, dead (flags | 100h), and its experience doubled;
+  `player_harmed_as_creature`. The world goes on with the health FFFFh, world_flags 80h unset, until the places' loop's death
+  cinematic (the session's recording ends in it). Session `disintegrateself` (`spelldisintegrate0`'s edits, the spell's target the caster) matches whole
+  and shows it. 02h's third (`+2CFC1`): pits to fill, as the second's walls, on `click_modes`' second.
 
 ## The place spells' clicks (`clicks.rs` `click_modes`; sessions `pass`, `pit`, `lock`, `spellwall`, `spellfill`)
 
@@ -1736,8 +1751,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   takes DS:8272's fists, pair 1 (quirk `person_gauntlets_misread`; fixed, the person's own worn gauntlets' pair; session
   `personfists`: the guard's weapon taken off by an edit). `+2AF13` without a weapon takes a player's hit point on a
   percent of 20 and up only with `player_flags` 20h, which the player's own bash alone sets and clears: never for a
-  person (changes nothing). A class of 3276:3CA4's 3 wearing no armour (`+19097`) is the loot's (`+25164`), which only
-  monsters reach (`+24FA6` from `+1A52F`); plate's material 3 (`+26F12`) no person made reaches.
+  person (changes nothing). A class of 3276:3CA4's 3 wearing no armour (`+19097`) is the loot's (`+25164`: a person's
+  armour toss goes to the next try, none after the 20th; written, `wake::magic_item`), which only monsters reach
+  (`+24FA6` from `+1A52F`): no session can show it. Plate's material 3 (`+26F12`) no person made reaches.
 - A saved game loaded with people in the records (`+19FBE` from saveengn_read, then `+1A452`): with
   `enemies_in_use` 0, `+25E10` takes the first enemy actor not gone's record (none: record 0); a record without flags
   1000h is described (`+26C83` with DS the creatures' segment: names, flags) and its flags & C00h put on all eight
@@ -2909,7 +2925,11 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   taken whose +14h is the dungeon's number (`+1B89C`, whatever its province: quirk `rescue_found_by_number`), its
   flags | 20h, a portrait for the rescued (`+15169`, as an escort's), DS:6E0A's words ("%oth, a rescuer from %tq
   %fq! Hurry, I must be home in %qc by %da!") filled from DS:0F72's record in a message box; the flat's map word
-  0. Else, unless the player's flags2 & 80h, the INF's kinds 14 and 15 run `+23710` (not ported).
+  0. Else, unless the player's flags2 & 80h, a flat of the INF's kind 14 (DS:C942, `water_flat`) or the next runs
+  `+23710`, the boat taken as in the wilderness (`boat_enter`). Elden Grove's second level (ELDEN2.INF: `*ITEM 14`
+  `boatqurt.img`, `water_flat` 2Bh) has five boats in its water; session `groveboat` (from `questgrovepiece`'s tick
+  20 by edits: the player a cell south of the boat at (57, 61), facing it; the boat clicked) matches whole. (The port
+  had looked the kind up in `level_flat_kinds`, which holds the first 14: never a boat.)
 - Sessions `rescuelair` (to the crypt: the same place as `palacelair`'s lair, so the same levels), `rescuelast` (its
   last level) and `rescued` (the one to rescue clicked; the player's health 500 by an edit: the job's Vampire kills a
   29, and the death's cinematic follows) match whole.
@@ -2949,8 +2969,10 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   4000h); DS:82E6's words ("%nc gives up his fight, figuring that perhaps %tq %fq will be more merciful than you.") in
   DS:102C's font, filled from DS:0F72's record, in a message box over the weapon's picture (the blow is in the
   weapon's code, `+038CE`, after `+03B8E` drew it: `Drawn::Weapon` marks it). The port does it after the pass's weapon
-  (`Arena::person_captured`); by an arrow, within the missiles' step (`arrowcapture`, above); by a spell's harm, noted
-  as not ported. Its text takes DS:9288's colour as it is (the
+  (`Arena::person_captured`); by an arrow, within the missiles' step (`arrowcapture`, above); by a spell's harm
+  (`+2B0B0`'s `+2B1B4`, `Arena::record_harmed`), its words after the sounds the harm's step played before it
+  (`Arena::step_sounds`), session `spellcapture` (capture's scenario, the player a caster of Wizard's Fire: the fire
+  strikes the person at health 1) matching whole. Its text takes DS:9288's colour as it is (the
   presentation's `text_colour`, given at a transplant): world_loop sets 70h (`+0DF13`) and each gauge drawn with a
   most its own (`+29116`: 1Ah, 9Fh, 3Eh), so 9Fh in a pass without spell points.
 - A creature's spell that reaches nothing (target 0 or below, `+29E93`) goes on its caster at once (DS:0D5A 1, DS:0D5C

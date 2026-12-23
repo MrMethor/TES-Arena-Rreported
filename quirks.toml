@@ -337,6 +337,14 @@ fix = "DS the data segment after the kill: the worked text shown and the game go
 provenance = "agent"
 
 [[quirk]]
+name = "disintegrate_player_as_creature"
+at = "ACD.EXE+2D1AF"
+what = "Disintegrate (+2D191) on the player sets its health FFFFh and ends it by +2B0B0, a creature's end, not the player's death (+26B14): its status records let go and the flags' low byte cleared, its 40 items unequipped and marked dropped (& 7Fh | 2), a slaying job's monster of its race slain, its record dead (100h) and its experience added to itself; world_flags 80h isn't set, so the world goes on with the player dead in its record at health FFFFh, until a blow's death or the places' loop's death cinematic."
+fix = "the player's death (+26B14)"
+shown = "disintegrateself tick 11: clock.minutes"
+provenance = "agent"
+
+[[quirk]]
 name = "door_click_replaces_citizens"
 at = "ACD.EXE+0445E"
 what = "After any special wall's handler (+043B1), active_npcs is set 0, so command_keys (+04A7A) makes the town's citizens again: a locked house's door clicked moves every citizen to a new random place"
@@ -1383,4 +1391,12 @@ name = "zero_attribute_creatures_when_dead"
 at = "ACD.EXE+26871"
 what = "The minute's zero-attribute check (+26864) tests the creatures' records (the first enemies_in_use, not dead) only when the player's record is dead (flags 100h: JE skips them while the player lives): a creature drained to a zero attribute doesn't die of it while the player lives."
 fix = "the creatures tested while the player lives (JNE)"
+shown = "zerokill tick 18: actors[18].frame"
+provenance = "agent"
+
+[[quirk]]
+name = "zero_attribute_loop_in_data_segment"
+at = "ACD.EXE+268B8"
+what = "The minute's zero-attribute check (+26864) harms a creature with a zero attribute through +2B0B0, which leaves DS the data segment (3BA0h) after a kill or none, the creatures' segment only after a capture; the loop (+2688E) goes on with DS so: the next records are read from the data segment at the same offsets, each with a zero byte among its +29h..+30h and not +40Dh's 100h given health 0 at +59h and harmed there (+2B0B0 on the data segment's bytes: its flags, its +409h's experience to the player)."
+fix = "DS kept the creatures' segment round the harm (as +2D06B and +2F0E8 keep it)"
 provenance = "agent"
