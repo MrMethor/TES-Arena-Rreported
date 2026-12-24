@@ -2170,6 +2170,7 @@ impl Arena {
         self.flakes.clear();
         self.raindrops.clear();
         self.waited = 0;
+        self.list.polled = None;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
         self.sounds_pass_from = 0;

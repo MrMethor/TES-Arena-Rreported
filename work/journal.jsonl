@@ -19919,3 +19919,40 @@
 {"t":1798073927,"cmd":"show","args":["ACD.EXE+04AE0","--asm"],"ok":true}
 {"t":1798073984,"cmd":"show","args":["ACD.EXE+04AB0","--asm"],"ok":true}
 {"t":1798079014,"cmd":"work","args":["--run","--all","--at","HEAD"],"ok":true,"session":"","end":"census at e84bd77 started 1798073767"}
+{"t":1798079533,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798079549,"cmd":"compare","args":["heal2","--transplant","1"],"ok":true,"session":"heal2","end":"match"}
+{"t":1798079583,"cmd":"compare","args":["artifactgiveup","--transplant","1"],"ok":false,"session":"artifactgiveup","end":"tick 30: the screen"}
+{"t":1798079633,"cmd":"compare","args":["haggle3","--transplant","1"],"ok":true,"session":"haggle3","end":"match"}
+{"t":1798079636,"cmd":"compare","args":["repair","--transplant","1"],"ok":true,"session":"repair","end":"match"}
+{"t":1798079740,"cmd":"compare","args":["artifactgiveup","--transplant","1"],"ok":false,"session":"artifactgiveup","end":"tick 30: the screen"}
+{"t":1798079768,"cmd":"compare","args":["artifactagain","--transplant","1"],"ok":false,"session":"artifactagain","end":"tick 12: the screen"}
+{"t":1798079797,"cmd":"compare","args":["artifactcounter","--transplant","1"],"ok":false,"session":"artifactcounter","end":"tick 34: the screen"}
+{"t":1798079804,"cmd":"compare","args":["artifactagainpaid","--transplant","1"],"ok":true,"session":"artifactagainpaid","end":"match"}
+{"t":1798079955,"cmd":"compare","args":["artifactgiveup","--transplant","1"],"ok":true,"session":"artifactgiveup","end":"match"}
+{"t":1798079961,"cmd":"compare","args":["artifactagain","--transplant","1"],"ok":true,"session":"artifactagain","end":"match"}
+{"t":1798079984,"cmd":"compare","args":["artifactcounter","--transplant","1"],"ok":true,"session":"artifactcounter","end":"match"}
+{"t":1798079991,"cmd":"compare","args":["artifactagainpaid","--transplant","1"],"ok":true,"session":"artifactagainpaid","end":"match"}
+{"t":1798080031,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798080034,"cmd":"compare","args":["repair","--transplant","1"],"ok":true,"session":"repair","end":"match"}
+{"t":1798080052,"cmd":"unrun","args":["--at","ACD.EXE+16691"],"ok":true}
+{"t":1798080064,"cmd":"unrun","args":["--at","ACD.EXE+1687F"],"ok":true}
+{"t":1798080084,"cmd":"compare","args":["artifactpoor","--transplant","1"],"ok":true,"session":"artifactpoor","end":"match"}
+{"t":1798080105,"cmd":"compare","args":["bless2","--transplant","1"],"ok":true,"session":"bless2","end":"match"}
+{"t":1798080121,"cmd":"compare","args":["cureall","--transplant","1"],"ok":true,"session":"cureall","end":"match"}
+{"t":1798080137,"cmd":"compare","args":["heal2","--transplant","1"],"ok":true,"session":"heal2","end":"match"}
+{"t":1798080140,"cmd":"compare","args":["repairback","--transplant","1"],"ok":true,"session":"repairback","end":"match"}
+{"t":1798080143,"cmd":"compare","args":["repairfull","--transplant","1"],"ok":true,"session":"repairfull","end":"match"}
+{"t":1798080151,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":false,"session":"repairlong","end":"tick 11: the screen"}
+{"t":1798080171,"cmd":"compare","args":["artifactaccept","--transplant","1"],"ok":true,"session":"artifactaccept","end":"match"}
+{"t":1798080186,"cmd":"compare","args":["artifactcontact","--transplant","1"],"ok":true,"session":"artifactcontact","end":"match"}
+{"t":1798080202,"cmd":"compare","args":["haggle","--transplant","1"],"ok":true,"session":"haggle","end":"match"}
+{"t":1798080245,"cmd":"compare","args":["haggle3","--transplant","1"],"ok":true,"session":"haggle3","end":"match"}
+{"t":1798080248,"cmd":"compare","args":["repairwait","--transplant","1"],"ok":true,"session":"repairwait","end":"match"}
+{"t":1798080256,"cmd":"compare","args":["repairdear","--transplant","1"],"ok":false,"session":"repairdear","end":"tick 11: the screen"}
+{"t":1798080269,"cmd":"compare","args":["repairedit","--transplant","1"],"ok":false,"session":"repairedit","end":"tick 11: the screen"}
+{"t":1798080278,"cmd":"compare","args":["repairgold","--transplant","1"],"ok":false,"session":"repairgold","end":"tick 11: the screen"}
+{"t":1798080485,"cmd":"compare","args":["repairdear","--transplant","1"],"ok":true,"session":"repairdear","end":"match"}
+{"t":1798080495,"cmd":"compare","args":["repairedit","--transplant","1"],"ok":true,"session":"repairedit","end":"match"}
+{"t":1798080503,"cmd":"compare","args":["repairgold","--transplant","1"],"ok":true,"session":"repairgold","end":"match"}
+{"t":1798080509,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":true,"session":"repairlong","end":"match"}
+{"t":1798080522,"cmd":"unrun","args":["--at","ACD.EXE+31C8F"],"ok":true}

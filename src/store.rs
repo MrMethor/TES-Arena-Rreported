@@ -732,11 +732,18 @@ impl Arena {
             Drawn::Texts { font: crate::interface::TEENY_FONT, colour: 0xC0, texts: vec![(0x23, 0x91, text)] },
             Drawn::Copied,
         ]);
+        let mut held = false;
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
             self.pointer_polled();
             if self.movement.buttons != 0 {
                 break;
+            }
+            // The message as its first poll showed it while waited on, a picture between ticks (Rrecreate D269:
+            // kaeltemple's tick 1456, "...thou art healed" held 157 refreshes).
+            if !held {
+                self.drawn.push(Drawn::Held);
+                held = true;
             }
             if tick.inputs.read_out("ACD.EXE+09017") {
                 unported("the store's bar message's wait read out (ACD.EXE+16691; live: taken as answered)");

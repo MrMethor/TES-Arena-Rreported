@@ -564,11 +564,18 @@ impl Arena {
             unported("a click in the services' bar after a text of more than three lines (ACD.EXE+16879)");
         }
         self.buttons_let_go(tick);
+        let mut held = false;
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
             self.pointer_kept();
             if self.movement.buttons != 0 {
                 break;
+            }
+            // The text as its first poll showed it while waited on, a picture between ticks (Rrecreate D269: repair's
+            // tick 10, the keeper's answer held 157 refreshes).
+            if !held {
+                self.drawn.push(Drawn::Held);
+                held = true;
             }
             if tick.inputs.read_out("ACD.EXE+09017") {
                 unported("a click's wait in the services' bar read out (ACD.EXE+1687F; live: taken as clicked)");

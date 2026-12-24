@@ -3167,3 +3167,10 @@ What made the port's pictures between ticks differ from the original's, and what
   breaks only at its first depth (`+1BE0B`), so the outer text breaks the whole (a job's text in a rumor).
 - A rumor of work (`+20069`) leaves the nearest job offered's cell in DS:8A52 and 8A54 (`%di`) and its record in
   DS:0F72 (`+200B2`), which `%ds` reads through `+2EAA3` (`rumors`).
+- A picture the original held a while that neither tick's screen shows (Rrecreate D269, 2026-12-24): the services'
+  bar's click waits (`+16691`, the store's and temple's messages; `+1687F`, a text's last page, the contact's
+  answers) give the screen as their first poll drew it while waited on (`Drawn::Held`), once the wait goes past that
+  poll (`kaeltemple`'s "...thou art healed" at tick 1456, `artifactgiveup`'s answer at 30, the pointer where it was
+  before it moved). A list box's round shows through its two retraces (`+31C8F`): when the pointer moves at the
+  next round, the one before is held (`ListBox::polled`; `repairdear`'s counter list at tick 11, 149 refreshes with
+  the pointer on NO). 19 and 4 sessions reached match whole.

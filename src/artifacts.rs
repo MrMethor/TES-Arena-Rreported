@@ -291,11 +291,18 @@ impl Arena {
                 // copy, until a button), the bar back (+17900).
                 self.drawn.push(crate::drawn::Drawn::Copied);
                 self.buttons_let_go(tick);
+                let mut held = false;
                 loop {
                     self.mouse.update(&mut self.movement.buttons, tick);
                     self.pointer_kept();
                     if self.movement.buttons != 0 {
                         break;
+                    }
+                    // The page as its first poll showed it while waited on, a picture between ticks (Rrecreate D269:
+                    // artifactgiveup's tick 30, the contact's answer held 153 refreshes, the pointer where it was).
+                    if !held {
+                        self.drawn.push(crate::drawn::Drawn::Held);
+                        held = true;
                     }
                     if tick.inputs.read_out("ACD.EXE+09017") {
                         crate::unported("a text's last page's click read out (ACD.EXE+1687F; live: taken as clicked)");
