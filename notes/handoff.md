@@ -17,6 +17,17 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-24**: the box tiles current (DS:B038) kept by the presentation (`box_tiles`, mapped with the sets'
+  words; `Drawn::Tiles` where the original sets them with no box after in the port), checked with `rrc watch
+  SESSION box_tiles` on 16 sessions; the tavern's "You must first rent a room." drawn in them (`kaeltavern` whole).
+  The store's "Your inventory is full." is left unported (its font is the current one too, not kept; no session
+  reaches it). Then Rrecreate D269's held pictures: a button's release wait, the status box, a journey's arrival box,
+  and a list's or a screen of regions' rounds held with the pointer put after the screen just opened
+  (`round_pointer`: `repair*`, `spellmk*`, `questagamout`, `questheartgive`), each compared whole on its sessions
+  (notes/systems.md, the last bullets of "The pictures between ticks"). The census of `86a9222` (all 429 recorded again for the
+  mapping): every field matching, the pictures differing at 8 ticks of 8 sessions, those now given; the census of
+  `03a9c2f`: every field and every picture between ticks matching in all 429, the one item `questtharnsecond`'s
+  known screen. Left: `questtharnsecond`'s known screen; the agent's free play (notes/play.md).
 - **2026-12-23, later**: the agent's play cut into sessions (`kaelkey`, `kaelgate`, `kaeltemple`; notes/play.md),
   which showed the automap's button drawing the bar's pointer again (fixed) and the port waiting in message boxes it
   didn't draw: the rest's refusals and its own boxes, the world map key's refusals, a key found or used, now drawn

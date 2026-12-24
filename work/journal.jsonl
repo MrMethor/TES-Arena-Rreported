@@ -20184,3 +20184,4 @@
 {"t":1798098754,"cmd":"compare","args":["haggle","--transplant","1"],"ok":true,"session":"haggle","end":"match"}
 {"t":1798098769,"cmd":"compare","args":["mapsearch","--transplant","1"],"ok":true,"session":"mapsearch","end":"match"}
 {"t":1798098779,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
+{"t":1798102211,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 03a9c2f started 1798098870"}

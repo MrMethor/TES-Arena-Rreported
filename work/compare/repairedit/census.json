@@ -1,18 +1,12 @@
 {
   "counts": 4,
   "recorded": "b840c0829d47bca40f8e2c6a3a7260d4b40ee5fa15e1d36f707ed642430ba62c",
-  "port": "c9f2dd4087e841c6975a36691d07681a06f09694884fd9c9d37f028582a82f6e",
-  "commit": "86a922299c12b8ffd2b136ed72a329eb4b0a84df",
+  "port": "80435f44212aabea26a75158bd930d7d4f07f89600dd52aab13c6f251b2de051",
+  "commit": "03a9c2f1f978163cf8dcade86876cecb677266ea",
   "passes": 57,
   "fields": {},
   "unset": {},
   "screen": null,
-  "pictures": {
-    "ticks": 1,
-    "session": "repairedit",
-    "tick": 11,
-    "what": "none given; the original's 2nd of 3, held 149 refreshes, is neither tick's screen (79 pixels)"
-  },
   "sound": null,
   "file_rules": "a913b43447b171d63cc6cf2ef6d3ab9180a5cb537f225b28c38eee98f18476a6",
   "notes": {},
