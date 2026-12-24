@@ -1,4 +1,19 @@
 {
+  "start-all": {
+    "recorded": "7b8cc87199cf6049b118b3e2287744bc9cd86039ffe894adad23f3d467b87443",
+    "from": 0,
+    "first": 1,
+    "last": 43,
+    "matched": 43,
+    "ticks": 43,
+    "fed": [],
+    "differs": null,
+    "fields_only": false,
+    "drew": true,
+    "unsounded": [],
+    "port": "6e75f2c4dd76ef7d5de72f87f119276bf7a481f916b9f88fea78d44039e35888",
+    "by": "comparison"
+  },
   "start-fields": {
     "recorded": "7b8cc87199cf6049b118b3e2287744bc9cd86039ffe894adad23f3d467b87443",
     "from": 0,

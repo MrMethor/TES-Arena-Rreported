@@ -2170,7 +2170,6 @@ impl Arena {
         self.flakes.clear();
         self.raindrops.clear();
         self.waited = 0;
-        self.list.polled = None;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
         self.sounds_pass_from = 0;
@@ -7363,9 +7362,14 @@ impl Boxes<'_> {
         });
         dissolve(self.drawn);
         self.drawn.push(drawn::Drawn::Copied);
-        if !clicks::message_box(mouse, movement, tick) {
+        let (answered, waited) = clicks::message_box_waited(mouse, movement, tick);
+        if !answered {
             self.drawn.push(drawn::Drawn::Wait);
             *self.waits = self.waits.saturating_add(1);
+        } else if waited && player_flags & 2 != 0 {
+            // Not dissolved (F4), the box shows as copied while waited on: a picture between ticks (Rrecreate
+            // D269: cast's tick 10, "Not enough spell points..." held 266 refreshes).
+            self.drawn.push(drawn::Drawn::Held);
         }
         self.drawn.push(drawn::Drawn::TextBoxEnd);
         dissolve(self.drawn);

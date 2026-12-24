@@ -723,13 +723,20 @@ impl Walker<'_> {
 /// (ACD.EXE+17761). Each wait empties the keyboard's queue first (ACD.EXE+07112). It is drawn and dissolved in and
 /// out around these waits by `Boxes::message` (`Arena::boxed_message`).
 pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> bool {
+    message_box_waited(mouse, movement, tick).0
+}
+
+/// `message_box`, and whether a poll of its waits didn't end the one it was in: the box showed while waited on.
+pub fn message_box_waited(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> (bool, bool) {
     let site = "ACD.EXE+09017";
+    let mut waited = false;
     // `update_mouse` and the joystick's mouse (ACD.EXE+2F501, none here), as a modal wait polls them.
     let read_mouse = |mouse: &mut Mouse, movement: &mut Movement| {
         mouse.update(&mut movement.buttons, tick);
         movement.buttons
     };
     while read_mouse(mouse, movement) != 0 {
+        waited = true;
         if tick.inputs.read_out(site) {
             unported(
                 "a message box's wait for the buttons' release read out (live: taken as let go)",
@@ -739,7 +746,7 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> b
     }
     empty_key_queue(tick);
     if movement.input_flags & 0x800 != 0 {
-        return true;
+        return (true, waited);
     }
     empty_key_queue(tick);
     loop {
@@ -751,12 +758,14 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> b
         if keys != 0 || buttons != 0 {
             break;
         }
+        waited = true;
         if tick.inputs.read_out(site) && tick.inputs.read_out("ACD.EXE+16E85") {
             unported("a message box unanswered in the pass (live: it waits)");
-            return false;
+            return (false, waited);
         }
     }
     while read_mouse(mouse, movement) != 0 {
+        waited = true;
         if tick.inputs.read_out(site) {
             unported(
                 "a message box's wait for the buttons' release read out (live: taken as let go)",
@@ -764,7 +773,7 @@ pub fn message_box(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> b
             mouse.let_go(&mut movement.buttons, 0xFF);
         }
     }
-    true
+    (true, waited)
 }
 
 /// `message_wait` (ACD.EXE+16E76) alone: the keyboard's queue emptied, then until a key or a button. True when

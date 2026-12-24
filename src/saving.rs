@@ -600,6 +600,8 @@ impl Arena {
         self.music_driver.stop_song();
         self.write_automap_entry();
         self.message_box(tick, KINDLY_WAITETH);
+        // Shown while the game is read: a picture between ticks (Rrecreate D269: death's tick 14, 44 refreshes).
+        self.drawn.push(Drawn::Held);
         // From the main menu, +0A232's +0A49C as it enters the world: the floor's limit, which no save holds.
         if self.player.state & 4 != 0 {
             // +0A244: `max_walk_speed` the speeds' last (`walk_base_speed`), before the game is read.

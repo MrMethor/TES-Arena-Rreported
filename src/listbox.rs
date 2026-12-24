@@ -55,9 +55,6 @@ pub struct ListBox {
     /// thumb's edges (+2Ch, +2Dh) and its inside (+2Eh).
     #[serde(default)]
     pub colours: [u8; 5],
-    /// Where the pointer was drawn at the pass's last round (`list_poll`): the presentation's, unmapped.
-    #[serde(default)]
-    pub polled: Option<(u16, u16)>,
 }
 
 /// A list box's spec as the program holds it, at a DS offset.
@@ -106,7 +103,6 @@ impl Arena {
         }
         // +31D44, +32205: the list's and the bar's regions kept from the buffer.
         self.drawn.push(Drawn::ListOpen(spec));
-        self.list.polled = None;
         self.select(0);
         let _ = self.list_input(tick, spec, row);
         self.list_drawn(spec);
@@ -176,14 +172,6 @@ impl Arena {
             unported("the joystick in a list box (ACD.EXE+2F65D)");
         }
         self.mouse.update(&mut self.movement.buttons, tick);
-        // A round's screen shows through its two retraces: the pointer moved at the next, the one before is a picture
-        // between ticks (Rrecreate D269: repairdear's tick 11, the counter's list held 149 refreshes with the pointer
-        // on NO before it moved).
-        let at = (self.mouse.x, self.mouse.y);
-        if self.list.polled.is_some_and(|p| p != at) {
-            self.drawn.push(Drawn::Held);
-        }
-        self.list.polled = Some(at);
         self.pointer_polled();
         // +31C8F: two retraces a round.
         self.retraces(2);

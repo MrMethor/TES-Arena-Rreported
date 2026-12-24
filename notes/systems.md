@@ -3171,6 +3171,12 @@ What made the port's pictures between ticks differ from the original's, and what
   bar's click waits (`+16691`, the store's and temple's messages; `+1687F`, a text's last page, the contact's
   answers) give the screen as their first poll drew it while waited on (`Drawn::Held`), once the wait goes past that
   poll (`kaeltemple`'s "...thou art healed" at tick 1456, `artifactgiveup`'s answer at 30, the pointer where it was
-  before it moved). A list box's round shows through its two retraces (`+31C8F`): when the pointer moves at the
-  next round, the one before is held (`ListBox::polled`; `repairdear`'s counter list at tick 11, 149 refreshes with
-  the pointer on NO). 19 and 4 sessions reached match whole.
+  before it moved); 19 sessions reached match whole. A message box answered in its pass without its dissolve (F4,
+  `player_flags` & 2) gives the box as copied, once a poll of its waits didn't end the one it was in (`cast`'s
+  "Not enough spell points..." at tick 10, 266 refreshes); the load's "Kindly waiteth" (`+2625D`) gives itself while
+  the game is read (`death`'s tick 14, `mainload`, `nodigital`; the 8 sessions reaching it match).
+- Not given yet: a list box's round held while the pointer stayed put (`repairdear`'s counter list at tick 11, 149
+  refreshes with the pointer on NO). Holding a round's screen when the pointer moved at the next was tried and
+  taken out: the port's pointer at a pass's first rounds can be a place the original never drew (its reads of the
+  mouse in a round are fewer: `haggle`'s tick 9, the original's 48653 in round 1), and 14 sessions showed a picture
+  the original hadn't (`haggle*`, `spellmk*`, `ninthflat`), with two rounds at a place required too.

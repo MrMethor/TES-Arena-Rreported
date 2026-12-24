@@ -19957,3 +19957,34 @@
 {"t":1798080509,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":true,"session":"repairlong","end":"match"}
 {"t":1798080522,"cmd":"unrun","args":["--at","ACD.EXE+31C8F"],"ok":true}
 {"t":1798083644,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 26c289c started 1798080613"}
+{"t":1798083912,"cmd":"compare","args":["haggle","--transplant","1"],"ok":false,"session":"haggle","end":"tick 9: the screen"}
+{"t":1798083999,"cmd":"compare","args":["haggle","--transplant","1"],"ok":false,"session":"haggle","end":"tick 9: the screen"}
+{"t":1798084013,"cmd":"compare","args":["haggle2","--transplant","1"],"ok":false,"session":"haggle2","end":"tick 9: the screen"}
+{"t":1798084056,"cmd":"compare","args":["haggle3","--transplant","1"],"ok":false,"session":"haggle3","end":"tick 9: the screen"}
+{"t":1798084065,"cmd":"compare","args":["haggle4","--transplant","1"],"ok":false,"session":"haggle4","end":"tick 9: the screen"}
+{"t":1798084093,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":false,"session":"hagglesave","end":"tick 9: the screen"}
+{"t":1798084116,"cmd":"compare","args":["ninthflat","--transplant","1"],"ok":false,"session":"ninthflat","end":"tick 14: the screen"}
+{"t":1798084134,"cmd":"compare","args":["spellmkbuy","--transplant","1"],"ok":false,"session":"spellmkbuy","end":"tick 52: the screen"}
+{"t":1798084152,"cmd":"compare","args":["spellmkcost","--transplant","1"],"ok":false,"session":"spellmkcost","end":"tick 32: the screen"}
+{"t":1798084169,"cmd":"compare","args":["spellmkdesig","--transplant","1"],"ok":false,"session":"spellmkdesig","end":"tick 32: the screen"}
+{"t":1798084186,"cmd":"compare","args":["spellmkdmg","--transplant","1"],"ok":false,"session":"spellmkdmg","end":"tick 32: the screen"}
+{"t":1798084203,"cmd":"compare","args":["spellmkedit","--transplant","1"],"ok":false,"session":"spellmkedit","end":"tick 32: the screen"}
+{"t":1798084221,"cmd":"compare","args":["spellmkfull","--transplant","1"],"ok":false,"session":"spellmkfull","end":"tick 52: the screen"}
+{"t":1798084238,"cmd":"compare","args":["spellmkfx","--transplant","1"],"ok":false,"session":"spellmkfx","end":"tick 32: the screen"}
+{"t":1798084255,"cmd":"compare","args":["spellmklight","--transplant","1"],"ok":false,"session":"spellmklight","end":"tick 32: the screen"}
+{"t":1798084260,"cmd":"compare","args":["repairdear","--transplant","1"],"ok":true,"session":"repairdear","end":"match"}
+{"t":1798084270,"cmd":"compare","args":["repairedit","--transplant","1"],"ok":true,"session":"repairedit","end":"match"}
+{"t":1798084278,"cmd":"compare","args":["repairgold","--transplant","1"],"ok":true,"session":"repairgold","end":"match"}
+{"t":1798084284,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":true,"session":"repairlong","end":"match"}
+{"t":1798084356,"cmd":"unrun","args":["--at","ACD.EXE+1730C"],"ok":true}
+{"t":1798084368,"cmd":"compare","args":["cast","--transplant","1"],"ok":true,"session":"cast","end":"match"}
+{"t":1798084376,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798084377,"cmd":"compare","args":["mainload","--transplant","1"],"ok":false}
+{"t":1798084378,"cmd":"compare","args":["nodigital","--transplant","1"],"ok":false}
+{"t":1798084396,"cmd":"compare","args":["mainload"],"ok":true,"session":"mainload","end":"match"}
+{"t":1798084401,"cmd":"compare","args":["nodigital"],"ok":true,"session":"nodigital","end":"match"}
+{"t":1798084421,"cmd":"unrun","args":["--at","ACD.EXE+2625D"],"ok":true}
+{"t":1798084441,"cmd":"compare","args":["saveguards","--transplant","1"],"ok":true,"session":"saveguards","end":"match"}
+{"t":1798084446,"cmd":"compare","args":["saveload","--transplant","1"],"ok":true,"session":"saveload","end":"match"}
+{"t":1798084451,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
+{"t":1798084456,"cmd":"compare","args":["savewild","--transplant","1"],"ok":true,"session":"savewild","end":"match"}
