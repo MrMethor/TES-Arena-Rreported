@@ -20147,3 +20147,5 @@
 {"t":1798090857,"cmd":"show","args":["ACD.EXE+2163F","--asm","--all"],"ok":true}
 {"t":1798092743,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at dce0d71 started 1798089864"}
 {"t":1798092762,"cmd":"work","args":["--lines","10"],"ok":true}
+{"t":1798094736,"cmd":"show","args":["ACD.EXE+31FAD","--asm","--all"],"ok":true}
+{"t":1798097563,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 86a9222 started 1798094545"}
