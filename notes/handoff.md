@@ -17,6 +17,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
 
 ## The latest session (2026-12-08, the cloud): read this first
 
+- **2026-12-23, later**: the agent's play cut into sessions (`kaelkey`, `kaelgate`, `kaeltemple`; notes/play.md),
+  which showed the automap's button drawing the bar's pointer again (fixed) and the port waiting in message boxes it
+  didn't draw: the rest's refusals and its own boxes, the world map key's refusals, a key found or used, now drawn
+  (`Boxes`, `Drawn::Hotkeys` over the weapon, `Drawn::RestShown` for a room's rest's hours shown before its box, the
+  sky's colours before a vision's box). Left undrawn, said by `unported`: the tavern's "You must first rent a room."
+  and the store's "Your inventory is full.", in the tiles current then (DS:B038; notes/systems.md, Rest, says how it
+  would be kept). Rrecreate D268: `rrc unrun --at ID` names the sessions whose runs executed a place, so a change is
+  compared on those before its census. The census of `c9a82ba`: 429 sessions, one item, `questtharnsecond`'s known
+  screen. `rrc suspects --unlooked` then looked through the 393 sessions never looked through (about three hours),
+  so later censuses spare what a change doesn't reach.
 - **2026-12-23**: the remote's 16 commits of 12-22 taken in (fast-forward). The "few plays" group's first paths: a
   chest's lock (`+299E6`, `clicks::Lock::chest`, with `+0414E`'s mode shared with a building's as `opened_by_mode`),
   quirks `chest_lock_roll_dropped` and `chest_pilfered_check_player_record`, both shown by `chestpick`; a key with no

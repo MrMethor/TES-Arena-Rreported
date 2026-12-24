@@ -449,7 +449,13 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   box comes after the weapon's picture (`+0493A`, before the hotkeys `+25520`) and before the compass: the port
   marks the hotkeys' place (`Drawn::Hotkeys`) when one showed a box, and the box is drawn over the weapon. The
   tavern's refusal ("You must first rent a room.", `+1D333`) is drawn in the tiles current then (DS:B038, which the
-  port doesn't keep): not drawn, said by `unported`; no session reaches it.
+  port doesn't keep): not drawn, said by `unported`; no session reaches it. The store's "Your inventory is full."
+  (`+21299`) is the same (the font, tiles and colour current then). DS:B038 is written only by `+09AFC` (`mov
+  [B038],ax`), reached from 57 far calls of `+09AF8`, 18 near calls of `+15C2E` (DS:1036's) and command_keys'
+  arrival (`+04AF2`, DS:1036's); a scan of the image's call encodings (2026-12-23), complete where the analysis's
+  callers miss code outside Ghidra's functions (`+15C2E`). The sets: DS:1034 (10 calls), 1036 (33), 1038 (3, and 2
+  after loading it), 103A (6, and 1 after loading it), 1284 (`+16C52`), A89C (`+179E9`). Keeping it: a
+  presentation's field set at each, read at a transplant by matching B038's segment to the six sets' words.
 - Drawn, the rest's boxes met two orders the census of d4112d0 showed in 13 sessions' pictures: a room's rest's
   third pass draws its hours (`+15E6F`) and copies the buffer to the screen (`+09466`) before its box, so the box
   dissolves over the pass's view and text, not over the last pass's screen (`Drawn::RestShown`, the box's own

@@ -19780,3 +19780,14 @@
 {"t":1798063451,"cmd":"show","args":["ACD.EXE+09AF8"],"ok":true}
 {"t":1798063451,"cmd":"show","args":["ACD.EXE+09AFC"],"ok":true}
 {"t":1798066405,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at c9a82ba started 1798063450"}
+{"t":1798066556,"cmd":"show","args":["ACD.EXE+09AF8","--asm"],"ok":true}
+{"t":1798066556,"cmd":"show","args":["ACD.EXE+1D324","--asm"],"ok":true}
+{"t":1798066562,"cmd":"show","args":["command_keys","--asm"],"ok":true,"sourced":3}
+{"t":1798066570,"cmd":"show","args":["ACD.EXE+09AF8"],"ok":true}
+{"t":1798066570,"cmd":"show","args":["ACD.EXE+09AF8"],"ok":true}
+{"t":1798066570,"cmd":"show","args":["ACD.EXE+09AFC"],"ok":true}
+{"t":1798066603,"cmd":"show","args":["ACD.EXE+15C36","--bytes","5"],"ok":true}
+{"t":1798066603,"cmd":"show","args":["ACD.EXE+04AF2","--bytes","3"],"ok":true}
+{"t":1798066624,"cmd":"show","args":["ACD.EXE+09AFC","--asm"],"ok":true}
+{"t":1798066625,"cmd":"show","args":["ACD.EXE+15C2A","--asm"],"ok":true}
+{"t":1798070799,"cmd":"suspects","args":["--unlooked"],"ok":true}
