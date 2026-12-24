@@ -19956,3 +19956,4 @@
 {"t":1798080503,"cmd":"compare","args":["repairgold","--transplant","1"],"ok":true,"session":"repairgold","end":"match"}
 {"t":1798080509,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":true,"session":"repairlong","end":"match"}
 {"t":1798080522,"cmd":"unrun","args":["--at","ACD.EXE+31C8F"],"ok":true}
+{"t":1798083644,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 26c289c started 1798080613"}

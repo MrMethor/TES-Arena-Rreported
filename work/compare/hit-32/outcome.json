@@ -10,10 +10,10 @@
   "fields_only": true,
   "drew": false,
   "unsounded": [
+    "mixer",
     "opl",
-    "pcm",
-    "mixer"
+    "pcm"
   ],
-  "port": "732ab46c88308dbcf0d6f9fe64a788f2e5076c50cc3d774b9614985cbd92787e",
-  "by": "comparison"
+  "port": "fb53fb6c2cf5696ae56d99fbb770dd465e01de976a81e858e36de0ca65179d63",
+  "by": "census"
 }
