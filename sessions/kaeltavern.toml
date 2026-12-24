@@ -1,0 +1,16 @@
+description = """The agent's free play, from kaeltemple's end: out of the temple to the Rusty Skull, its greeting, and R before a room is rented ("You must first rent a room."; notes/play.md, "The agent's own play")."""
+inputs = "kaeltavern.inputs"
+seconds = 1265.019
+
+[from]
+session = "kaeltemple"
+tick = 1467
+cycle = 8475805584
+
+[trace]
+hash = "95abea4624be6ba553e18ae66db8013f0e34d685cd8c4ce83e6d5fbcc10a90ae"
+run = "3be5fb16d3c6ea6bdc08ad84ff8654c0a1c95e98c1a42ce710c35b7e18585373"
+ticks = 678
+clockwork = "0.1.0"
+memory = "3a61ef44f496bd3971a3cdf467e785d066d2aec16fd58efb5387a1d8634f4655"
+identity = "6ce056bdef2af1e5ba67cf923b1f23e9006183680f6a1f2437f4126d986fc39f"

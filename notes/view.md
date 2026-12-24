@@ -692,6 +692,13 @@ otherwise the look's bit 7 a CFA (`+0C539`), clear a DFA (`+0C2CE`). All then mo
   `bob_height`, drawn `+0E4D2` with sun.img's size +4/+6), then the moons (`+0E46D`: `+0E557` places them by
   `day_cycle` & 1Fh × 16 (E052 1Eh and 2Dh); a new day (DS:CB36) picks their frames, `+0E6CB` (the second 0Eh days
   on); each drawn where placed (DS:E042, E046 not negative)).
+  A star shows only on a pixel whose colour is dark in the sky's colours' table at DS:3C8B's step (`+22CF7`), read
+  as the view drew (2026-12-24, kaeltavern: `light_by_hour`'s `+22C81` steps the colours after the view in the same
+  pass, so the port's test at the pass's end had shown a star at tick 331 the original's step hadn't; the port
+  keeps the file and step as the view drew, `view_sky_file`). The step's sum is a word's: at FFFFh (the colours to
+  be set again: the fog cleared, a vision's end) it reads a byte before the colour's place, so on that pass the
+  stars show by the table's first rows (kaeltavern's tick 354: three stars). It changes nothing the game does: a
+  drawing slip the game goes on the same through.
 - Not yet: the view's pixels outdoors still differ (the walls' light in fog one
   level darker in the port, and the upper walls' texels: questheartgive's tick 63, scattered wall texels one off).
 - The floor half's background is the liquid's animation as the EMS pages hold it (2026-11-26; questback's tick 47,

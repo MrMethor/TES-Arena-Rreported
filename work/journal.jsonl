@@ -19791,3 +19791,43 @@
 {"t":1798066624,"cmd":"show","args":["ACD.EXE+09AFC","--asm"],"ok":true}
 {"t":1798066625,"cmd":"show","args":["ACD.EXE+15C2A","--asm"],"ok":true}
 {"t":1798070799,"cmd":"suspects","args":["--unlooked"],"ok":true}
+{"t":1798070970,"cmd":"quirk","args":["--unshown"],"ok":true}
+{"t":1798071277,"cmd":"session","args":["add","kaeltavern","--from","kaeltemple","--tick","1467","--inputs","/tmp/claude-0/-home-user/9b38507d-8a64-5101-873e-977bc7ecacd1/scratchpad/kaeltavern.withhead","--seconds","1265.019","--description","The agent's free play, from kaeltemple's end: out of the temple to the Rusty Skull, its greeting, and R before a room is rented (\"You must first rent a room.\"; notes/play.md, \"The agent's own play\")."],"ok":true}
+{"t":1798071366,"cmd":"record","args":["kaeltavern"],"ok":true}
+{"t":1798071679,"cmd":"suspects","args":["kaeltavern"],"ok":true}
+{"t":1798071693,"cmd":"compare","args":["kaeltavern","--transplant","1"],"ok":false,"session":"kaeltavern","end":"tick 331: the screen"}
+{"t":1798071721,"cmd":"show","args":["ACD.EXE+0E6E9","--asm"],"ok":true}
+{"t":1798071725,"cmd":"show","args":["ACD.EXE+0E75E","--asm"],"ok":true}
+{"t":1798071742,"cmd":"peek","args":["kaeltavern","--tick","329","ACD.EXE+3F68B","--len","2"],"ok":true}
+{"t":1798071743,"cmd":"peek","args":["kaeltavern","--tick","330","ACD.EXE+3F68B","--len","2"],"ok":true}
+{"t":1798071743,"cmd":"peek","args":["kaeltavern","--tick","331","ACD.EXE+3F68B","--len","2"],"ok":true}
+{"t":1798071743,"cmd":"peek","args":["kaeltavern","--tick","332","ACD.EXE+3F68B","--len","2"],"ok":true}
+{"t":1798071861,"cmd":"compare","args":["kaeltavern","--transplant","1"],"ok":false,"session":"kaeltavern","end":"tick 354: the screen"}
+{"t":1798071867,"cmd":"peek","args":["kaeltavern","--tick","352","ACD.EXE+3F68B","--len","2"],"ok":true}
+{"t":1798071869,"cmd":"peek","args":["kaeltavern","--tick","353","ACD.EXE+3F68B","--len","2"],"ok":true}
+{"t":1798071871,"cmd":"peek","args":["kaeltavern","--tick","354","ACD.EXE+3F68B","--len","2"],"ok":true}
+{"t":1798071873,"cmd":"peek","args":["kaeltavern","--tick","355","ACD.EXE+3F68B","--len","2"],"ok":true}
+{"t":1798071890,"cmd":"show","args":["ACD.EXE+22CE1","--asm"],"ok":true}
+{"t":1798071964,"cmd":"compare","args":["kaeltavern","--transplant","1"],"ok":true,"session":"kaeltavern","end":"match"}
+{"t":1798072119,"cmd":"suspects","args":["kaeltavern","--lines","60"],"ok":true}
+{"t":1798072154,"cmd":"unrun","args":["--at","ACD.EXE+22CE1"],"ok":true}
+{"t":1798072191,"cmd":"compare","args":["questcrystal","--transplant","1"],"ok":true,"session":"questcrystal","end":"match"}
+{"t":1798072222,"cmd":"compare","args":["questdiamondgive","--transplant","1"],"ok":true,"session":"questdiamondgive","end":"match"}
+{"t":1798072255,"cmd":"compare","args":["questgeminout","--transplant","1"],"ok":true,"session":"questgeminout","end":"match"}
+{"t":1798072272,"cmd":"compare","args":["questgrove","--transplant","1"],"ok":true,"session":"questgrove","end":"match"}
+{"t":1798072334,"cmd":"compare","args":["questheartgive","--transplant","1"],"ok":true,"session":"questheartgive","end":"match"}
+{"t":1798072350,"cmd":"compare","args":["questhearts","--transplant","1"],"ok":true,"session":"questhearts","end":"match"}
+{"t":1798072377,"cmd":"compare","args":["questkhurasout","--transplant","1"],"ok":true,"session":"questkhurasout","end":"match"}
+{"t":1798072409,"cmd":"compare","args":["questlillandril","--transplant","1"],"ok":true,"session":"questlillandril","end":"match"}
+{"t":1798072426,"cmd":"compare","args":["questmadgod","--transplant","1"],"ok":true,"session":"questmadgod","end":"match"}
+{"t":1798072445,"cmd":"compare","args":["questmadgodout","--transplant","1"],"ok":true,"session":"questmadgodout","end":"match"}
+{"t":1798072479,"cmd":"compare","args":["questmapgive","--transplant","1"],"ok":true,"session":"questmapgive","end":"match"}
+{"t":1798072523,"cmd":"compare","args":["queststormholdgive","--transplant","1"],"ok":true,"session":"queststormholdgive","end":"match"}
+{"t":1798072540,"cmd":"compare","args":["questweb","--transplant","1"],"ok":true,"session":"questweb","end":"match"}
+{"t":1798072582,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798072620,"cmd":"compare","args":["kaelgate","--transplant","1"],"ok":true,"session":"kaelgate","end":"match"}
+{"t":1798072637,"cmd":"compare","args":["capturelair","--transplant","1","--fields"],"ok":true,"session":"capturelair","end":"match"}
+{"t":1798072655,"cmd":"compare","args":["palacegoes","--transplant","1","--fields"],"ok":true,"session":"palacegoes","end":"match"}
+{"t":1798072678,"cmd":"compare","args":["palaceguild","--transplant","1","--fields"],"ok":true,"session":"palaceguild","end":"match"}
+{"t":1798072696,"cmd":"compare","args":["palacelair","--transplant","1","--fields"],"ok":true,"session":"palacelair","end":"match"}
+{"t":1798072713,"cmd":"compare","args":["rescuelair","--transplant","1","--fields"],"ok":true,"session":"rescuelair","end":"match"}

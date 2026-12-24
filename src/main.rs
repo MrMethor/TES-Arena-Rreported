@@ -521,6 +521,10 @@ struct Arena {
     liquid_pages: LiquidPages,
     #[serde(default)]
     view_liquid_pages: Option<LiquidPages>,
+    /// The sky's colours' file and step (DS:3C85, 3C8B) as the view drew (the presentation's, unmapped): the stars'
+    /// darkness test (`+0E6E9`) reads them there, before the minute's light (`light_by_hour`'s `+22C81`) steps them.
+    #[serde(default)]
+    view_sky_file: Option<(u16, u16)>,
     /// `liquid_seen` as the pass begins (the presentation's, unmapped): `+0A483` picks the liquid's animation by it
     /// before the view's walk sets it again (+0CAB6); a load sets it.
     #[serde(default)]
@@ -1467,6 +1471,7 @@ impl Arena {
         self.view_horizon = Some(self.town.horizon.clone());
         self.view_near_lights = Some((self.sight.near_light_count, self.sight.near_lights.clone()));
         self.view_liquid_pages = Some(self.liquid_pages);
+        self.view_sky_file = Some((self.town.sky_file, self.town.sky_step));
         let camera = view::Camera {
             x: view.0 as i16,
             z: self.player.position.z,
@@ -4636,7 +4641,7 @@ impl rrc_runtime::present::Shows for Arena {
             time_of_day: self.view_time.unwrap_or(self.clock.time_of_day),
             sky_dither: self.view_dither.unwrap_or(self.town.sky_dither),
             sky_state: (self.town.weather, self.town.latitude, self.clock.day_cycle),
-            sky_file: (self.town.sky_file, self.town.sky_step),
+            sky_file: self.view_sky_file.unwrap_or((self.town.sky_file, self.town.sky_step)),
             fog_tables: self.town.fog & 0x80 != 0
                 || self.level_drawn.as_ref().map_or(&self.level, |d| &d.level).noon_light & 0x80 != 0,
             floor_fog: false,

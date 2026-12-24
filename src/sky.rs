@@ -248,10 +248,14 @@ fn picture(buffer: &mut [u8], clip: &Clip, p: &Projection, (x, y): (i16, i16), (
 /// (DS:3C8B + 3 × colour) each below 10h. Past the table, memory the port doesn't keep: not dark (noted).
 fn dark(buffer: &[u8], (table, at): (&[u8], usize), x: i16, y: i16) -> bool {
     let Some(&c) = buffer.get(y as usize * WIDTH + x as usize) else { return false };
-    let i = at + 3 * usize::from(c);
-    match table.get(i..i + 3) {
-        Some(rgb) => rgb.iter().all(|&v| v < 0x10),
-        None => {
+    // +22CF7: a word's sum, so the step FFFFh (the colours to be set again: `fog_cleared`, a vision's end) reads a
+    // byte before the colour's place in the table's first row, and the stars show by the night's colours on that
+    // pass's view: a drawing slip the game goes on the same through (it changes nothing the game does).
+    let i = (at + 3 * usize::from(c)) & 0xFFFF;
+    let rgb = [i, (i + 1) & 0xFFFF, (i + 2) & 0xFFFF].map(|k| table.get(k).copied());
+    match rgb {
+        [Some(r), Some(g), Some(b)] => r < 0x10 && g < 0x10 && b < 0x10,
+        _ => {
             crate::unported("a star's test past the sky's colours' table (+22CFF: DS:43C0's block on)");
             false
         }
