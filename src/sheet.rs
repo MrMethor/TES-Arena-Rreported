@@ -809,9 +809,13 @@ impl Arena {
             return false;
         }
         if screen == Screen::Equipment {
-            // +13016: & 4 off, the buttons let go; +126C0: the page back, DS:B7C4 0, the first page drawn.
+            // +13016: & 4 off, the buttons let go; +126C0: the page back, DS:B7C4 0, the first page drawn. The page as
+            // last copied while the button is held: a picture between ticks past two refreshes' reads (Rrecreate D269:
+            // sheetdropwhat's tick 31, "Drop what?"'s Exit held over the page, 75 refreshes).
             self.buttons.flags &= !NO_RELEASE;
-            self.buttons_let_go(tick);
+            if self.buttons_let_go(tick) >= crate::buttons::HELD_READS {
+                self.drawn.push(Drawn::Held);
+            }
             if let Some(s) = &mut self.sheet {
                 s.page ^= 1;
             }

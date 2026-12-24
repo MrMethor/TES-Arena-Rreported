@@ -20045,3 +20045,12 @@
 {"t":1798089448,"cmd":"compare","args":["queststormhold","--transplant","1"],"ok":true,"session":"queststormhold","end":"match"}
 {"t":1798089490,"cmd":"compare","args":["questtabletgive","--transplant","1"],"ok":true,"session":"questtabletgive","end":"match"}
 {"t":1798089515,"cmd":"compare","args":["questwhole","--transplant","1"],"ok":true,"session":"questwhole","end":"match"}
+{"t":1798089616,"cmd":"compare","args":["sheetartifact","--transplant","1"],"ok":true,"session":"sheetartifact","end":"match"}
+{"t":1798089622,"cmd":"compare","args":["sheetquest","--transplant","1"],"ok":true,"session":"sheetquest","end":"match"}
+{"t":1798089631,"cmd":"compare","args":["sheetdropwhat","--transplant","1"],"ok":false,"session":"sheetdropwhat","end":"tick 31: the screen"}
+{"t":1798089687,"cmd":"compare","args":["sheetdropwhat","--transplant","1"],"ok":false,"session":"sheetdropwhat","end":"tick 31: the screen"}
+{"t":1798089691,"cmd":"compare","args":["sheetartifact","--transplant","1"],"ok":true,"session":"sheetartifact","end":"match"}
+{"t":1798089697,"cmd":"compare","args":["sheetquest","--transplant","1"],"ok":true,"session":"sheetquest","end":"match"}
+{"t":1798089756,"cmd":"compare","args":["sheetdropwhat","--transplant","1"],"ok":true,"session":"sheetdropwhat","end":"match"}
+{"t":1798089818,"cmd":"unrun","args":["--at","ACD.EXE+2594B"],"ok":true}
+{"t":1798089822,"cmd":"compare","args":["status","--transplant","1"],"ok":true,"session":"status","end":"match"}

@@ -3177,7 +3177,11 @@ What made the port's pictures between ticks differ from the original's, and what
   the game is read (`death`'s tick 14, `mainload`, `nodigital`; the 8 sessions reaching it match). A journey's
   arrival box (`+04ACD`) gives itself as copied over the black view, once a poll of its wait (`+16E76`) didn't answer
   it (`mapsearch`'s tick 104, 275 refreshes; of the 34 sessions reaching it, 32 match whole and `questagamout`,
-  `questheartgive` stop at their world map's pointer, below).
+  `questheartgive` stop at their world map's pointer, below). A screen of buttons' release wait after a button's hit
+  (`+17761`), and the equipment page's at its close (`+13016`), give the screen as last copied, the pointer on the
+  button, once it went through two refreshes' reads (`HELD_READS`, 1700: `sheetartifact`'s Next Page released at
+  the 51276th read, 61 refreshes; `sheetquest`; `sheetdropwhat`'s tick 31, 75). The status box (S, `+258D1`)
+  gives itself as copied once a poll of its waits didn't end the one it was in (`status`'s tick 7, 221 refreshes).
 - Not given yet: a list box's round held while the pointer stayed put (`repairdear`'s counter list at tick 11, 149
   refreshes with the pointer on NO). Holding a round's screen when the pointer moved at the next was tried and
   taken out: the port's pointer at a pass's first rounds can be a place the original never drew (its reads of the

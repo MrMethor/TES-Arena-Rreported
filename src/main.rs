@@ -547,6 +547,9 @@ struct Arena {
     /// The status's text this pass showed in its box (`key_s_action`): the scene's, unmapped.
     #[serde(default)]
     status_boxed: Option<Vec<u8>>,
+    /// Its waits went on past a poll: the box showed while waited on (the scene's, unmapped).
+    #[serde(default)]
+    status_held: bool,
     /// `water_flags` (DS:8848): `world_flags2` as the last pass that went into the water or out of it left it.
     #[serde(default)]
     water_flags: u16,
@@ -2235,6 +2238,7 @@ impl Arena {
         self.rest_shown = None;
         self.fog_drawn = None;
         self.status_boxed = None;
+        self.status_held = false;
         self.level_drawn = None;
         // The flakes drawn are this pass's (`+0A8FB`), over its own view: a level entered in the tick leaves the last
         // view's behind.
@@ -4056,8 +4060,9 @@ struct Scene<'a> {
     rest: Option<Vec<u8>>,
     /// The fog layer this pass drew (`+05104`), by what it read.
     fog_layer: Option<fog::Layer>,
-    /// The status's text this pass showed in its box (`key_s_action`).
+    /// The status's text this pass showed in its box (`key_s_action`), and whether it showed while waited on.
     status_box: Option<Vec<u8>>,
+    status_held: bool,
     /// The planes' tables' height, angle and walls' height the view is drawn from.
     tables: Option<(i16, u16, u16)>,
     /// And the view's bottom less the bob they were built at (`Tables::built_rows`).
@@ -4654,6 +4659,7 @@ impl rrc_runtime::present::Shows for Arena {
             rest: self.rest_shown.clone(),
             fog_layer: self.fog_drawn.clone(),
             status_box: self.status_boxed.clone(),
+            status_held: self.status_held,
             status_own: self.status_own.clone(),
             sounds: &self.sounds,
             narrated: &self.narrated,
@@ -6054,6 +6060,11 @@ impl Screen {
             );
             let n = frame.pixels.len().min(self.buffer.len());
             frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
+            // As copied while its waits went on: a picture between ticks (Rrecreate D269: status's tick 7, 221
+            // refreshes).
+            if scene.status_held {
+                self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 });
+            }
         }
         // Then the hotkeys' game menu, drawn into the buffer: the pass waits in it for a click, whose polls
         // copy it to the screen.

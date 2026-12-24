@@ -44,13 +44,17 @@ impl Arena {
             }
             out
         };
+        // A poll that didn't end its wait: the box showed while waited on (`status_held`), once answered.
+        let mut waited = false;
         while buttons(&mut commands) != 0 {
+            waited = true;
             if ran_out() {
                 return;
             }
         }
         loop {
             if commands.joystick_button(0xFF) {
+                self.status_held = waited;
                 return;
             }
             let down = buttons(&mut commands);
@@ -60,20 +64,24 @@ impl Arena {
                 .u8_at("key_down", KEY_ESC)
                 != 0
             {
+                self.status_held = waited;
                 return;
             }
             if down != 0 {
                 break;
             }
+            waited = true;
             if ran_out() {
                 return;
             }
         }
         while buttons(&mut commands) != 0 {
+            waited = true;
             if ran_out() {
                 return;
             }
         }
+        self.status_held = waited;
     }
 }
 

@@ -73,6 +73,9 @@ fn buttons(screen: Screen) -> Vec<Button> {
 /// `button_flags`' bits: the screen of buttons ends; its rounds don't wait for the buttons to be let go.
 pub const CLOSE: u8 = 1;
 pub const NO_RELEASE: u8 = 4;
+/// The reads of update_mouse in two refreshes of a wait that does nothing else, about (`+17761`: 51276 in 61
+/// refreshes): a wait past them showed the screen it left.
+pub const HELD_READS: u32 = 1700;
 
 /// The screens of buttons: `button_flags` (DS:B7C4), `button_index` (DS:B7C6), and the screens open, the
 /// innermost last (the port's own, unmapped).
@@ -139,8 +142,11 @@ impl Arena {
             let hit = self.button_hit(screen, key);
             self.buttons.index = hit.map_or(buttons(screen).len(), |i| i) as u16;
             if let Some(i) = hit {
-                if self.buttons.flags & NO_RELEASE == 0 {
-                    self.buttons_let_go(tick);
+                // The screen as the poll drew it, the pointer on the button, while the button is held: a picture between
+                // ticks once the release wait went through two refreshes' reads (Rrecreate D269: sheetartifact's Next
+                // Page, its release at the 51276th read, 61 refreshes).
+                if self.buttons.flags & NO_RELEASE == 0 && self.buttons_let_go(tick) >= HELD_READS {
+                    self.drawn.push(crate::drawn::Drawn::Held);
                 }
                 self.button_handler(screen, i, tick);
                 // A handler waiting at a sync point of its own (the sheet's Drop's question, a spell's page, the
@@ -212,18 +218,21 @@ impl Arena {
     }
 
     /// `+17761`: update_mouse while a button is down. No sync point: the late reads say when it was let go.
-    pub(crate) fn buttons_let_go(&mut self, tick: &Tick) {
+    /// The reads that found a button down.
+    pub(crate) fn buttons_let_go(&mut self, tick: &Tick) -> u32 {
+        let mut down = 0u32;
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
             if self.movement.buttons == 0 {
-                return;
+                return down;
             }
+            down = down.saturating_add(1);
             if tick.inputs.read_out("ACD.EXE+09017") {
                 unported(
                     "a screen's wait for its button to be let go read out (ACD.EXE+17761; live: taken as let go)",
                 );
                 self.mouse.let_go(&mut self.movement.buttons, 0xFF);
-                return;
+                return down;
             }
         }
     }
