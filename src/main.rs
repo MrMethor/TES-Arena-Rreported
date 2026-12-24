@@ -6123,7 +6123,7 @@ impl Screen {
                         self.drawn(d, frame);
                         boxed = true;
                     }
-                    drawn::Drawn::Copied if boxed => self.drawn(d, frame),
+                    drawn::Drawn::Copied | drawn::Drawn::Held if boxed => self.drawn(d, frame),
                     _ => boxed = false,
                 }
             }

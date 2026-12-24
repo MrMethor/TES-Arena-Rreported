@@ -3174,7 +3174,10 @@ What made the port's pictures between ticks differ from the original's, and what
   before it moved); 19 sessions reached match whole. A message box answered in its pass without its dissolve (F4,
   `player_flags` & 2) gives the box as copied, once a poll of its waits didn't end the one it was in (`cast`'s
   "Not enough spell points..." at tick 10, 266 refreshes); the load's "Kindly waiteth" (`+2625D`) gives itself while
-  the game is read (`death`'s tick 14, `mainload`, `nodigital`; the 8 sessions reaching it match).
+  the game is read (`death`'s tick 14, `mainload`, `nodigital`; the 8 sessions reaching it match). A journey's
+  arrival box (`+04ACD`) gives itself as copied over the black view, once a poll of its wait (`+16E76`) didn't answer
+  it (`mapsearch`'s tick 104, 275 refreshes; of the 34 sessions reaching it, 32 match whole and `questagamout`,
+  `questheartgive` stop at their world map's pointer, below).
 - Not given yet: a list box's round held while the pointer stayed put (`repairdear`'s counter list at tick 11, 149
   refreshes with the pointer on NO). Holding a round's screen when the pointer moved at the next was tried and
   taken out: the port's pointer at a pass's first rounds can be a place the original never drew (its reads of the

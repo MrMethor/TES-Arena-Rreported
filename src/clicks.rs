@@ -779,16 +779,23 @@ pub fn message_box_waited(mouse: &mut Mouse, movement: &mut Movement, tick: &Tic
 /// `message_wait` (ACD.EXE+16E76) alone: the keyboard's queue emptied, then until a key or a button. True when
 /// answered in the pass.
 pub fn key_or_click(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> bool {
+    key_or_click_waited(mouse, movement, tick).0
+}
+
+/// `key_or_click`, and whether a poll didn't answer it: what it waits over showed while waited on.
+pub fn key_or_click_waited(mouse: &mut Mouse, movement: &mut Movement, tick: &Tick) -> (bool, bool) {
     empty_key_queue(tick);
+    let mut waited = false;
     loop {
         mouse.update(&mut movement.buttons, tick);
         let keys = tick.inputs.at_site("ACD.EXE+16E85").u16_at("key_queue", KEY_COUNT);
         if keys != 0 || movement.buttons != 0 {
-            return true;
+            return (true, waited);
         }
+        waited = true;
         if tick.inputs.read_out("ACD.EXE+09017") && tick.inputs.read_out("ACD.EXE+16E85") {
             unported("a key's or a click's wait unanswered in the pass (live: it waits)");
-            return false;
+            return (false, waited);
         }
     }
 }
