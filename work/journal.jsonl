@@ -19988,3 +19988,4 @@
 {"t":1798084446,"cmd":"compare","args":["saveload","--transplant","1"],"ok":true,"session":"saveload","end":"match"}
 {"t":1798084451,"cmd":"compare","args":["savetown","--transplant","1"],"ok":true,"session":"savetown","end":"match"}
 {"t":1798084456,"cmd":"compare","args":["savewild","--transplant","1"],"ok":true,"session":"savewild","end":"match"}
+{"t":1798087480,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 5d27b3c started 1798084504"}
