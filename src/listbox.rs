@@ -27,6 +27,8 @@ const Y: usize = 1;
 const H: usize = 3;
 /// The spec's flags: the right button or Esc cancels.
 const CANCELS: u16 = 0x4000;
+/// A round's two retraces (`+31C8F`) and its drawing: 17 rounds at a place hold its picture 35 refreshes or more.
+const HELD_ROUNDS: u16 = 17;
 /// The keys the loop reads (`key_down`'s scan codes) and where it reads them.
 const KEYS: [(usize, &str); 7] = [
     (0x50, "ACD.EXE+31E19"),
@@ -171,8 +173,9 @@ impl Arena {
         if self.keys.joystick != 0 {
             unported("the joystick in a list box (ACD.EXE+2F65D)");
         }
+        let at = (self.mouse.x, self.mouse.y);
         self.mouse.update(&mut self.movement.buttons, tick);
-        self.pointer_polled();
+        self.round_pointer(at, HELD_ROUNDS);
         // +31C8F: two retraces a round.
         self.retraces(2);
         None
@@ -392,7 +395,12 @@ impl Arena {
             }
         }
         self.select(at);
-        let _ = self.release_buttons(tick, 1);
+        // +31FDB: update_mouse until the left button is let go, nothing drawn: the screen as the last round drew it,
+        // the pointer where the button went down, a picture between ticks once the wait went through two refreshes'
+        // reads (Rrecreate D269: `repairdear`'s counter list at tick 11, 149 refreshes with the pointer on NO).
+        if self.buttons_released(tick, 1) >= crate::buttons::HELD_READS {
+            self.drawn.push(Drawn::Held);
+        }
     }
 
     /// `+3215A`: the row selected (the spec's call on a new one: none in the specs ported).

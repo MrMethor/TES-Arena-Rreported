@@ -294,15 +294,23 @@ impl Arena {
     /// When the reads ran out first (played live: the host's button still down; in a comparison the port no longer
     /// follows), the buttons held are taken as let go (`Mouse::let_go`). Always true now.
     pub(crate) fn release_buttons(&mut self, tick: &Tick, mask: u8) -> bool {
+        let _ = self.buttons_released(tick, mask);
+        true
+    }
+
+    /// `release_buttons`' wait: how many of its reads found a button of `mask` down.
+    pub(crate) fn buttons_released(&mut self, tick: &Tick, mask: u8) -> u32 {
+        let mut down = 0u32;
         loop {
             self.mouse.update(&mut self.movement.buttons, tick);
             if self.movement.buttons & mask == 0 {
-                return true;
+                return down;
             }
+            down = down.saturating_add(1);
             if tick.inputs.read_out(MOUSE_READ) {
                 unported("a wait for the buttons' release read out (live: taken as let go)");
                 self.mouse.let_go(&mut self.movement.buttons, mask);
-                return true;
+                return down;
             }
         }
     }

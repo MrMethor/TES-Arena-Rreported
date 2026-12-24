@@ -600,6 +600,10 @@ struct Arena {
     /// port's own, unmapped).
     #[serde(default)]
     waited: u16,
+    /// A wait's rounds in this pass with the pointer drawn at one place (`round_pointer`): the picture such rounds
+    /// held, a drawing's count (the port's own, unmapped).
+    #[serde(default)]
+    pointer_rounds: u16,
     /// The message boxes the pass drew whose waits weren't answered in it (played live: the host's key or click
     /// hadn't come), each a `message` tick's (the port's own, unmapped).
     #[serde(default)]
@@ -2175,6 +2179,7 @@ impl Arena {
         self.flakes.clear();
         self.raindrops.clear();
         self.waited = 0;
+        self.pointer_rounds = 0;
         // Each tick's sounds are its pass's: a screen's poll after the pass that opened it makes none of that pass's.
         self.sounds.clear();
         self.sounds_pass_from = 0;
@@ -3286,6 +3291,23 @@ impl Arena {
             Some(drawn::Drawn::PointerPoll(px, py)) => (*px, *py) = (x, y),
             _ => self.drawn.push(drawn::Drawn::PointerPoll(x, y)),
         }
+    }
+
+    /// A wait's round past its mouse read, the mouse at `at` before it: the rounds that drew the pointer there held
+    /// their screen; the mouse moved after `rounds` of them or more (as many as take the display past 35 refreshes),
+    /// the screen with the pointer there is a picture between ticks, drawn again and given (Rrecreate D269:
+    /// `repairdear`'s tick 11, its list just opened, the tick its first poll's and the pointer then not drawn, the
+    /// rounds with the pointer on NO 149 refreshes before the mouse moved). Then the pointer at the mouse.
+    pub(crate) fn round_pointer(&mut self, at: (u16, u16), rounds: u16) {
+        if (self.mouse.x, self.mouse.y) != at {
+            if self.pointer_rounds >= rounds {
+                self.drawn.push(drawn::Drawn::PointerPoll(at.0, at.1));
+                self.drawn.push(drawn::Drawn::Held);
+            }
+            self.pointer_rounds = 0;
+        }
+        self.pointer_polled();
+        self.pointer_rounds = self.pointer_rounds.saturating_add(1);
     }
 
     /// A screen of buttons' poll (`+077EC`), the pointer left in the buffer (`Drawn::PointerKept`); a run kept as its

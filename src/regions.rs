@@ -27,6 +27,9 @@ const NONE: u16 = 0xFFFF;
 /// A region's entry, and its key's place.
 const ENTRY: u32 = 0x62;
 const NO_KEY: u8 = 0x20;
+/// A round of no retrace (`+315C9`'s loop): the province map's about 1.5 refreshes (`questagamout`'s tick 34, 87
+/// polls in 131), so 24 rounds at a place hold its picture past 35 refreshes.
+const HELD_ROUNDS: u16 = 24;
 const ESC: u8 = 0x1B;
 /// `button_flags`: the screen ends; the left button runs a region without waiting for its release.
 const CLOSE: u8 = 1;
@@ -221,12 +224,13 @@ impl Arena {
                 return Round::Nested(3);
             }
         }
+        let at = (self.mouse.x, self.mouse.y);
         self.mouse.update(&mut self.movement.buttons, tick);
         if self.keys.joystick != 0 {
             unported("the joystick in a screen of regions (ACD.EXE+2F501)");
         }
         // +3164E: the pointer, the buffer copied, the pointer off (as after the key and the buttons before).
-        self.pointer_polled();
+        self.round_pointer(at, HELD_ROUNDS);
         Round::Waits
     }
 

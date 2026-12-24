@@ -20149,3 +20149,38 @@
 {"t":1798092762,"cmd":"work","args":["--lines","10"],"ok":true}
 {"t":1798094736,"cmd":"show","args":["ACD.EXE+31FAD","--asm","--all"],"ok":true}
 {"t":1798097563,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 86a9222 started 1798094545"}
+{"t":1798097895,"cmd":"compare","args":["repairdear","--transplant","1"],"ok":false,"session":"repairdear","end":"tick 11: the screen"}
+{"t":1798097902,"cmd":"show","args":["ACD.EXE+31FE8","--asm","--all"],"ok":true}
+{"t":1798097956,"cmd":"compare","args":["repairdear","--transplant","1"],"ok":false,"session":"repairdear","end":"tick 11: the screen"}
+{"t":1798098161,"cmd":"compare","args":["repairdear","--transplant","1"],"ok":true,"session":"repairdear","end":"match"}
+{"t":1798098181,"cmd":"compare","args":["repairgold","--transplant","1"],"ok":true,"session":"repairgold","end":"match"}
+{"t":1798098187,"cmd":"compare","args":["repairlong","--transplant","1"],"ok":true,"session":"repairlong","end":"match"}
+{"t":1798098197,"cmd":"compare","args":["repairedit","--transplant","1"],"ok":true,"session":"repairedit","end":"match"}
+{"t":1798098214,"cmd":"compare","args":["spellmkfx","--transplant","1"],"ok":true,"session":"spellmkfx","end":"match"}
+{"t":1798098230,"cmd":"compare","args":["spellmkdesig","--transplant","1"],"ok":true,"session":"spellmkdesig","end":"match"}
+{"t":1798098246,"cmd":"compare","args":["haggle","--transplant","1"],"ok":true,"session":"haggle","end":"match"}
+{"t":1798098263,"cmd":"compare","args":["haggle2","--transplant","1"],"ok":true,"session":"haggle2","end":"match"}
+{"t":1798098308,"cmd":"compare","args":["haggle3","--transplant","1"],"ok":true,"session":"haggle3","end":"match"}
+{"t":1798098317,"cmd":"compare","args":["haggle4","--transplant","1"],"ok":true,"session":"haggle4","end":"match"}
+{"t":1798098348,"cmd":"compare","args":["hagglesave","--transplant","1"],"ok":true,"session":"hagglesave","end":"match"}
+{"t":1798098372,"cmd":"compare","args":["ninthflat","--transplant","1"],"ok":true,"session":"ninthflat","end":"match"}
+{"t":1798098375,"cmd":"compare","args":["repair","--transplant","1"],"ok":true,"session":"repair","end":"match"}
+{"t":1798098379,"cmd":"compare","args":["repairback","--transplant","1"],"ok":true,"session":"repairback","end":"match"}
+{"t":1798098382,"cmd":"compare","args":["repairfull","--transplant","1"],"ok":true,"session":"repairfull","end":"match"}
+{"t":1798098386,"cmd":"compare","args":["repairwait","--transplant","1"],"ok":true,"session":"repairwait","end":"match"}
+{"t":1798098404,"cmd":"compare","args":["spellmkbuy","--transplant","1"],"ok":true,"session":"spellmkbuy","end":"match"}
+{"t":1798098423,"cmd":"compare","args":["spellmkcost","--transplant","1"],"ok":true,"session":"spellmkcost","end":"match"}
+{"t":1798098438,"cmd":"compare","args":["spellmkdmg","--transplant","1"],"ok":true,"session":"spellmkdmg","end":"match"}
+{"t":1798098456,"cmd":"compare","args":["spellmkedit","--transplant","1"],"ok":true,"session":"spellmkedit","end":"match"}
+{"t":1798098473,"cmd":"compare","args":["spellmkfull","--transplant","1"],"ok":true,"session":"spellmkfull","end":"match"}
+{"t":1798098490,"cmd":"compare","args":["spellmklight","--transplant","1"],"ok":true,"session":"spellmklight","end":"match"}
+{"t":1798098507,"cmd":"compare","args":["spellmkname","--transplant","1"],"ok":true,"session":"spellmkname","end":"match"}
+{"t":1798098555,"cmd":"show","args":["ACD.EXE+315A0"],"ok":true}
+{"t":1798098617,"cmd":"unrun","args":["--at","ACD.EXE+315C9"],"ok":true}
+{"t":1798098642,"cmd":"compare","args":["questagamout","--transplant","1"],"ok":true,"session":"questagamout","end":"match"}
+{"t":1798098716,"cmd":"compare","args":["questheartgive","--transplant","1"],"ok":true,"session":"questheartgive","end":"match"}
+{"t":1798098721,"cmd":"compare","args":["repairdear","--transplant","1"],"ok":true,"session":"repairdear","end":"match"}
+{"t":1798098737,"cmd":"compare","args":["spellmkfx","--transplant","1"],"ok":true,"session":"spellmkfx","end":"match"}
+{"t":1798098754,"cmd":"compare","args":["haggle","--transplant","1"],"ok":true,"session":"haggle","end":"match"}
+{"t":1798098769,"cmd":"compare","args":["mapsearch","--transplant","1"],"ok":true,"session":"mapsearch","end":"match"}
+{"t":1798098779,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}

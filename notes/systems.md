@@ -3188,13 +3188,22 @@ What made the port's pictures between ticks differ from the original's, and what
   the game is read (`death`'s tick 14, `mainload`, `nodigital`; the 8 sessions reaching it match). A journey's
   arrival box (`+04ACD`) gives itself as copied over the black view, once a poll of its wait (`+16E76`) didn't answer
   it (`mapsearch`'s tick 104, 275 refreshes; of the 34 sessions reaching it, 32 match whole and `questagamout`,
-  `questheartgive` stop at their world map's pointer, below). A screen of buttons' release wait after a button's hit
+  `questheartgive` stopped at their province map's held pointer, now given: below). A screen of buttons' release wait after a button's hit
   (`+17761`), and the equipment page's at its close (`+13016`), give the screen as last copied, the pointer on the
   button, once it went through two refreshes' reads (`HELD_READS`, 1700: `sheetartifact`'s Next Page released at
   the 51276th read, 61 refreshes; `sheetquest`; `sheetdropwhat`'s tick 31, 75). The status box (S, `+258D1`)
   gives itself as copied once a poll of its waits didn't end the one it was in (`status`'s tick 7, 221 refreshes).
-- Not given yet: a list box's round held while the pointer stayed put (`repairdear`'s counter list at tick 11, 149
-  refreshes with the pointer on NO). Holding a round's screen when the pointer moved at the next was tried and
-  taken out: the port's pointer at a pass's first rounds can be a place the original never drew (its reads of the
-  mouse in a round are fewer: `haggle`'s tick 9, the original's 48653 in round 1), and 14 sessions showed a picture
-  the original hadn't (`haggle*`, `spellmk*`, `ninthflat`), with two rounds at a place required too.
+- A wait's rounds held while the pointer stayed put (2026-12-24): a list (`list_poll`) or a screen of regions
+  (`regions_round_in`) just opened is ticked at its first poll, before its first round draws the pointer, so its rounds
+  then draw a picture neither tick's screen shows, held until the mouse moves (`repairdear`'s counter list at tick 11,
+  149 refreshes with the pointer on NO; `questagamout`'s province map at 34, 131). `round_pointer` counts a pass's
+  rounds with the pointer at one place and, the mouse moved after enough of them to hold 35 refreshes (a list's 17,
+  two retraces each; the regions' 24, the province map's rounds about 1.5 refreshes: 87 polls in 131), draws the
+  pointer there again and gives the screen (`Drawn::Held`). A list's row clicked gives the screen its release wait
+  holds (`+31FDB`) once that went through two refreshes' reads, as a button's. Holding a round's screen at every move
+  was tried before and taken out: the port's pointer at a pass's first rounds can be a place the original never
+  drew (its reads of the mouse in a round are fewer: `haggle`'s tick 9, the original's 48653 in round 1), and 14
+  sessions showed a picture the original hadn't (`haggle*`, `spellmk*`, `ninthflat`); with the rounds counted, the
+  27 sessions compared match whole: the 23 of the lists (the six held pictures', `haggle*`, `spellmk*`, `ninthflat`,
+  `repair*`) with a first form that gave the list's picture without drawing the pointer again (the same picture), and
+  `repairdear`, `spellmkfx`, `haggle`, `questagamout`, `questheartgive`, `mapsearch`, `journey` with this one.
