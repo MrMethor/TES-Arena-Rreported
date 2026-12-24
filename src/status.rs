@@ -22,6 +22,8 @@ impl Arena {
         // DS:1036's tiles and colour FCh, and the buffer copied; past 10 lines of conditions, DS:0D39 | 80h.
         let (text, long) = self.status_text();
         self.status_boxed = Some(text);
+        // +25922: the tiles made current; the box is the scene's (`status_boxed`), drawn in them.
+        self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::MARBLE));
         if long {
             self.interface.stale = true;
         }

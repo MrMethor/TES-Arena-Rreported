@@ -769,6 +769,7 @@ impl Arena {
             status: &mut self.status,
             status_own: &mut self.status_own,
             pilfered: &mut self.pilfered,
+            drawn: &mut self.drawn,
         };
         match lock.building(self.town.door, kind) {
             crate::clicks::Building::Open => {

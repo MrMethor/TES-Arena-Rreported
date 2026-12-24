@@ -700,6 +700,14 @@ pub struct Tiles {
     pub size: (u16, u16),
 }
 
+/// DS:1034's, `brass.cif` (DS:3AC0, read at the start-up, +21F83): 8 by 8.
+pub const BRASS: Tiles = Tiles { name: 0x3F4C0, size: (8, 8) };
+/// DS:1284's and DS:A89C's, `sppart.cif` (DS:5AE8, read by the spell book's question, +16C4A, and the Spellmaker,
+/// +179E1).
+pub const SPPARTS: Tiles = Tiles { name: 0x3BA00 + 0x5AE8, size: (3, 3) };
+/// A box's tiles that ask for those current (DS:B038, as the last `+09AF8` made them: the presentation's
+/// `box_tiles`), a name no file has.
+pub const CURRENT_TILES: Tiles = Tiles { name: 0, size: (0, 0) };
 /// DS:1036's, `marble.cif` (DS:3AD5, read at the start-up, +21FA5): the world's boxes.
 pub const MARBLE: Tiles = Tiles {
     name: 0x3F4D5,

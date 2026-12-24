@@ -292,6 +292,9 @@ pub enum Drawn {
     /// The screen as it shows while a wait is answered in the pass (a message's key read late): a picture between
     /// ticks (Rrecreate D240), held from the copy before it.
     Held,
+    /// The box tiles made current (`+09AF8`, DS:B038) where no box drawn in them follows: the presentation's
+    /// `box_tiles`, which a box drawn in `CURRENT_TILES` takes (the tavern's refusal of a rest, `+1D333`).
+    Tiles(crate::interface::Tiles),
     /// Where the command keys draw the compass (`+04D7C` at `+04957`, after the hotkeys): the presentation draws it
     /// from the scene, a message box shown before it (a building's greeting, `+04903`) first.
     Compass,

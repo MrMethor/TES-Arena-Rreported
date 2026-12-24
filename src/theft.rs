@@ -71,7 +71,7 @@ impl Arena {
             return self.menu_again(tick);
         }
         let level = self.store.as_ref().map_or(0, |s| s.level);
-        let chance = crate::clicks::skill_chance(&self.player.record, level);
+        let chance = crate::clicks::skill_chance(&self.player.record, level, &mut self.drawn);
         let roll = self.random.percent();
         if roll <= chance as u16 {
             self.stolen(tick);
@@ -158,7 +158,7 @@ impl Arena {
     /// not successful..." (DS:8480) in the status line for 0Fh passes.
     pub(crate) fn citizen_robbed(&mut self, tick: &Tick) {
         let level = 4u8.wrapping_sub(self.location.kind);
-        let chance = crate::clicks::skill_chance(&self.player.record, level);
+        let chance = crate::clicks::skill_chance(&self.player.record, level, &mut self.drawn);
         if self.random.percent() <= chance as u16 {
             let key = if self.random.word() >= 0x4E20 {
                 NOTHING_STOLEN

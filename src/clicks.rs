@@ -405,6 +405,7 @@ impl Walker<'_> {
             status: self.status,
             status_own: self.status_own,
             pilfered: self.pilfered,
+            drawn: self.boxes.drawn,
         };
         lock.building(faced, kind)
     }
@@ -469,6 +470,7 @@ impl Walker<'_> {
             status: self.status,
             status_own: self.status_own,
             pilfered: self.pilfered,
+            drawn: self.boxes.drawn,
         };
         l.shut(lock);
     }
@@ -483,6 +485,8 @@ pub(crate) struct Lock<'a> {
     pub status: &'a mut crate::Status,
     pub status_own: &'a mut (u16, Vec<u8>),
     pub pilfered: &'a mut Vec<u16>,
+    /// The pass's drawing: the chance's tiles made current (`skill_chance`).
+    pub drawn: &'a mut Vec<crate::drawn::Drawn>,
 }
 
 /// What a building's lock came to: opened (`+040FD`), shut, or a pilferer caught, the crime to begin (`+03EBE`).
@@ -546,7 +550,7 @@ impl Lock<'_> {
         let by = if pilfered_at(self.pilfered, cell) {
             0x32
         } else {
-            let chance = skill_chance(&self.player.record, level);
+            let chance = skill_chance(&self.player.record, level, self.drawn);
             if self.random.percent() <= chance as u16 {
                 return Building::Open;
             }
@@ -615,7 +619,7 @@ impl Lock<'_> {
             *self.status = failed;
             return false;
         }
-        let chance = skill_chance(&self.player.record, level);
+        let chance = skill_chance(&self.player.record, level, self.drawn);
         if self.random.percent() <= chance as u16 {
             return true;
         }
@@ -642,7 +646,7 @@ impl Lock<'_> {
             return;
         }
         // +16D39's chance of the lock (`skill_chance`), after its roll.
-        let chance = skill_chance(&self.player.record, lock);
+        let chance = skill_chance(&self.player.record, lock, self.drawn);
         self.random.word();
         let row = (i32::from((chance as u8) / 5) - 6).clamp(0, 0x0C) as usize;
         let place = if lock >= 0x14 {
@@ -702,7 +706,7 @@ impl Walker<'_> {
                 *self.status = failed;
                 return Err(key);
             }
-            let chance = skill_chance(&self.player.record, key);
+            let chance = skill_chance(&self.player.record, key, self.boxes.drawn);
             if self.random.percent() <= chance as u16 {
                 *self.status = crate::Status::shown(crate::spell_effects::TEXT_WORKED, crate::spell_effects::TEXT_TIMER);
                 (lock[0], lock[1]) = (0xFF, 0xFF);
@@ -1034,7 +1038,9 @@ fn unported(what: &str) {
 /// `+16D39`'s chance against DS:13CC's `level` (a lock's, a store's or a tavern's): the second and fourth attributes'
 /// percent over the class's number (DS:2A3E), times the player's level and one, over the level (each × 100), kept
 /// within 0 to 100. A level of 0 would divide by 0.
-pub(crate) fn skill_chance(r: &crate::Creature, level: u8) -> i16 {
+pub(crate) fn skill_chance(r: &crate::Creature, level: u8, drawn: &mut Vec<crate::drawn::Drawn>) -> i16 {
+    // +16D44: DS:1034's tiles made current (DS:102C's font too).
+    drawn.push(crate::drawn::Drawn::Tiles(crate::interface::BRASS));
     let sum = u16::from(r.attributes[1]) + u16::from(r.attributes[3]);
     let per = rrc_runtime::original::program().bytes(0x3BA00 + 0x2A3E + u32::from(r.class & 0x1F), 1)[0];
     if per == 0 || level == 0 {
@@ -1071,6 +1077,7 @@ mod tests {
                 status: &mut status,
                 status_own: &mut own,
                 pilfered: &mut pilfered,
+                drawn: &mut Vec::new(),
             };
             let cell = (0u16..).find(|&c| lock.lock_level(c) == 10).unwrap();
             lock.pilfered[0] = cell;

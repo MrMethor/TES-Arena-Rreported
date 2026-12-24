@@ -151,8 +151,13 @@ impl Arena {
         self.map_let_go();
         // +26F99: the palette faded to black, the buffer and the screen cleared (+16EF2); +26FFC: DS:B7E4 0, DS:9288
         // EEh (the presentation's).
+        // +26FD1: parch.cif read (+26FC9) into DS:1038 and made current.
         self.buttons.flags |= SHOWN;
-        self.drawn.extend([crate::drawn::Drawn::Darkened, crate::drawn::Drawn::PointerOff]);
+        self.drawn.extend([
+            crate::drawn::Drawn::Darkened,
+            crate::drawn::Drawn::Tiles(crate::interface::PARCHMENT),
+            crate::drawn::Drawn::PointerOff,
+        ]);
         self.open_regions(tick, WORLD);
         self.world_map_drawn();
     }

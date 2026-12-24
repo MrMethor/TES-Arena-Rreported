@@ -1181,6 +1181,8 @@ impl Arena {
         if let Some(s) = &mut self.store {
             s.haggle = Some(crate::haggle::Haggle::new(kind, price, margins, mood));
         }
+        // +1996B: DS:1034's tiles made current (and DS:102C's font).
+        self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::BRASS));
     }
 
     /// The player's mood in a haggle (`+17447` of the personality, DS:01D3: its low byte).

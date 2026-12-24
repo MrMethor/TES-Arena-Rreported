@@ -123,8 +123,9 @@ impl Arena {
         if log.len() >= 0xFA00 {
             unported("a log of FA00h bytes or more, read past DS:9030's frame (ACD.EXE+27F06)");
         }
-        // logbook_show: the pointer off (+27EBD); an empty log's text, centred, and the buffer copied (+27F47).
-        self.drawn.push(Drawn::PointerOff);
+        // logbook_show: the pointer off (+27EBD), DS:1034's tiles made current (+27EDB); an empty log's text, centred,
+        // and the buffer copied (+27F47).
+        self.drawn.extend([Drawn::PointerOff, Drawn::Tiles(crate::interface::BRASS)]);
         let mut paging = None;
         if log.is_empty() {
             self.drawn.extend([

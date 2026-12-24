@@ -91,7 +91,7 @@ const TARGET: u16 = 0x6A1C;
 const ELEMENT: u16 = 0x6A45;
 const NEW: u16 = 0x6A6C;
 /// The tiles the Spellmaker makes current (`+0756C` with 3 by 3, `+09AF8`): `spparts.rci` (DS:5AE8).
-pub(crate) const SPPARTS: crate::interface::Tiles = crate::interface::Tiles { name: DS + 0x5AE8, size: (3, 3) };
+pub(crate) const SPPARTS: crate::interface::Tiles = crate::interface::SPPARTS;
 /// The player's book: the record's +367h, A0h bytes (+407h on its next field, a body's gold).
 const BOOK: usize = 0xA0;
 /// The effects' lists' picture (`popup.img`, DS:4F4C: `+17074` kind 3) and the lists' spec (DS:5006).
@@ -383,6 +383,8 @@ impl Arena {
         if let Some(g) = &mut self.guild {
             g.spellmaker = Some(sm);
         }
+        // +179E9: its tiles made current.
+        self.drawn.push(Drawn::Tiles(SPPARTS));
         self.spellmaker_drawn();
         if let Some(g) = &mut self.guild {
             g.wait = crate::guild::Wait::Spellmaker;

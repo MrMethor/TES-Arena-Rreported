@@ -145,6 +145,8 @@ impl Arena {
 
     /// `template_variant` of the `nth` entry with `key`.
     pub(crate) fn template_variant_nth(&mut self, key: u16, nth: u8) -> Vec<u8> {
+        // `+1BF3E` is called by `+1BCB4` alone, which then (+1BDD9, +1BDEB) makes DS:1036's tiles current.
+        self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::MARBLE));
         let Some(text) = entry_nth(key, nth) else {
             unported("a template the file hasn't (ACD.EXE+1BD2E)");
             return Vec::new();

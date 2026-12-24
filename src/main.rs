@@ -2044,6 +2044,8 @@ impl Simulation for Arena {
         let high = tick.inputs.at_site("ACD.EXE+09D6D").u16_at("bios_clock", 1);
         self.random.seed = (u32::from(high) << 16 | u32::from(low)) | 1;
         (self.random.pool_left, self.random.pool_size) = (0, 0);
+        // +21FBE: the tiles read (+21F83 to +21FB6), DS:103A's made current.
+        self.drawn.push(drawn::Drawn::Tiles(interface::MARBLE2));
         let tail = tick
             .inputs
             .at_site("ACD.EXE+00126")
@@ -4882,6 +4884,11 @@ struct Screen {
     /// gauges' (`+29116`) each pass, a text box's, the status line's second draw (9Fh); given at a transplant (none,
     /// 9Fh). The other texts' colours aren't followed.
     text_colour: Option<u8>,
+    /// The box tiles current (DS:B038): as the last box drawn or `Drawn::Tiles` made them, given at a transplant by
+    /// the set whose word holds its segment (none: a set the port doesn't know).
+    box_tiles: Option<interface::Tiles>,
+    /// The tiles of the pass's boxes drawn in those current (`CURRENT_TILES`), in order (`tiles_followed`).
+    current_tiles: std::collections::VecDeque<interface::Tiles>,
     /// The level's textures, and the MIF they are for.
     textures: Option<(Vec<u8>, textures::Textures)>,
     /// A noon-light level's textures as its first pass's walls are drawn (`Scene::walls_lit`): as the light tables'
@@ -5086,6 +5093,31 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         // Not given (a start folder from before it was): the program's initial value.
         self.dissolve_seed = own["dissolve_seed"].as_u64().map(|s| s as u16);
         self.text_colour = own["text_colour"].as_u64().map(|c| c as u8);
+        // Null in a start folder from before it was given. The sets read at the start-up (DS:1034, 1036, 103A) are
+        // never let go; DS:1038's, 1284's and A89C's are read for a screen and let go after it, their words left: a
+        // segment two of those hold (spellmaker's tick 27: A89C's sppart given where 1038's parchment had been) is
+        // said, and the first taken.
+        self.box_tiles = own["box_tiles"].as_u64().and_then(|segment| {
+            let sets = bytes(&own["tile_sets"]).filter(|s| s.len() >= 8)?;
+            let word = |i: usize| u64::from(u16::from_le_bytes([sets[i * 2], sets[i * 2 + 1]]));
+            let kept = [(0, interface::BRASS), (1, interface::MARBLE), (3, interface::MARBLE2)];
+            if let Some(&(_, tiles)) = kept.iter().find(|&&(i, _)| word(i) == segment) {
+                return Some(tiles);
+            }
+            let read = [
+                (Some(word(2)), interface::PARCHMENT),
+                (own["tile_set_spells"].as_u64(), interface::SPPARTS),
+                (own["tile_set_spellmaker"].as_u64(), interface::SPPARTS),
+            ];
+            let mut held = read.iter().filter(|(w, _)| *w == Some(segment)).map(|&(_, t)| t);
+            let first = held.next();
+            if held.any(|t| Some(t) != first) {
+                rrc_runtime::note(
+                    "the tiles current at the transplant (DS:B038) are held by two sets' words: the first taken",
+                );
+            }
+            first
+        });
         // Null before the game's start allocates it.
         self.sky_block = bytes(&own["sky_block"]);
         // Null while DS:CCC2 is (before a level's load allocates the block).
@@ -5151,6 +5183,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// the rest it drew (`draw_pass`).
     fn draw(&mut self, pass: &str, scene: &Scene, frame: &mut rrc_runtime::present::Frame) {
         self.pending.clear();
+        self.tiles_followed(scene.drawn);
         // The pages given at a transplant, while the scene's have stayed as they were then: one read or recoloured
         // since, even undrawn, holds the file's frames. Seen at every pass: a screen over the view lets the pages go
         // (`liquid_file` FFFFh) and the next view reads the same file again.
@@ -5283,6 +5316,30 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
 
 impl Screen {
     /// The command keys' weapon (`+03B8E`) or a spell's hands, as the pass drew them, into the buffer.
+    /// DS:B038 through the pass's records, all of them in order whichever the pass draws: each box's tiles (a text
+    /// box's, a choice box's) and each `Drawn::Tiles` make them current; a box in those current (`CURRENT_TILES`)
+    /// takes them (none known: a transplant's from a set the port doesn't know, said, marble's taken).
+    fn tiles_followed(&mut self, drawn: &[drawn::Drawn]) {
+        self.current_tiles.clear();
+        for d in drawn {
+            match d {
+                drawn::Drawn::TextBox { tiles, .. } if *tiles == interface::CURRENT_TILES => {
+                    let tiles = self.box_tiles.unwrap_or_else(|| {
+                        rrc_runtime::note(
+                            "a box in the tiles current, not known at the transplant (DS:B038): marble's taken",
+                        );
+                        interface::MARBLE
+                    });
+                    self.current_tiles.push_back(tiles);
+                    self.box_tiles = Some(tiles);
+                }
+                drawn::Drawn::TextBox { tiles, .. } | drawn::Drawn::Tiles(tiles) => self.box_tiles = Some(*tiles),
+                drawn::Drawn::Choice(b) => self.box_tiles = Some(b.tiles),
+                _ => {}
+            }
+        }
+    }
+
     fn weapon_drawn(&mut self, scene: &Scene) {
         if let Some((name, frame)) = &scene.hand {
             let picture = self.pictures.entry(name.clone()).or_insert_with(|| {
@@ -6636,9 +6693,15 @@ impl Screen {
                 colour,
                 current,
             } => {
-                // DS:9288: the colour given, which its caller set; or the one the last text drawn left.
+                // DS:9288: the colour given, which its caller set; or the one the last text drawn left. DS:B038: the
+                // tiles given, or those current (none known: a transplant's from a set the port doesn't know, said).
                 let colour = &if *current { self.text_colour.unwrap_or(0x9F) } else { *colour };
                 self.text_colour = Some(*colour);
+                let tiles = &if *tiles == interface::CURRENT_TILES {
+                    self.current_tiles.pop_front().unwrap_or(interface::MARBLE)
+                } else {
+                    *tiles
+                };
                 let font = self
                     .fonts
                     .entry(*font)
@@ -7073,6 +7136,7 @@ impl Screen {
             Drawn::Compass | Drawn::Weapon | Drawn::Hotkeys | Drawn::ViewNext => {}
             Drawn::Wait => {}
             Drawn::Held => self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 }),
+            Drawn::Tiles(_) => {}
             Drawn::Interface {
                 no_spells,
                 name,

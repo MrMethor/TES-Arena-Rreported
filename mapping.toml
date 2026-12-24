@@ -961,6 +961,23 @@ field = "text_colour"
 at = "text_colour"
 
 [[present]]
+field = "box_tiles"
+at = "box_tiles"
+note = "the box tiles current (DS:B038), a segment: named by the set whose word holds it (tile_sets, tile_set_spells, tile_set_spellmaker)"
+
+[[present]]
+field = "tile_sets"
+at = "tile_sets"
+
+[[present]]
+field = "tile_set_spells"
+at = "tile_set_spells"
+
+[[present]]
+field = "tile_set_spellmaker"
+at = "tile_set_spellmaker"
+
+[[present]]
 field = "light_tables"
 at = "light_tables_buffer"
 type = "u8[3328]"

@@ -18,7 +18,6 @@ use rrc_runtime::Tick;
 use serde::{Deserialize, Serialize};
 
 use crate::choice::{Choice, ChoiceBox};
-use crate::clicks::message_box;
 use crate::drawn::Drawn;
 use crate::editor::{self, Edited, Editor};
 use crate::{Arena, unported};
@@ -45,6 +44,8 @@ const HEALED: u32 = DS + 0x49B1;
 const TIME_UP: u32 = DS + 0x747A;
 const CANT_CAMP_ENEMIES: u32 = DS + 0x5CD2;
 const CANT_CAMP_HERE: u32 = DS + 0x5CF8;
+/// "You must first rent a room." (DS:74DF), the tavern's refusal.
+const MUST_RENT: u32 = DS + 0x74DF;
 
 /// `+15C2E`'s look for a message box: the caller's font (DS:1026's, `choice::FONT`, or DS:102C's), DS:1036's tiles
 /// (marble), colour 60h; `+25612`'s too.
@@ -205,10 +206,10 @@ impl Arena {
             Some(Refused::Enemies) => CANT_CAMP_ENEMIES,
             Some(Refused::Here) => CANT_CAMP_HERE,
             Some(Refused::Tavern) => {
-                // +1D333: DS:1026's font and 60h, in the tiles current then (DS:B038, which `+1D324` doesn't set and
-                // the port doesn't keep): its waits, the box not drawn.
-                unported("the tavern's \"You must first rent a room.\" box, in the tiles current then (DS:B038)");
-                message_box(&mut self.mouse, &mut self.movement, tick);
+                // +1D333: DS:1026's font and 60h, in the tiles current then (DS:B038, which `+1D324` doesn't set: the
+                // presentation's `box_tiles`, kaeltavern's tick 672 marble's).
+                let look = (crate::choice::FONT, crate::interface::CURRENT_TILES, 0x60);
+                self.boxed_message_over_view(tick, crate::choice::text(MUST_RENT), look);
                 return false;
             }
         };

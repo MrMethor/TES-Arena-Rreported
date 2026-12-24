@@ -256,6 +256,8 @@ impl Arena {
         for at in 0x0652..0x0652 + KEYS {
             self.saved.set_engine_byte(at, NO_KEY);
         }
+        // +13E6E: parch.cif read (+13E66) into DS:1038 and made current.
+        self.drawn.push(Drawn::Tiles(PARCHMENT));
         self.class_how(tick);
     }
 
@@ -392,7 +394,8 @@ impl Arena {
                         self.set_location(u16::from(self.saved.engine_byte(HOME)));
                         // +13E8F: the story; +13E97: the palette black (+16EF6), the figure (+12ECF), the attributes.
                         self.race_story(tick);
-                        self.drawn.push(Drawn::Darkened);
+                        // +13EA5: DS:103A's tiles made current.
+                        self.drawn.extend([Drawn::Darkened, Drawn::Tiles(crate::interface::MARBLE2)]);
                         self.begin_attributes(tick);
                         self.attributes_screen();
                     }

@@ -702,7 +702,7 @@ impl Arena {
             return self.tavern_menu_again(tick);
         }
         let level = self.tavern.as_ref().map_or(0, |t| t.level);
-        let chance = crate::clicks::skill_chance(&self.player.record, level);
+        let chance = crate::clicks::skill_chance(&self.player.record, level, &mut self.drawn);
         if self.random.percent() <= chance as u16 {
             self.sneaked(tick);
             return self.tavern_menu_again(tick);
@@ -1035,7 +1035,8 @@ impl Arena {
     /// `+1D6DC`: DS:12C6 empty, the question in the bar and the editor (`+09EE5`: at 22h, its box 30 by 10, two
     /// characters). True while it runs.
     fn days_asked(&mut self, tick: &Tick) -> bool {
-        // +1D6E5: DS:739E's question in the bar (+16794, +167C8's drawing).
+        // +1D6E0: DS:1034's tiles made current. +1D6E5: DS:739E's question in the bar (+16794, +167C8's drawing).
+        self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::BRASS));
         self.bar_lines(tick, &Arena::ds_text(0x739E));
         crate::editor::empty_key_queue(tick);
         let editor = self.bar_editor(vec![0; 4], 2, 1);
@@ -1085,6 +1086,8 @@ impl Arena {
             // +19999: the haggle's margins kept.
             self.haggle_margins = t.margins;
         }
+        // +1996B: DS:1034's tiles made current (and DS:102C's font).
+        self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::BRASS));
         self.offer_opened(tick, "TAVERN.DAT", margin, (&keeper, &room), shown);
         !self.tavern_poll(tick, Wait::RoomOffer, true)
     }

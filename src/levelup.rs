@@ -54,6 +54,8 @@ impl Arena {
     /// `+26B50`: for each level gained, the health's most more by a draw below the class's die + 1 + `health_shown`,
     /// and `+26C29`; then `+12974`. True when its screen waits.
     pub(crate) fn level_gained(&mut self, tick: &Tick, levels: u8) -> bool {
+        // +26B7D (level_check, before `+12974`): DS:103A's tiles made current; +26B8C, as the screen ends, DS:1036's.
+        self.drawn.push(Drawn::Tiles(crate::interface::MARBLE2));
         let class = u32::from(self.player.record.class & 0x1F);
         let die = u16::from(rrc_runtime::original::program().bytes(HEALTH_DICE + class, 1)[0]);
         for _ in 0..levels {
@@ -93,6 +95,8 @@ impl Arena {
             r.magic = state.magic;
             if artifact {
                 self.artifact_read();
+            } else {
+                self.drawn.push(Drawn::Tiles(crate::interface::MARBLE));
             }
             return false;
         }
@@ -278,6 +282,9 @@ impl Arena {
         self.map2 = state.map2;
         if state.artifact {
             self.artifact_read();
+        } else {
+            // +26B8C.
+            self.drawn.push(Drawn::Tiles(crate::interface::MARBLE));
         }
     }
 }

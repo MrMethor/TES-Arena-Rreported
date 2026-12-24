@@ -206,6 +206,8 @@ impl Arena {
         if let Some(t) = &mut self.tavern {
             t.haggle = Some(crate::haggle::Haggle::new(kind, u32::from(price), [0x1E, 0x28], mood));
         }
+        // +1996B: DS:1034's tiles made current (and DS:102C's font).
+        self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::BRASS));
         // +19999: the haggle's margins kept.
         self.haggle_margins = [0x1E, 0x28];
         // +199B5: `negotbut.img`; +19EC1: with a price of 1 `yesno.img` over it; the text of situation 0 (`+19D3D`).
@@ -609,6 +611,7 @@ impl Arena {
             status: &mut self.status,
             status_own: &mut self.status_own,
             pilfered: &mut self.pilfered,
+            drawn: &mut self.drawn,
         };
         if lock.chest(cell) {
             let open = self.level.flat_kinds.get(8).copied().unwrap_or(0);

@@ -447,15 +447,26 @@ Prior art: OpenTESArena `LogbookUiState` (only the empty text and a back button)
   by the port (2026-12-23, kaeltemple's tick 3: "You can't camp here." in a town's street; the port had waited in
   the box undrawn, and the two dissolves' seed steps it lacked showed only at tick 818's next dissolve). The R key's
   box comes after the weapon's picture (`+0493A`, before the hotkeys `+25520`) and before the compass: the port
-  marks the hotkeys' place (`Drawn::Hotkeys`) when one showed a box, and the box is drawn over the weapon. The
-  tavern's refusal ("You must first rent a room.", `+1D333`) is drawn in the tiles current then (DS:B038, which the
-  port doesn't keep): not drawn, said by `unported`; no session reaches it. The store's "Your inventory is full."
-  (`+21299`) is the same (the font, tiles and colour current then). DS:B038 is written only by `+09AFC` (`mov
-  [B038],ax`), reached from 57 far calls of `+09AF8`, 18 near calls of `+15C2E` (DS:1036's) and command_keys'
-  arrival (`+04AF2`, DS:1036's); a scan of the image's call encodings (2026-12-23), complete where the analysis's
-  callers miss code outside Ghidra's functions (`+15C2E`). The sets: DS:1034 (10 calls), 1036 (33), 1038 (3, and 2
-  after loading it), 103A (6, and 1 after loading it), 1284 (`+16C52`), A89C (`+179E9`). Keeping it: a
-  presentation's field set at each, read at a transplant by matching B038's segment to the six sets' words.
+  marks the hotkeys' place (`Drawn::Hotkeys`) when one showed a box, and the box is drawn over the weapon.
+- The box tiles current (DS:B038, 2026-12-24): the segment of the set `+09AF8` last made current, which every text
+  box (`text_box`, `+0965A`) is drawn in. The tavern's refusal ("You must first rent a room.", `+1D333`: DS:1026's
+  font, 60h) is drawn in them (`CURRENT_TILES`; `kaeltavern`'s tick 672, marble's, now matches whole); so is the
+  store's "Your inventory is full." (`+21299`), whose font is the current one too, which the presentation doesn't
+  keep: still said by `unported`, no session reaches it. B038 is written only by `+09AFC` (`mov [B038],ax`), reached
+  from 57 far calls of `+09AF8`, 18 near calls of `+15C2E` (DS:1036's) and command_keys' arrival (`+04AF2`, DS:1036's);
+  a scan of the image's call encodings (2026-12-23), complete where the analysis's callers miss code outside Ghidra's
+  functions (`+15C2E`). The sets: DS:1034 `brass.cif` 8 by 8 (10 calls), 1036 marble (33), 1038 `parch.cif` (3, and 2
+  after loading it), 103A marble2 (6, and 1 after loading it), 1284 and A89C `sppart.cif` (`+16C52`, `+179E9`). The
+  presentation keeps it (`box_tiles`, mapped from `box_tiles` and the sets' words, `tile_sets`, `tile_set_spells`,
+  `tile_set_spellmaker`): each box drawn makes its tiles current, and where the original sets them with no box after
+  in the port a `Drawn::Tiles` says so: the start-up's marble2 (`+21FBE`), the sheet's (`+12669`, `+134A9`), the
+  creation's parchment and marble2 (`+13E6E`, `+13EA5`), a lock's chance's brass (`+16D44`, each `skill_chance`), the
+  Spellmaker's sppart (`+179E9`), the haggle's brass (`+1996B`), the guild's set-up's (`+1C7DC`), the room's days asked
+  (`+1D6E0`), the template text's marble (`+1BDD9`, `+1BDEB`, after its variant's pick), a pile's item taken
+  (`+24C39`), the status's (`+25922`), the level check's (`+26B7D`, `+26B8C` at the screen's end), the world map's
+  (`+26FD1`), the logbook's (`+27EDB`). The presentation follows every record of a pass in order for it (not only
+  those a world's pass draws). Checked against `rrc watch SESSION box_tiles` on 16 sessions, one or more for each of
+  those sites: the port's tiles after each tick are the original's (the template's and the pile's were found so).
 - Drawn, the rest's boxes met two orders the census of d4112d0 showed in 13 sessions' pictures: a room's rest's
   third pass draws its hours (`+15E6F`) and copies the buffer to the screen (`+09466`) before its box, so the box
   dissolves over the pass's view and text, not over the last pass's screen (`Drawn::RestShown`, the box's own

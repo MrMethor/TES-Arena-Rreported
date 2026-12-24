@@ -195,8 +195,9 @@ impl Arena {
         };
         sheet.page ^= 1;
         self.sheet = Some(sheet);
-        // +12670: the palette faded to black (+16EF2); +126A7, +126CE: the first page drawn.
-        self.drawn.push(Drawn::Darkened);
+        // +12669: DS:103A's tiles made current. +12670: the palette faded to black (+16EF2); +126A7, +126CE: the first
+        // page drawn.
+        self.drawn.extend([Drawn::Tiles(crate::interface::MARBLE2), Drawn::Darkened]);
         self.first_page();
         self.enter(Screen::First);
         self.run_buttons(tick, false)
@@ -1463,6 +1464,8 @@ impl Arena {
         drawn.extend(self.equipment_list());
         self.drawn.extend(drawn);
         self.buttons_let_go(tick);
+        // +134A9.
+        self.drawn.push(Drawn::Tiles(crate::interface::MARBLE2));
     }
 
     /// The list's arrows: `+1338A` (its left, key +) shows a row further on while more than 7 rows (the items present,

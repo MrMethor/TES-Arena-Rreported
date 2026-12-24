@@ -336,7 +336,9 @@ impl Arena {
                 guild.level = crate::store::stock_level(&mut self.random, self.location.kind);
                 guild.margins = crate::store::stock_margins(&mut self.random, GUILD, guild.level);
                 self.haggle_margins = guild.margins;
-                // +1C7CF: DS:13C8 FFh; from a level of 3 the magic items (up to the level, by DS:704A's makers).
+                // +1C7CF: DS:102E's font and DS:1034's tiles made current (+1C7DC); DS:13C8 FFh; from a level of 3 the
+                // magic items (up to the level, by DS:704A's makers).
+                self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::BRASS));
                 self.resting.room = 0xFF;
                 if guild.level >= 3 {
                     guild.items = magic_stock(&mut self.random, guild.level);
@@ -1324,6 +1326,8 @@ impl Arena {
         if let Some(g) = &mut self.guild {
             g.haggle = Some(crate::haggle::Haggle::new(2, price, margins, mood));
         }
+        // +1996B: DS:1034's tiles made current (and DS:102C's font).
+        self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::BRASS));
     }
 
     /// Where the guild's haggle went: the editor's or the counter's wait, the deal at the price taken, or the menu.
@@ -1431,7 +1435,7 @@ impl Arena {
         let Some(magic) = choice else { return self.guild_menu_again(tick) };
         self.guild_terms_used("Steal's chance by the level (DS:13CC)");
         let level = self.guild.as_ref().map_or(0, |g| g.level);
-        let chance = crate::clicks::skill_chance(&self.player.record, level);
+        let chance = crate::clicks::skill_chance(&self.player.record, level, &mut self.drawn);
         if self.random.percent() <= chance as u16 {
             self.guild_stolen(tick, magic != 0);
             return self.guild_menu_again(tick);

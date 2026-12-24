@@ -367,6 +367,8 @@ impl Arena {
         if gold != 0xFFFF && !wild {
             self.player.gold = self.player.gold.wrapping_add(u32::from(gold));
         } else {
+            // +24C2E: DS:102C's font and DS:1036's tiles made current (+24C39).
+            self.drawn.push(crate::drawn::Drawn::Tiles(crate::interface::MARBLE));
             let item = crate::Item::from_record(&record[9..9 + 19]);
             let potion = crate::items::category(&item) == 3;
             let same = if potion {
