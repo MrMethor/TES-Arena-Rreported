@@ -1,0 +1,39 @@
+{
+  "counts": 4,
+  "recorded": "95abea4624be6ba553e18ae66db8013f0e34d685cd8c4ce83e6d5fbcc10a90ae",
+  "port": "732ab46c88308dbcf0d6f9fe64a788f2e5076c50cc3d774b9614985cbd92787e",
+  "commit": "2d91c0510ba33c0138edef696139ab8aabfdd49e",
+  "passes": 677,
+  "fields": {},
+  "unset": {},
+  "screen": null,
+  "pictures": {
+    "ticks": 1,
+    "session": "kaeltavern",
+    "tick": 672,
+    "what": "none given; the original's 64th of 126, held 149 refreshes, is neither tick's screen (6078 pixels)"
+  },
+  "sound": null,
+  "file_rules": "a913b43447b171d63cc6cf2ef6d3ab9180a5cb537f225b28c38eee98f18476a6",
+  "notes": {
+    "the tavern's \"You must first rent a room.\" box, in the tiles current then (DS:B038)": {
+      "ticks": 1,
+      "session": "kaeltavern",
+      "tick": 672
+    }
+  },
+  "from": 1,
+  "ticks": 678,
+  "last": 678,
+  "drew": true,
+  "sounded": [
+    "mixer",
+    "opl",
+    "pcm"
+  ],
+  "made": [
+    "pcm",
+    "opl",
+    "mixer"
+  ]
+}

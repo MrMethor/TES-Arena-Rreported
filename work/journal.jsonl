@@ -19831,3 +19831,8 @@
 {"t":1798072678,"cmd":"compare","args":["palaceguild","--transplant","1","--fields"],"ok":true,"session":"palaceguild","end":"match"}
 {"t":1798072696,"cmd":"compare","args":["palacelair","--transplant","1","--fields"],"ok":true,"session":"palacelair","end":"match"}
 {"t":1798072713,"cmd":"compare","args":["rescuelair","--transplant","1","--fields"],"ok":true,"session":"rescuelair","end":"match"}
+{"t":1798072898,"cmd":"compare","args":["kaeltavern","--transplant","1"],"ok":false,"session":"kaeltavern","end":"tick 672: the screen"}
+{"t":1798072916,"cmd":"compare","args":["rest","--transplant","1"],"ok":true,"session":"rest","end":"match"}
+{"t":1798072959,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":false,"session":"kaeltemple","end":"tick 1456: the screen"}
+{"t":1798073013,"cmd":"compare","args":["kaelgate","--transplant","1"],"ok":true,"session":"kaelgate","end":"match"}
+{"t":1798073034,"cmd":"compare","args":["kaeltavern","--lockstep"],"ok":false,"session":"kaeltavern","end":"census: 1 things differ"}
