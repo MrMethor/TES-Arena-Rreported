@@ -1920,8 +1920,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   the effect's list at once (`effect_chosen` +17E9E: the effects offered, `+18B39`: DS:528F less each effect's row
   of 3276:6430, by name in `+17074`'s kind 3, `popup.img` over DS:5006's list, D5h; a held key moves it every poll,
   so sessions click rows: twice ends it); then its kinds (DS:5426's, DS:56F5 of them) and for Heal's third and
-  Transfer the attributes (DS:55CD's 8 or DS:5561's 3; a cancel there is unchecked: quirk
-  `spellmaker_attribute_cancel`, noted as not ported). With effects, Edit Effects (DS:59A1, "AMD", in
+  Transfer the attributes (DS:55CD's 8 or DS:5561's 3; a cancel there is unchecked: `+17074`'s end makes FFFFh the
+  last row, its low byte only (+172C9), so the last attribute is taken, Luck, and its panel opens: quirk
+  `spellmaker_attribute_cancel`, shown by `spellmkcancel`; one click on a row chooses it). With effects, Edit Effects (DS:59A1, "AMD", in
   `spparts.rci`'s tiles and the colour the Spellmaker last set: Add's text cut to a tab when full; Modify and Delete
   by their list or the only one; Delete sets the target back only with one effect: quirk
   `spellmaker_delete_keeps_target`, shown by `spellmkedit`). The panel's set-up (+180DE): the factors (DS:58AF from

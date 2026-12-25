@@ -1,0 +1,27 @@
+# From guildin's end (tick 81), as spellmkfx to Edit Effects' A: Transfer (row 5 of those offered beside Cure) and its
+# first kind (one click chooses a row); its attributes' list cancelled by the right button (+17F03: quirk
+# spellmaker_attribute_cancel).
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keyup s}
+665000:{mouse 64 75 0}
+665500:{click 64 75}
+668000:{mouse 300 68 0}
+668500:{click 300 68}
+669500:{click 300 68}
+671000:{mouse 300 37 0}
+671500:{click 300 37}
+672500:{click 300 37}
+674500:{mouse 494 140 0}
+675000:{click 494 140}
+677500:{mouse 64 75 0}
+678000:{click 64 75}
+679500:a
+681500:{mouse 300 82 0}
+682000:{click 300 82}
+683000:{click 300 82}
+684500:{mouse 300 37 0}
+685000:{click 300 37}
+687000:{rclick 300 37}
+690000:{click 4 196}

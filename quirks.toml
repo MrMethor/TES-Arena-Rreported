@@ -1170,8 +1170,9 @@ provenance = "agent"
 [[quirk]]
 name = "spellmaker_attribute_cancel"
 at = "ACD.EXE+17F03"
-what = "the third list of an effect's kinds (+17F03: Heal's and Transfer's attributes) is cancelled unchecked: its FFFFh taken as the choice, the effect's +2Fh FFh and AH FFh carried into the panel's set-up (+18192), whose cost's kind and panel are read far past DS:57C4 and DS:57A2, and whose title and picture are written there in segment 3276"
+what = "the third list of an effect's kinds (+17F03: Heal's and Transfer's attributes) is cancelled unchecked: +17074's end makes the cancel's FFFFh its last row (+172C9, the low byte only), so the effect takes the list's last attribute (+2Fh 87h, Luck; or DS:5561's third) and its panel opens for it as if chosen (session spellmkcancel: Transfer Attribute Luck)"
 fix = "the cancel clears the effect, as the first two lists' do"
+shown = "spellmkcancel tick 59: the screen"
 provenance = "agent"
 
 [[quirk]]

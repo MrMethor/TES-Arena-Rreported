@@ -653,8 +653,8 @@ impl Arena {
     /// A list's row chosen (`+17074`'s end: the buffer put back, `button_flags` back): the effect (`+17EAE`, none
     /// clearing the slot, `+17F1F`); its kind (`+17ED7`: DS:5426's by the effect, DS:56F5 of them; none clearing it),
     /// and for DS:563A's third or DS:5652's, its attribute (`+17F03`: DS:55CD's 8, or DS:5561's 3 for DS:5652's not
-    /// first; +2Fh its count's nibble over its row's; quirk spellmaker_attribute_cancel: none unchecked); then its
-    /// panel (`+180DE`). True while it runs.
+    /// first; +2Fh its count's nibble over its row's; quirk spellmaker_attribute_cancel: none unchecked, the last); then
+    /// its panel (`+180DE`). True while it runs.
     pub(crate) fn effect_listed(&mut self, tick: &Tick, wait: crate::guild::Wait, row: u16) -> bool {
         use crate::guild::Wait;
         self.drawn.push(Drawn::PutBackBuffer);
@@ -712,16 +712,13 @@ impl Arena {
                     return self.spellmaker_list(tick, texts, Wait::EffectAttribute);
                 }
             }
+            // +17074's end made a row at or past the count the last (+172C9, the low byte only), so a cancel (quirk
+            // spellmaker_attribute_cancel, kept) is the last attribute (Luck, or DS:5561's third), its panel set up as
+            // for a chosen one (AH, FFh then, is the set-up's own again by +1865F before +18192 takes AX: the cost's
+            // kind and descriptor are the effect's).
             _ => {
-                if row == crate::listbox::NONE {
-                    unported(
-                        "the attributes' list cancelled (quirk spellmaker_attribute_cancel): the panel's kind and \
-                         descriptor read far past DS:57C4 and DS:57A2",
-                    );
-                    slot_cleared(sm);
-                    return self.guild_waits(tick, Wait::Spellmaker);
-                }
-                sm.record[0x2F + s] = sm.third.1 << 4 | row as u8;
+                let (count, low) = (sm.third.1, row as u8);
+                sm.record[0x2F + s] = count << 4 | if count > low { low } else { count.wrapping_sub(1) };
             }
         }
         self.effect_set_up(tick)

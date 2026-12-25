@@ -1,0 +1,56 @@
+description = "The village's mages' guild's Spellmaker: Transfer added by Edit Effects and its attributes' list cancelled by the right button (quirk spellmaker_attribute_cancel): the last attribute taken, its panel opened (Transfer Attribute Luck); a click beside it"
+inputs = "spellmkcancel.inputs"
+seconds = 700.0
+
+[from]
+session = "guildin"
+tick = 81
+cycle = 5236531795
+
+[trace]
+hash = "bad65f0f56f6b241c5feced09ca592c29d39e8142c3d2d6eecef2ba36f96c933"
+run = "d0f0f082270f5efcab01b3ac29b897e1c2adf51aaf8def20769e0960d348ecb4"
+ticks = 61
+clockwork = "0.1.0"
+memory = "c1a5a623d5c06a537d77e19f51ef94b12740849c60cfd014ab60fda99e507169"
+identity = "93f3c51910180d82aab5beb239d80715d91804c9367cef4195cf6e02a5787a9d"
+
+[[edit]]
+tick = 1
+at = "player_gold"
+note = "a scenario: gold enough for a magic item"
+value = 5000
+
+[[edit]]
+tick = 2
+at = "player_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "moved_position"
+note = "a scenario: two cells from the mages' guild's keeper at (11, 11)"
+
+[edit.value]
+x = 1472
+y = 1728
+z = 60
+
+[[edit]]
+tick = 2
+at = "player_angle"
+note = "a scenario: facing the keeper, -y"
+value = 256
+
+[[edit]]
+tick = 1
+at = "player_record"
+note = "a scenario: the player a mage (class 20h), a caster"
+
+[edit.value]
+class = 32
