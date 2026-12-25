@@ -7304,7 +7304,13 @@ impl Screen {
             Drawn::Compass | Drawn::Weapon | Drawn::Hotkeys | Drawn::ViewNext => {}
             Drawn::Wait => {}
             Drawn::Stops => self.stopped = Some((frame.clone(), self.pending.len())),
-            Drawn::Held => self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 }),
+            // A dissolve's end is on the screen already (`Copied`), for as long as the wait takes: less than a refresh where
+            // its key was in the queue (kaeltemple's tick 818).
+            Drawn::Held => {
+                if self.pending.last().is_none_or(|last| last.frame != *frame) {
+                    self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 });
+                }
+            }
             Drawn::Tiles(_) => {}
             Drawn::Interface {
                 no_spells,

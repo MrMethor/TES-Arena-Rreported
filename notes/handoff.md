@@ -35,6 +35,10 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   writes its first step after its wait; the cinematic of the Imperial palace, played live, ends its pass in the place's own
   leaving (`level_left`), its black screen kept as it begins (`live_in_order`). `After::Taunt` (a taunt's, `new_game.rs`)
   still has the pass's rest unported when played live.
+  The census of `5f1bd25`: 429 sessions, every field matching; pictures at `kaeltemple` (a message answered in less than a
+  refresh was given one) and `questfiregem` (the game's last screen, the house and "You have proven yourself a worthy
+  champion of the Empire...", never shown while read), both right since; and `questtharnsecond`'s known screen. GLOBAL.BSA and
+  the music driver's file are read once: 538 readings of 16 MB and 5259 openings in `cell`, played.
 - **2026-12-25** (a new cloud VM): the first census here left two sessions unrecorded ("partial-PID: Directory not
   empty"): its threads built the sessions' start folder at once under one name (Rrecreate D270, fixed). The census
   after it recorded every session differently from the committed traces and stopped the main quest at

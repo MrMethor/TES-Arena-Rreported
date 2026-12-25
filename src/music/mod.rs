@@ -307,9 +307,10 @@ fn global_timbre(library: &[u8], bank: u8, patch: u8) -> Option<Vec<u8>> {
     library.get(offset..offset + size.max(2)).map(<[u8]>::to_vec)
 }
 
-/// The driver file's bytes at `offset`.
+/// The driver file's bytes at `offset`; the file read once, as the original loads it.
 pub(crate) fn driver_bytes(offset: usize, len: usize) -> Vec<u8> {
-    match rrc_runtime::original::file(FILE) {
+    static DRIVER: std::sync::OnceLock<Result<Vec<u8>, String>> = std::sync::OnceLock::new();
+    match DRIVER.get_or_init(|| rrc_runtime::original::file(FILE)) {
         Ok(bytes) => bytes.get(offset..offset + len).map(<[u8]>::to_vec).unwrap_or_default(),
         Err(e) => {
             crate::unported(&format!("the music driver's file: {e}"));

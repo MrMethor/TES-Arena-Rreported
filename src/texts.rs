@@ -524,7 +524,9 @@ pub fn game_file(name: &str) -> Result<Vec<u8>, String> {
     if let Ok(bytes) = file(name) {
         return Ok(bytes);
     }
-    let bsa = file(ARCHIVE)?;
+    // Read once: the original keeps it open, and reading 16 MB for each member would be time it never took.
+    static BSA: OnceLock<Result<Vec<u8>, String>> = OnceLock::new();
+    let bsa = BSA.get_or_init(|| file(ARCHIVE)).as_ref().map_err(String::clone)?;
     let count = usize::from(u16::from_le_bytes([bsa[0], bsa[1]]));
     let directory = bsa
         .len()

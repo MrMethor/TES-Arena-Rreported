@@ -21840,3 +21840,18 @@
 {"t":1798211539,"cmd":"compare","args":["tavern","--transplant","1"],"ok":true,"session":"tavern","end":"match"}
 {"t":1798211544,"cmd":"compare","args":["status","--transplant","1"],"ok":true,"session":"status","end":"match"}
 {"t":1798211554,"cmd":"compare","args":["death","--transplant","1"],"ok":true,"session":"death","end":"match"}
+{"t":1798215013,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 5f1bd25 started 1798211615"}
+{"t":1798215118,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798215193,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":false,"session":"questfiregem","end":"tick 18: the screen","sourced":1}
+{"t":1798215259,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":true,"session":"questfiregem","end":"match"}
+{"t":1798215276,"cmd":"compare","args":["questfiregem","--played","--fast"],"ok":true}
+{"t":1798215303,"cmd":"compare","args":["questtharnsecond","--transplant","1"],"ok":false,"session":"questtharnsecond","end":"tick 4: the screen","sourced":3}
+{"t":1798215335,"cmd":"compare","args":["cell","--played","--fast"],"ok":true}
+{"t":1798215517,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
+{"t":1798215551,"cmd":"compare","args":["kaeltemple","--transplant","1"],"ok":true,"session":"kaeltemple","end":"match"}
+{"t":1798215570,"cmd":"compare","args":["questfiregem","--transplant","1"],"ok":true,"session":"questfiregem","end":"match"}
+{"t":1798215573,"cmd":"compare","args":["cast","--transplant","1"],"ok":true,"session":"cast","end":"match"}
+{"t":1798215581,"cmd":"compare","args":["journey","--transplant","1"],"ok":true,"session":"journey","end":"match"}
+{"t":1798215586,"cmd":"compare","args":["questvision5","--transplant","1"],"ok":true,"session":"questvision5","end":"match"}
+{"t":1798215588,"cmd":"compare","args":["deathspell","--transplant","1"],"ok":true,"session":"deathspell","end":"match"}
+{"t":1798215602,"cmd":"compare","args":["bow","--transplant","1"],"ok":true,"session":"bow","end":"match"}

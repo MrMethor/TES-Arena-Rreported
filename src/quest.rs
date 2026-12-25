@@ -656,6 +656,9 @@ impl Arena {
             // the click's button as let go, where +16E76 leaves it down).
             self.drawn.push(Drawn::Wait);
             self.message_waits = self.message_waits.saturating_add(1);
+        } else {
+            // The house and its text, for as long as they were read (questfiregem's tick 18: eight seconds).
+            self.drawn.push(Drawn::Held);
         }
         self.music.playing = playing;
         self.music_driver.stop_song(tick);
