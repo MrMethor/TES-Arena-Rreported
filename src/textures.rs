@@ -148,6 +148,7 @@ pub fn pages(inf: &[u8], dark: u8, fog: bool) -> Textures {
 
 /// The level's textures in their pages, the ceiling's texture's offset in the page frame (DS:CB64), and
 /// whether the ceiling half is drawn (`*CEILING`'s third number zero: DS:CB5C clear); the flats.
+#[derive(Clone)]
 pub struct Textures {
     pub pages: Vec<Vec<u8>>,
     pub ceiling: u16,
@@ -162,6 +163,7 @@ pub struct Textures {
 /// creatures', `rat.dfa`, whose pictures their code reads by other names): none. Reading a level again
 /// (`world_flags2` & 400h), a flat `+0BED8` doesn't load keeps what EMS held before; the port reads each anew (no
 /// map cell shows one: only an actor listed with it would).
+#[derive(Clone)]
 pub struct Flat {
     pub bytes: Option<Vec<u8>>,
 }

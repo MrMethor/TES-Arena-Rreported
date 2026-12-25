@@ -23,6 +23,7 @@ const POINTS: usize = (0xE032 - 0xDA56) / 6;
 
 /// A star of the 40 (DS:D8C6, 10 bytes): its place, and its points (2 to 5, each its offset and colour) or, alone,
 /// its picture (0 to 7).
+#[derive(Clone)]
 pub struct Star {
     at: (i16, i16, i16),
     points: Vec<(i16, i16, u8)>,
@@ -30,6 +31,7 @@ pub struct Star {
 }
 
 /// What `+0E5C9` read, and the moons' frames for the day they were picked on (DS:CB36).
+#[derive(Clone)]
 pub struct Sky {
     sun: Vec<u8>,
     moons: [Vec<u8>; 2],

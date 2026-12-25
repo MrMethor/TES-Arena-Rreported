@@ -4896,6 +4896,7 @@ const CINEMATIC_CLIP_BOTTOM: usize = 0xA7;
 
 /// A cinematic as the presentation plays it: its FLC's player, the DAC's colours while it shows, the draw buffer its
 /// frames are copied over and whether that is the screen (the narration there, `+2F75A`).
+#[derive(Clone)]
 struct Playing {
     player: flc_player::Player,
     dac: Vec<u8>,
@@ -4905,7 +4906,7 @@ struct Playing {
 
 /// The screen (M6): the original's at the transplant, then the 3D view as the comparison names its parts
 /// (`notes/view.md`), drawn into the off-screen buffer (DS:A900's segment) and its rectangle copied out.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Screen {
     /// The off-screen buffer: the whole screen.
     buffer: Vec<u8>,

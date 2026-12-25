@@ -53,6 +53,7 @@ fn font_a() -> u32 {
 }
 
 /// A box drawn into the buffer, and the buffer that was under it (`+08F2A`'s block).
+#[derive(Clone)]
 pub struct Kept {
     pub rect: [u16; 4],
     pub under: Vec<u8>,

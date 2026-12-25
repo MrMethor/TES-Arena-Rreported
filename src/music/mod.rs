@@ -73,6 +73,9 @@ pub struct Driver {
     runs: VecDeque<Run>,
     #[serde(skip)] // not fed: set at each pass's start (`begin`)
     made: usize,
+    /// Played live: the pass's services and calls as they came, for it to be run again by (Rrecreate D273).
+    #[serde(skip)] // not fed: set at each pass's start (`begin`)
+    log: Vec<Run>,
 }
 
 impl Driver {
@@ -87,6 +90,17 @@ impl Driver {
             })
             .collect();
         self.made = 0;
+        self.log.clear();
+    }
+
+    /// The pass's services and calls so far as the hooks would have recorded them (Rrecreate D273).
+    pub fn runs(&self) -> Vec<(String, Call)> {
+        let call = |ax: u16| Call { registers: [("ax".to_owned(), u32::from(ax))].into(), ..Call::default() };
+        let run = |run: &Run| match run {
+            Run::Service => (SERVICE.to_owned(), Call::default()),
+            Run::Call(function) => (CALL.to_owned(), call(*function)),
+        };
+        self.log.iter().map(run).collect()
     }
 
     /// Where the pass is in its runs (`runs`, every hook's): past the services and calls the driver made so far.
@@ -138,14 +152,16 @@ impl Driver {
     /// The game calls `function`: the services the timer made before it, in order; the call taken off (the
     /// digitized sound's calls through the same dispatcher, and the music's the port doesn't make, passed over).
     fn call(&mut self, function: u16) {
-        let Some(at) = self.runs.iter().position(|run| *run == Run::Call(function)) else { return };
-        let before: Vec<Run> = self.runs.drain(..=at).collect();
-        self.made += before.len();
-        for run in before {
-            if run == Run::Service {
-                self.serve();
+        if let Some(at) = self.runs.iter().position(|run| *run == Run::Call(function)) {
+            let before: Vec<Run> = self.runs.drain(..=at).collect();
+            self.made += before.len();
+            for run in before {
+                if run == Run::Service {
+                    self.serve();
+                }
             }
         }
+        self.log.push(Run::Call(function));
     }
 
     /// Played live, while the game waits: `count` services (D176), their OPL writes apart from the pass's.
@@ -159,7 +175,8 @@ impl Driver {
 
     /// `serve_driver`, from the timer's interrupt.
     fn serve(&mut self) {
-        let Driver { xmidi, synth, opl, .. } = self;
+        let Driver { xmidi, synth, opl, log, .. } = self;
+        log.push(Run::Service);
         xmidi.serve(synth, opl);
     }
 

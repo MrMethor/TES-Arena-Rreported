@@ -18,7 +18,8 @@ use crate::Arena;
 
 /// Whether the pass has a recorded run to follow (a comparison's), not a live platform's.
 pub fn recorded(tick: &Tick) -> bool {
-    tick.inputs.runs().iter().any(|(hook, _)| hook == "music_service" || hook == "music_call")
+    let hooked = |hook: &str| hook == "music_service" || hook == "music_call";
+    !tick.inputs.is_live() && tick.inputs.runs().iter().any(|(hook, _)| hooked(hook))
 }
 
 /// The data segment's place in the image.

@@ -45,11 +45,17 @@ pub struct Devices {
     /// The key states and the mouse at each gated wait's last tick, by its sync point (Rrecreate D48: each gate keeps
     /// its own): a screen's poll is a tick when they changed since that wait's, the first at a wait always.
     polled: std::collections::BTreeMap<String, ([u8; 128], [u8; 46])>,
+    /// The key queue as the last poll of a gated wait found it.
+    queued: [u8; 111],
     /// The retraces the last pass waited (`Arena::waited`), the host's time (µs) the pass came at, and the time the
     /// next tick waits for: the retraces counted from the pass, where the original's waited them.
     retraces: u16,
     passed: u64,
     until: u64,
+    /// Of the retraces the pass waited, those before the last poll of a wait in its middle (Rrecreate D273), waited out
+    /// already; and what that poll found: the keys, their queue, the mouse.
+    retraced: u16,
+    asked: Option<([u8; 128], [u8; 111], [u8; 46])>,
     /// A message box's wait: its buttons let go since it began, so a press answers it.
     armed: bool,
     /// The music driver's services: when (µs) the host's clock for them began, and how many it has run.
@@ -68,9 +74,12 @@ impl Default for Devices {
             started: None,
             rebase: None,
             polled: Default::default(),
+            queued: [0; 111],
             retraces: 0,
             passed: 0,
             until: 0,
+            retraced: 0,
+            asked: None,
             armed: false,
             music: None,
             services: 0,
@@ -105,35 +114,7 @@ impl Live for Arena {
         if self.ended {
             return Next::End;
         }
-        for &byte in &host.scancodes {
-            devices.keyboard.interrupt(byte);
-        }
-        // The mouse in the driver's 640 × 200 (mode 13h).
-        devices.mouse.take(host, (2, 1));
-        if let Some(count) = devices.rebase.take() {
-            devices.started = Some((host.us, count));
-        }
-        // The retraces the last pass waited (+06BDE): time the original took there. A wait for the retrace ends where
-        // the screen's next refresh begins, so the pass's end at its retraces' last refresh after it, on the screen's
-        // own grid (Rrecreate D197's check found the next pass a frame late counted from the frame after the pass, and
-        // a moment late counted as whole frames from the pass).
-        let retraces = std::mem::take(&mut devices.retraces);
-        if retraces != 0 {
-            let refresh = devices.passed * PIT_HZ / 1_000_000 / REFRESH_PIT + u64::from(retraces);
-            devices.until = (refresh * REFRESH_PIT * 1_000_000).div_ceil(PIT_HZ);
-        }
-        if host.us < devices.until {
-            return Next::Wait;
-        }
-        let (us, base) = *devices
-            .started
-            .get_or_insert((host.us, self.clock.pass_start));
-        // The INT 08h's that came since: the PIT's boundaries crossed (every 65536 of its 1193182 Hz from power-on), not
-        // the time elapsed, so the count moves where the original's did (Rrecreate D194's check found it a count
-        // behind where an interrupt came between the pass and the platform's frame), in µs, as a boundary may come
-        // within the sync point's millisecond (Rrecreate D197).
-        let boundaries = |us: u64| us * PIT_HZ / BIOS_DIVISOR / 1_000_000;
-        let count = base.wrapping_add(boundaries(host.us).saturating_sub(boundaries(us)) as u16);
+        let Some(count) = self.taken(devices, host) else { return Next::Wait };
         let sync = self.waits_at();
         if sync == "message" {
             // A message box's wait (+16E76): a key in the queue, or a button pressed once all were let go.
@@ -169,34 +150,43 @@ impl Live for Arena {
                 return Next::Wait;
             }
         } else {
-            // A poll when the keys or the mouse changed, or while a button is held: the original's loop polls on,
-            // and a held button's handler acts each time (the attributes' arrows).
+            // A poll when the keys or the mouse changed, a key came into the queue (one pressed and let go since the
+            // last), or while a button is held: the original's loop polls on, and a held button's handler acts each time (the
+            // attributes' arrows).
             let now = (devices.keyboard.keys, devices.mouse.state());
-            if devices.polled.get(sync) == Some(&now) && devices.mouse.buttons == 0 {
+            let queued = devices.keyboard.word(COUNT) != 0 && devices.queued != devices.keyboard.queue;
+            if devices.polled.get(sync) == Some(&now) && devices.mouse.buttons == 0 && !queued {
                 return Next::Wait;
             }
+            devices.queued = devices.keyboard.queue;
             devices.polled.insert(sync.to_owned(), now);
         }
-        let k = &devices.keyboard;
-        let mouse = devices.mouse.state();
-        // The digital driver's status where play_sound asks it (hook `sample_status`): 2 while the
-        // platform still plays the last sound.
-        let status = rrc_runtime::Call {
-            registers: [("ax".to_owned(), if host.pcm_playing { 2 } else { 0 })].into(),
-            ..rrc_runtime::Call::default()
-        };
-        let inputs = rrc_platform::inputs(&[
-            ("timer_count", &count.to_le_bytes()),
-            ("key_down", &k.keys),
-            ("key_queue", &k.queue),
-            ("mouse", &mouse),
-        ])
-        .with_calls("sample_status", vec![status]);
-        // The driver's counts and motion are cleared where the program asks for them (05h, 06h, 0Bh), which the pass's
-        // writes give back (`wrote`), not at every pass: Rrecreate D194's check found them cleared where the original's
-        // weren't.
-        devices.passed = host.us;
+        let inputs = devices.found(count, host);
+        (devices.retraced, devices.asked) = (0, None);
         Next::Tick(sync.into(), inputs)
+    }
+
+    /// A wait in the pass's middle (a message box's, a key or a click; Rrecreate D273): polled again when a key, the
+    /// queue or the mouse is otherwise than its last poll found it, or once it waited the retraces between its polls (a
+    /// held button's handler acts each time). None of them waits for the timer.
+    fn polled(&self, devices: &mut Devices, host: &Host) -> Option<Inputs> {
+        let count = self.taken(devices, host)?;
+        let now = (devices.keyboard.keys, devices.keyboard.queue, devices.mouse.state());
+        if devices.asked == Some(now) {
+            return None;
+        }
+        devices.asked = Some(now);
+        Some(devices.found(count, host))
+    }
+
+    /// The music driver's services after the game's last call into it, as at a pass's end.
+    fn stopped(&mut self) {
+        self.music_driver.finish();
+    }
+
+    /// The music driver's services and the game's calls into it, as their hooks have them.
+    fn runs(&self) -> Vec<(String, rrc_runtime::Call)> {
+        self.music_driver.runs()
     }
 
     /// The pass emptied the key queue (`take_keys`, ACD.EXE+16E76): the handler finds it so. Its calls to the mouse
@@ -256,7 +246,8 @@ impl Live for Arena {
                 *b = byte;
             }
         }
-        devices.retraces = self.waited;
+        devices.retraces = self.waited.saturating_sub(devices.retraced);
+        devices.retraced = self.waited;
         let count = inputs.written("timer_count");
         if !count.is_empty() {
             let mut bytes = [0u8; 2];
@@ -301,6 +292,69 @@ impl Live for Arena {
         let count = count.to_le_bytes();
         inputs.push(("bios_clock", &count));
         rrc_platform::inputs(&inputs)
+    }
+}
+
+impl Arena {
+    /// The host's devices taken as the original's handlers take them, and the timer's count by now; none while the
+    /// retraces the last pass (or its last poll) waited aren't over.
+    fn taken(&self, devices: &mut Devices, host: &Host) -> Option<u16> {
+        for &byte in &host.scancodes {
+            devices.keyboard.interrupt(byte);
+        }
+        // The mouse in the driver's 640 × 200 (mode 13h).
+        devices.mouse.take(host, (2, 1));
+        if let Some(count) = devices.rebase.take() {
+            devices.started = Some((host.us, count));
+        }
+        // The retraces the last pass waited (+06BDE): time the original took there. A wait for the retrace ends where
+        // the screen's next refresh begins, so the pass's end at its retraces' last refresh after it, on the screen's
+        // own grid (Rrecreate D197's check found the next pass a frame late counted from the frame after the pass, and
+        // a moment late counted as whole frames from the pass).
+        let retraces = std::mem::take(&mut devices.retraces);
+        if retraces != 0 {
+            let refresh = devices.passed * PIT_HZ / 1_000_000 / REFRESH_PIT + u64::from(retraces);
+            devices.until = (refresh * REFRESH_PIT * 1_000_000).div_ceil(PIT_HZ);
+            devices.asked = None;
+        }
+        if host.us < devices.until {
+            return None;
+        }
+        let (us, base) = *devices
+            .started
+            .get_or_insert((host.us, self.clock.pass_start));
+        // The INT 08h's that came since: the PIT's boundaries crossed (every 65536 of its 1193182 Hz from power-on), not
+        // the time elapsed, so the count moves where the original's did (Rrecreate D194's check found it a count
+        // behind where an interrupt came between the pass and the platform's frame), in µs, as a boundary may come
+        // within the sync point's millisecond (Rrecreate D197).
+        let boundaries = |us: u64| us * PIT_HZ / BIOS_DIVISOR / 1_000_000;
+        Some(base.wrapping_add(boundaries(host.us).saturating_sub(boundaries(us)) as u16))
+    }
+}
+
+impl Devices {
+    /// What a poll reads now: the timer's count, the keys and their queue, the mouse driver.
+    fn found(&mut self, count: u16, host: &Host) -> Inputs {
+        let k = &self.keyboard;
+        let mouse = self.mouse.state();
+        // The digital driver's status where play_sound asks it (hook `sample_status`): 2 while the
+        // platform still plays the last sound.
+        let status = rrc_runtime::Call {
+            registers: [("ax".to_owned(), if host.pcm_playing { 2 } else { 0 })].into(),
+            ..rrc_runtime::Call::default()
+        };
+        let inputs = rrc_platform::inputs(&[
+            ("timer_count", &count.to_le_bytes()),
+            ("key_down", &k.keys),
+            ("key_queue", &k.queue),
+            ("mouse", &mouse),
+        ])
+        .with_calls("sample_status", vec![status]);
+        // The driver's counts and motion are cleared where the program asks for them (05h, 06h, 0Bh), which the pass's
+        // writes give back (`wrote`), not at every pass: Rrecreate D194's check found them cleared where the original's
+        // weren't.
+        self.passed = host.us;
+        inputs
     }
 }
 

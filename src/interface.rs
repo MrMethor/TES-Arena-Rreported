@@ -15,7 +15,7 @@ const STRIP: (usize, usize) = (144, 7);
 const STRIP_SIZE: (usize, usize) = (32, 7);
 
 /// The compass's pictures, read once.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Compass {
     slider: Vec<u8>,
     frame: Vec<u8>,
@@ -73,7 +73,7 @@ pub fn place_clicks(modes: [u16; 2]) -> Option<Vec<u8>> {
 
 /// The keys' pictures (DS:4361, `keys.cif`, which +22B31 reads whole: not decoded): twelve, each a 12-byte
 /// header (+4 its width, +6 its height, +0Ah its pixels' size) and its pixels, stored.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct KeyPictures {
     pictures: Vec<u8>,
 }
@@ -117,7 +117,7 @@ impl KeyPictures {
 /// The pointer drawn on the screen itself (over the bar): its picture (DS:3AEA, `arenarw.img`, 16 x 16 read
 /// whole, its hot spot 0: +21FC3), whether it is over the bar (DS:79A9) and drawn (`pointer_drawn` bit 0),
 /// its place and size (`screen_pointer`), and the screen under it (`pointer_under`, rows of its width).
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct ScreenPointer {
     picture: Vec<u8>,
     on_bar: bool,
@@ -525,6 +525,7 @@ impl Font {
 
 /// The game menu (`game_menu`, ACD.EXE+2542A) as it is drawn into the buffer: its picture, the volumes in
 /// their boxes, the detail's bar.
+#[derive(Clone)]
 pub struct Menu {
     picture: Vec<u8>,
     font: Font,
@@ -593,6 +594,7 @@ const CLEARED: u8 = 0;
 
 /// The save and load screens' slot list (`+266E8`) as it is drawn into the buffer: its picture, each name not
 /// empty centred on x A0h in its row (from y 4, 14 apart), over the row cleared from x 5, 136h x 6.
+#[derive(Clone)]
 pub struct SlotList {
     picture: Vec<u8>,
 }
@@ -620,7 +622,7 @@ impl SlotList {
 
 /// The text editor's box (`+09EE9`): its place and size, and the buffer under it as it began (`+08F2A`), which
 /// each drawing of the text puts back first (`+059A4`). Its rows run on past the screen's right into the next.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct EditBox {
     at: (u16, u16),
     size: (u16, u16),
@@ -737,6 +739,7 @@ const FONT_CODE: u8 = 0x0C;
 const COLOUR_CODE: u8 = 0x09;
 
 /// The text box (`+0965A`) in its tiles.
+#[derive(Clone)]
 pub struct TextBox {
     tiles: Vec<u8>,
     size: (u16, u16),

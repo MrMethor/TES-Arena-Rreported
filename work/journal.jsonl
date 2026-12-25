@@ -20365,3 +20365,23 @@
 {"t":1798174355,"cmd":"show","args":["ACD.EXE+00B9C","--asm"],"ok":true}
 {"t":1798174359,"cmd":"show","args":["ACD.EXE+2A2FB","--asm"],"ok":true,"sourced":3}
 {"t":1798177011,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 0a5e871 started 1798173696"}
+{"t":1798177717,"cmd":"compare","args":["cell","--live"],"ok":false}
+{"t":1798177893,"cmd":"compare","args":["cell"],"ok":false,"session":"cell","end":"tick 1: the screen"}
+{"t":1798178637,"cmd":"compare","args":["cell","--played"],"ok":true}
+{"t":1798178816,"cmd":"compare","args":["cell","--played"],"ok":true}
+{"t":1798179644,"cmd":"compare","args":["cell","--played"],"ok":true}
+{"t":1798179720,"cmd":"compare","args":["cell","--played"],"ok":true}
+{"t":1798179884,"cmd":"compare","args":["cell","--played"],"ok":false}
+{"t":1798181018,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
+{"t":1798181078,"cmd":"compare","args":["questtabletgive","--transplant","1"],"ok":true,"session":"questtabletgive","end":"match"}
+{"t":1798181086,"cmd":"compare","args":["levelup","--transplant","1"],"ok":true,"session":"levelup","end":"match"}
+{"t":1798181214,"cmd":"compare","args":["levelup","--played"],"ok":false}
+{"t":1798181215,"cmd":"compare","args":["status","--played"],"ok":false}
+{"t":1798181240,"cmd":"compare","args":["statusshield","--played"],"ok":false}
+{"t":1798181353,"cmd":"compare","args":["status","--played"],"ok":false}
+{"t":1798181355,"cmd":"compare","args":["levelup","--played"],"ok":false}
+{"t":1798181362,"cmd":"compare","args":["cell","--played"],"ok":false}
+{"t":1798181423,"cmd":"compare","args":["status","--played"],"ok":false}
+{"t":1798181544,"cmd":"compare","args":["status","--played"],"ok":false}
+{"t":1798181546,"cmd":"compare","args":["levelup","--played"],"ok":false}
+{"t":1798181559,"cmd":"compare","args":["cell","--played"],"ok":false}

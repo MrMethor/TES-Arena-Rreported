@@ -10,6 +10,7 @@
 use rrc_runtime::flc::{self, Flc};
 
 /// An FLC being played: its frames, the buffer it decodes into, its palette and where its frames go on the screen.
+#[derive(Clone)]
 pub struct Player {
     pub flc: Flc,
     pub pixels: Vec<u8>,
