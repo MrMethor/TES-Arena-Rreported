@@ -148,7 +148,12 @@ printf '%s\n' \
   "beside it: delete that file to choose again. The games you save are kept in saves\\ beside it, never in the" \
   "game's folder." \
   "" \
-  "Options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--controls FILE];" \
+  "It plays at full speed: what the game meant to last (fades, texts, the story) lasts as long as in the original," \
+  "and what only the old PC was slow at (loading, unpacking) takes no time. With --loads the loading takes its time" \
+  "too, as on a PC of --ips instructions a second (16000000, unless given)." \
+  "" \
+  "Options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--controls FILE]" \
+  "[--loads] [--ips N];" \
   "arena.exe play --actions lists the game's actions for a controls file. How far the port goes and what still" \
   "differs from the original: the port's repository (rrc status, notes/handoff.md). licences\\ has the licences." \
   > "$work/readme1.txt"

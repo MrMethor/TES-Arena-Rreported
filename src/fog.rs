@@ -151,6 +151,7 @@ pub fn light(buffer: &mut [u8], grid: &mut [u16], lights: &[u8], far: Option<&[u
         row.fill(0);
     }
     let blocks = (height.wrapping_add(7) >> 3) as usize;
+    crate::work::count(crate::work::Kind::FogBlock, blocks * COLUMNS);
     let mut at = 0usize;
     let mut beyond = false;
     for block in 0..blocks {

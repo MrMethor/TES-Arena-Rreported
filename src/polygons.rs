@@ -374,6 +374,7 @@ fn fill(buffer: &mut [u8], texture: &[u8], corners: &[[i16; 4]]) {
             di += i32::from(xl);
             let width = xr.wrapping_sub(xl);
             if width >= 0 {
+                crate::work::count(crate::work::Kind::CapPixel, width as usize + 1);
                 if width > 0 {
                     let span = |r: i32, l: i16| {
                         i32::from(((r >> 16) as i16).wrapping_sub(l)) / i32::from(width)

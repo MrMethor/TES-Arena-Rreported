@@ -98,6 +98,7 @@ mod using;
 mod view;
 mod wake;
 mod wild;
+mod work;
 mod days;
 mod death;
 mod journey;
@@ -4259,6 +4260,8 @@ struct Scene<'a> {
     story: Option<&'a story::Story>,
     pass_shows: &'a [story::PassShow],
     live_show: bool,
+    /// Played live, the pass began a cinematic shown in its order (the Imperial palace's), its frames at its own wait's ticks.
+    live_in_order: bool,
     /// The start-up's digital driver played its checks.
     digital_checked: bool,
     /// The start-up's music driver was detected (`+2FBAF`), which probes the mixer.
@@ -4755,6 +4758,7 @@ impl rrc_runtime::present::Shows for Arena {
             story: self.story.as_ref(),
             pass_shows: &self.pass_shows,
             live_show: self.live_story.is_some(),
+            live_in_order: self.live_cinematic.as_ref().is_some_and(|l| l.cinematic.in_order),
             digital_checked: self.digital_checked,
             music_detected: self.music_driver.loaded(),
             digital: self.digital_loaded,
@@ -5107,6 +5111,11 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
     /// The digitized sounds and the music's OPL3.
     const SOUND_DEVICES: &'static [&'static str] = &["pcm", "opl", "mixer"];
 
+    /// What the pass's view was made of (Rrecreate D275), which the original's took its time for.
+    fn work(&mut self) -> Vec<(&'static str, u64)> {
+        work::taken()
+    }
+
     /// The pictures the pass showed before its screen, as `draw` (or `start`) made them (Rrecreate D205).
     fn between(&mut self, _: &str, _: &Scene, shown: &mut Vec<rrc_runtime::present::Shown>) {
         shown.append(&mut self.pending);
@@ -5280,6 +5289,7 @@ impl rrc_runtime::present::Presentation<Arena> for Screen {
         self.pending.clear();
         self.stopped = None;
         self.draw_scene(pass, scene, frame);
+        work::count(work::Kind::Listed, scene.shown.len());
         // A pass played live that stopped in its middle: the screen as it was there, the pictures to it.
         match self.stopped.take() {
             Some((then, pictures)) => {
@@ -5395,6 +5405,17 @@ impl Screen {
         }
         let scene = &rest;
         self.shows(scene, frame);
+        // Played live, the main menu's choice waits as the song is let go (`+2FE28`): what it drew by then.
+        if scene.stage == Stage::MainMenu && matches!(scene.drawn.last(), Some(drawn::Drawn::Stops)) {
+            self.records(scene.drawn, frame);
+            return;
+        }
+        // Played live, a pass that stops as the Imperial palace's cinematic begins, its show's FLC over: what it drew after
+        // it (the black screen kept), no view.
+        if pass == "play" && scene.live_in_order && scene.story.is_some() {
+            self.records(scene.drawn, frame);
+            return;
+        }
         // Played live, a show's step or a cinematic's frame at its own wait's tick (Rrecreate D176): its last picture
         // is the tick's screen, the ones before it the pass's (a fade's steps); a tick of its wait that showed nothing
         // new keeps the screen.

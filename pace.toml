@@ -1,6 +1,7 @@
 # How long the original's passes take, by the sync points they begin and end at, in instructions: measured from the
 # sessions' recordings (rrc pace; Rrecreate D274). ips: the PC the port plays as, in instructions a second; recorded:
-# the recordings'. by: the port's fields that name a place, by which its loads are measured (was, is).
+# the recordings'. by: the port's fields that name a place, by which its loads are measured (was, is). What the
+# original only waited of each time (waited, waits, ...; D276) lasts as long on any PC; the rest is its PC's work.
 ips = 16000000
 recorded = 8000000
 by = ["location.kind", "level.location_kind"]
@@ -10,1013 +11,1311 @@ from = "automap_wait"
 to = "automap_wait"
 passes = 18
 acting = 1598430
+acting_waited = 0
 
 [[pass]]
 from = "automap_wait"
 to = "key"
 passes = 6
 instructions = 48449
+waited = 0
 
 [[pass]]
 from = "automap_wait"
 to = "play"
 passes = 5
 instructions = 13660625
+waited = 8162129
 plain = [[9281926, 457130, 3907785]]
+waits = [[4135107, 405279, 3617426]]
 loaded = [3907789]
+loaded_waits = [3637135]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 0]
 plain = [[4635015, 457131, 4061118]]
+waits = [[4260561, 399563, 3693141]]
 loaded = [4061118]
+loaded_waits = [3693141]
 
 [[pass.place]]
 was = [2, 1]
 is = [2, 1]
 plain = [[13707617, 457132, 3907621]]
+waits = [[4182958, 405283, 3613267]]
 loaded = [3907621]
+loaded_waits = [3613267]
 
 [[pass.place]]
 was = [2, 2]
 is = [2, 2]
 plain = [[9281926, 457130, 3907785]]
+waits = [[4135107, 405274, 3617426]]
 loaded = [3907789]
+loaded_waits = [3637135]
 
 [[pass]]
 from = "button_wait"
 to = "button_wait"
 passes = 549
 acting = 2253651
+acting_waited = 2176077
 
 [[pass]]
 from = "button_wait"
 to = "choice_wait"
 passes = 16
 instructions = 2175720
+waited = 0
 plain = [[5126559, 8240249, 87642890, 5371286, 298116]]
+waits = [[2869652, 7939504, 78086691, 3029893, 113868]]
 loaded = [298124]
+loaded_waits = [113868]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 0]
 plain = [[5126559, 8240249, 87642890, 5371286, 298116]]
+waits = [[2869652, 7939504, 78086691, 3029893, 113868]]
 loaded = [298124]
+loaded_waits = [113868]
 
 [[pass]]
 from = "button_wait"
 to = "key"
 passes = 1
 instructions = 40193
+waited = 0
 
 [[pass]]
 from = "button_wait"
 to = "load_release"
 passes = 4
 instructions = 13347164
+waited = 11052372
 plain = [[5114441, 9032699, 0]]
+waits = [[2877486, 8326445, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 0]
 plain = [[5120936, 9032699, 0]]
+waits = [[2873430, 8326445, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 0]
 plain = [[5114441, 8232723, 0]]
+waits = [[2877486, 8174886, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass]]
 from = "button_wait"
 to = "play"
 passes = 24
 instructions = 6869889
+waited = 4419980
 plain = [[2473746, 914127, 3916280], [5085841, 24456481, 70283829, 6171263, 1939995]]
+waits = [[373822, 815049, 3637239], [2825535, 13559463, 49135892, 295465, 0]]
 loaded = [3921339, 1942805]
+loaded_waits = [3628942, 0]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 0]
 plain = [[2473746, 457131, 4765547]]
+waits = [[373822, 405281, 3840731]]
 loaded = [4765547]
+loaded_waits = [3840731]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 2]
 plain = [[5085841, 24456481, 70283829, 6171263, 1939995]]
+waits = [[2825535, 13559463, 49135892, 295465, 0]]
 loaded = [1942805]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [2, 2]
 is = [2, 2]
 plain = [[5128466, 914204, 3921338]]
+waits = [[2822790, 827010, 3605102]]
 loaded = [3921460]
+loaded_waits = [3632887]
 
 [[pass.place]]
 was = [2, 4]
 is = [2, 4]
 plain = [[5099746, 914184, 3914229]]
+waits = [[2755495, 826989, 3620972]]
 loaded = [3914229]
+loaded_waits = [3620972]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[2472370, 457137, 3916261]]
+waits = [[373820, 400802, 3637419]]
 loaded = [3916288]
+loaded_waits = [3632890]
 
 [[pass.place]]
 was = [3, 3]
 is = [3, 3]
 plain = [[2426124, 914109, 3917606]]
+waits = [[321585, 826979, 3621544]]
 loaded = [3921599]
+loaded_waits = [3624916]
 
 [[pass]]
 from = "button_wait"
 to = "sheet_spell_wait"
 passes = 1
 instructions = 766485
+waited = 598876
 
 [[pass]]
 from = "choice_wait"
 to = "button_wait"
 passes = 15
 instructions = 9062341
+waited = 4852159
 plain = [[3276029, 23542225, 0]]
+waits = [[2910863, 3049588, 0]]
 loaded = [22285124]
+loaded_waits = [4996885]
 
 [[pass.place]]
 was = [0, 0]
 is = [2, 0]
 plain = [[114574362, 23542225, 25080705]]
+waits = [[46986584, 3049588, 9862694]]
 loaded = [22285124]
+loaded_waits = [4996885]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[3276029, 1282197, 0]]
+waits = [[2910863, 223607, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass]]
 from = "choice_wait"
 to = "choice_wait"
 passes = 251
 acting = 81015
+acting_waited = 0
 
 [[pass]]
 from = "choice_wait"
 to = "click"
 passes = 2
 instructions = 7426874
+waited = 5076339
 
 [[pass]]
 from = "choice_wait"
 to = "key"
 passes = 12
 instructions = 7175049
+waited = 4836548
 
 [[pass]]
 from = "choice_wait"
 to = "list_wait"
 passes = 27
 instructions = 7209393
+waited = 4876060
 
 [[pass]]
 from = "choice_wait"
 to = "play"
 passes = 72
 instructions = 7339777
+waited = 4848568
 plain = [[11376046, 503713, 0], [19962272, 571414, 77140788, 114286, 375218]]
+waits = [[7729979, 224969, 0], [16108458, 7997, 52985858, 114286, 110827]]
 loaded = [0, 375218]
+loaded_waits = [0, 110827]
 
 [[pass.place]]
 was = [2, 4]
 is = [2, 4]
 plain = [[11376046, 503713, 0], [19962272, 571414, 77140788, 114286, 375218]]
+waits = [[7729979, 224969, 0], [16108458, 7997, 52985858, 114286, 110827]]
 loaded = [0, 375218]
+loaded_waits = [0, 110827]
 
 [[pass]]
 from = "choice_wait"
 to = "region_wait"
 passes = 6
 instructions = 21748053
+waited = 14818921
 plain = [[12183508, 2857067, 42575202], [10357131, 7542655, 3771327, 76940, 0]]
+waits = [[7607772, 586932, 10131807], [7735303, 4276498, 2807120, 0, 0]]
 loaded = [33027690, 0]
+loaded_waits = [5063629, 0]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 0]
 plain = [[12183508, 2857067, 42575202]]
+waits = [[7607772, 586932, 10131807]]
 loaded = [33027690]
+loaded_waits = [5063629]
 
 [[pass.place]]
 was = [2, 0]
 is = [0, 0]
 plain = [[10357131, 7542655, 3771327, 76940, 0]]
+waits = [[7735303, 4276498, 2807120, 0, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass]]
 from = "choice_wait"
 to = "row_wait"
 passes = 4
 instructions = 8048966
+waited = 4840748
 
 [[pass]]
 from = "choice_wait"
 to = "sheet_spell_wait"
 passes = 4
 instructions = 20582
+waited = 0
 
 [[pass]]
 from = "click"
 to = "button_wait"
 passes = 1
 instructions = 15459914
+waited = 311632
 
 [[pass]]
 from = "click"
 to = "choice_wait"
 passes = 15
 instructions = 2074265
+waited = 0
 plain = [[3147082, 914129, 4215685]]
+waits = [[2755013, 815045, 3605308]]
 loaded = [4217725]
+loaded_waits = [3609247]
 
 [[pass.place]]
 was = [2, 4]
 is = [2, 4]
 plain = [[3147082, 914129, 4215685]]
+waits = [[2755013, 815045, 3605308]]
 loaded = [4217725]
+loaded_waits = [3609247]
 
 [[pass]]
 from = "click"
 to = "click"
 passes = 150
 acting = 552200
+acting_waited = 323610
 
 [[pass]]
 from = "click"
 to = "key"
 passes = 1
 instructions = 37550
+waited = 0
 
 [[pass]]
 from = "click"
 to = "list_wait"
 passes = 5
 instructions = 3148867
+waited = 0
 
 [[pass]]
 from = "click"
 to = "load_release"
 passes = 4
 instructions = 20096
+waited = 0
 
 [[pass]]
 from = "click"
 to = "play"
 passes = 10
 instructions = 58350
+waited = 0
 plain = [[3117940, 2547179, 0]]
+waits = [[2782890, 562963, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[3117940, 2547179, 0]]
+waits = [[2782890, 562963, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass]]
 from = "click"
 to = "save_release"
 passes = 6
 instructions = 19346
+waited = 0
 
 [[pass]]
 from = "click"
 to = "slot_release"
 passes = 12
 instructions = 18753
+waited = 0
 
 [[pass]]
 from = "enter_release"
 to = "automap_wait"
 passes = 6
 instructions = 322564
+waited = 0
 
 [[pass]]
 from = "enter_release"
 to = "button_wait"
 passes = 1
 instructions = 57970
+waited = 0
 
 [[pass]]
 from = "enter_release"
 to = "choice_wait"
 passes = 9
 instructions = 7325770
+waited = 4876414
 
 [[pass]]
 from = "enter_release"
 to = "click"
 passes = 1
 instructions = 4111
+waited = 0
 
 [[pass]]
 from = "enter_release"
 to = "key"
 passes = 16
 instructions = 20927851
+waited = 0
 
 [[pass]]
 from = "enter_release"
 to = "list_wait"
 passes = 3
 instructions = 9297359
+waited = 4808068
 
 [[pass]]
 from = "enter_release"
 to = "play"
 passes = 23
 instructions = 24926
+waited = 0
 plain = [[3393067, 508722, 0]]
+waits = [[2981883, 224602, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [2, 4]
 is = [2, 4]
 plain = [[3393067, 508722, 0]]
+waits = [[2981883, 224602, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass]]
 from = "enter_release"
 to = "region_wait"
 passes = 2
 instructions = 31562955
+waited = 14548661
 
 [[pass]]
 from = "enter_release"
 to = "row_wait"
 passes = 16
 instructions = 130923
+waited = 0
 
 [[pass]]
 from = "enter_release"
 to = "sheet_spell_wait"
 passes = 1
 instructions = 4177
+waited = 0
 
 [[pass]]
 from = "key"
 to = "enter_release"
 passes = 73
 instructions = 487555
+waited = 0
 
 [[pass]]
 from = "key"
 to = "key"
 passes = 362
 acting = 81199
+acting_waited = 0
 
 [[pass]]
 from = "list_wait"
 to = "choice_wait"
 passes = 11
 instructions = 31133961
+waited = 11990542
 
 [[pass]]
 from = "list_wait"
 to = "click"
 passes = 10
 instructions = 2394966
+waited = 367527
 
 [[pass]]
 from = "list_wait"
 to = "key"
 passes = 8
 instructions = 2066017
+waited = 171695
 
 [[pass]]
 from = "list_wait"
 to = "list_wait"
 passes = 173
 acting = 1942797
+acting_waited = 211625
 
 [[pass]]
 from = "list_wait"
 to = "page_wait"
 passes = 1
 instructions = 4325060
+waited = 2293715
 
 [[pass]]
 from = "list_wait"
 to = "play"
 passes = 18
 instructions = 2340309
+waited = 2293684
 
 [[pass]]
 from = "list_wait"
 to = "region_wait"
 passes = 3
 instructions = 579211
+waited = 0
 
 [[pass]]
 from = "list_wait"
 to = "row_wait"
 passes = 11
 instructions = 3282893
+waited = 2174009
 
 [[pass]]
 from = "list_wait"
 to = "spell_page_wait"
 passes = 1
 instructions = 2880445
+waited = 2633047
 
 [[pass]]
 from = "load_release"
 to = "click"
 passes = 8
 instructions = 84212
+waited = 0
 
 [[pass]]
 from = "logbook_wait"
 to = "logbook_wait"
 passes = 20
 acting = 1984754
+acting_waited = 0
 
 [[pass]]
 from = "logbook_wait"
 to = "play"
 passes = 5
 instructions = 5001437
+waited = 4320439
 plain = [[406547, 457128, 4134129]]
+waits = [[355396, 405281, 3621027]]
 loaded = [4137758]
+loaded_waits = [3589221]
 
 [[pass.place]]
 was = [0, 4]
 is = [0, 4]
 plain = [[397185, 457128, 4132939]]
+waits = [[337904, 405281, 3625061]]
 loaded = [4137758]
+loaded_waits = [3589221]
 
 [[pass.place]]
 was = [2, 2]
 is = [2, 2]
 plain = [[441529, 457130, 4134129]]
+waits = [[393772, 405277, 3621027]]
 loaded = [4139342]
+loaded_waits = [3641054]
 
 [[pass]]
 from = "page_wait"
 to = "choice_wait"
 passes = 3
 instructions = 22751361
+waited = 0
 
 [[pass]]
 from = "page_wait"
 to = "page_wait"
 passes = 31
 acting = 2492342
+acting_waited = 0
 
 [[pass]]
 from = "page_wait"
 to = "row_wait"
 passes = 5
 instructions = 2462735
+waited = 0
 
 [[pass]]
 from = "play"
 to = "automap_wait"
 passes = 4
 instructions = 10934755
+waited = 8469234
 plain = [[6281842, 799982, 3889395]]
+waits = [[4519635, 479049, 3631506]]
 loaded = [3889403]
+loaded_waits = [3596034]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 0]
 plain = [[6281842, 1142827, 4003690]]
+waits = [[4519635, 435854, 3740430]]
 loaded = [4003690]
+loaded_waits = [3740430]
 
 [[pass.place]]
 was = [2, 1]
 is = [2, 1]
 plain = [[6403098, 685703, 3889403]]
+waits = [[4599730, 500923, 3596034]]
 loaded = [3889403]
+loaded_waits = [3596034]
 
 [[pass.place]]
 was = [2, 2]
 is = [2, 2]
 plain = [[6359659, 799982, 3889395]]
+waits = [[4380288, 479049, 3631506]]
 loaded = [3889398]
+loaded_waits = [3625721]
 
 [[pass]]
 from = "play"
 to = "button_wait"
 passes = 25
 instructions = 12140393
+waited = 3498076
 plain = [[5239614, 6742680, 22119], [4612015, 12113961, 29027795, 2057089, 7085517, 4114181, 34056221, 6514111, 119625]]
+waits = [[3178318, 221079, 0], [4120143, 11190020, 15232859, 501644, 6505998, 456013, 33565897, 296978, 110319]]
 loaded = [120200, 120285]
+loaded_waits = [111808, 110544]
 
 [[pass.place]]
 was = [0, 2]
 is = [0, 2]
 plain = [[23641989, 14742469, 22119]]
+waits = [[12850978, 295460, 0]]
 loaded = [22119]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [0, 4]
 is = [0, 4]
 plain = [[5890535, 6742683, 120200]]
+waits = [[3042628, 142911, 111808]]
 loaded = [120418]
+loaded_waits = [112634]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 0]
 plain = [[4900564, 12113961, 21926]]
+waits = [[3262049, 267497, 0]]
 loaded = [120202]
+loaded_waits = [112679]
 
 [[pass.place]]
 was = [2, 2]
 is = [2, 0]
 plain = [[4612015, 11999677, 29027795, 2057087, 7085521, 4114177, 34513359, 6399828, 120278]]
+waits = [[4120143, 10964574, 15232859, 498834, 6506794, 440312, 34046948, 176953, 113760]]
 loaded = [120285]
+loaded_waits = [110544]
 
 [[pass.place]]
 was = [2, 2]
 is = [2, 2]
 plain = [[5277301, 6742680, 120196]]
+waits = [[3170656, 221079, 114136]]
 loaded = [120201]
+loaded_waits = [112909]
 
 [[pass.place]]
 was = [2, 4]
 is = [2, 4]
 plain = [[5383459, 6742677, 120204]]
+waits = [[3202524, 202134, 113297]]
 loaded = [120204]
+loaded_waits = [113297]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[17600502, 11999685, 21902], [6397284, 12113961, 225936802, 2057090, 7085517, 4114184, 34056221, 6514111, 119625]]
+waits = [[3026702, 243644, 0], [4180435, 11190020, 127790473, 497495, 6505998, 456568, 33565897, 296978, 110319]]
 loaded = [22119, 119625]
+loaded_waits = [0, 110319]
 
 [[pass.place]]
 was = [3, 3]
 is = [3, 3]
 plain = [[4968550, 6742677, 22237]]
+waits = [[3190653, 220679, 0]]
 loaded = [120418]
+loaded_waits = [111545]
 
 [[pass]]
 from = "play"
 to = "choice_wait"
 passes = 39
 instructions = 1790496
+waited = 0
 
 [[pass]]
 from = "play"
 to = "click"
 passes = 14
 instructions = 1574352
+waited = 0
 
 [[pass]]
 from = "play"
 to = "key"
 passes = 8
 instructions = 2526226
+waited = 0
 
 [[pass]]
 from = "play"
 to = "list_wait"
 passes = 18
 instructions = 1583366
+waited = 0
 
 [[pass]]
 from = "play"
 to = "logbook_wait"
 passes = 5
 instructions = 5516792
+waited = 3417876
 plain = [[5205558, 342840, 0]]
+waits = [[3192496, 225075, 0]]
 loaded = [128725]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [0, 4]
 is = [0, 4]
 plain = [[5694302, 342845, 128725]]
+waits = [[3093119, 225582, 0]]
 loaded = [130880]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [2, 2]
 is = [2, 2]
 plain = [[5161370, 311331, 0]]
+waits = [[3156812, 225477, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass]]
 from = "play"
 to = "page_wait"
 passes = 4
 instructions = 3353360
+waited = 283480
 
 [[pass]]
 from = "play"
 to = "play"
 passes = 14980
 instructions = 1643116
+waited = 0
 plain = [[4805454, 8571206, 2280310], [13316727, 571413, 21599424, 114289, 4754979], [14730769, 685695, 71769511, 12456802, 49484387, 914261, 61027069, 212096, 0], [13689776, 685698, 370161507, 799971, 56112780, 799979, 18513789, 14971027, 73722100, 675905, 49484387, 685696, 187880675, 8799764, 65026830, 4488158, 0]]
+waits = [[4192065, 8013142, 0], [11331851, 11988, 15285156, 114289, 3633035], [12577396, 87854, 41846746, 11106681, 34645471, 311467, 9892730, 0, 0], [11096055, 287498, 302715172, 23967, 36035557, 31952, 7591750, 13474462, 31959126, 23966, 31836165, 71886, 112906140, 235592, 8679503, 4137980, 0]]
 loaded = [2498230, 53712845, 0, 0]
+loaded_waits = [15496, 4987253, 0, 0]
+
+[pass.drawn]
+"cap_pixel" = 5.6
+"cell" = 61.6
+"column" = 129.4
+"floor_light" = 14.0
+"floor_pixel" = 18.6
+"listed" = 1997.6
+"pass" = 158011.6
+"plain_pixel" = 8.6
+"side" = 330.7
+"sprite_pixel" = 4.1
+"unpacked" = 2.7
+"wall_light" = 10.2
+"wall_pixel" = 9.9
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 0]
 plain = [[4758588, 8456916, 35336164], [4654452, 43553411, 2174182], [13316727, 571412, 11313982, 457136, 4754979]]
+waits = [[4091976, 7926795, 112989], [4136037, 8169562, 0], [11331851, 103808, 9465542, 405283, 3633035]]
 loaded = [27427892, 2174163, 4782861]
+loaded_waits = [111866, 0, 3633105]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 1]
 plain = [[7182688, 8571206, 12556084]]
+waits = [[4159962, 8013142, 380866]]
 loaded = [10399839]
+loaded_waits = [380866]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 2]
 plain = [[12348717, 4799871, 276678294, 23542226, 1887564]]
+waits = [[11032369, 3455647, 157925601, 17220403, 0]]
 loaded = [1887564]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 4]
 plain = [[12920415, 8571199, 26526758]]
+waits = [[10554408, 4380112, 9892373]]
 loaded = [2399936]
+loaded_waits = [63896]
 
 [[pass.place]]
 was = [0, 1]
 is = [0, 0]
 plain = [[6045583, 8114061, 34563244]]
+waits = [[4212103, 8010354, 111658]]
 loaded = [26056444]
+loaded_waits = [111658]
 
 [[pass.place]]
 was = [0, 2]
 is = [0, 0]
 plain = [[13689776, 685698, 370161507, 799971, 56112780, 799979, 18513789, 14971027, 73722100, 675905, 49484387, 685696, 187880675, 8799764, 65026830, 4488158, 0]]
+waits = [[11096055, 287498, 302715172, 23967, 36035557, 31952, 7591750, 13474462, 31959126, 23966, 31836165, 71886, 112906140, 235592, 8679503, 4137980, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [0, 4]
 is = [0, 0]
 plain = [[6204447, 8571198, 36126704]]
+waits = [[4120621, 8001096, 112200]]
 loaded = [29027791]
+loaded_waits = [110605]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 1]
 plain = [[7121290, 8685480, 11800906]]
+waits = [[4168012, 8302774, 382537]]
 loaded = [10285438]
+loaded_waits = [382537]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 4]
 plain = [[12819145, 8456917, 1947607], [13148688, 729526, 0]]
+waits = [[10828500, 4388473, 0], [10888639, 0, 0]]
 loaded = [2171370, 0]
+loaded_waits = [35948, 0]
 
 [[pass.place]]
 was = [2, 1]
 is = [2, 1]
 plain = [[15214598, 685695, 71769511, 12456802, 49484387, 914261, 61027069, 212096, 0]]
+waits = [[12590451, 87852, 41846746, 11106681, 34645471, 311467, 9892730, 0, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [2, 1]
 is = [2, 3]
 plain = [[5919923, 18856634, 9454880]]
+waits = [[4187715, 7999522, 111053]]
 loaded = [7214034]
+loaded_waits = [111053]
 
 [[pass.place]]
 was = [2, 1]
 is = [2, 4]
 plain = [[12718691, 8127565, 1937177]]
+waits = [[10688280, 4277841, 0]]
 loaded = [2272127]
+loaded_waits = [92046]
 
 [[pass.place]]
 was = [2, 2]
 is = [2, 0]
 plain = [[6025333, 8456919, 21816213]]
+waits = [[4132129, 8110195, 111966]]
 loaded = [15201765]
+loaded_waits = [111657]
 
 [[pass.place]]
 was = [2, 3]
 is = [2, 3]
 plain = [[4522055, 19199488, 9599304]]
+waits = [[4124033, 8254138, 112123]]
 loaded = [9599304]
+loaded_waits = [112123]
 
 [[pass.place]]
 was = [2, 4]
 is = [2, 0]
 plain = [[6242625, 8342634, 21475399]]
+waits = [[4111937, 8127287, 114277]]
 loaded = [14171047]
+loaded_waits = [114277]
 
 [[pass.place]]
 was = [2, 4]
 is = [2, 1]
 plain = [[6358792, 8685477, 11853814]]
+waits = [[4188092, 8557852, 378545]]
 loaded = [10285434]
+loaded_waits = [378545]
 
 [[pass.place]]
 was = [2, 4]
 is = [2, 4]
 plain = [[4527480, 3542758, 2099511]]
+waits = [[4117530, 226837, 0]]
 loaded = [2099511]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[4766373, 15885281, 1814934], [14678153, 571413, 69255287, 114281, 61001240], [14730769, 685695, 71998074, 11999673, 49712955, 342854, 61941188, 203216, 0]]
+waits = [[4159753, 8145832, 0], [12505754, 11990, 47664348, 114281, 9871560], [12577396, 87854, 42193619, 10902479, 34951420, 273223, 9724834, 0, 0]]
 loaded = [2171370, 53712853, 0]
+loaded_waits = [0, 5046832, 0]
 
 [[pass.place]]
 was = [3, 3]
 is = [3, 3]
 plain = [[4777942, 24456480, 1639864]]
+waits = [[4168410, 8137629, 0]]
 loaded = [1642823]
+loaded_waits = [0]
 
 [[pass]]
 from = "play"
 to = "region_wait"
 passes = 46
 instructions = 12242710
+waited = 8037504
 plain = [[5017833, 5371286, 1835002], [6282355, 8685481, 37713274, 5371291, 1834995]]
+waits = [[3226138, 3023907, 1706783], [4255583, 8131291, 3329373, 3057043, 1722376]]
 loaded = [1835007, 1834995]
+loaded_waits = [1728147, 1722376]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 0]
 plain = [[4879707, 5371286, 1835005]]
+waits = [[3102502, 2991261, 1712881]]
 loaded = [1835009]
+loaded_waits = [1728081]
 
 [[pass.place]]
 was = [0, 4]
 is = [0, 0]
 plain = [[6282355, 8685481, 37713274, 5371291, 1834995]]
+waits = [[4255583, 8131291, 3329373, 3057043, 1722376]]
 loaded = [1834995]
+loaded_waits = [1722376]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 0]
 plain = [[4922135, 5371285, 1834998]]
+waits = [[3158215, 3066063, 1729292]]
 loaded = [1835007]
+loaded_waits = [1729389]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[5064669, 5371288, 1835001]]
+waits = [[3158686, 3030894, 1722751]]
 loaded = [1835005]
+loaded_waits = [1720588]
 
 [[pass.place]]
 was = [3, 3]
 is = [3, 3]
 plain = [[5451322, 5371286, 1835218]]
+waits = [[3126246, 3023907, 1719373]]
 loaded = [1835218]
+loaded_waits = [1719373]
 
 [[pass]]
 from = "power-on"
 to = "button_wait"
 passes = 7
 instructions = 273712944
+waited = 236006419
 plain = [[2971349, 6399829, 68341030, 2057083, 39084663, 4114180, 148910290, 6514105, 120283]]
+waits = [[0, 4883109, 59523362, 498826, 38502399, 430760, 136595987, 287402, 112236]]
 loaded = [120283]
+loaded_waits = [113435]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 0]
 plain = [[2971349, 6399829, 68341030, 2057083, 39427513, 4114180, 283192406, 6514105, 120283], [2971349, 1599957, 68341025, 2057090, 39084663, 4114181, 148910290, 6514115, 120274]]
+waits = [[0, 4883109, 59523362, 498826, 38825985, 430760, 270593810, 287402, 113435], [0, 83395, 59483611, 499133, 38502399, 443228, 136595987, 284910, 113756]]
 loaded = [120283, 120274]
+loaded_waits = [113435, 113756]
 
 [[pass]]
 from = "region_wait"
 to = "button_wait"
 passes = 1
 instructions = 47474608
+waited = 17975303
 plain = [[482533, 457127, 34513360, 11999686, 21902]]
+waits = [[370052, 401282, 16952409, 251560, 0]]
 loaded = [21902]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[482533, 457127, 34513360, 11999686, 21902]]
+waits = [[370052, 401282, 16952409, 251560, 0]]
 loaded = [21902]
+loaded_waits = [0]
 
 [[pass]]
 from = "region_wait"
 to = "choice_wait"
 passes = 5
 instructions = 263960
+waited = 0
 
 [[pass]]
 from = "region_wait"
 to = "click"
 passes = 7
 instructions = 12245674
+waited = 9782408
 plain = [[127922, 8228351, 3889400]]
+waits = [[70449, 6083120, 3609743]]
 loaded = [3889400]
+loaded_waits = [3631392]
 
 [[pass.place]]
 was = [3, 0]
 is = [3, 2]
 plain = [[127922, 8228351, 3889400]]
+waits = [[70449, 6083120, 3609743]]
 loaded = [3889400]
+loaded_waits = [3631392]
 
 [[pass]]
 from = "region_wait"
 to = "key"
 passes = 5
 instructions = 9224176
+waited = 4872453
 
 [[pass]]
 from = "region_wait"
 to = "play"
 passes = 34
 instructions = 2557143
+waited = 475131
 plain = [[495264, 2027389, 0], [492124, 342846, 4571311, 43655967, 3149988]]
+waits = [[284014, 231572, 0], [280027, 227045, 4172095, 8373500, 0]]
 loaded = [3304964, 3079493]
+loaded_waits = [0, 0]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 0]
 plain = [[495283, 1485678, 32517362]]
+waits = [[239547, 235592, 0]]
 loaded = [31427729]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [0, 2]
 is = [0, 0]
 plain = [[494566, 46741599, 3650784], [492124, 342846, 4571311, 43655967, 3149988]]
+waits = [[280033, 12967573, 0], [280027, 227045, 4172095, 8373500, 0]]
 loaded = [3542762, 3079493]
+loaded_waits = [0, 0]
 
 [[pass.place]]
 was = [3, 0]
 is = [3, 2]
 plain = [[500900, 1371392, 0]]
+waits = [[243562, 231575, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [3, 0]
 is = [3, 3]
 plain = [[498311, 821914, 0]]
+waits = [[239569, 231572, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[483973, 457134, 4287751]]
+waits = [[369814, 405284, 3952457]]
 loaded = [4294022]
+loaded_waits = [3956648]
 
 [[pass.place]]
 was = [3, 3]
 is = [3, 3]
 plain = [[500652, 29827768, 2281408]]
+waits = [[288021, 12840280, 0]]
 loaded = [2281408]
+loaded_waits = [0]
 
 [[pass]]
 from = "region_wait"
 to = "region_wait"
 passes = 371
 acting = 12370900
+acting_waited = 0
 plain = [[5114712, 11779481, 2706], [4995143, 7314089, 5814858, 75811, 0]]
+waits = [[2817334, 756023, 0], [2778933, 4076567, 2787088, 0, 0]]
 loaded = [2923, 0]
+loaded_waits = [0, 0]
 
 [[pass.place]]
 was = [0, 0]
 is = [0, 0]
 plain = [[5132765, 11697006, 2706], [5051588, 7314090, 13599635, 76119, 0]]
+waits = [[2817527, 838104, 0], [2854910, 4072686, 2763049, 0, 0]]
 loaded = [2706, 0]
+loaded_waits = [0, 0]
 
 [[pass.place]]
 was = [0, 0]
 is = [3, 0]
 plain = [[4995143, 7314089, 3873940, 69611, 0], [5001357, 7314089, 12211618]]
+waits = [[2778933, 4072565, 2802882, 0, 0], [2782891, 4072589, 2810849]]
 loaded = [0, 14956434]
+loaded_waits = [0, 2814799]
 
 [[pass.place]]
 was = [2, 0]
 is = [0, 0]
 plain = [[5115721, 7428372, 3771327, 76550, 0]]
+waits = [[2743351, 4148524, 2850941, 0, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [2, 0]
 is = [2, 0]
 plain = [[5171488, 13836314, 0]]
+waits = [[2893110, 752077, 0]]
 loaded = [2956]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [2, 0]
 is = [3, 0]
 plain = [[5041858, 7314090, 15542441, 73103, 0]]
+waits = [[2842793, 4072650, 2766911, 0, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [3, 2]
 is = [0, 2]
 plain = [[4999400, 7314090, 5814858, 76596, 0]]
+waits = [[2802928, 4056584, 2787088, 0, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[5129503, 11900225, 2706], [481920, 457132, 7771219, 5371288, 1835002]]
+waits = [[2837664, 788100, 0], [369843, 405282, 7066723, 3069705, 1729793]]
 loaded = [2911, 1835358]
+loaded_waits = [0, 1729760]
 
 [[pass.place]]
 was = [3, 3]
 is = [3, 3]
 plain = [[5161063, 13956653, 2706], [5069653, 7314089, 80569268, 70764, 0]]
+waits = [[2893547, 744068, 0], [2850983, 4068870, 2818971, 0, 0]]
 loaded = [2706, 0]
+loaded_waits = [0, 0]
 
 [[pass]]
 from = "row_wait"
 to = "choice_wait"
 passes = 34
 instructions = 3177201
+waited = 0
 
 [[pass]]
 from = "row_wait"
 to = "key"
 passes = 6
 instructions = 2026441
+waited = 0
 
 [[pass]]
 from = "row_wait"
 to = "list_wait"
 passes = 2
 instructions = 2072537
+waited = 0
 
 [[pass]]
 from = "row_wait"
 to = "page_wait"
 passes = 3
 instructions = 2160846
+waited = 0
 
 [[pass]]
 from = "row_wait"
 to = "row_wait"
 passes = 97
 acting = 2997243
+acting_waited = 0
 
 [[pass]]
 from = "save_release"
 to = "click"
 passes = 5
 instructions = 83980
+waited = 0
 
 [[pass]]
 from = "save_release"
 to = "play"
 passes = 1
 instructions = 29156035
+waited = 9801178
 
 [[pass]]
 from = "sheet_spell_wait"
 to = "button_wait"
 passes = 2
 instructions = 4470137
+waited = 3058656
 plain = [[3169664, 1300826, 0]]
+waits = [[2827063, 223600, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass.place]]
 was = [3, 2]
 is = [3, 2]
 plain = [[3169664, 1300826, 0]]
+waits = [[2827063, 223600, 0]]
 loaded = [0]
+loaded_waits = [0]
 
 [[pass]]
 from = "sheet_spell_wait"
 to = "choice_wait"
 passes = 5
 instructions = 2116237
+waited = 0
 
 [[pass]]
 from = "sheet_spell_wait"
 to = "key"
 passes = 1
 instructions = 42475
+waited = 0
 
 [[pass]]
 from = "sheet_spell_wait"
 to = "sheet_spell_wait"
 passes = 22
 acting = 443979
+acting_waited = 259532
 
 [[pass]]
 from = "slot_release"
 to = "key"
 passes = 5
 instructions = 21720
+waited = 0
 
 [[pass]]
 from = "slot_release"
 to = "play"
 passes = 7
 instructions = 15042740
+waited = 4876323
 
 [[pass]]
 from = "spell_page_wait"
 to = "row_wait"
 passes = 1
 instructions = 2004398
+waited = 275705

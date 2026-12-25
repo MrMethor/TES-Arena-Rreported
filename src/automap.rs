@@ -131,6 +131,8 @@ impl Arena {
             let noting = self.automap.as_ref().is_some_and(|a| a.note.is_some());
             let polled_now = if noting { self.note_poll(tick) } else { self.automap_poll(tick) };
             if let Polled::Closed = polled_now {
+                // The polls since the last tick changed nothing but showed the pointer each drew (the next one's copy).
+                self.drawn.extend([Drawn::Copied, Drawn::Held]);
                 self.close_automap();
                 return true;
             }

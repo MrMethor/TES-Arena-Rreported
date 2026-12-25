@@ -185,7 +185,9 @@ impl Arena {
                 }
             }
         }
-        story.shown.push(Step::Black);
+        if show == Show::Intro {
+            story.shown.push(Step::Black);
+        }
         story
     }
 
@@ -319,7 +321,10 @@ impl Arena {
         let esc_down = |tick: &Tick| tick.inputs.bytes("key_down").get(ESC).is_some_and(|&k| k != 0);
         let ended = loop {
             let Some(&act) = acts.get(live.act) else {
-                story.shown.push(Step::Black);
+                // The story's comes after its song was let go (+01388): `after_story_scroll`.
+                if live.show == Show::Intro {
+                    story.shown.push(Step::Black);
+                }
                 break true;
             };
             match (act, live.at.clone()) {

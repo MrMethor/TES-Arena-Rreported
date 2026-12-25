@@ -32,8 +32,9 @@ published by one workflow (`.github/workflows/windows-release.yml`). Rrecreate's
 5. plays in a window with sound; the games saved go to `saves\` beside it, never the game's folder.
 
 What goes wrong stays on its console until Enter (a panic too). Options: `arena.exe play [--game DIR] [--no-sound |
---sound-buffer FRAMES] [--fix NAME]... [--controls FILE]` (`NAME`: a switch in `quirks.toml`), `arena.exe play
---actions`.
+--sound-buffer FRAMES] [--fix NAME]... [--controls FILE] [--loads] [--ips N]` (`NAME`: a switch in `quirks.toml`;
+`--loads`: the loads take their time too, as on a PC of `N` instructions a second; without it the port plays at full
+speed, Rrecreate D276), `arena.exe play --actions`.
 
 ### The live comparison
 

@@ -447,10 +447,12 @@ impl Arena {
         }
         let name = crate::creation::nth_text(DS + 0x6BB6, usize::from(province));
         // +27102: the palette faded to black, the buffer and the screen cleared (+16EF2); the province's picture's
-        // palette (84h), then the picture (4); DS:B7E4 1: its screen of regions fades nothing.
+        // palette (84h: colour 0, which the screen holds while the picture is read, all but black), then the picture (4);
+        // DS:B7E4 1: its screen of regions fades nothing.
         self.drawn.extend([
             crate::drawn::Drawn::Darkened,
             crate::drawn::Drawn::Picture(crate::texts::name(&name), 0x84),
+            crate::drawn::Drawn::Held,
             crate::drawn::Drawn::Picture(crate::texts::name(&name), 4),
         ]);
         // +2713A: its places; +2713D: the buffer kept in page 4, which each round puts back.

@@ -220,6 +220,7 @@ impl Planes<'_> {
     /// radius (half - distance... ) × 13 / half), at most the brightest the lights reach.
     fn light(&self, x: i16, y: i16) -> u16 {
         let mut least = level_table(DARKEST);
+        crate::work::count(crate::work::Kind::FloorLight, self.lights.len());
         for &(lx, ly, radius) in self.lights {
             let (dx, dy) = (
                 x.wrapping_sub(lx).unsigned_abs(),
@@ -541,6 +542,7 @@ impl Planes<'_> {
     /// from the texture of the cell under it (its high byte E0h + its place in the page frame), none at or past
     /// `floor_limit` (the background shows).
     fn row_unlit(&self, buffer: &mut [u8], start: usize, row: Row, width: i16) {
+        crate::work::count(crate::work::Kind::PlainPixel, width as usize);
         let [x0, y0, x1, y1] = row;
         let mut u =
             (i32::from(x0) << 16).wrapping_add(i32::from((self.eye.x as u16 >> 1) as i16) << 16);
@@ -613,6 +615,7 @@ impl Planes<'_> {
                 at += stretch;
                 continue;
             }
+            crate::work::count(crate::work::Kind::FloorPixel, stretch);
             for _ in 0..stretch / 2 {
                 u = u.wrapping_add(du2);
                 v = v.wrapping_add(dv2);

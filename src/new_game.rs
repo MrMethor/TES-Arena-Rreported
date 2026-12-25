@@ -247,7 +247,10 @@ impl Arena {
                 }
                 crate::cinematic::After::Palace { playing } => {
                     self.imperial_palace_entered(tick, playing);
-                    unported("the pass's rest after the Imperial palace's cinematic played live (ACD.EXE+041E4 on)");
+                    // +0A3C5: the pass's end, the world left (`world_flags` 80h). What the town did between (its
+                    // creatures', its floor's and its weather's step) is not made: the town is let go.
+                    self.moved = self.player.position.clone();
+                    self.level_left(tick);
                 }
                 crate::cinematic::After::Ending { stage, .. } => self.ending_from(tick, stage),
                 crate::cinematic::After::Death { .. } => self.main_menu_again(tick),

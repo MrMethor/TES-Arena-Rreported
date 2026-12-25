@@ -177,6 +177,8 @@ pub fn column(
     if count <= 0 {
         return false;
     }
+    crate::work::count(crate::work::Kind::Column, 1);
+    crate::work::count(crate::work::Kind::WallPixel, count as usize);
     let mut light = c.light;
     if (c.x ^ top) & 1 != 0 {
         std::mem::swap(&mut light, &mut dither.other);
@@ -230,6 +232,8 @@ fn tiled_column(
     if count <= 0 {
         return false;
     }
+    crate::work::count(crate::work::Kind::Column, 1);
+    crate::work::count(crate::work::Kind::WallPixel, count as usize);
     let mut light = c.light;
     if (c.x ^ top) & 1 != 0 {
         std::mem::swap(&mut light, &mut dither.other);
@@ -490,6 +494,7 @@ impl Lights {
         y: i16,
         least: &mut u16,
     ) -> u16 {
+        crate::work::count(crate::work::Kind::WallLight, lights.len());
         for (&(lx, ly, radius), &back) in lights.iter().zip(behind) {
             let (dx, dy) = (
                 x.wrapping_sub(lx).unsigned_abs(),
@@ -856,6 +861,7 @@ impl Eye<'_> {
     /// away (`+0AE0D`), behind the near plane (`+0B049`), beyond the sides (`+0ADD4`), above the view, or
     /// edge on.
     pub fn wall(&mut self, q: &WorldQuad, texture: u16) -> Option<Wall> {
+        crate::work::count(crate::work::Kind::Side, 1);
         let c = self.camera;
         let middle = (midpoint(q.x0, q.x1), midpoint(q.y0, q.y1));
         if self.direction > -1
@@ -1260,6 +1266,8 @@ fn sprite_put(
     } else {
         first
     } as i32;
+    crate::work::count(crate::work::Kind::Sprite, 1);
+    crate::work::count(crate::work::Kind::SpritePixel, usize::from(height as u8) * width as usize);
     let mut y_acc = y0;
     for r in 0..usize::from(height as u8) {
         let row = i32::from((y_acc >> 8) as u8) * i32::from(row_bytes);
@@ -1368,6 +1376,7 @@ const CITIZEN_SKIN: u32 = 0x3BA00 + 0x7D20;
 /// `+07706`; else (& 7Fh) + 1 of the next, `+077CC`). A run past `total` would go on through 64K (+05B8F); no
 /// frame of the game's 340 CFAs has one (all 2327 end at their size), and past their bytes the port reads 0.
 pub fn unpack(data: &[u8], total: u16) -> Vec<u8> {
+    crate::work::count(crate::work::Kind::Unpacked, usize::from(total));
     let mut out = rrc_runtime::codecs::rle(data, usize::from(total));
     out.resize(usize::from(total), 0);
     out
@@ -1389,6 +1398,7 @@ pub fn dfa_frame(dfa: &[u8], frame: u16) -> Option<Vec<u8>> {
         return None;
     }
     let size = word(6) * word(8);
+    crate::work::count(crate::work::Kind::Unpacked, size);
     let (mut pixels, _) = rrc_runtime::codecs::rle_counted(dfa.get(10..)?, size);
     pixels.resize(size, 0);
     if frame > 0 {
@@ -1851,6 +1861,7 @@ impl<'a, 'b> Walk<'a, 'b> {
         if x >= self.cells.width || y >= self.cells.height || (x, y) == self.last {
             return;
         }
+        crate::work::count(crate::work::Kind::Cell, 1);
         (self.last, self.cell) = ((x, y), (x, y));
         self.stepped = false;
         let at = (y << 8).wrapping_add(x << 1);

@@ -17,12 +17,14 @@ const DISSOLVED: u32 = 0xFA00;
 /// distance × 100h over the steps, IDIV's, towards 0), added `steps - 1` times to the colour × 100h (a sum under 0
 /// is 0), its high byte written to the DAC each time, each a picture; then `target` itself, which the caller shows
 /// with what it draws next (a refresh catches it only where nothing is drawn within the frame after: the tick's
-/// screen). With fewer than 2 steps, `target` at once.
+/// screen). With fewer than 2 steps, `target` at once. What was on the screen stays until the first is whole on it: a
+/// fade lasts three refreshes a step, over a black screen too.
 pub fn fade(frame: &mut Frame, target: &[u8], steps: i16, shown: &mut Vec<Shown>) {
     if steps > 1 {
         let mut level: Vec<i16> = frame.palette.iter().map(|&c| (u16::from(c) << 8) as i16).collect();
         let step: Vec<i16> =
             level.iter().zip(target).map(|(&l, &t)| ((u16::from(t) << 8) as i16).wrapping_sub(l) / steps).collect();
+        shown.push(Shown { frame: frame.clone(), refreshes: DAC_REFRESHES });
         for _ in 1..steps {
             for ((l, s), c) in level.iter_mut().zip(&step).zip(frame.palette.iter_mut()) {
                 *l = l.wrapping_add(*s).max(0);
@@ -77,10 +79,12 @@ mod tests {
         target[..3].copy_from_slice(&[0, 63, 10]);
         let mut shown = Vec::new();
         fade(&mut frame, &target, 8, &mut shown);
-        // 7 steps of the way, then the target; each step -7E0h and +7E0h (3F00h / 8, towards 0).
-        assert_eq!(shown.len(), 7);
-        assert_eq!(&shown[0].frame.palette[..3], &[55, 7, 10]);
-        assert_eq!(&shown[6].frame.palette[..3], &[7, 55, 10]);
+        // The screen before it, 7 steps of the way, then the target; each step -7E0h and +7E0h (3F00h / 8, towards 0).
+        assert_eq!(shown.len(), 8);
+        assert_eq!(&shown[0].frame.palette[..3], &[63, 0, 10]);
+        assert_eq!(&shown[1].frame.palette[..3], &[55, 7, 10]);
+        assert_eq!(&shown[7].frame.palette[..3], &[7, 55, 10]);
+        assert_eq!(shown.iter().map(|s| s.refreshes).sum::<u32>(), 24, "three refreshes a step");
         assert_eq!(&frame.palette[..3], &[0, 63, 10]);
         // One step: the target at once.
         let mut shown = Vec::new();

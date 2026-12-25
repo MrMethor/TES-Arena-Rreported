@@ -25,9 +25,16 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   as `play-live.cmd` plays the original, `arena play --ips N` for another PC. Where the original worked or waited within a
   pass the port says it: `tick.inputs.worked()` past a load or a closed screen (`devices_again`, `level_entered`),
   `worked_for` a level's stairs and a cinematic's beginning and end, `waited_for(70)` a song faded out (`stop_song`).
-  Left, by `--played`: the length of a pass by what its view draws (fights come out otherwise: `weaponclass`, `questitem`,
-  `kaelgate`), the black screens of the sheet and a level gained, pictures of the world map's opening never shown
-  (`questimperial`), and `rrc compare questimperial`'s tick 5, which the wider check of held pictures now names.
+- **2026-12-25, the same at full speed** (the person's second rule, Rrecreate D276): what the original only waited lasts as
+  long on any PC, its passes in the world keep their rate, what its PC was slow at takes no time (`arena play --loads` gives
+  it back). `rrc compare SESSION --played --fast` judges it, and is the check for a change to anything a person sees or
+  waits for. A pass takes as long as what it drew took (`src/work.rs`, `Presentation::work`, D275) and reads the devices at
+  its end (D277). Of 19 sessions, one of each kind of screen, 17 play whole; `boat`'s open ground is 13% too long a pass
+  (its floor counted dearer than it was), and `kaelgate` is ten minutes of walking, which the keys alone lead elsewhere.
+  Found in the port by it: a fade (`transitions::fade`) begins with the screen as it was for three refreshes, as `+05E50`
+  writes its first step after its wait; the cinematic of the Imperial palace, played live, ends its pass in the place's own
+  leaving (`level_left`), its black screen kept as it begins (`live_in_order`). `After::Taunt` (a taunt's, `new_game.rs`)
+  still has the pass's rest unported when played live.
 - **2026-12-25** (a new cloud VM): the first census here left two sessions unrecorded ("partial-PID: Directory not
   empty"): its threads built the sessions' start folder at once under one name (Rrecreate D270, fixed). The census
   after it recorded every session differently from the committed traces and stopped the main quest at
