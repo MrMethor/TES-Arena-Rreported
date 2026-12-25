@@ -1105,4 +1105,28 @@ mod tests {
         rrc_runtime::fix("building_open_by_kind");
         assert!(!opens(&mode));
     }
+
+    /// `cell_text_kind_from_cell` both ways, where the original reaches it: a camera cell x of 128 or more, whose
+    /// `player_cell` (+0C960, x doubled in its low byte) is another cell's, here the camera's (128, 20) with a text
+    /// and `player_cell` 1400h. Kept, the key 1400h is taken for the kind and the text last placed shows for 40
+    /// passes; fixed, nothing shows.
+    #[test]
+    fn a_cell_without_its_text_both_ways() {
+        let shown = || {
+            let mut level = crate::Level {
+                inf: b"START.INF\0".to_vec(),
+                texts: vec![0x1480, 0x0001],
+                text_count: 1,
+                ..Default::default()
+            };
+            let mut message = crate::Message::default();
+            super::cell_text(&mut level, &mut message, 0x1400);
+            assert_eq!(level.text_entry, super::LEVEL_TEXTS + 4, "SI past the table's one entry");
+            message
+        };
+        let kept = shown();
+        assert_eq!((kept.timer, kept.cell), (40, 0x1400));
+        rrc_runtime::fix("cell_text_kind_from_cell");
+        assert_eq!(shown().timer, 0);
+    }
 }

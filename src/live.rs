@@ -379,7 +379,9 @@ impl Keyboard {
     }
 
     /// A character into the ring (+07253): at the write pointer (from the ring's start again past its end); a
-    /// pointer that would meet the read one sets the overflow flag and stays.
+    /// pointer that would meet the read one sets the overflow flag and stays. The pointer is compared before it is
+    /// wrapped (+07263), so with the read pointer at the ring's start the ring wraps over unread keys (quirk
+    /// `key_ring_full_unwrapped`; fixed, it is wrapped first).
     fn push(&mut self, character: u8) {
         let mut at = self.word(WRITE);
         if at == RING_END {
@@ -387,7 +389,9 @@ impl Keyboard {
         }
         self.queue[usize::from(at - QUEUE_DS)] = character;
         let next = at + 1;
-        if next == self.word(READ) {
+        let wrapped = next == RING_END && !rrc_runtime::keeps("key_ring_full_unwrapped");
+        let met = if wrapped { RING } else { next };
+        if met == self.word(READ) {
             self.set(OVERFLOW, 0xFFFF);
         } else {
             self.set(WRITE, next);
@@ -792,5 +796,52 @@ mod tests {
         k.interrupt_as(0xF0, false);
         k.interrupt_as(0x12, false);
         assert_eq!((k.keys[0x70], k.keys[0x12]), (0, 0xFF));
+    }
+
+    /// `key_overflow_marks_last` both ways: from the ring's middle, E pressed and let go until the ring is full (its
+    /// 100 bytes, the write pointer one behind the read one), then F pressed: kept, the overflow left set, F's press
+    /// marks E (the last code kept) down and F not; fixed, F is down.
+    #[test]
+    fn a_press_past_a_full_queue_both_ways() {
+        if program().bytes(PLAIN + 0x12, 1)[0] != b'e' {
+            return; // Without the person's copy of the game there are no tables to test with.
+        }
+        let pressed = || {
+            let mut k = Keyboard::new();
+            k.set(WRITE, RING + 50);
+            k.set(READ, RING + 50);
+            while k.word(OVERFLOW) == 0 {
+                k.interrupt(0x12);
+                k.interrupt(0x92);
+            }
+            assert_eq!(k.word(COUNT), 99, "the ring full but one");
+            k.interrupt(0x21);
+            (k.keys[0x12], k.keys[0x21])
+        };
+        assert_eq!(pressed(), (0xFF, 0));
+        rrc_runtime::fix("key_overflow_marks_last");
+        assert_eq!(pressed(), (0, 0xFF));
+    }
+
+    /// `key_ring_full_unwrapped` both ways: from the ring emptied (both pointers at its start), E pressed 100 times
+    /// and F once: kept, no overflow, the count 101 and F over the first E; fixed, the 100th E sets the overflow, the
+    /// count 99 and the first E kept.
+    #[test]
+    fn a_full_ring_from_its_start_both_ways() {
+        if program().bytes(PLAIN + 0x21, 1)[0] != b'f' {
+            return; // Without the person's copy of the game there are no tables to test with.
+        }
+        let typed = || {
+            let mut k = Keyboard::new();
+            for _ in 0..100 {
+                k.interrupt(0x12);
+                k.interrupt(0x92);
+            }
+            k.interrupt(0x21);
+            (k.word(OVERFLOW), k.word(COUNT), k.queue[usize::from(RING - QUEUE_DS)])
+        };
+        assert_eq!(typed(), (0, 101, b'f'));
+        rrc_runtime::fix("key_ring_full_unwrapped");
+        assert_eq!(typed(), (0xFFFF, 99, b'e'));
     }
 }

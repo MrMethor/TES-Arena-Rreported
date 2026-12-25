@@ -157,10 +157,11 @@ provenance = "agent"
 [[quirk]]
 name = "cell_text_kind_from_cell"
 at = "ACD.EXE+00634"
-what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows"
+what = "with no entry at the player's cell, AX is left the cell, which is taken for the kind, so a stale text (DS:7C60) shows; the view (+0D39B) calls +00628 only for a camera cell with an entry, and player_cell (+0C960) is that cell but from a cell x of 128 on (x doubled in its low byte), so only a level that wide reaches it, and none can be: the map's segment (+0E89E, 8000h bytes) holds 128 cells a row"
 fix = "nothing shows"
+shown = "test clicks::tests::a_cell_without_its_text_both_ways: kept, a camera cell (128, 20) with a text and player_cell 1400h show the text last placed for 40 passes; fixed, nothing"
 provenance = "agent"
-evidence = "the asm: +006BE, +00634; not ported, noted"
+evidence = "the asm: +0C941 to +0C960, +0D39B, +006BE, +00634"
 
 [[quirk]]
 name = "checks_read_record_0"
@@ -750,8 +751,18 @@ name = "key_overflow_marks_last"
 at = "ACD.EXE+071E9"
 what = "while the key queue has overflowed, a press marks the last code kept instead of its own"
 fix = "its own code"
+shown = "test live::tests::a_press_past_a_full_queue_both_ways: past a full ring, F's press marks E down kept, F fixed"
 provenance = "agent"
 evidence = "the asm: +071E9; live play only"
+
+[[quirk]]
+name = "key_ring_full_unwrapped"
+at = "ACD.EXE+07263"
+what = "the key ring's full test (+07263) compares the pointer past the write with the read pointer before wrapping it at the ring's end (+07257, at the next press), so with the read pointer at the ring's start (AC4Ch, where +07112's emptying leaves it) it never holds: the 101st key unread overwrites the first and the count (DS:ACB0) goes past 100"
+fix = "the pointer past the write wrapped first, so the ring's 100th key sets the overflow flag"
+provenance = "agent"
+evidence = "the asm: +07253 to +07273"
+shown = "test live::tests::a_full_ring_from_its_start_both_ways: from the emptied ring, 100 E's and an F: kept, no overflow, count 101, F over the first E; fixed, the overflow at the 100th, count 99"
 
 [[quirk]]
 name = "leech_toward_base"

@@ -1933,7 +1933,13 @@ impl Arena {
             // +0A8EF: DS:CD52's task runs while its segment is set; the places set +00628 alone.
             match self.town.cell_text_task {
                 task if task >> 16 == 0 => {}
-                places::CELL_TEXT_TASK => clicks::cell_text(&mut self.level, &mut self.message, self.player.cell),
+                // `player_cell` as +0C960 made it for the walls' walk: x's cell doubled in its low byte alone (map_cell's
+                // offset replaces it after), so from a cell x of 128 on it isn't the camera's cell (quirk
+                // `cell_text_kind_from_cell`).
+                places::CELL_TEXT_TASK => {
+                    let player_cell = (view.1 >> 7 << 8) | (view.0 >> 7 << 1 & 0xFF);
+                    clicks::cell_text(&mut self.level, &mut self.message, player_cell)
+                }
                 _ => unported("a cell's text task other than +00628 (DS:CD52, ACD.EXE+0D3C6)"),
             }
         }

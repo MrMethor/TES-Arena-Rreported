@@ -20345,3 +20345,23 @@
 {"t":1798173559,"cmd":"compare","args":["guildagain","--transplant","1"],"ok":true,"session":"guildagain","end":"match"}
 {"t":1798173562,"cmd":"compare","args":["guildagain","--transplant","1","--fix","guild_stock_terms_left"],"ok":false}
 {"t":1798173613,"cmd":"suspects","args":["guildagain"],"ok":true}
+{"t":1798173794,"cmd":"trace","args":["dungeon","--item","level_texts","--lines","8"],"ok":true}
+{"t":1798173802,"cmd":"trace","args":["cell","--item","level_texts","--lines","6"],"ok":true}
+{"t":1798173831,"cmd":"trace","args":["cell","--item","player_position","--lines","400"],"ok":true}
+{"t":1798173841,"cmd":"trace","args":["cell","--item","player_position","--lines","400"],"ok":true}
+{"t":1798173842,"cmd":"trace","args":["cell","--item","player_angle","--lines","400"],"ok":true}
+{"t":1798173908,"cmd":"show","args":["ACD.EXE+0D39B","--asm"],"ok":true}
+{"t":1798173912,"cmd":"show","args":["ACD.EXE+00628"],"ok":true}
+{"t":1798173912,"cmd":"show","args":["ACD.EXE+0C923","--asm"],"ok":true}
+{"t":1798173924,"cmd":"show","args":["ACD.EXE+00628","--asm"],"ok":true}
+{"t":1798173924,"cmd":"show","args":["ACD.EXE+006BE","--asm"],"ok":true}
+{"t":1798173927,"cmd":"show","args":["ACD.EXE+29C06","--asm"],"ok":true}
+{"t":1798174070,"cmd":"quirk","args":["--unshown"],"ok":true}
+{"t":1798174111,"cmd":"show","args":["ACD.EXE+07253","--asm"],"ok":true}
+{"t":1798174143,"cmd":"quirk","args":["key_ring_full_unwrapped","--at","ACD.EXE+07263","--what","the key ring's full test (+07263) compares the pointer past the write with the read pointer before wrapping it at the ring's end (+07257, at the next press), so with the read pointer at the ring's start (AC4Ch, where +07112's emptying leaves it) it never holds: the 101st key unread overwrites the first and the count (DS:ACB0) goes past 100","--fix","the pointer past the write wrapped first, so the ring's 100th key sets the overflow flag","--evidence","the asm: +07253 to +07273"],"ok":true}
+{"t":1798174222,"cmd":"trace","args":["questimperial","--item","weather","--lines","20"],"ok":true}
+{"t":1798174230,"cmd":"trace","args":["questimperial","--item","place_weather","--lines","20"],"ok":true}
+{"t":1798174230,"cmd":"trace","args":["questimperial","--item","town_flat_kinds","--lines","20"],"ok":true}
+{"t":1798174355,"cmd":"show","args":["ACD.EXE+00B9C","--asm"],"ok":true}
+{"t":1798174359,"cmd":"show","args":["ACD.EXE+2A2FB","--asm"],"ok":true,"sourced":3}
+{"t":1798177011,"cmd":"work","args":["--run","--at","HEAD"],"ok":true,"session":"","end":"census at 0a5e871 started 1798173696"}

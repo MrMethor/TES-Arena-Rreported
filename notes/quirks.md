@@ -45,7 +45,11 @@ what it changes isn't mapped. Each wants a scenario.
 - `cell_text_kind_from_cell` (reproduced 2026-11-12): with no entry for the cell, `+00628` shows the text `+006BE` last placed
   (`level_text_place`, DS:7C60, mapped) for the cell's key from 4 on, and for 5 takes the word past `level_texts`; SI is
   `cell_text_entry` (DS:3D44, mapped). Two cases stay notes: a level with no texts (SI the view's) and cell 3 (BX the
-  view's). No session reaches it: it wants a cell marked for a text whose entry isn't there (a one-time text taken).
+  view's). No session reaches it, nor can one (2026-12-25): the view (`+0D39B`) calls `+00628` only for a camera
+  cell (DS:CCA4, DS:CCA6) with an entry, and `player_cell` there is +0C960's, the same cell but from a cell x of 128
+  on (x doubled in its low byte); no level can be that wide, the map's segment (+0E89E, 8000h bytes) holding
+  128 cells a row. Shown by a port test
+  (`a_cell_without_its_text_both_ways`); the port passes the text's task +0C960's form.
 - `single_spell_stale_row`: the kept path is a note. The row is DS:1044's first byte (`text_buffer_first`, ignored), which
   about ten routines write their texts to: `interface_redraw`'s name (+1650C, a strcpy), the status's time (+01508),
   the creation's choice box (+13EF9) and name prompt (+17574), the story (+1431E), rest's question (+16140) and status
@@ -65,7 +69,10 @@ what it changes isn't mapped. Each wants a scenario.
   2E10h in what follows the records, then in the draw buffer (514C:0000). update_actors runs before the view is
   drawn, so a byte of the view's rows changes nothing; the interface's rows (data from E083h) and the records' other
   bytes are notes. No session showed a field it changed.
-- `key_overflow_marks_last`: the live keyboard's, in `live.rs`; comparisons don't run it.
+- `key_overflow_marks_last`: the live keyboard's, in `live.rs`; comparisons don't run it. Shown by a port test
+  (`a_press_past_a_full_queue_both_ways`), from the ring's middle: from its start the overflow never comes, the full
+  test comparing the pointer before it wraps (`key_ring_full_unwrapped`, found 2026-12-25 writing that test, shown by
+  `a_full_ring_from_its_start_both_ways`).
 - `resist_last_spell_level`, `spell_drain_no_clamp`: no session has Spell Shield, Mirror or a spell point transfer that
   overflows; read from the code only.
 
