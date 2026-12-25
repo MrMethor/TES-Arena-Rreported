@@ -872,6 +872,8 @@ impl Arena {
     fn treasure_magic(&mut self, kind: u8, pile: &mut [u8; PILE]) -> bool {
         pile[5..7].copy_from_slice(&0xFFFFu16.to_le_bytes());
         let (level, _) = self.treasure_level(kind);
+        // +246AD: DS:13CC the level (`+1D196` writes it again).
+        self.scratch_level = level;
         let mut item = if self.random.seed & 1 != 0 {
             if level < 3 {
                 return false;
@@ -896,6 +898,8 @@ impl Arena {
     /// for the kinds DS:4D6E marks) of its most.
     fn treasure_worn(&mut self, kind: u8, pile: &mut [u8; PILE]) -> bool {
         let _ = self.treasure_level(kind);
+        // +24757, +24768: DS:13CC 16, and the makers' with no piece or kind asked.
+        self.scratch_level = 0x10;
         let mut item = if self.random.word() & 1 == 0 {
             crate::wake::armour(&mut self.random, 0x10)
         } else {
@@ -927,7 +931,10 @@ impl Arena {
         } else {
             None
         };
-        let mut item = if self.random.word() & 1 != 0 {
+        let weapon = self.random.word() & 1 != 0;
+        // +24803, +24811: DS:13CC 16; a magic weapon with a kind asked 20 (+20272).
+        self.scratch_level = if weapon && asked.is_some() { 0x14 } else { 0x10 };
+        let mut item = if weapon {
             magic_weapon(&mut self.random, 0x10, asked)
         } else {
             magic_armour(&mut self.random, 0x10, asked)

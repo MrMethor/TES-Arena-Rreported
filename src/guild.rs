@@ -127,10 +127,6 @@ pub struct Guild {
     /// The haggle under way (`crate::haggle`).
     #[serde(default)]
     pub haggle: Option<crate::haggle::Haggle>,
-    /// The stock was read back with the level and the margins left as their last writer left them (quirk
-    /// guild_stock_terms_left), which the port doesn't keep.
-    #[serde(default)]
-    pub terms_left: bool,
     /// The spells' list (DS:7088: their numbers, by price), the one chosen (DS:7108) and on the holiday its own cost
     /// (DS:717D), which its record holds again as the page closes.
     #[serde(default)]
@@ -301,7 +297,6 @@ impl Arena {
         let mut guild = self.guild.take().unwrap_or_default();
         guild.holiday = holiday;
         guild.file = file;
-        guild.terms_left = false;
         // +1C6AE: the seed DS:0A4C's dword (the location's id, visibility and latitude) + 1000, 0 as 1; the game's
         // kept (+1C6C3).
         let l = &self.location;
@@ -316,15 +311,16 @@ impl Arena {
                     .map(|r| r.try_into().expect("an 11-byte record"))
                     .collect();
                 // +1C6AC: the level and the margins not drawn (quirk guild_stock_terms_left: DS:13CC as its last
-                // writer left it, which the port doesn't keep: noted where it's used; DS:13CA and DS:13CB, the haggle's
-                // margins, as the last set-up or haggle left them); fixed, drawn from the seed as a stock made anew
-                // draws them.
+                // writer left it, `scratch_level`; DS:13CA and DS:13CB, the haggle's margins, as the last set-up or
+                // haggle left them); fixed, drawn from the seed as a stock made anew draws them.
                 if rrc_runtime::keeps("guild_stock_terms_left") {
-                    guild.terms_left = true;
+                    guild.level = self.scratch_level;
+                    guild.margins = self.haggle_margins;
                 } else {
                     let kept = self.random.seed;
                     self.random.seed = seed;
                     guild.level = crate::store::stock_level(&mut self.random, self.location.kind);
+                    self.scratch_level = guild.level;
                     guild.margins = crate::store::stock_margins(&mut self.random, GUILD, guild.level);
                     self.haggle_margins = guild.margins;
                     self.random.seed = kept;
@@ -334,6 +330,8 @@ impl Arena {
                 let kept = self.random.seed;
                 self.random.seed = seed;
                 guild.level = crate::store::stock_level(&mut self.random, self.location.kind);
+                // +16434: DS:13CC the level (each magic item `+1D196` writes it again, the same).
+                self.scratch_level = guild.level;
                 guild.margins = crate::store::stock_margins(&mut self.random, GUILD, guild.level);
                 self.haggle_margins = guild.margins;
                 // +1C7CF: DS:102E's font and DS:1034's tiles made current (+1C7DC); DS:13C8 FFh; from a level of 3 the
@@ -638,7 +636,6 @@ impl Arena {
     /// 0Bh). None: no list, the bar back and the menu (`+1CC5A`). True while it runs.
     fn guild_spells_listed(&mut self, tick: &Tick) -> bool {
         self.gold_shown();
-        self.guild_terms_used("the spells' bound by the level (DS:13CC)");
         let level = self.guild.as_ref().map_or(0, |g| g.level);
         let most = u16::from(level).wrapping_mul(0xFA);
         let count = usize::from(self.player.record.spells).min(self.spells.known.len());
@@ -1281,17 +1278,6 @@ impl Arena {
         }
     }
 
-    /// Where a stock read back left the level and the margins as their last writer left them (quirk
-    /// guild_stock_terms_left), its use is noted: the port doesn't keep DS:13CC's writers (the items' makers' too).
-    fn guild_terms_used(&self, what: &str) {
-        if self.guild.as_ref().is_some_and(|g| g.terms_left) {
-            unported(&format!(
-                "{what} of a guild's stock read back within a day: as their last writer left them (quirk \
-                 guild_stock_terms_left)"
-            ));
-        }
-    }
-
     /// The haggle's names: the keeper's and the magic item's, the spell's (DS:1376: DS:581A, the page's copy's) or
     /// the potion's.
     fn guild_haggle_names(&self) -> (Vec<u8>, Vec<u8>) {
@@ -1433,7 +1419,6 @@ impl Arena {
         // +1C581: the answer in DS:13C8 (FFh none).
         self.resting.room = choice.map_or(0xFF, |c| c as u8);
         let Some(magic) = choice else { return self.guild_menu_again(tick) };
-        self.guild_terms_used("Steal's chance by the level (DS:13CC)");
         let level = self.guild.as_ref().map_or(0, |g| g.level);
         let chance = crate::clicks::skill_chance(&self.player.record, level, &mut self.drawn);
         if self.random.percent() <= chance as u16 {

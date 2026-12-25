@@ -158,6 +158,8 @@ impl Arena {
     /// not successful..." (DS:8480) in the status line for 0Fh passes.
     pub(crate) fn citizen_robbed(&mut self, tick: &Tick) {
         let level = 4u8.wrapping_sub(self.location.kind);
+        // +200BD: DS:13CC the level.
+        self.scratch_level = level;
         let chance = crate::clicks::skill_chance(&self.player.record, level, &mut self.drawn);
         if self.random.percent() <= chance as u16 {
             let key = if self.random.word() >= 0x4E20 {
@@ -254,6 +256,7 @@ impl Arena {
             actors: &mut self.actors,
             actor_cells: &mut self.actor_cells,
             missile_hit: &mut self.missile_hit,
+            scratch_level: &mut self.scratch_level,
             creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
             player: &mut self.player,
             counts: &mut self.counts,

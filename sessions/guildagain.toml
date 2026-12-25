@@ -1,0 +1,16 @@
+description = "The village's mages' guild's keeper clicked again the same day after a potion's haggle: the stock read back with the level and the margins as their last writers left them (quirk guild_stock_terms_left), a magic item's haggle by them"
+inputs = "guildagain.inputs"
+seconds = 702.0
+
+[from]
+session = "potionhaggle"
+tick = 64
+cycle = 5502102324
+
+[trace]
+hash = "b53826b2a9a7c2330a0515362e037a50416ac7a6f57f0a604053fc175f198900"
+run = "e1dbb4b0c4b1ba3e880c3dd8371f9ef333de25537779c75bef5a0fc7ec174e7c"
+ticks = 25
+clockwork = "0.1.0"
+memory = "5078907e377687ce52d8b6b4f9f51e8fc194f1f94b9871234bb595efca772983"
+identity = "5e992874dd1466832984c41f4bdf0b255c182fece39897b57fee039cd27d0e24"

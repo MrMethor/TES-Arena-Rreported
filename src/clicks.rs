@@ -406,6 +406,7 @@ impl Walker<'_> {
             status_own: self.status_own,
             pilfered: self.pilfered,
             drawn: self.boxes.drawn,
+            scratch_level: self.scratch_level,
         };
         lock.building(faced, kind)
     }
@@ -471,6 +472,7 @@ impl Walker<'_> {
             status_own: self.status_own,
             pilfered: self.pilfered,
             drawn: self.boxes.drawn,
+            scratch_level: self.scratch_level,
         };
         l.shut(lock);
     }
@@ -487,6 +489,8 @@ pub(crate) struct Lock<'a> {
     pub pilfered: &'a mut Vec<u16>,
     /// The pass's drawing: the chance's tiles made current (`skill_chance`).
     pub drawn: &'a mut Vec<crate::drawn::Drawn>,
+    /// DS:13CC (`Arena::scratch_level`): the lock's level (`+04089`, `+23775`, `+29A0C`).
+    pub scratch_level: &'a mut u8,
 }
 
 /// What a building's lock came to: opened (`+040FD`), shut, or a pilferer caught, the crime to begin (`+03EBE`).
@@ -533,6 +537,8 @@ impl Lock<'_> {
             return Building::Open;
         }
         let roll = self.lock_level(cell);
+        // +04089: DS:13CC the roll.
+        *self.scratch_level = roll;
         if self.player.flags & 1 != 0 {
             return self.pilfer(cell, roll);
         }
@@ -595,6 +601,8 @@ impl Lock<'_> {
         self.random.seed = u32::from(cell);
         let level = self.random.below(0x0E) as u8 + 1;
         self.random.seed = seed;
+        // +29A0C: DS:13CC the level.
+        *self.scratch_level = level;
         if self.opened_by_mode(|_| level) {
             return true;
         }
@@ -642,6 +650,8 @@ impl Lock<'_> {
     /// `+23775`: a locked door's text (unless a failure's showing): by what `+16D39` makes of the lock (with its roll), one
     /// of 13 (3276:5074), or at lock 14h and over another (3276:528B); its segment 3276h's.
     fn shut(&mut self, lock: u8) {
+        // +23775: DS:13CC the lock, before the failure's test.
+        *self.scratch_level = lock;
         if self.status.timer != 0 && self.status.text == crate::spell_effects::TEXT_FAILED {
             return;
         }
@@ -696,6 +706,7 @@ impl Walker<'_> {
             // (`+29706`); else the player's chance against the key (`+16D39`): opened, `+29719`'s text and the lock
             // gone (AH 1, no key's message); not, the failure and the cell among those pilfered (`+28D9E`).
             let key = lock[2];
+            *self.scratch_level = key;
             if self.player.flags & 1 == 0 {
                 return Err(key);
             }
@@ -1078,6 +1089,7 @@ mod tests {
                 status_own: &mut own,
                 pilfered: &mut pilfered,
                 drawn: &mut Vec::new(),
+                scratch_level: &mut 0,
             };
             let cell = (0u16..).find(|&c| lock.lock_level(c) == 10).unwrap();
             lock.pilfered[0] = cell;

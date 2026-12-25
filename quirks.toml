@@ -572,8 +572,9 @@ provenance = "agent"
 [[quirk]]
 name = "guild_stock_terms_left"
 at = "ACD.EXE+1C6AC"
-what = "the guild's set-up (+1C679) reads its stock back when made less than a day before (+1C6E4) and then skips the level and the margins (+163E7, +16438): DS:13CC, scratch dozens of routines write, and DS:13CA, DS:13CB, which each haggle writes (+19999), hold what their last writer left: the spells offered (+1C1BE), Steal's chance (+16D39) and the magic items' haggle (+1CCCB) go by them"
+what = "the guild's set-up (+1C679) reads its stock back when made less than a day before (+1C6E4) and then skips the level and the margins (+163E7, +16438): DS:13CC, scratch dozens of routines write, and DS:13CA, DS:13CB, which each haggle writes (+19999), hold what their last writer left: the spells offered (+1C1BE), Steal's chance (+16D39) and the magic items' haggle (+1CCCB) go by them (session guildagain: the keeper clicked again after a potion's haggle, the margins its 44h)"
 fix = "the level and the margins drawn from the stock's seed (DS:0A4C + 1000) as a stock made anew draws them, its items read back"
+shown = "guildagain tick 19: haggle_margins[1]"
 provenance = "agent"
 
 [[quirk]]

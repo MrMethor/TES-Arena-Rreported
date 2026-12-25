@@ -315,6 +315,8 @@ pub struct Walker<'a> {
     pub formatted: &'a mut crate::Formatted,
     /// DS:12BC (`Arena::loot_kind`): a door's key message is boxed while it isn't 0.
     pub loot_kind: &'a mut u8,
+    /// DS:13CC (`Arena::scratch_level`): a lock's level, the key a door takes (`+28D43`).
+    pub scratch_level: &'a mut u8,
     /// The faced cell the right button named (`+28E75`), for `Arena::faced_named` after the walk.
     pub named: &'a mut Option<u16>,
     /// DS:CD4E's task, and the exit wall walked into in the pass.

@@ -1046,6 +1046,12 @@
       "type": "u8"
     },
     {
+      "field": "scratch_level",
+      "offset": 249292,
+      "size": 1,
+      "type": "u8"
+    },
+    {
       "field": "movement.buttons",
       "offset": 289273,
       "size": 1,

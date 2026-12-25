@@ -246,6 +246,14 @@ struct Arena {
     /// (`+24E09`) is boxed while it isn't 0, else put on the status line.
     #[serde(default)]
     loot_kind: u8,
+    /// DS:13CC (`scratch_level`), a byte many routines share: a service's stock level (`+163E7`: the store's, the
+    /// tavern keeper's, the guild's), an item maker's level (`+201C9`, `+201F2`, `+20262`, `+2028E`: 20 with a piece
+    /// or kind asked, `+20272`, `+20304`; `+1D188`'s magic item), a treasure's (`+2469C`: its level; `+2474C`,
+    /// `+247F8`: 16), a creature's loot (`+2509F`: its level + 1; `+250F0`: 16), a lock's level (`+04089`, the door's
+    /// text `+23775`, a chest's `+29A0C`), the key a door takes (`+28D43`) and a citizen robbed (`+200BD`). The
+    /// guild's stock read back within a day goes by what its last writer left (quirk guild_stock_terms_left).
+    #[serde(default)]
+    scratch_level: u8,
     /// A citizen's talk while it runs (`talk.rs`).
     #[serde(default)]
     talk: Option<talk::Talk>,
@@ -1863,6 +1871,7 @@ impl Arena {
                 actors: &mut self.actors,
                 actor_cells: &mut self.actor_cells,
                 missile_hit: &mut self.missile_hit,
+                scratch_level: &mut self.scratch_level,
                 creatures: self.creatures.as_deref_mut().unwrap_or(&mut []),
                 player: &mut self.player,
                 counts: &mut self.counts,
@@ -2518,6 +2527,7 @@ impl Arena {
             status_own: &mut self.status_own,
             formatted: &mut self.formatted,
             loot_kind: &mut self.loot_kind,
+            scratch_level: &mut self.scratch_level,
             named: &mut self.named,
             leave_task: self.town.leave_task,
             exit,

@@ -552,6 +552,8 @@ impl Arena {
             1
         };
         let bytes = new_weapon(kind);
+        // +201F6, +2021B: DS:13CC 0, then 20 for the kind asked.
+        self.scratch_level = 0x14;
         for (i, &b) in bytes.iter().enumerate() {
             self.saved.set_engine_byte(FIRST_SLOT + i, b);
         }

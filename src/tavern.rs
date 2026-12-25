@@ -448,6 +448,7 @@ impl Arena {
     /// True when it waits.
     fn tavern_set_up(&mut self, tick: &Tick) -> bool {
         let level = crate::store::stock_level(&mut self.random, self.location.kind);
+        self.scratch_level = level;
         let margins = crate::store::stock_margins(&mut self.random, TAVERN, level);
         self.room_file_read();
         if let Some(t) = &mut self.tavern {

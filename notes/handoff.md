@@ -756,8 +756,8 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   the potions' haggle: `guildspell`, `guildspellhol` (the holiday, a spell known), `guildspellfull` (a full book)
   match whole (146 in the scope); five quirks registered (90): `guild_spell_page_leaks` (shown by a port test: the
   port has no heap), `guild_spell_holiday_price_base`, `guild_spell_bought_again`, `guild_spells_past_book`, and
-  `guild_stock_terms_left` (a stock read back within a day keeps the last writer's DS:13CC and margins: noted where
-  they are used).
+  `guild_stock_terms_left` (a stock read back within a day keeps the last writer's DS:13CC and margins; since
+  2026-12-25 DS:13CC is the mapped `scratch_level`, each of its 21 writers ported, and `guildagain` shows the switch).
 - Then the Spellmaker (`guild_spellmaker` +1C14D, `src/spellmaker.rs`; notes/systems.md, "The mages' guild"): its
   screen, the name, the effects (their lists, the panels with their figures, links and switches, the 17 cost kinds),
   Edit Effects, the target, the element, New and Buy (the own record, the book, SPELLS written): `spellmaker`,

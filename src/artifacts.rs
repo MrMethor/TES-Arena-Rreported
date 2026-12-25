@@ -612,6 +612,7 @@ impl Arena {
             status_own: &mut self.status_own,
             pilfered: &mut self.pilfered,
             drawn: &mut self.drawn,
+            scratch_level: &mut self.scratch_level,
         };
         if lock.chest(cell) {
             let open = self.level.flat_kinds.get(8).copied().unwrap_or(0);
@@ -711,6 +712,10 @@ impl Arena {
         let text = self.quest_text(tick, 0x1F5);
         self.boxed_message_over_view(tick, text, (crate::sheet_page::FONT, crate::interface::MARBLE, 0x60));
         let (item, index) = artifact_item(&mut self.random, artifact);
+        if index <= 0x0C {
+            // DS:13CC 20: the makers' with a piece or kind asked (+20304, +2021B), or `+1D196`'s level 14h.
+            self.scratch_level = 0x14;
+        }
         // DS:13C8 (`rest_room`, shared) the kind's index, as `+1EB31` leaves it (`+1D188` set it meanwhile).
         self.resting.room = index;
         if let Some(slot) = self.player.record.items.iter().take(0x28).position(|i| i.flags & 0x40 == 0) {

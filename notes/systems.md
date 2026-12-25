@@ -1879,8 +1879,9 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   whole, the quirks `guild_spell_holiday_price_base`, `guild_spell_bought_again` and `guild_spells_past_book` each
   shown): the bar back, then (from +1CB2D, where Choose Another comes back)
   the bar kept with the gold, the list (`guild_spell_list` +1C1BE): of the general spells 0 to 2Eh (the number's low
-  byte compared), those with a name whose cost doubled is at most the level (DS:13CC, read only where the stock is
-  drawn) x 250, the player's own too (quirk `guild_spell_bought_again`); ordered by that price (`guild_spell_sort`
+  byte compared), those with a name whose cost doubled is at most the level (DS:13CC, `scratch_level`: 21 places write
+  it, the services' set-ups, the item makers, loot, locks, a key, a citizen robbed; a stock read back within a day
+  leaves it and the margins as their last writers left them, quirk `guild_stock_terms_left`, shown by `guildagain`) x 250, the player's own too (quirk `guild_spell_bought_again`); ordered by that price (`guild_spell_sort`
   +1C347, an exchange sort, not stable); each row DS:706E's with the price (on the holiday `+163AB` with 2) and the
   name, in `+17074`'s kind 0Bh as the potions'. None: no list and the menu. A row: the bar back, DS:7108 the spell;
   on the holiday its record's cost made the holiday's while the page shows (DS:717D the own, put back as it closes);

@@ -49,6 +49,8 @@ pub struct Waking<'a> {
     pub party: [u8; 9],
     /// `missile_hit` (DS:7A44), which a free cell's actor test (`+28CE7`) writes.
     pub missile_hit: &'a mut u16,
+    /// DS:13CC (`Arena::scratch_level`): the loot's level, the items' makers'.
+    pub scratch_level: &'a mut u8,
     pub creature_table: &'a [u8],
     /// The light tables' colours a blended creature's placing filled (`+25DCE`: DS:0F74, 0F75), for the view.
     pub blend: &'a mut Option<(u8, u8)>,
@@ -481,6 +483,8 @@ impl Waking<'_> {
             .map(|&chance| self.random.range(1, 0x65) <= u16::from(chance))
             .collect();
         let level = self.creatures[record].level.wrapping_add(1);
+        // +250A9: DS:13CC the level + 1 (`loot_item`'s magic item, `+1D196`, and `magic_item`'s makers write it again).
+        *self.scratch_level = level;
         if came[0] {
             // ACD.EXE+2503C: gold, if a roll is at least the first chance: a roll of 1 to 10 times the level + 1
             // (the record's +407h).
@@ -567,6 +571,8 @@ impl Waking<'_> {
     /// items are all of level 16), its flags | 2 (DS:13E8), until one the record's class can use (`class_may_use`), put
     /// in its first free slot (`+25264`); none after 20.
     fn magic_item_carried(&mut self, record: usize) {
+        // +25109: DS:13CC 16 (the makers write it again, with no kind asked).
+        *self.scratch_level = 0x10;
         let class = self.creatures[record].class;
         for _ in 0..20 {
             let item = if self.random.range(0, 2) != 0 {

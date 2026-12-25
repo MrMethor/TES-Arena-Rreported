@@ -248,6 +248,11 @@ elif cmd == "resume":
         session = tomllib.load(open(os.path.join(REPO, "sessions", name + ".toml"), "rb"))
         chain.insert(0, session)
         name = session.get("from", {}).get("session")
+    edited = [s["inputs"].rsplit(".", 1)[0] for s in chain if s.get("edit")]
+    if edited:
+        # A scenario's edits are written by rrc at a tick's sync point, as their types read; inputs alone can't.
+        sys.exit(f"resume: {', '.join(edited)} edit the run (a scenario): its inputs alone don't rebuild it; load "
+                 "a snapshot of its recording")
     lines = []
     for session in chain:
         for l in open(os.path.join(REPO, "sessions", session["inputs"])):

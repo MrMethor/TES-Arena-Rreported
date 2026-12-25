@@ -230,6 +230,10 @@ field = "loot_kind"
 at = "loot_kind"
 
 [[map]]
+field = "scratch_level"
+at = "scratch_level"
+
+[[map]]
 field = "movement.buttons"
 at = "move_buttons"
 

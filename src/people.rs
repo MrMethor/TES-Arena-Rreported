@@ -517,6 +517,8 @@ impl Waking<'_> {
             }
             at -= 1;
         };
+        // DS:13CC 20: each maker's, a piece or kind asked (+20304, +2021B, +20272).
+        *self.scratch_level = 0x14;
         if byte(DS + 0x229E + u32::from(weapon)) == 2 {
             return;
         }
@@ -588,6 +590,8 @@ impl Waking<'_> {
         let piece = byte(GUARD_SHIELDS + u32::from(kind));
         let _ = self.random.range(0, 3);
         items.push(crate::wake::armour_piece(0, piece));
+        // DS:13CC 20: each maker's, a piece or kind asked (+20304, +2021B).
+        *self.scratch_level = 0x14;
         for (slot, mut item) in c.items.iter_mut().zip(items) {
             item[0x0E] |= 0x80;
             *slot = Item::from_record(&item);

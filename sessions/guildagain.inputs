@@ -1,0 +1,12 @@
+# From potionhaggle's end (tick 64: the guild's menu closed after a potion's haggle at the margins 44h): the keeper
+# clicked again the same day, so the guild's set-up reads its stock back (+1C6E4) and leaves the level (DS:13CC) and
+# the margins (DS:13CA, DS:13CB) as their last writers left them (quirk guild_stock_terms_left: the potion's haggle's
+# 44h); B, M, Enter on the first magic item: its haggle by those margins.
+690000:{mouse 320 90 0}
+691000:{click 320 90}
+694000:{keydown b}
+694300:{keyup b}
+696000:{keydown m}
+696300:{keyup m}
+698000:{keydown enter}
+698300:{keyup enter}

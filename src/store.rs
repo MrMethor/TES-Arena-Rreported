@@ -547,6 +547,7 @@ impl Arena {
         });
         self.random.seed = if seed == 0 { 1 } else { seed };
         let level = stock_level(&mut self.random, self.location.kind);
+        self.scratch_level = level;
         let margins = stock_margins(&mut self.random, EQUIPMENT, level);
         let (weapons, armour) = match fresh {
             Some(f) => stock_read(f),
