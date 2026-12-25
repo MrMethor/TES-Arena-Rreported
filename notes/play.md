@@ -59,7 +59,9 @@ session's last tick with the lines after it (`kaelkey`, `kaelgate`, `kaeltemple`
 Redguard Battlemage from power-on through the start dungeon to a temple in Thorstad Place) found a difference of
 the port's in its first minutes (a caster's first spells missing from the record's copy) and one in the automap
 opened by its button (the bar's pointer drawn again after it). Its four sessions are proved the play's own run:
-`play.py prove kaeltemple` found the trace's last cycle and state hash the live machine's. What it took:
+`play.py prove kaeltemple` found the trace's last cycle and state hash the live machine's. On a new VM the play is
+taken up by `play.py resume kaeltemple` (power-on on the root's recorded folder, the chain's 1318 lines, run to the
+session's end: 3 min 50 s), and `prove` then finds it the session's run (2026-12-25). What it took:
 
 - Read the state, not the pictures: the position and angle, the health (`player_record` + 59h), the creatures
   (`actors`: state C5 with frame 2 held is a corpse; a rat close in front is hidden under the fists), the map

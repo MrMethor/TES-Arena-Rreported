@@ -10,6 +10,8 @@ play.py snap NAME | back NAME     a copy in memory, or back to it (the inputs af
 play.py face ANGLE                turned exactly to ANGLE (keys to within 17, then the mouse in a side zone)
 play.py leg X Y                   along one axis to X, Y with forward held down, ending in taps; exit 2 if stopped
 play.py goto X Y                  straight at X, Y by holds (drifts: prefer legs)
+play.py resume SESSION            the play rebuilt from a session cut from it (power-on, its chain's inputs, run
+                                  to its end): inputs.log its lines, a snapshot by its name
 play.py prove SESSION             a session cut from the play (recorded, --seconds the machine's ms / 1000) is
                                   the play's run: its trace ends at the machine's cycle with its state hash
 The lines that worked, with their times from power-on, are kept in inputs.log in order: a session's input
@@ -63,6 +65,11 @@ def shot(s):
     d = ask({"op": "read", "ranges": [{"at": "+47462", "len": 6}, {"at": "+47DDA", "len": 2}]})[0]["data"]
     x, y, ang = int(d[0][2:4] + d[0][0:2], 16), int(d[0][10:12] + d[0][8:10], 16), int(d[1][2:4] + d[1][0:2], 16)
     print(f"ms {s['ms']}  shot {n}  at {x},{y} (cell {x // 128},{y // 128})  angle {ang}")
+
+
+def cache_dir():
+    return os.environ.get("RRC_CACHE") or tomllib.load(open(os.path.join(REPO, "rrc.local.toml"), "rb")).get(
+        "cache") or os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "rrecreate")
 
 
 def lines_count():
@@ -233,14 +240,45 @@ elif cmd == "back":
     s["snaps"] = {k: v for k, v in s["snaps"].items() if v[0] <= ms}
     save(s)
     shot(s)
+elif cmd == "resume":
+    # The play rebuilt from a session cut from it: power-on, the inputs of its chain (each file's lines are times
+    # from power-on) given, run to its end; inputs.log is those lines, so the play goes on from there.
+    chain, name = [], sys.argv[2]
+    while name:
+        session = tomllib.load(open(os.path.join(REPO, "sessions", name + ".toml"), "rb"))
+        chain.insert(0, session)
+        name = session.get("from", {}).get("session")
+    lines = []
+    for session in chain:
+        for l in open(os.path.join(REPO, "sessions", session["inputs"])):
+            if l.strip() and not l.startswith("#"):
+                lines.append(l.rstrip("\n"))
+    end = round(chain[-1]["seconds"] * 1000)
+    # The root's folder as it was recorded (Rrecreate D170), built in the cache by its recording, else the game's.
+    import hashlib
+    files = chain[0].get("folder", {})
+    listed = "".join(f"{p}\t{h}\n" for p, h in sorted(files.items()))
+    built = os.path.join(cache_dir(), "folders", hashlib.sha256(listed.encode()).hexdigest())
+    run_argv = argv()
+    if files and os.path.isdir(built):
+        run_argv[0] = built
+    print(f"folder   {'the recorded one' if run_argv[0] == built else 'the game folder'}: {run_argv[0]}")
+    ask({"op": "load", "argv": run_argv}, {"op": "snapshot", "name": "start"})
+    ask({"op": "input", "lines": lines})
+    a = ask({"op": "run", "until_ms": end})
+    s = {"ms": int(a[-1].get("ms", end)), "snaps": {"start": [0, 0]}, "shots": 0}
+    open(LOG, "w").write("".join(l + "\n" for l in lines))
+    ask({"op": "snapshot", "name": sys.argv[2]})
+    s["snaps"][sys.argv[2]] = [s["ms"], len(lines)]
+    save(s)
+    print(f"resumed  {sys.argv[2]}: {len(chain)} sessions, {len(lines)} lines, at {s['ms']} ms")
+    shot(s)
 elif cmd == "prove":
     # A session cut from the play, recorded, ending at the machine's time: its run is the play's when the trace's
     # last line has the machine's cycle and state hash.
     session = tomllib.load(open(os.path.join(REPO, "sessions", sys.argv[2] + ".toml"), "rb"))
     trace = session["trace"]["hash"]
-    cache = os.environ.get("RRC_CACHE") or tomllib.load(open(os.path.join(REPO, "rrc.local.toml"), "rb")).get(
-        "cache") or os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "rrecreate")
-    with open(os.path.join(cache, "objects", trace[:2], trace[2:]), "rb") as f:
+    with open(os.path.join(cache_dir(), "objects", trace[:2], trace[2:]), "rb") as f:
         f.seek(max(0, os.path.getsize(f.name) - 1_000_000))
         end = json.loads(f.read().decode(errors="replace").splitlines()[-1])
     regs, hashed = ask({"op": "regs"}, {"op": "hash"})
