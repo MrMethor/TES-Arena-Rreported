@@ -22741,3 +22741,12 @@
 {"t":1798237990,"cmd":"compare","args":["cell"],"ok":true,"session":"cell","end":"match"}
 {"t":1798237995,"cmd":"frame","args":["questtharnsecond","--tick","4","--screen"],"ok":true}
 {"t":1798238090,"cmd":"standalone","ok":true}
+{"t":1798238765,"cmd":"compare","args":["levelup","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798238772,"cmd":"compare","args":["sheetspells","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798238774,"cmd":"compare","args":["questvision5","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798238776,"cmd":"compare","args":["weapon","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798238777,"cmd":"compare","args":["automap","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798238778,"cmd":"compare","args":["spellhold","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798238778,"cmd":"compare","args":["status","--transplant","1","--played","--fast"],"ok":true}
+{"t":1798238782,"cmd":"compare","args":["levelupagain","--transplant","1","--played","--fast"],"ok":false}
+{"t":1798238817,"cmd":"compare","args":["questcorinth","--transplant","1","--played","--fast"],"ok":false}
