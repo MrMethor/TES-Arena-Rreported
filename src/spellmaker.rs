@@ -482,14 +482,19 @@ impl Arena {
     }
 
     /// Edit Effects (`+17FBF`: DS:59A1, "AMD"; Add's texts' colour codes, DS:59BE and DS:59C1, D6h and D8h while a
-    /// slot is free, else 0: its text cut to a tab). True while it runs.
+    /// slot is free, else 0: the codes take it as a colour, so Add is drawn in colour 0). True while it runs.
     fn edit_effects(&mut self, tick: &Tick) -> bool {
         let Some(sm) = self.guild.as_mut().and_then(|g| g.spellmaker.as_mut()) else { return false };
         let mut b = crate::choice::ChoiceBox::in_program(0x59A1, 0x59B1, 0x59B5, crate::interface::SCREEN_CLIP, SPPARTS);
         b.font = crate::sheet_page::FONT;
         b.colour = sm.colour;
         if !sm.record[0x29..0x2C].contains(&0xFF) {
-            b.options[0] = vec![0x09];
+            // The text at DS:59BD up to its line's end, the two colours 0 (a colour code takes the byte after it, so
+            // the NUL there doesn't end it).
+            let mut add = rrc_runtime::original::program().bytes(DS + 0x59BD, 8).to_vec();
+            add[1] = 0;
+            add[4] = 0;
+            b.options[0] = add;
         }
         sm.choice = Some(b.clone());
         if !self.open_choice(tick, &b) {

@@ -1923,11 +1923,12 @@ The list's names: `using::item_name` (+18CC8; magic items' +27CEC, by hand DS:78
   Transfer the attributes (DS:55CD's 8 or DS:5561's 3; a cancel there is unchecked: `+17074`'s end makes FFFFh the
   last row, its low byte only (+172C9), so the last attribute is taken, Luck, and its panel opens: quirk
   `spellmaker_attribute_cancel`, shown by `spellmkcancel`; one click on a row chooses it). With effects, Edit Effects (DS:59A1, "AMD", in
-  `spparts.rci`'s tiles and the colour the Spellmaker last set: Add's text cut to a tab when full; Modify and Delete
+  `spparts.rci`'s tiles and the colour the Spellmaker last set: Add's colour codes 0 when full, so the text is drawn
+  in colour 0 and measured to the first code's 0, as none (`+066F6` stops at a 0), from its box's middle; Modify and Delete
   by their list or the only one; Delete sets the target back only with one effect: quirk
   `spellmaker_delete_keeps_target`, shown by `spellmkedit`). The panel's set-up (+180DE): the factors (DS:58AF from
   DS:58B7 and DS:54D5's), the least target (DS:54A3's; Destroy's by a table at an index read from the effects' first
-  figures: quirk `spellmaker_least_target_index`), the title, `form%d.img` (or `form%da.img`) and the cost's kind
+  figures: quirk `spellmaker_least_target_index`, shown by `spellmkleast`), the title, `form%d.img` (or `form%da.img`) and the cost's kind
   (DS:57C4's 17 functions, DS:57A2's descriptors in segment 3276: 12h bytes a figure). The panel (`effect_panel`
   +17A45): centred, the buffer kept whole, its figures kept in range, each number right-aligned (`+09370`) over its
   place put back from the panel kept (`+17E53`), the cost doubled (by the class's table); `wait_for_click` with 8

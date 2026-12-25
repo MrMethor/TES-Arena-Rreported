@@ -1202,8 +1202,9 @@ provenance = "agent"
 [[quirk]]
 name = "spellmaker_least_target_index"
 at = "ACD.EXE+1812C"
-what = "an effect whose least target is a table's (DS:54A3: Destroy's, DS:55C7) is read at DS:57E9 plus the slot, a byte of the effects' first figures, not the effect's kind (DS:5812 plus the slot): its least target, so the target and the cost, follow that figure"
+what = "an effect whose least target is a table's (DS:54A3: Destroy's, DS:55C7) is read at DS:57E9 plus the slot, a byte of the effects' first figures, not the effect's kind (DS:5812 plus the slot): its least target, so the target and the cost, follow that figure (session spellmkleast: Destroy added into the freed second slot, the third's first figure 4, reads DS:55C7's 01h, not its kind's FFh)"
 fix = "the table read at the effect's kind"
+shown = "spellmkleast tick 123: the screen"
 provenance = "agent"
 
 [[quirk]]

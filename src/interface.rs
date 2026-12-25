@@ -475,9 +475,11 @@ impl Font {
         self.draw(buffer, text, x.wrapping_sub(self.width(text)), y, colour);
     }
 
-    /// `+066F6`: a text's width (characters below a space or from 80h count nothing).
+    /// `+066F6`: a text's width (characters below a space or from 80h count nothing), to its first 0 (a colour code's
+    /// 0 too: Edit Effects' Add, its colours 0 with no slot free, is measured as none and drawn from its box's middle).
     pub fn width(&self, text: &[u8]) -> u16 {
         text.iter()
+            .take_while(|&&c| c != 0)
             .map(|&c| match c {
                 b' ' => u16::from(self.byte(1)) + 1,
                 0x21..=0x7F => u16::from(self.byte(usize::from(c - 0x20))),

@@ -1,0 +1,68 @@
+# From guildin's end (tick 81), as spellmkfx to the guild's menu; S, the Spellmaker (a second S held at once); the
+# effects: Damage (row 4), Health; Done. Edit Effects' A: Cause (row 0), its first kind; Done. A: Continuous Damage
+# (row 1: a click selects a row, one on the selected chooses it), Health; its first figure's upper arrow four times
+# (3 a click: 13), the lower three (4); Done. D: Cause Disease (row 1) deleted. A: Destroy (row 3), Wall; Done: the
+# least target of the freed second slot read at DS:57E9 + 1, the third's first figure's low byte, 4: DS:55C7's 01h,
+# not its kind's FFh (quirk spellmaker_least_target_index), so the cost counts no step past it: 880.
+658000:{mouse 320 90 0}
+659000:{click 320 90}
+662000:{keydown s}
+662300:{keydown s}
+662600:{keyup s}
+664500:{mouse 64 75 0}
+665000:{click 64 75}
+667000:{mouse 300 77 0}
+667500:{click 300 77}
+668500:{click 300 77}
+669500:{mouse 300 37 0}
+670000:{click 300 37}
+671000:{click 300 37}
+672000:{click 300 37}
+674000:{mouse 460 143 0}
+674500:{click 460 143}
+676001:{mouse 64 75 0}
+676501:{click 64 75}
+678002:a
+679802:{mouse 300 37 0}
+680102:{click 300 37}
+681502:{click 300 37}
+683002:{mouse 488 158 0}
+683502:{click 488 158}
+685002:{mouse 64 75 0}
+685502:{click 64 75}
+687002:a
+688802:{mouse 300 46 0}
+689102:{click 300 46}
+690302:{mouse 300 37 0}
+690602:{click 300 37}
+691802:{click 300 46}
+693302:{click 300 46}
+694802:{mouse 300 37 0}
+695102:{click 300 37}
+696302:{mouse 282 59 0}
+696602:{click 282 59}
+697202:{click 282 59}
+697802:{click 282 59}
+698402:{click 282 59}
+699302:{mouse 282 66 0}
+699602:{click 282 66}
+700202:{click 282 66}
+700802:{click 282 66}
+701802:{mouse 460 152 0}
+702102:{click 460 152}
+704002:{mouse 64 75 0}
+704502:{click 64 75}
+706003:d
+707803:{mouse 300 46 0}
+708103:{click 300 46}
+709103:{click 300 46}
+710503:{mouse 64 75 0}
+711003:{click 64 75}
+712503:a
+714303:{mouse 300 64 0}
+714603:{click 300 64}
+715603:{click 300 64}
+716803:{mouse 300 37 0}
+717103:{click 300 37}
+718803:{mouse 492 135 0}
+719103:{click 492 135}

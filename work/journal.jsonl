@@ -20245,3 +20245,21 @@
 {"t":1798171039,"cmd":"compare","args":["spellmkcancel","--transplant","1","--fix","spellmaker_attribute_cancel"],"ok":false}
 {"t":1798171089,"cmd":"work","ok":true}
 {"t":1798171355,"cmd":"suspects","args":["spellmkcancel"],"ok":true}
+{"t":1798171452,"cmd":"show","args":["DS:55C7","--bytes","8"],"ok":true}
+{"t":1798171453,"cmd":"show","args":["DS:54A3","--bytes","50"],"ok":true}
+{"t":1798171453,"cmd":"show","args":["DS:5432","--bytes","2"],"ok":true}
+{"t":1798171453,"cmd":"show","args":["DS:5701","--bytes","2"],"ok":true}
+{"t":1798171784,"cmd":"record","args":["spellmkleast"],"ok":true}
+{"t":1798171857,"cmd":"record","args":["spellmkleast"],"ok":true}
+{"t":1798171936,"cmd":"compare","args":["spellmkleast","--transplant","1"],"ok":false,"session":"spellmkleast","end":"tick 101: the screen"}
+{"t":1798171951,"cmd":"show","args":["DS:59A1","--bytes","32"],"ok":true}
+{"t":1798171955,"cmd":"show","args":["DS:59BD","--bytes","32"],"ok":true}
+{"t":1798171955,"cmd":"show","args":["ACD.EXE+17FBF","--asm"],"ok":true}
+{"t":1798172064,"cmd":"compare","args":["spellmkleast","--transplant","1"],"ok":false,"session":"spellmkleast","end":"tick 101: the screen"}
+{"t":1798172085,"cmd":"show","args":["ACD.EXE+098A0","--asm"],"ok":true}
+{"t":1798172092,"cmd":"show","args":["ACD.EXE+066F6","--asm"],"ok":true}
+{"t":1798172134,"cmd":"compare","args":["spellmkleast","--transplant","1"],"ok":false,"session":"spellmkleast","end":"tick 101: the screen","stuck":true,"sourced":3}
+{"t":1798172206,"cmd":"compare","args":["spellmkleast","--transplant","1"],"ok":true,"session":"spellmkleast","end":"match"}
+{"t":1798172237,"cmd":"compare","args":["spellmkleast","--transplant","1","--fix","spellmaker_least_target_index"],"ok":false}
+{"t":1798172331,"cmd":"suspects","args":["spellmkleast"],"ok":true}
+{"t":1798172403,"cmd":"suspects","args":["spellmkleast","--lines","30"],"ok":true}

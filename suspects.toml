@@ -1511,6 +1511,10 @@ session = "spellmkfx"
 run = "5294bfac4ee41bcfb91615e3a6b31a1e6eb2e6358dd63d68134e0ca332ff7d2f"
 
 [[ran]]
+session = "spellmkleast"
+run = "6af8219556a7d08b88dd20811dd13b13af4464eef5cb64177d5675af86a04a38"
+
+[[ran]]
 session = "spellmklight"
 run = "79385abfb3dc5e12d553ff23f28390c431597a9ce7c37b5eaf5d56e18df1ff4e"
 
@@ -4454,6 +4458,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9359,6 +9364,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9630,6 +9636,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -9964,6 +9971,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10298,6 +10306,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10632,6 +10641,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -10966,6 +10976,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11300,6 +11311,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11634,6 +11646,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -11964,6 +11977,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12199,6 +12213,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12457,6 +12472,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -12715,6 +12731,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -13024,6 +13041,7 @@ sessions = [
     "stealmagic",
     "t-53",
     "t-8",
+    "spellmkleast",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -14830,6 +14848,7 @@ sessions = [
     "wildwhereinn",
     "wildinnroom",
     "kaeltavern",
+    "spellmkleast",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -14927,6 +14946,7 @@ sessions = [
     "spellmklight",
     "status",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: its bytes 1 and 2 are the 500-byte buffer at DS:1044 that text_buffer_first names by its first byte (+14051 clears 7Dh dwords of it): inside the buffer, read or written as its text"
 provenance = "agent"
@@ -15239,6 +15259,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: text_buffer_first names the first byte of a 500-byte text buffer (+14051 clears 7Dh dwords of it); this uses the buffer past its first byte"
 provenance = "agent"
@@ -15841,6 +15862,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -16281,6 +16303,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: DS:929E is a scratch buffer shared by the palette, INF lines, generated drawing code, a table of faces and file reads; collision_grid is its first 256 bytes as +0FB3A uses them, and this is another use of the buffer, not a read past the grid"
 provenance = "agent"
@@ -18532,6 +18555,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: clear_pass_tables clears the renderer's per-column lists, which follow flat_pictures in DS (D4B8h on): another table, not a write past flat_pictures"
 provenance = "agent"
@@ -18847,6 +18871,7 @@ sessions = [
     "wildinnroom",
     "kaeltavern",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: the view's lights are a list of 6-byte entries whose first is the camera's own (DS:C3DE: x, y, then light_radius at DS:C3E2); near_lights names it from the second entry, so the loop's reads of the first entry's words fall just before it"
 provenance = "agent"
@@ -20241,6 +20266,7 @@ sessions = [
     "tooheavy",
     "wildinnroom",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: +1653F (a service's banner) keeps its name's width in font_c.dat at DS:12BC as a word (+1655D) and reads it back at +1664C for the name's y (past 118h, DS:102C's font at y 4): its own word, whose low byte is loot_kind, shared; DS:12BD its high byte, which the room's days are set over before any read"
 provenance = "agent"
@@ -20345,6 +20371,7 @@ sessions = [
     "tooheavy",
     "wildinnroom",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: +1653F (a service's banner) keeps its name's width in font_c.dat at DS:12BC as a word (+1655D) and reads it back at +1664C for the name's y (past 118h, DS:102C's font at y 4): its own word, whose low byte is loot_kind, shared; DS:12BD its high byte, which the room's days are set over before any read"
 provenance = "agent"
@@ -20519,7 +20546,10 @@ provenance = "agent"
 at = "ACD.EXE+1800F"
 kind = "past"
 what = "text_buffer_first (ACD.EXE+3CA44, 1 byte): offsets 1 2"
-sessions = ["spellmkedit"]
+sessions = [
+    "spellmkedit",
+    "spellmkleast",
+]
 verdict = "not a bug: +17FF0 builds the effects' names one after another at DS:1044 (the 500-byte buffer text_buffer_first names by its first byte), each scanned to its end: inside the buffer"
 provenance = "agent"
 
@@ -20543,6 +20573,7 @@ sessions = [
     "spellmkedit",
     "spellmklight",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: the page's effect lines at DS:1044 (+186C7's sprintf into the 500-byte buffer text_buffer_first names by its first byte), each scanned to its end by +18631's drawing loop: inside the buffer"
 provenance = "agent"
@@ -20567,6 +20598,7 @@ sessions = [
     "spellmkedit",
     "spellmklight",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: +186C7 cuts its text at DS:1044 (the 500-byte buffer text_buffer_first names by its first byte) at each line's end: inside the buffer, within the text's length"
 provenance = "agent"
@@ -20804,6 +20836,7 @@ sessions = [
     "spellmkname",
     "spellmklight",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: the 500-byte buffer at DS:1044 (text_buffer_first names its first byte) holds the guild stock's keys while it is drawn (+1C7A8 clears 200 bytes of it): inside the buffer"
 provenance = "agent"
@@ -20845,6 +20878,7 @@ sessions = [
     "spellmkname",
     "spellmklight",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: the 500-byte buffer at DS:1044 (text_buffer_first names its first byte) holds the guild stock's keys while it is drawn (+1C7A8 clears 200 bytes of it): inside the buffer"
 provenance = "agent"
@@ -20886,6 +20920,7 @@ sessions = [
     "spellmkname",
     "spellmklight",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: the 500-byte buffer at DS:1044 (text_buffer_first names its first byte) holds the guild stock's keys while it is drawn (+1C7A8 clears 200 bytes of it): inside the buffer"
 provenance = "agent"
@@ -21219,6 +21254,7 @@ sessions = [
     "worthlesskey",
     "wildinnroom",
     "spellmkcancel",
+    "spellmkleast",
 ]
 verdict = "not a bug: +22DBB copies DS:D7DE's 1Ch-byte record whole to picked (DS:3D96); view_flat_look names only its +0Eh: the record's other bytes"
 provenance = "agent"
