@@ -24,14 +24,14 @@ pub fn fade(frame: &mut Frame, target: &[u8], steps: i16, shown: &mut Vec<Shown>
         let mut level: Vec<i16> = frame.palette.iter().map(|&c| (u16::from(c) << 8) as i16).collect();
         let step: Vec<i16> =
             level.iter().zip(target).map(|(&l, &t)| ((u16::from(t) << 8) as i16).wrapping_sub(l) / steps).collect();
-        shown.push(Shown { frame: frame.clone(), refreshes: DAC_REFRESHES });
+        shown.push(Shown::held(frame.clone(), DAC_REFRESHES));
         for _ in 1..steps {
             for ((l, s), c) in level.iter_mut().zip(&step).zip(frame.palette.iter_mut()) {
                 *l = l.wrapping_add(*s).max(0);
                 // The DAC keeps a value's low 6 bits.
                 *c = ((*l as u16) >> 8) as u8 & 0x3F;
             }
-            shown.push(Shown { frame: frame.clone(), refreshes: DAC_REFRESHES });
+            shown.push(Shown::held(frame.clone(), DAC_REFRESHES));
         }
     }
     for (c, t) in frame.palette.iter_mut().zip(target) {
@@ -62,7 +62,7 @@ pub fn dissolve_in(frame: &mut Frame, buffer: &[u8], seed: &mut u16, shown: &mut
             *p = b;
         }
         if left & 0x3FF == 0 {
-            shown.push(Shown { frame: frame.clone(), refreshes: 1 });
+            shown.push(Shown::held(frame.clone(), 1));
         }
     }
 }

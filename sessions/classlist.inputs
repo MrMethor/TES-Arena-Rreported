@@ -1,0 +1,26 @@
+# The class's list (creation) scrolled as a player does (the person's report, 2026-12-25): its arrows clicked and held,
+# the keys held, its bar clicked and dragged; then a class taken. Down arrow (68, 117), up (68, 22), clicks give x twice.
+25000:{enter} {enter} {enter}
+62000:s
+76000:{esc}
+80000:{esc}
+84000:{esc}
+88000:{esc}
+95000:{click 136 117}
+97000:{click 136 117}
+99000:{hold down 2000}
+102000:{hold up 2000}
+105000:{mouse 136 117 1}
+107000:{mouse 136 117 0}
+109000:{mouse 136 22 1}
+111000:{mouse 136 22 0}
+113000:{click 136 80}
+115000:{click 136 80}
+117000:{mouse 136 45 1}
+117500:{mouse 136 60 1}
+118000:{mouse 136 80 1}
+118500:{mouse 136 100 1}
+119000:{mouse 136 100 0}
+121000:{down}
+122000:{down}
+124000:{enter}

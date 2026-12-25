@@ -68,6 +68,10 @@ pub enum Drawn {
     /// `+16EF6`: the palette faded to black in 8 steps (DS:929E's 300h bytes 0, `+05E3E`), the buffer and the screen
     /// cleared (`+16F19`).
     Darkened,
+    /// A journey of so many days shown (`+2779C`, `+148B9`): `tamriel.mnu` (DS:6C35) into the buffer, its palette faded in
+    /// over the black screen in 12 steps (`+056C8` with 24h), and for each day the next of `horse.dfa`'s first 11
+    /// pictures (DS:4096, `+14A31`) over it, the buffer copied.
+    Journey(u16),
     /// `+17498`: the provinces' map scrolled in under a scroll's top (`scroll`, a DFA), from DS:902E's page with the map
     /// and what is over it drawn in (`map`, `over`): `creation::map_scrolled`.
     MapScroll {
@@ -90,6 +94,15 @@ pub enum Drawn {
     Cleared,
     /// The buffer copied to the screen (`+09466`).
     Copied,
+    /// So many of the buffer's rows copied to the screen from `top` (`+094EE`), as a loop that waits for nothing does each
+    /// time round (a question's scroll held): a picture, there for as long as its round's `instructions` take.
+    CopiedRows {
+        top: u16,
+        rows: u16,
+        instructions: u64,
+    },
+    /// The pointer drawn into the buffer at the mouse, what is under it kept (`+05454`), the buffer not copied.
+    PointerInto(u16, u16),
     /// The pointer taken off (`+0541E`): what was under it put back into the buffer, wherever it was drawn.
     PointerOff,
     /// The mouse zones' pointer on the screen itself at the mouse on the bar (`+286AF`'s `+077EC`, DS:A900 A000h), the
@@ -347,6 +360,7 @@ impl Drawn {
             self,
             Drawn::Darkened
                 | Drawn::MapScroll { .. }
+                | Drawn::Journey(_)
                 | Drawn::FadedOut(_)
                 | Drawn::FadedIn(..)
                 | Drawn::Dissolve

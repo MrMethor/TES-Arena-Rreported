@@ -442,8 +442,8 @@ impl Arena {
     }
 
     /// `+17308` with input_flags & 800h (`+267E3`): the buttons let go (update_mouse until then, +17325), the key
-    /// queue emptied (`+0710E`), the box drawn and copied; no wait. pointer_drawn's bit 0 cleared after (the
-    /// presentation's).
+    /// queue emptied (`+0710E`), the box drawn, dissolved in (`+16937`) and copied; no wait. pointer_drawn's bit 0
+    /// cleared after (the presentation's).
     fn message_box(&mut self, tick: &Tick, text: u32) {
         self.update_mouse(tick);
         if self.movement.buttons != 0 {
@@ -452,6 +452,8 @@ impl Arena {
         editor::empty_key_queue(tick);
         let clip = self.clip_now();
         self.drawn.push(Drawn::Message(text, MESSAGE_COLOUR, clip));
+        self.dissolve();
+        self.drawn.push(Drawn::Copied);
     }
 
     /// The slot's files (`+260B9` on), each as the original writes it into the game's folder (the saves folder,

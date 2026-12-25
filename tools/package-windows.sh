@@ -149,8 +149,9 @@ printf '%s\n' \
   "game's folder." \
   "" \
   "It plays at full speed: what the game meant to last (fades, texts, the story) lasts as long as in the original," \
-  "and what only the old PC was slow at (loading, unpacking) takes no time. With --loads the loading takes its time" \
-  "too, as on a PC of --ips instructions a second (16000000, unless given)." \
+  "the world moves at the game's own rate (18 passes a second, which it kept on a fast PC), and what only the old PC was" \
+  "slow at (loading, unpacking) takes no time. The map that unrolls, a scroll held and the ride of a journey move as on a" \
+  "PC of --ips instructions a second (16000000, unless given); with --loads the loading takes its time too." \
   "" \
   "Options: arena.exe play [--game DIR] [--no-sound | --sound-buffer FRAMES] [--fix QUIRK]... [--controls FILE]" \
   "[--loads] [--ips N];" \

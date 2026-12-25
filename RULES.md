@@ -18,3 +18,7 @@
   change is run end to end on a small case and checked to give what it is for (the same state, the same
   result, the expected output) before work is built on it; don't go from one step to the next on an untested
   assumption. Read a command's help before its first use.
+- A census is run only after the person has been given a release build (the person, 2026-12-25): each time one is due,
+  first build both packages at the commit it is to count (`tools/package-windows.sh`), check them and send them to the
+  person, saying what was checked and that the census is still to run; then start it (`rrc work --run --at HEAD`). No
+  census without a release before it. What the census finds goes into the next release.

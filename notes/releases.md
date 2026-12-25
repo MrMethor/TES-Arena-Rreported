@@ -34,7 +34,7 @@ published by one workflow (`.github/workflows/windows-release.yml`). Rrecreate's
 What goes wrong stays on its console until Enter (a panic too). Options: `arena.exe play [--game DIR] [--no-sound |
 --sound-buffer FRAMES] [--fix NAME]... [--controls FILE] [--loads] [--ips N]` (`NAME`: a switch in `quirks.toml`;
 `--loads`: the loads take their time too, as on a PC of `N` instructions a second; without it the port plays at full
-speed, Rrecreate D276), `arena.exe play --actions`.
+speed, by the game's own waits alone, Rrecreate D276, D279), `arena.exe play --actions`.
 
 ### The live comparison
 
@@ -55,8 +55,11 @@ repository's `sessions\`, commits and pushes them; the cloud session follows the
 - **The book is current:** after a change to the mapping or the knowledge, `rrc standalone` writes `standalone.json`
   again; `rrc check` (and so the commit hook) refuses it behind. A stale book starts the port with the wrong initial
   data without saying so.
-- **The census holds:** `rrc work --run` at the commit, every session matching in every mapped field. Never commit
-  or edit the port while a census runs: it stops ("the port's code changed while it ran").
+- **What changed was compared and played:** the sessions the changes reach (`rrc unrun --at`), whole, and
+  `--played --fast`; `cellfast` played (Rrecreate D279); the program itself in a window, each control of the screens that
+  changed clicked and held (the playbook's "Pitfalls of a port as it is played").
+- **The release comes before the census, each time** (the person, 2026-12-25; `RULES.md`): build it, check it, give it,
+  saying the census is still to run; then `rrc work --run --at HEAD`. What that finds goes into the next.
 - **Rrecreate's `main` is pushed:** the live package's rrc and Clockwork, and the runtime both are built on, come from
   Rrecreate beside the port (the workflow clones its `main`).
 - **Nothing of the game:** no game file and nothing extracted from it (Rrecreate D33, D82): no `.rrc\`, no start

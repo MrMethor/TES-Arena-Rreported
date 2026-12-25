@@ -2,16 +2,10 @@
 # sessions' recordings (rrc pace; Rrecreate D274). ips: the PC the port plays as, in instructions a second; recorded:
 # the recordings'. by: the port's fields that name a place, by which its loads are measured (was, is). What the
 # original only waited of each time (waited, waits, ...; D276) lasts as long on any PC; the rest is its PC's work.
+# own_us: how long (us) one of a loop's takes on a much faster PC, where the original waits in the loop itself (D279).
 ips = 16000000
 recorded = 8000000
 by = ["location.kind", "level.location_kind"]
-
-[[pass]]
-from = "automap_wait"
-to = "automap_wait"
-passes = 18
-acting = 1598430
-acting_waited = 0
 
 [[pass]]
 from = "automap_wait"
@@ -54,13 +48,6 @@ plain = [[9281926, 457130, 3907785]]
 waits = [[4135107, 405274, 3617426]]
 loaded = [3907789]
 loaded_waits = [3637135]
-
-[[pass]]
-from = "button_wait"
-to = "button_wait"
-passes = 549
-acting = 2253651
-acting_waited = 2176077
 
 [[pass]]
 from = "button_wait"
@@ -210,13 +197,6 @@ loaded_waits = [0]
 
 [[pass]]
 from = "choice_wait"
-to = "choice_wait"
-passes = 251
-acting = 81015
-acting_waited = 0
-
-[[pass]]
-from = "choice_wait"
 to = "click"
 passes = 2
 instructions = 7426874
@@ -321,13 +301,6 @@ plain = [[3147082, 914129, 4215685]]
 waits = [[2755013, 815045, 3605308]]
 loaded = [4217725]
 loaded_waits = [3609247]
-
-[[pass]]
-from = "click"
-to = "click"
-passes = 150
-acting = 552200
-acting_waited = 323610
 
 [[pass]]
 from = "click"
@@ -473,13 +446,6 @@ instructions = 487555
 waited = 0
 
 [[pass]]
-from = "key"
-to = "key"
-passes = 362
-acting = 81199
-acting_waited = 0
-
-[[pass]]
 from = "list_wait"
 to = "choice_wait"
 passes = 11
@@ -499,13 +465,6 @@ to = "key"
 passes = 8
 instructions = 2066017
 waited = 171695
-
-[[pass]]
-from = "list_wait"
-to = "list_wait"
-passes = 173
-acting = 1942797
-acting_waited = 211625
 
 [[pass]]
 from = "list_wait"
@@ -551,13 +510,6 @@ waited = 0
 
 [[pass]]
 from = "logbook_wait"
-to = "logbook_wait"
-passes = 20
-acting = 1984754
-acting_waited = 0
-
-[[pass]]
-from = "logbook_wait"
 to = "play"
 passes = 5
 instructions = 5001437
@@ -589,13 +541,6 @@ to = "choice_wait"
 passes = 3
 instructions = 22751361
 waited = 0
-
-[[pass]]
-from = "page_wait"
-to = "page_wait"
-passes = 31
-acting = 2492342
-acting_waited = 0
 
 [[pass]]
 from = "page_wait"
@@ -782,25 +727,27 @@ to = "play"
 passes = 14980
 instructions = 1643116
 waited = 0
+own_us = 54925
 plain = [[4805454, 8571206, 2280310], [13316727, 571413, 21599424, 114289, 4754979], [14730769, 685695, 71769511, 12456802, 49484387, 914261, 61027069, 212096, 0], [13689776, 685698, 370161507, 799971, 56112780, 799979, 18513789, 14971027, 73722100, 675905, 49484387, 685696, 187880675, 8799764, 65026830, 4488158, 0]]
 waits = [[4192065, 8013142, 0], [11331851, 11988, 15285156, 114289, 3633035], [12577396, 87854, 41846746, 11106681, 34645471, 311467, 9892730, 0, 0], [11096055, 287498, 302715172, 23967, 36035557, 31952, 7591750, 13474462, 31959126, 23966, 31836165, 71886, 112906140, 235592, 8679503, 4137980, 0]]
 loaded = [2498230, 53712845, 0, 0]
 loaded_waits = [15496, 4987253, 0, 0]
 
 [pass.drawn]
-"cap_pixel" = 5.6
-"cell" = 61.6
-"column" = 129.4
-"floor_light" = 14.0
-"floor_pixel" = 18.6
-"listed" = 1997.6
-"pass" = 158011.6
-"plain_pixel" = 8.6
-"side" = 330.7
-"sprite_pixel" = 4.1
-"unpacked" = 2.7
-"wall_light" = 10.2
-"wall_pixel" = 9.9
+"cap_pixel" = 15.9
+"cell" = 40.9
+"column" = 31.2
+"floor_light" = 15.5
+"floor_pixel" = 16.2
+"listed" = 5172.5
+"pass" = 180875.8
+"plain_pixel" = 7.2
+"side" = 457.6
+"sprite" = 4990.9
+"sprite_pixel" = 3.9
+"unpacked" = 2.4
+"wall_light" = 23.2
+"wall_pixel" = 11.1
 
 [[pass.place]]
 was = [0, 0]
@@ -1139,8 +1086,6 @@ loaded_waits = [0]
 from = "region_wait"
 to = "region_wait"
 passes = 371
-acting = 12370900
-acting_waited = 0
 plain = [[5114712, 11779481, 2706], [4995143, 7314089, 5814858, 75811, 0]]
 waits = [[2817334, 756023, 0], [2778933, 4076567, 2787088, 0, 0]]
 loaded = [2923, 0]
@@ -1239,13 +1184,6 @@ instructions = 2160846
 waited = 0
 
 [[pass]]
-from = "row_wait"
-to = "row_wait"
-passes = 97
-acting = 2997243
-acting_waited = 0
-
-[[pass]]
 from = "save_release"
 to = "click"
 passes = 5
@@ -1291,13 +1229,6 @@ to = "key"
 passes = 1
 instructions = 42475
 waited = 0
-
-[[pass]]
-from = "sheet_spell_wait"
-to = "sheet_spell_wait"
-passes = 22
-acting = 443979
-acting_waited = 259532
 
 [[pass]]
 from = "slot_release"

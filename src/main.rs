@@ -920,6 +920,12 @@ pub struct Effect {
     pub timer: u8,
 }
 
+/// Whether the pass counts for the texts shown so many passes to be read: each, but where a live play goes through them
+/// faster than the PC it plays as (Rrecreate D279).
+fn texts_count(tick: &Tick) -> bool {
+    tick.inputs.given(live::TEXTS_STAY) != Some(&[1])
+}
+
 /// The status line's text and its timer.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Status {
@@ -2888,7 +2894,7 @@ impl Arena {
         // The cell's message (ACD.EXE+00550, after the weapon): shown while its timer runs, which runs down
         // only away from its cell.
         self.message_shown = self.message.timer != 0;
-        if self.message_shown && self.player.cell != self.message.cell {
+        if self.message_shown && self.player.cell != self.message.cell && texts_count(tick) {
             self.message.timer -= 1;
         }
         // +0058D: the message a riddle's question (`riddle_text`): its answer asked after it (`+29852`), the pass
@@ -2913,7 +2919,8 @@ impl Arena {
     fn after_message(&mut self, tick: &Tick, drawn_map: Option<Vec<u16>>, drawn_floor: Option<Vec<u16>>) {
         // The status line's text (ACD.EXE+00511): drawn while its timer runs (the presentation's), counted down.
         self.status_shown = (self.status.timer != 0).then_some(self.status.text);
-        if self.status.timer != 0 {
+        // One shown until cleared (FFFEh, FFFDh) isn't there for so many passes: `input_frame` tells it by its count.
+        if self.status.timer != 0 && (self.status.timer > 0xFF00 || texts_count(tick)) {
             self.status.timer -= 1;
         }
         self.speeds();
@@ -3948,9 +3955,11 @@ impl Arena {
         if self.message.timer == 0 && self.effect.text.first().is_some_and(|&b| b != 0) {
             let end = self.effect.text.iter().position(|&b| b == 0).unwrap_or(self.effect.text.len());
             self.effect_shown = Some(self.effect.text[..end].to_vec());
-            self.effect.timer = self.effect.timer.wrapping_sub(1);
-            if self.effect.timer == 0 {
-                self.effect.text.iter_mut().for_each(|b| *b = 0);
+            if texts_count(tick) {
+                self.effect.timer = self.effect.timer.wrapping_sub(1);
+                if self.effect.timer == 0 {
+                    self.effect.text.iter_mut().for_each(|b| *b = 0);
+                }
             }
         }
         // +04C83: the interface drawn again if a screen closed over it.
@@ -5419,6 +5428,10 @@ impl Screen {
         // Played live, a show's step or a cinematic's frame at its own wait's tick (Rrecreate D176): its last picture
         // is the tick's screen, the ones before it the pass's (a fade's steps); a tick of its wait that showed nothing
         // new keeps the screen.
+        // The cinematic of a death ended, the intro to begin: its last picture stays until the intro's first.
+        if pass == "cinematic" && scene.live_show && scene.story.is_none() {
+            return;
+        }
         let live_show = scene.live_show && scene.story.is_some();
         if live_show || (pass == "cinematic" && scene.cinematic.is_some_and(|c| !c.ended)) {
             if let Some(last) = self.pending.pop() {
@@ -6253,7 +6266,7 @@ impl Screen {
             // As copied while its waits went on: a picture between ticks (Rrecreate D269: status's tick 7, 221
             // refreshes).
             if scene.status_held {
-                self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 });
+                self.pending.push(rrc_runtime::present::Shown::held(frame.clone(), 1));
             }
         }
         // Then the hotkeys' game menu, drawn into the buffer: the pass waits in it for a click, whose polls
@@ -6589,7 +6602,7 @@ impl Screen {
             // The last isn't waited for (`+0668F`): it stays while the pass goes on (`cinematic::LEFT`).
             let refreshes = if c.ended && i + 1 == c.shown.len() { 1 } else { refreshes };
             if !frame.cut || *narrated {
-                self.pending.push(rrc_runtime::present::Shown { frame: picture, refreshes });
+                self.pending.push(rrc_runtime::present::Shown::held(picture, refreshes));
             }
         }
         if c.ended {
@@ -6604,7 +6617,7 @@ impl Screen {
     /// The screen black after a fade, while the pass loads what it draws next: a picture for less than a refresh (Rrecreate
     /// D181), which a played port holds as long as the original's pass worked behind it (D274).
     fn black_shown(&mut self, frame: &rrc_runtime::present::Frame) {
-        self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 0 });
+        self.pending.push(rrc_runtime::present::Shown::held(frame.clone(), 0));
     }
 
     /// What the pass showed before its drawing: the story's steps, the screen as they left it; a cinematic's frames.
@@ -6658,10 +6671,10 @@ impl Screen {
                 // (Rrecreate D181), then the buffer cleared and copied to the screen (+16F19).
                 story::Step::Black => {
                     transitions::fade(&mut picture, &[0; 768], 8, shown);
-                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: 0 });
+                    shown.push(rrc_runtime::present::Shown::held(picture.clone(), 0));
                     self.buffer.fill(0);
                     picture.pixels.fill(0);
-                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: 1 });
+                    shown.push(rrc_runtime::present::Shown::held(picture.clone(), 1));
                 }
                 story::Step::Flc { flc, frame, palette, clip } => {
                     if *frame == 0 || player.is_none() {
@@ -6702,7 +6715,7 @@ impl Screen {
                     } else {
                         (p.flc.speed * 70).div_ceil(1000).max(1)
                     };
-                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes });
+                    shown.push(rrc_runtime::present::Shown::held(picture.clone(), refreshes));
                 }
                 // Decoded and copied into the buffer, not shown (a key ended it): over it in the clip, colour 0 left
                 // out (+05A6A), else the buffer cleared for it (+0942A, +059D8).
@@ -6731,7 +6744,7 @@ impl Screen {
                     if let Some(target) = interface::img_palette(textures::picture(name)) {
                         transitions::fade(&mut picture, target, 12, shown);
                     }
-                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: u32::from(*retraces) });
+                    shown.push(rrc_runtime::present::Shown::held(picture.clone(), u32::from(*retraces)));
                 }
                 // +01393: drawn into the buffer (+0742C, +0582C), dissolved (+16937) and copied (+0946A).
                 story::Step::Picture(name, retraces, dissolved) => {
@@ -6743,7 +6756,7 @@ impl Screen {
                     }
                     let n = picture.pixels.len().min(self.buffer.len());
                     picture.pixels[..n].copy_from_slice(&self.buffer[..n]);
-                    shown.push(rrc_runtime::present::Shown { frame: picture.clone(), refreshes: u32::from(*retraces) });
+                    shown.push(rrc_runtime::present::Shown::held(picture.clone(), u32::from(*retraces)));
                 }
             }
         }
@@ -7055,12 +7068,18 @@ impl Screen {
                 interface::picture(&mut page, &mut unshown, over, 0x14);
                 creation::map_scrolled(&mut self.buffer, frame, &page, textures::picture(scroll), &mut self.pending);
             }
+            Drawn::Journey(days) => {
+                let name = |at: u32| texts::name(rrc_runtime::original::program().bytes(0x3BA00 + at, 13));
+                self.drawn(&Drawn::Picture(name(0x6C35), 0x24), frame);
+                let horse = textures::picture(&name(0x4096));
+                creation::journey_shown(&mut self.buffer, frame, horse, *days, &mut self.pending);
+            }
             Drawn::Copied | Drawn::RestShown => {
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                 // A dissolve's end, its last pixels copied: what stays while the pass goes on (a file read, a wait), as
                 // long as that takes, which may be no refresh (Rrecreate D181, D274).
                 if std::mem::take(&mut self.dissolved) {
-                    self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 0 });
+                    self.pending.push(rrc_runtime::present::Shown::held(frame.clone(), 0));
                 }
             }
             // +0541E restores what was under the pointer into the buffer ([A900h]'s segment, +059B5), wherever it was
@@ -7097,6 +7116,16 @@ impl Screen {
                     .take_off_from(&mut self.buffer, &mut frame.pixels);
                 frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                 self.screen_pointer.draw_on(&mut frame.pixels, *x, *y);
+            }
+            Drawn::PointerInto(x, y) => {
+                self.screen_pointer.put_on(&mut self.buffer, &mut frame.pixels, (*x, *y), true);
+            }
+            Drawn::CopiedRows { top, rows, instructions } => {
+                let (from, to) = (usize::from(*top) * 320, usize::from(top + rows) * 320);
+                if let (Some(screen), Some(buffer)) = (frame.pixels.get_mut(from..to), self.buffer.get(from..to)) {
+                    screen.copy_from_slice(buffer);
+                }
+                self.pending.push(rrc_runtime::present::Shown::step(frame.clone(), *instructions));
             }
             // +077EC: taken off where it was, drawn at the mouse into the buffer (what is under it kept), copied.
             Drawn::PointerKept(x, y) => {
@@ -7308,7 +7337,7 @@ impl Screen {
             // its key was in the queue (kaeltemple's tick 818).
             Drawn::Held => {
                 if self.pending.last().is_none_or(|last| last.frame != *frame) {
-                    self.pending.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 1 });
+                    self.pending.push(rrc_runtime::present::Shown::held(frame.clone(), 1));
                 }
             }
             Drawn::Tiles(_) => {}
@@ -7368,7 +7397,6 @@ impl Screen {
                     *clip,
                     0,
                 );
-                frame.pixels[..n].copy_from_slice(&self.buffer[..n]);
                 // `pointer_drawn`'s bit 0 cleared after it (+17308 with input_flags & 800h): a take-off after leaves the
                 // pointer where it is.
                 self.screen_pointer.forget();

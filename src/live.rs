@@ -33,6 +33,10 @@ const LAST: usize = 0x6E;
 const LEFT_SHIFT: usize = 0x2A;
 const RIGHT_SHIFT: usize = 0x36;
 
+/// The input a live play gives where the world's passes are faster than the PC's its texts are read on (Rrecreate D279):
+/// 1, a pass that doesn't count for them. The original has none, so a comparison counts every pass.
+pub const TEXTS_STAY: &str = "texts_stay";
+
 /// The original's input handling, live.
 #[derive(Clone)]
 pub struct Devices {
@@ -64,6 +68,10 @@ pub struct Devices {
     /// A cinematic's last frame: the timer's count then; the story's last step's.
     cinematic_at: Option<u16>,
     story_at: Option<u16>,
+    /// The world's texts count its passes to be read (40 a cell's message, 10 to 15 a status line's): when (µs) the last
+    /// counted pass was, and whether this one isn't, coming sooner than one of the PC the port plays as (Rrecreate D279).
+    texts_at: u64,
+    texts_stay: Option<bool>,
 }
 
 impl Default for Devices {
@@ -85,6 +93,8 @@ impl Default for Devices {
             services: 0,
             cinematic_at: None,
             story_at: None,
+            texts_at: 0,
+            texts_stay: None,
         }
     }
 }
@@ -121,26 +131,6 @@ impl Live for Arena {
     /// The driver's pointer, its x halved (mode 13h's 640 across): the host's cursor is kept there (Rrecreate D145).
     fn pointer(&self, devices: &Devices) -> Option<(i32, i32)> {
         Some((devices.mouse.x / 2, devices.mouse.y))
-    }
-
-    /// A round of a wait that a button's handler drew in: more than the polls' pointer (Rrecreate D274).
-    fn drew(&self) -> bool {
-        use crate::drawn::Drawn::*;
-        self.drawn.iter().any(|d| {
-            !matches!(
-                d,
-                Poll(..)
-                    | PointerOff
-                    | BarPointer(..)
-                    | PointerPoll(..)
-                    | PointerKept(..)
-                    | PointerForgotten
-                    | AutomapPointer(..)
-                    | AutomapPointerBack
-                    | Held
-                    | Stops
-            )
-        })
     }
 
     /// world_loop's wait (ACD.EXE+0A428): until the timer count has passed `pass_start` (its second wait, a
@@ -187,6 +177,7 @@ impl Live for Arena {
             if count.wrapping_sub(self.clock.pass_start) as i16 <= 0 {
                 return Next::Wait;
             }
+            devices.texts(host);
         } else {
             // A poll when the keys or the mouse changed, a key came into the queue (one pressed and let go since the
             // last), or while a button is held: the original's loop polls on, and a held button's handler acts each time (the
@@ -263,6 +254,7 @@ impl Live for Arena {
             _ => None,
         };
         devices.passed = host.us;
+        devices.texts_stay = None;
         if let Some(count) = count {
             devices.started = Some((host.us, count));
             devices.rebase = None;
@@ -379,6 +371,14 @@ fn bios_clock(host: &Host) -> u32 {
 }
 
 impl Devices {
+    /// Whether the pass that begins counts for the texts: one in each of a pass's time on the PC the port plays as.
+    fn texts(&mut self, host: &Host) {
+        self.texts_stay = host.pass_us.map(|pass| host.us < self.texts_at + pass);
+        if let (Some(false), Some(pass)) = (self.texts_stay, host.pass_us) {
+            self.texts_at = (self.texts_at + pass).max(host.us.saturating_sub(pass));
+        }
+    }
+
     /// What a poll reads now: the timer's count, the keys and their queue, the mouse driver.
     fn found(&mut self, count: u16, host: &Host) -> Inputs {
         let k = &self.keyboard;
@@ -389,14 +389,17 @@ impl Devices {
             registers: [("ax".to_owned(), if host.pcm_playing { 2 } else { 0 })].into(),
             ..rrc_runtime::Call::default()
         };
-        let inputs = rrc_platform::inputs(&[
-            ("timer_count", &count.to_le_bytes()),
+        let (timer, clock) = (count.to_le_bytes(), bios_clock(host).to_le_bytes());
+        let stay = self.texts_stay.map(|stay| [u8::from(stay)]);
+        let mut given: Vec<(&str, &[u8])> = vec![
+            ("timer_count", &timer),
             ("key_down", &k.keys),
             ("key_queue", &k.queue),
             ("mouse", &mouse),
-            ("bios_clock", &bios_clock(host).to_le_bytes()),
-        ])
-        .with_calls("sample_status", vec![status]);
+            ("bios_clock", &clock),
+        ];
+        given.extend(stay.iter().map(|stay| (TEXTS_STAY, &stay[..])));
+        let inputs = rrc_platform::inputs(&given).with_calls("sample_status", vec![status]);
         // The driver's counts and motion are cleared where the program asks for them (05h, 06h, 0Bh), which the pass's
         // writes give back (`wrote`), not at every pass: Rrecreate D194's check found them cleared where the original's
         // weren't.

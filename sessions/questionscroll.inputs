@@ -1,0 +1,23 @@
+# As questions to its first question; then the scroll's ends worked: the upper clicked and held, the lower clicked, the upper held to the text's end
+# and past it, the lower held back to the beginning and past it, the mouse taken off the end while it is held; an answer;
+# the next question's scroll. Clicks give x twice the game's.
+25000:{enter} {enter} {enter}
+62000:{click 320 110}
+76000:{esc}
+80000:{click 320 120}
+84000:{enter}
+89000:{click 320 128}
+90000:{click 320 128}
+91000:{mouse 320 128 1}
+91500:{mouse 320 128 0}
+93000:{click 320 190}
+94000:{mouse 320 128 1}
+99000:{mouse 320 128 0}
+100000:{mouse 320 190 1}
+101000:{mouse 320 60 1}
+105000:{mouse 320 60 0}
+107000:a
+112000:{click 320 128}
+113000:{mouse 320 128 1}
+113700:{mouse 320 128 0}
+115000:b

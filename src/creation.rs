@@ -195,6 +195,70 @@ pub struct Asking {
     pub kinds: [u8; 3],
     /// DS:129E: the answer (`+2292F`: `button_index` less 2).
     pub answer: u16,
+    /// The question's scroll: its lines (DS:40F0's copy), the first on its page (DS:1298), how far down the page the
+    /// scroll begins (DS:129A, a row 140h) and its picture (DS:129C); and played live, the end of it held (true the
+    /// lower's, `+228D1`), a step a poll.
+    #[serde(default)]
+    pub lines: Vec<Vec<u8>>,
+    #[serde(default)]
+    pub first: u16,
+    #[serde(default)]
+    pub top: u16,
+    #[serde(default)]
+    pub picture: u16,
+    #[serde(default)]
+    pub held: Option<bool>,
+}
+
+/// A page's rows are 8 a line; the scroll shows it from up to 7 of them down (DS:129A's most).
+const LAST_ROW: u16 = 7 * 0x140;
+/// What a step of the scroll takes the original (`+228D1`'s loop, which waits for nothing), in instructions: a page's
+/// picture each 40.3 ms in `questionscroll`'s recording, at 8 million a second.
+const SCROLL_STEP: u64 = 322_000;
+
+impl Asking {
+    /// `+226CB`: the scroll's lower end rolled, a row back towards the question's beginning; past the page's first row
+    /// the line before the first (the page's 56 rows moved down 8, that line drawn at its top).
+    fn back(&mut self) {
+        if self.top != 0 {
+            self.top -= 0x140;
+        } else if self.first != 0 {
+            self.top = LAST_ROW;
+            self.first -= 1;
+        } else {
+            return;
+        }
+        self.picture = self.picture.wrapping_sub(1) & 0x0F;
+    }
+
+    /// `+2271D`: the upper end rolled, a row on towards its end, a line on past the page's seventh. DS:1296 the last
+    /// line that comes first (`+2265E`: the lines less 7, 0 below 6): there the scroll still goes the page's rows and a
+    /// line past it, and the step that comes to it doesn't turn the picture. (The original draws a line past the question's last on the
+    /// page's eighth line then, from whatever its block's memory is followed by: never in the 48 rows the scroll shows.
+    /// With 6 lines it would have no end; question.txt has none of fewer than 7.)
+    fn on(&mut self) {
+        let count = self.lines.len() as u16;
+        let most = if count < 6 { 0 } else { count.wrapping_sub(7) };
+        if self.first > most {
+            return;
+        }
+        if self.top != LAST_ROW {
+            self.top += 0x140;
+        } else {
+            self.top = 0;
+            self.first += 1;
+            if self.first == most {
+                return;
+            }
+        }
+        self.picture = (self.picture + 1) & 0x0F;
+    }
+
+    /// What `+22671` draws of it: the page's 8 lines from the first, how far down and the scroll's picture.
+    fn page(&self) -> Drawn {
+        let lines = self.lines.iter().skip(usize::from(self.first)).take(8).cloned().collect();
+        Drawn::QuestionPage { lines, top: self.top, scroll: self.picture }
+    }
 }
 
 /// The creation's song (DS:3ECF).
@@ -589,15 +653,52 @@ impl Arena {
             return;
         };
         self.asking.kinds = question.kinds;
+        self.asking.lines = question.lines;
+        (self.asking.first, self.asking.top, self.asking.picture) = (0, 0, 0);
         self.drawn.push(Drawn::PointerOff);
         self.buttons.flags |= 6;
         self.creation = Creation::Questions;
         self.open_regions(tick, QUESTIONS);
         let picture = crate::texts::name(rrc_runtime::original::program().bytes(QUESTIONS.file(), 13));
-        self.drawn
-            .extend([Drawn::Picture(picture, 0x10), Drawn::QuestionPage { lines: question.lines, top: 0, scroll: 0 }]);
+        self.drawn.extend([Drawn::Picture(picture, 0x10), self.asking.page()]);
         self.dissolve_in(QUESTION_RECT);
         self.drawn.extend([Drawn::Copied, Drawn::Copied]);
+    }
+
+    /// The scroll's ends' handlers, `+228D1` (the lower, `lower`) and `+22900`: until every button is let go, the pointer
+    /// off, a step (`+226CB`, `+2271D`), the page drawn, update_mouse and the screen's rows 6Bh to C7h copied (`+094EE`);
+    /// the lower's draws the pointer (`+05454`) before the copy, the upper's after it. Played live, a step a poll.
+    pub(crate) fn question_scrolls(&mut self, tick: &Tick, lower: bool) {
+        self.asking.held = None;
+        loop {
+            self.drawn.push(Drawn::PointerOff);
+            if lower {
+                self.asking.back();
+            } else {
+                self.asking.on();
+            }
+            self.drawn.push(self.asking.page());
+            let pointer = Drawn::PointerInto(self.mouse.x, self.mouse.y);
+            let copied = Drawn::CopiedRows { top: 0x6B, rows: 0x5D, instructions: SCROLL_STEP };
+            self.mouse.update(&mut self.movement.buttons, tick);
+            if lower {
+                self.drawn.extend([pointer, copied]);
+            } else {
+                self.drawn.extend([copied, Drawn::PointerInto(self.mouse.x, self.mouse.y)]);
+            }
+            if self.movement.buttons == 0 {
+                return;
+            }
+            if tick.inputs.is_live() {
+                self.asking.held = Some(lower);
+                return;
+            }
+            if tick.inputs.read_out("ACD.EXE+09017") {
+                unported("a question's scroll held, which the original let go (ACD.EXE+228D7)");
+                self.mouse.let_go(&mut self.movement.buttons, 0xFF);
+                return;
+            }
+        }
     }
 
     /// `+2283F`: a word (`+06EA4`) % 28h and 1, again while it is among those asked; added to them.
@@ -676,7 +777,7 @@ impl Arena {
     }
 }
 
-/// A question as the screen shows it: its answers' kinds, and its page's lines (`+2260C` draws the first 8).
+/// A question as the screen shows it: its answers' kinds, and its lines (DS:1294 how many; `+2260C` draws the first 8).
 struct Question {
     kinds: [u8; 3],
     lines: Vec<Vec<u8>>,
@@ -727,7 +828,6 @@ fn question_in(text: &mut Vec<u8>, number: u8) -> Option<Question> {
     let mut lines: Vec<Vec<u8>> = copy.split(|&b| b == b'\n').map(<[u8]>::to_vec).collect();
     // The pieces after the last line feed isn't a line.
     lines.pop();
-    lines.truncate(8);
     Some(Question { kinds, lines })
 }
 
@@ -1182,10 +1282,37 @@ pub(crate) fn map_scrolled(
                 *to = from;
             }
         }
-        pictures.push(rrc_runtime::present::Shown { frame: frame.clone(), refreshes: 0 });
+        // Nothing paced the original's (+17498): each step its two copies, 40 to 57 thousand instructions by the display's
+        // refreshes in `cell`'s recording, 46 in the middle (Rrecreate D278).
+        pictures.push(rrc_runtime::present::Shown::step(frame.clone(), 46_000));
     }
     let n = buffer.len().min(page.len());
     buffer[..n].copy_from_slice(&page[..n]);
+}
+
+/// `+14A31`: a journey's days, each the next of the first 11 pictures of the horse (`horse`, a DFA) drawn into the
+/// buffer at its header's place (`+05526`, colour 0 left out) and the buffer copied, before the next day's minutes. Nothing
+/// is waited for: a picture stays while the next day is worked out.
+pub(crate) fn journey_shown(
+    buffer: &mut [u8],
+    frame: &mut rrc_runtime::present::Frame,
+    horse: &[u8],
+    days: u16,
+    pictures: &mut Vec<rrc_runtime::present::Shown>,
+) {
+    /// What a day took the original, in instructions (8.6 refreshes at 8 million a second, `questpalace`'s and
+    /// `questgates`' recordings; Rrecreate D278).
+    const DAY: u64 = 983_000;
+    let word =
+        |at: usize| i16::from_le_bytes([horse.get(at).copied().unwrap_or(0), horse.get(at + 1).copied().unwrap_or(0)]);
+    for day in 0..days {
+        if let Some(pixels) = crate::view::dfa_frame(horse, day % 0x0B) {
+            crate::interface::raw_picture(buffer, &pixels, (word(2), word(4)), (word(6) as u16, word(8) as u16));
+        }
+        let n = buffer.len().min(frame.pixels.len());
+        frame.pixels[..n].copy_from_slice(&buffer[..n]);
+        pictures.push(rrc_runtime::present::Shown::step(frame.clone(), DAY));
+    }
 }
 
 /// The provinces' map and what is drawn over it (DS:3EE6, DS:3EC4).

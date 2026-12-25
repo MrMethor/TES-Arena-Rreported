@@ -25,9 +25,20 @@ toolkit stands. What was learned about the game is in the other notes, one subje
   as `play-live.cmd` plays the original, `arena play --ips N` for another PC. Where the original worked or waited within a
   pass the port says it: `tick.inputs.worked()` past a load or a closed screen (`devices_again`, `level_entered`),
   `worked_for` a level's stairs and a cinematic's beginning and end, `waited_for(70)` a song faded out (`stop_song`).
+- **2026-12-25, what the person found in the release played at full speed**: the world slow, the class list lagging, a
+  question's scroll dead, the music stumbling at clicks. All four were real, with every session matching (the playbook's
+  "Pitfalls of a port as it is played" has each and what catches it). The world's own limit is the timer's next count
+  (+0A428: 18.2 passes a second, 54.9 ms), found by recording `cell` again at 64 million instructions a second:
+  **`cellfast`, played `--fast`, is the check of full speed** (out of the scope: 2619 ticks). The question's scroll is ported
+  (`question_scrolls`), the provinces' map, the scroll and the journey's horse are steps (`Shown::step`, Rrecreate D278),
+  "Kindly waiteth" dissolves in. `fightfast` (out of the scope: the rat's pictures aren't loaded in it, so its screen
+  differs) shows that the original's player dies as soon in a fight on a fast PC as the port's: `weaponclass` and
+  `questitem`, played alone at full speed, end in that death; `kaelgate`'s walk ends elsewhere.
+  Left: `cellfast` compared whole parts at tick 95 in the screen alone (the first cinematic's last picture: the port has its
+  text still, the original none); its fields match to there.
 - **2026-12-25, the same at full speed** (the person's second rule, Rrecreate D276): what the original only waited lasts as
-  long on any PC, its passes in the world keep their rate, what its PC was slow at takes no time (`arena play --loads` gives
-  it back). `rrc compare SESSION --played --fast` judges it, and is the check for a change to anything a person sees or
+  long on any PC, its passes in the world keep their rate (that of its own wait, not of the recording: above), what its PC was slow at
+  takes no time (`arena play --loads` gives it back). `rrc compare SESSION --played --fast` judges it, and is the check for a change to anything a person sees or
   waits for. A pass takes as long as what it drew took (`src/work.rs`, `Presentation::work`, D275) and reads the devices at
   its end (D277). Of 19 sessions, one of each kind of screen, 17 play whole; `boat`'s open ground is 13% too long a pass
   (its floor counted dearer than it was), and `kaelgate` is ten minutes of walking, which the keys alone lead elsewhere.

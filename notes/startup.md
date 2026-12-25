@@ -56,8 +56,9 @@ the face (`button_wait`); 95 on, the world (`play`). A sync point added to a loo
   loaded, DS:40C7 and the counts DS:40C8 to 40CA 0, question.txt in context 4, scroll01/02.dfa); ten
   `ask_question` (+223AA): `pick_question` (`random_word` % 40 + 1, again while among DS:40CB's asked),
   `find_question` (the line starting with its number, `atoi` +052BA), `question_screen` (+224CA: `region_screen`
-  DS:4172 with B7E4 1, so no fades; startgam.mnu, five regions: two scroll handlers, not ported, no session reaching
-  them, and A, B, C: `question_answered` +2292F, DS:129E the region less 2). Its set-up `question_setup` (+2251A):
+  DS:4172 with B7E4 1, so no fades; startgam.mnu, five regions: the scroll's two (+228D1, +22900: `question_scrolls`,
+  session `questionscroll`; 38 of the 40 questions have more than the 8 lines shown), and A, B, C: `question_answered`
+  +2292F, DS:129E the region less 2). Its set-up `question_setup` (+2251A):
   the page (context 3) cleared; `question_kinds` (+22889: three '(' marks, the kind by the second character after
   each: 'v' the warrior's, 'l' the mage's, else the rogue's, the marks blanked, the text ended at the third's +5 by
   a NUL put back after, DS:40C3); the text copied between line feeds and split (DS:1294 the lines), at most 8 drawn

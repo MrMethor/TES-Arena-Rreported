@@ -49,6 +49,8 @@ const CLOSED: u32 = 0x31596;
 const TRAVEL: u32 = 0x2773D;
 const SEARCH: u32 = 0x27314;
 const ANSWERED: u32 = 0x2292F;
+const SCROLL_LOWER: u32 = 0x228D1;
+const SCROLL_UPPER: u32 = 0x22900;
 
 /// Where a round of the loop got to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -195,6 +197,12 @@ impl Arena {
     /// screen run from a handler that didn't set it up again).
     pub(crate) fn regions_round_in(&mut self, tick: &Tick, screen: Screen, table: Screen, from: u8) -> Round {
         let regions = table.regions();
+        // Played live, a question's scroll's end still held: its handler's next step, and where it ended the round goes on.
+        let mut from = from;
+        if let Some(lower) = self.asking.held {
+            self.question_scrolls(tick, lower);
+            from = 2;
+        }
         if from == 0 {
             if self.buttons.flags & CLOSE != 0 {
                 self.buttons.flags &= !CLOSE;
@@ -214,7 +222,7 @@ impl Arena {
                 return Round::Nested(2);
             }
         }
-        if from <= 2 {
+        if from <= 2 && self.asking.held.is_none() {
             self.under_mouse(&regions);
             // +31618: the screen's call each round.
             if screen == PROVINCE_MAP {
@@ -223,6 +231,9 @@ impl Arena {
             if self.region_buttons(tick, &regions) {
                 return Round::Nested(3);
             }
+        }
+        if self.asking.held.is_some() {
+            return Round::Waits;
         }
         let at = (self.mouse.x, self.mouse.y);
         self.mouse.update(&mut self.movement.buttons, tick);
@@ -313,6 +324,8 @@ impl Arena {
                 self.province_opened(tick);
                 return true;
             }
+            SCROLL_LOWER => self.question_scrolls(tick, true),
+            SCROLL_UPPER => self.question_scrolls(tick, false),
             TRAVEL => return self.travel(tick),
             SEARCH => return self.search(tick),
             _ => unported(&format!("a screen of regions' handler (ACD.EXE+{handler:05X})")),

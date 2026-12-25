@@ -861,13 +861,14 @@ impl Arena {
         w.days
     }
 
-    /// `+148A9`: the days 1 to 2000 (`+1488D`), each 1440 minutes (`+14A31`, a picture of the journey's between them:
-    /// the presentation's).
+    /// `+148A9`: the days 1 to 2000 (`+1488D`), each 1440 minutes (`+14A31`), and after each the horse's next picture
+    /// shown (`Drawn::Journey`).
     fn journey_made(&mut self, tick: &Tick, days: u16) {
         let days = (days as i16).clamp(1, MOST_DAYS) as u16;
         if let Some(w) = &mut self.world_map {
             w.days = days;
         }
+        self.drawn.push(crate::drawn::Drawn::Journey(days));
         for _ in 0..days {
             let _ = self.advance_minutes(tick, 0x5A0);
         }
